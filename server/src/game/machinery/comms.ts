@@ -584,7 +584,6 @@ export class CommsConsole extends Computer implements UIHost {
     log(LogCategory.Admin, `${to} message from ${user.ckey}/${user.name}: ${text}`);
     for (const a of world.players) if (a.isAdmin()) {
       a.toChat(`<span class='adminnotice'><b>${to}: <a href='#' data-action='admin:reply' data-ckey='${e(user.ckey ?? "")}'>${e(user.name)}</a>:</b> ${e(text)}</span>`, ChatType.Admin);
-      a.notify(`${to}`, text.slice(0, 80));
     }
   }
   private notifyAdmins(user: Mob, what: string) {

@@ -40,7 +40,7 @@ export function priorityAnnounce(text: string, title = "", sound: string | null 
     const M = p.mob as { canHear?: () => boolean } | null;
     if (M?.canHear && !M.canHear()) continue;
     p.toChat(`<span class='announce'>${announcement}</span>`, ChatType.Announce);
-    if (sound) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 60, channel: "announce" });
+    if (sound && p.prefs.hearAnnouncements) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 60, channel: "announce" });
   }
 }
 
@@ -52,7 +52,7 @@ export function minorAnnounce(message: string, title = "Attention:", alert = fal
     const M = p.mob as { canHear?: () => boolean } | null;
     if (M?.canHear && !M.canHear()) continue;
     p.toChat(`<span class='big bold'><font color='red'>${escapeHtml(title)}</font><br>${escapeHtml(message)}</span><br>`, ChatType.Announce);
-    p.sendSound({ file: alert ? "sound/misc/notice1" : "sound/misc/notice2", volume: 60, channel: "announce" });
+    if (p.prefs.hearAnnouncements) p.sendSound({ file: alert ? "sound/misc/notice1" : "sound/misc/notice2", volume: 60, channel: "announce" });
   }
 }
 

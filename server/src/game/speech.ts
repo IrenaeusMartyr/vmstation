@@ -265,7 +265,8 @@ export function looc(p: Player, text: string) {
 export function asay(p: Player, text: string) {
   if (!p.isAdmin()) return;
   log(LogCategory.AdminPrivate, `ASAY ${p.ckey}: ${text}`);
-  const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message linkify'>${emojiParse(escapeHtml(text))}</span></span>`;
+  const customAsayColor = settings.game.allowAdminAsaycolor && p.prefs.asaycolor ? p.prefs.asaycolor : "#FF4500";
+  const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <font color='${customAsayColor}'><span class='message linkify'>${emojiParse(escapeHtml(text))}</span></font></span>`;
   for (const a of world.players) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Asay");
 }

@@ -63,6 +63,8 @@ const CALL_BOT_COOLDOWN = 900;
 
 // ---- the core display (ai.dm pick_icon, GLOB.ai_core_display_screens) ----
 export const AI_CORE_DISPLAY_SCREENS = [":thinking:", "Alien", "Angel", "Banned", "Bliss", "Blue", "Clown", "Database", "Dorf", "Firewall", "Fuzzy", "Gentoo", "Glitchman", "Gondola", "Goon", "Hades", "Heartline", "Helios", "House", "Inverted", "Matrix", "Monochrome", "Murica", "Nanotrasen", "Not Malf", "President", "Random", "Rainbow", "Red", "Red October", "Static", "Syndicat Meow", "Text", "Too Deep", "Triumvirate", "Triumvirate-M", "Weird"];
+/** Added: the LLM cores, picked as a preferred core display, which bring the LLM lawset */
+export const LLM_CORE_DISPLAYS: Readonly<Record<string, string>> = { Claude: "claude", ChatGPT: "chatgpt", Gemini: "gemini", Grok: "grok" };
 /** resolve_ai_icon() */
 export function resolveAiIcon(input: string | null) {
   if (!input || !AI_CORE_DISPLAY_SCREENS.includes(input)) return "ai";
@@ -837,8 +839,11 @@ export class AI extends Silicon implements SpeechComposer {
   /** The core display's icon state, from resolve_ai_icon() */
   coreDisplay = "ai";
   /** set_core_display_icon() */
-  setCoreDisplayIcon(input: string | null) {
-    this.coreDisplay = resolveAiIcon(input);
+  /** set_core_display_icon(): the screen asked for, else the client's preferred one, else the plain core */
+  setCoreDisplayIcon(input: string | null, C: Player | null = null) {
+    C ??= this.client;
+    if (!input && !C?.prefs.preferredAiCoreDisplay) this.coreDisplay = "ai";
+    else this.coreDisplay = resolveAiIcon(input || C!.prefs.preferredAiCoreDisplay);
     this.updateIcon();
   }
   /** A shunted copy's parent core */
@@ -2655,12 +2660,12 @@ export function createAI(loc: Turf, L: AiLaws | null, targetAi: Mob | null): AI 
 export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Player | null): Silicon {
   const s = world.spawn<Silicon>(title === "AI" ? "/mob/living/silicon/ai" : "/mob/living/silicon/robot", H.getTurf());
   if (s instanceof AI) {
-    // The AI core display skin from their preferences
-    const core = p?.prefs.aiCore ?? "";
-    s.core = ["claude", "chatgpt", "gemini", "grok"].includes(core) ? `llm:${core}` : "ai";
-    if (s.core.startsWith("llm:")) s.setLawset("llm");
-    s.icon = s.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
-    s.updateIcon();
+    // The core display from their preferences; an LLM core brings its lawset
+    const llm = LLM_CORE_DISPLAYS[p?.prefs.preferredAiCoreDisplay ?? ""];
+    s.core = llm ? `llm:${llm}` : "ai";
+    if (llm) s.setLawset("llm");
+    s.icon = llm ? "icons/vm/ai_llm" : "icons/mob/ai";
+    s.setCoreDisplayIcon(null, p);
     s.name = s.realName = H.realName;
   }
   if (s instanceof Cyborg) {

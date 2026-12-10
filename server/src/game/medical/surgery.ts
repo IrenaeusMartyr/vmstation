@@ -29,7 +29,7 @@ import { SSresearch, TECHWEB_POINT_TYPE_GENERIC } from "../research/techweb";
 import { Slime } from "../mobs/slime";
 import { dismember } from "../mobs/limbs";
 import { diseasesOf } from "../disease/disease";
-import { findGhost } from "./medical";
+import { notifyGhostCloning } from "../mobs/observer";
 import { Paddles } from "./defib";
 import { messageAdmins } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
@@ -1234,13 +1234,7 @@ registerStep("/datum/surgery_step/revive", {
   },
   preop: (_s, user, target, _zone, tool) => {
     displayResults(user, target, `<span class='notice'>You prepare to give ${e(target.name)}'s brain the spark of life with ${e(tool?.name ?? "")}.</span>`, `${e(user.name)} prepares to shock ${e(target.name)}'s brain with ${e(tool?.name ?? "")}.`, `${e(user.name)} prepares to shock ${e(target.name)}'s brain with ${e(tool?.name ?? "")}.`);
-    if (target instanceof Human) {
-      const ghost = findGhost(target);
-      if (ghost) {
-        ghost.toChat("<span class='ghostalert'>Someone is trying to zap your brain. Re-enter your corpse if you want to be revived!</span>");
-        ghost.notify("Revival", "Someone is trying to zap your brain. Re-enter your corpse if you want to be revived!");
-      }
-    }
+    notifyGhostCloning(target, "Someone is trying to zap your brain. Re-enter your corpse if you want to be revived!", undefined, target);
   },
   success: (_s, user, target, _zone, tool) => {
     displayResults(user, target, `<span class='notice'>You successfully shock ${e(target.name)}'s brain with ${e(tool?.name ?? "")}...</span>`, `${e(user.name)} send a powerful shock to ${e(target.name)}'s brain with ${e(tool?.name ?? "")}...`, `${e(user.name)} send a powerful shock to ${e(target.name)}'s brain with ${e(tool?.name ?? "")}...`);

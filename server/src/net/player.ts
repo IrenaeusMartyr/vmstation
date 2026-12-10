@@ -79,10 +79,42 @@ export function parallaxLayersMax(pref: number | null | undefined): number {
   }
 }
 
+/** GLOB.available_ui_styles: the HUD icon sets, by name */
+export const UI_STYLES: Readonly<Record<string, string>> = {
+  Midnight: "icons/mob/screen_midnight",
+  Retro: "icons/mob/screen_retro",
+  Plasmafire: "icons/mob/screen_plasmafire",
+  Slimecore: "icons/mob/screen_slimecore",
+  Operative: "icons/mob/screen_operative",
+  Clockwork: "icons/mob/screen_clockwork",
+};
+/** ui_style2icon() */
+export const uiStyle2Icon = (style: string | null | undefined): string => (style && UI_STYLES[style]) || UI_STYLES.Midnight;
+
+/** GHOST_ACCS_*: how much of its body a ghost shows */
+export enum GhostAccs {
+  None = "none",
+  Dir = "dir",
+  Full = "full",
+}
+/** GHOST_OTHERS_*: how other people's ghosts look */
+export enum GhostOthers {
+  Simple = "simple",
+  DefaultSprite = "default",
+  TheirSetting = "their",
+}
+
+/** /datum/preferences: what a player has set, saved between rounds. The character fields are the current slot's */
 export interface Preferences {
+  /** default_slot: the character slot in use */
+  defaultSlot: number;
   /** prefs.lastchangelog: the changelog this player last read (its hash). Empty until they've seen one */
   lastChangelog?: string;
   realName: string;
+  /** be_random_name */
+  randomName: boolean;
+  /** be_random_body */
+  randomBody: boolean;
   gender: "male" | "female" | "plural";
   age: number;
   species: string;
@@ -96,17 +128,36 @@ export interface Preferences {
   undershirt: string;
   socks: string;
   backpack: Backbag;
+  /** features["mcolor"] */
+  mutantColor: string;
+  /** features: the mutant bodyparts picked, and "ethcolor" */
+  features: Record<string, string>;
   /** prefered_security_department */
   preferedSecurityDepartment: SecurityDepartment;
+  /** preferred_ai_core_display: the screen the AI core shows (GLOB.ai_core_display_screens, or one of the LLM cores) */
+  preferredAiCoreDisplay: string;
   /** uplink_spawn_loc: where a traitor's uplink is hidden */
   uplinkSpawnLoc: UplinkSpawnLoc;
   jobPrefs: Record<string, "high" | "medium" | "low" | "never">;
   /** custom_names: the names picked for roles (the clown, the AI, the chaplain's religion and deity...) */
   customNames?: Record<string, string>;
   joblessRole: JoblessRole;
+  quirks: string[];
+
   beSpecial: string[];
-  /** allow_midround_antag: can be made an antagonist when a round converts to another mode */
+  /** toggles MIDROUND_ANTAG: can be made an antagonist when a round converts to another mode */
   allowMidroundAntag: boolean;
+  /** UI_style */
+  uiStyle: string;
+  /** buttons_locked: new action buttons start locked in place */
+  buttonsLocked: boolean;
+  /** hotkeys: the Hotkeys macro set instead of typing into the input bar. Off by default, as in the original */
+  hotkeys: boolean;
+  /** tgui_fancy / tgui_lock */
+  tguiFancy: boolean;
+  tguiLock: boolean;
+  /** windowflashing: the window flashes for admin PMs, ghost polls and the round starting */
+  windowFlashing: boolean;
   ghostForm: string;
   ghostOrbit: string;
   /** parallax: PARALLAX_INSANE (-1) to PARALLAX_DISABLE (3); null is PARALLAX_HIGH */
@@ -115,10 +166,8 @@ export interface Preferences {
   pdaColor: string;
   /** pda_style: the PDA interface's font (GLOB.pda_styles) */
   pdaStyle: string;
-  /** ghost_accs: "full" (hair on your ghost), "dir" (directional sprites only), "none" */
-  ghostAccs: "full" | "dir" | "none";
-  /** ghost_others: how other ghosts look to you, "their" setting, "default" sprites or "simple" white ghosts */
-  ghostOthers: "their" | "default" | "simple";
+  ghostAccs: GhostAccs;
+  ghostOthers: GhostOthers;
   /** ghost_hud: the ghost's buttons on screen */
   ghostHud: boolean;
   /** inquisitive_ghost: clicking things as a ghost examines them */
@@ -132,17 +181,41 @@ export interface Preferences {
   /** toggles DISABLE_DEATHRATTLE / DISABLE_ARRIVALRATTLE, stored the right way round */
   deathrattle: boolean;
   arrivalrattle: boolean;
+  /** toggles SOUND_MIDI, SOUND_LOBBY, SOUND_INSTRUMENTS, SOUND_AMBIENCE, SOUND_SHIP_AMBIENCE, SOUND_ANNOUNCEMENTS */
+  hearMidis: boolean;
+  lobbyMusic: boolean;
+  hearInstruments: boolean;
+  hearAmbience: boolean;
+  hearShipAmbience: boolean;
+  hearAnnouncements: boolean;
+  /** toggles MEMBER_PUBLIC: the membership shown in OOC */
+  memberPublic: boolean;
+  /** toggles INTENT_STYLE: clicking an intent picks it rather than cycling */
+  intentStyle: boolean;
   ooccolor: string;
-  /** chat_toggles CHAT_OOC, CHAT_DEAD, CHAT_PRAYER, CHAT_RADIO and CHAT_BANKCARD: seeing OOC; and, for admins, deadchat,
-   * prayers and radio chatter; and the pay notices from your ID */
+  /** asaycolor: an admin's colour in asay */
+  asaycolor: string;
+  /** chat_toggles CHAT_OOC, CHAT_DEAD, CHAT_PRAYER, CHAT_RADIO, CHAT_PULLR and CHAT_BANKCARD: seeing OOC; and, for admins,
+   * deadchat, prayers and radio chatter; pull request announcements; and the pay notices from your ID */
   listenOoc: boolean;
   listenDeadchat: boolean;
   listenPrayers: boolean;
   listenRadio: boolean;
+  seePullRequests: boolean;
   listenBankCard: boolean;
   /** toggles SOUND_ADMINHELP / SOUND_PRAYERS: admins hear a sound when an adminhelp or a chaplain's prayer comes in */
   soundAdminhelp: boolean;
   soundPrayers: boolean;
+  /** toggles ANNOUNCE_LOGIN: an admin's login is announced to the other admins */
+  announceLogin: boolean;
+  /** toggles COMBOHUD_LIGHTING: the combo HUD makes everything full-bright */
+  comboHudLighting: boolean;
+  /** toggles DEADMIN_ALWAYS, DEADMIN_ANTAGONIST, DEADMIN_POSITION_HEAD / SECURITY / SILICON */
+  deadminAlways: boolean;
+  deadminAntagonist: boolean;
+  deadminHead: boolean;
+  deadminSecurity: boolean;
+  deadminSilicon: boolean;
   /** The keys whose OOC messages are hidden */
   ignoring: string[];
   /** preferred_map: the map counted for this player in map rotation and map votes they sit out */
@@ -154,24 +227,28 @@ export interface Preferences {
   chatOnMap: boolean;
   maxChatLength: number;
   seeChatNonMob: boolean;
-  chatFontSize: number;
-  theme: "dark" | "light";
-  quirks: string[];
-  /** hotkeys: the Hotkeys macro set instead of typing into the input bar. Off by default, as in the original */
-  hotkeys: boolean;
   /** uses_glasses_colour: coloured glasses tint the view. Off by default, toggled by alt-clicking worn glasses */
   usesGlassesColour: boolean;
-  /** AI display skin ("claude", "chatgpt", "gemini", "grok" or the original ones) */
-  aiCore: string;
-  randomName: boolean;
-  mutantColor: string;
-  features: Record<string, string>;
-  [k: string]: unknown;
+  /** clientfps: frames a second the client draws, 0 for the server's tick rate */
+  clientfps: number;
+  /** ambientocclusion: the drop shadow over the game world */
+  ambientOcclusion: boolean;
+  /** auto_fit_viewport: the map stretches to fit the window */
+  autoFitViewport: boolean;
+  /** widescreenpref */
+  widescreenPref: boolean;
+  /** action_buttons_screen_locs: where locked action buttons were moved to, by "name_id" */
+  actionButtonsScreenLocs: Record<string, string>;
+  /** The pAI personality saved from the recruitment window (the original's separate pai.sav) */
+  paiCandidate?: { name: string; description: string; role: string; comments: string };
 }
 
 export function defaultPreferences(name: string): Preferences {
   return {
+    defaultSlot: 1,
     realName: name,
+    randomName: false,
+    randomBody: false,
     gender: "male",
     age: 30,
     species: "human",
@@ -185,18 +262,28 @@ export function defaultPreferences(name: string): Preferences {
     undershirt: "Nude",
     socks: "Nude",
     backpack: Backbag.DepartmentBackpack,
+    mutantColor: "#ffffff",
+    features: { ethcolor: "9c3030", tail_lizard: "Smooth", tail_human: "None", snout: "Round", horns: "None", ears: "None", wings: "None", frills: "None", spines: "None", body_markings: "None", legs: "Normal Legs", moth_wings: "Plain", moth_markings: "None" },
     preferedSecurityDepartment: SecurityDepartment.Random,
+    preferredAiCoreDisplay: "Blue",
     uplinkSpawnLoc: UplinkSpawnLoc.Pda,
     jobPrefs: {},
     joblessRole: JoblessRole.BeRandomJob,
+    quirks: [],
     beSpecial: [],
     allowMidroundAntag: true,
+    uiStyle: "Midnight",
+    buttonsLocked: false,
+    hotkeys: false,
+    tguiFancy: true,
+    tguiLock: true,
+    windowFlashing: true,
     ghostForm: "ghost",
     ghostOrbit: "circle",
     pdaColor: "#808000",
     pdaStyle: "Monospaced",
-    ghostAccs: "full",
-    ghostOthers: "their",
+    ghostAccs: GhostAccs.Full,
+    ghostOthers: GhostOthers.TheirSetting,
     ghostHud: true,
     inquisitiveGhost: true,
     ghostEars: true,
@@ -206,14 +293,31 @@ export function defaultPreferences(name: string): Preferences {
     ghostPda: true,
     deathrattle: true,
     arrivalrattle: true,
+    hearMidis: true,
+    lobbyMusic: true,
+    hearInstruments: true,
+    hearAmbience: true,
+    hearShipAmbience: true,
+    hearAnnouncements: true,
+    memberPublic: true,
+    intentStyle: true,
     ooccolor: "#c43b23",
+    asaycolor: "#ff4500",
     listenOoc: true,
     listenDeadchat: true,
     listenPrayers: true,
     listenRadio: true,
+    seePullRequests: true,
     listenBankCard: true,
     soundAdminhelp: true,
     soundPrayers: true,
+    announceLogin: false,
+    comboHudLighting: false,
+    deadminAlways: false,
+    deadminAntagonist: false,
+    deadminHead: false,
+    deadminSecurity: false,
+    deadminSilicon: false,
     ignoring: [],
     preferredMap: null,
     enableTips: true,
@@ -221,15 +325,12 @@ export function defaultPreferences(name: string): Preferences {
     chatOnMap: true,
     maxChatLength: 110,
     seeChatNonMob: true,
-    chatFontSize: 13,
-    theme: "dark",
-    quirks: [],
-    hotkeys: false,
     usesGlassesColour: false,
-    aiCore: "ai",
-    randomName: false,
-    mutantColor: "#66cc66",
-    features: { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None" },
+    clientfps: 60,
+    ambientOcclusion: true,
+    autoFitViewport: false,
+    widescreenPref: true,
+    actionButtonsScreenLocs: {},
   };
 }
 
@@ -361,9 +462,10 @@ export class Player {
     this.send(S2C.fx, { kind: "flick", target, state: "progress", duration: ms });
   }
 
-  notify(title: string, body: string) {
-    // Browser tab notification. Ahelps, defibs, cloning etc
-    this.send(S2C.notify, { title, body });
+  /** window_flash(): flash the window to get their attention, if their preferences let it (or regardless) */
+  windowFlash(ignorePref = false) {
+    if (!this.prefs.windowFlashing && !ignorePref) return;
+    this.send(S2C.windowFlash, {});
   }
 
   queueHud() {
@@ -433,7 +535,7 @@ export class Player {
     if (frame) this.send(S2C.frame, frame);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
-      this.send(S2C.hud, { ...this.mob.hudData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
+      this.send(S2C.hud, { ...this.mob.hudData(), actionToggle: this.mob.actionToggleData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {

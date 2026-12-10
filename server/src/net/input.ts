@@ -8,7 +8,6 @@ import { runVerb } from "../game/verbs";
 import { handleUIAction, closeUI } from "../game/ui";
 import { hudAction } from "../game/hud";
 import { lobbyAction } from "../game/lobby";
-import { updatePrefs } from "../game/preferences";
 import { handleSay } from "../game/speech";
 import { keyDown, keyUp } from "../game/keybindings";
 
@@ -114,10 +113,6 @@ export function handleInput(p: Player, type: string, payload: any) {
     case C2S.lobby: {
       if (typeof payload?.action !== "string") return;
       lobbyAction(p, payload.action, payload);
-      return;
-    }
-    case C2S.prefs: {
-      if (payload && typeof payload === "object") updatePrefs(p, payload);
       return;
     }
   }

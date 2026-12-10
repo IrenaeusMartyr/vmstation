@@ -3,7 +3,7 @@ import { dataCore } from "./datacore";
 import type { Player } from "../net/player";
 import { S2C, type LobbyPacket } from "@vmstation/shared";
 import { SSticker } from "./ticker";
-import { prefsWindowData } from "./preferences";
+import { showChoices } from "./preferences";
 import { openPolls } from "./polls";
 import { escapeHtml } from "../engine/atom";
 import { world } from "../engine/world";
@@ -78,7 +78,7 @@ export function relevantPopcap(): number {
 
 /** close_spawn_windows() */
 export function closeSpawnWindows(p: Player): void {
-  for (const id of ["latechoices", "playersetup", "prefs", "mob_occupation"]) p.closeWindow(id);
+  for (const id of ["latechoices", "playersetup", "prefs:preferences_browser", "prefs:mob_occupation"]) p.closeWindow(id);
 }
 
 /** The end of new_player/Login(), after the message of the day and the admin notice: the soft popcap warning, and when
@@ -196,7 +196,7 @@ export function lobbyAction(p: Player, action: string, payload: Record<string, u
       if (typeof payload.job === "string") void SSticker.joinLate(p, payload.job);
       return;
     case "setup":
-      p.openWindow({ id: "prefs", kind: "prefs", title: "Character Setup", width: 760, height: 620, data: prefsWindowData(p) });
+      showChoices(p);
       return;
     case "manifest":
       p.openWindow({

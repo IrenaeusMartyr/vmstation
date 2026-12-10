@@ -28,6 +28,7 @@ import { tkMaxRangeCheck } from "../telekinesis";
 import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
+import { ETHEREAL_COLOR_LIST } from "./ethereal_charge";
 import { namesFile } from "../strings";
 import { Headset } from "../radio";
 import { RADIO_CHANNELS } from "../communications";
@@ -1209,6 +1210,8 @@ export class Human extends Carbon {
   underwear = "Nude";
   undershirt = "Nude";
   socks = "Nude";
+  /** backbag: the bag a job outfit gives (the preference copy_to() sets) */
+  backbag: string = "Department Backpack";
   /** Lizard bits (issue #25). Mutant colour tints the body + parts */
   /** player-picked body colour for mutant-coloured species; null = the species default */
   mutantColor: string | null = null;
@@ -2984,7 +2987,7 @@ export function randomizeHuman(H: Human) {
     const l = accessories(kind);
     return l.length ? pick(l).name : "None";
   };
-  H.features = { ...H.features, tail: pickAcc("tails/lizard"), snout: pickAcc("snouts"), horns: pickAcc("horns"), frills: pickAcc("frills"), spines: pickAcc("spines"), body_markings: pickAcc("body_markings"), moth_wings: pickAcc("moth_wings") };
+  H.features = { ...H.features, ethcolor: ETHEREAL_COLOR_LIST[pick(Object.keys(ETHEREAL_COLOR_LIST))], tail_lizard: pickAcc("tails/lizard"), snout: pickAcc("snouts"), horns: pickAcc("horns"), frills: pickAcc("frills"), spines: pickAcc("spines"), body_markings: pickAcc("body_markings"), moth_wings: pickAcc("moth_wings") };
   H.updateIcon();
 }
 

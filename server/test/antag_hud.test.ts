@@ -60,7 +60,7 @@ test("antag HUDs", async () => {
   // The admin combo HUD shows every antag HUD and the advanced data HUDs, judged by the traitor HUD
   const admin = human("Ada Admin");
   const said: string[] = [];
-  const player: any = { mob: admin, ckey: "adaadmin", checkRights: () => true, toChat: (m: string) => said.push(m) };
+  const player: any = { mob: admin, ckey: "adaadmin", prefs: { comboHudLighting: false }, checkRights: () => true, toChat: (m: string) => said.push(m) };
   assert.ok(!hasAntagHud(admin));
   toggleComboHud(player);
   assert.ok(hasAntagHud(admin));

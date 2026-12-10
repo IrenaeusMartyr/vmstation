@@ -83,3 +83,65 @@ export function randomFacialHairStyle(gender: string) {
 export function randomSkinTone() {
   return pickOne(Object.keys(SKIN_TONES));
 }
+
+/** The lists init_sprite_accessory_subtypes() builds: every accessory's name, and those for each sex */
+export interface AccessoryLists {
+  all: readonly string[];
+  male: readonly string[];
+  female: readonly string[];
+}
+const accessoryLists = new Map<string, AccessoryLists>();
+/**
+ * init_sprite_accessory_subtypes(): the names of every subtype of /datum/sprite_accessory/<kind>, those without an
+ * icon_state (Bald, Shaved, Nude) included; locked ones left out only for the roundstart lists. An accessory for
+ * neither sex goes on both
+ */
+export function spriteAccessoryLists(kind: string, roundstart = false): AccessoryLists {
+  const key = `${kind}|${roundstart}`;
+  const hit = accessoryLists.get(key);
+  if (hit) return hit;
+  const all: string[] = [];
+  const male: string[] = [];
+  const female: string[] = [];
+  for (const p of subtypesOf(`/datum/sprite_accessory/${kind}`)) {
+    const v = resolvedVars(p);
+    if (roundstart && (v.locked === true || v.locked === 1)) continue;
+    if (typeof v.name !== "string") continue;
+    if (!all.includes(v.name)) all.push(v.name);
+    const g = (v.gender as { $raw?: string } | undefined)?.$raw;
+    if (g !== "FEMALE") male.push(v.name);
+    if (g !== "MALE") female.push(v.name);
+  }
+  const lists = { all, male, female };
+  accessoryLists.set(key, lists);
+  return lists;
+}
+
+/** The list for a character's sex: hair_styles_male_list, underwear_f and so on, or the whole list for neither */
+export function accessoriesFor(kind: string, gender: string): readonly string[] {
+  const l = spriteAccessoryLists(kind);
+  return gender === "male" ? l.male : gender === "female" ? l.female : l.all;
+}
+
+/** random_short_color(): three random hex digits, written out as a full colour */
+export function randomShortColor(): string {
+  return expandShortHex(Array.from({ length: 3 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join(""));
+}
+/** "a1c" as "#aa11cc" */
+export function expandShortHex(short: string): string {
+  return `#${[...short].map((c) => c + c).join("")}`;
+}
+/** random_eye_color() */
+export function randomEyeColor(): string {
+  const roll = Math.random() * 92;
+  const d = (l: string) => l[Math.floor(Math.random() * l.length)];
+  let short: string;
+  if (roll < 20) short = "630";
+  else if (roll < 40) short = "542";
+  else if (roll < 60) short = d("6789abc").repeat(3);
+  else if (roll < 75) short = "36c";
+  else if (roll < 90) short = "060";
+  else if (roll < 91) short = "fc0";
+  else short = d("cdef") + d("0123456789") + d("0123456789");
+  return expandShortHex(short);
+}

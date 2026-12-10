@@ -36,7 +36,7 @@ export function playVoxWord(word: string, zLevel: number | null, onlyListener: M
   for (const p of world.players) {
     const M = p.mob;
     if (!M || p.inLobby) continue;
-    if (M instanceof Living && M.earDeaf) continue;
+    if ((M instanceof Living && M.earDeaf) || !p.prefs.hearAnnouncements) continue;
     if (M.getTurf()?.z === zLevel) p.sendSound(pkt);
   }
   return true;

@@ -3,7 +3,7 @@ import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
 import Phaser from "phaser";
-import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket } from "@vmstation/shared";
+import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -137,6 +137,12 @@ const game = new Phaser.Game({
 mapHooks.ready = (s) => {
   scene = s;
   scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));
+  // change_view(): with auto_fit_viewport the map pane follows the view
+  scene.events.on("viewsize", () => autoFitViewport && window.setTimeout(fitViewport, 1000));
+  if (pendingPrefs) {
+    scene.hud.setStyle(pendingPrefs.uiStyle);
+    scene.setAmbientOcclusion(pendingPrefs.ambientOcclusion);
+  }
   if (hello) scene.setViewSize(hello.viewWidth, hello.viewHeight);
   if (hello) scene.setParallax(hello.parallax);
   for (const f of pendingFrames.splice(0)) scene.applyFrame(f);
@@ -156,6 +162,40 @@ net.on(S2C.hello, (d: HelloPacket) => {
   input.setHotkeys(d.hotkeys);
 });
 net.on(S2C.macro, (d: { hotkeys: boolean }) => input.setHotkeys(d.hotkeys));
+// The preferences the client applies itself
+let autoFitViewport = false;
+/** world.fps: the server's tick rate, what a client fps of 0 syncs with */
+const WORLD_FPS = 20;
+/** Prefs that came before the map scene was ready */
+let pendingPrefs: ClientPrefsPacket | null = null;
+/** client.fps: the frame rate the map draws at; 0 is the server's own rate (world.fps) */
+function setFps(fps: number) {
+  const loop = game.loop as Phaser.Core.TimeStep & { _limitRate: number };
+  loop.fpsLimit = fps > 0 ? fps : WORLD_FPS;
+  loop.hasFpsLimit = true;
+  loop._limitRate = 1000 / loop.fpsLimit;
+}
+/** fit_viewport(): the map pane as wide as the view's aspect ratio makes its height, the side panel taking the rest */
+function fitViewport() {
+  if (!scene) return;
+  const desired = Math.round(mapPane.clientHeight * (scene.viewW / scene.viewH));
+  if (mapPane.clientWidth === desired) return;
+  side.style.width = `${Math.max(260, window.innerWidth - desired - vbar.offsetWidth)}px`;
+  game.scale.refresh();
+  saveLayout();
+}
+net.on(S2C.clientPrefs, (d: ClientPrefsPacket) => {
+  scene?.hud.setStyle(d.uiStyle);
+  scene?.setAmbientOcclusion(d.ambientOcclusion);
+  setFps(d.fps);
+  autoFitViewport = d.autoFitViewport;
+  pendingPrefs = d;
+});
+net.on(S2C.fitViewport, () => fitViewport());
+// window_flash(): the tab's title blinks until the player looks at it
+net.on(S2C.windowFlash, () => {
+  if (document.hidden) flashTab("(!)");
+});
 net.on(S2C.parallaxPref, (d: { layers: number }) => scene?.setParallaxLayers(d.layers));
 net.on(S2C.frame, (f: FramePacket) => {
   if (!scene) {
@@ -171,7 +211,6 @@ net.on(S2C.frame, (f: FramePacket) => {
 });
 net.on(S2C.chat, (msgs: ChatMessage[]) => {
   chat.add(msgs);
-  if (document.hidden && msgs.some((m) => m.type === ChatType.AdminPm || m.type === ChatType.AdminHelp)) flashTab("(!) message");
 });
 net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
 net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));
@@ -187,7 +226,6 @@ net.on(S2C.sound, (s: SoundPacket) => void sound.play(s));
 net.on(S2C.fx, (f: FxPacket) => scene?.fx(f));
 net.on(S2C.radial, (r: RadialPacket) => scene?.radial.apply(r));
 net.on(S2C.runechat, (r: RunechatPacket) => scene?.runechat(r));
-net.on(S2C.notify, (n: { title: string; body: string }) => notify(n.title, n.body));
 net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }) => {
   if (k.reconnect) {
     rebooting = true;
@@ -253,14 +291,6 @@ function flashTab(text: string) {
     }
   }, 800);
 }
-function notify(title: string, body: string) {
-  if (!document.hidden) return;
-  flashTab(`(!) ${title}`);
-  if ("Notification" in window) {
-    if (Notification.permission === "granted") new Notification(title, { body, icon: "/favicon.png" });
-    else if (Notification.permission !== "denied") void Notification.requestPermission();
-  }
-}
 
 // ---- changelog, shown when you join if there's something new ----
 async function showChangelog() {
@@ -321,15 +351,6 @@ registerWindow("markdown", (c) => c.body.append(renderMarkdown(String(c.data.md 
 window.addEventListener("settings-changed", (e) => {
   const s = (e as CustomEvent).detail;
   sound.volume = s.volume / 100;
-  sound.musicOn = s.music;
-  sound.ambienceOn = s.ambience !== false;
-  sound.shipAmbienceOn = s.shipAmbience !== false;
-  if (!sound.ambienceOn) sound.stopChannel("ambience");
-  if (!sound.shipAmbienceOn) sound.stopChannel("buzz");
-  if (!s.music) {
-    sound.stopMusic();
-    sound.stopJukebox();
-  }
 });
 chat.applySettings();
 

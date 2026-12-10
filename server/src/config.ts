@@ -70,6 +70,20 @@ export interface AppSettings {
     spaceBudget: number;
     /** ROUNDSTART_NO_HARD_CHECK: species that existing characters keep even when they're no longer selectable */
     roundstartNoHardCheck: string[];
+    /** ROUNDSTART_TRAITS: characters can take quirks */
+    roundstartTraits: boolean;
+    /** JOIN_WITH_MUTANT_HUMANS: humans can have cat ears, tails and wings */
+    joinWithMutantHumans: boolean;
+    /** HUMANS_NEED_SURNAMES: a human with one name is given a surname */
+    humansNeedSurnames: boolean;
+    /** ALLOW_ADMIN_ASAYCOLOR: admins can colour their asay */
+    allowAdminAsaycolor: boolean;
+    /** AUTO_DEADMIN_PLAYERS / ANTAGONISTS / HEADS / SECURITY / SILICONS: admins are deadminned on taking these roles */
+    autoDeadminPlayers: boolean;
+    autoDeadminAntagonists: boolean;
+    autoDeadminHeads: boolean;
+    autoDeadminSecurity: boolean;
+    autoDeadminSilicons: boolean;
     /** REVIVAL_POD_PLANTS: replica pods can grow dead people back as podpeople */
     revivalPodPlants: boolean;
     /** HARD_POPCAP / EXTREME_POPCAP: with either set, round start jobs stop once that many players have one, and
@@ -259,6 +273,15 @@ export function loadSettings(): AppSettings {
       lavalandBudget: num("LAVALAND_BUDGET", 60),
       spaceBudget: num("SPACE_BUDGET", 16),
       roundstartNoHardCheck: list("ROUNDSTART_NO_HARD_CHECK"),
+      roundstartTraits: bool("ROUNDSTART_TRAITS", true),
+      joinWithMutantHumans: bool("JOIN_WITH_MUTANT_HUMANS", false),
+      humansNeedSurnames: bool("HUMANS_NEED_SURNAMES", false),
+      allowAdminAsaycolor: bool("ALLOW_ADMIN_ASAYCOLOR", true),
+      autoDeadminPlayers: bool("AUTO_DEADMIN_PLAYERS", false),
+      autoDeadminAntagonists: bool("AUTO_DEADMIN_ANTAGONISTS", false),
+      autoDeadminHeads: bool("AUTO_DEADMIN_HEADS", false),
+      autoDeadminSecurity: bool("AUTO_DEADMIN_SECURITY", false),
+      autoDeadminSilicons: bool("AUTO_DEADMIN_SILICONS", false),
       revivalPodPlants: bool("REVIVAL_POD_PLANTS", true),
       hardPopcap: num("HARD_POPCAP", 0),
       extremePopcap: num("EXTREME_POPCAP", 0),

@@ -26,6 +26,14 @@ import { playtimeLock } from "./job_exp";
 import { addAntagRepChange, antagRepChange } from "./antag_rep";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "./blackbox";
+import { autoDeadmin } from "../admin/deadmin";
+
+/** DEADMIN_POSITION_*: the positions whose holders the auto-deadmin settings and preferences can deadmin */
+const enum DeadminPosition {
+  Head = 1 << 17,
+  Security = 1 << 18,
+  Silicon = 1 << 19,
+}
 
 /** /datum/job: a station job, its slots, access and outfit, and what happens when someone spawns as it */
 export class Job {
@@ -67,6 +75,8 @@ export class Job {
   readonly headAnnounce: string[];
   /** mind_traits: traits added to the mind of the mob assigned this job */
   readonly mindTraits: Trait[];
+  /** auto_deadmin_role_flags */
+  readonly autoDeadminRoleFlags: number;
 
   constructor(readonly path: string) {
     const v = resolvedVars(path);
@@ -98,6 +108,7 @@ export class Job {
     this.departmentHead = strs(v.departmentHead);
     this.headAnnounce = strs(v.headAnnounce);
     this.mindTraits = strs(v.mindTraits) as Trait[];
+    this.autoDeadminRoleFlags = Number(v.autoDeadminRoleFlags ?? 0);
   }
 
   /** after_spawn(): H is the new mob; messages go to the player, whose key may not have moved over yet */
@@ -148,7 +159,7 @@ export class Job {
     }
     speciesBeforeEquipJob(this, H, visualsOnly);
     const outfit = outfitOverride ?? this.outfit;
-    if (outfit) equipOutfit(H, outfit, { visualsOnly, backpack: p?.prefs.backpack, jobTitle: this.title });
+    if (outfit) equipOutfit(H, outfit, { visualsOnly, jobTitle: this.title });
     speciesAfterEquipJob(H);
     if (!visualsOnly && announce) this.announce(H);
     return H;
@@ -708,8 +719,6 @@ export type OutfitVars = Record<string, unknown>;
 export const outfitPath = (x: unknown) => (typeof x === "string" ? x : ((x as { $type?: string } | null)?.$type ?? null));
 
 export interface EquipOptions {
-  /** The player's backbag preference */
-  backpack?: string;
   jobTitle?: string;
   visualsOnly?: boolean;
   /** Changes made to this outfit instance before it's put on (a zombie's outfit without its hand items) */
@@ -787,8 +796,8 @@ export function registerJobOutfit(outfit: string, procs: { pre?: OutfitProc; pos
 
 
 /** /datum/outfit/job/pre_equip(): the bag the player prefers */
-function jobOutfitPreEquip(_h: Human, v: OutfitVars, _visualsOnly: boolean, opts: EquipOptions) {
-  switch (opts.backpack) {
+function jobOutfitPreEquip(H: Human, v: OutfitVars, _visualsOnly: boolean, _opts: EquipOptions) {
+  switch (H.backbag) {
     case Backbag.GreyBackpack:
       v.back = "/obj/item/storage/backpack";
       break;
@@ -837,6 +846,16 @@ export function runJobOutfitPost(h: Human, visualsOnly: boolean, outfit: string)
 }
 POST_EQUIP.set("/datum/outfit/job", jobOutfitPostEquip);
 
+/** handle_auto_deadmin_roles(): deadmin those taking a position the settings or their preferences deadmin for */
+function handleAutoDeadminRoles(p: Player, rank: string) {
+  const job = JOBS.get(rank);
+  if (!p.rank || !job) return;
+  const flags = job.autoDeadminRoleFlags;
+  if (flags & DeadminPosition.Head && (settings.game.autoDeadminHeads || p.prefs.deadminHead)) autoDeadmin(p);
+  else if (flags & DeadminPosition.Security && (settings.game.autoDeadminSecurity || p.prefs.deadminSecurity)) autoDeadmin(p);
+  else if (flags & DeadminPosition.Silicon && (settings.game.autoDeadminSilicons || p.prefs.deadminSilicon)) autoDeadmin(p);
+}
+
 /** SSjob.EquipRank(): the job's gear, the welcome messages, then after_spawn(). Returns the mob, which may be a new one */
 export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player | null): Mob {
   const job = JOBS.get(rank);
@@ -856,6 +875,10 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
   const relatedPolicy = getPolicy(rank);
   if (relatedPolicy) M.toChat(relatedPolicy);
   if (job && p) addAntagRepChange(p.ckey, job.getAntagRep());
+  if (p?.rank) {
+    if (settings.game.autoDeadminPlayers || p.prefs.deadminAlways) autoDeadmin(p);
+    else handleAutoDeadminRoles(p, rank);
+  }
   if (M instanceof Human && M.accountId !== null) M.mind?.storeMemory(`Your account ID is ${M.accountId}.`);
   // Note: this happens before the mob has a key in the original, so messages go to the player
   job?.afterSpawn(M, p, latejoin);

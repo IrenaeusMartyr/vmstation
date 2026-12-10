@@ -13,7 +13,7 @@ import { TwoHanded, Offhand } from "../items/gear";
 import { Living } from "../mobs/living";
 import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
 import { Cyborg } from "../mobs/silicon";
-import { ghostOf, grabGhost } from "../mobs/observer";
+import { ghostOf, grabGhost, notifyGhostCloning } from "../mobs/observer";
 import { Cell } from "../power/cell";
 import { getOrgan } from "./organs";
 import { canHeartattack, setHeartattack, undergoingCardiacArrest } from "./internal_organs/heart";
@@ -37,10 +37,6 @@ function isHellbound(M: Mob) {
   return out.hellbound;
 }
 
-/** notify_ghost_cloning(): tell the body's ghost to come back */
-function notifyGhostCloning(M: Mob, message: string, source: Atom | null = null) {
-  ghostOf(M)?.notifyCloning(message, "sound/effects/genetics.ogg", source);
-}
 
 /** /obj/item/defibrillator */
 export class Defibrillator extends Item {
@@ -413,7 +409,7 @@ export class Paddles extends TwoHanded {
     if ((!this.reqDefib && this.grabGhost) || (this.reqDefib && this.defib?.grabGhost)) {
       notifyGhostCloning(H, "Your heart is being defibrillated!");
       grabGhost(H);
-    } else if (this.canDefib(H)) notifyGhostCloning(H, "Your heart is being defibrillated. Re-enter your corpse if you want to be revived!", this);
+    } else if (this.canDefib(H)) notifyGhostCloning(H, "Your heart is being defibrillated. Re-enter your corpse if you want to be revived!", undefined, this);
     await this.doHelp(H, user);
     return true;
   }

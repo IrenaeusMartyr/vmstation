@@ -72,40 +72,29 @@ export function quirkBalance(quirks: string[]) {
 export function positiveQuirkCount(quirks: string[]) {
   return quirks.filter((q) => (QUIRKS.get(q)?.value ?? 0) > 0).length;
 }
-function lockReason(d: QuirkDef): string | null {
-  return d.moodQuirk && MOOD_DISABLED ? "Mood is disabled." : null;
-}
 
-/** preferences.dm trait;task=update. returns a warning for the player, or null when it worked */
-export function toggleQuirk(quirks: string[], name: string): string | null {
-  const d = QUIRKS.get(name);
-  if (!d || lockReason(d)) return null;
-  for (const l of BLACKLIST) {
-    for (const q of quirks) if (l.includes(name) && l.includes(q) && q !== name) return `<span class='danger'>${escapeHtml(name)} is incompatible with ${escapeHtml(q)}.</span>`;
+/**
+ * preferences.dm trait;task=update: takes or refunds a quirk. A warning for the player, null when it worked, or
+ * undefined for a quirk that doesn't exist
+ */
+export function toggleQuirk(quirks: string[], quirk: string): string | null | undefined {
+  const d = QUIRKS.get(quirk);
+  if (!d) return undefined;
+  // two quirks have lined up in the list of the list of quirks that conflict with each other
+  for (const L of BLACKLIST) {
+    for (const Q of quirks) if (L.includes(quirk) && L.includes(Q) && Q !== quirk) return `<span class='danger'>${escapeHtml(quirk)} is incompatible with ${escapeHtml(Q)}.</span>`;
   }
+  const value = d.value;
   const balance = quirkBalance(quirks);
-  if (quirks.includes(name)) {
-    if (balance + d.value < 0) return "<span class='warning'>Refunding this would cause you to go below your balance!</span>";
-    quirks.splice(quirks.indexOf(name), 1);
+  if (quirks.includes(quirk)) {
+    if (balance + value < 0) return "<span class='warning'>Refunding this would cause you to go below your balance!</span>";
+    quirks.splice(quirks.indexOf(quirk), 1);
   } else {
-    if (d.value > 0 && positiveQuirkCount(quirks) >= MAX_QUIRKS) return `<span class='warning'>You can't have more than ${MAX_QUIRKS} positive quirks!</span>`;
-    if (balance - d.value < 0) return "<span class='warning'>You don't have enough balance to gain this quirk!</span>";
-    quirks.push(name);
+    if (positiveQuirkCount(quirks) >= MAX_QUIRKS) return `<span class='warning'>You can't have more than ${MAX_QUIRKS} positive quirks!</span>`;
+    if (balance - value < 0) return "<span class='warning'>You don't have enough balance to gain this quirk!</span>";
+    quirks.push(quirk);
   }
   return null;
-}
-
-/** what the Quirk Preferences page draws (SetQuirks) */
-export function quirkMenuData(quirks: string[]) {
-  return {
-    max: MAX_QUIRKS,
-    positive: positiveQuirkCount(quirks),
-    balance: quirkBalance(quirks),
-    list: [...QUIRKS.values()].map((d) => {
-      const has = quirks.includes(d.name);
-      return { name: d.name, desc: d.desc, value: d.value, cost: has ? d.value : -d.value, has, locked: lockReason(d) };
-    }),
-  };
 }
 
 // ---- the mob side ----
@@ -386,7 +375,7 @@ export function assignQuirks(h: Human, p: Player, spawnEffects: boolean) {
 
 export function addQuirk(h: Human, name: string, spawnEffects: boolean) {
   const def = QUIRKS.get(name);
-  if (!def || lockReason(def) || hasQuirk(h, name)) return;
+  if (!def || (def.moodQuirk && MOOD_DISABLED) || hasQuirk(h, name)) return;
   const q: Held = { def, data: {} };
   const list = HELD.get(h) ?? [];
   list.push(q);

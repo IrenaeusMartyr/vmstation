@@ -19,7 +19,7 @@ import { Projectile } from "../../combat/weapons";
 import { MobSpawn } from "../../mob_spawn";
 import { JOBS } from "../../jobs";
 import { flatHumanIcon, randomCharacter } from "../../preferences";
-import type { Preferences } from "../../../net/player";
+import { defaultPreferences } from "../../../net/player";
 import { tryToZombieInfect } from "../zombies";
 import { capitalize, pTheir, prob, rand, theName } from "../../util";
 
@@ -144,7 +144,10 @@ export class SimpleZombie extends HostileAnimal {
 
   /** setup_visuals(): a random body of the zombie species in its job's outfit, and the corpse it'll leave */
   setupVisuals() {
-    const prefs = { ...randomCharacter({ species: "human" } as Preferences), species: "zombie" } as Preferences;
+    const prefs = defaultPreferences("");
+    randomCharacter(prefs);
+    prefs.species = "zombie";
+    prefs.randomBody = true;
     const J = JOBS.get(this.zombiejob) ?? null;
     // They have claws now
     const outfitVars = J?.outfit ? { rHand: null, lHand: null } : undefined;

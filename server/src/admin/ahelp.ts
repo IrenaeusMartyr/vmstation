@@ -38,7 +38,7 @@ export function adminHelp(p: Player, text: string) {
   const html = `<span class='adminhelp'>HELP #${t.id}: <a href='#' data-action='admin:ticket' data-id='${t.id}'>${escapeHtml(p.key)}</a> (${escapeHtml(p.mob?.name ?? "lobby")}): ${escapeHtml(text)}</span>`;
   for (const a of admins) {
     a.toChat(html, ChatType.AdminHelp);
-    a.notify("Adminhelp", `${p.key}: ${text.slice(0, 80)}`);
+    a.windowFlash(true);
     if (a.prefs.soundAdminhelp) a.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
   }
   p.toChat(`<span class='adminnotice'>PM to-<b>Admins</b>: ${escapeHtml(text)}</span>`, ChatType.AdminPm);
@@ -59,7 +59,7 @@ export function adminPM(from: Player, to: Player, text: string) {
   if (from.isAdmin()) {
     to.toChat(`<span class='adminsay' style='font-size:1.3em'>-- Administrator private message --</span><br><span class='adminsay'>Admin PM from-<b><a href='#' data-action='admin:reply' data-ckey='${escapeHtml(from.ckey)}'>${escapeHtml(from.key)}</a></b>: ${shown}</span><br><i>Click on the administrator's name to reply.</i>`, ChatType.AdminPm);
     to.sendSound({ file: "sound/effects/adminhelp", volume: 60, channel: "admin" });
-    to.notify("Admin PM", text.slice(0, 80));
+    to.windowFlash(true);
   } else {
     to.toChat(`<span class='adminnotice'>Reply PM from-<b>${escapeHtml(from.key)}</b>: ${shown}</span>`, ChatType.AdminPm);
   }

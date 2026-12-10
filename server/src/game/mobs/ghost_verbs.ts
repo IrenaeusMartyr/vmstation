@@ -11,7 +11,6 @@ import { resolvedVars } from "../../engine/typetree";
 import { R_SPAWN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { addVerb, runVerb } from "../verbs";
-import { saveAll } from "../preferences";
 import { registerUI, openUI, type UIHost } from "../ui";
 import { game } from "../hooks";
 import { SSticker } from "../ticker";
@@ -259,32 +258,6 @@ addVerb({ name: "observe", label: "Observe", category: "OOC", available: isGhost
   const target = world.get(Number(a.id));
   // Only mobs have eyes to look through
   if (target instanceof Mob && target !== g) g.observe(target);
-} });
-
-// The chat toggles, in the Preferences tab like the original's Settings > Ghost menu
-const TOGGLES: [string, string, "ghostEars" | "ghostSight" | "ghostWhispers" | "ghostRadio" | "ghostPda", (on: boolean) => string][] = [
-  ["toggle_ghost_ears", "Show/Hide GhostEars", "ghostEars", (on) => `As a ghost, you will now ${on ? "see all speech in the world" : "only see speech from nearby mobs"}.`],
-  ["toggle_ghost_sight", "Show/Hide GhostSight", "ghostSight", (on) => `As a ghost, you will now ${on ? "see all emotes in the world" : "only see emotes from nearby mobs"}.`],
-  ["toggle_ghost_whispers", "Show/Hide GhostWhispers", "ghostWhispers", (on) => `As a ghost, you will now ${on ? "see all whispers in the world" : "only see whispers from nearby mobs"}.`],
-  ["toggle_ghost_radio", "Show/Hide GhostRadio", "ghostRadio", (on) => `As a ghost, you will now ${on ? "see radio chatter" : "not see radio chatter"}.`],
-  ["toggle_ghost_pda", "Show/Hide GhostPDA", "ghostPda", (on) => `As a ghost, you will now ${on ? "see all pda messages in the world" : "only see pda messages from nearby mobs"}.`],
-];
-for (const [name, label, key, say] of TOGGLES) {
-  addVerb({ name, label, category: "Preferences", run: (p) => {
-    p.prefs[key] = p.prefs[key] === false;
-    p.toChat(say(p.prefs[key] !== false));
-    saveAll(p);
-  } });
-}
-addVerb({ name: "toggle_deathrattle", label: "Toggle Deathrattle", category: "Preferences", run: (p) => {
-  p.prefs.deathrattle = p.prefs.deathrattle === false;
-  p.toChat(`You will ${p.prefs.deathrattle ? "now" : "no longer"} get messages when a sentient mob dies.`);
-  saveAll(p);
-} });
-addVerb({ name: "toggle_arrivalrattle", label: "Toggle Arrivalrattle", category: "Preferences", run: (p) => {
-  p.prefs.arrivalrattle = p.prefs.arrivalrattle === false;
-  p.toChat(`You will ${p.prefs.arrivalrattle ? "now" : "no longer"} get messages when someone joins the station.`);
-  saveAll(p);
 } });
 
 // ---- the HUD buttons (obj/screen/ghost) ----

@@ -9,8 +9,13 @@ import type { MapScene } from "./map";
 import { tooltip, type TipContent } from "./tooltip";
 import { setClientCanvas, setClientColour } from "./client_color";
 
-const UI = "icons/mob/screen_midnight";
+/** The player's UI style (ui_style2icon()); Midnight until their preferences say otherwise */
+let UI = "icons/mob/screen_midnight";
 const TILE = 32;
+/** hide_toggle's desc */
+const ACTION_TOGGLE_DESC = "Shift-click any button to reset its position, and Control-click it to lock it in place. Alt-click this button to reset all buttons to their default positions.";
+/** /obj/screen/movable x_off and y_off: a dropped button lands centred on the mouse */
+const MOVABLE_OFFSET = -16;
 
 /** HUD_STYLE_STANDARD, HUD_STYLE_REDUCED and HUD_STYLE_NOHUD */
 enum HudStyle {
@@ -105,6 +110,13 @@ export class Hud {
   }
 
   layout() {
+    this.rebuild();
+  }
+
+  /** The UI style changed: every button redrawn in the new icon */
+  setStyle(icon: string) {
+    if (icon === UI) return;
+    UI = icon;
     this.rebuild();
   }
 
@@ -392,15 +404,24 @@ export class Hud {
       // An image overlay of its own, such as a flattened human
       (a.image ?? []).forEach((o, j) => this.draw(el, o.icon, o.state, { depth: 2 + j * 0.01, color: o.color, px: o.px, py: o.py, crop: o.crop }));
     });
-    // action buttons along the top, left to right (changeling powers, spells...)
+    // action buttons in rows along the top (changeling powers, spells...), or wherever they were dragged
     (d.actions ?? []).forEach((a, i) => {
-      const el = this.addEl({ key: `action-${a.id}`, tx: 1 + i, ox: 0, ty: this.viewH(), oy: 0, bg: null, action: `act:${a.id}` });
+      const loc = (a.loc && parseScreenLoc(a.loc, W, this.viewH())) || { tx: 1 + i, ox: 0, ty: this.viewH(), oy: 0 };
+      const el = this.addEl({ key: `action-${a.id}`, ...loc, bg: null, action: `act:${a.id}` });
       el.tip = { title: a.name, content: a.desc ?? "", theme: a.theme ?? "" };
       // UpdateButtonIcon(): an unavailable action's button is tinted rgba(128, 0, 0, 128)
       const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
       this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
       this.draw(el, a.icon, a.state, { depth: 2, ...tint });
     });
+    // hide_actions_toggle: the UI style's template with the hide or show arrow on it
+    const toggleLoc = d.actionToggle && parseScreenLoc(d.actionToggle.loc, W, this.viewH());
+    if (d.actionToggle && toggleLoc) {
+      const el = this.addEl({ key: "action-toggle", ...toggleLoc, bg: null, action: "acttoggle" });
+      el.tip = { title: d.actionToggle.hidden ? "Show Buttons" : "Hide Buttons", content: ACTION_TOGGLE_DESC, theme: "" };
+      this.draw(el, UI, "template");
+      this.draw(el, "icons/mob/actions", d.actionToggle.hidden ? "show" : "hide", { depth: 2 });
+    }
     if (d.hotkeyUiHidden && d.kind === "human") this.removeEls((el) => el.key === "resist" || el.key === "throw");
     this.applyHudStyle(d.hudStyle ?? HudStyle.Standard, W);
     // The fullscreen overlays (mob.screens) in layer order, stretched over the view as update_for_view() did, or
@@ -513,6 +534,22 @@ export class Hud {
   }
 
   /** What's under the pointer on the hud */
+  /** The screen-loc of a drop, as /obj/screen/movable/MouseDrop() normalises it: tile and pixel, the pixel off by x_off/y_off */
+  dropLoc(p: Phaser.Input.Pointer): string {
+    const wp = this.scene.hudCam.getWorldPoint(p.x, p.y);
+    const bx = Math.floor(wp.x);
+    const by = Math.floor(this.viewH() * TILE - wp.y);
+    const tx = Math.floor(bx / TILE) + 1;
+    const ty = Math.floor(by / TILE) + 1;
+    return `${tx}:${bx - (tx - 1) * TILE + MOVABLE_OFFSET},${ty}:${by - (ty - 1) * TILE + MOVABLE_OFFSET}`;
+  }
+
+  /** A movable screen object under the pointer (an action button or the hide toggle) */
+  movableAt(hit: HudHit | null): string | null {
+    const a = hit?.action;
+    return a && (a.startsWith("act:") || a === "acttoggle") ? a : null;
+  }
+
   pick(p: Phaser.Input.Pointer): HudHit | null {
     const wp = this.scene.hudCam.getWorldPoint(p.x, p.y);
     for (let i = this.els.length - 1; i >= 0; i--) {
@@ -592,7 +629,8 @@ export class Hud {
       default:
         if (hit.action.startsWith("alert:")) net.hud("alert", { id: hit.action.slice(6) });
         else if (hit.action.startsWith("ghost:")) net.hud("ghost", { button: hit.action.slice(6) });
-        else if (hit.action.startsWith("act:")) net.hud("action", { id: hit.action.slice(4) });
+        else if (hit.action.startsWith("act:")) net.hud("action", { id: hit.action.slice(4), ...mods });
+        else if (hit.action === "acttoggle") net.hud("actiontoggle", mods);
         else net.hud(hit.action);
     }
   }

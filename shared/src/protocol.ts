@@ -203,7 +203,9 @@ export interface HudPacket {
   screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
-  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string }[];
+  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string; loc?: string }[];
+  /** hide_actions_toggle: where it sits, and whether the buttons are hidden (it shows "show" then); null off the screen */
+  actionToggle?: { loc: string; hidden: boolean } | null;
   /** enable_tips and tip_delay (milliseconds): examine tooltips on the items in your inventory */
   tips?: { enabled: boolean; delay: number };
   /** The fullscreen overlays (mob.screens), each drawn over the view in layer order. tiled: screen_loc WEST,SOUTH to
@@ -322,7 +324,6 @@ export const S2C = {
   hud: "hud",
   stat: "stat",
   lobby: "lobby",
-  notify: "notify",
   kicked: "kicked",
   fx: "fx",
   /** A runechat message over an atom (RunechatPacket in the server's game/runechat.ts) */
@@ -333,7 +334,21 @@ export const S2C = {
   parallaxPref: "parallax:pref",
   /** A radial menu shown, turned to its next page, or closed (RadialPacket) */
   radial: "radial",
+  /** The preferences the client applies itself (ClientPrefsPacket) */
+  clientPrefs: "client:prefs",
+  /** window_flash(): flash the window to get the player's attention */
+  windowFlash: "window:flash",
+  /** fit_viewport(): fit the map pane's width to the view */
+  fitViewport: "viewport:fit",
 } as const;
+
+/** clientfps, ambientocclusion, auto_fit_viewport and the UI style's icon */
+export interface ClientPrefsPacket {
+  fps: number;
+  ambientOcclusion: boolean;
+  autoFitViewport: boolean;
+  uiStyle: string;
+}
 
 export const C2S = {
   move: "move",
@@ -346,7 +361,6 @@ export const C2S = {
   ui_close: "ui:close",
   hud: "hud",
   lobby: "lobby",
-  prefs: "prefs",
   typing: "typing",
   /** keyDown/keyUp: a key pressed or released, by its BYOND name ({ key, down }) */
   key: "key",

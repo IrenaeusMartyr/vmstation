@@ -9,6 +9,7 @@ import { Intent, NODROP, type Mob } from "../engine/mob";
 import { aIntentChange, IntentHotkey } from "./keybindings";
 import { moodOf } from "./mood";
 import { openLanguageMenu } from "./languages";
+import { actionButtonClick, actionButtonDrop, hideToggleClick, hideToggleDrop } from "./action_buttons";
 
 const INTENTS = [Intent.Help, Intent.Disarm, Intent.Grab, Intent.Harm];
 const ZONES = ["head", "eyes", "mouth", "chest", "groin", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand", "l_foot", "r_foot"];
@@ -21,6 +22,8 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     case "intent": {
       const i = String(payload.intent);
       const picked = INTENTS.find((x) => x === i);
+      // act_intent/segmented/Click(): the quarter clicked with INTENT_STYLE on, else round to the next
+      if (picked && !p.prefs.intentStyle) return aIntentChange(mob, IntentHotkey.Right);
       if (picked) mob.intent = picked;
       else if (i === "cycle") mob.intent = INTENTS[(INTENTS.indexOf(mob.intent) + 1) % 4];
       // act_intent/Click(): the single-button selector steps to the mob's next intent
@@ -113,8 +116,13 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     case "slot":
       return slotClick(p, String(payload.slot), payload);
     case "action":
-      mob.useAction(String(payload.id));
-      return;
+      return actionButtonClick(p, mob, String(payload.id), payload);
+    case "actiondrag":
+      return actionButtonDrop(p, mob, String(payload.id), payload.over ? String(payload.over) : null, payload.loc ? String(payload.loc) : null);
+    case "actiontoggle":
+      return hideToggleClick(p, mob, payload);
+    case "actiontoggledrag":
+      return hideToggleDrop(mob, payload.loc ? String(payload.loc) : null);
     case "ghost":
       world.events.emit("ghostButton", p, String(payload.button));
       return;

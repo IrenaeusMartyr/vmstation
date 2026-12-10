@@ -432,7 +432,8 @@ export class Observer extends Mob {
   }
 
   /** notify_cloning(): someone's trying to bring your body back */
-  notifyCloning(message: string, sound: string | null, source: Atom | null) {
+  notifyCloning(message: string, sound: string | null, source: Atom | null, flashwindow = true) {
+    if (flashwindow) this.client?.windowFlash();
     if (message) this.toChat(`<span class='ghostalert'>${message}</span>`);
     if (source) this.addAlert({ id: `cloning_${source.id}`, name: "Revival", desc: message, source, action: "attack", until: Date.now() + 30000 });
     this.toChat(`<span class='ghostalert'><a href='#' data-action='ui' data-ui='ghost' data-act='reenter'>(Click to re-enter)</a></span>`);
@@ -578,7 +579,12 @@ export function makeObserver(p: Player): Observer {
  * notify_ghosts(): tell every ghost about something, with a link (to join, usually), an Orbit link for orbit
  * notifications, and a screen alert that jumps to, orbits or clicks the source
  */
-export function notifyGhosts(message: string, opts: { sound?: string; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; ignoreKey?: string } = {}) {
+/** notify_ghost_cloning(): tell the body's ghost to come back */
+export function notifyGhostCloning(M: Mob, message: string, sound: string | null = "sound/effects/genetics", source: Atom | null = null, flashwindow = true) {
+  ghostOf(M)?.notifyCloning(message, sound, source, flashwindow);
+}
+
+export function notifyGhosts(message: string, opts: { sound?: string; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; ignoreKey?: string; flashwindow?: boolean } = {}) {
   const action = opts.action ?? "jump";
   for (const p of world.players) {
     const g = p.mob;
@@ -587,7 +593,7 @@ export function notifyGhosts(message: string, opts: { sound?: string; enterLink?
     const orbit = opts.source && action === "orbit" ? ` <a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${opts.source.id}'>(Orbit)</a>` : "";
     g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
     if (opts.sound) p.sendSound({ file: opts.sound, volume: 100 });
-    p.notify?.(opts.header ?? "Ghost notification", message.replace(/<[^>]+>/g, ""));
+    if (opts.flashwindow ?? true) p.windowFlash();
     if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, until: Date.now() + 30000 });
   }
 }

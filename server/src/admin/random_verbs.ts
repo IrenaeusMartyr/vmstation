@@ -9,6 +9,7 @@ import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
 import { world } from "../engine/world";
 import { Mob } from "../engine/mob";
+import { LIGHTING_PLANE_ALPHA_INVISIBLE, LIGHTING_PLANE_ALPHA_VISIBLE } from "../game/medical/internal_organs/eyes";
 import { Item } from "../engine/item";
 import { Trait } from "../engine/traits";
 import type { Player } from "../net/player";
@@ -445,10 +446,7 @@ async function toggleNuke(p: Player) {
   SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle Nuke", N.timing ? "1" : "0"]);
 }
 
-/**
- * toggle_combo_hud(): the advanced data HUDs and every antag HUD at once. The Combo HUD Lighting preference that makes
- * the view full-bright with it is in the preferences window's admin settings, which are not ported.
- */
+/** toggle_combo_hud(): the advanced data HUDs and every antag HUD at once, full-bright with the Combo HUD Lighting preference */
 export function toggleComboHud(p: Player) {
   if (!p.checkRights(R_ADMIN) || !p.mob) return;
   const M = p.mob;
@@ -458,6 +456,9 @@ export function toggleComboHud(p: Player) {
     if (addingHud) H.addHudTo(M);
     else H.removeHudFrom(M);
   }
+  if (p.prefs.comboHudLighting) M.lightingAlpha = addingHud ? LIGHTING_PLANE_ALPHA_INVISIBLE : LIGHTING_PLANE_ALPHA_VISIBLE;
+  // update_sight(): a carbon's works its lighting out again from its eyes, as the original's does
+  (M as Mob & { updateSight?(): void }).updateSight?.();
   p.toChat(`You toggled your admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
   messageAdmins(`${usr(p)} toggled their admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
   adminLog(`${usr(p)} toggled their admin combo HUD ${addingHud ? "ON" : "OFF"}.`);
@@ -557,6 +558,10 @@ addVerb({ name: "run_weather", label: "Run Weather", category: "Fun", rights: R_
 addVerb({ name: "mass_zombie_infection", label: "Mass Zombie Infection", category: "Fun", rights: R_FUN, run: (p) => massZombieInfection(p) });
 addVerb({ name: "mass_zombie_cure", label: "Mass Zombie Cure", category: "Fun", rights: R_FUN, run: (p) => massZombieCure(p) });
 addVerb({ name: "polymorph_all", label: "Polymorph All", category: "Fun", rights: R_FUN, run: (p) => polymorphAll(p) });
+// The combo HUD comes off with the powers that gave it
+world.events.on("adminDeactivating", (p: Player) => {
+  if (p.mob && hasAntagHud(p.mob)) toggleComboHud(p);
+});
 addVerb({ name: "toggle_combo_hud", label: "Toggle Combo HUD", category: "Admin", rights: R_ADMIN, run: (p) => toggleComboHud(p) });
 addVerb({ name: "show_tip", label: "Show Tip", category: "Admin", rights: R_ADMIN, run: (p) => showTip(p) });
 
@@ -684,7 +689,7 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
     hardsetDna(H, { ui: f.identity ?? null, newrealName: f.name ?? null, newbloodType: f.blood_type ?? null, speciesId: f.species ?? null, newfeatures: f.features ?? null });
   } else {
     const A = defaultPreferences(G.ckey);
-    Object.assign(A, randomCharacter(A));
+    randomCharacter(A);
     H.gender = A.gender;
     H.age = A.age;
     H.realName = A.realName;

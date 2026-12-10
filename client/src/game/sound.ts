@@ -1,16 +1,11 @@
 // sounds. Positional stuff gets panned and quieter with distance like byond's playsound().
-// Lobby music + admin music go on their own channels so you can mute them
+// Lobby music + admin music go on their own channels; the server only sends them to those whose preferences want them
 import type { SoundPacket } from "@vmstation/shared";
 
 class Sound {
   ctx: AudioContext | null = null;
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
   volume = 0.7;
-  musicOn = true;
-  /** Original SOUND_AMBIENCE: the random area sounds */
-  ambienceOn = true;
-  /** Original SOUND_SHIP_AMBIENCE: the looping station hum */
-  shipAmbienceOn = true;
   /** Sounds playing on a named channel (ambience, buzz). a new sound on a channel replaces the old one, like byond channels */
   private channels = new Map<string, AudioBufferSourceNode>();
   /** Where the listener is (the eye), tile coords */
@@ -78,8 +73,6 @@ class Sound {
     if (s.channel === "jukebox") return this.playJukebox(s);
     if (s.channel === "admin" || s.channel === "lobby" || s.url) return this.playMusic(s);
     if (s.channel && s.stop) return this.stopChannel(s.channel);
-    if (s.channel === "ambience" && !this.ambienceOn) return;
-    if (s.channel === "buzz" && !this.shipAmbienceOn) return;
     if (!s.file) return;
     const buf = await this.load(s.file);
     if (!buf) return;
@@ -151,7 +144,6 @@ class Sound {
       this.stopMusic();
       return;
     }
-    if (!this.musicOn) return;
     this.stopMusic();
     const url = s.url ?? `/assets/${s.file}.ogg`;
     const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
@@ -176,7 +168,7 @@ class Sound {
   private jukebox: { audio: HTMLAudioElement | null; yt: HTMLIFrameElement | null; x: number; y: number; volume: number } | null = null;
   private playJukebox(s: SoundPacket) {
     this.stopJukebox();
-    if (s.stop || !s.url || !this.musicOn) return;
+    if (s.stop || !s.url) return;
     const yt = s.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
     const jb = { audio: null as HTMLAudioElement | null, yt: null as HTMLIFrameElement | null, x: s.x ?? 0, y: s.y ?? 0, volume: s.volume / 100 };
     if (yt) {

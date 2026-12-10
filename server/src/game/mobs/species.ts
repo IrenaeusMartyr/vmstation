@@ -364,7 +364,7 @@ const MUTANT_BODYPARTS = "icons/mob/mutant_bodyparts";
 /** mutant_bodyparts per species, keyed by the dna feature */
 export const MUTANT_PARTS: Record<string, Record<string, MutantPart>> = {
   lizard: {
-    tail: { kind: "tails/lizard", icon: MUTANT_BODYPARTS, prefix: "tail", layers: [["BEHIND", BEHIND]], color: "mutant" },
+    tail_lizard: { kind: "tails/lizard", icon: MUTANT_BODYPARTS, prefix: "tail", layers: [["BEHIND", BEHIND]], color: "mutant" },
     spines: { kind: "spines", icon: MUTANT_BODYPARTS, prefix: "spines", layers: [["BEHIND", 0.6]], color: "mutant" },
     snout: { kind: "snouts", icon: MUTANT_BODYPARTS, prefix: "snout", layers: [["ADJ", ADJ]], color: "mutant" },
     horns: { kind: "horns", icon: MUTANT_BODYPARTS, prefix: "horns", layers: [["ADJ", 3.6]], color: "mutant" },
@@ -386,7 +386,7 @@ export const MUTANT_PARTS: Record<string, Record<string, MutantPart>> = {
   },
 };
 /** default_features */
-export const DEFAULT_FEATURES: Record<string, string> = { tail: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None", ears: "Cat", tail_human: "Cat", moth_wings: "Plain", moth_markings: "None", caps: "Round", wings: "None" };
+export const DEFAULT_FEATURES: Record<string, string> = { tail_lizard: "Smooth", snout: "Round", horns: "None", frills: "None", spines: "None", ears: "Cat", tail_human: "Cat", moth_wings: "Plain", moth_markings: "None", caps: "Round", wings: "None" };
 /** Kept for the lizard-only callers */
 export const LIZARD_PARTS = MUTANT_PARTS.lizard;
 /** The choices for a feature in character setup ("None" first, locked ones like Burnt Off left out) */

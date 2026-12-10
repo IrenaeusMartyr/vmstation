@@ -105,6 +105,8 @@ class TickerSubsystem extends Subsystem {
     // Uplink stock depends on the round's game mode
     setUplinkModeSource(() => this.mode?.type ?? null);
     this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+    // let them know lobby has opened up
+    for (const p of world.players) p.windowFlash(true);
     const ticker = this;
     bindRoundState({
       get setupDone() {

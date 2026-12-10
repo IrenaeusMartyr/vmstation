@@ -52,9 +52,9 @@ export class LizardTail extends Tail {
     if (!(H instanceof Human)) return;
     const parts = bodyparts(H);
     // Checked, so it doesn't overwrite the tail of a lizard it spawned in
-    if (!parts.has("tail")) {
-      H.features.tail = this.tailType;
-      parts.add("tail");
+    if (!parts.has("tail_lizard")) {
+      H.features.tail_lizard = this.tailType;
+      parts.add("tail_lizard");
     }
     if (!parts.has("spines")) {
       H.features.spines = this.spines;
@@ -66,10 +66,10 @@ export class LizardTail extends Tail {
     super.onRemove(H);
     if (!(H instanceof Human)) return;
     const parts = bodyparts(H);
-    parts.delete("tail");
+    parts.delete("tail_lizard");
     parts.delete("spines");
     this.color = H.mutantColor ?? null;
-    this.tailType = H.features.tail ?? this.tailType;
+    this.tailType = H.features.tail_lizard ?? this.tailType;
     this.spines = H.features.spines ?? this.spines;
     H.updateIcon();
   }

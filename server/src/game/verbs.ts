@@ -3,7 +3,7 @@
 import { VERBS, addVerb, type Verb } from "./verb_registry";
 import { toggleSensors } from "./huds";
 import type { Player } from "../net/player";
-import { UP, DOWN, type StatTab } from "@vmstation/shared";
+import { UP, DOWN, S2C, type StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -12,7 +12,7 @@ import { Living } from "./mobs/living";
 import { Item } from "../engine/item";
 import { Observer } from "./mobs/observer";
 import { settings } from "../config";
-import { prefsWindowData, saveAll } from "./preferences";
+import { showChoices, savePreferences } from "./preferences";
 import { openPolls } from "./polls";
 import { SSticker } from "./ticker";
 import { SSshuttle } from "./shuttle/emergency";
@@ -132,14 +132,16 @@ addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
   const list = [...world.players].filter((x) => x.connected && x.rank).map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}`);
   p.toChat(`<b>Current Admins:</b><br>${list.length ? list.join("<br>") : "nobody :("}`);
 } });
-addVerb({ name: "setup", label: "Character Setup", category: "OOC", run: (p) => p.openWindow({ id: "prefs", kind: "prefs", title: "Character Setup", width: 760, height: 620, data: prefsWindowData(p) }) });
+addVerb({ name: "setup", label: "Character Setup", category: "OOC", run: (p) => showChoices(p) });
+/** fit_viewport(): "Fit the width of the map window to match the viewport" */
+addVerb({ name: "fit_viewport", label: "Fit Viewport", category: "OOC", run: (p) => p.send(S2C.fitViewport, {}) });
 addVerb({ name: "polls", label: "Show Polls", category: "OOC", run: (p) => openPolls(p) });
 addVerb({ name: "changelog", label: "Changelog", category: "OOC", run: (p) => p.send("open:changelog", {}) });
 // Reading the changelog marks it read for this player (prefs.lastchangelog), wherever they log in from
 addVerb({ name: "changelog_seen", label: "Changelog seen", category: "hidden", run: (p, a) => {
   if (typeof a.hash !== "string" || a.hash.length > 64) return;
   p.prefs.lastChangelog = a.hash;
-  saveAll(p);
+  savePreferences(p);
 } });
 addVerb({ name: "rules", label: "Rules", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.rules, confirm: true }) });
 addVerb({ name: "wiki", label: "Wiki", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.wiki, confirm: true }) });

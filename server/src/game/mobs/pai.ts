@@ -39,7 +39,7 @@ import { SSticker } from "../ticker";
 import { openUI, registerUI } from "../ui";
 import { prompts } from "../input";
 import { mindOf } from "../mind";
-import { saveAll } from "../preferences";
+import { savePaiPersonality } from "../preferences";
 import { namesFile } from "../strings";
 import { pick, pTheir, pTheyre, pThey } from "../util";
 import type { Player } from "../../net/player";
@@ -1340,11 +1340,10 @@ registerUI("pairecruit", (p, action, params) => {
     case "role": if (t) candidate.role = clean(t, MAX_MESSAGE_LEN); break;
     case "ooc": if (t) candidate.comments = clean(t, MAX_MESSAGE_LEN); break;
     case "save":
-            p.prefs.paiCandidate = { name: candidate.name, description: candidate.description, role: candidate.role, comments: candidate.comments };
-      saveAll(p);
+      savePaiPersonality(p, { name: candidate.name, description: candidate.description, role: candidate.role, comments: candidate.comments });
       break;
     case "load": {
-      const s = p.prefs.paiCandidate as Partial<PaiCandidate> | undefined;
+      const s = p.prefs.paiCandidate;
       // In case people have saved unsanitized stuff
       if (s) Object.assign(candidate, { name: clean(s.name, MAX_NAME_LEN), description: clean(s.description, MAX_MESSAGE_LEN), role: clean(s.role, MAX_MESSAGE_LEN), comments: clean(s.comments, MAX_MESSAGE_LEN) });
       break;

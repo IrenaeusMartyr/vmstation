@@ -24,6 +24,8 @@ import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";
 import type { Objective } from "./objective";
 import { AntagHud, allAntagHuds, setAntagHud } from "./antag_hud";
+import { autoDeadmin } from "../../admin/deadmin";
+import { settings } from "../../config";
 
 /** can_hijack: how an antagonist alone on the shuttle affects a hijack */
 export enum HijackStance {
@@ -167,6 +169,8 @@ export abstract class AntagDatum extends Datum {
     if (!this.silent) this.greet();
     this.applyInnateEffects();
     this.giveAntagMoodies();
+    const C = current.client;
+    if (C?.rank && (settings.game.autoDeadminAntagonists || C.prefs.deadminAntagonist)) autoDeadmin(C);
   }
 
   /** on_removal() */
@@ -195,7 +199,6 @@ export abstract class AntagDatum extends Datum {
     this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
     current.toChat(lines.join("<br>"), ChatType.Info);
     if (this.greetSound) current.client?.sendSound({ file: this.greetSound, volume: 100 });
-    current.client?.notify("You are an antagonist!", this.name);
   }
 
   farewell(): void {}

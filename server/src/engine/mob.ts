@@ -747,8 +747,35 @@ export class Mob extends Movable {
     if (!this.doAfters.length) world.doAfters.delete(this);
   }
 
+  /** Grant(): the button's id among the same-named buttons, and its remembered place from the client's preferences */
   addAction(a: MobAction) {
-    this.actions = [...this.actions.filter((x) => x.id !== a.id), a];
+    const others = this.actions.filter((x) => x.id !== a.id);
+    let bitfield = 0;
+    let counter = 0;
+    for (const A of others) {
+      if (A.name === a.name && A.buttonId) {
+        counter += 1;
+        bitfield |= A.buttonId;
+      }
+    }
+    bitfield = ~bitfield;
+    let bitflag = 1;
+    for (let i = 1; i <= counter + 1; i++) {
+      if (bitfield & bitflag) {
+        a.buttonId = bitflag;
+        break;
+      }
+      bitflag *= 2;
+    }
+    this.actions = [...others, a];
+    const C = this.client;
+    if (C) {
+      const saved = C.prefs.actionButtonsScreenLocs[`${a.name}_${a.buttonId}`] ?? null;
+      // even if it's not defaultly locked we should remember we locked it before (the original's precedence: the id
+      // makes it the remembered place either way)
+      a.locked = (C.prefs.buttonsLocked || a.buttonId) ? !!saved : false;
+      a.moved = a.buttonId ? saved : null;
+    }
     this.updateHud();
   }
   removeAction(id: string) {
@@ -770,9 +797,27 @@ export class Mob extends Movable {
     this.stat = Stat.Dead;
   }
 
-  /** The action buttons as the HUD draws them */
+  /** hud_used.action_buttons_hidden */
+  actionButtonsHidden = false;
+  /** hud_used.hide_actions_toggle: where it was dragged to, and whether it's locked (prefs.buttons_locked when the HUD is made) */
+  hideActionsToggle: { moved: string | null; locked: boolean } | null = null;
+  hideToggle() {
+    return (this.hideActionsToggle ??= { moved: null, locked: !!this.client?.prefs.buttonsLocked });
+  }
+
+  /** update_action_buttons(): the buttons at their dragged places or in rows along the top, none while hidden */
   actionButtons(): NonNullable<HudPacket["actions"]> {
-    return this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, desc: a.desc, theme: a.theme }));
+    if (this.actionButtonsHidden) return [];
+    return this.actions.map((a, i) => ({
+      id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, desc: a.desc, theme: a.theme,
+      loc: a.moved || buttonNumberToScreenCoords(i + 1),
+    }));
+  }
+  /** The hide/show toggle after the last button, or where it was dragged; off the screen with no buttons showing */
+  actionToggleData(): HudPacket["actionToggle"] {
+    const T = this.hideToggle();
+    if (!this.actionButtonsHidden && !this.actions.length) return null;
+    return { loc: T.moved || buttonNumberToScreenCoords(this.actionButtonsHidden ? 1 : this.actions.length + 1), hidden: this.actionButtonsHidden };
   }
 
   /** Hud stuff the player needs. Subclasses add health, slots etc */
@@ -874,6 +919,18 @@ export class Mob extends Movable {
 }
 
 /** An action button. use() runs when clicked */
+/** AB_MAX_COLUMNS */
+const AB_MAX_COLUMNS = 10;
+/** ButtonNumberToScreenCoords(): rows of ten along the top of the screen */
+function buttonNumberToScreenCoords(number: number): string {
+  const row = Math.floor((number - 1) / AB_MAX_COLUMNS);
+  const col = ((number - 1) % AB_MAX_COLUMNS) + 1;
+  const coordCol = `+${col - 1}`;
+  const coordColOffset = 4 + 2 * col;
+  const coordRow = row ? `${-row}` : "+0";
+  return `WEST${coordCol}:${coordColOffset},NORTH${coordRow}:-6`;
+}
+
 export interface MobAction {
   id: string;
   name: string;
@@ -887,6 +944,11 @@ export interface MobAction {
   desc?: string;
   theme?: string;
   use(m: Mob): void;
+  /** The button's id among the owner's buttons of the same name, what its remembered place is saved under */
+  buttonId?: number;
+  /** moved: the screen_loc it was dragged to */
+  moved?: string | null;
+  locked?: boolean;
 }
 
 export interface DoAfter {

@@ -27,6 +27,7 @@ import "./mobs/taste";
 import { ghostize, Observer } from "./mobs/observer";
 import "./turfs/turfs";
 import "./footsteps";
+import "./preferences_toggles";
 import "./ambience";
 import "./language_sources";
 import "./effects/effects";
@@ -548,7 +549,7 @@ import "./content";
 import { SSticker } from "./ticker";
 import { statTabsFor } from "./verbs";
 import "./mobs/ghost_verbs";
-import { loadPrefs } from "./preferences";
+import { loadPrefs, clientPrefsOf } from "./preferences";
 import { loadLanguages } from "./languages";
 import { loadQuirks } from "./quirks";
 import { loadMoodEvents } from "./mood";
@@ -697,6 +698,7 @@ game.loadPlayer = async (p: Player) => {
 };
 
 game.playerConnected = (p: Player) => {
+  p.send(S2C.clientPrefs, clientPrefsOf(p.prefs));
   if (p.mob) {
     p.mob.client = p;
     p.mob.updateHud();

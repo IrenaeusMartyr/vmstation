@@ -370,7 +370,7 @@ class AuroraCaelus extends RoundEvent {
   auroraProgress = 0;
   override announce() {
     priorityAnnounce(`${stationName()}: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.`, "", "sound/misc/notice2", null, "Nanotrasen Meteorology Division");
-    for (const p of world.players) if (p.mob && isStationLevel(p.mob.z) && p.prefs.midis !== false) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
+    for (const p of world.players) if (p.mob && isStationLevel(p.mob.z) && p.prefs.hearMidis) p.sendSound({ file: "sound/ambience/aurora_caelus", volume: 20 });
   }
   override start() {
     for (const S of starlitSpace()) {

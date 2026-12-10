@@ -30,7 +30,12 @@ export function setLoginMusic(music: string) {
 /** Original client/playtitlemusic() */
 export function playTitleMusic(p: Player, volume = 85) {
   if (!loginMusic) pickLoginMusic();
-  if (loginMusic) p.sendSound({ file: strip(loginMusic), volume, channel: "lobby", loop: false });
+  if (loginMusic && p.prefs.lobbyMusic) p.sendSound({ file: strip(loginMusic), volume, channel: "lobby", loop: false });
+}
+/** toggle_ship_ambience: the hum stopped, to start again on entering an area (client.ambience_playing = 0) */
+export function stopShipHum(p: Player) {
+  shipHum.delete(p);
+  p.sendSound({ file: "", volume: 0, channel: "buzz", stop: true });
 }
 export function stopTitleMusic(p: Player) {
   p.sendSound({ file: "", volume: 0, channel: "lobby", stop: true });
@@ -47,6 +52,7 @@ export function enteredArea(m: Living, oldLoc: Atom | null) {
   const area = m.getTurf()?.area;
   if (!area || oldLoc?.getTurf()?.area === area) return;
   startShipHum(p);
+  if (!p.prefs.hearAmbience) return;
   const sounds = area.ambientsounds;
   if (!sounds?.length || !prob(35)) return;
   // client.played, reset by a timer a minute later
@@ -57,7 +63,7 @@ export function enteredArea(m: Living, oldLoc: Atom | null) {
 
 /** The ship hum, if this client isn't hearing it yet (client.ambience_playing) */
 function startShipHum(p: Player) {
-  if (shipHum.has(p)) return;
+  if (shipHum.has(p) || !p.prefs.hearShipAmbience) return;
   shipHum.add(p);
   p.sendSound({ file: "sound/ambience/shipambience", volume: 35, channel: "buzz", loop: true });
 }

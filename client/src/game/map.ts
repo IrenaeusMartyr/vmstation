@@ -79,6 +79,12 @@ const PARALLAX_LOOP_TIME_MS = 2500;
 const PENDING_ANIMATION_MS = 1000;
 /** PLANE_SPACE: space turfs */
 const PLANE_SPACE = -95;
+/** GAME_PLANE: the default plane, -1 in the original and 0 for most atoms here; FLOOR_PLANE (-2) and below are not on it */
+const GAME_PLANES: ReadonlySet<number> = new Set([-1, 0]);
+/** AMBIENT_OCCLUSION: filter(type="drop_shadow", x=0, y=0, size=4, color="#04080FAA") on the game plane */
+const AO_COLOUR = 0x04080f;
+const AO_STRENGTH = 0xaa / 0xff;
+const AO_SIZE = 4;
 
 export class MapScene extends Phaser.Scene {
   atoms = new Map<number, AtomView>();
@@ -115,7 +121,7 @@ export class MapScene extends Phaser.Scene {
   /** Something that can change the lighting happened since the last redraw */
   private lightDirty = true; // ugly fix but it should work *IRENAEUS*
   private animated = new Set<SpriteInfo>();
-  private dragFrom: { id: number; slot?: string; x: number; y: number } | null = null;
+  private dragFrom: { id: number; slot?: string; movable?: string; x: number; y: number } | null = null;
   /** The server's view of the lighting around us (lights, opaque and unlit tiles), seen or not */
   private lightingData: LightingPacket | null = null;
   /** shows/hides lighting (admins and ghosts toggle this) */
@@ -214,8 +220,10 @@ export class MapScene extends Phaser.Scene {
   }
 
   setViewSize(w: number, h: number) {
+    const changed = w !== this.viewW || h !== this.viewH;
     this.viewW = w;
     this.viewH = h;
+    if (changed) this.events.emit("viewsize");
     this.light.resize((w + 4) * TILE, (h + 4) * TILE);
     this.lightCorners.setSize(w + 5, h + 5);
     this.layoutCameras();
@@ -305,11 +313,30 @@ export class MapScene extends Phaser.Scene {
     this.atoms.set(a.id, v);
     this.indexAtom(v, true);
     this.rebuild(v);
+    this.occlude(v);
     const pending = this.pendingAnimations.get(a.id);
     if (pending) {
       this.pendingAnimations.delete(a.id);
       if (Date.now() - pending.at < PENDING_ANIMATION_MS) this.fx(pending.f);
     }
+  }
+
+  /** prefs.ambientocclusion: whether the game plane casts its drop shadow */
+  private ambientOcclusion = true;
+  setAmbientOcclusion(on: boolean) {
+    if (on === this.ambientOcclusion) return;
+    this.ambientOcclusion = on;
+    for (const v of this.atoms.values()) this.occlude(v);
+  }
+  /** The drop shadow round everything on the game plane that isn't a turf */
+  private occlude(v: AtomView) {
+    const want = this.ambientOcclusion && !v.snap.turf && GAME_PLANES.has(v.snap.plane ?? 0) && this.renderer.type === Phaser.WEBGL;
+    const fx = v.container.postFX;
+    if (!fx) return;
+    const has = fx.list.length > 0;
+    if (want === has) return;
+    if (want) fx.addGlow(AO_COLOUR, AO_STRENGTH * 2, 0, false, 0.1, AO_SIZE);
+    else fx.clear();
   }
 
   updateAtom(u: Partial<Appearance> & { id: number }) {
@@ -319,6 +346,7 @@ export class MapScene extends Phaser.Scene {
     const keep = { id: v.snap.id, x: v.snap.x, y: v.snap.y, z: v.snap.z, turf: v.snap.turf };
     v.snap = { ...keep, ...(u as Appearance) } as AtomSnapshot;
     this.rebuild(v);
+    this.occlude(v);
   }
 
   moveAtom(id: number, x: number, y: number, glide: number, dir: number) {
@@ -1165,7 +1193,8 @@ export class MapScene extends Phaser.Scene {
   private onPointerDown(p: Phaser.Input.Pointer) {
     const hudHit = this.hud.pick(p);
     if (hudHit) {
-      this.dragFrom = hudHit.itemId ? { id: hudHit.itemId, slot: hudHit.slot, x: p.x, y: p.y } : null;
+      const movable = this.hud.movableAt(hudHit);
+      this.dragFrom = hudHit.itemId ? { id: hudHit.itemId, slot: hudHit.slot, x: p.x, y: p.y } : movable ? { id: 0, movable, x: p.x, y: p.y } : null;
       return;
     }
     const v = this.pick(p);
@@ -1184,6 +1213,14 @@ export class MapScene extends Phaser.Scene {
     this.dragFrom = null;
     const hudHit = this.hud.pick(p);
     const moved = from && Math.hypot(p.x - from.x, p.y - from.y) > 8;
+    if (moved && from?.movable) {
+      // An action button or the toggle dragged: onto another button to swap, anywhere else to put it there
+      const loc = this.hud.dropLoc(p);
+      if (from.movable === "acttoggle") return void net.hud("actiontoggledrag", { loc });
+      const over = this.hud.movableAt(hudHit);
+      net.hud("actiondrag", { id: from.movable.slice(4), over: over && over !== "acttoggle" ? over.slice(4) : null, loc });
+      return;
+    }
     if (moved && from) {
       // Drag and drop
       if (hudHit?.slot) net.send("drag", { from: from.id, to: "slot", slot: hudHit.slot });

@@ -10,14 +10,14 @@ export const ETHEREAL_CHARGE_FULL = 100;
 
 /** GLOB.color_list_ethereal: the colours a player can pick */
 export const ETHEREAL_COLOR_LIST: Record<string, string> = {
-  "F Class(Green)": "#97ee63",
-  "F2 Class (Light Green)": "#00fa9a",
-  "F3 Class (Dark Green)": "#37835b",
-  "M Class (Red)": "#9c3030",
-  "M1 Class (Purple)": "#ee82ee",
-  "G Class (Yellow)": "#fbdf56",
-  "O Class (Blue)": "#3399ff",
-  "A Class (Cyan)": "#00ffff",
+  "F Class(Green)": "97ee63",
+  "F2 Class (Light Green)": "00fa9a",
+  "F3 Class (Dark Green)": "37835b",
+  "M Class (Red)": "9c3030",
+  "M1 Class (Purple)": "ee82ee",
+  "G Class (Yellow)": "fbdf56",
+  "O Class (Blue)": "3399ff",
+  "A Class (Cyan)": "00ffff",
 };
 
 export interface EtherealBattery {

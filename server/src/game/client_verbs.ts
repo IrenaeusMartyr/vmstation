@@ -13,7 +13,7 @@ import { addVerb } from "./verbs";
 import { prompts } from "./input";
 import { messageAdmins } from "./announce";
 import { keyName } from "./investigate";
-import { saveAll } from "./preferences";
+import { savePreferences, sanitizeOoccolor } from "./preferences";
 import { getExpReport } from "./job_exp";
 import { getPolicy, PolicyKeyword } from "./policy";
 import { chatState, toggleOoc, toggleDooc, handleSpamPrevention, Mute } from "./speech";
@@ -46,50 +46,13 @@ function adminFullMonty(M: Mob): string {
 
 // ---- OOC colours ----
 
-/** sanitize_ooccolor(): the colour with its lightness held to 40% at most, so it reads on the chat background */
-function sanitizeOoccolor(color: string): string {
-  const r = parseInt(color.slice(1, 3), 16) / 255;
-  const g = parseInt(color.slice(3, 5), 16) / 255;
-  const b = parseInt(color.slice(5, 7), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  let h = 0;
-  let s = 0;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-    h /= 6;
-  }
-  const L = Math.min(l, 0.4);
-  const hue = (p: number, q: number, t: number) => {
-    if (t < 0) t += 1;
-    if (t > 1) t -= 1;
-    if (t < 1 / 6) return p + (q - p) * 6 * t;
-    if (t < 1 / 2) return q;
-    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-    return p;
-  };
-  let rgb: number[];
-  if (s === 0) rgb = [L, L, L];
-  else {
-    const q = L < 0.5 ? L * (1 + s) : L + s - L * s;
-    const p = 2 * L - q;
-    rgb = [hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3)];
-  }
-  return `#${rgb.map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("")}`;
-}
-
 /** colorooc(): "Set Your OOC Color". Admins only: the original also allowed BYOND members */
 async function colorOoc(p: Player): Promise<void> {
   if (!p.checkRights(R_ADMIN)) return;
   const colour = await prompts.colour(p, "OOC color", "Please select your OOC color.");
   if (colour) {
     p.prefs.ooccolor = sanitizeOoccolor(colour);
-    saveAll(p);
+    savePreferences(p);
   }
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Set OOC Color");
 }
@@ -108,7 +71,7 @@ function ignoreKey(p: Player, C: Player, displayedKey: string): void {
   if (i >= 0) p.prefs.ignoring.splice(i, 1);
   else p.prefs.ignoring.push(C.key);
   p.toChat(`You are ${p.prefs.ignoring.includes(C.key) ? "now" : "no longer"} ignoring ${escapeHtml(displayedKey)} on the OOC channel.`);
-  saveAll(p);
+  savePreferences(p);
 }
 
 /** select_ignore(): "Ignore". A ghost sees other ghosts by their ghost's name as well */
@@ -256,14 +219,6 @@ async function setAdminNotice(p: Player): Promise<void> {
   adminNotice = notice;
 }
 
-/** A chat_toggles or toggles switch: flip the preference, save, and say what it does now */
-type PrefSwitch = "listenOoc" | "listenBankCard" | "listenRadio" | "listenDeadchat" | "listenPrayers" | "soundAdminhelp" | "soundPrayers";
-function flip(p: Player, pref: PrefSwitch, describe: (on: boolean) => string): void {
-  p.prefs[pref] = !p.prefs[pref];
-  saveAll(p);
-  p.toChat(describe(p.prefs[pref]));
-}
-
 // ---- the verbs ----
 
 addVerb({ name: "motd", label: "MOTD", category: "OOC", run: (p) => {
@@ -284,11 +239,10 @@ addVerb({ name: "pray", label: "Pray", category: "IC", run: async (p, a) => {
   if (text) pray(M, text);
 } });
 addVerb({ name: "colorooc", label: "Set Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => void colorOoc(p) });
-addVerb({ name: "listen_ooc", label: "Show/Hide OOC", category: "Preferences", run: (p) => flip(p, "listenOoc", (on) => `You will ${on ? "now" : "no longer"} see messages on the OOC channel.`) });
 // etips.dm: the examine tooltips on inventory items
 addVerb({ name: "toggle_tips", label: "Toggle Examine Tooltips", category: "Preferences", run: (p) => {
   p.prefs.enableTips = !p.prefs.enableTips;
-  saveAll(p);
+  savePreferences(p);
   p.mob?.updateHud();
   p.toChat(`<span class='danger'>Examine tooltips ${p.prefs.enableTips ? "en" : "dis"}abled.</span>`);
 } });
@@ -298,18 +252,10 @@ addVerb({ name: "change_tip_delay", label: "Set Examine Tooltip Delay", category
   // text2num(): anything that isn't a number is no delay at all
   const indelay = raw === null ? Number.NaN : Number.parseFloat(raw);
   p.prefs.tipDelay = Number.isFinite(indelay) ? indelay : 0;
-  saveAll(p);
+  savePreferences(p);
   p.mob.updateHud();
   p.toChat(`<span class='danger'>Tooltip delay set to ${Number.isFinite(indelay) ? indelay : ""} milliseconds.</span>`);
 } });
-addVerb({ name: "listen_bank_card", label: "Show/Hide Income Updates", category: "Preferences", run: (p) => flip(p, "listenBankCard", (on) => `You will ${on ? "now" : "no longer"} be notified when you get paid.`) });
-
-// Admin preferences (Prefs - Admin)
-addVerb({ name: "toggleadminhelpsound", label: "Hear/Silence Adminhelps", category: "Prefs - Admin", rights: 0, run: (p) => flip(p, "soundAdminhelp", (on) => `You will ${on ? "now" : "no longer"} hear a sound when adminhelps arrive.`) });
-addVerb({ name: "toggle_hear_radio", label: "Show/Hide Radio Chatter", category: "Prefs - Admin", rights: 0, run: (p) => flip(p, "listenRadio", (on) => `You will ${on ? "now" : "no longer"} see radio chatter from nearby radios or speakers`) });
-addVerb({ name: "deadchat", label: "Show/Hide Deadchat", category: "Prefs - Admin", rights: R_ADMIN, run: (p) => flip(p, "listenDeadchat", (on) => `You will ${on ? "now" : "no longer"} see deadchat.`) });
-addVerb({ name: "toggleprayers", label: "Show/Hide Prayers", category: "Prefs - Admin", rights: R_ADMIN, run: (p) => flip(p, "listenPrayers", (on) => `You will ${on ? "now" : "no longer"} see prayerchat.`) });
-addVerb({ name: "toggle_prayer_sound", label: "Hear/Silence Prayer Sounds", category: "Prefs - Admin", rights: R_ADMIN, run: (p) => flip(p, "soundPrayers", (on) => `You will ${on ? "now" : "no longer"} hear a sound when prayers arrive.`) });
 
 // Admin verbs
 addVerb({ name: "toggleooc", label: "Toggle OOC", category: "Server", rights: R_ADMIN, run: (p) => toggleOocVerb(p) });

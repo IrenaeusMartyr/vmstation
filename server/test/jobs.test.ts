@@ -15,7 +15,8 @@ test("jobs", async () => {
   const { volunteers } = await import("./helpers/ghost_role");
   const { Backbag, SecurityDepartment } = await import("../src/net/player");
   const naming = await import("../src/game/mobs/naming");
-  const { updatePrefs } = await import("../src/game/preferences");
+  const { processLink } = await import("../src/game/preferences");
+  const { prompts } = await import("../src/game/input");
   const { AI, Cyborg } = await import("../src/game/mobs/silicon");
   await bootGame();
   SSticker.phase = "playing";
@@ -28,6 +29,7 @@ test("jobs", async () => {
     setup?.(p);
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     h.realName = h.name = p.prefs.realName;
+    h.backbag = p.prefs.backpack; // copy_to()
     if (species) h.setSpecies(species);
     p.setMob(h);
     const chat: string[] = [];
@@ -124,8 +126,14 @@ test("jobs", async () => {
   assert.equal(naming.rejectBadName("<b>bold</b>"), null);
   const [pp] = volunteers("prefs") as any[];
   pp.toChat = () => {};
-  updatePrefs(pp, { customName: { id: "deity", name: "great honk" }, preferedSecurityDepartment: "Science", backpack: "Grey Duffel Bag" });
+  pp.openWindow = () => {};
+  (prompts as any).text = async () => "great honk";
+  await processLink(pp, { preference: "deity", task: "input" });
+  (prompts as any).choose = async (_u: any, _t: string, list: string[]) => list.find((x) => x === "Science" || x === "Grey Duffel Bag") ?? null;
+  await processLink(pp, { preference: "sec_dept", task: "input" });
+  await processLink(pp, { preference: "bag", task: "input" });
   assert.deepEqual([pp.prefs.customNames.deity, pp.prefs.preferedSecurityDepartment, pp.prefs.backpack], ["Great Honk", "Science", "Grey Duffel Bag"]);
-  updatePrefs(pp, { customName: { id: "cyborg", name: "" } });
+  (prompts as any).text = async () => "";
+  await processLink(pp, { preference: "cyborg", task: "input" });
   assert.equal(pp.prefs.customNames.cyborg, naming.DEFAULT_CYBORG_NAME, "an empty cyborg name is the default");
 });

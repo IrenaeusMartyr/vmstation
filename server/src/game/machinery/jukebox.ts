@@ -91,7 +91,8 @@ export class Jukebox extends Machinery {
     const t = this.getTurf();
     for (const p of world.players) {
       const m = p.mob;
-      const near = !!m && !!t && m.z === t.z && Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y)) <= RANGE;
+      // SOUND_INSTRUMENTS: the jukebox counts as an instrument
+      const near = !!m && !!t && p.prefs.hearInstruments && m.z === t.z && Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y)) <= RANGE;
       if (near && !this.listeners.has(p)) {
         this.listeners.add(p);
         p.send(S2C.sound, { file: "", url: song.url, volume: 60, channel: "jukebox", x: t!.x, y: t!.y, loop: !song.lengthSeconds });

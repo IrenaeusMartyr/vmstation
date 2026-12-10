@@ -1,6 +1,6 @@
 // in-game windows. drag the title bar to move, drag the corner to resize, X to close.
 // Every server UI (airlock wires, pdas, char setup, admin panels...) is a "kind" with a render function
-import type { UIWindowPacket } from "@vmstation/shared";
+import { CARDINALS, type UIWindowPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { paintPicture, type PictureData } from "./picture";
@@ -204,6 +204,19 @@ function browsePage(c: WinCtx) {
     }
     c.act(a.dataset.act!, params);
   });
+  // Right-click links: data-ract and data-rp, the href's right-click variant
+  page.addEventListener("contextmenu", (ev) => {
+    const a = (ev.target as HTMLElement).closest("a[data-ract]") as HTMLElement | null;
+    if (!a) return;
+    ev.preventDefault();
+    let params: Record<string, unknown> = {};
+    try {
+      params = JSON.parse(a.dataset.rp ?? "{}");
+    } catch {
+      params = {};
+    }
+    c.act(a.dataset.ract!, params);
+  });
   // Forms carry data-act and data-p the same way; submitting sends their named inputs along in the params
   page.addEventListener("submit", (ev) => {
     const form = (ev.target as HTMLElement).closest("form[data-act]") as HTMLFormElement | null;
@@ -229,6 +242,14 @@ function browsePage(c: WinCtx) {
   }
   // get_asset_datum(/datum/asset/spritesheet/...): spans naming an icon and state get its 32x32 sprite
   for (const span of page.querySelectorAll<HTMLElement>("span[data-icon]")) span.replaceWith(iconImg(span.dataset.icon!, span.dataset.state ?? "", { size: 32 }));
+  // show_character_previews(): the character in each cardinal direction, one under the other
+  const preview = c.data?.preview as { icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] } | null | undefined;
+  const holder = page.querySelector<HTMLElement>("[data-preview]");
+  if (holder && preview) {
+    holder.style.display = "flex";
+    holder.style.flexDirection = "column";
+    for (const dir of CARDINALS) holder.append(iconImg(preview.icon, preview.state, { dir, size: 64, overlays: preview.overlays }));
+  }
   c.body.append(page);
 }
 registerWindow("browse", browsePage);

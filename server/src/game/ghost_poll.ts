@@ -7,6 +7,12 @@ import { Observer } from "./mobs/observer";
 import { registerUI } from "./ui";
 import { POLL_IGNORE } from "./mobs/observer";
 
+/** showCandidatePollWindow(): the notice sound alerting them to their consideration, and the window flashed */
+function showCandidatePollWindow(p: Player) {
+  p.sendSound({ file: "sound/misc/notice2", volume: 100 });
+  p.windowFlash();
+}
+
 const polls = new Map<number, Set<Player>>();
 let nextPoll = 1;
 export function pollGhosts(question: string, seconds = 30): Promise<Player[]> {
@@ -27,7 +33,7 @@ export function pollGhostCandidates(question: string, jobbanType: string | null,
 function pollObservers(question: string, seconds: number, eligible: (p: Player) => boolean): Promise<Player[]> {
   const id = nextPoll++;
   polls.set(id, new Set());
-  for (const p of world.players) if (p.mob instanceof Observer && eligible(p)) p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Volunteer)</a></span>`);
+  for (const p of world.players) if (p.mob instanceof Observer && eligible(p)) showCandidatePollWindow(p), p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Volunteer)</a></span>`);
   return new Promise((resolve) => setTimeout(() => {
     const out = [...(polls.get(id) ?? [])].filter((p) => p.mob instanceof Observer);
     polls.delete(id);
@@ -40,7 +46,7 @@ export function pollGroup(question: string, group: Player[], seconds = 30): Prom
   const id = nextPoll++;
   polls.set(id, new Set());
   groupPolls.add(id);
-  for (const p of group) p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Yes)</a></span>`);
+  for (const p of group) showCandidatePollWindow(p), p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Yes)</a></span>`);
   return new Promise((resolve) => setTimeout(() => {
     const out = [...(polls.get(id) ?? [])].filter((p) => group.includes(p));
     polls.delete(id);

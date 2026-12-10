@@ -59,7 +59,8 @@ function parse(c: string): number[] {
 function glow(h: Human): Glow {
   let g = glows.get(h);
   if (!g) {
-    const base = parse(h.mutantColor ?? ETHEREAL_COLOR_LIST["F Class(Green)"]);
+    // on_species_gain(): default_color = "#" + features["ethcolor"], random_features() having picked one if nothing did
+    const base = parse(`#${(h.features.ethcolor ??= ETHEREAL_COLOR_LIST[pick(Object.keys(ETHEREAL_COLOR_LIST))])}`);
     g = { base, current: hex(base), emp: false, emag: false, empUntil: 0 };
     glows.set(h, g);
   }
