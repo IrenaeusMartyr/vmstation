@@ -4,6 +4,8 @@
 // through its modes: filtering, contaminated, draught, refill, cycle, siphon, panic siphon, off, and flood when
 // emagged. Swipe an ID (or alt-click) to unlock the controls; its wiring can short it out, cut the AI off, force a
 // panic siphon or trip the alarm.
+import type { Rcd } from "../items/rcd";
+import { RCD_UPGRADE_SIMPLE_CIRCUITS, type RcdVals } from "../rcd_defines";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -168,6 +170,17 @@ class AirAlarmWires extends Wires {
 
 export class AirAlarm extends Machinery implements UIHost {
   override type = "/obj/machinery/airalarm";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RCD_UPGRADE_SIMPLE_CIRCUITS) return false;
+    user.visibleMessage(`<span class='notice'>${e(user.name)} fabricates a circuit and places it into ${e(this.name)}.</span>`, "<span class='notice'>You adapt an air alarm circuit and slot it into the assembly.</span>");
+    this.buildstage = 1;
+    this.updateIcon();
+    return true;
+  }
   dangerLevel = 0;
   mode = AALARM_MODE_SCRUBBING;
   locked = true;

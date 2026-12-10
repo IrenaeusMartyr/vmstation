@@ -1373,5 +1373,4 @@ class Cockroach extends SimpleAnimal {
 registerType("/mob/living/simple_animal", SimpleAnimal);
 registerType("/mob/living/simple_animal/cockroach", Cockroach);
 registerType("/mob/living/simple_animal/hostile", HostileAnimal);
-registerType("/mob/living/simple_animal/pet", Pet);
 registerType("/mob/living/simple_animal/hostile/retaliate", RetaliateAnimal);

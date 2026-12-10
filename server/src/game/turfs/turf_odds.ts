@@ -16,6 +16,8 @@ import { Human } from "../mobs/human";
 import { type Bodypart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
 import { Obj, FREEZE_PROOF } from "../../engine/obj";
 import { pick, prob, rand, pTheir } from "../util";
+import type { Rcd } from "../items/rcd";
+import { RcdMode, type RcdVals } from "../rcd_defines";
 
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
@@ -159,6 +161,16 @@ export class GrassFloor extends Floor {
 /** Foamed plating: tile over it, or try to smash through it */
 export class FoamPlating extends Plating {
   override type = "/turf/open/floor/plating/foam";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 1 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.FloorWall) return false;
+    user.toChat("<span class='notice'>You build a floor.</span>");
+    this.changeTurf("/turf/open/floor/plating");
+    return true;
+  }
   override attackBy(item: Item, user: Mob) {
     if (item instanceof Stack && item.isType("/obj/item/stack/tile/plasteel")) {
       if (item.use(1)) {

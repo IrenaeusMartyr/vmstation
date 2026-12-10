@@ -1,5 +1,7 @@
 // The firelock frame (firedoor.dm's /obj/structure/firelock_frame): bolt it down into a firelock, or reinforce
 // it with plasteel for a heavy one. Kept apart from doors.ts, which structures.ts depends on
+import type { Rcd } from "../items/rcd";
+import { RCD_UPGRADE_SIMPLE_CIRCUITS, type RcdVals } from "../rcd_defines";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -11,6 +13,17 @@ import { Firedoor, CONSTRUCTION_PANEL_OPEN, CONSTRUCTION_WIRES_EXPOSED, CONSTRUC
 /** The firelock frame, built up into a firelock (or a heavy one with plasteel) */
 export class FirelockFrame extends Structure {
   override type = "/obj/structure/firelock_frame";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (this.constructionStep === CONSTRUCTION_NOCIRCUIT && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RCD_UPGRADE_SIMPLE_CIRCUITS) return false;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} fabricates a circuit and places it into ${escapeHtml(this.name)}.</span>`, "<span class='notice'>You adapt a firelock circuit and slot it into the assembly.</span>");
+    this.constructionStep = CONSTRUCTION_GUTTED;
+    this.updateIcon();
+    return true;
+  }
   constructionStep = CONSTRUCTION_NOCIRCUIT;
   reinforced = false;
 

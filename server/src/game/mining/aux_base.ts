@@ -16,7 +16,8 @@ import { Structure } from "../objects/structures";
 import { SSshuttle } from "../shuttle/emergency";
 import { DockingPort, docks, type Shuttle } from "../shuttle/shuttle";
 import { PortaTurret } from "../machinery/turrets";
-import { Rcd, RcdMode, rcdJob } from "../items/rcd";
+import { Rcd } from "../items/rcd";
+import { RcdMode } from "../rcd_defines";
 import { CameraAdvanced, RemoteEye, INVISIBILITY_MAXIMUM } from "../machinery/camera_advanced";
 import { prompts } from "../input";
 import { minorAnnounce } from "../announce";
@@ -323,9 +324,9 @@ export class BaseConstructionConsole extends CameraAdvanced {
       act("mode", "Switch Mode", "builder_mode", (m, rcd) => void this.switchMode(m, rcd)),
       act("build", "Build", "build", (m, rcd) => void this.build(m, rcd)),
       // change_airlock_setting() is called with no user, and does nothing
-      act("airlock", "Select Airlock Type", "airlock_select", () => {}),
+      act("airlock", "Select Airlock Type", "airlock_select", (_m, rcd) => void rcd.changeAirlockSetting(null)),
       // toggle_window_type() is called with no user, so it changes without a word
-      act("window", "Select Window Type", "window_select", (_m, rcd) => (rcd.windowType = rcd.windowType === "/obj/structure/window/fulltile" ? "/obj/structure/window/reinforced/fulltile" : "/obj/structure/window/fulltile")),
+      act("window", "Select Window Type", "window_select", (_m, rcd) => rcd.toggleWindowType(null)),
       act("fan", "Place Tiny Fan", "build_fan", (m) => this.placeFan(m)),
       act("turret", "Install Plasma Anti-Wildlife Turret", "build_turret", (m) => this.installTurret(m)),
     ];
@@ -357,7 +358,7 @@ export class BaseConstructionConsole extends CameraAdvanced {
     if (!this.checkSpot(m)) return;
     const t = this.eyeobj!.getTurf()!;
     let target: Atom = t;
-    for (const S of t.contents) if (S.isType("/obj") && rcdJob(rcd, S)) target = S;
+    for (const S of t.contents) if (S.isType("/obj") && S.rcdVals(m, rcd)) target = S;
     m.changeNextMove(CLICK_CD_RANGE);
     await rcd.afterAttack(target, m, true);
     t.playSound("sound/items/deconstruct.ogg", 60, true);

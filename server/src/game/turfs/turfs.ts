@@ -22,6 +22,11 @@ import type { GasMixture } from "../atmos/gas";
 import { Trait } from "../../engine/traits";
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import type { Rcd } from "../items/rcd";
+import { RcdMode, type RcdVals } from "../rcd_defines";
+import type { Airlock } from "../machinery/airlock";
+import type { AirlockElectronics } from "../machinery/door_assembly";
+import type { MachineFrame, ComputerFrame } from "../machinery/construction";
 
 /** environment_smash flags: what a simple animal can break */
 export const ENVIRONMENT_SMASH_STRUCTURES = 1 << 0;
@@ -151,6 +156,21 @@ export class OpenTurf extends Turf {
 /** space. Cold, dark, and full of carp */
 export class Space extends OpenTurf {
   override type = "/turf/open/space";
+  /** CanBuildHere() */
+  protected canBuildHere() {
+    return true;
+  }
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (!this.canBuildHere()) return false;
+    if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: this.locate("/obj/structure/lattice") ? 1 : 3 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.FloorWall) return false;
+    user.toChat("<span class='notice'>You build a floor.</span>");
+    this.placeOnTop("/turf/open/floor/plating");
+    return true;
+  }
   override makeSlippery() {}
   /** Near a linked level's edge: where drifting on takes you (set by setup_map_transitions) */
   destinationX = 0;
@@ -242,6 +262,74 @@ export class Space extends OpenTurf {
 
 export class Floor extends OpenTurf {
   override type = "/turf/open/floor";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    switch (rcd.mode) {
+      case RcdMode.FloorWall:
+        return { mode: RcdMode.FloorWall, delay: 20, cost: 16 };
+      case RcdMode.Airlock:
+        return { mode: RcdMode.Airlock, delay: 50, cost: rcd.airlockGlass ? 20 : 16 };
+      case RcdMode.Deconstruct:
+        return { mode: RcdMode.Deconstruct, delay: 50, cost: 33 };
+      case RcdMode.WindowGrille:
+        return { mode: RcdMode.WindowGrille, delay: 10, cost: 4 };
+      case RcdMode.Machine:
+        return { mode: RcdMode.Machine, delay: 20, cost: 25 };
+      case RcdMode.Computer:
+        return { mode: RcdMode.Computer, delay: 20, cost: 25 };
+    }
+    return false;
+  }
+  override rcdAct(user: Mob, rcd: Rcd, passedMode: number) {
+    switch (passedMode) {
+      case RcdMode.FloorWall:
+        user.toChat("<span class='notice'>You build a wall.</span>");
+        this.placeOnTop("/turf/closed/wall");
+        return true;
+      case RcdMode.Airlock: {
+        if (this.locate("/obj/machinery/door/airlock")) return false;
+        user.toChat("<span class='notice'>You build an airlock.</span>");
+        const A = world.spawn<Airlock>(rcd.airlockType, this);
+        const electronics = world.spawn<AirlockElectronics>("/obj/item/electronics/airlock", A);
+        A.electronics = electronics;
+        if (rcd.confAccess) electronics.accesses = [...rcd.confAccess];
+        electronics.oneAccess = rcd.useOneAccess;
+        if (electronics.oneAccess) A.reqOneAccess = electronics.accesses;
+        else A.reqAccess = electronics.accesses;
+        A.autoclose = true;
+        return true;
+      }
+      case RcdMode.Deconstruct: {
+        const before = this.type;
+        if (this.scrapeAway().type === before) return false;
+        user.toChat(`<span class='notice'>You deconstruct ${escapeHtml(this.name)}.</span>`);
+        return true;
+      }
+      case RcdMode.WindowGrille: {
+        if (this.locate("/obj/structure/grille")) return false;
+        user.toChat("<span class='notice'>You construct the grille.</span>");
+        const G = world.spawn<Obj>("/obj/structure/grille", this);
+        G.anchored = true;
+        return true;
+      }
+      case RcdMode.Machine: {
+        if (this.locate("/obj/structure/frame/machine")) return false;
+        const M = world.spawn<MachineFrame>("/obj/structure/frame/machine", this);
+        M.frameState = 2;
+        M.iconState = "box_1";
+        M.anchored = true;
+        return true;
+      }
+      case RcdMode.Computer: {
+        if (this.locate("/obj/structure/frame/computer")) return false;
+        const C = world.spawn<ComputerFrame>("/obj/structure/frame/computer", this);
+        C.anchored = true;
+        C.frameState = 1;
+        C.dir = rcd.computerDir;
+        return true;
+      }
+    }
+    return false;
+  }
   /** The tile item you get back when you pry it */
   floorTile: string | null = "/obj/item/stack/tile/plasteel";
   brokenStates: string[] = ["damaged1", "damaged2", "damaged3", "damaged4", "damaged5"];
@@ -583,6 +671,16 @@ export class ClosedTurf extends Turf {
 /** walls. Smoothable, deconstructable, explodeable */
 export class Wall extends ClosedTurf implements Smoothable {
   override type = "/turf/closed/wall";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 40, cost: 26 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.Deconstruct) return false;
+    user.toChat("<span class='notice'>You deconstruct the wall.</span>");
+    this.scrapeAway();
+    return true;
+  }
   smooth = 1;
   canSmoothWith: string[] | null = null;
   smoothCorners?: Overlay[];
@@ -841,6 +939,15 @@ export const SHEATH = 6;
  */
 export class RWall extends Wall {
   override type = "/turf/closed/wall/r_wall";
+  /** Only an RCD that can take reinforced walls; anything else gets nothing back, so nothing happens */
+  override rcdVals(user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.canRturf) return super.rcdVals(user, rcd);
+    return false;
+  }
+  override rcdAct(user: Mob, rcd: Rcd, passedMode: number) {
+    if (rcd.canRturf) return super.rcdAct(user, rcd, passedMode);
+    return false;
+  }
   override sheetType = "/obj/item/stack/sheet/plasteel";
   override sheetAmount = 1;
   override girderType = "/obj/structure/girder/reinforced";
@@ -978,6 +1085,14 @@ export class RWall extends Wall {
   }
 }
 
+/** /turf/closed/wall/r_wall/syndicate: the hull no RCD touches */
+export class SyndicateRWall extends RWall {
+  override type = "/turf/closed/wall/r_wall/syndicate";
+  override rcdVals(): RcdVals | false {
+    return false;
+  }
+}
+
 /** Rock with its own drilling rules (gibtonite, mining/gibtonite.ts): return true to take over */
 export const mineralHooks: { attackBy?: (m: Mineral, item: Item, user: Mob) => boolean; drilled?: (m: Mineral, user: Mob | null, byExplosion: boolean) => boolean } = {};
 
@@ -1082,6 +1197,16 @@ class IcePlating extends Plating {
 
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 3 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.FloorWall) return false;
+    user.toChat("<span class='notice'>You build a floor.</span>");
+    this.placeOnTop("/turf/open/floor/plating");
+    return true;
+  }
   override getTemperature() {
     return 5000;
   }
@@ -1165,6 +1290,16 @@ export class Lava extends OpenTurf {
 
 export class Chasm extends OpenTurf {
   override type = "/turf/open/chasm";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 3 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.FloorWall) return false;
+    user.toChat("<span class='notice'>You build a floor.</span>");
+    this.placeOnTop("/turf/open/floor/plating");
+    return true;
+  }
   override makeSlippery() {}
   override makeDry() {}
   override canFallInto = true;
@@ -1198,6 +1333,7 @@ registerType("/turf/open/floor/engine", EngineFloor);
 registerType("/turf/open/floor/holofloor", HoloFloor);
 registerType("/turf/closed", ClosedTurf);
 registerType("/turf/closed/wall", Wall);
+registerType("/turf/closed/wall/r_wall/syndicate", SyndicateRWall);
 registerType("/turf/closed/wall/r_wall", RWall);
 registerType("/turf/closed/mineral", Mineral);
 registerType("/turf/open/lava", Lava);

@@ -5,7 +5,7 @@
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../../engine/registry";
 import type { Mob } from "../../../engine/mob";
-import { Pet } from "../simple";
+import { PetAnimal } from "./pets";
 import { addVerb } from "../../verbs";
 import { pick } from "../../util";
 import type { SupplyPod } from "../../cargo/supplypod";
@@ -18,7 +18,7 @@ const GONDOLA_EYES = ["gondola_eyes_close", "gondola_eyes_far"] as const;
 /** How far the face moves down on the shorter bodies */
 const FACE_OFFSETS: Record<string, number> = { gondola_body_medium: -4, gondola_body_short: -8 };
 
-export class Gondola extends Pet {
+export class Gondola extends PetAnimal {
   override type = "/mob/living/simple_animal/pet/gondola";
   private gondolaOverlays: Overlay[] = [];
 

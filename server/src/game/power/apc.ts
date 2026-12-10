@@ -5,6 +5,8 @@
 // cover the area. As the cell runs down, automatic channels switch off in turn: equipment below 30%, lighting below
 // 15%, everything when it is empty. The cover can be opened to change the cell, and the APC is built from a wall
 // frame, a power control board and ten lengths of cable.
+import type { Rcd } from "../items/rcd";
+import { RCD_UPGRADE_SIMPLE_CIRCUITS, type RcdVals } from "../rcd_defines";
 import { TimerFlag, type TimerId } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
@@ -732,29 +734,28 @@ export class Apc extends PowerMachine implements UIHost {
   }
 
   /** rcd_vals(): an RCD with the simple circuits upgrade can make a board or a weak cell */
-  rcdVals(user: Mob, rcd: Item & { upgrade?: number }) {
-    const RCD_UPGRADE_SIMPLE_CIRCUITS = 1 << 1;
-    if (!((rcd.upgrade ?? 0) & RCD_UPGRADE_SIMPLE_CIRCUITS)) return false;
+  override rcdVals(user: Mob, rcd: Rcd): RcdVals | false {
+    if (!(rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS)) return false;
     if (!this.hasElectronics) {
       if (this.stat & BROKEN) {
         user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s frame is too damaged to support a circuit.</span>`);
         return false;
       }
-      return { mode: "simple_circuits", delay: 20, cost: 1 };
+      return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
     } else if (!this.cell) {
       if (this.stat & MAINT) {
         user.toChat("<span class='warning'>There's no connector for a power cell.</span>");
         return false;
       }
-      return { mode: "simple_circuits", delay: 50, cost: 10 };
+      return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 50, cost: 10 };
     }
     user.toChat(`<span class='warning'>${escapeHtml(this.name)} has both electronics and a cell.</span>`);
     return false;
   }
 
   /** rcd_act() */
-  rcdAct(user: Mob, rcd: Item, passedMode: string) {
-    if (passedMode !== "simple_circuits") return false;
+  override rcdAct(user: Mob, rcd: Rcd, passedMode: number) {
+    if (passedMode !== RCD_UPGRADE_SIMPLE_CIRCUITS) return false;
     if (!this.hasElectronics) {
       if (this.stat & BROKEN) {
         user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s frame is too damaged to support a circuit.</span>`);

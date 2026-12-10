@@ -2,6 +2,8 @@
 // ModifyFiredoors, the fire alarm light effect). An alarm going off shuts the firelocks of its area and the
 // firelocks bordering it, re-closes them every 10 seconds while it stays up, turns the area's lights to their
 // emergency colour, and shows up on the station alert consoles and the AI's alarm list.
+import type { Rcd } from "../items/rcd";
+import { RCD_UPGRADE_SIMPLE_CIRCUITS, type RcdVals } from "../rcd_defines";
 import { globalProc } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -120,6 +122,17 @@ export function firereset(area: FireArea, source: unknown) {
 
 export class FireAlarm extends Machinery {
   override type = "/obj/machinery/firealarm";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RCD_UPGRADE_SIMPLE_CIRCUITS) return false;
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} fabricates a circuit and places it into ${escapeHtml(this.name)}.</span>`, "<span class='notice'>You adapt a fire alarm circuit and slot it into the assembly.</span>");
+    this.buildstage = 1;
+    this.updateIcon();
+    return true;
+  }
   /** Initialize(mapload, dir, building): built from a wall frame */
   building = false;
   detecting = true;

@@ -2,6 +2,8 @@
 // takes away for a minute and that comes back a second at a time, electrification, the AI's control and hacking back
 // in, bolts, emergency access, safeties and speed, the security plating over the wires, door charges and pinned notes,
 // welding, prying, the emag, and the AI's airlock window
+import type { Rcd } from "../items/rcd";
+import { RcdMode, type RcdVals } from "../rcd_defines";
 import type { Overlay } from "@vmstation/shared";
 import { EAST, NORTH, SOUTH, WEST, dirTo } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -1361,18 +1363,17 @@ export class Airlock extends Door implements UIHost {
   }
 
   /** rcd_vals(): taken apart for 32 matter in five seconds, once the plating's gone */
-  rcdVals(user: Mob, mode: string) {
-    if (mode !== "deconstruct") return null;
+  override rcdVals(user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode !== RcdMode.Deconstruct) return false;
     if (this.securityLevel !== AirlockSecurity.None) {
       user.toChat(`<span class='notice'>${e(this.name)}'s reinforcement needs to be removed first.</span>`);
-      return null;
+      return false;
     }
-    return { mode: "deconstruct", delay: 50, cost: 32 };
+    return { mode: RcdMode.Deconstruct, delay: 50, cost: 32 };
   }
 
-  /** rcd_act() */
-  rcdAct(user: Mob, mode: string) {
-    if (mode !== "deconstruct") return false;
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.Deconstruct) return false;
     user.toChat("<span class='notice'>You deconstruct the airlock.</span>");
     this.qdel();
     return true;

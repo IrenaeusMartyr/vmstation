@@ -1,4 +1,6 @@
 // /obj/structure - furniture and fixtures. Tables, chairs, windows, grilles, lockers, signs...
+import type { Rcd } from "../items/rcd";
+import { RcdMode, type RcdVals } from "../rcd_defines";
 import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
@@ -58,6 +60,22 @@ export class Structure extends Obj {
 
 export class Lattice extends Structure {
   override type = "/obj/structure/lattice";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 2 };
+    return false;
+  }
+  /** rcd_act(): the floor message comes whether or not the lattice is over space */
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    if (passedMode !== RcdMode.FloorWall) return false;
+    user.toChat("<span class='notice'>You build a floor.</span>");
+    const T = this.loc;
+    if (T?.isType("/turf/open/space")) {
+      (T as Turf).placeOnTop("/turf/open/floor/plating");
+      this.qdel();
+      return true;
+    }
+    return false;
+  }
   /** blob_act(): the blob grows over lattices */
   override blobAct() {
     return undefined;
@@ -74,6 +92,32 @@ export class Lattice extends Structure {
 
 export class Grille extends Structure {
   override type = "/obj/structure/grille";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    switch (rcd.mode) {
+      case RcdMode.Deconstruct:
+        return { mode: RcdMode.Deconstruct, delay: 20, cost: 5 };
+      case RcdMode.WindowGrille:
+        if (rcd.windowType === "/obj/structure/window/reinforced/fulltile") return { mode: RcdMode.WindowGrille, delay: 40, cost: 12 };
+        return { mode: RcdMode.WindowGrille, delay: 20, cost: 8 };
+    }
+    return false;
+  }
+  override rcdAct(user: Mob, rcd: Rcd, passedMode: number) {
+    switch (passedMode) {
+      case RcdMode.Deconstruct:
+        user.toChat("<span class='notice'>You deconstruct the grille.</span>");
+        this.qdel();
+        return true;
+      case RcdMode.WindowGrille: {
+        if (this.loc?.contents.some((A) => A.isType("/obj/structure/window"))) return false;
+        user.toChat("<span class='notice'>You construct the window.</span>");
+        const WD = world.spawn<Structure>(rcd.windowType, this.dropLocation());
+        WD.anchored = true;
+        return true;
+      }
+    }
+    return false;
+  }
   override density = true;
   override buildingMaterial = "/obj/item/stack/rods";
   override buildingAmount = 2;
@@ -156,6 +200,17 @@ export class Window extends Structure implements Smoothable {
     return super.attackHulk(user, doesAttackAnimation);
   }
   override type = "/obj/structure/window";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 20, cost: 5 };
+    return false;
+  }
+  /** rcd_act() goes by the RCD's mode now, not the one it passed */
+  override rcdAct(user: Mob, rcd: Rcd) {
+    if (rcd.mode !== RcdMode.Deconstruct) return false;
+    user.toChat("<span class='notice'>You deconstruct the window.</span>");
+    this.qdel();
+    return true;
+  }
   override density = true;
   override flagsBorder = true;
   fulltile = false;
@@ -531,6 +586,30 @@ export class Bed extends Chair {
 
 export class Girder extends Structure {
   override type = "/obj/structure/girder";
+  override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
+    switch (rcd.mode) {
+      case RcdMode.FloorWall:
+        return { mode: RcdMode.FloorWall, delay: 20, cost: 8 };
+      case RcdMode.Deconstruct:
+        return { mode: RcdMode.Deconstruct, delay: 20, cost: 13 };
+    }
+    return false;
+  }
+  override rcdAct(user: Mob, _rcd: Rcd, passedMode: number) {
+    const T = this.getTurf();
+    switch (passedMode) {
+      case RcdMode.FloorWall:
+        user.toChat("<span class='notice'>You finish a wall.</span>");
+        T?.placeOnTop("/turf/closed/wall");
+        this.qdel();
+        return true;
+      case RcdMode.Deconstruct:
+        user.toChat("<span class='notice'>You deconstruct the girder.</span>");
+        this.qdel();
+        return true;
+    }
+    return false;
+  }
   override density = true;
   reinforced = false;
   override async wrenchAct(user: Mob, tool: Item) {

@@ -8,6 +8,8 @@ import type { Movable, ThrownThing } from "./movable";
 import type { Turf } from "./turf";
 import type { Mob } from "./mob";
 import type { Item } from "./item";
+import type { Rcd } from "../game/items/rcd";
+import type { RcdVals } from "../game/rcd_defines";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
 
@@ -536,6 +538,14 @@ export class Atom extends Datum {
   empAct(severity: number): void {}
   /** Acid */
   acidAct(power: number, volume: number): boolean {
+    return false;
+  }
+  /** rcd_vals(): what an RCD in its mode would do to us (the mode it passes on, the delay and the matter), or false */
+  rcdVals(_user: Mob, _rcd: Rcd): RcdVals | false {
+    return false;
+  }
+  /** rcd_act(): the RCD's done its work on us. True when something was built or taken apart */
+  rcdAct(_user: Mob, _rcd: Rcd, _passedMode: number): boolean {
     return false;
   }
   /** Set by the gravity generators (game/power/gravity.ts): has_gravity() where this stands */
