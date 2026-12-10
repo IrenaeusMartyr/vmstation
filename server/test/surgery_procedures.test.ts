@@ -107,7 +107,7 @@ test("surgery procedures", async () => {
   // bioware: one per kind
   const B = S as any;
   await run(pat, "Nerve Splicing", "chest", ["/obj/item/scalpel", "/obj/item/retractor", "/obj/item/hemostat", "/obj/item/scalpel", "/obj/item/scalpel", null, "/obj/item/cautery"]);
-  assert.ok(B.biowareOf(pat).some((b: any) => b.name === "Spliced Nerves") && pat.stunMod === 0.5, "nerves spliced");
+  assert.ok(B.biowareOf(pat).some((b: any) => b.name === "Spliced Nerves") && pat.physiology.stunMod === 0.5, "nerves spliced");
 
   pat.fullyHeal?.();
   pat.death();

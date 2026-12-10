@@ -37,7 +37,7 @@ test("round end", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: {} } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const windows = new Map<any, any[]>();
   const chat = new Map<any, string[]>();
   const player = (mob: any, ckey: string) => {

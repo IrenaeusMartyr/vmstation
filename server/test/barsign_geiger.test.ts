@@ -12,7 +12,7 @@ test("bar signs and geiger counters", async () => {
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.area.type.includes("hallway") && free(t)) { here = t; break; }
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const bartender = world.spawn<any>("/mob/living/carbon/human", here);
   bartender.client = stub();
 

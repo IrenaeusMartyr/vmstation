@@ -18,7 +18,7 @@ test("clockwork applications", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4, 5].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const human = (dx: number, ckey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
@@ -112,7 +112,7 @@ test("clockwork applications", async () => {
   beacon.votesNeeded = 1;
   beacon.vote(s);
   assert.ok(cc.clockState.ratvarApproaches, "the Justiciar comes");
-  assert.equal(s.speciesId, "clockwork golem", "servants become brass");
+  assert.equal(s.speciesId, "clockwork golem servant", "servants become brass");
 
   // The Eminence: elected from the spire, speaks to the whole cult
   cc.clockState.servantsActive = true;

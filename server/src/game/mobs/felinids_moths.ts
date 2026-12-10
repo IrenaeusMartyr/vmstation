@@ -2,117 +2,193 @@
 // they can wag (purrbation turns humans into them and back). Moths have wings that let them fly about without
 // gravity as long as there's air to fly in, at least until a fire burns the wings off, and pest killer poisons them.
 import { world } from "../../engine/world";
+import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
-import { Trait } from "../../engine/traits";
 import { Human } from "./human";
-import { addSpecies, speciesBase, mutantParts } from "./species";
+import { HumanSpecies, Species, newSpecies, registerSpecies } from "./species";
+import type { Reagent } from "../reagents/reagent";
+import { REAGENTS_METABOLISM } from "../reagents/reagent";
 import { EMOTE_HOOKS } from "../emotes";
 import { airOf } from "../atmos/air";
-import { namesFile } from "../strings";
-import { pick } from "../util";
+import { Organ, getOrgan } from "../medical/organs";
+import { mothName, randomUniqueMothName } from "./names";
 
 // ---- felinids ----
-const hasCatTail = (h: Human) => h.contents.some((c) => c.isType("/obj/item/organ/tail/cat"));
-type Wagger = Human & { wagging?: boolean };
-/** start_wagging_tail() / stop_wagging_tail() */
-export function setWagging(h: Human, on: boolean) {
-  const w = h as Wagger;
-  if (!!w.wagging === on) return;
-  w.wagging = on;
-  h.updateIcon();
+/** /datum/species/human/felinid: subtype of human */
+export class FelinidSpecies extends HumanSpecies {
+  override qualifiesForRank(): boolean {
+    return true;
+  }
+  // Curiosity killed the cat's wagging tail.
+  override specDeath(_gibbed: boolean, H: Human) {
+    if (H) this.stopWaggingTail(H);
+  }
+  override specStun(H: Human, amount: number): number {
+    if (H) this.stopWaggingTail(H);
+    return super.specStun(H, amount);
+  }
+  override canWagTail(_H: Human): boolean {
+    return this.mutantBodyparts.includes("tail_human") || this.mutantBodyparts.includes("waggingtail_human");
+  }
+  override isWaggingTail(_H: Human): boolean {
+    return this.mutantBodyparts.includes("waggingtail_human");
+  }
+  override startWaggingTail(H: Human) {
+    if (this.mutantBodyparts.includes("tail_human")) {
+      this.mutantBodyparts = this.mutantBodyparts.filter((p) => p !== "tail_human");
+      if (!this.mutantBodyparts.includes("waggingtail_human")) this.mutantBodyparts.push("waggingtail_human");
+    }
+    H.updateIcon();
+  }
+  override stopWaggingTail(H: Human) {
+    if (this.mutantBodyparts.includes("waggingtail_human")) {
+      this.mutantBodyparts = this.mutantBodyparts.filter((p) => p !== "waggingtail_human");
+      if (!this.mutantBodyparts.includes("tail_human")) this.mutantBodyparts.push("tail_human");
+    }
+    H.updateIcon();
+  }
+  override onSpeciesGain(H: Human, oldSpecies: Species | null, prefLoad = false) {
+    // Hah! They got forcefully purrbation'd. Force default felinid parts on them if they have no mutant parts in those areas!
+    if (!prefLoad) {
+      if (H.features.tail_human === "None") H.features.tail_human = "Cat";
+      if (H.features.ears === "None") H.features.ears = "Cat";
+    }
+    if (H.features.ears === "Cat") world.spawn<Organ>("/obj/item/organ/ears/cat", null).insert(H, false, false);
+    else this.mutantears = "/obj/item/organ/ears";
+    if (H.features.tail_human === "Cat") world.spawn<Organ>("/obj/item/organ/tail/cat", null).insert(H, false, false);
+    else this.mutanttail = null;
+    super.onSpeciesGain(H, oldSpecies, prefLoad);
+  }
+  override onSpeciesLoss(H: Human, newSpecies_: Species, prefLoad = false) {
+    const ears = getOrgan(H, "ears");
+    const tail = getOrgan(H, "tail");
+    if (ears?.isType("/obj/item/organ/ears/cat")) {
+      let NE: string | null = null;
+      if (newSpecies_?.mutantears) {
+        // Roundstart cat ears override new_species.mutantears, reset it here.
+        newSpecies_.mutantears = newSpecies(newSpecies_.type).mutantears;
+        if (newSpecies_.mutantears) NE = newSpecies_.mutantears;
+      }
+      // Go with default ears
+      world.spawn<Organ>(NE ?? "/obj/item/organ/ears", null).insert(H, false, false);
+    }
+    if (tail?.isType("/obj/item/organ/tail/cat")) {
+      let NT: string | null = null;
+      if (newSpecies_?.mutanttail) {
+        // Roundstart cat tail overrides new_species.mutanttail, reset it here.
+        newSpecies_.mutanttail = newSpecies(newSpecies_.type).mutanttail;
+        if (newSpecies_.mutanttail) NT = newSpecies_.mutanttail;
+      }
+      if (NT) world.spawn<Organ>(NT, null).insert(H, false, false);
+      else tail.remove(H);
+    }
+    super.onSpeciesLoss(H, newSpecies_, prefLoad);
+  }
 }
+registerSpecies("/datum/species/human/felinid", FelinidSpecies);
 
-addSpecies(speciesBase({
-  id: "felinid",
-  name: "Felinid",
-  limbsId: "human",
-  useSkinTone: true,
-  hasHair: true,
-  languages: ["sol_common"],
-  // qualifies_for_rank(): always
-  qualifiesForCommand: true,
-  mutantEars: "/obj/item/organ/ears/cat",
-  mutantOrgans: ["/obj/item/organ/tail/cat"],
-  extraOverlays: (h) => mutantParts(h),
-  canWag: (h) => hasCatTail(h),
-  // Curiosity killed the cat's wagging tail
-  onDeath: (h) => setWagging(h, false),
-  onLose: (h) => setWagging(h, false),
-}));
-
-world.events.on("mobStunned", (m: Mob) => {
-  if (m instanceof Human && (m as Wagger).wagging) setWagging(m, false);
-});
+/** iscatperson() */
+const isCatperson = (H: Human) => H.species instanceof FelinidSpecies;
+/** ishumanbasic() */
+const isHumanBasic = (M: unknown): M is Human => M instanceof Human && M.species instanceof HumanSpecies;
 
 // The wag emote: only with a tail to wag, and stopping is silent
 EMOTE_HOOKS.set("/datum/emote/living/carbon/human/wag", {
-  can: (m) => m instanceof Human && !!m.species.canWag?.(m),
+  can: (m) => m instanceof Human && m.species.canWagTail(m),
   run: (m) => {
-    const h = m as Wagger;
-    setWagging(h, !h.wagging);
-    return h.wagging;
+    const H = m as Human;
+    if (!H.species.canWagTail(H)) return false;
+    // select_message_type(): no message for stopping
+    const wasWagging = H.species.isWaggingTail(H);
+    if (!wasWagging) H.species.startWaggingTail(H);
+    else H.species.stopWaggingTail(H);
+    return !wasWagging;
   },
 });
 
-/** purrbation_apply() / purrbation_remove(): the admin cat toggle */
-export function purrbationToggle(h: Human, silent = false): boolean | null {
-  if (h.speciesId === "felinid") {
-    h.setSpecies("human");
-    if (!silent) h.toChat("You are no longer a cat.");
-    return false;
-  }
-  if (h.speciesId !== "human") return null;
-  h.setSpecies("felinid");
-  if (!silent) {
-    h.toChat("Something is nya~t right.");
-    h.playSound("sound/effects/meow1.ogg", 50, true, -1);
-  }
-  return true;
+/** mass_purrbation() */
+export function massPurrbation() {
+  for (const M of [...world.mobs]) if (isHumanBasic(M)) purrbationApply(M);
 }
-/** mass_purrbation() / mass_remove_purrbation() */
-export function massPurrbation(on: boolean) {
-  for (const m of [...world.mobs]) {
-    if (!(m instanceof Human)) continue;
-    if (on ? m.speciesId === "human" : m.speciesId === "felinid") purrbationToggle(m);
+/** mass_remove_purrbation() */
+export function massRemovePurrbation() {
+  for (const M of [...world.mobs]) if (isHumanBasic(M)) purrbationRemove(M);
+}
+/** purrbation_toggle() */
+export function purrbationToggle(H: Human, silent = false): boolean | null {
+  if (!isHumanBasic(H)) return null;
+  if (!isCatperson(H)) {
+    purrbationApply(H, silent);
+    return true;
   }
+  purrbationRemove(H, silent);
+  return false;
+}
+/** purrbation_apply() */
+function purrbationApply(H: Human, silent = false) {
+  if (!(H instanceof Human) || isCatperson(H)) return;
+  H.setSpecies("/datum/species/human/felinid");
+  if (!silent) {
+    H.toChat("Something is nya~t right.");
+    H.getTurf()?.playSound("sound/effects/meow1.ogg", 50, true, -1);
+  }
+}
+/** purrbation_remove() */
+export function purrbationRemove(H: Human, silent = false) {
+  if (!(H instanceof Human) || !isCatperson(H)) return;
+  H.setSpecies("/datum/species/human");
+  if (!silent) H.toChat("You are no longer a cat.");
 }
 
 // ---- moths ----
 const ONE_ATMOSPHERE = 101.325;
-addSpecies(speciesBase({
-  id: "moth",
-  name: "Mothman",
-  // Flyswatters deal 10x damage to moths
-  checkSpeciesWeakness: (weapon) => (weapon.isType("/obj/item/melee/flyswatter") ? 9 : 0),
-  greyscale: false,
-  sayMod: "flutters",
-  // NOEYESPRITES
-  hasEyes: false,
-  attackVerb: "slash",
-  attackSound: "sound/weapons/slash.ogg",
-  missSound: "sound/weapons/slashmiss.ogg",
-  mutantEyes: "/obj/item/organ/eyes/moth",
-  extraOverlays: (h) => mutantParts(h),
-  randomName: () => `${pick(namesFile("moth_first"))} ${pick(namesFile("moth_last"))}`,
-  life: (h) => {
-    // handle_fire(): do not go into the extremely hot light
-    if (h.features.moth_wings !== "Burnt Off" && h.onFire && h.bodytemperature >= 800 && h.fireStacks > 0 && !h.hasTrait(Trait.ResistHeat) && !h.hasTrait(Trait.NoFire)) {
-      h.toChat("<span class='danger'>Your precious wings burn to a crisp!</span>");
-      h.features.moth_wings = "Burnt Off";
-      h.updateIcon();
+/** /datum/species/moth */
+export class MothSpecies extends Species {
+  override regenerateOrgans(C: Human, oldSpecies: Species | null = null, replaceCurrent = true) {
+    super.regenerateOrgans(C, oldSpecies, replaceCurrent);
+    // handle_mutant_bodyparts()
+    if (C instanceof Human) C.updateIcon();
+  }
+  override randomName(_gender: string, unique = false, lastname: string | null = null): string {
+    if (unique) return randomUniqueMothName();
+    let randname = mothName();
+    if (lastname) randname += ` ${lastname}`;
+    return randname;
+  }
+  override handleFire(H: Human, noProtection = false): boolean {
+    const r = super.handleFire(H, noProtection);
+    // if the mob is immune to fire, don't burn wings off.
+    if (r) return r;
+    // do not go into the extremely hot light. you will not survive
+    if (H.features.moth_wings !== "Burnt Off" && H.bodytemperature >= 800 && H.fireStacks > 0) {
+      H.toChat("<span class='danger'>Your precious wings burn to a crisp!</span>");
+      H.features.moth_wings = "Burnt Off";
+      H.updateIcon();
     }
-    // handle_chemicals(): pest killer is poison to them
-    const pest = h.reagents?.get("/datum/reagent/toxin/pestkiller");
-    if (pest && h.stat !== Stat.Dead) {
-      h.adjustToxLoss(3);
-      h.reagents.remove("/datum/reagent/toxin/pestkiller", 0.4);
+    return r;
+  }
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    const r = super.handleChemicals(chem, H);
+    if (chem.type === "/datum/reagent/toxin/pestkiller") {
+      H.adjustToxLoss(3);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
     }
-  },
-  // space_move(): flight, given wings and reasonable pressure
-  spaceMove: (h) => {
-    const t = h.getTurf();
-    if (!t || t.isType("/turf/open/space") || h.features.moth_wings === "Burnt Off") return false;
-    return (airOf(t)?.pressure() ?? 0) >= ONE_ATMOSPHERE * 0.85;
-  },
-}));
+    return r;
+  }
+  override checkSpeciesWeakness(weapon: Item, _attacker: Mob): number {
+    // flyswatters deal 10x damage to moths
+    if (weapon.isType("/obj/item/melee/flyswatter")) return 9;
+    return 0;
+  }
+  override spaceMove(H: Human): boolean {
+    const r = super.spaceMove(H);
+    const T = H.loc;
+    if (T && !T.isType("/turf/open/space") && H.features.moth_wings !== "Burnt Off") {
+      const current = T.isTurf() ? airOf(T) : null;
+      // as long as there's reasonable pressure and no gravity, flight is possible
+      if (current && current.pressure() >= ONE_ATMOSPHERE * 0.85) return true;
+    }
+    return r;
+  }
+}
+registerSpecies("/datum/species/moth", MothSpecies);

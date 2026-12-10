@@ -11,7 +11,7 @@ import { Trait } from "../../engine/traits";
 import { resolvedVars } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { Human, speciesPath } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { stringsFile } from "../strings";
 import { pick, prob, rand, pickNTake, shuffle } from "../util";
@@ -330,7 +330,7 @@ export class Phobia extends BrainTrauma {
       for (const M of seen) {
         if (M === o || !(M instanceof Living)) continue;
         if (isTypeIn(M.type, this.triggerMobs)) return this.freakOut(M);
-        if (M instanceof Human && this.triggerSpecies?.length && isTypeIn(speciesPath(M.speciesId) ?? "", this.triggerSpecies)) return this.freakOut(M);
+        if (M instanceof Human && this.triggerSpecies?.length && isTypeIn(M.species.type, this.triggerSpecies)) return this.freakOut(M);
       }
     }
   }

@@ -7,6 +7,7 @@ import { Stat, type Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { Human, Carbon } from "../mobs/human";
+import { speciesHooks } from "../mobs/species";
 import { Living } from "../mobs/living";
 import { Monkey } from "../mobs/monkey";
 import { Silicon } from "../mobs/silicon";
@@ -433,3 +434,5 @@ world.events.on("mobLogin", (mob: Mob) => {
 // mind_transfer: a revolutionary's mind resists the swap
 mindswapResistantRoles.push(Revolutionary);
 registerAntag(Revolutionary, HeadRevolutionary);
+
+speciesHooks.deconvertRevolutionary = (H, user) => H.mind?.hasAntagDatum(Revolutionary)?.removeRevolutionary(false, user);

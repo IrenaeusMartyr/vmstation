@@ -70,6 +70,10 @@ export class Clothing extends Item {
   /** The original clothing_flags: MASKINTERNALS, STOPSPRESSUREDAMAGE, THICKMATERIAL... (internals and space
    * suits read it, so it has to be declared for the typetree value to land) */
   clothingFlags = 0;
+  /** dynamic_hair_suffix: head > mask for head hair, for a state matching hair_state+dynamic_hair_suffix */
+  dynamicHairSuffix = "";
+  /** dynamic_fhair_suffix: mask > head for facial hair */
+  dynamicFhairSuffix = "";
   /** obj_destruction(): blown or torn apart, it leaves shreds (a tick later, so they survive the blast's turf change) */
   override objDestruction(damageFlag: ArmorType | null) {
     if (damageFlag !== "bomb" && damageFlag !== "melee") return super.objDestruction(damageFlag);
@@ -90,9 +94,6 @@ export class Clothing extends Item {
   tint = 0;
   /** Flash protection: 1 = sunglasses, 2 = welding */
   flashProtect = 0;
-  /** min/max temps this protects against */
-  minColdProtectionTemperature = 0;
-  maxHeatProtectionTemperature = 0;
   /** Stuff attached to a jumpsuit (ties, medals) */
   attachedAccessory: Item | null = null;
   /** Muzzles stop speech */

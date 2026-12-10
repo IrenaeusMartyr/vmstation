@@ -26,7 +26,7 @@ export interface AppSettings {
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
-  game: { enforceHumanAuthority: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+  game: { enforceHumanAuthority: boolean; disableHumanMood: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
     /** LOG_TWITTER: export Poly's phrases to a JSON file of tweet sized lines */
@@ -259,6 +259,7 @@ export function loadSettings(): AppSettings {
       useExpRestrictionsOther: bool("USE_EXP_RESTRICTIONS_OTHER", false),
       useExpRestrictionsAdminBypass: bool("USE_EXP_RESTRICTIONS_ADMIN_BYPASS", false),
       enforceHumanAuthority: bool("ENFORCE_HUMAN_AUTHORITY", true),
+      disableHumanMood: bool("DISABLE_HUMAN_MOOD", false),
       bombCap: { devastation: num("BOMB_CAP_DEVASTATION", 20), heavy: num("BOMB_CAP_HEAVY", 40), light: num("BOMB_CAP_LIGHT", 80), flash: num("BOMB_CAP_FLASH", 80) },
       pollMinimumHours: num("POLL_MINIMUM_HOURS", 5),
       allowedRandomEvents: bool("RANDOM_EVENTS", true),

@@ -22,7 +22,7 @@ test("weather", async () => {
     if (!maint && t.area.isType("/area/maintenance")) maint = t;
     if (hall && maint) break;
   }
-  const stub = new Proxy({}, { get: () => () => {} }) as any;
+  const stub = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const out = world.spawn<any>("/mob/living/carbon/human", hall);
   out.client = stub;
   const safe = world.spawn<any>("/mob/living/carbon/human", maint);

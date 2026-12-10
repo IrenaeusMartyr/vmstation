@@ -12,7 +12,7 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Machinery, BROKEN, NOPOWER } from "./machinery";
 import { Living } from "../mobs/living";
-import { Human, speciesPath } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { securityRecordOf, CriminalStatus } from "../datacore";
 import { naniteOf } from "../research/nanites";
 import { diseasesOf } from "../disease/disease";
@@ -45,8 +45,7 @@ function checkVirus(m: Living): string | null {
 
 /** is_species() is an istype check, so every golem counts as a golem and every slime person as a jellyperson */
 function isSpecies(h: Human, want: string) {
-  const have = speciesPath(h.speciesId);
-  return !!have && (have === want || have.startsWith(want + "/"));
+  return h.species.isType(want);
 }
 
 function allContents(m: Movable): Movable[] {

@@ -264,7 +264,7 @@ export class CtfController extends Machinery {
   spawnTeamMember(newTeamMember: Player) {
     const M = world.spawn<Human>("/mob/living/carbon/human", this.getTurf());
     applyPrefsToHuman(M, newTeamMember);
-    M.setSpecies("synth");
+    M.setSpecies("/datum/species/synth");
     newTeamMember.setMob(M);
     M.faction.push(this.team);
     equipOutfit(M, this.ctfGear);
@@ -448,8 +448,7 @@ function teamPostEquip(frequency: number) {
     R.setFrequency(frequency);
     R.freqlock = true;
     R.independent = true;
-    // dna.species.stunmod = 0
-    H.stunMod = 0;
+    H.species.stunmod = 0;
   };
 }
 registerPostEquip("/datum/outfit/ctf", ctfPostEquip);

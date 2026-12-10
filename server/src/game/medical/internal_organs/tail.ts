@@ -2,14 +2,15 @@
 // bodypart to the body it's in, and taking one out stops the wagging and takes the part (and its look) with it.
 import { registerType } from "../../../engine/registry";
 import { Human, type Carbon } from "../../mobs/human";
-import { MUTANT_PARTS } from "../../mobs/species";
-import { setWagging } from "../../mobs/felinids_moths";
 import { Organ } from "../organs";
 
-/** dna.species.mutant_bodyparts for this body, starting from the species' own */
-function bodyparts(H: Human): Set<string> {
-  H.mutantBodyparts ??= new Set(Object.keys(MUTANT_PARTS[H.species.id] ?? {}));
-  return H.mutantBodyparts;
+/** dna.species.mutant_bodyparts |= */
+function addPart(H: Human, part: string) {
+  if (!H.species.mutantBodyparts.includes(part)) H.species.mutantBodyparts.push(part);
+}
+/** dna.species.mutant_bodyparts -= */
+function removePart(H: Human, part: string) {
+  H.species.mutantBodyparts = H.species.mutantBodyparts.filter((p) => p !== part);
 }
 
 export class Tail extends Organ {
@@ -18,7 +19,7 @@ export class Tail extends Organ {
   override zone = "groin";
   tailType = "None";
   override onRemove(H: Carbon) {
-    if (H instanceof Human) setWagging(H, false);
+    if (H instanceof Human) H.species.stopWaggingTail(H);
   }
 }
 
@@ -27,9 +28,8 @@ export class CatTail extends Tail {
   override tailType = "Cat";
   override onInsert(H: Carbon) {
     if (!(H instanceof Human)) return;
-    const parts = bodyparts(H);
-    if (!parts.has("tail_human")) {
-      parts.add("tail_human");
+    if (!H.species.mutantBodyparts.includes("tail_human")) {
+      addPart(H, "tail_human");
       H.features.tail_human = this.tailType;
       H.updateIcon();
     }
@@ -38,7 +38,7 @@ export class CatTail extends Tail {
     super.onRemove(H);
     if (!(H instanceof Human)) return;
     H.features.tail_human = "None";
-    bodyparts(H).delete("tail_human");
+    removePart(H, "tail_human");
     this.color = H.hairColor;
     H.updateIcon();
   }
@@ -50,25 +50,23 @@ export class LizardTail extends Tail {
   spines = "None";
   override onInsert(H: Carbon) {
     if (!(H instanceof Human)) return;
-    const parts = bodyparts(H);
     // Checked, so it doesn't overwrite the tail of a lizard it spawned in
-    if (!parts.has("tail_lizard")) {
+    if (!H.species.mutantBodyparts.includes("tail_lizard")) {
       H.features.tail_lizard = this.tailType;
-      parts.add("tail_lizard");
+      addPart(H, "tail_lizard");
     }
-    if (!parts.has("spines")) {
+    if (!H.species.mutantBodyparts.includes("spines")) {
       H.features.spines = this.spines;
-      parts.add("spines");
+      addPart(H, "spines");
     }
     H.updateIcon();
   }
   override onRemove(H: Carbon) {
     super.onRemove(H);
     if (!(H instanceof Human)) return;
-    const parts = bodyparts(H);
-    parts.delete("tail_lizard");
-    parts.delete("spines");
-    this.color = H.mutantColor ?? null;
+    removePart(H, "tail_lizard");
+    removePart(H, "spines");
+    this.color = "#" + H.features.mcolor;
     this.tailType = H.features.tail_lizard ?? this.tailType;
     this.spines = H.features.spines ?? this.spines;
     H.updateIcon();

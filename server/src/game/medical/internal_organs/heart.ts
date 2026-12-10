@@ -5,7 +5,7 @@ import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import { Stat } from "../../../engine/mob";
-import { Trait } from "../../../engine/traits";
+import { Trait, SPECIES_TRAIT } from "../../../engine/traits";
 import { registerType } from "../../../engine/registry";
 import { Carbon, Human } from "../../mobs/human";
 import { Organ, ORGAN_FAILING, ORGAN_SYNTHETIC, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY, getOrgan } from "../organs";
@@ -185,7 +185,7 @@ export function setHeartattack(C: Carbon, status: boolean) {
 /** human/handle_heart(): without a beating heart, the brain starves of oxygen and tissues die */
 export function handleHeart(H: Human) {
   // HAS_TRAIT_FROM(src, TRAIT_NOBREATH, SPECIES_TRAIT)
-  const weBreath = !H.species.traits.includes(Trait.NoBreath);
+  const weBreath = !H.traits.sourcesOf(Trait.NoBreath).includes(SPECIES_TRAIT);
   if (!undergoingCardiacArrest(H)) return;
   if (weBreath) {
     H.adjustOxyLoss(8);

@@ -321,7 +321,7 @@ class ChillingBlack extends ChillingExtract {
   protected override doEffect(user: Mob) {
     if (user instanceof Human) {
       user.visibleMessage(`<span class='notice'>${e(this.name)} crystallizes along ${e(user.name)}'s skin, turning into metallic scales!</span>`);
-      user.setSpecies("random golem");
+      user.setSpecies("/datum/species/golem/random");
     }
     super.doEffect(user);
   }

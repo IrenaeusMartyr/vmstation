@@ -9,7 +9,7 @@ import { initial } from "../../engine/typetree";
 import { Effect, Cleanable, TempVisual, doSparks } from "./effects";
 import { Living } from "../mobs/living";
 import { addBloodDNA, bloodOf } from "../forensics";
-import { randomBloodType } from "../mobs/human";
+import { randomBloodType } from "../mobs/names";
 import { addInfective, getStaticViruses, infectiveDiseases } from "../disease/infective";
 import { DISEASE_SPREAD_CONTACT_FLUIDS, type Disease } from "../disease/disease";
 import { addRot, MIASMA_GIBS_MOLES } from "../components/rot";

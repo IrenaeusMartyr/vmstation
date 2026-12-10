@@ -2,7 +2,7 @@
 import { markHeardSpeech } from "./hearing";
 import { createChatMessage, flickSpeechBubble, sayTest, wantsRunechat } from "./runechat";
 import { world } from "../engine/world";
-import { escapeHtml } from "../engine/atom";
+import { escapeHtml, HEAR_1 } from "../engine/atom";
 import type { Atom } from "../engine/atom";
 import { Mob, Stat } from "../engine/mob";
 import type { Player } from "../net/player";
@@ -11,7 +11,7 @@ import { settings } from "../config";
 import { icFilter, showFilteredIcChat } from "./ic_filter";
 import { Living } from "./mobs/living";
 import { Carbon, Human } from "./mobs/human";
-import { Trait } from "../engine/traits";
+import { Trait, SPECIES_TRAIT } from "../engine/traits";
 import { resolvedVars } from "../engine/typetree";
 import { airOf as airOfTurf } from "./atmos/air";
 import { ONE_ATMOSPHERE } from "./atmos/gas";
@@ -636,7 +636,7 @@ export function canSpeakVocal(mob: Living): boolean {
     if ((mob.slots.wear_mask as (Atom & { muzzle?: boolean }) | null)?.muzzle) return false;
     if (mob.miming) return false;
     // human/IsVocal(): no lungs, no voice, unless the species never breathes
-    if (!mob.species.traits.includes(Trait.NoBreath) && !mob.contents.some((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "lungs" && (o as Atom & { owner?: unknown }).owner === mob)) return false;
+    if (!mob.traits.sourcesOf(Trait.NoBreath).includes(SPECIES_TRAIT) && !mob.contents.some((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "lungs" && (o as Atom & { owner?: unknown }).owner === mob)) return false;
   }
   if (mob instanceof Carbon && mob.silent) return false;
   return true;
@@ -875,7 +875,7 @@ export function robotTalk(speaker: Living, message: string) {
  */
 export function sendSpeech(speaker: Atom, message: string, range: number, spans: string[], language: string | null, mode: string | null, source: Atom = speaker) {
   const eavesdropRange = mode && EAVESDROPPING_MODES.has(mode) ? EAVESDROP_EXTRA_RANGE : 0;
-  const listening = new Set<Mob>(world.mobsInView(source, range + eavesdropRange));
+  const listening = new Set<Mob>(world.mobsInView(source, range + eavesdropRange).filter((M) => M.flags1 & HEAR_1));
   const theDead = new Set<Mob>();
   if ((speaker as Mob).client) {
     for (const M of deadWith(mode && EAVESDROPPING_MODES.has(mode) ? "ghostWhispers" : "ghostEars")) {

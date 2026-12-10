@@ -3,6 +3,7 @@
 // unless its cure is in the bloodstream, which walks it back down and eventually cures it, leaving a resistance. How
 // it spreads (blood, fluids, skin, air) decides who catches it from whom; masks, internals and clothing keep it out.
 // Advanced (engineered) diseases are in virology.ts; the transformation diseases in transformations.ts.
+import { SpeciesTrait } from "../mobs/species_defines";
 import { TurfWet } from "../turfs/wet_floor";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -676,8 +677,7 @@ class DnaSpread extends Disease {
     super.stageAct();
     const M = this.affectedMob;
     if (!(M instanceof Human)) return void this.cure();
-    const spTraits = (resolvedVars(M.speciesPath() ?? "/datum/species").speciesTraits as unknown[] | undefined) ?? [];
-    if (spTraits.includes(define<number>("NOTRANSSTING")) || spTraits.includes(define<number>("NO_DNA_COPY"))) return void this.cure();
+    if (M.species.has(SpeciesTrait.Notranssting) || M.species.has(SpeciesTrait.NoDnaCopy)) return void this.cure();
     if (!this.strainData.dna) {
       this.strainData.dna = dnaSnapshot(M);
       this.carrier = true;
@@ -721,7 +721,7 @@ class DnaSpread extends Disease {
 }
 /** A human's identity as dna/transfer_identity() carries it: name, blood, looks and species */
 function dnaSnapshot(H: Human): Record<string, unknown> {
-  return { realName: H.realName, bloodType: H.bloodType, species: H.speciesId, features: { ...H.features }, hairColor: H.hairColor, eyeColor: H.eyeColor, skinTone: H.skinTone, gender: H.gender, mutantColor: H.mutantColor };
+  return { realName: H.realName, bloodType: H.bloodType, species: H.speciesId, features: { ...H.features }, hairColor: H.hairColor, eyeColor: H.eyeColor, skinTone: H.skinTone, gender: H.gender };
 }
 function applyDna(H: Human, dna: Record<string, unknown>) {
   if (dna.species && dna.species !== H.speciesId) H.setSpecies(String(dna.species));
@@ -731,7 +731,6 @@ function applyDna(H: Human, dna: Record<string, unknown>) {
   H.hairColor = String(dna.hairColor ?? H.hairColor);
   H.eyeColor = String(dna.eyeColor ?? H.eyeColor);
   H.skinTone = String(dna.skinTone ?? H.skinTone);
-  H.mutantColor = (dna.mutantColor as string | null) ?? H.mutantColor;
   H.updateName();
   H.updateIcon();
 }
@@ -863,9 +862,8 @@ class Gastrolosis extends Disease {
     super.cure(addResistance);
     // Undo the snail changes, if it didn't finish them
     if (!(H instanceof Human) || H.speciesId === "snail") return;
-    const v = resolvedVars(H.speciesPath() ?? "/datum/species");
-    if (H.contents.some((o) => o.isType("/obj/item/organ/tongue/snail"))) world.events.emit("insertOrganPath", H, pathOf(v.mutanttongue) ?? "/obj/item/organ/tongue");
-    if (H.contents.some((o) => o.isType("/obj/item/organ/eyes/snail"))) world.events.emit("insertOrganPath", H, pathOf(v.mutanteyes) ?? "/obj/item/organ/eyes");
+    if (H.contents.some((o) => o.isType("/obj/item/organ/tongue/snail"))) world.events.emit("insertOrganPath", H, H.species.mutanttongue);
+    if (H.contents.some((o) => o.isType("/obj/item/organ/eyes/snail"))) world.events.emit("insertOrganPath", H, H.species.mutanteyes);
     const bag = H.slots.back;
     if (bag?.isType("/obj/item/storage/backpack/snail")) {
       for (const I of [...bag.contents]) (I as Item).forceMove(H.getTurf());

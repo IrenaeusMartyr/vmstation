@@ -16,7 +16,7 @@ test("xeno life cycle", async () => {
   await bootGame();
   const floors: any[] = [];
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density) && floors.every((f) => Math.abs(f.x - t.x) + Math.abs(f.y - t.y) > 12)) floors.push(t);
-  const stub = () => new Proxy({ roleBans: new Map() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
 
   // A drone: a carbon with alien organs, whose powers are action buttons
   const here = floors.shift();

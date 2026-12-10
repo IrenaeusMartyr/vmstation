@@ -20,7 +20,10 @@ test("languages", async () => {
   assert.deepEqual([...human.getLanguageHolder().languages].sort(), ["galactic_common", "sol_common"]);
   assert.equal(human.defaultLanguage(), "galactic_common", "common has the highest priority");
   human.setSpecies("lizard");
-  assert.ok(human.canSpeakLanguage("draconic") && !human.hasLanguage("sol_common"), "species swap swaps species languages");
+  assert.ok(!human.hasLanguage("sol_common"), "species swap swaps species languages");
+  // lizardpeople.dm after_equip_job(): draconic comes with the job
+  human.species.afterEquipJob(null, human);
+  assert.ok(human.canSpeakLanguage("draconic"));
   human.setSpecies("squid");
   assert.ok(human.canSpeakLanguage("squipple"));
   human.getLanguageHolder().selectedDefaultLanguage = "squipple";
@@ -30,9 +33,6 @@ test("languages", async () => {
   assert.equal(human.canSpeakLanguage("squipple"), false);
   assert.equal(human.defaultLanguage(), "galactic_common");
 
-  const ash = world.spawn<any>("/mob/living/carbon/human", t);
-  ash.setSpecies("ashwalker");
-  assert.equal(ash.defaultLanguage(), "draconic", "ashwalkers default to Draconic");
 
   const monkey = world.spawn<any>("/mob/living/carbon/monkey", t);
   assert.deepEqual([...monkey.getLanguageHolder().languages], ["monkey"], "monkey holder");

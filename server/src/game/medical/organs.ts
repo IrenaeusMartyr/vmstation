@@ -490,76 +490,10 @@ Carbon.traumasOnDeathHook = (C: Carbon) => {
   for (const BT of [...traumasOf(C)]) if (!BT.destroyed) BT.onDeath();
 };
 
-// ---- species/regenerate_organs() ----
-const NOBLOOD = () => define<number>("NOBLOOD") ?? 6;
-const NOSTOMACH = () => define<number>("NOSTOMACH") ?? 18;
-const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
-
-/** The species' organ types: the typetree's mutant organs, with the port's own species table filling in */
-function speciesOrganVars(h: Human) {
-  const path = h.speciesPath();
-  const v = path && typeExists(path) ? resolvedVars(path) : {};
-  const sp = h.species;
-  const traits = (v.speciesTraits as unknown[] | undefined) ?? [];
-  const inherent = (v.inherentTraits as unknown[] | undefined) ?? [];
-  const mutantOrgans = ((v.mutantOrgans as unknown[] | undefined) ?? []).map(pathOf).filter((x): x is string => !!x);
-  for (const p of sp.mutantOrgans ?? []) if (!mutantOrgans.includes(p)) mutantOrgans.push(p);
-  return {
-    noblood: traits.includes(NOBLOOD()),
-    nostomach: traits.includes(NOSTOMACH()),
-    nobreath: inherent.includes("no_breath"),
-    nohunger: inherent.includes("no_hunger"),
-    nometabolism: inherent.includes("no_metabolism"),
-    brain: pathOf(v.mutantBrain) ?? "/obj/item/organ/brain",
-    heart: pathOf(v.mutantHeart) ?? "/obj/item/organ/heart",
-    lungs: pathOf(v.mutantlungs) ?? "/obj/item/organ/lungs",
-    liver: pathOf(v.mutantliver) ?? "/obj/item/organ/liver",
-    stomach: sp.mutantStomach ?? pathOf(v.mutantstomach) ?? "/obj/item/organ/stomach",
-    eyes: sp.mutantEyes ?? pathOf(v.mutanteyes) ?? "/obj/item/organ/eyes",
-    ears: sp.mutantEars ?? pathOf(v.mutantears) ?? "/obj/item/organ/ears",
-    tongue: pathOf(v.mutanttongue) ?? "/obj/item/organ/tongue",
-    tail: pathOf(v.mutanttail),
-    mutantOrgans,
-  };
-}
-
-/**
- * regenerate_organs(): give a carbon the organs its species should have, removing the ones it shouldn't. With
- * replaceCurrent, even organs it already has are replaced with fresh ones of the species' kind
- */
-export function regenerateOrgans(C: Human, oldMutantOrgans: string[] = [], replaceCurrent = true) {
-  const want = speciesOrganVars(C);
-  const slot = (s: string, should: boolean, path: string | null) => {
-    let O = getOrgan(C, s);
-    if (O && (!should || replaceCurrent)) {
-      if (s === "brain" && (O as Organ & { decoyOverride?: boolean }).decoyOverride) return;
-      O.remove(C, true, s === "brain");
-      O.qdel();
-      O = null;
-    }
-    if (should && !O && path && typeExists(path)) world.spawn<Organ>(path, null).insert(C, s === "brain");
-  };
-  slot("heart", !want.noblood, want.heart);
-  slot("lungs", !want.nobreath, want.lungs);
-  slot("liver", !want.nometabolism, want.liver);
-  slot("stomach", !want.nostomach, want.stomach);
-  slot("appendix", !want.nohunger, "/obj/item/organ/appendix");
-  slot("tail", !!want.tail, want.tail);
-  if (C.getBodypart("head")) {
-    slot("brain", true, want.brain);
-    slot("eye_sight", true, want.eyes);
-    slot("ears", true, want.ears);
-    slot("tongue", true, want.tongue);
-  }
-  for (const path of oldMutantOrgans) {
-    const I = getOrganByType(C, path);
-    if (I) {
-      I.remove(C);
-      I.qdel();
-    }
-  }
-  for (const path of want.mutantOrgans) if (typeExists(path)) world.spawn<Organ>(path, null).insert(C);
-}
+// new path(); Insert()
+Carbon.newOrgan = (C, path, special, dropIfReplaced) => {
+  if (typeExists(path)) world.spawn<Organ>(path, null).insert(C, special, dropIfReplaced);
+};
 
 /** monkey/create_internal_organs() */
 export const MONKEY_ORGANS = [
@@ -576,13 +510,6 @@ world.events.on("insertOrganPath", (C: Carbon, path: string) => {
   if (typeExists(path)) world.spawn<Organ>(path, null).insert(C);
 });
 
-// Every new human gets the organs of their species; a new species brings its own
-world.events.on("humanCreated", (h: Human) => regenerateOrgans(h, [], false));
-world.events.on("speciesChanged", (h: Human, old: { mutantOrgans?: string[] } | null, oldPath?: string) => {
-  const oldOrgans = [...(old?.mutantOrgans ?? [])];
-  if (oldPath && typeExists(oldPath)) for (const p of ((resolvedVars(oldPath).mutantOrgans as unknown[] | undefined) ?? []).map(pathOf)) if (p && !oldOrgans.includes(p)) oldOrgans.push(p);
-  regenerateOrgans(h, oldOrgans, true);
-});
 
 registerType("/obj/item/organ", Organ);
 registerType("/obj/item/organ/brain", Brain);

@@ -362,10 +362,9 @@ export class DragonsBlood extends Item {
     switch (rand(1, 4)) {
       case 1:
         user.toChat("<span class='danger'>Your appearance morphs to that of a very small humanoid ash dragon! You get to look like a freak without the cool abilities.</span>");
-        user.mutantColor = "#a02720";
-        user.features = { ...user.features, tail_lizard: "Dark Tiger", snout: "Sharp", horns: "Curled", frills: "None", spines: "Long" };
+        user.features = { mcolor: "A02720", tail_lizard: "Dark Tiger", tail_human: "None", snout: "Sharp", horns: "Curled", ears: "None", wings: "None", frills: "None", spines: "Long", body_markings: "Dark Tiger Body", legs: "Digitigrade Legs" };
         user.eyeColor = "#fee5a3";
-        user.setSpecies("lizard");
+        user.setSpecies("/datum/species/lizard");
         break;
       case 2:
         user.toChat("<span class='danger'>Your flesh begins to melt! Miraculously, you seem fine otherwise.</span>");

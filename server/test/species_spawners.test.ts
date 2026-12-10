@@ -30,7 +30,7 @@ test("playable species, the dwarf portal and replica pods", async () => {
   assert.ok(!isRoundstartRace("dwarf") && !isRoundstartRace("pod"));
   // A saved lava dwarf character joins as a human
   const joiner = world.spawn<any>("/mob/living/carbon/human", at(0));
-  const joinerPlayer: any = { prefs: { species: "dwarf", gender: "male", age: 30, realName: "Urist", randomName: false, skinTone: "caucasian1", hairStyle: "Bald", hairColor: "#000", facialHairStyle: "Shaved", facialHairColor: "#000", eyeColor: "#000", underwear: "Nude", undershirt: "Nude", socks: "Nude", backpack: "Backpack", features: {} }, ckey: "joiner" };
+  const joinerPlayer: any = { prefs: { species: "dwarf", gender: "male", age: 30, realName: "Urist", randomName: false, skinTone: "caucasian1", hairStyle: "Bald", hairColor: "#000", facialHairStyle: "Shaved", facialHairColor: "#000", eyeColor: "#000", mutantColor: "#ffffff", actionButtonsScreenLocs: {}, buttonsLocked: false, underwear: "Nude", undershirt: "Nude", socks: "Nude", backpack: "Backpack", features: {} }, ckey: "joiner" };
   applyPrefsToHuman(joiner, joinerPlayer);
   assert.equal(joiner.speciesId, "human", "not a lava dwarf from character setup");
   assert.equal(joinerPlayer.prefs.species, "human", "and the character was reset to human");
@@ -40,7 +40,7 @@ test("playable species, the dwarf portal and replica pods", async () => {
   const portal = world.spawn<any>("/obj/machinery/migrant_spawner", at(1));
   assert.equal(portal instanceof MigrantSpawner, true);
   const ghost = world.spawn<any>("/mob/dead/observer", at(1));
-  const base: any = { roleBans: new Map(), openWindow() {}, ckey: "deadguy", mob: ghost, prefs: { ...joinerPlayer.prefs, species: "human", realName: "Bob", randomName: false }, setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = base.ckey; } };
+  const base: any = { roleBans: new Map(), isRoleBanned: () => false, openWindow() {}, ckey: "deadguy", mob: ghost, prefs: { ...joinerPlayer.prefs, species: "human", realName: "Bob", randomName: false }, setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = base.ckey; } };
   const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
   ghost.client = player;
   (world.players as Set<any>).add(player);

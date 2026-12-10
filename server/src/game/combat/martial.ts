@@ -82,7 +82,7 @@ export abstract class MartialArt {
    */
   basicHit(A: Human, D: Human): boolean {
     const sp = A.species;
-    const damage = rand(sp.punchDamageLow, sp.punchDamageHigh);
+    const damage = rand(sp.punchdamagelow, sp.punchdamagehigh);
     const atkVerb = D.lying ? "kick" : sp.attackVerb;
     A.doAttackAnimation(D, null, ATTACK_EFFECTS[atkVerb] ?? "punch");
     if (!damage) {
@@ -98,7 +98,7 @@ export abstract class MartialArt {
     D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${atkVerb}ed ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${atkVerb}ed you!</span>`, undefined, D);
     D.applyDamage(damage, sp.attackType ?? "brute", affecting, armorBlock);
     logc(A, D, "punched");
-    if (D.stat !== Stat.Dead && damage >= sp.punchStunThreshold) {
+    if (D.stat !== Stat.Dead && damage >= sp.punchstunthreshold) {
       D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} knocks ${escapeHtml(D.name)} down!!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} knocks you down!</span>`);
       // apply_effect(): the knockdown shortened by the armour's block
       const hitPercent = (100 - armorBlock) / 100;
@@ -554,7 +554,7 @@ export class Boxing extends MartialArt {
   override harmAct(A: Human, D: Human) {
     A.doAttackAnimation(D, null, "punch");
     const atkVerb = pick(["left hook", "right hook", "straight punch"]);
-    const damage = rand(5, 8) + A.species.punchDamageLow;
+    const damage = rand(5, 8) + A.species.punchdamagelow;
     if (!damage) {
       D.playSound(A.species.missSound, 25, true, -1);
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)}'s ${atkVerb} misses ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)}'s ${atkVerb} misses you!</span>`, undefined, D);

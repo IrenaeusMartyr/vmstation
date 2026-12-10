@@ -885,7 +885,7 @@ class StrangeReagentReagent extends MedicineReagent {
         return true;
       }
       // The body is too damaged to be revived
-      if (M.getBruteLoss() >= 100 || M.getFireLoss() >= 100 || (M instanceof Human && M.husked)) {
+      if (M.getBruteLoss() >= 100 || M.getFireLoss() >= 100 || M.hasTrait(Trait.Husk)) {
         M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)}'s body convulses a bit, and then falls still once more.</span>`);
         M.doJitterAnimation(10);
         return true;

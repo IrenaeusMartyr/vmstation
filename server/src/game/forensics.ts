@@ -12,6 +12,7 @@ import { registerType } from "../engine/registry";
 import { resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
+import { speciesHooks } from "./mobs/species";
 import { Reagents } from "./reagents/holder";
 import { ReagentMethod } from "./reagents/reagent";
 import { GlassContainer } from "./reagents/containers";
@@ -144,6 +145,11 @@ export function bloodOf(m: Atom): Map<string, string> {
   if (m instanceof Human) return new Map([[m.dnaUE, m.bloodType]]);
   return new Map([["UNKNOWN DNA", "X*"]]);
 }
+/** add_mob_blood(): the mob's blood on it, if they have any */
+speciesHooks.addMobBlood = (a, M) => {
+  const blood = bloodOf(M);
+  if (blood.size) addBloodDNA(a, blood);
+};
 /** clean_act() */
 export function cleanAct(a: Atom, strength: number) {
   const d = peek(a);

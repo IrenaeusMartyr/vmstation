@@ -23,7 +23,7 @@ export class Stomach extends Organ {
     super.onLife();
     const H = this.owner;
     if (!(H instanceof Human)) return;
-    if (!this.failing) H.handleDigestion(1);
+    if (!this.failing) H.species.handleDigestion(H);
     this.handleDisgust(H);
     if (this.damage < this.lowThreshold) return;
     const nutri = H.reagents.get("/datum/reagent/consumable/nutriment");

@@ -15,6 +15,7 @@ import { Subsystem, Master } from "../../controllers/master";
 import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
+import { BulletAct } from "../mobs/species_defines";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick, pTheir, pThem, pThey, pTheyre, pS, displayTimeText } from "../util";
 import type { Organ } from "../medical/organs";
@@ -117,6 +118,23 @@ export class Projectile extends Obj {
   }
   get angle() {
     return ((Math.atan2(this.vx, this.vy) * 180) / Math.PI + 360) % 360;
+  }
+
+  /** preparePixelProjectile() without mouse params: from the source's turf, aimed at the target's */
+  preparePixelProjectile(target: Atom, source: Atom, spread = 0) {
+    const curloc = source.getTurf();
+    const targloc = target.getTurf();
+    if (!curloc) return;
+    this.forceMove(curloc);
+    this.fx = curloc.x;
+    this.fy = curloc.y;
+    this.starting = curloc;
+    this.original = target;
+    if (!targloc) {
+      this.qdel();
+      return;
+    }
+    this.setAngle((Math.atan2(targloc.x - curloc.x, targloc.y - curloc.y) * 180) / Math.PI + spread);
   }
 
   /** fire(): off from a turf at the target, `angleOffset` degrees clockwise off the line to it (preparePixelProjectile's spread) */
@@ -276,6 +294,12 @@ export class Projectile extends Obj {
     }
     this.prehit(target);
     if (target instanceof Living) {
+      // human/bullet_act(): the species first
+      if (target instanceof Human) {
+        const specReturn = target.species.bulletAct(this, target);
+        if (specReturn === BulletAct.ForcePierce) return true;
+        if (specReturn) return false;
+      }
       // Nobody blocks or reflects their own shot at themselves
       if (!(this.original === target && this.firer === target)) {
         if (this.reflectable & REFLECT_NORMAL && target.checkReflect(this.defZone)) return this.reflectOff(target);
@@ -319,6 +343,8 @@ export class Projectile extends Obj {
         target.bodytemperature += ((100 - blocked) / 100) * (this.temperature - target.bodytemperature);
       }
       world.events.emit("projectileHitMob", this, target);
+      // human/on_hit()
+      if (target instanceof Human) target.species.onHit(this, target);
       target.visibleMessage(`<span class='danger'>${escapeHtml(target.name)} is hit by ${escapeHtml(this.name)}${this.defZone ? ` in the ${this.defZone.replace("_", " ")}` : ""}!</span>`, `<span class='userdanger'>You're hit by ${escapeHtml(this.name)}!</span>`, undefined, target);
       log(LogCategory.Attack, `${this.firer?.ckey ?? "?"}/${this.firer?.name ?? "?"} shot ${target.ckey ?? "npc"}/${target.name} with ${this.name} (${this.damage} ${this.damageType})`);
       target.bulletAct(this);

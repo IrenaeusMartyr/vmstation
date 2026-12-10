@@ -10,8 +10,9 @@ import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { Item } from "../../engine/item";
 import { ChatType } from "@vmstation/shared";
-import { Carbon, Human, speciesPath, type SlotName } from "../mobs/human";
-import { define, resolvedVars } from "../../engine/typetree";
+import { Carbon, Human, type SlotName } from "../mobs/human";
+import { newSpecies } from "../mobs/species";
+import { define } from "../../engine/typetree";
 import { Living, type ScreenObj } from "../mobs/living";
 import { followLink } from "../mobs/observer";
 import { Clothing } from "../items/items";
@@ -437,7 +438,7 @@ export class Changeling extends AntagDatum {
     const name = escapeHtml(target.name);
     if (target instanceof Human && speciesHasTrait(target.speciesId, DnaBarrier.NoDnaCopy)) return say(`${name} is not compatible with our biology.`);
     if (target instanceof Living && target.hasTrait(Trait.BadDna)) return say(`DNA of ${name} is ruined beyond usability!`);
-    if (target instanceof Human && target.husked) return say(`${name}'s body is ruined beyond usability!`);
+    if (target instanceof Living && target.hasTrait(Trait.Husk)) return say(`${name}'s body is ruined beyond usability!`);
     // Absorbing monkeys is possible, but lesser form is there for that
     if (!(target instanceof Human)) return say("We could gain no benefit from absorbing a lesser creature.");
     if (this.hasDna(dnaOf(target))) return say("We already have this DNA in storage!");
@@ -695,9 +696,7 @@ export enum DnaBarrier {
 
 /** NO_DNA_COPY and NOTRANSSTING in the species' traits */
 export function speciesHasTrait(speciesId: string, barrier: DnaBarrier): boolean {
-  const path = speciesPath(speciesId);
-  const traits = path ? resolvedVars(path).speciesTraits : null;
-  return Array.isArray(traits) && traits.includes(define<number>(barrier));
+  return newSpecies(speciesId).speciesTraits.includes(define<number>(barrier));
 }
 
 /** The changeling datum of the mob's mind */
@@ -1178,14 +1177,6 @@ export const CHANGELING_TEAM_OBJECTIVES: readonly ChangelingTeamObjectiveType[] 
 
 /** GLOB.changeling_team_objective_type: when set, every changeling is handed this objective */
 export const changelingRound = { teamObjectiveType: null as ChangelingTeamObjectiveType | null };
-
-/** Drain(): an absorbed body is husked, its DNA ruined and its blood gone */
-export function drainBody(target: Human): void {
-  target.husked = true;
-  target.traits.add(Trait.BadDna, CHANGELING_DRAIN);
-  target.bloodVolume = 0;
-  target.updateIcon();
-}
 
 // mind_transfer: a changeling's mind resists the swap
 mindswapResistantRoles.push(Changeling);

@@ -18,9 +18,12 @@ import { EthanolReagent } from "../reagents/alcohol_reagents";
 import { mineralScanPulse } from "../items/scanners";
 import { applyPrefsToHuman } from "../preferences";
 import { equipOutfit } from "../jobs";
-import { getSpecies } from "../mobs/species";
+import { Species, getSpecies, registerSpecies } from "../mobs/species";
+import { SpeciesTrait } from "../mobs/species_defines";
+import { Trait } from "../../engine/traits";
+import { namesFile } from "../strings";
 import { SSticker } from "../ticker";
-import { prob } from "../util";
+import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
@@ -46,6 +49,41 @@ defineType("/datum/language/dwarvish", "/datum/language", {
   iconState: "dwarf",
   defaultPriority: 90,
 });
+
+// ---- Lava dwarfs (species_types/dwarf.dm, tgstation PR #27761) ----
+// Short, sturdy, slow, they see in the dark and run on booze: the alcohol vessel heals them while it's full and
+// makes them miserable when it's empty. Not playable from character setup, only through the strange portal in
+// their fortress.
+defineType("/datum/species/dwarf", "/datum/species", {
+  name: "Dwarf",
+  id: "dwarf",
+  defaultColor: "FFFFFF",
+  // EYECOLOR, HAIR, FACEHAIR, LIPS and NO_UNDERWEAR
+  speciesTraits: [SpeciesTrait.Eyecolor, SpeciesTrait.Hair, SpeciesTrait.Facehair, SpeciesTrait.Lips, SpeciesTrait.NoUnderwear],
+  inherentTraits: [Trait.NoBreath],
+  useSkintones: 1,
+  offsetFeatures: { face: [0, -3] },
+  speedmod: 1,
+  brutemod: 0.9,
+  coldmod: 0.85,
+  punchdamagehigh: 11,
+  mutantOrgans: [{ $type: "/obj/item/organ/alcoholvessel" }],
+  mutanteyes: { $type: "/obj/item/organ/eyes/night_vision" },
+  changesourceFlags: 0,
+});
+/** /datum/species/dwarf */
+class DwarfSpecies extends Species {
+  override languages = ["dwarvish"];
+  override limbsIcon = `${DWARF_ICONS}/mob/human_parts_greyscale`;
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.facialHairStyle = pick(["Beard (Dwarf)", "Beard (Very Long)", "Beard (Full)"]);
+  }
+  override randomName(): string {
+    return `${pick(namesFile("dwarf_first"))} ${pick(namesFile("dwarf_last"))}`;
+  }
+}
+registerSpecies("/datum/species/dwarf", DwarfSpecies);
 
 /** Every dwarf that came through a portal (GLOB.dwarves_list), for the mandate scepter */
 const dwarfList = new Set<Human>();
@@ -298,7 +336,7 @@ export class MigrantSpawner extends MobSpawn {
     applyPrefsToHuman(m, player);
     m.setSpecies("dwarf");
     equipOutfit(m, this.dorfGear);
-    m.realName = m.name = getSpecies("dwarf").randomName!(m.gender);
+    m.realName = m.name = m.species.randomName(m.gender);
     m.toChat(`<b>Objective #1</b>: ${e(DWARF_OBJECTIVE)}`);
     dwarfList.add(m);
     log(LogCategory.Game, `${player.ckey} migrated through ${this.name} as ${m.realName}`);

@@ -331,14 +331,14 @@ export class Lungs extends Organ {
   handleBreathTemperature(breath: GasMixture, H: Human) {
     const t = breath.temperature;
     if (!H.hasTrait(Trait.ResistCold)) {
-      const coldMod = H.species.coldMod ?? 1;
+      const coldMod = H.species.coldmod ?? 1;
       if (t < this.coldLevel3Threshold) H.applyDamage(this.coldLevel3Damage * coldMod, this.coldDamageType);
       if (t > this.coldLevel3Threshold && t < this.coldLevel2Threshold) H.applyDamage(this.coldLevel2Damage * coldMod, this.coldDamageType);
       if (t > this.coldLevel2Threshold && t < this.coldLevel1Threshold) H.applyDamage(this.coldLevel1Damage * coldMod, this.coldDamageType);
       if (t < this.coldLevel1Threshold && prob(20)) H.toChat(`<span class='warning'>You feel ${this.coldMessage} in your ${e(this.name)}!</span>`);
     }
     if (!H.hasTrait(Trait.ResistHeat)) {
-      const heatMod = H.species.heatMod ?? 1;
+      const heatMod = H.species.heatmod ?? 1;
       if (t > this.heatLevel1Threshold && t < this.heatLevel2Threshold) H.applyDamage(this.heatLevel1Damage * heatMod, this.heatDamageType);
       if (t > this.heatLevel2Threshold && t < this.heatLevel3Threshold) H.applyDamage(this.heatLevel2Damage * heatMod, this.heatDamageType);
       if (t > this.heatLevel3Threshold) H.applyDamage(this.heatLevel3Damage * heatMod, this.heatDamageType);

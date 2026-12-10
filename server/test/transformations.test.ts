@@ -14,7 +14,7 @@ test("transformation diseases", async () => {
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
-  const stub = () => new Proxy({ roleBans: new Map() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const mk = () => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.client = stub();

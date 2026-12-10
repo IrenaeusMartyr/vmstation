@@ -25,7 +25,7 @@ import { doSparks } from "../effects/effects";
 import { SmokeSpread } from "../effects/smoke";
 import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
-import { equipOutfit, giveImportantForLife, landmarks, registerPostEquip } from "../jobs";
+import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { holdingFacility } from "../cargo/supplypod";
 import { getLine, theName } from "../util";
 import { GhostRole, SpawnStatus } from "../events/round_event";
@@ -767,7 +767,7 @@ export class EnergyNet extends Structure {
         W.forceMove(T);
       }
       // At least what they need to live
-      giveImportantForLife(A);
+      A.species.giveImportantForLife(A);
     }
     A.playSound("sound/effects/sparks4.ogg", 50, true);
     world.spawn("/obj/effect/temp_visual/dir_setting/ninja/phase/out", A.getTurf(), { dir: A.dir });

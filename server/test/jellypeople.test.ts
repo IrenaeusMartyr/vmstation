@@ -12,7 +12,7 @@ test("jellypeople", async () => {
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t) && [1, 2].every((d) => free(world.turfAt(t.x + d, t.y, t.z)) && free(world.turfAt(t.x - d, t.y, t.z)) && free(world.turfAt(t.x, t.y + d, t.z)) && free(world.turfAt(t.x, t.y - d, t.z))));
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const mk = (sp: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.client = stub();
@@ -31,29 +31,31 @@ test("jellypeople", async () => {
   assert.equal(j.toxLoss, 0, "toxins heal");
   j.getBodypart("l_arm").dropLimb();
   j.bloodVolume = 560;
-  j.actions.find((a: any) => a.id === "regenerate_limbs").use(j);
+  j.actions.find((a: any) => a.name === "Regenerate Limbs").use(j);
   assert.ok(!j.missingLimbs.has("l_arm") && j.bloodVolume === 520, "limb regrown from jelly");
   j.bloodVolume = 100;
-  j.species.life(j, 2);
+  j.species.specLife(j);
   assert.ok([...j.missingLimbs].some((l: string) => l.endsWith("_leg")), "a leg drawn back in");
 
   // Slimepeople: split into a new body, and swap back
   const { Player } = (await import("../src/net/player")) as any;
   void Player;
   const s = mk("slime");
-  const player: any = new Proxy({ mob: s, ckey: "slimey", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } }, toChat() {}, notify() {}, send() {}, queueHud() {}, eyeTurf() { return this.mob?.getTurf(); }, isAdmin() { return false; }, openWindow(w: any) { this.window = w; } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, mob: s, ckey: "slimey", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } }, toChat() {}, notify() {}, send() {}, queueHud() {}, eyeTurf() { return this.mob?.getTurf(); }, isAdmin() { return false; }, openWindow(w: any) { this.window = w; } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   s.client = player;
+  s.ckey = "slimey";
+  (await import("../src/game/mind")).syncMind(s);
   world.players.add(player);
   s.bloodVolume = 1200;
   s.doAfter = async () => true;
-  s.actions.find((a: any) => a.id === "slime_split").use(s);
+  s.actions.find((a: any) => a.name === "Split Body").use(s);
   await new Promise((r) => setTimeout(r, 20));
   const spare = player.mob;
-  assert.ok(spare !== s && spare.speciesId === "slime", "now in the new body");
+  assert.ok(spare !== s && spare.speciesId === "slime", "now in the new body: " + s.said.join("|"));
   assert.equal(spare.realName, s.realName);
   assert.ok(Math.abs(s.bloodVolume - 540) < 0.01, "the old body keeps 45%");
-  assert.ok(jp.canSwap(spare, s), "the old body is free to swap into");
-  spare.actions.find((a: any) => a.id === "slime_swap").use(spare);
+  assert.ok(spare.species.swapBody.canSwap(s), "the old body is free to swap into");
+  spare.actions.find((a: any) => a.name === "Swap Body").use(spare);
   assert.equal(player.window.data.options.length, 2);
   handleUIAction(player, "slimeswap", "swap", { ref: String(s.id) });
   assert.equal(player.mob, s, "swapped back");
@@ -68,14 +70,14 @@ test("jellypeople", async () => {
   sg.pulling = friend;
   sg.grabState = 1;
   sg.doAfter = async () => true;
-  sg.actions.find((a: any) => a.id === "link_minds").use(sg);
+  sg.actions.find((a: any) => a.name === "Link Minds").use(sg);
   await new Promise((r) => setTimeout(r, 20));
-  const link = jp.slimeLinkOf(sg)!;
-  assert.ok(link.linked.has(friend), "linked");
-  jp.slimeLinkSay(link, friend, "hello there");
+  const link = sg.species;
+  assert.ok(link.linkedMobs.includes(friend), "linked");
+  link.linkedSay(friend, "hello there");
   assert.ok(sg.said.some((m: string) => m.includes("hello there")), "heard over the link");
   jp.projectThought(sg, friend, "psst");
   assert.ok(friend.said.some((m: string) => m.includes("alien voice") && m.includes("psst")));
   sg.setSpecies("human");
-  assert.ok(!link.linked.has(friend) && friend.said.some((m: string) => m.includes("no longer connected")));
+  assert.ok(!link.linkedMobs.includes(friend) && friend.said.some((m: string) => m.includes("no longer connected")));
 });

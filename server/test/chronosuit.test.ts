@@ -28,7 +28,7 @@ test("chronosuit", async () => {
     }
   }
   assert.ok(start, "a clear corridor");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: {} } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const h = world.spawn<any>("/mob/living/carbon/human", start);
   h.client = stub();
   h.ckey = "chrono";

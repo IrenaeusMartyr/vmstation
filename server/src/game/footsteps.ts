@@ -98,7 +98,7 @@ export function playFootstep(m: Living) {
   const covered = (i: Atom | null) => !!i && ((i as any).bodyPartsCovered & FEET) !== 0;
   const shod = !!m.getSlot("shoes") || covered(m.getSlot("wear_suit")) || covered(m.getSlot("w_uniform"));
   if (shod) return play(t, FOOTSTEP[t.footstep], v, e);
-  if (m.species.stepSounds?.length) return t.playSound(pick(m.species.stepSounds), 50, true);
+  if (m.species.specialStepSounds) return t.playSound(pick(m.species.specialStepSounds), 50, true);
   play(t, BAREFOOTSTEP[t.barefootstep ?? ""], v, e);
 }
 

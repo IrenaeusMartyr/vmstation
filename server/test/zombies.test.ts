@@ -36,7 +36,7 @@ test("zombies", async () => {
   // Claws infect people
   const b = mk();
   const claw = a.held.find((i: any) => i instanceof z.ZombieHand);
-  claw.attack(b, a);
+  claw.afterAttack(b, a, true);
   assert.ok(getOrgan(b, "zombie_infection"), "infected");
   // Pulling the tumour out turns a zombie back
   const { removeOrgan } = await import("../src/game/medical/organs");

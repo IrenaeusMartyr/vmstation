@@ -2,6 +2,7 @@
 // unless the room is already near its pressure warning. Corpses rot once they've been dead two minutes, unless
 // they're coffined, bagged or in a morgue tray, embalmed with formaldehyde, husked, chilled, or neither organic
 // nor undead. Gibs rot from two minutes after they land
+import { Trait } from "../../engine/traits";
 import type { Atom } from "../../engine/atom";
 import { SSprocessing } from "../../controllers/subsystems";
 import { GasMixture, WARNING_HIGH_PRESSURE, T0C } from "../atmos/gas";
@@ -60,7 +61,7 @@ export class CorpseRot extends Rot {
     const L = C.loc;
     if (L && (L.isType("/obj/structure/closet/crate/coffin") || L.isType("/obj/structure/closet/body_bag") || L.isType("/obj/structure/bodycontainer"))) return;
     // No decay if formaldehyde in corpse or when the corpse is charred
-    if (C.reagents.has("/datum/reagent/toxin/formaldehyde", 15) || (C as Carbon & { husked?: boolean }).husked) return;
+    if (C.reagents.has("/datum/reagent/toxin/formaldehyde", 15) || C.hasTrait(Trait.Husk)) return;
     // Also no decay if corpse chilled or not organic/undead
     if (C.bodytemperature <= T0C - 10 || (!C.mobBiotypes.includes("organic") && !C.mobBiotypes.includes("undead"))) return;
     super.process();

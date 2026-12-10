@@ -11,8 +11,8 @@ import { DROPDEL, Item } from "../../engine/item";
 import { ColourPriority } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
-import { Human, speciesPath } from "../mobs/human";
+
+import { Human } from "../mobs/human";
 import { allSpecies } from "../mobs/species";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Observer, setObserverDefaultInvisibility } from "../mobs/observer";
@@ -86,10 +86,7 @@ registerEvent({ id: "wiz_possession", name: "Possessing G-G-G-Ghosts!", path: "/
 class WizRace extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/race";
   override start() {
-    const allSpeciesIds = allSpecies().filter((S) => {
-      const p = speciesPath(S.id);
-      return !!p && Number(resolvedVars(p).changesourceFlags ?? 0) & RACE_SWAP;
-    }).map((S) => S.id);
+    const allSpeciesIds = allSpecies().filter((S) => S.changesourceFlags & RACE_SWAP).map((S) => S.id);
     if (!allSpeciesIds.length) return;
     let newSpecies = pick(allSpeciesIds);
     const allTheSame = prob(50);

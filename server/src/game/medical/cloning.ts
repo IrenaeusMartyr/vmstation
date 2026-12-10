@@ -1125,7 +1125,7 @@ export class CloningConsole extends Computer implements UIHost {
       this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
       return;
     }
-    if ((L instanceof Human && L.husked) && this.scanner!.scanLevel < 2) {
+    if (L.hasTrait(Trait.Husk) && this.scanner!.scanLevel < 2) {
       this.scantemp = "<font class='bad'>Subject's body is too damaged to scan properly.</font>";
       this.playSound("sound/machines/terminal_alert.ogg", 50, false);
       return;
@@ -1341,7 +1341,7 @@ export class PrototypeCloningConsole extends Computer implements UIHost {
       this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
       return;
     }
-    if (L instanceof Human && L.husked && this.scanner!.scanLevel < 2) {
+    if (L.hasTrait(Trait.Husk) && this.scanner!.scanLevel < 2) {
       this.scantemp = "<font class='bad'>Subject's body is too damaged to scan properly.</font>";
       this.playSound("sound/machines/terminal_alert.ogg", 50, false);
       return;

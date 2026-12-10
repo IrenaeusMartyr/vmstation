@@ -414,11 +414,11 @@ const SECRETS: Record<string, Secret> = {
     messageAdmins(`${p.ckey} changed the bomb cap to ${settings.game.bombCap.devastation}, ${settings.game.bombCap.heavy}, ${settings.game.bombCap.light}`);
   } },
   masspurrbation: { label: "Mass Purrbation", rights: R_FUN, run: async (p) => {
-    (await import("../game/mobs/felinids_moths")).massPurrbation(true);
+    (await import("../game/mobs/felinids_moths")).massPurrbation();
     messageAdmins(`${p.ckey} has put everyone on purrbation!`);
   } },
   massremovepurrbation: { label: "Mass Remove Purrbation", rights: R_FUN, run: async (p) => {
-    (await import("../game/mobs/felinids_moths")).massPurrbation(false);
+    (await import("../game/mobs/felinids_moths")).massRemovePurrbation();
     messageAdmins(`${p.ckey} has removed everyone from purrbation.`);
   } },
   // Debug

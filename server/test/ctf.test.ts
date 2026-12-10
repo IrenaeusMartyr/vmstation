@@ -38,7 +38,7 @@ test("capture the flag and barricades", async () => {
   assert.ok(on && red.ctfEnabled && blue.ctfEnabled);
   SSticker.phase = "playing" as any;
   const ghost = world.spawn<any>("/mob/dead/observer", red.getTurf());
-  const player: any = new Proxy({ mob: ghost, ckey: "ctfer", prefs: {}, isAdmin: () => false, setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ mob: ghost, ckey: "ctfer", prefs: { mutantColor: "#ffffff", features: {}, actionButtonsScreenLocs: {}, buttonsLocked: false }, isAdmin: () => false, setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   ghost.client = player;
   ghost.ckey = "ctfer";
   world.players.add(player);
@@ -62,7 +62,7 @@ test("capture the flag and barricades", async () => {
   assert.ok(fighter.slots.wear_suit.itemFlags & 2, "nodrop");
   assert.equal(fighter.slots.ears.frequency, 1215);
   assert.ok(fighter.slots.ears.freqlock);
-  assert.equal(fighter.stunMod, 0);
+  assert.equal(fighter.species.stunmod, 0);
   red.attackBy(blueFlag, fighter);
   assert.equal(red.points, 1, "a point for red");
   assert.equal(blueFlag.getTurf(), blueFlag.reset.getTurf(), "flag back at its base");

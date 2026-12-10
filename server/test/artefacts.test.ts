@@ -40,7 +40,7 @@ test("wizard artefacts", async () => {
   // Necromantic stone
   const corpse = world.spawn<any>("/mob/living/carbon/human", away);
   corpse.death();
-  corpse.client = new Proxy({}, { get: () => () => {} }) as any;
+  corpse.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const stone = world.spawn<any>("/obj/item/necromantic_stone", away);
   stone.attack(corpse, wiz);
   assert.notEqual(corpse.stat, Stat.Dead, "raised");
@@ -69,7 +69,7 @@ test("wizard artefacts", async () => {
   wiz.putInHands(heart);
   heart.attack(wiz, wiz);
   assert.equal(heart.loc, wiz, "it's in");
-  wiz.client = new Proxy({}, { get: () => () => {} }) as any;
+  wiz.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const blood = wiz.bloodVolume;
   heart.lastPump = -1000;
   heart.onLife();

@@ -43,7 +43,7 @@ test("nar'sie", async () => {
 
   // The summoning brings her through, and the end begins
   const cultist = world.spawn<any>("/mob/living/carbon/human", at(0));
-  cultist.client = new Proxy({}, { get: () => () => {} });
+  cultist.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   makeCultist(cultist);
   SSticker.phase = "playing" as any;
   let ended = "";

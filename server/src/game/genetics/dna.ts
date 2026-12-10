@@ -92,7 +92,7 @@ export class DNA {
     D.uniIdentity = this.uniIdentity;
     D.bloodType = this.bloodType;
     if (destination instanceof Human && this.holder instanceof Human) {
-      destination.setSpecies(this.holder.speciesId);
+      destination.setSpecies(this.holder.species.type, false);
       destination.features = { ...this.holder.features };
     }
     D.realName = this.realName;
@@ -508,7 +508,7 @@ export function hardsetDna(H: Human, opts: { ui?: string | null; mutationIndex?:
 
 // ---- handle_mutations_and_radiation(): the temporary identity changes wear off ----
 
-world.events.on("lifeEnvironment", (C: Living) => {
+world.events.on("carbonMutations", (C: Living) => {
   if (!(C instanceof Carbon) || !hasDNA(C)) return;
   const D = getDNA(C);
   if (!D.temporaryMutations.size) return;

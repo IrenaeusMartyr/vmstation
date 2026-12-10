@@ -1,5 +1,6 @@
 // modules/antagonists/cult/cult.dm and the cult procs of gamemodes/cult/cult.dm: the cultist and master datums, the
 // cult team with its sacrifice and summoning objectives, and the red eyes and halos of a cult too large to hide.
+import { MobLayer, overlayLayer } from "../mobs/mob_layers";
 import { type TimerId } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -541,7 +542,7 @@ export function makeCultist(L: Living): boolean {
 // The halo, in place of overlays_standing[HALO_LAYER]
 world.events.on("humanOverlays", (h: Human, out: Overlay[]) => {
   const halo = halos.get(h);
-  if (halo) out.push({ icon: "icons/effects/32x64.dmi", state: halo, layer: 18 });
+  if (halo) out.push({ icon: "icons/effects/32x64.dmi", state: halo, layer: overlayLayer(MobLayer.Halo) });
 });
 
 // Soulstones and constructs ask through these, as they come before the cult in the load order

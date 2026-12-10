@@ -1,6 +1,8 @@
 // Character setup: /datum/preferences (client/preferences.dm), its savefile (preferences_savefile.dm) and the
 // character it builds (new_player/preferences_setup.dm). The Character Setup window with its three tabs, the
 // occupation and quirk windows, every link they have, Save Setup and Undo, the character slots, and copy_to()
+import { SpeciesTrait } from "./mobs/species_defines";
+import { randomFeatures } from "./mobs/names";
 import { S2C, JoblessRole } from "@vmstation/shared";
 import { settings } from "../config";
 import {
@@ -14,7 +16,7 @@ import { CUSTOM_NAMES, CustomNameId, getDefaultName, MAX_NAME_LEN, rejectBadName
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
 import { SKIN_TONES, accessoriesFor, randomEyeColor, randomShortColor, randomSkinTone, spriteAccessoryLists, expandShortHex } from "./mobs/appearance_data";
-import { MUTANT_PARTS, allSpecies, isRoundstartRace, roundstartRaces, type Species } from "./mobs/species";
+import { allSpecies, isRoundstartRace, roundstartRaces, type Species } from "./mobs/species";
 import { ETHEREAL_COLOR_LIST } from "./mobs/ethereal_charge";
 import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
 import { AI_CORE_DISPLAY_SCREENS, LLM_CORE_DISPLAYS, resolveAiIcon } from "./mobs/silicon";
@@ -272,18 +274,10 @@ function speciesOf(prefs: Pick<Preferences, "species">): Species {
   return allSpecies().find((s) => s.id === prefs.species) ?? allSpecies().find((s) => s.id === "human")!;
 }
 /** The species' default_features: the mutant bodyparts it can have */
-const defaultFeaturesOf = (sp: Species) => Object.keys(MUTANT_PARTS[sp.id] ?? {});
+const defaultFeaturesOf = (sp: Species) => Object.keys(sp.defaultFeatures);
+/** pref_species.default_color, as the colour picker's #rrggbb */
+const defaultColorOf = (sp: Species) => sanitizeShortHex(`#${sp.defaultColor.replace(/^#/, "")}`);
 
-/** random_features() */
-function randomFeatures(): Record<string, string> {
-  const any = (kind: string) => pick(spriteAccessoryLists(kind).all as string[]);
-  return {
-    ethcolor: ETHEREAL_COLOR_LIST[pick(Object.keys(ETHEREAL_COLOR_LIST))],
-    tail_lizard: any("tails/lizard"), tail_human: "None", wings: "None", snout: any("snouts"), horns: any("horns"), ears: "None",
-    frills: any("frills"), spines: any("spines"), body_markings: any("body_markings"), legs: "Normal Legs", caps: any("caps"),
-    moth_wings: any("moth_wings"), moth_markings: any("moth_markings"),
-  };
-}
 
 /** random_character(): a random body, keeping the species; the gender given, else male or female */
 export function randomCharacter(prefs: Preferences, genderOverride?: Preferences["gender"]) {
@@ -299,7 +293,7 @@ export function randomCharacter(prefs: Preferences, genderOverride?: Preferences
   prefs.eyeColor = randomEyeColor();
   if (!prefs.species) prefs.species = pick(roundstartRaces()).id;
   const f = randomFeatures();
-  prefs.mutantColor = `#${pick(["FFFFFF", "7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F"])}`.toLowerCase();
+  prefs.mutantColor = `#${f.mcolor}`.toLowerCase();
   prefs.features = f;
   prefs.age = AGE_MIN + Math.floor(Math.random() * (AGE_MAX - AGE_MIN + 1));
 }
@@ -351,8 +345,7 @@ export function copyPrefsTo(character: Human, prefs: Preferences, iconUpdates = 
     prefs.species = "human";
     if (owner) saveCharacter(owner);
   }
-  character.features = { ...prefs.features };
-  character.mutantColor = prefs.mutantColor;
+  character.features = { ...prefs.features, mcolor: prefs.mutantColor.replace(/^#/, "") };
   character.setSpecies(chosen);
   (character as Human & { applyQuirks?(): void }).applyQuirks?.();
   if (iconUpdates) character.updateIcon();
@@ -508,14 +501,14 @@ export function showChoices(p: Player) {
       dat += `<b>Socks:</b><BR>${link(e(pr.socks), { preference: "socks", task: "input" })}<BR>`;
       dat += `<b>Backpack:</b><BR>${link(e(pr.backpack), { preference: "bag", task: "input" })}<BR>`;
       dat += `<b>Uplink Spawn Location:</b><BR>${link(e(pr.uplinkSpawnLoc), { preference: "uplink_loc", task: "input" })}<BR></td>`;
-      const useSkintones = sp.useSkinTone;
+      const useSkintones = sp.useSkintones;
       if (useSkintones) {
         dat += APPEARANCE_CATEGORY_COLUMN;
         dat += "<h3>Skin Tone</h3>";
         dat += `${link(e(pr.skinTone), { preference: "s_tone", task: "input" })}<BR>`;
       }
       let mutantColors = false;
-      if (sp.useMutantColor) {
+      if (sp.has(SpeciesTrait.Mutcolors) || sp.has(SpeciesTrait.MutcolorsPartsonly)) {
         if (!useSkintones) dat += APPEARANCE_CATEGORY_COLUMN;
         dat += "<h3>Mutant Color</h3>";
         dat += `${swatch(pr.mutantColor)} ${link("Change", { preference: "mutant_color", task: "input" })}<BR>`;
@@ -526,13 +519,13 @@ export function showChoices(p: Player) {
         dat += "<h3>Ethereal Color</h3>";
         dat += `${swatch(`#${pr.features.ethcolor}`)} ${link("Change", { preference: "color_ethereal", task: "input" })}<BR>`;
       }
-      if (sp.hasEyes) {
+      if (sp.has(SpeciesTrait.Eyecolor) && !sp.has(SpeciesTrait.Noeyesprites)) {
         if (!useSkintones && !mutantColors) dat += APPEARANCE_CATEGORY_COLUMN;
         dat += "<h3>Eye Color</h3>";
         dat += `${swatch(pr.eyeColor)} ${link("Change", { preference: "eyes", task: "input" })}<BR>`;
         dat += "</td>";
       } else if (useSkintones || mutantColors) dat += "</td>";
-      if (sp.hasHair) {
+      if (sp.has(SpeciesTrait.Hair)) {
         dat += APPEARANCE_CATEGORY_COLUMN;
         dat += "<h3>Hair Style</h3>";
         dat += `${link(e(pr.hairStyle), { preference: "hair_style", task: "input" })}<BR>`;
@@ -1061,16 +1054,16 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         if (picked) {
           pr.species = picked.id;
           // Now that we changed our species, we must verify that the mutant colour is still allowed
-          if (pr.mutantColor === "#000000" || brightness(pr.mutantColor) < 0x7f) pr.mutantColor = picked.fixedColor ?? "#ffffff";
+          if (pr.mutantColor === "#000000" || (!picked.has(SpeciesTrait.MutcolorsPartsonly) && brightness(pr.mutantColor) < 0x7f)) pr.mutantColor = defaultColorOf(picked);
         }
         break;
       }
       case "mutant_color": {
         const c = await prompts.colour(p, "Character Preference", "Choose your character's alien/mutant color:", pr.mutantColor);
         if (c) {
-          if (c === "#000000") pr.mutantColor = sp.fixedColor ?? "#ffffff";
-          // mutantcolors must be bright
-          else if (brightness(c) >= 0x7f) pr.mutantColor = sanitizeShortHex(c);
+          if (c === "#000000") pr.mutantColor = defaultColorOf(sp);
+          // mutantcolors must be bright, but only if they affect the skin
+          else if (sp.has(SpeciesTrait.MutcolorsPartsonly) || brightness(c) >= 0x7f) pr.mutantColor = sanitizeShortHex(c);
           else p.toChat("<span class='danger'>Invalid color. Your color is not bright enough.</span>");
         }
         break;

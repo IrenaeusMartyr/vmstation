@@ -50,3 +50,12 @@ export function iconSize(p: string): { width: number; height: number } {
   }
   return size;
 }
+
+const stateSets = new Map<string, Set<string>>();
+/** (state in icon_states(file)), the file's states read once */
+export function hasIconState(p: string, state: string): boolean {
+  const key = dmiPath(p);
+  let states = stateSets.get(key);
+  if (!states) stateSets.set(key, (states = new Set(iconStates(p))));
+  return states.has(state);
+}

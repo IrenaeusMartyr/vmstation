@@ -3,6 +3,7 @@
 // and a few made for one job (pax, growth serum, the peacekeeper borg's sedatives). Blood and vaccines are with the
 // diseases they carry (disease/virology.ts); the reagents that infect you, or are only for one antagonist, live with
 // that disease or antagonist.
+import { SpeciesTrait } from "../mobs/species_defines";
 import { CARDINALS } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, ColourPriority, type Atom } from "../../engine/atom";
@@ -14,7 +15,7 @@ import { Trait } from "../../engine/traits";
 import { subtypesOf } from "../../engine/typetree";
 import { Reagent, ReagentMethod, REM, REAGENTS_METABOLISM, registerReagent } from "./reagent";
 import { Living } from "../mobs/living";
-import { Carbon, Human, BLOOD_VOLUME_NORMAL, randomizeHuman, speciesIdOf } from "../mobs/human";
+import { Carbon, Human, BLOOD_VOLUME_NORMAL, randomizeHuman } from "../mobs/human";
 import { Monkey } from "../mobs/monkey";
 import { Silicon } from "../mobs/silicon";
 import { isJelly } from "../mobs/jellypeople";
@@ -257,10 +258,10 @@ class SpraytanReagent extends Reagent {
             M.skinTone = Array.isArray(darker) ? pick(darker) : darker;
           }
         }
-        if (M.species.useMutantColor && M.mutantColor) { // take current alien color and darken it slightly
-          const newcolor = darkenColour(M.mutantColor);
+        if (M.species.has(SpeciesTrait.Mutcolors)) { // take current alien color and darken it slightly
+          const newcolor = darkenColour(M.features.mcolor);
           if (newcolor) {
-            M.mutantColor = newcolor;
+            M.features.mcolor = newcolor;
           }
         }
         M.updateIcon();
@@ -279,13 +280,13 @@ class SpraytanReagent extends Reagent {
       M.facialHairStyle = "Shaved";
       M.facialHairColor = "#000000";
       M.hairColor = "#000000";
-      if (!M.species.hasHair) { // No hair? No problem!
-        M.species = { ...M.species, hasHair: true };
+      if (!M.species.has(SpeciesTrait.Hair)) { // No hair? No problem!
+        M.species.speciesTraits.push(SpeciesTrait.Hair);
       }
-      if (M.species.useSkinTone) {
+      if (M.species.useSkintones) {
         M.skinTone = "orange";
-      } else if (M.species.useMutantColor) { // Aliens with custom colors simply get turned orange
-        M.mutantColor = "#ff8800";
+      } else if (M.species.has(SpeciesTrait.Mutcolors)) { // Aliens with custom colors simply get turned orange
+        M.features.mcolor = "f80";
       }
       M.updateIcon();
       if (prob(7)) {
@@ -309,7 +310,7 @@ registerReagent(SpraytanReagent);
  * value of #7F7F7F). Null when it would get too dark
  */
 function darkenColour(colour: string): string | null {
-  const digits = colour.replace(/^#/, "").toLowerCase();
+  const digits = colour.toLowerCase();
   let darker = "";
   for (const c of digits) {
     const v = parseInt(c, 16);
@@ -323,7 +324,7 @@ function darkenColour(colour: string): string | null {
     return null;
   }
   const value = Math.max(parseInt(full.slice(0, 2), 16), parseInt(full.slice(2, 4), 16), parseInt(full.slice(4, 6), 16));
-  return value >= 0x7f ? `#${full}` : null;
+  return value >= 0x7f ? darker : null;
 }
 
 /** /datum/reagent/mutationtoxin: turns you into its race three seconds after the convulsions start */
@@ -348,8 +349,8 @@ class MutationtoxinReagent extends Reagent {
     if (H.destroyed) {
       return;
     }
-    const mutation = speciesIdOf(this.race);
-    if (mutation && mutation !== H.speciesId) {
+    const mutation = this.race;
+    if (mutation && mutation !== H.species.type) {
       H.toChat(this.mutationtext);
       H.setSpecies(mutation);
     } else {
@@ -360,7 +361,7 @@ class MutationtoxinReagent extends Reagent {
 registerReagent(MutationtoxinReagent);
 
 /** The jellyperson subspecies slime toxin can turn you into */
-const jellySubspecies = () => subtypesOf("/datum/species/jelly").map(speciesIdOf);
+const jellySubspecies = () => subtypesOf("/datum/species/jelly");
 
 /** /datum/reagent/slime_toxin */
 class SlimeToxinReagent extends Reagent {

@@ -1279,11 +1279,11 @@ const BIOWARE: Record<string, BiowareDef> = {
   "/datum/bioware/muscled_veins": { name: "Threaded Veins", desc: "The circulatory system is woven into a mesh, severely reducing the amount of blood lost from wounds.", modType: "circulation",
     onGain: (h) => void h.traits.add(Trait.StableHeart), onLose: (h) => void h.traits.delete(Trait.StableHeart) },
   "/datum/bioware/threaded_veins": { name: "Threaded Veins", desc: "The circulatory system is woven into a mesh, severely reducing the amount of blood lost from wounds.", modType: "circulation",
-    onGain: (h) => void (h.bleedMod *= 0.25), onLose: (h) => void (h.bleedMod *= 4) },
+    onGain: (h) => void (h.physiology.bleedMod *= 0.25), onLose: (h) => void (h.physiology.bleedMod *= 4) },
   "/datum/bioware/grounded_nerves": { name: "Grounded Nerves", desc: "Nerves form a safe path for electricity to traverse, protecting the body from electric shocks.", modType: "nerves",
     onGain: (h) => void h.traits.add(Trait.ShockImmune), onLose: (h) => void h.traits.delete(Trait.ShockImmune) },
   "/datum/bioware/spliced_nerves": { name: "Spliced Nerves", desc: "Nerves are connected to each other multiple times, greatly reducing the impact of stunning effects.", modType: "nerves",
-    onGain: (h) => void (h.stunMod *= 0.5), onLose: (h) => void (h.stunMod *= 2) },
+    onGain: (h) => void (h.physiology.stunMod *= 0.5), onLose: (h) => void (h.physiology.stunMod *= 2) },
 };
 const biowareMap = new WeakMap<Human, string[]>();
 /** human/bioware */
@@ -1349,7 +1349,7 @@ CAN_START.set("/datum/surgery/advanced/lobotomy", brainCheck);
 // pacification's can_start returns the shared result unless there's no brain
 CAN_START.set("/datum/surgery/advanced/pacify", (_u, t, base) => (hasBrain(t) ? base() : false));
 CAN_START.set("/datum/surgery/advanced/necrotic_revival", (_u, t, base) => (getOrgan(t as Human, "zombie_infection") ? false : base()));
-CAN_START.set("/datum/surgery/advanced/revival", (_u, t, base) => base() && t.stat === Stat.Dead && !(t as Human).suiciding && !(t as Human & { hellbound?: boolean }).hellbound && !(t as Human).husked && hasBrain(t));
+CAN_START.set("/datum/surgery/advanced/revival", (_u, t, base) => base() && t.stat === Stat.Dead && !(t as Human).suiciding && !(t as Human & { hellbound?: boolean }).hellbound && !t.hasTrait(Trait.Husk) && hasBrain(t));
 CAN_START.set("/datum/surgery/advanced/viral_bonding", (_u, t, base) => base() && diseasesOf(t).length > 0);
 CAN_START.set("/datum/surgery/advanced/bioware", (_u, t, base) => {
   if (!base() || !(t instanceof Human)) return false;

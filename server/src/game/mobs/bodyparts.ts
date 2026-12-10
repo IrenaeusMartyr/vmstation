@@ -16,6 +16,8 @@ import { resolvedVars } from "../../engine/typetree";
 import { pick, prob, rand } from "../util";
 import { CARDINALS, SOUTH, type Overlay } from "@vmstation/shared";
 import { MobLayer, overlayLayer } from "./mob_layers";
+import type { Species } from "./species";
+import { SpeciesTrait } from "./species_defines";
 import { spriteAccessory } from "./appearance_data";
 import { ghostOf } from "./observer";
 import { log, LogCategory } from "../../log";
@@ -58,14 +60,6 @@ export const DEVIL_BODYPART = "devil";
 export const NOT_DIGITIGRADE = 0;
 export const FULL_DIGITIGRADE = 1;
 export const SQUISHED_DIGITIGRADE = 2;
-/** The species_traits a limb looks at (DNA.dm) */
-const NOBLOOD = 6;
-/** species_traits defines (DNA.dm) the head reads */
-const enum SpeciesTrait {
-  Hair = 2,
-  Facehair = 3,
-  Lips = 5,
-}
 const HEALTH_THRESHOLD_DEAD = -100;
 
 /** "#" + a colour the original keeps without one (this port's may already have it) */
@@ -211,6 +205,8 @@ export class Bodypart extends Item {
   speciesId = "";
   shouldDrawGender = false;
   shouldDrawGreyscale = false;
+  /** The species' own greyscale limb icon, if it has one */
+  limbsIcon: string | null = null;
   speciesColor = "";
   mutationColor = "";
   noUpdate = false;
@@ -221,7 +217,7 @@ export class Bodypart extends Item {
   pxX = 0;
   pxY = 0;
   /** species_flags_list: the owner's species traits when it was last updated (a dropped head's debrained look) */
-  speciesFlagsList: readonly unknown[] = [];
+  speciesFlagsList: readonly SpeciesTrait[] = [];
   /** The damage overlay set drawn when it is bruised or burned */
   dmgOverlayType: string | null = null;
   // The words help_shake_act() uses for its damage
@@ -491,7 +487,7 @@ export class Bodypart extends Item {
       this.noUpdate = false;
     }
     if (!C) return;
-    if ((C as BodypartOwner & { husked?: boolean }).husked && this.isOrganicLimb()) {
+    if (C.hasTrait(Trait.Husk) && this.isOrganicLimb()) {
       this.speciesId = "husk";
       this.dmgOverlayType = "";
       this.shouldDrawGender = false;
@@ -500,28 +496,25 @@ export class Bodypart extends Item {
     }
     if (this.noUpdate) return;
     if (!this.animalOrigin) {
-      const H = C as BodypartOwner & { species?: { limbsId: string; useSkinTone?: boolean; sexes?: boolean; useMutantColor?: boolean; fixedColor?: string | null }; skinTone?: string; gender?: string; mutantColor?: string | null; hasMutation?(id: string): boolean };
+      const H = C as BodypartOwner & { species?: Species; skinTone?: string; gender?: string; features?: Record<string, string>; hasMutation?(id: string): boolean };
       const S = H.species;
       this.shouldDrawGreyscale = false;
       if (S) {
         this.speciesId = S.limbsId;
-        const traits = resolvedVars((H as BodypartOwner & { speciesPath?(): string | null }).speciesPath?.() ?? "/datum/species").speciesTraits;
-        this.speciesFlagsList = Array.isArray(traits) ? traits : [];
-        if (S.useSkinTone) {
+        this.limbsIcon = S.limbsIcon;
+        this.speciesFlagsList = S.speciesTraits;
+        if (S.useSkintones) {
           this.skinTone = H.skinTone ?? "";
           this.shouldDrawGreyscale = true;
         } else this.skinTone = "";
         this.bodyGender = H.gender ?? "";
-        this.shouldDrawGender = !!S.sexes;
-        if (S.useMutantColor) {
-          this.speciesColor = S.fixedColor ?? H.mutantColor ?? "";
+        this.shouldDrawGender = S.sexes;
+        if (S.has(SpeciesTrait.Mutcolors) || S.has(SpeciesTrait.Dyncolors)) {
+          this.speciesColor = S.fixedMutColor || (H.features?.mcolor ?? "");
           this.shouldDrawGreyscale = true;
         } else this.speciesColor = "";
         this.mutationColor = !droppingLimb && H.hasMutation?.("/datum/mutation/human/hulk") ? "00aa00" : "";
-        // damage_overlay_type, from the species' type
-        const speciesType = (H as BodypartOwner & { speciesPath?(): string | null }).speciesPath?.();
-        const t = speciesType ? resolvedVars(speciesType).damageOverlayType : undefined;
-        this.dmgOverlayType = typeof t === "string" ? t : "human";
+        this.dmgOverlayType = S.damageOverlayType;
       }
     } else if (this.animalOrigin === "monkey") this.dmgOverlayType = this.animalOrigin;
     if (this.status === BODYPART_ROBOTIC) this.dmgOverlayType = "robotic";
@@ -574,7 +567,7 @@ export class Bodypart extends Item {
     if (this.bodyZone !== BODY_ZONE_HEAD && this.bodyZone !== BODY_ZONE_CHEST) this.shouldDrawGender = false;
     if (this.isOrganicLimb()) {
       if (this.shouldDrawGreyscale) {
-        limb.icon = "icons/mob/human_parts_greyscale";
+        limb.icon = this.limbsIcon ?? "icons/mob/human_parts_greyscale";
         if (this.shouldDrawGender) limb.state = `${this.speciesId}_${this.bodyZone}_${iconGender}`;
         else if (this.useDigitigrade) limb.state = `digitigrade_${this.useDigitigrade}_${this.bodyZone}`;
         else limb.state = `${this.speciesId}_${this.bodyZone}`;
@@ -947,19 +940,19 @@ export class HeadPart extends Bodypart {
 
   /** update_limb(): the head also takes its owner's name, hair, beard and lipstick as the species shows them */
   override updateLimb(droppingLimb = false, source: BodypartOwner | null = null) {
-    const C = (source ?? this.owner) as (BodypartOwner & { husked?: boolean; hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; lipStyle?: string | null; lipColor?: string | null; features?: Record<string, string>; speciesPath?(): string | null }) | null;
+    const C = (source ?? this.owner) as (BodypartOwner & { hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; lipStyle?: string | null; lipColor?: string | null; features?: Record<string, string>; species?: Species }) | null;
     if (!C) return;
     this.realName = C.realName;
-    if (C.husked) {
+    if (C.hasTrait(Trait.Husk)) {
       this.realName = "Unknown";
       this.hairStyle = "Bald";
       this.facialHairStyle = "Shaved";
       this.lipStyle = null;
     } else if (!this.animalOrigin) {
-      const S = resolvedVars(C.speciesPath?.() ?? "/datum/species");
-      const traits = Array.isArray(S.speciesTraits) ? (S.speciesTraits as unknown[]) : [];
-      const speciesHairColor = typeof S.hairColor === "string" ? S.hairColor : "";
-      const speciesHairAlpha = typeof S.hairAlpha === "number" ? S.hairAlpha : 255;
+      const S = C.species!;
+      const traits = S.speciesTraits;
+      const speciesHairColor = S.hairColor ?? "";
+      const speciesHairAlpha = S.hairAlpha;
       // Facial hair
       if (C.facialHairStyle && traits.includes(SpeciesTrait.Facehair)) {
         this.facialHairStyle = C.facialHairStyle;
@@ -1032,7 +1025,7 @@ export class HeadPart extends Bodypart {
         } else if (this.animalOrigin === LARVA_BODYPART) {
           debrain.icon = "icons/mob/animal_parts";
           debrain.state = "debrained_larva";
-        } else if (!this.speciesFlagsList.includes(NOBLOOD)) {
+        } else if (!this.speciesFlagsList.includes(SpeciesTrait.Noblood)) {
           debrain.icon = "icons/mob/human_face";
           debrain.state = "debrained";
         }
@@ -1423,8 +1416,8 @@ export function damageOverlays(C: BodypartOwner): { icon: string; state: string;
   const o: { icon: string; state: string; layer: number }[] = [];
   for (const BP of C.bodyparts) {
     if (!BP.dmgOverlayType) continue;
-    if (BP.brutestate) o.push({ icon: "icons/mob/dam_mob", state: `${BP.dmgOverlayType}_${BP.bodyZone}_${BP.brutestate}0`, layer: 1.5 });
-    if (BP.burnstate) o.push({ icon: "icons/mob/dam_mob", state: `${BP.dmgOverlayType}_${BP.bodyZone}_0${BP.burnstate}`, layer: 1.5 });
+    if (BP.brutestate) o.push({ icon: "icons/mob/dam_mob", state: `${BP.dmgOverlayType}_${BP.bodyZone}_${BP.brutestate}0`, layer: overlayLayer(MobLayer.Damage) });
+    if (BP.burnstate) o.push({ icon: "icons/mob/dam_mob", state: `${BP.dmgOverlayType}_${BP.bodyZone}_0${BP.burnstate}`, layer: overlayLayer(MobLayer.Damage) });
   }
   return o;
 }

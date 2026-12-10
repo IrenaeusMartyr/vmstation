@@ -12,7 +12,7 @@ import { subtypesOf, resolvedVars, initial, pathOf } from "../engine/typetree";
 import { settings } from "../config";
 import { Effect } from "./effects/effects";
 import { Human } from "./mobs/human";
-import { roundstartOverrides } from "./mobs/species";
+import { holidayHooks } from "./mobs/species";
 import { Living } from "./mobs/living";
 import { AntagDatum, registerAntag, registerAntagPrototype } from "./antag/antag";
 import { CustomObjective, MartyrObjective, ProtectNonhumanObjective, ProtectObjective } from "./antag/objective";
@@ -145,8 +145,8 @@ export function forceHoliday(name: string) {
 eventHooks.holidayActive = isHoliday;
 eventHooks.getHoliday = getHoliday;
 stationNameHooks.holidays = () => holidays().values();
-// zombies.dm check_roundstart_eligible(): high-functioning zombies are a character setup choice on Halloween
-roundstartOverrides.zombie = () => isHoliday(HALLOWEEN);
+// SSevents.holidays[HALLOWEEN]: the zombies', skeletons' and shadows' check_roundstart_eligible()
+holidayHooks.isHalloween = () => isHoliday(HALLOWEEN);
 
 /** celebrate(): what a holiday does before the game starts */
 function celebrate(h: HolidayDef) {

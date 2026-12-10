@@ -117,14 +117,14 @@ test("martial arts", async () => {
   pf.teach(E);
   fresh();
   const sp = E.species;
-  const [lo, hi, thr] = [sp.punchDamageLow, sp.punchDamageHigh, sp.punchStunThreshold];
-  sp.punchDamageLow = sp.punchDamageHigh = 0;
+  const [lo, hi, thr] = [sp.punchdamagelow, sp.punchdamagehigh, sp.punchstunthreshold];
+  sp.punchdamagelow = sp.punchdamagehigh = 0;
   assert.equal(pf.basicHit(E, D), false, "a zero roll misses");
   assert.equal(D.getBruteLoss(), 0);
-  sp.punchDamageLow = sp.punchDamageHigh = thr;
+  sp.punchdamagelow = sp.punchdamagehigh = thr;
   assert.equal(pf.basicHit(E, D), true);
   assert.ok(D.getBruteLoss() > 0 && D.knockdownUntil > Date.now(), "a hit at the threshold knocks them down");
-  [sp.punchDamageLow, sp.punchDamageHigh] = [lo, hi];
+  [sp.punchdamagelow, sp.punchdamagehigh] = [lo, hi];
 
   // The carp's grab is aggressive at once, dropping what they hold
   fresh();

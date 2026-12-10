@@ -14,7 +14,7 @@ test("fullscreens", async () => {
   await bootGame();
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
-  const stub = () => new Proxy({ prefs: {} } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const H = world.spawn<any>("/mob/living/carbon/human", floor);
   H.client = stub();
 

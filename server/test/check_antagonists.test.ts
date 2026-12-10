@@ -31,7 +31,7 @@ test("check antagonists", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: { beSpecial: [] } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { beSpecial: [], actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const human = (name: string, job = "Assistant", client = true) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     if (client) h.client = stub();

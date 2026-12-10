@@ -24,7 +24,7 @@ test("species melee", async () => {
     }
   }
   assert.ok(floor, "two clear floors");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: {} } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const chat = new Map<any, string[]>();
   const human = (name: string, at = floor) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at);

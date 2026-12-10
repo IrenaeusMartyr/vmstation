@@ -27,7 +27,7 @@ test("rnd servers", async () => {
   assert.equal(airOf(floor)!.temperature, 293.15);
   const c = world.spawn<any>("/obj/machinery/computer/rdservercontrol", floor);
   const rd = world.spawn<any>("/mob/living/carbon/human", floor);
-  rd.client = new Proxy({}, { get: () => () => {} });
+  rd.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   c.allowed = () => false;
   c.uiAct(rd, "topic", { toggle: s.id });
   assert.ok(!s.researchDisabled, "Access Denied.");

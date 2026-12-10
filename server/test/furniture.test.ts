@@ -36,7 +36,7 @@ test("furniture", async () => {
   door.addTimer = (fn: () => void) => fn();
   await door.tryToSwitchState(u);
   assert.ok(door.density, "nobody playing, nothing happens");
-  u.client = new Proxy({}, { get: () => () => {} });
+  u.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   await door.tryToSwitchState(u);
   assert.ok(!door.density && door.doorOpened && !door.opacity, "swung open");
   u.client = null;

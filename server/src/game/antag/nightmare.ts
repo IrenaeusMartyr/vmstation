@@ -8,11 +8,15 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
-import { Trait } from "../../engine/traits";
+
 import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { addSpecies, speciesBase } from "../mobs/species";
+import { Species, registerSpecies, holidayHooks } from "../mobs/species";
+import { BulletAct } from "../mobs/species_defines";
+import { fullyReplaceCharacterName } from "../mobs/naming";
+import type { Projectile } from "../combat/weapons";
+import type { Turf } from "../../engine/turf";
 import { Brain } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { getLumcount } from "../lighting";
@@ -47,51 +51,48 @@ const HEART_RESPAWN_THRESHOLD = 40;
 
 const NIGHTMARE_INFO = "You are a <span class='danger'>Nightmare</span>. The ability <span class='warning'>shadow walk</span> allows unlimited, unrestricted movement in the dark while activated. Your <span class='warning'>light eater</span> will destroy any light producing objects you attack, as well as destroy any lights a living creature may be holding. You will automatically dodge gunfire and melee attacks when on a dark tile. If killed, you will eventually revive if left in darkness.";
 
-/** spec_life(): heal in the dark, die in the light */
-function shadowLife(h: Human) {
-  if (!h.loc?.isTurf()) return;
-  const lightAmount = lumcountOf(h);
-  if (lightAmount > SHADOW_SPECIES_LIGHT_THRESHOLD) takeOverallDamage(h, 1, 1, 0, true, BODYPART_ORGANIC);
-  else if (lightAmount < SHADOW_SPECIES_LIGHT_THRESHOLD) healOverallDamage(h, 1, 1, 0, BODYPART_ORGANIC);
+/** /datum/species/shadow: humans cursed to stay in the darkness, lest their life forces drain. They regain health in shadow and die in light */
+export class ShadowSpecies extends Species {
+  override specLife(H: Human) {
+    const T = H.loc;
+    if (!T?.isTurf()) return;
+    const lightAmount = getLumcount(T as Turf);
+    // if there's enough light, start dying
+    if (lightAmount > SHADOW_SPECIES_LIGHT_THRESHOLD) takeOverallDamage(H, 1, 1, 0, true, BODYPART_ORGANIC);
+    // heal in the dark
+    else if (lightAmount < SHADOW_SPECIES_LIGHT_THRESHOLD) healOverallDamage(H, 1, 1, 0, BODYPART_ORGANIC);
+  }
+  override checkRoundstartEligible(): boolean {
+    return holidayHooks.isHalloween() || super.checkRoundstartEligible();
+  }
 }
+registerSpecies("/datum/species/shadow", ShadowSpecies);
 
-addSpecies(speciesBase({
-  id: "shadow",
-  name: "???",
-  ignoredBy: ["/mob/living/simple_animal/hostile/faithless"],
-  sexes: false,
-  greyscale: false,
-  traits: [Trait.RadImmune, Trait.VirusImmune, Trait.NoBreath, "noflash" as Trait],
-  mutantEyes: "/obj/item/organ/eyes/night_vision",
-  life: (h) => shadowLife(h),
-}));
-const NO_EQUIP = new Set(["wear_mask", "wear_suit", "gloves", "shoes", "w_uniform", "s_store"]);
-addSpecies(speciesBase({
-  id: "nightmare",
-  name: "Nightmare",
-  limbsId: "shadow",
-  sexes: false,
-  greyscale: false,
-  burnMod: 1.5,
-  noUnderwear: true,
-  noUniformNeeded: true,
-  traits: [Trait.ResistCold, Trait.NoBreath, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.ChunkyFingers, Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, Trait.NoDismember, Trait.NoHunger, "noflash" as Trait],
-  mutantEyes: "/obj/item/organ/eyes/night_vision/nightmare",
-  canWear: (slot) => !NO_EQUIP.has(slot),
-  life: (h) => shadowLife(h),
-  onGain: (h) => {
-    h.toChat(NIGHTMARE_INFO);
-    h.name = h.realName = pick(namesFile("nightmare"));
-  },
-}));
-
-/** species/shadow/nightmare/bullet_act(): dancing in the shadows */
-world.events.on("mobProjectileHit", (h: Atom, proj: Atom, out: { pierce: boolean }) => {
-  if (!(h instanceof Human) || h.species.id !== "nightmare" || !h.loc?.isTurf() || !inDark(h)) return;
-  h.visibleMessage(`<span class='danger'>${e(h.name)} dances in the shadows, evading ${e(proj.name)}!</span>`);
-  h.playSound("bullet_miss", 75, true);
-  out.pierce = true;
-});
+/** /datum/species/shadow/nightmare */
+export class NightmareSpecies extends ShadowSpecies {
+  readonly infoText = NIGHTMARE_INFO;
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.toChat(this.infoText);
+    fullyReplaceCharacterName(C, C.realName, pick(namesFile("nightmare")));
+  }
+  override bulletAct(P: Projectile, H: Human): BulletAct | null {
+    const T = H.loc;
+    if (T?.isTurf()) {
+      const lightAmount = getLumcount(T as Turf);
+      if (lightAmount < SHADOW_SPECIES_LIGHT_THRESHOLD) {
+        H.visibleMessage(`<span class='danger'>${e(H.name)} dances in the shadows, evading ${e(P.name)}!</span>`);
+        T.playSound("bullet_miss", 75, true);
+        return BulletAct.ForcePierce;
+      }
+    }
+    return super.bulletAct(P, H);
+  }
+  override checkRoundstartEligible(): boolean {
+    return false;
+  }
+}
+registerSpecies("/datum/species/shadow/nightmare", NightmareSpecies);
 
 // ---- shadow_walk.dm ----
 
@@ -199,7 +200,7 @@ export class NightmareBrain extends Brain {
   override onInsert(h: Human) {
     super.onInsert(h);
     if (h.species.id !== "nightmare") {
-      h.setSpecies("nightmare");
+      h.setSpecies("/datum/species/shadow/nightmare");
       h.visibleMessage(`<span class='warning'>${e(h.name)} thrashes as ${e(this.name)} takes root in their body!</span>`);
     }
     this.shadowwalk = createSpell(SHADOWWALK);
@@ -265,7 +266,7 @@ export class NightmareHeart extends Heart {
     o.revive(true);
     if (o.species.id !== "shadow" && o.species.id !== "nightmare") {
       this.shadowify = true;
-      o.setSpecies("shadow");
+      o.setSpecies("/datum/species/shadow");
       this.shadowify = false;
       o.toChat("<span class='userdanger'>You feel the shadows invade your skin, leaping into the center of your chest! You're alive!</span>");
       o.client?.sendSound({ file: "sound/effects/ghost", volume: 100 });
@@ -355,7 +356,7 @@ class NightmareEvent extends GhostRole {
     mind.assignedRole = "Nightmare";
     mind.specialRole = "Nightmare";
     mind.addAntagDatum(new NightmareAntag());
-    S.setSpecies("nightmare");
+    S.setSpecies("/datum/species/shadow/nightmare");
     S.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
     messageAdmins(`${e(selected.ckey)} has been made into a Nightmare by an event.`);
     log(LogCategory.Game, `${selected.ckey} was spawned as a Nightmare by an event.`);

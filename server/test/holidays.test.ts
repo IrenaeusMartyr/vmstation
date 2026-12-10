@@ -45,7 +45,7 @@ test("holidays", async () => {
 
   // Presents: Santa can't open them, anyone else can
   const h = world.spawn<any>("/mob/living/carbon/human", here);
-  h.client = new Proxy({}, { get: () => () => {} });
+  h.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const gift = world.spawn<any>("/obj/item/a_gift", here);
   assert.ok(gift.containsType, "something inside");
   h.putInHands(gift);
@@ -57,7 +57,7 @@ test("holidays", async () => {
   const a = world.spawn<any>("/mob/living/carbon/human", here);
   const b = world.spawn<any>("/mob/living/carbon/human", here);
   for (const m of [a, b]) {
-    m.client = new Proxy({}, { get: () => () => {} });
+    m.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
     m.ckey = `v${m.id}`;
   }
   h.ckey = "solo";

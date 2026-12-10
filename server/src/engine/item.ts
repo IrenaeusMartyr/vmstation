@@ -61,6 +61,46 @@ export const SLOT_POCKET = 1 << 11;
 export const SLOT_DENYPOCKET = 1 << 12;
 export const SLOT_NECK = 1 << 13;
 
+/** flags_inv: what a worn item hides */
+export const enum FlagsInv {
+  HideGloves = 1 << 0,
+  HideSuitStorage = 1 << 1,
+  /** these first four are only used in exterior suits */
+  HideJumpsuit = 1 << 2,
+  HideShoes = 1 << 3,
+  /** these last six are only used in masks and headgear */
+  HideMask = 1 << 4,
+  /** ears means headsets and such */
+  HideEars = 1 << 5,
+  /** Whether eyes and glasses are hidden */
+  HideEyes = 1 << 6,
+  /** Whether we appear as unknown */
+  HideFace = 1 << 7,
+  HideHair = 1 << 8,
+  HideFacialHair = 1 << 9,
+  HideNeck = 1 << 10,
+}
+
+/** body_parts_covered (and the limbs' body_part): the bits for clothing coverage */
+export const enum BodyCover {
+  Head = 1 << 0,
+  Chest = 1 << 1,
+  Groin = 1 << 2,
+  LegLeft = 1 << 3,
+  LegRight = 1 << 4,
+  Legs = LegLeft | LegRight,
+  FootLeft = 1 << 5,
+  FootRight = 1 << 6,
+  Feet = FootLeft | FootRight,
+  ArmLeft = 1 << 7,
+  ArmRight = 1 << 8,
+  Arms = ArmLeft | ArmRight,
+  HandLeft = 1 << 9,
+  HandRight = 1 << 10,
+  Hands = HandLeft | HandRight,
+  Neck = 1 << 11,
+}
+
 export type DamageType = "brute" | "fire" | "tox" | "oxy" | "clone" | "stamina" | "brain";
 
 /** What suicide_act() returns (BRUTELOSS to MANUAL_SUICIDE_NONLETHAL): the damage the suicide deals, or how it's handled */
@@ -134,6 +174,8 @@ export class Item extends Obj {
   override objFlags = 0;
   toolspeed = 1;
   sharpness = 0;
+  /** species_exception: species types that may wear it in a slot their species can't use */
+  speciesException: string[] | null = null;
   armourPenetration = 0;
   /** reach: how many tiles away it can be used from (the extendo-hand's 2) */
   reach = 1;
@@ -147,12 +189,22 @@ export class Item extends Obj {
   /** heat protection, cold protection etc for clothes */
   heatProtection = 0;
   coldProtection = 0;
+  /** you can see someone's mask through their transparent visor, but you can't reach it */
+  transparentProtection = 0;
+  /** Set this variable to determine up to which temperature (IN KELVIN) the item protects against heat damage */
+  maxHeatProtectionTemperature = 0;
+  /** Set this variable to determine down to which temperature (IN KELVIN) the item protects against cold damage */
+  minColdProtectionTemperature = 0;
   /** Gets heat > 0 when its a lighter or welder or whatever */
   heat = 0;
 
   override initialize() {
     super.initialize();
     for (const init of itemInitializers) init(this);
+    if (!this.hitsound) {
+      if (this.damtype === "fire") this.hitsound = "sound/items/welder.ogg";
+      if (this.damtype === "brute") this.hitsound = "swing_hit";
+    }
   }
 
   /** is_hot() */
@@ -337,6 +389,8 @@ export class Item extends Obj {
       return;
     }
     if (!this.force) this.playSound("sound/weapons/tap.ogg", this.getClampedVolume(), true, -1);
+    else if (this.hitsound) this.playSound(this.hitsound, this.getClampedVolume(), true, -1);
+    user.doAttackAnimation(target, this);
     target.attackedBy(this, user);
   }
 

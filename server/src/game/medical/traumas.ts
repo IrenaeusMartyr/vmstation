@@ -9,6 +9,7 @@ import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { Carbon } from "../mobs/human";
+import { speciesHooks } from "../mobs/species";
 import { Living } from "../mobs/living";
 import { jsonStrings } from "../strings";
 import { pick } from "../util";
@@ -307,3 +308,4 @@ world.events.on("hugged", (hugged: Mob, hugger: Mob) => {
   for (const BT of [...traumasOf(hugger)]) BT.onHug(hugger, hugged);
 });
 
+speciesHooks.gainTrauma = (H, type) => void gainTrauma(H, type);

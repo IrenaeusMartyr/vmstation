@@ -84,7 +84,7 @@ test("changeling", async () => {
   assert.equal(ling.absorbedCount, 2);
   assert.ok(ling.canRespec, "absorbing allows readapting");
   assert.equal(victim.stat, Stat.Dead, "the victim dies");
-  assert.ok(victim.husked && victim.hasTrait(Trait.BadDna), "and is drained");
+  assert.ok(victim.hasTrait(Trait.Husk) && victim.hasTrait(Trait.BadDna), "and is drained");
   assert.ok(ling.antagMemory.includes("swordfish"), "their speech is remembered");
   assert.equal(ling.chemCharges, Math.min(charges + 10, ling.chemStorage) - absorb.chemicalCost);
   assert.ok(!ling.canAbsorbDna(victim, false), "a husk can't be absorbed again");

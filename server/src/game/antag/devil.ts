@@ -391,9 +391,9 @@ export class Devil extends AntagDatum {
     await wait(50);
     const m = this.mob;
     if (m instanceof Human) {
-      m.setSpecies("lizard");
+      m.setSpecies("/datum/species/lizard", true);
       m.underwear = m.undershirt = m.socks = "Nude";
-      m.mutantColor = "#551111"; // A deep red
+      m.features.mcolor = "511"; // A deep red
       m.updateIcon();
     } else if (m) m.color = "#501010"; // Did the devil get hit by a staff of transmutation?
     this.giveAppropriateSpells();
@@ -563,9 +563,9 @@ export class Devil extends AntagDatum {
     equip("/obj/item/storage/briefcase", "hands");
     equip("/obj/item/pen", "l_store");
     if (this.soulValue >= BLOOD_THRESHOLD) {
-      H.setSpecies("lizard");
+      H.setSpecies("/datum/species/lizard", true);
       H.underwear = H.undershirt = H.socks = "Nude";
-      H.mutantColor = "#551111";
+      H.features.mcolor = "511";
       H.updateIcon();
       // Yes, BOTH this and the above if statement are to run if soulpower is high enough
       if (this.soulValue >= TRUE_THRESHOLD) {

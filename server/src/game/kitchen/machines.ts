@@ -160,9 +160,8 @@ export class Gibber extends Machinery {
     let typeofmeat = "/obj/item/reagent_containers/food/snacks/meat/slab/human";
     let typeofskin: string | null = null;
     if (occupant instanceof Human) {
-      const sv = occupant.speciesPath() ? resolvedVars(occupant.speciesPath()!) : {};
-      typeofmeat = pathOf(sv.meat) ?? typeofmeat;
-      typeofskin = pathOf(sv.skinnedType);
+      typeofmeat = occupant.species.meat ?? typeofmeat;
+      typeofskin = occupant.species.skinnedType;
     } else if (occupant instanceof Carbon) {
       const cv = resolvedVars(occupant.type);
       typeofmeat = pathOf(cv.typeOfMeat) ?? "/obj/item/reagent_containers/food/snacks/meat/slab";

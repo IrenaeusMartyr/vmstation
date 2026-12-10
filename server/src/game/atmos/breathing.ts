@@ -5,6 +5,7 @@ import type { Atom } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
+import { speciesHooks } from "../mobs/species";
 import type { Item } from "../../engine/item";
 import { airOf, airUpdateTurf } from "./air";
 import { GasMixture, HAZARD_LOW_PRESSURE, HAZARD_HIGH_PRESSURE, WARNING_LOW_PRESSURE, WARNING_HIGH_PRESSURE, ONE_ATMOSPHERE, T0C, R_IDEAL_GAS_EQUATION } from "./gas";
@@ -87,6 +88,7 @@ export function environmentAir(m: Atom): GasMixture | null {
   const own = (m.loc as (Atom & { returnAir?(): GasMixture | null }) | null)?.returnAir?.();
   return own ?? airOf(m.getTurf());
 }
+speciesHooks.environment = environmentAir;
 
 // ---- the breath chain (carbon/life.dm, human/life.dm): handle_breathing() -> breathe() -> check_breath() ----
 
@@ -355,11 +357,11 @@ function handleEnvironment(m: Living, seconds: number) {
   }
   if (m.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT && !m.hasTrait(Trait.ResistHeat)) {
     const dmg = m.bodytemperature < 400 ? 1 : m.bodytemperature < 460 ? 3 : 8;
-    m.adjustFireLoss(dmg * 1.5 * (h?.species.heatMod ?? 1));
+    m.adjustFireLoss(dmg * 1.5 * (h?.species.heatmod ?? 1));
     list.push({ id: "temp", state: m.bodytemperature < 400 ? "hot1" : "hot2", name: "Too Hot", desc: "You're flaming hot! Get somewhere cooler and take off any insulating clothing like a fire suit." });
   } else if (m.bodytemperature < BODYTEMP_COLD_DAMAGE_LIMIT && !m.hasTrait(Trait.ResistCold)) {
     const dmg = m.bodytemperature > 200 ? 0.5 : m.bodytemperature > 120 ? 1.5 : 3;
-    m.adjustFireLoss(dmg * 1.5 * (h?.species.coldMod ?? 1));
+    m.adjustFireLoss(dmg * 1.5 * (h?.species.coldmod ?? 1));
     list.push({ id: "temp", state: m.bodytemperature > 200 ? "cold1" : "cold2", name: "Too Cold", desc: "You're freezing cold! Get somewhere warmer and take off any insulating clothing like a space suit." });
   }
   alerts(m as Living & Alertable, list);
@@ -368,6 +370,7 @@ function handleEnvironment(m: Living, seconds: number) {
 }
 
 world.events.on("lifeEnvironment", (m: Living, seconds: number) => {
-  if (m.isType("/mob/living/silicon") || m.isType("/mob/living/simple_animal")) return;
+  // a human's species handles it (species.ts handleEnvironment())
+  if (m instanceof Human || m.isType("/mob/living/silicon") || m.isType("/mob/living/simple_animal")) return;
   handleEnvironment(m, seconds);
 });

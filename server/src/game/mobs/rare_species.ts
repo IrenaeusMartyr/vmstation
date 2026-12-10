@@ -1,124 +1,168 @@
 // The species you only meet through admins, magic mirrors, slime extracts and Halloween: androids, corporate agents,
 // mushroompeople, snailpeople, angels, vampires, dullahans and synths. From species_types/android.dm, corporate.dm,
-// mushpeople.dm, snail.dm, angel.dm, vampire.dm, dullahan.dm and synths.dm, plus the snail crawl element.
-import { TurfWet } from "../turfs/wet_floor";
-import { MovementType } from "../../engine/movable";
+// mushpeople.dm, snail.dm, angel.dm, vampire.dm, dullahan.dm and synths.dm, with the snailcrawl element.
+import type { Overlay } from "@vmstation/shared";
+import { MovementType, PASSTABLE } from "../../engine/movable";
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
+import { escapeHtml as e, HEAR_1, type Atom } from "../../engine/atom";
+import { Stat, NODROP, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
+import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 import { Carbon, Human } from "./human";
-import { addSpecies, speciesBase, mutantParts, getSpecies, roundstartOverrides, type Species } from "./species";
-import { Bodypart } from "./limbs";
-import { getBodypart, regenerateLimb, BODYPART_ROBOTIC, BODYPART_ORGANIC } from "./bodyparts";
+import type { Living } from "./living";
+import { Species, registerSpecies, holidayHooks } from "./species";
+import { SpeciesTrait } from "./species_defines";
+import type { MobLayer } from "./mob_layers";
+import { BODYPART_ROBOTIC, BODYPART_ORGANIC, HeadPart, healOverallDamage, regenerateLimb } from "./bodyparts";
 import { Storage } from "../items/storage";
+import { TurfWet } from "../turfs/wet_floor";
 import { OpenTurf } from "../turfs/turfs";
+import { newArt, type MartialArt } from "../combat/martial";
+import { ItemAction, InnateAction, ActionCheck, type ActionItem } from "../action";
+import { composeMessage, type SpeechArgs } from "../speech";
+import type { Reagent } from "../reagents/reagent";
+import { ReagentMethod } from "../reagents/reagent";
+import { getOrgan } from "../medical/organs";
 import { airOf } from "../atmos/air";
-import { newArt, martialArtOf } from "../combat/martial";
-import { languageByPath } from "../languages";
-import { hearSay } from "../speech";
+import { antiMagicCheck } from "../combat/anti_magic";
+import { Tongue } from "../medical/internal_organs/tongue";
+import { Heart } from "../medical/internal_organs/heart";
+import { Eyes } from "../medical/internal_organs/eyes";
 import { createSpell, addSpell, removeSpell, type Spell } from "../spells/spell";
-/** batform: attached to the species, not the body */
-const batforms = new WeakMap<import("./human").Human, Spell>();
-import { isHoliday, HALLOWEEN } from "../holidays";
+import { ShapeshiftHolder } from "../spells/wizard_spells2";
 
-const NODROP = 2;
+/** REAGENTS_METABOLISM */
+const REAGENTS_METABOLISM = 0.4;
+/** BLOOD_VOLUME_SURVIVE */
+const BLOOD_VOLUME_SURVIVE = 122;
+/** BLOOD_VOLUME_MAXIMUM */
+const BLOOD_VOLUME_MAXIMUM = 2000;
+/** VAMP_DRAIN_AMOUNT */
+const VAMP_DRAIN_AMOUNT = 50;
+/** MOVESPEED_ID_SNAIL_CRAWL */
+const MOVESPEED_ID_SNAIL_CRAWL = "SNAIL_CRAWL";
+/** HIDEJUMPSUIT */
+const HIDEJUMPSUIT = 1 << 0;
+/** SPAN_CLOWN */
+const SPAN_CLOWN = "clown";
+/** SPAN_ROBOT */
+const SPAN_ROBOT = "robot";
 
-// ---- androids ----
-addSpecies(speciesBase({
-  id: "android",
-  name: "Android",
-  limbsId: "synth",
-  greyscale: false,
-  sayMod: "states",
-  traits: [Trait.NoMetabolism, Trait.ToxImmune, Trait.ResistHeat, Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.RadImmune, Trait.NoFire, Trait.PiercImmune, Trait.NoHunger, Trait.LimbAttachment],
-  // Every limb goes robotic, and back again
-  onGain: (h) => {
-    for (const O of h.bodyparts) O.changeBodypartStatus(BODYPART_ROBOTIC, false, true);
-  },
-  onLose: (h) => {
-    for (const O of h.bodyparts) O.changeBodypartStatus(BODYPART_ORGANIC, false, true);
-  },
-}));
-world.events.on("speciesChanged", (h: Human) => {
-  // mutanttongue: the robot voicebox
-  if (h.speciesId !== "android") return;
-  const tongue = h.contents.find((c) => (c as Atom & { slot?: string }).slot === "tongue");
-  if (tongue && !tongue.isType("/obj/item/organ/tongue/robot")) {
-    tongue.qdel();
-    world.spawn("/obj/item/organ/tongue/robot", h);
+// ---- species_types/android.dm ----
+/** /datum/species/android */
+class AndroidSpecies extends Species {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    for (const O of C.bodyparts) O.changeBodypartStatus(BODYPART_ROBOTIC, false, true);
   }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    for (const O of C.bodyparts) O.changeBodypartStatus(BODYPART_ORGANIC, false, true);
+  }
+}
+registerSpecies("/datum/species/android", AndroidSpecies);
+
+// ---- species_types/mushpeople.dm ----
+/** /datum/species/mush: mush mush */
+class MushSpecies extends Species {
+  mush: MartialArt | null = null;
+  /** hard locked out of roundstart on the order of design lead kor */
+  override checkRoundstartEligible(): boolean {
+    return false;
+  }
+  override afterEquipJob(_jobTitle: string | null, H: Human) {
+    // pomf pomf
+    H.grantLanguage("mushroom");
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    if (!C.features.caps) {
+      C.features.caps = "Round";
+      C.updateIcon();
+    }
+    if (!C.faction.includes("mushroom")) C.faction.push("mushroom");
+    this.mush = newArt("mushpunch");
+    this.mush?.teach(C);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    C.faction = C.faction.filter((f) => f !== "mushroom");
+    this.mush?.remove(C);
+    this.mush = null;
+  }
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    if (chem.type === "/datum/reagent/toxin/plantbgone/weedkiller") {
+      H.adjustToxLoss(3);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+      return true;
+    }
+    return false;
+  }
+  override handleMutantBodyparts(H: Human, _forcedColour: string | null = H.forcedColour): Map<MobLayer, Overlay[]> {
+    return super.handleMutantBodyparts(H, null);
+  }
+}
+registerSpecies("/datum/species/mush", MushSpecies);
+
+// ---- species_types/snail.dm ----
+/** /datum/element/snailcrawl: the carbons it's attached to */
+const snailcrawlers = new WeakSet<Carbon>();
+/** lubricate() */
+function lubricate(snail: Atom): boolean {
+  const OT = snail.getTurf();
+  if (OT instanceof OpenTurf) {
+    OT.makeSlippery(TurfWet.Lube, 20);
+    return true;
+  }
+  return false;
+}
+// snail_crawl(), on COMSIG_MOVABLE_MOVED
+world.events.on("mobMoved", (snail: Mob) => {
+  if (!(snail instanceof Carbon) || !snailcrawlers.has(snail)) return;
+  if (snail.resting && !snail.buckledTo && lubricate(snail)) snail.addMovespeedModifier(MOVESPEED_ID_SNAIL_CRAWL, -7);
+  else snail.removeMovespeedModifier(MOVESPEED_ID_SNAIL_CRAWL);
 });
 
-// ---- corporate agents ----
-addSpecies(speciesBase({
-  id: "agent",
-  name: "Corporate Agent",
-  greyscale: false,
-  sexes: false,
-  hasHair: false,
-  sayMod: "declares",
-  // Fast, tough against firearms and lasers, inhumanly strong
-  speedMod: -2,
-  bruteMod: 0.7,
-  burnMod: 0.65,
-  coldMod: 0,
-  heatMod: 0.5,
-  punchDamageLow: 20,
-  punchDamageHigh: 30,
-  punchStunThreshold: 25,
-  attackVerb: "smash",
-  attackSound: "sound/weapons/resonator_blast.ogg",
-  traits: [Trait.RadImmune, Trait.VirusImmune, Trait.PiercImmune, Trait.NoDismember, Trait.NoLimbDisable, Trait.NoHunger],
-}));
-
-// ---- mushroompeople ----
-const NO_EQUIP_MUSH = new Set(["wear_mask", "wear_suit", "gloves", "shoes", "w_uniform"]);
-addSpecies(speciesBase({
-  id: "mush",
-  name: "Mushroomperson",
-  fixedColor: "#dbbf92",
-  noUniformNeeded: true,
-  sayMod: "poofs",
-  hasEyes: false,
-  noUnderwear: true,
-  traits: [Trait.NoBreath, "noflash" as Trait],
-  speedMod: 1.5,
-  punchDamageLow: 6,
-  punchDamageHigh: 14,
-  punchStunThreshold: 14,
-  burnMod: 1.25,
-  heatMod: 1.5,
-  mutantEyes: "/obj/item/organ/eyes/night_vision/mushroom",
-  canWear: (slot) => !NO_EQUIP_MUSH.has(slot),
-  extraOverlays: (h) => mutantParts(h),
-  onGain: (h) => {
-    if (!h.features.caps) h.features.caps = "Round";
-    if (!h.faction.includes("mushroom")) h.faction.push("mushroom");
-    // after_equip_job(): pomf pomf
-    const lang = languageByPath("/datum/language/mushroom");
-    if (lang) h.grantLanguage(lang);
-    newArt("mushpunch")?.teach(h);
-  },
-  onLose: (h) => {
-    h.faction = h.faction.filter((f) => f !== "mushroom");
-    const art = martialArtOf(h);
-    if (art?.id === "mushpunch") art.remove(h);
-  },
-  life: (h) => {
-    // handle_chemicals(): weed killer
-    if (h.reagents?.get("/datum/reagent/toxin/plantbgone/weedkiller")) {
-      h.adjustToxLoss(3);
-      h.reagents.remove("/datum/reagent/toxin/plantbgone/weedkiller", 0.4);
+/** /datum/species/snail */
+class SnailSpecies extends Species {
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    if (chem.isType("/datum/reagent/consumable/sodiumchloride")) {
+      H.adjustFireLoss(2);
+      H.playSound("sound/weapons/sear.ogg", 30, true);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+      return true;
     }
-  },
-}));
+    return false;
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    const bag = C.slots.back;
+    // dropItemToGround() returns TRUE even if it's null
+    if (!(bag instanceof SnailShell) && (!bag || C.dropItemToGround(bag))) {
+      const shell = world.spawn<Item>("/obj/item/storage/backpack/snail", C);
+      if (!C.equipToSlot(shell, "back")) shell.qdel();
+    }
+    snailcrawlers.add(C);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    snailcrawlers.delete(C);
+    C.removeMovespeedModifier(MOVESPEED_ID_SNAIL_CRAWL);
+    const bag = C.slots.back;
+    if (bag instanceof SnailShell) {
+      bag.emptyStorage();
+      C.unequip(bag, true);
+      bag.qdel();
+    }
+  }
+}
+registerSpecies("/datum/species/snail", SnailSpecies);
 
-// ---- snailpeople ----
+/** /obj/item/storage/backpack/snail: worn by snails as armor and storage compartment */
 export class SnailShell extends Storage {
   override type = "/obj/item/storage/backpack/snail";
   override initialize() {
@@ -128,376 +172,573 @@ export class SnailShell extends Storage {
 }
 registerType("/obj/item/storage/backpack/snail", SnailShell);
 
-addSpecies(speciesBase({
-  id: "snail",
-  name: "Snailperson",
-  fixedColor: "#336600",
-  useMutantColor: true,
-  noUnderwear: true,
-  sexes: false,
-  traits: [Trait.AlwaysClean, Trait.NoSlipAll],
-  attackVerb: "slap",
-  sayMod: "slurs",
-  // snails only come out when it's cold and wet, and they're mostly water
-  coldMod: 0.5,
-  burnMod: 2,
-  speedMod: 6,
-  punchDamageLow: 1,
-  punchDamageHigh: 1,
-  siemensCoeff: 2,
-  mutantEyes: "/obj/item/organ/eyes/snail",
-  onGain: (h) => {
-    const bag = h.slots.back;
-    if (!(bag instanceof SnailShell)) {
-      if (!bag || h.dropItem(bag)) h.equipToSlot(world.spawn<Item>("/obj/item/storage/backpack/snail", null), "back", true);
+// ---- species_types/angel.dm ----
+/** /datum/action/innate/flight */
+class FlightAction extends InnateAction {
+  override name = "Toggle Flight";
+  override checkFlags = ActionCheck.Conscious | ActionCheck.Stun;
+  override iconIcon = "icons/mob/actions/actions_items.dmi";
+  override buttonIconState = "flight";
+  override activate() {
+    const H = this.owner as Human;
+    const A = H.species as AngelSpecies;
+    if (!A.canFly(H)) return;
+    if (H.movementType & MovementType.Flying) {
+      H.toChat("<span class='notice'>You settle gently back onto the ground...</span>");
+      A.toggleFlight(H, false);
+      H.updateMobility();
+    } else {
+      H.toChat("<span class='notice'>You beat your wings and begin to hover gently above the ground...</span>");
+      A.toggleFlight(H, true);
+      H.setResting(false, false);
     }
-  },
-  onLose: (h) => {
-    h.movespeedModifiers.delete("snail_crawl");
-    const bag = h.slots.back;
-    if (bag instanceof SnailShell) {
-      const t = h.getTurf();
-      for (const c of [...bag.contents]) c.forceMove(t);
-      bag.itemFlags &= ~NODROP;
-      h.unequip(bag, true);
-      bag.qdel();
-    }
-  },
-  life: (h) => {
-    // handle_chemicals(): salt
-    if (h.reagents?.get("/datum/reagent/consumable/sodiumchloride")) {
-      h.adjustFireLoss(2);
-      h.playSound("sound/weapons/sear.ogg", 30, true);
-      h.reagents.remove("/datum/reagent/consumable/sodiumchloride", 0.4);
-    }
-  },
-}));
-/** snailcrawl: crawling leaves lube behind and goes much faster */
-world.events.on("mobMoved", (m: Mob) => {
-  if (!(m instanceof Human) || m.speciesId !== "snail") return;
-  const t = m.loc;
-  if (m.resting && !m.buckledTo && t instanceof OpenTurf) {
-    t.makeSlippery(TurfWet.Lube, 20);
-    m.movespeedModifiers.set("snail_crawl", -7);
-  } else m.movespeedModifiers.delete("snail_crawl");
-});
-world.events.on("speciesChanged", (h: Human) => {
-  if (h.speciesId !== "snail") return;
-  const tongue = h.contents.find((c) => (c as Atom & { slot?: string }).slot === "tongue");
-  if (tongue && !tongue.isType("/obj/item/organ/tongue/snail")) {
-    tongue.qdel();
-    world.spawn("/obj/item/organ/tongue/snail", h);
   }
-});
+}
 
-// ---- angels ----
-type Flier = Human & { wingsOpen?: boolean };
-/** CanFly() */
-function canFly(h: Human, quiet = false) {
-  if (h.stat !== Stat.Conscious || h.lying) return false;
-  // HIDEJUMPSUIT (1): jumpsuits have wing holes, suits that cover them don't
-  const suit = h.slots.wear_suit;
-  if (suit && suit.flagsInv & 1) {
-    if (!quiet) h.toChat("Your suit blocks your wings from extending!");
+/** /datum/species/angel */
+class AngelSpecies extends Species {
+  fly: FlightAction | null = null;
+  override onSpeciesGain(H: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(H, oldSpecies, prefLoad);
+    if (H.features.wings !== "Angel") {
+      if (!H.species.mutantBodyparts.includes("wings")) H.species.mutantBodyparts.push("wings");
+      H.features.wings = "Angel";
+      H.updateIcon();
+    }
+    if (!this.fly) {
+      this.fly = new FlightAction();
+      this.fly.grant(H);
+    }
+    H.traits.add(Trait.Holy, SPECIES_TRAIT);
+  }
+  override onSpeciesLoss(H: Human, newSpecies: Species, prefLoad = false) {
+    this.fly?.remove(H);
+    if (H.movementType & MovementType.Flying) H.setMovetype(H.movementType & ~MovementType.Flying);
+    this.toggleFlight(H, false);
+    if (H.features.wings === "Angel") {
+      const parts = H.species.mutantBodyparts;
+      if (parts.includes("wings")) parts.splice(parts.indexOf("wings"), 1);
+      H.features.wings = "None";
+      H.updateIcon();
+    }
+    H.traits.delete(Trait.Holy, SPECIES_TRAIT);
+    super.onSpeciesLoss(H, newSpecies, prefLoad);
+  }
+  override specLife(H: Human) {
+    this.handleFlight(H);
+  }
+  /** HandleFlight() */
+  private handleFlight(H: Human): boolean {
+    if (H.movementType & MovementType.Flying) {
+      if (!this.canFly(H)) {
+        this.toggleFlight(H, false);
+        return false;
+      }
+      return true;
+    }
     return false;
   }
-  const t = h.getTurf();
-  if (!t) return false;
-  if ((airOf(t)?.pressure() ?? 0) <= 30) {
-    if (!quiet) h.toChat("<span class='warning'>The atmosphere is too thin for you to fly!</span>");
-    return false;
+  /** CanFly() */
+  canFly(H: Human): boolean {
+    if (H.stat || H.lying) return false;
+    // Jumpsuits have tail holes, so it makes sense they have wing holes too
+    const suit = H.slots.wear_suit;
+    if (suit && suit.flagsInv & HIDEJUMPSUIT && (!suit.speciesException || !suit.speciesException.some((t) => this.isType(t)))) {
+      H.toChat("Your suit blocks your wings from extending!");
+      return false;
+    }
+    const T = H.getTurf();
+    if (!T) return false;
+    const environment = airOf(T);
+    if (environment && !(environment.pressure() > 30)) {
+      H.toChat("<span class='warning'>The atmosphere is too thin for you to fly!</span>");
+      return false;
+    }
+    return true;
   }
-  return true;
-}
-/** ToggleFlight() */
-function toggleFlight(h: Human, on: boolean) {
-  const f = h as Flier;
-  if (on && canFly(h)) {
-    h.setMovetype(h.movementType | MovementType.Flying);
-    f.wingsOpen = true;
-    h.traits.add(Trait.NegatesGravity);
-    h.movespeedModifiers.set("angel_flight", -0.35);
-  } else {
-    h.setMovetype(h.movementType & ~MovementType.Flying);
-    f.wingsOpen = false;
-    h.traits.delete(Trait.NegatesGravity);
-    h.movespeedModifiers.delete("angel_flight");
+  /** flyslip() */
+  private flyslip(H: Human): boolean {
+    const buckledObj = H.buckledTo;
+    H.toChat("<span class='notice'>Your wings spazz out and launch you!</span>");
+    H.loc?.playSound("sound/misc/slip.ogg", 50, true, -3);
+    for (const I of [...H.held]) if (I) H.accident(I);
+    const olddir = H.dir;
+    H.stopPulling();
+    if (buckledObj) {
+      (buckledObj as Atom & { unbuckleMob?(M: Mob): void }).unbuckleMob?.(H);
+      (buckledObj as Atom & { step?(d: number): boolean }).step?.(olddir);
+    } else {
+      for (let i = 1; i < 5; i++) {
+        H.addTimer(() => {
+          H.step(olddir);
+          H.spin(1, 1);
+        }, i);
+      }
+    }
+    return true;
   }
-  h.updateIcon();
+  override specStun(H: Human, amount: number): number {
+    if (H.movementType & MovementType.Flying) {
+      this.toggleFlight(H, false);
+      this.flyslip(H);
+    }
+    return super.specStun(H, amount);
+  }
+  override negatesGravity(H: Human): boolean {
+    return !!(H.movementType & MovementType.Flying);
+  }
+  override spaceMove(H: Human): boolean {
+    return !!(H.movementType & MovementType.Flying);
+  }
+  /** ToggleFlight() */
+  toggleFlight(H: Human, flight: boolean) {
+    if (flight && this.canFly(H)) {
+      this.stunmod = 2;
+      this.speedmod = -0.35;
+      H.setMovetype(H.movementType | MovementType.Flying);
+      this.overrideFloat = true;
+      H.passFlags |= PASSTABLE;
+      H.openWings();
+    } else {
+      this.stunmod = 1;
+      this.speedmod = 0;
+      H.setMovetype(H.movementType & ~MovementType.Flying);
+      this.overrideFloat = false;
+      H.passFlags &= ~PASSTABLE;
+      H.closeWings();
+    }
+  }
 }
-/** flyslip(): stunned mid-flight, the wings spazz out */
-function flyslip(h: Human) {
-  h.toChat("<span class='notice'>Your wings spazz out and launch you!</span>");
-  h.playSound("sound/misc/slip.ogg", 50, true, -3);
-  for (const i of [...h.held]) if (i) h.dropItem(i);
-  h.stopPulling();
-  const dir = h.dir;
-  if (h.buckledTo) {
-    const b = h.buckledTo as Atom & { userUnbuckle?(m: Mob, u: Mob): void; step?(d: number): boolean };
-    b.userUnbuckle?.(h, h);
-    b.step?.(dir);
+registerSpecies("/datum/species/angel", AngelSpecies);
+
+// ---- species_types/vampire.dm ----
+/** /datum/species/vampire */
+class VampireSpecies extends Species {
+  infoText: string;
+  /** attached to the datum itself to avoid cloning memes, and other duplicates */
+  batform: Spell | null = null;
+  constructor(type: string) {
+    super(type);
+    this.infoText = String(this.vars.infoText ?? "");
+  }
+  override checkRoundstartEligible(): boolean {
+    return holidayHooks.isHalloween();
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.toChat(this.infoText);
+    C.skinTone = "albino";
+    C.updateIcon();
+    if (!this.batform) {
+      this.batform = createSpell("/obj/effect/proc_holder/spell/targeted/shapeshift/bat");
+      addSpell(C, this.batform);
+    }
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    if (this.batform) {
+      removeSpell(C, this.batform.type);
+      this.batform = null;
+    }
+  }
+  override specLife(C: Human) {
+    super.specLife(C);
+    if (C.loc?.isType("/obj/structure/closet/crate/coffin")) {
+      healOverallDamage(C, 4, 4, 0, BODYPART_ORGANIC);
+      C.adjustToxLoss(-4);
+      C.adjustOxyLoss(-4);
+      C.adjustCloneLoss(-4);
+      return;
+    }
+    C.bloodVolume -= 0.75;
+    if (C.bloodVolume <= BLOOD_VOLUME_SURVIVE) {
+      C.toChat("<span class='danger'>You ran out of blood!</span>");
+      const H = C.contents.find((c): c is ShapeshiftHolder => c instanceof ShapeshiftHolder);
+      // make sure we're killing the bat if you are out of blood
+      if (H) H.shape?.dust();
+      C.dust();
+    }
+    if (C.getTurf()?.area?.isType("/area/chapel")) {
+      C.toChat("<span class='warning'>You don't belong here!</span>");
+      C.adjustFireLoss(20);
+      C.adjustFireStacks(6);
+      C.igniteMob();
+    }
+  }
+  override checkSpeciesWeakness(weapon: Item, _attacker: Mob): number {
+    // Whips deal 2x damage to vampires. Vampire killer.
+    return weapon.isType("/obj/item/nullrod/whip") ? 1 : 0;
+  }
+}
+registerSpecies("/datum/species/vampire", VampireSpecies);
+
+/** /datum/action/item_action/organ_action: only while the organ is in someone */
+class OrganAction extends ItemAction {
+  override checkFlags = ActionCheck.Conscious;
+  override isAvailable(): boolean {
+    if (!(this.target as OrganWithActions).owner) return false;
+    return super.isAvailable();
+  }
+}
+type OrganWithActions = ActionItem & Item & { owner: Carbon | null };
+
+/** /datum/action/item_action/organ_action/vampire */
+class VampireDrainAction extends OrganAction {
+  override name = "Drain Victim";
+  override desc = "Leech blood from any carbon victim you are passively grabbing.";
+  override trigger(): boolean {
+    const ret = super.trigger();
+    if (this.owner instanceof Carbon) void drainVictim(this.owner, this.target as VampireTongue);
+    return ret;
+  }
+}
+
+/** The vampire tongue's drain: whoever you're passively grabbing */
+export async function drainVictim(H: Carbon, V: VampireTongue) {
+  if (V.drainCooldown >= world.time) {
+    H.toChat("<span class='warning'>You just drained blood, wait a few seconds!</span>");
     return;
   }
-  for (let i = 1; i < 5; i++) h.addTimer(() => h.step(dir), i);
+  if (!(H.pulling instanceof Carbon)) return;
+  const victim = H.pulling;
+  if (H.bloodVolume >= BLOOD_VOLUME_MAXIMUM) {
+    H.toChat("<span class='warning'>You're already full!</span>");
+    return;
+  }
+  if (victim.stat === Stat.Dead) {
+    H.toChat("<span class='warning'>You need a living victim!</span>");
+    return;
+  }
+  if (!victim.bloodVolume || (victim instanceof Human && (victim.species.has(SpeciesTrait.Noblood) || victim.species.exoticBlood))) {
+    H.toChat(`<span class='warning'>${e(victim.name)} doesn't have blood!</span>`);
+    return;
+  }
+  V.drainCooldown = world.time + 30;
+  if (antiMagicCheck(victim, false, true, false, 0)) {
+    victim.toChat(`<span class='warning'>${e(H.name)} tries to bite you, but stops before touching you!</span>`);
+    H.toChat(`<span class='warning'>${e(victim.name)} is blessed! You stop just in time to avoid catching fire.</span>`);
+    return;
+  }
+  if (victim.reagents?.has("/datum/reagent/consumable/garlic")) {
+    victim.toChat(`<span class='warning'>${e(H.name)} tries to bite you, but recoils in disgust!</span>`);
+    H.toChat(`<span class='warning'>${e(victim.name)} reeks of garlic! you can't bring yourself to drain such tainted blood.</span>`);
+    return;
+  }
+  if (!(await H.doAfter(30, victim))) return;
+  // How much capacity we have left to absorb blood
+  const bloodVolumeDifference = BLOOD_VOLUME_MAXIMUM - H.bloodVolume;
+  const drainedBlood = Math.min(victim.bloodVolume, VAMP_DRAIN_AMOUNT, bloodVolumeDifference);
+  victim.toChat(`<span class='danger'>${e(H.name)} is draining your blood!</span>`);
+  H.toChat("<span class='notice'>You drain some blood!</span>");
+  H.playSound("sound/items/drink.ogg", 30, true, -2);
+  victim.bloodVolume = Math.min(Math.max(victim.bloodVolume - drainedBlood, 0), BLOOD_VOLUME_MAXIMUM);
+  H.bloodVolume = Math.min(Math.max(H.bloodVolume + drainedBlood, 0), BLOOD_VOLUME_MAXIMUM);
+  if (!victim.bloodVolume) H.toChat(`<span class='notice'>You finish off ${e(victim.name)}'s blood supply.</span>`);
 }
-addSpecies(speciesBase({
-  id: "angel",
-  name: "Angel",
-  limbsId: "human",
-  useSkinTone: true,
-  hasHair: true,
-  canWear: (slot) => slot !== "back",
-  extraOverlays: (h) => mutantParts(h),
-  traits: [Trait.Holy],
-  onGain: (h) => {
-    h.features.wings = "Angel";
-    h.addAction({ id: "angel_flight", name: "Toggle Flight", icon: "icons/mob/actions/actions_items", state: "flight", use: () => {
-      if (!canFly(h)) return;
-      if (h.movementType & MovementType.Flying) {
-        h.toChat("<span class='notice'>You settle gently back onto the ground...</span>");
-        toggleFlight(h, false);
-      } else {
-        h.toChat("<span class='notice'>You beat your wings and begin to hover gently above the ground...</span>");
-        toggleFlight(h, true);
-        h.resting = false;
-      }
-    } });
-  },
-  onLose: (h) => {
-    h.removeAction("angel_flight");
-    toggleFlight(h, false);
-    if (h.features.wings === "Angel") h.features.wings = "None";
-  },
-  // HandleFlight()
-  life: (h) => {
-    if (h.movementType & MovementType.Flying && !canFly(h, true)) toggleFlight(h, false);
-  },
-  spaceMove: (h) => !!(h.movementType & MovementType.Flying),
-}));
-world.events.on("mobStunned", (m: Mob) => {
-  if (!(m instanceof Human) || m.speciesId !== "angel" || !(m.movementType & MovementType.Flying)) return;
-  toggleFlight(m, false);
-  flyslip(m);
+
+/** /obj/item/organ/tongue/vampire */
+export class VampireTongue extends Tongue implements ActionItem {
+  override type = "/obj/item/organ/tongue/vampire";
+  drainCooldown = 0;
+  private readonly organActions: OrganAction[] = [new VampireDrainAction(this)];
+  override onInsert(M: Carbon) {
+    super.onInsert(M);
+    for (const A of this.organActions) A.grant(M);
+  }
+  override onRemove(M: Carbon, noIdTransfer = false) {
+    for (const A of this.organActions) A.remove(M);
+    super.onRemove(M, noIdTransfer);
+  }
+  /** ui_action_click() */
+  uiActionClick(user: Mob, _action: ItemAction) {
+    this.attackSelf(user);
+  }
+}
+registerType("/obj/item/organ/tongue/vampire", VampireTongue);
+
+/** /datum/action/item_action/organ_action/vampire_heart */
+class VampireHeartAction extends OrganAction {
+  override name = "Check Blood Level";
+  override desc = "Check how much blood you have remaining.";
+  override trigger(): boolean {
+    const ret = super.trigger();
+    if (this.owner instanceof Carbon) this.owner.toChat(`<span class='notice'>Current blood level: ${this.owner.bloodVolume}/${BLOOD_VOLUME_MAXIMUM}.</span>`);
+    return ret;
+  }
+}
+
+/** /obj/item/organ/heart/vampire */
+export class VampireHeart extends Heart implements ActionItem {
+  override type = "/obj/item/organ/heart/vampire";
+  private readonly organActions: OrganAction[] = [new VampireHeartAction(this)];
+  override onInsert(M: Carbon) {
+    super.onInsert(M);
+    for (const A of this.organActions) A.grant(M);
+  }
+  override onRemove(M: Carbon, noIdTransfer = false) {
+    for (const A of this.organActions) A.remove(M);
+    super.onRemove(M, noIdTransfer);
+  }
+  /** ui_action_click() */
+  uiActionClick(user: Mob, _action: ItemAction) {
+    this.attackSelf(user);
+  }
+}
+registerType("/obj/item/organ/heart/vampire", VampireHeart);
+
+// ---- species_types/dullahan.dm ----
+/** /datum/species/dullahan */
+class DullahanSpecies extends Species {
+  myhead: DullahanRelay | null = null;
+  override checkRoundstartEligible(): boolean {
+    return holidayHooks.isHalloween();
+  }
+  override onSpeciesGain(H: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(H, oldSpecies, prefLoad);
+    H.flags1 &= ~HEAR_1;
+    const head = H.getBodypart("head");
+    if (head) {
+      head.dropLimb();
+      head.flags1 = HEAR_1;
+      head.throwforce = 25;
+      this.myhead = world.spawn<DullahanRelay>("/obj/item/dullahan_relay", head);
+      this.myhead.owner = H;
+      H.putInHands(head);
+    }
+  }
+  override onSpeciesLoss(H: Human, newSpecies: Species, prefLoad = false) {
+    // |= ~HEAR_1: every other flag goes on, and the body never hears again
+    H.flags1 |= ~HEAR_1 & 0xffffff;
+    H.resetPerspective(H);
+    if (this.myhead) {
+      const DR = this.myhead;
+      this.myhead = null;
+      DR.owner = null;
+      DR.qdel();
+    }
+    regenerateLimb(H, "head", false);
+    super.onSpeciesLoss(H, newSpecies, prefLoad);
+  }
+  override specLife(H: Human) {
+    if (!this.myhead || this.myhead.destroyed) {
+      this.myhead = null;
+      H.gib();
+    }
+    if (H.destroyed) return;
+    const head2 = H.getBodypart("head");
+    if (head2) {
+      this.myhead = null;
+      H.gib();
+    }
+  }
+  /** update_vision_perspective() */
+  updateVisionPerspective(H: Human) {
+    const eyes = getOrgan(H, "eyes");
+    if (eyes instanceof Eyes) {
+      Carbon.updateTintHook?.(H);
+      if (eyes.tint) H.resetPerspective(H);
+      else H.resetPerspective(this.myhead);
+    }
+  }
+}
+registerSpecies("/datum/species/dullahan", DullahanSpecies);
+
+/** /obj/item/organ/tongue/dullahan: you talk out of your head */
+export class DullahanTongue extends Tongue {
+  override type = "/obj/item/organ/tongue/dullahan";
+  override handleSpeech(_speaker: Carbon, speechArgs: SpeechArgs) {
+    const H = this.owner;
+    if (H instanceof Human && H.species.id === "dullahan") {
+      const D = H.species as DullahanSpecies;
+      const O = D.myhead?.loc;
+      if (O && O.isType("/obj")) (O as Obj).say(speechArgs.message);
+    }
+    speechArgs.message = "";
+  }
+}
+registerType("/obj/item/organ/tongue/dullahan", DullahanTongue);
+
+/** /datum/action/item_action/organ_action/dullahan */
+class DullahanPerspectiveAction extends OrganAction {
+  override name = "Toggle Perspective";
+  override desc = "Switch between seeing normally from your head, or blindly from your body.";
+  override trigger(): boolean {
+    const ret = super.trigger();
+    const DE = this.target as DullahanEyes;
+    if (DE.tint) DE.tint = 0;
+    else DE.tint = Infinity;
+    const H = this.owner;
+    if (H instanceof Human && H.species.id === "dullahan") (H.species as DullahanSpecies).updateVisionPerspective(H);
+    return ret;
+  }
+}
+
+/** /obj/item/organ/eyes/dullahan: head vision */
+export class DullahanEyes extends Eyes implements ActionItem {
+  override type = "/obj/item/organ/eyes/dullahan";
+  private readonly organActions: OrganAction[] = [new DullahanPerspectiveAction(this)];
+  override onInsert(M: Carbon) {
+    super.onInsert(M);
+    for (const A of this.organActions) A.grant(M);
+  }
+  override onRemove(M: Carbon) {
+    for (const A of this.organActions) A.remove(M);
+    super.onRemove(M);
+  }
+  /** ui_action_click() */
+  uiActionClick(user: Mob, _action: ItemAction) {
+    this.attackSelf(user);
+  }
+}
+registerType("/obj/item/organ/eyes/dullahan", DullahanEyes);
+
+/** /obj/item/dullahan_relay: in the head, hearing for the body */
+export class DullahanRelay extends Item {
+  override type = "/obj/item/dullahan_relay";
+  owner: Living | null = null;
+  override initialize() {
+    super.initialize();
+    SSobj.processing.add(this);
+  }
+  process() {
+    if (!(this.loc instanceof HeadPart) || !this.owner || this.owner.destroyed) {
+      this.qdel();
+      return PROCESS_KILL;
+    }
+    return undefined;
+  }
+  /** Hear() */
+  hear(speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null) {
+    if (this.owner && !this.owner.destroyed) this.owner.toChat(composeMessage(this, speaker, language, raw, spans, mode));
+    else this.qdel();
+  }
+  override destroy() {
+    SSobj.processing.delete(this);
+    const H = this.owner;
+    if (H && !H.destroyed && H instanceof Human && H.species.id === "dullahan") {
+      (H.species as DullahanSpecies).myhead = null;
+      H.gib();
+    }
+    this.owner = null;
+    super.destroy();
+  }
+}
+registerType("/obj/item/dullahan_relay", DullahanRelay);
+
+/** The relays in the world (HEAR_1) */
+world.events.on("hear", (speaker: Atom, message: string, language: string, _kind: string, range: number, source: Atom, spans: string[] = [], mode: string | null = null) => {
+  for (const D of [...SSobj.processing]) {
+    if (!(D instanceof DullahanRelay) || D.destroyed || !world.inView(source, D, range)) continue;
+    D.hear(speaker, language || null, message, spans, mode);
+  }
 });
 
-// ---- vampires ----
-const BLOOD_VOLUME_SURVIVE = 122;
-const BLOOD_VOLUME_MAXIMUM = 2000;
-const VAMP_DRAIN_AMOUNT = 50;
-const drainCooldown = new WeakMap<Human, number>();
-const batCooldown = new WeakMap<Human, number>();
-/** organ_action/vampire: drain whoever you're grabbing */
-async function drainVictim(h: Human) {
-  if ((drainCooldown.get(h) ?? -Infinity) >= world.time) return h.toChat("<span class='warning'>You just drained blood, wait a few seconds!</span>");
-  const victim = h.pulling;
-  if (!(victim instanceof Carbon)) return;
-  if (h.bloodVolume >= BLOOD_VOLUME_MAXIMUM) return h.toChat("<span class='warning'>You're already full!</span>");
-  if (victim.stat === Stat.Dead) return h.toChat("<span class='warning'>You need a living victim!</span>");
-  const vb = victim as Carbon & { bloodVolume?: number; species?: Species };
-  if (!vb.bloodVolume || vb.hasTrait("noblood" as Trait)) return h.toChat(`<span class='warning'>${e(victim.name)} doesn't have blood!</span>`);
-  drainCooldown.set(h, world.time + 30);
-  if (victim.hasTrait(Trait.Holy)) {
-    victim.toChat(`<span class='warning'>${e(h.name)} tries to bite you, but stops before touching you!</span>`);
-    return h.toChat(`<span class='warning'>${e(victim.name)} is blessed! You stop just in time to avoid catching fire.</span>`);
+// ---- species_types/synths.dm ----
+/** /datum/species/synth */
+class SynthSpecies extends Species {
+  /** When their health gets to this level their synthflesh partially falls off */
+  disguiseFailHealth: number;
+  /** a species to do most of our work for us, unless we're damaged */
+  fakeSpecies: Species | null = null;
+  /** for getting these values back for assume_disguise() */
+  private readonly initialSpeciesTraits: SpeciesTrait[];
+  private readonly initialInherentTraits: Trait[];
+  constructor(type: string) {
+    super(type);
+    this.disguiseFailHealth = Number(this.vars.disguiseFailHealth ?? 75);
+    this.initialSpeciesTraits = [...this.speciesTraits];
+    this.initialInherentTraits = [...this.inherentTraits];
   }
-  if (victim.reagents?.get("/datum/reagent/consumable/garlic")) {
-    victim.toChat(`<span class='warning'>${e(h.name)} tries to bite you, but recoils in disgust!</span>`);
-    return h.toChat(`<span class='warning'>${e(victim.name)} reeks of garlic! you can't bring yourself to drain such tainted blood.</span>`);
+  override onSpeciesGain(H: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(H, oldSpecies, prefLoad);
+    this.assumeDisguise(oldSpecies, H);
   }
-  if (!(await h.doAfter(30, victim))) return;
-  const drained = Math.min(vb.bloodVolume, VAMP_DRAIN_AMOUNT, BLOOD_VOLUME_MAXIMUM - h.bloodVolume);
-  victim.toChat(`<span class='danger'>${e(h.name)} is draining your blood!</span>`);
-  h.toChat("<span class='notice'>You drain some blood!</span>");
-  h.playSound("sound/items/drink.ogg", 30, true, -2);
-  vb.bloodVolume = Math.min(Math.max(vb.bloodVolume - drained, 0), BLOOD_VOLUME_MAXIMUM);
-  h.bloodVolume = Math.min(Math.max(h.bloodVolume + drained, 0), BLOOD_VOLUME_MAXIMUM);
-  if (!vb.bloodVolume) h.toChat(`<span class='notice'>You finish off ${e(victim.name)}'s blood supply.</span>`);
-}
-export { drainVictim };
-addSpecies(speciesBase({
-  id: "vampire",
-  name: "Vampire",
-  // Whips deal 2x damage to vampires
-  checkSpeciesWeakness: (weapon) => (weapon.isType("/obj/item/nullrod/whip") ? 1 : 0),
-  limbsId: "human",
-  useSkinTone: true,
-  hasHair: true,
-  traits: [Trait.NoHunger, Trait.NoBreath],
-  onGain: (h) => {
-    h.toChat("You are a <span class='danger'>Vampire</span>. You will slowly but constantly lose blood if outside of a coffin. If inside a coffin, you will slowly heal. You may gain more blood by grabbing a live victim and using your drain ability.");
-    h.skinTone = "albino";
-    h.addAction({ id: "vampire_drain", name: "Drain Victim", icon: "icons/mob/actions/actions_items", state: "default", use: () => void drainVictim(h) });
-    h.addAction({ id: "vampire_heart", name: "Check Blood Level", icon: "icons/mob/actions/actions_items", state: "default", use: () => h.toChat(`<span class='notice'>Current blood level: ${Math.round(h.bloodVolume)}/${BLOOD_VOLUME_MAXIMUM}.</span>`) });
-    // The bat form belongs to the species, so cloning doesn't duplicate it
-    if (!batforms.has(h)) {
-      const S = createSpell("/obj/effect/proc_holder/spell/targeted/shapeshift/bat");
-      batforms.set(h, S);
-      addSpell(h, S);
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    if (chem.type === "/datum/reagent/medicine/synthflesh") {
+      // heal a little
+      chem.reactionMob(H, ReagentMethod.Touch, 2, false);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+      return true;
     }
-  },
-  onLose: (h) => {
-    for (const id of ["vampire_drain", "vampire_heart"]) h.removeAction(id);
-    if (batforms.has(h)) {
-      removeSpell(h, "/obj/effect/proc_holder/spell/targeted/shapeshift/bat");
-      batforms.delete(h);
+    return super.handleChemicals(chem, H);
+  }
+  /** assume_disguise() */
+  private assumeDisguise(S: Species | null, H: Human) {
+    if (S && !S.isType(this.type)) {
+      this.name = S.name;
+      this.sayMod = S.sayMod;
+      this.sexes = S.sexes;
+      this.speciesTraits = [...new Set([...this.initialSpeciesTraits, ...S.speciesTraits])];
+      this.inherentTraits = [...new Set([...this.initialInherentTraits, ...S.inherentTraits])];
+      this.attackVerb = S.attackVerb;
+      this.attackSound = S.attackSound;
+      this.missSound = S.missSound;
+      this.meat = S.meat;
+      this.mutantBodyparts = [...S.mutantBodyparts];
+      this.mutantOrgans = [...S.mutantOrgans];
+      this.defaultFeatures = { ...S.defaultFeatures };
+      this.nojumpsuit = S.nojumpsuit;
+      this.noEquip = [...S.noEquip];
+      this.limbsId = S.limbsId;
+      this.useSkintones = S.useSkintones;
+      this.fixedMutColor = S.fixedMutColor;
+      this.hairColor = S.hairColor;
+      this.fakeSpecies = new (S.constructor as new (type: string) => Species)(S.type);
+    } else {
+      this.name = String(this.vars.name ?? "");
+      this.sayMod = String(this.vars.sayMod ?? "says");
+      this.speciesTraits = [...this.initialSpeciesTraits];
+      this.inherentTraits = [...this.initialInherentTraits];
+      this.attackVerb = String(this.vars.attackVerb ?? "punch");
+      this.attackSound = String(this.vars.attackSound ?? "sound/weapons/punch1.ogg");
+      this.missSound = String(this.vars.missSound ?? "sound/weapons/punchmiss.ogg");
+      this.mutantBodyparts = [];
+      this.defaultFeatures = {};
+      this.nojumpsuit = !!this.vars.nojumpsuit;
+      this.noEquip = [];
+      this.fakeSpecies = null;
+      this.meat = null;
+      this.limbsId = "synth";
+      this.useSkintones = false;
+      this.sexes = false;
+      this.fixedMutColor = "";
+      this.hairColor = "";
     }
-  },
-  life: (h) => {
-    if (h.loc?.isType("/obj/structure/closet/crate/coffin")) {
-      h.adjustBruteLoss(-4);
-      h.adjustFireLoss(-4);
-      h.adjustToxLoss(-4);
-      h.adjustOxyLoss(-4);
-      h.adjustCloneLoss(-4);
-      return;
-    }
-    h.bloodVolume -= 0.75;
-    if (h.bloodVolume <= BLOOD_VOLUME_SURVIVE) {
-      h.toChat("<span class='danger'>You ran out of blood!</span>");
-      h.dust();
-      return;
-    }
-    if (h.getTurf()?.area?.isType("/area/chapel")) {
-      h.toChat("<span class='warning'>You don't belong here!</span>");
-      h.adjustFireLoss(20);
-      h.adjustFireStacks(6);
-      h.igniteMob();
-    }
-  },
-}));
+    // propagates the damage_overlay changes
+    for (const BP of H.bodyparts) BP.updateLimb();
+    // to update limb icon cache with the new damage overlays
+    H.updateIcon();
+  }
 
-// ---- dullahans ----
-type Dullahan = Human & { dullahanHead?: Bodypart | null; dullahanBlind?: boolean };
-/** on_species_gain(): the head comes off and goes in your hands; you see and speak from it */
-function detachHead(h: Human) {
-  const d = h as Dullahan;
-  const head = getBodypart(h, "head") as Bodypart | null;
-  if (!head) return;
-  // A dullahan's own brain, eyes, ears and tongue live in its chest and stay with the body
-  for (const o of h.contents) if (o.isType("/obj/item/organ") && ["head", "eyes", "mouth"].includes((o as Item & { zone: string }).zone)) (o as Item & { zone: string }).zone = "chest";
-  head.dropLimb();
-  head.throwforce = 25;
-  (head as Bodypart & { dullahanOwner?: Human }).dullahanOwner = h;
-  d.dullahanHead = head;
-  d.dullahanBlind = false;
-  h.putInHands(head);
-  h.eye = head;
-  h.updateIcon();
-}
-addSpecies(speciesBase({
-  id: "dullahan",
-  name: "Dullahan",
-  limbsId: "human",
-  useSkinTone: true,
-  hasHair: true,
-  traits: [Trait.NoHunger, Trait.NoBreath],
-  onGain: (h) => {
-    detachHead(h);
-    h.addAction({ id: "dullahan_view", name: "Toggle Perspective", icon: "icons/mob/actions/actions_items", state: "default", use: () => {
-      const d = h as Dullahan;
-      d.dullahanBlind = !d.dullahanBlind;
-      // Switch between seeing normally from your head, or blindly from your body
-      h.eye = d.dullahanBlind ? null : d.dullahanHead ?? null;
-      if (d.dullahanBlind) h.blindEyes(2);
-    } });
-  },
-  onLose: (h) => {
-    const d = h as Dullahan;
-    h.removeAction("dullahan_view");
-    h.eye = null;
-    const head = d.dullahanHead;
-    d.dullahanHead = null;
-    // The relay in the old head goes; the head itself stays where it is
-    if (head && !head.destroyed) (head as Bodypart & { dullahanOwner?: Human | null }).dullahanOwner = null;
-    regenerateLimb(h, "head", false);
-    h.updateIcon();
-  },
-  life: (h) => {
-    const d = h as Dullahan;
-    if (d.dullahanBlind) h.blindEyes(2);
-    // Lose the head, or put it back on, and the body comes apart
-    if (!d.dullahanHead || d.dullahanHead.destroyed || !h.missingLimbs.has("head")) {
-      d.dullahanHead = null;
-      h.gib();
-    }
-  },
-}));
-// The tongue: you talk out of your head
-world.events.on("preSpeak", (m: Mob, message: string, takeover: { handled: boolean }) => {
-  if (!(m instanceof Human) || m.speciesId !== "dullahan") return;
-  const head = (m as Dullahan).dullahanHead;
-  takeover.handled = true;
-  if (!head || head.destroyed) return;
-  hearSay(head, message.replace(/^[;:.]\S?\s*/, ""), m.getLanguageHolder().selectedDefaultLanguage ?? "galactic_common", "say", 7);
-});
-// The relay: you hear what your head hears
-world.events.on("hear", (speaker: Atom, text: string) => {
-  for (const m of world.mobs) {
-    if (!(m instanceof Human) || m.speciesId !== "dullahan") continue;
-    const head = (m as Dullahan).dullahanHead;
-    if (!head || head.destroyed || speaker === head || speaker === m) continue;
-    const ht = head.getTurf();
-    const st = speaker.getTurf();
-    const mt = m.getTurf();
-    if (!ht || !st || ht.z !== st.z || Math.max(Math.abs(ht.x - st.x), Math.abs(ht.y - st.y)) > 7) continue;
-    // already in earshot of the body
-    if (mt && mt.z === st.z && Math.max(Math.abs(mt.x - st.x), Math.abs(mt.y - st.y)) <= 7) continue;
-    m.toChat(`<span class='game say'><span class='name'>${e(speaker.name)}</span> <span class='message'>says, "${e(text)}"</span></span>`);
+  // Proc redirects: passing procs onto the fake_species, to ensure we look as much like them as possible
+  override handleHair(H: Human, forcedColour: string | null = H.forcedColour): Overlay[] {
+    if (this.fakeSpecies) return this.fakeSpecies.handleHair(H, forcedColour);
+    return super.handleHair(H, forcedColour);
   }
-});
-// Vampires and dullahans can be picked at roundstart on Halloween
-roundstartOverrides.vampire = () => isHoliday(HALLOWEEN);
-roundstartOverrides.dullahan = () => isHoliday(HALLOWEEN);
-
-// ---- synths ----
-const SYNTH_TRAITS = [Trait.VirusImmune, Trait.NoDismember, Trait.NoLimbDisable, Trait.NoHunger, Trait.NoBreath];
-function synth(id: string, name: string, over: Partial<Species> = {}) {
-  addSpecies(speciesBase({
-    id,
-    name,
-    limbsId: "synth",
-    greyscale: false,
-    sexes: false,
-    sayMod: "beep boops",
-    traits: SYNTH_TRAITS,
-    life: (h) => {
-      // handle_chemicals(): synthflesh patches them up a little
-      if (h.reagents?.get("/datum/reagent/medicine/synthflesh")) {
-        h.adjustBruteLoss(-2.5);
-        h.adjustFireLoss(-2.5);
-        h.reagents.remove("/datum/reagent/medicine/synthflesh", 0.4);
-      }
-    },
-    ...over,
-  }));
+  override handleBody(H: Human): Overlay[] {
+    if (this.fakeSpecies) return this.fakeSpecies.handleBody(H);
+    return super.handleBody(H);
+  }
+  /** The original hands this to the fake species' handle_body(), which draws nothing more than the body did */
+  override handleMutantBodyparts(H: Human, forcedColour: string | null = H.forcedColour): Map<MobLayer, Overlay[]> {
+    if (this.fakeSpecies) {
+      this.fakeSpecies.handleBody(H);
+      return new Map();
+    }
+    return super.handleMutantBodyparts(H, forcedColour);
+  }
+  /** handle_speech() */
+  handleSpeech(L: Human, speechArgs: SpeechArgs) {
+    if (this.fakeSpecies && L.health > this.disguiseFailHealth) {
+      if (this.fakeSpecies.type === "/datum/species/golem/bananium" && !speechArgs.spans.includes(SPAN_CLOWN)) speechArgs.spans.push(SPAN_CLOWN);
+      else if (this.fakeSpecies.type === "/datum/species/golem/clockwork" && !speechArgs.spans.includes(SPAN_ROBOT)) speechArgs.spans.push(SPAN_ROBOT);
+    }
+  }
 }
-synth("synth", "Synth");
-synth("military_synth", "Military Synth", { armor: 25, punchDamageLow: 10, punchDamageHigh: 19, punchStunThreshold: 14 });
-/** assume_disguise(): a synth looks and sounds like whatever it was before */
-world.events.on("speciesChanged", (h: Human, old: Species) => {
-  if (h.speciesId !== "synth" && h.speciesId !== "military_synth") return;
-  if (!old || old.id === "synth" || old.id === "military_synth") return;
-  const own = getSpecies(h.speciesId);
-  h.species = {
-    ...own,
-    name: old.name,
-    sayMod: old.sayMod,
-    sexes: old.sexes,
-    attackVerb: old.attackVerb,
-    attackSound: old.attackSound,
-    missSound: old.missSound,
-    limbsId: old.limbsId,
-    greyscale: old.greyscale,
-    useSkinTone: old.useSkinTone,
-    useMutantColor: old.useMutantColor,
-    fixedColor: old.fixedColor,
-    hasHair: old.hasHair,
-    hasEyes: old.hasEyes,
-    noUniformNeeded: old.noUniformNeeded,
-    canWear: old.canWear,
-    extraOverlays: old.extraOverlays,
-    traits: [...new Set([...own.traits, ...old.traits])],
-  };
-  for (const t of h.species.traits) h.traits.add(t, SPECIES_TRAIT);
-  h.updateIcon();
+registerSpecies("/datum/species/synth", SynthSpecies);
+
+// COMSIG_MOB_SAY: the synth's handle_speech()
+world.events.on("mobSay", (M: Mob, speechArgs: SpeechArgs) => {
+  if (M instanceof Human && M.species instanceof SynthSpecies) M.species.handleSpeech(M, speechArgs);
 });
+

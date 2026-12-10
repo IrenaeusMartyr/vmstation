@@ -25,7 +25,7 @@ test("imaginary friend and split personality", async () => {
   assert.ok(heard.includes("<span class='warning'>You feel lonely again.</span>"));
 
   // With a client, a friend that looks like a crewmember and only the host sees and hears
-  host.client = { toChat: () => {}, sendSound: () => {}, prefs: {} } as any;
+  host.client = { toChat: () => {}, sendSound: () => {}, prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any;
   const trauma: any = T.gainTrauma(host, "/datum/brain_trauma/special/imaginary_friend")!;
   const friend = trauma.friend;
   assert.ok(friend && friend.buildOverlays().length > 0, "looks like a crewmember");

@@ -19,7 +19,7 @@ test("stack recipes", async () => {
   const elsewhere = frees.find((t) => Math.abs(t.x - here.x) + Math.abs(t.y - here.y) > 3);
   const h = world.spawn<any>("/mob/living/carbon/human", here);
   const said: string[] = [];
-  h.client = new Proxy({}, { get: () => () => {} });
+  h.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   h.toChat = (m: string) => said.push(m);
   h.doAfter = async () => true;
   const clearHands = () => {

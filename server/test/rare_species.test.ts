@@ -13,12 +13,13 @@ test("rare species", async () => {
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && !t.area.type.includes("chapel") && free(t) && free(world.turfAt(t.x + 1, t.y, t.z)));
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const mk = (sp: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.client = stub();
     // martial arts are learnt by the mind
     h.mind = new Mind(sp);
+    h.mind.current = h;
     h.said = [];
     h.toChat = (m: string) => h.said.push(m);
     h.setSpecies(sp);
@@ -33,7 +34,7 @@ test("rare species", async () => {
   assert.equal(android.species.sayMod, "states");
 
   const agent = mk("agent");
-  assert.equal(agent.species.punchDamageLow, 20);
+  assert.equal(agent.species.punchdamagelow, 20);
 
   const mush = mk("mush");
   assert.equal(martialArtOf(mush)?.id, "mushpunch", "mushroom punch");
@@ -50,7 +51,7 @@ test("rare species", async () => {
   snail.resting = true;
   world.events.emit("mobMoved", snail);
   assert.equal(here.isWet(), 8, "lube trail");
-  assert.equal(snail.movespeedModifiers.get("snail_crawl"), -7);
+  assert.equal(snail.movespeedModifiers.get("SNAIL_CRAWL"), -7);
   here.clearWet();
   snail.setSpecies("human");
   assert.ok(!snail.slots.back?.isType?.("/obj/item/storage/backpack/snail"), "shell gone");
@@ -58,7 +59,7 @@ test("rare species", async () => {
   const angel = mk("angel");
   assert.ok(angel.hasTrait(Trait.Holy));
   assert.ok(states(angel).includes("m_wings_angel_BEHIND"));
-  angel.actions.find((a: any) => a.id === "angel_flight").use(angel);
+  angel.actions.find((a: any) => a.name === "Toggle Flight").use(angel);
   assert.ok(angel.movementType & 2, "flying: " + angel.said.join("|") + " lying=" + angel.lying + " stat=" + angel.stat);
   assert.ok(states(angel).includes("m_wingsopen_angel_BEHIND"), "wings open");
   assert.equal(angel.species.spaceMove(angel), true);
@@ -69,29 +70,33 @@ test("rare species", async () => {
   const vamp = mk("vampire");
   assert.equal(vamp.skinTone, "albino");
   const blood = vamp.bloodVolume;
-  vamp.species.life(vamp, 2);
+  vamp.species.specLife(vamp);
   assert.equal(vamp.bloodVolume, blood - 0.75, "losing blood outside a coffin");
   const coffin = world.spawn<any>("/obj/structure/closet/crate/coffin", here);
   vamp.adjustBruteLoss(20);
   vamp.forceMove(coffin);
-  vamp.species.life(vamp, 2);
+  vamp.species.specLife(vamp);
   assert.equal(vamp.getBruteLoss(), 16, "healing in a coffin");
   vamp.forceMove(here);
   const victim = mk("human");
   vamp.pulling = victim;
   vamp.doAfter = async () => true;
   const vb = victim.bloodVolume;
-  await (await import("../src/game/mobs/rare_species")).drainVictim(vamp);
-  assert.equal(victim.bloodVolume, vb - 50, "drained");
+  const { getOrgan } = await import("../src/game/medical/organs");
+  const fangs: any = getOrgan(vamp, "tongue");
+  // drain_cooldown starts at 0, and the test world starts at time 0
+  fangs.drainCooldown = -1;
+  await (await import("../src/game/mobs/rare_species")).drainVictim(vamp, fangs);
+  assert.equal(victim.bloodVolume, vb - 50, "drained: " + vamp.said.join("|"));
 
   const dull = mk("dullahan");
-  const head = dull.dullahanHead;
-  assert.ok(head && dull.missingLimbs.has("head") && dull.held.includes(head), "head in hand");
-  assert.equal(dull.eye, head, "seeing from the head");
-  dull.species.life(dull, 2);
+  const relay = dull.species.myhead;
+  const head = relay?.loc;
+  assert.ok(head && !dull.getBodypart("head") && dull.held.includes(head), "head in hand");
+  dull.species.specLife(dull);
   assert.ok(!dull.destroyed, "fine while the head's around");
   dull.setSpecies("human");
-  assert.ok(!dull.missingLimbs.has("head") && !dull.dullahanHead, "a new head grows back; the old one stays where it is");
+  assert.ok(dull.getBodypart("head") && relay.destroyed && !head.destroyed, "a new head grows back; the old one stays where it is");
 
   const fly = mk("moth");
   fly.setSpecies("synth");

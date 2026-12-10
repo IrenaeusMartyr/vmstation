@@ -168,8 +168,7 @@ export class Living extends Mob {
   radiation = 0;
   /** weather_immunities: the weather (by its immunity_type) that can't touch us */
   weatherImmunities: string[] = [];
-  /** Original physiology: stun duration multiplier and flat armor bonuses (nanites, etc) */
-  stunMod = 1;
+  /** Flat armor bonuses (nanites, etc) */
   armorMods: Record<string, number> = {};
   confused = 0;
   stuttering = 0;
@@ -423,6 +422,27 @@ export class Living extends Mob {
     return dmg;
   }
 
+  /** cure_husk(): with no source every source of TRAIT_HUSK goes; true once no husk is left */
+  cureHusk(source?: string): boolean {
+    this.traits.delete(Trait.Husk, source);
+    if (this.hasTrait(Trait.Husk)) return false;
+    this.traits.delete(Trait.Disfigured, "husk");
+    this.updateIcon();
+    return true;
+  }
+
+  /** become_husk(): true if we weren't a husk before */
+  becomeHusk(source: string): boolean {
+    let became = false;
+    if (!this.hasTrait(Trait.Husk)) {
+      this.traits.add(Trait.Disfigured, "husk");
+      this.updateIcon();
+      became = true;
+    }
+    this.traits.add(Trait.Husk, source);
+    return became;
+  }
+
   /** Heals everything. admin heal, aheal etc */
   fullyHeal(admin = false) {
     this.bruteLoss = this.fireLoss = this.toxLoss = this.oxyLoss = this.cloneLoss = this.staminaLoss = 0;
@@ -432,6 +452,7 @@ export class Living extends Mob {
     this.bodytemperature = 310.055;
     this.setBlindness(0);
     this.eyeBlurry = this.earDeaf = 0;
+    this.cureHusk();
     if (admin && this.stat === Stat.Dead) this.revive();
     this.updateHealth();
   }
@@ -624,7 +645,6 @@ export class Living extends Mob {
     return true;
   }
   stun(ds: number, ignoreCanstun = false) {
-    ds *= this.stunMod;
     if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
@@ -650,7 +670,6 @@ export class Living extends Mob {
   }
 
   knockdown(ds: number) {
-    ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
@@ -661,14 +680,12 @@ export class Living extends Mob {
   /** Immobilize(): unable to move, though the hands still work */
   immobilizedUntil = 0;
   immobilize(ds: number, ignoreCanstun = false) {
-    ds *= this.stunMod;
     if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     this.immobilizedUntil = Math.max(this.immobilizedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   paralyze(ds: number) {
-    ds *= this.stunMod;
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
@@ -717,12 +734,21 @@ export class Living extends Mob {
   screenAlerts = new Map<string, string>();
   /** The thrown alerts with a state of their own, by category */
   private readonly screenAlertObjects = new Map<string, ScreenAlert>();
-  /** throw_alert(): show an alert, by category, of a /obj/screen/alert type; the alert's own object when it has one */
-  throwAlert(category: string, type: string): ScreenAlert | null {
-    if (this.screenAlerts.get(category) === type) return null;
+  /** The severity each thrown alert was given, its number on the end of the icon state */
+  private readonly screenAlertSeverity = new Map<string, number>();
+  /** throw_alert(): show an alert, by category, of a /obj/screen/alert type and severity; the alert's own object when it has one */
+  throwAlert(category: string, type: string, severity = 0): ScreenAlert | null {
+    if (this.screenAlerts.get(category) === type) {
+      // no need to update
+      if (!severity || severity === this.screenAlertSeverity.get(category)) return null;
+      this.screenAlertSeverity.set(category, severity);
+      this.updateHud();
+      return this.screenAlertObjects.get(category) ?? null;
+    }
     // A different type in the category is cleared first
     if (this.screenAlerts.has(category)) this.clearAlert(category);
     this.screenAlerts.set(category, type);
+    this.screenAlertSeverity.set(category, severity);
     const make = SCREEN_ALERT_CLASSES.get(type);
     const thealert = make ? make(this) : null;
     if (thealert) this.screenAlertObjects.set(category, thealert);
@@ -732,6 +758,7 @@ export class Living extends Mob {
   /** clear_alert() */
   clearAlert(category: string) {
     if (!this.screenAlerts.delete(category)) return;
+    this.screenAlertSeverity.delete(category);
     this.screenAlertObjects.get(category)?.destroy();
     this.screenAlertObjects.delete(category);
     this.updateHud();
@@ -741,7 +768,7 @@ export class Living extends Mob {
     const out: AlertEntry[] = [];
     for (const [id, type] of this.screenAlerts) {
       const v = resolvedVars(type);
-      const entry: AlertEntry = { id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: String(v.iconState ?? "default"), name: String(v.name ?? "Alert"), desc: String(v.desc ?? ""), theme: v.alerttooltipstyle ? String(v.alerttooltipstyle) : undefined };
+      const entry: AlertEntry = { id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: `${String(v.iconState ?? "default")}${this.screenAlertSeverity.get(id) || ""}`, name: String(v.name ?? "Alert"), desc: String(v.desc ?? ""), theme: v.alerttooltipstyle ? String(v.alerttooltipstyle) : undefined };
       const own = this.screenAlertObjects.get(id);
       out.push(own ? { ...entry, ...own.hudEntry() } : entry);
     }
@@ -749,8 +776,6 @@ export class Living extends Mob {
   }
   unconscious(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;
-    // TRAIT_HEAVY_SLEEPER: 25-30% longer
-    if (this.hasTrait(Trait.HeavySleeper)) ds *= 1.25 + Math.random() * 0.05;
     this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);
@@ -785,6 +810,14 @@ export class Living extends Mob {
       return true;
     }
     return false;
+  }
+  /** handle_fire(): true when they aren't (or are no longer) on fire */
+  handleFire(seconds: number): boolean {
+    if (!this.onFire) return true;
+    this.adjustFireStacks(-0.1 * seconds);
+    if (this.onFire) this.adjustFireLoss(this.fireStacks * 0.5 + 1);
+    else this.updateIcon();
+    return !this.onFire;
   }
   extinguish() {
     if (this.onFire) {
@@ -1217,11 +1250,7 @@ export class Living extends Mob {
         if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
       }
       if (this.getStaminaLoss() > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
-      if (this.onFire) {
-        this.adjustFireStacks(-0.1 * seconds);
-        if (this.onFire) this.adjustFireLoss(this.fireStacks * 0.5 + 1);
-        else this.updateIcon();
-      }
+      this.handleFire(seconds);
       // Status ticking
       if (this.jitteriness) this.jitteriness = Math.max(0, this.jitteriness - seconds);
       if (this.dizziness) this.dizziness = Math.max(0, this.dizziness - seconds);
@@ -1245,6 +1274,7 @@ export class Living extends Mob {
       if (this.druggy) this.adjustDrugginess(-1);
       if (this.drunkenness) this.drunkenness = Math.max(0, this.drunkenness - 0.2 * seconds);
       this.updateHealth();
+      this.handleMutationsAndRadiation();
       // handle_breathing(): carbons breathe (atmos/breathing.ts)
       this.lifeTicks++;
       world.events.emit("handleBreathing", this, this.lifeTicks);
@@ -1335,6 +1365,9 @@ export class Living extends Mob {
     return locTemp;
   }
 
+  /** handle_mutations_and_radiation() */
+  handleMutationsAndRadiation() {}
+
   /** Atmos hurting you. Filled in by the atmos module (pressure, temperature) */
   handleEnvironment(seconds: number) {
     world.events.emit("lifeEnvironment", this, seconds);
@@ -1371,10 +1404,6 @@ export class Living extends Mob {
   }
 
   override attackedBy(item: Item, user: Mob) {
-    if (this.isType("/mob/living/carbon/human")) {
-      SSblackbox.recordFeedback(FeedbackType.NestedTally, "item_used_for_combat", 1, [String(item.force), item.type]);
-      SSblackbox.recordFeedback(FeedbackType.Tally, "zone_targeted", 1, parseZone(checkZone(user.zoneSelected)));
-    }
     if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
       user.doAttackAnimation(this, item);
       user.changeNextMove(8);
@@ -1394,12 +1423,9 @@ export class Living extends Mob {
     }
     const verb = item.attackVerb?.length ? pick(item.attackVerb) : "attacked";
     const zone = user.zoneSelected;
-    user.doAttackAnimation(this, item);
-    user.changeNextMove(8); // CLICK_CD_MELEE
     const armor = this.getArmor(zone, "melee") - item.armourPenetration;
     const weakness = this.checkWeakness(item, user);
     this.applyDamage(item.force * weakness, item.damtype === "fire" ? "burn" : (item.damtype as DamageKind), zone, Math.max(0, armor));
-    item.playSound(item.hitsound ?? "sound/weapons/genhit1.ogg", 50, true);
     this.visibleMessage(
       `<span class='danger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,
       `<span class='userdanger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,
@@ -1410,6 +1436,23 @@ export class Living extends Mob {
     log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
     if (item.damtype === "stamina") this.adjustStaminaLoss(item.force);
     world.events.emit("meleeHit", this, item, user, zone);
+  }
+
+  /** send_item_attack_message(): what a hit with an item looks like; nothing for a harmless item without attack verbs */
+  sendItemAttackMessage(I: Item, user: Mob, hitArea: string | null = null): boolean {
+    let messageVerb = "attacked";
+    if (I.attackVerb?.length) messageVerb = pick(I.attackVerb);
+    else if (!I.force) return false;
+    const messageHitArea = hitArea ? ` in the ${hitArea}` : "";
+    let attackMessage = `${escapeHtml(this.name)} is ${messageVerb}${messageHitArea} with ${escapeHtml(I.name)}!`;
+    let attackMessageLocal = `You're ${messageVerb}${messageHitArea} with ${escapeHtml(I.name)}!`;
+    if (world.mobsInView(this).includes(user)) {
+      attackMessage = `${escapeHtml(user.name)} ${messageVerb} ${escapeHtml(this.name)}${messageHitArea} with ${escapeHtml(I.name)}!`;
+      attackMessageLocal = `${escapeHtml(this.name)} ${messageVerb} you${messageHitArea} with ${escapeHtml(I.name)}!`;
+    }
+    // COMBAT_MESSAGE_RANGE
+    this.visibleMessage(`<span class='danger'>${attackMessage}</span>`, `<span class='userdanger'>${attackMessageLocal}</span>`, undefined, undefined, 3);
+    return true;
   }
 
   /** getarmor(): with no zone, the average over the body */

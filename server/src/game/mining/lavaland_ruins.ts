@@ -11,14 +11,13 @@ import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { caltropCrossed } from "../components/caltrop";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists, initial } from "../../engine/typetree";
+import { typeExists, initial } from "../../engine/typetree";
 import { Storage } from "../items/storage";
 import { Structure } from "../objects/structures";
 import { Mirror } from "../objects/furniture";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { allSpecies } from "../mobs/species";
-import { speciesPath as speciesPathOf } from "../mobs/human";
 import { SKIN_TONES, accessories } from "../mobs/appearance_data";
 import { notifyGhosts } from "../mobs/observer";
 import { Chasm, Lava } from "../turfs/turfs";
@@ -338,9 +337,7 @@ export class MagicMirror extends Mirror {
     const flag = this.isType("/obj/structure/mirror/magic/pride") ? MIRROR_PRIDE : this.isType("/obj/structure/mirror/magic/badmin") ? MIRROR_BADMIN : MIRROR_MAGIC;
     if (this.isType("/obj/structure/mirror/magic/lesser")) this.choosableRaces = allSpecies().filter((s) => s.id !== "dwarf").map((s) => s.id);
     else for (const s of allSpecies()) {
-      const p = speciesPathOf(s.id);
-      const flags = p ? Number(resolvedVars(p).changesourceFlags ?? 0) : 0;
-      if (flags & flag) this.choosableRaces.push(s.id);
+      if (s.changesourceFlags & flag) this.choosableRaces.push(s.id);
     }
   }
   override attackHand(user: Mob) {
@@ -395,7 +392,7 @@ registerUI("magicmirror", (p, action, params) => {
     case "race":
       if (!m.choosableRaces.includes(value)) return;
       u.setSpecies(value);
-      if (u.species.useSkinTone) pickWin("Choose your skin tone:", Object.keys(SKIN_TONES).map((s) => ({ id: s, name: s })), "skintone");
+      if (u.species.useSkintones) pickWin("Choose your skin tone:", Object.keys(SKIN_TONES).map((s) => ({ id: s, name: s })), "skintone");
       return done();
     case "skintone":
       if (SKIN_TONES[value]) u.skinTone = value;
@@ -698,8 +695,8 @@ export class DieOfFate extends Dice {
       case 19:
         // Intrinsic resistance
         say(`${e(user.name)} looks very robust!`);
-        user.bruteMod *= 0.5;
-        user.burnMod *= 0.5;
+        user.physiology.bruteMod *= 0.5;
+        user.physiology.burnMod *= 0.5;
         break;
       case 20:
         // A free wizard

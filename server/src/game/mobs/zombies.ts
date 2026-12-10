@@ -7,112 +7,116 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
-import { Stat, Intent } from "../../engine/mob";
+import { Stat, Intent, NODROP } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { Trait } from "../../engine/traits";
-import { Human } from "./human";
-import { Living } from "./living";
-import { addSpecies, speciesBase, getSpecies } from "./species";
+import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
+import { Human, NUTRITION_LEVEL_FULL, type Carbon } from "./human";
+import { Living, type DamageKind } from "./living";
+import { ZombieSpecies, registerSpecies, type Species } from "./species";
+import { SpeciesTrait } from "./species_defines";
+import { healOverallDamage, type Bodypart } from "./bodyparts";
+import { grabGhost } from "./observer";
 import { Organ, getOrgan } from "../medical/organs";
 import { Reagent, ReagentMethod, registerReagent } from "../reagents/reagent";
-import { findGhost } from "../medical/medical";
-import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { pick, prob, rand, pThey, pTheir } from "../util";
 
-const NODROP = 2;
+/** After taking damage, how long it takes for automatic regeneration to begin */
 const REGENERATION_DELAY = 60;
 const SPOOKS = ["sound/hallucinations/growl1.ogg", "sound/hallucinations/growl2.ogg", "sound/hallucinations/growl3.ogg", "sound/hallucinations/veryfar_noise.ogg", "sound/hallucinations/wail.ogg"];
-/** NOZOMBIE: species the claws can't infect */
-const NOZOMBIE = new Set(["zombie", "memezombies"]);
-export const isZombie = (m: Atom) => m instanceof Human && (m.speciesId === "zombie" || m.speciesId === "memezombies");
 
-// ---- the romerol tumour ----
+// ---- the romerol tumour (zombie/organs.dm) ----
+/** GLOB.zombie_infection_list */
+export const zombieInfectionList = new Set<ZombieInfection>();
+
+/** /obj/item/organ/zombie_infection */
 export class ZombieInfection extends Organ {
   override type = "/obj/item/organ/zombie_infection";
   override slot = "zombie_infection";
   override zone = "head";
   causesDamage = true;
-  oldSpecies = "human";
+  oldSpecies = "/datum/species/human";
   livingTransformationTime = 30;
   convertsLiving = false;
   reviveTimeMin = 450;
   reviveTimeMax = 700;
-  rising = false;
+  timerId: TimerId | null = null;
   override initialize() {
     super.initialize();
-    if (this.isType("/obj/item/organ/zombie_infection/nodamage")) this.causesDamage = false;
-    this.addTimer(() => this.tick(), 20);
+    zombieInfectionList.add(this);
   }
-  get host(): Human | null {
-    return this.loc instanceof Human ? this.loc : null;
+  override destroy() {
+    zombieInfectionList.delete(this);
+    super.destroy();
   }
-  /** process(): it makes you sick, and once you're dead it gets to work */
-  tick() {
-    if (this.destroyed) return;
-    this.addTimer(() => this.tick(), 20);
-    const owner = this.host;
+  override remove(M: Carbon, special = false, noIdTransfer = false) {
+    super.remove(M, special, noIdTransfer);
+    if (M instanceof Human && isZombie(M) && this.oldSpecies) M.setSpecies(this.oldSpecies);
+    if (this.timerId) deltimer(this.timerId);
+  }
+  override onFind(finder: Living) {
+    finder.toChat("<span class='warning'>Inside the head is a disgusting black web of pus and viscera, bound tightly around the brain like some biological harness.</span>");
+  }
+  override process() {
+    const owner = this.owner;
     if (!owner) return;
+    if (getOrgan(owner, this.slot) !== this) this.remove(owner);
     if (this.causesDamage && !isZombie(owner) && owner.stat !== Stat.Dead) {
       owner.adjustToxLoss(1);
       if (prob(10)) owner.toChat("<span class='danger'>You feel sick...</span>");
     }
-    if (this.rising) return;
+    if (this.timerId) return;
+    if (owner.suiciding) return;
     if (owner.stat !== Stat.Dead && !this.convertsLiving) return;
     if (!getOrgan(owner, "brain")) return;
     if (!isZombie(owner)) owner.toChat("<span class='cultlarge'>You can feel your heart stopping, but something isn't right... life has not abandoned your broken form. You can only feel a deep and immutable hunger that not even death can stop, you will rise again!</span>");
-    this.rising = true;
-    this.addTimer(() => this.zombify(), rand(this.reviveTimeMin, this.reviveTimeMax));
+    const reviveTime = rand(this.reviveTimeMin, this.reviveTimeMax);
+    this.timerId = this.addTimer(() => this.zombify(), reviveTime, TimerFlag.Stoppable);
   }
-  /** zombify(): up they get */
   zombify() {
-    this.rising = false;
-    const owner = this.host;
-    if (!owner || (!this.convertsLiving && owner.stat !== Stat.Dead)) return;
+    this.timerId = null;
+    const owner = this.owner;
+    if (!(owner instanceof Human)) return;
+    if (!this.convertsLiving && owner.stat !== Stat.Dead) return;
     if (!isZombie(owner)) {
-      this.oldSpecies = owner.speciesId;
-      owner.setSpecies("memezombies");
+      this.oldSpecies = owner.species.type;
+      owner.setSpecies("/datum/species/zombie/infectious");
     }
     const standUp = owner.stat === Stat.Dead || owner.stat === Stat.Unconscious;
-    // fully healed the first time they rise
-    owner.fullyHeal();
-    owner.revive(true);
-    if (owner.stat === Stat.Dead) return;
-    // grab_ghost()
-    const ghost = findGhost(owner);
-    if (ghost && ghost.mob !== owner) ghost.setMob(owner);
-    owner.visibleMessage(`<span class='danger'>${e(owner.name)} suddenly convulses, as they${standUp ? " stagger to their feet and" : ""} gain a ravenous hunger in their eyes!</span>`, "<span class='alien'>You HUNGER!</span>");
-    owner.playSound("sound/hallucinations/far_noise.ogg", 50, true);
-    owner.jitteriness = Math.max(owner.jitteriness, this.livingTransformationTime);
+    // Fully heal the zombie's damage the first time they rise
+    owner.setToxLoss(0, false);
+    owner.setOxyLoss(0, false);
+    healOverallDamage(owner, Infinity, Infinity, Infinity, null, true);
+    if (!owner.revive()) return;
+    grabGhost(owner);
+    owner.visibleMessage(`<span class='danger'>${e(owner.name)} suddenly convulses, as ${pThey(owner)}${standUp ? ` stagger to ${pTheir(owner)} feet and` : ""} gain a ravenous hunger in ${pTheir(owner)} eyes!</span>`, "<span class='alien'>You HUNGER!</span>");
+    owner.loc?.playSound("sound/hallucinations/far_noise.ogg", 50, true);
+    owner.doJitterAnimation(this.livingTransformationTime);
     owner.stun(this.livingTransformationTime);
     owner.toChat("<span class='alertalien'>You are now a zombie! Do not seek to be cured, do not help any non-zombies in any way, do not harm your zombie brethren and spread the disease by killing others. You are a creature of hunger and violence.</span>");
-    log(LogCategory.Game, `${owner.ckey ?? "npc"}/${owner.realName} rose as a zombie`);
-  }
-  /** on_find(): what the surgeon sees */
-  override onFind(finder: Mob) {
-    finder.toChat("<span class='warning'>Inside the head is a disgusting black web of pus and viscera, bound tightly around the brain like some biological harness.</span>");
-  }
-  /** Remove(): pulling it out turns a zombie back */
-  override onRemove(h: Human) {
-    this.rising = false;
-    if (isZombie(h) && this.oldSpecies) h.setSpecies(this.oldSpecies);
   }
 }
 registerType("/obj/item/organ/zombie_infection", ZombieInfection);
 
-/** Put a tumour in someone who doesn't have one */
+/** new /obj/item/organ/zombie_infection(), or its nodamage kind, Insert()ed into someone who doesn't have one */
 export function zombieInfect(h: Human, nodamage = false) {
   if (getOrgan(h, "zombie_infection")) return null;
-  return world.spawn<ZombieInfection>(nodamage ? "/obj/item/organ/zombie_infection/nodamage" : "/obj/item/organ/zombie_infection", h);
+  const infection = world.spawn<ZombieInfection>(nodamage ? "/obj/item/organ/zombie_infection/nodamage" : "/obj/item/organ/zombie_infection", null);
+  infection.insert(h);
+  return infection;
 }
 /** try_to_zombie_infect() */
 export function tryToZombieInfect(target: Human) {
-  if (NOZOMBIE.has(target.speciesId)) return;
+  // cannot infect any NOZOMBIE subspecies (such as high functioning zombies)
+  if (target.species.has(SpeciesTrait.Nozombie)) return;
   zombieInfect(target);
 }
 
-// ---- the claws ----
+// ---- the claws (zombie/items.dm) ----
+/** /obj/item/zombie_hand */
 export class ZombieHand extends Item {
   override type = "/obj/item/zombie_hand";
+  iconLeft = "bloodhand_left";
+  iconRight = "bloodhand_right";
   override initialize() {
     super.initialize();
     this.itemFlags |= NODROP;
@@ -120,92 +124,81 @@ export class ZombieHand extends Item {
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
     // these are intentionally inverted
-    this.iconState = slot === "r_hand" ? "bloodhand_left" : "bloodhand_right";
+    const i = user.held.indexOf(this) + 1;
+    this.iconState = !(i % 2) ? this.iconLeft : this.iconRight;
     this.updateIcon();
   }
-  override attack(target: Mob, user: Mob) {
-    const r = super.attack(target, user);
-    if (target instanceof Human) tryToZombieInfect(target);
-    else if (target instanceof Living) this.checkFeast(target, user);
-    return r;
+  override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
+    super.afterAttack(target, user, proximity, params);
+    if (!proximity) return;
+    if (target instanceof Living) {
+      if (target instanceof Human) tryToZombieInfect(target);
+      else if (user instanceof Living) this.checkFeast(target, user);
+    }
   }
-  /** check_feast(): eat the dead to heal */
-  checkFeast(target: Living, user: Mob) {
-    if (target.stat !== Stat.Dead || !(user instanceof Living)) return;
-    const hp = target.maxHealth;
+  /** check_feast() */
+  checkFeast(target: Living, user: Living) {
+    if (target.stat !== Stat.Dead) return;
+    const hpGained = target.maxHealth;
     target.gib();
-    user.adjustBruteLoss(-hp);
-    user.adjustToxLoss(-hp);
-    user.adjustFireLoss(-hp);
-    user.adjustCloneLoss(-hp);
-    user.adjustOrganLoss("brain", -hp);
-    if (user instanceof Human) user.nutrition = Math.min(user.nutrition + hp, 550);
+    // zero as argument for no instant health update
+    user.adjustBruteLoss(-hpGained, false);
+    user.adjustToxLoss(-hpGained, false);
+    user.adjustFireLoss(-hpGained, false);
+    user.adjustCloneLoss(-hpGained, false);
+    user.updateHealth();
+    user.adjustOrganLoss("brain", -hpGained); // Zom Bee gibbers "BRAAAAISNSs!1!"
+    if (user instanceof Human) user.setNutrition(Math.min(user.nutrition + hpGained, NUTRITION_LEVEL_FULL));
   }
 }
 registerType("/obj/item/zombie_hand", ZombieHand);
 
-// ---- infectious zombies ----
-const regenCooldown = new WeakMap<Human, number>();
-function giveClaws(h: Human) {
-  for (const i of [...h.held]) if (i && !(i instanceof ZombieHand)) h.dropItem(i);
-  for (let n = h.held.filter((i) => i instanceof ZombieHand).length; n < 2; n++) h.putInHands(world.spawn<Item>("/obj/item/zombie_hand", h));
-}
-function removeClaws(h: Human) {
-  for (const i of [...h.held]) if (i instanceof ZombieHand) {
-    i.itemFlags &= ~NODROP;
-    h.unequip(i, true);
-    i.qdel();
+// ---- species_types/zombies.dm ----
+/** iszombie() */
+export const isZombie = (m: unknown): boolean => m instanceof Human && m.species instanceof ZombieSpecies;
+
+/** /datum/species/zombie/infectious */
+export class InfectiousZombieSpecies extends ZombieSpecies {
+  healRate = 1;
+  regenCooldown = 0;
+  override checkRoundstartEligible(): boolean {
+    return false;
+  }
+  override specStun(_H: Human, amount: number): number {
+    return Math.min(20, amount);
+  }
+  override applyDamage(damage: number, damagetype: DamageKind = "brute", defZone: string | Bodypart | null = null, blocked = 0, H: Human, forced = false, spreadDamage = false): boolean {
+    const r = super.applyDamage(damage, damagetype, defZone, blocked, H, forced, spreadDamage);
+    if (r) this.regenCooldown = world.time + REGENERATION_DELAY;
+    return r;
+  }
+  override specLife(C: Human) {
+    super.specLife(C);
+    C.intent = Intent.Harm; // THE SUFFERING MUST FLOW
+    // Zombies never actually die, they just fall down until they regenerate enough to rise back up.
+    // They must be restrained, beheaded or gibbed to stop being a threat.
+    if (this.regenCooldown < world.time) {
+      let healAmt = this.healRate;
+      if (C.inCritical()) healAmt *= 2;
+      healOverallDamage(C, healAmt, healAmt);
+      C.adjustToxLoss(-healAmt);
+    }
+    if (!C.inCritical() && prob(4)) C.playSound(pick(SPOOKS), 50, true, 10);
+  }
+  // Congrats you somehow died so hard you stopped being a zombie
+  override specDeath(gibbed: boolean, C: Human) {
+    super.specDeath(gibbed, C);
+    getOrgan(C, "zombie_infection")?.qdel();
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    // Deal with the source of this zombie corruption
+    //  Infection organ needs to be handled separately from mutant_organs
+    //  because it persists through species transitions
+    zombieInfect(C);
   }
 }
-const base = getSpecies("zombie");
-addSpecies(speciesBase({
-  ...base,
-  id: "memezombies",
-  name: "Infectious Zombie",
-  limbsId: "zombie",
-  // 120 damage to KO a zombie, which kills it
-  armor: 20,
-  speedMod: 1.6,
-  mutantEyes: "/obj/item/organ/eyes/night_vision/zombie",
-  onGain: (h) => {
-    base.onGain?.(h);
-    giveClaws(h);
-    if (!getOrgan(h, "zombie_infection")) zombieInfect(h);
-  },
-  onLose: (h) => {
-    removeClaws(h);
-    base.onLose?.(h);
-  },
-  life: (h) => {
-    // THE SUFFERING MUST FLOW
-    h.intent = Intent.Harm;
-    if (h.held.filter((i) => i instanceof ZombieHand).length < 2 && !h.missingLimbs.has("l_arm") && !h.missingLimbs.has("r_arm")) giveClaws(h);
-    // they never really die: they fall down until they regenerate enough to get back up
-    if ((regenCooldown.get(h) ?? -1) < world.time) {
-      let amt = 1;
-      if (h.health <= h.critThreshold) amt *= 2;
-      h.adjustBruteLoss(-amt);
-      h.adjustFireLoss(-amt);
-      h.adjustToxLoss(-amt);
-    }
-    if (h.health > h.critThreshold && prob(4)) h.playSound(pick(SPOOKS), 50, true, 10);
-  },
-  // spec_death(): died so hard it stopped being a zombie
-  onDeath: (h) => {
-    getOrgan(h, "zombie_infection")?.qdel();
-  },
-}));
-/** apply_damage(): getting hurt holds off the regeneration */
-world.events.on("mobDamaged", (m: Mob) => {
-  if (m instanceof Human && m.speciesId === "memezombies") regenCooldown.set(m, world.time + REGENERATION_DELAY);
-});
-/** spec_stun(): no stun lasts more than two seconds */
-world.events.on("mobStunned", (m: Mob, ds: number) => {
-  if (!(m instanceof Human) || m.speciesId !== "memezombies" || ds <= 20) return;
-  const l = m as Human & { stunnedUntil: number; knockdownUntil?: number; paralyzedUntil: number };
-  const cap = Date.now() + 2000;
-  for (const k of ["stunnedUntil", "knockdownUntil", "paralyzedUntil"] as const) if ((l[k] ?? 0) > cap) l[k] = cap;
-});
+registerSpecies("/datum/species/zombie/infectious", InfectiousZombieSpecies);
 
 // ---- romerol: a silent tumour that only wakes up when you die ----
 /** /datum/reagent/romerol */
@@ -221,4 +214,3 @@ class RomerolReagent extends Reagent {
   }
 }
 registerReagent(RomerolReagent);
-void Trait;

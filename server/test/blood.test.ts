@@ -37,11 +37,11 @@ test("blood and digestion", async () => {
 
   // vein threading quarters what's lost
   h.bleedsuppress = false;
-  h.bleedMod = 0.25;
+  h.physiology.bleedMod = 0.25;
   const w = h.bloodVolume;
   h.bleed(4);
   assert.equal(h.bloodVolume, w - 1);
-  h.bleedMod = 1;
+  h.physiology.bleedMod = 1;
 
   // regeneration costs food
   h.adjustBruteLoss(-h.getBruteLoss());
@@ -61,9 +61,9 @@ test("blood and digestion", async () => {
 
   // overeating for long enough makes you fat; lipoplasty's can_start checks for it
   h.nutrition = 700;
-  for (let i = 0; i < 101; i++) h.handleDigestion(1);
+  for (let i = 0; i < 101; i++) h.species.handleDigestion(h);
   assert.ok(h.hasTrait(Trait.Fat), "fat");
   h.nutrition = 100;
-  for (let i = 0; i < 6; i++) h.handleDigestion(1);
+  for (let i = 0; i < 6; i++) h.species.handleDigestion(h);
   assert.ok(!h.hasTrait(Trait.Fat), "fit again");
 });

@@ -23,7 +23,7 @@ test("obsessed", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: { beSpecial: [] } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { beSpecial: [], actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const chat = new Map<any, string[]>();
   const players: any[] = [];
   const human = (name: string, job: string) => {

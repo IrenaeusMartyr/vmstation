@@ -17,7 +17,7 @@ test("guardians", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const human = (dx: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();

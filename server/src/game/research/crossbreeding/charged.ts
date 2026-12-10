@@ -3,13 +3,13 @@
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import { registerType } from "../../../engine/registry";
-import { resolvedVars, subtypesOf } from "../../../engine/typetree";
+import { subtypesOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import { SSobj } from "../../../controllers/subsystems";
 import { Reagents } from "../../reagents/holder";
 import { createRandomMob, getRandomDrink, HOSTILE_SPAWN } from "../../reagents/slime_reactions";
 import { Living } from "../../mobs/living";
-import { Human, speciesIdOf, speciesPath } from "../../mobs/human";
+import { Human } from "../../mobs/human";
 import { allSpecies } from "../../mobs/species";
 import { Slime } from "../../mobs/slime";
 import type { GolemShellSpawn } from "../../mobs/golems";
@@ -171,7 +171,7 @@ class ChargedGreen extends ChargedExtract {
       return;
     }
     if (!user.canUseTopic(this, true)) return;
-    H.setSpecies(speciesIdOf(racechoice));
+    H.setSpecies(racechoice);
     H.visibleMessage(`<span class='warning'>${e(H.name)} suddenly shifts form as ${e(this.name)} dissolves into ${pTheir(H)} skin!</span>`);
     super.doEffect(user);
   }
@@ -233,10 +233,7 @@ class ChargedBlack extends ChargedExtract {
       return;
     }
     const H = user;
-    const allowedSpecies = allSpecies().filter((S) => {
-      const p = speciesPath(S.id);
-      return !!p && Number(resolvedVars(p).changesourceFlags ?? 0) & SLIME_EXTRACT;
-    });
+    const allowedSpecies = allSpecies().filter((S) => S.changesourceFlags & SLIME_EXTRACT);
     const changed = pick(allowedSpecies);
     if (changed) {
       H.setSpecies(changed.id);
@@ -256,7 +253,7 @@ class ChargedAdamantine extends ChargedExtract {
   override type = "/obj/item/slimecross/charged/adamantine";
   protected override doEffect(user: Mob) {
     user.visibleMessage(`<span class='notice'>${e(this.name)} produces a fully formed golem shell!</span>`);
-    world.spawn<GolemShellSpawn>("/obj/effect/mob_spawn/human/golem/servant", this.getTurf()).setup("adamantine golem", user instanceof Living ? user : null);
+    world.spawn<GolemShellSpawn>("/obj/effect/mob_spawn/human/golem/servant", this.getTurf()).setup("/datum/species/golem/adamantine", user);
     super.doEffect(user);
   }
 }

@@ -71,9 +71,9 @@ test("pyrotechnic reagents", async () => {
   const conductor = human();
   conductor.reagents.add("/datum/reagent/teslium", 5);
   tick(conductor);
-  assert.equal(conductor.siemensMod, 2, "twice as conductive");
+  assert.equal(conductor.physiology.siemensCoeff, 2, "twice as conductive");
   conductor.reagents.delReagent("/datum/reagent/teslium");
-  assert.equal(conductor.siemensMod, 1, "back to normal");
+  assert.equal(conductor.physiology.siemensCoeff, 1, "back to normal");
 
   // Cryostylane chills you, using up your oxygen to do it
   const chilled = human();

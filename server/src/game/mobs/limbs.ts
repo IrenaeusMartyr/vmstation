@@ -11,6 +11,7 @@ import { Trait } from "../../engine/traits";
 import type { Item } from "../../engine/item";
 import { WEIGHT_CLASS_NORMAL } from "../../engine/item";
 import { Human, Carbon } from "./human";
+import { speciesHooks } from "./species";
 import { Bodypart, getBodypart, checkZone, BODYPART_ROBOTIC, BODYPART_ORGANIC, BODY_ZONE_HEAD, BODY_ZONE_CHEST } from "./bodyparts";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
@@ -88,10 +89,13 @@ export function getDismembermentChance(I: Item, affecting: Bodypart): number {
 function dismemberSound(I: Item) {
   return I.damtype === "fire" ? "sound/weapons/sear.ogg" : pick(["sound/misc/desceration-01.ogg", "sound/misc/desceration-02.ogg", "sound/misc/desceration-03.ogg"]);
 }
+speciesHooks.dismembermentChance = getDismembermentChance;
+speciesHooks.dismemberSound = dismemberSound;
 
 // A weapon hit can take the limb off (twice the chance with TRAIT_EASYDISMEMBER)
 world.events.on("meleeHit", (target: Atom, I: Item, _user: Mob, zone: string) => {
-  if (!(target instanceof Carbon) || !I.force) return;
+  // a human's species does it (spec_attacked_by())
+  if (!(target instanceof Carbon) || target instanceof Human || !I.force) return;
   const affecting = getBodypart(target, checkZone(zone));
   if (!affecting) return;
   const probability = getDismembermentChance(I, affecting);

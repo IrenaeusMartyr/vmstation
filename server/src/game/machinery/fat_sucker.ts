@@ -9,11 +9,11 @@ import { Mob, Stat, CLICK_CD_BREAKOUT } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { TimerFlag } from "../../engine/datum";
-import { initial, resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER } from "./machinery";
 import { componentParts } from "./construction";
 import { Living } from "../mobs/living";
-import { Carbon, Human, speciesPath } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { pick, displayTimeText } from "../util";
 import { LoopingSound } from "../looping_sound";
 
@@ -31,8 +31,7 @@ const typePath = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: st
 /** type_of_meat: the species' meat for a human, otherwise the mob's own */
 function meatOf(c: Carbon): string | null {
   if (c instanceof Human) {
-    const sp = speciesPath(c.speciesId);
-    const meat = sp ? typePath(resolvedVars(sp).meat) : null;
+    const meat = c.species.meat;
     if (meat && typeExists(meat)) return meat;
   }
   const own = typePath(initial(c.type, "typeOfMeat"));

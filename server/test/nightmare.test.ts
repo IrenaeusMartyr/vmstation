@@ -42,9 +42,7 @@ test("nightmare", async () => {
   assert.ok(lamp.destroyed, "lamp disintegrated");
 
   // Bullets pass through it in the dark
-  const out = { deflect: false, blocked: false, pierce: false };
-  world.events.emit("mobProjectileHit", n, world.spawn<any>("/obj/item/projectile/bullet", at(20, 20)), out);
-  assert.ok(out.pierce, "dodged");
+  assert.equal(n.species.bulletAct(world.spawn<any>("/obj/item/projectile/bullet", at(20, 20)), n), "PIERCE", "dodged");
 
   // A dead nightmare in the dark comes back
   n.death();

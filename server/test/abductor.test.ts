@@ -14,7 +14,7 @@ test("abductors", async () => {
   await bootGame();
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
-  const stub = () => new Proxy({ roleBans: new Map() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const human = () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     h.client = stub();

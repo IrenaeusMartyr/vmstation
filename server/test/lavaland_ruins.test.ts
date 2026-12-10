@@ -67,8 +67,8 @@ test("lavaland ruin objects", async () => {
   assert.ok(summon?.targetMob?.mind?.hasAntagDatum(MagicServant), "Summon Servant");
   // 19: physiology halves brute and burn
   die.effect(greedy, 19);
-  assert.equal(greedy.bruteMod, 0.5);
-  assert.equal(greedy.burnMod, 0.5);
+  assert.equal(greedy.physiology.bruteMod, 0.5);
+  assert.equal(greedy.physiology.burnMod, 0.5);
   // Rolling it: once only
   die.diceroll(greedy);
   assert.ok(die.used, "used up");

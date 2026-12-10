@@ -18,14 +18,14 @@ test("mob spawners", async () => {
   const ghost = world.spawn<any>("/mob/dead/observer", floor);
   let became: any = null;
   let asked: any = null;
-  const player = { ckey: "ghostie", mob: ghost, roleBans: new Map(), openWindow(w: any) { asked = w; }, setMob(m: any) { became = m; this.mob = m; }, toChat() {} };
+  const player = { ckey: "ghostie", mob: ghost, roleBans: new Map(), isRoleBanned: () => false, openWindow(w: any) { asked = w; }, setMob(m: any) { became = m; this.mob = m; }, toChat() {} };
   (world.players as any).add(player);
   assert.ok(egg.attackGhost(ghost), "clicked");
   assert.equal(asked?.kind, "alert", "Become an ash walker?");
   egg.becomeBy(player);
   (world.players as any).delete(player);
   assert.ok(became, "became something");
-  assert.equal(became.species?.id, "ashwalker", "an ash walker");
+  assert.equal(became.species?.id, "ashlizard", "an ash walker");
   assert.notEqual(became.stat, Stat.Dead);
   assert.ok(egg.destroyed, "the egg hatched");
   // A corpse spawner spawned mid-round makes a body straight away

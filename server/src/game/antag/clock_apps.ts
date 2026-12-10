@@ -324,7 +324,7 @@ export class HeraldsBeacon extends ClockworkStructure {
       }
       if (m instanceof Human && m.stat !== Stat.Dead) {
         m.toChat("<span class='bold alloy'>The beacon's power warps your body into a clockwork form! You are now immune to many hazards, and your body is more robust against damage!</span>");
-        m.setSpecies("clockwork golem");
+        m.setSpecies("/datum/species/golem/clockwork/no_scrap");
       }
     }
     for (const o of clockObjects) {

@@ -20,7 +20,7 @@ import { partRating } from "../machinery/construction";
 import { RemoteEye } from "../machinery/camera_advanced";
 import { Effect } from "../effects/effects";
 import { Living } from "../mobs/living";
-import { Human, speciesIdOf } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { AI } from "../mobs/silicon";
 import { hear, sendSpeech } from "../speech";
@@ -80,7 +80,7 @@ export function buildPresetImage(presetType: string): Overlay[] {
   }
   const mannequin = world.spawn<Human>("/mob/living/carbon/human/dummy", null);
   const species = pathOf(v.speciesType);
-  if (species) mannequin.setSpecies(speciesIdOf(species));
+  if (species) mannequin.setSpecies(species);
   const outfit = pathOf(v.outfitType);
   if (outfit) equipOutfit(mannequin, outfit, { visualsOnly: true });
   mannequin.dir = SOUTH;

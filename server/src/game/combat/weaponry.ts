@@ -11,7 +11,6 @@ import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { getBodypart } from "../mobs/bodyparts";
-import { setWagging } from "../mobs/felinids_moths";
 import { getEdgeTargetTurf, rand } from "../util";
 
 const EXPLODE_HEAVY = 2;
@@ -180,7 +179,7 @@ export class Flyswatter extends Item {
 export class Slapper extends Item {
   override type = "/obj/item/slapper";
   override attack(target: Mob, user: Mob): unknown {
-    if (target instanceof Human) setWagging(target, false);
+    if (target instanceof Human) target.species.stopWaggingTail(target);
     user.doAttackAnimation(target);
     target.playSound("sound/weapons/slap.ogg", 50, true, -1);
     user.visibleMessage(`<span class='danger'>${e(user.name)} slaps ${e(target.name)}!</span>`, `<span class='notice'>You slap ${e(target.name)}!</span>`, "You hear a slap.");

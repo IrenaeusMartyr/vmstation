@@ -29,7 +29,7 @@ import { priorityAnnounce } from "../announce";
 import { bankCardTalk, departmentBudgets, getAccount } from "../economy";
 import { doSparks } from "../effects/effects";
 import { pollGhosts } from "../ghost_poll";
-import { equipOutfit, giveImportantForLife } from "../jobs";
+import { equipOutfit } from "../jobs";
 import { stationName } from "../station_name";
 import { mindOf, type Mind } from "../mind";
 import type { Player } from "../../net/player";
@@ -176,7 +176,7 @@ export class SyndicateContract {
     // The pod returns
     pod.sendUp();
     // After the items are gone, at least give them what they need to live
-    if (M instanceof Human) giveImportantForLife(M);
+    if (M instanceof Human) M.species.giveImportantForLife(M);
     void this.handleVictimExperience(M);
   }
 

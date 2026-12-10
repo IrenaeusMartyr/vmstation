@@ -1,5 +1,6 @@
 // Changeling stings, ported from modules/antagonists/changeling/powers/tiny_prick.dm: a sting is prepared with its
 // button, then delivered by middle or alt clicking someone within sting range.
+import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -113,7 +114,7 @@ class TransformationSting extends ChangelingSting {
 
   override canSting(user: Mob, target: Mob | null): boolean | Promise<boolean> {
     if (!super.canSting(user, target)) return false;
-    if (!(target instanceof Carbon) || (target instanceof Human && (target.husked || speciesHasTrait(target.speciesId, DnaBarrier.NoTransformationSting)))) {
+    if (!(target instanceof Carbon) || (target instanceof Human && (target.hasTrait(Trait.Husk) || speciesHasTrait(target.speciesId, DnaBarrier.NoTransformationSting)))) {
       user.toChat("<span class='warning'>Our sting appears ineffective against its DNA.</span>");
       return false;
     }
@@ -147,7 +148,7 @@ class FalseArmbladeSting extends ChangelingSting {
 
   override canSting(user: Mob, target: Mob | null): boolean | Promise<boolean> {
     if (!super.canSting(user, target)) return false;
-    if (target instanceof Carbon && ((target instanceof Human && target.husked) || !hasDNA(target))) {
+    if (target instanceof Carbon && (target.hasTrait(Trait.Husk) || !hasDNA(target))) {
       user.toChat("<span class='warning'>Our sting appears ineffective against its DNA.</span>");
       return false;
     }

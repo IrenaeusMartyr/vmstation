@@ -422,6 +422,24 @@ export function removeQuirk(h: Human, name: string) {
   if (q.def.loseText) h.toChat(q.def.loseText);
 }
 
+/** transfer_trait_datums(): every quirk goes over to the other body (transfer_mob()) */
+world.events.on("transferTraitDatums", (from: Mob, to: Mob) => {
+  if (!(from instanceof Human) || !(to instanceof Human)) return;
+  const list = HELD.get(from) ?? [];
+  HELD.delete(from);
+  const toList = HELD.get(to) ?? [];
+  for (const q of list) {
+    toList.push(q);
+    from.quirks = from.quirks.filter((x) => x !== q.def.name);
+    if (!to.quirks.includes(q.def.name)) to.quirks.push(q.def.name);
+    if (q.def.mobTrait) {
+      from.traits.delete(q.def.mobTrait as Trait, ROUNDSTART_TRAIT);
+      to.traits.add(q.def.mobTrait as Trait, ROUNDSTART_TRAIT);
+    }
+  }
+  HELD.set(to, toList);
+});
+
 /** get_trait_string(medical = TRUE): the medical record lines */
 export function medicalRecordText(h: Human): string[] {
   return (HELD.get(h) ?? []).map((q) => q.def.medicalRecordText).filter(Boolean);

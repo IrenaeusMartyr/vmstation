@@ -9,7 +9,7 @@ import { Reagent, ReagentMethod, registerReagent } from "./reagent";
 import type { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { isJelly } from "../mobs/jellypeople";
-import { luminescentOf } from "../mobs/luminescents";
+import { LuminescentSpecies } from "../mobs/luminescents";
 import { Floor, OpenTurf, Plating, Space, Wall } from "../turfs/turfs";
 import { addThermite } from "../turfs/thermite";
 import { FirefightingFoam, Foam } from "../effects/foam";
@@ -202,14 +202,14 @@ class TesliumReagent extends Reagent {
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
     if (L instanceof Human) {
-      L.siemensMod *= 2;
+      L.physiology.siemensCoeff *= 2;
     }
   }
 
   override onMobEndMetabolize(L: Living): void {
     super.onMobEndMetabolize(L);
     if (L instanceof Human) {
-      L.siemensMod *= 0.5;
+      L.physiology.siemensCoeff *= 0.5;
     }
   }
 }
@@ -224,9 +224,9 @@ class EnergizedJellyReagent extends TesliumReagent {
       this.shockTimer = 0; // immune to shocks
       M.adjustAllImmobility(-40);
       M.adjustStaminaLoss(-2, false);
-      const luminescent = M.speciesId === "lum" ? luminescentOf(M) : null;
-      if (luminescent) {
-        luminescent.cooldown = Math.max(0, luminescent.cooldown - 20);
+      if (M.species instanceof LuminescentSpecies) {
+        const L = M.species;
+        L.extractCooldown = Math.max(0, L.extractCooldown - 20);
       }
     }
     super.onMobLife(M);

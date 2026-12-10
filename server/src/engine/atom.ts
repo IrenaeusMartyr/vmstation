@@ -16,6 +16,9 @@ import { dmiPath } from "./iconpaths";
 /** NOJAUNT_1: jaunting and incorporeal movement can't enter (transit space, the Hilbert hotel, multicam rooms) */
 export const NOJAUNT_1 = 1 << 0;
 
+/** HEAR_1: what recursive_hear_check() uses to determine whether to add something to the hearer list */
+export const HEAR_1 = 1 << 3;
+
 /** ON_BORDER_1: a border object (windoors, directional windows) that only blocks its own edge of the tile */
 export const ON_BORDER_1 = 1 << 9;
 

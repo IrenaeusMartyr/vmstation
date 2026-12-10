@@ -1,14 +1,15 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import { hotspotExpose } from "../atmos/air";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
-import { Living, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
+import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
 import type { Gloves, IdCard } from "../items/items";
 import type { Pda } from "../items/pda";
-import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
+import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, BodyCover, FlagsInv, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml, ColourPriority, ON_BORDER_1 } from "../../engine/atom";
@@ -27,7 +28,12 @@ import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
 import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
-import { getSpecies, DEFAULT_FEATURES, mutantParts, type Species } from "./species";
+import { newSpecies, speciesHooks, type Species } from "./species";
+import { Physiology } from "./physiology";
+import { SpeciesTrait } from "./species_defines";
+import { MobLayer, overlayLayer } from "./mob_layers";
+import { randomBloodType, randomFeatures } from "./names";
+import { SSblackbox, FeedbackType } from "../blackbox";
 import { ETHEREAL_COLOR_LIST } from "./ethereal_charge";
 import { namesFile } from "../strings";
 import { Headset } from "../radio";
@@ -35,6 +41,7 @@ import { RADIO_CHANNELS } from "../communications";
 import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../speech";
 import { ITALICS, REDUCE_RANGE } from "../../engine/item";
 import { Reagents } from "../reagents/holder";
+import type { Reagent } from "../reagents/reagent";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
 import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
@@ -73,15 +80,42 @@ const WORN_ICON: Partial<Record<SlotName, string>> = {
   handcuffed: "icons/mob/mob", legcuffed: "icons/mob/mob",
 };
 
-/** Draw order of worn stuff, low = under */
-const WORN_LAYER: Partial<Record<SlotName, number>> = {
-  w_uniform: 4, wear_id: 5, gloves: 6, shoes: 7, ears: 8, wear_suit: 9, glasses: 10, belt: 11, s_store: 12,
-  back: 13, neck: 13.5, wear_mask: 15, head: 16, handcuffed: 17, legcuffed: 17,
+/** The overlay layer each worn slot is drawn on */
+const WORN_LAYER: Partial<Record<SlotName, MobLayer>> = {
+  w_uniform: MobLayer.Uniform, wear_id: MobLayer.Id, gloves: MobLayer.Gloves, shoes: MobLayer.Shoes, ears: MobLayer.Ears, wear_suit: MobLayer.Suit,
+  glasses: MobLayer.Glasses, belt: MobLayer.Belt, s_store: MobLayer.SuitStore, back: MobLayer.Back, neck: MobLayer.Neck, wear_mask: MobLayer.Facemask,
+  head: MobLayer.Head, handcuffed: MobLayer.Handcuff, legcuffed: MobLayer.Legcuff,
+};
+/** GLOB.limb_icon_cache: the limbs drawn for each render key */
+const LIMB_ICON_CACHE = new Map<string, Overlay[]>();
+/** The slot each flags_inv bit hides, for check_obscured_slots() */
+const OBSCURING_FLAGS: readonly (readonly [FlagsInv, SlotName])[] = [
+  [FlagsInv.HideNeck, "neck"], [FlagsInv.HideMask, "wear_mask"], [FlagsInv.HideEyes, "glasses"], [FlagsInv.HideEars, "ears"], [FlagsInv.HideGloves, "gloves"],
+  [FlagsInv.HideJumpsuit, "w_uniform"], [FlagsInv.HideShoes, "shoes"], [FlagsInv.HideSuitStorage, "s_store"],
+];
+/** The species' offset_features key (OFFSET_*) each worn slot is moved by */
+const WORN_OFFSET: Partial<Record<SlotName, string>> = {
+  w_uniform: "uniform", wear_id: "id", gloves: "gloves", glasses: "glasses", ears: "ears", shoes: "shoes", s_store: "s_store", wear_mask: "mask",
+  head: "head", belt: "belt", back: "back", wear_suit: "suit", neck: "neck",
 };
 
 export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves", "ears", "glasses", "wear_mask", "head", "neck", "back", "belt", "wear_id", "l_store", "r_store", "s_store", "handcuffed", "legcuffed"];
 
 // ---- carbon ----
+// Body temperature (__DEFINES/atmospherics.dm)
+const BODYTEMP_NORMAL = 310.15;
+const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
+const BODYTEMP_COLD_DAMAGE_LIMIT = BODYTEMP_NORMAL - 50;
+// Radiation (__DEFINES/radiation.dm)
+const RAD_LOSS_PER_TICK = 0.5;
+/** RAD_TOX_COEFFICIENT: the toxin damage per tick is log(radiation - RAD_MOB_SAFE) times this */
+const RAD_TOX_COEFFICIENT = 0.08;
+/** RAD_MOB_SAFE: the radiation a mob can take without the toxin damage */
+const RAD_MOB_SAFE = 500;
+/** BODYTEMP_AUTORECOVERY_DIVISOR: the bigger this is, the slower the body recovers its own temperature */
+const BODYTEMP_AUTORECOVERY_DIVISOR = 11;
+/** BODYTEMP_AUTORECOVERY_MINIMUM: the minimum the body changes its own temperature by, per tick */
+const BODYTEMP_AUTORECOVERY_MINIMUM = 12;
 /** DISGUST_LEVEL_MAXEDOUT */
 const DISGUST_LEVEL_MAXEDOUT = 150;
 
@@ -113,8 +147,13 @@ export enum CuffBreak {
 
 /** The parts of an internal organ a carbon reaches for (medical/organs.ts imports this module) */
 interface CarbonOrgan {
+  type: string;
   name: string;
   slot: string;
+  decoyOverride?: boolean;
+  isType(path: string): boolean;
+  remove(M: Carbon, special?: boolean, noIdTransfer?: boolean): void;
+  qdel(): void;
   damage: number;
   lowThreshold: number;
   failing: boolean;
@@ -122,6 +161,9 @@ interface CarbonOrgan {
   applyDamage(d: number, maximum?: number): void;
   setDamage(d: number): void;
 }
+
+/** CHANGELING_DRAIN: the source of an absorbed victim's husking and ruined DNA */
+const CHANGELING_DRAIN = "drain";
 
 export class Carbon extends Living {
   /** last_mind: the last mind to control this body, for blood-based cloning */
@@ -142,6 +184,22 @@ export class Carbon extends Living {
   /** getorganslot(): set by medical/organs.ts */
   getOrganSlot(slot: string) {
     return Carbon.internalOrgans?.(this).find((o) => o.slot === slot) ?? null;
+  }
+  /** getorgan(): the first organ of a type */
+  getOrgan(path: string) {
+    return Carbon.internalOrgans?.(this).find((o) => o.isType(path)) ?? null;
+  }
+  /** new path(); Insert(): set by medical/organs.ts */
+  static newOrgan: ((C: Carbon, path: string, special: boolean, dropIfReplaced: boolean) => void) | null = null;
+  /** A new organ of a type put in */
+  insertNewOrgan(path: string, special = false, dropIfReplaced = true) {
+    Carbon.newOrgan?.(this, path, special, dropIfReplaced);
+  }
+  /** carbon/regenerate_organs(): without a species, the lungs, heart, tongue, eyes and ears it's missing */
+  regenerateOrgans() {
+    for (const [slot, path] of [["lungs", "/obj/item/organ/lungs"], ["heart", "/obj/item/organ/heart"], ["tongue", "/obj/item/organ/tongue"], ["eye_sight", "/obj/item/organ/eyes"], ["ears", "/obj/item/organ/ears"]] as const) {
+      if (!this.getOrganSlot(slot)) this.insertNewOrgan(path);
+    }
   }
   /** adjustOrganLoss(): hurt the organ in a slot, if there is one and they aren't in godmode */
   override adjustOrganLoss(slot: string, amount: number, maximum = 500) {
@@ -470,7 +528,7 @@ export class Carbon extends Living {
   }
   override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false, type = Fullscreen.Flash): boolean {
     const C = this as unknown as Human;
-    if (C.species?.traits?.includes?.("noflash" as Trait) || this.hasTrait("noflash" as Trait)) return false;
+    if (C.species?.has(SpeciesTrait.Noflash)) return false;
     const eyes = this.contents.find((o) => (o as Item & { slot?: string; owner?: unknown }).slot === "eye_sight" && (o as Item & { owner?: unknown }).owner === this) as (Item & { damage: number; maxHealth: number; applyDamage(n: number): void }) | undefined;
     // Can't flash what can't see
     if (!eyes) return false;
@@ -667,6 +725,20 @@ export class Carbon extends Living {
     world.events.emit("damageApplied", this, kind, dmg, zone);
     return dmg;
   }
+  /** Drain(): an absorbed body is husked, its DNA ruined and its blood gone */
+  drain(): boolean {
+    this.becomeHusk(CHANGELING_DRAIN);
+    this.traits.add(Trait.BadDna, CHANGELING_DRAIN);
+    this.bloodVolume = 0;
+    return true;
+  }
+
+  /** updatehealth(): a body dead and burnt past the dead threshold is husked */
+  override updateHealth() {
+    super.updateHealth();
+    if (this.maxHealth - this.getFireLoss() < HEALTH_THRESHOLD_DEAD && this.stat === Stat.Dead) this.becomeHusk("burn");
+  }
+
   /** fully_heal(): every limb mended; an admin heal grows back lost limbs too */
   override fullyHeal(admin = false) {
     for (const O of Carbon.internalOrgans?.(this) ?? []) O.setDamage(0);
@@ -753,6 +825,25 @@ export class Carbon extends Living {
   reagents = new Reagents(1000, this);
   /** metabolism_efficiency: how fast reagents are used up; medicines stay longer with a better metabolism */
   metabolismEfficiency = 1;
+
+  /** handle_mutations_and_radiation(): the DNA's temporary changes wear off (genetics/dna.ts), and rads decay, poisoning above the safe level */
+  override handleMutationsAndRadiation() {
+    world.events.emit("carbonMutations", this);
+    this.radiation -= Math.min(this.radiation, RAD_LOSS_PER_TICK);
+    if (this.radiation > RAD_MOB_SAFE) this.adjustToxLoss(Math.log(this.radiation - RAD_MOB_SAFE) * RAD_TOX_COEFFICIENT);
+  }
+
+  /** natural_bodytemperature_stabilization(): how far the body pulls itself back toward normal this tick */
+  naturalBodytemperatureStabilization(): number {
+    const bodyTemperatureDifference = BODYTEMP_NORMAL - this.bodytemperature;
+    // Cold damage limit is 50 below the default, the temperature where you start to feel effects
+    if (this.bodytemperature <= BODYTEMP_COLD_DAMAGE_LIMIT) return Math.max((bodyTemperatureDifference * this.metabolismEfficiency) / BODYTEMP_AUTORECOVERY_DIVISOR, BODYTEMP_AUTORECOVERY_MINIMUM);
+    if (this.bodytemperature <= BODYTEMP_NORMAL) return Math.max((bodyTemperatureDifference * this.metabolismEfficiency) / BODYTEMP_AUTORECOVERY_DIVISOR, Math.min(bodyTemperatureDifference, BODYTEMP_AUTORECOVERY_MINIMUM / 4));
+    // Heat damage limit is 50 above the default, the temperature where you start to feel effects
+    if (this.bodytemperature <= BODYTEMP_HEAT_DAMAGE_LIMIT) return Math.min((bodyTemperatureDifference * this.metabolismEfficiency) / BODYTEMP_AUTORECOVERY_DIVISOR, Math.max(bodyTemperatureDifference, -BODYTEMP_AUTORECOVERY_MINIMUM / 4));
+    // We're dealing with negative numbers
+    return Math.min(bodyTemperatureDifference / BODYTEMP_AUTORECOVERY_DIVISOR, -BODYTEMP_AUTORECOVERY_MINIMUM);
+  }
   /** Gets added to by gross food. Too much = puke */
   disgust = 0;
   /** blood_volume, in cl: 560 is normal */
@@ -1110,8 +1201,19 @@ export function isBlockedTurf(T: Turf, excludeMobs = false): boolean {
 /** FIRE_SUIT_MAX_TEMP_PROTECT and FIRE_HELM_MAX_TEMP_PROTECT: the heat firesuits and fire helmets are rated to */
 const FIRE_SUIT_MAX_TEMP_PROTECT = 30000;
 const FIRE_HELM_MAX_TEMP_PROTECT = 30000;
-/** THERMAL_PROTECTION_HEAD: the head's share of the body */
+// The share of the body each part's insulation covers, for get_heat_protection() and get_cold_protection()
 const THERMAL_PROTECTION_HEAD = 0.3;
+const THERMAL_PROTECTION_PARTS: readonly (readonly [BodyCover, number])[] = [
+  [BodyCover.Head, THERMAL_PROTECTION_HEAD], [BodyCover.Chest, 0.15], [BodyCover.Groin, 0.15], [BodyCover.LegLeft, 0.075], [BodyCover.LegRight, 0.075],
+  [BodyCover.FootLeft, 0.025], [BodyCover.FootRight, 0.025], [BodyCover.ArmLeft, 0.075], [BodyCover.ArmRight, 0.075], [BodyCover.HandLeft, 0.025],
+  [BodyCover.HandRight, 0.025],
+];
+/** The worn slots get_heat_protection_flags() and get_cold_protection_flags() look at, in order */
+const INSULATING_SLOTS: readonly SlotName[] = ["head", "wear_suit", "w_uniform", "shoes", "gloves", "wear_mask"];
+/** ONE_ATMOSPHERE */
+const ONE_ATMOSPHERE = 101.325;
+/** STOPSPRESSUREDAMAGE */
+const STOPSPRESSUREDAMAGE = 1 << 1;
 
 export class Human extends Carbon {
   override isLiterate(): boolean {
@@ -1153,15 +1255,7 @@ export class Human extends Carbon {
     return undefined;
   }
 
-  /** The /datum/species type of this human's species */
-  speciesPath() {
-    return speciesPath(this.speciesId);
-  }
   /** The species' inherent_biotypes */
-  private speciesBiotypes(): string[] {
-    const b = resolvedVars(this.speciesPath() ?? "/datum/species").inherentBiotypes;
-    return Array.isArray(b) ? b.map(String) : ["organic", "humanoid"];
-  }
   /** get_leg_ignore(): a flying or floating human doesn't need legs */
   override getLegIgnore() {
     return !!(this.movementType & MovementType.Flying);
@@ -1175,8 +1269,6 @@ export class Human extends Carbon {
   }
   override type = "/mob/living/carbon/human";
 
-  /** physiology.siemens_coeff: how well electricity goes through them (teslium doubles it) */
-  siemensMod = 1;
 
   /** human/electrocute_act: the gloves (and for tesla bolts, the suit) decide the siemens coefficient */
   override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
@@ -1190,8 +1282,8 @@ export class Human extends Carbon {
       }
       siemensCoeff = Math.max(siemensCoeff, 0);
     } else if (!safety && gloves) siemensCoeff *= gloves.siemensCoefficient;
-    siemensCoeff *= this.siemensMod;
-    siemensCoeff *= this.species.siemensCoeff ?? 1;
+    siemensCoeff *= this.physiology.siemensCoeff;
+    siemensCoeff *= this.species.siemensCoeff;
     const dealt = super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
     // Don't go further if the shock was blocked/too weak
     if (!dealt) return dealt;
@@ -1214,8 +1306,14 @@ export class Human extends Carbon {
 
   gender: "male" | "female" | "plural" = "male";
   age = 30;
-  speciesId = "human";
-  species: Species = getSpecies("human");
+  /** dna.species */
+  species: Species = newSpecies("/datum/species/human");
+  /** dna.species.id */
+  get speciesId(): string {
+    return this.species.id;
+  }
+  /** physiology: modifiers kept whatever the species */
+  physiology = new Physiology();
   skinTone = "caucasian1";
   hairStyle = "Bald";
   hairColor = "#000000";
@@ -1229,12 +1327,8 @@ export class Human extends Carbon {
   socks = "Nude";
   /** backbag: the bag a job outfit gives (the preference copy_to() sets) */
   backbag: string = "Department Backpack";
-  /** Lizard bits (issue #25). Mutant colour tints the body + parts */
-  /** player-picked body colour for mutant-coloured species; null = the species default */
-  mutantColor: string | null = null;
-  features: Record<string, string> = { ...DEFAULT_FEATURES };
-  /** dna.species.mutant_bodyparts on this body, once an organ has changed it (null: the species' own) */
-  mutantBodyparts: Set<string> | null = null;
+  /** dna.features: the mutant colour ("mcolor", hex without the #) and the mutant parts, random_features() to start */
+  features: Record<string, string> = randomFeatures();
   /** hunger. 400 = fed, 0 = starving */
   nutrition = 400;
   /** adjust_nutrition() */
@@ -1254,12 +1348,10 @@ export class Human extends Carbon {
   exoticBlood: string | null = null;
   /** get_blood_id() */
   override getBloodId(): string | null {
-    if (this.husked) return null;
+    if (this.hasTrait(Trait.Husk)) return null;
     if (this.noBlood()) return null;
     if (this.exoticBlood) return this.exoticBlood;
-    const v = resolvedVars(this.speciesPath() ?? "/datum/species").exoticBlood;
-    const sp = typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null;
-    return sp || "/datum/reagent/blood";
+    return this.species.exoticBlood || "/datum/reagent/blood";
   }
   /** job title, set by SSjob */
   job: string | null = null;
@@ -1281,6 +1373,18 @@ export class Human extends Carbon {
     return items;
   }
 
+  /** check_obscured_slots(): the slots something worn hides (or, with transparentProtection, merely covers) */
+  checkObscuredSlots(transparentProtection = false): SlotName[] {
+    let hiddenSlots = 0;
+    for (const I of this.getEquippedItems()) {
+      hiddenSlots |= I.flagsInv;
+      if (transparentProtection) hiddenSlots |= I.transparentProtection;
+    }
+    const obscured: SlotName[] = [];
+    for (const [flag, slot] of OBSCURING_FLAGS) if (hiddenSlots & flag) obscured.push(slot);
+    return obscured;
+  }
+
   override unequipEverything() {
     for (const I of this.getEquippedItems(true)) this.dropItemToGround(I);
     super.unequipEverything();
@@ -1288,6 +1392,7 @@ export class Human extends Carbon {
 
   /** ExtinguishMob(): the acid washes off what we're wearing and it goes out too */
   override extinguish() {
+    if (this.species.extinguishMob(this)) return;
     for (const I of this.getEquippedItems()) {
       I.acidLevel = 0;
       I.extinguish();
@@ -1311,8 +1416,75 @@ export class Human extends Carbon {
   static moodHud: ((h: Human) => { state: string; color?: string; sanity: string } | null) | null = null;
   /** for the "Unknown" thing when your face is covered */
   faceHidden = false;
-  /** Humans who are husked/disfigured */
-  husked = false;
+  /** accident(): a dropped item goes somewhere it shouldn't */
+  accident(I: Item | null) {
+    if (!I || I.itemFlags & ABSTRACT || I.itemFlags & NODROP) return;
+    this.dropItemToGround(I);
+    let modifier = 0;
+    // Clumsy people are more likely to hit themselves -Honk!
+    if (this.hasTrait(Trait.Clumsy)) modifier -= 40;
+    // 91-100=Nothing special happens
+    const roll = rand(1, 100) + modifier;
+    if (roll <= 0) {
+      // attack yourself
+      I.attack(this, this);
+    } else if (roll <= 30) {
+      // throw it at yourself
+      I.throwImpact(this, null);
+    } else if (roll <= 60) {
+      // Throw object in facing direction
+      let target = this.loc?.getTurf() ?? null;
+      const range = rand(2, I.throwRange);
+      for (let i = 1; i < range && target; i++) {
+        const newTurf = target.getStep(this.dir);
+        target = newTurf;
+        if (!newTurf || newTurf.density) break;
+      }
+      I.throwAt(target, I.throwRange, I.throwSpeed, this);
+    } else if (roll <= 90) {
+      // throw it down to the floor
+      I.safeThrowAt(this.loc?.getTurf() ?? null, I.throwRange, I.throwSpeed, this, true, false, null, this.moveForce);
+    }
+  }
+
+  /** OpenWings() */
+  openWings() {
+    const parts = this.species.mutantBodyparts;
+    if (parts.includes("wings")) {
+      parts.splice(parts.indexOf("wings"), 1);
+      if (!parts.includes("wingsopen")) parts.push("wingsopen");
+    }
+    this.updateIcon();
+  }
+
+  /** CloseWings() */
+  closeWings() {
+    const parts = this.species.mutantBodyparts;
+    if (parts.includes("wingsopen")) {
+      parts.splice(parts.indexOf("wingsopen"), 1);
+      if (!parts.includes("wings")) parts.push("wings");
+    }
+    this.updateIcon();
+    if (this.loc?.isTurf()) this.loc.entered(this, this.loc);
+  }
+
+  /** set_cloned_appearance() */
+  setClonedAppearance() {
+    if (this.gender === "male") this.facialHairStyle = "Full Beard";
+    else this.facialHairStyle = "Shaved";
+    this.hairStyle = pick(["Bedhead", "Bedhead 2", "Bedhead 3"]);
+    this.underwear = "Nude";
+    this.updateIcon();
+  }
+
+  /** become_husk(): skeletons shouldn't be husks */
+  override becomeHusk(source: string): boolean {
+    if (this.species.isType("/datum/species/skeleton")) {
+      this.cureHusk();
+      return false;
+    }
+    return super.becomeHusk(source);
+  }
 
   override initialize() {
     super.initialize();
@@ -1320,12 +1492,8 @@ export class Human extends Carbon {
     this.name = this.realName;
     if (!this.dnaUE) this.dnaUE = randomHex(32);
     if (!this.fingerprint) this.fingerprint = randomHex(32);
-    for (const id of this.species.languages) this.grantLanguage(id);
-    this.mobBiotypes = this.speciesBiotypes();
-    this.resetFoodPrefs();
-    // Organs and anything else that wants to set up a fresh body (medical/organs.ts)
-    world.events.emit("humanCreated", this);
-    this.updateIcon();
+    // set_species(dna.species.type): the species' organs, traits and the rest, on a fresh datum of the same type
+    this.setSpecies(this.species.type);
   }
 
   /** check_weakness(): the species' weakness on top */
@@ -1349,29 +1517,19 @@ export class Human extends Carbon {
     super.setDrugginess(amount);
     if (!amount) this.removeLanguage("beachbum");
   }
-  setSpecies(id: string) {
+  /** set_species(): a new species datum, by type or id; the old one's losses, then the new one's gains */
+  setSpecies(mrace: string | Species, iconUpdate = true, prefLoad = false) {
+    const newRace = typeof mrace === "string" ? newSpecies(mrace) : mrace;
     // species languages are extras on top of what the mob knows; swap the old species' set for the new one
-    for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
-    this.species.onLose?.(this);
-    const old = this.species;
-    const oldPath = speciesPath(this.speciesId);
-    // The species' inherent traits come and go with it
-    for (const t of this.species.traits) if (!getSpecies(id).traits.includes(t)) this.traits.delete(t, SPECIES_TRAIT);
-    this.speciesId = id;
-    this.species = getSpecies(id);
-    // A new species brings its own mutant bodyparts; its organs add theirs again
-    this.mutantBodyparts = null;
-    for (const t of this.species.traits) this.traits.add(t, SPECIES_TRAIT);
-    // on_species_gain(): C.mob_biotypes = inherent_biotypes
-    this.mobBiotypes = this.speciesBiotypes();
-    this.species.onGain?.(this);
+    for (const l of this.species.languages) if (!newRace.languages.includes(l)) this.removeLanguage(l);
+    this.species.onSpeciesLoss(this, newRace, prefLoad);
+    const oldSpecies = this.species;
+    this.species = newRace;
+    this.species.onSpeciesGain(this, oldSpecies, prefLoad);
     for (const l of this.species.languages) this.grantLanguage(l);
-    if (this.species.defaultLanguage) this.getLanguageHolder().selectedDefaultLanguage = this.species.defaultLanguage;
     this.resetFoodPrefs();
-    this.scaleY = this.species.scaleY ?? 1;
-    // regenerate_organs(): the species' own eyes and extra organs (medical/organs.ts)
-    world.events.emit("speciesChanged", this, old, oldPath);
-    this.updateIcon();
+    world.events.emit("speciesChanged", this, oldSpecies);
+    if (iconUpdate) this.updateIcon();
   }
 
   override empAct(severity: number) {
@@ -1382,37 +1540,102 @@ export class Human extends Carbon {
     return this.species.onEmag?.(this, user) ?? super.emagAct(user);
   }
 
-  /** The DNA vault's per-person changes to species values (S.burnmod, S.armor) */
-  burnModOverride: number | null = null;
-  /** An ethereal's charge-dependent brutemod */
-  bruteModOverride: number | null = null;
-  speciesArmorOverride: number | null = null;
-  /** physiology.brute_mod */
-  bruteMod = 1;
-  /** physiology.burn_mod (Fiery Sweat halves it) */
-  burnMod = 1;
-  /** physiology.damage_resistance, in percent */
-  damageResistance = 0;
-  /** species/apply_damage: the species' brute and burn modifiers, and the physiology's */
-  override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | null = null, blocked = 0): number {
-    amount = (amount * (100 - this.damageResistance)) / 100;
-    if (kind === "brute") amount *= (this.bruteModOverride ?? this.species.bruteMod) * this.bruteMod;
-    else if (kind === "burn" || kind === "fire") amount *= (this.burnModOverride ?? this.species.burnMod) * this.burnMod;
-    // species apply_damage(): the hurt shows on the brute overlay until the next Life()
-    if (kind === "brute" || kind === "burn" || kind === "fire") this.damageoverlaytemp = 20;
-    const dealt = super.applyDamage(amount, kind, zone, blocked);
-    if (dealt > 0) world.events.emit("mobDamaged", this, dealt, kind);
-    return dealt;
+  /** Stun(): the species' spec_stun() first */
+  override stun(ds: number, ignoreCanstun = false) {
+    super.stun(this.species.specStun(this, ds), ignoreCanstun);
+  }
+  /** Knockdown() */
+  override knockdown(ds: number) {
+    super.knockdown(this.species.specStun(this, ds));
+  }
+  /** Paralyze() */
+  override paralyze(ds: number) {
+    super.paralyze(this.species.specStun(this, ds));
+  }
+  /** Immobilize() */
+  override immobilize(ds: number, ignoreCanstun = false) {
+    super.immobilize(this.species.specStun(this, ds), ignoreCanstun);
+  }
+  /** Unconscious(): TRAIT_HEAVY_SLEEPER makes it 25-30% longer */
+  override unconscious(ds: number) {
+    ds = this.species.specStun(this, ds);
+    if (this.hasTrait(Trait.HeavySleeper)) ds *= 1.25 + Math.random() * 0.05;
+    super.unconscious(ds);
+  }
+  /** Sleeping() */
+  override sleeping(ds: number, ignoreCanstun = false) {
+    if (this.hasTrait(Trait.HeavySleeper)) ds *= 1.25 + Math.random() * 0.05;
+    super.sleeping(ds, ignoreCanstun);
+  }
+
+  /** reagent_check(): true when the species deals with the reagent itself */
+  reagentCheck(R: Reagent): boolean {
+    return this.species.handleChemicals(R, this);
+  }
+  /** mob_negates_gravity(): magboots set TRAIT_NEGATES_GRAVITY; the species may too */
+  mobNegatesGravity(): boolean {
+    return this.species.negatesGravity(this);
+  }
+  /** fully_heal(): the species' own healing first */
+  override fullyHeal(admin = false) {
+    this.species.specFullyHeal(this);
+    super.fullyHeal(admin);
+  }
+  /** handle_mutations_and_radiation(): the species may take it over */
+  override handleMutationsAndRadiation() {
+    if (!this.species.handleMutationsAndRadiation(this)) super.handleMutationsAndRadiation();
+  }
+  /** updatehealth(): the species reacts */
+  override updateHealth() {
+    super.updateHealth();
+    this.species?.specUpdatehealth(this);
+  }
+
+  /** handle_fire(): living/handle_fire(), then our species' */
+  override handleFire(_seconds: number): boolean {
+    // If we've doused ourselves in water to avoid fire, dry off slowly
+    if (this.fireStacks < 0) this.fireStacks = Math.min(0, this.fireStacks + 1);
+    // the mob is no longer on fire, no need to do the rest
+    if (!this.onFire) return true;
+    // the fire is slowly consumed
+    if (this.fireStacks > 0) this.adjustFireStacks(-0.1);
+    else {
+      this.extinguish();
+      return true;
+    }
+    // Check if we're standing in an oxygenless environment
+    const G = speciesHooks.environment(this);
+    if (!G || G.get("o2") < 1) {
+      // If there's no oxygen in the tile we're on, put out the fire
+      this.extinguish();
+      return true;
+    }
+    const location = this.getTurf();
+    if (location) hotspotExpose(location, 700, 50, true);
+    // do special handling based on the mob's species. TRUE = they are immune to the effects of the fire
+    return this.species.handleFire(this);
+  }
+  /** IgniteMob(): only if the species can burn */
+  override igniteMob() {
+    if (this.species.canIgniteMob(this)) return super.igniteMob();
+    return false;
+  }
+  /** handle_environment(): the species decides */
+  override handleEnvironment(seconds: number) {
+    super.handleEnvironment(seconds);
+    this.species.handleEnvironment(speciesHooks.environment(this), this);
+  }
+
+  /** apply_damage(): the species decides */
+  override applyDamage(amount: number, kind: DamageKind = "brute", zone: string | Bodypart | null = null, blocked = 0, forced = false, spreadDamage = false): number {
+    return this.species.applyDamage(amount, kind, zone, blocked, this, forced, spreadDamage) ? amount : 0;
   }
 
   /** the species' food likes from its /datum/species type (liked_food etc.) */
   resetFoodPrefs() {
-    const path = speciesPath(this.speciesId);
-    const v = path ? resolvedVars(path) : resolvedVars("/datum/species");
-    const num = (x: unknown, d: number) => (typeof x === "number" ? x : x === null ? 0 : d);
-    this.likedFood = num(v.likedFood, 0);
-    this.dislikedFood = num(v.dislikedFood, 1024);
-    this.toxicFood = num(v.toxicFood, 2048);
+    this.likedFood = this.species.likedFood;
+    this.dislikedFood = this.species.dislikedFood;
+    this.toxicFood = this.species.toxicFood;
     world.events.emit("foodPrefsReset", this);
   }
 
@@ -1449,47 +1672,14 @@ export class Human extends Carbon {
     return out;
   }
 
-  /** Can this item go in that slot right now? Checks flags, sizes and dependencies */
+  /** can_equip(): the species decides, and the item may object (mob_can_equip()) */
   canEquip(item: Item, slot: SlotName, silent = false): boolean {
-    if (this.slots[slot]) return false;
-    const flag = SLOT_FLAG[slot];
-    if (!this.species.canWear(slot, item)) return false;
-    // species/can_equip: clothing made for, or not for, certain species
+    // Clothing made for, or not for, certain species (the lava dwarfs' gear)
     const fit = item as Item & { speciesClothingBlacklist?: string[] | null; speciesClothingWhitelist?: string[] | null };
     if (fit.speciesClothingBlacklist) {
       if (fit.speciesClothingBlacklist.includes(this.speciesId)) return false;
     } else if (fit.speciesClothingWhitelist && !fit.speciesClothingWhitelist.includes(this.speciesId)) return false;
-    switch (slot) {
-      case "l_store":
-      case "r_store":
-        if (!this.slots.w_uniform) {
-          if (!silent) this.toChat("<span class='warning'>You need a jumpsuit before you can attach this pocket!</span>");
-          return false;
-        }
-        if (item.slotFlags & SLOT_DENYPOCKET) return false;
-        return item.wClass <= WEIGHT_CLASS_SMALL || (item.slotFlags & SLOT_POCKET) !== 0;
-      case "s_store": {
-        const suit = this.slots.wear_suit;
-        if (!suit) {
-          if (!silent) this.toChat("<span class='warning'>You need a suit before you can attach this item!</span>");
-          return false;
-        }
-        if (item.wClass > WEIGHT_CLASS_BULKY) return false;
-        return !!suit.allowedItems?.some((t) => item.isType(t));
-      }
-      case "wear_id":
-      case "belt":
-        if (!this.slots.w_uniform && !this.species.noUniformNeeded) {
-          if (!silent) this.toChat(`<span class='warning'>You need a jumpsuit before you can attach this ${escapeHtml(item.name)}!</span>`);
-          return false;
-        }
-        return !!flag && (item.slotFlags & flag) !== 0;
-      case "handcuffed":
-      case "legcuffed":
-        return false;
-      default:
-        return !!flag && (item.slotFlags & flag) !== 0 && item.mobCanEquip(this, slot);
-    }
+    return this.species.canEquip(item, slot, silent, this) && item.mobCanEquip(this, slot);
   }
 
   /** Put an item into a slot. It has to be in our hands or nowhere. Returns success */
@@ -1720,7 +1910,7 @@ export class Human extends Carbon {
 
   isFaceVisible(): boolean {
     const HIDEFACE = 128; // Same bits as the original flags_inv
-    if (this.husked) return false;
+    if (this.hasTrait(Trait.Husk)) return false;
     if (this.slots.wear_mask && this.slots.wear_mask.flagsInv & HIDEFACE) return false;
     if (this.slots.head && this.slots.head.flagsInv & HIDEFACE) return false;
     return true;
@@ -1804,6 +1994,49 @@ export class Human extends Carbon {
 
 
   // ---- appearance ----
+  /** icon_render_key: the look of the limbs last drawn */
+  private iconRenderKey = "";
+  /** overlays_standing[BODYPARTS_LAYER] */
+  private bodypartsStanding: Overlay[] = [];
+  /** update_body_parts(): the limbs, redrawn (or taken from the cache) only when the render key changes */
+  private updateBodyParts() {
+    const oldkey = this.iconRenderKey;
+    this.iconRenderKey = this.generateIconRenderKey();
+    if (oldkey === this.iconRenderKey) return;
+    this.bodypartsStanding = [];
+    for (const BP of this.bodyparts) BP.updateLimb();
+    const cached = LIMB_ICON_CACHE.get(this.iconRenderKey);
+    if (cached) {
+      this.bodypartsStanding = cached;
+      return;
+    }
+    const newLimbs: Overlay[] = [];
+    for (const BP of this.bodyparts) newLimbs.push(...BP.getLimbIcon());
+    if (newLimbs.length) {
+      this.bodypartsStanding = newLimbs;
+      LIMB_ICON_CACHE.set(this.iconRenderKey, newLimbs);
+    }
+  }
+  /** generate_icon_render_key() */
+  private generateIconRenderKey(): string {
+    const sp = this.species;
+    let key = sp.limbsId;
+    if (this.hasMutation(HULK)) key += "-coloured-hulk";
+    else if (sp.useSkintones) key += `-coloured-${this.skinTone}`;
+    else if (sp.fixedMutColor) key += `-coloured-${sp.fixedMutColor}`;
+    else if (this.features.mcolor) key += `-coloured-${this.features.mcolor}`;
+    else key += "-not_coloured";
+    key += `-${this.gender}`;
+    for (const BP of this.bodyparts) {
+      key += `-${BP.bodyZone}`;
+      key += BP.status === BODYPART_ORGANIC ? "-organic" : "-robotic";
+      if (BP.useDigitigrade) key += `-digitigrade${BP.useDigitigrade}`;
+      if (BP.dmgOverlayType) key += `-${BP.dmgOverlayType}`;
+    }
+    if (this.hasTrait(Trait.Husk)) key += "-husk";
+    return key;
+  }
+
   /** name_override: what everyone sees instead of our name (the abductor agent vest's disguise) */
   nameOverride: string | null = null;
   /** A copied look drawn in place of our own body and clothes, with whatever we hold on top */
@@ -1811,61 +2044,31 @@ export class Human extends Carbon {
   override buildOverlays(): Overlay[] {
     if (this.disguiseOverlays) {
       const d = [...this.disguiseOverlays];
-      for (const lh of this.held[0]?.inhandOverlays("l") ?? []) d.push({ ...lh, layer: 20 });
-      for (const rh of this.held[1]?.inhandOverlays("r") ?? []) d.push({ ...rh, layer: 20.1 });
+      for (const lh of this.held[0]?.inhandOverlays("l") ?? []) d.push({ ...lh, layer: overlayLayer(MobLayer.Hands) });
+      for (const rh of this.held[1]?.inhandOverlays("r") ?? []) d.push({ ...rh, layer: overlayLayer(MobLayer.Hands) });
       return d;
     }
     const o: Overlay[] = [];
     const sp = this.species;
-    const skin = sp.bodyColor ? sp.bodyColor(this) : sp.useSkinTone ? skinToneHex(this.skinTone) : sp.useMutantColor ? (this.mutantColor ?? sp.fixedColor) : (sp.fixedColor ?? undefined);
-    const g = this.gender === "female" && sp.sexes ? "f" : "m";
-    if (this.husked) {
-      o.push({ icon: "icons/mob/human", state: "husk", layer: 1 });
-    } else {
-      const parts = ["chest", "head", "l_arm", "r_arm", "l_leg", "r_leg", "l_hand", "r_hand"];
-      for (const part of parts) {
-        if (sp.noHandSprites && (part === "l_hand" || part === "r_hand")) continue;
-        // Lost limbs don't get drawn (hands go with their arm), robot limbs use the augment sprites
-        const limb = part === "l_hand" ? "l_arm" : part === "r_hand" ? "r_arm" : part;
-        if (this.missingLimbs.has(limb)) continue;
-        if (this.roboticLimbs.has(limb)) {
-          const st = part === "chest" || part === "head" ? `${part}_${g}` : part;
-          const BP = this.getBodypart(limb);
-          o.push({ icon: BP && !String(BP.icon).startsWith("icons/mob/augmentation/augments") ? String(BP.icon).replace(/\.dmi$/, "") : "icons/mob/augmentation/augments", state: st, layer: 1 });
-          continue;
-        }
-        const gendered = part === "chest" || part === "head";
-        const state = `${sp.limbsId}_${part}${gendered ? (sp.sexes ? `_${g}` : "") : ""}`;
-        o.push({ icon: sp.limbsIcon ?? (sp.greyscale ? "icons/mob/human_parts_greyscale" : "icons/mob/human_parts"), state, layer: 1, color: sp.greyscale ? skin : undefined });
-      }
-    }
-    // underwear goes under clothes
-    if (!sp.noUnderwear) {
-      const uw = underwearState(this.underwear);
-      if (uw) o.push({ icon: "icons/mob/underwear", state: uw, layer: 2 });
-      const us = underwearState(this.undershirt);
-      if (us) o.push({ icon: "icons/mob/underwear", state: us, layer: 2.1 });
-      const so = underwearState(this.socks);
-      if (so) o.push({ icon: "icons/mob/underwear", state: so, layer: 2.2 });
-    }
-    // update_damage_overlays(): cuts and burns on each limb, over the underwear
-    for (const d of damageOverlays(this)) o.push({ icon: d.icon, state: d.state, layer: 2.5 });
-    const facePy = sp.faceYOffset || undefined;
-    const hairPy = sp.hairYOffset || undefined;
-    if (!this.husked && sp.hasEyes && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: "eyes", layer: 3, color: this.eyeColor, py: facePy });
-    // Lipstick (original lip_style/lip_color)
-    if (this.lipStyle && !this.husked && !this.missingLimbs.has("head")) o.push({ icon: "icons/mob/human_face", state: `lips_${this.lipStyle}`, layer: 3.1, color: this.lipColor ?? undefined, py: facePy });
-    for (const extra of sp.extraOverlays?.(this) ?? []) o.push(extra);
-    // Mutant bodyparts an organ gave a species without its own (a cat tail on a human)
-    if (this.mutantBodyparts && !sp.extraOverlays) for (const extra of mutantParts(this)) o.push(extra);
-    // Things that hang about a body without being worn (the cult's halos)
+    // update_mutant_bodyparts(), before the limbs it may change
+    for (const parts of sp.handleMutantBodyparts(this).values()) o.push(...parts);
+    // update_body_parts()
+    this.updateBodyParts();
+    o.push(...this.bodypartsStanding);
+    // update_body(): handle_body()
+    o.push(...sp.handleBody(this));
+    // update_damage_overlays()
+    o.push(...damageOverlays(this));
+    // update_hair()
+    o.push(...sp.handleHair(this));
+    // Things that hang about a body without being worn (the cult's halos, the mutations)
     world.events.emit("humanOverlays", this, o);
 
     // worn stuff
     for (const slot of ALL_SLOTS) {
       const item = this.slots[slot];
       if (!item || slot === "l_store" || slot === "r_store") continue;
-      const layer = WORN_LAYER[slot] ?? 10;
+      const layer = overlayLayer(WORN_LAYER[slot] ?? MobLayer.Uniform);
       if (slot === "handcuffed") {
         o.push({ icon: "icons/mob/mob", state: "handcuff1", layer });
         continue;
@@ -1886,23 +2089,18 @@ export class Human extends Carbon {
         const base = (item as any).wornIconState ?? (item as any).itemColor ?? worn.state;
         worn.state = (item as Item & { uniformState?(b: string): string }).uniformState?.(base) ?? base;
       }
+      const offset = sp.offsetFeatures[WORN_OFFSET[slot] ?? ""];
+      if (offset) {
+        worn.px = (worn.px ?? 0) + offset[0];
+        worn.py = (worn.py ?? 0) + offset[1];
+      }
       o.push(worn);
     }
 
-    // Hair, unless a hat eats it. HIDEHAIR = 256, HIDEFACIALHAIR = 512 in the original flags_inv
-    const hidesHair = [this.slots.head, this.slots.wear_mask, this.slots.wear_suit].some((i) => i && i.flagsInv & 256);
-    const hidesFacial = [this.slots.head, this.slots.wear_mask].some((i) => i && i.flagsInv & 512);
-    if (!this.husked && sp.hasHair && !this.missingLimbs.has("head")) {
-      const fh = facialHairState(this.facialHairStyle);
-      if (fh && !hidesFacial) o.push({ icon: "icons/mob/human_face", state: fh, layer: 14, color: this.forcedColour ?? this.facialHairColor, py: hairPy });
-      const h = hairState(this.hairStyle);
-      if (h && !hidesHair) o.push({ icon: "icons/mob/human_face", state: h, layer: 14.1, color: this.forcedColour ?? this.hairColor, py: hairPy });
-    }
-
     // Stuff in hands
-    for (const l of this.held[0]?.inhandOverlays("l") ?? []) o.push({ ...l, layer: 20 });
-    for (const r of this.held[1]?.inhandOverlays("r") ?? []) o.push({ ...r, layer: 20.1 });
-    if (this.onFire) o.push({ icon: "icons/mob/onfire", state: "Standing", layer: 25 });
+    for (const l of this.held[0]?.inhandOverlays("l") ?? []) o.push({ ...l, layer: overlayLayer(MobLayer.Hands) });
+    for (const r of this.held[1]?.inhandOverlays("r") ?? []) o.push({ ...r, layer: overlayLayer(MobLayer.Hands) });
+    if (this.onFire) o.push({ icon: "icons/mob/onfire", state: "Standing", layer: overlayLayer(MobLayer.Fire) });
     if (this.typing && this.stat === Stat.Conscious) o.push({ icon: "icons/mob/talk", state: "default0", layer: 30, dir: 2 });
     return o;
   }
@@ -1946,7 +2144,7 @@ export class Human extends Carbon {
   override ctrlClick(user: Mob) {
     if (!(user instanceof Human) || !this.adjacent(user) || user.incapacitated()) return super.ctrlClick(user);
     if (Date.now() < user.nextMove) return;
-    this.speciesGrab(user);
+    user.species.grab(user, this);
     user.changeNextMove(CLICK_CD_MELEE);
   }
 
@@ -1978,192 +2176,26 @@ export class Human extends Carbon {
     return true;
   }
 
-  /** attack_hand(): past the carbon's surgery, another human's empty hand goes through their species (spec_attack_hand) */
+  /** attack_hand(): past the carbon's surgery, another human's empty hand goes through our species (spec_attack_hand) */
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;
-    if (user instanceof Human) this.specAttackHand(user);
+    if (user instanceof Human) this.species.specAttackHand(user, this);
     return false;
   }
 
-  /** spec_attack_hand(): shields turn away anything but a helping hand, then the intent decides */
-  private specAttackHand(M: Human) {
-    if (M !== this && M.intent !== Intent.Help && this.checkShields(M, 0, escapeHtml(M.name), "unarmed")) {
-      log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attempted to touch ${this.ckey ?? "npc"}/${this.name}`);
-      this.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} attempts to touch ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} attempts to touch you!</span>`);
-      return;
-    }
-    switch (M.intent) {
-      case Intent.Help:
-        return this.speciesHelp(M);
-      case Intent.Grab:
-        return this.speciesGrab(M);
-      case Intent.Harm:
-        return this.speciesHarm(M);
-      case Intent.Disarm:
-        return this.speciesDisarm(M);
-    }
-  }
-
-  /** The pacifist's restraint, the target's block and the attacker's martial art, before a grab, punch or shove
-   *  (combat/martial.ts); true when one of them dealt with it */
-  private preempted(user: Human, intent: Intent): boolean {
-    const out = { handled: false };
-    world.events.emit("martialAttack", user, this, intent, out);
-    return out.handled;
-  }
-
-  /** species help(): a shake or a hug, or CPR for someone down and dying (or faking it) */
-  private speciesHelp(user: Human) {
-    if (!((this.health < 0 || this.hasTrait(Trait.FakeDeath)) && this.lying)) {
-      this.helpShakeAct(user);
-      if (this !== user) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shook ${this.ckey ?? "npc"}/${this.name}`);
-      return;
-    }
-    const weBreathe = !user.hasTrait(Trait.NoBreath);
-    const weLung = user.getOrganSlot("lungs");
-    if (weBreathe && weLung) void user.doCpr(this);
-    else if (weBreathe) user.toChat("<span class='warning'>You have no lungs to breathe with, so you cannot perform CPR!</span>");
-    else user.toChat("<span class='warning'>You do not breathe, so you cannot perform CPR!</span>");
-  }
-
-  /** species grab(): blocked, their art's grab, or grabbedby() */
-  speciesGrab(user: Human) {
-    if (this.preempted(user, Intent.Grab)) return;
-    void this.grabbedBy(user);
-  }
-
-  /** species harm(): a punch, or a kick at someone on the floor, missing more the more hurt and tired the puncher is;
-   *  a hard enough one knocks them down */
-  private speciesHarm(user: Human) {
-    if (this.preempted(user, Intent.Harm)) return;
-    const sp = user.species;
-    let atkVerb = sp.attackVerb;
-    if (this.lying) atkVerb = ATTACK_EFFECT_KICK;
-    // The original's switch tests ATTACK_EFFECT_SLASH || ATTACK_EFFECT_CLAW, which is only ever "slash"
-    const effect = atkVerb === ATTACK_EFFECT_KICK ? ATTACK_EFFECT_KICK : atkVerb === "slash" ? "claw" : atkVerb === "smash" ? "smash" : "punch";
-    user.doAttackAnimation(this, null, effect);
-    const damage = rand(sp.punchDamageLow, sp.punchDamageHigh);
-    const affecting = this.getBodypart(ranZone(user.zoneSelected));
-    // punches miss by default, so a species that does no damage never lands one; kicks never miss
-    let missChance = 100;
-    if (sp.punchDamageLow) missChance = atkVerb === ATTACK_EFFECT_KICK ? 0 : Math.min(sp.punchDamageHigh / sp.punchDamageLow + user.getStaminaLoss() + user.getBruteLoss() * 0.5, 100);
-    if (!damage || !affecting || prob(missChance)) {
-      this.playSound(sp.missSound, 25, true, -1);
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)}'s ${atkVerb} misses ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)}'s ${atkVerb} misses you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attempted to punch ${this.ckey ?? "npc"}/${this.name}`);
-      return;
-    }
-    const zone = affecting.bodyZone;
-    const armorBlock = this.runArmorCheck(zone, "melee");
-    this.playSound(sp.attackSound, 25, true, -1);
-    this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${atkVerb}ed ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} ${atkVerb}ed you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+  /** attacked_by(): the limb hit, then our species' spec_attacked_by() */
+  override attackedBy(I: Item, user: Mob) {
+    if (!(user instanceof Living)) return;
+    // stabbing yourself always hits the right target
+    const affecting = user === this ? getBodypart(this, checkZone(user.zoneSelected)) : getBodypart(this, ranZone(user.zoneSelected));
+    // our intended target
+    const targetArea = parseZone(checkZone(user.zoneSelected));
+    SSblackbox.recordFeedback(FeedbackType.NestedTally, "item_used_for_combat", 1, [String(I.force), I.type]);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "zone_targeted", 1, targetArea);
     this.lastAttacker = user.ckey;
-    // spec_unarmedattacked() (golems: game/mobs/golems.ts)
-    world.events.emit("humanPunched", user, this);
-    const type = sp.attackType ?? "brute";
-    if (atkVerb === ATTACK_EFFECT_KICK) {
-      this.applyDamage(damage * 1.5, type, zone, armorBlock);
-      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} kicked ${this.ckey ?? "npc"}/${this.name}`);
-    } else {
-      this.applyDamage(damage, type, zone, armorBlock);
-      this.applyDamage(damage * 1.5, "stamina", zone, armorBlock);
-      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} punched ${this.ckey ?? "npc"}/${this.name}`);
-    }
-    if (this.stat !== Stat.Dead && damage >= sp.punchStunThreshold) {
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} knocked ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} knocked you down!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-      // 50 total damage = 40 base stun + 40 stun modifier = 80 stun duration, which is the old base duration
-      const knockdownDuration = 40 + (this.getStaminaLoss() + this.getBruteLoss() * 0.5) * 0.8;
-      // apply_effect(): the armour that blocked the blow shortens it
-      const hitPercent = (100 - armorBlock) / 100;
-      if (hitPercent > 0) this.knockdown(knockdownDuration * hitPercent);
-      world.events.emit("forcesay", this, HIT_APPENDS);
-      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} got a stun punch on ${this.ckey ?? "npc"}/${this.name}`);
-    } else if (this.lying) world.events.emit("forcesay", this, HIT_APPENDS);
-  }
-
-  /** species disarm(): the shove. Into a wall, a table, someone else or a disposal bin it knocks them down; in the
-   *  open it slows them and loosens their grip on a gun, and a second shove makes them drop it. Someone already down
-   *  is kicked onto their side */
-  private speciesDisarm(user: Human) {
-    if (this.preempted(user, Intent.Disarm)) return;
-    if (user.resting || user.knockdownUntil > Date.now()) return;
-    if (user === this || user.loc === this.loc) return;
-    user.doAttackAnimation(this, null, "disarm");
-    this.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
-    if (this.slots.w_uniform) world.events.emit("touched", this.slots.w_uniform, user, null);
-    world.events.emit("humanDisarmHit", this, user, user.zoneSelected);
-    const oldTurf = this.loc;
-    if (!oldTurf?.isTurf() || !user.loc) return;
-    const shoveDir = dirTo(user.loc.x, user.loc.y, oldTurf.x, oldTurf.y);
-    const shoveTurf = (oldTurf as Turf).getStep(shoveDir);
-    let collateral: Human | null = null;
-    let table: Atom | null = null;
-    let bin: Atom | null = null;
-    let shoveBlocked = false;
-    // Thank you based whoneedsspace
-    collateral = (shoveTurf?.contents.find((a) => a instanceof Human) as Human | undefined) ?? null;
-    if (collateral) shoveBlocked = true;
-    else {
-      this.step(shoveDir);
-      if (this.getTurf() === oldTurf) {
-        table = shoveTurf?.contents.find((a) => a.isType("/obj/structure/table")) ?? null;
-        bin = shoveTurf?.contents.find((a) => a.isType("/obj/machinery/disposal/bin")) ?? null;
-        shoveBlocked = true;
-      }
-    }
-    const now = Date.now();
-    if (this.knockdownUntil > now && this.paralyzedUntil <= now) {
-      this.paralyze(SHOVE_CHAIN_PARALYZE);
-      this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} kicks ${escapeHtml(this.name)} onto their side!</span>`, `<span class='danger'>${escapeHtml(user.name)} kicks you onto your side!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-      this.addTimer(() => this.setKnockdown(0), SHOVE_CHAIN_PARALYZE);
-      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} kicks ${this.ckey ?? "npc"}/${this.name} onto their side (paralyzing)`);
-    }
-    if (shoveBlocked && !this.isShoveKnockdownBlocked() && !this.buckledTo) {
-      let directionalBlocked = false;
-      // Directional checks to make sure that we're not shoving through a windoor or something like that
-      if ((CARDINALS as readonly number[]).includes(shoveDir)) {
-        const targetTurf = this.getTurf();
-        const blocks = (T: Turf | null | undefined, dir: number) => !!T?.contents.some((O) => O.isType("/obj") && O.flags1 & ON_BORDER_1 && O.dir === dir && O.density);
-        directionalBlocked = blocks(targetTurf, shoveDir) || (targetTurf !== shoveTurf && blocks(shoveTurf, turnAround(shoveDir)));
-      }
-      if ((!table && !collateral) || directionalBlocked) {
-        this.knockdown(SHOVE_KNOCKDOWN_SOLID);
-        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)}, knocking them down!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)}, knocking them down!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name}, knocking them down`);
-      } else if (table) {
-        this.knockdown(SHOVE_KNOCKDOWN_TABLE);
-        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)} onto the ${escapeHtml(table.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)} onto the ${escapeHtml(table.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        // 1 speed throws with no spin are basically just forcemoves with a hard collision check
-        this.throwAt(table, 1, 1, null, false);
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name} onto ${table.name} (table)`);
-      } else if (collateral) {
-        this.knockdown(SHOVE_KNOCKDOWN_HUMAN);
-        collateral.knockdown(SHOVE_KNOCKDOWN_COLLATERAL);
-        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)} into ${escapeHtml(collateral.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)} into ${escapeHtml(collateral.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name} into ${collateral.name}`);
-      } else if (bin) {
-        this.knockdown(SHOVE_KNOCKDOWN_SOLID);
-        this.forceMove(bin);
-        user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)} into the ${escapeHtml(bin.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)} into the ${escapeHtml(bin.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name} into ${bin.name} (disposal bin)`);
-      }
-      return;
-    }
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} shoves ${escapeHtml(this.name)}!</span>`, `<span class='danger'>You shove ${escapeHtml(this.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-    let held = this.getActiveHeld();
-    let knockedItem = false;
-    if (!held?.isType(SHOVE_DISARMING_TYPE)) held = null;
-    if (!this.movespeedModifiers.has(MOVESPEED_ID_SHOVE)) {
-      this.addMovespeedModifier(MOVESPEED_ID_SHOVE, SHOVE_SLOWDOWN_STRENGTH);
-      if (held) this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)}'s grip on the ${escapeHtml(held.name)} loosens!</span>`, `<span class='danger'>Your grip on the ${escapeHtml(held.name)} loosens!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-      this.addTimer(() => this.clearShoveSlowdown(), SHOVE_SLOWDOWN_LENGTH);
-    } else if (held) {
-      this.dropItem(held);
-      knockedItem = true;
-      this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} drops the ${escapeHtml(held.name)}!!</span>`, `<span class='danger'>You drop the ${escapeHtml(held.name)}!!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-    }
-    const append = held ? (knockedItem ? ` causing them to drop ${held.name}` : ` loosening their grip on ${held.name}`) : "";
-    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} shoved ${this.ckey ?? "npc"}/${this.name}${append}`);
+    this.species.specAttackedBy(I, user, affecting, this);
+    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${I.name} (INTENT: ${String(user.intent).toUpperCase()}) (DAMTYPE: ${String(I.damtype).toUpperCase()})`);
+    world.events.emit("meleeHit", this, I, user, affecting?.bodyZone ?? checkZone(user.zoneSelected));
   }
 
   /** is_shove_knockdown_blocked(): anything worn (but the pockets) with BLOCKS_SHOVE_KNOCKDOWN */
@@ -2473,11 +2505,53 @@ export class Human extends Carbon {
   /** get_thermal_protection(): a rough measure of the heat a firesuit and fire helmet keep off */
   getThermalProtection(): number {
     let thermalProtection = 0;
-    const suit = this.slots.wear_suit as { maxHeatProtectionTemperature?: number } | null;
-    const head = this.slots.head as { maxHeatProtectionTemperature?: number } | null;
-    if (suit && (suit.maxHeatProtectionTemperature ?? 0) >= FIRE_SUIT_MAX_TEMP_PROTECT) thermalProtection += suit.maxHeatProtectionTemperature! * 0.7;
-    if (head && (head.maxHeatProtectionTemperature ?? 0) >= FIRE_HELM_MAX_TEMP_PROTECT) thermalProtection += head.maxHeatProtectionTemperature! * THERMAL_PROTECTION_HEAD;
+    const suit = this.slots.wear_suit;
+    const head = this.slots.head;
+    if (suit && suit.maxHeatProtectionTemperature >= FIRE_SUIT_MAX_TEMP_PROTECT) thermalProtection += suit.maxHeatProtectionTemperature * 0.7;
+    if (head && head.maxHeatProtectionTemperature >= FIRE_HELM_MAX_TEMP_PROTECT) thermalProtection += head.maxHeatProtectionTemperature * THERMAL_PROTECTION_HEAD;
     return Math.floor(thermalProtection);
+  }
+
+  /** get_heat_protection_flags(): the body parts insulated against this temperature */
+  private getHeatProtectionFlags(temperature: number): number {
+    let flags = 0;
+    for (const slot of INSULATING_SLOTS) {
+      const I = this.slots[slot];
+      if (I?.maxHeatProtectionTemperature && I.maxHeatProtectionTemperature >= temperature) flags |= I.heatProtection;
+    }
+    return flags;
+  }
+  /** get_heat_protection(): the share of the body insulated against this temperature */
+  getHeatProtection(temperature: number): number {
+    const flags = this.getHeatProtectionFlags(temperature);
+    let thermalProtection = 0;
+    for (const [part, share] of THERMAL_PROTECTION_PARTS) if (flags & part) thermalProtection += share;
+    return Math.min(1, thermalProtection);
+  }
+  /** get_cold_protection_flags() */
+  private getColdProtectionFlags(temperature: number): number {
+    let flags = 0;
+    for (const slot of INSULATING_SLOTS) {
+      const I = this.slots[slot];
+      if (I?.minColdProtectionTemperature && I.minColdProtectionTemperature <= temperature) flags |= I.coldProtection;
+    }
+    return flags;
+  }
+  /** get_cold_protection() */
+  getColdProtection(temperature: number): number {
+    // Space's temperature is 2.7K and most suits that are intended to protect against any cold, protect down to 2.0K
+    temperature = Math.max(temperature, 2.7);
+    const flags = this.getColdProtectionFlags(temperature);
+    let thermalProtection = 0;
+    for (const [part, share] of THERMAL_PROTECTION_PARTS) if (flags & part) thermalProtection += share;
+    return Math.min(1, thermalProtection);
+  }
+  /** calculate_affecting_pressure(): a sealed suit and helmet keep it at one atmosphere */
+  calculateAffectingPressure(pressure: number): number {
+    const CS = this.slots.wear_suit as (Item & { clothingFlags?: number }) | null;
+    const CH = this.slots.head as (Item & { clothingFlags?: number }) | null;
+    if (CS && CH && CS.isType("/obj/item/clothing") && CH.isType("/obj/item/clothing") && (CS.clothingFlags ?? 0) & (CH.clothingFlags ?? 0) & STOPSPRESSUREDAMAGE) return ONE_ATMOSPHERE;
+    return pressure;
   }
 
   override getArmor(zone: string | null, kind: string): number {
@@ -2494,19 +2568,12 @@ export class Human extends Carbon {
       const i = this.slots[s];
       if (i && i.bodyPartsCovered & bit) total += (i.armor as any)?.[kind] ?? 0;
     }
-    return total + (this.armorMods[kind] ?? 0) + (kind !== "bio" && kind !== "rad" ? this.speciesArmorOverride ?? this.species.armor ?? 0 : 0);
+    return total + (this.armorMods[kind] ?? 0) + (kind !== "bio" && kind !== "rad" ? this.species.armor : 0);
   }
 
+  /** movement_delay(): the species' on top */
   override movementDelay() {
-    let d = super.movementDelay();
-    if (!this.hasTrait(Trait.IgnoreSlowdown)) {
-      for (const i of this.allItems()) d += i.slowdown;
-      if (this.nutrition < 50) d += 1;
-    }
-    if (this.legcuffed) d += 7;
-    d += this.species.speedMod;
-    if (this.hasTrait(Trait.Cluwne)) d += 2;
-    // Missing legs and such (mobs/limbs.ts)
+    let d = super.movementDelay() + this.species.movementDelay(this);
     // MOVESPEED_ID_SANITY: low sanity drags your feet (game/mood.ts)
     d += (this as { sanitySlowdown?: number }).sanitySlowdown ?? 0;
     const out = { delay: d };
@@ -2600,7 +2667,6 @@ export class Human extends Carbon {
     // TRAIT_PROSOPAGNOSIA: every face is a stranger's
     const obscure = user instanceof Living && user.hasTrait(Trait.Prosopagnosia);
     const lines: string[] = [`This is <b>${escapeHtml(obscure ? "Unknown" : this.visibleName())}</b>!`];
-    if (this.species.examineText) lines.push(this.species.examineText);
     const worn: [SlotName, string][] = [
       ["w_uniform", `${he} ${is} wearing`], ["head", `${he} ${is} wearing`], ["wear_suit", `${he} ${is} wearing`],
       ["back", `${he} ${has} on ${their} back`], ["gloves", `${he} ${has} on ${their} hands`], ["belt", `${he} ${has} on ${their} belt`],
@@ -2741,6 +2807,7 @@ export class Human extends Carbon {
     // ismecha(loc): the pilot's body comes out
     const mech = this.loc as (typeof this.loc & { pilot?: unknown; eject?(): void }) | null;
     if (mech && mech.pilot === this) mech.eject?.();
+    this.species.specDeath(gibbed, this);
     world.events.emit("humanDeath", this);
   }
 
@@ -2750,62 +2817,25 @@ export class Human extends Carbon {
     // life ticks every 2 seconds in the original; these handlers run once per original tick
     const ticks = seconds / 2;
     // handle_digestion() is the stomach's (medical/internal_organs/stomach.ts)
-    if (this.nutrition <= 0 && prob(5)) this.adjustToxLoss(1);
     this.handleBlood(ticks);
     // Heart attack stuff
     if ((this.stat as Stat) !== Stat.Dead) Human.handleHeartHook?.(this);
     // Stuff jammed in your limbs hurts
     if ((this.stat as Stat) !== Stat.Dead) Human.handleEmbeddedObjects?.(this);
-    this.species.life?.(this, seconds);
+    // for mutantraces
+    this.species.specLife(this);
   }
 
   // ---- species.dm handle_digestion ----
   /** How long this person has been overeating (mob_defines.dm overeatduration) */
   overeatduration = 0;
   satiety = 0;
-  /** physiology.hunger_mod */
-  hungerMod = 1;
-  handleDigestion(ticks: number) {
-    if (this.hasTrait(Trait.NoHunger)) return;
-    // TRAIT_FAT comes and goes with overeating
-    if (this.hasTrait(Trait.Fat)) {
-      if (this.overeatduration < 100) {
-        this.toChat("<span class='notice'>You feel fit again!</span>");
-        this.traits.delete(Trait.Fat);
-        this.updateIcon();
-      }
-    } else if (this.overeatduration >= 100) {
-      this.toChat("<span class='danger'>You suddenly feel blubbery!</span>");
-      this.traits.add(Trait.Fat);
-      this.updateIcon();
-    }
-    if (this.nutrition > 0 && !this.hasTrait(Trait.Fasting)) {
-      let hungerRate = HUNGER_FACTOR;
-      const sanity = Human.sanityOf?.(this);
-      if (sanity !== undefined && sanity > SANITY_DISTURBED) hungerRate *= Math.max(0.5, 1 - 0.002 * sanity);
-      if (this.satiety > MAX_SATIETY) this.satiety = MAX_SATIETY;
-      else if (this.satiety > 0) this.satiety--;
-      else if (this.satiety < -MAX_SATIETY) this.satiety = -MAX_SATIETY;
-      else if (this.satiety < 0) {
-        this.satiety++;
-        if (prob(Math.round(-this.satiety / 40))) this.jitteriness = Math.max(this.jitteriness, 5);
-        hungerRate = 3 * HUNGER_FACTOR;
-      }
-      hungerRate *= this.hungerMod;
-      this.nutrition = Math.max(0, this.nutrition - hungerRate * ticks);
-    }
-    if (this.nutrition > NUTRITION_LEVEL_FULL) {
-      if (this.overeatduration < 600) this.overeatduration += ticks;
-    } else if (this.overeatduration > 1) this.overeatduration = Math.max(0, this.overeatduration - 2 * ticks);
-  }
 
   // ---- blood.dm ----
   /** How fast we're losing blood, per tick */
   bleedRate = 0;
   /** A bandage is holding the bleeding back */
   bleedsuppress = false;
-  /** physiology.bleed_mod (vein threading) */
-  bleedMod = 1;
   /** suppress_bloodloss(): gauze and the like stop the bleeding for a while */
   suppressBloodloss(ds: number) {
     if (this.bleedsuppress) return;
@@ -2823,9 +2853,7 @@ export class Human extends Carbon {
 
   /** NOBLOOD in species_traits */
   noBlood() {
-    const path = speciesPath(this.speciesId);
-    const traits = path ? resolvedVars(path).speciesTraits : null;
-    return Array.isArray(traits) && traits.includes(NOBLOOD);
+    return this.species.has(SpeciesTrait.Noblood);
   }
   /** handle_blood(): regeneration from food, the effects of blood loss, and bleeding from wounds */
   handleBlood(ticks: number) {
@@ -2833,7 +2861,7 @@ export class Human extends Carbon {
       this.bleedRate = 0;
       return;
     }
-    if (this.bodytemperature < TCRYO || this.husked) return;
+    if (this.bodytemperature < TCRYO || this.hasTrait(Trait.Husk)) return;
     if (this.bloodVolume < BLOOD_VOLUME_NORMAL && !this.hasTrait(Trait.NoHunger)) {
       const n = this.nutrition;
       let ratio = n < NUTRITION_LEVEL_STARVING ? 0.2 : n < NUTRITION_LEVEL_HUNGRY ? 0.4 : n < NUTRITION_LEVEL_FED ? 0.6 : n < NUTRITION_LEVEL_WELL_FED ? 0.8 : 1;
@@ -2874,7 +2902,7 @@ export class Human extends Carbon {
   }
   /** bleed(): leak blood, leaving a splatter or a drip */
   bleed(amt: number) {
-    amt *= this.bleedMod;
+    amt *= this.physiology.bleedMod;
     if (this.noBlood() || !this.bloodVolume) return;
     this.bloodVolume = Math.max(this.bloodVolume - amt, 0);
     const t = this.loc;
@@ -2909,7 +2937,7 @@ export class Human extends Carbon {
 
   /** hitby(): the species reacts first, then a shield may block it, or it may stick in a limb */
   override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
-    world.events.emit("speciesHitby", this, AM);
+    if (this.species.specHitby(AM, this)) return true;
     let throwpower = 30;
     const I = AM instanceof Item ? AM : null;
     if (I) {
@@ -2933,7 +2961,7 @@ export class Human extends Carbon {
   miming = false;
   /** IsVocal(): no lungs, no voice (unless the species never breathes), and a mime keeps quiet */
   override isVocal() {
-    if (!this.species.traits.includes(Trait.NoBreath) && !this.contents.some((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "lungs" && (o as Atom & { owner?: unknown }).owner === this)) return false;
+    if (!this.species.inherentTraits.includes(Trait.NoBreath) && !this.contents.some((o) => (o as Atom & { slot?: string; owner?: unknown }).slot === "lungs" && (o as Atom & { owner?: unknown }).owner === this)) return false;
     if (this.mind) return !this.miming;
     return true;
   }
@@ -2964,10 +2992,6 @@ const TCRYO = 225;
 const NOBLOOD = 6;
 const THICKMATERIAL = 1 << 5;
 
-/** random_blood_type() */
-export function randomBloodType(): string {
-  return pickWeighted({ "O-": 4, "O+": 36, "A-": 3, "A+": 28, "B-": 1, "B+": 20, "AB-": 1, "AB+": 5 });
-}
 /** random_eye_color() */
 export function randomEyeColor(): string {
   const digits = "0123456789".split("");
@@ -3001,12 +3025,11 @@ export function randomizeHuman(H: Human) {
   H.eyeColor = randomEyeColor();
   H.bloodType = randomBloodType();
   // Mutant randomizing, which only shows on the matching mutant
-  H.mutantColor = randomShortColor();
   const pickAcc = (kind: string) => {
     const l = accessories(kind);
     return l.length ? pick(l).name : "None";
   };
-  H.features = { ...H.features, ethcolor: ETHEREAL_COLOR_LIST[pick(Object.keys(ETHEREAL_COLOR_LIST))], tail_lizard: pickAcc("tails/lizard"), snout: pickAcc("snouts"), horns: pickAcc("horns"), frills: pickAcc("frills"), spines: pickAcc("spines"), body_markings: pickAcc("body_markings"), moth_wings: pickAcc("moth_wings") };
+  H.features = { ...H.features, mcolor: randomShortColor().slice(1), ethcolor: ETHEREAL_COLOR_LIST[pick(Object.keys(ETHEREAL_COLOR_LIST))], tail_lizard: pickAcc("tails/lizard"), snout: pickAcc("snouts"), horns: pickAcc("horns"), frills: pickAcc("frills"), spines: pickAcc("spines"), body_markings: pickAcc("body_markings"), moth_wings: pickAcc("moth_wings") };
   H.updateIcon();
 }
 
@@ -3025,17 +3048,3 @@ export function randomHex(n: number) {
 registerType("/mob/living/carbon", Carbon);
 registerType("/mob/living/carbon/human", Human);
 
-/** our species id -> the original /datum/species type with that id */
-const SPECIES_PATHS = new Map<string, string | null>();
-export function speciesPath(id: string): string | null {
-  if (!SPECIES_PATHS.has(id)) {
-    const want = id === "ashwalker" ? "ashlizard" : id;
-    SPECIES_PATHS.set(id, subtypesOf("/datum/species").find((p) => resolvedVars(p).id === want) ?? null);
-  }
-  return SPECIES_PATHS.get(id)!;
-}
-/** The species id for an original /datum/species type, the inverse of speciesPath() */
-export function speciesIdOf(path: string): string {
-  const id = String(resolvedVars(path).id ?? "");
-  return id === "ashlizard" ? "ashwalker" : id;
-}

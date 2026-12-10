@@ -287,10 +287,10 @@ stabilized("dark blue", {
 stabilized("silver", {
   id: "stabilizedsilver",
   apply: (s) => {
-    if (s.owner instanceof Human) s.owner.hungerMod *= 0.8; // 20% buff
+    if (s.owner instanceof Human) s.owner.physiology.hungerMod *= 0.8; // 20% buff
   },
   remove: (s) => {
-    if (s.owner instanceof Human) s.owner.hungerMod /= 0.8;
+    if (s.owner instanceof Human) s.owner.physiology.hungerMod /= 0.8;
   },
 });
 
@@ -558,10 +558,10 @@ stabilized("adamantine", {
   id: "stabilizedadamantine",
   examineText: "<span class='warning'>SUBJECTPRONOUN has a strange metallic coating on their skin.</span>",
   apply: (s) => {
-    if (s.owner instanceof Human) s.owner.damageResistance += 5;
+    if (s.owner instanceof Human) s.owner.physiology.damageResistance += 5;
   },
   remove: (s) => {
-    if (s.owner instanceof Human) s.owner.damageResistance -= 5;
+    if (s.owner instanceof Human) s.owner.physiology.damageResistance -= 5;
   },
 });
 

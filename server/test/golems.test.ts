@@ -17,7 +17,7 @@ test("golems", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const human = (dx: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
@@ -38,7 +38,7 @@ test("golems", async () => {
   assert.ok(g.getArmor("chest", "melee") >= 55, "stone skin");
   const jumpsuit = world.spawn<any>("/obj/item/clothing/under/color/grey", at(0));
   assert.equal(g.equipToSlot(jumpsuit, "w_uniform"), false, "no clothes");
-  assert.ok(golems.golemName("iron golem").startsWith("Iron "), "named for the metal");
+  assert.ok(g.species.randomName("male").startsWith("Iron "), "named for the metal");
   // Chunky fingers don't fit a trigger guard
   const gun = world.spawn<any>("/obj/item/gun/energy/laser", at(0));
   g.putInHands(gun);
@@ -66,7 +66,7 @@ test("golems", async () => {
   shell.attackBy(silver, maker);
   assert.ok(shell.destroyed && silver.amount === 2, "used ten sheets");
   const spawner = at(2).contents.find((c: any) => c.isType("/obj/effect/mob_spawn/human/golem"));
-  assert.ok(spawner && spawner.golemSpecies === "silver golem" && spawner.owner === maker, "a servant silver golem shell");
+  assert.ok(spawner && spawner.mobSpecies === "/datum/species/golem/silver" && spawner.owner === maker, "a servant silver golem shell");
   const player: any = { mob: null, setMob(m: any) { this.mob = m; }, toChat() {} };
   const { SSticker } = await import("../src/game/ticker");
   SSticker.phase = "playing" as any;
@@ -84,5 +84,7 @@ test("golems", async () => {
   const pile = at(3).contents.find((c: any) => c.isType("/obj/structure/cloth_pile"));
   assert.ok(pile && cloth.loc === pile, "a pile of bandages");
   pile.revive();
+  // sleep(20) before it steps out
+  await new Promise((r) => setTimeout(r, 2100));
   assert.ok(cloth.stat !== Stat.Dead && cloth.loc === at(3), "reformed");
 });

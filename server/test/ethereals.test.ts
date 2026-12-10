@@ -14,13 +14,13 @@ test("ethereals", async () => {
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const h = world.spawn<any>("/mob/living/carbon/human", here);
   h.client = stub();
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
 
-  h.mutantColor = "#3399ff";
+  h.features.ethcolor = "3399ff";
   h.setSpecies("ethereal");
   assert.ok(getSpecies("ethereal"), "the species exists");
   assert.ok(h.hasTrait(Trait.NoHunger), "no hunger");
@@ -31,19 +31,20 @@ test("ethereals", async () => {
 
   // Hurt: dimmer, and drifting toward the hurt colour
   h.adjustFireLoss(50);
-  eth.updateGlow(h);
+  h.updateHealth();
   assert.ok(h.lightRange < 2.5 && h.lightColor !== "#3399ff", "the glow follows health");
   h.adjustFireLoss(-50);
+  assert.equal(h.species.fixedMutColor, "3399ff", "the body takes the colour of the glow");
 
   // Charge drains, and low charge means weakness and the alert
   st.crystalCharge = 40;
-  h.species.life(h, 2);
-  assert.equal(h.bruteModOverride, 1.5);
-  assert.ok(h.alerts().some((a: any) => a.state === "etherealcharge1"), "low charge alert");
+  h.species.specLife(h);
+  assert.equal(h.species.brutemod, 1.5);
+  assert.ok(h.thrownAlerts().some((a: any) => a.state === "etherealcharge1"), "low charge alert");
   st.crystalCharge = 10;
   const tox = h.toxLoss;
-  h.species.life(h, 2);
-  assert.equal(h.bruteModOverride, 1.75);
+  h.species.specLife(h);
+  assert.equal(h.species.brutemod, 1.75);
   assert.ok(h.toxLoss > tox, "starving on toxins");
 
   // Charging: recharge station, shocks, liquid electricity

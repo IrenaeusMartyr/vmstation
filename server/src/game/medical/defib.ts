@@ -1,6 +1,7 @@
 // Defibrillators (objects/items/defib.dm): the backpack and belt units with their cell, safety and paddles, and the
 // paddles themselves, the unit's or a cyborg's or the syndicate's. On the chest with help intent they restart a heart
 // or bring back the freshly dead; with the safety off, disarm intent stuns and harm intent stops a living heart
+import { Trait } from "../../engine/traits";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item, SuicideDamage } from "../../engine/item";
@@ -417,7 +418,7 @@ export class Paddles extends TwoHanded {
   /** can_defib(): whether a revive could work, to tell the ghost */
   canDefib(H: Carbon) {
     const heart = getOrgan(H, "heart");
-    if (H.suiciding || isHellbound(H) || (H instanceof Human && H.husked)) return false;
+    if (H.suiciding || isHellbound(H) || H.hasTrait(Trait.Husk)) return false;
     if (this.deadFor(H) > this.tlimit) return false;
     if (H.getBruteLoss() >= MAX_REVIVE_BRUTE_DAMAGE || H.getFireLoss() >= MAX_REVIVE_FIRE_DAMAGE) return false;
     if (!heart || heart.failing) return false;
@@ -549,7 +550,7 @@ export class Paddles extends TwoHanded {
           else if (tplus > this.tlimit) failed = buzz("Resuscitation failed - Body has decayed for too long. Further attempts futile.");
           else if (!heart) failed = buzz("Resuscitation failed - Patient's heart is missing.");
           else if (heart.failing) failed = buzz("Resuscitation failed - Patient's heart too damaged.");
-          else if (totalBurn >= MAX_REVIVE_FIRE_DAMAGE || totalBrute >= MAX_REVIVE_BRUTE_DAMAGE || (H instanceof Human && H.husked)) failed = buzz("Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile.");
+          else if (totalBurn >= MAX_REVIVE_FIRE_DAMAGE || totalBrute >= MAX_REVIVE_BRUTE_DAMAGE || H.hasTrait(Trait.Husk)) failed = buzz("Resuscitation failed - Severe tissue damage makes recovery of patient impossible via defibrillator. Further attempts futile.");
           else if (ghostOf(H)) failed = buzz("Resuscitation failed - No activity in patient's brain. Further attempts may be successful.");
           else {
             const BR = getOrgan(H, "brain") as (ReturnType<typeof getOrgan> & { brainDeath?: boolean; suicided?: boolean; brainmob?: { suiciding?: boolean } | null }) | null;

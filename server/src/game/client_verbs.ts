@@ -121,8 +121,7 @@ function policyKeywords(M: Mob): string[] {
   }
   if (M instanceof BrainMob && M.container) keywords.push(M.container.type);
   if (M instanceof Human) {
-    const species = M.speciesPath();
-    if (species) keywords.push(species);
+    keywords.push(M.species.type);
   }
   return keywords;
 }

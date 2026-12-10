@@ -2,6 +2,7 @@
 // speech.dm, sight.dm, chameleon.dm, radioactive.dm, space_adaptation.dm and telekinesis.dm), the genetic powers
 // they grant, the spasms, DNA melt and "go away" status effects from datums/status_effects/debuffs.dm, the
 // genetic breakdown from datums/dna.dm (something_horrible()), and _onclick/click.dm's LaserEyes().
+import { overlayLayer } from "../mobs/mob_layers";
 import { PASSTABLE } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -312,7 +313,7 @@ export class Glow extends Mutation {
     if (!this.glowth) return;
     this.glowth.lightRange = n;
     this.glowth.lightPower = n;
-    this.glowth.lightColor = this.owner?.mutantColor ?? "#ffffff";
+    this.glowth.lightColor = `#${this.owner?.features.mcolor}`;
   }
   override onLosing(owner: Human | null): boolean {
     if (super.onLosing(owner)) return true;
@@ -375,12 +376,12 @@ export class FierySweat extends Mutation {
   }
   override onAcquiring(owner: Human): boolean {
     if (super.onAcquiring(owner)) return true;
-    owner.burnMod *= 0.5;
+    owner.physiology.burnMod *= 0.5;
     return false;
   }
   override onLosing(owner: Human | null): boolean {
     if (super.onLosing(owner) || !owner) return true;
-    owner.burnMod *= 2;
+    owner.physiology.burnMod *= 2;
     return false;
   }
 }
@@ -1454,14 +1455,13 @@ world.events.on("hasTelekinesis", (H: Carbon, out: { tk: boolean }) => {
   if (hasDNA(H) && getDNA(H).checkMutation(TK)) out.tk = true;
 });
 world.events.on("applyStatusEffect", (m: Living, id: string) => void applyStatus(m, id));
-/** The mutations' visual indicators among the human's overlays: behind the body, or just over the eyes */
+/** update_mutations_overlay(): the mutations' visual indicators, each on its layer */
 world.events.on("humanOverlays", (H: Human, o: { icon: string; state: string; layer: number }[]) => {
   if (!hasDNA(H)) return;
   for (const M of getDNA(H).mutations) {
     const V = M.getVisualIndicator();
     if (!V) continue;
-    const layer = V.layer >= MUTATIONS_LAYER ? 0.5 : 3 + (FRONT_MUTATIONS_LAYER + 1 - V.layer) * 0.05;
-    o.push({ icon: V.icon, state: V.state, layer });
+    o.push({ icon: V.icon, state: V.state, layer: overlayLayer(V.layer) });
   }
 });
 
@@ -1598,7 +1598,7 @@ export function somethingHorrible(H: Human, ignoreStability = false) {
       case 4:
         // You thought
         H.toChat("<span class='notice'>Oh, I actually feel quite alright!</span>");
-        H.damageResistance = -20000;
+        H.physiology.damageResistance = -20000;
         break;
       case 5:
         H.toChat("<span class='notice'>Oh, I actually feel quite alright!</span>");

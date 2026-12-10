@@ -26,7 +26,7 @@ test("R&D: techweb, console, lathes, analyzer, wires, servers, mech fabricator",
   }
   assert.ok(here, "room to work");
   const at = (dx: number, dy = 0) => world.turfAt(here.x + dx, here.y + dy, here.z) as any;
-  const stub = () => new Proxy({}, { get: () => () => {} }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", at(0, -1));
   u.client = stub();
   u.ckey = "scientist";

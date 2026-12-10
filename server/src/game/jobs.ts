@@ -10,7 +10,8 @@ import type { StartLandmark } from "./effects/effects";
 import { escapeHtml, type Atom } from "../engine/atom";
 import type { Item } from "../engine/item";
 import { Stat, type Mob } from "../engine/mob";
-import { Human, speciesPath, type SlotName } from "./mobs/human";
+import { Human, type SlotName } from "./mobs/human";
+import { speciesHooks } from "./mobs/species";
 import { Living } from "./mobs/living";
 import { messageAdmins } from "./announce";
 import { Backbag, type Player } from "../net/player";
@@ -157,10 +158,10 @@ export class Job {
       H.setSpecies("human");
       applyPrefName(H, CustomNameId.Human, p);
     }
-    speciesBeforeEquipJob(this, H, visualsOnly);
+    H.species.beforeEquipJob(this.title, H, visualsOnly);
     const outfit = outfitOverride ?? this.outfit;
     if (outfit) equipOutfit(H, outfit, { visualsOnly, jobTitle: this.title });
-    speciesAfterEquipJob(H);
+    H.species.afterEquipJob(this.title, H);
     if (!visualsOnly && announce) this.announce(H);
     return H;
   }
@@ -183,35 +184,6 @@ export class Job {
   }
 }
 
-/** The plasmaman envirosuits each job gets (datum/species/plasmaman/before_equip_job()) */
-const PLASMAMAN_OUTFITS: Readonly<Record<string, string>> = {
-  Chaplain: "chaplain", Curator: "curator", Janitor: "janitor", Botanist: "botany", Bartender: "bar", Lawyer: "bar", Cook: "chef",
-  "Security Officer": "security", Detective: "detective", Warden: "warden", "Cargo Technician": "cargo", Quartermaster: "cargo",
-  "Shaft Miner": "mining", "Medical Doctor": "medical", Chemist: "chemist", Geneticist: "genetics", Roboticist: "robotics",
-  Virologist: "viro", Scientist: "science", "Station Engineer": "engineering", "Atmospheric Technician": "atmospherics", Mime: "mime", Clown: "clown",
-};
-
-/** species/before_equip_job(): plasmamen are suited up first, internals on, so the job's own jumpsuit and hat don't fit */
-function speciesBeforeEquipJob(J: Job, H: Human, visualsOnly: boolean) {
-  if (H.speciesId !== "plasmaman") return;
-  const sub = PLASMAMAN_OUTFITS[J.title];
-  equipOutfit(H, sub ? `/datum/outfit/plasmaman/${sub}` : "/datum/outfit/plasmaman", { visualsOnly });
-  const tank = H.held[1];
-  if (tank?.isType("/obj/item/tank") && !H.internal) H.toggleInternals();
-}
-
-/** species/after_equip_job(): lizards and mushroom people get their languages, and the body is redrawn */
-function speciesAfterEquipJob(H: Human) {
-  if (H.speciesId === "lizard") H.grantLanguage("draconic");
-  else if (H.speciesId === "mush") H.grantLanguage("mushroom");
-  // Plasmamen clip their tank on (rather than carrying it) when the belt or suit storage is free
-  const tank = H.speciesId === "plasmaman" ? H.held.find((i) => i?.isType("/obj/item/tank")) : null;
-  if (tank) {
-    H.unequip(tank, true);
-    if (!H.equipToSlot(tank, "belt", true) && !H.equipToSlot(tank, "s_store", true)) H.putInHands(tank);
-  }
-  H.updateIcon();
-}
 
 /** Job classes by /datum/job path, for the jobs with procs of their own (game/job_types.ts and the like) */
 const JOB_CLASSES = new Map<string, new (path: string) => Job>();
@@ -705,13 +677,6 @@ const OUTFIT_SLOTS: [string, SlotName | "l_hand" | "r_hand"][] = [
   ["suitStore", "s_store"], ["lPocket", "l_store"], ["rPocket", "r_store"], ["lHand", "l_hand"], ["rHand", "r_hand"],
 ];
 
-/** give_important_for_life(): the outfit a species needs to stay alive, like a plasmaman's envirosuit */
-export function giveImportantForLife(h: Human): void {
-  const species = speciesPath(h.speciesId);
-  const outfit = species ? resolvedVars(species).outfitImportantForLife : null;
-  const path = typeof outfit === "string" ? outfit : (outfit as { $type?: string } | null)?.$type;
-  if (path) equipOutfit(h, path);
-}
 
 /** An outfit's vars for one equip: pre_equip() may change them before anything is spawned */
 export type OutfitVars = Record<string, unknown>;
@@ -914,3 +879,5 @@ export function applyMinimalAccessThreshold(unassigned: number) {
   const mat = settings.game.minimalAccessThreshold;
   if (mat) jobState.minimalAccess = mat <= unassigned;
 }
+
+speciesHooks.equipOutfit = (H, path, visualsOnly) => void equipOutfit(H, path, { visualsOnly });

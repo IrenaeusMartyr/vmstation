@@ -25,7 +25,7 @@ test("strandling", async () => {
   H.doAfter = fast;
 
   // a punch that lands
-  world.events.emit("humanPunched", golem, H);
+  golem.species.specUnarmedattacked(golem, H);
   assert.ok(hasStatus(H, "strandling") && H.hasTrait(Trait.MagicChoke), "choking");
   const { Human } = await import("../src/game/mobs/human");
   const alert = Human.statusAlerts!(H).find((a) => a.id === "status_strandling");

@@ -3,21 +3,22 @@
 // between them, even after death. Stargazers send thoughts and link minds. Luminescents are in luminescents.ts.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { Human } from "./human";
 import { Living, GRAB_AGGRESSIVE } from "./living";
-import { addSpecies, speciesBase, type Species } from "./species";
+import { Species, registerSpecies } from "./species";
 import { getNumLegs } from "./limbs";
-import { getBodypart, getMissingLimbs, regenerateLimb, regenerateLimbs } from "./bodyparts";
-import { languageByPath } from "../languages";
-import { getDNA } from "../genetics/dna";
+import { getMissingLimbs, regenerateLimb, regenerateLimbs } from "./bodyparts";
+import { getDNA, updateappearance, domutcheck } from "../genetics/dna";
+import { InnateAction, ActionCheck } from "../action";
+import { antiMagicCheck } from "../combat/anti_magic";
 import { registerUI } from "../ui";
-import type { AntagDatum } from "../antag/antag";
+import { prompts } from "../input";
+import { followLink } from "./observer";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
-import { mindOf } from "../mind";
+import { pick, prob, pThem } from "../util";
+import { mindOf, type Mind } from "../mind";
 
 export const BLOOD_VOLUME_SLIME_SPLIT = 1120;
 const BLOOD_VOLUME_NORMAL = 560;
@@ -25,356 +26,458 @@ const BLOOD_VOLUME_OKAY = 336;
 const BLOOD_VOLUME_BAD = 224;
 const NUTRITION_LEVEL_STARVING = 150;
 const NUTRITION_LEVEL_WELL_FED = 450;
-const SLIME_ICONS = "icons/mob/actions/actions_slime";
+const SLIME_ICONS = "icons/mob/actions/actions_slime.dmi";
 
-const JELLY_IDS = new Set(["jelly", "slime", "lum", "stargazer"]);
-export const isJelly = (m: Mob): m is Human => m instanceof Human && JELLY_IDS.has(m.speciesId);
+/** isjellyperson() */
+export const isJelly = (m: unknown): m is Human => m instanceof Human && m.species instanceof JellySpecies;
+/** isslimeperson() */
+const isSlimeperson = (m: unknown): m is Human => m instanceof Human && m.species instanceof SlimeSpecies;
 
-/** Move a mind (the player and their antagonist roles) from one body to another */
-export function moveMind(from: Human, to: Human) {
-  mindOf(from).transferTo(to, true);
-}
+/** GLOB.dead_mob_list */
+const deadMobList = () => [...world.mobs].filter((M) => M.stat === Stat.Dead);
+
+/** sanitize(): what a typed message is allowed to be */
+const sanitize = (t: string | null) => e((t ?? "").trim());
 
 // ---- jellypeople ----
-/** The regenerate_limbs action: grow back what's missing out of jelly */
-function regenerateLimbsAction(h: Human) {
-  if (h.stat !== Stat.Conscious) return;
-  let limbsToHeal = getMissingLimbs(h);
-  if (limbsToHeal.length < 1) return h.toChat("<span class='notice'>You feel intact enough as it is.</span>");
-  h.toChat(`<span class='notice'>You focus intently on your missing ${limbsToHeal.length >= 2 ? "limbs" : "limb"}...</span>`);
-  if (h.bloodVolume >= 40 * limbsToHeal.length + BLOOD_VOLUME_OKAY) {
-    regenerateLimbs(h);
-    h.bloodVolume -= 40 * limbsToHeal.length;
-    return h.toChat("<span class='notice'>...and after a moment you finish reforming!</span>");
+/** /datum/action/innate/regenerate_limbs */
+class RegenerateLimbsAction extends InnateAction {
+  override name = "Regenerate Limbs";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "slimeheal";
+  override iconIcon = SLIME_ICONS;
+  override backgroundIconState = "bg_alien";
+  override isAvailable(): boolean {
+    if (!super.isAvailable()) return false;
+    const H = this.owner as Human;
+    if (getMissingLimbs(H).length < 1) return false;
+    return H.bloodVolume >= BLOOD_VOLUME_OKAY + 40;
   }
-  if (h.bloodVolume >= 40) {
-    // Some limbs can be partially healed; as in the original, the loop runs on the blood alone
-    while (h.bloodVolume >= BLOOD_VOLUME_OKAY + 40) {
-      const healedLimb = limbsToHeal.length ? pick(limbsToHeal) : null;
-      if (healedLimb) regenerateLimb(h, healedLimb);
-      limbsToHeal = limbsToHeal.filter((x) => x !== healedLimb);
-      h.bloodVolume -= 40;
+  override activate() {
+    const H = this.owner as Human;
+    let limbsToHeal = getMissingLimbs(H);
+    if (limbsToHeal.length < 1) {
+      H.toChat("<span class='notice'>You feel intact enough as it is.</span>");
+      return;
     }
-    return h.toChat("<span class='warning'>...but there is not enough of you to fix everything! You must attain more mass to heal completely!</span>");
+    H.toChat(`<span class='notice'>You focus intently on your missing ${limbsToHeal.length >= 2 ? "limbs" : "limb"}...</span>`);
+    if (H.bloodVolume >= 40 * limbsToHeal.length + BLOOD_VOLUME_OKAY) {
+      regenerateLimbs(H);
+      H.bloodVolume -= 40 * limbsToHeal.length;
+      H.toChat("<span class='notice'>...and after a moment you finish reforming!</span>");
+      return;
+    } else if (H.bloodVolume >= 40) {
+      // We can partially heal some limbs
+      while (H.bloodVolume >= BLOOD_VOLUME_OKAY + 40) {
+        const healedLimb = pick(limbsToHeal);
+        if (healedLimb) regenerateLimb(H, healedLimb);
+        limbsToHeal = limbsToHeal.filter((x) => x !== healedLimb);
+        H.bloodVolume -= 40;
+      }
+      H.toChat("<span class='warning'>...but there is not enough of you to fix everything! You must attain more mass to heal completely!</span>");
+      return;
+    }
+    H.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to heal!</span>");
   }
-  h.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to heal!</span>");
 }
 
-/** Cannibalize_Body(): out of jelly, a limb is drawn back in to keep going. Legs go before arms */
-function cannibalizeBody(h: Human) {
-  let limbsToConsume = ["r_arm", "l_arm", "r_leg", "l_leg"].filter((l) => getBodypart(h, l));
-  if (!limbsToConsume.length) {
-    h.losebreath++;
-    return;
+/** /datum/species/jelly: entirely alien beings that seem to be made entirely out of gel */
+export class JellySpecies extends Species {
+  regenerateLimbs: RegenerateLimbsAction | null = null;
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    this.regenerateLimbs?.remove(C);
+    C.removeLanguage("slime");
+    C.faction = C.faction.filter((f) => f !== "slime");
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    C.faction = C.faction.filter((f) => f !== "slime");
   }
-  if (getNumLegs(h, false)) limbsToConsume = limbsToConsume.filter((l) => l !== "r_arm" && l !== "l_arm");
-  const consumedLimb = getBodypart(h, pick(limbsToConsume))!;
-  consumedLimb.dropLimb();
-  h.toChat(`<span class='userdanger'>Your ${e(consumedLimb.name)} is drawn back into your body, unable to maintain its shape!</span>`);
-  consumedLimb.qdel();
-  h.bloodVolume += 20;
-}
-
-function jellyLife(h: Human) {
-  // can't farm slime jelly from a dead jellyperson indefinitely
-  if (h.stat === Stat.Dead) return;
-  if (!h.bloodVolume) {
-    h.bloodVolume += 5;
-    h.adjustBruteLoss(5);
-    h.toChat("<span class='danger'>You feel empty!</span>");
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.grantLanguage("slime");
+    this.regenerateLimbs = new RegenerateLimbsAction();
+    this.regenerateLimbs.grant(C);
+    if (!C.faction.includes("slime")) C.faction.push("slime");
   }
-  if (h.bloodVolume < BLOOD_VOLUME_NORMAL && h.nutrition >= NUTRITION_LEVEL_STARVING) {
-    h.bloodVolume += 3;
-    h.nutrition -= 2.5;
+  override specLife(H: Human) {
+    // can't farm slime jelly from a dead slime/jelly person indefinitely
+    if (H.stat === Stat.Dead) return;
+    if (!H.bloodVolume) {
+      H.bloodVolume += 5;
+      H.adjustBruteLoss(5);
+      H.toChat("<span class='danger'>You feel empty!</span>");
+    }
+    if (H.bloodVolume < BLOOD_VOLUME_NORMAL && H.nutrition >= NUTRITION_LEVEL_STARVING) {
+      H.bloodVolume += 3;
+      H.adjustNutrition(-2.5);
+    }
+    if (H.bloodVolume < BLOOD_VOLUME_OKAY && prob(5)) H.toChat("<span class='danger'>You feel drained!</span>");
+    if (H.bloodVolume < BLOOD_VOLUME_BAD) this.cannibalizeBody(H);
+    this.regenerateLimbs?.updateButtonIcon();
   }
-  if (h.bloodVolume < BLOOD_VOLUME_OKAY && prob(5)) h.toChat("<span class='danger'>You feel drained!</span>");
-  if (h.bloodVolume < BLOOD_VOLUME_BAD) cannibalizeBody(h);
-}
-
-function jellyGain(h: Human) {
-  const lang = languageByPath("/datum/language/slime");
-  if (lang) h.grantLanguage(lang);
-  if (!h.faction.includes("slime")) h.faction.push("slime");
-  h.addAction({ id: "regenerate_limbs", name: "Regenerate Limbs", icon: SLIME_ICONS, state: "slimeheal", bg: "bg_alien", use: (m) => regenerateLimbsAction(m as Human) });
-}
-function jellyLose(h: Human) {
-  h.removeAction("regenerate_limbs");
-  const lang = languageByPath("/datum/language/slime");
-  if (lang) h.removeLanguage(lang);
-  h.faction = h.faction.filter((f) => f !== "slime");
-}
-
-/** The base jellyperson, which the other branches build on */
-function jelly(over: Partial<Species> & { id: string; name: string }): Species {
-  const { onGain, onLose, life, ...rest } = over;
-  return speciesBase({
-    useMutantColor: true,
-    fixedColor: "#00ff90",
-    sayMod: "chirps",
-    traits: [Trait.ToxinLover, "noblood" as Trait],
-    mutantOrgans: ["/obj/item/organ/lungs/slime"],
-    coldMod: 6,
-    heatMod: 0.5,
-    burnMod: 0.5,
-    ...rest,
-    onGain: (h) => {
-      jellyGain(h);
-      onGain?.(h);
-    },
-    onLose: (h) => {
-      onLose?.(h);
-      jellyLose(h);
-    },
-    life: (h, s) => {
-      life?.(h, s);
-      jellyLife(h);
-    },
-  });
-}
-addSpecies(jelly({ id: "jelly", name: "Jellyperson" }));
-
-// ---- slimepeople ----
-/** bodies: every body sharing one slimeperson's mind, shared between them */
-const bodyPools = new WeakMap<Human, Set<Human>>();
-function poolOf(h: Human): Set<Human> {
-  let s = bodyPools.get(h);
-  if (!s) {
-    s = new Set([h]);
-    bodyPools.set(h, s);
+  /** Cannibalize_Body() */
+  private cannibalizeBody(H: Human) {
+    const missing = getMissingLimbs(H);
+    let limbsToConsume = ["r_arm", "l_arm", "r_leg", "l_leg"].filter((l) => !missing.includes(l));
+    if (!limbsToConsume.length) {
+      H.losebreath++;
+      return;
+    }
+    // Legs go before arms
+    if (getNumLegs(H, false)) limbsToConsume = limbsToConsume.filter((l) => l !== "r_arm" && l !== "l_arm");
+    const consumedLimb = H.getBodypart(pick(limbsToConsume));
+    if (!consumedLimb) return;
+    consumedLimb.dropLimb();
+    H.toChat(`<span class='userdanger'>Your ${e(consumedLimb.name)} is drawn back into your body, unable to maintain its shape!</span>`);
+    consumedLimb.qdel();
+    H.bloodVolume += 20;
   }
-  return s;
 }
-const occupied = (h: Human) => !!h.client || [...world.players].some((p) => p.mob === h);
+registerSpecies("/datum/species/jelly", JellySpecies);
 
-/** can_swap() */
-export function canSwap(owner: Human, dupe: Human) {
-  const pool = poolOf(owner);
-  if (dupe.destroyed || dupe.speciesId !== "slime") {
-    pool.delete(dupe);
-    return false;
+// ---- slimepeople: able to split like slimes, retaining a single mind that can swap between bodies at will, even after death ----
+/** /datum/action/innate/split_body */
+class SplitBodyAction extends InnateAction {
+  override name = "Split Body";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "slimesplit";
+  override iconIcon = SLIME_ICONS;
+  override backgroundIconState = "bg_alien";
+  override isAvailable(): boolean {
+    if (!super.isAvailable()) return false;
+    return (this.owner as Human).bloodVolume >= BLOOD_VOLUME_SLIME_SPLIT;
   }
-  if (dupe.stat !== Stat.Conscious) return false;
-  if (occupied(dupe)) return false;
-  return pool.has(dupe);
-}
-/** swap_to_dupe() */
-export function swapToDupe(from: Human, dupe: Human) {
-  if (!canSwap(from, dupe)) return;
-  if (from.stat === Stat.Conscious) from.visibleMessage(`<span class='notice'>${e(from.name)} stops moving and starts staring vacantly into space.</span>`, "<span class='notice'>You stop moving this body...</span>");
-  else from.toChat("<span class='notice'>You abandon this body...</span>");
-  moveMind(from, dupe);
-  dupe.visibleMessage(`<span class='notice'>${e(dupe.name)} blinks and looks around.</span>`, "<span class='notice'>...and move this one instead.</span>");
-}
-
-/** make_dupe(): a new body steps out, and you go with it */
-export function makeDupe(h: Human): Human {
-  const spare = world.spawn<Human>("/mob/living/carbon/human", h.getTurf());
-  spare.underwear = "Nude";
-  // transfer_identity()
-  spare.realName = spare.name = h.realName;
-  spare.gender = h.gender;
-  spare.age = h.age;
-  spare.skinTone = h.skinTone;
-  spare.hairStyle = h.hairStyle;
-  spare.hairColor = h.hairColor;
-  spare.facialHairStyle = h.facialHairStyle;
-  spare.facialHairColor = h.facialHairColor;
-  spare.eyeColor = h.eyeColor;
-  spare.features = { ...h.features };
-  const from = getDNA(h);
-  const to = getDNA(spare);
-  to.uniIdentity = from.uniIdentity;
-  to.mutationIndex = new Map(from.mutationIndex);
-  spare.setSpecies("slime");
-  spare.mutantColor = "#" + pick(["FFFFFF", "7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F"]);
-  spare.updateIcon();
-  spare.step(pick([1, 2, 4, 8]));
-  h.bloodVolume *= 0.45;
-  // Share the pool
-  const pool = poolOf(h);
-  pool.add(spare);
-  bodyPools.set(spare, pool);
-  moveMind(h, spare);
-  spare.visibleMessage(`<span class='warning'>${e(h.name)} distorts as a new body "steps out" of them.</span>`, "<span class='notice'>...and after a moment of disorentation, you're besides yourself!</span>");
-  log(LogCategory.Game, `${spare.ckey ?? "?"}/${spare.realName} split into a new slime body`);
-  return spare;
+  override activate() {
+    void this.split();
+  }
+  private async split() {
+    const H = this.owner as Human;
+    if (!isSlimeperson(H)) return;
+    H.visibleMessage(`<span class='notice'>${e(H.name)} gains a look of concentration while standing perfectly still.</span>`, "<span class='notice'>You focus intently on moving your body while standing perfectly still...</span>");
+    H.notransform = true;
+    if (await H.doAfter(60, H, { needHands: false })) {
+      if (H.bloodVolume >= BLOOD_VOLUME_SLIME_SPLIT) this.makeDupe();
+      else H.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to split!</span>");
+    } else H.toChat("<span class='warning'>...but fail to stand perfectly still!</span>");
+    H.notransform = false;
+  }
+  /** make_dupe() */
+  makeDupe() {
+    const H = this.owner as Human;
+    const spare = world.spawn<Human>("/mob/living/carbon/human", H.loc);
+    spare.underwear = "Nude";
+    getDNA(H).transferIdentity(spare, true);
+    spare.features.mcolor = pick(["FFFFFF", "7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F"]);
+    spare.realName = getDNA(spare).realName;
+    spare.name = getDNA(spare).realName;
+    updateappearance(spare, true, true);
+    domutcheck(spare);
+    spare.step(pick([1, 2, 4, 8]));
+    H.bloodVolume *= 0.45;
+    H.notransform = false;
+    const originDatum = H.species as SlimeSpecies;
+    if (!originDatum.bodies.includes(spare)) originDatum.bodies.push(spare);
+    (spare.species as SlimeSpecies).bodies = originDatum.bodies;
+    world.events.emit("transferTraitDatums", H, spare);
+    mindOf(H).transferTo(spare);
+    spare.visibleMessage(`<span class='warning'>${e(H.name)} distorts as a new body "steps out" of ${pThem(H)}.</span>`, "<span class='notice'>...and after a moment of disorentation, you're besides yourself!</span>");
+  }
 }
 
-async function splitBody(h: Human) {
-  if (h.speciesId !== "slime") return;
-  if (h.bloodVolume < BLOOD_VOLUME_SLIME_SPLIT) return h.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to split!</span>");
-  h.visibleMessage(`<span class='notice'>${e(h.name)} gains a look of concentration while standing perfectly still.</span>`, "<span class='notice'>You focus intently on moving your body while standing perfectly still...</span>");
-  if (await h.doAfter(60, h, { needHands: false })) {
-    if (h.bloodVolume >= BLOOD_VOLUME_SLIME_SPLIT) makeDupe(h);
-    else h.toChat("<span class='warning'>...but there is not enough of you to go around! You must attain more mass to split!</span>");
-  } else h.toChat("<span class='warning'>...but fail to stand perfectly still!</span>");
-}
-
-/** The swap body menu: every body in the pool, its state and whether you can hop into it */
-function openSwapMenu(h: Human) {
-  const options = [...poolOf(h)].filter((b) => !b.destroyed && b.speciesId === "slime").map((b) => {
-    const stat = b.stat === Stat.Conscious ? "Conscious" : b.stat === Stat.Dead ? "Dead" : "Unconscious";
-    const who = b === h ? "you" : occupied(b) ? "occupied" : canSwap(h, b) ? "available" : "unavailable";
-    return { id: String(b.id), name: `${b.name}: ${stat}, ${b.getTurf()?.area?.name ?? "somewhere"}, ${Math.round(b.bloodVolume)} jelly (${who})` };
-  });
-  h.client?.openWindow({ id: "picker:slimeswap", kind: "picker", title: "Swap Body", width: 400, height: 400, data: { ui: "slimeswap", action: "swap", arg: "ref", options } });
+/** /datum/action/innate/swap_body */
+export class SwapBodyAction extends InnateAction {
+  override name = "Swap Body";
+  override checkFlags = ActionCheck.None;
+  override buttonIconState = "slimeswap";
+  override iconIcon = SLIME_ICONS;
+  override backgroundIconState = "bg_alien";
+  override activate() {
+    const owner = this.owner;
+    if (!isSlimeperson(owner)) {
+      owner?.toChat("<span class='warning'>You are not a slimeperson.</span>");
+      this.remove(owner);
+    } else this.uiInteract(owner);
+  }
+  /** ui_interact(): the slime_swap_body window, with ui_data()'s bodies */
+  private uiInteract(user: Human) {
+    const SS = user.species as SlimeSpecies;
+    const options: { id: string; name: string }[] = [];
+    for (const body of [...SS.bodies]) {
+      if (body.destroyed || !isSlimeperson(body)) {
+        SS.bodies.splice(SS.bodies.indexOf(body), 1);
+        continue;
+      }
+      const stat = body.stat === Stat.Conscious ? "Conscious" : body.stat === Stat.Unconscious ? "Unconscious" : body.stat === Stat.Dead ? "Dead" : "error";
+      const occupied = body === user ? "owner" : mindOf(body).active ? "stranger" : "available";
+      const swappable = occupied === "available" && this.canSwap(body);
+      options.push({ id: String(body.id), name: `${body.name}: ${stat}, ${body.getTurf()?.area?.name ?? "somewhere"}, ${body.bloodVolume} jelly (${swappable ? "available" : occupied === "available" ? "unavailable" : occupied})` });
+    }
+    user.client?.openWindow({ id: "picker:slimeswap", kind: "picker", title: this.name, width: 400, height: 400, data: { ui: "slimeswap", action: "swap", arg: "ref", options } });
+  }
+  /** ui_act("swap") */
+  uiAct(params: Record<string, unknown>) {
+    const H = this.owner;
+    if (!isSlimeperson(H)) return;
+    if (!mindOf(H).active) return;
+    const SS = H.species as SlimeSpecies;
+    const selected = SS.bodies.find((b) => String(b.id) === String(params.ref));
+    if (!selected || !this.canSwap(selected)) return;
+    H.client?.closeWindow?.("picker:slimeswap");
+    this.swapToDupe(mindOf(H), selected);
+  }
+  /** can_swap() */
+  canSwap(dupe: Human): boolean {
+    const H = this.owner;
+    if (!isSlimeperson(H)) return false;
+    const SS = H.species as SlimeSpecies;
+    // Is there a body? Is it a slimeperson?
+    if (dupe.destroyed || !isSlimeperson(dupe)) {
+      const i = SS.bodies.indexOf(dupe);
+      if (i >= 0) SS.bodies.splice(i, 1);
+      return false;
+    }
+    // Is it alive? Is it awake?
+    if (dupe.stat === Stat.Dead || dupe.stat !== Stat.Conscious) return false;
+    // Is it unoccupied?
+    if (mindOf(dupe).active) return false;
+    // Do we actually own it?
+    return SS.bodies.includes(dupe);
+  }
+  /** swap_to_dupe() */
+  swapToDupe(M: Mind, dupe: Human) {
+    // sanity check
+    if (!this.canSwap(dupe)) return;
+    const current = M.current as Living;
+    if (current.stat === Stat.Conscious) current.visibleMessage(`<span class='notice'>${e(current.name)} stops moving and starts staring vacantly into space.</span>`, "<span class='notice'>You stop moving this body...</span>");
+    else current.toChat("<span class='notice'>You abandon this body...</span>");
+    world.events.emit("transferTraitDatums", current, dupe);
+    M.transferTo(dupe);
+    dupe.visibleMessage(`<span class='notice'>${e(dupe.name)} blinks and looks around.</span>`, "<span class='notice'>...and move this one instead.</span>");
+  }
 }
 registerUI("slimeswap", (p, action, params) => {
-  const h = p.mob;
-  if (action !== "swap" || !(h instanceof Human) || h.speciesId !== "slime") return;
-  const target = [...poolOf(h)].find((b) => String(b.id) === String(params.ref));
-  if (target && target !== h) swapToDupe(h, target);
+  const H = p.mob;
+  if (action !== "swap" || !isSlimeperson(H)) return;
+  (H.species as SlimeSpecies).swapBody?.uiAct(params);
 });
 
-// The buttons act for whoever has them: a body's buttons follow its mind into the next (transfer_actions)
-addSpecies(jelly({
-  id: "slime",
-  name: "Slimeperson",
-  ignoredBy: ["/mob/living/simple_animal/slime"],
-  fixedColor: "#00ffff",
-  hasHair: true,
-  sayMod: "says",
-  onGain: (h) => {
-    poolOf(h);
-    h.addAction({ id: "slime_split", name: "Split Body", icon: SLIME_ICONS, state: "slimesplit", bg: "bg_alien", use: (m) => void splitBody(m as Human) });
-    h.addAction({ id: "slime_swap", name: "Swap Body", icon: SLIME_ICONS, state: "slimeswap", bg: "bg_alien", use: (m) => openSwapMenu(m as Human) });
-  },
-  onLose: (h) => {
-    h.removeAction("slime_split");
-    h.removeAction("slime_swap");
-    // the other bodies keep their link
-    bodyPools.get(h)?.delete(h);
-    bodyPools.delete(h);
-    h.bloodVolume = Math.min(h.bloodVolume, BLOOD_VOLUME_NORMAL);
-  },
-  life: (h) => {
-    if (h.bloodVolume >= BLOOD_VOLUME_SLIME_SPLIT) {
-      if (prob(5)) h.toChat("<span class='notice'>You feel very bloated!</span>");
-    } else if (h.nutrition >= NUTRITION_LEVEL_WELL_FED) {
-      h.bloodVolume += 3;
-      h.nutrition -= 2.5;
+/** /datum/species/jelly/slime */
+export class SlimeSpecies extends JellySpecies {
+  slimeSplit: SplitBodyAction | null = null;
+  bodies: Human[] = [];
+  swapBody: SwapBodyAction | null = null;
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    this.slimeSplit?.remove(C);
+    this.swapBody?.remove(C);
+    // This means that the other bodies maintain a link, so if someone mindswapped into them, they'd still be shared.
+    const i = this.bodies.indexOf(C);
+    if (i >= 0) this.bodies.splice(i, 1);
+    this.bodies = [];
+    C.bloodVolume = Math.min(C.bloodVolume, BLOOD_VOLUME_NORMAL);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    this.slimeSplit = new SplitBodyAction();
+    this.slimeSplit.grant(C);
+    this.swapBody = new SwapBodyAction();
+    this.swapBody.grant(C);
+    if (!this.bodies.length) this.bodies = [C];
+    else if (!this.bodies.includes(C)) this.bodies.push(C);
+  }
+  override specDeath(_gibbed: boolean, H: Human) {
+    if (!this.slimeSplit || !this.swapBody) return;
+    if (!mindOf(H).active) return;
+    const availableBodies = this.bodies.filter((L) => L !== H && this.swapBody!.canSwap(L));
+    if (!availableBodies.length) return;
+    this.swapBody.swapToDupe(mindOf(H), pick(availableBodies));
+  }
+  /** If you're cloned you get your body pool back */
+  override copyPropertiesFrom(oldSpecies: Species) {
+    this.bodies = (oldSpecies as SlimeSpecies).bodies;
+  }
+  override specLife(H: Human) {
+    if (H.bloodVolume >= BLOOD_VOLUME_SLIME_SPLIT) {
+      if (prob(5)) H.toChat("<span class='notice'>You feel very bloated!</span>");
+    } else if (H.nutrition >= NUTRITION_LEVEL_WELL_FED) {
+      H.bloodVolume += 3;
+      H.adjustNutrition(-2.5);
     }
-  },
-  // spec_death(): hop to a spare body if there is one
-  onDeath: (h) => {
-    if (!occupied(h)) return;
-    const spare = [...poolOf(h)].filter((b) => b !== h && canSwap(h, b));
-    if (spare.length) swapToDupe(h, pick(spare));
-  },
-}));
+    super.specLife(H);
+  }
+}
+registerSpecies("/datum/species/jelly/slime", SlimeSpecies);
 
 // ---- stargazers ----
-interface SlimeLink {
-  owner: Human;
-  linked: Set<Living>;
-}
-const links = new WeakMap<Human, SlimeLink>();
-const memberOf = new WeakMap<Living, Set<SlimeLink>>();
-const blocksTelepathy = (m: Living) => m.hasTrait(Trait.Mindshield) || m.hasTrait("tinfoil" as Trait) || !!(m as Living & { antiMagicCheck?(a: boolean, b: boolean, c: boolean): unknown }).antiMagicCheck?.(false, false, true);
-
-/** link_mob() */
-export function linkMob(link: SlimeLink, m: Living) {
-  if (m.destroyed || m.stat === Stat.Dead || m.hasTrait(Trait.Mindshield) || blocksTelepathy(m) || link.linked.has(m)) return false;
-  link.linked.add(m);
-  let mine = memberOf.get(m);
-  if (!mine) memberOf.set(m, (mine = new Set()));
-  mine.add(link);
-  m.toChat(`<span class='notice'>You are now connected to ${e(link.owner.realName)}'s Slime Link.</span>`);
-  m.addAction({ id: `slimelink_${link.owner.id}`, name: "Slimelink", icon: SLIME_ICONS, state: "link_speech", bg: "bg_alien", use: () => {
-    m.client?.openWindow({ id: "textinput:slimelink", kind: "textinput", title: "Slime Telepathy", width: 340, height: 170, data: { ui: "slimelink", action: String(link.owner.id), arg: "text", prompt: "Message:", maxLength: 300 } });
-  } });
-  return true;
-}
-/** unlink_mob() */
-export function unlinkMob(link: SlimeLink, m: Living) {
-  if (!link.linked.delete(m)) return;
-  memberOf.get(m)?.delete(link);
-  m.removeAction(`slimelink_${link.owner.id}`);
-  m.toChat(`<span class='notice'>You are no longer connected to ${e(link.owner.realName)}'s Slime Link.</span>`);
-}
-/** linked_speech: everyone on the link hears it */
-export function slimeLinkSay(link: SlimeLink, speaker: Living, text: string) {
-  text = text.trim().slice(0, 300);
-  if (!text) return;
-  if (!link.linked.has(speaker)) return speaker.toChat("<span class='warning'>The link seems to have been severed...</span>");
-  if (speaker.destroyed || speaker.stat === Stat.Dead) return unlinkMob(link, speaker);
-  const msg = `<i><font color=#008CA2>[${e(link.owner.realName)}'s Slime Link] <b>${e(speaker.name)}:</b> ${e(text)}</font></i>`;
-  log(LogCategory.Say, `${speaker.ckey ?? "npc"}/${speaker.name} (slime link of ${link.owner.realName}): ${text}`);
-  for (const m of link.linked) m.toChat(msg);
-  for (const p of world.players) if (p.mob?.isType("/mob/dead/observer")) p.toChat(msg);
-}
-registerUI("slimelink", (p, action, params) => {
-  const m = p.mob;
-  if (!(m instanceof Living)) return;
-  const link = [...(memberOf.get(m) ?? [])].find((l) => String(l.owner.id) === action);
-  if (!link) return m.toChat("<span class='warning'>The link seems to have been severed...</span>");
-  slimeLinkSay(link, m, String(params.text ?? ""));
-});
-
-/** project_thought: a private message to someone you can see */
-const thoughtTargets = new WeakMap<Human, Living>();
-export function projectThought(h: Human, target: Living, text: string) {
-  text = text.trim().slice(0, 300);
-  if (!text || h.stat === Stat.Dead) return;
-  if (blocksTelepathy(target)) return h.toChat(`<span class='notice'>As you try to communicate with ${e(target.name)}, you're suddenly stopped by a vision of a massive tinfoil wall that streches beyond visible range. It seems you've been foiled.</span>`);
-  log(LogCategory.Say, `${h.ckey ?? "npc"}/${h.name} -> ${target.ckey ?? "npc"}/${target.name} (slime telepathy): ${text}`);
-  target.toChat(`<span class='notice'>You hear an alien voice in your head... </span><font color=#008CA2>${e(text)}</font>`);
-  h.toChat(`<span class='notice'>You telepathically said: "${e(text)}" to ${e(target.name)}</span>`);
-  for (const p of world.players) if (p.mob?.isType("/mob/dead/observer")) p.toChat(`<span class='name'>${e(h.name)}</span> <span class='alertalien'>Slime Telepathy --> </span> <span class='name'>${e(target.name)}</span> <span class='noticealien'>${e(text)}</span>`);
-}
-registerUI("slimethought", (p, action, params) => {
-  const h = p.mob;
-  if (!(h instanceof Human) || h.speciesId !== "stargazer") return;
-  if (action === "target") {
-    const t = world.mobsInView(h, 7).find((m) => String(m.id) === String(params.target));
-    if (!(t instanceof Living) || t === h) return;
-    thoughtTargets.set(h, t);
-    h.client?.openWindow({ id: "textinput:slimethought", kind: "textinput", title: "Telepathy", width: 340, height: 170, data: { ui: "slimethought", action: "send", arg: "text", prompt: "Message:", maxLength: 300 } });
-  } else if (action === "send") {
-    const t = thoughtTargets.get(h);
-    thoughtTargets.delete(h);
-    if (t) projectThought(h, t, String(params.text ?? ""));
+/** /datum/action/innate/linked_speech */
+class LinkedSpeechAction extends InnateAction {
+  override name = "Slimelink";
+  override desc = "Send a psychic message to everyone connected to your slime link.";
+  override buttonIconState = "link_speech";
+  override iconIcon = SLIME_ICONS;
+  override backgroundIconState = "bg_alien";
+  constructor(readonly species: StargazerSpecies) {
+    super();
   }
-});
-
-/** link_minds: an aggressive grab and six seconds */
-async function linkMinds(h: Human) {
-  const link = links.get(h);
-  const target = h.pulling;
-  if (!link || !(target instanceof Living) || h.grabState < GRAB_AGGRESSIVE) return h.toChat("<span class='warning'>You need to aggressively grab someone to link minds!</span>");
-  h.toChat(`<span class='notice'>You begin linking ${e(target.name)}'s mind to yours...</span>`);
-  target.toChat("<span class='warning'>You feel a foreign presence within your mind...</span>");
-  if (!(await h.doAfter(60, target))) return;
-  if (h.pulling !== target || h.grabState < GRAB_AGGRESSIVE) return;
-  if (linkMob(link, target)) h.toChat(`<span class='notice'>You connect ${e(target.name)}'s mind to your slime link!</span>`);
-  else h.toChat(`<span class='warning'>You can't seem to link ${e(target.name)}'s mind...</span>`);
+  override activate() {
+    void this.send();
+  }
+  private async send() {
+    const H = this.owner as Living;
+    if (!this.species || !this.species.linkedMobs.includes(H)) {
+      H.toChat("<span class='warning'>The link seems to have been severed...</span>");
+      this.remove(H);
+      return;
+    }
+    const message = sanitize(await prompts.text(H, "Slime Telepathy", "Message:", 1024));
+    if (!this.species || !this.species.linkedMobs.includes(H)) {
+      H.toChat("<span class='warning'>The link seems to have been severed...</span>");
+      this.remove(H);
+      return;
+    }
+    if (H.destroyed || H.stat === Stat.Dead) {
+      this.species.unlinkMob(H);
+      return;
+    }
+    if (message) this.species.linkedSay(H, message);
+  }
 }
 
-function dropLink(h: Human) {
-  const link = links.get(h);
-  if (!link) return;
-  for (const m of [...link.linked]) unlinkMob(link, m);
+/** /datum/action/innate/project_thought */
+class ProjectThoughtAction extends InnateAction {
+  override name = "Send Thought";
+  override desc = "Send a private psychic message to someone you can see.";
+  override buttonIconState = "send_mind";
+  override iconIcon = SLIME_ICONS;
+  override backgroundIconState = "bg_alien";
+  override activate() {
+    void this.send();
+  }
+  private async send() {
+    const H = this.owner as Human;
+    if (H.stat === Stat.Dead) return;
+    if (!(H.species instanceof StargazerSpecies)) return;
+    const options = world.oview(H, 7).filter((Ms): Ms is Living => Ms instanceof Living);
+    const choice = await prompts.choose(H, "Send thought to?", options.map((M) => M.name));
+    const M = options.find((x) => x.name === choice);
+    if (!M) return;
+    if (antiMagicCheck(M, false, false, true, 0)) {
+      H.toChat(`<span class='notice'>As you try to communicate with ${e(M.name)}, you're suddenly stopped by a vision of a massive tinfoil wall that streches beyond visible range. It seems you've been foiled.</span>`);
+      return;
+    }
+    const msg = sanitize(await prompts.text(H, "Telepathy", "Message:", 1024));
+    if (msg) projectThought(H, M, msg);
+  }
 }
-addSpecies(jelly({
-  id: "stargazer",
-  name: "Stargazer",
-  onGain: (h) => {
-    const link: SlimeLink = { owner: h, linked: new Set() };
-    links.set(h, link);
-    linkMob(link, h);
-    h.addAction({ id: "project_thought", name: "Send Thought", icon: SLIME_ICONS, state: "send_mind", bg: "bg_alien", use: () => {
-      if (h.stat === Stat.Dead) return;
-      const options = world.mobsInView(h, 7).filter((m) => m instanceof Living && m !== h).map((m) => ({ id: String(m.id), name: m.name }));
-      h.client?.openWindow({ id: "picker:slimethought", kind: "picker", title: "Send thought to?", width: 300, height: 300, data: { ui: "slimethought", action: "target", arg: "target", options } });
-    } });
-    h.addAction({ id: "link_minds", name: "Link Minds", icon: SLIME_ICONS, state: "mindlink", bg: "bg_alien", use: () => void linkMinds(h) });
-  },
-  onLose: (h) => {
-    dropLink(h);
-    links.delete(h);
-    h.removeAction("project_thought");
-    h.removeAction("link_minds");
-  },
-  onDeath: (h) => dropLink(h),
-}));
-export const slimeLinkOf = (h: Human) => links.get(h) ?? null;
+
+/** project_thought's message, once it's written */
+export function projectThought(H: Human, M: Living, msg: string) {
+  if (antiMagicCheck(M, false, false, true, 0)) {
+    H.toChat(`<span class='notice'>As you try to communicate with ${e(M.name)}, you're suddenly stopped by a vision of a massive tinfoil wall that streches beyond visible range. It seems you've been foiled.</span>`);
+    return;
+  }
+  log(LogCategory.Say, `${H.ckey ?? "npc"}/${H.name} -> ${M.ckey ?? "npc"}/${M.name} (slime telepathy): ${msg}`);
+  M.toChat(`<span class='notice'>You hear an alien voice in your head... </span><font color=#008CA2>${msg}</font>`);
+  H.toChat(`<span class='notice'>You telepathically said: "${msg}" to ${e(M.name)}</span>`);
+  for (const dead of deadMobList()) {
+    if (!dead.isType("/mob/dead/observer")) continue;
+    dead.toChat(`${followLink(H)} <span class='name'>${e(H.name)}</span> <span class='alertalien'>Slime Telepathy --> </span> ${followLink(M)} <span class='name'>${e(M.name)}</span> <span class='noticealien'>${msg}</span>`);
+  }
+}
+
+/** /datum/action/innate/link_minds */
+class LinkMindsAction extends InnateAction {
+  override name = "Link Minds";
+  override desc = "Link someone's mind to your Slime Link, allowing them to communicate telepathically with other linked minds.";
+  override buttonIconState = "mindlink";
+  override iconIcon = SLIME_ICONS;
+  override backgroundIconState = "bg_alien";
+  constructor(readonly species: StargazerSpecies) {
+    super();
+  }
+  override activate() {
+    void this.link();
+  }
+  private async link() {
+    const H = this.owner as Human;
+    if (!(H.species instanceof StargazerSpecies)) return;
+    if (!H.pulling || !(H.pulling instanceof Living) || H.grabState < GRAB_AGGRESSIVE) {
+      H.toChat("<span class='warning'>You need to aggressively grab someone to link minds!</span>");
+      return;
+    }
+    const target = H.pulling;
+    H.toChat(`<span class='notice'>You begin linking ${e(target.name)}'s mind to yours...</span>`);
+    target.toChat("<span class='warning'>You feel a foreign presence within your mind...</span>");
+    if (await H.doAfter(60, target)) {
+      if (H.pulling !== target || H.grabState < GRAB_AGGRESSIVE) return;
+      if (this.species.linkMob(target)) H.toChat(`<span class='notice'>You connect ${e(target.name)}'s mind to your slime link!</span>`);
+      else H.toChat(`<span class='warning'>You can't seem to link ${e(target.name)}'s mind...</span>`);
+    }
+  }
+}
+
+/** /datum/species/jelly/stargazer */
+export class StargazerSpecies extends JellySpecies {
+  projectThought: ProjectThoughtAction | null = null;
+  linkMinds: LinkMindsAction | null = null;
+  linkedMobs: (Living | null)[] = [];
+  linkedActions: (LinkedSpeechAction | null)[] = [];
+  slimelinkOwner: Human | null = null;
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    for (const M of [...this.linkedMobs]) if (M) this.unlinkMob(M);
+    this.projectThought?.remove(C);
+    this.linkMinds?.remove(C);
+  }
+  override specDeath(gibbed: boolean, H: Human) {
+    super.specDeath(gibbed, H);
+    for (const M of [...this.linkedMobs]) if (M) this.unlinkMob(M);
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    this.projectThought = new ProjectThoughtAction();
+    this.projectThought.grant(C);
+    this.linkMinds = new LinkMindsAction(this);
+    this.linkMinds.grant(C);
+    this.slimelinkOwner = C;
+    this.linkMob(C);
+  }
+  /** link_mob() */
+  linkMob(M: Living): boolean {
+    if (M.destroyed || M.stat === Stat.Dead) return false;
+    // mindshield implant, no dice
+    if (M.hasTrait(Trait.Mindshield)) return false;
+    if (antiMagicCheck(M, false, false, true, 0)) return false;
+    if (this.linkedMobs.includes(M)) return false;
+    this.linkedMobs.push(M);
+    M.toChat(`<span class='notice'>You are now connected to ${e(this.slimelinkOwner?.realName ?? "")}'s Slime Link.</span>`);
+    const action = new LinkedSpeechAction(this);
+    this.linkedActions.push(action);
+    action.grant(M);
+    return true;
+  }
+  /** unlink_mob() */
+  unlinkMob(M: Living) {
+    const linkId = this.linkedMobs.indexOf(M);
+    if (linkId < 0) return;
+    this.linkedActions[linkId]?.remove(M);
+    M.toChat(`<span class='notice'>You are no longer connected to ${e(this.slimelinkOwner?.realName ?? "")}'s Slime Link.</span>`);
+    this.linkedMobs[linkId] = null;
+    this.linkedActions[linkId] = null;
+  }
+  /** The linked_speech message, once it's written */
+  linkedSay(H: Living, message: string) {
+    const msg = `<i><font color=#008CA2>[${e(this.slimelinkOwner?.realName ?? "")}'s Slime Link] <b>${e(H.name)}:</b> ${message}</font></i>`;
+    log(LogCategory.Say, `${H.ckey ?? "npc"}/${H.name} (slime link of ${this.slimelinkOwner?.realName}): ${message}`);
+    for (const M of [...this.linkedMobs]) {
+      if (!M) continue;
+      if (M.destroyed || M.stat === Stat.Dead) {
+        this.unlinkMob(M);
+        continue;
+      }
+      M.toChat(msg);
+    }
+    for (const M of deadMobList()) M.toChat(`${followLink(H)} ${msg}`);
+  }
+}
+registerSpecies("/datum/species/jelly/stargazer", StargazerSpecies);
+

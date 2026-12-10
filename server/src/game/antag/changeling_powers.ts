@@ -8,12 +8,12 @@ import type { Atom } from "../../engine/atom";
 import type { Mob, MobAction } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
-import { resolvedVars } from "../../engine/typetree";
+
 import { dirTo } from "@vmstation/shared";
 import { Carbon, Human } from "../mobs/human";
 import { Living, GRAB_AGGRESSIVE, GRAB_NECK } from "../mobs/living";
 import { getMissingLimbs, regenerateLimbs, takeOverallDamage } from "../mobs/bodyparts";
-import { Brain, ORGAN_VITAL, getOrgan, getOrganByType, getOrgansZone, regenerateOrgans } from "../medical/organs";
+import { Brain, ORGAN_VITAL, getOrgan, getOrganByType, getOrgansZone } from "../medical/organs";
 import { adjustEarDamage } from "../medical/internal_organs/ears";
 import { Eyes } from "../medical/internal_organs/eyes";
 import { getDNA, hasDNA } from "../genetics/dna";
@@ -27,7 +27,7 @@ import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { pickWeight, rand } from "../util";
 import type { Headslug } from "../mobs/animals/headslug";
-import { Changeling, ChangelingProfile, LING_ABSORB_RECENT_SPEECH, LING_FAKEDEATH_TIME, LingHive, changelingTransform, drainBody, isChangelingForm, lingOf, lingcheck, registerChangelingPower } from "./changeling";
+import { Changeling, ChangelingProfile, LING_ABSORB_RECENT_SPEECH, LING_FAKEDEATH_TIME, LingHive, changelingTransform, isChangelingForm, lingOf, lingcheck, registerChangelingPower } from "./changeling";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
@@ -238,7 +238,7 @@ class AbsorbDna extends ChangelingPower {
     changeling.canRespec = true;
     log(LogCategory.Attack, `${user.ckey}/${user.name} absorbed ${target.ckey ?? "npc"}/${target.realName}`);
     target.death(false);
-    drainBody(target);
+    target.drain();
     return true;
   }
 
@@ -573,7 +573,7 @@ export class RevivingStasis extends ChangelingPower {
       user.emote("scream");
       regenerateLimbs(user, false, ["head"]);
     }
-    if (user instanceof Human) regenerateOrgans(user);
+    if (user instanceof Carbon) user.regenerateOrgans();
   }
 
   private readyToRegenerate(user: Mob): void {
@@ -1138,14 +1138,12 @@ class Regenerate extends ChangelingPower {
         regenerateLimbs(user, true);
       }
       if (!getOrganByType(user, "/obj/item/organ/brain")) {
-        const speciesPath = user instanceof Human ? user.speciesPath() : null;
-        const mutantBrain = speciesPath ? resolvedVars(speciesPath).mutantBrain : null;
-        const B = world.spawn<Brain>(typeof mutantBrain === "string" ? mutantBrain : "/obj/item/organ/brain", user.getTurf());
+        const B = world.spawn<Brain>(user instanceof Human ? user.species.mutantBrain : "/obj/item/organ/brain", user.getTurf());
         B.organFlags &= ~ORGAN_VITAL;
         B.decoyOverride = true;
         B.insert(user);
       }
-      if (user instanceof Human) regenerateOrgans(user);
+      if (user instanceof Carbon) user.regenerateOrgans();
     }
     if (user instanceof Human) {
       user.restoreBlood();

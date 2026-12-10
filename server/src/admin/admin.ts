@@ -37,8 +37,13 @@ import { toggleOocVerb, toggleDoocVerb } from "../game/client_verbs";
 import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
 import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
-import { allSpecies, MUTANT_PARTS, partOptions } from "../game/mobs/species";
-const ALL_PARTS = [...new Set(Object.values(MUTANT_PARTS).flatMap((x) => Object.keys(x)))];
+import { allSpecies, featureAccessoryKind } from "../game/mobs/species";
+/** The dna.features chosen from sprite accessories (the preferences' features list, less the colours) */
+const ALL_PARTS = ["tail_lizard", "tail_human", "snout", "horns", "ears", "wings", "frills", "spines", "body_markings", "legs", "moth_wings", "moth_markings"];
+const partOptions = (part: string) => {
+  const kind = featureAccessoryKind(part);
+  return kind ? accessories(kind) : [];
+};
 import { ChatType } from "@vmstation/shared";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { prompts } from "../game/input";
@@ -49,7 +54,7 @@ import { messageAdmins } from "../game/announce";
 import { printCommandReport } from "../game/machinery/comms";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
-const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor", "mutantColor"] as const;
+const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor"] as const;
 function openAppearanceEditor(admin: Player, h: Human) {
   admin.openWindow({
     id: `admin:appearance:${h.id}`,
@@ -59,7 +64,7 @@ function openAppearanceEditor(admin: Player, h: Human) {
     height: 560,
     data: {
       id: h.id,
-      current: { ...Object.fromEntries(APPEARANCE_KEYS.map((k) => [k, (h as any)[k]])), features: h.features },
+      current: { ...Object.fromEntries(APPEARANCE_KEYS.map((k) => [k, (h as any)[k]])), mutantColor: `#${h.features.mcolor}`, features: h.features },
       species: allSpecies().map((s) => ({ id: s.id, name: s.name })),
       skinTones: Object.keys(SKIN_TONES),
       hair: ["Bald", ...accessories("hair").map((a) => a.name)],
@@ -83,10 +88,12 @@ function applyAppearance(admin: Player, h: Human, v: Record<string, unknown>) {
   if (hair && (hair === "Bald" || accessories("hair").some((a) => a.name === hair))) h.hairStyle = hair;
   const fh = str("facialHairStyle");
   if (fh && (fh === "Shaved" || accessories("facial_hair").some((a) => a.name === fh))) h.facialHairStyle = fh;
-  for (const k of ["hairColor", "facialHairColor", "eyeColor", "mutantColor"] as const) {
+  for (const k of ["hairColor", "facialHairColor", "eyeColor"] as const) {
     const c = color(k);
     if (c) h[k] = c;
   }
+  const mcolor = color("mutantColor");
+  if (mcolor) h.features.mcolor = mcolor.slice(1);
   if (v.features && typeof v.features === "object") {
     for (const [part, val] of Object.entries(v.features as Record<string, unknown>)) {
       if (ALL_PARTS.includes(part) && typeof val === "string" && partOptions(part).some((o) => o.name === val)) h.features[part] = val;

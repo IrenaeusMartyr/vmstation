@@ -266,7 +266,7 @@ class HealGland extends Gland {
     implant.forceMove(o.getTurf());
   }
   speciesOrgan(o: Human, varName: string, fallback: string): string {
-    const v = resolvedVars(o.speciesPath() ?? "/datum/species")[varName];
+    const v = (o.species as unknown as Record<string, unknown>)[varName];
     const p = typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null;
     return p && typeExists(p) ? p : fallback;
   }

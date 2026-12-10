@@ -6,7 +6,6 @@ import { registerType } from "../../../engine/registry";
 import { Carbon, Human } from "../../mobs/human";
 import { Organ, ORGAN_FAILING, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY, getOrgan } from "../organs";
 import { prob } from "../../util";
-import { MUTANT_PARTS } from "../../mobs/species";
 
 export class Ears extends Organ {
   override type = "/obj/item/organ/ears";
@@ -63,7 +62,7 @@ export class CatEars extends Ears {
   override onInsert(H: Carbon) {
     if (!(H instanceof Human)) return;
     this.color = H.hairColor;
-    (H.mutantBodyparts ??= new Set(Object.keys(MUTANT_PARTS[H.species.id] ?? {}))).add("ears");
+    if (!H.species.mutantBodyparts.includes("ears")) H.species.mutantBodyparts.push("ears");
     H.features.ears = "Cat";
     H.updateIcon();
   }
@@ -71,7 +70,7 @@ export class CatEars extends Ears {
     if (!(H instanceof Human)) return;
     this.color = H.hairColor;
     H.features.ears = "None";
-    (H.mutantBodyparts ??= new Set(Object.keys(MUTANT_PARTS[H.species.id] ?? {}))).delete("ears");
+    H.species.mutantBodyparts = H.species.mutantBodyparts.filter((p) => p !== "ears");
     H.updateIcon();
   }
 }

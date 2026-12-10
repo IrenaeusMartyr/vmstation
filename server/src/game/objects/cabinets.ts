@@ -2,6 +2,7 @@
 // The extinguisher cabinet opens and closes and holds one extinguisher; the fire axe cabinet keeps its axe behind
 // glass that can be smashed, repaired or re-glazed, and its lock is toggled with a multitool or by the AI; the tank
 // dispenser holds up to ten oxygen and ten plasma tanks; the dresser changes your underwear.
+import { SpeciesTrait } from "../mobs/species_defines";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { type Mob } from "../../engine/mob";
@@ -426,7 +427,7 @@ export class Dresser extends Structure {
     return true;
   }
   private async change(H: Human) {
-    if (H.species.noUnderwear) {
+    if (H.species.has(SpeciesTrait.NoUnderwear)) {
       H.toChat("<span class='warning'>You are not capable of wearing underwear.</span>");
       return;
     }

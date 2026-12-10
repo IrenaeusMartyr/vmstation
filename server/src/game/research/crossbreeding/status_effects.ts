@@ -52,12 +52,12 @@ defineStatus({
   apply: (s) => {
     s.data.originalcolor = s.owner.color;
     s.owner.color = "#3070CC";
-    if (s.owner instanceof Human) s.owner.damageResistance += 10;
+    if (s.owner instanceof Human) s.owner.physiology.damageResistance += 10;
     s.owner.visibleMessage(`<span class='warning'>${e(s.owner.name)} is suddenly covered in a strange, blue-ish gel!</span>`, "<span class='notice'>You are covered in a thick, rubbery gel.</span>");
   },
   remove: (s) => {
     s.owner.color = s.data.originalcolor as string | null;
-    if (s.owner instanceof Human) s.owner.damageResistance -= 10;
+    if (s.owner instanceof Human) s.owner.physiology.damageResistance -= 10;
     s.owner.visibleMessage(`<span class='warning'>${e(s.owner.name)}'s gel coating liquefies and dissolves away.</span>`, "<span class='notice'>Your gel second-skin dissolves!</span>");
   },
 });
@@ -240,10 +240,10 @@ defineStatus({
   statusType: "replace",
   duration: 100,
   apply: (s) => {
-    if (s.owner instanceof Human) s.owner.bruteMod *= 0.9;
+    if (s.owner instanceof Human) s.owner.physiology.bruteMod *= 0.9;
   },
   remove: (s) => {
-    if (s.owner instanceof Human) s.owner.bruteMod /= 0.9;
+    if (s.owner instanceof Human) s.owner.physiology.bruteMod /= 0.9;
   },
 });
 
@@ -253,13 +253,13 @@ defineStatus({
   duration: 300,
   apply: (s) => {
     if (s.owner instanceof Human) {
-      s.data.originalCoeff = s.owner.siemensMod;
-      s.owner.siemensMod = 0;
+      s.data.originalCoeff = s.owner.physiology.siemensCoeff;
+      s.owner.physiology.siemensCoeff = 0;
     }
   },
   remove: (s) => {
     // The coefficient it put back is whatever it was when the cookie was eaten
-    if (s.owner instanceof Human) s.owner.siemensMod = s.data.originalCoeff as number;
+    if (s.owner instanceof Human) s.owner.physiology.siemensCoeff = s.data.originalCoeff as number;
   },
 });
 
@@ -365,10 +365,10 @@ defineStatus({
   statusType: "replace",
   duration: 100,
   apply: (s) => {
-    if (s.owner instanceof Human) s.owner.burnMod *= 0.9;
+    if (s.owner instanceof Human) s.owner.physiology.burnMod *= 0.9;
   },
   remove: (s) => {
-    if (s.owner instanceof Human) s.owner.burnMod /= 0.9;
+    if (s.owner instanceof Human) s.owner.physiology.burnMod /= 0.9;
   },
 });
 

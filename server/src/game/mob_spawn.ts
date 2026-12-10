@@ -21,8 +21,6 @@ import { log, LogCategory } from "../log";
 import { registerUI } from "./ui";
 
 const e = escapeHtml;
-/** Species ids that the port names differently from the original */
-const SPECIES_ALIASES: Record<string, string> = { ashlizard: "ashwalker" };
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
 // Anything can ask for a species change by event (lichdom, golem shells...)
@@ -175,10 +173,7 @@ export class MobSpawn extends Obj {
     if (!(m instanceof Human)) return;
     const v = resolvedVars(this.type) as Record<string, unknown>;
     const species = pathOf(this.mobSpecies);
-    if (species) {
-      const id = (resolvedVars(species) as { id?: string }).id;
-      if (id) m.setSpecies(SPECIES_ALIASES[id] ?? id);
-    }
+    if (species) m.setSpecies(species);
     m.underwear = m.undershirt = m.socks = "Nude";
     // Hair and skin: the mapper's, or random
     m.hairStyle = this.hairStyle ?? randomHairStyle(m.gender);
@@ -199,7 +194,8 @@ export class MobSpawn extends Obj {
       }
       m.equipToSlot(world.spawn(p, m), slot, true);
     }
-    if (v.husk) m.husked = true;
+    if (v.husk) m.drain();
+    else m.cureHusk();
     // Corpse PDAs stay out of the messenger list, and suit sensors off so the crew monitor doesn't find ruins
     if (this.disablePda) for (const pda of m.allItems().filter((i) => i.isType("/obj/item/pda"))) (pda as Item & { hidden?: boolean }).hidden = true;
     if (this.disableSensors && m.slots.w_uniform) (m.slots.w_uniform as Item & { sensorMode?: number }).sensorMode = 0;

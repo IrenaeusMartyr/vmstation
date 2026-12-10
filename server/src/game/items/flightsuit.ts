@@ -43,6 +43,7 @@ export class FlightPack extends Item {
   powersettingHigh = 3;
   overrideSafe = false;
   boost = false;
+  boostSpeed = 2;
   boostMaxcharge = 30;
   boostCharge = 30;
   boostPower = 50;
@@ -544,11 +545,6 @@ export const SSflightpacks = Master.add(new FlightpackSubsystem());
 // Flying over lava and chasms is fine
 world.events.on("chasmFall", (m: Mob, out: { saved: boolean }) => {
   if (m.movementType & MovementType.Flying) out.saved = true;
-});
-// Flying is also quicker than walking in the suit
-world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
-  const pack = h.slots.back;
-  if (pack instanceof FlightPack && pack.boost) out.delay -= 1;
 });
 
 // ---- the shoes ----

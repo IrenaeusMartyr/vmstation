@@ -10,7 +10,7 @@ test("hardsuit jetpacks", async () => {
   await bootGame();
   const here = world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density) as any;
   const h = world.spawn<any>("/mob/living/carbon/human", here);
-  h.client = new Proxy({}, { get: () => () => {} });
+  h.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
 
   // The blood-red hardsuit comes with one built in
   const suit = world.spawn<any>("/obj/item/clothing/suit/space/hardsuit/shielded/syndi", here);

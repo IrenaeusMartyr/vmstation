@@ -21,7 +21,8 @@ import { defineStatus } from "../status_effects";
 import { addMoodEvent } from "../mood";
 import { prompts } from "../input";
 import { ItemAction } from "../action";
-import { Human, speciesPath } from "../mobs/human";
+import { Human } from "../mobs/human";
+import { speciesTypeOf } from "../mobs/species";
 import { fullyReplaceCharacterName, MAX_NAME_LEN } from "../mobs/naming";
 
 const e = escapeHtml;
@@ -515,9 +516,8 @@ world.events.on("mobSay", (M: Mob) => {
 
 /** The skeleton species and the ones the doot can't make lose the will to live: is_species() is an istype check */
 function speciesIs(H: Human, id: string) {
-  const have = speciesPath(H.speciesId);
-  const want = speciesPath(id);
-  return !!have && !!want && (have === want || have.startsWith(`${want}/`));
+  const want = speciesTypeOf(id);
+  return !!want && H.species.isType(want);
 }
 const BONELESS = ["skeleton", "golem", "android", "jelly"];
 

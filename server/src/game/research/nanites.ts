@@ -126,7 +126,14 @@ const B: Record<string, Behaviour> = {
     },
   },
   // ---- buffing ----
-  nervous: { enable: (p) => void (p.host!.stunMod *= 0.5), disable: (p) => void (p.host!.stunMod *= 2) },
+  nervous: {
+    enable: (p) => {
+      if (p.host instanceof Human) p.host.physiology.stunMod *= 0.5;
+    },
+    disable: (p) => {
+      if (p.host instanceof Human) p.host.physiology.stunMod *= 2;
+    },
+  },
   "triggered/adrenaline": {
     trigger: (p) => {
       const h = p.host!;

@@ -2,771 +2,1109 @@
 // modules/ruins/lavaland_ruin_code.dm and the golem spawners in game/objects/structures/ghost_role_spawners.dm.
 // Animated beings of stone (and gold, glass, sand, wood, cloth, cardboard...): slow, armoured, no clothes, no
 // breathing, and each mineral has a trick of its own.
+import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { globalProc } from "../../engine/datum";
+import { Stat, Intent, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
-import { Trait } from "../../engine/traits";
+import { ON_FIRE } from "../../engine/obj";
+import type { Turf } from "../../engine/turf";
+import { distance } from "../../engine/movable";
+import { Trait, SPECIES_TRAIT } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { initial, isSubtype, subtypesOf } from "../../engine/typetree";
 import { Human, type SlotName } from "./human";
 import { Living } from "./living";
-import { speciesBase, addSpecies, type Species } from "./species";
+import { Species, registerSpecies, holidayHooks, NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_STARVING, NUTRITION_LEVEL_ALMOST_FULL } from "./species";
+import { BulletAct } from "./species_defines";
+import { MobLayer, overlayLayer } from "./mob_layers";
+import { BODYPART_ORGANIC, healOverallDamage, takeOverallDamage, healBodypartDamage, type Bodypart } from "./bodyparts";
+import { roman } from "./names";
 import { MobSpawn, registerSpawner, unregisterSpawner } from "../mob_spawn";
-import { notifyGhosts } from "./observer";
+import { notifyGhosts, grabGhost } from "./observer";
 import { Structure } from "../objects/structures";
-import { Stack } from "../items/items";
+import type { Stack } from "../items/items";
 import type { Projectile } from "../combat/weapons";
+import type { Reagent } from "../reagents/reagent";
+import type { SpeechArgs } from "../speech";
 import { explosion } from "../explosion";
 import { addMoodEvent } from "../mood";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
-import { pick, prob, rand } from "../util";
+import { EffectSystem } from "../effects/effects";
+import { InnateAction, ActionCheck } from "../action";
+import { radiationPulse } from "../radiation";
+import { getLumcount } from "../lighting";
+import { playSoundLocal } from "../hallucination";
+import { isHellbound } from "../antag/devil";
+import { clamp, pick, prob, pTheir, pThem, rand } from "../util";
+import { fullyReplaceCharacterName } from "./naming";
 import { registerUI } from "../ui";
-import { createSpell, addSpell, removeSpell } from "../spells/spell";
+import { createSpell, addSpell, removeSpell, type Spell } from "../spells/spell";
 
 const e = escapeHtml;
-const GOLEM_TRAITS = [Trait.ResistHeat, Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.NoFire, Trait.ChunkyFingers, Trait.RadImmune, Trait.ShockImmune];
-/** Golems that can burn: no RESISTHEAT and no NOFIRE */
-const FLAMMABLE_TRAITS = [Trait.NoBreath, Trait.ResistCold, Trait.ResistHighPressure, Trait.ResistLowPressure, Trait.ChunkyFingers, Trait.RadImmune, Trait.ShockImmune];
-const NO_EQUIP: SlotName[] = ["wear_mask", "wear_suit", "gloves", "shoes", "w_uniform", "s_store"];
 
-interface GolemInfo {
-  prefix: string;
+/** SPAN_CLOWN */
+const SPAN_CLOWN = "clown";
+/** SPAN_ROBOT */
+const SPAN_ROBOT = "robot";
+/** VENTCRAWLER_NUDE */
+const VENTCRAWLER_NUDE = 1;
+/** REAGENTS_METABOLISM */
+const REAGENTS_METABOLISM = 0.4;
+/** INVISIBILITY_MAXIMUM: the maximum allowed for "real" objects */
+const INVISIBILITY_MAXIMUM = 100;
+/** MOB_UNDEAD */
+const MOB_UNDEAD = "undead";
+/** FIRE_LAYER + 0.5: the bone golem's bad time eyes */
+const BADTIME_LAYER = overlayLayer(MobLayer.Fire + 0.5);
+
+/** is_servant_of_ratvar() */
+function isServantOfRatvar(M: Mob): boolean {
+  const out = { servant: false };
+  world.events.emit("isServantOfRatvar", M, out);
+  return out.servant;
+}
+
+/** equip_to_slot_or_del() of a new item */
+function equipNewOrDel(C: Human, path: string, slot: SlotName) {
+  const I = world.spawn<Item>(path, C.getTurf());
+  if (!C.equipToSlot(I, slot)) I.qdel();
+}
+
+/** for(var/obj/item/W in H) H.dropItemToGround(W): what they carry, not what they're made of */
+function dropCarried(H: Human) {
+  for (const W of [...H.contents]) if (W instanceof Item && !W.isType("/obj/item/organ") && !W.isType("/obj/item/bodypart")) H.dropItemToGround(W);
+}
+
+// ---- species_types/golems.dm ----
+/** /datum/species/golem: animated beings of stone. They have increased defenses, and do not need to breathe. They're also slow as fuuuck */
+export class GolemSpecies extends Species {
   infoText: string;
+  /** If false, the golem subtype can't be made through golem mutation toxin */
+  randomEligible: boolean;
+  prefix: string;
   specialNames: string[] | null;
   humanSurnameChance: number;
   specialNameChance: number;
-  randomEligible: boolean;
-  nameFn?: () => string;
-}
-/** Golem species ids, with their flavour */
-export const GOLEMS = new Map<string, GolemInfo>();
-export const isGolem = (m: Atom | null | undefined): m is Human => m instanceof Human && GOLEMS.has(m.speciesId);
+  /** dobby is a free golem */
+  owner: Living | null = null;
 
-function golem(id: string, info: Partial<GolemInfo> & { prefix: string; infoText: string }, over: Partial<Species> & { name: string }) {
-  GOLEMS.set(id, { specialNames: null, humanSurnameChance: 3, specialNameChance: 5, randomEligible: true, ...info });
-  const s = speciesBase({
-    id,
-    limbsId: "golem",
-    greyscale: true,
-    sexes: true,
-    hasHair: false,
-    speedMod: 2,
-    armor: 55,
-    punchDamageLow: 5,
-    punchDamageHigh: 14,
-    punchStunThreshold: 11,
-    noUniformNeeded: true,
-    traits: GOLEM_TRAITS,
-    canWear: (slot) => !NO_EQUIP.includes(slot),
-    randomName: () => golemName(id),
-    ...over,
-  });
-  addSpecies(s);
-  return s;
-}
-/** random_name(): Prefix + a golem surname, now and then a human or special one */
-export function golemName(id: string) {
-  const g = GOLEMS.get(id);
-  if (!g) return "Golem";
-  if (g.nameFn) return g.nameFn();
-  let surname = pick(namesFile("golem"));
-  if (prob(g.humanSurnameChance)) surname = pick(namesFile("last"));
-  else if (g.specialNames?.length && prob(g.specialNameChance)) surname = pick(g.specialNames);
-  return `${g.prefix} ${surname}`;
-}
-
-// ---- per-golem state that the species definitions need ----
-const cooldown = (h: Human, key: string, ms: number) => {
-  const k = `${key}`;
-  const map = (cooldowns.get(h) ?? new Map<string, number>()) as Map<string, number>;
-  cooldowns.set(h, map);
-  if ((map.get(k) ?? 0) > Date.now()) return false;
-  map.set(k, Date.now() + ms);
-  return true;
-};
-const cooldowns = new WeakMap<Human, Map<string, number>>();
-const randomTeleport = (h: Human, range: number) => {
-  const t = h.getTurf();
-  if (t) doTeleport(h, t, { precision: range, asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
-};
-const golemAction = (h: Human, id: string, name: string, icon: string, state: string, use: () => void) => h.addAction({ id, name, icon, state, use });
-
-// ---- the golems ----
-golem("iron golem", { prefix: "Iron", specialNames: ["Tarkus"], infoText: "As an <span class='danger'>Iron Golem</span>, you don't have any special traits." }, { name: "Golem", fixedColor: "#aaaaaa" });
-
-golem("random golem", { prefix: "Random", randomEligible: false, infoText: "" }, {
-  name: "Random Golem",
-  onGain: (h) => {
-    const options = [...GOLEMS].filter(([id, g]) => g.randomEligible && id !== "random golem");
-    const [id, g] = pick(options);
-    h.setSpecies(id);
-    h.toChat(g.infoText);
-  },
-});
-
-golem("adamantine golem", { prefix: "Adamantine", infoText: "As an <span class='danger'>Adamantine Golem</span>, you possess special vocal cords allowing you to \"resonate\" messages to all golems. Your unique mineral makeup makes you immune to most types of magic." }, {
-  name: "Adamantine Golem",
-  fixedColor: "#44eedd",
-  traits: [...GOLEM_TRAITS, Trait.AntiMagic],
-  // Resonating is the adamantine vocal cords' (medical/internal_organs/vocal_cords.ts), an organ of the species
-});
-
-golem("plasma golem", { prefix: "Plasma", specialNames: ["Flood", "Fire", "Bar", "Man"], infoText: "As a <span class='danger'>Plasma Golem</span>, you burn easily. Be careful, if you get hot enough while burning, you'll blow up!" }, {
-  name: "Plasma Golem",
-  fixedColor: "#aa33dd",
-  traits: FLAMMABLE_TRAITS,
-  onGain: (h) => golemAction(h, "golem_ignite", "Ignite", "icons/mob/actions/actions_spells", "sacredflame", () => {
-    h.toChat(h.fireStacks ? "<span class='notice'>You ignite yourself!</span>" : "<span class='warning'>You try to ignite yourself, but fail!</span>");
-    h.igniteMob();
-  }),
-  onLose: (h) => h.removeAction("golem_ignite"),
-  life: (h) => {
-    const hot = h.bodytemperature > 750 && h.onFire;
-    if (hot && !warned.has(h)) {
-      warned.add(h);
-      h.toChat("<span class='userdanger'>You feel like you could blow up at any moment!</span>");
-    } else if (!hot && warned.has(h)) {
-      warned.delete(h);
-      h.toChat("<span class='notice'>You feel more stable.</span>");
-    }
-    if (h.bodytemperature > 850 && h.onFire && prob(25)) {
-      const t = h.getTurf();
-      if (t) explosion(t, 1, 2, 4, 5);
-      if (!h.destroyed) h.gib();
-      return;
-    }
-    if (h.fireStacks < 2) h.adjustFireStacks(1); // Flammable
-  },
-});
-const warned = new WeakSet<Human>();
-
-golem("diamond golem", { prefix: "Diamond", specialNames: ["Back", "Grill"], infoText: "As a <span class='danger'>Diamond Golem</span>, you are more resistant than the average golem." }, { name: "Diamond Golem", fixedColor: "#00ffff", armor: 70 });
-golem("gold golem", { prefix: "Golden", specialNames: ["Boy"], infoText: "As a <span class='danger'>Gold Golem</span>, you are faster but less resistant than the average golem." }, { name: "Gold Golem", fixedColor: "#cccc00", speedMod: 1, armor: 25 });
-golem("silver golem", { prefix: "Silver", specialNames: ["Surfer", "Chariot", "Lining"], infoText: "As a <span class='danger'>Silver Golem</span>, your attacks have a higher chance of stunning. Being made of silver, your body is immune to most types of magic." }, { name: "Silver Golem", fixedColor: "#dddddd", punchStunThreshold: 9, traits: [...GOLEM_TRAITS, Trait.Holy] });
-golem("plasteel golem", { prefix: "Plasteel", infoText: "As a <span class='danger'>Plasteel Golem</span>, you are slower, but harder to stun, and hit very hard when punching. You also magnetically attach to surfaces and so don't float without gravity and cannot have positions swapped with other beings." }, {
-  name: "Plasteel Golem",
-  fixedColor: "#bbbbbb",
-  punchDamageLow: 12,
-  punchDamageHigh: 21,
-  punchStunThreshold: 18,
-  speedMod: 4, // Pretty slow
-  attackVerb: "smash",
-  attackSound: "sound/effects/meteorimpact.ogg",
-  traits: [...GOLEM_TRAITS, Trait.NegatesGravity, Trait.NoMobSwap],
-});
-golem("titanium golem", { prefix: "Titanium", specialNames: ["Dioxide"], infoText: "As a <span class='danger'>Titanium Golem</span>, you are immune to ash storms, and slightly more resistant to burn damage." }, {
-  name: "Titanium Golem",
-  fixedColor: "#ffffff",
-  burnMod: 0.9,
-  onGain: (h) => addImmunities(h, ["ash"]),
-  onLose: (h) => removeImmunities(h, ["ash"]),
-});
-golem("plastitanium golem", { prefix: "Plastitanium", infoText: "As a <span class='danger'>Plastitanium Golem</span>, you are immune to both ash storms and lava, and slightly more resistant to burn damage." }, {
-  name: "Plastitanium Golem",
-  fixedColor: "#888888",
-  burnMod: 0.8,
-  traits: [...GOLEM_TRAITS, Trait.Lavaproof],
-  onGain: (h) => addImmunities(h, ["lava", "ash"]),
-  onLose: (h) => removeImmunities(h, ["ash", "lava"]),
-});
-/** weather_immunities |= each */
-function addImmunities(h: Human, list: string[]) {
-  for (const x of list) if (!h.weatherImmunities.includes(x)) h.weatherImmunities.push(x);
-}
-/** weather_immunities -= each */
-function removeImmunities(h: Human, list: string[]) {
-  h.weatherImmunities = h.weatherImmunities.filter((x) => !list.includes(x));
-}
-golem("alloy golem", { prefix: "Alien", specialNames: ["Outsider", "Technology", "Watcher", "Stranger"], infoText: "As an <span class='danger'>Alloy Golem</span>, you are made of advanced alien materials: you are faster and regenerate over time. You are, however, only able to be heard by other alloy golems." }, {
-  name: "Alien Alloy Golem",
-  fixedColor: "#333333",
-  speedMod: 1,
-  life: (h) => {
-    if (h.stat === Stat.Dead) return;
-    h.adjustBruteLoss(-2, false);
-    h.adjustFireLoss(-2, false);
-    h.adjustToxLoss(-2, false);
-    h.adjustOxyLoss(-2);
-  },
-});
-golem("wood golem", { prefix: "Wooden", humanSurnameChance: 0, specialNameChance: 100, specialNames: ["Bark", "Willow", "Catalpa", "Woody", "Oak", "Sap", "Twig", "Branch", "Maple", "Birch", "Elm", "Basswood", "Cottonwood", "Larch", "Aspen", "Ash", "Beech", "Buckeye", "Cedar", "Chestnut", "Cypress", "Fir", "Hawthorn", "Hazel", "Hickory", "Ironwood", "Juniper", "Leaf", "Mangrove", "Palm", "Pawpaw", "Pine", "Poplar", "Redwood", "Redbud", "Sassafras", "Spruce", "Sumac", "Trunk", "Walnut", "Yew"], infoText: "As a <span class='danger'>Wooden Golem</span>, you have plant-like traits: you take damage from extreme temperatures, can be set on fire, and have lower armor than a normal golem. You regenerate when in the light and wither in the darkness." }, {
-  name: "Wood Golem",
-  fixedColor: "#9E704B",
-  traits: FLAMMABLE_TRAITS,
-  armor: 30,
-  burnMod: 1.25,
-  life: (h) => {
-    if (h.stat === Stat.Dead) return;
-    // Photosynthesis, like a podperson. Lighting is client side, so the area's lights stand in for it
-    const t = h.loc?.isTurf() ? h.getTurf() : null;
-    const light = t && t.area.lightswitch && t.area.powerLight ? 0.5 : -0.5;
-    h.nutrition = Math.min(450, h.nutrition + light * 10);
-    if (light > 0.2) {
-      h.adjustBruteLoss(-1, false);
-      h.adjustFireLoss(-1, false);
-      h.adjustToxLoss(-1, false);
-      h.adjustOxyLoss(-1);
-    }
-    if (h.nutrition < 100) h.adjustBruteLoss(2);
-    if (((h as Human & { reagents?: { amount(p: string): number } }).reagents?.amount("/datum/reagent/toxin/plantbgone") ?? 0) > 0) h.adjustToxLoss(3);
-  },
-  onGain: (h) => addFaction(h, ["plants", "vines"]),
-});
-function addFaction(h: Human, f: string[]) {
-  const m = h as Human & { faction?: string[] };
-  m.faction = [...new Set([...(m.faction ?? []), ...f])];
-}
-golem("uranium golem", { prefix: "Uranium", specialNames: ["Oxide", "Rod", "Meltdown", "235"], infoText: "As an <span class='danger'>Uranium Golem</span>, you emit radiation pulses every once in a while. It won't harm fellow golems, but organic lifeforms will be affected." }, {
-  name: "Uranium Golem",
-  fixedColor: "#77ff00",
-  life: (h) => {
-    if (!cooldown(h, "uranium", 3000)) return;
-    // radiation_pulse(H, 50)
-    for (const m of world.mobsInView(h, 3)) if (m instanceof Living && !isGolem(m)) m.radiation += 50 / Math.max(1, Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)));
-  },
-});
-golem("sand golem", { prefix: "Sand", specialNames: ["Castle", "Bag", "Dune", "Worm", "Storm"], infoText: "As a <span class='danger'>Sand Golem</span>, you are immune to physical bullets and take very little brute damage, but are extremely vulnerable to burn damage and energy weapons. You will also turn to sand when dying, preventing any form of recovery." }, {
-  name: "Sand Golem",
-  fixedColor: "#ffdc8f",
-  armor: 0,
-  burnMod: 3,
-  bruteMod: 0.25,
-  attackSound: "sound/effects/shovel_dig.ogg",
-  onDeath: (h) => crumble(h, "<span class='danger'>%s turns into a pile of sand!</span>", "/obj/item/stack/ore/glass"),
-});
-golem("glass golem", { prefix: "Glass", specialNames: ["Lens", "Prism", "Fiber", "Bead"], infoText: "As a <span class='danger'>Glass Golem</span>, you reflect lasers and energy weapons, and are very resistant to burn damage. However, you are extremely vulnerable to brute damage. On death, you'll shatter beyond any hope of recovery." }, {
-  name: "Glass Golem",
-  fixedColor: "#5a96b4",
-  armor: 0,
-  bruteMod: 3,
-  burnMod: 0.25,
-  attackSound: "sound/effects/glassbr2.ogg",
-  onDeath: (h) => {
-    h.playSound("shatter", 70, true);
-    return crumble(h, "<span class='danger'>%s shatters!</span>", "/obj/item/shard");
-  },
-});
-/** Sand and glass golems: the body falls apart, the stuff they carried stays */
-function crumble(h: Human, msg: string, debris: string) {
-  const t = h.getTurf();
-  h.visibleMessage(msg.replace("%s", e(h.name)));
-  for (const i of [...h.contents]) if (i instanceof Item && !i.isType("/obj/item/organ")) {
-    h.unequip(i, true);
-    if (t) i.forceMove(t);
+  constructor(type: string) {
+    super(type);
+    this.infoText = String(this.vars.infoText ?? "");
+    this.randomEligible = !!this.vars.randomEligible;
+    this.prefix = String(this.vars.prefix ?? "");
+    this.specialNames = Array.isArray(this.vars.specialNames) ? this.vars.specialNames.map(String) : null;
+    this.humanSurnameChance = Number(this.vars.humanSurnameChance ?? 0);
+    this.specialNameChance = Number(this.vars.specialNameChance ?? 0);
   }
-  if (t) for (let i = 0; i < rand(3, 5); i++) world.spawn(debris, t);
-  h.qdel();
-  return true;
+
+  override randomName(_gender: string, _unique = false, _lastname: string | null = null): string {
+    let golemSurname = pick(namesFile("golem"));
+    // 3% chance that our golem has a human surname, because cultural contamination
+    if (prob(this.humanSurnameChance)) golemSurname = pick(namesFile("last"));
+    else if (this.specialNames && this.specialNames.length && prob(this.specialNameChance)) golemSurname = pick(this.specialNames);
+    return `${this.prefix} ${golemSurname}`;
+  }
 }
-golem("bluespace golem", { prefix: "Bluespace", specialNames: ["Crystal", "Polycrystal"], infoText: "As a <span class='danger'>Bluespace Golem</span>, you are spatially unstable: You will teleport when hit, and you can teleport manually at a long distance." }, {
-  name: "Bluespace Golem",
-  fixedColor: "#3333ff",
-  attackVerb: "bluespace punch",
-  attackSound: "sound/effects/phasein.ogg",
-  onGain: (h) => golemAction(h, "golem_unstable_teleport", "Unstable Teleport", "icons/mob/actions/actions_spells", "jaunt", () => {
-    if (h.stat !== Stat.Conscious || !cooldown(h, "unstable_teleport", 15_000)) return;
-    h.visibleMessage(`<span class='warning'>${e(h.name)} starts vibrating!</span>`, "<span class='danger'>You start charging your bluespace core...</span>");
-    h.playSound("sound/weapons/flash.ogg", 25, true);
-    h.addTimer(() => {
-      if (h.destroyed) return;
-      h.visibleMessage(`<span class='warning'>${e(h.name)} disappears in a shower of sparks!</span>`, "<span class='danger'>You teleport!</span>");
-      for (let i = 0; i < 4; i++) world.spawn("/obj/effect/particle_effect/sparks", h.getTurf()!);
-      randomTeleport(h, 12);
-    }, 15);
-  }),
-  onLose: (h) => h.removeAction("golem_unstable_teleport"),
-});
-function reactiveTeleport(h: Human) {
-  if (!cooldown(h, "reactive_teleport", 10_000)) return;
-  h.visibleMessage(`<span class='warning'>${e(h.name)} teleports!</span>`, "<span class='danger'>You destabilize and teleport!</span>");
-  world.spawn("/obj/effect/particle_effect/sparks", h.getTurf()!);
-  h.playSound("sparks", 50, true);
-  randomTeleport(h, 6);
+registerSpecies("/datum/species/golem", GolemSpecies);
+
+/** /datum/species/golem/random */
+class RandomGolem extends GolemSpecies {
+  private static randomGolemTypes: string[] | null = null;
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    RandomGolem.randomGolemTypes ??= subtypesOf("/datum/species/golem").filter((G) => G !== this.type && initial(G, "randomEligible"));
+    const golemType = pick(RandomGolem.randomGolemTypes);
+    C.setSpecies(golemType);
+    C.toChat(String(initial(golemType, "infoText") ?? ""));
+  }
 }
-golem("bananium golem", { prefix: "Bananium", infoText: "As a <span class='danger'>Bananium Golem</span>, you are made for pranking. Your body emits natural honks, and you can barely even hurt people when punching them. Your skin also bleeds banana peels when damaged.", nameFn: () => pick(namesFile("clown")).toUpperCase() }, {
-  name: "Bananium Golem",
-  fixedColor: "#ffff00",
-  punchDamageLow: 0,
-  punchDamageHigh: 1,
-  punchStunThreshold: 2,
-  attackVerb: "honk",
-  attackSound: "sound/items/airhorn2.ogg",
-  life: (h) => {
-    if (cooldown(h, "honk", rand(2000, 8000))) h.playSound("sound/items/bikehorn.ogg", 50, true);
-  },
-  onDeath: (h) => void h.playSound("sound/misc/sadtrombone.ogg", 70),
-});
-const RUNIC_SPELLS = ["/obj/effect/proc_holder/spell/targeted/ethereal_jaunt/shift/golem", "/obj/effect/proc_holder/spell/targeted/abyssal_gaze", "/obj/effect/proc_holder/spell/targeted/dominate"];
-golem("runic golem", { prefix: "Runic", infoText: "As a <span class='danger'>Runic Golem</span>, you possess eldritch powers granted by the Elder Goddess Nar'Sie.", nameFn: () => `${pick(["Razor", "Blood", "Dark", "Evil", "Cold", "Pale", "Black", "Silent", "Chaos", "Deadly", "Coldsteel"])} ${pick(["Edge", "Night", "Death", "Razor", "Blade", "Steel", "Calamity", "Twilight", "Shadow", "Nightmare"])}` }, {
-  name: "Runic Golem",
-  limbsId: "cultgolem",
-  greyscale: false,
-  sexes: false,
-  // Nar'Sie's gifts, each starting uncharged
-  onGain: (h) => {
-    addFaction(h, ["cult"]);
-    for (const path of RUNIC_SPELLS) {
+registerSpecies("/datum/species/golem/random", RandomGolem);
+
+/** /datum/species/golem/adamantine */
+class AdamantineGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.traits.add(Trait.AntiMagic, SPECIES_TRAIT);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    C.traits.delete(Trait.AntiMagic, SPECIES_TRAIT);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+}
+registerSpecies("/datum/species/golem/adamantine", AdamantineGolem);
+
+/** /datum/action/innate/ignite */
+class IgniteAction extends InnateAction {
+  override name = "Ignite";
+  override desc = "Set yourself aflame, bringing yourself closer to exploding!";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "sacredflame";
+  override activate() {
+    const H = this.owner;
+    if (!(H instanceof Human)) return;
+    if (H.fireStacks) H.toChat("<span class='notice'>You ignite yourself!</span>");
+    else H.toChat("<span class='warning'>You try to ignite yourself, but fail!</span>");
+    // firestacks are already there passively
+    H.igniteMob();
+  }
+}
+
+/** /datum/species/golem/plasma: the suicide bombers of golemkind */
+class PlasmaGolem extends GolemSpecies {
+  boomWarning = false;
+  ignite: IgniteAction | null = null;
+  override specLife(H: Human) {
+    if (H.bodytemperature > 750) {
+      if (!this.boomWarning && H.onFire) {
+        H.toChat("<span class='userdanger'>You feel like you could blow up at any moment!</span>");
+        this.boomWarning = true;
+      }
+    } else if (this.boomWarning) {
+      H.toChat("<span class='notice'>You feel more stable.</span>");
+      this.boomWarning = false;
+    }
+    if (H.bodytemperature > 850 && H.onFire && prob(25)) {
+      explosion(H.getTurf(), 1, 2, 4, null, true, false, 5);
+      if (!H.destroyed) H.gib();
+    }
+    // flammable
+    if (H.fireStacks < 2) H.adjustFireStacks(1);
+    super.specLife(H);
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    this.ignite = new IgniteAction();
+    this.ignite.grant(C);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    this.ignite?.remove(C);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+}
+registerSpecies("/datum/species/golem/plasma", PlasmaGolem);
+
+/** /datum/species/golem/silver: heavier, thus higher chance of stunning when punching */
+class SilverGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.traits.add(Trait.Holy, SPECIES_TRAIT);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    C.traits.delete(Trait.Holy, SPECIES_TRAIT);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+}
+registerSpecies("/datum/species/golem/silver", SilverGolem);
+
+/** /datum/species/golem/plasteel: harder to stun, deals more damage, massively slowpokes, but gravproof and obstructive. Basically, The Wall */
+class PlasteelGolem extends GolemSpecies {
+  override negatesGravity(_H: Human): boolean {
+    return true;
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    // THE WALL THE WALL THE WALL
+    C.traits.add(Trait.NoMobSwap, SPECIES_TRAIT);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    // NOTHING ON ERF CAN MAKE IT FALL
+    C.traits.delete(Trait.NoMobSwap, SPECIES_TRAIT);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+}
+registerSpecies("/datum/species/golem/plasteel", PlasteelGolem);
+
+/** /datum/species/golem/titanium: immune to ash storms */
+class TitaniumGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    if (!C.weatherImmunities.includes("ash")) C.weatherImmunities.push("ash");
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    const i = C.weatherImmunities.indexOf("ash");
+    if (i >= 0) C.weatherImmunities.splice(i, 1);
+  }
+}
+registerSpecies("/datum/species/golem/titanium", TitaniumGolem);
+
+/** /datum/species/golem/plastitanium: immune to ash storms and lava */
+class PlastitaniumGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    for (const w of ["lava", "ash"]) if (!C.weatherImmunities.includes(w)) C.weatherImmunities.push(w);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    for (const w of ["ash", "lava"]) {
+      const i = C.weatherImmunities.indexOf(w);
+      if (i >= 0) C.weatherImmunities.splice(i, 1);
+    }
+  }
+}
+registerSpecies("/datum/species/golem/plastitanium", PlastitaniumGolem);
+
+/** /datum/species/golem/alloy: fast and regenerates... but can only speak like an abductor */
+class AlloyGolem extends GolemSpecies {
+  /** Regenerates because self-repairing super-advanced alien tech */
+  override specLife(H: Human) {
+    if (H.stat === Stat.Dead) return;
+    healOverallDamage(H, 2, 2, 0, BODYPART_ORGANIC);
+    H.adjustToxLoss(-2);
+    H.adjustOxyLoss(-2);
+  }
+}
+registerSpecies("/datum/species/golem/alloy", AlloyGolem);
+
+/** /datum/species/golem/wood: a mix between podpeople and free golems */
+class WoodGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    for (const f of ["plants", "vines"]) if (!C.faction.includes(f)) C.faction.push(f);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    C.faction = C.faction.filter((f) => f !== "plants" && f !== "vines");
+  }
+  override specLife(H: Human) {
+    if (H.stat === Stat.Dead) return;
+    // how much light there is in the place, affects receiving nutrition and healing; else, there's considered to be no light
+    if (H.loc?.isTurf()) {
+      const lightAmount = Math.min(1, getLumcount(H.loc as Turf)) - 0.5;
+      H.adjustNutrition(lightAmount * 10);
+      if (H.nutrition > NUTRITION_LEVEL_ALMOST_FULL) H.setNutrition(NUTRITION_LEVEL_ALMOST_FULL);
+      // if there's enough light, heal
+      if (lightAmount > 0.2) {
+        healOverallDamage(H, 1, 1, 0, BODYPART_ORGANIC);
+        H.adjustToxLoss(-1);
+        H.adjustOxyLoss(-1);
+      }
+    }
+    if (H.nutrition < NUTRITION_LEVEL_STARVING + 50) takeOverallDamage(H, 2, 0);
+  }
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    if (chem.type === "/datum/reagent/toxin/plantbgone") {
+      H.adjustToxLoss(3);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+      return true;
+    }
+    return false;
+  }
+}
+registerSpecies("/datum/species/golem/wood", WoodGolem);
+
+/** /datum/species/golem/uranium: radioactive */
+class UraniumGolem extends GolemSpecies {
+  lastEvent = 0;
+  active = false;
+  override specLife(H: Human) {
+    if (!this.active && world.time > this.lastEvent + 30) {
+      this.active = true;
+      radiationPulse(H, 50);
+      this.lastEvent = world.time;
+      this.active = false;
+    }
+    super.specLife(H);
+  }
+}
+registerSpecies("/datum/species/golem/uranium", UraniumGolem);
+
+/** /datum/species/golem/sand: immune to physical bullets and resistant to brute, but very vulnerable to burn damage. Dusts on death */
+class SandGolem extends GolemSpecies {
+  override specDeath(_gibbed: boolean, H: Human) {
+    H.visibleMessage(`<span class='danger'>${e(H.name)} turns into a pile of sand!</span>`);
+    dropCarried(H);
+    for (let i = 1, n = rand(3, 5); i <= n; i++) world.spawn("/obj/item/stack/ore/glass", H.getTurf());
+    H.qdel();
+  }
+  override bulletAct(P: Projectile, H: Human): BulletAct | null {
+    if (!(P.original === H && P.firer === H) && (P.flag === "bullet" || P.flag === "bomb")) {
+      H.playSound("sound/effects/shovel_dig.ogg", 70, true);
+      H.visibleMessage(`<span class='danger'>The ${e(P.name)} sinks harmlessly in ${e(H.name)}'s sandy body!</span>`, `<span class='userdanger'>The ${e(P.name)} sinks harmlessly in ${e(H.name)}'s sandy body!</span>`);
+      return BulletAct.Block;
+    }
+    return super.bulletAct(P, H);
+  }
+}
+registerSpecies("/datum/species/golem/sand", SandGolem);
+
+/** /datum/species/golem/glass: reflects lasers and resistant to burn damage, but very vulnerable to brute damage. Shatters on death */
+class GlassGolem extends GolemSpecies {
+  override specDeath(_gibbed: boolean, H: Human) {
+    H.playSound("shatter", 70, true);
+    H.visibleMessage(`<span class='danger'>${e(H.name)} shatters!</span>`);
+    dropCarried(H);
+    for (let i = 1, n = rand(3, 5); i <= n; i++) world.spawn("/obj/item/shard", H.getTurf());
+    H.qdel();
+  }
+  override bulletAct(P: Projectile, H: Human): BulletAct | null {
+    // self-shots don't reflect
+    if (!(P.original === H && P.firer === H) && (P.flag === "laser" || P.flag === "energy")) {
+      H.visibleMessage(`<span class='danger'>The ${e(P.name)} gets reflected by ${e(H.name)}'s glass skin!</span>`, `<span class='userdanger'>The ${e(P.name)} gets reflected by ${e(H.name)}'s glass skin!</span>`);
+      if (P.starting) {
+        const offsets = [0, 0, 0, 0, 0, -1, 1, -2, 2];
+        const newX = P.starting.x + pick(offsets);
+        const newY = P.starting.y + pick(offsets);
+        // redirect the projectile
+        P.firer = H;
+        const level = world.level(H.z);
+        const T = level ? world.turfAt(clamp(newX, 1, level.width), clamp(newY, 1, level.height), H.z) : null;
+        if (T) P.preparePixelProjectile(T, H);
+      }
+      return BulletAct.ForcePierce;
+    }
+    return super.bulletAct(P, H);
+  }
+}
+registerSpecies("/datum/species/golem/glass", GlassGolem);
+
+/** /datum/action/innate/unstable_teleport */
+class UnstableTeleportAction extends InnateAction {
+  override name = "Unstable Teleport";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "jaunt";
+  override iconIcon = "icons/mob/actions/actions_spells.dmi";
+  cooldown = 150;
+  lastTeleport = 0;
+  override isAvailable(): boolean {
+    return super.isAvailable() && world.time > this.lastTeleport + this.cooldown;
+  }
+  override activate() {
+    const H = this.owner as Human;
+    H.visibleMessage(`<span class='warning'>${e(H.name)} starts vibrating!</span>`, "<span class='danger'>You start charging your bluespace core...</span>");
+    H.getTurf()?.playSound("sound/weapons/flash.ogg", 25, true);
+    globalProc.addTimer(() => this.teleport(H), 15);
+  }
+  private teleport(H: Human) {
+    H.visibleMessage(`<span class='warning'>${e(H.name)} disappears in a shower of sparks!</span>`, "<span class='danger'>You teleport!</span>");
+    const sparkSystem = new EffectSystem("/obj/effect/particle_effect/sparks");
+    sparkSystem.setUp(10, false, null);
+    sparkSystem.attach(H);
+    sparkSystem.start();
+    const T = H.getTurf();
+    if (T) doTeleport(H, T, { precision: 12, asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
+    this.lastTeleport = world.time;
+    // action icon looks unavailable, then available again
+    this.updateButtonIcon();
+    globalProc.addTimer(() => this.updateButtonIcon(), this.cooldown + 5);
+  }
+}
+
+/** /datum/species/golem/bluespace: teleports when hit or when it wants to */
+class BluespaceGolem extends GolemSpecies {
+  unstableTeleport: UnstableTeleportAction | null = null;
+  teleportCooldown = 100;
+  lastTeleport = 0;
+  private reactiveTeleport(H: Human) {
+    H.visibleMessage(`<span class='warning'>${e(H.name)} teleports!</span>`, "<span class='danger'>You destabilize and teleport!</span>");
+    const T = H.getTurf();
+    world.spawn("/obj/effect/particle_effect/sparks", T);
+    T?.playSound("sparks", 50, true);
+    if (T) doTeleport(H, T, { precision: 6, asoundin: "sound/weapons/emitter2.ogg", channel: TELEPORT_CHANNEL_BLUESPACE });
+    this.lastTeleport = world.time;
+  }
+  override specHitby(AM: Atom, H: Human): boolean {
+    super.specHitby(AM, H);
+    if (AM instanceof Item) {
+      // No throwing stuff at yourself to trigger the teleport
+      if (AM.thrownBy === H) return false;
+      this.reactiveTeleport(H);
+    }
+    return false;
+  }
+  override specAttackHand(M: Human, H: Human) {
+    super.specAttackHand(M, H);
+    if (world.time > this.lastTeleport + this.teleportCooldown && M !== H && M.intent !== Intent.Help) this.reactiveTeleport(H);
+  }
+  override specAttackedBy(I: Item, user: Living, affecting: Bodypart | null, H: Human): boolean {
+    super.specAttackedBy(I, user, affecting, H);
+    if (world.time > this.lastTeleport + this.teleportCooldown && user !== H) this.reactiveTeleport(H);
+    return false;
+  }
+  override onHit(P: Projectile, H: Human) {
+    super.onHit(P, H);
+    if (world.time > this.lastTeleport + this.teleportCooldown) this.reactiveTeleport(H);
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    this.unstableTeleport = new UnstableTeleportAction();
+    this.unstableTeleport.grant(C);
+    this.lastTeleport = world.time;
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    this.unstableTeleport?.remove(C);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+}
+registerSpecies("/datum/species/golem/bluespace", BluespaceGolem);
+
+/** /datum/species/golem/bananium: honk */
+class BananiumGolem extends GolemSpecies {
+  lastHonk = 0;
+  honkooldown = 0;
+  lastBanana = 0;
+  bananaCooldown = 100;
+  active = false;
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    this.lastBanana = world.time;
+    this.lastHonk = world.time;
+  }
+  override randomName(_gender: string, _unique = false, _lastname: string | null = null): string {
+    return pick(namesFile("clown")).toUpperCase();
+  }
+  override specAttackHand(M: Human, H: Human) {
+    super.specAttackHand(M, H);
+    if (world.time > this.lastBanana + this.bananaCooldown && M !== H && M.intent !== Intent.Help) {
+      world.spawn("/obj/item/grown/bananapeel/specialpeel", H.getTurf());
+      this.lastBanana = world.time;
+    }
+  }
+  override specAttackedBy(I: Item, user: Living, affecting: Bodypart | null, H: Human): boolean {
+    super.specAttackedBy(I, user, affecting, H);
+    if (world.time > this.lastBanana + this.bananaCooldown && user !== H) {
+      world.spawn("/obj/item/grown/bananapeel/specialpeel", H.getTurf());
+      this.lastBanana = world.time;
+    }
+    return false;
+  }
+  override onHit(P: Projectile, H: Human) {
+    super.onHit(P, H);
+    if (world.time > this.lastBanana + this.bananaCooldown) {
+      world.spawn("/obj/item/grown/bananapeel/specialpeel", H.getTurf());
+      this.lastBanana = world.time;
+    }
+  }
+  override specHitby(AM: Atom, H: Human): boolean {
+    super.specHitby(AM, H);
+    if (AM instanceof Item) {
+      // No throwing stuff at yourself to make bananas
+      if (AM.thrownBy === H) return false;
+      world.spawn("/obj/item/grown/bananapeel/specialpeel", H.getTurf());
+      this.lastBanana = world.time;
+    }
+    return false;
+  }
+  override specLife(H: Human) {
+    if (!this.active && world.time > this.lastHonk + this.honkooldown) {
+      this.active = true;
+      H.getTurf()?.playSound("sound/items/bikehorn.ogg", 50, true);
+      this.lastHonk = world.time;
+      this.honkooldown = rand(20, 80);
+      this.active = false;
+    }
+    super.specLife(H);
+  }
+  override specDeath(_gibbed: boolean, H: Human) {
+    H.getTurf()?.playSound("sound/misc/sadtrombone.ogg", 70, false);
+  }
+  /** handle_speech() */
+  handleSpeech(_H: Human, speechArgs: SpeechArgs) {
+    if (!speechArgs.spans.includes(SPAN_CLOWN)) speechArgs.spans.push(SPAN_CLOWN);
+  }
+}
+registerSpecies("/datum/species/golem/bananium", BananiumGolem);
+
+const RUNIC_SPELLS = ["/obj/effect/proc_holder/spell/targeted/ethereal_jaunt/shift/golem", "/obj/effect/proc_holder/spell/targeted/abyssal_gaze", "/obj/effect/proc_holder/spell/targeted/dominate"] as const;
+
+/** /datum/species/golem/runic */
+class RunicGolem extends GolemSpecies {
+  phaseShift: Spell | null = null;
+  abyssalGaze: Spell | null = null;
+  dominate: Spell | null = null;
+  override randomName(_gender: string, _unique = false, _lastname: string | null = null): string {
+    const edgyFirstName = pick(["Razor", "Blood", "Dark", "Evil", "Cold", "Pale", "Black", "Silent", "Chaos", "Deadly", "Coldsteel"]);
+    // dammit Razor Razor
+    const edgyLastName = pick(["Edge", "Night", "Death", "Razor", "Blade", "Steel", "Calamity", "Twilight", "Shadow", "Nightmare"]);
+    return `${edgyFirstName} ${edgyLastName}`;
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    if (!C.faction.includes("cult")) C.faction.push("cult");
+    const [phase, gaze, dom] = RUNIC_SPELLS.map((path) => {
       const S = createSpell(path);
       S.chargeCounter = 0;
-      addSpell(h, S);
-    }
-  },
-  onLose: (h) => {
-    h.faction = h.faction.filter((f) => f !== "cult");
-    for (const path of RUNIC_SPELLS) removeSpell(h, path);
-  },
-  life: (h) => {
-    const r = (h as Human & { reagents?: { amount(p: string): number } }).reagents;
-    if (!r) return;
-    if (r.amount("/datum/reagent/water/holywater") > 0) h.adjustFireLoss(4);
-    if (r.amount("/datum/reagent/fuel/unholywater") > 0) {
-      h.adjustBruteLoss(-4, false);
-      h.adjustFireLoss(-4);
-    }
-  },
-});
-golem("clockwork golem", { prefix: "Clockwork", infoText: "<span class='bold alloy'>As a </span><span class='bold brass'>Clockwork Golem</span><span class='bold alloy'>, you are faster than other types of golems. On death, you will break down into scrap.</span>" }, {
-  name: "Clockwork Golem",
-  limbsId: "clockgolem",
-  greyscale: false,
-  sexes: false,
-  armor: 20,
-  speedMod: 0,
-  attackVerb: "smash",
-  attackSound: "sound/magic/clockwork/anima_fragment_attack.ogg",
-  onDeath: (h) => {
-    h.playSound("sound/magic/clockwork/anima_fragment_death.ogg", 62, true);
-    return crumble(h, "<span class='warning'>%s's exoskeleton shatters, collapsing into a heap of scrap!</span>", "/obj/item/clockwork/alloy_shards/small");
-  },
-});
-golem("cloth golem", { prefix: "Cloth", infoText: "As a <span class='danger'>Cloth Golem</span>, you are able to reform yourself after death, provided your remains aren't burned or destroyed. You are, of course, very flammable. Being made of cloth, your body is magic resistant and faster than that of other golems, but weaker and less resilient.", nameFn: () => `${pick(["Neferkare", "Hudjefa", "Khufu", "Mentuhotep", "Ahmose", "Amenhotep", "Thutmose", "Hatshepsut", "Tutankhamun", "Ramses", "Seti", "Merenptah", "Djer", "Semerkhet", "Nynetjer", "Khafre", "Pepi", "Intef", "Ay"])} ${roman(rand(1, 99))}` }, {
-  name: "Cloth Golem",
-  limbsId: "clothgolem",
-  greyscale: false,
-  sexes: false,
-  traits: [...FLAMMABLE_TRAITS, Trait.Holy],
-  armor: 15,
-  burnMod: 2,
-  speedMod: 1,
-  punchDamageLow: 4,
-  punchDamageHigh: 8,
-  punchStunThreshold: 7,
-  life: (h) => {
-    if (h.fireStacks < 1) h.adjustFireStacks(1); // Always prone to burning
-  },
-  onDeath: (h) => {
-    const t = h.getTurf();
-    if (!t) return;
-    if (h.onFire) {
-      h.visibleMessage(`<span class='danger'>${e(h.name)} burns into ash!</span>`);
-      h.dust();
-      return true;
-    }
-    h.visibleMessage(`<span class='danger'>${e(h.name)} falls apart into a pile of bandages!</span>`);
-    const pile = world.spawn<ClothPile>("/obj/structure/cloth_pile", t);
-    pile.take(h);
-    return true;
-  },
-});
-function roman(n: number) {
-  const map: [number, string][] = [[90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-  let out = "";
-  for (const [v, s] of map) while (n >= v) {
-    out += s;
-    n -= v;
+      addSpell(C, S);
+      return S;
+    });
+    this.phaseShift = phase;
+    this.abyssalGaze = gaze;
+    this.dominate = dom;
   }
-  return out;
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    C.faction = C.faction.filter((f) => f !== "cult");
+    for (const S of [this.phaseShift, this.abyssalGaze, this.dominate]) if (S) removeSpell(C, S.type);
+  }
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    if (isSubtype(chem.type, "/datum/reagent/water/holywater")) {
+      H.adjustFireLoss(4);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+    }
+    if (chem.type === "/datum/reagent/fuel/unholywater") {
+      H.adjustBruteLoss(-4);
+      H.adjustFireLoss(-4);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+    }
+    return false;
+  }
 }
-/** The pile a cloth golem falls into: it reforms ninety seconds later unless burned */
+registerSpecies("/datum/species/golem/runic", RunicGolem);
+
+/** /datum/species/golem/clockwork */
+class ClockworkGolem extends GolemSpecies {
+  hasCorpse: boolean;
+  constructor(type: string) {
+    super(type);
+    this.hasCorpse = !!this.vars.hasCorpse;
+  }
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    if (!C.faction.includes("ratvar")) C.faction.push("ratvar");
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    if (!isServantOfRatvar(C)) C.faction = C.faction.filter((f) => f !== "ratvar");
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+  /** handle_speech(): beep */
+  handleSpeech(_H: Human, speechArgs: SpeechArgs) {
+    if (!speechArgs.spans.includes(SPAN_ROBOT)) speechArgs.spans.push(SPAN_ROBOT);
+  }
+  override specDeath(gibbed: boolean, H: Human) {
+    gibbed = !this.hasCorpse ? false : gibbed;
+    super.specDeath(gibbed, H);
+    if (!this.hasCorpse) {
+      const T = H.getTurf();
+      H.visibleMessage(`<span class='warning'>${e(H.name)}'s exoskeleton shatters, collapsing into a heap of scrap!</span>`);
+      H.playSound("sound/magic/clockwork/anima_fragment_death.ogg", 62, true);
+      for (let i = 1, n = rand(3, 5); i <= n; i++) world.spawn("/obj/item/clockwork/alloy_shards/small", T);
+      world.spawn("/obj/item/clockwork/alloy_shards/clockgolem_remains", T);
+      H.qdel();
+    }
+  }
+}
+registerSpecies("/datum/species/golem/clockwork", ClockworkGolem);
+
+/** /datum/species/golem/cloth */
+class ClothGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.traits.add(Trait.Holy, SPECIES_TRAIT);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    C.traits.delete(Trait.Holy, SPECIES_TRAIT);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+  override checkRoundstartEligible(): boolean {
+    return holidayHooks.isHalloween() || super.checkRoundstartEligible();
+  }
+  override randomName(_gender: string, _unique = false, _lastname: string | null = null): string {
+    // yes, Ay was an actual pharaoh
+    const pharaohName = pick(["Neferkare", "Hudjefa", "Khufu", "Mentuhotep", "Ahmose", "Amenhotep", "Thutmose", "Hatshepsut", "Tutankhamun", "Ramses", "Seti", "Merenptah", "Djer", "Semerkhet", "Nynetjer", "Khafre", "Pepi", "Intef", "Ay"]);
+    return `${pharaohName} ${roman(rand(1, 99))}`;
+  }
+  override specLife(H: Human) {
+    // always prone to burning
+    if (H.fireStacks < 1) H.adjustFireStacks(1);
+    super.specLife(H);
+  }
+  override specDeath(gibbed: boolean, H: Human) {
+    if (gibbed) return;
+    if (H.onFire) {
+      H.visibleMessage(`<span class='danger'>${e(H.name)} burns into ash!</span>`);
+      H.dust(true);
+      return;
+    }
+    H.visibleMessage(`<span class='danger'>${e(H.name)} falls apart into a pile of bandages!</span>`);
+    world.spawn<ClothPile>("/obj/structure/cloth_pile", H.getTurf()).take(H);
+    super.specDeath(gibbed, H);
+  }
+}
+registerSpecies("/datum/species/golem/cloth", ClothGolem);
+
+/** /obj/structure/cloth_pile */
 export class ClothPile extends Structure {
   override type = "/obj/structure/cloth_pile";
-  override density = false;
-  golem: Human | null = null;
-  take(h: Human) {
-    const t = this.getTurf();
-    for (const i of [...h.contents]) if (i instanceof Item && !i.isType("/obj/item/organ")) {
-      h.unequip(i, true);
-      if (t) i.forceMove(t);
+  reviveTime = 900;
+  clothGolem: Human | null = null;
+  /** Initialize(mapload, H): only a cloth golem goes in; anything else and the pile is gone */
+  take(H: Human) {
+    if (!H.destroyed && H.species instanceof ClothGolem) {
+      H.unequipEverything();
+      H.forceMove(this);
+      this.clothGolem = H;
+      H.toChat("<span class='notice'>You start gathering your life energy, preparing to rise again...</span>");
+      this.addTimer(() => this.revive(), this.reviveTime);
+    } else this.qdel();
+  }
+  override destroy() {
+    if (this.clothGolem) {
+      this.clothGolem.qdel();
+      this.clothGolem = null;
     }
-    h.forceMove(this);
-    this.golem = h;
-    h.toChat("<span class='notice'>You start gathering your life energy, preparing to rise again...</span>");
-    this.addTimer(() => this.revive(), 900);
+    super.destroy();
+  }
+  override burn() {
+    this.visibleMessage(`<span class='danger'>${e(this.name)} burns into ash!</span>`);
+    world.spawn("/obj/effect/decal/cleanable/ash", this.getTurf());
+    super.burn();
   }
   revive() {
-    const g = this.golem;
-    if (this.destroyed || !g || g.destroyed) return;
-    world.spawn("/obj/effect/temp_visual/mummy_animation", this.getTurf()!);
-    g.revive(true);
-    g.forceMove(this.getTurf());
-    g.visibleMessage(`<span class='danger'>${e(this.name)} rises and reforms into ${e(g.name)}!</span>`, "<span class='userdanger'>You reform into yourself!</span>");
-    this.golem = null;
-    this.qdel();
-  }
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if ((item as Item & { lit?: boolean; welding?: boolean }).lit || (item as Item & { welding?: boolean }).welding) {
-      this.visibleMessage(`<span class='danger'>${e(this.name)} bursts into flames!</span>`);
-      world.spawn("/obj/effect/decal/cleanable/ash", this.getTurf()!);
-      this.golem?.qdel();
+    const G = this.clothGolem;
+    // QDELETED also checks for null, so if no cloth golem is set this won't runtime
+    if (this.destroyed || !G || G.destroyed) return;
+    if (G.suiciding || isHellbound(G)) {
+      G.qdel();
+      this.clothGolem = null;
+      return;
+    }
+    // disappear before the animation
+    this.invisibility = INVISIBILITY_MAXIMUM;
+    world.spawn("/obj/effect/temp_visual/mummy_animation", this.getTurf());
+    // won't pull if it's a suicide
+    if (G.revive(true)) grabGhost(G);
+    this.addTimer(() => {
+      G.forceMove(this.getTurf());
+      G.visibleMessage(`<span class='danger'>${e(this.name)} rises and reforms into ${e(G.name)}!</span>`, "<span class='userdanger'>You reform into yourself!</span>");
+      this.clothGolem = null;
       this.qdel();
+    }, 20);
+  }
+  override attackBy(P: Item, user: Mob, params?: Record<string, unknown>) {
+    const ret = super.attackBy(P, user, params);
+    if (this.resistanceFlags & ON_FIRE) return ret;
+    if (P.isHot()) {
+      this.visibleMessage(`<span class='danger'>${e(this.name)} bursts into flames!</span>`);
+      this.fireAct(0, 0);
+    }
+    return ret;
+  }
+}
+registerType("/obj/structure/cloth_pile", ClothPile);
+
+/** /datum/species/golem/plastic */
+class PlasticGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    C.ventcrawler = VENTCRAWLER_NUDE;
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    C.ventcrawler = Number(initial(C.type, "ventcrawler") ?? 0);
+  }
+}
+registerSpecies("/datum/species/golem/plastic", PlasticGolem);
+
+/** /datum/species/golem/bronze */
+class BronzeGolem extends GolemSpecies {
+  lastGongTime = 0;
+  gongCooldown = 150;
+  override bulletAct(P: Projectile, H: Human): BulletAct | null {
+    if (!(world.time > this.lastGongTime + this.gongCooldown)) return super.bulletAct(P, H);
+    if (P.flag === "bullet" || P.flag === "bomb") {
+      this.gong(H);
+      return super.bulletAct(P, H);
+    }
+    return null;
+  }
+  override specHitby(AM: Atom, H: Human): boolean {
+    super.specHitby(AM, H);
+    if (world.time > this.lastGongTime + this.gongCooldown) this.gong(H);
+    return false;
+  }
+  override specAttackHand(M: Human, H: Human) {
+    super.specAttackHand(M, H);
+    if (world.time > this.lastGongTime + this.gongCooldown && M.intent !== Intent.Help) this.gong(H);
+  }
+  override specAttackedBy(I: Item, user: Living, affecting: Bodypart | null, H: Human): boolean {
+    super.specAttackedBy(I, user, affecting, H);
+    if (world.time > this.lastGongTime + this.gongCooldown) this.gong(H);
+    return false;
+  }
+  override onHit(P: Projectile, H: Human) {
+    super.onHit(P, H);
+    if (world.time > this.lastGongTime + this.gongCooldown) this.gong(H);
+  }
+  private gong(H: Human) {
+    this.lastGongTime = world.time;
+    for (const M of world.mobsInView(H, 7)) {
+      if (!(M instanceof Living)) continue;
+      // F
+      if (M.stat === Stat.Dead) return;
+      if (M === H) {
+        H.showMessage("<span class='narsiesmall'>You cringe with pain as your body rings around you!</span>", 2);
+        playSoundLocal(H, H, "sound/effects/gong.ogg", 100, true);
+        H.soundbangAct(2, 0, 100, 1);
+        H.jitteriness += 7;
+      }
+      const HT = H.getTurf();
+      const MT = M.getTurf();
+      const dist = HT && MT ? Math.max(0, distance(HT, MT)) : Infinity;
+      if (dist <= 1) {
+        M.showMessage("<span class='narsiesmall'>GONG!</span>", 2);
+        playSoundLocal(M, H, "sound/effects/gong.ogg", 100, true);
+        M.soundbangAct(1, 0, 30, 3);
+        M.confused += 10;
+        M.jitteriness += 4;
+        addMoodEvent(M, "gonged", "/datum/mood_event/loud_gong");
+      } else if (dist <= 3) {
+        M.showMessage("<span class='cult'>GONG!</span>", 2);
+        playSoundLocal(M, H, "sound/effects/gong.ogg", 75, true);
+        M.soundbangAct(1, 0, 15, 2);
+        M.jitteriness += 3;
+        addMoodEvent(M, "gonged", "/datum/mood_event/loud_gong");
+      } else {
+        M.showMessage("<span class='warning'>GONG!</span>", 2);
+        playSoundLocal(M, H, "sound/effects/gong.ogg", 50, true);
+      }
+    }
+  }
+}
+registerSpecies("/datum/species/golem/bronze", BronzeGolem);
+
+/** /datum/species/golem/cardboard: faster but weaker, can also make new shells on its own */
+class CardboardGolem extends GolemSpecies {
+  lastCreation = 0;
+  brotherCreationCooldown = 300;
+  override specAttackedBy(I: Item, user: Living, affecting: Bodypart | null, H: Human): boolean {
+    super.specAttackedBy(I, user, affecting, H);
+    // forced reproduction is rape.
+    if (user !== H) return false;
+    if (I.isType("/obj/item/stack/sheet/cardboard")) {
+      const C = I as Stack;
+      // no cheesing dork
+      if (this.lastCreation + this.brotherCreationCooldown > world.time) return false;
+      if (C.amount < 10) {
+        H.toChat("<span class='warning'>You do not have enough cardboard!</span>");
+        return false;
+      }
+      H.toChat("<span class='notice'>You attempt to create a new cardboard brother.</span>");
+      void user.doAfter(30, user).then((ok) => {
+        if (!ok) return;
+        // no cheesing dork
+        if (this.lastCreation + this.brotherCreationCooldown > world.time) return;
+        if (!C.use(10)) {
+          H.toChat("<span class='warning'>You do not have enough cardboard!</span>");
+          return;
+        }
+        H.toChat("<span class='notice'>You create a new cardboard golem shell.</span>");
+        this.createBrother(H.loc);
+      });
+    }
+    return false;
+  }
+  private createBrother(location: Atom | null) {
+    world.spawn<GolemShellSpawn>("/obj/effect/mob_spawn/human/golem/servant", location).setup("/datum/species/golem/cardboard", this.owner);
+    this.lastCreation = world.time;
+  }
+}
+registerSpecies("/datum/species/golem/cardboard", CardboardGolem);
+
+/** /datum/species/golem/durathread */
+class DurathreadGolem extends GolemSpecies {
+  override specUnarmedattacked(user: Human, target: Human) {
+    super.specUnarmedattacked(user, target);
+    world.events.emit("applyStatus", target, "strandling");
+  }
+}
+registerSpecies("/datum/species/golem/durathread", DurathreadGolem);
+
+/** /datum/action/innate/bonechill */
+class BonechillAction extends InnateAction {
+  override name = "Bone Chill";
+  override desc = "Rattle your bones and strike fear into your enemies!";
+  override checkFlags = ActionCheck.Conscious;
+  override iconIcon = "icons/mob/actions/actions_spells.dmi";
+  override buttonIconState = "bonechill";
+  cooldown = 600;
+  lastUse = 0;
+  snasChance = 3;
+  override activate() {
+    const owner = this.owner as Living;
+    // The original's to_chat() here has no target, so nobody is told
+    if (world.time < this.lastUse + this.cooldown) return;
+    owner.visibleMessage(`<span class='warning'>${e(owner.name)} rattles ${pTheir(owner)} bones harrowingly.</span>`, "<span class='notice'>You rattle your bones</span>");
+    this.lastUse = world.time;
+    if (prob(this.snasChance)) {
+      owner.getTurf()?.playSound("sound/magic/RATTLEMEBONES2.ogg", 100);
+      if (owner instanceof Human) {
+        badtime.add(owner);
+        owner.updateIcon();
+        owner.addTimer(() => {
+          badtime.delete(owner);
+          owner.updateIcon();
+        }, 25);
+      }
+    } else owner.getTurf()?.playSound("sound/magic/RATTLEMEBONES.ogg", 100);
+    const T = owner.getTurf();
+    if (!T) return;
+    // orange(7): the turfs around in rows from the south-west corner, and everything on them
+    for (let y = T.y - 7; y <= T.y + 7; y++) {
+      for (let x = T.x - 7; x <= T.x + 7; x++) {
+        const at = world.turfAt(x, y, T.z);
+        if (!at) continue;
+        for (const L of [...at.contents]) {
+          if (!(L instanceof Living)) continue;
+          // Do not affect our brothers
+          if (L.mobBiotypes.includes(MOB_UNDEAD) || isGolem(L) || L.hasTrait(Trait.ResistCold)) return;
+          L.toChat("<span class='cultlarge'>A spine-chilling sound chills you to the bone!</span>");
+          world.events.emit("applyStatus", L, "bonechill");
+          addMoodEvent(L, "spooked", "/datum/mood_event/spooked");
+        }
+      }
+    }
+  }
+}
+/** The bone golems showing their bad time eyes */
+const badtime = new WeakSet<Human>();
+world.events.on("humanOverlays", (H: Human, o: Overlay[]) => {
+  if (badtime.has(H)) o.push({ icon: "icons/mob/human_parts", state: "b_golem_eyes", layer: BADTIME_LAYER });
+});
+
+/** /datum/species/golem/bone */
+class BoneGolem extends GolemSpecies {
+  bonechill: BonechillAction | null = null;
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    this.bonechill = new BonechillAction();
+    this.bonechill.grant(C);
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    this.bonechill?.remove(C);
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+  }
+  override handleChemicals(chem: Reagent, H: Human): boolean {
+    super.handleChemicals(chem, H);
+    if (chem.type === "/datum/reagent/consumable/milk") {
+      if (chem.volume >= 6) {
+        H.reagents.remove(chem.type, chem.volume - 5);
+        H.toChat("<span class='warning'>The excess milk is dripping off your bones!</span>");
+      }
+      healBodypartDamage(H, 1.5, 0, 0);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
       return true;
     }
-    return super.attackBy(item, user, params);
+    if (chem.type === "/datum/reagent/toxin/bonehurtingjuice") {
+      H.adjustBruteLoss(0.5, false);
+      H.reagents.remove(chem.type, REAGENTS_METABOLISM);
+      return true;
+    }
+    return false;
   }
 }
-golem("plastic golem", { prefix: "Plastic", infoText: "As a <span class='danger'>Plastic Golem</span>, you are capable of ventcrawling and passing through plastic flaps as long as you are naked." }, {
-  name: "Plastic Golem",
-  fixedColor: "#ffffff",
-  onGain: (h) => void ((h as Human & { ventcrawler?: number }).ventcrawler = 1),
-  onLose: (h) => void ((h as Human & { ventcrawler?: number }).ventcrawler = 0),
-});
-golem("bronze golem", { prefix: "Bronze", infoText: "As a <span class='danger'>Bronze Golem</span>, you are very resistant to loud noises, and make loud noises if something hard hits you, however this ability does hurt your hearing." }, {
-  name: "Bronze Golem",
-  fixedColor: "#cd7f32",
-  stepSounds: ["sound/machines/clockcult/integration_cog_install.ogg", "sound/magic/clockwork/fellowship_armory.ogg"],
-});
-/** gong(): every hearer within seven tiles takes the ring; the original stops at the first dead one */
-function gong(h: Human) {
-  if (!cooldown(h, "gong", 15_000)) return;
-  for (const M of world.mobsInView(h, 7)) {
-    if (!(M instanceof Living)) continue;
-    if (M.stat === Stat.Dead) return;
-    if (M === h) {
-      h.toChat("<span class='narsiesmall'>You cringe with pain as your body rings around you!</span>");
-      h.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 100 });
-      h.soundbangAct(2, 0, 100, 1);
-      h.jitteriness += 7;
-    }
-    const distance = Math.max(Math.abs(M.x - h.x), Math.abs(M.y - h.y));
-    if (distance <= 1) {
-      M.toChat("<span class='narsiesmall'>GONG!</span>");
-      M.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 100 });
-      M.soundbangAct(1, 0, 30, 3);
-      M.confused += 10;
-      M.jitteriness += 4;
-      addMoodEvent(M, "gonged", "/datum/mood_event/loud_gong");
-    } else if (distance <= 3) {
-      M.toChat("<span class='cult'>GONG!</span>");
-      M.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 75 });
-      M.soundbangAct(1, 0, 15, 2);
-      M.jitteriness += 3;
-      addMoodEvent(M, "gonged", "/datum/mood_event/loud_gong");
-    } else {
-      M.toChat("<span class='warning'>GONG!</span>");
-      M.client?.sendSound({ file: "sound/effects/gong.ogg", volume: 50 });
-    }
-  }
-}
-golem("cardboard golem", { prefix: "Cardboard", infoText: "As a <span class='danger'>Cardboard Golem</span>, you aren't very strong, but you are a bit quicker and can easily create more brethren by using cardboard on yourself." }, {
-  name: "Cardboard Golem",
-  limbsId: "c_golem",
-  greyscale: false,
-  traits: FLAMMABLE_TRAITS,
-  attackVerb: "whips",
-  attackSound: "sound/weapons/whip.ogg",
-  missSound: "sound/weapons/etherealmiss.ogg",
-  armor: 25,
-  burnMod: 1.25,
-  speedMod: 1.5,
-  punchDamageLow: 4,
-  punchDamageHigh: 8,
-  punchStunThreshold: 7,
-});
-golem("leather golem", { prefix: "Leather", infoText: "As a <span class='danger'>Leather Golem</span>, you are flammable, but you can grab things with incredible ease, allowing all your grabs to start at a strong level." }, {
-  name: "Leather Golem",
-  fixedColor: "#624a2e",
-  traits: [...FLAMMABLE_TRAITS, Trait.StrongGrabber],
-  attackSound: "sound/weapons/whip.ogg",
-  grabSound: "sound/weapons/whipgrab.ogg",
-});
-golem("durathread golem", { prefix: "Durathread", infoText: "As a <span class='danger'>Durathread Golem</span>, your strikes will cause those your targets to start choking, but your woven body won't withstand fire as well." }, {
-  name: "Durathread Golem",
-  limbsId: "d_golem",
-  greyscale: false,
-  traits: FLAMMABLE_TRAITS,
-});
-golem("bone golem", { prefix: "Bone", infoText: "As a <span class='danger'>Bone Golem</span>, You have a powerful spell that lets you chill your enemies with fear, and milk heals you! Just make sure to watch our for bone-hurting juice." }, {
-  name: "Bone Golem",
-  limbsId: "b_golem",
-  greyscale: false,
-  sexes: false,
-  onGain: (h) => golemAction(h, "golem_bonechill", "Bone Chill", "icons/mob/actions/actions_spells", "bonechill", () => {
-    if (h.stat !== Stat.Conscious) return;
-    if (!cooldown(h, "bonechill", 60_000)) return h.toChat("<span class='notice'>You aren't ready yet to rattle your bones again</span>");
-    h.visibleMessage(`<span class='warning'>${e(h.name)} rattles their bones harrowingly.</span>`, "<span class='notice'>You rattle your bones</span>");
-    h.playSound(prob(3) ? "sound/magic/RATTLEMEBONES2.ogg" : "sound/magic/RATTLEMEBONES.ogg", 100);
-    for (const m of world.mobsInView(h, 7)) {
-      if (!(m instanceof Living) || m === h || isGolem(m) || m.hasTrait(Trait.ResistCold)) continue;
-      m.toChat("<span class='cultlarge'>A spine-chilling sound chills you to the bone!</span>");
-      m.bodytemperature -= 20;
-      addMoodEvent(m, "spooked", "spooked");
-    }
-  }),
-  onLose: (h) => h.removeAction("golem_bonechill"),
-  life: (h) => {
-    const r = (h as Human & { reagents?: { amount(p: string): number; remove(p: string, n: number): number } }).reagents;
-    if (!r) return;
-    if (r.amount("/datum/reagent/consumable/milk") > 0) h.adjustBruteLoss(-1.5);
-    if (r.amount("/datum/reagent/toxin/bonehurtingjuice") > 0) h.adjustBruteLoss(0.5);
-  },
-});
-golem("capitalist golem", { prefix: "Capitalist", randomEligible: false, infoText: "As a <span class='danger'>Capitalist Golem</span>, your fist spreads the powerful industrializing light of capitalism." }, {
-  name: "Capitalist Golem",
-  limbsId: "ca_golem",
-  greyscale: false,
-  attackVerb: "monopoliz",
-  onGain: (h) => {
-    h.equipToSlot(world.spawn<Item>("/obj/item/clothing/head/that", h.getTurf()), "head", true);
-    h.equipToSlot(world.spawn<Item>("/obj/item/clothing/glasses/monocle", h.getTurf()), "glasses", true);
-    h.revive(true);
-    h.client?.sendSound({ file: "sound/misc/capitialism.ogg", volume: 100 });
-    // Kept even if the species changes again, as in the original
-    addSpell(h, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
-  },
-});
-golem("soviet golem", { prefix: "Soviet", randomEligible: false, infoText: "As a <span class='danger'>Soviet Golem</span>, your fist spreads the bright soviet light of communism." }, {
-  name: "Soviet Golem",
-  limbsId: "s_golem",
-  greyscale: false,
-  attackVerb: "nationaliz",
-  onGain: (h) => {
-    h.equipToSlot(world.spawn<Item>("/obj/item/clothing/head/ushanka", h.getTurf()), "head", true);
-    h.revive(true);
-    h.client?.sendSound({ file: "sound/misc/Russian_Anthem_chorus.ogg", volume: 100 });
-    addSpell(h, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
-  },
-});
+registerSpecies("/datum/species/golem/bone", BoneGolem);
 
-// ---- reactions to being hit: bluespace teleports, bananium drops peels, bronze gongs ----
-function struck(h: Human, by: Mob | null) {
-  if (by === h) return;
-  switch (h.speciesId) {
-    case "bluespace golem":
-      return reactiveTeleport(h);
-    case "bananium golem":
-      if (cooldown(h, "banana", 10_000) && h.getTurf()) world.spawn("/obj/item/grown/bananapeel/specialpeel", h.getTurf()!);
+/** /datum/species/golem/capitalist */
+class CapitalistGolem extends GolemSpecies {
+  lastCash = 0;
+  cashCooldown = 100;
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    equipNewOrDel(C, "/obj/item/clothing/head/that", "head");
+    equipNewOrDel(C, "/obj/item/clothing/glasses/monocle", "glasses");
+    C.revive(true);
+    C.client?.sendSound({ file: "sound/misc/capitialism.ogg", volume: 100 });
+    addSpell(C, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    removeSpell(C, "/obj/effect/proc_holder/spell/aoe_turf/knock");
+  }
+  override specUnarmedattacked(user: Human, target: Human) {
+    super.specUnarmedattacked(user, target);
+    if (isGolem(target)) return;
+    if (target.nutrition >= NUTRITION_LEVEL_FAT) {
+      target.setSpecies("/datum/species/golem/capitalist");
       return;
-    case "bronze golem":
-      return gong(h);
+    }
+    target.adjustNutrition(40);
+  }
+  /** handle_speech() */
+  handleSpeech(H: Human, speechArgs: SpeechArgs) {
+    H.playSound("sound/misc/mymoney.ogg", 25, false);
+    speechArgs.message = "Hello, I like money!";
   }
 }
-// spec_hitby(): the bluespace and bananium golems only react to items someone else threw; bronze gongs for anything
-world.events.on("speciesHitby", (H: Human, AM: Movable) => {
-  if (!isGolem(H)) return;
-  if (H.speciesId === "bronze golem") return gong(H);
-  if (!(AM instanceof Item) || AM.thrownBy === H) return;
-  if (H.speciesId === "bluespace golem") return reactiveTeleport(H);
-  if (H.speciesId === "bananium golem") {
-    world.spawn("/obj/item/grown/bananapeel/specialpeel", H.getTurf());
-    // last_banana = world.time, whether or not the cooldown had run out
-    cooldowns.get(H)?.set("banana", Date.now() + 10_000) ?? cooldowns.set(H, new Map([["banana", Date.now() + 10_000]]));
-  }
-});
-world.events.on("meleeHit", (target: Atom, _item: Item, user: Mob) => {
-  if (isGolem(target)) struck(target, user);
-});
-world.events.on("projectileHitMob", (_p: Atom, target: Atom) => {
-  if (isGolem(target)) struck(target, null);
-});
-world.events.on("mobProjectileHit", (target: Living, p: Projectile, out: { deflect: boolean; blocked: boolean }) => {
-  if (!isGolem(target) || (p.firer === target && p.original === target)) return;
-  const flag = (p as Projectile & { flag?: string }).flag;
-  // Sand: bullets sink harmlessly in
-  if (target.speciesId === "sand golem" && (flag === "bullet" || flag === "bomb")) {
-    target.playSound("sound/effects/shovel_dig.ogg", 70, true);
-    target.visibleMessage(`<span class='danger'>The ${e(p.name)} sinks harmlessly in ${e(target.name)}'s sandy body!</span>`);
-    out.blocked = true;
-  }
-  // Glass: lasers bounce off
-  if (target.speciesId === "glass golem" && (flag === "laser" || flag === "energy")) {
-    target.visibleMessage(`<span class='danger'>The ${e(p.name)} gets reflected by ${e(target.name)}'s glass skin!</span>`);
-    out.deflect = true;
-  }
-});
-// Punches from the meme golems, and durathread's choking strands
-world.events.on("humanPunched", (attacker: Human, target: Human) => {
-  if (attacker.speciesId === "durathread golem") world.events.emit("applyStatus", target, "strandling");
-  if (GOLEMS.has(target.speciesId)) {
-    struck(target, attacker);
-    return;
-  }
-  if (attacker.speciesId === "capitalist golem") {
-    if (target.nutrition >= 450) target.setSpecies("capitalist golem");
-    else target.nutrition += 40;
-  } else if (attacker.speciesId === "soviet golem") {
-    if (target.nutrition <= 50) target.setSpecies("soviet golem");
-    else target.nutrition = Math.max(0, target.nutrition - 40);
-  }
-});
-// The meme golems only ever say one thing
-world.events.on("modifySpeech", (m: Mob, out: { text: string }) => {
-  if (!(m instanceof Human)) return;
-  if (m.speciesId === "capitalist golem") {
-    m.playSound("sound/misc/mymoney.ogg", 25);
-    out.text = "Hello, I like money!";
-  } else if (m.speciesId === "soviet golem") {
-    m.playSound("sound/misc/Cyka Blyat.ogg", 25);
-    out.text = "Cyka Blyat";
-  }
-});
-// Species with something to say about dying
-world.events.on("mobDeath", (m: Mob) => {
-  if (m instanceof Human && !m.destroyed) m.species.onDeath?.(m);
-});
-// Cardboard golems make brothers out of cardboard
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (target !== user || !(user instanceof Human) || user.speciesId !== "cardboard golem" || !(item instanceof Stack) || !item.isType("/obj/item/stack/sheet/cardboard")) return;
-  out.handled = true;
-  if (item.amount < 10) return user.toChat("<span class='warning'>You do not have enough cardboard!</span>");
-  if (!cooldown(user, "brother", 0)) return;
-  user.toChat("<span class='notice'>You attempt to create a new cardboard brother.</span>");
-  void user.doAfter(30, user).then((ok) => {
-    if (!ok || !cooldown(user, "brother", 30_000)) return;
-    if (!item.use(10)) return user.toChat("<span class='warning'>You do not have enough cardboard!</span>");
-    user.toChat("<span class='notice'>You create a new cardboard golem shell.</span>");
-    const shell = world.spawn<GolemShellSpawn>("/obj/effect/mob_spawn/human/golem/servant", user.getTurf()!);
-    shell.setup("cardboard golem", owners.get(user) ?? null);
-  });
-});
-/** Servant golems obey whoever made the shell */
-const owners = new WeakMap<Human, Living>();
+registerSpecies("/datum/species/golem/capitalist", CapitalistGolem);
 
-// ---- shells and spawners ----
-/** Mineral to golem, for finishing a shell with ten sheets */
-export const SHELL_MATERIALS: [string, string][] = [
-  ["/obj/item/stack/sheet/metal", "iron golem"],
-  ["/obj/item/stack/sheet/glass", "glass golem"],
-  ["/obj/item/stack/sheet/plasteel", "plasteel golem"],
-  ["/obj/item/stack/sheet/mineral/sandstone", "sand golem"],
-  ["/obj/item/stack/sheet/mineral/plasma", "plasma golem"],
-  ["/obj/item/stack/sheet/mineral/diamond", "diamond golem"],
-  ["/obj/item/stack/sheet/mineral/gold", "gold golem"],
-  ["/obj/item/stack/sheet/mineral/silver", "silver golem"],
-  ["/obj/item/stack/sheet/mineral/uranium", "uranium golem"],
-  ["/obj/item/stack/sheet/mineral/bananium", "bananium golem"],
-  ["/obj/item/stack/sheet/mineral/titanium", "titanium golem"],
-  ["/obj/item/stack/sheet/mineral/plastitanium", "plastitanium golem"],
-  ["/obj/item/stack/sheet/mineral/abductor", "alloy golem"],
-  ["/obj/item/stack/sheet/mineral/wood", "wood golem"],
-  ["/obj/item/stack/sheet/bluespace_crystal", "bluespace golem"],
-  ["/obj/item/stack/sheet/runed_metal", "runic golem"],
-  ["/obj/item/stack/medical/gauze", "cloth golem"],
-  ["/obj/item/stack/sheet/cloth", "cloth golem"],
-  ["/obj/item/stack/sheet/mineral/adamantine", "adamantine golem"],
-  ["/obj/item/stack/sheet/plastic", "plastic golem"],
-  ["/obj/item/stack/tile/brass", "clockwork golem"],
-  ["/obj/item/stack/tile/bronze", "bronze golem"],
-  ["/obj/item/stack/sheet/cardboard", "cardboard golem"],
-  ["/obj/item/stack/sheet/leather", "leather golem"],
-  ["/obj/item/stack/sheet/bone", "bone golem"],
-  ["/obj/item/stack/sheet/durathread", "durathread golem"],
-  ["/obj/item/stack/sheet/cotton/durathread", "durathread golem"],
-  ["/obj/item/stack/sheet/capitalisium", "capitalist golem"],
-  ["/obj/item/stack/sheet/stalinium", "soviet golem"],
-];
+/** /datum/species/golem/soviet */
+class SovietGolem extends GolemSpecies {
+  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
+    super.onSpeciesGain(C, oldSpecies, prefLoad);
+    equipNewOrDel(C, "/obj/item/clothing/head/ushanka", "head");
+    C.revive(true);
+    C.client?.sendSound({ file: "sound/misc/Russian_Anthem_chorus.ogg", volume: 100 });
+    addSpell(C, createSpell("/obj/effect/proc_holder/spell/aoe_turf/knock"));
+  }
+  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
+    super.onSpeciesLoss(C, newSpecies, prefLoad);
+    removeSpell(C, "/obj/effect/proc_holder/spell/aoe_turf/knock");
+  }
+  override specUnarmedattacked(user: Human, target: Human) {
+    super.specUnarmedattacked(user, target);
+    if (isGolem(target)) return;
+    if (target.nutrition <= NUTRITION_LEVEL_STARVING) {
+      target.setSpecies("/datum/species/golem/soviet");
+      return;
+    }
+    target.adjustNutrition(-40);
+  }
+  /** handle_speech() */
+  handleSpeech(H: Human, speechArgs: SpeechArgs) {
+    H.playSound("sound/misc/Cyka Blyat.ogg", 25, false);
+    speechArgs.message = "Cyka Blyat";
+  }
+}
+registerSpecies("/datum/species/golem/soviet", SovietGolem);
+
+/** isgolem() */
+export const isGolem = (A: unknown): boolean => A instanceof Human && A.species instanceof GolemSpecies;
+
+// COMSIG_MOB_SAY: the species that registered handle_speech() on their body
+world.events.on("mobSay", (M: Mob, speechArgs: SpeechArgs) => {
+  if (!(M instanceof Human)) return;
+  const S = M.species;
+  if (S instanceof BananiumGolem || S instanceof ClockworkGolem || S instanceof CapitalistGolem || S instanceof SovietGolem) S.handleSpeech(M, speechArgs);
+});
+
+// ---- ruins/lavaland_ruin_code.dm: the golem shell ----
+/** golem_shell_species_types: the sheets that finish a shell, by merge type */
+const GOLEM_SHELL_SPECIES_TYPES: Readonly<Record<string, string>> = {
+  "/obj/item/stack/sheet/metal": "/datum/species/golem",
+  "/obj/item/stack/sheet/glass": "/datum/species/golem/glass",
+  "/obj/item/stack/sheet/plasteel": "/datum/species/golem/plasteel",
+  "/obj/item/stack/sheet/mineral/sandstone": "/datum/species/golem/sand",
+  "/obj/item/stack/sheet/mineral/plasma": "/datum/species/golem/plasma",
+  "/obj/item/stack/sheet/mineral/diamond": "/datum/species/golem/diamond",
+  "/obj/item/stack/sheet/mineral/gold": "/datum/species/golem/gold",
+  "/obj/item/stack/sheet/mineral/silver": "/datum/species/golem/silver",
+  "/obj/item/stack/sheet/mineral/uranium": "/datum/species/golem/uranium",
+  "/obj/item/stack/sheet/mineral/bananium": "/datum/species/golem/bananium",
+  "/obj/item/stack/sheet/mineral/titanium": "/datum/species/golem/titanium",
+  "/obj/item/stack/sheet/mineral/plastitanium": "/datum/species/golem/plastitanium",
+  "/obj/item/stack/sheet/mineral/abductor": "/datum/species/golem/alloy",
+  "/obj/item/stack/sheet/mineral/wood": "/datum/species/golem/wood",
+  "/obj/item/stack/sheet/bluespace_crystal": "/datum/species/golem/bluespace",
+  "/obj/item/stack/sheet/runed_metal": "/datum/species/golem/runic",
+  "/obj/item/stack/medical/gauze": "/datum/species/golem/cloth",
+  "/obj/item/stack/sheet/cloth": "/datum/species/golem/cloth",
+  "/obj/item/stack/sheet/mineral/adamantine": "/datum/species/golem/adamantine",
+  "/obj/item/stack/sheet/plastic": "/datum/species/golem/plastic",
+  "/obj/item/stack/tile/brass": "/datum/species/golem/clockwork",
+  "/obj/item/stack/tile/bronze": "/datum/species/golem/bronze",
+  "/obj/item/stack/sheet/cardboard": "/datum/species/golem/cardboard",
+  "/obj/item/stack/sheet/leather": "/datum/species/golem/leather",
+  "/obj/item/stack/sheet/bone": "/datum/species/golem/bone",
+  "/obj/item/stack/sheet/durathread": "/datum/species/golem/durathread",
+  "/obj/item/stack/sheet/cotton/durathread": "/datum/species/golem/durathread",
+  "/obj/item/stack/sheet/capitalisium": "/datum/species/golem/capitalist",
+  "/obj/item/stack/sheet/stalinium": "/datum/species/golem/soviet",
+};
+
+/** /obj/item/golem_shell */
 export class GolemShell extends Item {
   override type = "/obj/item/golem_shell";
   shellType = "/obj/effect/mob_spawn/human/golem";
-  override attackBy(item: Item, user: Mob) {
-    if (!(item instanceof Stack)) return super.attackBy(item, user);
-    const match = SHELL_MATERIALS.find(([p]) => item.isType(p));
-    if (!match) return user.toChat("<span class='warning'>You can't build a golem out of this kind of material!</span>"), true;
-    if (!item.use(10)) return user.toChat("<span class='warning'>You need at least ten sheets to finish a golem!</span>"), true;
-    user.toChat(`You finish up the golem shell with ten sheets of ${e(item.name)}.`);
-    const t = this.getTurf()!;
-    const spawn = world.spawn<GolemShellSpawn>(this.shellType, t);
-    spawn.setup(match[1], user instanceof Living ? user : null);
-    this.qdel();
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    super.attackBy(I, user, params);
+    if (I.isType("/obj/item/stack")) {
+      const O = I as Stack;
+      const species = O.mergeType ? GOLEM_SHELL_SPECIES_TYPES[O.mergeType] : undefined;
+      if (species) {
+        if (O.use(10)) {
+          user.toChat(`You finish up the golem shell with ten sheets of ${e(O.name)}.`);
+          world.spawn<GolemShellSpawn>(this.shellType, this.getTurf()).setup(species, user instanceof Living ? user : null);
+          this.qdel();
+        } else user.toChat("<span class='warning'>You need at least ten sheets to finish a golem!</span>");
+      } else user.toChat("<span class='warning'>You can't build a golem out of this kind of material!</span>");
+    }
     return true;
   }
 }
-export class ServantGolemShell extends GolemShell {
-  override type = "/obj/item/golem_shell/servant";
-  override shellType = "/obj/effect/mob_spawn/human/golem/servant";
-}
-/** The finished shell, waiting for a ghost (or a golem who wants a new body) */
+registerType("/obj/item/golem_shell", GolemShell);
+
+// ---- ghost_role_spawners.dm: golem shells waiting for a ghost ----
+/** /obj/effect/mob_spawn/human/golem */
 export class GolemShellSpawn extends MobSpawn {
   override type = "/obj/effect/mob_spawn/human/golem";
-  golemSpecies = "iron golem";
   hasOwner = false;
+  /** if golems can switch bodies to this new shell */
   canTransfer = true;
+  /** golem's owner if it has one */
   owner: Living | null = null;
-  override initialize() {
-    super.initialize();
-    this.hasOwner = this.isType("/obj/effect/mob_spawn/human/golem/servant");
-    const v = resolvedVars(this.type) as { mobSpecies?: unknown };
-    const path = typeof v.mobSpecies === "string" ? v.mobSpecies : (v.mobSpecies as { $type?: string } | null)?.$type;
-    const id = path ? (resolvedVars(path) as { id?: string }).id : null;
-    if (id && GOLEMS.has(id)) this.golemSpecies = id;
-  }
-  setup(species: string, creator: Living | null) {
-    this.golemSpecies = species;
-    const g = GOLEMS.get(species);
-    if (g) this.name = `${this.name} (${g.prefix})`;
-    if (this.hasOwner && creator) {
+  /** create()'s name: a golem moving in keeps theirs */
+  private transferName: string | null = null;
+
+  /** Initialize(mapload, species, creator), for a shell finished mid-round */
+  setup(species: string | null, creator: Mob | null) {
+    // spawners list uses object name to register
+    if (species) {
+      this.name += ` (${String(initial(species, "prefix") ?? "")})`;
+      this.mobSpecies = species;
+      unregisterSpawner(this);
+      registerSpawner(this);
+    }
+    const A = this.getTurf()?.area;
+    if (A) notifyGhosts(`A ${e(String((species && initial(species, "prefix")) ?? ""))} golem shell has been completed in the ${e(A.name)}.`, { source: this, action: "attack", ignoreKey: "golem" });
+    if (this.hasOwner && creator instanceof Living) {
+      this.flavourText = `<span class='big bold'>You are a Golem.</span><b> You move slowly, but are highly resistant to heat and cold as well as blunt trauma. You are unable to wear clothes, but can still use most tools. Serve ${e(creator.name)}, and assist ${pThem(creator)} in completing ${pTheir(creator)} goals at any cost.</b>`;
       this.owner = creator;
-      this.flavourText = `<span class='big bold'>You are a Golem.</span><b> You move slowly, but are highly resistant to heat and cold as well as blunt trauma. You are unable to wear clothes, but can still use most tools. Serve ${e(creator.name)}, and assist them in completing their goals at any cost.</b>`;
     }
-    // The spawners list goes by name, so the shell re-registers under its new one
-    unregisterSpawner(this);
-    registerSpawner(this);
-    const area = this.getTurf()?.area;
-    if (area) notifyGhosts(`A ${e(g?.prefix ?? "")} golem shell has been completed in the ${e(area.name)}.`, { source: this, action: "attack", ignoreKey: "golem" });
   }
-  override equip(m: Living) {
-    super.equip(m);
-    if (!(m instanceof Human)) return;
-    m.setSpecies(this.golemSpecies);
-    const name = this.hasOwner ? `${GOLEMS.get(this.golemSpecies)?.prefix ?? "Iron"} Golem (${rand(1, 999)})` : golemName(this.golemSpecies);
-    m.realName = m.name = name;
-    if (this.owner) owners.set(m, this.owner);
-  }
-  override create(player: import("../../net/player").Player | null) {
-    super.create(player);
-    const m = player?.mob;
-    if (!(m instanceof Human)) return;
-    const g = GOLEMS.get(this.golemSpecies);
-    if (g?.infoText) m.toChat(g.infoText);
-    if (!this.owner) m.toChat("Build golem shells in the autolathe, and feed refined mineral sheets to the shells to bring them to life! You are generally a peaceful group unless provoked.");
+
+  override special(newSpawn: Living, _player: import("../../net/player").Player | null) {
+    const X = String(this.mobSpecies ?? "/datum/species/golem");
+    newSpawn.toChat(String(initial(X, "infoText") ?? ""));
+    if (!this.owner) newSpawn.toChat("Build golem shells in the autolathe, and feed refined mineral sheets to the shells to bring them to life! You are generally a peaceful group unless provoked.");
     else {
-      m.toChat(`<b>Serve ${e(this.owner.realName)}, your creator.</b>`);
-      log(LogCategory.Game, `${m.ckey} possessed a golem shell enslaved to ${this.owner.ckey}`);
+      newSpawn.mind?.storeMemory(`<b>Serve ${e(this.owner.realName)}, your creator.</b>`);
+      newSpawn.mind?.enslaveMindToCreator(this.owner);
+      log(LogCategory.Game, `${newSpawn.ckey} possessed a golem shell enslaved to ${this.owner.ckey}.`);
+      log(LogCategory.Admin, `${newSpawn.ckey} possessed a golem shell enslaved to ${this.owner.ckey}.`);
     }
-    m.job = this.hasOwner ? "Servant Golem" : "Free Golem";
+    if (newSpawn instanceof Human) {
+      const H = newSpawn;
+      if (this.hasOwner && H.species instanceof GolemSpecies) H.species.owner = this.owner;
+      H.setClonedAppearance();
+      if (!this.transferName) {
+        if (this.hasOwner) fullyReplaceCharacterName(H, null, `${String(initial(X, "prefix") ?? "")} Golem (${rand(1, 999)})`);
+        else fullyReplaceCharacterName(H, null, H.species.randomName(H.gender));
+      } else fullyReplaceCharacterName(H, null, this.transferName);
+      H.job = this.hasOwner ? "Servant Golem" : "Free Golem";
+    }
   }
-  /** A golem can move into a new shell; the old body dies */
+
   override attackHand(user: Mob) {
-    if (!isGolem(user) || !this.canTransfer || !this.uses) return super.attackHand(user);
-    const p = [...world.players].find((x) => x.mob === user);
-    if (!p) return true;
-    p.openWindow({ id: `alert:golemswap${this.id}`, kind: "alert", title: "", width: 360, height: 150, data: { message: `Transfer your soul to ${this.name}? (Warning, your old body will die!)`, buttons: ["Yes", "No"], ui: "golemswap", action: "swap", arg: "answer", extra: { shell: this.id } } });
+    if (super.attackHand(user)) return true;
+    if (isGolem(user) && this.canTransfer) {
+      const p = [...world.players].find((x) => x.mob === user);
+      if (!p) return true;
+      p.openWindow({ id: `alert:golemswap${this.id}`, kind: "alert", title: "", width: 360, height: 150, data: { message: `Transfer your soul to ${this.name}? (Warning, your old body will die!)`, buttons: ["Yes", "No"], ui: "golemswap", action: "swap", arg: "answer", extra: { shell: this.id } } });
+    }
     return true;
   }
-  transferInto(user: Mob) {
+
+  /** The golem said yes */
+  transferInto(user: Living) {
     const p = [...world.players].find((x) => x.mob === user);
-    if (!p || this.destroyed || this.uses <= 0) return true;
+    if (!p || this.destroyed || this.uses <= 0) return;
     log(LogCategory.Game, `${user.ckey} golem-swapped into ${this.name}`);
     user.visibleMessage(`<span class='notice'>A faint light leaves ${e(user.name)}, moving to ${e(this.name)} and animating it!</span>`, `<span class='notice'>You leave your old body behind, and transfer into ${e(this.name)}!</span>`);
     this.showFlavour = false;
-    const name = user.realName;
+    this.transferName = user.realName;
     this.create(p);
-    if (p.mob instanceof Human) p.mob.realName = p.mob.name = name;
-    (user as Living).death();
-    return true;
+    this.transferName = null;
+    user.death();
   }
 }
-
-
-registerType("/obj/item/golem_shell", GolemShell);
-registerType("/obj/item/golem_shell/servant", ServantGolemShell);
 registerType("/obj/effect/mob_spawn/human/golem", GolemShellSpawn);
-registerType("/obj/structure/cloth_pile", ClothPile);
 
 registerUI("golemswap", (p, action, params) => {
   const s = world.get(Number(params.shell));
-  if (action === "swap" && params.answer === "Yes" && s instanceof GolemShellSpawn && p.mob && isGolem(p.mob)) s.transferInto(p.mob);
+  if (action === "swap" && params.answer === "Yes" && s instanceof GolemShellSpawn && p.mob instanceof Living && isGolem(p.mob)) s.transferInto(p.mob);
 });

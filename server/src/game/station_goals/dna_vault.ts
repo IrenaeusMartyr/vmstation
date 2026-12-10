@@ -221,17 +221,17 @@ export class DnaVault extends Machinery {
         break;
       case VAULT_FIREPROOF:
         h.toChat("<span class='notice'>You feel fireproof.</span>");
-        h.burnModOverride = 0.5;
+        h.species.burnmod = 0.5;
         h.traits.add(Trait.ResistHeat);
         h.traits.add(Trait.NoFire);
         break;
       case VAULT_STUNTIME:
         h.toChat("<span class='notice'>Nothing can keep you down for long.</span>");
-        h.stunMod = 0.5;
+        h.species.stunmod = 0.5;
         break;
       case VAULT_ARMOUR:
         h.toChat("<span class='notice'>You feel tough.</span>");
-        h.speciesArmorOverride = 30;
+        h.species.armor = 30;
         h.traits.add(Trait.PiercImmune);
         break;
       case VAULT_SPEED:
