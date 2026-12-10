@@ -60,97 +60,6 @@ registerWindow("stack", (c) => {
   c.body.append(body);
 });
 
-// ---- pda ----
-// the PDA, laid out like the original PDA.dm browse() page: olive background, monospace text,
-// underlined black links with the pda_icons images
-const PDA_ICON: Record<string, string> = {
-  honk: "honk", trombone: "honk", manifest: "notes", status: "status", power: "power", medrec: "medical", scan1: "scanner",
-  secrec: "cuffs", supply: "crate", bots: "medbot", custodial: "bucket", signaler: "signaler", news: "notes", scan3: "reagent",
-  scan4: "reagent", scan5: "reagent", door: "rdoor", virus: "boom", atmos: "atmos", light: "flashlight",
-};
-const PDA_SECTIONS: [string, string][] = [["General", "General Functions"], ["Engineering", "Engineering Functions"], ["Medical", "Medical Functions"], ["Security", "Security Functions"], ["Quartermaster", "Quartermaster Functions:"], ["Utilities", "Utilities"]];
-const pdaImg = (name: string) => h("img", { src: `/assets/pda_icons/pda_${name}.png`, class: "pda-img" });
-
-registerWindow("pda", (c) => {
-  const d = c.data;
-  const mode: string = (c.state.mode ??= "home");
-  const go = (m: string) => { c.state.mode = m; rerender(c); };
-  const link = (label: Node | string, fn: () => void, icon?: string) => h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); fn(); } }, icon ? pdaImg(icon) : "", label);
-  c.body.classList.add("pda");
-  const sc = d.screen as { title: string; rows: { text?: string; buttons?: { label: string; act: string; params?: Record<string, unknown>; on?: boolean }[]; input?: { key: string; placeholder: string } }[] } | null;
-  const atHome = mode === "home" && !sc;
-  // Top bar: Refresh | Eject cartridge | Return
-  const bar = h("div", null, link("Refresh", () => c.act("refresh"), "refresh"));
-  if (d.cart) bar.append(" | ", link(`Eject ${d.cart.name}`, () => c.act("ejectcart"), "eject"));
-  if (!atHome) bar.append(" | ", link("Return", () => (sc ? c.act("prog", { id: "" }) : go(mode === "messages" ? "messenger" : "home")), "menu"));
-  c.body.append(bar, h("br"));
-
-  if (sc) {
-    c.body.append(h("h4", null, sc.title));
-    for (const r of sc.rows) {
-      const row = h("div");
-      if (r.text) row.append(h("span", { html: r.text }));
-      if (r.input) row.append(h("input", { "data-key": `pi_${r.input.key}`, placeholder: r.input.placeholder }));
-      for (const btn of r.buttons ?? []) {
-        row.append(" ", link(btn.on ? h("b", null, btn.label) : btn.label, () => {
-          const params: Record<string, unknown> = {};
-          for (const [k, v] of Object.entries(btn.params ?? {})) params[k] = typeof v === "string" && v.startsWith("$") ? (c.body.querySelector(`[data-key=pi_${v.slice(1)}]`) as HTMLInputElement | null)?.value ?? "" : v;
-          c.act(btn.act, params);
-        }));
-      }
-      c.body.append(row);
-    }
-    return;
-  }
-  if (mode === "home") {
-    c.body.append(
-      h("h2", null, "PERSONAL DATA ASSISTANT v.1.2"),
-      `Owner: ${d.owner ?? "Unknown"}, ${d.job ?? ""}`, h("br"),
-      "ID: ", d.id ? link(`${d.id.name}, ${d.id.assignment}`, () => c.act("eject")) : "----------", h("br"), h("br"),
-      `${d.time ?? ""}`, h("br"),
-      `${new Date().toLocaleString("en-US", { month: "short", day: "2-digit" })} ${new Date().getFullYear() + 540}`, h("br"), h("br"),
-    );
-    const progs = (d.programs ?? []) as { id: string; label: string; section: string }[];
-    for (const [key, heading] of PDA_SECTIONS) {
-      const items = progs.filter((p) => p.section === key).map((p) => h("li", null, link(p.label, () => c.act("prog", { id: p.id }), PDA_ICON[p.id] ?? "blank")));
-      if (key === "General") items.unshift(h("li", null, link("Notekeeper", () => go("notes"), "notes")), h("li", null, link("Messenger", () => go("messenger"), "mail")));
-      if (!items.length) continue;
-      c.body.append(h("h4", null, heading), h("ul", null, ...items));
-    }
-  } else if (mode === "notes") {
-    c.body.append(h("h4", null, pdaImg("notes"), " Notekeeper V2.2"));
-    if (c.state.editing) {
-      const ta = h("textarea", { "data-key": "note", style: "width:100%; height:200px" }) as HTMLTextAreaElement;
-      ta.value = c.state.note ?? d.note;
-      ta.addEventListener("input", () => (c.state.note = ta.value));
-      c.body.append(ta, h("br"), link("Save", () => { c.act("note", { text: ta.value }); c.state.editing = false; rerender(c); }));
-    } else {
-      c.body.append(link("Edit", () => { c.state.editing = true; rerender(c); }), h("hr"), h("div", { style: "white-space:pre-wrap" }, d.note ?? ""));
-    }
-  } else if (mode === "messenger") {
-    c.body.append(
-      h("h4", null, pdaImg("mail"), " SpaceMessenger V3.9.6"),
-      link(`Ringer: ${d.silent ? "Off" : "On"}`, () => c.act("silent"), "bell"), " | ",
-      link("Set Ringtone", () => { const t = window.prompt("Set your ringtone", d.ringtone ?? ""); if (t !== null) c.act("ringtone", { text: t }); }, "bell"), " | ",
-      link("Messages", () => go("messages"), "mail"), h("br"),
-      h("h4", null, pdaImg("menu"), " Detected PDAs"),
-    );
-    const contacts = (d.contacts ?? []) as { ref: number; name: string }[];
-    c.body.append(contacts.length
-      ? h("ul", null, ...contacts.map((p) => h("li", null, link(p.name, () => { const t = window.prompt(`Message to ${p.name}`); if (t && t.trim()) c.act("send", { ref: p.ref, text: t }); }))))
-      : h("div", null, "No other PDAS located"));
-  } else if (mode === "messages") {
-    c.body.append(h("h4", null, pdaImg("mail"), " SpaceMessenger V3.9.6"), h("h4", null, pdaImg("mail"), " Messages"));
-    for (const m of (d.messages ?? []) as { from: string; text: string; time: string }[]) c.body.append(h("div", null, `[${m.time}] `, h("b", null, m.from), `: ${m.text}`));
-  }
-});
-
-function rerender(c: WinCtx) {
-  // Local re-render trick: the window manager re-renders on update, so fake one
-  const ev = new CustomEvent("win-rerender", { detail: c.id });
-  window.dispatchEvent(ev);
-}
-
 // ---- polls ----
 registerWindow("polls", (c) => {
   const d = c.data;
@@ -322,6 +231,9 @@ registerWindow("prefs", (c) => {
         b("See Runechat for non-mobs: "), link(p.seeChatNonMob !== false ? "Enabled" : "Disabled", () => send({ seeChatNonMob: p.seeChatNonMob === false })), br(),
         br(),
         b("Keybindings: "), link(p.hotkeys ? "Hotkeys" : "Default", () => send({ toggleHotkeys: true })), br(),
+        br(),
+        b("PDA Color: "), colour("pdaColor", p.pdaColor ?? "#808000"), br(),
+        b("PDA Style: "), pick("Choose your PDA style.", "pdaStyle", d.pdaStyles ?? [], p.pdaStyle ?? "Monospaced"), br(),
         br(),
         ...(d.preferredMaps ? [b("Preferred Map: "), pick("Choose your preferred map. This will be used to help weight random map selection.", "preferredMap", d.preferredMaps.options, p.preferredMap ?? ""), br()] : []),
         b("Ghost Ears: "), link(p.ghostEars !== false ? "All Speech" : "Nearest Creatures", () => send({ ghostEars: p.ghostEars === false })), br(),

@@ -84,6 +84,10 @@ export interface Preferences {
   allowMidroundAntag: boolean;
   ghostForm: string;
   ghostOrbit: string;
+  /** pda_color: the PDA interface's background */
+  pdaColor: string;
+  /** pda_style: the PDA interface's font (GLOB.pda_styles) */
+  pdaStyle: string;
   /** ghost_accs: "full" (hair on your ghost), "dir" (directional sprites only), "none" */
   ghostAccs: "full" | "dir" | "none";
   /** ghost_others: how other ghosts look to you, "their" setting, "default" sprites or "simple" white ghosts */
@@ -162,6 +166,8 @@ export function defaultPreferences(name: string): Preferences {
     allowMidroundAntag: true,
     ghostForm: "ghost",
     ghostOrbit: "circle",
+    pdaColor: "#808000",
+    pdaStyle: "Monospaced",
     ghostAccs: "full",
     ghostOthers: "their",
     ghostHud: true,

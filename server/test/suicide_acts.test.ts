@@ -23,7 +23,7 @@ test("suicide acts", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];
     h.toChat = (m: string) => said.push(m);
-    h.client = { openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: (m: string) => said.push(m), setViewRange: () => {}, sendFx: () => {} };
+    h.client = { prefs: { pdaColor: "#808000", pdaStyle: "Monospaced" }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: (m: string) => said.push(m), setViewRange: () => {}, sendFx: () => {} };
     const item = holding ? world.spawn<any>(holding, floor) : null;
     if (item) h.putInActiveHand(item);
     return { h, said, item };
@@ -102,8 +102,7 @@ test("suicide acts", async () => {
   prompts.text = async () => null;
   const { h: p, item: pda } = spawnHuman("/obj/item/pda");
   await suicide(p);
-  assert.equal(pda.messages[0].from, "→ The Grim Reaper");
-  assert.equal(pda.messages[0].text, "i ded");
+  assert.equal(pda.tnote, "<i><b>&rarr; To The Grim Reaper:</b></i><br>i ded<br>");
   assert.equal(p.stat, Stat.Dead);
 
   // An empty energy gun: only pretending, but still oxygen

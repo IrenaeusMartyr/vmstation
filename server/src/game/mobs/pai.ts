@@ -27,7 +27,8 @@ import { dataCore, findRecord, sortRecord, type DataRecord } from "../datacore";
 import { HealthAnalyzer } from "../medical/medical";
 import { IntegratedSignaler, sanitizeFrequency, formatFrequency, MIN_FREE_FREQ, MAX_FREE_FREQ } from "../items/integrated_signaler";
 import type { PianoSynth } from "../items/instruments";
-import { Pda } from "../items/items";
+import type { Pda } from "../items/pda";
+import { cmdSendPdamesg, cmdShowMessageLog, getViewablePdas, isPda } from "../pda_messenger";
 import { EncryptionKey, type Radio } from "../radio";
 import { HudType } from "../huds";
 import type { SiliconCamera } from "../items/photography";
@@ -340,7 +341,6 @@ export class Pai extends Silicon {
   newscaster: Newscaster | null = null;
   hostscan: HealthAnalyzer | null = null;
   /** The pAI Messenger */
-  aiPDA: Pda | null = null;
 
   encryptmod = false;
   holoform = false;
@@ -802,9 +802,9 @@ export class Pai extends Silicon {
       case "state_laws":
         return this.checklaws();
       case "pda_msg_send":
-        return void this.cmdSendPdamesg();
+        return void cmdSendPdamesg(this, this);
       case "pda_msg_show":
-        return this.cmdShowMessageLog();
+        return cmdShowMessageLog(this, this);
       case "image_take":
         return this.aicamera?.toggleCameraMode(this);
       case "image_view":
@@ -818,55 +818,6 @@ export class Pai extends Silicon {
   /** ai_roster(): the crew manifest */
   aiRoster() {
     this.client?.openWindow({ id: "airoster", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: dataCore.getManifest() } });
-  }
-
-  /** The other PDAs a message can go to */
-  private viewablePdas(): Pda[] {
-    return ([...world.instancesOf(Pda)] as Pda[]).filter((P) => P.owner && !P.hidden && P !== this.aiPDA).sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  /** cmd_send_pdamesg() */
-  async cmdSendPdamesg() {
-    const pda = this.aiPDA;
-    if (!pda) return;
-    if (pda.hidden) {
-      this.toChat("Turn on your receiver in order to send messages.");
-      return;
-    }
-    const plist = new Map<string, Pda>();
-    for (const P of this.viewablePdas()) {
-      let key = P.owner!;
-      for (let n = 1; plist.has(key); n++) key = `${P.owner} (${n})`;
-      plist.set(key, P);
-    }
-    const c = await prompts.choose(this, "Please select a PDA", [...plist.keys()].sort());
-    const target = c ? plist.get(c) : null;
-    if (!target || this.incapacitated()) return;
-    await this.createMessage(target);
-  }
-
-  /** create_message(): type a message and send it */
-  async createMessage(target: Pda) {
-    const pda = this.aiPDA;
-    if (!pda) return;
-    const text = await prompts.text(this, `PDA Message to ${target.owner}`, "Please enter message", 280);
-    if (!text?.trim() || this.incapacitated()) return;
-    pda.sendMessage(this, target, text.trim());
-  }
-
-  /** cmd_show_message_log() */
-  cmdShowMessageLog() {
-    if (this.incapacitated()) return;
-    if (!this.aiPDA) {
-      this.toChat("You do not have a PDA. You should make an issue report about this.");
-      return;
-    }
-    this.client?.openWindow({ id: "pdalog", kind: "browse", title: "AI PDA Message Log", width: 400, height: 444, data: { html: this.messageLog() } });
-  }
-
-  /** The messenger's tnote */
-  private messageLog() {
-    return (this.aiPDA?.messages ?? []).map((m) => `<i><b>${e(m.from)}</b> (${e(m.time)}):</i><br>${e(m.text)}<br>`).join("");
   }
 
   // ---- the pAI OS (software.dm) ----
@@ -973,7 +924,7 @@ export class Pai extends Silicon {
       case "pdamessage": {
         const pda = this.aiPDA;
         if (!pda) break;
-        if (href.toggler) pda.hidden = !pda.hidden;
+        if (href.toggler) pda.toff = !pda.toff;
         else if (href.ringer) pda.silent = !pda.silent;
         else if (href.target !== undefined) {
           if (this.silent) {
@@ -981,7 +932,7 @@ export class Pai extends Silicon {
             return;
           }
           const target = world.get(Number(href.target));
-          if (target instanceof Pda) await this.createMessage(target);
+          if (isPda(target)) await pda.createMessage(this, target);
         }
         break;
       }
@@ -1270,13 +1221,13 @@ export class Pai extends Silicon {
     const pda = this.aiPDA;
     if (!pda) return "";
     let dat = "<h3>Digital Messenger</h3>";
-    dat += `<b>Signal/Receiver Status:</b> ${link(pda.hidden ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>", { software: "pdamessage", toggler: 1 })}<br>`;
+    dat += `<b>Signal/Receiver Status:</b> ${link(pda.toff ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>", { software: "pdamessage", toggler: 1 })}<br>`;
     dat += `<b>Ringer Status:</b> ${link(pda.silent ? "<font color='red'>[Off]</font>" : "<font color='green'>[On]</font>", { software: "pdamessage", ringer: 1 })}<br><br>`;
     dat += "<ul>";
-    if (!pda.hidden) for (const P of this.viewablePdas()) dat += `<li>${link(e(P.name), { software: "pdamessage", target: P.id })}</li>`;
+    if (!pda.toff) for (const P of [...getViewablePdas()].sort((a, b) => a.name.localeCompare(b.name))) if (P !== pda) dat += `<li>${link(e(P.name), { software: "pdamessage", target: P.id })}</li>`;
     dat += "</ul>";
     dat += "<br><br>";
-    dat += `Messages: <hr> ${this.messageLog()}`;
+    dat += `Messages: <hr> ${pda.tnote}`;
     return dat;
   }
 

@@ -61,9 +61,16 @@ test("traitor", async () => {
   assert.ok(said(alice, "into the ringtone select"), "told how to unlock it");
   assert.ok(mindOf(alice).memory.includes("Uplink Passcode"), "the code is remembered");
   assert.equal(up.telecrystals, 20);
-  pda.uiAct(alice, "ringtone", { text: "wrong" });
+  // The ringtone goes in through the PDA's Ringtone href
+  const ringtone = async (P: any, who: any, text: string) => {
+    const realText = prompts.text;
+    (prompts as any).text = async () => text;
+    await P.topic(who, { choice: "Ringtone" });
+    (prompts as any).text = realText;
+  };
+  await ringtone(pda, alice, "wrong");
   assert.ok(up.locked, "a wrong ringtone does nothing");
-  pda.uiAct(alice, "ringtone", { text: String(up.unlockCode).toUpperCase() });
+  await ringtone(pda, alice, String(up.unlockCode).toUpperCase());
   assert.ok(!up.locked && up.active && said(alice, "The PDA softly beeps."), "the code unlocks it");
   assert.ok(pda.blocksDetonation(), "an uplink PDA can't be detonated");
 
@@ -135,10 +142,11 @@ test("traitor", async () => {
   assert.equal(T.equipTraitor(mindOf(dave)), null);
 
   // The failsafe code blows the uplink up
-  const failPda = world.spawn<any>("/obj/item/pda", floor);
+  for (const I of [...alice.held]) if (I) alice.dropItem(I);
+  const failPda = giveItem(alice, "/obj/item/pda");
   const failUplink = U.addUplink(failPda, { owner: "nobody" });
   failUplink.failsafeCode = "666 Failsafe";
-  failPda.uiAct(alice, "ringtone", { text: "666 failsafe" });
+  await ringtone(failPda, alice, "666 failsafe");
   assert.ok(failPda.destroyed, "failsafe detonates");
 
   // A second uplink on the same item merges into the first

@@ -10,6 +10,8 @@ import type { Atom } from "../../engine/atom";
 import { distance, Movable, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { SiliconCamera } from "../items/photography";
+import type { Pda } from "../items/pda";
+import { cmdSendPdamesg, cmdShowMessageLog } from "../pda_messenger";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
@@ -119,6 +121,8 @@ export class Silicon extends Living {
   }
   /** aicamera: the camera inside it, for pictures */
   aicamera: SiliconCamera | null = null;
+  /** aiPDA: the built-in messenger of AIs and pAIs */
+  aiPDA: Pda | null = null;
 
   /** attack_drone(): not on harm intent */
   override attackDrone(M: Mob) {
@@ -695,6 +699,10 @@ export class AI extends Silicon implements SpeechComposer {
     super.initialize();
     this.icon = this.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
     this.createEye();
+    this.aiPDA = world.spawn<Pda>("/obj/item/pda/ai", this);
+    this.aiPDA.owner = this.realName;
+    this.aiPDA.ownjob = "AI";
+    this.aiPDA.name = `${this.realName} (${this.aiPDA.ownjob})`;
     this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/ai_camera", this);
     this.aiMulti = world.spawn<Multitool>("/obj/item/multitool", this);
     this.sight = 16 | 8 | 4;
@@ -1521,6 +1529,8 @@ export class AI extends Silicon implements SpeechComposer {
         { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
         { id: "announce", name: "Make Announcement", icon: "icons/mob/actions/actions_AI", state: "announcement" },
         { id: "call_shuttle", name: "Call Emergency Shuttle", icon: "icons/mob/screen_ai", state: "call_shuttle" },
+        { id: "pda_msg_send", name: "PDA - Send Message", icon: "icons/mob/screen_ai", state: "pda_send" },
+        { id: "pda_msg_show", name: "PDA - Show Message Log", icon: "icons/mob/screen_ai", state: "pda_receive" },
         { id: "image_take", name: "Take Image", icon: "icons/mob/screen_ai", state: "take_picture" },
         { id: "image_view", name: "View Images", icon: "icons/mob/screen_ai", state: "view_images" },
         ...this.extraActions,
@@ -1536,6 +1546,8 @@ export class AI extends Silicon implements SpeechComposer {
     if (id === "laws") this.checklaws();
     if (id === "announce") this.client?.send("ai:announce", {});
     if (id === "call_shuttle") world.events.emit("aiCallShuttle", this);
+    if (id === "pda_msg_send") void cmdSendPdamesg(this, this);
+    if (id === "pda_msg_show") cmdShowMessageLog(this, this);
     if (id === "image_take") this.aicamera?.toggleCameraMode(this);
     if (id === "image_view") void this.aicamera?.viewPictures(this);
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);

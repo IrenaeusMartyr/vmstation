@@ -36,7 +36,9 @@ test("data core and records consoles", async () => {
   assert.ok(dataCore.getManifest().includes("<td>Greg Grey</td><td>Assistant</td>"));
 
   const pda = world.spawn<any>("/obj/item/pda", floor);
-  pda.setOwner("Greg Grey", "Assistant");
+  pda.owner = "Greg Grey";
+  pda.ownjob = "Assistant";
+  pda.updateLabel();
   const card = world.spawn<any>("/obj/item/card/id", floor);
   card.registeredName = "Greg Grey";
   perp.equipToSlot(card, "wear_id", true);
@@ -74,7 +76,7 @@ test("data core and records consoles", async () => {
   assert.equal(S.fields.mi_crim![0].crimeName, "Littering");
   assert.equal(S.fields.ma_crim![0].author, "Officer Beepsky");
   assert.equal(S.fields.citation![0].fine, 1000, "fines cap at maxFine");
-  assert.match(pda.messages[0]?.text ?? "", /fined 1000 credits for 'Jaywalking'/);
+  assert.match(pda.tnote, /fined 1000 credits for 'Jaywalking'/);
   answers.push("Bad money", "-5");
   await sec.uiAct(officer, "Edit Field", { field: "citation_add" });
   assert.equal(chat.at(-1), "<span class='warning'>You're pretty sure that's not how money works.</span>");
@@ -174,21 +176,20 @@ test("data core and records consoles", async () => {
   const secPda = world.spawn<any>("/obj/item/pda", floor);
   const cart = world.spawn<any>("/obj/item/cartridge/security", secPda);
   secPda.cartridge = cart;
-  const act = (action: string, params: Record<string, unknown> = {}) => world.events.emit("pdaAct", secPda, officer, action, params, { handled: false, changed: false });
-  const screen = () => {
-    const out: any = {};
-    world.events.emit("pdaData", secPda, officer, out);
-    return out.screen;
-  };
-  act("prog", { id: "secrec" });
-  assert.ok(screen().rows.some((r: any) => r.buttons?.[0].label === `${G.fields.id}: Greg Grey`));
-  act("cartrec", { target: G.fields.id });
+  cart.hostPda = secPda;
+  secPda.owner = "Officer Beepsky";
+  const hold = world.spawn<any>("/mob/living/carbon/human", floor);
+  hold.putInHands(secPda);
+  const screen = () => secPda.uiData(hold).html as string;
+  await secPda.topic(hold, { choice: "45" });
+  assert.ok(screen().includes(`>${G.fields.id}: Greg Grey<`), "the record list by id ");
+  await cart.topic(hold, { choice: "Security Records", target: G.fields.id });
   assert.equal(cart.active1, G);
   assert.equal(cart.active3, S);
-  assert.ok(screen().rows.some((r: any) => r.text?.includes("Grand theft")));
+  assert.ok(screen().includes("Grand theft"));
 
   // Purging the security records loses the record from every screen
   await sec.uiAct(officer, "Purge All Records", {});
   assert.equal(dataCore.security.length, 0);
-  assert.ok(screen().rows.some((r: any) => r.text?.includes("Record Lost!")));
+  assert.ok(screen().includes("Record Lost!"));
 });

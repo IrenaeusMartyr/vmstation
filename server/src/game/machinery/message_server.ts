@@ -13,8 +13,10 @@ import { Computer } from "./computer";
 import { Telecomms } from "./telecomms";
 import { SubspaceSignal, telecommsList, type SignalData } from "../broadcasting";
 import { FREQ_COMMON } from "../communications";
-import { openUI, updateUIs, type UIHost } from "../ui";
-import { Pda } from "../items/items";
+import { openUI, updateUIs, registerUI, type UIHost } from "../ui";
+import type { Picture } from "../items/camera";
+import type { Pda } from "../items/pda";
+import { allPdas, getViewablePdas } from "../pda_messenger";
 import { Paper } from "../items/paperwork";
 import { rcRouting, deliverRcSignal, ReqPriority, type RcSignal } from "./requests";
 import { recordHooks } from "./consoles";
@@ -36,6 +38,8 @@ export interface PdaLog {
   sender: string;
   recipient: string;
   message: string;
+  /** attached photo */
+  picture: Picture | null;
 }
 /** /datum/data_rc_msg */
 export interface RcLog {
@@ -50,9 +54,20 @@ export interface RcLog {
 let nextLogId = 1;
 
 /** /datum/data_pda_msg/New() */
-function newPdaLog(paramRec: string | null, paramSender: string | null, paramMessage: string | null): PdaLog {
-  return { id: nextLogId++, recipient: paramRec || "Unspecified", sender: paramSender || "Unspecified", message: paramMessage || "Blank" };
+function newPdaLog(paramRec: string | null, paramSender: string | null, paramMessage: string | null, paramPhoto: Picture | null = null): PdaLog {
+  const M: PdaLog = { id: nextLogId++, recipient: paramRec || "Unspecified", sender: paramSender || "Unspecified", message: paramMessage || "Blank", picture: paramPhoto };
+  pdaLogs.set(M.id, M);
+  return M;
 }
+/** The logged messages, for their photo links */
+const pdaLogs = new Map<number, PdaLog>();
+
+/** /datum/data_pda_msg/Topic(): the attached photo */
+registerUI("pdaphoto", (p, _action, params) => {
+  const M = pdaLogs.get(Number(params.log));
+  if (!M?.picture || !p.mob) return;
+  p.openWindow({ id: "pdaphoto", kind: "browse", title: "PDA Photo", width: M.picture.w * 32, height: M.picture.h * 32, data: { html: "<canvas data-picture='pda_photo.png' width='192'></canvas>", pictures: { "pda_photo.png": M.picture } } });
+});
 
 /** /datum/data_rc_msg/New() */
 function newRcLog(paramRec?: string, paramSender?: string, paramMessage?: string, paramStamp?: string, paramIdAuth?: string, paramPriority?: number): RcLog {
@@ -111,11 +126,17 @@ export class PdaMessagingSignal extends MessagingSignal {
     return this.targets[0];
   }
 
+  /** format_message(): the message in quotes, with a link to its photo once logged */
+  formatMessage(): string {
+    if (this.logged && this.data.photo) return `"${this.data.message}" (<a href='#' data-action='ui' data-ui='pdaphoto' data-act='photo' data-log='${this.logged.id}'>Photo</a>)`;
+    return `"${this.data.message}"`;
+  }
+
   override broadcast() {
     // Can only go through if a message server logs it
     if (!this.logged) return;
-    for (const P of [...world.instancesOf(Pda)]) {
-      if (this.targets.includes(`${P.owner} (${P.ownjob})`)) P.receiveMessage(String(this.data.name ?? ""), String(this.data.job ?? ""), String(this.data.message ?? ""));
+    for (const P of [...allPdas()]) {
+      if (this.targets.includes(`${P.owner} (${P.ownjob})`)) P.receiveMessage(this);
     }
   }
 }
@@ -174,7 +195,7 @@ export class MessageServer extends Telecomms {
     if (!(signal instanceof MessagingSignal) || !signal.data.message || !this.on || this.calibrating) return;
     // log the signal
     if (signal instanceof PdaMessagingSignal) {
-      const M = newPdaLog(signal.formatTarget(), `${signal.data.name} (${signal.data.job})`, String(signal.data.message));
+      const M = newPdaLog(signal.formatTarget(), `${signal.data.name} (${signal.data.job})`, String(signal.data.message), (signal.data.photo as Picture | undefined) ?? null);
       this.pdaMsgs.push(M);
       signal.logged = M;
     } else if (signal instanceof RcMessagingSignal) {
@@ -206,13 +227,6 @@ function generateKey() {
 /** The message servers in GLOB.telecomms_list, in the order they were made */
 const servers = () => telecommsList.filter((a): a is MessageServer => a instanceof MessageServer);
 
-// PDA messages: send_message() sends the signal; it arrives only once a server has logged it
-Pda.messageRoute = (from, targets, text) => {
-  const signal = new PdaMessagingSignal(from, { name: `${from.owner}`, job: `${from.ownjob}`, message: text, targets });
-  signal.sendToReceivers();
-  return { done: !!signal.data.done, target: signal.formatTarget() };
-};
-
 // Requests console messages, the same way
 rcRouting.route = (source, rc) => {
   const signal = new RcMessagingSignal(source, { message: rc.message, rc });
@@ -222,7 +236,7 @@ rcRouting.route = (source, rc) => {
 
 // The security records console's citations: an automated message to every PDA its owner has
 recordHooks.notify = (source, name, job, owner, text) => {
-  for (const P of [...world.instancesOf(Pda)]) {
+  for (const P of [...allPdas()]) {
     if (P.owner !== owner) continue;
     const signal = new PdaMessagingSignal(source, { name, job, message: text, targets: [`${P.owner} (${P.ownjob})`], automated: 1 });
     signal.sendToReceivers();
@@ -520,7 +534,7 @@ export class MessageMonitor extends Computer implements UIHost {
         this.customSender = stripInput(await prompts.text(user, "", "Please enter the sender's name.", MAX_MESSAGE_LEN)) || this.customSender;
         break;
       case "Recepient": {
-        const pdas = ([...world.instancesOf(Pda)] as Pda[]).filter((P) => P.owner && !P.hidden).sort((a, b) => a.name.localeCompare(b.name));
+        const pdas = getViewablePdas().sort((a, b) => a.name.localeCompare(b.name));
         if (!pdas.length) {
           this.customRecipient = null;
           break;

@@ -11,6 +11,9 @@ import { MUTANT_PARTS, DEFAULT_FEATURES, allSpecies, isRoundstartRace, partOptio
 /** The headings preferences.dm gives each feature */
 const PART_LABELS: Record<string, string> = { tail: "Tail", snout: "Snout", horns: "Horns", frills: "Frills", spines: "Spines", ears: "Ears", tail_human: "Tail", moth_wings: "Moth wings", moth_markings: "Moth markings" };
 import { GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
+
+/** GLOB.pda_styles: the PDA fonts a player can pick */
+const PDA_STYLES = ["Monospaced", "VT323", "Orbitron", "Share Tech Mono"];
 import { jobList, JOBS, equipOutfit, isJobBanned, jobState, type Job, type EquipOptions } from "./jobs";
 import { world } from "../engine/world";
 import { db } from "../database/db";
@@ -164,6 +167,8 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
   else if (typeof raw.preferredMap === "string" && maplist.get(raw.preferredMap)?.votable) prefs.preferredMap = raw.preferredMap;
   if (typeof raw.ghostForm === "string" && GHOST_FORMS.includes(raw.ghostForm)) prefs.ghostForm = raw.ghostForm;
   if (typeof raw.ghostOrbit === "string" && GHOST_ORBITS.includes(raw.ghostOrbit)) prefs.ghostOrbit = raw.ghostOrbit;
+  if (typeof raw.pdaStyle === "string" && PDA_STYLES.includes(raw.pdaStyle)) prefs.pdaStyle = raw.pdaStyle;
+  if (typeof raw.pdaColor === "string" && /^#[0-9a-fA-F]{6}$/.test(raw.pdaColor)) prefs.pdaColor = raw.pdaColor;
   if (raw.ghostAccs === "full" || raw.ghostAccs === "dir" || raw.ghostAccs === "none") prefs.ghostAccs = raw.ghostAccs;
   if (raw.ghostOthers === "their" || raw.ghostOthers === "default" || raw.ghostOthers === "simple") prefs.ghostOthers = raw.ghostOthers;
   if (raw.chatOnMap === true || raw.chatOnMap === false) prefs.chatOnMap = raw.chatOnMap;
@@ -306,6 +311,7 @@ export function prefsWindowData(p: Player) {
     quirks: quirkMenuData(p.prefs.quirks),
     ghostForms: GHOST_FORMS,
     ghostOrbits: GHOST_ORBITS,
+    pdaStyles: PDA_STYLES,
     preferredMaps: preferredMapChoices(),
     // mutant_bodyparts choices for each species that has them
     mutantParts: Object.fromEntries(Object.entries(MUTANT_PARTS).map(([sp, parts]) => [sp, Object.fromEntries(Object.keys(parts).map((k) => [k, {

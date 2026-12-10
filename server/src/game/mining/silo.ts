@@ -20,6 +20,8 @@ const link = (label: string, p: Record<string, unknown>) => `<a href='#' data-ac
 
 /** GLOB.silo_access_logs: by silo */
 const siloAccessLogs = new WeakMap<OreSilo, OreSiloLog[]>();
+/** GLOB.silo_access_logs[REF(silo)] */
+export const siloLogsOf = (silo: object): readonly OreSiloLog[] => siloAccessLogs.get(silo as OreSilo) ?? [];
 
 /** /datum/ore_silo_log */
 export class OreSiloLog {

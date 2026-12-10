@@ -30,20 +30,27 @@ test("message server and monitor", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
   const a = world.spawn<any>("/obj/item/pda", floor);
   const b = world.spawn<any>("/obj/item/pda", floor);
-  a.setOwner("Alice Able", "Botanist");
-  b.setOwner("Bob Baker", "Chef");
+  const own = (P: any, owner: string, job: string) => ((P.owner = owner), (P.ownjob = job), P.updateLabel());
+  own(a, "Alice Able", "Botanist");
+  own(b, "Bob Baker", "Chef");
   const user = world.spawn<any>("/mob/living/carbon/human", floor);
   const told: string[] = [];
   user.toChat = (s: string) => void told.push(s);
-  a.sendMessage(user, b, "hello there");
-  assert.equal(b.messages[0]?.text, "hello there", "delivered");
+  const { prompts } = await import("../src/game/input");
+  const answers: (string | null)[] = [];
+  prompts.text = async () => answers.shift() ?? null;
+  answers.push("hello there");
+  await a.createMessage(user, b);
+  assert.ok(b.tnote.includes("hello there"), "delivered");
   assert.ok(server.pdaMsgs.some((m: any) => m.message === "hello there" && m.sender === "Alice Able (Botanist)"), "logged");
 
   // Server off: it goes out, but nobody logs it, so it never arrives
   server.toggled = false;
   server.updatePower();
-  a.sendMessage(user, b, "anyone?");
-  assert.notEqual(b.messages[0]?.text, "anyone?", "not delivered without the server");
+  answers.push("anyone?");
+  await a.createMessage(user, b);
+  assert.ok(!b.tnote.includes("anyone?"), "not delivered without the server");
+  assert.ok(told.some((m) => m.includes("ERROR: Server isn't responding.")));
   server.toggled = true;
   server.updatePower();
 
@@ -58,9 +65,6 @@ test("message server and monitor", async () => {
   fresh.qdel();
 
   // The monitor: wrong key, right key, logs, forging
-  const { prompts } = await import("../src/game/input");
-  const answers: (string | null)[] = [];
-  prompts.text = async () => answers.shift() ?? null;
   const act = (action: string, params: any = {}) => monitor.uiAct(user, action, params);
   answers.push("wrong");
   await act("auth");
@@ -83,8 +87,8 @@ test("message server and monitor", async () => {
   await act("select", { what: "Recepient" });
   assert.equal(monitor.customRecipient, b);
   await act("select", { what: "Send" });
-  assert.equal(b.messages[0]?.text, "you are &lt;b&gt;fired&lt;/b&gt;");
-  assert.match(b.messages[0]?.from, /Captain Fake/);
+  assert.ok(b.tnote.includes("you are &lt;b&gt;fired&lt;/b&gt;"));
+  assert.match(b.tnote, /From .*Captain Fake/);
   await act("back");
   // Too short: not changed, yet it says it was set
   const key = server.decryptkey;

@@ -2,7 +2,9 @@
 // replace_identification_name() in modules/mob/mob.dm.
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { IdCard, Pda } from "../items/items";
+import { IdCard } from "../items/items";
+import type { Pda } from "../items/pda";
+import { isPda } from "../pda_messenger";
 import { getAccount } from "../economy";
 import { minds } from "../mind";
 import { log, LogCategory } from "../../log";
@@ -34,6 +36,15 @@ export function fullyReplaceCharacterName(M: Mob, oldname: string | null, newnam
 
 /** replace_identification_name(): the first ID and the first PDA carried that bear the old name */
 function replaceIdentificationName(M: Mob, oldname: string, newname: string): void {
+  // The AI's override renames only its built-in PDA
+  if (M.isType("/mob/living/silicon/ai")) {
+    const pda = (M as Mob & { aiPDA: Pda | null }).aiPDA;
+    if (pda) {
+      pda.owner = newname;
+      pda.name = `${newname} (${pda.ownjob})`;
+    }
+    return;
+  }
   let searchId = true;
   let searchPda = true;
   const searching: Atom[] = [M];
@@ -47,9 +58,10 @@ function replaceIdentificationName(M: Mob, oldname: string, newname: string): vo
       const account = getAccount(A.account);
       if (account?.holder === oldname) account.holder = newname;
       searchId = false;
-    } else if (searchPda && A instanceof Pda) {
+    } else if (searchPda && isPda(A)) {
       if (A.owner !== oldname) continue;
-      A.setOwner(newname, A.ownjob ?? "");
+      A.owner = newname;
+      A.updateLabel();
       searchPda = false;
     }
   }

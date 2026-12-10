@@ -509,6 +509,7 @@ import "./mobs/bots/construction";
 import "./mobs/bots/ed209";
 import "./mobs/bots/mulebot";
 import "./items/cartridges";
+import "./items/pda";
 import "./items/assembly2";
 import "./power/singularity";
 import "./items/photography";

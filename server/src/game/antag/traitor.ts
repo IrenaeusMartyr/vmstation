@@ -6,7 +6,8 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Human } from "../mobs/human";
 import { AI } from "../mobs/silicon";
-import { Pda } from "../items/items";
+import type { Pda } from "../items/pda";
+import { isPda } from "../pda_messenger";
 import { Pen } from "../items/pens";
 import { Radio } from "../radio";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
@@ -371,7 +372,7 @@ export function equipTraitor(mind: Mind, employer = "The Syndicate", silent = fa
   const traitorMob = mind.current;
   if (!(traitorMob instanceof Human)) return null;
   const allItems = allContents(traitorMob);
-  const PDA = allItems.find((I): I is Pda => I instanceof Pda) ?? null;
+  const PDA = allItems.find((I): I is Pda => isPda(I)) ?? null;
   const R = allItems.find((I): I is Radio => I instanceof Radio) ?? null;
   // The PDA's pen first, or the pocket protector pens get chosen and nobody can find their uplink
   let P: Pen | null = PDA ? (PDA.contents.find((I): I is Pen => I instanceof Pen) ?? null) : null;

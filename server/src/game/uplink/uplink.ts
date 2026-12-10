@@ -8,7 +8,9 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
-import { Pda, Stack, type PdaAttachment } from "../items/items";
+import { Stack } from "../items/items";
+import type { PdaAttachment } from "../items/pda";
+import { isPda } from "../pda_messenger";
 import { Pen, type PenAttachment } from "../items/pens";
 import { Radio, type RadioAttachment } from "../radio";
 import { explosion } from "../explosion";
@@ -325,14 +327,14 @@ export class Uplink implements PdaAttachment, RadioAttachment, PenAttachment {
   setupUnlockCode(): void {
     this.unlockCode = this.generateCode();
     const P = this.parent;
-    if (P instanceof Pda) this.unlockNote = `<B>Uplink Passcode:</B> ${e(String(this.unlockCode))} (${e(P.name)}).`;
+    if (isPda(P)) this.unlockNote = `<B>Uplink Passcode:</B> ${e(String(this.unlockCode))} (${e(P.name)}).`;
     else if (P instanceof Radio) this.unlockNote = `<B>Radio Frequency:</B> ${formatFrequency(this.unlockCode as number)} (${e(P.name)}).`;
     else if (P instanceof Pen) this.unlockNote = `<B>Uplink Degrees:</B> ${this.describeCode(this.unlockCode)} (${e(P.name)}).`;
   }
 
   /** generate_code() */
   generateCode(): UplinkCode | null {
-    if (this.parent instanceof Pda) return `${rand(100, 999)} ${pick(stringsFile("phonetic_alphabet.txt"))}`;
+    if (isPda(this.parent)) return `${rand(100, 999)} ${pick(stringsFile("phonetic_alphabet.txt"))}`;
     if (this.parent instanceof Radio) return sanitizeFrequency(rand(MIN_FREQ, MAX_FREQ));
     if (this.parent instanceof Pen) return Array.from({ length: PEN_ROTATIONS }, () => rand(1, 360));
     return null;

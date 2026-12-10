@@ -16,7 +16,8 @@ import { deltimer, type TimerId } from "../../engine/datum";
 import type { ReagentContainer } from "../reagents/containers";
 import { openUI, type UIHost } from "../ui";
 import { Human } from "../mobs/human";
-import { IdCard, Pda } from "../items/items";
+import { IdCard } from "../items/items";
+import { isPda } from "../pda_messenger";
 import { Photo, type Picture } from "../items/camera";
 import type { SiliconCamera } from "../items/photography";
 import { Intent } from "../../engine/mob";
@@ -505,7 +506,7 @@ export class Newscaster extends Machinery implements UIHost {
   scanUser(user: Mob) {
     if (user instanceof Human) {
       const worn = user.slots.wear_id;
-      if (worn instanceof Pda) this.scannedUser = worn.idCard ? `${worn.idCard.registeredName ?? ""} (${worn.idCard.assignment ?? ""})` : "Unknown";
+      if (isPda(worn)) this.scannedUser = worn.idCard ? `${worn.idCard.registeredName ?? ""} (${worn.idCard.assignment ?? ""})` : "Unknown";
       else if (worn instanceof IdCard) this.scannedUser = `${worn.registeredName ?? ""} (${worn.assignment ?? ""})`;
       else this.scannedUser = "Unknown";
     } else if (isSilicon(user)) this.scannedUser = `${user.name} (${siliconJob(user)})`;
