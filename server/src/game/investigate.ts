@@ -105,3 +105,10 @@ export function areaCoord(A: Atom | null | undefined): string {
   if (!T) return "nonexistent location";
   return `${T.area.name} (${T.x}, ${T.y}, ${T.z})`;
 }
+
+/** loc_name(): "(AREACOORD)" of where an atom is */
+export function locName(A: Atom | null | undefined): string {
+  if (!A) return "(INVALID LOCATION)";
+  if (A.getTurf()) return `(${areaCoord(A)})`;
+  return A.loc ? "(UNKNOWN (?, ?, ?))" : "(NULL)";
+}

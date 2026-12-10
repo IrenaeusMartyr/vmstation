@@ -32,3 +32,14 @@ export function namesFile(name: string): string[] {
 export function jsonStrings<T = any>(file: string): T {
   return readJson(path.join(DATA, "strings", file)) as T;
 }
+
+const jsonCache = new Map<string, Record<string, string[]>>();
+/** pick_list_replacements(): a line from a strings JSON list, each @pick(key) in it replaced by a line of that list */
+export function pickListReplacements(file: string, key: string): string {
+  let lines = jsonCache.get(file);
+  if (!lines) jsonCache.set(file, (lines = jsonStrings<Record<string, string[]>>(file)));
+  const L = lines;
+  const pickOne = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+  const expand = (s: string, d = 0): string => s.replace(/@pick\((\w+)\)/g, (_m, k: string) => (d < 4 && L[k]?.length ? expand(pickOne(L[k]), d + 1) : ""));
+  return expand(L[key]?.length ? pickOne(L[key]) : "");
+}

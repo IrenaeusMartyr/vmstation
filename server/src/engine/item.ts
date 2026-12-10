@@ -306,10 +306,14 @@ export class Item extends Obj {
   /** What the item becomes in the grinder */
   grindResults: Record<string, number> | null = null;
   juiceResults: Record<string, number> | null = null;
-  /** on_grind(): called before the grind_results are taken */
-  onGrind(): void {}
-  /** on_juice(): called before the juice_results are taken */
-  onJuice(): void {}
+  /** on_grind(): called before the grind_results are taken; -1 stops the grinding */
+  onGrind(): number | void {}
+  /** on_juice(): called before the juice_results are taken; -1 stops the juicing */
+  onJuice(): number | void {}
+  /** grind_requirements(): extra requirements for grinding it, with the item's own error message */
+  grindRequirements(_user: Mob | null): boolean {
+    return true;
+  }
   /** slot_equipment_priority: the slots equip_to_best_slot() tries, in order; null for the mob's own */
   slotEquipmentPriority(): string[] | null {
     return null;

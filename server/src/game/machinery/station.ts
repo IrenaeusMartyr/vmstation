@@ -27,7 +27,7 @@ import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
 import { Cell, EnergyGun, fireProjectile } from "../combat/weapons";
 import { Flash, flashLightingFx } from "../items/flash";
-import { GlassContainer, ReagentContainer } from "../reagents/containers";
+import { ReagentContainer } from "../reagents/containers";
 import { airOf, SSair } from "../atmos/air";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -762,95 +762,6 @@ export class Recharger extends Machinery {
   }
 }
 
-// ---- chem heater ----
-export class ChemHeater extends Machinery {
-  override type = "/obj/machinery/chem_heater";
-  beaker: GlassContainer | null = null;
-  targetTemperature = 300;
-  on = false;
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof GlassContainer && !this.beaker) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.beaker = item;
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackHand(user: Mob) {
-    const opts = [
-      { id: "power", name: this.on ? "Turn off" : "Turn on" },
-      ...[273, 300, 374, 400, 474, 600, 800].map((k) => ({ id: `t${k}`, name: `Target: ${k} K${k === this.targetTemperature ? " (set)" : ""}` })),
-      ...(this.beaker ? [{ id: "eject", name: `Eject beaker (${Math.round(this.beaker.reagents.chemTemp)} K)` }] : []),
-    ];
-    user.client?.openWindow({ id: `picker:chemheater${this.id}`, kind: "picker", title: "Chemical heater", width: 280, height: 320, data: { ui: "chemheater", action: "opt", arg: "opt", extra: { m: this.id }, options: opts } });
-    return true;
-  }
-  override process(seconds: number) {
-    super.process(seconds);
-    const r = this.beaker?.reagents;
-    if (!this.on || !r || r.total <= 0 || this.stat & (NOPOWER | BROKEN)) return undefined;
-    const diff = this.targetTemperature - r.chemTemp;
-    if (Math.abs(diff) > 0.5) r.heat(Math.sign(diff) * Math.min(Math.abs(diff), 10 * seconds + Math.abs(diff) * 0.2));
-    return undefined;
-  }
-}
-registerUI("chemheater", (p, action, params) => {
-  const m = world.get(Number(params.m));
-  const u = p.mob;
-  if (!(m instanceof ChemHeater) || !u?.adjacent(m)) return;
-  const o = String(params.opt);
-  if (o === "power") m.on = !m.on;
-  else if (o === "eject" && m.beaker) {
-    m.beaker.forceMove(m.getTurf());
-    u.putInHand(m.beaker, u.activeHand);
-    m.beaker = null;
-  } else if (o.startsWith("t")) m.targetTemperature = Number(o.slice(1));
-});
-
-// ---- all-in-one grinder ----
-export class Grinder extends Machinery {
-  override type = "/obj/machinery/reagentgrinder";
-  beaker: GlassContainer | null = null;
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof GlassContainer && !this.beaker) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.beaker = item;
-      return true;
-    }
-    if (this.contents.length < 12 && (this.grindsTo(item) || (item instanceof ReagentContainer && item.reagents.total > 0 && !(item instanceof GlassContainer)))) {
-      if (!user.transferItemTo(item, this)) return true;
-      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} in ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  grindsTo(i: Item): Record<string, number> | null {
-    const g = (initial(i.type, "grindResults") ?? initial(i.type, "juiceResults")) as Record<string, number> | undefined;
-    return g && typeof g === "object" && Object.keys(g).length ? g : null;
-  }
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    const stuff = this.contents.filter((c): c is Item => c instanceof Item && c !== this.beaker);
-    if (!this.beaker) return user.toChat("<span class='warning'>Put a beaker in first.</span>"), true;
-    if (!stuff.length) {
-      this.beaker.forceMove(this.getTurf());
-      user.putInHand(this.beaker, user.activeHand);
-      this.beaker = null;
-      return true;
-    }
-    this.playSound("sound/machines/blender.ogg", 50, true);
-    for (const it of stuff) {
-      const amount = Math.max(1, Number((it as Item & { amount?: number }).amount ?? 1));
-      const g = this.grindsTo(it);
-      if (g) for (const [r, n] of Object.entries(g)) this.beaker.reagents.add(r, Number(n) * amount);
-      if (it instanceof ReagentContainer) it.reagents.transferTo(this.beaker.reagents, it.reagents.total);
-      it.qdel();
-    }
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} grinds the contents of ${escapeHtml(this.name)}.</span>`);
-    return true;
-  }
-}
-
 // ---- smartfridges (kitchen_machinery/smartfridge.dm): each kind takes its own sort of thing ----
 const CHEMFRIDGE = ["/obj/item/reagent_containers/syringe", "/obj/item/reagent_containers/glass/bottle", "/obj/item/reagent_containers/glass/beaker", "/obj/item/reagent_containers/spray", "/obj/item/reagent_containers/medigel", "/obj/item/reagent_containers/chem_pack"];
 const hasReagents = (o: Item) => ((o as Item & { reagents?: { total: number } }).reagents?.total ?? 0) > 0;
@@ -1366,8 +1277,6 @@ registerType("/obj/machinery/sparker", Sparker);
 registerType("/obj/machinery/turretid", TurretControl);
 registerType("/obj/machinery/recharger", Recharger);
 registerType("/obj/machinery/cell_charger", Recharger);
-registerType("/obj/machinery/chem_heater", ChemHeater);
-registerType("/obj/machinery/reagentgrinder", Grinder);
 registerType("/obj/machinery/smartfridge", SmartFridge);
 registerType("/obj/structure/bodycontainer", BodyContainer);
 registerType("/obj/structure/sink", Sink);

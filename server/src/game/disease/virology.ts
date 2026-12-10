@@ -6,7 +6,7 @@
 import { world } from "../../engine/world";
 import { getSafeBlood, BLOOD_VOLUME_MAXIMUM } from "../reagents/blood_types";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { ABSTRACT, Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { escapeHtml as e } from "../../engine/atom";
@@ -18,7 +18,10 @@ import type { Reagents, Reaction } from "../reagents/holder";
 import { Reagent, ReagentMethod, registerReagent, type ReagentMob } from "../reagents/reagent";
 import type { Turf } from "../../engine/turf";
 import { Living } from "../mobs/living";
-import { openUI, registerUI, type UIHost } from "../ui";
+import { openUI, updateUIs, type UIHost } from "../ui";
+import { prompts } from "../input";
+import { strippedInput } from "../util";
+import { keyName, locName } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { Disease, diseaseById, diseasesOf, resistancesOf, HIDDEN_PANDEMIC } from "./disease";
 import { AdvanceDisease, AdvanceRandom, Symptom, advanceMix, archiveDiseases, logVirus } from "./advance";
@@ -205,8 +208,8 @@ export class Pandemic extends Computer implements UIHost {
   }
 
   override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
-    this.ejectBeaker();
+    super.altClick(user);
+    if (user instanceof Living && user.canUseTopic(this, true)) this.ejectBeaker();
     return true;
   }
 
@@ -309,7 +312,7 @@ export class Pandemic extends Computer implements UIHost {
     if (!this.beaker) return;
     const b = this.beaker;
     this.beaker = null;
-    b.forceMove(this.getTurf());
+    b.forceMove(this.dropLocation());
     this.updateIcon();
   }
 
@@ -355,8 +358,13 @@ export class Pandemic extends Computer implements UIHost {
       case "rename_disease": {
         const id = this.virusIdByIndex(Number(params.index));
         const A = id ? archiveDiseases.get(id) : null;
-        if (!A || !A.mutable) return false;
-        user.client?.openWindow({ id: `textinput:pandname${this.id}`, kind: "textinput", title: "New name", width: 300, height: 180, data: { ui: "pandemic", action: "name", arg: "text", extra: { machine: this.id, disease: id }, prompt: "Name the disease", maxLength: MAX_NAME_LEN } });
+        if (!A?.mutable) return false;
+        void prompts.text(user, "New name", "Name the disease", MAX_NAME_LEN, "").then((text) => {
+          const newName = strippedInput(text, MAX_NAME_LEN);
+          if (!newName || this.destroyed || this.stat & (NOPOWER | BROKEN) || !(user instanceof Living) || !user.canUseTopic(this)) return;
+          A.assignName(newName);
+          updateUIs(this);
+        });
         return false;
       }
       case "create_culture_bottle": {
@@ -368,14 +376,14 @@ export class Pandemic extends Computer implements UIHost {
           return false;
         }
         A = A.copy();
-        const B = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.getTurf());
+        const B = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.dropLocation());
         B.name = `${A.name} culture bottle`;
         B.desc = `A small bottle. Contains ${A.agent} culture in synthblood medium.`;
         B.reagents.add("/datum/reagent/blood", 20, { viruses: [A] });
         this.wait = true;
         this.updateIcon();
         const T = this.getTurf();
-        logVirus(`A culture bottle was printed for the virus ${A.adminDetails()} at (${T?.x},${T?.y},${T?.z}) by ${user.ckey}/${user.name}`);
+        logVirus(`A culture bottle was printed for the virus ${A.adminDetails()} at ${locName(T)} by ${keyName(user)}`);
         this.addTimer(() => this.resetReplicatorCooldown(), 50);
         return true;
       }
@@ -384,7 +392,7 @@ export class Pandemic extends Computer implements UIHost {
         const id = String(params.index ?? "");
         const D = archiveDiseases.get(id);
         if (!D) return false;
-        const B = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.getTurf());
+        const B = world.spawn<GlassContainer>("/obj/item/reagent_containers/glass/bottle", this.dropLocation());
         B.name = `${D.name} vaccine bottle`;
         B.reagents.add("/datum/reagent/vaccine", 15, { diseases: [id] });
         this.wait = true;
@@ -410,15 +418,16 @@ export class Pandemic extends Computer implements UIHost {
   }
 
   override attackBy(item: Item, user: Mob) {
-    if (item instanceof ReagentContainer && item.isOpenContainer()) {
+    if (item instanceof ReagentContainer && !(item.itemFlags & ABSTRACT) && item.isOpenContainer()) {
+      // no afterattack
       if (this.stat & (NOPOWER | BROKEN)) return true;
       if (this.beaker) {
-        user.toChat("<span class='warning'>A container is already loaded into the machine!</span>");
+        user.toChat(`<span class='warning'>A container is already loaded into ${e(this.name)}!</span>`);
         return true;
       }
       if (!user.transferItemTo(item, this)) return true;
       this.beaker = item;
-      user.toChat(`<span class='notice'>You insert ${e(item.name)} into the machine.</span>`);
+      user.toChat(`<span class='notice'>You insert ${e(item.name)} into ${e(this.name)}.</span>`);
       this.updateIcon();
       return true;
     }
@@ -430,18 +439,6 @@ export class Pandemic extends Computer implements UIHost {
     this.ejectBeaker();
   }
 }
-
-// The rename prompt: AssignName() on the archived strain
-registerUI("pandemic", (p, action, params) => {
-  const m = world.get(Number(params.machine));
-  if (!(m instanceof Pandemic) || !p.mob?.adjacent(m) || action !== "name") return;
-  const A = archiveDiseases.get(String(params.disease ?? ""));
-  if (!A || !A.mutable) return;
-  const name = String(params.text ?? "").replace(/[<>]/g, "").slice(0, MAX_NAME_LEN).trim();
-  if (!name) return;
-  A.assignName(name);
-  log(LogCategory.Game, `${p.ckey} named the virus ${A.getDiseaseId()} "${name}"`);
-});
 
 // get_blood_data(): blood drawn from someone carries copies of their diseases and their antibodies
 world.events.on("bloodData", (m: Living, data: Record<string, unknown>) => {

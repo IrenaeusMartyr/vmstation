@@ -53,7 +53,7 @@ test("doppler arrays and the smoke machine", async () => {
 
   // Smoke machine: fill it, switch it on, and it puffs
   const sm = world.spawn<any>("/obj/machinery/smoke_machine", at(2));
-  assert.ok(sm instanceof sci.SmokeMachine);
+  assert.ok(sm instanceof (await import("../src/game/reagents/chemistry_machinery/smoke_machine")).SmokeMachine);
   sm.stat = 0;
   sm.isOperational = () => true;
   const beaker = world.spawn<any>("/obj/item/reagent_containers/glass/beaker", at(2));
@@ -63,10 +63,10 @@ test("doppler arrays and the smoke machine", async () => {
   assert.equal(sm.reagents.total, 30, "filled");
   sm.uiAct(u, "power", {});
   assert.ok(sm.on);
-  sm.process();
+  sm.process(2);
   assert.ok(at(2).contents.some((c: any) => c.isType("/obj/effect/particle_effect/smoke")), "smoke");
   assert.ok(sm.reagents.total < 30, "used some up");
   sm.uiAct(u, "purge", {});
-  sm.process();
+  sm.process(2);
   assert.ok(!sm.on, "switches off when empty");
 });

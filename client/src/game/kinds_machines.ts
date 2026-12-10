@@ -2,6 +2,7 @@
 import { h } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 import { paintPicture } from "./picture";
+import { iconImg } from "./icons";
 
 function bar(pct: number, color = "") {
   return h("div", { class: "bar" }, h("div", { style: `width:${Math.max(0, Math.min(100, pct))}%;${color ? `background:${color}` : ""}` }));
@@ -126,37 +127,109 @@ registerWindow("radio", (c) => {
   );
 });
 
+const fixed = (n: number, d = 0) => Number(n).toFixed(d);
+const cap = (s: string) => s.replace(/\b\w/, (m) => m.toUpperCase());
+/** A reagent list as the tgui chemistry windows print it, "N units of X" */
+const contents = (list: any[] | undefined, empty: string) =>
+  list?.length ? list.map((r: any) => h("div", { class: "highlight" }, `${fixed(r.volume, 2)} units of ${r.name}`)) : [h("span", { class: "bad" }, empty)];
+
+// The chem dispenser (tgui chem_dispenser.ract): energy, recipe recording, the reagent buttons, the beaker
 registerWindow("chemdispenser", (c) => {
   const d = c.data;
-  const amounts = [1, 5, 10, 15, 20, 25, 30, 40, 50, 100];
+  const amounts: number[] = d.beakerTransferAmounts ?? [];
+  const recording = !!d.recordingRecipe;
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Status"), h("div", { class: "row" }, "Energy: ", `${fixed(d.energy)} Units`), bar((d.energy / d.maxEnergy) * 100)));
+  if (recording) {
+    c.body.append(h("div", { class: "section" }, h("div", { class: "average" }, "● Recording"),
+      ...Object.keys(d.recordingRecipe).map((k) => h("div", { class: "row" }, h("span", { class: "dim", style: "width:140px;display:inline-block" }, cap(k)), String(d.recordingRecipe[k]))),
+      h("div", { class: "row" }, h("button", { onclick: () => c.act("save_recording") }, "Save"), h("button", { onclick: () => c.act("cancel_recording") }, "Cancel"))));
+  }
   c.body.append(
-    h("div", { class: "section" }, h("div", { class: "row" }, `Energy: ${d.energy}/${d.maxEnergy}`), bar((d.energy / d.maxEnergy) * 100)),
-    h("div", { class: "row" }, "Dispense: ", ...amounts.map((a) => h("button", { class: a === d.amount ? "selected" : "", onclick: () => c.act("amount", { amount: a }) }, String(a)))),
-    h("div", { class: "section" }, h("h3", null, "Dispense"), h("div", { class: "stat-verbs" }, ...d.reagents.map((r: any) => h("a", { onclick: () => c.act("dispense", { reagent: r.id }) }, r.name)))),
-    h("div", { class: "section" }, h("h3", null, "Beaker"),
-      d.beaker ? h("div", null,
-        h("div", { class: "row" }, `${d.beaker.name}: ${Math.round(d.beaker.volume)}/${d.beaker.max} units `, h("button", { onclick: () => c.act("eject") }, "Eject")),
-        ...d.beaker.contents.map((r: any) => h("div", null, `${r.volume}u ${r.name}`)),
-        h("div", { class: "row" }, "Remove: ", ...[1, 5, 10, 30].map((a) => h("button", { onclick: () => c.act("remove", { amount: a }) }, String(a)))),
-      ) : h("div", { class: "dim" }, "No beaker loaded."),
-    ),
+    h("div", { class: "section" }, h("h3", null, "Saved Recipes"),
+      h("div", { class: "row" }, h("button", { disabled: recording, onclick: () => c.act("record_recipe") }, "+ Record Recipe"), h("button", { disabled: recording, onclick: () => c.act("clear_recipes") }, "- Clear Recipes")),
+      h("div", { class: "stat-verbs" }, ...Object.keys(d.recipes ?? {}).map((k) => h("a", { onclick: () => c.act("dispense_recipe", { recipe: k }) }, k)))),
+    h("div", { class: "section" }, h("h3", null, "Dispense ", ...amounts.map((a) => h("button", { class: d.amount == a ? "selected" : "", onclick: () => c.act("amount", { target: a }) }, `+${a}`))),
+      h("div", { class: "stat-verbs" }, ...(d.chemicals ?? []).map((r: any) => h("a", { onclick: () => c.act("dispense", { reagent: r.id }) }, r.title)))),
+    h("div", { class: "section" }, h("h3", null, "Beaker ", ...amounts.map((a) => h("button", { disabled: recording, onclick: () => c.act("remove", { amount: a }) }, `-${a}`)), h("button", { disabled: !d.isBeakerLoaded, onclick: () => c.act("eject") }, "Eject")),
+      ...(d.isBeakerLoaded ? [h("div", null, `${Math.round(d.beakerCurrentVolume)}/${d.beakerMaxVolume} Units`), ...contents(d.beakerContents, "Beaker Empty")] : [h("span", { class: "average" }, "No Beaker")])),
   );
 });
 
+// The chem heater (tgui chem_heater.ract)
+registerWindow("chemheater", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Thermostat"),
+      h("div", { class: "row" }, "Power: ", h("button", { class: d.isActive ? "selected" : "", disabled: !d.isBeakerLoaded, onclick: () => c.act("power") }, d.isActive ? "On" : "Off")),
+      h("div", { class: "row" }, "Target: ", h("button", { onclick: () => c.act("temperature", { target: "input" }) }, `${Math.round(d.targetTemp)} K`))),
+    h("div", { class: "section" }, h("h3", null, "Beaker ", h("button", { disabled: !d.isBeakerLoaded, onclick: () => c.act("eject") }, "Eject")),
+      ...(d.isBeakerLoaded ? [h("div", null, `Temperature: ${Math.round(d.currentTemp)} K`), ...contents(d.beakerContents, "Beaker Empty")] : [h("span", { class: "average" }, "No Beaker")])),
+  );
+});
+
+// The debug chem synthesizer (tgui chem_synthesizer.ract)
+registerWindow("chemsynthesizer", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Recipient Contents"), h("div", { class: "row" },
+      h("button", { disabled: !d.isBeakerLoaded, onclick: () => c.act("ejectBeaker") }, "Eject"),
+      h("button", { disabled: !d.isBeakerLoaded, onclick: () => c.act("input") }, "Input"),
+      h("button", { disabled: !d.isBeakerLoaded, onclick: () => c.act("amount") }, `${d.amount}U`),
+      h("button", { disabled: !!d.isBeakerLoaded, onclick: () => c.act("makecup") }, "Create Beaker"))),
+    h("div", { class: "section" }, h("h3", null, "Recipient"),
+      ...(d.isBeakerLoaded ? [h("div", null, `${Math.round(d.beakerCurrentVolume)}/${d.beakerMaxVolume} Units`), ...contents(d.beakerContents, "Recipient Empty")] : [h("span", { class: "average" }, "No Recipient")])),
+  );
+});
+
+// The smoke machine (tgui smoke_machine.ract)
+registerWindow("smoke_machine", (c) => {
+  const d = c.data;
+  if (d.screen !== "home") return;
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Dispersal Tank"),
+    h("div", { class: "row" }, "Power: ", h("button", { class: d.active ? "selected" : "", disabled: !d.isTankLoaded, onclick: () => c.act("power") }, d.active ? "On" : "Off")),
+    h("div", { class: "row" }, "Smoke Radius Setting: ", ...[1, 2, 3, 4, 5].map((n) => h("button", { class: d.setting == n ? "selected" : "", disabled: !(d.maxSetting >= n), onclick: () => c.act("setting", { amount: n }) }, `+${n * 3}`))),
+    h("div", null, "Contents: ", ...(d.isTankLoaded ? [h("div", null, `${Math.round(d.TankCurrentVolume)}/${d.TankMaxVolume} Units`), h("br"),
+      ...d.TankContents.map((r: any) => h("div", { class: "highlight" }, `${fixed(r.volume, 2)} units of ${r.name}`))] : [h("span", { class: "bad" }, "Tank Empty")]),
+    h("div", null, h("button", { class: d.isTankLoaded ? "selected" : "", disabled: !d.isTankLoaded, onclick: () => c.act("purge") }, d.isTankLoaded ? "Purge Contents" : "No chemicals detected")))));
+});
+
+// The ChemMaster 3000 and CondiMaster (tgui chem_master.ract): beaker and buffer transfers, then pills, patches and bottles
 registerWindow("chemmaster", (c) => {
   const d = c.data;
-  const row = (r: any, from: string) => h("div", { class: "row" }, `${r.volume}u ${r.name} `,
-    ...[1, 5, 10].map((a) => h("button", { onclick: () => c.act(from, { id: r.id, amount: a }) }, String(a))),
-    h("button", { onclick: () => c.act(from, { id: r.id }) }, "All"),
-    h("button", { onclick: () => c.act("analyze", { id: r.id }) }, "?"));
-  const name = h("input", { "data-key": "name", placeholder: "label", style: "width:120px" }) as HTMLInputElement;
-  const count = h("input", { "data-key": "count", type: "number", min: "1", max: "20", value: "1", style: "width:50px" }) as HTMLInputElement;
+  if (d.screen === "analyze") {
+    const v = d.analyzeVars ?? {};
+    const line = (label: string, value: any) => h("div", null, h("span", { class: "highlight" }, `${label}: `), value);
+    c.body.append(h("div", { class: "section" }, h("h3", null, v.name ?? ""),
+      line("Description", v.description), line("Color", h("span", { style: `color:${v.color};background-color:${v.color}` }, v.color)), line("State", v.state),
+      line("Metabolization Rate", `${v.metaRate}µ/minute`), line("Overdose Threshold", v.overD), line("Addiction Threshold", v.addicD),
+      h("br"), h("button", { onclick: () => c.act("goScreen", { screen: "home" }) }, "Back")));
+    return;
+  }
+  const row = (r: any, act: string) => h("div", { class: "row" }, h("span", { style: "flex:1" }, `${fixed(r.volume, 2)} units of ${r.name}`),
+    ...([[1, "1"], [5, "5"], [10, "10"], [1000, "All"], [-1, "Custom"]] as const).map(([a, t]) => h("button", { onclick: () => c.act(act, { id: r.id, amount: a }) }, t)),
+    h("button", { onclick: () => c.act("analyze", { id: r.id }) }, "Analyze"));
+  const hasBuffer = !!d.bufferContents;
+  const make = (action: string, many: number, label: string) => h("div", null, h("button", { disabled: !hasBuffer, onclick: () => c.act(action, { many }) }, label));
   c.body.append(
-    h("div", { class: "section" }, h("h3", null, "Beaker"), d.beaker ? h("div", null, h("button", { onclick: () => c.act("eject") }, "Eject"), ...d.beaker.contents.map((r: any) => row(r, "toBuffer"))) : h("div", { class: "dim" }, "No beaker loaded.")),
-    h("div", { class: "section" }, h("h3", null, `Buffer (${Math.round(d.bufferTotal)}/100) `, h("button", { onclick: () => c.act("mode") }, d.mode ? "Transfer to beaker" : "Destroy")), ...d.buffer.map((r: any) => row(r, "fromBuffer"))),
-    h("div", { class: "section" }, h("h3", null, "Package"), h("div", { class: "row" }, name, count,
-      ...["pill", "patch", "bottle"].map((k) => h("button", { onclick: () => c.act("create", { kind: k, name: name.value, count: Number(count.value) }) }, `Make ${k}s`)))),
+    h("div", { class: "section" }, h("h3", null, "Beaker ", h("button", { class: d.isBeakerLoaded ? "selected" : "", disabled: !d.isBeakerLoaded, onclick: () => c.act("eject") }, d.isBeakerLoaded ? "Eject" : "No beaker")),
+      ...(d.isBeakerLoaded ? (d.beakerContents?.length ? d.beakerContents.map((r: any) => row(r, "transferToBuffer")) : [h("span", { class: "bad" }, "Beaker Empty")]) : [h("span", { class: "average" }, "No Beaker")])),
+    h("div", { class: "section" }, h("h3", null, "Buffer"),
+      h("div", { class: "row" }, h("button", { class: d.mode ? "" : "selected", onclick: () => c.act("toggleMode") }, "Destroy"), h("button", { class: d.mode ? "selected" : "", onclick: () => c.act("toggleMode") }, "Transfer to Beaker")),
+      ...(d.bufferContents ?? []).map((r: any) => row(r, "transferFromBuffer"))),
   );
+  if (!d.condi) {
+    const styles = h("div", { class: "row" }, ...(d.pillStyles ?? []).map((p: any) => {
+      const state = /data-state='([^']+)'/.exec(p.htmltag)?.[1] ?? "";
+      return h("button", { class: p.id == d.chosenPillStyle ? "selected" : "", onclick: () => c.act("pillStyle", { id: p.id }) }, iconImg("icons/obj/chemical", state, { size: 32 }));
+    }));
+    c.body.append(h("div", { class: "section" }, h("h3", null, "Pills, Bottles and Patches"), styles,
+      d.isPillBottleLoaded ? h("div", null, h("button", { onclick: () => c.act("ejectp") }, "Eject"), ` ${d.pillBotContent}/${d.pillBotMaxContent}`) : h("span", { class: "average" }, "No Pillbottle"),
+      make("createPill", 0, "Create Pill (max 50µ)"), make("createPill", 1, "Create Multiple Pills"), h("br"),
+      make("createPatch", 0, "Create Patch (max 40µ)"), make("createPatch", 1, "Create Multiple Patches"), h("br"),
+      make("createBottle", 0, "Create Bottle (max 30µ)"), make("createBottle", 1, "Dispense Buffer to Bottles")));
+  } else {
+    c.body.append(h("div", { class: "section" }, h("h3", null, "Condiments bottles and packs"), make("createPill", 0, "Create Pack (max 10µ)"), h("br"), make("createBottle", 0, "Create Bottle (max 50µ)")));
+  }
 });
 
 // The PanD.E.M.I.C 2200 (tgui pandemic.js): the blood sample's viruses and antibodies, or one symptom's details

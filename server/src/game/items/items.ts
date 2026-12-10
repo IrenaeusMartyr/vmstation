@@ -463,7 +463,7 @@ export class Stack extends Item implements UIHost {
     for (const k of Object.keys(this.grindResults)) this.grindResults[k] *= this.getAmount();
   }
   /** grind_requirements() */
-  grindRequirements(user: Mob | null) {
+  override grindRequirements(user: Mob | null) {
     if (this.isCyborg) {
       user?.toChat(`<span class='warning'>${escapeHtml(this.name)} is electronically synthesized in your chassis and can't be ground up!</span>`);
       return false;

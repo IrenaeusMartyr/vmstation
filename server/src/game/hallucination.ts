@@ -23,7 +23,7 @@ import { Observer } from "./mobs/observer";
 import { Effect } from "./effects/effects";
 import { OpenTurf, Space } from "./turfs/turfs";
 import { atmosCanPass } from "./atmos/air";
-import { jsonStrings, namesFile } from "./strings";
+import { namesFile, pickListReplacements } from "./strings";
 import { pick, prob, rand } from "./util";
 import { warn } from "../log";
 import { investigateLog, InvestigateSubject } from "./investigate";
@@ -89,13 +89,7 @@ export function playSoundLocal(m: Mob, source: Atom | null, file: string, volume
 const shakeCamera = (m: Mob, duration: number) => m.client?.sendFx({ kind: "shake", duration: duration * 100 } as never);
 
 /** pick_list_replacements(HAL_LINES_FILE, key) */
-let halLines: Record<string, string[]> | null = null;
-function halLine(key: string) {
-  halLines ??= jsonStrings<Record<string, string[]>>("hallucination.json");
-  const lines = halLines;
-  const expand = (s: string, d = 0): string => s.replace(/@pick\((\w+)\)/g, (_m, k: string) => (d < 4 && lines[k]?.length ? expand(pick(lines[k]), d + 1) : ""));
-  return expand(pick(lines[key] ?? [""]));
-}
+const halLine = (key: string) => pickListReplacements("hallucination.json", key);
 const firstName = (m: Mob) => (m.realName || m.name).split(" ")[0];
 
 /** A turf in a ring 5 to 8 tiles out: random_far_turf() */

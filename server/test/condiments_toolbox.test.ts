@@ -41,10 +41,13 @@ test("condiments and toolboxes", async () => {
 
   // The CondiMaster bottles condiments instead of making pills
   const cm = world.spawn<any>("/obj/machinery/chem_master/condimaster", at(8, 8));
-  cm.buffer.add("/datum/reagent/consumable/ketchup", 30);
-  cm.uiAct(h, "create", { kind: "bottle", count: 1, name: "Red" });
+  cm.reagents.add("/datum/reagent/water", 30);
+  const { prompts } = await import("../src/game/input");
+  prompts.text = async () => "Red";
+  h.forceMove(at(8, 7));
+  await cm.uiAct(h, "createBottle", { many: 0 });
   const made = at(8, 8).contents.find((o: any) => o.isType("/obj/item/reagent_containers/food/condiment"));
-  assert.ok(made && made.reagents.amount("/datum/reagent/consumable/ketchup") > 0, "a condiment bottle");
+  assert.ok(made && made.reagents.amount("/datum/reagent/water") > 0 && made.name === "Red bottle", "a condiment bottle");
 
   // Toolboxes have a latch
   const tb = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(5, 5));

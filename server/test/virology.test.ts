@@ -57,7 +57,12 @@ test("virology", async () => {
   assert.ok(data.hasBlood && data.viruses.length === 1, "sees the virus");
   assert.equal(data.viruses[0].name, "Unknown");
   const strain = archiveDiseases.get(viruses[0].getDiseaseId());
-  strain!.assignName("Test Plague");
+  const { prompts } = await import("../src/game/input");
+  prompts.text = async () => "Test Plague";
+  h.forceMove(floor);
+  pan.uiAct(h, "rename_disease", { index: 1 });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(strain!.name, "Test Plague", "renamed through the prompt");
   assert.equal(pan.uiData().viruses[0].name, "Test Plague", "named");
   pan.uiAct(h, "create_culture_bottle", { index: 1 });
   const culture = floor.contents.find((c: any) => c.name === "Test Plague culture bottle");

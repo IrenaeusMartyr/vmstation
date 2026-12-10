@@ -161,7 +161,7 @@ export class Grown extends Snack implements GrownLike {
     this.qdel();
   }
   /** grind_requirements() */
-  grindRequirements(user: Mob | null) {
+  override grindRequirements(user: Mob | null) {
     if (this.dryGrind && !(this as Item & { dry?: boolean }).dry) {
       user?.toChat(`<span class='warning'>${e(this.name)} needs to be dry before it can be ground up!</span>`);
       return false;
