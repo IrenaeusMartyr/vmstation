@@ -81,6 +81,7 @@ test("rare species", async () => {
   const victim = mk("human");
   vamp.pulling = victim;
   vamp.doAfter = async () => true;
+  vamp.doMob = async () => true;
   const vb = victim.bloodVolume;
   const { getOrgan } = await import("../src/game/medical/organs");
   const fangs: any = getOrgan(vamp, "tongue");

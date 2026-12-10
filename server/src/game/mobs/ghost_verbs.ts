@@ -94,9 +94,10 @@ Observer.attackGhostFallback = (g, target) => {
     target.attackHand(g);
     return;
   }
-  // Anything with a window shows it to a ghost, who can look but not touch (game/ui.ts keeps the controls dead)
+  // Anything with a window shows it to a ghost, who can look but not touch (game/ui.ts keeps the controls dead); a
+  // mob's is its strip panel, which is only dragged open
   const host = target as Atom & Partial<UIHost>;
-  if (typeof host.uiKind === "string" && typeof host.uiData === "function" && openUI(g, host as Atom & UIHost)) return;
+  if (!target.isType("/mob") && typeof host.uiKind === "string" && typeof host.uiData === "function" && openUI(g, host as Atom & UIHost)) return;
   if (p.prefs.inquisitiveGhost !== false) g.examinate(target);
 };
 

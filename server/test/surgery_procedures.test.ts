@@ -16,6 +16,7 @@ test("surgery procedures", async () => {
   const doc = world.spawn<any>("/mob/living/carbon/human", floor);
   const pat = world.spawn<any>("/mob/living/carbon/human", floor);
   doc.doAfter = async () => true;
+  doc.doMob = async () => true;
   pat.unconscious(60000);
   pat.updateStat();
   const S = (await import("../src/game/medical/surgery")) as any;

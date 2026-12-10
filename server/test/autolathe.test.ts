@@ -120,6 +120,7 @@ test("autolathe", async () => {
 
   // Design disks load their designs
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const disk = hold("/obj/item/disk/design_disk/golem_shell");
   assert.deepEqual(disk.blueprints.map((d: any) => d?.id), ["golem"]);
   await lathe.attackBy(disk, h);

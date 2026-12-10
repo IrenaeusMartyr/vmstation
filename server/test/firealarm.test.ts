@@ -26,6 +26,7 @@ test("fire alarms and firelocks", async () => {
   const user = world.spawn<any>("/mob/living/carbon/human", alarm.getTurf());
   user.toChat = () => {};
   user.doAfter = async () => true;
+  user.doMob = async () => true;
 
   // Pull it: the area alarms, the firelocks shut, the lights go red
   alarm.attackHand(user);

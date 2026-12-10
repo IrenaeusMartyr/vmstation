@@ -48,6 +48,7 @@ test("hand to hand", async () => {
   const a = human(0, 0);
   const b = human(1, 0);
   a.doAfter = async () => true;
+  a.doMob = async () => true;
 
   // ---- help: a hug for someone standing, a shake for someone down that brings them round ----
   a.intent = Intent.Help;

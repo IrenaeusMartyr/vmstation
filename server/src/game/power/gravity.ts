@@ -1,7 +1,7 @@
 // The gravity generator. Ported from modules/power/gravitygenerator.dm. Station areas don't have gravity of
 // their own: it comes from an active generator on the z-level. Flip the breaker and everyone starts floating
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { Atom, escapeHtml } from "../../engine/atom";
 import { TESLA_MACHINE_EXPLOSIVE } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -66,7 +66,7 @@ export function hasGravity(t: Turf | null, checker: Atom | null = null): boolean
   return gravityLevel(t, checker) > 0;
 }
 Movable.gravityCheck = (AM) => hasGravity(AM.getTurf(), AM);
-Living.gravityLevelOf = (L) => gravityLevel(L.getTurf(), L);
+Atom.gravityLevelOf = (A) => gravityLevel(A.getTurf(), A);
 
 export class GravityPart extends Machinery {
   override type = "/obj/machinery/gravity_generator/part";

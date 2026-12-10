@@ -951,7 +951,7 @@ class HatefulManaclesAbility extends SlabAbility {
       user.visibleMessage(`<span class='danger'>${e(user.name)} begins forming manacles around ${e(L.name)}'s wrists!</span>`, `<span class='neovgre_small'>You begin shaping replicant alloy into manacles around ${e(L.name)}'s wrists...</span>`, undefined, user);
       L.toChat(`<span class='userdanger'>${e(user.name)} begins forming manacles around your wrists!</span>`);
       this.inProgress = true;
-      void user.doAfter(30, L).then((ok) => {
+      void user.doMob(L, 30).then((ok) => {
         this.inProgress = false;
         if (ok) {
           if (!(L.handcuffed instanceof ClockworkManacles)) {

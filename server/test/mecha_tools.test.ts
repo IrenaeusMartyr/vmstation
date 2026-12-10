@@ -14,6 +14,7 @@ test("mech medical and utility tools", async () => {
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const h = world.spawn<any>("/mob/living/carbon/human", at(10, 10));
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.toChat = () => {};
   h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
   const give = (path: string) => {

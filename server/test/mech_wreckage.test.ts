@@ -13,6 +13,7 @@ test("mech wreckage", async () => {
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.toChat = () => {};
   const give = (path: string) => {
     const i = world.spawn<any>(path, at(5, 5));

@@ -16,6 +16,7 @@ test("ripley", async () => {
   const chat: string[] = [];
   const h = world.spawn<any>("/mob/living/carbon/human", at(10, 10));
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.toChat = (m: string) => chat.push(m);
   h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
   const give = (path: string) => {

@@ -1107,7 +1107,7 @@ export class Handcuffs extends Item {
     }
     target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to put ${escapeHtml(this.name)} on ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is trying to put ${escapeHtml(this.name)} on you!</span>`, undefined, target);
     this.playSound(this.cuffSound, 30, true, -2);
-    if (!(await user.doAfter(30, target)) || target.handcuffed || !(target instanceof Human)) return;
+    if (!(await user.doMob(target, 30)) || target.handcuffed || !(target instanceof Human)) return;
     if (!user.isHolding(this)) return;
     user.unequip(this, true);
     target.equipToSlot(this, "handcuffed", true);

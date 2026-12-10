@@ -14,6 +14,7 @@ test("swarmers", async () => {
   const near = (dx: number, dy: number) => world.turfAt(floor.x + dx, floor.y + dy, floor.z) ?? floor;
   const s = world.spawn<any>("/mob/living/simple_animal/hostile/swarmer", floor);
   s.doAfter = async () => true;
+  s.doMob = async () => true;
   const told: string[] = [];
   s.toChat = (m: string) => void told.push(m);
   const { swarmerAct } = await import("../src/game/antag/swarmer");

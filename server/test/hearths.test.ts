@@ -20,6 +20,7 @@ test("showcases, fireplaces, bonfires and the hoop", async () => {
   u.client = stub();
   u.ckey = "camper";
   u.doAfter = async () => true;
+  u.doMob = async () => true;
 
   // A showcase comes apart with a wrench, a screwdriver and a crowbar
   const sc = world.spawn<any>("/obj/structure/showcase/fakeid", at(1));

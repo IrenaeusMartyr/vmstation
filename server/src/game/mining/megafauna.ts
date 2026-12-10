@@ -84,9 +84,9 @@ export class Megafauna extends HostileAnimal {
     return true;
   }
   /** dust(): not while it's alive, unless forced */
-  override dust(justAsh = false, _dropItems = false, force = false) {
+  override dust(justAsh = false, dropItems = false, force = false) {
     if (!force && this.health > 0) return;
-    super.dust(justAsh);
+    super.dust(justAsh, dropItems, force);
   }
   setRecoveryTime(ds: number) {
     this.recoveryTime = world.time + ds;

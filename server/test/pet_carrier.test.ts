@@ -15,11 +15,13 @@ test("pet carrier", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = (m: string) => chat.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const carrier = world.spawn<any>("/obj/item/pet_carrier", at(5, 5));
   h.putInHands(carrier);
 
   const mouse = world.spawn<any>("/mob/living/simple_animal/mouse", at(6, 5));
   mouse.doAfter = async () => true;
+  mouse.doMob = async () => true;
   mouse.toChat = () => {};
   assert.ok(mouse.mobSize <= 1, `mice are small (${mouse.mobSize})`);
   await carrier.attack(mouse, h);

@@ -68,6 +68,7 @@ test("spacevines", async () => {
   // Planting the seeds starts a new cluster
   h.forceMove(at(20, 20));
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.putInHands(seeds[0]);
   await seeds[0].attackSelf(h);
   assert.ok(at(20, 20).contents.some((x: any) => x.isType("/obj/structure/spacevine")), "planted");

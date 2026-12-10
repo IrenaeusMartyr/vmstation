@@ -46,6 +46,7 @@ test("cult items", async () => {
   crew.putInHands(bola);
   assert.equal(crew.legcuffed, bola, "ensnared");
   crew.doAfter = async () => true;
+  crew.doMob = async () => true;
   crew.changeNextMove(0);
   crew.nextMove = 0;
   await crew.cuffResist(bola);

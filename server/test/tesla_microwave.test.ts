@@ -151,6 +151,7 @@ test("tesla, emitter wires, microwave, dice", async () => {
   assert.ok(!mw.ingredients.includes(egg2), "dirty");
   const soap = hold("/obj/item/soap");
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   await mw.attackBy(soap, h);
   assert.equal(mw.dirty, 0);
   // Losing power mid-cook breaks it, whatever it was doing

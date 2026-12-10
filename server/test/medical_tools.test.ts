@@ -17,6 +17,7 @@ test("medical tools and implants", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(x, y));
     h.toChat = () => {};
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const doc = human(5, 5);

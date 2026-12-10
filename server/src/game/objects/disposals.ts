@@ -601,7 +601,7 @@ export class DisposalBin extends Machinery implements UIHost {
     addFingerprint(this, user);
     if (user === target) user.visibleMessage(`${e(user.name)} starts climbing into ${e(this.name)}.`, `<span class='notice'>You start climbing into ${e(this.name)}...</span>`);
     else target.visibleMessage(`<span class='danger'>${e(user.name)} starts putting ${e(target.name)} into ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} starts putting you into ${e(this.name)}!</span>`);
-    if (!(await user.doAfter(20, target))) return;
+    if (!(await user.doMob(target, 20))) return;
     if (!this.loc) return;
     target.forceMove(this);
     if (user === target) user.visibleMessage(`${e(user.name)} climbs into ${e(this.name)}.`, `<span class='notice'>You climb into ${e(this.name)}.</span>`);

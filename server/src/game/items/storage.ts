@@ -386,6 +386,23 @@ export class Storage extends Item implements UIHost {
     updateUIs(this);
   }
 
+  /** rummage_if_nodrop: a storage item stuck on someone can still be emptied from the strip panel */
+  private get rummageIfNodrop() {
+    return this.isType("/obj/item/storage");
+  }
+
+  override canStrip(stripper: Mob, owner: Mob): boolean {
+    return super.canStrip(stripper, owner) || this.rummageIfNodrop;
+  }
+
+  override doStrip(stripper: Mob, owner: Mob): boolean {
+    if (this.itemFlags & NODROP && this.rummageIfNodrop) {
+      this.doQuickEmpty();
+      return true;
+    }
+    return super.doStrip(stripper, owner);
+  }
+
   /** do_quick_empty(): everything out at once, onto the floor beneath unless told where */
   doQuickEmpty(target: Atom | null = null) {
     const T = target ?? this.getTurf();

@@ -119,7 +119,7 @@ class SupportGuardian extends Guardian {
     A.visibleMessage(`<span class='danger'>${e(A.name)} starts to glow faintly!</span>`, "<span class='userdanger'>You start to faintly glow, and you feel strangely weightless!</span>");
     this.doAttackAnimation(A);
     // now start the channel
-    if (!(await this.doAfter(60, A))) {
+    if (!(await this.doMob(A, 60))) {
       this.toChat("<span class='danger'><B>You need to hold still!</span></B>");
       return;
     }

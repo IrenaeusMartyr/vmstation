@@ -16,6 +16,7 @@ test("wall frames", async () => {
   }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const give = (p: string, extra?: any) => { h.dropItem(h.getActiveHeld()); const i = world.spawn<any>(p, floor, extra); h.putInHand(i, h.activeHand); return i; };
   const frame = give("/obj/item/wallframe/airalarm");
   frame.afterAttack(wall, h, true);

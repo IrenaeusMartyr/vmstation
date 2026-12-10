@@ -18,6 +18,7 @@ test("monkey body disposal", async () => {
   monkey.grudges.set(victim, 1);
   victim.unconscious(10000);
   monkey.doAfter = async () => true;
+  monkey.doMob = async () => true;
   for (let i = 0; i < 40 && victim.loc !== bin; i++) {
     monkey.handleCombat();
     monkey.nextStep = 0;

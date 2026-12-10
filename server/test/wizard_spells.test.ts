@@ -32,6 +32,7 @@ test("wizard spells", async () => {
   const at = (dx: number, dy: number) => world.turfAt(floor.x + dx, floor.y + dy, floor.z) as any;
   const wiz = world.spawn<any>("/mob/living/carbon/human", floor);
   wiz.doAfter = async () => true;
+  wiz.doMob = async () => true;
   const foe = world.spawn<any>("/mob/living/carbon/human", at(1, 0));
 
   // The casting rules: robe and hat, then a recharge
@@ -109,6 +110,7 @@ test("more wizard spells", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
   const wiz = world.spawn<any>("/mob/living/carbon/human", floor);
   wiz.doAfter = async () => true;
+  wiz.doMob = async () => true;
   const foe = world.spawn<any>("/mob/living/carbon/human", floor);
 
   // Flesh to stone: the charged hand, then the touch
@@ -159,6 +161,7 @@ test("more wizard spells", async () => {
   const { mindOf } = await import("../src/game/mind");
   const mage = world.spawn<any>("/mob/living/carbon/human", floor);
   mage.doAfter = async () => true;
+  mage.doMob = async () => true;
   const w = new Wizard();
   w.allowRename = false;
   w.moveToLair = false;

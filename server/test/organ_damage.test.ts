@@ -59,6 +59,7 @@ test("organ damage", async () => {
   const doc = world.spawn<any>("/mob/living/carbon/human", floor);
   world.spawn("/obj/structure/table/optable", floor);
   doc.doAfter = async () => true;
+  doc.doMob = async () => true;
   heart.stopped = false;
   h.unconscious(60000);
   h.updateStat();

@@ -26,6 +26,8 @@ export class Crate extends Closet {
   /** The shipping manifest stuck to the outside */
   manifest: Manifest | null = null;
   override climbable = true;
+  // real fast, because let's be honest stepping into or onto a crate is easy
+  override climbTime = 10;
   override canWeldShut = false;
 
   override initialize() {

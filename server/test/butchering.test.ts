@@ -41,6 +41,7 @@ test("butchering and jousting", async () => {
   const r = Math.random;
   const butcher = world.spawn<any>("/mob/living/carbon/human", at(0, 0));
   butcher.doAfter = async () => true;
+  butcher.doMob = async () => true;
 
   // ---- the components each type gets ----
   const knife = world.spawn<any>("/obj/item/kitchen/knife", at(0, 0));

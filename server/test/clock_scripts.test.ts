@@ -24,6 +24,7 @@ test("clockwork scripts", async () => {
     h.client = stub();
     h.ckey = ckey;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const tick = async (n: number) => {

@@ -138,7 +138,7 @@ export class GlassContainer extends ReagentContainer {
     // Feed it to them
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to feed ${escapeHtml(target.name)} something from ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doAfter(30, target))) return;
+      if (!(await user.doMob(target))) return;
     }
     target.visibleMessage(`<span class='notice'>${escapeHtml(target === user ? target.name : user.name)} ${target === user ? "swallows a gulp of" : "feeds something to " + escapeHtml(target.name) + " from"} ${escapeHtml(this.name)}.</span>`);
     logChem(user, target, "fed", this.reagents);
@@ -232,7 +232,7 @@ export class Syringe extends ReagentContainer {
         if (target !== user) {
           target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to take a blood sample from ${escapeHtml(target.name)}!</span>`);
           this.busy = true;
-          const ok = await user.doAfter(30, target);
+          const ok = await user.doMob(target, 30, { extraChecks: () => target.canInject(user, true) });
           this.busy = false;
           if (!ok) return;
         }
@@ -268,7 +268,7 @@ export class Syringe extends ReagentContainer {
       if (target !== user) {
         target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to inject ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is trying to inject you!</span>`, undefined, target);
         this.busy = true;
-        const ok = await user.doAfter(30, target);
+        const ok = await user.doMob(target, 30, { extraChecks: () => target.canInject(user, true) });
         this.busy = false;
         if (!ok) return;
         target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} injects ${escapeHtml(target.name)} with the syringe!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} injects you with the syringe!</span>`, undefined, target);
@@ -316,7 +316,7 @@ export class Pill extends ReagentContainer {
     const patch = this.isType("/obj/item/reagent_containers/pill/patch");
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to ${patch ? "apply" : "force"} ${escapeHtml(this.name)} ${patch ? "on" : "down"} ${escapeHtml(target.name)}'s ${patch ? "body" : "throat"}.</span>`);
-      if (!(await user.doAfter(30, target))) return;
+      if (!(await user.doMob(target))) return;
     }
     target.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${patch ? "applies" : target === user ? "swallows" : "forces"} ${escapeHtml(this.name)}${target === user ? "" : ` ${patch ? "on" : "down"} ${escapeHtml(target.name)}`}.</span>`);
     logChem(user, target, patch ? "patched" : "fed pill", this.reagents);
@@ -447,7 +447,7 @@ export class Snack extends Food {
     }
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to feed ${escapeHtml(target.name)} ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doAfter(30, target))) return;
+      if (!(await user.doMob(target))) return;
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} forces ${escapeHtml(target.name)} to eat ${escapeHtml(this.name)}!</span>`);
     } else {
       const fullness = target instanceof Human ? target.nutrition : 0;
@@ -536,7 +536,7 @@ export class Drink extends Food {
     }
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to feed ${escapeHtml(target.name)} the contents of ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doAfter(30, target))) return;
+      if (!(await user.doMob(target))) return;
       target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} fed ${escapeHtml(target.name)} the contents of ${escapeHtml(this.name)}.</span>`);
     } else user.toChat(`<span class='notice'>You swallow a gulp of ${escapeHtml(this.name)}.</span>`);
     const gulp = this.reagents.copy();

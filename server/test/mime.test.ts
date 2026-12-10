@@ -16,6 +16,7 @@ test("mime", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
   const mime = world.spawn<any>("/mob/living/carbon/human", floor);
   mime.doAfter = async () => true;
+  mime.doMob = async () => true;
   (await import("../src/game/jobs")).equipRank(mime, "Mime", false, null);
   // the job's equipping may seat them at its spawn point
   mime.buckledTo?.unbuckle(mime);
@@ -66,6 +67,7 @@ test("mime", async () => {
   // The advanced mimery book also teaches Speech
   const traitor = world.spawn<any>("/mob/living/carbon/human", floor);
   traitor.doAfter = async () => true;
+  traitor.doMob = async () => true;
   const vol1 = world.spawn<any>("/obj/item/book/granter/spell/mimery_blockade", floor);
   traitor.putInHand(vol1, traitor.activeHand);
   await vol1.attackSelf(traitor);

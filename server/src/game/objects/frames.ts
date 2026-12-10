@@ -10,8 +10,11 @@ import { Structure, Table } from "./structures";
 import { PowerMachine } from "../power/power";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
 
+import { Stack, newStack } from "../items/items";
+import { addFingerprint, transferFingerprints } from "../forensics";
+import { theName } from "../util";
+
 const e = escapeHtml;
-type Stack = Item & { amount: number; use(n: number): boolean };
 
 // ---- table frames ----
 /** What each sheet makes out of each kind of frame, and how long it takes (deciseconds) */
@@ -76,37 +79,34 @@ export class TableFrame extends Structure {
   }
 }
 
-// ---- the meat spike frame ----
+// ---- the meat spike frame (kitchen_spike.dm) ----
+/** /obj/structure/kitchenspike_frame */
 export class KitchenSpikeFrame extends Structure {
   override type = "/obj/structure/kitchenspike_frame";
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wrench")) {
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-      item.playSound("sound/items/ratchet.ogg", 50, true);
-      return true;
-    }
-    if (item.isType("/obj/item/stack/rods")) {
-      const rods = item as Stack;
-      if (rods.amount >= 4 && rods.use(4)) {
+  override async attackBy(I: Item, user: Mob) {
+    addFingerprint(this, user);
+    if (await this.defaultUnfastenWrench(user, I)) return true;
+    if (I instanceof Stack && I.isType("/obj/item/stack/rods")) {
+      if (I.getAmount() >= 4) {
+        I.use(4);
         user.toChat("<span class='notice'>You add spikes to the frame.</span>");
-        world.spawn("/obj/structure/kitchenspike", this.getTurf()!);
+        const F = world.spawn("/obj/structure/kitchenspike", this.loc);
+        transferFingerprints(this, F);
         this.qdel();
       }
       return true;
     }
-    if (item.isTool("welder")) {
-      void this.cutApart(item, user);
+    if (I.isTool("welder")) {
+      if (!I.toolStartCheck(user, 0)) return true;
+      user.toChat(`<span class='notice'>You begin cutting ${theName(this.name)} apart...</span>`);
+      if (await I.useTool(this, user, 50, 50)) {
+        this.visibleMessage(`<span class='notice'>${e(user.name)} slices apart ${theName(this.name)}.</span>`, `<span class='notice'>You cut ${theName(this.name)} apart with ${theName(I.name)}.</span>`, "<span class='italics'>You hear welding.</span>");
+        newStack("/obj/item/stack/sheet/metal", this.loc, 4);
+        this.qdel();
+      }
       return true;
     }
-    return super.attackBy(item, user);
-  }
-  async cutApart(tool: Item, user: Mob) {
-    user.toChat(`<span class='notice'>You begin cutting ${e(this.name)} apart...</span>`);
-    if (!(await tool.useTool(this, user, 50, 50))) return;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} slices apart ${e(this.name)}.</span>`, `<span class='notice'>You cut ${e(this.name)} apart with ${e(tool.name)}.</span>`);
-    world.spawn<Stack>("/obj/item/stack/sheet/metal", this.getTurf()!).amount = 4;
-    this.qdel();
+    return super.attackBy(I, user);
   }
 }
 

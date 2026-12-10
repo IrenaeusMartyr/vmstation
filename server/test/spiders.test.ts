@@ -34,6 +34,7 @@ test("giant spiders", async () => {
   // A nurse cocoons the unconscious and feeds
   const nurse = world.spawn<any>("/mob/living/simple_animal/hostile/poison/giant_spider/nurse", floor);
   nurse.doAfter = async () => true;
+  nurse.doMob = async () => true;
   victim.unconscious(6000);
   victim.updateStat();
   nurse.cocoonTarget = victim;

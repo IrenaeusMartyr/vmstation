@@ -182,7 +182,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
     if (this.occupant || this.helmet || this.suit || this.storage) return user.toChat("<span class='warning'>It's too cluttered inside to fit in!</span>"), true;
     if (target === user) user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts squeezing into ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You start working your way into ${escapeHtml(this.name)}...</span>`);
     else target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts shoving ${escapeHtml(target.name)} into ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} starts shoving you into ${escapeHtml(this.name)}!</span>`);
-    if (!(await user.doAfter(30, target))) return true;
+    if (!(await user.doMob(target, 30))) return true;
     if (this.occupant || this.helmet || this.suit || this.storage) return true;
     if (target === user) user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} slips into ${escapeHtml(this.name)} and closes the door behind ${pThem(user)}!</span>`, `<span class=notice'>You slip into ${escapeHtml(this.name)}'s cramped space and shut its door.</span>`);
     else target.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} pushes ${escapeHtml(target.name)} into ${escapeHtml(this.name)} and shuts its door!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} shoves you into ${escapeHtml(this.name)} and shuts the door!</span>`);

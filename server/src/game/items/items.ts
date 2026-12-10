@@ -799,7 +799,7 @@ export class Welder extends Item {
     if (user === H) {
       const where = escapeHtml(getBodypart(H, checkZone(user.zoneSelected))?.name ?? "limb");
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to fix some of the dents on ${escapeHtml(H.name)}'s ${where}.</span>`, `<span class='notice'>You start fixing some of the dents on your ${where}.</span>`);
-      if (!(await user.doAfter(50, H))) return;
+      if (!(await user.doMob(H, 50))) return;
     }
     const { itemHealRobotic } = await import("../mobs/limbs");
     itemHealRobotic(H, user, 15, 0);

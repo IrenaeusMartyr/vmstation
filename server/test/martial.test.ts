@@ -21,6 +21,7 @@ test("martial arts", async () => {
   const D = world.spawn<any>("/mob/living/carbon/human", floor.getStep(4));
   mindOf(D);
   A.doAfter = async () => true;
+  A.doMob = async () => true;
   const fresh = () => { D.revive?.(true); D.bruteLoss = D.fireLoss = D.oxyLoss = D.staminaLoss = 0; D.paralyzedUntil = D.stunnedUntil = D.knockdownUntil = D.unconsciousUntil = 0; D.updateHealth?.(); };
 
   // Krav maga gloves teach while worn

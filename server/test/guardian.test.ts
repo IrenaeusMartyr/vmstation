@@ -136,10 +136,10 @@ test("guardians", async () => {
   const grav = await summon(gUser, "Gravitokinetic");
   grav.manifest(true);
   grav.attackTarget(victim);
-  assert.equal(Living.gravityLevelOf(victim), 2, "heavy gravity");
+  assert.equal(victim.mobHasGravity(), 2, "heavy gravity");
   grav.cooldown = 0;
   grav.recall();
-  assert.equal(Living.gravityLevelOf(victim), 1, "released");
+  assert.equal(victim.mobHasGravity(), 1, "released");
 
   // If the summoner dies, the guardian goes with them, and so does the body
   user.death();

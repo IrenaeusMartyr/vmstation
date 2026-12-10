@@ -665,6 +665,36 @@ export class Mob extends Movable {
     return null;
   }
 
+  /** get_item_by_slot(): what's worn in a slot; nothing for mobs without any */
+  getSlot(_slot: string): Item | null {
+    return null;
+  }
+
+  /** can_equip(): whether an item could go in a slot; nowhere for most mobs */
+  canEquip(_item: Item, _slot: string, _silent = false): boolean {
+    return false;
+  }
+
+  /** equip_to_slot(): put an item in a slot */
+  equipToSlot(_item: Item, _slot: string, _force = false): boolean {
+    return false;
+  }
+
+  /** dropItemToGround(): mobs that only hold things drop them */
+  dropItemToGround(item: Item): boolean {
+    return this.dropItem(item);
+  }
+
+  // ---- the strip panel (mob.dm) ----
+  /** show_inv(): show someone our inventory */
+  showInv(_user: Mob): void {}
+
+  /** stripPanelUnequip(): we try to take something off someone, from a slot or (with a hand index) their hands */
+  async stripPanelUnequip(_what: Item, _who: Mob, _slot: string, _hand: number | null): Promise<void> {}
+
+  /** stripPanelEquip(): we try to put what we hold on someone */
+  async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {}
+
   /** Drop something on the floor */
   dropItem(item: Item | null): boolean {
     if (!item || !this.isHolding(item)) return false;
@@ -709,19 +739,41 @@ export class Mob extends Movable {
   attackedBy(item: Item, user: Mob) {}
 
   // ---- doing things that take time ----
-  /** The do_after() progress bar. Resolves false if we moved, the target moved, or we got knocked out */
+  /** do_after(): delayed by do_after_coefficent(); ends on moving, losing consciousness, a stun, the target moving away or a change in hand */
   doAfter(deciseconds: number, target: Atom | null = null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
+    return this.startDoAfter(DoAfterKind.After, deciseconds * this.doAfterCoefficient(), target, opts);
+  }
+
+  /** do_mob(): no delay modifier; ends on either of them moving or going, a change in hand, or being incapacitated */
+  doMob(target: Atom, deciseconds = 30, opts: { uninterruptible?: boolean; extraChecks?: () => boolean } = {}): Promise<boolean> {
+    return this.startDoAfter(DoAfterKind.Mob, deciseconds, target, { needHands: true, ignoreMove: !!opts.uninterruptible, extraChecks: opts.extraChecks, uninterruptible: opts.uninterruptible });
+  }
+
+  /** do_after_coefficent(): what a do_after's delay is multiplied by */
+  doAfterCoefficient(): number {
+    return 1;
+  }
+
+  /** IsStun() || IsParalyzed(), which end a living mob's do_after */
+  protected doAfterStunned(): boolean {
+    return false;
+  }
+
+  private startDoAfter(kind: DoAfterKind, deciseconds: number, target: Atom | null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean; uninterruptible?: boolean }): Promise<boolean> {
     return new Promise((resolve) => {
       const d: DoAfter = {
+        kind,
         end: Date.now() + deciseconds * 100,
         start: Date.now(),
         target,
         userLoc: this.loc,
-        targetLoc: target?.loc ?? null,
+        // do_after only follows a target that isn't a turf
+        targetLoc: target && (kind === DoAfterKind.Mob || !target.isTurf()) ? target.loc : null,
         heldItem: this.getActiveHeld(),
         resolve,
         needHands: opts.needHands ?? true,
         ignoreMove: opts.ignoreMove ?? false,
+        uninterruptible: opts.uninterruptible ?? false,
         extraChecks: opts.extraChecks ?? null,
       };
       this.doAfters.push(d);
@@ -733,11 +785,7 @@ export class Mob extends Movable {
   /** Called by the do-after subsystem every tick */
   tickDoAfters(now: number) {
     for (const d of [...this.doAfters]) {
-      let fail = this.destroyed || this.incapacitated();
-      if (!d.ignoreMove && this.loc !== d.userLoc) fail = true;
-      if (d.target && (d.target.destroyed || (d.target.loc !== d.targetLoc && d.target.loc !== this))) fail = true;
-      if (d.needHands && this.getActiveHeld() !== d.heldItem) fail = true;
-      if (!fail && d.extraChecks && !d.extraChecks()) fail = true;
+      const fail = d.kind === DoAfterKind.Mob ? this.doMobFails(d) : this.doAfterFails(d);
       if (fail || now >= d.end) {
         this.doAfters.splice(this.doAfters.indexOf(d), 1);
         if (fail) this.client?.sendProgress(d.target?.id ?? this.id, 0);
@@ -745,6 +793,29 @@ export class Mob extends Movable {
       }
     }
     if (!this.doAfters.length) world.doAfters.delete(this);
+  }
+
+  /** do_after()'s checks */
+  private doAfterFails(d: DoAfter): boolean {
+    if (this.destroyed || this.stat !== Stat.Conscious || (!d.ignoreMove && this.loc !== d.userLoc) || (d.extraChecks && !d.extraChecks())) return true;
+    if (this.doAfterStunned()) return true;
+    const Tloc = d.targetLoc;
+    if (Tloc && !Tloc.destroyed && (!d.target || d.target.destroyed || Tloc !== d.target.loc)) {
+      if (d.userLoc !== Tloc || Tloc !== this) return true;
+    }
+    if (d.needHands) {
+      // you can still need a hand even when it's empty: the hand is used to pull something out
+      if (d.heldItem && !this.getActiveHeld()) return true;
+      if (this.getActiveHeld() !== d.heldItem) return true;
+    }
+    return false;
+  }
+
+  /** do_mob()'s checks */
+  private doMobFails(d: DoAfter): boolean {
+    if (this.destroyed || !d.target || d.target.destroyed) return true;
+    if (d.uninterruptible) return false;
+    return this.loc !== d.userLoc || d.target.loc !== d.targetLoc || this.getActiveHeld() !== d.heldItem || this.incapacitated() || (!!d.extraChecks && !d.extraChecks());
   }
 
   /** Grant(): the button's id among the same-named buttons, and its remembered place from the client's preferences */
@@ -951,7 +1022,16 @@ export interface MobAction {
   locked?: boolean;
 }
 
+/** Which of the original's helpers a timed action is */
+export const enum DoAfterKind {
+  /** do_after() */
+  After,
+  /** do_mob() */
+  Mob,
+}
+
 export interface DoAfter {
+  kind: DoAfterKind;
   end: number;
   start: number;
   target: Atom | null;
@@ -961,6 +1041,8 @@ export interface DoAfter {
   resolve: (ok: boolean) => void;
   needHands: boolean;
   ignoreMove: boolean;
+  /** do_mob's uninterruptible: only either of them going away stops it */
+  uninterruptible: boolean;
   /** Checked every tick (use_tool's tool_check_callback) */
   extraChecks: (() => boolean) | null;
 }

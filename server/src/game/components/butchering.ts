@@ -44,7 +44,7 @@ export class Butchering {
   async startButcher(source: Item, M: Living, user: Living) {
     user.toChat(`<span class='notice'>You begin to butcher ${e(M.name)}...</span>`);
     M.getTurf()?.playSound(this.butcherSound, 50, true, -1);
-    if ((await user.doAfter(this.speed, M)) && M.adjacent(source)) this.butcher(user, M);
+    if ((await user.doMob(M, this.speed)) && M.adjacent(source)) this.butcher(user, M);
   }
 
   /** Butcher(): the butcher may be a mech rather than a mob */

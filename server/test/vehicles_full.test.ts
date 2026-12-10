@@ -17,6 +17,7 @@ test("vehicles in full", async () => {
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // The secway needs its key in the ignition, not in your hand
   const sw = world.spawn<any>("/obj/vehicle/ridden/secway", here);
@@ -88,6 +89,7 @@ test("vehicles in full", async () => {
   clown.job = "Clown";
   clown.toChat = () => {};
   clown.doAfter = async () => true;
+  clown.doMob = async () => true;
   await car.mouseDrop(clown, clown);
   assert.equal(clown.loc, car);
   assert.ok(car.isDriver(clown), "clowns drive");
@@ -104,6 +106,7 @@ test("vehicles in full", async () => {
   const opener = world.spawn<any>("/mob/living/carbon/human", at(0));
   opener.toChat = () => {};
   opener.doAfter = async () => true;
+  opener.doMob = async () => true;
   car.attackHand(opener);
   await new Promise((r) => setTimeout(r, 50));
   assert.notEqual(victim.loc, car, "tumbled out of the trunk");

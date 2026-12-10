@@ -63,6 +63,7 @@ test("resist", async () => {
   const cuffs2 = world.spawn<any>("/obj/item/restraints/handcuffs", null);
   H.equipToSlot(cuffs2, "handcuffed", true);
   H.doAfter = async () => true;
+  H.doMob = async () => true;
   chat.length = 0;
   ready();
   H.resist();

@@ -71,6 +71,7 @@ test("toys", async () => {
   const onHear = (speaker: any, msg: string) => { if (speaker === ball) said.push(msg); };
   world.events.on("hear", onHear);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   await ball.attackSelf(h);
   assert.equal(said.length, 1, "it rattled an answer");
   assert.ok(ball.onCooldown, "it needs time to settle");

@@ -15,6 +15,7 @@ test("cyborg maintenance and upgrades", async () => {
   const rob = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   rob.toChat = (m: string) => chat.push(m);
   rob.doAfter = async () => true;
+  rob.doMob = async () => true;
   rob.getAccess = () => [29];
   const borg = world.spawn<any>("/mob/living/silicon/robot", at(6, 5));
   borg.toChat = () => {};

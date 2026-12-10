@@ -22,6 +22,7 @@ test("posters", async () => {
   assert.ok(p.name.startsWith("poster - "));
   const user = world.spawn<any>("/mob/living/carbon/human", floor);
   user.doAfter = async () => true;
+  user.doMob = async () => true;
   // Wirecutters roll it up
   const cutters = world.spawn<any>("/obj/item/wirecutters", floor);
   p.attackBy(cutters, user);

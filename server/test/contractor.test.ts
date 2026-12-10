@@ -24,7 +24,8 @@ test("contractor", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const { defaultPreferences } = await import("../src/net/player");
+  const stub = () => new Proxy({ roleBans: new Map(), prefs: defaultPreferences("stub") } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const chat = new Map<any, string[]>();
   const human = (name: string, at = floor) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at);
@@ -33,6 +34,7 @@ test("contractor", async () => {
     h.realName = name;
     h.name = name;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     chat.set(h, []);
     const toChat = h.toChat.bind(h);
     h.toChat = (msg: string, ...rest: unknown[]) => {

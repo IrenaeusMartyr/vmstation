@@ -26,6 +26,7 @@ test("space ninja", async () => {
   h.client = stub();
   h.ckey = "ninja";
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.toChat = (m: string) => void chat.push(m);
   const n = new ninja.Ninja();
   assert.equal(n.helpingStation, false, "the Syndicate's unless told otherwise");

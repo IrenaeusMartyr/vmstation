@@ -26,7 +26,8 @@ test("gravity alerts", async () => {
   H.updateGravity(2);
   assert.equal(H.screenAlerts.get("gravity"), "/obj/screen/alert/highgravity");
   // crushing gravity
-  Living.gravityLevelOf = () => 5;
+  const { Atom } = await import("../src/engine/atom");
+  Atom.gravityLevelOf = () => 5;
   const before = H.getBruteLoss();
   H.handleGravity();
   assert.equal(H.screenAlerts.get("gravity"), "/obj/screen/alert/veryhighgravity");

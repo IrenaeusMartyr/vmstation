@@ -14,6 +14,7 @@ test("ai shells", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = () => {};
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // A fake player that setMob moves between bodies
   const player: any = { ckey: "aiplayer", mob: null, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, send: () => {}, resetView: () => {} };

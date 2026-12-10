@@ -21,6 +21,7 @@ test("defibrillators", async () => {
   const chat: string[] = [];
   doc.toChat = (m: string) => chat.push(m);
   doc.doAfter = async () => true;
+  doc.doMob = async () => true;
   const seen: string[] = [];
   const watch = (m: any) => (m.visibleMessage = (msg: string) => seen.push(msg));
   watch(doc);

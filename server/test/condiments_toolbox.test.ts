@@ -15,6 +15,7 @@ test("condiments and toolboxes", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = (m: string) => chat.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   const salt = world.spawn<any>("/obj/item/reagent_containers/food/condiment/saltshaker", at(5, 5));
   assert.equal(salt.name, "salt shaker");

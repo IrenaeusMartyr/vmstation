@@ -49,7 +49,7 @@ class DextrousGuardian extends Guardian {
 
   // ---- slot handling for internal storage ----
 
-  getSlot(slot: string): Item | null {
+  override getSlot(slot: string): Item | null {
     if (slot === "l_hand") return this.held[0];
     if (slot === "r_hand") return this.held[1];
     if (slot === DEXTROUS_STORAGE) return this.internalStorage;
@@ -68,13 +68,13 @@ class DextrousGuardian extends Guardian {
   }
 
   /** can_equip(): anything at all in the storage; any other slot falls through to nothing */
-  canEquip(_item: Item, slot: string): boolean {
+  override canEquip(_item: Item, slot: string): boolean {
     if (slot === DEXTROUS_STORAGE) return !this.internalStorage;
     return false;
   }
 
   /** equip_to_slot() */
-  equipToSlot(item: Item, slot: string, force = false): boolean {
+  override equipToSlot(item: Item, slot: string, force = false): boolean {
     if (!slot || (!force && !this.canEquip(item, slot))) return false;
     const index = this.held.indexOf(item);
     if (index >= 0) {
@@ -105,12 +105,13 @@ class DextrousGuardian extends Guardian {
   }
 
   /** dropItemToGround() for the storage */
-  dropItemToGround(item: Item) {
+  override dropItemToGround(item: Item): boolean {
     this.unequip(item, true);
     const T = this.getTurf();
     if (T) item.forceMove(T);
     item.layer = 3;
     item.dropped(this);
+    return true;
   }
 
   override getBackSlot(): string {

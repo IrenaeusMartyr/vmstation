@@ -72,6 +72,7 @@ test("bots", async () => {
   // The medibot injects bicaridine into a bruised patient next to it
   const med = world.spawn<any>("/mob/living/simple_animal/bot/medbot", floor);
   med.doAfter = async () => true;
+  med.doMob = async () => true;
   const hurt = world.spawn<any>("/mob/living/carbon/human", at(0, 1));
   hurt.adjustBruteLoss(40);
   med.handleAutomatedAction();
@@ -85,6 +86,7 @@ test("bots", async () => {
   // The cleanbot cleans the blood it stands on
   const clean = world.spawn<any>("/mob/living/simple_animal/bot/cleanbot", floor);
   clean.doAfter = async () => true;
+  clean.doMob = async () => true;
   const blood = world.spawn<any>("/obj/effect/decal/cleanable/blood", floor);
   for (let i = 0; i < 5 && !blood.destroyed; i++) {
     clean.handleAutomatedAction();
@@ -142,6 +144,7 @@ test("bots", async () => {
   // Building: bucket + prox sensor + robot arm = cleanbot; helmet + signaler + weld + prox + arm + baton = securitron
   const tech = world.spawn<any>("/mob/living/carbon/human", floor);
   tech.doAfter = async () => true;
+  tech.doMob = async () => true;
   const use = async (part: string, on: any) => {
     tech.dropItem(tech.getActiveHeld());
     const it = world.spawn<any>(part, floor);

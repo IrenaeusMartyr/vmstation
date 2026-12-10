@@ -36,6 +36,7 @@ test("paper planes", async () => {
   // The origami master folds syndicate planes, which always find the eye
   const book = world.spawn<any>("/obj/item/book/granter/action/origami", floor);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.unequip(paper, true);
   h.putInHands(book);
   await book.attackSelf(h);

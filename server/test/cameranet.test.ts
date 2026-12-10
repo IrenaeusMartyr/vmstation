@@ -142,6 +142,7 @@ test("camera net", async () => {
   h.putInActiveHand(welder);
   welder.attackSelf(h);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   await cam.welderAct(h, welder);
   assert.ok(cam.destroyed, "the camera came off");
   assert.ok(at(8, 7).contents.some((c: any) => c.isType("/obj/structure/camera_assembly")), "its assembly is left");

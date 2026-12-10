@@ -2,9 +2,9 @@
 import type { Mecha } from "../mecha/mecha";
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, CLICK_CD_RESIST, factionRef, inRange } from "../../engine/mob";
+import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, CLICK_CD_RESIST, NODROP, factionRef, inRange } from "../../engine/mob";
 import { Item, TRIGGER_GUARD_ALLOW_ALL, type AttackType } from "../../engine/item";
-import type { Atom } from "../../engine/atom";
+import { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
 import { Obj, type AnimalAttacker } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
@@ -16,10 +16,11 @@ import type { Tether } from "../effects/tether";
 import type { Slime } from "./slime";
 import { escapeHtml, NOJAUNT_1, TESLA_IGNORE_1 } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { initial, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { getLine, pick, prob, pTheir, pThem, rand, stationTimeTimestamp } from "../util";
+import { capitalize, getLine, pick, prob, pTheir, pThem, rand, stationTimeTimestamp, theName } from "../util";
+import { closeUIFor } from "../ui";
 import { Trait, TraitSet } from "../../engine/traits";
 import { Fullscreen } from "../../engine/fullscreen";
 import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
@@ -652,6 +653,12 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
+  /** IsStun() || IsParalyzed() end a do_after */
+  protected override doAfterStunned(): boolean {
+    const now = Date.now();
+    return this.stunnedUntil > now || this.paralyzedUntil > now;
+  }
+
   /** take_overall_damage(): no bodyparts to spread it over */
   takeOverallDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true) {
     this.adjustBruteLoss(brute, false);
@@ -1241,8 +1248,9 @@ export class Living extends Mob {
   /** spread_bodyparts() */
   spreadBodyparts(_noBrain = false, _noOrgans = false) {}
 
-  dust(justAsh = false) {
+  dust(justAsh = false, dropItems = false, _force = false) {
     this.death(true);
+    if (dropItems) this.unequipEverything();
     this.dustAnimation();
     this.spawnDust(justAsh);
     if (this.client) this.ghostize(false);
@@ -1336,11 +1344,9 @@ export class Living extends Mob {
   /** SSticker.mode.check_win(), set by the ticker */
   static checkWin: () => void = () => {};
 
-  /** has_gravity() for a mob, set by power/gravity.ts (it imports us) */
-  static gravityLevelOf: (L: Living) => number = () => 1;
   /** mob_has_gravity(): the strength of gravity where we are */
   mobHasGravity(): number {
-    return Living.gravityLevelOf(this);
+    return Atom.gravityLevelOf(this);
   }
 
   /** handle_gravity(): the gravity alert and floating, and high gravity crushing us */
@@ -1899,7 +1905,7 @@ export class Living extends Mob {
       const oldGrabState = user.grabState;
       this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} starts to tighten ${pTheir(user)} grip on ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} starts to tighten ${pTheir(user)} grip on you!</span>`);
       log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attempted to ${oldGrabState === GRAB_AGGRESSIVE ? "neck grab" : "strangle"} ${this.ckey ?? "npc"}/${this.name}`);
-      if (!(await user.doAfter(instant ? 0 : 30, this))) return false;
+      if (!(await user.doMob(this, instant ? 0 : 30))) return false;
       if (!user.pulling || user.pulling !== this || user.grabState !== oldGrabState) return false;
       if (user.intent !== Intent.Grab) {
         user.toChat("<span class='warning'>You must be on grab intent to upgrade your grab further!<span>");
@@ -1952,6 +1958,11 @@ export class Living extends Mob {
   /** makeTrail(): blood smeared from `start` toward where we went (objects/cleanables.ts) */
   makeTrail(targetTurf: Turf | null, start: Atom | null, direction: number) {
     world.events.emit("makeTrail", this, targetTurf, start, direction);
+  }
+
+  /** get_standard_pixel_y_offset(): where we sit on our tile */
+  getStandardPixelYOffset(_lying = 0): number {
+    return Number(initial(this.type, "pixelY") ?? 0);
   }
 
   /** getTrail(): light trails, heavy ones past three hundred brute */
@@ -2192,6 +2203,53 @@ export class Living extends Mob {
     return true;
   }
 
+  /** stripPanelUnequip(): over the item's strip delay, unless it's stuck on; the window refreshes either way */
+  override async stripPanelUnequip(what: Item, who: Mob, slot: string, hand: number | null): Promise<void> {
+    if (!what.canStrip(this, who)) {
+      this.toChat(`<span class='warning'>You can't remove ${theName(what.name)}, it appears to be stuck!</span>`);
+      return;
+    }
+    who.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} tries to remove ${escapeHtml(who.name)}'s ${escapeHtml(what.name)}.</span>`, `<span class='userdanger'>${escapeHtml(this.name)} tries to remove your ${escapeHtml(what.name)}.</span>`);
+    world.events.emit("touched", what, this, null);
+    if ((await this.doMob(who, what.stripDelay)) && !what.destroyed && this.adjacent(who)) {
+      if (hand !== null) {
+        if (what === who.held[hand] && what.doStrip(this, who)) logStrip(this, who, `stripped ${what.name} off`);
+      } else if (what === who.getSlot(slot) && what.doStrip(this, who)) logStrip(this, who, `stripped ${what.name} off`);
+    }
+    // update inventory window
+    if (this.adjacent(who)) who.showInv(this);
+    else closeUIFor(this, who);
+  }
+
+  /** stripPanelEquip(): what we hold goes on them over its equip delay, if it fits there */
+  override async stripPanelEquip(who: Mob, slot: string, hand: number | null): Promise<void> {
+    const what = this.getActiveHeld();
+    if (what && what.itemFlags & NODROP) {
+      this.toChat(`<span class='warning'>You can't put ${theName(what.name)} on ${escapeHtml(who.name)}, it's stuck to your hand!</span>`);
+      return;
+    }
+    if (!what) return;
+    const finalWhere = hand !== null ? "hands" : slot;
+    if (!who.canEquip(what, finalWhere, true) || !what.mobCanEquip(who, finalWhere)) {
+      this.toChat(`<span class='warning'>${capitalize(theName(what.name))} doesn't fit in that place!</span>`);
+      return;
+    }
+    who.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} tries to put ${escapeHtml(what.name)} on ${escapeHtml(who.name)}.</span>`, `<span class='notice'>${escapeHtml(this.name)} tries to put ${escapeHtml(what.name)} on you.</span>`);
+    if ((await this.doMob(who, what.equipDelayOther)) && !what.destroyed && this.adjacent(who) && who.canEquip(what, finalWhere, true) && what.mobCanEquip(who, finalWhere)) {
+      // temporarilyRemoveItemFromInventory()
+      if (this.unequip(what) !== null) {
+        if (hand !== null) {
+          // put_in_hand() takes it from the floor beneath them, where it stays if the hand won't
+          what.forceMove(who.getTurf());
+          who.putInHand(what, hand);
+        } else who.equipToSlot(what, slot, true);
+      }
+    }
+    // update inventory window
+    if (this.adjacent(who)) who.showInv(this);
+    else closeUIFor(this, who);
+  }
+
   /** MouseDrop(): something that can be held drags itself onto someone next to it to be picked up */
   mouseDragTo(over: Atom, user: Mob): boolean {
     if (!(over instanceof Living) || !(user instanceof Living)) return false;
@@ -2367,3 +2425,8 @@ function zoneText(zone: string) {
 
 registerType("/mob/living", Living);
 void rand;
+
+/** log_combat() for the strip panel */
+function logStrip(user: Mob, target: Mob, what: string) {
+  log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} ${what} ${target.ckey ?? "npc"}/${target.name}`);
+}

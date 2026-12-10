@@ -333,7 +333,7 @@ export class Swarmer extends HostileAnimal {
       return;
     }
     this.toChat("<span class='info'>Attempting to remove this being from our presence.</span>");
-    if (!(await this.doAfter(30, target, { needHands: false }))) return;
+    if (!(await this.doMob(target, 30))) return;
     const F = findSafeTurf(this.z, null, true);
     if (!F) return;
     // Energy cuffs keep a human away a little longer
@@ -352,7 +352,7 @@ export class Swarmer extends HostileAnimal {
     this.doAttackAnimation(target);
     this.toChat("<span class='info'>We begin to dismantle this machine. We will need to be uninterrupted.</span>");
     world.spawn("/obj/effect/temp_visual/swarmer/dismantle", target.getTurf());
-    if (!(await this.doAfter(100, target, { needHands: false }))) return;
+    if (!(await this.doMob(target, 100))) return;
     this.toChat("<span class='info'>Dismantling complete.</span>");
     const Tsec = target.getTurf();
     world.spawn<Stack>("/obj/item/stack/sheet/metal", Tsec).amount = 5;
@@ -382,7 +382,7 @@ export class Swarmer extends HostileAnimal {
       this.toChat("<span class='warning'>We do not have the resources for this!</span>");
       return;
     }
-    if (await this.doAfter(10, this, { needHands: false })) this.fabricate("/obj/structure/swarmer/blockade", 5);
+    if (await this.doMob(this, 10)) this.fabricate("/obj/structure/swarmer/blockade", 5);
   }
 
   /** CreateSwarmer(): a new shell, which a ghost can wake */
@@ -396,7 +396,7 @@ export class Swarmer extends HostileAnimal {
       this.toChat("<span class='warning'>This is not a suitable location for replicating ourselves. We need more room.</span>");
       return;
     }
-    if (!(await this.doAfter(100, this, { needHands: false }))) return;
+    if (!(await this.doMob(this, 100))) return;
     const createtype = this.swarmerTypeToCreate();
     if (createtype && this.fabricate(createtype, 50)) this.playSound("sound/items/poster_being_created.ogg", 50, true, -1);
   }
@@ -410,7 +410,7 @@ export class Swarmer extends HostileAnimal {
   async repairSelf() {
     if (!this.loc?.isTurf()) return;
     this.toChat("<span class='info'>Attempting to repair damage to our body, stand by...</span>");
-    if (await this.doAfter(100, this, { needHands: false })) {
+    if (await this.doMob(this, 100)) {
       this.adjustHealth(-100);
       this.toChat("<span class='info'>We successfully repaired ourselves.</span>");
     }

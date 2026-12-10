@@ -48,6 +48,7 @@ test("jellypeople", async () => {
   world.players.add(player);
   s.bloodVolume = 1200;
   s.doAfter = async () => true;
+  s.doMob = async () => true;
   s.actions.find((a: any) => a.name === "Split Body").use(s);
   await new Promise((r) => setTimeout(r, 20));
   const spare = player.mob;
@@ -70,6 +71,7 @@ test("jellypeople", async () => {
   sg.pulling = friend;
   sg.grabState = 1;
   sg.doAfter = async () => true;
+  sg.doMob = async () => true;
   sg.actions.find((a: any) => a.name === "Link Minds").use(sg);
   await new Promise((r) => setTimeout(r, 20));
   const link = sg.species;

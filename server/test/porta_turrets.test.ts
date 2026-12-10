@@ -15,6 +15,7 @@ test("portable turrets", async () => {
   const said: string[] = [];
   user.toChat = (m: string) => said.push(m);
   user.doAfter = async () => true;
+  user.doMob = async () => true;
 
   // a mapped turret comes with a cover and the default gun
   const t = world.spawn<any>("/obj/machinery/porta_turret", here.getStep(4).getStep(4));

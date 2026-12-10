@@ -19,6 +19,7 @@ test("power regen", async () => {
   const chat: string[] = [];
   borg.toChat = (m: string) => chat.push(m);
   borg.doAfter = async () => true;
+  borg.doMob = async () => true;
   adjustClockworkPower(10000 - clockState.power);
   borg.cell.charge = borg.cell.maxcharge - 1000;
   const before = clockState.power;

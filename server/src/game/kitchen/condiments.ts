@@ -74,7 +74,7 @@ export class Condiment extends Food {
     if (target === user) user.visibleMessage(`<span class='notice'>${e(user.name)} swallows some of the contents of \\the ${e(this.name)}.</span>`, `<span class='notice'>You swallow some of the contents of \\the ${e(this.name)}.</span>`);
     else {
       target.visibleMessage(`<span class='warning'>${e(user.name)} attempts to feed ${e(target.name)} from ${e(this.name)}.</span>`);
-      if (!(await user.doAfter(30, target)) || !this.reagents.total) return;
+      if (!(await user.doMob(target)) || !this.reagents.total) return;
       target.visibleMessage(`<span class='warning'>${e(user.name)} fed ${e(target.name)} from ${e(this.name)}.</span>`);
     }
     const into = (target as Mob & { reagents?: Reagents }).reagents;

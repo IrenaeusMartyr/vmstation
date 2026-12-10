@@ -73,6 +73,7 @@ test("grenades", async () => {
   assert.ok(wall, "found a wall");
   const op = world.spawn<any>("/mob/living/carbon/human", stand);
   op.doAfter = async () => true;
+  op.doMob = async () => true;
   const c4 = world.spawn<any>("/obj/item/grenade/c4", stand);
   op.putInActiveHand(c4);
   // The timer is in seconds; one second for the test

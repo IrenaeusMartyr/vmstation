@@ -23,6 +23,7 @@ test("flora", async () => {
   assert.match(tree.iconState, /^pine_[123]$/);
   const user = world.spawn<any>("/mob/living/carbon/human", here);
   user.doAfter = async () => true;
+  user.doMob = async () => true;
   const axe = world.spawn<any>("/obj/item/hatchet", here);
   tree.attackBy(axe, user);
   await new Promise((r) => setTimeout(r, 10));

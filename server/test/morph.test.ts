@@ -16,6 +16,7 @@ test("morph", async () => {
   m.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
   m.toChat = () => {};
   m.doAfter = async () => true;
+  m.doMob = async () => true;
   m.canClick = () => true;
   const click = (t: any, extra: Record<string, unknown> = {}) => (m.nextClick = 0, m.nextMove = 0, clickOn(m, t, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16, ...extra } as any));
 

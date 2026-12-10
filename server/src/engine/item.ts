@@ -4,7 +4,7 @@ import { Obj, CAN_BE_HIT, ON_FIRE, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Mecha } from "../game/mecha/mecha";
-import { escapeHtml, type Atom } from "./atom";
+import { Atom, escapeHtml } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
 import { NODROP, NOBLUDGEON } from "./mob";
 import { Trait } from "./traits";
@@ -38,6 +38,8 @@ export const WEIGHT_CLASS_NORMAL = 3;
 export const WEIGHT_CLASS_BULKY = 4;
 export const WEIGHT_CLASS_HUGE = 5;
 export const WEIGHT_CLASS_GIGANTIC = 6;
+/** STANDARD_GRAVITY: anything above this is high gravity */
+const STANDARD_GRAVITY = 1;
 
 // slot flags, same bits as tg's ITEM_SLOT_*
 export const SLOT_OCLOTHING = 1 << 0;
@@ -424,6 +426,16 @@ export class Item extends Obj {
     return 0;
   }
 
+  /** canStrip(): it comes off someone unless it's stuck on */
+  canStrip(_stripper: Mob, _owner: Mob): boolean {
+    return !(this.itemFlags & NODROP);
+  }
+
+  /** doStrip(): taken off someone onto the floor */
+  doStrip(_stripper: Mob, owner: Mob): boolean {
+    return owner.dropItemToGround(this);
+  }
+
   /** override if this item can go in a specific slot only under conditions */
   mobCanEquip(user: Mob, slot: string): boolean {
     return true;
@@ -483,7 +495,8 @@ export class Item extends Obj {
     const delay = delayDs * this.toolspeed;
     this.playToolSound(target, volume);
     if (delay) {
-      const ok = await user.doAfter(delay, target, { extraChecks: () => this.toolCheckCallback(user, amount, extraChecks) });
+      const toolCheck = () => this.toolCheckCallback(user, amount, extraChecks);
+      const ok = target.isType("/mob") ? await user.doMob(target, delay, { extraChecks: toolCheck }) : await user.doAfter(delay, target, { extraChecks: toolCheck });
       if (!ok) return false;
     } else if (extraChecks && !extraChecks()) return false;
     if (amount && !this.use(amount)) return false;
@@ -586,6 +599,14 @@ export class Item extends Obj {
     if (this.acidLevel > 20 && !this.loc?.isType("/mob") && Item.acidReachesHand(user)) {
       user.toChat(`<span class='warning'>The acid on ${escapeHtml(this.name)} burns your hand!</span>`);
       Item.burnActiveArm(user);
+    }
+    // Heavy gravity makes picking up things very slow.
+    const grav = Atom.gravityLevelOf(user);
+    if (grav > STANDARD_GRAVITY) {
+      const gravPower = Math.min(3, grav - STANDARD_GRAVITY);
+      user.toChat(`<span class='notice'>You start picking up ${escapeHtml(this.name)}...</span>`);
+      void user.doMob(this, 30 * gravPower).then((ok) => ok && user.putInActiveHand(this, true));
+      return true;
     }
     return user.putInActiveHand(this, true);
   }

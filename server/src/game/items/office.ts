@@ -14,9 +14,11 @@ import { Structure, Chair } from "../objects/structures";
 import { POWER_EQUIP } from "../../engine/area";
 import { doSparks } from "../effects/effects";
 import type { Signal } from "../radio_frequency";
-import { CARDINALS } from "@vmstation/shared";
+import { CARDINALS, SOUTH } from "@vmstation/shared";
+import { Stack, newStack } from "./items";
+import { addSplatterFloor } from "../objects/cleanables";
 import { Living } from "../mobs/living";
-import { addFingerprint } from "../forensics";
+import { addFingerprint, transferFingerprints } from "../forensics";
 import { Carbon, Human } from "../mobs/human";
 import { SSradio, RADIO_SIGNALER } from "../radio_frequency";
 import { FREQ_ELECTROPACK, formatFrequency, sanitizeFrequency } from "../communications";
@@ -434,60 +436,104 @@ export class Curtain extends Structure {
 }
 
 // ---- wooden barricades ----
-// ---- the meat spike ----
+// ---- the meat spike (kitchen_spike.dm) ----
+/** VIABLE_MOB_CHECK(): living things that aren't silicons or bots */
+const viableMob = (X: Atom | null): X is Living => X instanceof Living && !X.isType("/mob/living/silicon") && !X.isType("/mob/living/simple_animal/bot");
+
+/** /obj/structure/kitchenspike: slam a pulled body onto it over twelve seconds; getting off takes much longer */
 export class KitchenSpike extends Structure {
   override type = "/obj/structure/kitchenspike";
-  occupant: Living | null = null;
+  override canBuckle = true;
+  override attackPaw(user: Mob) {
+    return this.attackHand(user);
+  }
+  /** attack_hand(): ignoring the parent's return value */
   override attackHand(user: Mob) {
-    const victim = user.pulling;
-    if (victim instanceof Living && user.intent === Intent.Grab && !this.occupant) {
-      if (!victim.isType("/mob/living/carbon/monkey") && !victim.isType("/mob/living/simple_animal") && !(victim instanceof Human)) return true;
-      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(victim.name)} onto the meat spike!</span>`);
-      victim.forceMove(this.getTurf());
-      this.occupant = victim;
-      victim.adjustBruteLoss(30);
-      (victim as Living & { buckledTo?: Atom | null }).buckledTo = this;
-      this.iconState = "spikebloody";
-      log(LogCategory.Attack, `${user.ckey} meatspiked ${victim.ckey ?? victim.name}`);
+    const L = user.pulling;
+    if (viableMob(L) && user.intent === Intent.Grab && !this.buckledMobs.length) void this.spike(user, L);
+    else if (this.buckledMobs.length) {
+      for (const M of [...this.buckledMobs]) if (M instanceof Living) void this.userUnbuckle(M, user);
+    } else super.attackHand(user);
+    return true;
+  }
+  private async spike(user: Mob, L: Living) {
+    if (!(await user.doMob(this, 120))) return;
+    // to prevent spam/queing up attacks
+    if (this.buckledMobs.length) return;
+    if (L.buckledTo) return;
+    if (user.pulling !== L) return;
+    this.playSound("sound/effects/splat.ogg", 25, true);
+    L.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(L.name)} onto the meat spike!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} slams you onto the meat spike!</span>`, "<span class='italics'>You hear a squishy wet noise.</span>");
+    L.forceMove(this.getTurf());
+    L.emote("scream");
+    addSplatterFloor(L, L.getTurf());
+    L.adjustBruteLoss(30);
+    L.dir = SOUTH;
+    // buckle_mob(L, force = 1)
+    L.buckledTo = this;
+    this.buckledMobs.push(L);
+    world.events.emit("movableBuckle", this, L);
+    L.dir = this.dir;
+    L.updateHud();
+    L.turn = (L.turn + 180) % 360;
+    L.pixelY = L.getStandardPixelYOffset(180);
+    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} meatspiked ${L.ckey ?? "npc"}/${L.name}`);
+  }
+  // user_buckle_mob(): nobody gets put on the rack other than by spiking
+  /** user_unbuckle_mob(): thirty seconds for someone else, opening fresh wounds; two minutes to struggle free yourself */
+  async userUnbuckle(M: Living, user: Mob) {
+    if (M !== user) {
+      M.visibleMessage(`${escapeHtml(user.name)} tries to pull ${escapeHtml(M.name)} free of ${escapeHtml(this.name)}!`, `<span class='notice'>${escapeHtml(user.name)} is trying to pull you off ${escapeHtml(this.name)}, opening up fresh wounds!</span>`, "<span class='italics'>You hear a squishy wet noise.</span>");
+      if (!(await user.doAfter(300, this))) {
+        if (!M.destroyed && M.buckledTo) M.visibleMessage(`${escapeHtml(user.name)} fails to free ${escapeHtml(M.name)}!`, `<span class='notice'>${escapeHtml(user.name)} fails to pull you off of ${escapeHtml(this.name)}.</span>`);
+        return;
+      }
+    } else {
+      M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} struggles to break free from ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You struggle to break free from ${escapeHtml(this.name)}, exacerbating your wounds! (Stay still for two minutes.)</span>`, "<span class='italics'>You hear a wet squishing noise..</span>");
+      M.adjustBruteLoss(30);
+      if (!(await M.doAfter(1200, this))) {
+        if (!M.destroyed && M.buckledTo) M.toChat("<span class='warning'>You fail to free yourself!</span>");
+        return;
+      }
+    }
+    if (!M.buckledTo) return;
+    this.releaseMob(M);
+  }
+  /** release_mob(): turned back over, hurt again and dropped */
+  releaseMob(M: Living) {
+    M.turn = (M.turn + 180) % 360;
+    M.pixelY = M.getStandardPixelYOffset(180);
+    M.adjustBruteLoss(30);
+    this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} falls free of ${escapeHtml(this.name)}!</span>`);
+    // unbuckle_mob(M, force = 1)
+    M.buckledTo = null;
+    this.buckledMobs = this.buckledMobs.filter((x) => x !== M);
+    M.updateHud();
+    M.emote("scream");
+    M.adjustParalyzed(20);
+  }
+  override destroy() {
+    for (const L of [...this.buckledMobs]) if (L instanceof Living) this.releaseMob(L);
+    super.destroy();
+  }
+  override async crowbarAct(user: Mob, I: Item) {
+    if (this.buckledMobs.length) {
+      user.toChat("<span class='warning'>You can't do that while something's on the spike!</span>");
       return true;
     }
-    if (this.occupant && user.adjacent(this)) {
-      // Butcher the corpse for meat. Only dead things, we're not monsters (mostly)
-      const v = this.occupant;
-      if (v.stat !== Stat.Dead) {
-        user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} pulls ${escapeHtml(v.name)} off the spike.</span>`);
-        this.release();
-        return true;
-      }
-      const meat = String(initial(v.type, "meatType") ?? "/obj/item/reagent_containers/food/snacks/meat/slab");
-      for (let i = 0; i < 3; i++) if (typeExists(meat)) world.spawn(meat, this.getTurf());
-      user.toChat(`<span class='notice'>You carve meat from ${escapeHtml(v.name)}.</span>`);
-      if (!(v instanceof Human)) {
-        v.qdel();
-        this.occupant = null;
-        this.iconState = "spike";
-      }
-      return true;
-    }
-    return false;
-  }
-  release() {
-    if (this.occupant) (this.occupant as Living & { buckledTo?: Atom | null }).buckledTo = null;
-    this.occupant = null;
-    this.iconState = "spike";
-  }
-  /** kitchen_spike.dm crowbar_act: pry the spikes back out of the frame */
-  override async attackBy(item: Item, user: Mob) {
-    if (!item.isTool("crowbar")) return super.attackBy(item, user);
-    if (this.occupant) return user.toChat("<span class='warning'>You can't do that while something's on the spike!</span>"), true;
-    if (await item.useTool(this, user, 20, 100)) {
+    if (await I.useTool(this, user, 20, 100)) {
       user.toChat("<span class='notice'>You pry the spikes out of the frame.</span>");
-      const t = this.getTurf()!;
-      world.spawn("/obj/structure/kitchenspike_frame", t);
-      world.spawn("/obj/item/stack/rods", t, { amount: 4 });
-      this.qdel();
+      this.deconstruct(true);
     }
     return true;
+  }
+  override deconstruct(disassembled = true) {
+    if (disassembled) {
+      const F = world.spawn("/obj/structure/kitchenspike_frame", this.loc);
+      transferFingerprints(this, F);
+    } else newStack("/obj/item/stack/sheet/metal", this.loc, 4);
+    newStack("/obj/item/stack/rods", this.loc, 4);
+    this.qdel();
   }
 }
 

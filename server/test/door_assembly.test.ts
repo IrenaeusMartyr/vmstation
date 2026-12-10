@@ -14,6 +14,7 @@ test("door assembly", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
   const eng = world.spawn<any>("/mob/living/carbon/human", floor);
   eng.doAfter = async () => true;
+  eng.doMob = async () => true;
   const a = world.spawn<any>("/obj/structure/door_assembly/door_assembly_eng", floor);
   const use = async (path: string, edit?: (i: any) => void) => {
     const i = world.spawn<any>(path, floor);

@@ -33,6 +33,7 @@ test("genetics", async () => {
   assert.equal(con.connected, scanner, "the console finds its scanner");
   const doc = world.spawn<any>("/mob/living/carbon/human", floor);
   doc.doAfter = async () => true;
+  doc.doMob = async () => true;
   const sub = world.spawn<any>("/mob/living/carbon/human", near);
   // It starts shut, as in the original
   scanner.openMachine();

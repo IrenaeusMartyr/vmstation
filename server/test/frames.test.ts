@@ -20,6 +20,7 @@ test("frames", async () => {
   u.client = stub();
   u.ckey = "builder";
   u.doAfter = async () => true;
+  u.doMob = async () => true;
   const settle = () => new Promise((r) => setTimeout(r, 5));
 
   // A glass sheet on a metal frame makes a glass table that remembers its frame
@@ -48,12 +49,12 @@ test("frames", async () => {
   // Meat spike: frame plus four rods, and a crowbar takes the spikes out again
   const sf = world.spawn<any>("/obj/structure/kitchenspike_frame", at(4));
   const rods = world.spawn<any>("/obj/item/stack/rods", at(0), { amount: 6 });
-  sf.attackBy(rods, u);
+  await sf.attackBy(rods, u);
   const spike = at(4).contents.find((c: any) => c.isType("/obj/structure/kitchenspike"));
   assert.ok(spike && rods.amount === 2, "a spike");
   const crowbar = world.spawn<any>("/obj/item/crowbar", at(0));
   crowbar.useTool = async () => true;
-  await spike.attackBy(crowbar, u);
+  await spike.toolAct(u, crowbar, "crowbar");
   assert.ok(spike.destroyed && at(4).contents.some((c: any) => c instanceof fr.KitchenSpikeFrame), "back to a frame");
 
   // Floodlight: wrench, wire, screw, tube

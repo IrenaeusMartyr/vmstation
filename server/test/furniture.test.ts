@@ -23,6 +23,7 @@ test("furniture", async () => {
   const axe = world.spawn<any>("/obj/structure/fireaxecabinet", floor);
   u.toChat = () => {};
   u.doAfter = async () => true;
+  u.doMob = async () => true;
   for (const x of [...u.held]) if (x) u.unequip(x, true);
   axe.attackHand(u);
   assert.ok(!axe.open, "won't budge while locked");

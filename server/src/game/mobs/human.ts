@@ -27,6 +27,7 @@ import { subtypesOf, resolvedVars, define, initial } from "../../engine/typetree
 import { log, LogCategory } from "../../log";
 import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
+import { openUI, closeUIFor } from "../ui";
 import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
@@ -169,6 +170,16 @@ const CHANGELING_DRAIN = "drain";
 export class Carbon extends Living {
   /** last_mind: the last mind to control this body, for blood-based cloning */
   lastMind: Mind | null = null;
+  /** do_after_coefficent(): how sane you are alters the delay (only carbons have moods) */
+  override doAfterCoefficient(): number {
+    let c = super.doAfterCoefficient();
+    const sanity = Human.sanityOf?.(this);
+    if (sanity !== undefined) {
+      if (sanity <= SANITY_DISTURBED) c *= 1.25;
+      else if (sanity >= SANITY_NEUTRAL) c *= 0.9;
+    }
+    return c;
+  }
   /** carbon take_overall_damage(): spread over the bodyparts */
   override takeOverallDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true) {
     takeOverallDamage(this, brute, burn, stamina, updatingHealth);
@@ -963,6 +974,8 @@ export class Carbon extends Living {
     if (this.destroyed) return;
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleBrainDamageHook?.(this);
     if (this.stat === Stat.Dead) loadCorpseRot(this);
+    this.checkCremation();
+    if (this.destroyed) return;
     // handle_changeling(): a changeling's chemicals come back, dead or alive
     Carbon.handleChangelingHook?.(this, seconds);
     if (this.stat === Stat.Dead) return;
@@ -978,6 +991,51 @@ export class Carbon extends Living {
     }
     // Per-life effects that other modules hang off the carbon's Life() (hallucinations, banes, holy water)
     world.events.emit("metabolize", this, seconds);
+  }
+
+  /** check_cremation(): burning with the chest at full damage, the limbs go one by one, then the head, then the rest to ash */
+  checkCremation() {
+    // Only cremate while actively on fire
+    if (!this.onFire) return;
+    // Only starts when the chest has taken full damage
+    const chest = this.getBodypart(BODY_ZONE_CHEST);
+    if (!chest || !(chest.getDamage() >= chest.maxDamage)) return;
+    // Burn off limbs one by one
+    let stillHasLimbs = false;
+    for (const zone of ["l_arm", "r_arm", "l_leg", "r_leg"]) {
+      const limb = this.getBodypart(zone);
+      if (!limb) continue;
+      stillHasLimbs = true;
+      if (limb.getDamage() >= limb.maxDamage) {
+        limb.cremationProgress += rand(2, 5);
+        if (limb.cremationProgress >= 100) this.cremateLimb(limb, limb.name);
+      }
+    }
+    if (stillHasLimbs) return;
+    // Burn the head last
+    const head = this.getBodypart("head");
+    if (head) {
+      if (head.getDamage() >= head.maxDamage) {
+        head.cremationProgress += rand(2, 5);
+        if (head.cremationProgress >= 100) this.cremateLimb(head, "head");
+      }
+      return;
+    }
+    // Nothing left: dust the body, drop the items (if they're flammable they'll burn on their own)
+    chest.cremationProgress += rand(2, 5);
+    if (chest.cremationProgress >= 100) {
+      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)}'s body crumbles into a pile of ash!</span>`);
+      this.dust(true, true);
+    }
+  }
+  /** A limb burnt through: organic ones crumble, the rest just come off */
+  private cremateLimb(limb: Bodypart, name: string) {
+    limb.dropLimb();
+    // Non-organic limbs don't burn
+    if (limb.status === BODYPART_ORGANIC) {
+      limb.visibleMessage(`<span class='warning'>${escapeHtml(this.name)}'s ${escapeHtml(name)} crumbles into ash!</span>`);
+      limb.qdel();
+    } else limb.visibleMessage(`<span class='warning'>${escapeHtml(this.name)}'s ${escapeHtml(name)} detaches from ${pTheir(this)} body!</span>`);
   }
 
   override hasHands() {
@@ -1013,6 +1071,128 @@ export class Carbon extends Living {
     this.internal = tank;
     this.toChat(`<span class='notice'>You are now running on internals from ${escapeHtml(tank.name)}.</span>`);
     this.updateHud();
+  }
+
+  /** get_standard_pixel_y_offset(): a little lower lying down */
+  override getStandardPixelYOffset(lying = 0): number {
+    return lying ? -6 : super.getStandardPixelYOffset(lying);
+  }
+
+  /** get_item_by_slot(): a carbon's worn slots are a human's; what any carbon has are its cuffs */
+  override getSlot(slot: string): Item | null {
+    if (slot === "handcuffed") return this.handcuffed;
+    if (slot === "legcuffed") return this.legcuffed;
+    return null;
+  }
+
+  /** get_equipped_items(): the back, head, mask and neck */
+  getEquippedItems(_includePockets = false): Item[] {
+    const items: Item[] = [];
+    for (const slot of ["back", "head", "wear_mask", "neck"]) {
+      const I = this.getSlot(slot);
+      if (I) items.push(I);
+    }
+    return items;
+  }
+
+  /** check_obscured_slots(): the slots something worn hides (or, with transparentProtection, merely covers) */
+  checkObscuredSlots(transparentProtection = false): SlotName[] {
+    let hiddenSlots = 0;
+    for (const I of this.getEquippedItems()) {
+      hiddenSlots |= I.flagsInv;
+      if (transparentProtection) hiddenSlots |= I.transparentProtection;
+    }
+    const obscured: SlotName[] = [];
+    for (const [flag, slot] of OBSCURING_FLAGS) if (hiddenSlots & flag) obscured.push(slot);
+    return obscured;
+  }
+
+  // ---- the strip panel (carbon.dm show_inv and Topic) ----
+  uiKind = "browse";
+  uiSize: [number, number] = [325, 500];
+  uiTitle() {
+    return this.name;
+  }
+  uiData(user: Mob) {
+    return { html: this.stripPanelHtml(user) };
+  }
+  /** The window stays while they're next to us (usr.machine == src and Adjacent) */
+  uiCanUse(user: Mob) {
+    return user.adjacent(this);
+  }
+  /** Refreshed when someone acts in it, as the original's browse() */
+  uiAutoUpdate() {
+    return false;
+  }
+  override showInv(user: Mob) {
+    user.setMachine(this);
+    openUI(user, this);
+  }
+  /** What's in a slot as the strip panel shows it: abstract things (hand auras, grabs) aren't there */
+  protected stripName(I: Item | null, empty: string): string {
+    return I && !(I.itemFlags & ABSTRACT) ? escapeHtml(I.name) : empty;
+  }
+  protected stripPanelHtml(_user: Mob): string {
+    const nothing = "Nothing";
+    let dat = `<HR><B><FONT size=3>${escapeHtml(this.name)}</FONT></B><HR><BR><B>Head:</B> ${stripLink("item", { slot: "head" }, this.stripName(this.getSlot("head"), nothing))}`;
+    const obscured = this.checkObscuredSlots();
+    if (obscured.includes("neck")) dat += "<BR><B>Neck:</B> Obscured";
+    else dat += `<BR><B>Neck:</B> ${stripLink("item", { slot: "neck" }, this.stripName(this.getSlot("neck"), nothing))}`;
+    if (obscured.includes("wear_mask")) dat += "<BR><B>Mask:</B> Obscured";
+    else dat += `<BR><B>Mask:</B> ${stripLink("item", { slot: "wear_mask" }, this.stripName(this.getSlot("wear_mask"), nothing))}`;
+    for (let i = 1; i <= this.held.length; i++) {
+      dat += `<BR><B>${heldIndexName(i)}:</B> </td><td>${stripLink("item", { slot: "hands", hand_index: i }, this.stripName(this.held[i - 1], nothing))}`;
+    }
+    const back = this.getSlot("back");
+    dat += `<BR><B>Back:</B> ${stripLink("item", { slot: "back" }, back ? escapeHtml(back.name) : nothing)}`;
+    if (this.getSlot("wear_mask")?.isType("/obj/item/clothing/mask") && back?.isType("/obj/item/tank")) dat += `<BR>${stripLink("internal", { slot: "back" }, this.internal ? "Disable Internals" : "Set Internals")}`;
+    if (this.handcuffed) dat += `<BR>${stripLink("item", { slot: "handcuffed" }, "Handcuffed")}`;
+    if (this.legcuffed) dat += `<BR>${stripLink("item", { slot: "legcuffed" }, "Legcuffed")}`;
+    return dat + `<BR><BR>${stripLink("mach_close", {}, "Close")}`;
+  }
+  /** Topic(): the strip panel's links */
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
+    if (action === "mach_close") {
+      user.unsetMachine();
+      closeUIFor(user, this);
+      return false;
+    }
+    // mob/Topic(): take what's there, or put what we hold there
+    if (action === "item" && user instanceof Living && user.canUseTopic(this, true, true)) {
+      const slot = String(params.slot);
+      const handIndex = Number(params.hand_index) || 0;
+      const hand = handIndex ? handIndex - 1 : null;
+      const what = hand !== null ? this.held[hand] ?? null : this.getSlot(slot);
+      if (what) {
+        if (!(what.itemFlags & ABSTRACT)) await user.stripPanelUnequip(what, this, slot, hand);
+      } else await user.stripPanelEquip(this, slot, hand);
+    }
+    if (action === "internal" && user instanceof Living && user.canUseTopic(this, true, true)) {
+      const ITEM = this.getSlot(String(params.slot));
+      const mask = this.getSlot("wear_mask");
+      if (ITEM?.isType("/obj/item/tank") && mask && clothingFlagsOf(mask) & MASKINTERNALS) {
+        this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} tries to ${this.internal ? "close" : "open"} the valve on ${escapeHtml(this.name)}'s ${escapeHtml(ITEM.name)}.</span>`, `<span class='userdanger'>You try to ${this.internal ? "close" : "open"} the valve on ${escapeHtml(this.name)}'s ${escapeHtml(ITEM.name)}.</span>`);
+        if (await user.doMob(this, POCKET_STRIP_DELAY)) {
+          if (this.internal) {
+            this.internal = null;
+            this.updateHud();
+          } else if (ITEM.isType("/obj/item/tank")) {
+            const wornMask = this.getSlot("wear_mask");
+            if ((wornMask && clothingFlagsOf(wornMask) & MASKINTERNALS) || this.getOrganSlot("breathing_tube")) {
+              this.internal = ITEM;
+              this.updateHud();
+            }
+          }
+          this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${this.internal ? "opens" : "closes"} the valve on ${escapeHtml(this.name)}'s ${escapeHtml(ITEM.name)}.</span>`, `<span class='userdanger'>You ${this.internal ? "open" : "close"} the valve on ${escapeHtml(this.name)}'s ${escapeHtml(ITEM.name)}.</span>`);
+        }
+      }
+    }
+    // the window refreshes for whoever is still using it
+    if (user.machine === this) {
+      if (this.adjacent(user)) this.showInv(user);
+      else closeUIFor(user, this);
+    }
+    return false;
   }
 
   /** carbon/gib(): whatever's inside bursts out first */
@@ -1221,6 +1401,10 @@ const ONE_ATMOSPHERE = 101.325;
 const STOPSPRESSUREDAMAGE = 1 << 1;
 
 export class Human extends Carbon {
+  /** do_after_coefficent(): and the physiology's do_after_speed */
+  override doAfterCoefficient(): number {
+    return super.doAfterCoefficient() * this.physiology.doAfterSpeed;
+  }
   /** human_defense.dm mech_melee_attack(): a hit on the chest (three times in four) or the head */
   override mechMeleeAttack(M: Mecha): unknown {
     const pilot = M.occupant;
@@ -1400,7 +1584,7 @@ export class Human extends Carbon {
   slots: Partial<Record<SlotName, Item | null>> = {};
 
   /** get_equipped_items(): the carbon's back, head, mask and neck, then the rest of what's worn, pockets if asked */
-  getEquippedItems(includePockets = false): Item[] {
+  override getEquippedItems(includePockets = false): Item[] {
     const order: SlotName[] = ["back", "head", "wear_mask", "neck", "belt", "ears", "glasses", "gloves", "shoes", "wear_id", "wear_suit", "w_uniform"];
     if (includePockets) order.push("l_store", "r_store", "s_store");
     const items: Item[] = [];
@@ -1411,16 +1595,90 @@ export class Human extends Carbon {
     return items;
   }
 
-  /** check_obscured_slots(): the slots something worn hides (or, with transparentProtection, merely covers) */
-  checkObscuredSlots(transparentProtection = false): SlotName[] {
-    let hiddenSlots = 0;
-    for (const I of this.getEquippedItems()) {
-      hiddenSlots |= I.flagsInv;
-      if (transparentProtection) hiddenSlots |= I.transparentProtection;
+  // ---- the strip panel (human.dm show_inv and Topic) ----
+  override uiSize: [number, number] = [440, 510];
+  protected override stripPanelHtml(_user: Mob): string {
+    const empty = "<font color=grey>Empty</font>";
+    const hasBreathableMask = !!this.slots.wear_mask?.isType("/obj/item/clothing/mask");
+    const obscured = this.checkObscuredSlots();
+    const item = (slot: SlotName) => stripLink("item", { slot }, this.stripName(this.slots[slot] ?? null, empty));
+    const internals = (slot: SlotName) => `&nbsp;${stripLink("internal", { slot }, this.internal ? "Disable Internals" : "Set Internals")}`;
+    const row = (label: string, slot: SlotName) =>
+      obscured.includes(slot) ? `<tr><td><font color=grey><B>${label}:</B></font></td><td><font color=grey>Obscured</font></td></tr>` : `<tr><td><B>${label}:</B></td><td>${item(slot)}</td></tr>`;
+    let dat = "<table>";
+    for (let i = 1; i <= this.held.length; i++) {
+      dat += `<tr><td><B>${heldIndexName(i)}:</B></td><td>${stripLink("item", { slot: "hands", hand_index: i }, this.stripName(this.held[i - 1], empty))}</td></tr>`;
     }
-    const obscured: SlotName[] = [];
-    for (const [flag, slot] of OBSCURING_FLAGS) if (hiddenSlots & flag) obscured.push(slot);
-    return obscured;
+    dat += "<tr><td>&nbsp;</td></tr>";
+    dat += `<tr><td><B>Back:</B></td><td>${item("back")}`;
+    if (hasBreathableMask && this.slots.back?.isType("/obj/item/tank")) dat += internals("back");
+    dat += "</td></tr><tr><td>&nbsp;</td></tr>";
+    dat += `<tr><td><B>Head:</B></td><td>${item("head")}</td></tr>`;
+    dat += row("Mask", "wear_mask") + row("Neck", "neck") + row("Eyes", "glasses") + row("Ears", "ears");
+    dat += "<tr><td>&nbsp;</td></tr>";
+    dat += `<tr><td><B>Exosuit:</B></td><td>${item("wear_suit")}</td></tr>`;
+    if (this.slots.wear_suit) {
+      if (obscured.includes("s_store")) dat += "<tr><td><font color=grey>&nbsp;&#8627;<B>Suit Storage:</B></font></td></tr>";
+      else {
+        dat += `<tr><td>&nbsp;&#8627;<B>Suit Storage:</B></td><td>${item("s_store")}`;
+        if (hasBreathableMask && this.slots.s_store?.isType("/obj/item/tank")) dat += internals("s_store");
+        dat += "</td></tr>";
+      }
+    } else dat += "<tr><td><font color=grey>&nbsp;&#8627;<B>Suit Storage:</B></font></td></tr>";
+    dat += row("Shoes", "shoes") + row("Gloves", "gloves") + row("Uniform", "w_uniform");
+    if ((!this.slots.w_uniform && !this.species.nojumpsuit) || obscured.includes("w_uniform")) {
+      dat += "<tr><td><font color=grey>&nbsp;&#8627;<B>Pockets:</B></font></td></tr>";
+      dat += "<tr><td><font color=grey>&nbsp;&#8627;<B>ID:</B></font></td></tr>";
+      dat += "<tr><td><font color=grey>&nbsp;&#8627;<B>Belt:</B></font></td></tr>";
+    } else {
+      dat += `<tr><td>&nbsp;&#8627;<B>Belt:</B></td><td>${item("belt")}`;
+      if (hasBreathableMask && this.slots.belt?.isType("/obj/item/tank")) dat += internals("belt");
+      dat += "</td></tr>";
+      const full = (I: Item | null | undefined) => !!I && !(I.itemFlags & ABSTRACT);
+      dat += `<tr><td>&nbsp;&#8627;<B>Pockets:</B></td><td>${stripLink("pockets", { side: "left" }, full(this.slots.l_store) ? "Left (Full)" : "<font color=grey>Left (Empty)</font>")}`;
+      dat += `&nbsp;${stripLink("pockets", { side: "right" }, full(this.slots.r_store) ? "Right (Full)" : "<font color=grey>Right (Empty)</font>")}</td></tr>`;
+      dat += `<tr><td>&nbsp;&#8627;<B>ID:</B></td><td>${item("wear_id")}</td></tr>`;
+    }
+    if (this.handcuffed) dat += `<tr><td><B>Handcuffed:</B> ${stripLink("item", { slot: "handcuffed" }, "Remove")}</td></tr>`;
+    if (this.legcuffed) dat += `<tr><td>${stripLink("item", { slot: "legcuffed" }, "Legcuffed")}</td></tr>`;
+    return dat + `</table>${stripLink("mach_close", {}, "Close")}`;
+  }
+  /** Topic(): a covered slot can't be reached; the pockets are searched (or filled four times faster) without showing what's in them */
+  override async uiAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
+    if (action === "item" && this.checkObscuredSlots(true).includes(String(params.slot) as SlotName)) {
+      user.toChat("<span class='warning'>You can't reach that! Something is covering it.</span>");
+      return false;
+    }
+    if (action === "pockets" && user instanceof Living && user.canUseTopic(this, true, true)) {
+      const pocketSide = params.side === "right" ? "right" : "left";
+      const pocketId: SlotName = pocketSide === "right" ? "r_store" : "l_store";
+      const pocketItem = this.slots[pocketId] ?? null;
+      // Item to place in the pocket, if it's empty
+      const placeItem = user.getActiveHeld();
+      let delayDenominator = 1;
+      if (pocketItem && !(pocketItem.itemFlags & ABSTRACT)) {
+        if (pocketItem.itemFlags & NODROP) user.toChat(`<span class='warning'>You try to empty ${escapeHtml(this.name)}'s ${pocketSide} pocket, it seems to be stuck!</span>`);
+        user.toChat(`<span class='notice'>You try to empty ${escapeHtml(this.name)}'s ${pocketSide} pocket.</span>`);
+      } else if (placeItem && this.canEquip(placeItem, pocketId, true) && !(placeItem.itemFlags & ABSTRACT)) {
+        user.toChat(`<span class='notice'>You try to place ${escapeHtml(placeItem.name)} into ${escapeHtml(this.name)}'s ${pocketSide} pocket.</span>`);
+        delayDenominator = 4;
+      } else return false;
+      // placing an item into the pocket is 4 times faster
+      if (await user.doMob(this, POCKET_STRIP_DELAY / delayDenominator)) {
+        if (pocketItem) {
+          // item still in the pocket we search
+          if (pocketItem === this.slots[pocketId]) this.dropItemToGround(pocketItem);
+        } else if (placeItem && this.canEquip(placeItem, pocketId, true)) {
+          // temporarilyRemoveItemFromInventory()
+          user.unequip(placeItem);
+          this.equipToSlot(placeItem, pocketId, true);
+        }
+      } else {
+        // Display a warning if the user mocks up
+        this.toChat(`<span class='warning'>You feel your ${pocketSide} pocket being fumbled with!</span>`);
+      }
+    }
+    return super.uiAct(user, action, params);
   }
 
   override unequipEverything() {
@@ -1449,7 +1707,7 @@ export class Human extends Carbon {
   /** set by game/status_effects.ts: the alerts for status effects and traumas */
   static statusAlerts: ((h: Human) => { id: string; icon: string; state: string; name: string; desc: string; dir?: number }[]) | null = null;
   /** set by game/mood.ts: someone's sanity, for the Empath quirk */
-  static sanityOf: ((h: Human) => number | undefined) | null = null;
+  static sanityOf: ((h: Carbon) => number | undefined) | null = null;
   /** set by game/mood.ts: the mood + sanity HUD icons */
   static moodHud: ((h: Human) => { state: string; color?: string; sanity: string } | null) | null = null;
   /** for the "Unknown" thing when your face is covered */
@@ -1683,10 +1941,10 @@ export class Human extends Carbon {
   }
 
   /** Get whatever's in a slot (hands included) */
-  getSlot(slot: string): Item | null {
+  override getSlot(slot: string): Item | null {
     if (slot === "l_hand") return this.held[0];
     if (slot === "r_hand") return this.held[1];
-    return this.slots[slot as SlotName] ?? null;
+    return this.slots[slot as SlotName] ?? super.getSlot(slot);
   }
 
   override isEquipped(thing: Movable): boolean {
@@ -1711,7 +1969,7 @@ export class Human extends Carbon {
   }
 
   /** can_equip(): the species decides, and the item may object (mob_can_equip()) */
-  canEquip(item: Item, slot: SlotName, silent = false): boolean {
+  override canEquip(item: Item, slot: SlotName, silent = false): boolean {
     // Clothing made for, or not for, certain species (the lava dwarfs' gear)
     const fit = item as Item & { speciesClothingBlacklist?: string[] | null; speciesClothingWhitelist?: string[] | null };
     if (fit.speciesClothingBlacklist) {
@@ -1721,7 +1979,7 @@ export class Human extends Carbon {
   }
 
   /** Put an item into a slot. It has to be in our hands or nowhere. Returns success */
-  equipToSlot(item: Item, slot: SlotName, force = false): boolean {
+  override equipToSlot(item: Item, slot: SlotName, force = false): boolean {
     if (!force && !this.canEquip(item, slot)) return false;
     if (this.slots[slot]) return false;
     if (this.isHolding(item)) this.unequip(item, true);
@@ -1838,7 +2096,7 @@ export class Human extends Carbon {
   }
 
   /** dropItemToGround(): anything held or worn, unless it's stuck on; true when it came off */
-  dropItemToGround(item: Item): boolean {
+  override dropItemToGround(item: Item): boolean {
     if (this.isHolding(item)) return this.dropItem(item);
     if (item.loc !== this || item.itemFlags & NODROP) return false;
     if (!this.unequip(item, true)) return false;
@@ -2410,7 +2668,7 @@ export class Human extends Carbon {
     if (C.isMouthCovered()) return void this.toChat(`<span class='warning'>Remove ${pTheir(this)} mask first!</span>`);
     if (C.cprTime >= world.time + 30) return;
     this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} is trying to perform CPR on ${escapeHtml(C.name)}!</span>`, `<span class='notice'>You try to perform CPR on ${escapeHtml(C.name)}... Hold still!</span>`);
-    if (!(await this.doAfter(30, C, { needHands: false }))) return void this.toChat(`<span class='warning'>You fail to perform CPR on ${escapeHtml(C.name)}!</span>`);
+    if (!(await this.doMob(C))) return void this.toChat(`<span class='warning'>You fail to perform CPR on ${escapeHtml(C.name)}!</span>`);
     const theyBreathe = !C.hasTrait(Trait.NoBreath);
     const theyLung = C.getOrganSlot("lungs");
     if (C.health > C.critThreshold) return;
@@ -3015,6 +3273,7 @@ export class Human extends Carbon {
 const HUNGER_FACTOR = 0.1;
 const MAX_SATIETY = 600;
 const SANITY_DISTURBED = 75;
+const SANITY_NEUTRAL = 100;
 export const NUTRITION_LEVEL_FULL = 550;
 const NUTRITION_LEVEL_WELL_FED = 450;
 const NUTRITION_LEVEL_FED = 350;
@@ -3086,3 +3345,27 @@ export function randomHex(n: number) {
 registerType("/mob/living/carbon", Carbon);
 registerType("/mob/living/carbon/human", Human);
 
+/** POCKET_STRIP_DELAY: time taken (in deciseconds) to search somebody's pockets */
+export const POCKET_STRIP_DELAY = 40;
+/** MASKINTERNALS: a mask a tank can be hooked up to */
+const MASKINTERNALS = 8;
+/** clothing_flags of what's worn */
+const clothingFlagsOf = (I: Item) => (I as Item & { clothingFlags?: number }).clothingFlags ?? 0;
+/** A strip panel link: Topic()'s href as the window's action and parameters */
+export const stripLink = (act: string, params: Record<string, unknown>, label: string) => `<a href='#' data-act='${act}' data-p='${escapeHtml(JSON.stringify(params))}'>${label}</a>`;
+/** get_held_index_name(): left and right hands, the upper ones numbered past the first pair */
+export function heldIndexName(i: number): string {
+  let hand = i > 2 ? "upper " : "";
+  let num: number;
+  if (!(i % 2)) {
+    num = i - 2;
+    hand += "right hand";
+  } else {
+    num = i - 1;
+    hand += "left hand";
+  }
+  num -= num * 0.5;
+  // "upper left hand #1" seems weird, but "upper left hand #2" is A-ok
+  if (num > 1) hand += ` #${num}`;
+  return hand;
+}

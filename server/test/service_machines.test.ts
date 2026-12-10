@@ -23,6 +23,7 @@ test("service machines and the labor camp teleporter", async () => {
     h.client = stub();
     h.ckey = ckey;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const u = human(0, "hop");

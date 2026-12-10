@@ -24,6 +24,7 @@ test("photography", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   h.name = "Snap Shot";
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const chat: string[] = [];
   h.toChat = (m: string) => chat.push(m);
   const id = world.spawn<any>("/obj/item/card/id", floor);

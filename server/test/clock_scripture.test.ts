@@ -25,8 +25,9 @@ test("clockwork scripture", async () => {
   const said: string[] = [];
   const human = (dx: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
-    h.client = new Proxy({}, { get: (_t, k) => (k === "clickIntercept" ? null : () => {}) });
+    h.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k === "clickIntercept" ? null : k in t ? t[k] : () => {}) });
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     h.ckey = `servant${dx}`;
     return h;
   };
@@ -83,11 +84,13 @@ test("clockwork scripture", async () => {
 
   // A failed channel refunds the power
   s.doAfter = async () => false;
+  s.doMob = async () => false;
   const power = cc.clockState.power;
   await slab.reciteScripture("/datum/clockwork_scripture/create_object/replicant", s);
   assert.equal(cc.clockState.power, power, "refunded");
   assert.equal(slab.busy, null);
   s.doAfter = async () => true;
+  s.doMob = async () => true;
 
   // Multiple invokers: a mania motor needs two servants
   cc.clockState.applicationUnlocked = true;

@@ -19,6 +19,7 @@ test("cult structures", async () => {
   const cultist = world.spawn<any>("/mob/living/carbon/human", at(0));
   cultist.client = stub();
   cultist.doAfter = async () => true;
+  cultist.doMob = async () => true;
   makeCultist(cultist);
   const crew = world.spawn<any>("/mob/living/carbon/human", at(0));
   crew.client = stub();

@@ -14,6 +14,7 @@ test("devices", async () => {
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const user = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   user.doAfter = async () => true;
+  user.doMob = async () => true;
 
   // The anomaly neutralizer fries itself on an anomaly
   const anomaly = world.spawn<any>("/obj/effect/anomaly/flux", at(6, 5));

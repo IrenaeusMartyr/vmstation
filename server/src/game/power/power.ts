@@ -796,7 +796,7 @@ export class CableCoil extends Stack {
     void (async () => {
       if (user === H) {
         user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to fix some of the wires in ${escapeHtml(H.name)}'s ${zoneName(zone)}.</span>`, `<span class='notice'>You start fixing some of the wires in ${H === user ? "your" : `${escapeHtml(H.name)}'s`} ${zoneName(zone)}.</span>`);
-        if (!(await user.doAfter(50, H))) return true;
+        if (!(await user.doMob(H, 50))) return true;
       }
       const { itemHealRobotic } = await import("../mobs/limbs");
       if (itemHealRobotic(H, user, 0, 15)) this.use(1);

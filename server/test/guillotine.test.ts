@@ -13,6 +13,7 @@ test("the guillotine", async () => {
   const exec = world.spawn<any>("/mob/living/carbon/human", here.getStep(1));
   exec.toChat = () => {};
   exec.doAfter = async () => true;
+  exec.doMob = async () => true;
   const g = world.spawn<any>("/obj/structure/guillotine", here);
   const traitor = world.spawn<any>("/mob/living/carbon/human", here);
   traitor.toChat = () => {};

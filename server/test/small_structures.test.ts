@@ -38,6 +38,7 @@ test("small structures", async () => {
   const loom = world.spawn<any>("/obj/structure/loom", spots[3]);
   const cotton = world.spawn<any>("/obj/item/stack/sheet/cotton", spots[3], { amount: 5 });
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.putInActiveHand(cotton);
   await loom.attackBy(cotton, h);
   assert.equal(cotton.amount, 1);

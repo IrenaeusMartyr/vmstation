@@ -14,6 +14,7 @@ test("display cases", async () => {
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // the captain's case: a laser inside, locked to CentCom special ops
   const cap = world.spawn<any>("/obj/structure/displaycase/captain", spots[1]);

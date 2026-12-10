@@ -22,6 +22,7 @@ test("ventcrawling", async () => {
   assert.ok(mouse.ventcrawler >= 1, "mice crawl");
   mouse.client = { send() {}, sendSound() {}, queueHud() {}, sendFx() {} };
   mouse.doAfter = async () => true;
+  mouse.doMob = async () => true;
   mouse.toChat = () => {};
   await handleVentcrawl(mouse, a);
   assert.equal(mouse.loc, a, "in the vent");

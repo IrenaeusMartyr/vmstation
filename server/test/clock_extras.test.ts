@@ -23,6 +23,7 @@ test("clockwork extras", async () => {
     h.client = stub();
     h.ckey = ckey;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const s = human(0, "servant");

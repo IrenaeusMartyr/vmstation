@@ -40,6 +40,7 @@ test("cult runes", async () => {
     h.client = p;
     h.toChat = (m: string) => log.push(m);
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     mindOf(h).assignedRole = "Assistant";
     players.push(p);
     (world.players as Set<any>).add(p);

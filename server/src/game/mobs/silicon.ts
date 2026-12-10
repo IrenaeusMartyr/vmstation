@@ -113,6 +113,8 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** stripPanelEquip(): a silicon can't place things on anyone */
+  override async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {}
   override isLiterate(): boolean {
     return true;
   }

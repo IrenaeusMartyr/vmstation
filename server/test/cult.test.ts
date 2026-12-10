@@ -95,6 +95,7 @@ test("blood cult runes and constructs", async () => {
 
   // A construct summons its rune where it stands
   (jug as any).doAfter = async () => true;
+  (jug as any).doMob = async () => true;
   jug!.forceMove(at(3));
   for (const r of at(3).contents.filter((c: any) => c.isType("/obj/effect/rune"))) r.qdel();
   const barrier = await summon.create();

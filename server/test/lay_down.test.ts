@@ -16,6 +16,7 @@ test("lay down", async () => {
   await H.layDown();
   assert.ok(H.resting && chat.includes("<span class='notice'>You are now resting.</span>"), "down");
   H.doAfter = async () => false;
+  H.doMob = async () => false;
   await H.layDown();
   assert.ok(H.resting && chat.some((m) => m.includes("You fail to get up!")), "interrupted");
   let delay = 0;

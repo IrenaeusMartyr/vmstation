@@ -871,7 +871,7 @@ export class DnaInjector extends Item {
     log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} attempted to inject ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${e(user.name)} is trying to inject ${e(target.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} is trying to inject you with ${e(this.name)}!</span>`);
-      if (!(await user.doAfter(30, target)) || this.used) return true;
+      if (!(await user.doMob(target)) || this.used) return true;
       target.visibleMessage(`<span class='danger'>${e(user.name)} injects ${e(target.name)} with the syringe with ${e(this.name)}!`, `<span class='userdanger'>${e(user.name)} injects you with the syringe with ${e(this.name)}!</span>`);
     } else user.toChat(`<span class='notice'>You inject yourself with ${e(this.name)}.</span>`);
     log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} injected ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);

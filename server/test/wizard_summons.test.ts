@@ -54,6 +54,7 @@ test("wizard summons", async () => {
   assert.ok(ws.isBloodcrawling(demon), "no blood, no way out");
   world.spawn("/obj/effect/decal/cleanable/blood", at(2));
   demon.doAfter = async () => true;
+  demon.doMob = async () => true;
   await crawl(demon, crawlSpell);
   assert.ok(!ws.isBloodcrawling(demon) && demon.loc?.isTurf(), "risen");
 

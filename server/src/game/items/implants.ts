@@ -750,7 +750,7 @@ export class Implanter extends Item {
   override async attack(M: Mob, user: Mob) {
     if (!(M instanceof Living) || !this.imp) return;
     if (M !== user) M.visibleMessage(`<span class='warning'>${e(user.name)} is attempting to implant ${e(M.name)}.</span>`);
-    if (!M.getTurf() || (M !== user && !(await user.doAfter(50, M)))) return;
+    if (!M.getTurf() || (M !== user && !(await user.doMob(M, 50)))) return;
     const imp = this.imp;
     // The internal GPS's implanter holds no implant at all, and implants nothing
     if (this.destroyed || !(imp instanceof Implant)) return;

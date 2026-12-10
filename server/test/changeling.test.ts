@@ -35,6 +35,7 @@ test("changeling", async () => {
     h.realName = name;
     h.name = name;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     chat.set(h, []);
     const toChat = h.toChat.bind(h);
     h.toChat = (msg: string, ...rest: unknown[]) => {

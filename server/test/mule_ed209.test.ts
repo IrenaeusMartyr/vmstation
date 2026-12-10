@@ -73,6 +73,7 @@ test("mulebot and ed-209", async () => {
   // ED-209 from scratch
   const t = h.getTurf();
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const frame = world.spawn<any>("/obj/item/robot_suit", t);
   const metal = world.spawn<any>("/obj/item/stack/sheet/metal", t);
   metal.amount = 5;

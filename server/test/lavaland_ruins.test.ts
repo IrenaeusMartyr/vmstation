@@ -18,6 +18,7 @@ test("lavaland ruin objects", async () => {
   const human = (x: number, y: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(x, y));
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     h.chat = [];
     h.toChat = (m: string) => h.chat.push(m);
     return h;

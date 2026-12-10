@@ -1622,7 +1622,7 @@ export class TeslaBlast extends TargetedSpell {
     user.toChat("<span class='notice'>You start gathering the power.</span>");
     user.addOverlay(this.halo);
     world.playSound(user.getTurf()!, "sound/magic/lightning_chargeup.ogg", 50, false);
-    if (await user.doAfter(100, user, { needHands: false, ignoreMove: true })) {
+    if (await user.doMob(user, 100, { uninterruptible: true })) {
       if (this.ready && this.castCheck(true, user)) this.chooseTargets(user);
       else this.revertCastQuiet(user);
     } else this.revertCastQuiet(user);

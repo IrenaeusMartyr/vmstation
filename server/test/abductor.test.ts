@@ -20,6 +20,7 @@ test("abductors", async () => {
     h.client = stub();
     h.ckey = `ckey${h.id}`;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const agent = human();

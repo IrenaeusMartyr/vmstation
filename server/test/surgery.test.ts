@@ -22,6 +22,7 @@ test("surgery steps", async () => {
   const pat = world.spawn<any>("/mob/living/carbon/human", floor);
   const doc = world.spawn<any>("/mob/living/carbon/human", floor);
   doc.doAfter = async () => true;
+  doc.doMob = async () => true;
   pat.unconscious(60000);
   pat.updateStat();
   pat.adjustBruteLoss(60);

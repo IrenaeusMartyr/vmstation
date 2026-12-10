@@ -40,6 +40,7 @@ test("embedding", async () => {
 
   // Ripping it out by hand, through the link
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const brute = L.bruteDam;
   const { handleUIAction } = await import("../src/game/ui");
   const p: any = { mob: h, checkRights: () => false };

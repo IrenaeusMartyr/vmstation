@@ -77,6 +77,7 @@ test("photocopier", async () => {
 
   // Climbing on: with clothes it's silly, without it's art
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   // Standing on the copier's own tile blocks it (copier_blocked): climb on from next door
   const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => world.turfAt(floor.x + dx, floor.y + dy, floor.z)).find((t: any) => t?.isType("/turf/open/floor") && !t.density && !t.contents.some((a: any) => a.density));
   h.forceMove(next);

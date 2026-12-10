@@ -560,6 +560,8 @@ export class Atom extends Datum {
   getRemoteViewFullscreens(_user: Mob) {}
   /** Set by the gravity generators (game/power/gravity.ts): has_gravity() where this stands */
   static gravityCheck: (A: Atom) => boolean = () => true;
+  /** has_gravity()'s strength where an atom is, set by power/gravity.ts */
+  static gravityLevelOf: (A: Atom) => number = () => 1;
 
   /**
    * hitby(): something thrown hit this. Returns true when it was dealt with (caught or blocked). A dense thing

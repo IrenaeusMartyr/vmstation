@@ -67,6 +67,7 @@ test("transit tubes", async () => {
   // A crowbar takes the empty pod out as a loose pod, and it goes back in by dragging
   const cb = world.spawn<any>("/obj/item/crowbar", at(9, 4));
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   pod.attackBy(cb, h);
   assert.ok(pod.destroyed, "pod removed");
   const loose = at(9, 4).contents.find((o: any) => o.isType("/obj/structure/c_transit_tube_pod"));

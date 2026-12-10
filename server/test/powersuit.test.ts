@@ -15,6 +15,7 @@ test("powersuit deploys and retracts", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const unit = world.spawn<any>("/obj/item/powersuit", floor);
   for (const m of ["armor", "cannon", "servo"]) {
     const mod = world.spawn<any>(`/obj/item/powersuit_module/${m}`, floor);

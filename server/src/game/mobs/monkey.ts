@@ -23,6 +23,10 @@ const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  /** can_equip(): an empty hand takes anything */
+  override canEquip(_item: Item, slot: string): boolean {
+    return slot === "hands" && this.held.includes(null);
+  }
   /** IsAdvancedToolUser(): only in monkey mode */
   override isAdvancedToolUser() {
     return !!this.mind?.antagDatums.some((d) => d.type === "/datum/antagonist/monkey" || d.type.startsWith("/datum/antagonist/monkey/"));
@@ -176,7 +180,7 @@ export class Monkey extends Carbon {
   async pickpocket(m: Mob) {
     const item = this.pickupTarget;
     if (!item) return;
-    if ((await this.doAfter(ITEM_SNATCH_DELAY, m)) && item.loc === m && this.pickupTarget === item) {
+    if ((await this.doMob(m, ITEM_SNATCH_DELAY)) && item.loc === m && this.pickupTarget === item) {
       m.unequip(item, true);
       item.forceMove(this.getTurf());
       this.equipItem(item);

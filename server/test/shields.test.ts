@@ -68,6 +68,7 @@ test("shields", async () => {
     const bulb = world.spawn<any>("/obj/item/assembly/flash/handheld", here);
     guard.putInHands(bulb);
     guard.doAfter = async () => true;
+    guard.doMob = async () => true;
     strobe.attackBy(bulb, guard);
     await new Promise((r) => setTimeout(r, 10));
     assert.equal(strobe.embeddedFlash, bulb, "new bulb");

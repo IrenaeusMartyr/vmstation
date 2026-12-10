@@ -113,6 +113,7 @@ test("the hierophant and its club", async () => {
   club.timer = 0;
   // The world doesn't tick do_afters here
   caster.doAfter = async () => true;
+  caster.doMob = async () => true;
   const recall = club.actions.find((a: any) => a.name === "Vortex Recall");
   club.uiActionClick(caster, recall);
   await wait(100);

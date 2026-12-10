@@ -16,6 +16,7 @@ test("locked storage", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = (m: string) => chat.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // A mindshield lockbox: locked until an ID with security access swipes it
   const box = world.spawn<any>("/obj/item/storage/lockbox/loyalty", at(5, 5));

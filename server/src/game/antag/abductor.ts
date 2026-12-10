@@ -682,7 +682,7 @@ export class AbductorBaton extends AbductorItem {
     if (C.getNumArms(false) >= 2) {
       this.playSound("sound/weapons/cablecuff.ogg", 30, true);
       C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping an energy field around your hands!</span>`);
-      if ((await user.doAfter(30, C)) && C.getNumArms(false) >= 2) {
+      if ((await user.doMob(C, 30)) && C.getNumArms(false) >= 2) {
         if (!C.handcuffed) {
           const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", null);
           C.equipToSlot(cuffs, "handcuffed" as never, true);

@@ -32,6 +32,7 @@ test("fugitives", async () => {
   const hunter = world.spawn<any>("/mob/living/carbon/human", at(6, 5));
   hunter.toChat = () => {};
   hunter.doAfter = async () => true;
+  hunter.doMob = async () => true;
   // Not on the wanted list: refused
   const bystander = world.spawn<any>("/mob/living/carbon/human", at(6, 6));
   await machine.mouseDrop(bystander, hunter);

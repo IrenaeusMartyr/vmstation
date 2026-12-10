@@ -87,6 +87,7 @@ test("playable species, the dwarf portal and replica pods", async () => {
   const syringe = world.spawn<any>("/obj/item/reagent_containers/syringe", at(2));
   const botanist = world.spawn<any>("/mob/living/carbon/human", at(2));
   botanist.doAfter = async () => true;
+  botanist.doMob = async () => true;
   dwarf.forceMove(at(2));
   syringe.mode = 0;
   await syringe.useOn(dwarf, botanist);

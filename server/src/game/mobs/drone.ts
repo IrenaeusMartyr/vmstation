@@ -482,7 +482,7 @@ export class Drone extends SimpleAnimal {
 
   // ---- inventory ----
   /** get_item_by_slot() */
-  getSlot(slot: string): Item | null {
+  override getSlot(slot: string): Item | null {
     if (slot === "l_hand") return this.held[0];
     if (slot === "r_hand") return this.held[1];
     if (slot === DroneSlot.Head) return this.head;
@@ -503,14 +503,14 @@ export class Drone extends SimpleAnimal {
   }
 
   /** can_equip(): any hat or mask on its head, anything at all in its storage */
-  canEquip(item: Item, slot: string): boolean {
+  override canEquip(item: Item, slot: string): boolean {
     if (slot === DroneSlot.Head) return !this.head && !!(item.slotFlags & (SLOT_HEAD | SLOT_MASK));
     if (slot === DroneSlot.Storage) return !this.internalStorage;
     return false;
   }
 
   /** equip_to_slot() */
-  equipToSlot(item: Item, slot: string, force = false): boolean {
+  override equipToSlot(item: Item, slot: string, force = false): boolean {
     if (!force && !this.canEquip(item, slot)) return false;
     if (slot !== DroneSlot.Head && slot !== DroneSlot.Storage) {
       this.toChat("<span class='danger'>You are trying to equip this item to an unsupported inventory slot. Report this to a coder!</span>");
@@ -556,12 +556,13 @@ export class Drone extends SimpleAnimal {
   }
 
   /** dropItemToGround() for the worn slots */
-  dropItemToGround(item: Item) {
+  override dropItemToGround(item: Item): boolean {
     this.unequip(item, true);
     const t = this.getTurf();
     if (t) item.forceMove(t);
     item.layer = 3;
     item.dropped(this);
+    return true;
   }
 
   /** Dragging an item onto a hud slot */

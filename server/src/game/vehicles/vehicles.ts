@@ -986,7 +986,8 @@ export class Car extends SealedVehicle {
   async mobTryForcedEnter(forcer: Mob, m: Mob) {
     if (this.occupants.size >= this.maxOccupants) return false;
     const old = this.loc;
-    if (!(await forcer.doAfter(this.enterDelay, m)) || this.loc !== old) return false;
+    // is_car_stationary(): the car hasn't moved off
+    if (!(await forcer.doMob(m, this.enterDelay, { extraChecks: () => this.loc === old }))) return false;
     this.mobForcedEnter(m);
     return true;
   }

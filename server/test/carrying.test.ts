@@ -15,6 +15,7 @@ test("carrying people", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", here);
     h.toChat = () => {};
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const big = mk();

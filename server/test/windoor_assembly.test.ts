@@ -19,6 +19,7 @@ test("building a secure windoor from an assembly", async () => {
     return i;
   };
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // Made from five reinforced glass
   const rg = world.spawn<any>("/obj/item/stack/sheet/rglass", here, { amount: 10 });

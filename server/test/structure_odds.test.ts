@@ -14,6 +14,7 @@ test("trash bin, paper frames, puddle and geyser", async () => {
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // trash bin
   const bin = world.spawn<any>("/obj/structure/closet/crate/bin", spots[2]);

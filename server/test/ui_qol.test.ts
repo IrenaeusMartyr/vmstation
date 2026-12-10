@@ -25,6 +25,7 @@ test("interface conveniences", async () => {
   client.mob = u;
   u.ckey = "user";
   u.doAfter = async () => true;
+  u.doMob = async () => true;
 
   // A bag in the other hand opens with an empty active hand
   const box = world.spawn<any>("/obj/item/storage/box", at(0));

@@ -16,6 +16,7 @@ test("gibber, fryer", async () => {
   const floor = at(8, 8);
   const cook = world.spawn<any>("/mob/living/carbon/human", at(7, 8));
   cook.doAfter = async () => true;
+  cook.doMob = async () => true;
   cook.toChat = () => {};
 
   // The gibber needs an aggressive-enough grab on a carbon with nothing on

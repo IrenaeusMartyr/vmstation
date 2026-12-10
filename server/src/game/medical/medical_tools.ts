@@ -29,12 +29,12 @@ export class Medigel extends ReagentContainer {
     if (!this.reagents.total) return user.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`);
     if (target === user) {
       target.visibleMessage(`<span class='notice'>${e(user.name)} attempts to spray ${e(this.name)} on themself.</span>`);
-      if (this.selfDelay && !(await user.doAfter(this.selfDelay, target))) return;
+      if (this.selfDelay && !(await user.doMob(target, this.selfDelay))) return;
       if (!this.reagents.total) return;
       target.toChat(`<span class='notice'>You spray yourself with ${e(this.name)}.</span>`);
     } else {
       target.visibleMessage(`<span class='danger'>${e(user.name)} attempts to spray ${e(this.name)} on ${e(target.name)}.</span>`, `<span class='userdanger'>${e(user.name)} attempts to spray ${e(this.name)} on you.</span>`, undefined, target);
-      if (!(await user.doAfter(30, target)) || !this.reagents.total) return;
+      if (!(await user.doMob(target)) || !this.reagents.total) return;
       target.visibleMessage(`<span class='danger'>${e(user.name)} sprays ${e(target.name)} down with ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} sprays you down with ${e(this.name)}.</span>`, undefined, target);
     }
     log(LogCategory.Attack, `${user.ckey ?? "?"} applied ${this.name} to ${target.ckey ?? target.name}`);

@@ -38,6 +38,7 @@ test("the dwarf fortress and its industry", async () => {
   dwarf.forceMove(at(0));
   dwarf.toChat = (m: string) => said.push(m);
   dwarf.doAfter = async () => true;
+  dwarf.doMob = async () => true;
   const human = world.spawn<any>("/mob/living/carbon/human", at(1));
   human.toChat = (m: string) => said.push(m);
   const put = (m: any, path: string, dx = 0) => {
@@ -159,6 +160,7 @@ test("the dwarf fortress and its industry", async () => {
   // The royal scepter: a mandate every dwarf hears about
   const scepter = put(human, "/obj/item/holosign_creator/mandate");
   human.doAfter = async () => true;
+  human.doMob = async () => true;
   said.length = 0;
   await ind.issueMandate(scepter, at(3, -1), human, "Strike the earth");
   const sign = at(3, -1).contents.find((c: any) => c.isType("/obj/structure/holosign/mandate"));

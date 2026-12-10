@@ -65,6 +65,7 @@ test("bodyparts", async () => {
   const saw = world.spawn<any>("/obj/item/scalpel", floor);
   const surgeon = world.spawn<any>("/mob/living/carbon/human", floor);
   surgeon.doAfter = async () => true;
+  surgeon.doMob = async () => true;
   await head.attackBy(saw, surgeon);
   assert.equal(head.brain, null);
   assert.ok(head.addedOverlays.some((o: any) => o.state === "debrained"), "debrained");

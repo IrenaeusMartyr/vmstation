@@ -22,6 +22,7 @@ test("stack recipes", async () => {
   h.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   h.toChat = (m: string) => said.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const clearHands = () => {
     for (const x of [...h.held]) if (x) h.dropItem(x);
   };

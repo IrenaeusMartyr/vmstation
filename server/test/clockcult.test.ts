@@ -21,12 +21,13 @@ test("clockwork cult", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: (_t, k) => (k === "clickIntercept" ? null : () => {}) }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k === "clickIntercept" ? null : k in t ? t[k] : () => {}) }) as any;
   const human = (dx: number, ckey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
     h.ckey = ckey;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const tick = async (n: number) => {
@@ -126,7 +127,7 @@ test("clockwork cult", async () => {
   for (let i = 0; i < 60 && slab.busy; i++) await new Promise((r) => setTimeout(r, 50));
   hold();
   const fx: any[] = [];
-  s.client = new Proxy({ sendFx: (f: any) => fx.push(f), clickIntercept: null }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  s.client = new Proxy({ sendFx: (f: any) => fx.push(f), clickIntercept: null, prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
   assert.ok(await slab.reciteScripture("/datum/clockwork_scripture/abscond", s));
   assert.equal(s.z, cc.clockState.reebeZ, "back on Reebe");
   assert.deepEqual(fx.filter((f) => f.kind === "color").map((f) => f.colorSteps[1].ms), [5000, 2500], "purple over the recital, back on arrival");
@@ -136,6 +137,7 @@ test("clockwork cult", async () => {
   const apc = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/power/apc") && a.cell && a.cell.charge > 1000) as any;
   const cog = world.spawn<any>("/obj/item/clockwork/integration_cog", s.getTurf());
   s.doAfter = async () => true;
+  s.doMob = async () => true;
   s.forceMove(apc.getTurf());
   for (const x of [...s.held]) if (x) s.dropItem(x);
   s.putInActiveHand(cog);

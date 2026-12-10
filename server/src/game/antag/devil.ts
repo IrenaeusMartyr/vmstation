@@ -1179,14 +1179,14 @@ export class InfernalJaunt extends TargetedSpell {
         return void this.revertCast(user);
       }
       user.toChat("<span class='warning'>You are now phasing in.</span>");
-      if (await user.doAfter(150, user, { needHands: false })) {
+      if (await user.doMob(user, 150)) {
         if (nearSigner(user)) infernalPhaseIn(user);
         else user.toChat("<span class='warning'>You are no longer near a potential signer.</span>");
       }
     } else {
       user.notransform = true;
       user.toChat("<span class='warning'>You begin to phase back into sinful flames.</span>");
-      if (await user.doAfter(150, user, { needHands: false })) infernalPhaseOut(user);
+      if (await user.doMob(user, 150)) infernalPhaseOut(user);
       else {
         user.toChat("<span class='warning'>You must remain still while exiting.</span>");
         user.notransform = false;

@@ -14,6 +14,7 @@ test("matches, sand and reinforced floors", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = () => {};
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const click = { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 } as any;
 
   // A match struck on its box lights a cigarette, then burns out

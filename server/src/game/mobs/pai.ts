@@ -293,6 +293,15 @@ export class PaiCard extends Item {
 export class Pai extends Silicon {
   override type = "/mob/living/silicon/pai";
 
+  /** stripPanelUnequip(): prevents stripping */
+  override async stripPanelUnequip(_what: Item, _who: Mob, _slot: string, _hand: number | null): Promise<void> {
+    this.toChat("<span class='warning'>Your holochassis stutters and warps intensely as you attempt to interact with the object, forcing you to cease lest the field fail.</span>");
+  }
+  /** stripPanelEquip(): prevents stripping */
+  override async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {
+    this.toChat("<span class='warning'>Your holochassis stutters and warps intensely as you attempt to interact with the object, forcing you to cease lest the field fail.</span>");
+  }
+
   /** ClickOn(): as anyone's, then a picture if the camera was ready */
   override clickOn(A: Atom, params: ClickParams) {
     super.clickOn(A, params);

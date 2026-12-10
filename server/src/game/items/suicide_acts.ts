@@ -452,7 +452,7 @@ for (const [path, verb] of [["/obj/item/pickaxe", `begins digging into %their ch
 registerSuicideAct("/obj/item/reagent_containers/spray/cleaner", async (I, user) => {
   const S = I as Spray;
   suicideMessage(user, `${e(user.name)} is putting the nozzle of ${theName(e(I.name))} in ${pTheir(user)} mouth.  ${trying(user)}`);
-  if (await user.doAfter(30, user)) {
+  if (await user.doMob(user, 30)) {
     // Not empty
     if (S.reagents.total >= S.amountPerTransferFromThis) {
       suicideMessage(user, `${e(user.name)} pulls the trigger!`);

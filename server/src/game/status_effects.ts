@@ -284,7 +284,7 @@ world.events.on("resist", (L: Living, held: { handled: boolean }) => {
   if (held.handled || !isFrozen(L)) return;
   held.handled = true;
   L.toChat("You start breaking out of the ice cube!");
-  void L.doAfter(40, L).then((ok) => {
+  void L.doMob(L, 40).then((ok) => {
     if (!ok || !isFrozen(L)) return;
     L.toChat("You break out of the ice cube!");
     removeStatus(L, "frozen");

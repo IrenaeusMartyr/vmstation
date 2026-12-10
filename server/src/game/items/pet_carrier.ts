@@ -78,7 +78,7 @@ export class PetCarrier extends Item {
     if (this.full()) return user.toChat(`<span class='warning'>${e(this.name)} is already carrying too much!</span>`);
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts loading ${e(target.name)} into ${e(this.name)}.</span>`, `<span class='notice'>You start loading ${e(target.name)} into ${e(this.name)}...</span>`);
     target.toChat(`<span class='userdanger'>${e(user.name)} starts loading you into their ${e(this.name)}!</span>`);
-    if (!(await user.doAfter(30, target))) return;
+    if (!(await user.doMob(target, 30))) return;
     if (target.loc === this) return;
     if (this.full()) return user.toChat(`<span class='warning'>${e(this.name)} is already carrying too much!</span>`);
     user.visibleMessage(`<span class='notice'>${e(user.name)} loads ${e(target.name)} into ${e(this.name)}!</span>`, `<span class='notice'>You load ${e(target.name)} into ${e(this.name)}.</span>`);

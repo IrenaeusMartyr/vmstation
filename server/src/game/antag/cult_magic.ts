@@ -601,7 +601,7 @@ export class ShacklesAura extends BloodHand {
     }
     this.playSound("sound/weapons/cablecuff.ogg", 30, true, -2);
     C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with dark magic!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping dark magic shackles around your wrists!</span>`);
-    if (!(await user.doAfter(30, C))) {
+    if (!(await user.doMob(C, 30))) {
       user.toChat(`<span class='warning'>You fail to shackle ${e(C.name)}.</span>`);
       return;
     }

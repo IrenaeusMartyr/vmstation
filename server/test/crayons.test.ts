@@ -15,6 +15,7 @@ test("crayons", async () => {
   }
   const user = world.spawn<any>("/mob/living/carbon/human", here);
   user.doAfter = async () => true;
+  user.doMob = async () => true;
   const crayon = world.spawn<any>("/obj/item/toy/crayon/red", here);
   user.putInHands(crayon);
   assert.equal(crayon.name, "red crayon");

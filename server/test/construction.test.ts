@@ -13,6 +13,7 @@ test("machine + computer construction", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked() && !t.contents.length) { floor = t; break; }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const hold = (p: string, amount?: number) => { h.dropItem(h.getActiveHeld()); const i = world.spawn<any>(p, floor); if (amount) i.amount = amount; h.putInHand(i, h.activeHand); return i; };
   const tool = (p: string) => { const i = hold(p); i.useTool = async () => true; if (p.includes("welding")) i.welding = true; return i; };
 

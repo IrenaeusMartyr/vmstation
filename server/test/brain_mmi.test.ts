@@ -75,6 +75,7 @@ test("brains, MMIs and AI cores", async () => {
     return hand(world.spawn<any>(path, at(5, 3)));
   };
   doc.doAfter = async () => true;
+  doc.doMob = async () => true;
   await core.attackBy(tool("/obj/item/circuitboard/aicore"), doc);
   await core.attackBy(tool("/obj/item/screwdriver"), doc);
   const cable = world.spawn<any>("/obj/item/stack/cable_coil", at(5, 3), { amount: 10 });

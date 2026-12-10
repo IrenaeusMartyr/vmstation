@@ -37,6 +37,7 @@ test("power", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 4));
   h.toChat = () => {};
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   // Insulated gloves, so that laying cable on a live network never shocks the builder
   h.equipToSlot(world.spawn<any>("/obj/item/clothing/gloves/color/yellow", at(5, 4)), "gloves", true);
   const coil = world.spawn<any>("/obj/item/stack/cable_coil", at(5, 4));

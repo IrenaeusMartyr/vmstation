@@ -20,10 +20,11 @@ test("cult blood magic", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: (_t, k) => (k === "clickIntercept" ? null : () => {}) }) as any;
+  const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k === "clickIntercept" ? null : k in t ? t[k] : () => {}) }) as any;
   const a = world.spawn<any>("/mob/living/carbon/human", here);
   a.client = stub();
   a.doAfter = async () => true;
+  a.doMob = async () => true;
   const said: string[] = [];
   a.toChat = (m: string) => said.push(m);
   const heard = (text: string) => said.some((m) => m.includes(text));
@@ -107,6 +108,7 @@ test("cult blood magic", async () => {
   const b = world.spawn<any>("/mob/living/carbon/human", at(2));
   b.client = stub();
   b.doAfter = async () => true;
+  b.doMob = async () => true;
   makeCultist(b);
   b.adjustBruteLoss(20);
   ritesHand.afterAttack(b, a, true);

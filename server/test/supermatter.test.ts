@@ -18,6 +18,7 @@ test("supermatter engine", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(x, y));
     h.toChat = () => {};
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const waves = () => { for (let i = 0; i < 12; i++) for (const w of [...SSradiation.processing]) if ((w as any).moveDir) (w as any).process(); };

@@ -40,6 +40,7 @@ test("drones", async () => {
   const drone = (dx: number, path = "/mob/living/simple_animal/drone") => {
     const d = listen(world.spawn<any>(path, at(dx)));
     d.doAfter = async () => true;
+    d.doMob = async () => true;
     return d;
   };
 
@@ -113,6 +114,7 @@ test("drones", async () => {
   // A human picks it up, curled into a ball; dropping it lets it go
   const H = listen(world.spawn<any>("/mob/living/carbon/human", at(2)));
   H.doAfter = async () => true;
+  H.doMob = async () => true;
   for (const x of [...H.held]) if (x) H.dropItem(x);
   D.attackHand(H);
   await new Promise((r) => setTimeout(r, 10));

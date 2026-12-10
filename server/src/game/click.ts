@@ -9,7 +9,7 @@
 // right click   = context menu (client side) -> sends a verb
 import type { Atom } from "../engine/atom";
 import { Storage } from "./items/storage";
-import type { ClickParams, Mob } from "../engine/mob";
+import { Mob, type ClickParams } from "../engine/mob";
 import { Item } from "../engine/item";
 import { world } from "../engine/world";
 import { Observer } from "./mobs/observer";
@@ -59,6 +59,11 @@ export function dragDrop(mob: Mob, from: Atom, to: Atom | null, slot?: string) {
   const out = { handled: false };
   world.events.emit("mouseDropOnto", from, to, mob, out);
   if (out.handled) return;
+  // mob/MouseDrop_T(): someone else dragged onto a mob shows us their inventory (atom/MouseDrop() wants both next to us)
+  if (to instanceof Mob && from instanceof Mob && from !== mob && from.adjacent(mob) && to.adjacent(mob)) {
+    from.showInv(mob);
+    return;
+  }
   // Dragging an item onto yourself picks it up
   if (to === mob && from instanceof Item && mob.adjacent(from) && !from.anchored) {
     mob.putInActiveHand(from);

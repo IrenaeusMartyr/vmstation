@@ -17,6 +17,7 @@ test("mob pickup", async () => {
   const chat: string[] = [];
   H.toChat = (m: string) => chat.push(m);
   H.doAfter = async () => true;
+  H.doMob = async () => true;
   const card = world.spawn<any>("/obj/item/paicard", here.getStep(4));
   const pai = world.spawn<any>("/mob/living/silicon/pai", card);
   pai.toChat = () => {};

@@ -24,6 +24,7 @@ test("clockwork applications", async () => {
     h.client = stub();
     h.ckey = ckey;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const fakePlayer = (mob: any, ckey: string) => {
@@ -98,6 +99,7 @@ test("clockwork applications", async () => {
   scarab.ckey = "scarab";
   scarab.client = stub();
   scarab.doAfter = async () => true;
+  scarab.doMob = async () => true;
   scarab.possessedBy(fakePlayer(scarab, "scarab"));
   assert.ok(cc.isServant(scarab), "a servant");
   const fabricator = scarab.internalStorage.contents.find((c: any) => c.isType("/obj/item/clockwork/replica_fabricator"));

@@ -17,6 +17,7 @@ test("rpd, pipe construction, hand tele", async () => {
   }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const rpd = world.spawn<any>("/obj/item/pipe_dispenser", floor);
   h.putInHand(rpd, h.activeHand);
   h.dir = 4;

@@ -217,7 +217,7 @@ class AbsorbDna extends ChangelingPower {
           break;
       }
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, ["Absorb DNA", String(i)]);
-      if (!(await user.doAfter(150, target, { needHands: false }))) {
+      if (!(await user.doMob(target, 150))) {
         user.toChat(`<span class='warning'>Our absorption of ${e(target.name)} has been interrupted!</span>`);
         changeling.isAbsorbing = false;
         return false;
@@ -949,7 +949,7 @@ class HivemindLink extends ChangelingPower {
         }
       }
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "changeling_powers", 1, [this.name, String(i)]);
-      if (!(await user.doAfter(20, target, { needHands: false }))) {
+      if (!(await user.doMob(target, 20))) {
         end(`<span class='warning'>Our link with ${e(target.name)} has ended!</span>`, null);
         return false;
       }

@@ -15,6 +15,7 @@ test("odd structures", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", here);
   h.toChat = () => {};
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const p: any = new Proxy({ mob: h } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
 
   // Body bags: deploy, zip a body in, label it, fold it back up only when empty

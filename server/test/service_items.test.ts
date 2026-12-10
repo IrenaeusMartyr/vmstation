@@ -17,6 +17,7 @@ test("service items and misc tools", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(x, y));
     h.toChat = (m: string) => chat.push(m);
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const a = human(5, 5);

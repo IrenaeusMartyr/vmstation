@@ -5,6 +5,7 @@
 // powers are in xeno_organs.ts, the hive's structures and the facehugger in xeno_structures.ts.
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
+import { initial } from "../../engine/typetree";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Mob, Stat, Intent, type ClickParams } from "../../engine/mob";
@@ -15,7 +16,7 @@ import { createSpell, addSpell } from "../spells/spell";
 import { Trait } from "../../engine/traits";
 import type { HudPacket } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
-import { Carbon, CuffBreak, Human, adjustEarDamageOf } from "../mobs/human";
+import { Carbon, CuffBreak, Human, POCKET_STRIP_DELAY, adjustEarDamageOf, heldIndexName, stripLink } from "../mobs/human";
 import { takeOverallDamage } from "../mobs/bodyparts";
 import { Living, type AnimalAttackerLiving } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
@@ -53,6 +54,10 @@ const ALIEN_NAME_REGEX = /alien (larva|sentinel|drone|hunter|praetorian|queen)( 
 // ---- /mob/living/carbon/alien ----
 
 export class Alien extends Carbon {
+  /** get_standard_pixel_y_offset(): not lowered lying down */
+  override getStandardPixelYOffset(_lying = 0): number {
+    return Number(initial(this.type, "pixelY") ?? 0);
+  }
   /** getTrail(): green trails; the second of each pair is named without its underscore in the original, and so draws nothing */
   override getTrail(): string {
     return this.getBruteLoss() < 200 ? pick(["xltrails_1", "xltrails2"]) : pick(["xttrails_1", "xttrails2"]);
@@ -302,6 +307,36 @@ export class Alien extends Carbon {
 // ---- humanoids ----
 
 export class AlienHumanoid extends Alien {
+  /** get_standard_pixel_y_offset(): pouncing, a tile lower */
+  override getStandardPixelYOffset(lying = 0): number {
+    return this.leaping ? -32 : super.getStandardPixelYOffset(lying);
+  }
+  /** show_inv(): the hands, the pouches and the cuffs */
+  protected override stripPanelHtml(_user: Mob): string {
+    const empty = "<font color=grey>Empty</font>";
+    let dat = `<HR><span class='big bold'>${e(this.name)}</span><HR>`;
+    for (let i = 1; i <= this.held.length; i++) {
+      dat += `<BR><B>${heldIndexName(i)}:</B>${stripLink("item", { slot: "hands", hand_index: i }, this.stripName(this.held[i - 1], empty))}`;
+    }
+    dat += `<BR>${stripLink("pouches", {}, "Empty Pouches")}`;
+    if (this.handcuffed) dat += `<BR>${stripLink("item", { slot: "handcuffed" }, "Handcuffed")}`;
+    if (this.legcuffed) dat += `<BR>${stripLink("item", { slot: "legcuffed" }, "Legcuffed")}`;
+    return dat + `<BR><BR>${stripLink("mach_close", {}, "Close")}`;
+  }
+  /** Topic(): emptying the pouches takes half as long as a pocket */
+  override async uiAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
+    if (action === "pouches" && user instanceof Living && user.canUseTopic(this, true, true)) {
+      this.visibleMessage(`<span class='danger'>${e(user.name)} tries to empty ${e(this.name)}'s pouches.</span>`, `<span class='userdanger'>${e(user.name)} tries to empty your pouches.</span>`);
+      if (await user.doMob(this, POCKET_STRIP_DELAY * 0.5)) {
+        for (const slot of ["r_store", "l_store"]) {
+          const I = this.getSlot(slot);
+          if (I) this.dropItemToGround(I);
+        }
+      }
+    }
+    return super.uiAct(user, action, params);
+  }
+
   /** cuff_resist(): an alien hisses and breaks them at once */
   override cuffResist(I: Item, _cuffBreak: CuffBreak = CuffBreak.None): Promise<boolean> {
     this.playSound("sound/voice/hiss5.ogg", 40, true, 1);
@@ -545,6 +580,14 @@ export class AlienQueen extends AlienRoyal {
 // ---- the larva (larva.dm, powers.dm) ----
 
 export class Larva extends Alien {
+  /** show_inv(): nothing to show */
+  override showInv(_user: Mob) {}
+  override async stripPanelUnequip(_what: Item, _who: Mob, _slot: string, _hand: number | null): Promise<void> {
+    this.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+  }
+  override async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {
+    this.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+  }
   /** UnarmedAttack(): attack_larva() */
   override unarmedAttack(A: Atom, _proximity: boolean) {
     attackLarva(A, this);

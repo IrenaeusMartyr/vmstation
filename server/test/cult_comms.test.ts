@@ -138,6 +138,7 @@ test("cult communion and the master", async () => {
 
   // Final Reckoning: the whole cult beside the Master, once
   a.doAfter = async () => true;
+  a.doMob = async () => true;
   c.forceMove(at(6));
   button(a, "Final Reckoning").use(a);
   const near = (m: any) => Math.max(Math.abs(m.x - a.x), Math.abs(m.y - a.y)) <= 1;

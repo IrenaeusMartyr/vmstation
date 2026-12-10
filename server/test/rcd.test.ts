@@ -23,6 +23,7 @@ test("rcd and scanners", async () => {
   const space = world.turfAt(X, Y, deep.z)!;
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(X - 1, Y, deep.z));
   h.doAfter = async () => true; // No waiting around in tests
+  h.doMob = async () => true;
   const rcd = world.spawn<any>("/obj/item/construction/rcd", h.getTurf());
   assert.ok(rcd instanceof Rcd);
   h.putInHand(rcd, h.activeHand);

@@ -413,7 +413,7 @@ export class Medbot extends Bot {
     const patient = this.patient;
     C.visibleMessage(`<span class='danger'>${e(this.name)} is trying to inject ${e(patient?.name ?? C.name)}!</span>`, `<span class='userdanger'>${e(this.name)} is trying to inject you!</span>`);
     let failed = false;
-    if (patient && (await this.doAfter(30, patient, { needHands: false }))) {
+    if (patient && (await this.doMob(patient, 30))) {
       if (this.dist(patient) <= 1 && this.on && this.assessPatient(patient)) {
         if (reagentId === "internal_beaker") {
           const glass = this.reagentGlass;

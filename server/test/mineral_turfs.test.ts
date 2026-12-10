@@ -23,6 +23,7 @@ test("mineral turfs", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = () => {};
   h.doAfter = async () => true;
+  h.doMob = async () => true;
 
   // Uranium: touching it irradiates whoever's close
   world.changeTurf(at(6, 5), "/turf/closed/wall/mineral/uranium");

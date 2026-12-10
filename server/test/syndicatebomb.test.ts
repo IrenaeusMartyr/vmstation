@@ -91,6 +91,7 @@ test("syndicate bomb", async () => {
   welder.welding = true;
   welder.reagents?.add?.("/datum/reagent/fuel", 80);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   welder.toolStartCheck = () => true;
   welder.useTool = async () => true;
   await B.attackBy(welder, h);

@@ -9,7 +9,7 @@ import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
 import { Movable, type ThrownThing, PASSTABLE, PASSGLASS, PASSGRILLE } from "../../engine/movable";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
@@ -23,12 +23,16 @@ import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
 import { airUpdate } from "../atmos/air";
 import { log, LogCategory } from "../../log";
-import { Intent, Stat, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
+import { CLICK_CD_MELEE, Intent, Stat, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
 
 export class Structure extends Obj {
   override type = "/obj/structure";
   override anchored = true;
   climbable = false;
+  climbTime = 20;
+  climbStun = 20;
+  /** structureclimber: who's climbing onto it right now */
+  structureClimber: Living | null = null;
   /** What you get when you take it apart */
   buildingMaterial: string | null = null;
   buildingAmount = 0;
@@ -45,17 +49,66 @@ export class Structure extends Obj {
     super.deconstruct(disassembled);
   }
 
-  /** Dragging yourself onto a climbable thing */
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (dropped === user && this.climbable && user instanceof Living && user.adjacent(this)) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts climbing onto ${escapeHtml(this.name)}.</span>`);
-      // TRAIT_FREERUNNING: "do you have any idea how fast I am???" climbs in 80% of the time
-      if (await user.doAfter(user.hasTrait(Trait.Freerunning) ? 32 : 40, this, { needHands: false })) {
-        const t = this.getTurf();
-        if (t) user.forceMove(t);
-        user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} climbs onto ${escapeHtml(this.name)}.</span>`);
-      }
+  /** MouseDrop_T(): a carbon that can move climbs on; what we hold goes down and slides onto it */
+  async mouseDrop(O: Atom, user: Mob) {
+    if (!this.climbable) return false;
+    if (user === O && O.isType("/mob/living/carbon") && O instanceof Living && O.canMove()) {
+      void this.climbStructure(O);
       return true;
+    }
+    if (!(O instanceof Item) || user.getActiveHeld() !== O) return false;
+    if (user.isType("/mob/living/silicon/robot")) return false;
+    if (!user.dropItemToGround(O)) return false;
+    if (O.loc !== this.loc) O.step(dirTo(O.x, O.y, this.x, this.y));
+    return true;
+  }
+
+  /** do_climb(): stepped onto it with its density out of the way */
+  doClimb(A: Movable): boolean {
+    if (!this.climbable) return false;
+    this.density = false;
+    const moved = A.step(dirTo(A.x, A.y, this.x, this.y));
+    this.density = true;
+    return moved;
+  }
+
+  /** climb_structure(): slower restrained, much faster for aliens and freerunners; anyone else's hand knocks the climber off */
+  async climbStructure(user: Living): Promise<boolean> {
+    world.events.emit("touched", this, user, null);
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} starts climbing onto ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You start climbing onto ${escapeHtml(this.name)}...</span>`);
+    let adjustedClimbTime = this.climbTime;
+    // climbing takes twice as long when restrained.
+    if (user.restrained()) adjustedClimbTime *= 2;
+    // aliens are terrifyingly fast
+    if (user.isType("/mob/living/carbon/alien")) adjustedClimbTime *= 0.25;
+    // do you have any idea how fast I am???
+    if (user.hasTrait(Trait.Freerunning)) adjustedClimbTime *= 0.8;
+    this.structureClimber = user;
+    let climbed = false;
+    if (await user.doMob(user, adjustedClimbTime)) {
+      // Checking if structure has been destroyed
+      if (this.loc) {
+        if (this.doClimb(user)) {
+          user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} climbs onto ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You climb onto ${escapeHtml(this.name)}.</span>`);
+          log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} climbed onto ${this.name}`);
+          if (this.climbStun) user.stun(this.climbStun);
+          climbed = true;
+        } else user.toChat(`<span class='warning'>You fail to climb onto ${escapeHtml(this.name)}.</span>`);
+      }
+    }
+    this.structureClimber = null;
+    return climbed;
+  }
+
+  /** attack_hand(): a hand on it knocks off whoever's climbing it */
+  override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
+    const climber = this.structureClimber;
+    if (climber && climber !== user) {
+      user.changeNextMove(CLICK_CD_MELEE);
+      user.doAttackAnimation(this);
+      climber.paralyze(40);
+      climber.visibleMessage(`<span class='warning'>${escapeHtml(climber.name)} has been knocked off ${escapeHtml(this.name)}.`, `You're knocked off ${escapeHtml(this.name)}!`, `You see ${escapeHtml(climber.name)} get knocked off ${escapeHtml(this.name)}.</span>`);
     }
     return false;
   }

@@ -18,6 +18,7 @@ test("uniforms and accessories", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(x, y));
     h.toChat = (m: string) => chat.push(m);
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const cap = human(5, 5);

@@ -13,6 +13,7 @@ test("mech construction", async () => {
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   h.toChat = () => {};
   h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   const flush = () => new Promise((r) => setTimeout(r, 5));

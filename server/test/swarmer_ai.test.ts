@@ -69,6 +69,7 @@ test("swarmer AI", async () => {
   // Replicating makes another AI swarmer
   S.resources = 50;
   S.doAfter = async () => true;
+  S.doMob = async () => true;
   await S.createSwarmer();
   assert.ok(floor.contents.some((c: any) => c !== S && c.isType("/mob/living/simple_animal/hostile/swarmer/ai")), "a new AI swarmer");
 

@@ -15,6 +15,7 @@ test("engraving, rating and erasing messages", async () => {
   h.toChat = (m: string) => said.push(m);
   h.ckey = "carver";
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const stone = world.spawn<any>("/obj/item/soapstone", here);
   h.putInActiveHand(stone);
   assert.equal(stone.remainingUses, 3);

@@ -23,6 +23,7 @@ test("control consoles", async () => {
     h.client = stub();
     h.ckey = ckey;
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     h.hasUnlimitedAccess = () => true;
     return h;
   };

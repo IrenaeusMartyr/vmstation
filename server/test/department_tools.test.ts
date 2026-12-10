@@ -16,6 +16,7 @@ test("department tools", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(x, y));
     h.toChat = () => {};
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const eng = human(5, 5);

@@ -14,6 +14,7 @@ test("holofloors and light bulbs", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   h.toChat = () => {};
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const click = { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 } as any;
 
   world.changeTurf(at(6, 6), "/turf/open/floor/holofloor/grass");

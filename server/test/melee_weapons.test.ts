@@ -36,6 +36,7 @@ test("melee weapons", async () => {
   const human = (dx: number, dy: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx, dy));
     h.doAfter = async () => true;
+    h.doMob = async () => true;
     return h;
   };
   const r = Math.random;

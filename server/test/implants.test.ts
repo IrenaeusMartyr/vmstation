@@ -21,6 +21,7 @@ test("implants, prisoner console, slots", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   const sec = world.spawn<any>("/mob/living/carbon/human", floor);
   sec.doAfter = async () => true;
+  sec.doMob = async () => true;
   const secSaid: string[] = [];
   sec.toChat = (m: string) => secSaid.push(m);
   const perp = world.spawn<any>("/mob/living/carbon/human", floor);

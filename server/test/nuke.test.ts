@@ -21,6 +21,7 @@ test("nuclear bomb", async () => {
   const chat: string[] = [];
   h.toChat = (m: string) => chat.push(m);
   h.doAfter = async () => true;
+  h.doMob = async () => true;
   const hold = (p: string) => { h.dropItem(h.getActiveHeld()); const i = world.spawn<any>(p, floor); h.putInHand(i, h.activeHand); return i; };
   const now = (a: any) => { a.addTimer = (fn: () => void) => fn(); return a; };
 

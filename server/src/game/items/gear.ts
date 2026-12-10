@@ -44,7 +44,7 @@ export class MedicalStack extends Stack {
     if (!(target instanceof Living) || !target.canInject(user, true)) return;
     if (target === user) {
       user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} starts to apply the ${escapeHtml(this.name)} on themself...</span>`, `<span class='notice'>You begin applying the ${escapeHtml(this.name)} on yourself...</span>`);
-      if (!(await user.doAfter(this.selfDelay, target)) || !target.canInject(user, true)) return;
+      if (!(await user.doMob(target, this.selfDelay, { extraChecks: () => target.canInject(user, true) }))) return;
     }
     if (this.heal(target, user)) {
       log(LogCategory.Attack, `${user.ckey}/${user.name} healed ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
