@@ -1371,6 +1371,8 @@ export class Living extends Mob {
     // handle_diseases(): every disease may spread, and acts unless its host is dead (disease/disease.ts)
     world.events.emit("handleDiseases", this);
     if (this.destroyed) return;
+    // Random events (vomiting etc)
+    if (this.stat !== Stat.Dead) this.handleRandomEvents();
     if (this.stat !== Stat.Dead) this.handleEnvironment(seconds);
     this.handleGravity();
     // The machine being used checks whether we can still see through it
@@ -1466,6 +1468,8 @@ export class Living extends Mob {
 
   /** handle_mutations_and_radiation() */
   handleMutationsAndRadiation() {}
+  /** handle_random_events(): vomiting and the like */
+  handleRandomEvents() {}
 
   /** Atmos hurting you. Filled in by the atmos module (pressure, temperature) */
   handleEnvironment(seconds: number) {

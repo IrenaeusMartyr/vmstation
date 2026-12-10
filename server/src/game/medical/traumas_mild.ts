@@ -317,7 +317,8 @@ export class Phobia extends BrainTrauma {
       // Check equipment for trigger items
       for (const HU of seen) {
         if (!(HU instanceof Human)) continue;
-        for (const I of HU.allItems()) {
+        for (const I of new Set([...HU.getAllSlots(), ...HU.held])) {
+          if (!I) continue;
           if (!I.destroyed && isTypeIn(I.type, this.triggerObjs)) return this.freakOut(I);
         }
       }

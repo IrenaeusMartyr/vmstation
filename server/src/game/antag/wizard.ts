@@ -117,16 +117,10 @@ export class Wizard extends AntagDatum {
   equipWizard() {
     const H = this.body;
     if (!(H instanceof Human)) return;
-    if (this.strip) {
-      for (const I of H.allItems()) {
-        H.unequip(I, true);
-        I.qdel();
-      }
-    }
+    if (this.strip) H.deleteEquipment();
     // Wizards are human by default; the mirror is for anything else
     H.setSpecies("human");
-    const aged = H as Human & { age?: number };
-    if ((aged.age ?? 0) < this.wizAge) aged.age = this.wizAge;
+    if (H.age < this.wizAge) H.age = this.wizAge;
     equipOutfit(H, this.outfitType);
     // The outfit's post_equip(): the spellbook is bound to its wizard
     const S = H.held.find((I) => I?.isType("/obj/item/spellbook")) as (Item & { owner?: Mob | null }) | undefined;

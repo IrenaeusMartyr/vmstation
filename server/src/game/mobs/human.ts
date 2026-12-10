@@ -107,6 +107,12 @@ const WORN_OFFSET: Partial<Record<SlotName, string>> = {
   head: "head", belt: "belt", back: "back", wear_suit: "suit", neck: "neck",
 };
 
+/** get_body_slots()'s order */
+const HUMAN_BODY_SLOTS: SlotName[] = ["back", "s_store", "handcuffed", "legcuffed", "wear_suit", "gloves", "shoes", "belt", "wear_id", "l_store", "r_store", "w_uniform"];
+/** get_head_slots()'s order */
+const HUMAN_HEAD_SLOTS: SlotName[] = ["head", "wear_mask", "neck", "glasses", "ears"];
+/** get_storage_slots() */
+const HUMAN_STORAGE_SLOTS: SlotName[] = ["back", "belt", "l_store", "r_store", "s_store"];
 export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves", "ears", "glasses", "wear_mask", "head", "neck", "back", "belt", "wear_id", "l_store", "r_store", "s_store", "handcuffed", "legcuffed"];
 
 // ---- carbon ----
@@ -1994,6 +2000,29 @@ export class Human extends Carbon {
     return null;
   }
 
+  /** get_all_slots(): the head's slots, then the body's (dependent slots first) */
+  getAllSlots(): Item[] {
+    return [...new Set([...this.getHeadSlots(), ...this.getBodySlots()])];
+  }
+  /** get_body_slots() */
+  getBodySlots(): Item[] {
+    return HUMAN_BODY_SLOTS.map((s) => this.slots[s]).filter((I): I is Item => !!I);
+  }
+  /** get_head_slots() */
+  getHeadSlots(): Item[] {
+    return HUMAN_HEAD_SLOTS.map((s) => this.slots[s]).filter((I): I is Item => !!I);
+  }
+  /** get_storage_slots() */
+  getStorageSlots(): Item[] {
+    return HUMAN_STORAGE_SLOTS.map((s) => this.slots[s]).filter((I): I is Item => !!I);
+  }
+  /** delete_equipment(): delete all equipment without dropping anything */
+  deleteEquipment() {
+    // order matters, dependant slots go first
+    for (const I of this.getAllSlots()) I.qdel();
+    for (const I of this.held) I?.qdel();
+  }
+
   /** All worn + held items */
   allItems(): Item[] {
     const out: Item[] = [];
@@ -3574,6 +3603,21 @@ export class Human extends Carbon {
     if (mech && mech.pilot === this) mech.eject?.();
     this.species.specDeath(gibbed, this);
     world.events.emit("humanDeath", this);
+  }
+
+  /** lastpuke: builds toward the next toxin vomit */
+  lastpuke = 0;
+  /** handle_random_events(): puke if toxloss is too high */
+  override handleRandomEvents() {
+    if (this.stat) return;
+    if (this.getToxLoss() >= 45 && this.nutrition > 20) {
+      this.lastpuke += prob(50) ? 1 : 0;
+      // about 25 second delay I guess
+      if (this.lastpuke >= 50) {
+        this.vomit(20, false, true, 1, true, true);
+        this.lastpuke = 0;
+      }
+    }
   }
 
   override life(seconds: number) {
