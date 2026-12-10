@@ -2380,6 +2380,11 @@ export class Living extends Mob {
     return "It is";
   }
 
+  /** The forensics component's blood_DNA on the mob itself, as bloody hands leave it (game/forensics.ts) */
+  static bloodDnaOnBody: (L: Living) => boolean = () => false;
+  /** hal_screwyhud (game/hallucination.ts) */
+  static screwyhudOf: (L: Living) => string = () => "";
+
   /** Movespeed modifiers by id: their multiplicative slowdown, added to the movement delay */
   movespeedModifiers = new Map<string, number>();
 

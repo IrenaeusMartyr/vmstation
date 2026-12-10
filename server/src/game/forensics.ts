@@ -4,7 +4,7 @@
 // the hidden prints (who really touched it, gloves or not). Cleaning washes blood off; only something strong gets
 // rid of prints and fibres
 import { world } from "../engine/world";
-import { escapeHtml, type Atom } from "../engine/atom";
+import { escapeHtml, Atom } from "../engine/atom";
 import { Mob, NODROP } from "../engine/mob";
 import { globalProc } from "../engine/datum";
 import { Item, SuicideDamage } from "../engine/item";
@@ -150,6 +150,11 @@ speciesHooks.addMobBlood = (a, M) => {
   const blood = bloodOf(M);
   if (blood.size) addBloodDNA(a, blood);
 };
+/** check_blood(): an item with blood DNA wears the blood decal, which reads "blood-stained" on examine */
+Atom.bloodStained = (A) => A instanceof Item && !!peek(A)?.bloodDNA.size;
+/** The human's own blood_DNA, put there by add_blood_DNA() with no gloves on: blood-stained hands */
+Living.bloodDnaOnBody = (L) => !!peek(L)?.bloodDNA.size;
+
 /** clean_act() */
 export function cleanAct(a: Atom, strength: number) {
   const d = peek(a);

@@ -72,6 +72,7 @@ import "./items/chronosuit";
 import "./items/his_grace";
 import "./items/storage";
 import "./items/wallets";
+import "./mobs/human_hud";
 import "./items/stack_storage";
 import "./speech";
 import { deadchatBroadcast } from "./speech";

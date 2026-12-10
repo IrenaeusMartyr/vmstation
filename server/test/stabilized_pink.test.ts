@@ -20,7 +20,8 @@ test("stabilized pink", async () => {
   const bear = world.spawn<any>("/mob/living/simple_animal/hostile/bear", here.getStep(4));
   const x = world.spawn<any>("/obj/item/slimecross/stabilized/pink", null);
   H.putInHands(x);
-  const s = applyStatus(H, "stabilized_pink", x)!;
+  x.process();
+  const s = hasStatus(H, "stabilizedpink")!;
   s.def.tick!(s);
   assert.ok(bear.faction.includes("Pinky") && H.faction.includes("Pinky"), "at peace, by the holder's name");
   assert.ok(chat.some((m) => m.includes("generating a fragile aura of peace")));
@@ -35,6 +36,6 @@ test("stabilized pink", async () => {
   s.def.tick!(s);
   assert.ok(hasStatus(H, "brokenpeace") && !H.faction.includes("Pinky"), "the peace is broken");
   assert.ok(chat.some((m) => m.includes("The peace has been broken!")));
-  removeStatus(H, "stabilized_pink");
+  removeStatus(H, "stabilizedpink");
   assert.ok(!bear.faction.includes("Pinky") && !hasStatus(bear, "pinkdamagetracker"), "all over");
 });

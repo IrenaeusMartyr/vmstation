@@ -13,6 +13,7 @@ import type { RcdVals } from "../game/rcd_defines";
 import type { Mecha } from "../game/mecha/mecha";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
+import { initial } from "./typetree";
 
 /** NOJAUNT_1: jaunting and incorporeal movement can't enter (transit space, the Hilbert hotel, multicam rooms) */
 export const NOJAUNT_1 = 1 << 0;
@@ -273,6 +274,36 @@ export class Atom extends Datum {
   }
   /** set true for named things like "Ian" so we don't say "a Ian" */
   properName = false;
+
+  /** COMSIG_ATOM_GET_EXAMINE_NAME from the blood decal: an item with blood on it (game/forensics.ts) */
+  static bloodStained: (A: Atom) => boolean = () => false;
+
+  /** gender == PLURAL: "some" rather than "a" */
+  protected examinePlural(): boolean {
+    const own = (this as { gender?: string }).gender;
+    if (own !== undefined) return own === "plural";
+    return (initial<{ $raw?: string }>(this.type, "gender"))?.$raw === "PLURAL";
+  }
+
+  /** get_examine_name(): "\\a [src]", or the atom's article; the blood decal makes it "a blood-stained" */
+  getExamineName(_user: Mob): string {
+    const article = initial<string>(this.type, "article");
+    if (Atom.bloodStained(this)) return `${this.examinePlural() ? "some" : "a"} blood-stained ${escapeHtml(this.name)}`;
+    if (article) return `${article} ${escapeHtml(this.name)}`;
+    if (this.properName || /^[A-Z]/.test(this.name)) return escapeHtml(this.name);
+    if (this.examinePlural()) return `some ${escapeHtml(this.name)}`;
+    return `${/^[aeiou]/i.test(this.name) ? "an" : "a"} ${escapeHtml(this.name)}`;
+  }
+
+  /** get_examine_string(): the icon, then "That's " if asked, then the examine name */
+  getExamineString(user: Mob, thats = false): string {
+    return `${this.iconHtml()} ${thats ? "That's " : ""}${this.getExamineName(user)}`;
+  }
+
+  /** icon2html(): the atom's current icon and state, drawn inline by the client */
+  iconHtml(): string {
+    return `<span data-icon='${escapeHtml(this.icon ?? "")}' data-state='${escapeHtml(this.iconState ?? "")}'></span>`;
+  }
 
   /**
    * CheckParts(): crafting hands the result the parts its recipe keeps. They go inside it, out of the hands of whoever

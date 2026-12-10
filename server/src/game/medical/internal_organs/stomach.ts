@@ -6,11 +6,8 @@ import { addMoodEvent, clearMoodEvent } from "../../mood";
 import { Organ, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY } from "../organs";
 import { prob } from "../../util";
 
-/** DISGUST_LEVEL_* */
-export const DISGUST_LEVEL_MAXEDOUT = 150;
-export const DISGUST_LEVEL_DISGUSTED = 75;
-export const DISGUST_LEVEL_VERYGROSS = 50;
-export const DISGUST_LEVEL_GROSS = 25;
+import { DISGUST_LEVEL_MAXEDOUT, DISGUST_LEVEL_DISGUSTED, DISGUST_LEVEL_VERYGROSS, DISGUST_LEVEL_GROSS } from "../../mobs/human";
+export { DISGUST_LEVEL_MAXEDOUT, DISGUST_LEVEL_DISGUSTED, DISGUST_LEVEL_VERYGROSS, DISGUST_LEVEL_GROSS };
 
 export class Stomach extends Organ {
   override type = "/obj/item/organ/stomach";

@@ -8,7 +8,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
-import type { Gloves, IdCard } from "../items/items";
+import type { Clothing, Gloves, IdCard } from "../items/items";
 import type { Pda } from "../items/pda";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, BodyCover, FlagsInv, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
@@ -29,7 +29,8 @@ import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
 import { openUI, closeUIFor } from "../ui";
 import type { Tank } from "../items/tanks";
-import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
+import { aAn, capitalize, displayTimeText, pAre, pDo, pHave, pick, prob, pS, pTheir, pThem, pThey, rand, shuffle } from "../util";
+import { ghostOf } from "./observer";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
 import { Physiology } from "./physiology";
@@ -119,8 +120,11 @@ const RAD_MOB_SAFE = 500;
 const BODYTEMP_AUTORECOVERY_DIVISOR = 11;
 /** BODYTEMP_AUTORECOVERY_MINIMUM: the minimum the body changes its own temperature by, per tick */
 const BODYTEMP_AUTORECOVERY_MINIMUM = 12;
-/** DISGUST_LEVEL_MAXEDOUT */
-const DISGUST_LEVEL_MAXEDOUT = 150;
+/** DISGUST_LEVEL_* */
+export const DISGUST_LEVEL_MAXEDOUT = 150;
+export const DISGUST_LEVEL_DISGUSTED = 75;
+export const DISGUST_LEVEL_VERYGROSS = 50;
+export const DISGUST_LEVEL_GROSS = 25;
 
 /** ATTACK_EFFECT_KICK: the verb and the animation for a blow at someone on the floor */
 const ATTACK_EFFECT_KICK = "kick";
@@ -2971,67 +2975,261 @@ export class Human extends Carbon {
     if (A.isTurf() && T && Math.max(Math.abs(A.x - T.x), Math.abs(A.y - T.y)) <= 1) world.events.emit("movePulled", this, A);
   }
 
+  /** examine.dm: what they wear and hold, how they look, and the HUD's record links */
   override examine(user: Mob): string[] {
-    const he = this.gender === "female" ? "She" : this.gender === "male" ? "He" : "They";
-    const plural = he === "They";
-    const is = plural ? "are" : "is";
-    const has = plural ? "have" : "has";
-    const their = this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their";
+    const tHe = pThey(this, true);
+    const tHis = pTheir(this, true);
+    const tHis_ = pTheir(this);
+    const tHim = pThem(this);
+    const tHas = pHave(this);
+    const tIs = pAre(this);
+    const s = pS(this);
     // TRAIT_PROSOPAGNOSIA: every face is a stranger's
-    const obscure = user instanceof Living && user.hasTrait(Trait.Prosopagnosia);
-    const lines: string[] = [`This is <b>${escapeHtml(obscure ? "Unknown" : this.visibleName())}</b>!`];
-    const worn: [SlotName, string][] = [
-      ["w_uniform", `${he} ${is} wearing`], ["head", `${he} ${is} wearing`], ["wear_suit", `${he} ${is} wearing`],
-      ["back", `${he} ${has} on ${their} back`], ["gloves", `${he} ${has} on ${their} hands`], ["belt", `${he} ${has} on ${their} belt`],
-      ["shoes", `${he} ${is} wearing`], ["wear_mask", `${he} ${has} on ${their} face`], ["neck", `${he} ${is} wearing around ${their} neck`],
-      ["glasses", `${he} ${has} covering ${their} eyes`], ["ears", `${he} ${has} on ${their} ears`], ["wear_id", `${he} ${is} wearing`],
-    ];
-    for (const [slot, prefix] of worn) {
-      const i = this.slots[slot];
-      if (i) lines.push(`${prefix} ${escapeHtml(i.name)}.`);
-      // iscultist(): a risen cultist's eyes show when nothing covers them
-      else if (slot === "glasses" && this.eyeColor === BLOODCULT_EYE && this.mind?.antagDatums.some((A) => A.isType("/datum/antagonist/cult")) && this.hasTrait(Trait.CultEyes)) {
-        lines.push(`<span class='warning'><B>${their[0].toUpperCase()}${their.slice(1)} eyes are glowing an unnatural red!</B></span>`);
+    const obscureName = user instanceof Living && user.hasTrait(Trait.Prosopagnosia);
+    const out: string[] = [`<span class='info'>*---------*\nThis is <EM>${escapeHtml(!obscureName ? this.name : "Unknown")}</EM>!`];
+    const obscured = this.checkObscuredSlots();
+    const wearMask = this.slots.wear_mask;
+    const head = this.slots.head;
+    const skipface = (!!wearMask && !!(wearMask.flagsInv & FlagsInv.HideFace)) || (!!head && !!(head.flagsInv & FlagsInv.HideFace));
+    const ex = (I: Item) => I.getExamineString(user);
+
+    // uniform
+    const uniform = this.slots.w_uniform;
+    if (uniform && !obscured.includes("w_uniform")) {
+      // accessory
+      let accessoryMsg = "";
+      const acc = uniform.isType("/obj/item/clothing/under") ? (uniform as Clothing).attachedAccessory : null;
+      if (acc) accessoryMsg += ` with ${acc.iconHtml()} ${aAn(acc.name)}`;
+      out.push(`${tHe} ${tIs} wearing ${ex(uniform)}${accessoryMsg}.`);
+    }
+    // head
+    if (head) out.push(`${tHe} ${tIs} wearing ${ex(head)} on ${tHis_} head.`);
+    // suit/armor
+    const suit = this.slots.wear_suit;
+    if (suit) {
+      out.push(`${tHe} ${tIs} wearing ${ex(suit)}.`);
+      // suit/armor storage
+      const sStore = this.slots.s_store;
+      if (sStore && !obscured.includes("s_store")) out.push(`${tHe} ${tIs} carrying ${ex(sStore)} on ${tHis_} ${escapeHtml(suit.name)}.`);
+    }
+    // back
+    if (this.slots.back) out.push(`${tHe} ${tHas} ${ex(this.slots.back)} on ${tHis_} back.`);
+    // Hands
+    this.held.forEach((I, i) => {
+      if (I && !(I.itemFlags & ABSTRACT)) out.push(`${tHe} ${tIs} holding ${ex(I)} in ${tHis_} ${heldIndexName(i + 1)}.`);
+    });
+    // gloves
+    const gloves = this.slots.gloves;
+    if (gloves && !obscured.includes("gloves")) out.push(`${tHe} ${tHas} ${ex(gloves)} on ${tHis_} hands.`);
+    else if (Living.bloodDnaOnBody(this)) {
+      const handNumber = this.getNumArms(false);
+      if (handNumber) out.push(`<span class='warning'>${tHe} ${tHas} ${handNumber > 1 ? "" : "a"} blood-stained hand${handNumber > 1 ? "s" : ""}!</span>`);
+    }
+    // handcuffed?
+    if (this.handcuffed) {
+      if (this.handcuffed.isType("/obj/item/restraints/handcuffs/cable")) out.push(`<span class='warning'>${tHe} ${tIs} ${this.handcuffed.iconHtml()} restrained with cable!</span>`);
+      else out.push(`<span class='warning'>${tHe} ${tIs} ${this.handcuffed.iconHtml()} handcuffed!</span>`);
+    }
+    // belt
+    if (this.slots.belt) out.push(`${tHe} ${tHas} ${ex(this.slots.belt)} about ${tHis_} waist.`);
+    // shoes
+    if (this.slots.shoes && !obscured.includes("shoes")) out.push(`${tHe} ${tIs} wearing ${ex(this.slots.shoes)} on ${tHis_} feet.`);
+    // mask
+    if (wearMask && !obscured.includes("wear_mask")) out.push(`${tHe} ${tHas} ${ex(wearMask)} on ${tHis_} face.`);
+    if (this.slots.neck && !obscured.includes("neck")) out.push(`${tHe} ${tIs} wearing ${ex(this.slots.neck)} around ${tHis_} neck.`);
+    // eyes
+    if (!obscured.includes("glasses")) {
+      if (this.slots.glasses) out.push(`${tHe} ${tHas} ${ex(this.slots.glasses)} covering ${tHis_} eyes.`);
+      else if (this.eyeColor === BLOODCULT_EYE && this.mind?.antagDatums.some((A) => A.isType("/datum/antagonist/cult")) && this.hasTrait(Trait.CultEyes)) {
+        out.push(`<span class='warning'><B>${tHis} eyes are glowing an unnatural red!</B></span>`);
       }
     }
-    for (let h = 0; h < 2; h++) {
-      const i = this.held[h];
-      if (i) lines.push(`${he} ${is} holding ${escapeHtml(i.name)} in ${their} ${h === 0 ? "left" : "right"} hand.`);
+    // ears
+    if (this.slots.ears && !obscured.includes("ears")) out.push(`${tHe} ${tHas} ${ex(this.slots.ears)} on ${tHis_} ears.`);
+    // ID
+    if (this.slots.wear_id) out.push(`${tHe} ${tIs} wearing ${ex(this.slots.wear_id)}.`);
+
+    // Status effects
+    const statusExamines = this.statusEffectExamines();
+    if (statusExamines) out.push(statusExamines);
+
+    // Jitters
+    const jitter = this.jitteriness;
+    if (jitter >= 300) out.push(`<span class='warning'><B>${tHe} ${tIs} convulsing violently!</B></span>`);
+    else if (jitter >= 200) out.push(`<span class='warning'>${tHe} ${tIs} extremely jittery.</span>`);
+    else if (jitter >= 100) out.push(`<span class='warning'>${tHe} ${tIs} twitching ever so slightly.</span>`);
+
+    let appearsDead = false;
+    if (this.stat === Stat.Dead || this.hasTrait(Trait.FakeDeath)) {
+      appearsDead = true;
+      if (this.suiciding) out.push(`<span class='warning'>${tHe} appear${s} to have committed suicide... there is no hope of recovery.</span>`);
+      const hell = { hellbound: false };
+      world.events.emit("hellboundCheck", this, hell);
+      if (hell.hellbound) out.push(`<span class='warning'>${tHis} soul seems to have been ripped out of ${tHis_} body.  Revival is impossible.</span>`);
+      out.push("");
+      if (this.getOrganSlot("brain") && !this.ckey && !ghostOf(this, true)) out.push(`<span class='deadsay'>${tHe} ${tIs} limp and unresponsive; there are no signs of life and ${tHis_} soul has departed...</span>`);
+      else out.push(`<span class='deadsay'>${tHe} ${tIs} limp and unresponsive; there are no signs of life...</span>`);
     }
-    if (this.handcuffed) lines.push(`<span class='warning'>${he} ${is} handcuffed!</span>`);
-    for (const BP of this.bodyparts) for (const I of BP.embeddedObjects) lines.push(`<B>${he} ${has} ${aAn(I.name)} embedded in ${their} ${escapeHtml(BP.name)}!</B>`);
-    if (this.stat === Stat.Dead) {
-      lines.push(`<span class='deadsay'>${he} ${is} limp and unresponsive; there are no signs of life${this.client || !this.ckey ? "" : " and their soul has departed"}...</span>`);
-    } else {
-      if (this.getBruteLoss() >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.getBruteLoss() >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
-      if (this.getFireLoss() >= 25) lines.push(`<span class='warning'>${he} ${is} ${this.getFireLoss() >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
-      if (this.onFire) lines.push(`<span class='warning'>${he} ${is} on fire!</span>`);
-      if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${he} ${is}n't responding to anything around ${plural ? "them" : this.gender === "female" ? "her" : "him"} and seems to be asleep.`);
-      if (!this.client && this.ckey) lines.push(`${he} ${has} a blank, absent-minded stare and appears completely unresponsive to anything. ${he} may snap out of it soon.`);
-      if (this.digitalCamo) lines.push(`<span class='warning'>${he} ${is} moving ${plural ? "their" : this.gender === "female" ? "her" : "his"} body in an unnatural and blatantly inhuman manner.</span>`);
+
+    if (this.getBodypart("head") && !this.getOrganSlot("brain")) out.push(`<span class='deadsay'>It appears that ${tHis_} brain is missing...</span>`);
+
+    let temp = this.getBruteLoss(); // no need to calculate each of these twice
+    const msg: string[] = [];
+    const missing = ["head", "chest", "l_arm", "r_arm", "l_leg", "r_leg"];
+    const disabled: Bodypart[] = [];
+    for (const BP of this.bodyparts) {
+      if (BP.disabled) disabled.push(BP);
+      const i = missing.indexOf(BP.bodyZone);
+      if (i >= 0) missing.splice(i, 1);
+      for (const I of BP.embeddedObjects) msg.push(`<B>${tHe} ${tHas} a ${I.iconHtml()} ${escapeHtml(I.name)} embedded in ${tHis_} ${escapeHtml(BP.name)}!</B>\n`);
     }
-    // blood.dm: pale from blood loss, bandaged, or bleeding
-    if (!this.noBlood()) {
-      if (this.bloodVolume < BLOOD_VOLUME_SAFE) lines.push(`${he} ${has} pale skin.`);
-      if (this.bleedsuppress) lines.push(`${he} ${is} bandaged with something.`);
-      else if (this.bleedRate) lines.push(this.reagents.has("/datum/reagent/toxin/heparin") ? `<b>${he} ${is} bleeding uncontrollably!</b>` : `<b>${he} ${is} bleeding!</b>`);
+    for (const BP of disabled) {
+      // Stamina is disabling the limb
+      const damageText = !(BP.getDamage(false) >= BP.maxDamage) ? "limp and lifeless" : BP.bruteDam >= BP.burnDam ? BP.heavyBruteMsg : BP.heavyBurnMsg;
+      msg.push(`<B>${capitalize(tHis_)} ${escapeHtml(BP.name)} is ${damageText}!</B>\n`);
     }
-    // TRAIT_EMPATH reads people
-    if (this !== user && user instanceof Living && user.hasTrait(Trait.Empath)) {
-      const seem = plural ? "seem" : "seems";
-      if (this.intent !== Intent.Help) lines.push(`${he} ${seem} to be on guard.`);
-      if (this.oxyLoss >= 10) lines.push(`${he} ${seem} winded.`);
-      if (this.toxLoss >= 10) lines.push(`${he} ${seem} sickly.`);
-      if (Human.sanityOf?.(this) !== undefined && Human.sanityOf!(this)! <= 75) {
-        lines.push(`${he} ${seem} distressed.`);
-        world.events.emit("moodEvent", user, "empath", "sad_empath", this);
+    // stores missing limbs
+    let lLimbsMissing = 0;
+    let rLimbsMissing = 0;
+    for (const t of missing) {
+      if (t === "head") {
+        msg.push(`<span class='deadsay'><B>${tHis} ${parseZone(t)} is missing!</B><span class='warning'>\n`);
+        continue;
       }
-      if (this.hasTrait(Trait.Blind)) lines.push(`${he} ${plural ? "appear" : "appears"} to be staring off into space.`);
-      if (this.hasTrait(Trait.Deaf)) lines.push(`${he} ${plural ? "appear" : "appears"} to not be responding to noises.`);
+      if (t === "l_arm" || t === "l_leg") lLimbsMissing++;
+      else if (t === "r_arm" || t === "r_leg") rLimbsMissing++;
+      msg.push(`<B>${capitalize(tHis_)} ${parseZone(t)} is missing!</B>\n`);
     }
-    world.events.emit("examineLiving", this, lines);
-    if (this.quirks.length && (user as any).hasMedHud?.()) lines.push(`<span class='notice'>Medical record: ${escapeHtml(this.quirks.join(", "))}</span>`);
-    return lines;
+    if (lLimbsMissing >= 2 && rLimbsMissing === 0) msg.push(`${tHe} look${s} all right now.\n`);
+    else if (lLimbsMissing === 0 && rLimbsMissing >= 2) msg.push(`${tHe} really keeps to the left.\n`);
+    else if (lLimbsMissing >= 2 && rLimbsMissing >= 2) msg.push(`${tHe} ${pDo(this)}n't seem all there.\n`);
+
+    // fake healthy
+    if (!(user === this && Living.screwyhudOf(this) === "healthy")) {
+      if (temp) {
+        if (temp < 25) msg.push(`${tHe} ${tHas} minor bruising.\n`);
+        else if (temp < 50) msg.push(`${tHe} ${tHas} <b>moderate</b> bruising!\n`);
+        else msg.push(`<B>${tHe} ${tHas} severe bruising!</B>\n`);
+      }
+      temp = this.getFireLoss();
+      if (temp) {
+        if (temp < 25) msg.push(`${tHe} ${tHas} minor burns.\n`);
+        else if (temp < 50) msg.push(`${tHe} ${tHas} <b>moderate</b> burns!\n`);
+        else msg.push(`<B>${tHe} ${tHas} severe burns!</B>\n`);
+      }
+      temp = this.getCloneLoss();
+      if (temp) {
+        if (temp < 25) msg.push(`${tHe} ${tHas} minor cellular damage.\n`);
+        else if (temp < 50) msg.push(`${tHe} ${tHas} <b>moderate</b> cellular damage!\n`);
+        else msg.push(`<b>${tHe} ${tHas} severe cellular damage!</b>\n`);
+      }
+    }
+
+    if (this.fireStacks > 0) msg.push(`${tHe} ${tIs} covered in something flammable.\n`);
+    if (this.fireStacks < 0) msg.push(`${tHe} look${s} a little soaked.\n`);
+
+    const puller = this.pulledBy as Living | null;
+    if (puller && puller.grabState) msg.push(`${tHe} ${tIs} restrained by ${escapeHtml(puller.name)}'s grip.\n`);
+
+    if (this.nutrition < NUTRITION_LEVEL_STARVING - 50) msg.push(`${tHe} ${tIs} severely malnourished.\n`);
+    else if (this.nutrition >= NUTRITION_LEVEL_FAT) {
+      if ((user as Mob & { nutrition?: number }).nutrition! < NUTRITION_LEVEL_STARVING - 50) msg.push(`${tHe} ${tIs} plump and delicious looking - Like a fat little piggy. A tasty piggy.\n`);
+      else msg.push(`${tHe} ${tIs} quite chubby.\n`);
+    }
+    if (this.disgust >= DISGUST_LEVEL_DISGUSTED) msg.push(`${tHe} look${s} extremely disgusted.\n`);
+    else if (this.disgust >= DISGUST_LEVEL_VERYGROSS) msg.push(`${tHe} look${s} really grossed out.\n`);
+    else if (this.disgust >= DISGUST_LEVEL_GROSS) msg.push(`${tHe} look${s} a bit grossed out.\n`);
+
+    if (this.bloodVolume < BLOOD_VOLUME_SAFE) msg.push(`${tHe} ${tHas} pale skin.\n`);
+
+    if (this.bleedsuppress) msg.push(`${tHe} ${tIs} bandaged with something.\n`);
+    else if (this.bleedRate) {
+      if (this.reagents.has("/datum/reagent/toxin/heparin", 0, true)) msg.push(`<b>${tHe} ${tIs} bleeding uncontrollably!</b>\n`);
+      else msg.push(`<B>${tHe} ${tIs} bleeding!</B>\n`);
+    }
+
+    if (this.reagents.has("/datum/reagent/teslium", 0, true)) msg.push(`${tHe} ${tIs} emitting a gentle blue glow!\n`);
+
+    const now = Date.now();
+    for (const a of this.stunAbsorption.values()) if (a.endTime > now && a.examine) msg.push(`${tHe} ${tIs}${a.examine}\n`);
+
+    if (!appearsDead) {
+      // Drunkenness; the .01s are used in case drunkenness ends up to be a small decimal
+      const d = this.drunkenness;
+      if (d && !skipface) {
+        if (d > 91) msg.push(`${tHe} ${tIs} a shitfaced, slobbering wreck.\n`);
+        else if (d > 61) msg.push(`${tHe} look${s} like a drunken mess.\n`);
+        else if (d > 51) msg.push(`${tHe} ${tIs} very flushed and ${tHis_} movements jerky, with breath reeking of alcohol.\n`);
+        else if (d > 41) msg.push(`${tHe} ${tIs} quite flushed and ${tHis_} breath smells of alcohol.\n`);
+        else if (d > 21) msg.push(`${tHe} ${tIs} flushed.\n`);
+        else if (d >= 11) msg.push(`${tHe} ${tIs} slightly flushed.\n`);
+      }
+
+      if (this !== user) {
+        if (user instanceof Living && user.hasTrait(Trait.Empath)) {
+          if (this.intent !== Intent.Help) msg.push(`${tHe} seem${s} to be on guard.\n`);
+          if (this.getOxyLoss() >= 10) msg.push(`${tHe} seem${s} winded.\n`);
+          if (this.getToxLoss() >= 10) msg.push(`${tHe} seem${s} sickly.\n`);
+          const sanity = Human.sanityOf?.(this);
+          if (sanity !== undefined && sanity <= SANITY_DISTURBED) {
+            msg.push(`${tHe} seem${s} distressed.\n`);
+            world.events.emit("moodEvent", user, "empath", "sad_empath", this);
+          }
+          if (this.hasTrait(Trait.Blind)) msg.push(`${tHe} appear${s} to be staring off into space.\n`);
+          if (this.hasTrait(Trait.Deaf)) msg.push(`${tHe} appear${s} to not be responding to noises.\n`);
+        }
+        msg.push("</span>");
+        if (user instanceof Living && user.hasTrait(Trait.Spiritual) && this.mind?.isHoly) {
+          msg.push(`${tHe} ${tHas} a holy aura about ${tHim}.\n`);
+          world.events.emit("moodEvent", user, "religious_comfort", "religiously_comforted");
+        }
+      }
+
+      if (this.stat === Stat.Unconscious) msg.push(`${tHe} ${tIs}n't responding to anything around ${tHim} and seem${s} to be asleep.\n`);
+      else {
+        if (this.hasTrait(Trait.Dumb)) msg.push(`${tHe} ${tHas} a stupid expression on ${tHis_} face.\n`);
+        if (this.inCritical()) msg.push(`${tHe} ${tIs} barely conscious.\n`);
+      }
+      if (this.getOrganSlot("brain")) {
+        if (!this.ckey) msg.push(`<span class='deadsay'>${tHe} ${tIs} totally catatonic. The stresses of life in deep-space must have been too much for ${tHim}. Any recovery is unlikely.</span>\n`);
+        else if (!this.client) msg.push(`${tHe} ${tHas} a blank, absent-minded stare and appears completely unresponsive to anything. ${tHe} may snap out of it soon.\n`);
+      }
+      if (this.digitalCamo) msg.push(`${tHe} ${tIs} moving ${tHis_} body in an unnatural and blatantly inhuman manner.\n`);
+    }
+
+    if (msg.length) out.push(`<span class='warning'>${msg.join("")}</span>`);
+
+    const traitExam = this.commonTraitExamine();
+    if (traitExam !== null) out.push(traitExam);
+
+    // The HUD's rank, photos, implants, statuses and security record links (mobs/human_hud.ts)
+    world.events.emit("humanExamineHud", this, user, out, this.getTraitString());
+    out.push("*---------*</span>");
+    return out;
+  }
+
+  /** status_effect_examines(): each status effect's examine text, SUBJECTPRONOUN made the right pronoun */
+  statusEffectExamines(pronounReplacement = pThey(this, true)): string | null {
+    const texts: string[] = [];
+    world.events.emit("statusEffectExamineTexts", this, texts);
+    const dat: string[] = [];
+    for (const t of texts) {
+      // To make sure something become "They are" or "She is", not "They are" and "She are"
+      const newText = t.replaceAll("SUBJECTPRONOUN", pronounReplacement).replaceAll(`${pronounReplacement} is`, `${pronounReplacement} ${pAre(this)}`);
+      dat.push(`${newText}\n`);
+    }
+    return dat.length ? dat.join("") : null;
+  }
+
+  /** common_trait_examine() */
+  commonTraitExamine(): string | null {
+    if (this.hasTrait(Trait.Dissected)) return "<span class='notice'>This body has been dissected and analyzed. It is no longer worth experimenting on.</span><br>";
+    return null;
+  }
+
+  /** get_trait_string(): the quirks by name, or "None" */
+  getTraitString(): string {
+    return this.quirks.length ? this.quirks.join(", ") : "None";
   }
 
   // ---- hud ----
@@ -3306,6 +3504,7 @@ const NUTRITION_LEVEL_WELL_FED = 450;
 const NUTRITION_LEVEL_FED = 350;
 const NUTRITION_LEVEL_HUNGRY = 250;
 const NUTRITION_LEVEL_STARVING = 150;
+const NUTRITION_LEVEL_FAT = 600;
 export const BLOOD_VOLUME_NORMAL = 560;
 export const BLOOD_VOLUME_SAFE = 475;
 export const BLOOD_VOLUME_OKAY = 336;

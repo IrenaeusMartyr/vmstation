@@ -330,7 +330,7 @@ export class CardSlot extends Hardware {
   override deviceType = MC_CARD;
   storedCard: Card | null = null;
   storedCard2: Card | null = null;
-  getAccess() {
+  override getAccess() {
     return [...new Set([...(this.storedCard?.access ?? []), ...(this.storedCard2?.access ?? [])])];
   }
   getId() {

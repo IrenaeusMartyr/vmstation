@@ -1571,11 +1571,7 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
   target.toChat("<span class='boldnotice'>You feel that your soul has returned to its rightful owner, Nanotrasen.</span>");
   returnSoul(target);
 });
-// The damned can't be brought back, and it shows
-world.events.on("examineLiving", (m: Living, lines: string[]) => {
-  if (m.stat === Stat.Dead && isHellbound(m)) lines.push("<span class='warning'>The soul seems to have been ripped out of this body.  Revival is impossible.</span>");
-});
-// The defibrillator asks (medical/defib.ts)
+// The defibrillator and the human's examine ask (medical/defib.ts, mobs/human.ts)
 world.events.on("hellboundCheck", (m: Mob, out: { hellbound: boolean }) => {
   if (isHellbound(m)) out.hellbound = true;
 });

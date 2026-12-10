@@ -184,6 +184,10 @@ export class IdCard extends Item {
   getId() {
     return this;
   }
+  /** GetAccess() */
+  override getAccess(): number[] {
+    return this.access;
+  }
   updateLabel() {
     this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
   }

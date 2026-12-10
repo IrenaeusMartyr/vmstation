@@ -181,7 +181,7 @@ export class Pda extends Item implements UIHost {
   }
 
   /** GetAccess() */
-  getAccess(): number[] {
+  override getAccess(): number[] {
     return this.idCard ? [...this.idCard.access] : [];
   }
 

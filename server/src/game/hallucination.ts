@@ -128,6 +128,7 @@ export function setScrewyhud(m: Living, kind: HalState["screwyhud"]) {
   stateOf(m).screwyhud = kind;
   m.updateHud();
 }
+Living.screwyhudOf = (m) => states.get(m)?.screwyhud ?? "";
 // The health doll lies too
 const baseHealthHud = Living.prototype.healthHud;
 Living.prototype.healthHud = function (this: Living) {

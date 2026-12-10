@@ -67,7 +67,7 @@ export class Wallet extends Storage {
   }
 
   /** GetAccess(): every card's, or none */
-  getAccess(): number[] {
+  override getAccess(): number[] {
     return this.combinedAccess.length ? this.combinedAccess : [];
   }
 

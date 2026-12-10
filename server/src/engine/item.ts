@@ -426,6 +426,11 @@ export class Item extends Obj {
     return 0;
   }
 
+  /** GetAccess(): an ordinary item opens nothing */
+  getAccess(): number[] {
+    return [];
+  }
+
   /** canStrip(): it comes off someone unless it's stuck on */
   canStrip(_stripper: Mob, _owner: Mob): boolean {
     return !(this.itemFlags & NODROP);

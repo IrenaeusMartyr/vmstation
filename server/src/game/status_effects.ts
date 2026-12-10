@@ -145,9 +145,9 @@ class StatusSubsystem extends Subsystem {
 }
 Master.add(new StatusSubsystem());
 
-// examine text ("SUBJECTPRONOUN seems slow and unfocused.")
-world.events.on("examineLiving", (m: Living, lines: string[]) => {
-  for (const s of statusEffects(m)) if (s.examineText) lines.push(s.examineText.replace("SUBJECTPRONOUN", m instanceof Human ? (m.gender === "female" ? "She" : m.gender === "male" ? "He" : "They") : "It"));
+// status_effect_examines() reads each effect's examine_text ("SUBJECTPRONOUN seems slow and unfocused.")
+world.events.on("statusEffectExamineTexts", (m: Living, texts: string[]) => {
+  for (const s of statusEffects(m)) if (s.examineText) texts.push(s.examineText);
 });
 
 // ---- strandling (debuffs.dm): the durathread golem's strand around the neck, choking until it's taken off ----
