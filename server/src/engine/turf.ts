@@ -17,6 +17,9 @@ function initialBaseturf(type: string): string {
   return type;
 }
 
+/** GLOB.blacklisted_automated_baseturfs: never put in baseturfs except at initialisation or explicitly */
+const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
+
 export class Turf extends Atom {
   /** turf/attack_hand(): drags whatever the user is pulling onto this tile */
   override attackHand(user: Mob): boolean {
@@ -239,11 +242,37 @@ export class Turf extends Atom {
     return this.changeTurf(base, undefined, flags, base);
   }
 
-  /** PlaceOnTop(): build a turf on top of this one, which becomes part of its baseturfs */
-  placeOnTop(fakeTurfType: string, flags = 0): Turf {
-    const stack = Array.isArray(this.baseturfs) ? [...this.baseturfs] : [this.baseturfs];
-    stack.push(this.type);
-    return this.changeTurf(fakeTurfType, undefined, flags, stack);
+  /**
+   * PlaceOnTop(): build on top of this turf, which goes into the baseturfs underneath (a closed turf doesn't). Given
+   * baseturfs, the last becomes the turf and the rest go under it; given a fake turf type, that's the turf, with the
+   * new baseturfs (or, without any, its own as at roundstart) on top of the old. The area can change the arguments
+   */
+  placeOnTop(newBaseturfs: string | string[] | null, fakeTurfType: string | null = null, flags = 0): Turf {
+    const nb = newBaseturfs === null ? null : Array.isArray(newBaseturfs) ? [...newBaseturfs] : [newBaseturfs];
+    // A hook so areas can modify the incoming args
+    flags = this.area.placeOnTopReact(nb, fakeTurfType, flags);
+    const closed = this.isType("/turf/closed");
+    const base = Array.isArray(this.baseturfs) ? [...this.baseturfs] : [this.baseturfs];
+    if (fakeTurfType) {
+      if (!nb) {
+        // No baseturfs list, so one from the turf type
+        if (!closed) base.push(this.type);
+        const newT = this.changeTurf(fakeTurfType, undefined, flags);
+        newT.assembleBaseturfs(initial<string | string[]>(fakeTurfType, "baseturfs"));
+        const own = (Array.isArray(newT.baseturfs) ? newT.baseturfs : [newT.baseturfs]).filter((t) => !BLACKLISTED_AUTOMATED_BASETURFS.some((b) => t === b || t.startsWith(`${b}/`)));
+        // The old baseturfs are put underneath
+        newT.baseturfs = [...base, ...own];
+        return newT;
+      }
+      if (!closed) base.push(this.type);
+      base.push(...nb);
+      return this.changeTurf(fakeTurfType, undefined, flags, base);
+    }
+    if (!closed) base.push(this.type);
+    const changeType = nb?.pop() ?? null;
+    if (nb?.length) base.push(...nb);
+    if (!changeType) return this;
+    return this.changeTurf(changeType, undefined, flags, base);
   }
 
   /** ReplaceWithLattice(): scrape a layer away and leave a lattice */

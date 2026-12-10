@@ -10,7 +10,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e, HOLOGRAM_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Area } from "../../engine/area";
+import { Area, type PowerChannel, type StaticPowerChannel, type UsageChannel } from "../../engine/area";
 import { Mob } from "../../engine/mob";
 import { Item, type AttackType } from "../../engine/item";
 import { Movable, type ThrownThing } from "../../engine/movable";
@@ -142,13 +142,13 @@ export class HolodeckComputer extends Computer implements UIHost {
       this.qdel();
       return;
     }
-    (this.linked as Area & { linkedComputer?: HolodeckComputer }).linkedComputer = this;
+    if (this.linked instanceof HolodeckArea) this.linked.linked = this;
     this.generateProgramList();
     this.loadProgram(this.offlineProgram, false, false);
   }
   override destroy() {
     this.emergencyShutdown();
-    if (this.linked) (this.linked as Area & { linkedComputer?: HolodeckComputer | null }).linkedComputer = null;
+    if (this.linked instanceof HolodeckArea) this.linked.linked = null;
     super.destroy();
   }
   override powerChange() {
@@ -501,7 +501,39 @@ export class HoloConveyor extends Conveyor {
   }
 }
 
+/** /area/holodeck: runs off the power of the holodeck computer's area. The computer refuses to sit in a holodeck,
+ * so this can't loop */
+export class HolodeckArea extends Area {
+  override type = "/area/holodeck";
+  linked: HolodeckComputer | null = null;
+
+  private linkedArea(): Area | null {
+    const A = this.linked?.getTurf()?.area ?? null;
+    if (A instanceof HolodeckArea) throw new Error("holodeck area powered from a holodeck");
+    return A;
+  }
+  override powered(chan: PowerChannel): boolean {
+    if (!this.requiresPower) return true;
+    if (this.alwaysUnpowered) return false;
+    if (!this.linked) return false;
+    return this.linkedArea()?.powered(chan) ?? false;
+  }
+  override usage(chan: UsageChannel): number {
+    if (!this.linked) return 0;
+    return this.linkedArea()?.usage(chan) ?? 0;
+  }
+  override addStaticPower(value: number, chan: StaticPowerChannel) {
+    if (!this.linked) return;
+    this.linkedArea()?.addStaticPower(value, chan);
+  }
+  override usePower(amount: number, chan: PowerChannel) {
+    if (!this.linked) return;
+    this.linkedArea()?.usePower(amount, chan);
+  }
+}
+
 registerType("/obj/machinery/computer/holodeck", HolodeckComputer);
+registerType("/area/holodeck", HolodeckArea);
 registerType("/obj/effect/holodeck_effect", HolodeckEffect);
 registerType("/obj/effect/holodeck_effect/cards", HolodeckCards);
 registerType("/obj/effect/holodeck_effect/sparks", HolodeckSparks);

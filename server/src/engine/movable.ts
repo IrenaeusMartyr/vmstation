@@ -435,10 +435,15 @@ export class Movable extends Atom {
     if (!glide) this.glideMs = 0;
     this.lastMoveTime = Date.now();
     this.moveVersion++;
+    // area/Exited() and area/Entered(), when the turf moved onto is in another area
+    const oldArea = old?.isTurf() ? old.area : null;
+    const newArea = dest?.isTurf() ? dest.area : null;
     if (old) {
       old.exited(this, dest);
       if (old.isTurf()) for (const c of [...old.contents]) c.uncrossed(this);
     }
+    if (oldArea && oldArea !== newArea) oldArea.exited(this, dest);
+    if (newArea && newArea !== oldArea) newArea.entered(this, old);
     if (dest) {
       dest.entered(this, old);
       // COMSIG_ATOM_ENTERED

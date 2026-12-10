@@ -6,7 +6,7 @@ import { globalProc } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Area } from "../../engine/area";
+import { Area } from "../../engine/area";
 import { Intent } from "../../engine/mob";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -38,7 +38,7 @@ const areaProcessors = new Map<Area, { process(): void; readonly destroyed: bool
 
 /** ModifyFiredoors(): open or shut every firelock touching the area. Never opens one next to another burning area */
 export function modifyFiredoors(area: FireArea, opening: boolean) {
-  if (!area.firedoors?.size) return;
+  if (!area.firedoors) return;
   area.firedoorsLastClosedOn = world.time;
   for (const d of [...area.firedoors]) {
     if (d.destroyed) continue;
@@ -67,7 +67,7 @@ export function firealert(area: FireArea, source: unknown) {
     modifyFiredoors(area, false);
     for (const f of area.firealarms ?? []) f.updateIcon();
   }
-  world.events.emit("alarmTriggered", "Fire", area, source);
+  world.events.emit("alarmTriggered", "Fire", area, source, area.cameras);
   // START_PROCESSING(SSobj, src)
   let processor = areaProcessors.get(area);
   if (!processor) {
@@ -97,8 +97,12 @@ export function burglarAlert(area: FireArea, trigger: unknown) {
       if (d.density) (d as Door & { bolt?(): void }).bolt?.();
     });
   }
-  world.events.emit("alarmTriggered", "Burglar", area, trigger);
-  globalProc.addTimer(() => world.events.emit("alarmCancelled", "Burglar", area, trigger), 600);
+  // Silicons only; each cancels its own a minute later
+  for (const S of [...world.mobs]) {
+    if (!S.isType("/mob/living/silicon")) continue;
+    const silicon = S as typeof S & { triggerAlarm(c: string, A: Area, O: unknown, src: unknown): boolean; cancelAlarm(c: string, A: Area, src: unknown): boolean };
+    if (silicon.triggerAlarm("Burglar", area, area.cameras, trigger)) globalProc.addTimer(() => silicon.cancelAlarm("Burglar", area, trigger), 600);
+  }
 }
 
 /** firereset(): the alarm is cleared; the firelocks open again unless a neighbour is still burning */

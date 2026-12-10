@@ -49,9 +49,10 @@ export function enteredArea(m: Living, oldLoc: Atom | null) {
   startShipHum(p);
   const sounds = area.ambientsounds;
   if (!sounds?.length || !prob(35)) return;
-  if ((playedUntil.get(p) ?? 0) > Date.now()) return;
+  // client.played, reset by a timer a minute later
+  if ((playedUntil.get(p) ?? 0) > world.time) return;
   p.sendSound({ file: strip(pick(sounds)), volume: 25, channel: "ambience" });
-  playedUntil.set(p, Date.now() + 60_000);
+  playedUntil.set(p, world.time + 600);
 }
 
 /** The ship hum, if this client isn't hearing it yet (client.ambience_playing) */

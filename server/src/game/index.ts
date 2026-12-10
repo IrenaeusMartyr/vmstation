@@ -9,7 +9,7 @@ import { Datum } from "../engine/datum";
 import { Atom } from "../engine/atom";
 import { Movable } from "../engine/movable";
 import { Obj } from "../engine/obj";
-import { Area } from "../engine/area";
+import { Area, ShuttleArea, SpaceArea } from "../engine/area";
 import { Mob } from "../engine/mob";
 import { settings } from "../config";
 import { info, warn, log, LogCategory } from "../log";
@@ -561,6 +561,8 @@ registerType("/atom", Atom);
 registerType("/atom/movable", Movable);
 registerType("/obj", Obj);
 registerType("/area", Area);
+registerType("/area/space", SpaceArea);
+registerType("/area/shuttle", ShuttleArea);
 registerType("/mob", Mob);
 
 const MAPS: Record<string, string> = {

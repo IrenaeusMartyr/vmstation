@@ -71,6 +71,26 @@ export class Area extends Atom {
   /** Lights switch state, flipped by light switches */
   lightswitch = true;
 
+  /** cameras: the cameras placed in here, passed along with its alarms */
+  readonly cameras = new Set<Atom>();
+  /** map_name: the name the map gave it, kept if the blueprints rename it */
+  mapName = "";
+
+  /** Initialize(): an area that needs no power has every channel on */
+  override initialize() {
+    super.initialize();
+    this.mapName = this.name;
+    if (!this.requiresPower) {
+      this.powerLight = true;
+      this.powerEquip = true;
+      this.powerEnviron = true;
+    }
+  }
+  /** LateInitialize(): every machine set to the area's power */
+  lateInitialize() {
+    this.powerChange();
+  }
+
   /** powered(): whether the area has power on a channel (or doesn't need it) */
   powered(chan: PowerChannel): boolean {
     if (!this.requiresPower) return true;
@@ -122,23 +142,48 @@ export class Area extends Atom {
     this.poweralm = state;
     if (!source) return;
     if (state) world.events.emit("alarmCancelled", "Power", this, source);
-    else world.events.emit("alarmTriggered", "Power", this, source);
+    else world.events.emit("alarmTriggered", "Power", this, source, this.cameras);
   }
 
   /** atmosalert(): set the atmos danger level; true if it changed */
   atmosalert(dangerLevel: number, source: Atom | null): boolean {
     if (dangerLevel === this.atmosalm) return false;
     // Silicons, alert consoles and alarm monitor programs get an Atmosphere alarm at danger level 2
-    if (dangerLevel === 2) world.events.emit("alarmTriggered", "Atmosphere", this, source);
+    if (dangerLevel === 2) world.events.emit("alarmTriggered", "Atmosphere", this, source, this.cameras);
     else if (this.atmosalm === 2) world.events.emit("alarmCancelled", "Atmosphere", this, source);
     this.atmosalm = dangerLevel;
     this.atmosAlarm = dangerLevel === 2;
     return true;
   }
 
+  /** PlaceOnTopReact(): a hook so areas can modify a turf's PlaceOnTop arguments; returns the flags */
+  placeOnTopReact(_newBaseturfs: string[] | null, _fakeTurfType: string | null, flags: number): number {
+    return flags;
+  }
+
   /** The apc toggled something. Tell all the machines in here */
   powerChange() {
     for (const t of this.turfs) for (const c of t.contents) (c as any).powerChange?.();
+  }
+}
+
+/** /area/space: never powered */
+export class SpaceArea extends Area {
+  override type = "/area/space";
+  override powered(_chan: PowerChannel): boolean {
+    return false;
+  }
+}
+
+/** /area/shuttle: plating built on a shuttle gets a skipover under it, so the shuttle can take it when it leaves */
+export class ShuttleArea extends Area {
+  override type = "/area/shuttle";
+  override placeOnTopReact(newBaseturfs: string[] | null, fakeTurfType: string | null, flags: number): number {
+    flags = super.placeOnTopReact(newBaseturfs, fakeTurfType, flags);
+    // More complicated larger changes indicate this isn't a player
+    if ((newBaseturfs?.length ?? 0) > 1 || fakeTurfType) return flags;
+    if (newBaseturfs?.[0]?.startsWith("/turf/open/floor/plating")) newBaseturfs.unshift("/turf/baseturf_skipover/shuttle");
+    return flags;
   }
 }
 
@@ -157,13 +202,23 @@ export function theStationAreas(): Set<string> {
   return out;
 }
 
-/** GLOB.teleportlocs: every station area that isn't a shuttle or protected from teleports, by name */
+/** sorttext(): case-insensitive text order */
+const sortText = (a: string, b: string) => {
+  const A = a.toLowerCase(), B = b.toLowerCase();
+  return A < B ? -1 : A > B ? 1 : 0;
+};
+
+/** GLOB.teleportlocs (process_teleport_locs()): from the areas sorted by name, the first of each name that isn't a
+ * shuttle or protected from teleports and whose first turf is on a station level; sorted by cmp_text_dsc, Z to A */
 export function teleportLocs(): Map<string, Area> {
   const out = new Map<string, Area>();
   const stationZ = new Set(world.levelsWithTrait("station").map((l) => l.z));
-  for (const A of world.areas.values()) {
-    if (A.isType("/area/shuttle") || A.noteleport || !A.turfs.length || !stationZ.has(A.turfs[0].z)) continue;
-    if (!out.has(A.name)) out.set(A.name, A);
+  const sortedAreas = [...world.areas.values()].sort((a, b) => sortText(a.name, b.name));
+  for (const A of sortedAreas) {
+    if (A.isType("/area/shuttle") || A.noteleport) continue;
+    if (out.has(A.name)) continue;
+    if (!A.turfs.length) continue;
+    if (stationZ.has(A.turfs[0].z)) out.set(A.name, A);
   }
-  return new Map([...out].sort((a, b) => a[0].localeCompare(b[0])));
+  return new Map([...out].sort((a, b) => sortText(b[0], a[0])));
 }

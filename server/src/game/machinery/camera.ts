@@ -7,8 +7,9 @@
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
-import type { Area } from "../../engine/area";
-import { escapeHtml } from "../../engine/atom";
+import { Area } from "../../engine/area";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
 import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -63,7 +64,7 @@ export class Camera extends Machinery {
   // motion.dm
   localMotionTargets = new Set<Mob>();
   detectTime = 0;
-  areaMotion: (Area & { motionTargets: Set<Mob>; motioncameras: Set<Camera> }) | null = null;
+  areaMotion: AIMonitoredArea | null = null;
   /** Don't forget, there's another 3 seconds in queueAlarm() */
   alarmDelay = 30;
   /** How far the proximity monitor reaches */
@@ -630,11 +631,8 @@ function inRange(a: { getTurf(): Turf | null }, b: { getTurf(): Turf | null }, r
 }
 
 /** area.cameras */
-const camerasByArea = new WeakMap<Area, Set<Camera>>();
 export function areaCameras(A: Area) {
-  let s = camerasByArea.get(A);
-  if (!s) camerasByArea.set(A, (s = new Set()));
-  return s;
+  return A.cameras as Set<Camera>;
 }
 
 /** The proximity monitors of the motion cameras */
@@ -668,4 +666,44 @@ export function nearRangeCamera(M: Mob): Camera | null {
   return null;
 }
 
+/** /area/ai_monitored: motion cameras in here share one list of targets, fed as mobs come and go. The area takes
+ * its cameras as it initialises on the map, which is before the cameras have initialised and been made motion-sensitive */
+export class AIMonitoredArea extends Area {
+  override type = "/area/ai_monitored";
+  readonly motioncameras = new Set<Camera>();
+  readonly motionTargets = new Set<Mob>();
+
+  override initialize() {
+    super.initialize();
+    if (!world.mapload) return;
+    for (const T of this.turfs) {
+      for (const M of T.contents) {
+        if (!(M instanceof Camera) || !M.isMotion()) continue;
+        this.motioncameras.add(M);
+        M.areaMotion = this;
+      }
+    }
+  }
+
+  /** Entered(): only one camera needs to know */
+  override entered(O: Movable, oldLoc: Atom | null) {
+    super.entered(O, oldLoc);
+    if (!O.isType("/mob")) return;
+    for (const cam of this.motioncameras) {
+      cam.newTarget(O as Mob);
+      return;
+    }
+  }
+  /** Exited() */
+  override exited(O: Movable, newLoc: Atom | null) {
+    super.exited(O, newLoc);
+    if (!O.isType("/mob")) return;
+    for (const cam of this.motioncameras) {
+      cam.lostTarget(O as Mob);
+      return;
+    }
+  }
+}
+
 registerType("/obj/machinery/camera", Camera);
+registerType("/area/ai_monitored", AIMonitoredArea);

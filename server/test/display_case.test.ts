@@ -28,7 +28,8 @@ test("display cases", async () => {
   assert.ok(cap.objIntegrity < cap.maxIntegrity, "kicked");
   // breaking it sets off the alarm
   let alarm = "";
-  world.events.on("alarmTriggered", (kind: string) => (alarm = kind));
+  const borg = world.spawn<any>("/mob/living/silicon/robot", spots[1]);
+  borg.triggerAlarm = (kind: string) => ((alarm = kind), true);
   cap.takeDamage((cap.objIntegrity - 30) / 0.7);
   assert.ok(cap.broken && !cap.density, "smashed");
   assert.equal(alarm, "Burglar");
