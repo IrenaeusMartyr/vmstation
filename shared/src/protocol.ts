@@ -98,7 +98,8 @@ export interface FramePacket {
   camStatic?: { x0: number; y0: number; w: number; h: number; mask: string; alpha: number } | null;
   /** DATA_HUD_AI_DETECT: the blocks of turfs AI eyes are looking at, tinted in each eye's colour, or null for none */
   aiDetect?: { x0: number; y0: number; x1: number; y1: number; color: string }[] | null;
-  eye?: { x: number; y: number; z: number; follow?: number };
+  /** Where the view is centred; px/py are client.pixel_x/pixel_y, the camera pushed off it in pixels */
+  eye?: { x: number; y: number; z: number; follow?: number; px?: number; py?: number };
   /** lighting_alpha: how dark the dark is for this viewer, 255 normal, lower for night vision */
   lightingAlpha?: number;
   /** The view size changed (a ghost's View Range): tiles wide and high */
@@ -357,6 +358,10 @@ export const S2C = {
   windowFlash: "window:flash",
   /** fit_viewport(): fit the map pane's width to the view */
   fitViewport: "viewport:fit",
+  /** winget(client, "input", "text"): ask for the input bar's text ({ id }), answered with C2S.inputText */
+  inputGet: "input:get",
+  /** winset(client, "input", "text=..."): set the input bar's text ({ text }) */
+  inputSet: "input:set",
 } as const;
 
 /** clientfps, ambientocclusion, auto_fit_viewport and the UI style's icon */
@@ -381,6 +386,8 @@ export const C2S = {
   typing: "typing",
   /** keyDown/keyUp: a key pressed or released, by its BYOND name ({ key, down }) */
   key: "key",
+  /** The input bar's text, as BYOND's input box would read ('Say "hello'), for S2C.inputGet ({ id, text }) */
+  inputText: "input:text",
 } as const;
 
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */

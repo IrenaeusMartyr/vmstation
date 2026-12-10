@@ -8,7 +8,8 @@
 import { addJousting, getJousting } from "../components/jousting";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item, type AttackType } from "../../engine/item";
-import { Intent, type Mob } from "../../engine/mob";
+import { Intent, Mob } from "../../engine/mob";
+import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
@@ -319,6 +320,82 @@ export class GreyTide extends Spear {
   }
 }
 
+// ---- binoculars ----
+
+/** world.view, and CONFIG default_view (15x15) as a half-width */
+const WORLD_VIEW = 7;
+/** world.icon_size */
+const ICON_SIZE = 32;
+
+/** /obj/item/twohanded/binoculars: held up to the eyes (wielded) the view widens and looks ten tiles the way you face,
+ *  until you move */
+export class Binoculars extends TwoHanded {
+  override type = "/obj/item/twohanded/binoculars";
+  listeningTo: Mob | null = null;
+  zoomOutAmt = 6;
+  zoomAmt = 10;
+
+  override destroy() {
+    this.listeningTo = null;
+    super.destroy();
+  }
+
+  override wield(user: Mob) {
+    super.wield(user);
+    if (!this.wielded) return;
+    // RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(unwield))
+    this.listeningTo = user;
+    user.visibleMessage(`${e(user.name)} holds ${e(this.name)} up to ${pTheir(user)} eyes.`, `You hold ${e(this.name)} up to your eyes.`);
+    this.itemState = "binoculars_wielded";
+    // regenerate_icons()
+    user.updateIcon();
+    const C = user.client;
+    if (!C) return;
+    let x = 0;
+    let y = 0;
+    switch (user.dir) {
+      case NORTH:
+        y = this.zoomAmt;
+        break;
+      case EAST:
+        x = this.zoomAmt;
+        break;
+      case SOUTH:
+        y = -this.zoomAmt;
+        break;
+      case WEST:
+        x = -this.zoomAmt;
+        break;
+    }
+    C.setViewRange(WORLD_VIEW + this.zoomOutAmt);
+    C.pixelX = ICON_SIZE * x;
+    C.pixelY = ICON_SIZE * y;
+  }
+
+  override unwield(user: Mob | null, showMessage = true) {
+    super.unwield(user, showMessage);
+    // UnregisterSignal(listeningTo, COMSIG_MOVABLE_MOVED)
+    this.listeningTo = null;
+    if (!user) return;
+    user.visibleMessage(`${e(user.name)} lowers ${e(this.name)}.`, `You lower ${e(this.name)}.`);
+    this.itemState = "binoculars";
+    // regenerate_icons()
+    user.updateIcon();
+    if (user.client) {
+      // regenerate_icons()
+    user.updateIcon();
+      const C = user.client;
+      C.setViewRange(WORLD_VIEW);
+      C.pixelX = 0;
+      C.pixelY = 0;
+    }
+  }
+}
+world.events.on("movableMoved", (AM: Atom) => {
+  if (!(AM instanceof Mob)) return;
+  for (const B of AM.held) if (B instanceof Binoculars && B.listeningTo === AM) B.unwield(AM);
+});
+
 // ---- pitchforks ----
 
 /** /obj/item/twohanded/pitchfork/demonic: it burns anyone with a soul who isn't a devil */
@@ -445,6 +522,7 @@ registerType("/obj/item/twohanded/dualsaber/toy", ToyDualSaber);
 registerType("/obj/item/twohanded/spear", Spear);
 registerType("/obj/item/twohanded/spear/explosive", ExplosiveSpear);
 registerType("/obj/item/twohanded/spear/grey_tide", GreyTide);
+registerType("/obj/item/twohanded/binoculars", Binoculars);
 registerType("/obj/item/twohanded/pitchfork/demonic", DemonicPitchfork);
 registerType("/obj/item/twohanded/pitchfork/demonic/ascended", AscendedPitchfork);
 registerType("/obj/item/twohanded/vibro_weapon", VibroWeapon);

@@ -72,4 +72,26 @@ test("service items and misc tools", async () => {
   assert.ok(door.locked, "bolted by remote");
   remote.afterAttack(door);
   assert.ok(!door.locked, "unbolted by remote");
+
+  // Binoculars: wielded, the view widens and is pushed ten tiles the way you face; a step lowers them
+  const watcher = human(20, 20);
+  const view: { range: number } = { range: 7 };
+  // a stand-in client: what the binoculars set, and nothing for the rest
+  const fake: any = { setViewRange: (n: number) => (view.range = n), pixelX: 0, pixelY: 0 };
+  watcher.client = new Proxy(fake, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  watcher.dir = 4;
+  const bino = world.spawn<any>("/obj/item/twohanded/binoculars", at(20, 20));
+  watcher.putInHand(bino, watcher.activeHand);
+  bino.attackSelf(watcher);
+  assert.ok(bino.wielded, "held up");
+  assert.equal(view.range, 13);
+  assert.equal(watcher.client.pixelX, 320);
+  assert.equal(watcher.client.pixelY, 0);
+  assert.equal(bino.itemState, "binoculars_wielded");
+  assert.ok(chat.some((m) => m.includes("You hold binoculars (Wielded) up to your eyes.")), chat.slice(-3).join("|"));
+  watcher.step(1);
+  assert.ok(!bino.wielded, "lowered on moving");
+  assert.equal(view.range, 7);
+  assert.equal(watcher.client.pixelX, 0);
+  assert.equal(bino.itemState, "binoculars");
 });

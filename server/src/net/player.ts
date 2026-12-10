@@ -413,6 +413,9 @@ export class Player {
   setViewRange(half: number) {
     this.viewRange = half;
   }
+  /** client.pixel_x / pixel_y: the camera pushed off the eye, in pixels (binoculars) */
+  pixelX = 0;
+  pixelY = 0;
   private chatQueue: ChatMessage[] = [];
   private hudDirty = true;
   private lastStat = "";
@@ -460,6 +463,30 @@ export class Player {
 
   sendProgress(target: number, ms: number) {
     this.send(S2C.fx, { kind: "flick", target, state: "progress", duration: ms });
+  }
+
+  private inputRequests = new Map<number, (text: string | null) => void>();
+  private nextInputRequest = 1;
+  /** winget(client, "input", "text"): the input bar's text, as BYOND's input box reads; null if they don't answer */
+  wingetInputText(): Promise<string | null> {
+    const id = this.nextInputRequest++;
+    return new Promise((resolve) => {
+      this.inputRequests.set(id, resolve);
+      this.send(S2C.inputGet, { id });
+      // a client that never answers (gone, or an old build) reads as an empty box
+      setTimeout(() => this.answerInputText(id, null), 2000);
+    });
+  }
+  /** C2S.inputText */
+  answerInputText(id: number, text: string | null) {
+    const r = this.inputRequests.get(id);
+    if (!r) return;
+    this.inputRequests.delete(id);
+    r(text);
+  }
+  /** winset(client, "input", "text=..."): set the input bar's text */
+  winsetInputText(text: string) {
+    this.send(S2C.inputSet, { text });
   }
 
   /** window_flash(): flash the window to get their attention, if their preferences let it (or regardless) */
@@ -666,10 +693,10 @@ export class Player {
         this.lastMaskKey = maskKey;
         frame.visible = { x0, y0: yTop, w, h: w, mask: maskStr };
       }
-      const eyeKey = `${eye.x},${eye.y},${eye.z},${mob.eye?.id ?? mob.id}`;
+      const eyeKey = `${eye.x},${eye.y},${eye.z},${mob.eye?.id ?? mob.id},${this.pixelX},${this.pixelY}`;
       if (eyeKey !== this.lastEye) {
         this.lastEye = eyeKey;
-        frame.eye = { x: eye.x, y: eye.y, z: eye.z, follow: (mob.eye ?? mob).isTurf() ? undefined : (mob.eye ?? mob).id };
+        frame.eye = { x: eye.x, y: eye.y, z: eye.z, follow: (mob.eye ?? mob).isTurf() ? undefined : (mob.eye ?? mob).id, px: this.pixelX || undefined, py: this.pixelY || undefined };
       }
       if (mob.lightingAlpha !== this.lastLightingAlpha) {
         this.lastLightingAlpha = mob.lightingAlpha;

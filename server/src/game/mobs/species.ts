@@ -1075,9 +1075,9 @@ export class Species {
       // 50 total damage = 40 base stun + 40 stun modifier = 80 stun duration, which is the old base duration
       const knockdownDuration = 40 + (target.getStaminaLoss() + target.getBruteLoss() * 0.5) * 0.8;
       applyEffectKnockdown(target, knockdownDuration, armorBlock);
-      world.events.emit("forcesay", target, HIT_APPENDS);
+      void target.forcesay(HIT_APPENDS);
       logCombat(user, target, "got a stun punch with their previous punch");
-    } else if (target.lying) world.events.emit("forcesay", target, HIT_APPENDS);
+    } else if (target.lying) void target.forcesay(HIT_APPENDS);
     return true;
   }
 
@@ -1252,7 +1252,7 @@ export class Species {
           this.bluntChestTrauma(I, H, armorBlock, bloody);
           break;
       }
-      if (Iforce > 10 || (Iforce >= 5 && prob(33))) world.events.emit("forcesay", H, HIT_APPENDS);
+      if (Iforce > 10 || (Iforce >= 5 && prob(33))) void H.forcesay(HIT_APPENDS);
     }
     return true;
   }

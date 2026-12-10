@@ -305,38 +305,7 @@ function viewTurfs(user: Mob): Turf[] {
   return [...world.turfsInRange(T, 7)].filter((t) => world.lineOfSight(T, t));
 }
 
-export class Recycler extends Machinery {
-  override type = "/obj/machinery/recycler";
-  override emagAct(user: Mob | null) {
-    if (this.emagged) return false;
-    this.emagged = true;
-    user?.toChat("<span class='warning'>You silently disable the recycler's safety sensors.</span>");
-    return true;
-  }
-  /** Stuff crossing it gets eaten. People only if someone emagged it */
-  override bumpedBy(thing: Movable) {
-    this.eat(thing);
-  }
-  eat(thing: Movable) {
-    if (this.stat & (NOPOWER | BROKEN)) return;
-    if (thing instanceof Living) {
-      if (!this.emagged) {
-        thing.toChat("<span class='warning'>The recycler's safety sensors stop it from grinding you.</span>");
-        return;
-      }
-      log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was eaten by an emagged recycler`);
-      thing.gib();
-      return;
-    }
-    if (thing instanceof Item) {
-      this.playSound("sound/items/welder.ogg", 30, true);
-      thing.qdel();
-    }
-  }
-}
-
 registerType("/obj/machinery/conveyor", Conveyor);
 registerType("/obj/machinery/conveyor_switch", ConveyorSwitch);
 registerType("/obj/item/conveyor_construct", ConveyorConstruct);
 registerType("/obj/item/conveyor_switch_construct", ConveyorSwitchConstruct);
-registerType("/obj/machinery/recycler", Recycler);

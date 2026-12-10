@@ -3,7 +3,7 @@ import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
 import Phaser from "phaser";
-import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
+import { S2C, C2S, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -192,6 +192,8 @@ net.on(S2C.clientPrefs, (d: ClientPrefsPacket) => {
   pendingPrefs = d;
 });
 net.on(S2C.fitViewport, () => fitViewport());
+net.on(S2C.inputGet, (d: { id: number }) => net.send(C2S.inputText, { id: d.id, text: chat.inputBoxText() }));
+net.on(S2C.inputSet, (d: { text: string }) => chat.setInputText(d.text ?? ""));
 // window_flash(): the tab's title blinks until the player looks at it
 net.on(S2C.windowFlash, () => {
   if (document.hidden) flashTab("(!)");

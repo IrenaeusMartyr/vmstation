@@ -295,6 +295,7 @@ import "./items/theft_tools";
 import "./job_types";
 import "./machinery/station";
 import "./machinery/conveyors";
+import "./machinery/recycler";
 import "./machinery/announcer";
 import "./items/assembly";
 import "./atmos/bombs";

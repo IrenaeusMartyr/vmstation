@@ -702,6 +702,11 @@ export class Carbon extends Living {
   getBodypart(zone: string): Bodypart | null {
     return getBodypart(this, zone);
   }
+  /** get_holding_bodypart_of_item(): the hand (hand_bodyparts[index]) holding it */
+  getHoldingBodypartOfItem(I: Item): Bodypart | null {
+    const index = this.held.indexOf(I) + 1;
+    return (index && this.bodyparts.find((BP) => BP.heldIndex === index)) || null;
+  }
   /** has_embedded_objects() */
   hasEmbeddedObjects(): boolean {
     return this.bodyparts.some((L) => L.embeddedObjects.length > 0);
@@ -1461,6 +1466,38 @@ const ONE_ATMOSPHERE = 101.325;
 const STOPSPRESSUREDAMAGE = 1 << 1;
 
 export class Human extends Carbon {
+  /** forcesay(): whatever they were typing into the say verb is blurted out, with one of the appends tacked on */
+  async forcesay(append: readonly string[] | null = null) {
+    if (this.stat !== Stat.Conscious || !this.client) return;
+    const C = this.client;
+    let temp = (await C.wingetInputText()) ?? "";
+    const trimLeft = (t: string) => t.replace(/^\s+/, "");
+    // case sensitive
+    const at = temp.indexOf('Say "');
+    if (!(at >= 0 && at <= 1 && temp.length > 5)) return;
+    // has the text been modified yet?
+    let virgin = true;
+    // general radio
+    temp = temp.replace(/;/g, "");
+    // dept radio
+    if (trimLeft(temp).charAt(5) === ":") {
+      temp = trimLeft(temp).slice(7);
+      virgin = false;
+    }
+    // normal speech
+    if (virgin) temp = trimLeft(temp).slice(5);
+    // dept radio again (necessary)
+    while (trimLeft(temp).charAt(0) === ":") temp = trimLeft(temp).slice(2);
+    // emotes
+    if (temp.charAt(0) === "*") return;
+    const trimmed = trimLeft(temp);
+    if (trimmed.length) {
+      if (append) temp += pick([...append]);
+      this.say(temp);
+    }
+    C.winsetInputText("");
+  }
+
   /** do_after_coefficent(): and the physiology's do_after_speed */
   override doAfterCoefficient(): number {
     return super.doAfterCoefficient() * this.physiology.doAfterSpeed;

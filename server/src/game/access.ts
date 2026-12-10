@@ -18,6 +18,11 @@ export function allStationAccess(): number[] {
   return [...all];
 }
 
+/** get_all_centcom_access() */
+export function allCentcomAccess(): number[] {
+  return ["cent_general", "cent_thunder", "cent_specops", "cent_medical", "cent_living", "cent_storage", "cent_teleporter", "cent_captain"].map((n) => ACCESS[n]);
+}
+
 /** Human readable names for the id card computer */
 export const ACCESS_NAMES: Record<number, string> = {
   1: "Security", 2: "Holding Cells", 3: "Armory", 4: "Forensics", 5: "Medical", 6: "Morgue", 7: "R&D Lab", 8: "Toxins Storage",

@@ -99,7 +99,7 @@ export class MapScene extends Phaser.Scene {
   hud!: Hud;
   viewW = 15;
   viewH = 15;
-  eye = { x: 0, y: 0, z: 0, follow: undefined as number | undefined };
+  eye = { x: 0, y: 0, z: 0, follow: undefined as number | undefined, px: 0, py: 0 };
   visible: FramePacket["visible"] | null = null;
   /** hud icons per atom (only this player's huds see them) */
   private huds = new Map<number, Overlay[]>();
@@ -278,7 +278,7 @@ export class MapScene extends Phaser.Scene {
       this.drawMask();
     }
     if (f.eye) {
-      this.eye = { x: f.eye.x, y: f.eye.y, z: f.eye.z, follow: f.eye.follow };
+      this.eye = { x: f.eye.x, y: f.eye.y, z: f.eye.z, follow: f.eye.follow, px: f.eye.px ?? 0, py: f.eye.py ?? 0 };
       this.drawMask();
     }
     if (f.camStatic !== undefined) {
@@ -574,6 +574,9 @@ export class MapScene extends Phaser.Scene {
       cy = c.y;
     }
     if (cx === null) return;
+    // client.pixel_x/pixel_y push the camera off the eye (BYOND's y runs up)
+    cx += (this.eye.px * TILE) / 32;
+    cy -= (this.eye.py * TILE) / 32;
     cam.centerOn(cx, cy);
     this.updateParallax(cx, cy);
   }

@@ -15,7 +15,7 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { AntagDatum, registerAntag } from "./antag";
 import { StealObjective, HijackObjective } from "./objective";
-import { allStationAccess } from "../access";
+import { allStationAccess, allCentcomAccess } from "../access";
 import { messageAdmins } from "../announce";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
@@ -211,7 +211,7 @@ export class Highlander extends AntagDatum {
     const pin = put("/obj/item/pinpointer/nuke", "l_store");
     pin.attackSelf(h);
     const id = world.spawn<Item & { access: number[]; assignment: string | null; registeredName: string | null; updateLabel(): void }>("/obj/item/card/id/centcom", h);
-    id.access = [...allStationAccess(), ...centcomAccess()];
+    id.access = [...allStationAccess(), ...allCentcomAccess()];
     id.assignment = "Highlander";
     id.registeredName = h.realName;
     id.itemFlags |= NODROP;
@@ -229,12 +229,6 @@ export class Highlander extends AntagDatum {
     hand.iconState = "bloodhand_right";
     h.putInHands(hand);
   }
-}
-function centcomAccess(): number[] {
-  // get_all_centcom_access(): the CentCom access numbers start at 101
-  const out: number[] = [];
-  for (let i = 101; i <= 112; i++) out.push(i);
-  return out;
 }
 
 /** make_scottish() */

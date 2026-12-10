@@ -390,40 +390,6 @@ registerSuicideAct("/obj/item/twohanded/dualsaber", async (I, user) => {
   } else suicideMessage(user, `${e(user.name)} begins beating ${pThem(user)}self to death with ${theName(e(I.name))}'s handle! It probably would've been cooler if ${pThey(user)} turned it on first!`);
   return Brute;
 });
-registerSuicideAct("/obj/item/melee/sabre", (I, user) => {
-  suicideMessage(user, `${e(user.name)} is trying to cut off all ${pTheir(user)} limbs with ${e(I.name)}! it looks like ${pTheyre(user)} trying to commit suicide!`);
-  let i = 0;
-  const hadNodrop = !!(I.itemFlags & NODROP);
-  I.itemFlags |= NODROP;
-  if (user instanceof Carbon) {
-    const handIndex = user.held.indexOf(I);
-    const holdingBodypart = handIndex < 0 ? null : getBodypart(user, handIndex % 2 ? "r_arm" : "l_arm");
-    const arms = user.bodyparts.filter((BP) => BP !== holdingBodypart && (BP.bodyZone === "l_arm" || BP.bodyZone === "r_arm"));
-    const legs = user.bodyparts.filter((BP) => BP !== holdingBodypart && (BP.bodyZone === "l_leg" || BP.bodyZone === "r_leg"));
-    const limbsToDismember = [...arms, ...legs];
-    if (holdingBodypart) limbsToDismember.push(holdingBodypart);
-    const speedbase = Math.abs(40 / limbsToDismember.length);
-    for (const bodypart of limbsToDismember) {
-      i++;
-      // suicide_dismember()
-      I.addTimer(() => {
-        if (bodypart.destroyed || !bodypart.dismemberable || bodypart.owner !== user || user.destroyed) return;
-        user.playSound(I.hitsound, 25, true);
-        bodypart.dismember("brute");
-        user.adjustBruteLoss(20);
-      }, speedbase * i);
-    }
-  }
-  // manual_suicide()
-  I.addTimer(() => {
-    if (!user.destroyed && user instanceof Living) {
-      user.adjustBruteLoss(200);
-      user.death(false);
-    }
-    if (!hadNodrop) I.itemFlags &= ~NODROP;
-  }, 50 * i);
-  return Manual;
-});
 registerSuicideAct("/obj/item/hierophant_club", (I, user) => {
   I.say("Xverwpsgexmrk...");
   suicideMessage(user, `${e(user.name)} holds ${e(I.name)} into the air! ${trying(user)}`);

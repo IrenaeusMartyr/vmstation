@@ -84,6 +84,11 @@ export function handleInput(p: Player, type: string, payload: any) {
       handleSay(p, s.text.slice(0, 2048), String(s.mode ?? "say"));
       return;
     }
+    case C2S.inputText: {
+      if (typeof payload?.id !== "number") return;
+      p.answerInputText(payload.id, typeof payload.text === "string" ? payload.text.slice(0, 2048) : null);
+      return;
+    }
     case C2S.typing: {
       if (mob) {
         mob.typing = !!payload?.typing;

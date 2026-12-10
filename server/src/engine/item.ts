@@ -314,6 +314,10 @@ export class Item extends Obj {
   grindRequirements(_user: Mob | null): boolean {
     return true;
   }
+  /** on_enter_storage(): put into a storage container (its real location) */
+  onEnterStorage(_S: Atom) {}
+  /** on_exit_storage(): taken out of a storage container (its real location) */
+  onExitStorage(_S: Atom) {}
   /** slot_equipment_priority: the slots equip_to_best_slot() tries, in order; null for the mob's own */
   slotEquipmentPriority(): string[] | null {
     return null;

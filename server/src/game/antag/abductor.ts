@@ -5,6 +5,7 @@
 // gland, and the experimentation machine sends it home with a new purpose. Each success earns the team a data point
 // and a supply credit to spend at the console. The glands, the machinery and the gear are in abductor_glands.ts and
 // abductor_machines.ts.
+import { HIT_APPENDS } from "../mobs/species";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -649,7 +650,7 @@ export class AbductorBaton extends AbductorItem {
     world.events.emit("minorShock", L);
     L.visibleMessage(`<span class='danger'>${e(user.name)} has stunned ${e(L.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has stunned you with ${e(this.name)}!</span>`);
     this.playSound("sound/weapons/egloves.ogg", 50, true);
-    if (L instanceof Human) world.events.emit("forcesay", L);
+    if (L instanceof Human) void L.forcesay(HIT_APPENDS);
     log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${L.ckey ?? "npc"}/${L.name} with an advanced baton`);
   }
   sleepAttack(L: Living, user: Mob) {

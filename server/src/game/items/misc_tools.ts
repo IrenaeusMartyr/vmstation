@@ -1,7 +1,6 @@
 // Small tools from the original that had no behaviour yet:
 //  - the laser pointer (devices/laserpointer.dm): dazzles eyes and cyborg sensors, knocks out cameras, cats chase it
 //  - door remotes (control_wand.dm): open, bolt or set emergency access on any airlock in their department
-//  - binoculars (twohanded.dm): hold them up to look a long way ahead, until you move
 //  - headphones (clothing/ears/_ears.dm): music on, music off
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -232,42 +231,6 @@ export class DoorRemote extends Item {
   }
 }
 
-// ---- binoculars ----
-export class Binoculars extends Item {
-  override type = "/obj/item/twohanded/binoculars";
-  zoomOutAmt = 6;
-  zoomAmt = 10;
-  watcher: Mob | null = null;
-  override attackSelf(user: Mob) {
-    if (this.watcher) return this.lower();
-    const p = user.client;
-    if (!p) return;
-    user.visibleMessage(`${e(user.name)} holds ${e(this.name)} up to their eyes.`, `You hold ${e(this.name)} up to your eyes.`);
-    this.watcher = user;
-    this.itemState = "binoculars_wielded";
-    user.updateInhands();
-    // change_view(world.view + zoom_out_amt), the view pushed ten tiles the way you're facing
-    p.setViewRange(7 + this.zoomOutAmt);
-    const [dx, dy] = ({ 1: [0, 1], 2: [0, -1], 4: [1, 0], 8: [-1, 0] } as Record<number, [number, number]>)[user.dir] ?? [0, 0];
-    const t = user.getTurf();
-    const ahead = t && world.turfAt(t.x + dx * this.zoomAmt, t.y + dy * this.zoomAmt, t.z);
-    if (ahead) user.eye = ahead;
-  }
-  /** unwield(): moving, dropping or lowering them */
-  lower() {
-    const u = this.watcher;
-    if (!u) return;
-    this.watcher = null;
-    this.itemState = "binoculars";
-    u.client?.setViewRange(7);
-    if (u.eye?.isTurf()) u.eye = null;
-    u.updateInhands();
-  }
-}
-world.events.on("mobMoved", (m: Mob) => {
-  for (const b of world.instancesOf(Binoculars)) if (b.watcher === m) b.lower();
-});
-
 // ---- headphones ----
 export class Headphones extends Clothing {
   override type = "/obj/item/clothing/ears/headphones";
@@ -290,5 +253,4 @@ export class Headphones extends Clothing {
 
 registerType("/obj/item/laser_pointer", LaserPointer);
 registerType("/obj/item/door_remote", DoorRemote);
-registerType("/obj/item/twohanded/binoculars", Binoculars);
 registerType("/obj/item/clothing/ears/headphones", Headphones);

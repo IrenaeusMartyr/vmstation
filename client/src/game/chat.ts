@@ -68,6 +68,35 @@ class Chat {
     this.applySettings();
   }
 
+  /** What BYOND's input box would hold: the say verb's 'Say "' before the text in say mode, the verb's name in the others */
+  inputBoxText(): string {
+    const text = this.input.value;
+    if (!text) return "";
+    switch (this.mode.value) {
+      case "say":
+        return `Say "${text}`;
+      case "me":
+        return `Me "${text}`;
+      case "whisper":
+        return `Whisper "${text}`;
+      case "ooc":
+        return `OOC "${text}`;
+      case "looc":
+        return `LOOC "${text}`;
+      case "command":
+        return text;
+      default:
+        return `${this.mode.value} "${text}`;
+    }
+  }
+
+  /** winset(client, "input", "text=..."): null empties the bar */
+  setInputText(text: string) {
+    this.input.value = text;
+    // the typing indicator follows, as it does for typing
+    this.input.dispatchEvent(new Event("input"));
+  }
+
   focus(mode: SayMode = "say") {
     if (![...this.mode.options].some((o) => o.value === mode)) this.mode.append(h("option", { value: mode }, mode));
     this.mode.value = mode;

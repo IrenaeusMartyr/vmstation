@@ -548,7 +548,7 @@ export class Jetpack extends Tank {
   override async suicideAct(user: Mob): Promise<SuicideDamage> {
     // Anything else gets the tank's, but not its result
     if (!(user instanceof Human)) return super.suicideAct(user).then(() => SuicideDamage.None);
-    world.events.emit("forcesay", user, ["WHAT THE FUCK IS CARBON DIOXIDE?"]);
+    void user.forcesay(["WHAT THE FUCK IS CARBON DIOXIDE?"]);
     user.visibleMessage(`<span class='suicide'>${e(user.name)} is suffocating ${pThem(user)}self with ${e(this.name)}! It looks like ${pThey(user)} didn't read what that jetpack says!</span>`);
     return SuicideDamage.Oxy;
   }

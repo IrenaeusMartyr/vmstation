@@ -10,7 +10,12 @@ import { ColourPriority, escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
-import { Item, SuicideDamage, type AttackType } from "../../engine/item";
+import { BodyCover, Item, SLOT_BELT, SuicideDamage, WEIGHT_CLASS_SMALL, type AttackType } from "../../engine/item";
+import { NODROP } from "../../engine/mob";
+import type { Bodypart } from "../mobs/bodyparts";
+import { martialCounterHook } from "./weapons";
+import { logCombat } from "../../log";
+import { prob } from "../util";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { deltimer } from "../../engine/datum";
@@ -31,54 +36,100 @@ import { addFingerprint, makeBloodProof } from "../forensics";
 
 const e = escapeHtml;
 
+/** Messages a baton gives, keyed as the original's lists are */
+type BatonDescription = { visible: string; local: string };
+
 export class ClassicBaton extends Item {
   override type = "/obj/item/melee/classic_baton";
+  /** Used internally, you don't want to modify */
   cooldownCheck = 0;
+  /** Default wait time until can stun again */
   cooldown = 40;
+  /** How long we stun for - 6 seconds */
   stunTimeCarbon = 60;
+  /** Multiplier for stunning silicons; if enabled, is 60% of human stun time */
   stunTimeSilicon = 0.6;
+  /** Does it stun silicons */
   affectSilicon = false;
+  /** "On" sound, played when switching between able to stun or not */
   onSound: string | null = null;
+  /** Default path to sound for when we stun */
   onStunSound = "sound/effects/woodhit.ogg";
+  /** Do we animate the "hit" when stunning */
   stunAnimation = true;
+  /** Are we on or off */
   on = true;
+  /** What is our sprite when turned on */
   onIconState: string | null = null;
+  /** What is our sprite when turned off */
   offIconState: string | null = null;
+  /** What is our in-hand sprite when turned on */
   onItemState: string | null = null;
+  /** Damage when on - not stunning */
   forceOn = 0;
+  /** Damage when off - not stunning */
   forceOff = 0;
-  weightClassOn = 3;
+  /** What is the new size class when turned on */
+  weightClassOn = 0;
+
   override initialize() {
     super.initialize();
-    const v = resolvedVars(this.type);
-    for (const k of ["cooldown", "stunTimeCarbon", "stunTimeSilicon", "forceOn", "forceOff", "weightClassOn"] as const) if (v[k] !== undefined) this[k] = Number(v[k]);
-    this.affectSilicon = !!v.affectSilicon;
-    this.on = v.on !== false && v.on !== 0;
-    this.onSound = (v.onSound as string | null) ?? null;
-    this.onStunSound = String(v.onStunSound ?? this.onStunSound);
-    this.onIconState = (v.onIconState as string | null) ?? null;
-    this.offIconState = (v.offIconState as string | null) ?? null;
-    this.onItemState = (v.onItemState as string | null) ?? null;
     // Derive stun time from multiplier
     this.stunTimeSilicon = this.stunTimeCarbon * this.stunTimeSilicon;
   }
-  waitDescription(): string | null {
+
+  /** get_wait_description(): for trying to stun when still on cooldown */
+  getWaitDescription(): string | null {
     return null;
   }
-  additionalEffectsCarbon(_target: Living, _user: Mob | null) {}
+
+  /** get_on_description(): for when turning the baton "on" */
+  getOnDescription(): { localOn: string; localOff: string } {
+    return { localOn: "<span class ='warning'>You extend the baton.</span>", localOff: "<span class ='notice'>You collapse the baton.</span>" };
+  }
+
+  /** get_stun_description(): the default message for stunning a mob */
+  getStunDescription(target: Mob, user: Mob): BatonDescription {
+    return {
+      visible: `<span class ='danger'>${e(user.name)} knocks ${e(target.name)} down with ${e(this.name)}!</span>`,
+      local: `<span class ='userdanger'>${e(user.name)} knocks you down with ${e(this.name)}!</span>`,
+    };
+  }
+
+  /** get_silicon_stun_description(): the default message for stunning a silicon */
+  getSiliconStunDescription(target: Mob, _user: Mob): BatonDescription {
+    return {
+      visible: `<span class='danger'>${e(_user.name)} pulses ${e(target.name)}'s sensors with the baton!</span>`,
+      local: `<span class='danger'>You pulse ${e(target.name)}'s sensors with the baton!</span>`,
+    };
+  }
+
+  /** additional_effects_carbon(): special effects when we stun a carbon */
+  additionalEffectsCarbon(_target: Living, _user: Mob | null = null) {}
+
+  /** additional_effects_silicon(): special effects when we stun a silicon */
+  additionalEffectsSilicon(_target: Living, _user: Mob | null = null) {}
+
   override async attack(target: Mob, user: Mob) {
     if (!this.on) return super.attack(target, user);
-    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && Math.random() < 0.5) {
+    addFingerprint(this, user);
+    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
       user.toChat("<span class ='danger'>You hit yourself over the head.</span>");
       user.paralyze(this.stunTimeCarbon * this.force);
-      this.additionalEffectsCarbon(user, null);
-      user.applyDamage(2 * this.force, "brute", "head");
+      // user is the target here
+      this.additionalEffectsCarbon(user);
+      if (user instanceof Human) user.applyDamage(2 * this.force, "brute", "head");
+      else user.takeBodypartDamage(2 * this.force);
       return;
     }
     if (target.isType("/mob/living/silicon/robot")) {
+      // We don't stun if we're on harm
       if (user.intent !== Intent.Harm && this.affectSilicon && target instanceof Living) {
+        const desc = this.getSiliconStunDescription(target, user);
+        target.flashAct(1, false, true);
         target.paralyze(this.stunTimeSilicon);
-        user.visibleMessage(`<span class='danger'>${e(user.name)} pulses ${e(target.name)}'s sensors with the baton!</span>`, `<span class='danger'>You pulse ${e(target.name)}'s sensors with the baton!</span>`);
+        this.additionalEffectsSilicon(target, user);
+        user.visibleMessage(desc.visible, desc.local);
         this.playSound(this.onStunSound, 100, true, -1);
         if (this.stunAnimation) user.doAttackAnimation(target, this);
         return;
@@ -87,27 +138,25 @@ export class ClassicBaton extends Item {
     }
     if (!(target instanceof Living)) return;
     if (user.intent === Intent.Harm) return super.attack(target, user);
-    if (this.cooldownCheck > Date.now()) {
-      const w = this.waitDescription();
-      if (w) user.toChat(w);
-      return;
-    }
-    if (target instanceof Human) {
-      if (target.checkShields(this, 0, `${user.name}'s ${this.name}`, "melee")) return;
-      if (target.checkBlock()) {
-        target.visibleMessage(`<span class='danger'>${e(target.name)} blocks ${e(this.name)} and twists ${e(user.name)}'s arm behind ${pTheir(user)} back!</span>`, "<span class='userdanger'>You block the attack!</span>");
-        (user as Living).stun?.(40);
-        return;
+    if (this.cooldownCheck <= world.time) {
+      if (target instanceof Human) {
+        if (target.checkShields(this, 0, `${user.name}'s ${this.name}`, "melee")) return;
+        if (user instanceof Human && martialCounterHook.check?.(this, target, user)) return;
       }
+      const desc = this.getStunDescription(target, user);
+      if (this.stunAnimation) user.doAttackAnimation(target, this);
+      this.playSound(this.onStunSound, 75, true, -1);
+      target.paralyze(this.stunTimeCarbon);
+      this.additionalEffectsCarbon(target, user);
+      logCombat(user, target, "stunned", this);
+      addFingerprint(this, user);
+      target.visibleMessage(desc.visible, desc.local);
+      target.lAssailant = user.isType("/mob/living/carbon") ? user : null;
+      this.cooldownCheck = world.time + this.cooldown;
+    } else {
+      const waitDesc = this.getWaitDescription();
+      if (waitDesc) user.toChat(waitDesc);
     }
-    if (this.stunAnimation) user.doAttackAnimation(target, this);
-    this.playSound(this.onStunSound, 75, true, -1);
-    target.paralyze(this.stunTimeCarbon);
-    this.additionalEffectsCarbon(target, user);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
-    target.visibleMessage(`<span class ='danger'>${e(user.name)} knocks ${e(target.name)} down with ${e(this.name)}!</span>`, `<span class ='userdanger'>${e(user.name)} knocks you down with ${e(this.name)}!</span>`);
-    target.lAssailant = user.isType("/mob/living/carbon") ? user : null;
-    this.cooldownCheck = Date.now() + this.cooldown * 100;
   }
 }
 
@@ -129,23 +178,30 @@ export class TelescopicBaton extends ClassicBaton {
     world.spawn("/obj/effect/gibspawner/generic", H.getTurf(), { sourceMob: H });
     return SuicideDamage.Brute;
   }
+
   /** attack_self(): extend or collapse */
   override attackSelf(user: Mob) {
     this.on = !this.on;
+    const desc = this.getOnDescription();
     if (this.on) {
-      user.toChat("<span class ='warning'>You extend the baton.</span>");
-      this.iconState = this.onIconState ?? this.iconState;
+      user.toChat(desc.localOn);
+      this.iconState = this.onIconState ?? "";
       this.itemState = this.onItemState;
       this.wClass = this.weightClassOn;
       this.force = this.forceOn;
+      this.attackVerb = ["smacked", "struck", "cracked", "beaten"];
     } else {
-      user.toChat("<span class ='notice'>You collapse the baton.</span>");
-      this.iconState = this.offIconState ?? this.iconState;
-      this.itemState = null; // no sprite for concealment even when in hand
-      this.wClass = 2;
+      user.toChat(desc.localOff);
+      this.iconState = this.offIconState ?? "";
+      // no sprite for concealment even when in hand
+      this.itemState = null;
+      this.slotFlags = SLOT_BELT;
+      this.wClass = WEIGHT_CLASS_SMALL;
       this.force = this.forceOff;
+      this.attackVerb = ["hit", "poked"];
     }
-    if (this.onSound) this.playSound(this.onSound, 50, true);
+    this.playSound(this.onSound, 50, true);
+    addFingerprint(this, user);
     this.changed();
     user.updateInhands();
   }
@@ -153,11 +209,11 @@ export class TelescopicBaton extends ClassicBaton {
 
 export class ContractorBaton extends TelescopicBaton {
   override type = "/obj/item/melee/classic_baton/telescopic/contractor_baton";
-  override waitDescription() {
+  override getWaitDescription() {
     return "<span class='danger'>The baton is still charging!</span>";
   }
   override additionalEffectsCarbon(target: Living) {
-    target.jitteriness = Math.max(target.jitteriness, 20);
+    target.jitter(20);
     target.stuttering += 20;
   }
 }
@@ -174,9 +230,67 @@ export class BeeSword extends Item {
 /** /obj/item/melee/sabre: don't bring a sword to a gunfight */
 export class Sabre extends Item {
   override type = "/obj/item/melee/sabre";
+  /** Whether something else already held it in the hand when the suicide began */
+  private hadNodrop = false;
   override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
+    // Don't bring a sword to a gunfight
     if (attackType === "projectile") finalBlockChance = 0;
     return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
+  }
+
+  override onExitStorage(S: Atom) {
+    if (S.isType("/obj/item/storage/belt/sabre")) S.playSound("sound/items/unsheath.ogg", 25, true);
+  }
+
+  override onEnterStorage(S: Atom) {
+    if (S.isType("/obj/item/storage/belt/sabre")) S.playSound("sound/items/sheath.ogg", 25, true);
+  }
+
+  /** suicide_act(): every limb taken off in turn, the holding arm last */
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is trying to cut off all ${pTheir(user)} limbs with ${e(this.name)}! it looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    let i = 0;
+    // ADD_TRAIT(src, TRAIT_NODROP, SABRE_SUICIDE_TRAIT)
+    this.hadNodrop = !!(this.itemFlags & NODROP);
+    this.itemFlags |= NODROP;
+    if (user instanceof Carbon) {
+      const holdingBodypart = user.getHoldingBodypartOfItem(this);
+      const arms: Bodypart[] = [];
+      const legs: Bodypart[] = [];
+      for (const bodypart of user.bodyparts) {
+        if (bodypart === holdingBodypart) continue;
+        if (bodypart.bodyPart & BodyCover.Arms) arms.push(bodypart);
+        else if (bodypart.bodyPart & BodyCover.Legs) legs.push(bodypart);
+      }
+      const limbsToDismember = [...arms, ...legs];
+      if (holdingBodypart) limbsToDismember.push(holdingBodypart);
+      const speedbase = Math.abs(40 / limbsToDismember.length);
+      for (const bodypart of limbsToDismember) {
+        i++;
+        this.addTimer(() => this.suicideDismember(user, bodypart), speedbase * i);
+      }
+    }
+    this.addTimer(() => this.manualSuicide(user), 50 * i);
+    return SuicideDamage.Manual;
+  }
+
+  /** suicide_dismember() */
+  suicideDismember(user: Mob, affecting: Bodypart) {
+    if (!affecting.destroyed && affecting.dismemberable && affecting.owner === user && !user.destroyed) {
+      user.playSound(this.hitsound, 25, true);
+      affecting.dismember("brute");
+      (user as Living).adjustBruteLoss(20);
+    }
+  }
+
+  /** manual_suicide() */
+  manualSuicide(user: Mob) {
+    if (!user.destroyed && user instanceof Living) {
+      user.adjustBruteLoss(200);
+      user.death(false);
+    }
+    // REMOVE_TRAIT(src, TRAIT_NODROP, SABRE_SUICIDE_TRAIT): only the suicide's hold comes off
+    if (!this.hadNodrop) this.itemFlags &= ~NODROP;
   }
 }
 
@@ -403,14 +517,6 @@ export class RoastingStick extends Item {
     this.updateIcon();
   }
 }
-
-// The officer's sabre sheathes and unsheathes with a sound
-world.events.on("storageInserted", (bag: Item, item: Item) => {
-  if (item.isType("/obj/item/melee/sabre") && bag.isType("/obj/item/storage/belt/sabre")) bag.playSound("sound/items/sheath.ogg", 25, true);
-});
-world.events.on("storageRemoved", (bag: Item, item: Item) => {
-  if (item.isType("/obj/item/melee/sabre") && bag.isType("/obj/item/storage/belt/sabre")) bag.playSound("sound/items/unsheath.ogg", 25, true);
-});
 
 registerType("/obj/item/melee/classic_baton", ClassicBaton);
 registerType("/obj/item/melee/classic_baton/telescopic", TelescopicBaton);
