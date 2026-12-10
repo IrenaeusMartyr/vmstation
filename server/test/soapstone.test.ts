@@ -18,18 +18,18 @@ test("engraving, rating and erasing messages", async () => {
   const stone = world.spawn<any>("/obj/item/soapstone", here);
   h.putInActiveHand(stone);
   assert.equal(stone.remainingUses, 3);
-  await stone.engrave(h, here, "praise the sun");
+  await stone.engrave(h, here, here, "praise the sun");
   const msg = here.contents.find((c: any) => c.isType("/obj/structure/chisel_message"));
   assert.ok(msg && msg.hiddenMessage === "praise the sun", "engraved");
   assert.equal(stone.remainingUses, 2);
   assert.ok(msg.color?.startsWith("#") && msg.lightRange === 1, "coloured by its hash");
   // the creator can't rate their own; others can
-  assert.equal(msg.uiAct(h, "like"), false);
+  assert.equal(await msg.uiAct(h, "like"), false);
   const other = world.spawn<any>("/mob/living/carbon/human", here);
   other.ckey = "reader";
-  msg.uiAct(other, "like");
+  await msg.uiAct(other, "like");
   assert.deepEqual(msg.likeKeys, ["reader"]);
-  msg.uiAct(other, "dislike");
+  await msg.uiAct(other, "dislike");
   assert.deepEqual(msg.likeKeys, []);
   assert.deepEqual(msg.dislikeKeys, ["reader"]);
   const packed = msg.pack();

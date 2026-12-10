@@ -37,7 +37,7 @@ const typesOf = (base: string) => [base, ...subtypesOf(base)];
 function washColorOf(WM: WashingMachine): string | null {
   const C = WM.colorSource;
   if (!C) return null;
-  if (C instanceof Crayon) return C.itemColor();
+  if (C instanceof Crayon) return C.itemColor;
   return (C as Coloured).itemColor ?? (initial<string>(C.type, "itemColor") ?? null);
 }
 

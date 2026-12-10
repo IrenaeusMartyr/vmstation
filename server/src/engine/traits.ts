@@ -127,6 +127,8 @@ export enum Trait {
   CannotOpenPresents = "cannot-open-presents",
   /** TRAIT_PRESENT_VISION: seeing what a present holds. Santa's, on the mind like the one above */
   PresentVision = "present-vision",
+  /** TRAIT_TAGGER: half the paint for graffiti, and it's art */
+  Tagger = "tagger",
 }
 
 /** The source for traits given without one */

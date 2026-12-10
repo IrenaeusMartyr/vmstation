@@ -484,6 +484,8 @@ import "./silicon/ai_verbs";
 import "./silicon/malf_machines";
 import "./objects/artstuff";
 import "./items/office";
+import "./items/toys";
+import "./items/eightball";
 import "./genetics/mutations";
 import "./genetics/console";
 import "./telekinesis";

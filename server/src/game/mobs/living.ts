@@ -105,6 +105,14 @@ const STANDARD_GRAVITY = 1;
 /** GRAVITY_DAMAGE_TRESHOLD: starting with this value gravity will start to damage mobs */
 const GRAVITY_DAMAGE_TRESHOLD = 3;
 
+/** show_message() message types */
+export enum MessageType {
+  /** MSG_VISUAL: needs eyes */
+  Visual = 1,
+  /** MSG_AUDIBLE: needs ears */
+  Audible = 2,
+}
+
 export class Living extends Mob {
   /** The tether component holding it, if any */
   tether: Tether | null = null;
@@ -356,6 +364,30 @@ export class Living extends Mob {
     if (update) this.updateStamina();
     return amount;
   }
+  /**
+   * show_message(): a message seen or heard, or the alternative when that sense is out (nothing if there is none).
+   * Unconscious, only something heard gets through, as a murmur
+   */
+  showMessage(msg: string, type = 0, altMsg = "", altType = 0) {
+    if (!this.client) return;
+    if (type) {
+      if (type & MessageType.Visual && this.eyeBlind) {
+        if (!altMsg) return;
+        msg = altMsg;
+        type = altType;
+      }
+      if (type & MessageType.Audible && !this.canHear()) {
+        if (!altMsg) return;
+        msg = altMsg;
+        type = altType;
+        if (type & MessageType.Visual && this.eyeBlind) return;
+      }
+    }
+    if (this.stat === Stat.Unconscious) {
+      if (type & MessageType.Audible) this.toChat("<I>... You can almost hear something ...</I>");
+    } else this.toChat(msg);
+  }
+
   /** get_language_holder(): the mind's language holder shadows the body's */
   override getLanguageHolder(shadow = true): LanguageHolder {
     if (this.mind && shadow) return this.mind.getLanguageHolder();
@@ -1991,6 +2023,17 @@ export class Living extends Mob {
 
   /** can_be_held: whether this can be picked up and held */
   canBeHeld = false;
+
+  /**
+   * mobility_flags & (MOBILITY_USE | MOBILITY_PICKUP | MOBILITY_STORAGE), update_mobility()'s canitem: awake (soft crit
+   * counts), not stunned, paralyzed, choked or restrained, and with an arm
+   */
+  get mobilityItem(): boolean {
+    const now = Date.now();
+    const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || this.stat === Stat.SoftCrit) && !this.hasTrait(Trait.DeathComa);
+    const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
+    return this.paralyzedUntil <= now && this.stunnedUntil <= now && conscious && !chokehold && !this.restrained() && this.getNumArms() > 0;
+  }
 
   /** mobility_flags & MOBILITY_UI: not lying, restrained or incapacitated */
   get mobilityUi(): boolean {

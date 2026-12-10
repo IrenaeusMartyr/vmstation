@@ -19,24 +19,44 @@ test("crayons", async () => {
   assert.equal(crayon.name, "red crayon");
   assert.equal(crayon.chargesLeft, 30);
   crayon.uiAct(user, "select_stencil", { item: "carp" });
-  await crayon.draw(here, user, {});
+  await crayon.crayonAfterAttack(here, user, true, {});
   const art = here.contents.find((c: any) => c.isType("/obj/effect/decal/cleanable/crayon"));
   assert.ok(art && art.iconState === "carp" && art.name === "drawing");
   assert.equal(crayon.chargesLeft, 29);
   // Text goes a letter at a time
   const { Crayon } = await import("../src/game/items/crayons");
-  crayon.textBuffer = Crayon.stripText("Hi There!");
+  crayon.textBuffer = Crayon.crayonTextStrip("Hi There!");
   assert.equal(crayon.textBuffer, "hithere!");
-  await crayon.draw(here, user, {});
+  await crayon.crayonAfterAttack(here, user, true, {});
   assert.equal(crayon.textBuffer, "ithere!");
+  // A last letter is never used up
+  crayon.textBuffer = "x";
+  await crayon.crayonAfterAttack(here, user, true, {});
+  assert.equal(crayon.textBuffer, "x");
+  crayon.chargesLeft += 1;
   // Taggers use half
   user.traits.add("tagger");
-  await crayon.draw(here, user, {});
+  await crayon.crayonAfterAttack(here, user, true, {});
   assert.equal(crayon.chargesLeft, 27.5);
   user.traits.delete("tagger");
   // Eating it
   crayon.attack(user, user);
   assert.equal(crayon.chargesLeft, 22.5);
+
+  // Clicking yourself after a bite costs nothing more: you hold the crayon
+  const before = crayon.chargesLeft;
+  assert.equal(await crayon.crayonAfterAttack(user, user, true, {}), 0);
+  assert.equal(crayon.chargesLeft, before);
+  // Even the rainbow crayon's starting stencil is rolled over
+  const rainbow = world.spawn<any>("/obj/item/toy/crayon/rainbow", here);
+  assert.notEqual(rainbow.drawtype, "Random Anything");
+  // The box takes crayons, but not the sad or the powerful ones
+  const crayonBox = world.spawn<any>("/obj/item/storage/crayons", here);
+  assert.equal(crayonBox.contents.length, 7);
+  const mime = world.spawn<any>("/obj/item/toy/crayon/mime", here);
+  user.putInHands(mime);
+  assert.equal(crayonBox.attackBy(mime, user), true);
+  assert.notEqual(mime.loc, crayonBox);
 
   // Spraycan: capped, then sprays a face
   const can = world.spawn<any>("/obj/item/toy/crayon/spraycan", here);
@@ -50,4 +70,9 @@ test("crayons", async () => {
   const box = world.spawn<any>("/obj/structure/closet", here);
   can.afterAttack(box, user, true);
   assert.equal(box.color, can.paintColor, "objects get coated");
+  // The cyborg's can only works for cyborgs
+  const borgCan = world.spawn<any>("/obj/item/toy/crayon/spraycan/borg", here);
+  borgCan.isCapped = false;
+  await borgCan.crayonAfterAttack(here, user, true, {});
+  assert.ok(borgCan.destroyed, "how did you get this?");
 });

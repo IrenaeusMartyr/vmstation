@@ -15,9 +15,14 @@ import { initial } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { Structure } from "../objects/structures";
 import { R_ADMIN } from "../../admin/rights";
-import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
+import { openUI, updateUIs, type UIHost } from "../ui";
+import { prompts } from "../input";
+import { strippedInput } from "../util";
 import { readJson } from "../../util/json";
 import { log, LogCategory } from "../../log";
+
+/** MAX_MESSAGE_LEN */
+const MAX_MESSAGE_LEN = 1024;
 
 /** good_chisel_message_location(): a floor or a wall */
 export const goodChiselLocation = (t: Turf | null) => !!t && (t.isType("/turf/open/floor") || t.isType("/turf/closed/wall"));
@@ -109,7 +114,7 @@ export class ChiselMessage extends Structure implements UIHost {
   uiCanUse() {
     return true;
   }
-  uiAct(user: Mob, action: string) {
+  async uiAct(user: Mob, action: string) {
     const ck = user.ckey ?? "";
     const creator = ck === this.creatorKey;
     if (action === "like" || action === "dislike" || action === "neutral") {
@@ -122,6 +127,7 @@ export class ChiselMessage extends Structure implements UIHost {
       return true;
     }
     if (action === "delete" && user.client?.checkRights(R_ADMIN)) {
+      if ((await prompts.alert(user, "Confirm deletion of engraved message?", "Confirm Deletion", ["Yes", "No"])) !== "Yes") return false;
       this.persists = false;
       log(LogCategory.Admin, `${ck} deleted an engraved message by ${this.creatorKey}: "${this.hiddenMessage}"`);
       this.qdel();
@@ -130,7 +136,7 @@ export class ChiselMessage extends Structure implements UIHost {
     return false;
   }
   override destroy() {
-    if (this.persists && this.hiddenMessage) savedMessages.push(this.pack());
+    if (this.persists) savedMessages.push(this.pack());
     super.destroy();
   }
 }
@@ -168,6 +174,7 @@ export class Soapstone extends Item {
     this.name = this.remainingUses ? base : `dull ${base}`;
   }
   override async afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    super.afterAttack(target, user, proximity);
     if (!proximity) return;
     const t = target.getTurf();
     const existing = t?.contents.find((c): c is ChiselMessage => c instanceof ChiselMessage) ?? null;
@@ -185,11 +192,12 @@ export class Soapstone extends Item {
       if (mine) this.refundUse();
       return;
     }
-    user.client?.openWindow({ id: `textinput:soapstone${this.id}`, kind: "textinput", title: "Leave a message", width: 340, height: 180, data: { ui: "soapstone", action: "engrave", arg: "text", extra: { stone: this.id, x: t!.x, y: t!.y, z: t!.z }, prompt: "What would you like to engrave?", maxLength: 256 } });
+    const message = strippedInput(await prompts.text(user, "Leave a message", "What would you like to engrave?", MAX_MESSAGE_LEN), MAX_MESSAGE_LEN);
+    await this.engrave(user, target, t!, message ?? "");
   }
-  async engrave(user: Mob, t: Turf, message: string) {
+  async engrave(user: Mob, target: Atom, t: Turf, message: string) {
     if (!message) return user.toChat("<span class='notice'>You decide not to engrave anything.</span>");
-    if (!user.adjacent(t) && t.contents.some((c) => c instanceof ChiselMessage)) return user.toChat("<span class='warning'>Someone wrote here before you chose! Find another spot.</span>");
+    if (!target.adjacent(user) && t.contents.some((c) => c instanceof ChiselMessage)) return user.toChat("<span class='warning'>Someone wrote here before you chose! Find another spot.</span>");
     this.playSound("sound/items/gavel.ogg", 50, true);
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts engraving a message into ${e(t.name)}...</span>`, `<span class='notice'>You start engraving a message into ${e(t.name)}...</span>`, "<span class='italics'>You hear a chipping sound.</span>");
     if (!this.canUse() || !(await user.doAfter(this.toolSpeed, t)) || !this.canUse()) return;
@@ -202,13 +210,6 @@ export class Soapstone extends Item {
     log(LogCategory.Game, `${user.ckey} engraved "${message}" at ${t.x},${t.y},${t.z}`);
   }
 }
-registerUI("soapstone", (p, _action, params) => {
-  const s = world.get(Number(params.stone));
-  const t = world.turfAt(Number(params.x), Number(params.y), Number(params.z));
-  if (!(s instanceof Soapstone) || !t || !p.mob || !p.mob.holds(s)) return;
-  void s.engrave(p.mob, t, String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 256));
-});
-
 /** LoadChiselMessages(): put back what was engraved on this map in earlier rounds */
 export function loadChiselMessages() {
   let data: Packed[] = [];

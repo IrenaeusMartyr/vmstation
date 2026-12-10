@@ -741,52 +741,6 @@ export class Coin extends Item {
   }
 }
 
-// ---- a deck of cards ----
-const SUITS = ["Hearts", "Spades", "Clubs", "Diamonds"];
-const RANKS = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"];
-export class CardDeck extends Item {
-  override type = "/obj/item/toy/cards/deck";
-  cards: string[] = [];
-  override initialize() {
-    super.initialize();
-    this.cards = SUITS.flatMap((s) => RANKS.map((r) => `${r} of ${s}`));
-    this.shuffle();
-  }
-  shuffle() {
-    for (let i = this.cards.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
-    }
-  }
-  override attackSelf(user: Mob) {
-    // Original: use in hand to shuffle. Draw by clicking it with an empty hand
-    this.shuffle();
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shuffles the deck.</span>`);
-    this.playSound("sound/items/cardshuffle.ogg", 50, true);
-  }
-  override attackHand(user: Mob) {
-    if (!user.isHolding(this) && this.loc !== user) return super.attackHand(user);
-    const c = this.cards.pop();
-    if (!c) return user.toChat("<span class='warning'>There are no more cards to draw!</span>"), true;
-    const card = world.spawn<Item & { cardname?: string }>("/obj/item/toy/cards/singlecard", this.getTurf());
-    card.name = c;
-    card.cardname = c;
-    user.putInHands(card);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} draws a card from the deck.</span>`, `<span class='notice'>You draw a card from the deck.</span>`, undefined, user);
-    return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    const name = (item as Item & { cardname?: string }).cardname;
-    if (item.isType("/obj/item/toy/cards/singlecard") && name) {
-      this.cards.push(name);
-      item.qdel();
-      user.toChat(`<span class='notice'>You place your card on the bottom of the deck.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-
 registerType("/obj/item/folder", Folder);
 registerType("/obj/item/clipboard", Clipboard);
 registerType("/obj/item/bedsheet", Bedsheet);
@@ -802,4 +756,3 @@ registerType("/obj/structure/chair/e_chair", ElectricChair);
 registerType("/obj/item/razor", Razor);
 registerType("/obj/item/lipstick", Lipstick);
 registerType("/obj/item/coin", Coin);
-registerType("/obj/item/toy/cards/deck", CardDeck);

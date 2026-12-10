@@ -6,26 +6,41 @@
 // them. Spraycans paint walls too, instantly, can recolour things, and spray people in the face; take the cap off
 // first. The hellcan, lubecan and mime's silent can are spraycans with different paint in them
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { escapeHtml, ColourPriority, type Atom } from "../../engine/atom";
+import { StatusFlag, type Mob } from "../../engine/mob";
 import { Item, SuicideDamage } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { initial } from "../../engine/typetree";
+import { EAST, SOUTH, WEST, type Overlay } from "@vmstation/shared";
+import { Trait } from "../../engine/traits";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
+import { Cyborg } from "../mobs/silicon";
+import { Storage, generateHoldDesc } from "./storage";
+import { addHiddenprint } from "../forensics";
+import { prompts } from "../input";
 import { Cleanable } from "../effects/effects";
-import { openUI, registerUI, updateUIs, type UIHost } from "../ui";
-import { pick, rand, pTheir } from "../util";
-import { log, LogCategory } from "../../log";
+import { openUI, updateUIs, type UIHost } from "../ui";
+import { colorHex2num, flashColor, pick, pTheir, pTheyre, rand, strippedInput } from "../util";
 
 const e = escapeHtml;
 const link = (label: string, act: string, p: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${label}</a>`;
 
-const RANDOM = { graffiti: "Random Graffiti", letter: "Random Letter", punctuation: "Random Punctuation", number: "Random Number", symbol: "Random Symbol", drawing: "Random Drawing", oriented: "Random Oriented", rune: "Random Rune", any: "Random Anything" };
+enum RandomStencil {
+  Graffiti = "Random Graffiti",
+  Letter = "Random Letter",
+  Punctuation = "Random Punctuation",
+  Number = "Random Number",
+  Symbol = "Random Symbol",
+  Drawing = "Random Drawing",
+  Oriented = "Random Oriented",
+  Rune = "Random Rune",
+  Any = "Random Anything",
+}
 const GRAFFITI = ["amyjon", "face", "matt", "revolution", "engie", "guy", "end", "dwarf", "uboa", "body", "cyka", "star", "poseur tag", "prolizard", "antilizard"];
 const SYMBOLS = ["danger", "firedanger", "electricdanger", "biohazard", "radiation", "safe", "evac", "space", "med", "trade", "shop", "food", "peace", "like", "skull", "nay", "heart", "credit"];
 const DRAWINGS = ["smallbrush", "brush", "largebrush", "splatter", "snake", "stickman", "carp", "ghost", "clown", "taser", "disk", "fireaxe", "toolbox", "corgi", "cat", "toilet", "blueprint", "beepsky", "scroll", "bottle", "shotgun"];
@@ -33,84 +48,94 @@ const DRAWINGS = ["smallbrush", "brush", "largebrush", "splatter", "snake", "sti
 const ORIENTED = ["arrow", "line", "thinline", "shortline", "body", "chevron", "footprint", "clawprint", "pawprint"];
 const RUNES = ["rune1", "rune2", "rune3", "rune4", "rune5", "rune6"];
 const LARGE_H = ["yiffhell", "secborg", "paint"];
-const RANDOMS = [RANDOM.any, RANDOM.rune, RANDOM.oriented, RANDOM.number, RANDOM.graffiti, RANDOM.letter, RANDOM.symbol, RANDOM.punctuation, RANDOM.drawing];
+const RANDOMS: string[] = [RandomStencil.Any, RandomStencil.Rune, RandomStencil.Oriented, RandomStencil.Number, RandomStencil.Graffiti, RandomStencil.Letter, RandomStencil.Symbol, RandomStencil.Punctuation, RandomStencil.Drawing];
 const ALL_DRAWABLES = [...GRAFFITI, ...SYMBOLS, ...DRAWINGS, ...ORIENTED, ...RUNES, ...LARGE_H];
 const PUNCTUATION = ["!", "?", ".", ",", "/", "+", "-", "=", "%", "#", "&"];
 const CATEGORIES: [string, string[]][] = [["Graffiti", GRAFFITI], ["Graffiti Large Horizontal", LARGE_H], ["Symbols", SYMBOLS], ["Drawings", DRAWINGS], ["Oriented", ORIENTED], ["Runes", RUNES], ["Random", RANDOMS]];
 const PAINT_NORMAL = 1;
 const PAINT_LARGE_HORIZONTAL = 2;
-const LARGE_ICON = "icons/effects/96x32.dmi";
+const PAINT_LARGE_HORIZONTAL_ICON = "icons/effects/96x32.dmi";
+/** MAX_MESSAGE_LEN */
+const MAX_MESSAGE_LEN = 1024;
 
-/** The drawing itself */
+/** /obj/effect/decal/cleanable/crayon: the drawing itself */
 export class CrayonDecal extends Cleanable {
   override type = "/obj/effect/decal/cleanable/crayon";
+  doIconRotate = true;
+  /** A tagger's work: the art component, impressiveness 30 */
+  mural = false;
+  rotation = 0;
   paintColour = "#FFFFFF";
-  setup(colour: string, state: string, kind: string, rotation: number, altIcon: string | null) {
-    this.name = kind;
-    this.desc = `A ${kind} vandalizing the station.`;
+  /** Initialize(mapload, main, type, e_name, graf_rot, alt_icon) */
+  setup(main: string | null, state: string | null, eName: string | null, grafRot: number, altIcon: string | null = null) {
+    if (eName) this.name = eName;
+    this.desc = `A ${this.name} vandalizing the station.`;
     if (altIcon) this.icon = altIcon;
-    this.iconState = state;
-    if (rotation) this.turn = rotation;
-    this.paintColour = colour;
-    this.color = colour;
+    if (state) this.iconState = state;
+    if (grafRot) this.rotation = grafRot;
+    if (this.rotation && this.doIconRotate) this.turn = this.rotation;
+    if (main) this.paintColour = main;
+    this.addAtomColour(this.paintColour, ColourPriority.Fixed);
   }
 }
 
+/** /obj/item/toy/crayon */
 export class Crayon extends Item implements UIHost {
   override type = "/obj/item/toy/crayon";
   uiKind = "browse";
   uiSize: [number, number] = [600, 600];
-  paintColor = "#FF0000";
+  iconCapped: string | null = null;
+  iconUncapped: string | null = null;
+  useOverlays = false;
+  itemColor = "red";
+  paintColor: string | null = "#FF0000";
   drawtype = "";
   textBuffer = "";
   paintMode = PAINT_NORMAL;
-  /** -1 or less for unlimited */
+  /** -1 or less for unlimited uses */
   charges = 30;
   chargesLeft = 0;
+  /** Increases reagent effect */
   volumeMultiplier = 1;
   actuallyPaints = true;
   instant = false;
-  /** Gone when it's used up */
+  /** If it deletes itself when it is empty */
   selfContained = true;
+  /** That doesn't mean eating it is a good idea */
   edible = true;
+  /** If the user can toggle the colour, a la vanilla spraycan */
   canChangeColour = false;
   hasCap = false;
   isCapped = false;
   preNoise = false;
   postNoise = false;
-  reagents = new Reagents(30, this);
+  /** What it's made of, by weight */
+  reagentContents: Record<string, number> = { "/datum/reagent/consumable/nutriment": 1 };
+  reagents: Reagents = new Reagents(30, this);
+
   override initialize() {
     super.initialize();
     // Makes crayons identifiable in things like grinders
-    if (this.name === "crayon") this.name = `${this.itemColor()} crayon`;
-    const v = resolvedVars(this.type) as { drawtype?: string };
-    this.drawtype = typeof v.drawtype === "string" && v.drawtype ? v.drawtype : pick(ALL_DRAWABLES);
+    if (this.name === "crayon") this.name = `${this.itemColor} crayon`;
+    // Even the rainbow crayon's RANDOM_ANY starter is picked over
+    this.drawtype = pick(ALL_DRAWABLES);
     this.refill();
   }
-  itemColor() {
-    return String((resolvedVars(this.type) as { itemColor?: string }).itemColor ?? "red");
-  }
-  /** reagent_contents: what it's made of, by weight */
-  reagentContents(): Record<string, number> {
-    const raw = (resolvedVars(this.type) as { reagentContents?: unknown }).reagentContents;
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-      const out: Record<string, number> = {};
-      for (const [k, v] of Object.entries(raw as Record<string, unknown>)) out[k.replace(/^'|'$/g, "")] = Number(v) || 1;
-      if (Object.keys(out).length) return out;
-    }
-    return { "/datum/reagent/consumable/nutriment": 1 };
-  }
+
+
   refill() {
-    this.chargesLeft = this.charges <= -1 ? 100 : this.charges;
-    this.reagents.maxVolume = Math.max(1, this.chargesLeft * this.volumeMultiplier);
+    this.chargesLeft = this.charges === -1 ? 100 : this.charges;
+    this.reagents.maxVolume = this.chargesLeft * this.volumeMultiplier;
     this.reagents.clear();
-    const contents = this.reagentContents();
-    const total = Object.values(contents).reduce((a, b) => a + b, 0);
-    for (const [path, w] of Object.entries(contents)) this.reagents.add(path, (w * this.reagents.maxVolume) / total);
+    const contents = this.reagentContents;
+    const totalWeight = Object.values(contents).reduce((a, b) => a + b, 0);
+    const unitsPerWeight = this.reagents.maxVolume / totalWeight;
+    for (const [reagent, weight] of Object.entries(contents)) this.reagents.add(reagent, weight * unitsPerWeight);
   }
-  /** use_charges(): how many it actually managed */
+
+  /** use_charges(): returns number of charges actually used */
   useCharges(user: Mob, amount = 1, requiresFull = true): number {
-    if (this.charges <= -1) {
+    if (this.charges === -1) {
       this.refill();
       return amount;
     }
@@ -119,10 +144,13 @@ export class Crayon extends Item implements UIHost {
     this.chargesLeft -= used;
     return used;
   }
+
   checkEmpty(user: Mob, amount = 1, requiresFull = true) {
+    // When eating a crayon, check_empty() can be called twice producing two messages unless we check for being deleted first
     if (this.destroyed) return true;
-    if (this.charges <= -1) return false;
-    if (this.chargesLeft <= 0) {
+    // -1 is unlimited charges
+    if (this.charges === -1) return false;
+    if (!this.chargesLeft) {
       user.toChat(`<span class='warning'>There is no more of ${e(this.name)} left!</span>`);
       if (this.selfContained) this.qdel();
       return true;
@@ -133,216 +161,272 @@ export class Crayon extends Item implements UIHost {
     }
     return false;
   }
-  isValidSurface(t: Atom): t is Turf {
-    return t.isType("/turf/open/floor");
+
+  isValidSurface(surface: Atom | null): surface is Turf {
+    return !!surface?.isType("/turf/open/floor");
   }
+
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is jamming ${e(this.name)} up ${pTheir(user)} nose and into ${pTheir(user)} brain. It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    return SuicideDamage.Brute | SuicideDamage.Oxy;
+  }
+
   override attackSelf(user: Mob) {
     openUI(user, this);
   }
   uiTitle() {
     return this.name;
   }
+  /** hands_state */
   uiCanUse(user: Mob) {
-    return user.holds(this);
+    return user.isHolding(this) && !user.incapacitated();
   }
   uiData() {
     let dat = "";
     if (this.hasCap) dat += `${link(this.isCapped ? "[Take cap off]" : "[Put cap on]", "toggle_cap")}<br>`;
-    if (this.canChangeColour) dat += `Colour: <span style='color:${e(this.paintColor)}'>&#9632;</span> ${e(this.paintColor)} ${link("[Change]", "select_colour")}<br>`;
+    if (this.canChangeColour) dat += `Colour: <span style='color:${e(this.paintColor ?? "")}'>&#9632;</span> ${e(this.paintColor ?? "")} ${link("[Change]", "select_colour")}<br>`;
     dat += `Writing: ${this.textBuffer ? `<b>${e(this.textBuffer)}</b>` : "nothing"} ${link("[Enter text]", "enter_text")}<br><br>`;
     for (const [name, items] of CATEGORIES) {
       dat += `<b>${e(name)}</b><br>`;
-      dat += items.map((i) => (i === this.drawtype && !this.textBuffer ? `<b>[${e(i)}]</b>` : link(e(i), "select_stencil", { item: i }))).join(" ") + "<br><br>";
+      dat += items.map((i) => (i === this.drawtype ? `<b>[${e(i)}]</b>` : link(e(i), "select_stencil", { item: i }))).join(" ") + "<br><br>";
     }
     return { html: dat };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    let changed = false;
     switch (action) {
       case "toggle_cap":
-        if (!this.hasCap) return false;
-        this.isCapped = !this.isCapped;
+        if (this.hasCap) {
+          this.isCapped = !this.isCapped;
+          changed = true;
+        }
         break;
       case "select_stencil": {
-        const s = String(params.item);
-        if (![...ALL_DRAWABLES, ...RANDOMS].includes(s)) return false;
-        this.drawtype = s;
-        this.textBuffer = "";
-        this.paintMode = LARGE_H.includes(s) ? PAINT_LARGE_HORIZONTAL : PAINT_NORMAL;
+        const stencil = String(params.item);
+        if ([...ALL_DRAWABLES, ...RANDOMS].includes(stencil)) {
+          this.drawtype = stencil;
+          changed = true;
+          this.textBuffer = "";
+        }
+        if (LARGE_H.includes(stencil)) {
+          this.paintMode = PAINT_LARGE_HORIZONTAL;
+          this.textBuffer = "";
+        } else this.paintMode = PAINT_NORMAL;
         break;
       }
       case "select_colour":
-        if (!this.canChangeColour) return false;
-        user.client?.openWindow({ id: `crayoncolour${this.id}`, kind: "textinput", title: "Choose Color", width: 280, height: 160, data: { ui: "crayon", action: "colour", arg: "text", extra: { c: this.id }, prompt: "Paint colour (#rrggbb)", maxLength: 7 } });
-        return true;
-      case "enter_text":
-        user.client?.openWindow({ id: `crayontext${this.id}`, kind: "textinput", title: "Scribbles", width: 320, height: 160, data: { ui: "crayon", action: "text", arg: "text", extra: { c: this.id }, prompt: "Choose what to write.", maxLength: 64 } });
-        return true;
-      default:
-        return false;
+        if (this.canChangeColour) {
+          // as color|null: cancelling leaves it with no colour at all
+          this.paintColor = await prompts.colour(user, "Choose Color", "", this.paintColor ?? "");
+          changed = true;
+        }
+        break;
+      case "enter_text": {
+        const txt = strippedInput(await prompts.text(user, "Scribbles", "Choose what to write.", MAX_MESSAGE_LEN, this.textBuffer), MAX_MESSAGE_LEN);
+        this.textBuffer = Crayon.crayonTextStrip(txt ?? "");
+        changed = true;
+        this.paintMode = PAINT_NORMAL;
+        this.drawtype = "a";
+        break;
+      }
     }
     this.updateIcon();
-    return true;
+    return changed;
   }
+
   /** crayon_text_strip(): lower case, and only what a crayon can write */
-  static stripText(t: string) {
-    return t.toLowerCase().replace(/[^\w!?,.=%#&+/-]/g, "");
+  static crayonTextStrip(text: string) {
+    return text.toLowerCase().replace(/[^\w!?,.=%#&+/-]/g, "");
   }
-  override attack(target: Mob, user: Mob) {
-    if (!this.edible || target !== user) return super.attack(target, user);
+
+  override attack(M: Mob, user: Mob) {
+    if (!this.edible || M !== user) return super.attack(M, user);
     user.toChat(`You take a bite of the ${e(this.name)}. Delicious!`);
     const eaten = this.useCharges(user, 5, false);
-    if (this.checkEmpty(user) || !eaten) return;
-    const fraction = Math.min(eaten / Math.max(1, this.reagents.total), 1);
-    this.reagents.reaction(target, ReagentMethod.Ingest, fraction * this.volumeMultiplier);
-    const into = (target as Mob & { reagents?: Reagents }).reagents;
+    // Prevents divsion by zero
+    if (this.checkEmpty(user)) return;
+    const fraction = Math.min(eaten / this.reagents.total, 1);
+    this.reagents.reaction(M, ReagentMethod.Ingest, fraction * this.volumeMultiplier);
+    const into = (M as Mob & { reagents?: Reagents | null }).reagents;
     if (into) this.reagents.transferTo(into, eaten, this.volumeMultiplier);
+    // check_empty() is called during afterattack
   }
+
   /** Which drawing, once the randoms are rolled */
-  rollDrawing() {
+  private rollDrawing() {
     switch (this.drawtype) {
-      case RANDOM.letter: return String.fromCharCode(rand(97, 122));
-      case RANDOM.punctuation: return pick(PUNCTUATION);
-      case RANDOM.symbol: return pick(SYMBOLS);
-      case RANDOM.drawing: return pick(DRAWINGS);
-      case RANDOM.graffiti: return pick(GRAFFITI);
-      case RANDOM.rune: return pick(RUNES);
-      case RANDOM.oriented: return pick(ORIENTED);
-      case RANDOM.number: return String.fromCharCode(rand(48, 57));
-      case RANDOM.any: return pick(ALL_DRAWABLES);
+      case RandomStencil.Letter: return String.fromCharCode(rand(97, 122));
+      case RandomStencil.Punctuation: return pick(PUNCTUATION);
+      case RandomStencil.Symbol: return pick(SYMBOLS);
+      case RandomStencil.Drawing: return pick(DRAWINGS);
+      case RandomStencil.Graffiti: return pick(GRAFFITI);
+      case RandomStencil.Rune: return pick(RUNES);
+      case RandomStencil.Oriented: return pick(ORIENTED);
+      case RandomStencil.Number: return String.fromCharCode(rand(48, 57));
+      case RandomStencil.Any: return pick(ALL_DRAWABLES);
       default: return this.drawtype;
     }
   }
+
   override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
-    if (!proximity) return;
-    void this.draw(target, user, params ?? {});
+    void this.crayonAfterAttack(target, user, proximity, params ?? {});
   }
-  async draw(target: Atom, user: Mob, params: Record<string, unknown>): Promise<number> {
-    const tagger = user instanceof Human && user.traits.has("tagger" as never);
-    let cost = this.paintMode === PAINT_LARGE_HORIZONTAL ? 5 : 1;
+
+  /** The crayon's afterattack(): the charges used, which the cyborg's can bills to its cell */
+  protected async crayonAfterAttack(target: Atom, user: Mob, proximity: boolean, params: Record<string, unknown>): Promise<number> {
+    super.afterAttack(target, user, proximity, params);
+    if (!proximity || !this.checkAllowedItems(target)) return 0;
+    const istagger = user instanceof Living && user.hasTrait(Trait.Tagger);
+    let cost = 1;
+    if (this.paintMode === PAINT_LARGE_HORIZONTAL) cost = 5;
     if (target.isType("/obj/item/canvas")) cost = 0;
-    if (tagger) cost *= 0.5;
-    const used = this.useCharges(user, cost);
-    if (!used && cost) return 0;
+    if (user instanceof Human && istagger) cost *= 0.5;
+    const chargesUsed = this.useCharges(user, cost);
+    if (!chargesUsed) return 0;
     if (target.isType("/obj/effect/decal/cleanable") && target.loc) target = target.loc;
-    if (!this.isValidSurface(target)) return used;
+    if (!this.isValidSurface(target)) return chargesUsed;
+
     let drawing = this.rollDrawing();
-    const kind = /^[a-z]$/.test(drawing) ? "letter" : /^[0-9]$/.test(drawing) ? "number" : PUNCTUATION.includes(drawing) ? "punctuation mark" : SYMBOLS.includes(drawing) ? "symbol" : DRAWINGS.includes(drawing) ? "drawing" : GRAFFITI.includes(drawing) || ORIENTED.includes(drawing) ? "graffiti" : "rune";
-    const rotation = ORIENTED.includes(drawing) ? ({ 4: 90, 2: 180, 8: 270 } as Record<number, number>)[user.dir] ?? 0 : 0;
-    // Draw where you clicked on the tile
-    const px = typeof params.px === "number" ? Math.max(-16, Math.min(16, params.px - 16)) : 0;
-    const py = typeof params.py === "number" ? Math.max(-16, Math.min(16, params.py - 16)) : 0;
-    if (!this.instant) user.toChat(`<span class='notice'>You start drawing a ${kind} on the ${e(target.name)}...</span>`);
+    let temp = "rune";
+    if (/^[a-zA-Z]$/.test(drawing)) temp = "letter";
+    else if (/^[0-9]$/.test(drawing)) temp = "number";
+    else if (PUNCTUATION.includes(drawing)) temp = "punctuation mark";
+    else if (SYMBOLS.includes(drawing)) temp = "symbol";
+    else if (DRAWINGS.includes(drawing)) temp = "drawing";
+    else if (GRAFFITI.includes(drawing) || ORIENTED.includes(drawing)) temp = "graffiti";
+
+    let grafRot = 0;
+    if (ORIENTED.includes(drawing)) grafRot = ({ [EAST]: 90, [SOUTH]: 180, [WEST]: 270 } as Record<number, number>)[user.dir] ?? 0;
+
+    let clickx = 0;
+    let clicky = 0;
+    if (params["icon-x"] !== undefined && params["icon-y"] !== undefined) {
+      clickx = Math.max(-16, Math.min(16, Number(params["icon-x"]) - 16));
+      clicky = Math.max(-16, Math.min(16, Number(params["icon-y"]) - 16));
+    }
+
+    if (!this.instant) user.toChat(`<span class='notice'>You start drawing a ${temp} on the\t${e(target.name)}...</span>`);
     if (this.preNoise) {
       this.audibleMessage("<span class='notice'>You hear spraying.</span>");
-      user.playSound("sound/effects/spray.ogg", 5, true, 5);
+      user.loc?.playSound("sound/effects/spray.ogg", 5, true, 5);
     }
-    if (!this.instant && !(await user.doAfter(50, target))) return used;
-    if (this.textBuffer) drawing = this.textBuffer[0];
-    const affected: Turf[] = [];
+    // wait_time is worked out (and tripled for murals) but never used: every drawing takes five seconds
+    if (!this.instant && !(await user.doAfter(50, target))) return chargesUsed;
+    if (this.textBuffer.length) drawing = this.textBuffer[0];
+
+    const affectedTurfs: Turf[] = [];
     if (this.actuallyPaints) {
+      let C: CrayonDecal;
       if (this.paintMode === PAINT_NORMAL) {
-        const c = world.spawn<CrayonDecal>("/obj/effect/decal/cleanable/crayon", target);
-        c.setup(this.paintColor, drawing, kind, rotation, null);
-        c.pixelX = px;
-        c.pixelY = py;
-        affected.push(target);
+        C = world.spawn<CrayonDecal>("/obj/effect/decal/cleanable/crayon", target);
+        C.setup(this.paintColor, drawing, temp, grafRot);
+        C.pixelX = clickx;
+        C.pixelY = clicky;
+        affectedTurfs.push(target);
       } else {
         const left = world.turfAt(target.x - 1, target.y, target.z);
         const right = world.turfAt(target.x + 1, target.y, target.z);
-        if (!left || !right || !this.isValidSurface(left) || !this.isValidSurface(right)) {
+        if (!this.isValidSurface(left) || !this.isValidSurface(right)) {
           user.toChat("<span class='warning'>There isn't enough space to paint!</span>");
-          return used;
+          return chargesUsed;
         }
-        const c = world.spawn<CrayonDecal>("/obj/effect/decal/cleanable/crayon", left);
-        c.setup(this.paintColor, drawing, kind, rotation, LARGE_ICON);
-        affected.push(left, right, target);
+        C = world.spawn<CrayonDecal>("/obj/effect/decal/cleanable/crayon", left);
+        C.setup(this.paintColor, drawing, temp, grafRot, PAINT_LARGE_HORIZONTAL_ICON);
+        affectedTurfs.push(left, right, target);
       }
-      log(LogCategory.Game, `${user.ckey} drew a ${kind} (${drawing}) at ${target.x},${target.y},${target.z}`);
+      addHiddenprint(C, user);
+      // AddComponent(/datum/component/art, 30)
+      if (istagger) C.mural = true;
     }
-    user.toChat(this.instant ? `<span class='notice'>You spray a ${kind} on the ${e(target.name)}</span>` : `<span class='notice'>You finish drawing the ${kind}.</span>`);
+
+    if (!this.instant) user.toChat(`<span class='notice'>You finish drawing the ${temp}.</span>`);
+    else user.toChat(`<span class='notice'>You spray a ${temp} on the ${e(target.name)}</span>`);
+    // A last letter stays in the buffer
     if (this.textBuffer.length > 1) {
       this.textBuffer = this.textBuffer.slice(1);
       updateUIs(this);
-    } else if (this.textBuffer) this.textBuffer = "";
+    }
     if (this.postNoise) {
       this.audibleMessage("<span class='notice'>You hear spraying.</span>");
-      user.playSound("sound/effects/spray.ogg", 5, true, 5);
+      user.loc?.playSound("sound/effects/spray.ogg", 5, true, 5);
     }
-    let fraction = Math.min(1, used / Math.max(1, this.reagents.maxVolume));
-    if (affected.length) fraction /= affected.length;
-    for (const t of affected) this.reagents.reaction(t, ReagentMethod.Touch, fraction * this.volumeMultiplier);
+    let fraction = Math.min(1, chargesUsed / this.reagents.maxVolume);
+    if (affectedTurfs.length) fraction /= affectedTurfs.length;
+    for (const t of affectedTurfs) this.reagents.reaction(t, ReagentMethod.Touch, fraction * this.volumeMultiplier);
     this.checkEmpty(user);
-    return used;
+    return chargesUsed;
   }
 }
 
 /** The rainbow crayon picks a new colour every stroke */
 export class RainbowCrayon extends Crayon {
   override type = "/obj/item/toy/crayon/rainbow";
-  override async draw(target: Atom, user: Mob, params: Record<string, unknown>) {
-    this.paintColor = `#${[0, 0, 0].map(() => rand(0, 255).toString(16).padStart(2, "0")).join("")}`;
-    return super.draw(target, user, params);
+  protected override crayonAfterAttack(target: Atom, user: Mob, proximity: boolean, params: Record<string, unknown>) {
+    this.paintColor = `#${[0, 0, 0].map(() => rand(0, 255).toString(16).padStart(2, "0").toUpperCase()).join("")}`;
+    return super.crayonAfterAttack(target, user, proximity, params);
   }
 }
 
-export class Spraycan extends Crayon {
-  override type = "/obj/item/toy/crayon/spraycan";
-  iconCapped = "spraycan_cap";
-  iconUncapped = "spraycan";
-  useOverlays = true;
+/** /obj/item/storage/crayons: seven crayons, shown on the box, and no mime, rainbow or spraycans allowed */
+export class CrayonBox extends Storage {
+  override type = "/obj/item/storage/crayons";
   override initialize() {
     super.initialize();
-    // The default red is boring: pick a more fun colour
-    if (!(resolvedVars(this.type) as { paintColor?: string | null }).paintColor) this.paintColor = pick(["#DA0000", "#FF9300", "#FFF200", "#A8E61D", "#00B7EF", "#DA00FF"]);
+    this.storageSlots = 7;
+    this.canHold = ["/obj/item/toy/crayon"];
+    this.canHoldDescription = generateHoldDesc(this.canHold);
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    for (const crayon of this.contents) if (crayon instanceof Crayon) o.push({ icon: "icons/obj/crayons.dmi", state: crayon.itemColor });
+    return o;
+  }
+  override attackBy(W: Item, user: Mob) {
+    if (W instanceof Crayon) {
+      if (W.itemColor === "mime") {
+        user.toChat("This crayon is too sad to be contained in this box.");
+        return true;
+      }
+      if (W.itemColor === "rainbow") {
+        user.toChat("This crayon is too powerful to be contained in this box.");
+        return true;
+      }
+      if (W instanceof Spraycan) {
+        user.toChat("Spraycans are not crayons.");
+        return true;
+      }
+    }
+    return super.attackBy(W, user);
+  }
+}
+
+/** /obj/item/toy/crayon/spraycan */
+export class Spraycan extends Crayon {
+  override type = "/obj/item/toy/crayon/spraycan";
+
+  override initialize() {
+    super.initialize();
+    // If default crayon red colour, pick a more fun spraycan colour
+    if (!this.paintColor) this.paintColor = pick(["#DA0000", "#FF9300", "#FFF200", "#A8E61D", "#00B7EF", "#DA00FF"]);
     this.refill();
     this.updateIcon();
   }
-  override isValidSurface(t: Atom): t is Turf {
-    return t.isType("/turf/open/floor") || t.isType("/turf/closed/wall");
+
+  override isValidSurface(surface: Atom | null): surface is Turf {
+    return !!surface && (surface.isType("/turf/open/floor") || surface.isType("/turf/closed/wall"));
   }
-  override updateIconState() {
-    this.iconState = this.isCapped ? this.iconCapped : this.iconUncapped;
-  }
-  override buildOverlays() {
-    return this.useOverlays ? [{ icon: this.icon, state: this.isCapped ? "spraycan_cap_colors" : "spraycan_colors", color: this.paintColor }] : [];
-  }
+
   override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated() || !this.hasCap) return false;
-    this.isCapped = !this.isCapped;
-    user.toChat(`<span class='notice'>The cap on ${e(this.name)} is now ${this.isCapped ? "on" : "off"}.</span>`);
-    this.updateIcon();
+    if (!(user instanceof Living) || !user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"))) return true;
+    if (this.hasCap) {
+      this.isCapped = !this.isCapped;
+      user.toChat(`<span class='notice'>The cap on ${e(this.name)} is now ${this.isCapped ? "on" : "off"}.</span>`);
+      this.updateIcon();
+    }
     return true;
   }
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    out.push(this.chargesLeft ? `It has ${this.chargesLeft} use${this.chargesLeft === 1 ? "" : "s"} left.` : "It is empty.");
-    out.push(`<span class='notice'>Alt-click ${e(this.name)} to ${this.isCapped ? "take the cap off" : "put the cap on"}.</span>`);
-    return out;
-  }
-  override attack(target: Mob, user: Mob) {
-    // Spraying people is done from afterattack in the original; the melee chain here stops at the hit
-    if (target instanceof Living && target.isType("/mob/living/carbon")) {
-      this.sprayPerson(target, user);
-      return;
-    }
-    super.attack(target, user);
-  }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
-    if (!proximity) return;
-    if (this.isCapped) return user.toChat("<span class='warning'>Take the cap off first!</span>");
-    if (this.checkEmpty(user)) return;
-    if (target instanceof Living && target.isType("/mob/living/carbon")) return void this.sprayPerson(target, user);
-    if (target instanceof Obj) {
-      if (this.actuallyPaints) target.color = this.paintColor;
-      const used = this.useCharges(user, 2);
-      this.reagents.reaction(target, ReagentMethod.Touch, Math.min(1, used / Math.max(1, this.reagents.maxVolume)) * this.volumeMultiplier);
-      if (this.preNoise || this.postNoise) user.playSound("sound/effects/spray.ogg", 5, true, 5);
-      user.visibleMessage(`${e(user.name)} coats ${e(target.name)} with spray paint!`, `<span class='notice'>You coat ${e(target.name)} with spray paint.</span>`);
-      return;
-    }
-    void this.draw(target, user, params ?? {});
-  }
-  /** suicide_act(): capped or paintless it's mediocre; otherwise silver paint across the teeth and the fumes after */
+
   override suicideAct(user: Mob): SuicideDamage {
     if (this.isCapped || !this.actuallyPaints) {
       user.visibleMessage(`<span class='suicide'>${e(user.name)} shakes up ${e(this.name)} with a rattle and lifts it to ${pTheir(user)} mouth, but nothing happens!</span>`);
@@ -354,86 +438,115 @@ export class Spraycan extends Crayon {
     if (this.preNoise || this.postNoise) this.playSound("sound/effects/spray.ogg", 5, true, 5);
     if (this.canChangeColour) this.paintColor = "#C0C0C0";
     this.updateIcon();
-    if (user instanceof Human) {
+    if (this.actuallyPaints && user instanceof Human) {
       user.lipStyle = "spray_face";
-      user.lipColor = this.paintColor;
+      user.lipColor = this.paintColor ?? "";
       user.updateIcon();
     }
     const used = this.useCharges(user, 10, false);
     const fraction = Math.min(1, used / this.reagents.maxVolume);
     this.reagents.reaction(user, ReagentMethod.Vapor, fraction * this.volumeMultiplier);
-    if (user instanceof Carbon) this.reagents.transferTo(user.reagents, used, this.volumeMultiplier);
+    const into = (user as Mob & { reagents?: Reagents | null }).reagents;
+    if (into) this.reagents.transferTo(into, used, this.volumeMultiplier);
     return SuicideDamage.Oxy;
   }
-  /** In the face: blurry, burning eyes and a painted mouth. No stun, it's a roundstart item */
-  sprayPerson(c: Living, user: Mob) {
-    if (this.isCapped) return user.toChat("<span class='warning'>Take the cap off first!</span>");
-    if (this.checkEmpty(user)) return;
-    if (this.preNoise || this.postNoise) user.playSound("sound/effects/spray.ogg", 25, true, 5);
-    user.visibleMessage(`<span class='danger'>${e(user.name)} sprays ${e(this.name)} into the face of ${e(c.name)}!</span>`);
-    c.toChat(`<span class='userdanger'>${e(user.name)} sprays ${e(this.name)} into your face!</span>`);
-    if (c.client) {
-      c.eyeBlurry = Math.max(c.eyeBlurry, 3);
-      c.eyeBlind = Math.max(c.eyeBlind, 1);
+
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    out.push(this.chargesLeft ? `It has ${this.chargesLeft} use${this.chargesLeft === 1 ? "" : "s"} left.` : "It is empty.");
+    out.push(`<span class='notice'>Alt-click ${e(this.name)} to ${this.isCapped ? "take the cap off" : "put the cap on"}.</span>`);
+    return out;
+  }
+
+  protected override async crayonAfterAttack(target: Atom, user: Mob, proximity: boolean, params: Record<string, unknown>): Promise<number> {
+    if (!proximity) return 0;
+    if (this.isCapped) {
+      user.toChat("<span class='warning'>Take the cap off first!</span>");
+      return 0;
     }
-    if (c.flashProtection() <= 0) {
-      c.eyeBlurry += 5;
-      c.jitteriness += 10;
+    if (this.checkEmpty(user)) return 0;
+    if (target instanceof Carbon) {
+      if (this.preNoise || this.postNoise) user.loc?.playSound("sound/effects/spray.ogg", 25, true, 5);
+      const C = target;
+      user.visibleMessage(`<span class='danger'>${e(user.name)} sprays ${e(this.name)} into the face of ${e(target.name)}!</span>`);
+      target.toChat(`<span class='userdanger'>${e(user.name)} sprays ${e(this.name)} into your face!</span>`);
+      if (C.client) {
+        C.blurEyes(3);
+        C.blindEyes(1);
+      }
+      // no eye protection? ARGH IT BURNS. Warning: don't add a stun here. It's a roundstart item with some quirks.
+      if (C.flashProtection() <= 0) {
+        // apply_effects(eyeblur = 5, jitter = 10)
+        C.blurEyes(5);
+        if (C.statusFlags & StatusFlag.CanStun && !C.hasTrait(Trait.StunImmune)) C.jitteriness = Math.max(C.jitteriness, 10);
+        flashColor(C, this.paintColor ?? "", 40);
+      }
+      if (C instanceof Human && this.actuallyPaints) {
+        C.lipStyle = "spray_face";
+        C.lipColor = this.paintColor ?? "";
+        C.updateIcon();
+      }
+      const used = this.useCharges(user, 10, false);
+      const fraction = Math.min(1, used / this.reagents.maxVolume);
+      this.reagents.reaction(C, ReagentMethod.Vapor, fraction * this.volumeMultiplier);
+      return used;
     }
-    if (c instanceof Human && this.actuallyPaints) {
-      c.lipStyle = "spray_face";
-      c.lipColor = this.paintColor;
-      c.updateIcon();
+    if (target instanceof Obj) {
+      if (this.actuallyPaints) {
+        target.addAtomColour(this.paintColor ?? "", ColourPriority.Washable);
+        if (target.isType("/obj/structure/window")) {
+          if (colorHex2num(this.paintColor) < 255) target.opacity = true;
+          else target.opacity = !!initial(target.type, "opacity");
+        }
+      }
+      const used = this.useCharges(user, 2);
+      const fraction = Math.min(1, used / this.reagents.maxVolume);
+      this.reagents.reaction(target, ReagentMethod.Touch, fraction * this.volumeMultiplier);
+      const into = (target as Obj & { reagents?: Reagents | null }).reagents;
+      if (into) this.reagents.transferTo(into, used, this.volumeMultiplier);
+      if (this.preNoise || this.postNoise) user.loc?.playSound("sound/effects/spray.ogg", 5, true, 5);
+      user.visibleMessage(`${e(user.name)} coats ${e(target.name)} with spray paint!`, `<span class='notice'>You coat ${e(target.name)} with spray paint.</span>`);
+      return used;
     }
-    const used = this.useCharges(user, 10, false);
-    this.reagents.reaction(c, ReagentMethod.Vapor, Math.min(1, used / Math.max(1, this.reagents.maxVolume)) * this.volumeMultiplier);
-    log(LogCategory.Attack, `${user.ckey} sprayed ${c.ckey ?? "npc"}/${c.name} with ${this.name}`);
+    return super.crayonAfterAttack(target, user, proximity, params);
+  }
+
+  override updateIconState() {
+    this.iconState = (this.isCapped ? this.iconCapped : this.iconUncapped) ?? this.iconState;
+  }
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    if (this.useOverlays) o.push({ icon: "icons/obj/crayons.dmi", state: this.isCapped ? "spraycan_cap_colors" : "spraycan_colors", color: this.paintColor ?? undefined });
+    return o;
   }
 }
-/** Lubecans only paint floors */
-export class Lubecan extends Spraycan {
-  override type = "/obj/item/toy/crayon/spraycan/lubecan";
-  override isValidSurface(t: Atom): t is Turf {
-    return t.isType("/turf/open/floor");
-  }
-}
-/** The cyborg's spraycan runs off the cell: 25 a charge */
+
+/** The cyborg's spraycan: it only works for cyborgs, and every charge comes out of the cell */
 export class BorgSpraycan extends Spraycan {
   override type = "/obj/item/toy/crayon/spraycan/borg";
-  override useCharges(user: Mob, amount = 1, requiresFull = true) {
-    const used = super.useCharges(user, amount, requiresFull);
-    const cell = (user as Mob & { cell?: { use(n: number): boolean } | null }).cell;
-    if (used && cell) cell.use(used * 25);
-    return used;
+  protected override async crayonAfterAttack(target: Atom, user: Mob, proximity: boolean, params: Record<string, unknown>): Promise<number> {
+    const diff = await super.crayonAfterAttack(target, user, proximity, params);
+    if (!(user instanceof Cyborg)) {
+      user.toChat("<span class='notice'>How did you get this?</span>");
+      this.qdel();
+      return 0;
+    }
+    if (!diff) return diff;
+    // 25 is our cost per unit of paint, making it cost 25 energy per normal tag, 50 per window, and 250 per attack
+    const cost = diff * 25;
+    // Cyborgs shouldn't be able to use modules without a cell. But if they do it's free.
+    user.cell?.use(cost);
+    return diff;
   }
 }
 
-/** The box: seven crayons, and no mime, rainbow or spraycans allowed */
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!target.isType("/obj/item/storage/crayons") || !(item instanceof Crayon)) return;
-  const colour = item.itemColor();
-  const no = item instanceof Spraycan ? "Spraycans are not crayons." : colour === "mime" ? "This crayon is too sad to be contained in this box." : colour === "rainbow" ? "This crayon is too powerful to be contained in this box." : null;
-  if (!no) return;
-  user.toChat(no);
-  out.handled = true;
-});
-
-registerUI("crayon", (p, action, params) => {
-  const c = world.get(Number(params.c));
-  const m = p.mob;
-  if (!(c instanceof Crayon) || !m || !m.holds(c)) return;
-  const text = String(params.text ?? "");
-  if (action === "colour") {
-    if (!c.canChangeColour || !/^#[0-9a-fA-F]{6}$/.test(text.trim())) return;
-    c.paintColor = text.trim();
-  } else if (action === "text") {
-    c.textBuffer = Crayon.stripText(text);
-    c.paintMode = PAINT_NORMAL;
-    c.drawtype = "a";
+/** /obj/item/toy/crayon/spraycan/lubecan: floors only */
+export class Lubecan extends Spraycan {
+  override type = "/obj/item/toy/crayon/spraycan/lubecan";
+  override isValidSurface(surface: Atom | null): surface is Turf {
+    return !!surface?.isType("/turf/open/floor");
   }
-  c.updateIcon();
-  updateUIs(c);
-});
+}
 
 registerType("/obj/effect/decal/cleanable/crayon", CrayonDecal);
 registerType("/obj/item/toy/crayon", Crayon);
@@ -441,3 +554,4 @@ registerType("/obj/item/toy/crayon/rainbow", RainbowCrayon);
 registerType("/obj/item/toy/crayon/spraycan", Spraycan);
 registerType("/obj/item/toy/crayon/spraycan/lubecan", Lubecan);
 registerType("/obj/item/toy/crayon/spraycan/borg", BorgSpraycan);
+registerType("/obj/item/storage/crayons", CrayonBox);

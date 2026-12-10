@@ -30,6 +30,7 @@ import { doSparks } from "../effects/effects";
 import { updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
+import type { CardDeck } from "../items/toys";
 
 const HOLODECK_CD = 25;
 const HOLODECK_DMG_CD = 500;
@@ -345,15 +346,15 @@ export class HolodeckEffect extends Movable {
 /** A holodeck-tracked card deck: harmless with the safeties on, sharp without */
 export class HolodeckCards extends HolodeckEffect {
   override type = "/obj/effect/holodeck_effect/cards";
-  D: Item | null = null;
+  D: CardDeck | null = null;
   override activate(HC: HolodeckComputer) {
-    this.D = world.spawn<Item>("/obj/item/toy/cards/deck", this.loc);
+    this.D = world.spawn<CardDeck>("/obj/item/toy/cards/deck", this.loc);
     this.safety(!HC.emagged);
-    (this.D as Item & { holo?: HolodeckComputer }).holo = HC;
+    this.D.holo = HC;
     return this.D;
   }
   override safety(on: boolean) {
-    const D = this.D as (Item & { cardHitsound?: string | null; cardForce?: number; cardThrowforce?: number; cardThrowSpeed?: number; cardThrowRange?: number; cardAttackVerb?: string[] }) | null;
+    const D = this.D;
     if (!D) return;
     D.cardHitsound = on ? null : "sound/weapons/bladeslice.ogg";
     D.cardForce = on ? 0 : 5;

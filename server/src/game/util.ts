@@ -4,6 +4,7 @@ import type { Turf } from "../engine/turf";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import type { Movable } from "../engine/movable";
+import type { Mob } from "../engine/mob";
 
 export function prob(pct: number) {
   return Math.random() * 100 < pct;
@@ -245,4 +246,24 @@ export function htmlDecode(s: string): string {
 /** sanitize(): newlines and tabs become #, and the rest is HTML-encoded */
 export function sanitize(t: string): string {
   return escapeHtml(t.replace(/[\n\t]/g, "#"));
+}
+
+/** shake_camera(): the view jolts about, a tile times the strength each way, for as many ticks as the duration */
+export function shakeCamera(M: Mob | null, duration: number, strength = 1) {
+  if (!M || !M.client || duration < 1) return;
+  M.client.sendFx({ kind: "shake", duration: duration * 100, strength });
+}
+
+/** color_hex2num(): the red, green and blue of a #rrggbb colour added up */
+export function colorHex2num(A: string | null): number {
+  if (!A) return 0;
+  const n = (t: string) => parseInt(t, 16) || 0;
+  return n(A.slice(1, 3)) + n(A.slice(3, 5)) + n(A.slice(5));
+}
+
+/** flash_color(): the mob's screen tinted by a #rrggbb colour, fading back over flashTime deciseconds */
+export function flashColor(M: Mob | null, colour: string, flashTime = 20) {
+  if (!M?.client || !/^#[0-9a-fA-F]{6}$/.test(colour)) return;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255);
+  M.client.sendFx({ kind: "color", colorSteps: [{ matrix: [r, 0, 0, 0, g, 0, 0, 0, b, 0, 0, 0], ms: 0 }, { matrix: null, ms: flashTime * 100 }] });
 }

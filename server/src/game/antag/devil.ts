@@ -151,8 +151,16 @@ const allDevils = new Map<string, DevilInfo>();
 export function devilInfo(name: string): DevilInfo {
   const key = name.toLowerCase();
   let d = allDevils.get(key);
-  if (!d) allDevils.set(key, (d = { truename: name, ban: pick(BANS), bane: pick(BANES), obligation: pick(OBLIGATIONS), banish: pick(BANISHES), ascendable: prob(25) }));
+  if (!d) allDevils.set(key, (d = fakeDevil(name)));
   return d;
+}
+/** /datum/fakeDevil: a made-up devil, with a random name unless given one */
+export function fakeDevil(name = randomDevilName()): DevilInfo {
+  return { truename: name, bane: pick(BANES), obligation: pick(OBLIGATIONS), ban: pick(BANS), banish: pick(BANISHES), ascendable: prob(25) };
+}
+/** GLOB.lawlorify[LORE]: what the books say about a ban, bane, obligation or banishment */
+export function devilLore(key: string): string {
+  return LORE[key];
 }
 
 // ---- souls: who owns whose (mind.soulOwner, hellbound, damnation_type) ----

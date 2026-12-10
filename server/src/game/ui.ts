@@ -6,6 +6,13 @@ import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 
+/** The tgui states a host can be used in besides the default one */
+export enum UIState {
+  Default,
+  /** observer_state: only ghosts may use it */
+  Observer,
+}
+
 export interface UIHost {
   /** The client side window component, like "airlock" or "vendor" or "generic" */
   uiKind: string;
@@ -18,6 +25,7 @@ export interface UIHost {
   uiCanUse?(user: Mob): boolean;
   /** ui.set_autoupdate(): false to refresh only when the user acts in it */
   uiAutoUpdate?(user: Mob): boolean;
+  uiState?: UIState;
 }
 
 interface Open {
@@ -57,6 +65,7 @@ function observerCanView(user: Mob, host: Atom) {
 
 export function canUseUI(user: Mob, host: Atom & UIHost): boolean {
   if (host.destroyed || user.destroyed) return false;
+  if (host.uiState === UIState.Observer) return user.isType("/mob/dead/observer");
   if (isUIObserver(user)) return observerCanView(user, host);
   if (host.uiCanUse) return host.uiCanUse(user);
   if (user.hasUnlimitedAccess() && (user.isType("/mob/living/silicon") || user.isType("/mob/dead"))) return true;
@@ -86,7 +95,7 @@ export function openUI(user: Mob, host: Atom & UIHost) {
   }
   map.set(id, { id, host, lastJson: json });
   playersWithUI.add(p);
-  const readOnly = isUIObserver(user) || undefined;
+  const readOnly = (host.uiState !== UIState.Observer && isUIObserver(user)) || undefined;
   p.openWindow({ id, kind: host.uiKind, title: host.uiTitle?.(user) ?? host.name, width: host.uiSize?.[0], height: host.uiSize?.[1], data, readOnly });
   return true;
 }
@@ -141,8 +150,8 @@ export async function handleUIAction(p: Player, id: string, action: string, para
   const o = openByPlayer.get(p)?.get(id);
   const mob = p.mob;
   if (!o?.host || !mob) return;
-  // Ghosts only watch
-  if (isUIObserver(mob)) return;
+  // Ghosts only watch, unless it's theirs to use
+  if (isUIObserver(mob) && o.host.uiState !== UIState.Observer) return;
   if (!canUseUI(mob, o.host)) {
     closeUI(p, id);
     p.closeWindow(id);

@@ -295,6 +295,11 @@ export class Item extends Obj {
 
   /** pre_attack(): about to be used on something next to the user. Unlike the original's, true here stops the
    *  attack (COMSIG_ITEM_PRE_ATTACK's COMPONENT_NO_ATTACK) */
+  /** check_allowed_items(): not something holding us (unless that's allowed), and not inside anything if notInside */
+  checkAllowedItems(target: Atom, notInside = false, targetSelf = false): boolean {
+    return !((this.loc === target && !targetSelf) || (!target.loc?.isTurf() && !target.isTurf() && notInside));
+  }
+
   preAttack(target: Atom, user: Mob, params?: Record<string, unknown>): boolean {
     const out = { cancelled: false };
     world.events.emit("itemPreAttack", this, target, user, params, out);

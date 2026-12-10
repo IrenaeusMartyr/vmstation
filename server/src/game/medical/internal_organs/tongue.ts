@@ -2,7 +2,7 @@
 // verb and, for many species, its accent: lizards hiss, flies buzz, zombies moan for brains, snails draaag, skeletons
 // rattle in their own fonts, robotic voiceboxes speak any language, and an abductor's tongue speaks mind to mind.
 import { world } from "../../../engine/world";
-import { escapeHtml as e } from "../../../engine/atom";
+import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import { Stat } from "../../../engine/mob";
 import { ChatType } from "@vmstation/shared";
@@ -142,7 +142,7 @@ export class SnailTongue extends Tongue {
 }
 
 /** chatter(): a skeleton's speech as a rattle of sounds, one per word, pausing at punctuation */
-async function chatter(message: string, phomeme: string, A: Carbon) {
+export async function chatter(message: string, phomeme: string, A: Atom) {
   const items: (number | string)[] = [];
   for (const m of message.matchAll(/([a-z\d]*)([^a-z\d\s])?/gi)) {
     if (m[1]) items.push(m[1].length);
