@@ -278,6 +278,7 @@ export class Player {
   private lastStat = "";
   private lastMaskKey = "";
   private lastStaticKey = "";
+  private lastAiDetectKey = "";
   statTick = 0;
 
   constructor(ckey: string, key: string, discordId: string, avatar: string | null, rank: AdminRank | null) {
@@ -377,6 +378,7 @@ export class Player {
     this.lastViewRange = -1;
     this.lastMaskKey = "";
     this.lastStaticKey = "";
+    this.lastAiDetectKey = "";
     this.hudDirty = true;
     this.lastStat = "";
   }
@@ -489,8 +491,10 @@ export class Player {
         }
       };
       let maskStr = "";
-      // The AI's camera static: obscured turfs show static, and nothing on them is sent
-      const obscured = game.cameraStatic(mob);
+      // The AI's camera static: obscured turfs show static, and nothing on them is sent unless it is the static
+      // seen through (obscured_transparent)
+      const camStatic = game.cameraStatic(mob);
+      const obscured = camStatic?.obscured ?? null;
       let staticStr = "";
       for (let my = 0; my < w; my++) {
         const y = yTop - my;
@@ -500,15 +504,21 @@ export class Player {
           const t = vis ? world.turfAt(x0 + mx, y, eye.z) : null;
           const hidden = !!t && !!obscured && obscured(t);
           staticStr += hidden ? "1" : "0";
-          if (!t || hidden) continue;
+          if (!t || (hidden && camStatic!.opaque)) continue;
           consider(t);
           for (const c of t.contents) consider(c);
         }
       }
-      const staticKey = obscured ? `${x0},${yTop},${staticStr}` : "";
+      const staticKey = obscured ? `${x0},${yTop},${staticStr},${mob.cameraStaticAlpha}` : "";
       if (staticKey !== this.lastStaticKey) {
         this.lastStaticKey = staticKey;
-        frame.camStatic = obscured ? { x0, y0: yTop, w, h: w, mask: staticStr } : null;
+        frame.camStatic = obscured ? { x0, y0: yTop, w, h: w, mask: staticStr, alpha: mob.cameraStaticAlpha } : null;
+      }
+      const aiDetect = game.aiDetectHud(mob);
+      const aiDetectKey = aiDetect ? JSON.stringify(aiDetect) : "";
+      if (aiDetectKey !== this.lastAiDetectKey) {
+        this.lastAiDetectKey = aiDetectKey;
+        frame.aiDetect = aiDetect;
       }
       const maskKey = `${x0},${yTop},${maskStr}`;
       if (maskKey !== this.lastMaskKey) {

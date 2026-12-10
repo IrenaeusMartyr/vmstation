@@ -752,6 +752,7 @@ export class NaniteScanner extends Item {
   override type = "/obj/item/nanite_scanner";
   override attack(target: Mob, user: Mob) {
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} analyzes ${escapeHtml(target.name)}'s nanites.</span>`, `<span class='notice'>You analyze ${escapeHtml(target.name)}'s nanites.</span>`);
+    addFingerprint(this, user);
     const n = target instanceof Living ? naniteOf(target) : null;
     if (!n || !n.scan(user, true)) user.toChat("<span class='info'>No nanites detected in the subject.</span>");
   }

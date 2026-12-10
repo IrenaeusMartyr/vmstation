@@ -16,7 +16,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { getLine, pick, prob, pTheir, pThem, rand } from "../util";
+import { getLine, pick, prob, pTheir, pThem, rand, stationTimeTimestamp } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
 import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -231,6 +231,8 @@ export class Living extends Mob {
   /** Sets AI behaviour that allows mobs to target and dismember limbs with their basic attack */
   limbDestroyer = 0;
   timeOfDeath = 0;
+  /** tod: the station time it died at */
+  tod = "";
   /** Suicide flag, for the cloner to refuse */
   suiciding = false;
   /** has an ai controller (simple mobs) */
@@ -747,6 +749,7 @@ export class Living extends Mob {
     if (!silent) this.emote("deathgasp");
     this.traits.add(Trait.FakeDeath, source);
     this.traits.add(Trait.DeathComa, source);
+    this.tod = stationTimeTimestamp(world.time);
     this.timeOfDeath = Date.now();
     this.updateStat();
   }
@@ -992,6 +995,7 @@ export class Living extends Mob {
     if (this.stat === Stat.Dead) return;
     this.stat = Stat.Dead;
     this.timeOfDeath = Date.now();
+    this.tod = stationTimeTimestamp(world.time);
     log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
     // living/death(): everything that was happening to the body stops (drugs, nausea, sleep, the shakes), and the
     // eyes close: blind_eyes(1), so all that's left is the faint view a corpse gets (Human.screens, Player's sight)
@@ -1312,6 +1316,7 @@ export class Living extends Mob {
 
   /** mob/living/rad_act: past skin protection, rads soak in (less with rad armor) and burn past the threshold */
   override radAct(amount: number) {
+    super.radAct(amount);
     // RAD_MOB_SKIN_PROTECTION, RAD_BACKGROUND_RADIATION, RAD_BURN_THRESHOLD, RAD_MOB_COEFFICIENT, RAD_OVERDOSE_REDUCTION (game/radiation.ts)
     if (!amount || amount < 14 || this.hasTrait(Trait.RadImmune)) return;
     amount -= 9;

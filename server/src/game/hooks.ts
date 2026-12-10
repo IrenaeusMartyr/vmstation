@@ -34,8 +34,13 @@ export const game = {
   hudOverlays(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom): import("@vmstation/shared").Overlay[] | null {
     return null;
   },
-  /** The AI camera net's static: a test for turfs this viewer sees as static, or null if it sees none (cameranet) */
-  cameraStatic(viewer: import("../engine/mob").Mob): ((t: import("../engine/turf").Turf) => boolean) | null {
+  /** The AI camera net's static: a test for turfs this viewer sees as static, and whether it hides what is under
+   *  it (obscured) or not (obscured_transparent), or null if it sees none (cameranet) */
+  cameraStatic(viewer: import("../engine/mob").Mob): { obscured: (t: import("../engine/turf").Turf) => boolean; opaque: boolean } | null {
+    return null;
+  },
+  /** DATA_HUD_AI_DETECT: the blocks of turfs the AI eyes see, for a viewer with the HUD, or null */
+  aiDetectHud(viewer: import("../engine/mob").Mob): { x0: number; y0: number; x1: number; y1: number; color: string }[] | null {
     return null;
   },
   /** Stat panel tabs for a player */

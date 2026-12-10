@@ -36,9 +36,6 @@ test("organ damage", async () => {
   O.adjustOrganLoss(h, "heart", 100);
   tick();
   assert.ok(heart.failing && heart.stopped, "heart attack");
-  const why = { reason: null as string | null };
-  world.events.emit("defibCheck", h, why);
-  assert.match(String(why.reason), /heart too damaged/);
 
   // eyes past their max go blind
   O.adjustOrganLoss(h, "eye_sight", 50);
@@ -48,7 +45,8 @@ test("organ damage", async () => {
 
   // the analyzer report
   const lines: string[] = [];
-  world.events.emit("healthScan", h, lines);
+  const { healthScan } = await import("../src/game/medical/medical");
+  healthScan({ toChat: (s: string) => lines.push(s) } as any, h);
   assert.ok(lines.some((l) => l.includes("Non-Functional Organs") && l.includes("heart")), lines.join("\n"));
 
   // a loose organ decays

@@ -45,7 +45,7 @@ test("bar signs and geiger counters", async () => {
     geiger.process();
   }
   assert.ok(geiger.radiationCount > 100, `ticking (${geiger.radiationCount})`);
-  assert.ok(geiger.level() >= 3);
+  assert.match(geiger.iconState, /geiger_on_[345]/);
   // update_sound(): the geiger loop clicks for the count
   const count = geiger.radiationCount;
   geiger.process();

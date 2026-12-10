@@ -27,7 +27,11 @@ test("office gadgets and fun machines", async () => {
   hearSay(h, "the clown did it", "galactic_common", "say", 7);
   rec.stop(h);
   assert.ok(rec.tape.storedinfo.some((l: string) => l.includes("the clown did it")), "recorded");
-  rec.printTranscript(h);
+  await rec.printTranscript(h);
+  assert.ok(rec.tape.storedinfo[0].startsWith("[00:00] Recording started."));
+  // A pen winds a pulled-out tape back in
+  rec.tape.attackSelf(h);
+  assert.ok(rec.tape.ruined);
   const paper = h.held.find((x: any) => x?.isType("/obj/item/paper"));
   assert.ok(paper?.info.includes("the clown did it"), "transcript");
   // Washing machine dyes a jumpsuit with a crayon

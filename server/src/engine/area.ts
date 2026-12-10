@@ -56,6 +56,8 @@ export class Area extends Atom {
   ambientsounds: string[] | null = null;
   /** Blocks teleports */
   noteleport = false;
+  /** hidden: kept out of player teleports, and the blueprints won't expand it */
+  hidden = false;
   /** mood_bonus / mood_message: a mood event for being here (the chapel, the bar...) */
   moodBonus = 0;
   /** the xenobiology console's camera eye may roam here (slime pens off the main lab) */
@@ -85,6 +87,16 @@ export class Area extends Atom {
       this.powerEquip = true;
       this.powerEnviron = true;
     }
+  }
+  /** setup(): a new area made with the blueprints, unpowered and not counted as station territory */
+  setup(aName: string) {
+    this.name = aName;
+    this.powerEquip = false;
+    this.powerLight = false;
+    this.powerEnviron = false;
+    this.alwaysUnpowered = false;
+    this.validTerritory = false;
+    this.blobAllowed = false;
   }
   /** LateInitialize(): every machine set to the area's power */
   lateInitialize() {

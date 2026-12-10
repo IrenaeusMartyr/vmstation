@@ -130,6 +130,12 @@ export function rejectBadName(t: string | null): string | null {
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+/** station_time_timestamp(): the station time as hh:mm:ss */
+export function stationTimeTimestamp(deciseconds: number) {
+  const total = Math.floor(deciseconds / 10) + 12 * 3600;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(total / 3600) % 24)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+}
 /** Station time like 12:34 since round start + 12:00 offset */
 export function stationTime(deciseconds: number) {
   const total = Math.floor(deciseconds / 10) + 12 * 3600;

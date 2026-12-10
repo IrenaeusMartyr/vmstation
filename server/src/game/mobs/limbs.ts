@@ -107,18 +107,6 @@ world.events.on("tryPutInHand", (h: Mob, hand: number, result: { blocked: boolea
   if (!arm || arm.disabled) result.blocked = true;
 });
 
-// The health analyzer's limb lines
-world.events.on("healthScan", (m: Atom, lines: string[]) => {
-  if (!(m instanceof Human)) return;
-  const missing = [...m.missingLimbs];
-  if (missing.length) lines.push(`<span class='danger'>Missing limbs: ${missing.map((l) => l.replace("l_", "left ").replace("r_", "right ")).join(", ")}.</span>`);
-  const hurt: string[] = [];
-  for (const BP of m.bodyparts) {
-    if (BP.bruteDam + BP.burnDam < 1) continue;
-    hurt.push(`${escapeHtml(BP.name)}${BP.status === BODYPART_ROBOTIC ? " (robotic)" : ""}: <font color='red'>${Math.round(BP.bruteDam)}</font>/<font color='#FF8000'>${Math.round(BP.burnDam)}</font>${BP.disabled ? " <span class='danger'>(disabled)</span>" : ""}`);
-  }
-  if (hurt.length) lines.push(`<span class='info'>Localized damage, brute/burn:</span><br>${hurt.join("<br>")}`);
-});
 
 /** change_bodypart_status() by zone: make a limb robotic (an augment) or organic again */
 export function setLimbStatus(h: Carbon, zone: string, robotic: boolean, heal = false) {

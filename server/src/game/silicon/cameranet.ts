@@ -29,6 +29,9 @@ export interface NetEye extends Atom {
   useStatic: number;
 }
 
+/** The eyes using USE_STATIC_TRANSPARENT, whose viewers get cameranet.obscured_transparent */
+export const transparentStaticEyes = new Set<NetEye & { getViewerMob(): Atom | null }>();
+
 const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
 const floorChunk = (n: number) => n & ~(CHUNK_SIZE - 1);
 function dist(a: { x: number; y: number }, b: { x: number; y: number }) {

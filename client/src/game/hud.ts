@@ -277,6 +277,11 @@ export class Hud {
         if (hp) this.draw(hp, AUI, d.health.state);
       }
     }
+    if (d.kind === "slime" && d.health) {
+      // datum/hud/slime: only the slime's health, at ui_slime_health
+      const l = parseScreenLoc("EAST,CENTER:15", W, this.viewH());
+      if (l) this.draw(this.addEl({ key: "health", tx: l.tx, ox: l.ox, ty: l.ty, oy: l.oy, bg: null }), "icons/mob/screen_slime", d.health.state);
+    }
     if (d.kind === "devil") {
       // datum/hud/devil: the hands, swap, drop, pull and zone select in the player's ui style; no intent selector
       const at = (key: string, loc: string, opts: { bg?: string | null; slot?: string; action?: string }) => {

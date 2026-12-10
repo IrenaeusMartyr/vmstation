@@ -88,12 +88,18 @@ export class RemoteEye extends Mob {
     if (!this.eyeUser) return;
     if (!T) {
       this.forceMove(null);
+      if (this.useStatic !== UseStatic.None) cameranet.visibility([this]);
       return;
     }
     this.glideMs = glide ? 50 : 0;
     this.setLoc(T, glide);
     if (this.useStatic !== UseStatic.None) cameranet.visibility([this]);
     this.eyeMoved();
+  }
+
+  /** GetViewerClient(): its user's */
+  getViewerMob() {
+    return this.eyeUser;
   }
 
   /** What the eye sees changing as it goes */

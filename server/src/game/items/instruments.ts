@@ -14,6 +14,9 @@ import { prob, rand } from "../util";
 import { defineStatus } from "../status_effects";
 import { addMoodEvent } from "../mood";
 import { prompts } from "../input";
+import { ItemAction } from "../action";
+import { Human, speciesPath } from "../mobs/human";
+import { fullyReplaceCharacterName, MAX_NAME_LEN } from "../mobs/naming";
 
 const e = escapeHtml;
 const MAX_LINES = 300;
@@ -254,7 +257,34 @@ export class Instrument extends Item implements UIHost {
     super.initialize();
     this.song = new Song(this.instrumentId, this, this.instrumentExt);
   }
+  /** actions_types: the harmonica's and the synthesizer's button */
+  protected action: ItemAction | null = null;
+  override destroy() {
+    // QDEL_NULL(song)
+    if (this.song) this.song.playing = false;
+    this.action?.qdel();
+    this.action = null;
+    super.destroy();
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "in_backpack" && slot !== "legcuffed") this.action?.grant(user);
+  }
+  override dropped(user: Mob) {
+    this.action?.remove(user);
+    super.dropped(user);
+  }
+  uiActionClick() {}
   override attackSelf(user: Mob) {
+    if (!user.isAdvancedToolUser()) {
+      user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return;
+    }
+    this.interact(user);
+  }
+  /** interact() and ui_interact(): only someone living, conscious, free and standing */
+  interact(user: Mob) {
+    if (!(user instanceof Living) || user.stat || user.restrained() || user.lying) return;
     openUI(user, this);
   }
   uiTitle() {
@@ -275,6 +305,10 @@ export class Instrument extends Item implements UIHost {
 /** The synthesizer: one instrument that can sound like most of the others (no electric guitar) */
 export class PianoSynth extends Instrument {
   override type = "/obj/item/instrument/piano_synth";
+  override initialize() {
+    super.initialize();
+    this.action = new SynthSwitchAction(this);
+  }
   static readonly INS_TYPES: Record<string, string> = { accordion: "mid", bikehorn: "ogg", glockenspiel: "mid", guitar: "ogg", harmonica: "mid", piano: "ogg", recorder: "mid", saxophone: "mid", trombone: "mid", violin: "mid", xylophone: "mid" };
   changeInstrument(name = "piano") {
     this.song.instrumentDir = name;
@@ -287,6 +321,148 @@ export class PianoSynth extends Instrument {
     this.changeInstrument(chosen);
   }
 }
+
+/** /datum/action/item_action/instrument: plays it from the button */
+class InstrumentAction extends ItemAction {
+  override name = "Use Instrument";
+  override desc = "Use the instrument specified";
+  constructor(override readonly target: Instrument) {
+    super(target);
+  }
+  override trigger(): boolean {
+    if (this.owner) this.target.interact(this.owner);
+    return false;
+  }
+}
+/** /datum/action/item_action/synthswitch */
+class SynthSwitchAction extends ItemAction {
+  override name = "Change Synthesizer Instrument";
+  override desc = "Change the type of instrument your synthesizer is playing as.";
+  constructor(override readonly target: PianoSynth) {
+    super(target);
+  }
+  override trigger(): boolean {
+    if (this.owner) void this.target.selectInstrument(this.owner);
+    return true;
+  }
+}
+
+/** /obj/item/instrument/harmonica: talking stops the tune */
+export class Harmonica extends Instrument {
+  override type = "/obj/item/instrument/harmonica";
+  /** Who it signed up to hear speak (COMSIG_MOB_SAY) */
+  listeningTo: Mob | null = null;
+  override initialize() {
+    super.initialize();
+    this.action = new InstrumentAction(this);
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    this.listeningTo = user;
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.listeningTo === user) this.listeningTo = null;
+  }
+  /** handle_speech() */
+  handleSpeech() {
+    if (this.song.playing && this.loc?.isType("/mob")) {
+      (this.loc as Mob).toChat("<span class='warning'>You stop playing the harmonica to talk...</span>");
+      this.song.playing = false;
+    }
+  }
+}
+world.events.on("mobSay", (M: Mob) => {
+  for (const I of M.contents) if (I instanceof Harmonica && I.listeningTo === M) I.handleSpeech();
+});
+
+/** The skeleton species and the ones the doot can't make lose the will to live: is_species() is an istype check */
+function speciesIs(H: Human, id: string) {
+  const have = speciesPath(H.speciesId);
+  const want = speciesPath(id);
+  return !!have && !!want && (have === want || have.startsWith(`${want}/`));
+}
+const BONELESS = ["skeleton", "golem", "android", "jelly"];
+
+/** /datum/component/spooky: the spectral brass section. Skeletons play it in peace; anyone else is hurt by it, and
+ * whoever it hits, or plays it, past 95 stamina loss becomes a skeleton */
+class Spooky {
+  /** too_spooky: will it spawn a new instrument? */
+  tooSpooky = true;
+
+  spectralAttack(C: Mob, user: Mob) {
+    // this weapon wasn't meant for mortals
+    if (user instanceof Human && !speciesIs(user, "skeleton")) {
+      user.adjustStaminaLoss(35);
+      user.jitter(35);
+      user.stuttering = 20;
+      if (user.getStaminaLoss() > 95) {
+        user.toChat("<font color ='red', size ='4'><B>Your ears weren't meant for this spectral sound.</B></font>");
+        this.spectralChange(user);
+      }
+      return;
+    }
+    if (C instanceof Human) {
+      // undeads are unaffected by the spook-pocalypse
+      if (speciesIs(C, "skeleton")) return;
+      // zombies can't resist the doot
+      if (speciesIs(C, "zombie")) {
+        C.adjustStaminaLoss(25);
+        C.paralyze(15);
+      }
+      C.jitter(35);
+      C.stuttering = 20;
+      // boneless humanoids don't lose the will to live
+      if (!BONELESS.some((id) => speciesIs(C, id))) C.adjustStaminaLoss(25);
+      C.toChat("<font color='red' size='4'><B>DOOT</B></font>");
+      this.spectralChange(C);
+    } else if (C instanceof Living) {
+      // the sound will spook monkeys
+      C.jitter(15);
+      C.stuttering = 20;
+    }
+  }
+
+  spectralChange(H: Human) {
+    if (H.getStaminaLoss() <= 95 || BONELESS.some((id) => speciesIs(H, id))) return;
+    H.paralyze(20);
+    H.setSpecies("skeleton");
+    H.visibleMessage(`<span class='warning'>${e(H.name)} has given up on life as a mortal.</span>`);
+    const T = H.getTurf();
+    if (this.tooSpooky) {
+      if (prob(30)) world.spawn("/obj/item/instrument/saxophone/spectral", T);
+      else if (prob(30)) world.spawn("/obj/item/instrument/trumpet/spectral", T);
+      else if (prob(30)) world.spawn("/obj/item/instrument/trombone/spectral", T);
+      else H.toChat("The spooky gods forgot to ship your instrument. Better luck next unlife.");
+    }
+    H.toChat("<B>You are the spooky skeleton!</B>");
+    H.toChat("A new life and identity has begun. Help your fellow skeletons into bringing out the spooky-pocalypse. You haven't forgotten your past life, and are still beholden to  past loyalties.");
+    // time for a new name!
+    void this.changeName(H);
+  }
+
+  async changeName(H: Human) {
+    const raw = await prompts.text(H, H.realName, "Enter your new skeleton name", MAX_NAME_LEN, "");
+    const t = raw ? raw.replace(/<[^>]*>/g, "").trim() : "";
+    fullyReplaceCharacterName(H, null, t || "spooky skeleton");
+  }
+}
+
+/** The spectral trumpet, saxophone and trombone: each plays its own note as it hits */
+export class SpectralInstrument extends Instrument {
+  override type = "/obj/item/instrument/trumpet/spectral";
+  private readonly spooky = new Spooky();
+  override attack(C: Mob, user: Mob) {
+    this.loc?.playSound(SPECTRAL_NOTES[this.type] ?? "", 100, true, -1);
+    this.spooky.spectralAttack(C, user);
+    return super.attack(C, user);
+  }
+}
+const SPECTRAL_NOTES: Record<string, string> = {
+  "/obj/item/instrument/trumpet/spectral": "sound/instruments/trombone/En4.mid",
+  "/obj/item/instrument/saxophone/spectral": "sound/instruments/saxophone/En4.mid",
+  "/obj/item/instrument/trombone/spectral": "sound/instruments/trombone/Cn4.mid",
+};
 
 /** good_music: six seconds of calm, refreshed by every note */
 defineStatus({
@@ -313,3 +489,5 @@ registerUI("instrument", (p, action, params) => {
 registerType("/obj/structure/piano", Piano);
 registerType("/obj/item/instrument", Instrument);
 registerType("/obj/item/instrument/piano_synth", PianoSynth);
+registerType("/obj/item/instrument/harmonica", Harmonica);
+for (const t of Object.keys(SPECTRAL_NOTES)) registerType(t, SpectralInstrument);

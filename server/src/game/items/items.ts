@@ -15,15 +15,17 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { addFingerprint, copyEvidences } from "../forensics";
 import { log, LogCategory } from "../../log";
-import { prob, stationTime, pTheyre } from "../util";
+import { prob, stationTime, pTheir, pTheyre } from "../util";
+import { ItemAction } from "../action";
+import { XRAY } from "../genetics/mutation";
 import { Stat, Intent } from "../../engine/mob";
 import { caltropCrossed } from "../components/caltrop";
 import { hasGravity } from "../power/gravity";
 import { Trait } from "../../engine/traits";
-import { ChatType } from "@vmstation/shared";
+import { ChatType, EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { parentOf, resolvedVars, isSubtype, initial } from "../../engine/typetree";
@@ -1172,48 +1174,141 @@ export class ExperimentalWelder extends Welder {
   }
 }
 
+/** /datum/action/item_action/toggle_light */
+class ToggleLightAction extends ItemAction {
+  override name = "Toggle Light";
+}
+
+/** /obj/item/flashlight (devices/flashlight.dm): click to switch on; on help, shine it in someone's eyes or mouth */
 export class Flashlight extends Item {
   override type = "/obj/item/flashlight";
   on = false;
+  /** range of light when on */
   brightnessOn = 4;
-  /** flashlight_power: the light's power when set (lanterns, slime lights), otherwise the default 1 */
-  flashlightPower = 0;
+  /** strength of the light when on */
+  flashlightPower = 1;
+  /** actions_types: the toggle button, which flares and eyelights don't have */
+  protected readonly hasToggleAction: boolean = true;
+  private toggleAction: ItemAction | null = null;
+
   /** Initialize(): already lit if it's mapped with its -on sprite, or on = TRUE (desk lamps) */
   override initialize() {
     super.initialize();
-    const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-on$/, "");
-    if (this.iconState === `${base}-on`) this.on = true;
+    if (this.iconState === `${initial(this.type, "iconState")}-on`) this.on = true;
+    if (this.hasToggleAction) this.toggleAction = new ToggleLightAction(this);
     this.updateBrightness();
   }
+  override destroy() {
+    this.toggleAction?.qdel();
+    this.toggleAction = null;
+    super.destroy();
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    // item_action_slot_check(): not in a bag or round the ankles
+    if (slot !== "in_backpack" && slot !== "legcuffed") this.toggleAction?.grant(user);
+  }
+  override dropped(user: Mob) {
+    this.toggleAction?.remove(user);
+    super.dropped(user);
+  }
+  /** ui_action_click() */
+  uiActionClick(user: Mob) {
+    this.attackSelf(user);
+  }
+
   /** update_brightness() */
-  updateBrightness() {
-    const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-on$/, "");
+  updateBrightness(_user: Mob | null = null) {
+    const base = String(initial(this.type, "iconState") ?? "");
     if (this.on) {
       this.iconState = `${base}-on`;
-      if (this.flashlightPower) this.lightPower = this.flashlightPower;
       this.lightRange = this.brightnessOn;
+      if (this.flashlightPower) this.lightPower = this.flashlightPower;
     } else {
       this.iconState = base;
       this.lightRange = 0;
     }
+    this.changed();
   }
-  override attackSelf(user: Mob) {
+  override attackSelf(user: Mob): unknown {
     this.on = !this.on;
-    this.playSound(this.on ? "sound/weapons/magin.ogg" : "sound/weapons/magout.ogg", 40, true);
-    this.updateBrightness();
-    if (this.itemState) this.itemState = this.itemState.replace(/-on$/, "") + (this.on ? "-on" : "");
-    user.updateInhands();
+    this.updateBrightness(user);
+    this.toggleAction?.updateButtonIcon();
+    return true;
   }
-  override attack(target: Mob, user: Mob) {
-    // Shining a light in someones eyes on help intent (doctors do this)
-    if (this.on && user.intent === Intent.Help && user.zoneSelected === "eyes" && target instanceof Human) {
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} directs ${escapeHtml(this.name)} to ${escapeHtml(target.name)}'s eyes.</span>`);
-      user.toChat(target.stat === Stat.Dead ? `<span class='danger'>${escapeHtml(target.name)}'s pupils don't react to the light!</span>` : `<span class='notice'>${escapeHtml(target.name)}'s pupils narrow.</span>`);
+
+  override attack(M: Mob, user: Mob) {
+    addFingerprint(this, user);
+    if (!(M instanceof Carbon) || !this.on || (user.zoneSelected !== "eyes" && user.zoneSelected !== "mouth")) return super.attack(M, user);
+    // too dumb to use flashlight properly: just hit them in the head
+    if (user instanceof Living && (user.hasTrait(Trait.Clumsy) || user.hasTrait(Trait.Dumb)) && prob(50)) return super.attack(M, user);
+    if (!user.isAdvancedToolUser()) return user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+    if (M instanceof Human && !M.getBodypart("head")) return user.toChat(`<span class='warning'>${escapeHtml(M.name)} doesn't have a head!</span>`);
+    if (this.flashlightPower < 1) return user.toChat(`<span class='warning'>The ${escapeHtml(this.name)} isn't bright enough to see anything!</span> `);
+    if (user.zoneSelected === "eyes") this.lookInEyes(M, user);
+    else this.lookInMouth(M, user);
+  }
+
+  private lookInEyes(M: Carbon, user: Mob) {
+    const covered = M instanceof Human ? M.isEyesCovered() : null;
+    if (covered) {
+      const S = (M as Carbon & { slots?: Record<string, Item | null> }).slots;
+      const what = covered === S?.head ? "helmet" : covered === S?.wear_mask ? "mask" : "glasses";
+      return user.toChat(`<span class='warning'>You're going to need to remove that ${what} first!</span>`);
+    }
+    if (!M.getOrganSlot("eye_sight")) return user.toChat(`<span class='warning'>${escapeHtml(M.name)} doesn't have any eyes!</span>`);
+    // they're using it on themselves
+    if (M === user) {
+      if (M.flashAct(1, false, false, true)) M.visibleMessage(`${escapeHtml(M.name)} directs ${escapeHtml(this.name)} to ${pTheir(M)} eyes.`, "<span class='notice'>You wave the light in front of your eyes! Trippy!</span>");
+      else M.visibleMessage(`${escapeHtml(M.name)} directs ${escapeHtml(this.name)} to ${pTheir(M)} eyes.`, "<span class='notice'>You wave the light in front of your eyes.</span>");
       return;
     }
-    super.attack(target, user);
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} directs ${escapeHtml(this.name)} to ${escapeHtml(M.name)}'s eyes.</span>`, `<span class='danger'>You direct ${escapeHtml(this.name)} to ${escapeHtml(M.name)}'s eyes.</span>`);
+    // mob is dead or fully blind
+    if (M.stat === Stat.Dead || M.hasTrait(Trait.Blind) || !M.flashAct(1, false, false, true)) user.toChat(`<span class='warning'>${escapeHtml(M.name)}'s pupils don't react to the light!</span>`);
+    else if (M instanceof Human && M.hasMutation(XRAY)) user.toChat(`<span class='danger'>${escapeHtml(M.name)}'s pupils give an eerie glow!</span>`);
+    else user.toChat(`<span class='notice'>${escapeHtml(M.name)}'s pupils narrow.</span>`);
+  }
+
+  private lookInMouth(M: Carbon, user: Mob) {
+    if (M.isMouthCovered()) {
+      const head = (M as Carbon & { slots?: Record<string, Item | null> }).slots?.head;
+      return user.toChat(`<span class='warning'>You're going to need to remove that ${head && head.flagsCover & HEADCOVERSMOUTH ? "helmet" : "mask"} first!</span>`);
+    }
+    const their = pTheir(M);
+    const mouthOrgans = (M instanceof Human ? M.internalOrgans() : []).filter((O) => O.zone === "mouth");
+    let organList = "";
+    mouthOrgans.forEach((O, i) => {
+      if (i > 0) organList += i === mouthOrgans.length - 1 ? ", and " : ", ";
+      organList += (O as Item & { gender?: string }).gender === "plural" ? escapeHtml(O.name) : `${/^[aeiou]/i.test(O.name) ? "an" : "a"} ${escapeHtml(O.name)}`;
+    });
+    const organCount = mouthOrgans.length;
+    // the dental implants' buttons
+    const pillCount = M.actions.filter((A: { id: string }) => A.id.startsWith("pill_")).length;
+    if (M === user) {
+      let canUseMirror = false;
+      if (user.loc?.isTurf()) {
+        const mirror = user.loc.contents.find((c) => c.isType("/obj/structure/mirror"));
+        if (mirror) {
+          if (user.dir === NORTH) canUseMirror = mirror.pixelY > 0;
+          else if (user.dir === SOUTH) canUseMirror = mirror.pixelY < 0;
+          else if (user.dir === EAST) canUseMirror = mirror.pixelX > 0;
+          else if (user.dir === WEST) canUseMirror = mirror.pixelX < 0;
+        }
+      }
+      M.visibleMessage(`${escapeHtml(M.name)} directs ${escapeHtml(this.name)} to ${their} mouth.`, `<span class='notice'>You point ${escapeHtml(this.name)} into your mouth.</span>`);
+      if (!canUseMirror) return user.toChat("<span class='notice'>You can't see anything without a mirror.</span>");
+      user.toChat(organCount ? `<span class='notice'>Inside your mouth ${organCount > 1 ? "are" : "is"} ${organList}.</span>` : "<span class='notice'>There's nothing inside your mouth.</span>");
+      if (pillCount) user.toChat(`<span class='notice'>You have ${pillCount} implanted pill${pillCount > 1 ? "s" : ""}.</span>`);
+      return;
+    }
+    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} directs ${escapeHtml(this.name)} to ${escapeHtml(M.name)}'s mouth.</span>`, `<span class='notice'>You direct ${escapeHtml(this.name)} to ${escapeHtml(M.name)}'s mouth.</span>`);
+    user.toChat(organCount ? `<span class='notice'>Inside ${their} mouth ${organCount > 1 ? "are" : "is"} ${organList}.</span>` : `<span class='notice'>${escapeHtml(M.name)} doesn't have any organs in ${their} mouth.</span>`);
+    if (pillCount) user.toChat(`<span class='notice'>${escapeHtml(M.name)} has ${pillCount} pill${pillCount > 1 ? "s" : ""} implanted in ${their} teeth.</span>`);
   }
 }
+/** HEADCOVERSMOUTH */
+const HEADCOVERSMOUTH = 1 << 4;
 
 export class Shard extends Item {
   override type = "/obj/item/shard";

@@ -180,6 +180,13 @@ export const IS_PRODUCTION = process.env.NODE_ENV === "production" || ENVIRONMEN
 
 export function loadSettings(): AppSettings {
   loadEnvFiles(ENVIRONMENT);
+  // VMSTATION_MIMIC_PRODUCTION: keep the testing settings files but turn off the testing shortcuts. Every
+  // `process.env.VMSTATION_ENV === "testing"` check reads false from here on (ENVIRONMENT, and so which
+  // .env.<environment> file a reload reads, stays as it was)
+  if (bool("MIMIC_PRODUCTION", false) && process.env.VMSTATION_ENV === "testing") {
+    process.env.VMSTATION_ENV = "mimic-production";
+    console.log("[config] VMSTATION_MIMIC_PRODUCTION is on. Testing shortcuts are off");
+  }
   const port = num("PORT", 3000);
   const users: Record<string, AdminRank> = {};
   for (const pair of list("ADMINS")) {

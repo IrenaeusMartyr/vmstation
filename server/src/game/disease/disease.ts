@@ -1457,12 +1457,6 @@ export function cure(m: Living, id?: string) {
 /** Kept for code that refers to an infection: a disease in a mob */
 export type Infection = Disease;
 
-world.events.on("healthScan", (m: Living, lines: string[]) => {
-  for (const D of diseasesOf(m)) {
-    if (D.visibilityFlags & HIDDEN_SCANNER) continue;
-    lines.push(`<span class='alert'><b>Warning: ${e(D.form)} detected</b><br>Name: ${e(D.name)}.<br>Type: ${e(D.spreadText)}.<br>Stage: ${D.stage}/${D.maxStages}.<br>Possible Cure: ${e(D.cureText)}</span>`);
-  }
-});
 world.events.on("roundStart", () => activeDiseases.clear());
 
 // TR_KEEPVIRUS: a mob changing bodies (monkeyize, humanize) takes its diseases along

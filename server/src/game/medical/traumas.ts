@@ -411,12 +411,6 @@ world.events.on("gainTraumaType", (m: Mob, base: string, resilience?: number) =>
 world.events.on("cureTraumaType", (m: Mob, resilience: number) => {
   if (m instanceof Human) cureTraumaType(m, "/datum/brain_trauma", resilience);
 });
-// the health analyzer: "Cerebral traumas detected"
-world.events.on("healthScan", (m: Mob, lines: string[]) => {
-  if (!(m instanceof Human)) return;
-  const list = traumasOf(m).map((t) => `${t.scanDesc}${t.resilience >= TRAUMA_RESILIENCE_ABSOLUTE ? " (permanent)" : t.resilience >= TRAUMA_RESILIENCE_LOBOTOMY ? " (deep-rooted)" : t.resilience >= TRAUMA_RESILIENCE_SURGERY ? " (severe)" : ""}`);
-  if (list.length) lines.push(`<span class='warning'>Cerebral traumas detected: subject appears to be suffering from ${list.join(", ")}.</span>`);
-});
 // cures: brain surgery (2), lobotomy (3), magic like adminordrazine (4)
 world.events.on("cureTraumas", (m: Mob, resilience: number) => {
   if (m instanceof Human) cureAllTraumas(m, resilience);

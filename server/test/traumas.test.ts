@@ -46,7 +46,8 @@ test("brain traumas", async () => {
   assert.ok(!T.traumasOf(h).includes(ea));
   // the analyzer lists them
   const lines: string[] = [];
-  world.events.emit("healthScan", h, lines);
+  const { healthScan } = await import("../src/game/medical/medical");
+  healthScan({ toChat: (s: string) => lines.push(s) } as any, h);
   assert.ok(lines.some((l) => l.includes("Cerebral traumas detected")));
 
   // paraplegic quirk: permanent leg paralysis, can't walk

@@ -23,6 +23,7 @@ import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, displayTimeText } from "../util";
+import { addFingerprint } from "../forensics";
 import { ChatType } from "@vmstation/shared";
 
 
@@ -79,6 +80,7 @@ export class GasAnalyzer extends Item {
   }
   /** attack_self(): a quick read of the air around you */
   override attackSelf(user: Mob) {
+    addFingerprint(this, user);
     if (user.stat || (user as Mob & { eyeBlind?: number }).eyeBlind) return;
     const location = user.loc;
     if (!location?.isTurf()) return;
@@ -96,7 +98,8 @@ export class GasAnalyzer extends Item {
       lines.push(`<span class='${conc("co2") > 0.01 ? "alert" : "info"}'>CO2: ${r2(conc("co2") * 100)} % (${r2(g("co2"))} mol)</span>`);
       lines.push(`<span class='${conc("plasma") > 0.005 ? "alert" : "info"}'>Plasma: ${r2(conc("plasma") * 100)} % (${r2(g("plasma"))} mol)</span>`);
       for (const id of Object.keys(environment.gases)) {
-        if (HARDCODED_GASES.includes(id)) continue;
+        // garbage_collect() has dropped the empty ones
+        if (HARDCODED_GASES.includes(id) || g(id) <= 0) continue;
         lines.push(`<span class='alert'>${escapeHtml(GASES[id]?.name ?? id)}: ${r2(conc(id) * 100)} % (${r2(g(id))} mol)</span>`);
       }
       lines.push(`<span class='info'>Temperature: ${r2(environment.temperature - T0C)} &deg;C (${r2(environment.temperature)} K)</span>`);

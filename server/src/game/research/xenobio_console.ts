@@ -6,7 +6,7 @@
 // monkey.
 import type { Mob, MobAction } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { escapeHtml } from "../../engine/atom";
@@ -18,6 +18,7 @@ import { Slime, mutationTable, SLIME_EVOLUTION_THRESHOLD } from "../mobs/slime";
 import { Living } from "../mobs/living";
 import { pTheyre } from "../util";
 import { MonkeyRecycler } from "./xenobiology";
+import { slimeCrossing, SLIME_EXTRACT_CROSSING_REQUIRED } from "./crossbreeding";
 
 const NOT_NEAR_CAMERA = "<span class='warning'>Target is not near a camera. Cannot proceed.</span>";
 
@@ -57,15 +58,34 @@ export function slimeScan(t: Slime, user: Mob) {
     `Nutrition: ${t.nutrition}/${t.maxNutrition()}`];
   if (t.nutrition < t.starveNutrition()) lines.push("<span class='warning'>Warning: slime is starving!</span>");
   else if (t.nutrition < t.hungerNutrition()) lines.push("<span class='warning'>Warning: slime is hungry</span>");
-  lines.push(`Electric change strength: ${t.powerlevel}`, `Health: ${Math.round((t.health / t.maxHealth) * 100)}%`);
+  lines.push(`Electric change strength: ${t.powerlevel}`, `Health: ${Math.round((t.health / t.maxHealth) * 100) / 100 * 100}%`);
   if (m[3] === t.colour) lines.push("This slime does not evolve any further.");
   else if (m[2] === m[3]) {
     if (m[1] === m[0]) lines.push(`Possible mutation: ${m[2]}`, `Genetic destability: ${t.mutationChance / 2} % chance of mutation on splitting`);
     else lines.push(`Possible mutations: ${m[0]}, ${m[1]}, ${m[2]} (x2)`, `Genetic destability: ${t.mutationChance} % chance of mutation on splitting`);
   } else lines.push(`Possible mutations: ${m.join(", ")}`, `Genetic destability: ${t.mutationChance} % chance of mutation on splitting`);
   if (t.cores > 1) lines.push("Multiple cores detected");
-  lines.push(`Growth progress: ${t.amountGrown}/${SLIME_EVOLUTION_THRESHOLD}`, "========================");
+  lines.push(`Growth progress: ${t.amountGrown}/${SLIME_EVOLUTION_THRESHOLD}`);
+  const crossing = slimeCrossing(t);
+  if (crossing?.effectmod) {
+    lines.push(`<span class='notice'>Core mutation in progress: ${escapeHtml(crossing.effectmod)}</span>`);
+    lines.push(`<span class='notice'>Progress in core mutation: ${crossing.applied} / ${SLIME_EXTRACT_CROSSING_REQUIRED}</span>`);
+  }
+  lines.push("========================");
   user.toChat(lines.join("<br>"));
+}
+
+/** /obj/item/slime_scanner */
+export class SlimeScanner extends Item {
+  override type = "/obj/item/slime_scanner";
+  override attack(M: Mob, user: Mob) {
+    if (user.stat || (user instanceof Living && user.eyeBlind)) return;
+    if (!(M instanceof Slime)) {
+      user.toChat("<span class='warning'>This device can only scan slimes!</span>");
+      return;
+    }
+    slimeScan(M, user);
+  }
 }
 
 /** /obj/machinery/computer/camera_advanced/xenobio */
@@ -336,5 +356,6 @@ world.events.on("remoteClick", (user: Mob, target: Atom, params: { shift?: boole
   pre.handled = true;
 });
 
+registerType("/obj/item/slime_scanner", SlimeScanner);
 registerType("/obj/machinery/computer/camera_advanced/xenobio", XenobioConsole);
 registerType("/mob/camera/aiEye/remote/xenobio", XenobioEye);

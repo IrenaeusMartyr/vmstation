@@ -19,7 +19,7 @@ import { Living } from "./living";
 import { Human } from "./human";
 import { Observer, ghostize, GHOST_MAX_VIEW_RANGE, POLL_IGNORE, POLL_IGNORE_DESC } from "./observer";
 import { MobSpawn, mobSpawners } from "../mob_spawn";
-import { healthScan } from "../medical/medical";
+import { healthScan, HealthScanMode } from "../medical/medical";
 import { gasScan } from "../atmos/machines";
 import { log, LogCategory } from "../../log";
 
@@ -86,7 +86,7 @@ export function jumpTo(g: Observer, target: Atom | null) {
 // mob/living/attack_ghost()'s health scan, then atom/attack_ghost(): the gas scan, an admin ghost's attack_ai(), a
 // window to look at, or just a look
 Observer.attackGhostFallback = (g, target) => {
-  if (target instanceof Living && g.healthScan) healthScan(g, target, true);
+  if (target instanceof Living && g.healthScan) healthScan(g, target, HealthScanMode.Limbs, true);
   if (g.gasScan && gasScan(g, target)) return;
   const p = g.client;
   if (!p) return;

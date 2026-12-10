@@ -16,7 +16,10 @@ import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { Clothing } from "./items";
 import { ACCESS, allStationAccess } from "../access";
-import { pick, prob, rand } from "../util";
+import { pick, prob, pTheir, rand } from "../util";
+import { distance } from "../../engine/movable";
+import { Trait } from "../../engine/traits";
+import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
@@ -33,105 +36,133 @@ export class LaserPointer extends Item {
   diode: Item | null = null;
   override initialize() {
     super.initialize();
-    const up = this.isType("/obj/item/laser_pointer/upgraded");
-    this.diode = world.spawn<Item>(up ? "/obj/item/stock_parts/micro_laser/ultra" : "/obj/item/stock_parts/micro_laser", this);
+    this.diode = world.spawn<Item>("/obj/item/stock_parts/micro_laser", this);
+    // The upgraded pointer makes its ultra diode in nullspace, leaving the first one inside
+    if (this.isType("/obj/item/laser_pointer/upgraded")) this.diode = world.spawn<Item>("/obj/item/stock_parts/micro_laser/ultra", null);
     this.pointerIconState = String(resolvedVars(this.type).pointerIconState ?? "") || pick(["red_laser", "green_laser", "blue_laser", "purple_laser"]);
   }
   rating() {
     return Number((this.diode as Item & { rating?: number } | null)?.rating ?? initial(this.diode?.type ?? "", "rating") ?? 1);
   }
-  override attackBy(item: Item, user: Mob) {
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item.isType("/obj/item/stock_parts/micro_laser")) {
-      if (this.diode) return user.toChat(`<span class='notice'>${e(this.name)} already has a diode installed.</span>`), true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.diode = item;
-      user.toChat(`<span class='notice'>You install a ${e(item.name)} in ${e(this.name)}.</span>`);
+      if (!this.diode) {
+        if (!user.transferItemTo(item, this)) return true;
+        this.diode = item;
+        user.toChat(`<span class='notice'>You install a ${e(item.name)} in ${e(this.name)}.</span>`);
+      } else user.toChat(`<span class='notice'>${e(this.name)} already has a diode installed.</span>`);
       return true;
     }
-    return super.attackBy(item, user);
-  }
-  override async screwdriverAct(user: Mob) {
-    if (!this.diode) return false;
-    user.toChat(`<span class='notice'>You remove the ${e(this.diode.name)} from ${e(this.name)}.</span>`);
-    this.diode.forceMove(user.getTurf());
-    this.diode = null;
-    return true;
+    if (item.isTool("screwdriver")) {
+      if (this.diode) {
+        user.toChat(`<span class='notice'>You remove the ${e(this.diode.name)} from the ${e(this.name)}.</span>`);
+        this.diode.forceMove(this.getTurf());
+        this.diode = null;
+      }
+      return true;
+    }
+    return super.attackBy(item, user, params);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    l.push(this.diode ? `<span class='notice'>A class <b>${this.rating()}</b> laser diode is installed. It is <i>screwed</i> in place.</span>` : "<span class='notice'>The diode is missing.</span>");
+    if (distance(user, this) <= 1 || user.isType("/mob/dead/observer")) {
+      l.push(this.diode ? `<span class='notice'>A class <b>${this.rating()}</b> laser diode is installed. It is <i>screwed</i> in place.</span>` : "<span class='notice'>The diode is missing.</span>");
+    }
     return l;
   }
-  override afterAttack(target: Atom, user: Mob, _proximity: boolean, params?: Record<string, unknown>) {
+  override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
+    super.afterAttack(target, user, proximity, params);
     this.laserAct(target, user, params);
   }
   /** laser_act() */
   laserAct(target: Atom, user: Mob, params?: Record<string, unknown>) {
     if (!world.mobsInView(target, 7).includes(user)) return;
     if (!this.diode) return user.toChat(`<span class='notice'>You point ${e(this.name)} at ${e(target.name)}, but nothing happens!</span>`);
-    if (!user.isType("/mob/living/carbon/human") && !user.isType("/mob/living/silicon")) return user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+    if (!user.isAdvancedToolUser()) return user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+    if (user instanceof Living && user.hasTrait(Trait.ChunkyFingers)) return user.toChat("<span class='warning'>Your fingers can't press the button!</span>");
+    addFingerprint(this, user);
+    // nothing happens if the battery is drained
     if (this.rechargeLocked) return user.toChat(`<span class='notice'>You point ${e(this.name)} at ${e(target.name)}, but it's still charging.</span>`);
-    let out = "";
-    const t = target.getTurf();
-    if (!t) return;
+    let outmsg = "";
+    const targloc = target.getTurf();
     const chance = this.effectchance * this.rating();
+    // human/alien mobs
     if (target instanceof Carbon) {
       if (user.zoneSelected === "eyes") {
         log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${target.ckey ?? target.name}'s eyes`);
         let severity = 1;
         if (prob(33)) severity = 2;
         else if (prob(50)) severity = 0;
-        // The chance to actually hit the eyes depends on the diode
-        const flashed = prob(chance) && target.flashAct(severity);
-        out = flashed ? `<span class='notice'>You blind ${e(target.name)} by shining ${e(this.name)} in their eyes.</span>` : `<span class='warning'>You fail to blind ${e(target.name)} by shining ${e(this.name)} at their eyes!</span>`;
+        // chance to actually hit the eyes depends on internal component
+        if (prob(chance) && target.flashAct(severity)) outmsg = `<span class='notice'>You blind ${e(target.name)} by shining ${e(this.name)} in ${pTheir(target)} eyes.</span>`;
+        else outmsg = `<span class='warning'>You fail to blind ${e(target.name)} by shining ${e(this.name)} at ${pTheir(target)} eyes!</span>`;
       }
     } else if (target.isType("/mob/living/silicon/robot")) {
-      const s = target as Living;
-      log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${s.ckey ?? s.name}'s sensors`);
+      // robots
+      const S = target as Living;
+      log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${S.ckey ?? S.name}'s sensors`);
       if (prob(chance)) {
-        s.flashAct(1, false, true);
-        s.paralyze(rand(100, 200));
-        s.toChat("<span class='danger'>Your sensors were overloaded by a laser!</span>");
-        out = `<span class='notice'>You overload ${e(s.name)} by shining ${e(this.name)} at its sensors.</span>`;
-      } else out = `<span class='warning'>You fail to overload ${e(s.name)} by shining ${e(this.name)} at its sensors!</span>`;
+        S.flashAct(1, false, true);
+        S.paralyze(rand(100, 200));
+        S.toChat("<span class='danger'>Your sensors were overloaded by a laser!</span>");
+        outmsg = `<span class='notice'>You overload ${e(S.name)} by shining ${e(this.name)} at ${pTheir(S)} sensors.</span>`;
+      } else outmsg = `<span class='warning'>You fail to overload ${e(S.name)} by shining ${e(this.name)} at ${pTheir(S)} sensors!</span>`;
     } else if (target.isType("/obj/machinery/camera")) {
+      // cameras
       if (prob(chance)) {
         target.empAct(1);
-        out = `<span class='notice'>You hit the lens of ${e(target.name)} with ${e(this.name)}, temporarily disabling the camera!</span>`;
+        outmsg = `<span class='notice'>You hit the lens of ${e(target.name)} with ${e(this.name)}, temporarily disabling the camera!</span>`;
         log(LogCategory.Attack, `${user.ckey} EMPed camera ${target.name} with a laser pointer`);
-      } else out = `<span class='warning'>You miss the lens of ${e(target.name)} with ${e(this.name)}!</span>`;
+      } else outmsg = `<span class='warning'>You miss the lens of ${e(target.name)} with ${e(this.name)}!</span>`;
     }
-    // Felinids (and cats) can't resist the light
-    for (const n of world.turfsInRange(t, 1)) {
-      for (const m of n.contents) {
-        if (m instanceof Human && m.speciesId === "felinid" && !m.incapacitated() && !m.isBlind()) {
+    if (targloc) {
+      const near = world.mobsInView(targloc, 1);
+      // catpeople
+      for (const H of near) {
+        if (!(H instanceof Human) || H.speciesId !== "felinid" || H.incapacitated() || H.eyeBlind) continue;
+        if (!(user instanceof Living) || !user.lying) {
+          // kitty always looks at the light
+          H.dir = getDir(H, targloc) || H.dir;
           if (prob(this.effectchance)) {
-            m.visibleMessage(`<span class='warning'>${e(m.name)} makes a grab for the light!</span>`, "<span class='userdanger'>LIGHT!</span>");
-            m.step?.(dirTowards(m, t));
-          } else m.visibleMessage(`<span class='notice'>${e(m.name)} looks briefly distracted by the light.</span>`, "<span class='warning'> You're briefly tempted by the shiny light... </span>");
-        } else if (m instanceof Living && m.isType("/mob/living/simple_animal/pet/cat")) {
-          if (prob(50)) {
-            m.visibleMessage(`<span class='notice'>${e(m.name)} pounces on the light!</span>`, "<span class='warning'>LIGHT!</span>");
-            m.step?.(dirTowards(m, t));
-            m.setResting(true, false);
-          } else m.visibleMessage(`<span class='notice'>${e(m.name)} looks uninterested in your games.</span>`);
-        }
+            H.visibleMessage(`<span class='warning'>${e(H.name)} makes a grab for the light!</span>`, "<span class='userdanger'>LIGHT!</span>");
+            moveOnto(H, targloc);
+            log(LogCategory.Attack, `${user.ckey} moved ${H.ckey ?? H.name} with a laser pointer`);
+          } else H.visibleMessage(`<span class='notice'>${e(H.name)} looks briefly distracted by the light.</span>`, "<span class='warning'> You're briefly tempted by the shiny light... </span>");
+        } else H.visibleMessage(`<span class='notice'>${e(H.name)} stares at the light</span>`, "<span class='warning'> You stare at the light... </span>");
+      }
+      // cats!
+      for (const C of near) {
+        if (!(C instanceof Living) || !C.isType("/mob/living/simple_animal/pet/cat")) continue;
+        if (prob(50)) {
+          C.visibleMessage(`<span class='notice'>${e(C.name)} pounces on the light!</span>`, "<span class='warning'>LIGHT!</span>");
+          moveOnto(C, targloc);
+          C.setResting(true, false);
+        } else C.visibleMessage(`<span class='notice'>${e(C.name)} looks uninterested in your games.</span>`, `<span class='warning'>You spot ${e(user.name)} shining ${e(this.name)} at you. How insulting!</span>`);
       }
     }
-    // The dot, where they pointed
-    const px = Number(params?.px ?? 16) - 16;
-    const py = Number(params?.py ?? 16) - 16;
-    world.fx({ kind: "flick", icon: "icons/obj/projectiles", state: this.pointerIconState, x: t.x, y: t.y, duration: 1000, ...{ px, py } } as never, t);
-    user.toChat(out || `<span class='info'>You point ${e(this.name)} at ${e(target.name)}.</span>`);
+    // laser pointer image, where they clicked or about the target
+    let px: number, py: number;
+    if (params && (params.px !== undefined || params.py !== undefined)) {
+      px = Number(params.px ?? 16) - 16;
+      py = Number(params.py ?? 16) - 16;
+    } else {
+      px = target.pixelX + rand(-5, 5);
+      py = target.pixelY + rand(-5, 5);
+    }
+    user.toChat(outmsg || `<span class='info'>You point ${e(this.name)} at ${e(target.name)}.</span>`);
     this.energy--;
-    if (this.energy <= this.maxEnergy && !this.recharging) {
-      this.recharging = true;
-      SSobj.processing.add(this);
+    if (this.energy <= this.maxEnergy) {
+      if (!this.recharging) {
+        this.recharging = true;
+        SSobj.processing.add(this);
+      }
+      if (this.energy <= 0) {
+        user.toChat(`<span class='warning'>${e(this.name)}'s battery is overused, it needs time to recharge!</span>`);
+        this.rechargeLocked = true;
+      }
     }
-    if (this.energy <= 0) {
-      user.toChat(`<span class='warning'>${e(this.name)}'s battery is overused, it needs time to recharge!</span>`);
-      this.rechargeLocked = true;
-    }
+    // flick_overlay_view(I, targloc, 10)
+    if (targloc) world.fx({ kind: "flick", icon: "icons/obj/projectiles", state: this.pointerIconState, x: targloc.x, y: targloc.y, duration: 1000, ...{ px, py } } as never, targloc);
   }
   process() {
     if (prob(20 - (this.rechargeLocked ? 5 : 0))) {
@@ -146,13 +177,19 @@ export class LaserPointer extends Item {
     return undefined;
   }
 }
-function dirTowards(a: Atom, t: Atom) {
+/** get_dir() */
+function getDir(a: Atom, t: Atom) {
   let d = 0;
   if (t.y > a.y) d |= 1;
   if (t.y < a.y) d |= 2;
   if (t.x > a.x) d |= 4;
   if (t.x < a.x) d |= 8;
-  return d || 2;
+  return d;
+}
+/** Move(targloc): a step onto the spot, from next to it */
+function moveOnto(M: Living, T: Atom) {
+  const d = getDir(M, T);
+  if (d) M.step(d);
 }
 
 // ---- door remotes ----

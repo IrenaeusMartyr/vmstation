@@ -7,6 +7,7 @@ import { Item } from "../../engine/item";
 import { EMAGGED } from "../../engine/obj";
 import { initial } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
+import { addFingerprint } from "../forensics";
 import { Light, LIGHT_OK, LIGHT_EMPTY, LIGHT_BROKEN, LIGHT_BURNED } from "../machinery/lights";
 
 const e = escapeHtml;
@@ -37,10 +38,10 @@ export class LightReplacer extends Item {
       return true;
     }
     if (w.isType("/obj/item/shard")) {
-      if (this.uses >= this.maxUses) return user.toChat(`<span class='warning'>${e(this.name)} is full.</span>`), true;
+      if (this.uses >= this.maxUses) return user.toChat(`<span class='warning'>The ${e(this.name)} is full.</span>`), true;
       if (!user.unequip(w, true)) return true;
       this.addUses(Math.round(this.increment * 0.75));
-      user.toChat(`<span class='notice'>You insert a shard of glass into ${e(this.name)}. You have ${this.uses} light${this.uses === 1 ? "" : "s"} remaining.</span>`);
+      user.toChat(`<span class='notice'>You insert a shard of glass into the ${e(this.name)}. You have ${this.uses} light${this.uses === 1 ? "" : "s"} remaining.</span>`);
       w.qdel();
       return true;
     }
@@ -54,7 +55,7 @@ export class LightReplacer extends Item {
         }
       } else {
         if (!user.unequip(w, true)) return true;
-        user.toChat(`<span class='notice'>You insert ${e(w.name)} into ${e(this.name)}.</span>`);
+        user.toChat(`<span class='notice'>You insert ${e(w.name)} into the ${e(this.name)}.</span>`);
         this.addShards(1, user);
         w.qdel();
       }
@@ -72,11 +73,13 @@ export class LightReplacer extends Item {
         else continue;
         i.qdel();
       }
-      if (!found) return user.toChat(`<span class='warning'>${e(w.name)} contains no bulbs.</span>`), true;
-      user.toChat(`<span class='notice'>You fill ${e(this.name)} with lights from ${e(w.name)}. ${this.statusString()}</span>`);
+      // replaced_something starts TRUE, so it never says it is full
+      if (!found) return user.toChat(`<span class='warning'>The ${e(w.name)} contains no bulbs.</span>`), true;
+      user.toChat(`<span class='notice'>You fill the ${e(this.name)} with lights from the ${e(w.name)}. ${this.statusString()}</span>`);
       return true;
     }
-    return super.attackBy(w, user);
+    // Nothing else does anything to it
+    return false;
   }
   override emagAct(_user: Mob | null) {
     if (this.objFlags & EMAGGED) return false;
@@ -112,7 +115,7 @@ export class LightReplacer extends Item {
     if (newBulbs > 0) this.addUses(newBulbs);
     this.bulbShards %= this.shardsRequired;
     if (newBulbs) {
-      user?.toChat(`<span class='notice'>${e(this.name)} has fabricated a new bulb from the broken glass it has stored. It now has ${this.uses} uses.</span>`);
+      user?.toChat(`<span class='notice'>The ${e(this.name)} has fabricated a new bulb from the broken glass it has stored. It now has ${this.uses} uses.</span>`);
       this.playSound("sound/machines/ding.ogg", 50, true);
     }
     return newBulbs;
@@ -124,18 +127,24 @@ export class LightReplacer extends Item {
       this.charge = 1;
     }
   }
+  /** CanUse(): leaves a print either way */
+  canUse(user: Mob) {
+    addFingerprint(this, user);
+    return this.uses > 0;
+  }
   /** ReplaceLight() */
   replaceLight(target: Light, user: Mob) {
     if (target.status === LIGHT_OK) return user.toChat(`<span class='warning'>There is a working ${target.fitting} already inserted!</span>`);
-    if (this.uses <= 0) return user.toChat(`${e(this.name)}'s refill light blinks red.`);
+    if (!this.canUse(user)) return user.toChat(`The ${e(this.name)}'s refill light blinks red.`);
     if (!this.useLight()) return;
-    user.toChat(`<span class='notice'>You replace the ${target.fitting} with ${e(this.name)}.</span>`);
+    user.toChat(`<span class='notice'>You replace the ${target.fitting} with the ${e(this.name)}.</span>`);
     if (target.status !== LIGHT_EMPTY) {
       this.addShards(1, user);
       target.status = LIGHT_EMPTY;
       target.update();
     }
     target.status = LIGHT_OK;
+    // the status, switch count and brightness of a new bulb of the fixture's type
     target.switchcount = 0;
     target.rigged = !!(this.objFlags & EMAGGED);
     target.brightness = Number(initial(target.lightType, "brightness")) || target.brightness;
@@ -147,11 +156,11 @@ export class LightReplacer extends Item {
     if (!proximity || !t.isTurf()) return;
     let used = false;
     for (const a of [...t.contents]) {
-      if (this.uses <= 0) break;
+      if (!this.canUse(user)) break;
       used = true;
       if (a instanceof Light) this.replaceLight(a, user);
     }
-    if (!used) user.toChat(`${e(this.name)}'s refill light blinks red.`);
+    if (!used) user.toChat(`The ${e(this.name)}'s refill light blinks red.`);
   }
 }
 

@@ -9,6 +9,7 @@ import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
 import { world } from "../../engine/world";
+import { addFingerprint } from "../forensics";
 import { Carbon } from "../mobs/human";
 import { getDNA, hasDNA, DNA_MUTATION_BLOCKS } from "./dna";
 import { getInitializedMutation, discoveredMutations } from "./mutation";
@@ -26,8 +27,10 @@ export class SequenceScanner extends Item {
   ready = true;
   cooldown = 200;
   override async attack(target: Mob, user: Mob) {
-    const living = target as Mob & { hasTrait?(t: Trait): boolean; husked?: boolean };
-    if (!living.hasTrait?.(Trait.RadImmune) && !living.hasTrait?.(Trait.BadDna) && !living.husked) {
+    addFingerprint(this, user);
+    const living = target as Mob & { hasTrait?(t: Trait): boolean };
+    // no scanning if its a husk or DNA-less Species
+    if (!living.hasTrait?.(Trait.RadImmune) && !living.hasTrait?.(Trait.BadDna)) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} analyzes ${e(target.name)}'s genetic sequence.</span>`, `<span class='notice'>You analyze ${e(target.name)}'s genetic sequence.</span>`);
       this.geneScan(target, user);
     } else user.visibleMessage(`<span class='notice'>${e(user.name)} failed to analyse ${e(target.name)}'s genetic sequence.</span>`, `<span class='warning'>${e(target.name)} has no readable genetic sequence!</span>`);

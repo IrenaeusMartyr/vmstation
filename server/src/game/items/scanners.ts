@@ -25,8 +25,13 @@ export class TRayScanner extends Item {
   }
   toggle() {
     this.on = !this.on;
-    this.iconState = this.iconState.replace(/\d$/, "") + (this.on ? "1" : "0");
+    this.iconState = this.iconState.slice(0, -1) + (this.on ? "1" : "0");
     if (this.on) SSobj.processing.add(this);
+    else SSobj.processing.delete(this);
+  }
+  override cyborgUnequip(_user: Mob) {
+    if (!this.on) return;
+    this.toggle();
   }
   process() {
     if (!this.on) return PROCESS_KILL;

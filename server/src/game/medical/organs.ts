@@ -585,21 +585,6 @@ world.events.on("healAllOrgans", (m: Mob) => {
 // Brain damage lives on the mob (adjustBrainLoss), so the health analyzer leaves the brain item out
 const damageable = (o: Organ) => !(o instanceof Brain);
 
-// health analyzer: the organ damage report (scanners.dm)
-world.events.on("healthScan", (m: Mob, lines: string[]) => {
-  if (!(m instanceof Human)) return;
-  const failed: string[] = [], major: string[] = [], minor: string[] = [];
-  for (const o of organs(m)) {
-    if (!damageable(o)) continue;
-    if (o.failing) failed.push(o.name);
-    else if (o.damage > o.highThreshold) major.push(o.name);
-    else if (o.damage > o.lowThreshold) minor.push(o.name);
-  }
-  if (!failed.length && !major.length && !minor.length) return;
-  lines.push(`<span class='alert'>Non-Functional Organs: ${escapeHtml(failed.join(", "))}</span>`);
-  lines.push(`<span class='info'>Severely Damaged Organs: ${escapeHtml(major.join(", "))}</span>`);
-  lines.push(`<span class='info'>Mildly Damaged Organs: ${escapeHtml(minor.join(", "))}</span>`);
-});
 
 
 

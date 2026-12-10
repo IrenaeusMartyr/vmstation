@@ -49,7 +49,7 @@ mutationHooks.getBodypart = (H, zone) => getBodypart(H as never, zone);
 import { getDNA, hasDNA, setDNA, easyRandmut, randmuti, updateappearance, geneticsHooks } from "./dna";
 
 const SPELL = "/obj/effect/proc_holder/spell";
-const GENETIC_MUTATION = "genetic";
+export const GENETIC_MUTATION = "genetic";
 const TRAIT_HULK = "hulk";
 const GENETICS_ICON = "icons/effects/genetics";
 const indicator = (state: string, layer: number): VisualIndicator => ({ icon: GENETICS_ICON, state, layer });

@@ -914,9 +914,9 @@ world.events.on("mobAccess", (m: Living, out: { access: number[] }) => {
   const p = n?.programs.find((x) => x.path.endsWith("/triggered/access"));
   if (p?.activated && Array.isArray(p.state.access)) out.access = [...new Set([...out.access, ...(p.state.access as number[])])];
 });
-world.events.on("healthScan", (m: Living, lines: string[]) => {
-  const n = naniteOf(m);
-  if (n && !n.stealth) lines.push(`<span class='notice'><b>Nanites Detected</b> - Saturation: ${Math.round(n.volume)}/${n.max}</span>`);
+// COMSIG_NANITE_SCAN: nanite_scan()
+world.events.on("naniteScan", (m: Living, user: Mob, fullScan: boolean) => {
+  naniteOf(m)?.scan(user, fullScan);
 });
 // Voice sensors hear their host's surroundings
 world.events.on("hear", (speaker: Atom, text: string) => {

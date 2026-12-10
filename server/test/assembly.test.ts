@@ -71,7 +71,7 @@ test("assemblies, door wires, transfer valves", async () => {
   s4.secured = false;
   h.putInHand(s4, h.activeHand);
   ttv.attackBy(s4, h);
-  assert.ok(ttv.device === s4, "device attached");
+  assert.ok(ttv.attachedDevice === s4, "device attached");
   s4.code = 77; s1.code = 77;
   s1.nextActivate = 0;
   s1.signal(h);

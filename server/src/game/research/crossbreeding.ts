@@ -46,8 +46,12 @@ const PLASMA = "/datum/reagent/toxin/plasma";
 const typePath = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
 // ---- feeding a slime: ten extracts and its core is crossed ----
-const SLIME_EXTRACT_CROSSING_REQUIRED = 10;
+export const SLIME_EXTRACT_CROSSING_REQUIRED = 10;
 const crossing = new WeakMap<Slime, { effectmod: string; applied: number }>();
+/** A slime's effectmod and how many extracts have been applied toward it */
+export function slimeCrossing(slime: Slime): { readonly effectmod: string; readonly applied: number } | null {
+  return crossing.get(slime) ?? null;
+}
 function feedExtract(slime: Slime, extract: SlimeExtract, user: Mob) {
   if (slime.stat) return user.toChat("<span class='warning'>The slime is dead!</span>"), true;
   if (!slime.isAdult) return user.toChat("<span class='warning'>The slime must be an adult to cross its core!</span>"), true;

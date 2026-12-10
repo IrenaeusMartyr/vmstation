@@ -759,8 +759,9 @@ export class JanitorialCart extends Structure implements UIHost {
         if (this.putInCart(I, user)) this.myspray = I;
       } else user.toChat(failMsg);
     } else if (I.isType("/obj/item/lightreplacer")) {
+      // janicart_insert(): a cyborg's stays in its module
       if (!this.myreplacer) {
-        if (this.putInCart(I, user)) this.myreplacer = I;
+        if (!I.isType("/obj/item/lightreplacer/cyborg") && this.putInCart(I, user)) this.myreplacer = I;
       } else user.toChat(failMsg);
     } else if (I.isType("/obj/item/clothing/suit/caution")) {
       if (this.signs < this.maxSigns) {

@@ -161,6 +161,8 @@ export class Mob extends Movable {
   seeInDark = 2;
   /** lighting_alpha: 255 is normal darkness, night vision eyes see through some of it (192) */
   lightingAlpha = 255;
+  /** The alpha of the camera static plane master on this mob's HUD */
+  cameraStaticAlpha = 255;
   /** Bitflags SEE_TURFS / SEE_MOBS / SEE_OBJS for xray-ish vision */
   sight = 0;
   /** Lets ghosts see invisible stuff */

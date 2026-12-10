@@ -1,6 +1,7 @@
 // Medical: health analyzers, sleepers and the DNA scanner. Ported from game/objects/items/devices/scanners.dm,
 // machinery/sleeper.dm and machinery/dna_scanner.dm
 import { checkNapViolations } from "../economy";
+import { addFingerprint } from "../forensics";
 import { addQuirk } from "../quirks";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -15,16 +16,26 @@ import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
-import { getOrganLoss } from "./organs";
+import { getOrganLoss, getOrgan, organs, Brain, type Organ } from "./organs";
+import { traumasOf, TRAUMA_RESILIENCE_SURGERY, TRAUMA_RESILIENCE_LOBOTOMY, TRAUMA_RESILIENCE_MAGIC, TRAUMA_RESILIENCE_ABSOLUTE } from "./traumas";
+import { undergoingCardiacArrest } from "./internal_organs/heart";
+import { DEFIB_TIME_LIMIT } from "./defib";
+import { diseasesOf, HIDDEN_SCANNER } from "../disease/disease";
+import { getDNA, hasDNA } from "../genetics/dna";
+import { HULK } from "../genetics/mutation";
+import { GENETIC_MUTATION } from "../genetics/mutations";
+import { T0C } from "../atmos/gas";
+import { Trait } from "../../engine/traits";
+import { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY } from "../mobs/human";
 import { Carbon, Human } from "../mobs/human";
 import { getDamagedBodyparts } from "../mobs/bodyparts";
 import { Observer } from "../mobs/observer";
 import { Cell } from "../combat/weapons";
-import { reagentName, Reagents } from "../reagents/holder";
+import { reagentName, REAGENTS, Reagents } from "../reagents/holder";
 import type { UIHost } from "../ui";
 import { openUI, updateUIs, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob, pickNTake, displayTimeText } from "../util";
+import { prob, pickNTake, displayTimeText, rand, englishList, capitalize } from "../util";
 import type { Player } from "../../net/player";
 import { Mob, Stat, Intent, CLICK_CD_BREAKOUT } from "../../engine/mob";
 
@@ -43,38 +54,197 @@ export function chemscan(user: Mob, M: Atom) {
   } else user.toChat("<span class='notice'>Subject is not addicted to any reagents.</span>");
 }
 
-export function healthScan(user: Mob, m: Living, advanced = false, mode = HealthScanMode.Limbs) {
-  const pct = Math.round((m.health / m.maxHealth) * 100);
-  const lines = [
-    `<b>Analyzing results for ${escapeHtml(m.name)}:</b>`,
-    `Overall status: ${m.stat === Stat.Dead ? "<span class='danger'>Deceased</span>" : `${pct}% healthy`}`,
-    `Damage Specifics: <span style='color:#4fa0ff'>${Math.round(m.oxyLoss)}</span>-<span style='color:#46cd46'>${Math.round(m.toxLoss)}</span>-<span style='color:#ff8000'>${Math.round(m.getFireLoss())}</span>-<span style='color:#ff3333'>${Math.round(m.getBruteLoss())}</span> (oxy-tox-burn-brute)`,
-  ];
+/** A number as DM's [] would print it: six significant figures */
+const dmNum = (x: number) => String(Number(x.toPrecision(6)));
+
+/** healthscan(): what a health analyzer (or a PDA's medical scanner, or a ghost) reports about someone */
+export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, advanced = false) {
+  if (user instanceof Living && (user.incapacitated() || user.eyeBlind)) return;
+  const say = (s: string) => user.toChat(s);
+  // Damage specifics
+  let oxyLoss = M.oxyLoss;
+  const toxLoss = M.toxLoss;
+  const fireLoss = M.getFireLoss();
+  const bruteLoss = M.getBruteLoss();
+  let mobStatus = M.stat === Stat.Dead ? "<span class='alert'><b>Deceased</b></span>" : `<b>${dmNum(Math.round((M.health / M.maxHealth) * 100) / 100 * 100)} % healthy</b>`;
+  if (M.hasTrait(Trait.FakeDeath) && !advanced) {
+    mobStatus = "<span class='alert'><b>Deceased</b></span>";
+    // Random oxygen loss
+    oxyLoss = Math.max(rand(1, 40), oxyLoss, 300 - (toxLoss + fireLoss + bruteLoss));
+  }
+  if (M instanceof Human && undergoingCardiacArrest(M) && M.stat !== Stat.Dead) say("<span class='danger'>Subject suffering from heart attack: Apply defibrillation or other electric shock immediately!</span>");
+  say(`<span class='info'>Analyzing results for ${escapeHtml(M.name)}:\n\tOverall status: ${mobStatus}</span>`);
+
+  // Damage descriptions
+  if (bruteLoss > 10) say(`\t<span class='alert'>${bruteLoss > 50 ? "Severe" : "Minor"} tissue damage detected.</span>`);
+  if (fireLoss > 10) say(`\t<span class='alert'>${fireLoss > 50 ? "Severe" : "Minor"} burn damage detected.</span>`);
+  if (oxyLoss > 10) say(`\t<span class='info'><span class='alert'>${oxyLoss > 50 ? "Severe" : "Minor"} oxygen deprivation detected.</span>`);
+  if (toxLoss > 10) say(`\t<span class='alert'>${toxLoss > 50 ? "Severe" : "Minor"} amount of toxin damage detected.</span>`);
+  if (M.getStaminaLoss()) {
+    say("\t<span class='alert'>Subject appears to be suffering from fatigue.</span>");
+    if (advanced) say(`\t<span class='info'>Fatigue Level: ${dmNum(M.getStaminaLoss())}%.</span>`);
+  }
+  if (M.cloneLoss) {
+    say(`\t<span class='alert'>Subject appears to have ${M.cloneLoss > 30 ? "Severe" : "Minor"} cellular damage.</span>`);
+    if (advanced) say(`\t<span class='info'>Cellular Damage Level: ${dmNum(M.cloneLoss)}.</span>`);
+  }
+  if (!(M instanceof Carbon) || !getOrgan(M, "brain")) say("\t<span class='alert'>Subject lacks a brain.</span>");
+  if (M instanceof Carbon) {
+    const traumas = M instanceof Human ? traumasOf(M) : [];
+    if (traumas.length) {
+      const traumaText = traumas.map((B) => {
+        let desc = "";
+        switch (B.resilience) {
+          case TRAUMA_RESILIENCE_SURGERY:
+            desc += "severe ";
+            break;
+          case TRAUMA_RESILIENCE_LOBOTOMY:
+            desc += "deep-rooted ";
+            break;
+          case TRAUMA_RESILIENCE_MAGIC:
+          case TRAUMA_RESILIENCE_ABSOLUTE:
+            desc += "permanent ";
+            break;
+        }
+        return desc + B.scanDesc;
+      });
+      say(`\t<span class='alert'>Cerebral traumas detected: subject appears to be suffering from ${englishList(traumaText)}.</span>`);
+    }
+    if (M instanceof Human && M.quirks.length) say(`\t<span class='info'>Subject has the following physiological traits: ${M.quirks.join(", ")}.</span>`);
+  }
+  if (advanced) say(`\t<span class='info'>Brain Activity Level: ${dmNum((200 - (M instanceof Carbon ? getOrganLoss(M, "brain") : 0)) / 2)}%.</span>`);
+  if (M.radiation) {
+    say("\t<span class='alert'>Subject is irradiated.</span>");
+    if (advanced) say(`\t<span class='info'>Radiation Level: ${dmNum(M.radiation)}%.</span>`);
+  }
+  if (advanced && M instanceof Carbon && M.hallucination) say("\t<span class='info'>Subject is hallucinating.</span>");
+
+  // Eyes and ears
+  if (advanced && M instanceof Carbon) {
+    const ears = getOrgan(M, "ears") as (Organ & { deaf: number }) | null;
+    say("\t<span class='info'><b>==EAR STATUS==</b></span>");
+    if (ears?.isType("/obj/item/organ/ears")) {
+      let healthy = true;
+      if (M.traits.hasFrom(Trait.Deaf, GENETIC_MUTATION)) {
+        healthy = false;
+        say("\t<span class='alert'>Subject is genetically deaf.</span>");
+      } else if (M.hasTrait(Trait.Deaf)) {
+        healthy = false;
+        say("\t<span class='alert'>Subject is deaf.</span>");
+      } else {
+        if (ears.damage) {
+          say(`\t<span class='alert'>Subject has ${ears.damage > ears.maxHealth ? "permanent " : "temporary "}hearing damage.</span>`);
+          healthy = false;
+        }
+        if (ears.deaf) {
+          say(`\t<span class='alert'>Subject is ${ears.damage > ears.maxHealth ? "permanently " : "temporarily "} deaf.</span>`);
+          healthy = false;
+        }
+      }
+      if (healthy) say("\t<span class='info'>Healthy.</span>");
+    } else say("\t<span class='alert'>Subject does not have ears.</span>");
+    const eyes = getOrgan(M, "eye_sight");
+    say("\t<span class='info'><b>==EYE STATUS==</b></span>");
+    if (eyes?.isType("/obj/item/organ/eyes")) {
+      let healthy = true;
+      if (M.hasTrait(Trait.Blind)) {
+        say("\t<span class='alert'>Subject is blind.</span>");
+        healthy = false;
+      }
+      if (M.nearsightSources.size || (M instanceof Human && M.quirks.includes("Nearsighted"))) {
+        say("\t<span class='alert'>Subject is nearsighted.</span>");
+        healthy = false;
+      }
+      if (eyes.damage > 30) {
+        say("\t<span class='alert'>Subject has severe eye damage.</span>");
+        healthy = false;
+      } else if (eyes.damage > 20) {
+        say("\t<span class='alert'>Subject has significant eye damage.</span>");
+        healthy = false;
+      } else if (eyes.damage) {
+        say("\t<span class='alert'>Subject has minor eye damage.</span>");
+        healthy = false;
+      }
+      if (healthy) say("\t<span class='info'>Healthy.</span>");
+    } else say("\t<span class='alert'>Subject does not have eyes.</span>");
+  }
+
   // Body part damage report
-  if (m instanceof Carbon && mode === HealthScanMode.Limbs) {
-    const damaged = getDamagedBodyparts(m, true, true);
-    if (damaged.length || m.oxyLoss > 0 || m.toxLoss > 0 || m.getFireLoss() > 0) {
-      for (const org of damaged) lines.push(`&nbsp;&nbsp;${escapeHtml(org.name.charAt(0).toUpperCase() + org.name.slice(1))}: <font color='red'>${Math.round(org.bruteDam)}</font>-<font color='#FF8000'>${Math.round(org.burnDam)}</font>`);
+  if (M instanceof Carbon && mode === HealthScanMode.Limbs) {
+    const damaged = getDamagedBodyparts(M, true, true);
+    if (damaged.length || oxyLoss > 0 || toxLoss > 0 || fireLoss > 0) {
+      say(`<span class='info'>\tDamage: <span class='info'><font color='red'>Brute</font></span>-<font color='#FF8000'>Burn</font>-<font color='green'>Toxin</font>-<font color='blue'>Suffocation</font>\n\t\tSpecifics: <font color='red'>${dmNum(bruteLoss)}</font>-<font color='#FF8000'>${dmNum(fireLoss)}</font>-<font color='green'>${dmNum(toxLoss)}</font>-<font color='blue'>${dmNum(oxyLoss)}</font></span>`);
+      for (const org of damaged) say(`\t\t<span class='info'>${escapeHtml(capitalize(org.name))}: ${org.bruteDam > 0 ? `<font color='red'>${dmNum(org.bruteDam)}</font></span>` : "<font color='red'>0</font>"}-${org.burnDam > 0 ? `<font color='#FF8000'>${dmNum(org.burnDam)}</font>` : "<font color='#FF8000'>0</font>"}`);
     }
   }
-  if (m.cloneLoss) lines.push(`<span class='warning'>Subject appears to have ${m.cloneLoss > 30 ? "severe" : "minor"} cellular damage.</span>`);
-  if (m.brainLoss) lines.push(`<span class='warning'>Subject has ${m.brainLoss > 100 ? "severe" : "minor"} brain damage.</span>`);
-  lines.push(`Body temperature: ${(m.bodytemperature - 273.15).toFixed(1)} &deg;C`);
-  world.events.emit("healthScan", m, lines);
-  if (m.stat === Stat.Dead) lines.push(`<span class='danger'>Time of death: ${new Date(m.timeOfDeath).toLocaleTimeString()}</span>`);
-  if (m instanceof Human && !m.noBlood()) {
-    if (m.bleedRate) lines.push("<span class='danger'>Subject is bleeding!</span>");
-    const blood = Math.round((m.bloodVolume / 560) * 100);
-    lines.push(`Blood level: ${blood < 80 ? `<span class='danger'>${blood}%</span>` : `${blood}%`}, ${Math.round(m.bloodVolume)} cl, type: ${escapeHtml(m.bloodType)}`);
-    if (m.quirks.length) lines.push(`<span class='notice'>Medical record notes: ${escapeHtml(m.quirks.join(", "))}</span>`);
+
+  // Organ damages report
+  if (M instanceof Human) {
+    const failed: string[] = [], major: string[] = [], minor: string[] = [];
+    for (const organ of organs(M)) {
+      // the brain's damage is kept on the mob
+      const damage = organ instanceof Brain ? M.brainLoss : organ.damage;
+      if (organ.failing) failed.push(organ.name);
+      else if (damage > organ.highThreshold) major.push(organ.name);
+      else if (damage > organ.lowThreshold) minor.push(organ.name);
+    }
+    // if we report one organ, we report all organs, even if the lists are empty, just for consistency
+    if (failed.length || major.length || minor.length) {
+      const line = (cls: string, label: string, names: string[]) => `\t<span class='${cls}'>${label}: ${names.join(", ")}</span>`;
+      say(line("info", "Mildly Damaged Organs", minor));
+      say(line("info", "Severely Damaged Organs", major));
+      say(line("alert", "Non-Functional Organs", failed));
+    }
+    // Genetic damage
+    if (advanced && hasDNA(M)) say(`\t<span class='info'>Genetic Stability: ${dmNum(getDNA(M).stability)}%.</span>`);
   }
-  if (m instanceof Carbon && m.reagents.list.length) {
-    lines.push("Subject contains the following reagents:");
-    for (const r of m.reagents.list) lines.push(`&nbsp;&nbsp;${r.volume.toFixed(1)} units of ${escapeHtml(reagentName(r.type))}${r.overdosed ? " <span class='danger'>- OVERDOSING</span>" : ""}`);
+
+  // Species and body temperature
+  if (M instanceof Human) {
+    const S = M.species;
+    // a species' mutant organs never differ from their initial values, so only the hulk is a mutant
+    const mutant = !!getDNA(M).checkMutation(HULK);
+    say(`<span class='info'>Species: ${escapeHtml(S.name)}${mutant ? "-derived mutant" : ""}</span>`);
   }
-  if (m.stat === Stat.Dead && m.ckey && !m.client && !findGhost(m)) lines.push("<span class='danger'>The patient's soul has departed. They cannot be revived.</span>");
-  user.toChat(`<div class='examine'>${lines.join("<br>")}</div>`);
-  void advanced;
+  say(`<span class='info'>Body temperature: ${dmNum(Math.round((M.bodytemperature - T0C) * 10) / 10)} &deg;C (${dmNum(Math.round((M.bodytemperature * 1.8 - 459.67) * 10) / 10)} &deg;F)</span>`);
+
+  // Time of death
+  if (M.tod && (M.stat === Stat.Dead || (M.hasTrait(Trait.FakeDeath) && !advanced))) {
+    say(`<span class='info'>Time of Death:</span> ${M.tod}`);
+    const tdelta = Math.round((Date.now() - M.timeOfDeath) / 100);
+    if (tdelta < DEFIB_TIME_LIMIT * 10) say(`<span class='danger'>Subject died ${displayTimeText(tdelta)} ago, defibrillation may be possible!</span>`);
+  }
+
+  for (const D of diseasesOf(M)) {
+    if (D.visibilityFlags & HIDDEN_SCANNER) continue;
+    say(`<span class='alert'><b>Warning: ${escapeHtml(D.form)} detected</b>\nName: ${escapeHtml(D.name)}.\nType: ${escapeHtml(D.spreadText)}.\nStage: ${D.stage}/${D.maxStages}.\nPossible Cure: ${escapeHtml(D.cureText)}</span>`);
+  }
+
+  // Blood Level
+  if (M instanceof Carbon && hasDNA(M)) {
+    const C = M;
+    const bloodId = C.getBloodId();
+    if (bloodId) {
+      if (C instanceof Human && C.bleedRate) say("<span class='danger'>Subject is bleeding!</span>");
+      const bloodPercent = Math.round((C.bloodVolume / BLOOD_VOLUME_NORMAL) * 100);
+      let bloodType = getDNA(C).bloodType;
+      // special blood substance
+      if (bloodId !== "/datum/reagent/blood") bloodType = REAGENTS.has(bloodId) ? reagentName(bloodId) : bloodId;
+      if (C.bloodVolume <= BLOOD_VOLUME_SAFE && C.bloodVolume > BLOOD_VOLUME_OKAY) say(`<span class='danger'>LOW blood level ${bloodPercent} %, ${dmNum(C.bloodVolume)} cl,</span> <span class='info'>type: ${escapeHtml(bloodType)}</span>`);
+      else if (C.bloodVolume <= BLOOD_VOLUME_OKAY) say(`<span class='danger'>CRITICAL blood level ${bloodPercent} %, ${dmNum(C.bloodVolume)} cl,</span> <span class='info'>type: ${escapeHtml(bloodType)}</span>`);
+      else say(`<span class='info'>Blood level ${bloodPercent} %, ${dmNum(C.bloodVolume)} cl, type: ${escapeHtml(bloodType)}</span>`);
+    }
+    let cyberimpDetect = "";
+    for (const CI of C instanceof Human ? organs(C) : []) {
+      if (CI.isType("/obj/item/organ/cyberimp") && !(CI as Organ & { syndicateImplant: boolean }).syndicateImplant) cyberimpDetect += `${escapeHtml(C.name)} is modified with a ${escapeHtml(CI.name)}.<br>`;
+    }
+    if (cyberimpDetect) {
+      say("<span class='notice'>Detected cybernetic modifications:</span>");
+      say(`<span class='notice'>${cyberimpDetect}</span>`);
+    }
+  }
+  // COMSIG_NANITE_SCAN
+  world.events.emit("naniteScan", M, user, false);
 }
 
 /** A health analyzer's verbosity: whether its scans list the damage to each limb */
@@ -90,10 +260,32 @@ export class HealthAnalyzer extends Item {
   scanmode = 0;
   advanced = false;
   override attack(target: Mob, user: Mob) {
+    // Clumsiness/brain damage check
+    if (user instanceof Living && (user.hasTrait(Trait.Clumsy) || user.hasTrait(Trait.Dumb)) && prob(50)) {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} analyzes the floor's vitals!</span>`, "<span class='notice'>You stupidly try to analyze the floor's vitals!</span>");
+      user.toChat("<span class='info'>Analyzing results for The floor:\n\tOverall status: <b>Healthy</b></span>");
+      user.toChat("<span class='info'>Key: <font color='blue'>Suffocation</font>/<font color='green'>Toxin</font>/<font color='#FF8000'>Burn</font>/<font color='red'>Brute</font></span>");
+      user.toChat("<span class='info'>\tDamage specifics: <font color='blue'>0</font>-<font color='green'>0</font>-<font color='#FF8000'>0</font>-<font color='red'>0</font></span>");
+      user.toChat("<span class='info'>Body temperature: ???</span>");
+      return;
+    }
     if (!(target instanceof Living)) return;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} analyzes ${escapeHtml(target.name)}'s vitals.</span>`, `<span class='notice'>You analyze ${escapeHtml(target.name)}'s vitals.</span>`);
-    if (this.scanmode === 0) healthScan(user, target, this.advanced, this.mode);
-    else chemscan(user, target);
+    if (this.scanmode === 0) healthScan(user, target, this.mode, this.advanced);
+    else if (this.scanmode === 1) chemscan(user, target);
+    addFingerprint(this, user);
+  }
+  /** set src in usr */
+  private inInventoryOf(user: Mob) {
+    for (let a: Atom | null = this.loc; a; a = a.loc) if (a === user) return true;
+    return false;
+  }
+  /** verb/toggle_mode(): Switch Verbosity */
+  contextVerbs(user: Mob) {
+    return this.inInventoryOf(user) ? [{ name: "toggle_mode", label: "Switch Verbosity" }] : [];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "toggle_mode" && this.inInventoryOf(user)) this.toggleMode(user);
   }
   override attackSelf(user: Mob) {
     if (!this.scanmode) {
@@ -107,7 +299,7 @@ export class HealthAnalyzer extends Item {
   /** toggle_mode(): Switch Verbosity */
   toggleMode(user: Mob) {
     if (user.incapacitated()) return;
-    this.mode = this.mode === HealthScanMode.Limbs ? HealthScanMode.Brief : HealthScanMode.Limbs;
+    this.mode = this.mode ? HealthScanMode.Brief : HealthScanMode.Limbs;
     user.toChat(this.mode === HealthScanMode.Limbs ? "The scanner now shows specific limb damage." : "The scanner no longer shows limb damage.");
   }
 }

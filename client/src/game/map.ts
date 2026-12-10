@@ -102,6 +102,8 @@ export class MapScene extends Phaser.Scene {
   private camStatic: FramePacket["camStatic"] = null;
   private staticImages: Phaser.GameObjects.Image[] = [];
   private staticDef: StateDef | null = null;
+  private aiDetect: FramePacket["aiDetect"] = null;
+  private aiDetectImages: Phaser.GameObjects.TileSprite[] = [];
   private light!: Phaser.GameObjects.RenderTexture;
   /** One pixel per lighting corner, stretched over the view with linear filtering: the original's corner gradient */
   private lightCorners!: Phaser.Textures.CanvasTexture;
@@ -264,6 +266,10 @@ export class MapScene extends Phaser.Scene {
       this.camStatic = f.camStatic;
       this.drawStatic();
     }
+    if (f.aiDetect !== undefined) {
+      this.aiDetect = f.aiDetect;
+      this.drawAiDetect();
+    }
   }
 
   private tileKey(x: number, y: number) {
@@ -351,6 +357,8 @@ export class MapScene extends Phaser.Scene {
     this.mask.clear();
     this.camStatic = null;
     this.drawStatic();
+    this.aiDetect = null;
+    this.drawAiDetect();
   }
 
   private updateDepth(v: AtomView) {
@@ -659,8 +667,35 @@ export class MapScene extends Phaser.Scene {
         const img = this.add.image((x - 1) * TILE, -y * TILE, icon, frameIndex(this.staticDef, SOUTH, f)).setOrigin(0, 0);
         this.worldLayer.add(img);
         img.setDepth(17000);
+        img.setAlpha(st.alpha / 255);
         this.staticImages.push(img);
       }
+    }
+    this.worldLayer.sortChildrenFlag = true;
+  }
+
+  /** DATA_HUD_AI_DETECT: alphacolors.dmi at alpha 100 in each eye's colour over every turf the eye sees, on the game
+   *  plane at ABOVE_ALL_MOB_LAYER */
+  private drawAiDetect() {
+    for (const img of this.aiDetectImages) img.destroy();
+    this.aiDetectImages = [];
+    const blocks = this.aiDetect;
+    if (!blocks?.length) return;
+    const icon = "icons/effects/alphacolors";
+    const meta = metaNow(icon);
+    if (meta === undefined) {
+      void loadIcon(icon).then(() => this.drawAiDetect());
+      return;
+    }
+    const def = meta?.states[""];
+    if (!def) return;
+    for (const b of blocks) {
+      const img = this.add.tileSprite((b.x0 - 1) * TILE, -b.y1 * TILE, (b.x1 - b.x0 + 1) * TILE, (b.y1 - b.y0 + 1) * TILE, icon, frameIndex(def, SOUTH, 0)).setOrigin(0, 0);
+      img.setTint(Number.parseInt(b.color.slice(1), 16));
+      img.setAlpha(100 / 255);
+      this.worldLayer.add(img);
+      img.setDepth(-1000 + 4.5 * 10 + 0.5);
+      this.aiDetectImages.push(img);
     }
     this.worldLayer.sortChildrenFlag = true;
   }

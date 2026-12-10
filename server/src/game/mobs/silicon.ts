@@ -32,7 +32,7 @@ import type { SpeechComposer } from "../speech";
 import { RADIO_CHANNELS } from "../communications";
 import { livingRadio, MODE_ROBOT } from "../speech";
 import { ITALICS, REDUCE_RANGE } from "../../engine/item";
-import { cameranet, USE_STATIC_NONE, USE_STATIC_OPAQUE, type CameraChunk } from "../silicon/cameranet";
+import { cameranet, transparentStaticEyes, USE_STATIC_NONE, USE_STATIC_OPAQUE, USE_STATIC_TRANSPARENT, type CameraChunk } from "../silicon/cameranet";
 import { Camera } from "../machinery/camera";
 import { prompts } from "../input";
 import type { Area } from "../../engine/area";
@@ -2650,12 +2650,18 @@ export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Pla
   return s;
 }
 
-// The AI's camera static (cameranet.obscured in client.images): turfs no camera sees, around an eye that uses static
+// The AI's camera static (cameranet.obscured in client.images): turfs no camera sees, around an eye that uses static.
+// An eye seen through (obscured_transparent), like the AI detector's, gives its user static that hides nothing
 game.cameraStatic = (viewer: Mob) => {
   // The AI's eye, or a camera console's remote eye
   const eye = viewer.eye as (Atom & { visibleCameraChunks?: Set<CameraChunk>; useStatic?: number }) | null;
-  if (!eye?.visibleCameraChunks || !eye.useStatic || eye.useStatic === USE_STATIC_NONE || !eye.visibleCameraChunks.size) return null;
-  return (t: Turf) => cameranet.isObscured(t);
+  const streams = (e: { visibleCameraChunks?: Set<CameraChunk>; useStatic?: number } | null, kind: number) =>
+    !!e?.visibleCameraChunks?.size && e.useStatic === kind;
+  if (streams(eye, USE_STATIC_OPAQUE)) return { obscured: (t: Turf) => cameranet.isObscured(t), opaque: true };
+  for (const E of transparentStaticEyes) {
+    if (E.getViewerMob() === viewer && streams(E, USE_STATIC_TRANSPARENT)) return { obscured: (t: Turf) => cameranet.isObscured(t), opaque: false };
+  }
+  return null;
 };
 
 // The AI's links (alarms, relayed speech) and its alerts window: Topic() in ai.dm

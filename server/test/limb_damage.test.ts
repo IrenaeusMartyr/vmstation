@@ -37,6 +37,7 @@ test("limb damage", async () => {
   f.applyDamage(31, "brute", "r_leg");
   assert.ok(isLimbDisabled(f, "r_leg"), "frail bones give out at 30");
   const lines: string[] = [];
-  world.events.emit("healthScan", f, lines);
-  assert.ok(lines.some((l) => l.includes("(disabled)")));
+  const { healthScan } = await import("../src/game/medical/medical");
+  healthScan({ toChat: (s: string) => lines.push(s) } as any, f);
+  assert.ok(lines.some((l) => l.includes("Right leg: <font color='red'>31</font>")), lines.join("\n"));
 });

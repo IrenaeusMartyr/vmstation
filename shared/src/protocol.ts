@@ -80,7 +80,9 @@ export interface FramePacket {
   /** Turfs you can currently see. Anything else is darkness */
   visible?: { x0: number; y0: number; w: number; h: number; mask: string };
   /** The AI camera net's static over the view ("1" = static), or null when the viewer sees none */
-  camStatic?: { x0: number; y0: number; w: number; h: number; mask: string } | null;
+  camStatic?: { x0: number; y0: number; w: number; h: number; mask: string; alpha: number } | null;
+  /** DATA_HUD_AI_DETECT: the blocks of turfs AI eyes are looking at, tinted in each eye's colour, or null for none */
+  aiDetect?: { x0: number; y0: number; x1: number; y1: number; color: string }[] | null;
   eye?: { x: number; y: number; z: number; follow?: number };
   /** lighting_alpha: how dark the dark is for this viewer, 255 normal, lower for night vision */
   lightingAlpha?: number;

@@ -29,9 +29,35 @@ test("camera net", async () => {
   assert.ok(eye.visibleCameraChunks.size > 0, "chunks streamed");
   assert.ok(cameranet.checkTurfVis(at(10, 7)), "the camera's turf is visible");
   assert.ok(!cameranet.checkTurfVis(at(20, 7)), "behind the wall is not");
-  const obscured = game.cameraStatic(ai)!;
+  const { obscured, opaque } = game.cameraStatic(ai)!;
+  assert.ok(opaque);
   assert.ok(obscured, "the AI sees static");
   assert.ok(obscured(at(20, 7)) && !obscured(at(10, 7)), "static where no camera looks");
+
+  // The AI detector: red with the eye close by, yellow further off; its HUD shows the static seen through and the
+  // block the eye looks at
+  const holder = world.spawn<any>("/mob/living/carbon/human", at(13, 7));
+  holder.toChat = () => {};
+  const detector = world.spawn<any>("/obj/item/multitool/ai_detect", at(13, 7));
+  holder.putInActiveHand(detector);
+  detector.process();
+  assert.equal(detector.detectState, "_red", "the eye is on screen");
+  assert.equal(detector.iconState, "multitool", "and it still looks like a multitool");
+  eye.setEyeLoc(at(2, 7));
+  world.time += 20;
+  detector.process();
+  assert.equal(detector.detectState, "_yellow", "near");
+  eye.setEyeLoc(at(10, 7));
+  assert.equal(game.cameraStatic(holder), null, "no static without the HUD");
+  detector.toggleHud(holder);
+  const seen = game.cameraStatic(holder)!;
+  assert.ok(seen && !seen.opaque && seen.obscured(at(20, 7)), "static seen through");
+  assert.equal(holder.cameraStaticAlpha, 150);
+  assert.deepEqual(game.aiDetectHud(holder), [{ x0: 3, y0: 1, x1: 17, y1: 15, color: "#FF0000" }]);
+  holder.dropItem(detector);
+  assert.equal(game.cameraStatic(holder), null, "dropped, the HUD goes");
+  assert.equal(game.aiDetectHud(holder), null);
+  detector.qdel();
 
   // Moving with acceleration covers more ground
   ai.sprint = 50;
@@ -56,6 +82,33 @@ test("camera net", async () => {
   console_.checkEye(viewer);
   assert.equal(viewer.eye, null, "walked away, back to their own eyes");
   prompts.choose = orig;
+
+  // The camera bug: every working station camera is listed, and viewing one looks through it
+  const spy = world.spawn<any>("/mob/living/carbon/human", at(9, 9));
+  spy.toChat = () => {};
+  const bug = world.spawn<any>("/obj/item/camera_bug", at(9, 9));
+  spy.putInActiveHand(bug);
+  cam.cTag = "Test Cam";
+  // The list is only rebuilt ten seconds into the round
+  if (world.time <= 100) world.time = 101;
+  cam.stat = 0;
+  const listing = bug.uiData().html as string;
+  assert.ok(listing.includes("Test Cam"), listing);
+  cam.attackBy(bug, spy);
+  assert.equal(cam.bug, bug, "bugged");
+  assert.ok((bug.uiData().html as string).includes("[Disable]"));
+  bug.attackSelf(spy);
+  bug.uiAct(spy, "topic", { view: cam.id });
+  await new Promise((r) => setTimeout(r, 700));
+  assert.equal(spy.eye, cam, "looking through it");
+  bug.uiAct(spy, "topic", { monitor: cam.id });
+  assert.ok((bug.uiData().html as string).startsWith("Analyzing Camera 'Test Cam'"));
+  bug.uiAct(spy, "topic", { emp: cam.id });
+  assert.equal(cam.bug, null, "knocked out");
+  bug.qdel();
+  spy.resetPerspective(null);
+  for (const c of cameranet.chunks.values()) c.update();
+  await new Promise((r) => setTimeout(r, 100));
 
   // Cutting its wires (panel open) turns it off; the chunk catches up when it updates
   const h = world.spawn<any>("/mob/living/carbon/human", at(8, 6));

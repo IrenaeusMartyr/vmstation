@@ -31,6 +31,7 @@ export enum Trait {
   NegatesGravity = "negatesgravity",
   // Conditions
   Blind = "blind",
+  Deaf = "deaf",
   /** The Spiritual quirk: prayers are marked out to the admins */
   Spiritual = "spiritual",
   /** The Photographer quirk: a camera ready again in half the time */

@@ -520,8 +520,10 @@ export class Atom extends Datum {
     world.events.emit("atomBlobAct", this, B);
     return undefined;
   }
-  /** rad_act(): a radiation wave passed through us */
-  radAct(strength: number): void {}
+  /** rad_act(): a radiation wave passed through us (COMSIG_ATOM_RAD_ACT) */
+  radAct(strength: number): void {
+    if (world.events.listenerCount("atomRadAct")) world.events.emit("atomRadAct", this, strength);
+  }
   /** rad_insulation: how much of a passing wave gets through (1 = all of it) */
   radInsulation = 1;
   /** rad_flags: RAD_PROTECT_CONTENTS, RAD_NO_CONTAMINATE */

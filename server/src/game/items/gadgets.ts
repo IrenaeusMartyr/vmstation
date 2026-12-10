@@ -8,9 +8,10 @@ import { Item, SuicideDamage } from "../../engine/item";
 import { IdCard } from "./items";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
-import { SSobj } from "../../controllers/subsystems";
-import { PROCESS_KILL } from "../../controllers/master";
 import { pick, pThem, pTheyre } from "../util";
+import type { Movable } from "../../engine/movable";
+import { distance } from "../../engine/movable";
+import { composeMessage, MODE_WHISPER, MODE_WHISPER_CRIT, sendSpeech, stars } from "../speech";
 
 // ---- hand labeler ----
 export class HandLabeler extends Item {
@@ -75,12 +76,13 @@ registerUI("labeler", (p, _a, params) => {
 });
 
 // ---- tapes + recorder ----
+/** /obj/item/tape: ten minutes of whatever the recorder heard */
 export class Tape extends Item {
   override type = "/obj/item/tape";
   maxCapacity = 600;
   usedCapacity = 0;
   storedinfo: string[] = [];
-  /** seconds-into-the-tape for each line, so playback keeps the pauses */
+  /** used_capacity when each line went down */
   timestamp: number[] = [];
   ruined = false;
   override initialize() {
@@ -92,174 +94,283 @@ export class Tape extends Item {
     this.ruin();
     return super.fireAct(exposedTemperature, exposedVolume);
   }
-  /** ruin(): the ribbon pulled out; only one overlay however often it's called */
+  override attackSelf(user: Mob) {
+    if (this.ruined) return;
+    user.toChat("<span class='notice'>You pull out all the tape!</span>");
+    this.ruin();
+  }
+  /** ruin(): only one overlay however often it's called */
   ruin() {
-    if (!this.ruined) this.addOverlay({ icon: this.icon, state: "ribbonoverlay" });
+    if (!this.ruined) this.addOverlay(RIBBON);
     this.ruined = true;
   }
+  fix() {
+    this.cutOverlay(RIBBON);
+    this.ruined = false;
+  }
+  /** attackby(): `ruined && screwdriver || pen`, so a pen winds even a good tape back in */
+  override async attackBy(I: Item, user: Mob) {
+    if ((this.ruined && I.isTool("screwdriver")) || I.isType("/obj/item/pen")) {
+      user.toChat("<span class='notice'>You start winding the tape back in...</span>");
+      if (await I.useTool(this, user, 120)) {
+        user.toChat("<span class='notice'>You wound the tape back in.</span>");
+        this.fix();
+      }
+      return true;
+    }
+    return false;
+  }
 }
-/** Only recorders that are actually recording, so we don't scan the world on every word */
-const recordingNow = new Set<TapeRecorder>();
-const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const RIBBON = { icon: "icons/obj/device", state: "ribbonoverlay" };
 
+/** time2text(used_capacity * 10, "mm:ss") */
+const mmss = (s: number) => `${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+/** Recorders that are recording, so we don't scan the world on every word */
+const recordingNow = new Set<TapeRecorder>();
+
+/** /obj/item/taperecorder: records everything it hears to its tape, a second of tape a second, and plays it back */
 export class TapeRecorder extends Item {
   override type = "/obj/item/taperecorder";
-  tape: Tape | null = null;
   recording = false;
   playing = false;
-  startingTapeType = "/obj/item/tape/random";
-  /** fire_act(): fires destroy the tape; with none in it, mytape.ruin() is a runtime and nothing else happens */
+  playsleepseconds = 0;
+  tape: Tape | null = null;
+  startingTapeType: string | null = "/obj/item/tape/random";
+  openPanel = false;
+  canprint = true;
+
+  override initialize() {
+    super.initialize();
+    if (this.isType("/obj/item/taperecorder/empty")) this.startingTapeType = null;
+    if (this.startingTapeType) this.tape = world.spawn<Tape>(this.startingTapeType, this);
+    this.updateIcon();
+  }
+  override destroy() {
+    recordingNow.delete(this);
+    super.destroy();
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    out.push(`The wire panel is ${this.openPanel ? "opened" : "closed"}.`);
+    return out;
+  }
+  override attackBy(I: Item, user: Mob) {
+    if (!this.tape && I instanceof Tape) {
+      if (!user.transferItemTo(I, this)) return true;
+      this.tape = I;
+      user.toChat(`<span class='notice'>You insert ${escapeHtml(I.name)} into ${escapeHtml(this.name)}.</span>`);
+      this.updateIcon();
+    }
+    return true;
+  }
+  eject(user: Mob) {
+    const t = this.tape;
+    if (!t) return;
+    user.toChat(`<span class='notice'>You remove ${escapeHtml(t.name)} from ${escapeHtml(this.name)}.</span>`);
+    this.stop(user);
+    t.forceMove(user.getTurf());
+    user.putInHands(t);
+    this.tape = null;
+    this.updateIcon();
+  }
+  /** fire_act(): with no tape in it, mytape.ruin() is a runtime and nothing else happens */
   override fireAct(exposedTemperature: number, exposedVolume: number) {
     if (!this.tape) return;
     this.tape.ruin();
     return super.fireAct(exposedTemperature, exposedVolume);
   }
-  canprint = true;
-  private recStart = 0;
-  override initialize() {
-    super.initialize();
-    if (this.startingTapeType && !this.isType("/obj/item/taperecorder/empty")) {
-      this.tape = world.spawn<Tape>(this.startingTapeType, this);
+  /** attack_hand(): in your other hand, a click takes the tape out */
+  override attackHand(user: Mob) {
+    if (this.loc === user) {
+      if (this.tape) {
+        if (!user.isHolding(this)) return super.attackHand(user);
+        this.eject(user);
+      }
+      return true;
     }
-    this.updateIcon();
+    return super.attackHand(user);
+  }
+  canUse(user: Mob | null) {
+    return !!user && !user.incapacitated();
   }
   override updateIconState() {
     this.iconState = !this.tape ? "taperecorder_empty" : this.recording ? "taperecorder_recording" : this.playing ? "taperecorder_playing" : "taperecorder_idle";
   }
-  /** Seconds of tape used, counting the bit that's recording right now */
-  used() {
-    if (!this.tape) return 0;
-    return this.tape.usedCapacity + (this.recording ? (Date.now() - this.recStart) / 1000 : 0);
-  }
-  note(line: string) {
+
+  /** Hear(): the line as the recorder hears it */
+  hear(message: string) {
     const t = this.tape;
-    if (!t) return;
-    const u = Math.floor(this.used());
-    t.timestamp.push(u);
-    t.storedinfo.push(`[${mmss(u)}] ${line}`);
+    if (!t || !this.recording) return;
+    t.timestamp.push(t.usedCapacity);
+    t.storedinfo.push(`[${mmss(t.usedCapacity)}] ${message}`);
   }
-  hear(speaker: Atom, text: string, mode: string) {
-    if (!this.recording || !this.tape) return;
-    const t = this.getTurf(), s = speaker.getTurf();
-    if (!t || !s || t.z !== s.z) return;
-    const d = Math.max(Math.abs(t.x - s.x), Math.abs(t.y - s.y));
-    if (d > (mode === "whisper" ? 1 : 7) || !world.lineOfSight(s, t)) return;
-    this.note(`${speaker.name} ${mode === "whisper" ? "whispers" : "says"}, "${text}"`);
-  }
-  record(user: Mob | null) {
-    if (!this.tape || this.tape.ruined || this.recording || this.playing) return;
-    if (this.tape.usedCapacity >= this.tape.maxCapacity) return user?.toChat("<span class='notice'>The tape is full.</span>");
+
+  /** verb/record(): a second of tape every second until it's stopped or the tape runs out */
+  record(user: Mob) {
+    if (!this.canUse(user)) return;
+    const t = this.tape;
+    if (!t || t.ruined || this.recording || this.playing) return;
+    if (t.usedCapacity >= t.maxCapacity) {
+      user.toChat("<span class='notice'>The tape is full.</span>");
+      return;
+    }
+    user.toChat("<span class='notice'>Recording started.</span>");
     this.recording = true;
-    this.recStart = Date.now();
     recordingNow.add(this);
-    this.note("Recording started.");
-    user?.toChat("<span class='notice'>Recording started.</span>");
-    SSobj.processing.add(this);
     this.updateIcon();
-  }
-  stop(user: Mob | null) {
-    if (this.recording && this.tape) {
-      this.note("Recording stopped.");
-      this.tape.usedCapacity = Math.min(this.tape.maxCapacity, Math.floor(this.used()));
+    t.timestamp.push(t.usedCapacity);
+    t.storedinfo.push(`[${mmss(t.usedCapacity)}] Recording started.`);
+    // to stop runtimes when you eject the tape
+    let used = t.usedCapacity;
+    const max = t.maxCapacity;
+    const tick = () => {
+      if (this.destroyed) return;
+      if (this.recording && used < max) {
+        t.usedCapacity++;
+        used++;
+        this.addTimer(tick, 10);
+        return;
+      }
       this.recording = false;
+      recordingNow.delete(this);
+      this.updateIcon();
+    };
+    tick();
+  }
+
+  stop(user: Mob | null) {
+    if (user && !this.canUse(user)) return;
+    if (this.recording) {
+      this.recording = false;
+      recordingNow.delete(this);
+      const t = this.tape!;
+      t.timestamp.push(t.usedCapacity);
+      t.storedinfo.push(`[${mmss(t.usedCapacity)}] Recording stopped.`);
       user?.toChat("<span class='notice'>Recording stopped.</span>");
-    } else if (this.playing) {
+      return;
+    }
+    if (this.playing) {
       this.playing = false;
-      this.say("Playback stopped.");
+      this.getTurf()?.visibleMessage("<font color=Maroon><B>Tape Recorder</B>: Playback stopped.</font>");
     }
     this.updateIcon();
   }
-  process() {
-    if (!this.recording) return PROCESS_KILL;
-    if (this.used() >= (this.tape?.maxCapacity ?? 0)) {
-      this.stop(null);
-      this.say("The tape is full.");
-      return PROCESS_KILL;
-    }
-  }
-  async play(user: Mob | null) {
+
+  /** verb/play(). Its loop checks a copy of the tape's used capacity that never changes, so a full tape doesn't play */
+  async play(user: Mob) {
+    if (!this.canUse(user)) return;
     const t = this.tape;
     if (!t || t.ruined || this.recording || this.playing) return;
     this.playing = true;
     this.updateIcon();
-    user?.toChat("<span class='notice'>Playing started.</span>");
-    for (let i = 0; i < t.storedinfo.length && this.playing && this.tape === t; i++) {
-      this.say(t.storedinfo[i]);
-      const gap = i + 1 < t.timestamp.length ? Math.max(1, Math.min(10, t.timestamp[i + 1] - t.timestamp[i])) : 1;
-      if (i + 1 < t.timestamp.length && t.timestamp[i + 1] - t.timestamp[i] > 10) this.say(`Skipping ${t.timestamp[i + 1] - t.timestamp[i]} seconds of silence`);
-      await new Promise((r) => setTimeout(r, gap * 1000));
+    user.toChat("<span class='notice'>Playing started.</span>");
+    const used = t.usedCapacity;
+    const max = t.maxCapacity;
+    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
+    for (let i = 1; used < max; ) {
+      const tape = this.tape;
+      if (!tape || !this.playing || tape.storedinfo.length < i) break;
+      this.speak(tape.storedinfo[i - 1]);
+      if (tape.storedinfo.length < i + 1) {
+        this.playsleepseconds = 1;
+        await sleep(10);
+        this.speak("End of recording.");
+      } else this.playsleepseconds = tape.timestamp[i] - tape.timestamp[i - 1];
+      if (this.playsleepseconds > 14) {
+        await sleep(10);
+        this.speak(`Skipping ${this.playsleepseconds} seconds of silence`);
+        this.playsleepseconds = 1;
+      }
+      i++;
+      await sleep(10 * this.playsleepseconds);
     }
-    if (this.playing) this.say("End of recording.");
     this.playing = false;
     this.updateIcon();
   }
-  printTranscript(user: Mob) {
-    if (!this.tape || !this.canprint) return;
-    const p = world.spawn<Item & { info: string }>("/obj/item/paper", this.getTurf());
-    p.name = "paper- 'Transcript'";
-    p.info = `**Transcript:**\n\n${this.tape.storedinfo.join("  \n")}`;
-    user.putInHands(p);
-    user.toChat("<span class='notice'>Transcript printed.</span>");
-    this.canprint = false;
-    setTimeout(() => (this.canprint = true), 30_000);
+
+  /** say(): out loud, as any speech, so another recorder nearby can pick it up */
+  speak(message: string) {
+    sendSpeech(this, message, 7, [], null, null);
   }
-  eject(user: Mob) {
-    if (!this.tape) return;
-    this.stop(null);
-    const t = this.tape;
-    this.tape = null;
-    t.forceMove(this.getTurf());
-    user.putInHands(t);
-    user.toChat(`<span class='notice'>You remove ${escapeHtml(t.name)} from ${escapeHtml(this.name)}.</span>`);
-    this.updateIcon();
-  }
+
   override attackSelf(user: Mob) {
-    if (!this.tape) return user.toChat("<span class='warning'>There's no tape!</span>");
-    const opts = [this.recording || this.playing ? { id: "stop", name: "Stop" } : { id: "record", name: "Record" }, { id: "play", name: "Play" }, { id: "print", name: "Print Transcript" }, { id: "eject", name: "Eject Tape" }];
-    user.client?.openWindow({ id: `picker:tr${this.id}`, kind: "picker", title: this.name, width: 240, height: 230, data: { ui: "taperecorder", action: "do", arg: "what", extra: { r: this.id }, options: opts } });
+    if (!this.tape || this.tape.ruined) return;
+    if (this.recording) this.stop(user);
+    else this.record(user);
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Tape && !this.tape) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.tape = item;
-      user.toChat(`<span class='notice'>You insert ${escapeHtml(item.name)} into ${escapeHtml(this.name)}.</span>`);
-      this.updateIcon();
-      return true;
+
+  async printTranscript(user: Mob) {
+    if (!this.canUse(user) || !this.tape) return;
+    if (!this.canprint) {
+      user.toChat("<span class='notice'>The recorder can't print that fast!</span>");
+      return;
     }
-    return super.attackBy(item, user);
+    if (this.recording || this.playing) return;
+    user.toChat("<span class='notice'>Transcript printed.</span>");
+    const P = world.spawn<Item & { info: string }>("/obj/item/paper", this.getTurf());
+    P.info = `<B>Transcript:</B><BR><BR>${this.tape.storedinfo.map((l) => `${l}<BR>`).join("")}`;
+    P.name = "paper- 'Transcript'";
+    user.putInHands(P);
+    this.canprint = false;
+    this.addTimer(() => (this.canprint = true), 300);
   }
-  override exited(thing: import("../../engine/movable").Movable, newLoc: Atom | null) {
+
+  /** The Object verbs, for whoever has it on them */
+  contextVerbs(user: Mob) {
+    if (!this.inInventoryOf(user)) return [];
+    return [
+      { name: "eject", label: "Eject Tape" },
+      { name: "record", label: "Start Recording" },
+      { name: "stop", label: "Stop" },
+      { name: "play", label: "Play Tape" },
+      { name: "print", label: "Print Transcript" },
+    ];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (!this.inInventoryOf(user)) return;
+    switch (name) {
+      case "eject":
+        if (!this.canUse(user) || !this.tape) return;
+        return this.eject(user);
+      case "record":
+        return this.record(user);
+      case "stop":
+        return this.stop(user);
+      case "play":
+        return void this.play(user);
+      case "print":
+        return void this.printTranscript(user);
+    }
+  }
+  /** set src in usr */
+  private inInventoryOf(user: Mob) {
+    for (let a: Atom | null = this.loc; a; a = a.loc) if (a === user) return true;
+    return false;
+  }
+
+  override exited(thing: Movable, newLoc: Atom | null) {
     super.exited(thing, newLoc);
     if (thing === this.tape) {
-      this.recording = this.playing = false;
       this.tape = null;
       this.updateIcon();
     }
   }
 }
-registerUI("taperecorder", (p, _a, params) => {
-  const r = world.get(Number(params.r));
-  const m = p.mob;
-  if (!(r instanceof TapeRecorder) || !m || !(r.loc === m || m.adjacent(r))) return;
-  switch (String(params.what)) {
-    case "record": return r.record(m);
-    case "stop": return r.stop(m);
-    case "play": return void r.play(m);
-    case "print": return r.printTranscript(m);
-    case "eject": return r.eject(m);
+
+// HEAR_1: a recording recorder hears what anyone in view of it says, as it would come out to a listener
+world.events.on("hear", (speaker: Atom, message: string, language: string, _kind: string, range: number, source: Atom, spans: string[] = [], mode: string | null = null) => {
+  if (!recordingNow.size) return;
+  const eavesdrop = mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? 1 : 0;
+  for (const R of recordingNow) {
+    if (R.destroyed || !R.tape || !world.inView(source, R, range + eavesdrop)) continue;
+    const heard = eavesdrop && distance(source, R) > range ? stars(message) : message;
+    R.hear(composeMessage(R, speaker, language || null, heard, spans, mode));
   }
-});
-world.events.on("hear", (speaker: Atom, text: string, _lang: string, mode: string) => {
-  for (const r of recorders()) r.hear(speaker, text, mode);
 });
 // Hear() from a radio broadcast: a recording recorder within earshot of a radio keeps the rendered line
 world.events.on("hearRadio", (radios: readonly (Atom & { canhearRange: number })[], rendered: string) => {
-  for (const r of recorders()) if (r.tape && radios.some((R) => world.inView(R, r, R.canhearRange))) r.note(rendered);
+  for (const R of recordingNow) if (R.tape && radios.some((radio) => world.inView(radio, R, radio.canhearRange))) R.hear(rendered);
 });
-function recorders() {
-  for (const r of recordingNow) if (r.destroyed || !r.recording) recordingNow.delete(r);
-  return recordingNow;
-}
 
 registerType("/obj/item/hand_labeler", HandLabeler);
 registerType("/obj/item/tape", Tape);

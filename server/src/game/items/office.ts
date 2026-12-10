@@ -16,9 +16,12 @@ import { doSparks } from "../effects/effects";
 import type { Signal } from "../radio_frequency";
 import { CARDINALS } from "@vmstation/shared";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
-import { Signaler } from "./assembly";
-import { openUI, registerUI } from "../ui";
+import { addFingerprint } from "../forensics";
+import { Carbon, Human } from "../mobs/human";
+import { SSradio, RADIO_SIGNALER } from "../radio_frequency";
+import { FREQ_ELECTROPACK, formatFrequency, sanitizeFrequency } from "../communications";
+import { distance } from "../../engine/movable";
+import { closeUIFor, openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, pThem, pTheyre, theName } from "../util";
 import { setSuicide, suicideLog } from "../mobs/suicide";
@@ -436,23 +439,69 @@ world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
   if (h.slots.legcuffed) out.delay += 7; // Original legcuffs slowdown
 });
 
-// ---- electropacks: a signaler you wear. Guess what the signal does ----
+// ---- electropacks: a radio receiver you wear. Guess what the signal does ----
+/** C.back */
+function wornOnBack(C: Carbon, I: Item) {
+  return (C as Carbon & { slots?: Record<string, Item | null> }).slots?.back === I;
+}
+
 /**
  * /obj/item/electropack (devices/radio/electropack.dm): a radio receiver worn on the back. The right code shocks the
  * wearer (once every ten seconds while switched on), and in an electrohelmet it sets off the electric chair.
  */
-export class Electropack extends Signaler {
+export class Electropack extends Item implements UIHost {
   override type = "/obj/item/electropack";
-  override secured = true;
-  override code = 2;
-  override frequency = 1449;
   on = true;
+  code = 2;
+  frequency = FREQ_ELECTROPACK;
   shockCooldown = false;
-  override receiveSignal(signal: Signal) {
-    if (!signal || signal.data.code !== this.code) return false;
+  /** master: the electrohelmet it went into */
+  master: ShockKit | null = null;
+  uiKind = "browse";
+  /** window=radio */
+  uiWindowKey = "radio";
+
+  override initialize() {
+    super.initialize();
+    SSradio.addObject(this, this.frequency, RADIO_SIGNALER);
+  }
+  override destroy() {
+    SSradio.removeObject(this, this.frequency);
+    super.destroy();
+  }
+
+  override attackHand(user: Mob) {
+    if (user instanceof Carbon && wornOnBack(user, this)) {
+      user.toChat("<span class='warning'>You need help taking this off!</span>");
+      return true;
+    }
+    return super.attackHand(user);
+  }
+
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (!W.isType("/obj/item/clothing/head/helmet")) return super.attackBy(W, user, params);
+    const A = world.spawn<ShockKit>("/obj/item/assembly/shock_kit", user.getTurf());
+    A.icon = "icons/obj/assemblies";
+    if (!user.transferItemTo(W, A)) {
+      user.toChat(`<span class='warning'>${escapeHtml(W.name)} is stuck to your hand, you cannot attach it to ${escapeHtml(this.name)}!</span>`);
+      return true;
+    }
+    A.part1 = W;
+    // transferItemToLoc(src, A, TRUE): forced, wherever it was
+    user.unequip(this, true);
+    this.forceMove(A);
+    this.master = A;
+    A.part2 = this;
+    user.putInHands(A);
+    addFingerprint(A, user);
+    return true;
+  }
+
+  receiveSignal(signal: Signal) {
+    if (!signal || signal.data.code !== this.code) return;
     const L = this.loc;
     if (L instanceof Living && this.on) {
-      if (this.shockCooldown) return false;
+      if (this.shockCooldown) return;
       this.shockCooldown = true;
       this.addTimer(() => (this.shockCooldown = false), 100);
       L.step(pick(CARDINALS));
@@ -460,47 +509,84 @@ export class Electropack extends Signaler {
       doSparks(3, L);
       L.paralyze(100);
     }
-    // In an electrohelmet, the signal goes on to the electric chair it is wired into
-    if (this.loc instanceof ShockKit) this.loc.receiveSignal();
-    return true;
+    this.master?.receiveSignal();
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/clothing/head/helmet")) {
-      const kit = world.spawn<ShockKit>("/obj/item/assembly/shock_kit", user.getTurf());
-      if (!user.transferItemTo(item, kit)) {
-        user.toChat(`<span class='warning'>${escapeHtml(item.name)} is stuck to your hand, you cannot attach it to ${escapeHtml(this.name)}!</span>`);
-        kit.qdel();
-        return true;
-      }
-      kit.part1 = item;
-      if (user.isHolding(this)) user.unequip(this, true);
-      this.forceMove(kit);
-      kit.part2 = this;
-      user.putInHands(kit);
-      return true;
+
+  override attackSelf(user: Mob) {
+    if (!(user instanceof Human)) return;
+    openUI(user, this);
+  }
+
+  uiTitle() {
+    return this.name;
+  }
+  uiData() {
+    const link = (label: string, p: Record<string, number>) => `<a href='#' data-act='topic' data-p='${JSON.stringify(p)}'>${label}</a>`;
+    return {
+      html: `<TT>Turned ${this.on ? "On" : "Off"} - ${link("Toggle", { power: 1 })}<BR>
+<B>Frequency/Code</B> for electropack:<BR>
+Frequency: ${link("-", { freq: -10 })} ${link("-", { freq: -2 })} ${formatFrequency(this.frequency)} ${link("+", { freq: 2 })} ${link("+", { freq: 10 })}<BR>
+Code: ${link("-", { code: -5 })} ${link("-", { code: -1 })} ${this.code} ${link("+", { code: 1 })} ${link("+", { code: 5 })}<BR>
+</TT>`,
+    };
+  }
+
+  /** Topic() */
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "topic") return false;
+    if (user.stat || user.restrained() || (user instanceof Carbon && wornOnBack(user, this))) return false;
+    const T = this.getTurf();
+    const near = !!T && !!user.getTurf() && this.loc?.isTurf() && distance(user, this) <= 1;
+    if (!((user instanceof Human && this.loc === user) || (this.master && this.master.loc === user) || near)) {
+      closeUIFor(user, this);
+      return false;
     }
-    return super.attackBy(item, user);
+    if (params.freq !== undefined) {
+      SSradio.removeObject(this, this.frequency);
+      this.frequency = sanitizeFrequency(this.frequency + Number(params.freq));
+      SSradio.addObject(this, this.frequency, RADIO_SIGNALER);
+    } else if (params.code !== undefined) {
+      this.code = Math.max(1, Math.min(100, Math.round(this.code + Number(params.code))));
+    } else if (params.power !== undefined) {
+      this.on = !this.on;
+      this.iconState = `electropack${this.on ? 1 : 0}`;
+    }
+    return true;
   }
 }
 
-// electropack.dm: put a helmet on it and you have the makings of an electric chair
+// shock_kit.dm: put a helmet on an electropack and you have the makings of an electric chair
 export class ShockKit extends Item {
   override type = "/obj/item/assembly/shock_kit";
   part1: Item | null = null;
   part2: Electropack | null = null;
+  override destroy() {
+    this.part1?.qdel();
+    this.part2?.qdel();
+    super.destroy();
+  }
   /** receive_signal(): fire the electric chair we're in */
   receiveSignal() {
     if (this.loc instanceof ElectricChair) this.loc.shock();
   }
   override attackSelf(user: Mob) {
+    this.part1?.attackSelf(user);
     this.part2?.attackSelf(user);
+    addFingerprint(this, user);
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
       user.toChat(`<span class='notice'>You disassemble ${escapeHtml(this.name)}.</span>`);
       const t = this.getTurf();
-      for (const p of [this.part1, this.part2]) p?.forceMove(t);
-      this.part1 = this.part2 = null;
+      if (this.part1) {
+        this.part1.forceMove(t);
+        this.part1 = null;
+      }
+      if (this.part2) {
+        this.part2.forceMove(t);
+        this.part2.master = null;
+        this.part2 = null;
+      }
       this.qdel();
       return true;
     }

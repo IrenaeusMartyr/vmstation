@@ -133,6 +133,123 @@ test("devices", async () => {
   world.events.emit("mobSay", user, args2);
   assert.ok(!args2.spans.length, "recharging");
 
+  // The chameleon projector: scan a thing, hide as it, and a touch breaks it for five seconds
+  for (const I of [...user.held]) if (I) user.dropItem(I);
+  user.forceMove(at(8, 8));
+  const proj2 = world.spawn<any>("/obj/item/chameleon", at(8, 8));
+  user.putInActiveHand(proj2);
+  assert.equal(proj2.savedAppearance.state, "cigbutt");
+  const toolbox = world.spawn<any>("/obj/item/storage/toolbox/mechanical", at(8, 9));
+  proj2.afterAttack(toolbox, user, true);
+  assert.equal(proj2.savedAppearance.name, toolbox.name, "scanned");
+  proj2.attackSelf(user);
+  const dummy = proj2.activeDummy;
+  assert.ok(dummy && user.loc === dummy && dummy.appearance().state === toolbox.iconState, "disguised");
+  const poker = world.spawn<any>("/mob/living/carbon/human", at(9, 8));
+  dummy.attackHand(poker);
+  assert.ok(dummy.destroyed && user.loc === at(8, 8), "found out");
+  assert.ok(!proj2.canUse, "fried for a while");
+
+  // The mind batterer: twice, then burnt out
+  for (const I of [...user.held]) if (I) user.dropItem(I);
+  const batterer = world.spawn<any>("/obj/item/batterer", user.getTurf());
+  user.putInActiveHand(batterer);
+  const near = world.spawn<any>("/mob/living/carbon/human", at(10, 8));
+  const msgs: string[] = [];
+  near.toChat = (m: string) => msgs.push(m);
+  batterer.attackSelf(user);
+  assert.ok(msgs.some((m) => m.includes("paralyzing wave") || m.includes("electric jolt")), "the wave reaches them");
+  batterer.attackSelf(user);
+  assert.equal(batterer.iconState, "battererburnt");
+
+  // The radioactive microlaser: irradiates after the wavelength, and cools down
+  user.dropItem(batterer);
+  const radlaser = world.spawn<any>("/obj/item/healthanalyzer/rad_laser", user.getTurf());
+  user.putInActiveHand(radlaser);
+  assert.equal(radlaser.getCooldown(), 48);
+  radlaser.wavelength = 0;
+  radlaser.intensity = 1;
+  radlaser.attack(near, user);
+  assert.ok(radlaser.used && radlaser.iconState === "health1");
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(near.radiation === 0, "a little radiation is shrugged off by the skin");
+  radlaser.uiAct(user, "topic", { radint: 50 });
+  assert.equal(radlaser.intensity, 20);
+
+  // The health analyzer: health scans, chem scans, and a third mode that does nothing
+  user.dropItem(radlaser);
+  const analyzer = world.spawn<any>("/obj/item/healthanalyzer/advanced", user.getTurf());
+  user.putInActiveHand(analyzer);
+  const scanLog: string[] = [];
+  const realToChat = user.toChat;
+  user.toChat = (s: string) => void scanLog.push(s);
+  near.adjustBruteLoss(60);
+  analyzer.attack(near, user);
+  assert.ok(scanLog.some((l) => l.includes("Severe tissue damage detected.")), scanLog.join("\n"));
+  assert.ok(scanLog.some((l) => l.includes("==EAR STATUS==")), "the advanced one looks at the ears");
+  assert.ok(scanLog.some((l) => l.includes("Brain Activity Level: 100%.")));
+  assert.ok(scanLog.some((l) => l.startsWith("<span class='info'>Species: Human</span>")));
+  scanLog.length = 0;
+  analyzer.attackSelf(user);
+  analyzer.attack(near, user);
+  assert.ok(scanLog.some((l) => l.includes("Subject contains no reagents.")), scanLog.join("\n"));
+  scanLog.length = 0;
+  analyzer.scanmode = 2;
+  analyzer.attack(near, user);
+  assert.deepEqual(scanLog.filter((l) => !l.includes("analyze")), []);
+  assert.deepEqual(analyzer.contextVerbs(user).map((v: any) => v.label), ["Switch Verbosity"]);
+  analyzer.runContextVerb(user, "toggle_mode");
+  assert.equal(analyzer.mode, 0);
+  // the dead have their time of death, and maybe a defibrillation
+  scanLog.length = 0;
+  analyzer.scanmode = 0;
+  near.death();
+  analyzer.attack(near, user);
+  assert.ok(scanLog.some((l) => l.includes("Time of Death:</span> " + near.tod)) && near.tod.length === 8, scanLog.join("\n"));
+  assert.ok(scanLog.some((l) => l.includes("defibrillation may be possible!")));
+  user.toChat = realToChat;
+
+  // Flashlights: the penlight's holosign at range, flares burning out, glowsticks spent, the EMP light's charges
+  const penlight = world.spawn<any>("/obj/item/flashlight/pen", user.getTurf());
+  user.dropItem(analyzer);
+  user.putInActiveHand(penlight);
+  const lying = world.spawn<any>("/mob/living/carbon/human", at(9, 5));
+  penlight.afterAttack(lying, user, false);
+  assert.ok(at(9, 5).contents.some((c: any) => c.type === "/obj/effect/temp_visual/medical_holosign"), "a holosign over them");
+  penlight.afterAttack(lying, user, false);
+  assert.equal(at(9, 5).contents.filter((c: any) => c.type === "/obj/effect/temp_visual/medical_holosign").length, 1, "not ready yet");
+  user.dropItem(penlight);
+  const flare = world.spawn<any>("/obj/item/flashlight/flare", user.getTurf());
+  user.putInActiveHand(flare);
+  flare.attackSelf(user);
+  assert.ok(flare.on && flare.damtype === "fire" && flare.force === flare.onDamage && flare.isHot() > 0);
+  flare.fuel = 1;
+  flare.process();
+  assert.ok(!flare.on && flare.iconState === "flare-empty" && flare.isHot() === 0);
+  user.dropItem(flare);
+  const glowstick = world.spawn<any>("/obj/item/flashlight/glowstick", user.getTurf());
+  user.putInActiveHand(glowstick);
+  glowstick.attackSelf(user);
+  assert.ok(glowstick.on);
+  glowstick.fuel = 1;
+  glowstick.process();
+  assert.ok(!glowstick.on && glowstick.iconState === "glowstick-empty" && glowstick.lightRange === 0);
+  user.dropItem(glowstick);
+  const emplight = world.spawn<any>("/obj/item/flashlight/emp", user.getTurf());
+  user.putInActiveHand(emplight);
+  for (let i = 0; i < 4; i++) emplight.afterAttack(lying, user, true);
+  assert.equal(emplight.empCurCharges, 0);
+  for (let i = 0; i < 10; i++) emplight.process();
+  assert.equal(emplight.empCurCharges, 1, "a charge back every ten ticks");
+  user.dropItem(emplight);
+
+  // The T-ray scanner stops when switched off, and a cyborg putting it away switches it off
+  const tray = world.spawn<any>("/obj/item/t_scanner", user.getTurf());
+  tray.attackSelf(user);
+  assert.ok(tray.on && tray.iconState === "t-ray1");
+  tray.cyborgUnequip(user);
+  assert.ok(!tray.on && tray.iconState === "t-ray0");
+
   // The pipe painter
   const painter = world.spawn<any>("/obj/item/pipe_painter", at(5, 5));
   assert.ok(painter.examine(user).some((l: string) => l.includes("It is set to grey.")));
