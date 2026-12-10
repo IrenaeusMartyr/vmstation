@@ -73,8 +73,9 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
 }
 
 /**
- * A masked icon (shared maskedIcon()): the overlay's first south frame kept only where the mask's first south frame is
- * opaque, as icon(mask).Blend("#fff", ICON_ADD).Blend(overlay, ICON_MULTIPLY) does. One state, named for the overlay's
+ * A masked icon (shared maskedIcon()): the overlay's first frame kept only where the mask is opaque, in every direction
+ * either has (a one-direction side standing for all), as Blend() with a white mask does. One state, named for the
+ * overlay's
  */
 async function loadMaskedIcon(key: string, m: { icon: string; state: string; maskIcon: string; maskState: string }): Promise<DmiMeta | null> {
   try {
@@ -85,16 +86,28 @@ async function loadMaskedIcon(key: string, m: { icon: string; state: string; mas
       metas.set(key, null);
       return null;
     }
+    const dirs = Math.max(odef.dirs, mdef.dirs);
     const canvas = document.createElement("canvas");
-    canvas.width = mm.width;
+    canvas.width = mm.width * dirs;
     canvas.height = mm.height;
     const ctx = canvas.getContext("2d")!;
-    const oi = frameIndex(odef, SOUTH, 0);
-    ctx.drawImage(images.get(m.icon)!, (oi % om.columns) * om.width, Math.floor(oi / om.columns) * om.height, om.width, om.height, 0, 0, om.width, om.height);
-    ctx.globalCompositeOperation = "destination-in";
-    const mi = frameIndex(mdef, SOUTH, 0);
-    ctx.drawImage(images.get(m.maskIcon)!, (mi % mm.columns) * mm.width, Math.floor(mi / mm.columns) * mm.height, mm.width, mm.height, 0, 0, mm.width, mm.height);
-    const meta: DmiMeta = { width: mm.width, height: mm.height, columns: 1, states: { [m.state]: { offset: 0, dirs: 1, frames: 1 } } };
+    // destination-in clears everything outside what it draws, so each direction is cut on its own canvas
+    const cut = document.createElement("canvas");
+    cut.width = mm.width;
+    cut.height = mm.height;
+    const cctx = cut.getContext("2d")!;
+    for (let k = 0; k < dirs; k++) {
+      const dir = DMI_DIR_ORDER[k];
+      const oi = frameIndex(odef, dir, 0);
+      const mi = frameIndex(mdef, dir, 0);
+      cctx.globalCompositeOperation = "source-over";
+      cctx.clearRect(0, 0, cut.width, cut.height);
+      cctx.drawImage(images.get(m.icon)!, (oi % om.columns) * om.width, Math.floor(oi / om.columns) * om.height, om.width, om.height, 0, 0, om.width, om.height);
+      cctx.globalCompositeOperation = "destination-in";
+      cctx.drawImage(images.get(m.maskIcon)!, (mi % mm.columns) * mm.width, Math.floor(mi / mm.columns) * mm.height, mm.width, mm.height, 0, 0, mm.width, mm.height);
+      ctx.drawImage(cut, k * mm.width, 0);
+    }
+    const meta: DmiMeta = { width: mm.width, height: mm.height, columns: dirs, states: { [m.state]: { offset: 0, dirs, frames: 1 } } };
     images.set(key, canvas);
     if (scene && !scene.textures.exists(key)) scene.textures.addSpriteSheet(key, canvas as unknown as HTMLImageElement, { frameWidth: mm.width, frameHeight: mm.height });
     metas.set(key, meta);

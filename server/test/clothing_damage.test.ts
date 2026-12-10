@@ -47,4 +47,26 @@ test("clothing damage", async () => {
   const mask = world.spawn<any>("/obj/item/clothing/mask/breath", T);
   addBloodDNA(mask, new Map([["ABC", "O+"]]));
   assert.equal(mask.wornOverlays(5).length, 0);
+
+  // wear_female_version(): women of a sexed species wear the uniform cut to female_full, rolled down it isn't
+  const W = world.spawn<any>("/mob/living/carbon/human", T);
+  W.toChat = () => {};
+  W.gender = "female";
+  const jump = world.spawn<any>("/obj/item/clothing/under/color/grey", T);
+  W.equipToSlot(jump, "w_uniform");
+  const cut = () => W.buildOverlays().find((o: any) => String(o.icon).includes("female_"));
+  assert.ok(cut()?.icon.includes("female_full"), "cut to fit");
+  jump.toggleJumpsuitAdjust();
+  assert.equal(jump.fitted, 0);
+  assert.ok(!cut(), "not rolled down");
+  jump.toggleJumpsuitAdjust();
+  assert.equal(jump.fitted, 1);
+  W.gender = "male";
+  assert.ok(!cut(), "men wear it as is");
+
+  // alternate_worn_layer: the shoulder holster goes under the suit
+  const holster = world.spawn<any>("/obj/item/storage/belt/holster", T);
+  W.equipToSlot(holster, "belt");
+  const { overlayLayer } = await import("../src/game/mobs/mob_layers");
+  assert.ok(W.buildOverlays().some((o: any) => o.state === holster.iconState && o.layer === overlayLayer(16)));
 });

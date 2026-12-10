@@ -12,10 +12,12 @@ import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import type { ArmorType } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { resolvedVars, initial } from "../../engine/typetree";
+import { NO_FEMALE_UNIFORM, FEMALE_UNIFORM_FULL, FEMALE_UNIFORM_TOP } from "./clothing_defines";
 import { world } from "../../engine/world";
 import { Clothing, Flashlight } from "./items";
 import { Human } from "../mobs/human";
+import { SpeciesTrait } from "../mobs/species_defines";
 import { Living } from "../mobs/living";
 import { addMoodEvent } from "../mood";
 import { registerUI } from "../ui";
@@ -52,6 +54,10 @@ export class Under extends Clothing {
   override type = "/obj/item/clothing/under";
   canAdjust = true;
   adjusted = NORMAL_STYLE;
+  /** fitted: for use in alternate clothing styles for women */
+  fitted = FEMALE_UNIFORM_FULL;
+  /** mutantrace_variation: has a digitigrade-legged version */
+  mutantraceVariation = false;
   altCoversChest = false;
   freshlyLaundered = false;
   dodgyColours = false;
@@ -171,9 +177,13 @@ export class Under extends Clothing {
   toggleJumpsuitAdjust() {
     if (this.adjusted === DIGITIGRADE_STYLE) return false;
     this.adjusted = this.adjusted ? NORMAL_STYLE : ALT_STYLE;
-    if (!this.altCoversChest) {
-      if (this.adjusted) this.bodyPartsCovered &= ~CHEST;
-      else this.bodyPartsCovered |= CHEST;
+    if (this.adjusted) {
+      if (this.fitted !== FEMALE_UNIFORM_TOP) this.fitted = NO_FEMALE_UNIFORM;
+      // for the special snowflake suits that expose the chest when adjusted
+      if (!this.altCoversChest) this.bodyPartsCovered &= ~CHEST;
+    } else {
+      this.fitted = initial<number>(this.type, "fitted") ?? FEMALE_UNIFORM_FULL;
+      if (!this.altCoversChest) this.bodyPartsCovered |= CHEST;
     }
     return !!this.adjusted;
   }
@@ -209,9 +219,14 @@ export class Under extends Clothing {
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (this.adjusted === ALT_STYLE) {
+    if (this.adjusted) {
       this.adjusted = NORMAL_STYLE;
+      this.fitted = initial<number>(this.type, "fitted") ?? FEMALE_UNIFORM_FULL;
       if (!this.altCoversChest) this.bodyPartsCovered |= CHEST;
+    }
+    if (this.mutantraceVariation && user instanceof Human) {
+      if (user.species.has(SpeciesTrait.Digitigrade)) this.adjusted = DIGITIGRADE_STYLE;
+      user.updateIcon();
     }
     if (slot === "w_uniform" && this.freshlyLaundered) {
       this.freshlyLaundered = false;

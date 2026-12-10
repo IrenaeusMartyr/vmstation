@@ -175,6 +175,8 @@ export class Item extends Obj {
   mobOverlayIcon: string | null = null;
   /** Worn sprite state, if different from iconState */
   wornIconState: string | null = null;
+  /** alternate_worn_layer: if set, its worn state (not in hands) goes on this mob layer instead of its slot's */
+  alternateWornLayer: number | null = null;
   /** What tool this counts as: "crowbar", "screwdriver", "wirecutter", "wrench", "welder", "multitool", "analyzer" */
   toolBehaviour: string | null = null;
   /** obj_flags: items start with none, so they can't be hit (CAN_BE_HIT) */

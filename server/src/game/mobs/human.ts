@@ -8,7 +8,8 @@ import { hotspotExpose } from "../atmos/air";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
-import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
+import { dirTo, ALL_DIRS, CARDINALS, turnAround, maskedIcon } from "@vmstation/shared";
+import { NO_FEMALE_UNIFORM, FEMALE_UNIFORM_FULL } from "../items/clothing_defines";
 import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
 import type { Clothing, Gloves, IdCard, Shoes } from "../items/items";
@@ -2470,13 +2471,18 @@ export class Human extends Carbon {
         o.push({ icon: "icons/mob/mob", state: "id", layer });
         continue;
       }
+      // build_worn_icon(): alternate_worn_layer over the slot's own
+      const wornLayer = item.alternateWornLayer ? overlayLayer(item.alternateWornLayer) : layer;
       // worn_overlays(): extra layers an item draws on top of itself (damage, blood, the cult's shield aura)
-      for (const extra of (item as Item & { wornOverlays?(layer: number): Overlay[] }).wornOverlays?.(layer) ?? []) o.push(extra);
-      const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), layer);
+      for (const extra of (item as Item & { wornOverlays?(layer: number): Overlay[] }).wornOverlays?.(wornLayer) ?? []) o.push(extra);
+      const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), wornLayer);
       if (slot === "w_uniform") {
         // item_color (or the icon state), with _d when it's worn rolled down
         const base = (item as any).wornIconState ?? (item as any).itemColor ?? worn.state;
         worn.state = (item as Item & { uniformState?(b: string): string }).uniformState?.(base) ?? base;
+        // wear_female_version(): a sexed species' women wear it cut to female_full or female_top
+        const fitted = (item as Item & { fitted?: number }).fitted ?? NO_FEMALE_UNIFORM;
+        if (sp.sexes && this.gender === "female" && fitted !== NO_FEMALE_UNIFORM) worn.icon = maskedIcon(worn.icon, worn.state, "icons/mob/uniform", fitted === FEMALE_UNIFORM_FULL ? "female_full" : "female_top");
       }
       const offset = sp.offsetFeatures[WORN_OFFSET[slot] ?? ""];
       if (offset) {
