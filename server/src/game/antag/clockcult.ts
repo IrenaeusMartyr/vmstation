@@ -5,6 +5,7 @@
 //
 // Credit where due (from the original file): VelardAmakar, SkowronX, FuryMcFlurry and PJB3005 from /vg/ for the
 // design, assets and the first attempt; Xhuis and ChangelingRain from /tg/ for the mode and its upkeep.
+import { Fullscreen } from "../../engine/fullscreen";
 import type { ArmorType } from "../../engine/obj";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -34,7 +35,7 @@ import { explosion } from "../explosion";
 import { Paper } from "../items/paperwork";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
-import { gibberish, pick, prob, rand, timeText } from "../util";
+import { flashColor, gibberish, pick, prob, rand, timeText } from "../util";
 import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
 import { cultNarsie } from "./narsie";
@@ -318,7 +319,7 @@ export function addServant(m: Mob, silent = false): boolean {
   if (f && !f.includes("ratvar")) f.push("ratvar");
   if (!silent) {
     m.toChat(`<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${m instanceof Silicon ? "You cannot compute this truth!" : "Your mind is racing!"} You hear the whooshing steam and cl${flare}ing cogs of a billion billion machines, and all at once it comes to you.<br>Ratvar, the Clockwork Justiciar, ${clockState.ratvarAwakens ? "has been freed from his eternal prison" : "lies in exile, derelict and forgotten in an unseen realm"}.</span>`);
-    m.client?.sendFx({ kind: "flash", duration: 500, color: "#BE8700" } as never);
+    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 50);
     m.visibleMessage(`<span class='heavy_brass'>${e(m.name)}'s eyes glow a blazing yellow!</span>`, undefined, undefined, m);
     m.toChat("<span class='heavy_brass'>Assist your new companions in their righteous efforts. Your goal is theirs, and theirs yours. You serve the Clockwork Justiciar above all else. Perform his every whim without hesitation.</span>");
     m.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 70 });
@@ -813,7 +814,8 @@ export class Ark extends ClockworkStructure {
         const north = world.turfAt(t.x, t.y + 2, t.z);
         if (north) m.forceMove(north);
       } else m.forceMove(t);
-      m.client?.sendFx({ kind: "flash", duration: 500 });
+      m.overlayFullscreen("flash", Fullscreen.Flash);
+      m.clearFullscreen("flash", 5);
     }
     this.playSound("sound/magic/clockwork/invoke_general.ogg", 50, false);
     this.recallsRemaining--;
@@ -886,7 +888,8 @@ export class Ark extends ClockworkStructure {
       if (m instanceof Living && m.ckey && (!t || t.z !== this.z)) {
         const south = world.turfAt(here.x, here.y - 1, here.z);
         if (south) m.forceMove(south);
-        m.client?.sendFx({ kind: "flash", duration: 500 });
+        m.overlayFullscreen("flash", Fullscreen.Flash);
+        m.clearFullscreen("flash", 5);
       }
     }
     if (this.gracePeriod) {
@@ -953,7 +956,8 @@ export class Ark extends ClockworkStructure {
       if (!m || m.z !== this.z || !spots.length) continue;
       const mover = (m.loc && !m.loc.isTurf() ? m.loc : m) as Movable;
       mover.forceMove(pick(spots));
-      p.sendFx({ kind: "flash", duration: 3000 });
+      m.overlayFullscreen("flash", Fullscreen.FlashStatic);
+      m.clearFullscreen("flash", 30);
       if (m instanceof Living) m.stun(50);
     }
     if (clockState.ark === this) clockState.ark = null;
@@ -1260,7 +1264,8 @@ export class CogsRift extends Structure {
     doSparks(5, this);
     doSparks(5, a);
     if (a instanceof Living) {
-      a.client?.sendFx({ kind: "flash", duration: 500 });
+      a.overlayFullscreen("flash", Fullscreen.FlashStatic);
+      a.clearFullscreen("flash", 5);
       const hasBomb = (x: Atom): boolean => x.contents.some((c) => c.isType("/obj/item/transfer_valve") || hasBomb(c));
       if (hasBomb(a)) a.toChat("<span class='userdanger'>The air resonates with the Ark's presence; your explosives will be significantly dampened here!</span>");
     }

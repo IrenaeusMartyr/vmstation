@@ -472,7 +472,7 @@ export class InflictHandler extends TargetedSpell {
       if (this.amtParalyze) target.paralyze(this.amtParalyze);
       if (this.amtUnconscious) target.unconscious(this.amtUnconscious);
       if (this.amtStun) target.stun(this.amtStun);
-      if (this.amtEyeBlind) target.eyeBlind = Math.max(target.eyeBlind, this.amtEyeBlind);
+      if (this.amtEyeBlind) target.blindEyes(this.amtEyeBlind);
       if (this.amtEyeBlurry) target.blurEyes(this.amtEyeBlurry);
       if (this.summonType) world.spawn(this.summonType, target.loc);
       if (this.inflictStatus) world.events.emit("applyStatusEffect", target, this.inflictStatus, ...this.statusParams);

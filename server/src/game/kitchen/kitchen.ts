@@ -1,6 +1,7 @@
 // Cooking & crafting. Ported from modules/crafting + modules/food_and_drinks/kitchen_machinery.
 // Personal crafting (the hud "craft" button) uses every /datum/crafting_recipe from the typetree, food and otherwise.
 // The microwave cooks things into their cooked_type, the processor follows /datum/food_processor_process
+import { radialImage } from "../radial";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -411,7 +412,9 @@ export class Microwave extends Machinery {
       else user.toChat(`<span class='warning'>${escapeHtml(capitalize(this.theName()))} is empty.</span>`);
       return;
     }
-    const choice = await prompts.choose(user, this.name, user.isType("/mob/living/silicon/ai") ? ["eject", "use", "examine"] : ["eject", "use"]);
+    const option = (key: string) => ({ key, image: radialImage("icons/mob/radial", `radial_${key}`) });
+    const options = user.isType("/mob/living/silicon/ai") ? [option("eject"), option("use"), option("examine")] : [option("eject"), option("use")];
+    const choice = await prompts.radial(user, this, options, { requireNear: !user.isType("/mob/living/silicon") });
     // post choice verification
     if (!usable()) return;
     switch (choice) {

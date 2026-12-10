@@ -398,7 +398,7 @@ addSpecies(speciesBase({
       d.dullahanBlind = !d.dullahanBlind;
       // Switch between seeing normally from your head, or blindly from your body
       h.eye = d.dullahanBlind ? null : d.dullahanHead ?? null;
-      if (d.dullahanBlind) h.eyeBlind = Math.max(h.eyeBlind, 2);
+      if (d.dullahanBlind) h.blindEyes(2);
     } });
   },
   onLose: (h) => {
@@ -414,7 +414,7 @@ addSpecies(speciesBase({
   },
   life: (h) => {
     const d = h as Dullahan;
-    if (d.dullahanBlind) h.eyeBlind = Math.max(h.eyeBlind, 2);
+    if (d.dullahanBlind) h.blindEyes(2);
     // Lose the head, or put it back on, and the body comes apart
     if (!d.dullahanHead || d.dullahanHead.destroyed || !h.missingLimbs.has("head")) {
       d.dullahanHead = null;

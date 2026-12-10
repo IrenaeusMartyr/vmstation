@@ -3,6 +3,7 @@
 // knows and the navigation beacons, then Place to set its custom docking port (shuttleId_custom) there, which the
 // shuttle's own console can then fly to. Hidden shuttles' landing spots show as they were before they landed, and
 // a landing on top of one is refused only once it's been aimed at.
+import { Fullscreen } from "../../engine/fullscreen";
 import { NORTH, EAST, SOUTH, WEST } from "@vmstation/shared";
 import type { Overlay, Appearance } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -352,7 +353,8 @@ export class ShuttleDocker extends CameraAdvanced {
         this.playSound("sound/machines/terminal_prompt_confirm.ogg", 25, false);
         eye.setEyeLoc(T);
         user.toChat(`<span class='notice'>Jumped to ${selected}</span>`);
-        user.client?.sendFx({ kind: "flash", duration: 300 });
+        user.overlayFullscreen("flash", Fullscreen.FlashStatic);
+        user.clearFullscreen("flash", 3);
       }
     } else this.playSound("sound/machines/terminal_prompt_deny.ogg", 25, false);
   }

@@ -780,14 +780,14 @@ class OculineReagent extends MedicineReagent {
     const eyes = getOrgan(M, "eye_sight");
     if (!eyes) return;
     eyes.applyDamage(-2);
-    if (M.blindSources.has(EYE_DAMAGE)) {
+    if (M.traits.hasFrom(Trait.Blind, EYE_DAMAGE)) {
       if (prob(20)) {
         M.toChat("<span class='warning'>Your vision slowly returns...</span>");
         M.cureBlind(EYE_DAMAGE);
         M.cureNearsighted(EYE_DAMAGE);
         M.blurEyes(35);
       }
-    } else if (M.nearsightSources.has(EYE_DAMAGE)) {
+    } else if (M.traits.hasFrom(Trait.Nearsight, EYE_DAMAGE)) {
       M.toChat("<span class='warning'>The blackness in your peripheral vision fades.</span>");
       M.cureNearsighted(EYE_DAMAGE);
       M.blurEyes(10);

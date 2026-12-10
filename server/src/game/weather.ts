@@ -401,10 +401,7 @@ class WeatherSubsystem extends Subsystem {
 export const SSweather = Master.add(new WeatherSubsystem());
 
 // The weather overlay over the view of everyone in an affected area
-world.events.on("humanScreens", (h: Human, out: string[]) => {
-  const o = SSweather.weatherAt(h)?.overlay();
-  if (o) out.push(`weather:${o}`);
-});
+Human.weatherOverhead = (h) => SSweather.weatherAt(h)?.overlay() ?? null;
 
 /** /datum/round_event/radiation_storm */
 class RadiationStorm extends RoundEvent {

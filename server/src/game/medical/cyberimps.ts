@@ -20,6 +20,8 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { airOf } from "../atmos/air";
 import { pick, prob } from "../util";
+import { prompts } from "../input";
+import { radialImageOf } from "../radial";
 
 const e = escapeHtml;
 const ORGAN_SYNTHETIC = 1 << 0;
@@ -320,7 +322,7 @@ export class ArmImplant extends CyberImp {
   }
   override onInsert(h: Human) {
     super.onInsert(h);
-    h.addAction({ id: `armimp${this.id}`, name: `Toggle ${this.name}`, icon: this.icon, state: this.iconState, use: () => this.uiActionClick() });
+    h.addAction({ id: `armimp${this.id}`, name: `Toggle ${this.name}`, icon: this.icon, state: this.iconState, use: () => void this.uiActionClick() });
   }
   override onRemove(h: Human) {
     this.retract();
@@ -365,7 +367,7 @@ export class ArmImplant extends CyberImp {
     o.playSound("sound/mecha/mechmove03.ogg", 50, true);
     o.updateHud();
   }
-  uiActionClick() {
+  async uiActionClick() {
     const o = this.owner;
     if (!o) return;
     if (this.failing || (!this.extended && !this.items.length)) return o.toChat("<span class='warning'>The implant doesn't respond. It seems to be broken...</span>");
@@ -373,7 +375,11 @@ export class ArmImplant extends CyberImp {
     this.extended = null;
     const inside = this.items.filter((i) => i.loc === this);
     if (inside.length === 1) return this.extend(inside[0]);
-    o.client?.openWindow({ id: `picker:armimp${this.id}`, kind: "picker", title: this.name, width: 260, height: 300, data: { ui: "armimplant", action: "pick", arg: "item", extra: { imp: this.id }, options: inside.map((i) => ({ id: String(i.id), name: i.name })) } });
+    const choiceList = this.items.map((I) => ({ key: String(I.id), image: radialImageOf(I) }));
+    const pickedId = await prompts.radial(o, o, choiceList);
+    const choice = pickedId === null ? null : world.get(Number(pickedId));
+    // This monster sanity check is a nice example of how bad input is.
+    if (this.owner === o && o.stat !== Stat.Dead && this.owner && organs(o).includes(this) && !this.extended && choice instanceof Item && choice.loc === this) this.extend(choice);
   }
   override emagAct(user: Mob | null) {
     // The toolset's hidden combat knife
@@ -383,12 +389,6 @@ export class ArmImplant extends CyberImp {
     return true;
   }
 }
-import("../ui").then(({ registerUI }) => registerUI("armimplant", (p, _a, params) => {
-  const imp = world.get(Number(params.imp));
-  const it = world.get(Number(params.item));
-  if (!(imp instanceof ArmImplant) || !(it instanceof Item) || imp.owner !== p.mob || imp.extended) return;
-  imp.extend(it);
-}));
 // ---- the autosurgeon ----
 export class Autosurgeon extends Item {
   /** attack_self_tk(): no telekinetic surgery */

@@ -3,6 +3,7 @@
 // can be picked up and carried, reactivated with a screwdriver by another drone, and hacked into a saboteur. The
 // shell items ghosts take over, the syndrones, snowflake, derelict and polymorphed drones live here too; the
 // cogscarab is in antag/clock_apps.ts
+import { Fullscreen } from "../../engine/fullscreen";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -237,8 +238,8 @@ export class Drone extends SimpleAnimal {
   }
 
   /** Flashes only affect a drone when they affect silicons */
-  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
-    if (affectSilicon) return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
+  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false, type = Fullscreen.Flash): boolean {
+    if (affectSilicon) return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual, type);
     return false;
   }
 

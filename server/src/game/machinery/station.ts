@@ -1,13 +1,14 @@
 // The everyday station machines that were just props: door/flasher buttons, brig cell timers, mounted
 // flashers, turrets, rechargers + cell chargers, the chem heater, the all-in-one grinder, the teleporter,
 // smartfridges, morgue trays, the crematorium, sinks, showers and space heaters. Small ports of their original .dm
+import { Fullscreen } from "../../engine/fullscreen";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { distance, Movable, PASSTABLE } from "../../engine/movable";
 import { doSparks } from "../effects/effects";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, SEE_MOBS, SEE_OBJS, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
@@ -1043,6 +1044,10 @@ registerType("/obj/machinery/smartfridge/drying_rack", DryingRack);
 /** Body containers (morgues and crematoriums) slide a tray out in front of them; closing it takes everything on
  * the tray inside. Morgues light up by what's in them and beep for a body that can still be cloned */
 export class BodyContainer extends Structure {
+  /** get_remote_view_fullscreens(): the dead, or those who can't see through it, look out impaired */
+  override getRemoteViewFullscreens(user: Mob) {
+    if (user.stat === Stat.Dead || !(user.sight & (SEE_OBJS | SEE_MOBS))) user.overlayFullscreen("remote_view", Fullscreen.Impaired, 2);
+  }
   /** connect_to_shuttle(): a crematorium's id gets the shuttle's number */
   connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
     if (this.isType("/obj/structure/bodycontainer/crematorium")) this.mapId = `${idnum}${this.mapId ?? ""}`;

@@ -18,7 +18,7 @@ import { InnateAction } from "../action";
 import { SmallSpriteAction } from "../small_sprite";
 import { addGpsComponent } from "../components/gps";
 import type { SpawnerComponent } from "./necropolis";
-import { prob } from "../util";
+import { flashColor, prob } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
@@ -193,7 +193,7 @@ export class Colossus extends Megafauna {
       const m = p.mob;
       if (m && m.z === this.z && Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) <= 10) {
         p.sendFx?.({ kind: "shake", duration: 400 });
-        p.sendFx?.({ kind: "flash", duration: 100, color: "#C80000" } as never);
+        flashColor(m, "#C80000", 1);
       }
     }
     this.playSound("sound/magic/clockwork/narsie_attack.ogg", 200, true);

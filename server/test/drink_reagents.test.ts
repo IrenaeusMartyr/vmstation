@@ -35,7 +35,7 @@ test("drink reagents", async () => {
   tick(squinting);
   assert.ok(squinting.eyeBlurry < 10, "clearer");
   tick(squinting, 60);
-  assert.ok(!squinting.nearsightSources.has(EYE_DAMAGE), "sees far again");
+  assert.ok(!squinting.traits.hasFrom("nearsighted", EYE_DAMAGE), "sees far again");
 
   // Nothing silences and heals mimes
   const mime = human();

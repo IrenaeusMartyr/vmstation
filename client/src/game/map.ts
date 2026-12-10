@@ -1,6 +1,7 @@
 // The map view. a phaser scene that draws whatever the server says we can see.
 // No movement prediction on purpose: the server is the boss, we just glide between tiles
 // smoothly like byond did. Clicks get pixel perfect hit testing like byond too
+import { RadialMenu } from "./radial";
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
@@ -87,6 +88,8 @@ export class MapScene extends Phaser.Scene {
   worldLayer!: Phaser.GameObjects.Layer;
   hudLayer!: Phaser.GameObjects.Layer;
   hudCam!: Phaser.Cameras.Scene2D.Camera;
+  /** The open radial menu */
+  radial!: RadialMenu;
   hud!: Hud;
   viewW = 15;
   viewH = 15;
@@ -150,6 +153,11 @@ export class MapScene extends Phaser.Scene {
     bindIconScene(this);
     this.worldLayer = this.add.layer();
     this.hudLayer = this.add.layer();
+    this.radial = new RadialMenu(this, this.worldLayer, (id) => {
+      const v = this.atoms.get(id);
+      return v ? { x: v.container.x, y: v.container.y } : null;
+    });
+    void this.radial.load();
     this.cameras.main.setBackgroundColor("#000000");
     this.hudCam = this.cameras.add(0, 0, 10, 10);
     this.hudCam.ignore(this.worldLayer);
@@ -176,7 +184,10 @@ export class MapScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onPointerUp(p));
-    this.input.on("pointermove", (p: Phaser.Input.Pointer) => this.hud.hover(p));
+    this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
+      this.hud.hover(p);
+      this.radial.hover(p.worldX, p.worldY, p.event instanceof MouseEvent ? p.event.clientX : p.x, p.event instanceof MouseEvent ? p.event.clientY : p.y);
+    });
     this.input.on("gameout", () => this.hud.hover(null));
     this.scale.on("resize", () => this.layoutCameras());
     this.layoutCameras();
@@ -424,7 +435,7 @@ export class MapScene extends Phaser.Scene {
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };
     // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes)
-    if (main && s.plane === PLANE_SPACE) info.hidden = true;
+    if (main && s.plane === PLANE_SPACE && !this.parallaxDisabled()) info.hidden = true;
     if (emissive) {
       this.worldLayer.add(sprite);
     } else v.container.add(sprite);
@@ -474,6 +485,7 @@ export class MapScene extends Phaser.Scene {
   // ---- per frame ----
   override update(time: number) {
     const now = performance.now();
+    this.radial.follow();
     for (const v of this.atoms.values()) {
       if (v.glide) {
         const t = Math.min(1, (now - v.glide.start) / v.glide.dur);
@@ -540,14 +552,31 @@ export class MapScene extends Phaser.Scene {
 
   // ---- parallax (_onclick/hud/parallax.dm) ----
   /** This round's planet position and the station z, from the hello packet */
-  parallaxInfo: { planetX: number; planetY: number; stationZ: number } | null = null;
+  parallaxInfo: { planetX: number; planetY: number; stationZ: number; layers: number } | null = null;
   private parallaxLayers: { sprite: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image; speed: number; planet: boolean }[] = [];
   private parallaxLoading = false;
   /** Hyperspace: the way the stars stream past, and since when */
   private hyperspace: { dx: number; dy: number; since: number } | null = null;
 
-  setParallax(info: { planetX: number; planetY: number; stationZ: number } | undefined) {
+  setParallax(info: { planetX: number; planetY: number; stationZ: number; layers: number } | undefined) {
     this.parallaxInfo = info ?? null;
+    this.removeParallax();
+  }
+  /** update_parallax_pref(): remove_parallax() then create_parallax() with the new number of layers */
+  setParallaxLayers(layers: number) {
+    if (this.parallaxInfo) this.parallaxInfo.layers = layers;
+    this.removeParallax();
+    // Space shows as itself only with parallax disabled
+    for (const v of this.atoms.values()) if (v.snap.plane === PLANE_SPACE) this.rebuild(v);
+  }
+  private removeParallax() {
+    for (const l of this.parallaxLayers) l.sprite.destroy();
+    this.parallaxLayers = [];
+    this.parallaxLoading = false;
+  }
+  /** PARALLAX_DISABLE: space is drawn as itself rather than see-through over the stars */
+  parallaxDisabled() {
+    return this.parallaxInfo?.layers === 0;
   }
   /**
    * create_parallax(): at the default preference, layer_1 (speed 0.6), layer_2 (1) and the planet (3, only over a
@@ -575,9 +604,9 @@ export class MapScene extends Phaser.Scene {
           sprite.setDepth(-1e9 + speed);
           this.parallaxLayers.push({ sprite, speed, planet });
         };
-        add("layer1", 0.6, false);
-        add("layer2", 1, false);
-        add("planet", 3, true);
+        // parallax_layers_cached in order, cut to parallax_layers_max
+        const layers: [string, number, boolean][] = [["layer1", 0.6, false], ["layer2", 1, false], ["planet", 3, true], ["layer3", 1.4, false]];
+        for (const [state, speed, planet] of layers.slice(0, this.parallaxInfo?.layers ?? 3)) add(state, speed, planet);
       });
       return;
     }
@@ -851,14 +880,6 @@ export class MapScene extends Phaser.Scene {
     }
     if (f.kind === "color" && f.colorSteps) {
       animateClientColor(f.colorSteps);
-      return;
-    }
-    if (f.kind === "flash") {
-      // White screen that fades out, over everything (hud camera)
-      const g = this.add.rectangle(0, 0, this.viewW * TILE, this.viewH * TILE, 0xffffff, 1).setOrigin(0, 0);
-      this.hudLayer.add(g);
-      g.setDepth(1000);
-      this.tweens.add({ targets: g, alpha: 0, duration: f.duration ?? 1000, ease: "Quad.easeIn", onComplete: () => g.destroy() });
       return;
     }
     if (f.kind === "screen" && f.matrix) {
@@ -1152,6 +1173,10 @@ export class MapScene extends Phaser.Scene {
   }
 
   private onPointerUp(p: Phaser.Input.Pointer) {
+    if (p.button === 0 && this.radial.click(p.worldX, p.worldY)) {
+      this.dragFrom = null;
+      return;
+    }
     const ev = p.event as MouseEvent;
     const mods = { shift: ev.shiftKey, ctrl: ev.ctrlKey, alt: ev.altKey };
     const button = p.button === 2 ? "right" : p.button === 1 ? "middle" : "left";

@@ -3,7 +3,7 @@ import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
 import Phaser from "phaser";
-import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type HelloPacket, type RunechatPacket } from "@vmstation/shared";
+import { S2C, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -156,6 +156,7 @@ net.on(S2C.hello, (d: HelloPacket) => {
   input.setHotkeys(d.hotkeys);
 });
 net.on(S2C.macro, (d: { hotkeys: boolean }) => input.setHotkeys(d.hotkeys));
+net.on(S2C.parallaxPref, (d: { layers: number }) => scene?.setParallaxLayers(d.layers));
 net.on(S2C.frame, (f: FramePacket) => {
   if (!scene) {
     pendingFrames.push(f);
@@ -184,6 +185,7 @@ net.on(S2C.uiUpdate, (u: { id: string; data: unknown }) => windows.update(u.id, 
 net.on(S2C.uiClose, (u: { id: string }) => windows.close(u.id));
 net.on(S2C.sound, (s: SoundPacket) => void sound.play(s));
 net.on(S2C.fx, (f: FxPacket) => scene?.fx(f));
+net.on(S2C.radial, (r: RadialPacket) => scene?.radial.apply(r));
 net.on(S2C.runechat, (r: RunechatPacket) => scene?.runechat(r));
 net.on(S2C.notify, (n: { title: string; body: string }) => notify(n.title, n.body));
 net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }) => {

@@ -1086,18 +1086,18 @@ class SensoryRestoration extends Symptom {
     if (!eyes) return true;
     if (A.stage >= 4) {
       if (M instanceof Carbon) restoreEars(M);
-      if (M.blindSources.has(EYE_DAMAGE)) {
+      if (M.traits.hasFrom(Trait.Blind, EYE_DAMAGE)) {
         if (prob(20)) {
           M.toChat("<span class='notice'>Your vision slowly returns...</span>");
           M.cureBlind(EYE_DAMAGE);
           M.cureNearsighted(EYE_DAMAGE);
           M.blurEyes(35);
-        } else if (M.nearsightSources.has(EYE_DAMAGE)) {
+        } else if (M.traits.hasFrom(Trait.Nearsight, EYE_DAMAGE)) {
           M.toChat("<span class='notice'>You can finally focus your eyes on distant objects.</span>");
           M.cureNearsighted(EYE_DAMAGE);
           M.blurEyes(10);
         } else if (M.eyeBlind || M.eyeBlurry) {
-          M.eyeBlind = 0;
+          M.setBlindness(0);
           M.eyeBlurry = 0;
         } else if (eyes.damage > 0) eyes.applyDamage(-1);
       }

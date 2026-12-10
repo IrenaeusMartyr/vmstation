@@ -2,7 +2,7 @@
 import { ETHEREAL_COLOR_LIST } from "./mobs/ethereal_charge";
 import { settings } from "../config";
 import type { Player, Preferences } from "../net/player";
-import { Backbag, defaultPreferences, SecurityDepartment, UplinkSpawnLoc } from "../net/player";
+import { Backbag, defaultPreferences, ParallaxPref, parallaxLayersMax, SecurityDepartment, UplinkSpawnLoc } from "../net/player";
 import { CUSTOM_NAMES, CustomNameId, getDefaultName, MAX_NAME_LEN, rejectBadName } from "./mobs/naming";
 import type { Human } from "./mobs/human";
 import { randomName } from "./mobs/human";
@@ -158,6 +158,13 @@ export function updatePrefs(p: Player, raw: Record<string, unknown>) {
     if (warn) p.toChat(warn);
   }
   if (raw.resetQuirks === true) prefs.quirks = [];
+  // parallaxup / parallaxdown: WRAP() through PARALLAX_INSANE to PARALLAX_DISABLE
+  if (raw.parallax === "up" || raw.parallax === "down") {
+    const span = ParallaxPref.Disable + 1 - ParallaxPref.Insane;
+    const next = (prefs.parallax ?? ParallaxPref.High) + (raw.parallax === "up" ? 1 : -1);
+    prefs.parallax = ((((next - ParallaxPref.Insane) % span) + span) % span) + ParallaxPref.Insane;
+    p.send(S2C.parallaxPref, { layers: parallaxLayersMax(prefs.parallax) });
+  }
   if (raw.toggleHotkeys === true) {
     prefs.hotkeys = !prefs.hotkeys;
     p.send(S2C.macro, { hotkeys: prefs.hotkeys });

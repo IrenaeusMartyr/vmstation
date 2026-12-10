@@ -4,6 +4,7 @@
 // beaker is dripped and vapoured into them every few cycles, which is what lets cryoxadone and clonexadone work.
 // It turns off without oxygen in its gas, and ejects the patient (and says so on the medical channel) once they are
 // fully healed.
+import { Fullscreen } from "../../engine/fullscreen";
 import type { Overlay } from "@vmstation/shared";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -33,6 +34,10 @@ const CRYOMOBS = "icons/obj/cryo_mobs";
 
 /** /obj/machinery/atmospherics/components/unary/cryo_cell */
 export class CryoCell extends UnaryComponent implements UIHost {
+  /** get_remote_view_fullscreens() */
+  override getRemoteViewFullscreens(user: Mob) {
+    user.overlayFullscreen("remote_view", Fullscreen.Impaired, 1);
+  }
   override type = "/obj/machinery/atmospherics/components/unary/cryo_cell";
   override density = true;
   override maxIntegrity = 350;

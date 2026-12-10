@@ -245,6 +245,12 @@ registerWindow("prefs", (c) => {
         b("Ghost Orbit: "), pick("Ghost orbit", "ghostOrbit", d.ghostOrbits, p.ghostOrbit), br(),
         b("Ghost Accessories: "), pick("Ghost accessories", "ghostAccs", [{ id: "full", name: "full accessories" }, { id: "dir", name: "only directional sprites" }, { id: "none", name: "default sprites" }], p.ghostAccs ?? "full"), br(),
         b("Ghosts of Others: "), pick("Ghosts of others", "ghostOthers", [{ id: "their", name: "their setting" }, { id: "default", name: "default sprites" }, { id: "simple", name: "white ghost" }], p.ghostOthers ?? "their"), br(),
+        // Left-click turns it down, right-click up
+        b("Parallax (Fancy Space): "), (() => {
+          const el = link(({ [-1]: "Insane", 1: "Medium", 2: "Low", 3: "Disabled" } as Record<number, string>)[p.parallax ?? 0] ?? "High", () => send({ parallax: "down" }));
+          el.addEventListener("contextmenu", (e) => { e.preventDefault(); send({ parallax: "up" }); });
+          return el;
+        })(), br(),
         b("Ghost HUD: "), link(p.ghostHud !== false ? "Shown" : "Hidden", () => send({ ghostHud: p.ghostHud === false })), br(),
         b("Inquisitive Ghost: "), link(p.inquisitiveGhost !== false ? "Yes" : "No", () => send({ inquisitiveGhost: p.inquisitiveGhost === false })), br(),
       ),

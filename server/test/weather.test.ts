@@ -38,7 +38,7 @@ test("weather", async () => {
   // The stages run on the datum's own timers; the test steps through them
   lava.start();
   assert.equal(lava.stage, WeatherStage.Main);
-  assert.ok(out.screens().includes("weather:lava"), "the area's overlay");
+  assert.equal(out.hudData().weather, "lava", "the area's overlay");
   const burn = out.getFireLoss();
   SSweather.fire();
   assert.ok(out.getFireLoss() > burn, "the floor is lava");

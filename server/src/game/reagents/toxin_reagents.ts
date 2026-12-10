@@ -290,6 +290,8 @@ class SporeReagent extends ToxinReagent {
   override type = "/datum/reagent/toxin/spore";
 
   override onMobLife(C: Carbon): void {
+    C.damageoverlaytemp = 60;
+    C.updateDamageHud();
     C.blurEyes(3);
     super.onMobLife(C);
   }

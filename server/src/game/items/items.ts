@@ -126,10 +126,9 @@ export class Clothing extends Item {
     if (toggles & 1) this.flashProtect ^= Number(v.flashProtect ?? 0); // VISOR_FLASHPROTECT
     if (toggles & 2) this.tint ^= Number(v.tint ?? 0); // VISOR_TINT
     user.toChat(`<span class='notice'>You adjust ${escapeHtml(this.name)} ${this.up ? "up" : "down"}.</span>`);
-    if (user.holds(this)) {
-      user.updateIcon();
-      user.updateHud();
-    }
+    // head_update(src, forced = 1), for carbons
+    (user as Mob & { headUpdate?(I: Item, forced: boolean): void }).headUpdate?.(this, true);
+    user.updateHud();
     return true;
   }
   isWeldingVisor() {

@@ -342,10 +342,12 @@ class CondensedcapsaicinReagent extends ConsumableReagent {
         M.blurEyes(3);
         M.blindEyes(2);
         M.confused = Math.max(M.confused, 3);
+        M.damageoverlaytemp = 60;
         M.paralyze(60);
         return true;
       } else if (eyesCovered) { // Eye cover is better than mouth cover
         M.blurEyes(3);
+        M.damageoverlaytemp = 30;
         return true;
       } else { // Oh dear :D
         if (prob(5)) {
@@ -354,8 +356,10 @@ class CondensedcapsaicinReagent extends ConsumableReagent {
         M.blurEyes(5);
         M.blindEyes(3);
         M.confused = Math.max(M.confused, 6);
+        M.damageoverlaytemp = 75;
         M.paralyze(100);
       }
+      M.updateDamageHud();
     }
     return true;
   }

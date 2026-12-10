@@ -2,6 +2,7 @@
 // and subtypes.dm) and _onclick/hud/slime.dm. Babies grow by feeding, evolve into adults, and adults split into four
 // babies that may mutate into the next colour. Their AI hunts when hungry or angry, latches on and feeds, obeys friends
 // who feed it plasma, sleeps in BZ and freezes in the cold. Xenobiology machines and extracts are in research/.
+import { Fullscreen } from "../../engine/fullscreen";
 import type { HudPacket } from "@vmstation/shared";
 import { CARDINALS } from "@vmstation/shared";
 import { SimpleAnimal } from "./simple";
@@ -266,6 +267,10 @@ export class Slime extends SimpleAnimal {
       if (this.health <= 0) mod += 2;
     }
     this.addMovespeedModifier(SlimeMovespeed.Health, mod);
+    // update_health_hud(): the brute overlay by how hurt it is
+    const { severity } = this.healthHudState();
+    if (severity > 0) this.overlayFullscreen("brute", Fullscreen.Brute, severity);
+    else this.clearFullscreen("brute");
   }
 
   /** update_health_hud(): /obj/screen/healths/slime, and the brute overlay by how hurt it is */
@@ -287,7 +292,6 @@ export class Slime extends SimpleAnimal {
       health: { state, value: Math.round((this.health / this.maxHealth) * 100) },
       actions: this.actionButtons(),
       alerts: this.thrownAlerts(),
-      screens: severity > 0 ? [`brute:${severity}`] : [],
     };
   }
 

@@ -310,7 +310,7 @@ export class LifeCandle extends Structure {
     }
     // grab_ghost(): back into the body
     if (player && player.mob !== body) player.setMob(body);
-    body.client?.sendFx({ kind: "flash", duration: 1500 });
+    body.flashAct();
     const outfit = pathOf(this.outfit);
     if (body instanceof Human && outfit) (body as Human & { equipOutfit?(p: string): void }).equipOutfit?.(outfit);
     world.playSound(t, this.respawnSound, 50, true);

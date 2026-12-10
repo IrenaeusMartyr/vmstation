@@ -6,7 +6,8 @@ import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
-import { Mob, Stat, CLICK_CD_BREAKOUT, type MobAction } from "../../engine/mob";
+import { Mob, Stat, CLICK_CD_BREAKOUT, inRange, type MobAction } from "../../engine/mob";
+import { prompts } from "../input";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf } from "../../engine/typetree";
@@ -190,7 +191,7 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
     else if (params.teleporter_retrieve) this.teleporterRetrieve();
     else if (params.flip_vest) this.flipVest();
     else if (params.toggle_vest) this.vest?.toggleNodrop();
-    else if (params.select_disguise) this.selectDisguise(user);
+    else if (params.select_disguise) void this.selectDisguise(user);
     else if (params.dispense) {
       const what: Record<string, [string, number]> = {
         baton: ["/obj/item/abductor/baton", 2],
@@ -204,10 +205,6 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
       };
       const d = what[String(params.dispense)];
       if (d) this.dispense(d[0], d[1]);
-    } else if (params.disguise !== undefined) {
-      const chosen = this.disguises.get(String(params.disguise));
-      if (chosen && this.vest && (params.remote || user.adjacent(this))) this.vest.setDisguise(chosen);
-      return;
     }
     this.openMenu(user);
   }
@@ -222,10 +219,13 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
     this.vest?.flipMode();
   }
   /** SelectDisguise(): a radial menu of the scanned specimens */
-  selectDisguise(user: Mob, remote = false) {
-    const options = [...this.disguises.keys()].map((name) => ({ id: name, name }));
-    if (!options.length) return;
-    user.client?.openWindow({ id: `picker:abductordisguise${this.id}`, kind: "picker", title: "Select Agent Vest Disguise", width: 320, height: 360, data: { ui: "abductor_disguise", action: "pick", arg: "name", extra: { console: this.id, remote }, options } });
+  async selectDisguise(user: Mob, remote = false) {
+    const disguises2 = [...this.disguises].map(([name, snap]) => ({ key: name, image: snap.overlays }));
+    const entryName = remote && this.camera?.eyeobj
+      ? await prompts.radial(user, this.camera.eyeobj, disguises2, { tooltips: true })
+      : await prompts.radial(user, this, disguises2, { requireNear: true, tooltips: true });
+    const chosen = entryName === null ? undefined : this.disguises.get(entryName);
+    if (chosen && this.vest && (remote || inRange(user, this, 1))) this.vest.setDisguise(chosen);
   }
   /** SetDroppoint(): where experiment subjects are released */
   setDroppoint(location: Turf | null, user: Mob) {
@@ -286,12 +286,6 @@ registerUI("abductor_console", (p, action, params) => {
   if (!(C instanceof AbductorConsole) || !user || !user.adjacent(C) || user.incapacitated()) return;
   if (action === "console") C.topic(user, params);
 });
-registerUI("abductor_disguise", (p, action, params) => {
-  const C = world.get(Number(params.console));
-  const user = p.mob;
-  if (!(C instanceof AbductorConsole) || !user || action !== "pick") return;
-  C.topic(user, { disguise: params.name, remote: params.remote });
-});
 
 // ---- the Human Observation Console (camera.dm) ----
 
@@ -337,7 +331,7 @@ export class AbductorCamera extends CameraAdvanced {
       { id: "abductor_cam_out", name: "Retrieve", icon, state: "beam_up", use: (m) => m instanceof Carbon && C.teleporterRetrieve() },
       { id: "abductor_cam_self", name: "Send Self", icon, state: "beam_down", use: (m) => { const t = eyeTurf(); if (m instanceof Carbon && C.pad && visible(t)) C.pad.mobToLoc(t!, m); } },
       { id: "abductor_cam_vest", name: "Switch Vest Mode", icon, state: "vest_mode", use: (m) => m instanceof Carbon && C.flipVest() },
-      { id: "abductor_cam_disguise", name: "Switch Vest Disguise", icon, state: "vest_disguise", use: (m) => m instanceof Carbon && C.selectDisguise(m, true) },
+      { id: "abductor_cam_disguise", name: "Switch Vest Disguise", icon, state: "vest_disguise", use: (m) => m instanceof Carbon && void C.selectDisguise(m, true) },
       { id: "abductor_cam_drop", name: "Set Experiment Release Point", icon, state: "set_drop", use: (m) => m instanceof Carbon && C.setDroppoint(eyeTurf(), m) },
     ];
   }

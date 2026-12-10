@@ -729,7 +729,7 @@ registerStep("/datum/surgery_step/fix_eyes", {
     user.visibleMessage(`${e(user.name)} successfully fixes ${e(target.name)}'s eyes!`, `<span class='notice'>You succeed in fixing ${e(target.name)}'s eyes.</span>`);
     displayResults(user, target, `<span class='notice'>You succeed in fixing ${e(target.name)}'s eyes.</span>`, `${e(user.name)} successfully fixes ${e(target.name)}'s eyes!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s eyes.`);
     world.events.emit("eyesFixed", target);
-    target.eyeBlind = 0;
+    target.setBlindness(0);
     target.eyeBlurry = Math.max(target.eyeBlurry, 35);
     (target as Human).setOrganLoss("eye_sight", 0);
     return true;

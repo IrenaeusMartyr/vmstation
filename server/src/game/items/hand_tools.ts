@@ -74,8 +74,8 @@ export function eyestab(I: Item, M: Living, user: Mob): void {
   if (eyes.damage < 10) return;
   M.adjustBlurriness(15);
   if (M.stat !== Stat.Dead) M.toChat("<span class='danger'>Your eyes start to bleed profusely!</span>");
-  const blind = M.blindSources.size > 0 || M.hasTrait(Trait.Blind);
-  if (!(blind || M.nearsightSources.size > 0)) M.toChat("<span class='danger'>You become nearsighted!</span>");
+  const blind = M.hasTrait(Trait.Blind);
+  if (!(blind || M.hasTrait(Trait.Nearsight))) M.toChat("<span class='danger'>You become nearsighted!</span>");
   M.becomeNearsighted(EYE_DAMAGE);
   if (prob(50)) {
     if (M.stat !== Stat.Dead) {

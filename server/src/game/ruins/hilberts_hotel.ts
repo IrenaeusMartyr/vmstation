@@ -3,6 +3,7 @@
 // time they're visited, kept as they were while anyone is inside, and packed away when the last guest leaves, to be
 // unpacked just as they were on the next visit. The hotel doors lead back to the sphere, and the bluespace
 // "windows" throw you out. The research facility ruin has Doctor Hilbert's notes, and his room.
+import { Fullscreen } from "../../engine/fullscreen";
 import { world } from "../../engine/world";
 import type { Level } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -256,8 +257,9 @@ export class HotelDoor extends ClosedTurf {
     const room = roomAt(this);
     if (!room) return true;
     user.toChat("<span class='notice'>You peak through the door's bluespace peephole...</span>");
-    user.eye = room.sphere;
+    user.resetPerspective(room.sphere);
     user.client?.resetView();
+    user.overlayFullscreen("remote_view", Fullscreen.Impaired, 1);
     user.addAction({ id: "peephole_cancel", name: "Cancel View", icon: "icons/mob/actions/actions_minor", state: "cancel_peephole", use: (m) => stopPeeping(m) });
     peepers.set(user, this);
     return true;
@@ -266,8 +268,9 @@ export class HotelDoor extends ClosedTurf {
 const peepers = new Map<Mob, HotelDoor>();
 function stopPeeping(m: Mob) {
   m.toChat("<span class='warning'>You move away from the peephole.</span>");
-  m.eye = null;
+  m.resetPerspective(null);
   m.client?.resetView();
+  m.clearFullscreen("remote_view", 0);
   m.removeAction("peephole_cancel");
   peepers.delete(m);
 }

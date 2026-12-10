@@ -230,8 +230,8 @@ const B: Record<string, Behaviour> = {
   "Brain Tumor": { onProcess: (h, _q, s) => h.adjustOrganLoss("brain", 0.2 * (s / 2)) },
   "Deaf": { onProcess: (h) => void (h.earDeaf = Math.max(h.earDeaf, 3)) },
   "Nearsighted": {
+    add: (h) => h.becomeNearsighted(ROUNDSTART_TRAIT),
     onSpawn: (h) => { const g = spawnAt(h, "/obj/item/clothing/glasses/regular"); if (!h.equipToSlot(g, "glasses" as never)) h.putInHands(g); },
-    // TRAIT_NEARSIGHT: the impaired overlay unless the glasses correct it (update_nearsighted_effects, below)
   },
   "Nyctophobia": {
     onProcess: (h) => {
@@ -454,10 +454,3 @@ world.events.on("foodPrefsReset", (h: Human) => {
   for (const q of HELD.get(h) ?? []) if (["Vegetarian", "Ananas Affinity", "Ananas Aversion", "Deviant Tastes"].includes(q.def.name)) B[q.def.name].add!(h, q);
 });
 
-// update_nearsighted_effects(): blurry edges for TRAIT_NEARSIGHT, unless vision-correcting glasses are worn
-world.events.on("humanScreens", (h: Human, out: string[]) => {
-  if (h.stat === Stat.Dead || (!h.quirks.includes("Nearsighted") && !h.nearsightSources.size)) return;
-  const g = h.getSlot("glasses");
-  if (g && Number(resolvedVars(g.type).visionCorrection ?? 0)) return;
-  out.push("impaired:1");
-});

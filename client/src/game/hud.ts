@@ -403,39 +403,20 @@ export class Hud {
     });
     if (d.hotkeyUiHidden && d.kind === "human") this.removeEls((el) => el.key === "resist" || el.key === "throw");
     this.applyHudStyle(d.hudStyle ?? HudStyle.Standard, W);
-    // The fullscreen overlays (obj/screen/fullscreen), stretched over the view like update_for_view() did, in the
-    // original's layer order: impaired and high, then damage (brute, oxy), then blind and crit vision, then crit
-    const screens = d.screens ?? [];
+    // The fullscreen overlays (mob.screens) in layer order, stretched over the view as update_for_view() did, or
+    // tiled over it for WEST,SOUTH to EAST,NORTH. A cleared one fades out over its animated time
     const full = this.viewW() * TILE;
     const fh = this.viewH() * TILE;
     const g = this.scene.add.graphics();
-    const sev = (name: string) => {
-      const s = screens.find((x) => x.startsWith(`${name}:`));
-      return s === undefined ? null : s.slice(name.length + 1);
-    };
-    const FULL = "icons/mob/screen_full";
-    const impaired = screens.filter((x) => x.startsWith("impaired:")).map((x) => Number(x.slice(9))).sort((a, b) => b - a)[0];
-    if (impaired) this.drawFull(FULL, `impairedoverlay${impaired}`, full, fh, -1.6);
-    if (screens.includes("high")) this.drawFull("icons/mob/screen_gen", "druggy", full, fh, -1.6, true);
-    const brute = sev("brute");
-    if (brute !== null) this.drawFull(FULL, `brutedamageoverlay${brute}`, full, fh, -1.5);
-    const oxy = sev("oxy");
-    if (oxy !== null) this.drawFull(FULL, `oxydamageoverlay${oxy}`, full, fh, -1.5);
-    if (screens.includes("blind")) this.drawFull(FULL, "blackimageoverlay", full, fh, -1.4);
-    const critvision = sev("critvision");
-    if (critvision !== null) this.drawFull(FULL, `oxydamageoverlay${critvision}`, full, fh, -1.4);
-    const crit = sev("crit");
-    if (crit !== null) this.drawFull(FULL, `passage${crit}`, full, fh, -1.3);
+    const fullscreens = [...(d.fullscreens ?? [])].sort((a, b) => a.layer - b.layer);
+    fullscreens.forEach((s, i) => this.drawFull(s, full, fh, -2 + i * 0.01));
     // eye_blurry: a gaussian blur over the game world (the plane masters' filter), not the HUD
-    const blur = sev("blurry");
-    this.setBlur(blur === null ? 0 : Math.min(3, Math.max(0.6, Number(blur) * 0.1)));
-    if (screens.includes("drunk")) g.fillStyle(0x553311, 0.12).fillRect(0, 0, full, fh);
+    const blur = d.eyeBlur ?? 0;
+    this.setBlur(blur ? Math.min(3, Math.max(0.6, blur * 0.1)) : 0);
     // Weather overhead (the original drew weather_effects.dmi over the whole area)
     const WEATHER: Record<string, [number, number]> = { light_ash: [0x3a2a20, 0.18], ash_storm: [0x2a1a10, 0.55], rad_storm: [0x33ff33, 0.22], lava: [0xff6611, 0.25], light_snow: [0xeeeeff, 0.15], snow_storm: [0xffffff, 0.45], acid_rain: [0x88ff44, 0.3] };
-    for (const s of screens) {
-      const w = s.startsWith("weather:") ? WEATHER[s.slice(8)] : undefined;
-      if (w) g.fillStyle(w[0], w[1]).fillRect(0, 0, full, fh);
-    }
+    const w = d.weather ? WEATHER[d.weather] : undefined;
+    if (w) g.fillStyle(w[0], w[1]).fillRect(0, 0, full, fh);
     // client.color: the mob's highest priority client colour over the whole view
     setClientCanvas(this.scene.game.canvas);
     setClientColour(d.clientColour);
@@ -466,16 +447,20 @@ export class Hud {
     }
   }
 
-  /** One fullscreen overlay, animated with the icon's own frame delays. tiled: screen_loc WEST,SOUTH to EAST,NORTH */
-  private drawFull(icon: string, state: string, full: number, fh: number, depth: number, tiled = false) {
-    void loadIcon(icon).then((meta) => {
-      const def = meta?.states[state];
+  /** One fullscreen overlay, animated with the icon's own frame delays */
+  private drawFull(f: NonNullable<HudPacket["fullscreens"]>[number], full: number, fh: number, depth: number) {
+    void loadIcon(f.icon).then((meta) => {
+      const def = meta?.states[f.state];
       if (!def) return;
-      const img = tiled
-        ? this.scene.add.tileSprite(0, 0, full, fh, icon, frameIndex(def, SOUTH, 0))
-        : this.scene.add.image(0, 0, icon, frameIndex(def, SOUTH, 0)).setDisplaySize(full, fh);
+      const img = f.tiled
+        ? this.scene.add.tileSprite(0, 0, full, fh, f.icon, frameIndex(def, SOUTH, 0))
+        : this.scene.add.image(0, 0, f.icon, frameIndex(def, SOUTH, 0)).setDisplaySize(full, fh);
       this.scene.hudLayer.add(img);
       img.setOrigin(0, 0).setDepth(depth);
+      if (f.color) img.setTint(parseInt(f.color.slice(1), 16));
+      if (f.alpha !== undefined) img.setAlpha(f.alpha / 255);
+      // clear_fullscreen(animated): alpha to 0 over that time
+      if (f.fade) this.scene.tweens.add({ targets: img, alpha: 0, duration: f.fade * 100 });
       this.screens.push(img);
       const delays = def.delay ?? [];
       let frame = 0;

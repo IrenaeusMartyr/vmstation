@@ -548,6 +548,8 @@ export class Atom extends Datum {
   rcdAct(_user: Mob, _rcd: Rcd, _passedMode: number): boolean {
     return false;
   }
+  /** get_remote_view_fullscreens(): the vision impairment of whoever looks through this (an unfocused camera) */
+  getRemoteViewFullscreens(_user: Mob) {}
   /** Set by the gravity generators (game/power/gravity.ts): has_gravity() where this stands */
   static gravityCheck: (A: Atom) => boolean = () => true;
 

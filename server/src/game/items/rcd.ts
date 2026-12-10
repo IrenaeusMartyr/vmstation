@@ -2,11 +2,13 @@
 // the rapid light device, compressed matter cartridges and the design disks. What an RCD does to a thing is that
 // thing's own rcd_vals()/rcd_act(): turfs, doors, windows, grilles, girders, lattices and the alarms answer for
 // themselves.
+import { radialImage } from "../radial";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { dirTo, type Overlay } from "@vmstation/shared";
+import { initial } from "../../engine/typetree";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Stack } from "./items";
@@ -65,6 +67,16 @@ const GLASS_AIRLOCKS: Record<string, string> = {
   "External Maintenance": "/obj/machinery/door/airlock/maintenance/external/glass",
 };
 const COMPUTER_DIRS: Record<string, number> = { NORTH: 1, EAST: 4, SOUTH: 2, WEST: 8 };
+const RADIAL = "icons/mob/radial";
+
+/** get_airlock_image(): closed, filled unless it's glass. Not scaled down to button size (they look horrible then);
+ *  the paint menus have a bigger radius instead */
+function airlockImage(path: string): Overlay[] {
+  const ic = String(initial(path, "icon") ?? "");
+  const MA: Overlay[] = [{ icon: ic, state: "closed" }];
+  if (!initial(path, "glass")) MA.push({ icon: ic, state: "fill_closed" });
+  return MA;
+}
 
 /** /obj/item/construction */
 export class Construction extends Item {
@@ -296,10 +308,15 @@ export class Rcd extends Construction implements UIHost {
   private checkMenu(user: Mob) {
     return user instanceof Living && !user.incapacitated() && user.adjacent(this);
   }
+  /** The menus' custom_check = check_menu(), require_near and tooltips */
+  private menuOptions(user: Mob) {
+    return { customCheck: () => this.checkMenu(user), requireNear: true, tooltips: true };
+  }
 
   /** change_computer_dir() */
   private async changeComputerDir(user: Mob) {
-    const computerdirs = await prompts.choose(user, "Computer Frames", Object.keys(COMPUTER_DIRS));
+    const computerDirs = (["NORTH", "EAST", "SOUTH", "WEST"] as const).map((d) => ({ key: d, image: radialImage(RADIAL, `c${d.toLowerCase()}`) }));
+    const computerdirs = await prompts.radial(user, this, computerDirs, this.menuOptions(user));
     if (!this.checkMenu(user)) return;
     if (computerdirs && computerdirs in COMPUTER_DIRS) this.computerDir = COMPUTER_DIRS[computerdirs];
   }
@@ -307,12 +324,13 @@ export class Rcd extends Construction implements UIHost {
   /** change_airlock_setting(): with no user (the aux base console's button), nothing happens */
   async changeAirlockSetting(user: Mob | null) {
     if (!user) return;
-    const airlockcat = await prompts.choose(user, "Change Airlock Type", ["Solid", "Glass"]);
+    const solidOrGlass = [{ key: "Solid", image: airlockImage("/obj/machinery/door/airlock") }, { key: "Glass", image: airlockImage("/obj/machinery/door/airlock/glass") }];
+    const airlockcat = await prompts.radial(user, this, solidOrGlass, this.menuOptions(user));
     if (!this.checkMenu(user)) return;
     switch (airlockcat) {
       case "Solid":
         if (this.advancedAirlockSetting === 1) {
-          const airlockpaint = await prompts.choose(user, "Solid", Object.keys(SOLID_AIRLOCKS));
+          const airlockpaint = await prompts.radial(user, this, Object.entries(SOLID_AIRLOCKS).map(([key, path]) => ({ key, image: airlockImage(path) })), { ...this.menuOptions(user), radius: 42 });
           if (!this.checkMenu(user)) return;
           // nothing picked keeps the old type, but it's no longer glass
           if (airlockpaint && airlockpaint in SOLID_AIRLOCKS) this.airlockType = SOLID_AIRLOCKS[airlockpaint];
@@ -321,7 +339,7 @@ export class Rcd extends Construction implements UIHost {
         break;
       case "Glass":
         if (this.advancedAirlockSetting === 1) {
-          const airlockpaint = await prompts.choose(user, "Glass", Object.keys(GLASS_AIRLOCKS));
+          const airlockpaint = await prompts.radial(user, this, Object.entries(GLASS_AIRLOCKS).map(([key, path]) => ({ key, image: airlockImage(path) })), { ...this.menuOptions(user), radius: 42 });
           if (!this.checkMenu(user)) return;
           if (airlockpaint && airlockpaint in GLASS_AIRLOCKS) this.airlockType = GLASS_AIRLOCKS[airlockpaint];
         } else this.airlockType = AIRLOCK_GLASS;
@@ -348,11 +366,12 @@ export class Rcd extends Construction implements UIHost {
 
   override async attackSelf(user: Mob) {
     super.attackSelf(user);
-    const choices = ["Airlock", "Deconstruct", "Grilles & Windows", "Floors & Walls"];
-    if (this.upgrade & RCD_UPGRADE_FRAMES) choices.push("Machine Frames", "Computer Frames");
-    if (this.mode === RcdMode.Airlock) choices.push("Change Access", "Change Airlock Type");
-    else if (this.mode === RcdMode.WindowGrille) choices.push("Change Window Type");
-    const choice = await prompts.choose(user, this.name, choices);
+    const icon = (key: string, state: string) => ({ key, image: radialImage(RADIAL, state) });
+    const choices = [icon("Airlock", "airlock"), icon("Deconstruct", "delete"), icon("Grilles & Windows", "grillewindow"), icon("Floors & Walls", "wallfloor")];
+    if (this.upgrade & RCD_UPGRADE_FRAMES) choices.push(icon("Machine Frames", "machine"), icon("Computer Frames", "computer_dir"));
+    if (this.mode === RcdMode.Airlock) choices.push(icon("Change Access", "access"), icon("Change Airlock Type", "airlocktype"));
+    else if (this.mode === RcdMode.WindowGrille) choices.push(icon("Change Window Type", "windowtype"));
+    const choice = await prompts.radial(user, this, choices, this.menuOptions(user));
     if (!this.checkMenu(user)) return;
     switch (choice) {
       case "Floors & Walls":

@@ -35,7 +35,7 @@ import { monkeyize } from "../genetics/mutations";
 import { messageAdmins } from "../announce";
 import { pollGhosts } from "../ghost_poll";
 import { equipOutfit, landmarks } from "../jobs";
-import { pick, prob, rand, shuffle } from "../util";
+import { flashColor, pick, prob, rand, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
 import { Mind, minds } from "../mind";
 import { isWizard } from "../antag/wizard";
@@ -179,7 +179,7 @@ export class LegionGate extends NecropolisGate {
       if (p.mob?.z !== this.z) continue;
       p.toChat("<span class='userdanger'>Discordant whispers flood your mind in a thousand voices. Each one speaks your name, over and over. Something horrible has been released.</span>");
       p.sendSound({ file: "sound/creatures/legion_spawn.ogg", volume: 100 });
-      world.fx({ kind: "flash", duration: 5000, state: "#FF0000" }, p.mob);
+      flashColor(p.mob, "#FF0000", 50);
     }
     notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump" });
     return true;

@@ -263,7 +263,7 @@ export class StatueBlindnessSpell extends AoeTurfSpell {
       if (!(L instanceof Living) || L.stat === Stat.Dead) continue;
       const T = L.getTurf();
       // blind_eyes()
-      if (T && set.has(T)) L.eyeBlind = Math.max(L.eyeBlind, 4);
+      if (T && set.has(T)) L.blindEyes(4);
     }
   }
 }

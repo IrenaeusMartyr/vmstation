@@ -10,8 +10,6 @@ import { Human } from "../mobs/human";
 import { getOrgan } from "../medical/organs";
 import { prob } from "../util";
 
-/** flash_act(visual = TRUE): just the white flash */
-const visualFlash = (m: Mob) => m.client?.sendFx({ kind: "flash", duration: 1500 });
 
 export class HudGlasses extends Clothing {
   override type = "/obj/item/clothing/glasses/hud";
@@ -35,8 +33,8 @@ export function thermalOverload(glasses: Clothing) {
   const h = glasses.loc;
   if (!(h instanceof Human) || h.hasTrait(Trait.Blind) || h.slots.glasses !== glasses) return;
   h.toChat(`<span class='danger'>${e(glasses.name)} overloads and blinds you!</span>`);
-  visualFlash(h);
-  h.eyeBlind = Math.max(h.eyeBlind, 3);
+  h.flashAct(1, false, false, true);
+  h.blindEyes(3);
   h.eyeBlurry = Math.max(h.eyeBlurry, 5);
   getOrgan(h, "eye_sight")?.applyDamage(5);
 }

@@ -1,6 +1,7 @@
 // The AI Commands verbs (ai.dm, eye.dm, tracking.dm). Kept apart from the AI mob so that the verb list loads first
+import { radialImage } from "../radial";
 import type { Player } from "../../net/player";
-import { AI, AI_CORE_DISPLAY_SCREENS } from "../mobs/silicon";
+import { AI, AI_CORE_DISPLAY_SCREENS, resolveAiIcon } from "../mobs/silicon";
 import type { Mob } from "../../engine/mob";
 import { addVerb } from "../verbs";
 import { prompts } from "../input";
@@ -126,7 +127,8 @@ addVerb({
     const ai = p.mob as AI;
     if (ai.incapacitated()) return;
     ai.viewCore();
-    const choice = await prompts.choose(ai, "Set AI Core Display", AI_CORE_DISPLAY_SCREENS);
+    const iconstates = AI_CORE_DISPLAY_SCREENS.map((option) => ({ key: option, image: radialImage(ai.icon, option === "Random" ? "ai-random" : resolveAiIcon(option)) }));
+    const choice = await prompts.radial(ai, ai, iconstates, { radius: 42 });
     if (!choice || ai.incapacitated()) return;
     ai.displayIconOverride = choice;
     ai.setCoreDisplayIcon(choice);

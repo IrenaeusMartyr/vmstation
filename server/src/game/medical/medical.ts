@@ -151,7 +151,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
         say("\t<span class='alert'>Subject is blind.</span>");
         healthy = false;
       }
-      if (M.nearsightSources.size || (M instanceof Human && M.quirks.includes("Nearsighted"))) {
+      if (M.hasTrait(Trait.Nearsight)) {
         say("\t<span class='alert'>Subject is nearsighted.</span>");
         healthy = false;
       }

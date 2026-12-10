@@ -5,6 +5,13 @@ import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { FIRE_PROOF, ON_FIRE } from "../../engine/obj";
 import { stars } from "../speech";
+import { Stat } from "../../engine/mob";
+import { Trait } from "../../engine/traits";
+import { addVerb } from "../verbs";
+import { prompts } from "../input";
+import { addFingerprint } from "../forensics";
+import { MAX_NAME_LEN } from "../mobs/naming";
+import { prob, strippedInput } from "../util";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -104,12 +111,6 @@ export class Paper extends Item implements UIHost {
         this.stamps.push({ state: `paper_${held.iconState}`, x, y, rot: Math.round(Math.random() * 30 - 15) });
         user.toChat(`<span class='notice'>You stamp the paper with ${escapeHtml(held.name)}.</span>`);
         this.updateIcon();
-        return true;
-      }
-      case "rename": {
-        if (!held?.isType("/obj/item/pen")) return false;
-        const n = String(params.name ?? "").replace(/[<>]/g, "").slice(0, 40).trim();
-        if (n) this.name = `paper - '${n}'`;
         return true;
       }
     }
@@ -335,6 +336,29 @@ export class WikiManual extends Book {
 }
 
 registerType("/obj/item/paper", Paper);
+
+/** The paper the verb works on: one held */
+const heldPaper = (m: Mob | null | undefined): Paper | null => (m?.held.find((I): I is Paper => I instanceof Paper) ?? null);
+addVerb({
+  name: "rename_paper",
+  label: "Rename paper",
+  category: "Object",
+  available: (p) => heldPaper(p.mob) !== null,
+  run: async (p) => {
+    const user = p.mob;
+    const P = heldPaper(user);
+    if (!user || !P || user.incapacitated() || !user.isLiterate()) return;
+    if (user instanceof Human && user.hasTrait(Trait.Clumsy) && prob(25)) {
+      user.toChat("<span class='warning'>You cut yourself on the paper! Ahhhh! Ahhhhh!</span>");
+      user.damageoverlaytemp = 9001;
+      user.updateDamageHud();
+      return;
+    }
+    const nName = strippedInput(await prompts.text(user, "Paper Labelling", "What would you like to label the paper?", MAX_NAME_LEN), MAX_NAME_LEN);
+    if (P.loc === user && user.stat === Stat.Conscious) P.name = `paper${nName ? `- '${nName}'` : ""}`;
+    addFingerprint(P, user);
+  },
+});
 registerType("/obj/item/book/manual/wiki", WikiManual);
 registerType("/obj/item/stamp", RubberStamp);
 registerType("/obj/item/book", Book);

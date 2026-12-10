@@ -4,6 +4,7 @@
 // plasma shields them from EMPs, an analyzer gives them X-ray sight, and a proximity sensor makes them motion
 // sensitive, raising a Motion alarm for silicons when something moves near them. Cutting the wires toggles them, a
 // multitool knocks the focus off, and welding takes them back to their assembly.
+import { Fullscreen } from "../../engine/fullscreen";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -33,6 +34,10 @@ const e = escapeHtml;
 
 /** /obj/machinery/camera */
 export class Camera extends Machinery {
+  /** get_remote_view_fullscreens(): an unfocused camera */
+  override getRemoteViewFullscreens(user: Mob) {
+    if (this.viewRange === this.shortRange) user.overlayFullscreen("remote_view", Fullscreen.Impaired, 2);
+  }
   override type = "/obj/machinery/camera";
   override usePower = ACTIVE_POWER_USE;
   override idlePowerUsage = 5;

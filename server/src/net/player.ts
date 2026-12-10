@@ -54,6 +54,31 @@ export enum UplinkSpawnLoc {
   Pen = "Pen",
 }
 
+/** The parallax preference (PARALLAX_INSANE to PARALLAX_DISABLE) */
+export enum ParallaxPref {
+  Insane = -1,
+  High = 0,
+  Med = 1,
+  Low = 2,
+  Disable = 3,
+}
+
+/** apply_parallax_pref(): how many of the four layers the preference draws (layer_1, layer_2, the planet, layer_3) */
+export function parallaxLayersMax(pref: number | null | undefined): number {
+  switch (pref) {
+    case ParallaxPref.Insane:
+      return 4;
+    case ParallaxPref.Med:
+      return 2;
+    case ParallaxPref.Low:
+      return 1;
+    case ParallaxPref.Disable:
+      return 0;
+    default:
+      return 3;
+  }
+}
+
 export interface Preferences {
   /** prefs.lastchangelog: the changelog this player last read (its hash). Empty until they've seen one */
   lastChangelog?: string;
@@ -84,6 +109,8 @@ export interface Preferences {
   allowMidroundAntag: boolean;
   ghostForm: string;
   ghostOrbit: string;
+  /** parallax: PARALLAX_INSANE (-1) to PARALLAX_DISABLE (3); null is PARALLAX_HIGH */
+  parallax?: number | null;
   /** pda_color: the PDA interface's background */
   pdaColor: string;
   /** pda_style: the PDA interface's font (GLOB.pda_styles) */
@@ -406,7 +433,7 @@ export class Player {
     if (frame) this.send(S2C.frame, frame);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
-      this.send(S2C.hud, { ...this.mob.hudData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
+      this.send(S2C.hud, { ...this.mob.hudData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {

@@ -261,9 +261,20 @@ export function colorHex2num(A: string | null): number {
   return n(A.slice(1, 3)) + n(A.slice(3, 5)) + n(A.slice(5));
 }
 
-/** flash_color(): the mob's screen tinted by a #rrggbb colour, fading back over flashTime deciseconds */
-export function flashColor(M: Mob | null, colour: string, flashTime = 20) {
-  if (!M?.client || !/^#[0-9a-fA-F]{6}$/.test(colour)) return;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255);
-  M.client.sendFx({ kind: "color", colorSteps: [{ matrix: [r, 0, 0, 0, g, 0, 0, 0, b, 0, 0, 0], ms: 0 }, { matrix: null, ms: flashTime * 100 }] });
+/** flash_color(): the mob's screen tinted by a #rrggbb colour, or a colour matrix given as its rows of colours (red,
+ *  green, blue, then the constant), fading back over flashTime deciseconds */
+export function flashColor(M: Mob | null, colour: string | string[], flashTime = 20) {
+  if (!M?.client) return;
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+  let matrix: number[];
+  if (typeof colour === "string") {
+    if (!hex.test(colour)) return;
+    const [r, g, b] = rgb(colour);
+    matrix = [r, 0, 0, 0, g, 0, 0, 0, b, 0, 0, 0];
+  } else {
+    if (colour.length !== 4 || !colour.every((c) => hex.test(c))) return;
+    matrix = colour.flatMap(rgb);
+  }
+  M.client.sendFx({ kind: "color", colorSteps: [{ matrix, ms: 0 }, { matrix: null, ms: flashTime * 100 }] });
 }

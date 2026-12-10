@@ -758,6 +758,7 @@ export class Pai extends Silicon {
     if (this.stat === Stat.Dead) return;
     this.stat = Stat.Dead;
     this.updateSight();
+    this.clearFullscreens();
     this.ghostize();
     this.qdel();
   }

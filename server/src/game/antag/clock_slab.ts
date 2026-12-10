@@ -737,7 +737,7 @@ world.events.on("equipChanged", (h: Human) => {
   const g = h.slots.glasses;
   if (!(g instanceof WraithSpectacles) || g.up) return;
   if (g.seesTrue(h)) h.sight = 4 | 8 | 16;
-  else h.eyeBlind = Math.max(h.eyeBlind, 2);
+  else h.blindEyes(2);
 });
 function wraithEyeDamage(s: StatusEffect) {
   const h = s.owner;

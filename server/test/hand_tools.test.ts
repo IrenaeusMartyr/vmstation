@@ -64,7 +64,7 @@ test("hand tools", async () => {
   Math.random = () => 0.99;
   SD.attack(victim, user);
   Math.random = r;
-  assert.ok(victim.nearsightSources.has("eye_damage"), "nearsighted");
+  assert.ok(victim.traits.hasFrom("nearsighted", "eye_damage"), "nearsighted");
 
   // ---- eye protection and pacifism ----
   const glasses = world.spawn<any>("/obj/item/clothing/glasses/sunglasses", null);

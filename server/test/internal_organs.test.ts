@@ -107,14 +107,14 @@ test("internal organs", async () => {
   const eyes = getOrgan(H, "eye_sight") as any;
   eyes.applyDamage(25);
   eyes.onLife();
-  assert.strictEqual(eyes.impairment(), 1, "impaired sight");
+  assert.strictEqual(H.screens.get("eye_damage")?.severity, 1, "impaired sight");
   eyes.applyDamage(eyes.maxHealth);
   eyes.onLife();
-  assert.ok(H.blindSources.has("eye_damage") && H.isBlind(), "blinded");
+  assert.ok(H.traits.hasFrom("blind", "eye_damage") && H.isBlind(), "blinded");
   // Healed (oculine, applyOrganDamage), the failing flag clears on the next on_life()
   eyes.applyDamage(-eyes.maxHealth);
   eyes.onLife();
-  assert.ok(!H.blindSources.has("eye_damage"), "sight back once healed");
+  assert.ok(!H.traits.hasFrom("blind", "eye_damage"), "sight back once healed");
   const xray = world.spawn<any>("/obj/item/organ/eyes/robotic/xray", T);
   insertOrgan(H, xray, null);
   assert.ok((H.sight & (4 | 8 | 16)) === (4 | 8 | 16) && H.seeInDark === 8, "X-ray eyes");

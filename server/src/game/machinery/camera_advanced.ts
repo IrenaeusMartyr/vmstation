@@ -1,6 +1,7 @@
 // Advanced camera consoles (game/machinery/computer/camera_advanced.dm): a console that hands its user a remote eye
 // to steer about (faster the longer it keeps moving), with buttons to end the view and jump between cameras. Walking
 // off, losing power or being knocked out ends the view. Lock flags keep the eye to the station, mining or CentCom.
+import { Fullscreen } from "../../engine/fullscreen";
 import { dirOffset, type Appearance } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { Mob, type MobAction } from "../../engine/mob";
@@ -210,7 +211,8 @@ export class CameraAdvanced extends Computer {
       this.playSound("sound/machines/terminal_prompt_confirm.ogg", 25, false);
       eye.setEyeLoc(final.getTurf());
       // Shorter flash than normal since it's an ~~advanced~~ console!
-      user.client?.sendFx({ kind: "flash", duration: 300 });
+      user.overlayFullscreen("flash", Fullscreen.FlashStatic);
+      user.clearFullscreen("flash", 3);
     } else this.playSound("sound/machines/terminal_prompt_deny.ogg", 25, false);
   }
 

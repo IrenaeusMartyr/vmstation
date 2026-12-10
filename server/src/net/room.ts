@@ -9,7 +9,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { verifySession, rankFor, type Session } from "../auth/session";
 import { world } from "../engine/world";
-import { Player, VIEW_HALF_W, VIEW_HALF_H } from "./player";
+import { Player, VIEW_HALF_W, VIEW_HALF_H, parallaxLayersMax } from "./player";
 import { handleInput } from "./input";
 import { log, info, LogCategory } from "../log";
 import { Master } from "../controllers/master";
@@ -98,7 +98,7 @@ export class StationRoom extends Room {
       tickMs: Master.tickMs,
       changelogUrl: "/changelog",
       motd: settings.server.motd,
-      parallax: { ...PLANET, stationZ: world.stationZ },
+      parallax: { ...PLANET, stationZ: world.stationZ, layers: parallaxLayersMax(player.prefs.parallax) },
       changelogHash: changelogHash(),
       lastChangelog: player.prefs.lastChangelog ?? "",
       hotkeys: player.prefs.hotkeys,

@@ -66,7 +66,6 @@ registerWindow("paper", (c) => {
   c.body.append(
     h("div", { class: "row" },
       d.canWrite ? h("button", { onclick: () => { c.state.editing = true; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, "Write") : "",
-      d.canWrite ? h("button", { onclick: () => { const n = prompt("Label the paper:"); if (n) c.act("rename", { name: n }); } }, "Label") : "",
       d.stamp ? h("span", { class: "dim" }, "Click on the page to place your stamp.") : "",
     ),
     page,

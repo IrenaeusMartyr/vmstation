@@ -10,6 +10,8 @@ import type { Player } from "../net/player";
 import type { Mind } from "../game/mind";
 import { world } from "./world";
 import { escapeHtml } from "./atom";
+import { fullscreenPacket, showsWhenDead, type Fullscreen, type FullscreenScreen } from "./fullscreen";
+import { TimerFlag } from "./datum";
 
 /** A click as the client sends it: the button, the modifier keys and the pixel within the icon */
 export interface ClickParams {
@@ -45,6 +47,11 @@ export const CLICK_CD_RESIST = 20;
 export const CLICK_CD_CLICK_ABILITY = 6;
 
 /** How alive a mob is. Same numbers as the original stat defines */
+/** The sight flags */
+export const SEE_MOBS = 4;
+export const SEE_OBJS = 8;
+export const SEE_TURFS = 16;
+
 export enum Stat {
   Conscious = 0,
   SoftCrit = 1,
@@ -194,9 +201,20 @@ export class Mob extends Movable {
     this.machine = null;
     M?.onUnsetMachine?.(this);
   }
-  /** reset_perspective(): look through something else, or (null) through our own eyes */
-  resetPerspective(A: Atom | null) {
-    this.eye = A;
+  /** reset_perspective(): look through something else; with nothing, through our own eyes on a turf and through
+   *  what holds us otherwise. Looking at ourselves or the turf we stand on is our own eyes again */
+  resetPerspective(A: Atom | null = null) {
+    if (A) {
+      if (A.isTurf()) this.eye = A !== this.loc ? A : null;
+      else if (A instanceof Movable) this.eye = A !== this ? A : null;
+    } else this.eye = this.loc && !this.loc.isTurf() ? this.loc : null;
+  }
+
+  /** The remote view fullscreen of the thing we look through (get_remote_view_fullscreens()) */
+  protected updateRemoteView() {
+    const eye = this.eye;
+    if (eye && eye !== this) eye.getRemoteViewFullscreens(this);
+    else this.clearFullscreen("remote_view", 0);
   }
   /** typing indicator */
   typing = false;
@@ -482,6 +500,54 @@ export class Mob extends Movable {
 
   isBlind() {
     return false;
+  }
+
+  // ---- the fullscreen overlays (_onclick/hud/fullscreen.dm) ----
+  /** screens: the fullscreen overlay of each category */
+  readonly screens = new Map<string, FullscreenScreen>();
+  /** The screens clear_fullscreen() is still animating out */
+  private readonly fadingScreens = new Map<FullscreenScreen, string>();
+
+  /** overlay_fullscreen(): a severity of 0 or none leaves a screen of the same type as it was */
+  overlayFullscreen(category: string, type: Fullscreen, severity: number | null = null) {
+    const screen = this.screens.get(category);
+    if (screen && screen.type === type && (!severity || severity === screen.severity)) return screen;
+    // A different type needs to be recreated
+    if (screen && screen.type !== type) this.clearFullscreen(category, 0);
+    const next: FullscreenScreen = { type, severity };
+    this.screens.set(category, next);
+    this.updateHud();
+    return next;
+  }
+
+  /** clear_fullscreen(): faded out over the given deciseconds (on the client's time), or gone at once */
+  clearFullscreen(category: string, animated = 10) {
+    const screen = this.screens.get(category);
+    if (!screen) return;
+    this.screens.delete(category);
+    if (animated) {
+      screen.fade = animated;
+      this.fadingScreens.set(screen, category);
+      this.addTimer(() => {
+        this.fadingScreens.delete(screen);
+        this.updateHud();
+      }, animated, TimerFlag.ClientTime);
+    }
+    this.updateHud();
+  }
+
+  /** clear_fullscreens() */
+  clearFullscreens() {
+    for (const category of [...this.screens.keys()]) this.clearFullscreen(category);
+  }
+
+  /** The screens as the client draws them; reload_fullscreen() drops what isn't shown to the dead */
+  fullscreenData(): NonNullable<HudPacket["fullscreens"]> {
+    const out: NonNullable<HudPacket["fullscreens"]> = [];
+    const dead = this.stat === Stat.Dead;
+    for (const [screen, category] of this.fadingScreens) if (!dead || showsWhenDead(screen)) out.push(fullscreenPacket(category, screen));
+    for (const [category, screen] of this.screens) if (!dead || showsWhenDead(screen)) out.push(fullscreenPacket(category, screen));
+    return out;
   }
 
   // ---- hands & inventory ----

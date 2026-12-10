@@ -236,7 +236,7 @@ class HealGland extends Gland {
     const lungs = getOrgan(o, "lungs");
     if ((!lungs && !o.hasTrait(Trait.NoBreath)) || (lungs && lungs.isType("/obj/item/organ/lungs/cybernetic"))) return void this.replaceLungs(lungs);
     const eyes = getOrgan(o, "eye_sight");
-    if (!eyes || o.nearsightSources.has(EYE_DAMAGE) || o.blindSources.has(EYE_DAMAGE) || eyes.isType("/obj/item/organ/eyes/robotic")) return void this.replaceEyes(eyes);
+    if (!eyes || o.traits.hasFrom(Trait.Nearsight, EYE_DAMAGE) || o.traits.hasFrom(Trait.Blind, EYE_DAMAGE) || eyes.isType("/obj/item/organ/eyes/robotic")) return void this.replaceEyes(eyes);
     for (const zone of ["l_arm", "r_arm", "l_leg", "r_leg"]) {
       const limb = getBodypart(o, zone);
       if (!limb) return void this.replaceLimb(zone, null);

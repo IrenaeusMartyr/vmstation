@@ -73,7 +73,12 @@ test("abductors", async () => {
   // The vest's disguise
   consoleM.addSnapshot(victim);
   assert.ok(consoleM.disguises.has(victim.name));
-  consoleM.topic(agent, { disguise: victim.name, remote: 1 });
+  // SelectDisguise(): the radial of scanned specimens
+  const { prompts } = await import("../src/game/input");
+  const radial = prompts.radial;
+  prompts.radial = async (_u: any, _a: any, choices: any[]) => choices[0].key;
+  await consoleM.selectDisguise(agent, true);
+  prompts.radial = radial;
   agent.slots.wear_suit.activateStealth();
   assert.equal(agent.name, victim.name, "disguised");
   agent.slots.wear_suit.flipMode();

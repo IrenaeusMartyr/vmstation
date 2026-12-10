@@ -3,6 +3,7 @@
 // gas reservoir from the room; once it's at pressure, pulling the handle (or the automatic flush) packs its contents
 // and air into a holder that travels pipe to pipe through the trunk. Junctions split, mail sorters send tagged
 // parcels down their side, and the holder comes out of an outlet, back up a bin, or out of a broken pipe.
+import { Fullscreen } from "../../engine/fullscreen";
 import type { Overlay } from "@vmstation/shared";
 import { turnDir } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -23,7 +24,7 @@ import { Living } from "../mobs/living";
 import { Subsystem, Master } from "../../controllers/master";
 import { openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { Intent } from "../../engine/mob";
+import { Intent, Stat, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
 import { prob, rand } from "../util";
 import { GasMixture, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "../atmos/gas";
 import { returnAir, assumeAir, airUpdate } from "../atmos/air";
@@ -712,6 +713,10 @@ export class DisposalBin extends Machinery implements UIHost {
 
 /** disposal/bin: the pneumatic waste unit */
 export class DisposalUnit extends DisposalBin {
+  /** get_remote_view_fullscreens(): the dead, or those who can't see through it, look out impaired */
+  override getRemoteViewFullscreens(user: Mob) {
+    if (user.stat === Stat.Dead || !(user.sight & (SEE_OBJS | SEE_MOBS))) user.overlayFullscreen("remote_view", Fullscreen.Impaired, 2);
+  }
   override type = "/obj/machinery/disposal/bin";
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
     if (I.isType("/obj/item/storage/bag/trash")) {

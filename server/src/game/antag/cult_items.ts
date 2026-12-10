@@ -238,7 +238,7 @@ function punishWearer(user: Mob, item: Item, blind = false) {
     if (user.destroyed) return;
     rejectItem(user, item);
     user.dizziness += 30;
-    if (blind) user.eyeBlind = Math.max(user.eyeBlind, 30);
+    if (blind) user.blindEyes(30);
   }, 0);
   return true;
 }

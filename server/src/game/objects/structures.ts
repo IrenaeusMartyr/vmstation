@@ -1,4 +1,5 @@
 // /obj/structure - furniture and fixtures. Tables, chairs, windows, grilles, lockers, signs...
+import { Fullscreen } from "../../engine/fullscreen";
 import type { Rcd } from "../items/rcd";
 import { RcdMode, type RcdVals } from "../rcd_defines";
 import { populate } from "./populate";
@@ -20,7 +21,7 @@ import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
 import { airUpdate } from "../atmos/air";
 import { log, LogCategory } from "../../log";
-import { Intent } from "../../engine/mob";
+import { Intent, Stat, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
 
 export class Structure extends Obj {
   override type = "/obj/structure";
@@ -645,6 +646,10 @@ export class Girder extends Structure {
 
 /** Lockers and crates. Hide in them, store stuff in them, get stuffed in them */
 export class Closet extends Structure {
+  /** get_remote_view_fullscreens(): the dead, or those who can't see through it, look out impaired */
+  override getRemoteViewFullscreens(user: Mob) {
+    if (user.stat === Stat.Dead || !(user.sight & (SEE_OBJS | SEE_MOBS))) user.overlayFullscreen("remote_view", Fullscreen.Impaired, 1);
+  }
   override allowDrop() {
     return true;
   }

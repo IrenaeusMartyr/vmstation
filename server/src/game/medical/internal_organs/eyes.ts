@@ -3,6 +3,7 @@
 // Night vision eyes cycle how much darkness they let through, robotic eyes fill with static when EMPed, X-ray and
 // thermal implants see through walls and people, flashlight eyes light the way at the cost of sight, and glowing
 // eyes cast a beam of coloured light.
+import { Fullscreen } from "../../../engine/fullscreen";
 import { world } from "../../../engine/world";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
@@ -16,10 +17,8 @@ import { Organ, ORGAN_FAILING, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING,
 import { prompts } from "../../input";
 import { prob, clamp } from "../../util";
 
-// sight flags
-export const SEE_MOBS = 4;
-export const SEE_OBJS = 8;
-export const SEE_TURFS = 16;
+import { SEE_MOBS, SEE_OBJS, SEE_TURFS } from "../../../engine/mob";
+export { SEE_MOBS, SEE_OBJS, SEE_TURFS };
 // lighting_alpha
 export const LIGHTING_PLANE_ALPHA_VISIBLE = 255;
 export const LIGHTING_PLANE_ALPHA_NV_TRAIT = 245;
@@ -85,8 +84,9 @@ export class Eyes extends Organ {
       M.updateIcon();
     }
     M.cureBlind(EYE_DAMAGE);
-    M.eyeBlind = 0;
-    M.eyeBlurry = 0;
+    M.cureNearsighted(EYE_DAMAGE);
+    M.setBlindness(0);
+    M.setBlurriness(0);
     this.damaged = false;
     // The organ is still in the body while Remove() runs; the sight update follows once it's out
     world.events.emit("eyesChanged", M);
@@ -106,13 +106,13 @@ export class Eyes extends Organ {
     if (this.damage > 20) {
       this.damaged = true;
       if (this.failing) C.becomeBlind(EYE_DAMAGE);
-    } else if (this.damaged) this.damaged = false;
-  }
-
-  /** The eye_damage fullscreen: impaired 2 past 30 damage, 1 past 20 */
-  impairment(): number {
-    if (!this.damaged || this.failing) return 0;
-    return this.damage > 30 ? 2 : 1;
+      else if (this.damage > 30) C.overlayFullscreen("eye_damage", Fullscreen.Impaired, 2);
+      else C.overlayFullscreen("eye_damage", Fullscreen.Impaired, 1);
+    } else if (this.damaged) {
+      // Once, so the screen isn't cleared over and over below 20 damage
+      this.damaged = false;
+      C.clearFullscreen("eye_damage");
+    }
   }
 }
 
@@ -383,6 +383,7 @@ export function updateSight(C: Carbon) {
   C.changed?.();
 }
 Carbon.updateSightHook = updateSight;
+Carbon.updateTintHook = updateTint;
 
 /** get_total_tint(): the headgear, the mask and the glasses, and the eyes (no eyes is total darkness) */
 export function getTotalTint(C: Carbon): number {
@@ -399,17 +400,14 @@ export function getTotalTint(C: Carbon): number {
 export function updateTint(C: Carbon) {
   const tint = getTotalTint(C);
   if (tint >= TINT_BLIND) C.becomeBlind(EYES_COVERED);
-  else C.cureBlind(EYES_COVERED);
-}
-
-/** The eye damage fullscreen, and the tint's */
-world.events.on("humanScreens", (h: Human, out: string[]) => {
-  const E = getOrgan(h, "eye_sight");
-  if (E instanceof Eyes) {
-    const n = E.impairment();
-    if (n) out.push(`impaired:${n}`);
+  else if (tint >= TINT_DARKENED) {
+    C.cureBlind(EYES_COVERED);
+    C.overlayFullscreen("tint", Fullscreen.Impaired, 2);
+  } else {
+    C.cureBlind(EYES_COVERED);
+    C.clearFullscreen("tint", 0);
   }
-});
+}
 
 world.events.on("eyesChanged", (C: Carbon) => C.addTimer(() => {
   updateTint(C);

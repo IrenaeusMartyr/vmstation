@@ -79,7 +79,7 @@ test("slimes", async () => {
   const hud = baby.hudData();
   assert.equal(hud.kind, "slime");
   assert.equal(hud.health.state, "slime_health3");
-  assert.deepEqual(hud.screens, ["brute:3"]);
+  assert.equal(baby.screens.get("brute")?.severity, 3, "the brute overlay");
   assert.equal(baby.movespeedModifiers.get("SLIME_HEALTH_MODIFIER"), 4);
 
   // burns heal slimes unless forced

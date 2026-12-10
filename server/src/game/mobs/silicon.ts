@@ -1,5 +1,6 @@
 // Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
 // They have laws, all access, binary chat (:b), and they open machines from a distance
+import { Fullscreen } from "../../engine/fullscreen";
 import { type TimerId } from "../../engine/datum";
 import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
@@ -150,8 +151,8 @@ export class Silicon extends Living {
     return true;
   }
   /** flash_act(): only flashes made to affect silicons, with the static screen */
-  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
-    if (affectSilicon) return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
+  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false, type = Fullscreen.Flash): boolean {
+    if (affectSilicon) return super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual, type);
     this.updateHealth();
     return false;
   }
@@ -1205,7 +1206,7 @@ export class AI extends Silicon implements SpeechComposer {
         return;
       } else if (this.stat === Stat.Unconscious) {
         this.stat = Stat.Conscious;
-        this.eyeBlind = Math.max(0, this.eyeBlind - 1);
+        this.adjustBlindness(-1);
       }
     }
   }
@@ -1311,7 +1312,7 @@ export class AI extends Silicon implements SpeechComposer {
     if (this.aiRestorePowerRoutine === POWER_RESTORATION_APC_FOUND) this.toChat("Alert cancelled. Power has been restored.");
     else this.toChat("Alert cancelled. Power has been restored without our assistance.");
     this.aiRestorePowerRoutine = POWER_RESTORATION_OFF;
-    this.eyeBlind = 0;
+    this.setBlindness(0);
     this.updateSight();
   }
 
@@ -1319,7 +1320,7 @@ export class AI extends Silicon implements SpeechComposer {
   aiLosePower() {
     this.disconnectShell();
     this.aiRestorePowerRoutine = POWER_RESTORATION_START;
-    this.eyeBlind = Math.max(this.eyeBlind, 1);
+    this.blindEyes(1);
     this.updateSight();
     this.toChat("You've lost power!");
     this.addTimer(() => void this.startRestorePowerRoutine(), 20);

@@ -206,8 +206,14 @@ export interface HudPacket {
   actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string }[];
   /** enable_tips and tip_delay (milliseconds): examine tooltips on the items in your inventory */
   tips?: { enabled: boolean; delay: number };
-  /** Full screen overlays like blindness, flash, nearsighted, crit */
-  screens?: string[];
+  /** The fullscreen overlays (mob.screens), each drawn over the view in layer order. tiled: screen_loc WEST,SOUTH to
+   *  EAST,NORTH rather than one image stretched over the view. fade: being cleared, alpha to 0 over this many
+   *  deciseconds */
+  fullscreens?: { category: string; icon: string; state: string; layer: number; tiled: boolean; alpha?: number; color?: string; fade?: number }[];
+  /** eye_blurry, the strength of the blur over the game world (the plane masters' filter) */
+  eyeBlur?: number;
+  /** The weather overhead, by its kind (light_ash, ash_storm...) */
+  weather?: string | null;
   /** obj/screen/mood and obj/screen/sanity icon states (screen_gen), click for print_mood() */
   mood?: { state: string; color?: string; sanity: string } | null;
   /** The open backpack/box, drawn on the hud like the original storage boxes */
@@ -263,7 +269,7 @@ export interface HelloPacket {
   motd: string;
   /** SSparallax: where this round's planet hangs (its layer moves with the view from here), and the station's z
    *  (the planet only shows over station levels) */
-  parallax?: { planetX: number; planetY: number; stationZ: number };
+  parallax?: { planetX: number; planetY: number; stationZ: number; layers: number };
   /** The changelog's hash now, and the one this player last read ("" if never): shown once, then the Changelog
    *  button just goes bold when there's something new (client/New: lastchangelog != changelog_hash) */
   changelogHash?: string;
@@ -293,6 +299,18 @@ export interface SayInput {
   mode: "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay";
 }
 
+/** A radial menu (_onclick/hud/radial.dm): the slices of its page around the anchor atom, px/py from its middle */
+export interface RadialPacket {
+  id: number;
+  anchor?: number;
+  elements?: { id: string; name: string; px: number; py: number; image: Overlay[] | null; next?: boolean }[];
+  /** Show the choice names as tooltips */
+  tooltips?: boolean;
+  /** The entry animation: each slice grows out from the middle */
+  anim?: boolean;
+  close?: boolean;
+}
+
 export const S2C = {
   hello: "hello",
   frame: "frame",
@@ -311,6 +329,10 @@ export const S2C = {
   runechat: "runechat",
   /** The hotkeys preference toggled: switch the macro set ({ hotkeys }) */
   macro: "macro",
+  /** update_parallax_pref(): the parallax layers the preference allows ({ layers }) */
+  parallaxPref: "parallax:pref",
+  /** A radial menu shown, turned to its next page, or closed (RadialPacket) */
+  radial: "radial",
 } as const;
 
 export const C2S = {
@@ -352,7 +374,7 @@ export interface RunechatPacket {
 
 export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
-  kind: "attack" | "flick" | "shake" | "flash" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color" | "animate";
+  kind: "attack" | "flick" | "shake" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color" | "animate";
   /** animate: the atom's sprites translated through these pixel offsets, each reached over `ms`, looping while `loop`;
    * an empty list puts it back (animate() on a transform). A step may also fade the atom to an alpha (0-255) or turn
    * its sprites about their middles to an angle (degrees clockwise); left out, they stay where the last step put them */

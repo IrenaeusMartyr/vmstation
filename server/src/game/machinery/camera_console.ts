@@ -1,6 +1,7 @@
 // The security camera console and telescreens. Ported from game/machinery/computer/camera.dm.
 // Using one asks which camera to look through (on the console's networks), and keeps asking: the view jumps to
 // that camera until the user cancels, walks away, or the camera stops working.
+import { Fullscreen } from "../../engine/fullscreen";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -111,7 +112,8 @@ export class CameraConsole extends Computer {
       user.eye = ai.aiEye as unknown as Mob["eye"];
     } else {
       user.resetPerspective(C);
-      user.client?.sendFx({ kind: "flash", duration: 500 });
+      user.overlayFullscreen("flash", Fullscreen.FlashStatic);
+      user.clearFullscreen("flash", 5);
     }
     this.watchers.set(user, C);
     this.usePowerOnce(50);

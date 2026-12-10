@@ -86,7 +86,7 @@ test("symptoms", async () => {
     eyes.damage = 10;
     tick(D);
     assert.ok(eyes.damage >= 15, "eyes damaged");
-    assert.ok(h.nearsightSources.has("eye_damage"), "nearsighted");
+    assert.ok(h.traits.hasFrom("nearsighted", "eye_damage"), "nearsighted");
   }
 
   // Necrotic Metabolism: acts in dead hosts and infects the undead

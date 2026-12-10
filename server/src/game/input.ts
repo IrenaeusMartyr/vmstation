@@ -4,6 +4,8 @@ import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import type { Player } from "../net/player";
 import { registerUI } from "./ui";
+import type { Atom } from "../engine/atom";
+import { showRadialMenu, type RadialChoice, type RadialOptions } from "./radial";
 
 /** Who is asked: a mob's player, or a player still in the lobby (the original's new_player mob) */
 type Asked = Mob | Player;
@@ -47,6 +49,8 @@ export const prompts = {
     if (!raw || !/^#?[0-9a-f]{6}$/i.test(raw)) return null;
     return raw.startsWith("#") ? raw : `#${raw}`;
   },
+  /** show_radial_menu(): a ring of choices around an atom; the key of the one picked, or null */
+  radial: (user: Mob, anchor: Atom, choices: RadialChoice[], opts?: RadialOptions): Promise<string | null> => showRadialMenu(user, anchor, choices, opts),
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
 };

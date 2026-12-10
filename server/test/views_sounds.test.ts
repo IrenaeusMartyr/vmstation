@@ -51,14 +51,14 @@ test("views and sounds", async () => {
   h.adjustBruteLoss?.(20) ?? (h.bruteLoss = 20);
   h.adjustOxyLoss(30);
   h.updateHealth();
-  const sc = h.screens();
-  assert.ok(sc.includes("brute:2") && sc.includes("oxy:3"), sc.join(","));
+  const sc = h.fullscreenData().map((s: any) => s.state);
+  assert.ok(sc.includes("brutedamageoverlay2") && sc.includes("oxydamageoverlay3"), sc.join(","));
   // A welding helmet down impairs; flipped up it doesn't
   const weld = world.spawn<any>("/obj/item/clothing/head/welding", at(5, 5));
   h.equipToSlot(weld, "head", true);
-  assert.ok(h.screens().includes("impaired:2"), "visor down");
+  assert.equal(h.screens.get("tint")?.severity, 2, "visor down");
   weld.attackSelf(h);
-  assert.ok(weld.up && weld.tint === 0 && !h.screens().includes("impaired:2"), "visor up");
+  assert.ok(weld.up && weld.tint === 0 && !h.screens.has("tint"), "visor up");
   // A carried light shines from its holder
   const torch = world.spawn<any>("/obj/item/flashlight", at(5, 5));
   h.putInHands(torch);

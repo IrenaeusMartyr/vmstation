@@ -20,6 +20,7 @@ import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
 import { getLine, pick, prob, pTheir, pThem, rand, stationTimeTimestamp } from "../util";
 import { Trait, TraitSet } from "../../engine/traits";
+import { Fullscreen } from "../../engine/fullscreen";
 import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -429,7 +430,8 @@ export class Living extends Mob {
     this.fireStacks = 0;
     this.extinguish();
     this.bodytemperature = 310.055;
-    this.eyeBlind = this.eyeBlurry = this.earDeaf = 0;
+    this.setBlindness(0);
+    this.eyeBlurry = this.earDeaf = 0;
     if (admin && this.stat === Stat.Dead) this.revive();
     this.updateHealth();
   }
@@ -442,8 +444,12 @@ export class Living extends Mob {
     }
     this.health = this.maxHealth - this.oxyLoss - this.toxLoss - this.getFireLoss() - this.getBruteLoss() - this.cloneLoss;
     this.updateStat();
+    this.updateDamageHud();
     this.updateHud();
   }
+
+  /** update_damage_hud(): the damage fullscreens. Carbons and slimes have them */
+  updateDamageHud() {}
 
   updateStamina() {
     if (this.getStaminaLoss() >= 100 && !this.hasTrait(Trait.StunImmune)) {
@@ -792,17 +798,14 @@ export class Living extends Mob {
     if (this.onFire && this.fireStacks <= 0) this.extinguish();
   }
 
-  // ---- blindness (become_blind/cure_blind) ----
-  /** Where the blindness comes from: eye damage, covered eyes, flashlight eyes */
-  blindSources = new Set<string>();
+  // ---- blindness (become_blind/cure_blind): TRAIT_BLIND by its sources (eye damage, covered eyes...) ----
   becomeBlind(source: string) {
-    if (this.blindSources.has(source)) return;
-    this.blindSources.add(source);
-    this.updateHud();
+    if (!this.hasTrait(Trait.Blind)) this.blindEyes(1);
+    this.traits.add(Trait.Blind, source);
   }
   cureBlind(source: string) {
-    if (!this.blindSources.delete(source)) return;
-    this.updateHud();
+    this.traits.delete(Trait.Blind, source);
+    if (!this.hasTrait(Trait.Blind)) this.adjustBlindness(-1);
   }
   // ---- fake death (fakedeath/cure_fakedeath) ----
   /** fakedeath(): look dead, in a coma, until cured from the same source */
@@ -822,51 +825,88 @@ export class Living extends Mob {
     this.updateStat();
   }
 
-  // ---- nearsightedness (become_nearsighted/cure_nearsighted) ----
-  /** Where the nearsightedness comes from: the quirk, the mutation, eye damage */
-  nearsightSources = new Set<string>();
+  // ---- nearsightedness (become_nearsighted/cure_nearsighted): TRAIT_NEARSIGHT by its sources ----
   becomeNearsighted(source: string) {
-    if (this.nearsightSources.has(source)) return;
-    this.nearsightSources.add(source);
-    this.updateHud();
+    if (!this.hasTrait(Trait.Nearsight)) this.overlayFullscreen("nearsighted", Fullscreen.Impaired, 1);
+    this.traits.add(Trait.Nearsight, source);
   }
   cureNearsighted(source: string) {
-    if (!this.nearsightSources.delete(source)) return;
-    this.updateHud();
+    this.traits.delete(Trait.Nearsight, source);
+    if (!this.hasTrait(Trait.Nearsight)) this.clearFullscreen("nearsighted");
   }
   /** get_permeability_protection(): how much of the body is covered against reagents and viruses (none for most) */
   getPermeabilityProtection(): number {
     return 0;
   }
 
+  /** living/forceMove(): a mob with a client looks out from wherever it ends up */
+  override forceMove(dest: Atom | null): boolean {
+    const moved = super.forceMove(dest);
+    if (moved && this.client) this.resetPerspective(null);
+    return moved;
+  }
+
+  /** living/reset_perspective(): the sight, and the remote view fullscreen of what we look through */
+  override resetPerspective(A: Atom | null = null) {
+    super.resetPerspective(A);
+    if (!this.client) return;
+    this.updateSight();
+    this.updateRemoteView();
+  }
+
+  /** is_blind(): eye_blind */
+  override isBlind() {
+    return this.eyeBlind > 0;
+  }
+
   /** blur_eyes(): at least this much blur */
   blurEyes(amount: number) {
     if (amount > 0) this.eyeBlurry = Math.max(amount, this.eyeBlurry);
   }
+  /** The blind alert and fullscreen when the eyes first go */
+  private eyesGone(alertNeedsClient: boolean) {
+    if ((!alertNeedsClient || this.client) && (this.stat === Stat.Conscious || this.stat === Stat.SoftCrit)) this.throwAlert("blind", "/obj/screen/alert/blind");
+    this.overlayFullscreen("blind", Fullscreen.Blind);
+  }
+  /** The blind and the unconscious stay blind */
+  private blindMinimum() {
+    return (this.stat !== Stat.Conscious && this.stat !== Stat.SoftCrit) || this.hasTrait(Trait.Blind) ? 1 : 0;
+  }
   /** blind_eyes(): blinded for at least this long */
   blindEyes(amount: number) {
     if (amount <= 0) return;
+    const old = this.eyeBlind;
     this.eyeBlind = Math.max(this.eyeBlind, amount);
-    this.updateHud();
+    if (!old) this.eyesGone(false);
   }
 
   /** set_blindness() */
   setBlindness(amount: number) {
-    if (amount > 0) this.eyeBlind = amount;
-    else if (this.eyeBlind) {
-      // The blind and the unconscious stay blind
-      const blindMinimum = this.stat !== Stat.Conscious && this.stat !== Stat.SoftCrit ? 1 : this.hasTrait(Trait.Blind) ? 1 : 0;
-      this.eyeBlind = blindMinimum;
+    if (amount > 0) {
+      const old = this.eyeBlind;
+      this.eyeBlind = amount;
+      // Only with a client, unlike blind_eyes() and adjust_blindness()
+      if (this.client && !old) this.eyesGone(true);
+    } else if (this.eyeBlind) {
+      this.eyeBlind = this.blindMinimum();
+      if (!this.eyeBlind) {
+        this.clearAlert("blind");
+        this.clearFullscreen("blind");
+      }
     }
-    this.updateHud();
   }
   /** adjust_blindness() */
   adjustBlindness(amount: number) {
     if (amount > 0) {
+      const old = this.eyeBlind;
       this.eyeBlind += amount;
-      this.updateHud();
+      if (!old) this.eyesGone(false);
     } else if (this.eyeBlind) {
-      this.setBlindness(this.eyeBlind + amount);
+      this.eyeBlind = Math.max(this.eyeBlind + amount, this.blindMinimum());
+      if (!this.eyeBlind) {
+        this.clearAlert("blind");
+        this.clearFullscreen("blind");
+      }
     }
   }
   /** adjust_blurriness() */
@@ -1030,9 +1070,10 @@ export class Living extends Mob {
   }
 
   /** flash_act(): a white screen for two and a half seconds, if the eyes aren't protected enough. True when flashed */
-  flashAct(intensity = 1, overrideBlindnessCheck = false, _affectSilicon = false, _visual = false): boolean {
+  flashAct(intensity = 1, overrideBlindnessCheck = false, _affectSilicon = false, _visual = false, type = Fullscreen.Flash): boolean {
     if (this.flashProtection() < intensity && (overrideBlindnessCheck || !this.hasTrait(Trait.Blind))) {
-      this.client?.sendFx({ kind: "flash", duration: 2500 });
+      this.overlayFullscreen("flash", type);
+      this.addTimer(() => this.clearFullscreen("flash", 25), 25);
       return true;
     }
     return false;
@@ -1067,7 +1108,7 @@ export class Living extends Mob {
     this.jitteriness = 0;
     this.dizziness = 0;
     this.unconsciousUntil = 0;
-    this.eyeBlind = Math.max(this.eyeBlind, 1);
+    this.blindEyes(1);
     // reset_perspective(null): stop looking through cameras
     if (this.eye && this.eye !== this && this.eye !== this.loc) this.eye = null;
     this.stopPulling();
@@ -1188,7 +1229,16 @@ export class Living extends Mob {
       if (this.stuttering) this.stuttering = Math.max(0, this.stuttering - seconds);
       if (this.slurring) this.slurring = Math.max(0, this.slurring - seconds);
       if (this.silent) this.silent = Math.max(0, this.silent - seconds);
-      if (this.eyeBlind) this.eyeBlind = Math.max(0, this.eyeBlind - seconds);
+      // handle_traits(): blindness heals slowly over time, but not while out cold or TRAIT_BLIND
+      if (this.eyeBlind) {
+        if (!this.stat && !this.hasTrait(Trait.Blind)) {
+          this.eyeBlind = Math.max(this.eyeBlind - 1, 0);
+          if (this.client && !this.eyeBlind) {
+            this.clearAlert("blind");
+            this.clearFullscreen("blind");
+          }
+        } else this.eyeBlind = Math.max(this.eyeBlind - 1, 1);
+      }
       if (this.eyeBlurry) this.eyeBlurry = Math.max(0, this.eyeBlurry - seconds);
       this.tickDeafness(seconds);
       // carbon/handle_status_effects()

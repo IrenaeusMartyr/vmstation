@@ -167,7 +167,7 @@ class BlindBook extends SpellGranter {
   override recoil(user: Mob) {
     super.recoil(user);
     user.toChat("<span class='warning'>You go blind!</span>");
-    if (user instanceof Living) user.eyeBlind = Math.max(user.eyeBlind, 10);
+    if (user instanceof Living) user.blindEyes(10);
   }
 }
 class MindswapBook extends SpellGranter {

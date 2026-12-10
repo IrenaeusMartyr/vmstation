@@ -1,5 +1,6 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import { Fullscreen } from "../../engine/fullscreen";
 import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
@@ -20,7 +21,7 @@ import { loadCorpseRot } from "../components/rot";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
-import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
+import { subtypesOf, resolvedVars, define, initial } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
@@ -466,13 +467,13 @@ export class Carbon extends Living {
     super.death(gibbed);
     Carbon.traumasOnDeathHook?.(this);
   }
-  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false): boolean {
+  override flashAct(intensity = 1, overrideBlindnessCheck = false, affectSilicon = false, visual = false, type = Fullscreen.Flash): boolean {
     const C = this as unknown as Human;
     if (C.species?.traits?.includes?.("noflash" as Trait) || this.hasTrait("noflash" as Trait)) return false;
     const eyes = this.contents.find((o) => (o as Item & { slot?: string; owner?: unknown }).slot === "eye_sight" && (o as Item & { owner?: unknown }).owner === this) as (Item & { damage: number; maxHealth: number; applyDamage(n: number): void }) | undefined;
     // Can't flash what can't see
     if (!eyes) return false;
-    const flashed = super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual);
+    const flashed = super.flashAct(intensity, overrideBlindnessCheck, affectSilicon, visual, type);
     const damage = intensity - this.flashProtection();
     if (flashed) {
       if (visual) return true;
@@ -487,7 +488,7 @@ export class Carbon extends Living {
         eyes.applyDamage(12 + Math.floor(Math.random() * 5));
       }
       if (eyes.damage > 10) {
-        this.eyeBlind = Math.max(this.eyeBlind, damage);
+        this.blindEyes(damage);
         this.blurEyes(damage * (3 + Math.floor(Math.random() * 4)));
         if (eyes.damage > 20) {
           if (Math.random() * 100 < eyes.damage - 20) {
@@ -694,6 +695,16 @@ export class Carbon extends Living {
   co2overloadtime = 0;
   /** update_sight(): set by medical/internal_organs/eyes.ts */
   static updateSightHook: ((C: Carbon) => void) | null = null;
+  /** update_tint() (medical/internal_organs/eyes.ts) */
+  static updateTintHook: ((C: Carbon) => void) | null = null;
+  /** head_update(): headgear changed; a tinted one changes the tint */
+  headUpdate(I: Item, _forced = false) {
+    if (I.isType("/obj/item/clothing")) {
+      if (Number((I as Item & { tint?: number }).tint ?? 0) || Number(initial(I.type, "tint") ?? 0)) Carbon.updateTintHook?.(this);
+      this.updateSight();
+    }
+    this.updateIcon();
+  }
   override updateSight() {
     Carbon.updateSightHook?.(this);
   }
@@ -733,9 +744,11 @@ export class Carbon extends Living {
   override adjustDrugginess(amount: number) {
     this.druggy = Math.max(this.druggy + amount, 0);
     if (this.druggy) {
+      this.overlayFullscreen("high", Fullscreen.High);
       this.throwAlert("high", "/obj/screen/alert/high");
       world.events.emit("moodEvent", this, "high", "high");
     } else {
+      this.clearFullscreen("high");
       this.clearAlert("high");
       world.events.emit("clearMoodEvent", this, "high");
     }
@@ -743,8 +756,54 @@ export class Carbon extends Living {
   /** set_drugginess() */
   override setDrugginess(amount: number) {
     this.druggy = Math.max(amount, 0);
-    // Coming down this way leaves the alert up, as in the original
-    if (this.druggy) this.throwAlert("high", "/obj/screen/alert/high");
+    if (this.druggy) {
+      this.overlayFullscreen("high", Fullscreen.High);
+      this.throwAlert("high", "/obj/screen/alert/high");
+    } else {
+      this.clearFullscreen("high");
+      this.clearAlert("high");
+    }
+  }
+
+  /** damageoverlaytemp: extra hurt on the brute overlay until the next Life() (pepper spray, the cold) */
+  damageoverlaytemp = 0;
+
+  /** update_damage_hud() */
+  override updateDamageHud() {
+    if (!this.client) return;
+    const h = this.health;
+    if (h <= this.critThreshold) {
+      // The ranges overlap, and the first that matches wins, as in the switch()
+      const severity = h >= -20 && h <= -10 ? 1 : h >= -30 && h <= -20 ? 2 : h >= -40 && h <= -30 ? 3 : h >= -50 && h <= -40 ? 4 : h >= -60 && h <= -50 ? 6 : h >= -70 && h <= -60 ? 7 : h >= -90 && h <= -70 ? 8 : h >= -95 && h <= -90 ? 9 : h <= -95 ? 10 : 0;
+      if (!this.inFullCritical()) {
+        const visionseverity = h >= -8 && h <= -4 ? 5 : h >= -12 && h <= -8 ? 6 : h >= -16 && h <= -12 ? 7 : h >= -20 && h <= -16 ? 8 : h >= -24 && h <= -20 ? 9 : h <= -24 ? 10 : 4;
+        this.overlayFullscreen("critvision", Fullscreen.CritVision, visionseverity);
+      } else this.clearFullscreen("critvision");
+      this.overlayFullscreen("crit", Fullscreen.Crit, severity);
+    } else {
+      this.clearFullscreen("crit");
+      this.clearFullscreen("critvision");
+    }
+    // Oxygen damage overlay
+    const oxy = this.oxyLoss;
+    if (oxy) {
+      const severity = oxy >= 10 && oxy <= 20 ? 1 : oxy >= 20 && oxy <= 25 ? 2 : oxy >= 25 && oxy <= 30 ? 3 : oxy >= 30 && oxy <= 35 ? 4 : oxy >= 35 && oxy <= 40 ? 5 : oxy >= 40 && oxy <= 45 ? 6 : oxy >= 45 ? 7 : 0;
+      this.overlayFullscreen("oxy", Fullscreen.Oxy, severity);
+    } else this.clearFullscreen("oxy");
+    // Fire and Brute damage overlay (BSSR)
+    const hurtdamage = this.getBruteLoss() + this.getFireLoss() + this.damageoverlaytemp;
+    if (hurtdamage) {
+      const severity = hurtdamage >= 5 && hurtdamage <= 15 ? 1 : hurtdamage >= 15 && hurtdamage <= 30 ? 2 : hurtdamage >= 30 && hurtdamage <= 45 ? 3 : hurtdamage >= 45 && hurtdamage <= 70 ? 4 : hurtdamage >= 70 && hurtdamage <= 85 ? 5 : hurtdamage >= 85 ? 6 : 0;
+      this.overlayFullscreen("brute", Fullscreen.Brute, severity);
+    } else this.clearFullscreen("brute");
+  }
+
+  /** carbon/update_stat(): out cold is blind, waking up starts to see again */
+  override updateStat() {
+    super.updateStat();
+    if (this.stat === Stat.Dead || this.hasTrait(Trait.Godmode)) return;
+    if (this.stat === Stat.Unconscious) this.blindEyes(1);
+    else this.adjustBlindness(-1);
   }
   /** adjust_disgust() */
   adjustDisgust(amount: number) {
@@ -780,6 +839,10 @@ export class Carbon extends Living {
    * the living Life() with breathing and the environment
    */
   override life(seconds: number) {
+    if (this.damageoverlaytemp) {
+      this.damageoverlaytemp = 0;
+      this.updateDamageHud();
+    }
     const inStasis = !!(this as Carbon & { stasisFrom?: unknown }).stasisFrom;
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
@@ -1315,6 +1378,8 @@ export class Human extends Carbon {
     amount = (amount * (100 - this.damageResistance)) / 100;
     if (kind === "brute") amount *= (this.bruteModOverride ?? this.species.bruteMod) * this.bruteMod;
     else if (kind === "burn" || kind === "fire") amount *= (this.burnModOverride ?? this.species.burnMod) * this.burnMod;
+    // species apply_damage(): the hurt shows on the brute overlay until the next Life()
+    if (kind === "brute" || kind === "burn" || kind === "fire") this.damageoverlaytemp = 20;
     const dealt = super.applyDamage(amount, kind, zone, blocked);
     if (dealt > 0) world.events.emit("mobDamaged", this, dealt, kind);
     return dealt;
@@ -1420,6 +1485,11 @@ export class Human extends Carbon {
     world.events.emit("itemEquipped", item, this, slot);
     if (slot === "handcuffed") this.handcuffed = item;
     if (slot === "legcuffed") this.legcuffed = item;
+    // Prescription lenses
+    if (slot === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0)) {
+      this.clearFullscreen("nearsighted");
+      this.clearFullscreen("eye_damage");
+    }
     // when equipping a straightjacket, you can't pull if restrained
     if (slot === "wear_suit" && item.breakouttime) this.stopPulling();
     world.events.emit("equipChanged", this);
@@ -1490,6 +1560,7 @@ export class Human extends Carbon {
         this.slots[s] = null;
         if (s === "handcuffed") this.handcuffed = null;
         if (s === "legcuffed") this.legcuffed = null;
+        if (s === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0) && this.hasTrait(Trait.Nearsight)) this.overlayFullscreen("nearsighted", Fullscreen.Impaired, 1);
         if (!silent) item.dropped(this);
         world.events.emit("itemUnequipped", item, this);
         world.events.emit("equipChanged", this);
@@ -1711,10 +1782,6 @@ export class Human extends Carbon {
     super.resistRestraints();
   }
 
-  override isBlind() {
-    // become_blind(EYES_COVERED): a tint of 3 or more (blindfolds) blinds you
-    return this.eyeBlind > 0 || this.hasTrait(Trait.Blind) || this.blindSources.size > 0 || this.totalTint() >= 3;
-  }
 
   // ---- appearance ----
   /** name_override: what everyone sees instead of our name (the abductor agent vest's disguise) */
@@ -2593,7 +2660,8 @@ export class Human extends Carbon {
       throwMode: this.throwMode,
       internals: !!this.internal,
       alerts: this.alerts(),
-      screens: this.screens(),
+      eyeBlur: this.eyeBlurry,
+      weather: Human.weatherOverhead?.(this) ?? null,
       mood: Human.moodHud?.(this) ?? null,
       actions: this.actionButtons(),
       screenObjs: this.providedScreenObjs(),
@@ -2613,42 +2681,8 @@ export class Human extends Carbon {
     return out;
   }
 
-  /**
-   * The fullscreen overlays (client.screen fullscreens), as "name" or "name:severity" for the client to draw from
-   * screen_full.dmi. The dead keep only what's show_when_dead (reload_fullscreen), which is none of these: a corpse
-   * sees the world, darkness and all, through the human HUD's see_through_darkness glow
-   */
-  screens(): string[] {
-    const out: string[] = [];
-    if (this.stat !== Stat.Dead) {
-      if (this.stat === Stat.Unconscious || this.isBlind()) out.push("blind");
-      // update_damage_hud()
-      const h = this.health;
-      if (h <= this.critThreshold) {
-        const sev = h >= -20 && h <= -10 ? 1 : h >= -30 && h <= -20 ? 2 : h >= -40 && h <= -30 ? 3 : h >= -50 && h <= -40 ? 4 : h >= -60 && h <= -50 ? 6 : h >= -70 && h <= -60 ? 7 : h >= -90 && h <= -70 ? 8 : h >= -95 && h <= -90 ? 9 : h < -95 ? 10 : 0;
-        // Not in full crit yet: the edges close in (crit/vision)
-        if (!(h <= -30 && this.stat >= Stat.Unconscious)) {
-          const vsev = h >= -8 && h <= -4 ? 5 : h >= -12 && h <= -8 ? 6 : h >= -16 && h <= -12 ? 7 : h >= -20 && h <= -16 ? 8 : h >= -24 && h <= -20 ? 9 : h < -24 ? 10 : 4;
-          out.push(`critvision:${vsev}`);
-        }
-        out.push(`crit:${sev}`);
-      }
-      const oxy = this.oxyLoss;
-      if (oxy) out.push(`oxy:${oxy >= 10 && oxy <= 20 ? 1 : oxy <= 25 && oxy > 20 ? 2 : oxy <= 30 && oxy > 25 ? 3 : oxy <= 35 && oxy > 30 ? 4 : oxy <= 40 && oxy > 35 ? 5 : oxy <= 45 && oxy > 40 ? 6 : oxy > 45 ? 7 : 0}`);
-      const hurt = this.getBruteLoss() + this.getFireLoss();
-      if (hurt) out.push(`brute:${hurt >= 5 && hurt <= 15 ? 1 : hurt <= 30 && hurt > 15 ? 2 : hurt <= 45 && hurt > 30 ? 3 : hurt <= 70 && hurt > 45 ? 4 : hurt <= 85 && hurt > 70 ? 5 : hurt > 85 ? 6 : 0}`);
-      // update_tint(): a welding visor down darkens everything but a slit
-      const tint = this.totalTint();
-      if (tint >= 2 && tint < 3) out.push("impaired:2");
-      // set_drugginess()
-      if (((this as Human & { druggy?: number }).druggy ?? 0) > 0) out.push("high");
-    }
-    if (this.eyeBlurry) out.push(`blurry:${this.eyeBlurry}`);
-    if (this.drunkenness > 20) out.push("drunk");
-    // Weather overhead and friends (game/weather.ts)
-    world.events.emit("humanScreens", this, out);
-    return out;
-  }
+  /** The weather overhead, for the view's weather overlay (game/weather.ts) */
+  static weatherOverhead: ((h: Human) => string | null) | null = null;
 
   /** get_total_tint(): head, mask and glasses */
   totalTint() {
