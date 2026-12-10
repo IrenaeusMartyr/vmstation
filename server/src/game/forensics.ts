@@ -147,7 +147,13 @@ export function addBloodDNA(a: Atom, dna: Map<string, string>): boolean {
   }
   // Only objects hold blood; other mobs and areas don't
   if (!a.isType("/obj")) return false;
+  const wasBloody = !!peek(a)?.bloodDNA.size;
   for (const [k, v] of dna) forensics(a).bloodDNA.set(k, v);
+  // the blood decal component, applied the first time
+  if (a instanceof Item && !wasBloody && dna.size) {
+    a.updateIcon();
+    a.updateSlotIcon();
+  }
   // Gloves are good for a few bloody prints, blood or no blood
   if (a instanceof Gloves) a.transferBlood = rand(2, 4);
   return dna.size > 0;
@@ -185,7 +191,14 @@ export function cleanAct(a: Atom, strength: number) {
   const d = peek(a);
   if (!d) return;
   if (strength >= CLEAN_STRENGTH_FINGERPRINTS) d.fingerprints.clear();
-  if (strength >= CLEAN_STRENGTH_BLOOD) d.bloodDNA.clear();
+  if (strength >= CLEAN_STRENGTH_BLOOD && d.bloodDNA.size) {
+    d.bloodDNA.clear();
+    // the blood decal's clean_react()
+    if (a instanceof Item) {
+      a.updateIcon();
+      a.updateSlotIcon();
+    }
+  }
   if (strength >= CLEAN_STRENGTH_FIBERS) d.fibers.clear();
 }
 /** transfer_fingerprints_to() */

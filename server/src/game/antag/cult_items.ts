@@ -262,7 +262,7 @@ export class CultShieldArmor extends HoodedSuit {
     }
     return true;
   }
-  wornOverlays(): Overlay[] {
+  override wornOverlays(): Overlay[] {
     return this.currentCharges ? [{ icon: "icons/effects/cult_effects.dmi", state: "shield-cult", layer: 4.01 }] : [];
   }
 }

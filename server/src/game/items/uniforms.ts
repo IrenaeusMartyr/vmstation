@@ -77,10 +77,16 @@ export class Under extends Clothing {
     return base;
   }
   /** worn_overlays(): the accessory on top */
-  wornOverlays(): Overlay[] {
+  override wornOverlays(layer = 0): Overlay[] {
+    const o = super.wornOverlays(layer);
     const a = this.accessory();
-    if (!a) return [];
-    return [{ icon: "icons/mob/accessories", state: a.itemColor || a.iconState, layer: a.aboveSuit ? 9.5 : 4.5, alpha: a.alpha !== 255 ? a.alpha : undefined, color: a.color ?? undefined }];
+    if (!a) return o;
+    return [...o, { icon: "icons/mob/accessories", state: a.itemColor || a.iconState, layer: a.aboveSuit ? 9.5 : 4.5, alpha: a.alpha !== 255 ? a.alpha : undefined, color: a.color ?? undefined }];
+  }
+  /** update_clothes_damaged_state(): the sensors short out (mending it too, as written) */
+  override updateClothesDamagedState(damaging = true) {
+    super.updateClothesDamagedState(damaging);
+    if (this.hasSensor > NO_SENSORS) this.hasSensor = BROKEN_SENSORS;
   }
   override buildOverlays(): Overlay[] {
     const a = this.accessory();
@@ -484,9 +490,10 @@ export class Hardhat extends Clothing {
     if (this.isWeldhat() && !this.up) o.push({ icon: this.icon, state: "weldvisor", layer: 0.1 });
     return o;
   }
-  wornOverlays(): Overlay[] {
-    if (!this.isWeldhat()) return [];
-    const o: Overlay[] = [{ icon: "icons/mob/head", state: "weldhelmet", layer: 13.1 }];
+  override wornOverlays(layer = 0): Overlay[] {
+    const o = super.wornOverlays(layer);
+    if (!this.isWeldhat()) return o;
+    o.push({ icon: "icons/mob/head", state: "weldhelmet", layer: 13.1 });
     if (!this.up) o.push({ icon: "icons/mob/head", state: "weldvisor", layer: 13.2 });
     return o;
   }

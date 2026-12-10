@@ -50,7 +50,7 @@ export class Wig extends Clothing {
     const s = hairState(this.hairStyle);
     return s ? [{ icon: "icons/mob/human_face", state: s, color: this.hairColor }] : [];
   }
-  wornOverlays(): Overlay[] {
+  override wornOverlays(): Overlay[] {
     const s = hairState(this.hairStyle);
     return s ? [{ icon: "icons/mob/human_face", state: s, color: this.hairColor, layer: 14.1 }] : [];
   }

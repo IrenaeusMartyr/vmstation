@@ -5,10 +5,9 @@ import type { Overlay } from "@vmstation/shared";
 import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Movable, ThrownThing } from "../../engine/movable";
-import type { Atom } from "../../engine/atom";
 import type { ArmorType } from "../../engine/obj";
 import { globalProc } from "../../engine/datum";
-import { escapeHtml } from "../../engine/atom";
+import { Atom, escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { CLEAN_STRENGTH_BLOOD } from "../cleaning_defines";
 import { BloodState } from "../blood_states";
@@ -64,6 +63,19 @@ export enum ClothingFlag {
 /** What min_cold_protection_temperature is set to for space-suit quality jumpsuits or suits */
 export const SPACE_SUIT_MIN_TEMP_PROTECT = 2.0;
 
+/** HEAD in body_parts_covered */
+const HEAD = 1;
+/** Each kind of clothing's worn damage and blood states ($ is a suit's blood_overlay_type) */
+const WORN_DECALS: [string, { damaged: string; blood: string; needsHead?: boolean }][] = [
+  ["/obj/item/clothing/gloves", { damaged: "damagedgloves", blood: "bloodyhands" }],
+  ["/obj/item/clothing/head", { damaged: "damagedhelmet", blood: "helmetblood" }],
+  ["/obj/item/clothing/under", { damaged: "damageduniform", blood: "uniformblood" }],
+  ["/obj/item/clothing/neck", { damaged: "damagedmask", blood: "maskblood", needsHead: true }],
+  ["/obj/item/clothing/suit", { damaged: "damaged$", blood: "$blood" }],
+  ["/obj/item/clothing/mask", { damaged: "damagedmask", blood: "maskblood", needsHead: true }],
+  ["/obj/item/clothing/shoes", { damaged: "damagedshoe", blood: "shoeblood" }],
+];
+
 export class Clothing extends Item {
   override type = "/obj/item/clothing";
   /** The original jumpsuit worn state */
@@ -86,6 +98,52 @@ export class Clothing extends Item {
       Shreds.desc = `The sad remains of what used to be ${name}.`;
     }, 1);
     this.deconstruct(false);
+  }
+  /** damaged_clothes: similar to machine's BROKEN stat and structure's broken var */
+  damagedClothes = false;
+  /** blood_overlay_type: which worn blood and damage a suit shows ("suit", "armor", "coat") */
+  bloodOverlayType = "suit";
+  /** obj_break(): it starts to fall apart */
+  override objBreak() {
+    if (!this.damagedClothes) this.updateClothesDamagedState(true);
+    // It's not important enough to warrant a message if nobody's wearing it
+    if (this.loc?.isType("/mob")) (this.loc as Mob).toChat(`<span class='warning'>Your ${escapeHtml(this.name)} starts to fall apart!</span>`);
+  }
+  /** update_clothes_damaged_state(): the damage over its initial sprite, and on the wearer */
+  updateClothesDamagedState(damaging = true) {
+    this.damagedClothes = damaging;
+    this.updateIcon();
+    this.updateSlotIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.damagedClothes) o.push(this.itemDecalOverlay("icons/effects/item_damage", "itemdamaged"));
+    return o;
+  }
+  /** attackby(): cloth mends the damage */
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (this.damagedClothes && W.isType("/obj/item/stack/sheet/cloth")) {
+      (W as Stack).use(1);
+      this.updateClothesDamagedState(false);
+      this.objIntegrity = this.maxIntegrity;
+      user.toChat(`<span class='notice'>You fix the damage on ${escapeHtml(this.name)} with ${escapeHtml(W.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(W, user, params);
+  }
+  /**
+   * worn_overlays(): drawn over the worn sprite at its layer: each kind of clothing's damage and blood (masks and
+   * neckwear only when they cover the head; shoes show the human blood they've walked in too)
+   */
+  wornOverlays(layer = 0): Overlay[] {
+    const kind = WORN_DECALS.find(([p]) => this.isType(p))?.[1];
+    if (!kind) return [];
+    if (kind.needsHead && !(this.bodyPartsCovered & HEAD)) return [];
+    const o: Overlay[] = [];
+    const bloody = Atom.bloodStained(this) || (this instanceof Shoes && !!this.bloodyShoes[BloodState.Human]);
+    if (this.damagedClothes) o.push({ icon: "icons/effects/item_damage", state: kind.damaged.replace("$", this.bloodOverlayType), layer: layer + 0.001 });
+    if (bloody) o.push({ icon: "icons/effects/blood", state: kind.blood.replace("$", this.bloodOverlayType), layer: layer + 0.002 });
+    return o;
   }
   /** Magboots, galoshes etc */
   noslip = false;
@@ -149,6 +207,7 @@ export class Clothing extends Item {
     if (heat >= 400 && heat <= 1000) out.push(`${escapeHtml(this.name)} offers the wearer limited protection from fire.`);
     else if (heat >= 1001 && heat <= 1600) out.push(`${escapeHtml(this.name)} offers the wearer some protection from fire.`);
     else if (heat >= 1601 && heat <= 35000) out.push(`${escapeHtml(this.name)} offers the wearer robust protection from fire.`);
+    if (this.damagedClothes) out.push("<span class='warning'>It looks damaged!</span>");
     const pockets = Clothing.pocketExamine(this);
     if (pockets) out.push(pockets);
     if (this.glassColourType && user instanceof Human) out.push("<span class='notice'>Alt-click to toggle its colors.</span>");

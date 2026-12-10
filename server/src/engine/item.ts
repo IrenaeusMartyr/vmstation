@@ -1,5 +1,5 @@
 // /obj/item - stuff you can pick up. Toolboxes, ids, crayons, the clown's dignity
-import type { Overlay } from "@vmstation/shared";
+import { maskedIcon, type Overlay } from "@vmstation/shared";
 import { Obj, CAN_BE_HIT, ON_FIRE, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
@@ -9,8 +9,11 @@ import type { Movable, ThrownThing } from "./movable";
 import { NODROP, NOBLUDGEON } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
-import { parentOf } from "./typetree";
+import { initial, parentOf } from "./typetree";
 import { STAGE_FOUR } from "./singularity_stage";
+
+/** A decal's ABOVE_OBJ_LAYER, relative to the item it's drawn on */
+const ABOVE_OBJ_LAYER_OFFSET = 0.2;
 
 /** What check_shields() and hit_reaction() are told hit: MELEE_ATTACK, UNARMED_ATTACK, PROJECTILE_ATTACK,
  *  THROWN_PROJECTILE_ATTACK and LEAP_ATTACK */
@@ -479,6 +482,31 @@ export class Item extends Obj {
       layer,
       color: this.color ?? undefined,
     };
+  }
+
+  /**
+   * The blood decal component (datums/components/decals/blood.dm): blood on an item shows as itemblood, kept to the
+   * item's initial sprite
+   */
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (Atom.bloodStained(this)) o.push(this.itemDecalOverlay("icons/effects/blood", "itemblood"));
+    return o;
+  }
+  /** A decal over the item's initial icon_state's sprite, or the current one for things that take on other looks */
+  protected itemDecalOverlay(icon: string, state: string): Overlay {
+    let maskIcon = initial<string>(this.type, "icon");
+    let maskState = initial<string>(this.type, "iconState");
+    if (!maskIcon || !maskState) {
+      // It's something which takes on the look of other items, probably
+      maskIcon = this.icon;
+      maskState = this.iconState;
+    }
+    return { icon: maskedIcon(icon, state, dmiPath(maskIcon), maskState), state, layer: ABOVE_OBJ_LAYER_OFFSET };
+  }
+  /** update_slot_icon(): the mob wearing or holding it redraws it */
+  updateSlotIcon() {
+    if (this.loc?.isType("/mob")) (this.loc as Mob).updateIcon();
   }
 
   /** EMPs hit whatever's inside too (cells in guns, stuff in bags) */

@@ -1,7 +1,7 @@
 // Loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
 // frame index = state.offset + frame * dirs + dirIndex, same layout byond uses
 import Phaser from "phaser";
-import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
+import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon } from "@vmstation/shared";
 
 export interface StateDef {
   offset: number;
@@ -20,7 +20,7 @@ export interface DmiMeta {
 
 const metas = new Map<string, DmiMeta | null>();
 const pending = new Map<string, Promise<DmiMeta | null>>();
-const images = new Map<string, HTMLImageElement>();
+const images = new Map<string, CanvasImageSource>();
 let scene: Phaser.Scene | null = null;
 
 export function bindIconScene(s: Phaser.Scene) {
@@ -41,6 +41,12 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
   if (metas.has(icon)) return Promise.resolve(metas.get(icon)!);
   const p = pending.get(icon);
   if (p) return p;
+  const masked = parseMaskedIcon(icon);
+  if (masked) {
+    const job = loadMaskedIcon(icon, masked);
+    pending.set(icon, job);
+    return job;
+  }
   const job = (async () => {
     try {
       const res = await fetch(iconUrl(icon, "json"));
@@ -64,6 +70,38 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
   })();
   pending.set(icon, job);
   return job;
+}
+
+/**
+ * A masked icon (shared maskedIcon()): the overlay's first south frame kept only where the mask's first south frame is
+ * opaque, as icon(mask).Blend("#fff", ICON_ADD).Blend(overlay, ICON_MULTIPLY) does. One state, named for the overlay's
+ */
+async function loadMaskedIcon(key: string, m: { icon: string; state: string; maskIcon: string; maskState: string }): Promise<DmiMeta | null> {
+  try {
+    const [om, mm] = await Promise.all([loadIcon(m.icon), loadIcon(m.maskIcon)]);
+    const odef = om?.states[m.state];
+    const mdef = mm?.states[m.maskState];
+    if (!om || !mm || !odef || !mdef) {
+      metas.set(key, null);
+      return null;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = mm.width;
+    canvas.height = mm.height;
+    const ctx = canvas.getContext("2d")!;
+    const oi = frameIndex(odef, SOUTH, 0);
+    ctx.drawImage(images.get(m.icon)!, (oi % om.columns) * om.width, Math.floor(oi / om.columns) * om.height, om.width, om.height, 0, 0, om.width, om.height);
+    ctx.globalCompositeOperation = "destination-in";
+    const mi = frameIndex(mdef, SOUTH, 0);
+    ctx.drawImage(images.get(m.maskIcon)!, (mi % mm.columns) * mm.width, Math.floor(mi / mm.columns) * mm.height, mm.width, mm.height, 0, 0, mm.width, mm.height);
+    const meta: DmiMeta = { width: mm.width, height: mm.height, columns: 1, states: { [m.state]: { offset: 0, dirs: 1, frames: 1 } } };
+    images.set(key, canvas);
+    if (scene && !scene.textures.exists(key)) scene.textures.addSpriteSheet(key, canvas as unknown as HTMLImageElement, { frameWidth: mm.width, frameHeight: mm.height });
+    metas.set(key, meta);
+    return meta;
+  } finally {
+    pending.delete(key);
+  }
 }
 
 /** Which column in the state's dir block for a facing */

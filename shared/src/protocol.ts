@@ -2,6 +2,21 @@
 // If you add a message, add it here first so both sides agree. No freestyling!
 
 /** A picture stuck on top of (or under) an atom. Like BYOND overlays/underlays */
+/**
+ * An icon drawn only where another sprite is opaque: icon(mask) blended to white, then multiplied by the overlay, the
+ * way item blood and damaged clothes are made. The result is a one-state icon named for the overlay's state
+ */
+export const MASKED_ICON_PREFIX = "masked:";
+export function maskedIcon(icon: string, state: string, maskIcon: string, maskState: string): string {
+  return `${MASKED_ICON_PREFIX}${icon}:${state}:${maskIcon}:${maskState}`;
+}
+export function parseMaskedIcon(key: string): { icon: string; state: string; maskIcon: string; maskState: string } | null {
+  if (!key.startsWith(MASKED_ICON_PREFIX)) return null;
+  const [icon, state, maskIcon, maskState] = key.slice(MASKED_ICON_PREFIX.length).split(":");
+  if (!icon || state === undefined || !maskIcon || maskState === undefined) return null;
+  return { icon, state, maskIcon, maskState };
+}
+
 export interface Overlay {
   icon: string;          // "icons/obj/doors/airlocks/station/public" (no .dmi)
   state: string;

@@ -151,7 +151,7 @@ export class ShieldedHardsuit extends Hardsuit {
     };
     this.addTimer(tick, 10);
   }
-  wornOverlays(): Overlay[] {
+  override wornOverlays(): Overlay[] {
     return [{ icon: "icons/effects/effects.dmi", state: this.shieldState, layer: 4.01 }];
   }
 }
