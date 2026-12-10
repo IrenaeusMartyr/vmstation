@@ -227,6 +227,13 @@ export class Obj extends Movable {
     this.objFlags &= ~BEING_SHOCKED;
   }
 
+  /** singularity_act(): blown apart, then gone */
+  override singularityAct(_currentSize = 0, _S: Atom | null = null): number {
+    this.exAct(1);
+    if (!this.destroyed) this.qdel();
+    return 2;
+  }
+
   /** bullet_act(): the hit sound, the message, and the projectile's damage unless its on_hit() already destroyed us */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);

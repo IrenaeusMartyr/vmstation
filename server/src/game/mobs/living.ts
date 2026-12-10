@@ -1,4 +1,5 @@
 // /mob/living - mobs that can get hurt, which is most of them.
+import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
@@ -2309,6 +2310,14 @@ export class Living extends Mob {
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || softcrit) && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
     return this.immobilizedUntil <= now && this.stunnedUntil <= now && conscious && this.paralyzedUntil <= now && !this.buckledTo && (!softcrit || !this.pulledBy) && !chokehold && !this.hasTrait("frozen" as Trait) && !this.stasisFrom && (this.getNumArms() > 0 || this.getLegIgnore() || this.getNumLegs() > 0);
+  }
+
+  /** singularity_act(): gibbed, and worth twenty */
+  override singularityAct(): number {
+    // Oh that's where the clown ended up!
+    investigateLog(this, `(${keyName(this)}) has been consumed by the singularity.`, InvestigateSubject.Singulo);
+    this.gib();
+    return 20;
   }
 
   /** check_limb_hit(): the zone a projectile's hit message names, if this has limbs */

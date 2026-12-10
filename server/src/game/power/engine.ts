@@ -449,7 +449,7 @@ export class Supermatter extends PowerMachine {
   }
 
   /** singularity_act(): eaten by the singularity */
-  singularityAct() {
+  override singularityAct(): number {
     investigateLog(this, "Supermatter shard consumed by singularity.", InvestigateSubject.Singulo);
     messageAdmins("Singularity has consumed a supermatter shard and can now become stage six.");
     this.visibleMessage(`<span class='userdanger'>${e(this.name)} is consumed by the singularity!</span>`);

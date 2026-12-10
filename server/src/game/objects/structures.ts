@@ -829,12 +829,27 @@ export class Closet extends Structure {
     return true;
   }
 
+  /** dump_contents(): everything inside out onto the floor */
+  dumpContents() {
+    const L = this.dropLocation();
+    for (const AM of [...this.contents] as Movable[]) {
+      AM.forceMove(L);
+      // you keep some momentum when getting out of a thrown closet
+      if (this.throwing) AM.step(this.dir);
+    }
+    this.throwing?.finalize(false);
+  }
+  /** singularity_act(): it spills before it goes */
+  override singularityAct(currentSize = 0, S: Atom | null = null): number {
+    this.dumpContents();
+    return super.singularityAct(currentSize, S);
+  }
+
   open(user: Mob | null) {
     if (this.opened || !this.canOpen(user)) return false;
     this.opened = true;
     this.density = false;
-    const t = this.getTurf();
-    for (const c of [...this.contents]) c.forceMove(t);
+    this.dumpContents();
     this.playSound(this.openSound, 15, true);
     this.updateIcon();
     return true;

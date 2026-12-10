@@ -1,6 +1,6 @@
 // /turf - the floor (and walls, and space). One per tile, they never move.
 import { dirOffset, dirTo, turnAround, UP, DOWN } from "@vmstation/shared";
-import { Atom, BulletAct, escapeHtml, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
+import { Atom, BulletAct, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
 import type { Projectile } from "../game/combat/weapons";
 import { LETPASSTHROW, type Movable } from "./movable";
 import type { Mob } from "./mob";
@@ -22,6 +22,19 @@ function initialBaseturf(type: string): string {
 const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
 
 export class Turf extends Atom {
+  /** singularity_act(): the hidden pipes and wires under an intact floor go with it, then a layer is scraped away */
+  override singularityAct(_currentSize = 0, _S: Atom | null = null): number {
+    if (this.intact) {
+      // this is for deleting things like wires contained in the turf
+      for (const O of [...this.contents]) {
+        if (!O.isType("/obj") || (O as Atom & { level?: number }).level !== 1) continue;
+        // INVISIBILITY_MAXIMUM, which this port gives hidden underfloor things as INVISIBILITY_ABSTRACT
+        if (O.invisibility === INVISIBILITY_ABSTRACT) O.singularityAct();
+      }
+    }
+    this.scrapeAway();
+    return 2;
+  }
   /** bullet_act(): a turf it hit still lets it hit something else standing there */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     let r = super.bulletAct(P, defZone);

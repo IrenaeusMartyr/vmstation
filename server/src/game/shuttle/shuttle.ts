@@ -56,6 +56,9 @@ function rotateDir(dir: number, deg: number) {
 }
 
 export class DockingPort extends Obj {
+  override singularityAct(): number {
+    return 0;
+  }
   override type = "/obj/docking_port";
   override anchored = true;
   mapId: string | null = null;

@@ -162,6 +162,11 @@ export class ShieldGen extends Machinery {
 
 // ---- reflectors ----
 export class Reflector extends Structure {
+  /** singularity_act(): the admin's reflector is beyond it */
+  override singularityAct(currentSize = 0, S: import("../../engine/atom").Atom | null = null): number {
+    if (this.admin) return 0;
+    return super.singularityAct(currentSize, S);
+  }
   override type = "/obj/structure/reflector";
   override exAct(severity: number, target?: import("../../engine/atom").Atom) {
     if (this.admin) return;

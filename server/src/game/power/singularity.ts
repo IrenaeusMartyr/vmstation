@@ -365,7 +365,6 @@ const STAGE_LOOK: Record<number, [string, string, number, number, number, number
   [STAGE.SIX]: ["icons/effects/352x352", "singularity_s11", -160, 15, 5, 10, 10, 0],
 };
 /** Things the singularity politely ignores */
-const UNEATABLE = ["/mob/dead", "/obj/effect/nettingportal", "/obj/effect/landmark", "/obj/effect/mapping_helpers", "/obj/effect/accelerated_particle", "/obj/effect/overlay", "/obj/effect/snare", "/mob/camera"];
 
 export class Singularity extends Obj {
   override type = "/obj/singularity";
@@ -493,46 +492,24 @@ export class Singularity extends Obj {
       }
     }
   }
-  consume(a: Atom) {
-    this.energy += this.singularityAct(a);
-  }
-  /** What each kind of thing is worth to a hungry hole (original singularity_act) */
-  singularityAct(a: Atom): number {
-    if (a === this || a.destroyed || UNEATABLE.some((p) => a.isType(p))) return 0;
-    if (a.isTurf()) {
-      if (a.isType("/turf/open/space") || a.isType("/turf/open/indestructible") || a.isType("/turf/closed/indestructible")) return 0;
-      (a as Turf).scrapeAway();
-      return 2;
-    }
-    if (a instanceof Singularity) {
-      const gain = a.energy / 2;
-      const d = Math.max(a.currentSize - 2, 1);
-      const t = a.getTurf();
-      a.qdel();
-      if (t) explosion(t, d, d * 2, d * 4);
-      return gain;
-    }
-    if (a instanceof Supermatter && !this.consumedSupermatter) {
-      this.desc = `${this.desc} It glows fiercely with inner fire.`;
-      this.name = `supermatter-charged ${this.name}`;
+  /** consume(): whatever it eats gives what its singularity_act() is worth; a supermatter shard sets it aglow */
+  consume(A: Atom) {
+    const gain = A.singularityAct(this.currentSize, this);
+    this.energy += gain;
+    if (A instanceof Supermatter && !this.consumedSupermatter) {
+      this.desc = `${initial(this.type, "desc") ?? ""} It glows fiercely with inner fire.`;
+      this.name = `supermatter-charged ${initial(this.type, "name") ?? "gravitational singularity"}`;
       this.consumedSupermatter = true;
       this.lightRange = 10;
     }
-    if (a instanceof Living) {
-      // true_devil/singularity_act(): an arch devil is beyond it
-      if (a.isType("/mob/living/carbon/true_devil") && (a as Living & { ascended?: boolean }).ascended) return 0;
-      // Engineers taste better. The clown is a gamble
-      const job = (a as Living & { mind?: { assignedRole?: string } }).mind?.assignedRole;
-      const gain = job === "Station Engineer" ? 100 : job === "Clown" ? rand(-300, 300) : 20;
-      investigateLog(a, `(${keyName(a)}) has been consumed by the singularity.`, InvestigateSubject.Singulo);
-      a.gib();
-      return gain;
-    }
-    if (a instanceof Obj) {
-      a.qdel();
-      return 2;
-    }
-    return 0;
+  }
+  /** singularity_act(): two holes make one, with a bang */
+  override singularityAct(): number {
+    const gain = this.energy / 2;
+    const d = Math.max(this.currentSize - 2, 1);
+    explosion(this.loc, d, d * 2, d * 4);
+    this.qdel();
+    return gain;
   }
   move(force = 0) {
     if (!this.moveSelf) return false;

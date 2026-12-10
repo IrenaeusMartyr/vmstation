@@ -323,7 +323,7 @@ export class StasisCloset extends Closet {
     }
   }
   /** dump_contents(): back into the body, which dies unless leaving was voluntary */
-  dumpContents(kill = true) {
+  override dumpContents(kill = true) {
     SSobj.processing.delete(this);
     const a = this.holderAnimal;
     for (const l of [...this.contents]) {

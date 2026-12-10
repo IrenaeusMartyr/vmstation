@@ -18,7 +18,23 @@ import { maintenanceLoot } from "./maintenance_loot";
 import { isStationLevel } from "../levels";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
+/** The effects whose own singularity_act() returns without a thing: the abstract, the visual and the magical */
+const SINGULARITY_PROOF_EFFECTS = [
+  "/obj/effect/abstract", "/obj/effect/dummy", "/obj/effect/overlay", "/obj/effect/temp_visual", "/obj/effect/projectile", "/obj/effect/portal",
+  "/obj/effect/landmark", "/obj/effect/beam", "/obj/effect/ebeam", "/obj/effect/countdown", "/obj/effect/bump_teleporter", "/obj/effect/step_trigger",
+  "/obj/effect/light_emitter", "/obj/effect/hallucination", "/obj/effect/sound_emitter", "/obj/effect/nettingportal", "/obj/effect/snare",
+  "/obj/effect/immovablerod", "/obj/effect/cross_action", "/obj/effect/chronos_cam", "/obj/effect/gateway", "/obj/effect/clockwork/general_marker",
+  "/obj/effect/clockwork/city_of_cogs_rift", "/obj/effect/clockwork/servant_blocker", "/obj/effect/clockwork/judicial_marker",
+  "/obj/effect/clockwork/overlay", "/obj/effect/clockwork/spatial_gateway",
+];
+
 export class Effect extends Obj {
+  /** singularity_act(): gone, and worth nothing */
+  override singularityAct(): number {
+    if (SINGULARITY_PROOF_EFFECTS.some((p) => this.isType(p))) return 0;
+    this.qdel();
+    return 0;
+  }
   /** mech_melee_attack(): effects can't be punched */
   override mechMeleeAttack(_M: Mecha): unknown {
     return 0;

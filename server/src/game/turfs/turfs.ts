@@ -158,6 +158,9 @@ export class OpenTurf extends Turf {
 /** space. Cold, dark, and full of carp */
 export class Space extends OpenTurf {
   override type = "/turf/open/space";
+  override singularityAct(): number {
+    return 0;
+  }
   /** CanBuildHere() */
   protected canBuildHere() {
     return true;
@@ -1269,6 +1272,9 @@ class IcePlating extends Plating {
 
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
+  override singularityAct(): number {
+    return 0;
+  }
   override singularityPull(_S: Atom, _currentSize: number) {}
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 3 };
@@ -1395,6 +1401,21 @@ export class Chasm extends OpenTurf {
   }
 }
 
+/** /turf/open/indestructible: floors nothing can break, the singularity included */
+export class IndestructibleOpenTurf extends OpenTurf {
+  override type = "/turf/open/indestructible";
+  override singularityAct(): number {
+    return 0;
+  }
+}
+/** /turf/closed/indestructible: walls nothing can break, the singularity included */
+export class IndestructibleClosedTurf extends ClosedTurf {
+  override type = "/turf/closed/indestructible";
+  override singularityAct(): number {
+    return 0;
+  }
+}
+
 registerType("/turf", Turf);
 registerType("/turf/open", OpenTurf);
 registerType("/turf/open/space", Space);
@@ -1410,6 +1431,8 @@ registerType("/turf/closed/wall/r_wall/syndicate", SyndicateRWall);
 registerType("/turf/closed/wall/r_wall", RWall);
 registerType("/turf/closed/mineral", Mineral);
 registerType("/turf/open/lava", Lava);
+registerType("/turf/open/indestructible", IndestructibleOpenTurf);
+registerType("/turf/closed/indestructible", IndestructibleClosedTurf);
 registerType("/turf/open/floor/noslip", NoslipFloor);
 registerType("/turf/open/floor/plating/ice", IcePlating);
 registerType("/turf/open/chasm", Chasm);

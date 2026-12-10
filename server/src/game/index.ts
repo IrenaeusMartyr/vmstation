@@ -200,6 +200,7 @@ import "./items/vape";
 import "./items/uniforms";
 import "./items/pockets";
 import "./items/fancy";
+import "./items/backpacks";
 import "./items/smoking";
 import "./items/flamethrower";
 import "./items/matches";

@@ -2487,6 +2487,19 @@ export class Human extends Carbon {
     return false;
   }
   /** human_defense.dm on_hit(): the species' reaction to having been shot */
+  /** singularity_act(): engineers taste better, and the clown is a gamble */
+  override singularityAct(): number {
+    let gain = 20;
+    const mind = this.mind;
+    if (mind) {
+      if (mind.assignedRole === "Station Engineer" || mind.assignedRole === "Chief Engineer") gain = 100;
+      if (mind.assignedRole === "Clown") gain = rand(-1000, 1000);
+    }
+    // Called afterwards because getting the mind after getting gibbed is sketchy
+    super.singularityAct();
+    return gain;
+  }
+
   override onHit(P: Projectile) {
     this.species.onHit(P, this);
   }

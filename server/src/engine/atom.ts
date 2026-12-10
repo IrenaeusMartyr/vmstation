@@ -605,6 +605,10 @@ export class Atom extends Datum {
   temperatureExpose(air: unknown, temperature: number, volume: number): void {}
   /** EMP pulse. severity 1 = heavy, 2 = light */
   empAct(severity: number): void {}
+  /** singularity_act(): eaten by a singularity of current_size; what it's worth to it (nothing, and untouched, here) */
+  singularityAct(_currentSize = 0, _S: Atom | null = null): number {
+    return 0;
+  }
   /** Acid */
   acidAct(power: number, volume: number): boolean {
     return false;

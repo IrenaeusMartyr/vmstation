@@ -236,7 +236,7 @@ export class Revenant extends SimpleAnimal {
     return undefined;
   }
   /** singularity_act(), narsie_act() and ratvar_act(): it is neither alive nor dead */
-  singularityAct() {
+  override singularityAct(): number {
     return 0;
   }
   narsieAct() {}

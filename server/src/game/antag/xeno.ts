@@ -3,6 +3,7 @@
 // queen, who lays the eggs. They breathe plasma, heal and regrow plasma on weeds, burn easily, and talk on the
 // hivemind (:a) through their hive nodes. They fight with claws (attack_alien and attack_larva below). The organs and
 // powers are in xeno_organs.ts, the hive's structures and the facehugger in xeno_structures.ts.
+import { addFingerprint } from "../forensics";
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { initial } from "../../engine/typetree";
@@ -815,6 +816,7 @@ export function attackAlien(A: Atom, M: Alien) {
     }
     if (!livingAttackAlien(A, M)) return;
     if (M.intent === Intent.Harm) {
+      if (A.slots.w_uniform) addFingerprint(A.slots.w_uniform, M);
       const damage = prob(90) ? 20 : 0;
       if (!damage) {
         A.playSound("sound/weapons/slashmiss.ogg", 50, true);
@@ -823,7 +825,7 @@ export function attackAlien(A: Atom, M: Alien) {
       }
       let zone = ranZone(M.zoneSelected);
       if (!getBodypart(A, zone)) zone = "chest";
-      const armorBlock = A.getArmor(zone, "melee");
+      const armorBlock = A.runArmorCheck(zone, "melee", "", "", 10);
       A.playSound("sound/weapons/slice.ogg", 25, true);
       A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
       log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} slashed ${A.ckey ?? "npc"}/${A.name}`);
@@ -1013,7 +1015,7 @@ export function attackLarva(A: Atom, L: Larva) {
       L.amountGrown = Math.min(L.amountGrown + damage, L.maxGrown);
       let zone = ranZone(L.zoneSelected);
       if (!getBodypart(A, zone)) zone = "chest";
-      A.applyDamage(damage, "brute", zone, A.getArmor(zone, "melee"));
+      A.applyDamage(damage, "brute", zone, A.runArmorCheck(zone, "melee"));
     }
   } else if (A instanceof SimpleAnimal) {
     if (A.stat !== Stat.Dead) {

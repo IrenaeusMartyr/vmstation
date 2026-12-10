@@ -727,6 +727,11 @@ export function disruptSpells(h: Living, ds: number) {
 const TRUE_DEVIL_ORGANS = ["/obj/item/organ/brain", "/obj/item/organ/tongue", "/obj/item/organ/eyes", "/obj/item/organ/ears/invincible"];
 
 export class TrueDevil extends Carbon {
+  /** singularity_act(): an arch devil is beyond it */
+  override singularityAct(): number {
+    if (this.ascended) return 0;
+    return super.singularityAct();
+  }
   override type = "/mob/living/carbon/true_devil";
   /** UnarmedAttack(): a hand, like a human's */
   override unarmedAttack(A: Atom, _proximity: boolean) {
