@@ -51,7 +51,9 @@ import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../speech";
 import { ITALICS, REDUCE_RANGE } from "../../engine/item";
 import { Reagents } from "../reagents/holder";
 import type { Reagent } from "../reagents/reagent";
-import { Trait, SPECIES_TRAIT } from "../../engine/traits";
+import type { Account } from "../economy";
+import { getAccount } from "../bank_accounts";
+import { Trait, SPECIES_TRAIT, EYES_COVERED } from "../../engine/traits";
 import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 
 /** Weighted pick from {thing: weight} */
@@ -850,6 +852,8 @@ export class Carbon extends Living {
   static handleBrainDamageHook: ((C: Carbon) => void) | null = null;
   /** Each brain trauma's on_death(), set by medical/traumas.ts */
   static traumasOnDeathHook: ((C: Carbon) => void) | null = null;
+  /** pick_list_replacements(BRAIN_DAMAGE_FILE, "brain_damage"), set by medical/traumas.ts */
+  static brainDamageLine: (() => string) | null = null;
   /** Set by antag/changeling.ts: handle_changeling() */
   static handleChangelingHook: ((c: Carbon, seconds: number) => void) | null = null;
   /** The carbon's ears, set by medical/internal_organs/ears.ts: deafness is theirs */
@@ -2191,6 +2195,12 @@ export class Human extends Carbon {
       if (id) return id;
     }
     return null;
+  }
+
+  /** get_bank_account(): the account registered to the card get_idcard() finds, or false */
+  getBankAccount(): Account | false {
+    const I = this.getIdcard();
+    return getAccount(I?.account) || false;
   }
 
   /** get_idcard(): the card in either hand, then the worn ID (or, with no worn ID, the belt); hand_first returns
@@ -3638,6 +3648,21 @@ export class Human extends Carbon {
     world.events.emit("humanDeath", this);
   }
 
+  /** human/handle_traits(): covering your eyes heals blindness faster; heavy brain damage makes you feel it */
+  override handleTraits() {
+    if (this.eyeBlind) this.adjustBlindness(this.traits.hasFrom(Trait.Blind, EYES_COVERED) ? -3 : -1);
+    else if (this.eyeBlurry) this.adjustBlurriness(-1);
+    if (this.getOrganLoss("brain") >= 60) world.events.emit("moodEvent", this, "brain_damage", "brain_damage", Carbon.brainDamageLine?.());
+    else world.events.emit("clearMoodEvent", this, "brain_damage");
+  }
+  /** creamed: to use with creampie overlays */
+  creamed = false;
+  /** wash_cream(): the creampie overlay comes off */
+  washCream() {
+    if (!this.creamed) return;
+    this.creamed = false;
+    this.updateIcon();
+  }
   /** lastpuke: builds toward the next toxin vomit */
   lastpuke = 0;
   /** handle_random_events(): puke if toxloss is too high */

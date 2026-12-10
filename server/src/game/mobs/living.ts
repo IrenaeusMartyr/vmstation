@@ -1347,17 +1347,7 @@ export class Living extends Mob {
       if (this.stuttering) this.stuttering = Math.max(0, this.stuttering - seconds);
       if (this.slurring) this.slurring = Math.max(0, this.slurring - seconds);
       if (this.silent) this.silent = Math.max(0, this.silent - seconds);
-      // handle_traits(): blindness heals slowly over time, but not while out cold or TRAIT_BLIND
-      if (this.eyeBlind) {
-        if (!this.stat && !this.hasTrait(Trait.Blind)) {
-          this.eyeBlind = Math.max(this.eyeBlind - 1, 0);
-          if (this.client && !this.eyeBlind) {
-            this.clearAlert("blind");
-            this.clearFullscreen("blind");
-          }
-        } else this.eyeBlind = Math.max(this.eyeBlind - 1, 1);
-      }
-      if (this.eyeBlurry) this.eyeBlurry = Math.max(0, this.eyeBlurry - seconds);
+      this.handleTraits(); // eye, ear, brain damages
       this.tickDeafness(seconds);
       // carbon/handle_status_effects()
       if (this.druggy) this.adjustDrugginess(-1);
@@ -1468,6 +1458,18 @@ export class Living extends Mob {
 
   /** handle_mutations_and_radiation() */
   handleMutationsAndRadiation() {}
+  /** handle_traits(): blindness heals slowly over time, but not while out cold or TRAIT_BLIND; else blurriness */
+  handleTraits() {
+    if (this.eyeBlind) {
+      if (!this.stat && !this.hasTrait(Trait.Blind)) {
+        this.eyeBlind = Math.max(this.eyeBlind - 1, 0);
+        if (this.client && !this.eyeBlind) {
+          this.clearAlert("blind");
+          this.clearFullscreen("blind");
+        }
+      } else this.eyeBlind = Math.max(this.eyeBlind - 1, 1);
+    } else if (this.eyeBlurry) this.eyeBlurry = Math.max(this.eyeBlurry - 1, 0);
+  }
   /** handle_random_events(): vomiting and the like */
   handleRandomEvents() {}
 

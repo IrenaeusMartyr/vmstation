@@ -12,6 +12,8 @@ import { Computer } from "./computer";
 import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
+import { IdCard } from "../items/items";
+import { getAccount, adjustDepartment, Department } from "../economy";
 import { securityRecordOf, CriminalStatus, type DataRecord } from "../datacore";
 import { doSparks } from "../effects/effects";
 import { ACCESS } from "../access";
@@ -338,12 +340,29 @@ export class GulagReclaimer extends Machinery implements UIHost {
     const m = [...this.stored.keys()].find((k) => k.id === Number(params.id));
     if (!m) return false;
     if (!(this.canReclaim(user) && (m === user || this.allowedUser(user)))) return user.toChat("Access denied."), true;
-    const id = (user as Mob & { getIdCard?(): unknown }).getIdCard?.();
-    if (isPrisonerId(id) && id.points) {
-      // There are no personal bank accounts here, so the pay always comes out as holochips
-      const chip = world.spawn<Item & { credits: number }>("/obj/item/holochip", this.getTurf()!, { credits: id.points });
-      void chip;
-      user.toChat(`A sum of ${id.points} has been dispensed as holochips.`);
+    // An ID among their things registered to their own account
+    const account = m instanceof Human ? m.getBankAccount() : false;
+    let targetId: IdCard | null = null;
+    for (const I of this.stored.get(m) ?? []) {
+      if (I instanceof IdCard && I.account && getAccount(I.account) === account) {
+        targetId = I;
+        break;
+      }
+      const inner = I.getAllContents().find((c): c is IdCard => c instanceof IdCard && !!c.account && getAccount(c.account) === account);
+      if (inner) {
+        targetId = inner;
+        break;
+      }
+    }
+    const P = (user as Mob & { getIdcard?(handFirst?: boolean): unknown }).getIdcard?.(true);
+    if (isPrisonerId(P)) {
+      if (targetId) {
+        getAccount(targetId.account)!.adjustMoney((P.points ?? 0) * 0.5);
+        adjustDepartment(Department.Security, (P.points ?? 0) * 0.5);
+      } else {
+        world.spawn("/obj/item/holochip", this.getTurf()!, { credits: P.points });
+        user.toChat(`An ID with your bank account registration was not located amongst your items, a sum of ${P.points} has been dispensed as holochips.`);
+      }
     }
     this.dropItems(m);
     return true;

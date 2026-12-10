@@ -212,6 +212,8 @@ export const SPECIES_TRAIT = "species";
 export const ORGAN_TRAIT = "organ";
 /** GLASSES_TRAIT */
 export const GLASSES_TRAIT = "glasses";
+/** EYES_COVERED: blinded by what covers the eyes */
+export const EYES_COVERED = "eyes_covered";
 /** Traits from roundstart (quirks): cannot be removed without admin intervention */
 export const ROUNDSTART_TRAIT = "roundstart";
 /** Where traits come from, per trait (kept outside the Set so Set's constructor can call add() safely) */

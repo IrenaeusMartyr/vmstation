@@ -229,7 +229,7 @@ export class LuxuryShuttleBooth extends Obj {
     if (pulling?.isType("/obj/item/card/id")) {
       if (pulling.account) account = getAccount(pulling.account);
       else if (this.mayTell(AM)) AM.toChat("<span class='notice'>This ID card doesn't have an owner associated with it!</span>");
-    } else if (AM instanceof Human) account = getAccount(AM.getIdCard()?.account);
+    } else if (AM instanceof Human) account = AM.getBankAccount() || null;
     if (account) {
       if (account.balance < this.threshold - paid()) {
         // The balance is read after it's emptied, so nothing is credited

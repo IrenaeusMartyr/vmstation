@@ -1060,6 +1060,14 @@ export class HeadPart extends Bodypart {
         if (I) dropItemToGround(C, I);
       }
     }
+    (C as BodypartOwner & { washCream?(): void }).washCream?.(); // clean creampie overlay
+    // Handle dental implants
+    const M = C as unknown as Mob;
+    for (const AP of [...M.actions].filter((a) => a.id.startsWith("pill_"))) {
+      M.removeAction(AP.id);
+      const pill = M.contents.find((c) => `pill_${c.id}` === AP.id);
+      if (pill) pill.forceMove(this);
+    }
     // Make sure de-zombification happens before organ removal instead of during it
     const ooze = C.getOrganSlot?.("zombie_infection");
     if (ooze) this.receiveOrganFrom(C, ooze);

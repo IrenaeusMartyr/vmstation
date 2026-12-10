@@ -36,4 +36,40 @@ test("human inventory and random events", async () => {
   h.adjustToxLoss(-50);
   for (let i = 0; i < 400; i++) h.handleRandomEvents();
   assert.equal(puked, 1, "not without the toxins");
+
+  // handle_traits(): covered eyes heal blindness three at a time; blurriness heals only once sight is back
+  const { EYES_COVERED } = await import("../src/engine/traits");
+  h.eyeBlind = 10;
+  h.eyeBlurry = 5;
+  h.handleTraits();
+  assert.equal(h.eyeBlind, 9);
+  assert.equal(h.eyeBlurry, 5, "not while blind");
+  h.traits.add("blind", EYES_COVERED);
+  h.handleTraits();
+  assert.equal(h.eyeBlind, 6, "covered");
+  h.traits.delete("blind", EYES_COVERED);
+  h.eyeBlind = 0;
+  h.handleTraits();
+  assert.equal(h.eyeBlurry, 4);
+  // Heavy brain damage: "Hurr durr..."
+  const { moodOf } = await import("../src/game/mood");
+  h.adjustOrganLoss("brain", 70);
+  h.handleTraits();
+  const ev = moodOf(h)?.events.get("brain_damage");
+  assert.ok(ev && ev.description.includes("Hurr durr..."), "the brain damage moodlet");
+  h.adjustOrganLoss("brain", -70);
+  h.handleTraits();
+  assert.ok(!moodOf(h)?.events.has("brain_damage"));
+
+  // wash_cream(), get_bank_account()
+  h.creamed = true;
+  h.washCream();
+  assert.ok(!h.creamed);
+  assert.equal(h.getBankAccount(), false, "no card");
+  const { openAccount } = await import("../src/game/economy");
+  const acc = openAccount("Test", "Assistant");
+  const card = world.spawn<any>("/obj/item/card/id", here);
+  card.account = acc.id;
+  h.putInHands(card);
+  assert.equal(h.getBankAccount(), acc);
 });

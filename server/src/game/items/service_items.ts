@@ -111,8 +111,9 @@ export class CreamPie extends Snack {
       hit.eyeBlurry = Math.max(hit.eyeBlurry, 1);
       hit.visibleMessage(`<span class='warning'>${e(hit.name)} is creamed by ${e(this.name)}!</span>`, `<span class='userdanger'>You've been creamed by ${e(this.name)}!</span>`);
       hit.playSound("desceration", 50, true);
-      if (!creamed.has(hit)) {
-        creamed.add(hit);
+      // one layer at a time
+      if (!hit.creamed) {
+        hit.creamed = true;
         hit.updateIcon();
         addMoodEvent(hit, "creampie", "/datum/mood_event/creampie");
       }
@@ -124,14 +125,12 @@ export class CreamPie extends Snack {
     this.stunning = resolvedVars(this.type).stunning !== false;
   }
 }
-/** H.creamed: one layer at a time, until they wash it off */
-export const creamed = new WeakSet<Human>();
 world.events.on("humanOverlays", (h: Human, o: { icon: string; state: string; layer?: number }[]) => {
-  if (creamed.has(h)) o.push({ icon: "icons/effects/creampie", state: h.speciesId === "lizard" ? "creampie_lizard" : "creampie_human", layer: 30 });
+  if (h.creamed) o.push({ icon: "icons/effects/creampie", state: h.speciesId === "lizard" ? "creampie_lizard" : "creampie_human", layer: 30 });
 });
 // Washing (showers, soap, space cleaner) takes the cream off: wash_cream()
 world.events.on("cleanAct", (a: Atom) => {
-  if (a instanceof Human && creamed.delete(a)) a.updateIcon();
+  if (a instanceof Human) a.washCream();
 });
 
 registerType("/obj/item/reagent_containers/food/drinks/soda_cans", SodaCan);

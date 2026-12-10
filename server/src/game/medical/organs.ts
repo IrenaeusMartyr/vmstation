@@ -15,7 +15,7 @@ import { Human, Carbon } from "../mobs/human";
 import { Observer, transferMind, ghostOf } from "../mobs/observer";
 import { BrainMob } from "../mobs/brain";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
-import { traumasOf, brainGainTraumaType, BRAIN_TRAUMA_MILD, BRAIN_TRAUMA_SEVERE, BRAIN_TRAUMA_SPECIAL, BRAIN_DAMAGE_MILD, BRAIN_DAMAGE_SEVERE, type BrainTrauma } from "./traumas";
+import { traumasOf, brainGainTraumaType, BRAIN_TRAUMA_MILD, BRAIN_TRAUMA_SEVERE, BRAIN_TRAUMA_SPECIAL, BRAIN_DAMAGE_MILD, BRAIN_DAMAGE_SEVERE, brainDamageLine, type BrainTrauma } from "./traumas";
 import { ProcessingSubsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
@@ -485,6 +485,8 @@ Carbon.handleOrgansHook = handleOrgans;
 Carbon.handleBrainDamageHook = (C: Carbon) => {
   for (const BT of [...traumasOf(C)]) if (!BT.destroyed) BT.onLife();
 };
+/** pick_list_replacements(BRAIN_DAMAGE_FILE, "brain_damage") for the brain damage moodlet */
+Carbon.brainDamageLine = () => brainDamageLine();
 /** carbon/death(): each trauma's on_death() */
 Carbon.traumasOnDeathHook = (C: Carbon) => {
   for (const BT of [...traumasOf(C)]) if (!BT.destroyed) BT.onDeath();

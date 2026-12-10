@@ -7,7 +7,6 @@ process.env.VMSTATION_ENV = "testing";
 test("service items and misc tools", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { creamed } = await import("../src/game/items/service_items");
   await bootGame();
   const lvl = world.loadSpaceLevel("service test", "space", 30, 30, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
@@ -47,11 +46,11 @@ test("service items and misc tools", async () => {
   const pie = world.spawn<any>("/obj/item/reagent_containers/food/snacks/pie/cream", at(8, 5));
   pie.throwImpact(b);
   assert.ok(pie.destroyed, "pie splatted");
-  assert.ok(creamed.has(b), "target creamed");
+  assert.ok(b.creamed, "target creamed");
   assert.ok(at(8, 5).contents.some((o: any) => o.isType("/obj/effect/decal/cleanable/food/pie_smudge")), "smudge left");
   assert.ok(b.paralyzedUntil > Date.now(), "knocked off their feet");
   world.events.emit("cleanAct", b, 3);
-  assert.ok(!creamed.has(b), "washed off");
+  assert.ok(!b.creamed, "washed off");
 
   // Laser pointers run out of energy and lock until they recharge
   const lp = world.spawn<any>("/obj/item/laser_pointer", at(5, 5));

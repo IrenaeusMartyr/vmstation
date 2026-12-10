@@ -10,6 +10,7 @@ import { JOBS } from "./jobs";
 import { log, LogCategory } from "../log";
 import { Stat } from "../engine/mob";
 import { rand } from "./util";
+import { accounts, getAccount } from "./bank_accounts";
 import { moodOf } from "./mood";
 import { isStationLevel } from "./levels";
 import { IdCard } from "./items/items";
@@ -107,7 +108,6 @@ export class Account {
   }
 }
 
-const accounts = new Map<number, Account>();
 /** SSeconomy.full_ancap: Anarcho-Capitalist Station Mode, where machines charge for what's normally free */
 export const economyFlags = { fullAncap: false };
 
@@ -159,9 +159,7 @@ export function openAccount(holder: string, job: string): Account {
   return acc;
 }
 
-export function getAccount(id: number | null | undefined) {
-  return id ? (accounts.get(id) ?? null) : null;
-}
+export { getAccount };
 
 /** bank_card_talk(): each card on the account beeps the message: at the mob carrying it, at whoever stands by it on
  * the floor, or at the mobs in the same container. Anyone with income updates hidden silences the rest, unless forced */

@@ -32,7 +32,8 @@ export const TINT_DARKENED = 2;
 export const TINT_BLIND = 3;
 /** Blindness sources */
 export const EYE_DAMAGE = "eye_damage";
-export const EYES_COVERED = "eyes_covered";
+export { EYES_COVERED } from "../../../engine/traits";
+import { EYES_COVERED } from "../../../engine/traits";
 
 /** "FC0" or "#ffcc00" as a "#rrggbb" colour */
 function hexColor(c: string): string {

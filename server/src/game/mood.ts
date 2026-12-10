@@ -57,6 +57,7 @@ const PARAM_DESC: Record<string, (p: unknown) => string> = {
   besthug: (f) => `<span class='nicegreen'>${escapeHtml((f as Mob).name)} is great to be around, they make me feel so happy!</span>\n`,
   pet_animal: (a) => `<span class='nicegreen'>The ${escapeHtml((a as Mob).name)} is adorable! I can't stop petting them!</span>\n`,
   overdose: (d) => `<span class='warning'>I think I took a bit too much of that ${escapeHtml(String(d))}</span>\n`,
+  brain_damage: (l) => `<span class='warning'>Hurr durr... ${escapeHtml(String(l))}</span>\n`,
   withdrawal_light: (d) => `<span class='warning'>I could use some ${escapeHtml(String(d))}</span>\n`,
   withdrawal_medium: (d) => `<span class='warning'>I really need ${escapeHtml(String(d))}</span>\n`,
   withdrawal_severe: (d) => `<span class='boldwarning'>Oh god I need some ${escapeHtml(String(d))}</span>\n`,

@@ -92,7 +92,7 @@ test("special shuttle objects", async () => {
   const acc = openAccount("rich", "Captain");
   acc.balance = 600;
   card.account = acc.id;
-  rich.getIdCard = () => card;
+  rich.putInHands(card);
   let welcome = "";
   booth.say = (m: string) => (welcome = m);
   booth.bumpedBy(rich);
@@ -107,7 +107,7 @@ test("special shuttle objects", async () => {
   const pacc = openAccount("poor", "Assistant");
   pacc.balance = 100;
   pcard.account = pacc.id;
-  poor.getIdCard = () => pcard;
+  poor.putInHands(pcard);
   booth.bumpedBy(poor);
   assert.equal(pacc.balance, 0);
   assert.equal(booth.payees.get(poor) ?? 0, 0);
@@ -115,7 +115,6 @@ test("special shuttle objects", async () => {
 
   // Paying too much: the money's taken, the change is never made, and they're not let through
   const flush = human(at(-1, -2));
-  flush.getIdCard = () => null;
   const chip = world.spawn<any>("/obj/item/holochip", flush, { credits: 600 });
   chip.updateCredits();
   booth.bumpedBy(flush);
