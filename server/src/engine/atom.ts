@@ -609,8 +609,8 @@ export class Atom extends Datum {
   singularityAct(_currentSize = 0, _S: Atom | null = null): number {
     return 0;
   }
-  /** Acid */
-  acidAct(power: number, volume: number): boolean {
+  /** acid_act(): splashed with acid of acidpwr strength (COMSIG_ATOM_ACID_ACT, which nothing listens to) */
+  acidAct(_acidpwr: number, _acidVolume: number, _bodyzoneHit: string | null = null): boolean {
     return false;
   }
   /** rcd_vals(): what an RCD in its mode would do to us (the mode it passes on, the delay and the matter), or false */

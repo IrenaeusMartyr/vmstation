@@ -682,6 +682,22 @@ export class Living extends Mob {
     return this.stunnedUntil > now || this.paralyzedUntil > now;
   }
 
+  /** take_bodypart_damage(): no bodyparts to pick from */
+  takeBodypartDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true, _requiredStatus: number | null = null, _checkArmor = false) {
+    this.adjustBruteLoss(brute, false);
+    this.adjustFireLoss(burn, false);
+    this.adjustStaminaLoss(stamina, false);
+    if (updatingHealth) {
+      this.updateHealth();
+      this.updateStamina();
+    }
+  }
+  /** acid_act(): the acid eats at a limb */
+  override acidAct(acidpwr: number, acidVolume: number, _bodyzoneHit: string | null = null): boolean {
+    this.takeBodypartDamage(acidpwr * Math.min(1, acidVolume * 0.1));
+    return true;
+  }
+
   /** take_overall_damage(): no bodyparts to spread it over */
   takeOverallDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true) {
     this.adjustBruteLoss(brute, false);

@@ -15,6 +15,7 @@ import { BODY_ZONE_CHEST, ranZone, takeOverallDamage } from "./bodyparts";
 import { Living, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving } from "./living";
 import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
+import { UNACIDABLE } from "../../engine/obj";
 import type { Slime } from "./slime";
 
 const e = escapeHtml;
@@ -108,6 +109,25 @@ export class Monkey extends Carbon {
   }
   override dustAnimation() {
     world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-m" });
+  }
+  /** acid_act(): a mask, or else a hat, takes a splash on the head for us; otherwise a limb burns */
+  override acidAct(acidpwr: number, acidVolume: number, bodyzoneHit: string | null = null): boolean {
+    if (!bodyzoneHit || bodyzoneHit === "head") {
+      const mask = this.getSlot("wear_mask");
+      if (mask) {
+        if (!(mask.resistanceFlags & UNACIDABLE)) mask.acidAct(acidpwr, acidVolume);
+        else this.toChat("<span class='warning'>Your mask protects you from the acid.</span>");
+        return true;
+      }
+      const head = this.getSlot("head");
+      if (head) {
+        if (!(head.resistanceFlags & UNACIDABLE)) head.acidAct(acidpwr, acidVolume);
+        else this.toChat("<span class='warning'>Your hat protects you from the acid.</span>");
+        return true;
+      }
+    }
+    this.takeBodypartDamage(acidpwr * Math.min(0.6, acidVolume * 0.1));
+    return true;
   }
   /** monkey/ex_act(): devastation gibs it; a heavy blast burns and batters it, a light one batters it; both hurt its ears and may knock it out */
   override exAct(severity: number, target?: import("../../engine/atom").Atom) {

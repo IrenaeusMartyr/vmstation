@@ -35,6 +35,7 @@ import "./effects/gibs";
 import "./items/suicide_acts";
 import "./mobs/suicide";
 import "./effects/smoke";
+import "./effects/acid";
 import "./effects/foam";
 import "./effects/teleport";
 import "./spells/spell";

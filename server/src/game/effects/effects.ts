@@ -35,6 +35,10 @@ export class Effect extends Obj {
     this.qdel();
     return 0;
   }
+  /** acid_act(): effects aren't eaten */
+  override acidAct(_acidpwr: number, _acidVolume: number): boolean {
+    return false;
+  }
   /** mech_melee_attack(): effects can't be punched */
   override mechMeleeAttack(_M: Mecha): unknown {
     return 0;
@@ -405,7 +409,19 @@ class Oil extends Cleanable {
 }
 
 registerType("/obj/effect/abstract", AbstractEffect);
+/** /obj/effect/decal/remains: acid dissolves them to glowing goop */
+export class Remains extends Decal {
+  override acidAct(): boolean {
+    this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} dissolve${this.examinePlural() ? "" : "s"} into a puddle of sizzling goop!</span>`);
+    this.playSound("sound/items/welder.ogg", 150, true);
+    world.spawn("/obj/effect/decal/cleanable/greenglow", this.dropLocation());
+    this.qdel();
+    return false;
+  }
+}
+
 registerType("/obj/effect/decal", Decal);
+registerType("/obj/effect/decal/remains", Remains);
 registerType("/obj/effect/decal/cleanable", Cleanable);
 registerType("/obj/effect/decal/cleanable/greenglow", ExplosionProofCleanable);
 registerType("/obj/effect/decal/cleanable/shreds", Shreds);

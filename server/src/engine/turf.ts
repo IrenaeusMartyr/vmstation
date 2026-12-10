@@ -2,6 +2,7 @@
 import { dirOffset, dirTo, turnAround, UP, DOWN } from "@vmstation/shared";
 import { Atom, BulletAct, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
 import type { Projectile } from "../game/combat/weapons";
+import type { Obj } from "./obj";
 import { LETPASSTHROW, type Movable } from "./movable";
 import type { Mob } from "./mob";
 import type { Area } from "./area";
@@ -35,6 +36,29 @@ export class Turf extends Atom {
     this.scrapeAway();
     return 2;
   }
+  /** acid_act(): what's on it (and not under the floor) is splashed, and a puddle of acid is left or topped up */
+  override acidAct(acidpwr: number, acidVolume: number, _bodyzoneHit: string | null = null): boolean {
+    // alien acid power
+    const acidType = acidpwr >= 200 ? "/obj/effect/acid/alien" : "/obj/effect/acid";
+    let hasAcidEffect = false;
+    for (const AM of [...this.contents]) {
+      if (!AM.isType("/obj")) continue;
+      const O = AM as Obj;
+      // hidden under the floor
+      if (this.intact && O.level === 1) continue;
+      if (O.isType(acidType)) {
+        // capping acid level to limit power of the acid (from the acid's level, as the original has it)
+        O.acidLevel = Math.min(O.level + acidVolume * acidpwr, 12000);
+        hasAcidEffect = true;
+        continue;
+      }
+      O.acidAct(acidpwr, acidVolume);
+    }
+    if (!hasAcidEffect) world.spawn(acidType, this, { acidPwr: acidpwr, acidAmt: acidVolume });
+    return true;
+  }
+  /** acid_melt(): what alien acid does when it's eaten through */
+  acidMelt() {}
   /** bullet_act(): a turf it hit still lets it hit something else standing there */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     let r = super.bulletAct(P, defZone);

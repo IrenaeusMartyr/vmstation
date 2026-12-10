@@ -157,6 +157,10 @@ export class OpenTurf extends Turf {
 
 /** space. Cold, dark, and full of carp */
 export class Space extends OpenTurf {
+  /** acid_act(): nothing in space to eat */
+  override acidAct(_acidpwr: number, _acidVolume: number): boolean {
+    return false;
+  }
   override type = "/turf/open/space";
   override singularityAct(): number {
     return 0;
@@ -266,6 +270,10 @@ export class Space extends OpenTurf {
 }
 
 export class Floor extends OpenTurf {
+  /** acid_melt(): eaten down a layer */
+  override acidMelt() {
+    this.scrapeAway();
+  }
   override type = "/turf/open/floor";
   /** singularity_pull(): the tiles come up, more often the bigger it is, and from STAGE_FIVE bare floor goes to lattice */
   override singularityPull(S: Atom, currentSize: number) {
@@ -581,6 +589,10 @@ export class AsteroidFloor extends Plating {
 
 /** Reinforced floor: rods wrenched into the plating. Doesn't break, burn or pry; wrench the rods back out (reinf_floor.dm) */
 export class EngineFloor extends Floor {
+  /** acid_act(): we reduce the power so reinf floor never get melted */
+  override acidAct(acidpwr: number, acidVolume: number, bodyzoneHit: string | null = null): boolean {
+    return super.acidAct(Math.min(acidpwr, 50), acidVolume, bodyzoneHit);
+  }
   override type = "/turf/open/floor/engine";
   /** singularity_pull(): the floor's own pull first, then from STAGE_FIVE another go at the rods */
   override singularityPull(S: Atom, currentSize: number) {
@@ -702,6 +714,14 @@ export class ClosedTurf extends Turf {
 
 /** walls. Smoothable, deconstructable, explodeable */
 export class Wall extends ClosedTurf implements Smoothable {
+  /** acid_act(): we reduce the power so strong walls never get melted */
+  override acidAct(acidpwr: number, acidVolume: number, bodyzoneHit: string | null = null): boolean {
+    if (this.explosionBlock >= 2) acidpwr = Math.min(acidpwr, 50);
+    return super.acidAct(acidpwr, acidVolume, bodyzoneHit);
+  }
+  override acidMelt() {
+    this.dismantleWall(true);
+  }
   override type = "/turf/closed/wall";
   /** singularity_pull(): from STAGE_FOUR the wall may come apart */
   override singularityPull(S: Atom, currentSize: number) {
@@ -1173,6 +1193,9 @@ export const mineralHooks: { attackBy?: (m: Mineral, item: Item, user: Mob) => b
 
 /** asteroid/lavaland rock. Mine it with a pickaxe/drill */
 export class Mineral extends ClosedTurf implements Smoothable {
+  override acidMelt() {
+    this.scrapeAway();
+  }
   override type = "/turf/closed/mineral";
   smooth = 1;
   canSmoothWith: string[] | null = null;
@@ -1297,7 +1320,7 @@ export class Lava extends OpenTurf {
   }
   override footstep: string | null = "lava";
   /** acid_act(): nothing */
-  override acidAct(_acidpwr: number, _acidVolume: number) {
+  override acidAct(_acidpwr: number, _acidVolume: number): boolean {
     return false;
   }
   /** Entered(): what comes in burns, and it keeps burning while anything is in it */
@@ -1410,6 +1433,9 @@ export class IndestructibleOpenTurf extends OpenTurf {
 }
 /** /turf/closed/indestructible: walls nothing can break, the singularity included */
 export class IndestructibleClosedTurf extends ClosedTurf {
+  override acidAct(_acidpwr: number, _acidVolume: number): boolean {
+    return false;
+  }
   override type = "/turf/closed/indestructible";
   override singularityAct(): number {
     return 0;

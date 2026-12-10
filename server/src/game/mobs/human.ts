@@ -18,7 +18,7 @@ import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { escapeHtml, ColourPriority, ON_BORDER_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { ArmorType } from "../../engine/obj";
+import { type ArmorType, UNACIDABLE } from "../../engine/obj";
 import { doSparks } from "../effects/effects";
 import type { Slime } from "./slime";
 import { edgeTarget } from "../effects/edge";
@@ -37,6 +37,7 @@ import { ghostOf } from "./observer";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
 import { Physiology } from "./physiology";
+import { addFingerprint } from "../forensics";
 import { SpeciesTrait } from "./species_defines";
 import { MobLayer, overlayLayer } from "./mob_layers";
 import { randomBloodType, randomFeatures } from "./names";
@@ -197,6 +198,10 @@ export class Carbon extends Living {
       else if (sanity >= SANITY_NEUTRAL) c *= 0.9;
     }
     return c;
+  }
+  /** carbon take_bodypart_damage(): one random limb that can still take it */
+  override takeBodypartDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true, requiredStatus: number | null = null, checkArmor = false) {
+    takeBodypartDamage(this, brute, burn, stamina, updatingHealth, requiredStatus, checkArmor);
   }
   /** carbon take_overall_damage(): spread over the bodyparts */
   override takeOverallDamage(brute = 0, burn = 0, stamina = 0, updatingHealth = true) {
@@ -2832,6 +2837,99 @@ export class Human extends Carbon {
     }
     return armorval / Math.max(organnum, 1);
   }
+  /** grippedby(): the grabber's prints go on the jumpsuit */
+  override grippedBy(user: Living, instant = false): Promise<boolean> {
+    const uniform = this.slots.w_uniform;
+    if (uniform) addFingerprint(uniform, user);
+    return super.grippedBy(user, instant);
+  }
+
+  /**
+   * acid_act(): each zone splashed (or all of them) eats the outermost clothing over it, which may be acid-proof;
+   * bare zones burn (a bare face may be disfigured), and what's worn outside the clothes melts regardless
+   */
+  override acidAct(acidpwr: number, acidVolume: number, bodyzoneHit: string | null = null): boolean {
+    const damaged: Bodypart[] = [];
+    const inventoryItemsToKill: Item[] = [];
+    const acidity = acidpwr * Math.min(acidVolume * 0.005, 0.1);
+    const s = this.slots;
+    const covers = (I: Item | null | undefined, part: string) => !!I && !!(I.bodyPartsCovered & (define<number>(part) ?? 0));
+    const melt = (clothes: Item, protects: string) => {
+      if (!(clothes.resistanceFlags & UNACIDABLE)) {
+        clothes.acidAct(acidpwr, acidVolume);
+        this.updateIcon();
+      } else this.toChat(`<span class='notice'>Your ${escapeHtml(clothes.name)} protects your ${protects} from the acid!</span>`);
+    };
+    const bare = (zone: string) => {
+      const BP = this.getBodypart(zone);
+      if (BP) damaged.push(BP);
+    };
+    // HEAD: only if we didn't specify a zone or if that zone is the head.
+    if (!bodyzoneHit || bodyzoneHit === "head") {
+      const headClothes = s.head ?? s.neck ?? s.wear_mask ?? s.glasses ?? null;
+      if (headClothes) melt(headClothes, "head and face");
+      else {
+        bare("head");
+        if (s.ears) inventoryItemsToKill.push(s.ears);
+      }
+    }
+    // CHEST
+    if (!bodyzoneHit || bodyzoneHit === "chest") {
+      const chestClothes = s.wear_suit ?? s.w_uniform ?? null;
+      if (chestClothes) melt(chestClothes, "body");
+      else {
+        bare("chest");
+        for (const I of [s.wear_id, s.r_store, s.l_store, s.s_store]) if (I) inventoryItemsToKill.push(I);
+      }
+    }
+    // ARMS & HANDS
+    if (!bodyzoneHit || bodyzoneHit === "l_arm" || bodyzoneHit === "r_arm") {
+      let armClothes = s.gloves ?? null;
+      if (covers(s.w_uniform, "HANDS") || covers(s.w_uniform, "ARMS")) armClothes = s.w_uniform!;
+      if (covers(s.wear_suit, "HANDS") || covers(s.wear_suit, "ARMS")) armClothes = s.wear_suit!;
+      if (armClothes) melt(armClothes, "arms and hands");
+      else {
+        bare("r_arm");
+        bare("l_arm");
+      }
+    }
+    // LEGS & FEET
+    if (!bodyzoneHit || bodyzoneHit === "l_leg" || bodyzoneHit === "r_leg" || bodyzoneHit === "feet") {
+      let legClothes = s.shoes ?? null;
+      if (covers(s.w_uniform, "FEET") || (bodyzoneHit !== "feet" && covers(s.w_uniform, "LEGS"))) legClothes = s.w_uniform!;
+      if (covers(s.wear_suit, "FEET") || (bodyzoneHit !== "feet" && covers(s.wear_suit, "LEGS"))) legClothes = s.wear_suit!;
+      if (legClothes) melt(legClothes, "legs and feet");
+      else {
+        bare("r_leg");
+        bare("l_leg");
+      }
+    }
+    // DAMAGE
+    for (const affecting of damaged) {
+      affecting.receiveDamage(acidity, 2 * acidity);
+      // the limb's name, as the original compares it
+      if (affecting.name === "head") {
+        // Applies disfigurement
+        if (prob(Math.min((acidpwr * acidVolume) / 10, 90))) {
+          affecting.receiveDamage(acidity, 2 * acidity);
+          void this.emote("scream");
+          this.facialHairStyle = "Shaved";
+          this.hairStyle = "Bald";
+          this.traits.add(Trait.Disfigured, "generic");
+        }
+      }
+      this.updateIcon();
+    }
+    // MELTING INVENTORY ITEMS: these items are all outside of armour visually, so melt regardless.
+    if (!bodyzoneHit) {
+      if (s.back) inventoryItemsToKill.push(s.back);
+      if (s.belt) inventoryItemsToKill.push(s.belt);
+      for (const I of this.held) if (I) inventoryItemsToKill.push(I);
+    }
+    for (const I of inventoryItemsToKill) I.acidAct(acidpwr, acidVolume);
+    return true;
+  }
+
   /** damage_clothes(): half the damage to what's worn on the zone (or every zone), the outermost layer of each */
   override damageClothes(damageAmount: number, damageType: "brute" | "burn" = "brute", damageFlag: ArmorType = "melee", defZone: string | null = null) {
     if (damageType !== "brute" && damageType !== "burn") return;
