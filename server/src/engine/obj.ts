@@ -106,6 +106,39 @@ export class Obj extends Movable {
   objFlags = CAN_BE_HIT;
   /** renamedByPlayer: a pen gave it its name */
   renamedByPlayer = false;
+  /** current_skin: has it been reskinned? */
+  currentSkin: string | null = null;
+  /** unique_reskin: the skins it can be given, by name, as icon states */
+  uniqueReskin: Record<string, string> | null = null;
+  /** input() for reskin_obj(): set by game/input.ts */
+  static chooseSkin: (M: Mob, title: string, options: string[]) => Promise<string | null> = async () => null;
+
+  override examine(user: Mob): string[] {
+    const l = super.examine(user);
+    if (this.objFlags & UNIQUE_RENAME) l.push("<span class='notice'>Use a pen on it to rename it or change its description.</span>");
+    if (this.uniqueReskin && !this.currentSkin) l.push("<span class='notice'>Alt-click it to reskin it.</span>");
+    return l;
+  }
+
+  override altClick(user: Mob) {
+    super.altClick(user);
+    if (this.uniqueReskin && !this.currentSkin && (user as Mob & { canUseTopic?(A: Atom, beClose?: boolean, noDextery?: boolean): boolean }).canUseTopic?.(this, true, true)) void this.reskinObj(user);
+  }
+
+  /** reskin_obj(): pick one of the skins, once */
+  async reskinObj(M: Mob) {
+    if (!this.uniqueReskin || !Object.keys(this.uniqueReskin).length) return;
+    M.toChat(`<b>Reskin options for ${escapeHtml(this.name)}:</b>`);
+    for (const V of Object.keys(this.uniqueReskin)) M.toChat(`${escapeHtml(V)}: <span class='reallybig'><span data-icon='${escapeHtml(this.icon ?? "")}' data-state='${escapeHtml(this.uniqueReskin[V])}'></span></span>`);
+    const choice = await Obj.chooseSkin(M, `Warning, you can only reskin ${this.name} once!`, Object.keys(this.uniqueReskin));
+    if (!this.destroyed && choice && !this.currentSkin && !M.incapacitated() && M.adjacent(this)) {
+      if (!this.uniqueReskin[choice]) return;
+      this.currentSkin = choice;
+      this.iconState = this.uniqueReskin[choice];
+      this.updateIcon();
+      M.toChat(`${escapeHtml(this.name)} is now skinned as '${escapeHtml(choice)}.'`);
+    }
+  }
   /** make_frozen_visual(): freon frosts things over. The original tints with a colour matrix; the client takes one colour */
   makeFrozenVisual() {
     if (this.resistanceFlags & FREEZE_PROOF) return;

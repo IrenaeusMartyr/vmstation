@@ -1,6 +1,7 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
 import { BulletAct, REFLECT_NORMAL } from "../../engine/atom";
+import { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY, BLOOD_VOLUME_BAD, BLOOD_VOLUME_SURVIVE, type BloodData } from "../reagents/blood_types";
 import type { Projectile } from "../combat/weapons";
 import { STAGE_THREE } from "../../engine/singularity_stage";
 import type { Mecha } from "../mecha/mecha";
@@ -901,6 +902,28 @@ export class Carbon extends Living {
   disgust = 0;
   /** blood_volume, in cl: 560 is normal */
   bloodVolume = 560;
+  /** carbon/get_blood_data(): the donor, their diseases and antibodies, DNA, trace chemicals, mind and who they are */
+  override getBloodData(bloodId: string): BloodData | null {
+    if (bloodId !== "/datum/reagent/blood") return null; // actual blood reagent
+    const self = this as Carbon & { dnaUE?: string; bloodType?: string; features?: Record<string, string>; quirks?: string[] };
+    const data: BloodData = { donor: this, viruses: [] };
+    // copies of their diseases and their resistances (disease/virology.ts)
+    world.events.emit("bloodData", this, data);
+    data.bloodDNA = self.dnaUE ?? null;
+    data.traceChem = this.reagents.list.map((R) => `${encodeURIComponent(R.type)}=${R.volume}`).join("&");
+    if (this.mind) data.mind = this.mind;
+    else if (this.lastMind) data.mind = this.lastMind;
+    if (this.ckey) data.ckey = this.ckey;
+    else if (this.lastMind) data.ckey = this.lastMind.key?.toLowerCase().replace(/[^a-z0-9@]/g, "") ?? null;
+    if (!this.suiciding) data.cloneable = 1;
+    data.bloodType = self.bloodType ?? null;
+    data.gender = (this as Carbon & { gender?: string }).gender ?? null;
+    data.realName = this.realName;
+    data.features = self.features ?? null;
+    data.factions = this.faction;
+    data.quirks = [...(self.quirks ?? [])];
+    return data;
+  }
 
   /** adjust_drugginess() */
   override adjustDrugginess(amount: number) {
@@ -1608,9 +1631,14 @@ export class Human extends Carbon {
   /** get_blood_id() */
   override getBloodId(): string | null {
     if (this.hasTrait(Trait.Husk)) return null;
-    if (this.noBlood()) return null;
     if (this.exoticBlood) return this.exoticBlood;
-    return this.species.exoticBlood || "/datum/reagent/blood";
+    if (this.species.exoticBlood) return this.species.exoticBlood;
+    if (this.noBlood()) return null;
+    return "/datum/reagent/blood";
+  }
+  /** DRINKSBLOOD in species_traits: blood drunk tops them up */
+  drinksBlood(): boolean {
+    return this.species.has(SpeciesTrait.Drinksblood);
   }
   /** job title, set by SSjob */
   job: string | null = null;
@@ -2124,7 +2152,8 @@ export class Human extends Carbon {
   /** Tries every slot until one works. Used by outfits and "equip" hotkey */
   equipToAppropriateSlot(item: Item): boolean {
     const order: SlotName[] = ["back", "wear_id", "w_uniform", "wear_suit", "wear_mask", "head", "neck", "shoes", "gloves", "ears", "glasses", "belt", "s_store", "l_store", "r_store"];
-    for (const s of order) if (this.canEquip(item, s, true) && this.equipToSlot(item, s)) return true;
+    const priority = (item.slotEquipmentPriority() as SlotName[] | null) ?? order;
+    for (const s of priority) if (this.canEquip(item, s, true) && this.equipToSlot(item, s)) return true;
     return false;
   }
 
@@ -3869,11 +3898,7 @@ const NUTRITION_LEVEL_FED = 350;
 const NUTRITION_LEVEL_HUNGRY = 250;
 const NUTRITION_LEVEL_STARVING = 150;
 const NUTRITION_LEVEL_FAT = 600;
-export const BLOOD_VOLUME_NORMAL = 560;
-export const BLOOD_VOLUME_SAFE = 475;
-export const BLOOD_VOLUME_OKAY = 336;
-export const BLOOD_VOLUME_BAD = 224;
-export const BLOOD_VOLUME_SURVIVE = 122;
+export { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY, BLOOD_VOLUME_BAD, BLOOD_VOLUME_SURVIVE } from "../reagents/blood_types";
 /** TCRYO: below this the blood doesn't flow (cryo) */
 const TCRYO = 225;
 const NOBLOOD = 6;

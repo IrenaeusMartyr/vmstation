@@ -169,10 +169,10 @@ export class Grown extends Snack implements GrownLike {
     return true;
   }
   /** on_grind()/on_juice(): the results take the produce's nutriment, which is then removed */
-  onGrind() {
+  override onGrind() {
     this.resultsFromNutriment("grindResults");
   }
-  onJuice() {
+  override onJuice() {
     this.resultsFromNutriment("juiceResults");
   }
   private resultsFromNutriment(field: "grindResults" | "juiceResults") {
@@ -244,7 +244,7 @@ export class GrownItem extends Item implements GrownLike {
   }
   squash(_target: Atom) {}
   /** on_grind(): every result scales with potency */
-  onGrind() {
+  override onGrind() {
     const self = this as GrownItem & { grindResults?: Record<string, number> };
     const res = self.grindResults ?? (initial(this.type, "grindResults") as Record<string, number> | null);
     if (!res || !this.seed) return;

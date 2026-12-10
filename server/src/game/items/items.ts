@@ -458,7 +458,7 @@ export class Stack extends Item implements UIHost {
   }
 
   /** on_grind(): the grind results are per sheet */
-  onGrind() {
+  override onGrind() {
     if (!this.grindResults) return;
     for (const k of Object.keys(this.grindResults)) this.grindResults[k] *= this.getAmount();
   }

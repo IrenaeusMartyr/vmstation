@@ -1,5 +1,5 @@
-// Reagent containers: beakers, bottles, syringes, hypos, pills, patches, sprays, droppers, food and drinks.
-// Ported from modules/reagents/reagent_containers + modules/food_and_drinks
+// Food and drinks, from modules/food_and_drinks; the other reagent containers are in reagent_containers/, re-exported
+// here
 import { Trait } from "../../engine/traits";
 import { ReagentFlag } from "./reagent_flags";
 import { resolvedVars } from "../../engine/typetree";
@@ -19,6 +19,21 @@ import { prob } from "../util";
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
+import { ReagentContainer } from "./reagent_containers/reagent_container";
+import { GlassContainer } from "./reagent_containers/glass";
+export { ReagentContainer } from "./reagent_containers/reagent_container";
+export { GlassContainer, Beaker, Bucket, Mortar } from "./reagent_containers/glass";
+export { Bottle } from "./reagent_containers/bottle";
+export { Syringe, SyringeMode } from "./reagent_containers/syringes";
+export { Dropper } from "./reagent_containers/dropper";
+export { Pill } from "./reagent_containers/pill";
+export { Patch } from "./reagent_containers/patch";
+export { Hypospray, Medipen } from "./reagent_containers/hypospray";
+export { Spray } from "./reagent_containers/spray";
+export { ChemPack } from "./reagent_containers/chem_pack";
+export { BorgHypo } from "./reagent_containers/borghydro";
+export { Medigel } from "./reagent_containers/medigel";
+
 export const GROSS = 1024; // foodtype flags from the original
 const TOXIC = 2048;
 const JUNKFOOD = 8; // code/__DEFINES/food.dm
@@ -32,324 +47,12 @@ function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
   log(LogCategory.Attack, `${user.ckey}/${user.name} ${what} ${(target as Mob).ckey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.type)} ${e.volume.toFixed(1)}u`).join(", ")}`);
 }
 
-export class ReagentContainer extends Item {
-  override type = "/obj/item/reagent_containers";
-  /** fire_act(): what's inside is heated */
-  override fireAct(exposedTemperature: number, exposedVolume: number) {
-    this.reagents.exposeTemperature(exposedTemperature);
-    return super.fireAct(exposedTemperature, exposedVolume);
-  }
-  /** microwave_act(): what's inside is heated */
-  override microwaveAct(M: Atom | null): Item | null {
-    this.reagents.exposeTemperature(1000);
-    return super.microwaveAct(M);
-  }
-  volume = 30;
-  amountPerTransferFromThis = 5;
-  possibleTransferAmounts: number[] = [5, 10, 15, 20, 25, 30];
-  listReagents: Record<string, number> | null = null;
-  spillable = false;
-  /** reagent_flags: the holder's flags (OPENCONTAINER etc) */
-  reagentFlags: number = ReagentFlag.None;
-  reagents!: Reagents;
-
-  override initialize() {
-    super.initialize();
-    this.reagents = new Reagents(this.volume, this, this.reagentFlags);
-    this.addInitialReagents();
-    this.updateIcon();
-  }
-
-  /** add_initial_reagents() */
-  protected addInitialReagents(): void {
-    if (this.listReagents) this.reagents.addMany(this.listReagents);
-  }
-
-  onReagentChange() {
-    this.updateIcon();
-  }
-
-  /** ctrl-click / context verb: change the transfer amount */
-  contextVerbs() {
-    return this.possibleTransferAmounts.length > 1 ? [{ name: "transfer", label: "Set Transfer Amount" }] : [];
-  }
-  runContextVerb(user: Mob, name: string) {
-    if (name !== "transfer" || !user.holds(this)) return;
-    const list = this.possibleTransferAmounts;
-    const i = list.indexOf(this.amountPerTransferFromThis);
-    this.amountPerTransferFromThis = list[(i + 1) % list.length];
-    user.toChat(`<span class='notice'>${escapeHtml(this.name)}'s transfer amount is now ${this.amountPerTransferFromThis} units.</span>`);
-  }
-
-  /** splash on someone (harm intent) */
-  splash(target: Atom, user: Mob) {
-    if (!this.reagents.total) return;
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} splashes the contents of ${escapeHtml(this.name)} onto ${escapeHtml(target.name)}!</span>`);
-    logChem(user, target, "splashed", this.reagents);
-    this.reagents.reaction(target, ReagentMethod.Touch);
-    const t = target.getTurf();
-    if (t) this.reagents.reaction(t, ReagentMethod.Touch);
-    this.reagents.clear();
-  }
-
-  override exAct(severity: number) {
-    if (severity <= 2) this.qdel();
-  }
-}
-
-/** Beakers, bottles, buckets. Open containers you can pour */
-export class GlassContainer extends ReagentContainer {
-  override type = "/obj/item/reagent_containers/glass";
-  override volume = 50;
-  override spillable = true;
-
-  override buildOverlays(): Overlay[] {
-    if (!this.reagents?.total) return [];
-    const pct = (this.reagents.total / this.volume) * 100;
-    const level = pct < 10 ? 1 : pct < 25 ? 10 : pct < 50 ? 25 : pct < 75 ? 50 : pct < 80 ? 75 : pct < 90 ? 80 : 100;
-    const base = this.iconState.replace(/\d+$/, "") || "beaker";
-    return [{ icon: "icons/obj/reagentfillings", state: `${base}${level}`, color: this.reagents.mixColor(), layer: -0.1 }];
-  }
-
-  override async attack(target: Mob, user: Mob) {
-    if (!(target instanceof Carbon)) return;
-    if (user.intent === Intent.Harm && this.spillable) {
-      this.splash(target, user);
-      return;
-    }
-    if (!this.reagents.total) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
-      return;
-    }
-    // Feed it to them
-    if (target !== user) {
-      target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to feed ${escapeHtml(target.name)} something from ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doMob(target))) return;
-    }
-    target.visibleMessage(`<span class='notice'>${escapeHtml(target === user ? target.name : user.name)} ${target === user ? "swallows a gulp of" : "feeds something to " + escapeHtml(target.name) + " from"} ${escapeHtml(this.name)}.</span>`);
-    logChem(user, target, "fed", this.reagents);
-    this.reagents.transferTo(target.reagents, 5, 1, true, false, ReagentMethod.Ingest);
-    this.playSound("sound/items/drink.ogg", 30, true);
-  }
-
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity) return;
-    const other = (target as any).reagents as Reagents | undefined;
-    // Filling from a dispenser/tank
-    if (target.isType("/obj/structure/reagent_dispensers") && other) {
-      if (!other.total) {
-        user.toChat(`<span class='warning'>${escapeHtml(target.name)} is empty!</span>`);
-        return;
-      }
-      const n = other.transferTo(this.reagents, this.amountPerTransferFromThis);
-      user.toChat(`<span class='notice'>You fill ${escapeHtml(this.name)} with ${n.toFixed(0)} unit${n === 1 ? "" : "s"} of the contents of ${escapeHtml(target.name)}.</span>`);
-      return;
-    }
-    // Pouring into another open container
-    if (other && target.isRefillable()) {
-      if (!this.reagents.total) {
-        user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
-        return;
-      }
-      if (other.free <= 0) {
-        user.toChat(`<span class='notice'>${escapeHtml(target.name)} is full.</span>`);
-        return;
-      }
-      const n = this.reagents.transferTo(other, this.amountPerTransferFromThis);
-      user.toChat(`<span class='notice'>You transfer ${n.toFixed(0)} unit${n === 1 ? "" : "s"} of the solution to ${escapeHtml(target.name)}.</span>`);
-      return;
-    }
-    if (target.isTurf() && user.intent === Intent.Harm && this.reagents.total && this.spillable) {
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} splashes the contents of ${escapeHtml(this.name)} onto ${escapeHtml(target.name)}.</span>`);
-      this.reagents.reaction(target, ReagentMethod.Touch);
-      this.reagents.clear();
-    }
-  }
-
-  override attackBy(item: Item, user: Mob) {
-    // Heating with a lighter/welder like the original
-    if (item.heat > 0 && this.reagents.total) {
-      this.reagents.heat(item.heat / 50);
-      user.toChat(`<span class='notice'>You heat ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
-      return true;
-    }
-    return false;
-  }
-}
-
-export class Syringe extends ReagentContainer {
-  override type = "/obj/item/reagent_containers/syringe";
-  /** 0 = draw, 1 = inject */
-  mode = 0;
-  busy = false;
-  override updateIconState() {
-    const rounded = Math.min(15, Math.round((this.reagents?.total ?? 0) / 5) * 5);
-    this.iconState = String(rounded);
-    this.itemState = `syringe_${rounded}`;
-  }
-  override buildOverlays(): Overlay[] {
-    const o: Overlay[] = [];
-    if (this.reagents?.total) o.push({ icon: "icons/obj/reagentfillings", state: `syringe${Math.min(15, Math.round(this.reagents.total / 5) * 5) || 1}`, color: this.reagents.mixColor(), layer: -0.1 });
-    o.push({ icon: this.icon, state: this.mode ? "inject" : "draw", layer: 0.1 });
-    return o;
-  }
-  override attackSelf(user: Mob) {
-    this.mode = this.mode ? 0 : 1;
-    user.toChat(`<span class='notice'>You switch the syringe to ${this.mode ? "inject" : "draw"}.</span>`);
-    this.updateIcon();
-  }
-  override attack() {
-    // Syringes do everything through afterattack, the original skipped the whack too
-  }
-  override preAttack(target: Atom, user: Mob) {
-    void this.useOn(target, user);
-    return true;
-  }
-  async useOn(target: Atom, user: Mob) {
-    if (this.busy || !user.adjacent(target)) return;
-    const other = (target as any).reagents as Reagents | undefined;
-    if (this.mode === 0) {
-      if (this.reagents.free <= 0) {
-        user.toChat("<span class='notice'>The syringe is full.</span>");
-        return;
-      }
-      if (target instanceof Carbon) {
-        // Drawing blood
-        if (target !== user) {
-          target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to take a blood sample from ${escapeHtml(target.name)}!</span>`);
-          this.busy = true;
-          const ok = await user.doMob(target, 30, { extraChecks: () => target.canInject(user, true) });
-          this.busy = false;
-          if (!ok) return;
-        }
-        if (target instanceof Human && target.bloodVolume > 0) {
-          const n = Math.min(this.reagents.free, this.amountPerTransferFromThis);
-          target.bloodVolume -= n;
-          // Who it came from, so a replica pod can grow them back (the original's mind, ckey and cloneable data)
-          const data: Record<string, unknown> = { donor: target.realName, dna: target.dnaUE, bloodType: (target as Human).bloodType, ckey: target.ckey ?? (target as Human).lastMind?.key ?? null, gender: target.gender, cloneable: !(target as Human & { suiciding?: boolean }).suiciding, features: { ...((target as Human & { features?: object }).features ?? {}) }, factions: [...(target as Human).faction], quirks: [...((target as Human & { quirks?: string[] }).quirks ?? [])] };
-          // get_blood_data(): copies of their diseases and their antibodies (disease/virology.ts)
-          world.events.emit("bloodData", target, data);
-          this.reagents.add("/datum/reagent/blood", n, data);
-          user.toChat(`<span class='notice'>You take a blood sample from ${escapeHtml(target.name)}.</span>`);
-        }
-        return;
-      }
-      if (!other?.total) {
-        user.toChat(`<span class='warning'>${escapeHtml(target.name)} is empty!</span>`);
-        return;
-      }
-      const n = other.transferTo(this.reagents, this.amountPerTransferFromThis);
-      user.toChat(`<span class='notice'>You fill the syringe with ${n.toFixed(0)} units of the solution.</span>`);
-      if (this.reagents.free <= 0) this.mode = 1;
-      this.updateIcon();
-      return;
-    }
-    if (!this.reagents.total) {
-      user.toChat("<span class='notice'>The syringe is empty.</span>");
-      this.mode = 0;
-      this.updateIcon();
-      return;
-    }
-    if (target instanceof Carbon) {
-      if (target !== user) {
-        target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to inject ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is trying to inject you!</span>`, undefined, target);
-        this.busy = true;
-        const ok = await user.doMob(target, 30, { extraChecks: () => target.canInject(user, true) });
-        this.busy = false;
-        if (!ok) return;
-        target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} injects ${escapeHtml(target.name)} with the syringe!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} injects you with the syringe!</span>`, undefined, target);
-      }
-      logChem(user, target, "injected (syringe)", this.reagents);
-      this.reagents.transferTo(target.reagents, this.amountPerTransferFromThis, 1, true, false, ReagentMethod.Inject);
-    } else if (other) {
-      const n = this.reagents.transferTo(other, this.amountPerTransferFromThis);
-      user.toChat(`<span class='notice'>You inject ${n.toFixed(0)} units of the solution. The syringe now contains ${this.reagents.total.toFixed(0)} units.</span>`);
-    }
-    if (!this.reagents.total) this.mode = 0;
-    this.updateIcon();
-  }
-}
-
-/** Hyposprays and medipens: instant injection */
-export class Hypospray extends ReagentContainer {
-  override type = "/obj/item/reagent_containers/hypospray";
-  ignoreFlags = 0;
-  override attack(target: Mob, user: Mob) {
-    if (!(target instanceof Carbon)) return;
-    if (!this.reagents.total) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
-      return;
-    }
-    target.toChat("<span class='warning'>You feel a tiny prick!</span>");
-    user.toChat(`<span class='notice'>You inject ${escapeHtml(target.name)} with ${escapeHtml(this.name)}.</span>`);
-    logChem(user, target, "injected (hypo)", this.reagents);
-    this.reagents.reaction(target, ReagentMethod.Inject, Math.min(1, this.amountPerTransferFromThis / Math.max(1, this.reagents.total)));
-    this.reagents.transferTo(target.reagents, this.amountPerTransferFromThis, 1);
-    if (this.isType("/obj/item/reagent_containers/hypospray/medipen")) {
-      this.iconState = `${this.iconState.replace(/0$/, "")}0`;
-      this.updateIcon();
-    }
-  }
-}
-
-/** Pills (swallowed) and patches (stuck on, touch method) */
-export class Pill extends ReagentContainer {
-  override type = "/obj/item/reagent_containers/pill";
-  apply = ReagentMethod.Ingest;
-  override possibleTransferAmounts: number[] = [];
-  override async attack(target: Mob, user: Mob) {
-    if (!(target instanceof Carbon)) return;
-    const patch = this.isType("/obj/item/reagent_containers/pill/patch");
-    if (target !== user) {
-      target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} attempts to ${patch ? "apply" : "force"} ${escapeHtml(this.name)} ${patch ? "on" : "down"} ${escapeHtml(target.name)}'s ${patch ? "body" : "throat"}.</span>`);
-      if (!(await user.doMob(target))) return;
-    }
-    target.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${patch ? "applies" : target === user ? "swallows" : "forces"} ${escapeHtml(this.name)}${target === user ? "" : ` ${patch ? "on" : "down"} ${escapeHtml(target.name)}`}.</span>`);
-    logChem(user, target, patch ? "patched" : "fed pill", this.reagents);
-    this.reagents.transferTo(target.reagents, this.reagents.total, 1, true, false, patch ? ReagentMethod.Patch : ReagentMethod.Ingest);
-    this.qdel();
-  }
-}
-
-export class Spray extends ReagentContainer {
-  override type = "/obj/item/reagent_containers/spray";
-  sprayRange = 3;
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if ((target as any).isType?.("/obj/structure/reagent_dispensers") && proximity) {
-      const n = (target as any).reagents?.transferTo(this.reagents, 50) ?? 0;
-      user.toChat(`<span class='notice'>You fill ${escapeHtml(this.name)} with ${n.toFixed(0)} units.</span>`);
-      return;
-    }
-    if (!this.reagents.total) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
-      return;
-    }
-    const t = target.getTurf();
-    const from = user.getTurf();
-    if (!t || !from) return;
-    user.changeNextMove(8);
-    this.playSound("sound/effects/spray2.ogg", 50, true, -6);
-    log(LogCategory.Attack, `${user.ckey} sprayed ${this.name} (${this.reagents.describe()}) at ${t.x},${t.y}`);
-    const part = this.reagents.copy();
-    part.removeAll(Math.max(0, part.total - this.amountPerTransferFromThis));
-    this.reagents.removeAll(this.amountPerTransferFromThis);
-    // Walk toward the target touching everything on the way
-    let cur = from;
-    for (let i = 0; i < this.sprayRange; i++) {
-      const dx = Math.sign(t.x - cur.x), dy = Math.sign(t.y - cur.y);
-      const next = world.turfAt(cur.x + dx, cur.y + dy, cur.z);
-      if (!next || next.density) break;
-      cur = next;
-      part.reaction(cur, ReagentMethod.Vapor);
-      for (const c of [...cur.contents]) if (c instanceof Living || c.isType("/obj")) part.reaction(c, ReagentMethod.Vapor);
-      if (cur === t) break;
-    }
-  }
-}
-
 // ---- food ----
 export class Food extends ReagentContainer {
   override type = "/obj/item/reagent_containers/food";
+  onReagentChange() {
+    this.updateIcon();
+  }
   foodtype = 0;
   tastes: Record<string, number> | null = null;
   override possibleTransferAmounts: number[] = [];
@@ -550,12 +253,6 @@ export class Drink extends Food {
   }
 }
 
-registerType("/obj/item/reagent_containers", ReagentContainer);
-registerType("/obj/item/reagent_containers/glass", GlassContainer);
-registerType("/obj/item/reagent_containers/syringe", Syringe);
-registerType("/obj/item/reagent_containers/hypospray", Hypospray);
-registerType("/obj/item/reagent_containers/pill", Pill);
-registerType("/obj/item/reagent_containers/spray", Spray);
 registerType("/obj/item/reagent_containers/food", Food);
 /** meat.dm's goliath slab: lava cooks it */
 class GoliathSlab extends Snack {

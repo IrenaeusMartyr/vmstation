@@ -7,7 +7,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { GlassContainer } from "../reagents/containers";
+import { Bottle } from "../reagents/containers";
 import { rand } from "../util";
 
 /** scythe/pre_attack(): swinging at kudzu cuts the vines in a five-way fan in front of you */
@@ -40,7 +40,7 @@ function turnDir(dir: number, angle: number) {
 }
 
 /** Nutrient and killer bottles land at a random offset */
-export class NutrientBottle extends GlassContainer {
+export class NutrientBottle extends Bottle {
   override type = "/obj/item/reagent_containers/glass/bottle/nutrient";
   override initialize() {
     super.initialize();

@@ -3,6 +3,7 @@
 // monkey screeches, recruits its friends, grabs the best weapon it can find, disarms or mauls its attacker,
 // and runs away when it's badly hurt. Aggressive monkeys (jungle fever) go after everyone
 import { BulletAct } from "../../engine/atom";
+import { Trait } from "../../engine/traits";
 import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -48,7 +49,8 @@ export class Monkey extends Carbon {
     return true;
   }
   override getBloodId(): string | null {
-    return "/datum/reagent/blood";
+    if (!this.hasTrait(Trait.Husk)) return "/datum/reagent/blood";
+    return null;
   }
 
   /** help_shake_act(): a human gives a dying monkey CPR rather than a shake */

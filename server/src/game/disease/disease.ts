@@ -13,7 +13,7 @@ import { registerType } from "../../engine/registry";
 import { defineType, resolvedVars, typeExists, define } from "../../engine/typetree";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { GlassContainer } from "../reagents/containers";
+import { ReagentContainer } from "../reagents/reagent_containers/reagent_container";
 import { PACK_EXTRAS } from "../cargo/packs";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand } from "../util";
@@ -1514,19 +1514,13 @@ defineDisease({
 });
 
 
-/** Culture bottles: blood carrying a new disease of their spawned_disease type */
-export class VirusBottle extends GlassContainer {
-  override type = "/obj/item/reagent_containers/glass/bottle";
-  spawnedDisease: string | null = null;
-  override initialize() {
-    super.initialize();
-    const sd = pathOf(this.spawnedDisease);
-    if (!sd) return;
-    const id = sd.replace("/datum/disease/", "");
-    const virus = DEFS.has(id) ? diseaseById(id) : makeDisease(sd);
-    if (virus) this.reagents.add("/datum/reagent/blood", 20, { viruses: [virus] });
-  }
-}
+// new spawned_disease() for a reagent container's culture
+ReagentContainer.makeDisease = (path) => {
+  const sd = pathOf(path);
+  if (!sd) return null;
+  const id = sd.replace("/datum/disease/", "");
+  return DEFS.has(id) ? diseaseById(id) : makeDisease(sd);
+};
 
 //todo: remove this garbage and clean up corona virus
 const CHINA_VIRUS = "/obj/item/reagent_containers/glass/bottle/ancient_coronavirus";
@@ -1537,4 +1531,3 @@ defineType(CHINA_VIRUS, "/obj/item/reagent_containers/glass/bottle", {
 });
 PACK_EXTRAS["/datum/supply_pack/medical/virus"] = [CHINA_VIRUS];
 
-registerType("/obj/item/reagent_containers/glass/bottle", VirusBottle);

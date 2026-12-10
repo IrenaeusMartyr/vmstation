@@ -7,6 +7,7 @@
 // linked by a small item someone has handled, lets you hurt, steer and speak through them. The warp whistle whisks
 // you off to somewhere safe on the station. The cursed heart has to be pumped by hand; the wizard's version heals you
 import { world } from "../../engine/world";
+import { BLOOD_VOLUME_MAXIMUM } from "../reagents/blood_types";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -27,8 +28,6 @@ import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
 import { addClientColour, removeClientColour } from "../client_colour";
 
-/** BLOOD_VOLUME_MAXIMUM */
-const BLOOD_VOLUME_MAXIMUM = 2000;
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);

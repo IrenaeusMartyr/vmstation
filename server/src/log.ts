@@ -51,6 +51,17 @@ export function log(category: LogCategory, msg: string) {
   for (const l of listeners) l(line);
 }
 
+/** key_name() as the logs write it: ckey/name, or the name alone for those without a player */
+function keyName(a: { name: string; ckey?: string | null } | null): string {
+  if (!a) return "*null*";
+  return a.ckey ? `${a.ckey}/${a.name}` : a.name;
+}
+/** log_combat(): "[user] [what_done] [target] with [object] [addition]" in the attack log */
+export function logCombat(user: { name: string; ckey?: string | null } | null, target: { name: string; ckey?: string | null } | null, whatDone: string, object: { name: string } | string | null = null, addition: string | null = null) {
+  const obj = object ? ` with ${typeof object === "string" ? object : object.name}` : "";
+  log(LogCategory.Attack, `${keyName(user)} ${whatDone} ${keyName(target)}${obj}${addition ? ` ${addition}` : ""}`);
+}
+
 /** The last few thousand log lines kept in memory for the admin log viewer */
 export const recent: { time: number; category: string; msg: string }[] = [];
 

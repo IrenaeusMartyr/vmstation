@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, resolvedVars, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { BorgNotify, Cyborg } from "../mobs/silicon";
@@ -16,6 +16,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { registerUI } from "../ui";
 import { pick } from "../util";
+import { BorgHypo } from "../reagents/reagent_containers/borghydro";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | undefined)?.$type) ?? null;
@@ -267,33 +268,32 @@ export class SelfRepair extends BorgUpgrade {
 }
 
 const EXPANDED_HYPO = ["/datum/reagent/medicine/mannitol", "/datum/reagent/medicine/oculine", "/datum/reagent/medicine/inacusiate", "/datum/reagent/medicine/mutadone", "/datum/reagent/medicine/haloperidol", "/datum/reagent/medicine/oxandrolone", "/datum/reagent/medicine/sal_acid", "/datum/reagent/medicine/rezadone", "/datum/reagent/medicine/pen_acid"];
-type BorgHypo = Item & { reagentIds?: string[]; bypassProtection?: boolean; acceptsReagentUpgrades?: boolean };
 export class HyposprayUpgrade extends BorgUpgrade {
   override type = "/obj/item/borg/upgrade/hypospray";
   extra() {
     return this.isType("/obj/item/borg/upgrade/hypospray/expanded") ? EXPANDED_HYPO : [];
   }
   hypos(r: Cyborg) {
-    return r.moduleItems.filter((i) => i.isType("/obj/item/reagent_containers/borghypo")) as BorgHypo[];
+    return r.moduleItems.filter((i): i is BorgHypo => i instanceof BorgHypo);
   }
   override apply(r: Cyborg) {
-    for (const h of this.hypos(r)) if (h.acceptsReagentUpgrades !== false) h.reagentIds = [...new Set([...(h.reagentIds ?? []), ...this.extra()])];
+    for (const H of this.hypos(r)) if (H.acceptsReagentUpgrades) for (const re of this.extra()) H.addReagent(re);
     return true;
   }
   override deactivate(r: Cyborg) {
-    for (const h of this.hypos(r)) h.reagentIds = (h.reagentIds ?? []).filter((x) => !this.extra().includes(x));
+    for (const H of this.hypos(r)) if (H.acceptsReagentUpgrades) for (const re of this.extra()) H.delReagent(re);
     return true;
   }
 }
 export class PiercingHypo extends BorgUpgrade {
   override type = "/obj/item/borg/upgrade/piercing_hypospray";
   override apply(r: Cyborg) {
-    const hypos = r.moduleItems.filter((i) => i.isType("/obj/item/reagent_containers/borghypo")) as BorgHypo[];
-    for (const h of hypos) h.bypassProtection = true;
+    const hypos = r.moduleItems.filter((i): i is BorgHypo => i instanceof BorgHypo);
+    for (const h of hypos) h.bypassProtection = 1;
     return hypos.length > 0;
   }
   override deactivate(r: Cyborg) {
-    for (const h of r.moduleItems.filter((i) => i.isType("/obj/item/reagent_containers/borghypo")) as BorgHypo[]) h.bypassProtection = false;
+    for (const h of r.moduleItems.filter((i): i is BorgHypo => i instanceof BorgHypo)) h.bypassProtection = Number(initial(h.type, "bypassProtection") ?? 0);
     return true;
   }
 }

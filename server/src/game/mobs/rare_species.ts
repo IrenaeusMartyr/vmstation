@@ -2,6 +2,7 @@
 // mushroompeople, snailpeople, angels, vampires, dullahans and synths. From species_types/android.dm, corporate.dm,
 // mushpeople.dm, snail.dm, angel.dm, vampire.dm, dullahan.dm and synths.dm, with the snailcrawl element.
 import type { Overlay } from "@vmstation/shared";
+import { BLOOD_VOLUME_MAXIMUM } from "../reagents/blood_types";
 import { MovementType, PASSTABLE } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { escapeHtml as e, HEAR_1, type Atom } from "../../engine/atom";
@@ -39,8 +40,6 @@ import { ShapeshiftHolder } from "../spells/wizard_spells2";
 const REAGENTS_METABOLISM = 0.4;
 /** BLOOD_VOLUME_SURVIVE */
 const BLOOD_VOLUME_SURVIVE = 122;
-/** BLOOD_VOLUME_MAXIMUM */
-const BLOOD_VOLUME_MAXIMUM = 2000;
 /** VAMP_DRAIN_AMOUNT */
 const VAMP_DRAIN_AMOUNT = 50;
 /** MOVESPEED_ID_SNAIL_CRAWL */

@@ -90,7 +90,10 @@ test("playable species, the dwarf portal and replica pods", async () => {
   botanist.doMob = async () => true;
   dwarf.forceMove(at(2));
   syringe.mode = 0;
-  await syringe.useOn(dwarf, botanist);
+  // the fake client skipped Login(), which gives a mob with a key its mind
+  const { mindInitialize } = await import("../src/game/mind");
+  mindInitialize(dwarf);
+  await syringe.afterAttack(dwarf, botanist, true);
   const blood = syringe.reagents.get("/datum/reagent/blood");
   assert.ok(blood && blood.data.ckey === "deadguy", "a sample with the donor in it");
   dwarf.death();
@@ -99,7 +102,7 @@ test("playable species, the dwarf portal and replica pods", async () => {
   const seeds = world.spawn<any>("/obj/item/seeds/replicapod", at(3));
   assert.ok(seeds instanceof ReplicaPodSeed);
   syringe.mode = 1;
-  await syringe.useOn(seeds, botanist);
+  await syringe.afterAttack(seeds, botanist, true);
   assert.ok(seeds.containsSample, "the seeds took the blood");
   const tray = world.spawn<any>("/obj/machinery/hydroponics/constructable", at(3));
   tray.myseed = seeds;

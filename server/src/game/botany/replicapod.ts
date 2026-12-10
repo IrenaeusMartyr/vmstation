@@ -18,13 +18,15 @@ import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
 import { Seed } from "./seeds";
 import { addQuirk } from "../quirks";
+import type { BloodData } from "../reagents/blood_types";
 
-type BloodData = { donor?: string; ckey?: string | null; gender?: Human["gender"]; bloodType?: string; cloneable?: boolean; features?: Record<string, unknown>; factions?: string[]; quirks?: string[] };
 
 export class ReplicaPodSeed extends Seed {
   override type = "/obj/item/seeds/replicapod";
   reagents!: Reagents;
   volume = 5;
+  /** the donor's mind */
+  mind: unknown = null;
   ckey: string | null = null;
   realName: string | null = null;
   bloodGender: Human["gender"] | null = null;
@@ -45,10 +47,11 @@ export class ReplicaPodSeed extends Seed {
     const B = this.reagents.get("/datum/reagent/blood");
     if (added && B) {
       const d = (B.data ?? {}) as BloodData;
-      if (d.ckey && d.cloneable !== false) {
+      if (d.mind && d.cloneable) {
+        this.mind = d.mind;
         this.ckey = d.ckey ?? null;
-        this.realName = d.donor ?? null;
-        this.bloodGender = d.gender ?? null;
+        this.realName = d.realName ?? null;
+        this.bloodGender = (d.gender ?? null) as Human["gender"] | null;
         this.bloodType = d.bloodType ?? null;
         this.features = d.features ?? null;
         this.factions = d.factions ?? null;
@@ -59,11 +62,11 @@ export class ReplicaPodSeed extends Seed {
       } else this.visibleMessage(`<span class='warning'>The ${e(this.name)} rejects the sample!</span>`);
     }
     if (!this.reagents.has("/datum/reagent/blood")) {
+      this.mind = null;
       this.ckey = this.realName = this.bloodType = null;
       this.bloodGender = null;
       this.features = null;
       this.factions = null;
-      this.quirks = null;
       this.containsSample = false;
     }
   }

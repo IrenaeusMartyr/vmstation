@@ -833,9 +833,9 @@ export class ImplantCase extends Item {
 /** /obj/item/implantcase/chem: a syringe fills the implant inside */
 export class ChemImplantCase extends ImplantCase {
   override type = "/obj/item/implantcase/chem";
-  override attackBy(W: Item, user: Mob) {
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
     if (W.isType("/obj/item/reagent_containers/syringe") && this.imp) {
-      void (W as Item & { useOn(target: Atom, user: Mob): Promise<void> }).useOn(this.imp, user);
+      void W.afterAttack(this.imp, user, true, params);
       return true;
     }
     return super.attackBy(W, user);

@@ -456,7 +456,7 @@ registerSuicideAct("/obj/item/reagent_containers/spray/cleaner", async (I, user)
     // Not empty
     if (S.reagents.total >= S.amountPerTransferFromThis) {
       suicideMessage(user, `${e(user.name)} pulls the trigger!`);
-      S.afterAttack(user, user, true);
+      S.spray(user, user);
       return Brute;
     }
     suicideMessage(user, `${e(user.name)} pulls the trigger...but ${theName(e(I.name))} is empty!`);

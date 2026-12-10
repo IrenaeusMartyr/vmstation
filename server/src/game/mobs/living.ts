@@ -1,5 +1,7 @@
 // /mob/living - mobs that can get hurt, which is most of them.
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
+import { ReagentMethod } from "../reagents/reagent";
+import { getSafeBlood, BLOOD_VOLUME_BAD, BLOOD_VOLUME_MAXIMUM, type BloodData } from "../reagents/blood_types";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
@@ -1329,6 +1331,42 @@ export class Living extends Mob {
   /** get_blood_id(): the reagent this mob bleeds, if any */
   getBloodId(): string | null {
     return null;
+  }
+  /** get_blood_data(): what a sample of this mob's blood carries (only carbons' says anything) */
+  getBloodData(_bloodId: string): BloodData | null {
+    return null;
+  }
+  /**
+   * transfer_blood_to(): draw blood into something with reagents. A carbon that bleeds the same takes it straight
+   * into its veins (catching its viruses, poisoned by the wrong type)
+   */
+  transferBloodTo(AM: Atom, amount: number, forced = false): boolean {
+    const self = this as Living & { bloodVolume?: number };
+    const R = (AM as Atom & { reagents?: { add(type: string, amount: number, data?: Record<string, unknown> | null, reagtemp?: number): number } | null }).reagents;
+    if (!self.bloodVolume || !R) return false;
+    if (self.bloodVolume < BLOOD_VOLUME_BAD && !forced) return false;
+    if (self.bloodVolume < amount) amount = self.bloodVolume;
+    const bloodId = this.getBloodId();
+    if (!bloodId) return false;
+    self.bloodVolume -= amount;
+    const bloodData = this.getBloodData(bloodId);
+    if (AM.isType("/mob/living/carbon")) {
+      const C = AM as Living & { bloodVolume: number; bloodType?: string; reagents: { add(type: string, amount: number): number } };
+      // both mobs have the same blood substance
+      if (bloodId === C.getBloodId()) {
+        if (bloodId === "/datum/reagent/blood") {
+          if (bloodData?.viruses?.length) world.events.emit("bloodViruses", C, ReagentMethod.Inject, bloodData.viruses);
+          if (!getSafeBlood(C.bloodType).includes(bloodData?.bloodType ?? "")) {
+            C.reagents.add("/datum/reagent/toxin", amount * 0.5);
+            return true;
+          }
+        }
+        C.bloodVolume = Math.min(C.bloodVolume + Math.round(amount * 10) / 10, BLOOD_VOLUME_MAXIMUM);
+        return true;
+      }
+    }
+    R.add(bloodId, amount, bloodData as Record<string, unknown> | null, this.bodytemperature);
+    return true;
   }
   /** can_hear(): carbons need working ears (medical/organs.ts) */
   canHear(): boolean {

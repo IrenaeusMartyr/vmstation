@@ -6,6 +6,7 @@ import type { Player } from "../net/player";
 import { registerUI } from "./ui";
 import type { Atom } from "../engine/atom";
 import { showRadialMenu, type RadialChoice, type RadialOptions } from "./radial";
+import { Obj } from "../engine/obj";
 
 /** Who is asked: a mob's player, or a player still in the lobby (the original's new_player mob) */
 type Asked = Mob | Player;
@@ -54,6 +55,8 @@ export const prompts = {
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
 };
+
+Obj.chooseSkin = (M, title, options) => prompts.choose(M, title, options);
 
 registerUI("inputprompt", (p, _action, params) => {
   const asked = p.mob && pendingChoices.has(p.mob) ? p.mob : p;

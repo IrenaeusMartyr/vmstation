@@ -45,7 +45,7 @@ test("special chemical reactions", async () => {
     B.reagents.add("/datum/reagent/stable_plasma", 5);
     B.reagents.add("/datum/reagent/nitrogen", 5);
     assert.ok(B.reagents.has("/datum/reagent/cryostylane"), "cryostylane formed");
-    assert.equal(B.reagents.temperature, 20, "and cooled the mix");
+    assert.equal(B.reagents.chemTemp, 20, "and cooled the mix");
     B.qdel();
   }
 

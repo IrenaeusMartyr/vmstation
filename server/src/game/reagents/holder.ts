@@ -9,7 +9,8 @@ import type { Turf } from "../../engine/turf";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import { log, LogCategory } from "../../log";
+import { log, logCombat, LogCategory } from "../../log";
+import type { Mob } from "../../engine/mob";
 import { englishList, rand } from "../util";
 import { Reagent, ReagentMethod, createReagent, buildDerivedReagents, type ReagentMob } from "./reagent";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -155,6 +156,8 @@ export class Reagents {
   /** The reagents the owner is addicted to */
   addictionList: Reagent[] = [];
 
+  /** add_hiddenprint(), set by game/forensics.ts */
+  static addHiddenprint: (A: Atom, M: Mob) => void = () => {};
   /** create_reagents(max_vol, flags) */
   constructor(maxVolume: number, owner: Atom | null = null, flags: number = ReagentFlag.None) {
     this.maxVolume = maxVolume;
@@ -171,6 +174,11 @@ export class Reagents {
 
   get free(): number {
     return Math.max(0, this.maxVolume - this.total);
+  }
+
+  /** holder_full() */
+  holderFull(): boolean {
+    return this.total >= this.maxVolume;
   }
 
   /** get_reagent(): the reagent of exactly this type */
@@ -386,10 +394,15 @@ export class Reagents {
    * trans_to(): move some of everything, in proportion, into another holder. With a method, each reagent also
    * reacts with the target as it goes in. Returns how much moved
    */
-  transferTo(target: Reagents, amount = 1, multiplier = 1, preserveData = true, noReact = false, method: ReagentMethod | null = null, showMessage = true, removeBlacklisted = false): number {
+  transferTo(target: Reagents, amount = 1, multiplier = 1, preserveData = true, noReact = false, method: ReagentMethod | null = null, showMessage = true, removeBlacklisted = false, transferedBy: Mob | null = null): number {
     const total = this.total;
     if (!total || amount < 0) return 0;
     const targetAtom = target.owner;
+    if (transferedBy && targetAtom) {
+      // log prints so admins can figure out who touched it last
+      Reagents.addHiddenprint(targetAtom, transferedBy);
+      logCombat(transferedBy, targetAtom, `transferred reagents (${this.logList()}) from ${this.owner?.name ?? "*null*"} to`);
+    }
     amount = Math.min(amount, total, target.maxVolume - target.total);
     const part = amount / total;
     for (const T of [...this.list]) {

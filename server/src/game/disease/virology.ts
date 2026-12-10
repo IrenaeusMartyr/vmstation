@@ -4,6 +4,7 @@
 // antibodies in a blood sample, names new strains, and prints culture and vaccine bottles. The diseases themselves
 // are in advance.ts and symptoms.ts.
 import { world } from "../../engine/world";
+import { getSafeBlood, BLOOD_VOLUME_MAXIMUM } from "../reagents/blood_types";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -40,42 +41,32 @@ export function getDiseaseName(id: string): string {
   return A?.name ? A.name : "Unknown";
 }
 
-/** get_safe_blood(): the blood types each blood type can safely receive */
-const SAFE_BLOOD: Record<string, string[]> = {
-  "O-": ["O-"],
-  "O+": ["O-", "O+"],
-  "A-": ["O-", "A-"],
-  "A+": ["O-", "O+", "A-", "A+"],
-  "B-": ["O-", "B-"],
-  "B+": ["O-", "O+", "B-", "B+"],
-  "AB-": ["O-", "A-", "B-", "AB-"],
-  "AB+": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
-};
-/** BLOOD_VOLUME_MAXIMUM */
-const BLOOD_VOLUME_MAXIMUM = 2000;
 
 /** A carbon that can take a transfusion */
 interface Transfusable extends ReagentMob {
-  bloodType: string;
+  bloodType?: string;
   bloodVolume: number;
+  getBloodId(): string | null;
+  /** DRINKSBLOOD in its species' traits */
+  drinksBlood?(): boolean;
 }
 
 /** /datum/reagent/blood: carries its donor's viruses, and tops up or poisons whoever it is put into */
 export class BloodReagent extends Reagent {
   override type = "/datum/reagent/blood";
 
-  override reactionMob(L: ReagentMob, method = ReagentMethod.Touch, reacVolume = 0, showMessage = true, touchProtection = 0): boolean {
+  /** reaction_mob(): the viruses in it, and blood put in someone who bleeds blood (or drinks it) tops them up or poisons them by its type. It doesn't go on to the base reaction: blood vapour isn't absorbed */
+  override reactionMob(L: ReagentMob, method = ReagentMethod.Touch, reacVolume = 0): boolean {
     const viruses = this.data?.viruses as unknown[] | undefined;
     if (viruses?.length) world.events.emit("bloodViruses", L, method, viruses);
-    if (method === ReagentMethod.Inject && L.isType("/mob/living/carbon/human")) {
+    if (L.isType("/mob/living/carbon")) {
       const C = L as Transfusable;
-      const bloodType = this.data?.bloodType;
-      // Universal blood suits everyone
-      const safe = typeof bloodType === "string" && (bloodType === "U" || (SAFE_BLOOD[C.bloodType] ?? [C.bloodType]).includes(bloodType));
-      if (!safe) C.reagents?.add("/datum/reagent/toxin", reacVolume * 0.5);
-      else C.bloodVolume = Math.min(C.bloodVolume + Math.round(reacVolume * 10) / 10, BLOOD_VOLUME_MAXIMUM);
+      if (C.getBloodId() === "/datum/reagent/blood" && (method === ReagentMethod.Inject || (method === ReagentMethod.Ingest && C.drinksBlood?.()))) {
+        if (!this.data || !getSafeBlood(C.bloodType).includes(this.data.bloodType as string)) C.reagents?.add("/datum/reagent/toxin", reacVolume * 0.5);
+        else C.bloodVolume = Math.min(C.bloodVolume + Math.round(reacVolume * 10) / 10, BLOOD_VOLUME_MAXIMUM);
+      }
     }
-    return super.reactionMob(L, method, reacVolume, showMessage, touchProtection);
+    return true;
   }
 
   /** on_new() and SetViruses(): the blood gets its own copies of the viruses it is given */
@@ -95,7 +86,7 @@ export class BloodReagent extends Reagent {
     const data = this.data;
     if (!data || !mix) return;
     // A sample that does not match is no longer viable for pod cloning
-    if (data.dna !== mix.dna) data.cloneable = false;
+    if (data.bloodDNA !== mix.bloodDNA) data.cloneable = 0;
     if (!data.viruses && !mix.viruses) return;
     const mix1 = (Array.isArray(data.viruses) ? data.viruses : []).map(toDisease);
     const mix2 = (Array.isArray(mix.viruses) ? mix.viruses : []).map(toDisease);
@@ -337,7 +328,7 @@ export class Pandemic extends Computer implements UIHost {
         const B = this.blood();
         if (B) {
           data.hasBlood = true;
-          data.blood = { dna: (B.data?.dna as string) || "none", type: (B.data?.bloodType as string) || "none" };
+          data.blood = { dna: (B.data?.bloodDNA as string) || "none", type: (B.data?.bloodType as string) || "none" };
           data.viruses = this.virusesData(B);
           data.resistances = this.resistanceData(B);
         }

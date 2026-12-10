@@ -56,7 +56,7 @@ export class SlimeExtract extends Item {
     return l;
   }
   /** on_grind(): jelly only while it has uses left */
-  onGrind() {
+  override onGrind() {
     if (this.uses) (this.grindResults ??= {})["/datum/reagent/toxin/slimejelly"] = 20;
   }
   override attackBy(O: Item, user: Mob) {

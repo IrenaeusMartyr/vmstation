@@ -49,6 +49,10 @@ export const peek = (a: Atom) => DATA.get(a) ?? null;
 
 /** add_hiddenprint(): the admin trail, gloves or no gloves */
 export function addHiddenprint(a: Atom, who: Mob) {
+  addHiddenprintOn(a, who);
+}
+Reagents.addHiddenprint = (a, who) => addHiddenprintOn(a, who);
+function addHiddenprintOn(a: Atom, who: Mob) {
   const m = livingToucher(who);
   if (!m?.ckey) return;
   const d = forensics(a);
