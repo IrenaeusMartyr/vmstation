@@ -244,7 +244,7 @@ export class Drone extends SimpleAnimal {
   }
 
   /** mob_negates_gravity() */
-  mobNegatesGravity() {
+  override mobNegatesGravity() {
     return true;
   }
 

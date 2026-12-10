@@ -4,6 +4,7 @@
 // plasma shields them from EMPs, an analyzer gives them X-ray sight, and a proximity sensor makes them motion
 // sensitive, raising a Motion alarm for silicons when something moves near them. Cutting the wires toggles them, a
 // multitool knocks the focus off, and welding takes them back to their assembly.
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -28,7 +29,6 @@ export const CAMERA_UPGRADE_MOTION = 4;
 /** AI_CAMERA_LUMINOSITY */
 const AI_CAMERA_LUMINOSITY = 5;
 /** STAGE_FIVE */
-const STAGE_FIVE = 9;
 
 const e = escapeHtml;
 
@@ -218,9 +218,10 @@ export class Camera extends Machinery {
     user.electrocuteAct(10, this);
   }
 
-  singularityPull(_S: unknown, currentSize: number) {
+  override singularityPull(S: Atom, currentSize: number) {
     // Strong enough to pull anchored things: the camera is ripped off the wall
     if (this.status && currentSize >= STAGE_FIVE) this.toggleCam(null, false);
+    super.singularityPull(S, currentSize);
   }
 
   // ---- construction ----

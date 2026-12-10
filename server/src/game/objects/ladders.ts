@@ -1,12 +1,14 @@
 // ladders. Ported from objects/structures/ladders.dm. Plain ladders link to a ladder at the same spot on the level
 // above or below (multi-z maps), sturdy (unbreakable) ones link by id + height, which is what the away missions use for their caves
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { Structure } from "./structures";
+import { INDESTRUCTIBLE } from "../../engine/obj";
+import { capitalize, theName } from "../util";
 import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { registerUI } from "../ui";
@@ -15,6 +17,13 @@ const sturdy = new Set<Ladder>();
 
 export class Ladder extends Structure {
   override type = "/obj/structure/ladder";
+  /** singularity_pull(): torn to pieces, unless it's indestructible */
+  override singularityPull(_S: Atom, _currentSize: number) {
+    if (!(this.resistanceFlags & INDESTRUCTIBLE)) {
+      this.visibleMessage(`<span class='danger'>${escapeHtml(capitalize(theName(this.name)))} is torn to pieces by the gravitational pull!</span>`);
+      this.qdel();
+    }
+  }
   up: Ladder | null = null;
   down: Ladder | null = null;
   mapId: string | null = null;

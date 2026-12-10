@@ -475,33 +475,22 @@ export class Singularity extends Obj {
     if (this.currentSize !== this.allowedSize) this.expand();
     return true;
   }
+  /** eat(): everything in reach of its gravity is pulled toward it, and what's within its consume range eaten */
   eat() {
     const here = this.loc?.isTurf() ? (this.loc as Turf) : null;
     if (!here) return;
-    for (const t of world.turfsInRange(here, this.gravPull)) {
-      if (this.destroyed) return;
-      const d = dist(t, here);
-      if (d <= this.consumeRange) this.consume(t);
-      else this.pullTurf(t);
-      for (const thing of [...t.contents]) {
-        if (thing === this || this.destroyed) continue;
-        if (dist(thing, this) > this.consumeRange) this.pull(thing);
-        else this.consume(thing);
+    for (const T of world.turfsInRange(here, this.gravPull)) {
+      if (this.destroyed || !this.loc?.isTurf()) continue;
+      if (dist(T, this) > this.consumeRange) T.singularityPull(this, this.currentSize);
+      else this.consume(T);
+      // the turf may have been replaced under us
+      const now = world.turfAt(T.x, T.y, T.z);
+      for (const X of [...(now?.contents ?? [])]) {
+        if (!this.loc?.isTurf() || X === this || this.destroyed) continue;
+        if (dist(X, this) > this.consumeRange) X.singularityPull(this, this.currentSize);
+        else this.consume(X);
       }
     }
-  }
-  /** Original singularity_pull: loose stuff slides toward the hole */
-  pull(a: Atom) {
-    if (!(a instanceof Movable) || a.anchored || UNEATABLE.some((p) => a.isType(p))) return;
-    if (a instanceof Living && (a.hasTrait(Trait.NegatesGravity) || (a as Human).slots?.shoes?.isType("/obj/item/clothing/shoes/magboots"))) return;
-    if (a instanceof Human && this.currentSize >= STAGE.THREE) for (const i of [...a.held]) if (i && prob(30)) a.dropItem(i);
-    const dx = Math.sign(this.x - a.x), dy = Math.sign(this.y - a.y);
-    const dir = (dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0);
-    if (dir) a.step(dir);
-  }
-  pullTurf(t: Turf) {
-    // The big ones goodbye up the floor on the way in
-    if (this.currentSize >= STAGE.FIVE && t.isType("/turf/open/floor") && !t.isType("/turf/open/floor/plating") && prob(25)) t.changeTurf("/turf/open/floor/plating");
   }
   consume(a: Atom) {
     this.energy += this.singularityAct(a);
@@ -1238,8 +1227,6 @@ export class AcceleratedParticle extends Effect {
   override exAct() {
     this.qdel();
   }
-
-  singularityPull() {}
 
   toxmob(M: Living) {
     M.radAct(this.energy * 6);

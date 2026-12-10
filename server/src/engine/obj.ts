@@ -7,6 +7,7 @@ import type { Atom } from "./atom";
 import type { Mecha } from "../game/mecha/mecha";
 import { dirTo, type Overlay } from "@vmstation/shared";
 import { initial } from "./typetree";
+import { STAGE_FIVE } from "./singularity_stage";
 import { world } from "./world";
 import { CLICK_CD_MELEE, Intent } from "./mob";
 
@@ -76,8 +77,29 @@ export const SUCCESSFUL_UNFASTEN = 2;
 /** What a hulk shouts as it smashes something solid */
 export const HULK_SHOUTS = [";RAAAAAAAARGH!", ";HNNNNNNNNNGGGGGGH!", ";GWAAAAAAAARRRHHH!", "NNNNNNNNGGGGGGGGHH!", ";AAAAAAARRRGH!"];
 
+/** The objs whose singularity_pull() just returns: effects that aren't really there, the singularity's own
+ *  particles, the emitter beam (don't want the emitters to miss), and the immovable gates and arches */
+const SINGULARITY_PULL_IGNORED = [
+  "/obj/docking_port", "/obj/effect/abstract", "/obj/effect/accelerated_particle", "/obj/effect/beam", "/obj/effect/bump_teleporter",
+  "/obj/effect/chronos_cam", "/obj/effect/clockwork/city_of_cogs_rift", "/obj/effect/clockwork/general_marker", "/obj/effect/clockwork/judicial_marker",
+  "/obj/effect/clockwork/overlay", "/obj/effect/clockwork/servant_blocker", "/obj/effect/clockwork/spatial_gateway", "/obj/effect/countdown",
+  "/obj/effect/cross_action", "/obj/effect/dummy", "/obj/effect/ebeam", "/obj/effect/extraction_holder", "/obj/effect/forcefield", "/obj/effect/gateway",
+  "/obj/effect/hallucination", "/obj/effect/hotspot", "/obj/effect/immortality_talisman", "/obj/effect/immovablerod", "/obj/effect/landmark",
+  "/obj/effect/light_emitter", "/obj/effect/nettingportal", "/obj/effect/overlay", "/obj/effect/portal", "/obj/effect/proc_holder", "/obj/effect/projectile",
+  "/obj/effect/rend", "/obj/effect/snare", "/obj/effect/sound_emitter", "/obj/effect/step_trigger", "/obj/effect/temp_visual",
+  "/obj/item/projectile/beam/emitter", "/obj/structure/chrono_field", "/obj/structure/destructible/clockwork/massive", "/obj/structure/necropolis_arch",
+  "/obj/structure/necropolis_gate", "/obj/structure/opacity_blocker", "/obj/structure/stone_tile",
+];
+
 export class Obj extends Movable {
   override type = "/obj";
+
+  /** singularity_pull(): loose objs slide toward it, and from STAGE_FIVE anchored ones too */
+  override singularityPull(S: Atom, currentSize: number) {
+    if (SINGULARITY_PULL_IGNORED.some((p) => this.isType(p))) return;
+    super.singularityPull(S, currentSize);
+    if (!this.anchored || currentSize >= STAGE_FIVE) this.stepTowards(S);
+  }
 
   objFlags = CAN_BE_HIT;
   /** renamedByPlayer: a pen gave it its name */

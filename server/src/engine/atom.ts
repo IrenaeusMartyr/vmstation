@@ -275,6 +275,11 @@ export class Atom extends Datum {
   /** set true for named things like "Ian" so we don't say "a Ian" */
   properName = false;
 
+  /** singularity_pull(): COMSIG_ATOM_SING_PULL; what each kind of thing does about it is its own override */
+  singularityPull(S: Atom, currentSize: number): void {
+    world.events.emit("singularityPull", this, S, currentSize);
+  }
+
   /** COMSIG_ATOM_GET_EXAMINE_NAME from the blood decal: an item with blood on it (game/forensics.ts) */
   static bloodStained: (A: Atom) => boolean = () => false;
 

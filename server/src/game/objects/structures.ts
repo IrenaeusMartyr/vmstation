@@ -1,4 +1,5 @@
 // /obj/structure - furniture and fixtures. Tables, chairs, windows, grilles, lockers, signs...
+import { STAGE_FOUR, STAGE_FIVE } from "../../engine/singularity_stage";
 import { Fullscreen } from "../../engine/fullscreen";
 import { Trait } from "../../engine/traits";
 import type { Rcd } from "../items/rcd";
@@ -116,6 +117,10 @@ export class Structure extends Obj {
 
 export class Lattice extends Structure {
   override type = "/obj/structure/lattice";
+  /** singularity_pull(): torn apart from STAGE_FOUR, never pulled */
+  override singularityPull(_S: Atom, currentSize: number) {
+    if (currentSize >= STAGE_FOUR) this.deconstruct();
+  }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 2 };
     return false;
@@ -240,6 +245,10 @@ export class Grille extends Structure {
 
 /** windows. fulltile ones block everything, directional ones only block one edge */
 export class Window extends Structure implements Smoothable {
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FIVE) this.deconstruct(false);
+  }
   /** can_be_reached(): a directional window can't be reached past whatever stands on its other side */
   canBeReached(user: Mob | null) {
     if (!this.fulltile) {

@@ -1,6 +1,7 @@
 // Gas flow meters, ported from modules/atmospherics/machinery/other/meter.dm. A meter attaches to the pipe on its
 // layer (or, as a turf meter, to the floor) and shows its pressure on the dial; examining it gives the exact
 // reading, and the atmos loop meters broadcast their pressure to the monitoring consoles.
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
@@ -117,8 +118,9 @@ export class Meter extends Machinery {
     user.toChat(this.status());
     return true;
   }
-  singularityPull(_S: Atom, currentSize: number) {
-    if (currentSize >= 5) this.deconstruct();
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FIVE) this.deconstruct();
   }
 }
 

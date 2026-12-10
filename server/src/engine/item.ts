@@ -10,6 +10,7 @@ import { NODROP, NOBLUDGEON } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
 import { parentOf } from "./typetree";
+import { STAGE_FOUR } from "./singularity_stage";
 
 /** What check_shields() and hit_reaction() are told hit: MELEE_ATTACK, UNARMED_ATTACK, PROJECTILE_ATTACK,
  *  THROWN_PROJECTILE_ATTACK and LEAP_ATTACK */
@@ -424,6 +425,12 @@ export class Item extends Obj {
   /** mech_melee_attack(): items aren't worth a mech's punch */
   override mechMeleeAttack(_M: Mecha): unknown {
     return 0;
+  }
+
+  /** singularity_pull(): from STAGE_FOUR items are thrown at it */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FOUR) this.throwAt(S, 14, 3, null, false);
   }
 
   /** GetAccess(): an ordinary item opens nothing */

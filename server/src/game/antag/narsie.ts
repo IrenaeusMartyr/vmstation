@@ -183,7 +183,6 @@ export class Narsie extends Singularity {
   override consume(a: Atom) {
     if (a.isTurf()) narsieAct(a);
   }
-  override pullTurf() {}
   override move(force = 0) {
     if (!this.moveSelf) return false;
     let dir = force || pick(DIRS);

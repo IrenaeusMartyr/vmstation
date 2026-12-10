@@ -187,7 +187,6 @@ export class HalEffect extends Effect {
   visibleTo(m: Mob) {
     return m === this.victim || m instanceof Observer;
   }
-  singularityPull() {}
   /** Hallucinations go wherever they like, walls or not */
   override stepTowards(t: Atom): boolean {
     const next = this.getTurf()?.getStep(dirTo(this.x, this.y, t.x, t.y));

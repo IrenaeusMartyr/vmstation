@@ -6,6 +6,7 @@
 // each node's side that connects back on the same piping layer, then build_network() floods pipes into pipelines.
 // A pipeline is one gas mixture shared by all its pipes; components keep their own mixture per node and the
 // pipeline averages everything connected to it (reconcile_air) whenever something changed.
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import { CARDINALS, dirTo, turnAround, turnDir } from "@vmstation/shared";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -336,8 +337,9 @@ export class AtmosMachinery extends Machinery {
   }
 
   /** singularity_pull(): a big enough singularity rips pipes apart */
-  singularityPull(_S: Atom, currentSize: number) {
-    if (currentSize >= 5) this.deconstruct(false);
+  override singularityPull(S: Atom, currentSize: number) {
+    if (currentSize >= STAGE_FIVE) this.deconstruct(false);
+    super.singularityPull(S, currentSize);
   }
 
   canCrawlThrough() {

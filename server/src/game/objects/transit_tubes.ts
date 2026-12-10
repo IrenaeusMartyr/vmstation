@@ -3,6 +3,7 @@
 // it slides tile by tile through straights, curves, diagonals and junctions until the next station opens to let you
 // out. Termini turn the pod around. The pod carries its own air, so the trip through space is safe.
 // Unattached segments and pods can be rotated, flipped and wrenched down; crowbars take pods back out
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -44,6 +45,10 @@ const podsAt = (t: Atom | null | undefined) => (t?.contents ?? []).filter((c): c
 
 export class TransitTube extends Structure {
   override type = "/obj/structure/transit_tube";
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FIVE) this.deconstruct(false);
+  }
   override density = true;
   tubeConstruction = "/obj/structure/c_transit_tube";
   tubeDirs: number[] = [];
@@ -291,6 +296,10 @@ export class TransitTubeStation extends TransitTube {
 
 export class TransitTubePod extends Structure {
   override type = "/obj/structure/transit_tube_pod";
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FIVE) this.deconstruct(false);
+  }
   override density = true;
   moving = false;
   airContents = new GasMixture(2500);

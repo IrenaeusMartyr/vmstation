@@ -2,12 +2,13 @@
 // ModifyFiredoors, the fire alarm light effect). An alarm going off shuts the firelocks of its area and the
 // firelocks bordering it, re-closes them every 10 seconds while it stays up, turns the area's lights to their
 // emergency colour, and shows up on the station alert consoles and the AI's alarm list.
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import type { Rcd } from "../items/rcd";
 import { RCD_UPGRADE_SIMPLE_CIRCUITS, type RcdVals } from "../rcd_defines";
 import { globalProc } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { Area } from "../../engine/area";
 import { Intent } from "../../engine/mob";
 import type { Mob } from "../../engine/mob";
@@ -122,6 +123,11 @@ export function firereset(area: FireArea, source: unknown) {
 
 export class FireAlarm extends Machinery {
   override type = "/obj/machinery/firealarm";
+  /** singularity_pull(): if the singulo is strong enough to pull anchored objects, the fire alarm experiences integrity failure */
+  override singularityPull(S: Atom, currentSize: number) {
+    if (currentSize >= STAGE_FIVE) this.deconstruct();
+    super.singularityPull(S, currentSize);
+  }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (this.buildstage === 0 && rcd.upgrade & RCD_UPGRADE_SIMPLE_CIRCUITS) return { mode: RCD_UPGRADE_SIMPLE_CIRCUITS, delay: 20, cost: 1 };
     return false;

@@ -769,8 +769,6 @@ export class Hotspot extends Effect {
   override crossed(AM: Movable) {
     if (AM instanceof Living) AM.fireAct(this.temperature, this.volume);
   }
-  /** singularity_pull(): fires don't get pulled */
-  singularityPull() {}
   override experiencePressureDifference() {}
 }
 

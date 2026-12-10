@@ -8,6 +8,7 @@
 //
 // Every machines tick (SSmachines) each powernet resets: what generators added last tick (newavail) becomes this
 // tick's avail, and consumers add to load. Anything left over is handed back to the SMES units that supplied it.
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import { globalProc } from "../../engine/datum";
 import { CARDINALS } from "@vmstation/shared";
 import { Obj } from "../../engine/obj";
@@ -38,7 +39,6 @@ export const CHARGELEVEL = 0.001;
 /** MAXCOIL */
 export const MAXCOIL = 30;
 /** STAGE_FIVE: the singularity size at which cables are torn up */
-const STAGE_FIVE = 9;
 const INVISIBILITY_MAXIMUM = 101;
 
 /** BYOND round(x, step) */
@@ -619,7 +619,8 @@ export class Cable extends Obj {
     return false;
   }
 
-  singularityPull(_S: Atom, currentSize: number) {
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
     if (currentSize >= STAGE_FIVE) this.deconstruct();
   }
 

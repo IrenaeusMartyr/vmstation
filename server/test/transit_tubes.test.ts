@@ -42,7 +42,7 @@ test("transit tubes", async () => {
   // Board: the station opens, and walking in from the boarding side puts you in the pod
   const h = world.spawn<any>("/mob/living/carbon/human", at(3, 4));
   h.toChat = () => {};
-  h.client = {};
+  h.client = new Proxy({} as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   a.attackHand(h);
   assert.ok(await wait(() => a.openStatus === 0, 2000), "station opened");
   h.dir = a.boardingDir;

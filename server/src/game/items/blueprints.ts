@@ -74,7 +74,6 @@ class BlueprintImage extends Effect {
   override appearance(): Appearance {
     return this.look ?? super.appearance();
   }
-  singularityPull() {}
 }
 
 /** detect_room(): the turfs of an atmos-isolated space, or null if it reaches anything in breakIfFound */

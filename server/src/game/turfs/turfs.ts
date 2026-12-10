@@ -1,5 +1,6 @@
 // Turfs! Space, floors, walls, lava, the whole floor plan.
 // Ported from code/game/turfs/** (the parts that actually do things)
+import { STAGE_THREE, STAGE_FOUR, STAGE_FIVE } from "../../engine/singularity_stage";
 import { turnDir, UP, DOWN, type Overlay } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
 import { Turf } from "../../engine/turf";
@@ -263,6 +264,24 @@ export class Space extends OpenTurf {
 
 export class Floor extends OpenTurf {
   override type = "/turf/open/floor";
+  /** singularity_pull(): the tiles come up, more often the bigger it is, and from STAGE_FIVE bare floor goes to lattice */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize === STAGE_THREE) {
+      if (prob(30) && this.floorTile) this.ripUpTile();
+    } else if (currentSize === STAGE_FOUR) {
+      if (prob(50) && this.floorTile) this.ripUpTile();
+    } else if (currentSize >= STAGE_FIVE) {
+      if (this.floorTile) {
+        if (prob(70)) this.ripUpTile();
+      } else if (prob(50)) this.replaceWithLattice();
+    }
+  }
+  /** new floor_tile(src); make_plating() */
+  protected ripUpTile() {
+    world.spawn(this.floorTile!, this);
+    this.makePlating();
+  }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     switch (rcd.mode) {
       case RcdMode.FloorWall:
@@ -560,6 +579,15 @@ export class AsteroidFloor extends Plating {
 /** Reinforced floor: rods wrenched into the plating. Doesn't break, burn or pry; wrench the rods back out (reinf_floor.dm) */
 export class EngineFloor extends Floor {
   override type = "/turf/open/floor/engine";
+  /** singularity_pull(): the floor's own pull first, then from STAGE_FIVE another go at the rods */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FIVE) {
+      if (this.floorTile) {
+        if (prob(30)) this.ripUpTile();
+      } else if (prob(30)) this.replaceWithLattice();
+    }
+  }
   override floorTile = "/obj/item/stack/rods";
   override breakTile() {}
   override burnTile() {}
@@ -672,6 +700,15 @@ export class ClosedTurf extends Turf {
 /** walls. Smoothable, deconstructable, explodeable */
 export class Wall extends ClosedTurf implements Smoothable {
   override type = "/turf/closed/wall";
+  /** singularity_pull(): from STAGE_FOUR the wall may come apart */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_FIVE) {
+      if (prob(50)) this.dismantleWall();
+      return;
+    }
+    if (currentSize === STAGE_FOUR && prob(30)) this.dismantleWall();
+  }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 40, cost: 26 };
     return false;
@@ -967,6 +1004,13 @@ export const SHEATH = 6;
  */
 export class RWall extends Wall {
   override type = "/turf/closed/wall/r_wall";
+  /** singularity_pull(): the wall's chances, then another 30% from STAGE_FIVE; once the wall's own pull has made it
+   *  a floor, the original's dismantle_wall() on a floor runtimes, so that's the end of it */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (world.turfAt(this.x, this.y, this.z) !== this) return;
+    if (currentSize >= STAGE_FIVE && prob(30)) this.dismantleWall();
+  }
   /** Only an RCD that can take reinforced walls; anything else gets nothing back, so nothing happens */
   override rcdVals(user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.canRturf) return super.rcdVals(user, rcd);
@@ -1225,6 +1269,7 @@ class IcePlating extends Plating {
 
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
+  override singularityPull(_S: Atom, _currentSize: number) {}
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 3 };
     return false;

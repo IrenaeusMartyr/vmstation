@@ -1,4 +1,5 @@
 // /mob/living - mobs that can get hurt, which is most of them.
+import { STAGE_SIX } from "../../engine/singularity_stage";
 import type { Mecha } from "../mecha/mecha";
 import type { HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
@@ -1343,6 +1344,18 @@ export class Living extends Mob {
   static hasRoundStarted: () => boolean = () => true;
   /** SSticker.mode.check_win(), set by the ticker */
   static checkWin: () => void = () => {};
+
+  /** mob_negates_gravity(): the port's magboots, flight suits and constructs give TRAIT_NEGATES_GRAVITY */
+  mobNegatesGravity(): boolean {
+    return this.hasTrait(Trait.NegatesGravity);
+  }
+
+  /** singularity_pull(): your puny magboots/wings/whatever will not save you against supermatter singularity */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_SIX) this.throwAt(S, 14, 3, this, true);
+    else if (!this.mobNegatesGravity()) this.stepTowards(S);
+  }
 
   /** mob_has_gravity(): the strength of gravity where we are */
   mobHasGravity(): number {

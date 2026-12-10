@@ -3,6 +3,7 @@
 // gas reservoir from the room; once it's at pressure, pulling the handle (or the automatic flush) packs its contents
 // and air into a holder that travels pipe to pipe through the trunk. Junctions split, mail sorters send tagged
 // parcels down their side, and the holder comes out of an outlet, back up a bin, or out of a broken pipe.
+import { STAGE_FIVE } from "../../engine/singularity_stage";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Overlay } from "@vmstation/shared";
 import { turnDir } from "@vmstation/shared";
@@ -42,7 +43,6 @@ export const DISP_DIR_FLIP = 4;
 export const DISP_DIR_NONE = 8;
 const INVISIBILITY_MAXIMUM = 101;
 /** STAGE_FIVE: the singularity size at which loose pipes are torn up */
-const STAGE_FIVE = 9;
 const MOB_SIZE_HUMAN = 2;
 
 /** GLOB.TAGGERLOCATIONS (1-based in the original; the map's sortType numbers index it) */
@@ -354,7 +354,8 @@ export class DisposalPipe extends Structure {
     }
     this.qdel();
   }
-  singularityPull(_S: Atom, currentSize: number) {
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
     if (currentSize >= STAGE_FIVE) this.deconstruct();
   }
 }
@@ -546,7 +547,8 @@ export class DisposalBin extends Machinery implements UIHost {
     }
     this.trunkCheck();
   }
-  singularityPull(_S: Atom, currentSize: number) {
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
     if (currentSize >= STAGE_FIVE) this.deconstruct();
   }
 

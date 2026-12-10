@@ -1,5 +1,6 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
+import { STAGE_THREE } from "../../engine/singularity_stage";
 import type { Mecha } from "../mecha/mecha";
 import { hotspotExpose } from "../atmos/air";
 import { Fullscreen } from "../../engine/fullscreen";
@@ -29,7 +30,7 @@ import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
 import { openUI, closeUIFor } from "../ui";
 import type { Tank } from "../items/tanks";
-import { aAn, capitalize, displayTimeText, pAre, pDo, pHave, pick, prob, pS, pTheir, pThem, pThey, rand, shuffle } from "../util";
+import { aAn, capitalize, theName, displayTimeText, pAre, pDo, pHave, pick, prob, pS, pTheir, pThem, pThey, rand, shuffle } from "../util";
 import { ghostOf } from "./observer";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
@@ -1873,9 +1874,23 @@ export class Human extends Carbon {
   reagentCheck(R: Reagent): boolean {
     return this.species.handleChemicals(R, this);
   }
-  /** mob_negates_gravity(): magboots set TRAIT_NEGATES_GRAVITY; the species may too */
-  mobNegatesGravity(): boolean {
-    return this.species.negatesGravity(this);
+  /** mob_negates_gravity(): the shoes (magboots set TRAIT_NEGATES_GRAVITY here), or the species */
+  override mobNegatesGravity(): boolean {
+    return super.mobNegatesGravity() || this.species.negatesGravity(this);
+  }
+
+  /** singularity_pull(): from STAGE_THREE it tears what you hold out of your hands, and it irradiates you */
+  override singularityPull(S: Atom, currentSize: number) {
+    super.singularityPull(S, currentSize);
+    if (currentSize >= STAGE_THREE) {
+      for (const hand of [...this.held]) {
+        if (hand && prob(currentSize * 5) && hand.wClass >= (11 - currentSize) / 2 && this.dropItemToGround(hand)) {
+          hand.stepTowards(this);
+          this.toChat(`<span class='warning'>${escapeHtml(capitalize(theName(S.name)))} pulls ${escapeHtml(theName(hand.name))} from your grip!</span>`);
+        }
+      }
+    }
+    this.radAct(currentSize * 3);
   }
   /** fully_heal(): the species' own healing first */
   override fullyHeal(admin = false) {
