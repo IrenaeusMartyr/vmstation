@@ -1,7 +1,7 @@
 // Languages, ported from code/modules/language. The /datum/language and /datum/language_holder
 // types come from the typetree. /vm/station's additions, Sol Common (humans) and Squipple
 // (squidpeople), are written in DM in tools/scripts/port-scripts/vm_dm/ and generated into the same file.
-// Holder state lives on the mob (engine/mob.ts); this file supplies the data, the scrambler,
+// The holders are engine/language_holder.ts; this file supplies the data, the scrambler,
 // the tongue rules and the Language Menu.
 import { subtypesOf, resolvedVars, isSubtype } from "../engine/typetree";
 import type { Mob } from "../engine/mob";
@@ -13,6 +13,10 @@ import { addVerb } from "./verbs";
 import { registerUI } from "./ui";
 import { R_ADMIN } from "../admin/rights";
 import { pick, rand } from "./util";
+import { LanguageHolder, LanguageKnowledge, type LanguageHolderDef } from "../engine/language_holder";
+import { messageAdmins } from "./announce";
+import { keyName } from "./investigate";
+import { log, LogCategory } from "../log";
 
 // language flags (code/__DEFINES/language.dm)
 export const NO_STUTTER = 1;
@@ -45,9 +49,8 @@ export const LANGUAGES: Record<string, Language> = {};
 const BY_PATH = new Map<string, string>();
 const ID_MAP: Record<string, string> = { common: "galactic_common", uncommon: "galactic_uncommon" };
 
-interface HolderDef { languages: string[]; shadow: string[]; onlySpeaks: string | null; all: boolean }
-const HOLDERS = new Map<string, HolderDef>();
-const TYPE_HOLDER = new Map<string, HolderDef | null>();
+const HOLDERS = new Map<string, LanguageHolderDef>();
+const TYPE_HOLDER = new Map<string, LanguageHolderDef | null>();
 
 const pathOf = (v: unknown): string | null => (v && typeof v === "object" && "$type" in v ? String((v as { $type: string }).$type) : typeof v === "string" ? v : null);
 
@@ -83,11 +86,11 @@ export function loadLanguages() {
       iconFile: typeof v.icon === "string" ? v.icon.replace(/\.dmi$/, "") : "icons/misc/language",
     });
   }
-  for (const p of subtypesOf("/datum/language_holder")) {
+  for (const p of ["/datum/language_holder", ...subtypesOf("/datum/language_holder")]) {
     const v = resolvedVars(p);
     const ids = (x: unknown) => (Array.isArray(x) ? x.map(pathOf).map((q) => (q ? languageByPath(q) : null)).filter((q): q is string => !!q) : []);
     const only = pathOf(v.onlySpeaksLanguage);
-    HOLDERS.set(p, { languages: ids(v.languages), shadow: ids(v.shadowLanguages), onlySpeaks: only ? languageByPath(only) : null, all: p === "/datum/language_holder/universal" });
+    HOLDERS.set(p, { languages: ids(v.languages), shadow: ids(v.shadowLanguages), onlySpeaks: only ? languageByPath(only) : null, universal: p === "/datum/language_holder/universal" });
   }
 
   Carbon.tongueRule = tongueCanSpeak;
@@ -171,47 +174,78 @@ export function tongueCanSpeak(tongueType: string, language: string): boolean {
 }
 
 // ---- the Language Menu (datum/language_menu) ----
-function menuData(p: Player) {
-  const m = p.mob!;
-  const admin = p.checkRights(R_ADMIN) || m.isType("/mob/dead/observer");
-  const known = Object.values(LANGUAGES).filter((l) => m.hasLanguage(l.id));
+/** The holder each player's menu was opened on: the language menu is tied to its holder */
+const MENUS = new WeakMap<Player, LanguageHolder>();
+
+/** ui_data(): the languages the holder has, and every other one for admins and observers */
+function menuData(p: Player, holder: LanguageHolder) {
+  const AM = holder.getAtom();
+  const admin = p.checkRights(R_ADMIN) || !!AM?.isType("/mob/dead/observer");
+  const all = Object.values(LANGUAGES);
   return {
-    isLiving: m.isType("/mob/living"),
+    isLiving: !!AM?.isType("/mob/living"),
     admin,
-    omnitongue: m.omnitongue,
-    languages: known.map((l) => ({
+    omnitongue: admin ? holder.omnitongue : false,
+    languages: all.filter((l) => holder.hasLanguage(l.id)).map((l) => ({
       id: l.id, name: l.name, desc: l.desc, key: l.key, icon: l.icon, iconFile: l.iconFile,
-      isDefault: m.selectedLanguage === l.id, shadow: m.hasLanguage(l.id) === "shadowed", canSpeak: m.canSpeakLanguage(l.id),
+      isDefault: holder.selectedDefaultLanguage === l.id, shadow: holder.hasLanguage(l.id) === LanguageKnowledge.Shadowed, canSpeak: AM ? AM.canSpeakLanguage(l.id) : false,
     })),
-    unknown: admin ? Object.values(LANGUAGES).filter((l) => !m.hasLanguage(l.id)).map((l) => ({ id: l.id, name: l.name, desc: l.desc, key: l.key })) : [],
+    unknown: admin ? all.filter((l) => !holder.hasLanguage(l.id)).map((l) => ({ id: l.id, name: l.name, desc: l.desc, key: l.key })) : [],
   };
 }
 
+/** open_language_menu(): on the holder of whoever opens it (the mind's, for a living mob with one) */
 export function openLanguageMenu(p: Player) {
   if (!p.mob) return;
-  p.openWindow({ id: "language_menu", kind: "language_menu", title: "Language Menu", width: 700, height: 800, data: menuData(p) });
+  const holder = p.mob.getLanguageHolder();
+  MENUS.set(p, holder);
+  p.openWindow({ id: "language_menu", kind: "language_menu", title: "Language Menu", width: 700, height: 800, data: menuData(p, holder) });
 }
 
 registerUI("language_menu", (p, action, params) => {
-  const m = p.mob;
-  if (!m) return;
+  const holder = MENUS.get(p);
+  const user = p.mob;
+  if (!holder || !user) return;
+  const AM = holder.getAtom();
+  // language_menu_state: admins, or whoever the holder belongs to
+  const isAdmin = p.checkRights(R_ADMIN);
+  if (!isAdmin && AM !== user) return;
   const id = String(params.id ?? "");
-  const admin = p.checkRights(R_ADMIN);
+  const language = LANGUAGES[id] ?? null;
+  const observer = !!AM?.isType("/mob/dead/observer");
   switch (action) {
     case "select_default":
-      if (LANGUAGES[id] && m.canSpeakLanguage(id)) m.selectedLanguage = id;
+      if (language && AM?.canSpeakLanguage(id)) holder.selectedDefaultLanguage = id;
       break;
     case "grant_language":
-      if (admin && LANGUAGES[id]) m.grantLanguage(id);
+      if ((isAdmin || observer) && language) {
+        holder.grantLanguage(id);
+        if (isAdmin) {
+          messageAdmins(`${escapeHtml(keyName(user))} granted the ${escapeHtml(language.name)} language to ${escapeHtml(keyName(AM))}.`);
+          log(LogCategory.Admin, `${keyName(user)} granted the language ${language.name} to ${keyName(AM)}.`);
+        }
+      }
       break;
     case "remove_language":
-      if (admin) m.removeLanguage(id);
+      if ((isAdmin || observer) && language) {
+        holder.removeLanguage(id);
+        if (isAdmin) {
+          messageAdmins(`${escapeHtml(keyName(user))} removed the ${escapeHtml(language.name)} language to ${escapeHtml(keyName(AM))}.`);
+          log(LogCategory.Admin, `${keyName(user)} removed the language ${language.name} to ${keyName(AM)}.`);
+        }
+      }
       break;
     case "toggle_omnitongue":
-      if (admin) m.omnitongue = !m.omnitongue;
+      if (isAdmin || observer) {
+        holder.omnitongue = !holder.omnitongue;
+        if (isAdmin) {
+          messageAdmins(`${escapeHtml(keyName(user))} ${holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that they know) of ${escapeHtml(keyName(AM))}.`);
+          log(LogCategory.Admin, `${keyName(user)} ${holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that_they know) of ${keyName(AM)}.`);
+        }
+      }
       break;
   }
-  p.updateWindow("language_menu", menuData(p));
+  p.updateWindow("language_menu", menuData(p, holder));
 });
 
 addVerb({ name: "language_menu", label: "Open Language Menu", category: "IC", available: (p) => !!p.mob, run: (p) => openLanguageMenu(p) });

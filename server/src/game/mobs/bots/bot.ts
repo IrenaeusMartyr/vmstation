@@ -1046,7 +1046,7 @@ export abstract class Bot extends SimpleAnimal {
     this.botName = this.name;
     this.name = pai.name;
     this.faction = [...((user as Mob & { faction?: string[] }).faction ?? ["neutral"])];
-    this.languages = [...pai.languages];
+    this.languageHolder = pai.getLanguageHolder(false).copy(this);
     log(LogCategory.Attack, `${user.ckey} uploaded ${pai.name} to ${this.botName}`);
     return true;
   }

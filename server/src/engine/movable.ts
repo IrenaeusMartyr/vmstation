@@ -7,6 +7,7 @@ import { TICK_LAG } from "./datum";
 import type { Item } from "./item";
 import { getStepMultiz, type Turf } from "./turf";
 import { world } from "./world";
+import { LanguageHolder, type LanguageHolderDef, type LanguageKnowledge } from "./language_holder";
 
 // move_force.dm: how hard things push, pull and resist being moved, and the ratios each kind of shove needs
 export const MOVE_FORCE_DEFAULT = 1000;
@@ -130,19 +131,11 @@ export class Movable extends Atom {
   movingDiagonally = DiagonalStep.None;
 
   // ---- languages (the original /datum/language_holder) ----
-  /** languages this knows */
-  languages: string[] = ["galactic_common"];
-  /** languages understood through the body but not spoken (synthetic shadow languages) */
-  shadowLanguages: string[] = [];
-  /** if set, the only language this can speak (slimes, drones, clockwork mobs) */
-  onlySpeaksLanguage: string | null = null;
-  /** The default language picked in the Language Menu */
-  selectedLanguage: string | null = null;
-  /** Can speak every language it knows, whatever its tongue says */
-  omnitongue = false;
+  /** Made from initial_language_holder the first time it's asked for */
+  languageHolder: LanguageHolder | null = null;
   /** Filled in by game/languages.ts: holder data per type and language properties */
   static languageInfo: {
-    holderFor(type: string): { languages: string[]; shadow: string[]; onlySpeaks: string | null; all: boolean } | null;
+    holderFor(type: string): LanguageHolderDef | null;
     priority(id: string): number;
     flags(id: string): number;
     all(): string[];
@@ -596,18 +589,6 @@ export class Movable extends Atom {
     return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 
-  override initialize() {
-    super.initialize();
-    // initial_language_holder from the typetree
-    const h = Movable.languageInfo?.holderFor(this.type);
-    if (h) {
-      this.languages = [...h.languages];
-      this.shadowLanguages = [...h.shadow];
-      this.onlySpeaksLanguage = h.onlySpeaks;
-      if (h.all) this.grantAllLanguages(true);
-    }
-  }
-
   /** IsVocal(): can its voice carry over a radio */
   isVocal(): boolean {
     return true;
@@ -625,76 +606,85 @@ export class Movable extends Atom {
     return null;
   }
 
-  /** "known", "shadowed" or false, like language_holder/has_language */
-  hasLanguage(id: string): "known" | "shadowed" | false {
-    if (this.languages.includes(id)) return "known";
-    if (this.shadowLanguages.includes(id)) return "shadowed";
-    return false;
+  /** get_language_holder(): this atom's own, made on first use. Living mobs with a mind are asked through the mind */
+  getLanguageHolder(_shadow = true): LanguageHolder {
+    this.languageHolder ??= new LanguageHolder(this, Movable.languageInfo?.holderFor(this.type));
+    return this.languageHolder;
   }
 
-  /** Could our body produce this language at all (tongues, soul vessels). See Carbon */
-  couldSpeakLanguage(_id: string): boolean {
-    return true;
-  }
-
-  /** atom/movable/can_speak_in_language */
-  canSpeakLanguage(id: string): boolean {
-    if (!this.hasLanguage(id)) return false;
-    if (this.omnitongue) return true;
-    return this.couldSpeakLanguage(id) && (!this.onlySpeaksLanguage || this.onlySpeaksLanguage === id);
-  }
-
-  /** atom/movable/get_default_language: the selected one, otherwise the highest priority we can speak */
-  defaultLanguage(): string | null {
-    if (this.selectedLanguage) {
-      if (this.canSpeakLanguage(this.selectedLanguage)) return this.selectedLanguage;
-      this.selectedLanguage = null;
-    }
-    let best: string | null = null;
-    let bestPri = -Infinity;
-    for (const id of this.languages) {
-      if (!this.canSpeakLanguage(id)) continue;
-      const pri = Movable.languageInfo?.priority(id) ?? 0;
-      if (best === null || pri > bestPri) {
-        best = id;
-        bestPri = pri;
-      }
-    }
-    return best;
-  }
-
-  grantLanguage(id: string, shadow = false) {
-    const list = shadow ? this.shadowLanguages : this.languages;
-    if (!list.includes(id)) list.push(id);
-  }
-
-  removeLanguage(id: string, shadow = false) {
-    if (shadow) this.shadowLanguages = this.shadowLanguages.filter((x) => x !== id);
-    else this.languages = this.languages.filter((x) => x !== id);
+  /** grant_language(): `body` puts it in the body's shadow languages instead */
+  grantLanguage(id: string, body = false) {
+    this.getLanguageHolder(!body).grantLanguage(id, body);
   }
 
   grantAllLanguages(omnitongue = false) {
-    for (const id of Movable.languageInfo?.all() ?? []) this.grantLanguage(id);
-    if (omnitongue) this.omnitongue = true;
+    this.getLanguageHolder().grantAllLanguages(omnitongue);
   }
 
   /** get_random_understood_language() */
   randomUnderstoodLanguage(): string | null {
-    return this.languages.length ? this.languages[Math.floor(Math.random() * this.languages.length)] : null;
+    return this.getLanguageHolder().randomUnderstoodLanguage();
+  }
+
+  removeLanguage(id: string, body = false) {
+    this.getLanguageHolder(!body).removeLanguage(id, body);
   }
 
   /** remove_all_languages(): forgets every spoken language; shadow languages stay */
   removeAllLanguages() {
-    this.languages = [];
+    this.getLanguageHolder().removeAllLanguages();
+  }
+
+  /** has_language(): known, shadowed by the body, or not at all */
+  hasLanguage(id: string): LanguageKnowledge | false {
+    return this.getLanguageHolder().hasLanguage(id);
   }
 
   /** copy_known_languages_from(): learns everything another knows, optionally forgetting its own first */
-  copyKnownLanguagesFrom(other: { languages: readonly string[] }, replace = false) {
-    if (replace) this.removeAllLanguages();
-    for (const l of other.languages) this.grantLanguage(l);
+  copyKnownLanguagesFrom(thing: LanguageHolder | Movable | { getLanguageHolder(): LanguageHolder }, replace = false) {
+    this.getLanguageHolder().copyKnownLanguagesFrom(thing, replace);
+  }
+
+  /** could_speak_in_language(): whether the body could produce it at all, known or not (tongues, soul vessels) */
+  couldSpeakLanguage(_id: string): boolean {
+    return true;
+  }
+
+  /** can_speak_in_language() */
+  canSpeakLanguage(id: string): boolean {
+    const H = this.getLanguageHolder();
+    if (!H.hasLanguage(id)) return false;
+    if (H.omnitongue) return true;
+    return this.couldSpeakLanguage(id) && (!H.onlySpeaksLanguage || H.onlySpeaksLanguage === id);
+  }
+
+  /**
+   * get_default_language(): the selected one if it can still be spoken, otherwise the highest priority it can speak.
+   * A priority of 0 counts as none picked yet, so the next speakable one replaces it, and the selection is left
+   * cleared, as in the original
+   */
+  defaultLanguage(): string | null {
+    const H = this.getLanguageHolder();
+    if (H.selectedDefaultLanguage) {
+      if (this.canSpeakLanguage(H.selectedDefaultLanguage)) return H.selectedDefaultLanguage;
+      H.selectedDefaultLanguage = null;
+    }
+    let chosen: string | null = null;
+    let highest = 0;
+    for (const id of H.languages) {
+      if (!this.canSpeakLanguage(id)) continue;
+      const pri = Movable.languageInfo?.priority(id) ?? 0;
+      if (!highest || pri > highest) {
+        chosen = id;
+        highest = pri;
+      }
+    }
+    H.selectedDefaultLanguage = null;
+    return chosen;
   }
 
   override destroy() {
+    this.languageHolder = null;
     this.stopPulling();
     this.pulledBy?.stopPulling();
     this.loc?.handleAtomDel(this);

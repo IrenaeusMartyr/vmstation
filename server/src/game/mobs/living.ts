@@ -7,6 +7,7 @@ import type { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
 import { Obj, type AnimalAttacker } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
+import type { LanguageHolder } from "../../engine/language_holder";
 import { T0C } from "../atmos/gas";
 import type { Window } from "../objects/structures";
 import type { Implant } from "../items/implants";
@@ -355,6 +356,12 @@ export class Living extends Mob {
     if (update) this.updateStamina();
     return amount;
   }
+  /** get_language_holder(): the mind's language holder shadows the body's */
+  override getLanguageHolder(shadow = true): LanguageHolder {
+    if (this.mind && shadow) return this.mind.getLanguageHolder();
+    return super.getLanguageHolder(shadow);
+  }
+
   /** adjustOrganLoss(): only carbons have organs to hurt */
   adjustOrganLoss(_slot: string, _amount: number, _maximum?: number): void {}
   /** setOrganLoss() */
@@ -873,6 +880,8 @@ export class Living extends Mob {
   adjustBodytemperature(amount: number, minTemp = 0, maxTemp = Infinity) {
     if (this.bodytemperature >= minTemp && this.bodytemperature <= maxTemp) this.bodytemperature = Math.min(Math.max(this.bodytemperature + amount, minTemp), maxTemp);
   }
+  /** How high this mob is */
+  druggy = 0;
   /** adjust_drugginess(): only carbons get high */
   adjustDrugginess(_amount: number) {}
   /** set_drugginess() */
@@ -1150,6 +1159,8 @@ export class Living extends Mob {
       if (this.eyeBlind) this.eyeBlind = Math.max(0, this.eyeBlind - seconds);
       if (this.eyeBlurry) this.eyeBlurry = Math.max(0, this.eyeBlurry - seconds);
       this.tickDeafness(seconds);
+      // carbon/handle_status_effects()
+      if (this.druggy) this.adjustDrugginess(-1);
       if (this.drunkenness) this.drunkenness = Math.max(0, this.drunkenness - 0.2 * seconds);
       this.updateHealth();
       // handle_breathing(): carbons breathe (atmos/breathing.ts)

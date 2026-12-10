@@ -55,7 +55,7 @@ test("ghost role spawners", async () => {
   const nest = world.spawn<any>("/obj/structure/lavaland/ash_walker", spot());
   const ash = become("/obj/effect/mob_spawn/human/ash_walker");
   assert.ok(watcher.chat.some((h: string) => h.includes("ash walker egg is ready to hatch")), "ghosts were told");
-  assert.ok(ash.m.speciesId === "ashwalker" && ash.m.selectedLanguage === "draconic" && ash.m.mind?.hasAntagDatum(AshWalkerAntag), "an ash walker");
+  assert.ok(ash.m.speciesId === "ashwalker" && ash.m.getLanguageHolder().selectedDefaultLanguage === "draconic" && ash.m.mind?.hasAntagDatum(AshWalkerAntag), "an ash walker");
   // The nest eats a corpse and lays eggs
   const before = mobSpawners().get("ash walker egg")?.length ?? 0;
   const corpse = world.spawn<any>("/mob/living/carbon/human", nest.getTurf());

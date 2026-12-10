@@ -21,7 +21,7 @@ import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, define } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
-import { HULK, TK } from "../genetics/mutation";
+import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
 import { aAn, displayTimeText, pick, prob, pTheir, pThem, rand, shuffle } from "../util";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
@@ -725,8 +725,6 @@ export class Carbon extends Living {
   metabolismEfficiency = 1;
   /** Gets added to by gross food. Too much = puke */
   disgust = 0;
-  /** How high this carbon is */
-  druggy = 0;
   /** blood_volume, in cl: 560 is normal */
   bloodVolume = 560;
 
@@ -744,8 +742,8 @@ export class Carbon extends Living {
   /** set_drugginess() */
   override setDrugginess(amount: number) {
     this.druggy = Math.max(amount, 0);
+    // Coming down this way leaves the alert up, as in the original
     if (this.druggy) this.throwAlert("high", "/obj/screen/alert/high");
-    else this.clearAlert("high");
   }
   /** adjust_disgust() */
   adjustDisgust(amount: number) {
@@ -1254,6 +1252,19 @@ export class Human extends Carbon {
   get deathsound(): string | null {
     return this.species?.deathsound ?? null;
   }
+  /** human/adjust_drugginess(): high, you talk like a beach bum, unless you're one already (the stoner mutation) */
+  override adjustDrugginess(amount: number) {
+    super.adjustDrugginess(amount);
+    if (!this.hasMutation(STONER)) {
+      if (this.druggy) this.grantLanguage("beachbum");
+      else this.removeLanguage("beachbum");
+    }
+  }
+  /** human/set_drugginess() */
+  override setDrugginess(amount: number) {
+    super.setDrugginess(amount);
+    if (!amount) this.removeLanguage("beachbum");
+  }
   setSpecies(id: string) {
     // species languages are extras on top of what the mob knows; swap the old species' set for the new one
     for (const l of this.species.languages) if (!getSpecies(id).languages.includes(l)) this.removeLanguage(l);
@@ -1271,7 +1282,7 @@ export class Human extends Carbon {
     this.mobBiotypes = this.speciesBiotypes();
     this.species.onGain?.(this);
     for (const l of this.species.languages) this.grantLanguage(l);
-    if (this.species.defaultLanguage) this.selectedLanguage = this.species.defaultLanguage;
+    if (this.species.defaultLanguage) this.getLanguageHolder().selectedDefaultLanguage = this.species.defaultLanguage;
     this.resetFoodPrefs();
     this.scaleY = this.species.scaleY ?? 1;
     // regenerate_organs(): the species' own eyes and extra organs (medical/organs.ts)

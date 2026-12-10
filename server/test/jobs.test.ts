@@ -93,7 +93,7 @@ test("jobs", async () => {
   spawn("Lawyer");
   const lawyer2 = spawn("Lawyer");
   assert.ok(lawyer2.slots.w_uniform?.isType("/obj/item/clothing/under/rank/civilian/lawyer/purpsuit"));
-  assert.ok(spawn("Curator").omnitongue, "the curator speaks everything");
+  assert.ok(spawn("Curator").getLanguageHolder().omnitongue, "the curator speaks everything");
   const det = spawn("Detective");
   assert.ok(!det.slots.wear_mask || det.slots.wear_mask.lit, "the detective's cigarette is lit");
 

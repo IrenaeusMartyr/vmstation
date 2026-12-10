@@ -684,8 +684,7 @@ export class Holopad extends Machinery implements UIHost {
       hologram.impersonation = user;
     }
     // copy_known_languages_from(user, replace = TRUE)
-    hologram.languages = [...user.languages];
-    hologram.shadowLanguages = [...user.shadowLanguages];
+    hologram.copyKnownLanguagesFrom(user, true);
     hologram.mouseOpacity = 0;
     hologram.layer = FLY_LAYER;
     hologram.anchored = true;
@@ -805,7 +804,7 @@ export class Holopad extends Machinery implements UIHost {
     hologram.addAtomColour("#77abff", ColourPriority.Fixed);
     hologram.dir = SOUTH;
     hologram.grantAllLanguages(true);
-    hologram.selectedLanguage = record.language;
+    hologram.getLanguageHolder().selectedDefaultLanguage = record.language;
     hologram.mouseOpacity = 0;
     hologram.layer = FLY_LAYER;
     hologram.anchored = true;
@@ -897,7 +896,7 @@ export class Holopad extends Machinery implements UIHost {
           return;
         }
         case HoloRecordCommand.Language:
-          if (holo) holo.selectedLanguage = entry[1];
+          if (holo) holo.getLanguageHolder().selectedDefaultLanguage = entry[1];
           break;
         case HoloRecordCommand.Preset:
           if (holo) {

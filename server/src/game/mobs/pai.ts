@@ -1079,7 +1079,7 @@ export class Pai extends Silicon {
       if (s === "security HUD") dat += `${link("Facial Recognition Suite", { software: "securityhud", sub: 0 })}${onOff(this.secHUD)} <br>`;
       if (s === "medical HUD") dat += `${link("Medical Analysis Suite", { software: "medicalhud", sub: 0 })}${onOff(this.medHUD)} <br>`;
       if (s === "encryption keys") dat += `${link("Channel Encryption Firmware", { software: "encryptionkeys", sub: 0 })}${onOff(this.encryptmod)} <br>`;
-      if (s === "universal translator") dat += `${link("Universal Translator", { software: "translator", sub: 0 })}${onOff(this.omnitongue)} <br>`;
+      if (s === "universal translator") dat += `${link("Universal Translator", { software: "translator", sub: 0 })}${onOff(this.getLanguageHolder().omnitongue)} <br>`;
       if (s === "door jack") dat += `${link("Door Jack", { software: "doorjack", sub: 0 })} <br>`;
     }
     dat += "<br><br>";
@@ -1191,7 +1191,7 @@ export class Pai extends Silicon {
   softwareTranslator() {
     return `<h3>Universal Translator</h3><br>
       When enabled, this device will permamently be able to speak and understand all known forms of communication.<br><br>
-      The device is currently ${this.omnitongue ? "<font color=#55FF55>en" : "<font color=#FF5555>dis"}abled.</font><br>${this.omnitongue ? "" : `${link("Activate Translation Module", { software: "translator", sub: 0, toggle: 1 })}<br>`}`;
+      The device is currently ${this.getLanguageHolder().omnitongue ? "<font color=#55FF55>en" : "<font color=#FF5555>dis"}abled.</font><br>${this.getLanguageHolder().omnitongue ? "" : `${link("Activate Translation Module", { software: "translator", sub: 0, toggle: 1 })}<br>`}`;
   }
 
   /** facialRecognition(): the security HUD */

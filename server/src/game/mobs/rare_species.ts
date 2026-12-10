@@ -428,7 +428,7 @@ world.events.on("preSpeak", (m: Mob, message: string, takeover: { handled: boole
   const head = (m as Dullahan).dullahanHead;
   takeover.handled = true;
   if (!head || head.destroyed) return;
-  hearSay(head, message.replace(/^[;:.]\S?\s*/, ""), m.selectedLanguage ?? "galactic_common", "say", 7);
+  hearSay(head, message.replace(/^[;:.]\S?\s*/, ""), m.getLanguageHolder().selectedDefaultLanguage ?? "galactic_common", "say", 7);
 });
 // The relay: you hear what your head hears
 world.events.on("hear", (speaker: Atom, text: string) => {

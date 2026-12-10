@@ -1,6 +1,7 @@
 // Advanced disease symptoms (datums/diseases/advance/symptoms/*.dm). Each acts on its own random delay once its
 // disease starts processing, more strongly at later stages, and many change past thresholds of the disease's
 // properties (stealth hides the warnings, resistance, stage speed and transmittability strengthen the effects).
+import type { LanguageHolder } from "../../engine/language_holder";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
@@ -1268,17 +1269,11 @@ class VisionLoss extends Symptom {
 }
 
 // ---- voice_change.dm ----
-interface LanguageSnapshot {
-  languages: string[];
-  shadowLanguages: string[];
-  onlySpeaksLanguage: string | null;
-  selectedLanguage: string | null;
-}
 /** Voice Change: a random voice from stage five, and at very high transmission a random language */
 class VoiceChange extends Symptom {
   scrambleLanguage = false;
   currentLanguage: string | null = null;
-  originalLanguage: LanguageSnapshot | null = null;
+  originalLanguage: LanguageHolder | null = null;
   override start(A: AdvanceDisease) {
     if (!super.start(A)) return false;
     if (A.properties.stealth >= 3) this.suppressWarning = true;
@@ -1291,7 +1286,7 @@ class VoiceChange extends Symptom {
     if (A.properties.transmittable >= 14) {
       this.scrambleLanguage = true;
       const M = A.affectedMob!;
-      this.originalLanguage = { languages: [...M.languages], shadowLanguages: [...M.shadowLanguages], onlySpeaksLanguage: M.onlySpeaksLanguage, selectedLanguage: M.selectedLanguage };
+      this.originalLanguage = M.getLanguageHolder().copy(null);
     }
     return true;
   }
@@ -1311,7 +1306,7 @@ class VoiceChange extends Symptom {
         this.currentLanguage = options.length ? pick(options) : null;
         if (this.currentLanguage) {
           M.grantLanguage(this.currentLanguage);
-          M.onlySpeaksLanguage = this.currentLanguage;
+          M.getLanguageHolder().onlySpeaksLanguage = this.currentLanguage;
         }
       }
     }
@@ -1322,12 +1317,9 @@ class VoiceChange extends Symptom {
     const M = A.affectedMob;
     if (M instanceof Human) M.unsetSpecialVoice();
     if (this.scrambleLanguage && M && this.originalLanguage) {
-      const O = this.originalLanguage;
-      M.languages = [...O.languages];
-      M.shadowLanguages = [...O.shadowLanguages];
-      M.onlySpeaksLanguage = null;
-      // The original assigns the language holder itself here, which leaves no valid default language
-      M.selectedLanguage = null;
+      M.copyKnownLanguagesFrom(this.originalLanguage, true);
+      M.getLanguageHolder().onlySpeaksLanguage = null;
+      // The original then sets the mob's own unused selected_default_language var, so the holder's default stays
       this.currentLanguage = null;
       this.originalLanguage = null;
     }

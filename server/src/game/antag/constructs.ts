@@ -158,7 +158,8 @@ export class Soulstone extends Item {
     const s = world.spawn<Shade>("/mob/living/simple_animal/shade", this);
     s.traits.add(Trait.Godmode);
     s.name = s.realName = `Shade of ${t.realName}`;
-    for (const l of t.languages) s.grantLanguage(l);
+    // The shade speaks what its captor's body does, not what it did
+    if (user) s.languageHolder = user.getLanguageHolder(false).copy(s);
     if (user) s.faction.push(`ref_${user.id}`);
     s.master = user;
     playerOf(t)?.setMob(s);

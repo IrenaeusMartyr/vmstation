@@ -84,7 +84,7 @@ export class AshWalkerEgg extends MobSpawn {
     m.realName = m.name = getSpecies("lizard").randomName?.((m as Human).gender ?? "male") ?? m.name;
     m.toChat("<b>Drag the corpses of men and beasts to your nest. It will absorb them to create more of your kind. Don't leave your nest undefended, protect it with your life. Glory to the Necropolis!</b>");
     m.grantLanguage("draconic");
-    m.selectedLanguage = "draconic";
+    m.getLanguageHolder().selectedDefaultLanguage = "draconic";
     if (m instanceof Human) {
       mindOf(m).addAntagDatum(new AshWalkerAntag(), this.team);
       m.underwear = "Nude";

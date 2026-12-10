@@ -513,7 +513,7 @@ export function wabbajack(m: Living): Living | null {
   if (n instanceof Human && prob(50)) world.events.emit("setSpecies", n, pick(WABBA_SPECIES));
   if (n instanceof Human) world.events.emit("randomiseAppearance", n);
   if (n instanceof SimpleAnimal && !(n instanceof HostileAnimal)) n.faction = ["neutral"];
-  for (const l of m.languages) n.grantLanguage(l);
+  n.grantLanguage("galactic_common");
   const player = [...world.players].find((p) => p.mob === m);
   if (player) player.setMob(n);
   n.toChat(`<span class='warning'>Your form morphs into that of a ${kind}.</span>`);

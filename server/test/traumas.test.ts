@@ -82,9 +82,9 @@ test("brain traumas", async () => {
   // Aphasia swaps your languages for gibbering, curing gives them back
   const p = mk();
   const a = T.gainTrauma(p, "/datum/brain_trauma/severe/aphasia")!;
-  assert.deepEqual(p.languages, ["aphasia"]);
+  assert.deepEqual([...p.getLanguageHolder().languages], ["aphasia"]);
   T.cureTrauma(a);
-  assert.ok(p.languages.includes("galactic_common") && !p.languages.includes("aphasia"));
+  assert.ok(p.hasLanguage("galactic_common") && !p.hasLanguage("aphasia"));
   // Expressive aphasia mangles long uncommon words
   T.gainTrauma(p, "/datum/brain_trauma/mild/expressive_aphasia");
   const out = { text: "the antidisestablishmentarianism" };

@@ -1,5 +1,6 @@
 // The severe brain traumas (datums/brain_damage/severe.dm), from very annoying to completely debilitating: no
 // chemical cures them, only brain surgery. Hypnosis (hypnosis.dm) is cured the same way.
+import type { LanguageHolder } from "../../engine/language_holder";
 import { world } from "../../engine/world";
 import { Stat } from "../../engine/mob";
 import { escapeHtml as e } from "../../engine/atom";
@@ -29,20 +30,21 @@ class Mute extends BrainTrauma {
 }
 
 class Aphasia extends BrainTrauma {
-  private prevLanguage: string[] = [];
+  private prevLanguage: LanguageHolder | null = null;
+  private mobLanguage: LanguageHolder | null = null;
   override onGain() {
-    const o = this.owner!;
-    this.prevLanguage = [...o.languages];
-    o.removeAllLanguages();
-    o.grantLanguage("aphasia");
+    this.mobLanguage = this.owner!.getLanguageHolder();
+    this.prevLanguage = this.mobLanguage.copy(null);
+    this.mobLanguage.removeAllLanguages();
+    this.mobLanguage.grantLanguage("aphasia");
     super.onGain();
   }
   override onLose(silent = false) {
-    const o = this.owner!;
-    o.removeLanguage("aphasia");
+    this.mobLanguage!.removeLanguage("aphasia");
     // This will also preserve languages learned during the trauma
-    o.copyKnownLanguagesFrom({ languages: this.prevLanguage });
-    this.prevLanguage = [];
+    this.mobLanguage!.copyKnownLanguagesFrom(this.prevLanguage!);
+    this.prevLanguage = null;
+    this.mobLanguage = null;
     super.onLose(silent);
   }
 }

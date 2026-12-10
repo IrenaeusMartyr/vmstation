@@ -134,12 +134,14 @@ test("movables", async () => {
   assert.equal(where(C), "4,0", "flying");
 
   // Language procs on any movable
-  assert.deepEqual(pen.languages, ["galactic_common"]);
+  assert.deepEqual([...pen.getLanguageHolder().languages], ["galactic_common"]);
   pen.grantLanguage("draconic");
   C.removeAllLanguages();
   assert.equal(C.randomUnderstoodLanguage(), null);
   C.copyKnownLanguagesFrom(pen);
   assert.ok(C.hasLanguage("draconic") && C.hasLanguage("galactic_common"));
-  C.copyKnownLanguagesFrom({ languages: ["draconic"] }, true);
-  assert.deepEqual(C.languages, ["draconic"]);
+  const only = pen.getLanguageHolder().copy(null);
+  only.removeLanguage("galactic_common");
+  C.copyKnownLanguagesFrom(only, true);
+  assert.deepEqual([...C.getLanguageHolder().languages], ["draconic"]);
 });

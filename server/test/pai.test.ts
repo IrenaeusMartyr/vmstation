@@ -98,7 +98,7 @@ test("pai", async () => {
   assert.equal(pai.temp, null, "the error was shown and cleared");
   assert.ok(!pai.software.includes("crew manifest"), "not enough RAM");
   await pai.topic({ software: "translator", sub: 0, toggle: 1 });
-  assert.ok(pai.omnitongue, "understands everything, permanently");
+  assert.ok(pai.getLanguageHolder().omnitongue, "understands everything, permanently");
 
   // The remote signaller stays in its band
   await pai.topic({ software: "signaller", code: 500 });

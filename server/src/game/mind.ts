@@ -5,6 +5,7 @@
 // monkeyizing, mind swaps) instead of staying behind with the meat. Antagonist datums belong to the
 // mind, never to the body.
 import type { Mob } from "../engine/mob";
+import type { LanguageHolder } from "../engine/language_holder";
 import type { Trait } from "../engine/traits";
 import type { Player } from "../net/player";
 import { world } from "../engine/world";
@@ -25,6 +26,8 @@ export class Mind {
   name: string | null = null;
   /** The body this mind is in. Observers keep pointing at it through `Observer.body` */
   current: Mob | null = null;
+  /** The mind's own languages, which shadow the body's: they go where the mind goes */
+  languageHolder: LanguageHolder | null = null;
   /** Synced with a client: transfer_to() moves the key along with the mind */
   active = false;
   memory = "";
@@ -75,9 +78,17 @@ export class Mind {
     return null;
   }
 
+  /** get_language_holder(): a copy of the body's own, made the first time it's asked for */
+  getLanguageHolder(): LanguageHolder {
+    this.languageHolder ??= this.current!.getLanguageHolder(false).copy(this);
+    return this.languageHolder;
+  }
+
   /** transfer_to(): move this mind (and its key, if active) into another body */
   transferTo(newCharacter: Mob, forceKeyMove = false): void {
     const oldCurrent = this.current;
+    // A mind that never spoke takes the languages of the body it goes into
+    this.languageHolder ??= newCharacter.getLanguageHolder(false).copy(this);
     // The key moves with whoever is connected: the old body's client, or a ghost carrying this mind
     const player = this.active || forceKeyMove ? this.player : null;
     if (oldCurrent) oldCurrent.mind = null;
