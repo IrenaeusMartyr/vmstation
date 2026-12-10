@@ -2,6 +2,7 @@
 // (structures/fence.dm), personal lockers (secure/personal.dm), abandoned loot crates with their deca-code lock
 // (mining/abandoned_crates.dm), the water cooler (reagent_dispenser.dm) and the Cabin's firepit.
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Item, SuicideDamage } from "../../engine/item";
@@ -477,12 +478,11 @@ export class FermentingBarrel extends Structure {
   reagents: Reagents | null = null;
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(300, this);
+    this.reagents = new Reagents(300, this, ReagentFlag.Drainable | ReagentFlag.AmountVisible);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
     l.push(`<span class='notice'>It is currently ${this.open ? "open, letting you pour liquids in." : "closed, letting you draw liquids from the tap."}</span>`);
-    if (this.reagents?.total) l.push(`It contains ${Math.round(this.reagents.total)} units of liquid.`);
     return l;
   }
   /** makeWine() */
@@ -522,23 +522,14 @@ export class FermentingBarrel extends Structure {
       this.addTimer(() => this.makeWine(item), rand(80, 120) * this.speedMultiplier);
       return true;
     }
-    // pouring in while open, drawing from the tap while closed
-    const c = item as Item & { reagents?: Reagents; amountPerTransfer?: number };
-    if (c.reagents && this.reagents) {
-      const amt = c.amountPerTransfer ?? 10;
-      if (this.open) {
-        const moved = c.reagents.transferTo(this.reagents, amt);
-        user.toChat(moved ? `<span class='notice'>You pour ${Math.round(moved)} units into ${e(this.name)}.</span>` : `<span class='warning'>${e(item.name)} is empty.</span>`);
-      } else {
-        const moved = this.reagents.transferTo(c.reagents, amt);
-        user.toChat(moved ? `<span class='notice'>You fill ${e(item.name)} with ${Math.round(moved)} units from the tap.</span>` : `<span class='warning'>${e(this.name)} is empty.</span>`);
-      }
-      return true;
-    }
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
     this.open = !this.open;
+    if (this.reagents) {
+      if (this.open) this.reagents.flags = (this.reagents.flags & ~ReagentFlag.Drainable) | ReagentFlag.Refillable;
+      else this.reagents.flags = (this.reagents.flags | ReagentFlag.Drainable) & ~ReagentFlag.Refillable;
+    }
     user.toChat(this.open ? `<span class='notice'>You open ${e(this.name)}, letting you fill it.</span>` : `<span class='notice'>You close ${e(this.name)}, letting you draw from its tap.</span>`);
     this.iconState = this.open ? "barrel_open" : "barrel";
     this.updateIcon();

@@ -30,7 +30,7 @@ test("service items and misc tools", async () => {
   assert.equal(can.reagents.total, vol, "a closed can can't be drunk");
   assert.ok(chat.some((m) => m.includes("lid hasn't been opened")), "told the lid is shut");
   can.attackSelf(a);
-  assert.ok(can.reagentFlags & 8, "opened");
+  assert.ok(can.isDrainable(), "opened");
   await can.attack(a, a);
   assert.ok(can.reagents.total < vol, "drank from the opened can");
   // Crushed on the forehead once it's empty

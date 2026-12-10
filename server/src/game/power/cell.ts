@@ -2,6 +2,7 @@
 // A cell holds charge in units of CELLRATE energy (one unit is 1 kJ). Plasma injected into a cell rigs it to explode
 // the next time it is charged or drawn from; explosions and EMPs drain or corrupt it.
 import { Item } from "../../engine/item";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
@@ -11,8 +12,6 @@ import { explosion } from "../explosion";
 import { prob, rand, clamp } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-const INJECTABLE = 1 << 0;
-const DRAINABLE = 1 << 3;
 
 /** /obj/item/stock_parts/cell */
 export class Cell extends Item {
@@ -32,14 +31,13 @@ export class Cell extends Item {
   grownBattery = false;
   rating = 1;
   reagents!: Reagents;
-  reagentFlags = INJECTABLE | DRAINABLE;
   /** Initialize(override_maxcharge) */
   overrideMaxcharge = 0;
 
   override initialize() {
     super.initialize();
     SSobj.processing.add(this);
-    this.reagents = new Reagents(5, this);
+    this.reagents = new Reagents(5, this, ReagentFlag.Injectable | ReagentFlag.Drainable);
     if (this.overrideMaxcharge) this.maxcharge = this.overrideMaxcharge;
     this.charge = this.maxcharge;
     if (this.ratingdesc) this.desc += ` This one has a rating of ${displayEnergy(this.maxcharge)}, and you should not swallow it.`;

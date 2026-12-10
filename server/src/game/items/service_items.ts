@@ -3,6 +3,7 @@
 //    shots burst them
 //  - cream pies (food/snacks_pie.dm): thrown, they splat on whoever they hit and leave them creamed until washed
 import { BulletAct } from "../../engine/atom";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Projectile } from "../combat/weapons";
 import type { Item } from "../../engine/item";
 import type { ThrownThing } from "../../engine/movable";
@@ -22,20 +23,18 @@ import { pick, rand, pTheyre, getEdgeTargetTurf } from "../util";
 import { ALL_DIRS } from "@vmstation/shared";
 
 const e = escapeHtml;
-const DRAINABLE = 1 << 3;
-const OPENCONTAINER = (1 << 2) | (1 << 3) | (1 << 4);
 
 export class SodaCan extends Drink {
   override type = "/obj/item/reagent_containers/food/drinks/soda_cans";
   /** open_soda() */
   openSoda(user: Mob | null) {
     user?.toChat(`You pull back the tab of ${e(this.name)} with a satisfying pop.`);
-    this.reagentFlags |= OPENCONTAINER;
+    this.reagents.flags |= ReagentFlag.OpenContainer;
     this.playSound("can_open", 50, true);
     this.spillable = true;
   }
   override attackSelf(user: Mob) {
-    if (!(this.reagentFlags & DRAINABLE)) this.openSoda(user);
+    if (!this.isDrainable()) this.openSoda(user);
   }
   /** suicide_act(): one big sip, some old-timer's talk, and the young die of it */
   override async suicideAct(H: Mob): Promise<SuicideDamage> {
@@ -44,7 +43,7 @@ export class SodaCan extends Drink {
       H.visibleMessage(`<span class='warning'>${e(H.name)} is trying to take a big sip from ${e(this.name)}... The can is empty!</span>`);
       return SuicideDamage.Shame;
     }
-    if (!(this.reagentFlags & DRAINABLE)) {
+    if (!this.isDrainable()) {
       this.openSoda(null);
       await wait(10);
     }

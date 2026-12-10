@@ -43,7 +43,7 @@ test("welding tool", async () => {
   W.reagents.add(FUEL, 5);
   const screwdriver = world.spawn<any>("/obj/item/screwdriver", null);
   W.attackBy(screwdriver, user);
-  assert.ok(!W.status && W.acceptsReagents && said("can now be attached"), "opened");
+  assert.ok(!W.status && W.isRefillable() && said("can now be attached"), "opened");
   W.attackSelf(user);
   assert.ok(!W.welding && said("can't be turned on while unsecured"), "won't light");
   // emptied into a beaker

@@ -2,6 +2,7 @@
 // and it doses you a little at a time. Unscrew the cap to refill or overclock it with a multitool for clouds of
 // vapour; emag it for bigger clouds and a small chance of it blowing up in your mouth
 import { escapeHtml } from "../../engine/atom";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
@@ -20,7 +21,6 @@ import { pick, prob } from "../util";
 
 const e = escapeHtml;
 const REAGENTS_METABOLISM = 0.4;
-const OPENCONTAINER = (1 << 2) | (1 << 3) | (1 << 4);
 
 export class Vape extends Clothing {
   override type = "/obj/item/clothing/mask/vape";
@@ -29,11 +29,9 @@ export class Vape extends Clothing {
   screw = false;
   superMode = false;
   reagents!: Reagents;
-  reagentFlags = 0;
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.chemVolume, this);
-    this.reagents.noReact = true;
+    this.reagents = new Reagents(this.chemVolume, this, ReagentFlag.NoReact);
     this.reagents.add("/datum/reagent/drug/nicotine", 50);
     if (!this.iconState) {
       const c = pick(["red", "blue", "black", "white", "green", "purple", "yellow", "orange"]);
@@ -45,16 +43,12 @@ export class Vape extends Clothing {
     if (!this.screw) return [];
     return [{ icon: this.icon, state: this.emagged ? "vapeopen_high" : this.superMode ? "vapeopen_med" : "vapeopen_low", layer: 0.1 }];
   }
-  /** OPENCONTAINER while the cap is off: containers pour into it */
-  get acceptsReagents(): boolean {
-    return this.screw;
-  }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("screwdriver")) {
       this.screw = !this.screw;
       user.toChat(`<span class='notice'>You ${this.screw ? "open" : "close"} the cap on ${e(this.name)}.</span>`);
-      if (this.screw) this.reagentFlags |= OPENCONTAINER;
-      else this.reagentFlags &= ~OPENCONTAINER;
+      if (this.screw) this.reagents.flags |= ReagentFlag.OpenContainer;
+      else this.reagents.flags &= ~ReagentFlag.OpenContainer;
       this.updateIcon();
     }
     if (item.isTool("multitool")) {

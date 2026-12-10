@@ -3,6 +3,7 @@
 // tank and the operator's tank spray through a mister; the firefighter tank's nozzle is an extinguisher that swaps
 // to a resin launcher and a resin foamer. The backpack chemical injector doses its wearer while it's on
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -47,13 +48,11 @@ export class WaterTank extends Item implements ActionItem {
   override type = "/obj/item/watertank";
   volume = 500;
   reagents!: Reagents;
-  /** OPENCONTAINER: beakers pour into it */
-  readonly acceptsReagents = true;
   noz: TankNozzle | null = null;
   readonly actions: ItemAction[] = [];
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.volume, this);
+    this.reagents = new Reagents(this.volume, this, ReagentFlag.OpenContainer);
     this.fillTank();
     this.noz = this.makeNoz();
     this.actions.push(new ToggleMisterAction(this));

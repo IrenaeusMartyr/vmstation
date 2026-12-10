@@ -2,6 +2,7 @@
 // explosions), modules/mining/lavaland/ruins/gym.dm (the punching bag and weight machines) and
 // game/objects/structures/mop_bucket.dm.
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -246,11 +247,9 @@ export class MopBucket extends Structure {
   override type = "/obj/structure/mopbucket";
   reagents!: Reagents;
   amountPerTransferFromThis = 5;
-  /** Beakers and buckets pour into it */
-  acceptsReagents = true;
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(100, this);
+    this.reagents = new Reagents(100, this, ReagentFlag.OpenContainer);
     this.updateIcon();
   }
   onReagentChange() {

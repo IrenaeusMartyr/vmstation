@@ -608,6 +608,15 @@ export class Living extends Mob {
     return true;
   }
 
+  /** is_injectable(): anything that can be injected, while mobs are allowed */
+  override isInjectable(user: Mob | null = null, allowmobs = true): boolean {
+    return allowmobs && !!(this as { reagents?: unknown }).reagents && this.canInject(user);
+  }
+  /** is_drawable() */
+  override isDrawable(user: Mob | null = null, allowmobs = true): boolean {
+    return allowmobs && !!(this as { reagents?: unknown }).reagents && this.canInject(user);
+  }
+
   /** is_muzzled(): only carbons wear muzzles */
   isMuzzled(): boolean {
     return false;

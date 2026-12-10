@@ -2,6 +2,7 @@
 // extracts made of chemicals. A crossbreed is made by feeding an adult slime ten extracts of one colour (the core
 // crossing in xenobiology.ts); it comes out as slimecross/[modifier]/[colour], or too unstable if there's none.
 import { escapeHtml as e, ColourPriority } from "../../../engine/atom";
+import { ReagentFlag } from "../../reagents/reagent_flags";
 import type { Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
@@ -100,7 +101,7 @@ export class SlimeCrossBeaker extends Item {
   override type = "/obj/item/slimecrossbeaker";
   delOnEmpty = true;
   listReagents: Record<string, number> | null = null;
-  reagents = new Reagents(50, this);
+  reagents = new Reagents(50, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
 
   override initialize() {
     super.initialize();
@@ -126,6 +127,12 @@ class SlimeCrossAutoinjector extends SlimeCrossBeaker {
   override type = "/obj/item/slimecrossbeaker/autoinjector";
   ignoreFlags = false;
   selfUseOnly = false;
+
+  override initialize() {
+    super.initialize();
+    // Cannot be refilled, since it's basically an autoinjector! (and pax won't be *that* easy to get your hands on)
+    this.reagents.flags = this.isType("/obj/item/slimecrossbeaker/autoinjector/peaceandlove") ? ReagentFlag.None : ReagentFlag.Drawable;
+  }
 
   override attack(M: Mob, user: Mob) {
     if (!this.reagents.total) {

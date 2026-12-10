@@ -4,6 +4,7 @@
 // donor's name, gender, blood type, features, factions and quirks. Otherwise the harvest is a packet of seeds,
 // sometimes two. Pods only grow people while REVIVAL_POD_PLANTS is on in the game options.
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -23,8 +24,6 @@ type BloodData = { donor?: string; ckey?: string | null; gender?: Human["gender"
 export class ReplicaPodSeed extends Seed {
   override type = "/obj/item/seeds/replicapod";
   reagents!: Reagents;
-  /** INJECTABLE | DRAWABLE */
-  acceptsReagents = true;
   volume = 5;
   ckey: string | null = null;
   realName: string | null = null;
@@ -36,7 +35,7 @@ export class ReplicaPodSeed extends Seed {
   containsSample = false;
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.volume, this);
+    this.reagents = new Reagents(this.volume, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
   }
   private lastTotal = 0;
   /** on_reagent_change(): a cloneable sample is remembered, anything else is rejected */

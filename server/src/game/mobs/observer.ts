@@ -488,7 +488,10 @@ export class Observer extends Mob {
     // Login(): the player's ghost form, orbit shape and accessories
     this.ghostOrbit = player.prefs.ghostOrbit ?? "circle";
     this.updateGhostIcon(player.prefs.ghostForm);
-    if (player.checkRights(R_ADMIN) && this.adminGhost) this.toChat("<span class='notice'>You are an admin ghost.</span>");
+    if (player.checkRights(R_ADMIN) && this.adminGhost) {
+      this.hasUnlimitedSiliconPrivilege = true;
+      this.toChat("<span class='notice'>You are an admin ghost.</span>");
+    }
   }
 }
 

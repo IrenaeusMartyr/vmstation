@@ -1,6 +1,7 @@
 // Chilling extracts (crossbreeding/chilling.dm): a unique, primarily defensive effect when filled with 10u plasma
 // and activated in-hand.
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
+import { ReagentFlag } from "../../reagents/reagent_flags";
 import type { Mob } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
@@ -21,7 +22,7 @@ import { SlimeCross, PLASMA } from "./corecross";
 /** /obj/item/slimecross/chilling */
 class ChillingExtract extends SlimeCross {
   override type = "/obj/item/slimecross/chilling";
-  reagents = new Reagents(10, this);
+  reagents = new Reagents(10, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
 
   override attackSelf(user: Mob) {
     if (!this.reagents.has(PLASMA, 10)) {

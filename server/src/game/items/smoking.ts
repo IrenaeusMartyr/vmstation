@@ -4,6 +4,7 @@
 // their mouth every ten seconds and burn down to a butt. Pipes are packed with dried plants. Zippos flick open in
 // style; cheap lighters can burn a careless thumb. Rolling paper wraps a dried plant into a rollie
 import { addKnockoff, getKnockoff } from "../components/knockoff";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Intent, Mob } from "../../engine/mob";
@@ -26,7 +27,6 @@ import { Clothing } from "./items";
 import { pick, pS, pTheir, pTheyre, pThey, prob, rand } from "../util";
 
 const REAGENTS_METABOLISM = 0.4;
-const INJECTABLE = 1 << 0;
 const LIGHT_COLOR_FIRE = "#FAA019";
 const LIGHT_COLOR_CYAN = "#7DE1E1";
 
@@ -154,13 +154,10 @@ export class Cigarette extends Clothing {
   chemVolume = 30;
   listReagents: Record<string, number> | null = null;
   reagents!: Reagents;
-  reagentFlags = 0;
 
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.chemVolume, this);
-    this.reagentFlags = INJECTABLE;
-    this.reagents.noReact = true;
+    this.reagents = new Reagents(this.chemVolume, this, ReagentFlag.Injectable | ReagentFlag.NoReact);
     if (this.listReagents) this.reagents.addMany(this.listReagents);
     if (this.startsLit) this.light();
     // 90% to knock off when wearing a mask

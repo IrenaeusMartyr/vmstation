@@ -637,7 +637,7 @@ export class HydroTray extends Machinery {
         msg = `${e(user.name)} uses ${e(src.name)} on ${e(target)}`;
         irrigate = true;
       }
-      if (src.reagentFlags & (1 << 3)) this.playSound("sound/effects/slosh.ogg", 25, true);
+      if (src.isDrainable()) this.playSound("sound/effects/slosh.ogg", 25, true);
     }
     if (irrigate && transfer > 30 && src.reagents.total >= 30 && this.usingIrrigation) {
       trays = this.findConnected();

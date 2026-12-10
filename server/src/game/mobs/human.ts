@@ -186,6 +186,8 @@ interface CarbonOrgan {
 /** CHANGELING_DRAIN: the source of an absorbed victim's husking and ruined DNA */
 const CHANGELING_DRAIN = "drain";
 
+/** SCAN_REAGENTS in clothing_flags (items.ts ClothingFlag.ScanReagents) */
+const SCAN_REAGENTS = 1 << 9;
 export class Carbon extends Living {
   /** check_limb_hit(): when a limb is missing the damage is actually passed to the chest */
   override checkLimbHit(hitZone: string): string | null {
@@ -2198,6 +2200,14 @@ export class Human extends Carbon {
     return null;
   }
 
+  /** can_see_reagents(): science goggles, and anything else on the face or head that scans reagents */
+  override canSeeReagents(): boolean {
+    if (super.canSeeReagents()) return true;
+    for (const I of [this.slots.glasses, this.slots.head, this.slots.wear_mask]) {
+      if (I?.isType("/obj/item/clothing") && (I as Clothing).clothingFlags & SCAN_REAGENTS) return true;
+    }
+    return false;
+  }
   /** get_bank_account(): the account registered to the card get_idcard() finds, or false */
   getBankAccount(): Account | false {
     const I = this.getIdcard();

@@ -1,6 +1,7 @@
 // More structures: the large trash bin that empties into a trash bag (crates/bins.dm), paper frame walls and doors
 // (window.dm, mineral_doors.dm), the puddle (watercloset.dm), and the geyser that a reinforced plunger starts (lavaland/geyser.dm).
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -165,7 +166,7 @@ export class Geyser extends Structure {
   }
   startChemming() {
     this.activated = true;
-    this.reagents = new Reagents(this.maxVolume, this);
+    this.reagents = new Reagents(this.maxVolume, this, ReagentFlag.Drainable);
     this.reagents.add(this.reagentId, this.startVolume);
     SSobj.processing.add(this);
     if (this.eruptingState) this.iconState = this.eruptingState;

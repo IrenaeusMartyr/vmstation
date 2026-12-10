@@ -11,7 +11,6 @@ import { ReagentMethod } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
 
 const e = escapeHtml;
-const DRAINABLE = 1 << 3;
 
 /** possible_states: reagent -> [icon_state, name, desc], parsed out of the typetree's raw list */
 const statesCache = new Map<string, Record<string, [string, string, string]>>();
@@ -104,7 +103,7 @@ export class Condiment extends Food {
       if (this.reagents.total >= this.reagents.maxVolume) return void user.toChat(`<span class='warning'>${e(this.name)} is full!</span>`);
       const n = tr.transferTo(this.reagents, this.amountPerTransferFromThis);
       user.toChat(`<span class='notice'>You fill ${e(this.name)} with ${Math.round(n)} units of the contents of ${e(target.name)}.</span>`);
-    } else if (((target as Atom & { reagentFlags?: number }).reagentFlags ?? 0) & DRAINABLE || target.isType("/obj/item/reagent_containers/food/snacks")) {
+    } else if (target.isDrainable() || target.isType("/obj/item/reagent_containers/food/snacks")) {
       if (!this.reagents.total) return void user.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`);
       if (tr.total >= tr.maxVolume) return void user.toChat(`<span class='warning'>you can't add anymore to ${e(target.name)}!</span>`);
       const n = this.reagents.transferTo(tr, this.amountPerTransferFromThis);

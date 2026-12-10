@@ -2,6 +2,7 @@
 // the action button, the death and emote triggers), each kind of implant, the implanter, the implant case and the
 // implant pad. Surgery's implant removal takes them out again
 import { unbrainwash } from "../antag/brainwashing";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -246,7 +247,7 @@ export const trackedChemImplants = new Set<ChemImplant>();
 /** /obj/item/implant/chem: fifty units, let out by the prisoner console or the host's death */
 export class ChemImplant extends Implant {
   override type = "/obj/item/implant/chem";
-  reagents = new Reagents(50, this);
+  reagents = new Reagents(50, this, ReagentFlag.OpenContainer);
   override initialize() {
     super.initialize();
     trackedChemImplants.add(this);

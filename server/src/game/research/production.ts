@@ -5,6 +5,7 @@
 // would otherwise be a material duplicator. The interface is the browse window, on the console or (consoleless
 // machines) the machine itself
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -83,15 +84,12 @@ export class Production extends RndMachine implements UIHost {
   screen = FabricatorScreen.Main;
   selectedCategory: string | null = null;
   reagents!: Reagents;
-  /** OPENCONTAINER: beakers pour in */
-  acceptsReagents = true;
 
   override initialize() {
     super.initialize();
     // ui_interact(): only consoleless machines have a window of their own
     if (!this.consolelessInterface) this.uiKind = "";
-    this.reagents = new Reagents(0, this);
-    this.reagentFlags = (1 << 2) | (1 << 3);
+    this.reagents = new Reagents(0, this, ReagentFlag.OpenContainer);
     this.storedResearch = new Techweb();
     this.hostResearch = SSresearch.scienceTech;
     this.updateResearch();

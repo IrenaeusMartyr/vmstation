@@ -5,6 +5,7 @@
 //    analyse mode learns new reagents from containers it's pointed at
 //  - the medical beam: the handheld medbeam, mounted
 import { escapeHtml } from "../../engine/atom";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
@@ -180,8 +181,7 @@ export class MechSyringeGun extends MechMedical {
   reagents = new Reagents(75, this);
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.maxVolume, this);
-    this.reagents.noReact = true;
+    this.reagents = new Reagents(this.maxVolume, this, ReagentFlag.NoReact);
     this.range = MECHA_MELEE | MECHA_RANGED;
   }
   override equipInfo() {

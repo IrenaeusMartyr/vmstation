@@ -1,6 +1,7 @@
 // Industrial extracts (crossbreeding/industrial.dm): slowly drink up the plasma put in them, two units at a time,
 // and make their item once they've had enough.
 import { registerType } from "../../../engine/registry";
+import { ReagentFlag } from "../../reagents/reagent_flags";
 import { subtypesOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import type { Item } from "../../../engine/item";
@@ -21,7 +22,7 @@ class IndustrialExtract extends SlimeCross {
   private plasmaabsorbed = 0;
   /** How many items to spawn */
   itemamount = 1;
-  reagents = new Reagents(100, this);
+  reagents = new Reagents(100, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
 
   override examine(user: import("../../../engine/mob").Mob) {
     const l = super.examine(user);

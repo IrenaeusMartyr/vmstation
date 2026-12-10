@@ -1,6 +1,7 @@
 // Burning extracts (crossbreeding/burning.dm): a unique, primarily offensive effect when filled with 10u plasma
 // and activated in-hand.
 import { escapeHtml as e } from "../../../engine/atom";
+import { ReagentFlag } from "../../reagents/reagent_flags";
 import type { Mob } from "../../../engine/mob";
 import { factionRef } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
@@ -31,7 +32,7 @@ import { SlimeCross, PLASMA } from "./corecross";
 /** /obj/item/slimecross/burning */
 class BurningExtract extends SlimeCross {
   override type = "/obj/item/slimecross/burning";
-  reagents = new Reagents(10, this);
+  reagents = new Reagents(10, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
 
   override attackSelf(user: Mob) {
     if (!this.reagents.has(PLASMA, 10)) {

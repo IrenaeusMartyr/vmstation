@@ -468,15 +468,12 @@ function dropItemToGround(user: Mob, I: Item): boolean {
 }
 
 // ---- the damp rag ----
-/** OPENCONTAINER: REFILLABLE | DRAINABLE */
-const OPENCONTAINER = (1 << 2) | (1 << 3);
 export class Rag extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/rag";
   override volume = 5;
   override amountPerTransferFromThis = 5;
   override possibleTransferAmounts: number[] = [];
   override spillable = false;
-  override reagentFlags = OPENCONTAINER;
 
   override buildOverlays() {
     return [];

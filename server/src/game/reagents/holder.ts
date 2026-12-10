@@ -3,6 +3,7 @@
 // tastes, and metabolism with overdoses and addictions inside a carbon. The reagents themselves are the classes of
 // reagent.ts; the reaction recipes come from the type tree.
 import type { Atom } from "../../engine/atom";
+import { ReagentFlag } from "./reagent_flags";
 import type { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
@@ -140,15 +141,25 @@ export class Reagents {
   /** chem_temp */
   chemTemp = 150;
   owner: ReagentOwner | null;
+  /** flags: INJECTABLE, DRAWABLE, REFILLABLE, DRAINABLE, TRANSPARENT, AMOUNT_VISIBLE, NO_REACT */
+  flags: number;
   /** NO_REACT: stasis beakers and cryo cells */
-  noReact = false;
+  get noReact(): boolean {
+    return !!(this.flags & ReagentFlag.NoReact);
+  }
+  set noReact(v: boolean) {
+    if (v) this.flags |= ReagentFlag.NoReact;
+    else this.flags &= ~ReagentFlag.NoReact;
+  }
   addictionTick = 1;
   /** The reagents the owner is addicted to */
   addictionList: Reagent[] = [];
 
-  constructor(maxVolume: number, owner: Atom | null = null) {
+  /** create_reagents(max_vol, flags) */
+  constructor(maxVolume: number, owner: Atom | null = null, flags: number = ReagentFlag.None) {
     this.maxVolume = maxVolume;
     this.owner = owner;
+    this.flags = flags;
   }
 
   /** total_volume */

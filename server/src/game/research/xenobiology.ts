@@ -2,6 +2,7 @@
 // kitchen_machinery/processor.dm (the slime processor) and kitchen_machinery/monkeyrecycler.dm.
 // The slime mob itself is mobs/slime.ts; extract reactions are reagents/slime_reactions.ts.
 import { Item } from "../../engine/item";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { Mob, Stat } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -44,7 +45,7 @@ export class SlimeExtract extends Item {
   recurring = false;
   /** Reagents required for activation */
   activateReagents: string[] = [];
-  reagents = new Reagents(100, this);
+  reagents = new Reagents(100, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
   /** required_other: an extract only reacts while it has uses left */
   allowsSpecialReaction() {
     return this.uses > 0;

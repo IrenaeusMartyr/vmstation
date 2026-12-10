@@ -1,5 +1,6 @@
 // Chem machines: dispensers (chem, soda, booze), the chemmaster, and the big tanks (water, fuel).
 import { logBomber } from "../../admin/secrets_logs";
+import { ReagentFlag } from "./reagent_flags";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import type { Overlay } from "@vmstation/shared";
@@ -252,13 +253,8 @@ export class ReagentDispenserTank extends Structure {
   reagents!: Reagents;
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.tankVolume, this);
+    this.reagents = new Reagents(this.tankVolume, this, ReagentFlag.Drainable | ReagentFlag.AmountVisible);
     this.reagents.add(this.reagentId, this.tankVolume);
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`It contains ${Math.round(this.reagents.total)} units.`);
-    return l;
   }
   /** tesla_act(): a fuel tank extends the zap, then goes up */
   override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<import("../../engine/atom").Atom>) {

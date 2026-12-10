@@ -5,6 +5,7 @@
 // processing time. The deep fryer fries anything that isn't a tool or a container in its cooking oil: the longer it
 // stays in, the more fried it comes out, and a grabbed person's face can be dunked in the hot oil.
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { NODROP, Mob } from "../../engine/mob";
@@ -309,7 +310,7 @@ export class DeepFryer extends Machinery {
   private fryLoop: LoopingSound | null = null;
 
   override initialize() {
-    this.reagents = new Reagents(50, this);
+    this.reagents = new Reagents(50, this, ReagentFlag.OpenContainer);
     super.initialize();
     this.fryLoop = new LoopingSound("/datum/looping_sound/deep_fryer", [this], false);
     this.reagents.add(COOKING_OIL, 25);

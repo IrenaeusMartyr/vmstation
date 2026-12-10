@@ -734,6 +734,12 @@ export class Mob extends Movable {
   hasUnlimitedAccess(): boolean {
     return false;
   }
+  /** has_unlimited_silicon_privilege: silicons, bots, drones and admin ghosts */
+  hasUnlimitedSiliconPrivilege: boolean | number = false;
+  /** can_see_reagents(): dead guys and silicons can always see reagents */
+  canSeeReagents(): boolean {
+    return this.stat === Stat.Dead || !!this.hasUnlimitedSiliconPrivilege;
+  }
 
   /** An item hit us (melee). Living mobs override with damage */
   attackedBy(item: Item, user: Mob) {}

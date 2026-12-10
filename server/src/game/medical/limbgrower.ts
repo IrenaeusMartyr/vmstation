@@ -1,6 +1,7 @@
 // The limb grower, from game/machinery/limbgrower.dm: pour synthflesh in, pick a species and a limb, and out comes
 // a synthetic limb ready for limb attachment surgery. An emag unlocks the synthetic arm blade.
 import { world } from "../../engine/world";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -41,7 +42,7 @@ function limbDesigns(): LimbDesign[] {
 
 export class LimbGrower extends Machinery implements UIHost {
   override type = "/obj/machinery/limbgrower";
-  reagents = new Reagents(100, this);
+  reagents = new Reagents(100, this, ReagentFlag.OpenContainer);
   busy = false;
   prodCoeff = 1;
   growerEmagged = false;
@@ -51,7 +52,7 @@ export class LimbGrower extends Machinery implements UIHost {
   uiSize: [number, number] = [400, 500];
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(100, this);
+    this.reagents = new Reagents(100, this, ReagentFlag.OpenContainer);
   }
   /** stored_research: the initial designs, and the emagged ones once it's been emagged */
   known() {

@@ -1077,7 +1077,7 @@ export class BeerNuke extends Nuke {
     return l;
   }
   override attackBy(W: Item, user: Mob): boolean | Promise<boolean> {
-    if (this.keg && ((W as Item & { reagentFlags?: number }).reagentFlags ?? 0) & REFILLABLE) {
+    if (this.keg && W.isRefillable()) {
       // Redirect refillable containers to the keg, allowing them to be filled; pretend we handled the attack, too
       W.afterAttack(this.keg, user, true, {});
       return true;

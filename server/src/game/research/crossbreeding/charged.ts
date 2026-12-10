@@ -1,6 +1,7 @@
 // Charged extracts (crossbreeding/charged.dm): an effect related to their normal extract's when filled with 10u
 // plasma and activated in-hand.
 import { escapeHtml as e } from "../../../engine/atom";
+import { ReagentFlag } from "../../reagents/reagent_flags";
 import type { Mob } from "../../../engine/mob";
 import { registerType } from "../../../engine/registry";
 import { subtypesOf } from "../../../engine/typetree";
@@ -24,7 +25,7 @@ const SLIME_EXTRACT = 1 << 5;
 /** /obj/item/slimecross/charged */
 class ChargedExtract extends SlimeCross {
   override type = "/obj/item/slimecross/charged";
-  reagents = new Reagents(10, this);
+  reagents = new Reagents(10, this, ReagentFlag.Injectable | ReagentFlag.Drawable);
 
   override attackSelf(user: Mob) {
     if (!this.reagents.has(PLASMA, 10)) {

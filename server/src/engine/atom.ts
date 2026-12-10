@@ -12,6 +12,7 @@ import type { Rcd } from "../game/items/rcd";
 import type { RcdVals } from "../game/rcd_defines";
 import type { Mecha } from "../game/mecha/mecha";
 import type { Projectile } from "../game/combat/weapons";
+import { ReagentFlag } from "../game/reagents/reagent_flags";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
 import { initial } from "./typetree";
@@ -54,6 +55,14 @@ export const enum BulletAct {
   /** It hit us but it should hit something on the same turf too. Usually used for turfs */
   Turf = "TURF",
 }
+
+/** The reagent holder as atoms see it (game/reagents/holder.ts) */
+interface ReagentHolderView {
+  flags: number;
+  list: { name: string; volume: number }[];
+  readonly total: number;
+}
+
 
 export class Atom extends Datum {
   override type = "/atom";
@@ -287,9 +296,47 @@ export class Atom extends Datum {
     const article = /^[aeiou]/i.test(this.name) ? "an" : "a";
     const lines = [`That's ${this.properName ? "" : article + " "}<b>${escapeHtml(this.name)}</b>.`];
     if (this.desc) lines.push(escapeHtml(this.desc));
+    const R = this.reagentHolder();
+    if (R) {
+      if (R.flags & ReagentFlag.Transparent) {
+        lines.push("It contains:");
+        if (R.list.length) {
+          // Show each individual reagent, or just the total volume
+          if (user.canSeeReagents()) for (const r of R.list) lines.push(`${r.volume} units of ${escapeHtml(r.name)}`);
+          else lines.push(`${R.list.reduce((t, r) => t + r.volume, 0)} units of various reagents`);
+        } else lines.push("Nothing.");
+      } else if (R.flags & ReagentFlag.AmountVisible) {
+        if (R.total) lines.push(`<span class='notice'>It has ${R.total} unit${R.total === 1 ? "" : "s"} left.</span>`);
+        else lines.push("<span class='danger'>It's empty.</span>");
+      }
+    }
     // Components without a class of their own (armour plates...) add their lines here
     world.events.emit("examineExtra", this, user, lines);
     return lines;
+  }
+  /** reagents: the holder, for those that have one */
+  protected reagentHolder(): ReagentHolderView | null {
+    return (this as { reagents?: ReagentHolderView | null }).reagents ?? null;
+  }
+  /** is_open_container(): convenience to see if a container is open for chemistry handling */
+  isOpenContainer(): boolean {
+    return this.isRefillable() && this.isDrainable();
+  }
+  /** is_injectable(): can droppers and syringes add to it */
+  isInjectable(_user: Mob | null = null, _allowmobs = true): boolean {
+    return !!((this.reagentHolder()?.flags ?? 0) & (ReagentFlag.Injectable | ReagentFlag.Refillable));
+  }
+  /** is_drawable(): can a syringe draw from it */
+  isDrawable(_user: Mob | null = null, _allowmobs = true): boolean {
+    return !!((this.reagentHolder()?.flags ?? 0) & (ReagentFlag.Drawable | ReagentFlag.Drainable));
+  }
+  /** is_refillable(): can its reagents be refilled */
+  isRefillable(): boolean {
+    return !!((this.reagentHolder()?.flags ?? 0) & ReagentFlag.Refillable);
+  }
+  /** is_drainable(): can it be drained of reagents */
+  isDrainable(): boolean {
+    return !!((this.reagentHolder()?.flags ?? 0) & ReagentFlag.Drainable);
   }
   /** set true for named things like "Ian" so we don't say "a Ian" */
   properName = false;

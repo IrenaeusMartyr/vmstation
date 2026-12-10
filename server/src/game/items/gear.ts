@@ -2,6 +2,7 @@
 // implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
 // mesons/thermals, monkey cubes, crayons and stethoscopes. Each one a little port of its original .dm
 import { TurfWet } from "../turfs/wet_floor";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { getButchering } from "../components/butchering";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -155,7 +156,7 @@ export class Extinguisher extends Item {
   }
   /** refill(): a fresh holder full of its chem */
   refill() {
-    this.reagents = new Reagents(this.maxWater === Infinity ? 1e9 : this.maxWater, this);
+    this.reagents = new Reagents(this.maxWater === Infinity ? 1e9 : this.maxWater, this, ReagentFlag.AmountVisible);
     this.reagents.add(this.chem, this.maxWater === Infinity ? 1e9 : this.maxWater);
   }
   override attackSelf(user: Mob) {

@@ -1,6 +1,7 @@
 // Reagent containers: beakers, bottles, syringes, hypos, pills, patches, sprays, droppers, food and drinks.
 // Ported from modules/reagents/reagent_containers + modules/food_and_drinks
 import { Trait } from "../../engine/traits";
+import { ReagentFlag } from "./reagent_flags";
 import { resolvedVars } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
@@ -48,13 +49,13 @@ export class ReagentContainer extends Item {
   possibleTransferAmounts: number[] = [5, 10, 15, 20, 25, 30];
   listReagents: Record<string, number> | null = null;
   spillable = false;
-  /** OPENCONTAINER etc */
-  reagentFlags = 0;
+  /** reagent_flags: the holder's flags (OPENCONTAINER etc) */
+  reagentFlags: number = ReagentFlag.None;
   reagents!: Reagents;
 
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(this.volume, this);
+    this.reagents = new Reagents(this.volume, this, this.reagentFlags);
     this.addInitialReagents();
     this.updateIcon();
   }
@@ -68,12 +69,6 @@ export class ReagentContainer extends Item {
     this.updateIcon();
   }
 
-  /** is_open_container(): refillable and drainable */
-  isOpenContainer(): boolean {
-    const REFILLABLE = 1 << 2, DRAINABLE = 1 << 3;
-    return !!(this.reagentFlags & REFILLABLE) && !!(this.reagentFlags & DRAINABLE);
-  }
-
   /** ctrl-click / context verb: change the transfer amount */
   contextVerbs() {
     return this.possibleTransferAmounts.length > 1 ? [{ name: "transfer", label: "Set Transfer Amount" }] : [];
@@ -84,15 +79,6 @@ export class ReagentContainer extends Item {
     const i = list.indexOf(this.amountPerTransferFromThis);
     this.amountPerTransferFromThis = list[(i + 1) % list.length];
     user.toChat(`<span class='notice'>${escapeHtml(this.name)}'s transfer amount is now ${this.amountPerTransferFromThis} units.</span>`);
-  }
-
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.reagents?.total) {
-      // Science goggles show the exact contents in the original. We show them to everyone adjacent, the original was a pain
-      l.push(user.adjacent(this) ? `It contains: ${this.reagents.describe()}` : `It contains ${this.reagents.total.toFixed(0)} units of various reagents.`);
-    } else l.push("It's empty.");
-    return l;
   }
 
   /** splash on someone (harm intent) */
@@ -160,7 +146,7 @@ export class GlassContainer extends ReagentContainer {
       return;
     }
     // Pouring into another open container
-    if (other && (target instanceof GlassContainer || target instanceof Drink || (target as any).acceptsReagents)) {
+    if (other && target.isRefillable()) {
       if (!this.reagents.total) {
         user.toChat(`<span class='warning'>${escapeHtml(this.name)} is empty!</span>`);
         return;
@@ -522,7 +508,6 @@ export class Drink extends Food {
   isGlass = true;
   override volume = 50;
   override possibleTransferAmounts = [5, 10, 15, 20, 25, 30, 50];
-  acceptsReagents = true;
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Carbon)) return;
     if (!this.reagents.total) {
@@ -530,7 +515,7 @@ export class Drink extends Food {
       return;
     }
     // is_drainable(): a can with its tab still on
-    if (!(this.reagentFlags & (1 << 3))) {
+    if (!this.isDrainable()) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)}'s lid hasn't been opened!</span>`);
       return;
     }

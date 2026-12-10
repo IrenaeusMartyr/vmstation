@@ -3,6 +3,7 @@
 // glass that can be smashed, repaired or re-glazed, and its lock is toggled with a multitool or by the AI; the tank
 // dispenser holds up to ten oxygen and ten plasma tanks; the dresser changes your underwear.
 import { SpeciesTrait } from "../mobs/species_defines";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { type Mob } from "../../engine/mob";
@@ -723,7 +724,7 @@ export class JanitorialCart extends Structure implements UIHost {
   uiSize: [number, number] = [240, 160];
 
   override initialize() {
-    this.reagents = new Reagents(100, this);
+    this.reagents = new Reagents(100, this, ReagentFlag.OpenContainer);
     super.initialize();
   }
   /** wet_mop() */

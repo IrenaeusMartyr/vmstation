@@ -1,6 +1,7 @@
 // The basic items: clothes, id cards, pdas, stacks, tools, bags. The typetree gives them
 // names and sprites, these classes give them brains (small ones)
 import { cluwneDenied } from "../cluwne";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Overlay } from "@vmstation/shared";
 import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -759,8 +760,6 @@ export class MetalSheet extends Stack {
 /** Ticks a lit welder burns before it uses up a unit of fuel */
 const WELDER_FUEL_BURN_INTERVAL = 13;
 const FUEL = "/datum/reagent/fuel";
-const REFILLABLE = 1 << 2;
-const WELDER_OPENCONTAINER = (1 << 2) | (1 << 3) | (1 << 4);
 
 /** /obj/item/weldingtool (weldingtool.dm): welding fuel in its tank, burnt a unit every thirteen ticks while lit and
  *  for each job; a screwdriver opens it to be refilled or built into a flamethrower; plasma in the tank blows it up
@@ -783,18 +782,12 @@ export class Welder extends Item {
   actiSound = "sound/items/welderactivate.ogg";
   deacSound = "sound/items/welderdeactivate.ogg";
   reagents!: Reagents;
-  reagentFlags = 0;
 
   override initialize() {
     super.initialize();
     this.reagents = new Reagents(this.maxFuel, this);
     this.reagents.add(FUEL, this.maxFuel);
     this.updateIcon();
-  }
-
-  /** Open, beakers can pour into it */
-  get acceptsReagents() {
-    return !!(this.reagentFlags & REFILLABLE);
   }
 
   /** get_fuel() */
@@ -872,9 +865,8 @@ export class Welder extends Item {
 
   override afterAttack(O: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
-    const other = O as Atom & { reagents?: Reagents; reagentFlags?: number; acceptsReagents?: boolean };
-    if (!this.status && other.reagents && ((other.reagentFlags ?? 0) & REFILLABLE || other.acceptsReagents)) {
-      this.reagents.transferTo(other.reagents, this.reagents.total);
+    if (!this.status && O.isRefillable()) {
+      this.reagents.transferTo((O as Atom & { reagents: Reagents }).reagents, this.reagents.total);
       user.toChat(`<span class='notice'>You empty ${escapeHtml(this.name)}'s fuel tank into ${escapeHtml(O.name)}.</span>`);
       this.updateIcon();
     }
@@ -1018,10 +1010,10 @@ export class Welder extends Item {
     this.status = !this.status;
     if (this.status) {
       user.toChat(`<span class='notice'>You resecure ${escapeHtml(this.name)} and close the fuel tank.</span>`);
-      this.reagentFlags &= ~WELDER_OPENCONTAINER;
+      this.reagents.flags &= ~ReagentFlag.OpenContainer;
     } else {
       user.toChat(`<span class='notice'>${escapeHtml(this.name)} can now be attached, modified, and refuelled.</span>`);
-      this.reagentFlags |= WELDER_OPENCONTAINER;
+      this.reagents.flags |= ReagentFlag.OpenContainer;
     }
     addFingerprint(this, user);
   }

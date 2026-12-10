@@ -1,6 +1,7 @@
 // Pens, ported from modules/paperwork/pen.dm: rotating the head (which the uplink pen listens for), stabbing,
 // renaming things, the four-colour pen, the sleepy pen and the energy dagger.
 import { escapeHtml } from "../../engine/atom";
+import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Atom } from "../../engine/atom";
 import { Item, SuicideDamage, WEIGHT_CLASS_NORMAL, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -125,7 +126,7 @@ class FourColorPen extends Pen {
 class SleepyPen extends Pen {
   override type = "/obj/item/pen/sleepy";
   /** create_reagents(45, OPENCONTAINER) */
-  readonly reagents = new Reagents(45, this);
+  readonly reagents = new Reagents(45, this, ReagentFlag.OpenContainer);
 
   override initialize(): void {
     super.initialize();

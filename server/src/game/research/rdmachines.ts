@@ -11,8 +11,6 @@ import { electrocuteMob } from "../power/power";
 import { doSparks } from "../effects/effects";
 import { prob } from "../util";
 
-const REFILLABLE = 1 << 2;
-const DRAINABLE = 1 << 3;
 
 /** The R&D console, as its devices see it */
 export interface RndConsoleLink {
@@ -60,8 +58,6 @@ export class RndMachine extends Machinery {
   /** the item loaded inside the machine (currently only used by experimentor and destructive analyzer) */
   loadedItem: Item | null = null;
   wires: Wires | null = null;
-  /** reagents.flags: production machines are open containers */
-  reagentFlags = 0;
 
   resetBusy() {
     this.busy = false;
@@ -96,7 +92,7 @@ export class RndMachine extends Machinery {
       return true;
     }
     // inserting reagents into the machine
-    if (this.reagentFlags & REFILLABLE && ((O as Item & { reagentFlags?: number }).reagentFlags ?? 0) & DRAINABLE) return false;
+    if (this.isRefillable() && O.isDrainable()) return false;
     const inserted = this.insertItem(O, user);
     if (inserted instanceof Promise) return inserted.then((r) => r || this.parentAttackBy(O, user) || super.attackBy(O, user, params));
     if (inserted) return true;

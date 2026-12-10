@@ -164,11 +164,10 @@ export class ChemGrenade extends Grenade {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.stage === GRENADE_READY) l.push(`The timer is set to ${this.detTime / 10} seconds.`);
-    const scanner = user instanceof Human && (user.slots.glasses?.isType("/obj/item/clothing/glasses/science") || user.slots.head?.isType("/obj/item/clothing/head/helmet/space/hardsuit/rd"));
-    if (scanner) {
+    if (user.canSeeReagents()) {
       if (this.beakers.length) {
         l.push("<span class='notice'>You scan the grenade and detect the following reagents:</span>");
-        for (const b of this.beakers) for (const r of (b as ReagentContainer).reagents?.list ?? []) l.push(`<span class='notice'>${Math.round(r.volume * 10) / 10} units of ${e(reagentName(r.type))} in the ${e(b.name)}.</span>`);
+        for (const b of this.beakers) for (const r of (b as ReagentContainer).reagents?.list ?? []) l.push(`<span class='notice'>${r.volume} units of ${e(r.name)} in the ${e(b.name)}.</span>`);
         if (this.beakers.length === 1) l.push("<span class='notice'>You detect no second beaker in the grenade.</span>");
       } else l.push("<span class='notice'>You scan the grenade, but detect nothing.</span>");
     } else if (this.stage !== GRENADE_READY && this.beakers.length) {
