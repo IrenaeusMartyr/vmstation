@@ -4,11 +4,16 @@
 // oil behind; bloody gibs hold liquid gibs and start to rot two minutes after they land.
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
+import { Trait } from "../../engine/traits";
+import { hasGravity } from "../power/gravity";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Effect, Cleanable, TempVisual, doSparks } from "./effects";
 import { Living } from "../mobs/living";
 import { addBloodDNA, bloodOf } from "../forensics";
+const bloodReplaceDecal = (..._a: unknown[]) => {};
 import { randomBloodType } from "../mobs/names";
 import { addInfective, getStaticViruses, infectiveDiseases } from "../disease/infective";
 import { DISEASE_SPREAD_CONTACT_FLUIDS, type Disease } from "../disease/disease";
@@ -131,6 +136,16 @@ export abstract class Gibs extends Cleanable {
 /** /obj/effect/decal/cleanable/blood/gibs */
 export class BloodGibs extends Gibs {
   override type = "/obj/effect/decal/cleanable/blood/gibs";
+  /** Crossed(): a squelch underfoot */
+  override crossed(L: Movable, oldLoc: Atom | null) {
+    if (L instanceof Living && hasGravity(this.loc as Turf | null)) this.loc?.playSound("sound/effects/gib_step.ogg", L.hasTrait(Trait.LightStep) ? 20 : 50, true);
+    super.crossed(L, oldLoc);
+  }
+  /** blood/replace_decal(): gibs are cleanable/blood too */
+  override replaceDecal(C: Cleanable): boolean {
+    bloodReplaceDecal(this, C);
+    return super.replaceDecal(C);
+  }
   alreadyRotting = false;
   override initialize() {
     super.initialize();

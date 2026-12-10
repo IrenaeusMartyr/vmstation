@@ -126,9 +126,9 @@ test("internal organs", async () => {
   // A cat tail on a human adds its mutant bodypart; taking it out takes the part away
   const tail = world.spawn<any>("/obj/item/organ/tail/cat", T);
   insertOrgan(H, tail, null);
-  assert.ok(H.mutantBodyparts?.has("tail_human") && H.features.tail_human === "Cat", "a cat tail");
+  assert.ok(H.species.mutantBodyparts.includes("tail_human") && H.features.tail_human === "Cat", "a cat tail");
   removeOrgan(H, tail, null);
-  assert.ok(!H.mutantBodyparts?.has("tail_human"), "no tail");
+  assert.ok(!H.species.mutantBodyparts.includes("tail_human"), "no tail");
 
   // Removing the brain (a vital organ) kills
   const brain = getOrgan(H, "brain")!;

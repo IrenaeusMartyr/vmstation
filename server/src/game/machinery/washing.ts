@@ -18,11 +18,11 @@ import { Living } from "../mobs/living";
 import { Under } from "../items/uniforms";
 import { Crayon } from "../items/crayons";
 import { newStack } from "../items/items";
-import { addFingerprint, CLEAN_WEAK } from "../forensics";
+import { addFingerprint } from "../forensics";
+import { CLEAN_WEAK, CLEAN_STRENGTH_BLOOD } from "../cleaning_defines";
 import { pick, prob, rand } from "../util";
 
 /** CLEAN_STRENGTH_BLOOD */
-const CLEAN_STRENGTH_BLOOD = CLEAN_WEAK;
 /** What dyes the wash */
 const COLOR_SOURCES = ["/obj/item/toy/crayon", "/obj/item/stamp", "/obj/item/reagent_containers/food/snacks/grown/rainbow_flower", "/obj/item/stack/ore/bluespace_crystal"];
 const RAINBOW_FLOWER = "/obj/item/reagent_containers/food/snacks/grown/rainbow_flower";

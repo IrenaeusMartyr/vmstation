@@ -8,7 +8,7 @@ import { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, resolvedVars, typeExists } from "../../engine/typetree";
 import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { OpenTurf } from "../turfs/turfs";
@@ -16,6 +16,7 @@ import { Reagents } from "../reagents/holder";
 import { pick, pickWeight, prob, rand } from "../util";
 import { maintenanceLoot } from "./maintenance_loot";
 import { isStationLevel } from "../levels";
+import { BloodState } from "../blood_states";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** The effects whose own singularity_act() returns without a thing: the abstract, the visual and the magical */
@@ -203,27 +204,51 @@ export class Decal extends Effect {
 export class Cleanable extends Decal {
   override type = "/obj/effect/decal/cleanable";
   randomIconStates: string[] | null = null;
+  /** blood_state: the kind of mess it is ("I'm sorry but cleanable/blood code is ass, and so is blood_DNA") */
   bloodState = "";
+  /** bloodiness: 0-100, amount of blood in this decal, used for making footprints and affecting the alpha of bloody
+   *  footprints */
+  bloodiness = 0;
   /** mergeable_decal: a second one on a tile joins the first */
   mergeableDecal = true;
   /** What can be scooped up off the floor */
   reagents!: Reagents;
   override initialize() {
     super.initialize();
-    if (this.randomIconStates?.length) this.iconState = pick(this.randomIconStates);
+    if (this.randomIconStates?.length && this.iconState === initial(this.type, "iconState")) this.iconState = pick(this.randomIconStates);
     this.reagents = new Reagents(300, this);
-    // One splat of the same kind per tile is enough
-    const t = this.getTurf();
-    if (t) for (const c of t.contents) if (c !== this && c.type === this.type && !c.destroyed && this.mergeableDecal) {
-      this.qdel();
-      return;
+    const T = this.loc;
+    if (T?.isTurf()) {
+      for (const C of [...T.contents]) {
+        if (C !== this && C.type === this.type && !C.destroyed && this.replaceDecal(C as Cleanable)) {
+          this.qdel();
+          return;
+        }
+      }
     }
+    const t = this.getTurf();
     if (t && isStationLevel(t.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_created", 1, this.name);
   }
   override destroy() {
     const T = this.getTurf();
     if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_destroyed", 1, this.name);
     super.destroy();
+  }
+  /** replace_decal(): true if we should give up in favor of the pre-existing decal */
+  replaceDecal(_C: Cleanable): boolean {
+    return this.mergeableDecal;
+  }
+  /** Crossed(): add "bloodiness" of this blood's type to a human's shoes ("This is on /cleanable because fuck this
+   *  ancient mess"); the shoes and the blood are objects/cleanables.ts's */
+  override crossed(O: Movable, oldLoc: Atom | null) {
+    super.crossed(O, oldLoc);
+    Cleanable.bloodyShoes(this, O);
+  }
+  /** Set by objects/cleanables.ts */
+  static bloodyShoes: (C: Cleanable, O: Movable) => void = () => {};
+  /** can_bloodcrawl_in(): blood (not oil) holds a slaughter demon */
+  canBloodcrawlIn(): boolean {
+    return this.bloodState !== BloodState.Oil && this.bloodState !== BloodState.NotBloody ? !!this.bloodiness : false;
   }
   /** fire_act(): what's in it heats up, then it goes */
   override fireAct(exposedTemperature: number, exposedVolume: number) {

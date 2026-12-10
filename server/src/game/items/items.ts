@@ -10,6 +10,8 @@ import type { ArmorType } from "../../engine/obj";
 import { globalProc } from "../../engine/datum";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import { CLEAN_STRENGTH_BLOOD } from "../cleaning_defines";
+import { BloodState } from "../blood_states";
 import { world } from "../../engine/world";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
@@ -1213,6 +1215,29 @@ class PlasmaSheet extends Stack {
   }
 }
 
+/** /obj/item/clothing/shoes: they pick up blood and oil, and track it about */
+export class Shoes extends Clothing {
+  override type = "/obj/item/clothing/shoes";
+  bloodState: string = BloodState.NotBloody;
+  bloodyShoes: Record<string, number> = freshBloodyShoes();
+  canBeBloody = true;
+  /** step_action(): a step taken in them (COMSIG_SHOES_STEP_ACTION; clown shoes squeak) */
+  stepAction() {
+    world.events.emit("shoesStep", this);
+  }
+  /** clean_blood(): COMSIG_COMPONENT_CLEAN_ACT */
+  cleanBlood(strength: number) {
+    if (strength < CLEAN_STRENGTH_BLOOD) return;
+    this.bloodyShoes = freshBloodyShoes();
+    this.bloodState = BloodState.NotBloody;
+    if (this.loc?.isType("/mob")) (this.loc as Mob).updateIcon();
+  }
+}
+/** bloody_shoes' starting list: nothing of any kind */
+function freshBloodyShoes(): Record<string, number> {
+  return { [BloodState.Human]: 0, [BloodState.Xeno]: 0, [BloodState.Oil]: 0, [BloodState.NotBloody]: 0 };
+}
+
 /** /obj/item/clothing/gloves */
 export class Gloves extends Clothing {
   override type = "/obj/item/clothing/gloves";
@@ -1228,6 +1253,7 @@ export class Gloves extends Clothing {
 registerType("/obj/item", Item);
 registerType("/obj/item/clothing", Clothing);
 registerType("/obj/item/clothing/gloves", Gloves);
+registerType("/obj/item/clothing/shoes", Shoes);
 registerType("/obj/item/card/id", IdCard);
 registerType("/obj/item/card/emag", Emag);
 registerType("/obj/item/stack", Stack);

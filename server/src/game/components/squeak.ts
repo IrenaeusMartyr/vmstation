@@ -132,11 +132,3 @@ world.events.on("atomDirChange", (A: Atom, oldDir: number, newDir: number) => {
     if (S.holder === A && oldDir !== newDir) S.playSqueak();
   }
 });
-// human/Move(): standing shoes on a gravity turf take a step (shoes/step_action())
-world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
-  if (!(m as Mob & { slots?: Record<string, Item | null> }).slots || !m.isType("/mob/living/carbon/human")) return;
-  const S = (m as Mob & { slots: Record<string, Item | null> }).slots.shoes;
-  if (!S || (m as Mob & { lying?: boolean }).lying || !m.loc?.isType("/turf") || m.loc === old) return;
-  if (!hasGravity(m.loc as Turf)) return;
-  world.events.emit("shoesStep", S, m);
-});

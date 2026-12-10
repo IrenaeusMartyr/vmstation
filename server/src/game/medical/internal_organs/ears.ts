@@ -1,5 +1,6 @@
 // Ears (modules/surgery/organs/ears.dm). The ears count down ticks of deafness and carry the long-term damage that
 // loud noises leave; badly damaged ears ring, failed ones are deaf until healed. A carbon hears only with working ears.
+import { addWaddling, removeWaddling } from "../../components/waddling";
 import { world } from "../../../engine/world";
 import { Trait } from "../../../engine/traits";
 import { registerType } from "../../../engine/registry";
@@ -81,12 +82,12 @@ export class PenguinEars extends Ears {
   override onInsert(H: Carbon) {
     if (!(H instanceof Human)) return;
     H.toChat("<span class='notice'>You suddenly feel like you've lost your balance.</span>");
-    H.traits.add("waddling" as Trait);
+    addWaddling(H);
   }
   override onRemove(H: Carbon) {
     if (!(H instanceof Human)) return;
     H.toChat("<span class='notice'>Your sense of balance comes back to you.</span>");
-    H.traits.delete("waddling" as Trait);
+    removeWaddling(H);
   }
 }
 

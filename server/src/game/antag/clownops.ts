@@ -17,6 +17,8 @@ import { getDNA, hasDNA } from "../genetics/dna";
 import { EnergySword } from "../items/transforming";
 import { EnergyShield } from "../combat/shields";
 import { Clothing } from "../items/items";
+import { ClownShoes } from "../items/shoes";
+import { addSqueak } from "../components/squeak";
 import { slip } from "../slippery";
 import { makeSlippery, setSlipperyEnabled, GALOSHES_DONT_HELP } from "../components/slippery";
 import { playCinematic } from "../cinematic";
@@ -191,7 +193,7 @@ registerType("/obj/item/grown/bananapeel/bombanana", BombananaPeel);
 
 // ---- the mk-honk shoes: leave a trail of banana peels, paid for in bananium ----
 const MINERAL_MATERIAL_AMOUNT = 2000;
-export class BananaShoes extends Clothing {
+export class BananaShoes extends ClownShoes {
   override type = "/obj/item/clothing/shoes/clown_shoes/banana_shoes";
   on = false;
   alwaysNoslip = false;
@@ -200,6 +202,7 @@ export class BananaShoes extends Clothing {
   rechargeRate = 0;
   override initialize() {
     super.initialize();
+    addSqueak(this, { "sound/items/bikehorn.ogg": 1 }, 75);
     if (this.isType("/obj/item/clothing/shoes/clown_shoes/banana_shoes/combat")) {
       this.alwaysNoslip = true;
       // 30 peels worth, about a third of a peel a tick
@@ -254,9 +257,11 @@ export class BananaShoes extends Clothing {
     }
     return super.attackBy(item, user);
   }
-  /** step_action(): drop a synthesized peel behind */
-  stepAction(wearer: Human) {
-    this.playSound("sound/items/bikehorn.ogg", 75, true);
+  /** step_action(): the squeak, then a synthesized peel dropped behind */
+  override stepAction() {
+    super.stepAction();
+    const wearer = this.loc;
+    if (!(wearer instanceof Human)) return;
     if (!this.on) return;
     if (this.bananium < 100) {
       this.on = false;
@@ -271,11 +276,6 @@ export class BananaShoes extends Clothing {
   }
 }
 registerType("/obj/item/clothing/shoes/clown_shoes/banana_shoes", BananaShoes);
-world.events.on("mobMoved", (m: Mob) => {
-  if (!(m instanceof Human) || m.stat !== Stat.Conscious) return;
-  const s = m.slots.shoes;
-  if (s instanceof BananaShoes && m.loc?.isTurf()) s.stepAction(m);
-});
 
 /** The prototype and combat shoes get a toggle button */
 world.events.on("equipChanged", (h: Human) => {

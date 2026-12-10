@@ -2,22 +2,25 @@
 // carry copies of their source's diseases through the infective component.
 import { world } from "../../engine/world";
 import type { Turf } from "../../engine/turf";
-import type { Atom } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
+import type { Mob } from "../../engine/mob";
+import { initial } from "../../engine/typetree";
 import { Living } from "../mobs/living";
-import { BLOOD_VOLUME_NORMAL, Carbon, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
+import { BLOOD_VOLUME_NORMAL, Carbon, Human, VOMIT_PURPLE, VOMIT_TOXIC } from "../mobs/human";
+import { Shoes } from "../items/items";
+import { randomBloodType } from "../mobs/names";
+import { BloodState, BLOODY_FOOTPRINT_BASE_ALPHA, BLOOD_AMOUNT_PER_DECAL, BLOOD_GAIN_PER_STEP, BLOOD_LOSS_PER_STEP, MAX_SHOE_BLOODINESS } from "../blood_states";
+import { Trait } from "../../engine/traits";
 import { dirTo, EAST, NORTH, SOUTH, turnDir, WEST, type Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Cleanable } from "../effects/effects";
 import { hasGravity } from "../power/gravity";
-import { addBloodDNA, bloodOf } from "../forensics";
+import { addBloodDNA, bloodOf, bloodReplaceDecal, returnBloodDNA } from "../forensics";
 import { addInfective, getStaticViruses } from "../disease/infective";
 import type { Reagents } from "../reagents/holder";
 import { ConsumableReagent } from "../reagents/food_reagents";
 import { pick, prob } from "../util";
-
-/** MAX_SHOE_BLOODINESS and BLOOD_AMOUNT_PER_DECAL */
-const MAX_SHOE_BLOODINESS = 100;
-const BLOOD_AMOUNT_PER_DECAL = 20;
 
 /**
  * Initialize() of a mergeable cleanable: a decal of the same type already on the turf takes the new one's place.
@@ -50,41 +53,177 @@ function clearReagentsToVomitPool(M: Carbon, V: Atom) {
   }
 }
 
-/** add_splatter_floor(): a drip (up to five on a turf), or a blood splatter that gets bloodier */
+/** add_splatter_floor(): a drip (up to five on a turf, the fifth replaced by a splatter), or a blood decal that gets
+ *  bloodier, either carrying the mob's blood */
 export function addSplatterFloor(M: Living, T: Turf | null, smallDrip = false) {
   if (M.getBloodId() !== "/datum/reagent/blood") return;
   if (!T) T = M.getTurf();
   if (!T) return;
-  const viruses = getStaticViruses(M);
+  let tempBloodDNA: Map<string, string> | null = null;
   if (smallDrip) {
-    const drop = T.contents.find((c) => c.type === "/obj/effect/decal/cleanable/blood/drip" && !c.destroyed) as (Atom & { drips?: number }) | undefined;
+    // Only a certain number of drips (or one large splatter) can be on a given turf.
+    const drop = T.contents.find((c) => c instanceof BloodDrip) as BloodDrip | undefined;
     if (drop) {
-      drop.drips = drop.drips ?? 1;
       if (drop.drips < 5) {
         drop.drips++;
-        drop.changed();
+        drop.addDrip(pick(drop.randomIconStates ?? []));
+        transferMobBloodDNA(drop, M);
         return;
       }
-      // The drip is replaced by a bigger splatter
+      // we transfer the dna from the drip to the splatter
+      tempBloodDNA = returnBloodDNA(drop);
+      // the drip is replaced by a bigger splatter
       drop.qdel();
     } else {
-      const d = world.spawn("/obj/effect/decal/cleanable/blood/drip", T);
-      if (viruses.length) addInfective(d, viruses);
+      const fresh = world.spawn<BloodDrip>("/obj/effect/decal/cleanable/blood/drip", T);
+      const viruses = getStaticViruses(M);
+      if (viruses.length && !fresh.destroyed) addInfective(fresh, viruses);
+      transferMobBloodDNA(fresh, M);
       return;
     }
   }
-  let B = T.contents.find((c) => c.isType("/obj/effect/decal/cleanable/blood") && !c.destroyed) as (Atom & { bloodiness?: number }) | undefined;
+  // Find a blood decal or create a new one.
+  let B = T.contents.find((c) => c.isType("/obj/effect/decal/cleanable/blood") && !c.destroyed) as Cleanable | undefined;
   if (!B) {
-    B = world.spawn("/obj/effect/decal/cleanable/blood/splatter", T) as Atom & { bloodiness?: number };
-    if (viruses.length) addInfective(B, viruses);
+    B = world.spawn<Cleanable>("/obj/effect/decal/cleanable/blood/splatter", T);
+    const viruses = getStaticViruses(M);
+    if (viruses.length && !B.destroyed) addInfective(B, viruses);
   }
-  B.bloodiness = B.bloodiness ?? 0;
+  // add more blood, up to a limit
   if (B.bloodiness < MAX_SHOE_BLOODINESS) B.bloodiness += BLOOD_AMOUNT_PER_DECAL;
+  // give blood info to the blood decal.
+  transferMobBloodDNA(B, M);
+  if (tempBloodDNA) addBloodDNA(B, tempBloodDNA);
+}
+
+/** cleanable/Crossed(): a human walking through it in shoes that can take blood picks some up */
+Cleanable.bloodyShoes = (C: Cleanable, O: Movable) => {
+  if (!(O instanceof Human)) return;
+  const S = O.slots.shoes;
+  if (!(S instanceof Shoes) || !C.bloodState || !C.bloodiness || O.hasTrait(Trait.LightStep)) return;
+  if (!S.canBeBloody) return;
+  const addBlood = C.bloodiness >= BLOOD_GAIN_PER_STEP ? BLOOD_GAIN_PER_STEP : C.bloodiness;
+  C.bloodiness -= addBlood;
+  S.bloodyShoes[C.bloodState] = Math.min(MAX_SHOE_BLOODINESS, (S.bloodyShoes[C.bloodState] ?? 0) + addBlood);
+  addBloodDNA(S, returnBloodDNA(C));
+  S.bloodState = C.bloodState;
+  C.updateIcon();
+  O.updateIcon();
+};
+
+/** transfer_mob_blood_dna(): the mob's blood on it; false if it was already there */
+function transferMobBloodDNA(A: Atom, L: Living): boolean {
+  const newBloodDNA = bloodOf(L);
+  if (!newBloodDNA.size) return false;
+  const oldLength = returnBloodDNA(A).size;
+  addBloodDNA(A, newBloodDNA);
+  return returnBloodDNA(A).size !== oldLength;
+}
+
+/** /obj/effect/decal/cleanable/blood: a puddle that merges with one already there, pooling the blood */
+export class Blood extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/blood";
+  override replaceDecal(C: Cleanable): boolean {
+    bloodReplaceDecal(this, C);
+    return super.replaceDecal(C);
+  }
+}
+
+/** /obj/effect/decal/cleanable/blood/old: dried, of someone unknown */
+export class OldBlood extends Blood {
+  override type = "/obj/effect/decal/cleanable/blood/old";
+  override initialize() {
+    // Needs to happen before ..()
+    addBloodDNA(this, new Map([["Non-human DNA", randomBloodType()]]));
+    super.initialize();
+    if (this.destroyed) return;
+    // change from the normal blood icon selected from random_icon_states in the parent's Initialize to the old dried
+    // up blood.
+    this.iconState = `${this.iconState}-old`;
+  }
+}
+
+/** /obj/effect/decal/cleanable/blood/drip: up to five drips on a tile, each an overlay of its own */
+export class BloodDrip extends Blood {
+  override type = "/obj/effect/decal/cleanable/blood/drip";
+  drips = 1;
+  private dripOverlays: Overlay[] = [];
+  addDrip(state: string) {
+    this.dripOverlays.push({ icon: this.icon, state });
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), ...this.dripOverlays];
+  }
+  override canBloodcrawlIn(): boolean {
+    return true;
+  }
+}
+
+/** /obj/effect/decal/cleanable/blood/footprints: the prints bloody shoes leave, a step in and a step out each way */
+export class Footprints extends Blood {
+  override type = "/obj/effect/decal/cleanable/blood/footprints";
+  enteredDirs = 0;
+  exitedDirs = 0;
+  /** shoe_types: what made them */
+  shoeTypes = new Set<string>();
+
+  override crossed(O: Movable, oldLoc: Atom | null) {
+    super.crossed(O, oldLoc);
+    this.footstep(O, "entered");
+  }
+  override uncrossed(O: Movable) {
+    super.uncrossed(O);
+    this.footstep(O, "exited");
+  }
+  private footstep(O: Movable, way: "entered" | "exited") {
+    if (!(O instanceof Human)) return;
+    const S = O.slots.shoes;
+    if (!(S instanceof Shoes) || !S.bloodyShoes[this.bloodState]) return;
+    S.bloodyShoes[this.bloodState] = Math.max(S.bloodyShoes[this.bloodState] - BLOOD_LOSS_PER_STEP, 0);
+    this.shoeTypes.add(S.type);
+    const dirs = way === "entered" ? this.enteredDirs : this.exitedDirs;
+    if (dirs & O.dir) return;
+    if (way === "entered") this.enteredDirs |= O.dir;
+    else this.exitedDirs |= O.dir;
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    for (const Ddir of CARDINALS) {
+      if (this.enteredDirs & Ddir) o.push({ icon: this.icon, state: `${this.bloodState}1`, dir: Ddir });
+      if (this.exitedDirs & Ddir) o.push({ icon: this.icon, state: `${this.bloodState}2`, dir: Ddir });
+    }
+    return o;
+  }
+  override updateIcon() {
+    this.alpha = BLOODY_FOOTPRINT_BASE_ALPHA + this.bloodiness;
+    super.updateIcon();
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.shoeTypes.size) {
+      out.push("You recognise the footprints as belonging to:\n");
+      for (const shoe of this.shoeTypes) out.push(`Some <B>${escapeHtml(String(initial(shoe, "name") ?? ""))}</B>.\n`);
+    }
+    return out;
+  }
+  /** replace_decal(): we only replace footprints of the same type as us */
+  override replaceDecal(C: Cleanable): boolean {
+    if (this.bloodState !== C.bloodState) return false;
+    return super.replaceDecal(C);
+  }
+  override canBloodcrawlIn(): boolean {
+    return this.bloodState !== BloodState.Oil && this.bloodState !== BloodState.NotBloody;
+  }
 }
 
 /** /obj/effect/decal/cleanable/trail_holder: the smears left by something dragged while bleeding, one per direction */
 export class TrailHolder extends Cleanable {
   override type = "/obj/effect/decal/cleanable/trail_holder";
+  override canBloodcrawlIn(): boolean {
+    return true;
+  }
   existingDirs: number[] = [];
   private trails: Overlay[] = [];
   addTrail(trailType: string, dir: number) {
@@ -97,6 +236,10 @@ export class TrailHolder extends Cleanable {
   }
 }
 registerType("/obj/effect/decal/cleanable/trail_holder", TrailHolder);
+registerType("/obj/effect/decal/cleanable/blood", Blood);
+registerType("/obj/effect/decal/cleanable/blood/old", OldBlood);
+registerType("/obj/effect/decal/cleanable/blood/drip", BloodDrip);
+registerType("/obj/effect/decal/cleanable/blood/footprints", Footprints);
 
 const CARDINALS = [NORTH, SOUTH, EAST, WEST];
 

@@ -11,13 +11,14 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround } from "@vmstation/shared";
 import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
-import type { Clothing, Gloves, IdCard } from "../items/items";
+import type { Clothing, Gloves, IdCard, Shoes } from "../items/items";
+import type { Cleanable } from "../effects/effects";
+import { BLOOD_LOSS_IN_SPREAD, BLOOD_LOSS_PER_STEP } from "../blood_states";
 import type { Pda } from "../items/pda";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, BodyCover, FlagsInv, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { escapeHtml, ColourPriority, ON_BORDER_1 } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
+import { Atom, escapeHtml, ColourPriority, ON_BORDER_1 } from "../../engine/atom";
 import { type ArmorType, UNACIDABLE } from "../../engine/obj";
 import { doSparks } from "../effects/effects";
 import type { Slime } from "./slime";
@@ -37,7 +38,7 @@ import { ghostOf } from "./observer";
 import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
 import { Physiology } from "./physiology";
-import { addFingerprint } from "../forensics";
+import { addBloodDNA, addFingerprint, returnBloodDNA } from "../forensics";
 import { SpeciesTrait } from "./species_defines";
 import { MobLayer, overlayLayer } from "./mob_layers";
 import { randomBloodType, randomFeatures } from "./names";
@@ -2866,6 +2867,38 @@ export class Human extends Carbon {
     }
     return armorval / Math.max(organnum, 1);
   }
+  /**
+   * Move(): a standing step in bloody shoes leaves footprints (unless the same kind are already there), each step
+   * leaving less; then the shoes take the step (step_action())
+   */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    const shoes = this.slots.shoes;
+    if (!shoes?.isType("/obj/item/clothing/shoes") || this.lying || !this.loc) return;
+    if (!Atom.gravityLevelOf(this.loc)) return;
+    const S = shoes as Shoes;
+    // Bloody footprints
+    const T = this.getTurf();
+    if (T && S.bloodyShoes[S.bloodState]) {
+      for (const oldFP of T.contents) {
+        if (oldFP.isType("/obj/effect/decal/cleanable/blood/footprints") && (oldFP as unknown as Cleanable).bloodState === S.bloodState) return;
+      }
+      // No oldFP or they're all a different kind of blood
+      S.bloodyShoes[S.bloodState] = Math.max(0, S.bloodyShoes[S.bloodState] - BLOOD_LOSS_PER_STEP);
+      if (S.bloodyShoes[S.bloodState] > BLOOD_LOSS_IN_SPREAD) {
+        const FP = world.spawn<Atom & { enteredDirs: number }>("/obj/effect/decal/cleanable/blood/footprints", T, { bloodState: S.bloodState, bloodiness: S.bloodyShoes[S.bloodState] - BLOOD_LOSS_IN_SPREAD });
+        if (!FP.destroyed) {
+          FP.enteredDirs |= this.dir;
+          addBloodDNA(FP, returnBloodDNA(S));
+          FP.updateIcon();
+        }
+      }
+      this.updateIcon();
+    }
+    // End bloody footprints
+    S.stepAction();
+  }
+
   /** grippedby(): the grabber's prints go on the jumpsuit */
   override grippedBy(user: Living, instant = false): Promise<boolean> {
     const uniform = this.slots.w_uniform;

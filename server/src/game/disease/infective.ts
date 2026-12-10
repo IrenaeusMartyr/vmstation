@@ -2,6 +2,7 @@
 // walking over them, bumping into them, being buckled to them, being hit by them when thrown, being attacked with
 // them, putting them on and eating them. Vomit, blood and gibs carry their source's viruses this way, and the
 // sentient disease secretes it onto its host's belongings. A strong enough cleaning removes it.
+import { CLEAN_WEAK } from "../cleaning_defines";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -12,7 +13,6 @@ import { Carbon } from "../mobs/human";
 import { pick } from "../util";
 import { contactContractDisease, forceContractDisease, diseasesOf, type Disease } from "./disease";
 
-const CLEAN_WEAK = define<number>("CLEAN_WEAK") ?? 1;
 
 export interface Infective {
   /** The static, non-processing copies of the diseases */

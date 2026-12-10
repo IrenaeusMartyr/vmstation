@@ -2,6 +2,7 @@
 // modules/antagonists/_common/antag_spawner.dm (the contract of apprenticeship and the bottles of blood and
 // tickles), the apprentice in wizard.dm, modules/antagonists/slaughter/*.dm, and blood crawling from
 // modules/mob/living/bloodcrawl.dm and modules/spells/spell_types/bloodcrawl.dm.
+import { Cleanable } from "../effects/effects";
 import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -92,7 +93,7 @@ const BLOODCRAWL_SPELL = "/obj/effect/proc_holder/spell/bloodcrawl";
 
 /** can_bloodcrawl_in(): any blood, alien blood or blood trail. Oil doesn't count */
 export function canBloodcrawlIn(a: Atom) {
-  return (a.isType("/obj/effect/decal/cleanable/blood") || a.isType("/obj/effect/decal/cleanable/xenoblood") || a.isType("/obj/effect/decal/cleanable/trail_holder")) && !a.destroyed;
+  return a instanceof Cleanable && !!a.canBloodcrawlIn();
 }
 
 /** /obj/effect/dummy/phased_mob/slaughter: the holder a crawler moves around in, inside the blood */

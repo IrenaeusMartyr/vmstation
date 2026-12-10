@@ -3,7 +3,7 @@
 // blood gets on weapons and the people swinging them, and the detective's scanner reads it all back. Admins can see
 // the hidden prints (who really touched it, gloves or not). Cleaning washes blood off; only something strong gets
 // rid of prints and fibres
-import { Gloves } from "./items/items";
+import { Gloves, Shoes } from "./items/items";
 import { world } from "../engine/world";
 import { escapeHtml, Atom } from "../engine/atom";
 import { Mob, NODROP } from "../engine/mob";
@@ -25,9 +25,9 @@ import { stationTimeDs } from "./nightshift";
 import { AIEye } from "./mobs/silicon";
 
 const e = escapeHtml;
-export const CLEAN_WEAK = 2, CLEAN_MEDIUM = 3, CLEAN_STRONG = 4, CLEAN_IMPRESSIVE = 5;
-export const CLEAN_STRENGTH_BLOOD = CLEAN_WEAK;
-const CLEAN_STRENGTH_FINGERPRINTS = CLEAN_IMPRESSIVE, CLEAN_STRENGTH_FIBERS = CLEAN_IMPRESSIVE;
+import { MAX_SHOE_BLOODINESS } from "./blood_states";
+import { CLEAN_MEDIUM, CLEAN_STRENGTH_BLOOD, CLEAN_STRENGTH_FIBERS, CLEAN_STRENGTH_FINGERPRINTS } from "./cleaning_defines";
+export { CLEAN_WEAK, CLEAN_MEDIUM, CLEAN_STRONG, CLEAN_IMPRESSIVE, CLEAN_STRENGTH_BLOOD } from "./cleaning_defines";
 const CHEST = 2, HANDS = 128 | 256;
 
 export interface ForensicData {
@@ -152,6 +152,15 @@ export function addBloodDNA(a: Atom, dna: Map<string, string>): boolean {
   if (a instanceof Gloves) a.transferBlood = rand(2, 4);
   return dna.size > 0;
 }
+/** return_blood_DNA(): a copy of the blood on it */
+export function returnBloodDNA(a: Atom): Map<string, string> {
+  return new Map(peek(a)?.bloodDNA ?? []);
+}
+/** blood/replace_decal(): a new blood decal's blood and bloodiness go into the one already there */
+export function bloodReplaceDecal(B: Atom & { bloodiness: number }, C: Atom & { bloodiness: number }) {
+  addBloodDNA(C, returnBloodDNA(B));
+  if (B.bloodiness && C.bloodiness < MAX_SHOE_BLOODINESS) C.bloodiness += B.bloodiness;
+}
 /** get_blood_dna_list(): a mob's blood for the blood_DNA lists, empty for anything that doesn't bleed blood */
 export function bloodOf(m: Atom): Map<string, string> {
   if (m.isType("/mob/living/silicon")) return new Map([["MOTOR OIL", "SAE 5W-30"]]);
@@ -202,6 +211,8 @@ world.events.on("touched", (a: Atom, m: Mob, item: Item | null) => {
 });
 world.events.on("cleanAct", (a: Atom, strength: number) => {
   cleanAct(a, strength);
+  // shoes/clean_blood(), registered on COMSIG_COMPONENT_CLEAN_ACT
+  if (a instanceof Shoes) a.cleanBlood(strength);
   if (strength < CLEAN_STRENGTH_BLOOD) return;
   // gloves/clean_blood()
   if (a instanceof Gloves) a.transferBlood = 0;
