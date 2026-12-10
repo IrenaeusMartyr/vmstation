@@ -193,6 +193,28 @@ registerWindow("smoke_machine", (c) => {
     h("div", null, h("button", { class: d.isTankLoaded ? "selected" : "", disabled: !d.isTankLoaded, onclick: () => c.act("purge") }, d.isTankLoaded ? "Purge Contents" : "No chemicals detected")))));
 });
 
+// The plumbing acclimator (tgui acclimator.ract)
+registerWindow("acclimator", (c) => {
+  const d = c.data;
+  c.body.append(
+    h("div", { class: "section" }, h("h3", null, "Acclimator"),
+      h("div", null, `Current Temperature - ${d.chem_temp}`),
+      h("div", null, "Target Temperature - ", h("button", { onclick: () => c.act("set_target_temperature") }, String(d.target_temperature))),
+      h("div", null, "Acceptable Temperature Difference - ", h("button", { onclick: () => c.act("set_allowed_temperature_difference") }, String(d.allowed_temperature_difference)))),
+    h("div", { class: "section" }, h("h3", null, "Status"),
+      h("div", null, `Current Operation - ${d.acclimate_state ?? ""}`),
+      h("div", { class: "row" }, h("button", { class: d.enabled ? "selected" : "", onclick: () => c.act("turn_on") }, "On"), h("button", { class: d.enabled ? "" : "selected", onclick: () => c.act("turn_off") }, "Off"))),
+  );
+});
+
+// The plumbing chemical synthesizer (tgui synthesizer.ract)
+registerWindow("synthesizer", (c) => {
+  const d = c.data;
+  c.body.append(h("div", { class: "section" }, h("h3", null, "Select"),
+    h("div", { class: "row" }, ...(d.possible_amounts ?? []).map((a: number) => h("button", { class: d.amount == a ? "selected" : "", onclick: () => c.act("amount", { target: a }) }, `+${a}`))),
+    h("div", { class: "stat-verbs" }, ...(d.chemicals ?? []).map((r: any) => h("a", { class: d.current_reagent == r.id ? "selected" : "", onclick: () => c.act("select", { reagent: r.id }) }, r.title)))));
+});
+
 // The ChemMaster 3000 and CondiMaster (tgui chem_master.ract): beaker and buffer transfers, then pills, patches and bottles
 registerWindow("chemmaster", (c) => {
   const d = c.data;

@@ -10,7 +10,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
-import { turnDir } from "@vmstation/shared";
+import { turnDir, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { openUI, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
 import { addFingerprint } from "../forensics";
@@ -440,8 +440,9 @@ export class RPD extends Item implements UIHost {
         user.toChat("<span class='notice'>You start building a fluid duct...</span>");
         this.playSound("sound/machines/click.ogg", 50, true);
         if (await user.doAfter(this.plumbingBuildSpeed, T)) {
-          const vars: Record<string, unknown> = { color: PIPE_PAINT_COLORS[this.paintColor], ductLayer: this.ductingLayer };
-          if (this.recipe.kind === "plumbing_multilayer") vars.connects = queuedDir === 4 ? 4 + 8 : 1 + 2;
+          // new queued_p_type(A, no_anchor = TRUE, color, ducting_layer, force_connects)
+          const vars: Record<string, unknown> = { noAnchor: true, colorOfDuct: PIPE_PAINT_COLORS[this.paintColor], layerOfDuct: this.ductingLayer };
+          if (this.recipe.kind === "plumbing_multilayer") vars.forceConnects = queuedDir === EAST ? EAST + WEST : NORTH + SOUTH;
           const D = world.spawn<Atom & { wrenchAct?(u: Mob, t: Item): unknown }>(queuedType, T, vars);
           addFingerprint(D, user);
           if (this.mode & WRENCH_MODE) await D.wrenchAct?.(user, this);

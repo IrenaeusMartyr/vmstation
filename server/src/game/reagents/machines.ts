@@ -23,6 +23,7 @@ import { clamp, prob, pTheir } from "../util";
 
 const FUEL = "/datum/reagent/fuel";
 import { explosion } from "../explosion";
+import { SimpleSupplyPlumbing, TankPlumbing, plumbingOf } from "../plumbing/plumbing";
 
 /** Water tanks, fuel tanks, beer kegs, pepper spray refillers... */
 export class ReagentDispenserTank extends Structure {
@@ -38,12 +39,12 @@ export class ReagentDispenserTank extends Structure {
     return undefined;
   }
   tankVolume = 1000;
-  reagentId = "/datum/reagent/water";
+  reagentId: string | null = "/datum/reagent/water";
   reagents!: Reagents;
   override initialize() {
     super.initialize();
     this.reagents = new Reagents(this.tankVolume, this, ReagentFlag.Drainable | ReagentFlag.AmountVisible);
-    this.reagents.add(this.reagentId, this.tankVolume);
+    if (this.reagentId) this.reagents.add(this.reagentId, this.tankVolume);
   }
   /** tesla_act(): a fuel tank extends the zap, then goes up */
   override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<import("../../engine/atom").Atom>) {
@@ -103,6 +104,36 @@ export class ReagentDispenserTank extends Structure {
   }
 }
 
+/** The stationary plumbed water tank: wrenched down it supplies the ducts */
+export class PlumbedReagentDispenser extends ReagentDispenserTank {
+  override type = "/obj/structure/reagent_dispensers/plumbed";
+  override initialize() {
+    super.initialize();
+    this.addPlumbing();
+  }
+  /** ComponentInitialize() */
+  protected addPlumbing() {
+    new SimpleSupplyPlumbing(this);
+  }
+  override wrenchAct(user: Mob, I: Item): boolean {
+    super.wrenchAct(user, I);
+    void this.defaultUnfastenWrench(user, I);
+    return true;
+  }
+  override destroy() {
+    plumbingOf(this)?.remove();
+    super.destroy();
+  }
+}
+
+/** The stationary storage tank: starts empty, takes from the ducts on one side and gives on the other */
+export class PlumbedStorageTank extends PlumbedReagentDispenser {
+  override type = "/obj/structure/reagent_dispensers/plumbed/storage";
+  protected override addPlumbing() {
+    new TankPlumbing(this);
+  }
+}
+
 /** Prison tofu, from the issue list: it used to be flagged GROSS (instant disgust + vomiting).
  * Now its just bland and sad, which is what prison food should be */
 export class PrisonTofu extends Snack {
@@ -116,6 +147,8 @@ export class PrisonTofu extends Snack {
 }
 
 registerType("/obj/structure/reagent_dispensers", ReagentDispenserTank);
+registerType("/obj/structure/reagent_dispensers/plumbed", PlumbedReagentDispenser);
+registerType("/obj/structure/reagent_dispensers/plumbed/storage", PlumbedStorageTank);
 registerType("/obj/item/reagent_containers/food/snacks/tofu/prison", PrisonTofu);
 void GlassContainer;
 export { ChemHeater } from "./chemistry_machinery/chem_heater";

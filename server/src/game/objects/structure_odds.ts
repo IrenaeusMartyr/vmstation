@@ -14,7 +14,8 @@ import { MineralDoor, ignite } from "./furniture";
 import { Sink } from "../machinery/station";
 import { Storage } from "../items/storage";
 import { Reagents } from "../reagents/holder";
-import { SSobj } from "../../controllers/subsystems";
+import { SSfluids } from "../plumbing/plumbing";
+import { initial } from "../../engine/typetree";
 import { rand } from "../util";
 
 /** The large trash bin: a trash bag takes everything out of it */
@@ -164,22 +165,23 @@ export class Geyser extends Structure {
     super.initialize();
     if (this.type === "/obj/structure/geyser/random") this.reagentId = rand(1, 3) <= 2 ? "/datum/reagent/oil" : "/datum/reagent/clf3";
   }
+  /** The soup overlay's colour, mixed from what it started with */
+  private soupColor: string | null = null;
   startChemming() {
     this.activated = true;
     this.reagents = new Reagents(this.maxVolume, this, ReagentFlag.Drainable);
     this.reagents.add(this.reagentId, this.startVolume);
-    SSobj.processing.add(this);
+    // Its main function is to be plumbed, so use SSfluids
+    SSfluids.processing.add(this);
     if (this.eruptingState) this.iconState = this.eruptingState;
+    else this.soupColor = this.reagents.mixColor?.() ?? null;
     this.updateIcon();
   }
   override buildOverlays(): Overlay[] {
     if (!this.activated || this.eruptingState) return [];
-    return [{ icon: "icons/obj/lavaland/terrain", state: `${this.iconState}_soup`, color: this.reagents?.mixColor?.() ?? undefined }];
+    return [{ icon: "icons/obj/lavaland/terrain", state: `${initial(this.type, "iconState") ?? "geyser"}_soup`, color: this.soupColor ?? undefined }];
   }
-  private ticks = 0;
   process() {
-    // every two seconds, like SSfluids
-    if (++this.ticks % 2) return;
     if (this.activated && this.reagents && this.reagents.total <= this.reagents.maxVolume) this.reagents.add(this.reagentId, this.potency);
   }
   async plungerAct(p: Item & { reinforced?: boolean; plungeMod?: number }, user: Mob) {
@@ -190,7 +192,7 @@ export class Geyser extends Structure {
     return true;
   }
   override destroy() {
-    SSobj.processing.delete(this);
+    SSfluids.processing.delete(this);
     super.destroy();
   }
 }

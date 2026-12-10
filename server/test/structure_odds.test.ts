@@ -54,6 +54,7 @@ test("trash bin, paper frames, puddle and geyser", async () => {
   await geyser.plungerAct(strong, h);
   assert.ok(geyser.activated);
   assert.equal(geyser.reagents.total, 50);
+  // SSfluids: two units every fire
   geyser.process(); geyser.process();
-  assert.equal(geyser.reagents.total, 52, "keeps filling");
+  assert.equal(geyser.reagents.total, 54, "keeps filling");
 });

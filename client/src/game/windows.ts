@@ -24,7 +24,7 @@ type Renderer = (ctx: WinCtx) => void;
  * BYOND browser popup styled by html/browser/common.css.
  */
 const TGUI_KINDS = new Set([
-  "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "chemheater", "chemsynthesizer", "smoke_machine", "crafting", "crewmonitor", "nuke", "operating",
+  "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "chemheater", "chemsynthesizer", "smoke_machine", "acclimator", "synthesizer", "crafting", "crewmonitor", "nuke", "operating",
   "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
   "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page", "pandemic", "eightball",
 ]);
