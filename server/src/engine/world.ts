@@ -377,6 +377,55 @@ class World {
     return { w: map.size[0], h: map.size[1] };
   }
 
+  /**
+   * load_map(cropMap = TRUE, no_changeturf = FALSE) over levels already there, from level z0 on: in the box, each turf
+   * changes into the map's (keeping what is on it), takes the map's area and gets the map's objects again, which then
+   * initialise. Returns how many levels the map has.
+   */
+  reloadRegion(file: string, z0: number, xLow: number, yLow: number, xHigh: number, yHigh: number): number {
+    const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
+    const map = readJson(full) as MapJson;
+    this.loading = true;
+    map.levels.forEach((rows, li) => {
+      const z = z0 + li;
+      if (!this.level(z)) return;
+      for (let r = 0; r < rows.length; r++) {
+        const y = rows.length - r;
+        if (y < yLow || y > yHigh) continue;
+        const keys = rows[r].split(" ");
+        for (let xi = 0; xi < keys.length; xi++) {
+          const x = xi + 1;
+          const cell = map.keys[keys[xi]];
+          let old = this.turfAt(x, y, z);
+          if (!cell || !old || x < xLow || x > xHigh) continue;
+          let turfDef: MapAtom | undefined;
+          let areaDef: MapAtom | undefined;
+          for (const a of cell) {
+            if (a.type.startsWith("/turf")) turfDef = a;
+            else if (a.type.startsWith("/area")) areaDef = a;
+          }
+          if (areaDef && !areaDef.type.startsWith("/area/template_noop")) {
+            const area = this.getArea(areaDef.type, areaDef.vars);
+            if (area !== old.area) {
+              const ai = old.area.turfs.indexOf(old);
+              if (ai >= 0) old.area.turfs.splice(ai, 1);
+              old.area = area;
+              area.turfs.push(old);
+            }
+          }
+          // ChangeTurf() to the same type does nothing
+          if (turfDef && !turfDef.type.startsWith("/turf/template_noop") && turfDef.type !== old.type) old = this.changeTurf(old, turfDef.type, turfDef.vars);
+          for (const a of cell) {
+            if (a.type.startsWith("/turf") || a.type.startsWith("/area") || !this.mapType(a.type)) continue;
+            this.spawn(a.type, old, a.vars);
+          }
+        }
+      }
+    });
+    this.finishLoading();
+    return map.levels.length;
+  }
+
   /** An empty space level with ruin templates stamped into it. ruins = [file, x, y] (bottom-left corner) */
   loadSpaceLevel(name: string, trait: string, width: number, height: number, ruins: [string, number, number][]): Level {
     const lvl = this.addLevel(name, trait, width, height);

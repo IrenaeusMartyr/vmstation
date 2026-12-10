@@ -81,9 +81,17 @@ function spread(t: Turf, probability: number, loss: number, whitelist: string) {
   }
 }
 
-/** spawn_rivers(): four waypoints in the wastes, joined by wandering rivers of lava */
-export function spawnRivers(lvl: Level, nodes = 4, whitelist = "/area/lavaland/surface/outdoors/unexplored") {
-  const minX = 50, minY = 50, maxX = Math.min(200, lvl.width), maxY = Math.min(200, lvl.height);
+/** spawn_rivers()'s bounds: RANDOM_LOWER_X and the rest by default */
+interface RiverBounds {
+  minX?: number;
+  minY?: number;
+  maxX?: number;
+  maxY?: number;
+}
+
+/** spawn_rivers(): waypoints in the wastes (four by default), joined by wandering rivers of lava */
+export function spawnRivers(lvl: Level, nodes = 4, turfType = LAVA, whitelist = "/area/lavaland/surface/outdoors/unexplored", bounds: RiverBounds = {}) {
+  const minX = bounds.minX ?? 50, minY = bounds.minY ?? 50, maxX = Math.min(bounds.maxX ?? 200, lvl.width), maxY = Math.min(bounds.maxY ?? 200, lvl.height);
   const possible: Turf[] = [];
   for (let x = minX; x <= maxX; x++) for (let y = minY; y <= maxY; y++) {
     const t = world.turfAt(x, y, lvl.z);
@@ -94,7 +102,7 @@ export function spawnRivers(lvl: Level, nodes = 4, whitelist = "/area/lavaland/s
   for (const w of waypoints) {
     if (w.connected) continue;
     w.connected = true;
-    let cur = world.changeTurf(w.t, LAVA);
+    let cur = world.changeTurf(w.t, turfType);
     const others = waypoints.filter((o) => o !== w);
     if (!others.length) break;
     const target = world.turfAt(pick(others).t.x, pick(others).t.y, lvl.z)!;
@@ -120,7 +128,7 @@ export function spawnRivers(lvl: Level, nodes = 4, whitelist = "/area/lavaland/s
         cur = step(cur, dir) ?? cur;
         continue;
       }
-      const river = world.changeTurf(cur, LAVA);
+      const river = world.changeTurf(cur, turfType);
       spread(river, 25, 11, whitelist);
       cur = river;
     }

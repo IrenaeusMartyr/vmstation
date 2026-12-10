@@ -376,6 +376,7 @@ import "./wishgranter";
 import "./vr";
 import "./turfs/openspace";
 import "./objects/stairs";
+import "./procedural_mapping";
 import "./shuttle/emergency_console";
 import "./cargo/supplypod";
 import "./cargo/express_console";
