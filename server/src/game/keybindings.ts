@@ -311,7 +311,8 @@ function quickEquip(mob: Mob): void {
   if (I.equipDelaySelf) return;
   const open = mob.viewingStorage;
   if (open instanceof Storage && open.storageInsert(I, mob)) return;
-  const possible = [mob.getInactiveHeld(), ...(mob instanceof Human ? [mob.getSlot("belt"), mob.getSlot("back")] : [])];
+  const wearer = mob as Mob & { getSlot?(slot: string): Item | null };
+  const possible = [mob.getInactiveHeld(), ...(wearer.getSlot ? [wearer.getSlot(mob.getBeltSlot()), wearer.getSlot(mob.getBackSlot())] : [])];
   for (const container of possible) if (container instanceof Storage && container.storageInsert(I, mob)) return;
   mob.toChat("<span class='warning'>You are unable to equip that!</span>");
 }

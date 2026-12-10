@@ -169,6 +169,9 @@ export interface HudSlot {
   /** tip: the examine tooltip's text (openTip: the description and how hard it hits) */
   /** count: a storage box standing for this many of a kind (display_numerical_stacking) */
   item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip?: string; count?: number };
+  /** The slot's screen_loc, for a HUD that puts it somewhere other than its usual place (the dextrous guardian's
+   *  internal storage at ui_id) */
+  loc?: string;
 }
 
 export interface HudPacket {

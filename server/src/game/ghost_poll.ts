@@ -5,6 +5,7 @@ import { escapeHtml as e } from "../engine/atom";
 import type { Player } from "../net/player";
 import { Observer } from "./mobs/observer";
 import { registerUI } from "./ui";
+import { POLL_IGNORE } from "./mobs/observer";
 
 const polls = new Map<number, Set<Player>>();
 let nextPoll = 1;
@@ -21,9 +22,10 @@ export function isBannedFrom(p: Player, role: string): boolean {
   return false;
 }
 
-/** pollGhostCandidates(): only ghosts who opted into the role and aren't banned from it are asked */
-export function pollGhostCandidates(question: string, jobbanType: string | null, beSpecialFlag: string | null, seconds = 30): Promise<Player[]> {
-  return pollObservers(question, seconds, (p) => (!beSpecialFlag || !!p.prefs?.beSpecial?.includes(beSpecialFlag)) && (!jobbanType || !isBannedFrom(p, jobbanType)));
+/** pollGhostCandidates(): only ghosts who opted into the role, aren't banned from it and aren't ignoring the category
+ * (GLOB.poll_ignore) are asked */
+export function pollGhostCandidates(question: string, jobbanType: string | null, beSpecialFlag: string | null, seconds = 30, ignoreCategory: string | null = null): Promise<Player[]> {
+  return pollObservers(question, seconds, (p) => (!beSpecialFlag || !!p.prefs?.beSpecial?.includes(beSpecialFlag)) && (!jobbanType || !isBannedFrom(p, jobbanType)) && !(ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.ckey)));
 }
 
 function pollObservers(question: string, seconds: number, eligible: (p: Player) => boolean): Promise<Player[]> {

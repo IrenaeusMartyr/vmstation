@@ -2,7 +2,6 @@
 // every few seconds, until it's used up its last one and the light inside dies out.
 import { escapeHtml as e } from "../../../engine/atom";
 import { registerType } from "../../../engine/registry";
-import { pathOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import { SSobj } from "../../../controllers/subsystems";
 import type { SlimeExtract } from "../xenobiology";
@@ -11,7 +10,7 @@ import { SlimeCross } from "./corecross";
 /** /obj/item/slimecross/recurring */
 class RecurringExtract extends SlimeCross {
   override type = "/obj/item/slimecross/recurring";
-  extractType: unknown = null;
+  extractType: string | null = null;
   private extract: SlimeExtract | null = null;
   private cooldown = 0;
   /** In sets of 2 seconds */
@@ -20,7 +19,7 @@ class RecurringExtract extends SlimeCross {
   override initialize() {
     super.initialize();
     if (!this.extractType) return;
-    const extract = world.spawn<SlimeExtract>(pathOf(this.extractType)!, this.loc);
+    const extract = world.spawn<SlimeExtract>(this.extractType, this.loc);
     this.extract = extract;
     this.visibleMessage(`<span class='notice'>${e(this.name)} wraps a layer of goo around itself!</span>`);
     extract.name = this.name;

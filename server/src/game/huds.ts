@@ -181,9 +181,18 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   if (!(target instanceof Living)) return diag ? diagOverlays(target, advanced) : null;
   const out: Overlay[] = diag ? diagOverlays(target, advanced) : [];
   if (types.includes(HudType.Medical)) {
-    out.push({ icon: ICON, state: healthState(target), layer: 40 });
-    const sick = diseasesOf(target).length > 0;
-    out.push({ icon: ICON, state: target.stat === Stat.Dead ? "huddead" : sick ? "hudill3" : "hudhealthy", layer: 40.1 });
+    if (target.isType("/mob/living/simple_animal/hostile/guardian")) {
+      // guardian/med_hud_set_health() and med_hud_set_status(): its summoner's, and nothing without one
+      const summoner = (target as Living & { summoner: Living | null }).summoner;
+      if (summoner) {
+        out.push({ icon: ICON, state: healthState(summoner), layer: 40 });
+        out.push({ icon: ICON, state: summoner.stat === Stat.Dead ? "huddead" : "hudhealthy", layer: 40.1 });
+      }
+    } else {
+      out.push({ icon: ICON, state: healthState(target), layer: 40 });
+      const sick = diseasesOf(target).length > 0;
+      out.push({ icon: ICON, state: target.stat === Stat.Dead ? "huddead" : sick ? "hudill3" : "hudhealthy", layer: 40.1 });
+    }
   }
   // DATA_HUD_SENTIENT_DISEASE: the sentient disease sees which people are its hosts
   const diseaseMark = (viewer as Mob & { diseaseHudFor?(t: Atom): Overlay | null }).diseaseHudFor?.(target);

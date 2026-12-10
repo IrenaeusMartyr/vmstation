@@ -416,7 +416,7 @@ import "./antag/clock_scripts";
 import "./antag/clock_apps";
 import "./antag/clock_extras";
 import "./antag/devil";
-import "./mobs/guardian";
+import "./mobs/guardian/index";
 import "./items/fantasy";
 import "./antag/revenant";
 import "./mobs/monkey";

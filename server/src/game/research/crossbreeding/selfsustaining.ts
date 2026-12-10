@@ -4,7 +4,6 @@ import { escapeHtml as e } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
-import { pathOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import { prompts } from "../../input";
 import type { SlimeExtract } from "../xenobiology";
@@ -13,14 +12,14 @@ import { SlimeCross } from "./corecross";
 /** /obj/item/slimecross/selfsustaining: just divides into the actual item */
 class SelfSustainingExtract extends SlimeCross {
   override type = "/obj/item/slimecross/selfsustaining";
-  extractType: unknown = "/obj/item/slime_extract";
+  extractType = "/obj/item/slime_extract";
 
   override initialize() {
     super.initialize();
     this.visibleMessage(`<span class='warning'>The ${e(this.name)} shudders, and splits into four smaller extracts.</span>`);
     for (let i = 0; i < 4; i++) {
       const A = world.spawn<Autoslime>("/obj/item/autoslime", this.loc);
-      const X = world.spawn<SlimeExtract>(pathOf(this.extractType)!, A);
+      const X = world.spawn<SlimeExtract>(this.extractType, A);
       A.extract = X;
       A.icon = this.icon;
       A.iconState = this.iconState;

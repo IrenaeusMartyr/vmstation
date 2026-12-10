@@ -1,7 +1,7 @@
 // Industrial extracts (crossbreeding/industrial.dm): slowly drink up the plasma put in them, two units at a time,
 // and make their item once they've had enough.
 import { registerType } from "../../../engine/registry";
-import { pathOf, subtypesOf } from "../../../engine/typetree";
+import { subtypesOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import type { Item } from "../../../engine/item";
 import { SSobj } from "../../../controllers/subsystems";
@@ -16,7 +16,7 @@ class IndustrialExtract extends SlimeCross {
   /** Units of plasma required to be consumed to produce the item */
   plasmarequired = 2;
   /** The item produced by the extract */
-  itempath: unknown = "/obj/item";
+  itempath = "/obj/item";
   /** Units of plasma absorbed by the extract already. Absorbs at a rate of 2u/obj tick */
   private plasmaabsorbed = 0;
   /** How many items to spawn */
@@ -57,7 +57,7 @@ class IndustrialExtract extends SlimeCross {
     if (this.plasmaabsorbed >= this.plasmarequired) {
       this.playSound("sound/effects/attackblob.ogg", 50, true);
       this.plasmaabsorbed -= this.plasmarequired;
-      for (let i = 0; i < this.itemamount; i++) this.doAfterSpawn(world.spawn<Item>(pathOf(this.itempath)!, this.getTurf()));
+      for (let i = 0; i < this.itemamount; i++) this.doAfterSpawn(world.spawn<Item>(this.itempath, this.getTurf()));
     } else if (isWorking) this.playSound("sound/effects/bubbles.ogg", 5, true);
     this.iconState = isWorking ? "industrial" : "industrial_still";
   }

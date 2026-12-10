@@ -9,7 +9,7 @@ import type { Gloves, IdCard, Pda } from "../items/items";
 import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { escapeHtml, ON_BORDER_1 } from "../../engine/atom";
+import { escapeHtml, ColourPriority, ON_BORDER_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { ArmorType } from "../../engine/obj";
 import { doSparks } from "../effects/effects";
@@ -1077,7 +1077,24 @@ export class Human extends Carbon {
     } else if (!safety && gloves) siemensCoeff *= gloves.siemensCoefficient;
     siemensCoeff *= this.siemensMod;
     siemensCoeff *= this.species.siemensCoeff ?? 1;
-    return super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
+    const dealt = super.electrocuteAct(shockDamage, source, siemensCoeff, safety, override, teslaShock, illusion, stun);
+    // Don't go further if the shock was blocked/too weak
+    if (!dealt) return dealt;
+    // A heart in cardiac arrest may start again (medical/internal_organs/heart.ts)
+    world.events.emit("humanShocked", this, shockDamage, siemensCoeff, illusion);
+    this.electrocutionAnimation(40);
+    return dealt;
+  }
+
+  /** electrocution_animation(): blacked out with the skeleton showing through */
+  electrocutionAnimation(animDuration: number) {
+    this.addAtomColour("#000000", ColourPriority.Temporary);
+    const anim = { icon: "icons/mob/human", state: "electrocuted_base", layer: 30 };
+    this.addOverlay(anim);
+    this.addTimer(() => {
+      this.removeAtomColour(ColourPriority.Temporary, "#000000");
+      this.cutOverlay(anim);
+    }, animDuration);
   }
 
   gender: "male" | "female" | "plural" = "male";

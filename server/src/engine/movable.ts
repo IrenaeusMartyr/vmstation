@@ -363,6 +363,8 @@ export class Movable extends Atom {
       thrown = true;
       if (thing.destroyed) return thrown;
     }
+    // COMSIG_ATOM_BUMPED
+    world.events.emit("atomBumped", thing, this);
     thing.bumpedBy(this);
     return thrown;
   }
@@ -413,6 +415,8 @@ export class Movable extends Atom {
   forceMove(dest: Atom | null): boolean {
     this.glideMs = 0;
     this.setLoc(dest, false);
+    // Moved(oldloc, NONE, TRUE): COMSIG_MOVABLE_MOVED, forced and without a direction
+    if (world.events.listenerCount("movableMoved")) world.events.emit("movableMoved", this, 0);
     return true;
   }
 

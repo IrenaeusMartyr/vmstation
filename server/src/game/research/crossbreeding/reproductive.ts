@@ -4,7 +4,6 @@ import { escapeHtml as e } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
-import { pathOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import { Storage } from "../../items/storage";
 import { rand } from "../../util";
@@ -15,7 +14,7 @@ const MONKEYCUBE = "/obj/item/reagent_containers/food/snacks/monkeycube";
 /** /obj/item/slimecross/reproductive */
 class ReproductiveExtract extends SlimeCross {
   override type = "/obj/item/slimecross/reproductive";
-  extractType: unknown = "/obj/item/slime_extract";
+  extractType = "/obj/item/slime_extract";
   private cubesEaten = 0;
   private lastProduce = 0;
   /** 3 seconds */
@@ -41,7 +40,7 @@ class ReproductiveExtract extends SlimeCross {
       this.playSound("sound/effects/splat.ogg", 40, true);
       this.lastProduce = world.time;
       const T = this.loc?.getTurf() ?? null;
-      for (let i = 0; i < cores; i++) world.spawn(pathOf(this.extractType)!, T);
+      for (let i = 0; i < cores; i++) world.spawn(this.extractType, T);
       this.cubesEaten = 0;
     }
     return false;

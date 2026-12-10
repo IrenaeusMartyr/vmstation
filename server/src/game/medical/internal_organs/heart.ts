@@ -9,6 +9,7 @@ import { Trait } from "../../../engine/traits";
 import { registerType } from "../../../engine/registry";
 import { Carbon, Human } from "../../mobs/human";
 import { Organ, ORGAN_FAILING, ORGAN_SYNTHETIC, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY, getOrgan } from "../organs";
+import { prob } from "../../util";
 
 /** beat: which heartbeat sound the owner is hearing */
 export const BEAT_NONE = 0;
@@ -207,3 +208,13 @@ world.events.on("mobDeath", (m: Mob) => {
 registerType("/obj/item/organ/heart", Heart);
 registerType("/obj/item/organ/heart/cybernetic", CyberneticHeart);
 registerType("/obj/item/organ/heart/cybernetic/upgraded", UpgradedCyberneticHeart);
+
+// human/electrocute_act(): a shock may restart a heart in cardiac arrest. Needs the heart, which can_heartattack()
+// makes sure of (without one, this would runtime)
+world.events.on("humanShocked", (H: Human, shockDamage: number, siemensCoeff: number, illusion: boolean) => {
+  if (!undergoingCardiacArrest(H) || !canHeartattack(H) || illusion) return;
+  if (shockDamage * siemensCoeff >= 1 && prob(25)) {
+    const heart = getOrgan(H, "heart") as Heart;
+    if (heart.restart() && H.stat === Stat.Conscious) H.toChat("<span class='notice'>You feel your heart beating again!</span>");
+  }
+});

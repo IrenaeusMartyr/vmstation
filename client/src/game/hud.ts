@@ -354,7 +354,7 @@ export class Hud {
       for (const [slot, loc, state] of [["internal_storage", "CENTER-2:14,SOUTH:5", "suit_storage"], ["head", "CENTER-3:14,SOUTH:5", "mask"]] as const) {
         const s = d.slots?.find((q) => q.slot === slot);
         if (!s) continue;
-        const el = at(slot, loc, { bg: state, slot });
+        const el = at(slot, s.loc ?? loc, { bg: state, slot });
         if (!el) continue;
         this.draw(el, UI, state);
         if (s.item) this.drawItem(el, s.item);

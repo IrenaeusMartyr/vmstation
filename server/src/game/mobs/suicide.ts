@@ -39,6 +39,8 @@ export function setSuicide(M: Living, state: boolean) {
 
 /** canSuicide(): conscious, and for carbons, able to use their hands */
 export function canSuicide(M: Living): boolean {
+  // guardian/canSuicide()
+  if (M.isType("/mob/living/simple_animal/hostile/guardian")) return false;
   if (M instanceof VirtualHuman) {
     M.toChat(`<span class='warning'>I'm sorry ${e((M.realName || M.name).split(" ")[0])}, I'm afraid you can't do that.</span>`);
     return false;

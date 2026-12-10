@@ -88,7 +88,7 @@ function isWritable(obj: object, key: string): boolean {
 }
 
 /** Original var names that clash with engine stuff get renamed. `id` on buttons/doors is the big one */
-const RENAMED: Record<string, string> = { id: "mapId", tag: "mapTag", vars: "mapVars", allowed: "allowedItems", aIntent: "intent" };
+const RENAMED: Record<string, string> = { id: "mapId", tag: "mapTag", vars: "mapVars", allowed: "allowedItems", aIntent: "intent", AIStatus: "aiStatus" };
 
 /** Apply a bunch of vars to an object, but only ones it actually has a field for */
 export function applyVars(thing: Datum, vars: Record<string, unknown>) {

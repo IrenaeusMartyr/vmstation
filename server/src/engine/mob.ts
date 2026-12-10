@@ -753,6 +753,15 @@ export class Mob extends Movable {
   /** ckey swap: put `player` in this mob */
   possessedBy(player: Player) {}
 
+  /** getBackSlot(): the slot equip_to_best_slot() looks in for a backpack */
+  getBackSlot(): string {
+    return "back";
+  }
+  /** getBeltSlot(): the slot equip_to_best_slot() looks in for a belt */
+  getBeltSlot(): string {
+    return "belt";
+  }
+
   /** How far until stuff is "in view" for this mob (half the view width) */
   viewRange() {
     return 7;
