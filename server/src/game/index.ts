@@ -54,6 +54,7 @@ import "./items/projectile_dampener";
 import "./items/devices_misc";
 import "./items/beacon";
 import "./items/blueprints";
+import "./items/charter";
 import "./items/ai_detector";
 import "./items/chameleon_projector";
 import "./items/traitor_devices";
@@ -577,6 +578,7 @@ import "./vote";
 import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
 import { Human } from "./mobs/human";
 import { SSblackbox } from "./blackbox";
+import "../controllers/time_track";
 
 registerType("/datum", Datum);
 registerType("/atom", Atom);

@@ -118,4 +118,23 @@ test("speech", async () => {
   S.livingSay(b, "#avenge me");
   assert.ok(nearL.some((l) => l.includes("last breath")), nearL.join("\n"));
   assert.ok(b.lastWords.length > 0 && b.stat === Stat.Dead, "succumbed");
+
+  // in_character_filter.txt: a filtered word stops the message, warns with the word in bold and is tallied
+  const { icFilter } = await import("../src/game/ic_filter");
+  const { SSblackbox } = await import("../src/game/blackbox");
+  const real = icFilter.regex;
+  icFilter.regex = /\b(lol)\b/i;
+  const c = world.spawn<any>("/mob/living/carbon/human", at(5, 7));
+  const own = heardBy(c);
+  const ownChat: string[] = [];
+  c.toChat = (m: string) => ownChat.push(m);
+  const before = nearL.length;
+  S.livingSay(c, "that is so LOL funny");
+  assert.equal(nearL.length, before, "nobody hears it");
+  assert.ok(ownChat.some((m) => m.includes("prohibited in IC chat") && m.includes("<span class='boldwarning'>LOL</span>")), ownChat.join("\n"));
+  assert.equal((SSblackbox.feedbackData("ic_blocked_words") as any)?.lol, 1);
+  S.livingSay(c, "lollipop", { forced: "test" });
+  assert.equal(ownChat.filter((m) => m.includes("prohibited")).length, 1, "forced speech and other words get through");
+  icFilter.regex = real;
+  void own;
 });

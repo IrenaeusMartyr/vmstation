@@ -67,6 +67,19 @@ test("blackbox", async () => {
   assert.equal(SSblackbox.firstDeath?.role, "Assistant");
   assert.equal(SSblackbox.firstDeath?.lastWords, "ow");
 
+  // SStime_track: the first fire only takes its readings, each one after records the dilation with its averages
+  const { Master } = await import("../src/controllers/master");
+  const TT = (Master as any).subsystems.find((x: any) => x.name === "Time Tracking");
+  assert.equal(TT.wait, 600);
+  TT.fire();
+  world.time += 600;
+  TT.fire();
+  const td = SSblackbox.feedbackData("time_dilation_current") as any;
+  assert.equal(Object.keys(td).length, 2);
+  const rec = Object.values(td["2"])[0] as any;
+  assert.deepEqual(Object.keys(rec), ["current", "avg_fast", "avg", "avg_slow"]);
+  assert.equal(typeof rec.current, "string");
+
   // sealed: nothing more is recorded, and it seals once
   assert.equal(SSblackbox.seal(), true);
   assert.equal(SSblackbox.seal(), false);

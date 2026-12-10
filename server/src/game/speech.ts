@@ -8,6 +8,7 @@ import { Mob, Stat } from "../engine/mob";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { settings } from "../config";
+import { icFilter, showFilteredIcChat } from "./ic_filter";
 import { Living } from "./mobs/living";
 import { Carbon, Human } from "./mobs/human";
 import { Trait } from "../engine/traits";
@@ -649,8 +650,16 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   const p = mob.client;
   const spans = [...(opts.spans ?? [])];
   let language = opts.language ?? null;
+  // The filter doesn't act on the sanitized message, but the raw message
+  const icBlocked = !!p && !opts.forced && !!icFilter.regex?.test(message);
   message = message.trim().slice(0, MAX_MESSAGE_LEN);
   if (!message) return;
+  if (icBlocked) {
+    // The filter warning message shows the sanitized message though
+    mob.toChat(`<span class='warning'>That message contained a word prohibited in IC chat! Consider reviewing the server rules.\n<span>"${showFilteredIcChat(escapeHtml(message))}"</span></span>`);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "ic_blocked_words", 1, icFilter.regex!.exec(message)?.[0].toLowerCase() ?? "");
+    return;
+  }
   const talkKey = getKey(message);
   const saymode = talkKey ? SAYMODES[talkKey] ?? null : null;
   let messageMode = getMessageMode(mob, message);
