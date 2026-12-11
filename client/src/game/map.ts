@@ -92,6 +92,8 @@ export class MapScene extends Phaser.Scene {
   private pendingAnimations = new Map<number, { f: FxPacket; at: number }>();
   tiles = new Map<string, Set<number>>();
   worldLayer!: Phaser.GameObjects.Layer;
+  /** The game plane: everything on GAME_PLANES that isn't a turf, drawn together so its drop shadow is one pass */
+  private gamePlaneLayer!: Phaser.GameObjects.Layer;
   hudLayer!: Phaser.GameObjects.Layer;
   hudCam!: Phaser.Cameras.Scene2D.Camera;
   /** The open radial menu */
@@ -169,6 +171,11 @@ export class MapScene extends Phaser.Scene {
     this.hudCam.ignore(this.worldLayer);
     this.cameras.main.ignore(this.hudLayer);
     this.transformWorldCamera();
+    this.gamePlaneLayer = this.add.layer();
+    this.worldLayer.add(this.gamePlaneLayer);
+    // Above every game-plane turf (plane 0's bucket tops out below 1000), below the planes over it
+    this.gamePlaneLayer.setDepth(999);
+    this.applyOcclusion();
     this.mask = this.add.graphics();
     this.worldLayer.add(this.mask);
     this.mask.setDepth(99000);
@@ -326,17 +333,23 @@ export class MapScene extends Phaser.Scene {
   setAmbientOcclusion(on: boolean) {
     if (on === this.ambientOcclusion) return;
     this.ambientOcclusion = on;
-    for (const v of this.atoms.values()) this.occlude(v);
+    this.applyOcclusion();
   }
-  /** The drop shadow round everything on the game plane that isn't a turf */
-  private occlude(v: AtomView) {
-    const want = this.ambientOcclusion && !v.snap.turf && GAME_PLANES.has(v.snap.plane ?? 0) && this.renderer.type === Phaser.WEBGL;
-    const fx = v.container.postFX;
+  /** The drop shadow on the game plane to fix some stupid ass shadow bug that destroyed my laptop */
+  private applyOcclusion() {
+    const fx = this.gamePlaneLayer?.postFX;
     if (!fx) return;
+    const want = this.ambientOcclusion && this.renderer.type === Phaser.WEBGL;
     const has = fx.list.length > 0;
     if (want === has) return;
     if (want) fx.addGlow(AO_COLOUR, AO_STRENGTH * 2, 0, false, 0.1, AO_SIZE);
     else fx.clear();
+  }
+  /** Puts an atom on the game plane's layer when it's a non-turf on GAME_PLANES, else straight in the world */
+  private occlude(v: AtomView) {
+    const onGamePlane = !v.snap.turf && GAME_PLANES.has(v.snap.plane ?? 0);
+    const layer = onGamePlane ? this.gamePlaneLayer : this.worldLayer;
+    if (v.container.displayList !== layer) layer.add(v.container);
   }
 
   updateAtom(u: Partial<Appearance> & { id: number }) {
