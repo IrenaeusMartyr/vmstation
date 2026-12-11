@@ -12,7 +12,7 @@ import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { BLIND, SEE_TURFS, type Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { Turf } from "../../engine/turf";
 import { initial } from "../../engine/typetree";
@@ -83,6 +83,11 @@ function edgeTarget(from: Atom, dir: number) {
 /** /obj/machinery/atmospherics */
 export class AtmosMachinery extends Machinery {
   override type = "/obj/machinery/atmospherics";
+  /** update_remote_sight(): from inside the pipes, the turfs through the blackness */
+  override updateRemoteSight(user: Mob): boolean {
+    user.sight |= SEE_TURFS | BLIND;
+    return false;
+  }
   override moveResist = Infinity;
   override idlePowerUsage = 0;
   override activePowerUsage = 0;

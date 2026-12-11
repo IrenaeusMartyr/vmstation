@@ -12,7 +12,7 @@ import type { Turf } from "../../engine/turf";
 import { Area } from "../../engine/area";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
-import { Stat } from "../../engine/mob";
+import { Stat, SEE_INVISIBLE_LIVING, SEE_TURFS, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Machinery, BROKEN, EMPED, ACTIVE_POWER_USE } from "./machinery";
@@ -39,6 +39,18 @@ export class Camera extends Machinery {
     if (this.viewRange === this.shortRange) user.overlayFullscreen("remote_view", Fullscreen.Impaired, 2);
   }
   override type = "/obj/machinery/camera";
+  /** update_remote_sight(): no ghosts through cameras; X-ray ones see through walls, the rest see nothing extra */
+  override updateRemoteSight(user: Mob): boolean {
+    user.seeInvisible = SEE_INVISIBLE_LIVING; // can't see ghosts through cameras
+    if (this.isXRay()) {
+      user.sight |= SEE_TURFS | SEE_MOBS | SEE_OBJS;
+      user.seeInDark = Math.max(user.seeInDark, 8);
+    } else {
+      user.sight = 0;
+      user.seeInDark = 2;
+    }
+    return true;
+  }
   override usePower = ACTIVE_POWER_USE;
   override idlePowerUsage = 5;
   override activePowerUsage = 10;

@@ -48,9 +48,19 @@ export const CLICK_CD_CLICK_ABILITY = 6;
 
 /** How alive a mob is. Same numbers as the original stat defines */
 /** The sight flags */
+export const BLIND = 1;
 export const SEE_MOBS = 4;
 export const SEE_OBJS = 8;
 export const SEE_TURFS = 16;
+export const SEE_BLACKNESS = 1024;
+/** lighting_alpha */
+export const LIGHTING_PLANE_ALPHA_VISIBLE = 255;
+export const LIGHTING_PLANE_ALPHA_NV_TRAIT = 245;
+export const LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE = 192;
+export const LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE = 128;
+export const LIGHTING_PLANE_ALPHA_INVISIBLE = 0;
+/** SEE_INVISIBLE_LIVING: what the living see; ghosts are above it */
+export const SEE_INVISIBLE_LIVING = 25;
 
 export enum Stat {
   Conscious = 0,

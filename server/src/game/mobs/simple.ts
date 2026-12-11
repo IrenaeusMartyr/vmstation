@@ -12,7 +12,7 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { pathOf, resolvedVars } from "../../engine/typetree";
+import { initial, pathOf, resolvedVars } from "../../engine/typetree";
 import { Obj } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
@@ -111,6 +111,16 @@ export enum SentienceType {
 }
 
 export class SimpleAnimal extends Living {
+  /** update_sight(): its own sight, unless what it looks through overrides it */
+  override updateSight() {
+    if (!this.client || this.stat === Stat.Dead) return;
+    this.seeInvisible = Number(initial(this.type, "seeInvisible") ?? 0);
+    this.seeInDark = Number(initial(this.type, "seeInDark") ?? 2);
+    this.sight = Number(initial(this.type, "sight") ?? 0);
+    if (this.eye && this.eye !== this && this.eye.updateRemoteSight(this)) return void this.changed?.();
+    this.changed?.();
+  }
+
   /** bullet_act(): no armour, no effects, just the damage */
   override bulletAct(P: Projectile, _defZone: string | null = null): BulletAct | false {
     this.applyDamage(P.damage, P.damageType);

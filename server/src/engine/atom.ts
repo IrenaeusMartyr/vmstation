@@ -533,6 +533,14 @@ export class Atom extends Datum {
     return false;
   }
 
+  /**
+   * update_remote_sight(): looking through this changes the viewer's sight (a mob with night vision loses it through
+   * a normal camera); true overrides every other sight update
+   */
+  updateRemoteSight(_user: Mob): boolean {
+    return false;
+  }
+
   /** get_dumping_location(): where a storage item dragged onto this empties out; nowhere by default */
   getDumpingLocation(): Atom | null {
     return null;

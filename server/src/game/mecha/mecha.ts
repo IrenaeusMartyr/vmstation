@@ -55,6 +55,13 @@ export class Mecha extends Obj {
     return r;
   }
   override type = "/obj/mecha";
+  /** occupant_sight_flags: sight flags to give to the occupant (nothing sets them) */
+  occupantSightFlags = 0;
+  /** update_remote_sight() */
+  override updateRemoteSight(user: Mob): boolean {
+    if (this.occupantSightFlags && user === this.occupant) user.sight |= this.occupantSightFlags;
+    return false;
+  }
   /** blob_act() */
   override blobAct(B: Atom | null): unknown {
     log(LogCategory.Attack, `${this.name} was attacked by a blob`);

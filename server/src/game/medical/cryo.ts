@@ -39,6 +39,10 @@ export class CryoCell extends UnaryComponent implements UIHost {
     user.overlayFullscreen("remote_view", Fullscreen.Impaired, 1);
   }
   override type = "/obj/machinery/atmospherics/components/unary/cryo_cell";
+  /** update_remote_sight(): we don't see the pipe network while inside cryo */
+  override updateRemoteSight(_user: Mob): boolean {
+    return false;
+  }
   override density = true;
   override maxIntegrity = 350;
   override pipeFlags = PIPING_ONE_PER_TURF | PIPING_DEFAULT_LAYER_ONLY;

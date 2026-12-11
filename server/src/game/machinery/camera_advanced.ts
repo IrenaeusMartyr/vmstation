@@ -4,7 +4,7 @@
 import { Fullscreen } from "../../engine/fullscreen";
 import { dirOffset, type Appearance } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { Mob, type MobAction } from "../../engine/mob";
+import { Mob, SEE_INVISIBLE_LIVING, SEE_TURFS, SEE_BLACKNESS, type MobAction } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
@@ -47,6 +47,13 @@ export interface EyeOrigin extends Atom {
 
 export class RemoteEye extends Mob {
   override type = "/mob/camera/aiEye/remote";
+  /** update_remote_sight(): turfs and blackness, and no ghosts through cameras */
+  override updateRemoteSight(user: Mob): boolean {
+    user.seeInvisible = SEE_INVISIBLE_LIVING; // can't see ghosts through cameras
+    user.sight = SEE_TURFS | SEE_BLACKNESS;
+    user.seeInDark = 2;
+    return true;
+  }
   override density = false;
   origin: EyeOrigin | null = null;
   eyeUser: Mob | null = null;

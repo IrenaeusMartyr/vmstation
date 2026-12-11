@@ -17,14 +17,8 @@ import { Organ, ORGAN_FAILING, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING,
 import { prompts } from "../../input";
 import { prob, clamp } from "../../util";
 
-import { SEE_MOBS, SEE_OBJS, SEE_TURFS } from "../../../engine/mob";
-export { SEE_MOBS, SEE_OBJS, SEE_TURFS };
-// lighting_alpha
-export const LIGHTING_PLANE_ALPHA_VISIBLE = 255;
-export const LIGHTING_PLANE_ALPHA_NV_TRAIT = 245;
-export const LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE = 192;
-export const LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE = 128;
-export const LIGHTING_PLANE_ALPHA_INVISIBLE = 0;
+import { SEE_MOBS, SEE_OBJS, SEE_TURFS, LIGHTING_PLANE_ALPHA_VISIBLE, LIGHTING_PLANE_ALPHA_NV_TRAIT, LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE, LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE, LIGHTING_PLANE_ALPHA_INVISIBLE } from "../../../engine/mob";
+export { SEE_MOBS, SEE_OBJS, SEE_TURFS, LIGHTING_PLANE_ALPHA_VISIBLE, LIGHTING_PLANE_ALPHA_NV_TRAIT, LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE, LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE, LIGHTING_PLANE_ALPHA_INVISIBLE };
 /** SEE_INVISIBLE_LIVING: the eyes' default */
 const SEE_INVISIBLE_LIVING = 25;
 /** TINT_DARKENED, TINT_BLIND */
@@ -364,6 +358,12 @@ export function updateSight(C: Carbon) {
     C.seeInDark = E.seeInDark;
     C.sight |= E.sightFlags;
     if (E.lightingAlpha !== null) C.lightingAlpha = E.lightingAlpha;
+  }
+  if (C.eye && C.eye !== C && C.eye.updateRemoteSight(C)) {
+    // overrides all other sight updates
+    C.updateHud();
+    C.changed?.();
+    return;
   }
   const G = (C as Carbon & { slots?: Record<string, Item | null | undefined> }).slots?.glasses as (Item & { visionFlags?: number; darknessView?: number; invisOverride?: number; invisView?: number; lightingAlpha?: number | null }) | null | undefined;
   if (G) {

@@ -7,7 +7,7 @@ import { Fullscreen } from "../../engine/fullscreen";
 import { NORTH, EAST, SOUTH, WEST } from "@vmstation/shared";
 import type { Overlay, Appearance } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import type { Mob, MobAction } from "../../engine/mob";
+import { BLIND, SEE_TURFS, LIGHTING_PLANE_ALPHA_INVISIBLE, type Mob, type MobAction } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
@@ -52,6 +52,12 @@ interface PlacementImage {
 /** /mob/camera/aiEye/remote/shuttle_docker: only its user sees it, with the footprint and the spot designated last */
 export class DockerEye extends RemoteEye {
   override type = "/mob/camera/aiEye/remote/shuttle_docker";
+  /** update_remote_sight(): only the turfs, without lighting */
+  override updateRemoteSight(user: Mob): boolean {
+    user.sight = BLIND | SEE_TURFS;
+    user.lightingAlpha = LIGHTING_PLANE_ALPHA_INVISIBLE;
+    return true;
+  }
   override useStatic = UseStatic.None;
   placementImages: PlacementImage[] = [];
   placedImages: { x: number; y: number; z: number }[] = [];

@@ -8,7 +8,7 @@ import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset, ChatType } from "@vmstation/shared";
 import { Living, type ScreenAlert } from "./living";
-import { Mob, Stat, Intent, inRange, type ClickParams } from "../../engine/mob";
+import { Mob, Stat, Intent, inRange, SEE_TURFS, SEE_MOBS, SEE_OBJS, SEE_INVISIBLE_LIVING, LIGHTING_PLANE_ALPHA_VISIBLE, LIGHTING_PLANE_ALPHA_INVISIBLE, LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE, type ClickParams } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { distance, Movable, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG } from "../../engine/movable";
 import type { Item } from "../../engine/item";
@@ -17,7 +17,7 @@ import type { Pda } from "../items/pda";
 import { cmdSendPdamesg, cmdShowMessageLog } from "../pda_messenger";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, resolvedVars, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { explosion } from "../explosion";
 import type { Turf } from "../../engine/turf";
@@ -1662,7 +1662,60 @@ export enum BorgNotify {
   Disconnect = 5,
 }
 
+/** The cyborg's vision modes (sight_mode) */
+export enum BorgSight {
+  Meson = 1 << 0,
+  Therm = 1 << 1,
+  Xray = 1 << 2,
+  Material = 1 << 3,
+}
+/** An /obj/item/borg/sight module's sight_mode */
+const borgSightModeOf = (O: Item | null): number => (O?.isType("/obj/item/borg/sight") ? Number(initial(O.type, "sightMode") ?? 0) : 0);
+
 export class Cyborg extends Silicon {
+  /** sight_mode: what the vision modules in its hands add */
+  sightMode = 0;
+
+  /** update_sight(): its own, what it looks through, then the vision modules */
+  override updateSight() {
+    if (!this.client || this.stat === Stat.Dead) return;
+    this.seeInvisible = Number(initial(this.type, "seeInvisible") ?? 0);
+    this.seeInDark = Number(initial(this.type, "seeInDark") ?? 2);
+    this.sight = Number(initial(this.type, "sight") ?? 0);
+    this.lightingAlpha = LIGHTING_PLANE_ALPHA_VISIBLE;
+    if (this.eye && this.eye !== this && this.eye.updateRemoteSight(this)) return void this.changed();
+    if (this.sightMode & BorgSight.Meson) {
+      this.sight |= SEE_TURFS;
+      this.lightingAlpha = LIGHTING_PLANE_ALPHA_INVISIBLE;
+      this.seeInDark = 1;
+    }
+    if (this.sightMode & BorgSight.Material) {
+      this.sight |= SEE_OBJS;
+      this.lightingAlpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE;
+      this.seeInDark = 1;
+    }
+    if (this.sightMode & BorgSight.Xray) {
+      this.sight |= SEE_TURFS | SEE_MOBS | SEE_OBJS;
+      this.seeInvisible = SEE_INVISIBLE_LIVING;
+      this.seeInDark = 8;
+    }
+    if (this.sightMode & BorgSight.Therm) {
+      this.sight |= SEE_MOBS;
+      this.seeInvisible = Math.min(this.seeInvisible, SEE_INVISIBLE_LIVING);
+      this.seeInDark = 8;
+    }
+    this.changed();
+  }
+
+  /** The vision half of activate_module() and uneq_module() */
+  private moduleSight(O: Item | null, equipped: boolean) {
+    const mode = borgSightModeOf(O);
+    if (!O?.isType("/obj/item/borg/sight")) return;
+    if (equipped) this.sightMode |= mode;
+    else this.sightMode &= ~mode;
+    this.updateSight();
+  }
+
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     this.updateHealth();
@@ -1950,6 +2003,7 @@ export class Cyborg extends Silicon {
     // A new module comes with new synthesizers; a rebuild keeps them
     if (!rebuild) this.storages = [];
     for (const it of this.moduleItems) if (!this.addedModules.includes(it)) it.qdel();
+    for (const O of this.held) this.moduleSight(O, false);
     this.held = [null, null];
     this.moduleItems = [];
     if (!rebuild) this.moduleAllowRiding = null;
@@ -2046,7 +2100,10 @@ export class Cyborg extends Silicon {
     this.moduleItems = this.moduleItems.filter((x) => x !== it);
     this.addedModules = this.addedModules.filter((x) => x !== it);
     const i = this.held.indexOf(it);
-    if (i >= 0) this.held[i] = null;
+    if (i >= 0) {
+      this.held[i] = null;
+      this.moduleSight(it, false);
+    }
     it.qdel();
     this.updateHud();
   }
@@ -2060,6 +2117,7 @@ export class Cyborg extends Silicon {
   }
   /** ResetModule(): back to no module, upgrades come out */
   resetModule() {
+    for (const O of this.held) this.moduleSight(O, false);
     this.held = [null, null];
     for (const u of [...this.upgrades]) {
       (u as Item & { deactivate?(r: Cyborg): void }).deactivate?.(this);
@@ -2081,6 +2139,7 @@ export class Cyborg extends Silicon {
     if (cur) {
       this.held[this.activeHand] = null;
       cur.forceMove(this);
+      this.moduleSight(cur, false);
     }
     if (cur === it) {
       this.updateHud();
@@ -2088,6 +2147,7 @@ export class Cyborg extends Silicon {
     }
     if (this.held.includes(it)) this.held[this.held.indexOf(it)] = null;
     this.held[this.activeHand] = it;
+    this.moduleSight(it, true);
     this.updateIcon();
     this.updateHud();
   }
@@ -2178,7 +2238,10 @@ export class Cyborg extends Silicon {
     // Borgs can't drop their module tools, they just store them
     if (!item) return false;
     const i = this.held.indexOf(item);
-    if (i >= 0) this.held[i] = null;
+    if (i >= 0) {
+      this.held[i] = null;
+      this.moduleSight(item, false);
+    }
     item.cyborgUnequip(this);
     this.updateHud();
     return true;

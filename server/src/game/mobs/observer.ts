@@ -15,11 +15,13 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import type { Player } from "../../net/player";
 import { hairState, facialHairState } from "./appearance_data";
+import { SpeciesTrait } from "./species_defines";
 
 const e = escapeHtml;
 
 export const INVISIBILITY_OBSERVER = 60;
-export const SEE_INVISIBLE_LIVING = 25;
+import { SEE_INVISIBLE_LIVING } from "../../engine/mob";
+export { SEE_INVISIBLE_LIVING };
 export const SEE_INVISIBLE_OBSERVER = 60;
 /** LIGHTING_PLANE_ALPHA_* */
 const LIGHTING_ALPHAS = [255, 192, 128, 0];
@@ -546,16 +548,14 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   // The ghost carries its body's mind so it can re-enter, but the mind stays in the body
   ghost.mind = mob.mind;
   // A body with hair leaves a ghost with hair
-  const h = mob as Mob & { hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; species?: { hasHair?: boolean } };
-  if (h.species?.hasHair) {
-    if (h.hairStyle && h.hairStyle !== "Bald") {
-      ghost.hairStyle = h.hairStyle;
-      ghost.hairColor = brightenColor(h.hairColor);
-    }
-    if (h.facialHairStyle && h.facialHairStyle !== "Shaved") {
-      ghost.facialHairStyle = h.facialHairStyle;
-      ghost.facialHairColor = brightenColor(h.facialHairColor);
-    }
+  const h = mob as Mob & { hairStyle?: string; hairColor?: string; facialHairStyle?: string; facialHairColor?: string; species?: { has(t: SpeciesTrait): boolean } };
+  if (h.species?.has(SpeciesTrait.Hair)) {
+    ghost.hairStyle = h.hairStyle ?? null;
+    ghost.hairColor = brightenColor(h.hairColor);
+  }
+  if (h.species?.has(SpeciesTrait.Facehair)) {
+    ghost.facialHairStyle = h.facialHairStyle ?? null;
+    ghost.facialHairColor = brightenColor(h.facialHairColor);
   }
   p.setMob(ghost);
   if (mob instanceof Observer) mob.qdel();

@@ -41,6 +41,9 @@ test("navigation computer", async () => {
   assert.equal(view, 13);
   assert.ok(eye.placementImages.length > 100, "the infiltrator's footprint");
   assert.deepEqual(pilot.actions.map((a: any) => a.id), ["camera_off", "camera_jump", "shuttledocker_rotate", "shuttledocker_place"]);
+  // update_remote_sight(): only the turfs, without lighting
+  assert.equal(pilot.sight, 1 | 16, "BLIND|SEE_TURFS");
+  assert.equal(pilot.lightingAlpha, 0, "no lighting");
 
   // Moving: a step at a time, then two once it's kept going
   const level = world.level(eye.z)!;

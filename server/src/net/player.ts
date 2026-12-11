@@ -4,7 +4,7 @@ import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
 import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
-import type { ClickIntercept, Mob } from "../engine/mob";
+import { BLIND, SEE_MOBS, SEE_OBJS, SEE_TURFS, type ClickIntercept, type Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import type { Movable } from "../engine/movable";
@@ -619,6 +619,8 @@ export class Player {
         const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
         if (only && !only.call(a, mob)) return;
         const piped = mob.pipesShown.has(a);
+        // BLIND: nothing but what the SEE_ flags let through (and the client images on the eye)
+        if (sight & BLIND && !piped && a !== mob.eye && !(a.isTurf() ? sight & SEE_TURFS : (a as Partial<Mob>).isMob?.() ? sight & SEE_MOBS : sight & SEE_OBJS)) return;
         const tr = a.invisibility > seeInvis && trayed(a) && !piped;
         if (a.invisibility > seeInvis && !tr && !piped) return;
         seen.add(a.id);
