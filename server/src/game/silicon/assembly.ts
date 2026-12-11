@@ -244,7 +244,7 @@ export class RobotSuit extends Item implements UIHost {
     if (!this.loc?.isTurf()) return user.toChat(`<span class='warning'>You can't put ${e(M.name)} in, the frame has to be standing on the ground to be perfectly precise!</span>`), true;
     const BM = M.brainmob;
     if (!BM) return user.toChat(`<span class='warning'>Sticking an empty ${e(M.name)} into the frame would sort of defeat the purpose!</span>`), true;
-    if (!BM.ckey) return user.toChat("<span class='warning'>The MMI indicates that their mind is completely unresponsive; there's no point!</span>"), true;
+    if (!BM.ckey || !BM.mind) return user.toChat("<span class='warning'>The MMI indicates that their mind is completely unresponsive; there's no point!</span>"), true;
     // Braindead
     if (!BM.client) return user.toChat("<span class='warning'>The MMI indicates that their mind is currently inactive; it might change!</span>"), true;
     if (BM.stat === Stat.Dead || BM.suiciding || (M.brain && (M.brain.brainDeath || M.brain.suicided))) return user.toChat("<span class='warning'>Sticking a dead brain into the frame would sort of defeat the purpose!</span>"), true;
@@ -254,11 +254,7 @@ export class RobotSuit extends Item implements UIHost {
       return true;
     }
     if (user.unequip(M) === null) return true;
-    const T = this.getTurf()!;
-    const p = BM.client;
-    const O = world.spawn<Cyborg>("/mob/living/silicon/robot", T);
-    if (BM.mind) BM.mind.transferTo(O, true);
-    else p.setMob(O);
+    const O = world.spawn<Cyborg>("/mob/living/silicon/robot/nocell", this.getTurf());
     let aisync = this.aisync;
     let lawsync = this.lawsync;
     // An MMI with its own lawset (a Syndicate MMI, a soul vessel) keeps it and stays unslaved
@@ -266,33 +262,35 @@ export class RobotSuit extends Item implements UIHost {
       aisync = lawsync = false;
       O.laws = M.laws;
     }
+    O.invisibility = 0;
+    // Transfer debug settings to new mob
     O.customName = this.createdName;
     O.locked = this.panelLocked;
     if (!aisync) {
       lawsync = false;
       O.connectedAi = null;
     } else {
-      O.connectedAi = this.forcedAi ?? [...world.mobs].filter((m): m is AI => m instanceof AI && m.stat !== Stat.Dead && !m.controlDisabled).sort((a, b) => a.connectedRobots.length - b.connectedRobots.length)[0] ?? null;
       O.notifyAi(BorgNotify.NewBorg);
+      if (this.forcedAi) O.connectedAi = this.forcedAi;
     }
     if (!lawsync) {
       O.lawupdate = false;
       if (M.laws.id === DEFAULT_AI_LAWID) O.makeLaws();
-    } else {
-      O.lawupdate = true;
-      O.lawsync();
     }
     // Antagonists who become cyborgs lose their antagonist status, and only Ratvar's laws keep a servant
-    world.events.emit("removeAntagForBorging", O);
-    if (M.laws.type !== "/datum/ai_laws/ratvar") world.events.emit("removeServantOfRatvar", O, true);
+    world.events.emit("removeAntagForBorging", BM);
+    if (M.laws.type !== "/datum/ai_laws/ratvar") world.events.emit("removeServantOfRatvar", BM, true);
+    O.job = "Cyborg";
     this.giveCell(O);
-    // The cyborg's own MMI makes way for the real one
+    // Should fix cybros run time erroring when blown up. It got deleted before, along with the frame.
     M.forceMove(O);
-    if (O.mmi && O.mmi !== M) O.mmi.qdel();
+    // we delete the mmi created by robot/New() and give the real mmi to the borg
+    if (O.mmi) O.mmi.qdel();
     O.mmi = M;
-    O.updateName();
-    O.showLaws();
-    if (O.isSpecialRole()) {
+    O.updateName(BM.client);
+    BM.mind?.transferTo(O);
+    if (O.mind?.specialRole) {
+      O.mind.storeMemory("As a cyborg, you must obey your silicon laws and master AI above all else. Your objectives will consider you to be dead.");
       O.toChat("<span class='userdanger'>You have been robotized!</span>");
       O.toChat("<span class='danger'>You must obey your silicon laws and master AI above all else. Your objectives will consider you to be dead.</span>");
     }

@@ -436,3 +436,8 @@ mindswapResistantRoles.push(Revolutionary);
 registerAntag(Revolutionary, HeadRevolutionary);
 
 speciesHooks.deconvertRevolutionary = (H, user) => H.mind?.hasAntagDatum(Revolutionary)?.removeRevolutionary(false, user);
+
+// remove_antag_for_borging() (game_mode.dm): the brain going into a cyborg leaves the revolution (and the cult, in cult.ts)
+world.events.on("removeAntagForBorging", (mob: Mob) => {
+  mob.mind?.hasAntagDatum(Revolutionary)?.removeRevolutionary(true);
+});

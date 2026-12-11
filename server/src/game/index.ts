@@ -241,6 +241,8 @@ import "./combat/medbeam";
 import "./vehicles/vehicles";
 import "./silicon/upload";
 import "./silicon/borg_upgrades";
+import "./silicon/robot_items";
+import "./kitchen/candy";
 import "./silicon/ai_shells";
 import "./silicon/robot_wires";
 import "./antag/malf";

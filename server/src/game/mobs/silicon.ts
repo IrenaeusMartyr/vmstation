@@ -36,7 +36,7 @@ import { isWireTool, WIRE_CAMERA, type Wires } from "../wires";
 import type { Multitool } from "../items/multitool";
 import type { SpeechComposer } from "../speech";
 import { RADIO_CHANNELS } from "../communications";
-import { livingRadio, MODE_ROBOT } from "../speech";
+import { livingRadio, MODE_ROBOT, RADIO_KEYS } from "../speech";
 import { ITALICS, REDUCE_RANGE } from "../../engine/item";
 import { cameranet, transparentStaticEyes, USE_STATIC_NONE, USE_STATIC_OPAQUE, USE_STATIC_TRANSPARENT, type CameraChunk } from "../silicon/cameranet";
 import { Camera } from "../machinery/camera";
@@ -413,6 +413,50 @@ export class Silicon extends Living {
   ioncheck: string[] = [];
   hackedcheck: string[] = [];
   devillawcheck: string[] = [];
+
+  /** set_autosay(): the radio behaviour of automatic announcements (stating laws, arrivals) */
+  async setAutosay() {
+    if (!this.radio) {
+      this.toChat("Radio not detected.");
+      return;
+    }
+    // Ask the user to pick a channel from what it has available.
+    let autochan = await prompts.choose(this, "Select a channel:", ["Default", "None", ...Object.keys(this.radio.channels)]);
+    if (!autochan) return;
+    if (autochan === "Default") {
+      // Autospeak on whatever frequency to which the radio is set, usually Common.
+      this.radiomod = ";";
+      autochan += ` (${(this.radio as unknown as { frequency?: number }).frequency ?? ""})`;
+    } else if (autochan === "None") this.radiomod = "";
+    else {
+      // For department channels, if any, given by the internal radio.
+      const key = Object.entries(RADIO_KEYS).find(([, v]) => v === autochan)?.[0];
+      if (key) this.radiomod = `:${key}`;
+    }
+    this.toChat(`<span class='notice'>Automatic announcements ${autochan === "None" ? "will not use the radio." : `set to ${escapeHtml(autochan)}.`}</span>`);
+  }
+
+  /** emp_act(): warned, dented, riders thrown off, and flashed */
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.toChat("<span class='danger'>Warning: Electromagnetic pulse detected.</span>");
+    switch (severity) {
+      case 1:
+        this.takeBodypartDamage(20);
+        break;
+      case 2:
+        this.takeBodypartDamage(10);
+        break;
+    }
+    this.toChat("<span class='userdanger'>*BZZZT*</span>");
+    for (const M of [...this.buckledMobs]) {
+      if (!(M instanceof Living) || !prob(severity * 50)) continue;
+      unbuckleRider(this, M);
+      M.paralyze(40);
+      M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is thrown off of ${escapeHtml(this.name)}!</span>`);
+    }
+    this.flashAct(1, false, true);
+  }
 
   /** checklaws(): the window for choosing which laws to state */
   checklaws() {

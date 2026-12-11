@@ -278,3 +278,9 @@ export function flashColor(M: Mob | null, colour: string | string[], flashTime =
   }
   M.client.sendFx({ kind: "color", colorSteps: [{ matrix, ms: 0 }, { matrix: null, ms: flashTime * 100 }] });
 }
+
+/** rgb(rand(0, 255), rand(0, 255), rand(0, 255)) */
+export function randomRgb(): string {
+  const hex = () => rand(0, 255).toString(16).toUpperCase().padStart(2, "0");
+  return `#${hex()}${hex()}${hex()}`;
+}

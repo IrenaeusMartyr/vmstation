@@ -1365,3 +1365,8 @@ registerType("/obj/item/paper/servant_primer", ServantPrimer);
 // mind_transfer: a servant of Ratvar's mind resists the swap
 mindswapResistantRoles.push(ClockServant);
 registerAntag(ClockServant);
+
+// remove_servant_of_ratvar(): a brain borged under any laws but Ratvar's is freed
+world.events.on("removeServantOfRatvar", (m: Mob, silent: boolean) => {
+  if (isServant(m)) removeServant(m, silent);
+});

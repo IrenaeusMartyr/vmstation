@@ -1,7 +1,7 @@
 // The AI Commands verbs (ai.dm, eye.dm, tracking.dm). Kept apart from the AI mob so that the verb list loads first
 import { radialImage } from "../radial";
 import type { Player } from "../../net/player";
-import { AI, AI_CORE_DISPLAY_SCREENS, resolveAiIcon } from "../mobs/silicon";
+import { AI, AI_CORE_DISPLAY_SCREENS, Cyborg, resolveAiIcon } from "../mobs/silicon";
 import type { Mob } from "../../engine/mob";
 import { addVerb } from "../verbs";
 import { prompts } from "../input";
@@ -188,23 +188,10 @@ addVerb({
   label: "Set Auto Announce Mode",
   category: "AI Commands",
   available: isAI,
-  run: async (p) => {
+  run: (p) => {
     const ai = p.mob as AI;
     if (ai.incapacitated()) return;
-    if (!ai.radio) return void ai.toChat("Radio not detected.");
-    const channels = Object.keys(ai.radio.channels).filter((c) => ai.radio!.channels[c]);
-    let chan = await prompts.choose(ai, "Select a channel:", ["Default", "None", ...channels]);
-    if (!chan) return;
-    if (chan === "Default") {
-      ai.radiomod = ";";
-      chan += ` (${(ai.radio as unknown as { frequency?: number }).frequency ?? ""})`;
-    } else if (chan === "None") ai.radiomod = "";
-    else {
-      const { RADIO_KEYS } = await import("../speech");
-      const key = Object.entries(RADIO_KEYS).find(([, v]) => v === chan)?.[0];
-      if (key) ai.radiomod = `:${key}`;
-    }
-    ai.toChat(`<span class='notice'>Automatic announcements ${chan === "None" ? "will not use the radio." : `set to ${escapeHtml(chan)}.`}</span>`);
+    void ai.setAutosay();
   },
 });
 
@@ -243,3 +230,20 @@ addVerb({
     ai.showLaws();
   },
 });
+
+// Robot Commands (robot.dm, robot/laws.dm, robot/emote.dm); State Laws and the auto announce mode won't work if dead
+const isCyborg = (p: Player) => p.mob instanceof Cyborg;
+const borg = (p: Player) => p.mob as Cyborg;
+addVerb({ name: "robot_alerts", label: "Show Alerts", category: "Robot Commands", available: isCyborg, run: (p) => borg(p).robotAlerts() });
+addVerb({ name: "robot_unlock_cover", label: "Unlock Cover", category: "Robot Commands", available: isCyborg, run: (p) => void borg(p).unlockOwnCover() });
+addVerb({ name: "robot_state_laws", label: "State Laws", category: "Robot Commands", available: isCyborg, run: (p) => {
+  if (borg(p).stat !== Stat.Dead) borg(p).checklaws();
+} });
+addVerb({ name: "robot_autosay", label: "Set Auto Announce Mode", category: "Robot Commands", available: isCyborg, run: (p) => {
+  if (borg(p).stat !== Stat.Dead) void borg(p).setAutosay();
+} });
+addVerb({ name: "robot_show_laws", label: "Show Laws", category: "Robot Commands", available: isCyborg, run: (p) => {
+  if (borg(p).stat !== Stat.Dead) borg(p).showLaws();
+} });
+addVerb({ name: "robot_powerwarn", label: "Power Warning", category: "Robot Commands", available: isCyborg, run: (p) => borg(p).powerWarning() });
+addVerb({ name: "robot_mode", label: "Activate Held Object", category: "IC", available: isCyborg, run: (p) => borg(p).activateHeldObject() });

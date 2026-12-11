@@ -555,3 +555,8 @@ cultHooks.bloodTarget = (m) => cultTeamOf(m)?.bloodTarget ?? null;
 // mind_transfer: a cultist's mind resists the swap
 mindswapResistantRoles.push(Cultist);
 registerAntag(Cultist, CultMaster);
+
+// remove_antag_for_borging() (game_mode.dm): the brain going into a cyborg leaves the cult first
+world.events.on("removeAntagForBorging", (mob: Mob) => {
+  if (mob.mind) removeCultist(mob.mind, false, false);
+});

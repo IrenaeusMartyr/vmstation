@@ -158,6 +158,42 @@ test("cyborg", async () => {
   assert.equal(R.hat, hat);
   assert.ok(R.buildOverlays().some((o: any) => o.state === hat.iconState), "drawn on its head");
 
+  // ---- robot_items.dm ----
+  // The hugging module: hugs and firm hugs, the shock and the crush only for an emagged peacekeeper's
+  const hug = world.spawn<any>("/obj/item/borg/cyborghug/peacekeeper", at(5, 5));
+  const plain = world.spawn<any>("/obj/item/borg/cyborghug", at(5, 5));
+  plain.attackSelf(R);
+  plain.attackSelf(R);
+  assert.equal(plain.mode, 0, "only two strengths without the shock");
+  for (let i = 0; i < 3; i++) hug.attackSelf(R);
+  assert.equal(hug.mode, 3, "an emagged peacekeeper's crush");
+  const victim = world.spawn<any>("/mob/living/carbon/human", at(5, 6));
+  const brute = victim.getBruteLoss();
+  hug.ccooldown = world.time - 1;
+  hug.attack(victim, R);
+  assert.equal(victim.getBruteLoss(), brute + 15, "crushed");
+  // The harm alarm: a siren that confuses, paid for from the cell
+  const alarm = world.spawn<any>("/obj/item/harmalarm", at(5, 5));
+  R.emagged = false;
+  const charge = R.cell.charge;
+  alarm.attackSelf(R);
+  assert.equal(R.cell.charge, charge - 1000);
+  assert.equal(victim.confused, 6, "confused by the siren");
+  alarm.attackSelf(R);
+  assert.ok(chat.includes("<font color='red'>The device is still recharging!</font>"));
+  // The treat fabricator: a lollipop into the hands, then the throwing modes
+  const treats = world.spawn<any>("/obj/item/borg/lollipop", at(5, 5));
+  treats.afterAttack(victim, R, true);
+  assert.ok(victim.held.some((i: any) => i?.isType("/obj/item/reagent_containers/food/snacks/lollipop")), "a lollipop handed over");
+  assert.equal(treats.candy, 29);
+  treats.attackSelf(R);
+  assert.equal(treats.mode, 2);
+  assert.ok(chat.includes("<span class='notice'>Module is now throwing lollipops.</span>"));
+  // The power connector toggles between drawing and charging
+  const conn = world.spawn<any>("/obj/item/borg/charger", at(5, 5));
+  conn.attackSelf(R);
+  assert.equal(conn.iconState, "charger_charge");
+
   // ---- death: the cover unlocks and the slots empty ----
   R.locked = true;
   R.activateModule(a);
