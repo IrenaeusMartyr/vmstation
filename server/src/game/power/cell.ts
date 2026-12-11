@@ -174,7 +174,7 @@ export class Cell extends Item {
   }
 
   /** get_part_rating() */
-  getPartRating() {
+  override getPartRating() {
     return this.rating * this.maxcharge;
   }
 }

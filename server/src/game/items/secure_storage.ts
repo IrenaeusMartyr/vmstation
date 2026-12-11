@@ -14,12 +14,6 @@ import { registerUI } from "../ui";
 const e = escapeHtml;
 const idOf = (i: Item) => (i as Item & { getId?(): unknown }).getId?.() ?? null;
 
-/** set_locked(): locking it shuts everyone out */
-function setLocked(s: Storage, locked: boolean) {
-  s.locked = locked;
-  if (locked) for (const m of [...s.viewers]) s.closeStorage(m);
-}
-
 export class Lockbox extends Storage {
   override type = "/obj/item/storage/lockbox";
   broken = false;
@@ -49,7 +43,7 @@ export class Lockbox extends Storage {
         user.toChat("<span class='danger'>Access Denied.</span>");
         return true;
       }
-      setLocked(this, !this.locked);
+      this.setLocked(!this.locked);
       this.updateIcon();
       user.toChat(`<span class='danger'>You ${this.locked ? "lock" : "unlock"} the ${e(this.name)}!</span>`);
       return true;
@@ -63,7 +57,7 @@ export class Lockbox extends Storage {
   override emagAct(user: Mob | null) {
     if (this.broken) return false;
     this.broken = true;
-    setLocked(this, false);
+    this.setLocked(false);
     this.desc += "It appears to be broken.";
     this.updateIcon();
     if (user) this.visibleMessage(`<span class='warning'>\\The ${e(this.name)} has been broken by ${e(user.name)} with an electromagnetic card!</span>`);
@@ -196,11 +190,11 @@ export class SecureStorage extends Storage {
         this.lCode = this.code;
         this.lSet = true;
       } else if (this.code === this.lCode && this.lSet) {
-        setLocked(this, false);
+        this.setLocked(false);
         this.code = "";
       } else this.code = "ERROR";
     } else if (key === "R" && !this.lSetshort) {
-      setLocked(this, true);
+      this.setLocked(true);
       this.code = "";
     } else if (/^[0-9]$/.test(key)) {
       this.code = (this.code === "ERROR" ? "" : this.code) + key;

@@ -132,6 +132,10 @@ export function beakerFillState(base: string, percent: number): string {
 
 export class Beaker extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/beaker";
+  /** get_part_rating() */
+  override getPartRating() {
+    return this.reagents.maxVolume;
+  }
   /** The icon_state the fill overlays are named for (the x-large beaker borrows the large one's) */
   protected fillBase(): string {
     return this.iconState;

@@ -3,7 +3,7 @@
 // paid for from the card's bank account into the machine's department budget unless the account's job pays into the
 // same department or the machine was built off station; a refill canister restocks it through the open panel. The
 // wires throw stock at people, electrify it, mute it, unlock the contraband and stop the compartment's ID scan
-import { Machinery, NOPOWER, BROKEN } from "./machinery";
+import { Machinery, NOPOWER, BROKEN, type PartReplacerLike } from "./machinery";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml as e } from "../../engine/atom";
@@ -74,14 +74,14 @@ export class VendingRefill extends Item {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    const num = this.partRating();
+    const num = this.getPartRating();
     if (num === Infinity) l.push("It's sealed tight, completely full of supplies.");
     else if (num === 0) l.push("It's empty!");
     else l.push(`It can restock ${num} item${num === 1 ? "" : "s"}.`);
     return l;
   }
   /** get_part_rating(): the items left in it, or INFINITY when it was never opened */
-  partRating() {
+  override getPartRating() {
     if (!this.products || !this.contraband || !this.premium) return Infinity;
     let n = 0;
     for (const list of [this.products, this.contraband, this.premium]) for (const k in list) n += list[k];
@@ -420,7 +420,7 @@ export class Vending extends Machinery implements UIHost {
       else if (this.stat & (BROKEN | NOPOWER)) user.toChat(`<span class='notice'>${e(this.name)} does not respond.</span>`);
       else {
         const canister = I as VendingRefill;
-        if (canister.partRating() === 0) user.toChat(`<span class='warning'>${e(canister.name)} is empty!</span>`);
+        if (canister.getPartRating() === 0) user.toChat(`<span class='warning'>${e(canister.name)} is empty!</span>`);
         else {
           const transferred = this.restock(canister);
           if (transferred) user.toChat(`<span class='notice'>You loaded ${transferred} items in ${e(this.name)}.</span>`);
@@ -468,19 +468,21 @@ export class Vending extends Machinery implements UIHost {
     return true;
   }
 
-  /** exchange_parts(): an RPED holding this machine's canisters restocks it */
-  exchangeParts(user: Mob, W: Storage & { fromDistance: boolean; displayParts?(u: Mob): void }) {
-    if (this.flags1 & NODECONSTRUCT_1 && !W.fromDistance) return false;
-    if (!this.refillCanister) return false;
+  /**
+   * exchange_parts(): an RPED holding this machine's canisters restocks it. display_parts() is called for its
+   * return value, which is dropped, so nothing is listed
+   */
+  override exchangeParts(user: Mob, W: PartReplacerLike) {
+    if (this.flags1 & NODECONSTRUCT_1 && !W.worksFromDistance) return false;
+    if (!this.circuit || !this.refillCanister) return false;
     let moved = 0;
-    const listParts = () => user.toChat(`<span class='notice'>It contains the following parts: ${e(componentParts(this).map((i) => i.name).join(", ") || "nothing")}.</span>`);
-    if (this.panelOpen || W.fromDistance) {
-      if (W.fromDistance) listParts();
+    if (this.panelOpen || W.worksFromDistance) {
+      if (W.worksFromDistance) this.displayParts(user);
       for (const I of [...W.contents]) if (I instanceof VendingRefill && I.isType(this.refillCanister)) moved += this.restock(I);
-    } else listParts();
+    } else this.displayParts(user);
     if (moved) {
       user.toChat(`${moved} items restocked.`);
-      W.playSound("sound/items/rped.ogg", 40, true);
+      W.playRpedSound();
     }
     return true;
   }

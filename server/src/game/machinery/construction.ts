@@ -5,15 +5,16 @@ import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, WEIGHT_CLASS_BULKY, WEIGHT_CLASS_NORMAL } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
-import { Machinery, BROKEN } from "./machinery";
+import { Machinery, BROKEN, type PartReplacerLike } from "./machinery";
 import { Stack } from "../items/items";
-import { Storage } from "../items/storage";
+import { Storage, CollectMode, bluespaceDumpContentAt } from "../items/storage";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { prob } from "../util";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
 type Counts = Record<string, number>;
@@ -612,59 +613,90 @@ export function deconstructComputer(m: Machinery, user: Mob | null) {
   m.qdel();
 }
 
-// ---- the RPED ----
-export class PartReplacer extends Storage {
+/** /obj/item/stock_parts */
+export class StockPart extends Item {
+  override type = "/obj/item/stock_parts";
+  rating = 1;
+  /** get_part_rating() */
+  override getPartRating() {
+    return this.rating;
+  }
+}
+
+// ---- the RPED (stock_parts.dm, with the rped storage components of rped.dm) ----
+export class PartReplacer extends Storage implements PartReplacerLike {
   override type = "/obj/item/storage/part_replacer";
+  worksFromDistance = false;
+  pshoomOrBeepboopblorpzingshadashwoosh = "sound/items/rped.ogg";
+  altSound: string | null = null;
+
+  /** The rped and bluespace/rped storage components */
   override applyStorageDefaults() {
-    this.canHold = ["/obj/item/stock_parts"];
-    this.storageSlots = this.isType("/obj/item/storage/part_replacer/bluespace") ? 400 : 50;
-    this.maxCombinedWClass = this.storageSlots * 2;
+    const bluespace = this.isType("/obj/item/storage/part_replacer/bluespace");
+    this.collectionMode = CollectMode.Everything;
+    this.allowQuickGather = true;
+    this.allowQuickEmpty = true;
+    this.clickGather = true;
+    this.maxWClass = bluespace ? WEIGHT_CLASS_BULKY : WEIGHT_CLASS_NORMAL; // can fit vending refills
+    this.maxCombinedWClass = bluespace ? 800 : 100;
+    this.storageSlots = bluespace ? 400 : 50;
+    this.displayNumericalStacking = true;
+    super.applyStorageDefaults();
   }
-  get fromDistance() {
-    return this.isType("/obj/item/storage/part_replacer/bluespace");
-  }
-  /** Original exchange_parts: swap in anything better than what the machine has */
-  exchange(m: Machinery, user: Mob) {
-    const own = m as Machinery & { exchangeParts?(user: Mob, W: PartReplacer): boolean };
-    if (own.exchangeParts) return own.exchangeParts(user, this);
-    if (!m.circuit?.startsWith("/obj/item/circuitboard/machine")) return false;
-    const inside = componentParts(m);
-    if (!m.panelOpen && !this.fromDistance) {
-      user.toChat(`<span class='notice'>It contains the following parts: ${escapeHtml(inside.map((i) => i.name).join(", ") || "nothing")}.</span>`);
-      return true;
+
+  /** rped/can_be_inserted(): machine parts only */
+  override canInsert(I: Item, M: Mob | null, stopMessages = false): boolean {
+    const ok = super.canInsert(I, M, stopMessages);
+    if (!I.getPartRating()) {
+      if (!stopMessages) M?.toChat(`<span class='warning'>${escapeHtml(this.name)} only accepts machine parts!</span>`);
+      return false;
     }
-    let swapped = false;
-    const req = Object.keys(reqOf(m.circuit));
-    for (const [idx, a] of inside.entries()) {
-      const base = req.find((p) => a.isType(p));
-      if (!base || a instanceof Stack) continue;
-      const rating = (i: Item) => Number(initial(i.type, "rating")) || 0;
-      const better = [...this.contents].filter((b): b is Item => b instanceof Item && b.isType(base) && rating(b) > rating(a)).sort((x, y) => rating(y) - rating(x))[0];
-      if (!better) continue;
-      better.forceMove(null);
-      inside[idx] = better;
-      a.forceMove(this);
-      user.toChat(`<span class='notice'>${escapeHtml(a.name)} replaced with ${escapeHtml(better.name)}.</span>`);
-      swapped = true;
-    }
-    (m as Machinery & { refreshParts?(): void }).refreshParts?.();
-    if (swapped) this.playSound("sound/items/rped.ogg", 40, true);
-    return true;
+    return ok;
   }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if ((proximity || this.fromDistance) && target instanceof Machinery) this.exchange(target, user);
+
+  /** The bluespace one's dump_content_at() */
+  override dumpContentAt(dest: Atom, M: Mob): Promise<boolean> {
+    if (this.isType("/obj/item/storage/part_replacer/bluespace")) return bluespaceDumpContentAt(this, dest, M);
+    return super.dumpContentAt(dest, M);
+  }
+
+  /** pre_attack(): next to a machine with parts it exchanges them, and the attack carries on */
+  override preAttack(T: Atom, user: Mob, params?: Record<string, unknown>): boolean {
+    if (!(T instanceof Machinery) || !T.circuit) return super.preAttack(T, user, params);
+    if (user.adjacent(T)) {
+      // no TK upgrading.
+      if (this.worksFromDistance) beam(user, T, "rped_upgrade", "icons/effects/beam.dmi", 5);
+      T.exchangeParts(user, this);
+      return false;
+    }
+    return super.preAttack(T, user, params);
+  }
+
+  /** afterattack(): the bluespace one works from afar */
+  override afterAttack(T: Atom, user: Mob, adjacent: boolean, params?: Record<string, unknown>) {
+    if (adjacent || !(T instanceof Machinery) || !T.circuit) return super.afterAttack(T, user, adjacent, params);
+    if (this.worksFromDistance) {
+      beam(user, T, "rped_upgrade", "icons/effects/beam.dmi", 5);
+      T.exchangeParts(user, this);
+      return;
+    }
+    return super.afterAttack(T, user, adjacent, params);
+  }
+
+  /** play_rped_sound(): the bluespace one's pshoom, one time in a hundred its other pshoom */
+  playRpedSound() {
+    if (this.altSound && prob(1)) this.playSound(this.altSound, 40, true);
+    else this.playSound(this.pshoomOrBeepboopblorpzingshadashwoosh, 40, true);
   }
 }
 
 Machinery.deconstructIntoFrame = deconstructMachine;
 Machinery.componentPartsOf = componentParts;
 Machinery.setComponentParts = (m, p) => void parts.set(m, p);
-// The RPED exchanges parts with any machine
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (item instanceof PartReplacer && target instanceof Machinery && user.adjacent(target) && item.exchange(target, user)) out.handled = true;
-});
+Machinery.circuitRequirementsOf = (m) => ((m.circuitState as BoardState | null)?.req ?? (m.circuit ? reqOf(m.circuit) : {})) as Record<string, number>;
 
 registerType("/obj/item/circuitboard", Circuitboard);
 registerType("/obj/structure/frame/machine", MachineFrame);
 registerType("/obj/structure/frame/computer", ComputerFrame);
 registerType("/obj/item/storage/part_replacer", PartReplacer);
+registerType("/obj/item/stock_parts", StockPart);

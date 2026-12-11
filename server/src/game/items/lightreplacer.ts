@@ -7,12 +7,21 @@ import { Item } from "../../engine/item";
 import { EMAGGED } from "../../engine/obj";
 import { initial } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
+import type { Janicart } from "../objects/janitorial";
 import { addFingerprint } from "../forensics";
 import { Light, LIGHT_OK, LIGHT_EMPTY, LIGHT_BROKEN, LIGHT_BURNED } from "../machinery/lights";
 
 const e = escapeHtml;
 
 export class LightReplacer extends Item {
+  /** janicart_insert(): the cart takes it, even when it fails to go in; a cyborg's never does */
+  janicartInsert(user: Mob, J: Janicart) {
+    if (this.isType("/obj/item/lightreplacer/cyborg")) return;
+    J.putInCart(this, user);
+    J.myreplacer = this;
+    J.updateIcon();
+  }
+
   override type = "/obj/item/lightreplacer";
   maxUses = 20;
   uses = 10;

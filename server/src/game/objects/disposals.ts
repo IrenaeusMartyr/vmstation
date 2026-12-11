@@ -23,7 +23,7 @@ import { Structure, Closet } from "./structures";
 import { Stack } from "../items/items";
 import { Living } from "../mobs/living";
 import { Subsystem, Master } from "../../controllers/master";
-import { openUI, registerUI, type UIHost } from "../ui";
+import { openUI, registerUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { Intent, Stat, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
 import { prob, rand } from "../util";
@@ -490,6 +490,21 @@ export class WrapSorter extends DisposalSorter {
 /** /obj/machinery/disposal */
 export class DisposalBin extends Machinery implements UIHost {
   override type = "/obj/machinery/disposal";
+  /** get_dumping_location() */
+  override getDumpingLocation(): Atom | null {
+    return this;
+  }
+  /** storage_contents_dump_act(): everything goes in, setting off what waits to be found unless you're looking inside */
+  override async storageContentsDumpAct(srcObject: Atom, user: Mob): Promise<boolean> {
+    if (await super.storageContentsDumpAct(srcObject, user)) return true;
+    for (const I of [...srcObject.contents]) {
+      if (!(I instanceof Item)) continue;
+      if (user.viewingStorage !== srcObject && (I as Item & { onFound?(finder: Mob | null): boolean }).onFound?.(user)) return false;
+      I.forceMove(this);
+    }
+    updateUIs(srcObject as Atom & UIHost);
+    return true;
+  }
   override density = true;
   override maxIntegrity = 200;
   airContents = new GasMixture();

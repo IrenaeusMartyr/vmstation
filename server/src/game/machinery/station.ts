@@ -879,6 +879,10 @@ registerUI("smartfridge", (p, action, params) => {
 /** The drying rack: dries plants, food and leather, one at a time */
 export class DryingRack extends SmartFridge {
   override type = "/obj/machinery/smartfridge/drying_rack";
+  /** exchange_parts(): no parts to exchange */
+  override exchangeParts(): boolean {
+    return false;
+  }
   drying = false;
   override acceptCheck(o: Item) {
     if (o.isType("/obj/item/reagent_containers/food/snacks")) {

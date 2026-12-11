@@ -66,7 +66,7 @@ export class Assembly extends Item implements UIHost {
   uiSize: [number, number] = [300, 220];
 
   /** get_part_rating() */
-  getPartRating() {
+  override getPartRating() {
     return 1;
   }
   onAttach() {}

@@ -1,7 +1,8 @@
 // /obj/machinery - things that use power and do stuff every couple seconds
 import { Obj, NODECONSTRUCT_1, TESLA_MACHINE_EXPLOSIVE, TESLA_OBJ_DAMAGE } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
+import { initial } from "../../engine/typetree";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { SSmachines, SSfastprocess } from "../../controllers/subsystems";
@@ -9,7 +10,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 import type { PowerChannel } from "../../engine/area";
 import { world } from "../../engine/world";
 import { openUI, closeAllFor, updateUIs, type UIHost } from "../ui";
-import { prob } from "../util";
+import { prob, capitalize } from "../util";
 import { turnDir } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
@@ -27,6 +28,14 @@ export const IDLE_POWER_USE = 1;
 export const ACTIVE_POWER_USE = 2;
 
 const CHANNELS: PowerChannel[] = ["equip", "equip", "light", "environ"]; // Original numbering: EQUIP=1 LIGHT=2 ENVIRON=3
+
+/** What exchange_parts() needs of the RPED (obj/item/storage/part_replacer, in construction.ts) */
+export interface PartReplacerLike {
+  worksFromDistance: boolean;
+  contents: Atom[];
+  handleItemInsertion(I: Item, preventWarning: boolean, user: Mob | null): boolean;
+  playRpedSound(): void;
+}
 
 export class Machinery extends Obj {
   override type = "/obj/machinery";
@@ -235,6 +244,72 @@ export class Machinery extends Obj {
       this.usePowerOnce(7500 / severity);
       world.spawn("/obj/effect/temp_visual/emp", this.loc);
     }
+  }
+
+  /**
+   * exchange_parts(): with the panel open (or from a distance with the bluespace RPED) each part is swapped for the
+   * first better one of its kind in the RPED. The kind found for the last part carries over to the next when that one
+   * matches none of the board's requirements
+   */
+  exchangeParts(user: Mob, W: PartReplacerLike): boolean {
+    if (this.flags1 & NODECONSTRUCT_1 && !W.worksFromDistance) return false;
+    if (!this.circuit) return false;
+    let shouldplaysound = false;
+    const componentParts = Machinery.componentPartsOf(this);
+    if (this.panelOpen || W.worksFromDistance) {
+      const req = Object.keys(this.circuitRequirements());
+      let P: string | null = null;
+      if (W.worksFromDistance) user.toChat(this.displayParts(user));
+      for (const A of [...componentParts]) {
+        for (const D of req) {
+          if (A.isType(D)) {
+            P = D;
+            break;
+          }
+        }
+        for (const B of [...W.contents]) {
+          if (!(B instanceof Item) || !P || !B.isType(P) || !A.isType(P)) continue;
+          if (B.getPartRating() <= A.getPartRating()) continue;
+          const SA = A as Item & { getAmount?(): number };
+          const SB = B as Item & { use?(n: number): boolean; mergeType?: string };
+          if (B.isType("/obj/item/stack")) {
+            const usedAmt = SA.getAmount?.() ?? 1;
+            if (!SB.use?.(usedAmt)) continue; // if we don't have the exact amount to replace we don't
+            const SN = world.spawn<Item>(SB.mergeType ?? B.type, null, { amount: usedAmt });
+            componentParts.push(SN);
+          } else {
+            B.forceMove(this);
+            componentParts.push(B);
+            B.forceMove(null);
+          }
+          W.handleItemInsertion(A, false, null);
+          componentParts.splice(componentParts.indexOf(A), 1);
+          user.toChat(`<span class='notice'>${capitalize(A.name)} replaced with ${B.name}.</span>`);
+          shouldplaysound = true; // Only play the sound when parts are actually replaced!
+          break;
+        }
+      }
+      (this as Machinery & { refreshParts?(): void }).refreshParts?.();
+    } else user.toChat(this.displayParts(user));
+    if (shouldplaysound) W.playRpedSound();
+    return true;
+  }
+
+  /** The requirements of the board this was built on, kept by construction.ts */
+  static circuitRequirementsOf: (m: Machinery) => Record<string, number> = () => ({});
+  circuitRequirements() {
+    return Machinery.circuitRequirementsOf(this);
+  }
+
+  /** display_parts(): the board first, then each part */
+  displayParts(_user: Mob): string {
+    const out = ["<span class='notice'>It contains the following parts:</span>"];
+    if (this.circuit) {
+      const name = String(initial(this.circuit, "name") ?? "circuit board");
+      out.push(`<span class='notice'><span data-icon='${escapeHtml(String(initial(this.circuit, "icon") ?? ""))}' data-state='${escapeHtml(String(initial(this.circuit, "iconState") ?? ""))}'></span> ${/^[aeiou]/i.test(name) ? "An" : "A"} ${escapeHtml(name)}.</span>`);
+    }
+    for (const C of Machinery.componentPartsOf(this)) out.push(`<span class='notice'>${C.iconHtml()} ${capitalize(C.aName())}.</span>`);
+    return out.join("");
   }
 
   /** component_parts, kept by construction.ts */

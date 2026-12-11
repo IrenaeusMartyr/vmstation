@@ -4,6 +4,7 @@ import type { ChatMessage } from "@vmstation/shared";
 import { C2S, ChatType } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
+import { iconImg } from "./icons";
 
 const TABS: Record<string, string[] | null> = {
   All: null,
@@ -117,6 +118,13 @@ class Chat {
     for (const m of msgs) {
       const el = h("div", { class: `msg${filter && !filter.includes(m.type) ? " hidden" : ""}`, html: m.html });
       el.dataset.type = m.type;
+      // icon2html(): the atom's icon at the height of the text, overlays and all for flat icons
+      for (const span of el.querySelectorAll<HTMLElement>("span[data-icon]")) {
+        const overlays = span.dataset.overlays ? (JSON.parse(span.dataset.overlays) as { icon: string; state: string; color?: string }[]) : [];
+        const img = iconImg(span.dataset.icon!, span.dataset.state ?? "", { size: 16, overlays });
+        img.classList.add("icon");
+        span.replaceWith(img);
+      }
       this.log.append(el);
       if (m.tts && this.settings.aiVoice) speakRobot(m.tts);
     }

@@ -6,7 +6,7 @@ import { NODROP, Stat, inRange, type Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import type { Human, SlotName } from "../mobs/human";
-import type { Movable } from "../../engine/movable";
+import { distance, type Movable } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -16,6 +16,8 @@ import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { resolvedVars } from "../../engine/typetree";
 import { ItemAction } from "../action";
+import { beam } from "../effects/beam";
+import type { Janicart } from "../objects/janitorial";
 import { rand, pThem } from "../util";
 
 /** collection_mode: what a gathering bag picks up from a tile in one click */
@@ -71,6 +73,8 @@ export class Storage extends Item implements UIHost {
   /** Stuff to put in us on spawn (PopulateContents in the original) */
   startingContents: Record<string, number> | null = null;
   rustleSound = true;
+  /** emp_shielded: an EMP doesn't reach what's inside */
+  empShielded = false;
   /** STR.silent: no "you put X into Y" messages or rustling (syndicate duffel bags) */
   silentStorage = false;
   /** STR.locked: nothing can see inside or use it (lockboxes, secure briefcases, safes) */
@@ -251,7 +255,7 @@ export class Storage extends Item implements UIHost {
 
   /** signal_insertion_attempt(): checked, then put in; without a user nothing is said */
   storageInsert(item: Item, user: Mob | null, silent = false): boolean {
-    if (!this.canInsert(item, user, silent || !user)) return false;
+    if (!this.canInsert(item, user, true) || item === this) return false;
     return this.handleItemInsertion(item, silent, user);
   }
 
@@ -469,13 +473,12 @@ export class Storage extends Item implements UIHost {
   }
   /** on_alt_click(): open it wherever it is, as long as you can reach it */
   override altClick(user: Mob) {
-    if (!user.isType("/mob/living") || (!user.adjacent(this) && !user.holds(this))) return false;
+    if (!user.isType("/mob/living") || !user.canReach(this)) return false;
     if (this.locked) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
       return true;
     }
-    world.events.emit("touched", this, user, null);
-    this.openStorage(user, true);
+    this.userShowToMob(user);
     this.playSound("rustle", 50, true, -5);
     return true;
   }
@@ -549,10 +552,6 @@ export class Storage extends Item implements UIHost {
     if (thing instanceof Item) thing.onExitStorage(this);
     world.events.emit("storageRemoved", this, thing);
   }
-  override onLocChanged(old: Atom | null) {
-    super.onLocChanged(old);
-    this.refreshViewers();
-  }
 
   uiCanUse(user: Mob) {
     return !user.incapacitated() && (user.holds(this) || user.adjacent(this));
@@ -583,62 +582,144 @@ export class Storage extends Item implements UIHost {
     return true;
   }
 
-  /** storage mousedrop_onto: dragged onto you it opens, onto a floor, table or another bag it empties there */
-  mouseDragTo(to: Atom, user: Mob) {
-    if (!user.adjacent(this) && !user.holds(this)) return false;
-    if (to === user) {
-      this.rustle();
-      this.openStorage(user);
-      return true;
-    }
-    // get_dumping_location(): turfs and tables take it on the floor, other bags take it inside
-    const dest = to instanceof Storage ? to : to.isTurf() ? to : to.isType("/obj/structure/table") ? to.getTurf() : null;
-    if (!dest || dest === this || !user.adjacent(to)) return false;
-    void this.dumpInto(dest, user);
+  /**
+   * mousedrop_onto(): dragged onto you it opens; dragged anywhere else it empties into what that offers as a dumping
+   * location. A storage item always swallows the drag (COMPONENT_NO_MOUSEDROP)
+   */
+  mouseDragTo(over: Atom, M: Mob) {
+    world.events.emit("touched", this, M, null);
+    if (M.loc?.isType("/obj/mecha")) return true; // stops inventory actions in a mech
+    if (over === M) this.userShowToMob(M);
+    if (!M.incapacitated()) void this.dumpContentAt(over, M);
     return true;
   }
-  async dumpInto(dest: Atom, user: Mob) {
-    if (!this.contents.length) return;
-    if (this.locked) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
-    this.playSound("rustle", 50, true, -5);
-    if (dest instanceof Storage) {
-      // Bag to bag takes a moment, and only what fits goes across
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} dumps the contents of ${escapeHtml(this.name)} into ${escapeHtml(dest.name)}.</span>`, `<span class='notice'>You start dumping the contents of ${escapeHtml(this.name)} into ${escapeHtml(dest.name)}...</span>`);
-      if (!(await user.doAfter(Math.min(40, this.contents.length * 5), dest))) return;
-      for (const c of [...this.contents]) if (c instanceof Item && dest.canInsert(c, null, true)) dest.storageInsert(c, null, true);
-      updateUIs(dest);
-    } else {
-      for (const c of [...this.contents]) c.forceMove(dest);
-      user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} dumps the contents of ${escapeHtml(this.name)} onto ${escapeHtml(dest.name)}.</span>`, `<span class='notice'>You dump the contents of ${escapeHtml(this.name)} onto ${escapeHtml(dest.name)}.</span>`);
+
+  /** user_show_to_mob(): open it for someone who can reach it, or anyone when forced */
+  userShowToMob(M: Mob, force = false) {
+    world.events.emit("touched", this, M, null);
+    if (this.locked && !force) {
+      M.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+      return false;
     }
+    if (force || M.canReach(this, null, true)) this.openStorage(M, true);
+    return true;
+  }
+
+  /** attack_ghost(): ghosts look inside anything (show_to_ghost) */
+  override attackGhost(user: Mob) {
+    this.userShowToMob(user, true);
+    return true;
+  }
+
+  /** dump_content_at(): tipped into whatever the destination's get_dumping_location() offers */
+  async dumpContentAt(destObject: Atom, M: Mob): Promise<boolean> {
+    const dumpDestination = destObject.getDumpingLocation();
+    if ((M.adjacent(this) || M.holds(this)) && dumpDestination && M.adjacent(dumpDestination)) {
+      if (this.locked) {
+        M.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
+        return false;
+      }
+      if (await dumpDestination.storageContentsDumpAct(this, M)) {
+        this.playSound("rustle", 50, true, -5);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** get_dumping_location(): other storage takes it inside */
+  override getDumpingLocation(): Atom | null {
+    return this;
+  }
+
+  /**
+   * component_storage_contents_dump_act(): as much of the other storage as fits comes across. The do_after loop's
+   * callback moves everything on its first check, so it is all over at once
+   */
+  override async storageContentsDumpAct(srcObject: Atom, user: Mob): Promise<boolean> {
+    if (!(srcObject instanceof Storage)) return false;
+    this.handleMassItemInsertion([...srcObject.contents], srcObject, user);
+    user.toChat(`<span class='notice'>You dump as much of ${escapeHtml(srcObject.name)}'s contents ${this.insertPreposition}to ${escapeHtml(this.name)} as you can.</span>`);
     updateUIs(this);
-    user.updateHud();
+    updateUIs(srcObject);
+    this.refreshViewers();
+    srcObject.refreshViewers();
+    return true;
   }
 
-  /** Dump everything out (the original "empty" verb on boxes) */
-  contextVerbs() {
-    return [{ name: "dump", label: "Empty Contents" }];
-  }
-  runContextVerb(user: Mob, name: string) {
-    if (name !== "dump" || !user.adjacent(this)) return;
-    if (this.locked) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} seems to be locked!</span>`);
-    const t = user.getTurf();
-    for (const c of [...this.contents]) c.forceMove(t);
-    updateUIs(this);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} empties ${escapeHtml(this.name)}.</span>`);
+  /** handle_mass_item_insertion(): each in turn, setting off what waits to be found unless you're looking inside */
+  handleMassItemInsertion(things: Atom[], srcObject: Storage, user: Mob) {
+    for (const I of things) {
+      if (!(I instanceof Item) || I.loc !== srcObject) continue;
+      if (user.viewingStorage !== srcObject && (I as Findable).onFound?.(user)) break;
+      if (this.canInsert(I, user)) this.handleItemInsertion(I, true, user);
+    }
   }
 
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(`<span class='notice'>It holds ${this.contents.length}/${this.storageSlots} items.</span>`);
-    return l;
+  /** on_move(): whoever can no longer reach it stops seeing inside */
+  override onLocChanged(old: Atom | null) {
+    super.onLocChanged(old);
+    for (const L of [...this.viewers]) if (L.isType("/mob/living") && L.viewingStorage === this && !L.canReach(this)) this.closeStorage(L);
+    this.refreshViewers();
   }
 
+  /** emp_act(): passed on to everything inside, unless shielded */
+  override empAct(severity: number) {
+    world.events.emit("empAct", this, severity);
+    if (this.empShielded) return;
+    for (const A of [...this.contents]) A.empAct(severity);
+  }
+
+  /** on_deconstruct(): drop_all_on_deconstruct */
+  override deconstruct(disassembled = true) {
+    this.doQuickEmpty();
+    super.deconstruct(disassembled);
+  }
+
+  /** set_locked(): locking it closes it on everyone */
+  setLocked(state: boolean) {
+    this.locked = state;
+    if (this.locked) this.closeAll();
+  }
+
+  /** close_all() */
+  closeAll() {
+    let closed = false;
+    for (const M of [...this.viewers]) {
+      if (M.viewingStorage !== this) continue;
+      this.closeStorage(M);
+      closed = true;
+    }
+    return closed;
+  }
+
+  /** contents_explosion(): everything inside takes the same blast */
   override exAct(severity: number) {
-    for (const c of [...this.contents]) c.exAct(Math.min(3, severity + 1));
+    for (const c of [...this.contents]) c.exAct(severity);
     super.exAct(severity);
   }
 }
+
+/**
+ * The bluespace storage component's dump_content_at(): from up to eight tiles away on the same level. Its sounds are
+ * played on the component datum, which has no turf, so neither the pshoom nor the buzz is ever heard
+ */
+export async function bluespaceDumpContentAt(S: Storage, dest: Atom, M: Mob): Promise<boolean> {
+  if (!(M.adjacent(S) || M.holds(S))) return false;
+  const dumpingLocation = dest.getDumpingLocation();
+  const bagT = S.getTurf();
+  const destT = dumpingLocation?.getTurf();
+  if (!dumpingLocation || !bagT || !destT) return false; // runtimes on the missing turf
+  if (bagT.z === destT.z && distance(M, dumpingLocation) < BLUESPACE_DUMPING_RANGE) {
+    if (await dumpingLocation.storageContentsDumpAct(S, M)) {
+      beam(M, dumpingLocation, "rped_upgrade", "icons/effects/beam.dmi", 5);
+      return true;
+    }
+  }
+  M.toChat(`The ${escapeHtml(S.name)} buzzes.`);
+  return false;
+}
+const BLUESPACE_DUMPING_RANGE = 8;
 
 /** /obj/item/storage/belt: toolbelts and security belts show what they're holding */
 export class Belt extends Storage {
@@ -673,6 +754,15 @@ export class TrashBag extends Storage {
   override type = "/obj/item/storage/bag/trash";
   /** insertable: whether it hooks onto a janitorial cart */
   insertable = true;
+
+  /** janicart_insert(): the cart takes it as its bag, even when it fails to go in */
+  janicartInsert(user: Mob, J: Janicart) {
+    if (this.insertable) {
+      J.putInCart(this, user);
+      J.mybag = this;
+      J.updateIcon();
+    } else user.toChat(`<span class='warning'>You are unable to fit your ${escapeHtml(this.name)} into the ${escapeHtml(J.name)}.</span>`);
+  }
 
   override initialize() {
     this.insertable = resolvedVars(this.type).insertable !== 0 && resolvedVars(this.type).insertable !== false;

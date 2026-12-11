@@ -50,6 +50,10 @@ export function itemAccess(I: Item | null | undefined): number[] {
 /** /obj/machinery/door */
 export class Door extends Machinery {
   override type = "/obj/machinery/door";
+  /** get_dumping_location(): nothing is dumped through it */
+  override getDumpingLocation(): Atom | null {
+    return null;
+  }
   override density = true;
   protected override _opacity = true;
   secondsElectrified = MACHINE_NOT_ELECTRIFIED;

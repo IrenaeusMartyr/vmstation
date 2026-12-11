@@ -5,7 +5,7 @@
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -240,7 +240,31 @@ export class Toolbox extends Storage {
   }
 }
 
+/** /obj/item/storage/toolbox/mechanical/old/clean: the more telecrystals inside, the harder it hits */
+export class CleanToolbox extends Toolbox {
+  override type = "/obj/item/storage/toolbox/mechanical/old/clean";
+
+  /** calc_damage() */
+  calcDamage() {
+    let power = 0;
+    for (const TC of this.getAllContents()) if (TC.isType("/obj/item/stack/telecrystal")) power += (TC as Item & { amount: number }).amount;
+    this.force = 19 + power;
+    this.throwforce = 22 + power;
+  }
+
+  override attack(target: Mob, user: Mob): unknown {
+    this.calcDamage();
+    return super.attack(target, user);
+  }
+
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
+    this.calcDamage();
+    return super.throwImpact(hitAtom, TT);
+  }
+}
+
 registerType("/obj/item/storage/toolbox", Toolbox);
+registerType("/obj/item/storage/toolbox/mechanical/old/clean", CleanToolbox);
 registerType("/obj/item/storage/box", Box);
 registerType("/obj/item/storage/box/monkeycubes", MonkeyCubeBox);
 registerType("/obj/item/storage/box/cyber_implants", CyberImplantBox);

@@ -154,6 +154,10 @@ export class Lattice extends Structure {
 
 export class Grille extends Structure {
   override type = "/obj/structure/grille";
+  /** get_dumping_location(): nothing is dumped through it */
+  override getDumpingLocation(): Atom | null {
+    return null;
+  }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     switch (rcd.mode) {
       case RcdMode.Deconstruct:
@@ -271,6 +275,10 @@ export class Window extends Structure implements Smoothable {
     return super.attackHulk(user, doesAttackAnimation);
   }
   override type = "/obj/structure/window";
+  /** get_dumping_location(): nothing is dumped through it */
+  override getDumpingLocation(): Atom | null {
+    return null;
+  }
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.mode === RcdMode.Deconstruct) return { mode: RcdMode.Deconstruct, delay: 20, cost: 5 };
     return false;
@@ -1060,6 +1068,10 @@ export class Sign extends Structure {
 /** false walls. Look like walls, open like doors. The clown's favourite */
 export class FalseWall extends Structure implements Smoothable {
   override type = "/obj/structure/falsewall";
+  /** get_dumping_location(): nothing is dumped through it */
+  override getDumpingLocation(): Atom | null {
+    return null;
+  }
   override density = true;
   protected override _opacity = true;
   smooth = 1;

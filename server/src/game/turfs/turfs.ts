@@ -38,6 +38,24 @@ export const ENVIRONMENT_SMASH_RWALLS = 1 << 2;
 /** How a floor is wet (TURF_WET_*): each is slipperier than the last */
 export class OpenTurf extends Turf {
   override type = "/turf/open";
+
+  /** get_dumping_location() */
+  override getDumpingLocation(): Atom | null {
+    return this;
+  }
+
+  /** /turf's storage_contents_dump_act(): two seconds of tipping it out, then everything scattered here */
+  override async storageContentsDumpAct(srcObject: Atom, user: Mob): Promise<boolean> {
+    if (await super.storageContentsDumpAct(srcObject, user)) return true;
+    const S = srcObject as Atom & { massRemoveFromStorage?(target: Atom, things: Atom[]): void };
+    if (!S.massRemoveFromStorage) return false;
+    if (srcObject.contents.length) {
+      user.toChat("<span class='notice'>You start dumping out the contents...</span>");
+      if (!(await user.doAfter(20, srcObject))) return false;
+    }
+    S.massRemoveFromStorage(this, [...srcObject.contents]);
+    return true;
+  }
   override density = false;
   /** decals (tiles, warning stripes) baked onto the floor. The original used an element for this */
   decals: Overlay[] = [];
@@ -1006,7 +1024,7 @@ export class Wall extends ClosedTurf implements Smoothable {
     return true;
   }
   /** get_dumping_location(): nothing gets dumped into a wall */
-  getDumpingLocation() {
+  override getDumpingLocation() {
     return null;
   }
 }

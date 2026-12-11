@@ -11,6 +11,9 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { Structure } from "./structures";
+import type { Mop } from "./janitorial";
+import type { TrashBag } from "../items/storage";
+import type { LightReplacer } from "../items/lightreplacer";
 import { Human } from "../mobs/human";
 import { Stack } from "../items/items";
 import { accessories } from "../mobs/appearance_data";
@@ -749,22 +752,18 @@ export class JanitorialCart extends Structure implements UIHost {
     if (I.isType("/obj/item/mop")) {
       const m = I as Item & { reagents: Reagents };
       if (m.reagents.total < m.reagents.maxVolume && this.wetMop(m, user)) return true;
-      if (!this.mymop) {
-        if (this.putInCart(m, user)) this.mymop = m;
-      } else user.toChat(failMsg);
+      if (!this.mymop) (m as unknown as Mop).janicartInsert(user, this);
+      else user.toChat(failMsg);
     } else if (I.isType("/obj/item/storage/bag/trash")) {
-      if (!this.mybag) {
-        if (this.putInCart(I, user)) this.mybag = I;
-      } else user.toChat(failMsg);
+      if (!this.mybag) (I as TrashBag).janicartInsert(user, this);
+      else user.toChat(failMsg);
     } else if (I.isType("/obj/item/reagent_containers/spray/cleaner")) {
       if (!this.myspray) {
         if (this.putInCart(I, user)) this.myspray = I;
       } else user.toChat(failMsg);
     } else if (I.isType("/obj/item/lightreplacer")) {
-      // janicart_insert(): a cyborg's stays in its module
-      if (!this.myreplacer) {
-        if (!I.isType("/obj/item/lightreplacer/cyborg") && this.putInCart(I, user)) this.myreplacer = I;
-      } else user.toChat(failMsg);
+      if (!this.myreplacer) (I as LightReplacer).janicartInsert(user, this);
+      else user.toChat(failMsg);
     } else if (I.isType("/obj/item/clothing/suit/caution")) {
       if (this.signs < this.maxSigns) {
         if (this.putInCart(I, user)) this.signs++;

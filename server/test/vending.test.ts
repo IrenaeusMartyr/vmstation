@@ -102,7 +102,7 @@ test("vending machines", async () => {
   assert.ok(chat.at(-1)!.includes("cannot dispense products while its service panel is open"));
   const refill = world.spawn<any>("/obj/item/vending_refill/cola", here);
   assert.equal(refill.name, "Robust Softdrinks restocking unit");
-  assert.equal(refill.partRating(), Infinity);
+  assert.equal(refill.getPartRating(), Infinity);
   V.attackBy(refill, h);
   assert.equal(chat.at(-1), "<span class='notice'>You loaded 5 items in Robust Softdrinks.</span>", chat.at(-1));
   assert.equal(cola.amount, 10);

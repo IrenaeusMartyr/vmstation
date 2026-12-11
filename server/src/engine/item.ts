@@ -488,6 +488,11 @@ export class Item extends Obj {
   }
 
   /** get_belt_overlay(): how this looks in a belt that shows its contents */
+  /** get_part_rating(): how the RPED ranks it as a machine part; nothing is, by default */
+  getPartRating(): number {
+    return 0;
+  }
+
   getBeltOverlay(): Overlay[] {
     return [{ icon: "icons/obj/clothing/belt_overlays", state: this.iconState }];
   }

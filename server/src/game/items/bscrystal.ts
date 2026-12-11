@@ -17,6 +17,10 @@ const e = escapeHtml;
 /** /obj/item/stack/ore/bluespace_crystal */
 export class BluespaceCrystal extends Ore {
   override type = "/obj/item/stack/ore/bluespace_crystal";
+  /** get_part_rating() */
+  override getPartRating() {
+    return 1;
+  }
   /** The teleport range when crushed/thrown at someone */
   blinkRange = 8;
 

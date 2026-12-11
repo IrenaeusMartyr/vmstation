@@ -25,6 +25,10 @@ let current: BlackBox | null = null;
 /** /obj/machinery/smartfridge/black_box */
 export class BlackBox extends SmartFridge {
   override type = "/obj/machinery/smartfridge/black_box";
+  /** exchange_parts(): no parts to exchange */
+  override exchangeParts(): boolean {
+    return false;
+  }
   override maxNOfItems = Infinity;
   memorySaved = false;
   /** The item types it held last round */

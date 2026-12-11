@@ -6,7 +6,7 @@ import { BulletAct } from "../../engine/atom";
 import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, TESLA_IGNORE_1, type Atom } from "../../engine/atom";
-import { type Mob, CLICK_CD_MELEE } from "../../engine/mob";
+import { type Mob, Mob as MobBase, CLICK_CD_MELEE } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { Obj, NODECONSTRUCT_1, SUCCESSFUL_UNFASTEN, BEING_SHOCKED, TESLA_MACHINE_EXPLOSIVE, TESLA_ALLOW_DUPLICATES, TESLA_OBJ_DAMAGE, TESLA_MOB_DAMAGE, TESLA_MOB_STUN, TESLA_DEFAULT_FLAGS } from "../../engine/obj";
@@ -1636,7 +1636,80 @@ class EngineeringArea extends Area {
 registerType("/area/engine/engineering", EngineeringArea);
 registerType("/obj/machinery/field/containment", ContainmentField);
 registerType("/obj/machinery/field/generator", FieldGenerator);
+/**
+ * The BoH tear, from boh_tear.dm: a stationary singularity with a really high gravitational pull, collapsing five
+ * seconds after it opens. What it swallows is kept (moved to nullspace with it) for ten minutes so admins may retrieve it
+ */
+export class BohTear extends Singularity {
+  override type = "/obj/singularity/boh_tear";
+  /** ghosts: read by retrieve_consumed_items(), though nothing ever adds to it */
+  ghosts: Mob[] = [];
+  oldLoc: Atom | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.oldLoc = this.loc;
+    this.addTimer(() => this.forceMove(null), 50); // moveToNullspace(): vanishes after 5 seconds
+    this.addTimer(() => this.qdel(), 6000);
+  }
+
+  /** retrieve_consumed_items() */
+  retrieveConsumedItems() {
+    for (const content of [...this.contents]) {
+      if (!(content instanceof Movable)) continue;
+      content.forceMove(this.oldLoc);
+      if (!(content instanceof MobBase)) continue;
+      const M = content;
+      if (!M.mind) continue;
+      for (const ghost of [...this.ghosts]) {
+        if (ghost.mind !== M.mind) continue;
+        this.ghosts.splice(this.ghosts.indexOf(ghost), 1);
+        const G = ghost as Mob & { canReenter: boolean; reenterCorpse(): boolean };
+        G.canReenter = true;
+        G.reenterCorpse();
+        break;
+      }
+    }
+    this.qdel();
+  }
+
+  override process(): unknown {
+    if (this.destroyed) return PROCESS_KILL;
+    this.eat();
+    return undefined;
+  }
+
+  override consume(A: Atom) {
+    if (A.isTurf()) {
+      A.singularityAct(this.currentSize, this);
+      return;
+    }
+    if (!(A instanceof Movable)) return;
+    if (A instanceof Living) {
+      const T = this.getTurf();
+      investigateLog(this, `(${keyName(A)}) has been consumed by the BoH tear at ${areaCoord(T)}.`, InvestigateSubject.Singulo);
+      A.ghostize(false);
+    } else if (!(A instanceof Obj)) return;
+    A.forceMove(this);
+  }
+
+  override adminSetup() {
+    const T = this.getTurf();
+    messageAdmins(`A BoH tear has been created at ${areaCoord(T)}.`);
+    investigateLog(this, `was created at ${areaCoord(T)}.`, InvestigateSubject.Singulo);
+  }
+
+  override attackTk(user: Mob) {
+    if (!(user instanceof Living)) return;
+    user.toChat("<span class='userdanger'>You don't feel like you are real anymore.</span>");
+    user.dustAnimation();
+    user.spawnDust();
+    this.addTimer(() => this.consume(user), 5);
+  }
+}
+
 registerType("/obj/singularity", Singularity);
+registerType("/obj/singularity/boh_tear", BohTear);
 registerType("/obj/singularity/energy_ball", EnergyBall);
 registerType("/obj/machinery/the_singularitygen", SingularityGen);
 registerType("/obj/structure/particle_accelerator", PAPart);

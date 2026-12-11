@@ -549,6 +549,11 @@ export class Obj extends Movable {
     this.qdel();
   }
 
+  /** get_dumping_location(): the floor beneath */
+  override getDumpingLocation(): Atom | null {
+    return this.getTurf();
+  }
+
   /** Whacked with an item. Default: take damage if it's got force */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === Intent.Harm) {

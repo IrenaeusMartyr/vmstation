@@ -15,6 +15,8 @@ import { Living } from "../mobs/living";
 export class Wallet extends Storage {
   override type = "/obj/item/storage/wallet";
   frontId: IdCard | null = null;
+  private cachedFrontId: IdCard | null = null;
+  private cachedFlatIcon: string | null = null;
   combinedAccess: number[] = [];
 
   override entered(thing: Movable, oldLoc: Atom | null) {
@@ -48,6 +50,27 @@ export class Wallet extends Storage {
       o.push({ icon: this.icon, state: "wallet_overlay" });
     }
     return o;
+  }
+
+  /** update_icon(): the cached flat icon is dropped only when the front card changes */
+  override updateIcon() {
+    if (this.frontId !== this.cachedFrontId) {
+      this.cachedFlatIcon = null;
+      this.cachedFrontId = this.frontId;
+    }
+    super.updateIcon();
+  }
+
+  /** get_cached_flat_icon(): the wallet with its card and overlays, flattened once for chat */
+  getCachedFlatIcon(): string {
+    this.cachedFlatIcon ??= `<span data-icon='${e(this.icon ?? "")}' data-state='${e(this.iconState ?? "")}' data-overlays='${e(JSON.stringify(this.buildOverlays()))}'></span>`;
+    return this.cachedFlatIcon;
+  }
+
+  /** get_examine_string(): displays all overlays in chat */
+  override getExamineString(user: Mob, thats = false): string {
+    if (this.frontId) return `${this.getCachedFlatIcon()} ${thats ? "That's " : ""}${this.getExamineName(user)}`;
+    return super.getExamineString(user, thats);
   }
 
   /** update_label() */

@@ -533,6 +533,15 @@ export class Atom extends Datum {
     return false;
   }
 
+  /** get_dumping_location(): where a storage item dragged onto this empties out; nowhere by default */
+  getDumpingLocation(): Atom | null {
+    return null;
+  }
+  /** storage_contents_dump_act(): a storage item's contents emptied into this; whether it took them */
+  async storageContentsDumpAct(_srcObject: Atom, _user: Mob): Promise<boolean> {
+    return false;
+  }
+
   /** Ghosts clicking stuff */
   attackGhost(user: Mob): boolean {
     return false;

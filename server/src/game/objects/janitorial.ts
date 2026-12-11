@@ -19,7 +19,29 @@ function cleanTurf(t: Atom) {
   for (const c of t.contents) world.events.emit("cleanAct", c, 3);
 }
 
+/** The janitorial cart, as janicart_insert() uses it */
+export interface Janicart {
+  name: string;
+  mymop: Item | null;
+  mybag: Item | null;
+  myreplacer: Item | null;
+  putInCart(I: Item, user: Mob): boolean;
+  updateIcon(): void;
+}
+
 export class Mop extends Item {
+  /** insertable: whether it hooks onto a janitorial cart */
+  insertable = true;
+
+  /** janicart_insert(): the cart takes it as its mop, even when it fails to go in */
+  janicartInsert(user: Mob, J: Janicart) {
+    if (this.insertable) {
+      J.putInCart(this, user);
+      J.mymop = this;
+      J.updateIcon();
+    } else user.toChat(`<span class='warning'>You are unable to fit your ${escapeHtml(this.name)} into the ${escapeHtml(J.name)}.</span>`);
+  }
+
   override type = "/obj/item/mop";
   reagents = new Reagents(5, this);
   override async afterAttack(target: Atom, user: Mob, proximity: boolean) {
