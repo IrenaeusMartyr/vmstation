@@ -10,6 +10,7 @@ import { hudAction } from "../game/hud";
 import { lobbyAction } from "../game/lobby";
 import { handleSay } from "../game/speech";
 import { keyDown, keyUp } from "../game/keybindings";
+import { chatOutputOf } from "../game/chat_output";
 
 const VALID_DIRS = new Set<number>([0, ...ALL_DIRS]);
 const KEY_NAME = /^(?:[A-Za-z0-9]{1,12}|`)$/;
@@ -113,6 +114,13 @@ export function handleInput(p: Player, type: string, payload: any) {
     case C2S.hud: {
       if (typeof payload?.action !== "string") return;
       hudAction(p, payload);
+      return;
+    }
+    case C2S.chatTopic: {
+      // ?_src_=chat&proc=...: the chat calling one of its chatOutput's procs
+      if (typeof payload?.proc !== "string") return;
+      const params = payload.params && typeof payload.params === "object" ? (payload.params as Record<string, unknown>) : {};
+      void chatOutputOf(p).topic(payload.proc, params);
       return;
     }
     case C2S.lobby: {

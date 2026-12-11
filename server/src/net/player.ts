@@ -447,9 +447,9 @@ export class Player {
   }
 
   // ---- chat ----
-  toChat(html: string, type: ChatType = ChatType.Info, tts?: string) {
+  toChat(html: string, type: ChatType = ChatType.Info) {
     // to_chat(): line breaks become <br>, and a tab eight spaces
-    this.chatQueue.push({ html: html.replace(/\n/g, "<br>").replace(/\t/g, "&nbsp;".repeat(8)), type, tts });
+    this.chatQueue.push({ html: html.replace(/\n/g, "<br>").replace(/\t/g, "&nbsp;".repeat(8)), type });
     if (this.chatQueue.length > 500) this.chatQueue.shift();
   }
 

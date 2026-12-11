@@ -24,9 +24,3 @@ function loadChatFilter(): RegExp | null {
 }
 
 export const icFilter: { regex: RegExp | null } = { regex: loadChatFilter() };
-
-/** syncRegex()'s show_filtered_ic_chat: each filtered word in the warning in bold */
-export function showFilteredIcChat(message: string): string {
-  const re = icFilter.regex;
-  return re ? message.replace(new RegExp(re.source, "ig"), "<span class='boldwarning'>$1</span>") : message;
-}

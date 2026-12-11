@@ -33,6 +33,7 @@ import { prompts } from "./input";
 import { db } from "../database/db";
 import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
 import { closeSpawnWindows, isJobUnavailable, jobUnavailableErrorMessage, JobAvailability, lateChoices, lateChoicesData, livingPlayerCount, relevantPopcap } from "./lobby";
+import { chatRoundRestart } from "./chat_output";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -566,6 +567,8 @@ export function reboot(fastTrack = false) {
     for (const p of world.players) p.sendSound({ file: `sound/roundend/${jingle}`, volume: 100 });
   }
   log(LogCategory.Game, "World rebooted");
+  // SSserver_maint's Shutdown(): the chats told the server is restarting
+  chatRoundRestart();
   for (const p of world.players) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
   setTimeout(() => process.exit(77), 1500);
 }

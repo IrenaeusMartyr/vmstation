@@ -131,7 +131,7 @@ test("speech", async () => {
   const before = nearL.length;
   S.livingSay(c, "that is so LOL funny");
   assert.equal(nearL.length, before, "nobody hears it");
-  assert.ok(ownChat.some((m) => m.includes("prohibited in IC chat") && m.includes("<span class='boldwarning'>LOL</span>")), ownChat.join("\n"));
+  assert.ok(ownChat.some((m) => m.includes("prohibited in IC chat") && m.includes("<span replaceRegex='show_filtered_ic_chat'>\"")), ownChat.join("\n"));
   assert.equal((SSblackbox.feedbackData("ic_blocked_words") as any)?.lol, 1);
   S.livingSay(c, "lollipop", { forced: "test" });
   assert.equal(ownChat.filter((m) => m.includes("prohibited")).length, 1, "forced speech and other words get through");

@@ -2,6 +2,8 @@
 import "../styles/base.css";
 import "../styles/game.css";
 import "../styles/ui-themes.css";
+import "../styles/goonchat-white.css";
+import "../styles/goonchat-dark.css";
 import Phaser from "phaser";
 import { S2C, C2S, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
@@ -116,6 +118,7 @@ let rebooting = false;
 net.onStatus = (s, detail) => {
   if (s === "connected") {
     hideOverlay();
+    chat.doneLoading();
     rebooting = false;
   } else if (s === "reconnecting") {
     showOverlay(rebooting ? "The server is rebooting for the next round..." : "Connection lost. Reconnecting...", detail ?? "hang tight, you'll be back in a sec", { retry: true, signin: true });
@@ -214,6 +217,7 @@ net.on(S2C.frame, (f: FramePacket) => {
 net.on(S2C.chat, (msgs: ChatMessage[]) => {
   chat.add(msgs);
 });
+net.on(S2C.chatEhjax, (data: string) => chat.ehjaxCallback(data));
 net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
 net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));
 net.on(S2C.lobby, (d: LobbyPacket) => {
@@ -350,11 +354,6 @@ export function renderMarkdown(md: string): HTMLElement {
 }
 registerWindow("markdown", (c) => c.body.append(renderMarkdown(String(c.data.md ?? ""))));
 
-window.addEventListener("settings-changed", (e) => {
-  const s = (e as CustomEvent).detail;
-  sound.volume = s.volume / 100;
-});
-chat.applySettings();
 
 // Browsers don't let you play audio until you click something
 window.addEventListener("mousedown", () => sound.ctx?.resume(), { once: true });

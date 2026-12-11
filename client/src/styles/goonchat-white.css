@@ -1,0 +1,391 @@
+/* browserOutput_white.css from goonchat, scoped to the chat output (light): the body's rules on the scrolling
+ * body, fixed positions held to the chat output. Generated; edit the original's file and regenerate */
+/*****************************************
+*
+* GLOBAL STYLES for white theme normies
+*
+******************************************/
+.chat-output.light .chat-body, .chat-output.light .chat-body {
+	padding: 0;
+	margin: 0;
+	height: 100%;
+	color: #000000;
+}
+.chat-output.light .chat-body {
+	background: #fff;
+    font-family: Verdana, sans-serif;
+    font-size: 9pt;
+    line-height: 1.2;
+	overflow-x: hidden;
+	overflow-y: scroll;
+	word-wrap: break-word;
+}
+.chat-output.light em {
+	font-style: normal;
+	font-weight: bold;
+}
+.chat-output.light img {
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+	-ms-interpolation-mode: nearest-neighbor;
+	image-rendering: pixelated;
+}
+.chat-output.light img.icon {
+	height: 1em;
+	min-height: 16px;
+	width: auto;
+	vertical-align: bottom;
+}
+.chat-output.light .r:before { /* "repeated" badge class for combined messages */
+	content: 'x';
+}
+.chat-output.light .r {
+	display: inline-block;
+	min-width: 0.5em;
+	font-size: 0.7em;
+	padding: 0.2em 0.3em;
+	line-height: 1;
+	color: white;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: middle;
+	background-color: crimson;
+	border-radius: 10px;
+}
+.chat-output.light a {color: #0000ff;}
+.chat-output.light a.visited {color: #ff00ff;}
+.chat-output.light a:visited {color: #ff00ff;}
+.chat-output.light a.popt {text-decoration: none;}
+/*****************************************
+*
+* OUTPUT NOT RELATED TO ACTUAL MESSAGES
+*
+******************************************/
+.chat-output.light #loading {
+	position: absolute;
+	width: 300px;
+	height: 150px;
+	text-align: center;
+	left: 50%;
+	top: 50%;
+	margin: -75px 0 0 -150px;
+}
+.chat-output.light #loading i {display: block; padding-bottom: 3px;}
+.chat-output.light #messages {
+	font-size: 13px;
+	padding: 3px;
+	margin: 0;
+	word-wrap: break-word;
+}
+.chat-output.light #newMessages {
+	position: absolute;
+	display: block;
+	bottom: 0;
+	right: 0;
+	padding: 8px;
+	background: #ddd;
+	text-decoration: none;
+    font-variant: small-caps;
+    font-size: 1.1em;
+    font-weight: bold;
+	color: #333;
+}
+.chat-output.light #newMessages:hover {background: #ccc;}
+.chat-output.light #newMessages i {vertical-align: middle; padding-left: 3px;}
+.chat-output.light #ping {
+	position: absolute;
+	top: 0;
+	right: 135px;
+	width: 45px;
+	background: #ddd;
+	height: 30px;
+	padding: 8px 0 2px 0;
+}
+.chat-output.light #ping i {display: block; text-align: center;}
+.chat-output.light #ping .ms {
+	display: block;
+	text-align: center;
+	font-size: 8pt;
+	padding-top: 2px;
+}
+.chat-output.light #userBar {
+	position: absolute;
+	top: 0;
+	right: 0;
+}
+.chat-output.light #userBar .subCell {
+	background: #ddd;
+    height: 30px;
+	padding: 5px 0;
+	display: block;
+	color: #333;
+	text-decoration: none;
+    line-height: 28px;
+    border-top: 1px solid #b4b4b4;
+}
+.chat-output.light #userBar .subCell:hover {background: #ccc;}
+.chat-output.light #userBar .toggle {
+	width: 45px;
+    background: #ccc;
+    border-top: 0;
+    float: right;
+    text-align: center;
+}
+.chat-output.light #userBar .sub {clear: both; display: none; width: 180px;}
+.chat-output.light #userBar .sub.scroll {overflow-y: scroll;}
+.chat-output.light #userBar .sub.subCell {padding: 3px 0 3px 8px; line-height: 30px; font-size: 0.9em; clear: both;}
+.chat-output.light #userBar .sub span {
+	display: block;
+	line-height: 30px;
+	float: left;
+}
+.chat-output.light #userBar .sub i {
+	display: block;
+	padding: 0 5px;
+	font-size: 1.1em;
+	width: 22px;
+	text-align: center;
+	line-height: 30px;
+	float: right;
+}
+.chat-output.light #userBar .sub input {
+	position: absolute;
+	padding: 7px 5px;
+	width: 121px;
+	line-height: 30px;
+	float: left;
+}
+.chat-output.light #userBar .topCell {border-top: 0;}
+/* POPUPS */
+.chat-output.light .popup {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	background: #ddd;
+}
+.chat-output.light .popup .close {
+	position: absolute;
+	background: #aaa;
+	top: 0;
+	right: 0;
+	color: #333;
+	text-decoration: none;
+	z-index: 2;
+	padding: 0 10px;
+	height: 30px;
+	line-height: 30px;
+}
+.chat-output.light .popup .close:hover {background: #999;}
+.chat-output.light .popup .head {
+	background: #999;
+	color: #ddd;
+	padding: 0 10px;
+	height: 30px;
+	line-height: 30px;
+	text-transform: uppercase;
+	font-size: 0.9em;
+	font-weight: bold;
+	border-bottom: 2px solid green;
+}
+.chat-output.light .popup input {border: 1px solid #999; background: #fff; margin: 0; padding: 5px; outline: none; color: #333;}
+.chat-output.light .popup input[type=text]:hover, .chat-output.light .popup input[type=text]:active, .chat-output.light .popup input[type=text]:focus {border-color: green;}
+.chat-output.light .popup input[type=submit] {padding: 5px 10px; background: #999; color: #ddd; text-transform: uppercase; font-size: 0.9em; font-weight: bold;}
+.chat-output.light .popup input[type=submit]:hover, .chat-output.light .popup input[type=submit]:focus, .chat-output.light .popup input[type=submit]:active {background: #aaa; cursor: pointer;}
+.chat-output.light .changeFont {padding: 10px;}
+.chat-output.light .changeFont a {display: block; text-decoration: none; padding: 3px; color: #333;}
+.chat-output.light .changeFont a:hover {background: #ccc;}
+.chat-output.light .highlightPopup {padding: 10px; text-align: center;}
+.chat-output.light .highlightPopup input[type=text] {display: block; width: 215px; text-align: left; margin-top: 5px;}
+.chat-output.light .highlightPopup input.highlightColor {background-color: #FFFF00;}
+.chat-output.light .highlightPopup input.highlightTermSubmit {margin-top: 5px;}
+/* ADMIN CONTEXT MENU */
+.chat-output.light .contextMenu {
+	background-color: #ddd;
+	position: absolute;
+	margin: 2px;
+	width: 150px;
+}
+.chat-output.light .contextMenu a {
+	display: block;
+	padding: 2px 5px;
+	text-decoration: none;
+	color: #333;
+}
+.chat-output.light .contextMenu a:hover {
+	background-color: #ccc;
+}
+/* ADMIN FILTER MESSAGES MENU */
+.chat-output.light .filterMessages {padding: 5px;}
+.chat-output.light .filterMessages div {padding: 2px 0;}
+.chat-output.light .filterMessages input {}
+.chat-output.light .filterMessages label {}
+.chat-output.light .icon-stack {height: 1em; line-height: 1em; width: 1em; vertical-align: middle; margin-top: -2px;}
+/*****************************************
+*
+* OUTPUT ACTUALLY RELATED TO MESSAGES
+*
+******************************************/
+/* MOTD */
+.chat-output.light .motd {color: #638500;	font-family: Verdana, sans-serif;}
+.chat-output.light .motd h1, .chat-output.light .motd h2, .chat-output.light .motd h3, .chat-output.light .motd h4, .chat-output.light .motd h5, .chat-output.light .motd h6 {color: #638500;	text-decoration: underline;}
+.chat-output.light .motd a, .chat-output.light .motd a:link, .chat-output.light .motd a:visited, .chat-output.light .motd a:active, .chat-output.light .motd a:hover {color: #638500;}
+/* ADD HERE FOR BOLD */
+.chat-output.light .bold, .chat-output.light .name, .chat-output.light .prefix, .chat-output.light .ooc, .chat-output.light .looc, .chat-output.light .adminooc, .chat-output.light .admin, .chat-output.light .medal, .chat-output.light .yell {font-weight: bold;}
+/* ADD HERE FOR ITALIC */
+.chat-output.light .italic, .chat-output.light .italics, .chat-output.light .emote {font-style: italic;}
+/* OUTPUT COLORS */
+.chat-output.light .highlight {background: yellow;}
+.chat-output.light h1, .chat-output.light h2, .chat-output.light h3, .chat-output.light h4, .chat-output.light h5, .chat-output.light h6 {color: #0000ff;font-family: Georgia, Verdana, sans-serif;}
+.chat-output.light h1.alert, .chat-output.light h2.alert {color: #000000;}
+.chat-output.light em {font-style: normal;	font-weight: bold;}
+.chat-output.light .ooc {color: #002eb8;	font-weight: bold;}
+.chat-output.light .adminobserverooc {color: #0099cc;	font-weight: bold;}
+.chat-output.light .adminooc {color: #700038;	font-weight: bold;}
+.chat-output.light .adminsay {color: #ff4500;	font-weight: bold;}
+.chat-output.light .admin {color: #4473ff;	font-weight: bold;}
+.chat-output.light .name {					font-weight: bold;}
+.chat-output.light .say {}
+.chat-output.light .deadsay {color: #5c00e6;}
+.chat-output.light .binarysay {color: #20c20e; background-color: #000000; display: block;}
+.chat-output.light .binarysay a {color: #00ff00;}
+.chat-output.light .binarysay a:active, .chat-output.light .binarysay a:visited {color: #88ff88;}
+.chat-output.light .radio {color: #008000;}
+.chat-output.light .sciradio {color: #993399;}
+.chat-output.light .comradio {color: #948f02;}
+.chat-output.light .secradio {color: #a30000;}
+.chat-output.light .medradio {color: #337296;}
+.chat-output.light .engradio {color: #fb5613;}
+.chat-output.light .suppradio {color: #a8732b;}
+.chat-output.light .servradio {color: #6eaa2c;}
+.chat-output.light .syndradio {color: #6d3f40;}
+.chat-output.light .centcomradio {color: #686868;}
+.chat-output.light .aiprivradio {color: #ff00ff;}
+.chat-output.light .redteamradio {color: #ff0000;}
+.chat-output.light .blueteamradio {color: #0000ff;}
+.chat-output.light .yell {					font-weight: bold;}
+.chat-output.light .alert {color: #ff0000;}
+.chat-output.light h1.alert, .chat-output.light h2.alert {color: #000000;}
+.chat-output.light .emote {					font-style: italic;}
+.chat-output.light .selecteddna {color: #ffffff; 	background-color: #001B1B}
+.chat-output.light .attack {color: #ff0000;}
+.chat-output.light .disarm {color: #990000;}
+.chat-output.light .passive {color: #660000;}
+.chat-output.light .userdanger {color: #ff0000;	font-weight: bold; font-size: 24px;}
+.chat-output.light .danger {color: #ff0000;}
+.chat-output.light .warning {color: #ff0000;	font-style: italic;}
+.chat-output.light .alertwarning {color: #FF0000;    font-weight: bold}
+.chat-output.light .boldwarning {color: #ff0000;	font-style: italic;	font-weight: bold}
+.chat-output.light .announce {color: #228b22;	font-weight: bold;}
+.chat-output.light .boldannounce {color: #ff0000;	font-weight: bold;}
+.chat-output.light .greenannounce {color: #00ff00;	font-weight: bold;}
+.chat-output.light .rose {color: #ff5050;}
+.chat-output.light .info {color: #0000CC;}
+.chat-output.light .notice {color: #000099;}
+.chat-output.light .boldnotice {color: #000099;	font-weight: bold;}
+.chat-output.light .adminnotice {color: #0000ff;}
+.chat-output.light .adminhelp {color: #ff0000;    font-weight: bold;}
+.chat-output.light .unconscious {color: #0000ff;	font-weight: bold;}
+.chat-output.light .suicide {color: #ff5050;	font-style: italic;}
+.chat-output.light .green {color: #03ff39;}
+.chat-output.light .red {color: #FF0000}
+.chat-output.light .blue {color: #0000FF}
+.chat-output.light .nicegreen {color: #14a833;}
+.chat-output.light .shadowling {color: #3b2769;}
+.chat-output.light .cult {color: #960000;}
+.chat-output.light .cultitalic {color: #960000;	font-style: italic;}
+.chat-output.light .cultbold {color: #960000; font-style: italic; font-weight: bold;}
+.chat-output.light .cultboldtalic {color: #960000; font-weight: bold; font-size: 24px;}
+.chat-output.light .cultlarge {color: #960000; font-weight: bold; font-size: 24px;}
+.chat-output.light .narsie {color: #960000; font-weight: bold; font-size: 120px;}
+.chat-output.light .narsiesmall {color: #960000; font-weight: bold; font-size: 48px;}
+.chat-output.light .colossus {color: #7F282A; font-size: 40px;}
+.chat-output.light .hierophant {color: #660099; font-weight: bold; font-style: italic;}
+.chat-output.light .hierophant_warning {color: #660099; font-style: italic;}
+.chat-output.light .purple {color: #5e2d79;}
+.chat-output.light .holoparasite {color: #35333a;}
+.chat-output.light .revennotice {color: #1d2953;}
+.chat-output.light .revenboldnotice {color: #1d2953;	font-weight: bold;}
+.chat-output.light .revenbignotice {color: #1d2953;	font-weight: bold; font-size: 24px;}
+.chat-output.light .revenminor {color: #823abb}
+.chat-output.light .revenwarning {color: #760fbb;	font-style: italic;}
+.chat-output.light .revendanger {color: #760fbb;	font-weight: bold; font-size: 24px;}
+.chat-output.light .umbra {color: #5000A0;}
+.chat-output.light .umbra_emphasis {color: #5000A0;	font-weight: bold;	font-style: italic;}
+.chat-output.light .umbra_large {color: #5000A0; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .deconversion_message {color: #5000A0; font-size: 24px; font-style: italic;}
+.chat-output.light .brass {color: #BE8700;}
+.chat-output.light .heavy_brass {color: #BE8700; font-weight: bold; font-style: italic;}
+.chat-output.light .large_brass {color: #BE8700; font-size: 24px;}
+.chat-output.light .big_brass {color: #BE8700; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .ratvar {color: #BE8700; font-size: 48px; font-weight: bold; font-style: italic;}
+.chat-output.light .alloy {color: #42474D;}
+.chat-output.light .heavy_alloy {color: #42474D; font-weight: bold; font-style: italic;}
+.chat-output.light .nezbere_large {color: #42474D; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .nezbere {color: #42474D; font-weight: bold; font-style: italic;}
+.chat-output.light .nezbere_small {color: #42474D;}
+.chat-output.light .sevtug_large {color: #AF0AAF; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .sevtug {color: #AF0AAF; font-weight: bold; font-style: italic;}
+.chat-output.light .sevtug_small {color: #AF0AAF;}
+.chat-output.light .inathneq_large {color: #1E8CE1; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .inathneq {color: #1E8CE1; font-weight: bold; font-style: italic;}
+.chat-output.light .inathneq_small {color: #1E8CE1;}
+.chat-output.light .nzcrentr_large {color: #DAAA18; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .nzcrentr {color: #DAAA18; font-weight: bold; font-style: italic;}
+.chat-output.light .nzcrentr_small {color: #DAAA18;}
+.chat-output.light .neovgre_large {color: #6E001A; font-size: 24px; font-weight: bold; font-style: italic;}
+.chat-output.light .neovgre {color: #6E001A; font-weight: bold; font-style: italic;}
+.chat-output.light .neovgre_small {color: #6E001A;}
+.chat-output.light .newscaster {color: #800000;}
+.chat-output.light .ghostalert {color: #5c00e6;	font-style: italic; font-weight: bold;}
+.chat-output.light .alien {color: #543354;}
+.chat-output.light .noticealien {color: #00c000;}
+.chat-output.light .alertalien {color: #00c000;	font-weight: bold;}
+.chat-output.light .changeling {color: #800080;	font-style: italic;}
+.chat-output.light .alertsyndie {color: #FF0000;	font-size: 24px ; font-weight: bold;}
+.chat-output.light .spider {color: #4d004d; font-weight: bold; font-size: 24px;}
+.chat-output.light .interface {color: #330033;}
+.chat-output.light .sans {font-family: "Comic Sans MS", cursive, sans-serif;}
+.chat-output.light .papyrus {font-family: "Papyrus", cursive, sans-serif;}
+.chat-output.light .robot {font-family: "Courier New", cursive, sans-serif;}
+.chat-output.light .command_headset {font-weight: bold; font-size: 24px;}
+.chat-output.light .small {font-size: 8px;}
+.chat-output.light .big {font-size: 24px;}
+.chat-output.light .reallybig {font-size: 32px;}
+.chat-output.light .extremelybig {font-size: 40px;}
+.chat-output.light .greentext {color: #00FF00;	font-size: 24px;}
+.chat-output.light .redtext {color: #FF0000;	font-size: 24px;}
+.chat-output.light .clown {color: #FF69Bf;	font-size: 24px; font-family: "Comic Sans MS", cursive, sans-serif; font-weight: bold;}
+.chat-output.light .his_grace {color: #15D512;	font-family: "Courier New", cursive, sans-serif; font-style: italic;}
+.chat-output.light .hypnophrase {color: #0d0d0d;	font-weight: bold; animation: hypnocolor 1500ms infinite;}
+@keyframes hypnocolor {
+	0% { color: #0d0d0d; }
+	25% { color: #410194; }
+	50% { color: #7f17d8; }
+	75% { color: #410194; }
+	100% { color: #3bb5d3; }
+}
+.chat-output.light .phobia {color: #dd0000;	font-weight: bold; animation: phobia 750ms infinite;}
+@keyframes phobia {
+	0% { color: #0d0d0d; }
+	50% { color: #dd0000; }
+	100% { color: #0d0d0d; }
+}
+.chat-output.light .icon {height: 1em;	width: auto;}
+.chat-output.light .memo {color: #638500;	text-align: center;}
+.chat-output.light .memoedit {text-align: center;	font-size: 16px;}
+.chat-output.light .abductor {color: #800080; font-style: italic;}
+.chat-output.light .mind_control {color: #A00D6F; font-size: 3; font-weight: bold; font-style: italic;}
+.chat-output.light .slime {color: #00CED1;}
+.chat-output.light .drone {color: #848482;}
+.chat-output.light .monkey {color: #975032;}
+.chat-output.light .swarmer {color: #2C75FF;}
+.chat-output.light .resonate {color: #298F85;}
+.chat-output.light .monkeyhive {color: #774704;}
+.chat-output.light .monkeylead {color: #774704;	font-size: 2;}
+.chat-output.light .connectionClosed, .chat-output.light .fatalError {background: red; color: white; padding: 5px;}
+.chat-output.light .connectionClosed.restored {background: green;}
+.chat-output.light .internal.boldnshit {color: blue; font-weight: bold;}
+/* HELPER CLASSES */
+.chat-output.light .text-normal {font-weight: normal; font-style: normal;}
+.chat-output.light .hidden {display: none; visibility: hidden;}

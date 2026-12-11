@@ -8,7 +8,7 @@ import { Mob, Stat } from "../engine/mob";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { settings } from "../config";
-import { icFilter, showFilteredIcChat } from "./ic_filter";
+import { icFilter } from "./ic_filter";
 import { Living } from "./mobs/living";
 import { Carbon, Human } from "./mobs/human";
 import { Trait, SPECIES_TRAIT } from "../engine/traits";
@@ -656,7 +656,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   if (!message) return;
   if (icBlocked) {
     // The filter warning message shows the sanitized message though
-    mob.toChat(`<span class='warning'>That message contained a word prohibited in IC chat! Consider reviewing the server rules.\n<span>"${showFilteredIcChat(escapeHtml(message))}"</span></span>`);
+    mob.toChat(`<span class='warning'>That message contained a word prohibited in IC chat! Consider reviewing the server rules.\n<span replaceRegex='show_filtered_ic_chat'>"${escapeHtml(message)}"</span></span>`);
     SSblackbox.recordFeedback(FeedbackType.Tally, "ic_blocked_words", 1, icFilter.regex!.exec(message)?.[0].toLowerCase() ?? "");
     return;
   }
@@ -928,9 +928,7 @@ export function hear(M: Mob, speaker: Atom, language: string | null, raw: string
     } else M.hearMessage(html, ChatType.Radio, null);
     return;
   }
-  // Silicons get read out with the robot voice
-  const robot = speaker.isType("/mob/living/silicon") ? heard : undefined;
-  M.hearMessage(html, mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? ChatType.Whisper : ChatType.Say, speaker, robot);
+  M.hearMessage(html, mode === MODE_WHISPER || mode === MODE_WHISPER_CRIT ? ChatType.Whisper : ChatType.Say, speaker);
 }
 
 /** The say entry point for any mob: the living go through living/say(); others just speak */

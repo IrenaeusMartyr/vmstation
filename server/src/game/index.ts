@@ -589,6 +589,7 @@ import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
 import { Human } from "./mobs/human";
 import { SSblackbox } from "./blackbox";
 import "../controllers/time_track";
+import "./chat_output";
 
 registerType("/datum", Datum);
 registerType("/atom", Atom);

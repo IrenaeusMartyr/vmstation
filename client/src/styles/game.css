@@ -29,22 +29,18 @@
 .stat-verbs a:hover { background: var(--accent); color: #fff; }
 
 /* chat */
-.chat-tabs { display: flex; gap: 2px; padding: 3px; background: var(--bg2); border-bottom: 1px solid var(--border); align-items: center; }
-.chat-tabs button { font-size: 11px; padding: 2px 8px; }
-.chat-tabs .spacer { flex: 1; }
-.chat-log { flex: 1; overflow-y: auto; padding: 4px 8px; font-size: var(--chat-size); line-height: 1.35; word-wrap: break-word; }
-.chat-log .msg { margin: 1px 0; }
-.chat-log .msg.hidden { display: none; }
+/* goonchat's output over BYOND's input bar: its body scrolls, the user bar, popups and new-messages link sit over it */
+.chat-output { position: relative; flex: 1 1 auto; overflow: hidden; }
+.chat-output .chat-body { position: absolute; inset: 0; height: auto !important; }
+#userBar, #newMessages, .chat-output .popup { z-index: 5; }
 .chat-input { display: flex; border-top: 1px solid var(--border); background: var(--bg2); }
 .chat-input select { border: 0; border-right: 1px solid var(--border); border-radius: 0; }
 .chat-input input { flex: 1; border: 0; border-radius: 0; padding: 6px; font-size: 13px; }
-.chat-settings { position: absolute; right: 8px; top: 30px; background: var(--bg2); border: 1px solid var(--border); padding: 10px; z-index: 50; font-size: 12px; width: 220px; }
-.chat-settings label { display: block; margin: 6px 0; }
 
 /* ss13 chat spans, colours from the og goonchat css */
 .say .name, .whisper .name { font-weight: bold; }
 .radio { color: #008000; }
-.radio.sec, .chat-log .secradio { color: #a30000; }
+.radio.sec { color: #a30000; }
 .ooc { color: #002eb8; }
 .theme-dark .ooc, body:not(.theme-light) .ooc { color: #6b8cff; }
 .ooc .prefix, .looc .prefix { font-weight: bold; }

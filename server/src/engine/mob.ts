@@ -248,9 +248,9 @@ export class Mob extends Movable {
   }
 
   /** Sends a chat message from someone (runechat is game/runechat.ts) */
-  hearMessage(html: string, type: ChatType, speaker: Atom | null, tts?: string) {
+  hearMessage(html: string, type: ChatType, speaker: Atom | null) {
     void speaker;
-    this.client?.toChat(html, type, tts);
+    this.client?.toChat(html, type);
   }
 
   // ---- speech ----

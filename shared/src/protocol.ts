@@ -145,8 +145,6 @@ export interface ChatMessage {
   /** pre-escaped html from the server. Server is responsible for escaping player text! */
   html: string;
   type: ChatType;
-  /** Read this out loud with the robot voice (AI/borg speech, AI announcements) */
-  tts?: string;
 }
 
 /** Websocket close codes we use. Colyseus owns 4000-4099 (4000 = normal leave, which is also what you get when the server shuts down) */
@@ -362,6 +360,8 @@ export const S2C = {
   inputGet: "input:get",
   /** winset(client, "input", "text=..."): set the input bar's text ({ text }) */
   inputSet: "input:set",
+  /** chatOutput's ehjax_send(): an instruction ("pang", "pong", "roundrestart", "stopMusic") or JSON data for the chat */
+  chatEhjax: "chat:ehjax",
 } as const;
 
 /** clientfps, ambientocclusion, auto_fit_viewport and the UI style's icon */
@@ -388,6 +388,8 @@ export const C2S = {
   key: "key",
   /** The input bar's text, as BYOND's input box would read ('Say "hello'), for S2C.inputGet ({ id, text }) */
   inputText: "input:text",
+  /** The chat's Topic() calls on its chatOutput ({ proc, params }) */
+  chatTopic: "chat:topic",
 } as const;
 
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */

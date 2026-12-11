@@ -10,6 +10,7 @@ import { SSblackbox, FeedbackType } from "./blackbox";
 import { savePreferences, showChoices, registerToggleVerb, setPrefsTab, sanitizeOoccolor } from "./preferences";
 import { playTitleMusic, stopTitleMusic, stopShipHum } from "./ambience";
 import { Observer, GHOST_FORMS, GHOST_ORBITS } from "./mobs/observer";
+import { chatOutputOf } from "./chat_output";
 
 type Switch = { [K in keyof Preferences]-?: Preferences[K] extends boolean ? K : never }[keyof Preferences];
 
@@ -45,7 +46,10 @@ addVerb({ name: "toggletitlemusic", label: "Hear/Silence Lobby Music", category:
   else if (p.inLobby) playTitleMusic(p);
 }) });
 addVerb({ name: "togglemidis", label: "Hear/Silence Midis", category: "Preferences", run: (p) => toggle(p, "hearMidis", "Toggle Hearing Midis", (on) => (on ? "You will now hear any sounds uploaded by admins." : "You will no longer hear sounds uploaded by admins"), (on) => {
-  if (!on) p.sendSound({ file: "", volume: 0, channel: "admin", stop: true });
+  if (on) return;
+  p.sendSound({ file: "", volume: 0, channel: "admin", stop: true });
+  const C = chatOutputOf(p);
+  if (C.loaded) C.stopMusic();
 }) });
 addVerb({ name: "toggle_instruments", label: "Hear/Silence Instruments", category: "Preferences", run: (p) => toggle(p, "hearInstruments", "Toggle Instruments", (on) => (on ? "You will now hear people playing musical instruments." : "You will no longer hear musical instruments.")) });
 addVerb({ name: "Toggle_Soundscape", label: "Hear/Silence Ambience", category: "Preferences", run: (p) => toggle(p, "hearAmbience", "Toggle Ambience", (on) => (on ? "You will now hear ambient sounds." : "You will no longer hear ambient sounds."), (on) => {
@@ -60,6 +64,8 @@ addVerb({ name: "toggle_announcement_sound", label: "Hear/Silence Announcements"
 addVerb({ name: "stop_client_sounds", label: "Stop Sounds", category: "Preferences", run: (p) => {
   // SEND_SOUND(usr, sound(null)): everything stops
   p.sendSound({ file: "", volume: 0, stop: true });
+  const C = chatOutputOf(p);
+  if (C.loaded) C.stopMusic();
   SSblackbox.recordFeedback(FeedbackType.NestedTally, "preferences_verb", 1, ["Stop Self Sounds"]);
 } });
 

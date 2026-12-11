@@ -313,9 +313,9 @@ export class Observer extends Mob {
   }
 
   /** Hear(): every message a ghost hears comes with a link to follow who said it */
-  override hearMessage(html: string, type: ChatType, speaker: Atom | null, tts?: string) {
+  override hearMessage(html: string, type: ChatType, speaker: Atom | null) {
     const link = speaker && speaker !== this ? `${followLink(speaker)} ` : "";
-    super.hearMessage(link + html, type, speaker, tts);
+    super.hearMessage(link + html, type, speaker);
   }
 
   override examine(user: Mob) {
