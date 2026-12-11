@@ -454,7 +454,7 @@ export function activeAis(checkMind = false): AI[] {
 }
 /** active_free_borgs(): living cyborgs slaved to no AI, not shells and not emagged or scrambled */
 export function activeFreeBorgs(): Cyborg[] {
-  return [...world.mobs].filter((R): R is Cyborg => R instanceof Cyborg && !R.connectedAi && !R.shell && R.stat !== Stat.Dead && !R.emagged && !R.scrambledCodes);
+  return [...world.mobs].filter((R): R is Cyborg => R instanceof Cyborg && !R.connectedAi && !R.shell && R.stat !== Stat.Dead && !R.emagged && !R.scrambledcodes);
 }
 /** input() in a list of mobs: their names, numbered if two share one */
 async function chooseMob<T extends Mob>(user: Mob, title: string, mobs: T[]): Promise<T | null> {
@@ -561,7 +561,7 @@ export class BorgUploadConsole extends UploadConsole {
   }
   override canUploadTo(B: Silicon) {
     if (!(B instanceof Cyborg)) return false;
-    if (B.scrambledCodes || B.emagged) return false;
+    if (B.scrambledcodes || B.emagged) return false;
     return super.canUploadTo(B);
   }
 }

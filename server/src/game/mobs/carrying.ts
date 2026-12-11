@@ -7,7 +7,6 @@ import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
 import { Living, GRAB_AGGRESSIVE } from "./living";
 import { Human } from "./human";
 import { Cyborg } from "./silicon";
@@ -70,10 +69,6 @@ function removeOffhands(m: Mob, carrier: Living) {
   }
 }
 
-function moduleVars(c: Cyborg) {
-  return resolvedVars((c as Cyborg & { modulePath?: string }).modulePath ?? "/obj/item/robot_module");
-}
-
 /** handle_vehicle_offsets() and the layers for whoever's being carried */
 function updateRide(carrier: Living) {
   const d = DIRS[carrier.dir] ?? "south";
@@ -82,9 +77,8 @@ function updateRide(carrier: Living) {
     r.dir = carrier.dir;
     r.layer = MOB_LAYER;
     if (carrier instanceof Cyborg) {
-      const v = moduleVars(carrier);
-      r.pixelX = Number((v.rideOffsetX as Record<string, number> | undefined)?.[d] ?? 0);
-      r.pixelY = Number((v.rideOffsetY as Record<string, number> | undefined)?.[d] ?? 4);
+      r.pixelX = carrier.module.rideOffsetX[d] ?? 0;
+      r.pixelY = carrier.module.rideOffsetY[d] ?? 4;
     } else {
       const lying = rides.get(r)?.lying;
       const o: Record<string, [number, number]> = lying ? { north: [0, 6], south: [0, 6], east: [0, 6], west: [0, 6] } : { north: [0, 6], south: [0, 6], east: [-6, 4], west: [6, 4] };
@@ -183,7 +177,7 @@ export function rideCyborg(borg: Cyborg, m: Living) {
     return false;
   }
   if (borg.buckledMobs.length || borg.stat || borg.incapacitated()) return false;
-  if ((borg.moduleAllowRiding ?? moduleVars(borg).allowRiding) === false) {
+  if (!borg.module.allowRiding) {
     m.visibleMessage(`<span class='boldwarning'>Unfortunately, ${e(m.name)} just can't seem to hold onto ${e(borg.name)}!</span>`);
     return false;
   }
@@ -232,7 +226,7 @@ world.events.on("mobMoved", (carrier: Mob) => {
     const ride = rides.get(r);
     let fall = false;
     if (carrier instanceof Cyborg) {
-      if (r.incapacitated() && moduleVars(carrier).rideAllowIncapacitated === false) fall = true;
+      if (r.incapacitated() && !carrier.module.rideAllowIncapacitated) fall = true;
       if (r instanceof Human && !["l_arm", "r_arm"].some((l) => !r.missingLimbs.has(l))) {
         r.toChat(`<span class='warning'>You can't grab onto ${e(carrier.name)} with no hands!</span>`);
         fall = true;

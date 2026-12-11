@@ -10,7 +10,7 @@ import { escapeHtml } from "../../engine/atom";
 import { CopyMimic } from "../combat/magic";
 import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
 import { Human } from "../mobs/human";
-import { AI, BorgNotify, Cyborg } from "../mobs/silicon";
+import { AI, BorgNotify, Cyborg, robotize } from "../mobs/silicon";
 import { Cell } from "../power/cell";
 import type { Turf } from "../../engine/turf";
 import { log, LogCategory } from "../../log";
@@ -131,9 +131,7 @@ export class Transformer extends Machinery {
     H.adjustBruteLoss(Math.max(0, 80 - H.getBruteLoss()));
     await new Promise((r) => setTimeout(r, 500));
     this.usePowerOnce(5000);
-    const out = { robot: null as Cyborg | null };
-    world.events.emit("robotize", H, out);
-    const R = out.robot;
+    const R = robotize(H);
     if (!R) return;
     const cell = world.spawn<Cell>("/obj/item/stock_parts/cell/upgraded/plus", R);
     cell.charge = this.robotCellCharge;
@@ -162,18 +160,4 @@ export class Transformer extends Machinery {
 registerType("/mob/living/simple_animal/hostile/mimic/copy/machine", MachineMimic);
 registerType("/obj/machinery/transformer", Transformer);
 
-/** human/Robotize(): the items fall off, a cyborg takes the body's place and the player goes with it */
-world.events.on("robotize", (H: Human, out: { robot: Cyborg | null }) => {
-  const T = H.getTurf();
-  if (!T) return;
-  for (const W of H.allItems()) {
-    H.unequip(W, true);
-    W.forceMove(T);
-  }
-  const R = world.spawn<Cyborg>("/mob/living/silicon/robot", T);
-  const p = H.client;
-  if (p) p.setMob(R);
-  out.robot = R;
-  H.qdel();
-});
 

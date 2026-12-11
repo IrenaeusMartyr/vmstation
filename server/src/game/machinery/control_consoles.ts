@@ -43,7 +43,7 @@ export class RoboticsConsole extends Computer {
   canControl(user: Mob, r: Cyborg) {
     if (user instanceof AI && (r as Cyborg & { connectedAi?: AI | null }).connectedAi !== user) return false;
     if (user instanceof Cyborg && r !== user) return false;
-    return !r.scrambledCodes;
+    return !r.scrambledcodes;
   }
   override attackHand(user: Mob) {
     if (!this.isOperational()) return false;
@@ -67,7 +67,7 @@ export class RoboticsConsole extends Computer {
         const canMove = !r.lockcharge;
         let s = `<b>Name:</b> ${e(r.name)}<br><b>Status:</b> ${r.stat ? "Not Responding" : canMove ? "Normal" : "Locked Down"}<br>`;
         if (canMove) s += `<b>Cell:</b> ${r.cell ? `${Math.round((r.cell.charge / r.cell.maxcharge) * 100)}%` : "No Cell Detected"}<br>`;
-        s += `<b>Module:</b> ${r.module ? `${e(r.module)} Module` : "No Module Detected"}<br><b>Unit Controls:</b> `;
+        s += `<b>Module:</b> ${r.module ? `${e(r.module.name)} Module` : "No Module Detected"}<br><b>Unit Controls:</b> `;
         if ((user instanceof Silicon && user !== r && (user as Silicon & { hackSoftware?: boolean }).hackSoftware && !r.emagged) || (isAdminGhost(user) && !r.emagged)) s += `${link("magbot", "(<font color=blue><i>Hack</i></font>)", { id: r.id })} `;
         s += `${link("stopbot", `(<font color=green><i>${canMove ? "Lockdown" : "Release"}</i></font>)`, { id: r.id }, ` data-confirm='Are you certain you wish to ${canMove ? "lock down" : "release"} ${e(r.name)}?'`)} `;
         s += link("killbot", "(<font color=red><i>Destroy</i></font>)", { id: r.id }, ` data-confirm='Are you certain you wish to detonate ${e(r.name)}?'`);

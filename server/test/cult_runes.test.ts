@@ -27,6 +27,7 @@ test("cult runes", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3, 4, 5, 6].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
+  const { defaultPreferences } = await import("../src/net/player");
   const chats = new Map<any, string[]>();
   const players: any[] = [];
   const person = (dx: number, name: string) => {
@@ -35,7 +36,7 @@ test("cult runes", async () => {
     h.gender = "male";
     const log: string[] = [];
     chats.set(h, log);
-    const base: any = { mob: h, toChat: (m: string) => log.push(m), ckey: name.toLowerCase().replace(/ /g, ""), prefs: null, isAfk: () => false };
+    const base: any = { mob: h, toChat: (m: string) => log.push(m), ckey: name.toLowerCase().replace(/ /g, ""), prefs: defaultPreferences("stub"), isAfk: () => false };
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     h.client = p;
     h.toChat = (m: string) => log.push(m);
@@ -144,7 +145,7 @@ test("cult runes", async () => {
   const wall2 = world.spawn<any>("/obj/effect/rune/wall", at(4));
   shade.unarmedAttack(wall2, true);
   assert.ok(!wall2.density, "a cultless shade can't read it");
-  shade.client = new Proxy({ mob: shade, isAfk: () => false }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  shade.client = new Proxy({ mob: shade, prefs: defaultPreferences("stub"), isAfk: () => false }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
   assert.ok(addCultist(mindOf(shade), false, false, team));
   shade.unarmedAttack(wall2, true);
   assert.ok(wall2.density, "a cult shade raises it");
@@ -180,7 +181,7 @@ test("cult runes", async () => {
   summonObjective.summonSpots.push(here.area, { name: "Elsewhere" } as any);
   crew.forceMove(at(6));
   const glasses = world.spawn<any>("/obj/item/clothing/glasses/hud/security", at(6));
-  crew.client.prefs = { usesGlassesColour: false };
+  crew.client.prefs = { ...defaultPreferences("stub"), usesGlassesColour: false };
   crew.equipToSlot(glasses, "glasses", true);
   const apoc = world.spawn<any>("/obj/effect/rune/apocalypse", at(4));
   const vision = (v: any) => {

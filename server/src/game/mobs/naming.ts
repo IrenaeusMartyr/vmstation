@@ -34,6 +34,8 @@ export function fullyReplaceCharacterName(M: Mob, oldname: string | null, newnam
       }
     }
   }
+  // The overrides that follow ..(): the cyborg's
+  (M as Mob & { onFullyReplaceCharacterName?(oldname: string | null, newname: string): void }).onFullyReplaceCharacterName?.(oldname, newname);
   return true;
 }
 

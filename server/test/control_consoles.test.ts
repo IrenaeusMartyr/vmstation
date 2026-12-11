@@ -41,7 +41,7 @@ test("control consoles", async () => {
   robo.uiAct(u, "stopbot", { id: borg.id });
   assert.ok(!borg.lockcharge, "released");
   // Scrambled units don't show up
-  borg.scrambledCodes = true;
+  borg.scrambledcodes = true;
   assert.ok(!(robo.uiData(u).html as string).includes(borg.name), "scrambled codes hide it");
 
   // Power flow control: log in, find an APC, and unlock it remotely

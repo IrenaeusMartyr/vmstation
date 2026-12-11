@@ -146,16 +146,16 @@ test("keybindings", async () => {
   // The cyborg's module keys, and its 4 cycling its intents left
   const R = spawn("/mob/living/silicon/robot");
   const rp = client(R);
-  R.transformTo("/obj/item/robot_module/engineering");
-  R.activateModule(0);
-  R.swapHand();
-  R.activateModule(1);
+  await R.module.transformTo("/obj/item/robot_module/engineering");
+  R.activateModule(R.module.modules[0]);
+  R.activateModule(R.module.modules[1]);
   press(rp, "1");
-  assert.equal(R.activeHand, 0);
+  assert.equal(R.getSelectedModule(), 1);
   press(rp, "2");
-  assert.equal(R.activeHand, 1);
+  assert.equal(R.getSelectedModule(), 2);
   press(rp, "3");
-  assert.equal(R.activeHand, 1, "no third slot to select");
+  assert.equal(R.getSelectedModule(), 0, "an empty third slot only deselects");
+  press(rp, "2");
   const active = R.getActiveHeld();
   press(rp, "Q");
   assert.ok(active && !R.held.includes(active), "Q puts the tool away");

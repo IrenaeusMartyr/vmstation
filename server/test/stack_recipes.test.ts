@@ -134,8 +134,8 @@ test("stack recipes", async () => {
 
   // A cyborg's metal is synthesized: it draws on its module's storage and refills at a charger
   const borg = world.spawn<any>("/mob/living/silicon/robot", elsewhere);
-  borg.transformTo("/obj/item/robot_module/engineering");
-  const borgMetal = borg.moduleItems.find((i: any) => i.isType("/obj/item/stack/sheet/metal"));
+  await borg.module.transformTo("/obj/item/robot_module/engineering");
+  const borgMetal = borg.module.modules.find((i: any) => i.isType("/obj/item/stack/sheet/metal"));
   assert.ok(borgMetal?.isCyborg && borgMetal.source?.name === "Metal Synthesizer", "metal from the synthesizer");
   const full = borgMetal.getAmount();
   assert.equal(full, Math.floor(30000 / borgMetal.cost));

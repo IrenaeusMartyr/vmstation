@@ -25,6 +25,8 @@ import { TempVisual } from "../effects/effects";
 import { applyStatus, defineStatus, statusEffects } from "../status_effects";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
+import { BorgUpgrade } from "../silicon/borg_upgrades";
+import type { Cyborg } from "../mobs/silicon";
 
 const e = escapeHtml;
 const LAVALAND_EQUIPMENT_EFFECT_PRESSURE = 50;
@@ -179,7 +181,7 @@ export class KineticProjectile extends Projectile {
 }
 
 // ---- modkits ----
-export class Modkit extends Item {
+export class Modkit extends BorgUpgrade {
   override type = "/obj/item/borg/upgrade/modkit";
   deniedType: string | null = null;
   maximumOfType = 1;
@@ -230,6 +232,17 @@ export class Modkit extends Item {
     this.playSound("sound/items/screwdriver.ogg", 100, true);
     ka.modkits.push(this);
     this.installed(ka);
+    return true;
+  }
+  /** action(): fitted to the module's kinetic accelerator */
+  override action(R: Cyborg, user: Mob): boolean {
+    if (!super.action(R, user)) return false;
+    for (const H of R.module.modules) if (H instanceof KineticAccelerator && H.isType("/obj/item/gun/energy/kinetic_accelerator/cyborg")) return this.install(H, user);
+    return false;
+  }
+  override deactivate(R: Cyborg, user: Mob | null = null): boolean {
+    if (!super.deactivate(R, user)) return false;
+    for (const KA of R.module.modules) if (KA instanceof KineticAccelerator && KA.isType("/obj/item/gun/energy/kinetic_accelerator/cyborg")) this.uninstall(KA);
     return true;
   }
   /** Effects of being fitted (cooldown, chassis...) */

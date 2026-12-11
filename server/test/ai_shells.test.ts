@@ -25,6 +25,9 @@ test("ai shells", async () => {
   };
   const ai = world.spawn<any>("/mob/living/silicon/ai", at(15, 15));
   player.setMob(ai);
+  // The AI's mind carries the player between the core and its shells
+  const { syncMind } = await import("../src/game/mind");
+  syncMind(ai);
   ai.toChat = () => {};
   assert.ok(ai.actions.some((a: any) => a.id === "deploy_shell"), "deploy button");
 
@@ -44,10 +47,10 @@ test("ai shells", async () => {
   assert.equal(player.mob, borg, "player in the shell");
   assert.ok(borg.deployed && borg.mainframe === ai && ai.deployedShell === borg);
   assert.deepEqual(borg.laws.inherent, ai.laws.inherent, "AI's laws");
-  assert.ok(borg.upgradeActions.some((a: any) => a.id === "undeploy"));
+  assert.ok(borg.actions.some((a: any) => a.id === "undeployment"));
 
   // Disconnect button
-  borg.useAction("undeploy");
+  borg.useAction("undeployment");
   assert.equal(player.mob, ai, "back in the core");
   assert.ok(!borg.deployed && ai.deployedShell === null);
   assert.ok(ai.actions.some((a: any) => a.id === "deploy_last_shell"), "reconnect button");

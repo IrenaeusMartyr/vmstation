@@ -137,6 +137,10 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     case "craft":
       world.events.emit("openCrafting", mob);
       return;
+    // datum/hud/robot's buttons
+    case "robot":
+      world.events.emit("robotHudButton", mob, String(payload.button));
+      return;
   }
 }
 

@@ -86,7 +86,7 @@ test("cyborg assembly", async () => {
   assert.equal(borg.robotSuit, suit);
 
   // Taking it apart gives the frame and parts back, and the brain comes out with its person
-  borg.deconstructBorg();
+  borg.deconstruct();
   assert.ok(floor.contents.some((c: any) => c === suit), "the frame is back");
   assert.ok(floor.contents.some((c: any) => c === chest), "and its chest");
   assert.equal(p.mob, B, "the person is back in their brain");

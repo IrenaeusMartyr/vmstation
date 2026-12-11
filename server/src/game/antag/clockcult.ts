@@ -235,6 +235,11 @@ export function clockworkSay(m: Atom, message: string, whisper = false) {
 }
 
 // ---- who serves ----
+// is_servant_of_ratvar() on a cyborg, and its text2ratvar() for the emag's refusal
+Cyborg.textToRatvar = text2ratvar;
+world.events.on("isServantOfRatvar", (m: Atom, out: { servant: boolean }) => {
+  out.servant = isServant(m);
+});
 export function isServant(m: Atom | null | undefined): boolean {
   return m instanceof Mob && !(m instanceof Observer) && servants.has(m);
 }

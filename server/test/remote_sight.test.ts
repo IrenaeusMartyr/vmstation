@@ -52,10 +52,11 @@ test("remote sight", async () => {
   // ---- the cyborg's meson vision ----
   const R = world.spawn<any>("/mob/living/silicon/robot", here);
   R.client = client;
-  R.transformTo("/obj/item/robot_module/engineering");
-  const i = R.moduleItems.findIndex((m: any) => m.isType("/obj/item/borg/sight/meson"));
-  assert.ok(i >= 0, "engineering borgs have meson vision");
+  await R.module.transformTo("/obj/item/robot_module/engineering");
+  const i = R.module.modules.find((m: any) => m.isType("/obj/item/borg/sight/meson"));
+  assert.ok(i, "engineering borgs have meson vision");
   R.activateModule(i);
+  R.selectModule(1);
   assert.equal(R.sightMode, 1);
   assert.ok(R.sight & SEE_TURFS && R.lightingAlpha === 0 && R.seeInDark === 1, "mesons");
   R.uneqActive();

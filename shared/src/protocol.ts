@@ -234,6 +234,19 @@ export interface HudPacket {
   weather?: string | null;
   /** obj/screen/mood and obj/screen/sanity icon states (screen_gen), click for print_mood() */
   mood?: { state: string; color?: string; sanity: string } | null;
+  /** The cyborg's HUD (datum/hud/robot): its three module slots and the selected one (0 for none), the module
+   *  button's icon state, the headlamp's level, the thrusters, the store button and the module menu (its rows of
+   *  eight tools when shown), and the health icon state */
+  robot?: {
+    inv: (NonNullable<HudSlot["item"]> | null)[];
+    selected: number;
+    moduleIcon: string;
+    lamp: number;
+    thrusters: boolean;
+    store: boolean;
+    menu: { rows: number; items: NonNullable<HudSlot["item"]>[] } | null;
+    health: string;
+  };
   /** The open backpack/box, drawn on the hud like the original storage boxes */
   storage?: { id: number; name: string; cols: number; rows: number; items: NonNullable<HudSlot["item"]>[] } | null;
 }

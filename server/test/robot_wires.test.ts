@@ -68,8 +68,9 @@ test("robot wires", async () => {
   wires.cut(W.WIRE_AI, H);
 
   // The module wire resets the module
-  borg.pickModule("Medical");
-  assert.equal(borg.module, "Medical");
+  await borg.module.transformTo("/obj/item/robot_module/medical");
+  assert.equal(borg.designation, "Medical");
   wires.cut(W.WIRE_RESET_MODULE, H);
+  await new Promise((r) => setImmediate(r));
   assert.ok(!borg.hasModule(), "module reset");
 });

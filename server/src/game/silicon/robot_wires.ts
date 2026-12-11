@@ -7,7 +7,6 @@ import { escapeHtml as e } from "../../engine/atom";
 import { Wires, WIRE_AI, WIRE_CAMERA, WIRE_LAWSYNC, WIRE_LOCKDOWN, WIRE_RESET_MODULE } from "../wires";
 import { BorgNotify, Cyborg } from "../mobs/silicon";
 import { selectActiveAi } from "./upload";
-import { undeploy } from "./ai_shells";
 
 export class RobotWires extends Wires {
   override holderType = "/mob/living/silicon/robot";
@@ -43,7 +42,7 @@ export class RobotWires extends Wires {
         break;
       // Pulse to disable the camera
       case WIRE_CAMERA:
-        if (R.builtInCamera && !R.builtInCamera.destroyed && !R.scrambledCodes) {
+        if (R.builtInCamera && !R.builtInCamera.destroyed && !R.scrambledcodes) {
           R.builtInCamera.toggleCam(user, false);
           R.visibleMessage(`${e(R.name)}'s camera lens focuses loudly.`, "Your camera lens focuses loudly.");
         }
@@ -73,7 +72,7 @@ export class RobotWires extends Wires {
       R.connectedAi = newAi;
       // If this borg is an AI shell, disconnect the controlling AI and assign it to a new AI
       if (R.shell) {
-        undeploy(R);
+        R.undeploy();
         R.notifyAi(BorgNotify.AiShell);
       } else R.notifyAi(BorgNotify.NewBorg);
     }
@@ -86,7 +85,7 @@ export class RobotWires extends Wires {
       case WIRE_AI:
         if (!mend) {
           R.notifyAi(BorgNotify.Disconnect);
-          if (R.shell) undeploy(R);
+          if (R.shell) R.undeploy();
           R.connectedAi = null;
         }
         break;
@@ -97,7 +96,7 @@ export class RobotWires extends Wires {
         } else if (!R.deployed) R.lawupdate = false; // AI shells must always have the same laws as the AI
         break;
       case WIRE_CAMERA:
-        if (R.builtInCamera && !R.builtInCamera.destroyed && !R.scrambledCodes) {
+        if (R.builtInCamera && !R.builtInCamera.destroyed && !R.scrambledcodes) {
           R.builtInCamera.status = mend;
           R.builtInCamera.toggleCam(user, false);
           R.visibleMessage(`${e(R.name)}'s camera lens focuses loudly.`, "Your camera lens focuses loudly.");

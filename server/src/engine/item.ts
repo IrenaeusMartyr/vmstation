@@ -645,6 +645,18 @@ export class Item extends Obj {
   /** Set by game/obj_defense.ts: five burn to the arm of the hand in use */
   static burnActiveArm: (user: Mob) => void = () => {};
 
+  /** attack_ai(): a tool on a cyborg's module is taken into a free slot, unless the cell is empty; nothing else */
+  override attackAI(user: Mob): boolean {
+    if (!this.loc?.isType("/obj/item/robot_module")) return false;
+    if (!user.isType("/mob/living/silicon/robot")) return false;
+    const R = user as Mob & { lowPowerMode: boolean; activateModule(O: Item): boolean; updateRobotModulesDisplay(): void };
+    if (!R.lowPowerMode) {
+      R.activateModule(this);
+      R.updateRobotModulesDisplay();
+    }
+    return true;
+  }
+
   override attackHand(user: Mob): boolean {
     // Picking things up. The original put this in attack_hand too so we're faithful
     if (this.anchored) return false;

@@ -314,13 +314,10 @@ class CyborgJob extends Job {
   override equip(H: Human, _visualsOnly = false, _announce = true, latejoin = false, _outfitOverride: string | null = null, p: Player | null = null): Mob {
     return makeJobSilicon(H, this.title, latejoin, p);
   }
+  /** after_spawn(): updatename() with the player's preferences, and no gender */
   override afterSpawn(R: Mob, M: Player | null): void {
     if (!(R instanceof Cyborg)) return;
-    // updatename(): their preferred cyborg name, unless they kept the default
-    const custom = M?.prefs.customNames?.[CustomNameId.Cyborg];
-    if (!R.customName && custom && custom !== DEFAULT_CYBORG_NAME && applyPrefName(R, CustomNameId.Cyborg, M)) {
-      if (R.builtInCamera) R.builtInCamera.cTag = R.realName;
-    } else R.updateName();
+    R.updateName(M);
     (R as Mob & { gender?: string }).gender = "neuter";
   }
   override radioHelpMessage(M: Mob): void {

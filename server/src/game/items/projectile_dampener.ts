@@ -160,7 +160,7 @@ export class ProjectileDampener extends Item {
     this.dampeningField?.qdel();
     this.dampeningField = makeField(() => new PeaceborgDampener(), { currentRange: this.fieldRadius, host: this, projector: this });
     const owner = this.getHost();
-    if (owner) owner.moduleAllowRiding = false;
+    if (owner) owner.module.allowRiding = false;
     this.active = true;
   }
   deactivateField() {
@@ -170,7 +170,7 @@ export class ProjectileDampener extends Item {
     for (const P of [...this.tracked.keys()]) this.restoreProjectile(P);
     this.active = false;
     const owner = this.getHost();
-    if (owner) owner.moduleAllowRiding = true;
+    if (owner) owner.module.allowRiding = true;
   }
 
   private getHost(): Cyborg | null {

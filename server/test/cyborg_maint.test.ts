@@ -27,17 +27,19 @@ test("cyborg maintenance and upgrades", async () => {
   };
 
   // Modules come from robot_modules.dm
-  borg.pickModule("Medical");
-  assert.equal(borg.module, "Medical");
+  await borg.module.transformTo("/obj/item/robot_module/medical");
+  assert.equal(borg.designation, "Medical");
+  borg.updateIcon();
   assert.equal(borg.iconState, "medical");
-  assert.ok(borg.moduleItems.some((i: any) => i.isType("/obj/item/reagent_containers/borghypo")), "borghypo");
-  assert.ok(borg.moduleItems.some((i: any) => i.isType("/obj/item/surgical_drapes")), "surgery kit");
+  assert.ok(borg.module.modules.some((i: any) => i.isType("/obj/item/reagent_containers/borghypo")), "borghypo");
+  assert.ok(borg.module.modules.some((i: any) => i.isType("/obj/item/surgical_drapes")), "surgery kit");
 
   // Cover: locked until robotics swipes an ID
   const cb = give("/obj/item/crowbar");
   borg.attackBy(cb, rob);
   assert.ok(!borg.opened && chat.some((m) => m.includes("locked")), "locked cover");
   const id = give("/obj/item/card/id");
+  id.access = [29];
   borg.attackBy(id, rob);
   assert.ok(!borg.locked, "unlocked with robotics access");
   borg.attackBy(cb, rob);
@@ -46,7 +48,7 @@ test("cyborg maintenance and upgrades", async () => {
   // Upgrades: a defibrillator and thrusters
   const defib = give("/obj/item/borg/upgrade/defib");
   borg.attackBy(defib, rob);
-  assert.ok(borg.moduleItems.some((i: any) => i.isType("/obj/item/twohanded/shockpaddles/cyborg")), "paddles added");
+  assert.ok(borg.module.modules.some((i: any) => i.isType("/obj/item/twohanded/shockpaddles/cyborg")), "paddles added");
   assert.ok(borg.upgrades.includes(defib));
   const thr = give("/obj/item/borg/upgrade/thrusters");
   borg.attackBy(thr, rob);
@@ -59,7 +61,7 @@ test("cyborg maintenance and upgrades", async () => {
   const sr = give("/obj/item/borg/upgrade/selfrepair");
   borg.attackBy(sr, rob);
   // The ion thrusters added their own toggle; self-repair adds another
-  const srAction = borg.upgradeActions.find((a: any) => a.name === "Toggle Self-Repair");
+  const srAction = borg.actions.find((a: any) => a.name === "Toggle self-repair module");
   assert.ok(srAction, "toggle button");
   borg.adjustBruteLoss(20);
   borg.useAction(srAction.id);
@@ -87,7 +89,8 @@ test("cyborg maintenance and upgrades", async () => {
 
   // Module reset drops the reusable upgrades
   borg.resetModule();
-  assert.equal(borg.module, "");
+  await new Promise((r) => setImmediate(r));
+  assert.ok(!borg.hasModule());
   assert.ok(!borg.ionpulse && borg.upgrades.length === 0, "upgrades out");
   assert.ok(at(6, 5).contents.some((o: any) => o.isType("/obj/item/borg/upgrade/defib")), "defib board on the floor");
 

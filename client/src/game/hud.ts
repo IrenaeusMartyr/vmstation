@@ -378,6 +378,62 @@ export class Hud {
         if (s.item) this.drawItem(el, s.item);
       }
     }
+    if (d.kind === "robot" && d.robot) {
+      // datum/hud/robot at its original screen_locs, in screen_cyborg (the camera, album and sensors in screen_ai)
+      const RUI = "icons/mob/screen_cyborg";
+      const AI_UI = "icons/mob/screen_ai";
+      const r = d.robot;
+      const at = (key: string, loc: string, opts: { action?: string; h?: number } = {}) => {
+        const l = parseScreenLoc(loc, W, this.viewH());
+        if (!l) return null;
+        return this.addEl({ key, tx: l.tx, ox: l.ox, ty: l.ty, oy: l.oy, bg: null, action: opts.action, h: opts.h });
+      };
+      const button = (key: string, loc: string, icon: string, state: string, action?: string) => {
+        const el = at(key, loc, { action });
+        if (el) this.draw(el, icon, state);
+        return el;
+      };
+      button("language", "CENTER+4:21,SOUTH+1:5", "icons/mob/screen_midnight", "talk_wheel", "language");
+      button("radio", "EAST-1:28,SOUTH+1:7", RUI, "radio", "robot:radio");
+      // module1..3: "invN +a" for the selected slot, the held tool drawn over it
+      ["CENTER-2:16,SOUTH:5", "CENTER-1  :16,SOUTH:5", "CENTER  :16,SOUTH:5"].forEach((loc, i) => {
+        button(`inv${i + 1}`, loc, RUI, r.selected === i + 1 ? `inv${i + 1} +a` : `inv${i + 1}`, `robot:inv${i + 1}`);
+        const item = r.inv[i];
+        if (item) {
+          const el = at(`invitem${i + 1}`, loc, { action: "robot:item" });
+          if (el) this.drawItem(el, item);
+        }
+      });
+      button("camera", "CENTER+3:21,SOUTH:5", AI_UI, "take_picture", "robot:camera");
+      button("album", "CENTER+4:21,SOUTH:5", AI_UI, "view_images", "robot:album");
+      button("sensors", "CENTER-3:16, SOUTH:5", AI_UI, "ai_sensor", "robot:sensors");
+      button("lamp", "CENTER-4:16, SOUTH:5", RUI, `lamp${r.lamp}`, "robot:lamp");
+      button("thrusters", "CENTER-5:16, SOUTH:5", RUI, `ionpulse${r.thrusters ? 1 : 0}`, "robot:thrusters");
+      button("intent", "EAST-2:26,SOUTH:5", RUI, d.intent ?? "help", "intentstep");
+      button("health", "EAST-1:28,CENTER-1:15", RUI, r.health);
+      button("module", "CENTER+1:16,SOUTH:5", RUI, r.moduleIcon, "robot:module");
+      if (r.store) button("store", "CENTER+2:16,SOUTH:5", RUI, "store", "robot:store");
+      const pull = at("pull", "EAST-2:26,SOUTH+1:7", { action: "pull" });
+      if (pull) this.draw(pull, RUI, d.pulling ? "pull" : "pull0");
+      const zone = at("zone", "EAST-1:28,SOUTH:5", { action: "zone" });
+      if (zone) {
+        this.draw(zone, RUI, "zone_sel");
+        if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
+      }
+      // The module menu: the block background from CENTER-4,SOUTH+1, then the inactive tools eight to a row
+      if (r.menu) {
+        for (let y = 1; y <= r.menu.rows; y++) for (let x = -4; x < 4; x++) {
+          const el = at(`menubg${x},${y}`, `CENTER${x < 0 ? x : `+${x}`}:16,SOUTH+${y}:7`);
+          if (el) this.draw(el, "icons/mob/screen_gen", "block", { depth: 0.9 });
+        }
+        r.menu.items.forEach((item, i) => {
+          const x = (i % 8) - 4;
+          const y = Math.floor(i / 8) + 1;
+          const el = at(`menuitem${i}`, `CENTER${x < 0 ? x : `+${x}`}:16,SOUTH+${y}:7`, { action: "robot:item" });
+          if (el) this.drawItem(el, item);
+        });
+      }
+    }
     if (d.kind === "ghost") {
       // datum/hud/ghost: jump to mob, orbit, re-enter corpse, teleport and pAI along the bottom, the language menu
       if (d.ghostButtons !== false) {
@@ -612,6 +668,9 @@ export class Hud {
       net.send("click", { id: 0, button, slot: hit.slot, ...mods });
       return;
     }
+    // The cyborg's tools on the screen are atoms: clicked as any other
+    if (hit.action === "robot:item" && hit.itemId) return void net.send("click", { id: hit.itemId, button, ...mods });
+    if (hit.action?.startsWith("robot:")) return void net.hud("robot", { button: hit.action.slice(6) });
     switch (hit.action) {
       case "toggle":
         this.showInventory = !this.showInventory;
@@ -670,7 +729,7 @@ export function parseScreenLoc(loc: string, viewW: number, viewH: number): { tx:
   const parts = loc.split(",");
   if (parts.length !== 2) return null;
   const axis = (part: string, horizontal: boolean) => {
-    const m = /^\s*([A-Z]+|\d+)([+-]\d+)?(?::(-?\d+))?\s*$/.exec(part);
+    const m = /^([A-Z]+|\d+)([+-]\d+)?(?::(-?\d+))?$/.exec(part.replace(/\s+/g, ""));
     if (!m) return null;
     const size = horizontal ? viewW : viewH;
     const anchors: Record<string, number> = horizontal ? { WEST: 1, EAST: size, CENTER: Math.ceil(size / 2) } : { SOUTH: 1, NORTH: size, CENTER: Math.ceil(size / 2) };

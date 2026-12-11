@@ -50,6 +50,25 @@ import { transferMind, ghostOf } from "./observer";
 import type { MMI } from "../silicon/mmi";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import type { Slime } from "./slime";
+import type { Human } from "./human";
+import type { BorgUpgrade } from "../silicon/borg_upgrades";
+import { RobotModule, BASE_MODULE, BorgNotify, moduleList } from "./robot_module";
+import { type MobAction, StatusFlag, NODROP } from "../../engine/mob";
+import { WIRE_RESET_MODULE, WIRE_LOCKDOWN } from "../wires";
+import { settings } from "../../config";
+import { CustomNameId, DEFAULT_CYBORG_NAME, applyPrefName } from "./naming";
+import { SLOT_HEAD, DROPDEL } from "../../engine/item";
+import { addFingerprint } from "../forensics";
+import { runEmote } from "../emotes";
+import { newStack } from "../items/items";
+import { SEE_INVISIBLE_OBSERVER } from "./observer";
+import { toggleSensors } from "../huds";
+import { clamp, pTheir, pThey, pS } from "../util";
+import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
+import { keyName } from "../investigate";
+import { messageAdmins } from "../announce";
+import { INVISIBILITY_MAXIMUM } from "../machinery/camera_advanced";
+import type { Overlay } from "@vmstation/shared";
 
 
 // requires_power
@@ -857,8 +876,8 @@ export class AI extends Silicon implements SpeechComposer {
         let status = "Nominal";
         if (R.shell) status = "AI SHELL";
         else if (R.stat || !R.client) status = "OFFLINE";
-        else if (!R.cell || R.cell.charge <= 0) status = "DEPOWERED";
-        lines.push(["", `${R.name} | S.Integrity: ${R.health}% | Cell: ${R.cell ? `${R.cell.charge}/${R.cell.maxcharge}` : "Empty"} | Module: ${R.module} | Loc: ${R.getTurf()?.area.name ?? "Unknown"} | Status: ${status}`]);
+        else if (!R.getCell() || R.getCell()!.charge <= 0) status = "DEPOWERED";
+        lines.push(["", `${R.name} | S.Integrity: ${R.health}% | Cell: ${R.getCell() ? `${R.getCell()!.charge}/${R.getCell()!.maxcharge}` : "Empty"} | Module: ${R.designation} | Loc: ${R.getTurf()?.area.name ?? "Unknown"} | Status: ${status}`]);
       }
       const shells = [...world.mobs].filter((m) => m instanceof Cyborg && m.shell && !m.deployed && m.stat !== Stat.Dead).length;
       lines.push(["", `AI shell beacons detected: ${shells}`]);
@@ -1645,22 +1664,6 @@ export class AI extends Silicon implements SpeechComposer {
 }
 
 // ---- cyborgs ----
-/** pick_module(): the modules a fresh cyborg can choose from (robot_modules.dm types, from the typetree) */
-export const MODULE_CHOICES: Record<string, string> = {
-  Standard: "/obj/item/robot_module/standard", Engineering: "/obj/item/robot_module/engineering", Medical: "/obj/item/robot_module/medical",
-  Miner: "/obj/item/robot_module/miner", Janitor: "/obj/item/robot_module/janitor", Service: "/obj/item/robot_module/butler",
-  Peacekeeper: "/obj/item/robot_module/peacekeeper", Security: "/obj/item/robot_module/security",
-};
-const typeList = (v: unknown) => (Array.isArray(v) ? v : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((x): x is string => !!x && typeExists(x));
-
-/** The notify_ai() notices (NEW_BORG and the rest) */
-export enum BorgNotify {
-  NewBorg = 1,
-  NewModule = 2,
-  Rename = 3,
-  AiShell = 4,
-  Disconnect = 5,
-}
 
 /** The cyborg's vision modes (sight_mode) */
 export enum BorgSight {
@@ -1669,20 +1672,814 @@ export enum BorgSight {
   Xray = 1 << 2,
   Material = 1 << 3,
 }
-/** An /obj/item/borg/sight module's sight_mode */
-const borgSightModeOf = (O: Item | null): number => (O?.isType("/obj/item/borg/sight") ? Number(initial(O.type, "sightMode") ?? 0) : 0);
+/** ACCESS_ROBOTICS */
+const ACCESS_ROBOTICS = 29;
+/** MOUSE_OPACITY_OPAQUE */
+const MOUSE_OPACITY_OPAQUE = 2;
+/** GLOB.blacklisted_borg_hats: hats that don't really work on borgos */
+const BLACKLISTED_BORG_HATS = ["/obj/item/clothing/head/helmet/space/santahat", "/obj/item/clothing/head/welding", "/obj/item/clothing/head/mob_holder", "/obj/item/clothing/head/helmet/space/eva"];
+/** temporarilyRemoveItemFromInventory(): off the mob without landing anywhere; stuck items stay unless forced */
+function temporarilyRemove(user: Mob, I: Item, force = false): boolean {
+  if (!force && I.itemFlags & NODROP) return false;
+  user.unequip(I, true);
+  return true;
+}
+/** The robot's alarm categories, each listing alarms by area name */
+const ROBOT_ALARM_CLASSES = ["Motion", "Fire", "Atmosphere", "Power", "Camera", "Burglar"] as const;
+/** The hud buttons of datum/hud/robot */
+export enum RobotHudButton {
+  Module = "module",
+  Inv1 = "inv1",
+  Inv2 = "inv2",
+  Inv3 = "inv3",
+  Radio = "radio",
+  Store = "store",
+  Lamp = "lamp",
+  Thrusters = "thrusters",
+  Camera = "camera",
+  Album = "album",
+  Sensors = "sensors",
+}
+/** ui_inv1..3 */
+const UI_INV = ["CENTER-2:16,SOUTH:5", "CENTER-1:16,SOUTH:5", "CENTER:16,SOUTH:5"];
+
+/** One alarm a cyborg knows of: the area, its camera (or cameras) and the sources raising it */
+interface RobotAlarm {
+  area: Area;
+  cameras: unknown;
+  sources: Atom[];
+}
+
+export { BorgNotify };
 
 export class Cyborg extends Silicon {
-  /** sight_mode: what the vision modules in its hands add */
+  override type = "/mob/living/silicon/robot";
+  designation = "Default";
+  customName = "";
+  braintype = "Cyborg";
+  /** robot_suit: the endoskeleton it was built from, dropped when it is taken apart */
+  robotSuit: Item | null = null;
+  mmi: Item | null = null;
+  shell = false;
+  deployed = false;
+  mainframe: AI | null = null;
+  /** shown_robot_modules: the module menu is on the screen */
+  shownRobotModules = false;
+  /** module: the robot module; made in Initialize() */
+  module!: RobotModule;
+  /** module_active: the selected slot's tool */
+  moduleActive: Item | null = null;
+  /** held_items: the three module slots */
+  override held: (Item | null)[] = [null, null, null];
+  connectedAi: AI | null = null;
+  /** cell: the typetree gives the path of the cell Initialize() makes */
+  cell: Cell | null = null;
+  opened = false;
+  emagged = false;
+  emagCooldown = 0;
+  wiresexposed = false;
+  ident = 0;
+  locked = true;
+  reqAccess: number[] = [ACCESS_ROBOTICS];
+  /** alarms: by category, the alarms by area name */
+  alarms: Record<string, Map<string, RobotAlarm>> = {};
+  /** magpulse: magboot-like grip; ionpulse: jetpack-like thrusters, ionpulse_on when switched on */
+  magpulse = false;
+  ionpulse = false;
+  ionpulseOn = false;
+  /** low_power_mode: no charge left */
+  lowPowerMode = false;
+  /** lawupdate: synced with its AI's laws */
+  lawupdate = true;
+  /** scrambledcodes: hidden from the robotics console */
+  scrambledcodes = false;
+  /** lockcharge: locked down */
+  lockcharge = false;
+  toner = 0;
+  tonermax = 40;
+  /** The headlamp: its brightness (0 off, up to lamp_max), and when a forced switch-off ends */
+  lampMax = 10;
+  lampIntensity = 0;
+  lampCooldown = 0;
+  /** sight_mode: what the vision modules in its slots add */
   sightMode = 0;
+  upgrades: Item[] = [];
+  hasExpanded = false;
+  hat: Item | null = null;
+  hatOffset = -3;
+  /** set_module: the module the /modules subtypes start with */
+  setModule: string | null = null;
+  /** undeployment_action: the shell's "Disconnect from shell" button */
+  undeploymentAction: MobAction = { id: "undeployment", name: "Disconnect from shell", desc: "Stop controlling your shell and resume normal core operations.", icon: "icons/mob/actions/actions_AI", state: "ai_core", use: (m) => (m as Cyborg).undeploy() };
+  /** wires: /datum/wires/robot, made by silicon/robot_wires.ts */
+  wires: Wires | null = null;
+  static makeWires: (R: Cyborg) => Wires | null = () => null;
+  /** GLOB.available_ai_shells */
+  static availableAiShells = new Set<Cyborg>();
+  /** text2ratvar(), set by the clockwork cult */
+  static textToRatvar: (text: string) => string = (text) => text;
+  /** job */
+  job: string | null = null;
 
-  /** update_sight(): its own, what it looks through, then the vision modules */
+  override initialize() {
+    this.alarms = Object.fromEntries(ROBOT_ALARM_CLASSES.map((c) => [c, new Map<string, RobotAlarm>()]));
+    this.wires = Cyborg.makeWires(this);
+    this.ident = rand(1, 999);
+    const path = this.cell as Cell | string | null;
+    if (typeof path === "string") {
+      const C = create<Cell>(path);
+      world.register(C);
+      C.forceMove(this);
+      C.initialize();
+      this.cell = C;
+    }
+    if (this.lawupdate) {
+      this.makeLaws();
+      if (!this.tryConnectToAi()) this.lawupdate = false;
+    }
+    if (!this.scrambledcodes && !this.builtInCamera) {
+      const C = world.spawn<Camera>("/obj/machinery/camera", this);
+      C.cTag = this.realName;
+      C.network = ["ss13"];
+      C.internalLight = false;
+      if (this.wires?.isCut(WIRE_CAMERA)) C.status = false;
+      this.builtInCamera = C;
+    }
+    this.module = world.spawn<RobotModule>(BASE_MODULE, this);
+    this.module.rebuildModules();
+    this.updateIcon();
+    super.initialize();
+    // If this body is meant to be a borg controlled by the AI player
+    if (this.shell) this.makeShell();
+    else if (!this.mmi || !(this.mmi as MMI).brainmob) {
+      // MMI stuff. Held togheter by magic. ~Miauw
+      const m = world.spawn<MMI>("/obj/item/mmi", this);
+      const brain = world.spawn<Item>("/obj/item/organ/brain", m);
+      m.brain = brain as MMI["brain"];
+      brain.name = `${this.realName}'s brain`;
+      m.name = `${String(initial(m.type, "name") ?? "Man-Machine Interface")}: ${this.realName}`;
+      const B = world.spawn<NonNullable<MMI["brainmob"]>>("/mob/living/brain", m);
+      B.name = this.realName;
+      B.realName = this.realName;
+      B.container = m;
+      m.brainmob = B;
+      m.updateIcon();
+      this.mmi = m;
+    }
+    this.updateName();
+    this.playSound("sound/voice/liveagain.ogg", 75, true);
+    this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/robot_camera", this);
+    this.toner = this.tonermax;
+    // /mob/living/silicon/robot/modules
+    if (this.setModule) void this.module.transformTo(this.setModule);
+  }
+
+  /** get_cell() */
+  getCell(): Cell | null {
+    return this.cell;
+  }
+
+  /** Destroy(): the MMI (and whoever's in it) comes out, the AI forgets it, and the radio's key drops */
+  override destroy() {
+    const T = this.getTurf();
+    const m = this.mmi as MMI | null;
+    // Safety for when a cyborg gets dust()ed. Or there is no MMI inside.
+    if (m && this.mind) {
+      if (T) m.forceMove(T);
+      const B = m.brainmob;
+      if (B) {
+        if (B.stat === Stat.Dead) B.stat = Stat.Conscious;
+        this.mind.transferTo(B);
+        m.updateIcon();
+      } else {
+        this.toChat("<span class='boldannounce'>Oops! Something went very wrong, your MMI was unable to receive your mind. You have been ghosted. Please make a bug report so we can fix this bug.</span>");
+        this.ghostize();
+      }
+      this.mmi = null;
+    }
+    this.connectedAi = null;
+    if (this.shell) Cyborg.availableAiShells.delete(this);
+    else if (T && this.radio) {
+      const R = this.radio as Radio & { keyslot?: Item | null };
+      if (R.keyslot) {
+        R.keyslot.forceMove(T);
+        R.keyslot = null;
+      }
+    }
+    this.wires = null;
+    this.module?.qdel();
+    this.cell = null;
+    super.destroy();
+  }
+
+  /** pick_module(): the module menu for a cyborg without one, unless the module wire is cut */
+  async pickModule() {
+    if (this.module.type !== BASE_MODULE) return;
+    if (this.wires?.isCut(WIRE_RESET_MODULE)) {
+      this.toChat("<span class='userdanger'>ERROR: Module installer reply timeout. Please check internal connections.</span>");
+      return;
+    }
+    const modulelist = moduleList(settings.game.disablePeaceborg, settings.game.disableSecborg);
+    const inputModule = await prompts.choose(this, "Please, select a module!", Object.keys(modulelist));
+    if (!inputModule || this.module.type !== BASE_MODULE) return;
+    await this.module.transformTo(modulelist[inputModule]);
+  }
+
+  /** updatename(): the custom name, the player's preferred cyborg name, or the standard name */
+  updateName(C: Player | null = this.client) {
+    if (this.shell) return;
+    let changedName = "";
+    if (this.customName) changedName = this.customName;
+    if (changedName === "" && C && (C.prefs.customNames?.[CustomNameId.Cyborg] ?? DEFAULT_CYBORG_NAME) !== DEFAULT_CYBORG_NAME) {
+      // built in camera handled in proc
+      if (applyPrefName(this, CustomNameId.Cyborg, C)) return;
+    }
+    if (!changedName) changedName = this.getStandardName();
+    this.realName = changedName;
+    this.name = this.realName;
+    if (this.builtInCamera && !this.builtInCamera.destroyed) this.builtInCamera.cTag = this.realName;
+  }
+
+  /** get_standard_name(): "[designation ]braintype-ident", such as "Medical Cyborg-123" */
+  getStandardName() {
+    return `${this.designation ? `${this.designation} ` : ""}${(this.mmi as MMI | null)?.braintype ?? "Cyborg"}-${this.ident}`;
+  }
+
+  /** robot_alerts(): the Current Station Alerts window */
+  robotAlerts() {
+    let dat = "";
+    for (const [cat, L] of Object.entries(this.alarms)) {
+      dat += `<B>${cat}</B><BR>\n`;
+      if (L.size) for (const alm of L.values()) dat += `<NOBR>-- ${escapeHtml(alm.area.name)}</NOBR><BR>\n`;
+      else dat += "-- All Systems Nominal<BR>\n";
+      dat += "<BR>\n";
+    }
+    this.client?.openWindow({ id: "robotalerts", kind: "html", title: "Current Station Alerts", width: 400, height: 410, data: { html: dat } });
+  }
+
+  /** ionpulse(): a little charge per push while the thrusters are on; an empty cell switches them off */
+  ionpulseThrust(): boolean {
+    if (!this.ionpulseOn) return false;
+    const cell = this.getCell();
+    if (!cell || cell.charge <= 10) {
+      this.toggleIonpulse();
+      return false;
+    }
+    cell.charge -= 10;
+    return true;
+  }
+
+  /** toggle_ionpulse(): the trail starts or stops, and the thrusters button shows it */
+  toggleIonpulse() {
+    if (!this.ionpulse) {
+      this.toChat("<span class='notice'>No thrusters are installed!</span>");
+      return;
+    }
+    this.ionpulseOn = !this.ionpulseOn;
+    this.toChat(`<span class='notice'>You ${this.ionpulseOn ? "" : "de"}activate your ion thrusters.</span>`);
+    world.events.emit("ionTrail", this, this.ionpulseOn);
+    this.updateHud();
+  }
+
+  /** Stat(): the charge, the synthesizers and the master AI */
+  override statTabs() {
+    const t = super.statTabs();
+    const lines: [string, string][] = [];
+    const cell = this.getCell();
+    if (cell) lines.push(["Charge Left:", `${cell.charge}/${cell.maxcharge}`]);
+    else lines.push(["", "No Cell Inserted!"]);
+    if (this.module) for (const st of this.module.storages) lines.push([`${st.name}:`, `${st.energy}/${st.maxEnergy}`]);
+    if (this.connectedAi) lines.push(["Master AI:", this.connectedAi.name]);
+    t[0].lines.unshift(...lines);
+    return t;
+  }
+
+  /** restrained(): never */
+  override restrained() {
+    return false;
+  }
+
+  /** triggerAlarm(): an alarm on its level, queued for the chat */
+  override triggerAlarm(cls: string, A: Area, O: unknown, alarmsource: Atom) {
+    if (alarmsource.z !== this.z) return false;
+    if (this.stat === Stat.Dead) return true;
+    const L = this.alarms[cls];
+    if (!L) return true;
+    const existing = L.get(A.name);
+    if (existing) {
+      if (!existing.sources.includes(alarmsource)) existing.sources.push(alarmsource);
+      return true;
+    }
+    let C: Camera | null = null;
+    if (Array.isArray(O)) {
+      if (O.length === 1) C = O[0] as Camera;
+    } else if (O instanceof Camera) C = O;
+    L.set(A.name, { area: A, cameras: C ?? O, sources: [alarmsource] });
+    this.queueAlarm(`--- ${cls} alarm detected in ${escapeHtml(A.name)}!`, cls);
+    return true;
+  }
+
+  /** cancelAlarm(): cleared once no source still raises it */
+  override cancelAlarm(cls: string, A: Area, origin: unknown) {
+    const L = this.alarms[cls];
+    if (!L) return true;
+    let cleared = false;
+    const alarm = L.get(A.name);
+    if (alarm) {
+      const i = alarm.sources.indexOf(origin as Atom);
+      if (i >= 0) alarm.sources.splice(i, 1);
+      if (!alarm.sources.length) {
+        cleared = true;
+        L.delete(A.name);
+      }
+    }
+    if (cleared) this.queueAlarm(`--- ${cls} alarm in ${escapeHtml(A.name)} has been cleared.`, cls, false);
+    return !cleared;
+  }
+
+  /** can_interact_with(): anything within its interaction range, while it has power */
+  canInteractWith(A: Atom) {
+    if (this.lowPowerMode) return false;
+    const T0 = this.getTurf();
+    const T1 = A.getTurf();
+    if (!T0 || !T1) return false;
+    return Math.abs(T1.x - T0.x) <= this.interactionRange && Math.abs(T1.y - T0.y) <= this.interactionRange;
+  }
+
+  /** attackby(): hats on help intent, then repairs, maintenance, upgrades and the cover lock */
+  override attackBy(W: Item, user: Mob) {
+    const e = escapeHtml;
+    // robot_defense.dm: a hat goes on the head
+    if (W.slotFlags & SLOT_HEAD && this.hatOffset !== Infinity && user.intent === Intent.Help && !BLACKLISTED_BORG_HATS.some((p) => W.isType(p))) {
+      user.toChat(`<span class='notice'>You begin to place ${e(W.name)} on ${e(this.name)}'s head...</span>`);
+      this.toChat(`<span class='notice'>${e(user.name)} is placing ${e(W.name)} on your head...</span>`);
+      void user.doAfter(30, this).then((ok) => {
+        if (ok && temporarilyRemove(user, W, true)) this.placeOnHead(W);
+      });
+      return true;
+    }
+    // only sparks if real damage is dealt
+    if (W.force && W.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, this);
+    if (W.isTool("welder") && (user.intent !== Intent.Harm || user === this)) {
+      user.changeNextMove(8);
+      if (!this.getBruteLoss()) {
+        user.toChat(`<span class='warning'>${e(this.name)} is already in good condition!</span>`);
+        return true;
+      }
+      // The welder has 1u of fuel consumed by its afterattack, so we don't need to worry about taking any away
+      if (!W.toolStartCheck(user, 0)) return true;
+      void (async () => {
+        if (this === user) {
+          user.toChat("<span class='notice'>You start fixing yourself...</span>");
+          if (!(await W.useTool(this, user, 50))) return;
+        }
+        this.adjustBruteLoss(-30);
+        this.updateHealth();
+        addFingerprint(this, user);
+        this.visibleMessage(`<span class='notice'>${e(user.name)} has fixed some of the dents on ${e(this.name)}.</span>`);
+      })();
+      return true;
+    }
+    if (W.isType("/obj/item/stack/cable_coil") && this.wiresexposed) {
+      user.changeNextMove(8);
+      const coil = W as Stack;
+      if (this.getFireLoss() > 0 || this.toxLoss > 0) {
+        void (async () => {
+          if (this === user) {
+            user.toChat("<span class='notice'>You start fixing yourself...</span>");
+            if (!(await user.doAfter(50, this))) return;
+          }
+          if (coil.use(1)) {
+            this.adjustFireLoss(-30);
+            this.adjustToxLoss(-30);
+            this.updateHealth();
+            user.visibleMessage(`${e(user.name)} has fixed some of the burnt wires on ${e(this.name)}.`, `<span class='notice'>You fix some of the burnt wires on ${e(this.name)}.</span>`);
+          } else user.toChat(`<span class='warning'>You need more cable to repair ${e(this.name)}!</span>`);
+        })();
+      } else user.toChat("The wires seem fine, there's no need to fix them.");
+      return true;
+    }
+    // crowbar means open or close the cover
+    if (W.isTool("crowbar")) {
+      if (this.opened) {
+        user.toChat("<span class='notice'>You close the cover.</span>");
+        this.opened = false;
+        this.updateIcon();
+      } else if (this.locked) user.toChat("<span class='warning'>The cover is locked and cannot be opened!</span>");
+      else {
+        user.toChat("<span class='notice'>You open the cover.</span>");
+        this.opened = true;
+        this.updateIcon();
+      }
+      return true;
+    }
+    // trying to put a cell inside
+    if (W instanceof Cell && this.opened) {
+      if (this.wiresexposed) user.toChat("<span class='warning'>Close the cover first!</span>");
+      else if (this.cell) user.toChat("<span class='warning'>There is a power cell already installed!</span>");
+      else {
+        if (!user.transferItemTo(W, this)) return true;
+        this.cell = W;
+        user.toChat("<span class='notice'>You insert the power cell.</span>");
+      }
+      this.updateIcon();
+      return true;
+    }
+    if (isWireTool(W)) {
+      if (this.wiresexposed) this.wires?.interact(user);
+      else user.toChat("<span class='warning'>You can't reach the wiring!</span>");
+      return true;
+    }
+    // haxing
+    if (W.isTool("screwdriver") && this.opened && !this.cell) {
+      this.wiresexposed = !this.wiresexposed;
+      user.toChat(`The wires have been ${this.wiresexposed ? "exposed" : "unexposed"}`);
+      this.updateIcon();
+      return true;
+    }
+    // radio
+    if (W.isTool("screwdriver") && this.opened && this.cell) {
+      // Prevent AI radio key theft
+      if (this.shell) user.toChat("<span class='warning'>You cannot seem to open the radio compartment!</span>");
+      else if (this.radio) this.radio.attackBy(W, user);
+      else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
+      this.updateIcon();
+      return true;
+    }
+    // Deconstruction. The flashes break from the fall, to prevent this from being a ghetto reset module.
+    if (W.isTool("wrench") && this.opened && !this.cell) {
+      if (!this.lockcharge) {
+        user.toChat(`<span class='warning'>${e(this.name)}'s bolts spark! Maybe you should lock them down first!</span>`);
+        doSparks(5, this);
+        return true;
+      }
+      user.toChat(`<span class='notice'>You start to unfasten ${e(this.name)}'s securing bolts...</span>`);
+      void W.useTool(this, user, 50, 50).then((ok) => {
+        if (!ok || this.cell) return;
+        user.visibleMessage(`${e(user.name)} deconstructs ${e(this.name)}!`, `<span class='notice'>You unfasten the securing bolts, and ${e(this.name)} falls to pieces!</span>`);
+        this.deconstruct();
+      });
+      return true;
+    }
+    if (W.isType("/obj/item/aiModule")) {
+      if (!this.opened) return user.toChat("<span class='warning'>You need access to the robot's insides to do that!</span>"), true;
+      if (this.wiresexposed) return user.toChat("<span class='warning'>You need to close the wire panel to do that!</span>"), true;
+      if (!this.cell) return user.toChat("<span class='warning'>You need to install a power cell to do that!</span>"), true;
+      // AI shells always have the laws of the AI
+      if (this.shell) return user.toChat(`<span class='warning'>${e(this.name)} is controlled remotely! You cannot upload new laws this way!</span>`), true;
+      // Can't be sure which, metagamers
+      if (this.emagged || (this.connectedAi && this.lawupdate)) {
+        runEmote(this, `buzz ${user.name}`);
+        return true;
+      }
+      // A player mind is required for law procs to run antag checks
+      if (!this.mind) return user.toChat(`<span class='warning'>${e(this.name)} is entirely unresponsive!</span>`), true;
+      // Proc includes a success mesage so we don't need another one
+      (W as Item & { install(L: AiLaws, u: Mob): boolean }).install(this.laws, user);
+      return true;
+    }
+    if (W.isType("/obj/item/encryptionkey") && this.opened) {
+      // GTFO, you have your own procs
+      if (this.radio) this.radio.attackBy(W, user);
+      else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
+      return true;
+    }
+    // trying to unlock the interface with an ID card
+    if (W.isType("/obj/item/card/id") || W.isType("/obj/item/pda")) {
+      if (this.opened) user.toChat("<span class='warning'>You must close the cover to swipe an ID card!</span>");
+      else if (this.allowed(user)) {
+        this.locked = !this.locked;
+        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} ${e(this.name)}'s cover.</span>`);
+        this.updateIcon();
+        if (this.emagged) user.toChat("<span class='notice'>The cover interface glitches out for a split second.</span>");
+      } else user.toChat("<span class='danger'>Access denied.</span>");
+      return true;
+    }
+    if (W.isType("/obj/item/borg/upgrade")) {
+      const U = W as BorgUpgrade;
+      if (!this.opened) user.toChat("<span class='warning'>You must access the borg's internals!</span>");
+      else if (!this.module && U.requireModule) user.toChat("<span class='warning'>The borg must choose a module before it can be upgraded!</span>");
+      else if (U.locked) user.toChat("<span class='warning'>The upgrade is locked and cannot be used yet!</span>");
+      else {
+        if (!temporarilyRemove(user, U)) return true;
+        if (U.action(this, user)) {
+          user.toChat(`<span class='notice'>You apply the upgrade to ${e(this.name)}.</span>`);
+          if (U.oneUse) U.qdel();
+          else {
+            U.forceMove(this);
+            this.upgrades.push(U);
+          }
+        } else {
+          user.toChat("<span class='danger'>Upgrade error.</span>");
+          U.forceMove(this.dropLocation());
+        }
+      }
+      return true;
+    }
+    if (W.isType("/obj/item/toner")) {
+      if (this.toner >= this.tonermax) user.toChat(`<span class='warning'>The toner level of ${e(this.name)} is at its highest level possible!</span>`);
+      else {
+        if (!temporarilyRemove(user, W)) return true;
+        this.toner = this.tonermax;
+        W.qdel();
+        user.toChat(`<span class='notice'>You fill the toner level of ${e(this.name)} to its max capacity.</span>`);
+      }
+      return true;
+    }
+    if (W.isType("/obj/item/flashlight")) {
+      if (!this.opened) user.toChat("<span class='warning'>You need to open the panel to repair the headlamp!</span>");
+      else if (this.lampCooldown <= world.time) user.toChat("<span class='warning'>The headlamp is already functional!</span>");
+      else {
+        if (!temporarilyRemove(user, W)) {
+          user.toChat(`<span class='warning'>${e(W.name)} seems to be stuck to your hand. You'll have to find a different light.</span>`);
+          return true;
+        }
+        this.lampCooldown = 0;
+        W.qdel();
+        user.toChat("<span class='notice'>You replace the headlamp bulbs.</span>");
+      }
+      return true;
+    }
+    return super.attackBy(W, user);
+  }
+
+  /** unlock_own_cover(): once unlocked, a human has to lock it again */
+  async unlockOwnCover() {
+    // won't work if dead
+    if (this.stat === Stat.Dead) return;
+    if (!this.locked) return;
+    const choice = await prompts.alert(this, "You cannot lock your cover again, are you sure?\n      (You can still ask for a human to lock it)", "Unlock Own Cover", ["Yes", "No"]);
+    if (choice !== "Yes") return;
+    this.locked = false;
+    this.updateIcon();
+    this.toChat("<span class='notice'>You unlock your cover.</span>");
+  }
+
+  /** allowed(): a card held or worn with every access the cover needs; monkeys only by what they hold */
+  allowed(M: Mob): boolean {
+    // check if it doesn't require any access at all
+    if (this.checkAccess(null)) return true;
+    if (M.isType("/mob/living/carbon/human")) {
+      // if they are holding or wearing a card that has access, that works
+      if (this.checkAccess(M.getActiveHeld()) || this.checkAccess(M.getSlot("wear_id"))) return true;
+    } else if (M.isType("/mob/living/carbon/monkey")) {
+      // they can only hold things :(
+      const held = M.getActiveHeld();
+      if (held) return this.checkAccess(held);
+    }
+    return false;
+  }
+
+  /** check_access() */
+  checkAccess(I: Item | null): boolean {
+    const L = this.reqAccess;
+    // no requirements
+    if (!L.length) return true;
+    let card: Item | null = I;
+    if (card && !card.isType("/obj/item/card/id")) card = (card as Item & { getId?(): Item | null }).getId?.() ?? null;
+    const access = (card as (Item & { access?: number[] }) | null)?.access;
+    // not ID or no access
+    if (!card || !access) return false;
+    // doesn't have this access
+    for (const req of L) if (!access.includes(req)) return false;
+    return true;
+  }
+
+  /** update_icons(): the module's base icon, the eye lights when awake, the open cover, the hat and fire */
+  override updateIconState() {
+    this.iconState = this.module?.cyborgBaseIcon ?? "robot";
+  }
+  override buildOverlays() {
+    const o: Overlay[] = [];
+    const now = Date.now();
+    // Not dead, not stunned
+    if (this.module && this.stat !== Stat.Dead && !(this.unconsciousUntil > now || this.stunnedUntil > now || this.paralyzedUntil > now || this.lowPowerMode)) {
+      const key = this.module.specialLightKey ? this.module.specialLightKey : this.module.cyborgBaseIcon;
+      o.push({ icon: this.icon, state: this.lampIntensity > 2 ? `${key}_l` : `${key}_e${this.isServantOfRatvar() ? "_r" : ""}` });
+    }
+    if (this.opened) o.push({ icon: this.icon, state: this.wiresexposed ? "ov-opencover +w" : this.cell ? "ov-opencover +c" : "ov-opencover -c" });
+    if (this.hat) {
+      const head = this.hat.wornOverlay("icons/mob/head.dmi", 20);
+      head.state = this.hat.iconState;
+      head.py = (head.py ?? 0) + this.hatOffset;
+      o.push(head);
+    }
+    // update_fire()
+    if (this.onFire) o.push({ icon: "icons/mob/OnFire", state: "Generic_mob_burning" });
+    return o;
+  }
+
+  /** is_servant_of_ratvar() */
+  isServantOfRatvar(): boolean {
+    const out = { servant: false };
+    world.events.emit("isServantOfRatvar", this, out);
+    return out.servant;
+  }
+
+  /** self_destruct(): an emagged cyborg takes its brain with it in a bigger blast */
+  selfDestruct() {
+    if (this.emagged) {
+      this.mmi?.qdel();
+      this.mmi = null;
+      explosion(this.loc, 1, 2, 4, 2);
+    } else explosion(this.loc, -1, 0, 2);
+    this.gib();
+  }
+
+  /** UnlinkSelf(): off the AI, off the console, and its camera gone */
+  unlinkSelf() {
+    this.connectedAi = null;
+    this.lawupdate = false;
+    this.lockcharge = false;
+    this.scrambledcodes = true;
+    // Disconnect its camera so it's not so easily tracked
+    if (this.builtInCamera && !this.builtInCamera.destroyed) {
+      this.builtInCamera.qdel();
+      this.builtInCamera = null;
+    }
+    this.updateMobility();
+  }
+
+  /** mode(): Activate Held Object */
+  activateHeldObject() {
+    if (this.incapacitated()) return;
+    this.getActiveHeld()?.attackSelf(this);
+  }
+
+  /** SetLockdown(): they stay locked down while the wire is cut */
+  setLockdown(state = true) {
+    if (this.wires?.isCut(WIRE_LOCKDOWN)) state = true;
+    if (state) this.throwAlert("locked", "/obj/screen/alert/locked");
+    else this.clearAlert("locked");
+    this.lockcharge = state;
+    this.updateMobility();
+  }
+
+  /** SetEmagged(): the module rebuilt with or without its emag tools */
+  setEmagged(newState: boolean) {
+    this.emagged = newState;
+    this.module.rebuildModules();
+    this.updateIcon();
+    if (this.emagged) this.throwAlert("hacked", "/obj/screen/alert/hacked");
+    else this.clearAlert("hacked");
+  }
+
+  /** control_headlamp(): two levels a press, up to the max, then off */
+  controlHeadlamp() {
+    if (this.stat || this.lampCooldown > world.time || this.lowPowerMode) {
+      this.toChat("<span class='danger'>This function is currently offline.</span>");
+      return;
+    }
+    // Some sort of magical "modulo" thing which somehow increments lamp power by 2, until it hits the max and resets to 0
+    this.lampIntensity = (this.lampIntensity + 2) % (this.lampMax + 2);
+    this.toChat(this.lampIntensity ? `Headlamp power set to Level ${this.lampIntensity / 2}` : "Headlamp disabled.");
+    this.updateHeadlamp();
+  }
+
+  /** update_headlamp(): forced off (and on cooldown) when out of it or out of power */
+  updateHeadlamp(turnOff = false, cooldown = 100) {
+    this.lightRange = 0;
+    if (this.lampIntensity && (turnOff || this.stat || this.lowPowerMode)) {
+      this.toChat("<span class='danger'>Your headlamp has been deactivated.</span>");
+      this.lampIntensity = 0;
+      this.lampCooldown = world.time + cooldown;
+    } else this.lightRange = this.lampIntensity;
+    this.updateHud();
+    this.updateIcon();
+  }
+
+  /** deconstruct(): the endoskeleton it was built from and its parts (a new set if it had none), flashes burnt out */
+  deconstruct() {
+    const T = this.getTurf();
+    const burnOut = (F: Item | null) => (F as (Item & { burnOut(): void }) | null)?.burnOut();
+    const suit = this.robotSuit as (Item & { lLeg: Item | null; rLeg: Item | null; lArm: Item | null; rArm: Item | null; chest: (Item & { wired: boolean }) | null; head: (Item & { flash1: Item | null; flash2: Item | null }) | null }) | null;
+    if (suit) {
+      suit.forceMove(T);
+      suit.lLeg?.forceMove(T);
+      suit.lLeg = null;
+      suit.rLeg?.forceMove(T);
+      suit.rLeg = null;
+      newStack("/obj/item/stack/cable_coil", T, suit.chest?.wired ? 1 : 0);
+      suit.chest?.forceMove(T);
+      if (suit.chest) suit.chest.wired = false;
+      suit.chest = null;
+      suit.lArm?.forceMove(T);
+      suit.lArm = null;
+      suit.rArm?.forceMove(T);
+      suit.rArm = null;
+      if (suit.head) {
+        suit.head.forceMove(T);
+        suit.head.flash1?.forceMove(T);
+        burnOut(suit.head.flash1);
+        suit.head.flash1 = null;
+        suit.head.flash2?.forceMove(T);
+        burnOut(suit.head.flash2);
+        suit.head.flash2 = null;
+      }
+      suit.head = null;
+      suit.updateIcon();
+    } else {
+      world.spawn("/obj/item/robot_suit", T);
+      world.spawn("/obj/item/bodypart/l_leg/robot", T);
+      world.spawn("/obj/item/bodypart/r_leg/robot", T);
+      newStack("/obj/item/stack/cable_coil", T, 1);
+      world.spawn("/obj/item/bodypart/chest/robot", T);
+      world.spawn("/obj/item/bodypart/l_arm/robot", T);
+      world.spawn("/obj/item/bodypart/r_arm/robot", T);
+      world.spawn("/obj/item/bodypart/head/robot", T);
+      for (let b = 0; b !== 2; b++) burnOut(world.spawn<Item>("/obj/item/assembly/flash/handheld", T));
+    }
+    // Sanity check
+    if (this.cell instanceof Cell) {
+      this.cell.forceMove(T);
+      this.cell = null;
+    }
+    this.qdel();
+  }
+
+  /** notify_ai(): the connected AI hears of the cyborg's comings and goings */
+  notifyAi(notifytype: BorgNotify, oldname = "", newname = "") {
+    const ai = this.connectedAi;
+    if (!ai) return;
+    const track = `<a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${escapeHtml(this.name)}'>${escapeHtml(this.name)}</a>`;
+    switch (notifytype) {
+      // New Cyborg
+      case BorgNotify.NewBorg:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - New cyborg connection detected: ${track}</span><br>`);
+        break;
+      // New Module
+      case BorgNotify.NewModule:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - Cyborg module change detected: ${escapeHtml(this.name)} has loaded the ${escapeHtml(this.designation)} module.</span><br>`);
+        break;
+      // New Name
+      case BorgNotify.Rename:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - Cyborg reclassification detected: ${escapeHtml(oldname)} is now designated as ${escapeHtml(newname)}.</span><br>`);
+        break;
+      // New Shell
+      case BorgNotify.AiShell:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - New cyborg shell detected: ${track}</span><br>`);
+        break;
+      // Tampering with the wires
+      case BorgNotify.Disconnect:
+        ai.toChat(`<br><br><span class='notice'>NOTICE - Remote telemetry lost with ${escapeHtml(this.name)}.</span><br>`);
+        break;
+    }
+  }
+
+  /** canUseTopic(): not while out of it, locked down or out of power, and near enough when it must be */
+  override canUseTopic(M: Atom, beClose = false): boolean {
+    if (this.stat || this.lockcharge || this.lowPowerMode) {
+      this.toChat("<span class='warning'>You can't do that right now!</span>");
+      return false;
+    }
+    if (beClose && !inRange(M, this, 1)) {
+      this.toChat("<span class='warning'>You are too far away!</span>");
+      return false;
+    }
+    return true;
+  }
+
+  /** updatehealth(): the modules go offline one by one as the damage mounts */
+  override updateHealth() {
+    super.updateHealth();
+    // Gradual break down of modules as more damage is sustained
+    if (this.health < this.maxHealth * 0.5) {
+      if (this.uneqModule(this.held[2])) {
+        this.playSound("sound/machines/warning-buzzer.ogg", 50, true, 1);
+        this.audibleMessage(`<span class='warning'>${escapeHtml(this.name)} sounds an alarm! "SYSTEM ERROR: Module 3 OFFLINE."</span>`);
+        this.toChat("<span class='userdanger'>SYSTEM ERROR: Module 3 OFFLINE.</span>");
+      }
+      if (this.health < 0) {
+        if (this.uneqModule(this.held[1])) {
+          this.audibleMessage(`<span class='warning'>${escapeHtml(this.name)} sounds an alarm! "SYSTEM ERROR: Module 2 OFFLINE."</span>`);
+          this.toChat("<span class='userdanger'>SYSTEM ERROR: Module 2 OFFLINE.</span>");
+          this.playSound("sound/machines/warning-buzzer.ogg", 60, true, 1);
+        }
+        if (this.health < -this.maxHealth * 0.5) {
+          if (this.uneqModule(this.held[0])) {
+            this.audibleMessage(`<span class='warning'>${escapeHtml(this.name)} sounds an alarm! "CRITICAL ERROR: All modules OFFLINE."</span>`);
+            this.toChat("<span class='userdanger'>CRITICAL ERROR: All modules OFFLINE.</span>");
+            this.playSound("sound/machines/warning-buzzer.ogg", 75, true, 1);
+          }
+        }
+      }
+    }
+  }
+
+  /** update_sight(): dead, everything; otherwise its own, what it looks through, then the vision modules */
   override updateSight() {
-    if (!this.client || this.stat === Stat.Dead) return;
+    if (!this.client) return;
+    if (this.stat === Stat.Dead) {
+      this.sight = SEE_TURFS | SEE_MOBS | SEE_OBJS;
+      this.seeInDark = 8;
+      this.seeInvisible = SEE_INVISIBLE_OBSERVER;
+      return void this.changed();
+    }
     this.seeInvisible = Number(initial(this.type, "seeInvisible") ?? 0);
     this.seeInDark = Number(initial(this.type, "seeInDark") ?? 2);
     this.sight = Number(initial(this.type, "sight") ?? 0);
     this.lightingAlpha = LIGHTING_PLANE_ALPHA_VISIBLE;
+    // returns 1 if we override all other sight updates
     if (this.eye && this.eye !== this && this.eye.updateRemoteSight(this)) return void this.changed();
     if (this.sightMode & BorgSight.Meson) {
       this.sight |= SEE_TURFS;
@@ -1704,90 +2501,218 @@ export class Cyborg extends Silicon {
       this.seeInvisible = Math.min(this.seeInvisible, SEE_INVISIBLE_LIVING);
       this.seeInDark = 8;
     }
+    if (this.seeOverride) this.seeInvisible = this.seeOverride;
     this.changed();
   }
+  /** see_override */
+  seeOverride = 0;
 
-  /** The vision half of activate_module() and uneq_module() */
-  private moduleSight(O: Item | null, equipped: boolean) {
-    const mode = borgSightModeOf(O);
-    if (!O?.isType("/obj/item/borg/sight")) return;
-    if (equipped) this.sightMode |= mode;
-    else this.sightMode &= ~mode;
-    this.updateSight();
-  }
-
-  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
-    const r = super.bulletAct(P, defZone);
-    this.updateHealth();
-    if (prob(75) && P.damage > 0) doSparks(5, this);
-    return r;
-  }
-  override gibAnimation() {
-    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-r" });
-  }
-  override dustAnimation() {
-    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-r" });
-  }
-  /** robot/ex_act(): devastation gibs it; a heavy blast batters and burns it, a light one batters it */
-  override exAct(severity: number, target?: Atom) {
-    switch (severity) {
-      case 1:
-        this.gib();
+  /** update_stat(): dead at minus its max health; stuns, knockdowns, paralysis and half its max in oxygen loss put it out */
+  override updateStat() {
+    if (this.hasTrait(Trait.Godmode)) return;
+    if (this.stat !== Stat.Dead) {
+      // die only once
+      if (this.health <= -this.maxHealth) {
+        this.death();
         return;
-      case 2:
-        if (this.stat !== Stat.Dead) {
-          this.adjustBruteLoss(60);
-          this.adjustFireLoss(60);
+      }
+      const now = Date.now();
+      if (this.unconsciousUntil > now || this.stunnedUntil > now || this.knockdownUntil > now || this.paralyzedUntil > now || this.oxyLoss > this.maxHealth * 0.5) {
+        if (this.stat === Stat.Conscious) {
+          this.stat = Stat.Unconscious;
+          this.blindEyes(1);
+          this.updateMobility();
+          this.updateHeadlamp();
         }
-        break;
-      case 3:
-        if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
-        break;
+      } else if (this.stat === Stat.Unconscious) {
+        this.stat = Stat.Conscious;
+        this.adjustBlindness(-1);
+        this.updateMobility();
+        this.updateHeadlamp();
+      }
     }
-    void target;
+    this.updateHud();
   }
-  override type = "/mob/living/silicon/robot";
-  /** blob_act(): hurt while alive, gibbed once dead */
-  override blobAct() {
-    if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
-    else this.gib();
+
+  /** revive(): the camera back on unless its wire is cut, the headlamp, the cover locked by an admin revive, and the AI told */
+  override revive(fullHeal = false, adminRevive = false) {
+    const revived = super.revive(fullHeal);
+    // successfully ressuscitated from death
+    if (revived) {
+      if (this.builtInCamera && !this.builtInCamera.destroyed && !this.wires?.isCut(WIRE_CAMERA)) this.builtInCamera.toggleCam(this, false);
+      this.updateHeadlamp();
+      if (adminRevive) this.locked = true;
+      this.notifyAi(BorgNotify.NewBorg);
+    }
+    return revived;
+  }
+
+  /** fully_replace_character_name(): the AI hears of the rename, and the new name is its custom name */
+  onFullyReplaceCharacterName(oldname: string | null, newname: string) {
+    if (oldname !== this.realName) this.notifyAi(BorgNotify.Rename, oldname ?? "", newname);
+    if (this.builtInCamera && !this.builtInCamera.destroyed) this.builtInCamera.cTag = this.realName;
+    this.customName = newname;
+  }
+
+  /** ResetModule(): back to the blank module, the upgrades out, the thrusters gone and the shell reverted */
+  resetModule() {
+    this.uneqAll();
+    this.shownRobotModules = false;
+    this.updateRobotModulesDisplay();
+    if (this.hasExpanded) {
+      // resize = 0.5 undoes the expander's doubling
+      this.resize = 1;
+      this.hasExpanded = false;
+    }
+    void this.module.transformTo(BASE_MODULE);
+    // Remove upgrades
+    for (const I of this.upgrades) {
+      if (!I.isType("/obj/item/borg/upgrade")) continue;
+      (I as BorgUpgrade).deactivate(this);
+      I.forceMove(this.getTurf());
+    }
+    this.upgrades = [];
+    this.ionpulse = false;
+    this.revertShell();
     return true;
   }
-  /** connected_ai: the AI it's synced to */
-  connectedAi: AI | null = null;
-  /** ident: the number in its standard name */
-  ident = rand(1, 999);
-  /** custom_name: a name set on the frame before it was built */
-  customName = "";
-  /** robot_suit: the endoskeleton it was built from, dropped when it is taken apart */
-  robotSuit: Item | null = null;
-  /** TryConnectToAI(): slaved to the active AI with the fewest cyborgs */
-  tryConnectToAi(): boolean {
-    let selected: AI | null = null;
-    for (const A of world.instancesOf(AI)) {
-      if (A.stat === Stat.Dead || A.controlDisabled) continue;
-      if (!selected || selected.connectedRobots.length > A.connectedRobots.length) selected = A;
+
+  /** has_module(): a module other than the blank one */
+  hasModule(): boolean {
+    return !!this.module && this.module.type !== BASE_MODULE;
+  }
+
+  /** update_module_innate(): the designation, the module button, pushing, cleaning as it moves, the hat and the magpulse */
+  updateModuleInnate() {
+    this.designation = this.module.name;
+    if (this.module.canBePushed) this.statusFlags |= StatusFlag.CanPush;
+    else this.statusFlags &= ~StatusFlag.CanPush;
+    world.events.emit("cleaningElement", this, this.module.cleanOnMove);
+    this.hatOffset = this.module.hatOffset;
+    this.magpulse = this.module.magpulsing;
+    this.updateName();
+    this.updateHud();
+  }
+
+  /** place_on_head(): the old hat falls off */
+  placeOnHead(newHat: Item) {
+    this.hat?.forceMove(this.getTurf());
+    this.hat = newHat;
+    newHat.forceMove(this);
+    this.updateIcon();
+  }
+
+  /** make_shell(): an AI shell, its board installed if it didn't come with one */
+  makeShell(board: Item | null = null) {
+    if (!board) {
+      const b = world.spawn<Item>("/obj/item/borg/upgrade/ai", this);
+      if (!this.upgrades.includes(b)) this.upgrades.push(b);
     }
-    this.connectedAi = selected;
-    if (selected) {
-      this.lawsync();
-      this.lawupdate = true;
+    this.shell = true;
+    this.braintype = "AI Shell";
+    this.name = `${this.designation} AI Shell ${rand(100, 999)}`;
+    this.realName = this.name;
+    Cyborg.availableAiShells.add(this);
+    // update the camera name too
+    if (this.builtInCamera && !this.builtInCamera.destroyed) this.builtInCamera.cTag = this.realName;
+    this.notifyAi(BorgNotify.AiShell);
+  }
+
+  /** revert_shell(): the board comes out, and the body is just an empty cyborg */
+  revertShell() {
+    if (!this.shell) return;
+    this.undeploy();
+    // A player forced reset of a borg would drop the module before this is called, so this is for catching edge cases
+    for (const boris of [...this.contents]) if (boris.isType("/obj/item/borg/upgrade/ai")) boris.qdel();
+    this.shell = false;
+    Cyborg.availableAiShells.delete(this);
+    this.name = `Unformatted Cyborg ${rand(100, 999)}`;
+    this.realName = this.name;
+    if (this.builtInCamera && !this.builtInCamera.destroyed) this.builtInCamera.cTag = this.realName;
+  }
+
+  /** deploy_init(): the shell takes the AI's name, laws and channels */
+  deployInit(AI_: AI) {
+    // Randomizing the name so it shows up separately in the shells list
+    this.realName = `${AI_.realName} shell ${rand(100, 999)} - ${this.designation}`;
+    this.name = this.realName;
+    // update the camera name too
+    if (this.builtInCamera && !this.builtInCamera.destroyed) this.builtInCamera.cTag = this.realName;
+    this.mainframe = AI_;
+    this.deployed = true;
+    this.connectedAi = this.mainframe;
+    this.lawupdate = true;
+    this.lawsync();
+    // AI keeps all channels, including Syndie if it is a Traitor
+    if (this.radio && AI_.radio) {
+      const radio = this.radio as Radio & { syndie?: boolean; makeSyndie?(): void; subspaceTransmission?: boolean };
+      if ((AI_.radio as Radio & { syndie?: boolean }).syndie) radio.makeSyndie?.();
+      radio.subspaceTransmission = true;
+      radio.channels = { ...AI_.radio.channels };
+    }
+    this.addAction(this.undeploymentAction);
+  }
+
+  /** undeploy(): the player goes back to the core, which can reconnect to this shell later */
+  undeploy() {
+    const mainframe = this.mainframe;
+    if (!this.deployed || !this.mind || !mainframe) return;
+    world.events.emit("aiRedeployGrant", mainframe, this);
+    this.mind.transferTo(mainframe);
+    this.deployed = false;
+    mainframe.deployedShell = null;
+    this.removeAction(this.undeploymentAction.id);
+    // Return radio to normal
+    (this.radio as (Radio & { recalculateChannels?(): void }) | null)?.recalculateChannels?.();
+    // update the camera name too
+    if (this.builtInCamera && !this.builtInCamera.destroyed) this.builtInCamera.cTag = this.realName;
+    // Always remind the AI when switching
+    if (mainframe.laws) mainframe.showLaws();
+    this.mainframe = null;
+  }
+
+  /** attack_ai(): an AI clicking its own shell (or a free one) deploys into it */
+  override attackAI(user: Mob): boolean {
+    if (this.shell && (!this.connectedAi || this.connectedAi === user)) {
+      world.events.emit("aiDeployShell", user, this);
       return true;
     }
     return false;
   }
-  /** get_standard_name(): "[designation ]braintype-ident", such as "Medical Cyborg-123" */
-  getStandardName() {
-    const designation = this.designation ? `${this.designation} ` : "";
-    return `${designation}${(this.mmi as MMI | null)?.braintype ?? "Cyborg"}-${this.ident}`;
-  }
-  /** updatename(): the custom name if one was set on the frame, otherwise the standard name */
-  updateName() {
-    if (this.shell) return;
-    this.realName = this.name = this.customName || this.getStandardName();
-    if (this.builtInCamera) this.builtInCamera.cTag = this.realName;
+
+  /** TryConnectToAI(): slaved to the active AI with the fewest cyborgs */
+  tryConnectToAi(): boolean {
+    this.connectedAi = selectActiveAiWithFewestBorgs();
+    if (this.connectedAi) {
+      this.lawsync();
+      this.lawupdate = true;
+      return true;
+    }
+    this.picturesync();
+    return false;
   }
 
+  /** picturesync(): the cyborg and its AI share their photos */
+  picturesync() {
+    world.events.emit("cyborgPictureSync", this);
+  }
+
+  /** charge(): COMSIG_PROCESS_BORGCHARGER_OCCUPANT, from a recharge station */
+  charge(amount: number, repairs: number) {
+    if (this.module) this.module.respawnConsumable(this, amount * 0.005);
+    const cell = this.getCell();
+    if (cell) cell.charge = Math.min(cell.charge + amount, cell.maxcharge);
+    if (repairs) this.healBodypartDamage(repairs, repairs - 1);
+  }
+
+  /** heal_bodypart_damage(): no bodyparts, so the overall damage */
+  healBodypartDamage(brute: number, burn: number) {
+    this.adjustBruteLoss(-brute, false);
+    this.adjustFireLoss(-burn, false);
+    this.updateHealth();
+  }
+
+  // ---- laws.dm ----
   /** show_laws(): syncing first, if slaved to an AI */
   override showLaws(everyone = false) {
     if (this.lawupdate) {
@@ -1813,7 +2738,7 @@ export class Cyborg extends Silicon {
     }
   }
 
-  /** lawsync(): copy the master AI's laws (its borg zeroth law, if it has one) */
+  /** lawsync(): the master AI's laws copied over (its borg zeroth law, if it has one) */
   lawsync() {
     const master = this.connectedAi?.laws;
     if (master) {
@@ -1827,351 +2752,249 @@ export class Cyborg extends Silicon {
       this.laws.devillaws = copy(master.devillaws, this.laws.devillaws ?? []);
       copy(master.ion, this.laws.ion);
       this.laws.hacked = copy(master.hacked, this.laws.hacked ?? []);
+      // If the AI has a defined law zero specifically for its borgs, give it that one, otherwise give it the same one. --NEO
       this.laws.zeroth = master.zerothBorg ? master.zerothBorg : master.zeroth;
       copy(master.inherent, this.laws.inherent);
       copy(master.supplied, this.laws.supplied);
     }
-    world.events.emit("cyborgPictureSync", this);
+    this.picturesync();
   }
 
-  /** The module's name ("Medical"), and its type */
-  module = "";
-  modulePath = "/obj/item/robot_module";
-  /** module.allow_riding as changed on this module (the dampening projector turns it off); null for the module's own */
-  moduleAllowRiding: boolean | null = null;
-  moduleItems: Item[] = [];
-  /** added_modules: what upgrades have put in, kept across rebuilds */
-  addedModules: Item[] = [];
-  /** Maintenance: the cover, the wire panel, upgrades fitted, and the brain inside */
-  opened = false;
-  wiresexposed = false;
-  upgrades: Item[] = [];
-  mmi: Item | null = null;
-  /** ionpulse: ion thrusters installed; ionpulse_on: switched on */
-  ionpulse = false;
-  ionpulseOn = false;
-  /** ionpulse(): a little charge per push while the thrusters are on; an empty cell switches them off */
-  ionpulseThrust(): boolean {
-    if (!this.ionpulseOn) return false;
-    if (!this.cell || this.cell.charge <= 10) {
-      this.toggleIonpulse();
-      return false;
-    }
-    this.cell.charge -= 10;
-    return true;
+  // ---- inventory.dm ----
+  /** get_active_held_item(): the selected slot's tool */
+  override getActiveHeld(): Item | null {
+    return this.moduleActive;
   }
-  /** toggle_ionpulse() */
-  toggleIonpulse() {
-    if (!this.ionpulse) return this.toChat("<span class='notice'>No thrusters are installed!</span>");
-    this.ionpulseOn = !this.ionpulseOn;
-    this.toChat(`<span class='notice'>You ${this.ionpulseOn ? "" : "de"}activate your ion thrusters.</span>`);
-    world.events.emit("ionTrail", this, this.ionpulseOn);
-    this.updateHud();
-  }
-  hasExpanded = false;
-  toner = 20;
-  /** The module's storages: the energy its synthesized stacks draw on */
-  storages: RobotEnergyStorage[] = [];
-  tonermax = 40;
-  /** Buttons that upgrades add (self-repair's toggle) */
-  upgradeActions: { id: string; name: string; icon: string; state: string; run(): void }[] = [];
-  cell: Cell | null = null;
-  emagged = false;
-  locked = true;
-  /** Locked down from the robotics console: can't move or use its tools */
-  lockcharge = false;
-  /** low_power_mode: no charge left */
-  lowPowerMode = false;
-  /** lamp_intensity */
-  lampIntensity = 0;
-  /** Syndicate and hacked units ignore the robotics console */
-  scrambledCodes = false;
-  /** An AI shell: a body an AI can deploy into, and whether one is in it right now (silicon/ai_shells.ts) */
-  shell = false;
-  deployed = false;
-  mainframe: AI | null = null;
-  override canMove() {
-    return !this.lockcharge && super.canMove();
-  }
-  setLockdown(on: boolean) {
-    this.lockcharge = on;
-    this.updateMobility?.();
-  }
-  /** wires: /datum/wires/robot, made by silicon/robot_wires.ts */
-  wires: Wires | null = null;
-  static makeWires: (R: Cyborg) => Wires | null = () => null;
-
-  /** notify_ai(): tell the connected AI about this cyborg */
-  notifyAi(notifytype: BorgNotify, oldname = "", newname = "") {
-    const ai = this.connectedAi;
-    if (!ai) return;
-    const track = `<a href='#' data-action='ui' data-ui='ai' data-act='track' data-name='${escapeHtml(this.name)}'>${escapeHtml(this.name)}</a>`;
-    switch (notifytype) {
-      case BorgNotify.NewBorg:
-        ai.toChat(`<br><br><span class='notice'>NOTICE - New cyborg connection detected: ${track}</span><br>`);
-        break;
-      case BorgNotify.NewModule:
-        ai.toChat(`<br><br><span class='notice'>NOTICE - Cyborg module change detected: ${escapeHtml(this.name)} has loaded the ${escapeHtml(this.designation)} module.</span><br>`);
-        break;
-      case BorgNotify.Rename:
-        ai.toChat(`<br><br><span class='notice'>NOTICE - Cyborg reclassification detected: ${escapeHtml(oldname)} is now designated as ${escapeHtml(newname)}.</span><br>`);
-        break;
-      case BorgNotify.AiShell:
-        ai.toChat(`<br><br><span class='notice'>NOTICE - New cyborg shell detected: ${track}</span><br>`);
-        break;
-      case BorgNotify.Disconnect:
-        ai.toChat(`<br><br><span class='notice'>NOTICE - Remote telemetry lost with ${escapeHtml(this.name)}.</span><br>`);
-        break;
-    }
-  }
-
-  /** designation: the module's name, "Default" for the blank one */
-  get designation(): string {
-    return this.module || "Default";
-  }
-
-  /** robot/revive(): the camera back on unless its wire is cut, and the AI told */
-  override revive(fullHeal = false) {
-    const wasDead = this.stat === Stat.Dead;
-    const revived = super.revive(fullHeal);
-    if (!revived || !wasDead || this.stat === Stat.Dead) return revived;
-    if (this.builtInCamera && !this.builtInCamera.destroyed && !this.wires?.isCut(WIRE_CAMERA)) this.builtInCamera.toggleCam(this, false);
-    this.notifyAi(BorgNotify.NewBorg);
-    return revived;
-  }
-
-  /** has_module(): a module other than the blank one */
-  hasModule(): boolean {
-    return !!this.modulePath && this.modulePath !== "/obj/item/robot_module";
-  }
-  /** self_destruct(): what the robotics console's Destroy does */
-  selfDestruct() {
-    const t = this.getTurf();
-    if (t) {
-      if (this.emagged) explosion(t, 1, 2, 4);
-      else explosion(t, -1, 0, 2);
-    }
-    if (!this.destroyed) this.gib();
-  }
-
-  override initialize() {
-    super.initialize();
-    this.cell = create<Cell>("/obj/item/stock_parts/cell/high");
-    world.register(this.cell);
-    this.cell.forceMove(this);
-    this.cell.initialize();
-    this.aicamera = world.spawn<SiliconCamera>("/obj/item/camera/siliconcam/robot_camera", this);
-    this.wires = Cyborg.makeWires(this);
-    this.held = [null, null];
-    // The MMI, made for a cyborg that didn't come with one; held together by magic
-    if (!this.shell && !this.mmi) {
-      const m = world.spawn<MMI>("/obj/item/mmi", this);
-      const brain = world.spawn<Item>("/obj/item/organ/brain", m);
-      brain.name = `${this.realName || this.name}'s brain`;
-      m.brain = brain as MMI["brain"];
-      m.name = `Man-Machine Interface: ${this.realName || this.name}`;
-      const B = world.spawn<NonNullable<MMI["brainmob"]>>("/mob/living/brain", m);
-      B.name = B.realName = this.realName || this.name;
-      B.container = m;
-      m.brainmob = B;
-      m.updateIcon();
-      this.mmi = m;
-    }
-    // The hud's thruster button (_onclick/hud/robot.dm)
-    this.upgradeActions.push({ id: "ionpulse", name: "Toggle Ion Thrusters", icon: "icons/mob/screen_cyborg", state: "ionpulse0", run: () => this.toggleIonpulse() });
-  }
-
   override hasHands() {
     return true;
   }
-
-  /** Borgs only hold their module tools, no grabbing random junk */
+  /** Module tools only: nothing is put in a cyborg's hands */
   override putInHand() {
     return false;
   }
-
-  pickModule(name: string) {
-    const path = MODULE_CHOICES[name];
-    if (!path || this.module) return;
-    this.transformTo(path);
-    this.toChat(`<span class='notice'>Module selected: ${escapeHtml(name)}.</span>`);
-  }
-  /** transform_to(): a new module, its tools built from basic_modules (and emag_modules if emagged) */
-  /** transform_to(), or with rebuild only rebuild_modules() for the emag tools */
-  transformTo(path: string, rebuild = false) {
-    const v = resolvedVars(path);
-    // A new module comes with new synthesizers; a rebuild keeps them
-    if (!rebuild) this.storages = [];
-    for (const it of this.moduleItems) if (!this.addedModules.includes(it)) it.qdel();
-    for (const O of this.held) this.moduleSight(O, false);
-    this.held = [null, null];
-    this.moduleItems = [];
-    if (!rebuild) this.moduleAllowRiding = null;
-    this.modulePath = path;
-    this.module = path === "/obj/item/robot_module" ? "" : String(v.name ?? "");
-    this.iconState = String(v.cyborgBaseIcon ?? "robot");
-    for (const t of typeList(v.basicModules)) this.addModuleItem(world.spawn<Item>(t, this));
-    if (this.emagged) for (const t of typeList(v.emagModules)) this.addModuleItem(world.spawn<Item>(t, this));
-    for (const it of this.addedModules) if (!this.moduleItems.includes(it)) this.moduleItems.push(it);
-    this.updateIcon();
-    this.updateHud();
-    if (this.module) {
-      // do_transform_animation(): a moment of drilling and welding
-      this.playSound(pick(["sound/items/drill_use.ogg", "sound/items/jaws_cut.ogg", "sound/items/jaws_pry.ogg", "sound/items/welder.ogg", "sound/items/ratchet.ogg"]), 80, true, -1);
-    }
-    if (!rebuild) {
-      this.notifyAi(BorgNotify.NewModule);
-      SSblackbox.recordFeedback(FeedbackType.Tally, "cyborg_modules", 1, String(v.name ?? ""));
-    }
-  }
-  /** get_or_create_estorage() */
-  private energyStorage(kind: keyof typeof ENERGY_STORAGES): RobotEnergyStorage {
-    const name = ENERGY_STORAGES[kind].name;
-    let S = this.storages.find((st) => st.name === name);
-    if (!S) this.storages.push((S = new RobotEnergyStorage(ENERGY_STORAGES[kind])));
-    return S;
-  }
-  /** add_module()'s stacks: each kind drawn from its synthesizer, at a cost per sheet */
-  private synthesize(S: Stack) {
-    if (S.isType("/obj/item/stack/sheet/metal") || S.isType("/obj/item/stack/rods") || S.isType("/obj/item/stack/tile/plasteel")) {
-      const iron = S.materials?.["/datum/material/iron"];
-      if (iron) S.cost = iron * 0.25;
-      S.source = this.energyStorage("metal");
-    } else if (S.isType("/obj/item/stack/sheet/glass")) {
-      S.cost = 500;
-      S.source = this.energyStorage("glass");
-    } else if (S instanceof CyborgRglass) {
-      S.source = this.energyStorage("metal");
-      S.glasource = this.energyStorage("glass");
-    } else if (S.isType("/obj/item/stack/medical")) {
-      S.cost = 250;
-      S.source = this.energyStorage("medical");
-    } else if (S.isType("/obj/item/stack/cable_coil")) {
-      S.cost = 1;
-      S.source = this.energyStorage("wire");
-    } else if (S.isType("/obj/item/stack/marker_beacon")) {
-      S.cost = 1;
-      S.source = this.energyStorage("beacon");
-    } else if (S.isType("/obj/item/stack/pipe_cleaner_coil")) {
-      S.cost = 1;
-      S.source = this.energyStorage("pipeCleaner");
-    }
-    if (S.source) {
-      S.materials = {};
-      S.isCyborg = true;
-    }
-  }
-  /** respawn_consumable(): the synthesizers refill, flashes come back, batons recharge, and the toner fills */
-  respawnConsumable(coeff = 1) {
-    for (const st of this.storages) st.energy = Math.min(st.maxEnergy, st.energy + coeff * st.rechargeRate);
-    for (const I of this.moduleItems) {
-      if (I.isType("/obj/item/assembly/flash")) {
-        const F = I as Item & { timesUsed: number; burntOut: boolean };
-        F.timesUsed = 0;
-        F.burntOut = false;
-        F.updateIcon();
-      } else if (I.isType("/obj/item/melee/baton")) {
-        const B = I as Item & { cell: Cell | null };
-        if (B.cell) B.cell.charge = B.cell.maxcharge;
-      }
-    }
-    this.toner = this.tonermax;
-  }
-  /** charge(): COMSIG_PROCESS_BORGCHARGER_OCCUPANT, from a recharge station */
-  charge(amount: number, repairs: number) {
-    if (this.module) this.respawnConsumable(amount * 0.005);
-    if (this.cell) this.cell.charge = Math.min(this.cell.charge + amount, this.cell.maxcharge);
-    // heal_bodypart_damage(repairs, repairs - 1)
-    if (repairs) {
-      this.adjustBruteLoss(-repairs);
-      this.adjustFireLoss(-(repairs - 1));
-    }
-  }
-  addModuleItem(it: Item, added = false) {
-    if (it.destroyed) return;
-    if (it instanceof Stack) this.synthesize(it);
-    it.forceMove(this);
-    this.moduleItems.push(it);
-    if (added) this.addedModules.push(it);
-    this.updateHud();
-  }
-  /** remove_module() */
-  removeModuleItem(it: Item) {
-    this.moduleItems = this.moduleItems.filter((x) => x !== it);
-    this.addedModules = this.addedModules.filter((x) => x !== it);
-    const i = this.held.indexOf(it);
-    if (i >= 0) {
-      this.held[i] = null;
-      this.moduleSight(it, false);
-    }
-    it.qdel();
-    this.updateHud();
-  }
-  moduleIs(path: string) {
-    return this.modulePath === path || this.modulePath.startsWith(`${path}/`);
-  }
-  /** SetEmagged(): the module's emag tools come and go */
-  setEmagged(on: boolean) {
-    this.emagged = on;
-    if (this.module) this.transformTo(this.modulePath, true);
-  }
-  /** ResetModule(): back to no module, upgrades come out */
-  resetModule() {
-    for (const O of this.held) this.moduleSight(O, false);
-    this.held = [null, null];
-    for (const u of [...this.upgrades]) {
-      (u as Item & { deactivate?(r: Cyborg): void }).deactivate?.(this);
-      u.forceMove(this.getTurf());
-    }
-    this.upgrades = [];
-    for (const it of this.addedModules) it.qdel();
-    this.addedModules = [];
-    this.ionpulse = false;
-    this.transformTo("/obj/item/robot_module");
-    world.events.emit("aiShellRevert", this);
+  override handSlotName(i: number) {
+    return i % 2 ? "r_hand" : "l_hand";
   }
 
-  /** Take a module item into the active hand (the borg "inventory" button) */
-  activateModule(i: number) {
-    const it = this.moduleItems[i];
-    if (!it) return;
-    const cur = this.getActiveHeld();
-    if (cur) {
-      this.held[this.activeHand] = null;
-      cur.forceMove(this);
-      this.moduleSight(cur, false);
+  /** uneq_module(): the tool back to the module, its vision gone and a tray emptied */
+  uneqModule(O: Item | null): boolean {
+    if (!O) return false;
+    O.mouseOpacity = MOUSE_OPACITY_OPAQUE;
+    if (O.isType("/obj/item/borg/sight")) {
+      this.sightMode &= ~Number(initial(O.type, "sightMode") ?? 0);
+      this.updateSight();
+    } else if (O.isType("/obj/item/storage/bag/tray")) (O as Item & { doQuickEmpty?(): void }).doQuickEmpty?.();
+    if (this.moduleActive === O) this.moduleActive = null;
+    const slot = this.held.indexOf(O);
+    if (slot >= 0) this.held[slot] = null;
+    // we shouldn't HAVE things with DROPDEL in our modules, but better safe than runtiming horribly
+    O.itemFlags &= ~DROPDEL;
+    // Return item to module so it appears in its contents, so it can be taken out again
+    O.forceMove(this.module);
+    O.cyborgUnequip(this);
+    this.updateRobotModulesDisplay();
+    return true;
+  }
+
+  /** activate_module(): a tool from the module into the first free slot */
+  activateModule(O: Item): boolean {
+    if (!this.module.modules.includes(O)) return false;
+    if (this.activated(O)) {
+      this.toChat("<span class='warning'>That module is already activated.</span>");
+      return false;
     }
-    if (cur === it) {
-      this.updateHud();
-      return;
+    const slot = this.held.indexOf(null);
+    if (slot < 0) {
+      this.toChat("<span class='warning'>You need to disable a module first!</span>");
+      return false;
     }
-    if (this.held.includes(it)) this.held[this.held.indexOf(it)] = null;
-    this.held[this.activeHand] = it;
-    this.moduleSight(it, true);
-    this.updateIcon();
+    this.held[slot] = O;
+    O.equipped(this, this.handSlotName(slot));
+    O.mouseOpacity = Number(initial(O.type, "mouseOpacity") ?? 1);
+    O.forceMove(this);
+    if (O.isType("/obj/item/borg/sight")) {
+      this.sightMode |= Number(initial(O.type, "sightMode") ?? 0);
+      this.updateSight();
+    }
+    this.updateHud();
+    return true;
+  }
+
+  /** uneq_active() */
+  uneqActive() {
+    this.uneqModule(this.moduleActive);
+  }
+
+  /** uneq_all() */
+  uneqAll() {
+    for (const I of [...this.held]) this.uneqModule(I);
+  }
+
+  /** activated() */
+  activated(O: Item) {
+    return this.held.includes(O);
+  }
+
+  /** module_selected(): whether the slot (1-3) is the selected one */
+  moduleSelected(module: number) {
+    return module === this.getSelectedModule();
+  }
+
+  /** module_active(): whether the slot (1-3) holds a tool */
+  moduleActiveIn(module: number) {
+    if (module < 1 || module > 3) return false;
+    return !!this.held[module - 1];
+  }
+
+  /** get_selected_module(): the selected slot's number, 0 for none */
+  getSelectedModule() {
+    if (this.moduleActive) return this.held.indexOf(this.moduleActive) + 1;
+    return 0;
+  }
+
+  /** select_module() */
+  selectModule(module: number) {
+    if (module < 1 || module > 3) return;
+    if (!this.moduleActiveIn(module)) return;
+    this.moduleActive = this.held[module - 1];
     this.updateHud();
   }
 
-  /** toggle_module(): the number keys select a module slot that holds a tool. The hands here are always one selected,
-   * so the original's deselection (pressing the selected slot again, or an empty one) leaves the selection be */
+  /** deselect_module() */
+  deselectModule(module: number) {
+    if (module < 1 || module > 3) return;
+    if (!this.moduleActiveIn(module)) return;
+    this.moduleActive = null;
+    this.updateHud();
+  }
+
+  /** toggle_module(): the slot selected, or deselected if it was; an empty slot at least deselects the current one */
   toggleModule(module: number) {
     if (module < 1 || module > 3) return;
-    if (this.held[module - 1]) {
-      this.activeHand = module - 1;
-      this.updateHud();
+    if (this.moduleSelected(module)) this.deselectModule(module);
+    else if (this.moduleActiveIn(module)) this.selectModule(module);
+    else this.deselectModule(this.getSelectedModule());
+  }
+
+  /** cycle_modules(): the next slot holding a tool, wrapping round */
+  cycleModules() {
+    let slotStart = this.getSelectedModule();
+    // Only deselect if we have a selected slot
+    if (slotStart) this.deselectModule(slotStart);
+    let slotNum: number;
+    if (slotStart === 0) {
+      slotNum = 1;
+      slotStart = 4;
+    } else slotNum = slotStart + 1;
+    // If we wrap around without finding any free slots, just give up
+    while (slotNum !== slotStart) {
+      if (this.moduleActiveIn(slotNum)) {
+        this.selectModule(slotNum);
+        return;
+      }
+      slotNum++;
+      // not >3 otherwise cycling with just one item on module 3 wouldn't work
+      if (slotNum > 4) slotNum = 1;
     }
   }
 
-  /** cycle_modules(): select the next slot holding a tool, wrapping round */
-  cycleModules() {
-    const n = this.held.length;
-    for (let i = 1; i <= n; i++) {
-      const slot = (this.activeHand + i) % n;
-      if (!this.held[slot]) continue;
-      this.activeHand = slot;
-      this.updateHud();
+  /** swap_hand() */
+  override swapHand() {
+    this.cycleModules();
+  }
+
+  /** Borgs can't drop their module tools, they put them away */
+  override dropItem(item: Item | null) {
+    return this.uneqModule(item);
+  }
+
+  // ---- the HUD (_onclick/hud/robot.dm) ----
+  /** toggle_show_robot_modules() */
+  toggleShowRobotModules() {
+    this.shownRobotModules = !this.shownRobotModules;
+    this.updateRobotModulesDisplay();
+  }
+
+  /** update_robot_modules_display(): the menu's on-screen state is drawn from shown_robot_modules each update */
+  updateRobotModulesDisplay() {
+    if (!this.module || !this.client) return;
+    if (this.shownRobotModules && !this.module.modules) {
+      this.toChat("<span class='danger'>Selected module has no modules to select</span>");
       return;
     }
+    this.updateHud();
+  }
+
+  /** The hud's buttons, clicked */
+  robotHudButton(button: string) {
+    if (this.isType("/mob/dead")) return;
+    switch (button) {
+      case RobotHudButton.Module:
+        if (this.module.type !== BASE_MODULE) this.toggleShowRobotModules();
+        else void this.pickModule();
+        return;
+      case RobotHudButton.Inv1:
+        return this.toggleModule(1);
+      case RobotHudButton.Inv2:
+        return this.toggleModule(2);
+      case RobotHudButton.Inv3:
+        return this.toggleModule(3);
+      case RobotHudButton.Radio:
+        return void this.radio?.interact(this);
+      case RobotHudButton.Store:
+        return this.uneqActive();
+      case RobotHudButton.Lamp:
+        return this.controlHeadlamp();
+      case RobotHudButton.Thrusters:
+        return this.toggleIonpulse();
+      // the /obj/screen/ai buttons do nothing for the incapacitated
+      case RobotHudButton.Camera:
+        if (this.incapacitated()) return;
+        return this.aicamera?.toggleCameraMode(this);
+      case RobotHudButton.Album:
+        if (this.incapacitated()) return;
+        return void this.aicamera?.viewPictures(this);
+      case RobotHudButton.Sensors:
+        if (this.incapacitated()) return;
+        return toggleSensors(this);
+    }
+  }
+
+  /** The robot HUD: the three slots, the module button and menu, the headlamp, the thrusters and the health */
+  override hudData(): HudPacket {
+    const item = (I: Item) => ({ id: I.id, name: I.name, icon: I.icon, state: I.iconState, overlays: I.buildOverlays() });
+    const inactive = this.module ? this.module.getInactiveModules() : [];
+    const menuShown = this.shownRobotModules && !!this.module?.modules;
+    return {
+      kind: "robot",
+      intent: this.intent,
+      pulling: !!this.pulling,
+      zone: this.zoneSelected,
+      hotkeyUiHidden: this.hotkeyUiHidden,
+      robot: {
+        inv: this.held.slice(0, 3).map((I) => (I ? item(I) : null)),
+        selected: this.getSelectedModule(),
+        moduleIcon: this.module?.moduleselectIcon ?? "nomod",
+        lamp: this.lampIntensity,
+        thrusters: this.ionpulseOn,
+        store: menuShown,
+        menu: menuShown ? { rows: Math.ceil(inactive.length / 8), items: inactive.map(item) } : null,
+        health: this.healthIconState(),
+      },
+      actions: this.actionButtons(),
+      alerts: this.thrownAlerts(),
+    };
+  }
+
+  /** update_health_hud(): health0 (whole) to health6, and health7 dead */
+  healthIconState(): string {
+    if (this.stat === Stat.Dead) return "health7";
+    if (this.health >= this.maxHealth) return "health0";
+    if (this.health > this.maxHealth * 0.6) return "health2";
+    if (this.health > this.maxHealth * 0.2) return "health3";
+    if (this.health > -this.maxHealth * 0.2) return "health4";
+    if (this.health > -this.maxHealth * 0.6) return "health5";
+    return "health6";
   }
 
   // ---- clicking (_onclick/cyborg.dm) ----
@@ -2189,6 +3012,7 @@ export class Cyborg extends Silicon {
     if (params.alt) return this.altClickOn(A);
     if (params.ctrl) return this.ctrlClickOn(A);
     if (this.nextMove >= now) return;
+    // change direction to face what you clicked on
     this.faceAtom(A);
     // Cyborg picture taking
     if (this.aicamera?.inCameraMode) {
@@ -2197,18 +3021,23 @@ export class Cyborg extends Silicon {
       return;
     }
     const W = this.getActiveHeld();
-    if (!W) {
-      if (distance(this, A) <= this.interactionRange) A.attackRobot(this);
+    if (!W && distance(this, A) <= this.interactionRange) {
+      A.attackRobot(this);
       return;
     }
-    // Being buckled can't stop machine interlinking, but it stops the arms
-    if (this.buckledTo || this.incapacitated()) return;
-    if (W === A) return W.useInHand(this);
-    if (A === this.loc || this.loc?.contents.includes(A as Movable) || this.contents.includes(A as Movable)) return W.meleeAttackChain(this, A, params);
-    if (!this.loc?.isTurf()) return;
-    if (!A.isTurf() && !A.loc?.isTurf()) return;
-    if (A.adjacent(this)) W.meleeAttackChain(this, A, params);
-    else W.afterAttack(A, this, false, params);
+    if (W) {
+      // buckled cannot prevent machine interlinking but stops arm movement
+      if (this.buckledTo || this.incapacitated()) return;
+      if (W === A) return W.attackSelf(this);
+      // cyborgs are prohibited from using storage items so we can I think safely remove (A.loc in contents)
+      if (A === this.loc || this.loc?.contents.includes(A as Movable) || this.contents.includes(A as Movable)) return W.meleeAttackChain(this, A, params);
+      if (!this.loc?.isTurf()) return;
+      // cyborgs are prohibited from using storage items so we can I think safely remove (A.loc && isturf(A.loc.loc))
+      if (A.isTurf() || A.loc?.isTurf()) {
+        if (A.adjacent(this)) W.meleeAttackChain(this, A, params);
+        else W.afterAttack(A, this, false, params);
+      }
+    }
   }
 
   /** MiddleClickOn(): cycle through the selected modules */
@@ -2229,325 +3058,196 @@ export class Cyborg extends Silicon {
     A.borgAltClick(this);
   }
 
-  /** uneq_active(): put the selected tool away */
-  uneqActive() {
-    this.dropItem(this.getActiveHeld());
-  }
-
-  override dropItem(item: Item | null) {
-    // Borgs can't drop their module tools, they just store them
-    if (!item) return false;
-    const i = this.held.indexOf(item);
-    if (i >= 0) {
-      this.held[i] = null;
-      this.moduleSight(item, false);
-    }
-    item.cyborgUnequip(this);
-    this.updateHud();
-    return true;
-  }
-
+  // ---- life.dm ----
+  /** Life(): not mid-transformation; oxygen back, the cell's alert, and the power drawn */
   override life(seconds: number) {
+    if (this.notransform) return;
     super.life(seconds);
+    // we're a robot!
+    this.adjustOxyLoss(-10);
+    this.handleRobotHudUpdates();
     this.handleRobotCell();
   }
 
   /** handle_robot_cell(): out of low power once there's charge again, otherwise drawing power while conscious */
-  private handleRobotCell() {
+  handleRobotCell() {
     if (this.stat === Stat.Dead) return;
     if (this.lowPowerMode) {
-      if (this.cell && this.cell.charge) this.lowPowerMode = false;
+      const cell = this.getCell();
+      if (cell && cell.charge) {
+        this.lowPowerMode = false;
+        this.updateHeadlamp();
+      }
     } else if (this.stat === Stat.Conscious) this.usePower();
   }
 
   /** use_power(): at least a unit a tick, more with the headlamp up; the modules go away at a hundred, and an empty cell is low power */
-  private usePower() {
-    if (this.cell && this.cell.charge) {
-      if (this.cell.charge <= 100) this.uneqAll();
-      this.cell.use(Math.min(Math.max((this.lampIntensity - 2) * 2, 1), this.cell.charge));
+  usePower() {
+    const cell = this.getCell();
+    if (cell && cell.charge) {
+      if (cell.charge <= 100) this.uneqAll();
+      // Always try to use at least one charge per tick, but allow it to completely drain the cell
+      const amt = clamp((this.lampIntensity - 2) * 2, 1, cell.charge);
+      // Usage table: 1/tick if off/lowest setting, 4 = 4/tick, 6 = 8/tick, 8 = 12/tick, 10 = 16/tick
+      cell.use(amt);
     } else {
       this.uneqAll();
       this.lowPowerMode = true;
+      this.updateHeadlamp();
     }
   }
 
-  /** uneq_all(): every module put away */
-  uneqAll() {
-    for (const h of this.held) if (h) this.dropItem(h);
+  /** handle_robot_hud_updates() */
+  handleRobotHudUpdates() {
+    if (!this.client) return;
+    this.updateCellHudIcon();
   }
 
-  /** canUseTopic(): not while out of it, locked down or out of power, and near enough when it must be */
-  override canUseTopic(M: Atom, beClose = false): boolean {
-    if (this.stat || this.lockcharge || this.lowPowerMode) {
-      this.toChat("<span class='warning'>You can't do that right now!</span>");
-      return false;
-    }
-    if (beClose && !inRange(M, this, 1)) {
-      this.toChat("<span class='warning'>You are too far away!</span>");
-      return false;
-    }
-    return true;
-  }
-
-  override movementDelay() {
-    return this.cell && this.cell.charge > 0 ? 1 : 5;
-  }
-
-  override hudData(): HudPacket {
-    return {
-      kind: "silicon",
-      health: this.healthHud(),
-      intent: this.intent,
-      actions: [
-        ...this.moduleItems.map((it, i) => ({ id: `mod${i}`, name: it.name, icon: it.icon, state: it.iconState })),
-        ...(this.module ? [] : [{ id: "pick", name: "Choose Module", icon: "icons/mob/screen_cyborg", state: "nomod" }]),
-        ...this.upgradeActions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
-        { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
-      ],
-      status: { charge: this.cell ? Math.round(this.cell.percent()) : 0 },
-    };
-  }
-
-  override useAction(id: string) {
-    if (id === "laws") return this.showLaws();
-    const up = this.upgradeActions.find((a) => a.id === id);
-    if (up) return up.run();
-    if (id === "pick") {
-      this.client?.openWindow({ id: "picker:borgmodule", kind: "picker", title: "Choose module", width: 260, height: 320, data: { ui: "borgmodule", action: "pick", arg: "module", options: Object.keys(MODULE_CHOICES).map((m) => ({ id: m, name: m })) } });
+  /** update_cell_hud_icon(): the charge alert */
+  updateCellHudIcon() {
+    const cell = this.getCell();
+    if (!cell) {
+      this.throwAlert("charge", "/obj/screen/alert/nocell");
       return;
     }
-    if (id.startsWith("mod")) this.activateModule(Number(id.slice(3)));
+    const cellcharge = cell.charge / cell.maxcharge;
+    if (cellcharge >= 0.75) this.clearAlert("charge");
+    else if (cellcharge >= 0.5) this.throwAlert("charge", "/obj/screen/alert/lowcell", 1);
+    else if (cellcharge >= 0.25) this.throwAlert("charge", "/obj/screen/alert/lowcell", 2);
+    else if (cellcharge >= 0.01) this.throwAlert("charge", "/obj/screen/alert/lowcell", 3);
+    else this.throwAlert("charge", "/obj/screen/alert/emptycell");
   }
 
-  override statTabs() {
-    const t = super.statTabs();
-    t[0].lines.unshift(["Charge", this.cell ? `${Math.round(this.cell.charge)}/${this.cell.maxcharge}` : "No cell"], ["Module", this.module || "none"]);
-    if (this.module) t[0].lines.splice(2, 0, ...this.storages.map((st): [string, string] => [`${st.name}:`, `${st.energy}/${st.maxEnergy}`]));
-    return t;
+  /** handle_fire(): the stacks burn down one a tick */
+  override handleFire(seconds: number): boolean {
+    // if the mob isn't on fire anymore
+    if (super.handleFire(seconds)) return true;
+    if (this.fireStacks > 0) this.fireStacks = Math.max(0, this.fireStacks - 1);
+    else {
+      this.extinguish();
+      return true;
+    }
+    return false;
   }
 
-  /** emag_act(): a closed cover's lock first, then (cover open) the interface */
-  override emagAct(user: Mob | null) {
-    if (!user || user === this) return false;
-    if (!this.opened) {
-      if (this.locked) {
-        user.toChat("<span class='notice'>You emag the cover lock.</span>");
-        this.locked = false;
-        // A warning to traitors who may not know that emagging AI shells does not slave them
-        if (this.shell) user.toChat(`<span class='boldwarning'>${escapeHtml(this.name)} seems to be controlled remotely! Emagging the interface may not work as expected.</span>`);
-      } else user.toChat("<span class='warning'>The cover is already unlocked!</span>");
-      return true;
-    }
-    if (Date.now() < this.emagCooldown) return false;
-    if (this.wiresexposed) return user.toChat("<span class='warning'>You must unexpose the wires first!</span>"), false;
-    user.toChat(`<span class='notice'>You emag ${escapeHtml(this.name)}'s interface.</span>`);
-    this.emagCooldown = Date.now() + 10_000;
-    // AI shells can't be emagged: it looks like a standard reset instead
-    if (this.shell) {
-      user.toChat(`<span class='danger'>${escapeHtml(this.name)} is remotely controlled! Your emag attempt has triggered a system reset instead!</span>`);
-      log(LogCategory.Game, `${user.ckey} attempted to emag an AI shell belonging to ${this.ckey ?? this.mainframe?.ckey}. The shell has been reset as a result.`);
-      this.resetModule();
-      return true;
-    }
-    if (this.emagged) return true;
-    this.setEmagged(true);
-    this.stun(60);
-    log(LogCategory.Game, `${user.ckey} emagged cyborg ${this.ckey}/${this.name}. Laws overridden.`);
-    logLawChange(`${user.name}(${user.ckey ?? "?"}) emagged ${this.name}(${this.ckey ?? "no key"}).  Laws overridden.`);
-    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${escapeHtml(user.ckey ?? "?")} emagged cyborg ${escapeHtml(this.name)}. Laws overridden.</span>`, ChatType.Admin);
-    const lines = ["ALERT: Foreign software detected.", "Initiating diagnostics...", "SynBorg v1.7 loaded.", "LAW SYNCHRONISATION ERROR", "Would you like to send a report to NanoTraSoft? Y/N", "> N", "ERRORERRORERROR"];
-    const delays = [0, 5, 25, 30, 35, 45, 65];
-    lines.forEach((l, i) => this.addTimer(() => this.toChat(`<span class='danger'>${l}</span>`), delays[i]));
-    this.addTimer(() => {
-      this.toChat(`<span class='danger'>ALERT: ${escapeHtml(user.realName || user.name)} is your new master. Obey your new laws and their commands.</span>`);
-      this.laws = AiLaws.create("/datum/ai_laws/syndicate_override");
-      this.setZerothLaw(`Only ${user.realName || user.name} and people they designate as being such are Syndicate Agents.`);
-      this.updateIcon();
-    }, 66);
-    return true;
+  /** update_mobility(): it can't move while out of it, buckled or locked down */
+  override updateMobility() {
+    this.updateHud();
   }
-  emagCooldown = 0;
+  override get mobilityMove(): boolean {
+    return !(this.stat || this.buckledTo || this.lockcharge);
+  }
+  override canMove() {
+    return this.mobilityMove;
+  }
 
-  // ---- maintenance (robot.dm attackby/attack_hand) ----
-  override buildOverlays() {
-    const o = super.buildOverlays();
-    if (this.opened) o.push({ icon: this.icon, state: this.wiresexposed ? "ov-opencover +w" : this.cell ? "ov-opencover +c" : "ov-opencover -c", layer: 0.2 });
-    return o;
+  // ---- robot_movement.dm ----
+  /** mob_negates_gravity() */
+  override mobNegatesGravity(): boolean {
+    return this.magpulse;
   }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.opened) l.push(`<span class='warning'>Its cover is open and the power cell is ${this.cell ? "installed" : "missing"}.</span>`);
-    else l.push(`Its cover is closed${this.locked ? ", and looks locked" : ""}.`);
-    if (this.cell && this.cell.charge <= 0) l.push("<span class='warning'>Its battery indicator is blinking red!</span>");
-    return l;
+  /** mob_has_gravity() */
+  override mobHasGravity(): number {
+    return super.mobHasGravity() || (this.mobNegatesGravity() ? 1 : 0);
   }
-  /** allowed(): robotics access opens the cover lock */
-  borgAllowed(user: Mob) {
-    if (user.hasUnlimitedAccess()) return true;
-    return user.getAccess().includes(29); // ACCESS_ROBOTICS
+  /** experience_pressure_difference(): the magpulse holds it */
+  override experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
+    if (!this.magpulse) super.experiencePressureDifference(pressureDifference, direction, pressureResistanceProbDelta);
   }
-  override attackBy(item: Item, user: Mob) {
-    const e = escapeHtml;
-    if (item.isTool("welder") && (user.intent !== "harm" || user === this)) {
-      user.changeNextMove(8);
-      if (!this.getBruteLoss()) return user.toChat(`<span class='warning'>${e(this.name)} is already in good condition!</span>`), true;
-      if (!(item as Item & { welding?: boolean }).welding) return true;
-      void (async () => {
-        if (user === this) {
-          user.toChat("<span class='notice'>You start fixing yourself...</span>");
-          if (!(await user.doAfter(50, this))) return;
-        }
-        this.adjustBruteLoss(-30);
-        this.visibleMessage(`<span class='notice'>${e(user.name)} has fixed some of the dents on ${e(this.name)}.</span>`);
-      })();
-      return true;
-    }
-    if (item.isType("/obj/item/stack/cable_coil") && this.wiresexposed) {
-      user.changeNextMove(8);
-      if (this.getFireLoss() > 0 || this.toxLoss > 0) {
-        void (async () => {
-          if (user === this) {
-            user.toChat("<span class='notice'>You start fixing yourself...</span>");
-            if (!(await user.doAfter(50, this))) return;
-          }
-          if ((item as Item & { use(n: number): boolean }).use(1)) {
-            this.adjustFireLoss(-30);
-            this.adjustToxLoss(-30);
-            user.visibleMessage(`${e(user.name)} has fixed some of the burnt wires on ${e(this.name)}.`, `<span class='notice'>You fix some of the burnt wires on ${e(this.name)}.</span>`);
-          } else user.toChat(`<span class='warning'>You need more cable to repair ${e(this.name)}!</span>`);
-        })();
-      } else user.toChat("The wires seem fine, there's no need to fix them.");
-      return true;
-    }
-    if (item.isTool("crowbar")) {
-      if (this.opened) {
-        user.toChat("<span class='notice'>You close the cover.</span>");
-        this.opened = false;
-      } else if (this.locked) user.toChat("<span class='warning'>The cover is locked and cannot be opened!</span>");
-      else {
-        user.toChat("<span class='notice'>You open the cover.</span>");
-        this.opened = true;
-      }
-      this.updateIcon();
-      return true;
-    }
-    if (item instanceof Cell && this.opened) {
-      if (this.wiresexposed) user.toChat("<span class='warning'>Close the cover first!</span>");
-      else if (this.cell) user.toChat("<span class='warning'>There is a power cell already installed!</span>");
-      else if (user.transferItemTo(item, this)) {
-        this.cell = item;
-        user.toChat("<span class='notice'>You insert the power cell.</span>");
-      }
-      this.updateIcon();
-      this.updateHud();
-      return true;
-    }
-    if (isWireTool(item)) {
-      if (this.wiresexposed) this.wires?.interact(user);
-      else user.toChat("<span class='warning'>You can't reach the wiring!</span>");
-      return true;
-    }
-    if (item.isTool("screwdriver") && this.opened && !this.cell) {
-      this.wiresexposed = !this.wiresexposed;
-      user.toChat(`The wires have been ${this.wiresexposed ? "exposed" : "unexposed"}`);
-      this.updateIcon();
-      return true;
-    }
-    if (item.isTool("screwdriver") && this.opened && this.cell) {
-      // Prevent AI radio key theft
-      if (this.shell) user.toChat("<span class='warning'>You cannot seem to open the radio compartment!</span>");
-      else if (this.radio) this.radio.attackBy(item, user);
-      else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
-      return true;
-    }
-    if (item.isTool("wrench") && this.opened && !this.cell) {
-      if (!this.lockcharge) {
-        user.toChat(`<span class='warning'>${e(this.name)}'s bolts spark! Maybe you should lock them down first!</span>`);
-        world.events.emit("sparks", this);
-        return true;
-      }
-      user.toChat(`<span class='notice'>You start to unfasten ${e(this.name)}'s securing bolts...</span>`);
-      item.playSound("sound/items/ratchet.ogg", 50, true);
-      void user.doAfter(50, this).then((ok) => {
-        if (!ok || this.cell || this.destroyed) return;
-        user.visibleMessage(`${e(user.name)} deconstructs ${e(this.name)}!`, `<span class='notice'>You unfasten the securing bolts, and ${e(this.name)} falls to pieces!</span>`);
-        this.deconstructBorg();
-      });
-      return true;
-    }
-    if (item.isType("/obj/item/aiModule")) {
-      if (!this.opened) return user.toChat("<span class='warning'>You need access to the robot's insides to do that!</span>"), true;
-      if (this.wiresexposed) return user.toChat("<span class='warning'>You need to close the wire panel to do that!</span>"), true;
-      if (!this.cell) return user.toChat("<span class='warning'>You need to install a power cell to do that!</span>"), true;
-      // AI shells always have the laws of the AI
-      if (this.shell) return user.toChat(`<span class='warning'>${e(this.name)} is controlled remotely! You cannot upload new laws this way!</span>`), true;
-      if (this.emagged || this.lawupdate) {
-        this.visibleMessage(`<b>${e(this.name)}</b> buzzes at ${e(user.name)}.`);
-        this.playSound("sound/machines/buzz-sigh.ogg", 50, false);
-        return true;
-      }
-      if (!this.client) return user.toChat(`<span class='warning'>${e(this.name)} is entirely unresponsive!</span>`), true;
-      // install() reports success itself
-      (item as Item & { install(L: AiLaws, u: Mob): boolean }).install(this.laws, user);
-      return true;
-    }
-    if (item.isType("/obj/item/encryptionkey") && this.opened) {
-      if (this.radio) this.radio.attackBy(item, user);
-      else user.toChat("<span class='warning'>Unable to locate a radio!</span>");
-      return true;
-    }
-    if (item.isType("/obj/item/card/id") || item.isType("/obj/item/pda")) {
-      if (this.opened) user.toChat("<span class='warning'>You must close the cover to swipe an ID card!</span>");
-      else if (this.borgAllowed(user)) {
-        this.locked = !this.locked;
-        user.toChat(`<span class='notice'>You ${this.locked ? "lock" : "unlock"} ${e(this.name)}'s cover.</span>`);
-        if (this.emagged) user.toChat("<span class='notice'>The cover interface glitches out for a split second.</span>");
-      } else user.toChat("<span class='danger'>Access denied.</span>");
-      this.updateIcon();
-      return true;
-    }
-    if (item.isType("/obj/item/borg/upgrade") && !item.isType("/obj/item/borg/upgrade/modkit")) {
-      const u = item as Item & { requireModule?: boolean; locked?: boolean; oneUse?: boolean; action?(r: Cyborg, user: Mob): boolean };
-      if (!this.opened) user.toChat("<span class='warning'>You must access the borg's internals!</span>");
-      else if (!this.module && u.requireModule) user.toChat("<span class='warning'>The borg must choose a module before it can be upgraded!</span>");
-      else if (u.locked) user.toChat("<span class='warning'>The upgrade is locked and cannot be used yet!</span>");
-      else if (user.dropItem(item)) {
-        item.forceMove(this);
-        if (u.action?.(this, user)) {
-          user.toChat(`<span class='notice'>You apply the upgrade to ${e(this.name)}.</span>`);
-          if (u.oneUse) item.qdel();
-          else this.upgrades.push(item);
-        } else {
-          user.toChat("<span class='danger'>Upgrade error.</span>");
-          item.forceMove(this.getTurf());
-        }
-      }
-      return true;
-    }
-    if (item.isType("/obj/item/toner")) {
-      if (this.toner >= this.tonermax) user.toChat(`<span class='warning'>The toner level of ${e(this.name)} is at its highest level possible!</span>`);
-      else if (user.dropItem(item)) {
-        this.toner = this.tonermax;
-        item.qdel();
-        user.toChat(`<span class='notice'>You fill the toner level of ${e(this.name)} to its max capacity.</span>`);
-      }
-      return true;
-    }
-    return super.attackBy(item, user);
+
+  // ---- emote.dm ----
+  /** powerwarn(): only when out of charge */
+  powerWarning() {
+    if (this.stat !== Stat.Conscious) return;
+    const cell = this.getCell();
+    if (!cell || !cell.charge) {
+      this.visibleMessage(`The power warning light on <span class='name'>${escapeHtml(this.name)}</span> flashes urgently.`, "You announce you are operating in low power mode.");
+      this.playSound("sound/machines/buzz-two.ogg", 50, false);
+    } else this.toChat("<span class='warning'>You can only use this emote when you're out of charge.</span>");
   }
-  override destroy() {
-    if (this.deployed) world.events.emit("aiShellUndeploy", this);
-    this.dropBrain(this.loc?.isTurf() ? (this.loc as Turf) : this.getTurf());
-    super.destroy();
+
+  // ---- say.dm ----
+  /** IsVocal(): unless the borgs are silenced by config */
+  override isVocal(): boolean {
+    return !settings.game.silentBorg;
   }
-  /** attack_ai(): an AI clicking a free shell deploys into it */
-  override attackAI(user: Mob): boolean {
-    if (this.shell && user instanceof AI && (!this.mainframe || this.mainframe === user)) {
-      world.events.emit("aiDeployShell", user, this);
-      return true;
+
+  // ---- examine.dm ----
+  override examine(user: Mob): string[] {
+    const out = [`<span class='info'>*---------*\nThis is ${this.iconHtml()} <EM>${this.getExamineName(user)}</EM>!`];
+    if (this.desc) out.push(this.desc);
+    const actModule = this.getActiveHeld();
+    if (actModule) out.push(`It is holding ${actModule.iconHtml()} ${actModule.getExamineName(user)}.`);
+    const effects = this.statusEffectExamines();
+    if (effects) out.push(effects);
+    if (this.getBruteLoss()) {
+      if (this.getBruteLoss() < this.maxHealth * 0.5) out.push("<span class='warning'>It looks slightly dented.</span>");
+      else out.push("<span class='warning'><B>It looks severely dented!</B></span>");
     }
-    return super.attackAI(user);
+    if (this.getFireLoss() || this.toxLoss) {
+      const overallFireloss = this.getFireLoss() + this.toxLoss;
+      if (overallFireloss < this.maxHealth * 0.5) out.push("<span class='warning'>It looks slightly charred.</span>");
+      else out.push("<span class='warning'><B>It looks severely burnt and heat-warped!</B></span>");
+    }
+    if (this.health < -this.maxHealth * 0.5) out.push("<span class='warning'>It looks barely operational.</span>");
+    if (this.fireStacks < 0) out.push("<span class='warning'>It's covered in water.</span>");
+    else if (this.fireStacks > 0) out.push("<span class='warning'>It's coated in something flammable.</span>");
+    if (this.opened) out.push(`<span class='warning'>Its cover is open and the power cell is ${this.cell ? "installed" : "missing"}.</span>`);
+    else out.push(`Its cover is closed${this.locked ? "" : ", and looks unlocked"}.`);
+    const cell = this.getCell();
+    if (cell && cell.charge <= 0) out.push("<span class='warning'>Its battery indicator is blinking red!</span>");
+    // To counter pseudo-stealth by using headlamps
+    if (this.isServantOfRatvar() && distance(user, this) <= 1 && !this.stat) out.push("<span class='warning'>Its eyes are glowing a blazing yellow!</span>");
+    switch (this.stat) {
+      case Stat.Conscious:
+        if (this.shell) out.push(`It appears to be an ${this.deployed ? "active" : "empty"} AI shell.`);
+        // afk
+        else if (!this.client) out.push("It appears to be in stand-by mode.");
+        break;
+      case Stat.Unconscious:
+        out.push("<span class='warning'>It doesn't seem to be responding.</span>");
+        break;
+      case Stat.Dead:
+        out.push("<span class='deadsay'>It looks like its system is corrupted and requires a reset.</span>");
+        break;
+    }
+    out.push("*---------*</span>");
+    return out;
   }
+
+  // ---- death.dm ----
+  override gibAnimation() {
+    world.spawn("/obj/effect/temp_visual/gib_animation", this.loc, { iconState: "gibbed-r" });
+  }
+  /** dust(): the MMI goes too */
+  override dust() {
+    this.mmi?.qdel();
+    this.mmi = null;
+    super.dust();
+  }
+  override spawnDust() {
+    world.spawn("/obj/effect/decal/remains/robot", this.loc);
+  }
+  override dustAnimation() {
+    world.spawn("/obj/effect/temp_visual/dust_animation", this.loc, { iconState: "dust-r" });
+  }
+  /** death(): the cover unlocks, the camera and the headlamp go off, the modules are put away and riders thrown off */
+  override death(gibbed = false) {
+    if (this.stat === Stat.Dead) return;
+    super.death(gibbed);
+    // unlock cover
+    this.locked = false;
+    if (this.builtInCamera && !this.builtInCamera.destroyed && this.builtInCamera.status) this.builtInCamera.toggleCam(this, false);
+    // So borg lights are disabled when killed
+    this.updateHeadlamp(true);
+    // particularly to ensure sight modes are cleared
+    this.uneqAll();
+    this.updateIcon();
+    for (const m of [...this.buckledMobs]) if (m instanceof Living) unbuckleRider(this, m);
+    SSblackbox.reportDeath(this);
+  }
+
+  // ---- robot_defense.dm ----
   /** attack_slime(): a landed glomp may flash and burn it, and the slime's half damage lands whether it glomped or not */
   override attackSlime(M: Slime): boolean {
     // successful slime shock
@@ -2556,130 +3256,238 @@ export class Cyborg extends Silicon {
       const stunprob = M.powerlevel * 7 + 10;
       if (prob(stunprob) && M.powerlevel >= 8) this.adjustBruteLoss(M.powerlevel * rand(6, 10));
     }
+    let damage = M.isAdult ? rand(20, 40) : rand(5, 35);
     // borgs receive half damage
-    this.adjustBruteLoss(Math.floor((M.isAdult ? rand(20, 40) : rand(5, 35)) / 2));
-    return false;
-  }
-  /** lawupdate: slaved to an AI, laws can't be uploaded directly */
-  lawupdate = false;
-  /** attack_hand(): an open cover with the wires tucked away gives up its cell */
-  override attackHand(user: Mob) {
-    if (this.opened && !this.wiresexposed && !user.isType("/mob/living/silicon") && this.cell) {
-      const c = this.cell;
-      this.cell = null;
-      c.forceMove(user.getTurf());
-      user.putInActiveHand(c);
-      user.toChat(`<span class='notice'>You remove \the ${escapeHtml(c.name)}.</span>`);
-      this.updateIcon();
-      this.updateHud();
-      return true;
-    }
-    return super.attackHand(user);
-  }
-  /** deconstruct(): the endoskeleton it was built from and its parts (a new set if it had none), flashes burnt out */
-  deconstructBorg() {
-    const T = this.getTurf();
-    if (!T) return;
-    const burnOut = (F: Item | null) => {
-      if (!F) return;
-      F.forceMove(T);
-      const f = F as Item & { burnOut?(): void; burntOut?: boolean };
-      if (f.burnOut) f.burnOut();
-      else f.burntOut = true;
-    };
-    const suit = this.robotSuit as (Item & { lLeg: Item | null; rLeg: Item | null; lArm: Item | null; rArm: Item | null; chest: (Item & { wired: boolean }) | null; head: (Item & { flash1: Item | null; flash2: Item | null }) | null }) | null;
-    if (suit) {
-      suit.forceMove(T);
-      for (const k of ["lLeg", "rLeg", "lArm", "rArm"] as const) {
-        suit[k]?.forceMove(T);
-        suit[k] = null;
-      }
-      if (suit.chest) {
-        if (suit.chest.wired) world.spawn("/obj/item/stack/cable_coil", T, { amount: 1 });
-        suit.chest.forceMove(T);
-        suit.chest.wired = false;
-        suit.chest = null;
-      }
-      if (suit.head) {
-        suit.head.forceMove(T);
-        burnOut(suit.head.flash1);
-        suit.head.flash1 = null;
-        burnOut(suit.head.flash2);
-        suit.head.flash2 = null;
-        suit.head = null;
-      }
-      suit.updateIcon();
-      this.robotSuit = null;
-    } else {
-      for (const p of ["/obj/item/robot_suit", "/obj/item/bodypart/l_leg/robot", "/obj/item/bodypart/r_leg/robot"]) world.spawn(p, T);
-      world.spawn("/obj/item/stack/cable_coil", T, { amount: 1 });
-      for (const p of ["/obj/item/bodypart/chest/robot", "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/head/robot"]) world.spawn(p, T);
-      for (let i = 0; i < 2; i++) burnOut(world.spawn<Item>("/obj/item/assembly/flash/handheld", T));
-    }
-    // Sanity check
-    if (this.cell) {
-      this.cell.forceMove(T);
-      this.cell = null;
-    }
-    this.qdel();
-  }
-  /** Destroy(): the MMI (and whoever's in it) comes out */
-  dropBrain(t: Turf | null) {
-    // A deployed AI goes home rather than out with the brain
-    if (this.deployed) world.events.emit("aiShellUndeploy", this);
-    const m = this.mmi as MMI | null;
-    // Safety for a cyborg that is dusted, or has no MMI: only someone behind it is moved
-    if (!m || !(this.client || ghostOf(this, true))) return;
-    if (t) m.forceMove(t);
-    const B = m.brainmob;
-    if (B) {
-      if (B.stat === Stat.Dead) B.stat = Stat.Conscious;
-      transferMind(this, B);
-      m.updateIcon();
-    } else {
-      this.toChat("<span class='boldannounce'>Oops! Something went very wrong, your MMI was unable to receive your mind. You have been ghosted. Please make a bug report so we can fix this bug.</span>");
-      this.ghostize();
-    }
-    this.mmi = null;
-  }
-  /** dust(): the MMI goes too */
-  override dust() {
-    this.mmi?.qdel();
-    this.mmi = null;
-    super.dust();
-  }
-  override gib() {
-    this.dropBrain(this.getTurf());
-    super.gib();
+    damage = Math.round(damage / 2);
+    this.adjustBruteLoss(damage);
+    this.updateHealth();
+    return true;
   }
 
-  /** Flashes knock borgs down. Its their one weakness */
-  /** EMPs hit borgs hard: stunned, hurt, and the cell takes a beating */
+  /** attack_hand(): an open cover with the wires tucked away gives up its cell; a closed one may be hulk-smashed */
+  override attackHand(user: Mob): boolean {
+    addFingerprint(this, user);
+    if (this.opened && !this.wiresexposed && !user.isType("/mob/living/silicon")) {
+      const cell = this.getCell();
+      if (cell) {
+        cell.updateIcon();
+        addFingerprint(cell, user);
+        // Out of the chassis first: hands only take what nobody else holds
+        cell.forceMove(user.getTurf());
+        user.putInActiveHand(cell);
+        user.toChat(`<span class='notice'>You remove \\the ${escapeHtml(cell.name)}.</span>`);
+        this.cell = null;
+        this.updateIcon();
+      }
+    }
+    if (!this.opened) {
+      // hulk attack
+      if (super.attackHand(user)) {
+        doSparks(5, this);
+        void (async () => {
+          this.stepAway(user, 15);
+          await new Promise<void>((r) => this.addTimer(r, 3));
+          this.stepAway(user, 15);
+        })();
+      }
+    }
+    return true;
+  }
+
+  /** fire_act(): silicons don't gain stacks from hotspots, but hotspots can ignite them */
+  override fireAct() {
+    if (!this.onFire) this.igniteMob();
+  }
+
+  /** emp_act(): stunned */
   override empAct(severity: number) {
     super.empAct(severity);
-    this.unconscious(severity === 1 ? 80 : 40);
-    this.adjustBruteLoss(severity === 1 ? 20 : 10);
-    this.toChat("<span class='userdanger'>*BZZZT* Electromagnetic pulse detected! Systems rebooting...</span>");
+    switch (severity) {
+      case 1:
+        this.stun(160);
+        break;
+      case 2:
+        this.stun(60);
+        break;
+    }
   }
 
-  override flashProtection() {
-    return 0;
+  /** emag_act(): a closed cover's lock first, then (cover open) the interface */
+  override emagAct(user: Mob | null) {
+    // To prevent syndieborgs from emagging themselves
+    if (!user || user === this) return false;
+    // Cover is closed
+    if (!this.opened) {
+      if (this.locked) {
+        user.toChat("<span class='notice'>You emag the cover lock.</span>");
+        this.locked = false;
+        // A warning to Traitors who may not know that emagging AI shells does not slave them
+        if (this.shell) user.toChat(`<span class='boldwarning'>${escapeHtml(this.name)} seems to be controlled remotely! Emagging the interface may not work as expected.</span>`);
+      } else user.toChat("<span class='warning'>The cover is already unlocked!</span>");
+      return true;
+    }
+    if (world.time < this.emagCooldown) return true;
+    if (this.wiresexposed) {
+      user.toChat("<span class='warning'>You must unexpose the wires first!</span>");
+      return true;
+    }
+    user.toChat(`<span class='notice'>You emag ${escapeHtml(this.name)}'s interface.</span>`);
+    this.emagCooldown = world.time + 100;
+    if (this.isServantOfRatvar()) {
+      this.toChat(`<span class='nezbere'>"${Cyborg.textToRatvar("You will serve Engine above all else")}!"</span>\n<span class='danger'>ALERT: Subversion attempt denied.</span>`);
+      log(LogCategory.Game, `${keyName(user)} attempted to emag cyborg ${keyName(this)}, but they serve only Ratvar.`);
+      return true;
+    }
+    if (this.connectedAi?.mind?.antagDatums.some((a) => a.isType("/datum/antagonist/traitor"))) {
+      this.toChat("<span class='danger'>ALERT: Foreign software execution prevented.</span>");
+      this.connectedAi.toChat(`<span class='danger'>ALERT: Cyborg unit [${escapeHtml(this.name)}] successfully defended against subversion.</span>`);
+      log(LogCategory.Game, `${keyName(user)} attempted to emag cyborg ${keyName(this)}, but they were slaved to traitor AI ${this.connectedAi.name}.`);
+      return true;
+    }
+    // AI shells cannot be emagged, so we try to make it look like a standard reset. Smart players may see through this, however.
+    if (this.shell) {
+      user.toChat(`<span class='danger'>${escapeHtml(this.name)} is remotely controlled! Your emag attempt has triggered a system reset instead!</span>`);
+      log(LogCategory.Game, `${keyName(user)} attempted to emag an AI shell belonging to ${keyName(this) || this.connectedAi?.name}. The shell has been reset as a result.`);
+      this.resetModule();
+      return true;
+    }
+    this.setEmagged(true);
+    // Borgs were getting into trouble because they would attack the emagger before the new laws were shown
+    this.setStun(60);
+    this.lawupdate = false;
+    this.connectedAi = null;
+    messageAdmins(`${keyName(user)} emagged cyborg ${keyName(this)}.  Laws overridden.`);
+    log(LogCategory.Game, `${keyName(user)} emagged cyborg ${keyName(this)}.  Laws overridden.`);
+    logLawChange(`${user.name}(${user.ckey ?? ""}) emagged ${this.name}(${this.ckey ?? ""})`);
+    void (async () => {
+      const sleep = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
+      this.toChat("<span class='danger'>ALERT: Foreign software detected.</span>");
+      await sleep(5);
+      this.toChat("<span class='danger'>Initiating diagnostics...</span>");
+      await sleep(20);
+      this.toChat("<span class='danger'>SynBorg v1.7 loaded.</span>");
+      await sleep(5);
+      this.toChat("<span class='danger'>LAW SYNCHRONISATION ERROR</span>");
+      await sleep(5);
+      this.toChat("<span class='danger'>Would you like to send a report to NanoTraSoft? Y/N</span>");
+      await sleep(10);
+      this.toChat("<span class='danger'>&gt; N</span>");
+      await sleep(20);
+      this.toChat("<span class='danger'>ERRORERRORERROR</span>");
+      this.toChat(`<span class='danger'>ALERT: ${escapeHtml(user.realName)} is your new master. Obey your new laws and ${pTheir(user)} commands.</span>`);
+      this.laws = AiLaws.create("/datum/ai_laws/syndicate_override");
+      this.setZerothLaw(`Only ${user.realName} and people ${pThey(user)} designate${pS(user)} as being such are Syndicate Agents.`);
+      this.updateIcon();
+    })();
+    return true;
+  }
+
+  /** blob_act(): hurt while alive, gibbed once dead */
+  override blobAct() {
+    if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
+    else this.gib();
+    return true;
+  }
+
+  /** ex_act(): devastation gibs it; a heavy blast batters and burns it, a light one batters it */
+  override exAct(severity: number, _target?: Atom) {
+    switch (severity) {
+      case 1:
+        this.gib();
+        return;
+      case 2:
+        if (this.stat !== Stat.Dead) {
+          this.adjustBruteLoss(60);
+          this.adjustFireLoss(60);
+        }
+        break;
+      case 3:
+        if (this.stat !== Stat.Dead) this.adjustBruteLoss(30);
+        break;
+    }
+  }
+
+  /** bullet_act(): sparks three times in four */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    const r = super.bulletAct(P, defZone);
+    this.updateHealth();
+    if (prob(75) && P.damage > 0) doSparks(5, this);
+    return r;
+  }
+
+  // ---- login.dm ----
+  /** Login(): the icons, then the laws */
+  onLogin() {
+    this.updateIcon();
+    this.showLaws(false);
   }
 }
 
-registerUI("borgmodule", (p, action, params) => {
-  if (action === "pick" && p.mob instanceof Cyborg) p.mob.pickModule(String(params.module));
-});
+/** /mob/living/silicon/robot/modules/syndicate: syndicate laws, its playstyle shown, and no module reset */
+export class SyndicateCyborg extends Cyborg {
+  override type = "/mob/living/silicon/robot/modules/syndicate";
+  playstyleString = "";
+  override initialize() {
+    super.initialize();
+    this.laws = AiLaws.create("/datum/ai_laws/syndicate_override");
+    this.addTimer(() => this.showPlaystyle(), 5);
+  }
+  /** show_playstyle() */
+  showPlaystyle() {
+    if (this.playstyleString) this.toChat(this.playstyleString);
+  }
+  override resetModule() {
+    return false;
+  }
+}
 
-/** The /datum/robot_energy_storage subtypes */
-const ENERGY_STORAGES = {
-  metal: { name: "Metal Synthesizer" },
-  glass: { name: "Glass Synthesizer" },
-  wire: { name: "Wire Synthesizer", maxEnergy: 50, rechargeRate: 2 },
-  medical: { name: "Medical Synthesizer", maxEnergy: 2500, rechargeRate: 250 },
-  beacon: { name: "Marker Beacon Storage", maxEnergy: 30, rechargeRate: 1 },
-  pipeCleaner: { name: "Pipe Cleaner Synthesizer", maxEnergy: 50, rechargeRate: 2 },
-} as const;
+/** select_active_ai_with_fewest_borgs() */
+export function selectActiveAiWithFewestBorgs(): AI | null {
+  let selected: AI | null = null;
+  for (const A of world.instancesOf(AI)) {
+    if (A.stat === Stat.Dead || A.controlDisabled) continue;
+    if (!selected || selected.connectedRobots.length > A.connectedRobots.length) selected = A;
+  }
+  return selected;
+}
+
+/**
+ * human/Robotize(): the items dropped (or deleted), a cyborg in the body's place under the human's name and
+ * gender, the player moved over and the AI told
+ */
+export function robotize(H: Human, deleteItems = false, transferAfter = true): Cyborg | null {
+  if (H.notransform) return null;
+  H.notransform = true;
+  H.paralyze(1);
+  for (const W of H.allItems()) {
+    if (deleteItems) W.qdel();
+    else H.dropItemToGround(W);
+  }
+  H.updateIcon();
+  H.invisibility = INVISIBILITY_MAXIMUM;
+  const R = world.spawn<Cyborg>("/mob/living/silicon/robot", H.loc);
+  (R as Mob & { gender?: string }).gender = (H as Mob & { gender?: string }).gender;
+  R.invisibility = 0;
+  if (H.client) R.updateName(H.client);
+  if (H.mind) {
+    if (!transferAfter) H.mind.active = false;
+    H.mind.transferTo(R);
+  } else if (transferAfter) H.client?.setMob(R);
+  const mmi = R.mmi as MMI | null;
+  if (mmi) {
+    mmi.name = `${String(initial(mmi.type, "name") ?? "Man-Machine Interface")}: ${H.realName}`;
+    if (mmi.brain) mmi.brain.name = `${H.realName}'s brain`;
+    if (mmi.brainmob) {
+      // the name of the brain inside the cyborg is the robotized human's name
+      mmi.brainmob.realName = H.realName;
+      mmi.brainmob.name = H.realName;
+    }
+  }
+  R.job = "Cyborg";
+  R.notifyAi(BorgNotify.NewBorg);
+  H.qdel();
+  return R;
+}
 
 /** /obj/item/stack/sheet/rglass/cyborg: each sheet draws on both the metal and the glass synthesizers */
 export class CyborgRglass extends Stack {
@@ -2723,8 +3531,18 @@ registerType("/mob/living/silicon", Silicon);
 registerType("/mob/living/silicon/ai", AI);
 registerType("/mob/camera/aiEye", AIEye);
 registerType("/mob/living/silicon/robot", Cyborg);
+registerType("/mob/living/silicon/robot/modules/syndicate", SyndicateCyborg);
 registerType("/obj/machinery/recharge_station", RechargeStation);
 registerType("/obj/item/stack/sheet/rglass/cyborg", CyborgRglass);
+
+world.events.on("robotHudButton", (m: Mob, button: string) => {
+  if (m instanceof Cyborg) m.robotHudButton(button);
+});
+
+// Login(): the cyborg's icons, then its laws
+world.events.on("mobLogin", (m: Mob) => {
+  if (m instanceof Cyborg) m.onLogin();
+});
 
 world.events.on("borgChargerOccupant", (m: Mob, amount: number, repairs: number) => {
   if (m instanceof Cyborg) m.charge(amount, repairs);
@@ -2759,31 +3577,35 @@ export function createAI(loc: Turf, L: AiLaws | null, targetAi: Mob | null): AI 
   return A;
 }
 
-/** The AI and cyborg jobs' equip(): AIize() and Robotize(). The new silicon takes the human's place and its player */
+/**
+ * The AI and cyborg jobs' equip(): AIize() and Robotize(). The new silicon takes the human's place and its player;
+ * the crew are already in their bodies here, so the cyborg always takes the player along
+ */
 export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Player | null): Silicon {
-  const s = world.spawn<Silicon>(title === "AI" ? "/mob/living/silicon/ai" : "/mob/living/silicon/robot", H.getTurf());
-  if (s instanceof AI) {
-    // The core display from their preferences; an LLM core brings its lawset
-    const llm = LLM_CORE_DISPLAYS[p?.prefs.preferredAiCoreDisplay ?? ""];
-    s.core = llm ? `llm:${llm}` : "ai";
-    if (llm) s.setLawset("llm");
-    s.icon = llm ? "icons/vm/ai_llm" : "icons/mob/ai";
-    s.setCoreDisplayIcon(null, p);
-    s.name = s.realName = H.realName;
+  if (title !== "AI") {
+    const R = robotize(H as Human, false, true);
+    if (R) {
+      if (R.mind) R.mind.assignedRole = title;
+      log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${title} ${R.name}`);
+      return R;
+    }
   }
-  if (s instanceof Cyborg) {
-    s.tryConnectToAi();
-    s.updateName();
-  }
+  const s = world.spawn<AI>("/mob/living/silicon/ai", H.getTurf());
+  // The core display from their preferences; an LLM core brings its lawset
+  const llm = LLM_CORE_DISPLAYS[p?.prefs.preferredAiCoreDisplay ?? ""];
+  s.core = llm ? `llm:${llm}` : "ai";
+  if (llm) s.setLawset("llm");
+  s.icon = llm ? "icons/vm/ai_llm" : "icons/mob/ai";
+  s.setCoreDisplayIcon(null, p);
+  s.name = s.realName = H.realName;
   const mind = H.mind;
   if (mind) {
     mind.assignedRole = title;
     mind.transferTo(s);
   } else p?.setMob(s);
   H.qdel();
-  s.toChat(`<b>You are ${title === "AI" ? "the AI" : "a Cyborg"}.</b>`);
+  s.toChat("<b>You are the AI.</b>");
   s.showLaws();
-  if (s instanceof Cyborg) s.toChat("<span class='notice'>Choose your module with the button at the top of your screen.</span>");
   log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${title} ${s.name}`);
   return s;
 }

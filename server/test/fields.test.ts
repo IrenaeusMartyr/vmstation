@@ -33,12 +33,12 @@ test("fields", async () => {
   // The peacekeeper's dampener: projectiles coming in are halved and slowed, and restored on the way out
   const borg = world.spawn<any>("/mob/living/silicon/robot", at(15, 15));
   borg.toChat = () => {};
-  borg.pickModule("Peacekeeper");
-  const projector = borg.moduleItems.find((i: any) => i.isType("/obj/item/borg/projectile_dampen"));
+  await borg.module.transformTo("/obj/item/robot_module/peacekeeper");
+  const projector = borg.module.modules.find((i: any) => i.isType("/obj/item/borg/projectile_dampen"));
   assert.ok(projector, "the peacekeeper has a projector");
   projector.attackSelf(borg);
   assert.ok(projector.active && projector.dampeningField, "on");
-  assert.equal(borg.moduleAllowRiding, false, "no riding while it's on");
+  assert.equal(borg.module.allowRiding, false, "no riding while it's on");
   const edge = projector.dampeningField.edgeTurfs.get(at(18, 15));
   assert.equal(edge.iconState, "projectile_dampen_east", "the edge shows");
   const P = world.spawn<any>("/obj/item/projectile/beam/laser", at(19, 15));
@@ -60,7 +60,7 @@ test("fields", async () => {
   assert.equal(isTurfInField(at(15, 15), projector.dampeningField), FieldPart.None);
   projector.cycleDelay = 0;
   projector.attackSelf(borg);
-  assert.ok(!projector.active && borg.moduleAllowRiding === true, "off again");
+  assert.ok(!projector.active && borg.module.allowRiding === true, "off again");
 
   // The high gravity anomaly: a field of forced gravity
   const { gravityLevel } = await import("../src/game/power/gravity");

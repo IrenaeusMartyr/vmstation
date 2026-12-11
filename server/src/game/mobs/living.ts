@@ -26,7 +26,7 @@ import { registerType } from "../../engine/registry";
 import { initial, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { capitalize, getLine, pick, prob, pTheir, pThem, rand, stationTimeTimestamp, theName } from "../util";
+import { capitalize, getLine, pick, prob, pTheir, pThem, pThey, pAre, rand, stationTimeTimestamp, theName } from "../util";
 import { closeUIFor } from "../ui";
 import { Trait, TraitSet } from "../../engine/traits";
 import { Fullscreen } from "../../engine/fullscreen";
@@ -535,6 +535,19 @@ export class Living extends Mob {
   /** get_leg_ignore(): whether legs don't matter for standing and moving */
   getLegIgnore() {
     return false;
+  }
+
+  /** status_effect_examines(): each status effect's examine text, SUBJECTPRONOUN made the right pronoun */
+  statusEffectExamines(pronounReplacement = pThey(this, true)): string | null {
+    const texts: string[] = [];
+    world.events.emit("statusEffectExamineTexts", this, texts);
+    const dat: string[] = [];
+    for (const t of texts) {
+      // To make sure something become "They are" or "She is", not "They are" and "She are"
+      const newText = t.replaceAll("SUBJECTPRONOUN", pronounReplacement).replaceAll(`${pronounReplacement} is`, `${pronounReplacement} ${pAre(this)}`);
+      dat.push(`${newText}\n`);
+    }
+    return dat.length ? dat.join("") : null;
   }
 
   /** Works out if we're lying down etc and updates the sprite */

@@ -3565,19 +3565,6 @@ export class Human extends Carbon {
     return out;
   }
 
-  /** status_effect_examines(): each status effect's examine text, SUBJECTPRONOUN made the right pronoun */
-  statusEffectExamines(pronounReplacement = pThey(this, true)): string | null {
-    const texts: string[] = [];
-    world.events.emit("statusEffectExamineTexts", this, texts);
-    const dat: string[] = [];
-    for (const t of texts) {
-      // To make sure something become "They are" or "She is", not "They are" and "She are"
-      const newText = t.replaceAll("SUBJECTPRONOUN", pronounReplacement).replaceAll(`${pronounReplacement} is`, `${pronounReplacement} ${pAre(this)}`);
-      dat.push(`${newText}\n`);
-    }
-    return dat.length ? dat.join("") : null;
-  }
-
   /** common_trait_examine() */
   commonTraitExamine(): string | null {
     if (this.hasTrait(Trait.Dissected)) return "<span class='notice'>This body has been dissected and analyzed. It is no longer worth experimenting on.</span><br>";
