@@ -7,8 +7,9 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { registerUI } from "../ui";
-import { world } from "../../engine/world";
+import { prompts } from "../input";
+import { initial } from "../../engine/typetree";
+import { Living } from "../mobs/living";
 import { addFingerprint } from "../forensics";
 import { Carbon } from "../mobs/human";
 import { getDNA, hasDNA, DNA_MUTATION_BLOCKS } from "./dna";
@@ -46,41 +47,57 @@ export class SequenceScanner extends Item {
     // The subject's own index, as the original keeps the list itself
     this.buffer = getDNA(c).mutationIndex;
     user.toChat(`<span class='notice'>Subject ${e(c.name)}'s DNA sequence has been saved to buffer.</span>`);
-    for (const id of this.buffer.keys()) user.toChat(`<span class='notice'>${e(this.displayName(id))}</span>`);
+    for (const A of this.buffer.keys()) user.toChat(`<span class='notice'>${e(this.getDisplayName(A))}</span>`);
   }
   /** get_display_name() */
-  displayName(id: string) {
-    const HM = getInitializedMutation(id);
+  getDisplayName(mutation: string): string {
+    const HM = getInitializedMutation(mutation);
     if (!HM) return "ERROR";
-    return this.discovered.has(id) ? `${HM.name} (${HM.alias})` : HM.alias;
+    if (this.discovered.has(mutation)) return `${HM.name} (${HM.alias})`;
+    return HM.alias;
   }
+
   override attackSelf(user: Mob) {
-    if (!this.buffer?.size || !this.ready) return;
-    const options = [...this.buffer.keys()].map((id) => ({ id, name: this.displayName(id) }));
-    user.client?.openWindow({ id: `picker:seqscan${this.id}`, kind: "picker", title: "Analyze Potential", width: 300, height: 360, data: { ui: "seqscan", action: "pick", arg: "choice", extra: { scanner: this.id }, options } });
+    void this.displaySequence(user);
   }
-  /** display_sequence(): the chosen gene, in blocks of eight */
-  showSequence(user: Mob, id: string) {
-    if (!this.ready || !this.buffer || !(user.holds(this) || user.adjacent(this))) return;
-    const seq = this.buffer.get(id);
-    if (seq) {
-      const parts: string[] = [];
-      for (let i = 0; i < seq.length; i += DNA_MUTATION_BLOCKS) parts.push(seq.slice(i, i + DNA_MUTATION_BLOCKS));
-      user.toChat(`<span class='boldnotice'>${e(parts.join("-"))}</span><br>`);
+
+  /** display_sequence(): the chosen gene, in blocks */
+  async displaySequence(user: Mob) {
+    if (!this.buffer?.size || !this.ready) return;
+    const options = [...this.buffer.keys()].map((A) => this.getDisplayName(A));
+    const answer = await prompts.choose(user, "Sequence Analyzer", options);
+    if (!answer || !this.ready || !(user instanceof Living) || !user.canUseTopic(this, true, false, true)) return;
+    let sequence: string | undefined;
+    // this physically hurts but i dont know what anything else short of an assoc list
+    for (const A of this.buffer.keys()) {
+      if (this.getDisplayName(A) === answer) {
+        sequence = this.buffer.get(A);
+        break;
+      }
+    }
+    if (sequence) {
+      let display = "";
+      for (let i = 0; i <= sequence.length / DNA_MUTATION_BLOCKS - 1; i++) {
+        if (i) display += "-";
+        display += sequence.slice(i * DNA_MUTATION_BLOCKS, DNA_MUTATION_BLOCKS * (1 + i));
+      }
+      user.toChat(`<span class='boldnotice'>${e(display)}</span><br>`);
     }
     this.ready = false;
-    this.iconState = "gene_recharging";
+    this.iconState = `${this.iconState}_recharging`;
     this.changed();
-    this.addTimer(() => {
-      this.iconState = "gene";
-      this.ready = true;
-      this.changed();
-    }, this.cooldown);
+    // TIMER_UNIQUE
+    if (!this.rechargeTimer) this.rechargeTimer = this.addTimer(() => this.recharge(), this.cooldown);
+  }
+  private rechargeTimer: unknown = null;
+
+  /** recharge() */
+  recharge() {
+    this.rechargeTimer = null;
+    this.iconState = String(initial(this.type, "iconState") ?? "gene");
+    this.ready = true;
+    this.changed();
   }
 }
-registerUI("seqscan", (p, _action, params) => {
-  const s = world.get(Number(params.scanner));
-  if (p.mob && s instanceof SequenceScanner) s.showSequence(p.mob, String(params.choice));
-});
 
 registerType("/obj/item/sequence_scanner", SequenceScanner);

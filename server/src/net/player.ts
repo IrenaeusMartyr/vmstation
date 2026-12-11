@@ -1,5 +1,6 @@
 // a Player is one connected person. What byond called a /client.
 // It owns the "what has this person seen" bookkeeping so we only send them what changed.
+import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
 import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
@@ -601,7 +602,9 @@ export class Player {
       const seeInvis = mob.viewSeeInvisible();
       // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
       const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;
-      const trayed = (a: Atom) => !!tray && a.invisibility === 101 && (a as Atom & { level?: number }).level === 1 && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
+      // orange(distance, viewer): level 1 objs hidden at INVISIBILITY_MAXIMUM or TRAIT_T_RAY_VISIBLE, the viewer aside
+      const trayed = (a: Atom) =>
+        !!tray && a !== mob && (a as Atom & { level?: number }).level === 1 && (a.invisibility === 101 || !!(a as Atom & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.TRayVisible)) && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
       const ghostly = <T extends { invisible?: boolean; alpha?: number }>(snap: T): T => ({ ...snap, invisible: false, alpha: 128 });
       // Some things look different to different people (ghosts of others, by preference)
       // Anything that gets this far is visible to this viewer (see_invisible already let it through), so it's never

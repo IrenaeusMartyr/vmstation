@@ -1,7 +1,7 @@
 // t-ray scanners (see the pipes and cables under the floor) and mining scanners (ping the rock for ore).
 // Ported from devices/scanners.dm and mining/equipment/mineral_scanner.dm
 import { world } from "../../engine/world";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -10,10 +10,12 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Mineral } from "../turfs/turfs";
 
-/** Whoever is carrying this (in hand, on belt, in pocket) */
-function carrier(i: Item): Mob | null {
-  const l = i.loc as (Mob & { isMob?: () => boolean }) | null;
-  return l && typeof l.isMob === "function" && l.isMob() ? l : null;
+/** t_ray_scan(): the hidden underfloor objects within `distance` (and anything T_RAY_VISIBLE) flicked to the viewer,
+ *  half see-through, for `flickTime` deciseconds */
+export function tRayScan(viewer: Mob, flickTime = 8, distance = 3) {
+  if (!viewer.client) return;
+  viewer.trayUntil = Date.now() + flickTime * 100;
+  viewer.trayRange = distance;
 }
 
 export class TRayScanner extends Item {
@@ -38,11 +40,8 @@ export class TRayScanner extends Item {
     this.scan();
   }
   scan() {
-    const m = carrier(this);
-    if (!m) return;
-    // The original flicked images for 8 ds every 1s fire. We just keep the window open a bit past the next fire
-    m.trayUntil = Date.now() + 1500;
-    m.trayRange = 3;
+    // t_ray_scan(loc): only when worn or held directly, never from inside a bag
+    if (this.loc instanceof Mob) tRayScan(this.loc);
   }
 }
 

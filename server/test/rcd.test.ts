@@ -135,6 +135,7 @@ test("rcd and scanners", async () => {
   h.putInHand(tray, 1 - h.activeHand);
   tray.attackSelf(h);
   assert.equal(tray.iconState, "t-ray1");
+  h.client = new Proxy({} as any, { get: () => () => undefined });
   tray.process();
   assert.ok(h.trayUntil > Date.now());
 

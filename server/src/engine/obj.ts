@@ -9,6 +9,7 @@ import { turnAround } from "@vmstation/shared";
 import type { Mecha } from "../game/mecha/mecha";
 import { dirTo, type Overlay } from "@vmstation/shared";
 import { initial } from "./typetree";
+import type { Trait } from "./traits";
 import { STAGE_FIVE } from "./singularity_stage";
 import { world } from "./world";
 import { CLICK_CD_MELEE, Intent } from "./mob";
@@ -94,6 +95,26 @@ const SINGULARITY_PULL_IGNORED = [
 ];
 
 export class Obj extends Movable {
+  /** ADD_TRAIT()/REMOVE_TRAIT() on an object: each trait with the sources that gave it */
+  private objTraits: Map<Trait, Set<string>> | null = null;
+  /** ADD_TRAIT(src, trait, source) */
+  addTrait(trait: Trait, source: string) {
+    this.objTraits ??= new Map();
+    let sources = this.objTraits.get(trait);
+    if (!sources) this.objTraits.set(trait, (sources = new Set()));
+    sources.add(source);
+  }
+  /** REMOVE_TRAIT(src, trait, source) */
+  removeTrait(trait: Trait, source: string) {
+    const sources = this.objTraits?.get(trait);
+    if (!sources) return;
+    sources.delete(source);
+    if (!sources.size) this.objTraits!.delete(trait);
+  }
+  /** HAS_TRAIT(src, trait) */
+  hasTrait(trait: Trait): boolean {
+    return !!this.objTraits?.has(trait);
+  }
   override type = "/obj";
 
   /** singularity_pull(): loose objs slide toward it, and from STAGE_FIVE anchored ones too */

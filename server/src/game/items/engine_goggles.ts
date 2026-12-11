@@ -2,6 +2,7 @@
 // meson (structures through walls, the dark mostly visible), t-ray (cables and pipes under the floor around you)
 // and radiation (contamination strengths floating over things). The atmos techs' optical t-ray scanner only
 // does t-ray, the shuttle region scanner shows a shuttle's tiles
+import { tRayScan } from "./scanners";
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -63,9 +64,7 @@ export class EngineGoggles extends Clothing {
     const h = this.loc;
     if (!(h instanceof Human) || h.slots.glasses !== this || !h.client) return undefined;
     if (this.mode === "t-ray") {
-      // t_ray_scan(user, 8, range)
-      h.trayUntil = Date.now() + 2500;
-      h.trayRange = this.range;
+      tRayScan(h, 8, this.range);
     } else if (this.mode === "radiation") this.showRads(h);
     return undefined;
   }
