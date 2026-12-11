@@ -30,7 +30,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 export interface GrownLike extends Item {
   seed: Seed | null;
   reagents: Reagents;
-  trash?: string | null;
+  trash?: string | Item | null;
   squash(target: Atom): void;
 }
 

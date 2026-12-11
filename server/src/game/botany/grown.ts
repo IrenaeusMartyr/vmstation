@@ -5,6 +5,7 @@
 // Produce placed on a map (or spawned by an admin) gets its seed type's default stats at potency 50.
 import type { ThrownThing } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
+import { isSubtype } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -56,8 +57,6 @@ export class Grown extends Snack implements GrownLike {
   plantname = "";
   bitesizeMod = 0;
   splatType: string | null = "/obj/effect/decal/cleanable/food/plant_smudge";
-  driedType: unknown = -1;
-  fillingColor: string | null = null;
   dryGrind = false;
   canDistill = true;
   distillReagent: unknown = null;
@@ -138,31 +137,23 @@ export class Grown extends Snack implements GrownLike {
     for (const A of [...T.contents]) if (A !== this) this.reagents.reaction(A, 1);
     this.qdel();
   }
-  /** On_Consume(): the trait genes get a say on every bite */
-  override onConsume(eater: Carbon) {
-    for (const T of traitsOf(this.seed)) T.onConsume(this, eater);
+  /** On_Consume(): the trait genes get a say on every bite, given whoever did the feeding (usr) */
+  override onConsume(eater: Living | null, user: Mob | null = null) {
+    if (user instanceof Carbon && this.seed) for (const T of traitsOf(this.seed)) T.onConsume(this, user);
+    super.onConsume(eater, user);
   }
   /** generate_trash(): grown trash (peels, shells) keeps the seed */
-  generateTrash(where: Atom | null): Item | null {
-    const t = pathOf(this.trash);
-    if (!t || !typeExists(t)) return null;
-    this.trash = null;
-    if (t.startsWith("/obj/item/grown")) return world.spawn<Item>(t, where, { seedSource: this.seed });
-    return world.spawn<Item>(t, where);
-  }
-  override finishEating(eater: Carbon, user: Mob) {
-    if (this.trash) {
-      const holder = this.holder;
-      const trash = this.generateTrash(eater.getTurf());
-      this.qdel();
-      if (holder && trash) holder.putInHands(trash);
-      return;
+  override generateTrash(location: Atom | null): Item | null {
+    if (typeof this.trash === "string" && isSubtype(this.trash, "/obj/item/grown")) {
+      const made = world.spawn<Item>(this.trash, location, { seedSource: this.seed });
+      this.trash = null;
+      return made;
     }
-    this.qdel();
+    return super.generateTrash(location);
   }
   /** grind_requirements() */
   override grindRequirements(user: Mob | null) {
-    if (this.dryGrind && !(this as Item & { dry?: boolean }).dry) {
+    if (this.dryGrind && !this.dry) {
       user?.toChat(`<span class='warning'>${e(this.name)} needs to be dry before it can be ground up!</span>`);
       return false;
     }

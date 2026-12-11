@@ -73,7 +73,7 @@ test("kitchen carts", async () => {
   assert.equal(donut.loc, at(2), "dispensed");
   cart.reagents.add("/datum/reagent/consumable/orangejuice", 30);
   cart.uiAct(u, "mix", { path: "/datum/reagent/consumable/orangejuice" });
-  assert.equal(cart.mixer.amount("/datum/reagent/consumable/orangejuice"), 10, "into the mixer");
+  assert.equal(cart.mixer.reagents.amount("/datum/reagent/consumable/orangejuice"), 10, "into the mixer");
   cart.uiAct(u, "pour", { path: "/datum/reagent/consumable/orangejuice" });
   const poured = at(2).contents.find((c: any) => c.isType("/obj/item/reagent_containers/food/drinks/drinkingglass"));
   assert.ok(poured && poured.reagents.amount("/datum/reagent/consumable/orangejuice") === 10, "a glass of juice");

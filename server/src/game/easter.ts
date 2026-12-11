@@ -4,7 +4,10 @@
 import { stationName } from "./station_name";
 import { randomReagentId } from "./reagents/holder";
 import { world } from "../engine/world";
-import { escapeHtml as e } from "../engine/atom";
+import { escapeHtml as e, ColourPriority, type Atom } from "../engine/atom";
+import type { Item } from "../engine/item";
+import type { ThrownThing } from "../engine/movable";
+import { ReagentMethod } from "./reagents/reagent";
 import type { Mob } from "../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../engine/registry";
@@ -49,13 +52,46 @@ export class Egg extends Snack {
       this.containsPrize = true;
       const colour = pick(["blue", "green", "mime", "orange", "purple", "rainbow", "red", "yellow"]);
       this.iconState = `egg-${colour}`;
-      (this as Snack & { itemColor?: string }).itemColor = colour;
+      this.itemColor = colour;
     }
     // snacks_egg.dm egg/gland: what an abductor gland lays, full of something random
     if (this.isType("/obj/item/reagent_containers/food/snacks/egg/gland")) {
       this.reagents?.add(randomReagentId(), 15);
-      this.color = this.reagents?.mixColor() ?? this.color;
+      this.addAtomColour(this.reagents.mixColor(), ColourPriority.Fixed);
     }
+  }
+  itemColor: string | null = null;
+  /** throw_impact(): it smashes unless it was caught */
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
+    const caught = super.throwImpact(hitAtom, TT);
+    if (!caught) {
+      world.spawn("/obj/effect/decal/cleanable/food/egg_smudge", hitAtom.getTurf());
+      this.reagents.reaction(hitAtom, ReagentMethod.Touch);
+      this.qdel();
+    }
+    return caught;
+  }
+  /** attackby(): a crayon colours it, a clown stamp decorates it */
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean {
+    if (W.isType("/obj/item/toy/crayon")) {
+      const clr = (W as Item & { itemColor?: string | null }).itemColor ?? "";
+      if (!["blue", "green", "mime", "orange", "purple", "rainbow", "red", "yellow"].includes(clr)) {
+        user.toChat(`<span class='notice'>${e(this.name)} refuses to take on this colour!</span>`);
+        return false;
+      }
+      user.toChat(`<span class='notice'>You colour ${e(this.name)} with ${e(W.name)}.</span>`);
+      this.iconState = `egg-${clr}`;
+      this.itemColor = clr;
+      return false;
+    }
+    if (W.isType("/obj/item/stamp/clown")) {
+      const clowntype = pick(["grock", "grimaldi", "rainbow", "chaos", "joker", "sexy", "standard", "bobble", "krusty", "bozo", "pennywise", "ronald", "jacobs", "kelly", "popov", "cluwne"]);
+      this.iconState = `egg-clown-${clowntype}`;
+      this.desc = "An egg that has been decorated with the grotesque, robustable likeness of a clown's face. ";
+      user.toChat(`<span class='notice'>You stamp ${e(this.name)} with ${e(W.name)}, creating an artistic and not remotely horrifying likeness of clown makeup.</span>`);
+      return false;
+    }
+    return super.attackBy(W, user, params);
   }
   /** amount_grown (farm_animals.dm): how far a fertile egg on the floor is from hatching */
   amountGrown = 0;

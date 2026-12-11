@@ -1,7 +1,7 @@
 // Loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
 // frame index = state.offset + frame * dirs + dirIndex, same layout byond uses
 import Phaser from "phaser";
-import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon } from "@vmstation/shared";
+import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon, parseBlendedIcon } from "@vmstation/shared";
 
 export interface StateDef {
   offset: number;
@@ -44,6 +44,12 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
   const masked = parseMaskedIcon(icon);
   if (masked) {
     const job = loadMaskedIcon(icon, masked);
+    pending.set(icon, job);
+    return job;
+  }
+  const blended = parseBlendedIcon(icon);
+  if (blended) {
+    const job = loadBlendedIcon(icon, blended);
     pending.set(icon, job);
     return job;
   }
@@ -110,6 +116,45 @@ async function loadMaskedIcon(key: string, m: { icon: string; state: string; mas
     const meta: DmiMeta = { width: mm.width, height: mm.height, columns: dirs, states: { [m.state]: { offset: 0, dirs, frames: 1 } } };
     images.set(key, canvas);
     if (scene && !scene.textures.exists(key)) scene.textures.addSpriteSheet(key, canvas as unknown as HTMLImageElement, { frameWidth: mm.width, frameHeight: mm.height });
+    metas.set(key, meta);
+    return meta;
+  } finally {
+    pending.delete(key);
+  }
+}
+
+/**
+ * A blended icon (shared blendedIcon()): the base's first frame, the other overlaid with its lower left corner at
+ * (x, y) counted from 1, then every pixel of the swap colour cleared
+ */
+async function loadBlendedIcon(key: string, b: { icon: string; state: string; overIcon: string; overState: string; x: number; y: number; swapColor: string }): Promise<DmiMeta | null> {
+  try {
+    const [bm, om] = await Promise.all([loadIcon(b.icon), loadIcon(b.overIcon)]);
+    const bdef = bm?.states[b.state];
+    const odef = om?.states[b.overState];
+    if (!bm || !om || !bdef || !odef) {
+      metas.set(key, null);
+      return null;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = bm.width;
+    canvas.height = bm.height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    const bi = frameIndex(bdef, SOUTH, 0);
+    const oi = frameIndex(odef, SOUTH, 0);
+    ctx.drawImage(images.get(b.icon)!, (bi % bm.columns) * bm.width, Math.floor(bi / bm.columns) * bm.height, bm.width, bm.height, 0, 0, bm.width, bm.height);
+    // BYOND counts y up from the bottom
+    ctx.drawImage(images.get(b.overIcon)!, (oi % om.columns) * om.width, Math.floor(oi / om.columns) * om.height, om.width, om.height, b.x - 1, -(b.y - 1), om.width, om.height);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const hex = b.swapColor.replace("#", "");
+    const [r, g, bl] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (let i = 0; i < data.data.length; i += 4) {
+      if (data.data[i] === r && data.data[i + 1] === g && data.data[i + 2] === bl && data.data[i + 3] === 255) data.data[i + 3] = 0;
+    }
+    ctx.putImageData(data, 0, 0);
+    const meta: DmiMeta = { width: bm.width, height: bm.height, columns: 1, states: { [b.state]: { offset: 0, dirs: 1, frames: 1 } } };
+    images.set(key, canvas);
+    if (scene && !scene.textures.exists(key)) scene.textures.addSpriteSheet(key, canvas as unknown as HTMLImageElement, { frameWidth: bm.width, frameHeight: bm.height });
     metas.set(key, meta);
     return meta;
   } finally {

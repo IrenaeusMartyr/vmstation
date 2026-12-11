@@ -16,6 +16,10 @@ import { BODY_ZONE_CHEST, ranZone, takeOverallDamage } from "./bodyparts";
 import { Living, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving } from "./living";
 import { CARDINALS, dirTo } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
+import { gameOptions } from "../gamemodes/game_options";
+
+/** SSmobs.cubemonkeys: the monkeys monkey cubes have made */
+export const CUBEMONKEYS = new Set<Monkey>();
 import { UNACIDABLE } from "../../engine/obj";
 import type { Slime } from "./slime";
 
@@ -165,11 +169,28 @@ export class Monkey extends Carbon {
   /** MONKEY_DISPOSE: the bin a downed enemy is going into */
   bodyDisposal: Atom | null = null;
   disposingBody = false;
+  /** Initialize(mapload, cubespawned, spawner): made by a monkey cube, and whose fingerprints were last on it */
+  cubespawned = false;
+  spawner: Mob | null = null;
   override initialize() {
     super.initialize();
     this.realName = this.name;
     // create_internal_organs() (medical/organs.ts)
     world.events.emit("monkeyCreated", this);
+    if (this.cubespawned) {
+      const cap = gameOptions.monkeycap;
+      if (CUBEMONKEYS.size > cap) {
+        this.spawner?.toChat(`<span class='warning'>Bluespace harmonics prevent the spawning of more than ${cap} monkeys on the station at one time!</span>`);
+        // INITIALIZE_HINT_QDEL
+        this.qdel();
+        return;
+      }
+      CUBEMONKEYS.add(this);
+    }
+  }
+  override destroy() {
+    CUBEMONKEYS.delete(this);
+    super.destroy();
   }
   dist(a: Atom) {
     return a.z === this.z ? Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) : Infinity;

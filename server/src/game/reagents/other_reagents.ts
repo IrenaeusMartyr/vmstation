@@ -33,7 +33,7 @@ import { atmosSpawnAir } from "../atmos/air";
 import { T20C, TCMB } from "../atmos/gas";
 import { OpenTurf, Space } from "../turfs/turfs";
 import { TurfWet, WET_ALL } from "../turfs/wet_floor";
-import { MonkeyCube } from "../items/gear";
+import { MonkeyCube } from "../kitchen/snacks";
 import { DehydratedCarp } from "../items/plushes";
 import { Stack } from "../items/items";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";

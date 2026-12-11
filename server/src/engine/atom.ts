@@ -385,7 +385,7 @@ export class Atom extends Datum {
    * CheckParts(): crafting hands the result the parts its recipe keeps. They go inside it, out of the hands of whoever
    * holds them; overrides call this first, then pick what they need from their contents
    */
-  checkParts(parts: Atom[]): void {
+  checkParts(parts: Atom[], _recipe?: unknown): void {
     for (const A of parts) {
       const M = A as Atom & { forceMove?(dest: Atom | null): void };
       if (!M.forceMove) continue;

@@ -782,6 +782,7 @@ export class Living extends Mob {
   }
 
   knockdown(ds: number) {
+    world.events.emit("livingStatusKnockdown", this, ds);
     if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);

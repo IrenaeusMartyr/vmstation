@@ -930,7 +930,7 @@ export class DryingRack extends SmartFridge {
       const dried = typeof raw === "string" ? raw : (raw as { $type?: string } | null)?.$type ?? null;
       if (!dried || dried === s.type) {
         s.color = "#ad7257";
-        (s as Item & { dry?: boolean }).dry = true;
+        (s as Item & { dry?: number }).dry = 1;
         s.forceMove(t);
       } else {
         world.spawn(dried, t);

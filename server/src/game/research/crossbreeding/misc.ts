@@ -97,13 +97,13 @@ class Rationpack extends Snack {
   override type = "/obj/item/reagent_containers/food/snacks/rationpack";
 
   /** Nobody likes rationpacks. Nobody. */
-  override checkLiked(fraction: number, M: Carbon) {
-    if (this.lastCheck + 5000 < Date.now()) {
+  override checkLiked(fraction: number, M: Mob) {
+    if (this.lastCheckTime + 50 < world.time) {
       if (M instanceof Human && M.mind && !M.hasTrait(Trait.Ageusia)) {
         // No disgust, though. It's just not good tasting.
         M.toChat("<span class='notice'>That didn't taste very good...</span>");
         world.events.emit("moodEvent", M, "gross_food", "gross_food");
-        this.lastCheck = Date.now();
+        this.lastCheckTime = world.time;
         return;
       }
     }

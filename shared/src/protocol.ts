@@ -17,6 +17,22 @@ export function parseMaskedIcon(key: string): { icon: string; state: string; mas
   return { icon, state, maskIcon, maskState };
 }
 
+/**
+ * An icon with another blended over it at a position and a colour then keyed out, as `I.Blend(outline, ICON_OVERLAY,
+ * x, 1)` then `I.SwapColor(key, rgb(0, 0, 0, 0))` make the broken bottle. x and y are Blend()'s, 1 being aligned. One
+ * state, named for the base's
+ */
+export const BLENDED_ICON_PREFIX = "blended:";
+export function blendedIcon(icon: string, state: string, overIcon: string, overState: string, x: number, y: number, swapColor: string): string {
+  return `${BLENDED_ICON_PREFIX}${icon}:${state}:${overIcon}:${overState}:${x}:${y}:${swapColor}`;
+}
+export function parseBlendedIcon(key: string): { icon: string; state: string; overIcon: string; overState: string; x: number; y: number; swapColor: string } | null {
+  if (!key.startsWith(BLENDED_ICON_PREFIX)) return null;
+  const [icon, state, overIcon, overState, x, y, swapColor] = key.slice(BLENDED_ICON_PREFIX.length).split(":");
+  if (!icon || state === undefined || !overIcon || overState === undefined || !swapColor) return null;
+  return { icon, state, overIcon, overState, x: Number(x), y: Number(y), swapColor };
+}
+
 export interface Overlay {
   icon: string;          // "icons/obj/doors/airlocks/station/public" (no .dmi)
   state: string;

@@ -817,24 +817,6 @@ export class Stethoscope extends Item {
 }
 
 
-// ---- monkey cubes: just add water ----
-export class MonkeyCube extends Snack {
-  override type = "/obj/item/reagent_containers/food/snacks/monkeycube";
-  expand() {
-    const t = this.getTurf();
-    if (!t) return;
-    t.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} expands!</span>`);
-    world.spawn(typeExists("/mob/living/carbon/monkey") ? "/mob/living/carbon/monkey" : "/mob/living/simple_animal/pet/dog/corgi", t);
-    this.qdel();
-  }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (proximity && (target.isType("/obj/structure/sink") || target.isType("/obj/structure/reagent_dispensers/watertank"))) {
-      user.unequip(this, true);
-      this.forceMove(target.getTurf());
-      this.expand();
-    }
-  }
-}
 
 // Vision from glasses (mesons see walls, thermals see people through them) is update_sight()'s
 // (medical/internal_organs/eyes.ts)
@@ -854,4 +836,3 @@ registerType("/obj/item/pinpointer/crew", CrewPinpointer);
 registerType("/obj/item/pinpointer/nuke", NukePinpointer);
 registerType("/obj/item/pinpointer/syndicate_cyborg", SyndicateCyborgPinpointer);
 registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
-registerType("/obj/item/reagent_containers/food/snacks/monkeycube", MonkeyCube);

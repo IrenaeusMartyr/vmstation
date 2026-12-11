@@ -18,7 +18,7 @@ import { explosion } from "../../explosion";
 import { doSparks } from "../../effects/effects";
 import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_BLUESPACE } from "../../effects/teleport";
 import { FRIENDLY_SPAWN } from "../../reagents/slime_reactions";
-import { MonkeyCube } from "../../items/gear";
+import { MonkeyCube } from "../../kitchen/snacks";
 import { DehydratedCarp } from "../../items/plushes";
 import type { Stack } from "../../items/items";
 import { Snack } from "../../reagents/containers";

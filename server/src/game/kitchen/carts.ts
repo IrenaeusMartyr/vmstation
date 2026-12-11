@@ -4,11 +4,15 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { Item, ABSTRACT } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
 import { BodyContainer } from "../machinery/station";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import { openUI, updateUIs, closeUIFor, type UIHost } from "../ui";
+import { ReagentFlag } from "../reagents/reagent_flags";
+import { sanitize } from "../util";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
+import { newStack } from "../items/items";
 import { Living } from "../mobs/living";
 import { Reagents, REAGENTS } from "../reagents/holder";
 import { ReagentContainer, Snack } from "../reagents/containers";
@@ -55,7 +59,7 @@ export class IceCreamVat extends Machinery implements UIHost {
   uiSize: [number, number] = [700, 500];
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(100, this);
+    this.reagents = new Reagents(100, this, ReagentFlag.NoReact | ReagentFlag.OpenContainer);
     this.reagents.noReact = true;
     for (const r of VAT_REAGENTS) this.reagents.add(r, 6, null, 300, true);
   }
@@ -88,7 +92,8 @@ export class IceCreamVat extends Machinery implements UIHost {
       html += `${link("refill", "<b>Refill from beaker</b>")}</div>`;
     }
     html += "<br><b>VAT CONTENT</b><br>";
-    for (const r of this.reagents.list) html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10} ${link("dispose", "Purge", { path: r.type })}<br>`;
+    for (const r of this.reagents.list) html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10}${link("dispose", "Purge", { path: r.type })}<BR>`;
+    html += `${link("refresh", "Refresh")} ${link("close", "Close")}`;
     return { html };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
@@ -118,6 +123,11 @@ export class IceCreamVat extends Machinery implements UIHost {
       case "refill":
         this.refillFromBeaker();
         return true;
+      case "refresh":
+        return true;
+      case "close":
+        closeUIFor(user, this);
+        return false;
     }
     return false;
   }
@@ -149,13 +159,16 @@ export class IceCreamVat extends Machinery implements UIHost {
       updateUIs(this);
       return true;
     }
-    if (item instanceof ReagentContainer && !(item instanceof Snack) && item.isType("/obj/item/reagent_containers/glass")) {
+    if (item instanceof ReagentContainer && !(item.itemFlags & ABSTRACT) && item.isOpenContainer()) {
+      // no afterattack
       if (!user.transferItemTo(item, this)) return true;
       this.replaceBeaker(user, item);
       user.toChat(`<span class='notice'>You add ${e(item.name)} to ${e(this.name)}.</span>`);
       updateUIs(this);
       return true;
     }
+    // poured in by its afterattack
+    if (item.isDrainable()) return false;
     return super.attackBy(item, user);
   }
   override altClick(user: Mob) {
@@ -165,11 +178,19 @@ export class IceCreamVat extends Machinery implements UIHost {
   }
   replaceBeaker(user: Mob | null, next: ReagentContainer | null) {
     if (this.beaker) {
-      this.beaker.forceMove(this.getTurf());
-      if (user && user.adjacent(this) && !user.isType("/mob/living/silicon")) user.putInHands(this.beaker);
+      this.beaker.forceMove(this.dropLocation());
+      if (user && user.adjacent(this) && !user.isType("/mob/living/silicon") && !(user.isType("/mob/dead/observer") && user.hasUnlimitedAccess())) user.putInHands(this.beaker);
     }
-    this.beaker = next;
-    updateUIs(this);
+    if (next) this.beaker = next;
+    else {
+      this.beaker = null;
+      updateUIs(this);
+    }
+    return true;
+  }
+  override deconstruct(disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) newStack("/obj/item/stack/sheet/metal", this.loc, 4);
+    this.qdel();
   }
   override destroy() {
     this.beaker?.forceMove(this.getTurf());
@@ -198,38 +219,40 @@ export class IceCreamCone extends Snack {
   }
   addIceCream(flavour: string, from: Reagents | null = null) {
     this.name = `${flavour} icecream`;
-    const add = (path: string, desc: string) => {
+    const add = (path: string, desc: string, fillingColor: string) => {
       this.desc = desc;
       this.reagents.add(path, 3);
+      this.fillingColor = fillingColor;
     };
     switch (flavour) {
       case "vanilla":
-        add(R("vanilla"), `A delicious ${this.coneType} cone filled with vanilla ice cream. All the other ice creams take content from it.`);
+        add(R("vanilla"), `A delicious ${this.coneType} cone filled with vanilla ice cream. All the other ice creams take content from it.`, "#ECE1C1");
         break;
       case "chocolate":
-        add(R("coco"), `A delicious ${this.coneType} cone filled with chocolate ice cream. Surprisingly, made with real cocoa.`);
+        add(R("coco"), `A delicious ${this.coneType} cone filled with chocolate ice cream. Surprisingly, made with real cocoa.`, "#93673B");
         break;
       case "strawberry":
-        add(R("berryjuice"), `A delicious ${this.coneType} cone filled with strawberry ice cream. Definitely not made with real strawberries.`);
+        add(R("berryjuice"), `A delicious ${this.coneType} cone filled with strawberry ice cream. Definitely not made with real strawberries.`, "#EFB4B4");
         break;
       case "blue":
-        add(R("ethanol/singulo"), `A delicious ${this.coneType} cone filled with blue ice cream. Made with real... blue?`);
+        add(R("ethanol/singulo"), `A delicious ${this.coneType} cone filled with blue ice cream. Made with real... blue?`, "#ACBCED");
         break;
       case "mob":
-        add("/datum/reagent/liquidgibs", `A suspicious ${this.coneType} cone filled with bright red ice cream. That's probably not strawberry...`);
+        add("/datum/reagent/liquidgibs", `A suspicious ${this.coneType} cone filled with bright red ice cream. That's probably not strawberry...`, "#EFB4B4");
         break;
       case "custom": {
-        // Food reagents taste stronger, so a few units are enough for anything to come through
+        // consumable reagents have stronger taste so higher volume will allow non-food flavourings to break through better
         const master = from && from.total >= 4 ? from.majority() : null;
         if (master) {
           const name = rname(master);
+          this.fillingColor = REAGENTS.get(master)?.color ?? this.fillingColor;
           this.name = `${name} icecream`;
           this.desc = `A delicious ${this.coneType} cone filled with artisanal icecream. Made with real ${name}. Ain't that something.`;
           from!.transferTo(this.reagents, 4);
           this.scoop = { state: "icecream_custom", color: REAGENTS.get(master)?.color };
         } else {
           this.name = "bland icecream";
-          this.desc = `A delicious ${this.coneType} cone filled with anemic, flavorless icecream. You wonder why this was ever scooped...`;
+          this.desc = `A delicious ${this.coneType} cone filled with anemic, flavorless icecream.You wonder why this was ever scooped..`;
           this.scoop = { state: "icecream_custom" };
         }
         break;
@@ -275,26 +298,35 @@ export class Creamatorium extends BodyContainer {
 
 // ---- the food cart ----
 const STORAGE_CAPACITY = 30;
+const LIQUID_CAPACIY = 200;
+const MIXER_CAPACITY = 100;
 
+/** food_cart.dm: drinks poured into glasses it sterilizes or makes from glass sheets, a mixer, and food kept by name */
 export class FoodCart extends Machinery implements UIHost {
   override type = "/obj/machinery/food_cart";
   reagents!: Reagents;
-  mixer!: Reagents;
+  /** food_stored: never counted up, so the cart is never full */
+  foodStored = 0;
   glasses = 0;
   portion = 10;
+  /** stored_food: how many of each food by its sanitized name */
+  storedFood = new Map<string, number>();
+  mixer!: ReagentContainer;
   uiKind = "browse";
   uiSize: [number, number] = [500, 350];
   override initialize() {
     super.initialize();
-    this.reagents = new Reagents(200, this);
+    this.reagents = new Reagents(LIQUID_CAPACIY, this, ReagentFlag.OpenContainer | ReagentFlag.NoReact);
     this.reagents.noReact = true;
-    this.mixer = new Reagents(100, this);
+    this.mixer = world.spawn<ReagentContainer>("/obj/item/reagent_containers", this, { volume: MIXER_CAPACITY });
+    this.mixer.name = "Mixer";
   }
-  storedFood() {
-    return this.contents.filter((c): c is Snack => c instanceof Snack);
+  override destroy() {
+    this.mixer?.qdel();
+    super.destroy();
   }
   isFull() {
-    return this.storedFood().length >= STORAGE_CAPACITY;
+    return this.foodStored >= STORAGE_CAPACITY;
   }
   override attackHand(user: Mob) {
     openUI(user, this);
@@ -307,118 +339,120 @@ export class FoodCart extends Machinery implements UIHost {
     let html = `<br><b>STORED INGREDIENTS AND DRINKS</b><br><div class='statusDisplay'>Remaining glasses: ${this.glasses}<br>`;
     html += `Portion: ${link("portion", String(this.portion), {}, " data-prompt='How much drink do you want to dispense per glass?'")}<br>`;
     for (const r of this.reagents.list) {
-      html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10} ${link("dispose", "Purge", { path: r.type })}`;
-      if (this.glasses > 0) html += ` ${link("pour", "Pour in a glass", { path: r.type })}`;
-      html += ` ${link("mix", "Add to the mixer", { path: r.type })}<br>`;
+      html += `${e(rname(r.type))}: ${r.volume} ${link("disposeI", "Purge", { path: r.type })}`;
+      if (this.glasses > 0) html += link("pour", "Pour in a glass", { path: r.type });
+      html += `${link("mix", "Add to the mixer", { path: r.type })}<br>`;
     }
     html += "</div><br><b>MIXER CONTENTS</b><br><div class='statusDisplay'>";
-    for (const r of this.mixer.list) {
-      html += `${e(rname(r.type))}: ${Math.round(r.volume * 10) / 10} ${link("transfer", "Transfer back", { path: r.type })}`;
-      if (this.glasses > 0) html += ` ${link("m_pour", "Pour in a glass", { path: r.type })}`;
+    for (const r of this.mixer.reagents.list) {
+      html += `${e(rname(r.type))}: ${r.volume} ${link("transfer", "Transfer back", { path: r.type })}`;
+      if (this.glasses > 0) html += link("m_pour", "Pour in a glass", { path: r.type });
       html += "<br>";
     }
     html += "</div><br><b>STORED FOOD</b><br><div class='statusDisplay'>";
-    const counts = new Map<string, number>();
-    for (const f of this.storedFood()) counts.set(f.name, (counts.get(f.name) ?? 0) + 1);
-    for (const [name, n] of counts) html += `<b>${e(name)}: ${n}</b> ${link("dispense", "Dispense", { name })}<br>`;
-    html += "</div>";
+    for (const [V, n] of this.storedFood) if (n > 0) html += `<b>${V}: ${n}</b> ${link("dispense", "Dispense", { name: V })}<br>`;
+    html += `</div><br>${link("refresh", "Refresh")} ${link("close", "Close")}`;
     return { html };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     const path = String(params.path ?? "");
     switch (action) {
-      case "dispose":
-        this.reagents.remove(path, Infinity);
-        return true;
+      case "disposeI":
+        this.reagents.delReagent(path);
+        break;
       case "dispense": {
-        const f = this.storedFood().find((s) => s.name === String(params.name));
-        f?.forceMove(this.getTurf());
-        return true;
+        const V = String(params.name);
+        const n = this.storedFood.get(V) ?? 0;
+        this.storedFood.set(V, n - 1);
+        if (n <= 0) this.storedFood.set(V, 0);
+        else {
+          const O = this.contents.find((c) => c.isType("/obj") && sanitize(c.name) === V);
+          if (O instanceof Item) O.forceMove(this.dropLocation());
+        }
+        break;
       }
       case "portion": {
         const n = Number(params.value);
-        if (Number.isFinite(n)) this.portion = Math.max(0, Math.min(50, n));
-        return true;
+        this.portion = Math.max(0, Math.min(50, Number.isFinite(n) ? n : 0));
+        break;
       }
       case "pour":
       case "m_pour": {
-        if (this.glasses <= 0) return user.toChat("<span class='warning'>There are no glasses left!</span>"), true;
-        this.glasses--;
-        const glass = world.spawn<ReagentContainer>("/obj/item/reagent_containers/food/drinks/drinkingglass", this.getTurf()!);
-        transferId(action === "pour" ? this.reagents : this.mixer, glass.reagents, path, this.portion);
-        glass.updateIcon();
-        return true;
+        if (this.glasses-- <= 0) {
+          user.toChat("<span class='warning'>There are no glasses left!</span>");
+          this.glasses = 0;
+        } else {
+          const DG = world.spawn<ReagentContainer>("/obj/item/reagent_containers/food/drinks/drinkingglass", this.loc);
+          transferId(action === "pour" ? this.reagents : this.mixer.reagents, DG.reagents, path, this.portion);
+        }
+        break;
       }
       case "mix":
-        if (transferId(this.reagents, this.mixer, path, this.portion) === 0) user.toChat("<span class='warning'>Mixer is full!</span>");
-        return true;
+        if (transferId(this.reagents, this.mixer.reagents, path, this.portion) === 0) user.toChat(`<span class='warning'>${e(this.mixer.name)} is full!</span>`);
+        break;
       case "transfer":
-        if (transferId(this.mixer, this.reagents, path, this.portion) === 0) user.toChat(`<span class='warning'>${e(this.name)} is full!</span>`);
-        return true;
+        if (transferId(this.mixer.reagents, this.reagents, path, this.portion) === 0) user.toChat(`<span class='warning'>${e(this.name)} is full!</span>`);
+        break;
+      case "close":
+        closeUIFor(user, this);
+        return false;
     }
-    return false;
+    return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wrench")) {
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-      item.playSound("sound/items/ratchet.ogg", 50, true);
+  /** Count one more of a food by its name */
+  private store(S: Snack) {
+    const k = sanitize(S.name);
+    this.storedFood.set(k, (this.storedFood.get(k) ?? 0) + 1);
+  }
+  override async attackBy(O: Item, user: Mob) {
+    if (O.toolBehaviour === "wrench") {
+      await this.defaultUnfastenWrench(user, O, 0);
       return true;
     }
-    if (item.isType("/obj/item/reagent_containers/food/drinks/drinkingglass")) {
-      const r = (item as ReagentContainer).reagents;
-      if (!r.total) {
-        item.qdel();
+    if (O.isType("/obj/item/reagent_containers/food/drinks/drinkingglass")) {
+      // only an empty glass
+      if (!(O as ReagentContainer).reagents.total) {
+        O.qdel();
         this.glasses++;
         user.toChat(`<span class='notice'>${e(this.name)} accepts the drinking glass, sterilizing it.</span>`);
-        updateUIs(this);
-        return true;
       }
-      // Full glasses pour in like any other container
-      const n = r.transferTo(this.reagents, (item as ReagentContainer).amountPerTransferFromThis);
-      if (n) user.toChat(`<span class='notice'>You transfer ${Math.round(n)} units of the solution to ${e(this.name)}.</span>`);
-      updateUIs(this);
-      return true;
-    }
-    if (item instanceof Snack) {
-      if (this.isFull()) return user.toChat(`<span class='warning'>${e(this.name)} is at full capacity.</span>`), true;
-      user.transferItemTo(item, this);
-      updateUIs(this);
-      return true;
-    }
-    if (item.isType("/obj/item/stack/sheet/glass")) {
-      const s = item as Item & { use(n: number): boolean; amount: number };
-      if (s.amount >= 1 && s.use(1)) {
+    } else if (O instanceof Snack) {
+      if (this.isFull()) user.toChat(`<span class='warning'>${e(this.name)} is at full capacity.</span>`);
+      else {
+        if (!user.transferItemTo(O, this)) return true;
+        this.store(O);
+      }
+    } else if (O.isType("/obj/item/stack/sheet/glass")) {
+      const G = O as Item & { amount: number; use(n: number): boolean };
+      if (G.amount >= 1) {
+        G.use(1);
         this.glasses += 4;
         user.toChat(`<span class='notice'>${e(this.name)} accepts a sheet of glass.</span>`);
       }
-      updateUIs(this);
-      return true;
-    }
-    if (item.isType("/obj/item/storage/bag/tray") && item instanceof Storage) {
-      for (const s of [...item.contents]) {
-        if (!(s instanceof Snack)) continue;
+    } else if (O.isType("/obj/item/storage/bag/tray") && O instanceof Storage) {
+      for (const S of [...O.contents]) {
+        if (!(S instanceof Snack)) continue;
         if (this.isFull()) {
           user.toChat(`<span class='warning'>${e(this.name)} is at full capacity.</span>`);
           break;
         }
-        s.forceMove(this);
-        item.removeFromStorage(s, user);
+        // COMSIG_TRY_STORAGE_TAKE
+        S.forceMove(this);
+        O.removeFromStorage(S, user);
+        this.store(S);
       }
+    } else if (O.isDrainable()) return false;
+    else {
+      const r = await super.attackBy(O, user);
       updateUIs(this);
-      return true;
+      return r;
     }
-    if (item instanceof ReagentContainer && item.isType("/obj/item/reagent_containers/glass") && item.reagents.total) {
-      const n = item.reagents.transferTo(this.reagents, item.amountPerTransferFromThis);
-      if (n) user.toChat(`<span class='notice'>You transfer ${Math.round(n)} units of the solution to ${e(this.name)}.</span>`);
-      updateUIs(this);
-      return true;
-    }
-    return super.attackBy(item, user);
+    updateUIs(this);
+    return false;
   }
-  override destroy() {
-    for (const f of this.storedFood()) f.forceMove(this.getTurf());
-    super.destroy();
+  override deconstruct(disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) newStack("/obj/item/stack/sheet/metal", this.loc, 4);
+    this.qdel();
   }
 }
 

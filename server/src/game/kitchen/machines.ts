@@ -241,8 +241,6 @@ const COOKING_OIL = "/datum/reagent/consumable/cooking_oil";
 /** /obj/item/reagent_containers/food/snacks/deepfryholder: whatever went in the fryer, now edible */
 export class DeepFryHolder extends Snack {
   override type = "/obj/item/reagent_containers/food/snacks/deepfryholder";
-  /** The non-food thing being fried, eaten along with the batter */
-  friedThing: Item | null = null;
 
   /** Initialize(fried): it looks like the fried thing; food gives up its reagents, anything else sits inside */
   takeFrom(fried: Item) {
@@ -258,19 +256,19 @@ export class DeepFryHolder extends Snack {
       fried.qdel();
     } else {
       fried.forceMove(this);
-      this.friedThing = fried;
+      this.trash = fried;
     }
   }
   override destroy() {
-    this.friedThing?.qdel();
-    this.friedThing = null;
+    if (this.trash instanceof Item) this.trash.qdel();
+    this.trash = null;
     super.destroy();
   }
   /** On_Consume(): the thing inside is gone with the first bite */
-  override onConsume(eater: Carbon) {
-    this.friedThing?.qdel();
-    this.friedThing = null;
-    super.onConsume(eater);
+  override onConsume(eater: Living | null, user: Mob | null = null) {
+    if (this.trash instanceof Item) this.trash.qdel();
+    this.trash = null;
+    super.onConsume(eater, user);
   }
   /** fry(): how fried it looks depends on how long it was in */
   fry(cookTime = 30) {

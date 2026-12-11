@@ -222,6 +222,8 @@ export function copyEvidences(from: Atom, to: Atom) {
 }
 
 // Everything you touch, and everything you touch it with
+// transfer_fingerprints_to(), for those who can't import this module
+world.events.on("transferFingerprints", (from: Atom, to: Atom) => transferFingerprints(from, to));
 world.events.on("touched", (a: Atom, m: Mob, item: Item | null) => {
   addFingerprint(a, m);
   if (item) addFingerprint(item, m);

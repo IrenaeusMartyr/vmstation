@@ -60,6 +60,8 @@ export interface GameModeOptions {
   runDelay: number;
   /** REVIVAL_CLONING: cloning consoles can bring back the dead, not only grow empty bodies */
   revivalCloning: boolean;
+  /** MONKEYCAP: the most monkeys monkey cubes may have out at once */
+  monkeycap: number;
 }
 
 function defaults(): GameModeOptions {
@@ -95,6 +97,7 @@ function defaults(): GameModeOptions {
     damageMultiplier: 1,
     runDelay: 0,
     revivalCloning: false,
+    monkeycap: 64,
   };
 }
 
@@ -115,6 +118,7 @@ export function parseGameOptions(text: string): GameModeOptions {
     MAX_TICKETS_PER_ROLL: "maxTicketsPerRoll",
     DAMAGE_MULTIPLIER: "damageMultiplier",
     RUN_DELAY: "runDelay",
+    MONKEYCAP: "monkeycap",
   };
   const flags: Partial<Record<string, keyof GameModeOptions>> = {
     PROTECT_ROLES_FROM_ANTAGONIST: "protectRolesFromAntagonist",

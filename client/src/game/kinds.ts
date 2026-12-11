@@ -139,16 +139,44 @@ registerWindow("gangtool", (c) => {
   );
 });
 
-registerWindow("crafting", (c) => {
+// The personal crafting menu (tgui personal_crafting.ract): the category and subcategory arrows, the craftable-only
+// and compact toggles, the filter (not in compact mode), and each recipe's requirements, catalysts and tools
+registerWindow("personal_crafting", (c) => {
   const d = c.data;
-  const cats = [...new Set((d.recipes as any[]).map((r) => r.category))];
-  const cur = (c.state.cat ??= cats[0]);
-  const onlyCan = !!c.state.onlyCan;
-  c.body.append(
-    h("div", { class: "row" }, h("label", null, h("input", { type: "checkbox", checked: onlyCan, onchange: (e: Event) => { c.state.onlyCan = (e.target as HTMLInputElement).checked; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }), " only show what I can make"), h("button", { onclick: () => c.act("refresh") }, "Refresh")),
-    h("div", { class: "row" }, h("select", { onchange: (e: Event) => { c.state.cat = (e.target as HTMLSelectElement).value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, ...cats.map((k) => h("option", { value: k, selected: k === cur }, k)))),
-    ...(d.recipes as any[]).filter((r) => r.category === cur && (!onlyCan || r.can)).map((r) => h("div", { class: "row" }, h("button", { disabled: !r.can, onclick: () => c.act("craft", { id: r.id }) }, "Craft"), h("b", null, r.name), h("span", { class: "dim" }, r.reqs))),
-  );
+  const tooltip = (r: any) => `${r.req_text ? `REQUIREMENTS: ${r.req_text} ` : ""}${r.catalyst_text ? `CATALYSTS: ${r.catalyst_text} ` : ""}${r.tool_text ? `TOOLS: ${r.tool_text}` : ""}`;
+  const title = `${d.category}${d.subcategory ? ` : ${d.subcategory} ` : ""}`;
+  if (d.busy) {
+    c.body.append(h("div", { class: "section" }, h("h3", null, title), h("div", null, "Crafting...")));
+    return;
+  }
+  const filter = String(c.state.filter ?? "").toLowerCase();
+  const nav = h("div", { class: "section" }, h("h3", null, title),
+    h("div", { class: "row" },
+      h("button", { onclick: () => c.act("backwardCat") }, `\u25C0 ${d.prev_cat}`),
+      h("button", { onclick: () => c.act("forwardCat") }, `\u25B6 ${d.next_cat}`),
+      h("button", { onclick: () => c.act("toggle_recipes") }, d.display_craftable_only ? "Showing Craftable Recipes" : "Showing All Recipes"),
+      h("button", { class: d.display_compact ? "selected" : "", onclick: () => c.act("toggle_compact") }, "Compact")),
+    d.subcategory ? h("div", { class: "row" },
+      h("button", { onclick: () => c.act("backwardSubCat") }, `\u25C0 ${d.prev_subcat}`),
+      h("button", { onclick: () => c.act("forwardSubCat") }, `\u25B6 ${d.next_subcat}`)) : h("span"));
+  if (!d.display_compact) {
+    const input = h("input", { type: "text", placeholder: "Filter..", value: c.state.filter ?? "" }) as HTMLInputElement;
+    input.addEventListener("change", () => { c.state.filter = input.value; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); });
+    nav.append(input);
+  }
+  const shown = (r: any) => !filter || String(r.name).toLowerCase().includes(filter);
+  const recipes: [any, boolean][] = [...(d.can_craft as any[]).map((r): [any, boolean] => [r, true]), ...(d.display_craftable_only ? [] : (d.cant_craft as any[]).map((r): [any, boolean] => [r, false]))];
+  if (d.display_compact) {
+    c.body.append(nav, h("div", { class: "section" }, ...recipes.map(([r, can]) => h("div", { class: "row" },
+      h("span", { class: "label" }, r.name),
+      h("button", { title: tooltip(r), disabled: !can, onclick: () => can && c.act("make", { recipe: r.ref }) }, "Craft")))));
+    return;
+  }
+  c.body.append(nav, ...recipes.filter(([r]) => shown(r)).map(([r, can]) => h("div", { class: "section" }, h("h3", null, r.name),
+    r.req_text ? h("div", { class: "row" }, h("span", { class: "label" }, "Requirements"), r.req_text) : h("span"),
+    r.catalyst_text ? h("div", { class: "row" }, h("span", { class: "label" }, "Catalysts"), r.catalyst_text) : h("span"),
+    r.tool_text ? h("div", { class: "row" }, h("span", { class: "label" }, "Tools"), r.tool_text) : h("span"),
+    can ? h("div", { class: "row" }, h("button", { onclick: () => c.act("make", { recipe: r.ref }) }, "Craft")) : h("span"))));
 });
 
 // ---- the clockwork slab (clockcult tgui "clockwork_slab"): scripture by tier, quickbinds, and the Recollection ----
