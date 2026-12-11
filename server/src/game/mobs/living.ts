@@ -797,8 +797,8 @@ export class Living extends Mob {
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
-  paralyze(ds: number) {
-    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+  paralyze(ds: number, ignoreCanstun = false) {
+    if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();

@@ -149,6 +149,8 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
     return;
   }
   if (key === "me" || key === "custom") {
+    // can_run_emote(): ..() && intentional, so the emotes code runs for a mob show nothing
+    if (!intentional) return;
     if (!param) return;
     const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${escapeHtml(param)}</span>`;
     mob.visibleMessage(html);

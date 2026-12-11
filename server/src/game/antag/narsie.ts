@@ -123,7 +123,11 @@ function narsieActLiving(l: Living): boolean {
     l.gib();
     return true;
   }
-  if (l.isType("/mob/living/simple_animal/pet/dog/corgi/narsie")) return false;
+  // Nars-Ian is healed
+  if (l.isType("/mob/living/simple_animal/pet/dog/corgi/narsie")) {
+    l.adjustBruteLoss(-l.maxHealth);
+    return true;
+  }
   const n = cultNarsie;
   if (n && !n.destroyed && n.soulsNeeded.has(l)) {
     n.soulsNeeded.delete(l);

@@ -301,16 +301,16 @@ export class Parrot extends SimpleAnimal {
           if (randomValue <= this.speak.length) this.say(pick(this.speak));
           else {
             randomValue -= this.speak.length;
-            if (see.length && randomValue <= see.length) this.emoteMe(pick(see));
-            else this.emoteMe(pick(hear), true);
+            if (see.length && randomValue <= see.length) this.customEmote(pick(see));
+            else this.customEmote(pick(hear));
           }
         } else this.say(pick(this.speak));
       } else {
-        if (!hear.length && see.length) this.emoteMe(pick(see));
-        if (hear.length && !see.length) this.emoteMe(pick(hear), true);
+        if (!hear.length && see.length) this.customEmote(pick(see));
+        if (hear.length && !see.length) this.customEmote(pick(hear));
         if (hear.length && see.length) {
-          if (rand(1, hear.length + see.length) <= see.length) this.emoteMe(pick(see));
-          else this.emoteMe(pick(hear), true);
+          if (rand(1, hear.length + see.length) <= see.length) this.customEmote(pick(see));
+          else this.customEmote(pick(hear));
         }
       }
     }
@@ -318,13 +318,6 @@ export class Parrot extends SimpleAnimal {
       if (this.speak.length) this.speak.splice(this.speak.indexOf(pick(this.speak)), 1);
       this.speak.push(pick(this.speechBuffer));
     }
-  }
-
-  /** emote("me"): visible, or audible */
-  emoteMe(text: string, audible = false) {
-    const msg = `<span class='emote'><b>${e(this.name)}</b> ${e(text)}</span>`;
-    if (audible) this.audibleMessage(msg);
-    else this.visibleMessage(msg);
   }
 
   private inView(A: Atom | null) {
@@ -366,7 +359,7 @@ export class Parrot extends SimpleAnimal {
       }
       this.parrotInterest = this.searchForItem();
       if (this.parrotInterest) {
-        this.emoteMe(`looks in ${this.parrotInterest.name}'s direction and takes flight.`);
+        this.customEmote(`looks in ${this.parrotInterest.name}'s direction and takes flight.`);
         this.parrotState = ParrotState.Swoop | ParrotState.Steal;
         this.iconState = this.iconLiving;
       }
@@ -386,7 +379,7 @@ export class Parrot extends SimpleAnimal {
         if (!AM) return;
         if (AM instanceof Item || AM instanceof Living) {
           this.parrotInterest = AM;
-          this.emoteMe(`turns and flies towards ${AM.name}.`);
+          this.customEmote(`turns and flies towards ${AM.name}.`);
           this.parrotState = ParrotState.Swoop | ParrotState.Steal;
         } else {
           this.parrotPerch = AM;
@@ -605,7 +598,7 @@ export class Parrot extends SimpleAnimal {
       I.qdel();
       this.heldItem = null;
       if (this.health < this.maxHealth) this.adjustBruteLoss(-10);
-      this.emoteMe(`${this.name} eagerly downs the cracker.`);
+      this.customEmote(`${this.name} eagerly downs the cracker.`);
       return;
     }
     if (!dropGently && I.isType("/obj/item/grenade")) {

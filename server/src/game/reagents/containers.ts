@@ -5,6 +5,7 @@ import { ReagentFlag } from "./reagent_flags";
 import { resolvedVars } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
+import type { AnimalAttacker } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
@@ -15,7 +16,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Reagents, REAGENTS, reagentName } from "./holder";
 import { ReagentMethod } from "./reagent";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { pick, prob } from "../util";
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -102,6 +103,23 @@ export class Snack extends Food {
   junkiness = 0;
   bonusReagents: Record<string, number> | null = null;
   override volume = 50;
+
+  /** attack_animal(): a corgi nibbles at it, and after five bites it's gone */
+  override attackAnimal(M: AnimalAttacker): boolean {
+    if (!M.isType("/mob/living/simple_animal")) return false;
+    if (M.isType("/mob/living/simple_animal/pet/dog/corgi")) {
+      if (this.bitecount === 0 || prob(50)) M.emote(`me nibbles away at the ${this.name}`, false);
+      this.bitecount++;
+      // Why should carbons get all the fun?
+      world.events.emit("taste", M, this.reagents);
+      if (this.bitecount >= 5) {
+        const sattisfactionText = pick(["burps from enjoyment", "yaps for more", "woofs twice", `looks at the area where the ${this.name} was`]);
+        if (sattisfactionText) M.emote(`me ${sattisfactionText}`, false);
+        this.qdel();
+      }
+    }
+    return false;
+  }
 
   /** CheckParts(): food made by crafting */
   override checkParts(parts: Atom[]): void {

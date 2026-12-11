@@ -4,7 +4,9 @@ import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import type { HudPacket } from "@vmstation/shared";
 import { CARDINALS, dirTo, turnDir } from "@vmstation/shared";
-import { Living, GRAB_KILL, COMBAT_MESSAGE_RANGE, type DamageKind } from "./living";
+import { Living, GRAB_KILL, COMBAT_MESSAGE_RANGE, MobSize, type DamageKind } from "./living";
+import { MovementType, type Movable } from "../../engine/movable";
+import { currentRoundState } from "../gamemodes/round_state";
 import type { Slime } from "./slime";
 import { Mob, Stat, Intent, inRange, type ClickParams } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -24,7 +26,7 @@ import { airOf } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { BROKEN } from "../machinery/machinery";
 import { getLine } from "../util";
-import { pick, prob, rand } from "../util";
+import { pick, pickWeight, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 import { define } from "../../engine/typetree";
 
@@ -101,6 +103,27 @@ export enum AIStatus {
   ZOff = 4,
 }
 const AI_STATUS_DEFINES: Record<string, AIStatus> = { AI_ON: AIStatus.On, AI_IDLE: AIStatus.Idle, AI_OFF: AIStatus.Off, AI_Z_OFF: AIStatus.ZOff };
+
+/** A typetree path value: "/path" or {$type: "/path"} */
+function typePath(v: unknown): string | null {
+  if (typeof v === "string") return v;
+  const t = (v as { $type?: unknown } | null)?.$type;
+  return typeof t === "string" ? t : null;
+}
+/** A typetree list of paths as a pickweight() list: unweighted entries weigh 1 */
+function weightedPaths(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (Array.isArray(v)) for (const x of v) {
+    const p = typePath(x);
+    if (p) out[p] = 1;
+  }
+  else if (v && typeof v === "object" && !("$type" in v)) for (const [k, w] of Object.entries(v)) out[k] = Number(w) || 1;
+  else {
+    const p = typePath(v);
+    if (p) out[p] = 1;
+  }
+  return out;
+}
 
 /** SENTIENCE_*: the kinds of creature a sentience potion or lazarus injector works on */
 export enum SentienceType {
@@ -220,6 +243,43 @@ export class SimpleAnimal extends Living {
     }
     return true;
   }
+  /** childtype: the weighted list of what it gives birth to */
+  childtype: unknown = null;
+  /** animal_species: the type its partner must be */
+  animalSpecies: unknown = null;
+  nextScanTime = 0;
+
+  /**
+   * make_babies() <3 <3 <3: a female alone with an unclaimed male of her species. istype(M, childtype) is handed the
+   * childtype list itself, which DM reads as /list, so children are never counted and a male kitten will do as a partner
+   */
+  makeBabies(): SimpleAnimal | null {
+    const species = typePath(this.animalSpecies);
+    if (this.gender !== "female" || this.stat || this.nextScanTime > world.time || !this.childtype || !species || !currentRoundState().roundInProgress()) return null;
+    this.nextScanTime = world.time + 400;
+    const alone = true;
+    let partner: Mob | null = null;
+    const children = 0;
+    for (const M of world.mobsInView(this, 7)) {
+      // Check if it's conscious FIRST
+      if (M.stat !== Stat.Conscious) continue;
+      if (M.isType(species)) {
+        if (M.ckey) continue;
+        // Better safe than sorry ;_;
+        if ((M as Mob & { gender?: string }).gender === "male") partner = M;
+      } else if (M instanceof Living && !this.factionCheckMob(M)) {
+        // Shyness check. We're not shy in front of things that share a faction with us. We never mate when not alone
+        return null;
+      }
+    }
+    if (alone && partner && children < 3) {
+      const childspawn = pickWeight(weightedPaths(this.childtype));
+      const target = this.loc?.getTurf();
+      if (childspawn && target) return world.spawn<SimpleAnimal>(childspawn, target);
+    }
+    return null;
+  }
+
   /** MALE/FEMALE/NEUTER/PLURAL from the typetree (Lisa, Ian, the cats); make_babies needs it */
   gender: "male" | "female" | "neuter" | "plural" = "neuter";
 
@@ -590,6 +650,16 @@ export class SimpleAnimal extends Living {
     return true;
   }
 
+  /** emote(): not while out of it */
+  override emote(act: string, intentional = true) {
+    if (this.stat) return;
+    super.emote(act, intentional);
+  }
+  /** emote("me", m_type, message) as code calls it, never intentional: the custom emote refuses it, so nothing shows */
+  customEmote(message: string) {
+    this.emote(`me ${message}`, false);
+  }
+
   /** handle_automated_speech(): now and then a line from speak, or an emote, weighted by how many of each it has */
   handleAutomatedSpeech(override = false) {
     if (!this.speakChance || !(prob(this.speakChance) || override)) return;
@@ -601,17 +671,17 @@ export class SimpleAnimal extends Living {
         if (randomValue <= this.speak.length) this.say(pick(this.speak));
         else {
           randomValue -= this.speak.length;
-          if (see.length && randomValue <= see.length) this.emote(`me ${pick(see)}`);
-          else this.emote(`me ${pick(hear)}`);
+          if (see.length && randomValue <= see.length) this.customEmote(`${pick(see)}`);
+          else this.customEmote(`${pick(hear)}`);
         }
       } else this.say(pick(this.speak));
       return;
     }
-    if (!hear.length && see.length) this.emote(`me ${pick(see)}`);
-    if (hear.length && !see.length) this.emote(`me ${pick(hear)}`);
+    if (!hear.length && see.length) this.customEmote(`${pick(see)}`);
+    if (hear.length && !see.length) this.customEmote(`${pick(hear)}`);
     if (hear.length && see.length) {
-      if (rand(1, hear.length + see.length) <= see.length) this.emote(`me ${pick(see)}`);
-      else this.emote(`me ${pick(hear)}`);
+      if (rand(1, hear.length + see.length) <= see.length) this.customEmote(`${pick(see)}`);
+      else this.customEmote(`${pick(hear)}`);
     }
   }
 
@@ -1011,7 +1081,7 @@ export class HostileAnimal extends SimpleAnimal {
   aggro() {
     this.visionRange = this.aggroVisionRange;
     if (this.target && this.emoteTaunt.length && prob(this.tauntChance)) {
-      this.emote(`me ${pick(this.emoteTaunt)} at ${this.target.name}.`);
+      this.customEmote(`${pick(this.emoteTaunt)} at ${this.target.name}.`);
       this.tauntChance = Math.max(this.tauntChance - 7, 2);
     }
   }
@@ -1381,9 +1451,37 @@ world.events.on("movableZChanged", (AM: Atom, oldZ: number, newZ: number) => {
   if (AM instanceof SimpleAnimal && AM.aiStatus === AIStatus.ZOff && oldZ !== newZ) AM.toggleAi(AM.initialAiStatus);
 });
 
-/** /mob/living/simple_animal/cockroach: explosions are a terrible way to handle a cockroach */
+/** /mob/living/simple_animal/cockroach: squashed underfoot half the time, immune to explosions and to the nuke */
 class Cockroach extends SimpleAnimal {
   override type = "/mob/living/simple_animal/cockroach";
+  squishChance = 50;
+
+  override death(gibbed = false) {
+    // If the nuke is going off, then cockroaches are invincible. Keeps the nuke from killing them, cause cockroaches are immune to nukes.
+    if (currentRoundState().stationWasNuked()) return;
+    super.death(gibbed);
+  }
+
+  override crossed(AM: Movable, oldLoc: Atom | null) {
+    super.crossed(AM, oldLoc);
+    if (AM instanceof Mob) {
+      if (!(AM instanceof Living)) return;
+      if (AM.mobSize > MobSize.Small && !(AM.movementType & MovementType.Flying)) {
+        if (prob(this.squishChance)) {
+          AM.visibleMessage(`<span class='notice'>${escapeHtml(AM.name)} squashed ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You squashed ${escapeHtml(this.name)}.</span>`);
+          // Kills a normal cockroach
+          this.adjustBruteLoss(1);
+        } else this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} avoids getting crushed.</span>`);
+      }
+    } else if (AM.isType("/obj/structure")) {
+      if (prob(this.squishChance)) {
+        AM.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} was crushed under ${escapeHtml(AM.name)}.</span>`);
+        this.adjustBruteLoss(1);
+      } else this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} avoids getting crushed.</span>`);
+    }
+  }
+
+  /** Explosions are a terrible way to handle a cockroach */
   override exAct() {}
 }
 

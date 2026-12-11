@@ -15,7 +15,8 @@ import { Space } from "./turfs/turfs";
 import { registerEvent } from "./events/events";
 import { RoundEvent } from "./events/round_event";
 import { priorityAnnounce } from "./announce";
-import { pick, prob } from "./util";
+import { pick, prob, rand } from "./util";
+import { PROCESS_KILL } from "../controllers/master";
 
 export const EASTER = "Easter";
 
@@ -55,6 +56,22 @@ export class Egg extends Snack {
       this.reagents?.add(randomReagentId(), 15);
       this.color = this.reagents?.mixColor() ?? this.color;
     }
+  }
+  /** amount_grown (farm_animals.dm): how far a fertile egg on the floor is from hatching */
+  amountGrown = 0;
+  /** process(): a fertile egg hatches into a chick, but only while it lies on the floor */
+  process() {
+    if (this.loc?.isTurf()) {
+      this.amountGrown += rand(1, 2);
+      if (this.amountGrown >= 100) {
+        this.visibleMessage(`${e(this.name)} hatches with a quiet cracking sound.`);
+        world.spawn("/mob/living/simple_animal/chick", this.getTurf());
+        this.qdel();
+        return PROCESS_KILL;
+      }
+      return;
+    }
+    return PROCESS_KILL;
   }
   override attackSelf(user: Mob) {
     super.attackSelf(user);

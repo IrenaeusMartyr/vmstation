@@ -248,6 +248,13 @@ export class Drone extends SimpleAnimal {
     return true;
   }
 
+  /** mob_has_gravity(): always, as it negates gravity itself */
+  override mobHasGravity(): number {
+    return super.mobHasGravity() || Number(this.mobNegatesGravity());
+  }
+
+  override handleTemperatureDamage() {}
+
   override experiencePressureDifference() {}
 
   /** So they don't die trying to fix wiring */

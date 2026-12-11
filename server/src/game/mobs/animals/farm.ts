@@ -11,8 +11,8 @@ import { Human } from "../human";
 import { Living } from "../living";
 import { Reagents } from "../../reagents/holder";
 import { SSobj } from "../../../controllers/subsystems";
-import { PROCESS_KILL } from "../../../controllers/master";
-import { pick, prob, pTheir, rand } from "../../util";
+import { Egg } from "../../easter";
+import { pick, prob, pTheir, rand, shuffle } from "../../util";
 
 const MILK = "/datum/reagent/consumable/milk";
 const MAX_CHICKENS = 50;
@@ -20,6 +20,7 @@ const EGG_LAYING_MESSAGES = ["lays an egg.", "squats down and croons.", "begins 
 
 /** /obj/item/udder: 50u, starts with 20 milk, slowly refills */
 export class Udder {
+  name = "udder";
   reagents = new Reagents(50);
   constructor() {
     this.reagents.add(MILK, 20);
@@ -27,14 +28,15 @@ export class Udder {
   generateMilk() {
     if (prob(5)) this.reagents.add(MILK, rand(5, 10));
   }
-  milk(container: Item, user: Mob, animal: Mob) {
-    const target = (container as Item & { reagents?: Reagents }).reagents;
-    if (!target) return;
-    if (target.total >= target.maxVolume) {
-      user.toChat(`<span class='danger'>${escapeHtml(container.name)} is full.</span>`);
+  /** milkAnimal(): the message names the udder, not the animal */
+  milkAnimal(O: Item, user: Mob) {
+    const G = O as Item & { reagents: Reagents; volume: number };
+    if (G.reagents.total >= G.volume) {
+      user.toChat(`<span class='danger'>${escapeHtml(O.name)} is full.</span>`);
       return;
     }
-    if (this.reagents.transferTo(target, rand(5, 10)) > 0) user.visibleMessage(`${escapeHtml(user.name)} milks ${escapeHtml(animal.name)} using ${escapeHtml(container.name)}.`, `<span class='notice'>You milk ${escapeHtml(animal.name)} using ${escapeHtml(container.name)}.</span>`);
+    const transfered = this.reagents.transferTo(G.reagents, rand(5, 10));
+    if (transfered) user.visibleMessage(`${escapeHtml(user.name)} milks ${this.name} using the ${escapeHtml(O.name)}.`, `<span class='notice'>You milk ${this.name} using the ${escapeHtml(O.name)}.</span>`);
     else user.toChat("<span class='danger'>The udder is dry. Wait a bit longer...</span>");
   }
 }
@@ -44,43 +46,46 @@ const isGlass = (i: Item) => i.isType("/obj/item/reagent_containers/glass");
 export class Goat extends RetaliateAnimal {
   override type = "/mob/living/simple_animal/hostile/retaliate/goat";
   udder = new Udder();
+  override destroy() {
+    this.udder = null!;
+    super.destroy();
+  }
   override life(seconds: number) {
     super.life(seconds);
-    if (this.stat === Stat.Dead || this.destroyed) return;
-    // A goat sometimes just decides it hates everyone, and eventually calms down
-    if (!this.enemies.size && prob(1)) this.retaliate();
-    if (this.enemies.size && prob(10)) {
-      this.enemies.clear();
-      this.loseTarget();
-      this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} calms down.</span>`);
+    if (this.destroyed) return;
+    if (this.stat !== Stat.Dead) {
+      // Chance to go crazy and start wacking stuff
+      if (!this.enemies.size && prob(1)) this.retaliate();
+      if (this.enemies.size && prob(10)) {
+        this.enemies.clear();
+        this.loseTarget();
+        this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} calms down.</span>`);
+      }
     }
     if (this.stat !== Stat.Conscious) return;
     this.udder.generateMilk();
     this.eatPlants();
-    // Goats wander towards vines to eat them
     if (!this.pulledBy) {
-      const here = this.getTurf();
-      for (const d of [1, 2, 4, 8, 5, 6, 9, 10].sort(() => Math.random() - 0.5)) {
-        const t = here?.getStep(d);
-        if (t?.contents.some((c) => c.isType("/obj/structure/spacevine") || c.isType("/obj/structure/glowshroom"))) {
-          this.step(d);
-          break;
-        }
+      for (const direction of shuffle([1, 2, 4, 8, 5, 6, 9, 10])) {
+        const step = this.getTurf()?.getStep(direction);
+        // locate(spacevine) in step || locate(glowshroom) in step: "in" binds looser than ||, so only the vines are looked for
+        if (step && step.contents.some((c) => c.isType("/obj/structure/spacevine"))) this.step(direction);
       }
     }
   }
+  /** eat_plants(): the first vine and the first glowshroom where it stands */
   eatPlants() {
     let eaten = false;
-    for (const c of [...(this.getTurf()?.contents ?? [])]) {
-      if (c.isType("/obj/structure/spacevine")) {
-        const vine = c as typeof c & { eat?(m: Mob): void };
-        if (vine.eat) vine.eat(this);
-        else c.qdel();
-        eaten = true;
-      } else if (c.isType("/obj/structure/glowshroom")) {
-        c.qdel();
-        eaten = true;
-      }
+    const here = this.loc?.contents ?? [];
+    const SV = here.find((c) => c.isType("/obj/structure/spacevine")) as (Atom & { eat(m: Mob): void }) | undefined;
+    if (SV) {
+      SV.eat(this);
+      eaten = true;
+    }
+    const GS = here.find((c) => c.isType("/obj/structure/glowshroom"));
+    if (GS) {
+      GS.qdel();
+      eaten = true;
     }
     if (eaten && prob(10)) this.say("Nom");
   }
@@ -95,7 +100,7 @@ export class Goat extends RetaliateAnimal {
   }
   override attackBy(item: Item, user: Mob) {
     if (this.stat === Stat.Conscious && isGlass(item)) {
-      this.udder.milk(item, user, this);
+      this.udder.milkAnimal(item, user);
       return true;
     }
     return super.attackBy(item, user);
@@ -115,33 +120,51 @@ export class Goat extends RetaliateAnimal {
 export class Cow extends SimpleAnimal {
   override type = "/mob/living/simple_animal/cow";
   udder = new Udder();
+  override destroy() {
+    this.udder = null!;
+    super.destroy();
+  }
   override life(seconds: number) {
     super.life(seconds);
     if (this.stat === Stat.Conscious) this.udder.generateMilk();
   }
   override attackBy(item: Item, user: Mob) {
     if (this.stat === Stat.Conscious && isGlass(item)) {
-      this.udder.milk(item, user, this);
+      this.udder.milkAnimal(item, user);
       return true;
     }
     return super.attackBy(item, user);
   }
-  /** Cow tipping */
-  override attackHand(user: Mob) {
-    if (this.stat === Stat.Conscious && user.intent === Intent.Disarm && user instanceof Living) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} tips over ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You tip over ${escapeHtml(this.name)}.</span>`);
-      this.toChat(`<span class='userdanger'>You are tipped over by ${escapeHtml(user.name)}!</span>`);
-      this.paralyze(60);
+  /** Cow tipping: down as if dead, then a look at whoever did it */
+  override attackHand(M: Mob) {
+    if (!this.stat && M.intent === Intent.Disarm && this.iconState !== this.iconDead) {
+      M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} tips over ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You tip over ${escapeHtml(this.name)}.</span>`);
+      this.toChat(`<span class='userdanger'>You are tipped over by ${escapeHtml(M.name)}!</span>`);
+      this.paralyze(60, true);
+      this.iconState = this.iconDead;
       this.addTimer(() => {
-        if (this.stat !== Stat.Conscious || user.destroyed) return;
-        if (prob(75)) {
-          const how = pick(["imploringly.", "pleadingly.", "with a resigned expression."]);
-          this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} looks at ${escapeHtml(user.name)} ${how}</span>`, `<span class='revennotice'>You look at ${escapeHtml(user.name)} ${how}</span>`);
-        } else this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} seems resigned to its fate.</span>`, "<span class='revennotice'>You resign yourself to your fate.</span>");
+        if (this.stat || !M) return;
+        this.iconState = this.iconLiving;
+        let external = "";
+        let internal = "";
+        switch (pick([1, 2, 3, 4])) {
+          case 1:
+          case 2:
+          case 3: {
+            const text = pick(["imploringly.", "pleadingly.", "with a resigned expression."]);
+            external = `${escapeHtml(this.name)} looks at ${escapeHtml(M.name)} ${text}`;
+            internal = `You look at ${escapeHtml(M.name)} ${text}`;
+            break;
+          }
+          case 4:
+            external = `${escapeHtml(this.name)} seems resigned to its fate.`;
+            internal = "You resign yourself to your fate.";
+        }
+        this.visibleMessage(`<span class='notice'>${external}</span>`, `<span class='revennotice'>${internal}</span>`);
       }, rand(20, 50));
       return true;
     }
-    return super.attackHand(user);
+    return super.attackHand(M);
   }
 }
 
@@ -155,14 +178,23 @@ export class Chick extends SimpleAnimal {
   }
   override life(seconds: number) {
     super.life(seconds);
-    if (this.stat !== Stat.Conscious || this.ckey || this.destroyed) return;
-    // Holodeck chicks stay chicks forever
-    if (this.isType("/mob/living/simple_animal/chick/holo")) return;
-    this.amountGrown += rand(1, 2);
-    if (this.amountGrown >= 100) {
-      world.spawn("/mob/living/simple_animal/chicken", this.getTurf());
-      this.qdel();
+    if (this.stat === Stat.Dead || this.destroyed) return;
+    if (!this.stat && !this.ckey) {
+      this.amountGrown += rand(1, 2);
+      if (this.amountGrown >= 100) {
+        world.spawn("/mob/living/simple_animal/chicken", this.loc);
+        this.qdel();
+      }
     }
+  }
+}
+
+/** /mob/living/simple_animal/chick/holo: holodeck chicks stay chicks forever */
+export class HoloChick extends Chick {
+  override type = "/mob/living/simple_animal/chick/holo";
+  override life(seconds: number) {
+    super.life(seconds);
+    this.amountGrown = 0;
   }
 }
 
@@ -188,14 +220,15 @@ export class Chicken extends SimpleAnimal {
     this.pixelY = rand(0, 10);
     chickenCount++;
   }
-  override qdel() {
-    if (!this.destroyed) chickenCount--;
-    super.qdel();
+  override destroy() {
+    chickenCount--;
+    super.destroy();
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType(this.foodType)) {
       if (this.stat === Stat.Conscious && this.eggsleft < 8) {
-        user.visibleMessage(`${escapeHtml(user.name)} feeds ${escapeHtml(item.name)} to ${escapeHtml(this.name)}! ${pick(this.feedMessages)}`);
+        const feedmsg = `${escapeHtml(user.name)} feeds ${escapeHtml(item.name)} to ${escapeHtml(this.name)}! ${pick(this.feedMessages)}`;
+        user.visibleMessage(feedmsg);
         item.qdel();
         this.eggsleft += rand(1, 4);
       } else user.toChat(`<span class='warning'>${escapeHtml(this.name)} doesn't seem hungry!</span>`);
@@ -205,35 +238,20 @@ export class Chicken extends SimpleAnimal {
   }
   override life(seconds: number) {
     super.life(seconds);
-    if (this.stat !== Stat.Conscious || !this.eggType || this.eggsleft <= 0 || !prob(3)) return;
-    this.visibleMessage(`<span class='alertalien'>${escapeHtml(this.name)} ${pick(this.layMessage)}</span>`);
-    this.eggsleft--;
-    const egg = world.spawn<Item>(this.eggType, this.getTurf());
-    egg.pixelX = rand(-6, 6);
-    egg.pixelY = rand(-6, 6);
-    if (this.eggsFertile && chickenCount < MAX_CHICKENS && prob(25)) SSobj.processing.add(new Hatching(egg));
-  }
-}
-
-/** A fertile egg on the floor slowly hatches into a chick (snacks/egg/process()) */
-class Hatching {
-  amountGrown = 0;
-  constructor(readonly egg: Item) {}
-  get destroyed() {
-    return this.egg.destroyed;
-  }
-  process() {
-    if (!this.egg.loc?.isTurf()) return PROCESS_KILL;
-    this.amountGrown += rand(1, 2);
-    if (this.amountGrown < 100) return;
-    this.egg.visibleMessage(`${escapeHtml(this.egg.name)} hatches with a quiet cracking sound.`);
-    world.spawn("/mob/living/simple_animal/chick", this.egg.getTurf());
-    this.egg.qdel();
-    return PROCESS_KILL;
+    if (this.stat === Stat.Dead || this.destroyed) return;
+    if (!this.stat && prob(3) && this.eggsleft > 0 && this.eggType) {
+      this.visibleMessage(`<span class='alertalien'>${escapeHtml(this.name)} ${pick(this.layMessage)}</span>`);
+      this.eggsleft--;
+      const E = world.spawn<Item>(this.eggType, this.getTurf());
+      E.pixelX = rand(-6, 6);
+      E.pixelY = rand(-6, 6);
+      if (this.eggsFertile && chickenCount < MAX_CHICKENS && prob(25) && E instanceof Egg) SSobj.processing.add(E);
+    }
   }
 }
 
 registerType("/mob/living/simple_animal/hostile/retaliate/goat", Goat);
 registerType("/mob/living/simple_animal/cow", Cow);
 registerType("/mob/living/simple_animal/chick", Chick);
+registerType("/mob/living/simple_animal/chick/holo", HoloChick);
 registerType("/mob/living/simple_animal/chicken", Chicken);

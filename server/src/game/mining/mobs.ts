@@ -23,7 +23,6 @@ import { TempProjectile, type Projectile } from "../combat/weapons";
 import { CARDINALS } from "@vmstation/shared";
 import { pick, prob, rand } from "../util";
 import { Udder } from "../mobs/animals/farm";
-import { makeBabies } from "../mobs/animals/pets";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { SpawnerComponent } from "./necropolis";
 import { transferMind } from "../mobs/observer";
@@ -400,6 +399,7 @@ export class Goldgrub extends AsteroidMob {
 }
 // ---- gutlunches: lavaland's scavengers, milked by ashwalkers ----
 class NutrientSac extends Udder {
+  override name = "nutrient sac";
   constructor() {
     super();
     this.reagents.clear(); // starts empty, unlike a cow's udder
@@ -412,8 +412,6 @@ class NutrientSac extends Udder {
 export class Gutlunch extends AsteroidMob {
   override type = "/mob/living/simple_animal/hostile/asteroid/gutlunch";
   udder = new NutrientSac();
-  childtype: unknown = null;
-  animalSpecies: unknown = null;
   /** Only mobs in exactly its stat_attack state, not just those at least that far gone */
   statExclusive = true;
   /** CanAttack(): its own version, for stat_exclusive: the unconscious outside its factions, or the food it wants */
@@ -441,7 +439,7 @@ export class Gutlunch extends AsteroidMob {
   }
   override attackBy(item: Item, user: import("../../engine/mob").Mob) {
     if (this.stat === Stat.Conscious && item.isType("/obj/item/reagent_containers/glass")) {
-      this.udder.milk(item, user, this);
+      this.udder.milkAnimal(item, user);
       this.updateIcon();
       return true;
     }
@@ -470,7 +468,7 @@ export class Guthen extends Gutlunch {
   override life(seconds: number) {
     super.life(seconds);
     // Only breeding when full
-    if (this.udder.reagents.total >= this.udder.reagents.maxVolume && makeBabies(this as never)) {
+    if (this.udder.reagents.total >= this.udder.reagents.maxVolume && this.makeBabies()) {
       this.udder.reagents.clear();
       this.updateIcon();
     }

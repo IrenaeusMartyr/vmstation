@@ -663,6 +663,23 @@ export class Bed extends Chair {
   }
 }
 
+/** /obj/structure/bed/dogbed: named for its owner, the first dog in its area or whoever is buckled to it */
+export class DogBed extends Bed {
+  override type = "/obj/structure/bed/dogbed";
+  owner: Living | null = null;
+  /** update_owner() */
+  updateOwner(M: Living) {
+    this.owner = M;
+    this.name = `${M.name}'s bed`;
+    this.desc = `${M.name}'s bed! Looks comfy.`;
+  }
+  override async buckleMob(m: Living, user: Mob) {
+    const r = await super.buckleMob(m, user);
+    this.updateOwner(m);
+    return r;
+  }
+}
+
 export class Girder extends Structure {
   override type = "/obj/structure/girder";
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
@@ -1120,6 +1137,7 @@ registerType("/obj/structure/table", Table);
 registerType("/obj/structure/rack", Rack);
 registerType("/obj/structure/chair", Chair);
 registerType("/obj/structure/bed", Bed);
+registerType("/obj/structure/bed/dogbed", DogBed);
 registerType("/obj/structure/girder", Girder);
 /** /obj/structure/closet/secure_closet/freezer: shrugs off the first explosion, like a certain archaeologist's fridge */
 class FreezerCloset extends Closet {
