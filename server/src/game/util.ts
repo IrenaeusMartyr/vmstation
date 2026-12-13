@@ -284,3 +284,14 @@ export function randomRgb(): string {
   const hex = () => rand(0, 255).toString(16).toUpperCase().padStart(2, "0");
   return `#${hex()}${hex()}${hex()}`;
 }
+
+/** avoid_assoc_duplicate_keys(): a second "key" becomes "key (2)" */
+export function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, number>): string {
+  const used = usedKeys.get(inputKey);
+  if (used) {
+    usedKeys.set(inputKey, used + 1);
+    return `${inputKey} (${used + 1})`;
+  }
+  usedKeys.set(inputKey, 1);
+  return inputKey;
+}

@@ -24,7 +24,7 @@ import { Observer, notifyGhosts, grabGhost } from "../mobs/observer";
 import { takeOverallDamage } from "../mobs/bodyparts";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { addDataHudTo, HudType, removeDataHudFrom } from "../huds";
-import { displayTimeText, englishList, pick, pTheir, pThem, rand } from "../util";
+import { avoidAssocDuplicateKeys, displayTimeText, englishList, pick, pTheir, pThem, rand } from "../util";
 import { livingSay } from "../speech";
 import { prompts } from "../input";
 import { equipOutfit } from "../jobs";
@@ -77,16 +77,6 @@ const mapName = (A: { name: string } | null | undefined) => A?.name ?? "";
 /** blood_volume */
 const bloodVolumeOf = (L: Living) => (L as Living & { bloodVolume?: number }).bloodVolume ?? 0;
 
-/** avoid_assoc_duplicate_keys(): a second "key" becomes "key (2)" */
-function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, number>): string {
-  const used = usedKeys.get(inputKey);
-  if (used) {
-    usedKeys.set(inputKey, used + 1);
-    return `${inputKey} (${used + 1})`;
-  }
-  usedKeys.set(inputKey, 1);
-  return inputKey;
-}
 
 
 /** take_overall_damage() */

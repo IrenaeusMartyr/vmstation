@@ -12,7 +12,7 @@ test("implants, prisoner console, slots", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const I = await import("../src/game/items/implants");
-  const { PrisonerConsole } = await import("../src/game/machinery/prisoner");
+  const { PrisonerManagement } = await import("../src/game/machinery/prisoner");
   const { SlotMachine, spawnChip } = await import("../src/game/machinery/slots");
   const { prompts } = await import("../src/game/input");
   const { uplinkOf } = await import("../src/game/uplink/uplink");
@@ -96,15 +96,17 @@ test("implants, prisoner console, slots", async () => {
   assert.ok(!perp.actions.some((a: any) => a.name === "Activate" && imp.actions.includes(a)), "chem implants have no button");
 
   // The prisoner console doses it remotely
-  const con = world.spawn<any>("/obj/machinery/computer/prisoner", floor);
+  const con = world.spawn<any>("/obj/machinery/computer/prisoner/management", floor);
   con.stat = 0;
-  assert.ok(con instanceof PrisonerConsole);
-  sec.getAccess = () => [3];
-  con.uiAct(sec, "login", {});
-  const d = con.uiData();
-  assert.equal(d.chem.length, 1);
-  assert.equal(d.track[0].host, "Perp");
-  con.uiAct(sec, "inject", { id: d.chem[0].id, amount: 10 });
+  assert.ok(con instanceof PrisonerManagement);
+  sec.getAccess = () => [2];
+  assert.match(con.uiData(sec).html, /\{Log In\}/);
+  await con.uiAct(sec, "lock", {});
+  const page = con.uiData(sec).html as string;
+  assert.match(page, /ID: Perp \| Remaining Units: /);
+  assert.match(page, /Message Holder/);
+  const implantId = Number(/data-act='inject' data-p='\{&quot;implant&quot;:(\d+),&quot;amount&quot;:10\}'/.exec(page)![1]);
+  await con.uiAct(sec, "inject", { implant: implantId, amount: 10 });
   assert.ok(perp.reagents.has("/datum/reagent/toxin/chloralhydrate"), "remote injection");
   assert.equal(imp.reagents.total, 10);
   assert.ok(perpSaid.includes("<span class='italics'>You hear a faint beep.</span>"));

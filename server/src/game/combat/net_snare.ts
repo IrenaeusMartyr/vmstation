@@ -43,8 +43,8 @@ export class NettingPortal extends Effect {
     super.initialize();
     let teletarget: Atom | null = null;
     for (const com of world.instancesOf(TeleporterConsole)) {
-      const station = com.target ? com.station() : null;
-      if (station?.hub() && station.engaged) {
+      const station = com.target ? com.powerStation : null;
+      if (station?.teleporterHub && station.engaged) {
         teletarget = com.target;
       }
     }

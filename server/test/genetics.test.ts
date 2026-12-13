@@ -41,8 +41,20 @@ test("genetics", async () => {
   assert.equal(scanner.occupant, sub);
   const D = G.getDNA(sub);
   assert.equal(D.mutationIndex.size, G.DNA_MUTATION_BLOCKS, "eight gene blocks");
-  const data = con.uiData(doc) as any;
-  assert.equal(data.genes.length, G.DNA_MUTATION_BLOCKS, "the sequencer shows them all");
+  const page = (con.uiData(doc) as any).html as string;
+  assert.equal(page.match(/data-act='inspect'/g)?.length, G.DNA_MUTATION_BLOCKS, "the sequencer shows them all");
+  assert.match(page, /DNA scanner|Subject Status:/);
+  // The unique identifier page lists the identity digit by digit, and the buffers
+  con.currentScreen = "ui";
+  const ui = (con.uiData(doc) as any).html as string;
+  assert.equal(ui.match(/data-act='pulseui'/g)?.length, D.uniIdentity.length);
+  assert.match(ui, /Buffer Menu/);
+  await con.uiAct(doc, "setbuffer", { num: 1 });
+  assert.match((con.uiData(doc) as any).html, new RegExp(`Subject: ${sub.realName}`));
+  con.currentScreen = "mainmenu";
+  // Inspecting a gene shows its sequence links
+  await con.uiAct(doc, "inspect", { num: 1 });
+  assert.match((con.uiData(doc) as any).html, /data-act='pulsegene'/);
 
   // Fix the first inactive gene letter by letter through the console
   const path = [...D.mutationIndex.keys()].find((p) => p !== M.RACEMUT && !D.getMutation(p))!;

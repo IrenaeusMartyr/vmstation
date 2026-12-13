@@ -599,162 +599,6 @@ registerWindow("ssu", (c) => {
   c.body.append(section);
 });
 
-// Space Villain 2000
-registerWindow("arcade", (c) => {
-  const d = c.data;
-  c.body.append(
-    h("div", { style: "text-align:center" }, h("h3", null, d.enemy), h("div", { style: "font-size:1.2em; margin:8px 0" }, d.temp),
-      h("div", null, `Health: ${d.playerHp} | Magic: ${d.playerMp} | Enemy Health: ${d.enemyHp}`),
-      d.gameover ? h("button", { onclick: () => c.act("newgame") }, "New Game") : h("div", { class: "row", style: "justify-content:center" },
-        h("button", { disabled: d.blocked, onclick: () => c.act("attack") }, "Attack"), h("button", { disabled: d.blocked, onclick: () => c.act("heal") }, "Heal"), h("button", { disabled: d.blocked, onclick: () => c.act("charge") }, "Recharge Power"))),
-  );
-});
-
-// DNA modifier console. Genes are shown as pairs (top/bottom letter), click a letter then pick what it should be
-// The DNA scanner access console (machinery/computer/dna_console.dm), laid out as its browse() page with
-// html/browser/scannernew.css
-registerWindow("dnaconsole", (c) => {
-  const d = c.data;
-  const page = h("div", { class: "browse-page scannernew" });
-  c.body.append(page);
-  const link = (text: string, task: string, params: Record<string, unknown> = {}, cls = "") => h("a", { href: "#", class: cls, onclick: (e: Event) => { e.preventDefault(); c.act(task, params); } }, text);
-  const off = (text: string) => h("span", { class: "linkOff" }, text);
-  const line = (label: string, ...value: (Node | string)[]) => h("div", { class: "line" }, h("div", { class: "statusLabel" }, label), h("div", { class: "statusValue" }, ...value));
-  const bar = (pct: number, cls: string) => h("div", { class: "progressBar" }, h("div", { class: `progressFill ${cls}`, style: `width: ${Math.max(0, Math.min(100, pct))}%;` }));
-
-  // The status display
-  const status = h("div", { class: "statusDisplay" });
-  const scannerStatus = !d.scanner ? h("span", { class: "bad" }, "Error: No scanner detected")
-    : d.scanner.open ? "Open" : h("span", null, "Closed", d.scanner.locked ? h("span", { class: "bad" }, "(Locked)") : h("span", { class: "good" }, "(Unlocked)"));
-  status.append(line("Scanner:", scannerStatus));
-  if (d.occupantState === "viable" && d.occupant) {
-    const o = d.occupant;
-    status.append(line("Subject Status:", `${o.name} => `, h("span", { class: o.stat === "Conscious" ? "good" : o.stat === "Unconscious" ? "average" : "bad" }, o.stat)));
-    status.append(h("div", { class: "line" }, h("div", { class: "statusLabel" }, "Health:"), bar(o.health, "good"), h("div", { class: "statusValue" }, `${o.health} %`)));
-    status.append(h("div", { class: "line" }, h("div", { class: "statusLabel" }, "Radiation Level:"), bar(o.radiation, "bad"), h("div", { class: "statusValue" }, `${o.radiation} %`)));
-    status.append(line("Unique Enzymes :", h("span", { class: "highlight" }, o.ue)));
-    status.append(line("Last Operation:", o.lastChange));
-  } else status.append(line("Subject Status:", h("span", { class: "bad" }, d.occupantState === "invalid" ? "Invalid DNA structure" : d.occupantState === "none" ? "No subject detected" : "----")));
-  status.append(h("div", { class: "line" }, h("h3", null, "Radiation Emitter Status")));
-  status.append(line("Output Level:", String(d.radstrength)));
-  status.append(line("\u00a0\u00a0> Mutation:", d.mutationSpread));
-  status.append(line("Pulse Duration:", String(d.radduration)));
-  status.append(line("\u00a0\u00a0> Accuracy:", d.chanceToHit));
-  status.append(h("br"));
-
-  // The buttons
-  const buttons = h("div", null, link("Scan", "scan"));
-  if (d.scanner) {
-    buttons.append(link(`${d.scanner.open ? "Close" : "Open"} Scanner`, "toggleopen"));
-    buttons.append(d.scanner.open ? off(`${d.scanner.locked ? "Unlock" : "Lock"} Scanner`) : link(`${d.scanner.locked ? "Unlock" : "Lock"} Scanner`, "togglelock"));
-  } else buttons.append(off("Open Scanner"), " ", off("Lock Scanner"));
-  buttons.append(d.canScramble ? link("Scramble DNA", "scramble") : off("Scramble DNA"));
-  buttons.append(d.hasDisk ? link("Disk", "screen", { text: "disk" }) : off("Disk"));
-  buttons.append(d.screen === "mutations" ? off("Mutations") : link("Mutations", "screen", { text: "mutations" }));
-  buttons.append(d.screen === "mainmenu" || !d.screen ? off("Genetic Sequencer") : link("Genetic Sequencer", "screen", { text: "mainmenu" }));
-  buttons.append(d.screen === "ui" ? off("Unique Identifiers") : link("Unique Identifiers", "screen", { text: "ui" }));
-
-  // A gene's name, sequence and actions (display_sequence())
-  const sequence = (q: any) => {
-    const out = h("div", { class: "statusDisplay" });
-    if (!q) return out;
-    if (q.showName) {
-      out.append(h("div", { class: "statusLine" }, h("span", { class: q.quality ?? "" }, h("b", null, q.name)), h("small", null, ` (${q.alias})`)));
-      out.append(h("div", { class: "statusLine" }, `Instability : ${q.instability}`));
-    } else out.append(h("div", { class: "statusLine" }, h("b", null, q.alias)));
-    out.append(h("div", { class: "statusLine" }, q.desc));
-    if (q.chromosome) out.append(h("div", { class: "statusLine" }, "Chromosome status: ", q.chromosome.name ?? link("----", "applychromosome", { path: q.path, num: q.chromosome.num })));
-    if (q.scrambled) out.append(h("div", { class: "statusLine" }, "Sequence unreadable due to unpredictable mutation."));
-    else {
-      out.append(h("div", { class: "statusLine" }, "Sequence:"));
-      for (const b of q.blocks) {
-        const row = (cells: any[]) => h("tr", null, ...cells.map((g) => h("td", null, h("div", { class: "statusLine" }, h("span", { class: "dnaBlockNumber" }, link(g.gene, "pulsegene", { num: g.num, alias: q.alias }))))));
-        out.append(h("div", { class: "statusLine" }, h("table", { class: "statusDisplay" }, row(b.top), h("tr", null, ...b.top.map(() => h("td", null, h("div", { class: "statusLine" }, "|")))), row(b.bottom))));
-      }
-      out.append(h("div", { class: "clearBoth" }));
-    }
-    const acts = h("div", { class: "statusLine" });
-    if (q.canPrint) acts.append(link("Print Activator", "activator", { path: q.path, slot: q.storageSlot }), link("Print Mutator", "mutator", { path: q.path, slot: q.storageSlot }));
-    else acts.append(off("Print Activator"), off("Print Mutator"));
-    acts.append(h("br"));
-    if (q.storageSlot) {
-      acts.append(link("Delete", "deletemut", { num: q.storageSlot }));
-      acts.append(q.canExport ? link("Export", "exportdiskmut", { path: q.path }) : off("Export"));
-      acts.append(link("Back", "screen", { text: "mutations" }));
-    } else if (q.canStore) acts.append(link("Store", "savemut", { path: q.path }));
-    acts.append(q.canNullify ? link("Nullify", "nullify") : off("Nullify"));
-    out.append(acts);
-    return out;
-  };
-
-  switch (d.screen) {
-    case "working":
-      page.append(status, h("h1", null, "System Busy"), `Working ... Please wait (${d.workingTime} seconds)`);
-      break;
-    case "ui": {
-      page.append(status, buttons, h("h1", null, "Unique Identifiers"));
-      page.append(h("div", null, link("--", "setstrength", { num: d.radstrength - 1 }), " ", link("Output Level", "setstrength"), " ", link("++", "setstrength", { num: d.radstrength + 1 })));
-      page.append(h("div", null, link("--", "setduration", { num: d.radduration - 1 }), " ", link("Pulse Duration", "setduration"), " ", link("++", "setduration", { num: d.radduration + 1 })));
-      page.append(h("h3", null, "Irradiate Subject"));
-      const ui = h("div", { class: "statusValue" });
-      if (d.uniIdentity) {
-        let rowDiv = h("div", { class: "clearBoth" }, h("div", { class: "dnaBlockNumber" }, "1"));
-        ui.append(rowDiv);
-        const len = d.uniIdentity.length;
-        for (let i = 1; i <= len; i++) {
-          rowDiv.append(link(d.uniIdentity[i - 1], "pulseui", { num: i }, "dnaBlock"));
-          if (i % 21 === 0) ui.append((rowDiv = h("div", { class: "clearBoth" })));
-          if (i % 3 === 0 && i < len) rowDiv.append(h("div", { class: "dnaBlockNumber" }, String(i / 3 + 1)));
-        }
-      } else ui.append("---------");
-      page.append(h("div", { class: "line" }, h("div", { class: "statusLabel" }, "Unique Identifier:"), ui), h("br"), h("h1", null, "Buffer Menu"));
-      for (const b of d.buffers) {
-        const s = h("div", null, h("br"), `Slot ${b.i}: `);
-        if (b.empty) {
-          s.append(h("br"), "\tNo Data", h("br"), d.viable ? link("Save to Buffer", "setbuffer", { num: b.i }) : off("Save to Buffer"), off("Clear Buffer"), d.hasDisk ? link("Load from Disk", "loaddisk", { num: b.i }) : off("Load from Disk"), off("Save to Disk"));
-        } else {
-          s.append(h("br"), link("Label", "setbufferlabel", { num: b.i }), `: ${b.label}`, h("br"), `Subject: ${b.name}`);
-          if (b.UE && b.name && b.bloodType) {
-            s.append(h("br"), `Blood Type: ${b.bloodType}`, h("br"), `UE: ${b.UE} `, d.viable ? link("Occupant", "transferbuffer", { num: b.i, text: "ue" }) : off("Occupant"), link("Occupant:Delayed", "setdelayed", { num: b.i, delayaction: 3 }), d.injectorReady ? link("Injector", "injector", { num: b.i, text: "ue" }) : off("Injector"));
-          } else s.append(h("br"), "Blood Type: No Data", h("br"), "UE: No Data");
-          if (b.UI) s.append(h("br"), `UI: ${b.UI} `, d.viable ? link("Occupant", "transferbuffer", { num: b.i, text: "ui" }) : off("Occupant"), link("Occupant:Delayed", "setdelayed", { num: b.i, delayaction: 2 }), d.injectorReady ? link("Injector", "injector", { num: b.i, text: "ui" }) : off("Injector"));
-          else s.append(h("br"), "UI: No Data");
-          if (b.UE && b.name && b.bloodType && b.UI) s.append(h("br"), `UI+UE: ${b.UI}/${b.UE} `, d.viable ? link("Occupant", "transferbuffer", { num: b.i, text: "mixed" }) : off("Occupant"), link("Occupant:Delayed", "setdelayed", { num: b.i, delayaction: 4 }), d.injectorReady ? link("UI+UE Injector", "injector", { num: b.i, text: "mixed" }) : off("UI+UE Injector"));
-          s.append(h("br"), d.viable ? link("Save to Buffer", "setbuffer", { num: b.i }) : off("Save to Buffer"), link("Clear Buffer", "clearbuffer", { num: b.i }), d.hasDisk ? link("Load from Disk", "loaddisk", { num: b.i }) : off("Load from Disk"), d.hasDisk && !d.diskReadOnly ? link("Save to Disk", "savedisk", { num: b.i }) : off("Save to Disk"));
-        }
-        page.append(s);
-      }
-      break;
-    }
-    case "disk":
-      page.append(status, buttons);
-      if (d.disk) {
-        page.append(h("h3", null, d.disk.name), h("br"), link("Eject Disk", "ejectdisk"), h("br"));
-        if (d.disk.mutations.length) page.append(h("table", null, ...d.disk.mutations.map((m: any) => h("tr", null, h("td", null, off(m.name)), h("td", null, link("Delete", "deletediskmut", { num: m.num })), h("td", null, d.disk.canImport ? link("Import", "importdiskmut", { num: m.num }) : off("Import"))))));
-      } else page.append(h("br"), "Load diskette to start ----------");
-      break;
-    case "info":
-      page.append(sequence(d.sequence));
-      break;
-    case "mutations":
-      page.append(status, buttons, h("h3", null, "Mutation Storage:"));
-      page.append(h("table", null, ...d.stored.map((m: any) => h("tr", null, h("td", null, link(m.name, "inspectstorage", { num: m.num })), h("td", null, d.hasDisk ? link("Export", "exportdiskmut", { path: m.path }) : off("Export")), h("td", null, link("Delete", "deletemut", { num: m.num })), h("td", null, m.combine ? off("Combine") : link("Combine", "combine", { num: m.num }))))), h("br"));
-      page.append(h("h3", null, "Chromosome Storage:"), h("table", null, ...d.chromosomes.map((x: any) => h("tr", null, h("td", null, link(x.name, "ejectchromosome", { num: x.num }))))));
-      break;
-    default: {
-      page.append(status, buttons);
-      const seq = h("div", { class: "line" }, h("div", { class: "statusLabel" }, "Genetic Sequence:"), h("br"));
-      if (d.genes) {
-        for (const g of d.genes) seq.append(h("a", { href: "#", class: "clean", onclick: (e: Event) => { e.preventDefault(); c.act("inspect", { num: g.num }); } },
-          h("img", { class: g.selected ? "selected" : "unselected", src: `/assets/genetics/dna_${g.kind}.png`, width: "65", alt: g.kind === "extra" ? "Extra Mutation" : g.kind === "discovered" ? "Discovered Mutation" : "Undiscovered Mutation" })));
-        seq.append(h("br"));
-        if (d.sequence) seq.append(sequence(d.sequence));
-      } else seq.append("----------");
-      page.append(seq);
-    }
-  }
-});
-
 // bot control panel (beepsky, medibots, cleanbots...)
 registerWindow("botcontrol", (c) => {
   const d = c.data;
@@ -780,16 +624,6 @@ registerWindow("photo", (c) => {
   c.body.append(canvas, scribble ? h("div", { style: "margin-top:6px" }, "Written on the back:", h("br"), h("i", null, scribble)) : "");
 });
 
-// text adventure screens (orion trail). The server escapes everything it puts in lines
-registerWindow("textgame", (c) => {
-  const d = c.data;
-  c.body.append(h("h2", { style: "text-align:center; margin:4px 0 8px" }, d.title));
-  for (const l of d.lines as string[]) c.body.append(h("div", { style: "margin:4px 0", html: l }));
-  const btns = h("div", { style: "display:flex; flex-direction:column; align-items:flex-end; gap:4px; margin-top:10px" });
-  for (const b of d.buttons as { act: string; label: string; params?: Record<string, unknown> }[]) btns.append(h("button", { onclick: () => c.act(b.act, b.params ?? {}) }, b.label));
-  c.body.append(btns);
-});
-
 // slot machine
 registerWindow("slots", (c) => {
   const d = c.data;
@@ -801,28 +635,6 @@ registerWindow("slots", (c) => {
     h("div", { class: "dim" }, `Plays: ${d.plays} | Jackpots: ${d.jackpots} | Prize pool: ${d.money}`),
     h("div", { class: "row" }, h("button", { disabled: d.working, onclick: () => c.act("spin") }, d.working ? "Spinning..." : "Play!"), h("button", { disabled: d.working || !d.balance, onclick: () => c.act("refund") }, "Refund balance")),
     h("div", { class: "dim" }, `Accepts ${d.coins ? "coins" : "holochips"}. Alt-click your ID to withdraw a holochip.`));
-});
-
-// Prisoner management
-registerWindow("prisoner", (c) => {
-  const d = c.data;
-  if (!d.authenticated) return void c.body.append(h("button", { onclick: () => c.act("login") }, "Log In"));
-  c.body.append(h("div", { class: "row" }, h("button", { onclick: () => c.act("logout") }, "Log Out")));
-  const chem = h("div", { class: "section" }, h("h3", null, "Chemical Implants"));
-  if (!d.chem.length) chem.append(h("div", { class: "dim" }, "None found."));
-  for (const x of d.chem) chem.append(h("div", { class: "row" }, `${x.host} (${x.units}u) `, ...[1, 5, 10].map((n) => h("button", { onclick: () => c.act("inject", { id: x.id, amount: n }) }, `(${n})`))));
-  const tr = h("div", { class: "section" }, h("h3", null, "Tracking Implants"));
-  if (!d.track.length) tr.append(h("div", { class: "dim" }, "None found."));
-  for (const x of d.track) {
-    const msg = h("input", { placeholder: "message", "data-key": `m${x.id}`, style: "width:120px" }) as HTMLInputElement;
-    tr.append(h("div", { class: "row" }, `${x.host} | ${x.loc} | Health: ${x.health} `, msg, h("button", { onclick: () => c.act("warn", { id: x.id, text: msg.value }) }, "Message")));
-  }
-  const id = h("div", { class: "section" }, h("h3", null, "Prisoner ID"));
-  if (d.id) {
-    const g = h("input", { type: "number", value: String(d.id.goal), style: "width:70px", "data-key": "goal" }) as HTMLInputElement;
-    id.append(h("div", null, `${d.id.name}: ${d.id.points}/${d.id.goal} points`), h("div", { class: "row" }, "Goal: ", g, h("button", { onclick: () => c.act("goal", { value: Number(g.value) }) }, "Set"), h("button", { onclick: () => c.act("eject") }, "Eject")));
-  } else id.append(h("div", { class: "dim" }, "Insert a prisoner ID."));
-  c.body.append(chem, tr, id);
 });
 
 // operating computer + mech bay console
@@ -1009,16 +821,6 @@ registerWindow("gravgen", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "row" }, "Gravity Generator Breaker: ", h("button", { class: d.breaker ? "selected" : "", onclick: () => !d.breaker && c.act("toggle") }, "ON"), h("button", { class: d.breaker ? "" : "selected", onclick: () => d.breaker && c.act("toggle") }, "OFF")),
     h("div", { class: "section" }, d.charging ? h("div", null, h("span", { class: "bad" }, "WARNING"), ` Radiation Detected. ${d.charging}`) : h("div", null, d.on ? "Powered." : "Unpowered."), h("div", null, `Gravity Charge: ${d.charge}%`)));
-});
-
-// Teleporter console
-registerWindow("teleporter", (c) => {
-  const d = c.data;
-  if (!d.station) return void c.body.append(h("div", { class: "bad" }, "No power station linked."));
-  if (!d.hub) return void c.body.append(h("div", { class: "bad" }, "No hub linked."));
-  c.body.append(h("div", { class: "section" }, h("div", null, `Current regime: ${d.regime}`), h("div", null, `Current target: ${d.target ?? "None"}`), h("div", null, "Calibration: ", h("span", { class: d.calibration === "Optimal" ? "good" : d.calibration === "In Progress" ? "average" : "bad" }, d.calibration))),
-    h("div", { class: "row" }, h("button", { onclick: () => c.act("regime") }, "Change regime"), h("button", { onclick: () => c.act("calibrate") }, "Calibrate Hub")),
-    h("div", { class: "section" }, h("h3", null, "Set target"), ...(d.options.length ? d.options.map((o: any) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("target", { id: o.id }); } }, o.name))) : [h("div", { class: "dim" }, "Nothing to lock onto.")])));
 });
 
 // Atmospherics monitoring / tank control

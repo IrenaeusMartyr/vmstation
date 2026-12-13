@@ -63,11 +63,11 @@ function newPdaLog(paramRec: string | null, paramSender: string | null, paramMes
 const pdaLogs = new Map<number, PdaLog>();
 
 /** /datum/data_pda_msg/Topic(): the attached photo */
-registerUI("pdaphoto", (p, _action, params) => {
-  const M = pdaLogs.get(Number(params.log));
+registerUI("pdaphoto", (p, _action, params) => showPdaPhoto(p, pdaLogs.get(Number(params.log))));
+function showPdaPhoto(p: Parameters<Parameters<typeof registerUI>[1]>[0], M: PdaLog | undefined) {
   if (!M?.picture || !p.mob) return;
   p.openWindow({ id: "pdaphoto", kind: "browse", title: "PDA Photo", width: M.picture.w * 32, height: M.picture.h * 32, data: { html: "<canvas data-picture='pda_photo.png' width='192'></canvas>", pictures: { "pda_photo.png": M.picture } } });
-});
+}
 
 /** /datum/data_rc_msg/New() */
 function newRcLog(paramRec?: string, paramSender?: string, paramMessage?: string, paramStamp?: string, paramIdAuth?: string, paramPriority?: number): RcLog {
@@ -331,7 +331,8 @@ export class MessageMonitor extends Computer implements UIHost {
     if (this.hacking || this.emagged) this.message = REBOOTMSG;
     const s = this.linkedServer;
     const power = s && s.on ? "<font color='green'>[On]</font>" : "<font color='red'>[Off]</font>";
-    let dat = `<center><font color='blue'>${this.message}</font></center>`;
+    // the original's font tag is missing its closing bracket
+    let dat = `<center><font color='blue'${this.message}</font></center>`;
     if (this.auth) dat += `<h4><dd>${link("&#09;<font color='green'>[Authenticated]</font>", "auth")}&#09;/ Server Power: ${link(power, "active")}</h4>`;
     else dat += `<h4><dd>${link("&#09;<font color='red'>[Unauthenticated]</font>", "auth")}&#09;/ Server Power: <u>${power}</u></h4>`;
     if (this.hacking || this.emagged) this.screen = MonitorScreen.Hacked;
@@ -364,7 +365,7 @@ export class MessageMonitor extends Computer implements UIHost {
         dat += `<center>${link("Back", "back")} - ${link("Refresh", "refresh")}</center><hr>`;
         dat += "<table border='1' width='100%'><tr><th width='5%'>X</th><th width='15%'>Sender</th><th width='15%'>Recipient</th><th width='300px'>Message</th></tr>";
         for (const m of (s?.pdaMsgs ?? []).slice(0, 3000)) {
-          dat += `<tr><td width='5%'><center>${link("<span style='color: rgb(255,0,0)'>X</span>", "delete_logs", { id: m.id })}</center></td><td width='15%'>${e(m.sender)}</td><td width='15%'>${e(m.recipient)}</td><td width='300px'>${e(m.message)}</td></tr>`;
+          dat += `<tr><td width='5%'><center>${link("<span style='color: rgb(255,0,0)'>X</span>", "delete_logs", { id: m.id })}</center></td><td width='15%'>${e(m.sender)}</td><td width='15%'>${e(m.recipient)}</td><td width='300px'>${e(m.message)}${m.picture ? ` ${link("(Photo)", "photo", { id: m.id })}` : ""}</td></tr>`;
         }
         dat += "</table>";
         break;
@@ -467,17 +468,16 @@ export class MessageMonitor extends Computer implements UIHost {
         }
         const newkey = ((await prompts.text(user, "", "Please enter the new key (3 - 16 characters max):", MAX_MESSAGE_LEN)) ?? "").trim();
         // Whatever the length, it reports the key set: the warnings are overwritten before anyone sees them
-        if (newkey.length > 3 && newkey.length <= 16 && this.linkedServer) {
-          this.linkedServer.decryptkey = newkey;
-          log(LogCategory.Game, `${user.ckey ?? user.name} changed the message server key`);
-        }
+        if (newkey.length > 3 && newkey.length <= 16 && this.linkedServer) this.linkedServer.decryptkey = newkey;
         this.message = "<span class='notice'>NOTICE: Decryption key set.</span>";
         break;
       }
       case "hack": {
-        if (!hasHackSoftware(user) || !this.linkedServer) break;
+        if (!hasHackSoftware(user)) break;
         this.hacking = true;
         this.screen = MonitorScreen.Hacked;
+        // with no linked server the original runtimes here, and the console stays hacking for good
+        if (!this.linkedServer) return false;
         // 20 seconds for every character of the key. If the server's gone by then, it never finishes
         this.addTimer(() => {
           if (!this.linkedServer || user.destroyed) return;
@@ -518,6 +518,10 @@ export class MessageMonitor extends Computer implements UIHost {
         break;
       case "refresh":
         break;
+      case "photo":
+        // /datum/data_pda_msg/Topic()
+        if (user.client) showPdaPhoto(user.client as never, this.linkedServer?.pdaMsgs.find((m) => m.id === Number(params.id)));
+        return false;
       default:
         return false;
     }

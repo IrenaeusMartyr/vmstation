@@ -24,7 +24,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { displayTimeText, pick, prob, rand, sanitize } from "../util";
 import {
   type Mutation, makeMutation, getInitializedMutation, getSequence, getMutationTypeFromAlias, getMixedMutation,
   getMutationStabilizer, discoveredMutations, mutationTypeExists,
@@ -102,7 +102,7 @@ export class DnaConsole extends Computer implements UIHost {
   diskette: DataDisk | null = null;
   delayedAction: { action: number; buffer: number } | null = null;
   lastChange = "";
-  uiKind = "dnaconsole";
+  uiKind = "browse";
   uiSize: [number, number] = [800, 630];
   uiTitle() {
     return "DNA Modifier Console";
@@ -181,90 +181,236 @@ export class DnaConsole extends Computer implements UIHost {
 
   // ---- the window ----
 
+  /** ui_interact(): the browse page, as the original builds it */
   uiData(_user: Mob) {
+    const L = (task: string, label: string, params: Record<string, unknown> = {}, cls = "") =>
+      `<a${cls ? ` class='${cls}'` : ""} href='#' data-act='${task}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
     const C = this.connected && !this.connected.destroyed ? this.connected : null;
     let viable: Carbon | null = null;
-    let occupant: Record<string, unknown> | null = null;
-    let occupantState: "none" | "invalid" | "viable" | "noscanner" = "noscanner";
+    let occupantStatus = "<div class='line'><div class='statusLabel'>Subject Status:</div><div class='statusValue'>";
+    let scannerStatus = "";
+    let html = "";
     if (C && C.isOperational()) {
       const O = C.occupant as Living | null;
       if (O) {
+        // occupant is viable for dna modification
         if ((O instanceof Carbon && hasDNA(O) && !O.hasTrait(Trait.RadImmune) && !O.hasTrait(Trait.BadDna)) || C.scanLevel === 3) {
           viable = O as Carbon;
-          occupantState = "viable";
-          occupant = {
-            name: O.name,
-            stat: O.stat === Stat.Conscious ? "Conscious" : O.stat === Stat.Unconscious || O.stat === Stat.SoftCrit ? "Unconscious" : "DEAD",
-            health: Math.round(O.health),
-            radiation: O.radiation / (RAD_MOB_SAFE / 100),
-            ue: O instanceof Carbon && hasDNA(O) ? getDNA(O).uniqueEnzymes : "",
-            lastChange: this.lastChange || "----",
-          };
-        } else occupantState = "invalid";
-      } else occupantState = "none";
-    }
-    let stddev = this.radstrength * RADIATION_STRENGTH_MULTIPLIER;
-    const mutationSpread = `(-${stddev} to +${stddev} = 68 %) (-${2 * stddev} to +${2 * stddev} = 95 %)`;
-    stddev = C ? RADIATION_ACCURACY_MULTIPLIER / (this.radduration + C.precisionCoeff ** 2) : RADIATION_ACCURACY_MULTIPLIER / this.radduration;
-    // Hardcoded values from a z-table for a normal distribution
-    const chanceToHit = stddev <= 0.25 ? ">95 %" : stddev <= 0.5 ? "68-95 %" : stddev <= 0.75 ? "55-68 %" : "<38 %";
-    const data: Record<string, unknown> = {
-      screen: this.currentScreen,
-      scanner: C ? { open: C.stateOpen, locked: C.locked } : null,
-      occupantState,
-      occupant,
-      radstrength: this.radstrength,
-      mutationSpread,
-      radduration: this.radduration,
-      chanceToHit,
-      canScramble: !!viable && this.scrambleready < world.time,
-      hasDisk: !!this.diskette,
-      injectorReady: this.injectorready < world.time,
-      jokerReady: this.jokerready < world.time,
-      workingTime: this.radduration,
-    };
-    if (this.currentScreen === "ui") {
-      data.uniIdentity = viable ? getDNA(viable).uniIdentity : null;
-      data.buffers = this.buffer.map((slot, i) => {
-        const valid = !!slot && !!slot.name && !!((slot.UI && slot.UE) || (slot as Record<string, unknown>).SE);
-        return valid ? { i: i + 1, label: slot!.label ?? slot!.name, name: slot!.name, UI: slot!.UI ?? null, UE: slot!.UE ?? null, bloodType: slot!.blood_type ?? null } : { i: i + 1, empty: true };
-      });
-      data.diskReadOnly = this.diskette?.readOnly ?? true;
-      data.viable = !!viable;
-    } else if (this.currentScreen === "disk") {
-      data.disk = this.diskette ? { name: this.diskette.name, mutations: this.diskette.mutations.map((A, i) => ({ num: i + 1, name: A.name })), canImport: this.storedMutations.length < this.maxStorage } : null;
-    } else if (this.currentScreen === "info") {
-      const HM = this.storedMutations[this.currentStorage - 1];
-      if (HM) data.sequence = this.displaySequence(HM.type, this.currentStorage);
-      else this.currentScreen = "mainmenu";
-    } else if (this.currentScreen === "mutations") {
-      data.stored = this.storedMutations.map((HM, i) => ({ num: i + 1, name: HM.name, path: HM.type, combine: this.combine === HM.type }));
-      data.chromosomes = this.storedChromosomes.map((CM, i) => ({ num: i + 1, name: CM.name }));
-    } else if (this.currentScreen !== "working") {
-      if (viable) {
-        data.genes = this.getMutationList().map((A) => this.displayInactiveSequence(A)).filter(Boolean);
-        if (this.currentMutation && this.getMutationList(false, viable).includes(this.currentMutation)) data.sequence = this.displaySequence(this.currentMutation);
+          occupantStatus += `${e(O.name)} => `;
+          if (O.stat === Stat.Conscious) occupantStatus += "<span class='good'>Conscious</span>";
+          else if (O.stat === Stat.Unconscious) occupantStatus += "<span class='average'>Unconscious</span>";
+          else occupantStatus += "<span class='bad'>DEAD</span>";
+          occupantStatus += "</div></div>";
+          occupantStatus += `<div class='line'><div class='statusLabel'>Health:</div><div class='progressBar'><div style='width: ${O.health}%;' class='progressFill good'></div></div><div class='statusValue'>${O.health} %</div></div>`;
+          const rad = O.radiation / (RAD_MOB_SAFE / 100);
+          occupantStatus += `<div class='line'><div class='statusLabel'>Radiation Level:</div><div class='progressBar'><div style='width: ${rad}%;' class='progressFill bad'></div></div><div class='statusValue'>${rad} %</div></div>`;
+          const ue = hasDNA(O as Carbon) ? getDNA(O as Carbon).uniqueEnzymes : "";
+          occupantStatus += `<div class='line'><div class='statusLabel'>Unique Enzymes :</div><div class='statusValue'><span class='highlight'>${ue}</span></div></div>`;
+          occupantStatus += `<div class='line'><div class='statusLabel'>Last Operation:</div><div class='statusValue'>${this.lastChange ? this.lastChange : "----"}</div></div>`;
+        } else {
+          viable = null;
+          occupantStatus += "<span class='bad'>Invalid DNA structure</span></div></div>";
+        }
+      } else occupantStatus += "<span class='bad'>No subject detected</span></div></div>";
+      if (C.stateOpen) scannerStatus = "Open";
+      else {
+        scannerStatus = "Closed";
+        if (C.locked) scannerStatus += "<span class='bad'>(Locked)</span>";
+        else scannerStatus += "<span class='good'>(Unlocked)</span>";
       }
+    } else {
+      occupantStatus += "<span class='bad'>----</span></div></div>";
+      scannerStatus += "<span class='bad'>Error: No scanner detected</span>";
     }
-    return data;
+
+    let status = "<div class='statusDisplay'>";
+    status += `<div class='line'><div class='statusLabel'>Scanner:</div><div class='statusValue'>${scannerStatus}</div></div>`;
+    status += occupantStatus;
+    status += "<div class='line'><h3>Radiation Emitter Status</h3></div>";
+    let stddev = this.radstrength * RADIATION_STRENGTH_MULTIPLIER;
+    status += `<div class='line'><div class='statusLabel'>Output Level:</div><div class='statusValue'>${this.radstrength}</div></div>`;
+    status += `<div class='line'><div class='statusLabel'>&nbsp;&nbsp;&gt; Mutation:</div><div class='statusValue'>(-${stddev} to +${stddev} = 68 %) (-${2 * stddev} to +${2 * stddev} = 95 %)</div></div>`;
+    // a scanner that isn't working still counts here
+    const conn = this.connected;
+    if (conn) stddev = RADIATION_ACCURACY_MULTIPLIER / (this.radduration + conn.precisionCoeff ** 2);
+    else stddev = RADIATION_ACCURACY_MULTIPLIER / this.radduration;
+    // hardcoded values from a z-table for a normal distribution
+    let chanceToHit: string;
+    if (stddev >= 0 && stddev <= 0.25) chanceToHit = ">95 %";
+    else if (stddev >= 0.25 && stddev <= 0.5) chanceToHit = "68-95 %";
+    else if (stddev >= 0.5 && stddev <= 0.75) chanceToHit = "55-68 %";
+    else chanceToHit = "<38 %";
+    status += `<div class='line'><div class='statusLabel'>Pulse Duration:</div><div class='statusValue'>${this.radduration}</div></div>`;
+    status += `<div class='line'><div class='statusLabel'>&nbsp;&nbsp;&gt; Accuracy:</div><div class='statusValue'>${e(chanceToHit)}</div></div>`;
+    // Close statusDisplay div
+    status += "<br></div>";
+
+    let buttons = L("scan", "Scan");
+    if (conn) {
+      buttons += L("toggleopen", `${conn.stateOpen ? "Close" : "Open"} Scanner`);
+      if (conn.stateOpen) buttons += `<span class='linkOff'>${conn.locked ? "Unlock" : "Lock"} Scanner</span>`;
+      else buttons += L("togglelock", `${conn.locked ? "Unlock" : "Lock"} Scanner`);
+    } else buttons += "<span class='linkOff'>Open Scanner</span> <span class='linkOff'>Lock Scanner</span>";
+    buttons += viable && this.scrambleready < world.time ? L("scramble", "Scramble DNA") : "<span class='linkOff'>Scramble DNA</span>";
+    buttons += this.diskette ? L("screen", "Disk", { text: "disk" }) : "<span class='linkOff'>Disk</span>";
+    buttons += this.currentScreen === "mutations" ? "<span class='linkOff'>Mutations</span>" : L("screen", "Mutations", { text: "mutations" });
+    buttons += this.currentScreen === "mainmenu" || !this.currentScreen ? "<span class='linkOff'>Genetic Sequencer</span>" : L("screen", "Genetic Sequencer", { text: "mainmenu" });
+    buttons += this.currentScreen === "ui" ? "<span class='linkOff'>Unique Identifiers</span>" : L("screen", "Unique Identifiers", { text: "ui" });
+
+    switch (this.currentScreen) {
+      case "working":
+        html += status;
+        html += "<h1>System Busy</h1>";
+        html += `Working ... Please wait (${displayTimeText(this.radduration * 10)})`;
+        break;
+      case "ui": {
+        html += status;
+        html += buttons;
+        html += "<h1>Unique Identifiers</h1>";
+        html += `${L("setstrength", "--", { num: this.radstrength - 1 })} ${L("setstrength", "Output Level")} ${L("setstrength", "++", { num: this.radstrength + 1 })}`;
+        html += `<br>${L("setduration", "--", { num: this.radduration - 1 })} ${L("setduration", "Pulse Duration")} ${L("setduration", "++", { num: this.radduration + 1 })}`;
+        html += "<h3>Irradiate Subject</h3>";
+        html += "<div class='line'><div class='statusLabel'>Unique Identifier:</div><div class='statusValue'><div class='clearBoth'>";
+        const maxLineLen = 7 * DNA_BLOCK_SIZE;
+        if (viable) {
+          html += "<div class='dnaBlockNumber'>1</div>";
+          const ui = getDNA(viable).uniIdentity;
+          const len = ui.length;
+          for (let i = 1; i <= len; i++) {
+            html += L("pulseui", ui[i - 1], { num: i }, "dnaBlock");
+            if (i % maxLineLen === 0) html += "</div><div class='clearBoth'>";
+            if (i % DNA_BLOCK_SIZE === 0 && i < len) html += `<div class='dnaBlockNumber'>${i / DNA_BLOCK_SIZE + 1}</div>`;
+          }
+        } else html += "---------";
+        html += "</div></div><br><h1>Buffer Menu</h1>";
+        for (let i = 1; i <= this.buffer.length; i++) {
+          html += `<br>Slot ${i}: `;
+          const slot = this.buffer[i - 1];
+          if (!slot || !Object.keys(slot).length || !slot.name || !((slot.UI && slot.UE) || (slot as Record<string, unknown>).SE)) {
+            html += "<br>\tNo Data";
+            html += viable ? `<br>${L("setbuffer", "Save to Buffer", { num: i })}` : "<br><span class='linkOff'>Save to Buffer</span>";
+            html += "<span class='linkOff'>Clear Buffer</span>";
+            html += this.diskette ? L("loaddisk", "Load from Disk", { num: i }) : "<span class='linkOff'>Load from Disk</span>";
+            html += "<span class='linkOff'>Save to Disk</span>";
+          } else {
+            const { UI: ui, UE: ue, name, label, blood_type: bloodType } = slot;
+            html += `<br>\t${L("setbufferlabel", "Label", { num: i })}: ${e(label ? label : name)}`;
+            html += `<br>\tSubject: ${e(name)}`;
+            if (ue && name && bloodType) {
+              html += `<br>\tBlood Type: ${e(bloodType)}`;
+              html += `<br>\tUE: ${ue} `;
+              html += viable ? L("transferbuffer", "Occupant", { num: i, text: "ue" }) : "<span class='linkOff'>Occupant</span>";
+              html += L("setdelayed", "Occupant:Delayed", { num: i, delayaction: SCANNER_ACTION_UE });
+              html += this.injectorready < world.time ? L("injector", "Injector", { num: i, text: "ue" }) : "<span class='linkOff'>Injector</span>";
+            } else {
+              html += "<br>\tBlood Type: No Data";
+              html += "<br>\tUE: No Data";
+            }
+            if (ui) {
+              html += `<br>\tUI: ${ui} `;
+              html += viable ? L("transferbuffer", "Occupant", { num: i, text: "ui" }) : "<span class='linkOff'>Occupant</span>";
+              html += L("setdelayed", "Occupant:Delayed", { num: i, delayaction: SCANNER_ACTION_UI });
+              html += this.injectorready < world.time ? L("injector", "Injector", { num: i, text: "ui" }) : "<span class='linkOff'>Injector</span>";
+            } else html += "<br>\tUI: No Data";
+            if (ue && name && bloodType && ui) {
+              html += `<br>\tUI+UE: ${ui}/${ue} `;
+              html += viable ? L("transferbuffer", "Occupant", { num: i, text: "mixed" }) : "<span class='linkOff'>Occupant</span>";
+              html += L("setdelayed", "Occupant:Delayed", { num: i, delayaction: SCANNER_ACTION_MIXED });
+              html += this.injectorready < world.time ? L("injector", "UI+UE Injector", { num: i, text: "mixed" }) : "<span class='linkOff'>UI+UE Injector</span>";
+            }
+            html += viable ? `<br>${L("setbuffer", "Save to Buffer", { num: i })}` : "<br><span class='linkOff'>Save to Buffer</span>";
+            html += L("clearbuffer", "Clear Buffer", { num: i });
+            html += this.diskette ? L("loaddisk", "Load from Disk", { num: i }) : "<span class='linkOff'>Load from Disk</span>";
+            html += this.diskette && !this.diskette.readOnly ? L("savedisk", "Save to Disk", { num: i }) : "<span class='linkOff'>Save to Disk</span>";
+          }
+        }
+        break;
+      }
+      case "disk":
+        html += status;
+        html += buttons;
+        if (this.diskette) {
+          html += `<h3>${e(this.diskette.name)}</h3><br>`;
+          html += `${L("ejectdisk", "Eject Disk")}<br>`;
+          if (this.diskette.mutations.length) {
+            html += "<table>";
+            this.diskette.mutations.forEach((A, i) => {
+              html += `<tr><td><span class='linkOff'>${e(A.name)}</span></td>`;
+              html += `<td>${L("deletediskmut", "Delete", { num: i + 1 })}</td>`;
+              if (this.storedMutations.length < this.maxStorage) html += `<td>${L("importdiskmut", "Import", { num: i + 1 })}</td>`;
+              else html += "<td><td><span class='linkOff'>Import</span></td>";
+              html += "</tr>";
+            });
+            html += "</table>";
+          }
+        } else html += "<br>Load diskette to start ----------";
+        break;
+      case "info":
+        if (this.storedMutations.length) {
+          if (this.storedMutations.length >= this.currentStorage) {
+            const HM = this.storedMutations[this.currentStorage - 1];
+            if (HM) html += this.displaySequence(HM.type, this.currentStorage) ?? "";
+          }
+        } else this.currentScreen = "mainmenu";
+        break;
+      case "mutations":
+        html += status;
+        html += buttons;
+        html += "<h3>Mutation Storage:<br></h3>";
+        html += "<table>";
+        for (const HM of this.storedMutations) {
+          const i = this.storedMutations.indexOf(HM) + 1;
+          html += `<tr><td>${L("inspectstorage", e(HM.name), { num: i })}</td>`;
+          if (this.diskette) html += `<td>${L("exportdiskmut", "Export", { path: HM.type })}</td>`;
+          else html += "<td><td><span class='linkOff'>Export</span></td>";
+          html += `<td>${L("deletemut", "Delete", { num: i })}</td>`;
+          if (this.combine === HM.type) html += "<td><span class='linkOff'>Combine</span></td></tr>";
+          else html += `<td>${L("combine", "Combine", { num: i })}</td></tr>`;
+        }
+        html += "</table><br>";
+        html += "<h3>Chromosome Storage:<br></h3>";
+        html += "<table>";
+        this.storedChromosomes.forEach((CM, i) => (html += `<td>${L("ejectchromosome", e(CM.name), { num: i + 1 })}</td><br>`));
+        html += "</table>";
+        break;
+      default:
+        html += status;
+        html += buttons;
+        html += "<div class='line'><div class='statusLabel'>Genetic Sequence:</div><br>";
+        if (viable) {
+          for (const A of this.getMutationList()) html += this.displayInactiveSequence(A) ?? "";
+          html += "<br>";
+          if (this.currentMutation && this.getMutationList(false, viable).includes(this.currentMutation)) html += this.displaySequence(this.currentMutation) ?? "";
+          html += "</div><br>";
+        } else html += "----------";
+    }
+    return { html: `<div class='scannernew'>${html}</div>` };
   }
 
   /** display_inactive_sequence(): a gene's icon on the sequencer */
   displayInactiveSequence(mutation: string) {
+    let cls = "unselected";
     const viable = this.getViableOccupant();
     if (!viable) return null;
-    // Looked up by position, so people can't read the mutations straight out of the page
+    // We do this because we dont want people using sysexp or similair tools to just read the mutations.
     let location = [...getDNA(viable).mutationIndex.keys()].indexOf(mutation) + 1;
     if (!location) {
       const mutations = this.getMutationList(true);
       if (mutations.includes(mutation)) location = mutations.indexOf(mutation) + 1;
     }
-    const kind = location > DNA_MUTATION_BLOCKS ? "extra" : discoveredMutations.has(mutation) ? "discovered" : "undiscovered";
-    return { num: location, kind, selected: mutation === this.currentMutation };
+    if (mutation === this.currentMutation) cls = "selected";
+    const link = `<a class='clean' href='#' data-act='inspect' data-p='${e(JSON.stringify({ num: location }))}'>`;
+    if (location > DNA_MUTATION_BLOCKS) return `${link}<img class='${cls}' src='/assets/genetics/dna_extra.png' width = '65'  alt='Extra Mutation'></a>`;
+    if (discoveredMutations.has(mutation)) return `${link}<img class='${cls}' src='/assets/genetics/dna_discovered.png' width = '65'  alt='Discovered Mutation'></a>`;
+    return `${link}<img class='${cls}' src='/assets/genetics/dna_undiscovered.png' width = '65' alt=Undiscovered Mutation'></a>`;
   }
 
-  /** display_sequence(): a gene's name, description, chromosome and sequence, with what can be done to it */
-  displaySequence(mutation: string, storageSlot = 0) {
+  /** display_sequence(): a gene's name, description, chromosome and sequence, with what can be done to it. The storage
+   *  slot is for when viewing from the stored mutations */
+  displaySequence(mutation: string, storageSlot = 0): string | null {
+    const L = (task: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${task}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
+    let html = "";
+    if (!mutation) return null;
     let mutName = "Unknown gene";
     let mutDesc = "No information available.";
     let discovered = false;
@@ -291,57 +437,73 @@ export class DnaConsole extends Computer implements UIHost {
       instability = A.instability;
     }
     const extra = !!viable && !(storageSlot || getDNA(viable).mutationInSequence(mutation));
-    let quality: string | null = null;
     if (discovered && !scrambled) {
-      quality = A.quality === POSITIVE ? "good" : A.quality === MINOR_NEGATIVE ? "average" : A.quality === NEGATIVE ? "bad" : null;
+      const mutcolor = A.quality === POSITIVE ? "good" : A.quality === MINOR_NEGATIVE ? "average" : A.quality === NEGATIVE ? "bad" : "";
       if (HM) instability *= getMutationStabilizer(HM);
-    }
-    let chromosome: { name: string | null; num: number } | null = null;
-    if (active && !storageSlot && HM?.canChromosome && viable && getDNA(viable).mutations.includes(HM)) {
-      chromosome = { name: HM.chromosomeName, num: getDNA(viable).mutations.indexOf(HM) + 1 };
-    }
-    const blocks: { top: { gene: string; num: number }[]; bottom: { gene: string; num: number }[] }[] = [];
-    if (!scrambled) {
-      const wholeSequence = this.getValidGeneString(mutation) ?? "";
-      for (let block = 1; block <= A.blocks; block++) {
-        const sequence = wholeSequence.slice((block - 1) * DNA_SEQUENCE_LENGTH * 2, DNA_SEQUENCE_LENGTH * 2 * block);
-        const top = [];
-        const bottom = [];
-        for (let i = 1; i <= DNA_SEQUENCE_LENGTH; i++) {
-          const num = 1 + (i - 1) * 2;
-          top.push({ gene: sequence[num - 1] ?? "", num: num + DNA_SEQUENCE_LENGTH * 2 * (block - 1) });
-        }
-        for (let i = 1; i <= DNA_SEQUENCE_LENGTH; i++) {
-          const num = i * 2;
-          bottom.push({ gene: sequence[num - 1] ?? "", num: num + DNA_SEQUENCE_LENGTH * 2 * (block - 1) });
-        }
-        blocks.push({ top, bottom });
+      html += `<div class='statusDisplay'><div class='statusLine'><span class='${mutcolor}'><b>${e(mutName)}</b></span><small> (${e(alias)})</small><br>`;
+      html += `<div class='statusLine'>Instability : ${Math.round(instability)}</span><br>`;
+    } else html += `<div class='statusDisplay'><div class='statusLine'><b>${e(alias)}</b><br>`;
+    html += `<div class='statusLine'>${e(mutDesc)}<br></div>`;
+    if (active && !storageSlot && viable) {
+      const D = getDNA(viable);
+      if (HM?.canChromosome && D.mutations.includes(HM)) {
+        const i = D.mutations.indexOf(HM) + 1;
+        let chromosomeName = L("applychromosome", "----", { path: mutation, num: i });
+        if (HM.chromosomeName) chromosomeName = e(HM.chromosomeName);
+        html += `<div class='statusLine'>Chromosome status: ${chromosomeName}<br></div>`;
       }
     }
-    return {
-      path: mutation,
-      alias,
-      showName: discovered && !scrambled,
-      name: mutName,
-      desc: mutDesc,
-      quality,
-      instability: Math.round(instability),
-      scrambled,
-      active,
-      chromosome,
-      blocks,
-      canPrint: (active || !!storageSlot) && this.injectorready < world.time && !scrambled,
-      storageSlot,
-      canExport: this.storedMutations.length < this.maxStorage && !!this.diskette && !this.diskette.readOnly,
-      canStore: !storageSlot && active && !scrambled,
-      canNullify: extra || scrambled,
-    };
+    html += "<div class='statusLine'>Sequence:<br><br></div>";
+    if (!scrambled) {
+      for (let block = 1; block <= A.blocks; block++) {
+        const wholeSequence = this.getValidGeneString(mutation) ?? "";
+        const sequence = wholeSequence.slice((block - 1) * DNA_SEQUENCE_LENGTH * 2, DNA_SEQUENCE_LENGTH * 2 * block);
+        html += "<div class='statusLine'><table class='statusDisplay'><tr>";
+        for (let i = 1; i <= DNA_SEQUENCE_LENGTH; i++) {
+          const num = 1 + (i - 1) * 2;
+          const genenum = num + DNA_SEQUENCE_LENGTH * 2 * (block - 1);
+          html += `<td><div class='statusLine'><span class='dnaBlockNumber'>${L("pulsegene", sequence[num - 1] ?? "", { num: genenum, alias })}</span></div></td>`;
+        }
+        html += "</tr><tr>";
+        for (let i = 1; i <= DNA_SEQUENCE_LENGTH; i++) html += "<td><div class='statusLine'>|</div></td>";
+        html += "</tr><tr>";
+        for (let i = 1; i <= DNA_SEQUENCE_LENGTH; i++) {
+          const num = i * 2;
+          const genenum = num + DNA_SEQUENCE_LENGTH * 2 * (block - 1);
+          html += `<td><div class='statusLine'><span class='dnaBlockNumber'>${L("pulsegene", sequence[num - 1] ?? "", { num: genenum, alias })}</span></div></td>`;
+        }
+        html += "</tr></table></div>";
+      }
+      html += "<br><br><br><br><br>";
+    } else html = "<div class='statusLine'>Sequence unreadable due to unpredictable mutation.</div>";
+    if ((active || storageSlot) && this.injectorready < world.time && !scrambled) {
+      html += L("activator", "Print Activator", { path: mutation, slot: storageSlot });
+      html += L("mutator", "Print Mutator", { path: mutation });
+    } else {
+      html += "<span class='linkOff'>Print Activator</span>";
+      html += "<span class='linkOff'>Print Mutator</span>";
+    }
+    html += "<br><div class='statusLine'>";
+    if (storageSlot) {
+      html += L("deletemut", "Delete", { num: storageSlot });
+      if (this.storedMutations.length < this.maxStorage && this.diskette && !this.diskette.readOnly) html += L("exportdiskmut", "Export", { path: mutation });
+      else html += "<span class='linkOff'>Export</span>";
+      html += L("screen", "Back", { text: "mutations" });
+    } else if (active && !scrambled) html += L("savemut", "Store", { path: mutation });
+    if (extra || scrambled) html += L("nullify", "Nullify");
+    else html += "<span class='linkOff'>Nullify</span>";
+    html += "</div></div>";
+    return html;
   }
 
   async uiAct(user: Mob, task: string, params: Record<string, unknown>) {
     if (!user.loc?.isTurf()) return;
     if (!((this.loc?.isTurf() && user.adjacent(this)) || user.isType("/mob/living/silicon"))) return;
     if (this.currentScreen === "working") return;
+    world.events.emit("touched", this, user, null);
+    user.setMachine(this);
+    // Topic's last_change: what the page shows as the last operation, until the next action
+    this.lastChange = "";
     const viable = this.getViableOccupant();
     let num = Math.round(Number(params.num ?? 0)) || 0;
     switch (task) {
@@ -373,7 +535,7 @@ export class DnaConsole extends Computer implements UIHost {
         }
         break;
       case "setbufferlabel": {
-        const text = (await prompts.text(user, "Input a Text", "Input a new label:", 256))?.replace(/[<>]/g, "");
+        const text = sanitize((await prompts.text(user, "Input a Text", "Input a new label:", 256)) ?? "");
         if (num && text) {
           num = Math.max(1, Math.min(num, NUMBER_OF_BUFFERS));
           const slot = this.buffer[num - 1];
@@ -452,7 +614,9 @@ export class DnaConsole extends Computer implements UIHost {
       case "inspect":
         if (viable) {
           const mutations = this.getMutationList(true);
-          const M = mutations[num - 1] ?? null;
+          // out of the list, the original runtimes
+          if (num < 1 || num > mutations.length) return false;
+          const M = mutations[num - 1];
           this.currentMutation = this.currentMutation === M ? null : M;
         }
         break;
@@ -586,21 +750,26 @@ export class DnaConsole extends Computer implements UIHost {
         }
         break;
       case "ejectchromosome": {
+        // the original's check is backwards: only the last chromosome comes out, anything past it runtimes
+        if (this.storedChromosomes.length > num) break;
         const CM = this.storedChromosomes[num - 1];
-        if (CM) {
+        if (!CM) return false;
+        {
           CM.forceMove(this.getTurf());
           this.storedChromosomes.splice(num - 1, 1);
         }
         break;
       }
       case "applychromosome":
-        if (viable) {
+        // the same backwards check: only the last mutation takes a chromosome
+        if (viable && getDNA(viable).mutations.length <= num) {
           const D = getDNA(viable);
           const HM = D.mutations[num - 1];
-          if (HM) {
+          if (!HM) return false;
+          {
             const chromosomes = this.storedChromosomes.filter((CM) => CM.canApply(HM));
             if (chromosomes.length) {
-              const names = chromosomes.map((CM, i) => `${CM.name} (${i + 1})`);
+              const names = chromosomes.map((CM) => CM.name);
               const choice = await prompts.choose(user, "Select a chromosome to apply", names);
               const CM = choice ? chromosomes[names.indexOf(choice)] : null;
               if (CM && this.storedChromosomes.includes(CM)) {
@@ -626,7 +795,7 @@ export class DnaConsole extends Computer implements UIHost {
     C.locked = true;
     this.currentScreen = "working";
     updateUIs(this);
-    await new Promise((r) => setTimeout(r, this.radduration * 1000));
+    await new Promise<void>((r) => this.addTimer(r, this.radduration * 10));
     this.currentScreen = "ui";
     if (!viable.destroyed && !C.destroyed && C.occupant === viable) {
       viable.radiation += (RADIATION_IRRADIATION_MULTIPLIER * this.radduration * this.radstrength) / C.damageCoeff ** 2;
@@ -660,7 +829,9 @@ export class DnaConsole extends Computer implements UIHost {
     let newGene = (await prompts.choose(user, `From ${original} to-`, genes)) ?? original;
     // No cheesing
     if (viable === this.getViableOccupant()) {
-      if (newGene === "JOKER" && this.jokerready < world.time && this.currentMutation) {
+      if (newGene === "JOKER" && this.jokerready < world.time) {
+        // the true genes are the inspected gene's, whichever was pulsed; with none inspected the original runtimes
+        if (!this.currentMutation) return;
         const trueGenes = getSequence(this.currentMutation);
         newGene = trueGenes[num - 1];
         this.jokerready = world.time + JOKER_TIMEOUT - JOKER_UPGRADE * (this.connected.precisionCoeff - 1);

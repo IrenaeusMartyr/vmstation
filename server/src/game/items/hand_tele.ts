@@ -75,8 +75,8 @@ export class HandTele extends Item implements PortalCreator {
       if (!A || A.noteleport) {
         continue;
       }
-      const station = com.station();
-      this.choices.set(`${A.name} (${station?.hub() && station.engaged ? "Active" : "Inactive"})`, com.target);
+      const station = com.powerStation;
+      this.choices.set(`${A.name} (${station?.teleporterHub && station.engaged ? "Active" : "Inactive"})`, com.target);
     }
     const L = world.level(here.z);
     const turfs = [...world.turfsInRange(here, 10)].filter((T) => T !== here && L && T.x <= L.width - 8 && T.x >= 8 && T.y <= L.height - 8 && T.y >= 8 && !T.area.noteleport); // putting them at the edge is dumb
