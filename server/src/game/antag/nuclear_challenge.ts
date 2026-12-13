@@ -62,7 +62,7 @@ export class NuclearChallenge extends Item {
 
     priorityAnnounce(warDeclaration, "Declaration of War", "sound/machines/alarm");
     user.toChat("You've attracted the attention of powerful forces within the syndicate. A bonus bundle of telecrystals has been granted to your team. Great things await you if you complete the mission.");
-    for (const board of syndicateShuttleBoards) board.challenge = true;
+    for (const board of syndicateShuttleBoards()) board.challenge = true;
     for (const D of jamOnWardec) D.jammed = true;
     this.distributeTelecrystals(user);
     settings.game.shuttleRefuelDelay = Math.max(settings.game.shuttleRefuelDelay, CHALLENGE_SHUTTLE_DELAY);
@@ -116,7 +116,7 @@ export class NuclearChallenge extends Item {
     if (world.players.size < CHALLENGE_MIN_PLAYERS) return user.toChat("The enemy crew is too small to be worth declaring war on."), false;
     if (!onSyndieBase(user)) return user.toChat("You have to be at your base to use this."), false;
     if (world.time - SSticker.roundStartTime > CHALLENGE_TIME_LIMIT) return user.toChat("It's too late to declare hostilities. Your benefactors are already busy with other schemes. You'll have to make do with what you have on hand."), false;
-    if ([...syndicateShuttleBoards].some((board) => board.moved)) return user.toChat("The shuttle has already been moved! You have forfeit the right to declare war."), false;
+    if ([...syndicateShuttleBoards()].some((board) => board.moved)) return user.toChat("The shuttle has already been moved! You have forfeit the right to declare war."), false;
     return true;
   }
 }

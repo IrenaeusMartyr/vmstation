@@ -1,7 +1,8 @@
 // The Declaration of War and the shuttle console subtypes (nuclear_challenge.dm, syndicate.dm, ferry.dm,
 // mine_items.dm): declaring from the base, the bonus split between uplinks, jammed navigation consoles, the shuttle
 // held at base and the refuel delay; a moved shuttle forfeiting the challenge; the drop pod one way; the ferry's
-// firewall and request; the mining console's warning to head revolutionaries
+// firewall and request; the mining console's warning to head revolutionaries; the syndicate board's state carried through
+// a rebuild; the generic console (computer.dm) with no shuttle, the emag and the Close link
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -47,7 +48,7 @@ test("nuclear challenge", async () => {
   Object.defineProperty(world.players, "size", { get: () => 50, configurable: true });
   SSticker.roundStartTime = world.time;
   settings.game.shuttleRefuelDelay = 12000;
-  const board = [...syndicateShuttleBoards][0];
+  const board = [...syndicateShuttleBoards()][0];
   assert.ok(board, "a syndicate shuttle console");
   challenge.attackSelf(leader);
   for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
@@ -115,4 +116,27 @@ test("nuclear challenge", async () => {
   told.length = 0;
   mining.attackHand(h);
   assert.ok(!told.some((m) => m.includes("REALLY dumb idea")), "only once");
+
+  // The board keeps its state through a rebuild: moved stays moved
+  const { deconstructComputer } = await import("../src/game/machinery/construction");
+  const syndieTurf = syndie.getTurf()!;
+  deconstructComputer(syndie, null);
+  syndie.qdel();
+  const frame: any = syndieTurf.contents.find((a: any) => a.isType("/obj/structure/frame/computer"))!;
+  assert.ok(frame.circuit?.isType("/obj/item/circuitboard/computer/syndicate_shuttle"));
+  assert.equal(frame.circuit.board.moved, true, "the loose board remembers");
+  assert.ok(syndicateShuttleBoards().has(frame.circuit.board));
+
+  // The generic console: a missing shuttle runtimes in silence, the emag leaves req_one_access, Close closes
+  const generic = world.spawn<any>("/obj/machinery/computer/shuttle", floor);
+  generic.shuttleId = "no such shuttle";
+  told.length = 0;
+  generic.uiAct(h, "move", { move: "anywhere" });
+  assert.deepEqual(told, [], "nothing said");
+  assert.ok(generic.uiData().html.includes("Status: *Missing*"));
+  assert.ok(generic.uiData().html.includes("data-act='mach_close'>Close</a>"));
+  generic.reqOneAccess = [1];
+  generic.emagAct(h);
+  assert.deepEqual(generic.reqOneAccess, [1]);
+  assert.equal(told.at(-1), "<span class='notice'>You fried the consoles ID checking system.</span>");
 });

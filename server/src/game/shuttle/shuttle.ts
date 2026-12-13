@@ -517,6 +517,11 @@ export class Shuttle {
    * nowhere without saying so
    */
   request(dockId: string, user: Mob | null = null): boolean {
+    // elevator.dm: no transit, no ignition, just a simple up/down platform
+    if (this.portType === "/obj/docking_port/mobile/elevator") {
+      this.initiateDocking(dockId, 0, true);
+      return false;
+    }
     if (this.portType === "/obj/docking_port/mobile/pod") {
       const C = this.getControlConsole();
       if (C?.isType("/obj/machinery/computer/shuttle/pod")) {

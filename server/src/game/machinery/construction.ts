@@ -88,6 +88,8 @@ export interface BoardState {
   suction: boolean;
   transmit: boolean;
   targetDept: number;
+  /** syndicate shuttle boards: whether war was declared, and whether the shuttle has left */
+  syndicateShuttle?: { challenge: boolean; moved: boolean };
 }
 
 export class Circuitboard extends Item {

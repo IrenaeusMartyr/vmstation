@@ -2,13 +2,15 @@
 // it can dock at. Admin controlled consoles with nowhere to go ask for authorisation. The escape pod's console
 // (emergency.dm) only launches on red alert or when emagged, and goes to lavaland.
 import { Computer } from "../machinery/computer";
+import { Circuitboard, type BoardState } from "../machinery/construction";
+import { typeExists } from "../../engine/typetree";
 import type { Mob } from "../../engine/mob";
 import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { resolvedVars } from "../../engine/typetree";
-import type { UIHost } from "../ui";
+import { closeUIFor, type UIHost } from "../ui";
 import { SSshuttle } from "./emergency";
 import { docks, LaunchStatus, ShuttleMode, type Shuttle } from "./shuttle";
 import { isCentcomLevel, isStationLevel } from "../levels";
@@ -19,6 +21,12 @@ import { displayTimeText } from "../util";
 import { keyName } from "../investigate";
 import type { Mind } from "../mind";
 
+/** SSshuttle.moveShuttle()'s results */
+const enum MoveResult {
+  Success = 0,
+  NoShuttle = 1,
+}
+
 /** How long after the round starts a declaration of war keeps the syndicate shuttle home */
 const SYNDICATE_CHALLENGE_TIMER = 12000;
 
@@ -28,8 +36,31 @@ export interface SyndicateShuttleBoard {
   moved: boolean;
 }
 
-/** GLOB.syndicate_shuttle_boards */
-export const syndicateShuttleBoards = new Set<SyndicateShuttleBoard>();
+const SYNDICATE_SHUTTLE_BOARD = "/obj/item/circuitboard/computer/syndicate_shuttle";
+
+/** The syndicate shuttle's board: its state carried into the console it builds and back out again */
+export class SyndicateShuttleCircuitboard extends Circuitboard {
+  override type = SYNDICATE_SHUTTLE_BOARD;
+  board: SyndicateShuttleBoard = { challenge: false, moved: false };
+
+  override saveState(): BoardState {
+    return { ...super.saveState(), syndicateShuttle: this.board };
+  }
+
+  override loadState(s: BoardState | undefined) {
+    super.loadState(s);
+    if (s?.syndicateShuttle) this.board = s.syndicateShuttle;
+  }
+}
+registerType(SYNDICATE_SHUTTLE_BOARD, SyndicateShuttleCircuitboard);
+
+/** GLOB.syndicate_shuttle_boards: every syndicate shuttle board, loose or in its console */
+export function syndicateShuttleBoards(): Set<SyndicateShuttleBoard> {
+  const boards = new Set<SyndicateShuttleBoard>();
+  for (const B of world.instancesOf(SyndicateShuttleCircuitboard)) boards.add(B.board);
+  for (const C of world.instancesOf(SyndicateShuttleConsole)) boards.add(C.board);
+  return boards;
+}
 
 export class ShuttleConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/shuttle";
@@ -75,20 +106,27 @@ export class ShuttleConsole extends Computer implements UIHost {
         if (this.adminControlled) dat += "Authorized personnel only<br><a href='#' data-act='request'>Request Authorization</a><br>";
       }
     }
+    dat += "<a href='#' data-act='mach_close'>Close</a>";
     return { html: `<center>${dat}</center>` };
   }
 
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    // The browser's Close link (mach_close): Topic() on the user, not the console
+    if (action === "mach_close") {
+      user.unsetMachine();
+      closeUIFor(user, this);
+      return false;
+    }
+    user.setMachine(this);
+    world.events.emit("touched", this, user, null);
     if (!this.allowed(user)) {
       user.toChat("<span class='danger'>Access denied.</span>");
       return false;
     }
     if (action !== "move" || typeof params.move !== "string") return false;
     const M = this.shuttle();
-    if (!M) {
-      user.toChat("<span class='warning'>Invalid shuttle requested.</span>");
-      return false;
-    }
+    // M.launch_status on a missing shuttle: the Topic runtimes and nothing happens
+    if (!M) return false;
     if (M.launchStatus === LaunchStatus.EndgameLaunched) {
       user.toChat("<span class='warning'>You've already escaped. Never going back to that place again!</span>");
       return false;
@@ -97,16 +135,22 @@ export class ShuttleConsole extends Computer implements UIHost {
       if (M.mode === ShuttleMode.Recharging) return user.toChat("<span class='warning'>Shuttle engines are not ready for use.</span>"), false;
       if (M.mode !== ShuttleMode.Idle) return user.toChat("<span class='warning'>Shuttle already in transit.</span>"), false;
     }
-    // SSshuttle.moveShuttle(): a request that couldn't dock still reads as departing
-    if (SSshuttle.moveShuttle(this.shuttleId, params.move, true) === 0) this.say("Shuttle departing. Please stand away from the doors.");
-    else user.toChat("<span class='notice'>Unable to comply.</span>");
+    switch (SSshuttle.moveShuttle(this.shuttleId, params.move, true, user)) {
+      case MoveResult.Success:
+        this.say("Shuttle departing. Please stand away from the doors.");
+        break;
+      case MoveResult.NoShuttle:
+        user.toChat("<span class='warning'>Invalid shuttle requested.</span>");
+        break;
+      default:
+        user.toChat("<span class='notice'>Unable to comply.</span>");
+    }
     return true;
   }
 
   override emagAct(user: Mob | null) {
     if (this.objFlags & EMAGGED) return false;
     this.reqAccess = [];
-    this.reqOneAccess = [];
     this.objFlags |= EMAGGED;
     user?.toChat("<span class='notice'>You fried the consoles ID checking system.</span>");
     return true;
@@ -121,16 +165,22 @@ export class ShuttleConsole extends Computer implements UIHost {
 /** The nuclear operatives' shuttle: held at base after a declaration of war, and closed to silicons not of the Syndicate */
 export class SyndicateShuttleConsole extends ShuttleConsole {
   override type = "/obj/machinery/computer/shuttle/syndicate";
-  readonly board: SyndicateShuttleBoard = { challenge: false, moved: false };
 
   override initialize() {
     super.initialize();
-    syndicateShuttleBoards.add(this.board);
+    // A mapped console's board, made fresh
+    if (!this.circuitState && this.circuit && typeExists(this.circuit)) {
+      const B = world.spawn<Circuitboard>(this.circuit, null);
+      this.circuitState = B.saveState();
+      B.qdel();
+    }
   }
 
-  override destroy() {
-    syndicateShuttleBoards.delete(this.board);
-    super.destroy();
+  /** The circuit's challenge and moved state */
+  get board(): SyndicateShuttleBoard {
+    const state = this.circuitState as BoardState | null;
+    if (!state?.syndicateShuttle) this.circuitState = { ...(state ?? {}), syndicateShuttle: { challenge: false, moved: false } };
+    return (this.circuitState as BoardState).syndicateShuttle!;
   }
 
   override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
