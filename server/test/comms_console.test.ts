@@ -1,4 +1,5 @@
-// The communications console's original pages and menus
+// The communications console (communications.dm): its original pages and menus, the shuttle forms, the per-board
+// CentCom cooldown that every message to CentCom starts over, the Cancel links that go to viewmessage, the AI's menu
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -27,64 +28,110 @@ test("communications console", async () => {
   card.access = [ACCESS.heads, ACCESS.captain];
   card.registeredName = "Cap";
   card.assignment = "Captain";
-  u.getIdCard = () => card;
+  u.putInHands(card);
+  const { prompts } = await import("../src/game/input");
+  let answer: string | null = null;
+  prompts.text = async () => answer;
   const c = world.spawn<any>("/obj/machinery/computer/communications", here);
   c.stat = 0;
   const page = () => c.uiData(u).html as string;
 
   assert.ok(page().includes("Log In"), "logged out page");
-  c.uiAct(u, "login", {});
+  await c.uiAct(u, "login", {});
   assert.equal(c.authenticated, 2, "captain login");
   assert.ok(page().includes("Logged in as: Cap (Captain)") && page().includes("Captain Functions"), "the original main menu");
 
   // Past the refuelling, calling the shuttle above green alert needs a real reason
   SSticker.roundStartTime = world.time - settings.game.shuttleRefuelDelay;
   security.level = "blue";
-  c.uiAct(u, "callshuttle", {});
-  c.uiAct(u, "callshuttle2", { value: "short" });
+  await c.uiAct(u, "callshuttle", {});
+  assert.ok(page().includes("<input type='text' id='reasonfield' name='call'"), "the call form");
+  await c.uiAct(u, "callshuttle2", { call: "short" });
   assert.notEqual(SSshuttle.mode, "called", "too short");
-  c.uiAct(u, "callshuttle", {});
-  c.uiAct(u, "callshuttle2", { value: "the station is on fire, everywhere" });
+  await c.uiAct(u, "callshuttle", {});
+  await c.uiAct(u, "callshuttle2", { call: "the station is on fire, everywhere" });
   assert.equal(SSshuttle.mode, "called", "called");
   assert.ok(page().includes("Cancel Shuttle Call"));
-  c.uiAct(u, "cancelshuttle", {});
-  c.uiAct(u, "cancelshuttle2", {});
+  assert.match(page(), /ETA: \d+:\d\d/);
+  await c.uiAct(u, "cancelshuttle", {});
+  await c.uiAct(u, "cancelshuttle2", {});
   assert.equal(SSshuttle.mode, "recalled", "recalled");
   assert.ok(page().includes("shuttle call/recall traced to") || page().includes("Unable to trace most recent shuttle call/recall signal."), "the trace");
   security.level = "green";
 
   // Status displays
-  c.uiAct(u, "status", {});
-  c.uiAct(u, "setmsg1", { value: "HELLO" });
-  c.uiAct(u, "setstat", { statdisp: "message" });
+  await c.uiAct(u, "status", {});
+  answer = "HELLO";
+  await c.uiAct(u, "setmsg1", {});
+  await c.uiAct(u, "setstat", { statdisp: "message" });
   assert.ok(statusDisplays.mode === "message" && statusDisplays.message1 === "HELLO", "status message");
+  // reject_bad_text(): over forty characters is nothing at all
+  answer = "x".repeat(41);
+  await c.uiAct(u, "setmsg1", {});
+  assert.equal(c.statMsg1, null);
 
   // Alert level: pick blue, then swipe the captain's ID
-  c.uiAct(u, "changeseclevel", {});
-  c.uiAct(u, "securitylevel", { level: 2 });
-  u.getActiveHeld = () => card;
-  c.uiAct(u, "swipeidseclevel", {});
+  await c.uiAct(u, "changeseclevel", {});
+  await c.uiAct(u, "securitylevel", { newalertlevel: 1 });
+  assert.ok(page().includes("Confirm the change to: blue"));
+  await c.uiAct(u, "swipeidseclevel", {});
   assert.equal(security.level, "blue", "blue alert");
 
   // Emergency maintenance access
-  c.uiAct(u, "emergencyaccess", {});
-  c.uiAct(u, "enableemergency", {});
+  await c.uiAct(u, "emergencyaccess", {});
+  assert.ok(page().includes(`data-act='viewmessage' data-p='{}'>Cancel</A>`), "Cancel goes to viewmessage");
+  await c.uiAct(u, "enableemergency", {});
   assert.ok(keycardState.emergencyAccess);
-  c.uiAct(u, "emergencyaccess", {});
-  c.uiAct(u, "disableemergency", {});
+  await c.uiAct(u, "emergencyaccess", {});
+  await c.uiAct(u, "disableemergency", {});
 
   // Messages from Central Command, with answers
   let answered = 0;
   comms.sendCommMessage(comms.newCommMessage("Shuttle Loan", "Can we borrow your shuttle?", ["Yes", "No"], (a) => (answered = a)), false, true);
-  c.uiAct(u, "messagelist", {});
+  await c.uiAct(u, "messagelist", {});
   assert.ok(page().includes("Shuttle Loan"));
-  c.uiAct(u, "viewmessage", { n: 0 });
-  c.uiAct(u, "respond", { answer: 1 });
+  await c.uiAct(u, "viewmessage", { "message-num": 1 });
+  await c.uiAct(u, "respond", { answer: 1 });
+  await new Promise((r) => setTimeout(r, 5));
   assert.equal(answered, 1, "answered");
   assert.ok(page().includes("Archived Answer : Yes"));
 
   // An emag makes it talk to the Syndicate
   c.emagAct(u);
-  c.uiAct(u, "main", {});
+  await c.uiAct(u, "main", {});
   assert.ok(page().includes("Send Message to [UNKNOWN]"));
+  await c.uiAct(u, "RestoreBackup", {});
+
+  // The board's lastTimeUsed starts at 0, so for the first minute of the world the arrays are still recycling
+  const said: string[] = [];
+  u.toChat = (m: string) => said.push(m);
+  const now = world.time;
+  world.time = 100;
+  await c.uiAct(u, "MessageCentCom", {});
+  assert.equal(said.at(-1), "<span class='warning'>Arrays recycling.  Please stand by.</span>");
+  world.time = Math.max(now, 1000);
+  answer = "send help";
+  await c.uiAct(u, "MessageCentCom", {});
+  assert.equal(said.at(-1), "<span class='notice'>Message transmitted to Central Command.</span>");
+  assert.equal(c.lastTimeUsed, world.time);
+  await c.uiAct(u, "MessageCentCom", {});
+  assert.equal(said.at(-1), "<span class='warning'>Arrays recycling.  Please stand by.</span>");
+  // Another console's message starts every board over
+  const other = world.spawn<any>("/obj/machinery/computer/communications", here);
+  other.stat = 0;
+  other.authenticated = 1;
+  world.time += 700;
+  await other.uiAct(u, "MessageCentCom", {});
+  assert.equal(c.lastTimeUsed, 0, "overridden");
+
+  // The captain's announcement: SScommunications' half-minute cooldown
+  answer = "hello crew";
+  await c.uiAct(u, "announce", {});
+  await c.uiAct(u, "announce", {});
+  assert.equal(said.at(-1), "Intercomms recharging. Please stand by.");
+
+  // The AI's menu, and its Close link
+  const ai = world.spawn<any>("/mob/living/silicon/ai", here);
+  const aiPage = c.uiData(ai).html as string;
+  assert.ok(aiPage.includes("Special Functions") && aiPage.includes("mach_close"));
 });

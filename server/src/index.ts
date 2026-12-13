@@ -15,6 +15,7 @@ import { bootGame } from "./game";
 import { Master } from "./controllers/master";
 import { startConsole } from "./console/console";
 import { installApiRoutes } from "./net/api";
+import { installWorldTopicRoute } from "./net/world_topic";
 
 const DEV_CLIENT = process.env.VMSTATION_DEV_CLIENT === "1";
 
@@ -31,6 +32,7 @@ async function main() {
   app.use(cookieParser());
   installAuthRoutes(app);
   installApiRoutes(app);
+  installWorldTopicRoute(app);
 
   const server = http.createServer(app);
   const client = path.join(ROOT, "client");

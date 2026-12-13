@@ -25,6 +25,7 @@ import { isCultist } from "./antag/cult";
 import { religion } from "./religion/religion";
 import { R_ADMIN, R_FUN } from "../admin/rights";
 import { SSblackbox, FeedbackType } from "./blackbox";
+import { adminFullMonty } from "./admin_links";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -36,12 +37,6 @@ let adminNotice = "";
 export function showLoginMessages(p: Player): void {
   if (settings.server.motd) p.toChat(`<div class="motd">${escapeHtml(settings.server.motd)}</div>`);
   if (adminNotice) p.toChat(`<span class='notice'><b>Admin Notice:</b>\n \t ${escapeHtml(adminNotice)}</span>`);
-}
-
-/** The admin links after a name in prayers: player panel, view variables and follow */
-function adminFullMonty(M: Mob): string {
-  const link = (act: string, label: string) => `(<a href='#' data-action='ui' data-ui='admin' data-act='${act}' data-id='${M.id}'>${label}</a>)`;
-  return `${escapeHtml(keyName(M))} ${link("pp", "PP")} ${link("vv", "VV")} ${link("follow", "FLW")}`;
 }
 
 // ---- OOC colours ----

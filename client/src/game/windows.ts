@@ -183,10 +183,18 @@ registerWindow("html", (c) => {
 
 // A BYOND browse() page from a machine (library consoles and friends). The server builds the original
 // HTML and escapes everything in it; links carry data-act (the action), data-p (params as JSON),
-// data-prompt (ask for text first, sent as params.value) and data-confirm (ask yes/no first)
+// data-prompt (ask for text first, sent as params.value) and data-confirm (ask yes/no first); data-submit links submit
+// the form they are in
 function browsePage(c: WinCtx) {
   const page = h("div", { class: "browse-page", html: String(c.data?.html ?? "") });
   page.addEventListener("click", (ev) => {
+    // A link that submits the form it sits in (the original's onclick='submit()')
+    const submitter = (ev.target as HTMLElement).closest("a[data-submit]") as HTMLElement | null;
+    if (submitter) {
+      ev.preventDefault();
+      submitter.closest("form")?.requestSubmit();
+      return;
+    }
     const a = (ev.target as HTMLElement).closest("a[data-act]") as HTMLElement | null;
     if (!a) return;
     ev.preventDefault();

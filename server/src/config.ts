@@ -26,6 +26,17 @@ export interface AppSettings {
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
+  /** comms.txt: the servers this one talks to, and the key they share */
+  comms: {
+    /** COMMS_KEY: the password world topics from other servers must give */
+    key: string;
+    /** CROSS_SERVER: name=address pairs of the allied servers */
+    crossServer: Record<string, string>;
+    /** CROSS_COMMS_NAME: what this server calls itself to them */
+    crossCommsName: string;
+    /** LOG_WORLD_TOPIC: write the world topics received to the log */
+    logWorldTopic: boolean;
+  };
   game: { enforceHumanAuthority: boolean; disableHumanMood: boolean; disableSecborg: boolean; disablePeaceborg: boolean; silentBorg: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
@@ -235,6 +246,13 @@ export function loadSettings(): AppSettings {
       devLoginRank: RANKS.includes(devRank) ? devRank : null,
     },
     admins: { users, ranks },
+    comms: {
+      // comms_key/ValidateAndSet(): not the sample password, and longer than six characters
+      key: ((k) => (k !== "default_pwd" && k.length > 6 ? k : ""))(env("COMMS_KEY")),
+      crossServer: Object.fromEntries(list("CROSS_SERVER").map((pair) => [pair.slice(0, pair.indexOf("=")).trim(), pair.slice(pair.indexOf("=") + 1).trim()]).filter(([name, address]) => name && address)),
+      crossCommsName: env("CROSS_COMMS_NAME"),
+      logWorldTopic: bool("LOG_WORLD_TOPIC", false),
+    },
     database: {
       enabled: bool("DB_ENABLED", false),
       host: env("DB_HOST", "127.0.0.1"),

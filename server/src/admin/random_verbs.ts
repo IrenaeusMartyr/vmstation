@@ -62,7 +62,7 @@ import { R_ADMIN, R_FUN, R_DEBUG } from "./rights";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 /** RADIO_CHANNEL_CENTCOM and RADIO_CHANNEL_SYNDICATE, who a headset message can come from */
-enum HeadsetSender {
+export const enum HeadsetSender {
   CentCom = "CentCom",
   Syndicate = "Syndicate",
 }

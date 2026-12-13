@@ -27,7 +27,7 @@ import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
 import { adminPM, tickets, closeTicket } from "./ahelp";
 import { browseMessages } from "./messages";
-import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel } from "./random_verbs";
+import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel, adminHeadsetMessage, HeadsetSender } from "./random_verbs";
 import { deactivate } from "./deadmin";
 import { antagRep } from "../game/antag_rep";
 import { getExpLiving } from "../game/job_exp";
@@ -51,6 +51,8 @@ import { CentcomPod, launchPod } from "../game/cargo/supplypod";
 import { openPodLauncher, LaunchChoice, DamageChoice, ExplosionChoice } from "./podlauncher";
 import { SSshuttle } from "../game/shuttle/emergency";
 import { messageAdmins } from "../game/announce";
+import { keyName } from "../game/investigate";
+import { Nuke, randomNukecode } from "../game/antag/nukeops";
 import { printCommandReport } from "../game/machinery/comms";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
@@ -241,6 +243,7 @@ function debugData() {
 const ACTION_RIGHTS: Record<string, number> = {
   refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0,
   pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN, modantagrep: R_ADMIN,
+  centcomreply: R_ADMIN, syndicatereply: R_ADMIN, set_selfdestruct_code: R_ADMIN,
   mode: R_ADMIN, toggle: R_ADMIN, announce: R_ADMIN, aghost: R_ADMIN, jumpcoord: R_ADMIN,
   setvar: R_VAREDIT,
   ban: R_BAN, unban: R_BAN, bans: R_BAN,
@@ -307,6 +310,18 @@ registerUI("admin", async (p, action, params) => {
     case "follow":
       if (target && p.mob instanceof Observer) p.mob.orbit(target);
       return;
+    // Topic()'s CentComReply and SyndicateReply: a headset message back to whoever messaged from a console
+    case "centcomreply":
+    case "syndicatereply":
+      if (target instanceof Mob) await adminHeadsetMessage(p, target, action === "centcomreply" ? HeadsetSender.CentCom : HeadsetSender.Syndicate);
+      return;
+    // set_selfdestruct_code: a new code on every self-destruct terminal
+    case "set_selfdestruct_code": {
+      const code = randomNukecode();
+      for (const SD of world.instancesOf(Nuke)) if (SD.isType("/obj/machinery/nuclearbomb/selfdestruct")) SD.rCode = code;
+      messageAdmins(`${keyName(p.ckey)} has set the self-destruct code to "${code}".`);
+      return;
+    }
     case "pm":
       if (tp && typeof params.text === "string" && params.text.trim()) adminPM(p, tp, params.text.trim());
       return;
