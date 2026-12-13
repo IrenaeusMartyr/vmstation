@@ -48,11 +48,11 @@ test("office gadgets and fun machines", async () => {
   assert.ok(/red/i.test(suit.name) || suit.iconState === "red", "dyed red");
   assert.ok(crayon.destroyed, "crayon used up");
   // Arcade
-  const arc = world.spawn<any>("/obj/machinery/computer/arcade", floor);
+  const arc = world.spawn<any>("/obj/machinery/computer/arcade/battle", floor);
   assert.ok(arc instanceof BattleArcade);
+  arc.stat = 0;
   arc.enemyHp = 1;
-  arc.uiAct(h, "attack");
-  await new Promise((r) => setTimeout(r, 1200));
+  await arc.uiAct(h, "attack", {});
   assert.ok(arc.gameover, "won");
   assert.ok(arc.getTurf()!.contents.some((c: any) => c !== arc && c.isType("/obj/item") && !c.isType("/obj/item/clothing") && c !== lab && c !== box && c !== rec), "prize dispensed");
   // Mass driver

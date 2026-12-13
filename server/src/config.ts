@@ -46,6 +46,8 @@ export interface AppSettings {
     useExpTracking: boolean;
     /** SHUTTLE_REFUEL_DELAY: how long into the round before the shuttle can be called */
     shuttleRefuelDelay: number;
+    /** ID_CONSOLE_JOBSLOT_DELAY: seconds an ID console waits between opening or closing job slots */
+    idConsoleJobslotDelay: number;
     /** ARRIVALS_SHUTTLE_DOCK_WINDOW: from a late joiner spawning aboard the arrivals shuttle to it docking (at least 30) */
     arrivalsShuttleDockWindow: number;
     /** ARRIVALS_SHUTTLE_REQUIRE_UNDOCKED: late joiners wait for the arrivals shuttle to be in flight */
@@ -267,6 +269,7 @@ export function loadSettings(): AppSettings {
       logTwitter: bool("LOG_TWITTER", false),
       useExpTracking: bool("USE_EXP_TRACKING", false),
       shuttleRefuelDelay: num("SHUTTLE_REFUEL_DELAY", 12000),
+      idConsoleJobslotDelay: Math.max(0, num("ID_CONSOLE_JOBSLOT_DELAY", 30)),
       arrivalsShuttleDockWindow: Math.max(30, num("ARRIVALS_SHUTTLE_DOCK_WINDOW", 55)),
       arrivalsShuttleRequireUndocked: bool("ARRIVALS_SHUTTLE_REQUIRE_UNDOCKED", false),
       arrivalsShuttleRequireSafeLatejoin: bool("ARRIVALS_SHUTTLE_REQUIRE_SAFE_LATEJOIN", false),

@@ -108,6 +108,7 @@
 .lobby .win.lobby-options p { margin: 10px 0; }
 .lobby .job { display: block; width: 173px; margin: 1px 0; text-align: left; }
 .lobby .job.command { font-weight: bold; }
+.lobby .priority { color: #00ff00; font-weight: bold; }
 .lobby .nopositions { font-style: italic; }
 .lobby legend { padding: 0 4px; }
 .joblist { max-height: 360px; overflow: auto; }

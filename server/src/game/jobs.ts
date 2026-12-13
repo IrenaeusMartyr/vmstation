@@ -210,6 +210,8 @@ export const jobState = {
   overflowRole: "Assistant",
   /** CONFIG_GET(flag/jobs_have_minimal_access), which the minimal access threshold sets for each round */
   minimalAccess: settings.game.jobsHaveMinimalAccess,
+  /** SSjob.prioritized_jobs: the jobs the ID console has asked new employees for */
+  prioritizedJobs: new Set<Job>(),
 };
 
 /** set_overflow_role(): the new overflow job gets the overflow cap, the old one its own slots back */
@@ -312,6 +314,7 @@ export function jobList(): Job[] {
 
 /** A new round: every job's own slots and nobody in them, as a world reboot leaves SSjob */
 export function resetJobs() {
+  jobState.prioritizedJobs.clear();
   for (const j of JOBS.values()) {
     j.totalPositions = j.initialTotalPositions;
     j.spawnPositions = j.initialSpawnPositions;

@@ -16,7 +16,7 @@ import { SSshuttle, ShuttleMode } from "./shuttle/emergency";
 import { displayTimeText } from "./util";
 import { requiredPlaytimeRemaining } from "./job_exp";
 import {
-  JOBS, isJobBanned, COMMAND_POSITIONS, ENGINEERING_POSITIONS, SUPPLY_POSITIONS, NONHUMAN_POSITIONS, CIVILIAN_POSITIONS, MEDICAL_POSITIONS,
+  JOBS, jobState, isJobBanned, COMMAND_POSITIONS, ENGINEERING_POSITIONS, SUPPLY_POSITIONS, NONHUMAN_POSITIONS, CIVILIAN_POSITIONS, MEDICAL_POSITIONS,
   SCIENCE_POSITIONS, SECURITY_POSITIONS,
 } from "./jobs";
 
@@ -130,6 +130,7 @@ export function lateChoicesData(p: Player): NonNullable<LobbyPacket["lateJoin"]>
     if (SSshuttle.mode === ShuttleMode.Escape) notice = "The station has been evacuated.";
     else if (SSshuttle.mode === ShuttleMode.Call && !SSshuttle.canRecall()) notice = "The station is currently undergoing evacuation procedures.";
   }
+  for (const prioritizedJob of [...jobState.prioritizedJobs]) if (prioritizedJob.currentPositions >= prioritizedJob.totalPositions) jobState.prioritizedJobs.delete(prioritizedJob);
   return {
     roundDuration: displayTimeText(world.time - SSticker.roundStartTime),
     notice,
@@ -141,7 +142,7 @@ export function lateChoicesData(p: Player): NonNullable<LobbyPacket["lateJoin"]>
         jobs: category
           .map((t) => JOBS.get(t))
           .filter((j): j is NonNullable<typeof j> => !!j && isJobUnavailable(p, j.title, true) === JobAvailability.Available)
-          .map((j) => ({ title: j.title, filled: j.currentPositions, command: COMMAND_POSITIONS.includes(j.title) })),
+          .map((j) => ({ title: j.title, filled: j.currentPositions, command: COMMAND_POSITIONS.includes(j.title), priority: jobState.prioritizedJobs.has(j) })),
       };
     }),
   };

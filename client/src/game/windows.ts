@@ -189,6 +189,18 @@ function browsePage(c: WinCtx) {
   const page = h("div", { class: "browse-page", html: String(c.data?.html ?? "") });
   page.addEventListener("click", (ev) => {
     // A link that submits the form it sits in (the original's onclick='submit()')
+    // A link that swaps an element's contents with the other contents it keeps (the ID console's showAll() and hideAll())
+    const swapper = (ev.target as HTMLElement).closest("a[data-swap]") as HTMLElement | null;
+    if (swapper) {
+      ev.preventDefault();
+      const slot = page.querySelector<HTMLElement>(`#${CSS.escape(swapper.dataset.swap!)}`);
+      if (slot) {
+        const other = slot.dataset.alt ?? "";
+        slot.dataset.alt = slot.innerHTML;
+        slot.innerHTML = other;
+      }
+      return;
+    }
     const submitter = (ev.target as HTMLElement).closest("a[data-submit]") as HTMLElement | null;
     if (submitter) {
       ev.preventDefault();
@@ -224,6 +236,11 @@ function browsePage(c: WinCtx) {
       params = {};
     }
     c.act(a.dataset.ract!, params);
+  });
+  // Fields that change colour once edited (the ID console's markRed())
+  page.addEventListener("change", (ev) => {
+    const field = (ev.target as HTMLElement).closest("input[data-changed-bg]") as HTMLInputElement | null;
+    if (field) field.style.backgroundColor = field.dataset.changedBg!;
   });
   // Forms carry data-act and data-p the same way; submitting sends their named inputs along in the params
   page.addEventListener("submit", (ev) => {

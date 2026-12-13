@@ -295,7 +295,7 @@ export interface LobbyPacket {
   lateJoin?: {
     roundDuration: string;
     notice: string | null;
-    categories: { name: string; color: string; jobs: { title: string; filled: number; command: boolean }[] }[];
+    categories: { name: string; color: string; jobs: { title: string; filled: number; command: boolean; priority: boolean }[] }[];
   };
   /** The server let this player through to the latejoin menu (Topic()'s late_join) */
   openLateChoices?: boolean;

@@ -472,7 +472,6 @@ import "./machinery/suit_storage";
 import "./items/gadgets";
 import "./machinery/washing";
 import "./machinery/arcade";
-import "./machinery/orion";
 import "./machinery/slots";
 import "./items/implants";
 import "./machinery/prisoner";

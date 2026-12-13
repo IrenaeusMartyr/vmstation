@@ -93,7 +93,7 @@ class Lobby {
       const fs = h("fieldset", { style: `width:185px; border:2px solid ${c.color}; display:inline-block; margin:2px` },
         h("legend", { align: "center", style: `color:${c.color}` }, c.name),
         ...(c.jobs.length
-          ? c.jobs.map((j) => h("button", { class: `job${j.command ? " command" : ""}`, onclick: () => { this.showJobs = false; this.send("join", { job: j.title }); } }, `${j.title} (${j.filled})`))
+          ? c.jobs.map((j) => h("button", { class: `job${j.command ? " command" : ""}`, onclick: () => { this.showJobs = false; this.send("join", { job: j.title }); } }, j.priority ? h("span", { class: "priority" }, `${j.title} (${j.filled})`) : `${j.title} (${j.filled})`))
           : [h("span", { class: "nopositions" }, "No positions open.")]),
       );
       cols[Math.floor(i / 3)].append(fs, h("br"));
