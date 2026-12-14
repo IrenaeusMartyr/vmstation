@@ -212,7 +212,11 @@ test("featurefix", async () => {
     livingSay(M, "a bannedword here");
     assert.ok(said.some((m) => m.includes("prohibited in IC chat")), "filtered when healthy");
     said.length = 0;
-    M.adjustOrganLoss("brain", 30);
+    M.adjustOrganLoss("brain", 39);
+    livingSay(M, "a bannedword here");
+    assert.ok(said.some((m) => m.includes("prohibited in IC chat")), "still filtered below 40 brain damage");
+    said.length = 0;
+    M.adjustOrganLoss("brain", 1);
     livingSay(M, "a bannedword here");
     assert.ok(!said.some((m) => m.includes("prohibited in IC chat")), "not filtered with brain damage");
     M.client = null;

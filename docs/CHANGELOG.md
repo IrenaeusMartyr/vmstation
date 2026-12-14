@@ -88,5 +88,5 @@ Welcome to /vm/station!
 - **rscadd** CentCom has interns: admins can send a CentCom Intern or Head Intern (armed or unarmed) from Select Equipment.
 - **balance** ash walkers: each egg sits in a brittle shell, each player hatches once (a sacrifice may earn another), ash walkers can't pilot mechs, the nest remakes a fallen ash walker after 20 seconds, and cyborgs are no use as sacrifices.
 - **bugfix** cables can be laid on catwalks again.
-- **tweak** brain damage no longer makes you headbutt airlocks, and the brain damaged aren't stopped by the IC word filter.
+- **tweak** brain damage no longer makes you headbutt airlocks, and anyone with 40 or more brain damage isn't stopped by the IC word filter.
 - **balance** the bomb cap is bigger. a maxcap actually hurts now.

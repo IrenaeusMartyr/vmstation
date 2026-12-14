@@ -35,7 +35,6 @@ import type { InternalRadio } from "./items/implants";
 import { getRadioName, getRadioSpan, RADIO_CHANNELS } from "./communications";
 import { Movable } from "../engine/movable";
 import { ITALICS, NOPASS, REDUCE_RANGE, type Item } from "../engine/item";
-import { BRAIN_DAMAGE_MILD } from "./medical/traumas";
 
 /** The role ban that keeps someone out of OOC */
 const ROLE_OOC = "OOC";
@@ -656,9 +655,11 @@ export function canSpeakVocal(mob: Living): boolean {
   return true;
 }
 
-/** Past the first brain damage threshold (where the lightheadedness starts), or stupid from a trauma */
+/** vmstation: brain damage of 40 or more skips the IC filter */
+const IC_FILTER_BRAIN_DAMAGE = 40;
+/** At least IC_FILTER_BRAIN_DAMAGE brain damage, or stupid from a trauma */
 function brainDamaged(mob: Living): boolean {
-  return mob.hasTrait(Trait.Dumb) || mob.getOrganLoss("brain") >= BRAIN_DAMAGE_MILD;
+  return mob.hasTrait(Trait.Dumb) || mob.getOrganLoss("brain") >= IC_FILTER_BRAIN_DAMAGE;
 }
 
 /**
