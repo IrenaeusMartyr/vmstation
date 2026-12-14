@@ -435,7 +435,7 @@ function processCell(src: Turf, fireCount: number) {
 // ---- spacewind ----
 
 /** consider_pressure_difference() */
-function considerPressureDifference(src: OpenTurf, T: Turf, difference: number) {
+export function considerPressureDifference(src: OpenTurf, T: Turf, difference: number) {
   SSair.highPressureDelta.add(src);
   if (difference > src.pressureDifference) {
     src.pressureDirection = dirTo(src.x, src.y, T.x, T.y);

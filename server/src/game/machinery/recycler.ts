@@ -38,7 +38,7 @@ export class Recycler extends Machinery {
   itemRecycleSound = "sound/items/welder.ogg";
   matContainer!: MaterialContainer;
   /** Making planks, sheets or meat: BYOND's new() doesn't call Crossed(), but world.spawn() crosses what's on the turf */
-  private creating = false;
+  protected creating = false;
 
   override initialize() {
     addButchering(this, 1, this.amountProduced, this.amountProduced / 5);
@@ -153,7 +153,7 @@ export class Recycler extends Machinery {
       const L = I as Item & { seed?: { potency: number } | null };
       const plankType = pathOf(initial(L.type, "plankType")) ?? "/obj/item/stack/sheet/mineral/wood";
       let seedModifier = 0;
-      if (L.seed) seedModifier = Math.round(L.seed.potency / 25);
+      if (L.seed) seedModifier = Math.floor(L.seed.potency / 25);
       this.creating = true;
       world.spawn<Stack>(plankType, this.loc, { amount: 1 + seedModifier });
       this.creating = false;
@@ -224,3 +224,28 @@ export class DeathtrapRecycler extends Recycler {
 
 registerType("/obj/machinery/recycler", Recycler);
 registerType("/obj/machinery/recycler/deathtrap", DeathtrapRecycler);
+
+/** /obj/machinery/recycler/lumbermill (Cabin.dm): logs only, and each log makes its planks twice over */
+export class Lumbermill extends Recycler {
+  override type = "/obj/machinery/recycler/lumbermill";
+  override itemRecycleSound = "sound/weapons/chainsawhit.ogg";
+
+  override initialize() {
+    super.initialize();
+    this.objFlags |= EMAGGED;
+  }
+
+  override recycleItem(I: Item) {
+    if (!I.isType("/obj/item/grown/log")) return;
+    const L = I as Item & { seed?: { potency: number } | null };
+    // L.seed.potency runtimes on a log with no seed
+    if (!L.seed) return;
+    const potency = L.seed.potency;
+    super.recycleItem(L);
+    const plankType = pathOf(initial(L.type, "plankType")) ?? "/obj/item/stack/sheet/mineral/wood";
+    this.creating = true;
+    world.spawn<Stack>(plankType, this.loc, { amount: 1 + Math.floor(potency / 25) });
+    this.creating = false;
+  }
+}
+registerType("/obj/machinery/recycler/lumbermill", Lumbermill);

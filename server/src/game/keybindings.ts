@@ -301,7 +301,7 @@ function activateHeldObject(mob: Mob): void {
 
 /** quick_equip() and equip_to_best_slot(): wear it, or failing that put it in the open container, the other hand's,
  * the belt or the backpack */
-function quickEquip(mob: Mob): void {
+export function quickEquip(mob: Mob): void {
   const I = mob.getActiveHeld();
   if (!I) return;
   if (mob instanceof Human && mob.equipToAppropriateSlot(I)) {

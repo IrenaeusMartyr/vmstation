@@ -71,14 +71,18 @@ export class Ladder extends Structure {
     const to = goingUp ? this.up : this.down;
     if (!to || to.destroyed) return;
     const ghost = user instanceof Observer;
-    if (!ghost) user.visibleMessage(`${escapeHtml(user.name)} climbs ${goingUp ? "up" : "down"} ${this.name}.`, `<span class='notice'>You climb ${goingUp ? "up" : "down"} ${this.name}.</span>`, undefined, user);
+    if (!ghost) this.showFluffMessage(goingUp, user);
     const dragged = user.pulling;
     dragged?.forceMove(to.getTurf()!);
     user.forceMove(to.getTurf()!);
     // Bring your buddy along, ladders r a team sport
     if (dragged && user instanceof Living) user.startPulling(dragged, true);
   }
-  use(user: Mob) {
+  /** show_fluff_message() */
+  showFluffMessage(up: boolean, user: Mob) {
+    user.visibleMessage(`${escapeHtml(user.name)} climbs ${up ? "up" : "down"} ${this.name}.`, `<span class='notice'>You climb ${up ? "up" : "down"} ${this.name}.</span>`, undefined, user);
+  }
+  use(user: Mob, _isGhost = false) {
     const ghost = user instanceof Observer;
     if (!ghost && !user.adjacent(this)) return true;
     if (this.up && this.down) {
@@ -94,7 +98,7 @@ export class Ladder extends Structure {
     return this.use(user);
   }
   override attackGhost(user: Mob) {
-    return this.use(user);
+    return this.use(user, true);
   }
 }
 registerUI("ladder", (p, _action, params) => {

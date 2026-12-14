@@ -257,6 +257,38 @@ class GrassTufts extends DenseLayer {
   protected override spawnableAtoms = { "/obj/structure/flora/ausbushes/grassybush": 75 };
 }
 
+// ---- Cabin.dm's forest, removed from the new cabin map ----
+
+/** /datum/mapGeneratorModule/snow: atoms only on snow */
+class SnowModule extends MapGeneratorModule {
+  protected override checkPlaceAtom(T: Turf | null): boolean {
+    if (T?.isType("/turf/open/floor/plating/asteroid/snow")) return super.checkPlaceAtom(T);
+    return false;
+  }
+}
+class SnowBottomLayer extends BottomLayer {
+  protected override spawnableTurfs = { "/turf/open/floor/plating/asteroid/snow/atmosphere": 100 };
+}
+class SnowPineTrees extends SnowModule {
+  protected override spawnableAtoms = { "/obj/structure/flora/tree/pine": 30 };
+}
+class SnowDeadTrees extends SnowModule {
+  protected override spawnableAtoms = { "/obj/structure/flora/tree/dead": 10 };
+}
+class SnowRandBushes extends SnowModule {
+  constructor() {
+    super();
+    this.spawnableAtoms = {};
+    for (const t of ["/obj/structure/flora/ausbushes", ...subtypesOf("/obj/structure/flora/ausbushes")]) this.spawnableAtoms[t] = 1;
+  }
+}
+class SnowBunnies extends SnowModule {
+  protected override spawnableAtoms = { "/mob/living/simple_animal/chicken/rabbit": 0.5 };
+}
+class SnowRandIceRocks extends SnowModule {
+  protected override spawnableAtoms = { "/obj/structure/flora/rock/icy": 5, "/obj/structure/flora/rock/pile/icy": 5 };
+}
+
 // ---- asteroid ----
 
 class AsteroidTurfs extends BottomLayer {
@@ -686,6 +718,7 @@ GENERATORS.set("/datum/mapGenerator/lavaland/ground_only", () => new LavalandGen
 GENERATORS.set("/datum/mapGenerator/lavaland/dense_ores", () => new LavalandGenerator("/datum/mapGenerator/lavaland/dense_ores", [LavalandMineralDense], "Block: Lavaland Ores: Dense"));
 GENERATORS.set("/datum/mapGenerator/lavaland/normal_ores", () => new LavalandGenerator("/datum/mapGenerator/lavaland/normal_ores", [LavalandMineral], "Block: Lavaland Ores"));
 addGenerator("/datum/mapGenerator/nature", [GrassTurfs, PineTrees, DeadTrees, RandBushes, RandRocks, GrassTufts], "Pattern: Nature");
+addGenerator("/datum/mapGenerator/snowy", [SnowBottomLayer, SnowPineTrees, SnowDeadTrees, SnowRandBushes, SnowRandIceRocks, SnowBunnies]);
 addGenerator("/datum/mapGenerator/repair", REPAIR_FLOOR, "Repair: Floor");
 addGenerator("/datum/mapGenerator/repair/delete_walls", [RepairFloorFlatten, Repressurize], "Repair: Floor: Flatten Walls");
 addGenerator("/datum/mapGenerator/repair/enclose_room", [RepairFloorFlatten, NormalWalls, Repressurize], "Repair: Generate Aired Room");

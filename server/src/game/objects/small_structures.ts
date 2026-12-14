@@ -125,49 +125,58 @@ export class Loom extends Structure {
   }
 }
 
-/** Signposts send you (and whatever you're pulling) back somewhere safe on the station */
+/** Signposts send you (and whatever you're pulling) back somewhere safe on the station, with their semiotic magic */
 export class Signpost extends Structure {
   override type = "/obj/structure/signpost";
   question = "Travel back?";
+  zlevels: number[] = [];
   override initialize() {
     super.initialize();
     this.lightRange = 2;
+    this.zlevels = world.levelsWithTrait("station").map((l) => l.z);
   }
   interact(user: Mob) {
-    user.client?.openWindow({ id: `picker:signpost${this.id}`, kind: "picker", title: this.question, width: 260, height: 160, data: { ui: "signpost", action: "go", arg: "answer", extra: { post: this.id }, options: [{ id: "Yes", name: "Yes" }, { id: "No", name: "No" }] } });
+    // alert(question, name, "Yes", "No")
+    user.client?.openWindow({ id: `alert:signpost${this.id}`, kind: "alert", title: this.name, width: 300, height: 140, data: { message: this.question, buttons: ["Yes", "No"], ui: "signpost", action: "go", arg: "answer", extra: { post: this.id } } });
     return true;
   }
-  override attackSlime(user: Mob): boolean {
-    return this.interact(user);
-  }
-  destination(): Turf | null {
-    if (this.type === "/obj/structure/signpost/exit") {
-      // anywhere but CentCom
-      const zs = world.levels.filter((l) => l && l.trait !== "centcom").map((l) => l.z);
-      for (let i = 0; i < 20; i++) {
-        const lvl = world.level(zs[rand(0, zs.length - 1)]);
-        const t = lvl?.turfs[rand(0, lvl.turfs.length - 1)];
-        if (t && !t.density && t.isType("/turf/open/floor") && !t.contents.some((c) => c.density)) return t;
-      }
-      return null;
-    }
-    return findSafeTurf();
-  }
   travel(user: Mob) {
-    if (!user.adjacent(this)) return;
-    const t = this.destination();
-    if (!t) return user.toChat("Nothing happens. You feel that this is a bad sign.");
-    const pulled = (user as Mob & { pulling?: Atom | null }).pulling as (Atom & { forceMove(t: Atom): void }) | null | undefined;
-    pulled?.forceMove(t);
-    user.forceMove(t);
-    if (pulled) (user as Mob & { startPulling?(a: Atom): void }).startPulling?.(pulled);
-    user.toChat(`<span class='notice'>You blink and find yourself in ${e(t.area.name)}.</span>`);
+    if (!this.adjacent(user)) return;
+    const T = findSafeTurf(null, this.zlevels);
+    if (!T) return user.toChat("Nothing happens. You feel that this is a bad sign.");
+    const AM = user.pulling;
+    AM?.forceMove(T);
+    user.forceMove(T);
+    if (AM && user instanceof Living) user.startPulling(AM);
+    user.toChat(`<span class='notice'>You blink and find yourself in ${e(T.area.name)}.</span>`);
   }
   override attackHand(user: Mob) {
     return this.interact(user);
   }
   override attackBy(_item: Item, user: Mob) {
     return this.interact(user);
+  }
+  override attackPaw(user: Mob) {
+    return this.interact(user);
+  }
+  override attackRobot(user: Mob) {
+    if (this.adjacent(user)) return this.interact(user);
+    return false;
+  }
+  override attackSlime(user: Mob): boolean {
+    return this.interact(user);
+  }
+  override attackAnimal(user: Mob) {
+    return this.interact(user);
+  }
+}
+
+/** /obj/structure/signpost/exit: anywhere but CentCom. No easy victory, even with meme signposts */
+export class ExitSignpost extends Signpost {
+  override initialize() {
+    super.initialize();
+    const centcom = new Set(world.levelsWithTrait("centcom").map((l) => l.z));
+    this.zlevels = world.levels.filter((l) => l && !centcom.has(l.z)).map((l) => l.z);
   }
 }
 registerUI("signpost", (p, _action, params) => {
@@ -326,5 +335,6 @@ registerType("/obj/structure/sacrificealtar", SacrificialAltar);
 registerType("/obj/structure/healingfountain", HealingFountain);
 registerType("/obj/structure/loom", Loom);
 registerType("/obj/structure/signpost", Signpost);
+registerType("/obj/structure/signpost/exit", ExitSignpost);
 registerType("/obj/structure/spirit_board", SpiritBoard);
 registerType("/obj/structure/life_candle", LifeCandle);

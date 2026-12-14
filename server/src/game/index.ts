@@ -403,6 +403,7 @@ import "./objects/odd_structures";
 import "./objects/mineral_objects";
 import "./ctf";
 import "./wishgranter";
+import "./away_missions";
 import "./vr";
 import "./outfits_post_equip";
 import "./effects/blessing";
@@ -698,8 +699,10 @@ export async function bootGame() {
   const away = settings.game.awayMissions ?? [];
   if (away.length && process.env.VMSTATION_NO_AWAY !== "1") {
     const pick = away[Math.floor(Math.random() * away.length)];
+    world.broadcast("<span class='boldannounce'>Loading away mission...</span>");
     try {
       world.loadMap(pick, "away");
+      world.broadcast("<span class='boldannounce'>Away mission loaded.</span>");
     } catch (e) {
       warn(`away mission ${pick} failed to load: ${(e as Error).message}`);
     }
