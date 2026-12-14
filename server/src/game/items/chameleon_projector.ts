@@ -105,11 +105,6 @@ export class ChameleonProjector extends Item {
     user.resetPerspective(null);
   }
 
-  /** \the [src] */
-  private theName() {
-    return `the ${this.name}`;
-  }
-
   disrupt(deleteDummy = true) {
     const dummy = this.activeDummy;
     if (!dummy) return;

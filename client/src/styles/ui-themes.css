@@ -131,3 +131,28 @@
 .win.theme-tgui .browse-page table { border-collapse: collapse; width: 100%; }
 
 /* the PDA page (PDA.dm): olive background, monospace, black underlined links */
+
+/* Modular computers (ntosheader.ract and the ntos_* interfaces) */
+.win.theme-tgui .ntos-header-left { float: left; }
+.win.theme-tgui .ntos-header-left td { background: none !important; padding: 0 4px 0 0; }
+.win.theme-tgui .ntos-header-right { float: right; margin-top: 5px; }
+.win.theme-tgui .ntos-section { display: flex; align-items: center; margin: 2px 0; }
+.win.theme-tgui .ntos-label { flex: 0 0 160px; }
+.win.theme-tgui .ntos-content { flex: 1; }
+.win.theme-tgui .ntos-row .ntos-cell { flex: 1; }
+.win.theme-tgui .ntos-subdisplay { margin: 4px 0; padding: 2px 4px; background-color: rgba(0,0,0,.2); }
+.win.theme-tgui .ntos-subtitle { color: #8ba5c4; border-bottom: 1px solid #40628a; margin-bottom: 4px; }
+.win.theme-tgui .ntos-caption { margin-left: 3px; }
+.win.theme-tgui .ntos-bar { position: relative; }
+.win.theme-tgui .ntos-bar .ntos-fill { position: absolute; top: 1px; bottom: 1px; left: 1px; background: #40628a; }
+.win.theme-tgui .ntos-bar.good .ntos-fill { background: #4f7529; }
+.win.theme-tgui .ntos-bar.average .ntos-fill { background: #cd6500; }
+.win.theme-tgui .ntos-bar.bad .ntos-fill { background: #b00e0e; }
+.win.theme-tgui .ntos-bartext { position: relative; display: block; text-align: center; line-height: 16px; }
+.win.theme-tgui .ntos-item { margin: 2px 0; overflow: hidden; }
+.win.theme-tgui .ntos-itemlabel { float: left; clear: left; width: 30%; color: #8ba5c4; }
+.win.theme-tgui .ntos-itemcontent { float: left; width: 70%; }
+.win.theme-tgui .ntos-status { background-color: rgba(0,0,0,.33); padding: 4px; max-height: 300px; }
+.win.theme-tgui .ntos-wide { margin: 1px 0; }
+.win.theme-tgui .ntos-linegraph { width: 100%; height: 250px; background: rgba(0,0,0,.33); }
+.win.theme-tgui button.toggle { background-color: #2f943c; }

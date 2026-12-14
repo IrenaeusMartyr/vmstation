@@ -1,693 +1,1105 @@
-// Modular computers. Ported from modules/modular_computers/computers: the shared computer (item/computer.dm and
-// its components, power, UI and damage files), laptops, tablets, the processor that runs inside a console, the
-// console machinery and every preset. The NTOS screen and each program draw into one browser window.
+// Modular computers. Ported from modules/modular_computers/computers: the shared computer (item/computer.dm,
+// computer_components.dm, computer_damage.dm, computer_power.dm, computer_ui.dm and _modular_computer_shared.dm),
+// laptops, tablets and their presets, the processor a console runs on (processor.dm), and the console machinery
+// (machinery/modular_computer.dm, modular_console.dm, console_presets.dm). The computer's one window shows the NTOS
+// main menu or, while one runs in the foreground, the active program's own interface.
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import type { ArmorType } from "../../engine/obj";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
+import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER } from "../machinery/machinery";
+import type { Projectile } from "../combat/weapons";
 import { SSobj } from "../../controllers/subsystems";
-import { openUI, updateUIs, closeAllFor, type UIHost } from "../ui";
+import { openUI, closeAllFor, type UIHost } from "../ui";
+import { prompts } from "../input";
 import { Silicon } from "../mobs/silicon";
-import { Observer } from "../mobs/observer";
-import { stationTime } from "../util";
+import { Living } from "../mobs/living";
+import { colorHex2num, prob, rand, stationTimeTimestamp } from "../util";
 import { ntnet } from "./ntnet";
-import { e, link, makeProgram, Program, PROGRAM_CONSOLE, PROGRAM_LAPTOP, PROGRAM_TABLET, PROGRAM_STATE_ACTIVE, PROGRAM_STATE_BACKGROUND, PROGRAM_STATE_KILLED } from "./programs";
-import { Hardware, HardDrive, PortableDrive, ProcessorUnit, BatteryModule, Recharger, NetworkCard, CardSlot, AiSlot, Printer, MC_CPU, MC_HDD, MC_SDD, MC_CARD, MC_NET, MC_PRINT, MC_CELL, MC_CHARGE, MC_AI } from "./hardware";
+import { Program, ProgramState, PROGRAM_CONSOLE, PROGRAM_LAPTOP, PROGRAM_TABLET } from "./programs";
+import { MC, CELLRATE, Hardware, HardDrive, PortableDrive, ProcessorUnit, BatteryModule, Recharger, NetworkCard, CardSlot, AiSlot, Printer } from "./hardware";
+import type { IdCard } from "../items/items";
 
-const CELLRATE = 0.002;
+/** The NTOS main menu window: ui_interact()'s "ntos_main", "NTOS Main menu", 400x500 */
+const MAIN_MENU: { kind: string; title: string; size: [number, number] } = { kind: "ntos_main", title: "NTOS Main menu", size: [400, 500] };
 
+const isAdminGhost = (M: Mob) => M.isType("/mob/dead/observer") && M.hasUnlimitedAccess();
+/** canUseTopic(src, BE_CLOSE): only the living have it */
+const canUseTopicClose = (user: Mob, A: Atom) => user instanceof Living && user.canUseTopic(A, true);
+
+/** /obj/item/modular_computer */
 export class ModularComputer extends Item implements UIHost {
   override type = "/obj/item/modular_computer";
+  /** Whether the computer is turned on */
   enabled = false;
-  /** The screen is open (laptops close) */
+  /** Whether the computer is active/opened/its screen is on */
   screenOn = true;
+  /** A currently active program running on the computer */
   activeProgram: Program | null = null;
-  idleThreads: Program[] = [];
+  /** A flag that describes this device type */
   hardwareFlag = 0;
   lastPowerUsage = 0;
+  /** Power usage when the computer is open (screen is active) and can be interacted with */
   baseActivePowerUsage = 50;
+  /** Power usage when the computer is idle and screen is off (currently only applies to laptops) */
   baseIdlePowerUsage = 5;
+  /** Icon state when the computer is turned off */
   iconStateUnpowered: string | null = null;
+  /** Icon state when the computer is turned on */
   iconStatePowered: string | null = null;
-  iconStateMenu = "menu";
-  /** Largest hardware weight class it fits: tablets 1, laptops 2, consoles 4 */
+  /** Overlay when the computer is on with no program that overrides the screen */
+  iconStateMenu: string | null = "menu";
+  /** Maximal hardware w_class. Tablets/PDAs have 1, laptops 2, consoles 4 */
   maxHardwareSize = 0;
+  /** Steel sheets refunded when disassembling an empty frame */
   steelSheetCost = 5;
-  integrity = 100;
-  failureThreshold = 50;
-  components = new Map<string, Hardware>();
-  /** What represents us in the world: ourselves, or the console we run inside */
+  /** The "connection ports" in this computer and the components plugged into them */
+  allComponents = new Map<MC, Hardware>();
+  /** Idle programs on background. They still receive process calls but can't be interacted with */
+  idleThreads: Program[] = [];
+  /** What represents us in the world, for adjacency and the window: ourselves, or the console we run in */
   physical: Atom | null = null;
+  /** A flashlight/LED light is installed */
   hasLight = false;
   lightOn = false;
   compLightLuminosity = 3;
   compLightColor = "#FFFFFF";
-  lastProcess = 0;
-  uiKind = "tgui_page";
-  uiSize: [number, number] = [500, 560];
+  /** The eject verbs the installed card slot, data disk and intelliCard slot add */
+  private readonly ejectVerbs = new Set<MC>();
 
   override initialize() {
     super.initialize();
     SSobj.processing.add(this);
-    installItemPreset(this);
+    if (!this.physical) this.physical = this;
+    this.compLightColor = "#FFFFFF";
+    this.idleThreads = [];
     this.updateIcon();
   }
   override destroy() {
     this.killProgram(true);
     SSobj.processing.delete(this);
-    for (const h of [...this.components.values()]) {
-      this.components.delete(h.deviceType);
-      h.host = null;
-      h.qdel();
+    for (const CH of [...this.allComponents.values()]) {
+      if (CH.computer !== this) continue;
+      CH.onRemove(this);
+      CH.computer = null;
+      this.allComponents.delete(CH.deviceType as MC);
+      CH.qdel();
     }
-    closeAllFor(this);
+    closeAllFor(this.uiHost());
+    this.physical = null;
     super.destroy();
   }
+
+  // ---- parts ----
+  part<T extends Hardware>(slot: MC): T | null {
+    return (this.allComponents.get(slot) as T | undefined) ?? null;
+  }
+  hardDrive() {
+    return this.part<HardDrive>(MC.HDD);
+  }
+  portableDrive() {
+    return this.part<PortableDrive>(MC.SDD);
+  }
+  battery() {
+    return this.part<BatteryModule>(MC.CELL);
+  }
+  recharger() {
+    return this.part<Recharger>(MC.CHARGE);
+  }
+  networkCard() {
+    return this.part<NetworkCard>(MC.NET);
+  }
+  cardSlot() {
+    return this.part<CardSlot>(MC.CARD);
+  }
+  aiSlot() {
+    return this.part<AiSlot>(MC.AI);
+  }
+  printer() {
+    return this.part<Printer>(MC.PRINT);
+  }
+  cpu() {
+    return this.part<ProcessorUnit>(MC.CPU);
+  }
+  get broken() {
+    return this.objIntegrity <= this.integrityFailure;
+  }
+
+  // ---- verbs ----
+  /** add_verb() */
+  addVerb(path: string) {
+    if (path === MC.CARD || path === MC.SDD || path === MC.AI) this.ejectVerbs.add(path);
+  }
+  /** remove_verb() */
+  removeVerb(path: string) {
+    this.ejectVerbs.delete(path as MC);
+  }
+  ejectVerbList() {
+    const out: { name: string; label: string }[] = [];
+    if (this.ejectVerbs.has(MC.CARD)) out.push({ name: "eject_id", label: "Eject ID" });
+    if (this.ejectVerbs.has(MC.SDD)) out.push({ name: "eject_disk", label: "Eject Data Disk" });
+    if (this.ejectVerbs.has(MC.AI)) out.push({ name: "eject_card", label: "Eject Intellicard" });
+    return out;
+  }
+  contextVerbs(): { name: string; label: string }[] {
+    return this.ejectVerbList();
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (!this.ejectVerbList().some((v) => v.name === name)) return;
+    if (name === "eject_id") this.ejectId(user);
+    else if (name === "eject_disk") this.ejectDisk(user);
+    else if (name === "eject_card") this.ejectCard(user);
+  }
+  /** eject_id(): eject the ID card, if there's a card slot with one in */
+  ejectId(user: Mob) {
+    if (user instanceof Silicon) return;
+    const cardSlot = this.cardSlot();
+    if (canUseTopicClose(user, this.physicalAtom())) cardSlot?.tryEject(0, user);
+  }
+  /** eject_card(): the intelliCard */
+  ejectCard(user: Mob) {
+    if (user instanceof Silicon) return;
+    const aiSlot = this.aiSlot();
+    if (canUseTopicClose(user, this.physicalAtom())) aiSlot?.tryEject(0, user, true);
+  }
+  /** eject_disk(): the data disk, picked up if a hand is free */
+  ejectDisk(user: Mob) {
+    if (user instanceof Silicon) return;
+    if (!canUseTopicClose(user, this.physicalAtom())) return;
+    const portableDrive = this.portableDrive();
+    if (portableDrive && this.uninstallComponent(portableDrive, user)) verbPickup(portableDrive, user);
+  }
+
+  override altClick(user: Mob) {
+    super.altClick(user);
+    if (user instanceof Silicon) return;
+    if (!canUseTopicClose(user, this.physicalAtom())) return;
+    const cardSlot = this.cardSlot();
+    const aiSlot = this.aiSlot();
+    const portableDrive = this.portableDrive();
+    if (portableDrive) {
+      if (this.uninstallComponent(portableDrive, user)) verbPickup(portableDrive, user);
+    } else {
+      if (cardSlot?.tryEject(0, user)) return;
+      aiSlot?.tryEject(0, user);
+    }
+  }
+
+  /** GetAccess(): the card slot's, if there is one */
+  override getAccess(): number[] {
+    const cardSlot = this.cardSlot();
+    if (cardSlot) return cardSlot.getAccess();
+    return super.getAccess();
+  }
+  /** GetID() */
+  getId(): IdCard | null {
+    const cardSlot = this.cardSlot();
+    return cardSlot ? cardSlot.getId() : null;
+  }
+
+  /** MouseDrop(): dragged anywhere but the screen by someone close, it's used */
+  mouseDragTo(_over: Atom, user: Mob): boolean {
+    if (canUseTopicClose(user, this.physicalAtom())) {
+      this.attackSelf(user);
+      return true;
+    }
+    return false;
+  }
+  override attackAI(user: Mob) {
+    this.attackSelf(user);
+    return true;
+  }
+  override attackGhost(user: Mob) {
+    if (super.attackGhost(user)) return true;
+    if (this.enabled) this.uiInteract(user);
+    else if (isAdminGhost(user)) {
+      void prompts.alert(user, "This computer is turned off. Would you like to turn it on?", "Admin Override", ["Yes", "No"]).then((response) => {
+        if (response === "Yes") this.turnOn(user);
+      });
+    }
+    return true;
+  }
+  override emagAct(user: Mob) {
+    if (this.emagged) {
+      user.toChat(`<span class='warning'>${this.theName(true)} was already emagged.</span>`);
+      return false;
+    }
+    this.emagged = true;
+    user.toChat(`<span class='notice'>You emag ${this.theName()}. It's screen briefly shows a "OVERRIDE ACCEPTED: New software downloads available." message.</span>`);
+    return true;
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.objIntegrity <= this.integrityFailure) out.push("<span class='danger'>It is heavily damaged!</span>");
+    else if (this.objIntegrity < this.maxIntegrity) out.push("<span class='warning'>It is damaged.</span>");
+    out.push(...partsExamine(this, this, user));
+    return out;
+  }
+  override updateIconState() {
+    if (!this.enabled) this.iconState = this.iconStateUnpowered ?? "";
+    else this.iconState = this.iconStatePowered ?? "";
+  }
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    if (this.enabled) {
+      const screen = this.activeProgram ? (this.activeProgram.programIconState ?? this.iconStateMenu) : this.iconStateMenu;
+      if (screen) o.push({ icon: this.icon, state: screen });
+    }
+    if (this.objIntegrity <= this.integrityFailure) o.push({ icon: this.icon, state: "bsod" }, { icon: this.icon, state: "broken" });
+    return o;
+  }
+
+  /** interact(): turns on the computer if it's off and opens the window */
+  interact(user: Mob) {
+    if (this.enabled) this.uiInteract(user);
+    else this.turnOn(user);
+  }
+  override attackHand(user: Mob) {
+    return super.attackHand(user);
+  }
+  /** attack_self(): the item's interact(), then the window */
+  override attackSelf(user: Mob) {
+    this.interact(user);
+    this.uiInteract(user);
+  }
+  turnOn(user: Mob) {
+    // Robots and AIs get different activation messages
+    const issynth = user instanceof Silicon;
+    if (this.objIntegrity <= this.integrityFailure) {
+      if (issynth) user.toChat(`<span class='warning'>You send an activation signal to ${this.theName()}, but it responds with an error code. It must be damaged.</span>`);
+      else user.toChat("<span class='warning'>You press the power button, but the computer fails to boot up, displaying variety of errors before shutting down again.</span>");
+      return;
+    }
+    // If we have a recharger, enable it automatically. Lets computer without a battery work
+    const recharger = this.recharger();
+    if (recharger) recharger.enabled = true;
+    if (this.allComponents.get(MC.CPU) && this.usePower()) {
+      if (issynth) user.toChat(`<span class='notice'>You send an activation signal to ${this.theName()}, turning it on.</span>`);
+      else user.toChat(`<span class='notice'>You press the power button and start up ${this.theName()}.</span>`);
+      this.enabled = true;
+      this.updateIcon();
+      this.uiInteract(user);
+    } else {
+      if (issynth) user.toChat(`<span class='warning'>You send an activation signal to ${this.theName()} but it does not respond.</span>`);
+      else user.toChat(`<span class='warning'>You press the power button but ${this.theName()} does not respond.</span>`);
+    }
+  }
+
+  /** process(): every SSobj tick */
+  process() {
+    if (!this.enabled) {
+      this.lastPowerUsage = 0;
+      return 0;
+    }
+    if (this.objIntegrity <= this.integrityFailure) {
+      this.shutdownComputer();
+      return 0;
+    }
+    // Active program requires NTNet to run but we've just lost connection. Crash
+    if (this.activeProgram?.requiresNtnet && !this.getNtnetStatus(this.activeProgram.requiresNtnetFeature)) this.activeProgram.eventNetworkFailure(false);
+    for (const P of [...this.idleThreads]) if (P.requiresNtnet && !this.getNtnetStatus(P.requiresNtnetFeature)) P.eventNetworkFailure(true);
+    if (this.activeProgram) {
+      if (this.activeProgram.programState !== ProgramState.Killed) {
+        this.activeProgram.processTick();
+        this.activeProgram.ntnetStatus = this.getNtnetStatus();
+      } else this.activeProgram = null;
+    }
+    for (const P of [...this.idleThreads]) {
+      if (P.programState !== ProgramState.Killed) {
+        P.processTick();
+        P.ntnetStatus = this.getNtnetStatus();
+      } else this.idleThreads.splice(this.idleThreads.indexOf(P), 1);
+    }
+    this.handlePower();
+    return undefined;
+  }
+
+  /** get_header_data(): the PC_ entries every screen's header draws */
+  getHeaderData(): Record<string, unknown> {
+    const data: Record<string, unknown> = {};
+    const batteryModule = this.battery();
+    const recharger = this.recharger();
+    if (batteryModule?.battery) {
+      const percent = batteryModule.battery.percent();
+      if (percent >= 80 && percent <= 200) data.PC_batteryicon = "batt_100.gif";
+      else if (percent >= 60 && percent <= 80) data.PC_batteryicon = "batt_80.gif";
+      else if (percent >= 40 && percent <= 60) data.PC_batteryicon = "batt_60.gif";
+      else if (percent >= 20 && percent <= 40) data.PC_batteryicon = "batt_40.gif";
+      else if (percent >= 5 && percent <= 20) data.PC_batteryicon = "batt_20.gif";
+      else data.PC_batteryicon = "batt_5.gif";
+      data.PC_batterypercent = `${Math.round(percent)} %`;
+      data.PC_showbatteryicon = 1;
+    } else {
+      data.PC_batteryicon = "batt_5.gif";
+      data.PC_batterypercent = "N/C";
+      data.PC_showbatteryicon = batteryModule ? 1 : 0;
+    }
+    if (recharger && recharger.enabled && recharger.checkFunctionality() && recharger.usePower(0)) data.PC_apclinkicon = "charging.gif";
+    switch (this.getNtnetStatus()) {
+      case 0:
+        data.PC_ntneticon = "sig_none.gif";
+        break;
+      case 1:
+        data.PC_ntneticon = "sig_low.gif";
+        break;
+      case 2:
+        data.PC_ntneticon = "sig_high.gif";
+        break;
+      case 3:
+        data.PC_ntneticon = "sig_lan.gif";
+        break;
+    }
+    if (this.idleThreads.length) {
+      const programHeaders: { icon: string }[] = [];
+      for (const P of this.idleThreads) {
+        if (!P.uiHeader) continue;
+        programHeaders.push({ icon: P.uiHeader });
+      }
+      data.PC_programheaders = programHeaders;
+    }
+    data.PC_stationtime = stationTimeTimestamp(world.time);
+    data.PC_hasheader = 1;
+    // Hides "Exit Program" button on mainscreen
+    data.PC_showexitprogram = this.activeProgram ? 1 : 0;
+    return data;
+  }
+
+  /** kill_program(): quit the active program, and show whoever asked the main screen again */
+  killProgram(forced = false, user: Mob | null = null) {
+    if (this.activeProgram) {
+      this.activeProgram.killProgram(forced);
+      this.activeProgram = null;
+    }
+    if (user) this.uiInteract(user);
+    this.updateIcon();
+  }
+  /** get_ntnet_status(): 0 for no signal, 1 low, 2 good, 3 a wired connection */
+  getNtnetStatus(specificAction = 0) {
+    const networkCard = this.networkCard();
+    if (networkCard) return networkCard.getSignal(specificAction);
+    return 0;
+  }
+  addLog(text: string) {
+    if (!this.getNtnetStatus()) return false;
+    return ntnet.addLog(text, this.networkCard());
+  }
+  shutdownComputer(loud = true) {
+    this.killProgram(true);
+    for (const P of [...this.idleThreads]) {
+      P.killProgram(true);
+      this.idleThreads.splice(this.idleThreads.indexOf(P), 1);
+    }
+    if (loud) this.physicalAtom().visibleMessage(`<span class='notice'>${this.theName(true)} shuts down.</span>`);
+    this.enabled = false;
+    this.updateIcon();
+    closeAllFor(this.uiHost());
+  }
+  /** PC_minimize: the active program to the background */
+  minimize(user: Mob | null) {
+    if (!this.activeProgram || !this.allComponents.get(MC.CPU)) return;
+    this.idleThreads.push(this.activeProgram);
+    this.activeProgram.programState = ProgramState.Background;
+    this.activeProgram = null;
+    this.updateIcon();
+    if (user) this.uiInteract(user);
+  }
+
+  override async attackBy(W: Item, user: Mob): Promise<boolean> {
+    // Insert items into the components
+    for (const H of [...this.allComponents.values()]) if (H.tryInsert(W, user)) return true;
+    // Insert new hardware
+    if (W instanceof Hardware) {
+      if (this.installComponent(W, user)) return true;
+    }
+    if (W.isTool("wrench")) {
+      if (this.allComponents.size) {
+        user.toChat(`<span class='warning'>Remove all components from ${this.theName()} before disassembling it.</span>`);
+        return true;
+      }
+      const T = this.loc?.getTurf();
+      if (T) world.spawn("/obj/item/stack/sheet/metal", T, { amount: this.steelSheetCost });
+      this.physicalAtom().visibleMessage(`${this.theName(true)} has been disassembled by ${user.name}.`);
+      this.relayQdel();
+      this.qdel();
+      return true;
+    }
+    if (W.isTool("welder")) {
+      if (this.objIntegrity === this.maxIntegrity) {
+        user.toChat(`<span class='warning'>${this.theName(true)} does not require repairs.</span>`);
+        return true;
+      }
+      if (!W.toolStartCheck(user, 1)) return true;
+      user.toChat(`<span class='notice'>You begin repairing damage to ${this.theName()}...</span>`);
+      if (await W.useTool(this, user, 20, 50, 1)) {
+        this.objIntegrity = this.maxIntegrity;
+        user.toChat(`<span class='notice'>You repair ${this.theName()}.</span>`);
+      }
+      return true;
+    }
+    if (W.isTool("screwdriver")) {
+      if (!this.allComponents.size) {
+        user.toChat("<span class='warning'>This device doesn't have any components installed.</span>");
+        return true;
+      }
+      const componentNames = [...this.allComponents.values()].map((H) => H.name);
+      const choice = await prompts.choose(user, "Which component do you want to uninstall?", componentNames);
+      if (!choice) return true;
+      if (!user.adjacent(this.physicalAtom())) return true;
+      const H = this.findHardwareByName(choice);
+      if (!H) return true;
+      this.uninstallComponent(H, user);
+      return true;
+    }
+    return super.attackBy(W, user);
+  }
+  /** relay_qdel(): the processor passes deletion up to its console */
+  relayQdel() {}
   physicalAtom(): Atom {
     return this.physical && !this.physical.destroyed ? this.physical : this;
   }
-  allComponents() {
-    return [...this.components.values()];
-  }
-  hardDrive() {
-    return (this.components.get(MC_HDD) as HardDrive | undefined) ?? null;
-  }
-  portableDrive() {
-    return (this.components.get(MC_SDD) as PortableDrive | undefined) ?? null;
-  }
-  battery() {
-    return (this.components.get(MC_CELL) as BatteryModule | undefined) ?? null;
-  }
-  recharger() {
-    return (this.components.get(MC_CHARGE) as Recharger | undefined) ?? null;
-  }
-  networkCard() {
-    return (this.components.get(MC_NET) as NetworkCard | undefined) ?? null;
-  }
-  cardSlot() {
-    return (this.components.get(MC_CARD) as CardSlot | undefined) ?? null;
-  }
-  aiSlot() {
-    return (this.components.get(MC_AI) as AiSlot | undefined) ?? null;
-  }
-  printer() {
-    return (this.components.get(MC_PRINT) as Printer | undefined) ?? null;
-  }
-  cpu() {
-    return (this.components.get(MC_CPU) as ProcessorUnit | undefined) ?? null;
-  }
-  findHardwareByName(name: string) {
-    return this.allComponents().find((h) => h.name === name) ?? null;
-  }
-  get broken() {
-    return this.integrity <= this.failureThreshold;
+  /** Adjacent(): checked against our physical counterpart */
+  override adjacent(neighbor: Atom): boolean {
+    if (this.physical && this.physical !== this) return this.physical.adjacent(neighbor);
+    return super.adjacent(neighbor);
   }
 
-  // ---- components ----
-  canInstallComponent(h: Hardware, user: Mob | null) {
-    if (!h.canInstall(this, user)) return false;
-    if (h.wClass > this.maxHardwareSize) return user?.toChat(`<span class='warning'>This component is too large for ${e(this.name)}!</span>`), false;
-    const there = this.components.get(h.deviceType);
-    if (there) return user?.toChat(`<span class='warning'>This computer's hardware slot is already occupied by ${e(there.name)}.</span>`), false;
+  // ---- computer_components.dm ----
+  canInstallComponent(H: Hardware, user: Mob | null = null) {
+    if (!H.canInstall(this, user)) return false;
+    if (H.wClass > this.maxHardwareSize) {
+      user?.toChat(`<span class='warning'>This component is too large for ${this.theName()}!</span>`);
+      return false;
+    }
+    const there = this.allComponents.get(H.deviceType as MC);
+    if (there) {
+      user?.toChat(`<span class='warning'>This computer's hardware slot is already occupied by ${there.theName()}.</span>`);
+      return false;
+    }
     return true;
   }
-  installComponent(h: Hardware, user: Mob | null = null) {
-    if (!this.canInstallComponent(h, user)) return false;
-    if (user && !user.transferItemTo(h, this)) return false;
-    this.components.set(h.deviceType, h);
-    user?.toChat(`<span class='notice'>You install ${e(h.name)} into ${e(this.name)}.</span>`);
-    h.host = this;
-    h.forceMove(this);
-    h.onInstall(this, user);
-    return true;
+  /** install_component(): returns nothing on success, as written; only the failures are FALSE */
+  installComponent(H: Hardware, user: Mob | null = null): boolean | undefined {
+    if (!this.canInstallComponent(H, user)) return false;
+    if (user && !user.transferItemTo(H, this)) return false;
+    this.allComponents.set(H.deviceType as MC, H);
+    user?.toChat(`<span class='notice'>You install ${H.theName()} into ${this.theName()}.</span>`);
+    H.computer = this;
+    H.forceMove(this);
+    H.onInstall(this, user);
+    return undefined;
   }
-  uninstallComponent(h: Hardware, user: Mob | null = null) {
-    if (h.host !== this) return false;
-    this.components.delete(h.deviceType);
-    user?.toChat(`<span class='notice'>You remove ${e(h.name)} from ${e(this.name)}.</span>`);
-    if (!h.destroyed) h.forceMove(this.physicalAtom().getTurf());
-    h.host = null;
-    h.onRemove(this, user);
+  /** uninstall_component(): returns nothing either way, as written */
+  uninstallComponent(H: Hardware, user: Mob | null = null): boolean | undefined {
+    // Not our component at all
+    if (H.computer !== this) return false;
+    this.allComponents.delete(H.deviceType as MC);
+    user?.toChat(`<span class='notice'>You remove ${H.theName()} from ${this.theName()}.</span>`);
+    H.forceMove(this.getTurf());
+    H.computer = null;
+    H.onRemove(this, user);
     if (this.enabled && !this.usePower()) this.shutdownComputer();
     this.updateIcon();
-    return true;
+    return undefined;
+  }
+  findHardwareByName(name: string) {
+    for (const O of this.allComponents.values()) if (O.name === name) return O;
+    return null;
   }
 
-  // ---- power ----
-  /** Charger first, then the battery */
+  // ---- computer_damage.dm ----
+  override takeDamage(damageAmount: number, damageType: "brute" | "burn" = "brute", damageFlag: ArmorType | null = null, soundEffect = true, attackDir = 0, armourPenetration = 0) {
+    const dealt = super.takeDamage(damageAmount, damageType, damageFlag, soundEffect, attackDir, armourPenetration);
+    let componentProbability = Math.min(50, Math.max(damageAmount * 0.1, 1 - this.objIntegrity / this.maxIntegrity));
+    if (damageFlag === "bullet") componentProbability = damageAmount * 0.5;
+    else if (damageFlag === "laser") componentProbability = damageAmount * 0.66;
+    if (componentProbability) {
+      for (const H of [...this.allComponents.values()]) if (prob(componentProbability)) H.takeDamage(Math.round(damageAmount * 0.5), damageType, damageFlag, false);
+    }
+    return dealt;
+  }
+  override deconstruct(_disassembled = true) {
+    this.breakApart();
+  }
+  breakApart() {
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      this.physicalAtom().visibleMessage(`${this.theName(true)} breaks apart!`);
+      const newloc = this.getTurf();
+      if (newloc) world.spawn("/obj/item/stack/sheet/metal", newloc, { amount: Math.round(this.steelSheetCost / 2) });
+      for (const H of [...this.allComponents.values()]) {
+        this.uninstallComponent(H);
+        H.forceMove(newloc);
+        if (prob(25)) H.takeDamage(rand(10, 30), "brute", null, false);
+      }
+    }
+    this.relayQdel();
+    this.qdel();
+  }
+
+  // ---- computer_power.dm ----
+  /** use_power(): from the charger or, if no operational charger is present, from the power cell */
   usePower(amount = 0) {
     if (this.checkPowerOverride()) return true;
-    const r = this.recharger();
-    if (r?.checkFunctionality() && r.usePower(amount)) return true;
-    const cell = this.battery()?.cell;
-    if (cell?.charge) {
+    const recharger = this.recharger();
+    if (recharger && recharger.checkFunctionality()) {
+      if (recharger.usePower(amount)) return true;
+    }
+    const batteryModule = this.battery();
+    if (batteryModule?.battery && batteryModule.battery.charge) {
+      const cell = batteryModule.battery;
       if (cell.use(amount * CELLRATE)) return true;
-      // Drain what's left anyway
+      // Discharge the cell anyway
       cell.use(Math.min(amount * CELLRATE, cell.charge));
+      return false;
     }
     return false;
   }
-  checkPowerOverride() {
-    return false;
-  }
   givePower(amount: number) {
-    return this.battery()?.cell?.give(amount) ?? 0;
+    const batteryModule = this.battery();
+    if (batteryModule?.battery) return batteryModule.battery.give(amount);
+    return 0;
+  }
+  getCell() {
+    return this.battery()?.battery ?? null;
   }
   powerFailure() {
-    if (!this.enabled) return;
-    this.activeProgram?.eventPowerFailure(false);
-    for (const p of this.idleThreads) p.eventPowerFailure(true);
-    this.shutdownComputer(false);
+    // Shut down the computer
+    if (this.enabled) {
+      this.activeProgram?.eventPowerFailure(false);
+      for (const PRG of [...this.idleThreads]) PRG.eventPowerFailure(true);
+      this.shutdownComputer(false);
+    }
   }
+  /** handle_power(): the recharger, then everything's draw */
   handlePower() {
     this.recharger()?.process();
-    let usage = this.screenOn ? this.baseActivePowerUsage : this.baseIdlePowerUsage;
-    for (const h of this.components.values()) if (h.enabled) usage += h.powerUsage;
-    if (this.usePower(usage)) {
-      this.lastPowerUsage = usage;
+    // The hardware loop walks the port names, not the parts, so the components never add their draw
+    const powerUsage = this.screenOn ? this.baseActivePowerUsage : this.baseIdlePowerUsage;
+    if (this.usePower(powerUsage)) {
+      this.lastPowerUsage = powerUsage;
       return true;
     }
     this.powerFailure();
     return false;
   }
-
-  // ---- running ----
-  getNtnetStatus(feature = 0) {
-    return this.networkCard()?.getSignal(feature) ?? 0;
-  }
-  addLog(text: string) {
-    if (!this.getNtnetStatus()) return false;
-    ntnet.addLog(text, this.networkCard());
-    return true;
-  }
-  process() {
-    // The original ran every two seconds
-    if (Date.now() - this.lastProcess < 1900) return;
-    this.lastProcess = Date.now();
-    if (!this.enabled) {
-      this.lastPowerUsage = 0;
-      return;
-    }
-    if (this.broken) return void this.shutdownComputer();
-    const a = this.activeProgram;
-    if (a?.requiresNtnet && !this.getNtnetStatus(a.requiresNtnetFeature)) a.eventNetworkFailure(false);
-    for (const p of this.idleThreads) if (p.requiresNtnet && !this.getNtnetStatus(p.requiresNtnetFeature)) p.eventNetworkFailure(true);
-    if (this.activeProgram) {
-      if (this.activeProgram.programState !== PROGRAM_STATE_KILLED) {
-        this.activeProgram.processTick();
-        this.activeProgram.ntnetStatus = this.getNtnetStatus();
-      } else this.activeProgram = null;
-    }
-    for (const p of [...this.idleThreads]) {
-      if (p.programState !== PROGRAM_STATE_KILLED) {
-        p.processTick();
-        p.ntnetStatus = this.getNtnetStatus();
-      } else this.idleThreads = this.idleThreads.filter((x) => x !== p);
-    }
-    this.handlePower();
-    updateUIs(this.uiHost());
-  }
-  turnOn(user: Mob) {
-    const synth = user instanceof Silicon;
-    if (this.broken) {
-      user.toChat(synth ? `<span class='warning'>You send an activation signal to ${e(this.name)}, but it responds with an error code. It must be damaged.</span>` : "<span class='warning'>You press the power button, but the computer fails to boot up, displaying variety of errors before shutting down again.</span>");
-      return;
-    }
-    // A recharger switches on with the computer, so it can run without a battery
-    const r = this.recharger();
-    if (r) r.enabled = true;
-    if (this.cpu() && this.usePower()) {
-      user.toChat(synth ? `<span class='notice'>You send an activation signal to ${e(this.name)}, turning it on.</span>` : `<span class='notice'>You press the power button and start up ${e(this.name)}.</span>`);
-      this.enabled = true;
-      this.updateIcon();
-      this.openScreen(user);
-    } else user.toChat(synth ? `<span class='warning'>You send an activation signal to ${e(this.name)} but it does not respond.</span>` : `<span class='warning'>You press the power button but ${e(this.name)} does not respond.</span>`);
-  }
-  shutdownComputer(loud = true) {
-    this.killProgram(true);
-    for (const p of this.idleThreads) p.killProgram(true);
-    this.idleThreads = [];
-    if (loud) this.physicalAtom().visibleMessage(`<span class='notice'>${e(this.name)} shuts down.</span>`);
-    this.enabled = false;
-    this.updateIcon();
-    closeAllFor(this.uiHost());
-  }
-  killProgram(forced = false) {
-    if (this.activeProgram) {
-      this.activeProgram.killProgram(forced);
-      this.activeProgram = null;
-    }
-    this.updateIcon();
-  }
-  runProgram(user: Mob, name: string) {
-    const p = this.hardDrive()?.findFileByName(name);
-    if (!(p instanceof Program)) return user.toChat(`<span class='danger'>${e(this.name)}'s screen shows "I/O ERROR - Unable to run program" warning.</span>`);
-    p.computer = this;
-    if (!p.isSupportedByHardware(this.hardwareFlag, true, user)) return;
-    // Already running: bring it to the front
-    if (this.idleThreads.includes(p)) {
-      p.programState = PROGRAM_STATE_ACTIVE;
-      this.activeProgram = p;
-      this.idleThreads = this.idleThreads.filter((x) => x !== p);
-      return void this.updateIcon();
-    }
-    const cpu = this.cpu();
-    if (!cpu || this.idleThreads.length > cpu.maxIdlePrograms) return user.toChat(`<span class='danger'>${e(this.name)} displays a "Maximal CPU load reached. Unable to run another program." error.</span>`);
-    if (p.requiresNtnet && !this.getNtnetStatus(p.requiresNtnetFeature)) return user.toChat(`<span class='danger'>${e(this.name)}'s screen shows "Unable to connect to NTNet. Please retry. If problem persists contact your system administrator." warning.</span>`);
-    if (p.runProgram(user)) {
-      this.activeProgram = p;
-      this.updateIcon();
-    }
-  }
-  minimize() {
-    if (!this.activeProgram || !this.cpu()) return;
-    this.idleThreads.push(this.activeProgram);
-    this.activeProgram.programState = PROGRAM_STATE_BACKGROUND;
-    this.activeProgram = null;
-    this.updateIcon();
+  /** Used by child types if they have other power source than battery or recharger */
+  checkPowerOverride() {
+    return false;
   }
 
-  // ---- interaction ----
-  /** Where the window belongs: the console for a processor, otherwise us */
-  uiHost(): UIHost & Atom {
-    const p = this.physicalAtom();
-    return ((p as unknown as UIHost).uiData ? p : this) as UIHost & Atom;
+  // ---- computer_ui.dm ----
+  /** ui_host(): the window belongs to the physical counterpart */
+  uiHost(): Atom & UIHost {
+    const P = this.physicalAtom();
+    return (P instanceof ModularConsole ? P : this) as Atom & UIHost;
   }
-  openScreen(user: Mob) {
-    if (!this.enabled || !this.usePower()) return;
-    // Silicons don't need the screen, they talk to it wirelessly
-    if (!this.screenOn && !(user instanceof Silicon)) return;
-    if (!this.activeProgram && !this.hardDrive()?.storedFiles.length) return user.toChat(`<span class='danger'>${e(this.name)} beeps three times, its screen displaying a "DISK ERROR" warning.</span>`);
+  /** The program on screen: the active one, while it is the foreground */
+  screenProgram() {
+    const P = this.activeProgram;
+    return P && P.programState === ProgramState.Active && P.tguiId ? P : null;
+  }
+  get uiKind() {
+    return this.screenProgram()?.tguiId ?? MAIN_MENU.kind;
+  }
+  get uiSize(): [number, number] {
+    const P = this.screenProgram();
+    return P ? [P.uiX, P.uiY] : MAIN_MENU.size;
+  }
+  uiTitle() {
+    return this.screenProgram()?.filedesc ?? MAIN_MENU.title;
+  }
+  /** ui_interact() */
+  uiInteract(user: Mob) {
+    if (!this.enabled) return 0;
+    if (!this.usePower()) return 0;
+    // Robots don't really need to see the screen, their wireless connection works as long as computer is on
+    if (!this.screenOn && !(user instanceof Silicon)) return 0;
+    if (!this.activeProgram) {
+      // No program loaded: the main menu, which lists what's on the drive
+      const hardDrive = this.hardDrive();
+      if (!hardDrive || !hardDrive.storedFiles.length) {
+        user.toChat(`<span class='danger'>${this.theName(true)} beeps three times, it's screen displaying a "DISK ERROR" warning.</span>`);
+        return undefined;
+      }
+    }
     openUI(user, this.uiHost());
-  }
-  interact(user: Mob) {
-    if (this.enabled) this.openScreen(user);
-    else this.turnOn(user);
-  }
-  override attackSelf(user: Mob) {
-    this.interact(user);
-  }
-  override attackAI(user: Mob) {
-    this.interact(user);
-    return true;
+    return undefined;
   }
   uiCanUse(user: Mob) {
-    if (user instanceof Silicon || user instanceof Observer) return true;
-    const p = this.physicalAtom();
-    return (user.adjacent(p) || p.loc === user) && !user.incapacitated();
+    if (!this.enabled) return false;
+    if (user instanceof Silicon) return true;
+    const P = this.physicalAtom();
+    return !user.incapacitated() && (P.loc === user || user.adjacent(P));
   }
-  header() {
-    const cell = this.battery()?.cell;
-    const batt = cell ? `${Math.round((cell.charge / cell.maxcharge) * 100)} %` : "N/C";
-    const signal = ["No signal", "Low signal", "High signal", "Wired"][this.getNtnetStatus()] ?? "No signal";
-    const bg = this.idleThreads.map((p) => e(p.filedesc)).join(", ");
-    let h = `<div class='statusDisplay'><small>${stationTime(world.time)} | Battery: ${batt}${this.recharger()?.enabled ? " (charging)" : ""} | NTNet: ${signal}${bg ? ` | Background: ${bg}` : ""}</small><br>`;
-    if (this.activeProgram) h += `${link("PC_exit", "Exit program")} ${link("PC_minimize", "Minimize")} `;
-    h += link("PC_shutdown", "Shutdown");
-    return `${h}</div>`;
-  }
-  uiData(user: Mob) {
-    if (!this.enabled) return { html: "<i>The screen is dark.</i>" };
-    if (this.activeProgram && this.activeProgram.programState === PROGRAM_STATE_ACTIVE) return { html: `${this.header()}<h2>${e(this.activeProgram.filedesc)}</h2>${this.activeProgram.ui(user)}` };
-    let html = `${this.header()}<h2>NTOS Main menu</h2>`;
-    for (const f of this.hardDrive()?.storedFiles ?? []) {
-      if (!(f instanceof Program)) continue;
-      const running = this.idleThreads.includes(f);
-      html += `<div class='statusDisplay'>${link("PC_runprogram", `<b>${e(f.filedesc)}</b>`, { name: f.filename })}${running ? ` <i>(running)</i> ${link("PC_killprogram", "Kill", { name: f.filename })}` : ""}</div>`;
+  uiData(user: Mob): unknown {
+    const P = this.screenProgram();
+    if (P) return P.uiData(user);
+    const data = this.getHeaderData();
+    const programs: { name: string; desc: string; running: number }[] = [];
+    for (const F of this.hardDrive()?.storedFiles ?? []) {
+      if (!(F instanceof Program)) continue;
+      programs.push({ name: F.filename, desc: F.filedesc, running: this.idleThreads.includes(F) ? 1 : 0 });
     }
-    if (this.hasLight) {
-      html += `<br>${link("PC_toggle_light", this.lightOn ? "Flashlight: on" : "Flashlight: off")} `;
-      html += link("PC_light_color", `Color <span style='color:${e(this.compLightColor)}'>&#9632;</span>`, {}, " data-prompt='Choose a new color for the flashlight (#RRGGBB).'");
-    }
-    return { html };
+    data.programs = programs;
+    data.has_light = this.hasLight ? 1 : 0;
+    data.light_on = this.lightOn ? 1 : 0;
+    data.comp_light_color = this.compLightColor;
+    return data;
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    const P = this.screenProgram();
+    if (P) return P.act(user, action, params);
+    return this.mainMenuAct(user, action, params);
+  }
+  /** The main menu's ui_act() */
+  private async mainMenuAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean | void> {
+    const hardDrive = this.hardDrive();
     switch (action) {
       case "PC_exit":
-        this.killProgram();
+        this.killProgram(false, user);
         return true;
       case "PC_shutdown":
         this.shutdownComputer();
         return true;
       case "PC_minimize":
-        this.minimize();
-        return true;
+        this.minimize(user);
+        return;
       case "PC_killprogram": {
-        const p = this.hardDrive()?.findFileByName(String(params.name));
-        if (!(p instanceof Program) || p.programState === PROGRAM_STATE_KILLED) return true;
-        p.killProgram(true);
-        this.idleThreads = this.idleThreads.filter((x) => x !== p);
-        user.toChat(`<span class='notice'>Program ${e(p.filename)}.${p.filetype} with PID ${100 + Math.floor(Math.random() * 900)} has been killed.</span>`);
+        const P = hardDrive?.findFileByName(String(params.name)) ?? null;
+        if (!(P instanceof Program) || P.programState === ProgramState.Killed) return;
+        P.killProgram(true);
+        user.toChat(`<span class='notice'>Program ${P.filename}.${P.filetype} with PID ${rand(100, 999)} has been killed.</span>`);
+        return;
+      }
+      case "PC_runprogram": {
+        const P = hardDrive?.findFileByName(String(params.name)) ?? null;
+        // Program not found or it's not an executable program
+        if (!(P instanceof Program)) {
+          user.toChat(`<span class='danger'>${this.theName(true)}'s screen shows "I/O ERROR - Unable to run program" warning.</span>`);
+          return;
+        }
+        P.computer = this;
+        if (!P.isSupportedByHardware(this.hardwareFlag, true, user)) return;
+        // The program is already running. Resume it
+        if (this.idleThreads.includes(P)) {
+          P.programState = ProgramState.Active;
+          this.activeProgram = P;
+          this.idleThreads.splice(this.idleThreads.indexOf(P), 1);
+          this.updateIcon();
+          return;
+        }
+        const PU = this.cpu()!;
+        if (this.idleThreads.length > PU.maxIdlePrograms) {
+          user.toChat(`<span class='danger'>${this.theName(true)} displays a "Maximal CPU load reached. Unable to run another program." error.</span>`);
+          return;
+        }
+        // The program requires NTNet connection, but we are not connected to NTNet
+        if (P.requiresNtnet && !this.getNtnetStatus(P.requiresNtnetFeature)) {
+          user.toChat(`<span class='danger'>${this.theName(true)}'s screen shows "Unable to connect to NTNet. Please retry. If problem persists contact your system administrator." warning.</span>`);
+          return;
+        }
+        if (P.runProgram(user)) {
+          this.activeProgram = P;
+          this.updateIcon();
+        }
         return true;
       }
-      case "PC_runprogram":
-        this.runProgram(user, String(params.name));
-        return true;
       case "PC_toggle_light":
-        if (!this.hasLight) return false;
         this.lightOn = !this.lightOn;
-        this.applyLight();
-        return true;
+        if (this.lightOn) {
+          this.lightPower = 1;
+          this.lightColor = this.compLightColor;
+          this.lightRange = this.compLightLuminosity;
+        } else this.lightRange = 0;
+        return;
       case "PC_light_color": {
-        const c = String(params.value ?? "").trim();
-        if (!/^#[0-9a-fA-F]{6}$/.test(c)) return true;
-        const n = parseInt(c.slice(1), 16);
-        // Colors too dark are rejected
-        if (((n >> 16) & 255) + ((n >> 8) & 255) + (n & 255) < 200) return user.toChat("<span class='warning'>That color is too dark! Choose a lighter one.</span>"), true;
-        this.compLightColor = c;
-        this.applyLight();
-        return true;
+        let newColor: string | null = null;
+        while (!newColor) {
+          newColor = await prompts.colour(user, "Light Color", `Choose a new color for ${this.name}'s flashlight.`, this.lightColor);
+          if (!newColor) return;
+          // Colors too dark are rejected
+          if (colorHex2num(newColor) < 200) {
+            user.toChat("<span class='warning'>That color is too dark! Choose a lighter one.</span>");
+            newColor = null;
+          }
+        }
+        this.compLightColor = newColor;
+        this.lightColor = newColor;
+        return;
       }
     }
-    // Everything else belongs to the program on screen
-    if (this.activeProgram?.programState === PROGRAM_STATE_ACTIVE) return this.activeProgram.act(user, action, params);
-    return false;
-  }
-  applyLight() {
-    const p = this.physicalAtom();
-    p.lightColor = this.compLightColor;
-    p.lightRange = this.lightOn ? this.compLightLuminosity : 0;
-  }
-  override emagAct(user: Mob) {
-    if (this.emagged) return user.toChat(`<span class='warning'>${e(this.name)} was already emagged.</span>`), false;
-    this.emagged = true;
-    user.toChat(`<span class='notice'>You emag ${e(this.name)}. Its screen briefly shows a "OVERRIDE ACCEPTED: New software downloads available." message.</span>`);
-    return true;
-  }
-  override altClick(user: Mob) {
-    if (user instanceof Silicon || !user.adjacent(this.physicalAtom()) || user.incapacitated()) return false;
-    const disk = this.portableDrive();
-    if (disk) {
-      if (this.uninstallComponent(disk, user)) user.putInHands(disk);
-      return true;
-    }
-    if (this.cardSlot()?.tryEject(0, user)) return true;
-    this.aiSlot()?.tryEject(0, user);
-    return true;
-  }
-  override async attackBy(item: Item, user: Mob) {
-    for (const h of this.components.values()) if (h.tryInsert(item, user)) return true;
-    if (item instanceof Hardware) {
-      this.installComponent(item, user);
-      return true;
-    }
-    if (item.isTool("wrench")) {
-      if (this.components.size) return user.toChat(`<span class='warning'>Remove all components from ${e(this.name)} before disassembling it.</span>`), true;
-      world.spawn("/obj/item/stack/sheet/metal", this.physicalAtom().getTurf()!, { amount: this.steelSheetCost });
-      this.physicalAtom().visibleMessage(`${e(this.name)} has been disassembled by ${e(user.name)}.`);
-      this.relayQdel();
-      this.qdel();
-      return true;
-    }
-    if (item.isTool("welder")) {
-      if (this.integrity >= this.maxIntegrityValue()) return user.toChat(`<span class='warning'>${e(this.name)} does not require repairs.</span>`), true;
-      user.toChat(`<span class='notice'>You begin repairing damage to ${e(this.name)}...</span>`);
-      if (await item.useTool(this.physicalAtom(), user, 20, 50)) {
-        this.integrity = this.maxIntegrityValue();
-        user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
-        this.updateIcon();
-      }
-      return true;
-    }
-    if (item.isTool("screwdriver")) {
-      if (!this.components.size) return user.toChat("<span class='warning'>This device doesn't have any components installed.</span>"), true;
-      // No list prompt: each screwdriver use takes out the last component that isn't a slot item
-      const h = this.allComponents().reverse()[0];
-      this.uninstallComponent(h, user);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  maxIntegrityValue() {
-    return 100;
-  }
-  /** Damage spills onto components: bullets and lasers more than anything */
-  takeComputerDamage(amount: number, flag: string | null = null) {
-    this.integrity = Math.max(0, this.integrity - amount);
-    let chance = Math.min(50, Math.max(amount * 0.1, 1 - this.integrity / this.maxIntegrityValue()));
-    if (flag === "bullet") chance = amount * 0.5;
-    if (flag === "laser") chance = amount * 0.66;
-    for (const h of this.components.values()) if (Math.random() * 100 < chance) h.damage += Math.round(amount * 0.5);
-    if (this.integrity <= 0) this.breakApart();
-    this.updateIcon();
-  }
-  override exAct(severity: number) {
-    this.takeComputerDamage([0, 100, 50, 20][severity] ?? 0);
-  }
-  override empAct(severity: number) {
-    for (const h of this.components.values()) if (Math.random() < 0.5) h.damage += severity === 1 ? 30 : 15;
-  }
-  breakApart() {
-    const t = this.physicalAtom().getTurf();
-    this.physicalAtom().visibleMessage(`${e(this.name)} breaks apart!`);
-    if (t) world.spawn("/obj/item/stack/sheet/metal", t, { amount: Math.max(1, Math.round(this.steelSheetCost / 2)) });
-    for (const h of [...this.components.values()]) {
-      this.uninstallComponent(h);
-      if (Math.random() < 0.25) h.damage += 10 + Math.floor(Math.random() * 21);
-    }
-    this.relayQdel();
-    this.qdel();
-  }
-  /** The processor passes deletion up to its console */
-  relayQdel() {}
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    if (this.broken) user.toChat("<span class='danger'>It is heavily damaged!</span>");
-    else if (this.integrity < this.maxIntegrityValue()) user.toChat("<span class='warning'>It is damaged.</span>");
-    for (const line of partsExamine(this, user)) user.toChat(line);
-    return out;
-  }
-  override updateIconState() {
-    this.iconState = (this.enabled ? this.iconStatePowered : this.iconStateUnpowered) ?? this.iconState;
-  }
-  override buildOverlays() {
-    const o: { icon: string; state: string }[] = [];
-    if (this.enabled) o.push({ icon: this.icon, state: this.activeProgram?.programIconState ?? this.iconStateMenu });
-    if (this.broken) o.push({ icon: this.icon, state: "bsod" }, { icon: this.icon, state: "broken" });
-    return o;
   }
 }
 
-/** get_modular_computer_parts_examine */
-export function partsExamine(c: ModularComputer, user: Mob) {
+/** verb_pickup(): picked up by an empty active hand */
+function verbPickup(I: Item, user: Mob) {
+  if (user.incapacitated() || !I.adjacent(user)) return;
+  if (user.getActiveHeld() === null) user.unarmedAttack(I, true);
+}
+
+/** get_modular_computer_parts_examine(): what the slots hold, in detail only up close */
+export function partsExamine(src: Atom, C: ModularComputer, user: Mob) {
   const out: string[] = [];
-  const near = user.adjacent(c.physicalAtom());
-  const ai = c.aiSlot();
-  if (ai) {
-    if (ai.storedCard) {
-      out.push(near ? `It has a slot installed for an intelliCard which contains: ${e(ai.storedCard.name)}` : "It has a slot installed for an intelliCard, which appears to be occupied.");
+  // Don't reveal full details unless they're close enough to see it on the screen anyway
+  const userIsAdjacent = src.adjacent(user);
+  const aiSlot = C.aiSlot();
+  if (aiSlot) {
+    if (aiSlot.storedCard) {
+      if (userIsAdjacent) out.push(`It has a slot installed for an intelliCard which contains: ${aiSlot.storedCard.name}`);
+      else out.push("It has a slot installed for an intelliCard, which appears to be occupied.");
       out.push("<span class='info'>Alt-click to eject the intelliCard.</span>");
     } else out.push("It has a slot installed for an intelliCard.");
   }
-  const cs = c.cardSlot();
-  if (cs) {
-    const a = cs.storedCard, b = cs.storedCard2;
-    if (a || b) {
-      out.push(near ? `It has two slots for identification cards installed${a && b ? ` which contain ${e(a.name)} and ${e(b.name)}` : `, one of which contains ${e((a ?? b)!.name)}`}.` : `It has two slots for identification cards installed, ${a && b ? "both of which appear" : "and one of them appears"} to be occupied.`);
-      out.push(`<span class='info'>Alt-click to eject the identification card${a && b ? "s" : ""}.</span>`);
+  const cardSlot = C.cardSlot();
+  if (cardSlot) {
+    if (cardSlot.storedCard || cardSlot.storedCard2) {
+      const firstId = cardSlot.storedCard;
+      const secondId = cardSlot.storedCard2;
+      const multipleCards = !!firstId && !!secondId;
+      if (userIsAdjacent) out.push(`It has two slots for identification cards installed${multipleCards ? ` which contain ${firstId!.name} and ${secondId!.name}` : `, one of which contains ${(firstId ?? secondId)!.name}`}.`);
+      else out.push(`It has two slots for identification cards installed, ${multipleCards ? "both of which appear" : "and one of them appears"} to be occupied.`);
+      out.push(`<span class='info'>Alt-click ${src.name} to eject the identification card${multipleCards ? "s" : ""}.</span>`);
     } else out.push("It has two slots installed for identification cards.");
   }
-  const p = c.printer();
-  if (p) {
+  const printerSlot = C.printer();
+  if (printerSlot) {
     out.push("It has a printer installed.");
-    if (near) out.push(`The printer's paper levels are at: ${p.storedPaper}/${p.maxPaper}.`);
+    if (userIsAdjacent) out.push(`The printer's paper levels are at: ${printerSlot.storedPaper}/${printerSlot.maxPaper}.</span>]`);
   }
   return out;
 }
 
-// ---- laptops ----
+// ---- laptop.dm ----
+/** /obj/item/modular_computer/laptop */
 export class Laptop extends ModularComputer {
   override type = "/obj/item/modular_computer/laptop";
   override hardwareFlag = PROGRAM_LAPTOP;
   override maxHardwareSize = 2;
+  /** Starts closed */
   override screenOn = false;
-  override iconStatePowered = "laptop";
-  override iconStateUnpowered = "laptop-off";
+  /** ...unless this is set */
   startOpen = true;
+  iconStateClosed = "laptop-closed";
+  wClassOpen = 4;
+  slowdownOpen = 1;
+
   override initialize() {
     super.initialize();
-    if (this.isType("/obj/item/modular_computer/laptop/buildable")) this.startOpen = false;
-    if (this.startOpen && !this.screenOn) this.toggleOpen(null);
+    if (this.startOpen && !this.screenOn) this.toggleOpen();
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.screenOn) out.push("<span class='notice'>Alt-click to close it.</span>");
+    return out;
   }
   override updateIconState() {
-    if (!this.screenOn) this.iconState = "laptop-closed";
-    else super.updateIconState();
+    if (this.screenOn) super.updateIconState();
+    else this.iconState = this.iconStateClosed;
   }
-  override buildOverlays() {
+  override buildOverlays(): Overlay[] {
     return this.screenOn ? super.buildOverlays() : [];
-  }
-  toggleOpen(user: Mob | null) {
-    user?.toChat(`<span class='notice'>You ${this.screenOn ? "close" : "open"} ${e(this.name)}.</span>`);
-    // Open laptops are bulky and slow you down
-    this.wClass = this.screenOn ? 3 : 4;
-    this.slowdown = this.screenOn ? 0 : 1;
-    this.screenOn = !this.screenOn;
-    this.updateIcon();
-  }
-  tryToggleOpen(user: Mob) {
-    if (user instanceof Silicon) return;
-    // No opening it in a backpack
-    if (!this.loc?.isTurf?.() && this.loc !== user) return;
-    if (!user.adjacent(this) && this.loc !== user) return;
-    this.toggleOpen(user);
   }
   override attackSelf(user: Mob) {
     if (!this.screenOn) this.tryToggleOpen(user);
     else super.attackSelf(user);
   }
+  override contextVerbs() {
+    return [{ name: "toggle_open", label: "Toggle Open" }, ...super.contextVerbs()];
+  }
+  override runContextVerb(user: Mob, name: string) {
+    if (name !== "toggle_open") return super.runContextVerb(user, name);
+    // set src in view(1)
+    if (user.z !== this.z || Math.max(Math.abs(user.x - this.x), Math.abs(user.y - this.y)) > 1) return;
+    this.tryToggleOpen(user);
+  }
+  override mouseDragTo(over: Atom, user: Mob) {
+    super.mouseDragTo(over, user);
+    if (over === user || over === this) this.tryToggleOpen(user);
+    return true;
+  }
   override attackHand(user: Mob) {
-    if (this.screenOn && this.loc?.isTurf?.()) {
-      this.attackSelf(user);
-      return true;
-    }
-    return super.attackHand(user);
+    if (super.attackHand(user)) return true;
+    if (this.screenOn && this.loc?.isTurf()) this.attackSelf(user);
+    return true;
+  }
+  tryToggleOpen(user: Mob) {
+    if (user instanceof Silicon) return;
+    // No opening it in backpack
+    if (!this.loc?.isTurf() && !this.loc?.isType("/mob")) return;
+    if (!canUseTopicClose(user, this)) return;
+    this.toggleOpen(user);
   }
   override altClick(user: Mob) {
-    if (this.screenOn) {
-      this.tryToggleOpen(user);
-      return true;
-    }
-    return super.altClick(user);
+    // Close it
+    if (this.screenOn) this.tryToggleOpen(user);
+    else super.altClick(user);
   }
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    if (this.screenOn) user.toChat("<span class='notice'>Alt-click to close it.</span>");
-    return out;
+  toggleOpen(user: Mob | null = null) {
+    if (this.screenOn) {
+      user?.toChat(`<span class='notice'>You close ${this.theName()}.</span>`);
+      this.slowdown = 0;
+      this.wClass = 3;
+    } else {
+      user?.toChat(`<span class='notice'>You open ${this.theName()}.</span>`);
+      this.slowdown = this.slowdownOpen;
+      this.wClass = this.wClassOpen;
+    }
+    this.screenOn = !this.screenOn;
+    this.updateIcon();
   }
 }
 
-// ---- tablets ----
-const FINISHES = ["red", "blue", "brown", "green", "black"];
+/** /obj/item/modular_computer/laptop/preset: the parts every preset laptop has */
+export class PresetLaptop extends Laptop {
+  override type = "/obj/item/modular_computer/laptop/preset";
+  override initialize() {
+    super.initialize();
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/processor_unit/small", null));
+    this.installComponent(world.spawn<BatteryModule>("/obj/item/computer_hardware/battery", null).withCell("/obj/item/stock_parts/cell/computer"));
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/hard_drive", null));
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/network_card", null));
+    this.installPrograms();
+  }
+  installPrograms() {}
+}
+/** /obj/item/modular_computer/laptop/preset/civillian */
+export class CivilianLaptop extends PresetLaptop {
+  override type = "/obj/item/modular_computer/laptop/preset/civillian";
+  override installPrograms() {
+    const hardDrive = this.hardDrive()!;
+    storeNew(hardDrive, "chatclient");
+    storeNew(hardDrive, "nttransfer");
+  }
+}
+
+function storeNew(hardDrive: HardDrive, program: string) {
+  const P = makeProgramChecked(`/datum/computer_file/program/${program}`);
+  hardDrive.storeFile(P);
+}
+
+// ---- tablet.dm ----
+const FINISH_COLORS = ["red", "blue", "brown", "green", "black"];
+/** /obj/item/modular_computer/tablet: called a tablet for the 90s theme, but really a big smartphone */
 export class Tablet extends ModularComputer {
   override type = "/obj/item/modular_computer/tablet";
   override hardwareFlag = PROGRAM_TABLET;
   override maxHardwareSize = 1;
   override steelSheetCost = 1;
+  /** LED flashlight! */
   override hasLight = true;
+  /** Same as the PDA */
   override compLightLuminosity = 2.3;
   finishColor: string | null = null;
-  override initialize() {
-    if (this.isType("/obj/item/modular_computer/tablet/syndicate_contract_uplink")) {
-      this.finishColor = "red";
-      this.iconStateMenu = "hostile";
-      this.compLightLuminosity = 4.3;
-    }
-    if (!this.finishColor) this.finishColor = FINISHES[Math.floor(Math.random() * FINISHES.length)];
-    this.iconStatePowered = this.iconStateUnpowered = `tablet-${this.finishColor}`;
-    super.initialize();
+
+  override updateIconState() {
+    super.updateIconState();
+    if (!this.finishColor) this.finishColor = FINISH_COLORS[Math.floor(Math.random() * FINISH_COLORS.length)];
+    this.iconState = `tablet-${this.finishColor}`;
+    this.iconStateUnpowered = `tablet-${this.finishColor}`;
+    this.iconStatePowered = `tablet-${this.finishColor}`;
   }
 }
 
-// ---- the processor inside a console ----
+/** The parts a preset tablet gets, in install order */
+const TABLET_PRESETS: Record<string, [string, string?][]> = {
+  "/obj/item/modular_computer/tablet/preset/cheap": [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer/micro"], ["hard_drive/small"], ["network_card"]],
+  "/obj/item/modular_computer/tablet/preset/advanced": [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive/small"], ["network_card"], ["card_slot"], ["printer/mini"]],
+  "/obj/item/modular_computer/tablet/preset/cargo": [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive/small"], ["network_card"], ["printer/mini"]],
+};
+/** /obj/item/modular_computer/tablet/preset/cheap, advanced and cargo */
+export class PresetTablet extends Tablet {
+  override type = "/obj/item/modular_computer/tablet/preset";
+  override initialize() {
+    super.initialize();
+    for (const [part, cell] of TABLET_PRESETS[this.type] ?? []) {
+      const H = world.spawn<Hardware>(`/obj/item/computer_hardware/${part}`, null);
+      if (cell) (H as BatteryModule).withCell(cell);
+      this.installComponent(H);
+    }
+  }
+}
+/** /obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink: given with the contract kit */
+export class UplinkTablet extends Tablet {
+  override type = "/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink";
+  override initialize() {
+    super.initialize();
+    if (!this.isType("/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink")) return;
+    const hardDrive = world.spawn<HardDrive>("/obj/item/computer_hardware/hard_drive/small/syndicate", null);
+    storeNew(hardDrive, "contract_uplink");
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/processor_unit/small", null));
+    this.installComponent(world.spawn<BatteryModule>("/obj/item/computer_hardware/battery", null).withCell("/obj/item/stock_parts/cell/computer"));
+    this.installComponent(hardDrive);
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/network_card", null));
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/card_slot", null));
+    this.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/printer/mini", null));
+  }
+}
+
+// ---- processor.dm ----
+/** /obj/item/modular_computer/processor: held by a console to share the computer's code */
 export class ComputerProcessor extends ModularComputer {
   override type = "/obj/item/modular_computer/processor";
-  machine: ModularConsole | null = null;
+  override iconStateUnpowered = null;
+  override iconStateMenu = null;
+  override hardwareFlag = 0;
+  machineryComputer: ModularConsole | null = null;
+
+  /** New(comp): takes its numbers from the machine it's in */
+  attachTo(comp: ModularConsole) {
+    // Processed by its machine
+    SSobj.processing.delete(this);
+    this.allComponents = new Map();
+    this.idleThreads = [];
+    this.machineryComputer = comp;
+    comp.cpu = this;
+    this.hardwareFlag = comp.hardwareFlag;
+    this.maxHardwareSize = comp.maxHardwareSize;
+    this.steelSheetCost = comp.steelSheetCost;
+    this.objIntegrity = comp.objIntegrity;
+    this.maxIntegrity = comp.maxIntegrity;
+    this.integrityFailure = comp.integrityFailure;
+    this.baseActivePowerUsage = comp.baseActivePowerUsage;
+    this.baseIdlePowerUsage = comp.baseIdlePowerUsage;
+  }
   override initialize() {
     super.initialize();
-    // The console processes us
     SSobj.processing.delete(this);
   }
+  override destroy() {
+    super.destroy();
+    if (this.machineryComputer?.cpu === this) this.machineryComputer.cpu = null;
+    this.machineryComputer = null;
+  }
   override relayQdel() {
-    this.machine?.qdel();
+    this.machineryComputer?.qdel();
   }
   override updateIcon() {
-    super.updateIcon();
-    this.machine?.updateIcon();
+    if (this.machineryComputer) this.machineryComputer.updateIcon();
   }
   override shutdownComputer(loud = true) {
-    if (!this.machine) return;
+    if (!this.machineryComputer) return;
     super.shutdownComputer(loud);
-    this.machine.updateIcon();
+    this.machineryComputer.updateIcon();
   }
-  override maxIntegrityValue() {
-    return this.machine?.maxIntegrity ?? 300;
+  override attackGhost(user: Mob) {
+    this.uiInteract(user);
+    return true;
   }
 }
 
-// ---- consoles ----
+// ---- machinery/modular_computer.dm ----
+/** /obj/machinery/modular_computer: do not spawn, use the console */
 export class ModularConsole extends Machinery implements UIHost {
-  override type = "/obj/machinery/modular_computer/console";
-  cpu: ComputerProcessor | null = null;
-  hardwareFlag = PROGRAM_CONSOLE;
-  maxHardwareSize = 4;
+  override type = "/obj/machinery/modular_computer";
+  override idlePowerUsage = 5;
+  hardwareFlag = 0;
+  lastPowerUsage = 0;
+  iconStateUnpowered: string | null = null;
+  iconStatePowered: string | null = null;
+  screenIconStateMenu = "menu";
+  /** Overlay when the computer is powered, but not switched on */
+  screenIconScreensaver = "standby";
+  maxHardwareSize = 0;
   steelSheetCost = 10;
-  lightStrength = 2;
-  baseActivePowerUsage = 500;
-  baseIdlePowerUsage = 100;
-  /** Names the network card after the area and department */
+  /** Light luminosity when turned on */
+  lightStrength = 0;
+  baseActivePowerUsage = 100;
+  baseIdlePowerUsage = 10;
+  /** Handles most logic while this type only handles power and other specific things */
+  cpu: ComputerProcessor | null = null;
+  /** Used to name the network card after our area */
   consoleDepartment = "";
-  uiKind = "tgui_page";
-  uiSize: [number, number] = [500, 560];
+
   override initialize() {
     super.initialize();
     const cpu = world.spawn<ComputerProcessor>("/obj/item/modular_computer/processor", this);
-    cpu.machine = this;
+    cpu.attachTo(this);
     cpu.physical = this;
-    cpu.hardwareFlag = this.hardwareFlag;
-    cpu.maxHardwareSize = this.maxHardwareSize;
-    cpu.steelSheetCost = this.steelSheetCost;
-    cpu.integrity = 300;
-    cpu.failureThreshold = 150;
-    cpu.baseActivePowerUsage = this.baseActivePowerUsage;
-    cpu.baseIdlePowerUsage = this.baseIdlePowerUsage;
-    cpu.screenOn = true;
-    this.cpu = cpu;
-    if (!this.isType("/obj/machinery/modular_computer/console/buildable")) {
-      const card = world.spawn<NetworkCard>("/obj/item/computer_hardware/network_card/wired", null);
-      cpu.installComponent(card);
-      cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/recharger/APC", null));
-      // Consoles get the big drives
-      cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/hard_drive/super", null));
-      const area = this.getTurf()?.area?.name;
-      const tag = area ? `${area}${this.consoleDepartment ? ` ${this.consoleDepartment}` : ""} Console` : this.consoleDepartment ? `${this.consoleDepartment} Console` : "Unknown Console";
-      card.identificationString = tag.replace(/ /g, "_").replace(/-/g, "").replace(/__/g, "_");
-    }
-    this.installPreset();
-    this.updateIcon();
-  }
-  /** Presets: hardware and programs by type */
-  installPreset() {
-    const preset = CONSOLE_PRESETS.find(([p]) => this.isType(p));
-    const cpu = this.cpu!;
-    if (!this.isType("/obj/machinery/modular_computer/console/preset")) return;
-    cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/processor_unit", null));
-    if (!preset) return;
-    const [, opts] = preset;
-    this.consoleDepartment = opts.department;
-    const card = cpu.networkCard();
-    if (card) {
-      const area = this.getTurf()?.area?.name ?? "";
-      card.identificationString = `${area} ${opts.department} Console`.trim().replace(/ /g, "_").replace(/-/g, "").replace(/__/g, "_");
-    }
-    if (opts.idSlot) cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/card_slot", null));
-    if (opts.printer) cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/printer", null));
-    if (opts.ai) cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/ai_slot", null));
-    for (const p of opts.programs) {
-      const prg = makeProgram(p);
-      if (prg) cpu.hardDrive()?.storeFile(prg);
-    }
   }
   override destroy() {
     const cpu = this.cpu;
     this.cpu = null;
-    if (cpu && !cpu.destroyed) {
-      cpu.machine = null;
-      cpu.qdel();
-    }
+    cpu?.qdel();
     super.destroy();
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.cpu) out.push(...partsExamine(this, this.cpu, user));
+    return out;
+  }
+  override attackGhost(user: Mob) {
+    if (super.attackGhost(user)) return true;
+    this.cpu?.attackGhost(user);
+    return true;
+  }
+  override emagAct(user: Mob) {
+    return this.cpu ? this.cpu.emagAct(user) : true;
+  }
+  override updateIconState() {
+    this.iconState = this.iconStatePowered ?? "";
+    const cpu = this.cpu;
+    if (!cpu || !cpu.enabled) {
+      if (!(!(this.stat & NOPOWER) && cpu && cpu.usePower())) this.iconState = this.iconStateUnpowered ?? "";
+    }
+  }
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    const cpu = this.cpu;
+    if (!cpu || !cpu.enabled) {
+      if (!(this.stat & NOPOWER) && cpu && cpu.usePower()) o.push({ icon: this.icon, state: this.screenIconScreensaver });
+      this.lightRange = 0;
+    } else {
+      this.lightRange = this.lightStrength;
+      const screen = cpu.activeProgram ? (cpu.activeProgram.programIconState ?? this.screenIconStateMenu) : this.screenIconStateMenu;
+      o.push({ icon: this.icon, state: screen });
+    }
+    if (cpu && cpu.objIntegrity <= cpu.integrityFailure) o.push({ icon: this.icon, state: "bsod" }, { icon: this.icon, state: "broken" });
+    return o;
+  }
+  contextVerbs() {
+    return this.cpu?.ejectVerbList() ?? [];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (!this.cpu?.ejectVerbList().some((v) => v.name === name)) return;
+    // Only the intelliCard verb is limited to view(1); the others reach the CPU's own canUseTopic check
+    if (name === "eject_card" && (user.z !== this.z || Math.max(Math.abs(user.x - this.x), Math.abs(user.y - this.y)) > 1)) return;
+    this.cpu.runContextVerb(user, name);
+  }
+  override altClick(user: Mob) {
+    this.cpu?.altClick(user);
+  }
+  /** interact(): the CPU is an item, so the hand goes through to it */
+  override attackHand(user: Mob) {
+    if (this.cpu) {
+      this.cpu.interact(user);
+      return true;
+    }
+    return super.attackHand(user);
   }
   override process() {
     if (this.cpu) {
+      // Keep names in sync
       this.cpu.name = this.name;
-      this.cpu.lastProcess = 0;
       this.cpu.process();
     }
-    return super.process(2);
+    return undefined;
   }
+  /** power_failure() */
+  powerFailure(malfunction = false) {
+    const batteryModule = this.cpu!.battery();
+    // Shut down the computer
+    if (this.cpu?.enabled) {
+      this.visibleMessage(`<span class='danger'>${this.theName(true)}'s screen flickers ${batteryModule ? `"BATTERY ${malfunction ? "MALFUNCTION" : "CRITICAL"}"` : '"EXTERNAL POWER LOSS"'} warning as it shuts down unexpectedly.</span>`);
+      this.cpu.shutdownComputer(false);
+    }
+    this.stat |= NOPOWER;
+    this.updateIcon();
+  }
+  /** power_change(): a CPU that still has a power source keeps the machine online */
   override powerChange() {
-    // A console with its own battery keeps going
     if (this.cpu?.usePower()) {
       this.stat &= ~NOPOWER;
       this.updateIcon();
@@ -696,99 +1108,135 @@ export class ModularConsole extends Machinery implements UIHost {
     super.powerChange();
     this.updateIcon();
   }
-  override updateIconState() {
-    this.iconState = !this.cpu?.enabled && (this.stat & NOPOWER || !this.cpu?.usePower()) ? "console-off" : "console";
+  override attackBy(W: Item, user: Mob) {
+    if (this.cpu && !(this.flags1 & NODECONSTRUCT_1)) return this.cpu.attackBy(W, user);
+    return super.attackBy(W, user);
   }
-  override buildOverlays() {
-    const cpu = this.cpu;
-    const o: { icon: string; state: string }[] = [];
-    if (!cpu || !cpu.enabled) {
-      if (!(this.stat & NOPOWER) && cpu?.usePower()) o.push({ icon: this.icon, state: "standby" });
-      this.lightRange = 0;
-    } else {
-      this.lightRange = this.lightStrength;
-      o.push({ icon: this.icon, state: cpu.activeProgram?.programIconState ?? "menu" });
-    }
-    if (cpu?.broken) o.push({ icon: this.icon, state: "bsod" }, { icon: this.icon, state: "broken" });
-    return o;
+  /** Stronger explosions cause serious damage to internal components; minor ones are mostly mitigated by the casing */
+  override exAct(severity: number, target?: Atom) {
+    this.cpu?.exAct(severity, target);
+    super.exAct(severity, target);
   }
-  override attackHand(user: Mob) {
-    if (!this.cpu) return false;
-    this.cpu.interact(user);
-    return true;
-  }
-  override attackAI(user: Mob) {
-    return this.attackHand(user);
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (this.cpu) return this.cpu.attackBy(item, user) as unknown as boolean;
-    return super.attackBy(item, user);
-  }
-  override altClick(user: Mob) {
-    return this.cpu?.altClick(user) ?? false;
-  }
-  override emagAct(user: Mob) {
-    return this.cpu ? this.cpu.emagAct(user) : true;
-  }
-  override exAct(severity: number) {
-    this.cpu?.exAct(severity);
-  }
+  /** EMPs screw up the components without hurting the casing */
   override empAct(severity: number) {
     super.empAct(severity);
     this.cpu?.empAct(severity);
   }
-  override examine(user: Mob) {
-    const out = super.examine(user);
-    if (this.cpu) for (const line of partsExamine(this.cpu, user)) user.toChat(line);
-    return out;
+  /** Projectiles hit the CPU, not the casing */
+  override bulletAct(P: Projectile, defZone: string | null = null) {
+    if (this.cpu) this.cpu.bulletAct(P, defZone);
+    return false as const;
+  }
+
+  // The window is the CPU's
+  get uiKind() {
+    return this.cpu?.uiKind ?? MAIN_MENU.kind;
+  }
+  get uiSize(): [number, number] {
+    return this.cpu?.uiSize ?? MAIN_MENU.size;
+  }
+  uiTitle() {
+    return this.cpu?.uiTitle() ?? MAIN_MENU.title;
   }
   uiCanUse(user: Mob) {
     return this.cpu?.uiCanUse(user) ?? false;
   }
   uiData(user: Mob) {
-    return this.cpu?.uiData(user) ?? { html: "" };
+    return this.cpu?.uiData(user) ?? {};
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    return this.cpu?.uiAct(user, action, params) ?? false;
+    return this.cpu?.uiAct(user, action, params);
   }
 }
 
-type ConsolePreset = { department: string; idSlot?: boolean; printer?: boolean; ai?: boolean; programs: string[] };
-const P = (name: string) => `/datum/computer_file/program/${name}`;
-const CONSOLE_PRESETS: [string, ConsolePreset][] = [
-  ["/obj/machinery/modular_computer/console/preset/engineering", { department: "Engineering", programs: [P("power_monitor"), P("alarm_monitor"), P("supermatter_monitor")] }],
-  ["/obj/machinery/modular_computer/console/preset/research", { department: "Research", ai: true, programs: [P("ntnetmonitor"), P("nttransfer"), P("chatclient"), P("aidiag")] }],
-  ["/obj/machinery/modular_computer/console/preset/command", { department: "Command", idSlot: true, printer: true, programs: [P("chatclient"), P("card_mod")] }],
-  ["/obj/machinery/modular_computer/console/preset/civilian", { department: "Civilian", programs: [P("chatclient"), P("nttransfer")] }],
-];
+// ---- machinery/modular_console.dm ----
+/** /obj/machinery/modular_computer/console */
+export class Console extends ModularConsole {
+  override type = "/obj/machinery/modular_computer/console";
+  override iconStatePowered = "console";
+  override iconStateUnpowered = "console-off";
+  override hardwareFlag = PROGRAM_CONSOLE;
+  override baseIdlePowerUsage = 100;
+  override baseActivePowerUsage = 500;
+  override maxHardwareSize = 4;
+  override steelSheetCost = 10;
+  override lightStrength = 2;
 
-/** Laptop and tablet presets: hardware, then programs */
-const ITEM_PRESETS: [string, { parts: [string, string?][]; programs?: string[] }][] = [
-  ["/obj/item/modular_computer/laptop/preset/civillian", { parts: [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive"], ["network_card"]], programs: [P("chatclient"), P("nttransfer")] }],
-  ["/obj/item/modular_computer/laptop/preset", { parts: [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive"], ["network_card"]] }],
-  ["/obj/item/modular_computer/tablet/preset/cheap", { parts: [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer/micro"], ["hard_drive/small"], ["network_card"]] }],
-  ["/obj/item/modular_computer/tablet/preset/advanced", { parts: [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive/small"], ["network_card"], ["card_slot"], ["printer/mini"]] }],
-  ["/obj/item/modular_computer/tablet/preset/cargo", { parts: [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive/small"], ["network_card"], ["printer/mini"]] }],
-  ["/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink", { parts: [["processor_unit/small"], ["battery", "/obj/item/stock_parts/cell/computer"], ["hard_drive/small/syndicate"], ["network_card"], ["card_slot"], ["printer/mini"]], programs: [P("contract_uplink")] }],
-];
-function installItemPreset(a: ModularComputer) {
-  if (a instanceof ComputerProcessor) return;
-  const preset = ITEM_PRESETS.find(([p]) => a.isType(p));
-  if (!preset) return;
-  for (const [part, cell] of preset[1].parts) {
-    const h = world.spawn<Hardware>(`/obj/item/computer_hardware/${part}`, null);
-    if (cell && h instanceof BatteryModule) h.withCell(cell);
-    a.installComponent(h);
+  override initialize() {
+    super.initialize();
+    const cpu = this.cpu!;
+    const batteryModule = cpu.battery();
+    batteryModule?.qdel();
+    const networkCard = world.spawn<NetworkCard>("/obj/item/computer_hardware/network_card/wired", null);
+    cpu.installComponent(networkCard);
+    cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/recharger/APC", null));
+    // Consoles generally have better HDDs due to lower space limitations
+    cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/hard_drive/super", null));
+    // Tagged by our area; names like "XX - YY" lose the dash
+    const A = this.getTurf()?.area ?? null;
+    const tag = (s: string) => s.replaceAll(" ", "_").replaceAll("-", "").replaceAll("__", "_");
+    if (A && this.consoleDepartment) networkCard.identificationString = tag(`${A.name} ${this.consoleDepartment} Console`);
+    else if (A) networkCard.identificationString = tag(`${A.name} Console`);
+    else if (this.consoleDepartment) networkCard.identificationString = tag(`${this.consoleDepartment} Console`);
+    else networkCard.identificationString = "Unknown Console";
+    cpu.screenOn = true;
+    this.updateIcon();
+    // User-built consoles start as empty frames
+    if (this.isType("/obj/machinery/modular_computer/console/buildable")) {
+      cpu.part<HardDrive>(MC.HDD)?.qdel();
+      cpu.part<Hardware>(MC.NET)?.qdel();
+      cpu.part<Hardware>(MC.CHARGE)?.qdel();
+    }
   }
-  for (const p of preset[1].programs ?? []) {
-    const prg = makeProgram(p);
-    if (prg) a.hardDrive()?.storeFile(prg);
+}
+
+// ---- machinery/console_presets.dm ----
+interface ConsolePreset {
+  hasIdSlot?: boolean;
+  hasPrinter?: boolean;
+  hasBattery?: boolean;
+  hasAi?: boolean;
+  programs: string[];
+}
+const CONSOLE_PRESETS: Record<string, ConsolePreset> = {
+  "/obj/machinery/modular_computer/console/preset/engineering": { programs: ["power_monitor", "alarm_monitor", "supermatter_monitor"] },
+  "/obj/machinery/modular_computer/console/preset/research": { hasAi: true, programs: ["ntnetmonitor", "nttransfer", "chatclient", "aidiag"] },
+  "/obj/machinery/modular_computer/console/preset/command": { hasIdSlot: true, hasPrinter: true, programs: ["chatclient", "card_mod"] },
+  "/obj/machinery/modular_computer/console/preset/civilian": { programs: ["chatclient", "nttransfer"] },
+};
+/** /obj/machinery/modular_computer/console/preset */
+export class PresetConsole extends Console {
+  override type = "/obj/machinery/modular_computer/console/preset";
+  override initialize() {
+    super.initialize();
+    const cpu = this.cpu;
+    if (!cpu) return;
+    const preset = CONSOLE_PRESETS[this.type] ?? { programs: [] };
+    cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/processor_unit", null));
+    if (preset.hasIdSlot) cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/card_slot", null));
+    if (preset.hasPrinter) cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/printer", null));
+    if (preset.hasBattery) cpu.installComponent(world.spawn<BatteryModule>("/obj/item/computer_hardware/battery", null).withCell("/obj/item/stock_parts/cell/computer/super"));
+    if (preset.hasAi) cpu.installComponent(world.spawn<Hardware>("/obj/item/computer_hardware/ai_slot", null));
+    const hardDrive = cpu.hardDrive();
+    for (const P of preset.programs) if (hardDrive) storeNew(hardDrive, P);
   }
+}
+
+import { makeProgram } from "./programs";
+function makeProgramChecked(path: string): Program {
+  const P = makeProgram(path);
+  if (!P) throw new Error(`no program ${path}`);
+  return P;
 }
 
 registerType("/obj/item/modular_computer", ModularComputer);
 registerType("/obj/item/modular_computer/laptop", Laptop);
+registerType("/obj/item/modular_computer/laptop/preset", PresetLaptop);
+registerType("/obj/item/modular_computer/laptop/preset/civillian", CivilianLaptop);
 registerType("/obj/item/modular_computer/tablet", Tablet);
+registerType("/obj/item/modular_computer/tablet/preset", PresetTablet);
+registerType("/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink", UplinkTablet);
 registerType("/obj/item/modular_computer/processor", ComputerProcessor);
 registerType("/obj/machinery/modular_computer", ModularConsole);
-void [PortableDrive, MC_SDD, MC_CARD, MC_NET, MC_PRINT, MC_CELL, MC_CHARGE, MC_AI, MC_CPU, PROGRAM_STATE_BACKGROUND];
+registerType("/obj/machinery/modular_computer/console", Console);
+registerType("/obj/machinery/modular_computer/console/preset", PresetConsole);

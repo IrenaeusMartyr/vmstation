@@ -101,6 +101,11 @@ function markdownStep2(t: string) {
   return t.split("$6").join("^").split("$7").join("((").split("$8").join("))").split("$9").join("|").split("$0").join("%").split("$-").join("$");
 }
 
+/** parsemarkdown_basic(): the markdown alone, no signatures or fields */
+export function parseMarkdownBasic(t: string, limited = false) {
+  return markdownStep2(markdownStep1(t, limited));
+}
+
 /** parsemarkdown(): markdown, signatures and fields, line breaks */
 export function parseMarkdown(t: string, user: Mob | null = null) {
   if (!t) return "";

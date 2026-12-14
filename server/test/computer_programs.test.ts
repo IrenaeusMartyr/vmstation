@@ -34,62 +34,82 @@ test("modular computer programs", async () => {
     return c.cpu;
   };
 
-  // Presets now carry their programs
+  const { prompts } = await import("../src/game/input");
+  const answers: (string | null)[] = [];
+  prompts.text = async () => answers.shift() ?? null;
+  prompts.choose = async (_u: any, _t: string, opts: string[]) => opts[0];
+
+  // Presets carry their programs
   const eng = world.spawn<any>("/obj/machinery/modular_computer/console/preset/engineering", at(1));
   const names = eng.cpu.hardDrive().storedFiles.map((f: any) => f.filename);
   for (const n of ["powermonitor", "alarmmonitor", "smmonitor"]) assert.ok(names.includes(n), `engineering has ${n}`);
 
   const u = human(0, "engineer");
   const pc = boot(eng, u);
-  pc.uiAct(u, "PC_runprogram", { name: "alarmmonitor" });
-  assert.ok((pc.uiData(u).html as string).includes("Fire Alarms"), "alarm monitor");
-  pc.uiAct(u, "PC_exit", {});
-  pc.uiAct(u, "PC_runprogram", { name: "smmonitor" });
-  assert.ok((pc.uiData(u).html as string).includes("Detected supermatter crystals"), "supermatter monitor");
-  pc.uiAct(u, "PC_exit", {});
+  assert.equal(eng.uiKind, "ntos_main", "the console's window is its processor's");
+  await pc.uiAct(u, "PC_runprogram", { name: "alarmmonitor" });
+  assert.equal(eng.uiKind, "ntos_station_alert");
+  assert.deepEqual(Object.keys(pc.uiData(u).alarms), ["Fire", "Atmosphere", "Power"], "alarm monitor");
+  await pc.uiAct(u, "PC_exit", {});
+  await pc.uiAct(u, "PC_runprogram", { name: "powermonitor" });
+  const pm = pc.uiData(u);
+  assert.equal(pm.stored, 60, "power monitor");
+  await pc.uiAct(u, "PC_exit", {});
+  await pc.uiAct(u, "PC_runprogram", { name: "smmonitor" });
+  assert.equal(pc.uiData(u).active, false, "supermatter monitor");
+  assert.ok(Array.isArray(pc.uiData(u).supermatters));
+  await pc.uiAct(u, "PC_exit", {});
 
   // NTNet monitor needs network access
   const rd = world.spawn<any>("/obj/machinery/modular_computer/console/preset/research", at(2));
   const rpc = boot(rd, u);
-  u.getIdCard = () => null;
-  rpc.uiAct(u, "PC_runprogram", { name: "ntmonitor" });
+  u.getIdcard = () => null;
+  await rpc.uiAct(u, "PC_runprogram", { name: "ntmonitor" });
   assert.ok(!rpc.activeProgram, "no ID, no network admin");
-  u.getIdCard = () => ({ access: [ACCESS.network] });
-  rpc.uiAct(u, "PC_runprogram", { name: "ntmonitor" });
+  u.getIdcard = () => ({ getAccess: () => [ACCESS.network] });
+  await rpc.uiAct(u, "PC_runprogram", { name: "ntmonitor" });
   assert.equal(rpc.activeProgram?.filename, "ntmonitor");
-  rpc.uiAct(u, "toggle_function", { id: 2 });
-  assert.equal(ntnet.peerToPeer, false, "P2P firewalled");
-  rpc.uiAct(u, "toggle_function", { id: 2 });
-  rpc.uiAct(u, "PC_exit", {});
+  await rpc.uiAct(u, "toggle_function", { id: 2 });
+  assert.equal(ntnet.settingPeertopeer, false, "P2P firewalled");
+  assert.equal(rpc.uiData(u).config_peertopeer, false);
+  await rpc.uiAct(u, "toggle_function", { id: 2 });
+  await rpc.uiAct(u, "PC_exit", {});
 
   // Chat: two consoles in one channel
   const civ = world.spawn<any>("/obj/machinery/modular_computer/console/preset/civilian", at(3));
   const v = human(3, "visitor");
   const cpc = boot(civ, v);
-  rpc.uiAct(u, "PC_runprogram", { name: "ntnrc_client" });
-  rpc.uiAct(u, "PRG_changename", { value: "Engi" });
-  rpc.uiAct(u, "PRG_newchannel", { value: "engineering" });
-  const chan = [...sp.chatChannels].find((c) => c.title === "engineering")!;
+  await rpc.uiAct(u, "PC_runprogram", { name: "ntnrc_client" });
+  answers.push("Engi");
+  await rpc.uiAct(u, "PRG_changename", {});
+  answers.push("engineering");
+  await rpc.uiAct(u, "PRG_newchannel", {});
+  const chan = ntnet.chatChannels.find((c: any) => c.title === "engineering")!;
   assert.ok(chan && chan.operator === rpc.activeProgram, "a channel, operated by its creator");
-  cpc.uiAct(v, "PC_runprogram", { name: "ntnrc_client" });
-  cpc.uiAct(v, "PRG_joinchannel", { id: chan.id });
-  rpc.uiAct(u, "PRG_speak", { value: "the SM is fine" });
-  assert.ok((cpc.uiData(v).html as string).includes("Engi: the SM is fine"), "message seen by the other side");
-  rpc.uiAct(u, "PRG_setpassword", { value: "hunter2" });
+  await cpc.uiAct(v, "PC_runprogram", { name: "ntnrc_client" });
+  await cpc.uiAct(v, "PRG_joinchannel", { id: chan.id });
+  answers.push("the SM is fine");
+  await rpc.uiAct(u, "PRG_speak", {});
+  assert.ok(cpc.uiData(v).messages.some((m: any) => m.msg.endsWith("Engi: the SM is fine")), "message seen by the other side");
+  answers.push("hunter2");
+  await rpc.uiAct(u, "PRG_setpassword", {});
   assert.equal(chan.password, "hunter2");
-  cpc.uiAct(v, "PRG_savelog", { value: "chatlog" });
+  answers.push("chatlog");
+  await cpc.uiAct(v, "PRG_savelog", {});
   assert.ok(cpc.hardDrive().findFileByName("chatlog"), "log saved");
+  assert.equal(cpc.activeProgram.uid, null, "the chat client never got a file uid");
 
   // P2P: the civilian shares its log, the research console downloads it
-  cpc.uiAct(v, "PC_exit", {});
-  cpc.uiAct(v, "PC_runprogram", { name: "nttransfer" });
+  await cpc.uiAct(v, "PC_exit", {});
+  await cpc.uiAct(v, "PC_runprogram", { name: "nttransfer" });
   const logFile = cpc.hardDrive().findFileByName("chatlog");
-  cpc.uiAct(v, "PRG_uploadfile", { id: logFile.uid });
-  assert.ok(sp.fileservers.has(cpc.activeProgram), "sharing");
-  rpc.uiAct(u, "PC_exit", {});
-  rpc.uiAct(u, "PC_runprogram", { name: "nttransfer" });
+  await cpc.uiAct(v, "PRG_uploadfile", { id: logFile.uid });
+  assert.ok(ntnet.fileservers.includes(cpc.activeProgram), "sharing");
+  await rpc.uiAct(u, "PC_exit", {});
+  await rpc.uiAct(u, "PC_runprogram", { name: "nttransfer" });
   const server = cpc.activeProgram;
-  rpc.uiAct(u, "PRG_downloadfile", { id: server.token });
+  assert.ok(rpc.uiData(u).servers.some((s: any) => s.uid === server.uniqueToken), "listed");
+  await rpc.uiAct(u, "PRG_downloadfile", { id: String(server.uniqueToken) });
   const client = rpc.activeProgram;
   assert.ok(client.downloadedFile, "downloading");
   for (let i = 0; i < 20 && client.downloadedFile; i++) {
@@ -113,16 +133,35 @@ test("modular computer programs", async () => {
   target.forceMove(slot);
   slot.storedCard2 = authCard;
   authCard.forceMove(slot);
-  kpc.uiAct(hop, "PC_runprogram", { name: "cardmod" });
+  await kpc.uiAct(hop, "PC_runprogram", { name: "cardmod" });
   assert.equal(kpc.activeProgram?.filename, "cardmod");
-  kpc.uiAct(hop, "PRG_assign", { assign_target: "Station Engineer" });
+  assert.equal(cmd.uiKind, "ntos_card");
+  assert.equal(kpc.uiData(hop).authenticated, 1);
+  await kpc.uiAct(hop, "PRG_assign", { assign_target: "Station Engineer" });
   assert.equal(target.assignment, "Station Engineer", "assigned");
   assert.ok(target.access.includes(ACCESS.engine), "with engineering access");
-  kpc.uiAct(hop, "PRG_access", { access_target: ACCESS.engine, allowed: 1 });
+  await kpc.uiAct(hop, "PRG_access", { access_target: ACCESS.engine, allowed: "1" });
   assert.ok(!target.access.includes(ACCESS.engine), "access removed");
-  kpc.uiAct(hop, "PRG_terminate", {});
+  // "0" is still a truthy string: it takes the access away and gives it back
+  await kpc.uiAct(hop, "PRG_access", { access_target: ACCESS.engine, allowed: "0" });
+  assert.ok(target.access.includes(ACCESS.engine), "access given");
+  await kpc.uiAct(hop, "PRG_terminate", {});
+  assert.equal(target.assignment, "Station Engineer", "terminate only reaches subordinates");
+  target.assignment = "Assistant";
+  await kpc.uiAct(hop, "PRG_terminate", {});
   assert.equal(target.assignment, "Unassigned", "terminated");
   // Pulling the auth card logs out
   slot.tryEject(2, hop);
-  assert.equal(kpc.activeProgram.authenticated, false);
+  assert.equal(kpc.activeProgram.authenticated, 0);
+
+  // Revelation: armed, it wrecks the computer it runs on
+  const rev = new (await import("../src/game/computers/antag_programs")).Revelation();
+  kpc.hardDrive().storeFile(rev);
+  await kpc.uiAct(hop, "PC_exit", {});
+  await kpc.uiAct(hop, "PC_runprogram", { name: "revelation" });
+  assert.equal(cmd.uiKind, "ntos_revelation");
+  await kpc.uiAct(hop, "PRG_arm", {});
+  assert.equal(kpc.uiData(hop).armed, 1);
+  await kpc.uiAct(hop, "PRG_activate", {});
+  assert.ok(!kpc.enabled && !kpc.hardDrive(), "the drive is gone");
 });

@@ -1,38 +1,40 @@
 // Modular computer programs, part two. Ported from modules/modular_computers/file_system/programs: the power
-// monitor, alarm monitor, supermatter monitor, NTNet diagnostics, P2P file transfer, the NTNRC chat client (and
+// monitor, alarm monitor, supermatter monitor, NTNet diagnostics, P2P file transfer, the NTNRC chat client (with
 // NTNet/NTNRC/conversation.dm), the AI integrity restorer and ID card modification.
-import { dataCore, sortRecord } from "../datacore";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
+import type { Area } from "../../engine/area";
+import { theStationAreas } from "../../engine/area";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { Human } from "../mobs/human";
-import { AI } from "../mobs/silicon";
-import { Observer } from "../mobs/observer";
-import { Cable, getApc, type Powernet } from "../power/power";
+import type { AI } from "../mobs/silicon";
+import { notifyGhostCloning } from "../mobs/observer";
+import { rejectBadName } from "../mobs/naming";
+import { Cable, getApc, displayPower, Terminal, type Powernet } from "../power/power";
 import type { Apc } from "../power/apc";
-import type { Area } from "../../engine/area";
-import { theStationAreas } from "../../engine/area";
-import type { Atom } from "../../engine/atom";
-import { Supermatter } from "../power/engine";
+import { Supermatter, SUPERMATTER_INACTIVE } from "../power/engine";
 import { airOf } from "../atmos/air";
-import { powerMonitorData } from "../machinery/monitors";
-import { regions, allRegionAccess, BLACKLISTED, HEAD_REGIONS } from "../machinery/idconsole";
+import { GASES } from "../atmos/gas";
+import { dataCore, sortRecord } from "../datacore";
 import { IdCard } from "../items/items";
-import { ACCESS, ACCESS_NAMES } from "../access";
-import { JOBS, jobList, type Job } from "../jobs";
-import { SSticker } from "../ticker";
-import { displayPower } from "../antag/clockcult";
-import { stationTime } from "../util";
+import { ACCESS, ACCESS_NAMES, ALL_CENTCOM_JOBS, allCentcomAccess, allStationAccess, centcomAccess, centcomAccessDesc, regionAccesses, regionAccessesName } from "../access";
+import { JOBS, jobList, ENGINEERING_POSITIONS, MEDICAL_POSITIONS, SCIENCE_POSITIONS, SECURITY_POSITIONS, SUPPLY_POSITIONS, CIVILIAN_POSITIONS, type Job } from "../jobs";
+import { jobSlotClock, playerCount } from "../machinery/idconsole";
+import { stationName } from "../station_name";
+import { settings } from "../../config";
+import { prompts } from "../input";
+import { ckey, rand, pick, rejectBadText, sanitize, strippedInput, stripHtmlSimple, stationTimeTimestamp } from "../util";
+import { isMiningLevel, isStationLevel } from "../levels";
 import { log, LogCategory } from "../../log";
-import { ntnet, NTNET_PEERTOPEER, NTNET_COMMUNICATION, NTNET_SOFTWAREDOWNLOAD, NTNET_SYSTEMCONTROL, NTNETSPEED_LOWSIGNAL, NTNETSPEED_HIGHSIGNAL, NTNETSPEED_ETHERNET } from "./ntnet";
-import { e, link, Program, registerProgram, DataFile, PROGRAM_CONSOLE, PROGRAM_STATE_KILLED, type ComputerFile } from "./programs";
+import { ntnet, NtnetFunction, NTNETSPEED_LOWSIGNAL, NTNETSPEED_HIGHSIGNAL, NTNETSPEED_ETHERNET, MIN_NTNET_LOGS, MAX_NTNET_LOGS } from "./ntnet";
+import { Program, registerProgram, LogFile, ProgramState, PROGRAM_CONSOLE, type ComputerFile } from "./programs";
+import { MC } from "./hardware";
+import type { CardSlot, Printer } from "./hardware";
 
-const clean = (s: unknown, max = 50) => String(s ?? "").replace(/[<>\\]/g, "").trim().slice(0, max);
-const speedFor = (status: number) => [0, NTNETSPEED_LOWSIGNAL, NTNETSPEED_HIGHSIGNAL, NTNETSPEED_ETHERNET][status] ?? 0;
-
-// ---- power monitor ----
-/** power_monitor: the console's program version (keep in sync with machinery/monitors.ts) */
+// ---- powermonitor.dm ----
+/** /datum/computer_file/program/power_monitor: the console version is machinery/monitors.ts */
 export class PowerMonitorProgram extends Program {
   static override path = "/datum/computer_file/program/power_monitor";
   override filename = "powermonitor";
@@ -45,31 +47,41 @@ export class PowerMonitorProgram extends Program {
   override requiresNtnet = false;
   override networkDestination = "power monitoring system";
   override size = 9;
+  override tguiId = "ntos_power_monitor";
+  override uiX = 1200;
+  override uiY = 1000;
+  hasAlert = 0;
   attachedWire: Cable | null = null;
   localApc: Apc | null = null;
-  history = { supply: [] as number[], demand: [] as number[] };
+  history: { supply?: number[]; demand?: number[] } = {};
   recordSize = 60;
   recordInterval = 50;
   nextRecord = 0;
+
   override runProgram(user: Mob) {
-    const ok = super.runProgram(user);
+    const ran = super.runProgram(user);
     this.search();
-    this.history = { supply: [], demand: [] };
-    return ok;
+    this.history.supply = [];
+    this.history.demand = [];
+    return ran;
   }
   override processTick() {
     if (!this.getPowernet()) this.search();
     else this.record();
+    return undefined;
   }
-  /** search(): the cable under the computer, or else the APC powering its area */
+  /** search(): keep in sync with the console's version */
   search() {
-    const T = this.computer?.physicalAtom().getTurf();
+    const T = this.computer?.getTurf() ?? null;
     this.attachedWire = (T?.contents.find((c) => c instanceof Cable) as Cable | undefined) ?? null;
     if (this.attachedWire) return;
-    const A = T?.area;
+    // Not directly on a wire: the APC powering its area, for that powernet instead
+    const A = T?.area ?? null;
     if (!A) return;
     this.localApc = getApc(A) as unknown as Apc | null;
-    if (this.localApc && !this.localApc.terminal) this.localApc = null;
+    if (!this.localApc) return;
+    // This really shouldn't happen without badminnery
+    if (!this.localApc.terminal) this.localApc = null;
   }
   getPowernet(): Powernet | null {
     if (this.attachedWire || this.localApc?.terminal) return this.attachedWire ? this.attachedWire.powernet : this.localApc!.terminal!.powernet;
@@ -78,27 +90,45 @@ export class PowerMonitorProgram extends Program {
   record() {
     if (world.time < this.nextRecord) return;
     this.nextRecord = world.time + this.recordInterval;
-    const net = this.getPowernet();
-    if (net) this.history.supply.push(net.viewavail);
-    if (this.history.supply.length > this.recordSize) this.history.supply.splice(0, 1);
-    if (net) this.history.demand.push(net.viewload);
-    if (this.history.demand.length > this.recordSize) this.history.demand.splice(0, 1);
+    const connectedPowernet = this.getPowernet();
+    const supply = this.history.supply!;
+    if (connectedPowernet) supply.push(connectedPowernet.viewavail);
+    if (supply.length > this.recordSize) supply.splice(0, 1);
+    const demand = this.history.demand!;
+    if (connectedPowernet) demand.push(connectedPowernet.viewload);
+    if (demand.length > this.recordSize) demand.splice(0, 1);
   }
-  ui() {
-    const d = powerMonitorData(this.getPowernet(), this.history, this.recordSize, this.recordInterval) as Record<string, unknown> & { areas: { name: string; charge: number; load: string; charging: number; eqp: number; lgt: number; env: number }[] };
-    if (!d.attached) return "<span class='bad'>No power network connected.</span>";
-    const ch = (v: number) => `<span class='${v >= 2 ? "good" : "bad"}'>${v >= 2 ? "On" : "Off"} [${v === 1 || v === 3 ? "Auto" : "Manual"}]</span>`;
-    const chg = (v: number) => `<span class='${v === 2 ? "good" : v === 1 ? "average" : "bad"}'>${v === 2 ? "Full" : v === 1 ? "Charging" : "Draining"}</span>`;
-    let html = `<div class='statusDisplay'><b>Available:</b> ${d.supply}<br><b>Load:</b> ${d.demand}</div><table><tr><th>Area</th><th>Charge</th><th>Load</th><th>Status</th><th>Equipment</th><th>Lighting</th><th>Environment</th></tr>`;
-    for (const a of d.areas) html += `<tr><td>${e(a.name)}</td><td>${Math.round(a.charge)} %</td><td>${a.load}</td><td>${chg(a.charging)}</td><td>${ch(a.eqp)}</td><td>${ch(a.lgt)}</td><td>${ch(a.env)}</td></tr>`;
-    return `${html}</table>`;
+  override uiData() {
+    const connectedPowernet = this.getPowernet();
+    const data = this.getHeaderData();
+    data.stored = this.recordSize;
+    data.interval = this.recordInterval / 10;
+    data.attached = !!connectedPowernet;
+    if (connectedPowernet) {
+      data.supply = displayPower(connectedPowernet.viewavail);
+      data.demand = displayPower(connectedPowernet.viewload);
+    }
+    data.history = this.history;
+    const areas: Record<string, unknown>[] = [];
+    if (connectedPowernet) {
+      for (const term of connectedPowernet.nodes) {
+        if (!(term instanceof Terminal)) continue;
+        const A = term.master as Apc | null;
+        if (!A?.isType("/obj/machinery/power/apc")) continue;
+        areas.push({ name: A.area?.name, charge: A.cell ? A.cell.percent() : 0, load: displayPower(A.lastusedTotal), charging: A.charging, eqp: A.equipment, lgt: A.lighting, env: A.environ });
+      }
+    }
+    data.areas = areas;
+    return data;
   }
 }
 
-// ---- alarm monitor ----
-/** GLOB.alarmdisplay: the running alarm monitor programs */
-export const alarmDisplay = new Set<AlarmMonitor>();
+// ---- alarm.dm ----
+type AlarmEntry = [Area, unknown, Atom[]];
+/** GLOB.alarmdisplay: the alarm monitors that are running */
+export const alarmDisplay: AlarmMonitor[] = [];
 
+/** /datum/computer_file/program/alarm_monitor */
 export class AlarmMonitor extends Program {
   static override path = "/datum/computer_file/program/alarm_monitor";
   override filename = "alarmmonitor";
@@ -109,38 +139,60 @@ export class AlarmMonitor extends Program {
   override requiresNtnet = true;
   override networkDestination = "alarm monitoring network";
   override size = 5;
+  override tguiId = "ntos_station_alert";
+  override uiX = 315;
+  override uiY = 500;
   hasAlert = false;
-  alarmLists: Record<string, Map<string, { area: Area; cameras: unknown; sources: Set<unknown> }>> = { Fire: new Map(), Atmosphere: new Map(), Power: new Map() };
+  alarms: Record<string, Map<string, AlarmEntry>> = { Fire: new Map(), Atmosphere: new Map(), Power: new Map() };
+
   override processTick() {
-    const state = this.hasAlert ? "alert-red" : "alert-green";
-    this.programIconState = state;
-    this.uiHeader = this.hasAlert ? "alarm_red.gif" : "alarm_green.gif";
-    this.computer?.updateIcon();
-  }
-  /** triggerAlarm(): station alarms from station areas, plus the mining level outside its ruins */
-  triggerAlarm(cls: string, A: Area, O: unknown, source: Atom) {
-    if (source.z === world.stationZ) {
-      if (!theStationAreas().has(A.type)) return false;
-    } else if (world.level(source.z)?.trait !== "mining" || A.isType("/area/ruin")) return false;
-    const L = this.alarmLists[cls];
-    if (!L) return false;
-    const existing = L.get(A.name);
-    if (existing) {
-      existing.sources.add(source);
-      return true;
+    super.processTick();
+    if (this.hasAlert) {
+      this.programIconState = "alert-red";
+      this.uiHeader = "alarm_red.gif";
+      this.updateComputerIcon();
+    } else {
+      this.programIconState = "alert-green";
+      this.uiHeader = "alarm_green.gif";
+      this.updateComputerIcon();
     }
-    L.set(A.name, { area: A, cameras: O, sources: new Set([source]) });
-    this.updateAlarmDisplay();
-    return true;
+    return 1;
   }
-  cancelAlarm(cls: string, A: Area, origin: unknown) {
-    const L = this.alarmLists[cls];
-    if (!L) return false;
+  override uiData() {
+    const data = this.getHeaderData();
+    const alarms: Record<string, string[]> = {};
+    for (const cls in this.alarms) alarms[cls] = [...this.alarms[cls].keys()];
+    data.alarms = alarms;
+    return data;
+  }
+  /** triggerAlarm(): station areas on the station, anything but ruins on the mining level */
+  triggerAlarm(cls: string, A: Area, O: unknown, source: Atom) {
+    if (isStationLevel(source.z)) {
+      if (!theStationAreas().has(A.type)) return undefined;
+    } else if (!isMiningLevel(source.z) || A.isType("/area/ruin")) return undefined;
+    const L = this.alarms[cls];
+    const alarm = L.get(A.name);
+    if (alarm) {
+      const sources = alarm[2];
+      if (!sources.includes(source)) sources.push(source);
+      return 1;
+    }
+    let C: unknown = null;
+    if (O && Array.isArray(O)) {
+      if (O.length === 1) C = O[0];
+    } else if (O && (O as Atom).isType?.("/obj/machinery/camera")) C = O;
+    L.set(A.name, [A, C ? C : O, [source]]);
+    this.updateAlarmDisplay();
+    return 1;
+  }
+  cancelAlarm(cls: string, A: Area, origin: Atom) {
+    const L = this.alarms[cls];
     let cleared = false;
     const alarm = L.get(A.name);
     if (alarm) {
-      alarm.sources.delete(origin);
-      if (!alarm.sources.size) {
+      const srcs = alarm[2];
+      if (srcs.includes(origin)) srcs.splice(srcs.indexOf(origin), 1);
+      if (srcs.length === 0) {
         cleared = true;
         L.delete(A.name);
       }
@@ -149,44 +201,29 @@ export class AlarmMonitor extends Program {
     return !cleared;
   }
   updateAlarmDisplay() {
-    this.hasAlert = Object.values(this.alarmLists).some((L) => L.size > 0);
+    this.hasAlert = false;
+    for (const cat in this.alarms) if (this.alarms[cat].size) this.hasAlert = true;
   }
   override runProgram(user: Mob) {
-    const ok = super.runProgram(user);
-    alarmDisplay.add(this);
-    return ok;
+    const ran = super.runProgram(user);
+    alarmDisplay.push(this);
+    return ran;
   }
   override killProgram(forced = false) {
-    alarmDisplay.delete(this);
+    const i = alarmDisplay.indexOf(this);
+    if (i >= 0) alarmDisplay.splice(i, 1);
     return super.killProgram(forced);
-  }
-  ui() {
-    let html = "";
-    for (const [cls, L] of Object.entries(this.alarmLists)) html += `<h3>${cls} Alarms</h3><div class='statusDisplay'>${L.size ? [...L.keys()].map((n) => `&bull; ${e(n)}`).join("<br>") : "<i>No alarms</i>"}</div>`;
-    return html;
   }
 }
 world.events.on("alarmTriggered", (cls: string, A: Area, source: Atom, cameras?: unknown) => {
-  for (const p of alarmDisplay) p.triggerAlarm(cls, A, cameras ?? null, source);
+  for (const P of [...alarmDisplay]) P.triggerAlarm(cls, A, cameras ?? null, source);
 });
 world.events.on("alarmCancelled", (cls: string, A: Area, source: Atom) => {
-  for (const p of alarmDisplay) p.cancelAlarm(cls, A, source);
+  for (const P of [...alarmDisplay]) P.cancelAlarm(cls, A, source);
 });
 
-// ---- supermatter monitor ----
-const SM_INACTIVE = 0, SM_NORMAL = 1, SM_NOTIFY = 2, SM_WARNING = 3, SM_DANGER = 4, SM_EMERGENCY = 5, SM_DELAMINATING = 6;
-function smStatus(s: Supermatter) {
-  const air = airOf(s.getTurf());
-  if (!air) return SM_DELAMINATING;
-  const integrity = s.integrity();
-  if (integrity < 5) return SM_DELAMINATING;
-  if (integrity < 25) return SM_EMERGENCY;
-  if (integrity < 50) return SM_DANGER;
-  if (integrity < 100 || air.temperature > 10000) return SM_WARNING;
-  if (air.temperature > 8000) return SM_NOTIFY;
-  if (s.power > 5) return SM_NORMAL;
-  return SM_INACTIVE;
-}
+// ---- sm_monitor.dm ----
+/** /datum/computer_file/program/supermatter_monitor */
 export class SupermatterMonitor extends Program {
   static override path = "/datum/computer_file/program/supermatter_monitor";
   override filename = "smmonitor";
@@ -198,62 +235,109 @@ export class SupermatterMonitor extends Program {
   override transferAccess = ACCESS.construction;
   override networkDestination = "supermatter monitoring system";
   override size = 5;
-  lastStatus = SM_INACTIVE;
-  crystals: Supermatter[] = [];
+  override tguiId = "ntos_supermatter_monitor";
+  override uiX = 600;
+  override uiY = 400;
+  lastStatus = SUPERMATTER_INACTIVE;
+  supermatters: Supermatter[] | null = null;
+  /** The crystal on screen */
   active: Supermatter | null = null;
-  refresh() {
-    const z = this.computer?.physicalAtom().z;
-    this.crystals = [...world.atoms.values()].filter((a): a is Supermatter => {
-      if (!(a instanceof Supermatter) || !a.loc?.isTurf?.()) return false;
-      const trait = world.level(a.z)?.trait;
-      return trait === "station" || trait === "mining" || a.z === z;
-    });
-    if (this.active && !this.crystals.includes(this.active)) this.active = null;
+
+  override processTick() {
+    super.processTick();
+    const newStatus = this.getStatus();
+    if (this.lastStatus !== newStatus) {
+      this.lastStatus = newStatus;
+      this.uiHeader = `smmon_${this.lastStatus}.gif`;
+      this.programIconState = `smmon_${this.lastStatus}`;
+      this.computer?.updateIcon();
+    }
+    return undefined;
   }
   override runProgram(user: Mob) {
-    const ok = super.runProgram(user);
+    const ran = super.runProgram(user);
     this.refresh();
-    return ok;
+    return ran;
   }
   override killProgram(forced = false) {
     this.active = null;
-    this.crystals = [];
+    this.supermatters = null;
     return super.killProgram(forced);
   }
-  override processTick() {
-    const status = this.crystals.reduce((m, s) => Math.max(m, smStatus(s)), SM_INACTIVE);
-    if (status !== this.lastStatus) {
-      this.lastStatus = status;
-      this.uiHeader = `smmon_${status}.gif`;
-      this.programIconState = `smmon_${status}`;
-      this.computer?.updateIcon();
+  /** refresh(): the crystals on a tile, on the station, mining or our own level */
+  refresh() {
+    this.supermatters = [];
+    const T = this.computer?.physicalAtom().getTurf();
+    if (!T) return;
+    for (const S of world.atoms.values()) {
+      if (!(S instanceof Supermatter)) continue;
+      // Delaminating, not within coverage, not on a tile
+      if (!S.loc?.isTurf() || !(isStationLevel(S.z) || isMiningLevel(S.z) || S.z === T.z)) continue;
+      this.supermatters.push(S);
     }
+    if (!this.active || !this.supermatters.includes(this.active)) this.active = null;
   }
-  ui() {
-    const a = this.active;
-    if (a && !a.destroyed) {
-      const air = airOf(a.getTurf());
-      if (!air) return `Sensor error. ${link("PRG_clear", "Back")}`;
+  getStatus() {
+    let status = SUPERMATTER_INACTIVE;
+    for (const S of this.supermatters ?? []) status = Math.max(status, S.getStatus());
+    return status;
+  }
+  override uiData() {
+    const data = this.getHeaderData();
+    if (this.active) {
+      const T = this.active.getTurf();
+      if (!T) {
+        this.active = null;
+        this.refresh();
+        return null;
+      }
+      const air = airOf(T);
+      if (!air) {
+        this.active = null;
+        return null;
+      }
+      data.active = true;
+      data.SM_integrity = this.active.getIntegrity();
+      data.SM_power = this.active.power;
+      data.SM_ambienttemp = air.temperature;
+      data.SM_ambientpressure = air.pressure();
+      const gasdata: { name: string; amount: number }[] = [];
       const total = air.totalMoles();
-      let html = `<div class='statusDisplay'><b>Core integrity:</b> ${a.integrity()}%<br><b>Relative EER:</b> ${Math.round(a.power)} MeV/cm3<br><b>Temperature:</b> ${Math.round(air.temperature)} K<br><b>Pressure:</b> ${Math.round(air.pressure())} kPa</div><h3>Gas composition</h3>`;
-      for (const [gas, moles] of Object.entries(air.gases)) html += `${e(gas)}: ${total ? Math.round((100 * Number(moles)) / total * 100) / 100 : 0}%<br>`;
-      return `${html}<br>${link("PRG_clear", "Back")}`;
+      for (const gasid in air.gases) gasdata.push({ name: GASES[gasid]?.name ?? gasid, amount: total ? Math.round((100 * air.gases[gasid]) / total * 100) / 100 : 0 });
+      data.gases = gasdata;
+    } else {
+      const SMS: { area_name: string; integrity: number; uid: number }[] = [];
+      for (const S of this.supermatters ?? []) {
+        const A = S.getTurf()?.area;
+        if (A) SMS.push({ area_name: A.name, integrity: S.getIntegrity(), uid: S.uid });
+      }
+      data.active = false;
+      data.supermatters = SMS;
     }
-    let html = `${link("PRG_refresh", "Refresh")}<h3>Detected supermatter crystals</h3>`;
-    if (!this.crystals.length) html += "<i>None detected.</i>";
-    for (const s of this.crystals) html += `<div class='statusDisplay'>${e(s.getTurf()?.area?.name ?? "Unknown")}: ${s.integrity()}% integrity ${link("PRG_set", "Details", { target: s.id })}</div>`;
-    return html;
+    return data;
   }
-  override act(_user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "PRG_clear") this.active = null;
-    else if (action === "PRG_refresh") this.refresh();
-    else if (action === "PRG_set") this.active = this.crystals.find((s) => s.id === Number(params.target)) ?? null;
-    else return false;
-    return true;
+  override act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = super.act(user, action, params);
+    if (parent !== undefined) return parent;
+    switch (action) {
+      case "PRG_clear":
+        this.active = null;
+        return true;
+      case "PRG_refresh":
+        this.refresh();
+        return true;
+      case "PRG_set": {
+        const newuid = Number(params.target);
+        for (const S of this.supermatters ?? []) if (S.uid === newuid) this.active = S;
+        return true;
+      }
+    }
+    return undefined;
   }
 }
 
-// ---- NTNet diagnostics ----
+// ---- ntmonitor.dm ----
+/** /datum/computer_file/program/ntnetmonitor */
 export class NtnetMonitor extends Program {
   static override path = "/datum/computer_file/program/ntnetmonitor";
   override filename = "ntmonitor";
@@ -262,209 +346,313 @@ export class NtnetMonitor extends Program {
   override extendedDesc = "This program monitors stationwide NTNet network, provides access to logging systems, and allows for configuration changes";
   override size = 12;
   override requiresNtnet = true;
+  /** Network control is a more secure program */
   override requiredAccess = ACCESS.network;
-  ui() {
-    const onoff = (v: boolean) => (v ? "<span class='good'>ENABLED</span>" : "<span class='bad'>DISABLED</span>");
-    let html = `<div class='statusDisplay'><b>WIRELESS CONNECTIVITY:</b> ${ntnet.checkFunction() ? "<span class='good'>ONLINE</span>" : "<span class='bad'>OFFLINE</span>"} ${link("toggleWireless", ntnet.disabled ? "Enable" : "Disable", {}, ntnet.disabled ? "" : " data-confirm='Really disable NTNet wireless? If your computer is connected wirelessly you will not be able to turn it back on! This will affect all connected wireless devices.'")}<br>`;
-    html += `<b>Active relays:</b> ${ntnet.relays.length}</div>`;
-    html += `<h3>Firewall</h3><div class='statusDisplay'>Software downloads: ${onoff(ntnet.softwareDownload)} ${link("toggle_function", "Toggle", { id: NTNET_SOFTWAREDOWNLOAD })}<br>Peer to peer traffic: ${onoff(ntnet.peerToPeer)} ${link("toggle_function", "Toggle", { id: NTNET_PEERTOPEER })}<br>Communication systems: ${onoff(ntnet.communication)} ${link("toggle_function", "Toggle", { id: NTNET_COMMUNICATION })}<br>Remote system control: ${onoff(ntnet.systemControl)} ${link("toggle_function", "Toggle", { id: NTNET_SYSTEMCONTROL })}</div>`;
-    html += `<h3>Intrusion detection</h3><div class='statusDisplay'>IDS: ${onoff(ntnet.intrusionDetection)} ${link("toggleIDS", "Toggle")}<br>${ntnet.intrusionAlarm ? `<span class='bad'>NETWORK INCURSION DETECTED</span> ${link("resetIDS", "Reset")}` : "No intrusions detected."}</div>`;
-    html += `<h3>System log</h3>${link("purgelogs", "Purge logs", {}, " data-confirm='Delete all logs?'")} ${link("updatemaxlogs", `Keep ${ntnet.maxLogs} logs`, {}, " data-prompt='Enter amount of logs to keep in memory (10-300):'")}<div class='statusDisplay'><small>${ntnet.logs.map(e).join("<br>")}</small></div>`;
-    return html;
-  }
-  override act(_user: Mob, action: string, params: Record<string, unknown>) {
+  override availableOnNtnet = true;
+  override tguiId = "ntos_net_monitor";
+
+  override async act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = await super.act(user, action, params);
+    if (parent !== undefined) return parent;
     switch (action) {
-      case "resetIDS": ntnet.resetIDS(); return true;
-      case "toggleIDS": ntnet.toggleIDS(); return true;
-      case "toggleWireless": ntnet.disabled = !ntnet.disabled; return true;
-      case "purgelogs": ntnet.purgeLogs(); return true;
-      case "updatemaxlogs": ntnet.updateMaxLogs(Number(params.value) || 0); return true;
-      case "toggle_function": ntnet.toggleFunction(Number(params.id)); return true;
+      case "resetIDS":
+        ntnet.resetIDS();
+        return true;
+      case "toggleIDS":
+        ntnet.toggleIDS();
+        return true;
+      case "toggleWireless": {
+        // Turning it back on needs no prompt
+        if (ntnet.settingDisabled) {
+          ntnet.settingDisabled = false;
+          return true;
+        }
+        // Wirelessly connected computers won't reconnect without NTNet, which may stop anyone turning it back on
+        const response = await prompts.alert(user, "Really disable NTNet wireless? If your computer is connected wirelessly you won't be able to turn it back on! This will affect all connected wireless devices.", "NTNet shutdown", ["Yes", "No"]);
+        if (response === "Yes") ntnet.settingDisabled = true;
+        return true;
+      }
+      case "purgelogs":
+        ntnet.purgeLogs();
+        return true;
+      case "updatemaxlogs": {
+        const logcount = Number(await prompts.text(user, "", `Enter amount of logs to keep in memory (${MIN_NTNET_LOGS}-${MAX_NTNET_LOGS}):`, 1024));
+        ntnet.updateMaxLogCount(logcount);
+        return true;
+      }
+      case "toggle_function":
+        ntnet.toggleFunction(Number(params.id));
+        return true;
     }
-    return false;
+    return undefined;
+  }
+  override uiData() {
+    const data = this.getHeaderData();
+    data.ntnetstatus = ntnet.checkFunction();
+    data.ntnetrelays = ntnet.relays.length;
+    data.idsstatus = ntnet.intrusionDetectionEnabled;
+    data.idsalarm = ntnet.intrusionDetectionAlarm;
+    data.config_softwaredownload = ntnet.settingSoftwaredownload;
+    data.config_peertopeer = ntnet.settingPeertopeer;
+    data.config_communication = ntnet.settingCommunication;
+    data.config_systemcontrol = ntnet.settingSystemcontrol;
+    data.ntnetlogs = ntnet.logs.map((entry) => ({ entry }));
+    data.ntnetmaxlogs = ntnet.settingMaxlogcount;
+    return data;
   }
 }
 
-// ---- P2P transfer ----
-let transferUid = 0;
-/** NTNet's file servers: transfer programs sharing a file */
-export const fileservers = new Set<NtTransfer>();
+// ---- nttransfer.dm ----
+/** /datum/computer_file/program/nttransfer */
 export class NtTransfer extends Program {
   static override path = "/datum/computer_file/program/nttransfer";
+  private static nttransferUid = 0;
   override filename = "nttransfer";
   override filedesc = "P2P Transfer Client";
   override extendedDesc = "This program allows for simple file transfer via direct peer to peer connection.";
   override programIconState = "comm_logs";
   override size = 7;
   override requiresNtnet = true;
-  override requiresNtnetFeature = NTNET_PEERTOPEER;
+  override requiresNtnetFeature = NtnetFunction.PeerToPeer;
   override networkDestination = "other device via P2P tunnel";
+  override availableOnNtnet = true;
+  override tguiId = "ntos_net_transfer";
+  /** Error screen */
   error = "";
+  /** Optional password to download the file */
   serverPassword = "";
+  /** File which is provided to clients */
   providedFile: ComputerFile | null = null;
+  /** File which is being downloaded */
   downloadedFile: ComputerFile | null = null;
-  clients = new Set<NtTransfer>();
+  connectedClients: NtTransfer[] = [];
+  /** Client side: who we download from */
   remote: NtTransfer | null = null;
-  completion = 0;
-  netspeed = 0;
+  /** Download progress in GQ */
+  downloadCompletion = 0;
+  /** Our connectivity speed in GQ/s */
+  downloadNetspeed = 0;
+  /** Displayed in the UI, the actual transfer speed */
   actualNetspeed = 0;
-  token = transferUid++;
-  uploadMenu = false;
+  uniqueToken = NtTransfer.nttransferUid++;
+  /** Whether we show the program list and upload menu */
+  uploadMenu = 0;
+
   override processTick() {
-    this.netspeed = speedFor(this.ntnetStatus);
+    // Server mode
+    this.updateNetspeed();
     if (this.providedFile) {
-      // Everyone downloads at the slower of the two ends
-      for (const c of [...this.clients]) {
-        c.actualNetspeed = Math.min(c.netspeed, this.netspeed);
-        c.completion += c.actualNetspeed;
-        if (c.completion >= this.providedFile.size) c.finishDownload();
+      for (const C of [...this.connectedClients]) {
+        // Limited by the slower device; a multicast, so every client runs at the same speed
+        C.actualNetspeed = Math.min(C.downloadNetspeed, this.downloadNetspeed);
+        C.downloadCompletion += C.actualNetspeed;
+        if (C.downloadCompletion >= this.providedFile.size) C.finishDownload();
       }
-    } else if (this.downloadedFile && !this.remote) this.crashDownload("Connection to remote server lost");
+    } else if (this.downloadedFile) {
+      // Client mode
+      if (!this.remote) this.crashDownload("Connection to remote server lost");
+    }
+    return undefined;
   }
+  /** kill_program(): a server disconnects its clients, but stays listed with its file */
   override killProgram(forced = false) {
+    // Client mode, clean up variables for next use
     if (this.downloadedFile) this.finalizeDownload();
+    // Server mode, disconnect all clients
     if (this.providedFile) {
-      for (const c of [...this.clients]) c.crashDownload("Connection terminated by remote server");
-      fileservers.delete(this);
-      this.providedFile = null;
+      for (const P of [...this.connectedClients]) P.crashDownload("Connection terminated by remote server");
+      this.downloadedFile = null;
     }
     return super.killProgram(forced);
   }
+  updateNetspeed() {
+    this.downloadNetspeed = 0;
+    switch (this.ntnetStatus) {
+      case 1:
+        this.downloadNetspeed = NTNETSPEED_LOWSIGNAL;
+        break;
+      case 2:
+        this.downloadNetspeed = NTNETSPEED_HIGHSIGNAL;
+        break;
+      case 3:
+        this.downloadNetspeed = NTNETSPEED_ETHERNET;
+        break;
+    }
+  }
+  /** finish_download(): stored on the drive, if it fits */
   finishDownload() {
-    if (!this.computer?.hardDrive()?.storeFile(this.downloadedFile)) this.error = "I/O Error:  Unable to save file. Check your hard drive and try again.";
+    const hardDrive = this.computer?.hardDrive();
+    if (!this.computer || !hardDrive || !hardDrive.storeFile(this.downloadedFile)) this.error = "I/O Error:  Unable to save file. Check your hard drive and try again.";
     this.finalizeDownload();
   }
-  crashDownload(msg: string) {
-    this.error = msg || "An unknown error has occurred during download";
+  crashDownload(message: string | null) {
+    this.error = message ? message : "An unknown error has occurred during download";
     this.finalizeDownload();
   }
   finalizeDownload() {
-    this.remote?.clients.delete(this);
+    if (this.remote) {
+      const i = this.remote.connectedClients.indexOf(this);
+      if (i >= 0) this.remote.connectedClients.splice(i, 1);
+    }
     this.downloadedFile = null;
     this.remote = null;
-    this.completion = 0;
+    this.downloadCompletion = 0;
   }
-  ui() {
-    if (this.error) return `<div class='statusDisplay'><span class='bad'>${e(this.error)}</span></div>${link("PRG_reset", "Reset")}`;
-    if (this.downloadedFile) return `<h3>Downloading ${e(this.downloadedFile.filename)}.${this.downloadedFile.filetype}</h3><div class='statusDisplay'>${Math.round(this.completion * 10) / 10}/${this.downloadedFile.size} GQ at ${this.actualNetspeed} GQ/s</div>${link("PRG_reset", "Cancel")}`;
-    if (this.providedFile) return `<h3>Sharing ${e(this.providedFile.filename)}.${this.providedFile.filetype}</h3><div class='statusDisplay'>Server ID: ${this.token}<br>Clients: ${this.clients.size}<br>Password: ${this.serverPassword ? "set" : "none"}</div>${link("PRG_setpassword", "Set password", {}, " data-prompt=\"Enter new server password. Leave blank to cancel, input 'none' to disable password.\"")} ${link("PRG_reset", "Stop sharing")}`;
-    if (this.uploadMenu) {
-      let html = "<h3>Choose a file to share</h3>";
-      for (const f of this.computer?.hardDrive()?.storedFiles ?? []) html += `${link("PRG_uploadfile", `${e(f.filename)}.${f.filetype}`, { id: f.uid })} (${f.size} GQ)<br>`;
-      return `${html}<br>${link("PRG_reset", "Back")}`;
-    }
-    let html = `${link("PRG_uploadmenu", "Share a file")}<h3>Available files</h3>`;
-    if (!fileservers.size) html += "<i>No files are being shared.</i>";
-    for (const s of fileservers) if (s.providedFile) html += `<div class='statusDisplay'>${e(s.providedFile.filename)}.${s.providedFile.filetype} (${s.providedFile.size} GQ)${s.serverPassword ? " <i>password</i>" : ""} ${link("PRG_downloadfile", "Download", { id: s.token }, s.serverPassword ? " data-prompt='Code 401 Unauthorized. Please enter password:'" : "")}</div>`;
-    return html;
-  }
-  override act(user: Mob, action: string, params: Record<string, unknown>) {
+  override async act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = await super.act(user, action, params);
+    if (parent !== undefined) return parent;
     switch (action) {
       case "PRG_downloadfile": {
-        const r = [...fileservers].find((s) => s.token === Number(params.id));
-        if (!r?.providedFile) return true;
-        if (r.serverPassword && clean(params.value) !== r.serverPassword) {
-          this.error = "Incorrect Password";
-          return true;
+        for (const P of ntnet.fileservers) {
+          if (`${P.uniqueToken}` === String(params.id)) {
+            this.remote = P;
+            break;
+          }
         }
-        this.remote = r;
-        this.downloadedFile = r.providedFile.clone();
-        r.clients.add(this);
+        if (!this.remote || !this.remote.providedFile) return undefined;
+        if (this.remote.serverPassword) {
+          const pass = rejectBadText(await prompts.text(user, "Password required", "Code 401 Unauthorized. Please enter password:", 512));
+          if (pass !== this.remote.serverPassword) {
+            this.error = "Incorrect Password";
+            return undefined;
+          }
+        }
+        this.downloadedFile = this.remote.providedFile.clone();
+        this.remote.connectedClients.push(this);
         return true;
       }
-      case "PRG_reset":
+      case "PRG_reset": {
         this.error = "";
-        this.uploadMenu = false;
+        this.uploadMenu = 0;
         this.finalizeDownload();
-        fileservers.delete(this);
-        for (const c of [...this.clients]) c.crashDownload("Remote server has forcibly closed the connection");
+        const i = ntnet.fileservers.indexOf(this);
+        if (i >= 0) ntnet.fileservers.splice(i, 1);
+        for (const T of [...this.connectedClients]) T.crashDownload("Remote server has forcibly closed the connection");
         this.providedFile = null;
         return true;
+      }
       case "PRG_setpassword": {
-        const p = clean(params.value);
-        if (!p) return true;
-        this.serverPassword = p === "none" ? "" : p;
+        const pass = rejectBadText(await prompts.text(user, "Server security", "Enter new server password. Leave blank to cancel, input 'none' to disable password.", 512, "none"));
+        if (!pass) return undefined;
+        if (pass === "none") {
+          this.serverPassword = "";
+          return undefined;
+        }
+        this.serverPassword = pass;
         return true;
       }
       case "PRG_uploadfile": {
-        const f = this.computer?.hardDrive()?.storedFiles.find((x) => x.uid === Number(params.id));
-        if (!f) {
-          this.error = "I/O Error: Unable to locate file on hard drive.";
-          return true;
+        const hardDrive = this.computer!.hardDrive()!;
+        for (const F of hardDrive.storedFiles) {
+          if (`${F.uid ?? ""}` !== String(params.id)) continue;
+          if (F.unsendable) {
+            this.error = "I/O Error: File locked.";
+            return undefined;
+          }
+          // The access error is shown, but the file goes up anyway
+          if (F instanceof Program && !F.canRun(user, false, null, true)) this.error = "Access Error: Insufficient rights to upload file.";
+          this.providedFile = F;
+          ntnet.fileservers.push(this);
+          return undefined;
         }
-        if (f.unsendable) {
-          this.error = "I/O Error: File locked.";
-          return true;
-        }
-        if (f instanceof Program && !f.canRun(user, false, null, true)) {
-          this.error = "Access Error: Insufficient rights to upload file.";
-          return true;
-        }
-        this.providedFile = f;
-        fileservers.add(this);
+        this.error = "I/O Error: Unable to locate file on hard drive.";
         return true;
       }
       case "PRG_uploadmenu":
-        this.uploadMenu = true;
-        return true;
+        this.uploadMenu = 1;
+        return undefined;
     }
-    return false;
+    return undefined;
+  }
+  override uiData() {
+    const data = this.getHeaderData();
+    if (this.error) data.error = this.error;
+    else if (this.downloadedFile) {
+      data.downloading = 1;
+      data.download_size = this.downloadedFile.size;
+      data.download_progress = this.downloadCompletion;
+      data.download_netspeed = this.actualNetspeed;
+      data.download_name = `${this.downloadedFile.filename}.${this.downloadedFile.filetype}`;
+    } else if (this.providedFile) {
+      data.uploading = 1;
+      data.upload_uid = this.uniqueToken;
+      data.upload_clients = this.connectedClients.length;
+      data.upload_haspassword = this.serverPassword ? 1 : 0;
+      data.upload_filename = `${this.providedFile.filename}.${this.providedFile.filetype}`;
+    } else if (this.uploadMenu) {
+      const hardDrive = this.computer!.hardDrive()!;
+      data.upload_filelist = hardDrive.storedFiles.map((F) => ({ uid: F.uid, filename: `${F.filename}.${F.filetype}`, size: F.size }));
+    } else {
+      data.servers = ntnet.fileservers.map((P) => ({ uid: P.uniqueToken, filename: `${P.providedFile!.filename}.${P.providedFile!.filetype}`, size: P.providedFile!.size, haspassword: P.serverPassword ? 1 : 0 }));
+    }
+    return data;
   }
 }
 
-// ---- NTNRC chat ----
-let convUid = 0;
+// ---- NTNet/NTNRC/conversation.dm ----
+/** /datum/ntnet_conversation: an NTNRC channel */
 export class Conversation {
-  id = convUid++;
+  private static ntnrcUid = 0;
+  id: number;
   title = "Untitled Conversation";
+  /** The channel's "administrator": its creator, to begin with */
   operator: ChatClient | null = null;
   messages: string[] = [];
   clients: ChatClient[] = [];
   password = "";
+
   constructor() {
-    chatChannels.add(this);
-  }
-  addMessage(text: string, username: string) {
-    this.messages.push(`${stationTime(world.time)} ${username}: ${text}`);
-    this.trim();
-  }
-  addStatus(text: string) {
-    this.messages.push(`${stationTime(world.time)} -!- ${text}`);
-    this.trim();
-  }
-  trim() {
-    if (this.messages.length > 50) this.messages.splice(0, this.messages.length - 50);
-  }
-  addClient(c: ChatClient) {
-    this.clients.push(c);
-    this.addStatus(`${c.username} has joined the channel.`);
-    // An empty channel's first arrival runs it
-    if (!this.operator) this.changeOp(c);
-  }
-  removeClient(c: ChatClient) {
-    if (!this.clients.includes(c)) return;
-    this.clients = this.clients.filter((x) => x !== c);
-    this.addStatus(`${c.username} has left the channel.`);
-    if (c === this.operator) {
-      this.operator = null;
-      if (this.clients.length) this.changeOp(this.clients[Math.floor(Math.random() * this.clients.length)]);
-    }
-  }
-  changeOp(c: ChatClient) {
-    this.operator = c;
-    this.addStatus(`Channel operator status transferred to ${c.username}.`);
+    this.id = Conversation.ntnrcUid++;
+    ntnet.chatChannels.push(this);
   }
   destroy() {
-    chatChannels.delete(this);
-    for (const c of this.clients) if (c.channel === this) c.channel = null;
+    const i = ntnet.chatChannels.indexOf(this);
+    if (i >= 0) ntnet.chatChannels.splice(i, 1);
+  }
+  addMessage(message: string, username: string) {
+    this.messages.push(`${stationTimeTimestamp(world.time)} ${username}: ${message}`);
+    this.trimMessageList();
+  }
+  addStatusMessage(message: string) {
+    this.messages.push(`${stationTimeTimestamp(world.time)} -!- ${message}`);
+    this.trimMessageList();
+  }
+  /** trim_message_list(): Copy(len-50, 0) keeps the last fifty-one */
+  trimMessageList() {
+    if (this.messages.length <= 50) return;
+    this.messages = this.messages.slice(this.messages.length - 51);
+  }
+  addClient(C: ChatClient) {
+    this.clients.push(C);
+    this.addStatusMessage(`${C.username} has joined the channel.`);
+    // No operator, so the channel was empty: this user is the operator
+    if (!this.operator) this.changeop(C);
+  }
+  removeClient(C: ChatClient) {
+    if (!this.clients.includes(C)) return;
+    this.clients.splice(this.clients.indexOf(C), 1);
+    this.addStatusMessage(`${C.username} has left the channel.`);
+    // Channel operator left, pick a new operator
+    if (C === this.operator) {
+      this.operator = null;
+      if (this.clients.length) this.changeop(pick(this.clients));
+    }
+  }
+  changeop(newop: ChatClient) {
+    this.operator = newop;
+    this.addStatusMessage(`Channel operator status transferred to ${newop.username}.`);
+  }
+  changeTitle(newtitle: string, client: ChatClient) {
+    // Not authorised
+    if (this.operator !== client) return false;
+    this.addStatusMessage(`${client.username} has changed channel title from ${this.title} to ${newtitle}`);
+    this.title = newtitle;
+    return undefined;
   }
 }
-export const chatChannels = new Set<Conversation>();
-world.events.on("roundStart", () => {
-  for (const c of [...chatChannels]) c.destroy();
-  fileservers.clear();
-});
 
+// ---- ntnrc_client.dm ----
+/** /datum/computer_file/program/chatclient: its New() never calls the parent's, so it has no file uid */
 export class ChatClient extends Program {
   static override path = "/datum/computer_file/program/chatclient";
   override filename = "ntnrc_client";
@@ -473,141 +661,190 @@ export class ChatClient extends Program {
   override extendedDesc = "This program allows communication over NTNRC network";
   override size = 8;
   override requiresNtnet = true;
-  override requiresNtnetFeature = NTNET_COMMUNICATION;
+  override requiresNtnetFeature = NtnetFunction.Communication;
   override networkDestination = "NTNRC server";
   override uiHeader = "ntnrc_idle.gif";
-  username = `DefaultUser${100 + Math.floor(Math.random() * 900)}`;
-  channel: Conversation | null = null;
-  /** Invisible to the channel, ignores passwords */
-  netadminMode = false;
+  override availableOnNtnet = true;
+  override tguiId = "ntos_net_chat";
+  /** Used to generate the toolbar icon */
   lastMessage: string | null = null;
-  override processTick() {
-    const latest = this.channel?.messages[this.channel.messages.length - 1] ?? null;
-    if (this.programState !== PROGRAM_STATE_KILLED && this.computer?.activeProgram === this) {
-      this.uiHeader = "ntnrc_idle.gif";
-      this.lastMessage = latest;
-      return;
-    }
-    // In the background, flag new messages
-    this.uiHeader = latest && latest !== this.lastMessage ? "ntnrc_new.gif" : "ntnrc_idle.gif";
+  username: string;
+  channel: Conversation | null = null;
+  /** Channel operator mode */
+  operatorMode = 0;
+  /** Administrator mode: invisible to other users, and past passwords */
+  netadminMode = 0;
+
+  constructor() {
+    super(null, true);
+    this.username = `DefaultUser${rand(100, 999)}`;
   }
-  override killProgram(forced = false) {
-    this.channel?.removeClient(this);
-    this.channel = null;
-    return super.killProgram(forced);
-  }
-  ui() {
-    const c = this.channel;
-    if (!c) {
-      let html = `<div class='statusDisplay'>Nickname: <b>${e(this.username)}</b> ${link("PRG_changename", "Change", {}, " data-prompt='Enter new nickname or leave blank to cancel:'")}${this.netadminMode ? " <span class='bad'>ADMIN MODE</span>" : ""} ${link("PRG_toggleadmin", "Admin mode")}</div>`;
-      html += `${link("PRG_newchannel", "New channel", {}, " data-prompt='Enter channel name or leave blank to cancel:'")}<h3>Channels</h3>`;
-      for (const ch of chatChannels) if (ch.title) html += `${link("PRG_joinchannel", e(ch.title), { id: ch.id }, ch.password && !this.netadminMode ? " data-prompt='Access Denied. Enter password:'" : "")}<br>`;
-      return html;
-    }
-    const op = c.operator === this || this.netadminMode;
-    let html = `<h3>${e(c.title)}</h3><div class='statusDisplay' style='max-height:300px;overflow-y:auto'>${c.messages.map(e).join("<br>")}</div>`;
-    html += `${link("PRG_speak", "Say", {}, " data-prompt='Enter message or leave blank to cancel:'")} ${link("PRG_savelog", "Save log", {}, " data-prompt='Enter desired logfile name (.log) or leave blank to cancel:'")} ${link("PRG_leavechannel", "Leave")}`;
-    if (op) html += `<br>${link("PRG_renamechannel", "Rename", {}, " data-prompt='Enter new channel name or leave blank to cancel:'")} ${link("PRG_setpassword", "Password", {}, " data-prompt=\"Enter new password for this channel. Leave blank to cancel, enter 'nopassword' to remove password completely:\"")} ${link("PRG_deletechannel", "Delete", {}, " data-confirm='Delete this channel?'")}`;
-    html += `<h3>Users</h3>${c.clients.map((x) => e(x.username)).join("<br>")}`;
-    return html;
-  }
-  override act(user: Mob, action: string, params: Record<string, unknown>) {
-    const c = this.channel;
+  override async act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = await super.act(user, action, params);
+    if (parent !== undefined) return parent;
     switch (action) {
       case "PRG_speak": {
-        const text = clean(params.value, 500);
-        if (!text || !c) return true;
-        c.addMessage(text, this.username);
-        log(LogCategory.Say, `${user.ckey} (as ${this.username}) to NTNRC channel ${c.title}: ${text}`);
+        if (!this.channel) return true;
+        const message = rejectBadText(await prompts.text(user, "", "Enter message or leave blank to cancel: ", 512));
+        if (!message || !this.channel) return true;
+        this.channel.addMessage(message, this.username);
+        log(LogCategory.Pda, `CHAT: ${user.ckey ?? user.name}/(${user.name}) as ${this.username} to channel ${this.channel.title}: "${message}"`);
         return true;
       }
       case "PRG_joinchannel": {
-        const ch = [...chatChannels].find((x) => x.id === Number(params.id));
-        if (!ch) return true;
+        const C = ntnet.chatChannels.find((chan) => chan.id === Number(params.id)) ?? null;
+        if (!C) return true;
         if (this.netadminMode) {
-          // No join message, no password: an invisible admin
-          this.channel = ch;
+          // Bypasses normal leave/join and passwords. Technically makes the user invisible to others
+          this.channel = C;
           return true;
         }
-        if (ch.password && clean(params.value) !== ch.password) return true;
-        ch.addClient(this);
-        this.channel = ch;
+        if (C.password) {
+          const password = rejectBadText(await prompts.text(user, "", "Access Denied. Enter password:", 512));
+          if (C && password === C.password) {
+            C.addClient(this);
+            this.channel = C;
+          }
+          return true;
+        }
+        C.addClient(this);
+        this.channel = C;
         return true;
       }
       case "PRG_leavechannel":
-        c?.removeClient(this);
+        this.channel?.removeClient(this);
         this.channel = null;
         return true;
       case "PRG_newchannel": {
-        const title = clean(params.value);
-        if (!title) return true;
-        const ch = new Conversation();
-        ch.title = title;
-        ch.addClient(this);
-        ch.operator = this;
-        this.channel = ch;
+        const channelTitle = rejectBadText(await prompts.text(user, "", "Enter channel name or leave blank to cancel:", 512));
+        if (!channelTitle) return true;
+        const C = new Conversation();
+        C.addClient(this);
+        C.operator = this;
+        this.channel = C;
+        C.title = channelTitle;
         return true;
       }
       case "PRG_toggleadmin":
         if (this.netadminMode) {
-          this.netadminMode = false;
-          c?.removeClient(this);
-          this.channel = null;
+          this.netadminMode = 0;
+          if (this.channel) {
+            // We shouldn't be in the channel's user list, but just in case...
+            this.channel.removeClient(this);
+            this.channel = null;
+          }
           return true;
         }
         if (this.canRun(user, true, ACCESS.network)) {
-          c?.removeClient(this);
-          this.channel = null;
-          this.netadminMode = true;
+          if (this.channel) {
+            const response = await prompts.alert(user, "Really engage admin-mode? You will be disconnected from your current channel!", "NTNRC Admin mode", ["Yes", "No"]);
+            if (response !== "Yes") return true;
+            if (this.channel) {
+              this.channel.removeClient(this);
+              this.channel = null;
+            }
+          }
+          this.netadminMode = 1;
         }
         return true;
       case "PRG_changename": {
-        const n = clean(params.value);
-        if (!n) return true;
-        c?.addStatus(`${this.username} is now known as ${n}.`);
-        this.username = n;
+        const newname = sanitize((await prompts.text(user, "", "Enter new nickname or leave blank to cancel:", 512)) ?? "");
+        if (!newname) return true;
+        this.channel?.addStatusMessage(`${this.username} is now known as ${newname}.`);
+        this.username = newname;
         return true;
       }
       case "PRG_savelog": {
-        const n = clean(params.value);
-        if (!n || !c) return true;
-        const f = new DataFile();
-        f.filetype = "LOG";
-        f.filename = n;
-        f.storedData = `[b]Logfile dump from NTNRC channel ${escapeHtml(c.title)}[/b][br]${c.messages.map((m) => `${escapeHtml(m)}[br]`).join("")}[b]Logfile dump completed.[/b]`;
-        f.calculateSize();
-        const hdd = this.computer?.hardDrive();
-        if (!hdd) this.computer?.physicalAtom().visibleMessage(`${e(this.computer.name)} shows an "I/O Error - Hard drive connection error" warning.`);
-        else if (!hdd.storeFile(f)) this.computer?.physicalAtom().visibleMessage(`${e(this.computer.name)} shows an "I/O Error - Hard drive may be full. Please free some space and try again. Required space: ${f.size}GQ" warning.`);
+        if (!this.channel) return true;
+        const logname = strippedInput(await prompts.text(user, "", "Enter desired logfile name (.log) or leave blank to cancel:", 1024));
+        if (!logname || !this.channel) return true;
+        // An HTML-compliant file that can actually be viewed or printed
+        const logfile = new LogFile();
+        logfile.filename = logname;
+        logfile.storedData = `[b]Logfile dump from NTNRC channel ${this.channel.title}[/b][BR]`;
+        for (const logstring of this.channel.messages) logfile.storedData += `${logstring}[BR]`;
+        logfile.storedData += "[b]Logfile dump completed.[/b]";
+        logfile.calculateSize();
+        const computer = this.computer!;
+        const hardDrive = computer.hardDrive();
+        if (!hardDrive || !hardDrive.storeFile(logfile)) {
+          if (!hardDrive) computer.physicalAtom().visibleMessage(`${computer.theName(true)} shows an "I/O Error - Hard drive connection error" warning.`);
+          // In 99.9% of cases our drive is full
+          else computer.physicalAtom().visibleMessage(`${computer.theName(true)} shows an "I/O Error - Hard drive may be full. Please free some space and try again. Required space: ${logfile.size}GQ" warning.`);
+        }
         return true;
       }
       case "PRG_renamechannel": {
-        if (!c || (c.operator !== this && !this.netadminMode)) return true;
-        const n = clean(params.value);
-        if (!n) return true;
-        c.addStatus(`Channel renamed from ${c.title} to ${n} by operator.`);
-        c.title = n;
+        if (!this.operatorMode || !this.channel) return true;
+        const newname = rejectBadText(await prompts.text(user, "", "Enter new channel name or leave blank to cancel:", 512));
+        if (!newname || !this.channel) return true;
+        this.channel.addStatusMessage(`Channel renamed from ${this.channel.title} to ${newname} by operator.`);
+        this.channel.title = newname;
         return true;
       }
       case "PRG_deletechannel":
-        if (c && (c.operator === this || this.netadminMode)) {
-          c.destroy();
+        if (this.channel && (this.channel.operator === this || this.netadminMode)) {
+          this.channel.destroy();
           this.channel = null;
         }
         return true;
       case "PRG_setpassword": {
-        if (!c || (c.operator !== this && !this.netadminMode)) return true;
-        const p = clean(params.value);
-        if (!p) return true;
-        c.password = p === "nopassword" ? "" : p;
+        if (!this.channel || (this.channel.operator !== this && !this.netadminMode)) return true;
+        const newpassword = sanitize((await prompts.text(user, "", "Enter new password for this channel. Leave blank to cancel, enter 'nopassword' to remove password completely:", 512)) ?? "");
+        if (!this.channel || !newpassword || (this.channel.operator !== this && !this.netadminMode)) return true;
+        if (newpassword === "nopassword") this.channel.password = "";
+        else this.channel.password = newpassword;
         return true;
       }
     }
-    return false;
+    return undefined;
+  }
+  /** process_tick(): a running client is always idle; only a killed one compares its last message */
+  override processTick() {
+    super.processTick();
+    if (this.programState !== ProgramState.Killed) {
+      this.uiHeader = "ntnrc_idle.gif";
+      // Remember the last message, or null with none in the channel
+      if (this.channel) this.lastMessage = this.channel.messages.length ? (this.channel.messages[this.channel.messages.length - 2] ?? null) : null;
+      else this.lastMessage = null;
+      return 1;
+    }
+    if (this.channel && this.channel.messages.length) this.uiHeader = this.lastMessage === (this.channel.messages[this.channel.messages.length - 2] ?? null) ? "ntnrc_idle.gif" : "ntnrc_new.gif";
+    else this.uiHeader = "ntnrc_idle.gif";
+    return undefined;
+  }
+  override killProgram(forced = false) {
+    if (this.channel) {
+      this.channel.removeClient(this);
+      this.channel = null;
+    }
+    return super.killProgram(forced);
+  }
+  override uiData() {
+    const data = this.getHeaderData();
+    data.adminmode = this.netadminMode;
+    if (this.channel) {
+      data.title = this.channel.title;
+      data.messages = this.channel.messages.map((msg) => ({ msg }));
+      data.clients = this.channel.clients.map((cl) => ({ name: cl.username }));
+      this.operatorMode = this.channel.operator === this ? 1 : 0;
+      data.is_operator = this.operatorMode || this.netadminMode;
+    } else {
+      // Channel selection screen
+      data.all_channels = ntnet.chatChannels.filter((conv) => conv && conv.title).map((conv) => ({ chan: conv.title, id: conv.id }));
+    }
+    return data;
   }
 }
 
-// ---- AI integrity restorer ----
+// ---- airestorer.dm ----
+const enum AiCheck {
+  Ai = 0,
+  Slot = 1,
+  Card = 2,
+}
+type Aicard = Atom & { flush: boolean; AI: AI | null };
+/** /datum/computer_file/program/aidiag */
 export class AiDiag extends Program {
   static override path = "/datum/computer_file/program/aidiag";
   override filename = "aidiag";
@@ -615,93 +852,127 @@ export class AiDiag extends Program {
   override programIconState = "generic";
   override extendedDesc = "This program is capable of reconstructing damaged AI systems. Requires direct AI connection via intellicard slot.";
   override size = 12;
+  override requiresNtnet = false;
   override usageFlags = PROGRAM_CONSOLE;
   override transferAccess = ACCESS.heads;
+  override availableOnNtnet = true;
+  override tguiId = "ntos_ai_restorer";
+  override uiX = 600;
+  override uiY = 400;
   restoring = false;
-  slot() {
-    const s = this.computer?.aiSlot();
-    return s && s.checkFunctionality() ? s : null;
-  }
-  card() {
-    const s = this.slot();
-    return s?.enabled ? (s.storedCard as (typeof s.storedCard & { ai?: AI | null; flush?: boolean }) | null) : null;
-  }
-  ai(): AI | null {
-    return this.card()?.ai ?? null;
-  }
-  override processTick() {
-    if (!this.restoring) return;
-    const card = this.card();
-    const slot = this.slot();
-    const ai = this.ai();
-    if (!ai || !card) {
-      this.restoring = false;
-      if (slot) slot.locked = false;
-      return;
-    }
-    if (card.flush) {
-      slot!.locked = false;
-      this.restoring = false;
-      return;
-    }
-    slot!.locked = true;
-    ai.adjustOxyLoss(-1, false);
-    ai.adjustFireLoss(-1, false);
-    ai.adjustToxLoss(-1, false);
-    ai.adjustBruteLoss(-1);
-    if (ai.health >= 0 && ai.stat === Stat.Dead) {
-      ai.revive(false);
-      const p = [...world.players].find((x) => x.ckey === ai.ckey);
-      if (p && p.mob instanceof Observer) {
-        const ghost = p.mob;
-        p.setMob(ai);
-        ghost.qdel();
+
+  /** get_ai(): the slot, the card in it, or the AI on that card */
+  getAi(cardcheck: AiCheck.Slot): ReturnType<NonNullable<AiDiag["computer"]>["aiSlot"]>;
+  getAi(cardcheck: AiCheck.Card): Aicard | null;
+  getAi(cardcheck?: AiCheck.Ai): AI | null;
+  getAi(cardcheck: AiCheck = AiCheck.Ai): unknown {
+    const aiSlot = this.computer ? this.computer.aiSlot() : null;
+    if (this.computer && aiSlot && aiSlot.checkFunctionality()) {
+      if (cardcheck === AiCheck.Slot) return aiSlot;
+      if (aiSlot.enabled && aiSlot.storedCard) {
+        if (cardcheck === AiCheck.Card) return aiSlot.storedCard;
+        const card = aiSlot.storedCard as unknown as Aicard;
+        if (card.AI) return card.AI;
       }
     }
-    if (ai.health >= 100) {
-      slot!.locked = false;
+    return null;
+  }
+  override act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = super.act(user, action, params);
+    if (parent !== undefined) return parent;
+    const A = this.getAi();
+    if (!A) this.restoring = false;
+    switch (action) {
+      case "PRG_beginReconstruction":
+        if (A && A.health < 100) {
+          this.restoring = true;
+          notifyGhostCloning(A, "Your core files are being restored!", "sound/effects/genetics", this.computer);
+        }
+        return true;
+      case "PRG_eject": {
+        const aiSlot = this.computer!.aiSlot();
+        if (aiSlot && aiSlot.storedCard) {
+          aiSlot.tryEject(0, user);
+          return true;
+        }
+        return undefined;
+      }
+    }
+    return undefined;
+  }
+  override processTick() {
+    super.processTick();
+    // Checked here so the AI isn't looked for all the time
+    if (!this.restoring) return undefined;
+    const cardhold = this.getAi(AiCheck.Card);
+    const aiSlot = this.getAi(AiCheck.Slot);
+    const A = this.getAi();
+    if (!A || !cardhold) {
+      // The AI was removed: stop the restoration
+      this.restoring = false;
+      if (aiSlot) aiSlot.locked = false;
+      return undefined;
+    }
+    if (cardhold.flush) {
+      aiSlot!.locked = false;
+      this.restoring = false;
+      return undefined;
+    }
+    aiSlot!.locked = true;
+    A.adjustOxyLoss(-1, false);
+    A.adjustFireLoss(-1, false);
+    A.adjustToxLoss(-1, false);
+    A.adjustBruteLoss(-1, false);
+    A.updateHealth();
+    if (A.health >= 0 && A.stat === Stat.Dead) A.revive();
+    // Finished restoring
+    if (A.health >= 100) {
+      aiSlot!.locked = false;
       this.restoring = false;
     }
+    return true;
+  }
+  override uiData() {
+    const data = this.getHeaderData();
+    // The program already does the necessary checks
+    const AI = this.getAi();
+    const aicard = this.getAi(AiCheck.Card);
+    if (!aicard) {
+      data.nocard = true;
+      data.error = "Please insert an intelliCard.";
+    } else if (!AI) data.error = "No AI located";
+    else {
+      const cardhold = AI.loc as unknown as Aicard;
+      if (cardhold.flush) data.error = "Flush in progress";
+      else {
+        data.name = AI.name;
+        data.restoring = this.restoring;
+        data.laws = AI.laws.getLawList(true);
+        data.health = (AI.health + 100) / 2;
+        data.isDead = AI.stat === Stat.Dead;
+        data.ai_laws = AI.laws.getLawList(true);
+      }
+    }
+    return data;
   }
   override killProgram(forced = false) {
     this.restoring = false;
     return super.killProgram(forced);
   }
-  ui() {
-    const card = this.card();
-    if (!card) return "<span class='bad'>Please insert an intelliCard.</span>";
-    const ai = this.ai();
-    if (!ai) return "<span class='bad'>No AI located</span>";
-    if (card.flush) return "<span class='bad'>Flush in progress</span>";
-    const L = ai.laws;
-    let laws = "";
-    if (L.zeroth) laws += `<b>0:</b> ${e(L.zeroth)}<br>`;
-    let n = 1;
-    for (const l of [...L.inherent, ...L.supplied]) if (l) laws += `<b>${n++}:</b> ${e(l)}<br>`;
-    let html = `<div class='statusDisplay'><b>${e(ai.name)}</b><br><b>Integrity:</b> ${Math.round((ai.health + 100) / 2)}%<br>${ai.stat === Stat.Dead ? "<span class='bad'>AI non-functional</span>" : "<span class='good'>AI functional</span>"}</div><h3>Laws</h3>${laws}<br>`;
-    html += this.restoring ? "Reconstruction in progress..." : link("PRG_beginReconstruction", "Begin Reconstruction");
-    return `${html} ${link("PRG_eject", "Eject card")}`;
-  }
-  override act(user: Mob, action: string) {
-    const ai = this.ai();
-    if (!ai) this.restoring = false;
-    if (action === "PRG_beginReconstruction") {
-      if (ai && ai.health < 100) {
-        this.restoring = true;
-        const ghost = [...world.players].find((p) => p.ckey === ai.ckey && p.mob instanceof Observer);
-        ghost?.toChat("<span class='ghostalert'>Your core files are being restored! Return to your body if you want to be revived.</span>");
-      }
-      return true;
-    }
-    if (action === "PRG_eject") {
-      this.slot()?.tryEject(0, user);
-      return true;
-    }
-    return false;
-  }
 }
 
-// ---- ID card modification ----
+// ---- card.dm ----
+const enum JobChange {
+  Denied = 0,
+  Allowed = 1,
+  Cooldown = -2,
+}
+const enum ModMode {
+  Manifest = 0,
+  Modify = 1,
+  Manage = 2,
+}
+/** /datum/computer_file/program/card_mod */
 export class CardMod extends Program {
   static override path = "/datum/computer_file/program/card_mod";
   override filename = "cardmod";
@@ -709,224 +980,403 @@ export class CardMod extends Program {
   override programIconState = "id";
   override extendedDesc = "Program for programming employee ID cards to access parts of the station.";
   override transferAccess = ACCESS.heads;
+  override requiresNtnet = false;
   override size = 8;
-  /** 0 manifest, 1 modify, 2 manage job slots */
-  modMode = 1;
-  authenticated = false;
-  /** A department head rather than the HoP or captain */
-  minor = false;
-  regionAccess = new Set<number>();
-  subordinates = new Set<string>();
+  override tguiId = "ntos_card";
+  override uiX = 600;
+  override uiY = 700;
+  modMode: ModMode = ModMode.Modify;
+  isCentcom = 0;
+  showAssignments = 0;
+  minor = 0;
+  authenticated = 0;
+  regIds: number[] = [];
+  regionAccess: number[] | null = null;
+  headSubordinates: string[] | null = null;
+  /** Which department this computer has access to. 0 = all departments */
+  targetDept = 0;
+  changePositionCooldown = 30;
+  /** Jobs you cannot open new positions for */
+  blacklisted = ["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"];
+  /** The scaling factor of max total positions in relation to the people on board, in %: a limit of 6 at 20 players */
+  maxRelativePositions = 30;
+  /** Opened positions per job, so they can be closed again at once */
   openedPositions = new Map<string, number>();
-  lastSlotChange = 0;
+
+  constructor(comp: ConstructorParameters<typeof Program>[0] = null) {
+    super(comp);
+    // addtimer(SetConfigCooldown, 0)
+    setTimeout(() => this.setConfigCooldown(), 0);
+  }
+  setConfigCooldown() {
+    this.changePositionCooldown = settings.game.idConsoleJobslotDelay;
+  }
   override eventIdRemoved(_background: boolean, slot: number) {
-    if (!slot || slot === 2) this.logout();
-  }
-  logout() {
-    this.authenticated = this.minor = false;
-    this.regionAccess.clear();
-    this.subordinates.clear();
-  }
-  target(): IdCard | null {
-    const c = this.computer?.cardSlot()?.storedCard;
-    return c instanceof IdCard ? c : null;
-  }
-  auth(): IdCard | null {
-    const c = this.computer?.cardSlot()?.storedCard2;
-    return c instanceof IdCard ? c : null;
-  }
-  authorized() {
-    if (this.authenticated) return true;
-    const card = this.auth();
-    if (!card) return false;
-    this.regionAccess.clear();
-    this.subordinates.clear();
-    if (card.access.includes(ACCESS.change_ids)) {
-      this.minor = false;
-      this.authenticated = true;
-      return true;
+    // No slot means both are removed
+    if (!slot || slot === 2) {
+      this.minor = 0;
+      this.authenticated = 0;
+      this.headSubordinates = null;
+      this.regionAccess = null;
     }
-    const addSubs = (head: string) => {
-      for (const j of jobList()) if (j.departmentHead.includes(head)) this.subordinates.add(j.title);
-    };
-    if (card.access.includes(ACCESS.hop)) {
-      this.regionAccess.add(1).add(6);
-      addSubs("Head of Personnel");
-    }
-    for (const [acc, head, region] of HEAD_REGIONS) {
-      if (card.access.includes(ACCESS[acc])) {
-        this.regionAccess.add(region);
-        addSubs(head);
+  }
+  jobBlacklisted(jobtitle: string) {
+    return this.blacklisted.includes(jobtitle);
+  }
+  canOpenJob(job: Job | undefined): JobChange {
+    if (job && !this.jobBlacklisted(job.title)) {
+      if (job.totalPositions <= playerCount() * (this.maxRelativePositions / 100)) {
+        const delta = world.time / 10 - jobSlotClock.last;
+        if (this.changePositionCooldown < delta || (this.openedPositions.get(job.title) ?? 0) < 0) return JobChange.Allowed;
+        return JobChange.Cooldown;
       }
+      return JobChange.Denied;
     }
-    if (!this.regionAccess.size) return false;
-    this.minor = true;
-    this.authenticated = true;
-    return true;
+    return JobChange.Denied;
   }
-  editable() {
-    if (!this.minor) return new Set(allRegionAccess());
-    const s = new Set<number>();
-    for (const r of this.regionAccess) for (const a of regions()[r - 1]?.access ?? []) s.add(a);
-    return s;
-  }
-  canOpen(j: Job) {
-    if (BLACKLISTED.has(j.title)) return "denied";
-    const crew = [...world.players].filter((p) => p.mob && !p.inLobby).length;
-    if (j.totalPositions > crew * 0.3) return "denied";
-    if (Date.now() - this.lastSlotChange < 30_000 && (this.openedPositions.get(j.title) ?? 0) >= 0) return "cooldown";
-    return "ok";
-  }
-  canClose(j: Job) {
-    if (BLACKLISTED.has(j.title) || j.totalPositions <= j.currentPositions) return "denied";
-    if ((this.openedPositions.get(j.title) ?? 0) > 0) return "ok";
-    if (Date.now() - this.lastSlotChange < 30_000) return "cooldown";
-    return "ok";
-  }
-  ui() {
-    const slot = this.computer?.cardSlot();
-    const printer = this.computer?.printer();
-    if (!slot && this.modMode === 1) this.modMode = 0;
-    const authed = this.authorized();
-    let html = `${link("PRG_switchm", "Access Modification", { target: "mod" })} ${link("PRG_switchm", "Crew Manifest", { target: "manifest" })} ${link("PRG_switchm", "Job Management", { target: "manage" })}${printer ? ` ${link("PRG_print", "Print")}` : ""}<hr>`;
-    if (this.modMode === 0) {
-      html += "<h3>Crew Manifest</h3>";
-      for (const t of sortRecord(dataCore.general, "name")) html += `${t.fields.name} - ${t.fields.rank}<br>`;
-      return html;
-    }
-    if (this.modMode === 2) {
-      html += "<h3>Job Management</h3><table>";
-      for (const j of jobList()) {
-        if (j.silicon || BLACKLISTED.has(j.title)) continue;
-        const canAct = authed && !this.minor;
-        const o = this.canOpen(j), c = this.canClose(j);
-        html += `<tr><td>${e(j.title)}</td><td>${j.currentPositions}/${j.totalPositions}</td><td>${canAct && o === "ok" ? link("PRG_open_job", "Open Position", { target: j.title }) : o === "cooldown" ? "Cooldown" : "Denied"}</td><td>${canAct && c === "ok" ? link("PRG_close_job", "Close Position", { target: j.title }) : c === "cooldown" ? "Cooldown" : "Denied"}</td></tr>`;
+  canCloseJob(job: Job | undefined): JobChange {
+    if (job && !this.jobBlacklisted(job.title)) {
+      if (job.totalPositions > job.currentPositions) {
+        const delta = world.time / 10 - jobSlotClock.last;
+        if (this.changePositionCooldown < delta || (this.openedPositions.get(job.title) ?? 0) > 0) return JobChange.Allowed;
+        return JobChange.Cooldown;
       }
-      return `${html}</table>`;
+      return JobChange.Denied;
     }
-    const t = this.target();
-    const a = this.auth();
-    html += `<div class='statusDisplay'><b>Authorization:</b> ${link("PRG_eject", a ? e(a.name) : "-----", { target: "auth" })}<br><b>Target:</b> ${link("PRG_eject", t ? e(t.name) : "-----", { target: "id" })}</div>`;
-    if (!authed || !t) return html;
-    html += `<div class='statusDisplay'><b>Registered name:</b> ${link("PRG_edit", e(t.registeredName ?? "-----"), { name: 1 }, " data-prompt='Enter name.'")}<br><b>Assignment:</b> ${e(t.assignment ?? "Unassigned")}`;
-    if (this.subordinates.has(t.assignment ?? "") || t.assignment === "Assistant" || !this.minor) html += ` ${link("PRG_terminate", "Terminate", {}, " data-confirm='Terminate this employee?'")}`;
-    html += "</div>";
-    if (!this.minor) {
-      html += "<h3>Assign a job</h3>";
-      html += jobList().filter((j) => !j.silicon).map((j) => link("PRG_assign", e(j.title), { assign_target: j.title })).join(" ") + ` ${link("PRG_assign", "Custom", { assign_target: "Custom" }, " data-prompt='Enter a custom job assignment.'")}`;
-    }
-    const ed = this.editable();
-    regions().forEach((r, i) => {
-      if (this.minor && !this.regionAccess.has(i + 1)) return;
-      html += `<h3>${e(r.name)}</h3>`;
-      html += r.access.filter((x) => ed.has(x)).map((x) => link("PRG_access", t.access.includes(x) ? `<b>${e(ACCESS_NAMES[x] ?? `Access ${x}`)}</b>` : e(ACCESS_NAMES[x] ?? `Access ${x}`), { access_target: x, allowed: t.access.includes(x) ? 1 : 0 })).join(" ");
-    });
-    return html;
+    return JobChange.Denied;
   }
-  override act(user: Mob, action: string, params: Record<string, unknown>) {
-    const slot = this.computer?.cardSlot();
-    if (!slot) return false;
-    const t = this.target();
+  formatJobs(jobs: readonly string[]) {
+    const idCard = this.computer!.cardSlot()!.storedCard;
+    return jobs.map((job) => ({ display_name: job.replaceAll("&nbsp", " "), target_rank: idCard && idCard.assignment ? idCard.assignment : "Unassigned", job }));
+  }
+  override async act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = await super.act(user, action, params);
+    if (parent !== undefined) return parent;
+    let cardSlot: CardSlot | null = null;
+    let printer: Printer | null = null;
+    const computer = this.computer;
+    if (computer) {
+      cardSlot = computer.cardSlot();
+      printer = computer.printer();
+      if (!cardSlot) return undefined;
+    }
+    let userIdCard: IdCard | null = null;
+    const idCard = cardSlot!.storedCard;
+    const authCard = cardSlot!.storedCard2;
+    if (authCard) userIdCard = authCard;
+    else if (user instanceof Human) userIdCard = user.getIdcard(true);
+
     switch (action) {
       case "PRG_switchm":
-        this.modMode = params.target === "manifest" ? 0 : params.target === "manage" ? 2 : 1;
-        return true;
-      case "PRG_eject": {
-        const which = params.target === "auth" ? 2 : 1;
-        const card = which === 2 ? slot.storedCard2 : slot.storedCard;
-        if (card) {
-          // manifest_modify(): ejecting either card files the target card's assignment
-          if (t) dataCore.manifestModify(t.registeredName ?? "", t.assignment ?? "");
-          if (which === 2) this.logout();
-          if (card instanceof IdCard) card.updateLabel();
-          slot.tryEject(which, user);
-        } else {
-          const held = (user as Mob & { getActiveHeld?(): unknown }).getActiveHeld?.();
-          if (held instanceof IdCard && user.transferItemTo(held, slot)) {
-            if (which === 2) slot.storedCard2 = held;
-            else slot.storedCard = held;
+        if (params.target === "mod") this.modMode = ModMode.Modify;
+        else if (params.target === "manifest") this.modMode = ModMode.Manifest;
+        else if (params.target === "manage") this.modMode = ModMode.Manage;
+        break;
+      case "PRG_togglea":
+        this.showAssignments = this.showAssignments ? 0 : 1;
+        break;
+      case "PRG_print":
+        // Never offered without a printer
+        if (computer && printer) {
+          if (this.modMode) {
+            if (this.authorized()) {
+              let contents = `<h4>Access Report</h4>
+									<u>Prepared By:</u> ${userIdCard && userIdCard.registeredName ? userIdCard.registeredName : "Unknown"}<br>
+									<u>For:</u> ${idCard!.registeredName ? idCard!.registeredName : "Unregistered"}<br>
+									<hr>
+									<u>Assignment:</u> ${idCard!.assignment}<br>
+									<u>Access:</u><br>
+								`;
+              const knownAccessRights = allStationAccess();
+              for (const A of idCard!.access) if (knownAccessRights.includes(A)) contents += `  ${ACCESS_NAMES[A] ?? ""}`;
+              if (!printer.printText(contents, "access report")) {
+                user.toChat("<span class='notice'>Hardware error: Printer was unable to print the file. It may be out of paper.</span>");
+                return undefined;
+              }
+              computer.physicalAtom().visibleMessage(`<span class='notice'>${computer.theName(true)} prints out paper.</span>`);
+            }
+          } else {
+            const contents = `<h4>Crew Manifest</h4>
+									<br>
+									${dataCore.getManifest(false)}
+									`;
+            if (!printer.printText(contents, `crew manifest (${stationTimeTimestamp(world.time)})`)) {
+              user.toChat("<span class='notice'>Hardware error: Printer was unable to print the file. It may be out of paper.</span>");
+              return undefined;
+            }
+            computer.physicalAtom().visibleMessage(`<span class='notice'>${computer.theName(true)} prints out paper.</span>`);
           }
         }
-        return true;
-      }
-      case "PRG_print": {
-        const printer = this.computer?.printer();
-        if (!printer) return true;
-        let ok: boolean;
-        if (this.modMode && t && this.authorized()) {
-          const by = this.auth()?.registeredName ?? (user instanceof Human ? user.getIdCard()?.registeredName : null) ?? "Unknown";
-          ok = printer.printText(`<h4>Access Report</h4><u>Prepared By:</u> ${e(by)}<br><u>For:</u> ${e(t.registeredName ?? "Unregistered")}<br><hr><u>Assignment:</u> ${e(t.assignment ?? "")}<br><u>Access:</u><br>${t.access.map((x) => `  ${e(ACCESS_NAMES[x] ?? "")}`).join("")}`, "access report");
-        } else ok = printer.printText(`<h4>Crew Manifest</h4><br>${dataCore.getManifest(false)}`, `crew manifest (${stationTime(world.time)})`);
-        if (!ok) user.toChat("<span class='notice'>Hardware error: Printer was unable to print the file. It may be out of paper.</span>");
-        else this.computer?.physicalAtom().visibleMessage(`<span class='notice'>${e(this.computer.name)} prints out paper.</span>`);
-        return true;
-      }
+        break;
+      case "PRG_eject":
+        if (computer && cardSlot) {
+          switch (params.target) {
+            case "id":
+              if (idCard) {
+                dataCore.manifestModify(idCard.registeredName ?? "", idCard.assignment ?? "");
+                cardSlot.tryEject(1, user);
+              } else {
+                const I = user.getActiveHeld();
+                if (I instanceof IdCard) {
+                  if (!user.transferItemTo(I, computer)) return undefined;
+                  cardSlot.storedCard = I;
+                }
+              }
+              break;
+            case "auth":
+              if (authCard) {
+                if (idCard) dataCore.manifestModify(idCard.registeredName ?? "", idCard.assignment ?? "");
+                this.headSubordinates = null;
+                this.regionAccess = null;
+                this.authenticated = 0;
+                this.minor = 0;
+                cardSlot.tryEject(2, user);
+              } else {
+                const I = user.getActiveHeld();
+                if (I instanceof IdCard) {
+                  if (!user.transferItemTo(I, computer)) return undefined;
+                  cardSlot.storedCard2 = I;
+                }
+              }
+              break;
+          }
+        }
+        break;
       case "PRG_terminate":
-        if (!t || !this.authorized()) return true;
-        if (!this.minor || this.subordinates.has(t.assignment ?? "") || t.assignment === "Assistant") {
-          t.assignment = "Unassigned";
-          const all = new Set(allRegionAccess());
-          t.access = t.access.filter((x) => !all.has(x));
-          t.updateLabel();
+        // No authorisation is asked for
+        if (computer && (this.headSubordinates?.includes(idCard!.assignment ?? "") || idCard!.assignment === "Assistant")) {
+          idCard!.assignment = "Unassigned";
+          this.removeNtAccess(idCard!);
+          idCard!.updateLabel();
         }
-        return true;
-      case "PRG_edit": {
-        if (!t || !this.authorized()) return true;
-        const n = String(params.value ?? "").replace(/[^A-Za-z0-9 .'\-]/g, "").trim().slice(0, 42);
-        if (n) {
-          t.registeredName = n;
-          t.updateLabel();
-        } else this.computer?.physicalAtom().visibleMessage(`<span class='notice'>${e(this.computer.name)} buzzes rudely.</span>`);
-        return true;
-      }
-      case "PRG_assign": {
-        if (!t || !this.authorized() || this.minor) return true;
-        const title = String(params.assign_target ?? "");
-        if (title === "Custom") {
-          const custom = clean(params.value, 45);
-          if (custom) t.assignment = custom;
-          t.updateLabel();
-          return true;
+        break;
+      case "PRG_edit":
+        if (computer && this.authorized()) {
+          if (params.name) {
+            const tempName = rejectBadName(await prompts.text(user, "Name", "Enter name.", 1024, idCard!.registeredName ?? ""));
+            if (tempName) {
+              idCard!.registeredName = tempName;
+              idCard!.updateLabel();
+            } else computer.physicalAtom().visibleMessage(`<span class='notice'>${computer.name} buzzes rudely.</span>`);
+          }
         }
-        const job = JOBS.get(title);
-        if (!job) return user.toChat(`<span class='warning'>No log exists for this job: ${e(title)}</span>`), true;
-        const all = new Set(allRegionAccess());
-        t.access = [...new Set([...t.access.filter((x) => !all.has(x)), ...(job.access.length ? job.access : job.minimalAccess)])];
-        t.assignment = title;
-        t.updateLabel();
-        log(LogCategory.Game, `${user.ckey} assigned ${t.registeredName}'s ID to ${title} with a modular computer`);
-        return true;
+        break;
+      case "PRG_assign":
+        if (computer && this.authorized() && idCard) {
+          const t1 = String(params.assign_target ?? "");
+          if (t1 === "Custom") {
+            // Custom jobs work as an impromptu alt title, mainly for sechuds
+            const tempT = rejectBadText(await prompts.text(user, "Assignment", "Enter a custom job assignment.", 1024, idCard.assignment ?? ""), 45);
+            if (tempT) idCard.assignment = tempT;
+          } else {
+            let access: number[] = [];
+            if (this.isCentcom) access = centcomAccess(t1) ?? [];
+            else {
+              const jobdatum = jobList().find((J) => ckey(J.title) === ckey(t1));
+              if (!jobdatum) {
+                user.toChat(`<span class='warning'>No log exists for this job: ${t1}</span>`);
+                return undefined;
+              }
+              access = jobdatum.getAccess();
+            }
+            this.removeNtAccess(idCard);
+            this.applyAccess(idCard, access);
+            idCard.assignment = t1;
+            idCard.updateLabel();
+          }
+        }
+        break;
+      case "PRG_access":
+        // "0" is still a truthy string, so a denied access goes through as well
+        if (params.allowed !== undefined && params.allowed !== null && params.allowed !== "" && computer && this.authorized()) {
+          const accessType = Number(params.access_target);
+          const accessAllowed = Number(params.allowed);
+          if ((this.isCentcom ? allCentcomAccess() : allStationAccess()).includes(accessType)) {
+            idCard!.access = idCard!.access.filter((a) => a !== accessType);
+            if (!accessAllowed) idCard!.access.push(accessType);
+          }
+        }
+        break;
+      case "PRG_open_job": {
+        const editJobTarget = String(params.target);
+        const j = JOBS.get(editJobTarget);
+        if (!j) return false;
+        if (this.canOpenJob(j) !== JobChange.Allowed) return false;
+        if ((this.openedPositions.get(editJobTarget) ?? 0) >= 0) jobSlotClock.last = world.time / 10;
+        j.totalPositions++;
+        this.openedPositions.set(editJobTarget, (this.openedPositions.get(editJobTarget) ?? 0) + 1);
+        break;
       }
-      case "PRG_access": {
-        if (!t || !this.authorized()) return true;
-        const x = Number(params.access_target);
-        if (!this.editable().has(x)) return true;
-        t.access = t.access.filter((y) => y !== x);
-        if (!Number(params.allowed)) t.access.push(x);
-        return true;
-      }
-      case "PRG_open_job":
       case "PRG_close_job": {
-        if (!this.authorized() || this.minor) return true;
-        const j = JOBS.get(String(params.target));
-        if (!j) return true;
-        const opened = this.openedPositions.get(j.title) ?? 0;
-        if (action === "PRG_open_job") {
-          if (this.canOpen(j) !== "ok") return true;
-          if (opened >= 0) this.lastSlotChange = Date.now();
-          j.totalPositions++;
-          this.openedPositions.set(j.title, opened + 1);
-        } else {
-          if (this.canClose(j) !== "ok") return true;
-          if (opened <= 0) this.lastSlotChange = Date.now();
-          j.totalPositions--;
-          this.openedPositions.set(j.title, opened - 1);
-        }
-        return true;
+        const editJobTarget = String(params.target);
+        const j = JOBS.get(editJobTarget);
+        if (!j) return false;
+        if (this.canCloseJob(j) !== JobChange.Allowed) return false;
+        // Instant closing without the cooldown, for a position opened before
+        if ((this.openedPositions.get(editJobTarget) ?? 0) <= 0) jobSlotClock.last = world.time / 10;
+        j.totalPositions--;
+        this.openedPositions.set(editJobTarget, (this.openedPositions.get(editJobTarget) ?? 0) - 1);
+        break;
+      }
+      case "PRG_regsel": {
+        const regsel = Number(params.region);
+        if (this.regIds.includes(regsel)) this.regIds = this.regIds.filter((r) => r !== regsel);
+        else this.regIds.push(regsel);
+        break;
       }
     }
-    return false;
+    return true;
+  }
+  removeNtAccess(idCard: IdCard) {
+    const strip = new Set([...allStationAccess(), ...allCentcomAccess()]);
+    idCard.access = idCard.access.filter((a) => !strip.has(a));
+  }
+  applyAccess(idCard: IdCard, accesses: number[]) {
+    for (const a of accesses) if (!idCard.access.includes(a)) idCard.access.push(a);
+  }
+  override uiData() {
+    const data = this.getHeaderData();
+    let cardSlot: CardSlot | null = null;
+    let printer: Printer | null = null;
+    if (this.computer) {
+      cardSlot = this.computer.cardSlot();
+      printer = this.computer.printer();
+    }
+    data.mmode = this.modMode;
+    let authed: number | null | undefined = 0;
+    if (this.computer && cardSlot) {
+      const authCard = cardSlot.storedCard2;
+      data.auth_name = authCard ? stripHtmlSimple(authCard.name) : "-----";
+      authed = this.authorized();
+    }
+    if (this.modMode === ModMode.Manage) {
+      const pos: Record<string, unknown>[] = [];
+      for (const job of jobList()) {
+        if (this.blacklisted.includes(job.title)) continue;
+        const statusOpen = this.buildManage(job, true);
+        const statusClose = this.buildManage(job, false);
+        pos.push({ title: job.title, current: job.currentPositions, total: job.totalPositions, status_open: authed && !this.minor ? statusOpen.enable : 0, status_close: authed && !this.minor ? statusClose.enable : 0, desc_open: statusOpen.desc, desc_close: statusClose.desc });
+      }
+      data.slots = pos;
+    }
+    data.station_name = stationName();
+    if (!this.modMode) data.manifest = sortRecord(dataCore.general, "name").map((t) => ({ name: t.fields.name, rank: t.fields.rank }));
+    data.assignments = this.showAssignments;
+    if (this.computer) {
+      data.have_id_slot = !!cardSlot;
+      data.have_printer = !!printer;
+      // We can't modify IDs when there is no card reader
+      if (!cardSlot && this.modMode === ModMode.Modify) this.modMode = ModMode.Manifest;
+    } else {
+      data.have_id_slot = 0;
+      data.have_printer = 0;
+    }
+    data.centcom_access = this.isCentcom;
+    data.authenticated = authed;
+    if (this.modMode === ModMode.Modify && this.computer) {
+      if (cardSlot) {
+        const idCard = cardSlot.storedCard;
+        data.has_id = !!idCard;
+        data.id_rank = idCard && idCard.assignment ? escapeHtml(idCard.assignment) : "Unassigned";
+        data.id_owner = idCard && idCard.registeredName ? escapeHtml(idCard.registeredName) : "-----";
+        data.id_name = idCard ? stripHtmlSimple(idCard.name) : "-----";
+        if (this.showAssignments) {
+          data.engineering_jobs = this.formatJobs(ENGINEERING_POSITIONS);
+          data.medical_jobs = this.formatJobs(MEDICAL_POSITIONS);
+          data.science_jobs = this.formatJobs(SCIENCE_POSITIONS);
+          data.security_jobs = this.formatJobs(SECURITY_POSITIONS);
+          data.cargo_jobs = this.formatJobs(SUPPLY_POSITIONS);
+          data.civilian_jobs = this.formatJobs(CIVILIAN_POSITIONS);
+          data.centcom_jobs = this.formatJobs(ALL_CENTCOM_JOBS);
+        }
+      }
+      // The card slot is read here without a check
+      const idCard = cardSlot!.storedCard;
+      if (idCard) {
+        if (this.isCentcom) data.all_centcom_access = allCentcomAccess().map((access) => ({ desc: centcomAccessDesc(access).replaceAll("&nbsp", " "), ref: access, allowed: idCard.access.includes(access) ? 1 : 0 }));
+        else {
+          const regions: Record<string, unknown>[] = [];
+          for (let i = 1; i <= 7; i++) {
+            if ((this.minor || this.targetDept) && !this.regionAccess?.includes(i)) continue;
+            const accesses: Record<string, unknown>[] = [];
+            if (this.regIds.includes(i)) {
+              for (const access of regionAccesses(i)) if (ACCESS_NAMES[access]) accesses.push({ desc: ACCESS_NAMES[access].replaceAll("&nbsp", " "), ref: access, allowed: idCard.access.includes(access) ? 1 : 0 });
+            }
+            regions.push({ name: regionAccessesName(i), regid: i, selected: this.regIds.includes(i) ? 1 : null, accesses });
+          }
+          data.regions = regions;
+        }
+      }
+    }
+    data.minor = this.targetDept || this.minor ? 1 : 0;
+    return data;
+  }
+  buildManage(job: Job, open = false) {
+    let out = "Denied";
+    const canChange = open ? this.canOpenJob(job) : this.canCloseJob(job);
+    let enable = 0;
+    if (canChange === JobChange.Allowed) {
+      out = open ? "Open Position" : "Close Position";
+      enable = 1;
+    } else if (canChange === JobChange.Cooldown) {
+      const timeToWait = Math.round(this.changePositionCooldown - (world.time / 10 - jobSlotClock.last));
+      const mins = Math.floor(timeToWait / 60);
+      const seconds = timeToWait - 60 * mins;
+      out = `Cooldown ongoing: ${mins}:${seconds < 10 ? `0${seconds}` : `${seconds}`}`;
+    } else out = "Denied";
+    return { enable, desc: out };
+  }
+  /** authorized(): null once it fails, as it falls off the end */
+  authorized(): number | null {
+    if (!this.authenticated && this.computer) {
+      const cardSlot = this.computer.cardSlot();
+      const authCard = cardSlot?.storedCard2;
+      if (authCard) {
+        this.regionAccess = [];
+        if (authCard.getAccess().includes(ACCESS.change_ids)) {
+          this.minor = 0;
+          this.authenticated = 1;
+          return 1;
+        }
+        const add = (r: number) => {
+          if (!this.regionAccess!.includes(r)) this.regionAccess!.push(r);
+        };
+        if (authCard.access.includes(ACCESS.hop) && (this.targetDept === 1 || !this.targetDept)) {
+          add(1);
+          add(6);
+          this.getSubordinates("Head of Personnel");
+        }
+        if (authCard.access.includes(ACCESS.hos) && (this.targetDept === 2 || !this.targetDept)) {
+          add(2);
+          this.getSubordinates("Head of Security");
+        }
+        if (authCard.access.includes(ACCESS.cmo) && (this.targetDept === 3 || !this.targetDept)) {
+          add(3);
+          this.getSubordinates("Chief Medical Officer");
+        }
+        if (authCard.access.includes(ACCESS.rd) && (this.targetDept === 4 || !this.targetDept)) {
+          add(4);
+          this.getSubordinates("Research Director");
+        }
+        if (authCard.access.includes(ACCESS.ce) && (this.targetDept === 5 || !this.targetDept)) {
+          add(5);
+          this.getSubordinates("Chief Engineer");
+        }
+        if (this.regionAccess.length) {
+          this.minor = 1;
+          this.authenticated = 1;
+          return 1;
+        }
+      }
+      return null;
+    }
+    return this.authenticated;
+  }
+  /** get_subordinates(): starts the list over, so only the last head's staff stay on it */
+  getSubordinates(rank: string) {
+    this.headSubordinates = [];
+    for (const job of jobList()) if (job.departmentHead.includes(rank)) this.headSubordinates.push(job.title);
   }
 }
 
-for (const p of [PowerMonitorProgram, AlarmMonitor, SupermatterMonitor, NtnetMonitor, NtTransfer, ChatClient, AiDiag, CardMod]) registerProgram(p);
+for (const P of [PowerMonitorProgram, AlarmMonitor, SupermatterMonitor, NtnetMonitor, NtTransfer, ChatClient, AiDiag, CardMod]) registerProgram(P);

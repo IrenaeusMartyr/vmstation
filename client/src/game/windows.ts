@@ -27,7 +27,11 @@ const TGUI_KINDS = new Set([
   "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "chemheater", "chemsynthesizer", "smoke_machine", "acclimator", "synthesizer", "personal_crafting", "crewmonitor", "nuke", "operating",
   "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
   "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page", "pandemic", "eightball",
+  "ntos_main", "ntos_configuration", "ntos_net_downloader", "ntos_file_manager", "ntos_net_chat", "ntos_net_transfer", "ntos_net_monitor", "ntos_station_alert",
+  "ntos_power_monitor", "ntos_supermatter_monitor", "ntos_ai_restorer", "ntos_card", "ntos_revelation", "ntos_net_dos", "synd_contract", "ntnet_relay", "computer_fabricator",
 ]);
+/** Interfaces in the syndicate style */
+const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "ntos_revelation", "ntos_net_dos"]);
 export function themeFor(kind: string) {
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";
 }
@@ -61,6 +65,13 @@ class WindowManager {
   open(pkt: UIWindowPacket) {
     const existing = this.wins.get(pkt.id);
     if (existing) {
+      // A different interface in the same window (a computer running another program) takes its own theme and size
+      if (existing.pkt.kind !== pkt.kind) {
+        existing.el.className = `win ${themeFor(pkt.kind)}${SYNDICATE_KINDS.has(pkt.kind) ? " syndicate" : ""}`;
+        if (pkt.width) existing.el.style.width = `${Math.min(pkt.width, this.root.clientWidth - 20)}px`;
+        if (pkt.height) existing.el.style.height = `${Math.min(pkt.height, this.root.clientHeight - 20)}px`;
+        existing.state = {};
+      }
       existing.pkt = pkt;
       existing.el.querySelector(".t")!.textContent = pkt.title;
       this.render(existing);
@@ -75,7 +86,7 @@ class WindowManager {
     const left = Math.max(0, (this.root.clientWidth - w) / 2 + (this.cascade % 6) * 24 - 60);
     const top = Math.max(0, (this.root.clientHeight - hh) / 2 + (this.cascade % 6) * 24 - 60);
     this.cascade++;
-    const el = h("div", { class: `win ${themeFor(pkt.kind)}${pkt.kind === "uplink" ? " syndicate" : ""}`, style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
+    const el = h("div", { class: `win ${themeFor(pkt.kind)}${SYNDICATE_KINDS.has(pkt.kind) ? " syndicate" : ""}`, style: { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hh}px` } }, title, body, resize);
     const win: Win = { pkt, el, body, state: {} };
     el.addEventListener("mousedown", () => this.focus(win));
     drag(title, el, false);

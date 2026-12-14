@@ -32,6 +32,8 @@ interface Open {
   id: string;
   host: (Atom & UIHost) | null;
   lastJson: string;
+  /** The window component it was opened as: a host that changes its kind (a computer switching programs) reopens */
+  kind?: string;
 }
 
 const openByPlayer = new WeakMap<Player, Map<string, Open>>();
@@ -93,7 +95,7 @@ export function openUI(user: Mob, host: Atom & UIHost) {
     map = new Map();
     openByPlayer.set(p, map);
   }
-  map.set(id, { id, host, lastJson: json });
+  map.set(id, { id, host, lastJson: json, kind: host.uiKind });
   playersWithUI.add(p);
   const readOnly = (host.uiState !== UIState.Observer && isUIObserver(user)) || undefined;
   p.openWindow({ id, kind: host.uiKind, title: host.uiTitle?.(user) ?? host.name, width: host.uiSize?.[0], height: host.uiSize?.[1], data, readOnly });
@@ -106,6 +108,10 @@ export function updateUIs(host: Atom & UIHost) {
   for (const p of playersWithUI) {
     const o = openByPlayer.get(p)?.get(id);
     if (!o || !p.mob) continue;
+    if (o.kind !== host.uiKind) {
+      openUI(p.mob, host);
+      continue;
+    }
     let data: unknown;
     try {
       data = host.uiData(p.mob);
@@ -178,6 +184,10 @@ class UISubsystem extends Subsystem {
         if (!p.mob || !canUseUI(p.mob, o.host)) {
           map.delete(o.id);
           p.closeWindow(o.id);
+          continue;
+        }
+        if (o.kind !== undefined && o.kind !== o.host.uiKind) {
+          openUI(p.mob, o.host);
           continue;
         }
         if (o.host.uiAutoUpdate?.(p.mob) === false) continue;

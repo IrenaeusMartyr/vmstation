@@ -1,177 +1,333 @@
 // The computer vendor, from modules/modular_computers/laptop_vendor.dm: pick a laptop or a tablet, choose its
 // processor, battery, drive, network card, recharger, printer and card slot, feed it cash, and it fabricates the
-// configured device.
+// configured device. Its window is the computer_fabricator interface.
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { NODROP, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { initial } from "../../engine/typetree";
 import { Machinery, BROKEN, NOPOWER, MAINT } from "../machinery/machinery";
-import { updateUIs, type UIHost } from "../ui";
-import type { ModularComputer } from "./computer";
-import type { Hardware } from "./hardware";
+import { openUI, type UIHost } from "../ui";
+import type { SpaceCash } from "../items/cash";
+import type { Laptop, Tablet } from "./computer";
+import type { BatteryModule, Hardware } from "./hardware";
+import { MC } from "./hardware";
 
-type Loadout = { cpu: number; battery: number; disk: number; netcard: number; tesla: number; print: number; card: number };
+const enum VendState {
+  SelectType = 0,
+  SelectLoadout = 1,
+  Payment = 2,
+  Thankyou = 3,
+}
+const enum DevType {
+  None = 0,
+  Laptop = 1,
+  Tablet = 2,
+}
 
-/** What each option costs and installs, for the laptop (1) and the tablet (2) */
-const LAPTOP = {
-  base: 99,
-  cpu: [null, ["/obj/item/computer_hardware/processor_unit/small", 0], ["/obj/item/computer_hardware/processor_unit", 299]],
-  battery: [null, ["/obj/item/stock_parts/cell/computer", 0], ["/obj/item/stock_parts/cell/computer/advanced", 199], ["/obj/item/stock_parts/cell/computer/super", 499]],
-  disk: [null, ["/obj/item/computer_hardware/hard_drive", 0], ["/obj/item/computer_hardware/hard_drive/advanced", 99], ["/obj/item/computer_hardware/hard_drive/super", 299]],
-  netcard: [null, ["/obj/item/computer_hardware/network_card", 99], ["/obj/item/computer_hardware/network_card/advanced", 299]],
-  tesla: [null, ["/obj/item/computer_hardware/recharger/APC", 399]],
-  print: [null, ["/obj/item/computer_hardware/printer/mini", 99]],
-  card: [null, ["/obj/item/computer_hardware/card_slot", 199]],
-} as const;
-const TABLET = {
-  base: 199,
-  // the tablet always gets the small processor
-  cpu: [null, null, null],
-  battery: [null, ["/obj/item/stock_parts/cell/computer/nano", 0], ["/obj/item/stock_parts/cell/computer/micro", 199], ["/obj/item/stock_parts/cell/computer", 499]],
-  disk: [null, ["/obj/item/computer_hardware/hard_drive/micro", 0], ["/obj/item/computer_hardware/hard_drive/small", 99], ["/obj/item/computer_hardware/hard_drive", 299]],
-  netcard: [null, ["/obj/item/computer_hardware/network_card", 99], ["/obj/item/computer_hardware/network_card/advanced", 299]],
-  tesla: [null, null],
-  print: [null, ["/obj/item/computer_hardware/printer", 99]],
-  card: [null, ["/obj/item/computer_hardware/card_slot", 199]],
-} as const;
-type Option = readonly [string, number] | null;
-const LABELS: Record<keyof Loadout, string[]> = {
-  cpu: ["", "Standard", "Upgraded"],
-  battery: ["", "Standard", "Upgraded", "Advanced"],
-  disk: ["", "Standard", "Upgraded", "Advanced"],
-  netcard: ["None", "Standard", "Advanced"],
-  tesla: ["None", "Standard"],
-  print: ["None", "Standard"],
-  card: ["None", "Standard"],
-};
-const ACTION_KEYS: Record<string, keyof Loadout> = { hw_cpu: "cpu", hw_battery: "battery", hw_disk: "disk", hw_netcard: "netcard", hw_tesla: "tesla", hw_nanoprint: "print", hw_card: "card" };
-
+/** /obj/machinery/lapvend */
 export class LapVend extends Machinery implements UIHost {
   override type = "/obj/machinery/lapvend";
-  /** 0: select device type, 1: select loadout, 2: payment, 3: thank you */
-  state = 0;
-  /** 0: none, 1: laptop, 2: tablet */
-  devtype = 0;
+  /** The actual laptop or tablet */
+  fabricatedLaptop: Laptop | null = null;
+  fabricatedTablet: Tablet | null = null;
+  state = VendState.SelectType;
+  devtype = DevType.None;
+  /** Price of the device being vended */
   totalPrice = 0;
   credits = 0;
-  loadout: Loadout = { cpu: 1, battery: 1, disk: 1, netcard: 0, tesla: 0, print: 0, card: 0 };
-  uiKind = "browse";
-  uiSize: [number, number] = [500, 400];
+  /** 1: default, 2: upgraded */
+  devCpu = 1;
+  /** 1: default, 2: upgraded, 3: advanced */
+  devBattery = 1;
+  /** 1: default, 2: upgraded, 3: advanced */
+  devDisk = 1;
+  /** 0: none, 1: basic, 2: long-range */
+  devNetcard = 0;
+  /** 0: none, 1: standard (laptop only) */
+  devApcRecharger = 0;
+  /** 0: none, 1: standard */
+  devPrinter = 0;
+  /** 0: none, 1: standard */
+  devCard = 0;
+  readonly uiKind = "computer_fabricator";
+  readonly uiSize: [number, number] = [500, 400];
 
-  /** reset_order() */
+  /** reset_order(): every trace of the old order gone, to configure from scratch */
   resetOrder() {
-    this.state = 0;
-    this.devtype = 0;
-    this.loadout = { cpu: 1, battery: 1, disk: 1, netcard: 0, tesla: 0, print: 0, card: 0 };
+    this.state = VendState.SelectType;
+    this.devtype = DevType.None;
+    if (this.fabricatedLaptop) {
+      this.fabricatedLaptop.qdel();
+      this.fabricatedLaptop = null;
+    }
+    if (this.fabricatedTablet) {
+      this.fabricatedTablet.qdel();
+      this.fabricatedTablet = null;
+    }
+    this.devCpu = 1;
+    this.devBattery = 1;
+    this.devDisk = 1;
+    this.devNetcard = 0;
+    this.devApcRecharger = 0;
+    this.devPrinter = 0;
+    this.devCard = 0;
   }
-  private table() {
-    return this.devtype === 1 ? LAPTOP : this.devtype === 2 ? TABLET : null;
-  }
-  /** fabricate_and_recalc_price(): the price, and the device itself if asked */
-  fabricateAndRecalcPrice(fabricate = false): ModularComputer | null {
-    const t = this.table();
+  /** fabricate_and_recalc_price(): the price, and optionally the device itself */
+  fabricateAndRecalcPrice(fabricate = false) {
     this.totalPrice = 0;
-    if (!t) return null;
-    let made: ModularComputer | null = null;
-    const install = (path: string) => {
-      if (!made) return;
-      made.installComponent(world.spawn<Hardware>(path, this));
-    };
-    if (fabricate) {
-      made = world.spawn<ModularComputer>(this.devtype === 1 ? "/obj/item/modular_computer/laptop/buildable" : "/obj/item/modular_computer/tablet", this);
-      install("/obj/item/computer_hardware/battery");
-      if (this.devtype === 2) install("/obj/item/computer_hardware/processor_unit/small");
+    const part = (path: string) => world.spawn<Hardware>(path, null);
+    const cell = (path: string) => world.spawn<Item>(path, null);
+    if (this.devtype === DevType.Laptop) {
+      // Generally cheaper, to make it accessible for most station roles
+      let batteryModule: BatteryModule | null = null;
+      let laptop: Laptop | null = null;
+      if (fabricate) {
+        laptop = this.fabricatedLaptop = world.spawn<Laptop>("/obj/item/modular_computer/laptop/buildable", this);
+        laptop.installComponent(part("/obj/item/computer_hardware/battery"));
+        batteryModule = laptop.part<BatteryModule>(MC.CELL);
+      }
+      this.totalPrice = 99;
+      switch (this.devCpu) {
+        case 1:
+          laptop?.installComponent(part("/obj/item/computer_hardware/processor_unit/small"));
+          break;
+        case 2:
+          laptop?.installComponent(part("/obj/item/computer_hardware/processor_unit"));
+          this.totalPrice += 299;
+          break;
+      }
+      switch (this.devBattery) {
+        // Basic (750C)
+        case 1:
+          if (fabricate) batteryModule!.tryInsert(cell("/obj/item/stock_parts/cell/computer"));
+          break;
+        // Upgraded (1100C)
+        case 2:
+          if (fabricate) batteryModule!.tryInsert(cell("/obj/item/stock_parts/cell/computer/advanced"));
+          this.totalPrice += 199;
+          break;
+        // Advanced (1500C)
+        case 3:
+          if (fabricate) batteryModule!.tryInsert(cell("/obj/item/stock_parts/cell/computer/super"));
+          this.totalPrice += 499;
+          break;
+      }
+      switch (this.devDisk) {
+        // Basic (128GQ)
+        case 1:
+          laptop?.installComponent(part("/obj/item/computer_hardware/hard_drive"));
+          break;
+        // Upgraded (256GQ)
+        case 2:
+          laptop?.installComponent(part("/obj/item/computer_hardware/hard_drive/advanced"));
+          this.totalPrice += 99;
+          break;
+        // Advanced (512GQ)
+        case 3:
+          laptop?.installComponent(part("/obj/item/computer_hardware/hard_drive/super"));
+          this.totalPrice += 299;
+          break;
+      }
+      switch (this.devNetcard) {
+        // Basic (short range)
+        case 1:
+          laptop?.installComponent(part("/obj/item/computer_hardware/network_card"));
+          this.totalPrice += 99;
+          break;
+        // Advanced (long range)
+        case 2:
+          laptop?.installComponent(part("/obj/item/computer_hardware/network_card/advanced"));
+          this.totalPrice += 299;
+          break;
+      }
+      if (this.devApcRecharger) {
+        this.totalPrice += 399;
+        laptop?.installComponent(part("/obj/item/computer_hardware/recharger/APC"));
+      }
+      if (this.devPrinter) {
+        this.totalPrice += 99;
+        laptop?.installComponent(part("/obj/item/computer_hardware/printer/mini"));
+      }
+      if (this.devCard) {
+        this.totalPrice += 199;
+        laptop?.installComponent(part("/obj/item/computer_hardware/card_slot"));
+      }
+      return this.totalPrice;
+    } else if (this.devtype === DevType.Tablet) {
+      // More expensive, not everyone could probably afford this
+      let batteryModule: BatteryModule | null = null;
+      let tablet: Tablet | null = null;
+      if (fabricate) {
+        tablet = this.fabricatedTablet = world.spawn<Tablet>("/obj/item/modular_computer/tablet", this);
+        tablet.installComponent(part("/obj/item/computer_hardware/battery"));
+        tablet.installComponent(part("/obj/item/computer_hardware/processor_unit/small"));
+        batteryModule = tablet.part<BatteryModule>(MC.CELL);
+      }
+      this.totalPrice = 199;
+      switch (this.devBattery) {
+        // Basic (300C)
+        case 1:
+          if (fabricate) batteryModule!.tryInsert(cell("/obj/item/stock_parts/cell/computer/nano"));
+          break;
+        // Upgraded (500C)
+        case 2:
+          if (fabricate) batteryModule!.tryInsert(cell("/obj/item/stock_parts/cell/computer/micro"));
+          this.totalPrice += 199;
+          break;
+        // Advanced (750C)
+        case 3:
+          if (fabricate) batteryModule!.tryInsert(cell("/obj/item/stock_parts/cell/computer"));
+          this.totalPrice += 499;
+          break;
+      }
+      switch (this.devDisk) {
+        // Basic (32GQ)
+        case 1:
+          tablet?.installComponent(part("/obj/item/computer_hardware/hard_drive/micro"));
+          break;
+        // Upgraded (64GQ)
+        case 2:
+          tablet?.installComponent(part("/obj/item/computer_hardware/hard_drive/small"));
+          this.totalPrice += 99;
+          break;
+        // Advanced (128GQ)
+        case 3:
+          tablet?.installComponent(part("/obj/item/computer_hardware/hard_drive"));
+          this.totalPrice += 299;
+          break;
+      }
+      switch (this.devNetcard) {
+        case 1:
+          tablet?.installComponent(part("/obj/item/computer_hardware/network_card"));
+          this.totalPrice += 99;
+          break;
+        case 2:
+          tablet?.installComponent(part("/obj/item/computer_hardware/network_card/advanced"));
+          this.totalPrice += 299;
+          break;
+      }
+      if (this.devPrinter) {
+        this.totalPrice += 99;
+        tablet?.installComponent(part("/obj/item/computer_hardware/printer"));
+      }
+      if (this.devCard) {
+        this.totalPrice += 199;
+        tablet?.installComponent(part("/obj/item/computer_hardware/card_slot"));
+      }
+      return this.totalPrice;
     }
-    this.totalPrice = t.base;
-    for (const key of ["cpu", "battery", "disk", "netcard", "tesla", "print", "card"] as const) {
-      const opt = (t[key] as readonly Option[])[this.loadout[key]] ?? null;
-      if (!opt) continue;
-      this.totalPrice += opt[1];
-      if (!fabricate || !made) continue;
-      if (key === "battery") {
-        const cell = world.spawn<Item>(opt[0], this);
-        made.battery()?.tryInsert(cell, null);
-      } else install(opt[0]);
-    }
-    return made;
+    return 0;
   }
-  override async attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/stack/spacecash")) {
-      const value = (Number(initial(item.type, "value")) || 0) * Number((item as Item & { amount?: number }).amount ?? 1);
-      user.unequip(item, true);
-      this.credits += value;
-      this.visibleMessage(`<span class='info'><span class='name'>${e(user.name)}</span> inserts ${value} credits into ${e(this.name)}.</span>`);
-      item.qdel();
-      updateUIs(this);
+  uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
+    switch (action) {
+      case "pick_device":
+        // A device type is already picked
+        if (this.state) return false;
+        this.devtype = Number(params.pick);
+        this.state = VendState.SelectLoadout;
+        this.fabricateAndRecalcPrice(false);
+        return true;
+      case "clean_order":
+        this.resetOrder();
+        return true;
+      case "purchase":
+        this.tryPurchase();
+        return true;
+    }
+    // The rest are only for the Select Loadout step
+    if (this.state !== VendState.SelectLoadout && this.devtype) return false;
+    const set = (apply: () => void) => {
+      apply();
+      this.fabricateAndRecalcPrice(false);
       return true;
+    };
+    switch (action) {
+      case "confirm_order":
+        // Wait for ID swipe for payment processing
+        return set(() => (this.state = VendState.Payment));
+      case "hw_cpu":
+        return set(() => (this.devCpu = Number(params.cpu)));
+      case "hw_battery":
+        return set(() => (this.devBattery = Number(params.battery)));
+      case "hw_disk":
+        return set(() => (this.devDisk = Number(params.disk)));
+      case "hw_netcard":
+        return set(() => (this.devNetcard = Number(params.netcard)));
+      case "hw_tesla":
+        return set(() => (this.devApcRecharger = Number(params.tesla)));
+      case "hw_nanoprint":
+        return set(() => (this.devPrinter = Number(params.print)));
+      case "hw_card":
+        return set(() => (this.devCard = Number(params.card)));
     }
-    return super.attackBy(item, user);
-  }
-  /** try_purchase() */
-  tryPurchase() {
-    if (this.state !== 2) return false;
-    if (this.totalPrice > this.credits) {
-      this.say("Insufficient credits.");
-      return false;
-    }
-    const made = this.fabricateAndRecalcPrice(true);
-    made?.forceMove(this.getTurf());
-    this.credits -= this.totalPrice;
-    this.say("Enjoy your new product!");
-    this.state = 3;
-    return true;
+    return false;
   }
   uiTitle() {
     return "Personal Computer Vendor";
   }
-  uiCanUse() {
-    return !(this.stat & (BROKEN | NOPOWER | MAINT));
+  /** ui_interact(): a broken, unpowered or maintained vendor shows nothing */
+  override attackHand(user: Mob) {
+    if (this.stat & (BROKEN | NOPOWER | MAINT)) return true;
+    openUI(user, this);
+    return true;
+  }
+  override async attackBy(I: Item, user: Mob) {
+    if (I.isType("/obj/item/stack/spacecash")) {
+      const c = I as SpaceCash;
+      // temporarilyRemoveItemFromInventory()
+      if (c.itemFlags & NODROP) return true;
+      user.unequip(c, true);
+      // The value of one bill, however many are in the stack
+      this.credits += c.value;
+      this.visibleMessage(`<span class='info'><span class='name'>${user.name}</span> inserts ${c.value} credits into ${this.name}.</span>`);
+      c.qdel();
+      return true;
+    }
+    return super.attackBy(I, user);
+  }
+  /** process_payment() */
+  processPayment() {
+    if (this.totalPrice > this.credits) {
+      this.say("Insufficient credits.");
+      return 0;
+    }
+    return 1;
   }
   uiData() {
-    const link = (label: string, act: string, p: Record<string, unknown> = {}, on = false) => (on ? `<span class='linkOn'>${label}</span>` : `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${label}</a>`);
-    let html = "";
-    if (this.state === 0) html = `<h3>Select a device</h3>${link("Laptop (from 99 credits)", "pick_device", { pick: 1 })}<br>${link("Tablet (from 199 credits)", "pick_device", { pick: 2 })}`;
-    else if (this.state === 1) {
-      const t = this.table()!;
-      html = `<h3>Configure your ${this.devtype === 1 ? "laptop" : "tablet"}</h3><table>`;
-      for (const [act, key] of Object.entries(ACTION_KEYS)) {
-        const opts = (t[key] as readonly Option[]).map((o, i) => (o || (i === 0 && LABELS[key][0]) ? i : -1)).filter((i) => i >= 0);
-        if (opts.length < 2) continue;
-        html += `<tr><td>${key}</td><td>${opts.map((i) => link(LABELS[key][i], act, { [key === "print" ? "print" : key]: i }, this.loadout[key] === i)).join(" ")}</td></tr>`;
-      }
-      html += `</table><br><b>Total price:</b> ${this.totalPrice} credits<br>${link("Confirm order", "confirm_order")} ${link("Cancel", "clean_order")}`;
-    } else if (this.state === 2) html = `<h3>Payment</h3><b>Total price:</b> ${this.totalPrice}<br><b>Credits inserted:</b> ${this.credits}<br>Insert cash to pay.<br>${link("Purchase", "purchase")} ${link("Cancel", "clean_order")}`;
-    else html = `<h3>Thank you for your purchase!</h3>${link("Start a new order", "clean_order")}`;
-    return { html: `<div class='statusDisplay'>${html}</div>` };
+    const data: Record<string, unknown> = {};
+    data.state = this.state;
+    if (this.state === VendState.SelectLoadout) {
+      data.devtype = this.devtype;
+      data.hw_battery = this.devBattery;
+      data.hw_disk = this.devDisk;
+      data.hw_netcard = this.devNetcard;
+      data.hw_tesla = this.devApcRecharger;
+      data.hw_nanoprint = this.devPrinter;
+      data.hw_card = this.devCard;
+      data.hw_cpu = this.devCpu;
+    }
+    if (this.state === VendState.SelectLoadout || this.state === VendState.Payment) {
+      data.totalprice = this.totalPrice;
+      data.credits = this.credits;
+    }
+    return data;
   }
-  uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "pick_device") {
-      if (this.state) return false;
-      const pick = Number(params.pick);
-      if (pick !== 1 && pick !== 2) return false;
-      this.devtype = pick;
-      this.state = 1;
-      this.fabricateAndRecalcPrice(false);
-      return true;
+  /** try_purchase(): awaiting payment, it's made and dropped */
+  tryPurchase() {
+    if (this.state !== VendState.Payment) return undefined;
+    if (!this.processPayment()) return 0;
+    this.fabricateAndRecalcPrice(true);
+    if (this.devtype === DevType.Laptop && this.fabricatedLaptop) {
+      this.fabricatedLaptop.forceMove(this.loc);
+      this.fabricatedLaptop = null;
+    } else if (this.devtype === DevType.Tablet && this.fabricatedTablet) {
+      this.fabricatedTablet.forceMove(this.loc);
+      this.fabricatedTablet = null;
     }
-    if (action === "clean_order") return this.resetOrder(), true;
-    if (action === "purchase") return this.tryPurchase(), true;
-    // the rest only while choosing a loadout
-    if (this.state !== 1 && this.devtype) return false;
-    if (action === "confirm_order") {
-      this.state = 2;
-      this.fabricateAndRecalcPrice(false);
-      return true;
-    }
-    const key = ACTION_KEYS[action];
-    if (!key) return false;
-    const v = Math.floor(Number(params[key]));
-    if (!Number.isFinite(v) || v < 0 || v >= LABELS[key].length) return false;
-    this.loadout[key] = v;
-    this.fabricateAndRecalcPrice(false);
-    return true;
+    this.credits -= this.totalPrice;
+    this.say("Enjoy your new product!");
+    this.state = VendState.Thankyou;
+    return 1;
   }
 }
 registerType("/obj/machinery/lapvend", LapVend);

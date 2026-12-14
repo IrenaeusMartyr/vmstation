@@ -129,11 +129,6 @@ export class Microwave extends Machinery {
     return l;
   }
 
-  /** "\the [src]": names that aren't proper nouns take "the" */
-  private theName() {
-    return /^[A-Z]/.test(this.name) ? this.name : `the ${this.name}`;
-  }
-
   override updateIconState() {
     if (this.broken) this.iconState = "mwb";
     else if (this.dirtyAnimPlaying) this.iconState = "mwbloody1";

@@ -379,6 +379,12 @@ export class Atom extends Datum {
     return `${/^[aeiou]/i.test(this.name) ? "an" : "a"} ${escapeHtml(this.name)}`;
   }
 
+  /** "\\the [src]" (or "\\The"): nothing in front of a proper name; not escaped */
+  theName(capital = false): string {
+    if (this.properName || /^[A-Z]/.test(this.name)) return this.name;
+    return `${capital ? "The" : "the"} ${this.name}`;
+  }
+
   /** get_examine_string(): the icon, then "That's " if asked, then the examine name */
   getExamineString(user: Mob, thats = false): string {
     return `${this.iconHtml()} ${thats ? "That's " : ""}${this.getExamineName(user)}`;

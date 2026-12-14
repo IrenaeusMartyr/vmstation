@@ -28,46 +28,61 @@ test("modular computers", async () => {
   for (const r of ntnet.relays) r.stat = 0;
   assert.ok(ntnet.relays.length >= 1 && ntnet.checkFunction(), "NTNet online");
 
+  const { prompts } = await import("../src/game/input");
+  const answers: (string | null)[] = [];
+  prompts.text = async () => answers.shift() ?? null;
+
   // A preset tablet comes with its hardware and the three default programs
   const tab = world.spawn<any>("/obj/item/modular_computer/tablet/preset/advanced", at(0));
   assert.equal(tab instanceof mc.Tablet, true);
-  assert.ok(tab.cpu() && tab.hardDrive() && tab.battery()?.cell && tab.networkCard() && tab.cardSlot() && tab.printer(), "hardware installed");
+  assert.ok(tab.cpu() && tab.hardDrive() && tab.battery()?.battery && tab.networkCard() && tab.cardSlot() && tab.printer(), "hardware installed");
   assert.deepEqual(tab.hardDrive().storedFiles.map((f: any) => f.filename).sort(), ["compconfig", "filemanager", "ntndownloader"]);
+  assert.match(tab.iconState, /^tablet-(red|blue|brown|green|black)$/, "a finish colour");
+  assert.deepEqual(tab.contextVerbs().map((v: any) => v.label), ["Eject ID"], "the card slot adds its verb");
   u.putInHands(tab);
   tab.attackSelf(u);
   assert.ok(tab.enabled, "booted");
-  assert.ok((tab.uiData(u).html as string).includes("NTOS Main menu"));
+  assert.equal(tab.uiKind, "ntos_main");
+  const menu = tab.uiData(u);
+  assert.deepEqual(menu.programs.map((p: any) => p.name).sort(), ["compconfig", "filemanager", "ntndownloader"]);
+  assert.equal(menu.PC_batteryicon, "batt_100.gif");
+  assert.equal(menu.PC_ntneticon, "sig_low.gif");
+  assert.equal(menu.PC_showexitprogram, 0);
   assert.equal(tab.getNtnetStatus(), 1, "low signal on station");
 
   // The configurator lists the hardware and toggles the printer
-  tab.uiAct(u, "PC_runprogram", { name: "compconfig" });
+  await tab.uiAct(u, "PC_runprogram", { name: "compconfig" });
   assert.equal(tab.activeProgram?.filename, "compconfig");
-  assert.ok((tab.uiData(u).html as string).includes("printer"), "hardware listed");
-  tab.uiAct(u, "PC_toggle_component", { name: tab.printer().name });
+  assert.equal(tab.uiKind, "ntos_configuration");
+  assert.ok(tab.uiData(u).hardware.some((h: any) => h.name === tab.printer().name), "hardware listed");
+  await tab.uiAct(u, "PC_toggle_component", { name: tab.printer().name });
   assert.equal(tab.printer().enabled, false, "printer off");
-  tab.uiAct(u, "PC_toggle_component", { name: tab.printer().name });
+  await tab.uiAct(u, "PC_toggle_component", { name: tab.printer().name });
   // Minimize it, then open the file manager alongside
-  tab.uiAct(u, "PC_minimize", {});
+  await tab.uiAct(u, "PC_minimize", {});
   assert.ok(!tab.activeProgram && tab.idleThreads.length === 1, "in the background");
-  tab.uiAct(u, "PC_runprogram", { name: "filemanager" });
-  tab.uiAct(u, "PRG_newtextfile", { value: "memo" });
+  assert.equal(tab.uiKind, "ntos_main");
+  assert.equal(tab.uiData(u).programs.find((p: any) => p.name === "compconfig").running, 1);
+  await tab.uiAct(u, "PC_runprogram", { name: "filemanager" });
+  answers.push("memo");
+  await tab.uiAct(u, "PRG_newtextfile", {});
   const memo = tab.hardDrive().findFileByName("memo");
   assert.ok(memo instanceof DataFile, "a new text file");
-  tab.uiAct(u, "PRG_openfile", { name: "memo" });
-  tab.uiAct(u, "PRG_edit", { value: "[b]Hello[/b] world" });
-  assert.ok((tab.uiData(u).html as string).includes("<B>Hello</B> world"), "edited and rendered");
+  await tab.uiAct(u, "PRG_openfile", { name: "memo" });
+  answers.push("[b]Hello[/b] world");
+  await tab.uiAct(u, "PRG_edit", {});
+  assert.ok((tab.uiData(u).filedata as string).includes("<B>Hello</B> world"), "edited and rendered");
   const paperBefore = tab.printer().storedPaper;
-  tab.uiAct(u, "PRG_printfile", {});
+  await tab.uiAct(u, "PRG_printfile", {});
   assert.equal(tab.printer().storedPaper, paperBefore - 1, "printed");
   assert.ok(u.getTurf().contents.some((c: any) => c.isType("/obj/item/paper") && c.name === "memo"), "the printout");
 
   // The downloader needs NTNet: take the relays down and it crashes
-  tab.uiAct(u, "PC_exit", {});
-  tab.uiAct(u, "PC_runprogram", { name: "ntndownloader" });
+  await tab.uiAct(u, "PC_exit", {});
+  await tab.uiAct(u, "PC_runprogram", { name: "ntndownloader" });
   assert.equal(tab.activeProgram?.filename, "ntndownloader");
   for (const r of ntnet.relays) r.enabled = false;
   assert.equal(tab.getNtnetStatus(), 0, "no signal");
-  tab.lastProcess = 0;
   tab.process();
   assert.ok(!tab.activeProgram, "the downloader crashed");
   for (const r of ntnet.relays) r.enabled = true;
@@ -80,11 +95,24 @@ test("modular computers", async () => {
   tab.altClick(u);
   assert.ok(!tab.cardSlot().storedCard, "card out");
 
+  // A screwdriver takes out the part picked from the list
+  const sd = world.spawn<any>("/obj/item/screwdriver", at(0));
+  prompts.choose = async () => tab.printer().name;
+  const printer = tab.printer();
+  await tab.attackBy(sd, u);
+  assert.ok(!tab.printer() && printer.loc === u.getTurf(), "printer out");
+
   // A dead battery shuts it down
-  tab.battery().cell.charge = 0;
-  tab.lastProcess = 0;
+  tab.battery().battery.charge = 0;
   tab.process();
   assert.ok(!tab.enabled, "out of power");
+
+  // Laptops open and close, bulky while open
+  const lap = world.spawn<any>("/obj/item/modular_computer/laptop/preset/civillian", at(1));
+  assert.ok(lap.screenOn && lap.wClass === 4, "starts open");
+  assert.deepEqual(lap.hardDrive().storedFiles.map((f: any) => f.filename).sort(), ["compconfig", "filemanager", "ntndownloader", "ntnrc_client", "nttransfer"]);
+  lap.toggleOpen(u);
+  assert.ok(!lap.screenOn && lap.wClass === 3 && lap.iconState === "laptop-closed", "closed");
 
   // Command consoles: wired, APC powered, preset programs as they're ported
   const cons: any = world.spawn<any>("/obj/machinery/modular_computer/console/preset/command", at(2));
@@ -102,11 +130,15 @@ test("modular computers", async () => {
   relay.uiAct(u, "restart");
   assert.ok(!relay.dosFailure && relay.isOperational() === !(relay.stat & 3));
 
-  // Hardware: a multitool reads diagnostics, cable repairs it
+  // Hardware: cable patches it up a little at a time
   const hdd = world.spawn<any>("/obj/item/computer_hardware/hard_drive", at(1));
   assert.equal(hdd instanceof hw.HardDrive, true);
-  hdd.damage = 30;
+  hdd.objIntegrity = hdd.maxIntegrity - 30;
   const coil = world.spawn<any>("/obj/item/stack/cable_coil", at(1), { amount: 5 });
   hdd.attackBy(coil, u);
-  assert.equal(hdd.damage, 20, "patched");
+  assert.equal(hdd.objIntegrity, hdd.maxIntegrity - 20, "patched");
+
+  // The relay's window
+  assert.equal(relay.uiKind, "ntnet_relay");
+  assert.deepEqual(Object.keys(relay.uiData()).sort(), ["dos_capacity", "dos_crashed", "dos_overload", "enabled"]);
 });

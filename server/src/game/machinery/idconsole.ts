@@ -48,6 +48,15 @@ const enum CardMode {
  * people from dismantling/reassembling it to increase the slots of many jobs.
  */
 let timeLastChangedPosition = 0;
+/** The global's value, shared with the modular computers' ID card program */
+export const jobSlotClock = {
+  get last() {
+    return timeLastChangedPosition;
+  },
+  set last(v: number) {
+    timeLastChangedPosition = v;
+  },
+};
 
 /** Jobs you cannot open new positions for */
 export const BLACKLISTED = new Set(["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]);
@@ -68,7 +77,7 @@ export const HEAD_REGIONS: [string, string, number][] = [
 ];
 
 /** GLOB.player_list.len */
-const playerCount = () => [...world.players].filter((p) => p.connected && p.mob).length;
+export const playerCount = () => [...world.players].filter((p) => p.connected && p.mob).length;
 
 /** "[mins]:[seconds]" of the cooldown left, round()ed as the original does */
 function cooldownText(changePositionCooldown: number): string {

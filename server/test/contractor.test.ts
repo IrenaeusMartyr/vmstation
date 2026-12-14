@@ -84,7 +84,7 @@ test("contractor", async () => {
   assert.ok(sum >= 30, "worth at least 30 TC");
   assert.ok(contractor.hub && contractor.hub.hubItems.length === 4, "the hub");
   assert.ok(contractor.assignedContracts.every((c) => c.contract.dropoff && c.ransom >= 1800 && c.ransom <= 4500), "dropoffs and ransoms");
-  assert.ok(program.ui(agent).includes("Accept"), "contracts listed");
+  assert.ok((program.uiData(agent) as any).contracts.some((c: any) => c.status === C.ContractStatus.Inactive), "contracts listed");
 
   // Accepting one, then trying to extract away from the dropoff
   const contract = contractor.assignedContracts.find((c) => c.contract.target)!;
@@ -138,7 +138,8 @@ test("contractor", async () => {
 
   // The hub: blackout is too expensive, the pinpointer isn't
   program.act(agent, "PRG_contractor_hub", {});
-  assert.ok(program.ui(agent).includes("Contractor Pinpointer"), "the hub page");
+  const hubPage = program.uiData(agent) as any;
+  assert.ok(hubPage.page === "HUB" && hubPage.contractor_hub_items.some((I: any) => I.name === "Contractor Pinpointer"), "the hub page");
   for (const I of [agent.getActiveHeld(), agent.getInactiveHeld()]) if (I) I.forceMove(floor);
   program.act(agent, "buy_hub", { item: "Blackout" });
   await new Promise((r) => setImmediate(r));

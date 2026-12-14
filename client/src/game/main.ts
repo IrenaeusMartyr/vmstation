@@ -22,6 +22,7 @@ import "./kinds_machines";
 import "./kinds_paper";
 import "./kinds_language";
 import "./kinds_toys";
+import "./kinds_ntos";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;

@@ -19,7 +19,7 @@ import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { ExtractionPod, SupplyPod, PodStyle, launchPod } from "../cargo/supplypod";
 import { HardDrive } from "../computers/hardware";
-import { Program, link, registerProgram } from "../computers/programs";
+import { Program, registerProgram } from "../computers/programs";
 import { Box } from "../items/fancy";
 import type { Cigarette } from "../items/smoking";
 import { Paper } from "../items/paperwork";
@@ -491,6 +491,10 @@ export class ContractUplinkProgram extends Program {
   override availableOnNtnet = false;
   override unsendable = true;
   override undeletable = true;
+  override tguiId = "synd_contract";
+  override uiStyle = "syndicate";
+  override uiX = 600;
+  override uiY = 600;
   error = "";
   page = ContractUplinkPage.Contracts;
 
@@ -499,9 +503,11 @@ export class ContractUplinkProgram extends Program {
     return drive instanceof SyndicateHardDrive ? drive : null;
   }
 
-  override act(user: Mob, action: string, params: Record<string, unknown>): boolean {
+  override act(user: Mob, action: string, params: Record<string, unknown>) {
+    const parent = super.act(user, action, params);
+    if (parent !== undefined) return parent;
     const drive = this.hardDrive();
-    if (!drive || !(user instanceof Living)) return false;
+    if (!drive || !(user instanceof Living)) return undefined;
     const traitorData = drive.traitorData;
     const contractor = traitorData?.contractor ?? null;
     switch (action) {
@@ -569,64 +575,58 @@ export class ContractUplinkProgram extends Program {
       }
       case ContractUplinkAction.ClearError:
         this.error = "";
-        return true;
+        return undefined;
       case ContractUplinkAction.Hub:
         this.page = ContractUplinkPage.Hub;
-        return true;
+        return undefined;
       case ContractUplinkAction.HubBack:
         this.page = ContractUplinkPage.Contracts;
-        return true;
+        return undefined;
       case ContractUplinkAction.BuyHub: {
         if (traitorData?.owner?.current !== user) {
           this.error = "Invalid user... You weren't recognised as the user of this system.";
-          return true;
+          return undefined;
         }
         const hub = contractor?.hub;
-        const hubItem = hub?.hubItems.find((I) => I.name === String(params.item));
-        if (hub && hubItem) void hubItem.handlePurchase(hub, user);
-        return true;
+        for (const hubItem of hub?.hubItems ?? []) if (hubItem.name === String(params.item)) void hubItem.handlePurchase(hub!, user);
+        return undefined;
       }
-      default:
-        return false;
     }
+    return undefined;
   }
 
-  /** ui_data(), drawn as the program's screen */
-  override ui(user: Mob): string {
-    const contractor = this.hardDrive()?.traitorData?.contractor;
-    if (!contractor) return `<h3>Syndicate Contract Uplink</h3><div class='statusDisplay'>${link(ContractUplinkAction.Login, "Log in")}</div>`;
-    let html = `<h3>${e(stationName())} - Syndicate Contract Uplink</h3>`;
-    if (this.error) html += `<div class='statusDisplay bad'>${e(this.error)} ${link(ContractUplinkAction.ClearError, "Dismiss")}</div>`;
-    html += `<div class='statusDisplay'><b>Redeemable TC:</b> ${contractor.contractTcToRedeem} ${link(ContractUplinkAction.RedeemTc, "Claim")} <b>Contract Rep:</b> ${contractor.hub?.contractRep ?? 0} `;
-    html += this.page === ContractUplinkPage.Hub ? link(ContractUplinkAction.HubBack, "Back to contracts") : link(ContractUplinkAction.Hub, "Contractor Hub");
-    html += "</div>";
-    if (this.page === ContractUplinkPage.Hub) {
-      for (const I of contractor.hub?.hubItems ?? []) {
-        html += `<div class='statusDisplay'><b><i class="fas ${I.itemIcon}"></i> ${e(I.name)}</b> - ${I.cost} Rep${I.limited >= 0 ? ` (${I.limited} left)` : ""} ${link(ContractUplinkAction.BuyHub, "Purchase", { item: I.name })}<br><small>${e(I.desc)}</small></div>`;
-      }
-      return html;
-    }
+  /** ui_data(): logged out, it's an empty list with no header at all */
+  override uiData(user: Mob) {
+    const drive = this.hardDrive();
+    const contractor = drive?.traitorData?.contractor;
+    if (!drive || !drive.traitorData || !contractor) return { logged_in: false };
+    const data = this.getHeaderData();
     const current = contractor.currentContract;
     if (current) {
+      data.ongoing_contract = true;
+      if (current.status === ContractStatus.Extracting) data.extraction_enroute = true;
+    }
+    data.logged_in = true;
+    data.station_name = stationName();
+    data.redeemable_tc = contractor.contractTcToRedeem;
+    data.contract_rep = contractor.hub?.contractRep ?? 0;
+    data.page = this.page;
+    data.error = this.error;
+    data.contractor_hub_items = (contractor.hub?.hubItems ?? []).map((I) => ({ name: I.name, desc: I.desc, cost: I.cost, limited: I.limited, item_icon: I.itemIcon }));
+    data.contracts = contractor.assignedContracts.map((C) => ({ target: C.contract.target?.name ?? null, payout: C.contract.payout, payout_bonus: C.contract.payoutBonus, dropoff: C.contract.dropoff?.name ?? null, id: C.id, status: C.status }));
+    if (current) {
       const curr = user.getTurf();
+      data.current_location = curr?.area?.name ?? "";
       const dropoffTurf = current.contract.dropoff?.turfs[0] ?? null;
-      let direction = "???";
+      let direction: string;
+      // Direction calculations for same z-level only: not as precise, but still helpful
       if (curr && dropoffTurf && curr.z === dropoffTurf.z) {
-        direction = DIR_NAMES[dirTo(curr.x, curr.y, dropoffTurf.x, dropoffTurf.y)] ?? "???";
+        direction = DIR_NAMES[dirTo(curr.x, curr.y, dropoffTurf.x, dropoffTurf.y)] ?? "";
         if (curr.area === current.contract.dropoff) direction = "LOCATION CONFIRMED";
-      }
-      html += `<div class='statusDisplay'><b>Current location:</b> ${e(curr?.area?.name ?? "Unknown")}<br><b>Dropoff direction:</b> ${direction}<br>`;
-      html += current.status === ContractStatus.Extracting ? "Extraction en route" : link(ContractUplinkAction.CallExtraction, "Call Extraction");
-      html += "</div>";
+      } else direction = "???";
+      data.dropoff_direction = direction;
     }
-    for (const C of contractor.assignedContracts) {
-      const target = C.contract.target;
-      html += `<div class='statusDisplay'><b>${e(target?.name ?? "Invalid target")}</b> (${e(target?.assignedRole ?? "Unknown")}) - ${C.contract.payout} (+${C.contract.payoutBonus}) TC<br>Dropoff: ${e(C.contract.dropoff?.name ?? "Unknown")} - ${CONTRACT_STATUS_NAMES[C.status]} `;
-      if (C.status === ContractStatus.Inactive && !current) html += link(ContractUplinkAction.Accept, "Accept", { contract_id: C.id });
-      if (C === current) html += link(ContractUplinkAction.Abort, "Abort");
-      html += "</div>";
-    }
-    return html;
+    return data;
   }
 }
 registerProgram(ContractUplinkProgram);
@@ -634,15 +634,6 @@ registerProgram(ContractUplinkProgram);
 /** uppertext(dir2text()) */
 const DIR_NAMES: Record<number, string> = { 1: "NORTH", 2: "SOUTH", 4: "EAST", 8: "WEST", 5: "NORTHEAST", 9: "NORTHWEST", 6: "SOUTHEAST", 10: "SOUTHWEST" };
 
-/** How each status reads on the uplink */
-const CONTRACT_STATUS_NAMES: Record<ContractStatus, string> = {
-  [ContractStatus.Inactive]: "Available",
-  [ContractStatus.Active]: "Active",
-  [ContractStatus.BountyConsoleActive]: "Active",
-  [ContractStatus.Extracting]: "Extracting",
-  [ContractStatus.Complete]: "Complete",
-  [ContractStatus.Aborted]: "Aborted",
-};
 
 // ---- the contract kit ----
 

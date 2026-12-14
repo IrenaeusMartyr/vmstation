@@ -24,17 +24,23 @@ test("the computer vendor configures, charges for and fabricates a device", asyn
   v.uiAct(h, "hw_netcard", { netcard: 1 });
   v.uiAct(h, "hw_card", { card: 1 });
   assert.equal(v.totalPrice, 99 + 299 + 499 + 99 + 199);
-  assert.ok(v.uiData().html.includes("Configure your laptop"));
+  assert.equal(v.uiKind, "computer_fabricator");
+  const d = v.uiData();
+  assert.ok(d.state === 1 && d.devtype === 1 && d.hw_cpu === 2 && d.totalprice === 1195, "the loadout page");
   v.uiAct(h, "confirm_order", {});
   assert.equal(v.state, 2);
   assert.equal(v.uiAct(h, "hw_cpu", { cpu: 1 }), false, "locked in");
 
   v.uiAct(h, "purchase", {});
   assert.ok(said.includes("Insufficient credits."));
-  const cash = world.spawn<any>("/obj/item/stack/spacecash/c1000", here);
-  cash.amount = 2;
-  h.putInActiveHand(cash);
-  await v.attackBy(cash, h);
+  // A stack is only worth one of its bills to the vendor
+  for (let i = 0; i < 2; i++) {
+    const cash = world.spawn<any>("/obj/item/stack/spacecash/c1000", here);
+    cash.amount = 2;
+    h.putInActiveHand(cash);
+    await v.attackBy(cash, h);
+    assert.ok(cash.destroyed, "the whole stack is taken");
+  }
   assert.equal(v.credits, 2000);
   v.uiAct(h, "purchase", {});
   assert.equal(v.state, 3);

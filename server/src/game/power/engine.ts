@@ -126,6 +126,9 @@ export class Supermatter extends PowerMachine {
   explosionPower = 35;
   /** REALTIMEOFDAY of the last radio warning, in deciseconds */
   lastwarning = 0;
+  /** The crystal's number on the monitors */
+  uid = 1;
+  private static glUid = 1;
   power = 0;
   n2comp = 0;
   plasmacomp = 0;
@@ -162,6 +165,7 @@ export class Supermatter extends PowerMachine {
 
   override initialize() {
     super.initialize();
+    this.uid = Supermatter.glUid++;
     this.usePower = 0;
     this.lightRange = 4;
     if (this.isType("/obj/machinery/power/supermatter_crystal/shard")) {
