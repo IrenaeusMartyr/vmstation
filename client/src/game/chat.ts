@@ -289,9 +289,10 @@ class Chat {
     });
     this.subAudio = h("div", { class: "sub", id: "subAudio" }, musicVolumeSpan);
     this.userBar = h("div", { id: "userBar" },
-      this.ping,
       h("div", { id: "darkmodething" }, darkmodeToggle),
       h("div", { id: "audio" }, audioToggle),
+      // vmstation: the ping sits in the button column, just above the options gear
+      this.ping,
       h("div", { id: "options" }, optionsToggle),
       this.subOptions,
       this.subAudio,

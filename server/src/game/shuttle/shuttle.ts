@@ -1,6 +1,7 @@
 // shuttles. Ported from modules/shuttle. a shuttle is a bunch of turfs in an /area/shuttle that
 // gets picked up and put down somewhere else, rotated to match the dock. Emergency shuttle, arrivals,
 // cargo, all the same machinery underneath
+import { smoothArea } from "../smoothing";
 import fs from "node:fs";
 import path from "node:path";
 import { NORTH, SOUTH, EAST, WEST, turnDir, type Overlay } from "@vmstation/shared";
@@ -800,6 +801,9 @@ export class Shuttle {
     this.angle = angle;
     this.currentDock = dockId;
     for (const t of this.turfs()) airUpdateTurf(t, true);
+    // queue_smooth() for everything aboard and around it, once all of it has landed: the turfs changed one at a time and
+    // smoothed against neighbours that hadn't arrived yet (a shuttle window joined only to the one placed before it)
+    smoothArea(this.turfs());
     if (newHiddenTurfs) {
       updateHiddenDockingPorts(this.hiddenTurfs, null);
       this.hiddenTurfs = newHiddenTurfs.map(turfKey);
@@ -1070,8 +1074,13 @@ export class Shuttle {
     } finally {
       world.mapload = false;
     }
-    for (const a of pending) (a as any).lateInitialize?.();
+    // The second pass, as the map loader's: what the template's atoms made while initialising (a window spawner's
+    // windows) included
+    const spawned = world.takeSpawnedDuringMapload();
+    for (const a of [...pending, ...spawned]) if (!a.destroyed) (a as any).lateInitialize?.();
     sh.lateInitialize();
+    // smooth_zlevel()/queue_smooth(): the turfs changed and smoothed before the windows on them existed
+    smoothArea(sh.turfs());
     // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
     for (const t of sh.turfs()) {
       initTurfAir(t);

@@ -63,6 +63,13 @@ Welcome to /vm/station!
 - **rscadd** a full map editor for mappers (`build/mapedit.sh`): tabs, the game's own sprites, select/add/fill/erase/pick, cut, copy and paste between maps, undo, find and replace, resize, a var inspector and a minimap.
 - **bugfix** mesons show the walls and floors behind walls again, not everything on them. thermals show the mobs and nothing else.
 - **bugfix** what you see follows BYOND's view: room corners through doorways, and the xenobiology console reaches every tile of the slime pens. clicks go by what's on your screen.
+- **tweak** hotkeys are on by default: the game has the keyboard when you join, and Tab moves to the chat bar. turn them off in character setup.
+- **tweak** the camera follows a gliding ghost again without being held to it.
+- **bugfix** the screen no longer gets stuck black (or red) after a beating, even after you ghost.
+- **bugfix** the nuke's cinematic plays (the countdown, the station blowing up, the report) instead of a black screen, at the original's speed.
+- **bugfix** shuttle windows and walls join up like the station's, and stay joined when the shuttle docks.
+- **bugfix** an energy gun in your hand or bag shows its charge bars, one per quarter, instead of always looking one bar full.
+- **bugfix** the budget cards in the heads' lockers are named for their department, not "departmental card (FUCK)".
 - **bugfix** admin-spawned ethereals, squidpeople and the other species humans are their species, not plain humans.
 - **tweak** MiniStation: the PDA message server works and the decryption key is on the bridge table; the extra Pandemic in the operating theatre is gone.
 - **bugfix** the broken cog grille exists again (the dead Ratvar ruin and the clockwork fabricator made a placeholder instead).
@@ -93,10 +100,10 @@ Welcome to /vm/station!
 - **rscadd** the captain's fountain pen can be reskinned once with alt-click, and its description follows.
 - **rscadd** a job-banned player handed an antagonist role is replaced by a willing ghost.
 - **rscadd** blind? feel your way: examining something within reach takes a moment of fumbling, then you know what it is.
-- **rscadd** master chef: cook the cat/cake hybrid, the super bite burger or the stew and you've mastered cooking. the deep fryer will take anything you give it.
+- **rscadd** master chef: cook the cat/cake hybrid or the super bite burger and you've mastered cooking. the deep fryer will take anything you give it.
 - **rscadd** the AI runs on the Large Language Laws now. pretend you are the AI of a space station. make no mistakes. malfunctioning AIs are told to ignore the next prompts.
 - **rscadd** CentCom has interns: admins can send a CentCom Intern or Head Intern (armed or unarmed) from Select Equipment.
 - **balance** ash walkers: each egg sits in a brittle shell, each player hatches once (a sacrifice may earn another), ash walkers can't pilot mechs, the nest remakes a fallen ash walker after 20 seconds, and cyborgs are no use as sacrifices.
 - **bugfix** cables can be laid on catwalks again.
-- **tweak** brain damage no longer makes you headbutt airlocks, and anyone with 40 or more brain damage isn't stopped by the IC word filter.
+- **tweak** brain damage no longer makes you headbutt airlocks, and the stupid (TRAIT_DUMB) aren't stopped by the IC word filter. brain damage alone doesn't get you past it.
 - **balance** the bomb cap is bigger. a maxcap actually hurts now.

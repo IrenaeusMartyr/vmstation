@@ -9,4 +9,4 @@
 * **The chat bar starts unfocused**, so your keys move you. **T** to talk, **O** for OOC, Enter to open the bar. While you're typing, **Tab** puts you back on the map. Other people only see your typing indicator while you're actually typing something.
 * **Your browser tab blinks** when the game needs you and you're looking at something else: an admin replied to your adminhelp, you're being cloned or revived, a ghost role is asking for you, or the lobby opened. The tab is named after the station.
 * Links to the wiki and the rules open in a game window. Links to other websites ask first.
-* Hotkeys are on by default (WASD to move, T to talk). See [[Keyboard Shortcuts]] for all of them, and rebind them in Character Setup > Keybinds.
+* Hotkeys are on by default: the game has the keyboard (WASD to move, T to talk) and Tab switches to the chat bar. See [[Keyboard Shortcuts]] for all of them.

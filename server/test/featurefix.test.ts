@@ -199,7 +199,7 @@ test("featurefix", async () => {
     religion.bibleIconState = before;
   }
 
-  // The brain damaged get past the IC word filter
+  // Only the stupid (TRAIT_DUMB) get past the IC word filter
   {
     const { icFilter } = await import("../src/game/ic_filter");
     const { livingSay } = await import("../src/game/speech");
@@ -212,13 +212,13 @@ test("featurefix", async () => {
     livingSay(M, "a bannedword here");
     assert.ok(said.some((m) => m.includes("prohibited in IC chat")), "filtered when healthy");
     said.length = 0;
-    M.adjustOrganLoss("brain", 39);
+    M.adjustOrganLoss("brain", 150);
     livingSay(M, "a bannedword here");
-    assert.ok(said.some((m) => m.includes("prohibited in IC chat")), "still filtered below 40 brain damage");
+    assert.ok(said.some((m) => m.includes("prohibited in IC chat")), "brain damage alone doesn't skip it");
     said.length = 0;
-    M.adjustOrganLoss("brain", 1);
+    M.traits.add((await import("../src/engine/traits")).Trait.Dumb, "test");
     livingSay(M, "a bannedword here");
-    assert.ok(!said.some((m) => m.includes("prohibited in IC chat")), "not filtered with brain damage");
+    assert.ok(!said.some((m) => m.includes("prohibited in IC chat")), "not filtered with TRAIT_DUMB");
     M.client = null;
     icFilter.regex = before;
   }
@@ -338,11 +338,13 @@ test("featurefix", async () => {
     await fryer.attackBy(crowbar, cook);
     assert.equal(crowbar.loc, cook, "no frying tools for an ordinary cook");
     world.events.emit("crafted", cook, { type: "/datum/crafting_recipe/food/stew", name: "Stew" }, null);
+    assert.ok(!cook.mind.traits.has(Trait.MasterChef), "the stew doesn't count");
+    world.events.emit("crafted", cook, { type: "/datum/crafting_recipe/food/superbiteburger", name: "Super Bite Burger" }, null);
     assert.ok(cook.mind.traits.has(Trait.MasterChef));
     assert.ok(said.some((m) => m.includes("You have mastered cooking!")));
     await fryer.attackBy(crowbar, cook);
     assert.ok(fryer.frying, "the master chef fries a crowbar");
-    world.events.emit("crafted", cook, { type: "/datum/crafting_recipe/food/stew", name: "Stew" }, null);
+    world.events.emit("crafted", cook, { type: "/datum/crafting_recipe/food/superbiteburger", name: "Super Bite Burger" }, null);
     assert.equal(said.filter((m) => m.includes("mastered")).length, 1, "told once");
   }
   // CentCom's interns (the newer /tg/station's), spawnable from the admin outfit list
@@ -909,5 +911,67 @@ test("featurefix", async () => {
     assert.equal(squid.species.type, "/datum/species/squid", "species/squid is a squidperson");
     eth.qdel();
     squid.qdel();
+  }
+  // The budget cards in the heads' lockers name their department (the economy is up before the map's atoms)
+  {
+    const { Item } = await import("../src/engine/item");
+    const cards = [...world.instancesOf<any>(Item)].filter((c: any) => c.isType("/obj/item/card/id/departmental_budget"));
+    assert.ok(cards.length > 0, "the map has budget cards");
+    for (const c of cards) assert.ok(!c.name.includes("FUCK") && c.account, `${c.type} is named for its account: ${c.name}`);
+  }
+  // The energy gun's charge bars, one per quarter of the cell, each 3px further along (the client draws the offsets)
+  {
+    const g = world.spawn<any>("/obj/item/gun/energy/e_gun", here);
+    const bars = () => g.buildOverlays().filter((o: any) => o.state === "energy_charge_disable").map((o: any) => o.px);
+    assert.deepEqual(bars().sort(), [0, 3, 6, 9], "four bars when full");
+    g.cell.charge = g.cell.maxcharge / 2;
+    g.updateIcon();
+    assert.deepEqual(bars().sort(), [0, 3], "two at half");
+    assert.equal(g.itemState, "energydisable2", "and the in-hand sprite follows");
+    g.cell.charge = 0;
+    g.updateIcon();
+    assert.ok(g.buildOverlays().some((o: any) => o.state === "energy_empty"), "empty");
+    g.qdel();
+  }
+  // Everything that smooths shows the corners its neighbours call for, a shuttle's windows too once it has docked
+  // again (the turfs land one at a time; the windows were joined only to the ones before them)
+  {
+    const { cornerStates, adjacencies } = await import("../src/game/smoothing");
+    const { shuttleHooks, docks } = await import("../src/game/shuttle/shuttle");
+    const stale = () => {
+      const bad: string[] = [];
+      for (const t of world.level(world.stationZ)!.turfs) {
+        if (!t) continue;
+        for (const a of [t, ...t.contents] as any[]) {
+          if (!a.smooth || !a.smoothCorners) continue;
+          const want = cornerStates(adjacencies(a)).join(" ");
+          const have = a.smoothCorners.map((o: any) => o.state).join(" ");
+          if (want !== have) bad.push(`${a.type}@${t.x},${t.y}: ${have} != ${want}`);
+        }
+      }
+      return bad;
+    };
+    assert.deepEqual(stale().slice(0, 5), [], "the map smooths, the shuttles loaded from templates too");
+    const arrivals = shuttleHooks.shuttles().find((sh: any) => sh.id === "arrivals" && sh.currentDock && sh.z === world.stationZ);
+    assert.ok(arrivals, "the arrivals shuttle is docked at the station");
+    const dock = docks.get(arrivals.currentDock!)!;
+    arrivals.moveTo(dock.x, dock.y, dock.z, dock.dir, arrivals.currentDock);
+    assert.deepEqual(stale().slice(0, 5), [], "and the arrivals shuttle still does after docking");
+  }
+  // Hotkeys are on by default (the game has the focus, Tab goes to the chat); savefiles from before move over once
+  {
+    const { loadPrefs } = await import("../src/game/preferences");
+    const { db } = await import("../src/database/db");
+    const { Player, defaultPreferences } = await import("../src/net/player");
+    assert.equal(defaultPreferences("someone").hotkeys, true, "on for new players");
+    const old = new Player("oldprefs", "Old Prefs", "dev:oldprefs", null, null);
+    await db.savePrefs("oldprefs", { hotkeys: false, slots: [] });
+    await loadPrefs(old);
+    assert.equal(old.prefs.hotkeys, true, "an old savefile's saved default moves to hotkeys");
+    assert.equal(old.prefs.savefileVersion, 1);
+    const chose = new Player("choseold", "Chose Old", "dev:choseold", null, null);
+    await db.savePrefs("choseold", { hotkeys: false, savefileVersion: 1, slots: [] });
+    await loadPrefs(chose);
+    assert.equal(chose.prefs.hotkeys, false, "a choice made since is kept");
   }
 });

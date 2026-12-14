@@ -6,10 +6,11 @@ import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 
 interface Step {
-  state: string;
-  /** How long this step lasts before the next one */
+  /** The state shown: a flick() or the screen's new icon_state. None for a step that is only a sound or a callback */
+  state?: string;
+  /** sleep() after the step, in ms */
   ms: number;
-  /** flick(): play the state's animation once over the step, rather than showing its first frame */
+  /** flick(): play the state's animation once over the screen, at the dmi's delays, rather than set icon_state */
   flick?: boolean;
   /** cinematic_sound() at the start of the step */
   sound?: string;
@@ -18,25 +19,29 @@ interface Step {
 }
 interface CinematicDef {
   steps: Step[];
-  /** cleanup_time: how long the last screen stays up, in deciseconds */
+  /** cleanup_time: how long the last screen stays up after content(), in deciseconds */
   cleanup: number;
 }
 
 const BOOM = "sound/effects/explosion_distant";
+const INTRO_NUKE: Step = { state: "intro_nuke", ms: 3500, flick: true };
+/** The station blows up and the summary waits under the explosion (nuke_win, selfdestruct, cult_nuke, annihilation) */
+const nukeBoom = (summary: string): Step[] => [INTRO_NUKE, { state: "station_explode_fade_red", ms: 0, flick: true, sound: BOOM, special: true }, { state: summary, ms: 0 }];
+// Each one's content(), step for step
 const CINEMATICS: Record<string, CinematicDef> = {
-  nuke_win: { cleanup: 300, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_explode_fade_red", ms: 2700, flick: true, sound: BOOM, special: true }, { state: "summary_nukewin", ms: 0 }] },
-  nuke_miss: { cleanup: 300, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_intact_fade_red", ms: 1000, flick: true, sound: BOOM, special: true }, { state: "summary_nukefail", ms: 0 }] },
+  nuke_win: { cleanup: 300, steps: nukeBoom("summary_nukewin") },
+  nuke_miss: { cleanup: 300, steps: [INTRO_NUKE, { ms: 0, sound: BOOM, special: true }, { state: "station_intact_fade_red", ms: 0, flick: true }, { state: "summary_nukefail", ms: 0 }] },
   // Also used for the blob
-  selfdestruct: { cleanup: 300, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_explode_fade_red", ms: 2700, flick: true, sound: BOOM, special: true }, { state: "summary_selfdes", ms: 0 }] },
-  selfdestruct_miss: { cleanup: 300, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_intact", ms: 0, sound: BOOM, special: true }] },
-  malf: { cleanup: 300, steps: [{ state: "intro_malf", ms: 7600, flick: true }, { state: "station_explode_fade_red", ms: 2700, flick: true, sound: BOOM, special: true }, { state: "summary_malf", ms: 0 }] },
-  cult: { cleanup: 300, steps: [{ state: "intro_cult", ms: 2500, flick: true }, { state: "intro_cult", ms: 2800, sound: "sound/magic/enter_blood" }, { state: "intro_cult", ms: 2000, sound: "sound/machines/terminal_off" }, { state: "station_corrupted", ms: 7000, flick: true, sound: "sound/effects/ghost" }, { state: "station_corrupted", ms: 0, special: true }] },
-  cult_nuke: { cleanup: 300, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_explode_fade_red", ms: 2700, flick: true, sound: BOOM, special: true }, { state: "summary_cult", ms: 0 }] },
-  annihilation: { cleanup: 300, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_explode_fade_red", ms: 2700, flick: true, sound: BOOM, special: true }, { state: "summary_totala", ms: 0 }] },
-  fake: { cleanup: 100, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "summary_selfdes", ms: 0, flick: true, sound: "sound/items/bikehorn", special: true }] },
-  no_core: { cleanup: 100, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "station_intact", ms: 10000, sound: "sound/ambience/signal" }] },
-  nuke_far: { cleanup: 0, steps: [{ state: "station_intact", ms: 0, sound: BOOM, special: true }] },
-  clownop: { cleanup: 100, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "summary_selfdes", ms: 0, flick: true, sound: "sound/items/airhorn", special: true }] },
+  selfdestruct: { cleanup: 300, steps: nukeBoom("summary_selfdes") },
+  selfdestruct_miss: { cleanup: 300, steps: [INTRO_NUKE, { state: "station_intact", ms: 0, sound: BOOM, special: true }] },
+  malf: { cleanup: 300, steps: [{ state: "intro_malf", ms: 7600, flick: true }, { state: "station_explode_fade_red", ms: 0, flick: true, sound: BOOM, special: true }, { state: "summary_malf", ms: 0 }] },
+  cult: { cleanup: 300, steps: [{ state: "", ms: 0 }, { state: "intro_cult", ms: 2500, flick: true }, { ms: 2800, sound: "sound/magic/enter_blood" }, { ms: 2000, sound: "sound/machines/terminal_off" }, { state: "station_corrupted", ms: 7000, flick: true, sound: "sound/effects/ghost" }, { ms: 0, special: true }] },
+  cult_nuke: { cleanup: 300, steps: nukeBoom("summary_cult") },
+  annihilation: { cleanup: 300, steps: nukeBoom("summary_totala") },
+  fake: { cleanup: 100, steps: [INTRO_NUKE, { state: "summary_selfdes", ms: 0, flick: true, sound: "sound/items/bikehorn", special: true }] },
+  no_core: { cleanup: 100, steps: [INTRO_NUKE, { state: "station_intact", ms: 10000, flick: true, sound: "sound/ambience/signal" }] },
+  nuke_far: { cleanup: 0, steps: [{ ms: 0, sound: BOOM, special: true }] },
+  clownop: { cleanup: 100, steps: [INTRO_NUKE, { state: "summary_selfdes", ms: 0, flick: true, sound: "sound/items/airhorn", special: true }] },
 };
 
 /** subtypesof(/datum/cinematic), by id */
@@ -57,7 +62,7 @@ export function playCinematic(id: string, watchers: Mob[] | "world", special?: (
   playing = me;
   const who = global ? [...world.mobs] : watchers;
   // nuke_far shows nothing on screen, it's just the boom
-  const visible = def.steps.some((s) => s.ms > 0) || def.cleanup > 0;
+  const visible = def.steps.some((s) => s.state !== undefined) || def.cleanup > 0;
   for (const m of who) {
     cinematicLocked.add(m);
     if (visible) m.client?.sendFx({ kind: "cinematic", icon: "icons/effects/station_explosion", steps: def.steps.map((s) => ({ state: s.state, ms: s.ms, flick: s.flick })), duration: def.cleanup * 100 });

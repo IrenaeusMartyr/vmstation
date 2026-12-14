@@ -221,11 +221,12 @@ export function isAnimated(def: StateDef | undefined) {
 const domCache = new Map<string, string>();
 
 /** Draws an icon state into a data url. overlays are drawn on top (tinted if coloured) */
-export async function iconDataUrl(icon: string, state: string, dir = SOUTH, overlays: { icon: string; state: string; color?: string; dir?: number }[] = [], color?: string): Promise<string | null> {
+export async function iconDataUrl(icon: string, state: string, dir = SOUTH, overlays: { icon: string; state: string; color?: string; dir?: number; px?: number; py?: number; layer?: number }[] = [], color?: string): Promise<string | null> {
   const key = JSON.stringify([icon, state, dir, overlays, color]);
   const hit = domCache.get(key);
   if (hit) return hit;
-  const layers = [{ icon, state, color, dir }, ...overlays];
+  // Overlays in layer order, each at its pixel offset (BYOND's pixel_y points up)
+  const layers: { icon: string; state: string; color?: string; dir?: number; px?: number; py?: number }[] = [{ icon, state, color, dir }, ...[...overlays].sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0))];
   let canvas: HTMLCanvasElement | null = null;
   for (const l of layers) {
     const meta = await loadIcon(l.icon);
@@ -254,7 +255,7 @@ export async function iconDataUrl(icon: string, state: string, dir = SOUTH, over
       tctx.globalCompositeOperation = "destination-in";
       tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
     }
-    canvas.getContext("2d")!.drawImage(tmp, 0, 0);
+    canvas.getContext("2d")!.drawImage(tmp, l.px ?? 0, -(l.py ?? 0));
   }
   if (!canvas) return null;
   const url = canvas.toDataURL();

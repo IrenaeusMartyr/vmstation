@@ -88,6 +88,12 @@ class World {
   pendingInit: Atom[] = [];
   /** Atoms spawned by map atoms while they initialised; they get lateInitialize() with the map's own */
   private spawnedDuringMapload: Atom[] = [];
+  /** What map atoms made while initialising since the last call, for a loader's second pass (shuttle templates) */
+  takeSpawnedDuringMapload(): Atom[] {
+    const spawned = this.spawnedDuringMapload;
+    this.spawnedDuringMapload = [];
+    return spawned;
+  }
   loading = false;
   /** set while atoms placed by a map load initialise (Initialize(mapload) in the original) */
   mapload = false;

@@ -15,6 +15,9 @@ export function installApiRoutes(app: Express) {
       maxPlayers: settings.server.maxPlayers,
       discord: !!settings.auth.discord.clientId,
       devLogin: settings.auth.devLogin,
+      // Only the Discord server's members play: its invite link for the sign-in page
+      guildOnly: !!settings.auth.discord.guild.id,
+      guildInvite: settings.auth.discord.guild.id ? settings.auth.discord.guild.invite : "",
     });
   });
   // The player facing changelog (docs/CHANGELOG.md), shown when joining like the original

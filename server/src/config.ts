@@ -24,7 +24,10 @@ export interface AppSettings {
     roundStatsUrl: string;
     gameLogUrl: string;
   };
-  auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
+  auth: { discord: { clientId: string; clientSecret: string; redirectPath: string;
+    /** DISCORD_GUILD: only members of this Discord server (its id) may sign in; GUILD_INVITE its invite link for the
+     *  sign-in page; GUILD_ROLE a role (its id) they must also have. All empty: anyone with a Discord account */
+    guild: { id: string; invite: string; role: string } }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>>;
     /** ANNOUNCE_ADMIN_LOGOUT / ANNOUNCE_ADMIN_LOGIN: tell the other admins when an admin leaves or joins mid-round */
     announceAdminLogout: boolean; announceAdminLogin: boolean;
@@ -267,7 +270,8 @@ export function loadSettings(): AppSettings {
       gameLogUrl: env("GAMELOGURL"),
     },
     auth: {
-      discord: { clientId: env("DISCORD_CLIENT_ID"), clientSecret: env("DISCORD_CLIENT_SECRET"), redirectPath: env("DISCORD_REDIRECT_PATH", "/auth/discord/callback") },
+      discord: { clientId: env("DISCORD_CLIENT_ID"), clientSecret: env("DISCORD_CLIENT_SECRET"), redirectPath: env("DISCORD_REDIRECT_PATH", "/auth/discord/callback"),
+        guild: { id: env("DISCORD_GUILD"), invite: env("DISCORD_GUILD_INVITE"), role: env("DISCORD_GUILD_ROLE") } },
       sessionSecret: env("SESSION_SECRET"),
       devLogin: bool("DEV_LOGIN", false),
       devLoginRank: RANKS.includes(devRank) ? devRank : null,

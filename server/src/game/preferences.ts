@@ -6,7 +6,7 @@ import { randomFeatures } from "./mobs/names";
 import { S2C, JoblessRole } from "@vmstation/shared";
 import { settings } from "../config";
 import {
-  Backbag, defaultPreferences, GhostAccs, GhostOthers, ParallaxPref, parallaxLayersMax, SecurityDepartment, UI_STYLES, UplinkSpawnLoc, uiStyle2Icon,
+  Backbag, defaultPreferences, GhostAccs, GhostOthers, ParallaxPref, parallaxLayersMax, SAVEFILE_VERSION_MAX, SecurityDepartment, UI_STYLES, UplinkSpawnLoc, uiStyle2Icon,
   type Player, type Preferences,
 } from "../net/player";
 import { escapeHtml as e } from "../engine/atom";
@@ -156,7 +156,15 @@ function loadPreferences(p: Player, S: Savefile): boolean {
   for (const [k, v] of Object.entries(d)) if (typeof v === "boolean") (pr as unknown as Record<string, unknown>)[k] = sanitizeBool((pr as unknown as Record<string, unknown>)[k], v);
   if (!Array.isArray(pr.ignoring)) pr.ignoring = [];
   if (!pr.actionButtonsScreenLocs || typeof pr.actionButtonsScreenLocs !== "object") pr.actionButtonsScreenLocs = {};
+  updatePreferences(pr, typeof S.savefileVersion === "number" ? S.savefileVersion : 0);
   return true;
+}
+
+/** update_preferences(): savefiles from before a change brought up to date, once */
+function updatePreferences(pr: Preferences, currentVersion: number) {
+  // 1: hotkeys became the default; savefiles from before it had the old default saved, not a choice
+  if (currentVersion < 1) pr.hotkeys = true;
+  pr.savefileVersion = SAVEFILE_VERSION_MAX;
 }
 
 /** save_preferences() */

@@ -10,6 +10,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { settings, ROOT, ENVIRONMENT } from "./config";
 import { info, warn } from "./log";
 import { installAuthRoutes, sessionFrom } from "./auth/routes";
+import { sessionPassesGuild } from "./auth/discord_guild";
 import { StationRoom } from "./net/room";
 import { bootGame } from "./game";
 import { Master } from "./controllers/master";
@@ -68,12 +69,15 @@ async function main() {
     if (!s) return res.redirect("/signin");
     const ban = await game.banInfo(s.userkey, req.ip, s.discordId);
     if (ban && ban.kind !== "cluwne" && !sessionIsAdmin(s)) return res.redirect("/signin");
+    // Only the Discord server's members: an old or unchecked session goes back through Discord to be checked
+    if (!sessionPassesGuild(s)) return res.redirect("/auth/discord");
     return page("game.html")(req, res, next);
   });
   // The web admin panel: admins only, signed in (the rank check is the room's too)
   app.get("/admin", async (req, res, next) => {
     const s = sessionFrom(req);
     if (!s) return res.redirect("/signin");
+    if (!sessionPassesGuild(s)) return res.redirect("/auth/discord");
     const devAdmin = settings.auth.devLogin && s.discordId.startsWith("dev:") && !!settings.auth.devLoginRank;
     if (!sessionIsAdmin(s) && !devAdmin) return res.redirect("/game");
     return page("admin.html")(req, res, next);

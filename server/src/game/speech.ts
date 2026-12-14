@@ -655,13 +655,6 @@ export function canSpeakVocal(mob: Living): boolean {
   return true;
 }
 
-/** vmstation: brain damage of 40 or more skips the IC filter */
-const IC_FILTER_BRAIN_DAMAGE = 40;
-/** At least IC_FILTER_BRAIN_DAMAGE brain damage, or stupid from a trauma */
-function brainDamaged(mob: Living): boolean {
-  return mob.hasTrait(Trait.Dumb) || mob.getOrganLoss("brain") >= IC_FILTER_BRAIN_DAMAGE;
-}
-
 /**
  * living/say(): prefixes pick a mode (radio, whisper, hivemind), the speaker's state limits what they can say, the
  * message is treated for their impediments and dressed in spans, the radio takes its share, and the rest is heard
@@ -670,9 +663,9 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   const p = mob.client;
   const spans = [...(opts.spans ?? [])];
   let language = opts.language ?? null;
-  // The filter doesn't act on the sanitized message, but the raw message. vmstation: the brain damaged and the
-  // stupid say what they like
-  const icBlocked = !!p && !opts.forced && !brainDamaged(mob) && !!icFilter.regex?.test(message);
+  // The filter doesn't act on the sanitized message, but the raw message. vmstation: the stupid (TRAIT_DUMB) say
+  // what they like
+  const icBlocked = !!p && !opts.forced && !mob.hasTrait(Trait.Dumb) && !!icFilter.regex?.test(message);
   message = message.trim().slice(0, MAX_MESSAGE_LEN);
   if (!message) return;
   if (icBlocked) {

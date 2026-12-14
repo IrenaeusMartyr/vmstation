@@ -98,13 +98,13 @@
 .chat-output.dark #newMessages:hover {background: #171717;}
 .chat-output.dark #newMessages i {vertical-align: middle; padding-left: 3px;}
 .chat-output.dark #ping {
-	position: absolute;
-	top: 0;
-	right: 135px;
+	float: right;
+	clear: both;
 	width: 45px;
 	background: #202020;
-	height: 30px;
-	padding: 8px 0 2px 0;
+	height: 40px;
+	padding: 6px 0 0 0;
+	box-sizing: border-box;
 }
 .chat-output.dark #ping i {display: block; text-align: center;}
 .chat-output.dark #ping .ms {

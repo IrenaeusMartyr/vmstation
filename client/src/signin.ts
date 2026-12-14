@@ -31,6 +31,13 @@ async function main() {
     h("div", { class: "players" }, `${cfg.players} / ${cfg.maxPlayers} players online`),
     error ? h("div", { class: "error" }, error) : null,
   );
+  // Only the members of the server's Discord can play: say so, with its invite link
+  if (cfg.guildOnly && !(me.signedIn && me.ban)) {
+    box.append(h("div", { class: "guild" },
+      h("div", null, "This server is for members of our Discord server."),
+      cfg.guildInvite ? h("a", { class: "btn guild-invite", href: cfg.guildInvite, target: "_blank", rel: "noopener" }, "Join our Discord server") : null,
+    ));
+  }
   if (me.signedIn && me.ban) {
     const b = me.ban;
     box.append(

@@ -5,6 +5,7 @@ import { settings } from "../config";
 import { COOKIE, signSession, toUserkey, verifySession, rankFor, type Session } from "./session";
 import { game } from "../game/hooks";
 import { log, LogCategory } from "../log";
+import { checkGuildMembership, discordScopes, GuildCheck, guildGateOn, guildRefusal, stampGuild } from "./discord_guild";
 
 const DISCORD_API = "https://discord.com/api";
 
@@ -38,7 +39,7 @@ export function installAuthRoutes(app: Express) {
     url.searchParams.set("client_id", clientId);
     url.searchParams.set("redirect_uri", redirectUri());
     url.searchParams.set("response_type", "code");
-    url.searchParams.set("scope", "identify");
+    url.searchParams.set("scope", discordScopes());
     url.searchParams.set("state", state);
     url.searchParams.set("prompt", "none");
     res.redirect(url.toString());
@@ -69,6 +70,15 @@ export function installAuthRoutes(app: Express) {
       const meRes = await fetch(`${DISCORD_API}/users/@me`, { headers: { Authorization: `${token.token_type} ${token.access_token}` } });
       if (!meRes.ok) throw new Error(`users/@me ${meRes.status}`);
       const me = (await meRes.json()) as { id: string; username: string; global_name?: string; avatar?: string };
+      if (guildGateOn()) {
+        const member = await checkGuildMembership(token.token_type, token.access_token);
+        if (member !== GuildCheck.Member) {
+          log(LogCategory.Access, `discord login refused for ${me.username} (${me.id}): ${member === GuildCheck.MissingRole ? "missing the role" : "not in the server"}`);
+          res.clearCookie(COOKIE);
+          res.redirect("/signin?error=" + encodeURIComponent(guildRefusal(member === GuildCheck.MissingRole)));
+          return;
+        }
+      }
       const userkey = await game.userkeyForDiscord(me.id, toUserkey(me.username));
       const session: Session = {
         discordId: me.id,
@@ -77,7 +87,7 @@ export function installAuthRoutes(app: Express) {
         username: me.username.toLowerCase(),
         avatar: me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=64` : null,
       };
-      setSession(res, session);
+      setSession(res, stampGuild(session));
       log(LogCategory.Access, `discord login ${me.username} (${me.id}) as ${userkey}`);
       res.redirect("/game");
     } catch (e) {

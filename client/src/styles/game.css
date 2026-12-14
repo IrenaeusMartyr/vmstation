@@ -34,6 +34,7 @@
 .chat-output { position: relative; flex: 1 1 auto; overflow: hidden; }
 .chat-output .chat-body { position: absolute; inset: 0; height: auto !important; }
 #userBar, #newMessages, .chat-output .popup { z-index: 5; }
+#userBar #options { clear: both; }
 .chat-input { display: flex; border-top: 1px solid var(--border); background: var(--bg2); }
 .chat-input select { border: 0; border-right: 1px solid var(--border); border-radius: 0; }
 .chat-input input { flex: 1; border: 0; border-radius: 0; padding: 6px; font-size: 13px; }

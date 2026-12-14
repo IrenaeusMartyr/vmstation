@@ -83,6 +83,8 @@ export class Hud {
   els: El[] = [];
   showInventory = true;
   private screens: Phaser.GameObjects.GameObject[] = [];
+  /** Bumped by every clear(): a fullscreen whose icon finishes loading after the HUD has moved on is dropped */
+  private generation = 0;
   /** steps the animated full screen overlays (the blind vignette) */
   private screenTimers: Phaser.Time.TimerEvent[] = [];
 
@@ -121,6 +123,7 @@ export class Hud {
   }
 
   private clear() {
+    this.generation++;
     for (const e of this.els) for (const o of e.objs) o.destroy();
     this.els = [];
     for (const s of this.screens) s.destroy();
@@ -162,7 +165,8 @@ export class Hud {
     el.itemId = item.id;
     if (item.tip !== undefined) el.tip = { title: item.name, content: item.tip, theme: "", examine: true };
     this.draw(el, item.icon, item.state, { depth: 2 });
-    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: 2 + (o.layer ?? 0) * 0.01, color: o.color });
+    // Overlays keep their pixel offsets (an energy gun's charge bars, one per section)
+    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: 2 + (o.layer ?? 0) * 0.01, color: o.color, px: o.px, py: o.py, dir: o.dir });
   }
 
   rebuild() {
@@ -532,7 +536,11 @@ export class Hud {
 
   /** One fullscreen overlay, animated with the icon's own frame delays */
   private drawFull(f: NonNullable<HudPacket["fullscreens"]>[number], full: number, fh: number, depth: number) {
+    const generation = this.generation;
     void loadIcon(f.icon).then((meta) => {
+      // Stale: the HUD was rebuilt while the icon loaded (a crit or blind overlay from before you ghosted would stay
+      // over the view until the next rebuild, which for an observer may never come)
+      if (generation !== this.generation) return;
       const def = meta?.states[f.state];
       if (!def) return;
       const img = f.tiled

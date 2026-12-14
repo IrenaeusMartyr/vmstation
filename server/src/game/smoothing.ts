@@ -87,3 +87,20 @@ export function smoothNeighbors(center: Atom) {
       for (const c of n.contents) if ((c as unknown as Smoothable).smooth) smoothIcon(c as unknown as Smoothable);
     }
 }
+
+/** queue_smooth() over a block that changed all at once (a shuttle landing): each smoothable turf and anchored atom on
+ *  it or bordering it is smoothed once, after all of it is in place */
+export function smoothArea(turfs: Iterable<Turf>) {
+  const seen = new Set<Turf>();
+  for (const t of turfs) {
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++) {
+        const n = world.turfAt(t.x + dx, t.y + dy, t.z);
+        if (n) seen.add(n);
+      }
+  }
+  for (const n of seen) {
+    if ((n as unknown as Smoothable).smooth) smoothIcon(n as unknown as Smoothable);
+    for (const c of n.contents) if ((c as unknown as Smoothable).smooth) smoothIcon(c as unknown as Smoothable);
+  }
+}

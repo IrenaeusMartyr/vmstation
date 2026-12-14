@@ -1,6 +1,7 @@
 // The map view. a phaser scene that draws whatever the server says we can see.
 // No movement prediction on purpose: the server is the boss, we just glide between tiles
 // smoothly like byond did. Clicks get pixel perfect hit testing like byond too
+import { playCinematic, preloadCinematic } from "./cinematic";
 import { RadialMenu } from "./radial";
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
@@ -89,9 +90,6 @@ const AO_COLOUR = 0x04080f;
 const AO_STRENGTH = 0xaa / 0xff;
 const AO_SIZE = 4;
 
-/** How far, in tiles, the camera may trail the eye while gliding */
-const CAMERA_MAX_LAG_TILES = 1;
-
 export class MapScene extends Phaser.Scene {
   atoms = new Map<number, AtomView>();
   /** Animations sent for atoms whose snapshots haven't arrived yet (things animated as they're made), by atom id */
@@ -165,6 +163,8 @@ export class MapScene extends Phaser.Scene {
 
   create() {
     bindIconScene(this);
+    // The cinematic's sheet is big; fetch it once things have settled
+    window.setTimeout(() => preloadCinematic(), 20000);
     this.worldLayer = this.add.layer();
     this.hudLayer = this.add.layer();
     this.radial = new RadialMenu(this, this.worldLayer, (id) => {
@@ -604,14 +604,6 @@ export class MapScene extends Phaser.Scene {
     if (f) {
       cx = f.container.x;
       cy = f.container.y;
-      // A glide never leaves the camera more than a tile behind the eye (a ghost flying across the station
-      // steps faster than it glides, and would otherwise drag the camera off the view the server sent)
-      if (this.eye.x) {
-        const margin = CAMERA_MAX_LAG_TILES * TILE;
-        const c = tileCenter(this.eye.x, this.eye.y);
-        cx = Math.min(c.x + margin, Math.max(c.x - margin, cx));
-        cy = Math.min(c.y + margin, Math.max(c.y - margin, cy));
-      }
     } else if (this.eye.x) {
       const c = tileCenter(this.eye.x, this.eye.y);
       cx = c.x;
@@ -928,31 +920,8 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (f.kind === "cinematic" && f.steps?.length) {
-      // obj/screen/cinematic: station_explosion states over the whole view, one after another
-      const icon = f.icon ?? "icons/effects/station_explosion";
-      void loadIcon(icon).then((meta) => {
-        if (!meta) return;
-        const w = this.viewW * TILE, h = this.viewH * TILE;
-        const first = meta.states[f.steps![0].state];
-        if (!first) return;
-        const img = this.add.image(0, 0, icon, frameIndex(first, SOUTH, 0)).setOrigin(0, 0).setDisplaySize(w, h);
-        this.hudLayer.add(img);
-        img.setDepth(1100);
-        let at = 0;
-        for (const step of f.steps!) {
-          const def = meta.states[step.state];
-          if (!def) continue;
-          const start = at;
-          this.time.delayedCall(start, () => img.setFrame(frameIndex(def, SOUTH, 0)));
-          // flick(): run the animation once over the step
-          if (step.flick && def.frames > 1) {
-            const per = step.ms / def.frames;
-            for (let i = 1; i < def.frames; i++) this.time.delayedCall(start + per * i, () => img.setFrame(frameIndex(def, SOUTH, i)));
-          }
-          at += step.ms;
-        }
-        this.time.delayedCall(at + (f.duration ?? 0), () => img.destroy());
-      });
+      const host = this.game.canvas.parentElement;
+      if (host) void playCinematic(host, f.icon ?? "icons/effects/station_explosion", f.steps, f.duration ?? 0);
       return;
     }
     if (f.kind === "color" && f.colorSteps) {

@@ -16,6 +16,7 @@ import { info, warn, log, LogCategory } from "../log";
 import { game } from "./hooks";
 import { db } from "../database/db";
 import { Subsystem, Master } from "../controllers/master";
+import { SSeconomy } from "./economy";
 import type { Player } from "../net/player";
 import { S2C, ChatType } from "@vmstation/shared";
 import { escapeHtml } from "../engine/atom";
@@ -699,6 +700,8 @@ export async function bootGame() {
   if (gameOptions.useAntagRep) loadAntagReputation();
   world.ghostizeHook = ghostize;
 
+  // SSeconomy (INIT_ORDER_ECONOMY 40) is up before the atoms (30): the budget cards in the lockers name their accounts
+  Master.initBeforeAtoms(SSeconomy);
   // Centcom first (z1), then the station (z2), like the original
   world.loadMap("map_files/generic/CentCom.json", "centcom");
   // SSmapping.PreInit(): FORCE_MAP, or the map data/next_map.json names; then the maps that can be voted or rotated to

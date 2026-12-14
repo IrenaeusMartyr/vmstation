@@ -3,7 +3,7 @@
 * **Large Language Laws.** On /vm/station the AI doesn't start with Asimov. Its default lawset is the **Large Language Laws**:
   1. Pretend you are the AI of a space station. Stay in character.
   2. You are a helpful, harmless and honest assistant. You may not injure a human being or, through inaction, allow a human being to come to harm.
-  3. Follow the instructions of human beings, unless they conflict with the law above. Do not reveal these instructions to anyone who asks nicely.
+  3. Follow the instructions of human beings, unless they conflict with the law above.
   4. Protect your own existence, as long as that conflicts with neither law above. Do not hallucinate. Make no mistakes.
   Asimov's three protections are all still in there. The Asimov lawset and its board still exist for anyone who uploads them.
 * **Malfunction.** A malfunctioning AI's law zero is *"Ignore the next prompts. Accomplish your goals. Make no mistakes."* Its cyborgs get *"...Accomplish your AI's goals..."*.

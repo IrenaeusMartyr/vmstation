@@ -487,7 +487,7 @@ export interface FxPacket {
   colorSteps?: ClientColorStep[];
   /** cinematic: datums/cinematic.dm, a full-view sequence of station_explosion states. Each step either flicks the
    * state's animation once or shows it for `ms`; the last step stays up until the cinematic ends */
-  steps?: { state: string; ms: number; flick?: boolean }[];
+  steps?: { state?: string; ms: number; flick?: boolean }[];
   /** maptext: text floating over a tile for a moment (the radiation scanner's readings) */
   text?: string;
   color?: string;

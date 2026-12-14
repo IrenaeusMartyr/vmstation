@@ -15,6 +15,9 @@ import { log, LogCategory } from "../log";
 import { game } from "../game/hooks";
 import { syncMind } from "../game/mind";
 import { soundFile } from "../engine/sound_files";
+
+/** SAVEFILE_VERSION_MAX: 1, hotkeys on by default */
+export const SAVEFILE_VERSION_MAX = 1;
 import type { Mind } from "../game/mind";
 
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
@@ -153,8 +156,11 @@ export interface Preferences {
   uiStyle: string;
   /** buttons_locked: new action buttons start locked in place */
   buttonsLocked: boolean;
-  /** hotkeys: the Hotkeys macro set instead of typing into the input bar. Off by default, as in the original */
+  /** hotkeys: the Hotkeys macro set instead of typing into the input bar. vmstation: on by default, so a player joins
+   *  with the game focused and Tab moves to the chat (the original started off, typing into the input bar) */
   hotkeys: boolean;
+  /** savefile_version, as far as this port's preferences go: update_preferences() brings older savefiles up to date */
+  savefileVersion: number;
   /** tgui_fancy / tgui_lock */
   tguiFancy: boolean;
   tguiLock: boolean;
@@ -276,7 +282,8 @@ export function defaultPreferences(name: string): Preferences {
     allowMidroundAntag: true,
     uiStyle: "Midnight",
     buttonsLocked: false,
-    hotkeys: false,
+    hotkeys: true,
+    savefileVersion: SAVEFILE_VERSION_MAX,
     tguiFancy: true,
     tguiLock: true,
     windowFlashing: true,

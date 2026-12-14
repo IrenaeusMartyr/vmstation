@@ -20,9 +20,10 @@ www.vmstation.net/wiki     the wiki
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
 | `.env` | the settings (+ `.env.testing`, `.env.local` overrides) |
-| `build/` | shell scripts: install, build, run, dev, test, setup-db, port-assets, mapedit |
+| `build/` | shell scripts: install, build, run, dev, test, setup-db, mapedit |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
+| `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
 | `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |
 | `docs/` | PORT-LEDGER.md (what got ported), featurefix-ledger.md (fixes and features since the port) and CHANGELOG.md (shown to players) |
 | `wiki/` | the wiki (served at /wiki). `tg2019/` = imported 2019 /tg/ pages (CC BY-SA), `pages/` = our pages and our additions on top of the 2019 ones, `build.sh` builds it into `wiki/dist` |
@@ -74,10 +75,20 @@ without sudo. Behind Cloudflare or another reverse proxy, set `VMSTATION_PUBLIC_
 Settings are Node-style `.env` files at the repository root, loaded in this order (later wins):
 `.env` (the base, every setting is listed there with what it does), `.env.<environment>`
 (`VMSTATION_ENV=testing` loads `.env.testing`), then `.env.local`. Real environment variables beat all of them.
-`.env.local` is gitignored, put your secrets there (copy `.env.local.example`).
+`.env.local` is gitignored, put your secrets there. The quickest way to make it is the questionnaire:
+
+```bash
+python3 tools/setup_env.py   # asks for the server, Discord, admins, database and links; writes .env.local
+```
+
+It keeps an existing `.env.local`'s values as the defaults (and the old file as `.env.local.bak`), generates the
+session secret and comms key, and writes only what differs from `.env`. Or copy `.env.local.example` and edit it.
 
 * **Discord login:** make an application at https://discord.com/developers, add the redirect
   `<VMSTATION_PUBLIC_URL>/auth/discord/callback`, and set `VMSTATION_DISCORD_CLIENT_ID` and `VMSTATION_DISCORD_CLIENT_SECRET`.
+* **Only your Discord server's members:** `VMSTATION_DISCORD_GUILD` (the server's id) lets only its members sign in
+  and play; `VMSTATION_DISCORD_GUILD_INVITE` shows its invite link on the sign-in page, and `VMSTATION_DISCORD_GUILD_ROLE`
+  (a role id) must also be held. Membership is checked at sign-in and again once a day.
 * **Admins:** `VMSTATION_ADMINS` is a list of `name:rank` pairs (discord usernames or ids), with the ranks
   `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`.
   The defaults (`spessmanmaster`, `spessmansuperadmin`, `spessmandev`) are placeholder users.

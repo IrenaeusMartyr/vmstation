@@ -12,6 +12,9 @@ export interface Session {
   /** The discord username (unique, lowercase). This is what VMSTATION_ADMINS is keyed by */
   username?: string;
   avatar: string | null;
+  /** The Discord server and role this session was last checked against (discord_guild.ts), and when */
+  guild?: string;
+  guildCheckedAt?: number;
 }
 
 export const COOKIE = "vmstation_session";

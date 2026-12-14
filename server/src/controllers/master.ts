@@ -48,8 +48,20 @@ class MasterController {
     return this.subsystems.find((s) => s.name === name) as T | undefined;
   }
 
+  /**
+   * Subsystems whose init_order comes before SSatoms (30): here the maps' atoms initialize as they load, so these
+   * initialize before the maps do, and initAll() leaves them be
+   */
+  initBeforeAtoms(...subsystems: Subsystem[]) {
+    for (const ss of subsystems) {
+      ss.init();
+      ss.initialized = true;
+    }
+  }
+
   initAll() {
     for (const ss of this.subsystems) {
+      if (ss.initialized) continue;
       const t = Date.now();
       try {
         ss.init();

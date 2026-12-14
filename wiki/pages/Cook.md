@@ -7,5 +7,4 @@ The dishes that count:
 |---|---|
 | **Living cat/cake hybrid** | a birthday cake, a brain, a heart, 3 slabs of meat, 30u blood, 5u sprinkles and 1u teslium |
 | **Super bite burger** | a bun, 5 plain steaks, 4 tomatoes, 3 cheese wedges, 2 boiled eggs, 5u salt and 5u pepper |
-| **Stew** | a bowl, 10u water, 3 cutlets, a tomato, a potato, a carrot, an eggplant and a mushroom |
 

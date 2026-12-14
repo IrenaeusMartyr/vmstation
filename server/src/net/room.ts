@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { verifySession, type Session } from "../auth/session";
+import { sessionPassesGuild } from "../auth/discord_guild";
 import { associateOnLogin, sessionIsAdmin } from "../admin/holder";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H, parallaxLayersMax } from "./player";
@@ -73,6 +74,7 @@ export class StationRoom extends Room {
   override async onAuth(client: Client, options: JoinOptions, context: AuthContext) {
     const session = verifySession(options?.token ?? "");
     if (!session) throw new Error("not signed in. go to /signin");
+    if (!sessionPassesGuild(session)) throw new Error("your Discord server membership needs checking. sign in again at /signin");
     const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
     const isAdmin = sessionIsAdmin(session) || (settings.auth.devLogin && session.discordId.startsWith("dev:") && !!settings.auth.devLoginRank);
     const ban = await game.checkBan(session.userkey, ip, session.name, isAdmin, session.discordId);
