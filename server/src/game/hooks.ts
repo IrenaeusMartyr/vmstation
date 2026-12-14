@@ -13,7 +13,7 @@ export interface BanInfo {
 
 export const game = {
   /** Returns a reason string if this person may not join */
-  async checkBan(ckey: string, ip: string): Promise<string | null> {
+  async checkBan(ckey: string, ip: string, key: string = ckey, isAdmin = false): Promise<string | null> {
     return null;
   },
   async banInfo(ckey: string): Promise<BanInfo | null> {

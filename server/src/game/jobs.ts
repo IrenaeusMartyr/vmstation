@@ -496,7 +496,13 @@ export function checkPreferences(p: Player): boolean {
  * antagonists who can't go back to the lobby get a random job or the overflow role. Returns the players' jobs, or null
  * when a forced antagonist couldn't be placed and the round must be set up again
  */
-export function divideOccupations(players: Player[]): Map<Player, string> | null {
+export function divideOccupations(players: Player[], triai = false): Map<Player, string> | null {
+  // Holder for Triumvirate is stored in the SSticker, this just processes it
+  if (triai) {
+    const A = JOBS.get("AI");
+    if (A) A.spawnPositions = 3;
+    for (const S of world.atoms.values()) if (S.isType("/obj/effect/landmark/start/ai/secondary")) (S as StartLandmark).latejoinOverride = true;
+  }
   assignment.assigned = new Map();
   assignment.unassigned = players.filter((p) => p.ready && checkPreferences(p) && p.mind && !p.mind.assignedRole);
   assignment.initialPlayersToAssign = assignment.unassigned.length;

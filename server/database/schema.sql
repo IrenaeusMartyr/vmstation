@@ -246,3 +246,14 @@ CREATE TABLE IF NOT EXISTS `SS13_legacy_population` (
   `round_id` INT(11) UNSIGNED NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- revision 1.2: the columns the ban system (sql_ban_system.dm) records
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `computerid` VARCHAR(32) NULL AFTER `ip`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `a_ip` VARCHAR(45) NULL AFTER `a_ckey`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `a_computerid` VARCHAR(32) NULL AFTER `a_ip`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `who` VARCHAR(2048) NULL AFTER `a_computerid`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `adminwho` VARCHAR(2048) NULL AFTER `who`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_ip` VARCHAR(45) NULL AFTER `unbanned_ckey`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_computerid` VARCHAR(32) NULL AFTER `unbanned_ip`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_round_id` INT(11) UNSIGNED NULL AFTER `unbanned_computerid`;
+INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 2);

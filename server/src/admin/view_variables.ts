@@ -16,7 +16,7 @@ import { log, LogCategory } from "../log";
 import { prompts } from "../game/input";
 import { registerUI } from "../game/ui";
 import { addVerb, adminContextItems, runVerb } from "../game/verbs";
-import { messageAdmins } from "../game/announce";
+import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { adminLookupFlw } from "../game/admin_links";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
@@ -1080,7 +1080,7 @@ registerUI("vv", async (p, action, params) => {
       }
       if (amount !== 0) {
         const logMsg = `${usrKey(p)} dealt ${amount} amount of ${Text} damage to ${keyName(L)}`;
-        messageAdmins(`${usrKey(p)} dealt ${amount} amount of ${Text} damage to ${adminLookupFlw(L)}`);
+        messageAdminsHtml(`${escapeHtml(usrKey(p))} dealt ${amount} amount of ${escapeHtml(Text)} damage to ${adminLookupFlw(L)}`);
         log(LogCategory.Admin, logMsg);
         if (L.ckey) adminTicketLog(L.ckey, `<font color='blue'>${escapeHtml(logMsg)}</font>`);
         void newamt;

@@ -13,14 +13,47 @@ type Row = Record<string, any>;
 export interface BanRow {
   id: number;
   kind: "server" | "role" | "cluwne";
+  /** "Server" for a server ban, else the job or role */
   role: string | null;
   reason: string;
   ckey: string | null;
   ip: string | null;
+  computerid?: string | null;
   aCkey: string;
+  aIp?: string | null;
+  aComputerid?: string | null;
   bantime: number;
   expires: number; // 0 = never
   roundId: number;
+  appliesToAdmins?: boolean;
+  who?: string | null;
+  adminwho?: string | null;
+  edits?: string | null;
+  unbannedTime?: number | null;
+  unbannedCkey?: string | null;
+  unbannedIp?: string | null;
+  unbannedComputerid?: string | null;
+  unbannedRoundId?: number | null;
+}
+
+/** The unban panel's search: null fields match anything */
+export interface BanSearch {
+  ckey: string | null;
+  aCkey: string | null;
+  ip: string | null;
+  computerid: string | null;
+}
+
+/** What an edit_ban() sets */
+export interface BanEdit {
+  /** Minutes from the ban time, or null for permanent */
+  durationMinutes: number | null;
+  reason: string;
+  appliesToAdmins: boolean;
+  ckey: string | null;
+  ip: string | null;
+  computerid: string | null;
+  changeMessage: string;
 }
 
 /** The messages table's type column */
@@ -91,6 +124,7 @@ class Database {
   private memBooks: any[] = [];
   private memNotes: MessageRow[] = [];
   private memPlayers = new Map<string, string>();
+  private memPlayerIps = new Map<string, string>();
   private memPlayerFlags = new Map<string, number>();
   private memRound = 0;
   private nextBanId = 1;
@@ -110,22 +144,49 @@ class Database {
       info("database is disabled in settings; using JSON file storage");
       return;
     }
+    if (!(await this.connect())) warn(`couldn't connect to the database (${this.errorMsg}). falling back to file storage`);
+  }
+
+  /** SSdbcore.failed_connections */
+  failedConnections = 0;
+  private lastError = "";
+
+  /** SSdbcore.ErrorMsg() */
+  get errorMsg() {
+    return this.lastError;
+  }
+
+  /** SSdbcore.Connect(): true when connected */
+  async connect(): Promise<boolean> {
+    if (this.pool) return true;
+    if (!settings.database.enabled) return false;
+    const pool = mysql.createPool({
+      host: settings.database.host,
+      port: settings.database.port,
+      user: settings.database.user,
+      password: settings.database.password,
+      database: settings.database.database,
+      connectionLimit: 10,
+      charset: "utf8mb4",
+    });
     try {
-      this.pool = mysql.createPool({
-        host: settings.database.host,
-        port: settings.database.port,
-        user: settings.database.user,
-        password: settings.database.password,
-        database: settings.database.database,
-        connectionLimit: 10,
-        charset: "utf8mb4",
-      });
-      await this.pool.query("SELECT 1");
-      info(`connected to mariadb at ${settings.database.host}:${settings.database.port}/${settings.database.database}`);
+      await pool.query("SELECT 1");
     } catch (e) {
-      warn(`couldn't connect to the database (${(e as Error).message}). falling back to file storage`);
-      this.pool = null;
+      this.lastError = (e as Error).message;
+      this.failedConnections++;
+      void pool.end().catch(() => {});
+      return false;
     }
+    this.pool = pool;
+    info(`connected to mariadb at ${settings.database.host}:${settings.database.port}/${settings.database.database}`);
+    return true;
+  }
+
+  /** SSdbcore.Disconnect() */
+  async disconnect() {
+    const pool = this.pool;
+    this.pool = null;
+    await pool?.end().catch(() => {});
   }
 
   async query<T = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
@@ -177,6 +238,7 @@ class Database {
         timestamp: typeof r.timestamp === "number" ? sqlTime(new Date(r.timestamp)) : r.timestamp,
       }));
       this.memPlayers = new Map(Object.entries(d.players ?? {}));
+      this.memPlayerIps = new Map(Object.entries(d.playerIps ?? {}));
       this.memPlayerFlags = new Map(Object.entries(d.playerFlags ?? {}));
       for (const [ckey, jobs] of Object.entries(d.playtime ?? {})) this.memPlaytime.set(ckey, new Map(Object.entries(jobs as Record<string, number>)));
     } catch {
@@ -187,7 +249,7 @@ class Database {
     if (this.pool) return;
     const playtime: Record<string, Record<string, number>> = {};
     for (const [k, m] of this.memPlaytime) playtime[k] = Object.fromEntries(m);
-    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
+    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
   }
 
   // ---- rounds ----
@@ -219,6 +281,7 @@ class Database {
   async touchPlayer(ckey: string, discordId: string, name: string, ip: string, rank: string | null, roundId: number) {
     if (!this.pool) {
       this.memPlayers.set(ckey, name);
+      this.memPlayerIps.set(ckey, ip);
       this.saveMemory();
       return;
     }
@@ -293,15 +356,150 @@ class Database {
 
   // ---- bans ----
   private rowToBan(r: Row): BanRow {
+    const t = (v: unknown) => (v ? new Date(v as string).getTime() : null);
     return {
-      id: r.id, kind: r.kind, role: r.role, reason: r.reason, ckey: r.ckey, ip: r.ip, aCkey: r.a_ckey,
+      id: r.id, kind: r.kind, role: r.role, reason: r.reason, ckey: r.ckey, ip: r.ip, computerid: r.computerid ?? null, aCkey: r.a_ckey,
+      aIp: r.a_ip ?? null, aComputerid: r.a_computerid ?? null,
       bantime: new Date(r.bantime).getTime(), expires: r.expiration_time ? new Date(r.expiration_time).getTime() : 0, roundId: r.round_id,
+      appliesToAdmins: !!r.applies_to_admins, who: r.who ?? null, adminwho: r.adminwho ?? null, edits: r.edits ?? null,
+      unbannedTime: t(r.unbanned_datetime), unbannedCkey: r.unbanned_ckey ?? null, unbannedIp: r.unbanned_ip ?? null,
+      unbannedComputerid: r.unbanned_computerid ?? null, unbannedRoundId: r.unbanned_round_id ?? null,
     };
+  }
+
+  /** A ban still in force: not lifted and not expired */
+  private banActive(b: BanRow, now = Date.now()) {
+    return !b.unbannedTime && (!b.expires || b.expires > now);
+  }
+
+  /** is_banned_from_with_details(): the bans in force on a ckey, IP or CID for one role, newest first */
+  async bansMatching(ckey: string | null, ip: string | null, computerid: string | null, role: string): Promise<BanRow[]> {
+    if (!this.pool) {
+      return this.memBans
+        .filter((b) => (b.role ?? (b.kind === "server" ? "Server" : null)) === role && ((ckey && b.ckey === ckey) || (ip && b.ip === ip) || (computerid && b.computerid === computerid)) && this.banActive(b))
+        .sort((a, b) => b.bantime - a.bantime);
+    }
+    const rows = await this.query(
+      `SELECT * FROM ${this.t("ban")} WHERE role = ? AND (ckey = ? OR ip = ? OR computerid = ?) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW()) ORDER BY bantime DESC`,
+      [role, ckey, ip, computerid],
+    );
+    return rows.map((r) => this.rowToBan(r));
+  }
+
+  /** build_ban_cache(): every ban in force on a ckey, with whether it applies to admins */
+  async banCacheRows(ckey: string): Promise<BanRow[]> {
+    if (!this.pool) return this.memBans.filter((b) => b.ckey === ckey && this.banActive(b));
+    const rows = await this.query(`SELECT * FROM ${this.t("ban")} WHERE ckey = ? AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`, [ckey]);
+    return rows.map((r) => this.rowToBan(r));
+  }
+
+  /** The roles other than Server a ckey is banned from */
+  async bannedRoles(ckey: string): Promise<string[]> {
+    return (await this.banCacheRows(ckey)).filter((b) => b.role && b.role.toLowerCase() !== "server").map((b) => b.role!);
+  }
+
+  /** COUNT(DISTINCT bantime) of the admin bans an admin has in force */
+  async adminBanCount(aCkey: string): Promise<number> {
+    if (!this.pool) return new Set(this.memBans.filter((b) => b.aCkey === aCkey && b.appliesToAdmins && this.banActive(b)).map((b) => b.bantime)).size;
+    const rows = await this.query(
+      `SELECT COUNT(DISTINCT bantime) AS n FROM ${this.t("ban")} WHERE a_ckey = ? AND applies_to_admins = 1 AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
+      [aCkey],
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
+
+  /** MassInsert() of the ban rows, all with the same ban time */
+  async insertBans(rows: Omit<BanRow, "id" | "bantime">[]): Promise<boolean> {
+    const bantime = Date.now();
+    if (!this.pool) {
+      for (const b of rows) this.memBans.push({ ...b, id: this.nextBanId++, bantime });
+      this.saveMemory();
+      return true;
+    }
+    for (const b of rows) {
+      const id = await this.exec(
+        `INSERT INTO ${this.t("ban")} (bantime, round_id, kind, role, expiration_time, applies_to_admins, reason, ckey, ip, computerid, a_ckey, a_ip, a_computerid, who, adminwho) VALUES (FROM_UNIXTIME(? / 1000), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [bantime, b.roundId, b.kind, b.role, b.expires ? new Date(b.expires) : null, b.appliesToAdmins ? 1 : 0, b.reason, b.ckey, b.ip, b.computerid ?? null, b.aCkey, b.aIp ?? null, b.aComputerid ?? null, b.who ?? null, b.adminwho ?? null],
+      );
+      if (!id) return false;
+    }
+    return true;
+  }
+
+  private banSearchMatches(b: BanRow, s: BanSearch) {
+    return (!s.ckey || b.ckey === s.ckey) && (!s.aCkey || b.aCkey === s.aCkey) && (!s.ip || b.ip === s.ip) && (!s.computerid || b.computerid === s.computerid);
+  }
+
+  /** The unban panel's count */
+  async banSearchCount(s: BanSearch): Promise<number> {
+    if (!this.pool) return this.memBans.filter((b) => this.banSearchMatches(b, s)).length;
+    const rows = await this.query(
+      `SELECT COUNT(id) AS n FROM ${this.t("ban")} WHERE (? IS NULL OR ckey = ?) AND (? IS NULL OR a_ckey = ?) AND (? IS NULL OR ip = ?) AND (? IS NULL OR computerid = ?)`,
+      [s.ckey, s.ckey, s.aCkey, s.aCkey, s.ip, s.ip, s.computerid, s.computerid],
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
+
+  /** The unban panel's page of bans, newest first */
+  async banSearch(s: BanSearch, skip: number, take: number): Promise<BanRow[]> {
+    if (!this.pool) return this.memBans.filter((b) => this.banSearchMatches(b, s)).sort((a, b) => b.id - a.id).slice(skip, skip + take);
+    const rows = await this.query(
+      `SELECT * FROM ${this.t("ban")} WHERE (? IS NULL OR ckey = ?) AND (? IS NULL OR a_ckey = ?) AND (? IS NULL OR ip = ?) AND (? IS NULL OR computerid = ?) ORDER BY id DESC LIMIT ?, ?`,
+      [s.ckey, s.ckey, s.aCkey, s.aCkey, s.ip, s.ip, s.computerid, s.computerid, skip, take],
+    );
+    return rows.map((r) => this.rowToBan(r));
+  }
+
+  async banById(id: number): Promise<BanRow | null> {
+    if (!this.pool) return this.memBans.find((b) => b.id === id) ?? null;
+    const rows = await this.query(`SELECT * FROM ${this.t("ban")} WHERE id = ?`, [id]);
+    return rows.length ? this.rowToBan(rows[0]) : null;
+  }
+
+  /** unban(): the ban marked lifted, by whom and when */
+  async liftBan(id: number, adminCkey: string, adminIp: string | null, adminCid: string | null, roundId: number) {
+    if (!this.pool) {
+      const b = this.memBans.find((x) => x.id === id);
+      if (b) Object.assign(b, { unbannedTime: Date.now(), unbannedCkey: adminCkey, unbannedIp: adminIp, unbannedComputerid: adminCid, unbannedRoundId: roundId });
+      this.saveMemory();
+      return;
+    }
+    await this.exec(`UPDATE ${this.t("ban")} SET unbanned_datetime = NOW(), unbanned_ckey = ?, unbanned_ip = ?, unbanned_computerid = ?, unbanned_round_id = ? WHERE id = ?`, [adminCkey, adminIp, adminCid, roundId, id]);
+  }
+
+  /** edit_ban(): one ban, or with mirroring every ban made at the same time on the same key, IP and CID */
+  async editBans(id: number, mirror: { bantime: number; ckey: string | null; ip: string | null; computerid: string | null } | null, e: BanEdit) {
+    const targets = (b: BanRow) => (mirror ? b.bantime === mirror.bantime && (!mirror.ckey || b.ckey === mirror.ckey) && (!mirror.ip || b.ip === mirror.ip) && (!mirror.computerid || b.computerid === mirror.computerid) : b.id === id);
+    if (!this.pool) {
+      for (const b of this.memBans.filter(targets)) {
+        Object.assign(b, { expires: e.durationMinutes === null ? 0 : b.bantime + e.durationMinutes * 60_000, appliesToAdmins: e.appliesToAdmins, reason: e.reason, ckey: e.ckey, ip: e.ip, computerid: e.computerid, edits: `${b.edits ?? ""}${e.changeMessage}` });
+      }
+      this.saveMemory();
+      return;
+    }
+    const where = mirror
+      ? `bantime = FROM_UNIXTIME(? / 1000)${mirror.ckey ? " AND ckey = ?" : ""}${mirror.ip ? " AND ip = ?" : ""}${mirror.computerid ? " AND computerid = ?" : ""}`
+      : "id = ?";
+    const whereArgs = mirror ? [mirror.bantime, ...[mirror.ckey, mirror.ip, mirror.computerid].filter((x) => x)] : [id];
+    await this.exec(
+      `UPDATE ${this.t("ban")} SET expiration_time = IF(? IS NULL, NULL, bantime + INTERVAL ? MINUTE), applies_to_admins = ?, reason = ?, ckey = ?, ip = ?, computerid = ?, edits = CONCAT(IFNULL(edits,''), ?) WHERE ${where}`,
+      [e.durationMinutes, e.durationMinutes, e.appliesToAdmins ? 1 : 0, e.reason, e.ckey, e.ip, e.computerid, e.changeMessage, ...whereArgs],
+    );
+  }
+
+  /** The player table's key, IP and CID from their last connection */
+  async playerLastConnection(ckey: string): Promise<{ key: string; ip: string | null; computerid: string | null } | null> {
+    if (!this.pool) {
+      const name = this.memPlayers.get(ckey);
+      return name === undefined ? null : { key: name, ip: this.memPlayerIps.get(ckey) ?? null, computerid: null };
+    }
+    const rows = await this.query(`SELECT display_name, ip FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+    return rows.length ? { key: rows[0].display_name, ip: rows[0].ip || null, computerid: null } : null;
   }
 
   async activeBans(ckey: string, ip?: string): Promise<BanRow[]> {
     const now = Date.now();
-    if (!this.pool) return this.memBans.filter((b) => (b.ckey === ckey || (ip && b.ip === ip && b.kind === "server")) && (!b.expires || b.expires > now));
+    if (!this.pool) return this.memBans.filter((b) => (b.ckey === ckey || (ip && b.ip === ip && b.kind === "server")) && !b.unbannedTime && (!b.expires || b.expires > now));
     const rows = await this.query(
       `SELECT * FROM ${this.t("ban")} WHERE (ckey = ? OR (? IS NOT NULL AND ip = ? AND kind = 'server')) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
       [ckey, ip ?? null, ip ?? null],
@@ -310,7 +508,7 @@ class Database {
   }
 
   async allBans(ckey?: string): Promise<BanRow[]> {
-    if (!this.pool) return this.memBans.filter((b) => !ckey || b.ckey === ckey);
+    if (!this.pool) return this.memBans.filter((b) => (!ckey || b.ckey === ckey) && !b.unbannedTime);
     const rows = ckey
       ? await this.query(`SELECT * FROM ${this.t("ban")} WHERE ckey = ? AND unbanned_datetime IS NULL ORDER BY id DESC`, [ckey])
       : await this.query(`SELECT * FROM ${this.t("ban")} WHERE unbanned_datetime IS NULL ORDER BY id DESC LIMIT 200`);

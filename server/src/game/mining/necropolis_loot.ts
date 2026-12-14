@@ -14,7 +14,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { log, LogCategory } from "../../log";
 import { ItemAction } from "../action";
 import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { SpraycanPaintable } from "../components/spraycan_paintable";
 import { Effect, TempVisual } from "../effects/effects";
@@ -657,7 +657,7 @@ export class LavaStaff extends Item {
         const oldName = T.name;
         if (T.terraformTurf(this.turfType)) {
           user.visibleMessage(`<span class='danger'>${e(user.name)} turns ${e(theName(oldName))} into ${this.transformString}!</span>`);
-          messageAdmins(`${adminLookupFlw(user)} fired the lava staff at ${adminVerboseJmp(T)}`);
+          messageAdminsHtml(`${adminLookupFlw(user)} fired the lava staff at ${adminVerboseJmp(T)}`);
           log(LogCategory.Game, `${keyName(user)} fired the lava staff at ${areaCoord(T)}.`);
           this.timer = world.time + this.createCooldown;
           T.playSound("sound/magic/fireball.ogg", 200, true);
@@ -693,7 +693,7 @@ export class Mayhem extends Item {
     }
     user.toChat("<span class='notice'>You shatter the bottle!</span>");
     user.loc?.playSound("sound/effects/glassbr1.ogg", 100, true);
-    messageAdmins(`${adminLookupFlw(user)} has activated a bottle of mayhem!`);
+    messageAdminsHtml(`${adminLookupFlw(user)} has activated a bottle of mayhem!`);
     log(LogCategory.Attack, `${keyName(user)} activated a bottle of mayhem (${this.name})`);
     this.qdel();
   }

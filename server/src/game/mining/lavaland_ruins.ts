@@ -29,12 +29,12 @@ import { AntagDatum, registerAntag } from "../antag/antag";
 import { CustomObjective } from "../antag/objective";
 import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell } from "../spells/spell";
 import { doSmoke } from "../effects/smoke";
-import { ALL_DIRS, CARDINALS, dirOffset } from "@vmstation/shared";
+import { ALL_DIRS, CARDINALS, dirOffset, dirTo } from "@vmstation/shared";
 import { monkeyize } from "../genetics/mutations";
 import { messageAdmins } from "../announce";
 import { pollGhosts } from "../ghost_poll";
 import { equipOutfit, landmarks } from "../jobs";
-import { flashColor, pick, prob, rand, shuffle } from "../util";
+import { flashColor, getEdgeTargetTurf, pick, prob, rand, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
 import { Mind, minds } from "../mind";
 import { isWizard } from "../antag/wizard";
@@ -860,6 +860,7 @@ export class SlidingPuzzle extends Item {
     if (!t) return;
     if (this.prisoner) {
       this.prisoner.forceMove(t);
+      this.prisoner.notransform = false;
       this.prisoner = null;
       return;
     }
@@ -922,20 +923,42 @@ export class PrisonCube extends Item {
   override type = "/obj/item/prisoncube";
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity || !(target instanceof Living)) return;
-    if (!((target as Human).handcuffed || target.stat !== Stat.Conscious)) return user.toChat(`<span class='notice'>${e(this.name)} only accepts restrained or unconcious prisoners.</span>`);
-    const t = target.getTurf();
-    if (!t) return;
-    const cube = world.spawn<SlidingPuzzle>("/obj/effect/sliding_puzzle/prison", t);
-    if (!cube.checkSetupLocation()) {
-      cube.qdel();
-      return user.toChat(`<span class='warning'>${e(this.name)} does nothing.</span>`);
-    }
-    cube.prisoner = target;
-    cube.setup();
-    target.forceMove(cube);
-    user.toChat(`<span class='warning'>You trap ${e(target.name)} in the prison cube!</span>`);
-    this.qdel();
+    // Handcuffed or unconcious
+    if (((target as Human).handcuffed) || target.stat !== Stat.Conscious) {
+      if (!puzzleImprison(target)) return user.toChat(`<span class='warning'>${e(this.name)} does nothing.</span>`);
+      user.toChat(`<span class='warning'>You trap ${e(target.name)} in the prison cube!</span>`);
+      this.qdel();
+    } else user.toChat(`<span class='notice'>${e(this.name)} only accepts restrained or unconcious prisoners.</span>`);
   }
+}
+
+/** puzzle_imprison(): the prisoner is locked in a sliding puzzle, which throws everything loose around it clear */
+export function puzzleImprison(prisoner: Living): boolean {
+  const T = prisoner.getTurf();
+  if (!T) return false;
+  const cube = world.spawn<SlidingPuzzle>("/obj/effect/sliding_puzzle/prison", T);
+  if (!cube.checkSetupLocation()) {
+    cube.qdel();
+    return false;
+  }
+  // First grab the prisoner and move them temporarily into the generator so they won't get thrown around
+  prisoner.notransform = true;
+  prisoner.forceMove(cube);
+  prisoner.toChat("<span class='userdanger'>You're trapped by the prison cube! You will remain trapped until someone solves it.</span>");
+  // Clear the area from objects (and cube user)
+  const thingsToThrow: Movable[] = [];
+  for (const t of world.turfsInRange(T, 1)) for (const AM of t.contents) if (!AM.anchored) thingsToThrow.push(AM as Movable);
+  for (const AM of thingsToThrow) {
+    const throwtarget = getEdgeTargetTurf(T, dirTo(T.x, T.y, AM.x, AM.y));
+    AM.throwAt(throwtarget, 2, 3);
+  }
+  // Create puzzle itself
+  cube.prisoner = prisoner;
+  cube.setup();
+  // Move them into random block
+  const E = pick(cube.elements);
+  prisoner.forceMove(E);
+  return true;
 }
 
 // ================= ash flora =================

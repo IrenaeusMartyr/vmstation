@@ -106,6 +106,12 @@ export class StartLandmark extends Landmark {
   /** used: someone has started here */
   used = false;
 
+  /** latejoin_active, set on the secondary AI starts for an AI Triumvirate */
+  latejoinOverride = false;
+  get latejoinActive(): boolean {
+    return this.latejoinOverride || !!resolvedVars(this.type).latejoinActive;
+  }
+
   /** jobspawn_override: the job always starts on one of these */
   get jobspawnOverride(): boolean {
     return !!resolvedVars(this.type).jobspawnOverride;

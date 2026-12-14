@@ -322,6 +322,27 @@ export class Mob extends Movable {
   /** user_movement_hooks: worn things that hear about every step the player chooses to take (the flight pack) */
   userMovementHooks: { interceptUserMove(direct: number, user: Mob, newLoc: Atom | null, oldLoc: Atom | null): void }[] = [];
 
+  /** control_object: the object an admin possessed (Possess Obj), which their movement keys move */
+  controlObject: Movable | null = null;
+  /** name_archive: the real name kept while possessing an object */
+  nameArchive = "";
+
+  /** client/Move()'s control_object check: a possessed object moves (Move_object()), anything else the mob does */
+  clientMove(dir: number) {
+    const O = this.controlObject;
+    if (!O) return this.relayMove(dir);
+    this.nextStep = Date.now() + 50;
+    if (!this.loc || !dir || this.notransform) return;
+    if (O.density) {
+      O.step(dir);
+      if (!this.controlObject) return;
+      O.dir = dir;
+    } else {
+      const T = O.getTurf()?.getStep(dir) ?? null;
+      O.forceMove(T);
+    }
+  }
+
   /** client/Move(): a mob that isn't living just moves; Living has the rest */
   relayMove(dir: number) {
     this.nextStep = Date.now() + 50;

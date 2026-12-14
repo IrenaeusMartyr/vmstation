@@ -16,7 +16,7 @@ import { keyName } from "./investigate";
 import { savePreferences, sanitizeOoccolor } from "./preferences";
 import { getExpReport } from "./job_exp";
 import { getPolicy, PolicyKeyword } from "./policy";
-import { chatState, toggleOoc, toggleDooc, handleSpamPrevention, Mute } from "./speech";
+import { chatState, toggleOoc, toggleDooc, handleSpamPrevention, Mute, sayState } from "./speech";
 import { Observer } from "./mobs/observer";
 import { BrainMob } from "./mobs/brain";
 import { Living } from "./mobs/living";
@@ -25,7 +25,7 @@ import { isCultist } from "./antag/cult";
 import { religion } from "./religion/religion";
 import { R_ADMIN, R_FUN } from "../admin/rights";
 import { SSblackbox, FeedbackType } from "./blackbox";
-import { adminFullMonty } from "./admin_links";
+import { adminSc, adminFullMonty } from "./admin_links";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -140,6 +140,8 @@ function showPolicy(p: Player): void {
 
 /** pray(): a message to the gods, which is to say the admins. Chaplains, cultists and the spiritual are marked out */
 export function pray(M: Mob, text: string): void {
+  // This is here to try to identify lag problems
+  if (sayState.disabled) return void M.toChat("<span class='danger'>Speech is currently admin-disabled.</span>");
   let msg = text.slice(0, MAX_MESSAGE_LEN - 1);
   if (!msg) return;
   log(LogCategory.Prayer, `${M.client?.key ?? M.ckey}/(${M.name}): ${msg}`);
@@ -168,7 +170,7 @@ export function pray(M: Mob, text: string): void {
     prayerType = "SPIRITUAL PRAYER";
   }
   const msgTmp = escapeHtml(msg);
-  msg = `<span class='adminnotice'><b><font color=${fontColor}>${prayerType}${deity ? ` (to ${escapeHtml(deity)})` : ""}: </font>${adminFullMonty(M)}:</b> <span class='linkify'>${msgTmp}</span></span>`;
+  msg = `<span class='adminnotice'><b><font color=${fontColor}>${prayerType}${deity ? ` (to ${escapeHtml(deity)})` : ""}: </font>${adminFullMonty(M)} ${adminSc(M)}:</b> <span class='linkify'>${msgTmp}</span></span>`;
   for (const A of world.players) {
     if (!A.isAdmin() || !A.prefs.listenPrayers) continue;
     A.toChat(msg, ChatType.Admin);

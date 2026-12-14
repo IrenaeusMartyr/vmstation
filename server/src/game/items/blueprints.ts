@@ -122,7 +122,7 @@ function recalculateFiredoors(A: Area) {
 }
 
 /** create_area() */
-async function createArea(creator: Mob) {
+export async function createArea(creator: Mob) {
   const origin = creator.getTurf();
   if (!origin) return false;
   // Passed into detect_room as break_if_found

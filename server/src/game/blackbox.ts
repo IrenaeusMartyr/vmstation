@@ -131,9 +131,9 @@ class BlackboxSubsystem extends Subsystem {
 
   /** FinalFeedback(): recorded on shutdown */
   private async finalFeedback() {
-    const { tickets } = await import("../admin/ahelp");
+    const { ahelpTickets } = await import("../admin/ahelp");
     const { MessageServer } = await import("./machinery/message_server");
-    this.recordFeedback(FeedbackType.Tally, "ahelp_stats", tickets.filter((t) => t.state === "open").length, "unresolved");
+    this.recordFeedback(FeedbackType.Tally, "ahelp_stats", ahelpTickets.active.length, "unresolved");
     for (const MS of world.instancesOf(MessageServer)) {
       if (MS.pdaMsgs.length) this.recordFeedback(FeedbackType.Tally, "radio_usage", MS.pdaMsgs.length, "PDA");
       if (MS.rcMsgs.length) this.recordFeedback(FeedbackType.Tally, "radio_usage", MS.rcMsgs.length, "request console");

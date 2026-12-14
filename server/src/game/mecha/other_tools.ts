@@ -16,7 +16,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
 import { keyName, areaCoord } from "../investigate";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
 import { isCentcomLevel } from "../levels";
 import { radiationPulse } from "../radiation";
@@ -90,7 +90,7 @@ export class WormholeGenerator extends MechEquipment {
     if (!targetTurf) return undefined;
     const created = createPortalPair(this.getTurf(), targetTurf, null, 300, 1, "/obj/effect/portal/anom");
     const T = target.getTurf();
-    messageAdmins(`${c.occupant ? adminLookupFlw(c.occupant) : "nobody"} used a Wormhole Generator in ${adminVerboseJmp(T)}`);
+    messageAdminsHtml(`${c.occupant ? adminLookupFlw(c.occupant) : "nobody"} used a Wormhole Generator in ${adminVerboseJmp(T)}`);
     log(LogCategory.Game, `${keyName(c.occupant)} used a Wormhole Generator in ${areaCoord(T)}`);
     // QDEL_LIST_IN(created, rand(150,300))
     const delay = rand(150, 300);

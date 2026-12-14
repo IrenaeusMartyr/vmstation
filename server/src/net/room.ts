@@ -54,10 +54,10 @@ export class StationRoom extends Room {
     const session = verifySession(options?.token ?? "");
     if (!session) throw new Error("not signed in. go to /signin");
     const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
-    const ban = await game.checkBan(session.ckey, ip);
+    const isAdmin = !!rankFor(session, settings.admins.users);
+    const ban = await game.checkBan(session.ckey, ip, session.name, isAdmin);
     if (ban) throw new Error(`banned: ${ban}`);
     const existing = playersByCkey.get(session.ckey);
-    const isAdmin = !!rankFor(session, settings.admins.users);
     const online = [...world.players].filter((p) => p.connected).length;
     if (!existing?.mob && !isAdmin && online >= settings.server.maxPlayers) {
       throw new Error(`server is full (${settings.server.maxPlayers} players). try again in a bit`);

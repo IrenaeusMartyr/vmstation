@@ -171,7 +171,7 @@ export function roundStatusHtml(): string | null {
 }
 
 /** Opens (or refreshes) the Round Status window */
-function checkAntagonists(p: Player): void {
+export function checkAntagonists(p: Player): void {
   const html = roundStatusHtml();
   if (html === null) {
     p.toChat("<span class='warning'>The game hasn't started yet!</span>");

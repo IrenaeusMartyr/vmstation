@@ -24,7 +24,11 @@ export { addVerb, type Verb };
 
 /** The admin verbs taken out of an admin's verbs by Adminverbs - Hide All ("all") and Hide Most (a list) */
 export const hiddenAdminVerbs = new WeakMap<Player, "all" | ReadonlySet<string>>();
+/** GLOB.admin_verbs_debug_mapping: verbs given by Debug verbs - Enable (admin/mapping_verbs.ts), and who has them */
+export const debugMappingVerbs = new Set<string>();
+export const debugMappingEnabled = new WeakSet<Player>();
 function verbHidden(p: Player, v: Verb) {
+  if (debugMappingVerbs.has(v.name) && !debugMappingEnabled.has(p)) return true;
   const hidden = hiddenAdminVerbs.get(p);
   if (!hidden) return v.name === "show_verbs";
   if (hidden === "all") return v.rights !== undefined && v.name !== "show_verbs";
@@ -50,6 +54,9 @@ export function runVerb(p: Player, name: string, args: Record<string, unknown>) 
 /** Stat panel tabs other modules add (the Spells panels) */
 export const extraStatTabs: ((m: import("../engine/mob").Mob) => StatTab[])[] = [];
 
+/** Stat panel tabs other modules add for a client (the Tickets panel) */
+export const clientStatTabs: ((p: Player) => StatTab[])[] = [];
+
 export function statTabsFor(p: Player): StatTab[] {
   const tabs: StatTab[] = [];
   const status: StatTab = { name: "Status", lines: [...SSticker.statLines(), ...SSshuttle.statLines()] };
@@ -58,6 +65,7 @@ export function statTabsFor(p: Player): StatTab[] {
   if (mobStatus) status.lines.push(...mobStatus.lines);
   tabs.push(status);
   for (const t of mobTabs) if (t.name !== "Status") tabs.push(t);
+  for (const f of clientStatTabs) tabs.push(...f(p));
   // A mob tab and a verb category with the same name are one tab (BYOND's statpanel() works that way)
   const named = (n: string) => tabs.find((t) => t.name === n);
   const cats = new Map<string, StatTab>();
@@ -158,7 +166,7 @@ addVerb({ name: "rules", label: "Rules", category: "OOC", run: (p) => p.send("op
 addVerb({ name: "wiki", label: "Wiki", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.wiki, confirm: true }) });
 addVerb({ name: "github", label: "Source Code", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.sourceCode, confirm: true }) });
 addVerb({ name: "reportissue", label: "Report Issue", category: "OOC", run: (p) => p.send("open:link", { url: settings.links.bugReport, confirm: true }) });
-addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", run: (p) => p.send("open:say", { mode: "adminhelp" }) });
+addVerb({ name: "adminhelp_open", label: "Adminhelp", category: "Admin", available: (p) => !p.adminhelpBlocked, run: (p) => p.send("open:say", { mode: "adminhelp" }) });
 
 // ---- IC ----
 addVerb({ name: "up", label: "Move Upwards", category: "IC", available: needsMob, run: (p) => {

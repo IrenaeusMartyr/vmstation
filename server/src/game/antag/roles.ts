@@ -33,6 +33,10 @@ export enum SpecialRole {
   Deathsquad = "Deathsquad",
   Lavaland = "Lavaland",
   InternalAffairs = "Internal Affairs Agent",
+  /** Role removed, left here for safety */
+  Overthrow = "Syndicate Mutineer",
+  /** Role removed, left here for safety */
+  Hive = "Hivemind Host",
   /** Added: gang war is not in the original */
   Gangster = "Gangster",
 }

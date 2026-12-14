@@ -24,7 +24,7 @@ const WEST = 8;
 const LEVEL_LINKAGE: Partial<Record<string, Linkage>> = { station: Linkage.Crosslinked, space: Linkage.Crosslinked, empty: Linkage.Crosslinked };
 
 /** /datum/space_level */
-class SpaceLevel {
+export class SpaceLevel {
   readonly neighbours = new Map<number, SpaceLevel>();
   readonly linkage: Linkage | undefined;
   /** Its imaginary place on the grid */
@@ -86,8 +86,12 @@ class TransitionPoint {
 const reverse = (d: number) => (d === NORTH ? SOUTH : d === SOUTH ? NORTH : d === EAST ? WEST : EAST);
 
 /** setup_map_transitions(): lay the crosslinked levels out and point every edge space turf at where it leads */
+/** SSmapping.z_list */
+let zList: SpaceLevel[] = [];
+export const spaceLevels = (): readonly SpaceLevel[] => zList;
+
 export function setupMapTransitions() {
-  const zList = world.levels.map((l) => new SpaceLevel(l));
+  zList = world.levels.map((l) => new SpaceLevel(l));
   const SLS = zList.filter((D) => D.linkage === Linkage.Crosslinked);
   // The grid is sized by every level, crosslinked or not
   const confSetLen = zList.length;

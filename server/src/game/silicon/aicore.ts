@@ -370,7 +370,7 @@ export class LatejoinAiCore extends AICore {
 world.events.on("roundStart", () => {
   for (const L of world.atoms.values()) {
     if (!L.isType("/obj/effect/landmark/start/ai") || (L as StartLandmark).used) continue;
-    if (!resolvedVars(L.type).latejoinActive) continue;
+    if (!(L as StartLandmark).latejoinActive) continue;
     const T = L.getTurf();
     if (T) world.spawn("/obj/structure/AIcore/latejoin_inactive", T);
   }

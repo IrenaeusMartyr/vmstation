@@ -265,7 +265,9 @@ function browsePage(c: WinCtx) {
     const list = page.querySelector<HTMLElement>(`#${CSS.escape(box.dataset.filter!)}`);
     if (!list) return;
     const filter = box.value.toLowerCase();
-    for (const li of list.children) (li as HTMLElement).style.display = !filter || (li.textContent ?? "").toLowerCase().includes(filter) ? "" : "none";
+    // data-filter-empty='hide': nothing listed until something is searched for
+    const showAll = box.dataset.filterEmpty !== "hide";
+    for (const li of list.children) (li as HTMLElement).style.display = (!filter ? showAll : (li.textContent ?? "").toLowerCase().includes(filter)) ? "" : "none";
   });
   // Right-click links: data-ract and data-rp, the href's right-click variant
   page.addEventListener("contextmenu", (ev) => {
@@ -296,7 +298,7 @@ function browsePage(c: WinCtx) {
     } catch {
       params = {};
     }
-    for (const [k, v] of new FormData(form)) params[k] = String(v);
+    formFields(form, params);
     c.act(form.dataset.act!, params);
   });
   // browse_rsc()'d photos: canvases naming a picture sent alongside, drawn at the width asked for
@@ -319,6 +321,17 @@ function browsePage(c: WinCtx) {
     for (const dir of CARDINALS) holder.append(iconImg(preview.icon, preview.state, { dir, size: 64, overlays: preview.overlays }));
   }
   c.body.append(page);
+}
+/** A form's fields as an href_list: a field given more than once (a multiple select) becomes a list */
+function formFields(form: HTMLFormElement, into: Record<string, unknown>) {
+  const seen = new Set<string>();
+  for (const [k, v] of new FormData(form)) {
+    const value = String(v);
+    if (!seen.has(k)) {
+      seen.add(k);
+      into[k] = value;
+    } else into[k] = Array.isArray(into[k]) ? [...(into[k] as string[]), value] : [into[k], value];
+  }
 }
 registerWindow("browse", browsePage);
 
@@ -393,8 +406,8 @@ registerWindow("byond", (c) => {
     const form = ev.target;
     if (!(form instanceof HTMLFormElement)) return;
     ev.preventDefault();
-    const p: Record<string, string> = {};
-    for (const [k, v] of new FormData(form)) p[k] = String(v);
+    const p: Record<string, unknown> = {};
+    formFields(form, p);
     c.act("topic", p);
   });
   if (c.data?.dropdowns) dropdowns(c.body);

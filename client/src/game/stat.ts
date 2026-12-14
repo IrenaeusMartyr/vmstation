@@ -39,7 +39,12 @@ class StatPanel {
     if (!tab) return;
     if (tab.lines.length) {
       const table = h("table");
-      for (const [k, v] of tab.lines) table.append(h("tr", null, h("td", null, k), h("td", null, v)));
+      tab.lines.forEach(([k, v], i) => {
+        // statclick lines: the value is a link
+        const click = tab.clicks?.[i];
+        const value = click ? h("a", { onclick: () => net.ui(click.ui, click.act, click.params ?? {}) }, v) : v;
+        table.append(h("tr", null, h("td", null, k), h("td", null, value)));
+      });
       this.body.append(table);
     }
     if (tab.atoms?.length) {

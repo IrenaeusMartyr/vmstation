@@ -20,7 +20,6 @@ import { Observer, deadWith, followLink } from "./mobs/observer";
 import { pick, prob, rand } from "./util";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { runEmote } from "./emotes";
-import { adminHelp } from "../admin/ahelp";
 import { cluwneBanned, cluwneDenied } from "./cluwne";
 import { ChatType } from "@vmstation/shared";
 import { prompts } from "./input";
@@ -133,6 +132,10 @@ export function handleSpamPrevention(p: Player, message: string, muteType: Mute)
   return false;
 }
 
+/** GLOB.say_disabled: Disable all communication verbs, to identify lag problems */
+export const sayState = { disabled: false };
+const SAY_DISABLED_MESSAGE = "<span class='danger'>Speech is currently admin-disabled.</span>";
+
 /** Entry point from the network */
 export function handleSay(p: Player, raw: string, mode: string) {
   let text = raw.replace(/[\r\n\t]+/g, " ").trim();
@@ -145,13 +148,15 @@ export function handleSay(p: Player, raw: string, mode: string) {
     text = text.replace(/^(;|[:.#]\S\s*)/, "").trim();
     if (!text) return;
   }
+  // say, whisper, me, deadchat, OOC and the adminhelp check it; the admin channels and LOOC don't
+  if (sayState.disabled && !["asay", "msay", "dsay", "looc"].includes(mode)) return void p.toChat(SAY_DISABLED_MESSAGE);
   switch (mode) {
     case "ooc":
       return void ooc(p, text);
     case "looc":
       return looc(p, text);
     case "adminhelp":
-      return adminHelp(p, text);
+      return void import("../admin/ahelp").then(({ adminHelp }) => adminHelp(p, text));
     case "asay":
       return asay(p, text);
     case "msay":

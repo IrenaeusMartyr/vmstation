@@ -1,5 +1,6 @@
 // a Player is one connected person. What byond called a /client.
 // It owns the "what has this person seen" bookkeeping so we only send them what changed.
+import type { AdminHelp } from "../admin/ahelp";
 import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
 import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
@@ -385,6 +386,13 @@ export class Player {
   aiInteract = false;
   /** muted from ooc etc. Bitflags like the original */
   muted = 0;
+  /** current_ticket: the adminhelp ticket open for this client */
+  currentTicket: AdminHelp | null = null;
+  /** The Adminhelp verb is taken away while this is set, and given back when the timer runs out */
+  adminhelpBlocked = false;
+  adminhelpTimer: ReturnType<typeof setTimeout> | null = null;
+  /** ban_cache: the roles this client is banned from, built on login */
+  banCache: Set<string> | undefined = undefined;
   /** Last time they said something in ooc, for spam checks */
   /** handle_spam_prevention(): messages sent since the count last reset, and when it next resets (world.time) */
   totalMessageCount = 0;

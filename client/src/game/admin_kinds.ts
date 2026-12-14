@@ -226,7 +226,7 @@ registerWindow("playerpanel", (c) => {
       h("div", { class: "row" },
         h("button", { onclick: () => c.act("appearance", { id }) }, "Edit Appearance"),
         h("button", { onclick: () => { const o = prompt2("Outfit type path", "/datum/outfit/job/assistant"); if (o) c.act("outfit", { id, outfit: o }); } }, "Select Equipment"),
-        ...["lightning", "brain", "bread", "cluwne", "gib"].map((k) => h("button", { onclick: () => confirm(`Smite with ${k}?`) && c.act("smite", { id, kind: k }) }, `Smite: ${k}`)),
+        h("button", { onclick: () => c.act("smite", { id }) }, "Smite"),
       ),
       h("div", { class: "row" },
         h("button", { onclick: () => c.act("mute", { ckey: d.ckey, flag: 1 }) }, "Mute IC"),

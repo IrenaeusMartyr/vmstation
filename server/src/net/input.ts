@@ -41,7 +41,7 @@ export function handleInput(p: Player, type: string, payload: any) {
       dir = movementRemap.get(dir) ?? dir;
       mob.heldDir = dir;
       // React instantly instead of waiting for the next tick, feels way better
-      if (dir && Date.now() >= mob.nextStep) mob.relayMove(dir);
+      if (dir && Date.now() >= mob.nextStep) mob.clientMove(dir);
       return;
     }
     case C2S.key: {

@@ -16,7 +16,7 @@ class InputSubsystem extends Subsystem {
       // Steps happen on server ticks, so let one through up to half a tick early instead of making it wait
       // a whole extra tick (that made 100ms steps take 150ms and stutter)
       if (now < mob.nextStep - Master.tickMs / 2) continue;
-      mob.relayMove(mob.heldDir);
+      mob.clientMove(mob.heldDir);
     }
   }
 }

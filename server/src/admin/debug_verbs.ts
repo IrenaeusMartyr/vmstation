@@ -14,7 +14,7 @@ import { reloadSettings } from "../config";
 import { makePowernets } from "../game/power/power";
 import { prompts } from "../game/input";
 import { addVerb, adminContextItems } from "../game/verbs";
-import { messageAdmins } from "../game/announce";
+import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
 import { adminLookupFlw } from "../game/admin_links";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
@@ -128,7 +128,7 @@ async function makeXenoOrSlime(p: Player, M: Mob, what: "alien" | "slime") {
   else slimeize(M);
   tally(what === "alien" ? "Make Alien" : "Make Slime");
   adminLog(`${usrName(p)} made ${keyName(M)} into ${what === "alien" ? "an alien" : "a slime"} at ${areaCoord(M)}.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} made ${adminLookupFlw(M)} into ${what === "alien" ? "an alien" : "a slime"}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} made ${adminLookupFlw(M)} into ${what === "alien" ? "an alien" : "a slime"}.</span>`);
 }
 
 /** get_fancy_list_of_atom_types() and filter_fancy_list(): the type paths, the search narrowing them */
@@ -371,7 +371,7 @@ async function selectEquipment(p: Player, M: Mob) {
   H.updateIcon();
   const name = dresscode === "Naked" ? "Naked" : dresscode.path;
   adminLog(`${usrName(p)} changed the equipment of ${keyName(H)} to ${name}.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} changed the equipment of ${adminLookupFlw(H)} to ${e(name)}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} changed the equipment of ${adminLookupFlw(H)} to ${e(name)}.</span>`);
 }
 
 /** startSinglo(): the emitters on, the field generators up, a singularity at each generator and every SMES charging */

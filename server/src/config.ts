@@ -23,7 +23,9 @@ export interface AppSettings {
     gameLogUrl: string;
   };
   auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
-  admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>> };
+  admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>>;
+    /** ANNOUNCE_ADMIN_LOGOUT / ANNOUNCE_ADMIN_LOGIN: tell the other admins when an admin leaves or joins mid-round */
+    announceAdminLogout: boolean; announceAdminLogin: boolean };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
   /** comms.txt: the servers this one talks to, and the key they share */
@@ -38,6 +40,20 @@ export interface AppSettings {
     logWorldTopic: boolean;
   };
   game: { enforceHumanAuthority: boolean; disableHumanMood: boolean; disableSecborg: boolean; disablePeaceborg: boolean; silentBorg: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+    /** ALLOW_AI: the AI job can be chosen */
+    allowAi: boolean;
+    /** NORESPAWN: no respawning */
+    norespawn: boolean;
+    /** GUEST_BAN: guests may not connect */
+    guestBan: boolean;
+    /** PANIC_BUNKER: never before seen players may not connect */
+    panicBunker: boolean;
+    /** PANIC_BUNKER_MESSAGE */
+    panicBunkerMessage: string;
+    /** FORBID_SINGULO_POSSESSION: admins may not possess the singularity and the like */
+    forbidSinguloPossession: boolean;
+    /** INVOKE_YOUTUBEDL: the youtube-dl command Play Internet Sound runs */
+    invokeYoutubedl: string;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
     /** LOG_TWITTER: export Poly's phrases to a JSON file of tweet sized lines */
@@ -247,7 +263,7 @@ export function loadSettings(): AppSettings {
       devLogin: bool("DEV_LOGIN", false),
       devLoginRank: RANKS.includes(devRank) ? devRank : null,
     },
-    admins: { users, ranks },
+    admins: { users, ranks, announceAdminLogout: bool("ANNOUNCE_ADMIN_LOGOUT", true), announceAdminLogin: bool("ANNOUNCE_ADMIN_LOGIN", false) },
     comms: {
       // comms_key/ValidateAndSet(): not the sample password, and longer than six characters
       key: ((k) => (k !== "default_pwd" && k.length > 6 ? k : ""))(env("COMMS_KEY")),
@@ -287,6 +303,13 @@ export function loadSettings(): AppSettings {
       bombCap: { devastation: num("BOMB_CAP_DEVASTATION", 20), heavy: num("BOMB_CAP_HEAVY", 40), light: num("BOMB_CAP_LIGHT", 80), flash: num("BOMB_CAP_FLASH", 80) },
       pollMinimumHours: num("POLL_MINIMUM_HOURS", 5),
       allowedRandomEvents: bool("RANDOM_EVENTS", true),
+      allowAi: bool("ALLOW_AI", true),
+      norespawn: bool("NORESPAWN", true),
+      guestBan: bool("GUEST_BAN", true),
+      panicBunker: bool("PANIC_BUNKER", false),
+      forbidSinguloPossession: bool("FORBID_SINGULO_POSSESSION", false),
+      invokeYoutubedl: env("INVOKE_YOUTUBEDL"),
+      panicBunkerMessage: process.env.PANIC_BUNKER_MESSAGE ?? "Sorry but the server is currently not accepting connections from never before seen players.",
       allowHolidays: bool("ALLOW_HOLIDAYS", true),
       forceRandomNames: bool("FORCE_RANDOM_NAMES", false),
       forceRandomNamesAndAppearances: bool("FORCE_RANDOM_NAMES_AND_APPEARANCES", false),

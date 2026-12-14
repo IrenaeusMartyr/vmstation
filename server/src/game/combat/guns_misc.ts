@@ -19,7 +19,7 @@ import type { Grenade } from "./weapons";
 import type { TransferValve } from "../atmos/bombs";
 import { GasMixture } from "../atmos/gas";
 import { TANK_FRAGMENT_PRESSURE, TANK_FRAGMENT_SCALE } from "../items/tanks";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { adminLookupFlw } from "../admin_links";
 import { areaCoord, keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
@@ -262,7 +262,7 @@ export class GrenadeLauncherGun extends Gun {
     const F = this.grenades.shift()!;
     F.forceMove(user.loc);
     F.throwAt(target, 30, 2, user);
-    messageAdmins(`${adminLookupFlw(user)} fired a grenade (${e(F.name)}) from a grenade launcher (${e(this.name)}) from ${areaCoord(user)} at ${e(target.name)} ${areaCoord(target)}.`);
+    messageAdminsHtml(`${adminLookupFlw(user)} fired a grenade (${e(F.name)}) from a grenade launcher (${e(this.name)}) from ${escapeHtml(areaCoord(user))} at ${e(target.name)} ${escapeHtml(areaCoord(target))}.`);
     log(LogCategory.Game, `${keyName(user)} fired a grenade (${F.name}) with a grenade launcher (${this.name}) from ${areaCoord(user)} at ${target.name} ${areaCoord(target)}.`);
     F.active = true;
     F.iconState = `${initial(F.type, "iconState")}_active`;
@@ -357,7 +357,7 @@ export class BlastCannon extends Gun {
     user.playSound("explosion", 100, true);
     const starting = user.getTurf();
     const targturf = target.getTurf();
-    messageAdmins(`Blast wave fired from ${areaCoord(starting)} at ${areaCoord(targturf)} (${e(target.name)}) by ${adminLookupFlw(user)} with power ${heavy}/${medium}/${light}.`);
+    messageAdminsHtml(`Blast wave fired from ${escapeHtml(areaCoord(starting))} at ${escapeHtml(areaCoord(targturf))} (${e(target.name)}) by ${adminLookupFlw(user)} with power ${heavy}/${medium}/${light}.`);
     log(LogCategory.Game, `Blast wave fired from ${areaCoord(starting)} at ${areaCoord(targturf)} (${target.name}) by ${keyName(user)} with power ${heavy}/${medium}/${light}.`);
     const BW = world.spawn<Blastwave>("/obj/item/projectile/blastwave", this.loc);
     BW.heavyr = heavy;

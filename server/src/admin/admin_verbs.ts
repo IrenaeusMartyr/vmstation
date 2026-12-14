@@ -12,7 +12,7 @@ import { log, LogCategory } from "../log";
 import { settings } from "../config";
 import { prompts } from "../game/input";
 import { addVerb, hiddenAdminVerbs } from "../game/verbs";
-import { messageAdmins } from "../game/announce";
+import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
 import { adminLookupFlw } from "../game/admin_links";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
@@ -153,7 +153,7 @@ async function dropBomb(p: Player) {
     }
   }
   const where = epicenter?.getTurf()?.area.name ?? "nullspace";
-  messageAdmins(`${adminLookupFlw(usr)} creating an admin explosion at ${e(where)}.`);
+  messageAdminsHtml(`${adminLookupFlw(usr)} creating an admin explosion at ${e(where)}.`);
   log(LogCategory.Admin, `${usrName(p)} created an admin explosion at ${where}.`);
   tally("Drop Bomb");
 }
@@ -167,7 +167,7 @@ async function dropDynexBomb(p: Player) {
   if (exPower && epicenter) {
     dynExplosion(epicenter, exPower, 0);
     const where = epicenter.getTurf()?.area.name ?? "nullspace";
-    messageAdmins(`${adminLookupFlw(usr)} creating an admin explosion at ${e(where)}.`);
+    messageAdminsHtml(`${adminLookupFlw(usr)} creating an admin explosion at ${e(where)}.`);
     log(LogCategory.Admin, `${usrName(p)} created an admin explosion at ${where}.`);
     tally("Drop Dynamic Bomb");
   }

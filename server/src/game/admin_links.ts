@@ -13,22 +13,29 @@ const MAX_MESSAGE_LEN = 1024;
 /** A link to the admin panel's action on a mob */
 const adminLink = (M: Mob, act: string, label: string) => `(<a href='#' data-action='ui' data-ui='admin' data-act='${act}' data-id='${M.id}'>${label}</a>)`;
 
-/** ADMIN_FULLMONTY(): the admin links after a name: player panel, view variables and follow */
+/** A holder Topic link */
+const holderLink = (args: Record<string, unknown>, label: string) => `(<a href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${escapeHtml(JSON.stringify(args))}'>${label}</a>)`;
+
+/** ADMIN_FULLMONTY(): the name, then every admin link */
 export function adminFullMonty(M: Mob): string {
-  return `${escapeHtml(keyName(M))} ${adminLink(M, "pp", "PP")} ${adminLink(M, "vv", "VV")} ${adminLink(M, "follow", "FLW")}`;
+  return `${escapeHtml(keyName(M))} ${adminFullMontyNoname(M)}`;
 }
 
-/** ADMIN_FULLMONTY_NONAME(): the player panel, view variables, subtle message, follow, traitor panel, individual logs,
- *  smite and spawn cookie links */
+/** ADMIN_FULLMONTY_NONAME(): more info, the player panel, view variables, subtle message, follow, traitor panel,
+ *  individual logs and smite links */
 export function adminFullMontyNoname(M: Mob): string {
-  const l = (args: Record<string, unknown>, label: string) => `(<a href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${escapeHtml(JSON.stringify(args))}'>${label}</a>)`;
   const vv = `(<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${escapeHtml(JSON.stringify({ Vars: M.id }))}'>VV</a>)`;
-  return `${l({ adminplayeropts: M.id }, "PP")} ${vv} ${l({ subtlemessage: M.id }, "SM")} ${l({ adminplayerobservefollow: M.id }, "FLW")} ${l({ traitor: M.id }, "TP")} ${l({ individuallog: M.id }, "LOGS")} ${l({ adminsmite: M.id }, "SMITE")}`;
+  return `${holderLink({ adminmoreinfo: M.id }, "?")} ${holderLink({ adminplayeropts: M.id }, "PP")} ${vv} ${holderLink({ subtlemessage: M.id }, "SM")} ${holderLink({ adminplayerobservefollow: M.id }, "FLW")} ${holderLink({ traitor: M.id }, "TP")} ${holderLink({ individuallog: M.id }, "LOGS")} ${holderLink({ adminsmite: M.id }, "SMITE")}`;
 }
 
-/** ADMIN_LOOKUPFLW(): the name with a follow link */
+/** ADMIN_SC(): spawn a cookie */
+export function adminSc(M: Mob): string {
+  return holderLink({ adminspawncookie: M.id }, "SC");
+}
+
+/** ADMIN_LOOKUPFLW(): the name with the more info and follow links */
 export function adminLookupFlw(M: Mob): string {
-  return `${escapeHtml(keyName(M))} ${adminLink(M, "follow", "FLW")}`;
+  return `${escapeHtml(keyName(M))}${holderLink({ adminmoreinfo: M.id }, "?")} ${holderLink({ adminplayerobservefollow: M.id }, "FLW")}`;
 }
 
 /** ADMIN_JMP(): a link that jumps the admin to its coordinates */

@@ -95,5 +95,15 @@ export function setSecurityLevel(level: SecLevel) {
 /** The original message_admins(): a heads-up line in every online admin's chat */
 export function messageAdmins(text: string) {
   log(LogCategory.Admin, text);
-  for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${escapeHtml(text)}</span></span>`, ChatType.Admin);
+  toAdmins(escapeHtml(text));
+}
+
+/** message_admins() with markup the caller built (ticket and ban links), anything a player wrote already escaped */
+export function messageAdminsHtml(html: string) {
+  log(LogCategory.Admin, html.replace(/<[^>]*>/g, ""));
+  toAdmins(html);
+}
+
+function toAdmins(html: string) {
+  for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${html}</span></span>`, ChatType.Admin);
 }

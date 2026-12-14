@@ -17,7 +17,7 @@ import { world } from "../engine/world";
 import { SSobj } from "../controllers/subsystems";
 import { dirTo } from "@vmstation/shared";
 import { adminLookupFlw } from "./admin_links";
-import { messageAdmins, priorityAnnounce } from "./announce";
+import { messageAdmins, messageAdminsHtml, priorityAnnounce } from "./announce";
 import { considerPressureDifference } from "./atmos/air";
 import { Effect, Landmark } from "./effects/effects";
 import { SmokeSpread } from "./effects/smoke";
@@ -306,7 +306,7 @@ export class ArtilleryControl extends Machinery {
     if (this.reload < this.reloadCooldown) return;
     if (user.contents.includes(this) || (inRange(user, this, 1) && this.loc?.isTurf()) || user instanceof Silicon) {
       priorityAnnounce("Bluespace artillery fire detected. Brace for impact.");
-      messageAdmins(`${adminLookupFlw(user)} has launched an artillery strike.`);
+      messageAdminsHtml(`${adminLookupFlw(user)} has launched an artillery strike.`);
       // get_area_turfs(null) of a cancelled input finds nothing, and pick() of nothing explodes nowhere
       const L: Turf[] = thearea ? [...world.areas.values()].filter((a) => a.type === thearea.type).flatMap((a) => a.turfs) : [];
       const loc = L.length ? pick(L) : null;
@@ -413,7 +413,7 @@ export class AcademyWizardSpawner extends Structure {
     // pollCandidatesForMob(): nobody if the mob is gone
     if (wizard.destroyed || !candidates.length) return;
     const C = pick(candidates);
-    messageAdmins(`${adminLookupFlw(C.mob!)} was spawned as Wizard Academy Defender`);
+    messageAdminsHtml(`${adminLookupFlw(C.mob!)} was spawned as Wizard Academy Defender`);
     // on the off chance a braindead defender gets back in
     wizard.ghostize();
     C.setMob(wizard);

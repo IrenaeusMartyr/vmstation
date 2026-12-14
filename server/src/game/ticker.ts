@@ -10,6 +10,7 @@ import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
+import { messageAdmins } from "./announce";
 import fs from "node:fs";
 import path from "node:path";
 import { DATA, settings } from "../config";
@@ -48,6 +49,10 @@ class TickerSubsystem extends Subsystem {
   private timeLeft: number | null = null;
   /** start_immediately: an admin started the round now */
   startImmediately = false;
+  /** round_end_sound: music/jingle played when the world reboots */
+  roundEndSound: string | null = null;
+  /** triai: Global holder for Triumvirate */
+  triai = false;
   /** tipped: the tip of the round has been sent */
   tipped = false;
   /** selected_tip: the tip an admin picked */
@@ -59,8 +64,10 @@ class TickerSubsystem extends Subsystem {
   mode: GameMode | null = null;
   /** GLOB.master_mode: a mode's config tag, or "secret"; load_mode() sets it at boot */
   modeChoice = "secret";
+  /** GLOB.secret_force_mode: if this is anything but "secret", the secret rotation will forceably choose this mode */
+  secretForceMode = "secret";
   /** check_maprotate() has rolled this round */
-  private maprotatechecked = false;
+  maprotatechecked = false;
   /** A secret round reveals nothing about its mode (hide_mode) */
   hideMode = false;
   /** An admin ended the round (force_ending) */
@@ -190,7 +197,7 @@ class TickerSubsystem extends Subsystem {
     this.mode = mode;
     // Choose the antagonists, then hand out the jobs
     let canContinue = mode.preSetup();
-    const jobs = canContinue ? divideOccupations(ready) : null;
+    const jobs = canContinue ? divideOccupations(ready, this.triai) : null;
     if (canContinue) {
       const jobError = jobs ? validateRequiredJobs(mode.requiredJobs) : null;
       if (jobError) mode.setupError = jobError;
@@ -249,7 +256,12 @@ class TickerSubsystem extends Subsystem {
   /** The mode secret or an admin picked, or null when none can start */
   private chooseMode(ready: Player[], runnable: [GameMode, number][], modes: typeof import("./gamemodes/game_mode")): GameMode | null {
     this.hideMode = this.modeChoice === "secret";
-    if (this.hideMode) {
+    if (this.hideMode || this.modeChoice === "random") {
+      if (this.hideMode && this.secretForceMode !== "secret") {
+        const smode = modes.pickMode(this.secretForceMode);
+        if (!smode.canStart(ready)) messageAdmins(`<span class='notice'>Unable to force secret ${escapeHtml(this.secretForceMode)}. ${smode.requiredPlayers} players and ${smode.requiredEnemies} eligible antagonists needed.</span>`);
+        else return smode;
+      }
       if (!runnable.length) {
         world.broadcast("<b>Unable to choose playable game mode.</b> Reverting to pre-game lobby.");
         return null;
@@ -563,8 +575,8 @@ export function reboot(fastTrack = false) {
     world.broadcast("<span class='boldannounce'>Rebooting world...</span>");
     // SSticker/Shutdown(): what has to be saved before the world goes down, and a jingle as it does
     world.events.emit("shutdown");
-    const jingle = pick(["newroundsexy", "apcdestroyed", "bangindonk", "leavingtg", "its_only_game", "yeehaw", "disappointed", "scrunglartiy"]);
-    for (const p of world.players) p.sendSound({ file: `sound/roundend/${jingle}`, volume: 100 });
+    const roundEndSound = SSticker.roundEndSound ?? `sound/roundend/${pick(["newroundsexy", "apcdestroyed", "bangindonk", "leavingtg", "its_only_game", "yeehaw", "disappointed", "scrunglartiy"])}`;
+    for (const p of world.players) p.sendSound({ file: roundEndSound, volume: 100 });
   }
   log(LogCategory.Game, "World rebooted");
   // SSserver_maint's Shutdown(): the chats told the server is restarting

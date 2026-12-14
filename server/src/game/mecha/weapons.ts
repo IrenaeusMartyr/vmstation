@@ -16,7 +16,7 @@ import { beam } from "../effects/beam";
 import { newtonianMove } from "../mobs/spacemove";
 import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
 import { Space } from "../turfs/turfs";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
 import { areaCoord, keyName } from "../investigate";
 import { href, sendByjax } from "../browse";
@@ -152,7 +152,7 @@ export class MechHonker extends MechWeapon {
 
     this.logMessage("Honked from " + this.name + ". HONK!");
     const T = this.getTurf();
-    messageAdmins(`${adminLookupFlw(c.occupant!)} used a Mecha Honker in ${adminVerboseJmp(T)}`);
+    messageAdminsHtml(`${adminLookupFlw(c.occupant!)} used a Mecha Honker in ${adminVerboseJmp(T)}`);
     log(LogCategory.Game, `${keyName(c.occupant)} used a Mecha Honker in ${areaCoord(T)}`);
     return 1;
   }
@@ -267,7 +267,7 @@ export class MechFlashbangLauncher extends MechLauncher {
   override projInit(F: Movable) {
     const c = this.chassis!;
     const T = this.getTurf();
-    messageAdmins(`${adminLookupFlw(c.occupant!)} fired a ${e(this.name)} in ${adminVerboseJmp(T)}`);
+    messageAdminsHtml(`${adminLookupFlw(c.occupant!)} fired a ${e(this.name)} in ${adminVerboseJmp(T)}`);
     log(LogCategory.Game, `${keyName(c.occupant)} fired a ${this.name} in ${areaCoord(T)}`);
     F.addTimer(() => (F as Grenade).prime(), this.detTime);
   }

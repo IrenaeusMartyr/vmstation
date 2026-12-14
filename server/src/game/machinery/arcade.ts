@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { dismember } from "../mobs/limbs";
 import { namesFile } from "../strings";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { adminLookupFlw } from "../admin_links";
 import { logBomber } from "../../admin/secrets_logs";
 import { areaCoord, keyName } from "../investigate";
@@ -287,7 +287,7 @@ export class BattleArcade extends Arcade {
         if (this.objFlags & EMAGGED) {
           world.spawn("/obj/effect/spawner/newbomb/timer/syndicate", this.loc);
           world.spawn("/obj/item/clothing/head/collectable/petehat", this.loc);
-          messageAdmins(`${adminLookupFlw(user)} has outbombed Cuban Pete and been awarded a bomb.`);
+          messageAdminsHtml(`${adminLookupFlw(user)} has outbombed Cuban Pete and been awarded a bomb.`);
           log(LogCategory.Game, `${keyName(user)} has outbombed Cuban Pete and been awarded a bomb.`);
           this.reset();
           this.objFlags &= ~EMAGGED;
@@ -1105,7 +1105,7 @@ export class OrionTrail extends Arcade {
     this.say("Congratulations, you made it to Orion!");
     if (this.objFlags & EMAGGED) {
       world.spawn("/obj/item/orion_ship", this.loc);
-      messageAdmins(`${adminLookupFlw(user)} made it to Orion on an emagged machine and got an explosive toy ship.`);
+      messageAdminsHtml(`${adminLookupFlw(user)} made it to Orion on an emagged machine and got an explosive toy ship.`);
       log(LogCategory.Game, `${keyName(user)} made it to Orion on an emagged machine and got an explosive toy ship.`);
     } else this.prizevend(user);
     this.objFlags &= ~EMAGGED;
@@ -1152,7 +1152,7 @@ export class OrionShip extends Item {
     if (this.active) return;
     // log_bomber(user, "primed an explosive", src, "for detonation")
     logBomber(`${keyName(user)} primed an explosive ${this.name} at ${areaCoord(this)} for detonation.`);
-    messageAdmins(`${adminLookupFlw(user)} primed an explosive ${this.name} for detonation.`);
+    messageAdminsHtml(`${adminLookupFlw(user)} primed an explosive ${e(this.name)} for detonation.`);
     user.toChat(`<span class='warning'>You flip the switch on the underside of ${e(this.name)}.</span>`);
     this.active = 1;
     this.visibleMessage(`<span class='notice'>${e(this.name)} softly beeps and whirs to life!</span>`);

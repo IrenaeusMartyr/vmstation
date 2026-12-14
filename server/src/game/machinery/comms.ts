@@ -14,7 +14,7 @@ import { closeUIFor, openUI, type UIHost } from "../ui";
 import { SSshuttle, shuttleCallerList, ShuttleMode } from "../shuttle/emergency";
 import { isReservedLevel, isStationLevel } from "../levels";
 import { commandName, stationName } from "../station_name";
-import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
+import { priorityAnnounce, minorAnnounce, messageAdmins, messageAdminsHtml, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
 import { keycardState, makeMaintAllAccess, revokeMaintAllAccess } from "./keycard_auth";
 import { statusDisplays } from "./status_display";
 import { NOPOWER, BROKEN } from "./machinery";
@@ -77,7 +77,7 @@ function commsMakeAnnouncement(user: Mob, isSilicon: boolean, input: string) {
     communications.nonsiliconMessageCooldown = world.time + COMMUNICATION_COOLDOWN;
   }
   log(LogCategory.Say, `${keyName(user)} (priority announcement): ${input}`);
-  messageAdmins(`${adminLookupFlw(user)} has made a priority announcement.`);
+  messageAdminsHtml(`${adminLookupFlw(user)} has made a priority announcement.`);
   return true;
 }
 
@@ -498,7 +498,7 @@ export class CommsConsole extends Computer implements UIHost {
           send2otherserver(stationName(), input, "Comms_Console");
           minorAnnounce(input, "Outgoing message to allied station");
           log(LogCategory.Say, `${keyName(user)} (message to the other server): ${input}`);
-          messageAdmins(`${adminLookupFlw(user)} has sent a message to the other server.`);
+          messageAdminsHtml(`${adminLookupFlw(user)} has sent a message to the other server.`);
           deadchatBroadcast(" has sent an outgoing message to the other station(s).", user.realName, { follow: user });
           this.lastTimeUsed = world.time;
         }
@@ -595,7 +595,7 @@ export class CommsConsole extends Computer implements UIHost {
         else revokeMaintAllAccess();
         const what = `${enable ? "enabled" : "disabled"} emergency maintenance access`;
         log(LogCategory.Game, `${keyName(user)} ${what}.`);
-        messageAdmins(`${adminLookupFlw(user)} ${what}.`);
+        messageAdminsHtml(`${adminLookupFlw(user)} ${escapeHtml(what)}.`);
         deadchatBroadcast(` ${what} at ${getAreaName(user)}.`, user.realName, { follow: user });
         this.state = STATE_DEFAULT;
         break;
@@ -763,7 +763,7 @@ export class CommsConsole extends Computer implements UIHost {
         else revokeMaintAllAccess();
         const what = `${enable ? "enabled" : "disabled"} emergency maintenance access`;
         log(LogCategory.Game, `${keyName(user)} ${what}.`);
-        messageAdmins(`${adminLookupFlw(user)} ${what}.`);
+        messageAdminsHtml(`${adminLookupFlw(user)} ${escapeHtml(what)}.`);
         deadchatBroadcast(` ${what}.`, user.realName, { follow: user });
         this.aistate = STATE_DEFAULT;
         break;
@@ -785,7 +785,7 @@ export class CommsConsole extends Computer implements UIHost {
   private securityLevelNotice(user: Mob, preposition: string) {
     const level = security.level;
     log(LogCategory.Game, `${keyName(user)} has changed the security level to ${level} ${preposition} ${this.name} at ${areaCoord(user)}.`);
-    messageAdmins(`${adminLookupFlw(user)} has changed the security level to ${level} ${preposition} ${this.name} at ${areaCoord(user)}.`);
+    messageAdminsHtml(`${adminLookupFlw(user)} has changed the security level to ${escapeHtml(level)} ${escapeHtml(preposition)} ${escapeHtml(this.name)} at ${escapeHtml(areaCoord(user))}.`);
     deadchatBroadcast(` has changed the security level to ${level} ${preposition} ${this.name} at ${getAreaName(user)}.`, user.realName, { follow: user });
   }
 
@@ -803,7 +803,7 @@ export class CommsConsole extends Computer implements UIHost {
     SSshuttle.actionLoad(S);
     departmentBudgets.CAR -= cost;
     minorAnnounce(`${user.realName} has purchased ${S.name} for ${cost} credits.`, "Shuttle Purchase");
-    messageAdmins(`${adminLookupFlw(user)} purchased ${S.name}.`);
+    messageAdminsHtml(`${adminLookupFlw(user)} purchased ${escapeHtml(S.name)}.`);
     SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_purchase", 1, S.name);
   }
 

@@ -283,6 +283,9 @@ registerJob("/datum/job/officer", OfficerJob);
 
 /** /datum/job/ai: downloaded into a networked core when joining late */
 class AIJob extends Job {
+  override configCheck(): boolean {
+    return settings.game.allowAi;
+  }
   override equip(H: Human, _visualsOnly = false, _announce = true, latejoin = false, _outfitOverride: string | null = null, p: Player | null = null): Mob {
     return makeJobSilicon(H, this.title, latejoin, p);
   }

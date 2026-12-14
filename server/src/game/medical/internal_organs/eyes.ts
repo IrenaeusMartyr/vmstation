@@ -400,7 +400,11 @@ export function getTotalTint(C: Carbon): number {
 }
 
 /** update_tint(): a heavy enough tint blinds (EYES_COVERED) */
+/** GLOB.tinted_weldhelh: tinted equipment dims the view at all */
+export const weldingTint = { enabled: true };
+
 export function updateTint(C: Carbon) {
+  if (!weldingTint.enabled) return;
   const tint = getTotalTint(C);
   if (tint >= TINT_BLIND) C.becomeBlind(EYES_COVERED);
   else if (tint >= TINT_DARKENED) {

@@ -14,7 +14,7 @@ import { Human } from "../game/mobs/human";
 import { Observer, ghostize } from "../game/mobs/observer";
 import { SSticker, reboot } from "../game/ticker";
 import { restartWorld } from "./check_antagonists";
-import { displayTimeText } from "../game/util";
+import { displayTimeText, pick, prob, rand } from "../game/util";
 import { modeTags } from "../game/gamemodes/game_mode";
 import { typeExists, subtypesOf } from "../engine/typetree";
 import { db } from "../database/db";
@@ -25,7 +25,13 @@ import { Master } from "../controllers/master";
 import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
-import { adminPM, tickets, closeTicket } from "./ahelp";
+import { adminPM, panelTickets, closeTicket, adminTicketLog } from "./ahelp";
+import { beam } from "../game/effects/beam";
+import { explosion } from "../game/explosion";
+import { debrisLocs } from "../game/gamemodes/meteors";
+import { spawnRod } from "../game/effects/immovable_rod";
+import { puzzleImprison } from "../game/mining/lavaland_ruins";
+import { Floor } from "../game/turfs/turfs";
 import { browseMessages } from "./messages";
 import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel, adminHeadsetMessage, HeadsetSender } from "./random_verbs";
 import { deactivate } from "./deadmin";
@@ -44,7 +50,7 @@ const partOptions = (part: string) => {
   const kind = featureAccessoryKind(part);
   return kind ? accessories(kind) : [];
 };
-import { ChatType } from "@vmstation/shared";
+import { ChatType, CARDINALS, NORTH } from "@vmstation/shared";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { prompts } from "../game/input";
 import { CentcomPod, launchPod } from "../game/cargo/supplypod";
@@ -208,7 +214,7 @@ function adminPanelData(p: Player) {
       minutes: x.livingMinutes,
       antag: x.mob?.mind ? x.mob.mind.antagDatums.map((a) => a.name).join(", ") : "",
     })),
-    tickets: tickets.slice(-50).reverse(),
+    tickets: panelTickets(),
     round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.phase === "lobby" && SSticker.getTimeLeft() < 0 },
     modes: ["secret", ...modeTags()],
     events: eventListCached(),
@@ -441,7 +447,7 @@ registerUI("admin", async (p, action, params) => {
       return;
     }
     case "smite":
-      if (target instanceof Living) await smite(p, target, String(params.kind));
+      if (target instanceof Living) await smite(p, target);
       return;
     case "aghost":
       if (p.mob instanceof Observer) {
@@ -627,42 +633,66 @@ async function pickClosestPath(user: Mob, value: string): Promise<string | null>
   return prompts.choose(user, "Select a type", found);
 }
 
-async function smite(p: Player, target: Living, kind: string) {
-  switch (kind) {
-    case "lightning":
-      target.playSound("sound/magic/lightningbolt.ogg", 100, true);
+/** ADMIN_PUNISHMENT_*: the smite list */
+const enum Punishment {
+  Lightning = "Lightning bolt",
+  Braindamage = "Brain damage",
+  Gib = "Gib",
+  Bsa = "Bluespace Artillery Device",
+  Fireball = "Fireball",
+  Rod = "Immovable Rod",
+  SupplypodQuick = "Supply Pod (Quick)",
+  Supplypod = "Supply Pod",
+  Mazing = "Puzzle",
+}
+const PUNISHMENT_LIST: readonly Punishment[] = [Punishment.Lightning, Punishment.Braindamage, Punishment.Gib, Punishment.Bsa, Punishment.Fireball, Punishment.Rod, Punishment.SupplypodQuick, Punishment.Supplypod, Punishment.Mazing];
+
+/** client/smite(): DIVINE SMITING */
+export async function smite(p: Player, target: Living) {
+  if (!p.checkRights(R_ADMIN) || !p.checkRights(R_FUN)) return;
+  const punishment = (await prompts.choose(p, "Choose a punishment", [...PUNISHMENT_LIST])) as Punishment | null;
+  if (target.destroyed || !punishment) return;
+  switch (punishment) {
+    case Punishment.Lightning: {
+      const T = target.getTurf()?.getStep(NORTH)?.getStep(NORTH) ?? null;
+      if (T) beam(T, target, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5);
       target.adjustFireLoss(75);
-      target.knockdown(100);
-      target.visibleMessage(`<span class='userdanger'>${escapeHtml(target.name)} is struck by lightning!</span>`);
+      if (target instanceof Human) target.electrocutionAnimation(40);
+      target.toChat("<span class='userdanger'>The gods have punished you for your sins!</span>");
       break;
-    case "gib":
-      target.gib();
+    }
+    case Punishment.Braindamage:
+      target.adjustOrganLoss("brain", 199, 199);
       break;
-    case "brain":
-      target.adjustOrganLoss("brain", 199);
+    case Punishment.Gib:
+      target.gib(false);
       break;
-    case "bread":
-      target.toChat("<span class='userdanger'>You have been turned into bread. Think about what you did.</span>");
-      world.spawn("/obj/item/reagent_containers/food/snacks/store/bread/plain", target.getTurf());
-      target.dust();
+    case Punishment.Bsa:
+      bluespaceArtillery(p, target);
       break;
-    case "cluwne":
-      if (target instanceof Human) cluwnify(target, target.client);
+    case Punishment.Fireball:
+      world.spawn("/obj/effect/temp_visual/target", target.getTurf());
       break;
-    case "supplypod_quick": {
-      if (!p.mob) return;
-      const targetPath = await prompts.text(p.mob, "Typepath", 'Enter typepath of an atom you\'d like to send with the pod (type "empty" to send an empty pod):', 1024, "/obj/item/reagent_containers/food/snacks/grown/harebell");
+    case Punishment.Rod: {
+      const T = target.getTurf();
+      if (!T) break;
+      const [startT, endT] = debrisLocs(pick([...CARDINALS]), T.z);
+      if (startT) spawnRod("/obj/effect/immovablerod", startT, endT, target);
+      break;
+    }
+    case Punishment.SupplypodQuick: {
+      const targetPath = await prompts.text(p, "Typepath", 'Enter typepath of an atom you\'d like to send with the pod (type "empty" to send an empty pod):', 1024, "/obj/item/reagent_containers/food/snacks/grown/harebell");
       const pod = world.spawn<CentcomPod>("/obj/structure/closet/supplypod/centcompod", null);
       pod.damage = 40;
       pod.explosionSize = [0, 0, 0, 2];
       pod.effectStun = true;
       // The user pressed "Cancel"
       if (targetPath === null) return;
-      // Anything but "empty" loads the pod with a delivery
+      // if you didn't type empty, we want to load the pod with a delivery
       if (targetPath !== "empty") {
-        const delivery = typeExists(targetPath) ? targetPath : await pickClosestPath(p.mob, targetPath);
+        const delivery = typeExists(targetPath) ? targetPath : p.mob ? await pickClosestPath(p.mob, targetPath) : null;
         if (!delivery) {
-          await prompts.alert(p.mob, "ERROR: Incorrect / improper path given.", "", ["OK"]);
+          await prompts.alert(p, "ERROR: Incorrect / improper path given.", "", ["OK"]);
           return;
         }
         world.spawn(delivery, pod);
@@ -670,24 +700,50 @@ async function smite(p: Player, target: Living, kind: string) {
       launchPod(target.getTurf(), pod);
       break;
     }
-    case "supplypod": {
+    case Punishment.Supplypod: {
       const plaunch = openPodLauncher(p);
       plaunch.specificTarget = target;
       plaunch.launchChoice = LaunchChoice.AllAtOnce;
       plaunch.damageChoice = DamageChoice.Custom;
       plaunch.explosionChoice = ExplosionChoice.Custom;
-      // Bring the ruckus
+      // bring the mother fuckin ruckus
       plaunch.tempPod.damage = 40;
       plaunch.tempPod.explosionSize = [0, 0, 0, 2];
       plaunch.tempPod.effectStun = true;
       plaunch.refreshWindow();
-      // The launcher logs the punishment when it fires
+      // We return here because punish_log() is handled by the centcom_podlauncher datum
       return;
     }
-    default:
-      return;
+    case Punishment.Mazing:
+      if (!puzzleImprison(target)) return p.toChat("<span class='warning'>Imprisonment failed!</span>");
+      break;
   }
-  adminLog(p, "smite", target.name, `smote ${target.name} with ${kind}`);
+  punishLog(p, target, punishment);
+}
+
+/** punish_log() */
+function punishLog(p: Player, whom: Mob, punishment: string) {
+  const msg = `${keyName(p.mob ?? p.ckey)} punished ${keyName(whom)} with ${punishment}.`;
+  messageAdmins(msg);
+  adminTicketLog(whom, escapeHtml(msg));
+  log(LogCategory.Admin, msg);
+}
+
+/** bluespace_artillery() */
+function bluespaceArtillery(p: Player, target: Living) {
+  if (!p.checkRights(R_FUN)) return;
+  explosion(target.loc, 0, 0, 0, 0);
+  const T = target.getTurf();
+  if (T instanceof Floor) {
+    if (prob(80)) T.breakTileToPlating();
+    else T.breakTile();
+  }
+  if (target.health <= 1) target.gib(true, true);
+  else {
+    target.adjustBruteLoss(Math.min(99, target.health - 1));
+    target.paralyze(400);
+    target.stuttering = 20;
+  }
 }
 
 /** Original deadmin / readmin. The rank is held back so you can take it again without a reconnect */
@@ -723,8 +779,6 @@ addVerb({ name: "admin_aghost", label: "Aghost", category: "Admin", rights: R_AD
 addVerb({ name: "admin_spawn", label: "Spawn", category: "Admin", rights: R_SPAWN, run: (p) => p.openWindow({ id: "admin:spawn", kind: "spawn", title: "Spawn Atom", width: 480, height: 520, data: { results: [], q: "" } }) });
 addVerb({ name: "admin_dsay", label: "Dsay", category: "Admin", rights: 0, run: (p) => p.send("open:say", { mode: "dsay" }) });
 addVerb({ name: "admin_asay", label: "Asay", category: "Admin", rights: 0, run: (p) => p.send("open:say", { mode: "asay" }) });
-// Original deadmin/readmin as one toggle, shown in the Admin tab while you hold (or are holding back) a rank
-addVerb({ name: "admin_toggle", label: "Toggle Admin", category: "Admin", available: (p) => !!p.rank || !!p.holdRank, run: (p) => toggleAdmin(p) });
 
 // Context menu actions route here
 for (const [name, action] of [["admin_vv", "vv"], ["admin_pp", "pp"], ["admin_heal", "heal"], ["admin_jumpto", "jumpto"]] as const) {
@@ -739,7 +793,8 @@ addVerb({ name: "admin_delete", label: "Delete", category: "hidden", rights: R_S
   t.qdel();
 } });
 addVerb({ name: "admin_smite_menu", label: "Smite", category: "hidden", rights: R_FUN, run: (p, a) => {
-  p.openWindow({ id: `picker:smite:${a.id}`, kind: "picker", title: "Smite", width: 260, height: 300, data: { ui: "admin", action: "smite", extra: { id: a.id }, arg: "kind", options: [{ id: "lightning", name: "Lightning Bolt" }, { id: "gib", name: "Gib" }, { id: "brain", name: "Brain Damage" }, { id: "bread", name: "Bread" }, { id: "cluwne", name: "Cluwne" }, { id: "supplypod_quick", name: "Supply Pod (Quick)" }, { id: "supplypod", name: "Supply Pod" }] } });
+  const t = world.get(Number(a.id));
+  if (t instanceof Living) void smite(p, t);
 } });
 
 // ---- console commands for the server operator ----

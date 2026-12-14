@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./config";
 
-const LOG_DIR = path.join(ROOT, "logs");
+/** data/logs/: every round's log folder */
+export const LOG_DIR = path.join(ROOT, "logs");
 let currentFile: string | null = null;
 let currentDir: string | null = null;
 const listeners: ((line: string) => void)[] = [];
@@ -43,6 +44,8 @@ export enum LogCategory {
   Vote = "VOTE",
   Topic = "TOPIC",
   Mecha = "MECHA",
+  /** log_query_debug() */
+  QueryDebug = "SQL",
 }
 
 export function log(category: LogCategory, msg: string) {

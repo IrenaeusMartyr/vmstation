@@ -272,6 +272,8 @@ export interface HudPacket {
 export interface StatTab {
   name: string;
   lines: [string, string][];
+  /** obj/effect/statclick: a line's value clicks through to a UI action, by the line's index */
+  clicks?: Record<number, { ui: string; act: string; params?: Record<string, unknown> }>;
   /** verbs you can click in this tab */
   verbs?: { name: string; label: string }[];
   /** Things listed with their icons; clicking one clicks it in the world (the alt-click turf listing) */

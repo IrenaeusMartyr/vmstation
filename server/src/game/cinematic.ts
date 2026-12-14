@@ -39,6 +39,9 @@ const CINEMATICS: Record<string, CinematicDef> = {
   clownop: { cleanup: 100, steps: [{ state: "intro_nuke", ms: 3500, flick: true }, { state: "summary_selfdes", ms: 0, flick: true, sound: "sound/items/airhorn", special: true }] },
 };
 
+/** subtypesof(/datum/cinematic), by id */
+export const cinematicIds = (): string[] => Object.keys(CINEMATICS);
+
 let playing: { global: boolean } | null = null;
 /** Mobs held still while a cinematic plays (notransform) */
 export const cinematicLocked = new Set<Mob>();

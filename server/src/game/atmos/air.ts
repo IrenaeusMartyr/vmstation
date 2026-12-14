@@ -790,6 +790,8 @@ class AirSubsystem extends Subsystem {
   timesFired = 0;
   excitedGroups = new Set<ExcitedGroup>();
   activeTurfs = new Set<Turf>();
+  /** GLOB.active_turfs_startlist: the turfs active once the roundstart differences settled, for the mapping verbs */
+  activeTurfsStartlist: Turf[] = [];
   hotspots = new Set<Hotspot>();
   networks = new Set<Pipenet>();
   /** atmos_machinery: process_atmos() every air tick */
@@ -837,6 +839,8 @@ class AirSubsystem extends Subsystem {
       EG.selfBreakdown(true);
       EG.dismantle();
     }
+    // GLOB.active_turfs_startlist
+    this.activeTurfsStartlist = [...this.activeTurfs];
   }
 
   override fire() {

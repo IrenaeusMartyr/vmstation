@@ -622,6 +622,12 @@ import "../admin/debug_verbs";
 import "../admin/outfit_manager";
 import "../admin/mass_edit_variables";
 import "../admin/buildmode";
+import "../admin/game_panel";
+import "../admin/server_verbs";
+import "../admin/mapping_verbs";
+import "../admin/beaker_panel";
+import { buildBanCache, isBanned, panicBunkerRefuses } from "../admin/sql_ban_system";
+import { adminGreet } from "../admin/game_panel";
 import "../admin/admin_jump";
 import { showLoginMessages } from "./client_verbs";
 import { newPlayerLoginNotices } from "./lobby";
@@ -725,11 +731,10 @@ export async function bootGame() {
 }
 
 // ---- hooks for the net/auth layers ----
-game.checkBan = async (ckey, ip) => {
-  const bans = await db.activeBans(ckey, ip);
-  const server = bans.find((b) => b.kind === "server");
-  if (!server) return null;
-  return `${server.reason} (${server.expires ? `expires ${new Date(server.expires).toUTCString()}` : "permanent"}, by ${server.aCkey})`;
+game.checkBan = async (ckey, ip, key = ckey, isAdmin = false) => {
+  const refused = await isBanned(key, ckey, ip, isAdmin);
+  if (refused) return refused.desc;
+  return panicBunkerRefuses({ key, ckey }, isAdmin);
 };
 
 game.banInfo = async (ckey) => {
@@ -745,10 +750,8 @@ game.loadPlayer = async (p: Player) => {
   await loadPrefs(p);
   p.exp = await db.playtime(p.ckey);
   await setExpFromDb(p);
-  for (const b of await db.activeBans(p.ckey)) {
-    if (b.kind === "role" && b.role) p.roleBans.set(b.role, { until: b.expires, reason: b.reason });
-    if (b.kind === "cluwne") p.cluwneUntil = b.expires || Number.MAX_SAFE_INTEGER;
-  }
+  await buildBanCache(p);
+  for (const b of await db.activeBans(p.ckey)) if (b.kind === "cluwne") p.cluwneUntil = b.expires || Number.MAX_SAFE_INTEGER;
   await db.touchPlayer(p.ckey, p.discordId, p.key, p.ip, p.rank, SSticker.roundId);
   await setDbPlayerFlags(p);
 };
@@ -766,6 +769,7 @@ game.playerConnected = (p: Player) => {
     newPlayerLoginNotices(p);
   }
   world.events.emit("playerConnected", p);
+  if (p.isAdmin()) adminGreet(p);
   // Admins get told
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
   // Cluwne bans apply the second you log in, even mid round
@@ -773,6 +777,7 @@ game.playerConnected = (p: Player) => {
 };
 
 game.playerDisconnected = (p: Player) => {
+  if (p.isAdmin()) adminGreet(p, true);
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has disconnected.</span>`, ChatType.Admin);
 };
 
