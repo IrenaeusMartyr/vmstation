@@ -83,10 +83,10 @@ class Input {
     });
   }
 
-  /** set_macros() and the hotkeys preference: the macro set, with the input bar focused */
+  /** set_macros() and the hotkeys preference: the macro set. The game starts with the map focused, not the input bar */
   setHotkeys(hotkeys: boolean) {
     this.macro = hotkeys ? MacroSet.Default : MacroSet.OldDefault;
-    this.focusInput();
+    this.focusMap();
   }
 
   private focusInput() {

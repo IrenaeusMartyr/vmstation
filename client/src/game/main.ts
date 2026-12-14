@@ -24,6 +24,7 @@ import "./kinds_language";
 import "./kinds_toys";
 import "./kinds_ntos";
 import "./kinds_mining";
+import { askText, openLink } from "./dialogs";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;
@@ -32,6 +33,9 @@ const pendingFrames: FramePacket[] = [];
 // ---- layout ----
 const app = document.getElementById("app")!;
 const mapPane = h("div", { class: "map-pane" });
+/** The name of whatever the mouse is over, at the map's bottom left */
+const hoverHint = h("div", { class: "hover-hint", hidden: true });
+mapPane.append(hoverHint);
 const statPane = h("div", { class: "stat-pane" });
 const chatPane = h("div", { class: "chat-pane" });
 // The classic skin button row: rules, wiki, source, bug report. Filled in once the server says hello
@@ -143,6 +147,10 @@ const game = new Phaser.Game({
 mapHooks.ready = (s) => {
   scene = s;
   scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));
+  scene.events.on("hovername", (name: string) => {
+    hoverHint.textContent = name;
+    hoverHint.hidden = !name;
+  });
   // change_view(): with auto_fit_viewport the map pane follows the view
   scene.events.on("viewsize", () => autoFitViewport && window.setTimeout(fitViewport, 1000));
   if (pendingPrefs) {
@@ -157,10 +165,10 @@ mapHooks.ready = (s) => {
 // ---- network handlers ----
 net.on(S2C.hello, (d: HelloPacket) => {
   hello = d;
-  document.title = d.tabTitle || d.serverName;
+  document.title = tabTitle();
   linkBar.replaceChildren(...([["Changelog", ""], ["Rules", d.links.rules], ["Wiki", d.links.wiki], ["Source", d.links.sourceCode], ["Discord", d.links.discord], ["Report a Bug", d.links.bugReport]] as const)
     .filter(([label, url]) => label === "Changelog" || url)
-    .map(([label, url]) => h("button", { class: label === "Report a Bug" ? "bug" : "", onclick: () => (url ? openLink(url) : void showChangelog()) }, label)));
+    .map(([label, url]) => h("button", { class: label === "Report a Bug" ? "bug" : "", onclick: () => (url ? openLink(url, label) : void showChangelog()) }, label)));
   scene?.setViewSize(d.viewWidth, d.viewHeight);
   scene?.setParallax(d.parallax);
   scene?.clearAll();
@@ -202,7 +210,12 @@ net.on(S2C.inputGet, (d: { id: number }) => net.send(C2S.inputText, { id: d.id, 
 net.on(S2C.inputSet, (d: { text: string }) => chat.setInputText(d.text ?? ""));
 // window_flash(): the tab's title blinks until the player looks at it
 net.on(S2C.windowFlash, () => {
-  if (document.hidden) flashTab("(!)");
+  if (document.hidden || !document.hasFocus()) flashTab("(!)");
+});
+// world.name: the station's name is the tab's title
+net.on(S2C.stationName, (d: { name: string }) => {
+  if (hello) hello.stationName = d.name;
+  if (!flashTimer) document.title = tabTitle();
 });
 // client.mouse_pointer_icon: the icon's "all" state over the map, or the default pointer
 net.on(S2C.mousePointer, (d: { icon: string | null }) => {
@@ -254,17 +267,33 @@ net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }
   showOverlay(k.banned ? "You have been banned." : "You were disconnected.", k.reason, { signin: true });
   if (k.banned) setTimeout(() => (location.href = "/signin"), 4000);
 });
-net.on("open:link", (d: { url: string; confirm?: boolean }) => openLink(d.url, d.confirm));
+net.on("open:link", (d: { url: string }) => openLink(d.url));
 net.on("open:say", (d: { mode: any }) => chat.focus(d.mode));
 net.on("open:changelog", () => void showChangelog());
-net.on("ai:announce", () => {
-  const t = prompt("A.I. Announcement (read out loud to the station):");
+net.on("ai:announce", async () => {
+  const t = await askText("A.I. Announcement (read out loud to the station):");
   if (t) net.verb("ai_announce", { text: t });
 });
 type ContextItem = { label: string; verb: string; args?: Record<string, unknown> };
 net.on("context", (d: { id: number; name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) => showContext(d));
 
 // ---- right click menu ----
+/** The game's view on the page, which menus stay inside */
+function viewBounds(): DOMRect {
+  const r = mapPane.getBoundingClientRect();
+  return r.width && r.height ? r : new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+}
+/** Moves a fixed menu back inside the game's view */
+function keepInView(el: HTMLElement) {
+  const bounds = viewBounds();
+  const r = el.getBoundingClientRect();
+  let left = r.left;
+  let top = r.top;
+  if (r.right > bounds.right) left = bounds.right - r.width;
+  if (r.bottom > bounds.bottom) top = bounds.bottom - r.height;
+  el.style.left = `${Math.max(bounds.left, left)}px`;
+  el.style.top = `${Math.max(bounds.top, top)}px`;
+}
 let contextPos = { x: 0, y: 0 };
 let contextEl: HTMLElement | null = null;
 function showContext(d: { name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) {
@@ -281,6 +310,22 @@ function showContext(d: { name: string; items: ContextItem[]; atoms?: { id: numb
     }
   }
   document.body.append(el);
+  keepInView(el);
+  // a submenu opens to the left, or higher up, when it would leave the game's view
+  for (const entry of el.querySelectorAll<HTMLElement>(".entry")) {
+    entry.addEventListener("mouseenter", () => {
+      const sub = entry.querySelector<HTMLElement>(".sub");
+      if (!sub) return;
+      sub.style.left = sub.style.right = sub.style.top = "";
+      const bounds = viewBounds();
+      const r = sub.getBoundingClientRect();
+      if (r.right > bounds.right) {
+        sub.style.left = "auto";
+        sub.style.right = "100%";
+      }
+      if (r.bottom > bounds.bottom) sub.style.top = `${Math.max(bounds.top - entry.getBoundingClientRect().top, bounds.bottom - r.bottom - 1)}px`;
+    });
+  }
   contextEl = el;
   setTimeout(() => window.addEventListener("mousedown", function close(e) {
     if (!el.contains(e.target as Node)) {
@@ -290,26 +335,29 @@ function showContext(d: { name: string; items: ContextItem[]; atoms?: { id: numb
   }), 0);
 }
 
-// ---- links: wiki, rules, github. new tab but only after an "are you sure?" ----
-function openLink(url: string, ask = true) {
-  if (!ask || confirm(`This will open ${url} in a new tab. Are you sure?`)) window.open(url, "_blank", "noopener");
-}
 
 // ---- browser integration: tab notifications for ahelps, defibs, cloning etc ----
+/** The tab's title: the station's name (world.name), else the configured title */
+function tabTitle() {
+  return hello?.stationName || hello?.tabTitle || hello?.serverName || document.title;
+}
 let flashTimer: number | null = null;
+/** The title blinks until the player comes back to the tab */
 function flashTab(text: string) {
   if (flashTimer) return;
-  const orig = hello?.tabTitle || hello?.serverName || document.title;
   let on = false;
   flashTimer = window.setInterval(() => {
-    document.title = (on = !on) ? text : orig;
-    if (!document.hidden) {
-      window.clearInterval(flashTimer!);
-      flashTimer = null;
-      document.title = orig;
-    }
+    document.title = (on = !on) ? `${text} ${tabTitle()}` : tabTitle();
   }, 800);
 }
+function stopFlash() {
+  if (!flashTimer || document.hidden || !document.hasFocus()) return;
+  window.clearInterval(flashTimer);
+  flashTimer = null;
+  document.title = tabTitle();
+}
+window.addEventListener("focus", stopFlash);
+document.addEventListener("visibilitychange", stopFlash);
 
 // ---- changelog, shown when you join if there's something new ----
 async function showChangelog() {

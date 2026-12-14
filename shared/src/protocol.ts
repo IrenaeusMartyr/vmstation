@@ -309,8 +309,10 @@ export interface LobbyPacket {
 
 export interface HelloPacket {
   serverName: string;
-  /** Browser tab title (settings.server.tabTitle) */
+  /** Browser tab title (settings.server.tabTitle), used until the station has a name */
   tabTitle: string;
+  /** world.name: the station's name, which is the tab's title */
+  stationName?: string;
   ckey: string;
   displayName: string;
   rank: string | null;
@@ -401,6 +403,8 @@ export const S2C = {
   clientPrefs: "client:prefs",
   /** window_flash(): flash the window to get the player's attention */
   windowFlash: "window:flash",
+  /** set_station_name(): world.name changed, and the tab title with it */
+  stationName: "station:name",
   /** client.mouse_pointer_icon ({ icon }, null for the default pointer) */
   mousePointer: "mouse:pointer",
   /** fit_viewport(): fit the map pane's width to the view */

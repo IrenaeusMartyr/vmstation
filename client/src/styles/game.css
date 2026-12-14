@@ -3,6 +3,7 @@
 #app { height: 100%; }
 .layout { display: flex; height: 100%; width: 100%; }
 .map-pane { position: relative; flex: 1 1 auto; min-width: 300px; background: #000; overflow: hidden; }
+.hover-hint { position: absolute; left: 6px; bottom: 4px; z-index: 5; pointer-events: none; color: #fff; font-size: 12px; text-shadow: 0 0 2px #000, 1px 1px 1px #000; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-pane canvas { image-rendering: pixelated; display: block; }
 .splitter-v { width: 5px; cursor: col-resize; background: var(--border); flex: 0 0 auto; }
 .splitter-h { height: 5px; cursor: row-resize; background: var(--border); flex: 0 0 auto; }

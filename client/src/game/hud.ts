@@ -588,11 +588,9 @@ export class Hud {
     const tip = el?.tip;
     if (!tip || !p) return;
     const ev = p.event as MouseEvent;
-    const show = () => tooltip.show(tip, ev.clientX, ev.clientY);
-    if (!tip.examine) return show();
-    const prefs = this.data.tips ?? { enabled: true, delay: 500 };
-    if (!prefs.enabled) return;
-    this.tipTimer = window.setTimeout(show, Math.max(0, prefs.delay));
+    // items in the inventory show no hover tooltip: the hover hint at the bottom left names them instead
+    if (tip.examine) return;
+    tooltip.show(tip, ev.clientX, ev.clientY);
   }
 
   /** What's under the pointer on the hud */

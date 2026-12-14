@@ -28,15 +28,15 @@ A review of PORT-LEDGER.md found these gaps that are still open. Every row there
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| No browser popups. Links such as "wiki" open a new browser window. Use the in-game windows instead. | ⬜ | |
-| The station name replaces the browser tab title | ⬜ | |
-| Tab alert when the player is needed: being cloned or revived, an adminhelp reply, and any other alert that needs the player | ⬜ | |
+| No browser popups. Links such as "wiki" open a new browser window. Use the in-game windows instead. | ✅ | Links to the server's own pages, such as the wiki, open in an in-game window (`client/src/game/dialogs.ts`, `openLink`). An external link asks in an in-game window, and only the player's own click opens it in a new tab. Every `confirm()` and `prompt()` in the client (the admin panels, browse pages, security records, admin PM replies, AI announcements) is now an in-game dialog. |
+| The station name replaces the browser tab title | ✅ | `world.name` as `set_station_name()` sets it: the hello packet carries the station's name, and a rename is sent to every client (`S2C.stationName`). The configured tab title shows only until the station has a name. |
+| Tab alert when the player is needed: being cloned or revived, an adminhelp reply, and any other alert that needs the player | ✅ | `window_flash()` was already sent for the original's call sites: adminhelp replies and PMs, the lobby opening, ghost polls, and cloning or revival through `notify_ghosts` and the re-enter-corpse alert. The client only blinked the title while the tab was hidden, so it never blinked when the browser was visible but unfocused. It now blinks whenever the page lacks focus, until the player comes back. |
 | Alt-click still drags instead of alt-clicking | ⬜ | |
 | Resizing the top verb menu from the chat menu is glitchy | ⬜ | |
-| Remove the tooltip when hovering over an item | ⬜ | |
-| The right-click menu can go off the edge of the game view. It must always stay inside the view. | ⬜ | |
-| Chat input hint: "press tab to unfocus chat window". The input starts unfocused. The typing indicator shows only while the input is focused and has text in it. | ⬜ | |
-| A hover hint at the bottom left names whatever the mouse is over: a turf, an atom, a player's name | ⬜ | |
+| Remove the tooltip when hovering over an item | ✅ | Inventory items no longer show the examine tooltip. The hover hint names them instead. Alerts and action buttons keep their tooltips. |
+| The right-click menu can go off the edge of the game view. It must always stay inside the view. | ✅ | The menu is moved back inside the map's view after it is drawn. A submenu that would leave the view opens to the left, or higher up. |
+| Chat input hint: "press tab to unfocus chat window". The input starts unfocused. The typing indicator shows only while the input is focused and has text in it. | ✅ | The bar's hint reads "Press Tab to unfocus chat window" while it has the focus, and the T/O/Enter hint while it does not. The game starts with the map focused (`setHotkeys` no longer focuses the bar). The typing indicator is sent only while the bar is focused with text being said, and is cleared when the bar loses focus. |
+| A hover hint at the bottom left names whatever the mouse is over: a turf, an atom, a player's name | ✅ | The name of whatever is under the mouse, on the map or in the inventory, shows at the map's bottom left (`hover-hint`): a turf, an object, or a mob's visible name. |
 | At high speed (for example, an observer moving across the station) the camera gets ahead of the mob and black tiles show | ⬜ | |
 | Asteroid map: rocks behind other rocks are drawn invisible (see vmstation) | ⬜ | |
 | Ghost orbiting is choppy instead of smooth (see vmstation) | ⬜ | |
@@ -46,7 +46,7 @@ A review of PORT-LEDGER.md found these gaps that are still open. Every row there
 | Windows (smoothing) should join together as in vmstation | ⬜ | |
 | Sounds for the flashlight and for pushing a wall (see vmstation) | ⬜ | |
 | BoxStation: the SM emitters' wires are unpowered at round start. The SMES does not power the emitters. | ⬜ | |
-| A Discord button at the top right, beside the wiki and GitHub buttons | ⬜ | |
+| A Discord button at the top right, beside the wiki and GitHub buttons | ❓ | The link bar already has a Discord button. It shows only when `VMSTATION_LINK_DISCORD` is set, and that is empty in `.env`; neither the original nor the repo has an invite link. What is the Discord invite URL? |
 | Rename ckey to userkey across the repo, and "key" where it means a ckey. Bans, kicks and the like apply to the Discord ID, not the key. A key comes from the player's Discord username. | ⬜ | |
 | Emagging lockers | ⬜ | Check that it works. |
 | Ministation issues ([#72](https://github.com/sperky7933/vmstation/issues/72)) | ⬜ | The issue's open items are listed under [Ministation](#ministation) below. |

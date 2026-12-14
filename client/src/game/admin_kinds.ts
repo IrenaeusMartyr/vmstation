@@ -2,6 +2,7 @@
 // controls and the fun buttons, all in one place. The original had 40 popups for this. We have tabs
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
+import { askConfirm, askText } from "./dialogs";
 import { BtnState, bar, button, section } from "./kinds_ntos";
 
 function tabs(c: WinCtx, names: string[]) {
@@ -9,10 +10,6 @@ function tabs(c: WinCtx, names: string[]) {
   return h("div", { class: "row" }, ...names.map((n) => h("button", { class: n === cur ? "selected" : "", onclick: () => { c.state.tab = n; window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id })); } }, n)));
 }
 
-function prompt2(label: string, def = "") {
-  const v = window.prompt(label, def);
-  return v === null ? null : v;
-}
 
 registerWindow("adminpanel", (c) => {
   const d = c.data;
@@ -32,7 +29,7 @@ registerWindow("adminpanel", (c) => {
       h("span", { class: "dim" }, `Rank: ${d.rank} (${d.rights})`),
       h("span", null,
         h("button", { onclick: () => c.act("refresh") }, "Refresh"),
-        h("button", { onclick: () => confirm("De-admin? Use Readmin in the Admin tab to take your rank back.") && c.act("deadmin") }, "De-admin"),
+        h("button", { onclick: async () => await askConfirm("De-admin? Use Readmin in the Admin tab to take your rank back.") && c.act("deadmin") }, "De-admin"),
       ),
     ),
   );
@@ -56,7 +53,7 @@ registerWindow("adminpanel", (c) => {
           id ? h("button", { onclick: () => c.act("vv", { id }) }, "VV") : "",
           id ? h("button", { onclick: () => c.act("jumpto", { id }) }, "JMP") : "",
           id ? h("button", { onclick: () => c.act("follow", { id }) }, "FLW") : "",
-          h("button", { onclick: () => { const t = prompt2(`PM ${p.ckey}`); if (t) c.act("pm", { ckey: p.ckey, text: t }); } }, "PM"),
+          h("button", { onclick: async () => { const t = await askText(`PM ${p.ckey}`); if (t) c.act("pm", { ckey: p.ckey, text: t }); } }, "PM"),
           h("button", { onclick: () => c.act("notes", { ckey: p.ckey }) }, "N"),
         ),
       ));
@@ -69,7 +66,7 @@ registerWindow("adminpanel", (c) => {
         h("h3", null, `#${tk.id} ${tk.ckey} - ${tk.state}${tk.handler ? ` (${tk.handler})` : ""}`),
         ...tk.messages.map((m: any) => h("div", null, h("span", { class: "dim" }, new Date(m.time).toLocaleTimeString() + " "), h("b", { class: m.admin ? "bad" : "" }, m.from), ": ", m.text)),
         h("div", { class: "row" },
-          h("button", { onclick: () => { const t = prompt2(`Reply to ${tk.ckey}`); if (t) c.act("pm", { ckey: tk.ckey, text: t }); } }, "Reply"),
+          h("button", { onclick: async () => { const t = await askText(`Reply to ${tk.ckey}`); if (t) c.act("pm", { ckey: tk.ckey, text: t }); } }, "Reply"),
           h("button", { onclick: () => c.act("ticket", { ticket: tk.id, close: "resolved" }) }, "Resolve"),
           h("button", { onclick: () => c.act("ticket", { ticket: tk.id, close: "closed" }) }, "Close"),
         ),
@@ -81,8 +78,8 @@ registerWindow("adminpanel", (c) => {
         can.server ? h("div", { class: "row" },
           h("button", { onclick: () => c.act("startnow") }, "Start Now"),
           h("button", { onclick: () => c.act("delay") }, "Delay pre-game"),
-          h("button", { onclick: () => confirm("End the round?") && c.act("endround") }, "End Round"),
-          h("button", { onclick: () => confirm("Reboot the server?") && c.act("reboot") }, "Reboot"),
+          h("button", { onclick: async () => await askConfirm("End the round?") && c.act("endround") }, "End Round"),
+          h("button", { onclick: async () => await askConfirm("Reboot the server?") && c.act("reboot") }, "Reboot"),
         ) : null,
         !can.admin ? null : h("div", { class: "row" }, "Mode: ", h("select", { onchange: (e: Event) => c.act("mode", { mode: (e.target as HTMLSelectElement).value }) }, ...d.modes.map((m: string) => h("option", { value: m, selected: m === d.round.mode }, m)))),
       ),
@@ -98,13 +95,13 @@ registerWindow("adminpanel", (c) => {
   } else if (tab === "Fun") {
     c.body.append(h("div", { class: "section" }, h("h3", null, "Announcements & Media"),
       h("div", { class: "row" },
-        h("button", { onclick: () => { const t = prompt2("Announcement text"); if (t) c.act("announce", { text: t, title: prompt2("Title", "Priority Announcement") ?? "" }); } }, "Announce"),
-        h("button", { onclick: () => { const u = prompt2("Music URL (youtube or direct .ogg/.mp3)"); if (u) c.act("playurl", { url: u }); } }, "Play Music URL"),
+        h("button", { onclick: async () => { const t = await askText("Announcement text"); if (t) c.act("announce", { text: t, title: await askText("Title", "Priority Announcement") ?? "" }); } }, "Announce"),
+        h("button", { onclick: async () => { const u = await askText("Music URL (youtube or direct .ogg/.mp3)"); if (u) c.act("playurl", { url: u }); } }, "Play Music URL"),
         h("button", { onclick: () => c.act("stopsound") }, "Stop Music"),
-        h("button", { onclick: () => { const u = prompt2("Lobby title screen image URL"); if (u) c.act("titlescreen", { url: u }); } }, "Set Title Screen"),
+        h("button", { onclick: async () => { const u = await askText("Lobby title screen image URL"); if (u) c.act("titlescreen", { url: u }); } }, "Set Title Screen"),
       )),
       h("div", { class: "section" }, h("h3", null, "Spawning"), h("div", { class: "row" }, h("button", { onclick: () => c.act("aghost") }, "Aghost"))),
-      h("div", { class: "section" }, h("h3", null, "Trigger Event"), h("div", { class: "row" }, ...(d.events ?? []).map((e: any) => h("button", { onclick: () => confirm(`Trigger ${e.name}?`) && c.act("event", { event: e.id }) }, e.name)))),
+      h("div", { class: "section" }, h("h3", null, "Trigger Event"), h("div", { class: "row" }, ...(d.events ?? []).map((e: any) => h("button", { onclick: async () => await askConfirm(`Trigger ${e.name}?`) && c.act("event", { event: e.id }) }, e.name)))),
     );
   } else if (tab === "Server" && d.server) {
     serverTab(c, d);
@@ -143,14 +140,14 @@ function serverTab(c: WinCtx, d: any) {
       h("div", { class: "row" },
         h("button", { onclick: () => run("status") }, "Status"),
         h("button", { onclick: () => run("who") }, "Who"),
-        h("button", { onclick: () => { const t = prompt2("Broadcast as [SERVER]"); if (t) run(`say ${t}`); } }, "Server Say"),
+        h("button", { onclick: async () => { const t = await askText("Broadcast as [SERVER]"); if (t) run(`say ${t}`); } }, "Server Say"),
         h("button", { onclick: () => run("bans") }, "List Bans"),
         h("button", { onclick: () => run("reload") }, "Reload Settings"),
         h("button", { onclick: () => run("help") }, "Help"),
-        h("button", { class: "bad", onclick: () => confirm("Shut the server down? It will not restart on its own.") && run("stop") }, "Stop Server"),
+        h("button", { class: "bad", onclick: async () => await askConfirm("Shut the server down? It will not restart on its own.") && run("stop") }, "Stop Server"),
       ),
       d.can.permissions ? h("div", { class: "row" },
-        h("button", { onclick: () => { const ck = prompt2("ckey"); if (!ck) return; const r = prompt2(`Rank for ${ck} (${sv.ranks.join(", ")})`, "admin"); if (r) c.act("setrank", { ckey: ck, rank: r }); } }, "Set Rank"),
+        h("button", { onclick: async () => { const ck = await askText("ckey"); if (!ck) return; const r = await askText(`Rank for ${ck} (${sv.ranks.join(", ")})`, "admin"); if (r) c.act("setrank", { ckey: ck, rank: r }); } }, "Set Rank"),
       ) : null,
       h("div", { class: "row" },
         h("button", { onclick: () => c.act("poll") }, "Server Poll Management"),
@@ -179,8 +176,8 @@ function debugTab(c: WinCtx, d: any) {
         h("button", { onclick: () => c.act("reloadconfig") }, "Reload Configuration"),
       ),
       h("div", { class: "row" },
-        h("button", { onclick: () => { const ty = prompt2("Delete all of type (subtypes included)", "/obj/item/"); if (ty && confirm(`Delete every ${ty}?`)) c.act("delall", { type: ty }); } }, "Delete All Of Type"),
-        h("button", { onclick: () => { const v = prompt2("x,y,z"); if (!v) return; const [x, y, z] = v.split(",").map(Number); c.act("jumpcoord", { x, y, z }); } }, "Jump To Coordinate"),
+        h("button", { onclick: async () => { const ty = await askText("Delete all of type (subtypes included)", "/obj/item/"); if (ty && await askConfirm(`Delete every ${ty}?`)) c.act("delall", { type: ty }); } }, "Delete All Of Type"),
+        h("button", { onclick: async () => { const v = await askText("x,y,z"); if (!v) return; const [x, y, z] = v.split(",").map(Number); c.act("jumpcoord", { x, y, z }); } }, "Jump To Coordinate"),
       ),
     ),
     h("div", { class: "section" }, h("h3", null, "Controller"), t),
@@ -194,11 +191,11 @@ registerWindow("textview", (c) => {
 registerWindow("playerpanel", (c) => {
   const d = c.data;
   const id = d.id;
-  const ban = (kind: string) => {
-    const reason = prompt2("Ban reason");
+  const ban = async (kind: string) => {
+    const reason = await askText("Ban reason");
     if (!reason) return;
-    const minutes = Number(prompt2("Minutes (0 = permanent)", "0") ?? "0");
-    const roles = kind === "role" ? (prompt2("Roles/jobs, comma separated (e.g. Security Officer,traitor)") ?? "").split(",").map((x) => x.trim()).filter(Boolean) : undefined;
+    const minutes = Number(await askText("Minutes (0 = permanent)", "0") ?? "0");
+    const roles = kind === "role" ? (await askText("Roles/jobs, comma separated (e.g. Security Officer,traitor)") ?? "").split(",").map((x) => x.trim()).filter(Boolean) : undefined;
     c.act("ban", { ckey: d.ckey, kind, reason, minutes, roles });
   };
   c.body.append(
@@ -220,12 +217,12 @@ registerWindow("playerpanel", (c) => {
         h("button", { onclick: () => c.act("follow", { id }) }, "Follow"),
         h("button", { onclick: () => c.act("heal", { id }) }, "Heal"),
         h("button", { onclick: () => c.act("traitor", { id }) }, "Traitor panel"),
-        h("button", { onclick: () => { const t = prompt2("PM"); if (t) c.act("pm", { ckey: d.ckey, text: t }); } }, "PM"),
+        h("button", { onclick: async () => { const t = await askText("PM"); if (t) c.act("pm", { ckey: d.ckey, text: t }); } }, "PM"),
         h("button", { onclick: () => c.act("notes", { ckey: d.ckey }) }, "Notes"),
       ),
       h("div", { class: "row" },
         h("button", { onclick: () => c.act("appearance", { id }) }, "Edit Appearance"),
-        h("button", { onclick: () => { const o = prompt2("Outfit type path", "/datum/outfit/job/assistant"); if (o) c.act("outfit", { id, outfit: o }); } }, "Select Equipment"),
+        h("button", { onclick: async () => { const o = await askText("Outfit type path", "/datum/outfit/job/assistant"); if (o) c.act("outfit", { id, outfit: o }); } }, "Select Equipment"),
         h("button", { onclick: () => c.act("smite", { id }) }, "Smite"),
       ),
       h("div", { class: "row" },
@@ -235,7 +232,7 @@ registerWindow("playerpanel", (c) => {
         h("button", { onclick: () => c.act("mute", { ckey: d.ckey, flag: 16 }) }, "Mute Deadchat"),
       ),
       h("div", { class: "row" },
-        h("button", { onclick: () => { const r = prompt2("Kick reason"); if (r !== null) c.act("kick", { ckey: d.ckey, reason: r }); } }, "Kick"),
+        h("button", { onclick: async () => { const r = await askText("Kick reason"); if (r !== null) c.act("kick", { ckey: d.ckey, reason: r }); } }, "Kick"),
         h("button", { class: "bad", onclick: () => ban("server") }, "Ban"),
         h("button", { onclick: () => ban("role") }, "Job/Role Ban"),
         h("button", { onclick: () => ban("cluwne") }, "CLUWNE BAN"),
@@ -252,7 +249,7 @@ registerWindow("vv", (c) => {
     const q = (c.state.f ?? "").toLowerCase();
     for (const [k, v] of c.data.vars as [string, string][]) {
       if (q && !k.toLowerCase().includes(q)) continue;
-      t.append(h("tr", null, h("td", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); const nv = prompt2(`New value for ${k}`, v); if (nv !== null) c.act("setvar", { id: c.data.id, var: k, value: nv }); } }, k)), h("td", { style: "word-break:break-all" }, v)));
+      t.append(h("tr", null, h("td", null, h("a", { href: "#", onclick: async (e: Event) => { e.preventDefault(); const nv = await askText(`New value for ${k}`, v); if (nv !== null) c.act("setvar", { id: c.data.id, var: k, value: nv }); } }, k)), h("td", { style: "word-break:break-all" }, v)));
     }
   };
   filter.addEventListener("input", () => { c.state.f = filter.value; draw(); });
@@ -269,7 +266,7 @@ registerWindow("logs", (c) => {
 
 registerWindow("bans", (c) => {
   const t = h("table", null, h("tr", null, h("th", null, "#"), h("th", null, "ckey"), h("th", null, "kind"), h("th", null, "expires"), h("th", null, "reason"), h("th", null, "")));
-  for (const b of c.data.bans) t.append(h("tr", null, h("td", null, b.id), h("td", null, b.ckey), h("td", null, b.kind + (b.role ? ` (${b.role})` : "")), h("td", null, b.expires ? new Date(b.expires).toLocaleString() : "never"), h("td", null, b.reason), h("td", null, h("button", { onclick: () => confirm("Unban?") && c.act("unban", { banId: b.id }) }, "Unban"))));
+  for (const b of c.data.bans) t.append(h("tr", null, h("td", null, b.id), h("td", null, b.ckey), h("td", null, b.kind + (b.role ? ` (${b.role})` : "")), h("td", null, b.expires ? new Date(b.expires).toLocaleString() : "never"), h("td", null, b.reason), h("td", null, h("button", { onclick: async () => await askConfirm("Unban?") && c.act("unban", { banId: b.id }) }, "Unban"))));
   c.body.append(t);
 });
 

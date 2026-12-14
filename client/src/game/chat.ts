@@ -10,6 +10,11 @@ import { h } from "../ui/dom";
 import { net } from "./net";
 import { iconImg } from "./icons";
 import whiteCss from "../styles/goonchat-white.css?raw";
+import { askText, openLink } from "./dialogs";
+
+/** The input bar's hints: how to start typing, and how to get back to the game */
+const INPUT_HINT = "Press T to talk, O for OOC, Enter to send";
+const INPUT_HINT_FOCUSED = "Press Tab to unfocus chat window";
 
 export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay" | "command";
 
@@ -305,7 +310,7 @@ class Chat {
     this.wireOutputEvents();
 
     this.mode = h("select", null, ...["say", "me", "whisper", "ooc", "looc", "adminhelp", "command"].map((m) => h("option", { value: m }, m))) as HTMLSelectElement;
-    this.input = h("input", { placeholder: "Press T to talk, O for OOC, Enter to send", maxlength: "1024" }) as HTMLInputElement;
+    this.input = h("input", { placeholder: INPUT_HINT, maxlength: "1024" }) as HTMLInputElement;
     this.wireInputBar();
     root.append(this.output, h("div", { class: "chat-input" }, this.mode, this.input));
 
@@ -431,7 +436,7 @@ class Chat {
         this.focusMap();
       }
     });
-    this.messages.addEventListener("click", (e) => this.onLinkClick(e));
+    this.messages.addEventListener("click", (e) => void this.onLinkClick(e));
     // the interface resized (a mob change does it): back to the bottom
     new ResizeObserver(() => {
       if (this.body.clientHeight !== opts.priorChatHeight) {
@@ -468,12 +473,23 @@ class Chat {
         typingSent = false;
       }
     });
-    this.input.addEventListener("input", () => {
-      const typing = this.input.value.length > 0 && this.mode.value === "say" && !this.input.value.startsWith("*");
+    // The typing indicator shows only while the bar is focused with something being said in it
+    const updateTyping = () => {
+      const typing = document.activeElement === this.input && this.input.value.length > 0 && this.mode.value === "say" && !this.input.value.startsWith("*");
       if (typing !== typingSent) {
         typingSent = typing;
         net.send(C2S.typing, { typing });
       }
+    };
+    this.input.addEventListener("input", updateTyping);
+    // A hint for leaving the bar while it has the focus, and for getting into it while it doesn't
+    this.input.addEventListener("focus", () => {
+      this.input.placeholder = INPUT_HINT_FOCUSED;
+      updateTyping();
+    });
+    this.input.addEventListener("blur", () => {
+      this.input.placeholder = INPUT_HINT;
+      updateTyping();
     });
   }
 
@@ -594,7 +610,7 @@ class Chat {
   }
 
   /** Links in the messages: our own actions (BYOND's '?' links) run here, any other address opens in the browser */
-  private onLinkClick(e: MouseEvent) {
+  private async onLinkClick(e: MouseEvent) {
     const a = (e.target as HTMLElement).closest("a");
     if (!a) return;
     e.preventDefault();
@@ -614,7 +630,7 @@ class Chat {
     if (!action) {
       const href = a.getAttribute("href");
       // client/Topic() openLink: src << link(href)
-      if (href && href !== "#") window.open(href, "_blank", "noopener");
+      if (href && href !== "#") openLink(href);
       return;
     }
     // Generic: data-ui + data-act + any other data-* become a ui action (pAI volunteering etc)
@@ -636,7 +652,7 @@ class Chat {
       const ckey = a.dataset.ckey;
       if (action === "admin:ticket") net.ui("admin", "refresh");
       if (ckey) {
-        const text = prompt(`Reply to ${ckey}`);
+        const text = await askText(`Reply to ${ckey}`);
         if (text) net.ui("admin", "pm", { ckey, text });
       } else net.verb("admin_panel");
     }

@@ -27,6 +27,7 @@ function changelogHash() {
 /** SSparallax/Initialize(): planet_x_offset and planet_y_offset, rand(100, 160) for the round */
 const PLANET = { planetX: 100 + Math.floor(Math.random() * 61), planetY: 100 + Math.floor(Math.random() * 61) };
 import { game } from "../game/hooks";
+import { stationName } from "../game/station_name";
 
 /** players by ckey, survives disconnects so you can reconnect to your body */
 export const playersByCkey = new Map<string, Player>();
@@ -93,6 +94,7 @@ export class StationRoom extends Room {
     const hello: HelloPacket = {
       serverName: settings.server.name,
       tabTitle: settings.server.tabTitle,
+      stationName: stationName(),
       ckey: player.ckey,
       displayName: player.key,
       rank: player.rank,

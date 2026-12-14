@@ -5,6 +5,7 @@ import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { paintPicture, type PictureData } from "./picture";
 import { iconImg } from "./icons";
+import { askConfirm, askText } from "./dialogs";
 
 export interface WinCtx {
   id: string;
@@ -116,6 +117,8 @@ class WindowManager {
     if (!w) return;
     w.el.remove();
     this.wins.delete(id);
+    window.dispatchEvent(new CustomEvent("win-closed", { detail: id }));
+    if (id.startsWith("client_dialog:") || id.startsWith("link:")) return;
     if (tellServer) net.send("ui:close", { id });
   }
 
@@ -205,7 +208,7 @@ registerWindow("html", (c) => {
 // the form they are in
 function browsePage(c: WinCtx) {
   const page = h("div", { class: "browse-page", html: String(c.data?.html ?? "") });
-  page.addEventListener("click", (ev) => {
+  page.addEventListener("click", async (ev) => {
     // A link that submits the form it sits in (the original's onclick='submit()')
     // A link that swaps an element's contents with the other contents it keeps (the ID console's showAll() and hideAll())
     const swapper = (ev.target as HTMLElement).closest("a[data-swap]") as HTMLElement | null;
@@ -234,9 +237,9 @@ function browsePage(c: WinCtx) {
     } catch {
       params = {};
     }
-    if (a.dataset.confirm && !window.confirm(a.dataset.confirm)) return;
+    if (a.dataset.confirm && !(await askConfirm(a.dataset.confirm))) return;
     if (a.dataset.prompt) {
-      const v = window.prompt(a.dataset.prompt, "");
+      const v = await askText(a.dataset.prompt);
       if (v === null) return;
       params.value = v;
     }

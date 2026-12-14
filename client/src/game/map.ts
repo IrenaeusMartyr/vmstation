@@ -200,9 +200,13 @@ export class MapScene extends Phaser.Scene {
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       this.mouseDrag(p);
       this.hud.hover(p);
+      this.hoverHint(p);
       this.radial.hover(p.worldX, p.worldY, p.event instanceof MouseEvent ? p.event.clientX : p.x, p.event instanceof MouseEvent ? p.event.clientY : p.y);
     });
-    this.input.on("gameout", () => this.hud.hover(null));
+    this.input.on("gameout", () => {
+      this.hud.hover(null);
+      this.setHoverName("");
+    });
     this.scale.on("resize", () => this.layoutCameras());
     this.layoutCameras();
     mapHooks.ready(this);
@@ -1296,4 +1300,17 @@ export class MapScene extends Phaser.Scene {
     net.send("click", { id: v.id, button, ...mods, ...this.tilePixel(p), ...this.screenOffset(p), ...(dbl ? { dbl: true } : {}) });
   }
   private lastClick: { id: number; at: number } | null = null;
+
+  /** The name of what's under the mouse, for the hint at the bottom left of the map */
+  private hoverName = "";
+  private hoverHint(p: Phaser.Input.Pointer) {
+    const hudHit = this.hud.pick(p);
+    if (hudHit) return this.setHoverName(hudHit.itemId ? this.atoms.get(hudHit.itemId)?.snap.name ?? hudHit.el.tip?.title ?? "" : "");
+    this.setHoverName(this.pick(p)?.snap.name ?? "");
+  }
+  private setHoverName(name: string) {
+    if (name === this.hoverName) return;
+    this.hoverName = name;
+    this.events.emit("hovername", name);
+  }
 }
