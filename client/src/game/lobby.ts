@@ -79,7 +79,8 @@ class Lobby {
         p(link("Observe", () => this.send("ready", { state: "observe" }))),
       );
     }
-    body.append(p(link("Show Player Polls", () => this.send("polls"))));
+    if (d.newPolls) body.append(p(h("b", null, link("Show Player Polls", () => this.send("polls")), " (NEW!)")));
+    else if (d.newPolls === false) body.append(p(link("Show Player Polls", () => this.send("polls"))));
     return h("div", { class: "win theme-browser lobby-options" },
       h("div", { class: "win-title", style: "justify-content:center" }, h("span", { class: "t", style: "text-align:center" }, "New Player Options")),
       body,

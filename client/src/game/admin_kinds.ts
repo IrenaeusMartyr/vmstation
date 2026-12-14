@@ -32,7 +32,7 @@ registerWindow("adminpanel", (c) => {
       h("span", { class: "dim" }, `Rank: ${d.rank} (${d.rights})`),
       h("span", null,
         h("button", { onclick: () => c.act("refresh") }, "Refresh"),
-        h("button", { onclick: () => confirm("De-admin? Use Toggle Admin in the Admin tab to take your rank back.") && c.act("deadmin") }, "De-admin"),
+        h("button", { onclick: () => confirm("De-admin? Use Readmin in the Admin tab to take your rank back.") && c.act("deadmin") }, "De-admin"),
       ),
     ),
   );
@@ -153,7 +153,7 @@ function serverTab(c: WinCtx, d: any) {
         h("button", { onclick: () => { const ck = prompt2("ckey"); if (!ck) return; const r = prompt2(`Rank for ${ck} (${sv.ranks.join(", ")})`, "admin"); if (r) c.act("setrank", { ckey: ck, rank: r }); } }, "Set Rank"),
       ) : null,
       h("div", { class: "row" },
-        h("button", { onclick: () => { const q = prompt2("Poll question"); if (!q) return; const o = prompt2("Options, separated by |", "Yes|No"); if (!o) return; const hrs = Number(prompt2("Hours open", "24") ?? 24); c.act("poll", { question: q, options: o.split("|"), hours: hrs }); } }, "New Poll"),
+        h("button", { onclick: () => c.act("poll") }, "Server Poll Management"),
       ),
     ),
     h("div", { class: "section" }, h("h3", null, "Console"), out, input),

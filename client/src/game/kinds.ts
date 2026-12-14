@@ -60,25 +60,6 @@ registerWindow("stack", (c) => {
   c.body.append(body);
 });
 
-// ---- polls ----
-registerWindow("polls", (c) => {
-  const d = c.data;
-  if (!d.polls.length) c.body.append(h("div", { class: "dim" }, "No polls running right now."));
-  for (const p of d.polls) {
-    const can = d.myMinutes >= p.minimumMinutes;
-    const total = Object.values(p.results as Record<string, number>).reduce((a: number, b) => a + (b as number), 0) || 1;
-    c.body.append(h("div", { class: "section" },
-      h("h3", null, p.question),
-      h("div", { class: "dim" }, `Ends ${new Date(p.endsAt).toLocaleString()}. Needs ${Math.round(p.minimumMinutes / 60)}h playtime to vote.`),
-      ...p.options.map((o: { id: number; text: string }) => h("div", { class: "row" },
-        h("button", { class: p.myVote === o.id ? "selected" : "", disabled: !can, onclick: () => c.act("vote", { poll: p.id, option: o.id }) }, o.text),
-        h("span", { class: "dim" }, `${Math.round(((p.results[o.id] ?? 0) / total) * 100)}%`),
-      )),
-      can ? null : h("div", { class: "bad" }, `You need ${Math.ceil((p.minimumMinutes - d.myMinutes) / 60)} more hours to vote.`),
-    ));
-  }
-});
-
 // ---- syndicate uplink ----
 interface UplinkEntry {
   name: string;

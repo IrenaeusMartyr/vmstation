@@ -293,6 +293,8 @@ export interface LobbyPacket {
   titleScreen?: string;
   jobs?: { id: string; title: string; slots: number; filled: number; department: string; banned?: string }[];
   canJoinLate: boolean;
+  /** new_player_panel()'s Show Player Polls: true marks it (NEW!), absent hides it (guests, or no database) */
+  newPolls?: boolean;
   /** Pregame choice: "ready", "notready" or "observe" */
   readyState?: "ready" | "notready" | "observe";
   /** Late join menu (LateChoices): departments in the original order, coloured like their head's job */

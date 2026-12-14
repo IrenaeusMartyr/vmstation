@@ -21,6 +21,7 @@ import { db } from "../database/db";
 import { log, recent, LogCategory } from "../log";
 import { addConsoleCommand, runConsoleLine, consoleCommands } from "../console/console";
 import { R_ADMIN, R_BAN, R_FUN, R_SERVER, R_DEBUG, R_POLL, R_VAREDIT, R_SOUND, R_SPAWN, R_PERMISSIONS, rightsToString } from "./rights";
+import { pollListPanel } from "./poll_management";
 import { Master } from "../controllers/master";
 import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
@@ -511,11 +512,8 @@ registerUI("admin", async (p, action, params) => {
       return;
     }
     case "poll": {
-      const q = String(params.question ?? "").trim();
-      const opts = Array.isArray(params.options) ? (params.options as unknown[]).map(String).map((x) => x.trim()).filter(Boolean) : [];
-      if (!q || opts.length < 2) return;
-      const id = await db.createPoll(q.slice(0, 500), opts.slice(0, 20), Number(params.hours) || 24, settings.game.pollMinimumHours * 60, p.ckey);
-      adminLog(p, "poll", `#${id}`, `created poll #${id}: ${q}`);
+      if (!p.checkRights(R_POLL)) return;
+      pollListPanel(p);
       return;
     }
     // ---- Debug tab (R_DEBUG): the original Debug verbs ----
@@ -812,10 +810,3 @@ addConsoleCommand({ name: "ban", rights: R_BAN, help: "ban <ckey> <minutes|0> <r
 addConsoleCommand({ name: "unban", rights: R_BAN, help: "unban <ban id>", run: async (a) => { await db.unban(Number(a[0]), "CONSOLE"); return "unbanned"; } });
 addConsoleCommand({ name: "bans", rights: R_BAN, help: "bans [ckey] - list active bans", run: async (a) => (await db.allBans(a[0])).map((b) => `  #${b.id} ${b.ckey} ${b.kind}${b.role ? `(${b.role})` : ""} ${b.expires ? new Date(b.expires).toISOString() : "perm"}: ${b.reason}`).join("\n") || "  no bans" });
 addConsoleCommand({ name: "announce", help: "announce <text> - priority announcement", run: (a) => { world.broadcast(`<span class='announce'><b>Priority Announcement</b><br>${escapeHtml(a.join(" "))}</span>`, ChatType.Announce); } });
-addConsoleCommand({ name: "poll", rights: R_POLL, help: "poll <hours> <question>|<option1>|<option2>... - make a player poll", run: async (a) => {
-  const hours = Number(a[0]) || 24;
-  const parts = a.slice(1).join(" ").split("|").map((x) => x.trim()).filter(Boolean);
-  if (parts.length < 3) return "need a question and at least 2 options";
-  const id = await db.createPoll(parts[0], parts.slice(1), hours, settings.game.pollMinimumHours * 60, "CONSOLE");
-  return `poll #${id} created`;
-} });

@@ -323,6 +323,26 @@ function browsePage(c: WinCtx) {
   c.body.append(page);
 }
 /** A form's fields as an href_list: a field given more than once (a multiple select) becomes a list */
+/** jQuery UI's sortable() on a list: its items dragged up and down into a new order */
+function sortable(list: HTMLElement) {
+  let dragged: HTMLElement | null = null;
+  for (const li of list.children) (li as HTMLElement).draggable = true;
+  list.addEventListener("dragstart", (ev) => {
+    dragged = (ev.target as HTMLElement).closest("li");
+    ev.dataTransfer?.setData("text/plain", "");
+  });
+  list.addEventListener("dragover", (ev) => {
+    const over = (ev.target as HTMLElement).closest("li");
+    if (!dragged || !over || over === dragged || over.parentElement !== list) return;
+    ev.preventDefault();
+    const box = over.getBoundingClientRect();
+    list.insertBefore(dragged, ev.clientY > box.top + box.height / 2 ? over.nextSibling : over);
+  });
+  list.addEventListener("drop", (ev) => ev.preventDefault());
+  list.addEventListener("dragend", () => {
+    dragged = null;
+  });
+}
 function formFields(form: HTMLFormElement, into: Record<string, unknown>) {
   const seen = new Set<string>();
   for (const [k, v] of new FormData(form)) {
@@ -406,10 +426,16 @@ registerWindow("byond", (c) => {
     const form = ev.target;
     if (!(form instanceof HTMLFormElement)) return;
     ev.preventDefault();
+    // The sorted lists fill their hidden fields first, as the IRV ballot's $('form').submit() does
+    for (const list of form.querySelectorAll<HTMLElement>("[data-sortable]")) {
+      const into = form.querySelector<HTMLInputElement>(`#${CSS.escape(list.dataset.sortable!)}`);
+      if (into) into.value = [...list.children].map((li) => li.getAttribute(list.dataset.sortableAttr ?? "id") ?? "").join(",");
+    }
     const p: Record<string, unknown> = {};
     formFields(form, p);
     c.act("topic", p);
   });
+  if (page) for (const list of page.querySelectorAll<HTMLElement>("[data-sortable]")) sortable(list);
   if (c.data?.dropdowns) dropdowns(c.body);
   const tick = c.data?.tick as { act: string; p: Record<string, unknown>; randColours?: boolean } | undefined;
   if (c.state.tick) clearInterval(c.state.tick);

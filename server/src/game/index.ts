@@ -626,6 +626,8 @@ import "../admin/game_panel";
 import "../admin/server_verbs";
 import "../admin/mapping_verbs";
 import "../admin/beaker_panel";
+import "../admin/poll_management";
+import { loadPollData, refreshNewPolls } from "./polls";
 import { buildBanCache, isBanned, panicBunkerRefuses } from "../admin/sql_ban_system";
 import { adminGreet } from "../admin/game_panel";
 import "../admin/admin_jump";
@@ -676,6 +678,8 @@ export async function bootGame() {
   loadNaniteDesigns();
   info(`research: ${rnd.nodes} techweb nodes, ${rnd.designs} designs`);
   await db.init();
+  // world/New()'s load_poll_data()
+  await loadPollData();
   // SSpersistence.Initialize()
   loadRecentModes();
   loadRandomizedRecipes();
@@ -765,6 +769,7 @@ game.playerConnected = (p: Player) => {
   } else {
     p.inLobby = true;
     p.send(S2C.lobby, SSticker.lobbyPacket(p));
+    void refreshNewPolls(p);
     showLoginMessages(p);
     newPlayerLoginNotices(p);
   }

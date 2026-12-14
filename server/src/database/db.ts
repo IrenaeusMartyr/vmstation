@@ -112,6 +112,125 @@ export function sqlTime(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+/** A "YYYY-MM-DD HH:MM:SS" server time as a timestamp, NaN if it isn't one */
+function parseSqlTime(t: unknown): number {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}):(\d{1,2}):(\d{1,2}))?$/.exec(String(t ?? "").trim());
+  if (!m) return NaN;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)).getTime();
+}
+
+/** POLLTYPE_*: the poll_question polltype column */
+export enum PollType {
+  Option = "OPTION",
+  Text = "TEXT",
+  Rating = "NUMVAL",
+  Multi = "MULTICHOICE",
+  Irv = "IRV",
+}
+/** The intervals save_poll_data() puts into NOW() + INTERVAL */
+export const POLL_INTERVALS: readonly string[] = ["SECOND", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "YEAR"];
+
+/** load_poll_data()'s poll row */
+export interface PollQuestionRow {
+  id: number;
+  polltype: PollType;
+  starttime: string;
+  endtime: string;
+  question: string;
+  subtitle: string | null;
+  adminonly: number;
+  multiplechoiceoptions: number | null;
+  dontshow: number;
+  allow_revoting: number;
+  votes: number;
+  creator: string;
+  future: number;
+  minimum_playtime: number;
+}
+/** load_poll_data()'s option row */
+export interface PollOptionRow {
+  id: number;
+  pollid: number;
+  text: string;
+  minval: number | null;
+  maxval: number | null;
+  descmin: string | null;
+  descmid: string | null;
+  descmax: string | null;
+  default_percentage_calc: number;
+}
+/** What save_poll_data() writes; duration is a number with an interval or an end datetime without */
+export interface PollQuestionSave {
+  id: number | null;
+  polltype: PollType;
+  start: string | null;
+  duration: number | string | null;
+  interval: string | null;
+  question: string;
+  subtitle: string | null;
+  adminonly: number;
+  multiplechoiceoptions: number | null;
+  createdbyCkey: string;
+  createdbyIp: string | null;
+  dontshow: number;
+  allowRevoting: number;
+  minimumPlaytime: number;
+}
+export interface PollOptionSave {
+  id: number | null;
+  pollid: number;
+  text: string;
+  defaultPercentageCalc: number;
+  rating?: { minval: number | null; maxval: number | null; descmin: string | null; descmid: string | null; descmax: string | null };
+}
+export interface PollVoteSave {
+  id: number | null;
+  pollid: number | null;
+  optionid: number | null;
+  ckey: string;
+  ip: string;
+  adminrank: string;
+  rating: number | null;
+}
+interface MemPollQuestion {
+  id: number;
+  polltype: PollType;
+  created: number;
+  starttime: number;
+  endtime: number;
+  question: string;
+  subtitle: string | null;
+  adminonly: number;
+  multiplechoiceoptions: number | null;
+  createdby_ckey: string;
+  createdby_ip: string | null;
+  dontshow: number;
+  allow_revoting: number;
+  minimum_playtime: number;
+  deleted: number;
+}
+interface MemPollVote {
+  id: number;
+  datetime: number;
+  pollid: number | null;
+  optionid: number | null;
+  ckey: string;
+  ip: string;
+  adminrank: string;
+  rating: number | null;
+  deleted: number;
+}
+interface MemPollReply {
+  id: number;
+  datetime: number;
+  pollid: number | null;
+  ckey: string;
+  ip: string;
+  replytext: string;
+  adminrank: string;
+  deleted: number;
+}
+
 const RUNTIME = path.join(DATA, "runtime");
 
 class Database {
@@ -119,8 +238,10 @@ class Database {
   /** Memory fallbacks when the db is off */
   private memBans: BanRow[] = [];
   private memPlaytime = new Map<string, Map<string, number>>();
-  private memPolls: any[] = [];
-  private memVotes: { pollid: number; optionid: number; ckey: string }[] = [];
+  private memPolls: MemPollQuestion[] = [];
+  private memPollOptions: (PollOptionRow & { deleted: number })[] = [];
+  private memVotes: MemPollVote[] = [];
+  private memTextReplies: MemPollReply[] = [];
   private memBooks: any[] = [];
   private memNotes: MessageRow[] = [];
   private memPlayers = new Map<string, string>();
@@ -222,7 +343,36 @@ class Database {
       this.nextBanId = d.nextBanId ?? 1;
       this.memRound = d.round ?? 0;
       this.memPolls = d.polls ?? [];
+      this.memPollOptions = d.pollOptions ?? [];
       this.memVotes = d.votes ?? [];
+      this.memTextReplies = d.pollReplies ?? [];
+      // the earlier OPTION-only polls kept their options inside the poll and their votes without ids or the vote columns
+      for (const q of this.memPolls as (MemPollQuestion & { options?: { id: number; text: string }[] })[]) {
+        q.starttime ??= q.created ?? 0;
+        q.adminonly ??= 0;
+        q.dontshow ??= 0;
+        q.allow_revoting ??= 0;
+        q.subtitle ??= null;
+        q.multiplechoiceoptions ??= null;
+        q.createdby_ip ??= null;
+        q.deleted = q.deleted ? 1 : 0;
+        if (!q.options) continue;
+        for (const o of q.options) {
+          const id = this.nextMemId(this.memPollOptions);
+          this.memPollOptions.push({ id, pollid: q.id, text: o.text, minval: null, maxval: null, descmin: null, descmid: null, descmax: null, default_percentage_calc: 1, deleted: 0 });
+          for (const v of this.memVotes) if (v.pollid === q.id && v.optionid === o.id && !v.id) v.optionid = -id;
+        }
+        delete q.options;
+      }
+      for (const v of this.memVotes) {
+        if (v.optionid !== null && v.optionid < 0) v.optionid = -v.optionid;
+        v.id ||= this.nextMemId(this.memVotes);
+        v.deleted ??= 0;
+        v.ip ??= "";
+        v.adminrank ??= "Player";
+        v.rating ??= null;
+        v.datetime ??= 0;
+      }
       this.memBooks = d.books ?? [];
       this.memNotes = (d.notes ?? []).map((r: Partial<MessageRow> & { timestamp: string | number; round_id?: number }) => ({
         server: null,
@@ -249,7 +399,7 @@ class Database {
     if (this.pool) return;
     const playtime: Record<string, Record<string, number>> = {};
     for (const [k, m] of this.memPlaytime) playtime[k] = Object.fromEntries(m);
-    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, votes: this.memVotes, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
+    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, pollOptions: this.memPollOptions, votes: this.memVotes, pollReplies: this.memTextReplies, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
   }
 
   // ---- rounds ----
@@ -537,55 +687,263 @@ class Database {
     await this.exec(`UPDATE ${this.t("ban")} SET unbanned_datetime = NOW(), unbanned_ckey = ? WHERE id = ?`, [adminCkey, id]);
   }
 
-  // ---- polls ----
-  async activePolls(): Promise<any[]> {
-    if (!this.pool) return this.memPolls.filter((p) => p.endtime > Date.now() && !p.deleted);
-    const qs = await this.query(`SELECT * FROM ${this.t("poll_question")} WHERE NOW() BETWEEN starttime AND endtime AND deleted = 0`);
-    for (const q of qs) q.options = await this.query(`SELECT id, text FROM ${this.t("poll_option")} WHERE pollid = ? AND deleted = 0`, [q.id]);
-    return qs;
+  // ---- polls (poll_management.dm and new_player/poll.dm's queries) ----
+  /** warn_execute(): the result, or null when the query failed */
+  private async tryQuery<T = Row>(sql: string, params: unknown[] = []): Promise<T[] | null> {
+    if (!this.pool) return null;
+    try {
+      const [rows] = await this.pool.query(sql, params);
+      return rows as T[];
+    } catch (e) {
+      warn(`sql error: ${(e as Error).message} in ${sql.slice(0, 120)}`);
+      return null;
+    }
+  }
+  private async tryExec(sql: string, params: unknown[] = []): Promise<mysql.ResultSetHeader | null> {
+    return (await this.tryQuery(sql, params)) as unknown as mysql.ResultSetHeader | null;
+  }
+  private nextMemId(rows: { id: number }[]) {
+    return rows.reduce((m, r) => Math.max(m, r.id), 0) + 1;
+  }
+  private memPollVoteCount(q: MemPollQuestion) {
+    if (q.polltype === "TEXT") return this.memTextReplies.filter((t) => t.pollid === q.id && !t.deleted).length;
+    return new Set(this.memVotes.filter((v) => v.pollid === q.id && !v.deleted).map((v) => v.ckey)).size;
   }
 
-  async createPoll(question: string, options: string[], hours: number, minimumMinutes: number, by: string) {
+  /** load_poll_data(): every poll not yet ended, with its vote count, author and whether it starts in the future, then their options */
+  async loadPolls(): Promise<{ polls: PollQuestionRow[]; options: PollOptionRow[] } | null> {
     if (!this.pool) {
-      const id = this.memPolls.length + 1;
-      this.memPolls.push({ id, polltype: "OPTION", question, endtime: Date.now() + hours * 3600000, minimum_playtime: minimumMinutes, createdby_ckey: by, options: options.map((text, i) => ({ id: i + 1, text })) });
-      this.saveMemory();
-      return id;
+      const now = Date.now();
+      const polls = this.memPolls.filter((q) => now < q.endtime && !q.deleted).map((q): PollQuestionRow => ({
+        id: q.id, polltype: q.polltype, starttime: sqlTime(new Date(q.starttime)), endtime: sqlTime(new Date(q.endtime)), question: q.question, subtitle: q.subtitle,
+        adminonly: q.adminonly, multiplechoiceoptions: q.multiplechoiceoptions, dontshow: q.dontshow, allow_revoting: q.allow_revoting,
+        votes: this.memPollVoteCount(q), creator: this.memPlayers.get(q.createdby_ckey) ?? q.createdby_ckey, future: q.starttime > now ? 1 : 0, minimum_playtime: q.minimum_playtime,
+      }));
+      const ids = new Set(polls.map((q) => q.id));
+      // as written, the options are not filtered on deleted
+      return { polls, options: this.memPollOptions.filter((o) => ids.has(o.pollid)).map(({ deleted: _deleted, ...o }) => o) };
     }
-    const id = await this.exec(
-      `INSERT INTO ${this.t("poll_question")} (polltype, created_datetime, starttime, endtime, question, createdby_ckey, minimum_playtime) VALUES ('OPTION', NOW(), NOW(), DATE_ADD(NOW(), INTERVAL ? HOUR), ?, ?, ?)`,
-      [hours, question, by, minimumMinutes],
+    const Q = this.t("poll_question");
+    const polls = await this.tryQuery<PollQuestionRow>(
+      `SELECT id, polltype, DATE_FORMAT(starttime, '%Y-%m-%d %H:%i:%s') AS starttime, DATE_FORMAT(endtime, '%Y-%m-%d %H:%i:%s') AS endtime, question, subtitle, adminonly, multiplechoiceoptions, dontshow, allow_revoting,
+      IF(polltype='TEXT', (SELECT COUNT(ckey) FROM ${this.t("poll_textreply")} AS t WHERE t.pollid = q.id AND deleted = 0), (SELECT COUNT(DISTINCT ckey) FROM ${this.t("poll_vote")} AS v WHERE v.pollid = q.id AND deleted = 0)) AS votes,
+      IFNULL((SELECT display_name FROM ${this.t("player")} AS p WHERE p.ckey = q.createdby_ckey), createdby_ckey) AS creator, IF(starttime > NOW(), 1, 0) AS future, minimum_playtime
+      FROM ${Q} AS q WHERE NOW() < endtime AND deleted = 0`,
     );
-    for (const o of options) await this.exec(`INSERT INTO ${this.t("poll_option")} (pollid, text) VALUES (?, ?)`, [id, o]);
-    return id;
+    if (!polls) return null;
+    if (!polls.length) return { polls, options: [] };
+    const options = await this.tryQuery<PollOptionRow>(`SELECT id, text, minval, maxval, descmin, descmid, descmax, default_percentage_calc, pollid FROM ${this.t("poll_option")} WHERE pollid IN (?)`, [polls.map((q) => q.id)]);
+    if (!options) return { polls, options: [] };
+    return { polls, options };
   }
 
-  async vote(pollid: number, optionid: number, ckey: string) {
+  /** save_poll_data()'s INSERT ... ON DUPLICATE KEY UPDATE, then the poll's id, start and end times and whether it is a future poll */
+  async savePoll(s: PollQuestionSave): Promise<{ id: number; starttime: string; endtime: string; future: number } | null> {
+    const interval = s.interval && POLL_INTERVALS.includes(s.interval) ? s.interval : null;
     if (!this.pool) {
-      this.memVotes = this.memVotes.filter((v) => !(v.pollid === pollid && v.ckey === ckey));
-      this.memVotes.push({ pollid, optionid, ckey });
+      const now = new Date();
+      let end: number;
+      if (interval) {
+        const d = new Date(now);
+        const n = Number(s.duration);
+        if (!Number.isFinite(n)) return null;
+        switch (interval) {
+          case "SECOND": d.setSeconds(d.getSeconds() + n); break;
+          case "MINUTE": d.setMinutes(d.getMinutes() + n); break;
+          case "HOUR": d.setHours(d.getHours() + n); break;
+          case "DAY": d.setDate(d.getDate() + n); break;
+          case "WEEK": d.setDate(d.getDate() + n * 7); break;
+          case "MONTH": d.setMonth(d.getMonth() + n); break;
+          case "YEAR": d.setFullYear(d.getFullYear() + n); break;
+        }
+        end = d.getTime();
+      } else end = parseSqlTime(s.duration);
+      const start = s.start === null ? null : parseSqlTime(s.start);
+      if (Number.isNaN(end) || Number.isNaN(start)) return null;
+      let q = s.id === null ? undefined : this.memPolls.find((x) => x.id === s.id);
+      if (!q) {
+        q = {
+          id: s.id ?? this.nextMemId(this.memPolls), polltype: s.polltype, created: now.getTime(), starttime: start ?? now.getTime(), endtime: end, question: s.question, subtitle: s.subtitle,
+          adminonly: s.adminonly, multiplechoiceoptions: s.multiplechoiceoptions, createdby_ckey: s.createdbyCkey, createdby_ip: s.createdbyIp, dontshow: s.dontshow,
+          allow_revoting: s.allowRevoting, minimum_playtime: s.minimumPlaytime, deleted: 0,
+        };
+        this.memPolls.push(q);
+      } else {
+        // the update sets starttime = :start_datetime, which a NOT NULL column refuses
+        if (start === null) return null;
+        Object.assign(q, { starttime: start, endtime: end, question: s.question, subtitle: s.subtitle, adminonly: s.adminonly, multiplechoiceoptions: s.multiplechoiceoptions, dontshow: s.dontshow, allow_revoting: s.allowRevoting });
+      }
       this.saveMemory();
-      return;
+      return { id: q.id, starttime: sqlTime(new Date(q.starttime)), endtime: sqlTime(new Date(q.endtime)), future: q.starttime > Date.now() ? 1 : 0 };
     }
-    await this.exec(`UPDATE ${this.t("poll_vote")} SET deleted = 1 WHERE pollid = ? AND ckey = ?`, [pollid, ckey]);
-    await this.exec(`INSERT INTO ${this.t("poll_vote")} (datetime, pollid, optionid, ckey) VALUES (NOW(), ?, ?, ?)`, [pollid, optionid, ckey]);
+    const endSql = interval ? `NOW() + INTERVAL ? ${interval}` : "?";
+    const res = await this.tryExec(
+      `INSERT INTO ${this.t("poll_question")} (id, polltype, created_datetime, starttime, endtime, question, subtitle, adminonly, multiplechoiceoptions, createdby_ckey, createdby_ip, dontshow, allow_revoting, minimum_playtime)
+      VALUES (?, ?, NOW(), COALESCE(?, NOW()), ${endSql}, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE starttime = ?, endtime = ${endSql}, question = ?, subtitle = ?, adminonly = ?, multiplechoiceoptions = ?, dontshow = ?, allow_revoting = ?`,
+      [s.id, s.polltype, s.start, s.duration, s.question, s.subtitle, s.adminonly, s.multiplechoiceoptions, s.createdbyCkey, s.createdbyIp, s.dontshow, s.allowRevoting, s.minimumPlaytime,
+        s.start, s.duration, s.question, s.subtitle, s.adminonly, s.multiplechoiceoptions, s.dontshow, s.allowRevoting],
+    );
+    if (!res) return null;
+    const id = s.id ?? res.insertId;
+    const row = await this.tryQuery<{ starttime: string; endtime: string; future: number }>(
+      `SELECT DATE_FORMAT(starttime, '%Y-%m-%d %H:%i:%s') AS starttime, DATE_FORMAT(endtime, '%Y-%m-%d %H:%i:%s') AS endtime, IF(starttime > NOW(), 1, 0) AS future FROM ${this.t("poll_question")} WHERE id = ?`,
+      [id],
+    );
+    if (!row?.[0]) return null;
+    return { id, ...row[0] };
   }
 
-  async pollResults(pollid: number): Promise<Record<number, number>> {
-    const out: Record<number, number> = {};
+  /** save_option(): INSERT ... ON DUPLICATE KEY UPDATE, the rating columns only for rating polls; the option's id */
+  async savePollOption(o: PollOptionSave): Promise<number | null> {
     if (!this.pool) {
-      for (const v of this.memVotes) if (v.pollid === pollid) out[v.optionid] = (out[v.optionid] ?? 0) + 1;
-      return out;
+      let row = o.id === null ? undefined : this.memPollOptions.find((x) => x.id === o.id);
+      if (row === undefined) {
+        row = { id: o.id ?? this.nextMemId(this.memPollOptions), pollid: o.pollid, text: o.text, minval: null, maxval: null, descmin: null, descmid: null, descmax: null, default_percentage_calc: o.defaultPercentageCalc, deleted: 0 };
+        this.memPollOptions.push(row);
+      }
+      Object.assign(row, { pollid: o.pollid, text: o.text, default_percentage_calc: o.defaultPercentageCalc }, o.rating ?? {});
+      this.saveMemory();
+      return row.id;
     }
-    const rows = await this.query(`SELECT optionid, COUNT(*) c FROM ${this.t("poll_vote")} WHERE pollid = ? AND deleted = 0 GROUP BY optionid`, [pollid]);
-    for (const r of rows) out[r.optionid] = Number(r.c);
-    return out;
+    const values: Record<string, unknown> = { text: o.text, default_percentage_calc: o.defaultPercentageCalc, pollid: o.pollid, id: o.id };
+    if (o.rating) Object.assign(values, o.rating);
+    const cols = Object.keys(values);
+    const res = await this.tryExec(
+      `INSERT INTO ${this.t("poll_option")} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")}) ON DUPLICATE KEY UPDATE ${cols.map((k) => `${k} = VALUES(${k})`).join(", ")}`,
+      Object.values(values),
+    );
+    if (!res) return null;
+    return o.id ?? res.insertId;
   }
 
-  async myVote(pollid: number, ckey: string): Promise<number | null> {
-    if (!this.pool) return this.memVotes.find((v) => v.pollid === pollid && v.ckey === ckey)?.optionid ?? null;
-    const r = await this.query(`SELECT optionid FROM ${this.t("poll_vote")} WHERE pollid = ? AND ckey = ? AND deleted = 0 ORDER BY id DESC LIMIT 1`, [pollid, ckey]);
-    return r[0]?.optionid ?? null;
+  /** CALL set_poll_deleted(): the question, its options, votes and text replies all marked deleted */
+  async deletePoll(id: number | null): Promise<boolean> {
+    if (!this.pool) {
+      for (const rows of [this.memPolls.filter((q) => q.id === id), this.memPollOptions.filter((o) => o.pollid === id), this.memVotes.filter((v) => v.pollid === id), this.memTextReplies.filter((t) => t.pollid === id)]) for (const r of rows) r.deleted = 1;
+      this.saveMemory();
+      return true;
+    }
+    for (const table of ["poll_question", "poll_option", "poll_vote", "poll_textreply"]) {
+      if (!(await this.tryExec(`UPDATE ${this.t(table)} SET deleted = 1 WHERE ${table === "poll_question" ? "id" : "pollid"} = ?`, [id]))) return false;
+    }
+    return true;
+  }
+
+  /** clear_poll_votes(): every vote, or every reply for a text poll, marked deleted */
+  async clearPollVotes(id: number | null, text: boolean): Promise<boolean> {
+    if (!this.pool) {
+      for (const r of text ? this.memTextReplies : this.memVotes) if (r.pollid === id) r.deleted = 1;
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`UPDATE ${this.t(text ? "poll_textreply" : "poll_vote")} SET deleted = 1 WHERE pollid = ?`, [id]));
+  }
+
+  /** delete_option(): the option and its votes marked deleted. The INNER JOIN means an option nobody voted for is left as it is */
+  async deletePollOption(optionId: number): Promise<boolean> {
+    if (!this.pool) {
+      const votes = this.memVotes.filter((v) => v.optionid === optionId);
+      if (votes.length) {
+        for (const v of votes) v.deleted = 1;
+        for (const o of this.memPollOptions) if (o.id === optionId) o.deleted = 1;
+      }
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`UPDATE ${this.t("poll_option")} AS o INNER JOIN ${this.t("poll_vote")} AS v ON o.id = v.optionid SET o.deleted = 1, v.deleted = 1 WHERE o.id = ?`, [optionId]));
+  }
+
+  /** A player's standing votes on a poll: id, option and rating */
+  async pollVotesOf(pollid: number | null, ckey: string): Promise<{ id: number; optionid: number | null; rating: number | null }[] | null> {
+    if (!this.pool) return this.memVotes.filter((v) => v.pollid === pollid && v.ckey === ckey && !v.deleted).map((v) => ({ id: v.id, optionid: v.optionid, rating: v.rating }));
+    return this.tryQuery(`SELECT id, optionid, rating FROM ${this.t("poll_vote")} WHERE pollid = ? AND ckey = ? AND deleted = 0`, [pollid, ckey]);
+  }
+
+  /** A player's reply to a text poll, "" if none */
+  async pollReplyOf(pollid: number | null, ckey: string): Promise<string | null> {
+    if (!this.pool) return this.memTextReplies.find((t) => t.pollid === pollid && t.ckey === ckey && !t.deleted)?.replytext ?? "";
+    const rows = await this.tryQuery<{ replytext: string }>(`SELECT replytext FROM ${this.t("poll_textreply")} WHERE pollid = ? AND ckey = ? AND deleted = 0`, [pollid, ckey]);
+    if (!rows) return null;
+    return rows[0]?.replytext ?? "";
+  }
+
+  /** vote_on_poll_handler()'s triple state: null if the query failed, no row if the poll isn't running, otherwise the player's vote id or null */
+  async validatePollVote(pollid: number | null, ckey: string, text: boolean): Promise<{ running: boolean; voteId: number | null } | null> {
+    if (!this.pool) {
+      const now = Date.now();
+      const q = this.memPolls.find((x) => x.id === pollid && !x.deleted && x.starttime <= now && now <= x.endtime);
+      if (!q) return { running: false, voteId: null };
+      const vote = (text ? this.memTextReplies : this.memVotes).find((r) => r.ckey === ckey && r.pollid === pollid && !r.deleted);
+      return { running: true, voteId: vote?.id ?? null };
+    }
+    const rows = await this.tryQuery<{ vote: number | null }>(
+      `SELECT (SELECT id FROM ${this.t(text ? "poll_textreply" : "poll_vote")} WHERE ckey = ? AND pollid = ? AND deleted = 0 LIMIT 1) AS vote FROM ${this.t("poll_question")} WHERE NOW() BETWEEN starttime AND endtime AND deleted = 0 AND id = ?`,
+      [ckey, pollid, pollid],
+    );
+    if (!rows) return null;
+    if (!rows[0]) return { running: false, voteId: null };
+    return { running: true, voteId: rows[0].vote === null ? null : Number(rows[0].vote) };
+  }
+
+  /** The option, rating, multiple choice and IRV votes: inserted, or with duplicateKey updated in place by id (SSdbcore.MassInsert) */
+  async insertPollVotes(rows: PollVoteSave[], duplicateKey = false): Promise<boolean> {
+    if (!rows.length) return true;
+    if (!this.pool) {
+      for (const r of rows) {
+        const existing = duplicateKey && r.id !== null ? this.memVotes.find((v) => v.id === r.id) : undefined;
+        if (existing) Object.assign(existing, { datetime: Date.now(), optionid: r.optionid, ip: r.ip, adminrank: r.adminrank, rating: r.rating });
+        else this.memVotes.push({ id: this.nextMemId(this.memVotes), datetime: Date.now(), pollid: r.pollid, optionid: r.optionid, ckey: r.ckey, ip: r.ip, adminrank: r.adminrank, rating: r.rating, deleted: 0 });
+      }
+      this.saveMemory();
+      return true;
+    }
+    const res = await this.tryExec(
+      `INSERT INTO ${this.t("poll_vote")} (id, datetime, pollid, optionid, ckey, ip, adminrank, rating) VALUES ${rows.map(() => "(?, NOW(), ?, ?, ?, ?, ?, ?)").join(", ")}${duplicateKey ? " ON DUPLICATE KEY UPDATE datetime = VALUES(datetime), optionid = VALUES(optionid), ip = VALUES(ip), adminrank = VALUES(adminrank), rating = VALUES(rating)" : ""}`,
+      rows.flatMap((r) => [r.id, r.pollid, r.optionid, r.ckey, r.ip, r.adminrank, r.rating]),
+    );
+    return !!res;
+  }
+
+  /** vote_on_poll_text(): the reply inserted, or updated in place by its id */
+  async savePollReply(r: { id: number | null; pollid: number | null; ckey: string; ip: string; replytext: string; adminrank: string }): Promise<boolean> {
+    if (!this.pool) {
+      const existing = r.id !== null ? this.memTextReplies.find((t) => t.id === r.id) : undefined;
+      if (existing) Object.assign(existing, { datetime: Date.now(), ip: r.ip, replytext: r.replytext, adminrank: r.adminrank });
+      else this.memTextReplies.push({ id: this.nextMemId(this.memTextReplies), datetime: Date.now(), pollid: r.pollid, ckey: r.ckey, ip: r.ip, replytext: r.replytext, adminrank: r.adminrank, deleted: 0 });
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(
+      `INSERT INTO ${this.t("poll_textreply")} (id, datetime, pollid, ckey, ip, replytext, adminrank) VALUES (?, NOW(), ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE datetime = NOW(), ip = ?, replytext = ?, adminrank = ?`,
+      [r.id, r.pollid, r.ckey, r.ip, r.replytext, r.adminrank, r.ip, r.replytext, r.adminrank],
+    ));
+  }
+
+  /** Every vote a player has on a poll marked deleted, for the multiple choice and IRV re-inserts */
+  async deletePollVotesOf(pollid: number | null, ckey: string): Promise<boolean> {
+    if (!this.pool) {
+      for (const v of this.memVotes) if (v.pollid === pollid && v.ckey === ckey) v.deleted = 1;
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`UPDATE ${this.t("poll_vote")} SET deleted = 1 WHERE pollid = ? AND ckey = ?`, [pollid, ckey]));
+  }
+
+  /** new_player_panel()'s query_get_new_polls: a running poll the player hasn't voted on or replied to; null if the query failed */
+  async hasNewPolls(ckey: string, isAdmin: boolean): Promise<boolean | null> {
+    if (!this.pool) {
+      const now = Date.now();
+      return this.memPolls.some((q) => (!q.adminonly || isAdmin) && q.starttime <= now && now <= q.endtime && !q.deleted
+        && !this.memVotes.some((v) => v.pollid === q.id && v.ckey === ckey && !v.deleted) && !this.memTextReplies.some((t) => t.pollid === q.id && t.ckey === ckey && !t.deleted));
+    }
+    const rows = await this.tryQuery(
+      `SELECT id FROM ${this.t("poll_question")} WHERE (adminonly = 0 OR ? = 1) AND NOW() BETWEEN starttime AND endtime AND deleted = 0
+      AND id NOT IN (SELECT pollid FROM ${this.t("poll_vote")} WHERE ckey = ? AND deleted = 0)
+      AND id NOT IN (SELECT pollid FROM ${this.t("poll_textreply")} WHERE ckey = ? AND deleted = 0)`,
+      [isAdmin ? 1 : 0, ckey, ckey],
+    );
+    return rows ? rows.length > 0 : null;
   }
 
   // ---- library ----

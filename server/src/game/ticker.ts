@@ -35,6 +35,7 @@ import { db } from "../database/db";
 import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
 import { closeSpawnWindows, isJobUnavailable, jobUnavailableErrorMessage, JobAvailability, lateChoices, lateChoicesData, livingPlayerCount, relevantPopcap } from "./lobby";
 import { chatRoundRestart } from "./chat_output";
+import { newPollsOf } from "./polls";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -167,6 +168,7 @@ class TickerSubsystem extends Subsystem {
       mode: this.phase === "lobby" || this.hideMode || !this.mode ? "secret" : this.mode.name,
       titleScreen: this.titleScreen ?? undefined,
       canJoinLate: this.phase === "playing",
+      newPolls: newPollsOf(p),
       jobs: this.phase === "playing"
         ? jobList().filter((j) => !j.silicon || j.title === "Cyborg").map((j) => ({
             id: j.title, title: j.title, slots: j.totalPositions, filled: j.currentPositions, department: j.department, banned: jobAvailableTo(j, p) ?? undefined,

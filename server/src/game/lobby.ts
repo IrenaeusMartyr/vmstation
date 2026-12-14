@@ -4,7 +4,7 @@ import type { Player } from "../net/player";
 import { S2C, type LobbyPacket } from "@vmstation/shared";
 import { SSticker } from "./ticker";
 import { showChoices } from "./preferences";
-import { openPolls } from "./polls";
+import { openPolls, refreshNewPolls } from "./polls";
 import { escapeHtml } from "../engine/atom";
 import { world } from "../engine/world";
 import { Stat } from "../engine/mob";
@@ -177,6 +177,8 @@ function lateJoin(p: Player, override: boolean): void {
 
 export function lobbyAction(p: Player, action: string, payload: Record<string, unknown>) {
   if (!p.inLobby) return;
+  // new_player_panel() runs its new polls query again on every Topic
+  void refreshNewPolls(p);
   switch (action) {
     case "ready": {
       // Ready and Not Ready only count before the round; Observe goes straight to the observer's confirmation

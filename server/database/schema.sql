@@ -170,7 +170,9 @@ CREATE TABLE IF NOT EXISTS `SS13_poll_question` (
   `adminonly` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   `multiplechoiceoptions` INT(2) NULL,
   `createdby_ckey` VARCHAR(32) NOT NULL,
+  `createdby_ip` VARCHAR(45) NULL,
   `dontshow` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+  `allow_revoting` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   -- vm/station: you need this many hours of playtime to vote (from the issue list, default 5h)
   `minimum_playtime` INT(11) UNSIGNED NOT NULL DEFAULT 300,
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
@@ -198,6 +200,8 @@ CREATE TABLE IF NOT EXISTS `SS13_poll_vote` (
   `pollid` INT(11) UNSIGNED NOT NULL,
   `optionid` INT(11) UNSIGNED NOT NULL,
   `ckey` VARCHAR(32) NOT NULL,
+  `ip` VARCHAR(45) NULL,
+  `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player',
   `rating` INT(2) NULL,
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
@@ -209,11 +213,20 @@ CREATE TABLE IF NOT EXISTS `SS13_poll_textreply` (
   `datetime` DATETIME NOT NULL,
   `pollid` INT(11) UNSIGNED NOT NULL,
   `ckey` VARCHAR(32) NOT NULL,
+  `ip` VARCHAR(45) NULL,
   `replytext` MEDIUMTEXT NOT NULL,
+  `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player',
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_ptext_pollid_ckey` (`pollid`, `ckey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `SS13_poll_question` ADD COLUMN IF NOT EXISTS `createdby_ip` VARCHAR(45) NULL AFTER `createdby_ckey`;
+ALTER TABLE `SS13_poll_question` ADD COLUMN IF NOT EXISTS `allow_revoting` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0 AFTER `dontshow`;
+ALTER TABLE `SS13_poll_vote` ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) NULL AFTER `ckey`;
+ALTER TABLE `SS13_poll_vote` ADD COLUMN IF NOT EXISTS `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player' AFTER `ip`;
+ALTER TABLE `SS13_poll_textreply` ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) NULL AFTER `ckey`;
+ALTER TABLE `SS13_poll_textreply` ADD COLUMN IF NOT EXISTS `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player' AFTER `replytext`;
 
 CREATE TABLE IF NOT EXISTS `SS13_admin_log` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
