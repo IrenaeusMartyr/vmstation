@@ -22,6 +22,7 @@ import { log, recent, LogCategory } from "../log";
 import { addConsoleCommand, runConsoleLine, consoleCommands } from "../console/console";
 import { R_ADMIN, R_BAN, R_FUN, R_SERVER, R_DEBUG, R_POLL, R_VAREDIT, R_SOUND, R_SPAWN, R_PERMISSIONS, rightsToString } from "./rights";
 import { pollListPanel } from "./poll_management";
+import { holderOf } from "./holder";
 import { Master } from "../controllers/master";
 import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
@@ -752,8 +753,12 @@ export function toggleAdmin(p: Player) {
     p.toChat("<span class='interface'>You are now a normal player.</span>");
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Deadmin");
   } else if (p.holdRank) {
-    p.rank = p.holdRank;
-    p.holdRank = null;
+    const D = holderOf(p);
+    if (D) D.associate(p);
+    else {
+      p.rank = p.holdRank;
+      p.holdRank = null;
+    }
     log(LogCategory.Admin, `${p.ckey} readminned`);
     p.toChat("<span class='interface'>You are an admin again.</span>");
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Readmin");

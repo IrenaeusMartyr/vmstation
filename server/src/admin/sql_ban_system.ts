@@ -22,6 +22,7 @@ import { createMessage } from "./messages";
 import { adminTicketLog } from "./ahelp";
 import { holderTopicHandlers } from "./topic";
 import { holderHref } from "./player_panel";
+import { datumFor } from "./holder";
 import { R_BAN, R_PERMISSIONS, R_EVERYTHING } from "./rights";
 
 const MAX_ADMINBANS_PER_ADMIN = 1;
@@ -38,7 +39,7 @@ const A = (args: Record<string, unknown>, text: string) => `<a ${holderHref(args
 
 /** rank.can_edit_rights: the flags an admin may hand out, which only those with +PERMISSIONS have */
 const canEditRights = (p: Player) => (p.rights & R_PERMISSIONS ? p.rights : 0);
-const isAdminCkey = (ckey: string) => !!settings.admins.users[ckey] || [...world.players].some((c) => c.ckey === ckey && (c.rank || c.holdRank));
+const isAdminCkey = (ckey: string) => !!datumFor(ckey) || [...world.players].some((c) => c.ckey === ckey && (c.rank || c.holdRank));
 
 /** build_ban_cache(): the roles a client is banned from, the admin-exempt ones skipped for admins */
 export async function buildBanCache(C: Player) {

@@ -4,11 +4,12 @@ import readline from "node:readline";
 import { world } from "../engine/world";
 import { info, onLog } from "../log";
 import { Master } from "../controllers/master";
-import { reloadSettings, settings } from "../config";
+import { reloadSettings, settings, RANKS, type AdminRank } from "../config";
 import { playersByCkey } from "../net/room";
 import { escapeHtml } from "../engine/atom";
 import { ChatType } from "@vmstation/shared";
-import { R_PERMISSIONS } from "../admin/rights";
+import { R_PERMISSIONS, rankNamed } from "../admin/rights";
+import { AdminDatum, adminDatums, deadmins, holderOf } from "../admin/holder";
 
 export interface ConsoleCommand {
   name: string;
@@ -87,10 +88,17 @@ addConsoleCommand({
   run: (a) => {
     const p = playersByCkey.get(a[0]);
     if (!p) return "no such player";
-    const rank = (a[1] ?? "admin") as any;
-    if (!["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"].includes(rank)) return "unknown rank";
-    p.rank = rank;
-    settings.admins.users[p.discordId] = rank;
+    const rank = a[1] ?? "admin";
+    const R = rankNamed(rank);
+    if (!R) return "unknown rank";
+    // a temporary admin datum, as the Permissions Panel's temporary changes
+    const D = holderOf(p);
+    if (D) {
+      D.disassociate();
+      D.rank = R;
+      D.associate(p);
+    } else new AdminDatum(R, p.ckey, true);
+    if (RANKS.includes(rank as AdminRank)) settings.admins.users[p.discordId] = rank as AdminRank;
     p.toChat(`<span class='adminnotice'>You have been given the rank ${escapeHtml(rank)}.</span>`);
     return `${a[0]} is now ${rank}`;
   },
@@ -102,7 +110,14 @@ addConsoleCommand({
   run: (a) => {
     const p = playersByCkey.get(a[0]);
     if (!p) return "no such player";
+    const D = holderOf(p);
+    if (D) {
+      adminDatums.delete(D.target);
+      deadmins.delete(D.target);
+      D.disassociate();
+    }
     p.rank = null;
+    p.holdRank = null;
     delete settings.admins.users[p.discordId];
     return `${a[0]} is no longer an admin`;
   },

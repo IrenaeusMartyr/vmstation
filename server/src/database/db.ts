@@ -119,6 +119,23 @@ function parseSqlTime(t: unknown): number {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)).getTime();
 }
 
+/** An admin_ranks row */
+export interface AdminRankRow {
+  rank: string;
+  flags: number;
+  exclude_flags: number;
+  can_edit_flags: number;
+}
+/** The Permissions Panel's Log tab row */
+export interface AdminLogRow {
+  datetime: string;
+  round_id: number;
+  admin_key: string;
+  operation: string;
+  target: string;
+  log: string;
+}
+
 /** POLLTYPE_*: the poll_question polltype column */
 export enum PollType {
   Option = "OPTION",
@@ -242,6 +259,9 @@ class Database {
   private memPollOptions: (PollOptionRow & { deleted: number })[] = [];
   private memVotes: MemPollVote[] = [];
   private memTextReplies: MemPollReply[] = [];
+  private memAdmins = new Map<string, string>();
+  private memAdminRanks = new Map<string, AdminRankRow>();
+  private memAdminLog: { id: number; datetime: string; round_id: number; adminckey: string; adminip: string; operation: string; target: string; log: string }[] = [];
   private memBooks: any[] = [];
   private memNotes: MessageRow[] = [];
   private memPlayers = new Map<string, string>();
@@ -346,6 +366,9 @@ class Database {
       this.memPollOptions = d.pollOptions ?? [];
       this.memVotes = d.votes ?? [];
       this.memTextReplies = d.pollReplies ?? [];
+      this.memAdmins = new Map(Object.entries(d.admins ?? {}));
+      this.memAdminRanks = new Map(Object.entries(d.adminRanks ?? {}));
+      this.memAdminLog = d.adminLog ?? [];
       // the earlier OPTION-only polls kept their options inside the poll and their votes without ids or the vote columns
       for (const q of this.memPolls as (MemPollQuestion & { options?: { id: number; text: string }[] })[]) {
         q.starttime ??= q.created ?? 0;
@@ -399,7 +422,7 @@ class Database {
     if (this.pool) return;
     const playtime: Record<string, Record<string, number>> = {};
     for (const [k, m] of this.memPlaytime) playtime[k] = Object.fromEntries(m);
-    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, pollOptions: this.memPollOptions, votes: this.memVotes, pollReplies: this.memTextReplies, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
+    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, pollOptions: this.memPollOptions, votes: this.memVotes, pollReplies: this.memTextReplies, admins: Object.fromEntries(this.memAdmins), adminRanks: Object.fromEntries(this.memAdminRanks), adminLog: this.memAdminLog, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
   }
 
   // ---- rounds ----
@@ -946,6 +969,157 @@ class Database {
     return rows ? rows.length > 0 : null;
   }
 
+  // ---- admins and admin ranks (admin_ranks.dm and permissionedit.dm's queries) ----
+  /** load_admin_ranks(): every rank in admin_ranks, null if the query failed */
+  async loadAdminRanks(): Promise<AdminRankRow[] | null> {
+    if (!this.pool) return [...this.memAdminRanks.values()];
+    return this.tryQuery<AdminRankRow>(`SELECT \`rank\`, flags, exclude_flags, can_edit_flags FROM ${this.t("admin_ranks")}`);
+  }
+  /** load_admins(): every admin in admin, by rank */
+  async loadAdmins(): Promise<{ ckey: string; rank: string }[] | null> {
+    if (!this.pool) return [...this.memAdmins].map(([ckey, rank]) => ({ ckey, rank })).sort((a, b) => a.rank.localeCompare(b.rank));
+    return this.tryQuery(`SELECT ckey, \`rank\` FROM ${this.t("admin")} ORDER BY \`rank\``);
+  }
+  /** sync_ranks_with_db(): the settings' ranks inserted, or updated in place */
+  async syncAdminRanks(rows: { rank: string; flags: number; excludeFlags: number; canEditFlags: number }[]) {
+    if (!rows.length) return;
+    if (!this.pool) {
+      for (const r of rows) this.memAdminRanks.set(r.rank, { rank: r.rank, flags: r.flags, exclude_flags: r.excludeFlags, can_edit_flags: r.canEditFlags });
+      this.saveMemory();
+      return;
+    }
+    await this.tryExec(
+      `INSERT INTO ${this.t("admin_ranks")} (\`rank\`, flags, exclude_flags, can_edit_flags) VALUES ${rows.map(() => "(?, ?, ?, ?)").join(", ")} ON DUPLICATE KEY UPDATE flags = VALUES(flags), exclude_flags = VALUES(exclude_flags), can_edit_flags = VALUES(can_edit_flags)`,
+      rows.flatMap((r) => [r.rank, r.flags, r.excludeFlags, r.canEditFlags]),
+    );
+  }
+  /** An admin's rank in the admin table: undefined if they aren't in it, null if the query failed */
+  async adminRankInDb(ckey: string): Promise<string | undefined | null> {
+    if (!this.pool) return this.memAdmins.get(ckey);
+    const rows = await this.tryQuery<{ rank: string }>(`SELECT \`rank\` FROM ${this.t("admin")} WHERE ckey = ?`, [ckey]);
+    if (!rows) return null;
+    return rows[0]?.rank;
+  }
+  async addAdminToDb(ckey: string): Promise<boolean> {
+    if (!this.pool) {
+      this.memAdmins.set(ckey, "NEW ADMIN");
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`INSERT INTO ${this.t("admin")} (ckey, \`rank\`) VALUES (?, 'NEW ADMIN')`, [ckey]));
+  }
+  async removeAdminFromDb(ckey: string): Promise<boolean> {
+    if (!this.pool) {
+      this.memAdmins.delete(ckey);
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`DELETE FROM ${this.t("admin")} WHERE ckey = ?`, [ckey]));
+  }
+  async setAdminRankInDb(ckey: string, rank: string): Promise<boolean> {
+    if (!this.pool) {
+      if (this.memAdmins.has(ckey)) this.memAdmins.set(ckey, rank);
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`UPDATE ${this.t("admin")} SET \`rank\` = ? WHERE ckey = ?`, [rank, ckey]));
+  }
+  /** A rank's flags in admin_ranks: undefined if it isn't there, null if the query failed */
+  async adminRankRow(rank: string): Promise<AdminRankRow | undefined | null> {
+    if (!this.pool) return this.memAdminRanks.get(rank);
+    const rows = await this.tryQuery<AdminRankRow>(`SELECT \`rank\`, flags, exclude_flags, can_edit_flags FROM ${this.t("admin_ranks")} WHERE \`rank\` = ?`, [rank]);
+    if (!rows) return null;
+    return rows[0];
+  }
+  /** A new rank with no flags */
+  async addAdminRankToDb(rank: string): Promise<boolean> {
+    if (!this.pool) {
+      this.memAdminRanks.set(rank, { rank, flags: 0, exclude_flags: 0, can_edit_flags: 0 });
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`INSERT INTO ${this.t("admin_ranks")} (\`rank\`, flags, exclude_flags, can_edit_flags) VALUES (?, '0', '0', '0')`, [rank]));
+  }
+  async setAdminRankFlags(rank: string, flags: number, excludeFlags: number, canEditFlags: number): Promise<boolean> {
+    if (!this.pool) {
+      const row = this.memAdminRanks.get(rank);
+      if (row) Object.assign(row, { flags, exclude_flags: excludeFlags, can_edit_flags: canEditFlags });
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`UPDATE ${this.t("admin_ranks")} SET flags = ?, exclude_flags = ?, can_edit_flags = ? WHERE \`rank\` = ?`, [flags, excludeFlags, canEditFlags, rank]));
+  }
+  /** Whether any admin holds a rank, null if the query failed */
+  async adminRankHeld(rank: string): Promise<boolean | null> {
+    if (!this.pool) return [...this.memAdmins.values()].includes(rank);
+    const rows = await this.tryQuery(`SELECT 1 FROM ${this.t("admin")} WHERE \`rank\` = ?`, [rank]);
+    return rows ? rows.length > 0 : null;
+  }
+  async removeAdminRankFromDb(rank: string): Promise<boolean> {
+    if (!this.pool) {
+      this.memAdminRanks.delete(rank);
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(`DELETE FROM ${this.t("admin_ranks")} WHERE \`rank\` = ?`, [rank]));
+  }
+  /** The Management tab's admins whose rank isn't in admin_ranks */
+  async adminsWithInvalidRanks(): Promise<{ key: string; rank: string }[] | null> {
+    if (!this.pool) return [...this.memAdmins].filter(([, rank]) => !this.memAdminRanks.has(rank)).map(([ckey, rank]) => ({ key: this.memPlayers.get(ckey) ?? ckey, rank }));
+    const A = this.t("admin");
+    const R = this.t("admin_ranks");
+    const P = this.t("player");
+    return this.tryQuery(`SELECT IFNULL((SELECT display_name FROM ${P} WHERE ${P}.ckey = ${A}.ckey), ckey) AS \`key\`, ${A}.\`rank\` AS \`rank\` FROM ${A} LEFT JOIN ${R} ON ${R}.\`rank\` = ${A}.\`rank\` WHERE ${R}.\`rank\` IS NULL`);
+  }
+  /** The Management tab's ranks no admin holds */
+  async unusedAdminRanks(): Promise<AdminRankRow[] | null> {
+    if (!this.pool) return [...this.memAdminRanks.values()].filter((r) => ![...this.memAdmins.values()].includes(r.rank));
+    const A = this.t("admin");
+    const R = this.t("admin_ranks");
+    return this.tryQuery(`SELECT ${R}.\`rank\` AS \`rank\`, flags, exclude_flags, can_edit_flags FROM ${R} LEFT JOIN ${A} ON ${A}.\`rank\` = ${R}.\`rank\` WHERE ${A}.\`rank\` IS NULL`);
+  }
+  /** sync_lastadminrank() */
+  async syncLastAdminRank(ckey: string, rank: string): Promise<boolean> {
+    if (!this.pool) return true;
+    return !!(await this.tryExec(`UPDATE ${this.t("player")} SET lastadminrank = ? WHERE ckey = ?`, [rank, ckey]));
+  }
+  /** The permissions changes' admin_log rows */
+  async writeAdminLog(e: { roundId: number; adminckey: string; adminip: string; operation: string; target: string; log: string }): Promise<boolean> {
+    if (!this.pool) {
+      this.memAdminLog.push({ id: this.memAdminLog.length + 1, datetime: sqlTime(new Date()), round_id: e.roundId, adminckey: e.adminckey, adminip: e.adminip, operation: e.operation, target: e.target, log: e.log });
+      this.saveMemory();
+      return true;
+    }
+    return !!(await this.tryExec(
+      `INSERT INTO ${this.t("admin_log")} (datetime, round_id, adminckey, adminip, operation, target, log) VALUES (NOW(), ?, ?, ?, ?, ?, ?)`,
+      [e.roundId, e.adminckey, e.adminip, e.operation, e.target, e.log.slice(0, 1000)],
+    ));
+  }
+  /** The Log tab's count, by admin and operation when given */
+  async adminLogCount(target: string | null, operation: string | null): Promise<number | null> {
+    if (!this.pool) return this.memAdminLog.filter((r) => (target === null || r.adminckey === target) && (operation === null || r.operation === operation)).length;
+    const rows = await this.tryQuery<{ c: number }>(`SELECT COUNT(id) AS c FROM ${this.t("admin_log")} WHERE (? IS NULL OR adminckey = ?) AND (? IS NULL OR operation = ?)`, [target, target, operation, operation]);
+    if (!rows) return null;
+    return Number(rows[0]?.c ?? 0);
+  }
+  /** The Log tab's page: newest first, the target as its key; as written it filters the target (not the admin) by the ckey */
+  async adminLogSearch(target: string | null, operation: string | null, skip: number, take: number): Promise<AdminLogRow[] | null> {
+    if (!this.pool) {
+      return this.memAdminLog
+        .filter((r) => (target === null || r.target === target) && (operation === null || r.operation === operation))
+        .sort((a, b) => b.datetime.localeCompare(a.datetime) || b.id - a.id)
+        .slice(skip, skip + take)
+        .map((r) => ({ datetime: r.datetime, round_id: r.round_id, admin_key: this.memPlayers.get(r.adminckey) ?? r.adminckey, operation: r.operation, target: this.memPlayers.get(r.target) ?? r.target, log: r.log }));
+    }
+    const L = this.t("admin_log");
+    const P = this.t("player");
+    return this.tryQuery<AdminLogRow>(
+      `SELECT DATE_FORMAT(datetime, '%Y-%m-%d %H:%i:%s') AS datetime, round_id, IFNULL((SELECT display_name FROM ${P} WHERE ckey = adminckey), adminckey) AS admin_key, operation, IF(ckey IS NULL, target, display_name) AS target, log
+      FROM ${L} LEFT JOIN ${P} ON target = ckey WHERE (? IS NULL OR ckey = ?) AND (? IS NULL OR operation = ?) ORDER BY datetime DESC LIMIT ?, ?`,
+      [target, target, operation, operation, skip, take],
+    );
+  }
+
   // ---- library ----
   async searchBooks(term: string): Promise<any[]> {
     if (!this.pool) return this.memBooks.filter((b) => !b.deleted && (b.title.toLowerCase().includes(term.toLowerCase()) || b.author.toLowerCase().includes(term.toLowerCase()))).slice(0, 50);
@@ -1119,6 +1293,10 @@ class Database {
   }
 
   async adminLog(admin: string, operation: string, target: string, text: string, roundId: number) {
+    if (!this.pool) {
+      this.memAdminLog.push({ id: this.memAdminLog.length + 1, datetime: sqlTime(new Date()), round_id: roundId, adminckey: admin, adminip: "", operation, target, log: text.slice(0, 1000) });
+      return;
+    }
     await this.exec(`INSERT INTO ${this.t("admin_log")} (datetime, round_id, adminckey, operation, target, log) VALUES (NOW(), ?, ?, ?, ?, ?)`, [roundId, admin, operation, target, text.slice(0, 1000)]);
   }
 }

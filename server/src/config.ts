@@ -25,7 +25,13 @@ export interface AppSettings {
   auth: { discord: { clientId: string; clientSecret: string; redirectPath: string }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>>;
     /** ANNOUNCE_ADMIN_LOGOUT / ANNOUNCE_ADMIN_LOGIN: tell the other admins when an admin leaves or joins mid-round */
-    announceAdminLogout: boolean; announceAdminLogin: boolean };
+    announceAdminLogout: boolean; announceAdminLogin: boolean;
+    /** ADMIN_LEGACY_SYSTEM: admins and ranks come from the settings only, not the admin and admin_ranks tables */
+    legacySystem: boolean;
+    /** PROTECT_LEGACY_ADMINS / PROTECT_LEGACY_RANKS: the Permissions Panel can't edit the settings' admins' ranks, or their ranks' flags */
+    protectLegacyAdmins: boolean; protectLegacyRanks: boolean;
+    /** LOAD_LEGACY_RANKS_ONLY: ranks only from the settings, synced to the db */
+    loadLegacyRanksOnly: boolean };
   database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
   links: Record<string, string>;
   /** comms.txt: the servers this one talks to, and the key they share */
@@ -216,7 +222,7 @@ const bool = (k: string, fallback: boolean) => {
   return v === "true" || v === "1" || v === "yes";
 };
 const list = (k: string) => env(k).split(",").map((x) => x.trim()).filter(Boolean);
-const RANKS: AdminRank[] = ["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"];
+export const RANKS: AdminRank[] = ["mentor", "moderator", "admin", "developer", "superadmin", "gamemaster"];
 
 export const ENVIRONMENT = process.env.VMSTATION_ENV ?? (process.env.NODE_ENV === "production" ? "production" : "development");
 export const IS_PRODUCTION = process.env.NODE_ENV === "production" || ENVIRONMENT === "production";
@@ -263,7 +269,10 @@ export function loadSettings(): AppSettings {
       devLogin: bool("DEV_LOGIN", false),
       devLoginRank: RANKS.includes(devRank) ? devRank : null,
     },
-    admins: { users, ranks, announceAdminLogout: bool("ANNOUNCE_ADMIN_LOGOUT", true), announceAdminLogin: bool("ANNOUNCE_ADMIN_LOGIN", false) },
+    admins: {
+      users, ranks, announceAdminLogout: bool("ANNOUNCE_ADMIN_LOGOUT", true), announceAdminLogin: bool("ANNOUNCE_ADMIN_LOGIN", false),
+      legacySystem: bool("ADMIN_LEGACY_SYSTEM", true), protectLegacyAdmins: bool("PROTECT_LEGACY_ADMINS", false), protectLegacyRanks: bool("PROTECT_LEGACY_RANKS", false), loadLegacyRanksOnly: bool("LOAD_LEGACY_RANKS_ONLY", false),
+    },
     comms: {
       // comms_key/ValidateAndSet(): not the sample password, and longer than six characters
       key: ((k) => (k !== "default_pwd" && k.length > 6 ? k : ""))(env("COMMS_KEY")),

@@ -55,8 +55,11 @@ Settings are Node-style `.env` files at the repository root, loaded in this orde
   `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`.
   The defaults (`spessmanmaster`, `spessmansuperadmin`, `spessmandev`) are placeholder users.
   `VMSTATION_RANK_<RANK>` sets the rights of each rank with the original admin_ranks.txt flags
-  (ADMIN BAN FUN SERVER DEBUG ...). Only superadmin and gamemaster have SERVER, which grants the
-  in-game Server tab (the console commands, in game).
+  (ADMIN BAN FUN SERVER DEBUG ..., `-FLAG` to exclude one and `*FLAG` for what the rank may edit in the
+  Permissions Panel). Only superadmin and gamemaster have SERVER, which grants the
+  in-game Server tab (the console commands, in game). Ranks without AUTOADMIN start deadminned (Readmin to take it).
+  The Permissions Panel makes temporary changes, or permanent ones in the `admin` and `admin_ranks` tables, which
+  are loaded too when `VMSTATION_ADMIN_LEGACY_SYSTEM=false`.
 * **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,
   then set `VMSTATION_DB_ENABLED=true`. With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).

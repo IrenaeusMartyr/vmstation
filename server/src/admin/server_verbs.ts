@@ -32,6 +32,7 @@ import { StockPart } from "../game/machinery/construction";
 import { Human } from "../game/mobs/human";
 import { displayTimeText } from "../game/util";
 import { deactivate } from "./deadmin";
+import { holderOf, loadAdmins } from "./holder";
 import { massModifyObjectVariables } from "./mass_edit_variables";
 import { cmdAdminModAntagRep } from "./random_verbs";
 import { holderTopicHandlers } from "./topic";
@@ -57,15 +58,18 @@ function deadmin(p: Player) {
 
 /** readmin(): regain your admin powers, from the deadmins list or the admin datums */
 function readmin(p: Player) {
-  const A = p.holdRank ?? (rankFor(p, settings.admins.users) as Player["rank"]);
-  if (!A) {
+  const A = holderOf(p);
+  if (A) A.associate(p);
+  else if (p.holdRank) {
+    // a rank given without a datum
+    p.rank = p.holdRank;
+    p.holdRank = null;
+  } else {
     const msg = " is trying to readmin but they have no deadmin entry";
     messageAdmins(`${usrKey(p)}${msg}`);
     log(LogCategory.AdminPrivate, `${usrKey(p)}${msg}`);
     return;
   }
-  p.rank = A;
-  p.holdRank = null;
   p.toChat("<span class='interface'>You are now an admin.</span>");
   messageAdmins(`${p.key} re-adminned themselves.`);
   log(LogCategory.Admin, `${p.key} re-adminned themselves.`);
@@ -140,15 +144,11 @@ function radioReport(p: Player) {
 async function reloadAdmins(p: Player) {
   if (!p.rank) return;
   if ((await prompts.alert(p, "Are you sure you want to reload all admins?", "Confirm", ["Yes", "No"])) !== "Yes") return;
-  const users = loadSettings().admins.users;
-  settings.admins.users = users;
-  for (const C of world.players) {
-    const rank = rankFor(C, users) as Player["rank"];
-    C.holdRank = null;
-    if (!rank && C.rank) deactivate(C);
-    C.holdRank = null;
-    C.rank = rank;
-  }
+  const fresh = loadSettings().admins;
+  settings.admins.users = fresh.users;
+  settings.admins.ranks = fresh.ranks;
+  for (const C of world.players) if (C.rank) world.events.emit("adminDeactivating", C);
+  await loadAdmins();
   tally("Reload All Admins");
   messageAdminsHtml(`${e(usrKey(p))} manually reloaded admins`);
 }

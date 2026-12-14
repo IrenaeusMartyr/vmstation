@@ -343,7 +343,7 @@ export class Player {
   key: string;
   discordId: string;
   avatar: string | null;
-  rank: AdminRank | null;
+  rank: string | null;
   /** Colyseus connection. Swapped on reconnect */
   conn: ColyseusClient | null = null;
   mob: Mob | null = null;
@@ -374,7 +374,9 @@ export class Player {
     return this.exp.Ghost ?? 0;
   }
   /** Deadminned admins keep the rank here but rank becomes null */
-  holdRank: AdminRank | null = null;
+  holdRank: string | null = null;
+  /** The Discord username the settings may name an admin by */
+  username = "";
   /** holder.fakekey: the key shown in place of theirs in Stealth Mode */
   fakekey: string | null = null;
   /** client.screen: screen objects that belong to the client rather than its mob (build mode's buttons), and what

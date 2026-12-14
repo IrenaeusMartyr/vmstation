@@ -27,40 +27,123 @@ export const RIGHT_NAMES: Record<string, number> = {
   DBRANKS: R_DBRANKS, EVERYTHING: R_EVERYTHING,
 };
 
+/** R_DEFAULT: what a rank has when made without rights */
+export const R_DEFAULT = R_AUTOADMIN;
+
+/** GLOB.bitfields["admin_flags"]: input_bitfield()'s names for the flags */
+export const ADMIN_FLAGS: Record<string, number> = {
+  BUILDMODE: R_BUILD, ADMIN: R_ADMIN, BAN: R_BAN, FUN: R_FUN, SERVER: R_SERVER, DEBUG: R_DEBUG, POSSESS: R_POSSESS, PERMISSIONS: R_PERMISSIONS,
+  STEALTH: R_STEALTH, POLL: R_POLL, VAREDIT: R_VAREDIT, SOUNDS: R_SOUND, SPAWN: R_SPAWN, AUTOLOGIN: R_AUTOADMIN, DBRANKS: R_DBRANKS,
+};
+
 /**
- * The original ranks were Moderator < Trial Admin < Badmin < Game Admin < Game Master, plus Coder on the side.
- * Ours map onto them. R_SERVER (the server console) is superadmin and gamemaster only
+ * admin_ranks.txt. The original ranks were Moderator < Trial Admin < Badmin < Game Admin < Game Master, plus Coder on the side.
+ * Ours map onto them. R_SERVER (the server console) is superadmin and gamemaster only. Every rank starts with R_DEFAULT (AUTOADMIN),
+ * and only ranks that keep it start admined: the developer excludes it and starts deadminned, as the Coder did.
+ * Flags are included, -excluded, or *editable in the Permissions Panel
  */
 export const DEFAULT_RANK_RIGHTS: Record<AdminRank, string> = {
   mentor: "",
   moderator: "ADMIN AUTOADMIN",
   admin: "ADMIN BAN SPAWN VAREDIT POSSESS POLL BUILD FUN SOUND AUTOADMIN",
-  developer: "DEBUG VAREDIT SPAWN POLL",
+  developer: "DEBUG VAREDIT SPAWN POLL -AUTOADMIN",
   superadmin: "ADMIN BAN SPAWN VAREDIT POSSESS POLL BUILD FUN SERVER STEALTH SOUND DEBUG AUTOADMIN",
-  gamemaster: "EVERYTHING",
+  gamemaster: "EVERYTHING *EVERYTHING",
 };
+
+/** "ADMIN BAN -FUN *POLL": the included, excluded and editable flags */
+export function parseRankRights(s: string): { include: number; exclude: number; edit: number } {
+  const out = { include: 0, exclude: 0, edit: 0 };
+  for (const tok of s.split(/[\s,]+/).filter(Boolean)) {
+    const flag = RIGHT_NAMES[tok.replace(/^[+*-]/, "").toUpperCase()] ?? 0;
+    if (tok.startsWith("-")) out.exclude |= flag;
+    else if (tok.startsWith("*")) out.edit |= flag;
+    else out.include |= flag;
+  }
+  return out;
+}
 
 /** "ADMIN BAN -FUN" style string to flags, same syntax as admin_ranks.txt */
 export function parseRights(s: string): number {
-  let r = 0;
-  for (const tok of s.split(/[\s,]+/).filter(Boolean)) {
-    const neg = tok.startsWith("-");
-    const flag = RIGHT_NAMES[tok.replace(/^[+-]/, "").toUpperCase()] ?? 0;
-    r = neg ? r & ~flag : r | flag;
-  }
-  return r;
+  const r = parseRankRights(s);
+  return r.include & ~r.exclude;
 }
 
-export function rightsOf(rank: AdminRank | null): number {
+/** /datum/admin_rank */
+export class AdminRankDatum {
+  name: string;
+  rights = R_DEFAULT;
+  excludeRights = 0;
+  includeRights = 0;
+  canEditRights = 0;
+
+  constructor(name: string, initRights = 0, initExcludeRights = 0, initEditRights = 0) {
+    this.name = name;
+    if (initRights) this.rights = initRights;
+    this.includeRights = this.rights;
+    if (initExcludeRights) {
+      this.excludeRights = initExcludeRights;
+      this.rights &= ~this.excludeRights;
+    }
+    if (initEditRights) this.canEditRights = initEditRights;
+  }
+
+  toString() {
+    return this.name;
+  }
+}
+
+/** GLOB.admin_ranks */
+export const adminRanks: AdminRankDatum[] = [];
+/** GLOB.protected_ranks: the ranks from the settings */
+export const protectedRanks: AdminRankDatum[] = [];
+/** The ranks change_admin_flags() clones for a single admin, kept out of GLOB.admin_ranks */
+export const customRanks = new Map<string, AdminRankDatum>();
+
+/** load_admin_ranks()'s admin_ranks.txt part: the settings' ranks, protected */
+export function loadLegacyRanks() {
+  adminRanks.length = 0;
+  protectedRanks.length = 0;
+  for (const name of Object.keys(DEFAULT_RANK_RIGHTS) as AdminRank[]) {
+    const r = parseRankRights(settings.admins.ranks?.[name] ?? DEFAULT_RANK_RIGHTS[name]);
+    // process_keyword() on a new rank, which starts with R_DEFAULT
+    const R = new AdminRankDatum(name);
+    R.rights |= r.include;
+    R.includeRights |= r.include;
+    R.rights &= ~r.exclude;
+    R.excludeRights |= r.exclude;
+    R.canEditRights |= r.edit;
+    adminRanks.push(R);
+    protectedRanks.push(R);
+  }
+}
+
+/** A rank by name, from GLOB.admin_ranks or the single-admin ranks */
+export function rankNamed(name: string): AdminRankDatum | null {
+  if (!adminRanks.length) loadLegacyRanks();
+  return adminRanks.find((R) => R.name === name) ?? customRanks.get(name) ?? null;
+}
+
+export function rightsOf(rank: string | null): number {
   if (!rank) return 0;
-  const custom = settings.admins.ranks?.[rank];
-  return parseRights(custom ?? DEFAULT_RANK_RIGHTS[rank] ?? "");
+  return rankNamed(rank)?.rights ?? 0;
 }
 
 export function rightsToString(r: number): string {
   if ((r & R_EVERYTHING) === R_EVERYTHING) return "EVERYTHING";
   const names = ["BUILD", "ADMIN", "BAN", "FUN", "SERVER", "DEBUG", "POSSESS", "PERMISSIONS", "STEALTH", "POLL", "VAREDIT", "SOUND", "SPAWN", "AUTOADMIN", "DBRANKS"];
   return names.filter((_, i) => r & (1 << i)).join(" ") || "NONE";
+}
+
+/** rights2text(): each flag with the separator and prefix before it, or NONE */
+export function rights2text(rights: number | null, seperator = "", prefix = "+"): string {
+  seperator += prefix;
+  let out = "";
+  const r = rights ?? 0;
+  for (const [flag, name] of [[R_BUILD, "BUILDMODE"], [R_ADMIN, "ADMIN"], [R_BAN, "BAN"], [R_FUN, "FUN"], [R_SERVER, "SERVER"], [R_DEBUG, "DEBUG"], [R_POSSESS, "POSSESS"], [R_PERMISSIONS, "PERMISSIONS"], [R_STEALTH, "STEALTH"], [R_POLL, "POLL"], [R_VAREDIT, "VAREDIT"], [R_SOUND, "SOUND"], [R_SPAWN, "SPAWN"], [R_AUTOADMIN, "AUTOLOGIN"], [R_DBRANKS, "DBRANKS"]] as const) {
+    if (r & flag) out += `${seperator}${name}`;
+  }
+  return out || "NONE";
 }
 
 /** check_if_greater_rights_than(): they have no rights, we have all the rights, it's us, or we have all theirs and more */

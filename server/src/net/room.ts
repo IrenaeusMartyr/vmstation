@@ -7,7 +7,8 @@ import { settings, ROOT, type AdminRank } from "../config";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { verifySession, rankFor, type Session } from "../auth/session";
+import { verifySession, type Session } from "../auth/session";
+import { associateOnLogin, sessionIsAdmin } from "../admin/holder";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H, parallaxLayersMax } from "./player";
 import { handleInput } from "./input";
@@ -54,7 +55,7 @@ export class StationRoom extends Room {
     const session = verifySession(options?.token ?? "");
     if (!session) throw new Error("not signed in. go to /signin");
     const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
-    const isAdmin = !!rankFor(session, settings.admins.users);
+    const isAdmin = sessionIsAdmin(session) || (settings.auth.devLogin && session.discordId.startsWith("dev:") && !!settings.auth.devLoginRank);
     const ban = await game.checkBan(session.ckey, ip, session.name, isAdmin);
     if (ban) throw new Error(`banned: ${ban}`);
     const existing = playersByCkey.get(session.ckey);
@@ -68,16 +69,19 @@ export class StationRoom extends Room {
 
   override async onJoin(client: Client, _options: unknown, session: Session) {
     let player = playersByCkey.get(session.ckey);
-    const rank = rankFor(session, settings.admins.users) as AdminRank | null;
+    const devRank = settings.auth.devLogin && session.discordId.startsWith("dev:") ? settings.auth.devLoginRank : null;
     if (player) {
       // Reconnecting to an existing player (maybe kick the old tab)
       if (player.conn && player.conn !== client) {
         player.send(S2C.kicked, { reason: "you logged in somewhere else" });
         player.conn.leave(CloseCode.LoggedInElsewhere);
       }
-      player.rank = player.holdRank ? null : rank;
+      // client/New(): the holder from GLOB.admin_datums, or readmin for GLOB.deadmins
+      associateOnLogin(player, devRank);
     } else {
-      player = new Player(session.ckey, session.name, session.discordId, session.avatar, rank);
+      player = new Player(session.ckey, session.name, session.discordId, session.avatar, null);
+      player.username = session.username ?? "";
+      associateOnLogin(player, devRank);
       playersByCkey.set(session.ckey, player);
       await game.loadPlayer(player);
     }

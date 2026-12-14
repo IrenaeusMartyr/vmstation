@@ -343,9 +343,11 @@ function sortable(list: HTMLElement) {
     dragged = null;
   });
 }
-function formFields(form: HTMLFormElement, into: Record<string, unknown>) {
+function formFields(form: HTMLFormElement, into: Record<string, unknown>, submitter?: HTMLElement | null) {
   const seen = new Set<string>();
-  for (const [k, v] of new FormData(form)) {
+  // the submit button pressed is sent with its name and value, as BYOND's form submission does
+  const named = submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement ? submitter : null;
+  for (const [k, v] of new FormData(form, named?.name ? named : null)) {
     const value = String(v);
     if (!seen.has(k)) {
       seen.add(k);
@@ -432,8 +434,13 @@ registerWindow("byond", (c) => {
       if (into) into.value = [...list.children].map((li) => li.getAttribute(list.dataset.sortableAttr ?? "id") ?? "").join(",");
     }
     const p: Record<string, unknown> = {};
-    formFields(form, p);
+    formFields(form, p, (ev as SubmitEvent).submitter);
     c.act("topic", p);
+  });
+  // The listpicker's locked switches: onclick='return false'
+  page?.addEventListener("click", (ev) => {
+    const label = (ev.target as HTMLElement).closest("label");
+    if (label?.querySelector("input[data-locked]")) ev.preventDefault();
   });
   if (page) for (const list of page.querySelectorAll<HTMLElement>("[data-sortable]")) sortable(list);
   if (c.data?.dropdowns) dropdowns(c.body);

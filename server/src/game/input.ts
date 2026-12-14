@@ -64,7 +64,93 @@ export const prompts = {
   },
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
+  /** presentpicker(): the listpicker's switches; the button pressed (1 to 3) and the names switched on, or null if closed */
+  picker: (user: Asked, title: string, values: PickerValue[], buttons: string[], width: number, height: number, slidecolor?: string): Promise<PickerResult | null> => {
+    const p = clientOf(user);
+    if (!p) return Promise.resolve(null);
+    const key = `listpicker:${++pickerCount}`;
+    return new Promise((resolve) => {
+      openPickers.set(key, { player: p, resolve });
+      p.openWindow({ id: key, kind: "byond", title, width, height, data: { html: listpickerHtml(key, values, buttons, slidecolor) } });
+    });
+  },
+  /** input_bitfield(): a switch per flag, those not in allowedEdit locked; the flags switched on, or null if cancelled */
+  bitfield: async (user: Asked, title: string, bitfield: Record<string, number>, current: number, width = 350, height = 350, slidecolor?: string, allowedEdit: number | null = null): Promise<number | null> => {
+    const values = Object.entries(bitfield).map(([name, value]) => ({ name, value, checked: !!(current & value), allowedEdit: allowedEdit === null || !!(allowedEdit & value) }));
+    const result = await prompts.picker(user, title, values, ["Save", "Cancel"], width, height, slidecolor);
+    // If the user pressed the cancel button
+    if (!result || result.button === 2) return null;
+    let out = 0;
+    for (const flag of Object.keys(result.values)) out |= bitfield[flag] ?? 0;
+    return out;
+  },
 };
+
+/** A listpicker switch */
+export interface PickerValue {
+  name: string;
+  value: number;
+  checked: boolean;
+  allowedEdit: boolean;
+}
+export interface PickerResult {
+  button: number;
+  values: Record<string, string>;
+}
+let pickerCount = 0;
+const openPickers = new Map<string, { player: Player; resolve: (r: PickerResult | null) => void }>();
+/** common.css's switches */
+const LISTPICKER_CSS = `.switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+.switch input {display:none;}
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #383838; transition: .4s; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: #98B0C3; transition: .4s; }
+.slider.red:before { background-color: #d6858b; }
+.slider.locked:before { background-color: #b4b4b4; }
+input:checked + .slider { background-color: #40628a; }
+input:checked + .slider.red { background-color: #a92621; }
+input:checked + .slider.locked { background-color: #707070; }
+input:checked + .slider:before { transform: translateX(24px); }
+.switch span { display: inline-block; position: relative; width: 60px; margin-left: 60px; }
+ul.sparse { padding-bottom:20px; }
+.sparse li { margin-top: 2px; }`;
+/** /datum/browser/modal/listpicker/New(): the switches a locked one can't be flipped, then the buttons */
+function listpickerHtml(key: string, values: PickerValue[], buttons: string[], slidecolor?: string) {
+  const out = [`<style>${LISTPICKER_CSS}</style><form><input type="hidden" name="src" value="${key}"><ul class="sparse">`];
+  for (const i of values) {
+    const divSlider = i.allowedEdit ? slidecolor : "locked";
+    out.push(`<li>
+						<label class="switch">
+							<input type="checkbox" value="1" name="${i.name}"${i.checked ? " checked" : ""}${i.allowedEdit ? "" : " data-locked='1'"}>
+								<div class="slider ${divSlider ?? ""}"></div>
+									<span>${i.name}</span>
+						</label>
+						</li>`);
+  }
+  out.push(`</ul><div style="text-align:center">
+		<button type="submit" name="button" value="1" style="font-size:large;float:${buttons[1] ? "left" : "right"}">${buttons[0]}</button>`);
+  if (buttons[1]) out.push(`<button type="submit" name="button" value="2" style="font-size:large;${buttons[2] ? "" : "float:right"}">${buttons[1]}</button>`);
+  if (buttons[2]) out.push(`<button type="submit" name="button" value="3" style="font-size:large;float:right">${buttons[2]}</button>`);
+  out.push("</form></div>");
+  return out.join("");
+}
+/** /datum/browser/modal/listpicker/Topic(): the button and every other field, then closed */
+registerUI("listpicker", (p, _action, params) => {
+  const key = String(params.src ?? "");
+  const open = openPickers.get(key);
+  if (!open || open.player !== p) return;
+  openPickers.delete(key);
+  const button = Number(params.button);
+  const values: Record<string, string> = {};
+  for (const [item, v] of Object.entries(params)) if (item !== "close" && item !== "button" && item !== "src") values[item] = String(v);
+  p.closeWindow(key);
+  open.resolve({ button: button >= 1 && button <= 3 ? button : 0, values });
+});
+world.events.on("uiClosed", (p: Player, id: string) => {
+  const open = openPickers.get(id);
+  if (!open || open.player !== p) return;
+  openPickers.delete(id);
+  open.resolve(null);
+});
 
 Obj.chooseSkin = (M, title, options) => prompts.choose(M, title, options);
 

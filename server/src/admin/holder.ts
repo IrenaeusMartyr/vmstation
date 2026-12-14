@@ -1,0 +1,203 @@
+// holder2.dm's /datum/admins and admin_ranks.dm's load_admins() and load_admin_ranks(). A player's rank and holdRank
+// are the rank names of the admin datum they are associated with (client.holder) or deadminned from
+import type { Player } from "../net/player";
+import { world } from "../engine/world";
+import { settings, type AdminRank } from "../config";
+import { log, LogCategory } from "../log";
+import { messageAdmins } from "../game/announce";
+import { db } from "../database/db";
+import { AdminRankDatum, adminRanks, customRanks, loadLegacyRanks, protectedRanks, R_AUTOADMIN, R_EVERYTHING } from "./rights";
+
+/** /datum/admins */
+export class AdminDatum {
+  rank: AdminRankDatum;
+  /** The ckey (or the settings' name for them) this datum belongs to */
+  target: string;
+  owner: Player | null = null;
+  deadmined = false;
+
+  constructor(R: AdminRankDatum, ckey: string, forceActive = false, isProtected = false) {
+    this.target = ckey;
+    this.rank = R;
+    if (isProtected) protectedAdmins.set(this.target, this);
+    // only admins with +AUTOADMIN start admined
+    if (forceActive || R.rights & R_AUTOADMIN) this.activate();
+    else this.deactivate();
+  }
+
+  /** activate() */
+  activate() {
+    deadmins.delete(this.target);
+    adminDatums.set(this.target, this);
+    this.deadmined = false;
+    const C = clientFor(this.target);
+    if (C) this.associate(C);
+  }
+
+  /** deactivate(): the rank held back so readmin can take it again */
+  deactivate() {
+    deadmins.set(this.target, this);
+    adminDatums.delete(this.target);
+    this.deadmined = true;
+    const C = this.owner ?? clientFor(this.target);
+    if (C) {
+      world.events.emit("adminDeactivating", C);
+      this.disassociate();
+      C.holdRank = this.rank.name;
+      C.closeWindow("admin:panel");
+    }
+  }
+
+  /** associate(): the client takes this datum's rank */
+  associate(C: Player) {
+    if (!matches(C, this.target)) {
+      const msg = ` has attempted to associate with ${this.target}'s admin datum`;
+      messageAdmins(`${C.key}${msg}`);
+      log(LogCategory.Admin, `${C.key}${msg}`);
+      return;
+    }
+    if (this.deadmined) this.activate();
+    this.owner = C;
+    C.rank = this.rank.name;
+    C.holdRank = null;
+  }
+
+  /** disassociate() */
+  disassociate() {
+    if (!this.owner) return;
+    this.owner.rank = null;
+    this.owner = null;
+  }
+
+  /** check_if_greater_rights_than_holder(): they have no rights, we have all the rights, it's us, or we have all theirs and more */
+  checkIfGreaterRightsThanHolder(other: AdminDatum | null): boolean {
+    if (!other) return true;
+    if (this.rank.rights === R_EVERYTHING) return true;
+    if (this === other) return true;
+    if (this.rank.rights !== other.rank.rights && (this.rank.rights & other.rank.rights) === other.rank.rights) return true;
+    return false;
+  }
+}
+
+/** GLOB.admin_datums */
+export const adminDatums = new Map<string, AdminDatum>();
+/** GLOB.deadmins */
+export const deadmins = new Map<string, AdminDatum>();
+/** GLOB.protected_admins: the settings' admins */
+export const protectedAdmins = new Map<string, AdminDatum>();
+
+/** The settings name an admin by their Discord id, Discord username or ckey (rankFor()'s keys) */
+function matches(C: { ckey: string; discordId: string; username?: string }, target: string) {
+  return target === C.ckey || target === C.discordId || (!!C.username && (target === C.username || target === C.username.toLowerCase()));
+}
+
+/** Whether a logging in session has an admin datum, active or deadminned (IsBanned()'s admin check) */
+export function sessionIsAdmin(s: { ckey: string; discordId: string; username?: string }): boolean {
+  return [...adminDatums.keys(), ...deadmins.keys()].some((target) => matches(s, target));
+}
+/** GLOB.directory[target] */
+function clientFor(target: string): Player | null {
+  for (const C of world.players) if (C.connected && matches(C, target)) return C;
+  return null;
+}
+
+/** The admin datum, active or deadminned, a player is or would be associated with */
+export function holderOf(C: Player): AdminDatum | null {
+  for (const D of [...adminDatums.values(), ...deadmins.values()]) if (D.owner === C || matches(C, D.target)) return D;
+  return null;
+}
+/** The datum for a ckey or settings name, active or deadminned */
+export function datumFor(target: string): AdminDatum | null {
+  return adminDatums.get(target) ?? deadmins.get(target) ?? null;
+}
+
+/** client/New()'s holder: the datum the logging in player belongs to, if any. The dev login's rank makes one for the round */
+export function associateOnLogin(C: Player, devRank: AdminRank | null) {
+  let D = holderOf(C);
+  if (!D && devRank) {
+    const R = adminRanks.find((r) => r.name === devRank);
+    if (R) D = new AdminDatum(R, C.ckey, true);
+  }
+  if (!D) {
+    C.rank = null;
+    C.holdRank = null;
+    return;
+  }
+  if (D.deadmined) {
+    C.rank = null;
+    C.holdRank = D.rank.name;
+  } else D.associate(C);
+}
+
+/** load_admin_ranks(): the settings' ranks, then the db's unless the legacy system is on */
+export async function loadAdminRanks(dbfail: boolean, noUpdate = false): Promise<boolean> {
+  loadLegacyRanks();
+  customRanks.clear();
+  if (!settings.admins.legacySystem || dbfail) {
+    if (settings.admins.loadLegacyRanksOnly) {
+      if (!noUpdate) await syncRanksWithDb();
+    } else {
+      const rows = await db.loadAdminRanks();
+      if (!rows) {
+        messageAdmins("Error loading admin ranks from database. Loading from backup.");
+        log(LogCategory.QueryDebug, "Error loading admin ranks from database. Loading from backup.");
+        dbfail = true;
+      } else {
+        for (const row of rows) {
+          // this rank was already loaded from the settings
+          if (adminRanks.some((R) => R.name === row.rank)) continue;
+          adminRanks.push(new AdminRankDatum(row.rank, Number(row.flags), Number(row.exclude_flags), Number(row.can_edit_flags)));
+        }
+      }
+    }
+  }
+  return dbfail;
+}
+
+/** sync_ranks_with_db(): the protected ranks written to admin_ranks */
+async function syncRanksWithDb() {
+  await db.syncAdminRanks(protectedRanks.map((R) => ({ rank: R.name, flags: R.includeRights, excludeFlags: R.excludeRights, canEditFlags: R.canEditRights })));
+}
+
+/** load_admins(): every datum dropped, the settings' admins made first, then the db's unless the legacy system is on */
+export async function loadAdmins(noUpdate = false) {
+  let dbfail = false;
+  if (!settings.admins.legacySystem && !db.pool) {
+    messageAdmins("Failed to connect to database while loading admins. Loading from backup.");
+    log(LogCategory.QueryDebug, "Failed to connect to database while loading admins. Loading from backup.");
+    dbfail = true;
+  }
+  adminDatums.clear();
+  for (const C of world.players) {
+    C.rank = null;
+    C.holdRank = null;
+  }
+  protectedAdmins.clear();
+  deadmins.clear();
+  dbfail = await loadAdminRanks(dbfail, noUpdate);
+  const rankNames = new Map(adminRanks.map((R) => [R.name, R]));
+  // the settings' admins are always made admins before sql loading is attempted
+  for (const [key, rank] of Object.entries(settings.admins.users)) {
+    const R = rankNames.get(rank);
+    if (R) new AdminDatum(R, key, false, true);
+  }
+  if (!settings.admins.legacySystem || dbfail) {
+    const rows = await db.loadAdmins();
+    if (!rows) {
+      messageAdmins("Error loading admins from database. Loading from backup.");
+      log(LogCategory.QueryDebug, "Error loading admins from database. Loading from backup.");
+    } else {
+      for (const row of rows) {
+        const adminCkey = row.ckey.toLowerCase().replace(/[^a-z0-9@]/g, "");
+        let skip = false;
+        if (!rankNames.has(row.rank)) {
+          messageAdmins(`${adminCkey} loaded with invalid admin rank ${row.rank}.`);
+          skip = true;
+        }
+        if (adminDatums.has(adminCkey) || deadmins.has(adminCkey)) skip = true;
+        if (!skip) new AdminDatum(rankNames.get(row.rank)!, adminCkey);
+      }
+    }
+  }
+  return dbfail;
+}
