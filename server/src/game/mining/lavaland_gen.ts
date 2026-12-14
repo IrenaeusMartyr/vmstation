@@ -3,10 +3,10 @@
 // unexplored wastes, then every random rock that rolled a cave digs tunnels, and the tunnels fill with ash flora,
 // monsters, tendrils and, in the dangerous parts, megafauna
 import { world, type Level } from "../../engine/world";
-import type { Turf } from "../../engine/turf";
-import { typeExists } from "../../engine/typetree";
+import { ChangeTurfFlag, type Turf } from "../../engine/turf";
+import { typeExists, isSubtype } from "../../engine/typetree";
 import { Mineral } from "../turfs/turfs";
-import { prob, pick } from "../util";
+import { prob, pick, rand, pickWeight } from "../util";
 import { log, LogCategory } from "../../log";
 
 // BYOND dirs and angles
@@ -31,14 +31,10 @@ function dirTo(a: Turf, b: Turf) {
   return d;
 }
 const inArea = (t: Turf | null, area: string) => !!t && (t.area.type === area || t.area.type.startsWith(`${area}/`));
-function pickWeight<T>(list: [T, number][]): T {
-  const total = list.reduce((a, [, w]) => a + w, 0);
-  let r = Math.random() * total;
-  for (const [v, w] of list) {
-    r -= w;
-    if (r <= 0) return v;
-  }
-  return list[list.length - 1][0];
+/** pickweight(): an entry weighted nothing is given a weight of one, in the list itself */
+function pickweight(L: Record<string, number>): string {
+  for (const item of Object.keys(L)) if (!L[item]) L[item] = 1;
+  return pickWeight(L)!;
 }
 function rangeTurfs(t: Turf, r: number): Turf[] {
   const out: Turf[] = [];
@@ -68,16 +64,22 @@ function spread(t: Turf, probability: number, loss: number, whitelist: string) {
     if (Math.abs(n.x - t.x) + Math.abs(n.y - t.y) === 1) cardinal.push(n);
     else diagonal.push(n);
   }
-  for (const n of cardinal) {
+  const baseturfs = () => (Array.isArray(t.baseturfs) ? [...t.baseturfs] : t.baseturfs);
+  // cardinal turfs are always changed but don't always spread
+  for (const was of cardinal) {
+    // what is there now: an earlier spread may have changed it
+    const n = world.turfAt(was.x, was.y, was.z)!;
     if (loggedTurfType && n.isType(loggedTurfType)) continue;
-    const c = world.changeTurf(n, t.type);
+    const c = n.changeTurf(t.type, undefined, ChangeTurfFlag.IgnoreAir, baseturfs());
     if (prob(probability)) spread(c, probability - loss, loss, whitelist);
   }
-  for (const n of diagonal) {
+  // diagonal turfs only sometimes change, but will always spread if changed
+  for (const was of diagonal) {
+    const n = world.turfAt(was.x, was.y, was.z)!;
     if (!(loggedTurfType && n.isType(loggedTurfType)) && prob(probability)) {
-      const c = world.changeTurf(n, t.type);
+      const c = n.changeTurf(t.type, undefined, ChangeTurfFlag.IgnoreAir, baseturfs());
       spread(c, probability - loss, loss, whitelist);
-    } else if (n instanceof Mineral && !n.destroyed) world.changeTurf(n, n.turfType);
+    } else if (n instanceof Mineral && !n.destroyed) n.changeTurf(n.turfType, undefined, ChangeTurfFlag.IgnoreAir, Array.isArray(n.baseturfs) ? [...n.baseturfs] : n.baseturfs);
   }
 }
 
@@ -95,17 +97,23 @@ export function spawnRivers(lvl: Level, nodes = 4, turfType = LAVA, whitelist = 
   const possible: Turf[] = [];
   for (let x = minX; x <= maxX; x++) for (let y = minY; y <= maxY; y++) {
     const t = world.turfAt(x, y, lvl.z);
-    if (t && inArea(t, whitelist) && !NO_LAVA_GEN.has(`${x},${y},${lvl.z}`)) possible.push(t);
+    if (t) possible.push(t);
   }
-  const waypoints: { t: Turf; connected: boolean }[] = [];
-  while (waypoints.length < nodes && possible.length) waypoints.push({ t: possible.splice(Math.floor(Math.random() * possible.length), 1)[0], connected: false });
+  // a turf that will do stays in the list, so two waypoints can share one
+  const waypoints: { x: number; y: number; connected: boolean }[] = [];
+  while (waypoints.length < nodes && possible.length) {
+    const T = pick(possible);
+    if (!inArea(T, whitelist) || NO_LAVA_GEN.has(`${T.x},${T.y},${T.z}`)) possible.splice(possible.indexOf(T), 1);
+    else waypoints.push({ x: T.x, y: T.y, connected: false });
+  }
   for (const w of waypoints) {
     if (w.connected) continue;
     w.connected = true;
-    let cur = world.changeTurf(w.t, turfType);
+    let cur = world.turfAt(w.x, w.y, lvl.z)!.changeTurf(turfType, undefined, ChangeTurfFlag.IgnoreAir);
     const others = waypoints.filter((o) => o !== w);
     if (!others.length) break;
-    const target = world.turfAt(pick(others).t.x, pick(others).t.y, lvl.z)!;
+    const other = pick(others);
+    const target = world.turfAt(other.x, other.y, lvl.z)!;
     let detouring = false;
     let dir = dirTo(cur, target);
     for (let guard = 0; guard < 2000 && (cur.x !== target.x || cur.y !== target.y); guard++) {
@@ -128,7 +136,7 @@ export function spawnRivers(lvl: Level, nodes = 4, turfType = LAVA, whitelist = 
         cur = step(cur, dir) ?? cur;
         continue;
       }
-      const river = world.changeTurf(cur, turfType);
+      const river = cur.changeTurf(turfType, undefined, ChangeTurfFlag.IgnoreAir);
       spread(river, 25, 11, whitelist);
       cur = river;
     }
@@ -137,140 +145,182 @@ export function spawnRivers(lvl: Level, nodes = 4, turfType = LAVA, whitelist = 
 }
 
 // ---- caves ----
-/** Random rocks that rolled /turf/open/floor/plating/asteroid/airless/cave (minerals.dm). They dig after the rivers */
-export const PENDING_CAVES: Turf[] = [];
+/** Random rocks that rolled a cave turf (minerals.dm), and which cave. They dig after the ruins and rivers */
+export const PENDING_CAVES: { turf: Turf; caveType: string }[] = [];
 
 const SPAWN_MEGAFAUNA = "megafauna";
-const VOLCANIC_MOBS: [string, number][] = [
-  ["/mob/living/simple_animal/hostile/asteroid/goliath/beast/random", 50], ["/obj/structure/spawner/lavaland/goliath", 3],
-  ["/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/random", 40], ["/obj/structure/spawner/lavaland", 2],
-  ["/mob/living/simple_animal/hostile/asteroid/hivelord/legion/random", 30], ["/obj/structure/spawner/lavaland/legion", 3],
-  [SPAWN_MEGAFAUNA, 6], ["/mob/living/simple_animal/hostile/asteroid/goldgrub", 10],
-];
-const FLORA: [string, number][] = [
-  ["/obj/structure/flora/ash/leaf_shroom", 2], ["/obj/structure/flora/ash/cap_shroom", 2], ["/obj/structure/flora/ash/stem_shroom", 2],
-  ["/obj/structure/flora/ash/cacti", 1], ["/obj/structure/flora/ash/tall_shroom", 2],
-];
-const CAVE_FLOOR = "/turf/open/floor/plating/asteroid/basalt/lava_land_surface";
+/** SPAWN_BUBBLEGUM */
+const SPAWN_BUBBLEGUM = 6;
+const CAVE = "/turf/open/floor/plating/asteroid/airless/cave";
+const VOLCANIC_CAVE = "/turf/open/floor/plating/asteroid/airless/cave/volcanic";
 
+/** /turf/open/floor/plating/asteroid/airless/cave: digs tunnels out of the rock about it, then becomes a floor */
 class Cave {
-  sanity = true;
   length = 100;
-  forward = 1;
-  backward = 2;
+  mobSpawnList: Record<string, number>;
+  megafaunaSpawnList: Record<string, number>;
+  floraSpawnList: Record<string, number>;
+  terrainSpawnList: Record<string, number>;
+  sanity = true;
+  forwardCaveDir = 1;
+  backwardCaveDir = 2;
   goingBackwards = true;
-  origin: Turf;
-  megafauna: [string, number][];
-  constructor(origin: Turf, megafauna: [string, number][]) {
+  /** where the cave turf is (src) */
+  readonly origin: Turf;
+  readonly volcanic: boolean;
+  /** turf_type: what it and its tunnels become */
+  readonly turfType: string;
+
+  /** Initialize(): every cave turf has lists of its own */
+  constructor(origin: Turf, volcanic: boolean) {
     this.origin = origin;
-    this.megafauna = megafauna;
+    this.volcanic = volcanic;
+    this.turfType = volcanic ? "/turf/open/floor/plating/asteroid/basalt/lava_land_surface" : "/turf/open/floor/plating/asteroid/airless";
+    this.mobSpawnList = volcanic
+      ? {
+          "/mob/living/simple_animal/hostile/asteroid/goliath/beast/random": 50, "/obj/structure/spawner/lavaland/goliath": 3,
+          "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher/random": 40, "/obj/structure/spawner/lavaland": 2,
+          "/mob/living/simple_animal/hostile/asteroid/hivelord/legion/random": 30, "/obj/structure/spawner/lavaland/legion": 3,
+          [SPAWN_MEGAFAUNA]: 6, "/mob/living/simple_animal/hostile/asteroid/goldgrub": 10,
+        }
+      : {
+          "/mob/living/simple_animal/hostile/asteroid/goldgrub": 1, "/mob/living/simple_animal/hostile/asteroid/goliath": 5,
+          "/mob/living/simple_animal/hostile/asteroid/basilisk": 4, "/mob/living/simple_animal/hostile/asteroid/hivelord": 3,
+        };
+    this.megafaunaSpawnList = {
+      "/mob/living/simple_animal/hostile/megafauna/dragon": 4, "/mob/living/simple_animal/hostile/megafauna/colossus": 2,
+      "/mob/living/simple_animal/hostile/megafauna/bubblegum": SPAWN_BUBBLEGUM,
+    };
+    this.floraSpawnList = {
+      "/obj/structure/flora/ash/leaf_shroom": 2, "/obj/structure/flora/ash/cap_shroom": 2, "/obj/structure/flora/ash/stem_shroom": 2,
+      "/obj/structure/flora/ash/cacti": 1, "/obj/structure/flora/ash/tall_shroom": 2,
+    };
+    this.terrainSpawnList = { "/obj/structure/geyser/random": 1 };
   }
+
   /** get_cave_data() */
-  data(setLength?: number, exclude = -1) {
-    this.length = setLength ?? 25 + Math.floor(Math.random() * 26);
-    this.forward = pick(ALLDIRS.filter((d) => d !== exclude));
-    this.backward = angle2dir(dir2angle(this.forward) + 180);
+  getCaveData(setLength = 0, excludeDir = -1) {
+    this.length = setLength || rand(25, 50);
+    this.forwardCaveDir = pick(ALLDIRS.filter((d) => d !== excludeDir));
+    this.backwardCaveDir = angle2dir(dir2angle(this.forwardCaveDir) + 180);
   }
-  /** produce_tunnel_from_data() */
-  produce(len?: number, exclude = -1) {
-    this.data(len, exclude);
-    this.tunnel(this.forward);
-    if (this.goingBackwards) this.tunnel(this.backward);
+
+  /** produce_tunnel_from_data(): the tunnels, then the cave turf itself becomes a floor */
+  produceTunnelFromData(tunnelLength = 0, excludedDir = -1) {
+    this.getCaveData(tunnelLength, excludedDir);
+    this.makeTunnel(this.forwardCaveDir);
+    if (this.goingBackwards) this.makeTunnel(this.backwardCaveDir);
     this.spawnFloor(this.origin);
   }
-  /** make_tunnel() */
-  tunnel(dir: number) {
-    let t: Turf | null = this.origin;
+
+  /** make_tunnel(). Its setDir() turns the cave turf, not the tunnel's dir argument, so tunnels run straight */
+  makeTunnel(dir: number) {
+    let tunnel: Turf | null = this.origin;
     let nextAngle = pick([45, -45]);
-    for (let i = 0; i < this.length && this.sanity && t; i++) {
-      // Thick angled tunnels
-      const edges = [45];
-      if (dir2angle(dir) % 90 !== 0) edges.push(-45);
-      for (const a of edges) {
-        const edge = step(t, angle2dir(dir2angle(dir) + a));
+    for (let i = 0; i < this.length; i++) {
+      if (!this.sanity) break;
+      // We're going at an angle and we want thick angled tunnels
+      const L = [45];
+      if (dir2angle(dir) % 2) L.push(-45);
+      // Expand the edges of our tunnel
+      for (const edgeAngle of L) {
+        const edge = tunnel ? step(tunnel, angle2dir(dir2angle(dir) + edgeAngle)) : null;
         if (edge instanceof Mineral) this.spawnFloor(edge);
       }
       if (!this.sanity) break;
-      t = step(t, dir);
-      if (!(t instanceof Mineral)) break;
+      // Move our tunnel forward
+      tunnel = tunnel ? step(tunnel, dir) : null;
+      if (!(tunnel instanceof Mineral)) break;
+      // Small chance to have forks in our tunnel; otherwise dig our tunnel
       if (i > 3 && prob(20)) {
-        // A fork
-        if (t.area.type.startsWith("/area/mine/explored") || (inArea(t, "/area/lavaland/surface/outdoors") && !inArea(t, "/area/lavaland/surface/outdoors/unexplored"))) {
+        if (tunnel.area.type.startsWith("/area/mine/explored") || (inArea(tunnel, "/area/lavaland/surface/outdoors") && !inArea(tunnel, "/area/lavaland/surface/outdoors/unexplored"))) {
           this.sanity = false;
           break;
         }
-        const fork = new Cave(t, this.megafauna);
-        fork.goingBackwards = false;
-        fork.produce(10 + Math.floor(Math.random() * 6), dir);
-      } else this.spawnFloor(t);
+        const C = new Cave(world.changeTurf(tunnel, `${this.volcanic ? VOLCANIC_CAVE : CAVE}/has_data`, undefined, ChangeTurfFlag.IgnoreAir), this.volcanic);
+        C.goingBackwards = false;
+        C.produceTunnelFromData(rand(10, 15), dir);
+      } else this.spawnFloor(tunnel);
+      // Chance to change our direction left or right
       if (i > 2 && prob(33)) {
+        // We can't go a full loop though
         nextAngle = -nextAngle;
-        dir = angle2dir(dir2angle(dir) + nextAngle);
+        this.origin.dir = angle2dir(dir2angle(dir)) + nextAngle;
       }
     }
   }
-  /** SpawnFloor(): flora, a monster, and open floor */
-  spawnFloor(t: Turf) {
-    for (const n of rangeTurfs(this.origin, 1)) {
-      if (n.isType("/turf/open/space") || n.area.type.startsWith("/area/mine/explored") || (inArea(n, "/area/lavaland/surface/outdoors") && !inArea(n, "/area/lavaland/surface/outdoors/unexplored"))) {
+
+  /** SpawnFloor(): flora and a monster, then the floor */
+  spawnFloor(T: Turf) {
+    for (const NT of rangeTurfs(this.origin, 1)) {
+      if (NT.isType("/turf/open/space") || NT.area.type.startsWith("/area/mine/explored") || (inArea(NT, "/area/lavaland/surface/outdoors") && !inArea(NT, "/area/lavaland/surface/outdoors/unexplored"))) {
         this.sanity = false;
-        return;
+        break;
       }
     }
-    if (t.destroyed) return;
-    const floor = world.changeTurf(t, CAVE_FLOOR);
-    this.spawnFlora(floor);
-    this.spawnMonster(floor);
+    if (!this.sanity || T.destroyed) return;
+    this.spawnFlora(T);
+    this.spawnMonster(T);
+    world.changeTurf(T, this.turfType, undefined, ChangeTurfFlag.IgnoreAir);
   }
-  spawnFlora(t: Turf) {
+
+  /** SpawnMonster() */
+  spawnMonster(T: Turf) {
+    if (!prob(30)) return;
+    const loc = this.origin.area;
+    if (loc.type.startsWith("/area/mine/explored") || !inArea(this.origin, "/area/lavaland/surface/outdoors/unexplored")) return;
+    let randumb = pickweight(this.mobSpawnList);
+    while (randumb === SPAWN_MEGAFAUNA) {
+      // this is danger. it's boss time.
+      if (inArea(this.origin, "/area/lavaland/surface/outdoors/unexplored/danger")) {
+        const maybeBoss = pickweight(this.megafaunaSpawnList);
+        if (this.megafaunaSpawnList[maybeBoss]) {
+          randumb = maybeBoss;
+          // there can be only one bubblegum, so don't waste spawns on it
+          if (isSubtype(maybeBoss, "/mob/living/simple_animal/hostile/megafauna/bubblegum")) this.megafaunaSpawnList[maybeBoss] = 0;
+        }
+      } else randumb = pickweight(this.mobSpawnList);
+    }
+    // prevents mob clumps
+    for (const NT of rangeTurfs(T, 12)) {
+      for (const H of NT.contents) {
+        if (!H.isType("/mob/living/simple_animal/hostile")) continue;
+        const dist = Math.max(Math.abs(H.x - this.origin.x), Math.abs(H.y - this.origin.y));
+        if ((isSubtype(randumb, "/mob/living/simple_animal/hostile/megafauna") || H.isType("/mob/living/simple_animal/hostile/megafauna")) && dist <= 7) return;
+        if (isSubtype(randumb, "/mob/living/simple_animal/hostile/asteroid") || H.isType("/mob/living/simple_animal/hostile/asteroid")) return;
+        if ((isSubtype(randumb, "/obj/structure/spawner/lavaland") || H.isType("/obj/structure/spawner/lavaland")) && dist <= 2) return;
+      }
+    }
+    if (typeExists(randumb)) world.spawn(randumb, T);
+  }
+
+  /** SpawnFlora(): growing patches, not ridiculous stacks */
+  spawnFlora(T: Turf) {
     if (!prob(12)) return;
     if (this.origin.area.type.startsWith("/area/mine/explored") || inArea(this.origin, "/area/lavaland/surface/outdoors/explored")) return;
-    const pickFlora = pickWeight(FLORA);
-    // Patches, not stacks
-    for (const n of rangeTurfs(t, 4)) for (const c of n.contents) if (c.isType("/obj/structure/flora/ash") && !c.isType(pickFlora)) return;
-    if (typeExists(pickFlora)) world.spawn(pickFlora, t);
+    const randumb = pickweight(this.floraSpawnList);
+    for (const NT of rangeTurfs(T, 4)) for (const F of NT.contents) if (F.isType("/obj/structure/flora/ash") && !F.isType(randumb)) return;
+    if (typeExists(randumb)) world.spawn(randumb, T);
   }
-  spawnMonster(t: Turf) {
-    if (!prob(30)) return;
-    if (!inArea(this.origin, "/area/lavaland/surface/outdoors/unexplored")) return;
-    let pickMob = pickWeight(VOLCANIC_MOBS);
-    let tries = 0;
-    while (pickMob === SPAWN_MEGAFAUNA && tries++ < 50) {
-      // This is danger: it's boss time. Anywhere else, something smaller
-      if (inArea(this.origin, "/area/lavaland/surface/outdoors/unexplored/danger")) {
-        const boss = pickWeight(this.megafauna);
-        if (this.megafauna.find(([p]) => p === boss)![1] > 0) {
-          pickMob = boss;
-          // There can be only one bubblegum
-          if (boss.endsWith("/bubblegum")) this.megafauna.find(([p]) => p === boss)![1] = 0;
-        }
-      } else pickMob = pickWeight(VOLCANIC_MOBS);
-    }
-    if (pickMob === SPAWN_MEGAFAUNA) return;
-    const isMega = pickMob.startsWith("/mob/living/simple_animal/hostile/megafauna");
-    const isTendril = pickMob.startsWith("/obj/structure/spawner/lavaland");
-    // No clumps: no megafauna within 7, no other asteroid mob within 12, no tendril within 2
-    for (const n of rangeTurfs(t, 12)) {
-      for (const c of n.contents) {
-        const d = Math.max(Math.abs(n.x - t.x), Math.abs(n.y - t.y));
-        const hostile = c.isType("/mob/living/simple_animal/hostile");
-        if (hostile && (isMega || c.isType("/mob/living/simple_animal/hostile/megafauna")) && d <= 7) return;
-        if (hostile && (pickMob.startsWith("/mob/living/simple_animal/hostile/asteroid") || c.isType("/mob/living/simple_animal/hostile/asteroid"))) return;
-        if ((isTendril || c.isType("/obj/structure/spawner/lavaland")) && d <= 2) return;
-      }
-    }
-    if (typeExists(pickMob)) world.spawn(pickMob, t);
+
+  /** SpawnTerrain(): geysers (SpawnFloor has it commented out) */
+  spawnTerrain(T: Turf) {
+    if (!prob(2)) return;
+    if (this.origin.area.type.startsWith("/area/mine/explored") || inArea(this.origin, "/area/lavaland/surface/outdoors/explored")) return;
+    const randumb = pickweight(this.terrainSpawnList);
+    for (const NT of rangeTurfs(T, 7)) for (const F of NT.contents) if (F.isType("/obj/structure/geyser") && F.isType(randumb)) return;
+    if (typeExists(randumb)) world.spawn(randumb, T);
   }
 }
 
-/** Every cave the random rocks rolled, in turn. One megafauna table for the whole level, so only one bubblegum */
+/** Every cave the random rocks rolled, in turn, each a cave turf with lists of its own */
 export function digCaves(lvl: Level) {
-  const megafauna: [string, number][] = [["/mob/living/simple_animal/hostile/megafauna/dragon", 4], ["/mob/living/simple_animal/hostile/megafauna/colossus", 2], ["/mob/living/simple_animal/hostile/megafauna/bubblegum", 6]];
   let dug = 0;
-  for (const t of PENDING_CAVES.splice(0)) {
+  for (const { turf: t, caveType } of PENDING_CAVES.splice(0)) {
     // A ruin landed on it since
     if (t.destroyed || t.z !== lvl.z || world.turfAt(t.x, t.y, t.z) !== t) continue;
-    new Cave(t, megafauna).produce();
+    const T = world.changeTurf(t, caveType, undefined, ChangeTurfFlag.IgnoreAir);
+    new Cave(T, isSubtype(caveType, VOLCANIC_CAVE)).produceTunnelFromData();
     dug++;
   }
   log(LogCategory.Game, `lavaland caves: ${dug}`);

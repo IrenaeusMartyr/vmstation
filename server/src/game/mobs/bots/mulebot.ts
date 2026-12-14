@@ -726,7 +726,7 @@ export class Mulebot extends Bot implements UIHost {
       this.cell.updateIcon();
       this.cell = null;
     }
-    doSparks(3, this);
+    doSparks(3, true, this);
     world.spawn("/obj/effect/decal/cleanable/oil", this.loc);
     super.explode();
   }

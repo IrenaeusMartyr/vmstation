@@ -250,7 +250,7 @@ export class Door extends Machinery {
 
   override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
     const dealt = super.takeDamage(amount, damageType, flag, sound);
-    if (dealt && this.objIntegrity > 0 && amount >= 10 && prob(30)) doSparks(2, this);
+    if (dealt && this.objIntegrity > 0 && amount >= 10 && prob(30)) doSparks(2, true, this);
     return dealt;
   }
 

@@ -269,7 +269,7 @@ export class VrSleeper extends Machinery implements UIHost {
   /** emag_act(): death in VR becomes real */
   override emagAct(_user: Mob | null) {
     this.youDieInTheGameYouDieForReal = true;
-    doSparks(2, this);
+    doSparks(2, true, this);
     this.addTimer(() => this.emagNotify(), 150);
     return true;
   }

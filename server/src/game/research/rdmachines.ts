@@ -76,7 +76,7 @@ export class RndMachine extends Machinery {
   shock(user: Mob, prb: number) {
     if (this.stat & (BROKEN | NOPOWER)) return false; // unpowered, no shock
     if (!prob(prb)) return false;
-    doSparks(5, this);
+    doSparks(5, true, this);
     return !!electrocuteMob(user, this.getTurf()?.area, this, 0.7, true);
   }
 

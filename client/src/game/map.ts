@@ -198,6 +198,7 @@ export class MapScene extends Phaser.Scene {
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onPointerUp(p));
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
+      this.mouseDrag(p);
       this.hud.hover(p);
       this.radial.hover(p.worldX, p.worldY, p.event instanceof MouseEvent ? p.event.clientX : p.x, p.event instanceof MouseEvent ? p.event.clientY : p.y);
     });
@@ -699,9 +700,11 @@ export class MapScene extends Phaser.Scene {
           const tids = this.tiles.get(this.tileKey(vis.x0 + col, vis.y0 - row));
           if (!tids) continue;
           for (const id of tids) {
-            const st = this.atoms.get(id)?.snap.state ?? "";
-            if (st.startsWith("speedspace_ns")) { dir = "ns"; break outer; }
-            if (st.startsWith("speedspace_ew")) { dir = "ew"; break outer; }
+            const snap = this.atoms.get(id)?.snap;
+            if (!snap?.state?.startsWith("speedspace_ns")) continue;
+            // The frames run north to south, turned to the flow (get_transit_angle)
+            dir = Math.abs(snap.turn ?? 0) === 90 ? "ew" : "ns";
+            break outer;
           }
         }
       }
@@ -1028,7 +1031,7 @@ export class MapScene extends Phaser.Scene {
         void loadIcon(icon).then((meta) => {
           const def = meta?.states[state];
           if (!meta || !def || !t.container.active) return;
-          const img = this.add.sprite(-TILE / 2, TILE / 2, icon, frameIndex(def, SOUTH, 0)).setOrigin(0, 1);
+          const img = this.add.sprite(-TILE / 2 + (f.px ?? 0), TILE / 2 - (f.py ?? 0), icon, frameIndex(def, SOUTH, 0)).setOrigin(0, 1);
           const tint = colorToInt(f.color);
           if (tint !== null) img.setTint(tint);
           t.container.add(img);
@@ -1206,6 +1209,26 @@ export class MapScene extends Phaser.Scene {
     return { px, py };
   }
 
+  /** screen-loc as mouse_angle_from_client() reads it: the mouse in pixels from the eye's place on the screen */
+  private screenOffset(p: Phaser.Input.Pointer) {
+    const mid = this.cameras.main.midPoint;
+    return { sx: Math.round(((p.worldX - mid.x) * 32) / TILE + this.eye.px), sy: Math.round(((mid.y - p.worldY) * 32) / TILE + this.eye.py) };
+  }
+  /** client/MouseDown: only while the active item takes it */
+  private mouseDownActive = false;
+  private lastMouseDrag = 0;
+  private mouseInput(p: Phaser.Input.Pointer) {
+    return { id: this.pick(p)?.id ?? 0, ...this.tilePixel(p), ...this.screenOffset(p) };
+  }
+  /** client/MouseDrag: what's under the mouse as it moves with the button held, a packet a tick at most */
+  private mouseDrag(p: Phaser.Input.Pointer) {
+    if (!this.mouseDownActive || !p.isDown) return;
+    const now = performance.now();
+    if (now - this.lastMouseDrag < 50) return;
+    this.lastMouseDrag = now;
+    net.send("mousedrag", this.mouseInput(p));
+  }
+
   private onPointerDown(p: Phaser.Input.Pointer) {
     const hudHit = this.hud.pick(p);
     if (hudHit) {
@@ -1215,9 +1238,18 @@ export class MapScene extends Phaser.Scene {
     }
     const v = this.pick(p);
     this.dragFrom = v ? { id: v.id, x: p.x, y: p.y } : null;
+    if (p.button === 0 && this.hud.data.mouseDown) {
+      this.mouseDownActive = true;
+      net.send("mousedown", this.mouseInput(p));
+    }
   }
 
   private onPointerUp(p: Phaser.Input.Pointer) {
+    // client/MouseUp comes before the Click
+    if (this.mouseDownActive) {
+      this.mouseDownActive = false;
+      net.send("mouseup", this.mouseInput(p));
+    }
     if (p.button === 0 && this.radial.click(p.worldX, p.worldY)) {
       this.dragFrom = null;
       return;
@@ -1261,7 +1293,7 @@ export class MapScene extends Phaser.Scene {
     const now = performance.now();
     const dbl = button === "left" && this.lastClick?.id === v.id && now - this.lastClick.at < 400;
     this.lastClick = dbl ? null : { id: v.id, at: now };
-    net.send("click", { id: v.id, button, ...mods, ...this.tilePixel(p), ...(dbl ? { dbl: true } : {}) });
+    net.send("click", { id: v.id, button, ...mods, ...this.tilePixel(p), ...this.screenOffset(p), ...(dbl ? { dbl: true } : {}) });
   }
   private lastClick: { id: number; at: number } | null = null;
 }

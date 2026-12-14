@@ -19,9 +19,9 @@ export class TeslaProjectile extends Projectile {
   zapRange = 3;
   power = 10000;
 
-  override fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
-    if (firer) this.chain = beam(firer, this, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
-    super.fire(from, target, firer, angleOffset);
+  override fire(angle: number | null = null, directTarget: Atom | null = null) {
+    if (this.firer) this.chain = beam(this.firer, this, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
+    super.fire(angle, directTarget);
   }
 
   override onHit(target: Atom, blocked = 0): BulletAct | false {

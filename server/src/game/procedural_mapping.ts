@@ -6,7 +6,7 @@
 // and the Test Nature Map Generator debug verb.
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
-import type { Turf } from "../engine/turf";
+import { ChangeTurfFlag, type Turf } from "../engine/turf";
 import { NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { registerType } from "../engine/registry";
 import { isSubtype, subtypesOf } from "../engine/typetree";
@@ -49,9 +49,6 @@ enum ClusterCheck {
 
 /** A spawnable list: type path to its percent chance */
 type Spawnables = Record<string, number>;
-
-/** CHANGETURF_FORCEOP */
-const CHANGETURF_FORCEOP = 1 << 1;
 
 /** The turf at a turf's spot now: a module may have changed it since the region was defined */
 const current = (T: Turf) => world.turfAt(T.x, T.y, T.z);
@@ -174,7 +171,7 @@ class MassDelete extends BottomLayer {
 
   override generate() {
     if (!this.mother) return;
-    for (const T of this.mother.turfs()) emptyTurf(T, this.deleteturfs ? null : T.type, this.ignoreTypes, CHANGETURF_FORCEOP);
+    for (const T of this.mother.turfs()) emptyTurf(T, this.deleteturfs ? null : T.type, this.ignoreTypes, ChangeTurfFlag.ForceOp);
   }
 }
 class MassDeleteNoMobs extends MassDelete {

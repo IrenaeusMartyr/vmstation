@@ -62,6 +62,8 @@ export interface GameModeOptions {
   revivalCloning: boolean;
   /** MONKEYCAP: the most monkeys monkey cubes may have out at once */
   monkeycap: number;
+  /** STARLIGHT: space next to anything else lights it */
+  starlight: boolean;
 }
 
 function defaults(): GameModeOptions {
@@ -98,6 +100,7 @@ function defaults(): GameModeOptions {
     runDelay: 0,
     revivalCloning: false,
     monkeycap: 64,
+    starlight: false,
   };
 }
 
@@ -132,6 +135,7 @@ export function parseGameOptions(text: string): GameModeOptions {
     OOC_DURING_ROUND: "oocDuringRound",
     EMOJIS: "emojis",
     REVIVAL_CLONING: "revivalCloning",
+    STARLIGHT: "starlight",
   };
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();

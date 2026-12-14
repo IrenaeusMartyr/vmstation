@@ -125,7 +125,7 @@ export class RoboticsConsole extends Computer {
     const T = D.getTurf();
     messageAdmins(`${keyName(user)} detonated ${keyName(D)} at ${T ? areaCoord(T) : "nowhere"}!`);
     log(LogCategory.Game, `${keyName(user)} detonated ${keyName(D)}!`);
-    doSparks(3, D);
+    doSparks(3, true, D);
     D.visibleMessage(`<span class='danger'>the ${e(D.name)} self destructs!</span>`);
     D.gib();
     return true;

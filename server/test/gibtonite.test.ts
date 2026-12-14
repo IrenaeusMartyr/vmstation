@@ -15,17 +15,17 @@ test("gibtonite", async () => {
   // a deposit next to us
   const rockTurf = here.getStep(4);
   const rock: any = rockTurf.changeTurf("/turf/closed/mineral/gibtonite");
-  assert.equal(rock.gibtoniteStage, 0, "unstruck");
-  rock.gets_drilled(h);
-  assert.equal(rock.gibtoniteStage, 1, "struck: counting down");
-  assert.ok(rock.buildOverlays().some((o: any) => o.state === "rock_Gibtonite_active"));
+  assert.equal(rock.stage, 0, "unstruck");
+  rock.getsDrilled(h);
+  assert.equal(rock.stage, 1, "struck: counting down");
+  assert.equal(rock.activatedOverlay?.state, "rock_Gibtonite_active");
   // the scanner defuses it
   const scanner = world.spawn<any>("/obj/item/mining_scanner", here);
   h.putInActiveHand(scanner);
   await rock.attackBy(scanner, h);
-  assert.equal(rock.gibtoniteStage, 2, "defused");
+  assert.equal(rock.stage, 2, "defused");
   const left = rock.detTime;
-  rock.gets_drilled(h);
+  rock.getsDrilled(h);
   const ore = world.turfAt(rockTurf.x, rockTurf.y, rockTurf.z)!.contents.find((c: any) => c.isType("/obj/item/twohanded/required/gibtonite")) as any;
   assert.ok(ore, "the ore");
   assert.equal(ore.quality, left <= 0 ? 3 : left <= 2 ? 2 : 1);

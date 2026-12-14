@@ -510,7 +510,7 @@ export class FireballTarget extends TempVisual {
     this.playSound("sound/magic/fleshtostone.ogg", 80, true);
     world.spawn("/obj/effect/temp_visual/fireball", T);
     await sleep(this.duration);
-    if (T instanceof Mineral) T.gets_drilled(null);
+    if (T instanceof Mineral) T.getsDrilled(null);
     world.playSound(T, "explosion", 80, true);
     world.spawn("/obj/effect/hotspot", T);
     hotspotExpose(T, 700, 50, true);

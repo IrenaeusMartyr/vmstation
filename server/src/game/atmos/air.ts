@@ -14,7 +14,7 @@ import { Subsystem, Master } from "../../controllers/master";
 import { world } from "../../engine/world";
 import { initial, resolvedVars } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
-import { Turf, getStepMultiz, getDirMultiz, dirInverseMultiz } from "../../engine/turf";
+import { Turf, ChangeTurfFlag, getStepMultiz, getDirMultiz, dirInverseMultiz } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import { Movable, MOVE_FORCE_DEFAULT, MOVE_FORCE_PUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO } from "../../engine/movable";
 import { OpenTurf, Space } from "../turfs/turfs";
@@ -759,7 +759,7 @@ export class Hotspot extends Effect {
     const T = this.loc;
     if (!(T instanceof Turf) || !T.toBeDestroyed || T.destroyed) return;
     const chance = T.heatCapacity ? (T.maxFireTemperatureSustained / T.heatCapacity) * 8 : 100;
-    if (prob(chance)) meltTurf(T);
+    if (prob(chance)) T.melt();
     else {
       T.toBeDestroyed = false;
       T.maxFireTemperatureSustained = 0;
@@ -772,14 +772,6 @@ export class Hotspot extends Effect {
   override experiencePressureDifference() {}
 }
 
-/** turf/Melt(): what is left after a fire melts a turf. Lava and indestructible turfs don't melt */
-export function meltTurf(T: Turf): Turf {
-  if (T.isType("/turf/open/lava") || T.isType("/turf/closed/indestructible") || T.isType("/turf/open/indestructible")) {
-    T.toBeDestroyed = false;
-    return T;
-  }
-  return T.scrapeAway();
-}
 
 /** /turf/temperature_expose(): a turf whose own temperature passes its heat capacity is marked to melt */
 Turf.prototype.temperatureExpose = function (this: Turf) {
@@ -1053,8 +1045,6 @@ function assimilateAir(T: OpenTurf) {
   SSair.addToActive(T);
 }
 
-export const CHANGETURF_IGNORE_AIR = 2;
-export const CHANGETURF_INHERIT_AIR = 16;
 
 // ChangeTurf(): the new turf gets air from its type, keeps the old air with INHERIT_AIR, and otherwise averages its
 // neighbours' air (AfterChange). The old turf's neighbours are woken up.
@@ -1073,10 +1063,10 @@ world.events.on("turfChanged", (fresh: Turf, old: Turf, flags = 0) => {
   immediateCalculateAdjacentTurfs(fresh);
   if (!(fresh instanceof OpenTurf)) return;
   const stashed = old instanceof OpenTurf ? old.air : undefined;
-  if (flags & CHANGETURF_INHERIT_AIR && stashed) {
+  if (flags & ChangeTurfFlag.InheritAir && stashed) {
     if (!(fresh.air instanceof SpaceGasMixture)) fresh.air?.copyFrom(stashed);
     SSair.addToActive(fresh);
-  } else if (!(flags & (CHANGETURF_IGNORE_AIR | CHANGETURF_INHERIT_AIR))) assimilateAir(fresh);
+  } else if (!(flags & (ChangeTurfFlag.IgnoreAir | ChangeTurfFlag.InheritAir))) assimilateAir(fresh);
   updateVisuals(fresh);
 });
 
@@ -1124,3 +1114,6 @@ gasHooks.locationOf = (holder) => {
 };
 
 registerType("/obj/effect/hotspot", Hotspot);
+
+// hotspot_expose() for the effects that can't import this module (they're what its fires are built on)
+world.events.on("hotspotExpose", (t: Turf, exposedTemperature: number, exposedVolume: number, soh = false) => hotspotExpose(t, exposedTemperature, exposedVolume, soh));

@@ -30,7 +30,7 @@ export class NetProjectile extends Projectile {
   }
 
   override onRange() {
-    doSparks(1, this);
+    doSparks(1, true, this);
     super.onRange();
   }
 }
@@ -101,7 +101,7 @@ export class CyborgTrapProjectile extends TrapProjectile {
 
   override onHit(target: Atom, blocked = 0): BulletAct | false {
     if (!(target instanceof Mob) || blocked >= 100) {
-      doSparks(1, this);
+      doSparks(1, true, this);
       this.qdel();
     }
     if (target instanceof Carbon) {
@@ -118,7 +118,7 @@ export class CyborgTrapProjectile extends TrapProjectile {
   }
 
   override onRange() {
-    doSparks(1, this);
+    doSparks(1, true, this);
     this.qdel();
   }
 }

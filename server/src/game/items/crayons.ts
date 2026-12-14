@@ -23,7 +23,7 @@ import { Cyborg } from "../mobs/silicon";
 import { Storage, generateHoldDesc } from "./storage";
 import { addHiddenprint } from "../forensics";
 import { prompts } from "../input";
-import { Cleanable } from "../effects/effects";
+import { Cleanable, isGroundlessTurf } from "../effects/effects";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { colorHex2num, flashColor, pick, pTheir, pTheyre, rand, strippedInput } from "../util";
 
@@ -61,6 +61,10 @@ const MAX_MESSAGE_LEN = 1024;
 /** /obj/effect/decal/cleanable/crayon: the drawing itself */
 export class CrayonDecal extends Cleanable {
   override type = "/obj/effect/decal/cleanable/crayon";
+  /** NeverShouldHaveComeHere(): only where there's no ground; walls take graffiti */
+  override neverShouldHaveComeHere(T: Turf): boolean {
+    return isGroundlessTurf(T);
+  }
   doIconRotate = true;
   /** A tagger's work: the art component, impressiveness 30 */
   mural = false;

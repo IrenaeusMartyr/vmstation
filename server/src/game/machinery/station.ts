@@ -1,6 +1,7 @@
 // The everyday station machines that were just props: door/flasher buttons, brig cell timers, mounted
 // flashers, turrets, rechargers + cell chargers, the chem heater, the all-in-one grinder, the teleporter,
 // smartfridges, morgue trays, the crematorium, sinks, showers and space heaters. Small ports of their original .dm
+import { ProximityMonitor } from "../effects/proximity";
 import { Fullscreen } from "../../engine/fullscreen";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -211,7 +212,7 @@ export class Sparker extends Machinery {
     if (this.stat & NOPOWER || Date.now() - this.lastSpark < 5000) return;
     this.lastSpark = Date.now();
     world.fx({ kind: "flick", id: this.id, state: "migniter-spark", duration: 500 }, this);
-    doSparks(2, this);
+    doSparks(2, true, this);
     this.usePowerOnce(1000);
     const t = this.getTurf();
     if (t) world.events.emit("heatSource", t, 1000);
@@ -246,6 +247,19 @@ export class Flasher extends Machinery {
       this.pixelY = this.dir & 3 ? (this.dir === 1 ? -28 : 28) : 0;
     } else this.bulb = world.spawn<Flash>("/obj/item/assembly/flash/handheld", this);
     this.powerChange();
+    if (this.isPortable()) this.proximityMonitor = new ProximityMonitor(this, 0);
+  }
+  proximityMonitor: ProximityMonitor | null = null;
+  override destroy() {
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
+    super.destroy();
+  }
+  /** portable/HasProximity(): a carbon running past an anchored one, once the bulb has had fifteen seconds */
+  override hasProximity(AM: Movable) {
+    if (!this.isPortable()) return;
+    if (this.lastFlash && world.time < this.lastFlash + 150) return;
+    if (AM instanceof Living && AM.isType("/mob/living/carbon") && AM.moveIntent !== "walk" && this.anchored) this.flash();
   }
   /** Initialize(mapload, ndir, built): built from a wall frame */
   building = false;
@@ -293,11 +307,14 @@ export class Flasher extends Machinery {
         if (!this.anchored && t && !t.isType("/turf/open/space")) {
           user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now secured.</span>`);
           this.anchored = true;
+          this.powerChange();
+          this.proximityMonitor?.setRange(this.range);
         } else {
           user.toChat(`<span class='notice'>${escapeHtml(this.name)} can now be moved.</span>`);
           this.anchored = false;
+          this.powerChange();
+          this.proximityMonitor?.setRange(0);
         }
-        this.powerChange();
         return true;
       }
       if (this.bulb) return user.toChat(`<span class='warning'>Remove a flashbulb from ${escapeHtml(this.name)} first!</span>`), true;
@@ -373,16 +390,6 @@ export class Flasher extends Machinery {
     this.qdel();
   }
 }
-/** the portable flasher's proximity sensor: anyone carbon running past it */
-world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
-  if (!old || !(m instanceof Living) || !m.isType("/mob/living/carbon") || m.moveIntent === "walk") return;
-  for (const f of world.instancesOf(Flasher)) {
-    if (!f.isPortable() || !f.anchored || f.z !== m.z || Math.max(Math.abs(f.x - m.x), Math.abs(f.y - m.y)) > f.range) continue;
-    if (f.lastFlash && world.time < f.lastFlash + 150) continue;
-    f.flash();
-  }
-});
-
 // ---- brig cell timers (brigdoors.dm) ----
 const BRIG_CHARS_PER_LINE = 5;
 const BRIG_FONT_COLOR = "#09f";

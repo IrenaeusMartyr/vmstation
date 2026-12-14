@@ -7,6 +7,7 @@ import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import { LaserBeam } from "./projectile_types";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { EnergyCasing, EnergyGun, Projectile } from "./weapons";
@@ -311,7 +312,7 @@ registerType("/obj/item/ammo_casing/energy/gravity", GravityCasing);
 registerType("/obj/item/gun/energy/gravity_gun", GravityGun);
 
 /** /obj/item/projectile/beam/laser/accelerator: the laser cannon's bolt, stronger and bigger every tile it flies */
-export class AcceleratorLaser extends Projectile {
+export class AcceleratorLaser extends LaserBeam {
   override type = "/obj/item/projectile/beam/laser/accelerator";
   override rangeStep() {
     const r = super.rangeStep();

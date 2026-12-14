@@ -1,9 +1,9 @@
 // Everything the client sends ends up here and gets handed to the right bit of the game.
 // NEVER trust anything in `payload`. players are crafty little goblins
-import { C2S, ALL_DIRS, type ClickInput, type SayInput } from "@vmstation/shared";
+import { C2S, ALL_DIRS, type ClickInput, type MouseInput, type SayInput } from "@vmstation/shared";
 import type { Player } from "./player";
 import { world } from "../engine/world";
-import { clickOn, dragDrop } from "../game/click";
+import { clickOn, dragDrop, clientMouseDown, clientMouseUp, clientMouseDrag } from "../game/click";
 import { runVerb } from "../game/verbs";
 import { handleUIAction, closeUI } from "../game/ui";
 import { hudAction } from "../game/hud";
@@ -68,8 +68,21 @@ export function handleInput(p: Player, type: string, payload: any) {
         alt: !!c.alt,
         px: Number(c.px) || 16,
         py: Number(c.py) || 16,
+        ...(Number.isFinite(c.sx) && Number.isFinite(c.sy) ? { sx: Number(c.sx), sy: Number(c.sy) } : {}),
         dbl: !!(c as { dbl?: boolean }).dbl,
       });
+      return;
+    }
+    case C2S.mouseDown:
+    case C2S.mouseUp:
+    case C2S.mouseDrag: {
+      if (!mob) return;
+      const m = payload as MouseInput;
+      const object = world.get(Number(m?.id)) ?? null;
+      const params = { px: Number(m?.px) || 16, py: Number(m?.py) || 16, sx: Number(m?.sx) || 0, sy: Number(m?.sy) || 0 };
+      if (type === C2S.mouseDown) clientMouseDown(p, object, params);
+      else if (type === C2S.mouseUp) clientMouseUp(p, object, params);
+      else clientMouseDrag(p, object, params);
       return;
     }
     case C2S.drag: {

@@ -24,6 +24,8 @@ export enum Fullscreen {
   ColorVisionGreen = "color_vision/green",
   ColorVisionRed = "color_vision/red",
   ColorVisionBlue = "color_vision/blue",
+  /** The bluespace anomaly's blue_effect(): sparkles tiled over the view */
+  BlueSparkles = "bluespace_sparkles",
 }
 
 interface FullscreenDef {
@@ -55,6 +57,7 @@ const FULLSCREENS: Record<Fullscreen, FullscreenDef> = {
   [Fullscreen.ColorVisionGreen]: { icon: GEN, state: "flash", layer: FULLSCREEN_LAYER, tiled: true, alpha: 80, color: "#00ff00" },
   [Fullscreen.ColorVisionRed]: { icon: GEN, state: "flash", layer: FULLSCREEN_LAYER, tiled: true, alpha: 80, color: "#ff0000" },
   [Fullscreen.ColorVisionBlue]: { icon: GEN, state: "flash", layer: FULLSCREEN_LAYER, tiled: true, alpha: 80, color: "#0000ff" },
+  [Fullscreen.BlueSparkles]: { icon: "icons/effects/effects", state: "shieldsparkles", layer: FULLSCREEN_LAYER, tiled: true },
 };
 
 /** One shown /obj/screen/fullscreen */

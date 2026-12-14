@@ -25,14 +25,6 @@ export const TELEPORT_CHANNEL_FREE = "free";
 /** An effect played at the departure or arrival point (an effect system's attach() and start()) */
 export type TeleportEffect = (location: Atom) => void;
 
-/** is_transition_turf(): a space tile at the map edge that leads to another z-level */
-export function isTransitionTurf(T: Turf): boolean {
-  if (!T.isType("/turf/open/space")) return false;
-  const L = world.level(T.z);
-  if (!L) return false;
-  const EDGE = 7;
-  return T.x <= EDGE || T.y <= EDGE || T.x > L.width - EDGE || T.y > L.height - EDGE;
-}
 
 /** Everything inside an atom, at any depth (GetAllContents() without the atom itself) */
 function allContents(A: Atom): Atom[] {
@@ -83,7 +75,7 @@ export function doTeleport(teleatom: Movable, destination: Atom, opts: TeleportO
     }
     // Sparks at both ends, unless told otherwise
     if ((!effectin || !effectout) && !opts.noEffects) {
-      const sparks: TeleportEffect = (loc) => doSparks(5, loc);
+      const sparks: TeleportEffect = (loc) => doSparks(5, true, loc);
       effectin ??= sparks;
       effectout ??= sparks;
     }
@@ -105,7 +97,7 @@ export function doTeleport(teleatom: Movable, destination: Atom, opts: TeleportO
   }
   const curturf = teleatom.getTurf();
   const destturf = getTeleportTurf(destination.getTurf(), precision);
-  if (!destturf || !curturf || isTransitionTurf(destturf)) return false;
+  if (!destturf || !curturf || destturf.isTransitionTurf()) return false;
   const A = curturf.area;
   const B = destturf.area;
   if (!opts.forced && ((teleatom as Movable & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.NoTeleport) || A?.noteleport || B?.noteleport)) return false;
@@ -178,7 +170,7 @@ export function getTeleportTurfs(center: Turf | null, precision = 0): Turf[] {
   const out: Turf[] = [];
   for (const T of world.turfsInRange(center, precision)) {
     // Avoid these
-    if (isTransitionTurf(T)) continue;
+    if (T.isTransitionTurf()) continue;
     if (!T.area?.noteleport) out.push(T);
   }
   return out;

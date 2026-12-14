@@ -313,7 +313,7 @@ stabilized("bluespace", {
     const healthcheck = s.data.healthcheck as number | undefined;
     if (healthcheck && healthcheck - s.owner.health > 5) {
       s.owner.visibleMessage(`<span class='warning'>${e(linkedExtract(s).name)} notices the sudden change in ${e(s.owner.name)}'s physical health, and activates!</span>`);
-      doSparks(5, s.owner);
+      doSparks(5, false, s.owner);
       let F = findSafeTurf(null, [s.owner.z], true);
       let range = 0;
       if (!F) {
@@ -322,7 +322,7 @@ stabilized("bluespace", {
       }
       if (F && doTeleport(s.owner, F, { precision: range, channel: TELEPORT_CHANNEL_BLUESPACE })) {
         s.owner.toChat(`<span class='notice'>${e(linkedExtract(s).name)} will take some time to re-align you on the bluespace axis.</span>`);
-        doSparks(5, s.owner);
+        doSparks(5, false, s.owner);
         applyStatus(s.owner, "stabilizedbluespacecooldown");
       }
     }

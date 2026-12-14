@@ -187,9 +187,30 @@ export class AbstractEffect extends Effect {
   override exAct() {}
 }
 
+/** GLOB.turfs_without_ground */
+const TURFS_WITHOUT_GROUND = ["/turf/open/space", "/turf/open/chasm", "/turf/open/lava", "/turf/open/water"];
+/** isgroundlessturf() */
+export function isGroundlessTurf(T: Atom): boolean {
+  return TURFS_WITHOUT_GROUND.some((p) => T.isType(p));
+}
+
 /** /obj/effect/decal: anything an explosion reaches is wiped away */
 export class Decal extends Effect {
   override type = "/obj/effect/decal";
+  turfLocCheck = true;
+  override initialize() {
+    super.initialize();
+    const T = this.loc;
+    if (this.turfLocCheck && (!T?.isTurf() || this.neverShouldHaveComeHere(T as Turf))) queueMicrotask(() => this.qdel());
+  }
+  /** NeverShouldHaveComeHere(): no decals on walls or where there's no ground */
+  neverShouldHaveComeHere(T: Turf): boolean {
+    return T.isType("/turf/closed") || isGroundlessTurf(T);
+  }
+  override handleTurfChange(T: Turf) {
+    super.handleTurfChange(T);
+    if (T === this.loc && this.neverShouldHaveComeHere(T)) this.qdel();
+  }
   /** fire_act(): non fire proof decal or being burned by lava */
   override fireAct(exposedTemperature: number, exposedVolume: number) {
     if (!(this.resistanceFlags & FIRE_PROOF)) this.qdel();
@@ -262,13 +283,33 @@ export class Cleanable extends Decal {
   }
 }
 
-/** Sparks! from welders, emags, broken machines. Purely visual, deletes itself */
+/** /obj/effect/particle_effect/sparks: replays its animation, crackles, and is hot enough to light what's in the air
+ * where it starts, everywhere it drifts and where it goes out */
 export class Sparks extends Effect {
   override type = "/obj/effect/particle_effect/sparks";
   override initialize() {
     super.initialize();
-    this.playSound(pick(["sound/effects/sparks1.ogg", "sound/effects/sparks2.ogg", "sound/effects/sparks3.ogg", "sound/effects/sparks4.ogg"]), 50, true);
-    this.addTimer(() => this.qdel(), 10);
+    // INITIALIZE_HINT_LATELOAD
+    queueMicrotask(() => this.lateInitialize());
+  }
+  lateInitialize() {
+    if (this.destroyed) return;
+    // Replay the animation
+    this.flick(this.iconState);
+    this.playSound("sparks", 100, true);
+    const T = this.loc;
+    if (T?.isTurf()) world.events.emit("hotspotExpose", T, 1000, 100);
+    globalProc.addTimer(() => this.qdel(), 20);
+  }
+  override destroy() {
+    const T = this.loc;
+    if (T?.isTurf()) world.events.emit("hotspotExpose", T, 1000, 100);
+    super.destroy();
+  }
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    const T = this.loc;
+    if (T?.isTurf()) world.events.emit("hotspotExpose", T, 1000, 100);
   }
 }
 
@@ -291,16 +332,22 @@ export class EffectSystem {
   protected location: Turf | null = null;
   protected holder: Atom | null = null;
   private totalEffects = 0;
+  /** Will delete itself after use */
+  autocleanup = false;
+  destroyed = false;
   constructor(protected readonly effectType: string) {}
 
+  /** set_up(): at most ten */
   setUp(n = 3, c = false, loca: Atom | null) {
     this.number = Math.min(n, 10);
     this.cardinals = c;
-    this.location = loca?.getTurf() ?? null;
+    this.location = loca?.isTurf() ? (loca as Turf) : loca?.getTurf() ?? null;
+    return this;
   }
 
   attach(atom: Atom) {
     this.holder = atom;
+    return this;
   }
 
   start() {
@@ -310,7 +357,8 @@ export class EffectSystem {
     }
   }
 
-  private generateEffect() {
+  /** generate_effect(): one effect, stepping one to three times in a random direction half a second apart */
+  protected generateEffect() {
     if (this.holder) this.location = this.holder.getTurf();
     const E = world.spawn(this.effectType, this.location);
     this.totalEffects++;
@@ -320,10 +368,27 @@ export class EffectSystem {
     const stepOnce = () => {
       if (E instanceof Movable && !E.destroyed) E.step(direction);
       if (++j < stepsAmt) globalProc.addTimer(stepOnce, 5);
-      else globalProc.addTimer(() => this.totalEffects--, 20);
+      else globalProc.addTimer(() => this.decrementTotalEffect(), 20);
     };
     globalProc.addTimer(stepOnce, 5);
   }
+
+  /** decrement_total_effect() */
+  private decrementTotalEffect() {
+    this.totalEffects--;
+    if (this.autocleanup && this.totalEffects <= 0) this.destroy();
+  }
+
+  destroy() {
+    this.destroyed = true;
+    this.holder = null;
+    this.location = null;
+  }
+}
+
+/** /datum/effect_system/spark_spread (and its quantum and lightning kinds, by effect type) */
+export function sparkSpread(n: number, c: boolean, loca: Atom | null, effectType = "/obj/effect/particle_effect/sparks"): EffectSystem {
+  return new EffectSystem(effectType).setUp(n, c, loca);
 }
 
 /** /datum/effect_system/steam_spread */
@@ -333,17 +398,11 @@ export function steamSpread(n: number, cardinals: boolean, loc: Atom | null): Ef
   return steam;
 }
 
-/** do_sparks(), or a spark_spread of another kind of sparks (the quantum ones) */
-export function doSparks(n: number, loc: import("../../engine/atom").Atom, sparkType = "/obj/effect/particle_effect/sparks") {
-  const t = loc.getTurf();
-  if (!t) return;
-  for (let i = 0; i < Math.min(n, 3); i++) {
-    const s = world.spawn(sparkType, t);
-    if (prob(50)) {
-      s.pixelX = rand(-8, 8);
-      s.pixelY = rand(-8, 8);
-    }
-  }
+/** do_sparks(n, c, source): a spark_spread that cleans itself up; another kind of sparks for the quantum ones */
+export function doSparks(n: number, c: boolean, source: Atom | null, sparkType = "/obj/effect/particle_effect/sparks") {
+  const sparks = sparkSpread(n, c, source, sparkType);
+  sparks.autocleanup = true;
+  sparks.start();
 }
 
 /** temp_visual: a short-lived effect that clears itself up after `duration` deciseconds, facing a random way */

@@ -7,6 +7,7 @@
 //  - implantable thrusters fly you around in zero gravity on the air around you or your internals
 //  - arm implants hide a toolset, surgical tools, a gun, a blade or a flash in your arm, popped out with a button
 // An EMP upsets every one of them in its own way
+import { IonTrail } from "../effects/trail_follow";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -264,8 +265,11 @@ export class Reviver extends CyberImp {
 export class Thrusters extends CyberImp {
   override type = "/obj/item/organ/cyberimp/chest/thrusters";
   on = false;
+  ionTrail: IonTrail | null = null;
   override onInsert(h: Human) {
     super.onInsert(h);
+    if (!this.ionTrail) this.ionTrail = new IonTrail();
+    this.ionTrail.setUp(h);
     h.addAction({ id: `thrusters${this.id}`, name: "Toggle implantable thrusters", icon: this.icon, state: this.iconState, use: () => this.toggle() });
   }
   override onRemove(h: Human) {
@@ -278,8 +282,12 @@ export class Thrusters extends CyberImp {
     if (!this.on) {
       if (this.failing) return silent || o?.toChat("<span class='warning'>Your thrusters set seems to be broken!</span>");
       this.on = true;
-      if (this.thrust()) silent || o?.toChat("<span class='notice'>You turn your thrusters set on.</span>");
+      if (this.thrust()) {
+        this.ionTrail?.start();
+        silent || o?.toChat("<span class='notice'>You turn your thrusters set on.</span>");
+      }
     } else {
+      this.ionTrail?.stop();
       this.on = false;
       silent || o?.toChat("<span class='notice'>You turn your thrusters set off.</span>");
     }

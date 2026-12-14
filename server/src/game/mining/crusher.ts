@@ -9,7 +9,7 @@ import { BulletAct } from "../../engine/atom";
 import { TimerFlag } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
@@ -203,7 +203,7 @@ export class Destabilizer extends Projectile {
     const t = target.getTurf();
     if (t instanceof Mineral) {
       world.spawn("/obj/effect/temp_visual/kinetic_blast", t);
-      t.gets_drilled(this.firer);
+      t.getsDrilled((this.firer instanceof Mob ? this.firer : null));
     }
     return super.onHit(target, blocked);
   }

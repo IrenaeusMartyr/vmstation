@@ -93,10 +93,10 @@ export class LightFloor extends Floor {
 /** The light tile: comes in some condition, and a crowbar takes it back apart */
 export class LightTile extends Stack {
   override type = "/obj/item/stack/tile/light";
-  lightState = 0;
+  state = 0;
   override initialize() {
     super.initialize();
-    this.lightState = prob(5) ? 3 : prob(5) ? 2 : prob(10) ? 1 : 0;
+    this.state = prob(5) ? 3 : prob(5) ? 2 : prob(10) ? 1 : 0;
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("crowbar")) {

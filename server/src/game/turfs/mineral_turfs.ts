@@ -33,48 +33,63 @@ export function spawnPlasma(t: Atom, moles: number, temp: number) {
 }
 
 // ---- uranium ----
-const lastRad = new WeakMap<Atom, number>();
-const radiating = new WeakSet<Atom>();
-/** radiate(): a pulse, then the uranium next door joins in */
-export function radiate(t: Atom, intensity: number, kind: string) {
-  if (radiating.has(t) || Date.now() <= (lastRad.get(t) ?? 0) + 1500) return;
-  radiating.add(t);
-  radiationPulse(t, intensity);
-  const tt = t.getTurf();
-  if (tt) for (const n of world.turfsInRange(tt, 1)) if (n !== tt && n.isType(kind)) radiate(n, intensity, kind);
-  lastRad.set(t, Date.now());
-  radiating.delete(t);
-}
-
 export class UraniumWall extends Wall {
   override type = "/turf/closed/wall/mineral/uranium";
+  lastEvent = 0;
+  active = false;
+  /** radiate(): a pulse, then the uranium walls about it join in */
+  radiate() {
+    if (this.active || world.time <= this.lastEvent + 15) return;
+    this.active = true;
+    radiationPulse(this, 40);
+    for (const T of world.turfsInRange(this, 1)) if (T !== this && T instanceof UraniumWall) T.radiate();
+    this.lastEvent = world.time;
+    this.active = false;
+  }
   override attackHand(user: Mob) {
-    radiate(this, 40, "/turf/closed/wall/mineral/uranium");
+    this.radiate();
     return super.attackHand(user);
   }
   override attackBy(item: Item, user: Mob) {
-    radiate(this, 40, "/turf/closed/wall/mineral/uranium");
+    this.radiate();
     return super.attackBy(item, user);
   }
   override bumpedBy(thing: Movable) {
-    radiate(this, 40, "/turf/closed/wall/mineral/uranium");
+    this.radiate();
     super.bumpedBy(thing);
   }
 }
 
 export class UraniumFloor extends Floor {
   override type = "/turf/open/floor/mineral/uranium";
+  lastEvent = 0;
+  active = false;
+  /** radiate() */
+  radiate() {
+    if (this.active || world.time <= this.lastEvent + 15) return;
+    this.active = true;
+    radiationPulse(this, 10);
+    for (const T of world.turfsInRange(this, 1)) if (T !== this && T instanceof UraniumFloor) T.radiate();
+    this.lastEvent = world.time;
+    this.active = false;
+  }
   override entered(thing: Movable, old: Atom | null) {
     super.entered(thing, old);
-    if ((thing as Mob).isMob?.()) radiate(this, 10, "/turf/open/floor/mineral/uranium");
+    if (thing.isType("/mob")) this.radiate();
   }
   override attackHand(user: Mob) {
-    radiate(this, 10, "/turf/open/floor/mineral/uranium");
-    return super.attackHand(user);
+    const r = super.attackHand(user);
+    if (!r) this.radiate();
+    return r;
+  }
+  override attackPaw(user: Mob) {
+    const r = super.attackPaw(user);
+    if (!r) this.radiate();
+    return r;
   }
   override attackBy(item: Item, user: Mob) {
     const r = super.attackBy(item, user);
-    if (!r) radiate(this, 10, "/turf/open/floor/mineral/uranium");
+    if (!r) this.radiate();
     return r;
   }
 }
@@ -120,15 +135,18 @@ export class PlasmaFloor extends Floor {
     const heat = heatOf(item);
     if (heat > 300) {
       adminNote(`Plasma flooring was ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
-      this.plasmaBurn(heat);
+      this.ignite(heat);
       return true;
     }
     return super.attackBy(item, user);
   }
-  /** PlasmaBurn(): the tile goes, twenty moles of hot plasma come out */
+  /** PlasmaBurn(): the tile comes up, twenty moles of hot plasma come out */
   plasmaBurn(temperature: number) {
-    const fresh = this.changeTurf("/turf/open/floor/plating");
+    const fresh = this.makePlating();
     spawnPlasma(fresh ?? this, 20, temperature);
+  }
+  ignite(temp: number) {
+    if (temp > 300) this.plasmaBurn(temp);
   }
 }
 

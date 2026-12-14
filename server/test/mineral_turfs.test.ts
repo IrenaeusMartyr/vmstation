@@ -27,6 +27,8 @@ test("mineral turfs", async () => {
 
   // Uranium: touching it irradiates whoever's close
   world.changeTurf(at(6, 5), "/turf/closed/wall/mineral/uranium");
+  // last_event + 15 has to have passed on the world clock
+  (at(6, 5) as any).lastEvent = world.time - 16;
   const rad = h.radiation ?? 0;
   let pulses = 0;
   const radMod = await import("../src/game/radiation");
@@ -48,7 +50,8 @@ test("mineral turfs", async () => {
   assert.ok((airOf(after)?.get("plasma") ?? 0) > 100, "plasma released");
 
   // Plasma floors catch from fire
-  world.changeTurf(at(12, 12), "/turf/open/floor/mineral/plasma");
+  // make_plating() scrapes down to the baseturf, and this level was space
+  world.changeTurf(at(12, 12), "/turf/open/floor/mineral/plasma", undefined, 0, "/turf/open/floor/plating");
   const pf = at(12, 12);
   airOf(pf)!.gases = { o2: 21, n2: 79 };
   pf.temperatureExpose(airOf(pf), 1000, 2500);

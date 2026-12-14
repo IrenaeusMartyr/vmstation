@@ -149,6 +149,14 @@ export class FoilHat extends Item {
     }
     return super.attackHand(user);
   }
+  /** MouseDrop(): God Im sorry */
+  override allowMouseDropToHand(user: Mob) {
+    if (!this.warped && user instanceof Carbon && (user as Human).slots.head === this) {
+      user.toChat("<span class='userdanger'>Why would you want to take this off? Do you want them to get into your mind?!</span>");
+      return false;
+    }
+    return super.allowMouseDropToHand(user);
+  }
   warpUp() {
     this.name = "scorched tinfoil hat";
     this.desc = "A badly warped up hat. Quite unprobable this will still work against any of fictional and contemporary dangers it used to.";

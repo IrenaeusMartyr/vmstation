@@ -11,7 +11,8 @@ import { addSqueak } from "../components/squeak";
 import { addWaddling, removeWaddling } from "../components/waddling";
 import { addMoodEvent, clearMoodEvent } from "../mood";
 import { Living } from "../mobs/living";
-import { Carbon } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
+import type { Item } from "../../engine/item";
 import { OpenTurf } from "../turfs/turfs";
 import { TurfWet } from "../turfs/wet_floor";
 import { Wheelys } from "../vehicles/vehicles";
@@ -266,6 +267,51 @@ export class CowboyBoots extends Shoes {
   }
 }
 
+/** SHOES_SLOWDOWN */
+const SHOES_SLOWDOWN = 0;
+
+/** /obj/item/clothing/shoes/sneakers/orange: handcuffs chain them together */
+export class OrangeShoes extends Shoes {
+  override type = "/obj/item/clothing/shoes/sneakers/orange";
+  chained = 0;
+  override attackSelf(user: Mob) {
+    if (this.chained) {
+      this.chained = 0;
+      this.slowdown = SHOES_SLOWDOWN;
+      world.spawn("/obj/item/restraints/handcuffs", user.loc);
+      this.iconState = "orange";
+      this.updateIcon();
+    }
+  }
+  override attackBy(H: Item, user: Mob, params?: Record<string, unknown>) {
+    void super.attackBy(H, user, params);
+    // Note: not using istype here because we want to ignore all subtypes
+    if (H.type === "/obj/item/restraints/handcuffs" && !this.chained) {
+      H.qdel();
+      this.chained = 1;
+      this.slowdown = 15;
+      this.iconState = "orange1";
+      this.updateIcon();
+    }
+    return true;
+  }
+  /** Chained shoes need someone else to take them off */
+  private stuckOn(user: Mob) {
+    if (user instanceof Human && user.slots.shoes === this && this.chained === 1) {
+      user.toChat("<span class='warning'>You need help taking these off!</span>");
+      return true;
+    }
+    return false;
+  }
+  override allowAttackHandDrop(user: Mob) {
+    return !this.stuckOn(user) && super.allowAttackHandDrop(user);
+  }
+  override allowMouseDropToHand(user: Mob) {
+    return !this.stuckOn(user) && super.allowMouseDropToHand(user);
+  }
+}
+
+registerType("/obj/item/clothing/shoes/sneakers/orange", OrangeShoes);
 registerType("/obj/item/clothing/shoes/galoshes/dry", AbsorbentGaloshes);
 registerType("/obj/item/clothing/shoes/clown_shoes", ClownShoes);
 registerType("/obj/item/clothing/shoes/cult/alt/ghost", GhostCultBoots);

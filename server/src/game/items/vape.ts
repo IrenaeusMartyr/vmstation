@@ -75,7 +75,7 @@ export class Vape extends Clothing {
     this.emagged = true;
     this.superMode = false;
     user?.toChat(`<span class='warning'>You maximize the voltage of ${e(this.name)}.</span>`);
-    doSparks(5, this);
+    doSparks(5, true, this);
     this.updateIcon();
     return true;
   }
@@ -152,7 +152,7 @@ export class Vape extends Clothing {
         this.getTurf()?.playSound("sound/effects/pop_expl.ogg", 50, false);
         M.applyDamage(20, "burn", "head");
         M.paralyze(300);
-        doSparks(5, this);
+        doSparks(5, true, this);
         M.toChat(`<span class='userdanger'>${e(this.name)} suddenly explodes in your mouth!</span>`);
         this.qdel();
         return PROCESS_KILL;

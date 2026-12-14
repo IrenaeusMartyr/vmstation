@@ -711,7 +711,7 @@ export class Overload extends RevenantSpell {
       if (!(L instanceof Light)) continue;
       if (!L.on) return;
       L.visibleMessage(`<span class='warning'><b>${e(L.name)} suddenly flares brightly and begins to spark!</b></span>`);
-      doSparks(4, L);
+      doSparks(4, false, L);
       spooky(L);
       L.addTimer(() => this.overloadShock(L, user), 20);
     }
@@ -724,7 +724,7 @@ export class Overload extends RevenantSpell {
       if (!(M instanceof Human) || M === user) continue;
       beam(L, M, "purple_lightning", "icons/effects/beam.dmi", 5);
       if (!antiMagicCheck(M, false, true)) M.electrocuteAct(this.shockDamage, L, 1, true);
-      doSparks(4, M);
+      doSparks(4, false, M);
       M.playSound("sound/machines/defib_zap.ogg", 50, true, -1);
     }
   }
@@ -832,7 +832,7 @@ export class Malfunction extends RevenantSpell {
       if (!S.isType("/mob/living/silicon/robot")) continue;
       S.playSound("sound/machines/warning-buzzer.ogg", 50, true);
       spooky(S);
-      doSparks(3, S);
+      doSparks(3, true, S);
       S.empAct(1);
     }
   }

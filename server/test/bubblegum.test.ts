@@ -57,8 +57,8 @@ test("bubblegum", async () => {
   const before = bg.getBruteLoss() + bg.getFireLoss();
   const { fireProjectile } = await import("../src/game/combat/weapons");
   const shot = fireProjectile("/obj/item/projectile/bullet/c38", at(2, 0)!, bg, miner) as any;
-  for (let i = 0; i < 10 && shot.stepOnce(); i++);
-  SSprojectiles.flying.delete(shot);
+  for (let i = 0; i < 10 && !shot.destroyed; i++) shot.pixelMove(1);
+  SSprojectiles.processing.delete(shot);
   assert.equal(bg.getBruteLoss() + bg.getFireLoss(), before, "deflected");
 
   // The enrage ends, and it keeps its distance again

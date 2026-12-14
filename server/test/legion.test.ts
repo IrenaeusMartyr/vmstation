@@ -33,6 +33,9 @@ test("legion", async () => {
   const at = (dx: number, dy: number) => world.turfAt(centre.x + dx, centre.y + dy, centre.z);
   const LEGION = "/mob/living/simple_animal/hostile/megafauna/legion";
 
+  // The one the Lavaland map places is gone first: the staff drops from the last legion alive
+  for (const m of [...world.mobs] as any[]) if (m.type === LEGION) m.qdel();
+
   // A skull goes after its target, sharing its faction
   const legion = world.spawn<any>(LEGION, centre);
   legion.aiStatus = 3;
@@ -63,11 +66,7 @@ test("legion", async () => {
   const turret = world.spawn<any>("/obj/structure/legionturret", at(-2, -2));
   turret.fire(prey);
   await wait(1000);
-  // SSprojectiles doesn't run here: fly the pulse
-  const { SSprojectiles } = await import("../src/game/combat/weapons");
-  const pulses = [...SSprojectiles.flying].filter((p: any) => p.isType("/obj/item/projectile/beam/legion")) as any[];
-  assert.equal(pulses.length, 1, "a blood pulse");
-  for (let i = 0; i < 10 && pulses[0].stepOnce(); i++);
+  // The pulse is hitscan: the whole line at once, leaving its tracer
   assert.ok(prey.getFireLoss() + prey.getBruteLoss() > 0, "the target hit");
   assert.ok(behind.getFireLoss() + behind.getBruteLoss() > 0, "and whoever was behind them");
   prey.qdel();

@@ -27,7 +27,7 @@ import { HealthImplant } from "../items/implants";
 import type { EncryptionKey, Radio } from "../radio";
 import { RADIO_CHANNEL_MEDICAL } from "../communications";
 import { ClonerGasMixture } from "../atmos/gas";
-import { startCountdown, type Countdown } from "../effects/countdown";
+import type { Countdown } from "../effects/countdown";
 import { economyFlags, getAccount, departmentBudgets, type Account } from "../economy";
 import { damnationTypeOf, isHellbound } from "../antag/devil";
 import { gameOptions } from "../gamemodes/game_options";
@@ -136,8 +136,7 @@ export class ClonePod extends Machinery {
 
   override initialize() {
     super.initialize();
-    this.countdown = startCountdown(this, () => (this.occupant ? Math.round(this.getCompletion()) : null), { color: "#18d100", size: 1 });
-    this.countdown?.stop();
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/clonepod", this);
     if (this.internalRadio) {
       this.radio = world.spawn<Radio>("/obj/item/radio", this);
       this.radio.keyslot = world.spawn<EncryptionKey>(this.radioKey, null);

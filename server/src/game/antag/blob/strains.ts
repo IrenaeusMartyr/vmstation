@@ -470,7 +470,7 @@ class EnergizedJelly extends ReagentStrain {
   path = "/datum/blobstrain/reagent/energized_jelly";
   reagent = new EnergizedJellyReagent();
   override damageReaction(B: BlobStructure, damage: number, damageType: DamageType, damageFlag: DamageFlag, coefficient = 1) {
-    if (isAttack(damageFlag) && B.objIntegrity - damage <= 0 && prob(10)) doSparks(rand(2, 4), B);
+    if (isAttack(damageFlag) && B.objIntegrity - damage <= 0 && prob(10)) doSparks(rand(2, 4), true, B);
     return super.damageReaction(B, damage, damageType, damageFlag, coefficient);
   }
   override teslaReaction() {

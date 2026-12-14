@@ -1309,7 +1309,8 @@ export function laserEyes(user: Living, A: Atom) {
   user.playSound("sound/weapons/taser2.ogg", 75, true);
   LE.firer = user;
   LE.defZone = ranZone(user.zoneSelected);
-  LE.fire(T, A, user);
+  LE.preparePixelProjectile(A, user);
+  LE.fire();
 }
 
 // ======================================================================

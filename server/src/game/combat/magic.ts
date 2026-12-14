@@ -279,9 +279,9 @@ export class BountyHook extends MagicGun {
 export class HookProjectile extends Projectile {
   override type = "/obj/item/projectile/hook";
   chain: Beam | null = null;
-  override fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
-    if (this.firer ?? firer) this.chain = beam((this.firer ?? firer)!, this, "chain", "icons/effects/beam.dmi", Infinity, Infinity);
-    super.fire(from, target, firer, angleOffset);
+  override fire(angle: number | null = null, directTarget: Atom | null = null) {
+    if (this.firer) this.chain = beam(this.firer, this, "chain", "icons/effects/beam.dmi", Infinity, Infinity);
+    super.fire(angle, directTarget);
     // TODO: root the firer until the chain returns
   }
   override onHit(target: Atom, blocked = 0): BulletAct | false {
@@ -430,7 +430,7 @@ export class ChangeBolt extends MagicBolt {
 export class AnimateBolt extends MagicBolt {
   override type = "/obj/item/projectile/magic/animate";
   override onHit(target: Atom, blocked = 0): BulletAct | false {
-    animateAtom(target, this.firer);
+    animateAtom(target, (this.firer instanceof Mob ? this.firer : null));
     return super.onHit(target, blocked);
   }
 }
@@ -641,9 +641,9 @@ export class LightningBolt extends AoeBolt {
   teslaPower = 20000;
   teslaRange = 15;
   chain: Beam | null = null;
-  override fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
-    if (firer) this.chain = beam(firer, this, `lightning${1 + Math.floor(Math.random() * 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
-    super.fire(from, target, firer, angleOffset);
+  override fire(angle: number | null = null, directTarget: Atom | null = null) {
+    if (this.firer) this.chain = beam(this.firer, this, `lightning${1 + Math.floor(Math.random() * 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
+    super.fire(angle, directTarget);
   }
   teslaFlags = TESLA.MOB_DAMAGE | TESLA.MOB_STUN | TESLA.OBJ_DAMAGE;
   override onHit(target: Atom, blocked = 0): BulletAct | false {

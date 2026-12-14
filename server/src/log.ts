@@ -42,6 +42,7 @@ export enum LogCategory {
   Prayer = "PRAYER",
   Vote = "VOTE",
   Topic = "TOPIC",
+  Mecha = "MECHA",
 }
 
 export function log(category: LogCategory, msg: string) {

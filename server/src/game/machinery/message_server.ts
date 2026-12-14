@@ -312,7 +312,7 @@ export class MessageMonitor extends Computer implements UIHost {
     }
     this.emagged = true;
     this.screen = MonitorScreen.Hacked;
-    doSparks(5, this);
+    doSparks(5, true, this);
     // The key comes out on a scrambled printout, which makes emagging it hard to get away with
     const paper = world.spawn<MonitorKey>("/obj/item/paper/monitorkey", this.getTurf());
     paper.print(this.linkedServer);

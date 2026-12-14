@@ -319,7 +319,7 @@ export class BlobStructure extends Structure {
   }
 
   /** run_obj_armor(): brute and burn resistances, then armor, then the strain's reaction */
-  runObjArmor(amount: number, damageType: DamageType, flag: ArmorType | null): number {
+  override runObjArmor(amount: number, damageType: DamageType, flag: ArmorType | null): number {
     if (damageType === "brute") amount *= this.bruteResist;
     else if (damageType === "burn") amount *= this.fireResist;
     else if (damageType !== "clone") return 0;

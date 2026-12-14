@@ -9,7 +9,8 @@ import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { typeExists, isSubtype } from "../../engine/typetree";
+import { ChangeTurfFlag } from "../../engine/turf";
 import { Mineral } from "../turfs/turfs";
 import { Machinery } from "../machinery/machinery";
 import { Stack } from "../items/items";
@@ -19,58 +20,38 @@ import type { Atom } from "../../engine/atom";
 import { getAccount, charge } from "../economy";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
-import { prob, pick, rand } from "../util";
+import { prob, pick, rand, pickWeight } from "../util";
 import { PENDING_CAVES } from "./lavaland_gen";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** Ores added to a random rock type's mineralSpawnChanceList by ported content (clay and adamantine) */
 export const EXTRA_MINERALS = new Map<string, Record<string, number>>();
 
-/** /turf/closed/mineral/random: rolls an ore type when the map loads (Initialize in the original) */
+/** /turf/closed/mineral/random: rolls an ore type when it initialises */
 export class RandomMineral extends Mineral {
   override type = "/turf/closed/mineral/random";
   mineralSpawnChanceList: Record<string, number> = {};
   mineralChance = 13;
-  rolled = false;
+  displayIconState: string | null = "rock";
   override initialize() {
+    if (this.displayIconState) this.iconState = this.displayIconState;
     super.initialize();
-    if (this.rolled) return;
-    this.rolled = true;
-    if (!prob(this.mineralChance)) return;
-    const entries = Object.entries({ ...this.mineralSpawnChanceList, ...EXTRA_MINERALS.get(this.type) }).filter(([p]) => typeExists(p));
-    if (!entries.length) return;
-    const total = entries.reduce((a, [, w]) => a + Number(w), 0);
-    let r = Math.random() * total;
-    let chosen = entries[0][0];
-    for (const [p, w] of entries) {
-      r -= Number(w);
-      if (r <= 0) {
-        chosen = p;
-        break;
-      }
-    }
-    // A cave: it digs its tunnels once the ruins and rivers are in (mining/lavaland_gen.ts)
-    if (chosen.startsWith("/turf/open/floor/plating/asteroid/airless/cave")) {
-      PENDING_CAVES.push(this);
+    if (this.destroyed || !prob(this.mineralChance)) return;
+    const list = Object.fromEntries(Object.entries({ ...this.mineralSpawnChanceList, ...EXTRA_MINERALS.get(this.type) }).filter(([p]) => typeExists(p)));
+    const path = pickWeight(list);
+    if (!path) return;
+    // A cave digs its tunnels once the ruins and rivers are in (mining/lavaland_gen.ts)
+    if (isSubtype(path, "/turf/open/floor/plating/asteroid/airless/cave") && world.mapload) {
+      PENDING_CAVES.push({ turf: this, caveType: path });
       return;
     }
-    // Can't changeTurf mid-map-load safely, so we just steal the ore stats of the chosen type
-    const v = resolvedVars(chosen);
-    if (chosen.startsWith("/turf/closed/mineral/gibtonite")) {
-      // gibtonite: an explosive deposit (mining/gibtonite.ts)
-      this.gibtoniteStage = 0;
-      this.detTime = 8 + Math.floor(Math.random() * 3);
-      this.scanState = "rock_Gibtonite";
-      return;
-    }
-    const ore = (v.mineralType as any)?.$type ?? v.mineralType;
-    if (typeof ore === "string") {
-      this.mineralType = ore;
-      this.mineAmount = Number(v.mineAmount ?? 3) || 3;
-      const scan = typeof v.scanState === "string" ? v.scanState : null;
-      if (scan) this.scanState = scan;
-      if (typeof v.scanIcon === "string") this.scanIcon = v.scanIcon;
-      if (typeof v.name === "string") this.name = v.name;
+    const T = this.changeTurf(path, undefined, ChangeTurfFlag.IgnoreAir);
+    if (T instanceof Mineral) {
+      T.mineralAmt = rand(1, 5);
+      T.environmentType = this.environmentType;
+      T.turfType = this.turfType;
+      T.baseturfs = Array.isArray(this.baseturfs) ? [...this.baseturfs] : this.baseturfs;
+      T.levelupdate();
     }
   }
 }
@@ -172,7 +153,7 @@ const VOUCHER_KITS: Record<string, string[]> = {
 export class MiningVendor extends Machinery implements UIHost {
   override type = "/obj/machinery/mineral/equipment_vendor";
   override exAct(severity: number) {
-    doSparks(5, this);
+    doSparks(5, true, this);
     if (prob(50 / severity) && severity < 3) this.qdel();
   }
   uiKind = "miningvendor";

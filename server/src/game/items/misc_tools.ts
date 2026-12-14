@@ -243,11 +243,27 @@ export class Headphones extends Clothing {
     this.iconState = `headphones_${this.headphonesOn ? "on" : "off"}`;
     this.itemState = this.iconState;
   }
-  override attackSelf(user: Mob) {
+  /** toggle(): only the action button does it; using them in hand does nothing */
+  toggle(owner: Mob) {
     this.headphonesOn = !this.headphonesOn;
     this.updateIcon();
-    user.updateIcon();
-    user.toChat(`<span class='notice'>You turn the music ${this.headphonesOn ? "on. Untz Untz Untz!" : "off."}</span>`);
+    if (owner instanceof Human) owner.updateIcon();
+    owner.toChat(`<span class='notice'>You turn the music ${this.headphonesOn ? "on. Untz Untz Untz!" : "off."}</span>`);
+    if (owner.actions.some((a) => a.id === this.actionId())) this.grantAction(owner);
+  }
+  private actionId() {
+    return `headphones_${this.id}`;
+  }
+  private grantAction(user: Mob) {
+    user.addAction({ id: this.actionId(), name: "Toggle Headphones", icon: this.icon, state: this.iconState, use: (m) => this.toggle(m) });
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "in_backpack" && slot !== "legcuffed") this.grantAction(user);
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    user.removeAction(this.actionId());
   }
 }
 

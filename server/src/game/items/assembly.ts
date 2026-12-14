@@ -18,6 +18,7 @@ import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
+import { ProximityMonitor } from "../effects/proximity";
 import { SSradio, Signal, RADIO_SIGNALER, type RadioFrequency } from "../radio_frequency";
 import { log, LogCategory } from "../../log";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -312,7 +313,7 @@ export class Igniter extends Assembly {
     if (!super.activate()) return false;
     const location = this.getTurf();
     if (location) world.events.emit("heatSource", location, 1000);
-    doSparks(2, this);
+    doSparks(2, false, this);
     return true;
   }
   override attackSelf(_user: Mob) {
@@ -435,9 +436,6 @@ export class Timer extends Assembly {
 
 // ---- proximity.dm ----
 
-/** The armed proximity sensors, for the proximity monitor */
-const scanningSensors = new Set<ProxSensor>();
-
 /** /obj/item/assembly/prox_sensor: once armed, anything moving within its range sets it off */
 export class ProxSensor extends Assembly {
   override type = "/obj/item/assembly/prox_sensor";
@@ -447,14 +445,17 @@ export class ProxSensor extends Assembly {
   time = 10;
   sensitivity = 1;
   hearingRange = 3;
+  proximityMonitor: ProximityMonitor | null = null;
 
   override initialize() {
     super.initialize();
+    this.proximityMonitor = new ProximityMonitor(this, 0);
     SSobj.processing.add(this);
   }
   override destroy() {
     SSobj.processing.delete(this);
-    scanningSensors.delete(this);
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
     super.destroy();
   }
   override examine(user: Mob) {
@@ -464,23 +465,36 @@ export class ProxSensor extends Assembly {
   }
   override activate() {
     if (!super.activate()) return false;
+    // Only the flag: the monitor keeps watching its range
     if (!this.scanning) this.timing = !this.timing;
-    else this.toggleScan(false);
+    else this.scanning = false;
     this.updateIcon();
+    return true;
+  }
+  override onDetach(): boolean {
+    if (!super.onDetach()) return false;
+    this.proximityMonitor?.setHost(this, this);
     return true;
   }
   override toggleSecure() {
     this.secured = !this.secured;
     if (!this.secured) {
-      if (this.scanning) this.toggleScan(false);
+      if (this.scanning) {
+        // toggle_scan() refuses once unsecured, so the sensor stays armed
+        this.toggleScan(false);
+        this.proximityMonitor?.setHost(this, this);
+      }
       this.timing = false;
       SSobj.processing.delete(this);
-    } else SSobj.processing.add(this);
+    } else {
+      SSobj.processing.add(this);
+      if (this.loc) this.proximityMonitor?.setHost(this.loc, this);
+    }
     this.updateIcon();
     return this.secured;
   }
   /** HasProximity() */
-  hasProximity(AM: Movable) {
+  override hasProximity(AM: Movable) {
     if (AM.isType("/obj/effect/beam")) return;
     this.sense();
   }
@@ -506,17 +520,15 @@ export class ProxSensor extends Assembly {
   toggleScan(scan: boolean) {
     if (!this.secured) return false;
     this.scanning = scan;
-    if (scan) scanningSensors.add(this);
-    else scanningSensors.delete(this);
+    this.proximityMonitor?.setRange(this.scanning ? this.sensitivity : 0);
     this.updateIcon();
     return true;
   }
   /** sensitivity_change(): changing the range while armed checks it straight away */
   sensitivityChange(value: number) {
     const sense = Math.min(Math.max(this.sensitivity + value, 0), 5);
-    const changed = sense !== this.sensitivity;
     this.sensitivity = sense;
-    if (this.scanning && changed) this.sense();
+    if (this.scanning && this.proximityMonitor?.setRange(sense)) this.sense();
   }
   override updateIcon() {
     this.attachedOverlays = [];
@@ -553,19 +565,6 @@ export class ProxSensor extends Assembly {
     return true;
   }
 }
-
-// The proximity monitor: anything that moves within an armed sensor's range sets it off
-world.events.on("newtonianMove", (AM: Movable) => {
-  if (!scanningSensors.size) return;
-  const T = AM.getTurf();
-  if (!T) return;
-  for (const S of scanningSensors) {
-    if (S === AM || S.pair === AM || S.destroyed) continue;
-    const ST = S.getTurf();
-    if (!ST || ST.z !== T.z || Math.max(Math.abs(ST.x - T.x), Math.abs(ST.y - T.y)) > S.sensitivity) continue;
-    S.hasProximity(AM);
-  }
-});
 
 // ---- holder.dm ----
 

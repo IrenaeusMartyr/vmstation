@@ -353,6 +353,19 @@ export class Item extends Obj {
   }
 
   /** attack_self() as the player triggers it: the attachments first, then the item */
+  /** canMouseDown: it takes MouseDown, MouseDrag and MouseUp while held in the active hand */
+  canMouseDown = false;
+  /** canItemMouseDown() */
+  canItemMouseDown(_object: Atom | null, _params: Record<string, number>): Item | null {
+    return this.canMouseDown ? this : null;
+  }
+  /** onMouseDown() */
+  onMouseDown(_object: Atom | null, _params: Record<string, number>, _mob: Mob) {}
+  /** onMouseUp() */
+  onMouseUp(_object: Atom | null, _params: Record<string, number>, _mob: Mob) {}
+  /** onMouseDrag() */
+  onMouseDrag(_overObject: Atom | null, _params: Record<string, number>, _mob: Mob) {}
+
   useInHand(user: Mob): void {
     for (const attachment of this.attachments) if (attachment.attackSelf?.(user)) return;
     this.attackSelf(user);
@@ -468,6 +481,11 @@ export class Item extends Obj {
   /** GetAccess(): an ordinary item opens nothing */
   getAccess(): number[] {
     return [];
+  }
+
+  /** get_item_credit_value(): what it's worth paid into an account; null for anything that isn't money */
+  getItemCreditValue(): number | null {
+    return null;
   }
 
   /** canStrip(): it comes off someone unless it's stuck on */
@@ -694,7 +712,18 @@ export class Item extends Obj {
       void user.doMob(this, 30 * gravPower).then((ok) => ok && user.putInActiveHand(this, true));
       return true;
     }
+    if (this.loc === user && !this.allowAttackHandDrop(user)) return false;
     return user.putInActiveHand(this, true);
+  }
+
+  /** allow_attack_hand_drop(): whether a hand can take it off its wearer */
+  allowAttackHandDrop(_user: Mob): boolean {
+    return true;
+  }
+
+  /** MouseDrop() onto a hand: whether it lets itself be dragged off its wearer into one */
+  allowMouseDropToHand(_user: Mob): boolean {
+    return true;
   }
 
   /** "\an [name]": no article before a proper name */

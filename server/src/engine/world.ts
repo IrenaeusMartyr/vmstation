@@ -8,7 +8,7 @@ import { DATA } from "../config";
 import { info, warn, log } from "../log";
 import { create, applyVars } from "./registry";
 import type { Atom } from "./atom";
-import type { Turf } from "./turf";
+import { ChangeTurfFlag, type Turf } from "./turf";
 import type { Area } from "./area";
 import type { Movable } from "./movable";
 import type { Mob } from "./mob";
@@ -195,6 +195,7 @@ class World {
     // The bottom of every stack is the z-level's own base turf: lava on lavaland, space everywhere else
     if (newType === "/turf/baseturf_bottom") newType = lvl.trait === "mining" ? "/turf/open/lava/smooth/lava_land_surface" : "/turf/open/space";
     else if (newType === "/turf/open/space/basic") newType = "/turf/open/space";
+    if (newType === old.type && !vars && !(flags & ChangeTurfFlag.ForceOp)) return old;
     const oldBaseturfs = old.baseturfs;
     const fresh = create<Turf>(newType, vars);
     fresh.setCoords(old.x, old.y, old.z);
@@ -210,16 +211,15 @@ class World {
     old.contents = [];
     // turf/Destroy(): the turfs above and below hear it went
     old.multizDestroyed();
-    (old as { destroyed: boolean }).destroyed = true;
-    this.forget(old);
+    // qdel(src): just get the side effects and call Destroy
+    old.qdel();
     fresh.initialize();
     fresh.baseturfs = newBaseturfs ?? (Array.isArray(oldBaseturfs) ? [...oldBaseturfs] : oldBaseturfs);
     fresh.explosionId = old.explosionId;
     fresh.explosionLevel = old.explosionLevel;
     this.events.emit("turfChanged", fresh, old, flags);
     (fresh as any).afterChangeTurf?.(old);
-    // Wake up neighbours so smoothing walls and atmos notice
-    for (const n of this.neighbours(fresh)) (n as any).neighbourChanged?.(fresh);
+    if (!(flags & ChangeTurfFlag.DeferChange)) fresh.afterChange(flags);
     return fresh;
   }
 
@@ -304,6 +304,8 @@ class World {
     // the original's Initialize(mapload): true while map-placed atoms initialise
     this.mapload = true;
     for (const a of pending) {
+      // replaced while the level initialised (a random rock rolling its ore, a seam spreading into it)
+      if (a.destroyed) continue;
       try {
         a.initialize();
       } catch (e) {
@@ -312,7 +314,7 @@ class World {
     }
     this.mapload = false;
     // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes)
-    for (const a of pending) (a as any).lateInitialize?.();
+    for (const a of pending) if (!a.destroyed) (a as any).lateInitialize?.();
   }
 
   /** Writes map rows into a level with the bottom-left corner at (x0, y0). Only fills empty cells, and

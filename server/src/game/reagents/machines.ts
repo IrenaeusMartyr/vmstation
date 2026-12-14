@@ -9,7 +9,7 @@ import type { Overlay } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
 import type { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -97,7 +97,7 @@ export class ReagentDispenserTank extends Structure {
     const r = super.bulletAct(P, defZone);
     // wasn't deleted by the projectile's effects
     if (this.isType("/obj/structure/reagent_dispensers/fueltank") && !this.destroyed && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
-      logBomber(`${P.firer?.ckey ?? "?"} detonated a ${this.name} via projectile at (${this.x},${this.y},${this.z})`);
+      logBomber(`${(P.firer instanceof Mob ? P.firer.ckey : null) ?? "?"} detonated a ${this.name} via projectile at (${this.x},${this.y},${this.z})`);
       this.boom();
     }
     return r;

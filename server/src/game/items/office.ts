@@ -26,7 +26,7 @@ import { distance } from "../../engine/movable";
 import { closeUIFor, openUI, registerUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prompts } from "../input";
-import { pick, prob, pThem, pTheyre, theName } from "../util";
+import { pick, prob, pThem, pTheyre, rand, theName } from "../util";
 import { setSuicide, suicideLog } from "../mobs/suicide";
 
 import { Intent } from "../../engine/mob";
@@ -639,7 +639,7 @@ export class Electropack extends Item implements UIHost {
       this.addTimer(() => (this.shockCooldown = false), 100);
       L.step(pick(CARDINALS));
       L.toChat("<span class='danger'>You feel a sharp shock!</span>");
-      doSparks(3, L);
+      doSparks(3, true, L);
       L.paralyze(100);
     }
     this.master?.receiveSignal();
@@ -753,7 +753,7 @@ export class ElectricChair extends Chair {
     if (!area || !area.powered(POWER_EQUIP)) return;
     // The original calls A.use_power(EQUIP, 5000) with its arguments swapped: 5000 is not a channel, so nothing is drawn
     this.flick("echair_shock");
-    doSparks(12, this);
+    doSparks(12, true, this);
     for (const m of [...this.buckledMobs]) {
       if (!(m instanceof Living)) continue;
       m.electrocuteAct(85, this, 1);
@@ -830,18 +830,73 @@ export class Lipstick extends Item {
   }
 }
 
-// ---- coins: flip them ----
+// ---- coins (mining/ores_coins.dm): flip them, string them, spend them ----
 export class Coin extends Item {
   override type = "/obj/item/coin";
-  sidesList = ["heads", "tails"];
+  /** string_attached: a length of cable tied on, which stops it flipping */
+  stringAttached = false;
+  sideslist = ["heads", "tails"];
+  /** cmineral: the metal in its icon states */
+  cmineral: string | null = null;
+  private cooldown = 0;
+  /** value: what it's worth in credits */
+  value = 1;
   /** The side it last landed on */
   coinflip: string | null = null;
-  private cooldown = 0;
+  override initialize() {
+    super.initialize();
+    this.pixelX = rand(0, 16) - 8;
+    this.pixelY = rand(0, 8) - 8;
+  }
+  /** get_item_credit_value() */
+  override getItemCreditValue(): number | null {
+    return this.value;
+  }
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.value) out.push(`<span class='info'>It's worth ${this.value} credit${this.value === 1 ? "" : "s"}.</span>`);
+    return out;
+  }
+  override buildOverlays() {
+    const o = super.buildOverlays();
+    if (this.stringAttached) o.push({ icon: this.icon, state: "coin_string_overlay" });
+    return o;
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (!W.isType("/obj/item/stack/cable_coil")) return super.attackBy(W, user, params);
+    if (this.stringAttached) {
+      user.toChat("<span class='warning'>There already is a string attached to this coin!</span>");
+      return true;
+    }
+    if ((W as Item & { use(n: number): boolean }).use(1)) {
+      this.stringAttached = true;
+      this.updateIcon();
+      user.toChat("<span class='notice'>You attach a string to the coin.</span>");
+    } else user.toChat("<span class='warning'>You need one length of cable to attach a string to the coin!</span>");
+    return true;
+  }
+  override wirecutterAct(user: Mob, I: Item) {
+    super.wirecutterAct(user, I);
+    if (!this.stringAttached) return true;
+    world.spawn("/obj/item/stack/cable_coil", this.dropLocation(), { amount: 1 });
+    this.stringAttached = false;
+    this.updateIcon();
+    user.toChat("<span class='notice'>You detach the string from the coin.</span>");
+    return true;
+  }
   /** attack_self(): true when it flipped, which the suicide waits on */
   override async attackSelf(user: Mob): Promise<boolean> {
     if (this.cooldown < world.time) {
-      this.coinflip = pick(this.sidesList);
+      // does the coin have a wire attached
+      if (this.stringAttached) {
+        user.toChat("<span class='warning'>The coin won't flip very well with something attached!</span>");
+        return false;
+      }
+      this.coinflip = pick(this.sideslist);
       this.cooldown = world.time + 15;
+      this.flick(`coin_${this.cmineral}_flip`);
+      this.iconState = `coin_${this.cmineral}_${this.coinflip}`;
+      this.updateIcon();
       user.loc?.playSound("sound/items/coinflip.ogg", 50, true);
       const oldloc = this.loc;
       await new Promise<void>((r) => this.addTimer(r, 15));
@@ -864,7 +919,7 @@ export class Coin extends Item {
   }
   /** manual_suicide() */
   manualSuicide(user: Living) {
-    if (this.sidesList.indexOf(this.coinflip ?? "") === 1) {
+    if (this.sideslist.indexOf(this.coinflip ?? "") === 1) {
       user.visibleMessage(`<span class='suicide'>${theName(escapeHtml(this.name))} lands on ${this.coinflip}! ${escapeHtml(user.name)} promptly falls over, dead!</span>`);
       user.adjustOxyLoss(200);
       user.death(false);

@@ -118,7 +118,7 @@ export class HilbertsHotel extends Item {
   }
   private arrive(user: Mob, r: Room) {
     const from = user.getTurf();
-    if (from) doSparks(3, from);
+    if (from) doSparks(3, false, from);
     const t = landing(r);
     if (t) user.forceMove(t);
   }
@@ -231,7 +231,7 @@ export class HotelDoor extends ClosedTurf {
     const to = room.sphere.getTurf();
     if (!to) return;
     user.forceMove(to);
-    doSparks(3, to);
+    doSparks(3, false, to);
   }
   override attackHand(user: Mob) {
     this.promptExit(user);
@@ -293,7 +293,7 @@ export class BluespaceTurf extends Space {
     const to = room?.sphere.getTurf();
     if (!to) return super.entered(thing, oldLoc);
     thing.forceMove(to);
-    doSparks(3, to);
+    doSparks(3, false, to);
   }
 }
 

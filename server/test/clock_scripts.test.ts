@@ -75,7 +75,8 @@ test("clockwork scripts", async () => {
   floor.changeTurf("/turf/open/floor/clockwork");
   s.forceMove(at(3));
   s.adjustToxLoss(20);
-  for (let i = 0; i < 4; i++) world.events.emit("clockProcess");
+  // the floor processes while anything living stands on it
+  (at(3) as any).process(2);
   assert.ok(s.toxLoss < 20, "healed on brass");
 
   // A pinion airlock opens only for servants

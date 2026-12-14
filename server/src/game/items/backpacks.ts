@@ -92,7 +92,7 @@ export class FlatSatchel extends Storage {
   }
 
   /** hide(): under an intact floor it's invisible, anchored (or it could be pulled about invisibly) and T-ray visible */
-  hide(intact: boolean) {
+  override hide(intact: boolean) {
     if (intact) {
       this.invisibility = INVISIBILITY_OBSERVER;
       this.anchored = true; // otherwise you can start pulling, cover it, and drag around an invisible backpack.
@@ -107,10 +107,6 @@ export class FlatSatchel extends Storage {
   }
 }
 
-// turf/levelupdate(): space never hides anything
-world.events.on("turfChanged", (fresh: Turf) => {
-  for (const c of fresh.contents) if (c instanceof FlatSatchel && c.level === 1) c.hide(!fresh.isType("/turf/open/space") && !!fresh.intact);
-});
 
 /** find_satchel_suitable_turfs(): every floor on the station that isn't plating */
 function findSatchelSuitableTurfs(): Turf[] {

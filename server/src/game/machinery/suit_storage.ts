@@ -243,7 +243,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
   /** shock(): sparks, and the jolt, when the chance fails (a wire's pulse passes no chance, so it always shocks) */
   shock(user: Mob, prb = 0) {
     if (prob(prb)) return false;
-    doSparks(5, this);
+    doSparks(5, true, this);
     return !!electrocuteMob(user, this, this, 1, true);
   }
 

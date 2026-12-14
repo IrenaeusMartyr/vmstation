@@ -1,5 +1,6 @@
 // Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
 // They have laws, all access, binary chat (:b), and they open machines from a distance
+import { IonTrail } from "../effects/trail_follow";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { Fullscreen } from "../../engine/fullscreen";
@@ -853,7 +854,7 @@ export class AI extends Silicon implements SpeechComposer {
 
   /** attacked_by(): sparks when it takes real damage */
   override attackedBy(item: Item, user: Mob) {
-    if (item.force && item.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, this);
+    if (item.force && item.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, false, this);
     super.attackedBy(item, user);
   }
 
@@ -1791,6 +1792,8 @@ export class Cyborg extends Silicon {
   magpulse = false;
   ionpulse = false;
   ionpulseOn = false;
+  /** The ionpulse effect */
+  ionTrail: IonTrail | null = null;
   /** low_power_mode: no charge left */
   lowPowerMode = false;
   /** lawupdate: synced with its AI's laws */
@@ -1979,9 +1982,14 @@ export class Cyborg extends Silicon {
       this.toChat("<span class='notice'>No thrusters are installed!</span>");
       return;
     }
+    if (!this.ionTrail) {
+      this.ionTrail = new IonTrail();
+      this.ionTrail.setUp(this);
+    }
     this.ionpulseOn = !this.ionpulseOn;
     this.toChat(`<span class='notice'>You ${this.ionpulseOn ? "" : "de"}activate your ion thrusters.</span>`);
-    world.events.emit("ionTrail", this, this.ionpulseOn);
+    if (this.ionpulseOn) this.ionTrail.start();
+    else this.ionTrail.stop();
     this.updateHud();
   }
 
@@ -2063,7 +2071,7 @@ export class Cyborg extends Silicon {
       return true;
     }
     // only sparks if real damage is dealt
-    if (W.force && W.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, this);
+    if (W.force && W.damtype !== "stamina" && this.stat !== Stat.Dead) doSparks(5, false, this);
     if (W.isTool("welder") && (user.intent !== Intent.Harm || user === this)) {
       user.changeNextMove(8);
       if (!this.getBruteLoss()) {
@@ -2154,7 +2162,7 @@ export class Cyborg extends Silicon {
     if (W.isTool("wrench") && this.opened && !this.cell) {
       if (!this.lockcharge) {
         user.toChat(`<span class='warning'>${e(this.name)}'s bolts spark! Maybe you should lock them down first!</span>`);
-        doSparks(5, this);
+        doSparks(5, false, this);
         return true;
       }
       user.toChat(`<span class='notice'>You start to unfasten ${e(this.name)}'s securing bolts...</span>`);
@@ -3327,7 +3335,7 @@ export class Cyborg extends Silicon {
     if (!this.opened) {
       // hulk attack
       if (super.attackHand(user)) {
-        doSparks(5, this);
+        doSparks(5, false, this);
         void (async () => {
           this.stepAway(user, 15);
           await new Promise<void>((r) => this.addTimer(r, 3));
@@ -3455,7 +3463,7 @@ export class Cyborg extends Silicon {
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     this.updateHealth();
-    if (prob(75) && P.damage > 0) doSparks(5, this);
+    if (prob(75) && P.damage > 0) doSparks(5, false, this);
     return r;
   }
 

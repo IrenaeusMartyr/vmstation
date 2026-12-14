@@ -342,7 +342,7 @@ export class Swarmer extends HostileAnimal {
       target.updateIcon();
       log(LogCategory.Attack, `${this.ckey}/${this.name} has handcuffed ${target.ckey ?? "npc"}/${target.name}`);
     }
-    doSparks(4, target);
+    doSparks(4, true, target);
     this.playSound("sound/effects/sparks4.ogg", 50, true);
     doTeleport(target, F, { channel: TELEPORT_CHANNEL_BLUESPACE });
   }

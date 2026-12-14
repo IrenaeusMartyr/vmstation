@@ -2,9 +2,10 @@
 // communications console to the admins: CentCom, the Syndicate and the nuke code request
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
+import type { Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { ChatType } from "@vmstation/shared";
-import { keyName } from "./investigate";
+import { areaCoord, keyName } from "./investigate";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -20,6 +21,16 @@ export function adminFullMonty(M: Mob): string {
 /** ADMIN_LOOKUPFLW(): the name with a follow link */
 export function adminLookupFlw(M: Mob): string {
   return `${escapeHtml(keyName(M))} ${adminLink(M, "follow", "FLW")}`;
+}
+
+/** ADMIN_JMP(): a link that jumps the admin to its coordinates */
+export function adminJmp(A: Atom): string {
+  return `(<a href='#' data-action='ui' data-ui='admin' data-act='jumpcoord' data-x='${A.x}' data-y='${A.y}' data-z='${A.z}'>JMP</a>)`;
+}
+
+/** ADMIN_VERBOSEJMP(): the area and coordinates, and the jump link */
+export function adminVerboseJmp(A: Atom | null | undefined): string {
+  return A ? `${areaCoord(A)} ${adminJmp(A)}` : "nonexistent location";
 }
 
 /** The admins' copy of a message sent from a communications console; every console's cooldown starts over */

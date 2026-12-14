@@ -190,6 +190,13 @@ const CHANGELING_DRAIN = "drain";
 /** SCAN_REAGENTS in clothing_flags (items.ts ClothingFlag.ScanReagents) */
 const SCAN_REAGENTS = 1 << 9;
 export class Carbon extends Living {
+  /** fall(): it's the turf's handle_fall(), so it doesn't call the mob's, which does nothing */
+  override fall(forced: boolean) {
+    (this.loc as Turf | null)?.handleFall?.(this, forced);
+  }
+  override canMobMousedown(object: Atom | null, params: Record<string, number>): Item | null {
+    return this.getActiveHeld()?.canItemMouseDown(object, params) ?? null;
+  }
   /** check_limb_hit(): when a limb is missing the damage is actually passed to the chest */
   override checkLimbHit(hitZone: string): string | null {
     return this.getBodypart(hitZone) ? hitZone : "chest";
@@ -390,7 +397,7 @@ export class Carbon extends Living {
         M.powerlevel -= 3;
         if (M.powerlevel < 0) M.powerlevel = 0;
         this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} has shocked ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} has shocked you!</span>`);
-        doSparks(5, this);
+        doSparks(5, true, this);
         const power = M.powerlevel + rand(0, 3);
         this.paralyze(power * 20);
         if (this.stuttering < power) this.stuttering = power;
@@ -2179,6 +2186,7 @@ export class Human extends Carbon {
     if (slot === "l_hand" || slot === "r_hand") {
       const hand = slot === "l_hand" ? 0 : 1;
       if (this.held[hand]) return;
+      if (!item.allowMouseDropToHand(this)) return;
       if (this.slotOf(item)) this.unequip(item, true);
       this.putInHand(item, hand);
       return;
@@ -3600,6 +3608,7 @@ export class Human extends Carbon {
       zone: this.zoneSelected,
       moveIntent: this.moveIntent,
       throwMode: this.throwMode,
+      mouseDown: !!this.canMobMousedown(null, {}),
       internals: !!this.internal,
       alerts: this.alerts(),
       eyeBlur: this.eyeBlurry,

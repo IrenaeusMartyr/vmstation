@@ -202,7 +202,7 @@ export class HolodeckComputer extends Computer implements UIHost {
   override process(seconds: number) {
     if (this.damaged && prob(10) && this.linked) {
       for (const T of this.linked.turfs) if (prob(5)) {
-        doSparks(2, T);
+        doSparks(2, true, T);
         break;
       }
     }
@@ -213,7 +213,7 @@ export class HolodeckComputer extends Computer implements UIHost {
       this.damaged = true;
       for (const M of world.mobsInView(this, 10)) M.toChat("The holodeck overloads!");
       for (const T of [...this.linked.turfs]) {
-        if (prob(30)) doSparks(2, T);
+        if (prob(30)) doSparks(2, true, T);
         T.exAct(3);
         world.events.emit("heatSource", T, 1000);
       }
@@ -370,7 +370,7 @@ export class HolodeckSparks extends HolodeckEffect {
   override activate() {
     const T = this.getTurf();
     if (T) {
-      doSparks(3, T);
+      doSparks(3, true, T);
       world.events.emit("heatSource", T, 5000);
     }
     return null;

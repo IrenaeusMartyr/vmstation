@@ -1,5 +1,5 @@
-// Holochips (the 2019 cash) and the slot machine. Ported from objects/items/holochip.dm, id card
-// insert/withdraw, and machinery/slotmachine.dm. 5 credits a spin. The house always wins (mostly)
+// Holochips (the 2019 cash) and the slot machine. Ported from objects/items/holochip.dm and
+// machinery/slotmachine.dm. 5 credits a spin. The house always wins (mostly)
 import { Wallet } from "../items/wallets";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -22,6 +22,10 @@ export class Holochip extends Item {
   override initialize() {
     super.initialize();
     this.updateCredits();
+  }
+  /** get_item_credit_value() */
+  override getItemCreditValue(): number | null {
+    return this.credits;
   }
   updateCredits() {
     this.name = `${this.credits} credit holochip`;
@@ -67,25 +71,7 @@ registerUI("cash", (p, action, params) => {
     o.credits -= n;
     o.updateCredits();
     m.putInHands(spawnChip(m, n));
-  } else if (action === "withdraw" && o instanceof IdCard && (m.isHolding(o) || o.loc === m)) {
-    const acc = getAccount(o.account);
-    if (!acc || acc.balance < n) return m.toChat("<span class='warning'>Insufficient funds.</span>");
-    acc.balance -= n;
-    m.putInHands(spawnChip(m, n));
-    m.toChat(`<span class='notice'>You withdraw ${n} credits into a holochip.</span>`);
-    log(LogCategory.Economy, `${acc.holder} withdrew ${n}cr as a holochip`);
   }
-});
-// Ids take holochips (deposit) and alt-click to withdraw. The original put this right on the card
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: unknown, out: { handled: boolean }) => {
-  if (!(item instanceof Holochip) || !(target instanceof IdCard)) return;
-  const acc = getAccount(target.account);
-  if (!acc) return void user.toChat("<span class='warning'>This card has no account.</span>"), (out.handled = true);
-  acc.balance += item.credits;
-  user.toChat(`<span class='notice'>You insert ${item.credits} credits into ${escapeHtml(target.name)}. The card now has ${acc.balance} credits.</span>`);
-  if (user.isHolding(item)) user.unequip(item, true);
-  item.qdel();
-  out.handled = true;
 });
 
 // ---- slot machine ----

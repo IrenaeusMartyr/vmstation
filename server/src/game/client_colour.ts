@@ -80,6 +80,16 @@ export function toggleGlassesColour(H: Mob, G: ColouredGlasses): void {
   updateGlassesColour(H, G, true);
 }
 
+/** change_glass_color(): a new colour (or none), the old one taken off the wearer and the new one put on */
+export function changeGlassColor(G: ColouredGlasses, H: Mob | null, newColorType: string | null): void {
+  const oldColourType = G.glassColourType;
+  G.glassColourType = newColorType;
+  if (H && (H as Mob & { slots?: Record<string, Item | null> }).slots?.glasses === G) {
+    if (oldColourType) removeClientColour(H, oldColourType);
+    if (G.glassColourType) updateGlassesColour(H, G, true);
+  }
+}
+
 const isColouredGlasses = (item: Item): item is ColouredGlasses => !!(item as Partial<ColouredGlasses>).glassColourType;
 /** The glasses slot of whoever wore them, for the unequip that comes after the slot is cleared */
 const wornGlasses = new WeakSet<Item>();

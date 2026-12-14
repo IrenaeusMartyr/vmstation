@@ -417,6 +417,11 @@ export class Player {
   /** client.pixel_x / pixel_y: the camera pushed off the eye, in pixels (binoculars) */
   pixelX = 0;
   pixelY = 0;
+  /** active_mousedown_item: what took the last MouseDown, told of the MouseDrag and MouseUp after it */
+  activeMousedownItem: import("../engine/item").Item | null = null;
+  /** mouseParams and mouseObject: where the mouse was at its last press, drag or release */
+  mouseParams: Record<string, number> | null = null;
+  mouseObject: import("../engine/atom").Atom | null = null;
   private chatQueue: ChatMessage[] = [];
   private hudDirty = true;
   private lastStat = "";
@@ -498,6 +503,14 @@ export class Player {
 
   queueHud() {
     this.hudDirty = true;
+  }
+
+  /** mouse_pointer_icon: the icon the map's pointer is drawn with, null for the default */
+  private mousePointerIcon: string | null = null;
+  setMousePointer(icon: string | null) {
+    if (icon === this.mousePointerIcon) return;
+    this.mousePointerIcon = icon;
+    this.send(S2C.mousePointer, { icon });
   }
 
   openWindow(pkt: UIWindowPacket) {

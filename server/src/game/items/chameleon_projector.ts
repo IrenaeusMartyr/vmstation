@@ -114,7 +114,7 @@ export class ChameleonProjector extends Item {
     const dummy = this.activeDummy;
     if (!dummy) return;
     for (const M of dummy.contents) if (M instanceof Mob) M.toChat("<span class='danger'>Your chameleon-projector deactivates.</span>");
-    doSparks(5, this);
+    doSparks(5, true, this);
     this.ejectAll();
     if (deleteDummy) dummy.qdel();
     this.activeDummy = null;

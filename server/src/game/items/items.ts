@@ -19,8 +19,10 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { addFingerprint, copyEvidences } from "../forensics";
-import { log, LogCategory } from "../../log";
-import { prob, stationTime, pTheir, pTheyre } from "../util";
+import { log, LogCategory, logCombat } from "../../log";
+import { prob, stationTime, pTheir, pTheyre, theName, ckey } from "../util";
+import { accounts as bankAccounts, getAccount } from "../bank_accounts";
+import { ALL_JOBS, ALL_CENTCOM_JOBS } from "../access";
 import { ItemAction } from "../action";
 import { XRAY } from "../genetics/mutation";
 import { Stat, Intent } from "../../engine/mob";
@@ -232,17 +234,42 @@ export class Clothing extends Item {
   }
 }
 
-// ---- id cards ----
-export class IdCard extends Item {
+// ---- cards (game/objects/items/cards_ids.dm) ----
+/** /obj/item/card */
+export class Card extends Item {
+  override type = "/obj/item/card";
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} begins to swipe ${pTheir(user)} neck with ${theName(escapeHtml(this.name))}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    return SuicideDamage.Brute;
+  }
+}
+
+/** /obj/item/card/id */
+export class IdCard extends Card {
   override type = "/obj/item/card/id";
+  /** id_type_name: what a blank card is called */
+  idTypeName = "identification card";
   access: number[] = [];
+  /** registered_name: the name registered on the card */
   registeredName: string | null = null;
   assignment: string | null = null;
-  /** Bank account number for the economy */
+  /** access_txt: mapping aid */
+  accessTxt: string | null = null;
+  /** registered_account, by number */
   account: number | null = null;
+  /** uses_overlays: the assigned and job stripes over the card */
+  usesOverlays = true;
   /** Points from the ore redemption machine, spent at the mining vendor */
   miningPoints = 0;
   override slotFlags = 1 << 8;
+  /** update_icon(blank): whether the last label was for a blank card */
+  private blank = false;
+  private cachedFlatIcon: string | null = null;
+
+  override initialize() {
+    super.initialize();
+    if (world.mapload && this.accessTxt) this.access = text2access(this.accessTxt);
+  }
   getId() {
     return this;
   }
@@ -250,41 +277,156 @@ export class IdCard extends Item {
   override getAccess(): number[] {
     return this.access;
   }
-  updateLabel() {
-    this.name = `${this.registeredName ?? "Unknown"}'s ID Card${this.assignment ? ` (${this.assignment})` : ""}`;
-  }
-  /** Original: alt-click your id to pull credits out as a holochip (the "cash" ui lives in machinery/slots.ts) */
-  override altClick(user: Mob) {
-    if (!user.isHolding(this) && this.loc !== user) return false;
-    if (!this.account) return user.toChat("<span class='warning'>This card has no account.</span>"), true;
-    user.client?.openWindow({ id: `withdraw${this.id}`, kind: "textinput", title: "Withdraw", width: 280, height: 160, data: { ui: "cash", action: "withdraw", arg: "text", extra: { c: this.id }, prompt: "How many credits do you want to withdraw?", maxLength: 7 } });
-    return true;
+  /** GetJobName(): the job's HUD icon, the CentCom logo, or Unknown */
+  getJobName(): string {
+    const jobName = this.assignment ?? "";
+    if (ALL_JOB_ICONS.includes(jobName)) return jobName;
+    if (ALL_CENTCOM_JOBS.includes(jobName)) return "CentCom";
+    return "Unknown";
   }
   override attackSelf(user: Mob) {
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shows you: ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You show ${escapeHtml(this.name)}.</span>`, undefined, user);
+    if (this.adjacent(user)) user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shows you: ${this.iconHtml()} ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You show ${theName(escapeHtml(this.name))}.</span>`);
+    addFingerprint(this, user);
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (W.isType("/obj/item/holochip")) return this.insertMoney(W, user), true;
+    if (W.isType("/obj/item/stack/spacecash") || W.isType("/obj/item/coin")) return this.insertMoney(W, user, true), true;
+    return super.attackBy(W, user, params);
+  }
+  /** insert_money() */
+  insertMoney(I: Item, user: Mob, physicalCurrency = false) {
+    const cashMoney = I.getItemCreditValue();
+    if (!cashMoney) return user.toChat(`<span class='warning'>${escapeHtml(I.name)} doesn't seem to be worth anything!</span>`);
+    const acc = getAccount(this.account);
+    if (!acc) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} doesn't have a linked account to deposit ${escapeHtml(I.name)} into!</span>`);
+    acc.adjustMoney(cashMoney);
+    if (physicalCurrency) user.toChat(`<span class='notice'>You stuff ${escapeHtml(I.name)} into ${escapeHtml(this.name)}. It disappears in a small puff of bluespace smoke, adding ${cashMoney} credits to the linked account.</span>`);
+    else user.toChat(`<span class='notice'>You insert ${escapeHtml(I.name)} into ${escapeHtml(this.name)}, adding ${cashMoney} credits to the linked account.</span>`);
+    user.toChat(`<span class='notice'>The linked account now reports a balance of $${acc.balance}.</span>`);
+    I.qdel();
+  }
+  /** alt_click_can_use_id() */
+  altClickCanUseId(user: Mob): boolean {
+    return user instanceof Living && user.canUseTopic(this, true, false, true);
+  }
+  /** set_new_account(): link the card to an account by its number. True if it was */
+  async setNewAccount(user: Mob): Promise<boolean> {
+    const newBankId = (await prompts.num(user, "Account Reclamation", "Enter your account ID number.", 111111)) ?? 0;
+    if (!this.altClickCanUseId(user)) return false;
+    if (!newBankId || newBankId < 111111 || newBankId > 999999) {
+      user.toChat("<span class='warning'>The account ID number needs to be between 111111 and 999999.</span>");
+      return false;
+    }
+    if (this.account === newBankId) {
+      user.toChat("<span class='warning'>The account ID was already assigned to this card.</span>");
+      return false;
+    }
+    if (bankAccounts.has(newBankId)) {
+      this.account = newBankId;
+      user.toChat("<span class='notice'>The provided account has been linked to this ID card.</span>");
+      return true;
+    }
+    user.toChat("<span class='warning'>The account ID number provided is invalid.</span>");
+    return false;
+  }
+  /** AltClick(): link an account, or draw money from it as a holochip */
+  override altClick(user: Mob) {
+    if (!this.altClickCanUseId(user)) return true;
+    void this.withdraw(user);
+    return true;
+  }
+  private async withdraw(user: Mob) {
+    const acc = getAccount(this.account);
+    if (!acc) return void (await this.setNewAccount(user));
+    if (world.time < acc.withdrawDelay) {
+      acc.bankCardTalk(`<span class='warning'>ERROR: UNABLE TO LOGIN DUE TO SCHEDULED MAINTENANCE. MAINTENANCE IS SCHEDULED TO COMPLETE IN ${(acc.withdrawDelay - world.time) / 10} SECONDS.</span>`, true);
+      return;
+    }
+    const amountToRemove = Math.floor((await prompts.num(user, "Withdraw Funds", `How much do you want to withdraw? Current Balance: ${acc.balance}`, 5)) ?? 0);
+    if (!amountToRemove || amountToRemove < 0) return user.toChat("<span class='warning'>You're pretty sure that's not how money works.</span>");
+    if (!this.altClickCanUseId(user)) return;
+    if (acc.adjustMoney(-amountToRemove)) {
+      const holochip = world.spawn<Item & { credits: number; updateCredits(): void }>("/obj/item/holochip", user.dropLocation());
+      holochip.credits = amountToRemove;
+      holochip.updateCredits();
+      user.putInHands(holochip);
+      user.toChat(`<span class='notice'>You withdraw ${amountToRemove} credits into a holochip.</span>`);
+      return;
+    }
+    const difference = amountToRemove - acc.balance;
+    acc.bankCardTalk(`<span class='warning'>ERROR: The linked account requires ${difference} more credit${difference === 1 ? "" : "s"} to perform that withdrawal.</span>`, true);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (this.registeredName) l.push(`The card belongs to ${escapeHtml(this.registeredName)}${this.assignment ? `, ${escapeHtml(this.assignment)}` : ""}.`);
+    const acc = getAccount(this.account);
+    if (acc) {
+      l.push(`The account linked to the ID belongs to '${escapeHtml(acc.holder)}' and reports a balance of $${acc.balance}.`);
+      const D = acc.jobDepartmentAccount();
+      if (D) l.push(`The ${escapeHtml(D.holder)} reports a balance of $${D.balance}.`);
+      l.push("<span class='info'>Alt-Click the ID to pull money from the linked account in the form of holochips.</span>");
+      l.push("<span class='info'>You can insert credits into the linked account by pressing holochips, cash, or coins against the ID.</span>");
+      if (acc.holder === user.realName) l.push("<span class='boldnotice'>If you lose this ID card, you can reclaim your account by Alt-Clicking a blank ID card while holding it and entering your account ID number.</span>");
+    } else l.push("<span class='info'>There is no registered account linked to this card. Alt-Click to add one.</span>");
     return l;
+  }
+  /** update_icon(blank): the assigned stripe unless blank, and the job's */
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (!this.usesOverlays) return o;
+    const job = this.assignment ? ckey(this.getJobName()) : null;
+    if (!this.blank) o.push({ icon: this.icon, state: "assigned" });
+    if (job) o.push({ icon: this.icon, state: `id${job}` });
+    return o;
+  }
+  /** update_icon(blank) */
+  updateCardIcon(blank = false) {
+    this.blank = blank;
+    this.cachedFlatIcon = null;
+    this.updateIcon();
+    this.updateInWallet();
+  }
+  /** update_in_wallet(): the wallet showing it at the front is relabelled and redrawn */
+  private updateInWallet() {
+    const W = this.loc as (Atom & { frontId?: Item | null; updateLabel?(): void }) | null;
+    if (W?.isType("/obj/item/storage/wallet") && W.frontId === this) {
+      W.updateLabel?.();
+      W.updateIcon();
+    }
+  }
+  /** get_examine_string(): displays all overlays in chat */
+  override getExamineString(user: Mob, thats = false): string {
+    if (!this.usesOverlays) return super.getExamineString(user, thats);
+    this.cachedFlatIcon ??= `<span data-icon='${escapeHtml(this.icon ?? "")}' data-state='${escapeHtml(this.iconState ?? "")}' data-overlays='${escapeHtml(JSON.stringify(this.buildOverlays()))}'></span>`;
+    return `${this.cachedFlatIcon} ${thats ? "That's " : ""}${this.getExamineName(user)}`;
+  }
+  /** update_label(): the name from registered_name and assignment */
+  updateLabel() {
+    const blank = !this.registeredName;
+    this.name = `${blank ? this.idTypeName : `${this.registeredName}'s ID Card`}${!this.assignment ? "" : ` (${this.assignment})`}`;
+    this.updateCardIcon(blank);
   }
 }
 
-/** emag. The cryptographic sequencer. Ruins everyones day */
-export class Emag extends Item {
+/** text2access() */
+function text2access(accessText: string): number[] {
+  return accessText.split(";").map(Number).filter((n) => n);
+}
+/** get_all_job_icons(): every job with a HUD icon */
+const ALL_JOB_ICONS: readonly string[] = [...ALL_JOBS, "Prisoner"];
+
+/** /obj/item/card/emag: the cryptographic sequencer. Ruins everyones day */
+export class Emag extends Card {
   override type = "/obj/item/card/emag";
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity) return;
-    if (target.emagAct(user)) log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
+  /** prox_check: whether it has to be next to what it emags */
+  proxCheck = true;
+  /** attack(): it never hits anyone */
+  override attack(_target: Mob, _user: Mob): unknown {
+    return undefined;
   }
-  override preAttack(target: Atom, user: Mob) {
-    // Emags don't whack things, they go straight to emagging. Stops you hitting the door with it
-    if (target instanceof Living) return false;
-    if (user.adjacent(target) && target.emagAct(user)) {
-      log(LogCategory.Game, `${user.ckey} emagged ${target.name} (${target.type}) at ${target.x},${target.y}`);
-      return true;
-    }
-    return false;
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    if (!proximity && this.proxCheck) return;
+    logCombat(user, target, "attempted to emag");
+    target.emagAct(user);
   }
 }
 
@@ -1305,6 +1447,7 @@ registerType("/obj/item", Item);
 registerType("/obj/item/clothing", Clothing);
 registerType("/obj/item/clothing/gloves", Gloves);
 registerType("/obj/item/clothing/shoes", Shoes);
+registerType("/obj/item/card", Card);
 registerType("/obj/item/card/id", IdCard);
 registerType("/obj/item/card/emag", Emag);
 registerType("/obj/item/stack", Stack);

@@ -13,6 +13,8 @@ import { Hardsuit } from "../items/clothing_toggles";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { doSparks } from "../effects/effects";
+import { Clothing } from "../items/items";
+import { livingSay } from "../speech";
 
 const e = escapeHtml;
 const stepToward = (a: Movable, to: Atom) => {
@@ -119,9 +121,9 @@ export class ShieldedHardsuit extends Hardsuit {
   }
   /** hit_reaction(): each charge turns one attack aside in a shower of sparks, and recharging waits for a quiet spell */
   override hitReaction(owner: Mob, _hitby: Atom, text: string): boolean {
-    this.rechargeAt = Date.now() + this.rechargeDelay * 100;
+    this.rechargeAt = world.time + this.rechargeDelay;
     if (this.currentCharges <= 0) return false;
-    doSparks(2, owner);
+    doSparks(2, true, owner);
     owner.visibleMessage(`<span class='danger'>${e(owner.name)}'s shields deflect ${text} in a shower of sparks!</span>`);
     this.currentCharges--;
     if (this.rechargeRate && !this.charging) this.startRecharging();
@@ -136,7 +138,7 @@ export class ShieldedHardsuit extends Hardsuit {
     this.charging = true;
     const tick = () => {
       if (this.destroyed) return;
-      if (Date.now() > this.rechargeAt && this.currentCharges < this.maxCharges) {
+      if (world.time > this.rechargeAt && this.currentCharges < this.maxCharges) {
         this.currentCharges = Math.min(this.maxCharges, this.currentCharges + this.rechargeRate);
         this.playSound("sound/magic/charge.ogg", 50, true);
         this.shieldState = this.shieldOn;
@@ -181,3 +183,47 @@ registerType("/obj/item/twohanded/singularityhammer", SingularityHammer);
 registerType("/obj/item/clothing/suit/space/hardsuit/shielded", ShieldedHardsuit);
 registerType("/obj/item/clothing/suit/space/hardsuit/shielded/wizard", BattlemageArmour);
 registerType("/obj/item/wizard_armour_charge", BattlemageCharge);
+/** The papier-mache robe calls up a stick minion from its action button or verb, then needs three seconds to recharge */
+export class PaperRobe extends Clothing {
+  override type = "/obj/item/clothing/suit/wizrobe/paper";
+  robeCharge = true;
+  private actionId() {
+    return `stickmen_${this.id}`;
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "in_backpack" && slot !== "legcuffed") user.addAction({ id: this.actionId(), name: "Summon Stick Minions", icon: "icons/mob/actions/actions_minor_antag", state: "art_summon", use: (m) => this.stickmen(m) });
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    user.removeAction(this.actionId());
+  }
+  override contextVerbs(user: Mob) {
+    const v = super.contextVerbs(user);
+    if (user.holds(this)) v.push({ name: "stickmen", label: "Summon Stick Minions" });
+    return v;
+  }
+  override runContextVerb(user: Mob, name: string) {
+    if (name === "stickmen" && user.holds(this)) return this.stickmen(user);
+    return super.runContextVerb(user, name);
+  }
+  /** stickmen() */
+  stickmen(usr: Mob) {
+    if (!(usr instanceof Living)) return;
+    if (!this.robeCharge) {
+      usr.toChat(`<span class='warning'>The robe's internal magic supply is still recharging!</span>`);
+      return;
+    }
+    livingSay(usr, "Rise, my creation! Off your page into this realm!", { forced: "stickman summoning" });
+    this.getTurf()?.playSound("sound/magic/summon_magic.ogg", 50, true, 1);
+    const M = world.spawn<Living>("/mob/living/simple_animal/hostile/stickman", usr.getTurf());
+    // The minion shares the summoner's faction list itself
+    M.faction = usr.faction;
+    this.robeCharge = false;
+    this.addTimer(() => {
+      this.robeCharge = true;
+      usr.toChat(`<span class='notice'>The robe hums, its internal magic supply restored.</span>`);
+    }, 30);
+  }
+}
+registerType("/obj/item/clothing/suit/wizrobe/paper", PaperRobe);

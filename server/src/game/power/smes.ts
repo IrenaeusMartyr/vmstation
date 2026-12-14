@@ -183,7 +183,7 @@ export class Smes extends PowerMachine implements UIHost {
     // The connecting node cable, if there is one; an unlucky builder gets a shock
     const N = getCableNode(T);
     if (prob(50) && electrocuteMob(user, N, N ?? this, 1, true)) {
-      doSparks(5, this);
+      doSparks(5, true, this);
       return true;
     }
     if (!this.terminal) {

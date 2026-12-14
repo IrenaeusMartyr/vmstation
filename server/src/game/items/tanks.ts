@@ -1,6 +1,7 @@
 // Tanks, from game/objects/items/tanks (tanks.dm, tank_types.dm, jetpack.dm) and the single tank bomb from
 // modules/assembly/bomb.dm: the gas each kind is filled with, the release pressure window, internals, leaking,
 // rupturing and fragmenting under pressure, the jetpacks, and a tank turned into a bomb by an igniter assembly
+import { IonTrail } from "../effects/trail_follow";
 import { Item, SuicideDamage } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { ALL_DIRS } from "@vmstation/shared";
@@ -544,6 +545,12 @@ export const jetpackUsers = new Map<Mob, Jetpack>();
 /** /obj/item/tank/jetpack */
 export class Jetpack extends Tank {
   override type = "/obj/item/tank/jetpack";
+  ionTrail: IonTrail | null = null;
+  override initialize() {
+    super.initialize();
+    this.ionTrail = new IonTrail();
+    this.ionTrail.setUp(this);
+  }
   /** suicide_act(): breathing straight from the jetpack, whatever's in it */
   override async suicideAct(user: Mob): Promise<SuicideDamage> {
     // Anything else gets the tank's, but not its result
@@ -591,7 +598,7 @@ export class Jetpack extends Tank {
   turnOn(user: Mob) {
     this.on = true;
     this.iconState = `${String(initial(this.type, "iconState"))}-on`;
-    world.events.emit("ionTrail", this, true);
+    this.ionTrail?.start();
     jetpackUsers.set(user, this);
     if (this.fullSpeed && user instanceof Living) user.addMovespeedModifier("jetpack", -0.25);
   }
@@ -600,7 +607,7 @@ export class Jetpack extends Tank {
     this.on = false;
     this.stabilizers = false;
     this.iconState = String(initial(this.type, "iconState"));
-    world.events.emit("ionTrail", this, false);
+    this.ionTrail?.stop();
     if (user) {
       if (jetpackUsers.get(user) === this) jetpackUsers.delete(user);
       if (user instanceof Living) user.removeMovespeedModifier("jetpack");

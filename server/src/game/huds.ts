@@ -91,7 +91,7 @@ function ownHudsOf(viewer: Mob): HudType[] {
   // The Odysseus's pilot sees the medical HUD
   if (viewer.loc?.isType("/obj/mecha/medical/odysseus") && (viewer.loc as Atom & { occupant?: Mob }).occupant === viewer) out.push(HudType.Medical);
   const g = viewer.slots.glasses;
-  const t = g ? initial<number>(g.type, "hudType") : undefined;
+  const t = g ? ((g as { hudType?: number | null }).hudType ?? undefined) : undefined;
   if (t !== undefined && KNOWN_HUDS.includes(t)) out.push(t);
   // HUD implants
   for (const o of viewer.contents) {

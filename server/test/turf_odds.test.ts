@@ -26,7 +26,7 @@ test("special floors", async () => {
   wired.attackBy(metal, h);
   const tile: any = spots[0].contents.find((c: any) => c.isType("/obj/item/stack/tile/light"));
   assert.ok(tile, "light tile");
-  tile.lightState = 1;
+  tile.state = 1;
   const plating: any = spots[1].changeTurf("/turf/open/floor/plating");
   plating.attackBy(tile, h);
   const lf: any = world.turfAt(spots[1].x, spots[1].y, spots[1].z);

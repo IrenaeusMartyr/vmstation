@@ -148,3 +148,8 @@ export function setupMapTransitions() {
     }
   }
 }
+
+/** The z values of every crosslinked level (each /datum/space_level with linkage CROSSLINKED in SSmapping.z_list) */
+export function crosslinkedLevels(): number[] {
+  return world.levels.filter((l) => LEVEL_LINKAGE[l.trait] === Linkage.Crosslinked).map((l) => l.z);
+}

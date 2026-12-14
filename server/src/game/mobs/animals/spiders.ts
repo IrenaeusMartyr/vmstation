@@ -2,6 +2,7 @@
 // game/objects/effects/spiders.dm: poisonous bites, nurses that spin webs, cocoon the fallen (feeding on them),
 // and lay egg clusters that hatch spiderlings that grow into more spiders. Webs snag anyone who isn't a spider.
 // Player spiders get the original actions, and ghosts can take over spiders hatched from a player's eggs
+import type { ArmorType } from "../../../engine/obj";
 import { stationName } from "../../station_name";
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
@@ -261,6 +262,14 @@ export class Tarantula extends GiantSpider {
 // ---- the structures ----
 export class SpiderStructure extends Structure {
   override type = "/obj/structure/spider";
+  /** run_obj_armor(): webs burn easily and shrug off blows */
+  override runObjArmor(amount: number, damageType: "brute" | "burn", flag: ArmorType | null, attackDir = 0, armourPenetration = 0): number {
+    if (flag === "melee") {
+      if (damageType === "burn") amount *= 2;
+      else if (damageType === "brute") amount *= 0.25;
+    }
+    return super.runObjArmor(amount, damageType, flag, attackDir, armourPenetration);
+  }
 }
 
 /** Sticky webs: spiders (and whoever they're dragging) pass, everyone else gets stuck half the time */

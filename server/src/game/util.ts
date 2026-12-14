@@ -295,3 +295,8 @@ export function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, 
   usedKeys.set(inputKey, 1);
   return inputKey;
 }
+
+/** ckey(): lower case, keeping only letters, digits and @ */
+export function ckey(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9@]/g, "");
+}

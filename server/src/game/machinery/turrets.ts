@@ -311,7 +311,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
   override takeDamage(amount: number, type: "brute" | "burn" = "brute", flag: Parameters<Machinery["takeDamage"]>[2] = "melee", sound = true) {
     const dealt = super.takeDamage(amount, type, flag, sound);
     if (dealt && this.objIntegrity > 0) {
-      if (prob(30)) doSparks(5, this);
+      if (prob(30)) doSparks(5, false, this);
       if (this.on && !this.attacked && !this.emagged) {
         this.attacked = true;
         this.addTimer(() => (this.attacked = false), 60);
@@ -324,7 +324,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     this.stat |= BROKEN;
     this.powerChange();
     this.invisibility = 0;
-    doSparks(5, this);
+    doSparks(5, false, this);
     this.cover?.qdel();
     this.cover = null;
   }

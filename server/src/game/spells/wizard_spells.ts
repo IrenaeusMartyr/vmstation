@@ -6,7 +6,7 @@ import { world } from "../../engine/world";
 import { teleportLocs } from "../../engine/area";
 import { escapeHtml as e, NOJAUNT_1, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { Movable, type ThrownThing } from "../../engine/movable";
+import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import { Mob, Stat, NODROP } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
@@ -158,17 +158,17 @@ export class ProjectileSpell extends TargetedSpell {
 
   /** fire_projectile() */
   fireProjectile(target: Atom, user: Mob) {
-    const from = user.getTurf();
-    if (!from) return;
     const P = world.spawn<SpellProjectile>(this.projType, null);
     if (this.updateProjectile) {
       // Mostly for admin-edited spells
       P.icon = this.projIcon;
       P.iconState = this.projIconState;
       P.name = this.projName;
+      if (this.projInsubstantial) P.movementType |= MovementType.Unstoppable;
       if (this.projHoming) {
+        P.homing = true;
+        // Perfect tracking
         P.homingTurnSpeed = 360;
-        P.setHomingTarget(target);
       }
       if (this.projLingering) P.linger = true;
       P.triggerRange = this.projTriggerRange;
@@ -180,7 +180,9 @@ export class ProjectileSpell extends TargetedSpell {
       P.trailIcon = this.projTrailIcon;
       P.trailIconState = this.projTrailIconState;
     }
-    P.fire(from, target, user);
+    P.preparePixelProjectile(target, user);
+    if (P.homing) P.setHomingTarget(target);
+    P.fire();
   }
   override cast(targets: Atom[], user: Mob | null) {
     if (!user) return;
@@ -297,20 +299,18 @@ export class AimedSpell extends Spell {
   /** fire_projectile() */
   fireProjectile(user: Living, target: Atom) {
     this.currentAmount--;
-    const from = user.getTurf();
-    if (!from) return true;
     for (let i = 1; i <= this.projectilesPerFire; i++) {
-      const P = world.spawn<Projectile>(this.projectileType, null);
+      const P = world.spawn<Projectile>(this.projectileType, user.loc);
       P.firer = user;
-      for (const [V, val] of Object.entries(this.projectileVarOverrides)) if ((P as unknown as Record<string, unknown>)[V] !== undefined) (P as unknown as Record<string, unknown>)[V] = val;
+      P.preparePixelProjectile(target, user);
+      // if(P.vars[V]): only the vars it has set
+      for (const [V, val] of Object.entries(this.projectileVarOverrides)) if ((P as unknown as Record<string, unknown>)[V]) (P as unknown as Record<string, unknown>)[V] = val;
       this.readyProjectile(P, target, user, i);
-      P.fire(from, target, user);
-      this.afterFire(P, i);
+      P.fire();
     }
     return true;
   }
   readyProjectile(_P: Projectile, _target: Atom, _user: Mob, _iteration: number) {}
-  afterFire(_P: Projectile, _iteration: number) {}
 }
 
 export class LightningBoltSpell extends AimedSpell {
@@ -391,6 +391,8 @@ export class SpellCards extends AimedSpell {
     const A = this.currentTarget;
     if (A && !A.destroyed && Math.max(Math.abs(A.x - user.x), Math.abs(A.y - user.y)) < 7) {
       P.homingTurnSpeed = this.projectileTurnrate;
+      P.homingInaccuracyMin = this.projectilePixelHomingSpread;
+      P.homingInaccuracyMax = this.projectilePixelHomingSpread;
       P.setHomingTarget(A);
     }
     // A spread of starting angles
@@ -401,11 +403,7 @@ export class SpellCards extends AimedSpell {
     const currentAngle = iteration * oneFireAngle * randSpr - this.projectileInitialSpreadAmount / 2;
     P.pixelX = rand(-this.projectileLocationSpreadAmount, this.projectileLocationSpreadAmount);
     P.pixelY = rand(-this.projectileLocationSpreadAmount, this.projectileLocationSpreadAmount);
-    (P as Projectile & { angleOffset?: number }).angleOffset = currentAngle;
-  }
-  override afterFire(P: Projectile) {
-    const offset = (P as Projectile & { angleOffset?: number }).angleOffset ?? 0;
-    if (offset) P.setAngle(P.angle + offset);
+    P.preparePixelProjectile(target, user, null, currentAngle);
   }
 }
 
@@ -1476,7 +1474,7 @@ export class DisintegrateTouch extends TouchAttack {
     if (!proximity || target === user || !(target instanceof Mob) || !(user instanceof Carbon) || user.incapacitated()) return;
     if (!user.canSpeak()) return void user.toChat("<span class='warning'>You can't get the words out!</span>");
     const M = target;
-    doSparks(4, M);
+    doSparks(4, false, M);
     for (const L of world.mobsInView(this, 7)) if (L !== user && L instanceof Living) L.flashAct(1, false, false);
     const A = antiMagicCheck(M);
     if (A) {

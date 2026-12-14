@@ -156,7 +156,7 @@ export class GoliathTentacle extends TempVisual {
       return;
     }
     if (this.spawner?.destroyed) this.spawner = null;
-    if (this.loc instanceof Mineral) this.loc.gets_drilled(null);
+    if (this.loc instanceof Mineral) this.loc.getsDrilled(null);
     // Its own schedule instead of the usual fade
     deltimer(this.timerid);
     this.timerid = this.addTimer(() => this.tripanim(), 7, TimerFlag.Stoppable);

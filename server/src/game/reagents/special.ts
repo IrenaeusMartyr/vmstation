@@ -120,7 +120,7 @@ export function reagentsExplosion(amount: number, loca: Atom, flashFact = 0, mes
   if (!location) return;
   if (message) location.visibleMessage("<span class='danger'>The solution violently explodes!</span>", "<span class='italics'>You hear an explosion!</span>");
   if (amount < 1) {
-    doSparks(2, location);
+    doSparks(2, true, location);
     for (const L of world.mobsInView(location, 1)) {
       if (!(L instanceof Living) || !prob(50 * amount)) continue;
       L.toChat("<span class='danger'>The explosion knocks you down.</span>");
@@ -267,7 +267,7 @@ on("ldm_vortex", (holder, createdVolume) => {
 function flashPowder(holder: Reagents, range: number) {
   const location = turfOf(holder);
   if (!location) return;
-  doSparks(2, location);
+  doSparks(2, true, location);
   if (holder.owner) flashLightingFx(holder.owner, range + 2);
   for (const C of hearers(range, location)) {
     if (!(C instanceof Carbon) || !C.flashAct()) continue;

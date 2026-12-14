@@ -386,7 +386,7 @@ export class Floorbot extends Bot {
     if (this.specialtiles && this.tiletype) this.emptyTiles();
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
     world.spawn("/obj/item/stack/tile/plasteel", Tsec, { amount: 1 });
-    doSparks(3, this);
+    doSparks(3, true, this);
     super.explode();
   }
 

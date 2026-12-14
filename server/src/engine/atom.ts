@@ -136,7 +136,7 @@ export class Atom extends Datum {
   set alpha(v: number) { if (v !== this._alpha) { this._alpha = v; this.changed(); } }
 
   /** atom_colours: a colour at each priority; the most important one shows */
-  private atomColours: (string | null)[] | null = null;
+  protected atomColours: (string | null)[] | null = null;
   /** add_atom_colour() */
   addAtomColour(colour: string, priority: ColourPriority) {
     (this.atomColours ??= [null, null, null, null])[priority] = colour;
@@ -279,6 +279,14 @@ export class Atom extends Datum {
   get x() { return this.getTurf()?.x ?? 0; }
   get y() { return this.getTurf()?.y ?? 0; }
   get z() { return this.getTurf()?.z ?? 0; }
+
+  /** HandleTurfChange(): the turf we're on was ChangeTurfed; by default our contents hear about it */
+  handleTurfChange(T: Turf) {
+    for (const A of [...this.contents]) A.handleTurfChange(T);
+  }
+
+  /** HasProximity(): something crossed one of the proximity monitor checkers we receive for */
+  hasProximity(_AM: Movable) {}
 
   /** is `thing` somewhere inside us, however deep */
   holds(thing: Atom): boolean {

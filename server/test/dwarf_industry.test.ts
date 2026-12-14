@@ -147,7 +147,7 @@ test("the dwarf fortress and its industry", async () => {
   assert.equal(EXTRA_MINERALS.get("/turf/closed/mineral/random/volcanic")!["/turf/closed/mineral/clay"], 15);
   const rock = world.changeTurf(at(-2), "/turf/closed/mineral/adamantine") as any;
   assert.equal(rock.scanIcon, "icons/vm/dwarf/effects/ore_visuals.dmi");
-  rock.gets_drilled(dwarf);
+  rock.getsDrilled(dwarf);
   await new Promise((r) => setTimeout(r, 5));
   assert.ok(at(-2).contents.some((c: any) => c.isType("/obj/item/stack/ore/adamantine")), "adamantine ore");
   assert.ok(at(-2).contents.some((c: any) => c.isType("/obj/effect/rend/hfs")), "and an ancient evil");

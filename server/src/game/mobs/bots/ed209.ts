@@ -407,7 +407,7 @@ export class ED209 extends Bot {
         if (this.lasercolor === "r") world.spawn("/obj/item/clothing/suit/redtag", Tsec);
       }
     }
-    doSparks(3, this);
+    doSparks(3, true, this);
     world.spawn("/obj/effect/decal/cleanable/oil", this.loc);
     super.explode();
   }

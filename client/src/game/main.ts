@@ -14,6 +14,7 @@ import { stat } from "./stat";
 import { lobby } from "./lobby";
 import { windows, registerWindow } from "./windows";
 import { sound } from "./sound";
+import { iconDataUrl } from "./icons";
 import { input } from "./input";
 import "./kinds";
 import "./admin_kinds";
@@ -200,6 +201,16 @@ net.on(S2C.inputSet, (d: { text: string }) => chat.setInputText(d.text ?? ""));
 // window_flash(): the tab's title blinks until the player looks at it
 net.on(S2C.windowFlash, () => {
   if (document.hidden) flashTab("(!)");
+});
+// client.mouse_pointer_icon: the icon's "all" state over the map, or the default pointer
+net.on(S2C.mousePointer, (d: { icon: string | null }) => {
+  if (!d.icon) {
+    mapPane.style.cursor = "";
+    return;
+  }
+  void iconDataUrl(d.icon, "all").then((url) => {
+    if (url) mapPane.style.cursor = `url(${url}) 16 16, auto`;
+  });
 });
 net.on(S2C.parallaxPref, (d: { layers: number }) => scene?.setParallaxLayers(d.layers));
 net.on(S2C.frame, (f: FramePacket) => {

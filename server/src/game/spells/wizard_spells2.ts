@@ -604,6 +604,8 @@ export class SpacetimeDistortion extends Spell {
       if (!T0 || !T1) continue;
       const STD0 = world.spawn<SpacetimeDist>("/obj/effect/cross_action/spacetime_dist", T0);
       const STD1 = world.spawn<SpacetimeDist>("/obj/effect/cross_action/spacetime_dist", T1);
+      for (const o of T1.getTurf()!.photograph()) STD0.addOverlay(o);
+      for (const o of T0.getTurf()!.photograph()) STD1.addOverlay(o);
       STD0.linkedDist = STD1;
       STD1.linkedDist = STD0;
       STD1.lightRange = 4;

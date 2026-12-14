@@ -301,7 +301,7 @@ export class SupplyPod extends Closet {
     if (this.leavingSound) holder.getTurf()?.playSound(this.leavingSound, this.soundVolume, false);
     if (this.reversing) this.close(holder);
     else if (this.bluespace) {
-      if (!this.effectQuiet && this.style !== PodStyle.Invisible && this.style !== PodStyle.Seethrough) doSparks(5, holder);
+      if (!this.effectQuiet && this.style !== PodStyle.Invisible && this.style !== PodStyle.Seethrough) doSparks(5, true, holder);
       this.qdel();
       if (holder !== this) holder.qdel();
     }

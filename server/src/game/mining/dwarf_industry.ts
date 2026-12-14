@@ -548,7 +548,8 @@ export class ReusableProjectile extends Projectile {
   override type = "/obj/item/projectile/bullet/reusable";
   ammoType: unknown = null;
   dropped = false;
-  dropAmmo() {
+  /** handle_drop() */
+  handleDrop() {
     const path = typeof this.ammoType === "string" ? this.ammoType : (this.ammoType as { $type?: string } | null)?.$type;
     if (this.dropped || !path || !typeExists(path)) return;
     this.dropped = true;
@@ -557,12 +558,12 @@ export class ReusableProjectile extends Projectile {
   }
   override onHit(target: Atom, blocked = 0): BulletAct | false {
     const r = super.onHit(target, blocked);
-    this.dropAmmo();
+    this.handleDrop();
     return r;
   }
   override onRange() {
+    this.handleDrop();
     super.onRange();
-    this.dropAmmo();
   }
 }
 registerType("/obj/item/projectile/bullet/reusable", ReusableProjectile);
@@ -753,7 +754,7 @@ const BASALT = { $type: "/turf/open/floor/plating/asteroid/basalt/lava_land_surf
 const ORE_VISUALS = `${DWARF_ICONS}/effects/ore_visuals.dmi`;
 defineType("/turf/closed/mineral/adamantine", "/turf/closed/mineral", {
   mineralType: { $type: "/obj/item/stack/ore/adamantine" },
-  mineAmount: 1,
+  mineralAmt: 1,
   scanState: "rock_adamantine",
   scanIcon: ORE_VISUALS,
   environmentType: "basalt",
@@ -764,7 +765,7 @@ defineType("/turf/closed/mineral/adamantine", "/turf/closed/mineral", {
 });
 defineType("/turf/closed/mineral/clay", "/turf/closed/mineral", {
   mineralType: { $type: "/obj/item/stack/sheet/mineral/clay" },
-  mineAmount: 3,
+  mineralAmt: 3,
   scanState: "rock_clay",
   scanIcon: ORE_VISUALS,
   environmentType: "basalt",

@@ -751,7 +751,7 @@ export class Vending extends Machinery implements UIHost {
   shock(user: Mob, prb: number) {
     if (this.stat & (BROKEN | NOPOWER)) return false;
     if (!prob(prb)) return false;
-    doSparks(5, this);
+    doSparks(5, true, this);
     return !!electrocuteMob(user, this.getTurf()?.area ?? null, this, 0.7, true);
   }
 

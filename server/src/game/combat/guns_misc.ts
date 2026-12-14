@@ -367,7 +367,8 @@ export class BlastCannon extends Gun {
     const from = this.getTurf();
     if (from) {
       BW.preparePixelProjectile(target, from);
-      BW.fire(from, target, user);
+      BW.firer = user;
+      BW.fire();
     }
   }
 }

@@ -7,17 +7,18 @@ import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
 
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import { MovementType, PASSMOB, type Movable, type ThrownThing } from "../../engine/movable";
+import { MovementType, PASSMOB, Movable, type ThrownThing } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { resolvedVars, typeExists, initial, pathOf } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
+import { Point, PointVector, angleBetweenPoints, atan2Byond, modulus, generateTracerBetweenPoints } from "./projectile_points";
 import { Living, type DamageKind } from "../mobs/living";
 import { combatHooks } from "../mobs/simple";
 import { Carbon, Human } from "../mobs/human";
-import { log, LogCategory } from "../../log";
-import { prob, rand, pick, pTheir, pThem, pThey, pTheyre, pS, displayTimeText, aAn, shakeCamera, theName, capitalize } from "../util";
+import { log, LogCategory, logCombat, warn } from "../../log";
+import { prob, rand, pick, getAngle, pTheir, pThem, pThey, pTheyre, pS, displayTimeText, aAn, shakeCamera, theName, capitalize } from "../util";
 import type { Organ } from "../medical/organs";
 import { getBodypart, ranZone, parseZone } from "../mobs/bodyparts";
 import { rangedTarget } from "../effects/edge";
@@ -96,21 +97,61 @@ export class Projectile extends Obj {
   /** p_x/p_y: where in the clicked tile it was aimed, 16 for the centre */
   pX = 16;
   pY = 16;
-  firer: Mob | null = null;
+  firer: Movable | null = null;
   /** ignore_source_check: it can hit whoever fired it (it came back through a portal) */
   ignoreSourceCheck = false;
-  /** Step direction (unit vector, can be diagonal-ish) */
-  vx = 0;
-  vy = 0;
-  fx = 0;
-  fy = 0;
+  /** yo/xo: tiles to the target when it was aimed, for resolving an angle when none was given */
+  yo: number | null = null;
+  xo: number | null = null;
   defZone = "chest";
-  /** Frozen in a timestop */
+  /** fired: has it been fired yet */
+  fired = false;
+  /** paused: suspended midair (a timestop) */
   paused = false;
-  /** Tiles of movement owed, at one per `speed` deciseconds */
-  stepBudget = 1;
-  /** How many tiles travelled */
-  travelled = 0;
+  lastProjectileMove = 0;
+  lastProcess = 0;
+  timeOffset = 0;
+  trajectory: PointVector | null = null;
+  /** trajectory_ignore_forcemove: instructs forceMove to NOT reset our trajectory to the new location */
+  trajectoryIgnoreForcemove = false;
+  /** Angle: the BYOND angle it flies at, north 0 and clockwise */
+  angle = 0;
+  /** original_angle: the angle at firing */
+  originalAngle = 0;
+  /** nondirectional_sprite: its sprite isn't rotated by the firing angle */
+  nondirectionalSprite = false;
+  /** spread: degrees of projectile spread */
+  spread = 0;
+  /** beam_segments: start point to end point, for generating the hitscan effects */
+  beamSegments = new Map<Point, Point | null>();
+  beamIndex: Point | null = null;
+  /** hitscan_last: the last turf touched during hitscanning */
+  hitscanLast: Turf | null = null;
+  tracerType: unknown = null;
+  muzzleType: unknown = null;
+  impactType: unknown = null;
+  // Fancy hitscan lighting effects!
+  hitscanLightIntensity = 1.5;
+  hitscanLightRange = 0.75;
+  hitscanLightColorOverride: string | null = null;
+  muzzleFlashIntensity = 3;
+  muzzleFlashRange = 1.5;
+  muzzleFlashColorOverride: string | null = null;
+  impactLightIntensity = 3;
+  impactLightRange = 2;
+  impactLightColorOverride: string | null = null;
+  // Homing
+  homing = false;
+  homingTarget: Atom | null = null;
+  /** Angle per tick */
+  homingTurnSpeed = 10;
+  /** in pixels for these. offsets are set once when setting target */
+  homingInaccuracyMin = 0;
+  homingInaccuracyMax = 0;
+  homingOffsetX = 0;
+  homingOffsetY = 0;
+  /** log_override: is this type spammed enough to not log? (KAs) */
+  logOverride = false;
   original: Atom | null = null;
   /** The turf it was fired from */
   starting: Turf | null = null;
@@ -143,58 +184,298 @@ export class Projectile extends Obj {
   /** on_ricochet() */
   onRicochet(_A: Atom) {}
 
-  /** Point the projectile at a BYOND angle (0 = north, clockwise) */
-  setAngle(deg: number) {
-    const r = (deg * Math.PI) / 180;
-    this.vx = Math.sin(r);
-    this.vy = Math.cos(r);
-    this.turn = Math.round(deg);
-  }
-  get angle() {
-    return ((Math.atan2(this.vx, this.vy) * 180) / Math.PI + 360) % 360;
-  }
-
-  /** preparePixelProjectile() without mouse params: from the source's turf, aimed at the target's */
-  preparePixelProjectile(target: Atom, source: Atom, spread = 0) {
-    const curloc = source.getTurf();
-    const targloc = target.getTurf();
-    if (!curloc) return;
-    this.forceMove(curloc);
-    this.fx = curloc.x;
-    this.fy = curloc.y;
-    this.starting = curloc;
-    this.original = target;
-    if (!targloc) {
+  /** fire(): off along an angle (or the one prepared), or straight into a target on our own turf */
+  fire(angle: number | null = null, directTarget: Atom | null = null) {
+    if (this.firedFrom) world.events.emit("projectileBeforeFire", this.firedFrom, this, this.original);
+    // If no angle needs to resolve it from xo/yo!
+    if (!this.logOverride && this.firer && this.original) logCombat(this.firer, this.original, "fired at", this, `from ${this.getTurf()?.area?.name ?? ""}`);
+    if (directTarget) {
+      if (this.prehit(directTarget)) {
+        directTarget.bulletAct(this, this.defZone);
+        this.qdel();
+        return;
+      }
+    }
+    if (angle !== null) this.setAngle(angle);
+    if (this.spread) this.setAngle(this.angle + (Math.random() - 0.5) * this.spread);
+    const starting = this.getTurf();
+    if (!starting) {
       this.qdel();
       return;
     }
-    this.setAngle((Math.atan2(targloc.x - curloc.x, targloc.y - curloc.y) * 180) / Math.PI + spread);
+    this.originalAngle = this.angle;
+    if (!this.nondirectionalSprite) this.turn = this.angle;
+    this.trajectoryIgnoreForcemove = true;
+    this.forceMove(starting);
+    this.trajectoryIgnoreForcemove = false;
+    this.trajectory = new PointVector(starting.x, starting.y, starting.z, this.pixelX, this.pixelY, this.angle, SSprojectiles.globalPixelSpeed);
+    this.lastProjectileMove = world.time;
+    this.fired = true;
+    if (this.hitscan) this.processHitscan();
+    if (this.destroyed) return;
+    SSprojectiles.processing.add(this);
+    // move it now!
+    this.pixelMove(1, false);
   }
 
-  /** fire(): off from a turf at the target, `angleOffset` degrees clockwise off the line to it (preparePixelProjectile's spread) */
-  fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
-    const t = target.getTurf();
-    if (!t) return;
-    this.starting = from;
-    this.firer = firer;
-    this.original = target;
-    this.defZone = firer?.zoneSelected ?? "chest";
-    let dx = t.x - from.x;
-    let dy = t.y - from.y;
-    if (angleOffset) {
-      const a = Math.atan2(dx, dy) + (angleOffset * Math.PI) / 180;
-      const r = Math.hypot(dx, dy);
-      dx = Math.sin(a) * r;
-      dy = Math.cos(a) * r;
+  /** setAngle(): wrapper for overrides */
+  setAngle(newAngle: number) {
+    this.angle = newAngle;
+    if (!this.nondirectionalSprite) this.turn = this.angle;
+    this.trajectory?.setAngle(newAngle);
+    return true;
+  }
+
+  /** forceMove(): a jump to another turf starts the trajectory over from there (and a new hitscan segment) */
+  override forceMove(target: Atom | null): boolean {
+    if (!target || !this.loc || !this.z) return super.forceMove(target);
+    const r = super.forceMove(target);
+    if (this.trajectory && !this.trajectoryIgnoreForcemove && target.isTurf()) {
+      if (this.hitscan) this.finalizeHitscanAndGenerateTracers(false);
+      this.trajectory.initializeLocation(target.x, target.y, target.z, 0, 0);
+      if (this.hitscan) this.recordHitscanStart(Point.of(this));
     }
-    const len = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
-    this.vx = dx / len;
-    this.vy = dy / len;
-    this.fx = from.x;
-    this.fy = from.y;
-    this.turn = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
-    this.forceMove(from);
-    SSprojectiles.flying.add(this);
+    return r;
+  }
+
+  /** set_pixel_speed() */
+  setPixelSpeed(newSpeed: number) {
+    if (!this.trajectory) return false;
+    this.trajectory.setSpeed(newSpeed);
+    return true;
+  }
+
+  /** process(): as many pixel moves as the time since the last one owes, at one per `speed` deciseconds */
+  process(): boolean {
+    this.lastProcess = world.time;
+    if (!this.loc || !this.fired || !this.trajectory) {
+      this.fired = false;
+      return false;
+    }
+    if (this.paused || !this.loc.isTurf()) {
+      // Compensates for pausing, so it doesn't become a hitscan projectile when unpaused from charged up ticks
+      this.lastProjectileMove += world.time - this.lastProcess;
+      return true;
+    }
+    const elapsedTimeDeciseconds = world.time - this.lastProjectileMove + this.timeOffset;
+    this.timeOffset = 0;
+    // Would be better if a 0 speed made hitscan but everyone hates those so I can't make it a universal system :<
+    let requiredMoves = this.speed > 0 ? Math.floor(elapsedTimeDeciseconds / this.speed) : MOVES_HITSCAN;
+    if (requiredMoves === MOVES_HITSCAN) requiredMoves = SSprojectiles.globalMaxTickMoves;
+    else {
+      if (requiredMoves > SSprojectiles.globalMaxTickMoves) {
+        const overrun = requiredMoves - SSprojectiles.globalMaxTickMoves;
+        requiredMoves = SSprojectiles.globalMaxTickMoves;
+        this.timeOffset += overrun * this.speed;
+      }
+      this.timeOffset += modulus(elapsedTimeDeciseconds, this.speed);
+    }
+    for (let i = 0; i < requiredMoves; i++) this.pixelMove(1, false);
+    return true;
+  }
+
+  /** record_hitscan_start() */
+  recordHitscanStart(pcache: Point | null) {
+    if (!pcache) return;
+    this.beamSegments = new Map();
+    this.beamIndex = pcache;
+    // record start
+    this.beamSegments.set(pcache, null);
+  }
+
+  /** process_hitscan(): the whole flight at once, a pixel move at a time; stoplag() while paused, the rest of fire()
+   *  carrying on meanwhile */
+  processHitscan() {
+    let safety = this.range * 3;
+    this.recordHitscanStart(PointVector.fromAtom(this, this.angle, MUZZLE_EFFECT_PIXEL_INCREMENT, 1));
+    const run = () => {
+      while (this.loc && !this.destroyed) {
+        if (this.paused) {
+          this.addTimer(run, 1);
+          return;
+        }
+        if (safety-- <= 0) {
+          if (this.loc) this.bump(this.loc);
+          if (!this.destroyed) this.qdel();
+          // Kill!
+          return;
+        }
+        this.pixelMove(1, true);
+      }
+    };
+    run();
+  }
+
+  /** pixel_move(): a tile's worth of pixels along the trajectory, stepping into each turf it crosses, then Range() */
+  pixelMove(trajectoryMultiplier: number, hitscanning = false) {
+    if (!this.loc || !this.trajectory) return;
+    this.lastProjectileMove = world.time;
+    if (!this.nondirectionalSprite && !hitscanning) this.turn = this.angle;
+    if (this.homing) this.processHoming();
+    let forcemoved = false;
+    for (let i = 0; i < SSprojectiles.globalIterationsPerMove; i++) {
+      if (this.destroyed || !this.trajectory) return;
+      this.trajectory.increment(trajectoryMultiplier);
+      const T = this.trajectory.returnTurf();
+      if (!T) {
+        this.qdel();
+        return;
+      }
+      const here = this.loc as Atom | null;
+      if (!here) return;
+      if (T.z !== here.z) {
+        this.trajectoryIgnoreForcemove = true;
+        this.forceMove(T);
+        this.trajectoryIgnoreForcemove = false;
+        if (!hitscanning) {
+          this.pixelX = this.trajectory.returnPx();
+          this.pixelY = this.trajectory.returnPy();
+        }
+        forcemoved = true;
+        this.hitscanLast = this.loc?.isTurf() ? (this.loc as Turf) : null;
+      } else if (T !== here) {
+        // step_towards()
+        const step = here.isTurf() ? (here as Turf).getStep(dirTo(here.x, here.y, T.x, T.y)) : null;
+        if (step) {
+          this.projectileMove(step, here as Turf);
+          if (!this.destroyed) this.afterStepTowards();
+        }
+        if (this.loc?.isTurf()) this.hitscanLast = this.loc as Turf;
+      }
+    }
+    if (this.destroyed || !this.trajectory) return;
+    if (!hitscanning && !forcemoved) {
+      // animate(src, pixel_x = trajectory.return_px(), pixel_y = trajectory.return_py(), time = 1)
+      this.pixelX = this.trajectory.returnPx();
+      this.pixelY = this.trajectory.returnPy();
+    }
+    this.rangeStep();
+  }
+
+  /** process_homing(): may need speeding up in the future performance wise */
+  processHoming() {
+    const target = this.homingTarget;
+    if (!target) return false;
+    const PT = Point.of(target);
+    // world.maxx and world.maxy
+    PT.x += Math.max(1, Math.min(this.homingOffsetX, Math.max(...world.levels.map((l) => l.width))));
+    PT.y += Math.max(1, Math.min(this.homingOffsetY, Math.max(...world.levels.map((l) => l.height))));
+    const angle = closerAngleDifference(this.angle, angleBetweenPoints(Point.of(this), PT));
+    this.setAngle(this.angle + Math.max(-this.homingTurnSpeed, Math.min(this.homingTurnSpeed, angle)));
+    return true;
+  }
+
+  /** set_homing_target() */
+  setHomingTarget(A: Atom | null) {
+    if (!A || (!A.isTurf() && !A.loc?.isTurf())) return false;
+    this.homing = true;
+    this.homingTarget = A;
+    this.homingOffsetX = rand(this.homingInaccuracyMin, this.homingInaccuracyMax);
+    this.homingOffsetY = rand(this.homingInaccuracyMin, this.homingInaccuracyMax);
+    if (prob(50)) this.homingOffsetX = -this.homingOffsetX;
+    if (prob(50)) this.homingOffsetY = -this.homingOffsetY;
+    return true;
+  }
+
+  /** preparePixelProjectile(): aimed from the source's turf at the target, or by the mouse when a living thing clicked.
+   *  Spread is FORCED! */
+  preparePixelProjectile(target: Atom, source: Atom, params: ClickParamsLike | null = null, spread = 0) {
+    const curloc = source.getTurf();
+    const targloc = target.getTurf();
+    this.trajectoryIgnoreForcemove = true;
+    this.forceMove(curloc);
+    this.trajectoryIgnoreForcemove = false;
+    this.starting = curloc;
+    this.original = target;
+    if (targloc && curloc) {
+      this.yo = targloc.y - curloc.y;
+      this.xo = targloc.x - curloc.x;
+      this.setAngle(getAngle(this, targloc) + spread);
+    }
+    if (source instanceof Living && params) {
+      const [angle, pX, pY] = calculateProjectileAngleAndPixelOffsets(source, target, params);
+      this.pX = pX;
+      this.pY = pY;
+      this.setAngle(angle + spread);
+    } else if (targloc && curloc) {
+      this.yo = targloc.y - curloc.y;
+      this.xo = targloc.x - curloc.x;
+      this.setAngle(getAngle(this, targloc) + spread);
+    } else {
+      warn(`Projectile ${this.type} fired without either mouse parameters, or a target atom to aim at!`);
+      this.qdel();
+    }
+  }
+
+  override destroy() {
+    if (this.hitscan) this.finalizeHitscanAndGenerateTracers();
+    SSprojectiles.processing.delete(this);
+    this.cleanupBeamSegments();
+    this.trajectory = null;
+    super.destroy();
+  }
+
+  /** cleanup_beam_segments() */
+  cleanupBeamSegments() {
+    this.beamSegments = new Map();
+    this.beamIndex = null;
+  }
+
+  /** store_hitscan_collision() */
+  storeHitscanCollision(pcache: Point) {
+    if (this.beamIndex) this.beamSegments.set(this.beamIndex, pcache);
+    this.beamIndex = pcache;
+    this.beamSegments.set(pcache, null);
+  }
+
+  /** finalize_hitscan_and_generate_tracers() */
+  finalizeHitscanAndGenerateTracers(impacting = true) {
+    if (this.trajectory && this.beamIndex) this.beamSegments.set(this.beamIndex, this.trajectory.copyTo());
+    this.generateHitscanTracers(true, 3, impacting);
+  }
+
+  /** generate_hitscan_tracers(): the beam between every pair of points, the muzzle flash at the start and the impact at
+   *  the end */
+  generateHitscanTracers(cleanup = true, duration = 3, impacting = true) {
+    if (!this.beamSegments.size) return;
+    const tracer = pathOf(this.tracerType);
+    if (tracer) {
+      const tempref = `${this.id}`;
+      for (const [p, end] of this.beamSegments) {
+        if (end) generateTracerBetweenPoints(p, end, tracer, this.color || null, duration, this.hitscanLightRange, this.hitscanLightColorOverride, this.hitscanLightIntensity, tempref);
+      }
+    }
+    const muzzle = pathOf(this.muzzleType);
+    if (muzzle && duration > 0) {
+      const p = this.beamSegments.keys().next().value as Point;
+      const thing = world.spawn<Movable>(muzzle, null);
+      p.moveAtomToSrc(thing);
+      thing.turn = this.originalAngle;
+      thing.color = this.color;
+      thing.lightRange = this.muzzleFlashRange;
+      thing.lightPower = this.muzzleFlashIntensity;
+      const lc = this.muzzleFlashColorOverride ?? this.color;
+      if (lc) thing.lightColor = lc;
+      thing.addTimer(() => thing.qdel(), duration);
+    }
+    const impact = pathOf(this.impactType);
+    if (impacting && impact && duration > 0) {
+      // beam_segments[beam_segments[beam_segments.len]]: the end of the last segment
+      const keys = [...this.beamSegments.keys()];
+      const p = this.beamSegments.get(keys[keys.length - 1]);
+      if (p) {
+        const thing = world.spawn<Movable>(impact, null);
+        p.moveAtomToSrc(thing);
+        thing.turn = this.angle;
+        thing.color = this.color;
+        thing.lightRange = this.impactLightRange;
+        thing.lightPower = this.impactLightIntensity;
+        const lc = this.impactLightColorOverride ?? this.color;
+        if (lc) thing.lightColor = lc;
+        thing.addTimer(() => thing.qdel(), duration);
+      }
+    }
+    if (cleanup) this.cleanupBeamSegments();
   }
 
   /** prehit(): just before hitting something; false lets it pass that target by */
@@ -266,32 +547,18 @@ export class Projectile extends Obj {
     return this.damage ? Math.max(30, Math.min(100, this.damage * 0.67)) : 50;
   }
 
-  /** on_range(): ran out of range without hitting anything; the subsystem deletes it */
-  onRange() {}
+  /** on_range(): if we want there to be effects when they reach the end of their range */
+  onRange() {
+    world.events.emit("projectileRangeOut", this);
+    this.qdel();
+  }
   /** Moved(): after each step */
   onStep() {}
-  /** homing: re-aims at the target each step, turning at most this many degrees */
-  homingTarget: Atom | null = null;
-  homingTurnSpeed = 10;
-  /** set_homing_target() */
-  setHomingTarget(A: Atom | null) {
-    this.homingTarget = A;
-  }
-  private homeIn() {
-    const A = this.homingTarget;
-    if (!A || A.destroyed || A.z !== this.z) return;
-    const want = (Math.atan2(A.x - this.fx, A.y - this.fy) * 180) / Math.PI;
-    const have = (Math.atan2(this.vx, this.vy) * 180) / Math.PI;
-    let diff = ((want - have + 540) % 360) - 180;
-    diff = Math.max(-this.homingTurnSpeed, Math.min(this.homingTurnSpeed, diff));
-    const r = ((have + diff) * Math.PI) / 180;
-    const len = Math.max(Math.abs(Math.sin(r)), Math.abs(Math.cos(r))) || 1;
-    this.vx = Math.sin(r) / len;
-    this.vy = Math.cos(r) / len;
-  }
-
+  /** The rest of a Move() override: after every step_towards, whether it moved or bumped */
+  afterStepTowards() {}
   /** Bump(): a ricochet if it can, otherwise a hit on the turf it ran into, the less accurately the further it came */
   override bump(A: Atom): boolean {
+    const pcache = this.trajectory?.copyTo() ?? null;
     const T = A.getTurf();
     if (this.checkRicochet() && this.checkRicochetFlag(A) && this.ricochets < this.ricochetsMax) {
       this.ricochets++;
@@ -300,6 +567,7 @@ export class Projectile extends Obj {
         this.ignoreSourceCheck = true;
         this.decayedRange = Math.max(0, this.decayedRange - this.reflectRangeDecrease);
         this.range = this.decayedRange;
+        if (this.hitscan && pcache) this.storeHitscanCollision(pcache);
         return true;
       }
     }
@@ -383,24 +651,6 @@ export class Projectile extends Obj {
       if (!(target.mobilityItem || !target.lying || target.mobilityMove) || target.stat !== Stat.Conscious) return false;
     }
     return true;
-  }
-
-  /** One step along the line, as pixel_move() and Range() take it. Returns false when it's done */
-  stepOnce(): boolean {
-    const here = this.getTurf();
-    if (!here) return false;
-    if (this.homingTarget) this.homeIn();
-    this.fx += this.vx;
-    this.fy += this.vy;
-    const T = world.turfAt(Math.round(this.fx), Math.round(this.fy), here.z);
-    if (!T) {
-      this.qdel();
-      return false;
-    }
-    this.travelled++;
-    if (T !== here) this.projectileMove(T, here);
-    if (this.destroyed) return false;
-    return this.rangeStep();
   }
 
   /** Range(): one tile less to go, and on_range() once it's out. Returns false when it's done */
@@ -504,25 +754,67 @@ const enum ProcessHitQdel {
   Force = 3,
 }
 
+/** Not actually hitscan but close as we get without actual hitscan */
+const MOVES_HITSCAN = -1;
+/** How many pixels to move the muzzle flash up so your character doesn't look like they're shitting out lasers */
+const MUZZLE_EFFECT_PIXEL_INCREMENT = 17;
+/** The click's params as the click chain hands them on: px/py are icon-x/icon-y */
+export type ClickParamsLike = Record<string, unknown>;
+
+/** calculate_projectile_angle_and_pixel_offsets(): the angle from the middle of the user's screen to the mouse, and
+ *  where in the clicked icon the click was. The mouse's place on the screen is the clicked atom's tile, its pixel
+ *  offset and icon-x/icon-y */
+function calculateProjectileAngleAndPixelOffsets(user: Mob, target: Atom, params: ClickParamsLike): [number, number, number] {
+  const iconX = Number(params.px);
+  const iconY = Number(params.py);
+  const pX = iconX || 0;
+  const pY = iconY || 0;
+  const T = target.getTurf();
+  const U = user.getTurf();
+  let angle = 0;
+  if (T && U && Number.isFinite(iconX) && Number.isFinite(iconY)) {
+    const x = (T.x - U.x) * 32 + target.pixelX + iconX;
+    const y = (T.y - U.y) * 32 + target.pixelY + iconY;
+    // "origin": the middle of the screen, the user's own tile
+    angle = atan2Byond(y - 16, x - 16);
+  }
+  return [angle, pX, pY];
+}
+
+/** closer_angle_difference(): the shortest turn from a to b, in degrees */
+export function closerAngleDifference(a: number, b: number): number {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  a = modulus(a, 360);
+  b = modulus(b, 360);
+  let inc = b - a;
+  if (inc < 0) inc += 360;
+  let dec = a - b;
+  if (dec < 0) dec += 360;
+  return inc > dec ? -dec : inc;
+}
+
+/** SSprojectiles: every fired projectile processed each tick */
 class ProjectileSubsystem extends Subsystem {
   override name = "projectiles";
   override wait = 0.5;
   override priority = 24;
-  flying = new Set<Projectile>();
+  globalMaxTickMoves = 10;
+  globalPixelSpeed = 2;
+  globalIterationsPerMove = 16;
+  readonly processing = new Set<Projectile>();
+  /** set_pixel_speed() */
+  setPixelSpeed(newSpeed: number) {
+    this.globalPixelSpeed = newSpeed;
+    for (const P of this.processing) P.setPixelSpeed(newSpeed);
+  }
   override fire() {
-    for (const p of [...this.flying]) {
-      if (p.paused) continue;
-      // process(): a tile for every `speed` deciseconds that have passed (pixel_move, one tile per move)
-      p.stepBudget += this.wait / Math.max(0.05, p.speed);
-      let alive = true;
-      while (alive && p.stepBudget >= 1) {
-        p.stepBudget--;
-        alive = p.stepOnce();
+    for (const p of [...this.processing]) {
+      if (p.destroyed) {
+        this.processing.delete(p);
+        continue;
       }
-      if (!alive || p.destroyed) {
-        this.flying.delete(p);
-        p.addTimer(() => p.qdel(), 1);
-      }
+      // PROCESS_KILL
+      if (!p.process()) this.processing.delete(p);
     }
   }
 }
@@ -538,7 +830,9 @@ export function fireProjectile(type: string, from: Turf, target: Atom, firer: Mo
     const t = target.getTurf();
     if (t) tgt = world.turfAt(t.x + rand(-spread, spread), t.y + rand(-spread, spread), t.z) ?? target;
   }
-  p.fire(from, tgt, firer);
+  p.preparePixelProjectile(tgt, from);
+  p.firer = firer;
+  if (!p.destroyed) p.fire();
   return p;
 }
 
@@ -746,26 +1040,19 @@ export class AmmoCasing extends Item {
     }
   }
   /** throw_proj() */
-  throwProj(target: Atom, targloc: Turf | null, user: Mob, _params: Record<string, unknown> | null, spread: number): boolean {
+  throwProj(target: Atom, targloc: Turf | null, user: Mob, params: ClickParamsLike | null, spread: number): boolean {
     const curloc = user.getTurf();
     const BB = this.BB;
     if (!targloc || !curloc || !BB) return false;
     let firingDir = 0;
     if (BB.firer) firingDir = BB.firer.dir;
     if (!BB.suppressed && this.firingEffectType) world.spawn(this.firingEffectType, this.getTurf(), { dir: firingDir });
-    this.BB = null;
+    let directTarget: Atom | null = null;
     // if the target is right on our location we'll skip the travelling code in the proj's fire()
-    if (targloc === curloc && target) {
-      BB.forceMove(curloc);
-      BB.starting = curloc;
-      if (BB.prehit(target)) target.bulletAct(BB, BB.defZone);
-      BB.qdel();
-      return true;
-    }
-    const zone = BB.defZone;
-    const firer = BB.firer;
-    BB.fire(curloc, target, firer, spread);
-    BB.defZone = zone;
+    if (targloc === curloc && target) directTarget = target;
+    if (!directTarget) BB.preparePixelProjectile(target, user, params, spread);
+    if (!BB.destroyed) BB.fire(null, directTarget);
+    this.BB = null;
     return true;
   }
 }

@@ -3,6 +3,7 @@
 // another pad that can show it there). Someone standing on a pad can request an AI or call the pads of another area:
 // the pad that answers shows their hologram, which they steer with a remote eye while the room hears them and they
 // hear the room. A holodisk in the pad records whoever started the recording, and replays (or loops) it as a hologram.
+import { ProximityMonitor } from "../effects/proximity";
 import { world } from "../../engine/world";
 import { escapeHtml, ColourPriority } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -946,10 +947,11 @@ export class Holopad extends Machinery implements UIHost {
 export class TutorialHolopad extends Holopad {
   override type = "/obj/machinery/holopad/tutorial";
   proximityRange = 1;
+  proximityMonitor: ProximityMonitor | null = null;
 
   override initialize() {
     super.initialize();
-    if (this.proximityRange) tutorialPads.add(this);
+    if (this.proximityRange) this.proximityMonitor = new ProximityMonitor(this, this.proximityRange);
     // A disk mapped on top goes in
     const disk = (this.loc?.contents ?? []).find((A): A is Holodisk => A instanceof Holodisk);
     if (disk && !this.disk) {
@@ -959,7 +961,8 @@ export class TutorialHolopad extends Holopad {
   }
 
   override destroy() {
-    tutorialPads.delete(this);
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
     super.destroy();
   }
 
@@ -971,19 +974,11 @@ export class TutorialHolopad extends Holopad {
   }
 
   /** HasProximity() */
-  hasProximity(AM: Movable) {
+  override hasProximity(AM: Movable) {
     if (!(AM instanceof Living)) return;
     if (!this.replayMode && this.disk?.record) this.replayStart();
   }
 }
-
-const tutorialPads = new Set<TutorialHolopad>();
-world.events.on("mobMoved", (M: Mob) => {
-  for (const H of tutorialPads) {
-    const T = H.getTurf();
-    if (T && M.z === T.z && Math.max(Math.abs(M.x - T.x), Math.abs(M.y - T.y)) <= H.proximityRange) H.hasProximity(M);
-  }
-});
 
 // Holopads hear what's said in view of them (HEAR_1)
 world.events.on("hear", (speaker: Atom, message: string, language: string, _mode: string, range: number, source: Atom, spans: string[] = [], mode: string | null = null) => {

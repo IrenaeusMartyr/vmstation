@@ -101,7 +101,7 @@ export class AbductorPad extends AbductorMachine {
 
 /** The warning flash where they will land: sparks, then eight seconds of light */
 world.events.on("atomSpawned", (a: Atom) => {
-  if (a.isType("/obj/effect/temp_visual/teleport_abductor") && a.loc) doSparks(10, a.loc);
+  if (a.isType("/obj/effect/temp_visual/teleport_abductor") && a.loc) doSparks(10, true, a.loc);
 });
 
 // ---- the console (console.dm) ----

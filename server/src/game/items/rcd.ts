@@ -163,7 +163,7 @@ export class Construction extends Item {
 
   override attackSelf(_user: Mob): unknown {
     this.loc?.playSound("sound/effects/pop.ogg", 50, false);
-    if (prob(20)) doSparks(5, this);
+    if (prob(20)) doSparks(5, false, this);
     return undefined;
   }
 

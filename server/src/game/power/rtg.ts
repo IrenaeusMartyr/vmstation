@@ -7,7 +7,7 @@ import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { PowerMachine } from "./power";
@@ -76,7 +76,7 @@ export class VoidCore extends Rtg {
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     if (!this.goingKaboom && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
-      logBomber(`${P.firer?.ckey ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
+      logBomber(`${(P.firer instanceof Mob ? P.firer.ckey : null) ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
       this.overload();
     }
     return r;

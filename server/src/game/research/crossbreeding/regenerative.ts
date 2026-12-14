@@ -179,9 +179,9 @@ class RegenerativeBluespace extends RegenerativeExtract {
 
   protected override coreEffect(target: Living) {
     target.visibleMessage(`<span class='warning'>${e(this.name)} disappears in a shower of sparks!</span>`, "<span class='danger'>The milky goo teleports you somewhere it remembers!</span>");
-    doSparks(5, target);
+    doSparks(5, false, target);
     target.forceMove(this.T);
-    doSparks(5, target);
+    doSparks(5, false, target);
   }
 }
 

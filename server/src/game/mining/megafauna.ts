@@ -18,7 +18,7 @@ import { InnateAction } from "../action";
 import { SmallSpriteAction } from "../small_sprite";
 import { addGpsComponent } from "../components/gps";
 import type { SpawnerComponent } from "./necropolis";
-import { flashColor, prob } from "../util";
+import { flashColor, pick, prob } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
@@ -202,10 +202,13 @@ export class Colossus extends Megafauna {
   shootProjectile(marker: Turf | null, angle?: number) {
     const from = this.getTurf();
     if (!from || (angle === undefined && (!marker || marker === from))) return;
-    const p = world.spawn<Projectile>("/obj/item/projectile/colossus", null);
-    p.fire(from, marker ?? from, this);
-    if (angle !== undefined) p.setAngle(angle);
+    // preparePixelProjectile() runtimes on a missing marker
+    if (!marker) return;
+    const p = world.spawn<Projectile>("/obj/item/projectile/colossus", from);
+    p.preparePixelProjectile(marker, from);
+    p.firer = this;
     if (this.target) p.original = this.target;
+    p.fire(angle ?? null);
   }
   dirShots(dirs: number[]) {
     this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true);
@@ -231,6 +234,7 @@ export class Colossus extends Megafauna {
   }
   /** 80 bolts sweeping round in 22.5 degree steps */
   spiralShoot(negative: boolean, counterStart = 8) {
+    const startTurf = this.getTurf()?.getStep(pick([...ALL_DIRS])) ?? null;
     let counter = counterStart;
     for (let i = 0; i < 80; i++) {
       counter += negative ? -1 : 1;
@@ -238,7 +242,7 @@ export class Colossus extends Megafauna {
       if (counter < 1) counter = 16;
       const angle = counter * 22.5;
       this.later(i, () => {
-        this.shootProjectile(null, angle);
+        this.shootProjectile(startTurf, angle);
         this.playSound("sound/magic/clockwork/invoke_general.ogg", 20, true);
       });
     }

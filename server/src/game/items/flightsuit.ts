@@ -5,6 +5,7 @@
 // bleeding away to drag (gravity, air, the stabilisers, the airbrake). Hit something hard enough and you crash; doors
 // you're allowed through, you roll past. The pack has a self-charging boost capacitor, five power settings set by its
 // parts, and a nasty dislike of EMPs. The helmet has a built-in medical and security HUD
+import { FlightIonTrail } from "../effects/trail_follow";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -86,6 +87,7 @@ export class FlightPack extends Item {
   partLaser: Item | null = null;
   partBin: Item | null = null;
   crashing = false;
+  ionTrail: FlightIonTrail | null = null;
   drifting = false;
   override initialize() {
     super.initialize();
@@ -98,6 +100,8 @@ export class FlightPack extends Item {
     }
     this.updateParts();
     this.updateIcon();
+    this.ionTrail = new FlightIonTrail();
+    this.ionTrail.setUp(this);
     SSflightpacks.packs.add(this);
   }
   initialOf(key: string, fallback: number) {
@@ -182,8 +186,7 @@ export class FlightPack extends Item {
     const blocker = next.density ? next : next.contents.find((c) => c !== w && c.density && !c.canPass(w, next, here)) ?? null;
     if (blocker) return this.flightImpact(blocker, dir);
     w.step(dir);
-    // The ion trail
-    if (here) world.spawn("/obj/effect/particle_effect/ion_trails", here);
+    if (this.flight) this.ionTrail?.generateEffect();
   }
   /** changeWearer(): the pack hears about every step its wearer chooses to take */
   changeWearer(changeto: Human | null) {
@@ -397,6 +400,7 @@ export class FlightPack extends Item {
     this.flight = true;
     this.updateSlowdown();
     this.updateIcon();
+    this.ionTrail?.start();
     log(LogCategory.Game, `${w.ckey} took off with a flight pack`);
     return true;
   }
@@ -423,6 +427,7 @@ export class FlightPack extends Item {
     this.calculateMomentumSpeed();
     this.flight = false;
     this.boost = false;
+    this.ionTrail?.stop();
     this.usermessage("DISENGAGING FLIGHT ENGINES.");
     if (w) {
       w.visibleMessage(`<font color='blue' size='2'>${e(w.name)} drops to the ground as their flight engines cut out!</font>`);
@@ -541,11 +546,6 @@ class FlightpackSubsystem extends Subsystem {
   }
 }
 export const SSflightpacks = Master.add(new FlightpackSubsystem());
-
-// Flying over lava and chasms is fine
-world.events.on("chasmFall", (m: Mob, out: { saved: boolean }) => {
-  if (m.movementType & MovementType.Flying) out.saved = true;
-});
 
 // ---- the shoes ----
 export class FlightShoes extends Clothing {

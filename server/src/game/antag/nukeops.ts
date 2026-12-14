@@ -642,11 +642,7 @@ export class Nuke extends Machinery implements UIHost {
   override initialize() {
     super.initialize();
     this.usePower = 0;
-    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/nuclearbomb", null);
-    this.countdown.name = "nuclear bomb countdown";
-    this.countdown.textColor = "#81FF14";
-    this.countdown.attach(this);
-    this.countdown.getValue = () => (this.timing ? Math.round(this.getTimeLeft()) : null);
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/nuclearbomb", this);
     this.core = world.spawn<NukeCore>("/obj/item/nuke_core", this);
     SSobj.processing.delete(this.core);
     this.updateIcon();
@@ -1262,7 +1258,7 @@ export class OperativeTeleporter extends Item {
     if (!p) return user.toChat("<span class='warning'>Unable to connect to Syndicate command. Please wait and try again later or use the teleporter on your uplink to get your points refunded.</span>");
     this.used = true;
     this.spawnReinforcement(p, this.getTurf()!, user);
-    doSparks(4, this);
+    doSparks(4, true, this);
     this.qdel();
   }
   /** spawn_antag(): an operative in the caller's team, in their prefs, without telecrystals */

@@ -12,7 +12,8 @@ import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
-import { fireProjectile } from "../combat/weapons";
+import type { Projectile } from "../combat/weapons";
+import { PointVector, generateTracerBetweenPoints } from "../combat/projectile_points";
 import { Beam } from "../effects/beam";
 import { keyName } from "../investigate";
 import { Human } from "../mobs/human";
@@ -252,25 +253,24 @@ export class LegionTurret extends Structure {
     this.fire(getEdgeTargetTurf(this, pick(CARDINALS)));
   }
 
-  /** fire(): a tracer six tiles along the line to the target's turf, then the shot down it */
+  /** fire(): the tracer six tiles along the line to the target's turf, then the shot down it */
   fire(target: Atom | null) {
     const T = target?.getTurf();
     const T1 = this.getTurf();
     if (!T || !T1) return;
+    // Now we generate the tracer
     const angle = getAngle(T1, T);
-    const r = (angle * Math.PI) / 180;
-    const end = world.turfAt(Math.round(T1.x + 6 * Math.sin(r)), Math.round(T1.y + 6 * Math.cos(r)), T1.z) ?? T;
-    new Beam(T1, end, "icons/effects/beam.dmi", "blood_light", this.shotDelay, 7, "/obj/effect/projectile/tracer/legion/tracer", Infinity).start();
+    const V = new PointVector(T1.x, T1.y, T1.z, 0, 0, angle);
+    generateTracerBetweenPoints(V, V.returnVectorAfterIncrements(6), "/obj/effect/projectile/tracer/legion/tracer", null, this.shotDelay, 0, null, 0, "");
     this.playSound("sound/machines/airlockopen.ogg", 100, true);
-    this.addTimer(() => this.fireBeam(angle, end), this.shotDelay);
+    this.addTimer(() => this.fireBeam(angle), this.shotDelay);
   }
 
-  /** fire_beam(): the blood pulse the tracer foretold */
-  fireBeam(angle: number, along: Turf) {
-    const from = this.getTurf();
-    if (!from) return;
-    const ouchie = fireProjectile(this.projectileType, from, along, null);
-    ouchie?.setAngle(angle);
+  /** fire_beam(): called shot_delay after the turret shot the tracer. Shoots a projectile into the same direction */
+  fireBeam(angle: number) {
+    const ouchie = world.spawn<Projectile>(this.projectileType, this.loc);
+    ouchie.firer = this;
+    ouchie.fire(angle);
     this.playSound("sound/effects/bin_close.ogg", 100, true);
     this.addTimer(() => this.qdel(), 5);
   }

@@ -4,6 +4,7 @@
 // plasma shields them from EMPs, an analyzer gives them X-ray sight, and a proximity sensor makes them motion
 // sensitive, raising a Motion alarm for silicons when something moves near them. Cutting the wires toggles them, a
 // multitool knocks the focus off, and welding takes them back to their assembly.
+import { ProximityMonitor } from "../effects/proximity";
 import { STAGE_FIVE } from "../../engine/singularity_stage";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Item } from "../../engine/item";
@@ -84,8 +85,7 @@ export class Camera extends Machinery {
   areaMotion: AIMonitoredArea | null = null;
   /** Don't forget, there's another 3 seconds in queueAlarm() */
   alarmDelay = 30;
-  /** How far the proximity monitor reaches */
-  proximityRange = 1;
+  proximityMonitor: ProximityMonitor | null = null;
 
   override initialize() {
     this.network = this.network.map((n) => n.toLowerCase());
@@ -102,11 +102,12 @@ export class Camera extends Machinery {
       this.myarea = this.getTurf()!.area;
       areaCameras(this.myarea).add(this);
     }
+    this.proximityMonitor = new ProximityMonitor(this, 1);
     // Presets
     if (this.isType("/obj/machinery/camera/emp_proof") || this.isType("/obj/machinery/camera/all")) this.upgradeEmpProof();
     if (this.isType("/obj/machinery/camera/xray") || this.isType("/obj/machinery/camera/all")) this.upgradeXRay();
     if (this.isType("/obj/machinery/camera/motion") || this.isType("/obj/machinery/camera/emp_proof/motion") || this.isType("/obj/machinery/camera/all")) this.upgradeMotion();
-    if (this.isType("/obj/machinery/camera/motion/thunderdome")) this.proximityRange = 7;
+    if (this.isType("/obj/machinery/camera/motion/thunderdome")) this.proximityMonitor.setRange(7);
     if (world.mapload && this.z === world.stationZ && prob(3) && !this.startActive) this.toggleCam(null, false);
     // This is handled by toggle_cam, so no need to update it twice
     else this.updateIcon();
@@ -147,6 +148,8 @@ export class Camera extends Machinery {
     if (this.canUse()) this.toggleCam(null, false);
     cameranet.cameras.delete(this);
     if (this.myarea) areaCameras(this.myarea).delete(this);
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
     this.assembly?.qdel();
     this.assembly = null;
     if (this.bug) {
@@ -548,7 +551,6 @@ export class Camera extends Machinery {
       this.assembly.proxyModule.loc = this.assembly;
     }
     this.upgrades |= CAMERA_UPGRADE_MOTION;
-    motionCameras.add(this);
   }
   removeMotion() {
     if (this.name === "motion-sensitive security camera") this.name = "security camera";
@@ -616,8 +618,8 @@ export class Camera extends Machinery {
     return true;
   }
 
-  /** HasProximity(): a motion camera outside an AI monitored area notices the living near it */
-  hasProximity(AM: Mob) {
+  /** HasProximity(): a camera outside an AI monitored area notices the living near it */
+  override hasProximity(AM: Movable) {
     if (this.isType("/obj/machinery/camera/motion/thunderdome")) {
       if (!(AM instanceof Living) || AM.getTurf()?.area !== this.getTurf()?.area) return;
       this.localMotionTargets.add(AM);
@@ -652,19 +654,6 @@ function inRange(a: { getTurf(): Turf | null }, b: { getTurf(): Turf | null }, r
 export function areaCameras(A: Area) {
   return A.cameras as Set<Camera>;
 }
-
-/** The proximity monitors of the motion cameras */
-const motionCameras = new Set<Camera>();
-world.events.on("mobMoved", (M: Mob) => {
-  if (!(M instanceof Living)) return;
-  for (const C of motionCameras) {
-    if (C.destroyed || !C.isMotion()) {
-      motionCameras.delete(C);
-      continue;
-    }
-    if (inRange(C, M, C.proximityRange)) C.hasProximity(M);
-  }
-});
 
 /** seen_by_camera(): a working camera within four tiles that can see the mob */
 export function seenByCamera(M: Mob): Camera | null {

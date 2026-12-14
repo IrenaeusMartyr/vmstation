@@ -468,17 +468,6 @@ world.events.on("ratvarAwakens", () => {
   for (const o of clockObjects) if (o instanceof ReplicaFabricator) o.ratvarAct();
 });
 
-// ---- clockwork floors heal servants' toxins; pinion airlocks only open for servants ----
-let floorTick = 0;
-world.events.on("clockProcess", () => {
-  if (++floorTick % 4) return;
-  for (const m of world.mobs) {
-    if (!(m instanceof Living) || m.stat === Stat.Dead || !m.toxLoss || !isServant(m)) continue;
-    const t = m.getTurf();
-    if (!t?.isType("/turf/open/floor/clockwork")) continue;
-    m.adjustToxLoss(-3);
-  }
-});
 /** /obj/machinery/door/window/clockwork: a brass windoor, gear bits for debris, powered by faith alone */
 export class ClockworkWindoor extends Windoor {
   override type = "/obj/machinery/door/window/clockwork";

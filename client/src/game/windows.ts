@@ -89,6 +89,12 @@ class WindowManager {
   update(id: string, data: unknown) {
     const w = this.wins.get(id);
     if (!w) return;
+    // send_byjax(): one element of an open browse() page changes in place, the rest of the page left as it is
+    const patch = (data as { byjax?: ByjaxPatch } | null)?.byjax;
+    if (patch) {
+      replaceContent(w.body, patch);
+      return;
+    }
     w.pkt.data = data;
     this.render(w);
   }
@@ -278,6 +284,96 @@ function browsePage(c: WinCtx) {
   c.body.append(page);
 }
 registerWindow("browse", browsePage);
+
+interface ByjaxPatch {
+  id: string;
+  html: string;
+  callback?: string;
+}
+/** js_byjax's replaceContent(): the element's contents replaced, then the named callback run */
+function replaceContent(body: HTMLElement, patch: ByjaxPatch) {
+  const parent = body.querySelector<HTMLElement>(`#${CSS.escape(patch.id)}`);
+  if (parent) parent.innerHTML = patch.html ?? "";
+  if (patch.callback === "dropdowns") dropdowns(body);
+}
+/** js_dropdowns' dropdowns(): each new 'header' div folds the 'links' div at the same place in the page */
+function dropdowns(body: HTMLElement) {
+  const divs = body.getElementsByTagName("div");
+  const headers: HTMLElement[] = [];
+  const links: HTMLElement[] = [];
+  for (const div of Array.from(divs)) {
+    if (div.className === "header") {
+      div.className = "header closed";
+      div.innerHTML = `${div.innerHTML} +`;
+      headers.push(div);
+    }
+    if (div.className === "links") {
+      div.className = "links hidden";
+      links.push(div);
+    }
+  }
+  headers.forEach((header, i) => {
+    const elem = links[i];
+    if (!elem) return;
+    header.onclick = () => {
+      if (elem.className.search("visible") >= 0) {
+        elem.className = elem.className.replace("visible", "hidden");
+        header.className = header.className.replace("open", "closed");
+        header.innerHTML = header.innerHTML.replace("-", "+");
+      } else {
+        elem.className = elem.className.replace("hidden", "visible");
+        header.className = header.className.replace("closed", "open");
+        header.innerHTML = header.innerHTML.replace("+", "-");
+      }
+    };
+  });
+}
+/** A browse() page with its own script: dropdowns() on load, and a Topic sent back every second (the exosuit
+ * pages' SSticker()), with the H.O.N.K.'s random colours */
+/** The page's own <style> rules, kept to its window: body is the page itself, everything else is looked for inside it */
+function scopeStyles(html: string, scope: string) {
+  return html.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, (_m, css: string) => {
+    const rules = css.replace(/([^{}]+)\{/g, (_r, selectors: string) => {
+      const scoped = selectors.split(",").map((sel) => {
+        const s = sel.trim();
+        if (!s) return s;
+        if (/^(html|body)$/i.test(s)) return `${scope}`;
+        return `${scope} ${s.replace(/^(html|body)\s+/i, "")}`;
+      });
+      return `${scoped.join(", ")} {`;
+    });
+    return `<style>${rules}</style>`;
+  });
+}
+registerWindow("byond", (c) => {
+  const scope = `[data-win="${CSS.escape(c.id)}"] .browse-page`;
+  c.body.dataset.win = c.id;
+  c.data = { ...c.data, html: scopeStyles(String(c.data?.html ?? ""), scope) };
+  browsePage(c);
+  const page = c.body.querySelector<HTMLElement>(".browse-page");
+  // <form action="byond://" method="get">: its fields come back as the href_list
+  page?.addEventListener("submit", (ev) => {
+    const form = ev.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    ev.preventDefault();
+    const p: Record<string, string> = {};
+    for (const [k, v] of new FormData(form)) p[k] = String(v);
+    c.act("topic", p);
+  });
+  if (c.data?.dropdowns) dropdowns(c.body);
+  const tick = c.data?.tick as { act: string; p: Record<string, unknown>; randColours?: boolean } | undefined;
+  if (c.state.tick) clearInterval(c.state.tick);
+  if (!tick) return;
+  const randColour = () => `rgb(${[0, 1, 2].map(() => Math.floor(Math.random() * 255)).join(",")})`;
+  c.state.tick = setInterval(() => {
+    if (!c.body.isConnected) return clearInterval(c.state.tick);
+    c.act(tick.act, tick.p);
+    if (tick.randColours && page) {
+      page.style.color = randColour();
+      page.style.background = randColour();
+    }
+  }, 1000);
+});
 // The same server-built page for machines that were tgui in the original (NTOS, the turbine computer...):
 // drawn in the nanotrasen theme, links as tgui buttons and statusDisplay blocks as tgui sections
 registerWindow("tgui_page", browsePage);

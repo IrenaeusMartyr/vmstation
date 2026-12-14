@@ -98,7 +98,7 @@ export class MechDrill extends MechEquipment {
     } else if (t instanceof Mineral || t instanceof AsteroidFloor) {
       for (const n of world.turfsInRange(c.getTurf()!, 1)) {
         if (!(dirTo(c.x, c.y, n.x, n.y) & c.dir)) continue;
-        if (n instanceof Mineral) n.gets_drilled(c.occupant);
+        if (n instanceof Mineral) n.getsDrilled(c.occupant);
         else if (n instanceof AsteroidFloor && !n.dug) n.getDug();
       }
       this.moveOres();

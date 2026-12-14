@@ -100,7 +100,7 @@ export class HierophantSquares extends HierophantEffect {
   override type = SQUARES;
   override initialize() {
     super.initialize();
-    if (this.loc instanceof Mineral) this.loc.gets_drilled(this.caster);
+    if (this.loc instanceof Mineral) this.loc.getsDrilled(this.caster);
   }
 }
 
@@ -136,7 +136,7 @@ export class HierophantBlast extends HierophantEffect {
   override initialize() {
     super.initialize();
     if (this.caster) this.hitThings.add(this.caster);
-    if (this.loc instanceof Mineral) this.loc.gets_drilled(this.caster);
+    if (this.loc instanceof Mineral) this.loc.getsDrilled(this.caster);
     void this.blast();
   }
 

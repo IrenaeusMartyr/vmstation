@@ -194,7 +194,7 @@ class HolywaterReagent extends WaterReagent {
       }
     }
     // Bless(): nothing unholy may walk or teleport onto it
-    world.spawn("/obj/effect/blessing", T);
+    T.bless();
   }
 }
 registerReagent(HolywaterReagent);

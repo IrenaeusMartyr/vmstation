@@ -292,7 +292,7 @@ world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handl
   if (item.attemptRefill(target, user)) out.handled = true;
 });
 /** step_towards() for a particle */
-function stepTowards(W: Atom, T: Turf) {
+export function stepTowards(W: Atom, T: Turf) {
   const here = W.getTurf();
   if (!here) return;
   const next = here.getStep(dirTo(here.x, here.y, T.x, T.y));

@@ -12,6 +12,8 @@ import { Storage } from "./items/storage";
 import { Mob, type ClickParams } from "../engine/mob";
 import { Item } from "../engine/item";
 import { world } from "../engine/world";
+import type { Player } from "../net/player";
+import { atan2Byond, modulus } from "./combat/projectile_points";
 import { Observer } from "./mobs/observer";
 
 /** Click() and DblClick(): COMSIG_CLICK, then the mob's ClickOn() or DblClickOn() */
@@ -27,6 +29,36 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   world.events.emit("atomClick", target, mob, params);
   if (params.dbl) mob.dblClickOn(target, params);
   else mob.clickOn(target, params);
+}
+
+/** client/MouseDown(): the press over the map goes to the active item that takes it */
+export function clientMouseDown(p: Player, object: Atom | null, params: Record<string, number>) {
+  const mob = p.mob;
+  if (!mob) return;
+  p.activeMousedownItem = mob.canMobMousedown(object, params);
+  p.activeMousedownItem?.onMouseDown(object, params, mob);
+}
+/** client/MouseUp() */
+export function clientMouseUp(p: Player, object: Atom | null, params: Record<string, number>) {
+  const mob = p.mob;
+  if (p.activeMousedownItem && mob) {
+    p.activeMousedownItem.onMouseUp(object, params, mob);
+    p.activeMousedownItem = null;
+  }
+}
+/** client/MouseDrag(): mouseParams and mouseObject follow the mouse, and the active item is told */
+export function clientMouseDrag(p: Player, overObject: Atom | null, params: Record<string, number>) {
+  p.mouseParams = params;
+  p.mouseObject = overObject;
+  const mob = p.mob;
+  if (p.activeMousedownItem && mob) p.activeMousedownItem.onMouseDrag(overObject, params, mob);
+}
+
+/** mouse_angle_from_client(): the BYOND angle from the eye's place on the screen to the mouse */
+export function mouseAngleFromClient(p: Player): number | null {
+  const m = p.mouseParams;
+  if (!m || !Number.isFinite(m.sx) || !Number.isFinite(m.sy)) return null;
+  return modulus(atan2Byond(m.sy, m.sx), 360);
 }
 
 /** Byond only lets you click what's on your screen. We check view too so people can't click stuff behind walls */

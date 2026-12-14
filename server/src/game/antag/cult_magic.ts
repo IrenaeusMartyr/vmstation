@@ -705,7 +705,7 @@ export class ConstructionAura extends BloodHand {
     } else if (target instanceof Airlock) {
       this.channeling = true;
       T.playSound("sound/machines/airlockforced.ogg", 50, true);
-      doSparks(5, target);
+      doSparks(5, true, target);
       if (!(await user.doAfter(50, user))) {
         this.channeling = false;
         return;

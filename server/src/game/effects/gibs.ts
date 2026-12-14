@@ -73,7 +73,7 @@ export class GibSpawner extends Effect {
       return;
     }
     if (this.soundToPlay) this.playSound(this.soundToPlay, this.soundVol, true);
-    if (this.sparks) doSparks(2, this);
+    if (this.sparks) doSparks(2, true, this);
     // The DNA to pass to the gibs: the mob's, a stand-in's of the right kind, or some random blood
     let dnaToAdd: Map<string, string>;
     if (this.sourceMob) dnaToAdd = bloodOf(this.sourceMob);
@@ -208,7 +208,7 @@ export class RobotDebris extends Gibs {
   }
   protected leaveTrail() {
     if (prob(40)) world.spawn("/obj/effect/decal/cleanable/oil/streak", this.loc);
-    else if (prob(10)) doSparks(3, this);
+    else if (prob(10)) doSparks(3, true, this);
   }
 }
 

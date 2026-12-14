@@ -610,7 +610,7 @@ export class Airlock extends Door implements UIHost {
     if (!this.hasPower()) return false;
     if (this.shockCooldown > world.time) return false;
     if (!prob(prb)) return false;
-    doSparks(5, this);
+    doSparks(5, true, this);
     if (electrocuteMob(user, this.getTurf()?.area ?? null, this, 1, true)) {
       this.shockCooldown = world.time + 10;
       return true;

@@ -257,7 +257,7 @@ export class Cleanbot extends Bot {
     world.spawn("/obj/item/reagent_containers/glass/bucket", Tsec);
     world.spawn("/obj/item/assembly/prox_sensor", Tsec);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
-    doSparks(3, this);
+    doSparks(3, true, this);
     super.explode();
   }
 

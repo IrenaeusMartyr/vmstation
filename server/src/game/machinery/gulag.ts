@@ -287,7 +287,7 @@ export class GulagConsole extends Computer implements UIHost {
     prisoner.forceMove(beacon.getTurf());
     prisoner.paralyze(40);
     prisoner.toChat("<span class='warning'>The teleportation makes you a little dizzy.</span>");
-    doSparks(3, prisoner);
+    doSparks(3, true, prisoner);
     tp.locked = false;
     tp.toggleOpen();
   }

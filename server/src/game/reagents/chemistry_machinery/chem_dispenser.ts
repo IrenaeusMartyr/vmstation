@@ -30,7 +30,8 @@ import type { UIHost } from "../../ui";
 const MAX_NAME_LEN = 42;
 
 /** ckey(): lowercase letters and digits only */
-export const ckey = (s: string) => s.toLowerCase().replace(/[^a-z0-9@]/g, "");
+import { ckey } from "../../util";
+export { ckey };
 
 /** translate_legacy_chem_id() */
 export function translateLegacyChemId(id: string): string {

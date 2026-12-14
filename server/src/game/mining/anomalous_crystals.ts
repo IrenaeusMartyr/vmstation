@@ -58,10 +58,10 @@ export class AnomalousCrystal extends Machinery {
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     if (P.isType("/obj/item/projectile/magic")) {
-      this.activationReaction(P.firer, "magic", P.damageType);
+      this.activationReaction((P.firer instanceof Mob ? P.firer : null), "magic", P.damageType);
       return false;
     }
-    this.activationReaction(P.firer, P.flag, P.damageType);
+    this.activationReaction((P.firer instanceof Mob ? P.firer : null), P.flag, P.damageType);
     return r;
   }
   override bumpedBy(thing: Movable) {

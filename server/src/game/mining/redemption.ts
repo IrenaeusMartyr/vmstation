@@ -302,7 +302,7 @@ export class OreRedemption extends MineralMachine implements UIHost {
   }
 
   override exAct(severity: number, target?: Atom) {
-    doSparks(5, this);
+    doSparks(5, true, this);
     super.exAct(severity, target);
   }
   override powerChange() {

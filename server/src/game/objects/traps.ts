@@ -44,7 +44,7 @@ export class Trap extends Structure {
   /** flare(): visible, and recharging */
   flare() {
     this.visibleMessage(this.flareMessage);
-    if (this.sparks) doSparks(4, this);
+    if (this.sparks) doSparks(4, true, this);
     this.alpha = 200;
     this.lastTrigger = world.time;
     this.charges--;

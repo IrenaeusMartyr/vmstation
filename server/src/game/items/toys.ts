@@ -324,7 +324,7 @@ export class SnapPop extends Item {
   popBurst(n = 3, _cardinalOnly = 1) {
     if (this.destroyed) return;
     const T = this.getTurf();
-    if (T) doSparks(n, T);
+    if (T) doSparks(n, true, T);
     world.spawn(this.ashType, this.loc);
     this.visibleMessage(`<span class='warning'>${e(this.name)} explodes!</span>`, undefined, "<span class='italics'>You hear a snap!</span>");
     this.playSound("sound/effects/snap.ogg", 50, true);

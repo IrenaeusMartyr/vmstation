@@ -5,6 +5,7 @@
 //
 // Credit where due (from the original file): VelardAmakar, SkowronX, FuryMcFlurry and PJB3005 from /vg/ for the
 // design, assets and the first attempt; Xhuis and ChangelingRain from /tg/ for the mode and its upkeep.
+import type { Countdown } from "../effects/countdown";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { ArmorType } from "../../engine/obj";
 import type { Mecha } from "../mecha/mecha";
@@ -746,6 +747,7 @@ export class Ark extends ClockworkStructure {
   recallsRemaining = 1;
   recalling = false;
   glow: Atom | null = null;
+  countdown: Countdown | null = null;
   private nextSecond = 0;
   override initialize() {
     super.initialize();
@@ -861,6 +863,10 @@ export class Ark extends ClockworkStructure {
   second() {
     adjustClockworkPower(2.5);
     if (this.secondsUntilActivation > 0) {
+      if (!this.countdown) {
+        this.countdown = world.spawn<Countdown>("/obj/effect/countdown/clockworkgate", this);
+        this.countdown.start();
+      }
       this.secondsUntilActivation--;
       if (!clockState.scriptUnlocked && this.initialActivationDelay * 0.5 > this.secondsUntilActivation) {
         clockState.scriptUnlocked = true;
@@ -937,6 +943,7 @@ export class Ark extends ClockworkStructure {
   }
   /** Ratvar comes through */
   fulfil() {
+    this.countdown?.stop();
     this.purposeFulfilled = true;
     for (const p of world.players) p.sendSound({ file: "sound/effects/ratvar_rises.ogg", volume: 100, channel: "ark" } as never);
     this.addTimer(() => {
@@ -954,6 +961,8 @@ export class Ark extends ClockworkStructure {
     SSshuttle.clearHostileEnvironment(this);
     this.glow?.qdel();
     this.glow = null;
+    this.countdown?.qdel();
+    this.countdown = null;
     for (const c of [...clockObjects]) if (c.isType("/obj/effect/clockwork/city_of_cogs_rift")) c.qdel();
     if (!this.purposeFulfilled && clockState.modeActive) {
       hierophantMessage("<span class='bold large_brass'>The Ark has fallen!</span>");
@@ -976,6 +985,7 @@ export class Ark extends ClockworkStructure {
   /** deconstruct(FALSE): a parting explosion */
   override objDestruction(_damageFlag: ArmorType | null) {
     if (this.purposeFulfilled) return void this.qdel();
+    this.countdown?.stop();
     this.visibleMessage(`<span class='userdanger'>${e(this.name)} begins to pulse uncontrollably... you might want to run!</span>`);
     for (const p of world.players) {
       const m = p.mob;
@@ -1019,6 +1029,16 @@ function dirText(from: Turf, to: Turf) {
 
 // ---- ratvar_act() ----
 /** What Ratvar's light does: floors and walls turn to brass, the unenlightened burn */
+/** cult/ratvar_act(): if we haven't changed type, a flash of gold */
+function ratvarGoldFlash(t: Turf) {
+  const previouscolor = t.color;
+  t.color = "#FAE48C";
+  t.addTimer(() => {
+    t.color = previouscolor;
+    t.updateAtomColour();
+  }, 8);
+}
+
 export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probability = 40): boolean {
   if (a.destroyed) return false;
   if (a.isTurf()) {
@@ -1028,7 +1048,11 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
       if (ignoreMobs && c instanceof Mob) continue;
       if (c instanceof Mob || hit) ratvarAct(c);
     }
-    if (!hit) return false;
+    // the blood cult's engraved floor and runed wall, still theirs, flash gold
+    if (!hit) {
+      if (t.isType("/turf/closed/wall/mineral/cult") || t.isType("/turf/open/floor/engine/cult")) ratvarGoldFlash(t);
+      return false;
+    }
     if (t.isType("/turf/open/floor/clockwork") || t.isType("/turf/closed/wall/clockwork")) return true;
     if (t.isType("/turf/open/floor/engine/cult")) t.changeTurf("/turf/open/floor/clockwork");
     else if (t.isType("/turf/open/floor")) t.changeTurf("/turf/open/floor/clockwork");
@@ -1271,8 +1295,8 @@ export class CogsRift extends Structure {
     a.visibleMessage(`<span class='danger'>${e(a.name)} passes through ${e(this.name)}!</span>`);
     a.forceMove(dest);
     a.visibleMessage(`<span class='danger'>${e(a.name)} materializes from the air!</span>`, `<span class='boldannounce'>You pass through ${e(this.name)} and appear ${isServant(a) ? "back at the City of Cogs" : "somewhere unfamiliar. Looks like it was a one-way trip.."}.</span>`, undefined, a instanceof Mob ? a : null);
-    doSparks(5, this);
-    doSparks(5, a);
+    doSparks(5, true, this);
+    doSparks(5, true, a);
     if (a instanceof Living) {
       a.overlayFullscreen("flash", Fullscreen.FlashStatic);
       a.clearFullscreen("flash", 5);

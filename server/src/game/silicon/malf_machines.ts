@@ -1,5 +1,6 @@
 // The malf AI's machines: the animated machine (simple_animal/hostile/mimic.dm, mimic/copy/machine) and the
 // Automatic Robotic Factory 5000 (game/machinery/transformer.dm).
+import type { Countdown } from "../effects/countdown";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
@@ -49,7 +50,7 @@ export class Transformer extends Machinery {
   cooldownTimer = 0;
   robotCellCharge = 5000;
   masterAI: AI | null = null;
-  countdown: (Atom & { attach(a: Atom): void; start(): void; getValue: (a: Atom) => string | number | null }) | null = null;
+  countdown: Countdown | null = null;
 
   override initialize() {
     super.initialize();
@@ -58,12 +59,8 @@ export class Transformer extends Machinery {
       const t = world.turfAt(this.x + dx, this.y, this.z);
       if (t) world.spawn("/obj/machinery/conveyor/auto", t, { dir: 8 });
     }
-    this.countdown = world.spawn("/obj/effect/countdown/transformer", null) as unknown as Transformer["countdown"];
-    if (this.countdown) {
-      this.countdown.attach(this);
-      this.countdown.getValue = () => (this.cooldown ? Math.max(0, Math.round((this.cooldownTimer - world.time) / 10)) : null);
-      this.countdown.start();
-    }
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/transformer", this);
+    this.countdown.start();
     this.updateIcon();
   }
 

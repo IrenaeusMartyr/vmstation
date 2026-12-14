@@ -5,7 +5,7 @@ import { BulletAct } from "../../../engine/atom";
 import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
-import { Intent, type Mob } from "../../../engine/mob";
+import { Intent, Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
 import type { Movable, ThrownThing } from "../../../engine/movable";
 import { registerType } from "../../../engine/registry";
@@ -148,7 +148,7 @@ export class Honkbot extends Bot {
     const beam = P.isType("/obj/item/projectile/beam");
     const burnBullet = P.isType("/obj/item/projectile/bullet") && P.damageType === "fire";
     const bruteShot = P.damageType === "brute" && !P.nodamage && P.damage < this.health && P.firer instanceof Human;
-    if ((beam || burnBullet || bruteShot) && P.firer) this.retaliate(P.firer);
+    if ((beam || burnBullet || bruteShot) && P.firer instanceof Mob) this.retaliate(P.firer as Mob);
     return super.bulletAct(P, defZone);
   }
 
@@ -334,7 +334,7 @@ export class Honkbot extends Bot {
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
     world.spawn(this.bikehorn, Tsec);
     world.spawn("/obj/item/assembly/prox_sensor", Tsec);
-    doSparks(3, this);
+    doSparks(3, true, this);
     world.spawn("/obj/effect/decal/cleanable/oil", this.loc);
     super.explode();
   }

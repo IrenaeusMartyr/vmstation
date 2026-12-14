@@ -56,12 +56,15 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
   if (a.destroyed) return false;
   if (a.isTurf()) {
     const t = a as Turf;
+    // plasteel/cult/narsie_act(): nothing at all
+    if (t.isType("/turf/open/floor/plasteel/cult")) return false;
     const hit = force || prob(probability);
     for (const c of [...t.contents]) {
       if (ignoreMobs && c instanceof Mob) continue;
       if (c instanceof Mob || hit) narsieAct(c);
     }
-    if (!hit) return false;
+    // clockwork/narsie_act(): still clockwork, it flashes red
+    if (!hit) return (t as Turf & { narsieFlash?(): void }).narsieFlash?.(), false;
     if (t.isType("/turf/open/floor/carpet") || t.isType("/turf/open/floor/engine/cult")) return true;
     if (t.isType("/turf/open/floor")) t.changeTurf("/turf/open/floor/engine/cult");
     else if (t.isType("/turf/closed/wall") && !t.isType("/turf/closed/wall/mineral/cult")) t.changeTurf("/turf/closed/wall/mineral/cult");

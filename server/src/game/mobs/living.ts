@@ -550,8 +550,11 @@ export class Living extends Mob {
     return dat.length ? dat.join("") : null;
   }
 
+  /** MOBILITY_MOVE taken out of mobility_flags by hand (the step trigger thrower), until update_mobility() recomputes it */
+  mobilityMoveCleared = false;
   /** Works out if we're lying down etc and updates the sprite */
   updateMobility() {
+    this.mobilityMoveCleared = false;
     const now = Date.now();
     const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now || !(this.getLegIgnore() || this.getNumLegs() > 0);
     if (shouldLie !== this.lying) {
@@ -561,17 +564,16 @@ export class Living extends Mob {
       this.density = !shouldLie;
       this.layer = shouldLie ? 3.8 : 4;
       this.turn = shouldLie ? (this.dir & 8 ? 270 : 90) : 0;
-      if (shouldLie) {
-        // Drop whatever you're holding when you fall over, except when resting on purpose
-        if (this.stat !== Stat.Conscious || this.knockdownUntil > now || this.paralyzedUntil > now) this.dropAllHeld();
-      }
+      // fall(!canstand_involuntary): resting on purpose isn't a forced fall
+      if (shouldLie) this.fall(this.stat !== Stat.Conscious || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now || !(this.getLegIgnore() || this.getNumLegs() > 0));
       this.updateIcon();
     }
     this.updateHud();
   }
 
-  dropAllHeld() {
-    for (const h of this.held) if (h) this.dropItem(h);
+  /** fall(): without the use of its hands, what it held falls with it */
+  fall(_forced: boolean) {
+    if (this.incapacitated(true, true)) this.dropAllHeld();
   }
 
   /** unequip_everything(): what's worn comes off onto the floor, then what's held */
@@ -2388,6 +2390,7 @@ export class Living extends Mob {
    * paralyzed, immobilized, buckled, choked, frozen or in stasis, and with an arm or a leg
    */
   get mobilityMove(): boolean {
+    if (this.mobilityMoveCleared) return false;
     const now = Date.now();
     const softcrit = this.stat === Stat.SoftCrit;
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || softcrit) && !this.hasTrait(Trait.DeathComa);

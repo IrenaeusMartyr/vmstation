@@ -453,7 +453,7 @@ export class Medbot extends Bot {
     if (this.reagentGlass) this.dropPart(this.reagentGlass, Tsec);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
     if (this.emagged && prob(25)) this.playSound("sound/voice/medbot/insult.ogg", 50);
-    doSparks(3, this);
+    doSparks(3, true, this);
     super.explode();
   }
 

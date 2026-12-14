@@ -500,7 +500,7 @@ export class NinjaSuit extends Clothing {
     K.forceMove(KT);
     if (inview) {
       // Thrown back, hurting whoever's in the way
-      doSparks(5, K);
+      doSparks(5, true, K);
       H.playSound("sparks", 50, true);
       H.visibleMessage(`<span class='danger'>${e(theName(K.name))} flies towards ${e(H.name)}!</span>`, `<span class='warning'>You hold out your hand and ${e(theName(K.name))} flies towards you!</span>`);
       K.throwAt(H, distance + 1, K.throwSpeed, H);
@@ -610,7 +610,7 @@ async function drainLoop(target: Atom, S: NinjaSuit, H: Human, G: NinjaGloves, a
       maxcapacity = true;
     }
     if (!(await H.doAfter(10, needTarget ? target : null))) break;
-    if (sparkAt) doSparks(5, sparkAt);
+    if (sparkAt) doSparks(5, true, sparkAt);
     target.getTurf()?.playSound("sparks", 50, true);
     take(drain);
     S.cell!.give(drain);
@@ -701,7 +701,7 @@ async function ninjadrainAct(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): P
         sc.charge = sc.maxcharge;
         maxcapacity = true;
       } else total += drained;
-      doSparks(5, S);
+      doSparks(5, true, S);
     }
     return total;
   }
@@ -779,7 +779,7 @@ export class EnergyNet extends Structure {
     if (facility.length) A.forceMove(pick(facility));
     A.toChat("<span class='danger'>You appear in a strange place!</span>");
     if (this.master && !this.master.destroyed) this.master.toChat(`<span class='notice'><b>SUCCESS</b>: transport procedure of ${e(A.name)} complete.</span>`);
-    doSparks(5, A);
+    doSparks(5, false, A);
     A.playSound("sound/effects/phasein.ogg", 25, true);
     A.playSound("sound/effects/sparks2.ogg", 50, true);
     world.spawn("/obj/effect/temp_visual/dir_setting/ninja/phase", A.getTurf(), { dir: A.dir });
@@ -824,7 +824,7 @@ export class EnergyKatana extends Item {
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (this.dashToggled && user instanceof Living) this.jaunt.teleport(user, target);
     if (proximity && ((target instanceof Obj && !target.isTurf()) || target instanceof Silicon)) {
-      doSparks(5, this);
+      doSparks(5, false, this);
       user.playSound("sparks", 50, true);
       user.playSound("sound/weapons/blade1.ogg", 50, true);
       target.emagAct(user);
@@ -861,7 +861,7 @@ export class EnergyKatana extends Item {
     if (!(user instanceof Human)) return;
     this.forceMove(user.getTurf());
     if (doSpark) {
-      doSparks(5, this);
+      doSparks(5, false, this);
       this.getTurf()?.playSound("sparks", 50, true);
     }
     let msg: string;

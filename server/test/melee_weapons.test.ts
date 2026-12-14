@@ -51,8 +51,8 @@ test("melee weapons", async () => {
   assert.ok(saber.wielded && saber.iconState === "dualsaberred1" && saber.lightRange === 6, "wielded and lit");
   assert.ok(jedi.checkReflect("chest"), "lit, it reflects");
   const laser = fireProjectile("/obj/item/projectile/beam/laser", at(-1, 0), jedi, shooter) as any;
-  for (let i = 0; i < 6 && laser.stepOnce(); i++);
-  SSprojectiles.flying.delete(laser);
+  for (let i = 0; i < 6 && !laser.destroyed; i++) laser.pixelMove(1);
+  SSprojectiles.processing.delete(laser);
   assert.equal(jedi.getFireLoss(), 0, "not burnt");
   assert.equal(laser.firer, jedi, "now it's the jedi's shot");
   // Unwielded, it doesn't even block

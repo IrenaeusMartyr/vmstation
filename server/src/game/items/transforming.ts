@@ -264,7 +264,7 @@ export class EnergyBlade extends EnergyWeapon {
   override type = "/obj/item/melee/transforming/energy/blade";
   override initialize() {
     super.initialize();
-    doSparks(5, this);
+    doSparks(5, true, this);
   }
   override transformWeapon(_user: Mob, _supressMessageText = false): boolean {
     return false;

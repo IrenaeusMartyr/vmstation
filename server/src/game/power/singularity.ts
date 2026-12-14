@@ -76,7 +76,7 @@ function bumpField(field: Machinery & { hasShocked: boolean }, am: Movable) {
   if (field.hasShocked) return;
   field.hasShocked = true;
   const t = am.getTurf();
-  if (t) doSparks(5, t);
+  if (t) doSparks(5, true, t);
   // Throw them straight away from the field, all the way to the edge of the map (well, 200 tiles)
   const dx = Math.sign(am.x - field.x), dy = Math.sign(am.y - field.y);
   const target = t ? world.turfAt(t.x + dx * 20, t.y + dy * 20, t.z) ?? t : null;

@@ -1018,7 +1018,7 @@ export class Closet extends Structure {
     this.broken = true;
     this.locked = false;
     this.objFlags |= EMAGGED;
-    doSparks(3, this);
+    doSparks(3, true, this);
     this.playSound("sound/effects/sparks4.ogg", 50, true);
     if (user) user.visibleMessage(`<span class='warning'>Sparks fly from ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You short out the lock of ${escapeHtml(this.name)}.</span>`, undefined, user);
     this.updateIcon();

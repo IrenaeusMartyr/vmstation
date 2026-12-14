@@ -188,7 +188,7 @@ export class KineticProjectile extends Projectile {
       for (const m of ka.modkits) m.projectileStrikePredamage(this, t, target, ka);
       for (const m of ka.modkits) m.projectileStrike(this, t, target, ka);
     }
-    if (t instanceof Mineral) t.gets_drilled(this.firer);
+    if (t instanceof Mineral) t.getsDrilled((this.firer instanceof Mob ? this.firer : null));
     const fx = world.spawn<Atom>("/obj/effect/temp_visual/kinetic_blast", t);
     if (this.color) fx.color = this.color;
   }
@@ -334,7 +334,7 @@ export class AoeModkit extends Modkit {
   override projectileStrike(k: KineticProjectile, t: Turf, target: Atom | null) {
     if (this.statsStolen) return;
     world.spawn("/obj/effect/temp_visual/explosion/fast", t);
-    if (this.turfAoe) for (const n of [...world.turfsInRange(t, 1)]) if (n !== t && n instanceof Mineral) n.gets_drilled(k.firer);
+    if (this.turfAoe) for (const n of [...world.turfsInRange(t, 1)]) if (n !== t && n instanceof Mineral) n.getsDrilled((k.firer instanceof Mob ? k.firer : null));
     if (!this.modifier) return;
     for (const n of world.turfsInRange(t, 1)) {
       for (const l of [...n.contents]) {
@@ -374,7 +374,7 @@ export class ResonatorBlastModkit extends Modkit {
       r.burst();
       return;
     }
-    ResonanceField.create(t, k.firer, null, 30);
+    ResonanceField.create(t, (k.firer instanceof Mob ? k.firer : null), null, 30);
   }
 }
 
@@ -541,7 +541,7 @@ export class ResonanceField extends TempVisual {
     const t = this.getTurf();
     if (t) {
       world.spawn("/obj/effect/temp_visual/resonance_crush", t);
-      if (t instanceof Mineral) t.gets_drilled(this.creator);
+      if (t instanceof Mineral) t.getsDrilled(this.creator);
       // The rock is floor now; the blast feels the air that's there
       const here = world.turfAt(t.x, t.y, t.z) ?? t;
       this.checkPressure(here);

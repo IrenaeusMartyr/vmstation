@@ -162,7 +162,7 @@ export class Hivebot extends HostileAnimal {
   }
 
   override death(_gibbed = false) {
-    doSparks(3, this);
+    doSparks(3, true, this);
     super.death(true);
   }
 

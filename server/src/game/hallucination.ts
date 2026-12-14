@@ -533,57 +533,25 @@ async function halFakeFlood(t: Living) {
   for (const i of imgs) removeImage(t, i);
 }
 
-/** stray_bullet: a shot from just off screen, straight at you */
-const HAL_PROJECTILES: { name: string; state: string; color?: string; fire: string; hit?: string; wall?: string; impact?: string; impactWall?: string; brute?: boolean; effect(t: Living): void }[] = [
-  { name: "bullet", state: "bullet", fire: "gunshot", hit: "sound/weapons/pierce.ogg", wall: "ricochet", impact: "impact_bullet", impactWall: "impact_bullet", brute: true, effect: (t) => t.adjustStaminaLoss(60) },
-  { name: "laser", state: "laser", fire: "sound/weapons/laser.ogg", hit: "sound/weapons/sear.ogg", wall: "sound/weapons/effects/searwall.ogg", impact: "impact_laser", impactWall: "impact_laser_wall", effect: (t) => { t.adjustStaminaLoss(20); t.eyeBlurry = Math.max(t.eyeBlurry, 2); } },
-  { name: "electrode", state: "spark", color: "#FFFF00", fire: "sound/weapons/taser.ogg", hit: "sound/weapons/taserhit.ogg", effect: (t) => { t.paralyze(100); t.stuttering += 20; t.jitteriness = Math.max(t.jitteriness, 20); } },
-  { name: "disabler beam", state: "omnilaser", fire: "sound/weapons/taser2.ogg", hit: "sound/weapons/tap.ogg", wall: "sound/weapons/effects/searwall.ogg", impact: "impact_laser_blue", effect: (t) => t.adjustStaminaLoss(25) },
-  { name: "bolt", state: "cbbolt", fire: "sound/weapons/genhit.ogg", effect: (t) => { t.paralyze(100); t.stuttering += 5; t.adjustStaminaLoss(8); } },
-  { name: "bolt of change", state: "ice_1", fire: "sound/magic/staff_change.ogg", effect: (t) => void halSelfDelusion(t, undefined, 300, false) },
-  { name: "bolt of death", state: "pulse1_bl", fire: "sound/magic/wandodeath.ogg", effect: (t) => void halDeath(t) },
+/** stray_bullet: a shot from just off screen, straight at you (the projectiles are projectile_types.ts's) */
+const HAL_PROJECTILE_TYPES = [
+  "/obj/item/projectile/hallucination/bullet", "/obj/item/projectile/hallucination/laser", "/obj/item/projectile/hallucination/taser",
+  "/obj/item/projectile/hallucination/disabler", "/obj/item/projectile/hallucination/ebow", "/obj/item/projectile/hallucination/change",
+  "/obj/item/projectile/hallucination/death",
 ];
 async function halStrayBullet(t: Living) {
   const here = t.getTurf();
   if (!here) return;
-  const starts = [...world.turfsInRange(here, 8)].filter((x) => dist(x, here) === 8 && !x.density && x instanceof OpenTurf);
+  // view(world.view+1) - view(world.view): the ring just off screen
+  const starts = [...world.turfsInRange(here, 8)].filter((x) => dist(x, here) === 8 && x instanceof OpenTurf);
   if (!starts.length) return;
   const start = pick(starts);
-  const p = pick(HAL_PROJECTILES);
-  playSoundLocal(t, start, p.fire, 60, true);
-  const bolt = spawnHal(start, t, "icons/obj/projectiles", p.state, { name: p.name, layer: 4.1, color: p.color });
-  if (!bolt) return;
-  const flashAt = async (on: Atom, state: string, ds: number) => {
-    const img = addImage(t, { on, overlay: { icon: "icons/effects/blood", state, layer: 4.2, px: rand(-4, 4), py: rand(-4, 4) } });
-    await sleep(ds);
-    removeImage(t, img);
-  };
-  try {
-    for (let i = 0; i < 20 && !bolt.destroyed; i++) {
-      const cur = bolt.getTurf()!;
-      if (cur === t.getTurf()) {
-        // Hit
-        if (p.hit) playSoundLocal(t, t, p.hit, 100, true);
-        t.toChat(`<span class='userdanger'>${e(t.name)} is hit by a ${e(p.name)} in the chest!</span>`);
-        p.effect(t);
-        if (p.brute) void flashAt(t, `splatter${pick(CARDINALS.includes(bolt.dir) ? [3, 4, 5] : [1, 2, 6])}`, 5);
-        else if (p.impact) void flashAt(t, p.impact, 4);
-        return;
-      }
-      const next = cur.getStep(dirTo(cur.x, cur.y, t.x, t.y));
-      if (!next || next.density || next.contents.some((c) => c.density && !(c as Mob).isMob?.())) {
-        if (p.wall) playSoundLocal(t, cur, p.wall, 40, true);
-        if (p.impactWall && next) void flashAt(next, p.impactWall, 5);
-        return;
-      }
-      bolt.dir = dirTo(cur.x, cur.y, t.x, t.y);
-      bolt.glideMs = 50;
-      bolt.setLoc(next, true);
-      await sleep(0.5);
-    }
-  } finally {
-    bolt.qdel();
-  }
+  const projType = pick(HAL_PROJECTILE_TYPES);
+  const H = world.spawn<Atom & { halFireSound: string | null; halTarget: Living | null; preparePixelProjectile(target: Atom, source: Atom): void; fire(): void }>(projType, start);
+  if (H.halFireSound) playSoundLocal(t, start, H.halFireSound, 60, true);
+  H.halTarget = t;
+  H.preparePixelProjectile(t, start);
+  if (!H.destroyed) H.fire();
 }
 
 /** bolts: every door you can see bolts down. Or seems to */
@@ -789,7 +757,7 @@ async function halShock(t: Living) {
 }
 
 /** death: you died. Or did you? */
-async function halDeath(t: Living) {
+export async function halDeath(t: Living) {
   setScrewyhud(t, "dead");
   t.paralyze(300);
   t.silent += 10;

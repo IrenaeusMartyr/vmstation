@@ -83,10 +83,6 @@ export class BluespaceBeacon extends Machinery {
   }
 }
 
-// turf/levelupdate()
-world.events.on("turfChanged", (fresh: Turf) => {
-  for (const c of fresh.contents) if (c instanceof BluespaceBeacon) c.hide(!!fresh.intact);
-});
 
 registerType("/obj/item/beacon", Beacon);
 registerType("/obj/machinery/bluespace_beacon", BluespaceBeacon);

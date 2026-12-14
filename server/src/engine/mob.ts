@@ -425,6 +425,10 @@ export class Mob extends Movable {
 
   /** DblClickOn(): ignored by default; the first click of the pair already went through ClickOn() */
   dblClickOn(_A: Atom, _params: ClickParams) {}
+  /** canMobMousedown(): what takes the mouse press; carbons hand it to the item in the active hand */
+  canMobMousedown(_object: Atom | null, _params: Record<string, number>): Item | null {
+    return null;
+  }
 
   /** UnarmedAttack(): touching something with no item in hand. proximity is false when done from afar (telekinesis) */
   unarmedAttack(A: Atom, _proximity: boolean) {
@@ -706,6 +710,11 @@ export class Mob extends Movable {
   async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {}
 
   /** Drop something on the floor */
+  /** drop_all_held_items() */
+  dropAllHeld() {
+    for (const h of this.held) if (h) this.dropItem(h);
+  }
+
   dropItem(item: Item | null): boolean {
     if (!item || !this.isHolding(item)) return false;
     if (item.itemFlags & NODROP) {
@@ -928,6 +937,13 @@ export class Mob extends Movable {
     const v = s.destroyed ? null : s.storageHud(this);
     if (!v) this.viewingStorage = null;
     return v;
+  }
+
+  /** update_mouse_pointer(): the default pointer, or the mouse_pointer of the exosuit we're in */
+  updateMousePointer() {
+    if (!this.client) return;
+    const M = this.loc?.isType("/obj/mecha") ? (this.loc as Atom & { mousePointer?: string | null }) : null;
+    this.client.setMousePointer(M?.mousePointer ?? null);
   }
 
   updateHud() {

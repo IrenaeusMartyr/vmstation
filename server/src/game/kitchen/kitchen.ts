@@ -335,7 +335,7 @@ export class Microwave extends Machinery {
   /** spark() */
   spark() {
     this.visibleMessage(`<span class='warning'>Sparks fly around ${escapeHtml(this.theName())}!</span>`);
-    doSparks(2, this);
+    doSparks(2, true, this);
   }
 
   start() {

@@ -3,9 +3,9 @@
 // cargo, all the same machinery underneath
 import fs from "node:fs";
 import path from "node:path";
-import { NORTH, SOUTH, EAST, WEST, turnDir } from "@vmstation/shared";
+import { NORTH, SOUTH, EAST, WEST, turnDir, type Overlay } from "@vmstation/shared";
 import { Obj, EMAGGED } from "../../engine/obj";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, NOJAUNT_1, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { MOVE_FORCE_EXTREMELY_STRONG, type Movable } from "../../engine/movable";
@@ -25,7 +25,8 @@ import { isStationLevel } from "../levels";
 import { security, SEC_LEVELS } from "../announce";
 import type { Mob } from "../../engine/mob";
 import { edgeTarget } from "../effects/edge";
-import { rand } from "../util";
+import { pick, rand } from "../util";
+import { crosslinkedLevels, TRANSITIONEDGE } from "../space_transition";
 import "./ripple";
 import { prompts } from "../input";
 import type { Ripple } from "./ripple";
@@ -323,6 +324,12 @@ export const shuttleHooks = {
 /** get_docked(): the shuttle sitting at a dock */
 export function dockedAt(dockId: string): Shuttle | null {
   return shuttleHooks.shuttles().find((sh) => sh.currentDock === dockId) ?? null;
+}
+/** SSshuttle.is_in_shuttle_bounds(): in a shuttle's area (not transit's), or within a mobile shuttle's bounds */
+export function isInShuttleBounds(A: Atom): boolean {
+  const current = A.getTurf()?.area;
+  if (current?.isType("/area/shuttle") && !current.isType("/area/shuttle/transit")) return true;
+  return shuttleHooks.shuttles().some((M) => M.isInShuttleBounds(A));
 }
 /** /obj/docking_port/stationary: a spot shuttles dock at, which stays put while they come and go */
 function isStationaryPort(a: import("../../engine/atom").Atom) {
@@ -671,6 +678,20 @@ export class Shuttle {
   worldPos(t: Tile, x = this.x, y = this.y, angle = this.angle): [number, number] {
     const [rx, ry] = rotate(t.ox, t.oy, angle);
     return [x + rx, y + ry];
+  }
+
+  /** is_in_shuttle_bounds(): within the rectangle its port covers (return_coords) */
+  isInShuttleBounds(A: Atom): boolean {
+    const T = A.getTurf();
+    if (!T || T.z !== this.z || !this.tiles.length) return false;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const t of this.tiles) {
+      const [x, y] = this.worldPos(t);
+      xs.push(x);
+      ys.push(y);
+    }
+    return T.x >= Math.min(...xs) && T.x <= Math.max(...xs) && T.y >= Math.min(...ys) && T.y <= Math.max(...ys);
   }
 
   turfs(): Turf[] {
@@ -1097,30 +1118,99 @@ export function hyperspaceSound(sh: Shuttle, phase: "begin" | "progress" | "end"
   }
 }
 
-/** hyperspace. Shuttles sit here while flying */
+/** get_transit_state(): which speedspace frame a transit turf shows, staggered along its flow */
+export function getTransitState(T: Turf): number {
+  const p = 9;
+  let s: number;
+  switch (T.dir) {
+    case NORTH:
+      s = ((-p * T.x + T.y) % 15) + 1;
+      if (s < 1) s += 15;
+      return s;
+    case EAST:
+      return ((T.x + p * T.y) % 15) + 1;
+    case WEST:
+      s = ((T.x - p * T.y) % 15) + 1;
+      if (s < 1) s += 15;
+      return s;
+    default:
+      return ((p * T.x + T.y) % 15) + 1;
+  }
+}
+/** get_transit_angle(): the speedspace frames run north to south, turned to the turf's flow */
+export function getTransitAngle(T: Turf): number {
+  switch (T.dir) {
+    case NORTH:
+      return 180;
+    case EAST:
+      return 90;
+    case WEST:
+      return -90;
+    default:
+      return 0;
+  }
+}
+
+/** /turf/open/space/transit: hyperspace. Shuttles sit here while flying, and whatever drifts off one is flung out
+ * at the edge of a crosslinked level */
 export class TransitTurf extends Space {
   override type = "/turf/open/space/transit";
+  override flags1 = NOJAUNT_1;
+  explosionBlock = Infinity;
   override initialize() {
     super.initialize();
-    const ns = this.dir === NORTH || this.dir === SOUTH;
-    this.iconState = `speedspace_${ns ? "ns" : "ew"}_${((this.x + this.y * 3) % 15) + 1}`;
+    this.updateTransitIcon();
+    for (const AM of [...this.contents]) this.throwAtom(AM as Movable);
   }
-  // Stepping off a moving shuttle into hyperspace yeets you to a random spot on the station z. The original did this too
-  override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
-    super.entered(thing, oldLoc);
-    if ((thing as any).isType?.("/obj/effect") || (thing as any).isType?.("/mob/dead")) return;
-    thing.addTimer(() => {
-      if (thing.loc !== this) return;
-      const z = world.stationZ;
-      const lvl = world.level(z)!;
-      for (let i = 0; i < 50; i++) {
-        const t = world.turfAt(Math.floor(Math.random() * lvl.width) + 1, Math.floor(Math.random() * lvl.height) + 1, z);
-        if (t instanceof Space) {
-          thing.forceMove(t);
-          return;
-        }
-      }
-    }, 5);
+  /** update_icon() */
+  private updateTransitIcon() {
+    this.iconState = `speedspace_ns_${getTransitState(this)}`;
+    this.turn = getTransitAngle(this);
+  }
+  override getSmoothUnderlayIcon(underlay: Overlay, askingTurf: Turf, adjacencyDir: number): boolean {
+    super.getSmoothUnderlayIcon(underlay, askingTurf, adjacencyDir);
+    underlay.state = `speedspace_ns_${getTransitState(askingTurf)}`;
+    underlay.turn = getTransitAngle(askingTurf);
+    return true;
+  }
+  override entered(AM: Movable, oldLoc: Atom | null) {
+    super.entered(AM, oldLoc);
+    if (!this.locate("/obj/structure/lattice")) this.throwAtom(AM);
+  }
+  /** throw_atom(): out to a random border turf of a crosslinked level, on the side the flow comes from */
+  private throwAtom(AM: Movable) {
+    if (!AM || AM.isType("/obj/docking_port")) return;
+    // Multi-tile objects are "in" multiple locs but its loc is it's true placement
+    if (AM.loc !== this) return;
+    const maxx = Math.max(...world.levels.map((l) => l.width));
+    const max = maxx - TRANSITIONEDGE;
+    const min = 1 + TRANSITIONEDGE;
+    const z = pick(crosslinkedLevels());
+    // now select coordinates for a border turf
+    let x: number;
+    let y: number;
+    switch (this.dir) {
+      case SOUTH:
+        x = rand(min, max);
+        y = max;
+        break;
+      case WEST:
+        x = max;
+        y = rand(min, max);
+        break;
+      case EAST:
+        x = min;
+        y = rand(min, max);
+        break;
+      default:
+        x = rand(min, max);
+        y = min;
+    }
+    AM.forceMove(world.turfAt(x, y, z));
+  }
+  /** CanBuildHere() */
+  protected override canBuildHere() {
+    return isInShuttleBounds(this);
   }
 }
 

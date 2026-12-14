@@ -2,6 +2,7 @@
 // mob/living/carbon/alien/special/facehugger.dm, the royal parasite in humanoid/queen.dm and the neurotoxin spit).
 // Resin walls and membranes, weeds that spread from their nodes, eggs that grow facehuggers and burst when prey comes
 // near, and nests that hold hosts. A facehugger leaps at an unprotected face and leaves an embryo behind.
+import { ProximityMonitor } from "../effects/proximity";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -134,8 +135,7 @@ export class AlienEgg extends AlienStructure {
   baseIcon = "egg";
   status = GROWING;
   child: Facehugger | null = null;
-  /** proximity_monitor range: 1 once grown */
-  proximity = 0;
+  proximityMonitor: ProximityMonitor | null = null;
   override initialize() {
     if (this.isType("/obj/structure/alien/egg/grown")) this.status = GROWN;
     if (this.isType("/obj/structure/alien/egg/burst")) this.status = BURST;
@@ -143,8 +143,13 @@ export class AlienEgg extends AlienStructure {
     this.updateIcon();
     if (this.status === GROWING || this.status === GROWN) this.child = world.spawn<Facehugger>("/obj/item/clothing/mask/facehugger", this);
     if (this.status === GROWING) this.addTimer(() => this.grow(), rand(MIN_GROWTH_TIME, MAX_GROWTH_TIME));
-    this.proximity = this.status === GROWN ? 1 : 0;
+    this.proximityMonitor = new ProximityMonitor(this, this.status === GROWN ? 1 : 0);
     if (this.status === BURST) this.objIntegrity = this.integrityFailure;
+  }
+  override destroy() {
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
+    super.destroy();
   }
   override updateIconState() {
     this.iconState = this.status === GROWING ? `${this.baseIcon}_growing` : this.status === GROWN ? this.baseIcon : `${this.baseIcon}_hatched`;
@@ -174,12 +179,12 @@ export class AlienEgg extends AlienStructure {
   grow() {
     this.status = GROWN;
     this.updateIcon();
-    this.proximity = 1;
+    this.proximityMonitor?.setRange(1);
   }
   /** Burst(): drops (and with kill, kills) the hugger inside */
   burst(kill = true) {
     if (this.status !== GROWN && this.status !== GROWING) return;
-    this.proximity = 0;
+    this.proximityMonitor?.setRange(0);
     this.status = BURST;
     this.updateIcon();
     this.flick("egg_opening");
@@ -203,22 +208,12 @@ export class AlienEgg extends AlienStructure {
     if (exposedTemperature > 500) this.takeDamage(5, "burn", "fire", false);
   }
   /** HasProximity(): grown eggs burst for prey without an embryo */
-  hasProximity(AM: Atom) {
+  override hasProximity(AM: Movable) {
     if (this.status !== GROWN || !(AM instanceof Living) || !canHug(AM)) return;
     if (AM.stat === Stat.Conscious && getOrganByType(AM as Carbon, "/obj/item/organ/body_egg/alien_embryo")) return;
     this.burst(false);
   }
 }
-
-// proximity_monitor: anything moving within range of a grown egg or a waiting facehugger
-world.events.on("mobMoved", (m: Mob) => {
-  const T = m.getTurf();
-  if (!T) return;
-  for (const A of world.inRange(T, 1)) {
-    if (A instanceof AlienEgg && A.proximity) A.hasProximity(m);
-    else if (A instanceof Facehugger && A.loc?.isTurf()) A.hasProximity(m);
-  }
-});
 
 // ---- nests ----
 
@@ -346,8 +341,9 @@ export class Facehugger extends Item {
     if (this.huggerStat === Stat.Conscious && finder instanceof Living) return this.hasProximity(finder);
     return false;
   }
-  hasProximity(AM: Atom) {
-    if (canHug(AM) && AM instanceof Living && Math.max(Math.abs(AM.x - this.x), Math.abs(AM.y - this.y)) <= 1 && AM.z === this.z) return this.leap(AM);
+  /** HasProximity(): from Crossed() and being found, as the hugger has no monitor of its own */
+  override hasProximity(AM: Atom) {
+    if (canHug(AM) && AM instanceof Living && this.adjacent(AM)) return this.leap(AM);
     return false;
   }
   /** throw_at(): a live one flies with its thrown sprite */

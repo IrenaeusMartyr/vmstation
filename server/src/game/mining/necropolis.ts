@@ -192,7 +192,7 @@ export class Collapse extends Effect {
     for (const M of world.mobsInView(T, 7)) M.client?.sendFx({ kind: "shake", duration: 1500 } as never);
     this.playSound("sound/effects/explosionfar.ogg", 200, true);
     this.visibleMessage("<span class='boldannounce'>The tendril falls inward, the ground around it widening into a yawning chasm!</span>");
-    for (const t of world.turfsInRange(T, 2)) if (!t.density) world.changeTurf(t, "/turf/open/chasm/lavaland");
+    for (const t of world.turfsInRange(T, 2)) if (!t.density) t.terraformTurf("/turf/open/chasm/lavaland", "/turf/open/chasm/lavaland");
     this.qdel();
   }
 }

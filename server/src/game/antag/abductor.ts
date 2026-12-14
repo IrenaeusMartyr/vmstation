@@ -725,7 +725,7 @@ export class UsedEnergyCuffs extends Item {
   override dropped(user: Mob) {
     user.visibleMessage(`<span class='danger'>${e(user.name)}'s ${e(this.name)} breaks in a discharge of energy!</span>`, `<span class='userdanger'>${e(user.name)}'s ${e(this.name)} breaks in a discharge of energy!</span>`);
     const T = user.getTurf();
-    if (T) doSparks(4, T);
+    if (T) doSparks(4, true, T);
     super.dropped(user);
     // DROPDEL
     this.qdel();

@@ -10,7 +10,7 @@ import { JOBS } from "./jobs";
 import { log, LogCategory } from "../log";
 import { Stat } from "../engine/mob";
 import { rand } from "./util";
-import { accounts, getAccount } from "./bank_accounts";
+import { accounts, accountsById, getAccount } from "./bank_accounts";
 import { moodOf } from "./mood";
 import { isStationLevel } from "./levels";
 import { IdCard } from "./items/items";
@@ -48,7 +48,7 @@ export const DEPARTMENT_ACCOUNT_NAMES: Record<Department, string> = {
 export class Account {
   /** account_id: a random six digits. The port keeps accounts by number, so a taken number is drawn again */
   readonly id: number;
-  balance = 0;
+  private accountBalance = 0;
   /** pink levels are rising: a CRAB-17 is draining it */
   beingDumped = false;
   withdrawDelay = 0;
@@ -56,11 +56,30 @@ export class Account {
     public holder: string,
     /** account_job, by title */
     public job: string,
+    /** add_to_accounts: one of SSeconomy.bank_accounts, paid every payday */
+    addToAccounts = true,
   ) {
     let id = rand(111111, 999999);
-    while (accounts.has(id)) id = rand(111111, 999999);
+    while (accountsById.has(id)) id = rand(111111, 999999);
     this.id = id;
-    accounts.set(id, this);
+    accountsById.set(id, this);
+    if (addToAccounts) accounts.set(id, this);
+  }
+  /** account_balance */
+  get balance(): number {
+    return this.accountBalance;
+  }
+  set balance(v: number) {
+    this.accountBalance = v;
+  }
+  /** bank_card_talk() */
+  bankCardTalk(message: string, force = false) {
+    bankCardTalk(this, message, force);
+  }
+  /** SSeconomy.get_dep_account(account_job.paycheck_department) */
+  jobDepartmentAccount(): Account | null {
+    const job = this.job ? JOBS.get(this.job) : null;
+    return job ? getDepAccount(job.paycheckDepartment) : null;
   }
   /** dumpeet() */
   dumpeet() {
@@ -105,6 +124,33 @@ export class Account {
     }
     bankCardTalk(this, "ERROR: Payday aborted, unable to contact departmental account.");
     return false;
+  }
+}
+
+/** /datum/bank_account/department: a department's budget as an account its cards can draw on. Its balance is the
+ * department's budget */
+export class DepartmentAccount extends Account {
+  constructor(readonly departmentId: Department) {
+    super(DEPARTMENT_ACCOUNT_NAMES[departmentId], "", false);
+  }
+  override get balance(): number {
+    return departmentBudgets[this.departmentId] ?? 0;
+  }
+  override set balance(v: number) {
+    departmentBudgets[this.departmentId] = v;
+  }
+}
+/** SSeconomy.generated_accounts: the department accounts */
+const departmentAccounts = new Map<string, DepartmentAccount>();
+/** get_dep_account() */
+export function getDepAccount(depId: string): DepartmentAccount | null {
+  return departmentAccounts.get(depId) ?? null;
+}
+
+/** /datum/bank_account/remote: an account not belonging to the local station */
+export class RemoteAccount extends Account {
+  constructor(holder: string) {
+    super(holder, "", false);
   }
 }
 
@@ -226,7 +272,10 @@ class EconomySubsystem extends Subsystem {
 
   override init() {
     const share = Math.round(this.budgetPool / Object.keys(DEPARTMENT_ACCOUNT_NAMES).length);
-    for (const dep of Object.keys(DEPARTMENT_ACCOUNT_NAMES)) departmentBudgets[dep] = share;
+    for (const dep of Object.values(Department)) {
+      departmentBudgets[dep] = share;
+      departmentAccounts.set(dep, new DepartmentAccount(dep));
+    }
   }
 
   /** RUNLEVEL_GAME: only while the round is on */

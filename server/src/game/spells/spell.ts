@@ -418,7 +418,7 @@ export abstract class Spell extends ProcHolder {
     for (const target of targets) {
       const location = target instanceof Living ? target.loc : target.isTurf() ? target : null;
       if (target instanceof Living && this.message) target.toChat(this.message);
-      if (this.sparksSpread && location) doSparks(this.sparksAmt, location);
+      if (this.sparksSpread && location) doSparks(this.sparksAmt, false, location);
       if (this.smokeSpread && location) {
         const kind = this.smokeSpread === 1 ? "/obj/effect/particle_effect/smoke" : this.smokeSpread === 2 ? "/obj/effect/particle_effect/smoke/bad" : this.smokeSpread === 3 ? "/obj/effect/particle_effect/smoke/sleeping" : null;
         if (kind) new SmokeSpread(kind).setUp(this.smokeAmt, location).start();

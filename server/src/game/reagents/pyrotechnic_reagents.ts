@@ -55,7 +55,7 @@ class Clf3Reagent extends Reagent {
     }
     if (T instanceof Floor) {
       if (prob(reacVolume)) {
-        T = T.makePlating();
+        T = T.makePlating() ?? T;
       } else if (prob(reacVolume)) {
         T.burnTile();
       }

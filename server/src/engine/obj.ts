@@ -183,6 +183,8 @@ export class Obj extends Movable {
   armor: Partial<Record<ArmorType, number>> | null = null;
   /** level: 1 for things laid under the floor, which fire can't reach while it's intact */
   level = 2;
+  /** hide(): called by the turf's levelupdate() when its floor is put down or taken up */
+  hide(_intact: boolean) {}
   /** acid_level: how much acid is on it */
   acidLevel = 0;
   /** SSfire_burning.processing: what's on fire */
@@ -306,18 +308,22 @@ export class Obj extends Movable {
     if (sound && flag !== "bomb" && flag !== "fire" && flag !== "acid") this.playAttackSound(amount, damageType);
     // Already at nothing: it's being destroyed, and isn't destroyed twice
     if (this.resistanceFlags & INDESTRUCTIBLE || this.objIntegrity <= 0) return 0;
-    if (amount < this.damageDeflection && damageType === "brute") return 0;
-    // No damage flag, no armour
-    // run_obj_armor(): armour penetration takes off the rating, never below a negative rating
-    let armor = flag ? (this.armor?.[flag] ?? 0) : 0;
-    if (armor) armor = Math.max(Math.min(armor, 0), Math.min(100, armor - armourPenetration));
-    // Full armour against an infinite blow is no damage, not NaN
-    const dealt = armor >= 100 ? 0 : Math.max(0, amount * (1 - armor / 100));
+    const dealt = this.runObjArmor(amount, damageType, flag, _attackDir, armourPenetration);
     if (!(dealt > 0)) return 0;
     this.objIntegrity = Math.max(0, this.objIntegrity - dealt);
     if (this.integrityFailure && this.objIntegrity <= this.integrityFailure) this.objBreak();
     if (this.objIntegrity <= 0) this.objDestruction(flag);
     return dealt;
+  }
+
+  /** run_obj_armor(): the damage left after deflection and armour; armour penetration takes off the rating, never
+   * below a negative rating, and no damage flag means no armour */
+  runObjArmor(amount: number, damageType: "brute" | "burn", flag: ArmorType | null, _attackDir = 0, armourPenetration = 0): number {
+    if (amount < this.damageDeflection && damageType === "brute") return 0;
+    let armor = flag ? (this.armor?.[flag] ?? 0) : 0;
+    if (armor) armor = Math.max(Math.min(armor, 0), Math.min(100, armor - armourPenetration));
+    // Full armour against an infinite blow is no damage, not NaN
+    return armor >= 100 ? 0 : Math.max(0, amount * (1 - armor / 100));
   }
 
   /** obj_defense.dm mech_melee_attack(): the mech's punch, or its selected equipment's damage, three times over */

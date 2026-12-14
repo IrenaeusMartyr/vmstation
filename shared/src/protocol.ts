@@ -214,6 +214,8 @@ export interface HudPacket {
   status?: Record<string, string | number | boolean>;
   moveIntent?: "run" | "walk";
   throwMode?: boolean;
+  /** canMobMousedown(): the active held item wants MouseDown, MouseDrag and MouseUp */
+  mouseDown?: boolean;
   pulling?: boolean;
   resting?: boolean;
   internals?: boolean;
@@ -339,6 +341,18 @@ export interface ClickInput {
   py?: number;
   /** Clicked a hud slot instead of a map atom */
   slot?: string;
+  /** screen-loc: the mouse in pixels from the eye's place on the screen (x right, y up), client.pixel_x/y and all */
+  sx?: number;
+  sy?: number;
+}
+
+/** A mouse press, drag or release over the map: what's under the mouse and where (client.mouseParams) */
+export interface MouseInput {
+  id: number;
+  px?: number;
+  py?: number;
+  sx?: number;
+  sy?: number;
 }
 
 export interface SayInput {
@@ -383,6 +397,8 @@ export const S2C = {
   clientPrefs: "client:prefs",
   /** window_flash(): flash the window to get the player's attention */
   windowFlash: "window:flash",
+  /** client.mouse_pointer_icon ({ icon }, null for the default pointer) */
+  mousePointer: "mouse:pointer",
   /** fit_viewport(): fit the map pane's width to the view */
   fitViewport: "viewport:fit",
   /** winget(client, "input", "text"): ask for the input bar's text ({ id }), answered with C2S.inputText */
@@ -406,6 +422,10 @@ export const C2S = {
   face: "face",
   click: "click",
   drag: "drag",
+  /** client/MouseDown, MouseUp and MouseDrag: only sent while the hud says the active item takes them (MouseInput) */
+  mouseDown: "mousedown",
+  mouseUp: "mouseup",
+  mouseDrag: "mousedrag",
   say: "say",
   verb: "verb",
   ui: "ui",
@@ -470,6 +490,9 @@ export interface FxPacket {
   rise?: boolean;
   /** flick with an icon and overlay: flick_overlay_view(), the icon state drawn over the atom for `duration` ms */
   overlay?: boolean;
+  /** flick with an icon and overlay: the overlay's pixel offsets */
+  px?: number;
+  py?: number;
   /** shake: shake_camera()'s strength, in tiles of offset */
   strength?: number;
   /** screen: the transform of the map planes (not the hud), as BYOND's [a, b, d, e] (y up), animated to over `duration` ms */

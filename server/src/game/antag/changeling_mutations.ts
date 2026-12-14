@@ -225,9 +225,9 @@ class TentacleProjectile extends Projectile {
   override type = "/obj/item/projectile/tentacle";
   private chain: Beam | null = null;
 
-  override fire(from: Turf, target: Atom, firer: Mob | null) {
-    super.fire(from, target, firer);
-    if (firer) this.chain = beam(firer, this, "tentacle", "icons/effects/beam.dmi", Infinity, Infinity, "/obj/effect/ebeam", 1);
+  override fire(angle: number | null = null, directTarget: Atom | null = null) {
+    if (this.firer) this.chain = beam(this.firer, this, "tentacle", "icons/effects/beam.dmi", Infinity, Infinity, "/obj/effect/ebeam", 1);
+    super.fire(angle, directTarget);
   }
 
   /** tentacle_grab(): straight into an aggressive grab */

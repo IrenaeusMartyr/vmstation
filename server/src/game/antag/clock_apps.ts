@@ -38,6 +38,7 @@ import {
 import { ClockworkItem, ClockworkSlab } from "./clock_slab";
 import { ConstructScripture, CreateObjectScripture, registerScripture } from "./clock_scripture";
 import { ReplicaFabricator, procureGateway } from "./clock_scripts";
+import { ClockworkWall } from "../turfs/clockwork_turfs";
 
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
@@ -432,6 +433,8 @@ export class Eminence extends Mob {
   override type = "/mob/camera/eminence";
   lastWarning = 0;
   lastFailedTurf: Turf | null = null;
+  /** superheated_walls: how many clockwork walls are superheated, up to SUPERHEATED_CLOCKWORK_WALL_LIMIT */
+  superheatedWalls = 0;
   override initialize() {
     super.initialize();
     this.invisibility = 60;
@@ -572,7 +575,7 @@ export class Eminence extends Mob {
    *  recalls to the Ark or works a trap trigger */
   override clickOn(A: Atom, params: ClickParams) {
     if (params.shift) return void A.examine(this);
-    if (params.alt && A.isType("/turf/closed/wall/clockwork")) return this.superheat(A as Turf);
+    if (params.alt && A instanceof ClockworkWall) return this.superheat(A);
     if (params.button === "middle" || params.ctrl) return void this.issueCommand(A);
     if (A === clockState.ark) return void this.massRecall();
     if (A instanceof TrapTrigger) {
@@ -582,39 +585,20 @@ export class Eminence extends Mob {
     }
   }
   /** superheat_wall() */
-  superheat(wall: Turf) {
-    const heated = (wall as Turf & { heated?: boolean }).heated;
-    if (superheatedWalls >= 20 && !heated) return this.toChat("<span class='warning'>You're exerting all of your power superheating this many walls already! Cool some down first!</span>");
-    toggleWallHeat(wall);
-    if ((wall as Turf & { heated?: boolean }).heated) {
-      superheatedWalls++;
-      this.toChat(`<span class='neovgre_small'>You superheat ${e(wall.name)}. <b>Superheated walls:</b> ${superheatedWalls}/20</span>`);
+  superheat(wall: ClockworkWall) {
+    if (this.superheatedWalls >= SUPERHEATED_CLOCKWORK_WALL_LIMIT && !wall.heated) return this.toChat("<span class='warning'>You're exerting all of your power superheating this many walls already! Cool some down first!</span>");
+    wall.turnUpTheHeat();
+    if (wall.heated) {
+      this.superheatedWalls++;
+      this.toChat(`<span class='neovgre_small'>You superheat ${e(wall.name)}. <b>Superheated walls:</b> ${this.superheatedWalls}/${SUPERHEATED_CLOCKWORK_WALL_LIMIT}</span>`);
     } else {
-      superheatedWalls--;
-      this.toChat(`<span class='neovgre_small'>You cool ${e(wall.name)}. <b>Superheated walls:</b> ${superheatedWalls}/20</span>`);
+      this.superheatedWalls--;
+      this.toChat(`<span class='neovgre_small'>You cool ${e(wall.name)}. <b>Superheated walls:</b> ${this.superheatedWalls}/${SUPERHEATED_CLOCKWORK_WALL_LIMIT}</span>`);
     }
   }
 }
-let superheatedWalls = 0;
-world.events.on("roundStart", () => (superheatedWalls = 0));
-function toggleWallHeat(wall: Turf) {
-  const w = wall as Turf & { heated?: boolean; hardness?: number; slicingDuration?: number };
-  w.heated = !w.heated;
-  if (w.heated) {
-    wall.name = `superheated ${wall.name}`;
-    wall.visibleMessage(`<span class='warning'>${e(wall.name)} sizzles with heat!</span>`);
-    wall.playSound("sound/machines/fryer/deep_fryer_emerge.ogg", 50, true);
-    w.hardness = -100;
-    w.slicingDuration = 150;
-    wall.color = "#FFC3C3";
-  } else {
-    wall.name = wall.name.replace(/^superheated /, "");
-    wall.visibleMessage(`<span class='notice'>${e(wall.name)} cools down.</span>`);
-    w.hardness = 10;
-    w.slicingDuration = 80;
-    wall.color = null;
-  }
-}
+/** SUPERHEATED_CLOCKWORK_WALL_LIMIT */
+const SUPERHEATED_CLOCKWORK_WALL_LIMIT = 20;
 function dirName(from: Atom, to: Atom) {
   const dx = Math.sign(to.x - from.x);
   const dy = Math.sign(to.y - from.y);

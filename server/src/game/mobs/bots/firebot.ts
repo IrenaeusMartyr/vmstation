@@ -299,7 +299,7 @@ export class Firebot extends Bot {
     world.spawn("/obj/item/clothing/head/hardhat/red", Tsec);
     if (Tsec instanceof OpenTurf) Tsec.makeSlippery(TurfWet.Water, 100, 50);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
-    doSparks(3, this);
+    doSparks(3, true, this);
     super.explode();
   }
 }

@@ -150,10 +150,6 @@ export class WormholeJaunter extends Item {
     return false;
   }
 }
-world.events.on("chasmFall", (m: Living, out: { saved: boolean }) => {
-  const jaunter = (m as Living & { allItems?(): Item[] }).allItems?.().find((i): i is WormholeJaunter => i instanceof WormholeJaunter);
-  if (jaunter && jaunter.chasmReact(m)) out.saved = true;
-});
 
 // ---- armour plates ----
 interface PlateSpec {

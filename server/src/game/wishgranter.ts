@@ -222,7 +222,7 @@ export class MeatGrinder extends Obj {
     if (this.triggered || !(thing instanceof Human) || thing.stat === Stat.Dead || !thing.ckey) return;
     this.visibleMessage(`<span class='warning'>${e(thing.name)} triggered ${e(this.name)}!</span>`);
     this.triggered = true;
-    doSparks(3, this);
+    doSparks(3, true, this);
     explosion(thing, 1, 0, 0, 0);
     this.qdel();
   }

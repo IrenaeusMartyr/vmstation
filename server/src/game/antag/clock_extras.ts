@@ -220,8 +220,8 @@ export class RatvarCamera extends CameraAdvanced {
     if (!av.clockworkWarpAllowed) return user.toChat(`<span class='sevtug_small'>${e(String(av.clockworkWarpFail ?? ""))}</span>`);
     const answer = await prompts.alert(user, `Are you sure you want to warp to ${AR.name}?`, this.name, ["Warp", "Cancel"]);
     if (answer === "Cancel" || this.destroyed || user.incapacitated()) return;
-    doSparks(5, user);
-    doSparks(5, T);
+    doSparks(5, true, user);
+    doSparks(5, true, T);
     const marker = world.spawn("/obj/effect/temp_visual/ratvar/warp_marker", T);
     this.warping = marker;
     user.visibleMessage(`<span class='warning'>${e(user.name)}'s ${e(this.name)} flares!</span>`, `<span class='bold sevtug_small'>You begin warping to ${e(AR.name)}...</span>`, undefined, user);

@@ -279,7 +279,7 @@ export class DisposalPipe extends Structure {
     const T = this.getTurf() as (Turf & { intact?: boolean }) | null;
     this.hide(!!T?.intact && !T.isType("/turf/open/space"));
   }
-  hide(intact: boolean) {
+  override hide(intact: boolean) {
     this.invisibility = intact ? INVISIBILITY_MAXIMUM : 0;
   }
   /** expel(): a break in the line; pops the floor tile and throws everything out */
@@ -1011,7 +1011,7 @@ export class DisposalConstruct extends Obj {
       }
     } else if (this.pipeType.startsWith("/obj/machinery/disposal/bin")) this.iconState = this.anchored ? "disposal" : "condisposal";
   }
-  hide(intact: boolean) {
+  override hide(intact: boolean) {
     this.invisibility = intact && this.level === 1 ? INVISIBILITY_MAXIMUM : 0;
     this.updateIcon();
   }
@@ -1117,10 +1117,6 @@ export class DisposalConstruct extends Obj {
   }
 }
 
-// turf/levelupdate(): taking up the floor tile shows the pipes
-world.events.on("turfChanged", (fresh: Turf) => {
-  for (const c of fresh.contents) if (c instanceof DisposalPipe) c.update();
-});
 
 // ---- mail (sortingmachinery.dm, stacks/wrap.dm) ----
 

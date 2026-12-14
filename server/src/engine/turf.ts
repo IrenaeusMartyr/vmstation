@@ -1,5 +1,5 @@
 // /turf - the floor (and walls, and space). One per tile, they never move.
-import { dirOffset, dirTo, turnAround, UP, DOWN } from "@vmstation/shared";
+import { dirOffset, dirTo, turnAround, UP, DOWN, type Overlay } from "@vmstation/shared";
 import { Atom, BulletAct, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1, PREVENT_CLICK_UNDER_1 } from "./atom";
 import type { Projectile } from "../game/combat/weapons";
 import type { Obj } from "./obj";
@@ -17,6 +17,22 @@ function initialBaseturf(type: string): string {
   if (typeof v === "string") return v;
   if (v && typeof v === "object" && "$type" in (v as object)) return String((v as { $type: string }).$type);
   return type;
+}
+
+/** CHANGETURF_* flags (turf_flags.dm) */
+export const enum ChangeTurfFlag {
+  /** skip AfterChange() */
+  DeferChange = 1,
+  /** don't gather air from nearby turfs to fill the new turf */
+  IgnoreAir = 2,
+  /** change even to the same type */
+  ForceOp = 4,
+  /** PlaceOnTop() on an uninitialised turf: just instance it */
+  Skip = 8,
+  /** inherit the old turf's air; implies IgnoreAir */
+  InheritAir = 16,
+  /** recalculate the adjacent atmos turfs at once rather than queueing it */
+  RecalcAdjacent = 32,
 }
 
 /** GLOB.blacklisted_automated_baseturfs: never put in baseturfs except at initialisation or explicitly */
@@ -404,6 +420,159 @@ export class Turf extends Atom {
     if (nb?.length) base.push(...nb);
     if (!changeType) return this;
     return this.changeTurf(changeType, undefined, flags, base);
+  }
+
+  /** TerraformTurf(): a wrapper for ChangeTurf() that some turfs refuse */
+  terraformTurf(path: string, newBaseturf?: string | string[], flags = 0): Turf | null {
+    return this.changeTurf(path, undefined, flags, newBaseturf);
+  }
+
+  /** AfterChange(): called after a turf has been replaced in ChangeTurf() */
+  afterChange(_flags: number) {
+    this.levelupdate();
+    // update firedoor adjacency
+    const turfsToCheck = new Set<Turf>([...world.neighbours(this).filter((T) => !T.density), this]);
+    for (const T of turfsToCheck) for (const FD of T.contents) (FD as Atom & { calculateAffectingAreas?(): void }).calculateAffectingAreas?.();
+    // queue_smooth_neighbors()
+    for (const n of world.neighbours(this, true)) n.neighbourChanged(this);
+    this.handleTurfChange(this);
+  }
+
+  /** what queue_smooth_neighbors() does to a neighbour */
+  neighbourChanged(_T: Turf) {}
+
+  /** levelupdate(): what lies under the floor hides under an intact one */
+  levelupdate() {
+    for (const O of this.contents) if (O.isType("/obj") && (O as Obj).level === 1) (O as Obj).hide(this.intact);
+  }
+
+  /** RemoveLattice(): removes all signs of lattice on the turf */
+  removeLattice() {
+    this.locate("/obj/structure/lattice")?.qdel();
+  }
+
+  /** PlaceOnBottom(): put the given baseturfs (or the fake turf type's own) underneath the current ones */
+  placeOnBottom(newBaseturfs: string | string[] | null, fakeTurfType: string | null = null) {
+    let nb = newBaseturfs;
+    if (fakeTurfType) {
+      if (!nb) {
+        const oldBaseturfs = Array.isArray(this.baseturfs) ? [...this.baseturfs] : [this.baseturfs];
+        this.assembleBaseturfs(fakeTurfType);
+        const own = Array.isArray(this.baseturfs) ? this.baseturfs : [this.baseturfs];
+        this.baseturfs = [...own.filter((t) => !BLACKLISTED_AUTOMATED_BASETURFS.some((b) => t === b || t.startsWith(`${b}/`))), ...oldBaseturfs];
+        return;
+      }
+      nb = Array.isArray(nb) ? [...nb, fakeTurfType] : [nb, fakeTurfType];
+    }
+    const base = Array.isArray(this.baseturfs) ? this.baseturfs : [this.baseturfs];
+    this.baseturfs = [...(nb === null ? [] : Array.isArray(nb) ? nb : [nb]), ...base];
+  }
+
+  /** copyTurf(): make T this turf's type, look and direction */
+  copyTurf(T: Turf, _copyAir = false): Turf {
+    if (T.type !== this.type) T = T.changeTurf(this.type);
+    if (T.iconState !== this.iconState) T.iconState = this.iconState;
+    if (T.icon !== this.icon) T.icon = this.icon;
+    if (this.color) {
+      T.atomColours = this.atomColours ? [...this.atomColours] : null;
+      T.updateAtomColour();
+    }
+    if (T.dir !== this.dir) T.dir = this.dir;
+    return T;
+  }
+
+  /** CopyOnTop(): copy an existing turf and put it on top */
+  copyOnTop(copytarget: Turf, ignoreBottom = 1, depth = Infinity, copyAir = false): Turf {
+    const newBaseturfs = [...(Array.isArray(this.baseturfs) ? this.baseturfs : [this.baseturfs]), this.type];
+    if (depth) {
+      let targetBaseturfs: string[] | null = null;
+      if (Array.isArray(copytarget.baseturfs) && copytarget.baseturfs.length) {
+        const len = copytarget.baseturfs.length;
+        const start = Math.max(1 + ignoreBottom, Math.min(1 + len - depth, len));
+        targetBaseturfs = copytarget.baseturfs.slice(start - 1);
+      } else if (!ignoreBottom) targetBaseturfs = [copytarget.baseturfs as string];
+      if (targetBaseturfs) {
+        const strip = newBaseturfs.filter((t) => BLACKLISTED_AUTOMATED_BASETURFS.some((b) => t === b || t.startsWith(`${b}/`)));
+        newBaseturfs.push(...targetBaseturfs.filter((t) => !strip.includes(t)));
+      }
+    }
+    const newT = copytarget.copyTurf(this, copyAir);
+    newT.baseturfs = newBaseturfs;
+    return newT;
+  }
+
+  /** Melt(): whatever happens after a high temperature fire dies out or thermite works. Returns the new turf */
+  melt(): Turf {
+    return this.scrapeAway();
+  }
+
+  /** can_have_cabling() */
+  canHaveCabling(): boolean {
+    return true;
+  }
+
+  /** can_lay_cable() */
+  canLayCable(): boolean {
+    return this.canHaveCabling() && !this.intact;
+  }
+
+  /** is_transition_turf(): a tile that carries what drifts onto it to another z-level */
+  isTransitionTurf(): boolean {
+    return false;
+  }
+
+  /** handle_fall(): a forced fall, with a thud where there's gravity, drops everything held */
+  handleFall(faller: Mob, forced: boolean) {
+    if (!forced) return;
+    if (Atom.gravityLevelOf(this) > 0) this.playSound("bodyfall", 50, true);
+    faller.dropAllHeld();
+  }
+
+  /** phase_damage_creatures(): hurts and knocks out creatures on this turf, except U (NINJACODE) */
+  phaseDamageCreatures(damage: number, U: Mob | null = null) {
+    for (const M of [...this.contents]) {
+      if (M === U || !M.isType("/mob/living")) continue;
+      const L = M as Mob & { adjustBruteLoss(n: number): void; unconscious(ds: number): void };
+      L.adjustBruteLoss(damage);
+      L.unconscious(damage * 4);
+    }
+    for (const M of [...this.contents]) if (M.isType("/obj/mecha")) (M as Obj).takeDamage(damage * 2, "brute", "melee", true);
+  }
+
+  /** Bless() */
+  bless() {
+    world.spawn("/obj/effect/blessing", this);
+  }
+
+  /** Distance(): with every direction of movement */
+  distance(T: Turf): number {
+    return Math.max(Math.abs(this.x - T.x), Math.abs(this.y - T.y));
+  }
+
+  /** Distance_cardinal(): only cardinal movement, cheaper for bots and anything else that only moves in cardinals */
+  distanceCardinal(T: Turf | null): number {
+    if (!T) return 0;
+    return Math.abs(this.x - T.x) + Math.abs(this.y - T.y);
+  }
+
+  /** photograph(): an image of the turf and up to limit + 1 of the visible things on it */
+  photograph(limit = 20): Overlay[] {
+    const I: Overlay[] = [{ icon: this.icon, state: this.iconState, dir: this.dir, layer: this.layer }];
+    for (const A of this.contents) {
+      if (A.invisibility) continue;
+      I.push({ icon: A.icon, state: A.iconState, dir: A.dir, layer: A.layer });
+      if (limit) limit--;
+      else return I;
+    }
+    return I;
+  }
+
+  /** get_smooth_underlay_icon(): what a smoothing neighbour shows of this turf under its corners */
+  getSmoothUnderlayIcon(underlay: Overlay, _askingTurf: Turf, adjacencyDir: number): boolean {
+    underlay.icon = this.icon;
+    underlay.state = this.iconState;
+    underlay.dir = adjacencyDir;
+    return true;
   }
 
   /** ReplaceWithLattice(): scrape a layer away and leave a lattice */

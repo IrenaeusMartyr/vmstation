@@ -141,9 +141,9 @@ test("jungle mobs", async () => {
   await wait(30);
   assert.equal(seedling.combatantState, 0, "back to neutral");
   // SSprojectiles doesn't run here: fly the shots
-  const shots = [...SSprojectiles.flying].filter((p: any) => p.isType("/obj/item/projectile/seedling"));
+  const shots = [...SSprojectiles.processing].filter((p: any) => p.isType("/obj/item/projectile/seedling"));
   assert.equal(shots.length, 13, "thirteen shots");
-  for (const p of shots) for (let i = 0; i < 20 && p.stepOnce(); i++);
+  for (const p of shots) for (let i = 0; i < 20 && !p.destroyed; i++) p.pixelMove(1);
   assert.ok(shot.getFireLoss() > 0, "burned by the volley");
   // The solar beam on the far away, with the indicator on their screen; hurting the seedling interrupts it
   const far = world.spawn<any>("/mob/living/carbon/human", at(9, 1));

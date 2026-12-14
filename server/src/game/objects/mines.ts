@@ -44,7 +44,7 @@ export class Mine extends Effect {
     // Set before the sparks, which cross the mine as they spawn here (a DM new() crosses nothing)
     this.triggered = true;
     this.visibleMessage(`<span class='danger'>${e(victim.name)} sets off ${e(this.name)}!</span>`);
-    doSparks(3, this);
+    doSparks(3, true, this);
     void this.mineEffect(victim);
     this.qdel();
   }

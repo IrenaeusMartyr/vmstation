@@ -8,13 +8,15 @@ import { dirTo } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import type { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Effect, doSparks } from "./effects";
-import { startCountdown, type Countdown } from "./countdown";
+import { globalProc } from "../../engine/datum";
+import { Fullscreen } from "../../engine/fullscreen";
+import type { Countdown } from "./countdown";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Living } from "../mobs/living";
@@ -25,7 +27,7 @@ import { explosion } from "../explosion";
 import { priorityAnnounce } from "../announce";
 import { airOf, airUpdate } from "../atmos/air";
 import { GasMixture } from "../atmos/gas";
-import { pollGhosts } from "../ghost_poll";
+import { pollGhosts, pollGhostCandidates } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "./teleport";
 import { pick, prob, rand, pTheir } from "../util";
@@ -93,7 +95,10 @@ export class Anomaly extends Effect {
     this.addTimer(() => {
       // Initialize(mapload, new_lifespan): whoever made us may have set a lifespan right after
       this.deathTime = world.time + this.lifespan;
-      this.countdown = startCountdown(this, (a) => Math.round(Math.max(0, ((a as Anomaly).deathTime - world.time) / 10)), this.countdownColour ? { color: this.countdownColour } : {});
+      const countdown = world.spawn<Countdown>("/obj/effect/countdown/anomaly", this);
+      if (this.countdownColour) countdown.textColor = this.countdownColour;
+      countdown.start();
+      this.countdown = countdown;
     }, 0);
   }
   /** new /obj/effect/anomaly/x(loc, lifespan) */
@@ -228,7 +233,7 @@ export class FluxAnomaly extends Anomaly {
   override detonate() {
     const t = this.getTurf();
     if (this.explosive) explosion(this, 1, 4, 16, 18); // low devastation, but hits a lot of stuff
-    else if (t) doSparks(1, t);
+    else if (t) doSparks(1, true, t);
   }
 }
 
@@ -264,12 +269,20 @@ export class BluespaceAnomaly extends Anomaly {
       if (t) for (const a of t.contents) if (!a.anchored && !a.isType("/obj/item/beacon")) movers.push(a);
     }
     for (const a of movers) {
+      // Move() first for its checks, and forced there if it can't
       const dest = world.turfAt(a.x + dx, a.y + dy, to.z);
       if (dest) a.forceMove(dest);
-      if ((a as Mob).client && !flashed.has(a as Mob)) (a as Mob).toChat("<span class='notice'>Everything flickers blue for a moment.</span>");
+      // Don't flash if we're already doing an effect
+      if (a instanceof Mob && !flashed.has(a) && a.client) this.blueEffect(a);
     }
   }
+  /** blue_effect(): two seconds of sparkles over their view */
+  blueEffect(M: Mob) {
+    M.overlayFullscreen(BLUE_EFFECT_CATEGORY, Fullscreen.BlueSparkles);
+    globalProc.addTimer(() => M.clearFullscreen(BLUE_EFFECT_CATEGORY, 0), 20);
+  }
 }
+const BLUE_EFFECT_CATEGORY = "bluespace_anomaly";
 /** do_teleport(M, M's turf, radius) */
 /** do_teleport(M, locate(M.x, M.y, M.z), radius) on the bluespace channel */
 function blink(m: Movable, radius: number) {
@@ -288,20 +301,24 @@ export class PyroAnomaly extends Anomaly {
     spawnGas(this.getTurf(), "o2=5;plasma=5;TEMP=1000");
   }
   override detonate() {
-    const t = this.getTurf();
-    if (!t || t.density) return;
-    spawnGas(t, "o2=500;plasma=500;TEMP=1000"); // hot and burny for the new slime
-    const s = world.spawn<Living & { setColour(c: string): void; rabid: boolean; amountGrown: number; evolve(): void }>("/mob/living/simple_animal/slime", t);
-    s.setColour(pick(["red", "orange"]));
-    s.rabid = true;
-    s.amountGrown = 10; // SLIME_EVOLUTION_THRESHOLD
-    s.evolve();
-    void pollGhosts("Do you want to play as a pyroclastic anomaly slime?", 10).then((candidates) => {
-      if (!candidates.length || s.destroyed) return;
-      const chosen = pick(candidates);
-      chosen.setMob(s);
-      log(LogCategory.Game, `${chosen.ckey} was made into a slime by pyroclastic anomaly at ${t.x},${t.y},${t.z}`);
-    });
+    void this.makepyroslime();
+  }
+  /** makepyroslime() */
+  async makepyroslime() {
+    const T = this.getTurf();
+    // Make it hot and burny for the new slime
+    if (T && !T.density) spawnGas(T, "o2=500;plasma=500;TEMP=1000");
+    const S = world.spawn<Living & { setColour(c: string): void; rabid: boolean; amountGrown: number; evolve(): void }>("/mob/living/simple_animal/slime", T);
+    S.setColour(pick(["red", "orange"]));
+    S.rabid = true;
+    S.amountGrown = 10; // SLIME_EVOLUTION_THRESHOLD
+    S.evolve();
+    // pollCandidatesForMob(): nobody if the slime is gone by the end
+    const candidates = await pollGhostCandidates("Do you want to play as a pyroclastic anomaly slime?", "pAI", null, 10, "slime");
+    if (S.destroyed || !S.loc || !candidates.length) return;
+    const chosen = pick(candidates);
+    chosen.setMob(S);
+    log(LogCategory.Game, `${chosen.ckey} was made into a slime by pyroclastic anomaly at ${T ? `${T.area.name} (${T.x},${T.y},${T.z})` : "nullspace"}.`);
   }
 }
 /** atmos_spawn_air() */

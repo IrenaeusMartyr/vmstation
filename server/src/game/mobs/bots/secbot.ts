@@ -420,7 +420,7 @@ export class Secbot extends Bot {
     world.spawn("/obj/item/assembly/prox_sensor", Tsec);
     this.dropPart(this.batonType, Tsec);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
-    doSparks(3, this);
+    doSparks(3, true, this);
     world.spawn("/obj/effect/decal/cleanable/oil", this.loc);
     super.explode();
   }
@@ -612,7 +612,7 @@ export class Grievous extends Secbot {
     Sa.createdName = this.name;
     world.spawn("/obj/item/assembly/prox_sensor", Tsec);
     if (prob(50)) this.dropPart(this.robotArm, Tsec);
-    doSparks(3, this);
+    doSparks(3, true, this);
     for (let i = 0; i <= 4; i++) this.dropPart(this.batonType, Tsec);
     world.spawn("/obj/effect/decal/cleanable/oil", Tsec);
     this.qdel();

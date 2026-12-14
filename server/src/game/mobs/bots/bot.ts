@@ -491,12 +491,12 @@ export abstract class Bot extends SimpleAnimal {
       });
       return true;
     }
-    if (W.force) doSparks(5, this);
+    if (W.force) doSparks(5, true, this);
     return super.attackBy(W, user);
   }
 
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
-    if ((P.damageType === "brute" || P.damageType === "fire") && prob(75) && P.damage > 0) doSparks(5, this);
+    if ((P.damageType === "brute" || P.damageType === "fire") && prob(75) && P.damage > 0) doSparks(5, true, this);
     return super.bulletAct(P, defZone);
   }
 

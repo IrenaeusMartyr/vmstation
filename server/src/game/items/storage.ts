@@ -210,13 +210,13 @@ export class Storage extends Item implements UIHost {
   }
 
   /** can_be_inserted(): whether it fits, telling the user why not unless silent */
-  canInsert(item: Item, user: Mob | null, silent = false): boolean {
+  canInsert(item: Item, user: Mob | null, silent = false, force = false): boolean {
     if (!(item instanceof Item) || item.itemFlags & ABSTRACT) return false;
     if (item === this || item.holds(this)) return false;
     if (item.loc === this) return false;
     const host = escapeHtml(this.hostName());
     const say = (m: string) => !silent && user?.toChat(`<span class='warning'>${m}</span>`);
-    if (this.locked) {
+    if (this.locked && !force) {
       if (user) say(`${host} seems to be locked!`);
       return false;
     }
@@ -254,8 +254,8 @@ export class Storage extends Item implements UIHost {
   }
 
   /** signal_insertion_attempt(): checked, then put in; without a user nothing is said */
-  storageInsert(item: Item, user: Mob | null, silent = false): boolean {
-    if (!this.canInsert(item, user, true) || item === this) return false;
+  storageInsert(item: Item, user: Mob | null, silent = false, force = false): boolean {
+    if (!this.canInsert(item, user, true, force) || item === this) return false;
     return this.handleItemInsertion(item, silent, user);
   }
 

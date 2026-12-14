@@ -352,7 +352,7 @@ export class Light extends Machinery {
   /** broken_sparks(): a broken fixture with power sparks now and then */
   brokenSparks(startOnly = false) {
     if (this.status !== LIGHT_BROKEN || !this.hasPower()) return;
-    if (!startOnly) doSparks(3, this);
+    if (!startOnly) doSparks(3, true, this);
     this.addTimer(() => this.brokenSparks(), rand(BROKEN_SPARKS_MIN, BROKEN_SPARKS_MAX), TimerFlag.Unique | TimerFlag.NoHashWait, "brokenSparks");
   }
 
@@ -449,7 +449,7 @@ export class Light extends Machinery {
       }
       user.toChat(`<span class='userdanger'>You stick ${e(W.name)} into the light socket!</span>`);
       if (this.hasPower() && W.flags1 & CONDUCT_1) {
-        doSparks(3, this);
+        doSparks(3, true, this);
         if (prob(75)) electrocuteMob(user, this.getTurf()?.area ?? null, this, 0.7 + Math.random() * 0.3, true);
       }
       return true;
@@ -619,7 +619,7 @@ export class Light extends Machinery {
     if (this.status === LIGHT_EMPTY || this.status === LIGHT_BROKEN) return;
     if (!skipSoundAndSparks) {
       if (this.status === LIGHT_OK || this.status === LIGHT_BURNED) this.playSound("sound/effects/glasshit.ogg", 75, true);
-      if (this.on) doSparks(3, this);
+      if (this.on) doSparks(3, true, this);
     }
     this.status = LIGHT_BROKEN;
     this.update();

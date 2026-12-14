@@ -82,7 +82,7 @@ defineStatus({
       return;
     }
     s.owner.visibleMessage(`<span class='warning'>${e(s.owner.name)} disappears in a flurry of sparks!</span>`, `<span class='warning'>The unknown force snatches briefly you from reality, and deposits you next to ${e(target.name)}!</span>`);
-    doSparks(3, s.owner);
+    doSparks(3, true, s.owner);
     s.owner.forceMove(target.loc);
   },
 });

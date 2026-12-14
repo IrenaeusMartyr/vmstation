@@ -9,6 +9,14 @@ import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
 import { Clothing } from "./items";
 import { Human } from "../mobs/human";
+import type { Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
+import { globalProc } from "../../engine/datum";
+import { ItemAction } from "../action";
+import { Radioactive, SSradiation } from "../radiation";
+import { shuttleHooks, type Shuttle } from "../shuttle/shuttle";
+import { addImage, removeImage } from "../hallucination";
+import { getDist } from "../mobs/guardian/guardian";
 
 const SEE_TURFS = 16;
 const LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE = 192;
@@ -23,8 +31,10 @@ export class EngineGoggles extends Clothing {
     if (this.isType("/obj/item/clothing/glasses/meson/engine/shuttle")) return { "": "shuttle", shuttle: "" };
     return { "": "meson", meson: "t-ray", "t-ray": "radiation", radiation: "" };
   }
+  private readonly actions: ItemAction[] = [];
   override initialize() {
     super.initialize();
+    this.actions.push(new ToggleModeAction(this));
     this.visionFlags = 0;
     this.lightingAlpha = null;
     SSobj.processing.add(this);
@@ -32,7 +42,19 @@ export class EngineGoggles extends Clothing {
   }
   override destroy() {
     SSobj.processing.delete(this);
+    for (const A of this.actions.splice(0)) A.qdel();
     super.destroy();
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "in_backpack" && slot !== "legcuffed") for (const A of this.actions) A.grant(user);
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    for (const A of this.actions) A.remove(user);
+  }
+  uiActionClick(user: Mob) {
+    this.attackSelf(user);
   }
   override updateIconState() {
     this.iconState = `trayson-${this.mode}`;
@@ -56,6 +78,7 @@ export class EngineGoggles extends Clothing {
       h.updateIcon();
       h.updateHud();
     }
+    for (const A of this.actions) A.updateButtonIcon();
   }
   override attackSelf(user: Mob) {
     this.toggleMode(user, true);
@@ -66,19 +89,60 @@ export class EngineGoggles extends Clothing {
     if (this.mode === "t-ray") {
       tRayScan(h, 8, this.range);
     } else if (this.mode === "radiation") this.showRads(h);
+    else if (this.mode === "shuttle") this.showShuttle(h);
     return undefined;
   }
-  /** show_rads(): every contaminated tile nearby, with how strong it is in thousands */
-  showRads(h: Human) {
-    const totals = new Map<import("../../engine/turf").Turf, number>();
-    for (const t of world.turfsInRange(h.getTurf()!, this.range * 2 - 1)) {
-      for (const a of [t, ...t.contents]) {
-        const s = Number((a as { radioactiveStrength?: number }).radioactiveStrength ?? 0);
-        if (s > 0 && (a as { radioactive?: boolean }).radioactive) totals.set(t, (totals.get(t) ?? 0) + s);
-      }
+  /** show_rads(): each tile with contamination near enough, with its strength in thousands */
+  showRads(user: Human) {
+    const radPlaces = new Map<Turf, number>();
+    for (const thing of SSradiation.processing) {
+      if (!(thing instanceof Radioactive)) continue;
+      const place = thing.parent.getTurf();
+      if (!place) continue;
+      radPlaces.set(place, (radPlaces.get(place) ?? 0) + thing.strength);
     }
-    for (const [t, s] of totals) h.client?.sendFx({ kind: "maptext", x: t.x, y: t.y, text: `${Math.round(s / 100) / 10}k`, color: "#64C864", duration: 800 });
+    for (const [place, total] of radPlaces) {
+      // Rads are easier to see than wires under the floor
+      if (getDist(user, place) >= this.range * 2) continue;
+      const strength = Math.round(total / 100) / 10;
+      user.client?.sendFx({ kind: "maptext", x: place.x, y: place.y, text: `${strength}k`, color: "#64C864", duration: 800 });
+    }
   }
+  /** show_shuttle(): the tiles of the shuttle you're in, green where they're the shuttle's own and red elsewhere */
+  showShuttle(user: Human) {
+    const port = containingShuttle(user);
+    if (!port?.area) return;
+    for (const place of port.area.turfs) {
+      if (getDist(user, place) > 7) continue;
+      const shuttleTurf = (Array.isArray(place.baseturfs) ? place.baseturfs : [place.baseturfs]).includes("/turf/baseturf_skipover/shuttle");
+      const pic = addImage(user, { on: place, overlay: { icon: "icons/turf/overlays", state: shuttleTurf ? "greenOverlay" : "redOverlay", layer: AREA_LAYER } });
+      // flick_overlay(pic, list(user.client), 8)
+      globalProc.addTimer(() => removeImage(user, pic), 8);
+    }
+  }
+}
+
+/** AREA_LAYER */
+const AREA_LAYER = 10;
+
+/** SSshuttle.get_containing_shuttle(): the mobile port whose bounds the atom is in */
+function containingShuttle(A: Atom): Shuttle | null {
+  const T = A.getTurf();
+  if (!T) return null;
+  for (const sh of shuttleHooks.shuttles()) {
+    if (sh.z !== T.z) continue;
+    const turfs = sh.turfs();
+    if (!turfs.length) continue;
+    const xs = turfs.map((t) => t.x);
+    const ys = turfs.map((t) => t.y);
+    if (T.x >= Math.min(...xs) && T.x <= Math.max(...xs) && T.y >= Math.min(...ys) && T.y <= Math.max(...ys)) return sh;
+  }
+  return null;
+}
+
+/** /datum/action/item_action/toggle_mode */
+class ToggleModeAction extends ItemAction {
+  override name = "Toggle Mode";
 }
 
 registerType("/obj/item/clothing/glasses/meson/engine", EngineGoggles);

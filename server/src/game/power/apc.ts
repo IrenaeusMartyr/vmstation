@@ -615,7 +615,7 @@ export class Apc extends PowerMachine implements UIHost {
     if (C.amount >= 10 && !this.terminal && this.opened && this.hasElectronics) {
       const N = getCableNode(hostTurf as Turf);
       if (prob(50) && electrocuteMob(user, N, N ?? this, 1, true)) {
-        doSparks(5, this);
+        doSparks(5, true, this);
         return true;
       }
       C.use(10);
@@ -1381,7 +1381,7 @@ export class Apc extends PowerMachine implements UIHost {
   /** shock() */
   shock(user: Mob, prb: number) {
     if (!prob(prb)) return false;
-    doSparks(5, this);
+    doSparks(5, true, this);
     if (user.isType("/mob/living/carbon/alien")) return false;
     return !!electrocuteMob(user, this, this, 1, true);
   }

@@ -82,7 +82,7 @@ export class Inducer extends Item {
       if (!(await user.doAfter(10, user)) || !this.cell?.charge) break;
       any = true;
       this.induce(c);
-      doSparks(1, target);
+      doSparks(1, true, target);
       target.updateIcon();
     }
     if (any) user.visibleMessage(`${e(user.name)} recharged ${e(target.name)}!`, `<span class='notice'>You recharged ${e(target.name)}!</span>`);

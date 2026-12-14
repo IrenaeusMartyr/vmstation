@@ -326,11 +326,12 @@ export class SyndiHardsuitHelmet extends HardsuitHelmet {
 export class Magboots extends Clothing {
   override type = "/obj/item/clothing/shoes/magboots";
   magbootState = "magboots";
-  magpulse = false;
+  magpulse = 0;
   slowdownActive = 2;
+  /** actions_types: /datum/action/item_action/toggle, "Toggle [name]" */
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot === "shoes") user.addAction({ id: `magboots_${this.id}`, name: "Toggle Magboots", icon: this.icon, state: this.iconState, use: (m) => this.attackSelf(m) });
+    if (slot !== "in_backpack" && slot !== "legcuffed") user.addAction({ id: `magboots_${this.id}`, name: `Toggle ${this.name}`, icon: this.icon, state: this.iconState, use: (m) => this.attackSelf(m) });
     this.applyTraits(user, slot === "shoes");
   }
   override dropped(user: Mob) {
@@ -338,20 +339,31 @@ export class Magboots extends Clothing {
     user.removeAction(`magboots_${this.id}`);
     this.applyTraits(user, false);
   }
+  /** mob_negates_gravity() reads the worn shoes' negates_gravity() */
   applyTraits(user: Mob, worn: boolean) {
     if (!(user instanceof Living)) return;
-    // negates_gravity(): clamped down, no drifting and no slipping
-    if (worn && this.magpulse) user.traits.add(Trait.NegatesGravity);
+    if (worn && this.negatesGravity()) user.traits.add(Trait.NegatesGravity);
     else user.traits.delete(Trait.NegatesGravity);
   }
+  /** negates_gravity() */
+  negatesGravity(): boolean {
+    return (this.clothingFlags & NOSLIP) !== 0;
+  }
   override attackSelf(user: Mob) {
-    this.magpulse = !this.magpulse;
-    this.noslip = this.magpulse;
-    this.slowdown = this.magpulse ? this.slowdownActive : 0;
-    this.iconState = `${this.magbootState}${this.magpulse ? 1 : 0}`;
+    if (this.magpulse) {
+      this.clothingFlags &= ~NOSLIP;
+      this.slowdown = SHOES_SLOWDOWN;
+    } else {
+      this.clothingFlags |= NOSLIP;
+      this.slowdown = this.slowdownActive;
+    }
+    this.magpulse = this.magpulse ? 0 : 1;
+    this.iconState = `${this.magbootState}${this.magpulse}`;
     user.toChat(`<span class='notice'>You ${this.magpulse ? "enable" : "disable"} the mag-pulse traction system.</span>`);
+    this.updateIcon();
     this.applyTraits(user, (user as Human).slots?.shoes === this);
     (user as Human).updateIcon?.();
+    user.updateHud();
   }
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -359,6 +371,10 @@ export class Magboots extends Clothing {
     return out;
   }
 }
+/** NOSLIP in clothing_flags */
+const NOSLIP = 1 << 4;
+/** SHOES_SLOWDOWN */
+const SHOES_SLOWDOWN = 0;
 
 // ---- masks you can push out of the way ----
 /** adjustmask(): pulled down it seals nothing and works no internals */
@@ -502,5 +518,51 @@ registerType("/obj/item/clothing/head/helmet/space/hardsuit", HardsuitHelmet);
 registerType("/obj/item/clothing/head/helmet/space/hardsuit/syndi", SyndiHardsuitHelmet);
 registerType("/obj/item/clothing/suit/space/hardsuit", Hardsuit);
 registerType("/obj/item/clothing/shoes/magboots", Magboots);
+/** The ancient prototype hardsuit's servos clank on every third step while it's worn */
+export class AncientHardsuit extends Hardsuit {
+  override type = "/obj/item/clothing/suit/space/hardsuit/ancient";
+  footstep = 1;
+  /** The mob whose moves we hear; dropped() stops listening but keeps the reference, so wearing it again on the same mob stays silent */
+  private listeningTo: Mob | null = null;
+  private listening = false;
+  /** on_mob_move() */
+  onMobMove() {
+    const H = this.loc;
+    if (!(H instanceof Human) || H.getSlot("wear_suit") !== this) return;
+    if (this.footstep > 1) {
+      this.playSound("sound/effects/servostep.ogg", 100, true);
+      this.footstep = 0;
+    } else this.footstep++;
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "wear_suit") {
+      if (this.listeningTo) this.listening = false;
+      return;
+    }
+    if (this.listeningTo === user) return;
+    this.listeningTo = user;
+    this.listening = true;
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.listeningTo) this.listening = false;
+  }
+  override destroy() {
+    this.listeningTo = null;
+    this.listening = false;
+    super.destroy();
+  }
+  /** Whether the suit is registered on this mob's COMSIG_MOVABLE_MOVED */
+  hears(M: Mob): boolean {
+    return this.listening && this.listeningTo === M;
+  }
+}
+world.events.on("movableMoved", (M: unknown) => {
+  if (!(M instanceof Human)) return;
+  const suit = M.getSlot("wear_suit");
+  if (suit instanceof AncientHardsuit && suit.hears(M)) suit.onMobMove();
+});
+registerType("/obj/item/clothing/suit/space/hardsuit/ancient", AncientHardsuit);
 registerType("/obj/item/clothing/mask/breath", BreathMask);
 registerType("/obj/item/clothing/mask/gas/sechailer", SecHailer);

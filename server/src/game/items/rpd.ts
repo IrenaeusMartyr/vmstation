@@ -294,7 +294,7 @@ export class RPD extends Item implements UIHost {
         return false;
     }
     if (playEffect) {
-      doSparks(5, this);
+      doSparks(5, false, this);
       this.playSound("sound/effects/pop.ogg", 50, false);
     }
     return true;

@@ -8,13 +8,13 @@ import { Trait } from "../../engine/traits";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Airlock } from "../machinery/airlock";
 import { FalseWall, Structure } from "./structures";
-import { radiate, spawnPlasma, heatOf } from "../turfs/mineral_turfs";
+import { UraniumWall, spawnPlasma, heatOf } from "../turfs/mineral_turfs";
 import { radiationPulse } from "../radiation";
 import { addMoodEvent } from "../mood";
 import { log, LogCategory } from "../../log";
@@ -83,13 +83,25 @@ registerType("/obj/machinery/door/airlock/plasma", PlasmaAirlock);
 // ---- false walls ----
 export class UraniumFalseWall extends FalseWall {
   override type = "/obj/structure/falsewall/uranium";
+  lastEvent = 0;
+  active = false;
   override attackBy(item: Item, user: Mob) {
-    radiate(this, 150, "/turf/closed/wall/mineral/uranium");
+    this.radiate();
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
-    radiate(this, 150, "/turf/closed/wall/mineral/uranium");
+    this.radiate();
     return super.attackHand(user);
+  }
+  /** radiate(): the uranium walls about it join in, but not the false ones */
+  radiate() {
+    if (this.active || world.time <= this.lastEvent + 15) return;
+    this.active = true;
+    radiationPulse(this, 150);
+    const here = this.getTurf();
+    if (here) for (const T of world.turfsInRange(here, 1)) if (T !== here && T instanceof UraniumWall) T.radiate();
+    this.lastEvent = world.time;
+    this.active = false;
   }
 }
 registerType("/obj/structure/falsewall/uranium", UraniumFalseWall);
@@ -223,7 +235,7 @@ export class PlasmaStatue extends Statue {
   }
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (!P.nodamage && P.damageType === "fire" && !this.destroyed) {
-      if (P.firer) adminNote(`Plasma statue ignited by ${P.firer.ckey ?? P.firer.name} at ${this.x},${this.y},${this.z}`);
+      if (P.firer) adminNote(`Plasma statue ignited by ${(P.firer instanceof Mob ? P.firer.ckey : null) ?? P.firer.name} at ${this.x},${this.y},${this.z}`);
       else adminNote(`Plasma statue ignited by ${P.name}. No known firer, at ${this.x},${this.y},${this.z}`);
       this.plasmaBurn(2500);
     }

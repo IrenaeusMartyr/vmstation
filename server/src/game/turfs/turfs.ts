@@ -1,12 +1,15 @@
 // Turfs! Space, floors, walls, lava, the whole floor plan.
 // Ported from code/game/turfs/** (the parts that actually do things)
 import { STAGE_THREE, STAGE_FOUR, STAGE_FIVE } from "../../engine/singularity_stage";
-import { turnDir, UP, DOWN, type Overlay } from "@vmstation/shared";
+import { turnDir, UP, DOWN, CARDINALS, type Overlay } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
-import { Turf } from "../../engine/turf";
+import { Turf, ChangeTurfFlag } from "../../engine/turf";
+import { TimerFlag } from "../../engine/datum";
+import { ChasmComponent } from "../effects/chasm";
 import type { Mecha } from "../mecha/mecha";
 import { MovementType, type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
+import type { Stack } from "../items/items";
 import type { Mob } from "../../engine/mob";
 import { escapeHtml } from "../../engine/atom";
 import { HULK_SHOUTS, Obj, LAVA_PROOF, INDESTRUCTIBLE, ON_FIRE, FLAMMABLE, FIRE_PROOF } from "../../engine/obj";
@@ -20,6 +23,7 @@ import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
 import { WetFloor, TurfWet, MAXIMUM_WET_TIME } from "./wet_floor";
 import { prob, pick, pickWeight } from "../util";
+import { gameOptions } from "../gamemodes/game_options";
 import type { GasMixture } from "../atmos/gas";
 import { Trait } from "../../engine/traits";
 import { Intent } from "../../engine/mob";
@@ -80,8 +84,6 @@ export class OpenTurf extends Turf {
   /** burnt/broken floors */
   broken = false;
   burnt = false;
-  /** Can a mob fall into this (chasms) */
-  canFallInto = false;
 
   /** turf/open/Entered(): anything not already falling drops through if it can */
   override entered(thing: Movable, oldLoc: Atom | null) {
@@ -210,7 +212,7 @@ export class Space extends OpenTurf {
   override initialize() {
     super.initialize();
     // Same as SPACE_ICON_STATE in the original
-    this.iconState = String(Math.abs((this.x + this.y) ^ (~(this.x * this.y) + this.z)) % 25);
+    this.iconState = spaceIconState(this);
     this.icon = "icons/turf/space";
     this.plane = -95;
     this.layer = 1.8;
@@ -258,34 +260,126 @@ export class Space extends OpenTurf {
     return false;
   }
 
-  override attackBy(item: Item, user: Mob): boolean {
-    // Building lattice / catwalks / floor in space
+  /** attackby(): rods make a lattice, then a catwalk; a floor tile on a lattice makes plating */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean {
+    super.attackBy(item, user, params);
+    if (!this.canBuildHere()) return false;
     if (item.isType("/obj/item/stack/rods")) {
-      if (this.locate("/obj/structure/lattice")) return false;
-      if ((item as any).use?.(1)) {
-        world.spawn("/obj/structure/lattice", this);
+      const R = item as Stack;
+      const L = this.locate("/obj/structure/lattice");
+      if (this.locate("/obj/structure/lattice/catwalk")) {
+        user.toChat("<span class='warning'>There is already a catwalk here!</span>");
+        return false;
+      }
+      if (L) {
+        if (R.use(1)) {
+          user.toChat("<span class='notice'>You construct a catwalk.</span>");
+          this.playSound("sound/weapons/genhit.ogg", 50, true);
+          world.spawn("/obj/structure/lattice/catwalk", this);
+        } else user.toChat("<span class='warning'>You need two rods to build a catwalk!</span>");
+        return false;
+      }
+      if (R.use(1)) {
         user.toChat("<span class='notice'>You construct a lattice.</span>");
         this.playSound("sound/weapons/genhit.ogg", 50, true);
-      }
-      return true;
+        this.replaceWithLattice();
+      } else user.toChat("<span class='warning'>You need one rod to build a lattice.</span>");
+      return false;
     }
     if (item.isType("/obj/item/stack/tile/plasteel")) {
-      const l = this.locate("/obj/structure/lattice");
-      if (!l) {
-        user.toChat("<span class='warning'>The plating is going to need some support! Place metal rods first.</span>");
-        return true;
-      }
-      if ((item as any).use?.(1)) {
-        l.qdel();
-        this.playSound("sound/weapons/genhit.ogg", 50, true);
-        user.toChat("<span class='notice'>You build a floor.</span>");
-        this.changeTurf("/turf/open/floor/plating");
-      }
-      return true;
+      const L = this.locate("/obj/structure/lattice");
+      if (L) {
+        if ((item as Stack).use(1)) {
+          L.qdel();
+          this.playSound("sound/weapons/genhit.ogg", 50, true);
+          user.toChat("<span class='notice'>You build a floor.</span>");
+          this.placeOnTop("/turf/open/floor/plating");
+        } else user.toChat("<span class='warning'>You need one floor tile to build a floor!</span>");
+      } else user.toChat("<span class='warning'>The plating is going to need some support! Place metal rods first.</span>");
     }
     return false;
   }
+
+  /** attack_paw() */
+  override attackPaw(user: Mob): boolean {
+    return this.attackHand(user);
+  }
+
+  /** RemoveLattice(): space keeps its lattice */
+  override removeLattice() {}
+
+  /** levelupdate(): space never hides anything */
+  override levelupdate() {
+    for (const O of this.contents) if (O.isType("/obj") && (O as Obj).level === 1) (O as Obj).hide(false);
+  }
+
+  /** can_have_cabling(): only on a catwalk */
+  override canHaveCabling(): boolean {
+    return !!this.locate("/obj/structure/lattice/catwalk");
+  }
+
+  override isTransitionTurf(): boolean {
+    return !!(this.destinationX || this.destinationY || this.destinationZ);
+  }
+
+  override getSmoothUnderlayIcon(underlay: Overlay, _askingTurf?: Turf, _adjacencyDir?: number): boolean {
+    underlay.icon = "icons/turf/space";
+    underlay.state = spaceIconState(this);
+    underlay.plane = -95;
+    return true;
+  }
+
+  /** ReplaceWithLattice(): the edge keeps leading where it led */
+  override replaceWithLattice(): Turf {
+    const { destinationX: x, destinationY: y, destinationZ: z } = this;
+    const T = super.replaceWithLattice() as Space;
+    T.destinationX = x;
+    T.destinationY = y;
+    T.destinationZ = z;
+    return T;
+  }
+
+  /** update_starlight(): starlight on with a non-space neighbour */
+  updateStarlight() {
+    if (!gameOptions.starlight) return;
+    for (const t of world.turfsInRange(this, 1)) {
+      if (t.isType("/turf/open/space")) continue;
+      this.lightRange = 2;
+      return;
+    }
+    this.lightRange = 0;
+  }
 }
+
+// ChangeTurf(): the space around a changed turf updates its starlight
+world.events.on("turfChanged", (fresh: Turf) => {
+  for (const S of world.turfsInRange(fresh, 1)) if (S instanceof Space) S.updateStarlight();
+});
+
+/** SPACE_ICON_STATE */
+function spaceIconState(T: Turf): string {
+  return String(Math.abs((T.x + T.y) ^ (~(T.x * T.y) + T.z)) % 25);
+}
+
+/** CAN_BE_DIRTY_1: turfs and areas that can be made dirty at roundstart */
+const CAN_BE_DIRTY_1 = 1 << 2;
+/** So damaged or burnt tiles or platings don't get remembered as the default tile */
+const ICONS_TO_IGNORE_AT_FLOOR_INIT = new Set(["foam_plating", "plating", "light_on", "light_on_flicker1", "light_on_flicker2",
+  "light_on_clicker3", "light_on_clicker4", "light_on_clicker5", "light_on_broken", "light_off", "wall_thermite", "grass", "sand",
+  "asteroid", "asteroid_dug", "asteroid0", "asteroid1", "asteroid2", "asteroid3", "asteroid4", "asteroid5", "asteroid6", "asteroid7",
+  "asteroid8", "asteroid9", "asteroid10", "asteroid11", "asteroid12", "basalt", "basalt_dug", "basalt0", "basalt1", "basalt2", "basalt3",
+  "basalt4", "basalt5", "basalt6", "basalt7", "basalt8", "basalt9", "basalt10", "basalt11", "basalt12", "oldburning", "light-on-r",
+  "light-on-y", "light-on-g", "light-on-b", "wood", "carpetsymbol", "carpetstar", "carpetcorner", "carpetside", "carpet", "ironsand1",
+  "ironsand2", "ironsand3", "ironsand4", "ironsand5", "ironsand6", "ironsand7", "ironsand8", "ironsand9", "ironsand10", "ironsand11",
+  "ironsand12", "ironsand13", "ironsand14", "ironsand15"]);
+// dirtystation.dm's area lists
+const HIGH_DIRT_AREAS = ["/area/science/test_area", "/area/mine/production", "/area/mine/living_quarters", "/area/vacant_room/office", "/area/ruin/space"];
+const ENGINE_DIRT_AREAS = ["/area/engine", "/area/crew_quarters/heads/chief", "/area/science/robotics", "/area/maintenance", "/area/construction", "/area/vacant_room/commissary", "/area/survivalpod"];
+const BATHROOM_DIRT_AREAS = ["/area/crew_quarters/toilet", "/area/awaymission/research/interior/bathroom"];
+const GIB_COVERED_AREAS = ["/area/ai_monitored/turret_protected", "/area/security", "/area/crew_quarters/heads/hos"];
+const KITCHEN_DIRT_AREAS = ["/area/crew_quarters/kitchen", "/area/crew_quarters/cafeteria"];
+const MEDICAL_DIRT_AREAS = ["/area/medical", "/area/crew_quarters/heads/cmo"];
+const SCIENCE_DIRT_AREAS = ["/area/science", "/area/crew_quarters/heads/hor"];
 
 export class Floor extends OpenTurf {
   /** acid_melt(): eaten down a layer */
@@ -380,52 +474,163 @@ export class Floor extends OpenTurf {
     return false;
   }
   /** The tile item you get back when you pry it */
-  floorTile: string | null = "/obj/item/stack/tile/plasteel";
-  brokenStates: string[] = ["damaged1", "damaged2", "damaged3", "damaged4", "damaged5"];
-  burntStates: string[] = ["floorscorched1", "floorscorched2"];
+  floorTile: string | null = null;
+  /** The icon the tile has by default, so a broken or burnt one can be put right */
+  iconRegularFloor = "floor";
+  iconPlating = "plating";
+  brokenStates: string[] | null = null;
+  burntStates: string[] | null = null;
 
   override initialize() {
+    if (!this.brokenStates) this.brokenStates = ["damaged1", "damaged2", "damaged3", "damaged4", "damaged5"];
+    if (!this.broken && this.brokenStates.includes(this.iconState)) this.broken = true;
+    if (!this.burnt && this.burntStates?.includes(this.iconState)) this.burnt = true;
     super.initialize();
-    if (this.broken || this.burnt) this.updateIcon();
+    // So damaged or burnt tiles or platings aren't remembered as the default tile
+    if (this.broken || this.burnt || ICONS_TO_IGNORE_AT_FLOOR_INIT.has(this.iconState)) this.iconRegularFloor = "floor";
+    else this.iconRegularFloor = this.iconState;
+    if (world.mapload && prob(33)) this.makeDirty();
   }
 
-  override updateIconState() {}
-
-  override buildOverlays(): Overlay[] {
-    const o = super.buildOverlays();
-    if (this.broken) o.push({ icon: "icons/turf/floors", state: this.brokenStates[this.x % this.brokenStates.length] ?? "damaged1", layer: 0.3 });
-    if (this.burnt) o.push({ icon: "icons/turf/floors", state: this.burntStates[this.y % this.burntStates.length] ?? "floorscorched1", layer: 0.3 });
-    return o;
+  /** update_icon(): update_visuals(); plasteel goes back to its regular look unless broken or burnt */
+  override updateIconState() {
+    if (this.isType("/turf/open/floor/plasteel") && !this.broken && !this.burnt) this.iconState = this.iconRegularFloor;
   }
 
+  /** MakeDirty() (dirtystation.dm): a third of mapped floors roll for a mess fitting their area */
+  makeDirty() {
+    if (!(this.flags1 & CAN_BE_DIRTY_1)) return;
+    if (this.locate("/obj/structure/grille")) return;
+    const A = this.area;
+    if (A && !(A.flags1 & CAN_BE_DIRTY_1)) return;
+    const isIn = (paths: string[]) => !!A && paths.some((p) => A.isType(p));
+    // High dirt: 1/3
+    if (isIn(HIGH_DIRT_AREAS)) {
+      world.spawn("/obj/effect/decal/cleanable/dirt", this);
+      return;
+    }
+    // Mid dirt: 1/15
+    if (prob(80)) return;
+    // Construction zones. Blood, sweat, and oil. Oh, and dirt.
+    if (isIn(ENGINE_DIRT_AREAS)) {
+      if (prob(3)) world.spawn("/obj/effect/decal/cleanable/blood/old", this);
+      else if (prob(35)) world.spawn(prob(4) ? "/obj/effect/decal/cleanable/robot_debris/old" : "/obj/effect/decal/cleanable/oil", this);
+      else world.spawn("/obj/effect/decal/cleanable/dirt", this);
+      return;
+    }
+    // Bathrooms. Blood, vomit, and shavings in the sinks.
+    if (isIn(BATHROOM_DIRT_AREAS)) {
+      if (prob(40)) world.spawn(prob(90) ? "/obj/effect/decal/cleanable/vomit/old" : "/obj/effect/decal/cleanable/blood/old", this);
+      return;
+    }
+    // Hangars and pods covered in oil.
+    if (isIn(["/area/quartermaster"])) {
+      if (prob(25)) world.spawn("/obj/effect/decal/cleanable/oil", this);
+      return;
+    }
+    // Low dirt: 1/60
+    if (prob(75)) return;
+    // Areas where gibs will be present. Robusting probably happened some time ago.
+    if (isIn(GIB_COVERED_AREAS)) {
+      if (prob(20)) world.spawn(prob(5) ? "/obj/effect/decal/cleanable/blood/gibs/old" : "/obj/effect/decal/cleanable/blood/old", this);
+      return;
+    }
+    // Kitchen areas. Broken eggs, flour, spilled milk (no crying allowed.)
+    if (isIn(KITCHEN_DIRT_AREAS)) {
+      if (prob(60)) world.spawn(prob(50) ? "/obj/effect/decal/cleanable/food/egg_smudge" : "/obj/effect/decal/cleanable/food/flour", this);
+      return;
+    }
+    // Medical areas. Mostly clean by space-OSHA standards, but has some blood and oil spread about.
+    if (isIn(MEDICAL_DIRT_AREAS)) {
+      if (prob(66)) world.spawn(prob(5) ? "/obj/effect/decal/cleanable/blood/gibs/old" : "/obj/effect/decal/cleanable/blood/old", this);
+      else if (prob(30)) world.spawn(A!.isType("/area/medical/morgue") ? "/obj/item/ectoplasm" : "/obj/effect/decal/cleanable/vomit/old", this);
+      return;
+    }
+    // Science messes. Mostly green glowy stuff -WHICH YOU SHOULD NOT INJEST-.
+    if (isIn(SCIENCE_DIRT_AREAS)) {
+      if (prob(20)) world.spawn("/obj/effect/decal/cleanable/greenglow/filled", this);
+    }
+  }
+
+  /** gets_drilled() */
+  getsDrilled() {}
+
+  /** break_tile_to_plating() */
+  breakTileToPlating() {
+    const T = this.makePlating();
+    if (T instanceof Floor) T.breakTile();
+  }
+  /** break_tile() */
   breakTile() {
-    if (this.broken || !this.floorTile) return;
+    if (this.broken) return;
+    this.iconState = pick(this.brokenStates ?? []);
     this.broken = true;
-    this.updateIcon();
   }
+  /** burn_tile() */
   burnTile() {
-    if (this.burnt || !this.floorTile) return;
+    if (this.broken || this.burnt) return;
+    this.iconState = pick(this.burntStates?.length ? this.burntStates : this.brokenStates ?? []);
     this.burnt = true;
-    this.updateIcon();
   }
 
   /** make_plating(): the tile comes off, leaving the plating under it */
-  makePlating(): Turf {
+  makePlating(): Turf | null {
     return this.scrapeAway();
   }
 
-  /** Crowbar the tile off */
-  override crowbarAct(user: Mob, tool: Item) {
-    if (!this.floorTile) return false;
-    if (this.broken || this.burnt) {
-      user.toChat("<span class='notice'>You remove the broken plating.</span>");
-    } else {
-      user.toChat("<span class='notice'>You remove the floor tile.</span>");
-      world.spawn(this.floorTile, this);
+  /** ChangeTurf(): a floor becoming another floor keeps its regular look and its facing */
+  override changeTurf(newType: string, vars?: Record<string, unknown>, flags = 0, newBaseturfs?: string | string[]): Turf {
+    if (!isSubtype(newType, "/turf/open/floor")) return super.changeTurf(newType, vars, flags, newBaseturfs);
+    const oldIcon = this.iconRegularFloor;
+    const oldDir = this.dir;
+    const W = super.changeTurf(newType, vars, flags, newBaseturfs);
+    if (W instanceof Floor) {
+      W.iconRegularFloor = oldIcon;
+      W.dir = oldDir;
+      W.updateIcon();
     }
-    tool.playSound("sound/items/crowbar.ogg", 80, true);
-    this.changeTurf("/turf/open/floor/plating");
-    return true;
+    return W;
+  }
+
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (!item || !user) return true;
+    const r = super.attackBy(item, user, params);
+    if (r === true) return true;
+    if (this.intact && item.isType("/obj/item/stack/tile")) void this.tryReplaceTile(item, user, params);
+    return false;
+  }
+
+  override crowbarAct(user: Mob, tool: Item): boolean | Promise<boolean> {
+    return !!(this.intact && this.pryTile(tool, user));
+  }
+
+  /** try_replace_tile(): with a crowbar in the other hand, swap this tile for the one used */
+  async tryReplaceTile(T: Item, user: Mob, params?: Record<string, unknown>) {
+    if ((T as Item & { turfType?: string }).turfType === this.type) return;
+    const CB = user.held.find((h): h is Item => !!h && h.isType("/obj/item/crowbar"));
+    if (!CB) return;
+    const P = this.pryTile(CB, user, true);
+    if (!(P instanceof Plating)) return;
+    await P.attackBy(T, user, params);
+  }
+
+  /** pry_tile() */
+  pryTile(I: Item, user: Mob, silent = false): Turf | null {
+    I.playToolSound(this, 80);
+    return this.removeTile(user, silent);
+  }
+
+  /** remove_tile() */
+  removeTile(user: Mob | null, silent = false, makeTile = true): Turf | null {
+    if (this.broken || this.burnt) {
+      this.broken = false;
+      this.burnt = false;
+      if (user && !silent) user.toChat("<span class='notice'>You remove the broken plating.</span>");
+    } else {
+      if (user && !silent) user.toChat("<span class='notice'>You remove the floor tile.</span>");
+      if (this.floorTile && makeTile) world.spawn(this.floorTile, this);
+    }
+    return this.makePlating();
   }
 
   /** is_shielded(): a level 3 structure on the tile (a shield wall generator's field) protects it */
@@ -487,64 +692,117 @@ export class Floor extends OpenTurf {
 
 export class Plating extends Floor {
   override type = "/turf/open/floor/plating";
-  override floorTile = null;
   override intact = false;
+  attachmentHoles = true;
 
-  /** Plating is already as bare as a floor gets */
-  override makePlating(): Turf {
-    return this;
+  override initialize() {
+    if (!this.brokenStates) this.brokenStates = ["platingdmg1", "platingdmg2", "platingdmg3"];
+    if (!this.burntStates) this.burntStates = ["panelscorched"];
+    super.initialize();
+    if (!this.attachmentHoles || (!this.broken && !this.burnt)) this.iconPlating = this.iconState;
+    else this.iconPlating = String(initial(this.type, "iconState") ?? "plating");
   }
 
-  override attackBy(item: Item, user: Mob): boolean {
+  /** update_icon(): back to bare plating (asteroids are platings too) unless broken or burnt */
+  override updateIconState() {
+    if (!this.broken && !this.burnt) this.iconState = this.iconPlating;
+  }
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.broken || this.burnt) {
+      l.push("<span class='notice'>It looks like the dents could be <i>welded</i> smooth.</span>");
+      return l;
+    }
+    if (this.attachmentHoles) l.push("<span class='notice'>There are a few attachment holes for a new <i>tile</i> or reinforcement <i>rods</i>.</span>");
+    else l.push("<span class='notice'>You might be able to build ontop of it with some <i>tiles</i>...</span>");
+    return l;
+  }
+
+  /** Plating is already as bare as a floor gets */
+  override makePlating(): Turf | null {
+    return null;
+  }
+
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (super.attackBy(item, user, params) === true) return true;
+    if (item.isType("/obj/item/stack/rods") && this.attachmentHoles) {
+      if (this.broken || this.burnt) {
+        user.toChat("<span class='warning'>Repair the plating first!</span>");
+        return true;
+      }
+      const R = item as Item & { getAmount(): number; use(n: number): boolean };
+      if (R.getAmount() < 2) {
+        user.toChat("<span class='warning'>You need two rods to make a reinforced floor!</span>");
+        return true;
+      }
+      user.toChat("<span class='notice'>You begin reinforcing the floor...</span>");
+      void user.doAfter(30, this).then((ok) => {
+        if (!ok || R.getAmount() < 2 || this.isType("/turf/open/floor/engine")) return;
+        this.placeOnTop("/turf/open/floor/engine");
+        this.playSound("sound/items/deconstruct.ogg", 80, true);
+        R.use(2);
+        user.toChat("<span class='notice'>You reinforce the floor.</span>");
+      });
+      return true;
+    }
     if (item.isType("/obj/item/stack/tile")) {
       if (this.broken || this.burnt) {
         user.toChat("<span class='warning'>This section is too damaged to support a tile! Use a welder to fix the damage.</span>");
         return true;
       }
-      const target = (item as any).turfType as string | undefined;
-      if (target && (item as any).use?.(1)) {
-        this.playSound("sound/weapons/genhit.ogg", 50, true);
-        const placed = this.changeTurf(target) as Turf & { state?: number; updateIcon(): void };
-        // a light tile keeps its condition (flickering, breaking, broken) on the floor
-        const state = (item as { lightState?: number }).lightState;
-        if (state !== undefined && "state" in placed) {
-          placed.state = state;
-          placed.updateIcon();
+      // Ex. pipes laid underneath a tile
+      for (const O of this.contents) {
+        if (!(O instanceof Obj) || O.level !== 1) continue;
+        for (const M of O.buckledMobs) {
+          user.toChat(`<span class='warning'>Someone is buckled to the ${escapeHtml(O.name)}! Unbuckle ${escapeHtml(M.name)} to move them out of the way.</span>`);
+          return true;
         }
       }
-      return true;
-    }
-    if (item.isType("/obj/item/stack/rods") && !this.locate("/obj/structure/lattice")) {
-      // Reinforced floor needs 2 rods
-      if ((item as any).amount >= 2) {
-        user.toChat("<span class='notice'>You begin reinforcing the floor...</span>");
-        void user.doAfter(30, this).then((ok) => {
-          if (ok && (item as any).use?.(2)) {
-            this.changeTurf("/turf/open/floor/engine");
-            this.playSound("sound/items/deconstruct.ogg", 80, true);
-          }
-        });
-      }
+      const W = item as Item & { turfType: string; use(n: number): boolean; state?: number };
+      if (!W.use(1)) return true;
+      const T = this.placeOnTop(W.turfType) as Turf & { state?: number };
+      if (W.isType("/obj/item/stack/tile/light")) T.state = W.state;
+      this.playSound("sound/weapons/genhit.ogg", 50, true);
       return true;
     }
     return false;
   }
 
-  override welderAct(user: Mob, tool: Item) {
-    if (!this.broken && !this.burnt) return false;
-    user.toChat("<span class='danger'>You fix some dents on the broken plating.</span>");
-    tool.playSound("sound/items/welder.ogg", 80, true);
-    this.broken = this.burnt = false;
-    this.updateIcon();
+  override async welderAct(user: Mob, tool: Item) {
+    if ((this.broken || this.burnt) && (await tool.useTool(this, user, 0, 80))) {
+      user.toChat("<span class='danger'>You fix some dents on the broken plating.</span>");
+      this.iconState = this.iconPlating;
+      this.burnt = false;
+      this.broken = false;
+    }
     return true;
-  }
-
-  override crowbarAct() {
-    return false;
   }
 }
 
 /** Asteroid sand, volcanic floor, snow: dig it with a shovel or pickaxe for a pile of sand (asteroid.dm) */
+/** LIGHT_COLOR_LAVA */
+const LIGHT_COLOR_LAVA = "#C48A18";
+/** set_basalt_light(): the glowing basalt frames light up */
+function setBasaltLight(B: Floor) {
+  switch (B.iconState) {
+    case "basalt1":
+    case "basalt2":
+    case "basalt3":
+      // more light
+      B.lightRange = 2;
+      B.lightPower = 0.6;
+      B.lightColor = LIGHT_COLOR_LAVA;
+      break;
+    case "basalt5":
+    case "basalt9":
+      // barely anything!
+      B.lightRange = 1.4;
+      B.lightPower = 0.6;
+      B.lightColor = LIGHT_COLOR_LAVA;
+      break;
+  }
+}
 export class AsteroidFloor extends Plating {
   override type = "/turf/open/floor/plating/asteroid";
   override makeSlippery() {}
@@ -559,6 +817,7 @@ export class AsteroidFloor extends Plating {
     const d = v.digResult as { $type?: string } | string | undefined;
     this.digResult = (typeof d === "string" ? d : d?.$type) ?? this.digResult;
     if (prob(Number(v.floorVariance ?? 20))) this.iconState = `${this.environmentType}${Math.floor(Math.random() * 13)}`;
+    if (this.isType("/turf/open/floor/plating/asteroid/basalt")) setBasaltLight(this);
   }
   override breakTile() {}
   override burnTile() {}
@@ -577,7 +836,7 @@ export class AsteroidFloor extends Plating {
     this.dug = true;
     this.changed();
   }
-  override attackBy(item: Item, user: Mob): boolean {
+  override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
     if (item.toolBehaviour === "shovel" || item.toolBehaviour === "mining") {
       if (!this.canDig(user) || !user.loc?.isTurf()) return true;
       user.toChat("<span class='notice'>You start digging...</span>");
@@ -712,7 +971,7 @@ export class CarpetFloor extends Floor implements Smoothable {
     super.initialize();
     smoothIcon(this);
   }
-  neighbourChanged() {
+  override neighbourChanged() {
     smoothIcon(this);
   }
   override buildOverlays() {
@@ -782,7 +1041,7 @@ export class Wall extends ClosedTurf implements Smoothable {
     smoothIcon(this);
   }
 
-  neighbourChanged() {
+  override neighbourChanged() {
     smoothIcon(this);
   }
 
@@ -840,11 +1099,6 @@ export class Wall extends ClosedTurf implements Smoothable {
         this.playSound("sound/effects/spray2.ogg", 100, true);
         return false;
     }
-    // misc_walls.dm: a superheated clockwork wall reflects the blow
-    if (this.isType("/turf/closed/wall/clockwork") && (this as Turf & { heated?: boolean }).heated) {
-      M.occupant?.toChat(`<span class='userdanger'>The wall's intense heat completely reflects your ${escapeHtml(M.name)}'s attack!</span>`);
-      M.takeDamage(20, "burn");
-    }
     return undefined;
   }
 
@@ -867,12 +1121,6 @@ export class Wall extends ClosedTurf implements Smoothable {
       T.playSound("sound/effects/bang.ogg", 50, true);
       this.addDent(1);
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashes ${escapeHtml(T.name)}!</span>`, `<span class='danger'>You smash ${escapeHtml(T.name)}!</span>`, "<span class='italics'>You hear a booming smash!</span>");
-    }
-    // A superheated clockwork wall burns the hand that hits it
-    if (T.isType("/turf/closed/wall/clockwork") && (T as Turf & { heated?: boolean }).heated) {
-      user.toChat("<span class='userdanger'>The wall is searing hot to the touch!</span>");
-      (user as Mob & { adjustFireLoss?(n: number): unknown }).adjustFireLoss?.(5);
-      T.playSound("sound/machines/fryer/deep_fryer_emerge.ogg", 50, true);
     }
     return true;
   }
@@ -1206,89 +1454,156 @@ export class SyndicateRWall extends RWall {
   }
 }
 
-/** Rock with its own drilling rules (gibtonite, mining/gibtonite.ts): return true to take over */
-export const mineralHooks: { attackBy?: (m: Mineral, item: Item, user: Mob) => boolean; drilled?: (m: Mineral, user: Mob | null, byExplosion: boolean) => boolean } = {};
-
-/** asteroid/lavaland rock. Mine it with a pickaxe/drill */
+/** /turf/closed/mineral: rock. Mine it with a pickaxe or drill */
 export class Mineral extends ClosedTurf implements Smoothable {
-  override acidMelt() {
-    this.scrapeAway();
-  }
   override type = "/turf/closed/mineral";
   smooth = 1;
   canSmoothWith: string[] | null = null;
   smoothCorners?: Overlay[];
+  environmentType = "asteroid";
+  turfType = "/turf/open/floor/plating/asteroid/airless";
   mineralType: string | null = null;
-  mineAmount = 1;
+  mineralAmt = 3;
+  /** will the seam spread? */
+  spread = 0;
+  /** the percentual chance of an ore spreading to the neighbouring tiles */
+  spreadChance = 0;
+  lastAct = 0;
   /** What a mining scanner pings this rock as ("rock_Iron" etc). Empty = boring rock */
   scanState = "";
   /** Sheet the scan state is on, when it isn't icons/effects/ore_visuals (clay and adamantine) */
   scanIcon: string | null = null;
-  turfType = "/turf/open/floor/plating/asteroid/airless";
+  deferChange = 0;
+
   override initialize() {
     super.initialize();
-    if (this.isType("/turf/closed/mineral/gibtonite")) {
-      this.gibtoniteStage = 0;
-      this.detTime = 8 + Math.floor(Math.random() * 3);
-    }
     smoothIcon(this);
+    if (this.mineralType && this.mineralAmt && this.spread && this.spreadChance) {
+      for (const dir of CARDINALS) {
+        if (!prob(this.spreadChance)) continue;
+        const T = this.getStep(dir);
+        if (T?.isType("/turf/closed/mineral/random")) this.spreadTo(T);
+      }
+    }
   }
-  neighbourChanged() {
+  override neighbourChanged() {
     smoothIcon(this);
   }
   override updateIconState() {
     if (this.smoothCorners) this.iconState = "";
   }
   override buildOverlays(): Overlay[] {
-    const o = [...(this.smoothCorners ?? [])];
-    // gibtonite: lit while it counts down, dark once it's defused
-    if (this.gibtoniteStage === 1) o.push({ icon: "icons/turf/smoothrocks", state: "rock_Gibtonite_active", layer: 0.5 });
-    if (this.gibtoniteStage === 2) o.push({ icon: "icons/turf/smoothrocks", state: "rock_Gibtonite_inactive", layer: 0.5 });
-    return o;
+    return [...(this.smoothCorners ?? [])];
   }
-  /** gibtonite: unstruck 0, active 1, stable 2, detonated 3 (null for ordinary rock) */
-  gibtoniteStage: number | null = null;
-  detTime = 8;
-  override async attackBy(item: Item, user: Mob) {
-    mineralHooks.attackBy?.(this, item, user);
-    if (!item.isTool("mining")) return false;
-    if (user.doAfters.length) return true;
-    user.toChat(`<span class='notice'>You start picking...</span>`);
-    // Dwarfs (their alcohol vessel) dig twice as fast, tgstation PR #27761
-    const dwarf = user.contents.some((c) => c.isType("/obj/item/organ/alcoholvessel"));
-    if (!(await item.useTool(this, user, dwarf ? 20 : 40))) return true;
-    if (this.destroyed) return true;
-    user.toChat("<span class='notice'>You finish cutting into the rock.</span>");
-    this.gets_drilled(user);
-    SSblackbox.recordFeedback(FeedbackType.Tally, "pick_used_mining", 1, item.type);
-    return true;
-  }
-  gets_drilled(user: Mob | null, byExplosion = false) {
-    if (mineralHooks.drilled?.(this, user, byExplosion)) return;
-    const ore = this.mineralType;
-    world.events.emit("mineralDrilled", this, ore, user);
-    const t = this.changeTurf(this.turfType);
-    if (ore && this.mineAmount > 0) {
-      for (let i = 0; i < this.mineAmount; i++) world.spawn(ore, t);
-      SSblackbox.recordFeedback(FeedbackType.Tally, "ore_mined", this.mineAmount, ore);
+
+  /** get_smooth_underlay_icon(): the floor it'd be dug out into */
+  override getSmoothUnderlayIcon(underlay: Overlay, askingTurf: Turf, adjacencyDir: number): boolean {
+    if (this.turfType) {
+      underlay.icon = initial<string>(this.turfType, "icon") ?? "";
+      underlay.state = initial<string>(this.turfType, "iconState") ?? "";
+      return true;
     }
-    t.playSound("sound/effects/break_stone.ogg", 50, true);
-    smoothNeighbors(t);
+    return super.getSmoothUnderlayIcon(underlay, askingTurf, adjacencyDir);
   }
+
+  override async attackBy(I: Item, user: Mob): Promise<boolean> {
+    if (!user.isAdvancedToolUser()) {
+      user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
+      return false;
+    }
+    if (I.isTool("mining")) {
+      const T = user.loc;
+      if (!T?.isTurf()) return false;
+      // prevents message spam
+      if (this.lastAct + 40 * I.toolspeed > world.time) return false;
+      this.lastAct = world.time;
+      user.toChat("<span class='notice'>You start picking...</span>");
+      // Dwarfs (their alcohol vessel) dig twice as fast, tgstation PR #27761
+      const dwarf = user.contents.some((c) => c.isType("/obj/item/organ/alcoholvessel"));
+      if (await I.useTool(this, user, dwarf ? 20 : 40, 50)) {
+        if (!this.destroyed) {
+          user.toChat("<span class='notice'>You finish cutting into the rock.</span>");
+          this.getsDrilled(user);
+          SSblackbox.recordFeedback(FeedbackType.Tally, "pick_used_mining", 1, I.type);
+        }
+      }
+      return false;
+    }
+    return this.attackHand(user);
+  }
+
+  /** gets_drilled(): the ore drops, the rock is scraped away, and the new turf's AfterChange() follows a tick later */
+  getsDrilled(_user: Mob | null = null, _byExplosion = false) {
+    if (this.mineralType && this.mineralAmt > 0) {
+      const ore = this.mineralType;
+      world.spawn(ore, this, { amount: this.mineralAmt });
+      SSblackbox.recordFeedback(FeedbackType.Tally, "ore_mined", this.mineralAmt, ore);
+    }
+    world.events.emit("mineralDrilled", this, this.mineralType, _user);
+    for (const M of [...this.contents]) if (M.isType("/obj/effect/temp_visual/mining_overlay")) M.qdel();
+    const flags = this.deferChange ? ChangeTurfFlag.DeferChange : 0;
+    const T = this.scrapeAway(1, flags);
+    T.addTimer(() => T.afterChange(0), 1, TimerFlag.Unique, "AfterChange");
+    // beautiful destruction
+    T.playSound("sound/effects/break_stone.ogg", 50, true);
+  }
+
+  /** attack_animal(): mobs that smash walls dig straight through */
+  override attackAnimal(user: Mob): boolean {
+    const smash = (user as Mob & { environmentSmash?: number }).environmentSmash ?? 0;
+    if (smash & ENVIRONMENT_SMASH_WALLS || smash & ENVIRONMENT_SMASH_RWALLS) this.getsDrilled();
+    return super.attackAnimal(user);
+  }
+
+  /** attack_alien(): tunnelling takes four seconds */
+  override attackAlien(M: Mob): void {
+    M.toChat("<span class='notice'>You start digging into the rock...</span>");
+    this.playSound("sound/effects/break_stone.ogg", 50, true);
+    void M.doAfter(40, this).then((ok) => {
+      if (!ok) return;
+      M.toChat("<span class='notice'>You tunnel into the rock.</span>");
+      this.getsDrilled(M);
+    });
+  }
+
+  /** Bumped(): walking into it with a mining tool in hand digs */
+  override bumpedBy(AM: Movable) {
+    super.bumpedBy(AM);
+    if (AM.isType("/mob/living/carbon/human")) {
+      const H = AM as unknown as Mob;
+      const I = H.held.find((h): h is Item => !!h && h.isTool("mining"));
+      if (I) void this.attackBy(I, H);
+      return;
+    }
+    if (AM.isType("/mob/living/silicon/robot")) {
+      const R = AM as unknown as Mob & { moduleActive: Item | null };
+      if (R.moduleActive?.isTool("mining")) void this.attackBy(R.moduleActive, R);
+    }
+  }
+
+  override acidMelt() {
+    this.scrapeAway();
+  }
+
   /** mineral/ex_act(): a light blast mines it three times in four, a heavy one nine in ten, devastation always */
   override exAct(severity: number, target?: Atom) {
     super.exAct(severity, target);
     switch (severity) {
       case 3:
-        if (prob(75)) this.gets_drilled(null, true);
+        if (prob(75)) this.getsDrilled(null, true);
         break;
       case 2:
-        if (prob(90)) this.gets_drilled(null, true);
+        if (prob(90)) this.getsDrilled(null, true);
         break;
       case 1:
-        this.gets_drilled(null, true);
+        this.getsDrilled(null, true);
         break;
     }
+  }
+
+  /** Spread(): the seam carries on into the random rock next to it */
+  spreadTo(T: Turf) {
+    T.changeTurf(this.type);
   }
 }
 
@@ -1313,6 +1628,10 @@ class IcePlating extends Plating {
 
 export class Lava extends OpenTurf {
   override type = "/turf/open/lava";
+  override melt(): Turf {
+    this.toBeDestroyed = false;
+    return this;
+  }
   override singularityAct(): number {
     return 0;
   }
@@ -1408,8 +1727,29 @@ export class Lava extends OpenTurf {
   }
 }
 
+/** /turf/open/chasm: falls to the level below, or into oblivion */
 export class Chasm extends OpenTurf {
   override type = "/turf/open/chasm";
+  chasm: ChasmComponent | null = null;
+  override initialize() {
+    super.initialize();
+    this.chasm = new ChasmComponent(this, world.turfBelow(this));
+  }
+  override destroy() {
+    if (this.chasm) this.chasm.destroyed = true;
+    this.chasm = null;
+    super.destroy();
+  }
+  /** set_target() */
+  setTarget(target: Turf | null) {
+    if (this.chasm) this.chasm.targetTurf = target;
+  }
+  /** drop() */
+  drop(AM: Movable) {
+    void this.chasm?.drop(AM);
+  }
+  override makeSlippery() {}
+  override makeDry() {}
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
     if (rcd.mode === RcdMode.FloorWall) return { mode: RcdMode.FloorWall, delay: 0, cost: 3 };
     return false;
@@ -1420,25 +1760,45 @@ export class Chasm extends OpenTurf {
     this.placeOnTop("/turf/open/floor/plating");
     return true;
   }
-  override makeSlippery() {}
-  override makeDry() {}
-  override canFallInto = true;
-  override entered(thing: Movable, oldLoc: import("../../engine/atom").Atom | null) {
-    super.entered(thing, oldLoc);
-    if (thing.throwing || (thing as any).isType?.("/obj/effect")) return;
-    if (thing instanceof Living) {
-      // A jaunter on the belt can pull you out before you go over
-      const out = { saved: false };
-      world.events.emit("chasmFall", thing, out);
-      if (out.saved) return;
-      thing.visibleMessage(`<span class='boldwarning'>${escapeHtml(thing.name)} falls into ${escapeHtml(this.name)}!</span>`);
-      thing.addTimer(() => {
-        if (thing.loc === this) {
-          thing.death();
-          thing.forceMove(null);
-        }
-      }, 15);
-    } else if ((thing as any).anchored === false) thing.qdel();
+  override getSmoothUnderlayIcon(underlay: Overlay): boolean {
+    underlay.icon = "icons/turf/floors";
+    underlay.state = this.isType("/turf/open/chasm/jungle") ? "dirt" : "basalt";
+    return true;
+  }
+  /** attackby(): rods make a lattice without reverting to the baseturf, a floor tile on it makes plating over the chasm */
+  override attackBy(C: Item, user: Mob, params?: Record<string, unknown>): boolean {
+    super.attackBy(C, user, params);
+    if (C.isType("/obj/item/stack/rods")) {
+      const L = this.locate("/obj/structure/lattice");
+      if (!L) {
+        if ((C as Stack).use(1)) {
+          user.toChat("<span class='notice'>You construct a lattice.</span>");
+          this.playSound("sound/weapons/genhit.ogg", 50, true);
+          world.spawn("/obj/structure/lattice", this);
+        } else user.toChat("<span class='warning'>You need one rod to build a lattice.</span>");
+        return false;
+      }
+    }
+    if (C.isType("/obj/item/stack/tile/plasteel")) {
+      const L = this.locate("/obj/structure/lattice");
+      if (L) {
+        if ((C as Stack).use(1)) {
+          L.qdel();
+          this.playSound("sound/weapons/genhit.ogg", 50, true);
+          user.toChat("<span class='notice'>You build a floor.</span>");
+          this.placeOnTop("/turf/open/floor/plating");
+        } else user.toChat("<span class='warning'>You need one floor tile to build a floor!</span>");
+      } else user.toChat("<span class='warning'>The plating is going to need some support! Place metal rods first.</span>");
+    }
+    return false;
+  }
+  /** CanPass(): dense, so hostile mobs don't path in, but anything can walk onto it */
+  override canPass(): boolean {
+    return true;
+  }
+  override entered(AM: Movable, oldLoc: Atom | null) {
+    super.entered(AM, oldLoc);
+    this.chasm?.entered(AM);
   }
 }
 
@@ -1447,6 +1807,13 @@ export class IndestructibleOpenTurf extends OpenTurf {
   override type = "/turf/open/indestructible";
   override singularityAct(): number {
     return 0;
+  }
+  override melt(): Turf {
+    this.toBeDestroyed = false;
+    return this;
+  }
+  override terraformTurf(): Turf | null {
+    return null;
   }
 }
 /** /turf/closed/indestructible: walls nothing can break, the singularity included */
@@ -1457,6 +1824,13 @@ export class IndestructibleClosedTurf extends ClosedTurf {
   override type = "/turf/closed/indestructible";
   override singularityAct(): number {
     return 0;
+  }
+  override melt(): Turf {
+    this.toBeDestroyed = false;
+    return this;
+  }
+  override terraformTurf(): Turf | null {
+    return null;
   }
 }
 

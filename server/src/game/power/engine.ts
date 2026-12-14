@@ -31,7 +31,7 @@ import type { EncryptionKey, Radio } from "../radio";
 import { radiationPulse } from "../radiation";
 import { beam } from "../effects/beam";
 import { doSparks, Effect } from "../effects/effects";
-import { startCountdown, type Countdown } from "../effects/countdown";
+import type { Countdown } from "../effects/countdown";
 import { spawnAnomaly, stepTowards, type FluxAnomaly } from "../effects/anomalies";
 import { partRating } from "../machinery/construction";
 import { addMoodEvent } from "../mood";
@@ -173,7 +173,10 @@ export class Supermatter extends PowerMachine {
     if (this.isType("/obj/machinery/power/supermatter_crystal/engine")) this.isMainEngine = true;
     this.iconState = this.baseIconState;
     SSair.atmosMachinery.add(this);
-    this.countdownTimer = this.addTimer(() => (this.countdown = startCountdown(this, (a) => `${Math.round((a as Supermatter).getIntegrity())}%`, { color: "#00ff80", size: 1 })), 0, TimerFlag.Stoppable);
+    this.countdownTimer = this.addTimer(() => {
+      this.countdown = world.spawn<Countdown>("/obj/effect/countdown/supermatter", this);
+      this.countdown.start();
+    }, 0, TimerFlag.Stoppable);
     this.radio = world.spawn<Radio>("/obj/item/radio", this);
     this.radio.keyslot = world.spawn<EncryptionKey>(this.radioKey, null);
     this.radio.listening = false;
@@ -797,7 +800,7 @@ export class Emitter extends PowerMachine {
     let target: Turf = t;
     for (let i = 0; i < 12; i++) target = target.getStep(this.dir) ?? target;
     this.playSound(this.projectileSound, 50, true);
-    if (prob(35)) doSparks(5, this);
+    if (prob(35)) doSparks(5, true, this);
     const p = fireProjectile(this.projectileType, t, target, user);
     if (p) (p as Projectile & { firedFrom?: Atom }).firedFrom = this;
     if (!this.manual) {

@@ -43,5 +43,7 @@ test("flashers", async () => {
   runner.toChat = () => {};
   runner.moveIntent = "run";
   runner.step(4);
+  // the checker hands it on with waitfor = FALSE
+  await new Promise((r) => setImmediate(r));
   assert.ok(runner.paralyzedUntil > Date.now(), "caught running past");
 });

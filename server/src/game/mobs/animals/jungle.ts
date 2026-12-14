@@ -682,8 +682,9 @@ export class Seedling extends JungleMob {
     }
     const ourTurf = this.getTurf();
     if (!ourTurf) return;
-    const readiedShot = world.spawn<Projectile>(SEEDLING_SHOT, null);
-    readiedShot.fire(ourTurf, T, this, rand(-10, 10));
+    const readiedShot = world.spawn<Projectile>(SEEDLING_SHOT, ourTurf);
+    readiedShot.preparePixelProjectile(T, this, null, rand(-10, 10));
+    readiedShot.fire();
     if (this.projectilesound) this.playSound(this.projectilesound, 100, true);
   }
 

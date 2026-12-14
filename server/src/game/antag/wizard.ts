@@ -122,9 +122,6 @@ export class Wizard extends AntagDatum {
     H.setSpecies("human");
     if (H.age < this.wizAge) H.age = this.wizAge;
     equipOutfit(H, this.outfitType);
-    // The outfit's post_equip(): the spellbook is bound to its wizard
-    const S = H.held.find((I) => I?.isType("/obj/item/spellbook")) as (Item & { owner?: Mob | null }) | undefined;
-    if (S) S.owner = H;
   }
   override greet() {
     const b = this.body;

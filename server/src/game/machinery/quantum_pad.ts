@@ -151,7 +151,7 @@ export class QuantumPad extends Machinery {
   }
 
   private sparks(): void {
-    doSparks(5, this, "/obj/effect/particle_effect/sparks/quantum");
+    doSparks(5, true, this, "/obj/effect/particle_effect/sparks/quantum");
   }
 
   override attackGhost(ghost: Mob): boolean {

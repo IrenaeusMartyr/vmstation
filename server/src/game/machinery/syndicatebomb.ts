@@ -215,10 +215,7 @@ export class SyndicateBomb extends Machinery {
     const payload = pathVar(this.type, "payload");
     if (payload) this.payload = world.spawn<Bombcore>(payload, this);
     this.updateIcon();
-    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/syndicatebomb", null);
-    this.countdown.name = "syndicate bomb countdown";
-    this.countdown.attach(this);
-    this.countdown.getValue = () => (this.active ? this.secondsRemaining() : null);
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/syndicatebomb", this);
     SSfastprocess.processing.delete(this);
     if (this.isType("/obj/machinery/syndicatebomb/empty")) this.wires.cutAll();
   }

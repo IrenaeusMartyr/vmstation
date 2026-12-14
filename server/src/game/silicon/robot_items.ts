@@ -383,12 +383,16 @@ export class TreatFabricator extends Item {
   private fireTreat(path: string, target: Atom, user: Mob, color: string | null): boolean {
     const from = user.getTurf();
     if (!from) return false;
-    const BB = world.spawn<Projectile>(path, null);
+    const BB = world.spawn<Projectile>(path, from);
     BB.damage = this.hitdamage;
     if (this.hitdamage) BB.nodamage = false;
     BB.speed = 0.5;
     if (color) BB.color = color;
-    BB.fire(from, target, user);
+    BB.preparePixelProjectile(target, user);
+    BB.firer = user;
+    BB.defZone = user.zoneSelected;
+    BB.firedFrom = this;
+    BB.fire();
     user.changeNextMove(TREAT_CLICK_COOLDOWN);
     return true;
   }
@@ -473,7 +477,7 @@ export class TreatFabricator extends Item {
 /** A gumball in flight: it lands as a gumball of its colour */
 export class GumballProjectile extends ReusableProjectile {
   override type = "/obj/item/projectile/bullet/reusable/gumball";
-  override dropAmmo() {
+  override handleDrop() {
     if (this.dropped) return;
     const T = this.getTurf();
     const S = world.spawn<Item>("/obj/item/reagent_containers/food/snacks/gumball/cyborg", T);
@@ -492,7 +496,7 @@ export class LollipopProjectile extends ReusableProjectile {
     this.color2 = S.headcolor;
     this.addOverlay({ icon: "icons/obj/projectiles", state: "lollipop_2", color: this.color2 });
   }
-  override dropAmmo() {
+  override handleDrop() {
     if (this.dropped) return;
     const T = this.getTurf();
     const S = world.spawn<Lollipop>("/obj/item/reagent_containers/food/snacks/lollipop/cyborg", T);

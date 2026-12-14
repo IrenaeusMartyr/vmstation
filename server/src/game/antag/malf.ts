@@ -6,6 +6,7 @@
 // sabotage, ranged abilities that overload or animate machines, passive upgrades, and the doomsday device, which
 // wipes out all organic life on the station if the AI survives its countdown. It can also shunt its core processes
 // into a hacked APC, leaving a copy that speaks with its voice.
+import type { Countdown } from "../effects/countdown";
 import { deltimer, globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -254,16 +255,12 @@ export class DoomsdayDevice extends Machinery {
   timing = false;
   detonationTimer = 0;
   nextAnnounce = 0;
-  countdown: (Atom & { attach(a: Atom): void; start(): void; getValue: (a: Atom) => string | number | null }) | null = null;
+  countdown: Countdown | null = null;
 
   override initialize() {
     super.initialize();
     SSmachines.processing.delete(this);
-    this.countdown = world.spawn("/obj/effect/countdown/doomsday", null) as unknown as DoomsdayDevice["countdown"];
-    if (this.countdown) {
-      this.countdown.attach(this);
-      this.countdown.getValue = () => (this.timing ? this.secondsRemaining() : null);
-    }
+    this.countdown = world.spawn<Countdown>("/obj/effect/countdown/doomsday", this);
   }
   override destroy() {
     this.countdown?.qdel();

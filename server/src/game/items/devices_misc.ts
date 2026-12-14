@@ -141,7 +141,7 @@ export class PressurePlate extends Item {
   }
 
   /** hide(): armed under the floor, its overlay on the tile */
-  hide(yes: boolean) {
+  override hide(yes: boolean) {
     if (yes) {
       this.invisibility = 101;
       this.anchored = true;
@@ -770,10 +770,6 @@ export class Powersink extends Item {
   }
 }
 
-// turf/levelupdate(): a floor tile laid over a pressure plate hides and arms it; taking it up shows it again
-world.events.on("turfChanged", (fresh: Turf) => {
-  for (const c of fresh.contents) if (c instanceof PressurePlate && c.level === 1) c.hide(!!fresh.intact);
-});
 
 registerType("/obj/item/anomaly_neutralizer", AnomalyNeutralizer);
 registerType("/obj/item/pipe_painter", PipePainter);

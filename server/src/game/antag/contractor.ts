@@ -241,7 +241,7 @@ export class SyndicateContract {
     returnPod.bluespace = true;
     returnPod.explosionSize = [0, 0, 0, 0];
     returnPod.setStyle(PodStyle.Syndicate);
-    doSparks(8, M);
+    doSparks(8, false, M);
     M.visibleMessage(`<span class='notice'>${e(M.name)} vanishes...</span>`);
     const T = M.getTurf();
     for (const W of strippableItems(M)) {

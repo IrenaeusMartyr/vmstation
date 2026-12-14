@@ -306,20 +306,9 @@ export function updateCableIconsOnTurf(T: Turf) {
   for (const C of T.contents) if (C instanceof Cable) C.updateIcon();
 }
 
-/** turf/can_have_cabling(): space only takes cable on a catwalk */
-export function canHaveCabling(T: Turf) {
-  if (T.isType("/turf/open/space")) return T.contents.some((c) => c.isType("/obj/structure/lattice/catwalk"));
-  return true;
-}
-
-/** turf/can_lay_cable() */
-export function canLayCable(T: Turf) {
-  return canHaveCabling(T) && !T.intact;
-}
-
 /** turf/get_cable_node(): the first cable on the turf, if it can have any */
 export function getCableNode(T: Turf): Cable | null {
-  if (!canHaveCabling(T)) return null;
+  if (!T.canHaveCabling()) return null;
   for (const C of T.contents) {
     if (C instanceof Cable) {
       C.updateIcon();
@@ -562,7 +551,7 @@ export class Cable extends Obj {
   }
 
   /** hide(): underfloor cables are invisible under an intact floor */
-  hide(intact: boolean) {
+  override hide(intact: boolean) {
     if (this.level === 1 && this.loc?.isTurf()) this.invisibility = intact ? INVISIBILITY_MAXIMUM : 0;
     this.updateIcon();
   }
@@ -613,7 +602,7 @@ export class Cable extends Obj {
   shock(user: Mob, prb: number, siemensCoeff = 1) {
     if (!prob(prb)) return false;
     if (electrocuteMob(user, this.powernet, this, siemensCoeff)) {
-      doSparks(5, this);
+      doSparks(5, true, this);
       return true;
     }
     return false;
@@ -819,7 +808,7 @@ export class CableCoil extends Stack {
   /** place_turf(): called when the coil is clicked on a turf */
   placeTurf(T: Turf, user: Mob): Cable | null {
     if (!user.loc?.isTurf()) return null;
-    if (!T.isTurf() || T.intact || !canHaveCabling(T)) {
+    if (!T.isTurf() || T.intact || !T.canHaveCabling()) {
       user.toChat("<span class='warning'>You can only lay cables on catwalks and plating!</span>");
       return null;
     }
@@ -857,7 +846,7 @@ export class CableCoil extends Stack {
     if (!proximity) return;
     if (!target.isTurf()) return;
     const T = target as Turf;
-    if (!canLayCable(T)) return;
+    if (!T.canLayCable()) return;
     if (T.contents.some((c) => c instanceof Cable)) return;
     this.placeTurf(T, user);
   }
@@ -920,7 +909,7 @@ export class Terminal extends PowerMachine {
     if (await I.useTool(this, user, 50)) {
       if (this.master && !this.master.canTerminalDismantle()) return;
       if (prob(50) && electrocuteMob(user, this.powernet, this, 1, true)) {
-        if (this.master) doSparks(5, this.master);
+        if (this.master) doSparks(5, true, this.master);
         return;
       }
       const coil = world.spawn<CableCoil>("/obj/item/stack/cable_coil", this.getTurf());
@@ -937,13 +926,6 @@ export class Terminal extends PowerMachine {
   }
 }
 
-// turf/levelupdate(): taking up or putting down a floor tile shows or hides the cables and terminals on it
-world.events.on("turfChanged", (fresh: Turf) => {
-  for (const c of fresh.contents) {
-    if (c instanceof Cable && c.level === 1) c.hide(fresh.intact);
-    else if (c instanceof Terminal && c.level === 1) c.hide(fresh.intact);
-  }
-});
 
 registerType("/obj/structure/cable", Cable);
 registerType("/obj/item/stack/cable_coil", CableCoil);

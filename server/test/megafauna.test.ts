@@ -133,6 +133,8 @@ test("legion splits", async () => {
   const { world } = await import("../src/engine/world");
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  // The one the Lavaland map places is gone first
+  for (const m of [...world.mobs] as any[]) if (m.type === "/mob/living/simple_animal/hostile/megafauna/legion") m.qdel();
   const legion = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/legion", floor);
   const count = () => [...world.mobs].filter((m: any) => m.type === "/mob/living/simple_animal/hostile/megafauna/legion" && !m.destroyed && m.stat !== 2).length;
   legion.adjustBruteLoss(legion.maxHealth + 10);

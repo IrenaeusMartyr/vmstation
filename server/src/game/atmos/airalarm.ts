@@ -260,7 +260,7 @@ export class AirAlarm extends Machinery implements UIHost {
     if (this.stat & NOPOWER) return false;
     if (!prob(prb)) return false;
     // Sparks always
-    doSparks(5, this);
+    doSparks(5, true, this);
     return !!electrocuteMob(user, this.getTurf()?.area ?? null, this, 1, true);
   }
 

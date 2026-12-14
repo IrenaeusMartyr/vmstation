@@ -1784,9 +1784,9 @@ class PlasmamanSpecies extends Species {
         this.internalFire = true;
       }
     } else if (H.fireStacks) {
-      const P = H.slots.w_uniform as (Item & { extinguish?(H: Human): void }) | null;
+      const P = H.slots.w_uniform as (Item & { autoExtinguish?(H: Human): void }) | null;
       if (P?.isType("/obj/item/clothing/under/plasmaman")) {
-        P.extinguish?.(H);
+        P.autoExtinguish?.(H);
         this.internalFire = false;
       }
     } else this.internalFire = false;

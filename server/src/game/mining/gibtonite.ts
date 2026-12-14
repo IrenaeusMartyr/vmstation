@@ -7,10 +7,14 @@ import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
-import { Mineral, mineralHooks } from "../turfs/turfs";
+import { Mineral } from "../turfs/turfs";
+import { ChangeTurfFlag, type Turf } from "../../engine/turf";
+import { globalProc } from "../../engine/datum";
+import type { Overlay } from "@vmstation/shared";
+import { rand } from "../util";
 import { explosion } from "../explosion";
 import { logBomber } from "../../admin/secrets_logs";
 import { messageAdmins } from "../announce";
@@ -19,82 +23,118 @@ import { ExplosiveWires, isWireTool } from "../wires";
 
 const UNSTRUCK = 0, ACTIVE = 1, STABLE = 2, DETONATE = 3;
 const QUALITY_LOW = 1, QUALITY_MEDIUM = 2, QUALITY_HIGH = 3;
-/** the mining level (z 5 in the original): set off anywhere else and the admins hear about it */
+/** z != 5 in the original: set off off the mining level and the admins hear about it */
 const notMining = (a: Atom) => world.levelsWithTrait("mining")[0]?.z !== a.getTurf()?.z;
 
 function scanner(i: Item) {
   return i.isType("/obj/item/mining_scanner") || i.isType("/obj/item/t_scanner/adv_mining_scanner");
 }
-const timers = new WeakMap<Mineral, ReturnType<typeof setTimeout>>();
 
-/** explosive_reaction(): the deposit lights up and starts counting down */
-function explosiveReaction(m: Mineral, user: Mob | null, byExplosion: boolean) {
-  if (m.gibtoniteStage !== UNSTRUCK) return;
-  m.name = "gibtonite deposit";
-  m.desc = "An active gibtonite reserve. Run!";
-  m.gibtoniteStage = ACTIVE;
-  m.updateIcon();
-  m.visibleMessage("<span class='danger'>There was gibtonite inside! It's going to explode!</span>");
-  const notify = notMining(m);
-  logBomber(byExplosion ? `An explosion has trigged a gibtonite deposit reaction at (${m.x},${m.y},${m.z})` : `${user?.ckey ?? "?"} has trigged a gibtonite deposit reaction at (${m.x},${m.y},${m.z})`);
-  if (notify) messageAdmins(`${byExplosion ? "An explosion" : user?.ckey ?? "?"} triggered a gibtonite deposit reaction at ${m.x},${m.y},${m.z}.`);
-  // countdown(): half a second a step
-  const tick = () => {
-    if (m.destroyed || !(m instanceof Mineral) || m.gibtoniteStage !== ACTIVE || m.mineAmount < 1) return;
-    if (m.detTime > 0) {
-      m.detTime--;
-      timers.set(m, setTimeout(tick, 500));
+/** /turf/closed/mineral/gibtonite: strike it and it starts a chain reaction; a mining scanner stops it */
+export class GibtoniteDeposit extends Mineral {
+  override type = "/turf/closed/mineral/gibtonite";
+  /** Countdown till explosion, but also rewards the player for how close you were to detonation when you defuse it */
+  detTime = 8;
+  /** How far into the lifecycle of gibtonite we are */
+  stage = UNSTRUCK;
+  activatedOverlay: Overlay | null = null;
+
+  override initialize() {
+    // So you don't know exactly when the hot potato will explode
+    this.detTime = rand(8, 10);
+    super.initialize();
+  }
+
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.activatedOverlay) o.push(this.activatedOverlay);
+    return o;
+  }
+
+  /** attackby(): a mining scanner (or an advanced one, only while active) stops the reaction; then the rock's own */
+  override async attackBy(I: Item, user: Mob): Promise<boolean> {
+    if (I.isType("/obj/item/mining_scanner") || (I.isType("/obj/item/t_scanner/adv_mining_scanner") && this.stage === ACTIVE)) {
+      user.visibleMessage(`<span class='notice'>${e(user.name)} holds ${e(I.name)} to ${e(this.name)}...</span>`, `<span class='notice'>You use ${e(I.name)} to locate where to cut off the chain reaction and attempt to stop it...</span>`);
+      this.defuse();
+    }
+    return super.attackBy(I, user);
+  }
+
+  /** explosive_reaction() */
+  explosiveReaction(user: Mob | null = null, triggeredByExplosion = false) {
+    if (this.stage !== UNSTRUCK) return;
+    this.activatedOverlay = { icon: "icons/turf/smoothrocks", state: "rock_Gibtonite_active", layer: 0.5 };
+    this.name = "gibtonite deposit";
+    this.desc = "An active gibtonite reserve. Run!";
+    this.stage = ACTIVE;
+    this.updateIcon();
+    this.visibleMessage("<span class='danger'>There was gibtonite inside! It's going to explode!</span>");
+    const notifyAdmins = notMining(this);
+    if (!triggeredByExplosion) logBomber(`${user?.ckey ?? "?"} has trigged a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
+    else logBomber(`An explosion has triggered a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
+    if (notifyAdmins) messageAdmins(`${triggeredByExplosion ? "An explosion" : user?.ckey ?? "?"} has triggered a gibtonite deposit reaction at ${this.x},${this.y},${this.z}.`);
+    void this.countdown(notifyAdmins);
+  }
+
+  /** countdown(): half a second a step, while it's still this deposit */
+  async countdown(notifyAdmins = false) {
+    let T: Turf = this;
+    while (T instanceof GibtoniteDeposit && T.stage === ACTIVE && T.detTime > 0 && T.mineralAmt >= 1) {
+      T.detTime--;
+      await new Promise<void>((resolve) => globalProc.addTimer(resolve, 5));
+      T = world.turfAt(this.x, this.y, this.z) ?? T;
+    }
+    if (T instanceof GibtoniteDeposit && T.stage === ACTIVE && T.detTime <= 0 && T.mineralAmt >= 1) {
+      T.mineralAmt = 0;
+      T.stage = DETONATE;
+      explosion(T, 1, 3, 5, 0, notifyAdmins);
+    }
+  }
+
+  /** defuse() */
+  defuse() {
+    if (this.stage !== ACTIVE) return;
+    this.activatedOverlay = { icon: "icons/turf/smoothrocks", state: "rock_Gibtonite_inactive", layer: 0.5 };
+    this.updateIcon();
+    this.desc = "An inactive gibtonite reserve. The ore can be extracted.";
+    this.stage = STABLE;
+    if (this.detTime < 0) this.detTime = 0;
+    this.visibleMessage(`<span class='notice'>The chain reaction was stopped! The gibtonite had ${this.detTime} reactions left till the explosion!</span>`);
+  }
+
+  /** gets_drilled(): the first strike sets it off, a second blows it, a defused one gives up the ore */
+  override getsDrilled(user: Mob | null = null, triggeredByExplosion = false) {
+    // Gibtonite deposit is activated
+    if (this.stage === UNSTRUCK && this.mineralAmt >= 1) {
+      this.playSound("sound/effects/hit_on_shattered_glass.ogg", 50, true);
+      this.explosiveReaction(user, triggeredByExplosion);
       return;
     }
-    m.mineAmount = 0;
-    m.gibtoniteStage = DETONATE;
-    explosion(m, 1, 3, 5, 0, notify);
-  };
-  timers.set(m, setTimeout(tick, 500));
+    // Gibtonite deposit goes kaboom
+    if (this.stage === ACTIVE && this.mineralAmt >= 1) {
+      this.mineralAmt = 0;
+      this.stage = DETONATE;
+      explosion(this, 1, 2, 5, 0, false);
+    }
+    // benign and extractable: the closer it was to blowing up, the better the ore
+    if (this.stage === STABLE) {
+      const G = world.spawn<GibtoniteOre>("/obj/item/twohanded/required/gibtonite", this);
+      if (this.detTime <= 0) {
+        G.quality = QUALITY_HIGH;
+        G.iconState = "Gibtonite ore 3";
+      }
+      if (this.detTime >= 1 && this.detTime <= 2) {
+        G.quality = QUALITY_MEDIUM;
+        G.iconState = "Gibtonite ore 2";
+      }
+    }
+    if (this.destroyed) return;
+    const flags = this.deferChange ? ChangeTurfFlag.DeferChange : 0;
+    const T = this.scrapeAway(1, flags);
+    T.addTimer(() => T.afterChange(0), 1, TimerFlag.Unique, "AfterChange");
+  }
 }
 
-/** defuse() */
-function defuse(m: Mineral) {
-  if (m.gibtoniteStage !== ACTIVE) return;
-  const t = timers.get(m);
-  if (t) clearTimeout(t);
-  m.desc = "An inactive gibtonite reserve. The ore can be extracted.";
-  m.gibtoniteStage = STABLE;
-  if (m.detTime < 0) m.detTime = 0;
-  m.updateIcon();
-  m.visibleMessage(`<span class='notice'>The chain reaction was stopped! The gibtonite had ${m.detTime} reactions left till the explosion!</span>`);
-}
-
-mineralHooks.attackBy = (m, item, user) => {
-  if (m.gibtoniteStage === null || !scanner(item) || m.gibtoniteStage !== ACTIVE) return false;
-  user.visibleMessage(`<span class='notice'>${e(user.name)} holds ${e(item.name)} to ${e(m.name)}...</span>`, `<span class='notice'>You use ${e(item.name)} to locate where to cut off the chain reaction and attempt to stop it...</span>`);
-  defuse(m);
-  return false;
-};
-
-/** gets_drilled(): the first strike sets it off, a second blows it, a defused one gives up the ore */
-mineralHooks.drilled = (m, user, byExplosion) => {
-  if (m.gibtoniteStage === null) return false;
-  if (m.gibtoniteStage === UNSTRUCK && m.mineAmount >= 1) {
-    m.playSound("sound/effects/hit_on_shattered_glass.ogg", 50, true);
-    explosiveReaction(m, user, byExplosion);
-    return true;
-  }
-  if (m.gibtoniteStage === ACTIVE && m.mineAmount >= 1) {
-    m.mineAmount = 0;
-    m.gibtoniteStage = DETONATE;
-    explosion(m, 1, 2, 5, 0, false);
-  }
-  let quality = 0;
-  if (m.gibtoniteStage === STABLE) quality = m.detTime <= 0 ? QUALITY_HIGH : m.detTime <= 2 ? QUALITY_MEDIUM : QUALITY_LOW;
-  const t = m.changeTurf(m.turfType);
-  if (quality) {
-    const g = world.spawn<GibtoniteOre>("/obj/item/twohanded/required/gibtonite", t);
-    g.quality = quality;
-    if (quality > QUALITY_LOW) g.iconState = `Gibtonite ore ${quality}`;
-  }
-  return true;
-};
 /** /datum/wires/explosive/gibtonite: two dud wires, and anything done to them sets it off */
 class GibtoniteWires extends ExplosiveWires {
   override holderType = "/obj/item/twohanded/required/gibtonite";
@@ -163,7 +203,7 @@ export class GibtoniteOre extends Item {
     else super.attackSelf(user);
   }
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
-    this.reaction(P.firer, 0);
+    this.reaction((P.firer instanceof Mob ? P.firer : null), 0);
     return super.bulletAct(P, defZone);
   }
   override exAct() {
@@ -201,3 +241,4 @@ export class GibtoniteOre extends Item {
   }
 }
 registerType("/obj/item/twohanded/required/gibtonite", GibtoniteOre);
+registerType("/turf/closed/mineral/gibtonite", GibtoniteDeposit);

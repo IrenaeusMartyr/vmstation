@@ -30,7 +30,7 @@ test("bullet_act", async () => {
     return h;
   };
   const fly = (p: any) => {
-    for (let i = 0; i < 30 && !p.destroyed && p.stepOnce(); i++);
+    for (let i = 0; i < 30 && !p.destroyed; i++) p.pixelMove(1);
   };
   const clear = () => {
     for (let dx = 0; dx <= 5; dx++) for (const c of [...at(dx).contents]) if (!c.isType("/obj/effect") && !c.isType("/obj/machinery") && !c.isType("/obj/structure")) c.qdel();

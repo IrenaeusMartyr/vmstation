@@ -961,12 +961,6 @@ export class TrinaryComponent extends Component {
   }
 }
 
-// Atmos machinery need hide() for the floor tile levelupdate()
-declare module "../machinery/machinery" {
-  interface Machinery {
-    hide?(intact: boolean): void;
-  }
-}
 
 // ---- setup (SSair.setup_atmos_machinery, setup_pipenets, setup_template_machinery) ----
 
@@ -1002,11 +996,6 @@ export function setupTemplateMachinery(atmosMachines: AtmosMachinery[]) {
   for (const A of atmosMachines) A.buildNetwork();
 }
 
-// turf/levelupdate(): taking up or putting down a floor tile shows or hides the level 1 pipes on it
-world.events.on("turfChanged", (fresh: Turf) => {
-  const intact = !!(fresh as Turf & { intact?: boolean }).intact;
-  for (const c of fresh.contents) if (c instanceof AtmosMachinery && c.level === 1) c.hide?.(intact);
-});
 
 registerType("/obj/machinery/atmospherics", AtmosMachinery);
 registerType("/obj/machinery/atmospherics/pipe", Pipe);

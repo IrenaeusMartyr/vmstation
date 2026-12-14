@@ -1128,8 +1128,8 @@ class AbscondScripture extends ClockworkScripture {
     T!.visibleMessage(`<span class='warning'>${e(invoker.name)} flickers and phases into existence!</span>`);
     invoker.playSound("sound/magic/magic_missile.ogg", 50, true);
     T!.playSound("sound/magic/magic_missile.ogg", 50, true);
-    doSparks(5, invoker);
-    doSparks(5, T!);
+    doSparks(5, true, invoker);
+    doSparks(5, true, T!);
     if (takePulling) {
       adjustClockworkPower(-this.specialPowerCost);
       invoker.pulling!.forceMove(T!);

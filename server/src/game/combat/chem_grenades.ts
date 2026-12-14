@@ -72,8 +72,10 @@ class ChemGrenadeWires extends ExplosiveWires {
   }
   override attachAssembly(color: string, S: Parameters<Wires["attachAssembly"]>[1]) {
     if (S instanceof Timer) this.G.detTime = S.savedTime * 10;
-    // proximity_monitor.wire: our monitor already measures from the turf, wherever the sensor is
-    else if (S instanceof ProxSensor) this.G.landminemode = S;
+    else if (S instanceof ProxSensor) {
+      this.G.landminemode = S;
+      if (S.proximityMonitor) S.proximityMonitor.wire = true;
+    }
     this.fingerprint = fingerprintsLast(S);
     return super.attachAssembly(color, S);
   }
