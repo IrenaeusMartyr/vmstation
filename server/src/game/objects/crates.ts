@@ -17,6 +17,11 @@ import type { Manifest } from "../cargo/exports";
 import { log, LogCategory } from "../../log";
 import { addFingerprint } from "../forensics";
 import { prob } from "../util";
+import { world } from "../../engine/world";
+import type { Atom } from "../../engine/atom";
+import type { GasMixture } from "../atmos/gas";
+import { airOf } from "../atmos/air";
+import type { Tank } from "../items/tanks";
 
 /** DAMAGE_PRECISION */
 const DAMAGE_PRECISION = 0.1;
@@ -90,6 +95,43 @@ export class Crate extends Closet {
   }
 }
 registerType("/obj/structure/closet/crate", Crate);
+
+/** /obj/structure/closet/crate/critter: a wooden crate for animals, with an emergency oxygen tank for them to breathe */
+export class CritterCrate extends Crate {
+  override type = "/obj/structure/closet/crate/critter";
+  tank: Tank | null = null;
+  override initialize() {
+    this.tank = world.spawn<Tank>("/obj/item/tank/internals/emergency_oxygen", null);
+    super.initialize();
+  }
+  override destroy() {
+    const T = this.getTurf();
+    if (this.tank) {
+      this.tank.forceMove(T);
+      this.tank = null;
+    }
+    super.destroy();
+  }
+  /** update_icon(): the crate keeps its icon state; its door goes over it, and the manifest on a shut one */
+  override updateIconState() {}
+  override buildOverlays(): Overlay[] {
+    if (this.opened) return [{ icon: this.icon, state: "crittercrate_door_open", layer: 0.1 }];
+    const out: Overlay[] = [{ icon: this.icon, state: "crittercrate_door", layer: 0.1 }];
+    if (this.manifest) out.push({ icon: this.icon, state: "manifest", layer: 0.2 });
+    return out;
+  }
+  /** return_air(): the tank's, or the air around it once the tank is gone */
+  returnAir(): GasMixture | null {
+    if (this.tank) return this.tank.returnAir();
+    const L = this.loc as (Atom & { returnAir?(): GasMixture | null }) | null;
+    if (!L) return null;
+    return L.isTurf() ? airOf(L as Turf) : (L.returnAir?.() ?? null);
+  }
+  returnAnalyzableAir(): GasMixture | null {
+    return this.tank ? this.tank.returnAnalyzableAir() : null;
+  }
+}
+registerType("/obj/structure/closet/crate/critter", CritterCrate);
 
 export class SecureCrate extends Crate {
   override type = "/obj/structure/closet/crate/secure";

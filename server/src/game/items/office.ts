@@ -413,25 +413,65 @@ export class Urinal extends Structure {
   }
 }
 
-// ---- curtains ----
+// ---- curtains (watercloset.dm) ----
+/** SIGN_LAYER, an open curtain's */
+const CURTAIN_OPEN_LAYER = 3.4;
+/** WALL_OBJ_LAYER, a drawn curtain's */
+const CURTAIN_CLOSED_LAYER = 3.25;
+
+/** /obj/structure/curtain: shower curtains. Drawn, they block the way but not the view; crayons recolour them */
 export class Curtain extends Structure {
   override type = "/obj/structure/curtain";
+  /** icon_type: the icon states' prefix */
+  iconType = "bathroom";
   open = true;
   override initialize() {
     super.initialize();
     this.updateIcon();
   }
+  /** toggle() */
+  toggle() {
+    this.open = !this.open;
+    this.updateIcon();
+  }
   override updateIconState() {
-    this.iconState = this.open ? "open" : "closed";
-    this.opacity = !this.open;
-    this.layer = this.open ? 3.25 : 4.4;
+    this.iconState = `${this.iconType}-${this.open ? "open" : "closed"}`;
+    this.layer = this.open ? CURTAIN_OPEN_LAYER : CURTAIN_CLOSED_LAYER;
+    this.density = !this.open;
+  }
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (W.isType("/obj/item/toy/crayon")) {
+      const colour = await prompts.colour(user, "Choose Color", "", this.color ?? "");
+      if (colour) this.color = colour;
+      return true;
+    }
+    return super.attackBy(W, user, params);
+  }
+  override async wrenchAct(user: Mob, I: Item) {
+    await this.defaultUnfastenWrench(user, I, 50);
+    return true;
+  }
+  override async wirecutterAct(user: Mob, I: Item) {
+    if (this.anchored) return true;
+    user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} cuts apart ${escapeHtml(this.name)}.</span>`, "<span class='notice'>You start to cut apart " + escapeHtml(this.name) + ".</span>", "You hear cutting.");
+    if ((await I.useTool(this, user, 50, 100)) && !this.anchored) {
+      user.toChat(`<span class='notice'>You cut apart ${escapeHtml(this.name)}.</span>`);
+      this.deconstruct();
+    }
+    return true;
   }
   override attackHand(user: Mob) {
-    this.open = !this.open;
+    if (super.attackHand(user)) return true;
     this.playSound("sound/effects/curtain.ogg", 50, true);
-    this.updateIcon();
-    void user;
+    this.toggle();
     return true;
+  }
+  override deconstruct() {
+    const t = this.loc;
+    newStack("/obj/item/stack/sheet/cloth", t, 2);
+    newStack("/obj/item/stack/sheet/plastic", t, 2);
+    newStack("/obj/item/stack/rods", t, 1);
+    this.qdel();
   }
 }
 

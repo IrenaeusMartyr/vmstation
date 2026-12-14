@@ -1141,6 +1141,17 @@ registerType("/obj/structure", Structure);
 registerType("/obj/structure/lattice", Lattice);
 registerType("/obj/structure/grille", Grille);
 registerType("/obj/structure/window", Window);
+/** /obj/structure/table/wood/fancy: its smoothing sprites are 32x34, so it maps with a plain icon and takes smooth_icon
+ *  on Initialize() */
+export class FancyTable extends Table {
+  override type = "/obj/structure/table/wood/fancy";
+  smoothIcon = "icons/obj/smooth_structures/fancy_table.dmi";
+  override initialize() {
+    this.icon = this.smoothIcon;
+    super.initialize();
+  }
+}
+registerType("/obj/structure/table/wood/fancy", FancyTable);
 registerType("/obj/structure/table", Table);
 registerType("/obj/structure/rack", Rack);
 registerType("/obj/structure/chair", Chair);

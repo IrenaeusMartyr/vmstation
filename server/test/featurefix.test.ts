@@ -974,4 +974,38 @@ test("featurefix", async () => {
     await loadPrefs(chose);
     assert.equal(chose.prefs.hotkeys, false, "a choice made since is kept");
   }
+  // Curtains as watercloset.dm draws them: the icon type's open and closed states, on the sign layer when open and
+  // the wall object layer when drawn, blocking the way but never the view
+  {
+    const C = world.spawn<any>("/obj/structure/curtain", here);
+    assert.strictEqual(C.iconState, "bathroom-open");
+    assert.ok(C.layer === 3.4 && !C.density && !C.opacity);
+    C.toggle();
+    assert.strictEqual(C.iconState, "bathroom-closed");
+    assert.ok(C.layer === 3.25 && C.density && !C.opacity);
+    assert.strictEqual(world.spawn<any>("/obj/structure/curtain/bounty", here).iconState, "bounty-open");
+    C.qdel();
+  }
+  // The fancy tables smooth with their own 32x34 sheets, and the critter crate wears its door over a fixed icon state
+  // and gives its passenger the tank's air
+  {
+    const F = world.spawn<any>("/obj/structure/table/wood/fancy", here);
+    assert.strictEqual(F.icon, "icons/obj/smooth_structures/fancy_table");
+    F.qdel();
+    const B = world.spawn<any>("/obj/structure/table/wood/fancy/black", here);
+    assert.strictEqual(B.icon, "icons/obj/smooth_structures/fancy_table_black");
+    B.qdel();
+    const K = world.spawn<any>("/obj/structure/closet/crate/critter", here);
+    assert.strictEqual(K.iconState, "crittercrate");
+    assert.deepStrictEqual(K.buildOverlays().map((o: any) => o.state), ["crittercrate_door"]);
+    assert.ok(K.tank && K.returnAir() === K.tank.returnAir());
+    K.opened = true;
+    K.updateIcon();
+    assert.strictEqual(K.iconState, "crittercrate");
+    assert.deepStrictEqual(K.buildOverlays().map((o: any) => o.state), ["crittercrate_door_open"]);
+    const tank = K.tank;
+    K.qdel();
+    assert.strictEqual(tank.loc, here);
+    tank.qdel();
+  }
 });
