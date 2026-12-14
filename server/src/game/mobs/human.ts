@@ -4000,6 +4000,16 @@ export function randomHex(n: number) {
 registerType("/mob/living/carbon", Carbon);
 registerType("/mob/living/carbon/human", Human);
 
+/** /mob/living/carbon/human/species: a human made as a set species (race), e.g. the admin spawn list's species/ethereal */
+class SpeciesHuman extends Human {
+  race: string | null = null;
+  override initialize() {
+    super.initialize();
+    if (this.race) this.setSpecies(this.race);
+  }
+}
+registerType("/mob/living/carbon/human/species", SpeciesHuman);
+
 /** POCKET_STRIP_DELAY: time taken (in deciseconds) to search somebody's pockets */
 export const POCKET_STRIP_DELAY = 40;
 /** MASKINTERNALS: a mask a tank can be hooked up to */

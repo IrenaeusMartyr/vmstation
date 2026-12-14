@@ -4,6 +4,8 @@
 //   [[Page]] [[Page|text]] [[Page#Section|text]]   wiki links (spaces become underscores)
 //   {{icon|icons/obj/storage|toolbox_blue}}         a real game sprite (first frame, south)
 //   {{note|text}} {{warning|text}}                  the coloured boxes everybody ignored
+//   [[File:name.png|caption]] [[File:name.png|left|300px|caption]]   a thumbnail on its own line, from wiki/images
+//                                                    (screenshots taken for this wiki) or the 2019 wiki's images
 //   [[Category:Guides]]                              puts the page in a category
 //   | a | b |  pipe tables (first row is the header)
 //
@@ -160,6 +162,18 @@ function render(md, known) {
       const id = anchor(hd[2]);
       toc.push({ lvl, id, text: hd[2] });
       out.push(`<h${lvl} id="${id}">${inline(hd[2], known)}</h${lvl}>`);
+      i++;
+      continue;
+    }
+    const file = line.match(/^\[\[File:([^|\]]+)((?:\|[^\]]*)*)\]\]\s*$/);
+    if (file) {
+      flush();
+      const opts = file[2].split("|").slice(1);
+      const side = opts.includes("left") ? "tleft" : "tright";
+      const width = Number(opts.find((o) => /^\d+px$/.test(o))?.slice(0, -2) ?? 300);
+      const caption = opts.filter((o) => o !== "left" && o !== "right" && !/^\d+px$/.test(o)).join("|");
+      const src = `/wiki/images/${encodeURIComponent(file[1].trim().replace(/ /g, "_"))}`;
+      out.push(`<div class="thumb ${side}"><div class="thumbinner" style="width:${width + 2}px;"><a href="${src}"><img alt="${esc(caption)}" src="${src}" width="${width}" class="thumbimage"></a><div class="thumbcaption">${inline(caption, known)}</div></div></div>`);
       i++;
       continue;
     }
@@ -417,5 +431,7 @@ fs.writeFileSync(path.join(OUT, "search.json"), JSON.stringify(names.map((n) => 
 fs.copyFileSync(path.join(ROOT, "wiki.css"), path.join(OUT, "wiki.css"));
 fs.copyFileSync(path.join(ROOT, "wiki.js"), path.join(OUT, "wiki.js"));
 if (fs.existsSync(path.join(TG, "images"))) fs.cpSync(path.join(TG, "images"), path.join(OUT, "images"), { recursive: true });
+// our own screenshots and pictures, beside the 2019 ones
+if (fs.existsSync(path.join(ROOT, "images"))) fs.cpSync(path.join(ROOT, "images"), path.join(OUT, "images"), { recursive: true });
 fs.copyFileSync(path.join(OUT, "Main_Page.html"), path.join(OUT, "index.html"));
 console.log(`wiki: built ${pages.size} pages (${[...pages.values()].filter((p) => p.imported).length} from the 2019 /tg/ wiki), ${redirects.size} redirects, ${byCat.size} categories`);

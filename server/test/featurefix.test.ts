@@ -862,4 +862,52 @@ test("featurefix", async () => {
     assert.equal(open.length, before, "not for players");
     target.qdel();
   }
+
+  // Mesons see turfs through walls, never the objs and mobs behind them; thermals see the mobs
+  {
+    const { Player } = await import("../src/net/player");
+    const lvl = world.loadSpaceLevel("ff sight", "space", 15, 15, []);
+    for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
+    const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
+    for (let y = 1; y <= 15; y++) world.changeTurf(at(8, y), "/turf/closed/wall");
+    const viewer = world.spawn<any>("/mob/living/carbon/human", at(5, 8));
+    const P: any = new Player("ff_sight", "FF Sight", "ff-discord-sight", null, null);
+    P.send = () => {};
+    P.inLobby = false;
+    P.setMob(viewer);
+    const behindFloor = at(10, 8);
+    const crate = world.spawn<any>("/obj/structure/closet/crate", behindFloor);
+    const monkey = world.spawn<any>("/mob/living/carbon/monkey", at(10, 9));
+    const sent = new Set<number>();
+    const frame = () => {
+      const f = P.buildFrame();
+      for (const a of f?.add ?? []) sent.add(a.id);
+      for (const id of f?.remove ?? []) sent.delete(id);
+      return f;
+    };
+    frame();
+    assert.ok(!sent.has(behindFloor.id) && !sent.has(crate.id) && !sent.has(monkey.id), "nothing behind the wall without mesons");
+    viewer.equipToSlot(world.spawn<any>("/obj/item/clothing/glasses/meson", viewer.getTurf()), "glasses", true);
+    viewer.updateSight?.();
+    frame();
+    assert.ok(sent.has(behindFloor.id), "mesons show the floor behind the wall");
+    assert.ok(!sent.has(crate.id) && !sent.has(monkey.id), "but not what's on it");
+    viewer.dropItemToGround(viewer.getSlot("glasses"));
+    viewer.equipToSlot(world.spawn<any>("/obj/item/clothing/glasses/thermal", viewer.getTurf()), "glasses", true);
+    viewer.updateSight?.();
+    frame();
+    assert.ok(sent.has(monkey.id) && !sent.has(crate.id) && !sent.has(behindFloor.id), "thermals show the monkey alone");
+    viewer.qdel();
+    crate.qdel();
+    monkey.qdel();
+  }
+  // the species humans (/mob/living/carbon/human/species/*) are made as their race
+  {
+    const eth = world.spawn<any>("/mob/living/carbon/human/species/ethereal", here);
+    const squid = world.spawn<any>("/mob/living/carbon/human/species/squid", here);
+    assert.equal(eth.species.type, "/datum/species/ethereal", "species/ethereal is an ethereal");
+    assert.equal(squid.species.type, "/datum/species/squid", "species/squid is a squidperson");
+    eth.qdel();
+    squid.qdel();
+  }
 });

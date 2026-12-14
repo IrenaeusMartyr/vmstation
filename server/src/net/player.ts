@@ -424,6 +424,10 @@ export class Player {
   ip = "";
 
   private known = new Map<number, Known>();
+  /** Whether an atom is on this client's map (it was sent and not taken back): what BYOND lets you click */
+  onScreen(a: Atom): boolean {
+    return this.known.has(a.id);
+  }
   /** Last hud icons sent per atom (json), so we only resend when they change */
   private knownHuds = new Map<number, string>();
   private lastEye = "";
@@ -630,14 +634,19 @@ export class Player {
 
     if (eye && mob) {
       const sight = mob.viewSight();
-      const xray = (sight & 16) !== 0 || (sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
+      // sight's SEE_ flags let a kind of atom through walls (mesons see turfs, thermals mobs); everything else needs
+      // line of sight, so nothing out of sight but what the flags allow reaches the client
+      const seeTurfs = (sight & SEE_TURFS) !== 0;
+      const seeObjs = (sight & SEE_OBJS) !== 0;
+      const seeMobs = (sight & SEE_MOBS) !== 0;
+      const allSeen = seeTurfs && seeObjs && seeMobs;
       const half = this.viewRange;
       if (half !== this.lastViewRange) {
         this.lastViewRange = half;
         frame.view = { w: half * 2 + 1, h: half * 2 + 1 };
       }
       // Only the view is sent: nothing past what the mob can see reaches the client
-      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, xray);
+      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, allSeen);
       const w = half * 2 + 1;
       const x0 = eye.x - half;
       const yTop = eye.y + half;
@@ -656,15 +665,16 @@ export class Player {
         const ap = game.viewerAppearance(mob, a, base);
         return ap.invisible ? { ...ap, invisible: false } : ap;
       };
-      const consider = (a: Atom) => {
+      /** Returns whether the atom was sent */
+      const consider = (a: Atom): boolean => {
         // Some things are only there for certain people (an imaginary friend)
         const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
-        if (only && !only.call(a, mob)) return;
+        if (only && !only.call(a, mob)) return false;
         const piped = mob.pipesShown.has(a);
         // BLIND: nothing but what the SEE_ flags let through (and the client images on the eye)
-        if (sight & BLIND && !piped && a !== mob.eye && !(a.isTurf() ? sight & SEE_TURFS : (a as Partial<Mob>).isMob?.() ? sight & SEE_MOBS : sight & SEE_OBJS)) return;
+        if (sight & BLIND && !piped && a !== mob.eye && !(a.isTurf() ? sight & SEE_TURFS : (a as Partial<Mob>).isMob?.() ? sight & SEE_MOBS : sight & SEE_OBJS)) return false;
         const tr = a.invisibility > seeInvis && trayed(a) && !piped;
-        if (a.invisibility > seeInvis && !tr && !piped) return;
+        if (a.invisibility > seeInvis && !tr && !piped) return false;
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
         // (the diagnostic hud also tags mechs and electrified airlocks)
@@ -692,7 +702,7 @@ export class Player {
           const anim = (a as Atom & { loopAnimation?: FxPacket | null }).loopAnimation;
           if (anim) animations.push(anim);
           this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: t.x, y: t.y });
-          return;
+          return true;
         }
         if (k.v !== a.appearanceVersion) {
           k.v = a.appearanceVersion;
@@ -708,6 +718,7 @@ export class Player {
             move.push({ id: a.id, x: t.x, y: t.y, glide: (a as Movable).glideMs, dir: a.dir });
           }
         }
+        return true;
       };
       let maskStr = "";
       // The AI's camera static: obscured turfs show static, and nothing on them is sent unless it is the static
@@ -718,14 +729,19 @@ export class Player {
       for (let my = 0; my < w; my++) {
         const y = yTop - my;
         for (let mx = 0; mx < w; mx++) {
-          const vis = mask[my * w + mx];
-          maskStr += vis ? "1" : "0";
-          const t = vis ? world.turfAt(x0 + mx, y, eye.z) : null;
+          const inSight = !!mask[my * w + mx];
+          const t = inSight || seeTurfs || seeObjs || seeMobs ? world.turfAt(x0 + mx, y, eye.z) : null;
           const hidden = !!t && !!obscured && obscured(t);
           staticStr += hidden ? "1" : "0";
-          if (!t || (hidden && camStatic!.opaque)) continue;
-          consider(t);
-          for (const c of t.contents) consider(c);
+          let shown = false;
+          if (t && !(hidden && camStatic!.opaque)) {
+            if (inSight || seeTurfs) shown = consider(t);
+            for (const c of t.contents) {
+              if (inSight || ((c as Partial<Mob>).isMob?.() ? seeMobs : seeObjs)) shown = consider(c) || shown;
+            }
+          }
+          // The client blacks out what isn't marked: a tile shows if it's in sight or something on it was let through
+          maskStr += inSight || shown ? "1" : "0";
         }
       }
       const staticKey = obscured ? `${x0},${yTop},${staticStr},${mob.cameraStaticAlpha}` : "";

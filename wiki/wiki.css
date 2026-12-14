@@ -131,3 +131,4 @@ img[src$=".png"], img[src$=".gif"] { image-rendering: pixelated; }
   #left-navigation { margin-left: 0; }
   #mw-head { position: static; }
 }
+.thumbimage { height: auto; max-width: 100%; display: block; }

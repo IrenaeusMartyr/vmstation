@@ -50,7 +50,9 @@ test("interface conveniences", async () => {
   dragDrop(u, box, other);
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(crayon.loc, other, "into the other box");
+  // the floor takes two seconds of tipping out (turf/storage_contents_dump_act's do_after)
   dragDrop(u, other, at(1));
+  for (let i = 0; i < 40 && crayon.loc !== at(1); i++) await new Promise((r) => setTimeout(r, 100));
   assert.equal(crayon.loc, at(1), "dumped on the floor");
 
   // Alt-click a turf next to you to list it (AltClick(): clicking it again lists it again)

@@ -16,6 +16,7 @@ import type { Player } from "../net/player";
 import { typeExists, isSubtype, defineType } from "./typetree";
 import { ChatType } from "@vmstation/shared";
 import { readJson } from "../util/json";
+import { viewMask } from "./view";
 
 export interface Level {
   z: number;
@@ -455,70 +456,16 @@ class World {
 
   // ---- vision ----
   /**
-   * Which turfs can be seen from (cx,cy) within a box of halfW x halfH. uses recursive
-   * shadowcasting. opaque turfs are visible themselves, they just hide what's behind them.
-   * Returns a Uint8Array mask, row major, (2*halfW+1) wide, top row = highest y
+   * Which turfs can be seen from (cx,cy) within a box of halfW x halfH: BYOND's view() (engine/view.ts). Opaque turfs
+   * are visible themselves, they just hide what's behind them. Returns a Uint8Array mask, row major,
+   * (2*halfW+1) wide, top row = highest y
    */
   visibleMask(cx: number, cy: number, z: number, halfW: number, halfH: number, xray = false): Uint8Array {
-    const w = halfW * 2 + 1;
-    const h = halfH * 2 + 1;
-    const mask = new Uint8Array(w * h);
-    const mark = (x: number, y: number) => {
-      const mx = x - cx + halfW;
-      const my = cy - y + halfH;
-      if (mx >= 0 && my >= 0 && mx < w && my < h) mask[my * w + mx] = 1;
-    };
-    if (xray) {
-      mask.fill(1);
-      return mask;
-    }
-    mark(cx, cy);
-    const radius = Math.max(halfW, halfH) + 1;
-    const opaque = (x: number, y: number) => {
-      const t = this.turfAt(x, y, z);
+    if (xray) return new Uint8Array((halfW * 2 + 1) * (halfH * 2 + 1)).fill(1);
+    return viewMask(halfW, halfH, (mx, my) => {
+      const t = this.turfAt(cx - halfW + mx, cy + halfH - my, z);
       return !t || t.blocksVision;
-    };
-    // The 8 octants. (xx, xy, yx, yy) transforms
-    const mult = [
-      [1, 0, 0, -1, -1, 0, 0, 1],
-      [0, 1, -1, 0, 0, -1, 1, 0],
-      [0, 1, 1, 0, 0, -1, -1, 0],
-      [1, 0, 0, 1, -1, 0, 0, -1],
-    ];
-    const cast = (row: number, start: number, end: number, xx: number, xy: number, yx: number, yy: number) => {
-      if (start < end) return;
-      let newStart = 0;
-      for (let j = row; j <= radius; j++) {
-        let dx = -j - 1;
-        const dy = -j;
-        let blocked = false;
-        while (dx <= 0) {
-          dx++;
-          const X = cx + dx * xx + dy * xy;
-          const Y = cy + dx * yx + dy * yy;
-          const lSlope = (dx - 0.5) / (dy + 0.5);
-          const rSlope = (dx + 0.5) / (dy - 0.5);
-          if (start < rSlope) continue;
-          if (end > lSlope) break;
-          if (Math.abs(X - cx) <= halfW && Math.abs(Y - cy) <= halfH) mark(X, Y);
-          if (blocked) {
-            if (opaque(X, Y)) {
-              newStart = rSlope;
-              continue;
-            }
-            blocked = false;
-            start = newStart;
-          } else if (opaque(X, Y) && j < radius) {
-            blocked = true;
-            cast(j + 1, start, lSlope, xx, xy, yx, yy);
-            newStart = rSlope;
-          }
-        }
-        if (blocked) break;
-      }
-    };
-    for (let oct = 0; oct < 8; oct++) cast(1, 1.0, 0.0, mult[0][oct], mult[1][oct], mult[2][oct], mult[3][oct]);
-    return mask;
+    });
   }
 
   /** Can `viewer` see `target`? (in range and not behind a wall) */
@@ -528,7 +475,16 @@ class World {
     if (!a || !b || a.z !== b.z) return false;
     if (Math.abs(a.x - b.x) > range || Math.abs(a.y - b.y) > range) return false;
     if (target.holds?.(viewer) || viewer.holds?.(target)) return true;
-    return this.lineOfSight(a, b);
+    return this.sees(a, b, range);
+  }
+
+  /** Whether turf b is in view() of turf a within range: the same tiles an eye at a is sent */
+  sees(a: Turf, b: Turf, range: number, mask = this.visibleMask(a.x, a.y, a.z, range, range)): boolean {
+    if (a.z !== b.z) return false;
+    const dx = b.x - a.x;
+    const dy = a.y - b.y;
+    if (Math.abs(dx) > range || Math.abs(dy) > range) return false;
+    return mask[(dy + range) * (range * 2 + 1) + dx + range] === 1;
   }
 
   /** oview(range, center): the turfs in sight of the center's turf and what's on them, without the center itself and
@@ -592,11 +548,18 @@ class World {
     const c = center.getTurf();
     if (!c) return [];
     const out: Mob[] = [];
+    // view() is symmetric enough to work out once from the center, and only when someone's in range
+    let mask: Uint8Array | null = null;
     for (const m of this.mobs) {
       const t = m.getTurf();
       if (!t || t.z !== c.z) continue;
       if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
-      if (m.holds(center) || center === m || this.lineOfSight(t, c)) out.push(m);
+      if (m.holds(center) || center === m) {
+        out.push(m);
+        continue;
+      }
+      mask ??= this.visibleMask(c.x, c.y, c.z, range, range);
+      if (this.sees(c, t, range, mask)) out.push(m);
     }
     return out;
   }
