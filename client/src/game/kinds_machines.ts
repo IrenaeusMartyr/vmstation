@@ -404,13 +404,6 @@ registerWindow("orm", (c) => {
   );
 });
 
-registerWindow("miningvendor", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "section" }, d.hasCard ? `Account balance: ${d.points} cr` : h("span", { class: "bad" }, "An ID with a registered account is required.")),
-    h("div", { class: "section" }, h("b", null, "Equipment point cost list:")),
-    ...d.prizes.map((p: any) => h("div", { class: "row" }, h("span", { style: "flex:1" }, p.name), h("button", { disabled: p.cost > d.points, onclick: () => c.act("buy", { path: p.path }) }, `${p.cost} cr`))));
-});
-
 // security.dm: citations (fines, paid with a holochip in hand), minor crimes and major crimes
 function recordCrimes(c: any, sel: any) {
   const del = (kind: string, cid: number) => h("button", { onclick: () => c.act("crime_delete", { id: sel.id, kind, cid }) }, "X");

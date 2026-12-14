@@ -303,6 +303,7 @@ import "./status_effects";
 import "./effects/love_heart";
 import "./mining/regenerative_core";
 import "./mining/necropolis";
+import "./mining/necropolis_loot";
 import "./combat/pins";
 import "./mobs/limbs";
 import "./reagents/special";

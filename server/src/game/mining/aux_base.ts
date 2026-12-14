@@ -22,10 +22,16 @@ import { CameraAdvanced, RemoteEye, INVISIBILITY_MAXIMUM } from "../machinery/ca
 import { prompts } from "../input";
 import { minorAnnounce } from "../announce";
 import { updateUIs, type UIHost } from "../ui";
+import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { isMiningLevel } from "../levels";
+import { addGpsComponent } from "../components/gps";
+import { dirTo } from "@vmstation/shared";
+import { closeUIFor } from "../ui";
+
+const DIR_TEXT: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest" };
 
 const ZONE_SET = 0, BAD_ZLEVEL = 1, BAD_AREA = 2, BAD_COORDS = 3, BAD_TURF = 4;
 const AUX_AREA = "/area/shuttle/auxillary_base";
@@ -51,6 +57,7 @@ export class AuxBaseConsole extends Computer implements UIHost {
   uiSize: [number, number] = [550, 300];
   override initialize() {
     super.initialize();
+    addGpsComponent(this, "NT_AUX");
     this.possibleDestinations = String(this.possibleDestinations ?? "");
     if (!Array.isArray(this.turrets)) this.turrets = [];
   }
@@ -77,18 +84,21 @@ export class AuxBaseConsole extends Computer implements UIHost {
     }
     const live = this.turrets.filter((t) => !t.destroyed);
     if (live.length) {
-      dat += `<br><b>Perimeter Defense System:</b> ${link("Enable All", "turrets", { on: 1 })} / ${link("Disable All", "turrets", { on: 0 })}<br>Units connected: ${live.length}<br>Unit | Condition | Status | Distance<br>`;
+      dat += `<br><b>Perimeter Defense System:</b> ${link("Enable All", "turrets", { on: 1 })} / ${link("Disable All", "turrets", { on: 0 })}<br>Units connected: ${live.length}<br>Unit | Condition | Status | Direction | Distance<br>`;
       for (const t of live) {
         const fail = t.integrityFailure || 0;
         const integrity = Math.max(Math.round(((t.objIntegrity - fail) / Math.max(1, t.maxIntegrity - fail)) * 100), 0);
         const st = t.stat & BROKEN ? "<span class='bad'>ERROR</span>" : !t.on ? "Disabled" : t.raised ? "<span class='average'><b>Firing</b></span>" : "<span class='good'>All Clear</span>";
         const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
-        dat += `${e(t.name)} | ${integrity}% | ${st} | ${dist}m ${link("Toggle Power", "turret", { id: t.id })}<br>`;
+        dat += `${e(t.name)} | ${integrity}% | ${st} | ${DIR_TEXT[dirTo(this.x, this.y, t.x, t.y)] ?? ""} | ${dist}m ${link("Toggle Power", "turret", { id: t.id })}<br>`;
       }
     }
+    dat += link("Close", "close");
     return { html: `<center>${dat}</center>` };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "close") return closeUIFor(user, this), false;
+    addFingerprint(this, user);
     if (!this.allowed(user)) return user.toChat("<span class='danger'>Access denied.</span>"), false;
     if (action === "move") {
       if (!onStation(this) && this.shuttleId === "colony_drop") return user.toChat("<span class='warning'>You can't move the base again!</span>"), true;

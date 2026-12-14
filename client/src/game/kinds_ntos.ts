@@ -4,7 +4,7 @@ import { h } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 
 type Child = Node | string | null;
-const enum BtnState {
+export const enum BtnState {
   None = "",
   Disabled = "disabled",
   Selected = "selected",
@@ -13,7 +13,7 @@ const enum BtnState {
 }
 
 /** ui-button: an action with its params, a state and an optional Font Awesome icon */
-function button(c: WinCtx, label: Child | Child[], action: string, params?: Record<string, unknown>, state: BtnState | string | null = null, icon?: string) {
+export function button(c: WinCtx, label: Child | Child[], action: string, params?: Record<string, unknown>, state: BtnState | string | null = null, icon?: string) {
   const kids = Array.isArray(label) ? label : [label];
   return h(
     "button",
@@ -28,7 +28,7 @@ function button(c: WinCtx, label: Child | Child[], action: string, params?: Reco
   );
 }
 /** ui-display: a titled section */
-function display(title: string | null, ...kids: Child[]) {
+export function display(title: string | null, ...kids: Child[]) {
   return h("div", { class: "section ntos-display" }, title ? h("h3", null, title) : null, ...kids);
 }
 /** ui-subdisplay */
@@ -36,7 +36,7 @@ function subdisplay(title: string, ...kids: Child[]) {
   return h("div", { class: "ntos-subdisplay" }, h("div", { class: "ntos-subtitle" }, title), ...kids);
 }
 /** ui-section: a label column and its content */
-function section(label: string | null, ...kids: Child[]) {
+export function section(label: string | null, ...kids: Child[]) {
   return h("div", { class: "ntos-section" }, h("span", { class: "label ntos-label" }, label ?? ""), h("span", { class: "ntos-content" }, ...kids));
 }
 /** ui-bar: filled from min to max, coloured by state */

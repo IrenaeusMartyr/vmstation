@@ -1,397 +1,645 @@
-// The ore processing line. Ported from modules/mining/{machine_processing,machine_stacking,machine_unloading,
-// satchel_ore_boxdm,mint}.dm: ore boxes to fill and drag around, the unloading machine that empties boxes onto a
-// conveyor, the furnace that smelts ore into sheets of whichever material its console picks (or plasteel), and the
-// stacking machine that gathers sheets into stacks of fifty. The coin press turns sheets into coins. Mineral machines take input from one side and put
-// their output out of the other
+// The ore processing line (modules/mining/machine_processing.dm, machine_stacking.dm, machine_unloading.dm,
+// satchel_ore_boxdm.dm, mint.dm and money_bag.dm). Mineral machines take input from one side and put their output out
+// of the other. The furnace pulls in ore stepping onto its input side and smelts the material its console picks (or
+// an alloy from its smelter techweb), the stacking machine gathers sheets into stacks of fifty (or sends them to the
+// ore silo), the unloading machine empties ore boxes onto a conveyor, and the coin press turns sheets into coins.
+// Original quirks: an alloy uses up a whole batch's materials but makes a single sheet; the stacking machine's own
+// multitool_act() never calls the remote materials' signal, so it can't be linked to a silo by hand; the stacking
+// console's release takes any type the stacker holds; and the furnace console deletes itself with no furnace.
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
+import { Item, WEIGHT_CLASS_NORMAL } from "../../engine/item";
+import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { getMaterialRef, MINERAL_MATERIAL_AMOUNT } from "../materials";
+import { getMaterialRef, MINERAL_MATERIAL_AMOUNT, type Material } from "../materials";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars } from "../../engine/typetree";
 import { Machinery } from "../machinery/machinery";
 import { Structure } from "../objects/structures";
-import { openUI, updateUIs, type UIHost } from "../ui";
-import { Ore } from "./mining";
+import { openUI, type UIHost } from "../ui";
+import { Stack } from "../items/items";
+import { Storage } from "../items/storage";
+import { MaterialContainer } from "../components/material_container";
+import { RemoteMaterials } from "../components/remote_materials";
+import { ProximityMonitor } from "../effects/proximity";
+import { SSresearch, smelterTechweb, type Techweb } from "../research/techweb";
+import { addFingerprint } from "../forensics";
 
 const e = escapeHtml;
-const DIRS: Record<string, number> = { NORTH: 1, SOUTH: 2, EAST: 4, WEST: 8 };
+const DIRS: Record<string, number> = { NORTH: 1, SOUTH: 2, EAST: 4, WEST: 8, NORTHEAST: 5, NORTHWEST: 9, SOUTHEAST: 6, SOUTHWEST: 10 };
 const dirOf = (v: unknown, fallback: number) => (typeof v === "number" ? v : DIRS[String((v as { $raw?: string } | null)?.$raw ?? v)] ?? fallback);
-const SMELT_AMOUNT = 5;
-const link = (label: string, act: string, p: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${label}</a>`;
+/** machine_processing.dm's SMELT_AMOUNT */
+const SMELT_AMOUNT = 10;
+/** <A href='?src=[REF(src)];...'>: a Topic() link */
+const topic = (label: string, p: Record<string, unknown>) => `<a href='#' data-act='topic' data-p='${e(JSON.stringify(p))}'>${label}</a>`;
+/** istype(x, /obj/item/stack/ore) */
+const isOre = (A: unknown): A is Stack => A instanceof Stack && A.isType("/obj/item/stack/ore");
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** /obj/machinery/mineral: input on one side, output on the other */
+/** /obj/machinery/mineral: input on one side (north), output on the other (south) */
 export class MineralMachine extends Machinery {
   override type = "/obj/machinery/mineral";
-  inputDir = 8;
-  outputDir = 4;
-  /** Consoles: which way their machine is */
-  machinedir = 4;
+  inputDir = 1;
+  outputDir = 2;
   override initialize() {
     super.initialize();
     const v = resolvedVars(this.type) as Record<string, unknown>;
-    this.inputDir = dirOf(v.inputDir, this.inputDir);
-    this.outputDir = dirOf(v.outputDir, this.outputDir);
+    this.inputDir = dirOf(v.inputDir ?? v.input_dir, this.inputDir);
+    this.outputDir = dirOf(v.outputDir ?? v.output_dir, this.outputDir);
   }
   inputTurf(): Turf | null {
     return this.getTurf()?.getStep(this.inputDir) ?? null;
   }
-  /** unload_mineral(): out the output side */
-  unloadMineral(a: Atom & { forceMove(d: Atom | null): void }) {
-    a.forceMove(this.getTurf()?.getStep(this.outputDir) ?? this.getTurf());
+  /** unload_mineral(): dropped, then out the output side if there is one */
+  unloadMineral(S: Movable) {
+    S.forceMove(this.dropLocation());
+    const T = this.getTurf()?.getStep(this.outputDir);
+    if (T) S.forceMove(T);
+  }
+  /** The console's machinedir, from the typetree */
+  protected machinedirOf(fallback: number) {
+    return dirOf((resolvedVars(this.type) as Record<string, unknown>).machinedir, fallback);
   }
 }
 
-/** The ore box: shovel ore in, wheel it about, empty it out */
-export class OreBox extends Structure implements UIHost {
-  override type = "/obj/structure/ore_box";
+// ---- machine_processing.dm ----
+
+/** /obj/machinery/mineral/processing_unit_console: the furnace's controls, beside it */
+export class ProcessingConsole extends MineralMachine implements UIHost {
+  override type = "/obj/machinery/mineral/processing_unit_console";
   uiKind = "browse";
-  uiSize: [number, number] = [335, 400];
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Ore) {
-      if (!user.transferItemTo(item, this)) return true;
-      user.toChat(`<span class='notice'>You put ${e(item.name)} in ${e(this.name)}.</span>`);
-      return true;
-    }
-    // A mining satchel empties straight in
-    if (item.isType("/obj/item/storage/bag/ore")) {
-      let n = 0;
-      for (const o of [...item.contents]) if (o instanceof Ore) {
-        o.forceMove(this);
-        n++;
-      }
-      user.toChat(n ? `<span class='notice'>You empty the ore in ${e(item.name)} into ${e(this.name)}.</span>` : `<span class='warning'>${e(item.name)} is empty!</span>`);
-      return true;
-    }
-    if (item.isTool("crowbar")) {
-      user.toChat(`<span class='notice'>You begin to dismantle ${e(this.name)}...</span>`);
-      void item.useTool(this, user, 50, 50).then((ok: boolean) => {
-        if (!ok) return;
-        this.dumpOre();
-        world.spawn("/obj/item/stack/sheet/mineral/wood", this.getTurf());
-        this.qdel();
-      });
-      return true;
-    }
-    return super.attackBy(item, user);
+  uiSize: [number, number] = [300, 500];
+  machine: ProcessingUnit | null = null;
+  machinedir = 4;
+
+  override initialize() {
+    super.initialize();
+    this.machinedir = this.machinedirOf(4);
+    this.machine = (this.getTurf()?.getStep(this.machinedir)?.contents.find((c) => c instanceof ProcessingUnit) as ProcessingUnit | undefined) ?? null;
+    if (this.machine) this.machine.console = this;
+    else this.qdel(); // INITIALIZE_HINT_QDEL
   }
-  override attackHand(user: Mob) {
-    openUI(user, this);
-    return true;
-  }
-  dumpOre() {
-    for (const o of [...this.contents]) (o as Item).forceMove(this.getTurf());
+  override destroy() {
+    this.machine = null;
+    super.destroy();
   }
   uiTitle() {
-    return "Ore Box";
-  }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this) && !user.incapacitated();
+    return "Smelting Console";
   }
   uiData() {
-    const counts = new Map<string, number>();
-    for (const o of this.contents) if (o instanceof Ore) counts.set(o.name, (counts.get(o.name) ?? 0) + o.amount);
-    let dat = "<b>The contents of the ore box reveal...</b><br>";
-    for (const [name, n] of counts) dat += `${e(name)}: ${n}<br>`;
-    dat += `<br>This unit can hold stacks of ore.<br>${link("Empty box", "empty")}`;
-    return { html: dat };
+    return { html: this.machine ? this.machine.getMachineData() : "" };
   }
-  uiAct(user: Mob, action: string) {
-    if (action !== "empty") return false;
-    this.dumpOre();
-    user.toChat(`<span class='notice'>You empty ${e(this.name)}.</span>`);
+  /** Topic() */
+  uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "topic" || !this.machine) return false;
+    if (params.material !== undefined) {
+      const newMaterial = getMaterialRef(String(params.material));
+      if (newMaterial) {
+        this.machine.selectedMaterial = newMaterial;
+        this.machine.selectedAlloy = null;
+      }
+    }
+    if (params.alloy !== undefined) {
+      this.machine.selectedMaterial = null;
+      this.machine.selectedAlloy = String(params.alloy);
+    }
+    if (params.set_on !== undefined) this.machine.on = params.set_on === "on";
+    this.updateUsrDialog();
     return true;
   }
 }
 
-/** The unloading machine: up to ten things a tick off the input tile (and out of ore boxes on it) */
-export class UnloadingMachine extends MineralMachine {
-  override type = "/obj/machinery/mineral/unloading_machine";
+/** /obj/machinery/mineral/processing_unit: the furnace */
+export class ProcessingUnit extends MineralMachine {
+  override type = "/obj/machinery/mineral/processing_unit";
+  console: MineralMachine | null = null;
+  on = false;
+  selectedMaterial: Material | null = null;
+  selectedAlloy: string | null = null;
+  storedResearch: Techweb | null = null;
+  readonly matContainer = new MaterialContainer(this, ["/datum/material/iron", "/datum/material/glass", "/datum/material/silver", "/datum/material/gold", "/datum/material/diamond", "/datum/material/plasma", "/datum/material/uranium", "/datum/material/bananium", "/datum/material/titanium", "/datum/material/bluespace"], Infinity, true, ["/obj/item/stack"]);
+  private proximityMonitor: ProximityMonitor | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.proximityMonitor = new ProximityMonitor(this, 1);
+    this.storedResearch = smelterTechweb();
+    this.selectedMaterial = getMaterialRef("/datum/material/iron");
+  }
+  override destroy() {
+    this.console = null;
+    this.storedResearch?.destroy();
+    this.storedResearch = null;
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
+    super.destroy();
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (this.matContainer.attackBy(W, user)) return true;
+    return super.attackBy(W, user, params);
+  }
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    this.matContainer.examine(l);
+    return l;
+  }
+
+  /** HasProximity(): ore stepping onto the input side */
+  override hasProximity(AM: Movable) {
+    if (isOre(AM) && AM.loc === this.getTurf()?.getStep(this.inputDir)) this.processOre(AM);
+  }
+
+  /** process_ore() */
+  processOre(O: Stack) {
+    const materialAmount = this.matContainer.getItemMaterialAmount(O);
+    if (!this.matContainer.hasSpace(materialAmount)) this.unloadMineral(O);
+    else {
+      this.matContainer.insertItem(O);
+      O.qdel();
+      if (this.console) this.console.updateUsrDialog();
+    }
+  }
+
+  /** get_machine_data() */
+  getMachineData() {
+    let dat = "<b>Smelter control console</b><br><br>";
+    for (const [M, amount] of this.matContainer.materials) {
+      dat += `<span class="res_name">${e(M.name)}: </span>${amount} cm&sup3;`;
+      if (this.selectedMaterial === M) dat += " <i>Smelting</i>";
+      else dat += ` ${topic("<b>Not Smelting</b>", { material: M.path })} `;
+      dat += "<br>";
+    }
+    dat += "<br><br>";
+    dat += "<b>Smelt Alloys</b><br>";
+    for (const v of this.storedResearch?.researchedDesigns ?? []) {
+      const D = SSresearch.techwebDesignById(v);
+      dat += `<span class="res_name">${e(D.name)} `;
+      if (this.selectedAlloy === D.id) dat += " <i>Smelting</i>";
+      else dat += ` ${topic("<b>Not Smelting</b>", { alloy: D.id })} `;
+      dat += "<br>";
+    }
+    dat += "<br><br>";
+    // On or off
+    dat += "Machine is currently ";
+    if (this.on) dat += `${topic("On", { set_on: "off" })} `;
+    else dat += `${topic("Off", { set_on: "on" })} `;
+    return dat;
+  }
+
   override process() {
-    const t = this.inputTurf();
-    if (!t) return;
-    let limit = 0;
-    for (const b of t.contents) {
-      if (!(b instanceof OreBox)) continue;
-      for (const o of [...b.contents]) {
-        if (!(o instanceof Ore)) continue;
-        this.unloadMineral(o);
-        if (++limit >= 10) return;
-      }
+    if (this.on) {
+      if (this.selectedMaterial) this.smeltOre();
+      else if (this.selectedAlloy) this.smeltAlloy();
+      if (this.console) this.console.updateUsrDialog();
     }
-    for (const i of [...t.contents]) {
-      if (!(i instanceof Item) || i.anchored) continue;
-      this.unloadMineral(i);
-      if (++limit >= 10) return;
+    return undefined;
+  }
+
+  /** smelt_ore() */
+  private smeltOre() {
+    const mat = this.selectedMaterial;
+    if (!mat) return;
+    const have = this.matContainer.materials.get(mat) ?? 0;
+    const sheetsToRemove = have >= MINERAL_MATERIAL_AMOUNT * SMELT_AMOUNT ? SMELT_AMOUNT : Math.floor(have / MINERAL_MATERIAL_AMOUNT);
+    if (!sheetsToRemove) this.on = false;
+    else this.matContainer.retrieveSheets(sheetsToRemove, mat, this.getTurf()?.getStep(this.outputDir) ?? null);
+  }
+
+  /** smelt_alloy(): the whole batch's materials, for one of the alloy */
+  private smeltAlloy() {
+    const alloy = this.storedResearch?.isDesignResearchedId(this.selectedAlloy ?? "") ?? null; // check if it's a valid design
+    if (!alloy) {
+      this.on = false;
+      return;
     }
+    const amount = this.canSmelt(alloy);
+    if (!amount) {
+      this.on = false;
+      return;
+    }
+    this.matContainer.useMaterials(new Map(Object.entries(alloy.materials)), amount);
+    if (alloy.buildPath) this.generateMineral(alloy.buildPath);
+  }
+
+  /** can_smelt(): how many of the alloy the stored materials make, up to a batch */
+  canSmelt(D: { makeReagents: Record<string, number>; materials: Record<string, number> }) {
+    if (Object.keys(D.makeReagents).length) return 0;
+    let buildAmount = SMELT_AMOUNT;
+    for (const [matCat, requiredAmount] of Object.entries(D.materials)) {
+      const M = getMaterialRef(matCat);
+      const amount = M ? (this.matContainer.materials.get(M) ?? 0) : 0;
+      buildAmount = Math.min(buildAmount, Math.floor(amount / requiredAmount));
+    }
+    return buildAmount;
+  }
+
+  /** generate_mineral() */
+  private generateMineral(P: string) {
+    const O = world.spawn<Movable>(P, this);
+    this.unloadMineral(O);
+  }
+
+  /** on_deconstruction() */
+  onDeconstruction() {
+    this.matContainer.retrieveAll();
   }
 }
 
-/** The stacking machine: sheets come in one side and leave in stacks of fifty */
-export class StackingMachine extends MineralMachine {
-  override type = "/obj/machinery/mineral/stacking_machine";
-  stacks = new Map<string, number>();
-  stackAmt = 50;
-  override process() {
-    const t = this.inputTurf();
-    if (!t) return;
-    for (const s of [...t.contents]) {
-      if (!s.isType("/obj/item/stack/sheet")) continue;
-      const amount = (s as Item & { amount?: number }).amount ?? 1;
-      this.stacks.set(s.type, (this.stacks.get(s.type) ?? 0) + amount);
-      s.qdel();
-    }
-    for (const [type, n] of this.stacks) {
-      let left = n;
-      while (left >= this.stackAmt) {
-        this.release(type, this.stackAmt);
-        left -= this.stackAmt;
-      }
-      this.stacks.set(type, left);
-    }
-  }
-  release(type: string, amount: number) {
-    if (amount <= 0) return;
-    const out = world.spawn<Item & { amount?: number }>(type, null);
-    out.amount = amount;
-    this.unloadMineral(out);
-  }
-}
+// ---- machine_stacking.dm ----
+
+/** /obj/machinery/mineral/stacking_unit_console: shows what the stacker holds, and releases it */
 export class StackingConsole extends MineralMachine implements UIHost {
   override type = "/obj/machinery/mineral/stacking_unit_console";
   uiKind = "browse";
   uiSize: [number, number] = [400, 400];
-  machine(): StackingMachine | null {
-    for (const d of [this.machinedir, 4, 8, 1, 2]) {
-      const m = this.getTurf()?.getStep(d)?.contents.find((c): c is StackingMachine => c instanceof StackingMachine);
-      if (m) return m;
-    }
-    return null;
+  machine: StackingMachine | null = null;
+  machinedir = 6;
+
+  override initialize() {
+    super.initialize();
+    this.machinedir = this.machinedirOf(6);
+    this.machine = (this.getTurf()?.getStep(this.machinedir)?.contents.find((c) => c instanceof StackingMachine) as StackingMachine | undefined) ?? null;
+    if (this.machine) this.machine.console = this;
   }
+
   override attackHand(user: Mob) {
-    openUI(user, this);
-    return true;
+    if (!this.machine) {
+      user.toChat(`<span class='notice'>${e(this.name)} is not linked to a machine!</span>`);
+      return true;
+    }
+    return super.attackHand(user);
   }
+
   uiTitle() {
-    return "Stacking unit console";
-  }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this);
+    return this.name;
   }
   uiData() {
-    const m = this.machine();
-    if (!m) return { html: "<b>Stacking unit console</b><br><br>No stacking machine found." };
+    const m = this.machine;
     let dat = "<b>Stacking unit console</b><br><br>";
-    for (const [type, n] of m.stacks) if (n > 0) dat += `${e(String(resolvedVars(type).name ?? type))}: ${n} ${link("Release", "release", { type })}<br>`;
-    dat += `<br>Stacking: ${m.stackAmt}`;
+    if (m) {
+      for (const s of m.stackList.values()) if (s.amount > 0) dat += `${e(capitalize(s.name))}: ${s.amount} ${topic("Release", { release: s.type })}<br>`;
+      dat += `<br>Stacking: ${m.stackAmt}<br><br>`;
+    }
     return { html: dat };
   }
+
+  override multitoolAct(user: Mob, I: Item) {
+    // multitool_check_buffer()
+    if (!I.isType("/obj/item/multitool")) {
+      user.toChat(`<span class='warning'>${e(I.name)} has no data buffer!</span>`);
+      return false;
+    }
+    (I as Item & { buffer?: Atom | null }).buffer = this;
+    user.toChat(`<span class='notice'>You store linkage information in ${e(I.name)}'s buffer.</span>`);
+    return true;
+  }
+
+  /** Topic(): release; only a type the stacker holds */
   uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
-    const m = this.machine();
-    if (!m || action !== "release") return false;
-    const type = String(params.type);
-    const n = m.stacks.get(type) ?? 0;
-    m.release(type, n);
-    m.stacks.set(type, 0);
+    if (action !== "topic" || !this.machine) return false;
+    if (params.release !== undefined) {
+      const inp = [...this.machine.stackList.values()].find((s) => s.type === String(params.release));
+      if (!inp) return false; // someone tried to spawn materials by spoofing hrefs
+      const out = world.spawn<Stack>(inp.type, null, { amount: inp.amount });
+      inp.amount = 0;
+      this.machine.unloadMineral(out);
+    }
+    this.updateUsrDialog();
     return true;
   }
 }
 
-/** The furnace: ore in, the selected material out as sheets, five at a time */
-export class ProcessingUnit extends MineralMachine {
-  override type = "/obj/machinery/mineral/processing_unit";
-  on = false;
-  /** sheet type -> sheets' worth of smelted material held */
-  stored = new Map<string, number>();
-  selected: string | null = "/obj/item/stack/sheet/metal";
-  alloy: string | null = null;
-  override process() {
-    const t = this.inputTurf();
-    if (t) {
-      for (const o of [...t.contents]) {
-        if (!(o instanceof Ore) || !o.refinedType) continue;
-        this.stored.set(o.refinedType, (this.stored.get(o.refinedType) ?? 0) + o.amount);
-        o.qdel();
+/** /obj/machinery/mineral/stacking_machine: sheets come in one side and leave in stacks of fifty */
+export class StackingMachine extends MineralMachine {
+  override type = "/obj/machinery/mineral/stacking_machine";
+  console: MineralMachine | null = null;
+  /** stack_list: merge type -> the sheets held of it */
+  readonly stackList = new Map<string, Stack>();
+  stackAmt = 50;
+  remoteMats: RemoteMaterials | null = null;
+  forceConnect = false;
+  private proximityMonitor: ProximityMonitor | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.proximityMonitor = new ProximityMonitor(this, 1);
+    const mapload = world.mapload;
+    this.remoteMats = new RemoteMaterials(this, "stacking", mapload, false, mapload && this.forceConnect);
+  }
+  override destroy() {
+    this.proximityMonitor?.destroy();
+    this.proximityMonitor = null;
+    this.remoteMats?.destroy();
+    super.destroy();
+  }
+
+  /** HasProximity(): sheets stepping onto the input side */
+  override hasProximity(AM: Movable) {
+    if (AM.isType("/obj/item/stack/sheet") && AM.loc === this.getTurf()?.getStep(this.inputDir)) this.processSheet(AM as Stack);
+  }
+
+  /** multitool_act(): a console in the buffer is linked (and nothing else, not even the silo) */
+  override multitoolAct(user: Mob, M: Item) {
+    if (M.isType("/obj/item/multitool")) {
+      const buffer = (M as Item & { buffer?: Atom | null }).buffer;
+      if (buffer instanceof StackingConsole) {
+        this.console = buffer;
+        buffer.machine = this;
+        user.toChat(`<span class='notice'>You link ${e(this.name)} to the console in ${e(M.name)}'s buffer.</span>`);
+        return true;
       }
     }
-    if (!this.on) return;
-    if (this.alloy === "plasteel") {
-      // Plasteel: one sheet each of metal and plasma per sheet
-      const n = Math.min(SMELT_AMOUNT, this.stored.get("/obj/item/stack/sheet/metal") ?? 0, this.stored.get("/obj/item/stack/sheet/mineral/plasma") ?? 0);
-      if (!n) return void (this.on = false);
-      this.stored.set("/obj/item/stack/sheet/metal", (this.stored.get("/obj/item/stack/sheet/metal") ?? 0) - n);
-      this.stored.set("/obj/item/stack/sheet/mineral/plasma", (this.stored.get("/obj/item/stack/sheet/mineral/plasma") ?? 0) - n);
-      return this.output("/obj/item/stack/sheet/plasteel", n);
+    return false;
+  }
+
+  /** process_sheet() */
+  processSheet(inp: Stack) {
+    const key = inp.mergeType ?? inp.type;
+    let storage = this.stackList.get(key);
+    // It's the first of this sheet added
+    if (!storage) {
+      storage = world.spawn<Stack>(inp.type, this, { amount: 0 });
+      this.stackList.set(key, storage);
     }
-    const mat = this.selected;
-    const have = mat ? this.stored.get(mat) ?? 0 : 0;
-    if (!mat || !have) return void (this.on = false);
-    const n = Math.min(SMELT_AMOUNT, have);
-    this.stored.set(mat, have - n);
-    this.output(mat, n);
-  }
-  output(type: string, n: number) {
-    if (!typeExists(type)) return;
-    const out = world.spawn<Item & { amount?: number }>(type, null);
-    out.amount = n;
-    this.unloadMineral(out);
-  }
-}
-export class ProcessingConsole extends MineralMachine implements UIHost {
-  override type = "/obj/machinery/mineral/processing_unit_console";
-  uiKind = "browse";
-  uiSize: [number, number] = [400, 500];
-  machine(): ProcessingUnit | null {
-    for (const d of [this.machinedir, 4, 8, 1, 2]) {
-      const m = this.getTurf()?.getStep(d)?.contents.find((c): c is ProcessingUnit => c instanceof ProcessingUnit);
-      if (m) return m;
+    storage.amount += inp.amount; // Stack the sheets
+    inp.qdel();
+
+    const materials = this.remoteMats;
+    const container = materials?.matContainer;
+    // Dump the sheets to the silo
+    if (materials?.silo && container && !materials.onHold()) {
+      const matlist = new Map<string, number>();
+      for (const [p, n] of Object.entries(storage.materials ?? {})) {
+        const M = getMaterialRef(p);
+        if (M && container.materials.has(M)) matlist.set(p, Number(n));
+      }
+      if (matlist.size) {
+        const inserted = container.insertStack(storage, null);
+        materials.siloLog(this, "collected", inserted, "sheets", matlist);
+        if (storage.destroyed) this.stackList.delete(key);
+        return;
+      }
     }
-    return null;
-  }
-  override attackHand(user: Mob) {
-    openUI(user, this);
-    return true;
-  }
-  uiTitle() {
-    return "Production machine console";
-  }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this);
-  }
-  uiData() {
-    const m = this.machine();
-    if (!m) return { html: "<b>Smelter control console</b><br><br>No furnace found." };
-    let dat = "<b>Smelter control console</b><br><br>";
-    for (const [type, n] of m.stored) {
-      const name = String(resolvedVars(type).name ?? type);
-      dat += `<span class='res_name'>${e(name)}: </span>${n * 2000} cm&sup3; ${m.selected === type && !m.alloy ? "<i>Smelting</i>" : link("<b>Not Smelting</b>", "material", { type })}<br>`;
+
+    // Get rid of excessive stackage
+    while (storage.amount >= this.stackAmt) {
+      const out = world.spawn<Stack>(inp.type, null, { amount: this.stackAmt });
+      this.unloadMineral(out);
+      storage.amount -= this.stackAmt;
     }
-    dat += `<br><br><b>Smelt Alloys</b><br><span class='res_name'>Plasteel </span>${m.alloy === "plasteel" ? "<i>Smelting</i>" : link("<b>Not Smelting</b>", "alloy", { id: "plasteel" })}<br><br><br>`;
-    dat += `Machine is currently ${link(m.on ? "On" : "Off", "toggle")}`;
-    return { html: dat };
-  }
-  uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
-    const m = this.machine();
-    if (!m) return false;
-    if (action === "material") {
-      m.selected = String(params.type);
-      m.alloy = null;
-    } else if (action === "alloy") {
-      m.alloy = String(params.id);
-      m.selected = null;
-    } else if (action === "toggle") m.on = !m.on;
-    else return false;
-    updateUIs(this);
-    return true;
   }
 }
 
-const COIN_TYPES: Record<string, string> = {
-  "/datum/material/iron": "/obj/item/coin/iron",
-  "/datum/material/plasma": "/obj/item/coin/plasma",
-  "/datum/material/silver": "/obj/item/coin/silver",
-  "/datum/material/gold": "/obj/item/coin/gold",
-  "/datum/material/uranium": "/obj/item/coin/uranium",
-  "/datum/material/diamond": "/obj/item/coin/diamond",
-  "/datum/material/bananium": "/obj/item/coin/bananium",
-};
-/** The coin press: sheets in, a money bag of coins out. A coin takes a fifth of a sheet */
+// ---- machine_unloading.dm ----
+
+/** /obj/machinery/mineral/unloading_machine: up to ten things a tick off the input tile, ore out of boxes first */
+export class UnloadingMachine extends MineralMachine {
+  override type = "/obj/machinery/mineral/unloading_machine";
+  override process() {
+    const T = this.getTurf()?.getStep(this.inputDir);
+    if (!T) return undefined;
+    let limit = 0;
+    for (const B of [...T.contents]) {
+      if (!(B instanceof OreBox)) continue;
+      for (const O of [...B.contents]) {
+        if (!isOre(O)) continue;
+        this.unloadMineral(O);
+        if (++limit >= 10) return undefined;
+      }
+    }
+    for (const I of [...T.contents]) {
+      if (!(I instanceof Item)) continue;
+      this.unloadMineral(I);
+      if (++limit >= 10) return undefined;
+    }
+    return undefined;
+  }
+}
+
+// ---- satchel_ore_boxdm.dm ----
+
+/** /obj/structure/ore_box: shovel ore in, wheel it about, empty it out */
+export class OreBox extends Structure implements UIHost {
+  override type = "/obj/structure/ore_box";
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 400];
+
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (isOre(W)) {
+      user.transferItemTo(W, this);
+      return true;
+    }
+    // COMSIG_CONTAINS_STORAGE: COMSIG_TRY_STORAGE_TAKE_TYPE
+    if (W instanceof Storage) {
+      W.takeType("/obj/item/stack/ore", this);
+      user.toChat(`<span class='notice'>You empty the ore in ${e(W.name)} into ${e(this.theName())}.</span>`);
+      return true;
+    }
+    return super.attackBy(W, user, params);
+  }
+
+  override async crowbarAct(user: Mob, I: Item) {
+    if (await I.useTool(this, user, 50, 50)) {
+      user.visibleMessage(`${e(user.name)} pries ${e(this.theName())} apart.`, `<span class='notice'>You pry apart ${e(this.theName())}.</span>`, "<span class='italics'>You hear splitting wood.</span>");
+      this.deconstructBy(true, user);
+    }
+    return true;
+  }
+
+  override examine(user: Mob) {
+    if (this.adjacent(user) && user.isType("/mob/living")) this.showContents(user);
+    return super.examine(user);
+  }
+
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    if (this.adjacent(user)) this.showContents(user);
+    return true;
+  }
+
+  override attackRobot(user: Mob) {
+    if (this.adjacent(user)) this.showContents(user);
+    return true;
+  }
+
+  /** show_contents(): user << browse(dat, "window=orebox") */
+  showContents(user: Mob) {
+    openUI(user, this);
+  }
+  uiTitle() {
+    return "orebox";
+  }
+  uiCanUse(user: Mob) {
+    return this.adjacent(user);
+  }
+  uiData() {
+    let dat = "<b>The contents of the ore box reveal...</b><br>";
+    const assembled = new Map<string, number>();
+    for (const O of this.contents) if (isOre(O)) assembled.set(O.type, (assembled.get(O.type) ?? 0) + O.amount);
+    for (const [type, n] of assembled) dat += `${e(String(resolvedVars(type).name ?? type))} - ${n}<br>`;
+    dat += `<br><br>${topic("Empty box", { removeall: 1 })}`;
+    return { html: dat };
+  }
+
+  /** dump_box_contents() */
+  dumpBoxContents() {
+    const drop = this.dropLocation();
+    for (const O of [...this.contents]) {
+      if (!isOre(O) || O.destroyed) continue;
+      if (this.destroyed) break;
+      O.forceMove(drop);
+    }
+  }
+
+  /** Topic() */
+  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action !== "topic" || !this.adjacent(user)) return false;
+    if (params.removeall) {
+      this.dumpBoxContents();
+      user.toChat("<span class='notice'>You open the release hatch on the box..</span>");
+    }
+    return true;
+  }
+
+  /** deconstruct(): four planks, and the ore spills out */
+  deconstructBy(_disassembled = true, user: Mob | null = null) {
+    const WD = world.spawn<Item>("/obj/item/stack/sheet/mineral/wood", this.loc, { amount: 4 });
+    if (user) addFingerprint(WD, user);
+    this.dumpBoxContents();
+    this.qdel();
+  }
+  override deconstruct(disassembled = true) {
+    this.deconstructBy(disassembled, null);
+  }
+
+  /** onTransitZ(): its contents stay put */
+  override onTransitZ() {}
+}
+
+// ---- mint.dm ----
+
+/** /obj/machinery/mineral/mint: the coin press. Sheets in, a money bag of coins out; a coin takes a fifth of a sheet */
 export class Mint extends MineralMachine implements UIHost {
   override type = "/obj/machinery/mineral/mint";
   uiKind = "browse";
   uiSize: [number, number] = [400, 400];
-  stored = new Map<string, number>();
-  chosen = "/datum/material/iron";
-  coinsToProduce = 10;
+  /** how many coins the machine made in it's last load */
   newCoins = 0;
   processing = false;
+  /** which material will be used to make coins */
+  chosen: Material | null = null;
+  coinsToProduce = 10;
+  readonly matContainer = new MaterialContainer(this, ["/datum/material/iron", "/datum/material/plasma", "/datum/material/silver", "/datum/material/gold", "/datum/material/uranium", "/datum/material/diamond", "/datum/material/bananium"], MINERAL_MATERIAL_AMOUNT * 50, false, ["/obj/item/stack"]);
+
   override initialize() {
     super.initialize();
-    this.chosen = "/datum/material/iron";
+    this.chosen = getMaterialRef("/datum/material/iron");
   }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (this.matContainer.attackBy(W, user)) return true;
+    return super.attackBy(W, user, params);
+  }
+
   override process() {
-    const t = this.inputTurf();
-    if (!t) return;
-    for (const s of [...t.contents]) {
-      const mat = Object.keys(COIN_TYPES).find((m) => s.isType(getMaterialRef(m)?.sheetType ?? ""));
-      if (!mat) continue;
-      // Fifty sheets of each material at most
-      const have = this.stored.get(mat) ?? 0;
-      const amount = (s as Item & { amount?: number }).amount ?? 1;
-      const take = Math.min(amount, Math.max(0, 50 * MINERAL_MATERIAL_AMOUNT - have) / MINERAL_MATERIAL_AMOUNT);
-      if (take <= 0) continue;
-      this.stored.set(mat, have + take * MINERAL_MATERIAL_AMOUNT);
-      if (take >= amount) s.qdel();
-      else (s as Item & { amount: number }).amount -= take;
-    }
+    const T = this.getTurf()?.getStep(this.inputDir);
+    if (!T) return undefined;
+    for (const O of [...T.contents]) if (O instanceof Stack && O.isType("/obj/item/stack/sheet")) this.matContainer.insertStack(O, O.amount);
+    return undefined;
   }
-  override attackHand(user: Mob) {
-    openUI(user, this);
-    return true;
-  }
+
   uiTitle() {
-    return "Coin Press";
-  }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this);
+    return "mint";
   }
   uiData() {
-    const name = (m: string) => m.split("/").pop()!;
     let dat = "<b>Coin Press</b><br>";
-    for (const m of Object.keys(COIN_TYPES)) {
-      const amount = this.stored.get(m) ?? 0;
-      if (!amount && this.chosen !== m) continue;
-      dat += `<br><b>${name(m)} amount:</b> ${amount} cm<sup>3</sup> ${this.chosen === m ? "<b>Chosen</b>" : link("Choose", "choose", { m })}`;
+    for (const [M] of this.matContainer.materials) {
+      const amount = this.matContainer.getMaterialAmount(M);
+      if (!amount && this.chosen !== M) continue;
+      dat += `<br><b>${e(M.name)} amount:</b> ${amount} cm<sup>3</sup> `;
+      if (this.chosen === M) dat += "<b>Chosen</b>";
+      else dat += topic("Choose", { choose: M.path });
     }
-    dat += `<br><br>Will produce ${this.coinsToProduce} ${name(this.chosen)} coins if enough materials are available.<br>`;
-    dat += [-10, -5, -1, 1, 5, 10].map((n) => link(n > 0 ? `+${n}` : String(n), "amount", { n })).join(" ");
-    dat += `<br><br>In total this machine produced <font color='green'><b>${this.newCoins}</b></font> coins.<br>${link("Make coins", "make")}`;
+    const M = this.chosen;
+    dat += `<br><br>Will produce ${this.coinsToProduce} ${e((M?.name ?? "").toLowerCase())} coins if enough materials are available.<br>`;
+    for (const n of [-10, -5, -1, 1, 5, 10]) dat += `${topic(n > 0 ? `+${n}` : String(n), { chooseAmt: n })} `;
+    dat += `<br><br>In total this machine produced <font color='green'><b>${this.newCoins}</b></font> coins.`;
+    dat += `<br>${topic("Make coins", { makeCoins: 1 })}`;
     return { html: dat };
   }
+
+  /** Topic() */
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (this.processing) return user.toChat("<span class='notice'>The machine is processing.</span>"), false;
-    if (action === "choose" && COIN_TYPES[String(params.m)]) this.chosen = String(params.m);
-    else if (action === "amount") this.coinsToProduce = Math.max(0, Math.min(1000, this.coinsToProduce + (Number(params.n) || 0)));
-    else if (action === "make") this.makeCoins();
-    else return false;
+    if (action !== "topic") return false;
+    if (this.processing) {
+      user.toChat("<span class='notice'>The machine is processing.</span>");
+      return false;
+    }
+    if (params.choose !== undefined) {
+      const newMaterial = getMaterialRef(String(params.choose));
+      if (newMaterial) this.chosen = newMaterial;
+    }
+    if (params.chooseAmt !== undefined) this.coinsToProduce = Math.max(0, Math.min(1000, this.coinsToProduce + (Number(params.chooseAmt) || 0)));
+    if (params.makeCoins) {
+      void this.makeCoins();
+      return true;
+    }
+    this.updateUsrDialog();
     return true;
   }
-  makeCoins() {
-    const cost = MINERAL_MATERIAL_AMOUNT * 0.2;
-    const coin = COIN_TYPES[this.chosen];
-    if (!coin) return;
+
+  /** The makeCoins Topic: one coin every half second while the material lasts */
+  private async makeCoins() {
+    const tempCoins = this.coinsToProduce;
     this.processing = true;
     this.iconState = "coinpress1";
-    let left = this.coinsToProduce;
-    const step = () => {
-      const have = this.stored.get(this.chosen) ?? 0;
-      if (this.destroyed || left <= 0 || have < cost) {
-        this.processing = false;
-        this.iconState = "coinpress0";
-        updateUIs(this);
-        return;
-      }
-      this.stored.set(this.chosen, have - cost);
-      this.createCoin(coin);
-      left--;
-      this.newCoins++;
-      updateUIs(this);
-      this.addTimer(step, 5);
-    };
-    step();
-  }
-  /** Coins go into a money bag on the output tile, a fresh one if there isn't one */
-  createCoin(path: string) {
-    const out = this.getTurf()?.getStep(this.outputDir);
-    if (!out) return;
-    let bag = out.contents.find((c) => c.isType("/obj/item/storage/bag/money")) as Item | undefined;
-    if (!bag) {
-      bag = world.spawn<Item>("/obj/item/storage/bag/money", null);
-      this.unloadMineral(bag);
+    this.updateIcon();
+    const coinMat = MINERAL_MATERIAL_AMOUNT * 0.2;
+    const M = this.chosen;
+    if (!M || !M.coinType) {
+      this.updateUsrDialog();
+      return;
     }
-    world.spawn(path, bag);
+    while (this.coinsToProduce > 0 && this.matContainer.useAmountMat(coinMat, M)) {
+      this.createCoins(M.coinType);
+      this.coinsToProduce--;
+      this.newCoins++;
+      this.updateUsrDialog();
+      await new Promise<void>((r) => this.addTimer(r, 5));
+      if (this.destroyed) return;
+    }
+    this.iconState = "coinpress0";
+    this.updateIcon();
+    this.processing = false;
+    this.coinsToProduce = tempCoins;
+    this.updateUsrDialog();
+  }
+
+  /** create_coins(): into the money bag on the output side, a fresh one if there isn't one */
+  createCoins(P: string) {
+    const T = this.getTurf()?.getStep(this.outputDir);
+    if (!T) return;
+    const O = world.spawn<Item>(P, this);
+    let M = T.contents.find((c) => c.isType("/obj/item/storage/bag/money")) as Item | undefined;
+    if (!M) {
+      M = world.spawn<Item>("/obj/item/storage/bag/money", this);
+      this.unloadMineral(M);
+    }
+    O.forceMove(M);
+  }
+}
+
+// ---- money_bag.dm ----
+
+/** /obj/item/storage/bag/money: coins, cash and holochips, forty of them */
+export class MoneyBag extends Storage {
+  override type = "/obj/item/storage/bag/money";
+  override initialize() {
+    super.initialize();
+    this.maxWClass = WEIGHT_CLASS_NORMAL;
+    this.storageSlots = 40;
+    this.maxCombinedWClass = 40;
+    this.canHold = ["/obj/item/coin", "/obj/item/stack/spacecash", "/obj/item/holochip"];
   }
 }
 
@@ -403,3 +651,4 @@ registerType("/obj/machinery/mineral/stacking_unit_console", StackingConsole);
 registerType("/obj/machinery/mineral/processing_unit", ProcessingUnit);
 registerType("/obj/machinery/mineral/processing_unit_console", ProcessingConsole);
 registerType("/obj/machinery/mineral/mint", Mint);
+registerType("/obj/item/storage/bag/money", MoneyBag);

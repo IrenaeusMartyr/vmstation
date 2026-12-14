@@ -11,7 +11,8 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars as resolvedVarsFn } from "../../engine/typetree";
 import { Closet, Structure } from "./structures";
-import { Crate } from "./crates";
+import { SecureCrate } from "./crates";
+import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Reagents } from "../reagents/holder";
 import { registerUI } from "../ui";
@@ -284,53 +285,58 @@ const LOOT: [number, number, () => string[]][] = [
   [94, 94, () => ["/obj/item/storage/backpack/clown", "/obj/item/clothing/under/rank/civilian/clown", "/obj/item/clothing/shoes/clown_shoes", "/obj/item/pda/clown", "/obj/item/clothing/mask/gas/clown_hat", "/obj/item/bikehorn", "/obj/item/toy/crayon/rainbow", "/obj/item/reagent_containers/spray/waterflower"]],
   [95, 95, () => ["/obj/item/clothing/under/rank/civilian/mime", "/obj/item/clothing/shoes/sneakers/black", "/obj/item/pda/mime", "/obj/item/clothing/gloves/color/white", "/obj/item/clothing/mask/gas/mime", "/obj/item/clothing/head/beret", "/obj/item/clothing/suit/suspenders", "/obj/item/toy/crayon/mime", "/obj/item/reagent_containers/food/drinks/bottle/bottleofnothing"]],
   [96, 96, () => ["/obj/item/hand_tele"]],
-  // the balaclava went to nullspace in the original; it's in the crate here
+  // the balaclava is made in nullspace
   [97, 97, () => ["/obj/item/clothing/mask/balaclava", "/obj/item/gun/ballistic/automatic/pistol", "/obj/item/ammo_box/magazine/m10mm"]],
   [98, 98, () => ["/obj/item/katana/cursed"]],
   [99, 99, () => ["/obj/item/storage/belt/champion", "/obj/item/clothing/mask/luchador"]],
   [100, 100, () => ["/obj/item/clothing/head/bearpelt"]],
 ];
-export class LootCrate extends Crate {
+const NULLSPACE_BALACLAVA = "/obj/item/clothing/mask/balaclava";
+export class LootCrate extends SecureCrate {
   override type = "/obj/structure/closet/crate/secure/loot";
+  /** no breaking open the crate */
+  override integrityFailure = 0;
+  override tamperproof = 90;
   code = "";
   lastAttempt: string | null = null;
   attempts = 10;
   codelen = 4;
   override initialize() {
     super.initialize();
-    this.secure = true;
-    this.locked = true;
-    // there are never matching digits in the answer
     const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
     this.code = "";
     for (let i = 0; i < this.codelen; i++) {
       const d = pick(digits);
       this.code += d;
-      digits.splice(digits.indexOf(d), 1);
+      digits.splice(digits.indexOf(d), 1); // there are never matching digits in the answer
     }
+    // 100 different crates with varying chances of spawning
     const roll = rand(1, 100);
     const row = LOOT.find(([lo, hi]) => roll >= lo && roll <= hi);
     for (const spec of row?.[2]() ?? []) {
       const [path, n] = spec.split(":");
-      const thing = world.spawn<Item & { amount?: number }>(path, this);
+      const thing = world.spawn<Item & { amount?: number }>(path, path === NULLSPACE_BALACLAVA && roll === 97 ? null : this);
       if (n && "amount" in thing) thing.amount = Number(n);
     }
-    this.updateIcon();
   }
+  /** attack_hand(), ignoring the parent's return value */
   override attackHand(user: Mob) {
     if (!this.locked) return super.attackHand(user);
     user.toChat("<span class='notice'>The crate is locked with a Deca-code lock.</span>");
-    user.client?.openWindow({ id: `textinput:lootcrate${this.id}`, kind: "textinput", title: "Deca-Code Lock", width: 300, height: 170, data: { ui: "lootcrate", action: "code", arg: "text", extra: { crate: this.id }, prompt: `Enter ${this.codelen} digits. All digits must be unique.`, maxLength: this.codelen } });
+    user.client?.openWindow({ id: `textinput:lootcrate${this.id}`, kind: "textinput", title: "Deca-Code Lock", width: 300, height: 170, data: { ui: "lootcrate", action: "code", arg: "text", extra: { crate: this.id }, prompt: `Enter ${this.codelen} digits. All digits must be unique.` } });
     return true;
   }
-  tryCode(user: Mob, input: string) {
-    if (!this.locked) return;
-    const unique = new Set(input).size === input.length;
+  tryCode(user: Mob, input: string | null) {
+    if (!(user instanceof Living && user.canUseTopic(this, true))) return;
+    // the guess as text2num() of each character: anything but a digit is null, and a repeat (nulls too) is rejected
+    const sanitised = input === null ? [] : [...input].map((ch) => (/\d/.test(ch) ? Number(ch) : null));
+    const sanitycheck = new Set(sanitised).size === sanitised.length;
     if (input === this.code) {
       user.toChat("<span class='notice'>The crate unlocks!</span>");
       this.locked = false;
       this.updateIcon();
-    } else if (!input || !unique || input.length !== this.codelen || !/^\d+$/.test(input)) {
+      this.tamperproof = 0; // so we don't accidentally hit it with a multitool and instantly die
+    } else if (input === null || !sanitycheck || input.length !== this.codelen) {
       user.toChat("<span class='notice'>You leave the crate alone.</span>");
     } else {
       user.toChat("<span class='warning'>A red light flashes.</span>");
@@ -341,10 +347,10 @@ export class LootCrate extends Crate {
   }
   /** The multitool reads out how close the last guess was (bulls and cows) */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (this.locked && item.isTool("multitool")) {
+    if (this.locked && item.toolBehaviour === "multitool") {
       user.toChat("<span class='notice'>DECA-CODE LOCK REPORT:</span>");
       user.toChat(this.attempts === 1 ? "<span class='warning'>* Anti-Tamper Bomb will activate on next failed access attempt.</span>" : `<span class='notice'>* Anti-Tamper Bomb will activate after ${this.attempts} failed access attempts.</span>`);
-      if (this.lastAttempt) {
+      if (this.lastAttempt !== null) {
         let bulls = 0, cows = 0;
         for (let i = 0; i < this.codelen; i++) {
           if (this.code.includes(this.lastAttempt[i])) cows++;
@@ -353,18 +359,15 @@ export class LootCrate extends Crate {
             cows--;
           }
         }
-        user.toChat(`<span class='notice'>Last code attempt, ${this.lastAttempt}, had ${bulls} correct digits at correct positions and ${cows} correct digits at incorrect positions.</span>`);
+        user.toChat(`<span class='notice'>Last code attempt, ${e(this.lastAttempt)}, had ${bulls} correct digits at correct positions and ${cows} correct digits at incorrect positions.</span>`);
       }
-      return true;
-    }
-    if (this.locked && (item as Item & { getId?(): unknown }).getId?.()) {
-      this.boom(user);
       return true;
     }
     return super.attackBy(item, user, params);
   }
+  /** this helps you not blow up so easily by overriding unlocking, which results in an immediate boom */
   override altClick(user: Mob) {
-    if (!user.adjacent(this)) return false;
+    if (!(user instanceof Living && user.canUseTopic(this, true))) return false;
     this.attackHand(user);
     return true;
   }
@@ -376,23 +379,14 @@ export class LootCrate extends Crate {
     if (this.locked) this.boom(user);
     else super.toggleLock(user);
   }
-  /** boom(): the anti-tamper bomb */
-  boom(user: Mob | null) {
-    if (user) {
-      user.toChat("<span class='danger'>The crate's anti-tamper system activates!</span>");
-      logBomber(`${user.ckey ?? user.name} has detonated an abandoned crate`);
-    }
-    for (const c of [...this.contents]) c.qdel();
-    const t = this.getTurf();
-    this.qdel();
-    if (t) explosion(t, 0, 1, 5, 5);
-    log(LogCategory.Game, `abandoned crate exploded at ${t?.x},${t?.y},${t?.z}`);
+  override deconstruct() {
+    this.boom(null);
   }
 }
 registerType("/obj/structure/closet/crate/secure/loot", LootCrate);
 registerUI("lootcrate", (p, action, params) => {
   const c = world.get(Number(params.crate));
-  if (action === "code" && c instanceof LootCrate && p.mob?.adjacent(c)) c.tryCode(p.mob, String(params.text ?? "").trim());
+  if (action === "code" && c instanceof LootCrate && p.mob) c.tryCode(p.mob, params.text == null ? null : String(params.text));
 });
 
 // ---- the water cooler: paper cups ----

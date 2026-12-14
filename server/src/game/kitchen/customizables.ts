@@ -201,6 +201,8 @@ registerType(`${SNACKS}/customizable/soup`, CustomSoup);
 /** /obj/item/reagent_containers/glass/bowl: a small snack in it starts a soup if there's water, else a salad */
 export class Bowl extends GlassContainer {
   override type = "/obj/item/reagent_containers/glass/bowl";
+  protected soupType = `${SNACKS}/customizable/soup`;
+  protected saladType = `${SNACKS}/customizable/salad`;
 
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean {
     if (!(I instanceof Snack)) return super.attackBy(I, user, params) as boolean;
@@ -208,7 +210,7 @@ export class Bowl extends GlassContainer {
     else if (this.contents.length >= 20) user.toChat(`<span class='warning'>You can't add more ingredients to ${e(this.name)}!</span>`);
     else {
       // are we starting a soup or a salad?
-      const path = this.reagents.has("/datum/reagent/water", 10) ? `${SNACKS}/customizable/soup` : `${SNACKS}/customizable/salad`;
+      const path = this.reagents.has("/datum/reagent/water", 10) ? this.soupType : this.saladType;
       const A = world.spawn<CustomizableFood>(path, this.getTurf());
       A.initializeCustomFood(this, I, user);
     }
@@ -230,3 +232,19 @@ export class Bowl extends GlassContainer {
   }
 }
 registerType("/obj/item/reagent_containers/glass/bowl", Bowl);
+
+/** /obj/item/reagent_containers/glass/bowl/mushroom_bowl: starts ash soups and salads */
+export class MushroomBowl extends Bowl {
+  override type = "/obj/item/reagent_containers/glass/bowl/mushroom_bowl";
+  protected override soupType = `${SNACKS}/customizable/soup/ashsoup`;
+  protected override saladType = `${SNACKS}/customizable/salad/ashsalad`;
+
+  override updateIconState() {
+    if (!this.reagents?.total) this.iconState = "mushroom_bowl";
+  }
+  override buildOverlays(): Overlay[] {
+    if (!this.reagents?.total) return [];
+    return [{ icon: "icons/obj/lavaland/ash_flora", state: "fullbowl", color: this.reagents.mixColor() }];
+  }
+}
+registerType("/obj/item/reagent_containers/glass/bowl/mushroom_bowl", MushroomBowl);

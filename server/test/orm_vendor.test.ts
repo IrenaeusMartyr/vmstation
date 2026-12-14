@@ -64,17 +64,45 @@ test("ORM and mining vendor", async () => {
 
   // The vendor charges the bank account
   const vendor = world.spawn<any>("/obj/machinery/mineral/equipment_vendor", here);
-  assert.ok(vendor.uiData(h).prizes.length > 40, "the full list");
+  assert.equal(vendor.prizeList.length, 46, "the full list");
+  const ka = vendor.prizeList.findIndex((p: any) => p.equipmentPath === "/obj/item/gun/energy/kinetic_accelerator");
+  assert.ok(vendor.uiData().html.includes("Kinetic Accelerator</td><td>750"));
   acct.balance = 1000;
-  vendor.uiAct(h, "buy", { path: "/obj/item/gun/energy/kinetic_accelerator" });
+  const card = world.spawn<any>("/obj/item/card/id", here);
+  card.account = acct.id;
+  card.name = "Miner's ID";
+  h.putInActiveHand(card);
+  vendor.uiAct(h, "topic", { purchase: ka });
   assert.equal(acct.balance, 250, "750 for a PKA");
   assert.ok(here.contents.some((c: any) => c.isType("/obj/item/gun/energy/kinetic_accelerator")));
-  // Vouchers
+  const vmsgs: string[] = [];
+  const oldChat = h.toChat;
+  h.toChat = (m: string) => void vmsgs.push(m);
+  vendor.uiAct(h, "topic", { purchase: ka });
+  assert.ok(vmsgs.pop()!.includes("Insufficient credits for Kinetic Accelerator"));
+  assert.equal(acct.balance, 250);
+  h.toChat = oldChat;
+  const golem = world.spawn<any>("/obj/machinery/mineral/equipment_vendor/golem", here);
+  assert.equal(golem.prizeList.length, 54, "the golems' extras");
+  assert.ok(golem.desc.includes("a few selections have been added"));
+  golem.qdel();
+  // Vouchers: a choice of kits
+  const { prompts } = await import("../src/game/input");
+  h.dropItem(card);
   const voucher = world.spawn<any>("/obj/item/mining_voucher", here);
   h.putInActiveHand(voucher);
-  const { handleUIAction } = await import("../src/game/ui");
-  const p: any = new Proxy({ mob: h } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
-  await handleUIAction(p, "miningvoucher", "redeem", { vendor: vendor.id, voucher: voucher.id, kit: "Crusher Kit" });
+  const oldChoose = prompts.choose;
+  let offered: string[] = [];
+  prompts.choose = async (_u: any, _t: string, options: string[]) => { offered = options; return "Survival Capsule and Explorer's Webbing"; };
+  await vendor.redeemVoucher(voucher, h);
+  prompts.choose = oldChoose;
+  assert.equal(offered.length, 6);
   assert.ok(voucher.destroyed, "voucher used");
-  assert.ok(here.contents.some((c: any) => c.isType("/obj/item/twohanded/kinetic_crusher")));
+  const belt = here.contents.find((c: any) => c.isType("/obj/item/storage/belt/mining/vendor"));
+  assert.ok(belt && belt.contents.some((c: any) => c.isType("/obj/item/survivalcapsule")), "the webbing comes with its capsule");
+  // The conscript's access card
+  const access = world.spawn<any>("/obj/item/card/mining_access_card", here);
+  const blank = world.spawn<any>("/obj/item/card/id", here);
+  access.afterAttack(blank, h, true);
+  assert.ok(access.destroyed && blank.access.length >= 5);
 });

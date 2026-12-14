@@ -4,8 +4,8 @@
 // security over the radio. The points checker reads an ID's progress; the one-way console only calls the shuttle
 // out to the camp
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
+import { escapeHtml, type Atom } from "../../engine/atom";
+import { NODROP, type Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
@@ -16,11 +16,11 @@ import { docks } from "../shuttle/shuttle";
 import { Living } from "../mobs/living";
 import type { Radio } from "../radio";
 import { FREQ_SECURITY } from "../communications";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import type { UIHost } from "../ui";
 import { Stat } from "../../engine/mob";
+import { Stack } from "../items/items";
 
 const e = escapeHtml;
-const link = (label: string, act: string) => `<a href='#' data-act='${act}'>${label}</a>`;
 type PrisonerId = Item & { points?: number; goal?: number; registeredName?: string | null };
 const isPrisonerId = (i: unknown): i is PrisonerId => !!i && (i as Item).isType?.("/obj/item/card/id/prisoner");
 
@@ -41,47 +41,45 @@ function laborSheetValues() {
   return sheetValues;
 }
 
-/** The prisoner collection unit: a stacking machine that keeps score */
+/** /obj/machinery/mineral/stacking_machine/laborstacker: the prisoner collection unit, a stacking machine that keeps
+ * score. A sheet swung at it scores too, though it only hits the machine */
 export class LaborStacker extends StackingMachine {
   override type = "/obj/machinery/mineral/stacking_machine/laborstacker";
+  override forceConnect = true;
+  /** The unclaimed value of ore stacked */
   points = 0;
-  override process() {
-    const t = this.inputTurf();
-    if (t) for (const s of t.contents) if (s.isType("/obj/item/stack/sheet")) this.points += pointValue(s.type) * ((s as Item & { amount?: number }).amount ?? 1);
-    super.process();
+  override processSheet(inp: Stack) {
+    this.points += pointValue(inp.type) * inp.amount;
+    super.processSheet(inp);
   }
-  /** Hand-fed sheets count too, and go in with the rest */
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/stack/sheet")) {
-      const amount = (item as Item & { amount?: number }).amount ?? 1;
-      if (!user.unequip(item)) return true;
-      this.points += pointValue(item.type) * amount;
-      this.stacks.set(item.type, (this.stacks.get(item.type) ?? 0) + amount);
-      item.qdel();
-      return true;
-    }
-    return super.attackBy(item, user);
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (I instanceof Stack && I.isType("/obj/item/stack/sheet") && !(I.itemFlags & NODROP)) this.points += pointValue(I.type) * I.amount;
+    return super.attackBy(I, user, params);
   }
 }
 
+/** /obj/machinery/mineral/labor_claim_console: claims the stacker's points onto a prisoner's ID, and sends them home */
 export class LaborClaimConsole extends MineralMachine implements UIHost {
   override type = "/obj/machinery/mineral/labor_claim_console";
-  uiKind = "tgui_page";
+  uiKind = "labor_claim_console";
   uiSize: [number, number] = [450, 475];
+  stackingMachine: LaborStacker | null = null;
+  machinedir = 2;
   doorTag = "prisonshuttle";
   radio: Radio | null = null;
   override initialize() {
     super.initialize();
-    this.machinedir = Number((resolvedVars(this.type) as { machinedir?: number }).machinedir ?? 2);
-    this.radio = world.spawn<Radio>("/obj/item/radio", null);
-    this.radio.forceMove(this);
+    this.machinedir = this.machinedirOf(2);
+    this.radio = world.spawn<Radio>("/obj/item/radio", this);
+    this.radio.listening = false;
+    this.locateStackingMachine();
   }
-  stacker(): LaborStacker | null {
-    return this.getTurf()?.getStep(this.machinedir)?.contents.find((c): c is LaborStacker => c instanceof LaborStacker) ?? null;
-  }
-  override attackHand(user: Mob) {
-    openUI(user, this);
-    return true;
+  /** locate_stacking_machine(): there must be one, or the console goes */
+  locateStackingMachine() {
+    const m = this.getTurf()?.getStep(this.machinedir)?.contents.find((c) => c instanceof StackingMachine) as StackingMachine | undefined;
+    this.stackingMachine = (m as LaborStacker | undefined) ?? null;
+    if (m) m.console = this;
+    else this.qdel();
   }
   override emagAct(user: Mob | null) {
     if (this.emagged) return false;
@@ -89,96 +87,99 @@ export class LaborClaimConsole extends MineralMachine implements UIHost {
     user?.toChat("<span class='warning'>PZZTTPFFFT</span>");
     return true;
   }
-  idOf(user: Mob) {
-    return (user as Mob & { getIdCard?(): unknown }).getIdCard?.() ?? null;
+  private idOf(user: Mob): PrisonerId | null {
+    const id = (user as Mob & { getIdcard?(handFirst?: boolean): unknown }).getIdcard?.(true) ?? null;
+    return isPrisonerId(id) ? id : null;
   }
   uiTitle() {
     return this.name;
   }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this) && !user.incapacitated();
-  }
   uiData(user: Mob) {
-    let canGoHome = this.emagged;
-    let status = "No Prisoner ID detected.";
-    const id = this.idOf(user);
-    let dat = "";
-    if (isPrisonerId(id)) {
-      const pts = id.points ?? 0;
-      const goal = id.goal ?? 0;
-      if (pts >= goal) {
+    const data: Record<string, unknown> = {};
+    let canGoHome = false;
+    data.emagged = this.emagged ? 1 : 0;
+    if (this.emagged) canGoHome = true;
+    data.status_info = "No Prisoner ID detected.";
+    const P = this.idOf(user);
+    if (P) {
+      data.id_points = P.points ?? 0;
+      if ((P.points ?? 0) >= (P.goal ?? 0)) {
         canGoHome = true;
-        status = "Goal met!";
-      } else status = `You are ${goal - pts} points away.`;
-      dat += `<b>ID points:</b> ${pts}<br>`;
+        data.status_info = "Goal met!";
+      } else data.status_info = `You are ${(P.goal ?? 0) - (P.points ?? 0)} points away.`;
     }
-    dat = `<b>Status:</b> ${e(status)}<br>${dat}`;
-    if (this.emagged) dat += "<span class='bad'>Release controls unlocked.</span><br>";
-    const s = this.stacker();
-    dat += `<b>Unclaimed points:</b> ${s?.points ?? 0} ${link("Claim points", "claim_points")}<br><br>`;
-    dat += canGoHome ? link("Move shuttle", "move_shuttle") : "<span class='linkOff'>Move shuttle</span>";
-    dat += "<br><br><b>Point values</b><br>" + laborSheetValues().map((v) => `${e(v.ore)}: ${v.value}`).join("<br>");
-    return { html: dat };
+    if (this.stackingMachine) data.unclaimed_points = this.stackingMachine.points;
+    data.ores = laborSheetValues();
+    data.can_go_home = canGoHome;
+    return data;
   }
+  /** ui_act(): moving the shuttle never checks the goal itself */
   uiAct(user: Mob, action: string) {
-    if (action === "claim_points") {
-      const id = this.idOf(user);
-      const s = this.stacker();
-      if (isPrisonerId(id) && s) {
-        id.points = (id.points ?? 0) + s.points;
-        s.points = 0;
-        user.toChat("<span class='notice'>Points transferred.</span>");
-      } else user.toChat("<span class='notice'>No valid id for point transfer detected.</span>");
-    } else if (action === "move_shuttle") {
-      const id = this.idOf(user);
-      if (!this.emagged && !(isPrisonerId(id) && (id.points ?? 0) >= (id.goal ?? 0))) return false;
-      this.moveShuttle(user);
-    } else return false;
-    updateUIs(this);
-    return true;
-  }
-  /** Prisoners are only released while alone */
-  aloneInArea(user: Mob) {
-    const area = this.getTurf()?.area;
-    if (!area) return true;
-    for (const a of [...world.instancesOf(Living)]) {
-      if (a === user || a.stat === Stat.Dead || !a.client) continue;
-      if (a.getTurf()?.area === area) return false;
-    }
-    return true;
-  }
-  moveShuttle(user: Mob) {
-    if (!this.aloneInArea(user)) return user.toChat("<span class='warning'>Prisoners are only allowed to be released while alone.</span>");
-    // moveShuttle() never answers 3, and a refused request still reads as sent
-    switch (SSshuttle.moveShuttle("laborcamp", "laborcamp_home", true)) {
-      case 1:
-        return user.toChat("<span class='notice'>Shuttle not found.</span>");
-      case 2:
-        return user.toChat("<span class='notice'>Shuttle already at station.</span>");
-      default:
-        if (!this.emagged && this.radio) {
-          this.radio.setFrequency(FREQ_SECURITY);
-          this.radio.talkInto(this, "A prisoner has returned to the station. Minerals and Prisoner ID card ready for retrieval.", FREQ_SECURITY);
+    switch (action) {
+      case "claim_points": {
+        const P = this.idOf(user);
+        if (P) {
+          if (!this.stackingMachine) return false; // runtimes
+          P.points = (P.points ?? 0) + this.stackingMachine.points;
+          this.stackingMachine.points = 0;
+          user.toChat("<span class='notice'>Points transferred.</span>");
+        } else user.toChat("<span class='notice'>No valid id for point transfer detected.</span>");
+        break;
+      }
+      case "move_shuttle":
+        if (!aloneInArea(this.getTurf()?.area ?? null, user)) user.toChat("<span class='warning'>Prisoners are only allowed to be released while alone.</span>");
+        else {
+          switch (SSshuttle.moveShuttle("laborcamp", "laborcamp_home", true)) {
+            case 1:
+              user.toChat("<span class='notice'>Shuttle not found.</span>");
+              break;
+            case 2:
+              user.toChat("<span class='notice'>Shuttle already at station.</span>");
+              break;
+            case 3:
+              user.toChat("<span class='notice'>No permission to dock could be granted.</span>");
+              break;
+            default:
+              if (!this.emagged && this.radio) {
+                this.radio.setFrequency(FREQ_SECURITY);
+                this.radio.talkInto(this, "A prisoner has returned to the station. Minerals and Prisoner ID card ready for retrieval.", FREQ_SECURITY);
+              }
+              user.toChat("<span class='notice'>Shuttle received message and will be sent shortly.</span>");
+          }
         }
-        user.toChat("<span class='notice'>Shuttle received message and will be sent shortly.</span>");
+        break;
+      default:
+        return false;
     }
+    return true;
   }
 }
 
-/** The points checker: swipe a prisoner ID to see where you stand */
+/** alone_in_area(): no other living carbon in the area */
+export function aloneInArea(theArea: Atom | null, mustBeAlone: Mob, checkType = "/mob/living/carbon"): boolean {
+  for (const C of world.instancesOf(Living)) {
+    if (C.stat === Stat.Dead || !C.isType(checkType) || C === mustBeAlone) continue;
+    if (theArea && C.getTurf()?.area === theArea) return false;
+  }
+  return true;
+}
+
+/** /obj/machinery/mineral/labor_points_checker: swipe a prisoner ID to see where you stand */
 export class LaborPointsChecker extends MineralMachine {
   override type = "/obj/machinery/mineral/labor_points_checker";
   override attackHand(user: Mob) {
-    for (const l of this.examine(user)) user.toChat(l);
+    if (super.attackHand(user)) return true;
+    user.examinate(this);
     return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (!item.isType("/obj/item/card/id")) return super.attackBy(item, user);
-    if (!isPrisonerId(item)) return user.toChat("<span class='warning'>Error: Invalid ID</span>"), true;
-    user.toChat(`<span class='notice'><B>ID: ${e(item.registeredName ?? "Unknown")}</B></span>`);
-    user.toChat(`<span class='notice'>Points Collected:${item.points ?? 0}</span>`);
-    user.toChat(`<span class='notice'>Point Quota: ${item.goal ?? 0}</span>`);
-    user.toChat("<span class='notice'>Collect points by bringing smelted minerals to the Labor Shuttle stacking machine. Reach your quota to earn your release.</span>");
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (!I.isType("/obj/item/card/id")) return super.attackBy(I, user, params);
+    if (isPrisonerId(I)) {
+      user.toChat(`<span class='notice'><B>ID: ${e(I.registeredName ?? "")}</B></span>`);
+      user.toChat(`<span class='notice'>Points Collected:${I.points ?? 0}</span>`);
+      user.toChat(`<span class='notice'>Point Quota: ${I.goal ?? 0}</span>`);
+      user.toChat("<span class='notice'>Collect points by bringing smelted minerals to the Labor Shuttle stacking machine. Reach your quota to earn your release.</span>");
+    } else user.toChat("<span class='warning'>Error: Invalid ID</span>");
     return true;
   }
 }

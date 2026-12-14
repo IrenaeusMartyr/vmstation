@@ -895,8 +895,6 @@ export class Coin extends Item {
       this.coinflip = pick(this.sideslist);
       this.cooldown = world.time + 15;
       this.flick(`coin_${this.cmineral}_flip`);
-      this.iconState = `coin_${this.cmineral}_${this.coinflip}`;
-      this.updateIcon();
       user.loc?.playSound("sound/items/coinflip.ogg", 50, true);
       const oldloc = this.loc;
       await new Promise<void>((r) => this.addTimer(r, 15));

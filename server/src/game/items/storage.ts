@@ -14,7 +14,7 @@ import { updateUIs, type UIHost } from "../ui";
 import path from "node:path";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { resolvedVars } from "../../engine/typetree";
+import { resolvedVars, typeExists } from "../../engine/typetree";
 import { ItemAction } from "../action";
 import { beam } from "../effects/beam";
 import type { Janicart } from "../objects/janitorial";
@@ -198,10 +198,22 @@ export class Storage extends Item implements UIHost {
   }
 
   populate() {
+    // contents = newlist(...): made with the atom (the vendor's explorer webbing and its shelter capsule)
+    const raw = resolvedVars(this.type).contents as { $raw?: string } | undefined;
+    for (const path of raw?.$raw?.match(/\/obj\/[\w/]+/g) ?? []) if (typeExists(path)) world.spawn(path, this);
     for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
     // The original PopulateContents (objects/populate.ts)
     populate(this);
     ;(this as any).populateContents?.();
+  }
+
+  /** A slave storage (the blue paradox bag) shows and fills its master's contents */
+  storageMaster: Storage | null = null;
+  /** Slave storages sharing our contents, whose viewers see what we hold */
+  readonly storageSlaves = new Set<Storage>();
+  /** real_location(): where the items actually are */
+  realLocation(): Storage {
+    return this.storageMaster ?? this;
   }
 
   /** The atom the storage belongs to, by name in its messages */
@@ -213,14 +225,14 @@ export class Storage extends Item implements UIHost {
   canInsert(item: Item, user: Mob | null, silent = false, force = false): boolean {
     if (!(item instanceof Item) || item.itemFlags & ABSTRACT) return false;
     if (item === this || item.holds(this)) return false;
-    if (item.loc === this) return false;
+    if (item.loc === this.realLocation()) return false;
     const host = escapeHtml(this.hostName());
     const say = (m: string) => !silent && user?.toChat(`<span class='warning'>${m}</span>`);
     if (this.locked && !force) {
       if (user) say(`${host} seems to be locked!`);
       return false;
     }
-    if (this.contents.length >= this.storageSlots) {
+    if (this.realLocation().contents.length >= this.storageSlots) {
       say(`${host} is full, make some space!`);
       return false;
     }
@@ -236,7 +248,7 @@ export class Storage extends Item implements UIHost {
       say(`${escapeHtml(item.name)} is too big for ${host}!`);
       return false;
     }
-    const sum = this.contents.reduce((a, c) => a + (c instanceof Item ? c.wClass : 0), item.wClass);
+    const sum = this.realLocation().contents.reduce((a, c) => a + (c instanceof Item ? c.wClass : 0), item.wClass);
     if (sum > this.maxCombinedWClass) {
       say(`${escapeHtml(item.name)} won't fit in ${host}, make some space!`);
       return false;
@@ -261,7 +273,8 @@ export class Storage extends Item implements UIHost {
 
   /** _insert_physical_item(): into the bag itself */
   protected insertPhysicalItem(item: Item): boolean {
-    if (item.loc !== this) item.forceMove(this);
+    const R = this.realLocation();
+    if (item.loc !== R) item.forceMove(R);
     return true;
   }
 
@@ -313,7 +326,7 @@ export class Storage extends Item implements UIHost {
   /** COMSIG_TRY_STORAGE_TAKE_TYPE (signal_take_type()): up to amount of a type taken out to the destination */
   takeType(type: string, destination: Atom, amount = Infinity, checkAdjacent = false, force = false, user: Mob | null = null, inserted?: Item[]) {
     if (!force && checkAdjacent && (!user || !user.canReach(destination) || !user.canReach(this))) return false;
-    const taking = this.contents.filter((c): c is Item => c instanceof Item && c.isType(type)).slice(0, amount);
+    const taking = this.realLocation().contents.filter((c): c is Item => c instanceof Item && c.isType(type)).slice(0, amount);
     for (const I of taking) {
       I.forceMove(destination);
       inserted?.push(I);
@@ -326,7 +339,7 @@ export class Storage extends Item implements UIHost {
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/hand_labeler") && (item as Item & { mode?: boolean }).mode) return false;
     if (user.isType("/mob/living/silicon/robot")) return true;
-    if (!this.canInsert(item, user)) return this.contents.length >= this.storageSlots;
+    if (!this.canInsert(item, user)) return this.realLocation().contents.length >= this.storageSlots;
     this.handleItemInsertion(item, false, user);
     return true;
   }
@@ -375,7 +388,7 @@ export class Storage extends Item implements UIHost {
     world.events.emit("touched", this, M, null);
     M.toChat(`<span class='notice'>You start dumping out ${escapeHtml(this.name)}.</span>`);
     const T = this.getTurf();
-    if (T) this.massRemoveFromStorage(T, [...this.contents]);
+    if (T) this.massRemoveFromStorage(T, [...this.realLocation().contents]);
   }
 
   /** mass_remove_from_storage(): out they come until something goes off */
@@ -411,7 +424,7 @@ export class Storage extends Item implements UIHost {
   doQuickEmpty(target: Atom | null = null) {
     const T = target ?? this.getTurf();
     if (!T) return;
-    for (const I of [...this.contents]) if (I instanceof Item) I.forceMove(T);
+    for (const I of [...this.realLocation().contents]) if (I instanceof Item) I.forceMove(T);
     updateUIs(this);
   }
 
@@ -451,7 +464,7 @@ export class Storage extends Item implements UIHost {
       if (!(I instanceof Item) || I.loc !== thingLoc) continue;
       if (rejections.has(I.type)) continue;
       if (!this.canInsert(I, null, true)) {
-        if (this.contents.length >= this.storageSlots) break;
+        if (this.realLocation().contents.length >= this.storageSlots) break;
         rejections.add(I.type);
         continue;
       }
@@ -494,7 +507,7 @@ export class Storage extends Item implements UIHost {
     }
     // Reaching in sets off whatever is waiting there
     if (user.viewingStorage !== this && user.stat === Stat.Conscious) {
-      for (const I of [...this.contents]) if ((I as Findable).onFound?.(user)) return;
+      for (const I of [...this.realLocation().contents]) if ((I as Findable).onFound?.(user)) return;
     }
     user.viewingStorage = this;
     this.viewers.add(user);
@@ -517,14 +530,14 @@ export class Storage extends Item implements UIHost {
       const rows = Math.max(1, Math.ceil(shown.length / cols));
       return { id: this.id, name: this.name, cols, rows, items: shown.map((d) => ({ ...d.sample.hudItem(), count: d.number > 1 ? d.number : undefined })) };
     }
-    const items = this.contents.filter((c): c is Item => c instanceof Item);
+    const items = this.realLocation().contents.filter((c): c is Item => c instanceof Item);
     const rows = Math.max(1, Math.ceil(items.length / cols));
     return { id: this.id, name: this.name, cols, rows, items: items.map((c) => c.hudItem()) };
   }
   /** _process_numerical_display(): one box for each type and name */
   protected numericalDisplay(): Map<string, NumberedDisplay> {
     const out = new Map<string, NumberedDisplay>();
-    for (const I of this.contents) {
+    for (const I of this.realLocation().contents) {
       if (!(I instanceof Item) || I.destroyed) continue;
       const key = `${I.type}-${I.name}`;
       const d = out.get(key);
@@ -537,6 +550,10 @@ export class Storage extends Item implements UIHost {
     for (const m of [...this.viewers]) {
       if (m.destroyed || m.viewingStorage !== this) this.viewers.delete(m);
       else m.updateHud();
+    }
+    for (const S of this.storageSlaves) {
+      S.refreshViewers();
+      updateUIs(S);
     }
   }
   override entered(thing: Movable, oldLoc: Atom | null) {
@@ -562,12 +579,12 @@ export class Storage extends Item implements UIHost {
   uiData() {
     return {
       slots: this.storageSlots,
-      items: this.contents.map((c) => ({ id: c.id, name: c.name, icon: c.icon, state: c.iconState, overlays: c.overlays.length ? c.overlays : undefined })),
+      items: this.realLocation().contents.map((c) => ({ id: c.id, name: c.name, icon: c.icon, state: c.iconState, overlays: c.overlays.length ? c.overlays : undefined })),
     };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (this.locked) return false;
-    const item = this.contents.find((c) => c.id === Number(params.id)) as Item | undefined;
+    const item = this.realLocation().contents.find((c) => c.id === Number(params.id)) as Item | undefined;
     if (!item) return false;
     if (action === "take") {
       const held = user.getActiveHeld();
@@ -667,7 +684,7 @@ export class Storage extends Item implements UIHost {
   override empAct(severity: number) {
     world.events.emit("empAct", this, severity);
     if (this.empShielded) return;
-    for (const A of [...this.contents]) A.empAct(severity);
+    for (const A of [...this.realLocation().contents]) A.empAct(severity);
   }
 
   /** on_deconstruct(): drop_all_on_deconstruct */

@@ -380,6 +380,8 @@ export function updateSight(C: Carbon) {
     C.sight |= SEE_TURFS | SEE_MOBS | SEE_OBJS;
     C.seeInDark = Math.max(C.seeInDark, 8);
   }
+  // mob/update_sight(): COMSIG_MOB_UPDATE_SIGHT
+  world.events.emit("mobUpdateSight", C);
   C.updateHud();
   C.changed?.();
 }
