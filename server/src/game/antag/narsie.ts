@@ -13,6 +13,7 @@ import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { Singularity } from "../power/singularity";
 import { Living } from "../mobs/living";
+import type { Mecha } from "../mecha/mecha";
 import { Carbon, Human } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
 import { Observer } from "../mobs/observer";
@@ -110,6 +111,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
     world.spawn("/obj/item/stack/sheet/runed_metal", t, { amount: n });
     return true;
   }
+  if (a.isType("/obj/mecha")) return (a as Mecha).narsieAct(), false;
   world.events.emit("narsieActObj", a);
   return false;
 }

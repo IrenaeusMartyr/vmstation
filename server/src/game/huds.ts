@@ -86,10 +86,12 @@ function ownHudsOf(viewer: Mob): HudType[] {
   if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [HudType.Security, HudType.Medical, HudType.DiagnosticBasic] : [];
   // The sentient disease has the advanced medical HUD (mind_initialize's medsensor)
   if ((viewer as Mob & { diseaseHudFor?: unknown }).diseaseHudFor) return [HudType.Medical];
+  // The Odysseus adds the advanced medical HUD to the human (moved_inside) or brain (mmi_moved_inside) piloting it
+  const inOdysseus = viewer.loc?.isType("/obj/mecha/medical/odysseus") && (viewer.loc as Atom & { occupant?: Mob }).occupant === viewer;
+  if (inOdysseus && viewer.isType("/mob/living/brain")) return [HudType.Medical];
   if (!(viewer instanceof Human)) return [];
   const out: HudType[] = [];
-  // The Odysseus's pilot sees the medical HUD
-  if (viewer.loc?.isType("/obj/mecha/medical/odysseus") && (viewer.loc as Atom & { occupant?: Mob }).occupant === viewer) out.push(HudType.Medical);
+  if (inOdysseus) out.push(HudType.Medical);
   const g = viewer.slots.glasses;
   const t = g ? ((g as { hudType?: number | null }).hudType ?? undefined) : undefined;
   if (t !== undefined && KNOWN_HUDS.includes(t)) out.push(t);
@@ -157,7 +159,8 @@ function diagOverlays(target: Atom, advanced = false): Overlay[] {
   } else if (target instanceof Mecha) {
     add(`huddiag${roundDiagBar(target.objIntegrity / target.maxIntegrity)}`, 40);
     add(battState(target.cell), 40.1);
-    if ((target as Mecha & { internalDamage?: number }).internalDamage) add("hudwarn", 40.2);
+    if (target.internalDamage) add("hudwarn", 40.2);
+    add(target.diagTrackHud ?? "", 40.3);
   } else if (target.isType("/obj/machinery/door/airlock") && (target as Atom & { secondsElectrified?: number }).secondsElectrified) {
     add("electrified", 40);
   }

@@ -301,6 +301,12 @@ export class Obj extends Movable {
   }
 
   /** Take damage. Returns how much was actually taken */
+  /** attacked_by(): hit with an item */
+  attackedBy(I: Item, user: Mob) {
+    this.visibleMessage(`<span class='danger'>${user.name} has hit ${this.name} with ${I.name}!</span>`);
+    this.takeDamage(I.force, I.damtype === "fire" ? "burn" : "brute", "melee");
+  }
+
   takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, _attackDir = 0, armourPenetration = 0): number {
     // taking damage after deletion
     if (this.destroyed) return 0;
@@ -330,12 +336,12 @@ export class Obj extends Movable {
   override mechMeleeAttack(M: Mecha): unknown {
     M.doAttackAnimation(this);
     let playSoundeffect = false;
-    let mechDamtype: string = M.meleeDamtype;
+    let mechDamtype: string = M.damtype;
     if (M.selected) {
       mechDamtype = M.selected.damtype;
       playSoundeffect = true;
     } else {
-      switch (M.meleeDamtype) {
+      switch (M.damtype) {
         case "brute":
           this.playSound("sound/weapons/punch4.ogg", 50, true);
           break;

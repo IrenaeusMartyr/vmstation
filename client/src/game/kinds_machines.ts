@@ -670,11 +670,26 @@ registerWindow("operating", (c) => {
   c.body.append(s);
 });
 registerWindow("mechbay", (c) => {
+  // The mech bay power console (tgui mech_bay_power_console.ract)
   const d = c.data;
-  if (!d.port) return void c.body.append(h("div", { class: "bad" }, "No recharge port detected."));
-  if (!d.mech) return void c.body.append(h("div", { class: "dim" }, "No exosuit in the bay."));
-  c.body.append(h("div", null, h("b", null, d.mech.name)), h("div", null, `Integrity: ${d.mech.integrity}%`), bar(d.mech.integrity),
-    h("div", null, d.mech.charge === null ? "No power cell installed." : `Power: ${d.mech.charge}%`), d.mech.charge !== null ? bar(d.mech.charge) : "");
+  const port = d.recharge_port;
+  const STATE = { good: "", average: "#c90", bad: "#d33" } as const;
+  const section = (label: string, ...content: any[]) => h("div", { class: "row" }, label ? h("span", { class: "label", style: "min-width:80px" }, label) : "", ...content);
+  const labelled = (value: number, max: number, state: keyof typeof STATE, text: string) => h("div", { style: "flex:1" }, bar((value / Math.max(1, max)) * 100, STATE[state]), h("div", { class: "dim", style: "text-align:center" }, text));
+  const box = h("div", { class: "section" }, h("h3", null, "Mech Status"));
+  if (port) {
+    const mech = port.mech;
+    if (mech) {
+      const healthState = mech.health > mech.maxhealth / 1.5 ? "good" : mech.health > mech.maxhealth / 3 ? "average" : "bad";
+      box.append(section("Integrity", labelled(mech.health, mech.maxhealth, healthState, `${Math.round(mech.health)}/${mech.maxhealth}`)));
+      if (mech.cell) {
+        const { charge, maxcharge } = mech.cell;
+        const chargeState = charge >= maxcharge / 1.5 ? "good" : charge >= maxcharge / 3 ? "average" : "bad";
+        box.append(section("Power", labelled(charge, maxcharge, chargeState, `${Math.round(charge)}/${Math.round(maxcharge)}`)));
+      } else box.append(section("Power", h("span", { class: "bad" }, "Cell Missing")));
+    } else box.append(section("", "Mech Not Found"));
+  } else box.append(section("", "Recharging Port Not Found"), h("button", { onclick: () => c.act("reconnect") }, "Reconnect"));
+  c.body.append(box);
 });
 
 // Cargo bounty console

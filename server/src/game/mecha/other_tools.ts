@@ -1,398 +1,556 @@
-// Exosuit utility equipment (mecha/equipment/tools/other_tools.dm): the teleporter, the wormhole generator, the
-// gravitational catapult (sling one thing, or push everything back), the passive armour boosters, the repair droid,
-// the tesla energy relay that charges the cell from the area's power, and the plasma and uranium generators
-import { escapeHtml } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
+// Exosuit utility equipment (other_tools.dm): the teleporter, the wormhole generator, the gravitational catapult, the
+// armor booster modules, the repair droid, the tesla energy relay and the generators.
+import { type Overlay } from "@vmstation/shared";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { Movable, MOVE_FORCE_EXTREMELY_STRONG } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
+import { POWER_EQUIP, POWER_ENVIRON, POWER_LIGHT, type PowerChannel, type Area } from "../../engine/area";
+import { Mob as MobClass } from "../../engine/mob";
+import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
-import { dirTo, turnAround } from "@vmstation/shared";
-import type { Overlay } from "@vmstation/shared";
+import { globalProc } from "../../engine/datum";
 import { SSobj } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
+import { log, LogCategory } from "../../log";
+import { keyName, areaCoord } from "../investigate";
+import { messageAdmins } from "../announce";
+import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
+import { isCentcomLevel } from "../levels";
 import { radiationPulse } from "../radiation";
 import { createPortalPair } from "../effects/portals";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
-import { Obj } from "../../engine/obj";
-import { messageAdmins } from "../announce";
-import { log, LogCategory } from "../../log";
-import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
-import { Mecha, MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH } from "./mecha";
+import { newStack, type Stack } from "../items/items";
+import type { Living } from "../mobs/living";
+import { href, sendByjax } from "../browse";
 import { pick, prob, rand } from "../util";
+import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
+import { MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TANK_BREACH, MECHA_INT_TEMP_CONTROL, type Mecha } from "./mecha";
 
-const e = escapeHtml;
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
-const onCentcom = (a: Atom) => world.levelsWithTrait("centcom").some((l) => l.z === a.z);
+/** MINERAL_MATERIAL_AMOUNT: a sheet's perunit */
+const SHEET_PERUNIT = 2000;
 
+const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
+
+// ---- teleporter ----
+
+/** /obj/item/mecha_parts/mecha_equipment/teleporter */
 export class MechTeleporter extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/teleporter";
-  override async action(target: Atom) {
-    const c = this.chassis;
-    if (!c || !this.actionChecks(target) || onCentcom(c)) return false;
-    const t = target.getTurf();
-    if (!t) return false;
-    doTeleport(c, t, { precision: 4, channel: TELEPORT_CHANNEL_BLUESPACE });
-    return true;
+  override range = MECHA_RANGED;
+
+  override action(target: Atom): unknown {
+    if (!this.actionChecks(target) || isCentcomLevel(this.loc!.z)) return undefined;
+    const T = target.getTurf();
+    if (T) {
+      doTeleport(this.chassis!, T, { precision: 4, channel: TELEPORT_CHANNEL_BLUESPACE });
+      return 1;
+    }
+    return undefined;
   }
 }
 
+// ---- wormhole generator ----
+
+/** /obj/item/mecha_parts/mecha_equipment/wormhole_generator */
 export class WormholeGenerator extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/wormhole_generator";
-  override async action(target: Atom) {
-    const c = this.chassis;
-    if (!c || !this.actionChecks(target) || onCentcom(c)) return false;
-    const here = this.getTurf()!;
-    // A random area within a hundred tiles, and a clear spot in it on this level
-    const theareas = new Set([...world.turfsInRange(c.getTurf()!, 100)].map((t) => t.area));
-    if (!theareas.size) return false;
-    const thearea = pick([...theareas]);
-    const L = [...world.areas.values()].filter((A) => A.type === thearea.type).flatMap((A) => A.turfs).filter((T) => !T.density && T.z === here.z && !T.contents.some((O) => O instanceof Obj && O.density));
-    if (!L.length) return false;
-    const created = createPortalPair(here, pick(L), null, 300, 1, "/obj/effect/portal/anom");
+  override range = MECHA_RANGED;
+
+  override action(target: Atom): unknown {
+    if (!this.actionChecks(target) || isCentcomLevel(this.loc!.z)) return undefined;
+    const c = this.chassis!;
+    // get_areas_in_range(100, chassis)
+    const theareas: Area[] = [];
+    for (const T of world.turfsInRange(c.getTurf()!, 100)) if (!theareas.includes(T.area)) theareas.push(T.area);
+    if (!theareas.length) return undefined;
+    const thearea = pick(theareas);
+    const L: Turf[] = [];
+    const pos = this.getTurf()!;
+    // get_area_turfs(thearea.type)
+    for (const A of world.areas.values()) {
+      if (A.type !== thearea.type) continue;
+      for (const T of A.turfs) {
+        if (!T.density && pos.z === T.z) {
+          let clear = 1;
+          for (const O of T.contents) {
+            if (O instanceof Obj && O.density) {
+              clear = 0;
+              break;
+            }
+          }
+          if (clear) L.push(T);
+        }
+      }
+    }
+    if (!L.length) return undefined;
+    const targetTurf = pick(L);
+    if (!targetTurf) return undefined;
+    const created = createPortalPair(this.getTurf(), targetTurf, null, 300, 1, "/obj/effect/portal/anom");
     const T = target.getTurf();
-    if (T) messageAdmins(`${c.occupant?.ckey ?? "nobody"} used a Wormhole Generator at ${T.x},${T.y},${T.z}`);
-    if (created) for (const P of created) P.addTimer(() => P.qdel(), rand(150, 300));
-    log(LogCategory.Game, `${c.occupant?.ckey} used a Wormhole Generator at ${here.x},${here.y},${here.z}`);
-    return true;
+    messageAdmins(`${c.occupant ? adminLookupFlw(c.occupant) : "nobody"} used a Wormhole Generator in ${adminVerboseJmp(T)}`);
+    log(LogCategory.Game, `${keyName(c.occupant)} used a Wormhole Generator in ${areaCoord(T)}`);
+    // QDEL_LIST_IN(created, rand(150,300))
+    const delay = rand(150, 300);
+    if (created) globalProc.addTimer(() => created.forEach((P) => P.qdel()), delay);
+    return 1;
   }
 }
 
+// ---- gravitational catapult ----
+
+/** mob_negates_gravity() */
+const negatesGravity = (A: Atom) => A instanceof MobClass && !!(A as Living).mobNegatesGravity?.();
+
+/** /obj/item/mecha_parts/mecha_equipment/gravcatapult */
 export class GravCatapult extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/gravcatapult";
+  override range = MECHA_MELEE | MECHA_RANGED;
   locked: Movable | null = null;
-  /** 1 sling, 2 push */
+  /** 1 - gravsling 2 - gravpush */
   mode = 1;
-  override initialize() {
-    super.initialize();
-    this.range = MECHA_MELEE | MECHA_RANGED;
-  }
-  override equipInfo() {
-    const l = (m: number, t: string) => `<a href='#' data-act='grav_mode' data-p='${e(JSON.stringify({ eq: this.id, mode: m }))}'>${t}</a>`;
-    return `${super.equipInfo()} ${this.mode === 1 ? `(${e(this.locked?.name ?? "Nothing")})` : ""} [${l(1, "S")}|${l(2, "P")}]`;
-  }
-  negatesGravity(a: Atom) {
-    return !!(a as Atom & { hasTrait?(t: string): boolean }).hasTrait?.("magboots") || !!(a as Mob & { slots?: Record<string, Item | null> }).slots?.shoes?.isType("/obj/item/clothing/shoes/magboots");
-  }
-  override async action(target: Atom) {
-    const c = this.chassis;
-    if (!c || !this.actionChecks(target)) return false;
-    if (this.mode === 1) {
-      const m = target as Movable;
-      if (!this.locked) {
-        if (target.isTurf() || m.anchored || this.negatesGravity(target)) return this.occupantMessage(`Unable to lock on ${e(target.name)}`), false;
-        this.locked = m;
-        this.occupantMessage(`Locked on ${e(target.name)}`);
-        c.refreshStats();
-        return false;
-      }
-      if (target !== this.locked) {
-        const l = this.locked;
-        if (world.inView(c, l, 7)) {
-          const to = target.getTurf();
-          if (to) l.throwAt(to, 14, 1.5, c.occupant);
+
+  override action(target: Atom): unknown {
+    if (!this.actionChecks(target)) return undefined;
+    const c = this.chassis!;
+    switch (this.mode) {
+      case 1:
+        if (!this.locked) {
+          if (!(target instanceof Movable) || target.anchored || target.moveResist >= MOVE_FORCE_EXTREMELY_STRONG) {
+            this.occupantMessage(`Unable to lock on ${e(target.name)}`);
+            return undefined;
+          }
+          if (negatesGravity(target)) {
+            this.occupantMessage(`Unable to lock on ${e(target.name)}`);
+            return undefined;
+          }
+          this.locked = target;
+          this.occupantMessage(`Locked on ${e(target.name)}`);
+          sendByjax(c.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
+        } else if (target !== this.locked) {
+          if (world.view(c, 7).includes(this.locked)) {
+            const targ = target.getTurf();
+            const orig = this.locked.getTurf();
+            this.locked.throwAt(target, 14, 1.5);
+            this.locked = null;
+            sendByjax(c.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
+            // locked is already null when it's logged
+            log(LogCategory.Game, `${keyName(c.occupant)} used a Gravitational Catapult to throw  (From ${areaCoord(orig)}) at ${target.name} (${areaCoord(targ)}).`);
+            return true;
+          }
           this.locked = null;
-          c.refreshStats();
-          log(LogCategory.Attack, `${c.occupant?.ckey} used a Gravitational Catapult to throw ${l.name} at ${target.name}`);
-          return true;
+          this.occupantMessage("Lock on  disengaged.");
+          sendByjax(c.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
         }
-        this.occupantMessage(`Lock on ${e(l.name)} disengaged.`);
-        this.locked = null;
-        c.refreshStats();
-      }
-      return false;
-    }
-    // Repulse: everything loose near the target pushed away from it
-    const center = target.getTurf();
-    if (!center) return false;
-    for (const t of world.turfsInRange(center, 3)) for (const a of [...t.contents]) {
-      const m = a as Movable;
-      if (m === target && !target.isTurf()) continue;
-      if (m.anchored || this.negatesGravity(m) || typeof m.step !== "function") continue;
-      void (async () => {
-        const n = 5 - Math.max(Math.abs(m.x - center.x), Math.abs(m.y - center.y));
-        for (let i = 0; i <= n; i++) {
-          m.step(dirTo(center.x, center.y, m.x, m.y) || turnAround(c.dir));
-          await sleep(2);
-        }
-      })();
-    }
-    log(LogCategory.Attack, `${c.occupant?.ckey} used a Gravitational Catapult repulse wave at ${center.x},${center.y},${center.z}`);
-    return true;
-  }
-}
-
-/** Armour boosters: passive, each block on cooldown makes the next hit glance */
-export class ArmorBooster extends MechEquipment {
-  override type = "/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster";
-  deflectCoeff = 1.15;
-  damageCoeff = 0.8;
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type);
-    this.deflectCoeff = Number(v.deflectCoeff ?? 1.15);
-    this.damageCoeff = Number(v.damageCoeff ?? 0.8);
-    this.range = 0;
-  }
-  /** attack_react() / projectile_react() */
-  react() {
-    if (!this.actionChecks(this)) return false;
-    this.startCooldown();
-    return true;
-  }
-}
-
-export class RepairDroid extends MechEquipment {
-  override type = "/obj/item/mecha_parts/mecha_equipment/repair_droid";
-  healthBoost = 1;
-  active = false;
-  override initialize() {
-    super.initialize();
-    this.range = 0;
-  }
-  override attach(m: Mecha) {
-    super.attach(m);
-    m.updateIcon();
-  }
-  override detach(to?: Atom | null) {
-    const c = this.chassis;
-    SSobj.processing.delete(this);
-    this.active = false;
-    super.detach(to);
-    c?.updateIcon();
-  }
-  overlay(): Overlay {
-    return { icon: "icons/mecha/mecha_equipment", state: this.active ? "repair_droid_a" : "repair_droid", layer: 0.2 };
-  }
-  override equipInfo() {
-    if (!this.chassis) return "";
-    return `<span style="color:${this.equipReady ? "#0f0" : "#f00"};">*</span>&nbsp; ${e(this.name)} - <a href='#' data-act='toggle_droid' data-p='${e(JSON.stringify({ eq: this.id }))}'>${this.equipReady ? "A" : "Dea"}ctivate</a>`;
-  }
-  toggle() {
-    if (this.equipReady) {
-      this.active = true;
-      SSobj.processing.add(this);
-      this.setReady(false);
-    } else {
-      this.active = false;
-      SSobj.processing.delete(this);
-      this.setReady(true);
-    }
-    this.chassis?.updateIcon();
-  }
-  process() {
-    const c = this.chassis;
-    if (!c) {
-      this.active = false;
-      this.setReady(true);
-      return "PROCESS_KILL";
-    }
-    let boost = this.healthBoost;
-    let repaired = false;
-    if (c.internalDamage & MECHA_INT_SHORT_CIRCUIT) boost *= -2;
-    else if (c.internalDamage && prob(15)) {
-      for (const f of [MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH]) if (c.internalDamage & f) {
-        c.clearInternalDamage(f);
-        repaired = true;
         break;
-      }
-    }
-    if (boost < 0 || c.objIntegrity < c.maxIntegrity) {
-      c.objIntegrity = Math.min(c.maxIntegrity, c.objIntegrity + Math.min(boost, c.maxIntegrity - c.objIntegrity));
-      repaired = true;
-    }
-    if (repaired && c.usePower(this.energyDrain)) return undefined;
-    this.active = false;
-    this.setReady(true);
-    c.updateIcon();
-    return "PROCESS_KILL";
-  }
-  override destroy() {
-    SSobj.processing.delete(this);
-    const c = this.chassis;
-    super.destroy();
-    c?.updateIcon();
-  }
-}
-// The droid sits on the mech's back
-world.events.on("mechOverlays", (m: Mecha, o: Overlay[]) => {
-  for (const d of m.equipment) if (d instanceof RepairDroid) o.push(d.overlay());
-});
-
-export class TeslaRelay extends MechEquipment {
-  override type = "/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay";
-  coeff = 100;
-  override initialize() {
-    super.initialize();
-    this.range = 0;
-  }
-  override equipInfo() {
-    if (!this.chassis) return "";
-    return `<span style="color:${this.equipReady ? "#0f0" : "#f00"};">*</span>&nbsp; ${e(this.name)} - <a href='#' data-act='toggle_relay' data-p='${e(JSON.stringify({ eq: this.id }))}'>${this.equipReady ? "A" : "Dea"}ctivate</a>`;
-  }
-  powerChannel() {
-    const a = this.chassis?.getTurf()?.area;
-    if (!a) return null;
-    for (const ch of ["equip", "environ", "light"] as const) if (a.powered(ch)) return ch;
-    return null;
-  }
-  /** get_charge(): an active relay in a powered area makes the mech think it has power */
-  relayCharge() {
-    if (this.equipReady) return 0;
-    return this.powerChannel() ? 1000 : 0;
-  }
-  toggle() {
-    if (this.equipReady) {
-      SSobj.processing.add(this);
-      this.setReady(false);
-    } else {
-      SSobj.processing.delete(this);
-      this.setReady(true);
-    }
-  }
-  process() {
-    const c = this.chassis;
-    if (!c || c.internalDamage & MECHA_INT_SHORT_CIRCUIT) {
-      this.setReady(true);
-      return "PROCESS_KILL";
-    }
-    if (!c.cell) {
-      this.setReady(true);
-      this.occupantMessage("No powercell detected.");
-      return "PROCESS_KILL";
-    }
-    if (c.cell.charge < c.cell.maxcharge) {
-      const ch = this.powerChannel();
-      if (ch) {
-        const delta = Math.min(20, c.cell.maxcharge - c.cell.charge);
-        c.givePower(delta);
-        c.getTurf()?.area.usePower(delta * this.coeff, ch);
+      case 2: {
+        const atoms: Atom[] = target.isTurf() ? [...world.inRange(target, 3)] : [...world.inRange(target, 3)].filter((A) => A !== target && A !== target.getTurf());
+        for (const A of atoms) {
+          if (!(A instanceof Movable)) continue;
+          if (A.anchored || A.moveResist >= MOVE_FORCE_EXTREMELY_STRONG) continue;
+          if (negatesGravity(A)) continue;
+          void this.doScatter(A, target);
+        }
+        const T = target.getTurf();
+        log(LogCategory.Game, `${keyName(c.occupant)} used a Gravitational Catapult repulse wave on ${areaCoord(T)}`);
+        return true;
       }
     }
     return undefined;
   }
-  override detach(to?: Atom | null) {
-    SSobj.processing.delete(this);
-    super.detach(to);
+
+  /** do_scatter() */
+  async doScatter(A: Movable, target: Atom) {
+    const iter = 5 - Math.max(Math.abs(A.x - target.x), Math.abs(A.y - target.y));
+    for (let i = 0; i <= iter; i++) {
+      A.stepAway(target);
+      await sleep(2);
+    }
+  }
+
+  override getEquipInfo(): string | null {
+    return `${super.getEquipInfo()} ${this.mode === 1 ? `(${this.locked ? e(this.locked.name) : "Nothing"})` : ""} [<a ${href(this, { mode: 1 })}>S</a>|<a ${href(this, { mode: 2 })}>P</a>]`;
+  }
+
+  override topic(usr: Mob, hrefList: Record<string, string>): void | Promise<void> {
+    super.topic(usr, hrefList);
+    if (hrefList.mode) {
+      this.mode = Number(hrefList.mode);
+      sendByjax(this.chassis?.occupant ?? null, "exosuit.browser", String(this.id), this.getEquipInfo());
+    }
+    return undefined;
   }
 }
 
+// ---- armor booster modules ----
+
+/** /obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster: what is that noise? A BAWWW from TK mutants. */
+export class AntiCCWArmorBooster extends MechEquipment {
+  override type = "/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster";
+  override range = 0;
+  deflectCoeff = 1.15;
+  damageCoeff = 0.8;
+
+  /** attack_react() */
+  attackReact(): boolean {
+    if (this.actionChecks(this)) {
+      this.startCooldown();
+      return true;
+    }
+    return false;
+  }
+}
+
+/** /obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster */
+export class AntiProjArmorBooster extends MechEquipment {
+  override type = "/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster";
+  override range = 0;
+  deflectCoeff = 1.15;
+  damageCoeff = 0.8;
+
+  /** projectile_react() */
+  projectileReact(): boolean {
+    if (this.actionChecks(this)) {
+      this.startCooldown();
+      return true;
+    }
+    return false;
+  }
+}
+
+// ---- repair droid ----
+
+/** /obj/item/mecha_parts/mecha_equipment/repair_droid */
+export class RepairDroid extends MechEquipment {
+  override type = "/obj/item/mecha_parts/mecha_equipment/repair_droid";
+  override range = 0;
+  healthBoost = 1;
+  droidOverlay: Overlay | null = null;
+  repairableDamage = [MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH];
+
+  override destroy() {
+    SSobj.processing.delete(this);
+    if (this.chassis && this.droidOverlay) this.chassis.cutOverlay(this.droidOverlay);
+    super.destroy();
+  }
+
+  override attach(M: Mecha) {
+    super.attach(M);
+    this.droidOverlay = { icon: this.icon, state: "repair_droid" };
+    M.addOverlay(this.droidOverlay);
+  }
+
+  override detach(moveto: Atom | null = null) {
+    if (this.droidOverlay) this.chassis!.cutOverlay(this.droidOverlay);
+    SSobj.processing.delete(this);
+    super.detach(moveto);
+  }
+
+  override getEquipInfo(): string | null {
+    if (!this.chassis) return null;
+    return `<span style="color:${this.equipReady ? "#0f0" : "#f00"};">*</span>&nbsp; ${e(this.name)} - <a ${href(this, { toggle_repairs: 1 })}>${this.equipReady ? "A" : "Dea"}ctivate</a>`;
+  }
+
+  override topic(usr: Mob, hrefList: Record<string, string>): void | Promise<void> {
+    super.topic(usr, hrefList);
+    const c = this.chassis;
+    if (hrefList.toggle_repairs && c) {
+      if (this.droidOverlay) c.cutOverlay(this.droidOverlay);
+      if (this.equipReady) {
+        SSobj.processing.add(this);
+        this.droidOverlay = { icon: this.icon, state: "repair_droid_a" };
+        this.logMessage("Activated.");
+        this.setReadyState(0);
+      } else {
+        SSobj.processing.delete(this);
+        this.droidOverlay = { icon: this.icon, state: "repair_droid" };
+        this.logMessage("Deactivated.");
+        this.setReadyState(1);
+      }
+      c.addOverlay(this.droidOverlay);
+      sendByjax(c.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
+    }
+    return undefined;
+  }
+
+  process(): unknown {
+    const c = this.chassis;
+    if (!c) {
+      this.setReadyState(1);
+      return PROCESS_KILL;
+    }
+    let hBoost = this.healthBoost;
+    let repaired = 0;
+    if (c.internalDamage & MECHA_INT_SHORT_CIRCUIT) hBoost *= -2;
+    else if (c.internalDamage && prob(15)) {
+      for (const intDamFlag of this.repairableDamage) {
+        if (c.internalDamage & intDamFlag) {
+          c.clearInternalDamage(intDamFlag);
+          repaired = 1;
+          break;
+        }
+      }
+    }
+    if (hBoost < 0 || c.objIntegrity < c.maxIntegrity) {
+      c.objIntegrity += Math.min(hBoost, c.maxIntegrity - c.objIntegrity);
+      repaired = 1;
+    }
+    if (repaired) {
+      if (!c.usePower(this.energyDrain)) {
+        this.setReadyState(1);
+        return PROCESS_KILL;
+      }
+    } else {
+      // no repair needed, we turn off
+      this.setReadyState(1);
+      if (this.droidOverlay) c.cutOverlay(this.droidOverlay);
+      this.droidOverlay = { icon: this.icon, state: "repair_droid" };
+      c.addOverlay(this.droidOverlay);
+      return PROCESS_KILL;
+    }
+    return undefined;
+  }
+}
+
+// ---- tesla energy relay ----
+
+/** /obj/item/mecha_parts/mecha_equipment/tesla_energy_relay */
+export class TeslaEnergyRelay extends MechEquipment {
+  override type = "/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay";
+  override range = 0;
+  coeff = 100;
+  useChannels: PowerChannel[] = [POWER_EQUIP, POWER_ENVIRON, POWER_LIGHT];
+
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+
+  override detach(moveto: Atom | null = null) {
+    SSobj.processing.delete(this);
+    super.detach(moveto);
+  }
+
+  /** get_charge(): making magic */
+  getCharge(): number | undefined {
+    // disabled
+    if (this.equipReady) return undefined;
+    const A = this.chassis?.getTurf()?.area ?? null;
+    const powChan = this.getPowerChannel(A);
+    if (powChan) return 1000;
+    return undefined;
+  }
+
+  /** GET_MUTATION_POWER_channel() */
+  getPowerChannel(A: Area | null): PowerChannel | null {
+    let powChan: PowerChannel | null = null;
+    if (A) {
+      for (const c of this.useChannels) {
+        if (A.powered(c)) {
+          powChan = c;
+          break;
+        }
+      }
+    }
+    return powChan;
+  }
+
+  override topic(usr: Mob, hrefList: Record<string, string>): void | Promise<void> {
+    super.topic(usr, hrefList);
+    if (hrefList.toggle_relay) {
+      // inactive
+      if (this.equipReady) {
+        SSobj.processing.add(this);
+        this.setReadyState(0);
+        this.logMessage("Activated.");
+      } else {
+        SSobj.processing.delete(this);
+        this.setReadyState(1);
+        this.logMessage("Deactivated.");
+      }
+    }
+    return undefined;
+  }
+
+  override getEquipInfo(): string | null {
+    if (!this.chassis) return null;
+    return `<span style="color:${this.equipReady ? "#0f0" : "#f00"};">*</span>&nbsp; ${e(this.name)} - <a ${href(this, { toggle_relay: 1 })}>${this.equipReady ? "A" : "Dea"}ctivate</a>`;
+  }
+
+  process(): unknown {
+    const c = this.chassis;
+    if (!c || c.internalDamage & MECHA_INT_SHORT_CIRCUIT) {
+      this.setReadyState(1);
+      return PROCESS_KILL;
+    }
+    const curCharge = c.getCharge();
+    if (curCharge === null || !c.cell) {
+      this.setReadyState(1);
+      this.occupantMessage("No powercell detected.");
+      return PROCESS_KILL;
+    }
+    if (curCharge < c.cell.maxcharge) {
+      const A = c.getTurf()?.area ?? null;
+      if (A) {
+        let powChan: PowerChannel | null = null;
+        for (const ch of [POWER_EQUIP, POWER_ENVIRON, POWER_LIGHT] as PowerChannel[]) {
+          if (A.powered(ch)) {
+            powChan = ch;
+            break;
+          }
+        }
+        if (powChan) {
+          const delta = Math.min(20, c.cell.maxcharge - curCharge);
+          c.givePower(delta);
+          A.usePower(delta * this.coeff, powChan);
+        }
+      }
+    }
+    return undefined;
+  }
+}
+
+// ---- generators ----
+
+/** /obj/item/mecha_parts/mecha_equipment/generator */
 export class MechGenerator extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/generator";
-  fuelType = "/obj/item/stack/sheet/mineral/plasma";
-  /** Sheets of fuel loaded */
-  fuel = 0;
+  override range = MECHA_MELEE;
+  coeff = 100;
+  fuel!: Stack;
   maxFuel = 150000;
   fuelPerCycleIdle = 25;
   fuelPerCycleActive = 200;
   powerPerCycle = 20;
-  radPerCycle = 0;
-  /** perunit: material units per sheet */
-  perunit = 2000;
+
   override initialize() {
     super.initialize();
-    const v = resolvedVars(this.type);
-    const nuclear = this.isType("/obj/item/mecha_parts/mecha_equipment/generator/nuclear");
-    this.fuelType = nuclear ? "/obj/item/stack/sheet/mineral/uranium" : "/obj/item/stack/sheet/mineral/plasma";
-    this.maxFuel = Number(v.maxFuel ?? (nuclear ? 50000 : 150000));
-    this.fuelPerCycleIdle = Number(v.fuelPerCycleIdle ?? (nuclear ? 10 : 25));
-    this.fuelPerCycleActive = Number(v.fuelPerCycleActive ?? (nuclear ? 30 : 200));
-    this.powerPerCycle = Number(v.powerPerCycle ?? (nuclear ? 50 : 20));
-    this.radPerCycle = nuclear ? Number(v.radPerCycle ?? 30) : 0;
-    this.range = MECHA_MELEE;
+    this.generatorInit();
   }
-  fuelName() {
-    return this.fuelType.endsWith("uranium") ? "uranium" : "plasma";
+
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
   }
-  override equipInfo() {
-    return `${super.equipInfo()} [${this.fuelName()}: ${Math.round(this.fuel * this.perunit * 10) / 10} cm<sup>3</sup>] - <a href='#' data-act='toggle_gen' data-p='${e(JSON.stringify({ eq: this.id }))}'>${this.equipReady ? "A" : "Dea"}ctivate</a>`;
+
+  /** generator_init() */
+  generatorInit() {
+    this.fuel = newStack("/obj/item/stack/sheet/mineral/plasma", this, 0);
   }
-  /** load_fuel() */
-  loadFuel(p: Item) {
-    const stack = p as Item & { amount?: number; use?(n: number): boolean };
-    if (p.type !== this.fuelType || !stack.amount) {
-      this.occupantMessage(`<span class='warning'>${this.fuelName()} traces in target minimal! ${e(p.name)} cannot be used as fuel.</span>`);
-      return 0;
-    }
-    const room = Math.max(this.maxFuel - this.fuel * this.perunit, 0);
-    if (!room) return this.occupantMessage("Unit is full."), 0;
-    const units = Math.min(Math.max(Math.round(room / this.perunit), 1), stack.amount);
-    this.fuel += units;
-    stack.use?.(units);
-    this.occupantMessage(`${units} unit${units === 1 ? "" : "s"} of ${this.fuelName()} successfully loaded.`);
-    this.chassis?.refreshStats();
-    return units;
+
+  override detach(moveto: Atom | null = null) {
+    SSobj.processing.delete(this);
+    super.detach(moveto);
   }
-  override async action(target: Atom) {
-    if (this.chassis && target.isType("/obj/item/stack/sheet")) this.loadFuel(target as Item);
-    return false;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/stack/sheet")) {
-      this.loadFuel(item);
-      return true;
+
+  override topic(usr: Mob, hrefList: Record<string, string>): void | Promise<void> {
+    super.topic(usr, hrefList);
+    if (hrefList.toggle) {
+      // inactive
+      if (this.equipReady) {
+        this.setReadyState(0);
+        SSobj.processing.add(this);
+        this.logMessage("Activated.");
+      } else {
+        this.setReadyState(1);
+        SSobj.processing.delete(this);
+        this.logMessage("Deactivated.");
+      }
     }
-    return super.attackBy(item, user);
-  }
-  toggle() {
-    if (this.equipReady) {
-      this.setReady(false);
-      SSobj.processing.add(this);
-    } else {
-      this.setReady(true);
-      SSobj.processing.delete(this);
-    }
-  }
-  process() {
-    const c = this.chassis;
-    if (!c) {
-      this.setReady(true);
-      return "PROCESS_KILL";
-    }
-    if (this.fuel <= 0) {
-      this.setReady(true);
-      return "PROCESS_KILL";
-    }
-    if (!c.cell) {
-      this.setReady(true);
-      this.occupantMessage("No powercell detected.");
-      return "PROCESS_KILL";
-    }
-    let use = this.fuelPerCycleIdle;
-    if (c.cell.charge < c.cell.maxcharge) {
-      use = this.fuelPerCycleActive;
-      c.givePower(this.powerPerCycle);
-    }
-    this.fuel -= Math.min(use / this.perunit, this.fuel);
-    if (this.radPerCycle) {
-      const t = c.getTurf();
-      if (t) radiationPulse(t, this.radPerCycle);
-    }
-    c.refreshStats();
     return undefined;
   }
-  override detach(to?: Atom | null) {
-    SSobj.processing.delete(this);
-    super.detach(to);
+
+  override getEquipInfo(): string | null {
+    const output = super.getEquipInfo();
+    if (output) return `${output} [${e(this.fuel.name)}: ${Math.round(this.fuel.amount * SHEET_PERUNIT * 10) / 10} cm<sup>3</sup>] - <a ${href(this, { toggle: 1 })}>${this.equipReady ? "A" : "Dea"}ctivate</a>`;
+    return null;
+  }
+
+  override action(target: Atom): unknown {
+    const c = this.chassis;
+    if (c) {
+      const result = this.loadFuel(target as Stack);
+      if (result) sendByjax(c.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
+    }
+    return undefined;
+  }
+
+  /** load_fuel() */
+  loadFuel(P: Stack): number | undefined {
+    if (P.type === this.fuel.type && P.amount > 0) {
+      const toLoad = Math.max(this.maxFuel - this.fuel.amount * SHEET_PERUNIT, 0);
+      if (toLoad) {
+        const units = Math.min(Math.max(Math.round(toLoad / SHEET_PERUNIT), 1), P.amount);
+        this.fuel.amount += units;
+        P.use(units);
+        this.occupantMessage(`${units} unit${units === 1 ? "" : "s"} of ${e(this.fuel.name)} successfully loaded.`);
+        return units;
+      }
+      this.occupantMessage("Unit is full.");
+      return 0;
+    }
+    this.occupantMessage(`<span class='warning'>${e(this.fuel.name)} traces in target minimal! ${e(P.name)} cannot be used as fuel.</span>`);
+    return undefined;
+  }
+
+  override async attackBy(weapon: Item, _user: Mob): Promise<boolean> {
+    this.loadFuel(weapon as Stack);
+    return true;
+  }
+
+  process(): unknown {
+    const c = this.chassis;
+    if (!c) {
+      this.setReadyState(1);
+      return PROCESS_KILL;
+    }
+    if (this.fuel.amount <= 0) {
+      this.logMessage("Deactivated - no fuel.");
+      this.setReadyState(1);
+      return PROCESS_KILL;
+    }
+    const curCharge = c.getCharge();
+    if (curCharge === null) {
+      this.setReadyState(1);
+      this.occupantMessage("No powercell detected.");
+      this.logMessage("Deactivated.");
+      return PROCESS_KILL;
+    }
+    let useFuel = this.fuelPerCycleIdle;
+    if (curCharge < c.cell!.maxcharge) {
+      useFuel = this.fuelPerCycleActive;
+      c.givePower(this.powerPerCycle);
+    }
+    this.fuel.amount -= Math.min(useFuel / SHEET_PERUNIT, this.fuel.amount);
+    this.updateEquipInfo();
+    return 1;
   }
 }
 
-world.events.on("mechStatsAction", (m: Mecha, action: string, params: Record<string, unknown>) => {
-  const eq = m.equipment.find((x) => x.id === Number(params.eq));
-  if (action === "grav_mode" && eq instanceof GravCatapult) {
-    eq.mode = Number(params.mode) === 2 ? 2 : 1;
-    m.refreshStats();
-  } else if (action === "toggle_droid" && eq instanceof RepairDroid) eq.toggle();
-  else if (action === "toggle_relay" && eq instanceof TeslaRelay) eq.toggle();
-  else if (action === "toggle_gen" && eq instanceof MechGenerator) eq.toggle();
-});
+/** /obj/item/mecha_parts/mecha_equipment/generator/nuclear */
+export class NuclearGenerator extends MechGenerator {
+  override type = "/obj/item/mecha_parts/mecha_equipment/generator/nuclear";
+  radPerCycle = 30;
+
+  override generatorInit() {
+    this.fuel = newStack("/obj/item/stack/sheet/mineral/uranium", this, 0);
+  }
+
+  override process(): unknown {
+    const r = super.process();
+    if (r === 1) radiationPulse(this.getTurf()!, this.radPerCycle);
+    return r;
+  }
+}
 
 registerType("/obj/item/mecha_parts/mecha_equipment/teleporter", MechTeleporter);
 registerType("/obj/item/mecha_parts/mecha_equipment/wormhole_generator", WormholeGenerator);
 registerType("/obj/item/mecha_parts/mecha_equipment/gravcatapult", GravCatapult);
-registerType("/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster", ArmorBooster);
-registerType("/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster", ArmorBooster);
+registerType("/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster", AntiCCWArmorBooster);
+registerType("/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster", AntiProjArmorBooster);
 registerType("/obj/item/mecha_parts/mecha_equipment/repair_droid", RepairDroid);
-registerType("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay", TeslaRelay);
+registerType("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay", TeslaEnergyRelay);
 registerType("/obj/item/mecha_parts/mecha_equipment/generator", MechGenerator);
+registerType("/obj/item/mecha_parts/mecha_equipment/generator/nuclear", NuclearGenerator);

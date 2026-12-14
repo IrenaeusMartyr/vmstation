@@ -57,7 +57,7 @@ export class MechaPilot extends HostileAnimal {
     this.wantedObjects = [];
     this.searchObjects = 0;
     // An AI mech is an evil thing, so it isn't hidden in the dark
-    if (this.mecha) this.mecha.useAction(this, "lights");
+    if (this.mecha && this.mecha.lightsAction) this.mecha.lightsAction.activate();
     return true;
   }
 
@@ -105,7 +105,7 @@ export class MechaPilot extends HostileAnimal {
   mechaFaceTarget(A: Atom) {
     if (!this.mecha) return;
     const d = dirTo(this.mecha.x, this.mecha.y, A.x, A.y);
-    if (d && this.mecha.dir !== d) this.mecha.mechTurn(d);
+    if (d && this.mecha.dir !== d) this.mecha.mechturn(d);
   }
 
   /** mecha_reload() */
@@ -187,22 +187,22 @@ export class MechaPilot extends HostileAnimal {
       return undefined;
     }
     // Smoke if there are too many targets
-    if (threatCount >= this.threatUseMechaSmoke && prob(this.smokeChance) && M.extraActions.includes("smoke") && M.smoke) M.useAction(this, "smoke");
+    if (threatCount >= this.threatUseMechaSmoke && prob(this.smokeChance)) if (M.smokeAction && M.smokeAction.owner && M.smoke) M.smokeAction.activate();
     // Heavy damage: defence power, or retreat
     if (M.objIntegrity < M.maxIntegrity * 0.25) {
       if (prob(this.defenseModeChance)) {
-        if (M.extraActions.includes("defense") && !M.defenseMode) {
-          M.legOverloadMode = false;
-          this.toggleDefense(M, true);
-          // Ten seconds of defence, then off
-          M.addTimer(() => this.toggleDefense(M, false), 100);
+        if (M.defenseAction && M.defenseAction.owner && !M.defenseMode) {
+          M.legOverloadMode = 0;
+          M.defenseAction.activate(true);
+          // 10 seconds of defense, then toggle off
+          M.addTimer(() => M.defenseAction.activate(false), 100);
         }
       } else if (prob(this.retreatChance)) {
         // A speed boost if possible
-        if (M.extraActions.includes("overload") && !M.legOverloadMode) {
-          M.setLegOverload(true);
-          // Ten seconds of speed, then off
-          M.addTimer(() => M.setLegOverload(false), 100);
+        if (M.overloadAction && M.overloadAction.owner && !M.legOverloadMode) {
+          M.overloadAction.activate(1);
+          // 10 seconds of speeeeed, then toggle off
+          M.addTimer(() => M.overloadAction.activate(0), 100);
         }
         this.retreatDistance = 50;
         this.addTimer(() => (this.retreatDistance = 0), 100);
@@ -234,12 +234,6 @@ export class MechaPilot extends HostileAnimal {
   override goto(target: Atom, delay: number, minimumDistance: number) {
     if (this.mecha) this.mecha.walkTo(target, minimumDistance, this.mecha.stepIn);
     else super.goto(target, delay, minimumDistance);
-  }
-
-  /** mech_defense_mode/Activate(forced_state) */
-  private toggleDefense(M: Mecha, forced: boolean) {
-    const durand = M as Mecha & { toggleDefense?(forced: boolean): Promise<void> };
-    void durand.toggleDefense?.(forced);
   }
 
   /** Move(): inside the mech, the mech moves */

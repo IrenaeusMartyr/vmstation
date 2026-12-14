@@ -600,6 +600,17 @@ class Chat {
     e.preventDefault();
     a.classList.add("visited");
     const action = a.dataset.action;
+    // A '?src=' link in a message: the thing's Topic()
+    if (!action && a.dataset.act === "topic") {
+      let params: Record<string, unknown> = {};
+      try {
+        params = JSON.parse(a.dataset.p ?? "{}");
+      } catch {
+        params = {};
+      }
+      net.ui("byond", "topic", params);
+      return;
+    }
     if (!action) {
       const href = a.getAttribute("href");
       // client/Topic() openLink: src << link(href)

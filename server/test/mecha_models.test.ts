@@ -16,7 +16,7 @@ test("mech models", async () => {
   h.doAfter = async () => true;
   h.doMob = async () => true;
   h.toChat = () => {};
-  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, setMousePointer: () => {}, closeWindow: () => {}, send: () => {} };
 
   // Ripley: goliath plates
   const rip = world.spawn<any>("/obj/mecha/working/ripley", at(5, 5));
@@ -24,17 +24,18 @@ test("mech models", async () => {
   hide.amount = 3;
   h.putInHands(hide);
   const melee = rip.armor?.melee ?? 0;
-  rip.attackBy(hide, h);
-  assert.equal(rip.hides, 1);
+  hide.meleeAttackChain(h, rip);
+  assert.equal(rip.hidePlates, 1);
   assert.equal(rip.armor.melee, melee + 10, "armoured");
-  assert.ok(rip.overlays.some((o: any) => o.state === "ripley-g-open"), "plates show");
+  assert.ok(rip.addedOverlays.some((o: any) => o.state === "ripley-g-open"), "plates show");
 
   // Gygax: leg overload
   const gyg = world.spawn<any>("/obj/mecha/combat/gygax", at(10, 10));
   h.forceMove(at(10, 9));
   await gyg.mouseDrop(h, h);
-  assert.ok(h.actions.some((a: any) => a.id === "mech_overload"), "overload button");
-  h.useAction("mech_overload");
+  const button = (name: string) => h.actions.find((a: any) => a.name === name);
+  assert.ok(button("Toggle leg actuators overload"), "overload button");
+  button("Toggle leg actuators overload").use(h);
   assert.ok(gyg.legOverloadMode && gyg.bumpsmash, "overloaded");
   gyg.goOut();
 
@@ -43,15 +44,17 @@ test("mech models", async () => {
   h.forceMove(at(15, 14));
   await dur.mouseDrop(h, h);
   dur.dir = 1;
-  await dur.toggleDefense();
-  await new Promise((r) => setTimeout(r, 400));
+  button("Toggle an energy shield that blocks all attacks from the faced direction at a heavy power cost.").use(h);
+  await new Promise((r) => setTimeout(r, 1200));
   assert.ok(dur.defenseMode, "grid up");
-  dur.deflectChance = 0;
+  // prehit() checks from the Durand's own tile, so every projectile meets the shield while it's up
+  assert.equal(dur.projectilePrehit(), dur.shield, "shots meet the shield");
+  // ...but a melee attacker behind it isn't covered
   const hp = dur.objIntegrity;
-  dur.mechTakeDamage(30, "brute", "bullet", false, 1); // from the north, in front
-  assert.equal(dur.objIntegrity, hp, "front hit absorbed");
-  dur.mechTakeDamage(30, "brute", "bullet", false, 2); // from behind
-  assert.ok(dur.objIntegrity < hp, "back hit lands");
+  const behind = world.spawn<any>("/mob/living/carbon/human", at(15, 14));
+  dur.deflectChance = 0;
+  dur.attackGeneric(behind, 20, "brute", "melee", false);
+  assert.ok(dur.objIntegrity < hp, "a blow from behind lands");
   dur.goOut();
 
   // Phazon: phasing through a wall
@@ -59,10 +62,10 @@ test("mech models", async () => {
   world.changeTurf(at(20, 6), "/turf/closed/wall");
   h.forceMove(at(20, 4));
   await ph.mouseDrop(h, h);
-  h.useAction("mech_phasing");
+  button("Toggle Phasing").use(h);
   assert.ok(ph.phasing);
   ph.dir = 1;
-  ph.canMoveAt = 0;
+  ph.canMove = -1;
   h.relayMove(1);
   assert.equal(ph.y, 6, "phased into the wall tile");
   ph.goOut();

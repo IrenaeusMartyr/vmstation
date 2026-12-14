@@ -48,7 +48,7 @@ test("mecha pilot", async () => {
 
   // Moving moves the mech
   M.dir = 4;
-  M.canMoveAt = 0;
+  M.canMove = -1;
   assert.ok(p.step(4));
   assert.equal(M.getTurf(), east);
   assert.equal(p.getTurf(), east);

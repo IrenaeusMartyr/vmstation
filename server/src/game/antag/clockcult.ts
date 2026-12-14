@@ -1117,6 +1117,7 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
     return true;
   }
   if (a.isType("/obj/machinery/door/airlock") && !a.isType("/obj/machinery/door/airlock/clockwork")) return false;
+  if (a.isType("/obj/mecha")) return (a as Mecha).ratvarAct(clockState.ratvarAwakens > 0 || clockState.gatewayActivated, isServant, (L) => void ratvarAct(L)), false;
   world.events.emit("ratvarActObj", a);
   return false;
 }

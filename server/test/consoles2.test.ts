@@ -9,7 +9,8 @@ test("bounties, operating computer, mech bay", async () => {
   const { world } = await import("../src/engine/world");
   const B = await import("../src/game/cargo/bounties");
   const { departmentBudgets } = await import("../src/game/economy");
-  const { OperatingComputer, MechBayPort } = await import("../src/game/machinery/medtech");
+  const { OperatingComputer } = await import("../src/game/machinery/medtech");
+  const { MechBayPort } = await import("../src/game/mecha/mech_bay");
   await bootGame();
   B.setupBounties();
   assert.ok(B.bounties.length >= 10, "bounties rolled");

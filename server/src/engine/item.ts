@@ -421,8 +421,7 @@ export class Item extends Obj {
     world.events.emit("itemAttackObj", this, O, user);
     user.doAttackAnimation(O);
     user.changeNextMove(CLICK_CD_MELEE);
-    O.visibleMessage(`<span class='danger'>${user.name} has hit ${O.name} with ${this.name}!</span>`);
-    O.takeDamage(this.force, this.damtype === "fire" ? "burn" : "brute", "melee");
+    O.attackedBy(this, user);
     return true;
   }
   /** attack(): hitting a mob with us. COMSIG_ITEM_ATTACK, then nothing for NOBLUDGEON, the pacifist's refusal, the tap

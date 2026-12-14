@@ -10,10 +10,8 @@ import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
 import { Stack } from "../items/items";
-import { Cell } from "../combat/weapons";
 import type { Mecha } from "./mecha";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -179,29 +177,14 @@ export class MechChassis extends Item {
     this.updateIcon();
   }
 
-  /** spawn_result(): the finished mech takes the cell and stock parts out of the frame */
+  /** spawn_result(): the finished mech, its default cell replaced, takes the frame's contents through CheckParts() */
   private spawnResult(p: Path) {
-    const t = this.getTurf();
-    if (!t) return;
-    const mech = world.spawn<Mecha>(p.result, t);
+    // Remove default mech power cell, as we replace it with a new one.
+    const mech = world.spawn<Mecha>(p.result, this.dropLocation());
     mech.cell?.qdel();
     mech.cell = null;
-    const cell = this.contents.find((c) => c instanceof Cell) as Cell | undefined;
-    if (cell) {
-      cell.forceMove(mech);
-      mech.cell = cell;
-    }
-    const scanner = this.contents.find((c) => c.isType("/obj/item/stock_parts/scanning_module"));
-    if (scanner) {
-      mech.normalStepEnergyDrain = 20 - 5 * Number(resolvedVars(scanner.type).rating ?? 1);
-      mech.stepEnergyDrain = mech.normalStepEnergyDrain;
-      scanner.qdel();
-    }
-    const cap = this.contents.find((c) => c.isType("/obj/item/stock_parts/capacitor"));
-    if (cap) {
-      mech.armor = { ...(mech.armor ?? {}), energy: (mech.armor?.energy ?? 0) + 5 * Number(resolvedVars(cap.type).rating ?? 1) };
-      cap.qdel();
-    }
+    mech.checkParts([...this.contents]);
+
     SSblackbox.recordFeedback(FeedbackType.Tally, "mechas_created", 1, mech.name);
     this.qdel();
   }

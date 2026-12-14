@@ -32,7 +32,7 @@ test("mech wreckage", async () => {
 
   // Crowbar pries the cell out
   const crowbar = give("/obj/item/crowbar");
-  while (wreck.crowbarSalvage.length) wreck.attackBy(crowbar, h);
+  while (wreck.crowbarSalvage.length) await wreck.attackBy(crowbar, h);
   assert.equal(cell.loc, at(5, 5), "cell pried out to the user");
 
   // Welder: five cuts at most
@@ -51,13 +51,13 @@ test("mech wreckage", async () => {
   ai.forceMove(m2);
   m2.objDestruction("brute");
   const w2 = at(10, 11).contents.find((c: any) => c.isType("/obj/structure/mecha_wreckage"));
-  assert.equal(w2.ai, ai, "AI in the wreck");
+  assert.equal(w2.AI, ai, "AI in the wreck");
   assert.equal(ai.loc, w2);
-  assert.ok(w2.overlays.length, "recovery beacon");
+  assert.ok(w2.addedOverlays.some((o: any) => o.state === "green_laser"), "recovery beacon");
   h.forceMove(at(10, 10));
   const card = give("/obj/item/aicard");
-  card.afterAttack(w2, h, true);
+  await card.afterAttack(w2, h, true);
   assert.equal(card.ai, ai, "AI recovered");
   assert.equal(ai.loc, card);
-  assert.equal(w2.ai, null);
+  assert.equal(w2.AI, ai, "the wreck still names its AI (transfer_ai never clears it)");
 });

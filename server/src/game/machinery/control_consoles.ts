@@ -1,6 +1,6 @@
 // Station control consoles. Ported from game/machinery/computer/robot.dm (robotics control), apc_control.dm
-// (power flow control), aifixer.dm (AI system integrity restorer), game/mecha/mecha_control_console.dm (exosuit
-// control and the tracking beacons) and game/machinery/bank_machine.dm (the vault's bank machine).
+// (power flow control), aifixer.dm (AI system integrity restorer) and game/machinery/bank_machine.dm (the vault's
+// bank machine).
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -16,7 +16,6 @@ import { Human } from "../mobs/human";
 import { Observer, ghostOf } from "../mobs/observer";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { Apc } from "../power/apc";
-import { Mecha } from "../mecha/mecha";
 import type { Intellicard } from "../silicon/aicore";
 import { ionnum } from "../silicon/laws";
 import { Holochip } from "./slots";
@@ -418,85 +417,6 @@ export class AiFixer extends Computer {
   }
 }
 
-// ---- exosuit tracking beacons and the exosuit control console ----
-const trackers = new WeakMap<Mecha, Set<MechaTracker>>();
-/** The tracking beacons installed in a mech */
-export function mechTrackers(m: Mecha): MechaTracker[] {
-  return [...(trackers.get(m) ?? [])];
-}
-export class MechaTracker extends Item {
-  override type = "/obj/item/mecha_parts/mecha_tracking";
-  recharging = false;
-  get mecha(): Mecha | null {
-    return this.loc instanceof Mecha ? this.loc : null;
-  }
-  info(): string | null {
-    const m = this.mecha;
-    if (!m) return null;
-    const cell = m.cell as (Item & { charge: number; maxcharge: number }) | null;
-    let s = `<b>Name:</b> ${e(m.name)}<br><b>Integrity:</b> ${Math.round((m.objIntegrity / m.maxIntegrity) * 10000) / 100}%<br><b>Cell Charge:</b> ${cell ? `${Math.round((cell.charge / cell.maxcharge) * 100)}%` : "Not Found"}<br><b>Pilot:</b> ${e(m.pilot?.name ?? "None")}<br><b>Location:</b> ${e(m.getTurf()?.area.name ?? "Unknown")}<br><b>Active Equipment:</b> ${e(m.selected?.name ?? "None")}`;
-    if (m.isType("/obj/mecha/working/ripley")) s += `<br><b>Used Cargo Space:</b> ${Math.round((m.cargo.length / 15) * 10000) / 100}%`;
-    return s;
-  }
-  shock() {
-    const m = this.mecha;
-    if (this.recharging || !m) return;
-    m.empAct(1);
-    this.recharging = true;
-    this.addTimer(() => (this.recharging = false), 50);
-  }
-  override empAct() {
-    const m = this.mecha;
-    if (m) trackers.get(m)?.delete(this);
-    this.qdel();
-  }
-}
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(item instanceof MechaTracker) || !(target instanceof Mecha)) return;
-  out.handled = true;
-  user.unequip(item, true);
-  item.forceMove(target);
-  if (!trackers.has(target)) trackers.set(target, new Set());
-  trackers.get(target)!.add(item);
-  user.toChat(`<span class='notice'>You install ${e(item.name)} in ${e(target.name)}.</span>`);
-});
-export class MechaConsole extends Computer {
-  override type = "/obj/machinery/computer/mecha";
-  uiKind = "browse";
-  uiSize: [number, number] = [400, 500];
-  override attackHand(user: Mob) {
-    if (!this.isOperational()) return false;
-    openUI(user, this);
-    return true;
-  }
-  uiData() {
-    let html = "<h3>Tracking beacons data</h3>";
-    for (const a of [...world.instancesOf(MechaTracker)]) {
-      const info = a.info();
-      if (!info) continue;
-      html += `<hr>${info}<br/><br>${link("send_message", "Send Message", { id: a.id }, " data-prompt='Input message'")} | ${a.recharging ? "Recharging EMP Pulse...<br>" : link("shock", "<span style='color:#f00'>EMP Pulse</span>", { id: a.id })}`;
-    }
-    html += `<hr>${link("refresh", "(Refresh)")}<BR>`;
-    return { html };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (!this.allowed(user)) return user.toChat("<span class='danger'>Access Denied.</span>"), false;
-    const t = world.atoms.get(Number(params.id));
-    if (action === "send_message" && t instanceof MechaTracker) {
-      const msg = String(params.value ?? "").trim().slice(0, 300);
-      const m = t.mecha;
-      if (msg && m?.pilot) m.pilot.toChat(`[${new Date().toISOString().slice(11, 19)}] ${e(msg)}`);
-      return true;
-    }
-    if (action === "shock" && t instanceof MechaTracker) {
-      log(LogCategory.Admin, `${user.ckey} EMP pulsed ${t.mecha?.name ?? "an exosuit"} from the exosuit control console`);
-      t.shock();
-      return true;
-    }
-    return action === "refresh";
-  }
-}
-
 // ---- the vault's bank machine ----
 export class BankMachine extends Computer {
   override type = "/obj/machinery/computer/bank_machine";
@@ -600,6 +520,4 @@ void Living;
 registerType("/obj/machinery/computer/robotics", RoboticsConsole);
 registerType("/obj/machinery/computer/apc_control", ApcControlConsole);
 registerType("/obj/machinery/computer/aifixer", AiFixer);
-registerType("/obj/item/mecha_parts/mecha_tracking", MechaTracker);
-registerType("/obj/machinery/computer/mecha", MechaConsole);
 registerType("/obj/machinery/computer/bank_machine", BankMachine);

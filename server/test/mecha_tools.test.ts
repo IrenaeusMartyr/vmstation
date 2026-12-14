@@ -16,7 +16,7 @@ test("mech medical and utility tools", async () => {
   h.doAfter = async () => true;
   h.doMob = async () => true;
   h.toChat = () => {};
-  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, setMousePointer: () => {}, closeWindow: () => {}, send: () => {} };
   const give = (path: string) => {
     const i = world.spawn<any>(path, at(10, 10));
     h.dropItem?.(h.getActiveHeld());
@@ -26,13 +26,13 @@ test("mech medical and utility tools", async () => {
 
   const ody = world.spawn<any>("/obj/mecha/medical/odysseus", at(10, 10));
   const sleeper = give("/obj/item/mecha_parts/mecha_equipment/medical/sleeper");
-  ody.attackBy(sleeper, h);
+  await ody.attackBy(sleeper, h);
   const sg = give("/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun");
-  ody.attackBy(sg, h);
+  await ody.attackBy(sg, h);
   assert.equal(ody.equipment.length, 2, "medical gear on the odysseus");
   const ripley = world.spawn<any>("/obj/mecha/working/ripley", at(20, 20));
   const sl2 = give("/obj/item/mecha_parts/mecha_equipment/medical/sleeper");
-  ripley.attackBy(sl2, h);
+  await ripley.attackBy(sl2, h);
   assert.ok(!ripley.equipment.includes(sl2), "medical gear only fits medical mechs");
 
   await ody.mouseDrop(h, h);
@@ -46,13 +46,14 @@ test("mech medical and utility tools", async () => {
   sleeper.process();
   assert.ok(patient.oxyLoss < oxy, "stabilised");
   assert.ok(patient.reagents.amount("/datum/reagent/medicine/epinephrine") >= 5, "epinephrine");
-  // Synthesise and inject from the syringe gun's reserve
-  sg.toggleSynth("/datum/reagent/medicine/charcoal");
+  // Synthesise (the second known reagent, from the syringe gun's form) and inject from its reserve
+  await sg.topic(h, { select_reagents: "1", reagent_2: "/datum/reagent/medicine/charcoal" });
   sg.process();
   assert.ok(sg.reagents.amount("/datum/reagent/medicine/charcoal") > 0, "synthesised");
-  sleeper.inject("/datum/reagent/medicine/charcoal");
+  const charcoal = sg.reagents.list.find((r: any) => r.type === "/datum/reagent/medicine/charcoal");
+  await sleeper.topic(h, { inject: String(charcoal.id) });
   assert.ok(patient.reagents.amount("/datum/reagent/medicine/charcoal") > 0, "injected");
-  sleeper.ejectPatient();
+  await sleeper.topic(h, { eject: "1" });
   assert.ok(patient.loc?.isTurf(), "ejected");
   ody.goOut();
 
@@ -73,19 +74,19 @@ test("mech medical and utility tools", async () => {
   const rd = world.spawn<any>("/obj/item/mecha_parts/mecha_equipment/repair_droid", at(20, 20));
   rd.attach(ripley);
   ripley.objIntegrity -= 20;
-  rd.toggle();
+  await rd.topic(h, { toggle_repairs: "1" });
   const before = ripley.objIntegrity;
   rd.process();
   assert.ok(ripley.objIntegrity > before, "droid repairing");
-  assert.ok(ripley.overlays.some((o: any) => o.state === "repair_droid_a"), "droid shows on the mech");
+  assert.ok(ripley.addedOverlays.some((o: any) => o.state === "repair_droid_a"), "droid shows on the mech");
   const gen = world.spawn<any>("/obj/item/mecha_parts/mecha_equipment/generator", at(20, 20));
   gen.attach(ripley);
   const plasma = world.spawn<any>("/obj/item/stack/sheet/mineral/plasma", at(20, 20));
   plasma.amount = 5;
   gen.loadFuel(plasma);
-  assert.ok(gen.fuel > 0, "fuelled");
+  assert.ok(gen.fuel.amount > 0, "fuelled");
   ripley.cell.charge = 0;
-  gen.toggle();
+  await gen.topic(h, { toggle: "1" });
   gen.process();
   assert.ok(ripley.cell.charge > 0, "generator charging");
   void SSobj;

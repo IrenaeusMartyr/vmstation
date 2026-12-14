@@ -1083,7 +1083,7 @@ export class Wall extends ClosedTurf implements Smoothable {
   /** mech_melee_attack(): a strong enough punch can bring it down, otherwise a dent */
   override mechMeleeAttack(M: Mecha): unknown {
     M.doAttackAnimation(this);
-    switch (M.meleeDamtype) {
+    switch (M.damtype) {
       case "brute":
         this.playSound("sound/weapons/punch4.ogg", 50, true);
         M.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='danger'>You hit ${escapeHtml(this.name)}!</span>`);

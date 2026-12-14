@@ -667,6 +667,8 @@ export class AIEye extends Mob {
 /** GLOB.aiEyes */
 export const aiEyes = new Set<AIEye>();
 
+/** AI_MECH_HACK: the AI taking a mech from its core */
+const AI_MECH_HACK = 3;
 export class AI extends Silicon implements SpeechComposer {
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
@@ -948,6 +950,42 @@ export class AI extends Silicon implements SpeechComposer {
   parent: AI | null = null;
   shunted = false;
   canShunt = true;
+  /** linked_core: the empty core left behind when it took a mech */
+  linkedCore: Atom | null = null;
+
+  /** Topic(): the mech domination link */
+  topic(usr: Mob, hrefList: Record<string, string>) {
+    // Mech domination
+    if (hrefList.ai_take_control) {
+      const M = world.get(Number(hrefList.ai_take_control)) as (Atom & { trackers: Atom[]; transferAi(interaction: number, user: Mob, AI: AI | null, card: null): void }) | undefined;
+      if (!M || !M.isType("/obj/mecha") || M.destroyed) return;
+      let mechHasControlbeacon = false;
+      for (const A of M.trackers) {
+        if (!A.isType("/obj/item/mecha_parts/mecha_tracking/ai_control")) continue;
+        mechHasControlbeacon = true;
+        break;
+      }
+      if (!this.canDominateMechs && !mechHasControlbeacon) {
+        messageAdmins(`Warning: possible href exploit by ${keyName(usr)} - attempted control of a mecha without can_dominate_mechs or a control beacon in the mech.`);
+        log(LogCategory.Game, `Warning: possible href exploit by ${keyName(usr)} - attempted control of a mecha without can_dominate_mechs or a control beacon in the mech.`);
+        return;
+      }
+      if (this.controlledMech) {
+        this.toChat("<span class='warning'>You are already loaded into an onboard computer!</span>");
+        return;
+      }
+      if (!cameranet.checkCameraVis(M)) {
+        this.toChat("<span class='warning'>Exosuit is no longer near active cameras.</span>");
+        return;
+      }
+      if (!this.loc?.isTurf()) {
+        this.toChat("<span class='warning'>You aren't in your core!</span>");
+        return;
+      }
+      // Called om the mech itself.
+      M.transferAi(AI_MECH_HACK, this, usr as AI, null);
+    }
+  }
   /** The hologram the AI appears as (ai_hologram_change) */
   holoIcon: { icon: string; state: string; overlays?: import("@vmstation/shared").Overlay[] } = { icon: "icons/mob/ai", state: "default" };
 

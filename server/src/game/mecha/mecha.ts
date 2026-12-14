@@ -1,843 +1,1473 @@
-// Exosuits (game/mecha/mecha.dm, mecha_defense.dm, mecha_actions.dm, mecha_topic.dm). Climb in by dragging yourself
-// onto one (operation keycodes and a DNA lock permitting), walk it around, click to use the selected equipment, or
-// punch with it when nothing's selected. The pilot gets the original's action buttons (eject, internals, cycle
-// equipment, lights, stats, strafe, and per-model ones: thrusters, defence mode, leg overload, smoke, zoom,
-// microtool arrays, phasing). Mechs carry a sealed cabin fed from an internal air tank, take damage harder from
-// behind and less from the front, sometimes deflect a hit outright, and suffer internal damage when they're battered
-// (fires, broken temperature control, tank breaches, short circuits, lost coordination). Robotics maintains them:
-// an ID with mech access opens the maintenance console, then wrench, crowbar and screwdriver get at the power cell
-import { BulletAct } from "../../engine/atom";
+// Exosuits: mecha.dm (the chassis, its cabin and air tank, movement, internal damage, AI and MMI pilots, power and
+// ammo), mecha_defense.dm (armour facing, boosters, deflection and the maintenance tools) and mecha_topic.dm (the
+// stats window, the ID panels and their Topic). The action buttons are in mecha_actions.ts.
+import { dirTo, turnDir, type Overlay } from "@vmstation/shared";
+import { Atom, BulletAct, escapeHtml as e } from "../../engine/atom";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
-import { Intent, type Mob, type MobAction } from "../../engine/mob";
+import { Intent, Mob, CLICK_CD_MELEE } from "../../engine/mob";
 import { Obj, type ArmorType } from "../../engine/obj";
-import { Item } from "../../engine/item";
+import type { Item } from "../../engine/item";
 import { Movable } from "../../engine/movable";
+import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists, initial } from "../../engine/typetree";
-import { dirTo, type Overlay } from "@vmstation/shared";
-import { Living } from "../mobs/living";
-import { Trait } from "../../engine/traits";
-import { Human, Carbon } from "../mobs/human";
-import { Cell, Projectile } from "../combat/weapons";
-import { Wall } from "../turfs/turfs";
-import { GasMixture, R_IDEAL_GAS_EQUATION, ONE_ATMOSPHERE, T20C, T0C, WARNING_HIGH_PRESSURE } from "../atmos/gas";
-import { airOf, airUpdate } from "../atmos/air";
+import { initial } from "../../engine/typetree";
 import { SSobj } from "../../controllers/subsystems";
-import { registerUI } from "../ui";
-import { log, LogCategory } from "../../log";
-import { MechEquipment } from "./equipment_base";
-import { pick, prob, rand } from "../util";
-import { noGravity, movableSpacemove, getMovableSpacemoveBackup, pushOff } from "../mobs/spacemove";
+import { TimerFlag } from "../../engine/datum";
+import { log, LogCategory, logCombat } from "../../log";
+import { keyName, locName } from "../investigate";
+import { sparkSpread, type EffectSystem } from "../effects/effects";
+import { SmokeSpread } from "../effects/smoke";
+import { GasMixture, R_IDEAL_GAS_EQUATION, T20C, T0C, O2STANDARD, N2STANDARD, ONE_ATMOSPHERE, WARNING_HIGH_PRESSURE } from "../atmos/gas";
+import { airOf, assumeAir, airUpdate } from "../atmos/air";
+import type { Canister } from "../atmos/portable";
+import type { PortablesConnector } from "../atmos/unary_devices";
+import { Living } from "../mobs/living";
+import { Carbon, Human } from "../mobs/human";
+import { Trait } from "../../engine/traits";
+import type { Cell } from "../power/cell";
+import type { Projectile } from "../combat/weapons";
+import type { Radio } from "../radio";
+import { formatFrequency, sanitizeFrequency, MIN_FREE_FREQ, MAX_FREE_FREQ } from "../communications";
+import { ACCESS_NAMES } from "../access";
+import { browse, closeBrowse, href, onclose, sendByjax, type BrowseScript, type Topicable } from "../browse";
+import { prompts } from "../input";
+import { flickSpeechBubble, sayTest } from "../runechat";
+import { getMovableSpacemoveBackup, movableSpacemove, newtonianMove } from "../mobs/spacemove";
+import { pick, prob, rand, sanitize } from "../util";
+import { addFingerprint } from "../forensics";
+import { getDNA, hasDNA } from "../genetics/dna";
+import type { MechEquipment } from "./equipment_base";
+import type { MechaTracking } from "./mecha_control_console";
+import type { MechAmmo as MechaAmmo } from "./weapons";
+import {
+  MechCycleEquip, MechDefenseMode, MechEject, MechOverloadMode, MechSmoke, MechSwitchDamtype, MechToggleInternals, MechToggleLights,
+  MechTogglePhasing, MechToggleThrusters, MechViewStats, MechZoom, MechStrafe,
+} from "./mecha_actions";
 
-const e = escapeHtml;
 export const MECHA_INT_FIRE = 1 << 0;
 export const MECHA_INT_TEMP_CONTROL = 1 << 1;
 export const MECHA_INT_SHORT_CIRCUIT = 1 << 2;
 export const MECHA_INT_TANK_BREACH = 1 << 3;
 export const MECHA_INT_CONTROL_LOST = 1 << 4;
+
+/** Equipment range flags */
+export const enum MechRange {
+  Melee = 1,
+  Ranged = 2,
+}
+
+/** facing_modifiers' keys */
+const enum ArmourFacing {
+  Front = 1,
+  Side = 2,
+  Back = 3,
+}
+
+/** transfer_ai() interactions (ai_core.dm) */
+export const AI_TRANS_TO_CARD = 1;
+export const AI_TRANS_FROM_CARD = 2;
+export const AI_MECH_HACK = 3;
+
+/** EMP_HEAVY */
+export const EMP_HEAVY = 1;
+/** The default view (CONFIG_GET(string/default_view)) */
+const DEFAULT_VIEW = 7;
+const MAX_NAME_LEN = 42;
 const ACCESS_MECH_SCIENCE = 72;
 const ACCESS_MECH_ENGINE = 73;
-const O2STANDARD = 0.21;
-const N2STANDARD = 0.79;
-const DIR_ANGLE: Record<number, number> = { 1: 0, 5: 45, 4: 90, 6: 135, 2: 180, 10: 225, 8: 270, 9: 315 };
-const pathVar = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | undefined)?.$type) ?? null;
-const numList = (v: unknown) => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isFinite(n)) : []);
 
-type MechActionId = "eject" | "internals" | "cycle" | "lights" | "stats" | "strafe" | "thrusters" | "defense" | "overload" | "smoke" | "zoom" | "damtype" | "phasing";
+/** GLOB.mechas_list */
+export const mechasList = new Set<Mecha>();
 
-export class Mecha extends Obj {
-  /** attack_hulk(): the obj smash, logged */
-  override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
-    const r = super.attackHulk(user, doesAttackAnimation);
-    if (r) log(LogCategory.Attack, `${this.name}: attack by hulk. Attacker - ${user.ckey ?? "?"}/${user.name}.`);
-    return r;
+/** dir2angle(): an atom passed in, rather than a direction, is no angle at all */
+function dir2angle(D: unknown): number | null {
+  switch (D) {
+    case 1:
+      return 0;
+    case 2:
+      return 180;
+    case 4:
+      return 90;
+    case 8:
+      return 270;
+    case 5:
+      return 45;
+    case 6:
+      return 135;
+    case 9:
+      return 315;
+    case 10:
+      return 225;
+    default:
+      return null;
   }
+}
+
+/** The AI's side of piloting (ai.dm) */
+interface PilotAI extends Living {
+  canDominateMechs: boolean;
+  controlledMech: Atom | null;
+  linkedCore: Atom | null;
+  canShunt: boolean;
+  controlDisabled: boolean;
+  radioEnabled: boolean;
+  deployedShell: Atom | null;
+  aiRestorePower(): void;
+  disconnectShell(): void;
+  cancelCamera(): void;
+}
+/** The intelliCard (aicard.dm) */
+interface AiCard extends Item {
+  AI: PilotAI | null;
+}
+/** An MMI (mmi.dm) and the brain in it */
+interface MechMMI extends Item {
+  brainmob: (Living & { storedDna: { uniqueEnzymes?: string } | null; container: Atom | null }) | null;
+  mecha: Atom | null;
+  updateIcon(): void;
+}
+/** The simple mob that pilots mechs (mecha_pilot.dm) */
+export interface MechaPilotMob extends Living {
+  mecha: Mecha | null;
+}
+
+const isAI = (M: Atom | null | undefined): M is PilotAI => !!M?.isType("/mob/living/silicon/ai");
+const isBrain = (M: Atom | null | undefined): M is Living & { container: MechMMI | null } => !!M?.isType("/mob/living/brain");
+
+/** /obj/mecha */
+export class Mecha extends Obj implements Topicable {
   override type = "/obj/mecha";
-  /** occupant_sight_flags: sight flags to give to the occupant (nothing sets them) */
-  occupantSightFlags = 0;
-  /** update_remote_sight() */
-  override updateRemoteSight(user: Mob): boolean {
-    if (this.occupantSightFlags && user === this.occupant) user.sight |= this.occupantSightFlags;
-    return false;
-  }
-  /** blob_act() */
-  override blobAct(B: Atom | null): unknown {
-    log(LogCategory.Attack, `${this.name} was attacked by a blob`);
-    this.takeDamage(30, "brute", "melee");
-    void B;
-    return undefined;
-  }
-  override density = true;
-  override anchored = true;
+  /** if the mecha starts on a ruin, don't automatically give it a tracking beacon to prevent metagaming */
+  ruinMecha = false;
+  /** time of next allowed movement */
+  canMove = 0;
   occupant: Living | null = null;
-  cell: Cell | null = null;
-  equipment: MechEquipment[] = [];
-  selected: MechEquipment | null = null;
-  maxEquip = 3;
-  /** Crates the ripley is hauling (work_tools.dm hydraulic clamp) */
-  cargo: Obj[] = [];
+  /** make a step in step_in/10 sec */
   stepIn = 10;
+  /** What direction will the mech face when entered/powered on? */
   dirIn = 2;
+  /** How much energy the mech will consume each time it moves. A backup for when leg actuators affect the energy drain */
   normalStepEnergyDrain = 10;
   stepEnergyDrain = 10;
   meleeEnergyDrain = 15;
   overloadStepEnergyDrainMin = 100;
+  /** chance to deflect the incoming projectiles, hits, or lesser the effect of ex_act */
   deflectChance = 10;
-  /** The wreckage left when destroyed, a type path; the mech bounty clears it so a shipped mech doesn't explode */
-  wreckage: unknown = null;
-  facingModifiers = { front: 1.5, side: 1, back: 0.5 };
-  equipmentDisabled = false;
-  /** Maintenance protocol: 0 off, 1 bolts exposed, 2 bolts undone, 3 hatch open, 4 cell out */
+  facingModifiers: Record<string, number> = { [ArmourFacing.Front]: 1.5, [ArmourFacing.Side]: 1, [ArmourFacing.Back]: 0.5 };
+  /** disabled due to EMP */
+  equipmentDisabled = 0;
+  cell: Cell | null = null;
   state = 0;
-  addReqAccess = true;
-  maintAccess = false;
+  lastMessage = 0;
+  addReqAccess = 1;
+  maintAccess = 0;
+  /** dna-locking the mech */
   dnaLock: string | null = null;
+  readonly sparkSystem: EffectSystem = sparkSpread(2, false, null);
   lights = false;
   lightsPower = 6;
-  bumpsmash = false;
-  useInternalTank = false;
+  /** stops the mech from doing anything */
+  completelyDisabled = false;
+  /** Whether or not the mech destroys walls by running into it */
+  bumpsmash = 0;
+  // inner atmos
+  useInternalTank = 0;
   internalTankValve = ONE_ATMOSPHERE;
-  internalTank: GasMixture | null = null;
+  internalTank: Canister | null = null;
   cabinAir: GasMixture | null = null;
+  radio: Radio | null = null;
+  trackers: MechaTracking[] = [];
   maxTemperature = 25000;
+  /** health percentage below which internal damage is possible */
   internalDamageThreshold = 50;
+  /** contains bitflags */
   internalDamage = 0;
+  /** required access level for mecha operation */
   operationReqAccess: number[] = [];
-  internalsReqAccess = [ACCESS_MECH_ENGINE, ACCESS_MECH_SCIENCE];
+  /** REQUIRED ACCESS LEVEL TO OPEN CELL COMPARTMENT */
+  internalsReqAccess: number[] = [ACCESS_MECH_ENGINE, ACCESS_MECH_SCIENCE];
+  wreckage: string | null = null;
+  equipment: MechEquipment[] = [];
+  selected: MechEquipment | null = null;
+  maxEquip = 3;
   stepsound: string | null = "sound/mecha/mechstep.ogg";
   turnsound: string | null = "sound/mecha/mechturn.ogg";
   meleeCooldown = 10;
-  meleeCanHit = true;
+  meleeCanHit = 1;
+  /** set to true if an AI or MMI is piloting */
+  siliconPilot = false;
+  /** Time taken to enter the mech */
   enterDelay = 40;
+  /** Time to exit mech */
   exitDelay = 20;
+  /** Time that mech pilot is put to sleep for if mech is destroyed */
   destructionSleepDuration = 20;
+  /** Set to false for open-cockpit mechs */
   enclosed = true;
+  /** if the mech has a different icon when piloted by an AI or MMI */
+  siliconIconState: string | null = null;
+  /** Mech cannot use equiptment when true, set to true if pilot is trying to exit mech */
   isCurrentlyEjecting = false;
+  // Action datums
+  readonly ejectAction = new MechEject();
+  readonly internalsAction = new MechToggleInternals();
+  readonly cycleAction = new MechCycleEquip();
+  readonly lightsAction = new MechToggleLights();
+  readonly statsAction = new MechViewStats();
+  readonly thrustersAction = new MechToggleThrusters();
+  readonly defenseAction = new MechDefenseMode();
+  readonly overloadAction = new MechOverloadMode();
+  /** not an action, but trigged by one */
+  readonly smokeSystem = new SmokeSpread();
+  readonly smokeAction = new MechSmoke();
+  readonly zoomAction = new MechZoom();
+  readonly switchDamtypeAction = new MechSwitchDamtype();
+  readonly phasingAction = new MechTogglePhasing();
+  readonly strafingAction = new MechStrafe();
+  // Action vars
   thrustersActive = false;
   defenseMode = false;
-  legOverloadMode = false;
+  legOverloadMode = 0;
   legOverloadCoeff = 100;
-  zoomMode = false;
+  zoomMode = 0;
   smoke = 5;
-  smokeReady = true;
+  smokeReady = 1;
   smokeCooldown = 100;
   phasing = false;
   phasingEnergyDrain = 200;
+  /** icon_state when phasing */
   phaseState = "";
+  /** If we are strafing */
   strafe = false;
   nextsmash = 0;
+  /** deciseconds */
   smashcooldown = 3;
-  /** The per-model actions this mech grants on top of the standard ones */
-  extraActions: MechActionId[] = [];
-  canMoveAt = 0;
-  lastMessage = 0;
-  baseState = "";
+  /** sight flags to give to the occupant (e.g. mech mining scanner gives meson-like vision) */
+  occupantSightFlags = 0;
+  mousePointer: string | null = null;
+  override density = true;
+  override anchored = true;
   force = 5;
-  /** brute | fire | tox, the microtool arrays */
-  meleeDamtype: "brute" | "fire" | "tox" = "brute";
+  /** the obj var: brute, fire or tox for the mech's punches */
+  damtype = "brute";
 
   override initialize() {
     super.initialize();
-    const v = resolvedVars(this.type);
-    for (const k of ["stepIn", "dirIn", "normalStepEnergyDrain", "stepEnergyDrain", "meleeEnergyDrain", "overloadStepEnergyDrainMin", "deflectChance", "maxTemperature", "internalDamageThreshold", "maxEquip", "meleeCooldown", "enterDelay", "exitDelay", "smoke", "smokeCooldown", "phasingEnergyDrain", "lightsPower", "legOverloadCoeff"] as const) if (v[k] !== undefined && v[k] !== null) this[k] = Number(v[k]);
-    this.enclosed = v.enclosed !== 0 && v.enclosed !== false;
-    this.phaseState = String(v.phaseState ?? "");
-    this.operationReqAccess = numList(v.operationReqAccess);
-    if (Array.isArray(v.internalsReqAccess)) this.internalsReqAccess = numList(v.internalsReqAccess);
-    this.stepsound = (v.stepsound as string | null) ?? this.stepsound;
-    this.turnsound = (v.turnsound as string | null) ?? this.turnsound;
-    this.meleeDamtype = String(v.damtype ?? "brute") === "fire" ? "fire" : String(v.damtype) === "tox" ? "tox" : "brute";
-    const fm = v.facingModifiers as Record<string, number> | undefined;
-    if (fm && typeof fm === "object" && !("$raw" in fm)) this.facingModifiers = { front: Number(fm["1"] ?? 1.5), side: Number(fm["2"] ?? 1), back: Number(fm["3"] ?? 0.5) };
-    this.baseState = String(v.iconState ?? this.iconState).replace(/-open$/, "");
+    this.iconState += "-open";
+    this.addRadio();
     this.addCabin();
     if (this.enclosed) this.addAirtank();
-    if (!this.cell) this.cell = world.spawn<Cell>("/obj/item/stock_parts/cell/high/plus", this);
+    this.sparkSystem.setUp(2, false, this);
+    this.sparkSystem.attach(this);
+    this.smokeSystem.setUp(3, this);
+    this.smokeSystem.attach(this);
+    this.addCell();
     SSobj.processing.add(this);
-    this.updateIcon();
+    this.logMessage(`${this.name} created.`);
+    mechasList.add(this);
   }
+
   override updateIconState() {
-    this.iconState = this.occupant ? this.baseState : `${this.baseState}-open`;
+    if (this.siliconPilot && this.siliconIconState) this.iconState = this.siliconIconState;
   }
-  /** Equipment that shows on the mech (the repair droid), and per-model extras */
-  override buildOverlays(): Overlay[] {
-    const o: Overlay[] = [];
-    world.events.emit("mechOverlays", this, o);
-    return o;
+
+  getCell() {
+    return this.cell;
+  }
+
+  override destroy() {
+    const occ = this.occupant;
+    if (occ) occ.setSleeping(this.destructionSleepDuration);
+    this.goOut();
+    let AI: PilotAI | null = null;
+    // Let's just be ultra sure
+    for (const M of [...this.contents]) {
+      if (!(M instanceof Mob)) continue;
+      if (isAI(M)) {
+        this.occupant = null;
+        // AIs are loaded into the mech computer itself. When the mech dies, so does the AI. They can be recovered with an AI card from the wreck
+        AI = M;
+      } else M.forceMove(this.loc);
+    }
+    if (this.wreckage) {
+      const WR = world.spawn<Obj & { crowbarSalvage: Movable[] }>(this.wreckage, this.loc, { aiInWreck: AI });
+      for (const E of [...this.equipment]) {
+        if (E.salvageable && prob(30)) {
+          WR.crowbarSalvage.push(E);
+          // detaches from src into WR
+          E.detach(WR);
+          E.equipReady = 1;
+        } else {
+          E.detach(this.loc);
+          E.qdel();
+        }
+      }
+      if (this.cell) {
+        WR.crowbarSalvage.push(this.cell);
+        this.cell.forceMove(WR);
+        this.cell.charge = rand(0, this.cell.charge);
+      }
+      if (this.internalTank) {
+        WR.crowbarSalvage.push(this.internalTank);
+        this.internalTank.forceMove(WR);
+      }
+    } else {
+      for (const E of [...this.equipment]) {
+        E.detach(this.loc);
+        E.qdel();
+      }
+      this.cell?.qdel();
+      this.internalTank?.qdel();
+      // No wreck, no AI to recover
+      AI?.gib();
+    }
+    SSobj.processing.delete(this);
+    this.equipment.length = 0;
+    this.cell = null;
+    this.internalTank = null;
+    const T = this.loc?.isTurf() ? (this.loc as Turf) : null;
+    if (T) {
+      assumeAir(T, this.cabinAir);
+      airUpdate(this);
+    }
+    this.cabinAir = null;
+    this.sparkSystem.destroy();
+    mechasList.delete(this);
+    super.destroy();
+  }
+
+  /** restore_equipment() */
+  restoreEquipment() {
+    this.equipmentDisabled = 0;
+    const occ = this.occupant;
+    if (occ) {
+      occ.client?.sendSound({ file: "sound/items/timer.ogg", volume: 50 });
+      occ.toChat("<span=notice>Equipment control unit has been rebooted successfully.</span>");
+      occ.updateMousePointer();
+    }
+  }
+
+  /** CheckParts(): the cell, and the scanning module and capacitor the parts left in */
+  override checkParts(parts: Atom[], recipe?: unknown) {
+    super.checkParts(parts, recipe);
+    this.cell = (this.contents.find((c) => c.isType("/obj/item/stock_parts/cell")) as Cell | undefined) ?? null;
+    const SM = this.contents.find((c) => c.isType("/obj/item/stock_parts/scanning_module")) as (Item & { rating: number }) | undefined;
+    const CP = this.contents.find((c) => c.isType("/obj/item/stock_parts/capacitor")) as (Item & { rating: number }) | undefined;
+    if (SM) {
+      // 10 is normal, so on lowest part its worse, on second its ok and on higher its real good up to 0 on best
+      this.normalStepEnergyDrain = 20 - 5 * SM.rating;
+      this.stepEnergyDrain = this.normalStepEnergyDrain;
+      SM.qdel();
+    }
+    if (CP) {
+      // Each level of capacitor protects the mech against emp by 5%
+      this.armor = { ...this.armor, energy: (this.armor?.energy ?? 0) + CP.rating * 5 };
+      CP.qdel();
+    }
   }
 
   // ---- helpers ----
-  addCabin() {
-    const g = new GasMixture(200);
-    g.temperature = T20C;
-    g.gases = { o2: (O2STANDARD * ONE_ATMOSPHERE * 200) / (R_IDEAL_GAS_EQUATION * T20C), n2: (N2STANDARD * ONE_ATMOSPHERE * 200) / (R_IDEAL_GAS_EQUATION * T20C) };
-    this.cabinAir = g;
-  }
-  /** add_airtank(): an air canister's worth */
   addAirtank() {
-    const g = new GasMixture(1000);
-    g.temperature = T20C;
-    const moles = (ONE_ATMOSPHERE * 45 * 1000) / (R_IDEAL_GAS_EQUATION * T20C);
-    g.gases = { o2: moles * O2STANDARD, n2: moles * N2STANDARD };
-    this.internalTank = g;
-  }
-  /** return_air(): the pilot breathes the cabin while the tank is in use */
-  returnAir() {
-    return this.useInternalTank ? this.cabinAir : airOf(this.getTurf());
-  }
-  canUse(user: Mob) {
-    return user === this.occupant && !user.incapacitated();
-  }
-  occupantMessage(msg: string) {
-    this.occupant?.toChat(msg);
-  }
-  /** Facing roughly towards it (the original refuses to act on things behind the mech) */
-  facing(target: Atom) {
-    const d = dirTo(this.x, this.y, target.x, target.y);
-    return !d || !!(d & this.dir);
+    this.internalTank = world.spawn<Canister>("/obj/machinery/portable_atmospherics/canister/air", this);
+    return this.internalTank;
   }
 
-  // ---- power ----
-  getCharge(): number {
-    for (const r of this.equipment) {
-      const c = (r as MechEquipment & { relayCharge?(): number }).relayCharge?.();
-      if (c) return c;
+  addCell(C: Cell | null = null) {
+    if (C) {
+      C.forceMove(this);
+      this.cell = C;
+      return;
     }
-    return this.cell ? Math.max(0, this.cell.charge) : 0;
-  }
-  hasCharge(amount: number) {
-    return this.getCharge() >= amount;
-  }
-  usePower(amount: number) {
-    return !!this.cell && this.getCharge() > 0 && this.cell.use(amount);
-  }
-  givePower(amount: number) {
-    if (!this.cell) return false;
-    this.cell.give(amount);
-    return true;
+    this.cell = world.spawn<Cell>("/obj/item/stock_parts/cell/high/plus", this);
   }
 
-  // ---- process: internal damage, the cabin, alerts, lights ----
-  process() {
-    let regulation = true;
+  /** add_cabin(): the standard mix, worked out without the atmosphere's pressure */
+  addCabin() {
+    const cabin = new GasMixture();
+    cabin.temperature = T20C;
+    cabin.volume = 200;
+    cabin.set("o2", (O2STANDARD * cabin.volume) / (R_IDEAL_GAS_EQUATION * cabin.temperature));
+    cabin.set("n2", (N2STANDARD * cabin.volume) / (R_IDEAL_GAS_EQUATION * cabin.temperature));
+    this.cabinAir = cabin;
+    return cabin;
+  }
+
+  addRadio() {
+    const radio = world.spawn<Radio>("/obj/item/radio/mech", this);
+    radio.name = `${this.name} radio`;
+    radio.icon = this.icon;
+    radio.iconState = this.iconState;
+    radio.subspaceTransmission = true;
+    this.radio = radio;
+  }
+
+  canUse(user: Mob | null) {
+    if (user !== this.occupant) return false;
+    return !!user && !user.incapacitated();
+  }
+
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    const integrity = (this.objIntegrity * 100) / this.maxIntegrity;
+    if (integrity >= 85 && integrity <= 100) out.push("It's fully intact.");
+    else if (integrity >= 65 && integrity <= 85) out.push("It's slightly damaged.");
+    else if (integrity >= 45 && integrity <= 65) out.push("It's badly damaged.");
+    else if (integrity >= 25 && integrity <= 45) out.push("It's heavily damaged.");
+    else out.push("It's falling apart.");
+    const hideWeapon = this.contents.find((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay"));
+    const hiddenWeapon = hideWeapon ? this.equipment.find((E) => E.isType("/obj/item/mecha_parts/mecha_equipment/weapon")) : null;
+    const visibleEquipment = this.equipment.filter((E) => E !== hiddenWeapon);
+    if (visibleEquipment.length) {
+      out.push("It's equipped with:");
+      for (const ME of visibleEquipment) out.push(`<span data-icon='${e(ME.icon)}' data-state='${e(ME.iconState)}'></span> ${e(ME.aName())}.`);
+    }
+    if (!this.enclosed) {
+      if (this.siliconPilot) out.push(`${e(this.name)} appears to be piloting itself...`);
+      else if (this.occupant && this.occupant !== user) {
+        out.push(`You can see ${e(this.occupant.name)} inside.`);
+        if (user instanceof Human && user.held.some((O) => O?.isType("/obj/item/gun"))) out.push("<span class='warning'>It looks like you can hit the pilot directly if you target the center or above.</span>");
+      }
+    }
+    return out;
+  }
+
+  /** process(): internal damage, temperature, air regulation, alert updates, lights power use */
+  process(): unknown {
+    let internalTempRegulation = true;
     if (this.internalDamage) {
       if (this.internalDamage & MECHA_INT_FIRE) {
         if (!(this.internalDamage & MECHA_INT_TEMP_CONTROL) && prob(5)) this.clearInternalDamage(MECHA_INT_FIRE);
         if (this.internalTank) {
-          if (this.internalTank.pressure() > 4500 && !(this.internalDamage & MECHA_INT_TANK_BREACH)) this.setInternalDamage(MECHA_INT_TANK_BREACH);
-          this.internalTank.temperature = Math.min(6000 + T0C, this.internalTank.temperature + rand(10, 15));
+          const intTankAir = this.internalTank.returnAir();
+          if (intTankAir.pressure() > this.internalTank.maximumPressure && !(this.internalDamage & MECHA_INT_TANK_BREACH)) this.setInternalDamage(MECHA_INT_TANK_BREACH);
+          // heat the air_contents
+          if (intTankAir && intTankAir.volume > 0) intTankAir.temperature = Math.min(6000 + T0C, intTankAir.temperature + rand(10, 15));
         }
-        if (this.cabinAir) {
-          this.cabinAir.temperature = Math.min(6000 + T0C, this.cabinAir.temperature + rand(10, 15));
-          if (this.cabinAir.temperature > this.maxTemperature / 2) this.takeDamage(4 / Math.max(0.1, Math.round((this.maxTemperature / this.cabinAir.temperature) * 10) / 10), "burn", "fire", false);
+        const cabin = this.cabinAir;
+        if (cabin && cabin.volume > 0) {
+          cabin.temperature = Math.min(6000 + T0C, cabin.temperature + rand(10, 15));
+          if (cabin.temperature > this.maxTemperature / 2) this.takeDamage(4 / (Math.round((this.maxTemperature / cabin.temperature) * 10) / 10), "burn", null, false);
         }
       }
-      if (this.internalDamage & MECHA_INT_TEMP_CONTROL) regulation = false;
+      if (this.internalDamage & MECHA_INT_TEMP_CONTROL) internalTempRegulation = false;
+      // remove some air from internal tank
       if (this.internalDamage & MECHA_INT_TANK_BREACH && this.internalTank) {
-        const leaked = this.internalTank.removeRatio(0.1);
-        const air = airOf(this.getTurf());
-        if (air) {
-          air.merge(leaked);
+        const leakedGas = this.internalTank.returnAir().removeRatio(0.1);
+        if (this.loc?.isTurf()) {
+          assumeAir(this.loc as Turf, leakedGas);
           airUpdate(this);
         }
       }
-      if (this.internalDamage & MECHA_INT_SHORT_CIRCUIT && this.cell && this.getCharge()) {
-        world.events.emit("sparks", this);
+      if (this.internalDamage & MECHA_INT_SHORT_CIRCUIT && this.getCharge() && this.cell) {
+        this.sparkSystem.start();
         this.cell.charge -= Math.min(20, this.cell.charge);
         this.cell.maxcharge -= Math.min(20, this.cell.maxcharge);
       }
     }
-    if (regulation && this.cabinAir) {
+    if (internalTempRegulation && this.cabinAir && this.cabinAir.volume > 0) {
       const delta = this.cabinAir.temperature - T20C;
       this.cabinAir.temperature -= Math.max(-10, Math.min(10, Math.round((delta / 4) * 10) / 10));
     }
-    // The cabin pressure regulator
     if (this.internalTank && this.cabinAir) {
-      const cabinP = this.cabinAir.pressure();
-      let delta = Math.min(this.internalTankValve - cabinP, (this.internalTank.pressure() - cabinP) / 2);
-      if (delta > 0) {
-        if (this.internalTank.temperature > 0) this.cabinAir.merge(this.internalTank.remove((delta * this.cabinAir.volume) / (this.cabinAir.temperature * R_IDEAL_GAS_EQUATION)));
-      } else if (delta < 0) {
-        const outside = airOf(this.getTurf());
-        delta = cabinP - this.internalTankValve;
-        if (outside) delta = Math.min(cabinP - outside.pressure(), delta);
-        if (delta > 0) {
-          const removed = this.cabinAir.remove((delta * this.cabinAir.volume) / (this.cabinAir.temperature * R_IDEAL_GAS_EQUATION));
-          if (outside) outside.merge(removed);
+      const tankAir = this.internalTank.returnAir();
+      const releasePressure = this.internalTankValve;
+      const cabinPressure = this.cabinAir.pressure();
+      let pressureDelta = Math.min(releasePressure - cabinPressure, (tankAir.pressure() - cabinPressure) / 2);
+      let transferMoles = 0;
+      if (pressureDelta > 0) {
+        // cabin pressure lower than release pressure
+        if (tankAir.temperature > 0) {
+          transferMoles = (pressureDelta * this.cabinAir.volume) / (this.cabinAir.temperature * R_IDEAL_GAS_EQUATION);
+          this.cabinAir.merge(tankAir.remove(transferMoles));
+        }
+      } else if (pressureDelta < 0) {
+        // cabin pressure higher than release pressure
+        const tAir = this.returnAir();
+        pressureDelta = cabinPressure - releasePressure;
+        if (tAir) pressureDelta = Math.min(cabinPressure - tAir.pressure(), pressureDelta);
+        // if location pressure is lower than cabin pressure
+        if (pressureDelta > 0) {
+          transferMoles = (pressureDelta * this.cabinAir.volume) / (this.cabinAir.temperature * R_IDEAL_GAS_EQUATION);
+          const removed = this.cabinAir.remove(transferMoles);
+          // just delete the cabin gas, we're in space or some shit
+          if (tAir) tAir.merge(removed);
         }
       }
     }
-    const o = this.occupant;
-    if (o) {
-      if (o.loc !== this) this.goOut(true);
-      else this.updateAlerts();
+    const occ = this.occupant;
+    if (occ) {
+      if (this.cell) {
+        const cellcharge = this.cell.charge / this.cell.maxcharge;
+        if (cellcharge >= 0.75) occ.clearAlert("charge");
+        else if (cellcharge >= 0.5) occ.throwAlert("charge", "/obj/screen/alert/lowcell", 1);
+        else if (cellcharge >= 0.25) occ.throwAlert("charge", "/obj/screen/alert/lowcell", 2);
+        else if (cellcharge >= 0.01) occ.throwAlert("charge", "/obj/screen/alert/lowcell", 3);
+        else occ.throwAlert("charge", "/obj/screen/alert/emptycell");
+      }
+      const integrity = (this.objIntegrity / this.maxIntegrity) * 100;
+      if (integrity >= 30 && integrity <= 45) occ.throwAlert("mech damage", "/obj/screen/alert/low_mech_integrity", 1);
+      else if (integrity >= 15 && integrity <= 35) occ.throwAlert("mech damage", "/obj/screen/alert/low_mech_integrity", 2);
+      else if (integrity <= 15) occ.throwAlert("mech damage", "/obj/screen/alert/low_mech_integrity", 3);
+      else occ.clearAlert("mech damage");
+      // recursive check to handle all cases regarding very nested occupants,
+      // such as brainmob inside brainitem inside MMI inside mecha
+      let checking: Atom | null = occ.loc;
+      while (checking) {
+        if (checking.isTurf()) {
+          // hit a turf before hitting the mecha, seems like they have been moved out
+          occ.clearAlert("charge");
+          occ.clearAlert("mech damage");
+          this.removeActions(occ, true);
+          this.occupant = null;
+          break;
+        } else if (checking === this) break;
+        checking = checking.loc;
+      }
     }
     if (this.lights) this.usePower(2);
-    if (!this.enclosed && o?.incapacitated()) {
-      this.visibleMessage(`<span class='warning'>${e(o.name)} tumbles out of the cockpit!</span>`);
+    // no sides mean it's easy to just sorta fall out if you're incapacitated
+    if (!this.enclosed && this.occupant?.incapacitated()) {
+      this.visibleMessage(`<span class='warning'>${e(this.occupant.name)} tumbles out of the cockpit!</span>`);
+      // Maybe we should install seat belts?
       this.goOut();
     }
     return undefined;
   }
-  /** The charge and integrity alerts */
-  updateAlerts() {
-    const o = this.occupant as (Living & { mechAlerts?: { id: string; icon: string; state: string; name: string; desc: string }[] }) | null;
-    if (!o) return;
-    const out: { id: string; icon: string; state: string; name: string; desc: string }[] = [];
-    if (this.cell) {
-      const f = this.cell.charge / Math.max(1, this.cell.maxcharge);
-      if (f < 0.75) out.push(f <= 0 ? { id: "charge", icon: "icons/mob/screen_alert", state: "emptycell", name: "Out of Power", desc: "Unit's power cell has no charge remaining. No modules available until power cell is recharged." } : { id: "charge", icon: "icons/mob/screen_alert", state: `lowcell${f >= 0.5 ? 1 : f >= 0.25 ? 2 : 3}`, name: "Low Charge", desc: "Unit's power cell is running low." });
+
+  /** fire_act(): an open canopy lights its pilot */
+  override fireAct(exposedTemperature: number, exposedVolume: number) {
+    const r = super.fireAct(exposedTemperature, exposedVolume);
+    const occ = this.occupant;
+    if (occ && !this.enclosed && !this.siliconPilot) {
+      if (occ.fireStacks < 5) occ.fireStacks += 1;
+      occ.igniteMob();
     }
-    const integrity = (this.objIntegrity / this.maxIntegrity) * 100;
-    if (integrity < 45) out.push({ id: "mech damage", icon: "icons/mob/screen_alert", state: `low_mech_integrity${integrity >= 30 ? 1 : integrity >= 15 ? 2 : 3}`, name: "Mech Damaged", desc: "Mech integrity is low." });
-    const key = JSON.stringify(out);
-    if (key !== JSON.stringify(o.mechAlerts ?? [])) {
-      o.mechAlerts = out;
-      o.updateHud();
-    }
+    return r;
   }
 
-  // ---- getting in and out ----
-  /** operation_allowed() */
-  operationAllowed(m: Mob) {
-    if (!this.operationReqAccess.length || m.hasUnlimitedAccess()) return true;
-    const acc = m.getAccess();
-    return this.operationReqAccess.every((a) => acc.includes(a));
-  }
-  /** internals_access_allowed(): one of the internals keycodes */
-  internalsAccessAllowed(m: Mob) {
-    if (m.hasUnlimitedAccess()) return true;
-    const acc = m.getAccess();
-    return this.internalsReqAccess.some((a) => acc.includes(a));
-  }
-  dnaOf(m: Mob) {
-    return (m as Mob & { dnaUniqueEnzymes?(): string }).dnaUniqueEnzymes?.() ?? (m as Mob & { realName?: string }).realName ?? m.name;
-  }
-  /** MouseDrop_T(): climbing in */
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (dropped !== user || user.incapacitated() || !user.adjacent(this)) return false;
-    if (!(user instanceof Human)) return true;
-    if (this.occupant) return user.toChat(`<span class='warning'>The ${e(this.name)} is already occupied!</span>`), true;
-    if (this.dnaLock && this.dnaOf(user) !== this.dnaLock) return user.toChat(`<span class='warning'>Access denied. ${e(this.name)} is secured with a DNA lock.</span>`), true;
-    if (!this.operationAllowed(user)) return user.toChat("<span class='warning'>Access denied. Insufficient operation keycodes.</span>"), true;
-    if (user.buckledTo) return user.toChat("<span class='warning'>You are currently buckled and cannot move.</span>"), true;
-    if (user.buckledMobs.length) return user.toChat("<span class='warning'>You can't enter the exosuit with other creatures attached to you!</span>"), true;
-    this.visibleMessage(`${e(user.name)} starts to climb into ${e(this.name)}.`);
-    if (!(await user.doAfter(this.enterDelay, this))) {
-      user.toChat("<span class='warning'>You stop entering the exosuit!</span>");
-      return true;
-    }
-    if (this.objIntegrity <= 0) user.toChat(`<span class='warning'>You cannot get in the ${e(this.name)}, it has been destroyed!</span>`);
-    else if (this.occupant) user.toChat(`<span class='danger'>${e((this.occupant as Living).name)} was faster! Try better next time, loser.</span>`);
-    else if (user.buckledTo || user.buckledMobs.length) user.toChat("<span class='warning'>You can't enter the exosuit right now.</span>");
-    else this.movedInside(user);
-    return true;
-  }
-  /** moved_inside() */
-  movedInside(h: Living) {
-    if (!h.client || !h.adjacent(this)) return false;
-    h.stopPulling();
-    this.occupant = h;
-    h.forceMove(this);
-    h.eye = this;
-    this.grantActions(h, true);
-    this.dir = this.dirIn;
-    this.updateIcon();
-    this.playSound("sound/machines/windowdoor.ogg", 50, true);
-    if (!this.internalDamage) h.client?.sendSound({ file: "sound/mecha/nominal", volume: 50 });
-    log(LogCategory.Game, `${h.ckey} moved into ${this.name} as pilot`);
-    return true;
-  }
-  /** container_resist() / the eject button: a moment to climb out */
-  async containerResist(user: Mob) {
-    if (user !== this.occupant) return;
-    this.isCurrentlyEjecting = true;
-    user.toChat("<span class='notice'>You begin the ejection procedure. Equipment is disabled during this process. Hold still to finish ejecting.</span>");
-    const gravity = !!(await import("../power/gravity")).hasGravity(this.getTurf());
-    if (await user.doAfter(gravity ? this.exitDelay : 0, this)) {
-      user.toChat("<span class='notice'>You exit the mech.</span>");
-      this.goOut();
-    } else user.toChat("<span class='notice'>You stop exiting the mech. Weapons are enabled again.</span>");
-    this.isCurrentlyEjecting = false;
-  }
-  /** go_out() */
-  goOut(_forced = false, to?: Atom | null) {
-    const o = this.occupant;
-    if (!o) return;
-    (o as Living & { mechAlerts?: unknown[] }).mechAlerts = [];
-    this.removeActions(o);
-    this.occupant = null;
-    if (o.eye === this) o.eye = null;
-    if (o.loc === this) o.forceMove(to ?? this.getTurf());
-    if (this.zoomMode) {
-      o.client?.setViewRange(7);
-      this.zoomMode = false;
-    }
-    this.dir = this.dirIn;
-    this.updateIcon();
-    o.updateHud();
-    log(LogCategory.Game, `${o.ckey} moved out of ${this.name}`);
-  }
-  /** Old name kept for the things that call it (the mech bay, admin tools) */
-  eject() {
-    this.goOut();
-  }
-  get pilot() {
-    return this.occupant;
-  }
-  /** attack_ai(): handled in mecha/ai_pilot.ts */
-  override attackAI(user: Mob): boolean {
-    if (user.isType("/mob/living/silicon/ai")) world.events.emit("aiClickMech", user, this);
-    return true;
-  }
-  /** silicon_pilot: an AI is flying it (mecha/ai_pilot.ts) */
-  get siliconPilot() {
-    return !!this.occupant?.isType("/mob/living/silicon/ai");
-  }
-  override exited(thing: Movable, newLoc: Atom | null) {
-    super.exited(thing, newLoc);
-    if (thing === this.occupant) this.goOut(true, newLoc);
+  /** drop_item(): Derpfix, but may be useful in future for engineering exosuits */
+  dropItem() {}
+
+  /** Hear(): the pilot's words go to the microphone, and a speech bubble flicks over the mech */
+  hearOccupant(speaker: Atom, rawMessage: string) {
+    if (speaker !== this.occupant) return;
+    // talk_into() is handed `text`, not the message, so nothing comes out of the microphone
+    if (this.radio?.broadcasting) this.radio.talkInto(speaker, "", null);
+    const speechBubbleRecipients = world.mobsInView(this, 7).filter((M) => M.client);
+    flickSpeechBubble(this, `machine${sayTest(rawMessage)}`, speechBubbleRecipients);
   }
 
-  // ---- the action buttons (mecha_actions.dm) ----
-  actionIds(human: boolean): MechActionId[] {
-    const out: MechActionId[] = [];
-    if (human) out.push("eject");
-    if (this.enclosed) out.push("internals");
-    out.push("cycle", "lights", "stats", "strafe", ...this.extraActions);
-    return out;
-  }
-  actionFor(id: MechActionId): MobAction {
-    const names: Record<MechActionId, string> = { eject: "Eject From Mech", internals: "Toggle Internal Airtank Usage", cycle: "Cycle Equipment", lights: "Toggle Lights", stats: "View Stats", strafe: "Toggle Strafing", thrusters: "Toggle Thrusters", defense: "Toggle an energy shield that blocks all attacks from the faced direction at a heavy power cost.", overload: "Toggle leg actuators overload", smoke: "Smoke", zoom: "Zoom", damtype: "Reconfigure arm microtool arrays", phasing: "Toggle Phasing" };
-    const states: Record<MechActionId, () => string> = {
-      eject: () => "mech_eject", internals: () => `mech_internals_${this.useInternalTank ? "on" : "off"}`, cycle: () => `mech_cycle_equip_${this.selected ? "on" : "off"}`,
-      lights: () => `mech_lights_${this.lights ? "on" : "off"}`, stats: () => "mech_view_stats", strafe: () => "strafe", thrusters: () => `mech_thrusters_${this.thrustersActive ? "on" : "off"}`,
-      defense: () => `mech_defense_mode_${this.defenseMode ? "on" : "off"}`, overload: () => `mech_overload_${this.legOverloadMode ? "on" : "off"}`, smoke: () => "mech_smoke", zoom: () => `mech_zoom_${this.zoomMode ? "on" : "off"}`,
-      damtype: () => `mech_damtype_${this.meleeDamtype}`, phasing: () => `mech_phasing_${this.phasing ? "on" : "off"}`,
-    };
-    return { id: `mech_${id}`, name: names[id], icon: "icons/mob/actions/actions_mecha", state: states[id](), use: (m) => this.useAction(m, id) };
-  }
-  grantActions(m: Mob, human = false) {
-    for (const id of this.actionIds(human)) m.addAction(this.actionFor(id));
-  }
-  removeActions(m: Mob) {
-    for (const id of this.actionIds(true)) m.removeAction(`mech_${id}`);
-  }
-  refreshActions() {
-    const o = this.occupant;
-    if (o) for (const id of this.actionIds(true)) if (o.actions.some((a) => a.id === `mech_${id}`)) o.addAction(this.actionFor(id));
-  }
-  useAction(m: Mob, id: MechActionId) {
-    if (m !== this.occupant || m.incapacitated()) return;
-    switch (id) {
-      case "eject":
-        void this.containerResist(m);
-        break;
-      case "internals":
-        this.useInternalTank = !this.useInternalTank;
-        this.occupantMessage(`Now taking air from ${this.useInternalTank ? "internal airtank" : "environment"}.`);
-        break;
-      case "cycle":
-        this.cycleEquipment();
-        break;
-      case "lights":
-        this.lights = !this.lights;
-        this.lightRange = this.lights ? this.lightsPower : 0;
-        this.occupantMessage(`Toggled lights ${this.lights ? "on" : "off"}.`);
-        break;
-      case "stats":
-        this.showStats(m);
-        break;
-      case "strafe":
-        this.toggleStrafe();
-        break;
-      case "thrusters":
-        if (this.getCharge() > 0) {
-          this.thrustersActive = !this.thrustersActive;
-          this.occupantMessage(`<font color='${this.thrustersActive ? "blue" : "red"}'>Thrusters ${this.thrustersActive ? "en" : "dis"}abled.</font>`);
-        }
-        break;
-      case "defense":
-        world.events.emit("mechDefenseToggle", this);
-        break;
-      case "overload":
-        this.setLegOverload(!this.legOverloadMode);
-        break;
-      case "smoke":
-        if (this.smokeReady && this.smoke > 0) {
-          world.spawn("/obj/effect/particle_effect/smoke", this.getTurf());
-          for (const n of world.turfsInRange(this.getTurf()!, 1)) if (n !== this.getTurf() && !n.density) world.spawn("/obj/effect/particle_effect/smoke", n);
-          this.smoke--;
-          this.smokeReady = false;
-          this.addTimer(() => (this.smokeReady = true), this.smokeCooldown);
-        }
-        break;
-      case "zoom":
-        this.zoomMode = !this.zoomMode;
-        this.occupantMessage(`<font color='${this.zoomMode ? "blue" : "red"}'>Zoom mode ${this.zoomMode ? "en" : "dis"}abled.</font>`);
-        m.client?.setViewRange(this.zoomMode ? 12 : 7);
-        if (this.zoomMode) m.client?.sendSound({ file: "sound/mecha/imag_enh", volume: 50 });
-        break;
-      case "damtype": {
-        const next = { tox: "brute", brute: "fire", fire: "tox" } as const;
-        const msg = { brute: "Your exosuit's hands form into fists.", fire: "A torch tip extends from your exosuit's hand, glowing red.", tox: "A bone-chillingly thick plasteel needle protracts from the exosuit's palm." };
-        this.meleeDamtype = next[this.meleeDamtype];
-        this.occupantMessage(msg[this.meleeDamtype]);
-        this.playSound("sound/mecha/mechmove01.ogg", 50, true);
-        break;
+  // ---- action processing ----
+  /** click_action() */
+  async clickAction(target: Atom, user: Mob, params?: Record<string, unknown>) {
+    if (!this.occupant || this.occupant !== user) return;
+    // Prevents inventory from being drilled
+    if (!target.isTurf() && !target.loc?.isTurf()) return;
+    if (this.completelyDisabled) return;
+    if (this.isCurrentlyEjecting) return;
+    if (this.phasing) return this.occupantMessage("<span class='warning'>Unable to interact with objects while phasing.</span>");
+    if (user.incapacitated()) return;
+    if (this.state) return this.occupantMessage("<span class='warning'>Maintenance protocols in effect.</span>");
+    if (!this.getCharge()) return;
+    if (this === target) return;
+    const dirToTarget = dirTo(this.x, this.y, target.x, target.y);
+    // wrong direction
+    if (dirToTarget && !(dirToTarget & this.dir)) return;
+    if (this.internalDamage & MECHA_INT_CONTROL_LOST) {
+      const picked = viewAround(target, 3);
+      if (!picked.length) return;
+      target = pick(picked);
+    }
+    const L = user as Living;
+    const sel = this.selected;
+    if (!this.adjacent(target)) {
+      if (sel?.isRanged()) {
+        if (L.hasTrait?.(Trait.Pacifism) && sel.harmful) return user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");
+        if (await sel.action(target, params)) sel.startCooldown();
       }
-      case "phasing":
-        this.phasing = !this.phasing;
-        this.occupantMessage(`<font color="${this.phasing ? "#00f\">En" : "#f00\">Dis"}abled phasing.</font>`);
-        break;
-    }
-    this.refreshActions();
-    this.refreshStats();
-  }
-  /** mech_cycle_equip */
-  cycleEquipment() {
-    const avail = this.equipment.filter((m) => m.selectable);
-    if (!avail.length) return this.occupantMessage("No equipment available.");
-    if (!this.selected) {
-      this.selected = avail[0];
-      return this.occupantMessage(`You select ${e(this.selected.name)}`);
-    }
-    const i = avail.indexOf(this.selected);
-    if (i === avail.length - 1) {
-      this.selected = null;
-      this.occupantMessage("You switch to no equipment");
+    } else if (sel?.isMelee()) {
+      if (target instanceof Living && sel.harmful && L.hasTrait?.(Trait.Pacifism)) return user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");
+      if (await sel.action(target, params)) sel.startCooldown();
     } else {
-      this.selected = avail[i + 1];
-      this.occupantMessage(`You switch to ${e(this.selected.name)}`);
-    }
-  }
-  toggleStrafe() {
-    this.strafe = !this.strafe;
-    this.occupantMessage(`Toggled strafing mode ${this.strafe ? "on" : "off"}.`);
-  }
-  override altClick(user: Mob) {
-    if (user === this.occupant && !user.incapacitated()) this.toggleStrafe();
-    return true;
-  }
-  setLegOverload(on: boolean) {
-    this.legOverloadMode = on;
-    const v = resolvedVars(this.type);
-    if (on) {
-      this.bumpsmash = true;
-      this.stepIn = Math.min(1, Math.round(this.stepIn / 2));
-      this.stepEnergyDrain = Math.max(this.overloadStepEnergyDrainMin, this.stepEnergyDrain * this.legOverloadCoeff);
-      this.occupantMessage("<span class='danger'>You enable leg actuators overload.</span>");
-    } else {
-      this.bumpsmash = false;
-      this.stepIn = Number(v.stepIn ?? 10);
-      this.stepEnergyDrain = this.normalStepEnergyDrain;
-      this.occupantMessage("<span class='notice'>You disable leg actuators overload.</span>");
+      if (this.internalDamage & MECHA_INT_CONTROL_LOST) {
+        const near = oviewAround(this, 1);
+        target = pick(near) ?? target;
+      }
+      if (!this.meleeCanHit || !target) return;
+      target.mechMeleeAttack(this);
+      this.meleeCanHit = 0;
+      this.addTimer(() => (this.meleeCanHit = 1), this.meleeCooldown);
     }
   }
 
-  /** aimob_enter_mech(): a mecha pilot mob climbs in, if it's next to the mech and nobody else is */
-  aimobEnterMech(pilot: Living & { mecha: Mecha | null }) {
-    if (!pilot.adjacent(this) || this.occupant) return;
-    this.occupant = pilot;
-    pilot.mecha = this;
-    pilot.forceMove(this);
-    this.updateIcon();
-    // Needed for checks, and in case a badmin puts somebody in the mob
-    this.grantActions(pilot);
-  }
-  /** aimob_exit_mech() */
-  aimobExitMech(pilot: Living & { mecha: Mecha | null }) {
-    if (this.occupant === pilot) this.occupant = null;
-    if (pilot.mecha === this) pilot.mecha = null;
-    this.updateIcon();
-    pilot.forceMove(this.getTurf());
-    this.removeActions(pilot);
-  }
+  /** range_action() */
+  rangeAction(_target: Atom) {}
 
   // ---- movement ----
-  /** A remote_control pilot (an uploaded AI): client/Move() relays its keys here */
-  remoteMove(user: Mob, dir: number) {
-    this.relaymove(user, dir);
-  }
-  relaymove(user: Mob, dir: number) {
-    if (!dir) return;
-    if (user !== this.occupant) {
-      user.forceMove(this.getTurf());
-      user.toChat(`<span class='notice'>You climb out from ${e(this.name)}.</span>`);
-      return;
+  /** Move(): a severed port connection (the onMove event has no listeners) */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    // Something moved us and broke connection
+    if (this.internalTank?.disconnect()) {
+      this.occupantMessage("<span class='warning'>Air port connection has been severed!</span>");
+      this.logMessage("Lost connection to gas port.");
     }
-    if (this.state) {
-      this.occupantMessage("<span class='danger'>Maintenance protocols in effect.</span>");
-      return;
-    }
-    return this.domove(dir);
   }
-  domove(dir: number): number | undefined {
-    if (this.canMoveAt >= Date.now()) return undefined;
-    // Process_Spacemove(): something to push off from, or thrusters
-    if (!movableSpacemove(this)) {
-      if (!(this.thrustersActive && this.usePower(this.stepEnergyDrain))) {
-        const backup = getMovableSpacemoveBackup(this);
-        if (!backup) return undefined;
-        if (pushOff(backup, dir)) this.occupantMessage(`<span class='info'>You push off ${backup.name} to propel yourself.</span>`);
+
+  /** Process_Spacemove() */
+  processSpacemove(movementDir = 0): boolean {
+    if (movableSpacemove(this)) return true;
+    if (this.thrustersActive && movementDir && this.usePower(this.stepEnergyDrain)) return true;
+    const backup = getMovableSpacemoveBackup(this);
+    if (backup) {
+      if (backup instanceof Movable && movementDir && !backup.anchored) {
+        if (newtonianMove(backup, turnDir(movementDir, 180)) && this.occupant) this.occupant.toChat(`<span class='info'>You push off ${e(backup.name)} to propel yourself.</span>`);
       }
+      return true;
     }
-    if (!this.hasCharge(this.stepEnergyDrain)) return undefined;
-    if (this.zoomMode) {
-      if (Date.now() - this.lastMessage > 2000) {
-        this.occupantMessage("Unable to move while in zoom mode.");
-        this.lastMessage = Date.now();
-      }
-      return undefined;
-    }
-    const old = this.loc;
-    let moved: boolean;
-    if (this.internalDamage & MECHA_INT_CONTROL_LOST) moved = this.mechStep(pick([1, 2, 4, 8]));
-    else if (this.dir !== dir && !this.strafe) moved = this.mechTurn(dir);
-    else moved = this.mechStep(dir);
-    if (moved || this.loc !== old) {
-      this.usePower(this.stepEnergyDrain);
-      this.canMoveAt = Date.now() + this.stepIn * 100;
-      return this.stepIn * 100;
-    }
-    return undefined;
-  }
-  mechTurn(dir: number) {
-    this.dir = dir;
-    if (this.turnsound) this.playSound(this.turnsound, 40, true);
-    return true;
-  }
-  mechStep(dir: number) {
-    const facing = this.dir;
-    this.anchored = false;
-    const moved = this.step(dir);
-    this.anchored = true;
-    if (this.strafe) this.dir = facing;
-    if (moved && this.stepsound) this.playSound(this.stepsound, 40, true);
-    if (moved) world.events.emit("mechMoved", this);
-    return moved;
-  }
-  /** Bump(): phase through, smash through, or shove */
-  override bump(obstacle: Atom): boolean {
-    if (this.phasing && this.getCharge() >= this.phasingEnergyDrain && !this.throwing) {
-      const next = this.getTurf()?.getStep(this.dir);
-      if (next) {
-        this.forceMove(next);
-        this.usePower(this.phasingEnergyDrain);
-        this.canMoveAt = Date.now() + this.stepIn * 300;
-      }
-      return false;
-    }
-    // Thrown into it
-    if (super.bump(obstacle)) return true;
-    if (this.bumpsmash && this.occupant && this.nextsmash < Date.now()) {
-      obstacle.mechMeleeAttack(this);
-      this.nextsmash = Date.now() + this.smashcooldown * 100;
-      const next = this.getTurf()?.getStep(this.dir);
-      if (obstacle.destroyed || (next && obstacle.canPass(this, next, this.getTurf()))) this.step(this.dir);
-    }
-    if (obstacle instanceof Movable && !obstacle.isTurf() && !obstacle.anchored) obstacle.step(this.dir);
     return false;
   }
 
-  // ---- using it ----
-  /** click_action(): the pilot's click, from ClickOn() or an AI's middle click */
-  async clickAction(target: Atom, user: Mob, params?: Record<string, unknown>) {
-    if (!this.occupant || this.occupant !== user) return;
-    if (user.incapacitated() || this.isCurrentlyEjecting) return;
-    if (target === this) return this.showStats(user);
-    if (!target.isTurf() && !target.loc?.isTurf()) return; // no drilling the inventory
-    if (this.phasing) return this.occupantMessage("<span class='warning'>Unable to interact with objects while phasing.</span>");
-    if (this.state) return this.occupantMessage("<span class='warning'>Maintenance protocols in effect.</span>");
-    if (!this.getCharge()) return;
-    if (!this.facing(target)) return;
-    if (this.internalDamage & MECHA_INT_CONTROL_LOST) {
-      const near = [...world.turfsInRange(target.getTurf()!, 3)];
-      target = pick(near.flatMap((t) => [t, ...t.contents])) ?? target;
-    }
-    const pacifist = user instanceof Living && user.hasTrait(Trait.Pacifism);
-    const sel = this.selected;
-    if (!world.adjacent(this, target)) {
-      if (sel?.isRanged()) {
-        if (pacifist && sel.harmful) return user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");
-        if (sel.actionChecks(target) && (await sel.action(target, params))) sel.startCooldown();
-      }
-      return;
-    }
-    if (sel?.isMelee()) {
-      if (target instanceof Living && sel.harmful && pacifist) return user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");
-      if (sel.actionChecks(target) && (await sel.action(target, params))) sel.startCooldown();
-      return;
-    }
-    if (!this.meleeCanHit) return;
-    target.mechMeleeAttack(this);
-    this.meleeCanHit = false;
-    this.addTimer(() => (this.meleeCanHit = true), this.meleeCooldown);
-  }
-  /** do_attack_animation(): the movable's wiggle towards what it hit */
-  doAttackAnimation(target: Atom) {
-    world.fx({ kind: "attack", id: this.id, target: target.id }, this);
-  }
-  /** mecha_defense.dm mech_melee_attack(): another mech's punch drains the cell first; only brute and burn hurt */
-  override mechMeleeAttack(M: Mecha): unknown {
-    if (!this.hasCharge(this.meleeEnergyDrain)) return 0;
-    this.usePower(this.meleeEnergyDrain);
-    if (M.meleeDamtype === "brute" || M.meleeDamtype === "fire") {
-      log(LogCategory.Attack, `${M.occupant?.ckey ?? "nobody"} attacked ${this.name} with ${M.name} (INTENT: ${String(M.occupant?.intent ?? "").toUpperCase()}) (DAMTYPE: ${M.meleeDamtype.toUpperCase()})`);
-      return super.mechMeleeAttack(M);
-    }
-    return undefined;
-  }
-  /** mech_toxin_damage() */
-  mechToxinDamage(target: Living) {
-    this.playSound("sound/effects/spray2.ogg", 50, true);
-    const r = (target as Living & { reagents?: { amount(p: string): number; add(p: string, n: number): number } }).reagents;
-    if (!r) return;
-    if (r.amount("/datum/reagent/cryptobiolin") + this.force < this.force * 2) r.add("/datum/reagent/cryptobiolin", this.force / 2);
-    if (r.amount("/datum/reagent/toxin") + this.force < this.force * 2) r.add("/datum/reagent/toxin", this.force / 2.5);
+  /** remote_control: an AI or MMI pilot's keys come through client/Move() */
+  remoteMove(user: Mob, dir: number) {
+    this.relaymove(user, dir);
   }
 
-  // ---- damage (mecha_defense.dm) ----
-  /** get_armour_facing(): the attacker's angle from where we're facing */
-  armourFacing(attackDir: number) {
-    if (!attackDir) return 1;
-    const rel = (((DIR_ANGLE[attackDir] ?? 0) - (DIR_ANGLE[this.dir] ?? 0)) % 360 + 360) % 360;
-    if (rel === 0) return this.facingModifiers.front;
-    if (rel === 180) return this.facingModifiers.back;
-    if (rel === 45 || rel === 315) return this.facingModifiers.front;
-    if (rel === 135 || rel === 225) return this.facingModifiers.back;
-    return this.facingModifiers.side;
-  }
-  /** take_damage() with run_obj_armor(): boosters, facing, deflection, then internal damage */
-  mechTakeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, attackDir = 0) {
-    let deflect = 1;
-    let damageMod = 1;
-    const booster = flag === "bullet" || flag === "laser" || flag === "energy" ? this.equipment.find((x) => x.isType("/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster")) : flag === "melee" ? this.equipment.find((x) => x.isType("/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster")) : null;
-    const b = booster as (MechEquipment & { react?(): boolean; deflectCoeff?: number; damageCoeff?: number }) | undefined;
-    if (b?.react?.()) {
-      deflect *= b.deflectCoeff ?? 1;
-      damageMod *= b.damageCoeff ?? 1;
-    }
-    if (attackDir) {
-      const f = this.armourFacing(attackDir);
-      damageMod /= f;
-      deflect *= f;
-    }
-    const shield = { blocked: false, damage: amount };
-    world.events.emit("mechHit", this, attackDir, shield);
-    if (shield.blocked) return 0;
-    if (prob(this.deflectChance * deflect)) {
-      this.visibleMessage(`<span class='danger'>${e(this.name)}'s armour deflects the attack!</span>`);
+  /** relaymove() */
+  relaymove(user: Mob, direction: number): number | undefined {
+    if (this.completelyDisabled) return undefined;
+    if (!direction) return undefined;
+    // While not "realistic", this piece is player friendly
+    if (user !== this.occupant) {
+      user.forceMove(this.getTurf());
+      user.toChat(`<span class='notice'>You climb out from ${e(this.name)}.</span>`);
       return 0;
     }
-    const dealt = super.takeDamage(amount * damageMod, damageType, flag, sound);
-    if (dealt > 0 && this.objIntegrity > 0) {
-      world.events.emit("sparks", this);
-      if (flag === "fire") this.checkForInternalDamage([MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL]);
-      else if (flag === "melee") this.checkForInternalDamage([MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST]);
-      else this.checkForInternalDamage([MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST, MECHA_INT_SHORT_CIRCUIT]);
-      if (dealt >= 5 || prob(33)) this.occupantMessage("<span class='userdanger'>Taking damage!</span>");
+    if (this.internalTank?.connectedPort) {
+      if (world.time - this.lastMessage > 20) {
+        this.occupantMessage("<span class='warning'>Unable to move while connected to the air system port!</span>");
+        this.lastMessage = world.time;
+      }
+      return 0;
     }
-    return dealt;
-  }
-  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, attackDir = 0) {
-    return this.mechTakeDamage(amount, damageType, flag, sound, attackDir);
-  }
-  /** check_for_internal_damage() */
-  checkForInternalDamage(possible: number[], ignoreThreshold = false) {
-    possible = this.filterInternalDamage(possible);
-    const low = ignoreThreshold || (this.objIntegrity * 100) / this.maxIntegrity < this.internalDamageThreshold;
-    if (prob(20) && low) {
-      const fresh = possible.filter((f) => !(this.internalDamage & f));
-      if (fresh.length) this.setInternalDamage(pick(fresh));
+    if (this.state) {
+      this.occupantMessage("<span class='danger'>Maintenance protocols in effect.</span>");
+      return undefined;
     }
-    if (prob(5) && low && this.equipment.length) pick(this.equipment).qdel();
+    return this.domove(direction);
   }
-  filterInternalDamage(possible: number[]) {
-    return possible;
-  }
-  setInternalDamage(flag: number) {
-    this.internalDamage |= flag;
-    this.occupant?.client?.sendSound({ file: "sound/machines/warning-buzzer", volume: 50 });
-  }
-  clearInternalDamage(flag: number) {
-    if (!(this.internalDamage & flag)) return;
-    if (flag === MECHA_INT_TEMP_CONTROL) this.occupantMessage("<span class='boldnotice'>Life support system reactivated.</span>");
-    else if (flag === MECHA_INT_FIRE) this.occupantMessage("<span class='boldnotice'>Internal fire extinquished.</span>");
-    else if (flag === MECHA_INT_TANK_BREACH) this.occupantMessage("<span class='boldnotice'>Damaged internal tank has been sealed.</span>");
-    this.internalDamage &= ~flag;
-  }
-  fullRepair(chargeCell: boolean) {
-    this.objIntegrity = this.maxIntegrity;
-    if (this.cell && chargeCell) this.cell.charge = this.cell.maxcharge;
-    for (const f of [MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL, MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST]) this.clearInternalDamage(f);
-  }
-  /** bullet_act(): an open canopy lets head and chest shots through to the pilot; otherwise obj_defense's hit */
-  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
-    if (!this.enclosed && this.occupant && !this.siliconPilot && !P.forceHit && (P.defZone === "head" || P.defZone === "chest")) {
-      // If the sides are open, the occupant can be hit
-      this.occupant.bulletAct(P);
-      return BulletAct.Hit;
+
+  domove(direction: number): number {
+    if (this.canMove >= world.time) return 0;
+    if (!this.processSpacemove(direction)) return 0;
+    if (!this.hasCharge(this.stepEnergyDrain)) return 0;
+    if (this.zoomMode) {
+      if (world.time - this.lastMessage > 20) {
+        this.occupantMessage("Unable to move while in zoom mode.");
+        this.lastMessage = world.time;
+      }
+      return 0;
     }
-    return super.bulletAct(P, defZone);
-  }
-  override exAct(severity: number) {
-    if (prob(this.deflectChance)) severity++;
-    for (const eq of this.equipment) eq.exAct(severity + 1);
-    this.occupant?.exAct(severity + 1);
-    if (severity === 1) this.mechTakeDamage(this.maxIntegrity, "brute", "bomb", false);
-    else if (severity === 2) this.mechTakeDamage(rand(this.maxIntegrity / 3, this.maxIntegrity / 1.5), "brute", "bomb", false);
-    else if (severity === 3) this.mechTakeDamage(rand(this.maxIntegrity / 10, this.maxIntegrity / 3), "brute", "bomb", false);
-  }
-  override empAct(severity: number) {
-    super.empAct(severity);
-    if (this.getCharge() && this.cell) {
-      this.usePower(this.cell.charge / 3 / (severity * 2));
-      this.mechTakeDamage(30 / severity, "burn", "energy", true);
+    let moveResult: boolean;
+    const oldloc = this.loc;
+    if (this.internalDamage & MECHA_INT_CONTROL_LOST) moveResult = this.mechsteprand();
+    else if (this.dir !== direction && (!this.strafe || this.occupant?.client?.keysHeld?.has("Alt"))) moveResult = this.mechturn(direction);
+    else moveResult = this.mechstep(direction);
+    // halfway done diagonal move still returns false
+    if (moveResult || this.loc !== oldloc) {
+      this.usePower(this.stepEnergyDrain);
+      this.canMove = world.time + this.stepIn;
+      return 1;
     }
-    if (!this.equipmentDisabled) this.occupant?.toChat("<span class='danger'>Error -- Connection to equipment control unit has been lost.</span>");
-    this.equipmentDisabled = true;
-    this.addTimer(() => {
-      this.equipmentDisabled = false;
-      this.occupant?.client?.sendSound({ file: "sound/items/timer", volume: 50 });
-      this.occupantMessage("<span class='notice'>Equipment control unit has been rebooted successfully.</span>");
-    }, 30);
+    return 0;
   }
-  override temperatureExpose(_air: unknown, temp: number) {
-    if (temp > this.maxTemperature) this.mechTakeDamage(5, "burn", "fire", true);
-  }
-  override fireAct(temp: number, volume: number) {
-    super.fireAct(temp, volume);
-    const o = this.occupant;
-    if (o && !this.enclosed && !this.siliconPilot) {
-      if (o.fireStacks < 5) o.fireStacks += 1;
-      o.igniteMob();
-    }
-  }
-  override attackHand(user: Mob) {
-    user.changeNextMove(8);
-    user.doAttackAnimation?.(this, null);
-    this.playSound("sound/weapons/tap.ogg", 40, true, -1);
-    user.visibleMessage(`<span class='danger'>${e(user.name)} hits ${e(this.name)}. Nothing happens.</span>`);
+
+  mechturn(direction: number) {
+    this.dir = direction;
+    if (this.turnsound) this.playSound(this.turnsound, 40, true);
     return true;
   }
 
-  // ---- maintenance (mecha_defense.dm attackby) ----
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/mecha_ammo")) {
-      world.events.emit("mechAmmoResupply", this, item, user);
+  mechstep(direction: number) {
+    const currentDir = this.dir;
+    const result = this.step(direction, true);
+    if (this.strafe) this.dir = currentDir;
+    if (result && this.stepsound) this.playSound(this.stepsound, 40, true);
+    return result;
+  }
+
+  mechsteprand() {
+    const result = this.step(pick([1, 2, 4, 8, 5, 6, 9, 10]), true);
+    if (result && this.stepsound) this.playSound(this.stepsound, 40, true);
+    return result;
+  }
+
+  /** Bump(): phase through, or (thrown) hit it, smash it with the leg actuators overloaded, and shove what's loose */
+  override bump(obstacle: Atom): boolean {
+    if (this.phasing && (this.getCharge() ?? 0) >= this.phasingEnergyDrain && !this.throwing) {
+      if (!this.canMove) return false;
+      this.canMove = 0;
+      if (this.phaseState) world.fx({ kind: "flick", target: this.id, state: this.phaseState }, this);
+      this.forceMove(this.getTurf()?.getStep(this.dir) ?? null);
+      this.usePower(this.phasingEnergyDrain);
+      // VARSET_CALLBACK(src, can_move, TRUE)
+      this.addTimer(() => (this.canMove = 1), this.stepIn * 3);
+      return false;
+    }
+    // mech was thrown
+    if (super.bump(obstacle)) return true;
+    // Need a pilot to push the PUNCH button
+    if (this.bumpsmash && this.occupant && this.nextsmash < world.time) {
+      obstacle.mechMeleeAttack(this);
+      this.nextsmash = world.time + this.smashcooldown;
+      const ahead = this.getTurf()?.getStep(this.dir) ?? null;
+      if (!obstacle || obstacle.destroyed || (ahead && obstacle.canPass(this, ahead, this.getTurf()))) this.step(this.dir, true);
+    }
+    if (obstacle instanceof Movable && !obstacle.anchored && (obstacle.isType("/obj") || obstacle instanceof Mob)) obstacle.step(this.dir);
+    return false;
+  }
+
+  // ---- internal damage ----
+  /** check_for_internal_damage() */
+  checkForInternalDamage(possibleIntDamage: number[], ignoreThreshold = false) {
+    if (!possibleIntDamage.length) return;
+    const possible = [...possibleIntDamage];
+    if (prob(20) && (ignoreThreshold || (this.objIntegrity * 100) / this.maxIntegrity < this.internalDamageThreshold)) {
+      for (const T of [...possible]) if (this.internalDamage & T) possible.splice(possible.indexOf(T), 1);
+      const intDamFlag = possible.length ? pick(possible) : null;
+      if (intDamFlag) this.setInternalDamage(intDamFlag);
+    }
+    if (prob(5) && (ignoreThreshold || (this.objIntegrity * 100) / this.maxIntegrity < this.internalDamageThreshold)) {
+      const ME = this.equipment.length ? pick(this.equipment) : null;
+      ME?.qdel();
+    }
+  }
+
+  setInternalDamage(intDamFlag: number) {
+    this.internalDamage |= intDamFlag;
+    this.logMessage(`Internal damage of type ${intDamFlag}.`);
+    this.occupant?.client?.sendSound({ file: "sound/machines/warning-buzzer.ogg", volume: 100 });
+  }
+
+  clearInternalDamage(intDamFlag: number) {
+    if (this.internalDamage & intDamFlag) {
+      if (intDamFlag === MECHA_INT_TEMP_CONTROL) this.occupantMessage("<span class='boldnotice'>Life support system reactivated.</span>");
+      else if (intDamFlag === MECHA_INT_FIRE) this.occupantMessage("<span class='boldnotice'>Internal fire extinquished.</span>");
+      else if (intDamFlag === MECHA_INT_TANK_BREACH) this.occupantMessage("<span class='boldnotice'>Damaged internal tank has been sealed.</span>");
+    }
+    this.internalDamage &= ~intDamFlag;
+  }
+
+  // ---- AI piloting ----
+  /** attack_ai() */
+  override attackAI(user: Mob): boolean {
+    if (!isAI(user)) return false;
+    // Allows the Malf to scan a mech's status and loadout, helping it to decide if it is a worthy chariot
+    if (user.canDominateMechs) {
+      // Get diagnostic information!
+      for (const l of this.examine(user)) user.toChat(l);
+      const B = this.trackers[0];
+      if (B) {
+        user.toChat("<span class='danger'>Warning: Tracking Beacon detected. Enter at your own risk. Beacon Data:</span>");
+        user.toChat(`${B.getMechaInfo()}`);
+      }
+      // Nothing like a big, red link to make the player feel powerful!
+      user.toChat(`<a ${href(user, { ai_take_control: this.id })}><span class='userdanger'>ASSUME DIRECT CONTROL?</span></a><br>`);
+    } else {
+      for (const l of this.examine(user)) user.toChat(l);
+      if (this.occupant) {
+        user.toChat("<span class='warning'>This exosuit has a pilot and cannot be controlled.</span>");
+        return true;
+      }
+      const A = this.trackers.find((t) => t.isType("/obj/item/mecha_parts/mecha_tracking/ai_control"));
+      if (!A) {
+        user.toChat("<span class='warning'>You cannot control exosuits without AI control beacons installed.</span>");
+        return true;
+      }
+      user.toChat(`<span class='notice'><span data-icon='${e(this.icon)}' data-state='${e(this.iconState)}'></span> Status of ${e(this.name)}:</span>\n${A.getMechaInfo()}`);
+      user.toChat(`<a ${href(user, { ai_take_control: this.id })}><span class='boldnotice'>Take control of exosuit?</span></a><br>`);
+    }
+    return true;
+  }
+
+  /** transfer_ai(): from core or card to mech, called by the mech */
+  transferAi(interaction: number, user: Mob, AI: PilotAI | null, card: AiCard | null) {
+    if (card && (card as AiCard & { flush?: boolean }).flush) {
+      user.toChat("<span class='boldannounce'>ERROR</span>: AI flush is in progress, cannot execute transfer protocol.");
+      return;
+    }
+    switch (interaction) {
+      // Upload AI from mech to AI card
+      case AI_TRANS_TO_CARD: {
+        // Mech must be in maint mode to allow carding
+        if (!this.state) return user.toChat(`<span class='warning'>${e(this.name)} must have maintenance protocols active in order to allow a transfer.</span>`);
+        const occ = this.occupant;
+        // Mech does not have an AI for a pilot
+        if (!occ || !isAI(occ)) return user.toChat(`<span class='warning'>No AI detected in the ${e(this.name)} onboard computer.</span>`);
+        AI = occ;
+        // So the AI initially has power
+        AI.aiRestorePower();
+        AI.controlDisabled = true;
+        AI.radioEnabled = false;
+        AI.disconnectShell();
+        this.removeActions(AI, true);
+        this.occupant = null;
+        this.siliconPilot = false;
+        AI.forceMove(card);
+        card!.AI = AI;
+        AI.controlledMech = null;
+        AI.remoteControl = null;
+        this.iconState = `${initial<string>(this.type, "iconState")}-open`;
+        AI.toChat("You have been downloaded to a mobile storage device. Wireless connection offline.");
+        user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(AI.name)} (${rand(1000, 9999)}.exe) removed from ${e(this.name)} and stored within local memory.`);
+        break;
+      }
+      // Called by AIs on the mech
+      case AI_MECH_HACK: {
+        if (!AI) return;
+        AI.linkedCore = world.spawn("/obj/structure/AIcore/deactivated", AI.loc);
+        if (AI.canDominateMechs && this.occupant) {
+          // Oh, I am sorry, were you using that?
+          AI.toChat("<span class='warning'>Pilot detected! Forced ejection initiated!</span>");
+          this.occupant.toChat("<span class='danger'>You have been forcibly ejected!</span>");
+          // IT IS MINE, NOW. SUCK IT, RD!
+          this.goOut(true);
+        }
+        this.aiEnterMech(AI, interaction);
+        break;
+      }
+      // Using an AI card to upload to a mech
+      case AI_TRANS_FROM_CARD: {
+        AI = card?.AI ?? null;
+        if (!AI) return user.toChat("<span class='warning'>There is no AI currently installed on this device.</span>");
+        // Recall AI if shelled so it can be checked for a client
+        if (AI.deployedShell) AI.disconnectShell();
+        if (AI.stat || !AI.client) return user.toChat(`<span class='warning'>${e(AI.name)} is currently unresponsive, and cannot be uploaded.</span>`);
+        // Normal AIs cannot steal mechs!
+        if (this.occupant || this.dnaLock) return user.toChat(`<span class='warning'>Access denied. ${e(this.name)} is ${this.occupant ? "currently occupied" : "secured with a DNA lock"}.</span>`);
+        AI.controlDisabled = false;
+        AI.radioEnabled = true;
+        user.toChat(`<span class='boldnotice'>Transfer successful</span>: ${e(AI.name)} (${rand(1000, 9999)}.exe) installed and executed successfully. Local copy has been removed.`);
+        card!.AI = null;
+        this.aiEnterMech(AI, interaction);
+        break;
+      }
+    }
+  }
+
+  /** ai_enter_mech(): Hack and From Card interactions share some code */
+  aiEnterMech(AI: PilotAI, interaction: number) {
+    AI.aiRestorePower();
+    AI.forceMove(this);
+    this.occupant = AI;
+    this.siliconPilot = true;
+    this.iconState = initial<string>(this.type, "iconState") ?? this.iconState;
+    this.updateIcon();
+    this.playSound("sound/machines/windowdoor.ogg", 50, true);
+    if (!this.internalDamage) AI.client?.sendSound({ file: "sound/mecha/nominal.ogg", volume: 50 });
+    AI.cancelCamera();
+    AI.controlledMech = this;
+    AI.remoteControl = this;
+    // ONE AI ENTERS. NO AI LEAVES.
+    AI.canShunt = false;
+    AI.toChat(AI.canDominateMechs ? `<span class='announce'>Takeover of ${e(this.name)} complete! You are now loaded onto the onboard computer. Do not attempt to leave the station sector!</span>` : "<span class='notice'>You have been uploaded to a mech's onboard computer.</span>");
+    AI.toChat("<span class='reallybig boldnotice'>Use Middle-Mouse to activate mech functions and equipment. Click normally for AI interactions.</span>");
+    // No eject/return to core action for AI uploaded by card
+    if (interaction === AI_TRANS_FROM_CARD) this.grantActions(AI, false);
+    else this.grantActions(AI, !AI.canDominateMechs);
+  }
+
+  /** aimob_enter_mech(): an actual AI (simple_animal mecha pilot) entering the mech */
+  aimobEnterMech(pilotMob: MechaPilotMob) {
+    if (!pilotMob || !pilotMob.adjacent(this)) return;
+    if (this.occupant) return;
+    this.iconState = initial<string>(this.type, "iconState") ?? this.iconState;
+    this.occupant = pilotMob;
+    pilotMob.mecha = this;
+    pilotMob.forceMove(this);
+    // needed for checks, and incase a badmin puts somebody in the mob
+    this.grantActions(pilotMob);
+  }
+
+  aimobExitMech(pilotMob: MechaPilotMob) {
+    if (this.occupant === pilotMob) this.occupant = null;
+    if (pilotMob.mecha === this) pilotMob.mecha = null;
+    this.iconState = `${initial<string>(this.type, "iconState")}-open`;
+    pilotMob.forceMove(this.getTurf());
+    this.removeActions(pilotMob);
+  }
+
+  // ---- atmospheric stuff ----
+  /** remove_air() */
+  removeAir(amount: number): GasMixture | null {
+    if (this.useInternalTank) return this.cabinAir?.remove(amount) ?? null;
+    const T = this.loc?.isTurf() ? airOf(this.loc as Turf) : null;
+    return T ? T.remove(amount) : null;
+  }
+
+  /** return_air() */
+  returnAir(): GasMixture | null {
+    if (this.useInternalTank) return this.cabinAir;
+    const L = this.loc as (Atom & { returnAir?(): GasMixture | null }) | null;
+    if (!L) return null;
+    return L.isTurf() ? airOf(L as Turf) : (L.returnAir?.() ?? null);
+  }
+
+  returnAnalyzableAir() {
+    return this.cabinAir;
+  }
+
+  returnPressure(): number | null {
+    const tAir = this.returnAir();
+    return tAir ? tAir.pressure() : null;
+  }
+
+  returnTemperature(): number | null {
+    const tAir = this.returnAir();
+    return tAir ? tAir.temperature : null;
+  }
+
+  /** MouseDrop_T(): climbing in */
+  async mouseDrop(M: Atom, user: Mob) {
+    if (user !== M || user.incapacitated() || !this.adjacent(user)) return false;
+    // no silicons or drones in mechas
+    if (!(user instanceof Human)) return false;
+    this.logMessage(`${user.name} tries to move in.`);
+    if (this.occupant) {
+      user.toChat(`<span class='warning'>The ${e(this.name)} is already occupied!</span>`);
+      this.logMessage("Permission denied (Occupied).");
       return true;
     }
-    if ((item as Item & { getId?(): unknown }).getId?.()) {
+    if (this.dnaLock) {
+      let passed = false;
+      if (hasDNA(user) && getDNA(user).uniqueEnzymes === this.dnaLock) passed = true;
+      if (!passed) {
+        user.toChat(`<span class='warning'>Access denied. ${e(this.name)} is secured with a DNA lock.</span>`);
+        this.logMessage("Permission denied (DNA LOCK).");
+        return true;
+      }
+    }
+    if (!this.operationAllowed(user)) {
+      user.toChat("<span class='warning'>Access denied. Insufficient operation keycodes.</span>");
+      this.logMessage("Permission denied (No keycode).");
+      return true;
+    }
+    if (user.buckledTo) {
+      user.toChat("<span class='warning'>You are currently buckled and cannot move.</span>");
+      this.logMessage("Permission denied (Buckled).");
+      return true;
+    }
+    // mob attached to us
+    if (user.buckledMobs.length) {
+      user.toChat("<span class='warning'>You can't enter the exosuit with other creatures attached to you!</span>");
+      this.logMessage("Permission denied (Attached mobs).");
+      return true;
+    }
+    this.visibleMessage(`${e(user.name)} starts to climb into ${e(this.name)}.`);
+    if (await user.doAfter(this.enterDelay, this)) {
+      if (this.objIntegrity <= 0) user.toChat(`<span class='warning'>You cannot get in the ${e(this.name)}, it has been destroyed!</span>`);
+      else if (this.occupant) user.toChat(`<span class='danger'>${e((this.occupant as Living).name)} was faster! Try better next time, loser.</span>`);
+      else if (user.buckledTo) user.toChat("<span class='warning'>You can't enter the exosuit while buckled.</span>");
+      else if (user.buckledMobs.length) user.toChat("<span class='warning'>You can't enter the exosuit with other creatures attached to you!</span>");
+      else this.movedInside(user);
+    } else user.toChat("<span class='warning'>You stop entering the exosuit!</span>");
+    return true;
+  }
+
+  /** moved_inside() */
+  movedInside(H: Human): boolean {
+    if (!H || !H.client || Math.max(Math.abs(H.x - this.x), Math.abs(H.y - this.y)) > 1 || H.z !== this.z) return false;
+    this.occupant = H;
+    H.forceMove(this);
+    H.updateMousePointer();
+    addFingerprint(this, H);
+    this.grantActions(H, true);
+    this.forceMove(this.loc);
+    this.logMessage(`${H.name} moved in as pilot.`);
+    this.iconState = initial<string>(this.type, "iconState") ?? this.iconState;
+    this.dir = this.dirIn;
+    this.playSound("sound/machines/windowdoor.ogg", 50, true);
+    if (!this.internalDamage) H.client?.sendSound({ file: "sound/mecha/nominal.ogg", volume: 50 });
+    return true;
+  }
+
+  /** mmi_move_inside() */
+  async mmiMoveInside(mmiAsOc: MechMMI, user: Mob): Promise<boolean> {
+    const brainmob = mmiAsOc.brainmob;
+    if (!brainmob || !brainmob.client) {
+      user.toChat("<span class='warning'>Consciousness matrix not detected!</span>");
+      return false;
+    } else if (brainmob.stat) {
+      user.toChat("<span class='warning'>Beta-rhythm below acceptable level!</span>");
+      return false;
+    } else if (this.occupant) {
+      user.toChat("<span class='warning'>Occupant detected!</span>");
+      return false;
+    } else if (this.dnaLock && (!brainmob.storedDna || this.dnaLock !== brainmob.storedDna.uniqueEnzymes)) {
+      user.toChat(`<span class='warning'>Access denied. ${e(this.name)} is secured with a DNA lock.</span>`);
+      return false;
+    }
+    this.visibleMessage(`<span class='notice'>${e(user.name)} starts to insert an MMI into ${e(this.name)}.</span>`);
+    if (await user.doAfter(40, this)) {
+      if (!this.occupant) return this.mmiMovedInside(mmiAsOc, user);
+      user.toChat("<span class='warning'>Occupant detected!</span>");
+    } else user.toChat("<span class='notice'>You stop inserting the MMI.</span>");
+    return false;
+  }
+
+  /** mmi_moved_inside() */
+  mmiMovedInside(mmiAsOc: MechMMI, user: Mob): boolean {
+    if (!(this.adjacent(mmiAsOc) && this.adjacent(user))) return false;
+    const brainmob = mmiAsOc.brainmob;
+    if (!brainmob || !brainmob.client) {
+      user.toChat("<span class='notice'>Consciousness matrix not detected!</span>");
+      return false;
+    } else if (brainmob.stat) {
+      user.toChat("<span class='warning'>Beta-rhythm below acceptable level!</span>");
+      return false;
+    }
+    if (!user.transferItemTo(mmiAsOc, this)) {
+      user.toChat(`<span class='warning'>${e(mmiAsOc.name)} is stuck to your hand, you cannot put it in ${e(this.name)}!</span>`);
+      return false;
+    }
+    mmiAsOc.mecha = this;
+    this.occupant = brainmob;
+    this.siliconPilot = true;
+    // should allow relaymove
+    brainmob.forceMove(this);
+    brainmob.resetPerspective(this);
+    brainmob.remoteControl = this;
+    brainmob.updateMobility();
+    brainmob.updateMousePointer();
+    this.iconState = initial<string>(this.type, "iconState") ?? this.iconState;
+    this.updateIcon();
+    this.dir = this.dirIn;
+    this.logMessage(`${mmiAsOc.name} moved in as pilot.`);
+    if (!this.internalDamage) brainmob.client?.sendSound({ file: "sound/mecha/nominal.ogg", volume: 50 });
+    this.grantActions(brainmob);
+    return true;
+  }
+
+  /** container_resist() */
+  async containerResist(_user: Mob) {
+    const occ = this.occupant;
+    this.isCurrentlyEjecting = true;
+    occ?.toChat("<span class='notice'>You begin the ejection procedure. Equipment is disabled during this process. Hold still to finish ejecting.</span>");
+    if (occ && (await occ.doAfter(Atom.gravityCheck(this) ? this.exitDelay : 0, this))) {
+      this.occupant?.toChat("<span class='notice'>You exit the mech.</span>");
+      this.goOut();
+    } else this.occupant?.toChat("<span class='notice'>You stop exiting the mech. Weapons are enabled again.</span>");
+    this.isCurrentlyEjecting = false;
+  }
+
+  /** Exited(): the occupant exited the mech without calling go_out() */
+  override exited(M: Movable, newloc: Atom | null) {
+    super.exited(M, newloc);
+    if (this.occupant && this.occupant === M) this.goOut(true, newloc);
+  }
+
+  /** go_out() */
+  goOut(forced = false, newloc: Atom | null = this.loc) {
+    const occ = this.occupant;
+    if (!occ) return;
+    let mobContainer: Movable | null;
+    occ.clearAlert("charge");
+    occ.clearAlert("mech damage");
+    if (occ instanceof Human) {
+      mobContainer = occ;
+      this.removeActions(occ, true);
+    } else if (isBrain(occ)) {
+      this.removeActions(occ);
+      mobContainer = occ.container;
+    } else if (isAI(occ)) {
+      // This should only happen if there are multiple AIs in a round, and at least one is Malf
+      if (forced) {
+        this.removeActions(occ);
+        // If one Malf decides to steal a mech from another AI (even other Malfs!), they are destroyed, as they have nowhere to go when replaced
+        occ.gib();
+        this.occupant = null;
+        this.siliconPilot = false;
+        return;
+      }
+      if (!occ.linkedCore) {
+        occ.toChat("<span class='userdanger'>Inactive core destroyed. Unable to return.</span>");
+        occ.linkedCore = null;
+        return;
+      }
+      occ.toChat("<span class='notice'>Returning to core...</span>");
+      occ.controlledMech = null;
+      occ.remoteControl = null;
+      this.removeActions(occ, true);
+      mobContainer = occ;
+      newloc = occ.linkedCore.getTurf();
+      occ.linkedCore.qdel();
+    } else return;
+    const L = occ;
+    // we need it null when forceMove calls Exited()
+    this.occupant = null;
+    this.siliconPilot = false;
+    // ejecting mob container
+    if (mobContainer?.forceMove(newloc)) {
+      this.logMessage(`${mobContainer.name} moved out.`);
+      closeBrowse(L, "exosuit");
+      if (mobContainer.isType("/obj/item/mmi")) {
+        const mmi = mobContainer as MechMMI;
+        if (mmi.brainmob) {
+          L.forceMove(mmi);
+          L.resetPerspective();
+        }
+        mmi.mecha = null;
+        mmi.updateIcon();
+      }
+      this.iconState = `${initial<string>(this.type, "iconState")}-open`;
+      this.dir = this.dirIn;
+    }
+    if (L.client) {
+      L.updateMousePointer();
+      L.client.setViewRange(DEFAULT_VIEW);
+      this.zoomMode = 0;
+    }
+  }
+
+  // ---- access ----
+  /** operation_allowed() */
+  operationAllowed(M: Mob) {
+    this.reqAccess = this.operationReqAccess;
+    this.reqOneAccess = [];
+    return this.allowed(M);
+  }
+
+  /** internals_access_allowed() */
+  internalsAccessAllowed(M: Mob) {
+    this.reqOneAccess = this.internalsReqAccess;
+    this.reqAccess = [];
+    return this.allowed(M);
+  }
+
+  // ---- messages and log ----
+  /** diag_hud_set_mechtracking(): shows tracking beacons on the mech; only set when one is attached */
+  diagHudSetMechtracking() {
+    // This var exists so that the holder's icon state is set only once in the event of multiple mech beacons.
+    let newIconState: string | null = null;
+    for (const T of this.trackers) {
+      // Beacon with AI uplink
+      if (T.aiBeacon) {
+        newIconState = "hudtrackingai";
+        // Immediately terminate upon finding an AI beacon to ensure it is always shown over the normal one, as mechs can have several trackers.
+        break;
+      } else newIconState = "hudtracking";
+    }
+    this.diagTrackHud = newIconState;
+    this.changed();
+  }
+  /** DIAG_TRACK_HUD's icon_state */
+  diagTrackHud: string | null = null;
+
+  occupantMessage(message: string) {
+    const occ = this.occupant;
+    if (message && occ?.client) occ.toChat(`<span data-icon='${e(this.icon)}' data-state='${e(this.iconState)}'></span> ${message}`);
+  }
+
+  /** log_message(message, LOG_MECHA) */
+  logMessage(message: string) {
+    log(LogCategory.Mecha, `${keyName(this)} ${message} ${locName(this)}`);
+  }
+
+  // ---- power ----
+  hasCharge(amount: number) {
+    return (this.getCharge() ?? 0) >= amount;
+  }
+
+  getCharge(): number | null {
+    for (const R of this.equipment) {
+      if (!R.isType("/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay")) continue;
+      const relayCharge = (R as MechEquipment & { getCharge(): number }).getCharge();
+      if (relayCharge) return relayCharge;
+    }
+    if (this.cell) return Math.max(0, this.cell.charge);
+    return null;
+  }
+
+  usePower(amount: number) {
+    return !!(this.getCharge() && this.cell!.use(amount));
+  }
+
+  givePower(amount: number) {
+    if (this.getCharge() !== null) {
+      this.cell!.give(amount);
+      return true;
+    }
+    return false;
+  }
+
+  override updateRemoteSight(user: Mob): boolean {
+    if (this.occupantSightFlags && user === this.occupant) user.sight |= this.occupantSightFlags;
+    return false;
+  }
+
+  // ---- ammo ----
+  /** ammo_resupply() */
+  ammoResupply(A: MechaAmmo, user: Mob, failChatOverride = false): boolean {
+    if (!A.rounds) {
+      if (!failChatOverride) user.toChat("<span class='warning'>This box of ammo is empty!</span>");
+      return false;
+    }
+    let foundGun = false;
+    for (const gun of this.equipment) {
+      if (!gun.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic")) continue;
+      const G = gun as MechEquipment & { ammoType: string; projectiles: number; projectilesCache: number; projectilesCacheMax: number };
+      let ammoNeeded = 0;
+      if (G.ammoType !== A.ammoType) continue;
+      foundGun = true;
+      if (A.directLoad) ammoNeeded = (initial<number>(G.type, "projectiles") ?? 0) - G.projectiles;
+      else ammoNeeded = G.projectilesCacheMax - G.projectilesCache;
+      if (!ammoNeeded) continue;
+      if (ammoNeeded < A.rounds) {
+        if (A.directLoad) G.projectiles += ammoNeeded;
+        else G.projectilesCache += ammoNeeded;
+        user.getTurf()?.playSound(A.loadAudio, 50, true);
+        user.toChat(`<span class='notice'>You add ${ammoNeeded} ${A.roundTerm}${ammoNeeded > 1 ? "s" : ""} to the ${e(G.name)}</span>`);
+        A.rounds -= ammoNeeded;
+        A.updateName();
+        return true;
+      }
+      if (A.directLoad) G.projectiles += A.rounds;
+      else G.projectilesCache += A.rounds;
+      user.getTurf()?.playSound(A.loadAudio, 50, true);
+      user.toChat(`<span class='notice'>You add ${A.rounds} ${A.roundTerm}${A.rounds > 1 ? "s" : ""} to the ${e(G.name)}</span>`);
+      A.rounds = 0;
+      A.updateName();
+      return true;
+    }
+    if (!failChatOverride) {
+      if (foundGun) user.toChat("<span class='notice'>You can't fit any more ammo of this type!</span>");
+      else user.toChat("<span class='notice'>None of the equipment on this exosuit can use this ammo!</span>");
+    }
+    return false;
+  }
+
+  // ---- defense (mecha_defense.dm) ----
+  /** get_armour_facing() */
+  getArmourFacing(relativeDir: number) {
+    switch (relativeDir) {
+      // BACKSTAB!
+      case 0:
+        return this.facingModifiers[ArmourFacing.Back];
+      case 45:
+      case 90:
+      case 270:
+      case 315:
+        return this.facingModifiers[ArmourFacing.Side];
+      case 225:
+      case 180:
+      case 135:
+        return this.facingModifiers[ArmourFacing.Front];
+    }
+    // always return non-0
+    return 1;
+  }
+
+  override takeDamage(damageAmount: number, damageType: "brute" | "burn" = "brute", damageFlag: ArmorType | null = null, soundEffect = true, attackDir = 0, armourPenetration = 0): number {
+    const dealt = super.takeDamage(damageAmount, damageType, damageFlag, soundEffect, attackDir, armourPenetration);
+    if (dealt && this.objIntegrity > 0) {
+      this.sparkSystem.start();
+      if (damageFlag === "fire") this.checkForInternalDamage([MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL]);
+      else if (damageFlag === "melee") this.checkForInternalDamage([MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST]);
+      else this.checkForInternalDamage([MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST, MECHA_INT_SHORT_CIRCUIT]);
+      if (dealt >= 5 || prob(33)) this.occupantMessage("<span class='userdanger'>Taking damage!</span>");
+      this.logMessage(`Took ${damageAmount} points of damage. Damage type: ${damageType}`);
+    }
+    return dealt;
+  }
+
+  override runObjArmor(damageAmount: number, damageType: "brute" | "burn", damageFlag: ArmorType | null, attackDir = 0, armourPenetration = 0): number {
+    let dealt = super.runObjArmor(damageAmount, damageType, damageFlag, attackDir, armourPenetration);
+    if (!damageAmount) return 0;
+    let boosterDeflectionModifier = 1;
+    let boosterDamageModifier = 1;
+    if (damageFlag === "bullet" || damageFlag === "laser" || damageFlag === "energy") {
+      for (const B of this.equipment) {
+        if (!B.isType("/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster")) continue;
+        const booster = B as MechEquipment & { projectileReact(): boolean; deflectCoeff: number; damageCoeff: number };
+        if (booster.projectileReact()) {
+          boosterDeflectionModifier = booster.deflectCoeff;
+          boosterDamageModifier = booster.damageCoeff;
+          break;
+        }
+      }
+    } else if (damageFlag === "melee") {
+      for (const B of this.equipment) {
+        if (!B.isType("/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster")) continue;
+        const booster = B as MechEquipment & { attackReact(): boolean; deflectCoeff: number; damageCoeff: number };
+        if (booster.attackReact()) {
+          boosterDeflectionModifier *= booster.deflectCoeff;
+          boosterDamageModifier *= booster.damageCoeff;
+          break;
+        }
+      }
+    }
+    if (attackDir) {
+      // dir2angle(src) is no angle: the facing is measured from north whichever way the mech faces
+      const facingModifier = this.getArmourFacing((dir2angle(attackDir) ?? 0) - (dir2angle(this) ?? 0));
+      boosterDamageModifier /= facingModifier;
+      boosterDeflectionModifier *= facingModifier;
+    }
+    if (prob(this.deflectChance * boosterDeflectionModifier)) {
+      this.visibleMessage(`<span class='danger'>${e(this.name)}'s armour deflects the attack!</span>`);
+      this.logMessage("Armor saved.");
+      return 0;
+    }
+    if (dealt) dealt *= boosterDamageModifier;
+    return dealt;
+  }
+
+  override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
+    // Ugh. Ideally we shouldn't be setting cooldowns outside of click code
+    user.changeNextMove(CLICK_CD_MELEE);
+    user.doAttackAnimation(this, null, "punch");
+    this.loc?.playSound("sound/weapons/tap.ogg", 40, true, -1);
+    user.visibleMessage(`<span class='danger'>${e(user.name)} hits ${e(this.name)}. Nothing happens.</span>`, undefined, undefined, null, 3);
+    this.logMessage(`Attack by hand/paw. Attacker - ${user.name}.`);
+    return false;
+  }
+
+  override attackPaw(user: Mob): boolean {
+    return this.attackHand(user);
+  }
+
+  override attackAlien(user: Mob) {
+    this.logMessage(`Attack by alien. Attacker - ${user.name}.`);
+    this.loc?.playSound("sound/weapons/slash.ogg", 100, true);
+    this.attackGeneric(user, 15, "brute", "melee", false);
+  }
+
+  override attackAnimal(user: Mob & { meleeDamageUpper: number; meleeDamageLower: number; objDamage: number; environmentSmash: number; friendlyVerb: string; meleeDamageType: string }): boolean {
+    this.logMessage(`Attack by simple animal. Attacker - ${user.name}.`);
+    if (!user.meleeDamageUpper && !user.objDamage) {
+      // emote("custom", message = ...)
+      user.visibleMessage(`<b>${e(user.name)}</b> ${e(user.friendlyVerb)} ${e(this.name)}.`);
+      return false;
+    }
+    let playSoundeffect = true;
+    if (user.environmentSmash) {
+      playSoundeffect = false;
+      this.playSound("sound/effects/bang.ogg", 50, true);
+    }
+    let animalDamage = rand(user.meleeDamageLower, user.meleeDamageUpper);
+    if (user.objDamage) animalDamage = user.objDamage;
+    animalDamage = Math.min(animalDamage, 20 * user.environmentSmash);
+    logCombat(user, this, "attacked");
+    this.attackGeneric(user, animalDamage, user.meleeDamageType, "melee", playSoundeffect);
+    return true;
+  }
+
+  override hulkDamage() {
+    return 15;
+  }
+
+  override attackHulk(user: Mob, doesAttackAnimation = false): boolean {
+    const r = super.attackHulk(user, doesAttackAnimation);
+    if (r) {
+      this.logMessage(`Attack by hulk. Attacker - ${user.name}.`);
+      logCombat(user, this, "punched", "hulk powers");
+    }
+    return r;
+  }
+
+  override blobAct(B: Atom | null): unknown {
+    this.logMessage(`Attack by blob. Attacker - ${B?.name}.`);
+    this.takeDamage(30, "brute", "melee", false, B ? dirTo(this.x, this.y, B.x, B.y) : 0);
+    return undefined;
+  }
+
+  override attackTk(_user: Mob) {}
+
+  /** hitby(): a wrapper */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: import("../../engine/movable").ThrownThing | null = null): boolean {
+    this.logMessage(`Hit by ${AM.name}.`);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
+  }
+
+  /** bullet_act(): allows bullets to hit the pilot of open-canopy mechs */
+  override bulletAct(Proj: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!this.enclosed && this.occupant && !this.siliconPilot && !Proj.forceHit && (Proj.defZone === "head" || Proj.defZone === "chest")) {
+      // If the sides are open, the occupant can be hit
+      this.occupant.bulletAct(Proj);
+      return BulletAct.Hit;
+    }
+    this.logMessage(`Hit by projectile. Type: ${Proj.name}(${Proj.flag}).`);
+    return super.bulletAct(Proj, defZone);
+  }
+
+  override exAct(severity: number, target?: Atom) {
+    this.logMessage(`Affected by explosion of severity: ${severity}.`);
+    if (prob(this.deflectChance)) {
+      severity++;
+      this.logMessage(`Armor saved, changing severity to ${severity}`);
+    }
+    super.exAct(severity, target);
+  }
+
+  override contentsExplosion(severity: number, target?: Atom) {
+    severity++;
+    for (const ME of [...this.equipment]) ME.exAct(severity, target);
+    for (const MT of [...this.trackers]) MT.exAct(severity, target);
+    this.occupant?.exAct(severity, target);
+  }
+
+  override handleAtomDel(A: Atom) {
+    if (A === this.occupant) {
+      this.occupant = null;
+      this.iconState = `${initial<string>(this.type, "iconState")}-open`;
+      this.dir = this.dirIn;
+    }
+  }
+
+  override empAct(severity: number) {
+    super.empAct(severity);
+    if (this.getCharge()) {
+      this.usePower(this.cell!.charge / 3 / (severity * 2));
+      this.takeDamage(30 / severity, "burn", "energy", true);
+    }
+    this.logMessage("EMP detected");
+    if (this.isType("/obj/mecha/combat")) {
+      this.mousePointer = "icons/mecha/mecha_mouse-disable";
+      this.occupant?.updateMousePointer();
+    }
+    // prevent spamming this message with back-to-back EMPs
+    if (!this.equipmentDisabled && this.occupant) this.occupant.toChat("<span=danger>Error -- Connection to equipment control unit has been lost.</span>");
+    this.addTimer(() => this.restoreEquipment(), 30, TimerFlag.Unique | TimerFlag.Override, "restore_equipment");
+    this.equipmentDisabled = 1;
+  }
+
+  override temperatureExpose(_air: unknown, exposedTemperature: number, _exposedVolume: number) {
+    if (exposedTemperature > this.maxTemperature) {
+      this.logMessage("Exposed to dangerous temperature.");
+      this.takeDamage(5, "burn", null, true);
+    }
+  }
+
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
+    if (W.isType("/obj/item/mmi")) {
+      if (await this.mmiMoveInside(W as MechMMI, user)) user.toChat(`${e(this.name)}-${e(W.name)} interface initialized successfully.`);
+      else user.toChat(`${e(this.name)}-${e(W.name)} interface initialization failed.`);
+      return true;
+    }
+    if (W.isType("/obj/item/mecha_ammo")) {
+      this.ammoResupply(W as MechaAmmo, user);
+      return true;
+    }
+    const idCard = (W as Item & { getId?(): Item | null }).getId?.() ?? null;
+    if (idCard) {
       if (this.addReqAccess || this.maintAccess) {
-        if (this.internalsAccessAllowed(user)) this.maintenanceDialog(user);
-        else user.toChat("<span class='warning'>Invalid ID: Access denied.</span>");
+        if (this.internalsAccessAllowed(user)) {
+          this.outputMaintenanceDialog(W.isType("/obj/item/card/id") ? W : ((W as Item & { id?: Item | null }).id ?? null), user);
+          return true;
+        }
+        user.toChat("<span class='warning'>Invalid ID: Access denied.</span>");
       } else user.toChat("<span class='warning'>Maintenance protocols disabled by operator.</span>");
-      return true;
-    }
-    if (item.isTool("wrench")) {
+    } else if (W.toolBehaviour === "wrench") {
       if (this.state === 1) {
         this.state = 2;
         user.toChat("<span class='notice'>You undo the securing bolts.</span>");
@@ -846,8 +1476,7 @@ export class Mecha extends Obj {
         user.toChat("<span class='notice'>You tighten the securing bolts.</span>");
       }
       return true;
-    }
-    if (item.isTool("crowbar")) {
+    } else if (W.toolBehaviour === "crowbar") {
       if (this.state === 2) {
         this.state = 3;
         user.toChat("<span class='notice'>You open the hatch to the power unit.</span>");
@@ -856,363 +1485,532 @@ export class Mecha extends Obj {
         user.toChat("<span class='notice'>You close the hatch to the power unit.</span>");
       }
       return true;
-    }
-    if (item.isType("/obj/item/stack/cable_coil")) {
+    } else if (W.isType("/obj/item/stack/cable_coil")) {
       if (this.state === 3 && this.internalDamage & MECHA_INT_SHORT_CIRCUIT) {
-        if ((item as Item & { use(n: number): boolean }).use(2)) {
+        if ((W as Item & { use(n: number): boolean }).use(2)) {
           this.clearInternalDamage(MECHA_INT_SHORT_CIRCUIT);
           user.toChat("<span class='notice'>You replace the fused wires.</span>");
         } else user.toChat("<span class='warning'>You need two lengths of cable to fix this mech!</span>");
       }
       return true;
-    }
-    if (item.isTool("screwdriver") && user.intent !== Intent.Harm) {
+    } else if (W.toolBehaviour === "screwdriver" && user.intent !== Intent.Harm) {
       if (this.internalDamage & MECHA_INT_TEMP_CONTROL) {
         this.clearInternalDamage(MECHA_INT_TEMP_CONTROL);
         user.toChat("<span class='notice'>You repair the damaged temperature controller.</span>");
       } else if (this.state === 3 && this.cell) {
-        this.cell.forceMove(this.getTurf());
+        this.cell.forceMove(this.loc);
         this.cell = null;
         this.state = 4;
         user.toChat("<span class='notice'>You unscrew and pry out the powercell.</span>");
+        this.logMessage("Powercell removed");
       } else if (this.state === 4 && this.cell) {
         this.state = 3;
         user.toChat("<span class='notice'>You screw the cell in place.</span>");
       }
       return true;
-    }
-    if (item instanceof Cell) {
+    } else if (W.isType("/obj/item/stock_parts/cell")) {
       if (this.state === 4) {
-        if (this.cell) user.toChat("<span class='notice'>There's already a powercell installed.</span>");
-        else if (user.transferItemTo(item, this)) {
-          this.cell = item;
+        if (!this.cell) {
+          if (!user.transferItemTo(W, this)) return true;
           user.toChat("<span class='notice'>You install the powercell.</span>");
+          this.cell = W as Cell;
+          this.logMessage("Powercell installed");
+        } else user.toChat("<span class='notice'>There's already a powercell installed.</span>");
+      }
+      return true;
+    } else if (W.toolBehaviour === "welder" && user.intent !== Intent.Harm) {
+      user.changeNextMove(CLICK_CD_MELEE);
+      if (this.objIntegrity < this.maxIntegrity) {
+        if (await W.useTool(this, user, 0, 1, 50)) {
+          if (this.internalDamage & MECHA_INT_TANK_BREACH) {
+            this.clearInternalDamage(MECHA_INT_TANK_BREACH);
+            user.toChat("<span class='notice'>You repair the damaged gas tank.</span>");
+          } else {
+            user.visibleMessage(`<span class='notice'>${e(user.name)} repairs some damage to ${e(this.name)}.</span>`, `<span class='notice'>You repair some damage to ${e(this.name)}.</span>`);
+            this.objIntegrity += Math.min(10, this.maxIntegrity - this.objIntegrity);
+            if (this.objIntegrity === this.maxIntegrity) user.toChat("<span class='notice'>It looks to be fully repaired now.</span>");
+          }
         }
+        return true;
       }
+      user.toChat(`<span class='warning'>The ${e(this.name)} is at full integrity!</span>`);
       return true;
-    }
-    if (item.isTool("welder") && user.intent !== Intent.Harm) {
-      user.changeNextMove(8);
-      if (this.objIntegrity >= this.maxIntegrity) return user.toChat(`<span class='warning'>The ${e(this.name)} is at full integrity!</span>`), true;
-      if (!(item as Item & { welding?: boolean }).welding) return true;
-      item.playSound("sound/items/welder.ogg", 50, true);
-      if (this.internalDamage & MECHA_INT_TANK_BREACH) {
-        this.clearInternalDamage(MECHA_INT_TANK_BREACH);
-        user.toChat("<span class='notice'>You repair the damaged gas tank.</span>");
-      } else {
-        user.visibleMessage(`<span class='notice'>${e(user.name)} repairs some damage to ${e(this.name)}.</span>`, `<span class='notice'>You repair some damage to ${e(this.name)}.</span>`);
-        this.repairDamage(Math.min(10, this.maxIntegrity - this.objIntegrity));
-        if (this.objIntegrity >= this.maxIntegrity) user.toChat("<span class='notice'>It looks to be fully repaired now.</span>");
-      }
+    } else if (W.isType("/obj/item/mecha_parts")) {
+      (W as Item & { tryAttachPart(user: Mob, M: Mecha): boolean }).tryAttachPart(user, this);
       return true;
-    }
-    if (item instanceof MechEquipment) {
-      item.tryAttach(user, this);
-      return true;
-    }
-    // try_attach_part(): loose parts go inside, limbs don't, and a concealed weapon bay only fits a non-combat mech once
-    if (item.isType("/obj/item/mecha_parts") && !item.isType("/obj/item/mecha_parts/part")) {
-      if (item.isType("/obj/item/mecha_parts/concealed_weapon_bay")) {
-        if (this.isType("/obj/mecha/combat")) return user.toChat(`<span class='warning'>${e(this.name)} can already hold weapons!</span>`), true;
-        if (this.contents.some((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay"))) return user.toChat(`<span class='warning'>${e(this.name)} already has a concealed weapon bay!</span>`), true;
-      }
-      if (user.unequip(item) === null) return user.toChat(`<span class='warning'>${e(item.name)} is stuck to your hand, you cannot put it in ${e(this.name)}!</span>`), true;
-      item.forceMove(this);
-      user.visibleMessage(`${e(user.name)} attaches ${e(item.name)} to ${e(this.name)}.`, `<span class='notice'>You attach ${e(item.name)} to ${e(this.name)}.</span>`);
-      return true;
-    }
-    if (item.force) {
-      user.changeNextMove(8);
-      user.doAttackAnimation?.(this, item);
-      user.visibleMessage(`<span class='danger'>${e(user.name)} hits ${e(this.name)} with ${e(item.name)}!</span>`);
-      this.mechTakeDamage(item.force, item.damtype === "fire" ? "burn" : "brute", "melee", true, dirTo(this.x, this.y, user.x, user.y));
-      return true;
-    }
-    return super.attackBy(item, user);
+    } else return super.attackBy(W, user, params);
+    return false;
   }
 
-  // ---- the stats window and maintenance console (mecha_topic.dm) ----
-  reportInternalDamage() {
-    const lines: string[] = [];
-    if (this.internalDamage & MECHA_INT_TEMP_CONTROL) lines.push("<span class='userdanger'>CLOSED LOOP CONTROL SYSTEM FAILURE</span>");
-    if (this.internalDamage & MECHA_INT_SHORT_CIRCUIT) lines.push("<span class='userdanger'>SHORT CIRCUIT</span>");
-    if (this.internalDamage & MECHA_INT_TANK_BREACH) lines.push("<span class='userdanger'>GAS TANK BREACH</span>");
-    if (this.internalDamage & MECHA_INT_CONTROL_LOST) lines.push("<span class='userdanger'>COORDINATION SYSTEM CALIBRATION FAILURE</span> - <a href='#' data-act='recalibrate'>Recalibrate</a>");
-    if (this.internalDamage & MECHA_INT_FIRE) lines.push("<span class='userdanger'>INTERNAL FIRE</span>");
-    return lines.map((l) => `${l}<br>`).join("");
-  }
-  statsHtml() {
-    const integrity = Math.round((this.objIntegrity / this.maxIntegrity) * 100);
-    const tank = this.internalTank;
-    const cabinP = this.cabinAir ? Math.round(this.cabinAir.pressure() * 100) / 100 : 0;
-    const a = (act: string, label: string, p: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${label}</a>`;
-    let s = `<div style='color:#0f0;background:#000;font-family:monospace;font-size:12px;padding:4px'>`;
-    s += this.reportInternalDamage();
-    if (integrity < 30) s += "<span class='userdanger'>DAMAGE LEVEL CRITICAL</span><br>";
-    s += `<b>Integrity: </b>${integrity}%<br>`;
-    s += `<b>Powercell charge: </b>${this.cell ? `${Math.round(this.cell.percent())}%` : "No powercell installed"}<br>`;
-    s += `<b>Air source: </b>${tank ? (this.useInternalTank ? "Internal Airtank" : "Environment") : "Environment"}<br>`;
-    s += `<b>Airtank pressure: </b>${tank ? `${Math.round(tank.pressure() * 100) / 100}kPa` : "N/A"}<br>`;
-    s += `<b>Airtank temperature: </b>${tank ? `${Math.round(tank.temperature)}&deg;K|${Math.round(tank.temperature - T0C)}&deg;C` : "N/A"}<br>`;
-    s += `<b>Cabin pressure: </b>${tank ? `${cabinP > WARNING_HIGH_PRESSURE ? `<span class='danger'>${cabinP}</span>` : cabinP}kPa` : "N/A"}<br>`;
-    s += `<b>Cabin temperature: </b>${tank && this.cabinAir ? `${Math.round(this.cabinAir.temperature)}&deg;K|${Math.round(this.cabinAir.temperature - T0C)}&deg;C` : "N/A"}<br>`;
-    if (this.dnaLock) s += `<b>DNA-locked:</b><br><span style='font-size:10px'>${e(this.dnaLock)}</span> [${a("reset_dna", "Reset")}]<br>`;
-    if (this.extraActions.includes("thrusters")) s += `<b>Thrusters: </b>${this.thrustersActive ? "Enabled" : "Disabled"}<br>`;
-    if (this.extraActions.includes("defense")) s += `<b>Defense Mode: </b>${this.defenseMode ? "Enabled" : "Disabled"}<br>`;
-    if (this.extraActions.includes("overload")) s += `<b>Leg Actuators Overload: </b>${this.legOverloadMode ? "Enabled" : "Disabled"}<br>`;
-    if (this.extraActions.includes("smoke")) s += `<b>Smoke: </b>${this.smoke}<br>`;
-    if (this.extraActions.includes("zoom")) s += `<b>Zoom: </b>${this.zoomMode ? "Enabled" : "Disabled"}<br>`;
-    if (this.extraActions.includes("damtype")) s += `<b>Damtype: </b>${this.meleeDamtype}<br>`;
-    if (this.extraActions.includes("phasing")) s += `<b>Phase Modulator: </b>${this.phasing ? "Enabled" : "Disabled"}<br>`;
-    s += this.extraStats();
-    if (this.equipment.length) s += `<b>Equipment:</b><div style='margin-left:15px'>${this.equipment.map((eq) => `<div>${eq.equipInfo()}</div>`).join("")}</div>`;
-    s += "<hr><b>Electronics</b><br>";
-    const radio = (this as Mecha & { radio?: { broadcasting: boolean; listening: boolean; frequency: number } }).radio;
-    if (radio) s += `Microphone: ${a("rmic", radio.broadcasting ? "Engaged" : "Disengaged")}<br>Speaker: ${a("rspk", radio.listening ? "Engaged" : "Disengaged")}<br>Frequency: ${a("rfreq", "-", { d: -10 })}${a("rfreq", "-", { d: -2 })} ${(radio.frequency / 10).toFixed(1)} ${a("rfreq", "+", { d: 2 })}${a("rfreq", "+", { d: 10 })}<br>`;
-    s += "<b>Permissions &amp; Logging</b><br>";
-    s += `${a("toggle_id_upload", `${this.addReqAccess ? "L" : "Unl"}ock ID upload panel`)}<br>`;
-    s += `${a("toggle_maint_access", `${this.maintAccess ? "Forbid" : "Permit"} maintenance protocols`)}<br>`;
-    s += `${a("dna_lock", "DNA-lock")}<br>${a("change_name", "Change exosuit name")}<br>`;
-    if (this.equipment.length) {
-      s += "<b>Equipment</b><br>";
-      for (const eq of this.equipment) s += `${e(eq.name)} ${a("detach", "Detach", { eq: eq.id })}<br>`;
-      s += `<b>Available equipment slots:</b> ${this.maxEquip - this.equipment.length}`;
-    }
-    s += "</div>";
-    return s;
-  }
-  /** Per-model additions to the stats window (the ripley's hold, the H.O.N.K.'s sound board) */
-  extraStats() {
-    return "";
-  }
-  showStats(user: Mob) {
-    user.client?.openWindow({ id: `mechstats:${this.id}`, kind: "browse", title: `${this.name} data`, width: 420, height: 540, data: { html: this.statsHtml() } });
-  }
-  refreshStats() {
-    const o = this.occupant;
-    if (o?.client) o.client.updateWindow?.(`mechstats:${this.id}`, { html: this.statsHtml() });
-  }
-  maintenanceDialog(user: Mob) {
-    const a = (act: string, label: string) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify({ mech: this.id }))}' style='display:block;background:#32CD32;color:#000;margin:2px;text-align:center;text-decoration:none'>${label}</a>`;
-    let s = "<div style='color:#0f0;background:#000;font-family:monospace;padding:4px'>";
-    if (this.addReqAccess) s += a("req_access", "Edit operation keycodes");
-    if (this.maintAccess) s += a("maint_access", `${this.state > 0 ? "Terminate" : "Initiate"} maintenance protocol`);
-    if (this.state > 0) s += a("set_valve", "Set Cabin Air Pressure");
-    s += "</div>";
-    user.client?.openWindow({ id: `mechmaint:${this.id}`, kind: "browse", title: "Exosuit maintenance", width: 300, height: 200, data: { html: s } });
-  }
-  accessDialog(user: Mob) {
-    const { accessName } = accessHelpers;
-    let s = "<div style='color:#0f0;background:#000;font-family:monospace;font-size:12px;padding:4px'><h1 style='font-size:15px'>Following keycodes are present in this system:</h1>";
-    for (const acc of this.operationReqAccess) s += `${e(accessName(acc))} - <a href='#' data-act='del_access' data-p='${e(JSON.stringify({ mech: this.id, a: acc }))}'>Delete</a><br>`;
-    s += "<hr><h1 style='font-size:15px'>Following keycodes were detected on portable device:</h1>";
-    for (const acc of user.getAccess()) {
-      if (this.operationReqAccess.includes(acc)) continue;
-      const n = accessName(acc);
-      if (n) s += `${e(n)} - <a href='#' data-act='add_access' data-p='${e(JSON.stringify({ mech: this.id, a: acc }))}'>Add</a><br>`;
-    }
-    s += `<hr><a href='#' data-act='finish_access' data-p='${e(JSON.stringify({ mech: this.id }))}'>Finish</a> <span class='danger'>(Warning! The ID upload panel will be locked. It can be unlocked only through Exosuit Interface.)</span></div>`;
-    user.client?.openWindow({ id: `mechaccess:${this.id}`, kind: "browse", title: "Exosuit keycodes", width: 420, height: 420, data: { html: s } });
+  /** attacked_by() */
+  override attackedBy(I: Item, user: Mob) {
+    this.logMessage(`Attacked by ${I.name}. Attacker - ${user.name}`);
+    return super.attackedBy(I, user);
   }
 
-  // ---- destruction ----
-  override objDestruction(damageFlag: ArmorType | null) {
-    const o = this.occupant;
-    // An AI pilot dies with the mech and waits in the wreck to be recovered by an intelliCard
-    const aiPilot = o?.isType("/mob/living/silicon/ai") ? (o as Living) : null;
-    if (aiPilot) this.occupant = null;
+  /** mech_toxin_damage() */
+  mechToxinDamage(target: Living) {
+    this.playSound("sound/effects/spray2.ogg", 50, true);
+    const R = (target as Living & { reagents?: { getReagentAmount(p: string): number; addReagent(p: string, n: number): unknown } }).reagents;
+    if (!R) return;
+    if (R.getReagentAmount("/datum/reagent/cryptobiolin") + this.force < this.force * 2) R.addReagent("/datum/reagent/cryptobiolin", this.force / 2);
+    if (R.getReagentAmount("/datum/reagent/toxin") + this.force < this.force * 2) R.addReagent("/datum/reagent/toxin", this.force / 2.5);
+  }
+
+  /** mech_melee_attack(): another mech's punch costs us charge, and only brute and burn get through */
+  override mechMeleeAttack(M: Mecha): unknown {
+    if (!this.hasCharge(this.meleeEnergyDrain)) return 0;
+    this.usePower(this.meleeEnergyDrain);
+    if (M.damtype === "brute" || M.damtype === "burn") {
+      logCombat(M.occupant, this, "attacked", M, `(INTENT: ${String(M.occupant?.intent ?? "").toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
+      return super.mechMeleeAttack(M);
+    }
+    return undefined;
+  }
+
+  /** full_repair() */
+  fullRepair(chargeCell: boolean) {
+    this.objIntegrity = this.maxIntegrity;
+    if (this.cell && chargeCell) this.cell.charge = this.cell.maxcharge;
+    for (const F of [MECHA_INT_FIRE, MECHA_INT_TEMP_CONTROL, MECHA_INT_SHORT_CIRCUIT, MECHA_INT_TANK_BREACH, MECHA_INT_CONTROL_LOST]) if (this.internalDamage & F) this.clearInternalDamage(F);
+  }
+
+  /** narsie_act() */
+  narsieAct() {
+    this.empAct(EMP_HEAVY);
+  }
+
+  /** ratvar_act(): the servant piloting it is rewarded, anyone else thrown out to the light */
+  ratvarAct(awakened: boolean, isServant: (M: Mob) => boolean, ratvarActOn: (L: Living) => void) {
+    if (!awakened || !this.occupant) return;
+    // reward the minion that got a mech by repairing it
+    if (isServant(this.occupant)) this.fullRepair(true);
     else {
-      if (o) o.unconscious(this.destructionSleepDuration);
-      this.goOut();
+      const L = this.occupant;
+      this.goOut(true);
+      if (L) ratvarActOn(L);
     }
-    const t = this.getTurf();
-    for (const c of [...this.cargo]) c.forceMove(t);
-    this.cargo = [];
-    const wreck = pathVar(this.wreckage);
-    if (t && wreck && typeExists(wreck)) {
-      const w = world.spawn<Obj & { crowbarSalvage?: Movable[]; takeAi?(ai: Living): void }>(wreck, t);
-      if (aiPilot) w.takeAi?.(aiPilot);
-      const salvage: Movable[] = [];
-      for (const eq of [...this.equipment]) {
-        if (eq.salvageable && prob(30)) {
-          eq.detach(w);
-          salvage.push(eq);
-        } else {
-          eq.detach(t);
-          eq.qdel();
-        }
-      }
-      if (this.cell) {
-        this.cell.charge = rand(0, this.cell.charge);
-        this.cell.forceMove(w);
-        salvage.push(this.cell);
-        this.cell = null;
-      }
-      w.crowbarSalvage = [...(w.crowbarSalvage ?? []), ...salvage];
-    } else {
-      for (const eq of [...this.equipment]) eq.qdel();
-      if (aiPilot) aiPilot.death();
-    }
-    // The cabin's air goes back into the room
-    const air = airOf(t);
-    if (air && this.cabinAir) {
-      air.merge(this.cabinAir);
-      airUpdate(this);
-    }
-    this.visibleMessage(`<span class='danger'>${e(this.name)} is destroyed!</span>`);
-    this.playSound("sound/effects/explosion1.ogg", 60, true);
-    SSobj.processing.delete(this);
-    super.objDestruction(damageFlag);
-  }
-  override destroy() {
-    SSobj.processing.delete(this);
-    super.destroy();
   }
 
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    const i = (this.objIntegrity * 100) / this.maxIntegrity;
-    l.push(i >= 85 ? "It's fully intact." : i >= 65 ? "It's slightly damaged." : i >= 45 ? "It's badly damaged." : i >= 25 ? "It's heavily damaged." : "It's falling apart.");
-    const hidden = this.contents.some((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay")) ? this.equipment.find((x) => x.isType("/obj/item/mecha_parts/mecha_equipment/weapon")) : null;
-    const visible = this.equipment.filter((x) => x !== hidden);
-    if (visible.length) l.push("It's equipped with:", ...visible.map((x) => `A ${e(x.name)}.`));
-    if (!this.enclosed && this.siliconPilot) l.push(`${e(this.name)} appears to be piloting itself...`);
-    else if (!this.enclosed && this.occupant && this.occupant !== user) l.push(`You can see ${e(this.occupant.name)} inside.`);
-    return l;
+  /** do_attack_animation(): the selected equipment's, or the smash, burn or toxin effect for its damage type */
+  doAttackAnimation(A: Atom, visualEffectIcon: string | null = null, usedItem: Item | null = null, noEffect = false) {
+    if (!noEffect) {
+      if (this.selected) usedItem = this.selected;
+      else if (!visualEffectIcon) {
+        visualEffectIcon = "smash";
+        if (this.damtype === "burn") visualEffectIcon = "mech_fire";
+        else if (this.damtype === "tox") visualEffectIcon = "mech_toxin";
+      }
+    }
+    // /atom/movable/do_attack_animation(): the item or effect over what it hit, and the wiggle towards it
+    if (!noEffect && (visualEffectIcon || usedItem)) world.fx({ kind: "attack", id: this.id, target: A.id, icon: visualEffectIcon ? "icons/effects/effects" : usedItem!.icon, state: visualEffectIcon ?? usedItem!.iconState }, this);
+    else world.fx({ kind: "attack", id: this.id, target: A.id }, this);
+  }
+
+  // ---- action buttons (mecha_actions.dm) ----
+  /** GrantActions() */
+  grantActions(user: Mob, humanOccupant = false) {
+    if (humanOccupant) this.ejectAction.grantTo(user, this);
+    if (this.enclosed) this.internalsAction.grantTo(user, this);
+    this.cycleAction.grantTo(user, this);
+    this.lightsAction.grantTo(user, this);
+    this.statsAction.grantTo(user, this);
+    this.strafingAction.grantTo(user, this);
+  }
+
+  /** RemoveActions() */
+  removeActions(user: Mob, humanOccupant = false) {
+    if (humanOccupant) this.ejectAction.remove(user);
+    this.internalsAction.remove(user);
+    this.cycleAction.remove(user);
+    this.lightsAction.remove(user);
+    this.statsAction.remove(user);
+    this.strafingAction.remove(user);
+  }
+
+  /** COMSIG_MECHA_ACTION_ACTIVATE: the defence mode button's signal, for whatever listens (the Durand) */
+  mechaActionActivate(_action: MechDefenseMode, _forcedState: boolean) {}
+
+  override altClick(user: Mob) {
+    if (user === this.occupant && (user as Living).canUseTopic(this)) this.toggleStrafe();
+    return true;
+  }
+
+  /** toggle_strafe() */
+  toggleStrafe() {
+    this.strafe = !this.strafe;
+    this.occupantMessage(`Toggled strafing mode ${this.strafe ? "on" : "off"}.`);
+    this.logMessage(`Toggled strafing mode ${this.strafe ? "on" : "off"}.`);
+    this.strafingAction.updateButtonIcon();
+  }
+
+  // ---- the stats window (mecha_topic.dm) ----
+  /** get_stats_html() */
+  getStatsHtml(): string {
+    return `<html>
+						<head><title>${e(this.name)} data</title>
+						<style>
+						body {color: #00ff00; background: #000000; font-family:"Lucida Console",monospace; font-size: 12px;}
+						hr {border: 1px solid #0f0; color: #0f0; background-color: #0f0;}
+						a {padding:2px 5px;;color:#0f0;}
+						.wr {margin-bottom: 5px;}
+						.header {cursor:pointer;}
+						.open, .closed {background: #32CD32; color:#000; padding:1px 2px;}
+						.links a {margin-bottom: 2px;padding-top:3px;}
+						.visible {display: block;}
+						.hidden {display: none;}
+						</style>
+						</head>
+						<body>
+						<div id='content'>
+						${this.getStatsPart()}
+						</div>
+						<div id='eq_list'>
+						${this.getEquipmentList() ?? ""}
+						</div>
+						<hr>
+						<div id='commands'>
+						${this.getCommands()}
+						</div>
+						</body>
+						</html>
+					 `;
+  }
+
+  /** The page's script: dropdowns() on load, and update_content every second */
+  statsScript(): BrowseScript {
+    return { dropdowns: true, tick: { src: this, params: { update_content: 1 } } };
+  }
+
+  /** browse(get_stats_html(), "window=exosuit") */
+  showStats(user: Mob) {
+    browse(user, this.getStatsHtml(), "exosuit", { script: this.statsScript() });
+  }
+
+  /** report_internal_damage() */
+  reportInternalDamage(): string {
+    let out = "";
+    const damReports: [number, string][] = [
+      [MECHA_INT_FIRE, "<span class='userdanger'>INTERNAL FIRE</span>"],
+      [MECHA_INT_TEMP_CONTROL, "<span class='userdanger'>LIFE SUPPORT SYSTEM MALFUNCTION</span>"],
+      [MECHA_INT_TANK_BREACH, "<span class='userdanger'>GAS TANK BREACH</span>"],
+      [MECHA_INT_CONTROL_LOST, `<span class='userdanger'>COORDINATION SYSTEM CALIBRATION FAILURE</span> - <a ${href(this, { repair_int_control_lost: 1 })}>Recalibrate</a>`],
+      [MECHA_INT_SHORT_CIRCUIT, "<span class='userdanger'>SHORT CIRCUIT</span>"],
+    ];
+    for (const [flag, text] of damReports) {
+      if (this.internalDamage & flag) {
+        out += text;
+        out += "<br />";
+      }
+    }
+    if ((this.returnPressure() ?? 0) > WARNING_HIGH_PRESSURE) out += "<span class='userdanger'>DANGEROUSLY HIGH CABIN PRESSURE</span><br />";
+    return out;
+  }
+
+  /** get_stats_part() */
+  getStatsPart(): string {
+    const integrity = (this.objIntegrity / this.maxIntegrity) * 100;
+    const cellCharge = this.getCharge();
+    let tankPressure: number | string = 0;
+    let tankTemperature: number | string = 0;
+    let cabinPressure = 0;
+    if (this.internalTank) {
+      const intTankAir = this.internalTank.returnAir();
+      tankPressure = Math.round(intTankAir.pressure() * 100) / 100;
+      tankTemperature = intTankAir.temperature;
+      cabinPressure = Math.round((this.returnPressure() ?? 0) * 100) / 100;
+    }
+    const temp = this.returnTemperature() ?? 0;
+    return `${this.reportInternalDamage()}
+						${integrity < 30 ? "<span class='userdanger'>DAMAGE LEVEL CRITICAL</span><br>" : ""}
+						<b>Integrity: </b> ${integrity}%<br>
+						<b>Powercell charge: </b>${cellCharge === null ? "No powercell installed" : `${this.cell!.percent()}%`}<br>
+						<b>Air source: </b>${this.internalTank ? (this.useInternalTank ? "Internal Airtank" : "Environment") : "Environment"}<br>
+						<b>Airtank pressure: </b>${this.internalTank ? `${tankPressure}kPa` : "N/A"}<br>
+						<b>Airtank temperature: </b>${this.internalTank ? `${tankTemperature}&deg;K|${Number(tankTemperature) - T0C}&deg;C` : "N/A"}<br>
+						<b>Cabin pressure: </b>${this.internalTank ? `${cabinPressure > WARNING_HIGH_PRESSURE ? `<span class='danger'>${cabinPressure}</span>` : cabinPressure}kPa` : "N/A"}<br>
+						<b>Cabin temperature: </b> ${this.internalTank ? `${temp}&deg;K|${temp - T0C}&deg;C` : "N/A"}<br>
+						${this.dnaLock ? `<b>DNA-locked:</b><br> <span style='font-size:10px;letter-spacing:-1px;'>${e(this.dnaLock)}</span> [<a ${href(this, { reset_dna: 1 })}>Reset</a>]<br>` : ""}<br>
+						${this.thrustersAction.owner ? `<b>Thrusters: </b> ${this.thrustersActive ? "Enabled" : "Disabled"}<br>` : ""}
+						${this.defenseAction.owner ? `<b>Defense Mode: </b> ${this.defenseMode ? "Enabled" : "Disabled"}<br>` : ""}
+						${this.overloadAction.owner ? `<b>Leg Actuators Overload: </b> ${this.legOverloadMode ? "Enabled" : "Disabled"}<br>` : ""}
+						${this.smokeAction.owner ? `<b>Smoke: </b> ${this.smoke}<br>` : ""}
+						${this.zoomAction.owner ? `<b>Zoom: </b> ${this.zoomMode ? "Enabled" : "Disabled"}<br>` : ""}
+						${this.switchDamtypeAction.owner ? `<b>Damtype: </b> ${this.damtype}<br>` : ""}
+						${this.phasingAction.owner ? `<b>Phase Modulator: </b> ${this.phasing ? "Enabled" : "Disabled"}<br>` : ""}
+					`;
+  }
+
+  /** get_commands() */
+  getCommands(): string {
+    const radio = this.radio;
+    return `<div class='wr'>
+						<div class='header'>Electronics</div>
+						<div class='links'>
+						<b>Radio settings:</b><br>
+						Microphone: ${radio ? `<a ${href(this, { rmictoggle: 1 })}><span id="rmicstate">${radio.broadcasting ? "Engaged" : "Disengaged"}</span></a>` : "Error"}<br>
+						Speaker: ${radio ? `<a ${href(this, { rspktoggle: 1 })}><span id="rspkstate">${radio.listening ? "Engaged" : "Disengaged"}</span></a>` : "Error"}<br>
+						Frequency:
+						${radio ? `<a ${href(this, { rfreq: -10 })}>-</a>` : "-"}
+						${radio ? `<a ${href(this, { rfreq: -2 })}>-</a>` : "-"}
+						<span id="rfreq">${radio ? formatFrequency(radio.frequency) : "Error"}</span>
+						${radio ? `<a ${href(this, { rfreq: 2 })}>+</a>` : "+"}
+						${radio ? `<a ${href(this, { rfreq: 10 })}>+</a><br>` : "+"}
+						</div>
+						</div>
+						<div class='wr'>
+						<div class='header'>Permissions & Logging</div>
+						<div class='links'>
+						<a ${href(this, { toggle_id_upload: 1 })}><span id='t_id_upload'>${this.addReqAccess ? "L" : "Unl"}ock ID upload panel</span></a><br>
+						<a ${href(this, { toggle_maint_access: 1 })}><span id='t_maint_access'>${this.maintAccess ? "Forbid" : "Permit"} maintenance protocols</span></a><br>
+						${this.internalTank ? `<a ${href(this, { toggle_port_connection: 1 })}><span id='t_port_connection'>${this.internalTank.connectedPort ? "Disconnect from" : "Connect to"} gas port</span></a><br>` : ""}
+						<a ${href(this, { dna_lock: 1 })}>DNA-lock</a><br>
+						<a ${href(this, { change_name: 1 })}>Change exosuit name</a><br>
+						</div>
+						</div>
+						<div id='equipment_menu'>${this.getEquipmentMenu()}</div>
+						`;
+  }
+
+  /** get_equipment_menu(): outputs mecha html equipment menu */
+  getEquipmentMenu(): string {
+    let out = "";
+    if (this.equipment.length) {
+      out += `<div class='wr'>
+						<div class='header'>Equipment</div>
+						<div class='links'>`;
+      for (const W of this.equipment) out += `${e(W.name)} <a ${href(W, { detach: 1 })}>Detach</a><br>`;
+      out += `<b>Available equipment slots:</b> ${this.maxEquip - this.equipment.length}`;
+      out += "</div></div>";
+    }
+    return out;
+  }
+
+  /** get_equipment_list(): outputs mecha equipment list in html */
+  getEquipmentList(): string | null {
+    if (!this.equipment.length) return null;
+    let out = "<b>Equipment:</b><div style=\"margin-left: 15px;\">";
+    for (const MT of this.equipment) out += `<div id='${MT.id}'>${MT.getEquipInfo() ?? ""}</div>`;
+    out += "</div>";
+    return out;
+  }
+
+  /** output_access_dialog() */
+  outputAccessDialog(idCard: Item | null, user: Mob | null) {
+    if (!idCard || !user) return;
+    let out = `<html>
+						<head><style>
+						h1 {font-size:15px;margin-bottom:4px;}
+						body {color: #00ff00; background: #000000; font-family:"Courier New", Courier, monospace; font-size: 12px;}
+						a {color:#0f0;}
+						</style>
+						</head>
+						<body>
+						<h1>Following keycodes are present in this system:</h1>`;
+    for (const a of this.operationReqAccess) out += `${e(ACCESS_NAMES[a] ?? "")} - <a ${href(this, { del_req_access: a, user: user.id, id_card: idCard.id })}>Delete</a><br>`;
+    out += "<hr><h1>Following keycodes were detected on portable device:</h1>";
+    for (const a of (idCard as Item & { access?: number[] }).access ?? []) {
+      if (this.operationReqAccess.includes(a)) continue;
+      const aName = ACCESS_NAMES[a];
+      // there's some strange access without a name
+      if (!aName) continue;
+      out += `${e(aName)} - <a ${href(this, { add_req_access: a, user: user.id, id_card: idCard.id })}>Add</a><br>`;
+    }
+    out += `<hr><a ${href(this, { finish_req_access: 1, user: user.id })}>Finish</a> `;
+    out += "<span class='danger'>(Warning! The ID upload panel will be locked. It can be unlocked only through Exosuit Interface.)</span>";
+    out += "</body></html>";
+    browse(user, out, "exosuit_add_access");
+    onclose(user, "exosuit_add_access", this);
+  }
+
+  /** output_maintenance_dialog() */
+  outputMaintenanceDialog(idCard: Item | null, user: Mob | null) {
+    if (!idCard || !user) return;
+    const out = `<html>
+						<head>
+						<style>
+						body {color: #00ff00; background: #000000; font-family:"Courier New", Courier, monospace; font-size: 12px;}
+						a {padding:2px 5px; background:#32CD32;color:#000;display:block;margin:2px;text-align:center;text-decoration:none;}
+						</style>
+						</head>
+						<body>
+						${this.addReqAccess ? `<a ${href(this, { req_access: 1, id_card: idCard.id, user: user.id })}>Edit operation keycodes</a>` : ""}
+						${this.maintAccess ? `<a ${href(this, { maint_access: 1, id_card: idCard.id, user: user.id })}>${this.state > 0 ? "Terminate" : "Initiate"} maintenance protocol</a>` : ""}
+						${this.state > 0 ? `<a ${href(this, { set_internal_tank_valve: 1, user: user.id })}>Set Cabin Air Pressure</a>` : ""}
+						</body>
+						</html>`;
+    browse(user, out, "exosuit_maint_console");
+    onclose(user, "exosuit_maint_console", this);
+  }
+
+  /** Topic() */
+  async topic(usr: Mob, hrefList: Record<string, string>) {
+    if (hrefList.close) return;
+    if (usr.incapacitated()) return;
+    if (inRange(this, usr)) {
+      let idCard: Item | null = null;
+      if (hrefList.id_card) {
+        const found = world.get(Number(hrefList.id_card));
+        if (!found?.isType("/obj/item/card/id")) return;
+        idCard = found as Item;
+      }
+      if (hrefList.req_access && this.addReqAccess && idCard) this.outputAccessDialog(idCard, usr);
+      if (hrefList.maint_access && this.maintAccess && idCard) {
+        if (this.state === 0) {
+          this.state = 1;
+          usr.toChat("The securing bolts are now exposed.");
+        } else if (this.state === 1) {
+          this.state = 0;
+          usr.toChat("The securing bolts are now hidden.");
+        }
+        this.outputMaintenanceDialog(idCard, usr);
+      }
+      if (hrefList.set_internal_tank_valve && this.state >= 1) {
+        const newPressure = await prompts.num(usr, "Input new output pressure", "Pressure setting", this.internalTankValve);
+        if (newPressure) {
+          this.internalTankValve = newPressure;
+          usr.toChat(`The internal pressure valve has been set to ${this.internalTankValve}kPa.`);
+        }
+      }
+      if (hrefList.add_req_access && this.addReqAccess && idCard) {
+        this.operationReqAccess.push(Number(hrefList.add_req_access));
+        this.outputAccessDialog(idCard, usr);
+      }
+      if (hrefList.del_req_access && this.addReqAccess && idCard) {
+        // href_list["add_req_access"]: there is none, so nothing is taken off
+        const gone = Number(hrefList.add_req_access);
+        const at = this.operationReqAccess.indexOf(gone);
+        if (at >= 0) this.operationReqAccess.splice(at, 1);
+        this.outputAccessDialog(idCard, usr);
+      }
+      if (hrefList.finish_req_access) {
+        this.addReqAccess = 0;
+        closeBrowse(usr, "exosuit_add_access");
+      }
+    }
+    if (usr !== this.occupant) return;
+    if (hrefList.update_content) sendByjax(usr, "exosuit.browser", "content", this.getStatsPart());
+    if (hrefList.select_equip) {
+      const equip = this.contents.find((c) => c.id === Number(hrefList.select_equip)) as MechEquipment | undefined;
+      if (equip && this.equipment.includes(equip) && equip.selectable) {
+        this.selected = equip;
+        this.occupantMessage(`You switch to ${e(equip.name)}`);
+        this.visibleMessage(`${e(this.name)} raises ${e(equip.name)}`);
+        sendByjax(usr, "exosuit.browser", "eq_list", this.getEquipmentList());
+      }
+    }
+    if (hrefList.rmictoggle && this.radio) {
+      this.radio.broadcasting = !this.radio.broadcasting;
+      sendByjax(usr, "exosuit.browser", "rmicstate", this.radio.broadcasting ? "Engaged" : "Disengaged");
+    }
+    if (hrefList.rspktoggle && this.radio) {
+      this.radio.listening = !this.radio.listening;
+      sendByjax(usr, "exosuit.browser", "rspkstate", this.radio.listening ? "Engaged" : "Disengaged");
+    }
+    if (hrefList.rfreq && this.radio) {
+      let newFrequency = this.radio.frequency + Number(hrefList.rfreq);
+      if (!this.radio.freerange || this.radio.frequency < MIN_FREE_FREQ || this.radio.frequency > MAX_FREE_FREQ) newFrequency = sanitizeFrequency(newFrequency);
+      this.radio.setFrequency(newFrequency);
+      sendByjax(usr, "exosuit.browser", "rfreq", formatFrequency(this.radio.frequency));
+    }
+    if (hrefList.change_name) {
+      const userinput = await prompts.text(this.occupant, "Rename exosuit", "Choose new exosuit name", 1024, "");
+      if (userinput !== null) {
+        const newname = sanitize(userinput).slice(0, MAX_NAME_LEN - 1);
+        this.name = newname || (initial<string>(this.type, "name") ?? "mecha");
+      }
+    }
+    if (hrefList.toggle_id_upload) {
+      this.addReqAccess = this.addReqAccess ? 0 : 1;
+      sendByjax(usr, "exosuit.browser", "t_id_upload", `${this.addReqAccess ? "L" : "Unl"}ock ID upload panel`);
+    }
+    if (hrefList.toggle_maint_access) {
+      if (this.state) {
+        this.occupantMessage("<span class='danger'>Maintenance protocols in effect</span>");
+        return;
+      }
+      this.maintAccess = this.maintAccess ? 0 : 1;
+      sendByjax(usr, "exosuit.browser", "t_maint_access", `${this.maintAccess ? "Forbid" : "Permit"} maintenance protocols`);
+    }
+    if (hrefList.toggle_port_connection && this.internalTank) {
+      if (this.internalTank.connectedPort) {
+        if (this.internalTank.disconnect()) {
+          this.occupantMessage("Disconnected from the air system port.");
+          this.logMessage("Disconnected from gas port.");
+        } else {
+          this.occupantMessage("<span class='warning'>Unable to disconnect from the air system port!</span>");
+          return;
+        }
+      } else {
+        const possiblePort = (this.loc?.contents.find((c) => c.isType("/obj/machinery/atmospherics/components/unary/portables_connector")) ?? null) as PortablesConnector | null;
+        if (this.internalTank.connect(possiblePort)) {
+          this.occupantMessage("Connected to the air system port.");
+          this.logMessage("Connected to gas port.");
+        } else {
+          this.occupantMessage("<span class='warning'>Unable to connect with air system port!</span>");
+          return;
+        }
+      }
+      sendByjax(this.occupant, "exosuit.browser", "t_port_connection", `${this.internalTank.connectedPort ? "Disconnect from" : "Connect to"} gas port`);
+    }
+    if (hrefList.dna_lock) {
+      const occ = this.occupant;
+      if (occ && !(occ instanceof Carbon)) {
+        occ.toChat("<span class='warning'> You do not have any DNA!</span>");
+        return;
+      }
+      this.dnaLock = getDNA(occ as Carbon).uniqueEnzymes;
+      this.occupantMessage("You feel a prick as the needle takes your DNA sample.");
+    }
+    if (hrefList.reset_dna) this.dnaLock = null;
+    if (hrefList.repair_int_control_lost) {
+      this.occupantMessage("Recalibrating coordination system...");
+      this.logMessage("Recalibration of coordination system started.");
+      const T = this.loc;
+      this.addTimer(() => {
+        if (T === this.loc) {
+          this.clearInternalDamage(MECHA_INT_CONTROL_LOST);
+          this.occupantMessage("<span class='notice'>Recalibration successful.</span>");
+          this.logMessage("Recalibration of coordination system finished with 0 errors.");
+        } else {
+          this.occupantMessage("<span class='warning'>Recalibration failed!</span>");
+          this.logMessage("Recalibration of coordination system failed with 1 error.");
+        }
+      }, 100);
+    }
+  }
+
+  /** The repair droid's overlay and the like: what's added on top */
+  override buildOverlays(): Overlay[] {
+    return super.buildOverlays();
   }
 }
 
-/** Access names for the keycode dialog, filled in by the access module */
-export const accessHelpers: { accessName: (a: number) => string } = { accessName: (a) => `Access ${a}` };
-void import("../access").then((m) => {
-  accessHelpers.accessName = (a) => m.ACCESS_NAMES[a] ?? "";
-});
+/** in_range(): within a tile, or inside */
+function inRange(source: Atom, user: Atom) {
+  const s = source.getTurf();
+  const u = user.getTurf();
+  if (!s || !u || s.z !== u.z) return false;
+  return Math.max(Math.abs(s.x - u.x), Math.abs(s.y - u.y)) <= 1;
+}
 
-// The stats window, maintenance console and keycode dialog
-registerUI("mechstats", (p, action, params) => {
-  const id = Number(String((params as { _id?: string })._id ?? "").split(":")[1]);
-  const m = [...world.instancesOf(Mecha)].find((x) => x.occupant === p.mob) ?? (world.get(id) as Mecha | null);
-  const u = p.mob;
-  if (!(m instanceof Mecha) || !u || u !== m.occupant) return;
-  switch (action) {
-    case "select": {
-      const eq = m.equipment.find((x) => x.id === Number(params.eq));
-      if (eq?.selectable) {
-        m.selected = eq;
-        m.occupantMessage(`You switch to ${e(eq.name)}`);
-        m.visibleMessage(`${e(m.name)} raises ${e(eq.name)}`);
-      }
-      break;
-    }
-    case "detach":
-      m.equipment.find((x) => x.id === Number(params.eq))?.detach();
-      break;
-    case "rmic":
-    case "rspk": {
-      const r = (m as Mecha & { radio?: { broadcasting: boolean; listening: boolean } }).radio;
-      if (r) action === "rmic" ? (r.broadcasting = !r.broadcasting) : (r.listening = !r.listening);
-      break;
-    }
-    case "rfreq": {
-      const r = (m as Mecha & { radio?: { frequency: number } }).radio;
-      if (r) {
-        let f = r.frequency + Number(params.d ?? 0);
-        f = Math.max(1441, Math.min(1489, f));
-        if (f % 2 === 0) f += 1;
-        r.frequency = f;
-      }
-      break;
-    }
-    case "change_name":
-      u.client?.openWindow({ id: `textinput:mechname${m.id}`, kind: "textinput", title: "Rename exosuit", width: 300, height: 160, data: { ui: "mechname", action: "set", arg: "text", extra: { mech: m.id }, prompt: "Choose new exosuit name", maxLength: 42 } });
-      break;
-    case "toggle_id_upload":
-      m.addReqAccess = !m.addReqAccess;
-      break;
-    case "toggle_maint_access":
-      if (m.state) m.occupantMessage("<span class='danger'>Maintenance protocols in effect</span>");
-      else m.maintAccess = !m.maintAccess;
-      break;
-    case "dna_lock":
-      if (!(u instanceof Carbon)) return u.toChat("<span class='warning'> You do not have any DNA!</span>");
-      m.dnaLock = m.dnaOf(u);
-      m.occupantMessage("You feel a prick as the needle takes your DNA sample.");
-      break;
-    case "reset_dna":
-      m.dnaLock = null;
-      break;
-    case "recalibrate": {
-      m.occupantMessage("Recalibrating coordination system...");
-      const loc = m.loc;
-      m.addTimer(() => {
-        if (m.loc === loc) {
-          m.clearInternalDamage(MECHA_INT_CONTROL_LOST);
-          m.occupantMessage("<span class='notice'>Recalibration successful.</span>");
-        } else m.occupantMessage("<span class='warning'>Recalibration failed!</span>");
-      }, 100);
-      break;
-    }
-    default:
-      // Equipment links (rearm, RCD mode...)
-      world.events.emit("mechStatsAction", m, action, params);
-  }
-  m.showStats(u);
-});
-registerUI("mechname", (p, _action, params) => {
-  const m = world.get(Number(params.mech));
-  if (!(m instanceof Mecha) || p.mob !== m.occupant) return;
-  const n = String(params.text ?? "").replace(/[<>]/g, "").slice(0, 42).trim();
-  m.name = n || String(initial(m.type, "name") ?? "mecha");
-  m.changed();
-});
-const mechMaint = (p: { mob: Mob | null }, action: string, params: Record<string, unknown>) => {
-  const m = world.get(Number(params.mech));
-  const u = p.mob;
-  if (!(m instanceof Mecha) || !u || !u.adjacent(m) || u.incapacitated()) return;
-  switch (action) {
-    case "req_access":
-      if (m.addReqAccess) m.accessDialog(u);
-      return;
-    case "maint_access":
-      if (!m.maintAccess) return;
-      if (m.state === 0) {
-        m.state = 1;
-        u.toChat("The securing bolts are now exposed.");
-      } else if (m.state === 1) {
-        m.state = 0;
-        u.toChat("The securing bolts are now hidden.");
-      }
-      m.maintenanceDialog(u);
-      return;
-    case "set_valve":
-      if (m.state >= 1) u.client?.openWindow({ id: `textinput:mechvalve${m.id}`, kind: "textinput", title: "Pressure setting", width: 300, height: 160, data: { ui: "mechvalve", action: "set", arg: "text", extra: { mech: m.id }, prompt: "Input new output pressure", maxLength: 6 } });
-      return;
-    case "add_access":
-      if (m.addReqAccess && u.getAccess().includes(Number(params.a)) && !m.operationReqAccess.includes(Number(params.a))) m.operationReqAccess.push(Number(params.a));
-      m.accessDialog(u);
-      return;
-    case "del_access":
-      if (m.addReqAccess) m.operationReqAccess = m.operationReqAccess.filter((x) => x !== Number(params.a));
-      m.accessDialog(u);
-      return;
-    case "finish_access":
-      m.addReqAccess = false;
-      u.client?.closeWindow?.(`mechaccess:${m.id}`);
-  }
-};
-registerUI("mechmaint", mechMaint);
-registerUI("mechaccess", mechMaint);
-registerUI("mechvalve", (p, _action, params) => {
-  const m = world.get(Number(params.mech));
-  const v = Number(params.text);
-  if (!(m instanceof Mecha) || !p.mob?.adjacent(m) || m.state < 1 || !v) return;
-  m.internalTankValve = v;
-  p.mob.toChat(`The internal pressure valve has been set to ${v}kPa.`);
-});
+/** view(range, target): the turfs and what's on them that can be seen from it */
+function viewAround(target: Atom, range: number): Atom[] {
+  const T = target.getTurf();
+  if (!T) return [];
+  return world.view(T, range);
+}
 
-// The pilot's charge and damage alerts
-world.events.on("humanAlerts", (h: Human, out: { id: string }[]) => {
-  for (const a of (h as Human & { mechAlerts?: { id: string }[] }).mechAlerts ?? []) out.push(a);
+/** oview(range, src): view() without src itself */
+function oviewAround(src: Atom, range: number): Atom[] {
+  return viewAround(src, range).filter((a) => a !== src);
+}
+
+
+// Hear(): what the occupant says
+world.events.on("hear", (speaker: Atom, message: string) => {
+  const M = speaker.loc;
+  if (M instanceof Mecha) M.hearOccupant(speaker, message);
 });
 
 registerType("/obj/mecha", Mecha);

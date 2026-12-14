@@ -737,8 +737,8 @@ export class Living extends Mob {
     const pilot = M.occupant;
     if (pilot?.intent === Intent.Harm) {
       M.doAttackAnimation(this);
-      if (M.meleeDamtype === "brute") this.stepAway(M, 15);
-      switch (M.meleeDamtype) {
+      if (M.damtype === "brute") this.stepAway(M, 15);
+      switch (M.damtype) {
         case "brute":
           this.unconscious(20);
           this.takeOverallDamage(rand(M.force / 2, M.force));
@@ -756,7 +756,7 @@ export class Living extends Mob {
       }
       this.updateHealth();
       this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} hits you!</span>`);
-      log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.meleeDamtype.toUpperCase()})`);
+      log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
     } else {
       this.stepAway(M);
       log(LogCategory.Attack, `${pilot?.ckey ?? "nobody"} pushed ${this.ckey ?? this.name} with ${M.name}`);

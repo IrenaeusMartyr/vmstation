@@ -595,7 +595,9 @@ export class Projectile extends Obj {
     this.permutated.add(target);
     // Hit whatever else we can since that didn't work
     if (!this.prehit(target)) return this.processHit(T, this.selectTarget(T), qdelSelf, hitSomething);
+    // COMSIG_PROJECTILE_PREHIT: a listener can swap the target out of the args (the Durand's shield)
     world.events.emit("projectilePrehit", target, this);
+    target = (target as Atom & { projectilePrehit?(): Atom | null }).projectilePrehit?.() ?? target;
     const result = target.bulletAct(this, this.defZone);
     if (result === BulletAct.ForcePierce) {
       if (!(this.movementType & MovementType.Unstoppable)) {

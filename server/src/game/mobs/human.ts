@@ -1514,12 +1514,12 @@ export class Human extends Carbon {
     const pilot = M.occupant;
     if (pilot?.intent !== Intent.Harm) return super.mechMeleeAttack(M);
     M.doAttackAnimation(this);
-    if (M.meleeDamtype === "brute") this.stepAway(M, 15);
+    if (M.damtype === "brute") this.stepAway(M, 15);
     const temp = this.getBodypart(pick([BODY_ZONE_CHEST, BODY_ZONE_CHEST, BODY_ZONE_CHEST, "head"]));
     if (temp) {
       let update = false;
       const dmg = rand(M.force / 2, M.force);
-      switch (M.meleeDamtype) {
+      switch (M.damtype) {
         case "brute":
           if (M.force > 20) this.unconscious(20);
           update = temp.receiveDamage(dmg, 0) || update;
@@ -1539,7 +1539,7 @@ export class Human extends Carbon {
       this.updateHealth();
     }
     this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} hits you!</span>`);
-    log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.meleeDamtype.toUpperCase()})`);
+    log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
     return undefined;
   }
   override isLiterate(): boolean {

@@ -75,9 +75,10 @@ test("control consoles", async () => {
   // Exosuit tracking beacons report to the console
   const mech = world.spawn<any>("/obj/mecha/working/ripley", at(4));
   const beacon = world.spawn<any>("/obj/item/mecha_parts/mecha_tracking", at(4));
-  const out = { handled: false };
-  world.events.emit("itemUsedOn", beacon, u, mech, out);
-  assert.ok(out.handled && beacon.loc === mech, "installed");
+  u.putInHands?.(beacon);
+  await mech.attackBy(beacon, u);
+  assert.ok(beacon.loc === mech && mech.trackers.includes(beacon), "installed");
+  assert.equal(mech.diagTrackHud, "hudtracking");
   const mc = world.spawn<any>("/obj/machinery/computer/mecha", at(3));
   assert.ok((mc.uiData().html as string).includes("<b>Integrity:</b>"), "tracked");
 

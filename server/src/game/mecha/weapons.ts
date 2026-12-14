@@ -1,330 +1,379 @@
-// Exosuit weapons (mecha/equipment/weapons/weapons.dm, mecha_ammo.dm). Combat mechs only (or a working mech with a
-// concealed weapon bay, or a plasma cutter on any working mech). Energy weapons draw on the cell per shot; ballistic
-// ones keep a loaded magazine and a reserve that ammo boxes top up (rearm from the stats window); launchers throw
-// their payload (flashbangs, clusterbangs, banana peels, mousetraps, a punching glove). The H.O.N.K. honks.
-// Firing in zero gravity pushes the mech back
-import { edgeTarget } from "../effects/edge";
-import { escapeHtml } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
+// Exosuit weapons (mecha/equipment/weapons/weapons.dm) and their ammo boxes (mecha_ammo.dm)
+import { dirTo, turnDir } from "@vmstation/shared";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Movable, type ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists, initial } from "../../engine/typetree";
+import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
-import { turnAround, dirTo } from "@vmstation/shared";
-import { fireProjectile } from "../combat/weapons";
-import { Carbon, Human } from "../mobs/human";
-import { Space } from "../turfs/turfs";
-import { noGravity } from "../mobs/spacemove";
+import { globalProc } from "../../engine/datum";
 import { log, LogCategory } from "../../log";
-import { MechEquipment } from "./equipment_base";
-import { Mecha } from "./mecha";
+import type { Projectile } from "../combat/weapons";
+import type { Grenade } from "../combat/weapons";
+import { edgeTarget } from "../effects/edge";
+import { beam } from "../effects/beam";
+import { newtonianMove } from "../mobs/spacemove";
+import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
+import { Space } from "../turfs/turfs";
+import { messageAdmins } from "../announce";
+import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
+import { areaCoord, keyName } from "../investigate";
+import { href, sendByjax } from "../browse";
 import { prob } from "../util";
+import { MechEquipment, MECHA_MELEE, MECHA_RANGED } from "./equipment_base";
+import type { Mecha } from "./mecha";
 
-const e = escapeHtml;
-const pathVar = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | undefined)?.$type) ?? null;
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
+const sleep = (ds: number) => new Promise<void>((r) => globalProc.addTimer(r, ds));
 
+/** /obj/item/mecha_parts/mecha_equipment/weapon */
 export class MechWeapon extends MechEquipment {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon";
+  override range = MECHA_RANGED;
+  override destroySound = "sound/mecha/weapdestr.ogg";
   projectile: string | null = null;
-  fireSound = "";
+  fireSound: string | null = null;
   projectilesPerShot = 1;
   variance = 0;
-  randomspread = false;
+  /** use random spread for machineguns, instead of shotgun scatter */
+  randomspread = 0;
   projectileDelay = 0;
+  /** the visual effect appearing when the weapon is fired. */
+  firingEffectType: string | null = "/obj/effect/temp_visual/dir_setting/firing_effect";
+  /** Will using this weapon in no grav push mecha back. */
   kickback = true;
-  override destroySound = "sound/mecha/weapdestr.ogg";
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type);
-    this.projectile = pathVar(v.projectile);
-    this.fireSound = String(v.fireSound ?? "");
-    this.projectilesPerShot = Number(v.projectilesPerShot ?? 1);
-    this.variance = Number(v.variance ?? 0);
-    this.randomspread = !!v.randomspread;
-    this.projectileDelay = Number(v.projectileDelay ?? 0);
-    this.kickback = v.kickback !== 0 && v.kickback !== false;
+
+  override canAttach(M: Mecha): boolean {
+    if (!super.canAttach(M)) return false;
+    if (M.isType("/obj/mecha/combat")) return true;
+    if (M.contents.some((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay")) && !M.equipment.some((q) => q instanceof MechWeapon)) return true;
+    return false;
   }
-  /** can_attach(): combat mechs, or one concealed weapon in a working mech's weapon bay */
-  override canAttach(m: Mecha) {
-    if (!super.canAttach(m)) return false;
-    if (m.isType("/obj/mecha/combat")) return true;
-    return m.contents.some((c) => c.isType("/obj/item/mecha_parts/concealed_weapon_bay")) && !m.equipment.some((x) => x instanceof MechWeapon);
-  }
-  shotAmount() {
+
+  /** get_shot_amount() */
+  getShotAmount() {
     return this.projectilesPerShot;
   }
-  override async action(target: Atom) {
-    const c = this.chassis;
-    if (!c || !this.actionChecks(target)) return false;
-    const from = c.getTurf();
-    const to = target.getTurf();
-    if (!from || !to || from === to || !this.projectile || !typeExists(this.projectile)) return false;
-    this.setReady(false);
-    const n = this.shotAmount();
-    for (let i = 1; i <= n; i++) {
+
+  override async action(target: Atom, params?: Record<string, unknown>): Promise<unknown> {
+    if (!this.actionChecks(target)) return 0;
+    const c = this.chassis!;
+    const curloc = c.getTurf();
+    const targloc = target.getTurf();
+    if (!targloc || !targloc.isTurf() || !curloc) return 0;
+    if (targloc === curloc) return 0;
+
+    this.setReadyState(0);
+    for (let i = 1; i <= this.getShotAmount(); i++) {
+      const A = world.spawn<Projectile>(this.projectile!, curloc);
+      A.firer = c.occupant;
+      A.original = target;
+      if (!A.suppressed && this.firingEffectType) world.spawn(this.firingEffectType, this.getTurf(), { dir: c.dir });
+
       let spread = 0;
-      if (this.variance) spread = this.randomspread ? Math.round((Math.random() - 0.5) * this.variance) : Math.round((i / this.projectilesPerShot - 0.5) * this.variance);
-      fireProjectile(this.projectile, c.getTurf() ?? from, target, c.occupant, spread);
-      if (this.fireSound) c.playSound(this.fireSound, 50, true);
-      if (this.projectileDelay) await sleep(this.projectileDelay);
+      if (this.variance) {
+        if (this.randomspread) spread = Math.round((Math.random() - 0.5) * this.variance);
+        else spread = Math.round((i / this.projectilesPerShot - 0.5) * this.variance);
+      }
+      A.preparePixelProjectile(target, c.occupant!, (params ?? null) as never, spread);
+
+      A.fire();
+      c.playSound(this.fireSound ?? "", 50, true);
+
+      await sleep(Math.max(0, this.projectileDelay));
     }
-    this.kick();
-    log(LogCategory.Attack, `${c.occupant?.ckey} fired ${this.name} from ${c.name} at ${target.name}`);
-    return true;
-  }
-  /** newtonian_move(): firing in zero-g pushes the mech back a tile */
-  kick() {
-    const c = this.chassis;
-    if (!this.kickback || !c || !noGravity(c.getTurf())) return;
-    c.anchored = false;
-    c.step(turnAround(c.dir));
-    c.anchored = true;
+
+    if (this.kickback) newtonianMove(c, turnDir(c.dir, 180));
+    c.logMessage(`Fired from ${this.name}, targeting ${target.name}.`);
+    return 1;
   }
 }
 
+/** Base energy weapon type */
 export class MechEnergyWeapon extends MechWeapon {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon/energy";
-  override shotAmount() {
-    const c = this.chassis;
-    return Math.min(Math.floor((c?.cell?.charge ?? 0) / Math.max(1, this.energyDrain)), this.projectilesPerShot);
+  override firingEffectType: string | null = "/obj/effect/temp_visual/dir_setting/firing_effect/energy";
+
+  override getShotAmount() {
+    return Math.min(Math.floor(this.chassis!.cell!.charge / this.energyDrain), this.projectilesPerShot);
   }
+
   override startCooldown() {
-    this.setReady(false);
-    this.chassis?.usePower(this.energyDrain * this.shotAmount());
-    this.addTimer(() => this.setReady(true), this.equipCooldown);
+    this.setReadyState(0);
+    this.chassis!.usePower(this.energyDrain * this.getShotAmount());
+    this.addTimer(() => this.setReadyState(1), this.equipCooldown);
   }
 }
 
-/** The plasma cutter also fits working mechs */
+/** /obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma */
 export class MechPlasmaCutter extends MechEnergyWeapon {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma";
-  override canAttach(m: Mecha) {
-    if (super.canAttach(m)) return true;
-    return m.isType("/obj/mecha/working") && m.equipment.length < m.maxEquip;
+
+  override canAttach(M: Mecha): boolean {
+    // combat mech
+    if (super.canAttach(M)) return true;
+    else if (M.equipment.length < M.maxEquip && M.isType("/obj/mecha/working")) return true;
+    return false;
   }
 }
 
-/** The H.O.N.K.'s horn: everyone near who isn't wearing earmuffs goes down */
+/** /obj/item/mecha_parts/mecha_equipment/weapon/honker */
 export class MechHonker extends MechWeapon {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon/honker";
-  override canAttach(m: Mecha) {
-    return super.canAttach(m) && m.isType("/obj/mecha/combat/honker");
+  override range = MECHA_MELEE | MECHA_RANGED;
+  override kickback = false;
+
+  override canAttach(M: Mecha): boolean {
+    if (super.canAttach(M)) if (M.isType("/obj/mecha/combat/honker")) return true;
+    return false;
   }
-  override async action(target: Atom) {
-    const c = this.chassis;
-    if (!c || !this.actionChecks(target)) return false;
+
+  override async action(target: Atom): Promise<unknown> {
+    if (!this.actionChecks(target)) return undefined;
+    const c = this.chassis!;
     c.playSound("sound/items/airhorn.ogg", 100, true);
     c.occupantMessage("<font color='red' size='5'>HONK</font>");
-    for (const m of world.mobsInView(c, 6)) {
-      if (!(m instanceof Carbon) || m === c.occupant) continue;
-      if (m instanceof Human && m.slots.ears?.isType("/obj/item/clothing/ears/earmuffs")) continue;
-      const t = m.getTurf();
-      if (t instanceof Space && Math.max(Math.abs(t.x - c.x), Math.abs(t.y - c.y)) > 1) continue; // in space nobody can hear you honk
-      m.toChat("<font color='red' size='7'>HONK</font>");
-      m.stuttering += 20;
-      (m as Carbon & { adjustEarDamage?(a: number, b: number): void }).adjustEarDamage?.(0, 30);
-      m.paralyze(60);
+    for (const M of world.mobsInView(c, 6)) {
+      if (!(M instanceof Carbon)) continue;
+      if (M instanceof Human && M.slots.ears?.isType("/obj/item/clothing/ears/earmuffs")) continue;
+      const turfCheck = M.getTurf();
+      // in space nobody can hear you honk.
+      if (turfCheck instanceof Space && !turfCheck.adjacent(this)) continue;
+      M.toChat("<font color='red' size='7'>HONK</font>");
+      M.setSleeping(0);
+      M.stuttering += 20;
+      adjustEarDamageOf(M, 0, 30);
+      M.paralyze(60);
       if (prob(30)) {
-        m.stun(200);
-        m.unconscious(80);
-      } else m.jitteriness = Math.max(m.jitteriness, 500);
+        M.stun(200);
+        M.unconscious(80);
+      } else M.jitter(500);
     }
-    log(LogCategory.Attack, `${c.occupant?.ckey} used a Mecha Honker at ${c.x},${c.y},${c.z}`);
-    return true;
+
+    this.logMessage("Honked from " + this.name + ". HONK!");
+    const T = this.getTurf();
+    messageAdmins(`${adminLookupFlw(c.occupant!)} used a Mecha Honker in ${adminVerboseJmp(T)}`);
+    log(LogCategory.Game, `${keyName(c.occupant)} used a Mecha Honker in ${areaCoord(T)}`);
+    return 1;
   }
 }
 
+/** Base ballistic weapon type */
 export class MechBallistic extends MechWeapon {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic";
+  override fireSound: string | null = "sound/weapons/gunshot.ogg";
   projectiles = 0;
+  /** ammo to be loaded in, if possible. */
   projectilesCache = 0;
   projectilesCacheMax = 0;
   projectileEnergyCost = 0;
-  disabledreload = false;
+  /** For weapons with no cache (like the rockets) which are reloaded by hand */
+  disabledreload = 0;
   ammoType: string | null = null;
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type);
-    this.projectiles = Number(v.projectiles ?? 0);
-    this.projectilesCache = Number(v.projectilesCache ?? 0);
-    this.projectilesCacheMax = Number(v.projectilesCacheMax ?? 0);
-    this.projectileEnergyCost = Number(v.projectileEnergyCost ?? 0);
-    this.disabledreload = !!v.disabledreload;
-    this.ammoType = (v.ammoType as string | null) ?? null;
-    if (!this.fireSound) this.fireSound = "sound/weapons/gunshot.ogg";
-  }
-  maxProjectiles() {
-    return Number(resolvedVars(this.type).projectiles ?? 0);
-  }
-  override shotAmount() {
+
+  override getShotAmount() {
     return Math.min(this.projectiles, this.projectilesPerShot);
   }
-  override actionChecks(target: Atom | null) {
-    return super.actionChecks(target) && this.projectiles > 0;
+
+  override actionChecks(target: Atom | null): boolean {
+    if (!super.actionChecks(target)) return false;
+    if (this.projectiles <= 0) return false;
+    return true;
   }
-  override equipInfo() {
-    const rearm = !this.disabledreload && this.projectiles < this.maxProjectiles() ? ` - <a href='#' data-act='rearm' data-p='${e(JSON.stringify({ eq: this.id }))}'>Rearm</a>` : "";
-    return `${super.equipInfo()} [${this.projectiles}${this.projectilesCacheMax && !this.projectileEnergyCost ? `/${this.projectilesCache}` : ""}]${rearm}`;
+
+  override getEquipInfo(): string | null {
+    const full = initial<number>(this.type, "projectiles") ?? 0;
+    return `${super.getEquipInfo()} [${this.projectiles}${this.projectilesCacheMax && !this.projectileEnergyCost ? `/${this.projectilesCache}` : ""}]${!this.disabledreload && this.projectiles < full ? ` - <a ${href(this, { rearm: 1 })}>Rearm</a>` : ""}`;
   }
-  /** rearm(): from the reserve, or charge for energy-made rounds */
-  override rearm() {
-    const c = this.chassis;
-    if (!c || this.projectiles >= this.maxProjectiles()) return false;
-    let need = this.maxProjectiles() - this.projectiles;
-    if (this.projectileEnergyCost) {
-      while (c.getCharge() >= this.projectileEnergyCost && need) {
-        this.projectiles++;
-        need--;
-        c.usePower(this.projectileEnergyCost);
+
+  override rearm(): unknown {
+    const full = initial<number>(this.type, "projectiles") ?? 0;
+    if (this.projectiles < full) {
+      const c = this.chassis!;
+      let projectilesToAdd = full - this.projectiles;
+
+      if (this.projectileEnergyCost) {
+        while ((c.getCharge() ?? 0) >= this.projectileEnergyCost && projectilesToAdd) {
+          this.projectiles++;
+          projectilesToAdd--;
+          c.usePower(this.projectileEnergyCost);
+        }
+      } else {
+        if (!this.projectilesCache) return false;
+        if (projectilesToAdd <= this.projectilesCache) {
+          this.projectiles = this.projectiles + projectilesToAdd;
+          this.projectilesCache = this.projectilesCache - projectilesToAdd;
+        } else {
+          this.projectiles = this.projectiles + this.projectilesCache;
+          this.projectilesCache = 0;
+        }
       }
-    } else {
-      if (!this.projectilesCache) return false;
-      const n = Math.min(need, this.projectilesCache);
-      this.projectiles += n;
-      this.projectilesCache -= n;
+
+      sendByjax(c.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
+      this.logMessage(`Rearmed ${this.name}.`);
+      return true;
     }
-    c.refreshStats();
-    return true;
+    return undefined;
   }
-  override needsRearm() {
-    return this.projectiles <= 0;
+
+  override needsRearm(): unknown {
+    return !(this.projectiles > 0);
   }
-  override async action(target: Atom) {
-    const n = this.shotAmount();
-    if (!(await super.action(target))) return false;
-    this.projectiles -= n;
-    this.chassis?.refreshStats();
-    return true;
+
+  override topic(usr: Mob, hrefList: Record<string, string>): void | Promise<void> {
+    super.topic(usr, hrefList);
+    if (hrefList.rearm) this.rearm();
+    return undefined;
+  }
+
+  override async action(target: Atom, params?: Record<string, unknown>): Promise<unknown> {
+    if (await super.action(target, params)) {
+      this.projectiles -= this.getShotAmount();
+      sendByjax(this.chassis!.occupant, "exosuit.browser", String(this.id), this.getEquipInfo());
+      return 1;
+    }
+    return undefined;
   }
 }
 
-/** Launchers throw their payload instead of firing a projectile */
+/** /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher */
 export class MechLauncher extends MechBallistic {
   override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher";
   missileSpeed = 2;
   missileRange = 30;
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type);
-    this.missileSpeed = Number(v.missileSpeed ?? 2);
-    this.missileRange = Number(v.missileRange ?? 30);
-  }
-  override canAttach(m: Mecha) {
-    const honkOnly = this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove") || this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang/tearstache");
-    return super.canAttach(m) && (!honkOnly || m.isType("/obj/mecha/combat/honker"));
-  }
-  override async action(target: Atom) {
-    const c = this.chassis;
-    if (!c || !this.actionChecks(target) || !this.projectile || !typeExists(this.projectile)) return false;
-    const o = world.spawn<Item & Movable>(this.projectile, c.getTurf());
-    c.playSound(this.fireSound, 50, true);
+  diagsFirst = false;
+
+  override async action(target: Atom): Promise<unknown> {
+    if (!this.actionChecks(target)) return undefined;
+    const c = this.chassis!;
+    const O = world.spawn<Movable>(this.projectile!, c.loc);
+    c.playSound(this.fireSound ?? "", 50, true);
+    this.logMessage(`Launched a ${O.name} from ${this.name}, targeting ${target.name}.`);
     this.projectiles--;
-    this.projInit(o);
-    const to = target.getTurf();
-    if (to) o.throwAt(to, this.missileRange, this.missileSpeed, c.occupant);
-    if (this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove")) c.occupantMessage("<font color='red' size='5'>HONK</font>");
-    c.refreshStats();
-    return true;
+    this.projInit(O);
+    O.throwAt(target, this.missileRange, this.missileSpeed, c.occupant, false, this.diagsFirst);
+    return 1;
   }
-  /** proj_init(): prime the flashbang, arm the mousetrap */
-  projInit(o: Item) {
-    const c = this.chassis;
-    if (this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang")) {
-      log(LogCategory.Attack, `${c?.occupant?.ckey} fired a ${this.name} at ${c?.x},${c?.y},${c?.z}`);
-      const det = Number(resolvedVars(this.type).detTime ?? 20);
-      o.addTimer(() => (o as Item & { detonate?(): void }).detonate?.(), det);
-    } else if (this.isType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar")) (o as Item & { secured?: boolean }).secured = true;
+
+  /** proj_init(): used for projectile initilisation (priming flashbang) and additional logging */
+  projInit(_O: Movable) {}
+}
+
+/** /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang */
+export class MechFlashbangLauncher extends MechLauncher {
+  override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang";
+  detTime = 20;
+
+  override projInit(F: Movable) {
+    const c = this.chassis!;
+    const T = this.getTurf();
+    messageAdmins(`${adminLookupFlw(c.occupant!)} fired a ${e(this.name)} in ${adminVerboseJmp(T)}`);
+    log(LogCategory.Game, `${keyName(c.occupant)} fired a ${this.name} in ${areaCoord(T)}`);
+    F.addTimer(() => (F as Grenade).prime(), this.detTime);
   }
 }
 
-/** The punching glove knocks whatever it hits back seven tiles */
+/** The clown launchers only fit the H.O.N.K. */
+function honkerOnly(base: boolean, M: Mecha) {
+  if (base) if (M.isType("/obj/mecha/combat/honker")) return true;
+  return false;
+}
+
+/** /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar */
+export class MechBananaMortar extends MechLauncher {
+  override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar";
+
+  override canAttach(M: Mecha): boolean {
+    return honkerOnly(super.canAttach(M), M);
+  }
+}
+
+/** /obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar */
+export class MechMousetrapMortar extends MechLauncher {
+  override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar";
+
+  override canAttach(M: Mecha): boolean {
+    return honkerOnly(super.canAttach(M), M);
+  }
+
+  override projInit(M: Movable) {
+    (M as Movable & { secured: boolean }).secured = true;
+  }
+}
+
+/** Classic extending punching glove, but weaponised! */
+export class MechPunchingGlove extends MechLauncher {
+  override type = "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove";
+  override range = MECHA_MELEE | MECHA_RANGED;
+
+  override canAttach(M: Mecha): boolean {
+    return honkerOnly(super.canAttach(M), M);
+  }
+
+  override async action(target: Atom): Promise<unknown> {
+    const ret = await super.action(target);
+    if (ret) this.chassis!.occupantMessage("<font color='red' size='5'>HONK</font>");
+    return ret;
+  }
+
+  override projInit(PG: Movable) {
+    if (!(PG instanceof PunchingGlove)) return;
+    // has to be low sleep or it looks weird, the beam doesn't exist for very long so it's a non-issue
+    beam(this.chassis!, PG, "chain", undefined, this.missileRange * 20, this.missileRange + 2, undefined, 1);
+  }
+}
+
+/** /obj/item/punching_glove */
 export class PunchingGlove extends Item {
   override type = "/obj/item/punching_glove";
-  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
-    if (!super.throwImpact(hit, TT)) {
-      if (hit instanceof Movable) hit.safeThrowAt(edgeTarget(hit, dirTo(this.x, this.y, hit.x, hit.y)), 7, 2);
+
+  override throwImpact(hitAtom: Atom, TT: ThrownThing | null): boolean {
+    if (!super.throwImpact(hitAtom, TT)) {
+      if (hitAtom instanceof Movable) hitAtom.safeThrowAt(edgeTarget(hitAtom, dirTo(this.x, this.y, hitAtom.x, hitAtom.y)), 7, 2);
       this.qdel();
     }
     return false;
   }
 }
 
-// ---- ammo boxes (mecha_ammo.dm) ----
+/** /obj/item/mecha_ammo */
 export class MechAmmo extends Item {
   override type = "/obj/item/mecha_ammo";
   rounds = 0;
   roundTerm = "round";
+  /** For weapons where we re-load the weapon itself rather than adding to the ammo storage. */
   directLoad = false;
   loadAudio = "sound/weapons/gun_magazine_insert_empty_1.ogg";
   ammoType: string | null = null;
-  override initialize() {
-    super.initialize();
-    const v = resolvedVars(this.type);
-    this.rounds = Number(v.rounds ?? 0);
-    this.roundTerm = String(v.roundTerm ?? "round");
-    this.directLoad = !!v.directLoad;
-    this.loadAudio = String(v.loadAudio ?? this.loadAudio);
-    this.ammoType = (v.ammoType as string | null) ?? null;
-  }
-  updateName() {
-    if (this.rounds) return;
-    this.name = "empty ammo box";
-    this.desc = "An exosuit ammuniton box that has since been emptied. Please recycle.";
-    this.iconState = "empty";
-    this.changed();
-  }
-  override attackSelf(user: Mob) {
-    if (this.rounds) return user.toChat("<span class='warning'>You cannot flatten the ammo box until it's empty!</span>");
-    user.toChat(`<span class='notice'>You fold ${e(this.name)} flat.</span>`);
-    const s = world.spawn<Item>("/obj/item/stack/sheet/metal", user.getTurf());
-    this.qdel();
-    user.putInHands(s);
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.rounds) l.push(`There ${this.rounds > 1 ? "are" : "is"} ${this.rounds} ${this.roundTerm}${this.rounds > 1 ? "s" : ""} left.`);
-    return l;
-  }
-}
 
-/** ammo_resupply() */
-export function ammoResupply(m: Mecha, a: MechAmmo, user: Mob, quiet = false) {
-  if (!a.rounds) {
-    if (!quiet) user.toChat("<span class='warning'>This box of ammo is empty!</span>");
-    return false;
+  /** update_name() */
+  updateName() {
+    if (!this.rounds) {
+      this.name = "empty ammo box";
+      this.desc = "An exosuit ammuniton box that has since been emptied. Please recycle.";
+      this.iconState = "empty";
+    }
   }
-  let found = false;
-  for (const gun of m.equipment) {
-    if (!(gun instanceof MechBallistic) || gun.ammoType !== a.ammoType) continue;
-    found = true;
-    const need = a.directLoad ? gun.maxProjectiles() - gun.projectiles : gun.projectilesCacheMax - gun.projectilesCache;
-    if (!need) continue;
-    const n = Math.min(need, a.rounds);
-    if (a.directLoad) gun.projectiles += n;
-    else gun.projectilesCache += n;
-    user.playSound(a.loadAudio, 50, true);
-    user.toChat(`<span class='notice'>You add ${n} ${a.roundTerm}${n > 1 ? "s" : ""} to the ${e(gun.name)}</span>`);
-    a.rounds -= n;
-    a.updateName();
-    m.refreshStats();
-    return true;
+
+  override attackSelf(user: Mob) {
+    super.attackSelf(user);
+    if (this.rounds) {
+      user.toChat("<span class='warning'>You cannot flatten the ammo box until it's empty!</span>");
+      return;
+    }
+
+    user.toChat(`<span class='notice'>You fold ${e(this.name)} flat.</span>`);
+    const I = world.spawn<Item>("/obj/item/stack/sheet/metal", user.loc);
+    this.qdel();
+    user.putInHands(I);
   }
-  if (!quiet) user.toChat(found ? "<span class='notice'>You can't fit any more ammo of this type!</span>" : "<span class='notice'>None of the equipment on this exosuit can use this ammo!</span>");
-  return false;
+
+  override examine(user: Mob): string[] {
+    const ret = super.examine(user);
+    if (this.rounds) ret.push(`There ${this.rounds > 1 ? "are" : "is"} ${this.rounds} ${this.roundTerm}${this.rounds > 1 ? "s" : ""} left.`);
+    return ret;
+  }
 }
-world.events.on("mechAmmoResupply", (m: Mecha, a: Item, user: Mob) => {
-  if (a instanceof MechAmmo) ammoResupply(m, a, user);
-});
-// Rearm links in the stats window
-world.events.on("mechStatsAction", (m: Mecha, action: string, params: Record<string, unknown>) => {
-  if (action !== "rearm") return;
-  const g = m.equipment.find((x) => x.id === Number(params.eq));
-  if (g instanceof MechBallistic) g.rearm();
-});
-void initial;
 
 registerType("/obj/item/mecha_parts/mecha_equipment/weapon", MechWeapon);
 registerType("/obj/item/mecha_parts/mecha_equipment/weapon/energy", MechEnergyWeapon);
@@ -332,5 +381,9 @@ registerType("/obj/item/mecha_parts/mecha_equipment/weapon/energy/plasma", MechP
 registerType("/obj/item/mecha_parts/mecha_equipment/weapon/honker", MechHonker);
 registerType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic", MechBallistic);
 registerType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher", MechLauncher);
+registerType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/flashbang", MechFlashbangLauncher);
+registerType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/banana_mortar", MechBananaMortar);
+registerType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/mousetrap_mortar", MechMousetrapMortar);
+registerType("/obj/item/mecha_parts/mecha_equipment/weapon/ballistic/launcher/punching_glove", MechPunchingGlove);
 registerType("/obj/item/punching_glove", PunchingGlove);
 registerType("/obj/item/mecha_ammo", MechAmmo);
