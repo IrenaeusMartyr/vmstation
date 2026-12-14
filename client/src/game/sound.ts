@@ -1,6 +1,11 @@
 // sounds. Positional stuff gets panned and quieter with distance like byond's playsound().
-// Lobby music + admin music go on their own channels; the server only sends them to those whose preferences want them
+// Lobby music and admin music each have their own player, so neither stops the other, and an adminhelp's sound (on the
+// admin channel, as in the original) doesn't stop the music. The server only sends them to those whose preferences want them
 import type { SoundPacket } from "@vmstation/shared";
+
+const YOUTUBE_ID = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/;
+const YOUTUBE_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
+const YOUTUBE_EMBED = `${YOUTUBE_EMBED_ORIGIN}/embed`;
 
 class Sound {
   ctx: AudioContext | null = null;
@@ -10,8 +15,12 @@ class Sound {
   private channels = new Map<string, AudioBufferSourceNode>();
   /** Where the listener is (the eye), tile coords */
   listener = { x: 0, y: 0 };
-  private music: HTMLAudioElement | null = null;
-  private yt: HTMLIFrameElement | null = null;
+  private lobbyMusic: HTMLAudioElement | null = null;
+  /** Music an admin plays from a url: a direct file, or a youtube video in a hidden embedded player */
+  private adminMusic: HTMLAudioElement | null = null;
+  private adminYt: HTMLIFrameElement | null = null;
+  /** The admin music volume preference, 0 to 1 */
+  private adminMusicVolume = 0.25;
 
   private audio() {
     if (!this.ctx) this.ctx = new AudioContext();
@@ -30,7 +39,8 @@ class Sound {
       window.removeEventListener("pointerdown", go, true);
       window.removeEventListener("keydown", go, true);
       void this.unlock().then(() => {
-        if (this.music?.paused) void this.music.play().catch(() => {});
+        if (this.lobbyMusic?.paused) void this.lobbyMusic.play().catch(() => {});
+        if (this.adminMusic?.paused) void this.adminMusic.play().catch(() => {});
         if (this.jukebox?.audio?.paused) void this.jukebox.audio.play().catch(() => {});
       });
     };
@@ -71,8 +81,13 @@ class Sound {
   async play(s: SoundPacket) {
     if (s.wait && s.channel) return this.queue(s);
     if (s.channel === "jukebox") return this.playJukebox(s);
-    if (s.channel === "admin" || s.channel === "lobby" || s.url) return this.playMusic(s);
-    if (s.channel && s.stop) return this.stopChannel(s.channel);
+    if (s.channel === "lobby") return this.playLobbyMusic(s);
+    if (s.url) return this.playAdminMusic(s);
+    if (s.stop) {
+      if (!s.channel) return this.stopAll();
+      if (s.channel === "admin") this.stopAdminMusic();
+      return this.stopChannel(s.channel);
+    }
     if (!s.file) return;
     const buf = await this.load(s.file);
     if (!buf) return;
@@ -139,29 +154,73 @@ class Sound {
     }
   }
 
-  private playMusic(s: SoundPacket) {
-    if (s.stop) {
-      this.stopMusic();
-      return;
-    }
-    this.stopMusic();
-    const url = s.url ?? `/assets/${s.file}.ogg`;
-    const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
-    if (yt) {
-      // youtube: hidden embedded player. No new browser windows, as requested
-      const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&controls=0`;
-      f.allow = "autoplay";
-      f.style.cssText = "position:fixed; width:1px; height:1px; left:-10px; bottom:0; border:0";
-      document.body.append(f);
-      this.yt = f;
-      return;
-    }
-    const a = new Audio(url);
+  private playLobbyMusic(s: SoundPacket) {
+    this.stopLobbyMusic();
+    if (s.stop) return;
+    const a = new Audio(`/assets/${s.file}.ogg`);
     a.volume = Math.min(1, (s.volume / 100) * this.volume);
     a.loop = !!s.loop;
     void a.play().catch(() => {});
-    this.music = a;
+    this.lobbyMusic = a;
+  }
+
+  private stopLobbyMusic() {
+    this.lobbyMusic?.pause();
+    this.lobbyMusic = null;
+  }
+
+  /** Admin music, at the player's admin music volume */
+  private playAdminMusic(s: SoundPacket) {
+    this.stopAdminMusic();
+    const url = s.url!;
+    const yt = url.match(YOUTUBE_ID);
+    if (yt) {
+      // youtube: a hidden embedded player, no new browser windows. Its volume is set through the player's API
+      const f = document.createElement("iframe");
+      f.src = `${YOUTUBE_EMBED}/${yt[1]}?autoplay=1&controls=0&enablejsapi=1`;
+      f.allow = "autoplay";
+      f.style.cssText = "position:fixed; width:1px; height:1px; left:-10px; bottom:0; border:0";
+      // the player takes commands once it has loaded and is listening; ask a few times while it starts up
+      f.addEventListener("load", () => {
+        for (const ms of [0, 500, 1500, 3000]) window.setTimeout(() => this.applyYoutubeVolume(f), ms);
+      });
+      document.body.append(f);
+      this.adminYt = f;
+      return;
+    }
+    const a = new Audio(url);
+    a.volume = this.adminMusicVolume;
+    a.loop = !!s.loop;
+    void a.play().catch(() => {});
+    this.adminMusic = a;
+  }
+
+  private applyYoutubeVolume(f: HTMLIFrameElement) {
+    const post = (msg: object) => f.contentWindow?.postMessage(JSON.stringify(msg), YOUTUBE_EMBED_ORIGIN);
+    post({ event: "listening" });
+    post({ event: "command", func: "setVolume", args: [Math.round(this.adminMusicVolume * 100)] });
+  }
+
+  /** The admin music volume preference changed, 0 to 100 */
+  setAdminMusicVolume(percent: number) {
+    this.adminMusicVolume = Math.max(0, Math.min(100, percent)) / 100;
+    if (this.adminMusic) this.adminMusic.volume = this.adminMusicVolume;
+    if (this.adminYt) this.applyYoutubeVolume(this.adminYt);
+  }
+
+  stopAdminMusic() {
+    this.adminMusic?.pause();
+    this.adminMusic = null;
+    this.adminYt?.remove();
+    this.adminYt = null;
+  }
+
+  /** sound(null) with no channel: everything stops */
+  private stopAll() {
+    for (const ch of [...this.channels.keys()]) this.stopChannel(ch);
+    this.stopLobbyMusic();
+    this.stopAdminMusic();
+    this.stopJukebox();
   }
 
   // ---- jukebox: its own channel, gets quieter as you walk away from the box ----
@@ -169,12 +228,12 @@ class Sound {
   private playJukebox(s: SoundPacket) {
     this.stopJukebox();
     if (s.stop || !s.url) return;
-    const yt = s.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+    const yt = s.url.match(YOUTUBE_ID);
     const jb = { audio: null as HTMLAudioElement | null, yt: null as HTMLIFrameElement | null, x: s.x ?? 0, y: s.y ?? 0, volume: s.volume / 100 };
     if (yt) {
       // youtube can't be faded from out here, so it just plays while you're in range
       const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&controls=0${s.loop ? `&loop=1&playlist=${yt[1]}` : ""}`;
+      f.src = `${YOUTUBE_EMBED}/${yt[1]}?autoplay=1&controls=0${s.loop ? `&loop=1&playlist=${yt[1]}` : ""}`;
       f.allow = "autoplay";
       f.style.cssText = "position:fixed; width:1px; height:1px; left:-10px; bottom:0; border:0";
       document.body.append(f);
@@ -199,13 +258,6 @@ class Sound {
     this.jukebox?.audio?.pause();
     this.jukebox?.yt?.remove();
     this.jukebox = null;
-  }
-
-  stopMusic() {
-    this.music?.pause();
-    this.music = null;
-    this.yt?.remove();
-    this.yt = null;
   }
 }
 

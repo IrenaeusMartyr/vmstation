@@ -549,7 +549,8 @@ export class Species {
             hairFile = "icons/mob/hair_extensions";
           }
           hair = { icon: hairFile, state: hairState, layer, color: colour(H.hairColor), alpha: this.hairAlpha };
-          const face = this.offsetFeatures.face;
+          // the lava dwarf's hair_y_offset (tgstation PR #27761) sits apart from its face; everyone else's follows the face
+          const face = this.offsetFeatures.hair ?? this.offsetFeatures.face;
           if (face) {
             hair.px = face[0];
             hair.py = face[1];

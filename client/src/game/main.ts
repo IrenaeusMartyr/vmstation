@@ -219,6 +219,8 @@ net.on(S2C.clientPrefs, (d: ClientPrefsPacket) => {
   scene?.setAmbientOcclusion(d.ambientOcclusion);
   setFps(d.fps);
   autoFitViewport = d.autoFitViewport;
+  sound.setAdminMusicVolume(d.adminMusicVolume);
+  chat.setMusicVolume(d.adminMusicVolume);
   pendingPrefs = d;
 });
 net.on(S2C.fitViewport, () => fitViewport());

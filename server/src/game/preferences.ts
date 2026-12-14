@@ -4,6 +4,9 @@
 import { SpeciesTrait } from "./mobs/species_defines";
 import { randomFeatures } from "./mobs/names";
 import { S2C, JoblessRole } from "@vmstation/shared";
+import type { ClientPrefsPacket } from "@vmstation/shared";
+import { chatOutputOf } from "./chat_output";
+import { clamp } from "./util";
 import { settings } from "../config";
 import {
   Backbag, defaultPreferences, GhostAccs, GhostOthers, ParallaxPref, parallaxLayersMax, SAVEFILE_VERSION_MAX, SecurityDepartment, UI_STYLES, UplinkSpawnLoc, uiStyle2Icon,
@@ -145,6 +148,7 @@ function loadPreferences(p: Player, S: Savefile): boolean {
   pr.maxChatLength = sanitizeInteger(pr.maxChatLength, 1, CHAT_MESSAGE_MAX_LENGTH, d.maxChatLength);
   pr.defaultSlot = sanitizeInteger(pr.defaultSlot, 1, MAX_SAVE_SLOTS, 1);
   pr.clientfps = sanitizeInteger(pr.clientfps, 0, 1000, 0);
+  pr.adminMusicVolume = sanitizeInteger(pr.adminMusicVolume, 0, 100, d.adminMusicVolume);
   pr.parallax = typeof pr.parallax === "number" && pr.parallax >= ParallaxPref.Insane && pr.parallax <= ParallaxPref.Disable ? Math.round(pr.parallax) : null;
   pr.ghostForm = sanitizeInlist(pr.ghostForm, GHOST_FORMS, d.ghostForm);
   pr.ghostOrbit = sanitizeInlist(pr.ghostOrbit, GHOST_ORBITS, d.ghostOrbit);
@@ -628,6 +632,7 @@ export function showChoices(p: Player) {
       dat += `<b>Window Flashing:</b> ${link(pr.windowFlashing ? "Enabled" : "Disabled", { preference: "winflash" })}<br>`;
       dat += "<br>";
       dat += `<b>Play Admin MIDIs:</b> ${link(pr.hearMidis ? "Enabled" : "Disabled", { preference: "hear_midis" })}<br>`;
+      dat += `<b>Admin Music Volume:</b> ${link(`${pr.adminMusicVolume}%`, { preference: "admin_music_volume", task: "input" })}<br>`;
       dat += `<b>Play Lobby Music:</b> ${link(pr.lobbyMusic ? "Enabled" : "Disabled", { preference: "lobby_music" })}<br>`;
       dat += `<b>See Pull Requests:</b> ${link(pr.seePullRequests ? "Enabled" : "Disabled", { preference: "pull_requests" })}<br>`;
       dat += "<br>";
@@ -1133,6 +1138,11 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         if (picked) pr.preferredMap = choices.get(picked) ?? null;
         break;
       }
+      case "admin_music_volume": {
+        const volume = await prompts.num(p, "Admin Music Volume", "Set the admin music volume, in percent, from 0 to 100.", pr.adminMusicVolume);
+        if (volume !== null) setAdminMusicVolume(p, volume);
+        break;
+      }
       case "clientfps": {
         const fps = await prompts.num(p, "Character Preference", "Choose your desired fps. (0 = synced with server tick rate (currently:20))", pr.clientfps);
         if (fps !== null) {
@@ -1258,6 +1268,7 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         break;
       case "hear_midis":
         pr.hearMidis = !pr.hearMidis;
+        if (!pr.hearMidis) stopAdminMusic(p);
         break;
       case "lobby_music":
         pr.lobbyMusic = !pr.lobbyMusic;
@@ -1335,8 +1346,22 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
 }
 
 /** The client-side preferences: the frame rate, ambient occlusion and fitting the viewport */
-export function clientPrefsOf(pr: Preferences) {
-  return { fps: pr.clientfps, ambientOcclusion: pr.ambientOcclusion, autoFitViewport: pr.autoFitViewport, uiStyle: uiStyle2Icon(pr.uiStyle) };
+export function clientPrefsOf(pr: Preferences): ClientPrefsPacket {
+  return { fps: pr.clientfps, ambientOcclusion: pr.ambientOcclusion, autoFitViewport: pr.autoFitViewport, uiStyle: uiStyle2Icon(pr.uiStyle), adminMusicVolume: pr.adminMusicVolume };
+}
+
+/** The admin music volume, 0 to 100, from the preferences or the chat's slider: saved, and sent to the client */
+export function setAdminMusicVolume(p: Player, volume: number) {
+  p.prefs.adminMusicVolume = clamp(Math.round(volume), 0, 100);
+  savePreferences(p);
+  p.send(S2C.clientPrefs, clientPrefsOf(p.prefs));
+}
+
+/** Stops the admin sounds and music playing for this player */
+export function stopAdminMusic(p: Player) {
+  p.sendSound({ file: "", volume: 0, channel: "admin", stop: true });
+  const C = chatOutputOf(p);
+  if (C.loaded) C.stopMusic();
 }
 
 /** user.client.<verb>(): the admin toggles the window shares with the Preferences menu */

@@ -191,6 +191,8 @@ export interface Preferences {
   arrivalrattle: boolean;
   /** toggles SOUND_MIDI, SOUND_LOBBY, SOUND_INSTRUMENTS, SOUND_AMBIENCE, SOUND_SHIP_AMBIENCE, SOUND_ANNOUNCEMENTS */
   hearMidis: boolean;
+  /** The admin music volume, 0 to 100: the chat's slider, and Admin Music Volume in the preferences */
+  adminMusicVolume: number;
   lobbyMusic: boolean;
   hearInstruments: boolean;
   hearAmbience: boolean;
@@ -251,6 +253,9 @@ export interface Preferences {
   paiCandidate?: { name: string; description: string; role: string; comments: string };
 }
 
+/** The chat's default admin music volume (defaultMusicVolume), in percent */
+export const ADMIN_MUSIC_VOLUME_DEFAULT = 25;
+
 export function defaultPreferences(name: string): Preferences {
   return {
     defaultSlot: 1,
@@ -303,6 +308,7 @@ export function defaultPreferences(name: string): Preferences {
     deathrattle: true,
     arrivalrattle: true,
     hearMidis: true,
+    adminMusicVolume: ADMIN_MUSIC_VOLUME_DEFAULT,
     lobbyMusic: true,
     hearInstruments: true,
     hearAmbience: true,

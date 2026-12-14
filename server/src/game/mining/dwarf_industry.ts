@@ -172,7 +172,6 @@ defineType("/obj/item/reagent_containers/glass/mold", "/obj/item/reagent_contain
   iconState: "mold1",
   volume: 25,
   amountPerTransferFromThis: 25,
-  possibleTransferAmounts: [25],
 });
 const MOLDS: [string, string, string, string | null][] = [
   ["sword", "sword mold", "A clay mold of a sword blade.", "blade"],
@@ -755,6 +754,8 @@ const ORE_VISUALS = `${DWARF_ICONS}/effects/ore_visuals.dmi`;
 defineType("/turf/closed/mineral/adamantine", "/turf/closed/mineral", {
   mineralType: { $type: "/obj/item/stack/ore/adamantine" },
   mineralAmt: 1,
+  spreadChance: 0,
+  spread: 0,
   scanState: "rock_adamantine",
   scanIcon: ORE_VISUALS,
   environmentType: "basalt",
@@ -765,7 +766,8 @@ defineType("/turf/closed/mineral/adamantine", "/turf/closed/mineral", {
 });
 defineType("/turf/closed/mineral/clay", "/turf/closed/mineral", {
   mineralType: { $type: "/obj/item/stack/sheet/mineral/clay" },
-  mineralAmt: 3,
+  spreadChance: 20,
+  spread: 1,
   scanState: "rock_clay",
   scanIcon: ORE_VISUALS,
   environmentType: "basalt",
@@ -826,6 +828,17 @@ class AleReagent extends EthanolReagent {
     super.onNew(data);
     if (typeof data.boozepwr === "number") this.boozepwr = data.boozepwr;
     this.contained = ((data.contained as string[] | undefined) ?? []).filter((path) => REAGENTS.has(path)).map((path) => createReagent(path));
+  }
+
+  /** on_transfer(): ale poured into ale takes on the other's ingredients and strength */
+  override onMerge(data: Record<string, unknown> | null, amount: number): void {
+    super.onMerge(data, amount);
+    if (!data) return;
+    for (const path of (data.contained as string[] | undefined) ?? []) {
+      if (REAGENTS.has(path) && !this.contained.some((R) => R.type === path)) this.contained.push(createReagent(path));
+    }
+    if (typeof data.boozepwr === "number") this.boozepwr = data.boozepwr;
+    this.data = { ...this.data, contained: this.contained.map((R) => R.type), boozepwr: this.boozepwr };
   }
 
   override onMobLife(M: ReagentMob): void {

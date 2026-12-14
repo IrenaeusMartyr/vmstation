@@ -179,6 +179,13 @@ class PersonalCrafting {
       if (I.toolBehaviour) presentQualities.add(I.toolBehaviour);
     }
     possibleTools.push(...contents.other.keys());
+    // Machines and structures next to you count as tools too, so a recipe can ask you to stand by an anvil
+    // (tgstation PR #27761: everything in spiral_range_turfs(user, 1), one level into storage)
+    for (const O of this.getEnvironment(user)) {
+      if (O instanceof Item) continue;
+      possibleTools.push(O.type);
+      if (O.isType("/obj/item/storage")) for (const SI of O.contents) possibleTools.push(SI.type);
+    }
     mainLoop: for (const A of R.tools) {
       if (presentQualities.has(A)) continue;
       for (const I of possibleTools) if (isSubtype(I, A)) continue mainLoop;

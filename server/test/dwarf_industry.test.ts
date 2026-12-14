@@ -152,6 +152,39 @@ test("the dwarf fortress and its industry", async () => {
   assert.ok(at(-2).contents.some((c: any) => c.isType("/obj/item/stack/ore/adamantine")), "adamantine ore");
   assert.ok(at(-2).contents.some((c: any) => c.isType("/obj/effect/rend/hfs")), "and an ancient evil");
 
+  // Clay spreads like the other ores; adamantine doesn't
+  const { resolvedVars } = await import("../src/engine/typetree");
+  assert.ok(resolvedVars("/turf/closed/mineral/clay").spreadChance === 20 && resolvedVars("/turf/closed/mineral/clay").spread === 1, "clay spreads");
+  assert.equal(resolvedVars("/turf/closed/mineral/adamantine").spread, 0);
+
+  // Bolts and the smeltery need you to stand by an anvil: a machine counts as the recipe's tool
+  const { personalCrafting, craftingRecipes } = await import("../src/game/crafting/personal_crafting");
+  const crafting = personalCrafting(dwarf)!;
+  const bolts = craftingRecipes().find((r) => r.type === "/datum/crafting_recipe/dwarf/bolts")!;
+  dwarf.forceMove(at(0));
+  const metal = put(dwarf, "/obj/item/stack/sheet/metal");
+  metal.amount = 10;
+  const anvilNear = (world.turfAt(dwarf.x + 1, dwarf.y + 1, lvl.z)!.contents as any[]).some((c) => c.isType("/obj/machinery/anvil"));
+  assert.ok(anvilNear, "the anvil from earlier is beside the dwarf");
+  assert.equal(crafting.checkTools(dwarf, bolts, crafting.getSurroundings(dwarf)), true, "next to the anvil");
+  const away = world.turfAt(10, 10, lvl.z);
+  const here0 = dwarf.loc;
+  dwarf.forceMove(away);
+  assert.equal(crafting.checkTools(dwarf, bolts, crafting.getSurroundings(dwarf)), false, "away from it");
+  dwarf.forceMove(here0);
+  metal.qdel();
+
+  // Ale poured into ale takes on the other's ingredients and strength
+  const mugA = world.spawn<any>("/obj/item/reagent_containers/food/drinks/wooden_mug", at(5));
+  const mugB = world.spawn<any>("/obj/item/reagent_containers/food/drinks/wooden_mug", at(5));
+  const ALE = "/datum/reagent/consumable/ethanol/customizable";
+  mugA.reagents.add(ALE, 30, { contained: ["/datum/reagent/medicine/charcoal"], boozepwr: 40 });
+  mugB.reagents.add(ALE, 30, { contained: ["/datum/reagent/consumable/nutriment"], boozepwr: 70 });
+  mugB.reagents.transferTo(mugA.reagents, 10);
+  const mixed = mugA.reagents.get(ALE);
+  assert.deepEqual(mixed.contained.map((r: any) => r.type).sort(), ["/datum/reagent/consumable/nutriment", "/datum/reagent/medicine/charcoal"]);
+  assert.equal(mixed.boozepwr, 70);
+
   // Dorm-in-a-box makes room for six more migrants
   const before = portal.spawnsLeft;
   const dorm = world.spawn<any>("/obj/item/survivalcapsule/fort_in_a_box/dorm", world.turfAt(30, 20, lvl.z));

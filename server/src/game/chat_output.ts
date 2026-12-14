@@ -11,7 +11,6 @@ import { icFilter } from "./ic_filter";
 import { messageAdmins } from "./announce";
 import { keyName } from "./investigate";
 import { log, LogCategory, info } from "../log";
-import { clamp } from "./util";
 
 /** GLOB.is_http_protocol */
 const IS_HTTP_PROTOCOL = /^https?:\/\//i;
@@ -33,8 +32,6 @@ export class ChatOutput {
   cookieSent = false;
   /** Contains the connection history passed from chat cookie */
   connectionHistory: ConnectionRow[] = [];
-  /** This is for the Play Global Sound verb */
-  adminMusicVolume = 25;
 
   constructor(readonly owner: Player) {}
 
@@ -55,7 +52,7 @@ export class ChatOutput {
         await this.analyzeClientData(String(params.cookie ?? ""));
         break;
       case "setMusicVolume":
-        this.setMusicVolume(String(params.volume ?? ""));
+        await this.setMusicVolume(String(params.volume ?? ""));
         break;
     }
     if (data) this.ehjaxSend(data);
@@ -98,9 +95,11 @@ export class ChatOutput {
     this.ehjaxSend("stopMusic");
   }
 
-  /** setMusicVolume() */
-  setMusicVolume(volume = "") {
-    if (volume) this.adminMusicVolume = clamp(Number(volume) || 0, 0, 100);
+  /** setMusicVolume(): the chat's slider is the admin music volume preference */
+  async setMusicVolume(volume = "") {
+    if (!volume) return;
+    const { setAdminMusicVolume } = await import("./preferences");
+    setAdminMusicVolume(this.owner, Number(volume) || 0);
   }
 
   /** sendClientData(): the client's connection details, for the chat to save */

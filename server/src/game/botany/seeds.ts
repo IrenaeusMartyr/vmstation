@@ -650,7 +650,8 @@ export class StarthistleSeed extends Seed {
 export function seedify(O: Item, tMax: number, extractor: (Atom & { seedMultiplier: number }) | null = null, user: Mob | null = null): Seed[] | boolean {
   const seed = (O as Item & { seed?: Seed | null }).seed;
   if (tMax === -1) tMax = extractor ? rand(1, 4) * extractor.seedMultiplier : rand(1, 4);
-  const seedloc = extractor ? extractor.loc : O.loc;
+  // get_turf(O) since tgstation PR #27761: the seeds of something held land at your feet, not inside you
+  const seedloc = extractor ? extractor.loc : O.getTurf();
   if (O.isType("/obj/item/reagent_containers/food/snacks/grown")) {
     if (!seed) return false;
     if (user && O.loc === user && !user.unequip(O, true)) return false;

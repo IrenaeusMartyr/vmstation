@@ -389,9 +389,9 @@ async function playSound(p: Player) {
   log(LogCategory.Admin, `${usrKey(p)} played sound ${S}`);
   messageAdminsHtml(`${e(usrKey(p))} played sound ${e(S)}`);
   for (const C of world.players) {
-    if (!C.prefs.hearMidis) continue;
-    const userVol = chatOutputOf(C).adminMusicVolume;
-    C.sendSound({ file: S, volume: userVol ? vol * (userVol / 100) : vol, channel: "admin", wait: true });
+    // the admin music volume preference scales it; at 0 it isn't heard
+    if (!C.prefs.hearMidis || !C.prefs.adminMusicVolume) continue;
+    C.sendSound({ file: S, volume: vol * (C.prefs.adminMusicVolume / 100), channel: "admin", wait: true });
   }
   tally("Play Global Sound");
 }

@@ -70,6 +70,28 @@ test("playable species, the dwarf portal and replica pods", async () => {
   dwarf.applyDamage(10, "brute");
   assert.equal(dwarf.getBruteLoss(), 18.5, "tough skin");
   dwarf.adjustBruteLoss(-18.5);
+  // An empty vessel hurts, but only between 0 and 24, as the original's switch: below 0 nothing matches
+  const prob = Math.random;
+  Math.random = () => 0;
+  vessel.storedAlcohol = 10;
+  vessel.booze(dwarf);
+  assert.ok(dwarf.getToxLoss() >= 35, "a dry spell");
+  dwarf.adjustToxLoss(-dwarf.getToxLoss());
+  vessel.storedAlcohol = -5;
+  vessel.booze(dwarf);
+  assert.equal(dwarf.getToxLoss(), 0, "a vessel drained below empty matches no range");
+  Math.random = prob;
+  vessel.storedAlcohol = 250;
+  // The species as the PR has it: monkey damage overlays, human hide when skinned, the hair 4px down and the
+  // eyes 3px, and a line when examined
+  const sp = dwarf.species;
+  assert.ok(sp.damageOverlayType === "monkey" && sp.skinnedType === "/obj/item/stack/sheet/animalhide/human");
+  assert.deepEqual([sp.offsetFeatures.face, sp.offsetFeatures.hair], [[0, -3], [0, -4]]);
+  assert.ok(dwarf.examine(joiner).some((l: string) => l.includes("A short, sturdy creature fond of drink and industry.")));
+  // Eating the vessel is a drink
+  const snack = vessel.prepareEat(dwarf);
+  assert.equal(snack.reagents.amount("/datum/reagent/consumable/ethanol"), 25, "stored_alcohol / 10 of ethanol");
+  snack.qdel();
   // Dwarf clothes only fit dwarfs, and dwarfs can't hit the portal
   const tunic = world.spawn<any>("/obj/item/clothing/under/dwarf", at(0));
   assert.equal(joiner.canEquip(tunic, "w_uniform", true), false, "too small for a human");

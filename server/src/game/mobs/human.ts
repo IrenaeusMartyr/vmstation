@@ -3359,6 +3359,8 @@ export class Human extends Carbon {
     // TRAIT_PROSOPAGNOSIA: every face is a stranger's
     const obscureName = user instanceof Living && user.hasTrait(Trait.Prosopagnosia);
     const out: string[] = [`<span class='info'>*---------*\nThis is <EM>${escapeHtml(!obscureName ? this.name : "Unknown")}</EM>!`];
+    // isdwarf(): the lava dwarfs (tgstation PR #27761)
+    if (this.speciesId === "dwarf") out.push("A short, sturdy creature fond of drink and industry.");
     const obscured = this.checkObscuredSlots();
     const wearMask = this.slots.wear_mask;
     const head = this.slots.head;

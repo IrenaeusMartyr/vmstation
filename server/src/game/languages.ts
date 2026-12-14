@@ -163,7 +163,7 @@ export function spokenVerb(language: string, text: string): string | null {
 }
 
 // ---- tongues (obj/item/organ/tongue languages_possible) ----
-const TONGUE_BASE = ["galactic_common", "galactic_uncommon", "draconic", "codespeak", "monkey", "narsie", "beachbum", "ratvar", "aphasia", "piratespeak", "sol_common", "squipple"];
+const TONGUE_BASE = ["galactic_common", "galactic_uncommon", "draconic", "codespeak", "monkey", "narsie", "beachbum", "ratvar", "aphasia", "piratespeak", "sol_common", "squipple", "dwarvish"];
 const TONGUE_ALIEN = ["xenocommon", "galactic_common", "draconic", "ratvar", "monkey"];
 
 /** tongue/could_speak_in_language. Robotic voiceboxes speak anything */

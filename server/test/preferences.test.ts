@@ -46,10 +46,30 @@ test("preferences", async () => {
   w = p.windows.at(-1);
   assert.match(w.data.html, /Play Admin MIDIs/);
   assert.equal(w.data.preview, null, "no preview off the character tab");
-  // Toggles from the game tab
-  const midis = p.prefs.hearMidis;
+  // Toggles from the game tab. Turning admin music off stops what's playing
+  assert.equal(p.prefs.hearMidis, true);
+  p.sent.length = 0;
   await P.processLink(p, { preference: "hear_midis" });
-  assert.equal(p.prefs.hearMidis, !midis);
+  assert.equal(p.prefs.hearMidis, false);
+  assert.ok(p.sent.some(([k, d]: [string, any]) => k === S2C.sound && d.channel === "admin" && d.stop), "the admin channel stops");
+  await P.processLink(p, { preference: "hear_midis" });
+  // Admin Music Volume: a dialog asks for a percentage, kept between 0 and 100, saved and sent to the client
+  assert.match(w.data.html, /Admin Music Volume:<\/b> <a[^>]*>25%/);
+  const { prompts } = await import("../src/game/input");
+  const num = prompts.num;
+  let asked = "";
+  for (const [answer, want] of [[60, 60], [250, 100], [-5, 0], [null, 0]] as const) {
+    prompts.num = async (_p: any, _title: string, message: string) => {
+      asked = message;
+      return answer as any;
+    };
+    p.sent.length = 0;
+    await P.processLink(p, { preference: "admin_music_volume", task: "input" });
+    assert.equal(p.prefs.adminMusicVolume, want);
+    assert.match(asked, /from 0 to 100/);
+    if (answer !== null) assert.equal(p.sent.find(([k]: [string]) => k === S2C.clientPrefs)?.[1].adminMusicVolume, want, "sent to the client");
+  }
+  prompts.num = num;
   // Client-side preferences go to the client as they change
   p.sent.length = 0;
   await P.processLink(p, { preference: "ambientocclusion" });

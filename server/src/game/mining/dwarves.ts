@@ -28,6 +28,7 @@ import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
 const DWARF_ICONS = "icons/vm/dwarf";
+const ETHANOL = "/datum/reagent/consumable/ethanol";
 
 // ---- Nol, the secret language of the dwarfs (language/dwarvish.dm) ----
 defineType("/datum/language/dwarvish", "/datum/language", {
@@ -61,8 +62,14 @@ defineType("/datum/species/dwarf", "/datum/species", {
   // EYECOLOR, HAIR, FACEHAIR, LIPS and NO_UNDERWEAR
   speciesTraits: [SpeciesTrait.Eyecolor, SpeciesTrait.Hair, SpeciesTrait.Facehair, SpeciesTrait.Lips, SpeciesTrait.NoUnderwear],
   inherentTraits: [Trait.NoBreath],
+  mutantBodyparts: ["tail_human", "ears", "wings"],
+  defaultFeatures: { mcolor: "FFF", tail_human: "None", ears: "None", wings: "None" },
   useSkintones: 1,
-  offsetFeatures: { face: [0, -3] },
+  // face_y_offset -3 (eyes and lips) and hair_y_offset -4; the beard isn't moved
+  offsetFeatures: { face: [0, -3], hair: [0, -4] },
+  // fits surprisingly well, so why add more icons?
+  damageOverlayType: "monkey",
+  skinnedType: { $type: "/obj/item/stack/sheet/animalhide/human" },
   speedmod: 1,
   brutemod: 0.9,
   coldmod: 0.85,
@@ -78,6 +85,7 @@ class DwarfSpecies extends Species {
   override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
     super.onSpeciesGain(C, oldSpecies, prefLoad);
     C.facialHairStyle = pick(["Beard (Dwarf)", "Beard (Very Long)", "Beard (Full)"]);
+    C.updateIcon();
   }
   override randomName(): string {
     return `${pick(namesFile("dwarf_first"))} ${pick(namesFile("dwarf_last"))}`;
@@ -114,6 +122,13 @@ export class AlcoholVessel extends Organ {
   cooldown = 35;
   private nextPulse = 0;
 
+  /** prepare_eat(): it's still full of booze */
+  override prepareEat(eater?: Human) {
+    const S = super.prepareEat(eater) as (Item & { reagents?: { add(p: string, n: number): number } | null }) | null;
+    S?.reagents?.add(ETHANOL, this.storedAlcohol / 10);
+    return S;
+  }
+
   override onLife() {
     super.onLife();
     const owner = this.owner as Human | null;
@@ -148,19 +163,20 @@ export class AlcoholVessel extends Organ {
       }
     }
     const say = (cls: string, msg: string) => owner.toChat(`<span class='${cls}'>${msg}</span>`);
+    // switch(miasma_counter) with DM's inclusive ranges: a count between them (25.5) matches none
     if (counter >= 11 && counter <= 25) {
       if (prob(5)) say("danger", "Someone should really clean up in here!");
-    } else if (counter > 25 && counter <= 50) {
+    } else if (counter >= 26 && counter <= 50) {
       if (prob(5)) {
         say("danger", "The stench makes you queasy.");
         if (prob(5)) owner.vomit(20);
       }
-    } else if (counter > 50 && counter <= 75) {
+    } else if (counter >= 51 && counter <= 75) {
       if (prob(10)) {
         say("danger", "By Armok! You won't be able to keep ale down at all!");
         if (prob(10)) owner.vomit(20);
       }
-    } else if (counter > 75 && counter <= 100) {
+    } else if (counter >= 76 && counter <= 100) {
       if (prob(15)) {
         say("userdanger", "You can't live in such filth!");
         if (prob(15)) {
@@ -185,14 +201,17 @@ export class AlcoholVessel extends Organ {
       owner.adjustCloneLoss(-this.healRate);
     }
     if (!prob(5)) return;
+    // switch(stored_alcohol) with DM's inclusive ranges. Nothing stops the vessel draining below 0, and below 0 (or
+    // between two ranges, at 24.5) none of them matches
     const s = this.storedAlcohol;
-    if (s < 25) {
+    const within = (lo: number, hi: number) => s >= lo && s <= hi;
+    if (within(0, 24)) {
       owner.toChat("<span class='userdanger'>DAMNATION INCARNATE, WHY AM I CURSED WITH THIS DRY-SPELL? I MUST DRINK.</span>");
       owner.adjustToxLoss(35);
-    } else if (s <= 50) owner.toChat("<span class='danger'>Oh Armok, I need some brew!</span>");
-    else if (s <= 75) owner.toChat("<span class='warning'>Your body aches, you need to get ahold of some booze...</span>");
-    else if (s <= 100) owner.toChat("<span class='notice'>A pint of ale would really hit the spot right now.</span>");
-    else if (s <= 150) owner.toChat("<span class='notice'>You feel like you could use a good brew.</span>");
+    } else if (within(25, 50)) owner.toChat("<span class='danger'>Oh Armok, I need some brew!</span>");
+    else if (within(51, 75)) owner.toChat("<span class='warning'>Your body aches, you need to get ahold of some booze...</span>");
+    else if (within(76, 100)) owner.toChat("<span class='notice'>A pint of ale would really hit the spot right now.</span>");
+    else if (within(101, 150)) owner.toChat("<span class='notice'>You feel like you could use a good brew.</span>");
   }
 }
 registerType("/obj/item/organ/alcoholvessel", AlcoholVessel);

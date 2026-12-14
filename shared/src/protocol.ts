@@ -451,6 +451,8 @@ export interface ClientPrefsPacket {
   ambientOcclusion: boolean;
   autoFitViewport: boolean;
   uiStyle: string;
+  /** The admin music volume, 0 to 100 */
+  adminMusicVolume: number;
 }
 
 export const C2S = {

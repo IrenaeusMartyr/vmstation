@@ -304,11 +304,12 @@ class AsteroidWallsSplatter extends SplatterLayer {
   override clusterCheckFlags: number = ClusterCheck.None;
   protected override spawnableTurfs = { "/turf/closed/mineral": 30 };
 }
+/** tgstation PR #27761 (the lava dwarfs) raised each from 10 to 25 */
 class AsteroidMonsters extends SplatterLayer {
   protected override spawnableAtoms = {
-    "/mob/living/simple_animal/hostile/asteroid/basilisk": 10,
-    "/mob/living/simple_animal/hostile/asteroid/hivelord": 10,
-    "/mob/living/simple_animal/hostile/asteroid/goliath": 10,
+    "/mob/living/simple_animal/hostile/asteroid/basilisk": 25,
+    "/mob/living/simple_animal/hostile/asteroid/hivelord": 25,
+    "/mob/living/simple_animal/hostile/asteroid/goliath": 25,
   };
 }
 

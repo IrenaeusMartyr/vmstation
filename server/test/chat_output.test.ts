@@ -44,11 +44,16 @@ test("chat output", async () => {
   assert.deepEqual(ehjax(), ["pong"]);
   sent.length = 0;
 
-  // ---- the admin music volume ----
+  // ---- the admin music volume: the chat's slider sets the preference, clamped, and the client is told ----
+  assert.equal(p.prefs.adminMusicVolume, 25, "the chat's default");
   await C.topic("setMusicVolume", { volume: "250" });
-  assert.equal(C.adminMusicVolume, 100, "clamped");
+  assert.equal(p.prefs.adminMusicVolume, 100, "clamped");
+  assert.deepEqual(sent.filter(([t]) => t === S2C.clientPrefs).map(([, d]) => d.adminMusicVolume), [100]);
   await C.topic("setMusicVolume", { volume: "" });
-  assert.equal(C.adminMusicVolume, 100, "blank changes nothing");
+  assert.equal(p.prefs.adminMusicVolume, 100, "blank changes nothing");
+  await C.topic("setMusicVolume", { volume: "0" });
+  assert.equal(p.prefs.adminMusicVolume, 0, "0 mutes it");
+  sent.length = 0;
 
   // ---- admin music: http(s) only, encoded twice ----
   C.sendMusic("ftp://example.com/a.mp3");

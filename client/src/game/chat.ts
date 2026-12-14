@@ -11,6 +11,7 @@ import { net } from "./net";
 import { iconImg } from "./icons";
 import whiteCss from "../styles/goonchat-white.css?raw";
 import { askText, openLink } from "./dialogs";
+import { sound } from "./sound";
 
 /** The input bar's hints: how to start typing, and how to get back to the game */
 const INPUT_HINT = "Press T to talk, O for OOC, Enter to send";
@@ -32,7 +33,6 @@ const enum Cookie {
   PingDisabled = "pingdisabled",
   HighlightTerms = "highlightterms",
   HighlightColor = "highlightcolor",
-  MusicVolume = "musicVolume",
   MessageCombining = "messagecombining",
   DarkMode = "darkmode",
   ConnData = "connData",
@@ -99,7 +99,7 @@ const opts = {
 
   volumeUpdateDelay: 5000,
   volumeUpdating: false,
-  updatedVolume: 0,
+  updatedVolume: null as number | null,
   musicStartAt: 0,
   musicEndAt: 0 as number | null,
   defaultMusicVolume: 25,
@@ -348,7 +348,6 @@ class Chat {
     const pingDisabled = getCookie(Cookie.PingDisabled);
     const savedHighlightTerms = getCookie(Cookie.HighlightTerms);
     const highlightColor = getCookie(Cookie.HighlightColor);
-    const musicVolume = getCookie(Cookie.MusicVolume);
     const messageCombining = getCookie(Cookie.MessageCombining);
     const darkmode = getCookie(Cookie.DarkMode);
     // the skin starts white, as does the chat
@@ -384,14 +383,8 @@ class Chat {
       opts.highlightColor = highlightColor;
       this.internalOutput(`<span class="internal boldnshit">Loaded highlight color of: ${highlightColor}</span>`, INTERNAL);
     }
-    if (musicVolume) {
-      const newVolume = clamp(Number(musicVolume), 0, 100);
-      this.adminMusic.volume = newVolume / 100;
-      this.musicVolume.value = String(newVolume);
-      opts.updatedVolume = newVolume;
-      this.sendVolumeUpdate();
-      this.internalOutput(`<span class="internal boldnshit">Loaded music volume of: ${musicVolume}</span>`, INTERNAL);
-    } else this.adminMusic.volume = opts.defaultMusicVolume / 100;
+    // the admin music volume is a saved preference: the server sends it (setMusicVolume) rather than a cookie keeping it
+    this.adminMusic.volume = opts.defaultMusicVolume / 100;
     if (messageCombining) opts.messageCombining = messageCombining !== "false";
     const dataCookie = getCookie(Cookie.ConnData);
     if (dataCookie) {
@@ -720,7 +713,6 @@ class Chat {
         }
         if (!dataJ.clientData.userkey && !dataJ.clientData.ip && !dataJ.clientData.compid) return;
         this.handleClientData(dataJ.clientData.userkey, dataJ.clientData.ip, dataJ.clientData.compid);
-        this.sendVolumeUpdate();
       } else if (dataJ.adminMusic) {
         if (typeof dataJ.adminMusic === "string") this.playAdminMusic(dataJ);
       } else if (dataJ.syncRegex) {
@@ -772,13 +764,20 @@ class Chat {
   /** sendVolumeUpdate() */
   private sendVolumeUpdate() {
     opts.volumeUpdating = false;
-    if (opts.updatedVolume) topic("setMusicVolume", { volume: opts.updatedVolume });
+    if (opts.updatedVolume !== null) topic("setMusicVolume", { volume: opts.updatedVolume });
+  }
+
+  /** The admin music volume preference, 0 to 100: the slider shows it */
+  setMusicVolume(percent: number) {
+    const newVolume = clamp(percent, 0, 100);
+    this.adminMusic.volume = newVolume / 100;
+    this.musicVolume.value = String(newVolume);
   }
 
   private musicVolumeChanged() {
     const newVolume = clamp(Number(this.musicVolume.value), 0, 100);
     this.adminMusic.volume = newVolume / 100;
-    setCookie(Cookie.MusicVolume, String(newVolume));
+    sound.setAdminMusicVolume(newVolume);
     opts.updatedVolume = newVolume;
     if (!opts.volumeUpdating) {
       window.setTimeout(() => this.sendVolumeUpdate(), opts.volumeUpdateDelay);

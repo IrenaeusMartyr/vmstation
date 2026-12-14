@@ -67,6 +67,10 @@ Welcome to /vm/station!
 - **rscadd** hosts can limit the server to the members of their Discord server, or to one of its roles, with the invite link on the sign-in page. `tools/setup_env.py` writes your `.env.local` from a questionnaire.
 - **bugfix** shower curtains look like curtains again, don't block your view when drawn, take crayon colours, and come apart with wirecutters once unwrenched.
 - **bugfix** fancy tables join up with their own patterned cloth, and critter crates have their door and the oxygen tank for whatever's inside.
+- **bugfix** admin music from the admin panel no longer stops when an adminhelp pings you or you leave the lobby.
+- **rscadd** Admin Music Volume in Character Setup (OOC tab), set as a percentage from 0 to 100, beside Play Admin MIDIs. it's saved, and the chat's music slider is the same setting. it covers YouTube links too.
+- **bugfix** lava dwarfs match their pull request: the hair sits a pixel lower than the eyes, they bruise like monkeys, they skin into human hide, examining one says what they are, their lungs are full of booze when eaten, and a drained vessel past empty stops hurting as it did there.
+- **bugfix** the crossbow bolts and the smeltery fort-in-a-box can be made: standing next to the anvil counts as the tool. clay spreads through the rock like other ores. two mugs of ale poured together keep both ingredient lists.
 - **tweak** hotkeys are on by default: the game has the keyboard when you join, and Tab moves to the chat bar. turn them off in character setup.
 - **tweak** the camera follows a gliding ghost again without being held to it.
 - **bugfix** the screen no longer gets stuck black (or red) after a beating, even after you ghost.
