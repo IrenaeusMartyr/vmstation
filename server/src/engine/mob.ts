@@ -234,6 +234,8 @@ export class Mob extends Movable {
   doAfters: DoAfter[] = [];
   /** Action buttons along the top of the hud (changeling powers, spells, flashlight toggles) */
   actions: MobAction[] = [];
+  /** research_scanner: how many research scanners (science goggles) are switched on; examine shows research prospects */
+  researchScanner = 0;
   /** Ui windows we have open, by id */
   openWindows = new Map<string, Atom | null>();
 
@@ -641,8 +643,10 @@ export class Mob extends Movable {
     item.forceMove(this);
     this.held[hand] = item;
     item.layer = 20;
-    item.pickup(this);
-    item.equipped(this, this.handSlotName(hand));
+    whileEquipping(item, () => {
+      item.pickup(this);
+      item.equipped(this, this.handSlotName(hand));
+    });
     world.events.emit("itemEquipped", item, this, this.handSlotName(hand));
     this.updateInhands();
     this.updateHud();
@@ -873,6 +877,7 @@ export class Mob extends Movable {
 
   /** Grant(): the button's id among the same-named buttons, and its remembered place from the client's preferences */
   addAction(a: MobAction) {
+    if (equippingItem.item && !a.sourceItem) a.sourceItem = equippingItem.item;
     const others = this.actions.filter((x) => x.id !== a.id);
     let bitfield = 0;
     let counter = 0;
@@ -1062,6 +1067,19 @@ function buttonNumberToScreenCoords(number: number): string {
   return `WEST${coordCol}:${coordColOffset},NORTH${coordRow}:-6`;
 }
 
+/** The item being picked up or equipped: the buttons its class grants meanwhile are that item's own */
+export const equippingItem: { item: Atom | null } = { item: null };
+/** Runs an item's pickup()/equipped() with it as the source of any button granted */
+export function whileEquipping(item: Atom, fn: () => void) {
+  const before = equippingItem.item;
+  equippingItem.item = item;
+  try {
+    fn();
+  } finally {
+    equippingItem.item = before;
+  }
+}
+
 export interface MobAction {
   id: string;
   name: string;
@@ -1079,6 +1097,8 @@ export interface MobAction {
   buttonId?: number;
   /** moved: the screen_loc it was dragged to */
   moved?: string | null;
+  /** The item whose own class granted this button while it was being picked up or equipped */
+  sourceItem?: Atom;
   locked?: boolean;
 }
 

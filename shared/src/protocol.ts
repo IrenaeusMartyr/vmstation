@@ -67,6 +67,8 @@ export interface Appearance {
   scale?: number;
   /** Uniform scale from the middle of the tile (the original's resize/transform scale: expanded cyborgs) */
   resize?: number;
+  /** An outline filter's colour (add_filter type = "outline") */
+  outline?: string;
   invisible?: boolean;
   /** 0 = clicks go through, 1 = pixel perfect, 2 = whole tile. Same as byond mouse_opacity */
   mouseOpacity?: number;

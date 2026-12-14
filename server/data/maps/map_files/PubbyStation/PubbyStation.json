@@ -31424,7 +31424,7 @@
       {"type": "/area/chapel/main/monastery"}
     ],
     "cbN": [
-      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/altar_of_gods"},
       {"type": "/obj/item/storage/book/bible"},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/carpet"},

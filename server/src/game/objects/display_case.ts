@@ -35,6 +35,8 @@ export class DisplayCase extends Structure {
   startShowpieceType: unknown = null;
   startShowpieces: { type?: unknown; trophy_message?: string }[] = [];
   trophyMessage = "";
+  /** glass_fix: two glass sheets mend it when broken */
+  glassFix = true;
 
   override initialize() {
     super.initialize();
@@ -141,7 +143,7 @@ export class DisplayCase extends Structure {
       }
       return true;
     }
-    if (item instanceof Stack && item.isType("/obj/item/stack/sheet/glass") && this.broken) {
+    if (this.glassFix && item instanceof Stack && item.isType("/obj/item/stack/sheet/glass") && this.broken) {
       if (item.amount < 2) return user.toChat("<span class='warning'>You need two glass sheets to fix the case!</span>"), true;
       user.toChat(`<span class='notice'>You start fixing ${e(this.name)}...</span>`);
       if ((await user.doAfter(20, this)) && item.use(2)) {

@@ -60,7 +60,7 @@ test("clothing toggles", async () => {
   const boots = world.spawn<any>("/obj/item/clothing/shoes/magboots", here);
   h.equipToSlot(boots, "shoes", true);
   boots.attackSelf(h);
-  assert.ok(boots.magpulse && boots.noslip && h.traits.has(Trait.NegatesGravity));
+  assert.ok(boots.magpulse && boots.clothingFlags & 16 && h.traits.has(Trait.NegatesGravity), "NOSLIP and no gravity");
   boots.attackSelf(h);
   assert.ok(!h.traits.has(Trait.NegatesGravity));
 

@@ -10338,7 +10338,7 @@
     ],
     "QL": [
       {"type": "/obj/item/storage/book/bible"},
-      {"type": "/obj/structure/table/wood"},
+      {"type": "/obj/structure/altar_of_gods"},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/chapel/main"}
     ],

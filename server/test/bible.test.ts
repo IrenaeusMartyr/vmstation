@@ -76,7 +76,7 @@ test("bible", async () => {
 
   // The syndicate tome bites its first reader and makes them holy
   const reader = human();
-  mindOf(reader).isHoly = false;
+  mindOf(reader).holyRole = 0;
   const tome = world.spawn<any>("/obj/item/storage/book/bible/syndicate", floor);
   reader.putInHands(tome);
   tome.attackSelf(reader);
@@ -99,7 +99,7 @@ test("bible", async () => {
   // The armaments beacon only answers the holy, and drops one kit a round
   const beacon = world.spawn<any>("/obj/item/choice_beacon/holy", floor);
   const layman = human();
-  mindOf(layman).isHoly = false;
+  mindOf(layman).holyRole = 0;
   beacon.attackSelf(layman);
   const opened: string[] = [];
   chaplain.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => opened.push(w.id) };

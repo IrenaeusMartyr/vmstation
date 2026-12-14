@@ -1,0 +1,16 @@
+{
+ "/obj/structure/displaycase/forsale": {
+  "vars": {
+   "name": "vend-a-tray",
+   "icon": "icons/vm/sects/obj/stationobjs.dmi",
+   "iconState": "laserbox",
+   "desc": "A display case with an ID-card swiper. Use your ID to purchase the contents.",
+   "density": false,
+   "maxIntegrity": 100,
+   "integrityFailure": 25,
+   "reqAccess": null,
+   "alert": false
+  },
+  "parent": "/obj/structure/displaycase"
+ }
+}

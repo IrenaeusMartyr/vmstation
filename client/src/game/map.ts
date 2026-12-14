@@ -89,6 +89,9 @@ const AO_COLOUR = 0x04080f;
 const AO_STRENGTH = 0xaa / 0xff;
 const AO_SIZE = 4;
 
+/** How far, in tiles, the camera may trail the eye while gliding */
+const CAMERA_MAX_LAG_TILES = 1;
+
 export class MapScene extends Phaser.Scene {
   atoms = new Map<number, AtomView>();
   /** Animations sent for atoms whose snapshots haven't arrived yet (things animated as they're made), by atom id */
@@ -486,6 +489,12 @@ export class MapScene extends Phaser.Scene {
     if (tint !== null) sprite.setTint(tint);
     const matrix = colourMatrixOf(l.color);
     if (matrix) sprite.preFX?.addColorMatrix().set(matrix);
+    // the outline filter: a hard one-pixel glow around the sprite
+    const outline = main ? colorToInt(s.outline) : null;
+    if (outline !== null) {
+      sprite.preFX?.setPadding(2);
+      sprite.preFX?.addGlow(outline, 2, 0, false, 0.1, 4);
+    }
     if (l.alpha !== undefined) sprite.setAlpha(l.alpha / 255);
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };
@@ -595,11 +604,10 @@ export class MapScene extends Phaser.Scene {
     if (f) {
       cx = f.container.x;
       cy = f.container.y;
-      // A glide never leaves the camera further behind the eye than the tiles sent round the view, or the
-      // black past them shows (a ghost flying across the station steps faster than it glides)
-      const vis = this.visible;
-      if (vis && this.eye.x) {
-        const margin = Math.max(0, (vis.w - this.viewW) / 2) * TILE;
+      // A glide never leaves the camera more than a tile behind the eye (a ghost flying across the station
+      // steps faster than it glides, and would otherwise drag the camera off the view the server sent)
+      if (this.eye.x) {
+        const margin = CAMERA_MAX_LAG_TILES * TILE;
         const c = tileCenter(this.eye.x, this.eye.y);
         cx = Math.min(c.x + margin, Math.max(c.x - margin, cx));
         cy = Math.min(c.y + margin, Math.max(c.y - margin, cy));

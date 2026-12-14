@@ -1,5 +1,5 @@
 // /obj/machinery - things that use power and do stuff every couple seconds
-import { Obj, NODECONSTRUCT_1, TESLA_MACHINE_EXPLOSIVE, TESLA_OBJ_DAMAGE } from "../../engine/obj";
+import { Obj, NODECONSTRUCT_1, TESLA_MACHINE_EXPLOSIVE, TESLA_OBJ_DAMAGE, INDESTRUCTIBLE, ON_FIRE } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { initial } from "../../engine/typetree";
@@ -367,6 +367,14 @@ export class Machinery extends Obj {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.stat & BROKEN) l.push("<span class='notice'>It looks broken and non-functional.</span>");
+    if (!(this.resistanceFlags & INDESTRUCTIBLE)) {
+      if (this.resistanceFlags & ON_FIRE) l.push("<span class='warning'>It's on fire!</span>");
+      const healthpercent = (this.objIntegrity / this.maxIntegrity) * 100;
+      if (healthpercent >= 50 && healthpercent <= 99) l.push("It looks slightly damaged.");
+      else if (healthpercent >= 25 && healthpercent < 50) l.push("It appears heavily damaged.");
+      else if (healthpercent < 25) l.push("<span class='warning'>It's falling apart!</span>");
+    }
+    if (user.researchScanner && Machinery.componentPartsOf(this).length) l.push(this.displayParts(user));
     if (this.panelOpen) l.push("<span class='notice'>Its maintenance panel is open.</span>");
     return l;
   }

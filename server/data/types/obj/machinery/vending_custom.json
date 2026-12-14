@@ -1,0 +1,33 @@
+{
+ "/obj/machinery/vending/custom": {
+  "vars": {
+   "name": "Custom Vendor",
+   "iconState": "robotics",
+   "iconDeny": "robotics-deny",
+   "maxIntegrity": 400,
+   "paymentDepartment": "commies go home",
+   "products": [],
+   "contraband": [],
+   "premium": [],
+   "refillCanister": {
+    "$type": "/obj/item/vending_refill/custom"
+   }
+  },
+  "parent": "/obj/machinery/vending"
+ },
+ "/obj/machinery/vending/custom/unbreakable": {
+  "vars": {
+   "name": "Indestructible Vendor",
+   "resistanceFlags": 64
+  },
+  "parent": "/obj/machinery/vending/custom"
+ },
+ "/obj/machinery/vending/custom/greed": {
+  "vars": {
+   "customMaterials": {
+    "/datum/material/gold": 10000
+   }
+  },
+  "parent": "/obj/machinery/vending/custom"
+ }
+}

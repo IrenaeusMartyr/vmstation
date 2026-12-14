@@ -512,13 +512,17 @@ export class Hardhat extends Clothing {
     if (!this.up) o.push({ icon: "icons/mob/head", state: "weldvisor", layer: 13.2 });
     return o;
   }
-  /** toggle_welding_screen() */
+  /** AltClick(): the welding hard hat's screen */
   override altClick(user: Mob) {
     if (!this.isWeldhat()) return false;
     if (!user.adjacent(this) && !user.holds(this)) return false;
+    this.toggleWeldingScreen(user);
+    return true;
+  }
+  /** toggle_welding_screen(): visors don't just come from nothing */
+  toggleWeldingScreen(user: Mob) {
     if (this.weldingVisorToggle(user)) this.playSound("sound/mecha/mechmove03.ogg", 50, true);
     this.updateIcon();
-    return true;
   }
 }
 

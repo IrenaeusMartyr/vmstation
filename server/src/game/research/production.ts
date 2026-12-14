@@ -7,7 +7,7 @@
 import { world } from "../../engine/world";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
-import type { Item } from "../../engine/item";
+import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -21,7 +21,7 @@ import { messageAdmins } from "../announce";
 import { addFingerprint } from "../forensics";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { RndMachine } from "./rdmachines";
-import { ALL_FLAGS, DepartmentalFlag, type Design, IMPRINTER, PROTOLATHE, SSresearch, Techweb } from "./techweb";
+import { ALL_FLAGS, DepartmentalFlag, type Design, IMPRINTER, PROTOLATHE, SSresearch, Techweb, techwebItemBoostCheck, techwebItemPointCheck, techwebPointDisplayGeneric } from "./techweb";
 import type { UIHost } from "../ui";
 
 export const RDSCREEN_NOBREAK = "<NO_HTML_BREAK>";
@@ -545,3 +545,32 @@ departmentType(Techfab, "/obj/machinery/rnd/production/techfab/department/medica
 departmentType(Techfab, "/obj/machinery/rnd/production/techfab/department/cargo", DepartmentalFlag.All | DepartmentalFlag.Cargo, "Cargo", false);
 departmentType(Techfab, "/obj/machinery/rnd/production/techfab/department/science", DepartmentalFlag.All | DepartmentalFlag.Science, "Science", false);
 departmentType(Techfab, "/obj/machinery/rnd/production/techfab/department/security", DepartmentalFlag.All | DepartmentalFlag.Security, "Security", false);
+
+/** /obj/item/examine()'s research prospects, for a user with a research scanner: boostable nodes and point values,
+ *  then the extractable materials (names only) */
+Item.researchProspects = (I) => {
+  const msg: string[] = ["<font color='purple'>Research prospects:</font> "];
+  let sep = "";
+  const boostableNodes = techwebItemBoostCheck(I.type);
+  if (boostableNodes) {
+    for (const id of Object.keys(boostableNodes)) {
+      const node = SSresearch.techwebNodeById(id);
+      if (!node) continue;
+      msg.push(sep, node.displayName);
+      sep = ", ";
+    }
+  }
+  const points = techwebItemPointCheck(I.type);
+  if (points && Object.keys(points).length) {
+    sep = ", ";
+    msg.push(techwebPointDisplayGeneric(points));
+  }
+  // nothing was shown
+  if (!sep) msg.push("None");
+  msg.push(".<br><font color='purple'>Extractable materials:</font> ");
+  const mats = Object.keys(I.materials ?? {});
+  if (mats.length) msg.push(mats.map((m) => callMaterialName(m)).join(", "));
+  else msg.push("None");
+  msg.push(".");
+  return msg.join("");
+};

@@ -77567,7 +77567,7 @@
       {"type": "/area/chapel/main"}
     ],
     "ebi": [
-      {"type": "/obj/structure/table/wood/fancy"},
+      {"type": "/obj/structure/altar_of_gods"},
       {"type": "/obj/item/storage/book/bible"},
       {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
       {"type": "/turf/open/floor/plasteel/grimy"},

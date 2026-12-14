@@ -1,0 +1,20 @@
+{
+ "/obj/effect/proc_holder/spell/pointed": {
+  "vars": {
+   "name": "pointed spell"
+  },
+  "parent": "/obj/effect/proc_holder/spell"
+ },
+ "/obj/effect/proc_holder/spell/pointed/declare_evil": {
+  "vars": {
+   "name": "Declare Evil",
+   "desc": "If someone is so obviously an evil of this world you can spend a huge amount of favor to declare them guilty.",
+   "school": "holy",
+   "chargeMax": 0,
+   "clothesReq": false,
+   "range": 7,
+   "cooldownMin": 0
+  },
+  "parent": "/obj/effect/proc_holder/spell/pointed"
+ }
+}

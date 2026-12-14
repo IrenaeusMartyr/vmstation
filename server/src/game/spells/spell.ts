@@ -21,7 +21,7 @@ import { SSfastprocess } from "../../controllers/subsystems";
 import { extraStatTabs } from "../verbs";
 import { getLine } from "../util";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
+import { pick, prob, pTheyre } from "../util";
 
 export const TARGET_CLOSEST = 1;
 export const TARGET_RANDOM = 2;
@@ -393,6 +393,8 @@ export abstract class Spell extends ProcHolder {
     if (user?.ckey) log(LogCategory.Attack, `${user.ckey}/${user.name} cast the spell ${this.name}.`);
     if (recharge) this.recharging = true;
     if (this.sound) this.playMagSound(user);
+    // COMSIG_MOB_CAST_SPELL, from the newer /tg/station (the honorbound read it)
+    if (user) world.events.emit("mobCastSpell", user, this);
     this.cast(targets ?? [], user);
     this.afterCast(targets ?? []);
     this.updateButtonIcon();
@@ -580,6 +582,83 @@ export abstract class TargetedSpell extends Spell {
     // Nothing to cast on: the spell isn't wasted
     if (!targets.length) return void this.revertCast(user);
     this.perform(targets, true, user);
+  }
+}
+
+/**
+ * /obj/effect/proc_holder/spell/pointed, from the newer /tg/station (pointed.dm at tgstation 09ab61ae0): the button arms
+ * it, and the next click on a target casts it
+ */
+export abstract class PointedSpell extends Spell {
+  override rangedMousepointer = "icons/effects/throw_target.dmi";
+  override actionIconState = "projectile";
+  /** Message showing to the spell owner upon deactivating pointed spell. */
+  deactiveMsg = "You dispel the magic...";
+  /** Message showing to the spell owner upon activating pointed spell. */
+  activeMsg = "You prepare to use the spell on a target...";
+  /** Variable dictating if the user is allowed to cast a spell on himself. */
+  selfCastable = false;
+  /** Variable dictating if the spell will use turf based aim assist */
+  aimAssist = true;
+  /** The button's icon state, without the armed 1 */
+  private baseActionIconState = "";
+
+  override init() {
+    this.baseActionIconState = this.actionIconState;
+    return super.init();
+  }
+
+  override click(user: Mob) {
+    if (!(user instanceof Living)) return;
+    if (!this.canCast(user)) {
+      this.removeRangedAbility(`<span class='warning'>You can no longer cast ${e(this.name)}!</span>`);
+      return;
+    }
+    if (this.active) this.removeRangedAbility(`<span class='notice'>${this.deactiveMsg}</span>`);
+    else this.addRangedAbility(user, `<span class='notice'>${this.activeMsg} <B>Left-click to activate spell on a target!</B></span>`, true);
+  }
+
+  override onLose(_user: Mob) {
+    this.removeRangedAbility();
+  }
+
+  override updateIcon() {
+    if (!this.action) return;
+    this.actionIconState = `${this.baseActionIconState}${this.active ? 1 : ""}`;
+    this.updateButtonIcon();
+  }
+
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, clicked: Atom): boolean {
+    if (super.interceptClickOn(caller, params, clicked)) return true;
+    let target = clicked;
+    if (this.aimAssist && target.isTurf()) {
+      const possibleTargets = target.contents.filter((A) => this.interceptCheck(caller, A, true));
+      if (possibleTargets.length === 1) target = possibleTargets[0];
+    }
+    if (!this.interceptCheck(caller, target)) return true;
+    if (!this.castCheck(false, caller)) return true;
+    this.perform([target], true, caller);
+    this.removeRangedAbility();
+    // Do not do any underlying actions after the spell cast
+    return true;
+  }
+
+  /** intercept_check(): the spell's own checks on what was clicked */
+  interceptCheck(user: Mob, target: Atom, silent = false): boolean {
+    if (!this.selfCastable && target === user) {
+      if (!silent) user.toChat("<span class='warning'>You cannot cast the spell on yourself!</span>");
+      return false;
+    }
+    if (!viewOrRange(this.range, user, this.selectionType).includes(target)) {
+      if (!silent) user.toChat(`<span class='warning'>${pTheyre(target as Mob, true)} too far away!</span>`);
+      return false;
+    }
+    return this.canTargetBy(target, user, silent);
+  }
+
+  /** can_target(target, user, silent) */
+  canTargetBy(_target: Atom, _user: Mob, _silent: boolean): boolean {
+    return true;
   }
 }
 

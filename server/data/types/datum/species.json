@@ -170,7 +170,8 @@
     "nonflammable",
     "pierce_immunity",
     "no_hunger",
-    "limb_attach"
+    "limb_attach",
+    "geneless"
    ],
    "inherentBiotypes": [
     "robotic",
@@ -380,7 +381,8 @@
     "chunkyfingers",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "inherentBiotypes": [
     "inorganic",
@@ -558,7 +560,8 @@
     "rad_immunity",
     "pierce_immunity",
     "dismember_immunity",
-    "fakedeath"
+    "fakedeath",
+    "geneless"
    ],
    "infoText": "As a <span class='danger'>Bone Golem</span>, You have a powerful spell that lets you chill your enemies with fear, and milk heals you! Just make sure to watch our for bone-hurting juice."
   },
@@ -617,7 +620,8 @@
     "nonflammable",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "infoText": "As a <span class='danger'>Capitalist Golem</span>, your fist spreads the powerful industrializing light of capitalism.",
    "changesourceFlags": 1,
@@ -650,7 +654,8 @@
     "chunkyfingers",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "limbsId": "c_golem",
    "attackVerb": "whips",
@@ -734,7 +739,8 @@
     "rad_immunity",
     "pierce_immunity",
     "dismember_immunity",
-    "chunkyfingers"
+    "chunkyfingers",
+    "geneless"
    ],
    "inherentBiotypes": [
     "undead",
@@ -794,7 +800,8 @@
     "chunkyfingers",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "infoText": "As a <span class='danger'>Durathread Golem</span>, your strikes will cause those your targets to start choking, but your woven body won't withstand fire as well."
   },
@@ -859,7 +866,8 @@
     "rad_immunity",
     "pierce_immunity",
     "dismember_immunity",
-    "strong_grabber"
+    "strong_grabber",
+    "geneless"
    ],
    "prefix": "Leather",
    "fixedMutColor": "624a2e",
@@ -885,7 +893,8 @@
     "chunkyfingers",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "infoText": "As a <span class='danger'>Plasma Golem</span>, you burn easily. Be careful, if you get hot enough while burning, you'll blow up!",
    "heatmod": 0,
@@ -1049,7 +1058,8 @@
     "nonflammable",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "infoText": "As a <span class='danger'>Soviet Golem</span>, your fist spreads the bright soviet light of communism.",
    "changesourceFlags": 1,
@@ -1111,7 +1121,8 @@
     "chunkyfingers",
     "rad_immunity",
     "pierce_immunity",
-    "dismember_immunity"
+    "dismember_immunity",
+    "geneless"
    ],
    "armor": 30,
    "burnmod": 1.25,
@@ -1424,7 +1435,8 @@
     "resist_cold",
     "rad_immunity",
     "no_hunger",
-    "always-clean"
+    "always-clean",
+    "geneless"
    ],
    "inherentBiotypes": [
     "inorganic",
@@ -1587,7 +1599,8 @@
     "no_hunger",
     "easy_dismember",
     "limb_attach",
-    "fakedeath"
+    "fakedeath",
+    "geneless"
    ],
    "inherentBiotypes": [
     "undead",

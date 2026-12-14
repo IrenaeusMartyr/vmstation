@@ -18,8 +18,6 @@ import { soundFile } from "../engine/sound_files";
 import type { Mind } from "../game/mind";
 
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
-/** Tiles sent beyond the view on every side, so a camera gliding behind the eye never runs off what was sent */
-const VIEW_GLIDE_MARGIN = 1;
 export const VIEW_HALF_H = 7;
 
 interface Known {
@@ -636,13 +634,11 @@ export class Player {
         this.lastViewRange = half;
         frame.view = { w: half * 2 + 1, h: half * 2 + 1 };
       }
-      // The view plus a tile all round (VIEW_GLIDE_MARGIN): the camera glides a tile behind the eye after each step,
-      // and without the margin the trailing edge would show the black outside what was sent
-      const reach = half + VIEW_GLIDE_MARGIN;
-      const mask = world.visibleMask(eye.x, eye.y, eye.z, reach, reach, xray);
-      const w = reach * 2 + 1;
-      const x0 = eye.x - reach;
-      const yTop = eye.y + reach;
+      // Only the view is sent: nothing past what the mob can see reaches the client
+      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, xray);
+      const w = half * 2 + 1;
+      const x0 = eye.x - half;
+      const yTop = eye.y + half;
       const seeInvis = mob.viewSeeInvisible();
       // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
       const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;

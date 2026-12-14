@@ -5,7 +5,7 @@ Welcome to /vm/station!
 ## 14 December 2026
 
 ### Ported from BYOND to a new engine
-/vm/station has been ported from BYOND to a new engine that runs in your browser. The whole 2019 codebase came across: every job, antagonist, machine, chemical and map works as it did, and this entry lists everything you can do in it.
+/vm/station has been ported from BYOND to a new engine on the browser.
 
 #### Playing
 - **rscadd** play in your browser: go to the website, sign in with Discord, and you're in. no BYOND, no DreamSeeker, no 512 vs 513 drama.
@@ -47,7 +47,7 @@ Welcome to /vm/station!
 - **rscadd** monkeys that fight at a sane speed, animals, parrots, slimes, constructs, guardians, megafauna and the rest of lavaland.
 - **rscadd** ghosts: orbiting, following, the spawners menu and every ghost role (ash walkers, lifebringers, hermits, hotel staff with their IDs, and the rest).
 - **rscadd** powersuits: research the node, print a control unit and modules, and wear it on your back.
-- **rscadd** the chaplain picks a bible and a sect, and earns favor at the altar for rites. Insulationism gives real insulated gloves.
+- **rscadd** CHAPLAIN SECTS: the high priest picks a sect at the Altar of the Gods. Nanotrasen, the Mechanical God, the Pyre God, the Greedy God (vend-a-trays and consecrated vendors), the Honorbound God (no hitting the innocent) and the Punished God (break yourself to learn the truth). earn favor with sacrifices, spend it on rites. Insulationism gives real insulated gloves.
 
 #### Antagonists
 - **rscadd** traitors and uplinks (hypnotic flash included), contractors, internal affairs, blood brothers, changelings, revolution, Nar'Sie's cult, the clockwork cult, nuclear operatives and clown ops, wizards and every spell, abductors, blobs, revenants, xenomorphs, the space ninja, devils, swarmers, monkey mode, sentient disease, morphs, slaughter and laughter demons, nightmares, the space dragon, fugitives and hunters, pirates, highlander, the obsessed, malfunctioning AIs, ERT and deathsquads.
@@ -80,6 +80,7 @@ Welcome to /vm/station!
 - **bugfix** flying across the station as a ghost no longer shows black at the edge of the screen.
 - **bugfix** rock walls on lavaland and the asteroids draw again and join up.
 - **bugfix** the bar between the stat panel and the chat no longer jumps when you drag it.
+- **bugfix** the welding mask can be put up and down again, and items get the action buttons they always had: welding gear, hard hats, science goggles (with their research scanner), reactive armour, the balaclava and more.
 - **rscadd** the captain's fountain pen can be reskinned once with alt-click, and its description follows.
 - **rscadd** a job-banned player handed an antagonist role is replaced by a willing ghost.
 - **rscadd** blind? feel your way: examining something within reach takes a moment of fumbling, then you know what it is.

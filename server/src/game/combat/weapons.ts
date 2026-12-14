@@ -1620,6 +1620,8 @@ export class Gun extends Item {
 
   /** process_fire() */
   processFire(target: Atom, user: Mob, message = true, params: Record<string, unknown> | null = null, zoneOverride: string | null = "", bonusSpread = 0): boolean | void {
+    // COMSIG_MOB_FIRED_GUN, from the newer /tg/station (the honorbound read it)
+    if (user) world.events.emit("mobFiredGun", user, this, target);
     addFingerprint(this, user);
     if (this.semicd) return;
     let sprd = 0;

@@ -421,4 +421,340 @@ test("featurefix", async () => {
     assert.ok(borg.destroyed);
     assert.equal(nest.meatCounter, meat);
   }
+  // Item action buttons from actions_types: the welding mask's toggle flips the visor (and the tint with it), the welding
+  // hard hat gets its light and screen buttons, science goggles switch the research scanner on
+  {
+    const W = world.spawn<any>("/mob/living/carbon/human", here);
+    const mask = world.spawn<any>("/obj/item/clothing/mask/gas/welding", here);
+    W.putInActiveHand(mask);
+    assert.deepEqual(W.actions.map((a: any) => a.name), ["Toggle welding mask"], "the button shows in hand too");
+    assert.ok(W.equipToSlot(mask, "wear_mask"));
+    assert.equal(W.actions.length, 1, "one button, moved to the mask slot");
+    await new Promise((r) => setTimeout(r, 50));
+    assert.ok(W.screens.has("tint"), "the welding tint");
+    W.actions[0].use(W);
+    await new Promise((r) => setTimeout(r, 50));
+    assert.ok(mask.up && mask.tint === 0 && !W.screens.has("tint"), "visor up");
+    mask.attackSelf(W);
+    assert.ok(!mask.up && mask.tint === 2, "and down again from the hand");
+    W.unequip(mask, true);
+    assert.equal(W.actions.length, 0, "gone when taken off");
+    const hat = world.spawn<any>("/obj/item/clothing/head/hardhat/weldhat", here);
+    W.putInActiveHand(hat);
+    W.equipToSlot(hat, "head");
+    assert.deepEqual(W.actions.map((a: any) => a.name), ["Toggle Helmet Light", "Toggle Welding Screen"]);
+    W.actions[1].use(W);
+    assert.ok(hat.up, "the welding screen flips");
+    W.actions[0].use(W);
+    assert.ok(hat.on, "the light comes on");
+    W.unequip(hat, true);
+    const sci = world.spawn<any>("/obj/item/clothing/glasses/science", here);
+    W.putInActiveHand(sci);
+    assert.equal(W.actions.length, 0, "the research scanner only from the eyes");
+    W.equipToSlot(sci, "glasses");
+    const said: string[] = [];
+    W.toChat = (m: string) => said.push(m);
+    W.actions[0].use(W);
+    assert.equal(W.researchScanner, 1);
+    const wrench = world.spawn<any>("/obj/item/wrench", here);
+    assert.ok(wrench.examine(W).some((l: string) => l.includes("Research prospects:") && l.includes("Extractable materials:")));
+    W.unequip(sci, true);
+    assert.equal(W.researchScanner, 0, "off with the goggles");
+    assert.ok(!wrench.examine(W).some((l: string) => l.includes("Research prospects:")));
+    // Classes with buttons of their own don't get a second one
+    const tank = world.spawn<any>("/obj/item/tank/internals/oxygen", here);
+    W.putInActiveHand(tank);
+    assert.equal(W.actions.filter((a: any) => a.name === "Set Internals").length, 1);
+  }
+  // Chaplain sects: the high priest picks a sect at the Altar of the Gods with their bible, the altar takes its look,
+  // sacrifices earn favor, rites spend it, and the bible's blessing becomes the sect's
+  {
+    const { religiousSect, AltarOfGods } = (await import("../src/game/religion/sects")) as any;
+    const { mindOf } = await import("../src/game/mind");
+    const ui = (await import("../src/game/ui")) as any;
+    const spot = here.getStep(1) ?? here;
+    const altar = world.spawn<any>("/obj/structure/altar_of_gods", spot);
+    assert.ok(altar instanceof AltarOfGods && altar.iconState === "convertaltar");
+    const C = world.spawn<any>("/mob/living/carbon/human", here);
+    const said: string[] = [];
+    C.toChat = (m: string) => said.push(m);
+    const book = world.spawn<any>("/obj/item/storage/book/bible", here);
+    C.putInActiveHand(book);
+    let win: any = null;
+    C.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => (win = w), closeWindow() {}, queueHud() {} } as any;
+    await altar.attackBy(book, C);
+    assert.equal(win?.kind, "religious_tool");
+    assert.deepEqual(win.data.sects.map((x: any) => x.name), ["Nanotrasen Approved God", "Mechanical God", "Pyre God", "Greedy God", "Honorbound God", "Punished God"]);
+    // Only the high priest chooses
+    mindOf(C).holyRole = 2;
+    await altar.uiAct(C, "sect_select", { path: "/datum/religion_sect/pyre" });
+    assert.equal(religiousSect.current, null);
+    assert.ok(said.some((m) => m.includes("You are not the high priest")));
+    mindOf(C).holyRole = 3;
+    await altar.uiAct(C, "sect_select", { path: "/datum/religion_sect/pyre" });
+    const sect = religiousSect.current;
+    assert.equal(sect?.name, "Pyre God");
+    assert.equal(altar.iconState, "convertaltar-red", "the altar shows the sect");
+    assert.ok(altar.examine(C).some((l: string) => l.includes("Desired items can be used on this")));
+    const data = altar.uiData(C);
+    assert.equal(data.wanted, "red candles already lit");
+    assert.deepEqual(data.rites.map((r: any) => r.name), ["Unmelting Protection", "Burning Offering", "Immortal Candles"]);
+    // An unlit candle is refused; a lit one is 20 favor
+    const candle = world.spawn<any>("/obj/item/candle", here);
+    C.dropItem?.(book);
+    C.putInActiveHand(candle);
+    await altar.attackBy(candle, C);
+    assert.equal(sect.favor, 0);
+    assert.ok(!candle.destroyed);
+    candle.lit = true;
+    await altar.attackBy(candle, C);
+    assert.equal(sect.favor, 20);
+    assert.ok(candle.destroyed);
+    // Immortal Candles and Unmelting Protection
+    sect.setFavor(1000);
+    const before = spot.contents.filter((o: any) => o.isType("/obj/item/candle/infinite")).length;
+    const candles = new (sect.ritesList[2])();
+    assert.ok(candles.invokeEffect(C, altar));
+    assert.equal(spot.contents.filter((o: any) => o.isType("/obj/item/candle/infinite")).length - before, 5);
+    const coat = world.spawn<any>("/obj/item/clothing/suit/hooded/wintercoat", spot);
+    const proof = new (sect.ritesList[0])();
+    proof.chosenClothing = coat;
+    assert.ok(proof.invokeEffect(C, altar));
+    assert.ok(coat.name.startsWith("unmelting ") && coat.maxHeatProtectionTemperature === 35000);
+    assert.ok(coat.contents.every((h: any) => !h.isType("/obj/item/clothing/head") || h.maxHeatProtectionTemperature === 35000), "the hood too");
+    // A pyre god's bible doesn't heal; the puritan one does, through the sect
+    const P = world.spawn<any>("/mob/living/carbon/human", here);
+    P.adjustBruteLoss(20);
+    const hurt = P.getBruteLoss();
+    assert.ok(sect.sectBless(P, C));
+    assert.equal(P.getBruteLoss(), hurt);
+    religiousSect.current = null;
+    await altar.uiAct(C, "sect_select", { path: "/datum/religion_sect/puritanism" });
+    assert.ok(religiousSect.current.sectBless(P, C));
+    assert.ok(P.getBruteLoss() < hurt, "healed by the sect's blessing");
+    // The mechanical god charges cyborgs
+    religiousSect.current = null;
+    await altar.uiAct(C, "sect_select", { path: "/datum/religion_sect/mechanical" });
+    const borg = world.spawn<any>("/mob/living/silicon/robot", here);
+    if (borg.cell) {
+      borg.cell.charge = 0;
+      assert.ok(religiousSect.current.sectBless(borg, C));
+      assert.equal(borg.cell.charge, 50, "doubled only when the cyborg is the high priest");
+    }
+    C.client = null;
+    religiousSect.current = null;
+    void ui;
+  }
+  // The Greedy God: blessings and rites cost the chaplain's money; the vend-a-tray and the consecrated custom vendor
+  {
+    const { religiousSect } = (await import("../src/game/religion/sects")) as any;
+    const { mindOf } = await import("../src/game/mind");
+    const { Account } = await import("../src/game/economy");
+    const spot = here.getStep(1) ?? here;
+    const altar = world.spawn<any>("/obj/structure/altar_of_gods", spot);
+    const withCard = (name: string, money: number) => {
+      const M = world.spawn<any>("/mob/living/carbon/human", here);
+      const said: string[] = [];
+      M.toChat = (m: string) => said.push(m);
+      const acc = new Account(name, "Assistant");
+      acc.balance = money;
+      const card = world.spawn<any>("/obj/item/card/id", here);
+      card.account = acc.id;
+      card.registeredName = name;
+      M.equipToSlot(card, "wear_id", true);
+      return { M, acc, card, said };
+    };
+    const chap = withCard("Greedy Chaplain", 20);
+    mindOf(chap.M).holyRole = 3;
+    await altar.uiAct(chap.M, "sect_select", { path: "/datum/religion_sect/greed" });
+    const sect = religiousSect.current;
+    assert.equal(sect?.name, "Greedy God");
+    assert.equal(altar.iconState, "convertaltar-yellow");
+    assert.ok(String(altar.icon).includes("icons/vm/sects/"));
+    const P = world.spawn<any>("/mob/living/carbon/human", here);
+    P.adjustBruteLoss(40);
+    const hurt = P.getBruteLoss();
+    assert.ok(sect.sectBless(P, chap.M));
+    assert.equal(P.getBruteLoss(), hurt, "too poor to heal");
+    assert.ok(chap.said.some((m: string) => m.includes("costs 50 credits for 30 health")));
+    chap.acc.balance = 2000;
+    assert.ok(sect.sectBless(P, chap.M));
+    assert.ok(P.getBruteLoss() < hurt);
+    assert.equal(chap.acc.balance, 1950);
+    // Rites: 300 for a vend-a-tray, 1000 for the consecrated vendor
+    const trayRite = new sect.ritesList[0]();
+    assert.ok(trayRite.canAfford(chap.M));
+    assert.ok(trayRite.invokeEffect(chap.M, altar));
+    assert.equal(chap.acc.balance, 1650);
+    const tray = spot.contents.find((o: any) => o.isType("/obj/structure/displaycase/forsale"));
+    assert.ok(tray && tray.iconState === "laserbox_empty");
+    const vendRite = new sect.ritesList[1]();
+    assert.ok(vendRite.invokeEffect(chap.M, altar));
+    assert.equal(chap.acc.balance, 650);
+    const vendor = spot.contents.find((o: any) => o.isType("/obj/machinery/vending/custom/greed"));
+    assert.ok(vendor && vendor.name.endsWith("'s Consecrated Vendor") && !vendor.anchored && vendor.panelOpen);
+    assert.ok(!new sect.ritesList[1]().canAfford(chap.M), "650 won't buy another");
+    // The vend-a-tray: the owner registers it with their card, opens it, puts something on it and closes it
+    await tray.uiAct(chap.M, "Register");
+    assert.equal(tray.paymentsAcc, chap.acc);
+    await tray.attackBy(chap.card, chap.M);
+    assert.ok(tray.open);
+    const toy = world.spawn<any>("/obj/item/toy/crayon/red", here);
+    chap.M.putInActiveHand(toy);
+    await tray.attackBy(toy, chap.M);
+    assert.equal(tray.showpiece, toy);
+    await tray.attackBy(chap.card, chap.M);
+    assert.ok(!tray.open && tray.iconState === "laserbox");
+    assert.ok(tray.examine(chap.M).some((l: string) => l.includes("is for sale for 20 credits")));
+    const buyer = withCard("Buyer", 100);
+    buyer.M.canUseTopic = () => true;
+    await tray.uiAct(buyer.M, "Buy");
+    assert.equal(buyer.acc.balance, 80);
+    assert.equal(chap.acc.balance, 670);
+    assert.ok(buyer.M.isHolding(toy) && !tray.showpiece);
+    // The custom vendor: linked to the first card that touches it, loaded with price-tagged items, paid on sale
+    const tagger = world.spawn<any>("/obj/item/price_tagger", here);
+    tagger.price = 15;
+    const ware = world.spawn<any>("/obj/item/toy/crayon/blue", here);
+    tagger.afterAttack(ware, chap.M, true);
+    assert.equal(ware.customPrice, 15);
+    vendor.stat = 0;
+    chap.M.putInActiveHand(ware);
+    vendor.attackBy(ware, chap.M);
+    assert.equal(vendor.privateA, chap.acc);
+    assert.equal(ware.loc, vendor);
+    assert.equal(vendor.loadedItems, 1);
+    vendor.uiAct(buyer.M, "dispense", { item: ware.name });
+    assert.equal(buyer.acc.balance, 65);
+    assert.equal(chap.acc.balance, 685);
+    assert.equal(ware.loc, vendor.getTurf());
+    religiousSect.current = null;
+  }
+  // The Honorbound God: no attacking the unready, the just or the innocent; attackers become guilty, favor declares
+  // evil, crusaders join through the altar, and forbidden magic excommunicates
+  {
+    const { religiousSect } = (await import("../src/game/religion/sects")) as any;
+    const { honorboundOf } = (await import("../src/game/religion/honorbound")) as any;
+    const { mindOf } = await import("../src/game/mind");
+    const { spellsOf } = (await import("../src/game/spells/spell")) as any;
+    const spot = here.getStep(1) ?? here;
+    const altar = world.spawn<any>("/obj/structure/altar_of_gods", spot);
+    const mk = (job: string | null = null) => {
+      const M = world.spawn<any>("/mob/living/carbon/human", here);
+      const said: string[] = [];
+      M.toChat = (m: string) => said.push(m);
+      if (job) mindOf(M).assignedRole = job;
+      return { M, said };
+    };
+    const chap = mk("Chaplain");
+    mindOf(chap.M).holyRole = 3;
+    await altar.uiAct(chap.M, "sect_select", { path: "/datum/religion_sect/honorbound" });
+    const sect = religiousSect.current;
+    assert.equal(sect?.name, "Honorbound God");
+    assert.equal(altar.iconState, "convertaltar-white");
+    sect.onConversion(chap.M);
+    const honor = honorboundOf(chap.M);
+    assert.ok(honor, "the chaplain is honorbound");
+    assert.ok(spellsOf(chap.M).mob.concat(spellsOf(chap.M).mind).some((sp: any) => sp.name === "Declare Evil"), "with Declare Evil");
+    // The innocent, the just and the unready can't be attacked
+    const innocent = mk("Assistant");
+    chap.M.intent = "harm";
+    const cancel = { cancelled: false };
+    world.events.emit("mobClickOn", chap.M, innocent.M, {}, cancel);
+    assert.ok(cancel.cancelled, "no attacking the innocent");
+    assert.ok(chap.said.some((m) => m.includes("attacking the <b>innocent</b>")));
+    const officer = mk("Security Officer");
+    assert.ok(!honor.isHonorable(chap.M, officer.M), "nor the just");
+    // Attacking the honorbound first makes you guilty (security can't become guilty that way)
+    const knife = world.spawn<any>("/obj/item/kitchen/knife", here);
+    innocent.M.putInActiveHand(knife);
+    knife.attack(chap.M, innocent.M);
+    assert.ok(honor.guilty.has(innocent.M));
+    assert.ok(innocent.said.some((m) => m.includes("no longer considers you innocent")));
+    const cancel2 = { cancelled: false };
+    world.events.emit("mobClickOn", chap.M, innocent.M, {}, cancel2);
+    assert.ok(!cancel2.cancelled, "the guilty are fair game");
+    innocent.M.unconscious(50);
+    assert.ok(!honor.isHonorable(chap.M, innocent.M), "unless they're unready");
+    // Declare Evil costs 150 favor
+    const villain = mk("Assistant");
+    villain.M.ckey = "villain";
+    const declare = spellsOf(chap.M).mob.concat(spellsOf(chap.M).mind).find((sp: any) => sp.name === "Declare Evil");
+    sect.setFavor(100);
+    assert.equal(declare.cast([villain.M], chap.M), false);
+    sect.setFavor(200);
+    assert.ok(declare.cast([villain.M], chap.M));
+    assert.equal(sect.favor, 50);
+    assert.ok(honor.guilty.has(villain.M));
+    // Join Crusade: a willing, buckled crusader becomes a deacon, honorbound too
+    const recruit = mk("Assistant");
+    await altar.buckleMob(recruit.M, recruit.M);
+    const deaconize = new sect.ritesList[0]();
+    sect.possibleCrusaders.add(recruit.M);
+    deaconize.newCrusader = recruit.M;
+    assert.ok(deaconize.invokeEffect(chap.M, altar));
+    assert.equal(mindOf(recruit.M).holyRole, 1);
+    assert.ok(honorboundOf(recruit.M));
+    assert.equal(sect.favor, 250);
+    // Summon Honorbound Rules: blank paper on the altar becomes the holy writ
+    const paper = world.spawn<any>("/obj/item/paper", spot);
+    const rules = new sect.ritesList[2]();
+    rules.writTarget = paper;
+    assert.ok(rules.invokeEffect(chap.M, altar));
+    const writ = spot.contents.find((o: any) => o.isType("/obj/item/paper/holy_writ"));
+    assert.ok(writ && writ.name.endsWith("'s honorbound rules") && writ.iconState === "scroll" && writ.outline === "#fdff6c");
+    // Holy magic is allowed; forbidden magic excommunicates
+    world.events.emit("mobCastSpell", chap.M, { school: "holy" });
+    assert.ok(honorboundOf(chap.M));
+    world.events.emit("mobCastSpell", chap.M, { school: "necromancy" });
+    assert.ok(!honorboundOf(chap.M), "excommunicated");
+    assert.equal(mindOf(chap.M).holyRole, 0);
+    religiousSect.current = null;
+  }
+  // The Punished God: each disability is a burden level, with telepathy and muteness at three and telekinesis and
+  // mindreading at six
+  {
+    const { religiousSect } = (await import("../src/game/religion/sects")) as any;
+    const { burdenedOf } = (await import("../src/game/religion/burden")) as any;
+    const { mindOf } = await import("../src/game/mind");
+    const { getDNA } = (await import("../src/game/genetics/dna")) as any;
+    const { gainTrauma } = (await import("../src/game/medical/traumas")) as any;
+    const spot = here.getStep(1) ?? here;
+    const altar = world.spawn<any>("/obj/structure/altar_of_gods", spot);
+    const P = world.spawn<any>("/mob/living/carbon/human", here);
+    const said: string[] = [];
+    P.toChat = (m: string) => said.push(m);
+    mindOf(P).holyRole = 3;
+    await altar.uiAct(P, "sect_select", { path: "/datum/religion_sect/burden" });
+    const sect = religiousSect.current;
+    assert.equal(sect?.name, "Punished God");
+    assert.equal(altar.iconState, "convertaltar-burden");
+    sect.onConversion(P);
+    const burden = burdenedOf(P);
+    assert.ok(burden);
+    assert.equal(sect.toolExamine(P), "You are at burden level 0/6.");
+    const dna = getDNA(P);
+    const appendix = P.getOrganSlot("appendix");
+    appendix.remove(P);
+    assert.equal(burden.burdenLevel, 1, "a lost organ");
+    const arm = P.bodyparts.find((b: any) => b.bodyZone === "l_arm");
+    arm.dropLimb();
+    assert.equal(burden.burdenLevel, 2, "a lost limb");
+    dna.addMutation("/datum/mutation/human/epilepsy", 1);
+    assert.equal(burden.burdenLevel, 3, "a bad mutation");
+    assert.ok(dna.checkMutation("/datum/mutation/human/telepathy") && dna.checkMutation("/datum/mutation/human/mute"));
+    assert.equal(P.outline, "#6c6eff");
+    gainTrauma(P, "/datum/brain_trauma/severe/paralysis/paraplegic");
+    assert.equal(burden.burdenLevel, 4, "a severe trauma");
+    P.reagents.addAddiction("/datum/reagent/drug/space_drugs");
+    assert.equal(burden.burdenLevel, 5, "an addiction");
+    P.getOrganSlot("stomach")?.remove(P);
+    assert.equal(burden.burdenLevel, 6);
+    assert.ok(dna.checkMutation("/datum/mutation/human/telekinesis") && dna.checkMutation("/datum/mutation/human/mindreader"));
+    assert.ok(said.some((m) => m.includes("It's all so clear to you")));
+    appendix.insert(P);
+    assert.equal(burden.burdenLevel, 5, "a working organ lifts one");
+    assert.ok(!dna.checkMutation("/datum/mutation/human/telekinesis"));
+    religiousSect.current = null;
+  }
 });

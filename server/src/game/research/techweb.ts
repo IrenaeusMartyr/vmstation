@@ -843,3 +843,4 @@ function nodeBoostError(id: string, message: string) {
 
 export const SSresearch = Master.add(new ResearchSubsystem());
 world.events.on("roundStart", () => (SSresearch.roundRunning = true));
+

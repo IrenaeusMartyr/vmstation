@@ -14,7 +14,7 @@ test("null rod", async () => {
   const chap = world.spawn<any>("/mob/living/carbon/human", floor);
   chap.job = "Chaplain";
   // Holiness belongs to the mind (the chaplain job sets it)
-  (await import("../src/game/mind")).mindOf(chap).isHoly = true;
+  (await import("../src/game/mind")).mindOf(chap).holyRole = 2;
   const rod = world.spawn<any>("/obj/item/nullrod", floor);
   chap.putInHand(rod, chap.activeHand);
   let picker: any = null;

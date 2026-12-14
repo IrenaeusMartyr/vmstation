@@ -6,7 +6,10 @@ Used for content ported from pull requests that edited big shared .dmi files (tg
 dwarfs, added its sprites to icons/mob/uniform.dmi and friends). Instead of replacing our sheets with the PR's
 older copies, only the states we don't have are cut out into <out>/<same relative path>.png/.json.
 
-usage: dmi_new_states.py <pr_icons_root> <our_assets_root> <out_root>
+usage: dmi_new_states.py <pr_icons_root> <our_assets_root> <out_root> [state,state,prefix*,...]
+
+The optional last argument keeps only the named states (a trailing * matches a prefix), for big sheets where only a
+few of the new states are being ported.
 """
 import json
 import os
@@ -29,6 +32,12 @@ def frames_of(img, w, h, start, count):
 
 def main():
     pr_root, ours_root, out_root = sys.argv[1:4]
+    wanted = sys.argv[4].split(",") if len(sys.argv) > 4 else None
+
+    def is_wanted(name):
+        if wanted is None:
+            return True
+        return any(name.startswith(w[:-1]) if w.endswith("*") else name == w for w in wanted)
     for dirpath, _, files in os.walk(pr_root):
         for fn in files:
             if not fn.endswith(".dmi"):
@@ -45,7 +54,7 @@ def main():
             for st in states:
                 count = st["dirs"] * st["frames"]
                 key = st["name"] + (":move" if st.get("movement") else "")
-                if key not in have and key not in [k for k, _, _ in keep]:
+                if is_wanted(st["name"]) and key not in have and key not in [k for k, _, _ in keep]:
                     keep.append((key, st, frames_of(img, w, h, offset, count)))
                 offset += count
             if not keep:

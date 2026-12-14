@@ -616,7 +616,7 @@ export class Chair extends Structure {
 
   /** chair.dm: a shock kit turns it into an electric chair (game/items/office.ts) */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (item.isType("/obj/item/assembly/shock_kit") && !this.isType("/obj/structure/chair/e_chair")) {
+    if (item.isType("/obj/item/assembly/shock_kit") && this.isType("/obj/structure/chair") && !this.isType("/obj/structure/chair/e_chair")) {
       const t = this.getTurf();
       if (!t || !user.unequip(item, true)) return true;
       const chair = world.spawn<Chair & { part: Item | null }>("/obj/structure/chair/e_chair", t);

@@ -2603,6 +2603,7 @@
  },
  "/obj/item/gun/magic": {
   "vars": {
+   "school": "evocation",
    "name": "staff of nothing",
    "desc": "This staff is boring to watch because even though it came first you've seen everything it can do in other staves for years.",
    "icon": "icons/obj/guns/magic.dmi",
@@ -2687,6 +2688,7 @@
  },
  "/obj/item/gun/magic/staff/animate": {
   "vars": {
+   "school": "evocation",
    "name": "staff of animation",
    "desc": "An artefact that spits bolts of life-force which causes objects which are hit by it to animate and come to life! This magic doesn't affect machines.",
    "fireSound": "sound/magic/staff_animation.ogg",
@@ -2700,6 +2702,7 @@
  },
  "/obj/item/gun/magic/staff/change": {
   "vars": {
+   "school": "transmutation",
    "name": "staff of change",
    "desc": "An artefact that spits bolts of coruscating energy which cause the target's very form to reshape itself.",
    "fireSound": "sound/magic/staff_change.ogg",
@@ -2713,6 +2716,7 @@
  },
  "/obj/item/gun/magic/staff/chaos": {
   "vars": {
+   "school": "forbidden",
    "name": "staff of chaos",
    "desc": "An artefact that spits bolts of chaotic magic that can potentially do anything.",
    "fireSound": "sound/magic/staff_chaos.ogg",
@@ -2788,6 +2792,7 @@
  },
  "/obj/item/gun/magic/staff/door": {
   "vars": {
+   "school": "transmutation",
    "name": "staff of door creation",
    "desc": "An artefact that spits bolts of transformative magic that can create doors in walls.",
    "fireSound": "sound/magic/staff_door.ogg",
@@ -2804,6 +2809,7 @@
  },
  "/obj/item/gun/magic/staff/flying": {
   "vars": {
+   "school": "evocation",
    "name": "staff of flying",
    "desc": "An artefact that spits bolts of graceful magic that can make something fly.",
    "fireSound": "sound/magic/staff_healing.ogg",
@@ -2817,6 +2823,7 @@
  },
  "/obj/item/gun/magic/staff/healing": {
   "vars": {
+   "school": "restoration",
    "name": "staff of healing",
    "desc": "An artefact that spits bolts of restoring magic which can remove ailments of all kinds and even raise the dead.",
    "fireSound": "sound/magic/staff_healing.ogg",
@@ -2830,6 +2837,7 @@
  },
  "/obj/item/gun/magic/staff/honk": {
   "vars": {
+   "school": "evocation",
    "name": "staff of the honkmother",
    "desc": "Honk.",
    "fireSound": "sound/items/airhorn.ogg",
@@ -2845,6 +2853,7 @@
  },
  "/obj/item/gun/magic/staff/locker": {
   "vars": {
+   "school": "transmutation",
    "name": "staff of the locker",
    "desc": "An artefact that expells encapsulating bolts, for incapacitating thy enemy.",
    "fireSound": "sound/magic/staff_change.ogg",
@@ -2860,6 +2869,7 @@
  },
  "/obj/item/gun/magic/staff/necropotence": {
   "vars": {
+   "school": "necromancy",
    "name": "staff of necropotence",
    "desc": "An artefact that spits bolts of death magic that can repurpose the soul.",
    "fireSound": "sound/magic/staff_change.ogg",
@@ -2873,6 +2883,7 @@
  },
  "/obj/item/gun/magic/staff/sapping": {
   "vars": {
+   "school": "forbidden",
    "name": "staff of sapping",
    "desc": "An artefact that spits bolts of sapping magic that can make something sad.",
    "fireSound": "sound/magic/staff_change.ogg",
@@ -2886,6 +2897,7 @@
  },
  "/obj/item/gun/magic/staff/spellblade": {
   "vars": {
+   "school": "evocation",
    "name": "spellblade",
    "desc": "A deadly combination of laziness and boodlust, this blade allows the user to dismember their enemies without all the hard work of actually swinging the sword.",
    "fireSound": "sound/magic/fireball.ogg",
@@ -2907,6 +2919,7 @@
  },
  "/obj/item/gun/magic/staff/wipe": {
   "vars": {
+   "school": "forbidden",
    "name": "staff of possession",
    "desc": "An artefact that spits bolts of mind-unlocking magic that can let ghosts invade the victim's mind.",
    "fireSound": "sound/magic/staff_change.ogg",
@@ -2962,6 +2975,7 @@
  },
  "/obj/item/gun/magic/wand/death": {
   "vars": {
+   "school": "necromancy",
    "name": "wand of death",
    "desc": "This deadly wand overwhelms the victim's body with pure energy, slaying them without fail.",
    "fireSound": "sound/magic/wandodeath.ogg",
@@ -2985,6 +2999,7 @@
  },
  "/obj/item/gun/magic/wand/door": {
   "vars": {
+   "school": "transmutation",
    "name": "wand of door creation",
    "desc": "This particular wand can create doors in any wall for the unscrupulous wizard who shuns teleportation magics.",
    "ammoType": {
@@ -2999,6 +3014,7 @@
  },
  "/obj/item/gun/magic/wand/fireball": {
   "vars": {
+   "school": "evocation",
    "name": "wand of fireball",
    "desc": "This wand shoots scorching balls of fire that explode into destructive flames.",
    "fireSound": "sound/magic/fireball.ogg",
@@ -3020,6 +3036,7 @@
  },
  "/obj/item/gun/magic/wand/polymorph": {
   "vars": {
+   "school": "transmutation",
    "name": "wand of polymorph",
    "desc": "This wand is attuned to chaos and will radically alter the victim's form.",
    "ammoType": {
@@ -3033,6 +3050,7 @@
  },
  "/obj/item/gun/magic/wand/resurrection": {
   "vars": {
+   "school": "restoration",
    "name": "wand of healing",
    "desc": "This wand uses healing magics to heal and revive. They are rarely utilized within the Wizard Federation for some reason.",
    "ammoType": {
@@ -3064,6 +3082,7 @@
  },
  "/obj/item/gun/magic/wand/safety": {
   "vars": {
+   "school": "illusion",
    "name": "wand of safety",
    "desc": "This wand will use the lightest of bluespace currents to gently place the target somewhere safe.",
    "ammoType": {
@@ -3088,6 +3107,7 @@
  },
  "/obj/item/gun/magic/wand/teleport": {
   "vars": {
+   "school": "illusion",
    "name": "wand of teleportation",
    "desc": "This wand will wrench targets through space and time to move them somewhere else.",
    "ammoType": {

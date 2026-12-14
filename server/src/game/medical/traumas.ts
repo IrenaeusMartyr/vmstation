@@ -119,7 +119,11 @@ export class BrainTrauma {
       const i = list.indexOf(this);
       if (i >= 0) list.splice(i, 1);
     }
-    if (this.owner) this.onLose();
+    if (this.owner) {
+      // COMSIG_CARBON_LOSE_TRAUMA, which the newer /tg/station defines (the burdened listen for it)
+      world.events.emit("carbonLoseTrauma", this.owner, this);
+      this.onLose();
+    }
     this.brain = null;
     this.owner = null;
   }
@@ -234,6 +238,8 @@ export function brainGainTrauma(brain: Brain, trauma: string | BrainTrauma, resi
   actual.brain = brain;
   if (brain.owner) {
     actual.owner = brain.owner;
+    // COMSIG_CARBON_GAIN_TRAUMA, from the newer /tg/station (the burdened read it)
+    world.events.emit("carbonGainTrauma", brain.owner, actual);
     actual.onGain();
   }
   if (resilience) actual.resilience = resilience;

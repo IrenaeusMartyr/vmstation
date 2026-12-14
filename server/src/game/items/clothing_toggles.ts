@@ -13,6 +13,7 @@ import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Clothing } from "./items";
+import { Mask } from "./clothing_speech";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
@@ -399,9 +400,25 @@ export function adjustMask(mask: Clothing & { maskAdjusted?: boolean; savedFlags
 const ADJUSTABLE = ["/obj/item/clothing/mask/breath", "/obj/item/clothing/mask/gas/sechailer", "/obj/item/clothing/mask/surgical", "/obj/item/clothing/mask/bandana"];
 world.events.on("itemEquipped", (item: Item, user: Mob, slot: string) => {
   if (slot !== "wear_mask" || !ADJUSTABLE.some((p) => item.isType(p)) || item.isType("/obj/item/clothing/mask/gas/sechailer/swat")) return;
-  user.addAction({ id: `adjustmask_${item.id}`, name: "Adjust Mask", icon: item.icon, state: item.iconState, use: (m) => adjustMask(item as Clothing, m) });
+  user.addAction({ id: `adjustmask_${item.id}`, name: "Adjust Mask", icon: item.icon, state: item.iconState, sourceItem: item, use: (m) => adjustMask(item as Clothing, m) });
 });
 world.events.on("itemUnequipped", (item: Item, user: Mob) => user.removeAction(`adjustmask_${item.id}`));
+
+/** /obj/item/clothing/mask/gas/welding: attack_self() flips the visor */
+export class WeldingMask extends Mask {
+  override type = "/obj/item/clothing/mask/gas/welding";
+  override attackSelf(user: Mob) {
+    this.weldingVisorToggle(user);
+  }
+}
+
+/** /obj/item/clothing/mask/balaclava: attack_self() adjusts it */
+export class Balaclava extends Mask {
+  override type = "/obj/item/clothing/mask/balaclava";
+  override attackSelf(user: Mob) {
+    adjustMask(this, user);
+  }
+}
 
 /** The breath mask adjusts in hand too */
 export class BreathMask extends Clothing {
@@ -566,3 +583,5 @@ world.events.on("movableMoved", (M: unknown) => {
 registerType("/obj/item/clothing/suit/space/hardsuit/ancient", AncientHardsuit);
 registerType("/obj/item/clothing/mask/breath", BreathMask);
 registerType("/obj/item/clothing/mask/gas/sechailer", SecHailer);
+registerType("/obj/item/clothing/mask/gas/welding", WeldingMask);
+registerType("/obj/item/clothing/mask/balaclava", Balaclava);

@@ -1,6 +1,6 @@
 // /obj/item - stuff you can pick up. Toolboxes, ids, crayons, the clown's dignity
 import { maskedIcon, type Overlay } from "@vmstation/shared";
-import { Obj, CAN_BE_HIT, ON_FIRE, type AnimalAttacker } from "./obj";
+import { Obj, CAN_BE_HIT, ON_FIRE, INDESTRUCTIBLE, LAVA_PROOF, ACID_PROOF, UNACIDABLE, FREEZE_PROOF, FIRE_PROOF, type AnimalAttacker } from "./obj";
 import { dmiPath } from "./iconpaths";
 import type { Mob } from "./mob";
 import type { Mecha } from "../game/mecha/mecha";
@@ -167,6 +167,8 @@ export class Item extends Obj {
   pickupSound: string | null = null;
   dropSound: string | null = null;
   slotFlags = 0;
+  /** custom_price: what a vending machine (or a custom vendor, once a price tagger sets it) sells this for */
+  customPrice = 0;
   /** Inhand sprite state. Falls back to iconState */
   itemState: string | null = null;
   lefthandFile = "icons/mob/inhands/items_lefthand";
@@ -662,10 +664,21 @@ export class Item extends Obj {
 
   override examine(user: Mob): string[] {
     const lines = super.examine(user);
-    lines[0] = lines[0].replace(/\.$/, `. It is a ${this.weightName()} item.`);
+    lines.push(`${this.examinePlural() ? "They are" : "It is"} a ${this.weightName()} item.`);
+    const name = escapeHtml(this.name);
+    if (this.resistanceFlags & INDESTRUCTIBLE) lines.push(`${name} seems extremely robust! It'll probably withstand anything that could happen to it!`);
+    else {
+      if (this.resistanceFlags & LAVA_PROOF) lines.push(`${name} is made of an extremely heat-resistant material, it'd probably be able to withstand lava!`);
+      if (this.resistanceFlags & (ACID_PROOF | UNACIDABLE)) lines.push(`${name} looks pretty robust! It'd probably be able to withstand acid!`);
+      if (this.resistanceFlags & FREEZE_PROOF) lines.push(`${name} is made of cold-resistant materials.`);
+      if (this.resistanceFlags & FIRE_PROOF) lines.push(`${name} is made of fire-retardant materials.`);
+    }
+    if (user.researchScanner) lines.push(Item.researchProspects(this));
     return lines;
   }
 
+  /** Set by game/research/techweb.ts: the research prospects line a research scanner shows on examine */
+  static researchProspects: (I: Item) => string = () => "";
   /** Set by game/obj_defense.ts: whether this user (a carbon) can pick up something burning */
   static canHandleHot: (user: Mob) => boolean = () => true;
   /** Set by game/obj_defense.ts: whether acid on what this user (a carbon) touches gets past their gloves */

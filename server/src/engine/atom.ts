@@ -168,6 +168,10 @@ export class Atom extends Datum {
   /** Uniform scale (resize / transform scale in the original) */
   get resize() { return this._resize; }
   set resize(v: number) { if (v !== this._resize) { this._resize = v; this.changed(); } }
+  /** add_filter(type = "outline"): the colour of the outline drawn around the sprite, or null for none */
+  private _outline: string | null = null;
+  get outline() { return this._outline; }
+  set outline(v: string | null) { if (v !== this._outline) { this._outline = v; this.changed(); } }
   get scaleY() { return this._scaleY; }
   set scaleY(v: number) { if (v !== this._scaleY) { this._scaleY = v; this.changed(); } }
   get mouseOpacity() { return this._mouseOpacity; }
@@ -250,6 +254,7 @@ export class Atom extends Datum {
     if (this.turn) a.turn = this.turn;
     if (this.scaleY !== 1) a.scale = this.scaleY;
     if (this._resize !== 1) a.resize = this._resize;
+    if (this._outline) a.outline = this._outline;
     if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
     if (this.invisibility > 0) a.invisible = true;
     if (this.maptext) a.maptext = this.maptext;

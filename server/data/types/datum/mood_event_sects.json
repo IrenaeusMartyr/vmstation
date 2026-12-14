@@ -1,0 +1,25 @@
+{
+ "/datum/mood_event/honorbound": {
+  "vars": {
+   "description": "<span class='nicegreen'>Following my honorbound code is fulfilling!</span>\n",
+   "moodChange": 4
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/holy_smite": {
+  "vars": {
+   "description": "<span class='warning'>I have been punished by my deity!</span>\n",
+   "moodChange": -5,
+   "timeout": {"$raw": "5 MINUTES"}
+  },
+  "parent": "/datum/mood_event"
+ },
+ "/datum/mood_event/banished": {
+  "vars": {
+   "description": "<span class='boldwarning'>I have been excommunicated!</span>\n",
+   "moodChange": -10,
+   "timeout": {"$raw": "10 MINUTES"}
+  },
+  "parent": "/datum/mood_event"
+ }
+}

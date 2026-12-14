@@ -12,7 +12,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, CARDINALS, turnAround, maskedIcon } from "@vmstation/shared";
 import { NO_FEMALE_UNIFORM, FEMALE_UNIFORM_FULL } from "../items/clothing_defines";
 import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
-import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams } from "../../engine/mob";
+import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams, whileEquipping } from "../../engine/mob";
 import type { Clothing, Gloves, IdCard, Shoes } from "../items/items";
 import type { Cleanable } from "../effects/effects";
 import { BLOOD_LOSS_IN_SPREAD, BLOOD_LOSS_PER_STEP } from "../blood_states";
@@ -2140,7 +2140,7 @@ export class Human extends Carbon {
     item.forceMove(this);
     this.slots[slot] = item;
     item.layer = 20;
-    item.equipped(this, slot);
+    whileEquipping(item, () => item.equipped(this, slot));
     world.events.emit("itemEquipped", item, this, slot);
     if (slot === "handcuffed") this.handcuffed = item;
     if (slot === "legcuffed") this.legcuffed = item;

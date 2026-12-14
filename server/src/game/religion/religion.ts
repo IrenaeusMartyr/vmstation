@@ -22,7 +22,8 @@ import { makeBloodProof } from "../forensics";
 import { Soulstone } from "../antag/constructs";
 import { CultBastard } from "../antag/cult_items";
 import { isCultist, removeCultist } from "../antag/cult";
-import { mindOf } from "../mind";
+import { mindOf, HolyRole } from "../mind";
+import { religiousSect } from "./sects";
 import { Job, registerJob } from "../jobs";
 import { DEFAULT_DEITY, DEFAULT_RELIGION } from "../mobs/naming";
 import type { Player } from "../../net/player";
@@ -123,8 +124,11 @@ export class Bible extends HollowBook {
     user.client?.closeWindow("editicon");
   }
 
-  /** bless(): heals ten brute and burn from each hurt organic limb; robotic limbs refuse it */
-  private bless(H: Human, user: Mob): boolean {
+  /** bless(): the sect's blessing, or ten brute and burn healed from each hurt organic limb; robotic limbs refuse it */
+  private bless(L: Living, user: Living): boolean {
+    if (religiousSect.current) return religiousSect.current.sectBless(L, user);
+    if (!(L instanceof Human)) return false;
+    const H = L;
     if (H.bodyparts.some((BP) => BP.status === BODYPART_ROBOTIC)) {
       user.toChat(`<span class='warning'>${e(this.deityName)} refuses to heal this metallic taint!</span>`);
       return false;
@@ -178,7 +182,7 @@ export class Bible extends HollowBook {
         return;
       }
       let smack = true;
-      if (M instanceof Human && prob(60) && this.bless(M, user)) {
+      if (prob(60) && this.bless(M, user)) {
         smack = false;
       } else if (M instanceof Carbon) {
         if (!(M as Carbon & { slots?: Record<string, Item | null | undefined> }).slots?.head?.isType("/obj/item/clothing/head/helmet")) {
@@ -310,7 +314,7 @@ export class SyndicateTome extends Bible {
     if (!this.uses || !(H instanceof Human)) {
       return;
     }
-    mindOf(H).isHoly = true;
+    mindOf(H).holyRole = HolyRole.Priest;
     this.uses--;
     H.toChat("<span class='userdanger'>You try to open the book AND IT BITES YOU!</span>");
     this.playSound("sound/effects/snap.ogg", 50, true);
@@ -386,11 +390,9 @@ class ChaplainJob extends Job {
   override afterSpawn(H: Mob, M: Player | null, latejoin: boolean): void {
     super.afterSpawn(H, M, latejoin);
     if (!(H instanceof Human)) return;
-    if (H.mind) {
-      mindOf(H).isHoly = true;
-    }
     const B = world.spawn<Bible>("/obj/item/storage/book/bible/booze", H);
     if (religion.name) {
+      if (H.mind) mindOf(H).holyRole = HolyRole.Priest;
       B.deityName = religion.deity ?? B.deityName;
       B.name = religion.bibleName ?? B.name;
       if (religion.bibleIconState) {
@@ -403,8 +405,10 @@ class ChaplainJob extends Job {
       equipInOneOfSlots(H, B, [["backpack", SLOT_IN_BACKPACK]]);
       const N = world.spawn<Item>(holyWeaponTypeHook.get() ?? "/obj/item/nullrod", H);
       H.putInHands(N);
+      religiousSect.current?.onConversion(H);
       return;
     }
+    if (H.mind) mindOf(H).holyRole = HolyRole.HighPriest;
     const names = M?.prefs.customNames;
     const newReligion = names?.religion || DEFAULT_RELIGION;
     B.deityName = names?.deity || DEFAULT_DEITY;
