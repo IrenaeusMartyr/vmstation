@@ -80,6 +80,11 @@ function tryFallback(p: string): boolean {
   return false;
 }
 
+/** Every type the server knows (json, defineType, patchType), for tools that need the whole tree (the map editor's dump) */
+export function allTypes(): IterableIterator<[string, TypeDef]> {
+  return types.entries();
+}
+
 export function typeExists(p: string) {
   return types.has(p) || tryFallback(p);
 }

@@ -10,3 +10,4 @@ logs/
 wiki/pages/Changelog.md
 .wiki-import-cache/
 __pycache__/
+tools/map-editor/code_types.json

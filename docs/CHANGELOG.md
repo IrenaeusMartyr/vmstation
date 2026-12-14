@@ -60,6 +60,8 @@ Welcome to /vm/station!
 - **rscadd** the admin panel: players, tickets, logs, bans, notes, round controls, events and fun buttons in one window. right click anything for admin options.
 - **rscadd** THE WEB ADMIN PANEL at /admin: admin without joining the round. tickets with ping, past rounds' logs, the live map as an admin ghost with a jump to every level, and every admin tool, docked beside the map. adminwho shows you "(in panel)".
 - **rscadd** the Admin Verb Panel: every admin verb by category, searchable, with favourites, your own categories and a target picker.
+- **rscadd** a full map editor for mappers (`build/mapedit.sh`): tabs, the game's own sprites, select/add/fill/erase/pick, cut, copy and paste between maps, undo, find and replace, resize, a var inspector and a minimap.
+- **bugfix** the broken cog grille exists again (the dead Ratvar ruin and the clockwork fabricator made a placeholder instead).
 - **rscadd** the original admin tools: player panels, view variables, SDQL2, the permissions panel, the ban panel, secrets, smites, Edit Appearance, YouTube playback.
 - **rscadd** CLUWNE BANS: a cluwne-banned player can't leave their body, every word they say (OOC and LOOC too) comes out as a honk, they get a clown's name, and their airhorn hands can't use anything except airlocks.
 - **rscadd** the round log records every bank account change and every shuttle call, recall and move.

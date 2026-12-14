@@ -67,5 +67,20 @@
    }
   },
   "parent": "/obj/structure/grille"
+ },
+ "/obj/structure/grille/ratvar/broken": {
+  "vars": {
+   "iconState": "brokenratvargrille",
+   "density": false,
+   "objIntegrity": 20,
+   "broken": true,
+   "rodsAmount": 1,
+   "rodsBroken": false,
+   "grilleType": {
+    "$type": "/obj/structure/grille/ratvar"
+   },
+   "brokenType": null
+  },
+  "parent": "/obj/structure/grille/ratvar"
  }
 }
