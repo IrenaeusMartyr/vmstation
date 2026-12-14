@@ -90,6 +90,7 @@ export class Account {
   forceAdjust(amount: number) {
     this.balance += amount;
     if (this.balance < 0) this.balance = 0;
+    if (amount) log(LogCategory.Economy, `${this.holder} (#${this.id}) ${amount > 0 ? "+" : ""}${amount}cr, now ${this.balance}cr`);
   }
   hasMoney(amount: number) {
     return this.balance >= amount;
@@ -195,6 +196,7 @@ export function adjustDepartment(dep: string, amount: number) {
   if (!(dep in departmentBudgets)) return false;
   if (amount < 0 && departmentBudgets[dep] < -amount) return false;
   departmentBudgets[dep] = Math.max(0, departmentBudgets[dep] + amount);
+  if (amount) log(LogCategory.Economy, `${DEPARTMENT_ACCOUNT_NAMES[dep as Department] ?? dep} ${amount > 0 ? "+" : ""}${amount}cr, now ${departmentBudgets[dep]}cr`);
   return true;
 }
 

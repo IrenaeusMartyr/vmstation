@@ -5,6 +5,7 @@ import type { Projectile } from "../game/combat/weapons";
 import type { Obj } from "./obj";
 import { LETPASSTHROW, type Movable } from "./movable";
 import type { Mob } from "./mob";
+import type { Item } from "./item";
 import type { Area } from "./area";
 import { world } from "./world";
 import { initial } from "./typetree";
@@ -514,6 +515,17 @@ export class Turf extends Atom {
   /** can_lay_cable() */
   canLayCable(): boolean {
     return this.canHaveCabling() && !this.intact;
+  }
+
+  /** turf/attackby(): a cable coil lays a cable on a turf that can take one and has none */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (super.attackBy(item, user, params) === true) return true;
+    if (this.canLayCable() && item.isType("/obj/item/stack/cable_coil")) {
+      if (this.contents.some((c) => c.isType("/obj/structure/cable"))) return false;
+      (item as Item & { placeTurf(T: Turf, user: Mob): unknown }).placeTurf(this, user);
+      return true;
+    }
+    return false;
   }
 
   /** is_transition_turf(): a tile that carries what drifts onto it to another z-level */

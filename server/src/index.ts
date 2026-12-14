@@ -16,6 +16,9 @@ import { Master } from "./controllers/master";
 import { startConsole } from "./console/console";
 import { installApiRoutes } from "./net/api";
 import { installWorldTopicRoute } from "./net/world_topic";
+import { installClientIp } from "./net/client_ip";
+import { game } from "./game/hooks";
+import { sessionIsAdmin } from "./admin/holder";
 
 const DEV_CLIENT = process.env.VMSTATION_DEV_CLIENT === "1";
 
@@ -28,13 +31,14 @@ async function main() {
 
   const app = express();
   app.disable("x-powered-by");
+  const server = http.createServer(app);
+  installClientIp(server, app);
   app.use(express.json({ limit: "256kb" }));
   app.use(cookieParser());
   installAuthRoutes(app);
   installApiRoutes(app);
   installWorldTopicRoute(app);
 
-  const server = http.createServer(app);
   const client = path.join(ROOT, "client");
   const dist = path.join(client, "dist");
   const wiki = path.join(ROOT, "wiki/dist");
@@ -58,7 +62,14 @@ async function main() {
   };
   app.get("/", (req, res) => res.redirect(sessionFrom(req) ? "/game" : "/signin"));
   app.get("/signin", page("signin.html"));
-  app.get("/game", (req, res, next) => (sessionFrom(req) ? page("game.html")(req, res, next) : res.redirect("/signin")));
+  // Signed out, or server banned, goes to the sign-in page (which shows the ban and its time left)
+  app.get("/game", async (req, res, next) => {
+    const s = sessionFrom(req);
+    if (!s) return res.redirect("/signin");
+    const ban = await game.banInfo(s.ckey, req.ip);
+    if (ban && ban.kind !== "cluwne" && !sessionIsAdmin(s)) return res.redirect("/signin");
+    return page("game.html")(req, res, next);
+  });
   if (fs.existsSync(wiki)) app.use("/wiki", express.static(wiki, { extensions: ["html"] }));
   if (vite) app.use(vite.middlewares);
   else app.use(express.static(dist, { index: false, maxAge: "1h" }));

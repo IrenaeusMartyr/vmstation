@@ -57,6 +57,7 @@ import type { Account } from "../economy";
 import { getAccount } from "../bank_accounts";
 import { Trait, SPECIES_TRAIT, EYES_COVERED } from "../../engine/traits";
 import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { honkify } from "../cluwne";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -3711,7 +3712,7 @@ export class Human extends Carbon {
   override say(message: string) {
     if (this.hasTrait(Trait.Cluwne)) {
       // Cluwnes can't talk. Only honk. Forever (or until the ban expires)
-      message = message.replace(/[^\s]+/g, () => pick(["HONK", "HOOOONK", "HONK!", "HOOOOOOONK!!"]));
+      message = honkify(message);
     }
     super.say(message);
   }

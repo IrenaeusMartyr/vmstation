@@ -29,6 +29,7 @@ export enum LogCategory {
   Admin = "ADMIN",
   AdminPrivate = "ADMINPRIVATE",
   Access = "ACCESS",
+  /** vmstation: every change to a bank account or a department's budget */
   Economy = "ECONOMY",
   Say = "SAY",
   Whisper = "WHISPER",
@@ -44,6 +45,8 @@ export enum LogCategory {
   Vote = "VOTE",
   Topic = "TOPIC",
   Mecha = "MECHA",
+  /** vmstation: shuttle calls, recalls, launches and moves */
+  Shuttle = "SHUTTLE",
   /** log_query_debug() */
   QueryDebug = "SQL",
 }

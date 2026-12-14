@@ -16,7 +16,7 @@ export const game = {
   async checkBan(ckey: string, ip: string, key: string = ckey, isAdmin = false): Promise<string | null> {
     return null;
   },
-  async banInfo(ckey: string): Promise<BanInfo | null> {
+  async banInfo(ckey: string, ip?: string): Promise<BanInfo | null> {
     return null;
   },
   /** Discord id -> ckey. Keeps ckeys stable if someone renames on discord */

@@ -85,6 +85,8 @@ class World {
   ghostizeHook: ((mob: Mob, canReenter: boolean) => Mob | null) | null = null;
   /** atoms that want process() called. Machines etc register here via subsystems */
   pendingInit: Atom[] = [];
+  /** Atoms spawned by map atoms while they initialised; they get lateInitialize() with the map's own */
+  private spawnedDuringMapload: Atom[] = [];
   loading = false;
   /** set while atoms placed by a map load initialise (Initialize(mapload) in the original) */
   mapload = false;
@@ -170,7 +172,11 @@ class World {
     this.register(thing);
     if (loc) (thing as unknown as Movable).setLoc(loc, false);
     if (this.loading) this.pendingInit.push(thing);
-    else thing.initialize();
+    else {
+      // Made by something initialising off the map (a window spawner's windows): it gets the second pass too
+      if (this.mapload) this.spawnedDuringMapload.push(thing);
+      thing.initialize();
+    }
     // For whatever wants to know about everything made from now on (RPG loot)
     if (this.events.listenerCount("atomSpawned")) this.events.emit("atomSpawned", thing);
     return thing;
@@ -315,8 +321,11 @@ class World {
       }
     }
     this.mapload = false;
-    // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes)
-    for (const a of pending) if (!a.destroyed) (a as any).lateInitialize?.();
+    // a second pass for things that need all their neighbours to exist (smoothing, cables, pipes), as SSicon_smooth
+    // smooths each level once everything on it exists
+    const spawned = this.spawnedDuringMapload;
+    this.spawnedDuringMapload = [];
+    for (const a of [...pending, ...spawned]) if (!a.destroyed) (a as any).lateInitialize?.();
   }
 
   /** Writes map rows into a level with the bottom-left corner at (x0, y0). Only fills empty cells, and

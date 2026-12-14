@@ -39,7 +39,7 @@ async function main() {
         h("div", null, h("b", null, "Reason: "), b.reason),
         h("div", null, h("b", null, "Banned by: "), b.admin),
         h("div", null, h("b", null, "Banned on: "), new Date(b.bannedAt).toLocaleString()),
-        h("div", null, h("b", null, "Expires: "), b.expires ? `${new Date(b.expires).toLocaleString()} (${timeLeft(b.expires)})` : "Never. This is permanent."),
+        h("div", null, h("b", null, "Expires: "), b.expires ? expiryCountdown(b.expires) : "Never. This is permanent."),
         b.kind === "cluwne" ? h("div", { class: "honk" }, "You can still play... as a cluwne. HONK.") : h("div", null, "You can appeal on the forums/discord."),
       ),
     );
@@ -76,13 +76,26 @@ async function main() {
   root.append(box);
 }
 
+/** What's left of a ban: days, hours, minutes and seconds */
 function timeLeft(t: number) {
   const ms = t - Date.now();
-  if (ms <= 0) return "any moment now";
-  const h = Math.floor(ms / 3600000);
-  if (h >= 48) return `${Math.ceil(h / 24)} days left`;
-  if (h >= 1) return `${h} hours left`;
-  return `${Math.ceil(ms / 60000)} minutes left`;
+  if (ms <= 0) return "expired. Reload the page to play";
+  const total = Math.floor(ms / 1000);
+  const d = Math.floor(total / 86400);
+  const hrs = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  return `${d ? `${d}d ` : ""}${d || hrs ? `${hrs}h ` : ""}${m}m ${sec}s left`;
+}
+
+/** The expiry date and a countdown that ticks every second until the ban runs out */
+function expiryCountdown(t: number) {
+  const left = h("span", null, timeLeft(t));
+  const timer = setInterval(() => {
+    left.textContent = timeLeft(t);
+    if (t <= Date.now()) clearInterval(timer);
+  }, 1000);
+  return h("span", null, `${new Date(t).toLocaleString()} (`, left, ")");
 }
 
 void main();

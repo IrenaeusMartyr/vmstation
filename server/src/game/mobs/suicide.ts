@@ -21,6 +21,7 @@ import { SimpleAnimal } from "./simple";
 import { AlienHumanoid } from "../antag/xeno";
 import { VirtualHuman } from "../vr";
 import type { MMI } from "../silicon/mmi";
+import { cluwneDenied } from "../cluwne";
 
 /** set_suicide(): a carbon's brain and a cyborg's MMI remember it too */
 export function setSuicide(M: Living, state: boolean) {
@@ -207,5 +208,6 @@ export async function suicide(M: Living) {
 }
 
 addVerb({ name: "suicide", label: "Suicide", category: "hidden", available: (p) => hasSuicideVerb(p.mob), run: (p) => {
+  if (cluwneDenied(p, "suicide")) return;
   if (hasSuicideVerb(p.mob)) void suicide(p.mob);
 } });

@@ -53,6 +53,12 @@ export class Eyes extends Organ {
   eyeColor = "";
   eyeIconState = "eyes";
   oldEyeColor = "fff";
+  /**
+   * Whether eye_color is the owner's own colour, taken on insertion, rather than the eyes' override. vmstation:
+   * eyes that took the owner's colour take it again when removed, so a colour the DNA set after insertion (a
+   * clone's, which the pod's maiming takes out and puts back) goes with them instead of the pre-DNA colour.
+   */
+  private ownersColor = false;
   flashProtect = 0;
   seeInvisible = SEE_INVISIBLE_LIVING;
   lightingAlpha: number | null = null;
@@ -66,7 +72,10 @@ export class Eyes extends Organ {
       if (this.eyeColor) {
         M.eyeColor = hexColor(this.eyeColor);
         M.updateIcon();
-      } else this.eyeColor = M.eyeColor;
+      } else {
+        this.eyeColor = M.eyeColor;
+        this.ownersColor = true;
+      }
       if (M.hasTrait(Trait.NightVision) && this.lightingAlpha === null) this.lightingAlpha = LIGHTING_PLANE_ALPHA_NV_TRAIT;
     }
     updateTint(M);
@@ -75,6 +84,7 @@ export class Eyes extends Organ {
 
   override onRemove(M: Carbon) {
     if (M instanceof Human && this.eyeColor) {
+      if (this.ownersColor) this.eyeColor = M.eyeColor;
       M.eyeColor = this.oldEyeColor;
       M.updateIcon();
     }

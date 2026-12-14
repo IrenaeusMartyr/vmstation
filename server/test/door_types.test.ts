@@ -42,10 +42,10 @@ test("unpowered, password and alarm-lock doors", async () => {
   assert.ok(!P.density && P.iconState === "open", "right password");
 
   const V = world.spawn<any>("/obj/machinery/door/password/voice", at(8, 5));
-  world.events.emit("hear", h, "open up, swordfish", "", "say");
+  world.events.emit("hear", h, "open up, swordfish", "", "say", 7, h);
   await wait(300);
   assert.ok(V.density, "it's case sensitive");
-  world.events.emit("hear", h, "Swordfish!", "", "say");
+  world.events.emit("hear", h, "Swordfish!", "", "say", 7, h);
   await wait(1200);
   assert.ok(!V.density, "heard it");
 

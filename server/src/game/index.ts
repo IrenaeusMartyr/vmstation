@@ -746,9 +746,9 @@ game.checkBan = async (ckey, ip, key = ckey, isAdmin = false) => {
   return panicBunkerRefuses({ key, ckey }, isAdmin);
 };
 
-game.banInfo = async (ckey) => {
-  const bans = await db.activeBans(ckey);
-  const b = bans.find((x) => x.kind === "server") ?? bans.find((x) => x.kind === "cluwne");
+game.banInfo = async (ckey, ip) => {
+  // The server ban that turns the connection away (on the ckey or the address), else a cluwne ban
+  const b = (await db.bansMatching(ckey, ip || null, null, "Server"))[0] ?? (await db.activeBans(ckey)).find((x) => x.kind === "cluwne");
   if (!b) return null;
   return { reason: b.reason, expires: b.expires, admin: b.aCkey, bannedAt: b.bantime, kind: b.kind === "cluwne" ? "cluwne" : "server" };
 };

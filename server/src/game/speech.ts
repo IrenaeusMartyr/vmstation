@@ -20,7 +20,10 @@ import { Observer, deadWith, followLink } from "./mobs/observer";
 import { pick, prob, rand } from "./util";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { runEmote } from "./emotes";
-import { cluwneBanned, cluwneDenied } from "./cluwne";
+import { cluwneBanned, cluwneDenied, honkify } from "./cluwne";
+
+/** What a cluwne-banned player can still say, in honks */
+const CLUWNE_MODES: readonly string[] = ["", "say", "whisper", "me", "ooc", "looc"];
 import { ChatType } from "@vmstation/shared";
 import { prompts } from "./input";
 import { emojiParse } from "./emoji";
@@ -32,6 +35,7 @@ import type { InternalRadio } from "./items/implants";
 import { getRadioName, getRadioSpan, RADIO_CHANNELS } from "./communications";
 import { Movable } from "../engine/movable";
 import { ITALICS, NOPASS, REDUCE_RANGE, type Item } from "../engine/item";
+import { BRAIN_DAMAGE_MILD } from "./medical/traumas";
 
 /** The role ban that keeps someone out of OOC */
 const ROLE_OOC = "OOC";
@@ -142,11 +146,13 @@ export function handleSay(p: Player, raw: string, mode: string) {
   if (!text) return;
   const mob = p.mob;
   // Cluwne banned: in-world speech only (game/cluwne.ts)
+  // Cluwne banned: talking, whispering, emotes, OOC and LOOC all come out as honks; nothing else gets through
   if (cluwneBanned(p)) {
-    if (!["say", "whisper", "me", ""].includes(mode) || !mob || mob.isType("/mob/dead") || mob.stat === Stat.Dead) return void cluwneDenied(p, mode && !["say", ""].includes(mode) ? mode : "deadchat");
+    if (!CLUWNE_MODES.includes(mode) || !mob) return void cluwneDenied(p, mode || "that");
     // radio and channel prefixes just come out of your mouth
     text = text.replace(/^(;|[:.#]\S\s*)/, "").trim();
     if (!text) return;
+    text = honkify(text);
   }
   // say, whisper, me, deadchat, OOC and the adminhelp check it; the admin channels and LOOC don't
   if (sayState.disabled && !["asay", "msay", "dsay", "looc"].includes(mode)) return void p.toChat(SAY_DISABLED_MESSAGE);
@@ -650,6 +656,11 @@ export function canSpeakVocal(mob: Living): boolean {
   return true;
 }
 
+/** Past the first brain damage threshold (where the lightheadedness starts), or stupid from a trauma */
+function brainDamaged(mob: Living): boolean {
+  return mob.hasTrait(Trait.Dumb) || mob.getOrganLoss("brain") >= BRAIN_DAMAGE_MILD;
+}
+
 /**
  * living/say(): prefixes pick a mode (radio, whisper, hivemind), the speaker's state limits what they can say, the
  * message is treated for their impediments and dressed in spans, the radio takes its share, and the rest is heard
@@ -658,8 +669,9 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   const p = mob.client;
   const spans = [...(opts.spans ?? [])];
   let language = opts.language ?? null;
-  // The filter doesn't act on the sanitized message, but the raw message
-  const icBlocked = !!p && !opts.forced && !!icFilter.regex?.test(message);
+  // The filter doesn't act on the sanitized message, but the raw message. vmstation: the brain damaged and the
+  // stupid say what they like
+  const icBlocked = !!p && !opts.forced && !brainDamaged(mob) && !!icFilter.regex?.test(message);
   message = message.trim().slice(0, MAX_MESSAGE_LEN);
   if (!message) return;
   if (icBlocked) {

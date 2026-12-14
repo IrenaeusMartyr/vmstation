@@ -9,7 +9,7 @@ import { RcdMode, type RcdVals } from "../rcd_defines";
 import { populate } from "./populate";
 import type { Overlay } from "@vmstation/shared";
 import { dirTo, turnDir } from "@vmstation/shared";
-import { Obj, EMAGGED } from "../../engine/obj";
+import { Obj, INDESTRUCTIBLE } from "../../engine/obj";
 import { Movable, type ThrownThing, PASSTABLE, PASSGLASS, PASSGRILLE } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -21,7 +21,6 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Living, MobSize } from "../mobs/living";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
-import { doSparks } from "../effects/effects";
 import { prob, rand } from "../util";
 import { airUpdate } from "../atmos/air";
 import { log, LogCategory } from "../../log";
@@ -149,6 +148,12 @@ export class Lattice extends Structure {
     user.toChat("<span class='notice'>Slicing lattice joints...</span>");
     this.deconstruct();
     return true;
+  }
+  /** lattice/attackby(): anything but wirecutters goes to the turf (plating, catwalks, cables on a catwalk) */
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (this.resistanceFlags & INDESTRUCTIBLE) return true;
+    const T = this.getTurf();
+    return !!T && T.attackBy(item, user, params);
   }
 }
 
@@ -935,6 +940,11 @@ export class Closet extends Structure {
 
   override attackHand(user: Mob) {
     if (!user.adjacent(this)) return false;
+    // vmstation: a hand on a locked locker unlocks it for someone whose ID has the access (alt-click locks it again)
+    if (!this.opened && this.secure && this.locked && !this.broken && this.allowed(user)) {
+      this.toggleLock(user);
+      return true;
+    }
     if (!this.toggle(user)) {
       if (this.locked) user.toChat(`<span class='warning'>It's locked!</span>`);
       else if (this.welded) user.toChat(`<span class='warning'>It's welded shut!</span>`);
@@ -1012,15 +1022,13 @@ export class Closet extends Structure {
     return true;
   }
 
-  /** EMAGGING LOCKERS. this was on the issue list. It breaks the lock open for good */
+  /** closet/emag_act(): a secure closet's lock is scrambled and breaks open for good */
   override emagAct(user: Mob | null) {
     if (!this.secure || this.broken) return false;
+    user?.visibleMessage(`<span class='warning'>Sparks fly from ${escapeHtml(this.name)}!</span>`, `<span class='warning'>You scramble ${escapeHtml(this.name)}'s lock, breaking it open!</span>`, "<span class='italics'>You hear a faint electrical spark.</span>");
+    this.playSound("sparks", 50, true);
     this.broken = true;
     this.locked = false;
-    this.objFlags |= EMAGGED;
-    doSparks(3, true, this);
-    this.playSound("sound/effects/sparks4.ogg", 50, true);
-    if (user) user.visibleMessage(`<span class='warning'>Sparks fly from ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You short out the lock of ${escapeHtml(this.name)}.</span>`, undefined, user);
     this.updateIcon();
     return true;
   }

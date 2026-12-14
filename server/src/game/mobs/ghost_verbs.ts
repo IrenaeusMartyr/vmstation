@@ -22,6 +22,7 @@ import { MobSpawn, mobSpawners } from "../mob_spawn";
 import { healthScan, HealthScanMode } from "../medical/medical";
 import { gasScan } from "../atmos/machines";
 import { log, LogCategory } from "../../log";
+import { cluwneDenied } from "../cluwne";
 
 const e = escapeHtml;
 const ghostOf = (p: Player) => (p.mob instanceof Observer ? p.mob : null);
@@ -104,6 +105,8 @@ Observer.attackGhostFallback = (g, target) => {
 // ---- the verbs ----
 addVerb({ name: "ghost", label: "Ghost", category: "OOC", available: (p) => p.mob instanceof Living, run: (p, a) => {
   const m = p.mob as Living;
+  // Cluwne banned: no leaving the body (game/cluwne.ts)
+  if (cluwneDenied(p, "ghosting")) return;
   // virtual_reality/ghost(): back to the real body instead
   if (m instanceof VirtualHuman) return m.revertToReality(false);
   if (m.stat !== Stat.Dead) m.succumb();

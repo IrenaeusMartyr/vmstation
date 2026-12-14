@@ -16,7 +16,6 @@ import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
-import { Trait } from "../../engine/traits";
 import { doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
@@ -864,15 +863,7 @@ export class Airlock extends Door implements UIHost {
 
   override attackHand(user: Mob): boolean {
     if (!(user instanceof Silicon || isAdminGhost(user)) && this.isElectrified() && this.shock(user, 100)) return true;
-    if (user instanceof Human && prob(40) && this.density && user.hasTrait(Trait.Dumb) && this.adjacent(user)) {
-      this.playSound("sound/effects/bang.ogg", 25, true);
-      if (!user.slots.head?.isType("/obj/item/clothing/head/helmet")) {
-        user.visibleMessage(`<span class='danger'>${e(user.name)} headbutts the airlock.</span>`, "<span class='userdanger'>You headbutt the airlock!</span>");
-        user.paralyze(100);
-        user.applyDamage(10, "brute", "head");
-      } else this.visibleMessage(`<span class='danger'>${e(user.name)} headbutts the airlock. Good thing ${user.gender === "female" ? "she's" : user.gender === "male" ? "he's" : "they're"} wearing a helmet.</span>`);
-      return true;
-    }
+    // vmstation: the brain damaged no longer headbutt airlocks (the original did, 40% of the time)
     return super.attackHand(user);
   }
 

@@ -544,6 +544,7 @@ export class Shuttle {
     if (this.portType === "/obj/docking_port/mobile/assault_pod" && isStationLevel(this.z)) return false;
     if (!this.checkDock(dockId)) return false;
     if (this.mode === ShuttleMode.Igniting && this.destination === dockId) return false;
+    log(LogCategory.Shuttle, `${user ? `${user.ckey ?? "npc"}/${user.name}` : "automatic"} sent ${this.name} (${this.id}) to ${docks.get(dockId)?.name ?? dockId}`);
     switch (this.mode) {
       case ShuttleMode.Call:
         if (dockId === this.destination) {
@@ -574,6 +575,7 @@ export class Shuttle {
   /** cancel(): back to where it was */
   cancel(): void {
     if (this.mode !== ShuttleMode.Call) return;
+    log(LogCategory.Shuttle, `${this.name} (${this.id}) was recalled`);
     this.removeRipples();
     this.invertTimer();
     this.mode = ShuttleMode.Recall;
@@ -803,7 +805,7 @@ export class Shuttle {
       this.hiddenTurfs = newHiddenTurfs.map(turfKey);
     }
     for (const m of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
-    log(LogCategory.Game, `shuttle ${this.id} moved to ${dockId ?? `${x},${y},${z}`}`);
+    log(LogCategory.Shuttle, `${this.name} (${this.id}) moved to ${dockId ? docks.get(dockId)?.name ?? dockId : "transit"} at ${x},${y},${z}`);
   }
 
   // ---- ripples ----

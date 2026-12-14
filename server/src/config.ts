@@ -12,6 +12,8 @@ export type AdminRank = "mentor" | "moderator" | "admin" | "developer" | "supera
 export interface AppSettings {
   server: {
     name: string; port: number; publicUrl: string; tabTitle: string; maxPlayers: number;
+    /** TRUST_PROXY: "" (the socket's address), "cloudflare" (CF-Connecting-IP) or "proxy" (X-Real-IP / X-Forwarded-For) */
+    trustProxy: string;
     tickRate: number;
     /** FORCE_MAP: always load this station (a key of the map table in game/index.ts); empty loads data/next_map.json */
     map: string;
@@ -254,6 +256,7 @@ export function loadSettings(): AppSettings {
       // A port given on its own (VMSTATION_PORT=3190 for a second copy) moves the public url along with it
       publicUrl: env("PUBLIC_URL", `http://localhost:${port}`).replace(/:\d+(?=\/?$)/, `:${port}`),
       tabTitle: env("TAB_TITLE", "/vm/station 13"),
+      trustProxy: env("TRUST_PROXY").trim().toLowerCase(),
       maxPlayers: num("MAX_PLAYERS", 80),
       tickRate: num("TICK_RATE", 20),
       map: env("MAP"),

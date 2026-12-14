@@ -408,6 +408,7 @@ class ShuttleSubsystem extends Subsystem {
     const emergencyReason = `\nNature of emergency:\n\n${unescape(callReason)}`;
     this.request(signalOrigin, emergencyReason, level >= 2);
     log(LogCategory.Game, `${user.ckey}/${user.realName} has called the shuttle.`);
+    log(LogCategory.Shuttle, `${user.ckey}/${user.realName} has called the emergency shuttle: ${callReason}`);
     deadchatBroadcast(` has called the shuttle at <span class='name'>${escapeHtml(signalOrigin?.name ?? "")}</span>.`, `<span class='name'>${escapeHtml(user.realName)}</span>`, { follow: user });
     if (callReason) {
       SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_reason", 1, callReason);
@@ -439,6 +440,7 @@ class ShuttleSubsystem extends Subsystem {
     const area = user.getTurf()?.area ?? null;
     this.cancel(area);
     log(LogCategory.Game, `${user.ckey}/${user.realName} has recalled the shuttle.`);
+    log(LogCategory.Shuttle, `${user.ckey}/${user.realName} has recalled the emergency shuttle`);
     messageAdmins(`${user.ckey}/${user.realName} has recalled the shuttle.`);
     deadchatBroadcast(` has recalled the shuttle from <span class='name'>${escapeHtml(area?.name ?? "")}</span>.`, `<span class='name'>${escapeHtml(user.realName)}</span>`, { follow: user });
     return true;

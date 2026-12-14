@@ -409,7 +409,7 @@ export class IdCard extends Card {
 
 /** text2access() */
 function text2access(accessText: string): number[] {
-  return accessText.split(";").map(Number).filter((n) => n);
+  return accessText.split(";").map((p) => parseFloat(p)).filter((n) => n);
 }
 /** get_all_job_icons(): every job with a HUD icon */
 const ALL_JOB_ICONS: readonly string[] = [...ALL_JOBS, "Prisoner"];

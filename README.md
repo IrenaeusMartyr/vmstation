@@ -42,6 +42,21 @@ server exits with code 77 and `run.sh` boots it straight back up for the next ro
 `build/dev.sh` runs everything on http://localhost:3100 using the testing config: client changes hot reload, server changes restart the server
 (dev login enabled, 60 second lobby; set VMSTATION_LOBBY_SECONDS to change it).
 
+## Running it as a service (Linux)
+
+```bash
+sudo build/install-service.sh   # installs to /opt/vmstation and starts the vmstation systemd service
+sudo vmstation                  # the server console: recent logs, then live, and every console command
+sudo vmstation who              # one console command
+sudo vmstation logs             # follow the service's output
+sudo vmstation restart          # also start, stop, service-status
+```
+
+The installer copies `.env` (and `.env.local`) to `/opt/vmstation`; edit them there and restart. Run it again from
+an updated checkout to update; logs and runtime data are kept. Join the `vmstation` group to use the console
+without sudo. Behind Cloudflare or another reverse proxy, set `VMSTATION_PUBLIC_URL` to the https address and
+`VMSTATION_TRUST_PROXY` (`cloudflare` or `proxy`) so players' addresses come from the proxy's header.
+
 ## Settings
 
 Settings are Node-style `.env` files at the repository root, loaded in this order (later wins):

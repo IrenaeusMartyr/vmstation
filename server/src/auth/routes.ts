@@ -119,7 +119,7 @@ export function installAuthRoutes(app: Express) {
       res.json({ signedIn: false, devLogin: settings.auth.devLogin, discord: !!settings.auth.discord.clientId });
       return;
     }
-    const ban = await game.banInfo(s.ckey);
+    const ban = await game.banInfo(s.ckey, req.ip);
     res.json({ signedIn: true, ...s, rank: rankFor(s, settings.admins.users), ban });
   });
 }

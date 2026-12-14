@@ -94,6 +94,14 @@ const SINGULARITY_PULL_IGNORED = [
   "/obj/structure/necropolis_gate", "/obj/structure/opacity_blocker", "/obj/structure/stone_tile",
 ];
 
+/**
+ * text2access(): splittext on ";" and text2num each piece. text2num reads the leading number, so a mapper's
+ * "200,201" gives 200 as in DM.
+ */
+function text2access(text: string): number[] {
+  return String(text).split(";").map((p) => parseFloat(p)).filter((n) => n > 0);
+}
+
 export class Obj extends Movable {
   /** ADD_TRAIT()/REMOVE_TRAIT() on an object: each trait with the sources that gave it */
   private objTraits: Map<Trait, Set<string>> | null = null;
@@ -217,12 +225,8 @@ export class Obj extends Movable {
     if (this.customMaterials && Object.keys(this.customMaterials).length) Obj.initCustomMaterials?.(this);
     if (this.objIntegrity < 0) this.objIntegrity = this.maxIntegrity;
     // The map gives us req_access_txt = "1;2;3", turn it into real numbers
-    if (!this.reqAccess && this.reqAccessTxt && this.reqAccessTxt !== "0") {
-      this.reqAccess = String(this.reqAccessTxt).split(";").map(Number).filter((n) => n > 0);
-    }
-    if (!this.reqOneAccess && this.reqOneAccessTxt && this.reqOneAccessTxt !== "0") {
-      this.reqOneAccess = String(this.reqOneAccessTxt).split(";").map(Number).filter((n) => n > 0);
-    }
+    if (!this.reqAccess && this.reqAccessTxt && this.reqAccessTxt !== "0") this.reqAccess = text2access(this.reqAccessTxt);
+    if (!this.reqOneAccess && this.reqOneAccessTxt && this.reqOneAccessTxt !== "0") this.reqOneAccess = text2access(this.reqOneAccessTxt);
   }
 
   /** Objects that talk (machines, defibs, vending machines) */

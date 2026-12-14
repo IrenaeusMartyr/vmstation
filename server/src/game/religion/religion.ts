@@ -112,11 +112,10 @@ export class Bible extends HollowBook {
       }
     }
     if (this.iconState === "insuls" && user instanceof Human) {
-      const insuls = world.spawn<Item>("/obj/item/clothing/gloves/color/fyellow", user);
+      // vmstation: the faithful of Insulationism get the true insuls (the original's were a 0.99999 siemens copy)
+      const insuls = world.spawn<Item>("/obj/item/clothing/gloves/color/yellow", user);
       insuls.name = "insuls";
-      insuls.desc = "A mere copy of the true insuls.";
-      insuls.siemensCoefficient = 0.99999;
-      user.equipToSlot(insuls, "gloves");
+      if (!user.equipToSlot(insuls, "gloves")) user.putInHands(insuls);
     }
     religion.bibleIconState = this.iconState;
     religion.bibleItemState = this.itemState;

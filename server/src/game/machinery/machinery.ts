@@ -345,11 +345,11 @@ export class Machinery extends Obj {
   }
 
   /** A machine with a window does this on click */
+  /** _try_interact(): the machine's window, if this user can use it (an airlock's is the AI's alone) */
   override attackHand(user: Mob): boolean {
     if ((this as unknown as UIHost).uiKind) {
       if (!this.isOperational() && !(this as any).uiWorksUnpowered) return false;
-      openUI(user, this as unknown as Machinery & UIHost);
-      return true;
+      return openUI(user, this as unknown as Machinery & UIHost);
     }
     return false;
   }

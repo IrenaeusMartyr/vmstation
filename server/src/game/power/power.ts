@@ -840,16 +840,6 @@ export class CableCoil extends Stack {
     }
     return C;
   }
-
-  /** turf/attackby(): a coil on a turf that can take cable lays it there */
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity) return;
-    if (!target.isTurf()) return;
-    const T = target as Turf;
-    if (!T.canLayCable()) return;
-    if (T.contents.some((c) => c instanceof Cable)) return;
-    this.placeTurf(T, user);
-  }
 }
 
 function checkZoneOf(z: string): string {

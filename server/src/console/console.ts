@@ -1,8 +1,10 @@
 // The server console. type `help`. works like a minecraft server console: you get logs scrolling
 // by and you can type admin commands at the bottom. ctrl+c (or `stop`) shuts down
 import readline from "node:readline";
+import net from "node:net";
+import fs from "node:fs";
 import { world } from "../engine/world";
-import { info, onLog } from "../log";
+import { info, warn, log, LogCategory, onLog, recent } from "../log";
 import { Master } from "../controllers/master";
 import { reloadSettings, settings, RANKS, type AdminRank } from "../config";
 import { playersByCkey } from "../net/room";
@@ -134,8 +136,65 @@ addConsoleCommand({
   },
 });
 
+/** Sent after each command's output on the console socket, so the `vmstation` command knows the reply is done */
+const REPLY_END = "\u0000";
+/** A socket client's first line: replies only, no log lines (`vmstation <command>`) */
+const QUIET = "\u0001quiet";
+/** A socket client's first line: the backlog and live log lines (`vmstation`) */
+const ATTACH = "\u0001attach";
+/** Log lines a newly attached console is shown */
+const BACKLOG = 100;
+
+/**
+ * VMSTATION_CONSOLE_SOCKET: the console on a unix socket, for the systemd service (which has no terminal). The
+ * `vmstation` command (build/vmstation.mjs) attaches to it. Only the server's user and group can open it.
+ */
+function startConsoleSocket(socketPath: string) {
+  try {
+    fs.unlinkSync(socketPath);
+  } catch {
+    // no stale socket
+  }
+  const watching = new Set<net.Socket>();
+  onLog((line) => {
+    for (const c of watching) c.write(`${line}\n`);
+  });
+  const server = net.createServer((sock) => {
+    sock.setEncoding("utf8");
+    let first = true;
+    const rl = readline.createInterface({ input: sock });
+    const attach = () => {
+      watching.add(sock);
+      for (const r of recent.slice(-BACKLOG)) sock.write(`[${new Date(r.time).toISOString().slice(11, 19)}] ${r.category}: ${r.msg}\n`);
+      sock.write(`connected to ${settings.server.name}. type help for the commands, exit to leave\n${REPLY_END}`);
+    };
+    rl.on("line", async (line) => {
+      if (first) {
+        first = false;
+        if (line === QUIET) return;
+        attach();
+        if (line === ATTACH) return;
+      }
+      if (!line.trim()) return void sock.write(REPLY_END);
+      log(LogCategory.Admin, `console: ${line}`);
+      const out = await runConsoleLine(line);
+      if (!sock.destroyed) sock.write(`${out ? `${out}\n` : ""}${REPLY_END}`);
+    });
+    const drop = () => watching.delete(sock);
+    sock.on("close", drop);
+    sock.on("error", drop);
+  });
+  server.on("error", (e) => warn(`console socket ${socketPath}: ${e.message}`));
+  server.listen(socketPath, () => {
+    fs.chmodSync(socketPath, 0o660);
+    info(`console listening on ${socketPath} (vmstation)`);
+  });
+}
+
 export function startConsole() {
-  if (!process.stdin.isTTY && !process.env.VMSTATION_CONSOLE) {
+  const socketPath = process.env.VMSTATION_CONSOLE_SOCKET;
+  if (socketPath) startConsoleSocket(socketPath);
+  if (!process.stdin.isTTY && (!process.env.VMSTATION_CONSOLE || socketPath)) {
     info("no tty, console commands disabled (set VMSTATION_CONSOLE=1 to force)");
     return;
   }
