@@ -195,11 +195,10 @@ export class Monkey extends Carbon {
   dist(a: Atom) {
     return a.z === this.z ? Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) : Infinity;
   }
+  /** walk2derpless(): walk_to(src, target, 0, 5), a step every half second until the next Life() decides again */
   stepToward(a: Atom) {
     if (this.adjacent(a)) return;
-    this.glideMs = 150;
-    const d = dirTo(this.x, this.y, a.x, a.y);
-    if (!this.step(d)) this.step(pick(CARDINALS));
+    this.walkTo(a, 0, 5);
   }
   shouldTarget(l: Living) {
     if (l === this || l.stat === Stat.Dead) return false;
@@ -222,6 +221,7 @@ export class Monkey extends Carbon {
   }
   backToIdle() {
     if (this.pulling) this.stopPulling();
+    this.walkTo(null);
     this.mode = Mode.Idle;
     this.target = null;
     this.frustration = 0;
@@ -384,16 +384,17 @@ export class Monkey extends Carbon {
       case Mode.Flee: {
         const threats = world.mobsInView(this, FLEE_VISION).filter((m): m is Living => m instanceof Living && this.grudges.has(m));
         if (!threats.length) return this.backToIdle(), true;
-        const t = threats[0];
-        this.glideMs = 150;
-        this.step(dirTo(t.x, t.y, this.x, this.y)) || this.step(pick(CARDINALS));
+        // walk_away(src, target, MONKEY_ENEMY_VISION, 5)
+        this.walkAway(threats[0], ENEMY_VISION, 5);
         return true;
       }
     }
     return false;
   }
+  /** Life()'s AI, once a Life() tick (every 2 seconds) as in the original; walking carries on between ticks */
   aiTick() {
-    if (this.client || this.stat !== Stat.Conscious || this.incapacitated() || this.destroyed) return;
+    if (this.client || this.destroyed) return;
+    if (this.stat !== Stat.Conscious || this.incapacitated()) return void this.walkTo(null);
     // Pulled around? Occasionally take offence
     if (this.pulledBy instanceof Living && prob(5)) this.retaliate(this.pulledBy);
     if (this.handleCombat()) return;
@@ -466,7 +467,8 @@ export class Monkey extends Carbon {
 
 class MonkeySubsystem extends Subsystem {
   override name = "monkeys";
-  override wait = 5;
+  /** SSmobs' wait: the AI runs in Life() */
+  override wait = 20;
   override priority = 33;
   override fire() {
     for (const m of world.mobs) if (m instanceof Monkey) m.aiTick();

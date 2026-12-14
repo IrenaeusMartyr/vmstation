@@ -525,11 +525,11 @@ export class Item extends Obj {
     return [{ icon: "icons/obj/clothing/belt_overlays", state: this.iconState }];
   }
 
-  /** What to draw on the mob when worn in a slot. game/mobs sets the default icon per slot */
-  wornOverlay(defaultIcon: string, layer: number): Overlay {
+  /** build_worn_icon(): the worn sprite, in the state the slot asks for (most slots draw the icon_state) */
+  wornOverlay(defaultIcon: string, layer: number, state: string = this.iconState): Overlay {
     return {
       icon: dmiPath(this.mobOverlayIcon ?? defaultIcon),
-      state: this.wornIconState ?? this.itemState ?? this.iconState,
+      state: this.wornIconState ?? state,
       layer,
       color: this.color ?? undefined,
     };

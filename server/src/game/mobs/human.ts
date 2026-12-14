@@ -99,6 +99,12 @@ const WORN_LAYER: Partial<Record<SlotName, MobLayer>> = {
   glasses: MobLayer.Glasses, belt: MobLayer.Belt, s_store: MobLayer.SuitStore, back: MobLayer.Back, neck: MobLayer.Neck, wear_mask: MobLayer.Facemask,
   head: MobLayer.Head, handcuffed: MobLayer.Handcuff, legcuffed: MobLayer.Legcuff,
 };
+/** The worn sprite's state, as each update_inv_*() picks it: gloves, the belt and suit storage draw the item_state
+ *  (or the icon_state without one), every other slot the icon_state */
+function wornStateOf(item: Item, slot: SlotName): string {
+  if (slot === "gloves" || slot === "belt" || slot === "s_store") return item.itemState || item.iconState;
+  return item.iconState;
+}
 /** GLOB.limb_icon_cache: the limbs drawn for each render key */
 const LIMB_ICON_CACHE = new Map<string, Overlay[]>();
 /** The slot each flags_inv bit hides, for check_obscured_slots() */
@@ -2559,7 +2565,7 @@ export class Human extends Carbon {
       const wornLayer = item.alternateWornLayer ? overlayLayer(item.alternateWornLayer) : layer;
       // worn_overlays(): extra layers an item draws on top of itself (damage, blood, the cult's shield aura)
       for (const extra of (item as Item & { wornOverlays?(layer: number): Overlay[] }).wornOverlays?.(wornLayer) ?? []) o.push(extra);
-      const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), wornLayer);
+      const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), wornLayer, wornStateOf(item, slot));
       if (slot === "w_uniform") {
         // item_color (or the icon state), with _d when it's worn rolled down
         const base = (item as any).wornIconState ?? (item as any).itemColor ?? worn.state;
