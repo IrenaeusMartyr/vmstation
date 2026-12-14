@@ -20,3 +20,5 @@
 .notice { color: var(--warn); font-size: 12px; }
 .guild { margin: 10px 0; font-size: 13px; }
 .guild .btn.guild-invite { display: inline-block; margin-top: 6px; background: #3ba55d; color: white; border: 0; }
+.signin-schedule { background: #141a2c; border: 1px solid #333a55; border-radius: 4px; padding: 10px 12px; margin: 10px 0; }
+.btn.play.closed { display: inline-block; background: #444; color: #aaa; cursor: default; }

@@ -57,6 +57,12 @@ The whole game (the site, the sign-in, the wiki and the game's WebSocket) is one
 
 You don't need SRV, MX or TXT records: browsers connect straight to the address. A Discord server invite, the wiki and the rest are links, not DNS.
 
+## Opening hours
+The server can keep opening hours. An admin with server rights opens **Server Schedule** in the Server tab, ticks *Use the schedule*, and adds the opening times: a day, when it opens and when it closes, in their own time zone (the browser's). A closing time at or before the opening time is the next day, so Friday 22:00 to 02:00 runs past midnight. Untick it and the server is open around the clock again. The schedule is kept in `server/data/runtime/ServerSchedule.json` and survives restarts.
+* **When closed**, only admins can connect, and no round starts. The sign-in page shows the next opening times, in each player's own time zone, with a countdown; the Play button comes back when it opens. Admins can still start a round by hand.
+* **At closing time**, a round still going gets the emergency shuttle, and it can't be recalled. If the shuttle can't come, the station's self-destruct is armed for 15 minutes and can't be disarmed. Players already in the round can still reconnect until it ends.
+* **Notices**: players are told when the server closes as they join the lobby, that a round is the last when closing is under two hours away, and again 60, 30, 15, 5 and 1 minutes before.
+
 ## Players and bans
 A player's **userkey** (what logs, notes and admin tools call them) comes from their Discord username the first time they sign in, and stays with their Discord account. Bans and kicks follow the **Discord account**: a new username doesn't get around a ban, and a kick drops every window they have open. A banned player who signs in sees the ban's reason, who placed it and the time left, counting down. See [[Bans]].
 

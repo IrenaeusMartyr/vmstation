@@ -2,13 +2,17 @@
 // Shows your ban if you're banned, links to the wiki and source code
 import "./styles/base.css";
 import "./styles/signin.css";
+import type { ServerScheduleInfo } from "@vmstation/shared";
 import { h, clear } from "./ui/dom";
+import { scheduleBox } from "./ui/schedule";
 
 interface Me {
   signedIn: boolean;
   name?: string;
   userkey?: string;
   avatar?: string | null;
+  /** The admin rank, which lets them in while the server is closed */
+  rank?: string | null;
   devLogin?: boolean;
   discord?: boolean;
   ban?: { reason: string; expires: number; admin: string; bannedAt: number; kind: string } | null;
@@ -31,6 +35,10 @@ async function main() {
     h("div", { class: "players" }, `${cfg.players} / ${cfg.maxPlayers} players online`),
     error ? h("div", { class: "error" }, error) : null,
   );
+  // The server schedule: when it's open, with a countdown to closing or the next opening
+  const schedule = cfg.schedule as ServerScheduleInfo | undefined;
+  const closed = !!schedule && !schedule.open;
+  if (schedule?.enabled) box.append(h("div", { class: "signin-schedule" }, scheduleBox(schedule, () => location.reload())));
   // Only the members of the server's Discord can play: say so, with its invite link
   if (cfg.guildOnly && !(me.signedIn && me.ban)) {
     box.append(h("div", { class: "guild" },
@@ -54,7 +62,7 @@ async function main() {
   } else if (me.signedIn) {
     box.append(
       h("div", { class: "who" }, me.avatar ? h("img", { src: me.avatar, class: "avatar" }) : null, `Signed in as ${me.name} (${me.userkey})`),
-      h("a", { class: "btn play", href: "/game" }, "Play"),
+      closed && !me.rank ? h("span", { class: "btn play closed" }, "Closed") : h("a", { class: "btn play", href: "/game" }, closed ? "Play (admins only)" : "Play"),
       h("button", { class: "btn small", onclick: async () => { await fetch("/auth/logout", { method: "POST" }); location.reload(); } }, "Sign out"),
     );
   } else {

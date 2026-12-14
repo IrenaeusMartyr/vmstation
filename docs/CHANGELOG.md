@@ -63,6 +63,8 @@ Welcome to /vm/station!
 - **rscadd** a full map editor for mappers (`build/mapedit.sh`): tabs, the game's own sprites, select/add/fill/erase/pick, cut, copy and paste between maps, undo, find and replace, resize, a var inspector and a minimap.
 - **bugfix** mesons show the walls and floors behind walls again, not everything on them. thermals show the mobs and nothing else.
 - **bugfix** what you see follows BYOND's view: room corners through doorways, and the xenobiology console reaches every tile of the slime pens. clicks go by what's on your screen.
+- **rscadd** a server schedule: admins with server rights set the hours the server is open, in their own time zone (Server tab, Server Schedule). outside them only admins get in and no round starts; the sign-in page and the lobby show the opening times and count down to the next. a round still going at closing time gets the emergency shuttle, which can't be recalled, or if it can't come, the self-destruct for 15 minutes. everyone hears when it closes, when a round is the last, and when it opens again, in their own time zone.
+- **rscadd** hosts can limit the server to the members of their Discord server, or to one of its roles, with the invite link on the sign-in page. `tools/setup_env.py` writes your `.env.local` from a questionnaire.
 - **tweak** hotkeys are on by default: the game has the keyboard when you join, and Tab moves to the chat bar. turn them off in character setup.
 - **tweak** the camera follows a gliding ghost again without being held to it.
 - **bugfix** the screen no longer gets stuck black (or red) after a beating, even after you ghost.

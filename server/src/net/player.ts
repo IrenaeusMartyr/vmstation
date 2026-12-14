@@ -357,6 +357,8 @@ export class Player {
   /** click_intercept: takes the mob's clicks before anything else (the camera consoles, buildmode) */
   clickIntercept: ClickIntercept | null = null;
   prefs: Preferences;
+  /** The IANA time zone of the player's browser, for the server schedule's times */
+  timezone = "UTC";
   connectedAt = Date.now();
   /** keys_held: the keys down now (by their BYOND names), each with the world.time it went down */
   keysHeld = new Map<string, number>();

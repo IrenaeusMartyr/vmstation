@@ -26,6 +26,7 @@ import "./kinds_greed";
 import "./kinds_toys";
 import "./kinds_ntos";
 import "./kinds_mining";
+import "./kinds_schedule";
 import { askText, openLink } from "./dialogs";
 
 let hello: HelloPacket | null = null;

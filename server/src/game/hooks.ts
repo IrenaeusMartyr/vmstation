@@ -24,6 +24,14 @@ export const game = {
     return wanted;
   },
   async loadPlayer(p: Player): Promise<void> {},
+  /** The server schedule: whether it's open, and when it next closes or opens */
+  scheduleInfo(): import("@vmstation/shared").ServerScheduleInfo {
+    return { enabled: false, open: true };
+  },
+  /** A time zone the server knows, from a browser */
+  validTimezone(tz: unknown): tz is string {
+    return false;
+  },
   playerConnected(p: Player): void {},
   playerDisconnected(p: Player): void {},
   /** client.images: what this viewer alone sees of an atom (hallucinations). Returns the appearance to send */

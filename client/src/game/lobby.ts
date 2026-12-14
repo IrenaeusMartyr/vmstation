@@ -2,6 +2,7 @@
 import type { LobbyPacket } from "@vmstation/shared";
 import { C2S } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
+import { scheduleBox } from "../ui/schedule";
 import { net } from "./net";
 
 class Lobby {
@@ -60,6 +61,7 @@ class Lobby {
       this.el.append(this.titleCanvas());
     }
     this.el.append(this.playerOptions(d));
+    if (d.schedule?.enabled) this.el.append(this.serverSchedule(d.schedule));
     if (this.showJobs && d.lateJoin) this.el.append(this.lateChoices(d.lateJoin));
   }
 
@@ -84,6 +86,14 @@ class Lobby {
     return h("div", { class: "win theme-browser lobby-options" },
       h("div", { class: "win-title", style: "justify-content:center" }, h("span", { class: "t", style: "text-align:center" }, "New Player Options")),
       body,
+    );
+  }
+
+  /** The server schedule (which /vm/station adds): when the server closes or opens, and its next openings */
+  private serverSchedule(info: NonNullable<LobbyPacket["schedule"]>) {
+    return h("div", { class: "win theme-browser lobby-schedule" },
+      h("div", { class: "win-title", style: "justify-content:center" }, h("span", { class: "t", style: "text-align:center" }, "Server Schedule")),
+      h("div", { class: "win-body" }, scheduleBox(info, () => {})),
     );
   }
 

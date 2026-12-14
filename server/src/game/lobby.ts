@@ -86,7 +86,9 @@ export function closeSpawnWindows(p: Player): void {
 export function newPlayerLoginNotices(p: Player): void {
   const spc = settings.game.softPopcap;
   if (spc && livingPlayerCount() >= spc) p.toChat(`<span class='notice'><b>Server Notice:</b>\n \t ${escapeHtml(settings.game.softPopcapMessage)}</span>`);
-  if (SSticker.phase === "lobby") {
+  SSticker.scheduleLoginNotice(p);
+  // Closed by the server schedule, the round waits for opening time
+  if (SSticker.phase === "lobby" && !SSticker.scheduleHold()) {
     const tl = SSticker.getTimeLeft();
     const postfix = tl > 0 ? `in about ${displayTimeText(tl)}` : "soon";
     p.toChat(`Please set up your character and select "Ready". The game will start ${postfix}.`);

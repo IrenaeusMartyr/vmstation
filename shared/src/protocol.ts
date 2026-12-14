@@ -286,6 +286,26 @@ export interface StatTab {
   focus?: number;
 }
 
+/** An opening time of the server schedule: a day (0 is Sunday) and minutes past midnight in the schedule's time zone */
+export interface ServerScheduleWindow {
+  day: number;
+  open: number;
+  /** At or before open, it closes the next day */
+  close: number;
+}
+
+/** The server schedule as the sign-in page and the lobby show it; times are epoch milliseconds */
+export interface ServerScheduleInfo {
+  enabled: boolean;
+  open: boolean;
+  closesAt?: number;
+  opensAt?: number;
+  /** This round is the last before the server shuts down */
+  lastRound?: boolean;
+  /** The next openings, as start and end */
+  upcoming?: [number, number][];
+}
+
 export interface LobbyPacket {
   phase: "lobby" | "setup" | "playing" | "ending";
   timeLeft: number;
@@ -309,6 +329,8 @@ export interface LobbyPacket {
   };
   /** The server let this player through to the latejoin menu (Topic()'s late_join) */
   openLateChoices?: boolean;
+  /** The server schedule, when it has one */
+  schedule?: ServerScheduleInfo;
 }
 
 export interface HelloPacket {

@@ -106,6 +106,8 @@ import "./machinery/computer";
 import "./machinery/comms";
 import "./explosion";
 import "./economy";
+import { scheduleInfo, validTimezone } from "./server_schedule";
+
 import "./machinery/vending";
 import "./combat/weapons";
 import "./combat/revolvers";
@@ -631,6 +633,7 @@ import "../admin/mass_edit_variables";
 import "../admin/buildmode";
 import "../admin/game_panel";
 import "../admin/server_verbs";
+import "../admin/schedule_panel";
 import "../admin/mapping_verbs";
 import "../admin/beaker_panel";
 import "../admin/poll_management";
@@ -751,6 +754,8 @@ export async function bootGame() {
 }
 
 // ---- hooks for the net/auth layers ----
+game.scheduleInfo = () => scheduleInfo();
+game.validTimezone = validTimezone;
 game.checkBan = async (userkey, ip, key = userkey, isAdmin = false, discordId) => {
   const refused = await isBanned(key, userkey, ip, isAdmin, discordId);
   if (refused) return refused.desc;

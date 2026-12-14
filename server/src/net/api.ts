@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { settings, DATA, ROOT } from "../config";
 import { world } from "../engine/world";
+import { game } from "../game/hooks";
 
 export function installApiRoutes(app: Express) {
   app.get("/api/config", (_req, res) => {
@@ -18,6 +19,8 @@ export function installApiRoutes(app: Express) {
       // Only the Discord server's members play: its invite link for the sign-in page
       guildOnly: !!settings.auth.discord.guild.id,
       guildInvite: settings.auth.discord.guild.id ? settings.auth.discord.guild.invite : "",
+      // The server schedule, for its countdown
+      schedule: game.scheduleInfo(),
     });
   });
   // The player facing changelog (docs/CHANGELOG.md), shown when joining like the original

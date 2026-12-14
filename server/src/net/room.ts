@@ -34,6 +34,8 @@ import { stationName } from "../game/station_name";
 interface JoinOptions {
   token?: string;
   panel?: boolean;
+  /** The browser's IANA time zone, for the server schedule's times */
+  timezone?: string;
 }
 
 /** players by userkey, survives disconnects so you can reconnect to your body */
@@ -83,6 +85,8 @@ export class StationRoom extends Room {
     if (options?.panel && !isAdmin) throw new Error("not an admin: the admin panel is for admins");
     const existing = playersByUserkey.get(session.userkey);
     const online = [...world.players].filter((p) => p.connected).length;
+    // Outside the server schedule's hours only admins get in, and those still in a round running past closing time
+    if (!existing?.mob && !isAdmin && !game.scheduleInfo().open) throw new Error("server closed: see the schedule at /signin");
     if (!existing?.mob && !isAdmin && online >= settings.server.maxPlayers) {
       throw new Error(`server is full (${settings.server.maxPlayers} players). try again in a bit`);
     }
@@ -110,6 +114,8 @@ export class StationRoom extends Room {
     }
     player.ip = String((client as any).ip ?? "");
     player.inPanel = !!options?.panel;
+    const tz = options?.timezone;
+    if (game.validTimezone(tz)) player.timezone = tz;
     player.conn = client;
     (client as Client & { player?: Player }).player = player;
     world.players.add(player);

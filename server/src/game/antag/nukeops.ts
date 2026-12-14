@@ -914,8 +914,20 @@ export class Nuke extends Machinery implements UIHost {
     if (this.getTurf()?.isType("/turf/open/space") && !this.anchored) user?.toChat("<span class='warning'>There is nothing to anchor to!</span>");
     else this.anchored = !this.anchored;
   }
+  /** The server's closing time armed it (server_schedule.ts): nothing stops the countdown */
+  private lockedArmed = false;
+  /** Armed by the server's closing time: the safety off and counting down, and it can't be turned off or stopped */
+  armLocked(seconds: number): void {
+    if (this.safety) this.setSafety();
+    this.timerSet = seconds;
+    if (!this.timing) this.setActive(null);
+    else this.detonationTimer = Math.min(this.detonationTimer ?? Infinity, world.time + seconds * 10);
+    this.lockedArmed = true;
+  }
+
   /** set_safety(): turning the safety on stops the countdown */
   setSafety(): void {
+    if (this.lockedArmed && !this.safety) return;
     this.safety = !this.safety;
     if (this.safety) {
       if (this.timing) {
@@ -930,6 +942,7 @@ export class Nuke extends Machinery implements UIHost {
   }
   /** set_active(): start or stop the countdown */
   setActive(user: Mob | null = null): void {
+    if (this.lockedArmed && this.timing) return;
     if (this.safety) {
       user?.toChat("<span class='danger'>The safety is still on.</span>");
       return;

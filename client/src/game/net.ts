@@ -2,6 +2,7 @@
 // Handles reconnecting when your wifi flakes out (or when the server reboots between rounds)
 import { Client, type Room } from "colyseus.js";
 import { C2S, CloseCode } from "@vmstation/shared";
+import { browserTimezone } from "../ui/schedule";
 
 type Handler = (payload: any) => void;
 
@@ -68,7 +69,7 @@ class Net {
         return;
       }
       const { token } = await res.json();
-      const room = await this.client.join("station", { token, panel: IN_PANEL });
+      const room = await this.client.join("station", { token, panel: IN_PANEL, timezone: browserTimezone() });
       this.attach(room);
     } catch (e) {
       const msg = (e as Error).message ?? String(e);
@@ -77,7 +78,8 @@ class Net {
         location.href = "/game";
         return;
       }
-      if (msg.startsWith("banned")) {
+      // Closed by the server schedule: the sign-in page counts down to opening time
+      if (msg.startsWith("banned") || msg.startsWith("server closed")) {
         this.noReconnect = true;
         location.href = "/signin";
         return;

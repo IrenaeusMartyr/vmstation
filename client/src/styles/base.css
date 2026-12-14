@@ -34,3 +34,11 @@ button:disabled { opacity: 0.5; cursor: default; }
 input, select, textarea {
   background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 3px; padding: 3px 6px; font: inherit; font-size: 12px;
 }
+
+/* the server schedule (ui/schedule.ts), on the sign-in page and in the lobby */
+.schedule { text-align: left; font-size: 13px; }
+.schedule .schedule-state { margin: 4px 0 8px; }
+.schedule .schedule-state.open b { color: #4caf50; }
+.schedule .schedule-state.closed b { color: #e57373; }
+.schedule .schedule-title { font-weight: bold; margin-bottom: 2px; }
+.schedule ul { margin: 0; padding-left: 18px; }

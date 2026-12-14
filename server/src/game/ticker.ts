@@ -4,7 +4,7 @@ import { collectRoundtype } from "./gamemodes/recent_modes";
 import { rollSyndicateCodewords } from "./antag/codewords";
 import { setUplinkModeSource } from "./uplink/uplink_items";
 import { stationName } from "./station_name";
-import { S2C, type LobbyPacket } from "@vmstation/shared";
+import { S2C, type LobbyPacket, type ServerScheduleInfo } from "@vmstation/shared";
 import { cluwnify } from "./cluwne";
 import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
@@ -98,6 +98,12 @@ class TickerSubsystem extends Subsystem {
   endState = "undefined";
   /** admin_delay_notice: why an admin delayed the round end */
   adminDelayNotice: string | null = null;
+  /** The server schedule (server_schedule.ts): closed, so the lobby waits */
+  scheduleHold: () => boolean = () => false;
+  /** The server schedule for the lobby, when it has one */
+  scheduleInfo: () => ServerScheduleInfo | undefined = () => undefined;
+  /** The server schedule's word to a player joining the lobby */
+  scheduleLoginNotice: (p: Player) => void = () => {};
   /** The title screen image url (admins can swap it) */
   titleScreen: string | null = null;
 
@@ -134,6 +140,13 @@ class TickerSubsystem extends Subsystem {
     switch (this.phase) {
       case "lobby":
         this.broadcastLobby();
+        // The server is closed: the countdown starts over once it opens, unless an admin starts the round or delayed it
+        if (this.scheduleHold() && !this.startImmediately && (this.timeLeft ?? 0) >= 0) {
+          this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+          this.timeLeft = null;
+          this.tipped = false;
+          break;
+        }
         this.timeLeft ??= Math.max(0, this.startAt - world.time);
         if (this.startImmediately) this.timeLeft = 0;
         // Delayed
@@ -169,6 +182,7 @@ class TickerSubsystem extends Subsystem {
       titleScreen: this.titleScreen ?? undefined,
       canJoinLate: this.phase === "playing",
       newPolls: newPollsOf(p),
+      schedule: this.scheduleInfo(),
       jobs: this.phase === "playing"
         ? jobList().filter((j) => !j.silicon || j.title === "Cyborg").map((j) => ({
             id: j.title, title: j.title, slots: j.totalPositions, filled: j.currentPositions, department: j.department, banned: jobAvailableTo(j, p) ?? undefined,
