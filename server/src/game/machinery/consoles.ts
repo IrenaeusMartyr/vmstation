@@ -26,7 +26,7 @@ import { MAX_MESSAGE_LEN } from "../speech";
 import { Photo, type Picture } from "../items/camera";
 import type { Paper } from "../items/paperwork";
 import type { Silicon } from "../mobs/silicon";
-import { Observer } from "../mobs/observer";
+import { Observer, isAdminGhost } from "../mobs/observer";
 import { Medbot } from "../mobs/bots/medbot";
 import { Disease } from "../disease/disease";
 import { printWantedPoster } from "../objects/posters";
@@ -46,7 +46,6 @@ export const recordHooks: { notify: ((source: Atom, name: string, job: string, o
 /** stripped_input() and stripped_multiline_input(): HTML-encoded, cut to one short of the length and trimmed */
 const strippedInput = (text: string | null, maxLength = MAX_MESSAGE_LEN) => e(text ?? "").slice(0, maxLength - 1).trim();
 
-const isAdminGhost = (m: Mob) => m instanceof Observer && m.adminGhost;
 const isSilicon = (m: Mob): m is Silicon => m.isType("/mob/living/silicon");
 
 /** get_idcard(TRUE): the card in hand first, then the worn one */

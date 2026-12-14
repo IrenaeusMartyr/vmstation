@@ -374,6 +374,15 @@ export class Player {
   }
   /** Deadminned admins keep the rank here but rank becomes null */
   holdRank: AdminRank | null = null;
+  /** holder.fakekey: the key shown in place of theirs in Stealth Mode */
+  fakekey: string | null = null;
+  /** client.screen: screen objects that belong to the client rather than its mob (build mode's buttons), and what
+   *  clicking each does */
+  screen = new Map<string, NonNullable<HudPacket["screenObjs"]>[number] & { click(p: Player, mods: { button?: unknown; shift?: unknown; ctrl?: unknown; alt?: unknown }): void }>();
+  /** client.images: overlays only this client sees, on the atoms they're on */
+  images = new Map<Atom, Overlay[]>();
+  /** AI_Interact: as an admin ghost, use machines as an AI would */
+  aiInteract = false;
   /** muted from ooc etc. Bitflags like the original */
   muted = 0;
   /** Last time they said something in ooc, for spam checks */
@@ -576,7 +585,9 @@ export class Player {
     if (frame) this.send(S2C.frame, frame);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
-      this.send(S2C.hud, { ...this.mob.hudData(), actionToggle: this.mob.actionToggleData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
+      const hud = this.mob.hudData();
+      if (this.screen.size) hud.screenObjs = [...(hud.screenObjs ?? []), ...[...this.screen.values()].map(({ click: _click, ...o }) => o)];
+      this.send(S2C.hud, { ...hud, actionToggle: this.mob.actionToggleData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {
@@ -639,8 +650,10 @@ export class Player {
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
         // (the diagnostic hud also tags mechs and electrified airlocks)
-        if ((a as Partial<Mob>).isMob?.() || a.type.startsWith("/obj/mecha") || a.type.startsWith("/obj/machinery/door/airlock")) {
-          const ov = game.hudOverlays(mob, a);
+        if ((a as Partial<Mob>).isMob?.() || a.type.startsWith("/obj/mecha") || a.type.startsWith("/obj/machinery/door/airlock") || this.images.has(a) || this.knownHuds.has(a.id)) {
+          const mine = this.images.get(a);
+          const hudOv = (a as Partial<Mob>).isMob?.() || a.type.startsWith("/obj/mecha") || a.type.startsWith("/obj/machinery/door/airlock") ? game.hudOverlays(mob, a) : null;
+          const ov = mine ? [...(hudOv ?? []), ...mine] : hudOv;
           const key = ov?.length ? JSON.stringify(ov) : "";
           if ((this.knownHuds.get(a.id) ?? "") !== key) {
             huds[a.id] = ov ?? [];

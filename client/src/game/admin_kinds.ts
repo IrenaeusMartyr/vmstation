@@ -2,6 +2,7 @@
 // controls and the fun buttons, all in one place. The original had 40 popups for this. We have tabs
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
+import { BtnState, bar, button, section } from "./kinds_ntos";
 
 function tabs(c: WinCtx, names: string[]) {
   const cur = (c.state.tab ??= names[0]);
@@ -309,5 +310,46 @@ registerWindow("adminappearance", (c) => {
       ...Object.entries(d.lizard as Record<string, string[]>).map(([part, opts]) => row(`Feature: ${part}`, select(part, opts, vals.features))),
     ),
     h("div", { class: "row" }, h("button", { onclick: () => c.act("setappearance", { id: d.id, values: vals }) }, "Apply")),
+  );
+});
+
+// ---- borgopanel.ract: the borg panel ----
+interface BorgPanelData {
+  borg: { ref: string; name: string; emagged: boolean; active_module: string; lawupdate: boolean; lockdown: boolean; scrambledcodes: boolean };
+  upgrades: { name: string; installed: boolean; type: string }[];
+  laws: string[];
+  channels: { name: string; installed: boolean }[];
+  cell: { missing: boolean; maxcharge: number; charge: number };
+  modules: { name: string; type: string }[];
+  ais: { name: string; ref: string; connected: boolean }[];
+}
+registerWindow("borgopanel", (c) => {
+  const d = c.data as BorgPanelData;
+  const check = (on: boolean) => (on ? "check-square-o" : "square-o");
+  const sel = (on: boolean) => (on ? BtnState.Selected : null);
+  const titleRow = (title: string, ...kids: (HTMLElement | null)[]) => h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("h3", null, title), ...kids);
+  c.body.append(
+    h("div", { class: "section ntos-display" },
+      titleRow(d.borg.name, button(c, "Rename", "rename", undefined, null, "pencil")),
+      section("Status",
+        button(c, "Emagged", "toggle_emagged", undefined, sel(d.borg.emagged), check(d.borg.emagged)),
+        button(c, "Locked down", "toggle_lockdown", undefined, sel(d.borg.lockdown), check(d.borg.lockdown)),
+        button(c, "Scrambled codes", "toggle_scrambledcodes", undefined, sel(d.borg.scrambledcodes), check(d.borg.scrambledcodes)),
+      ),
+      section("Charge",
+        !d.cell.missing ? bar(0, d.cell.maxcharge, d.cell.charge, null, `${Math.round(d.cell.charge)} / ${Math.round(d.cell.maxcharge)}`) : h("span", { class: "warning" }, "Cell missing"),
+        button(c, "Set", "set_charge", undefined, null, "pencil"),
+        button(c, "Change", "change_cell", undefined, null, "eject"),
+        button(c, "Remove", "remove_cell", undefined, BtnState.Danger, "trash"),
+      ),
+      section("Radio channels", ...d.channels.map((ch) => button(c, ch.name, "toggle_radio", { channel: ch.name }, sel(ch.installed), check(ch.installed)))),
+      section("Module", ...d.modules.map((m) => button(c, m.name, "setmodule", { module: m.type }, sel(d.borg.active_module === m.type), check(d.borg.active_module === m.type)))),
+      section("Upgrades", ...d.upgrades.map((u) => button(c, u.name, "toggle_upgrade", { upgrade: u.type }, sel(u.installed), check(u.installed)))),
+      section("Master AI", ...d.ais.map((ai) => button(c, ai.name, "slavetoai", { slavetoai: ai.ref }, sel(ai.connected), check(ai.connected)))),
+    ),
+    h("div", { class: "section ntos-display" },
+      titleRow("Laws", button(c, "Lawsync", "toggle_lawupdate", undefined, sel(d.borg.lawupdate), check(d.borg.lawupdate))),
+      ...d.laws.map((l) => h("p", null, l)),
+    ),
   );
 });

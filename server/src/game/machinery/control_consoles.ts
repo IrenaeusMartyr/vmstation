@@ -13,7 +13,7 @@ import { NOPOWER, BROKEN } from "./machinery";
 import { openUI, updateUIs } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer, ghostOf } from "../mobs/observer";
+import { Observer, ghostOf, isAdminGhost } from "../mobs/observer";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { Apc } from "../power/apc";
 import type { Intellicard } from "../silicon/aicore";
@@ -32,7 +32,6 @@ import { RADIO_CHANNEL_COMMON } from "../communications";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</a>`;
-const isAdminGhost = (m: Mob) => m instanceof Observer && !!(m as Observer & { adminGhost?: boolean }).adminGhost;
 
 // ---- the robotics control console ----
 export class RoboticsConsole extends Computer {

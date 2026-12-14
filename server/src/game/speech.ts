@@ -1,4 +1,5 @@
 // talking. say, radio, ooc, looc, deadchat, adminhelp, asay. All the ways to yell at each other
+import { logMessage, logTalk, LogType } from "./individual_log";
 import { markHeardSpeech } from "./hearing";
 import { createChatMessage, flickSpeechBubble, sayTest, wantsRunechat } from "./runechat";
 import { world } from "../engine/world";
@@ -228,6 +229,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
     return;
   }
   log(LogCategory.Ooc, `${p.ckey}: ${raw}`);
+  logTalk(p.mob, raw, LogType.Ooc);
   const keyname = escapeHtml(p.key);
   const body = `<span class='prefix'>OOC:</span> <EM>${keyname}:</EM> <span class='message linkify'>${msg}</span>`;
   const plain = chatState.oocColor ? `<font color='${chatState.oocColor}'><b>${body}</b></font>` : `<span class='ooc'>${body}</span>`;
@@ -302,6 +304,7 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
   if (from && handleSpamPrevention(from, text, Mute.Deadchat)) return;
   log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
+  logTalk(from?.mob, text, LogType.Dsay);
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${emojiParse(escapeHtml(text))}"</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
@@ -714,6 +717,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
     messageRange = 1;
     messageMode = MODE_WHISPER;
     log(LogCategory.Whisper, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+    logTalk(mob, message, LogType.Whisper);
     if (fullcrit) {
       // Cut short, the last words trail off
       const healthDiff = Math.round(-HEALTH_THRESHOLD_DEAD + mob.health);
@@ -726,6 +730,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
     }
   } else {
     log(LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+    logTalk(mob, message, LogType.Say);
     mob.sayLog.push(`"${message}"`);
   }
   message = treatMessage(mob, message);
@@ -956,6 +961,7 @@ export function customEmote(mob: Mob, text: string) {
   if (mob.stat === Stat.Dead) return;
   text = escapeHtml(text.slice(0, 512));
   log(LogCategory.Emote, `${mob.ckey}/${mob.name}: ${text}`);
+  logMessage(mob, text, LogType.Emote);
   mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${text}</span>`);
 }
 

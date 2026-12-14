@@ -40,7 +40,7 @@ export function section(label: string | null, ...kids: Child[]) {
   return h("div", { class: "ntos-section" }, h("span", { class: "label ntos-label" }, label ?? ""), h("span", { class: "ntos-content" }, ...kids));
 }
 /** ui-bar: filled from min to max, coloured by state */
-function bar(min: number, max: number, value: number, state: string | null, text: string) {
+export function bar(min: number, max: number, value: number, state: string | null, text: string) {
   const pct = max - min ? Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100)) : 0;
   return h("div", { class: `bar ntos-bar ${state ?? ""}` }, h("div", { class: "ntos-fill", style: `width:${pct}%` }), h("span", { class: "ntos-bartext" }, text));
 }

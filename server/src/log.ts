@@ -58,10 +58,21 @@ function keyName(a: { name: string; ckey?: string | null } | null): string {
   if (!a) return "*null*";
   return a.ckey ? `${a.ckey}/${a.name}` : a.name;
 }
-/** log_combat(): "[user] [what_done] [target] with [object] [addition]" in the attack log */
+type IndividualLogHook = (user: object, target: object, message: string, reverse: string) => void;
+let individualLogHook: IndividualLogHook | null = null;
+/** mob/log_message(), set by the individual logs */
+export function setIndividualLogHook(fn: IndividualLogHook) {
+  individualLogHook = fn;
+}
+/** log_combat(): "[user] [what_done] [target] with [object] [addition]" in the attack log, and in each mob's own */
 export function logCombat(user: { name: string; ckey?: string | null } | null, target: { name: string; ckey?: string | null } | null, whatDone: string, object: { name: string } | string | null = null, addition: string | null = null) {
   const obj = object ? ` with ${typeof object === "string" ? object : object.name}` : "";
   log(LogCategory.Attack, `${keyName(user)} ${whatDone} ${keyName(target)}${obj}${addition ? ` ${addition}` : ""}`);
+  if (!user || !target) return;
+  const health = (target as { health?: unknown }).health;
+  const hp = typeof health === "number" && (target as { isType?(t: string): boolean }).isType?.("/mob/living") ? ` (NEWHP: ${health}) ` : "";
+  const postfix = `${obj}${addition ? ` ${addition}` : ""}${hp}`;
+  individualLogHook?.(user, target, `has ${whatDone} ${keyName(target)}${postfix}`, `has been ${whatDone} by ${keyName(user)}${postfix}`);
 }
 
 /** The last few thousand log lines kept in memory for the admin log viewer */

@@ -18,6 +18,14 @@ export function adminFullMonty(M: Mob): string {
   return `${escapeHtml(keyName(M))} ${adminLink(M, "pp", "PP")} ${adminLink(M, "vv", "VV")} ${adminLink(M, "follow", "FLW")}`;
 }
 
+/** ADMIN_FULLMONTY_NONAME(): the player panel, view variables, subtle message, follow, traitor panel, individual logs,
+ *  smite and spawn cookie links */
+export function adminFullMontyNoname(M: Mob): string {
+  const l = (args: Record<string, unknown>, label: string) => `(<a href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${escapeHtml(JSON.stringify(args))}'>${label}</a>)`;
+  const vv = `(<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${escapeHtml(JSON.stringify({ Vars: M.id }))}'>VV</a>)`;
+  return `${l({ adminplayeropts: M.id }, "PP")} ${vv} ${l({ subtlemessage: M.id }, "SM")} ${l({ adminplayerobservefollow: M.id }, "FLW")} ${l({ traitor: M.id }, "TP")} ${l({ individuallog: M.id }, "LOGS")} ${l({ adminsmite: M.id }, "SMITE")}`;
+}
+
 /** ADMIN_LOOKUPFLW(): the name with a follow link */
 export function adminLookupFlw(M: Mob): string {
   return `${escapeHtml(keyName(M))} ${adminLink(M, "follow", "FLW")}`;

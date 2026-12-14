@@ -483,21 +483,26 @@ export class Observer extends Mob {
   }
 
   override hasUnlimitedAccess() {
-    return this.adminGhost;
+    return isAdminGhost(this);
   }
 
   override possessedBy(player: Player) {
     // Login(): the player's ghost form, orbit shape and accessories
     this.ghostOrbit = player.prefs.ghostOrbit ?? "circle";
     this.updateGhostIcon(player.prefs.ghostForm);
-    if (player.checkRights(R_ADMIN) && this.adminGhost) {
-      this.hasUnlimitedSiliconPrivilege = true;
-      this.toChat("<span class='notice'>You are an admin ghost.</span>");
-    }
+    if (player.checkRights(R_ADMIN) && this.adminGhost) this.toChat("<span class='notice'>You are an admin ghost.</span>");
   }
 }
 
 registerType("/mob/dead", Observer);
+
+/** IsAdminGhost(): a ghost whose admin has Admin AI Interact on */
+export function isAdminGhost(user: Mob | null | undefined): boolean {
+  if (!user || !user.client) return false;
+  if (!(user instanceof Observer)) return false;
+  if (!user.client.checkRights(R_ADMIN)) return false;
+  return user.client.aiInteract;
+}
 registerType("/mob/dead/observer", Observer);
 
 /** The dead with a chat toggle on (CHAT_GHOSTEARS and friends): they get it from anywhere. Skips `except` */

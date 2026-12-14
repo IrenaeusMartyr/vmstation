@@ -231,6 +231,20 @@ class Database {
     await this.exec(`INSERT INTO ${this.t("connection_log")} (datetime, round_id, ckey, ip) VALUES (NOW(), ?, ?, ?)`, [roundId, ckey, ip]);
   }
 
+  /** client.player_join_date: when the ckey was first seen */
+  async playerJoinDate(ckey: string): Promise<string | null> {
+    if (!this.pool) return null;
+    const r = await this.query(`SELECT DATE(firstseen) AS d FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+    return r[0]?.d ? String(r[0].d instanceof Date ? r[0].d.toISOString().slice(0, 10) : r[0].d) : null;
+  }
+
+  /** client.related_accounts_ip: the other ckeys that have connected from this address */
+  async relatedAccountsIp(ckey: string, ip: string): Promise<string[]> {
+    if (!this.pool || !ip) return [];
+    const r = await this.query(`SELECT DISTINCT ckey FROM ${this.t("connection_log")} WHERE ip = ? AND ckey != ?`, [ip, ckey]);
+    return r.map((x) => String(x.ckey));
+  }
+
   async loadPrefs(ckey: string): Promise<Record<string, unknown> | null> {
     if (this.pool) {
       const r = await this.query(`SELECT preferences FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);

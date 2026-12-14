@@ -234,7 +234,7 @@ export interface HudPacket {
   ghostButtons?: boolean;
   /** Screen objects placed by their original screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,CENTER:17"),
    *  optionally with maptext. Clicking one sends it as an action (the blob overmind's and blobbernaut's HUDs) */
-  screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number }[];
+  screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number; dir?: number }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
   actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string; loc?: string }[];

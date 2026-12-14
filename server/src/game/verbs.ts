@@ -22,6 +22,15 @@ import { R_ADMIN, R_FUN, R_SPAWN, R_DEBUG } from "../admin/rights";
 
 export { addVerb, type Verb };
 
+/** The admin verbs taken out of an admin's verbs by Adminverbs - Hide All ("all") and Hide Most (a list) */
+export const hiddenAdminVerbs = new WeakMap<Player, "all" | ReadonlySet<string>>();
+function verbHidden(p: Player, v: Verb) {
+  const hidden = hiddenAdminVerbs.get(p);
+  if (!hidden) return v.name === "show_verbs";
+  if (hidden === "all") return v.rights !== undefined && v.name !== "show_verbs";
+  return hidden.has(v.name) || v.name === "hide_most_verbs";
+}
+
 function verbAllowed(p: Player, v: Verb) {
   if (v.rights !== undefined && !p.checkRights(v.rights)) return false;
   if (v.mentor && !p.isMentor()) return false;
@@ -56,6 +65,7 @@ export function statTabsFor(p: Player): StatTab[] {
     if (v.category === "hidden") continue;
     if (!verbAllowed(p, v)) continue;
     if (v.available && !v.available(p)) continue;
+    if (verbHidden(p, v)) continue;
     let tab = cats.get(v.category);
     if (!tab) {
       tab = { name: v.category, lines: [], verbs: [] };

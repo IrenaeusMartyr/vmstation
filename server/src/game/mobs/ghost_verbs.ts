@@ -17,7 +17,7 @@ import { SSticker } from "../ticker";
 import { Living } from "./living";
 import { Human } from "./human";
 import { VirtualHuman } from "../vr";
-import { Observer, ghostize, GHOST_MAX_VIEW_RANGE, POLL_IGNORE, POLL_IGNORE_DESC } from "./observer";
+import { Observer, ghostize, isAdminGhost, GHOST_MAX_VIEW_RANGE, POLL_IGNORE, POLL_IGNORE_DESC } from "./observer";
 import { MobSpawn, mobSpawners } from "../mob_spawn";
 import { healthScan, HealthScanMode } from "../medical/medical";
 import { gasScan } from "../atmos/machines";
@@ -90,7 +90,7 @@ Observer.attackGhostFallback = (g, target) => {
   if (g.gasScan && gasScan(g, target)) return;
   const p = g.client;
   if (!p) return;
-  if (g.adminGhost) {
+  if (isAdminGhost(g)) {
     target.attackHand(g);
     return;
   }

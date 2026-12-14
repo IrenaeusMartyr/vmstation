@@ -1,6 +1,7 @@
 // broadcasting.dm and the virtual speaker of say.dm: subspace signals as they pass from a radio through the
 // telecomms machines, and the vocal transmission that reaches every radio that can receive it and everyone who can
 // hear those radios
+import { logMessage, LogType } from "./individual_log";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
@@ -226,7 +227,10 @@ export class VocalSignal extends SubspaceSignal {
     }
     const logText = `[${getRadioName(this.frequency)}] ${spansPart}"${message}" (language: ${this.data.language ?? ""})`;
     const sourceMob = this.virt.source;
-    if (sourceMob instanceof Mob) log(LogCategory.Telecomms, `${sourceMob.ckey ?? "*no key*"}/${sourceMob.name} ${logText}`);
+    if (sourceMob instanceof Mob) {
+      log(LogCategory.Telecomms, `${sourceMob.ckey ?? "*no key*"}/${sourceMob.name} ${logText}`);
+      logMessage(sourceMob, logText, LogType.Telecomms);
+    }
     else log(LogCategory.Telecomms, `${sourceMob?.name ?? ""} ${logText} (${areaCoord(sourceMob?.getTurf())})`);
 
     // Make extra sure the virtualspeaker gets qdeleted

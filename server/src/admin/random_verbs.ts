@@ -73,7 +73,7 @@ const usr = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
 const lookup = (M: Mob) => keyName(M);
 
 /** input() as anything in GLOB.mob_list: pick a mob by name */
-async function pickMob<T extends Mob = Mob>(p: Player, title: string, filter?: (m: Mob) => m is T): Promise<T | null> {
+export async function pickMob<T extends Mob = Mob>(p: Player, title: string, filter?: (m: Mob) => m is T): Promise<T | null> {
   if (!p.mob) return null;
   const mobs = [...world.mobs].filter((m): m is T => !m.destroyed && (!filter || filter(m))).sort((a, b) => a.name.localeCompare(b.name));
   const labels = mobs.map((m) => `${m.name}${m.ckey ? ` (${m.ckey})` : ""} [${m.id}]`);
@@ -82,7 +82,7 @@ async function pickMob<T extends Mob = Mob>(p: Player, title: string, filter?: (
 }
 
 /** The verb's target: what was right clicked, or a pick from the mob list */
-async function mobArg<T extends Mob = Mob>(p: Player, args: Record<string, unknown>, title: string, filter?: (m: Mob) => m is T): Promise<T | null> {
+export async function mobArg<T extends Mob = Mob>(p: Player, args: Record<string, unknown>, title: string, filter?: (m: Mob) => m is T): Promise<T | null> {
   if (args.id !== undefined) {
     const a = world.get(Number(args.id));
     if (a instanceof Mob && (!filter || filter(a))) return a as T;
@@ -92,12 +92,12 @@ async function mobArg<T extends Mob = Mob>(p: Player, args: Record<string, unkno
 }
 
 /** An atom right clicked, or the admin's own turf */
-function atomArg(p: Player, args: Record<string, unknown>): Atom | null {
+export function atomArg(p: Player, args: Record<string, unknown>): Atom | null {
   if (args.id !== undefined) return world.get(Number(args.id)) ?? null;
   return p.mob?.getTurf() ?? null;
 }
 
-const yes = async (p: Player, question: string, title: string, buttons = ["Yes", "No"]) => (p.mob ? prompts.alert(p.mob, question, title, buttons) : null);
+export const yes = async (p: Player, question: string, title: string, buttons = ["Yes", "No"]) => (p.mob ? prompts.alert(p.mob, question, title, buttons) : null);
 
 /** cmd_admin_drop_everything() */
 async function dropEverything(p: Player, M: Mob) {

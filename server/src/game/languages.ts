@@ -195,9 +195,8 @@ function menuData(p: Player, holder: LanguageHolder) {
 }
 
 /** open_language_menu(): on the holder of whoever opens it (the mind's, for a living mob with one) */
-export function openLanguageMenu(p: Player) {
-  if (!p.mob) return;
-  const holder = p.mob.getLanguageHolder();
+export function openLanguageMenu(p: Player, holder = p.mob?.getLanguageHolder() ?? null) {
+  if (!p.mob || !holder) return;
   MENUS.set(p, holder);
   p.openWindow({ id: "language_menu", kind: "language_menu", title: "Language Menu", width: 700, height: 800, data: menuData(p, holder) });
 }

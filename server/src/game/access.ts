@@ -175,3 +175,8 @@ export const ALL_JOBS: readonly string[] = ["Assistant", "Captain", "Head of Per
 
 /** get_all_centcom_jobs() */
 export const ALL_CENTCOM_JOBS: readonly string[] = ["VIP Guest", "Custodian", "Thunderdome Overseer", "CentCom Official", "Medical Officer", "Death Commando", "Research Officer", "Special Ops Officer", "Admiral", "CentCom Commander", "Emergency Response Team Commander", "Security Response Officer", "Engineer Response Officer", "Medical Response Officer", "CentCom Bartender"];
+
+/** get_all_syndicate_access(): ACCESS_SYNDICATE and ACCESS_SYNDICATE_LEADER */
+export function allSyndicateAccess(): number[] {
+  return [150, 151];
+}

@@ -375,6 +375,7 @@ class NormalWalls extends Border {
 
 /** GLOB.reloading_map: a reload is under way (build mode won't start another) */
 let reloadingMap = false;
+export const isReloadingMap = () => reloadingMap;
 
 /** reload_station_map: the station's map loaded again over the region */
 class ReloadStationMap extends MapGeneratorModule {
@@ -422,7 +423,7 @@ class SyndieMobs extends SplatterLayer {
 type ModuleClass = new () => MapGeneratorModule;
 
 /** /datum/mapGenerator */
-class MapGenerator {
+export class MapGenerator {
   /** The region, by spot */
   private map = new Map<string, Turf>();
   protected modules: MapGeneratorModule[] = [];
@@ -518,7 +519,7 @@ class MapGenerator {
 }
 
 /** block(): every turf in the box between two corners, over every level between them */
-function block(A: Turf, B: Turf): Turf[] {
+export function block(A: Turf, B: Turf): Turf[] {
   const out: Turf[] = [];
   for (let z = Math.min(A.z, B.z); z <= Math.max(A.z, B.z); z++) {
     for (let y = Math.min(A.y, B.y); y <= Math.max(A.y, B.y); y++) {
@@ -558,7 +559,7 @@ class LavalandGenerator extends MapGenerator {
 }
 
 /** /datum/mapGenerator/repair/reload_station_map: only over the station */
-class ReloadStationMapGenerator extends MapGenerator {
+export class ReloadStationMapGenerator extends MapGenerator {
   xLow = 0;
   xHigh = 0;
   yLow = 0;
@@ -697,6 +698,8 @@ class MazeGenerator extends CellularGenerator {
 
 const REPAIR_FLOOR: ModuleClass[] = [RepairFloorPlasteel, Repressurize];
 const GENERATORS = new Map<string, () => MapGenerator>();
+/** subtypesof(/datum/mapGenerator) that can be made */
+export const mapGeneratorTypes = () => [...GENERATORS.keys()].filter((t) => t !== "/datum/mapGenerator");
 function addGenerator(type: string, modules: ModuleClass[], name?: string) {
   GENERATORS.set(type, () => new MapGenerator(type, modules, name));
 }
@@ -738,7 +741,7 @@ GENERATORS.set("/datum/mapGenerator/ca", () => new CellularGenerator("/datum/map
 for (const type of ["/datum/mapGenerator", "/datum/mapGenerator/asteroid", "/datum/mapGenerator/shuttle", "/datum/mapGenerator/syndicate"]) addGenerator(type, []);
 
 /** new path(): a map generator by its type */
-function newMapGenerator(type: string): MapGenerator | null {
+export function newMapGenerator(type: string): MapGenerator | null {
   if (GENERATORS.has(type)) return GENERATORS.get(type)!();
   // A subtype only defined in a map
   for (let p = type; p.startsWith("/datum/mapGenerator"); p = p.slice(0, p.lastIndexOf("/"))) {

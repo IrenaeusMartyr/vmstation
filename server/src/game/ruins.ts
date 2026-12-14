@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { world } from "../engine/world";
+import type { Atom } from "../engine/atom";
 import type { Level } from "../engine/world";
 import { DATA } from "../config";
 import { log, LogCategory } from "../log";
@@ -98,7 +99,11 @@ export interface RuinTemplate {
   placementWeight: number;
   allowDuplicates: boolean;
   neverSpawnWith: string[];
+  description: string;
 }
+
+/** GLOB.ruin_landmarks: /obj/effect/landmark/ruin, each with the template placed there */
+export const ruinLandmarks: (Atom & { ruinTemplate?: RuinTemplate })[] = [];
 const pathList = (v: unknown): string[] => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v) : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string }).$type ?? "")).filter(Boolean);
 
 /** Every ruin datum under a template type whose map we have */
@@ -123,6 +128,7 @@ export function ruinTemplates(base: string, dir: string): RuinTemplate[] {
       placementWeight: Number(v.placementWeight ?? 1),
       allowDuplicates: v.allowDuplicates !== false && v.allowDuplicates !== 0,
       neverSpawnWith: pathList(v.neverSpawnWith),
+      description: String(v.description ?? ""),
     });
   }
   return out;
@@ -160,7 +166,12 @@ function tryToPlace(r: RuinTemplate, lvl: Level, allowed: string): boolean {
     world.placeTemplate(r.file, x0, y0, lvl.z);
     for (const t of turfs) noRuins.add(`${t.x},${t.y},${t.z}`);
     const mark = world.turfAt(cx, cy, lvl.z);
-    if (mark && typeExists("/obj/effect/landmark/ruin")) world.spawn("/obj/effect/landmark/ruin", mark).name = r.name;
+    if (mark && typeExists("/obj/effect/landmark/ruin")) {
+      const landmark = world.spawn<Atom & { ruinTemplate?: RuinTemplate }>("/obj/effect/landmark/ruin", mark);
+      landmark.name = r.name;
+      landmark.ruinTemplate = r;
+      ruinLandmarks.push(landmark);
+    }
     log(LogCategory.Game, `Ruin "${r.name}" placed at (${cx}, ${cy}, ${lvl.z})`);
     return true;
   }

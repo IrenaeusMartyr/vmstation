@@ -1,4 +1,5 @@
 // emotes. *scream, *flip, *dab (no). The messages come straight from the original /datum/emote/* vars
+import { logMessage, LogType } from "./individual_log";
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -198,6 +199,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   if (!msg) return;
   const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
   log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
+  logMessage(mob, msg, LogType.Emote);
   if (def.kind === 2) mob.audibleMessage(html);
   else mob.visibleMessage(html);
   ghostSight(mob, html);

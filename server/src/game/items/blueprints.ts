@@ -105,7 +105,7 @@ function detectRoom(origin: Turf, breakIfFound: (T: Turf) => boolean, maxSize = 
 }
 
 /** A turf joining another area (newA.contents += thing; change_area()) */
-function changeArea(T: Turf, newA: Area) {
+export function changeArea(T: Turf, newA: Area) {
   const old = T.area;
   if (old === newA) return;
   const i = old.turfs.indexOf(T);

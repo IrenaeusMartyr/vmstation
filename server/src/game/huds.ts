@@ -1,5 +1,6 @@
 // Medical and security huds. Wear the glasses and you see health bars / job icons / wanted status over
 // peoples heads, like the original data huds. Only the wearer gets the icons (sent per player, see Player.buildFrame)
+import { world } from "../engine/world";
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -213,3 +214,17 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   }
   return out;
 }
+
+/** GLOB.huds: the data HUD datums, by their hud_type, with whoever sees each */
+export const HUDS: Readonly<Record<number, { type: string; hudType: HudType; readonly hudusers: Mob[] }>> = Object.fromEntries(
+  ([
+    [HudType.Security, "/datum/atom_hud/data/human/security/advanced"],
+    [HudType.Medical, "/datum/atom_hud/data/human/medical/advanced"],
+    [HudType.DiagnosticBasic, "/datum/atom_hud/data/diagnostic/basic"],
+    [HudType.Diagnostic, "/datum/atom_hud/data/diagnostic/advanced"],
+  ] as const).map(([hudType, type]) => {
+    const hud = { type, hudType } as { type: string; hudType: HudType; readonly hudusers: Mob[] };
+    Object.defineProperty(hud, "hudusers", { enumerable: true, get: () => [...world.mobs].filter((m) => seesHud(m, hudType)) });
+    return [hudType, hud];
+  }),
+);

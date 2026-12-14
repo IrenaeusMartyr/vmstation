@@ -92,6 +92,7 @@ class MasterController {
       } catch (e) {
         // One busted subsystem shouldn't take the whole server down. Log it and keep going
         warn(`subsystem ${ss.name} threw an error: ${(e as Error).stack}`);
+        runtimeHook?.(e);
       }
       ss.lastCostMs = performance.now() - t;
       ss.totalCostMs += ss.lastCostMs;
@@ -101,6 +102,12 @@ class MasterController {
 }
 
 export const Master = new MasterController();
+
+/** world/Error(), set by the runtime viewer */
+let runtimeHook: ((e: unknown) => void) | null = null;
+export function setRuntimeHook(fn: (e: unknown) => void) {
+  runtimeHook = fn;
+}
 
 /** a simple list-processing subsystem: everything in `processing` gets process(seconds) called */
 export class ProcessingSubsystem extends Subsystem {
@@ -123,6 +130,7 @@ export class ProcessingSubsystem extends Subsystem {
         if (thing.process(secs) === PROCESS_KILL) this.processing.delete(thing);
       } catch (e) {
         warn(`process() threw an error on ${String(thing)}: ${(e as Error).message}`);
+        runtimeHook?.(e);
         this.processing.delete(thing); // Don't spam the same error 20 times a second
       }
     }

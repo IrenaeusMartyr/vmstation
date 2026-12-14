@@ -1954,8 +1954,8 @@ export class Human extends Carbon {
     super.knockdown(this.species.specStun(this, ds));
   }
   /** Paralyze() */
-  override paralyze(ds: number) {
-    super.paralyze(this.species.specStun(this, ds));
+  override paralyze(ds: number, ignoreCanstun = false) {
+    super.paralyze(this.species.specStun(this, ds), ignoreCanstun);
   }
   /** Immobilize() */
   override immobilize(ds: number, ignoreCanstun = false) {

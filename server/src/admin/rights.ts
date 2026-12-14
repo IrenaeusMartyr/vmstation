@@ -62,3 +62,13 @@ export function rightsToString(r: number): string {
   const names = ["BUILD", "ADMIN", "BAN", "FUN", "SERVER", "DEBUG", "POSSESS", "PERMISSIONS", "STEALTH", "POLL", "VAREDIT", "SOUND", "SPAWN", "AUTOADMIN", "DBRANKS"];
   return names.filter((_, i) => r & (1 << i)).join(" ") || "NONE";
 }
+
+/** check_if_greater_rights_than(): they have no rights, we have all the rights, it's us, or we have all theirs and more */
+export function checkIfGreaterRightsThan(us: { rights: number; isAdmin(): boolean }, other: { rights: number; isAdmin(): boolean } | null): boolean {
+  if (!us.isAdmin()) return false;
+  if (!other || !other.isAdmin()) return true;
+  if (us.rights === R_EVERYTHING) return true;
+  if (us === other) return true;
+  if (us.rights !== other.rights && (us.rights & other.rights) === other.rights) return true;
+  return false;
+}

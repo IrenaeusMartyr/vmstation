@@ -240,7 +240,32 @@ function browsePage(c: WinCtx) {
       if (v === null) return;
       params.value = v;
     }
-    c.act(a.dataset.act!, params);
+    // A link into another datum's Topic() (the admin panels' ?_src_=holder and ?_src_=vars links)
+    if (a.dataset.ui) net.ui(a.dataset.ui, a.dataset.act!, params);
+    else c.act(a.dataset.act!, params);
+  });
+  // A dropdown whose options each carry their own params (View Variables' handle_dropdown())
+  page.addEventListener("change", (ev) => {
+    const sel = (ev.target as HTMLElement).closest("select[data-dropdown]") as HTMLSelectElement | null;
+    if (!sel || !sel.value) return;
+    let params: Record<string, unknown> = {};
+    try {
+      params = JSON.parse(sel.value);
+    } catch {
+      return;
+    }
+    sel.selectedIndex = 0;
+    if (sel.dataset.ui) net.ui(sel.dataset.ui, sel.dataset.act ?? "topic", params);
+    else c.act(sel.dataset.act ?? "topic", params);
+  });
+  // A search box that hides the list items without its text (View Variables' updateSearch())
+  page.addEventListener("input", (ev) => {
+    const box = (ev.target as HTMLElement).closest("input[data-filter]") as HTMLInputElement | null;
+    if (!box) return;
+    const list = page.querySelector<HTMLElement>(`#${CSS.escape(box.dataset.filter!)}`);
+    if (!list) return;
+    const filter = box.value.toLowerCase();
+    for (const li of list.children) (li as HTMLElement).style.display = !filter || (li.textContent ?? "").toLowerCase().includes(filter) ? "" : "none";
   });
   // Right-click links: data-ract and data-rp, the href's right-click variant
   page.addEventListener("contextmenu", (ev) => {
@@ -409,6 +434,34 @@ registerWindow("textinput", (c) => {
   } }, "OK");
   c.body.append(h("div", { style: "margin-bottom: 6px" }, String(c.data.prompt ?? "")), area, h("div", { style: "margin-top: 6px; text-align: right" }, ok));
   setTimeout(() => area.focus(), 0);
+});
+
+// input() as file: a file from the player's computer, its text sent back to the server
+registerWindow("fileinput", (c) => {
+  const input = h("input", { type: "file" }) as HTMLInputElement;
+  const ok = h("button", { onclick: () => {
+    const f = input.files?.[0];
+    if (!f) return;
+    void f.text().then((text) => {
+      net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: text, name: f.name });
+      c.close();
+    });
+  } }, "OK");
+  c.body.append(h("div", { style: "margin-bottom: 6px" }, String(c.data.prompt ?? "")), input, h("div", { style: "margin-top: 6px; text-align: right" }, ok));
+});
+
+// ftp(): the server hands the player a file to save
+registerWindow("ftp", (c) => {
+  const blob = new Blob([String(c.data.content ?? "")], { type: "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = String(c.data.name ?? "file");
+  c.body.append(h("div", null, "Saving ", a.download, "..."));
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    c.close();
+  }, 0);
 });
 
 // alert(): a message and a row of buttons, the answer goes back to the server

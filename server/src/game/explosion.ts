@@ -256,7 +256,10 @@ export function empulse(epicenter: Atom | null, heavyRange: number, lightRange: 
 }
 
 /** GLOB.DYN_EX_SCALE */
-export const DYN_EX_SCALE = 0.5;
+export let DYN_EX_SCALE = 0.5;
+export function setDynExScale(scale: number) {
+  DYN_EX_SCALE = scale;
+}
 /** dyn_explosion(): an explosion sized from a single power value (100 power is a 5/10/20 explosion) */
 export function dynExplosion(epicenter: Atom | null, power: number, flashRange: number, adminlog = true, ignorecap = true, flameRange = 0, silent = false, smoke = true) {
   if (!power) return;

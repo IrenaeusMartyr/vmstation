@@ -2,6 +2,7 @@
 // menus (the hub, the notekeeper, the messenger, the atmospheric scan and whatever the cartridge adds), an ID slot,
 // a pen slot, a pAI slot, a flashlight, scanners, and messages sent through the message servers. The silicons'
 // built-in PDAs and their message commands are here too.
+import { logTalk, LogType } from "../individual_log";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -674,6 +675,7 @@ export class Pda extends Item implements UIHost {
       p.toChat(`${followLink(user)} ${ghostMessage}`, ChatType.Pda);
     }
     log(LogCategory.Pda, `${user.ckey}/(${user.name}) (PDA: ${initial(this.type, "name")} to ${targetText}) "${message}"`);
+    logTalk(user, message, LogType.Pda, `PDA: ${initial(this.type, "name")} to ${targetText}`);
     user.toChat(`<span class='info'>Message sent to ${e(targetText)}: "${message}"</span>`);
     this.picture = null;
     this.lastText = world.time;

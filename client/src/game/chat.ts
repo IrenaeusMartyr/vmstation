@@ -619,7 +619,16 @@ class Chat {
     }
     // Generic: data-ui + data-act + any other data-* become a ui action (pAI volunteering etc)
     if (action === "ui") {
-      const { action: _a, ui, act, ...params } = a.dataset;
+      const { action: _a, ui, act, p, ...rest } = a.dataset;
+      let params: Record<string, unknown> = rest;
+      // data-p: the params as JSON (the admin panels' Topic() links)
+      if (p) {
+        try {
+          params = { ...rest, ...JSON.parse(p) };
+        } catch {
+          params = rest;
+        }
+      }
       if (ui && act) net.ui(ui, act, params);
       return;
     }

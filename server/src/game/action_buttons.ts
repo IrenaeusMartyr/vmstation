@@ -7,6 +7,7 @@ import { escapeHtml as e } from "../engine/atom";
 
 /** Click modifiers from the client */
 interface Mods {
+  button?: unknown;
   shift?: unknown;
   ctrl?: unknown;
   alt?: unknown;
@@ -36,6 +37,9 @@ function toggleLock(p: Player, B: { locked?: boolean; moved?: string | null }, n
 
 /** /obj/screen/movable/action_button/Click() */
 export function actionButtonClick(p: Player, user: Mob, id: string, mods: Mods) {
+  // The client's own screen objects (build mode's buttons)
+  const S = p.screen.get(id);
+  if (S) return S.click(p, mods);
   const B = user.actions.find((a) => a.id === id);
   // The blob's and blobbernaut's screen objects click straight through
   if (!B) return user.useAction(id);
