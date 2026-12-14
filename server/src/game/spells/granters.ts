@@ -113,7 +113,7 @@ export class SpellGranter extends Granter {
     user.toChat(`<span class='notice'>You feel like you've experienced enough to cast ${e(this.spellname)}!</span>`);
     const S = createSpell(this.spell!);
     mindAddSpell(user, S);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} learned the spell ${this.spellname} (${S.name})`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} learned the spell ${this.spellname} (${S.name})`);
     this.onlearned(user);
   }
   override recoil(user: Mob) {

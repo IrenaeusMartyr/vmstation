@@ -135,7 +135,7 @@ function modificationTab(): string {
 }
 
 function panelData(p: Player) {
-  const view = views.get(p.ckey) ?? { tab: ManipulatorTab.Status, port: null };
+  const view = views.get(p.userkey) ?? { tab: ManipulatorTab.Status, port: null };
   const tabs = Object.values(ManipulatorTab).map((t) => (t === view.tab ? `<b>${t}</b>` : button(t, "tab", { tab: t }))).join(" | ");
   const body = view.tab === ManipulatorTab.Status ? statusTab() : view.tab === ManipulatorTab.Templates ? templatesTab(view.port) : modificationTab();
   return { html: `${tabs}<hr>${body}` };
@@ -152,8 +152,8 @@ async function act(p: Player, action: string, params: Record<string, unknown>) {
   if (!p.checkRights(R_ADMIN)) return;
   const user = p.mob;
   if (!user) return;
-  const view = views.get(p.ckey) ?? { tab: ManipulatorTab.Status, port: null };
-  views.set(p.ckey, view);
+  const view = views.get(p.userkey) ?? { tab: ManipulatorTab.Status, port: null };
+  views.set(p.userkey, view);
   const S = shuttleTemplates.get(String(params.shuttle_id ?? ""));
   switch (action) {
     case "tab":
@@ -183,8 +183,8 @@ async function act(p: Player, action: string, params: Record<string, unknown>) {
       const clock = M && clockOf(M);
       if (M && clock && clock.timer && clock.timeLeft(1) >= 50) {
         clock.setTimer(50);
-        messageAdmins(`${p.ckey} fast travelled ${M.name}`);
-        log(LogCategory.Admin, `${p.ckey} fast travelled ${M.name}`);
+        messageAdmins(`${p.userkey} fast travelled ${M.name}`);
+        log(LogCategory.Admin, `${p.userkey} fast travelled ${M.name}`);
         SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_manipulator", 1, M.name);
       }
       break;
@@ -210,8 +210,8 @@ async function act(p: Player, action: string, params: Record<string, unknown>) {
         if (mdp) {
           const T = world.turfAt(mdp.x, mdp.y, mdp.z);
           if (T) user.forceMove(T);
-          messageAdmins(`${p.ckey} loaded ${mdp.name} with the shuttle manipulator.`);
-          log(LogCategory.Admin, `${p.ckey} loaded ${mdp.name} with the shuttle manipulator.`);
+          messageAdmins(`${p.userkey} loaded ${mdp.name} with the shuttle manipulator.`);
+          log(LogCategory.Admin, `${p.userkey} loaded ${mdp.name} with the shuttle manipulator.`);
           SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_manipulator", 1, mdp.name);
         }
       }

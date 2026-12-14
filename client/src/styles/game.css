@@ -206,3 +206,8 @@ canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -web
 .vm-tooltip.operative .content { color: #FFFFFF; border-color: #750000; background-color: #350000; }
 .vm-tooltip.clockwork .wrap { border-color: #170800; }
 .vm-tooltip.clockwork .content { color: #B18B25; border-color: #000000; background-color: #5F380E; }
+
+/* The web admin panel (/admin): the admin panel docked at the left of the map, resizable from its edge */
+.panel-dock { flex: 0 0 auto; width: 460px; min-width: 320px; max-width: 70vw; resize: horizontal; overflow: hidden; display: flex; border-right: 5px solid var(--border); }
+.panel-dock .win.docked { position: relative; flex: 1; border: 0; border-radius: 0; box-shadow: none; min-width: 0; }
+.panel-dock .win.docked .win-title { cursor: default; }

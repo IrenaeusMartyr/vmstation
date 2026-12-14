@@ -14,7 +14,7 @@ test("forensics", async () => {
     if (t && t.isType("/turf/open/floor") && t.area.isType("/area/hallway") && !t.density) { here = t; break; }
   }
   const crook = world.spawn<any>("/mob/living/carbon/human", here);
-  crook.ckey = "crook";
+  crook.userkey = "crook";
   if (crook.slots.gloves) { const g = crook.slots.gloves; crook.unequip(g, true); g.qdel(); }
   const knife = world.spawn<any>("/obj/item/kitchen/knife", here);
   world.events.emit("touched", knife, crook, null);

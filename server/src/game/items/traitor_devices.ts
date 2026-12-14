@@ -32,7 +32,7 @@ export class Batterer extends Item {
       user.toChat("<span class='danger'>The mind batterer has been burnt out!</span>");
       return;
     }
-    log(LogCategory.Attack, `${user.ckey ?? user.name} knocked down people in the area with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? user.name} knocked down people in the area with ${this.name}`);
     // urange(10, user, 1): everything in range but the user's own turf
     const T = user.getTurf();
     if (T) {
@@ -77,7 +77,7 @@ export class RadLaser extends HealthAnalyzer implements UIHost {
       user.toChat("<span class='warning'>The radioactive microlaser is still recharging.</span>");
       return;
     }
-    log(LogCategory.Attack, `${user.ckey ?? user.name} irradiated ${M.ckey ?? M.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? user.name} irradiated ${M.userkey ?? M.name} with ${this.name}`);
     const cooldown = this.getCooldown();
     this.used = true;
     this.iconState = "health1";

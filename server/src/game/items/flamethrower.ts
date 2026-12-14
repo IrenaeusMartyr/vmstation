@@ -99,7 +99,7 @@ export class Flamethrower extends Item {
     const targetTurf = target.getTurf();
     const from = user.getTurf();
     if (!targetTurf || !from) return;
-    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} flamethrowered ${target.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} flamethrowered ${target.name} with ${this.name}`);
     void this.flameTurf(getLine(from, targetTurf));
   }
 
@@ -176,7 +176,7 @@ export class Flamethrower extends Item {
     if (this.lit) {
       SSobj.processing.add(this);
       if (!this.warnedAdmins) {
-        messageAdmins(`${e(user.ckey ?? user.name)} has lit a flamethrower.`);
+        messageAdmins(`${e(user.userkey ?? user.name)} has lit a flamethrower.`);
         this.warnedAdmins = true;
       }
     } else SSobj.processing.delete(this);

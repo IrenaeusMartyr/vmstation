@@ -35,12 +35,12 @@ test("check antagonists", async () => {
   const human = (name: string, job = "Assistant", client = true) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     if (client) h.client = stub();
-    h.ckey = `ckey${h.id}`;
+    h.userkey = `userkey${h.id}`;
     h.realName = name;
     h.name = name;
     const m = mindOf(h);
     m.assignedRole = job;
-    m.key = h.ckey;
+    m.userkey = h.userkey;
     return h;
   };
 
@@ -50,7 +50,7 @@ test("check antagonists", async () => {
   const admin = new Proxy(
     {
       key: "TestAdmin",
-      ckey: "testadmin",
+      userkey: "testadmin",
       mob: null,
       isAdmin: () => true,
       checkRights: () => true,

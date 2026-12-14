@@ -185,8 +185,8 @@ export class BsaFull extends Bsa {
       if (typeExists("/obj/effect/temp_visual/bsa_splash")) world.spawn("/obj/effect/temp_visual/bsa_splash", point);
     }
     const where = bullseye ? `${bullseye.area.name} (${bullseye.x}, ${bullseye.y}, ${bullseye.z})` : "nowhere";
-    messageAdmins(`${e(user.ckey ?? user.name)} has launched an artillery strike targeting ${e(where)}.`);
-    log(LogCategory.Game, `${user.ckey} has launched an artillery strike targeting ${where}.`);
+    messageAdmins(`${e(user.userkey ?? user.name)} has launched an artillery strike targeting ${e(where)}.`);
+    log(LogCategory.Game, `${user.userkey} has launched an artillery strike targeting ${where}.`);
     if (bullseye) explosion(bullseye, this.exPower, this.exPower * 2, this.exPower * 4);
     this.reload();
   }

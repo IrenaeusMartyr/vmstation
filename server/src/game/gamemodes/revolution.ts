@@ -92,7 +92,7 @@ export class RevolutionMode extends GameMode {
     }
     this.revolution = new RevolutionTeam();
     for (const revMind of this.headrevCandidates) {
-      log(LogCategory.Game, `${revMind.key} has been selected as a head rev`);
+      log(LogCategory.Game, `${revMind.userkey} has been selected as a head rev`);
       const newHead = new HeadRevolutionary();
       newHead.giveFlash = true;
       newHead.giveHud = true;

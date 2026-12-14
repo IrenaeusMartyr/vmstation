@@ -11,13 +11,13 @@ import { AdminRankDatum, adminRanks, customRanks, loadLegacyRanks, protectedRank
 /** /datum/admins */
 export class AdminDatum {
   rank: AdminRankDatum;
-  /** The ckey (or the settings' name for them) this datum belongs to */
+  /** The userkey (or the settings' name for them) this datum belongs to */
   target: string;
   owner: Player | null = null;
   deadmined = false;
 
-  constructor(R: AdminRankDatum, ckey: string, forceActive = false, isProtected = false) {
-    this.target = ckey;
+  constructor(R: AdminRankDatum, userkey: string, forceActive = false, isProtected = false) {
+    this.target = userkey;
     this.rank = R;
     if (isProtected) protectedAdmins.set(this.target, this);
     // only admins with +AUTOADMIN start admined
@@ -86,13 +86,13 @@ export const deadmins = new Map<string, AdminDatum>();
 /** GLOB.protected_admins: the settings' admins */
 export const protectedAdmins = new Map<string, AdminDatum>();
 
-/** The settings name an admin by their Discord id, Discord username or ckey (rankFor()'s keys) */
-function matches(C: { ckey: string; discordId: string; username?: string }, target: string) {
-  return target === C.ckey || target === C.discordId || (!!C.username && (target === C.username || target === C.username.toLowerCase()));
+/** The settings name an admin by their Discord id, Discord username or userkey (rankFor()'s keys) */
+function matches(C: { userkey: string; discordId: string; username?: string }, target: string) {
+  return target === C.userkey || target === C.discordId || (!!C.username && (target === C.username || target === C.username.toLowerCase()));
 }
 
 /** Whether a logging in session has an admin datum, active or deadminned (IsBanned()'s admin check) */
-export function sessionIsAdmin(s: { ckey: string; discordId: string; username?: string }): boolean {
+export function sessionIsAdmin(s: { userkey: string; discordId: string; username?: string }): boolean {
   return [...adminDatums.keys(), ...deadmins.keys()].some((target) => matches(s, target));
 }
 /** GLOB.directory[target] */
@@ -106,7 +106,7 @@ export function holderOf(C: Player): AdminDatum | null {
   for (const D of [...adminDatums.values(), ...deadmins.values()]) if (D.owner === C || matches(C, D.target)) return D;
   return null;
 }
-/** The datum for a ckey or settings name, active or deadminned */
+/** The datum for a userkey or settings name, active or deadminned */
 export function datumFor(target: string): AdminDatum | null {
   return adminDatums.get(target) ?? deadmins.get(target) ?? null;
 }
@@ -116,7 +116,7 @@ export function associateOnLogin(C: Player, devRank: AdminRank | null) {
   let D = holderOf(C);
   if (!D && devRank) {
     const R = adminRanks.find((r) => r.name === devRank);
-    if (R) D = new AdminDatum(R, C.ckey, true);
+    if (R) D = new AdminDatum(R, C.userkey, true);
   }
   if (!D) {
     C.rank = null;
@@ -188,14 +188,14 @@ export async function loadAdmins(noUpdate = false) {
       log(LogCategory.QueryDebug, "Error loading admins from database. Loading from backup.");
     } else {
       for (const row of rows) {
-        const adminCkey = row.ckey.toLowerCase().replace(/[^a-z0-9@]/g, "");
+        const adminUserkey = row.userkey.toLowerCase().replace(/[^a-z0-9@]/g, "");
         let skip = false;
         if (!rankNames.has(row.rank)) {
-          messageAdmins(`${adminCkey} loaded with invalid admin rank ${row.rank}.`);
+          messageAdmins(`${adminUserkey} loaded with invalid admin rank ${row.rank}.`);
           skip = true;
         }
-        if (adminDatums.has(adminCkey) || deadmins.has(adminCkey)) skip = true;
-        if (!skip) new AdminDatum(rankNames.get(row.rank)!, adminCkey);
+        if (adminDatums.has(adminUserkey) || deadmins.has(adminUserkey)) skip = true;
+        if (!skip) new AdminDatum(rankNames.get(row.rank)!, adminUserkey);
       }
     }
   }

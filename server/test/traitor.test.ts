@@ -32,7 +32,7 @@ test("traitor", async () => {
   const human = (name: string, uplinkSpawnLoc = UplinkSpawnLoc.Pda) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     h.client = stub({ uplinkSpawnLoc });
-    h.ckey = `ckey${h.id}`;
+    h.userkey = `userkey${h.id}`;
     h.realName = name;
     h.name = name;
     chat.set(h, []);
@@ -88,7 +88,7 @@ test("traitor", async () => {
   const bought = world.spawn<any>(sword.item, floor);
   assert.ok(alice.contents.some((I: any) => I.type === sword.item) || floor.contents.some((I: any) => I.type === sword.item && I !== bought), "delivered");
   bought.qdel();
-  const log = purchaseLogOf(mindOf(alice).key ?? alice.ckey)!;
+  const log = purchaseLogOf(mindOf(alice).userkey ?? alice.userkey)!;
   assert.ok(log && log.purchasedNames().includes("Energy Sword") && log.totalSpent === sword.cost, "logged");
   assert.ok(log.generateRender().includes("Energy Sword"), "rendered for the round end");
 
@@ -190,7 +190,7 @@ test("traitor", async () => {
   // An AI traitor is a malfunctioning AI: law zero and the syndicate channel
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor);
   ai.client = stub({});
-  ai.ckey = `ckey${ai.id}`;
+  ai.userkey = `userkey${ai.id}`;
   const malf = T.makeMalf(ai)!;
   assert.equal(malf.traitorKind, T.TraitorKind.Ai);
   assert.ok(T.isMalfAi(ai));

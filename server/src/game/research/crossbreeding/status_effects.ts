@@ -7,7 +7,7 @@ import { Stat } from "../../../engine/mob";
 import { Trait } from "../../../engine/traits";
 import { world } from "../../../engine/world";
 import { game } from "../../hooks";
-import { setCkey, type Mind } from "../../mind";
+import { setUserkey, type Mind } from "../../mind";
 import { doSparks } from "../../effects/effects";
 import { TurfWet } from "../../turfs/wet_floor";
 import { OpenTurf } from "../../turfs/turfs";
@@ -155,7 +155,7 @@ defineStatus({
     if (clone?.mind) clone.mind.transferTo(s.owner);
     else if (originalmind) {
       originalmind.transferTo(s.owner);
-      if (originalmind.key) setCkey(s.owner, originalmind.key);
+      if (originalmind.userkey) setUserkey(s.owner, originalmind.userkey);
     }
     if (clone) {
       clone.unequipEverything();

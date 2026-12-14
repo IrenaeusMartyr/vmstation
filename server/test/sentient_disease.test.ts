@@ -90,7 +90,7 @@ test("sentient disease", async () => {
     ghostPlayer.setMob(ghost);
     const ev = await runGhostRole("sentient_disease", [ghostPlayer]);
     const V = ev.spawnedMobs[0];
-    assert.ok(V?.isType("/mob/camera/disease") && V.ckey === "disease_ghost", "the overmind");
+    assert.ok(V?.isType("/mob/camera/disease") && V.userkey === "disease_ghost", "the overmind");
     const lvl = world.level(world.stationZ)!;
     assert.equal(V.x, Math.round(lvl.width * 0.5));
     assert.ok(mindOf(V).antagDatums.length, "the disease antagonist");

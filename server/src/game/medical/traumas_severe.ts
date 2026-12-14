@@ -133,7 +133,7 @@ class Monophobia extends BrainTrauma {
     for (const M of world.oview(o, 7)) {
       // Ghosts ain't people
       if (!(M instanceof Living)) continue;
-      if (M.isType("/mob/living/simple_animal/pet") || M.ckey) return false;
+      if (M.isType("/mob/living/simple_animal/pet") || M.userkey) return false;
     }
     return true;
   }

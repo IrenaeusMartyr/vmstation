@@ -8,7 +8,7 @@ test("permissions panel", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
-  const { playersByCkey } = await import("../src/net/room");
+  const { playersByUserkey } = await import("../src/net/room");
   const { prompts } = await import("../src/game/input");
   const { runVerb } = await import("../src/game/verbs");
   const { holderTopic } = await import("../src/admin/topic");
@@ -17,8 +17,8 @@ test("permissions panel", async () => {
   const { db } = await import("../src/database/db");
   await bootGame();
 
-  const mk = (ckey: string) => {
-    const p: any = new Player(ckey, ckey, `id_${ckey}`, null, null);
+  const mk = (userkey: string) => {
+    const p: any = new Player(userkey, userkey, `id_${userkey}`, null, null);
     p.chat = [] as string[];
     p.windows = [] as any[];
     p.toChat = (m: string) => p.chat.push(m);
@@ -28,7 +28,7 @@ test("permissions panel", async () => {
     p.send = () => {};
     p.sendSound = () => {};
     world.players.add(p);
-    playersByCkey.set(ckey, p);
+    playersByUserkey.set(userkey, p);
     return p;
   };
   let answers: unknown[] = [];
@@ -41,7 +41,7 @@ test("permissions panel", async () => {
   const u = `${Date.now() % 1e8}`;
 
   const gm = mk(`gm${u}`);
-  const D = new AdminDatum(rankNamed("gamemaster")!, gm.ckey, true);
+  const D = new AdminDatum(rankNamed("gamemaster")!, gm.userkey, true);
   D.associate(gm);
   assert.equal(gm.rank, "gamemaster");
   assert.equal(gm.rights, R_EVERYTHING);

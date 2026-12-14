@@ -655,7 +655,7 @@ export class Mulebot extends Bot implements UIHost {
     if (this.wires.isCut(WIRE_AVOIDANCE) && obs instanceof Living) {
       if (obs.isType("/mob/living/silicon/robot")) this.visibleMessage(`<span class='danger'>${e(this.name)} bumps into ${e(obs.name)}!</span>`);
       else if (!this.paicard) {
-        log(LogCategory.Attack, `${this.name} knocked down ${obs.ckey ?? "npc"}/${obs.name}`);
+        log(LogCategory.Attack, `${this.name} knocked down ${obs.userkey ?? "npc"}/${obs.name}`);
         this.visibleMessage(`<span class='danger'>${e(this.name)} knocks over ${e(obs.name)}!</span>`);
         obs.paralyze(160);
       }
@@ -665,7 +665,7 @@ export class Mulebot extends Bot implements UIHost {
 
   /** RunOver(): from a human's Crossed() when it drives onto them */
   runOver(H: Human) {
-    log(LogCategory.Attack, `${this.name} ran over ${H.ckey ?? "npc"}/${H.name} (DAMTYPE: BRUTE)`);
+    log(LogCategory.Attack, `${this.name} ran over ${H.userkey ?? "npc"}/${H.name} (DAMTYPE: BRUTE)`);
     H.visibleMessage(`<span class='danger'>${e(this.name)} drives over ${e(H.name)}!</span>`, `<span class='userdanger'>${e(this.name)} drives over you!</span>`);
     this.playSound("sound/effects/splat.ogg", 50, true);
     const damage = rand(5, 15);

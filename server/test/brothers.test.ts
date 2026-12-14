@@ -23,7 +23,7 @@ test("blood brothers", async () => {
   const chat = new Map<any, string[]>();
   const human = (name: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
-    h.ckey = name.toLowerCase().replace(/ /g, "");
+    h.userkey = name.toLowerCase().replace(/ /g, "");
     h.realName = h.name = name;
     const log: string[] = [];
     chat.set(h, log);

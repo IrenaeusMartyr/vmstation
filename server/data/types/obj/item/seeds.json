@@ -2302,7 +2302,7 @@
    "yield": 1,
    "potency": 30,
    "volume": 5,
-   "ckey": null,
+   "userkey": null,
    "realName": null,
    "mind": null,
    "bloodGender": null,

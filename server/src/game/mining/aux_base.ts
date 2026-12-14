@@ -113,7 +113,7 @@ export class AuxBaseConsole extends Computer implements UIHost {
         this.playSound("sound/machines/warning-buzzer.ogg", 70, false);
         this.launchWarning = false;
       } else this.say("Shuttle request uploaded. Please stand away from the doors.");
-      log(LogCategory.Game, `${user.ckey} sent ${sh.id} to ${dest}`);
+      log(LogCategory.Game, `${user.userkey} sent ${sh.id} to ${dest}`);
       this.launching = true;
       this.addTimer(() => {
         SSshuttle.moveToTransit(sh);

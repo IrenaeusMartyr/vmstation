@@ -19,7 +19,7 @@ test("safes, gym equipment and the mop bucket", async () => {
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", at(0));
   u.client = stub();
-  u.ckey = "safecracker";
+  u.userkey = "safecracker";
 
   // A safe: locked until both tumblers line up
   const safe = world.spawn<any>("/obj/structure/safe", at(1));

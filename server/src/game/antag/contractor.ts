@@ -439,7 +439,7 @@ export class ContractorData {
       itemIcons += `<span class='tooltip_container' title='${e(`${purchase.name} - ${purchase.cost} Rep: ${purchase.desc}`)}'>[ <i class="fas ${purchase.itemIcon}"></i> ]</span>`;
       totalSpentRep += purchase.cost;
       // Reinforcements show who played them
-      if (purchase instanceof ContractorPartnerItem && purchase.partnerMind) supportUnit += `<br><b>${e(purchase.partnerMind.key ?? "")}</b> played <b>${e(purchase.partnerMind.current?.name ?? "")}</b>, their contractor support unit.`;
+      if (purchase instanceof ContractorPartnerItem && purchase.partnerMind) supportUnit += `<br><b>${e(purchase.partnerMind.userkey ?? "")}</b> played <b>${e(purchase.partnerMind.current?.name ?? "")}</b>, their contractor support unit.`;
     }
     if (this.hub?.purchasedItems.length) result += `<br>(used ${totalSpentRep} Rep) ${itemIcons}`;
     result += "<br>";

@@ -23,7 +23,7 @@ import { stationName } from "../station_name";
 import { SSshuttle, ShuttleMode, EMERGENCY_CALL_TIME } from "../shuttle/emergency";
 import { GOAL_TYPES, stationGoals, type StationGoal } from "../station_goals/goals";
 import { pick, rand, shuffle } from "../util";
-import { toCkey } from "../../auth/session";
+import { toUserkey } from "../../auth/session";
 import { antagRep, antagRepChange } from "../antag_rep";
 import { repeatedModeWeight } from "./recent_modes";
 import { gameOptions } from "./game_options";
@@ -158,7 +158,7 @@ export abstract class GameMode extends Datum {
   protected markAntagonist(mind: Mind, specialRole: string): void {
     mind.specialRole = specialRole;
     mind.restrictedRoles = [...this.restrictedJobs];
-    log(LogCategory.Game, `${mind.key} has been selected as a ${specialRole}`);
+    log(LogCategory.Game, `${mind.userkey} has been selected as a ${specialRole}`);
   }
 
   /**
@@ -338,7 +338,7 @@ export abstract class GameMode extends Datum {
     // Tickets start at DEFAULT_ANTAG_TICKETS, and up to MAX_TICKETS_PER_ROLL more come out of the bank
     const defaultTickets = gameOptions.defaultAntagTickets;
     const maxTicketsPerRoll = gameOptions.maxTicketsPerRoll + defaultTickets;
-    const tickets = (mind: Mind) => Math.min((antagRep.get(toCkey(mind.key ?? "")) ?? 0) + defaultTickets, maxTicketsPerRoll);
+    const tickets = (mind: Mind) => Math.min((antagRep.get(toUserkey(mind.userkey ?? "")) ?? 0) + defaultTickets, maxTicketsPerRoll);
     let totalTickets = 0;
     for (const mind of candidates) totalTickets += tickets(mind);
     const antagSelect = rand(1, totalTickets);
@@ -348,7 +348,7 @@ export abstract class GameMode extends Datum {
       const spend = tickets(mind);
       current += spend;
       if (antagSelect >= previous && antagSelect <= current - 1) {
-        antagRepChange.set(toCkey(mind.key ?? ""), -(spend - defaultTickets));
+        antagRepChange.set(toUserkey(mind.userkey ?? ""), -(spend - defaultTickets));
         return mind;
       }
     }
@@ -567,9 +567,9 @@ function isLivingAntag(M: Mob): boolean {
 function displayRoundstartLogoutReport(): void {
   const lines = ["<span class='boldnotice'>Roundstart logout report</span>"];
   for (const L of world.mobs) {
-    if (!L.isType("/mob/living") || !L.ckey || !L.mind) continue;
+    if (!L.isType("/mob/living") || !L.userkey || !L.mind) continue;
     const job = (L as Mob & { job?: string | null }).job ?? "";
-    const who = `<b>${L.name}</b> (${L.ckey}), the ${job}`;
+    const who = `<b>${L.name}</b> (${L.userkey}), the ${job}`;
     const client = L.client;
     if (!client) {
       const ghost = [...world.mobs].find((g) => g.isType("/mob/dead/observer") && g.mind === L.mind);
@@ -585,7 +585,7 @@ function displayRoundstartLogoutReport(): void {
     else if (L.stat === Stat.Dead) lines.push(`${who} (Dead)`);
     else failed = false;
     // People who died or left gain no reputation; people who rolled antagonist still lose theirs
-    if (failed && (antagRepChange.get(client.ckey) ?? 0) > 0) antagRepChange.set(client.ckey, 0);
+    if (failed && (antagRepChange.get(client.userkey) ?? 0) > 0) antagRepChange.set(client.userkey, 0);
   }
   for (const p of world.players) if (p.isAdmin()) p.toChat(lines.join("<br>"));
 }

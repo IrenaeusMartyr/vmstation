@@ -308,7 +308,7 @@ export class FireLemon extends Grown {
   override type = "/obj/item/reagent_containers/food/snacks/grown/firelemon";
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(user.name)} primes ${e(this.name)}!</span>`, `<span class='userdanger'>You prime ${e(this.name)}!</span>`);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} primed a ${this.name} for detonation`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} primed a ${this.name} for detonation`);
     (user as Mob & { throwMode?: boolean }).throwMode = true;
     this.iconState = "firelemon_active";
     this.changed();
@@ -465,7 +465,7 @@ export class CherryBomb extends Grown {
   override type = "/obj/item/reagent_containers/food/snacks/grown/cherry_bomb";
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(user.name)} plucks the stem from ${e(this.name)}!</span>`, `<span class='userdanger'>You pluck the stem from ${e(this.name)}, which begins to hiss loudly!</span>`);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} primed a ${this.name} for detonation`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} primed a ${this.name} for detonation`);
     this.prime();
   }
   override deconstruct(disassembled = true) {
@@ -507,8 +507,8 @@ export class Novaflower extends GrownItem {
     target.toChat(`<span class='danger'>You are lit on fire from the intense heat of the ${e(this.name)}!</span>`);
     target.fireStacks += (this.seed?.potency ?? 0) / 20;
     if (target.igniteMob()) {
-      messageAdmins(`${e(user.ckey ?? user.name)} set ${e(target.ckey ?? target.name)} on fire with ${e(this.name)}`);
-      log(LogCategory.Attack, `${user.ckey} set ${target.ckey ?? target.name} on fire with ${this.name}`);
+      messageAdmins(`${e(user.userkey ?? user.name)} set ${e(target.userkey ?? target.name)} on fire with ${e(this.name)}`);
+      log(LogCategory.Attack, `${user.userkey} set ${target.userkey ?? target.name} on fire with ${this.name}`);
     }
   }
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
@@ -560,7 +560,7 @@ export class Nettle extends Grown {
     await super.attack(target, user);
     if (!(target instanceof Living)) return;
     target.toChat("<span class='danger'>You are stunned by the powerful acid of the Deathnettle!</span>");
-    log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} attacked ${target.userkey ?? "npc"}/${target.name} with ${this.name}`);
     target.eyeBlurry = Math.max(target.eyeBlurry, this.force / 7);
     if (prob(20)) {
       target.unconscious(this.force / 0.3);

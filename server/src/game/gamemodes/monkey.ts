@@ -36,7 +36,7 @@ export class MonkeyMode extends GameMode {
       this.carriers.push(carrier);
       carrier.specialRole = "Monkey Leader";
       carrier.restrictedRoles = [...this.restrictedJobs];
-      log(LogCategory.Game, `${carrier.key} has been selected as a Jungle Fever carrier`);
+      log(LogCategory.Game, `${carrier.userkey} has been selected as a Jungle Fever carrier`);
       this.antagCandidates.splice(this.antagCandidates.indexOf(carrier), 1);
     }
     if (!this.carriers.length) {

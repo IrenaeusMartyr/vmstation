@@ -11,7 +11,7 @@ import { Movable, distance } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { isSubtype, typeExists } from "../../engine/typetree";
 import { block } from "../../game/procedural_mapping";
-import { ckey, pick, prob, rand } from "../../game/util";
+import { userkey, pick, prob, rand } from "../../game/util";
 import { adminProcUsr } from "../callproc";
 import { locate } from "../view_variables";
 
@@ -46,12 +46,12 @@ export function _block(Start: Turf, End: Turf) {
   return block(Start, End);
 }
 
-export function _ckey(Key: string) {
-  return ckey(String(Key));
+export function _userkey(Key: string) {
+  return userkey(String(Key));
 }
 
-/** ckeyEx(): the case kept, and "_" and "-" too */
-export function _ckeyEx(Key: string) {
+/** userkeyEx(): the case kept, and "_" and "-" too */
+export function _userkeyEx(Key: string) {
   return String(Key).replace(/[^A-Za-z0-9_\-@]/g, "");
 }
 

@@ -279,7 +279,7 @@ export class PossessorCrystal extends AnomalousCrystal {
     for (const t of here ? world.turfsInRange(here, 1) : []) {
       for (const a of t.contents) {
         if (!(a instanceof SimpleAnimal)) continue;
-        if (a.meleeDamageUpper > 5 || a.mobSize >= 3 || a.ckey || a.stat) return true;
+        if (a.meleeDamageUpper > 5 || a.mobSize >= 3 || a.userkey || a.stat) return true;
         const s = world.spawn<StasisCloset>("/obj/structure/closet/stasis", a);
         s.holderAnimal = a;
         s.take(user);

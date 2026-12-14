@@ -1111,8 +1111,8 @@ class NinjaEvent extends GhostRole {
     ninjaDatum.helpingStation = prob(50);
     mind.addAntagDatum(ninjaDatum);
     this.spawnedMobs.push(ninja);
-    messageAdmins(`${escapeHtml(ninja.ckey ?? "?")} has been made into a ninja by an event.`);
-    log(LogCategory.Game, `${ninja.ckey} was spawned as a ninja by an event.`);
+    messageAdmins(`${escapeHtml(ninja.userkey ?? "?")} has been made into a ninja by an event.`);
+    log(LogCategory.Game, `${ninja.userkey} was spawned as a ninja by an event.`);
     return SpawnStatus.Successful;
   }
 }

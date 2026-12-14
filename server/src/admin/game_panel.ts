@@ -44,7 +44,7 @@ import { R_ADMIN, R_SERVER, R_SPAWN, R_VAREDIT, R_DEBUG } from "./rights";
 import { restartWorld } from "./check_antagonists";
 
 const A = (args: Record<string, unknown>, text: string) => `<A ${holderHref(args)}>${text}</A>`;
-const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const adminLog = (text: string) => log(LogCategory.Admin, text);
 const open = (p: Player, name: string, html: string, width: number, height: number, title = name, kind = "browse") =>
   p.openWindow({ id: `holder:${name}`, kind, title, width, height, data: { html } });
@@ -841,20 +841,20 @@ export function kickClientsInLobby(message: string | null, kickOnlyAfk = false):
 
 /** cmd_ghost_drag(): true when the drag was trapped */
 export async function cmdGhostDrag(p: Player, frommob: Observer, tomob: Mob): Promise<boolean> {
-  // this is the exact two check rights checks required to edit a ckey with vv.
+  // this is the exact two check rights checks required to edit a userkey with vv.
   if (!p.checkRights(R_VAREDIT) || !p.checkRights(R_SPAWN | R_DEBUG)) return false;
-  if (!frommob.ckey || !p.mob) return false;
+  if (!frommob.userkey || !p.mob) return false;
   let question = "";
-  if (tomob.ckey) question = `This mob already has a user (${tomob.ckey}) in control of it! `;
-  question += `Are you sure you want to place ${frommob.name}(${frommob.ckey}) in control of ${tomob.name}?`;
+  if (tomob.userkey) question = `This mob already has a user (${tomob.userkey}) in control of it! `;
+  question += `Are you sure you want to place ${frommob.name}(${frommob.userkey}) in control of ${tomob.name}?`;
   if ((await prompts.alert(p.mob, question, "Place ghost in control of mob?", ["Yes", "No"])) !== "Yes") return true;
   // make sure the mobs don't go away while we waited for a response
   if (frommob.destroyed || tomob.destroyed) return true;
   tomob.ghostize(false);
-  messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} has put ${e(frommob.ckey ?? "")} in control of ${e(tomob.name)}.</span>`);
-  adminLog(`${usrKey(p)} stuffed ${frommob.ckey} into ${tomob.name}.`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} has put ${e(frommob.userkey ?? "")} in control of ${e(tomob.name)}.</span>`);
+  adminLog(`${usrKey(p)} stuffed ${frommob.userkey} into ${tomob.name}.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Ghost Drag Control");
-  tomob.ckey = frommob.ckey;
+  tomob.userkey = frommob.userkey;
   frommob.qdel();
   return true;
 }
@@ -863,8 +863,8 @@ export async function cmdGhostDrag(p: Player, frommob: Observer, tomob: Mob): Pr
 export function adminGreet(p: Player, logout = false) {
   if (!SSticker.hasRoundStarted()) return;
   let string = "";
-  if (logout && settings.admins.announceAdminLogout) string = `Admin logout: ${e(keyName(p.mob ?? p.ckey))}`;
-  else if (!logout && settings.admins.announceAdminLogin && p.prefs.announceLogin) string = `Admin login: ${e(keyName(p.mob ?? p.ckey))}`;
+  if (logout && settings.admins.announceAdminLogout) string = `Admin logout: ${e(keyName(p.mob ?? p.userkey))}`;
+  else if (!logout && settings.admins.announceAdminLogin && p.prefs.announceLogin) string = `Admin login: ${e(keyName(p.mob ?? p.userkey))}`;
   if (string) messageAdminsHtml(string);
 }
 
@@ -887,7 +887,7 @@ const mobArgOf = async (p: Player, a: Record<string, unknown>, title: string): P
   }
   if (!p.mob) return null;
   const mobs = [...world.mobs].filter((m) => !m.destroyed);
-  const names = mobs.map((m) => `${m.name} (${m.ckey ?? "no key"}) #${m.id}`);
+  const names = mobs.map((m) => `${m.name} (${m.userkey ?? "no key"}) #${m.id}`);
   const pickName = await prompts.choose(p.mob, title, names);
   return pickName ? mobs[names.indexOf(pickName)] ?? null : null;
 };

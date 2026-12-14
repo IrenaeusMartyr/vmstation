@@ -18,7 +18,7 @@
  "/datum/tgs_chat_command/ahelp": {
   "vars": {
    "name": "ahelp",
-   "helpText": "<ckey|ticket #> <message|ticket <close|resolve|icissue|reject|reopen <ticket #>|list>>",
+   "helpText": "<userkey|ticket #> <message|ticket <close|resolve|icissue|reject|reopen <ticket #>|list>>",
    "adminOnly": true
   },
   "parent": "/datum/tgs_chat_command"

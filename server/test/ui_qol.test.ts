@@ -23,7 +23,7 @@ test("interface conveniences", async () => {
   const u = world.spawn<any>("/mob/living/carbon/human", at(0));
   u.client = client;
   client.mob = u;
-  u.ckey = "user";
+  u.userkey = "user";
   u.doAfter = async () => true;
   u.doMob = async () => true;
 

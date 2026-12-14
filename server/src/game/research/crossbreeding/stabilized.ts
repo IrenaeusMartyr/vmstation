@@ -12,7 +12,7 @@ import { pathOf, resolvedVars, subtypesOf } from "../../../engine/typetree";
 import { world } from "../../../engine/world";
 import { SSobj } from "../../../controllers/subsystems";
 import { prompts } from "../../input";
-import { setCkey, type Mind } from "../../mind";
+import { setUserkey, type Mind } from "../../mind";
 import { BODYTEMP_NORMAL } from "../../atmos/breathing";
 import { explosion } from "../../explosion";
 import { doSparks } from "../../effects/effects";
@@ -578,7 +578,7 @@ stabilized("gold", {
       familiar.copyKnownLanguagesFrom(s.owner, false);
       if (linked.savedMind) {
         linked.savedMind.transferTo(familiar);
-        setCkey(familiar, linked.savedMind.key);
+        setUserkey(familiar, linked.savedMind.userkey);
       }
     } else if (familiar.mind) linked.savedMind = familiar.mind;
   },

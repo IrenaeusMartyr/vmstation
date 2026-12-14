@@ -228,7 +228,7 @@ export class VocalSignal extends SubspaceSignal {
     const logText = `[${getRadioName(this.frequency)}] ${spansPart}"${message}" (language: ${this.data.language ?? ""})`;
     const sourceMob = this.virt.source;
     if (sourceMob instanceof Mob) {
-      log(LogCategory.Telecomms, `${sourceMob.ckey ?? "*no key*"}/${sourceMob.name} ${logText}`);
+      log(LogCategory.Telecomms, `${sourceMob.userkey ?? "*no key*"}/${sourceMob.name} ${logText}`);
       logMessage(sourceMob, logText, LogType.Telecomms);
     }
     else log(LogCategory.Telecomms, `${sourceMob?.name ?? ""} ${logText} (${areaCoord(sourceMob?.getTurf())})`);

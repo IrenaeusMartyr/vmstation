@@ -76,7 +76,7 @@ export class VoidCore extends Rtg {
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     if (!this.goingKaboom && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
-      logBomber(`${(P.firer instanceof Mob ? P.firer.ckey : null) ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
+      logBomber(`${(P.firer instanceof Mob ? P.firer.userkey : null) ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
       this.overload();
     }
     return r;

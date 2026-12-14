@@ -1,4 +1,4 @@
-// vite config. two pages: /signin and /game
+// vite config. three pages: /signin, /game and the web admin panel at /admin
 import { defineConfig } from "vite";
 import path from "node:path";
 
@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         signin: path.resolve(__dirname, "signin.html"),
         game: path.resolve(__dirname, "game.html"),
+        admin: path.resolve(__dirname, "admin.html"),
       },
     },
   },

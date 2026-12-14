@@ -42,7 +42,7 @@ const SCRAPE_ALL = 1000;
 const CHANGETURF_DEFER_CHANGE = 1;
 
 const coord = (A: Atom) => `(${A.x},${A.y},${A.z})`;
-const logBuild = (c: Player, text: string) => log(LogCategory.Admin, `Build Mode: ${c.mob ? keyName(c.mob) : c.ckey} ${text}`);
+const logBuild = (c: Player, text: string) => log(LogCategory.Admin, `Build Mode: ${c.mob ? keyName(c.mob) : c.userkey} ${text}`);
 
 /** /datum/buildmode_mode */
 abstract class BuildmodeMode {
@@ -633,7 +633,7 @@ export class Buildmode implements ClickIntercept {
 export function togglebuildmode(M: Mob, usr: Mob | null = M) {
   const C = M.client;
   if (!C) return;
-  const usrName = usr ? keyName(usr) : C.ckey;
+  const usrName = usr ? keyName(usr) : C.userkey;
   if (C.clickIntercept instanceof Buildmode) {
     C.clickIntercept.quit();
     log(LogCategory.Admin, `${usrName} has left build mode.`);

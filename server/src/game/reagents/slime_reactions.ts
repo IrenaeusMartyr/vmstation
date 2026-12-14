@@ -81,9 +81,9 @@ export function chemicalMobSpawn(holder: Reagents, amountToSpawn: number, reacti
   const where = `${T.area?.name ?? "nowhere"} (${T.x}, ${T.y}, ${T.z})`;
   let carrier: Mob | null = null;
   for (let l: Atom | null = A; l && !carrier; l = l.loc) if (l.isType("/mob")) carrier = l as Mob;
-  const lastkey = lastFingerprint(A);
-  messageAdmins(`A ${escapeHtml(reactionName)} reaction has occurred in ${escapeHtml(where)}${carrier ? ` - Carried By: ${escapeHtml(carrier.name)}` : ` - Last Fingerprint: ${escapeHtml(lastkey ?? "N/A")}`}`);
-  log(LogCategory.Game, `${reactionName} chemical mob spawn reaction occuring at ${where} carried by ${carrier?.ckey ?? "*null*"} with last fingerprint ${lastkey ?? "N/A"}`);
+  const lastUserkey = lastFingerprint(A);
+  messageAdmins(`A ${escapeHtml(reactionName)} reaction has occurred in ${escapeHtml(where)}${carrier ? ` - Carried By: ${escapeHtml(carrier.name)}` : ` - Last Fingerprint: ${escapeHtml(lastUserkey ?? "N/A")}`}`);
+  log(LogCategory.Game, `${reactionName} chemical mob spawn reaction occuring at ${where} carried by ${carrier?.userkey ?? "*null*"} with last fingerprint ${lastUserkey ?? "N/A"}`);
   world.playSound(T, "sound/effects/phasein.ogg", 100, true);
   for (const C of world.mobsInView(T)) if (C instanceof Carbon) C.flashAct();
   for (let i = 1; i <= amountToSpawn; i++) {
@@ -332,7 +332,7 @@ def(
       if (T) world.spawn("/obj/effect/timestop", T);
       if (extract instanceof SlimeExtract && !extract.destroyed && extract.uses > 0) {
         const lastkey = lastFingerprint(extract);
-        const lastheld = lastkey ? ([...world.mobs].find((m) => m.ckey === lastkey) ?? null) : null;
+        const lastheld = lastkey ? ([...world.mobs].find((m) => m.userkey === lastkey) ?? null) : null;
         if (lastheld && !lastheld.putInHands(extract, false)) {
           const LT = lastheld.getTurf();
           if (LT) extract.forceMove(LT);

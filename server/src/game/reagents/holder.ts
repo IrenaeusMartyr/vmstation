@@ -585,13 +585,13 @@ export class Reagents {
         if (R.overdoseThreshold && R.volume >= R.overdoseThreshold && !R.overdosed) {
           R.overdosed = true;
           R.overdoseStart(C);
-          log(LogCategory.Game, `${C.ckey ?? "npc"}/${C.name} has started overdosing on ${R.name} at ${R.volume} units.`);
+          log(LogCategory.Game, `${C.userkey ?? "npc"}/${C.name} has started overdosing on ${R.name} at ${R.volume} units.`);
         }
         if (R.addictionThreshold && R.volume >= R.addictionThreshold && !this.addictionList.some((A) => R.isType(A.type))) {
           this.addictionList.push(createReagent(R.type));
           // COMSIG_CARBON_GAIN_ADDICTION, from the newer /tg/station (the burdened read it)
           world.events.emit("carbonGainAddiction", C, R.type);
-          log(LogCategory.Game, `${C.ckey ?? "npc"}/${C.name} has become addicted to ${R.name} at ${R.volume} units.`);
+          log(LogCategory.Game, `${C.userkey ?? "npc"}/${C.name} has become addicted to ${R.name} at ${R.volume} units.`);
         }
         if (R.overdosed) R.overdoseProcess(C);
         // You're satisfied for a good while

@@ -63,7 +63,7 @@ export class Jukebox extends Machinery {
     this.active = true;
     this.startedAt = Date.now();
     this.say(`Now playing: ${song.title}`);
-    log(LogCategory.Game, `${user?.ckey ?? "?"} played ${song.title} on ${this.name} at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Game, `${user?.userkey ?? "?"} played ${song.title} on ${this.name} at ${this.x},${this.y},${this.z}`);
     this.updateIcon();
   }
 

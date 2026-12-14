@@ -123,7 +123,7 @@ export class Match extends Item {
 
   override attack(M: Mob, user: Mob): unknown {
     if (!(M instanceof Living)) return undefined;
-    if (this.lit && M.igniteMob()) log(LogCategory.Attack, `${user.ckey} set ${M.ckey ?? M.name} on fire with ${this.name}`);
+    if (this.lit && M.igniteMob()) log(LogCategory.Attack, `${user.userkey} set ${M.userkey ?? M.name} on fire with ${this.name}`);
     const cig = helpLightCig(M);
     if (this.lit && cig && user.intent === Intent.Help) {
       if (cig.lit) user.toChat(`<span class='warning'>${e(cig.name)} is already lit!</span>`);
@@ -517,7 +517,7 @@ export class Lighter extends Item {
   }
 
   override attack(M: Mob, user: Mob): unknown {
-    if (this.lit && M instanceof Living && M.igniteMob()) log(LogCategory.Attack, `${user.ckey} set ${M.ckey ?? M.name} on fire with ${this.name}`);
+    if (this.lit && M instanceof Living && M.igniteMob()) log(LogCategory.Attack, `${user.userkey} set ${M.userkey ?? M.name} on fire with ${this.name}`);
     const cig = helpLightCig(M);
     if (this.lit && cig && user.intent === Intent.Help) {
       if (cig.lit) user.toChat(`<span class='warning'>The ${e(cig.name)} is already lit!</span>`);

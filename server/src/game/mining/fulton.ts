@@ -89,7 +89,7 @@ export class ExtractionPack extends Item {
     const beacon = this.beacon;
     if (!beacon || a.destroyed) return;
     user.toChat(`<span class='notice'>You attach the pack to ${e(a.name)} and activate it.</span>`);
-    log(LogCategory.Game, `${user.ckey} fultoned ${a instanceof Living ? `${a.ckey ?? "npc"}/` : ""}${a.name} to ${beacon.name}`);
+    log(LogCategory.Game, `${user.userkey} fultoned ${a instanceof Living ? `${a.userkey ?? "npc"}/` : ""}${a.name} to ${beacon.name}`);
     this.usesLeft--;
     if (this.usesLeft <= 0) {
       user.unequip(this, true);

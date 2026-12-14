@@ -179,7 +179,7 @@ export class Chick extends SimpleAnimal {
   override life(seconds: number) {
     super.life(seconds);
     if (this.stat === Stat.Dead || this.destroyed) return;
-    if (!this.stat && !this.ckey) {
+    if (!this.stat && !this.userkey) {
       this.amountGrown += rand(1, 2);
       if (this.amountGrown >= 100) {
         world.spawn("/mob/living/simple_animal/chicken", this.loc);

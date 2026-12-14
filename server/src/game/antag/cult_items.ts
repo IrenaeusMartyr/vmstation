@@ -352,7 +352,7 @@ export class ShuttleCurse extends Item {
     if (surplus > 0) SSshuttle.blockRecall(surplus);
     user.toChat("<span class='danger'>You shatter the orb! A dark essence spirals into the air, then disappears.</span>");
     user.playSound("sound/effects/glassbr1.ogg", 50, true);
-    log(LogCategory.Game, `${user.ckey} cursed the emergency shuttle`);
+    log(LogCategory.Game, `${user.userkey} cursed the emergency shuttle`);
     curseLimit++;
     this.qdel();
     setTimeout(() => {

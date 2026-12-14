@@ -314,7 +314,7 @@ export class Medal extends Accessory {
     commendations.push(`${by} awarded <b>${e(target.realName || target.name)}</b> the <span class='medaltext'>${e(this.name)}</span>! \n- ${e(reason)}`);
     this.commended = true;
     this.desc += `<br>The inscription reads: ${e(reason)} - ${e(by)}`;
-    log(LogCategory.Game, `${target.ckey ?? target.name} was given the following commendation by ${user.ckey ?? user.name}: ${reason}`);
+    log(LogCategory.Game, `${target.userkey ?? target.name} was given the following commendation by ${user.userkey ?? user.name}: ${reason}`);
   }
 }
 registerUI("commend", async (p, _action, params) => {

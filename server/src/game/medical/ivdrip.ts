@@ -163,7 +163,7 @@ export class IVDrip extends Machinery {
       if (!user.transferItemTo(W, this)) return true;
       this.beaker = W;
       user.toChat(`<span class='notice'>You attach ${e(W.name)} to ${e(this.name)}.</span>`);
-      log(LogCategory.Attack, `${user.ckey ?? user.name} attached a ${W.name} to ${this.name} at ${this.x},${this.y},${this.z} containing (${this.beaker.reagents.logList()})`);
+      log(LogCategory.Attack, `${user.userkey ?? user.name} attached a ${W.name} to ${this.name} at ${this.x},${this.y},${this.z} containing (${this.beaker.reagents.logList()})`);
       addFingerprint(this, user);
       this.updateIcon();
       return true;

@@ -23,7 +23,7 @@ test("communications console", async () => {
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", here);
   u.client = stub();
-  u.ckey = "captain";
+  u.userkey = "captain";
   const card = world.spawn<any>("/obj/item/card/id", here);
   card.access = [ACCESS.heads, ACCESS.captain];
   card.registeredName = "Cap";

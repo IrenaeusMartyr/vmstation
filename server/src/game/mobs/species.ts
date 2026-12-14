@@ -1057,7 +1057,7 @@ export class Species {
     const armorBlock = target.runArmorCheck(affecting.bodyZone, "melee");
     target.getTurf()?.playSound(sp.attackSound, 25, true, -1);
     target.visibleMessage(`<span class='danger'>${e(user.name)} ${atkVerb}ed ${e(target.name)}!</span>`, `<span class='userdanger'>${e(user.name)} ${atkVerb}ed you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-    target.lastAttacker = user.ckey;
+    target.lastAttacker = user.userkey;
     sp.specUnarmedattacked(user, target);
     if (user.limbDestroyer) target.dismemberingStrike(user, affecting.bodyZone);
     if (atkVerb === ATTACK_EFFECT_KICK) {
@@ -1585,7 +1585,7 @@ function logBase(base: number, x: number) {
 
 /** log_combat() */
 function logCombat(user: Mob, target: Mob, what: string, addition = "") {
-  log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} ${what} ${target.ckey ?? "npc"}/${target.name}${addition ? ` ${addition}` : ""}`);
+  log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} ${what} ${target.userkey ?? "npc"}/${target.name}${addition ? ` ${addition}` : ""}`);
 }
 
 /** mutant_bodyparts_layertext(): sprite accessories are per-layer without that layer's number in their sprite name */

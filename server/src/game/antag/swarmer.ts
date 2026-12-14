@@ -340,7 +340,7 @@ export class Swarmer extends HostileAnimal {
     if (target instanceof Human && !target.handcuffed) {
       target.handcuffed = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", target);
       target.updateIcon();
-      log(LogCategory.Attack, `${this.ckey}/${this.name} has handcuffed ${target.ckey ?? "npc"}/${target.name}`);
+      log(LogCategory.Attack, `${this.userkey}/${this.name} has handcuffed ${target.userkey ?? "npc"}/${target.name}`);
     }
     doSparks(4, true, target);
     this.playSound("sound/effects/sparks4.ogg", 50, true);

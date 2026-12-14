@@ -114,7 +114,7 @@ export function traitorPanel(admin: Player, mind: Mind): void {
   }
   const current = mind.current;
   let out = `<B>${e(mind.name ?? "")}</B>${current && current.realName !== mind.name ? ` (as ${e(current.realName)})` : ""}<br>`;
-  out += `Mind currently owned by key: ${e(mind.key ?? "")} ${mind.active ? "(synced)" : "(not synced)"}<br>`;
+  out += `Mind currently owned by key: ${e(mind.userkey ?? "")} ${mind.active ? "(synced)" : "(not synced)"}<br>`;
   out += `Assigned role: ${e(mind.assignedRole ?? "")}. ${link("role_edit", "Edit", { mind: ref(mind) })}<br>`;
   out += `Faction and special role: <b><font color='red'>${e(mind.specialRole ?? "")}</font></b><br>`;
   const statuses = specialStatuses(mind);
@@ -352,7 +352,7 @@ registerUI("traitorpanel", async (p, action, params) => {
           if (!p.checkRights(R_FUN)) break;
           const U = findSyndicateUplink(mind);
           if (!U) break;
-          const crystals = await prompts.num(usr, "Syndicate uplink", `Amount of telecrystals for ${mind.key ?? ""}`);
+          const crystals = await prompts.num(usr, "Syndicate uplink", `Amount of telecrystals for ${mind.userkey ?? ""}`);
           if (crystals === null) break;
           U.telecrystals = crystals;
           messageAdmins(`${e(who)} changed ${e(currentName)}'s telecrystal count to ${crystals}.`);

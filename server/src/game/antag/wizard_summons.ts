@@ -82,7 +82,7 @@ export class ApprenticeContract extends Item {
     }
     appMind.addAntagDatum(app);
     m.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
-    log(LogCategory.Game, `${user.ckey} summoned ${m.ckey} as a ${school} apprentice`);
+    log(LogCategory.Game, `${user.userkey} summoned ${m.userkey} as a ${school} apprentice`);
   }
 }
 // ---- bloodcrawl.dm: blood crawling ----
@@ -253,7 +253,7 @@ async function bloodcrawlConsume(L: Living, victim: Living) {
   // No defib possible after laughter
   victim.adjustBruteLoss(1000);
   victim.death();
-  log(LogCategory.Attack, `${L.ckey ?? L.name} devoured ${victim.ckey ?? "npc"}/${victim.name} through blood crawl`);
+  log(LogCategory.Attack, `${L.userkey ?? L.name} devoured ${victim.userkey ?? "npc"}/${victim.name} through blood crawl`);
   bloodcrawlSwallow(L, victim);
   return true;
 }
@@ -395,7 +395,7 @@ export class DemonBottle extends Item {
     user.toChat(this.shatterMsg);
     user.toChat(this.veilMsg);
     user.getTurf()?.playSound("sound/effects/glassbr1.ogg", 100, true);
-    log(LogCategory.Game, `${user.ckey} summoned a ${this.demonName} (${C.ckey})`);
+    log(LogCategory.Game, `${user.userkey} summoned a ${this.demonName} (${C.userkey})`);
     this.qdel();
   }
   /** spawn_antag(): the demon, phased out, with its role. The summoner isn't made its target */
@@ -519,8 +519,8 @@ class SlaughterEvent extends GhostRole {
     S.toChat(S.playstyle);
     S.toChat("<B>You are currently not currently in the same plane of existence as the station. Blood Crawl near a blood pool to manifest.</B>");
     S.client?.sendSound({ file: "sound/magic/demon_dies", volume: 100 });
-    messageAdmins(`${escapeHtml(S.ckey ?? "?")} has been made into a slaughter demon by an event.`);
-    log(LogCategory.Game, `${S.ckey} was spawned as a slaughter demon by an event.`);
+    messageAdmins(`${escapeHtml(S.userkey ?? "?")} has been made into a slaughter demon by an event.`);
+    log(LogCategory.Game, `${S.userkey} was spawned as a slaughter demon by an event.`);
     this.spawnedMobs.push(S);
     return SpawnStatus.Successful;
   }

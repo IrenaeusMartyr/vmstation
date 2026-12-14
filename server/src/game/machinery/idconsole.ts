@@ -462,7 +462,7 @@ export class IdConsole extends Computer implements UIHost {
             const all = allStationAccess();
             M.access = M.access.filter((x) => !all.includes(x));
           } else {
-            const jobdatum = [...JOBS.values()].find((J) => ckey(J.title) === ckey(t1));
+            const jobdatum = [...JOBS.values()].find((J) => userkey(J.title) === userkey(t1));
             if (!jobdatum) {
               user.toChat("<span class='error'>No log exists for this job.</span>");
               return true;
@@ -583,8 +583,8 @@ export class IdConsole extends Computer implements UIHost {
   }
 }
 
-/** ckey(): lowercase letters, numbers and @ */
-const ckey = (t: string) => t.toLowerCase().replace(/[^a-z0-9@]/g, "");
+/** userkey(): lowercase letters, numbers and @ */
+const userkey = (t: string) => t.toLowerCase().replace(/[^a-z0-9@]/g, "");
 
 /** /obj/machinery/computer/card/minor: its department from the board, which remembers it */
 class MinorIdConsole extends IdConsole {

@@ -74,7 +74,7 @@ function uiData(borg: Cyborg) {
   };
 }
 
-const adminText = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const adminText = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 
 /** ui_act() */
 async function uiAct(p: Player, borg: Cyborg, action: string, params: Record<string, unknown>) {

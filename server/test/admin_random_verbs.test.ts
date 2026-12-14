@@ -10,7 +10,7 @@ test("admin random verbs", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
-  const { playersByCkey } = await import("../src/net/room");
+  const { playersByUserkey } = await import("../src/net/room");
   const { prompts } = await import("../src/game/input");
   const { runVerb } = await import("../src/game/verbs");
   const { settings } = await import("../src/config");
@@ -32,7 +32,7 @@ test("admin random verbs", async () => {
   admin.openWindow = () => {};
   admin.send = () => {};
   const ah: any = world.spawn("/mob/living/carbon/human", floor);
-  ah.ckey = "ck_admin";
+  ah.userkey = "ck_admin";
   ah.realName = ah.name = "Ada Admin";
   ah.client = admin;
   admin.mob = ah;
@@ -43,12 +43,12 @@ test("admin random verbs", async () => {
   target.toChat = (m: string) => bobChat.push(m);
   target.send = () => {};
   const bob: any = world.spawn("/mob/living/carbon/human", floor);
-  bob.ckey = "ck_bob";
+  bob.userkey = "ck_bob";
   bob.realName = bob.name = "Bob";
   bob.client = target;
   target.mob = bob;
   world.players.add(target);
-  playersByCkey.set("ck_bob", target);
+  playersByUserkey.set("ck_bob", target);
 
   let answers: (string | null)[] = [];
   const next = () => (answers.length ? answers.shift()! : null);

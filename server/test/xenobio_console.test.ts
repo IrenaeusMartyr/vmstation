@@ -51,10 +51,10 @@ test("xenobiology console", async () => {
   world.events.emit("remoteClick", u, s, { shift: true }, { handled: false });
   assert.deepEqual(chat, ["<span class='warning'>Slime storage is full.</span>"]);
   con.maxSlimes = 5;
-  s.ckey = "someone";
+  s.userkey = "someone";
   world.events.emit("remoteClick", u, s, { shift: true }, { handled: false });
   assert.equal(chat.at(-1), "<span class='warning'>The slime wiggled free!</span>");
-  s.ckey = null;
+  s.userkey = null;
 
   // Recycling a downed monkey through a linked recycler, the message naming the console's pronoun
   const recycler = world.spawn<any>("/obj/machinery/monkey_recycler", t);

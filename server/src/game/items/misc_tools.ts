@@ -88,7 +88,7 @@ export class LaserPointer extends Item {
     // human/alien mobs
     if (target instanceof Carbon) {
       if (user.zoneSelected === "eyes") {
-        log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${target.ckey ?? target.name}'s eyes`);
+        log(LogCategory.Attack, `${user.userkey} shone a laser pointer in ${target.userkey ?? target.name}'s eyes`);
         let severity = 1;
         if (prob(33)) severity = 2;
         else if (prob(50)) severity = 0;
@@ -99,7 +99,7 @@ export class LaserPointer extends Item {
     } else if (target.isType("/mob/living/silicon/robot")) {
       // robots
       const S = target as Living;
-      log(LogCategory.Attack, `${user.ckey} shone a laser pointer in ${S.ckey ?? S.name}'s sensors`);
+      log(LogCategory.Attack, `${user.userkey} shone a laser pointer in ${S.userkey ?? S.name}'s sensors`);
       if (prob(chance)) {
         S.flashAct(1, false, true);
         S.paralyze(rand(100, 200));
@@ -111,7 +111,7 @@ export class LaserPointer extends Item {
       if (prob(chance)) {
         target.empAct(1);
         outmsg = `<span class='notice'>You hit the lens of ${e(target.name)} with ${e(this.name)}, temporarily disabling the camera!</span>`;
-        log(LogCategory.Attack, `${user.ckey} EMPed camera ${target.name} with a laser pointer`);
+        log(LogCategory.Attack, `${user.userkey} EMPed camera ${target.name} with a laser pointer`);
       } else outmsg = `<span class='warning'>You miss the lens of ${e(target.name)} with ${e(this.name)}!</span>`;
     }
     if (targloc) {

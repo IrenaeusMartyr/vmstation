@@ -30,7 +30,7 @@ test("investigate logs", async () => {
   p.toChat = (m: string) => chat.push(m);
   p.openWindow = (w: any) => windows.push(w);
   const h: any = world.spawn("/mob/living/carbon/human", floor);
-  h.ckey = "ck_admin";
+  h.userkey = "ck_admin";
   h.realName = "Ada Admin";
   h.name = "Ada Admin";
   h.client = p;
@@ -46,7 +46,7 @@ test("investigate logs", async () => {
   assert.equal(keyName(npc), "*no key*/(Nobody)");
   const crowbar: any = world.spawn("/obj/item/crowbar", floor);
   assert.equal(keyName(crowbar), `[${crowbar.name}]`);
-  assert.equal(keyName("someckey"), "someckey");
+  assert.equal(keyName("someuserkey"), "someuserkey");
   assert.equal(keyName(null), "*null*");
   assert.equal(areaCoord(crowbar), `${floor.area.name} (${floor.x}, ${floor.y}, ${floor.z})`);
   assert.equal(areaCoord(null), "nonexistent location");

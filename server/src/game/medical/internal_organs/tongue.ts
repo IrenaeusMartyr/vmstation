@@ -71,7 +71,7 @@ export class AbductorTongue extends Tongue {
   }
   override handleSpeech(user: Carbon, args: SpeechArgs) {
     const rendered = `<span class='abductor'><b>${e(user.realName)}:</b> ${e(args.message)}</span>`;
-    log(LogCategory.Say, `${user.ckey ?? "npc"}/${user.name} (abductor): ${args.message}`);
+    log(LogCategory.Say, `${user.userkey ?? "npc"}/${user.name} (abductor): ${args.message}`);
     for (const H of world.mobs) {
       if (!(H instanceof Human) || H.stat === Stat.Dead) continue;
       const T = getOrgan(H, "tongue");

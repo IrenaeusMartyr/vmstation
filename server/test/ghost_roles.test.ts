@@ -23,11 +23,11 @@ test("ghost role spawners", async () => {
   let n = 0;
   const spot = () => spots[(n += 3) % spots.length];
 
-  const ghostPlayer = (ckey: string) => {
+  const ghostPlayer = (userkey: string) => {
     const chat: string[] = [];
     const windows: any[] = [];
-    const base: any = { ckey, key: ckey, prefs: defaultPreferences(ckey), mob: null, roleBans: new Map(), chat, windows, viewRange: 7,
-      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = ckey; },
+    const base: any = { userkey, key: userkey, prefs: defaultPreferences(userkey), mob: null, roleBans: new Map(), chat, windows, viewRange: 7,
+      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.userkey = userkey; },
       toChat(h: string) { chat.push(h); }, openWindow(w: any) { windows.push(w); }, checkRights: () => false };
     const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
     (world.players as Set<any>).add(player);

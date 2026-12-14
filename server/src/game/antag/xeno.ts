@@ -74,7 +74,7 @@ export class Alien extends Carbon {
   override attackSlime(M: Slime): boolean {
     if (!super.attackSlime(M)) return false;
     this.adjustBruteLoss(M.isAdult ? rand(10, 40) : rand(5, 35));
-    log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+    log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} attacked ${this.userkey ?? "npc"}/${this.name}`);
     return true;
   }
 
@@ -231,8 +231,8 @@ export class Alien extends Carbon {
     }
     const p = this.client;
     if (p) p.setMob(newXeno);
-    else newXeno.ckey = this.ckey;
-    log(LogCategory.Game, `${this.ckey ?? "npc"} evolved from ${this.type} into ${newXeno.type}`);
+    else newXeno.userkey = this.userkey;
+    log(LogCategory.Game, `${this.userkey ?? "npc"} evolved from ${this.type} into ${newXeno.type}`);
     this.qdel();
   }
 
@@ -828,7 +828,7 @@ export function attackAlien(A: Atom, M: Alien) {
       const armorBlock = A.runArmorCheck(zone, "melee", "", "", 10);
       A.playSound("sound/weapons/slice.ogg", 25, true);
       A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
-      log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} slashed ${A.ckey ?? "npc"}/${A.name}`);
+      log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} slashed ${A.userkey ?? "npc"}/${A.name}`);
       // Dismemberment successful
       if (!A.dismemberingStrike(M, M.zoneSelected)) return;
       A.applyDamage(damage, "brute", zone, armorBlock);
@@ -841,7 +841,7 @@ export function attackAlien(A: Atom, M: Alien) {
       } else {
         A.playSound("sound/weapons/pierce.ogg", 25, true);
         A.paralyze(100);
-        log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} tackled ${A.ckey ?? "npc"}/${A.name}`);
+        log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} tackled ${A.userkey ?? "npc"}/${A.name}`);
         A.visibleMessage(`<span class='danger'>${e(M.name)} tackles ${e(A.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} tackles you down!</span>`);
       }
     }
@@ -987,7 +987,7 @@ function alienAttackAlien(T: Alien, M: Alien) {
         T.playSound("sound/weapons/bite.ogg", 50, true);
         T.visibleMessage(`<span class='danger'>${e(M.name)} bites ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} bites you!</span>`);
         T.adjustBruteLoss(1);
-        log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} bit ${T.ckey ?? "npc"}/${T.name}`);
+        log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} bit ${T.userkey ?? "npc"}/${T.name}`);
       } else M.toChat(`<span class='warning'>${e(T.name)} is too injured for that.</span>`);
   }
 }
@@ -1002,7 +1002,7 @@ export function attackLarva(A: Atom, L: Larva) {
   if (L.intent === Intent.Help) A.visibleMessage(`<span class='notice'>${e(L.name)} rubs its head against ${e(A.name)}.</span>`, `<span class='notice'>${e(L.name)} rubs its head against you.</span>`);
   else if (L.hasTrait(Trait.Pacifism)) L.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
   else if (prob(90)) {
-    log(LogCategory.Attack, `${L.ckey ?? "npc"}/${L.name} bit ${A.ckey ?? "npc"}/${A.name}`);
+    log(LogCategory.Attack, `${L.userkey ?? "npc"}/${L.name} bit ${A.userkey ?? "npc"}/${A.name}`);
     A.visibleMessage(`<span class='danger'>${e(L.name)} bites ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)} bites you!</span>`);
     A.playSound("sound/weapons/bite.ogg", 50, true);
     bit = true;
@@ -1069,7 +1069,7 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
         T.visibleMessage(`<span class='danger'>${e(M.name)} knocks ${e(T.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} knocks you down!</span>`);
       }
       T.applyDamage(damage, "brute", ranZone(M.zoneSelected));
-      log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} punched ${T.ckey ?? "npc"}/${T.name}`);
+      log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} punched ${T.userkey ?? "npc"}/${T.name}`);
     } else {
       T.playSound("sound/weapons/punchmiss.ogg", 25, true);
       T.visibleMessage(`<span class='danger'>${e(M.name)}'s punch misses ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)}'s punch misses you!</span>`);
@@ -1097,7 +1097,7 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
 
 /** alien_talk(): to everyone with a working hive node, and the dead */
 export function alienTalk(user: Living, message: string, shownName = user.realName) {
-  log(LogCategory.Say, `${user.ckey ?? "npc"}/${user.name} (hivemind): ${message}`);
+  log(LogCategory.Say, `${user.userkey ?? "npc"}/${user.name} (hivemind): ${message}`);
   message = message.trim();
   if (!message) return;
   if (user instanceof AlienQueen) shownName = `<FONT size = 3>${e(user.name)}</FONT>`;
@@ -1171,8 +1171,8 @@ class AlienInfestation extends GhostRole {
       const newXeno = world.spawn<Larva>("/mob/living/carbon/alien/larva", vent.loc);
       C.setMob(newXeno);
       this.spawncount--;
-      messageAdmins(`${e(C.ckey)} has been made into an alien by an event.`);
-      log(LogCategory.Game, `${C.ckey} was spawned as an alien by an event.`);
+      messageAdmins(`${e(C.userkey)} has been made into an alien by an event.`);
+      log(LogCategory.Game, `${C.userkey} was spawned as an alien by an event.`);
       this.spawnedMobs.push(newXeno);
     }
     return SpawnStatus.Successful;

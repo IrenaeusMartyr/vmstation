@@ -18,6 +18,8 @@ const IS_HTTP_PROTOCOL = /^https?:\/\//i;
 
 /** One row of the chat's saved connection history */
 interface ConnectionRow {
+  userkey?: string;
+  /** Histories saved before the ckey to userkey rename name the key "ckey" */
   ckey?: string;
   ip?: string;
   compid?: string;
@@ -103,7 +105,7 @@ export class ChatOutput {
 
   /** sendClientData(): the client's connection details, for the chat to save */
   sendClientData() {
-    this.ehjaxSend({ clientData: { ckey: this.owner.ckey, ip: this.owner.ip, compid: "" } });
+    this.ehjaxSend({ clientData: { userkey: this.owner.userkey, ip: this.owner.ip, compid: "" } });
   }
 
   /** analyzeClientData(): the connection history the chat saved; one from a banned account is reported */
@@ -117,22 +119,22 @@ export class ChatOutput {
         connData = null;
       }
       if (connData && typeof connData === "object" && Array.isArray(connData.connData) && connData.connData.length) {
-        this.connectionHistory = connData.connData;
+        this.connectionHistory = connData.connData.map((row) => (row && typeof row === "object" && !row.userkey && row.ckey ? { userkey: row.ckey, ip: row.ip, compid: row.compid } : row));
         let found: ConnectionRow | null = null;
         for (let i = this.connectionHistory.length - 1; i >= 0; i--) {
           const row = this.connectionHistory[i];
           // Passed malformed history object (there is no computer id outside BYOND)
-          if (!row || typeof row !== "object" || !row.ckey || !row.ip) return;
-          if (await game.checkBan(String(row.ckey), String(row.ip))) {
+          if (!row || typeof row !== "object" || !row.userkey || !row.ip) return;
+          if (await game.checkBan(String(row.userkey), String(row.ip))) {
             found = row;
             break;
           }
         }
         // Uh oh this fucker has a history of playing on a banned account!!
         if (found) {
-          const who = keyName(this.owner.mob ?? this.owner.ckey);
-          messageAdmins(`${who} has a cookie from a banned account! (Matched: ${found.ckey}, ${found.ip}, ${found.compid ?? ""})`);
-          log(LogCategory.AdminPrivate, `${who} has a cookie from a banned account! (Matched: ${found.ckey}, ${found.ip}, ${found.compid ?? ""})`);
+          const who = keyName(this.owner.mob ?? this.owner.userkey);
+          messageAdmins(`${who} has a cookie from a banned account! (Matched: ${found.userkey}, ${found.ip}, ${found.compid ?? ""})`);
+          log(LogCategory.AdminPrivate, `${who} has a cookie from a banned account! (Matched: ${found.userkey}, ${found.ip}, ${found.compid ?? ""})`);
         }
       }
     }
@@ -146,7 +148,7 @@ export class ChatOutput {
 
   /** debug(): called by the js client on a js error */
   debug(error: string) {
-    info(`[${new Date().toISOString().slice(0, 19).replace("T", " ")}] Client: ${this.owner.key ?? this.owner.ckey} triggered JS error: ${error.slice(0, 1000)}`);
+    info(`[${new Date().toISOString().slice(0, 19).replace("T", " ")}] Client: ${this.owner.key ?? this.owner.userkey} triggered JS error: ${error.slice(0, 1000)}`);
   }
 }
 

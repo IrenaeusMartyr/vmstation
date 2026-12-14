@@ -10,7 +10,7 @@ test("antag reputation", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
-  const { playersByCkey } = await import("../src/net/room");
+  const { playersByUserkey } = await import("../src/net/room");
   const { prompts } = await import("../src/game/input");
   const { handleUIAction } = await import("../src/game/ui");
   const { gameOptions, parseGameOptions } = await import("../src/game/gamemodes/game_options");
@@ -101,10 +101,10 @@ test("antag reputation", async () => {
   ah.client = admin;
   p.mob = h;
   h.client = p;
-  playersByCkey.set("ck_rep", p);
+  playersByUserkey.set("ck_rep", p);
   let answer: number | null = null;
   prompts.num = async () => answer;
-  const op = (operation: string) => handleUIAction(admin, "admin", "modantagrep", { id: h.id, ckey: "ck_rep", operation });
+  const op = (operation: string) => handleUIAction(admin, "admin", "modantagrep", { id: h.id, userkey: "ck_rep", operation });
   answer = 50;
   await op("set");
   assert.equal(R.antagRep.get("ck_rep"), 50);

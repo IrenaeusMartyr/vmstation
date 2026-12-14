@@ -49,8 +49,13 @@ interface Win {
   state: Record<string, any>;
 }
 
+/** The windows the web admin panel keeps docked beside the map instead of floating */
+const PANEL_DOCKED = new Set(["admin:panel"]);
+
 class WindowManager {
   root!: HTMLElement;
+  /** The web admin panel's dock: the admin panel lives here, not in a floating window */
+  private dock: HTMLElement | null = null;
   wins = new Map<string, Win>();
   private z = 10;
   private cascade = 0;
@@ -62,6 +67,11 @@ class WindowManager {
       const w = this.wins.get((e as CustomEvent).detail);
       if (w) this.render(w);
     });
+  }
+
+  /** The web admin panel: dock its windows in this pane */
+  setDock(dock: HTMLElement) {
+    this.dock = dock;
   }
 
   open(pkt: UIWindowPacket) {
@@ -81,6 +91,14 @@ class WindowManager {
       return;
     }
     const body = h("div", { class: "win-body" });
+    if (this.dock && PANEL_DOCKED.has(pkt.id)) {
+      const el = h("div", { class: `win docked ${themeFor(pkt.kind)}` }, h("div", { class: "win-title" }, h("span", { class: "t" }, pkt.title)), body);
+      const win: Win = { pkt, el, body, state: {} };
+      this.dock.replaceChildren(el);
+      this.wins.set(pkt.id, win);
+      this.render(win);
+      return;
+    }
     const title = h("div", { class: "win-title" }, h("span", { class: "t" }, pkt.title), h("button", { onclick: () => this.close(pkt.id, true), title: "close" }, "X"));
     const resize = h("div", { class: "win-resize" });
     const w = Math.min(pkt.width ?? 400, this.root.clientWidth - 20);

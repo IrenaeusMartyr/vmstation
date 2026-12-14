@@ -230,7 +230,7 @@ export class Living extends Mob {
   /** succumb(): someone in critical condition gives up; whispered when it was their last words */
   succumb(whispered = false) {
     if (!this.inCritical()) return;
-    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} has ${whispered ? "whispered his final words" : "succumbed to death"} while in ${this.inFullCritical() ? "hard" : "soft"} critical with ${Math.round(this.health * 10) / 10} points of health!`);
+    log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.name} has ${whispered ? "whispered his final words" : "succumbed to death"} while in ${this.inFullCritical() ? "hard" : "soft"} critical with ${Math.round(this.health * 10) / 10} points of health!`);
     this.adjustOxyLoss(this.health - HEALTH_THRESHOLD_DEAD);
     this.updateHealth();
     if (!whispered) this.toChat("<span class='notice'>You have given up life and succumbed to death.</span>");
@@ -661,7 +661,7 @@ export class Living extends Mob {
     }
     M.doAttackAnimation(this, null, "bite");
     if (prob(75)) {
-      log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+      log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} attacked ${this.userkey ?? "npc"}/${this.name}`);
       this.playSound("sound/weapons/bite.ogg", 50, true, -1);
       this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} bites ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} bites you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
       return true;
@@ -756,10 +756,10 @@ export class Living extends Mob {
       }
       this.updateHealth();
       this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} hits you!</span>`);
-      log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
+      log(LogCategory.Attack, `${pilot.userkey ?? pilot.name} attacked ${this.userkey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
     } else {
       this.stepAway(M);
-      log(LogCategory.Attack, `${pilot?.ckey ?? "nobody"} pushed ${this.ckey ?? this.name} with ${M.name}`);
+      log(LogCategory.Attack, `${pilot?.userkey ?? "nobody"} pushed ${this.userkey ?? this.name} with ${M.name}`);
       this.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} pushes ${escapeHtml(this.name)} out of the way.</span>`, `<span class='warning'>${escapeHtml(M.name)} pushes you out of the way.</span>`);
     }
     return undefined;
@@ -1289,7 +1289,7 @@ export class Living extends Mob {
     this.stat = Stat.Dead;
     this.timeOfDeath = Date.now();
     this.tod = stationTimeTimestamp(world.time);
-    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
     // living/death(): everything that was happening to the body stops (drugs, nausea, sleep, the shakes), and the
     // eyes close: blind_eyes(1), so all that's left is the faint view a corpse gets (Human.screens, Player's sight)
     this.silent = 0;
@@ -1640,8 +1640,8 @@ export class Living extends Mob {
       undefined,
       this,
     );
-    this.lastAttacker = user.ckey;
-    log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
+    this.lastAttacker = user.userkey;
+    log(LogCategory.Attack, `${user.userkey}/${user.name} attacked ${this.userkey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
     if (item.damtype === "stamina") this.adjustStaminaLoss(item.force);
     world.events.emit("meleeHit", this, item, user, zone);
   }
@@ -1718,7 +1718,7 @@ export class Living extends Mob {
       return false;
     }
     if (this.stat === Stat.Dead) return false;
-    log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+    log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} attacked ${this.userkey ?? "npc"}/${this.name}`);
     M.doAttackAnimation(this);
     this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} glomps ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} glomps you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
     return true;
@@ -1738,7 +1738,7 @@ export class Living extends Mob {
     if (M.attackSound) this.playSound(M.attackSound, 50, true);
     M.doAttackAnimation(this);
     this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} ${escapeHtml(M.attacktext)} ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} ${escapeHtml(M.attacktext)} you!</span>`, undefined, this);
-    log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+    log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} attacked ${this.userkey ?? "npc"}/${this.name}`);
     return true;
   }
 
@@ -1754,12 +1754,12 @@ export class Living extends Mob {
       undefined,
       this,
     );
-    log(LogCategory.Attack, `${user.ckey}/${user.name} ${verb} ${this.ckey ?? "npc"}/${this.name} (${damage})`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} ${verb} ${this.userkey ?? "npc"}/${this.name} (${damage})`);
   }
 
   /** knockOver(): a mob in this one's way trips over it (only player mobs, to spare the monkey hordes) */
   knockOver(C: Living) {
-    if (C.ckey) {
+    if (C.userkey) {
       C.visibleMessage(`<span class='warning'>${pick([`${escapeHtml(C.name)} dives out of ${escapeHtml(this.name)}'s way!`, `${escapeHtml(C.name)} stumbles over ${escapeHtml(this.name)}!`, `${escapeHtml(C.name)} jumps out of ${escapeHtml(this.name)}'s path!`, `${escapeHtml(C.name)} trips over ${escapeHtml(this.name)} and falls!`, `${escapeHtml(C.name)} topples over ${escapeHtml(this.name)}!`, `${escapeHtml(C.name)} leaps out of ${escapeHtml(this.name)}'s way!`])}</span>`);
     }
     C.paralyze(40);
@@ -1879,7 +1879,7 @@ export class Living extends Mob {
       const armor = this.runArmorCheck(zone, "melee", `Your armor has protected your ${parseZone(zone)}.`, `Your armor has softened hit to your ${parseZone(zone)}.`, I.armourPenetration);
       this.applyDamage(I.throwforce, I.damtype as DamageKind, zone, armor);
       const thrower = I.thrownBy as Mob | null;
-      if (thrower) log(LogCategory.Attack, `${thrower.ckey ?? "npc"}/${thrower.name} threw and hit ${this.ckey ?? "npc"}/${this.name} with ${I.name}`);
+      if (thrower) log(LogCategory.Attack, `${thrower.userkey ?? "npc"}/${thrower.name} threw and hit ${this.userkey ?? "npc"}/${this.name} with ${I.name}`);
     } else {
       world.playSound(this.getTurf() ?? this, "sound/weapons/genhit.ogg", 50, true, -1);
     }
@@ -2029,7 +2029,7 @@ export class Living extends Mob {
       } else {
         this.fireStacks /= 2;
         L.fireStacks += this.fireStacks;
-        if (L.igniteMob()) log(LogCategory.Game, `${this.ckey}/${this.name} bumped into ${L.ckey}/${L.name} and set them on fire`);
+        if (L.igniteMob()) log(LogCategory.Game, `${this.userkey}/${this.name} bumped into ${L.userkey}/${L.name} and set them on fire`);
       }
     } else if (L.onFire) {
       L.fireStacks /= 2;
@@ -2087,7 +2087,7 @@ export class Living extends Mob {
     this.changeNextMove(CLICK_CD_GRABBING);
     if (AM.pulledBy) {
       if (!supressMessage) this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has pulled ${escapeHtml(AM.name)} from ${escapeHtml(AM.pulledBy.name)}'s grip.</span>`);
-      log(LogCategory.Attack, `${AM.name} pulled from ${AM.pulledBy.name} by ${this.ckey ?? "npc"}/${this.name}`);
+      log(LogCategory.Attack, `${AM.name} pulled from ${AM.pulledBy.name} by ${this.userkey ?? "npc"}/${this.name}`);
       // an object can't be pulled by two mobs at once
       AM.pulledBy.stopPulling();
     }
@@ -2104,7 +2104,7 @@ export class Living extends Mob {
     }
     this.updateHud();
     if (AM instanceof Mob) {
-      log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} grabbed ${AM.ckey ?? "npc"}/${AM.name} (passive grab)`);
+      log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.name} grabbed ${AM.userkey ?? "npc"}/${AM.name} (passive grab)`);
       const carbon = AM.isType("/mob/living/carbon");
       if (!supressMessage && !(carbon && this.hasTrait(Trait.StrongGrabber))) AM.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} grabs ${escapeHtml(AM.name)} passively!</span>`, `<span class='warning'>${escapeHtml(this.name)} grabs you passively!</span>`);
       AM.lAssailant = this.isType("/mob/living/carbon") ? this : null;
@@ -2148,7 +2148,7 @@ export class Living extends Mob {
     if (user.grabState) {
       const oldGrabState = user.grabState;
       this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} starts to tighten ${pTheir(user)} grip on ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} starts to tighten ${pTheir(user)} grip on you!</span>`);
-      log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attempted to ${oldGrabState === GRAB_AGGRESSIVE ? "neck grab" : "strangle"} ${this.ckey ?? "npc"}/${this.name}`);
+      log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} attempted to ${oldGrabState === GRAB_AGGRESSIVE ? "neck grab" : "strangle"} ${this.userkey ?? "npc"}/${this.name}`);
       if (!(await user.doMob(this, instant ? 0 : 30))) return false;
       if (!user.pulling || user.pulling !== this || user.grabState !== oldGrabState) return false;
       if (user.intent !== Intent.Grab) {
@@ -2165,17 +2165,17 @@ export class Living extends Mob {
           this.dropAllHeld();
         }
         this.stopPulling();
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} grabbed ${this.ckey ?? "npc"}/${this.name} (aggressive grab${user.hasTrait(Trait.Pacifism) ? " (pacifist)" : ""})`);
+        log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} grabbed ${this.userkey ?? "npc"}/${this.name} (aggressive grab${user.hasTrait(Trait.Pacifism) ? " (pacifist)" : ""})`);
         break;
       case GRAB_NECK:
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} grabbed ${this.ckey ?? "npc"}/${this.name} (neck grab)`);
+        log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} grabbed ${this.userkey ?? "npc"}/${this.name} (neck grab)`);
         this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} grabs ${escapeHtml(this.name)} by the neck!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} grabs you by the neck!</span>`);
         // we fall down
         this.updateMobility();
         if (!this.buckledTo && !this.density && user.loc) this.step(dirTo(this.x, this.y, user.x, user.y));
         break;
       case GRAB_KILL:
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} strangled ${this.ckey ?? "npc"}/${this.name} (kill grab)`);
+        log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} strangled ${this.userkey ?? "npc"}/${this.name} (kill grab)`);
         this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is strangling ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is strangling you!</span>`);
         this.updateMobility();
         if (!this.buckledTo && !this.density && user.loc) this.step(dirTo(this.x, this.y, user.x, user.y));
@@ -2346,7 +2346,7 @@ export class Living extends Mob {
     const chance = Math.max(BASE_GRAB_RESIST_CHANCE / altered - Math.sqrt((this.getStaminaLoss() + this.getBruteLoss() / 2) * (3 - altered)), 0);
     if (prob(chance)) {
       this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has broken free of ${escapeHtml(puller.name)}'s grip!</span>`);
-      log(LogCategory.Attack, `${puller.ckey ?? "npc"}/${puller.name} had their grab broken by ${this.ckey ?? "npc"}/${this.name}`);
+      log(LogCategory.Attack, `${puller.userkey ?? "npc"}/${puller.name} had their grab broken by ${this.userkey ?? "npc"}/${this.name}`);
       puller.stopPulling();
       return false;
     }
@@ -2570,7 +2570,7 @@ export class Living extends Mob {
     if (held.handled) return;
     // resisting grabs (as if it helps anyone...)
     if (!this.restrained(true) && this.pulledBy) {
-      log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} resisted the grab of ${this.pulledBy.name}`);
+      log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.name} resisted the grab of ${this.pulledBy.name}`);
       this.resistGrab();
       return;
     }
@@ -2707,5 +2707,5 @@ void rand;
 
 /** log_combat() for the strip panel */
 function logStrip(user: Mob, target: Mob, what: string) {
-  log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} ${what} ${target.ckey ?? "npc"}/${target.name}`);
+  log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} ${what} ${target.userkey ?? "npc"}/${target.name}`);
 }

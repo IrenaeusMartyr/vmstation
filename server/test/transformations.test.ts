@@ -36,9 +36,9 @@ test("transformation diseases", async () => {
 
   // Stage 5: a corgi, carrying the player along
   const b = mk();
-  const player: any = new Proxy({ mob: b, ckey: "doggo", roleBans: new Map(), setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ mob: b, userkey: "doggo", roleBans: new Map(), setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.userkey = this.userkey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   b.client = player;
-  b.ckey = "doggo";
+  b.userkey = "doggo";
   world.players.add(player);
   b.realName = "Rex Smith";
   forceContractDisease(b, makeDisease("/datum/disease/transformation/corgi"), false);

@@ -184,7 +184,7 @@ export class SlotMachine extends Computer implements UIHost {
       this.jackpots++;
       this.payout(Math.min(this.money, JACKPOT));
       this.money = 0;
-      log(LogCategory.Economy, `${user.ckey} won the slot jackpot`);
+      log(LogCategory.Economy, `${user.userkey} won the slot jackpot`);
     } else if (n === 5) {
       this.say("Big Winner! You win a thousand credits!");
       this.giveMoney(BIG_PRIZE);

@@ -977,7 +977,7 @@ export class VentriloquistDummy extends Item {
     this.name = `${String(initial(this.type, "name") ?? "ventriloquist dummy")} - ${this.dollName}`;
   }
   override talkInto(A: Atom, message: string, _channel: string | number | null = null, _spans: string[] | null = null, language: string | null = null): number {
-    if (A.isType("/mob")) log(LogCategory.Say, `${(A as Mob).ckey ?? "?"}/${A.name} (dummy toy): ${message}`);
+    if (A.isType("/mob")) log(LogCategory.Say, `${(A as Mob).userkey ?? "?"}/${A.name} (dummy toy): ${message}`);
     sendSpeech(this, message, 7, [], language ?? this.defaultLanguage(), null);
     return NOPASS;
   }

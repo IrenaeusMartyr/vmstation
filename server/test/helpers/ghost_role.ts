@@ -4,8 +4,8 @@ import { GhostRole } from "../../src/game/events/round_event";
 import { Player } from "../../src/net/player";
 
 /** Players without a connection, as ghosts answering the poll */
-export function volunteers(...ckeys: string[]): Player[] {
-  return ckeys.map((ck) => {
+export function volunteers(...userkeys: string[]): Player[] {
+  return userkeys.map((ck) => {
     const p: any = new Player(ck, ck, `id_${ck}`, null, null);
     p.send = () => {};
     p.inLobby = false;

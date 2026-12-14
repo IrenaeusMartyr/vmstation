@@ -34,7 +34,7 @@ export class PollQuestion {
   pollType: PollType | null = null;
   /** How many players have voted or responded */
   pollVotes = 0;
-  /** Ckey of the poll's original author */
+  /** Userkey of the poll's original author */
   createdBy: string;
   /** YYYY-MM-DD HH:MM:SS */
   startDatetime: string | null = null;
@@ -207,7 +207,7 @@ const revotingLine = (poll: PollQuestion) => (poll.allowRevoting ? "<font size='
 
 /** poll_player_option(): radio buttons; as written the one voted for is given 'selected', which a radio button ignores */
 async function pollPlayerOption(p: Player, poll: PollQuestion) {
-  const votes = await db.pollVotesOf(poll.pollId, p.ckey);
+  const votes = await db.pollVotesOf(poll.pollId, p.userkey);
   if (!votes) return;
   const votedOptionId = votes[0]?.optionid ?? 0;
   const output = pollHeader(poll);
@@ -229,7 +229,7 @@ async function pollPlayerOption(p: Player, poll: PollQuestion) {
 
 /** poll_player_text(): the feedback box, or the saved reply once it can't be changed */
 async function pollPlayerText(p: Player, poll: PollQuestion) {
-  const replyText = await db.pollReplyOf(poll.pollId, p.ckey);
+  const replyText = await db.pollReplyOf(poll.pollId, p.userkey);
   if (replyText === null) return;
   const output = pollHeader(poll);
   output.push(runsLine(poll, "Feedback gathering runs"), revotingLine(poll));
@@ -245,7 +245,7 @@ async function pollPlayerText(p: Player, poll: PollQuestion) {
 
 /** poll_player_rating(): a dropdown per option from its lowest to highest value, the ends and middle described */
 async function pollPlayerRating(p: Player, poll: PollQuestion) {
-  const votes = await db.pollVotesOf(poll.pollId, p.ckey);
+  const votes = await db.pollVotesOf(poll.pollId, p.userkey);
   if (!votes) return;
   const votedRatings = new Map<number | null, number | null>(votes.map((v) => [v.optionid, v.rating]));
   const output = pollHeader(poll);
@@ -278,7 +278,7 @@ async function pollPlayerRating(p: Player, poll: PollQuestion) {
 
 /** poll_player_multi(): checkboxes, the ones voted for checked */
 async function pollPlayerMulti(p: Player, poll: PollQuestion) {
-  const votes = await db.pollVotesOf(poll.pollId, p.ckey);
+  const votes = await db.pollVotesOf(poll.pollId, p.userkey);
   if (!votes) return;
   const votedFor = votes.map((v) => v.optionid);
   const output = pollHeader(poll);
@@ -318,7 +318,7 @@ const IRV_STYLE = `#sortable { list-style-type: none; margin: 0; padding: 2em; }
  * The jQuery UI sortable is the window's data-sortable list, which fills IRVdata with the optionrefs on submit
  */
 async function pollPlayerIrv(p: Player, poll: PollQuestion) {
-  const votes = await db.pollVotesOf(poll.pollId, p.ckey);
+  const votes = await db.pollVotesOf(poll.pollId, p.userkey);
   if (!votes) return;
   const votedFor = votes.map((v) => v.optionid);
   let preparedOptions: PollOption[] = [];
@@ -370,7 +370,7 @@ async function voteOnPollHandler(p: Player, poll: PollQuestion | null, hrefList:
     return;
   }
   const sqlPollId = poll.pollId;
-  const validate = await db.validatePollVote(sqlPollId, p.ckey, poll.pollType === PollType.Text);
+  const validate = await db.validatePollVote(sqlPollId, p.userkey, poll.pollType === PollType.Text);
   if (!validate) return;
   // triple state return: no row returned if poll isn't running, null if no vote found, otherwise the vote id
   if (!validate.running) {
@@ -414,7 +414,7 @@ async function voteOnPollOption(p: Player, poll: PollQuestion, hrefList: Record<
     p.toChat("<span class='danger'>No option was selected.</span>");
     return false;
   }
-  return db.insertPollVotes([{ id: voteId, pollid: sqlPollId, optionid: option.optionId, ckey: p.ckey, ip: p.ip, adminrank: adminRank, rating: null }], true);
+  return db.insertPollVotes([{ id: voteId, pollid: sqlPollId, optionid: option.optionId, userkey: p.userkey, ip: p.ip, adminrank: adminRank, rating: null }], true);
 }
 
 /** vote_on_poll_text() */
@@ -424,7 +424,7 @@ async function voteOnPollText(p: Player, hrefList: Record<string, unknown>, admi
     p.toChat("<span class='danger'>The text you entered was blank or too long. Please correct the text and submit again.</span>");
     return false;
   }
-  return db.savePollReply({ id: voteId, pollid: sqlPollId, ckey: p.ckey, ip: p.ip, replytext: replyText, adminrank: adminRank });
+  return db.savePollReply({ id: voteId, pollid: sqlPollId, userkey: p.userkey, ip: p.ip, replytext: replyText, adminrank: adminRank });
 }
 
 /** The href_list after href_list.Cut(1,3): the first two values aren't options */
@@ -432,7 +432,7 @@ const optionEntries = (hrefList: Record<string, unknown>) => Object.entries(href
 
 /** vote_on_poll_rating(): each rating saved over the player's earlier vote for that option */
 async function voteOnPollRating(p: Player, poll: PollQuestion, hrefList: Record<string, unknown>, adminRank: string, sqlPollId: number | null) {
-  const existing = await db.pollVotesOf(sqlPollId, p.ckey);
+  const existing = await db.pollVotesOf(sqlPollId, p.userkey);
   if (!existing) return false;
   const votes = new Map(existing.map((v) => [v.optionid, v.id]));
   const sqlVotes: PollVoteSave[] = [];
@@ -440,7 +440,7 @@ async function voteOnPollRating(p: Player, poll: PollQuestion, hrefList: Record<
     const option = locateOption(h, poll);
     // a runtime on the missing option, as written, before anything is saved
     if (!option) return false;
-    sqlVotes.push({ id: votes.get(option.optionId) ?? null, pollid: sqlPollId, optionid: option.optionId, ckey: p.ckey, ip: p.ip, adminrank: adminRank, rating: numOrNull(value) });
+    sqlVotes.push({ id: votes.get(option.optionId) ?? null, pollid: sqlPollId, optionid: option.optionId, userkey: p.userkey, ip: p.ip, adminrank: adminRank, rating: numOrNull(value) });
   }
   void (await db.insertPollVotes(sqlVotes, true));
   return true;
@@ -460,10 +460,10 @@ async function voteOnPollMulti(p: Player, poll: PollQuestion, hrefList: Record<s
     voteCount++;
     const option = locateOption(h, poll);
     if (!option) return false;
-    sqlVotes.push({ id: null, pollid: sqlPollId, optionid: option.optionId, ckey: p.ckey, ip: p.ip, adminrank: adminRank, rating: null });
+    sqlVotes.push({ id: null, pollid: sqlPollId, optionid: option.optionId, userkey: p.userkey, ip: p.ip, adminrank: adminRank, rating: null });
   }
   // with revoting and poll editing a poll can come to allow fewer choices than a player has voted for, so all their votes are deleted and re-inserted
-  if (!(await db.deletePollVotesOf(sqlPollId, p.ckey))) return false;
+  if (!(await db.deletePollVotesOf(sqlPollId, p.userkey))) return false;
   void (await db.insertPollVotes(sqlVotes));
   return true;
 }
@@ -476,10 +476,10 @@ async function voteOnPollIrv(p: Player, poll: PollQuestion, hrefList: Record<str
   for (const o of votelist) {
     const option = locateOption(o, poll);
     if (!option) return false;
-    sqlVotes.push({ id: null, pollid: sqlPollId, optionid: option.optionId, ckey: p.ckey, ip: p.ip, adminrank: adminRank, rating: null });
+    sqlVotes.push({ id: null, pollid: sqlPollId, optionid: option.optionId, userkey: p.userkey, ip: p.ip, adminrank: adminRank, rating: null });
   }
   // IRV results are calculated in id order, so all of a player's votes are deleted first
-  if (!(await db.deletePollVotesOf(sqlPollId, p.ckey))) return false;
+  if (!(await db.deletePollVotesOf(sqlPollId, p.userkey))) return false;
   void (await db.insertPollVotes(sqlVotes));
   return true;
 }
@@ -503,7 +503,7 @@ export function newPollsOf(p: Player): boolean | undefined {
 export async function refreshNewPolls(p: Player) {
   // IsGuestKey()
   if (/^Guest-\d+$/.test(p.key)) return;
-  const fresh = await db.hasNewPolls(p.ckey, p.isAdmin());
+  const fresh = await db.hasNewPolls(p.userkey, p.isAdmin());
   if (fresh === null) return;
   const was = newPolls.get(p);
   newPolls.set(p, fresh);

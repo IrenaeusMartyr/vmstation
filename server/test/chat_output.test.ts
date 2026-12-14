@@ -33,7 +33,7 @@ test("chat output", async () => {
   await new Promise((r) => setImmediate(r));
   assert.ok(C.loaded);
   const [clientData, regexes] = ehjax().map((d) => JSON.parse(d));
-  assert.deepEqual(clientData, { clientData: { ckey: "ck_chatter", ip: "10.0.0.7", compid: "" } });
+  assert.deepEqual(clientData, { clientData: { userkey: "ck_chatter", ip: "10.0.0.7", compid: "" } });
   assert.deepEqual(regexes, { syncRegex: { show_filtered_ic_chat: ["\\b(lol)\\b", "ig", "<span class='boldwarning'>$1</span>"] } });
   sent.length = 0;
   C.doneLoading();
@@ -69,14 +69,14 @@ test("chat output", async () => {
   admin.conn = { send() {} };
   world.players.add(admin);
   const checkBan = game.checkBan;
-  game.checkBan = async (ckey: string) => (ckey === "ck_banned" ? "banned" : null);
+  game.checkBan = async (userkey: string) => (userkey === "ck_banned" ? "banned" : null);
   await C.topic("analyzeClientData", { cookie: "none" });
   assert.ok(C.cookieSent && !adminChat.length, "nothing saved");
-  await C.topic("analyzeClientData", { cookie: JSON.stringify({ connData: [{ ckey: "ck_banned", ip: "1.2.3.4", compid: "" }, { ckey: "ck_chatter", ip: "10.0.0.7", compid: "" }] }) });
+  await C.topic("analyzeClientData", { cookie: JSON.stringify({ connData: [{ userkey: "ck_banned", ip: "1.2.3.4", compid: "" }, { userkey: "ck_chatter", ip: "10.0.0.7", compid: "" }] }) });
   assert.ok(adminChat.some((m) => m.includes("has a cookie from a banned account! (Matched: ck_banned, 1.2.3.4, )")), adminChat.join("\n"));
   assert.equal(C.connectionHistory.length, 2);
   adminChat.length = 0;
-  await C.topic("analyzeClientData", { cookie: JSON.stringify({ connData: [{ ckey: "ck_banned" }] }) });
+  await C.topic("analyzeClientData", { cookie: JSON.stringify({ connData: [{ userkey: "ck_banned" }] }) });
   assert.equal(adminChat.length, 0, "malformed history is let go");
   game.checkBan = checkBan;
 

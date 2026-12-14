@@ -420,7 +420,7 @@ export class Facehugger extends Item {
       if ((!LC || LC.status !== BODYPART_ROBOTIC) && target instanceof Carbon && !getOrganByType(target, "/obj/item/organ/body_egg/alien_embryo")) {
         world.spawn("/obj/item/organ/body_egg/alien_embryo", target);
         const loc = target.getTurf();
-        log(LogCategory.Game, `${target.ckey ?? "npc"}/${target.realName} was impregnated by a facehugger at ${loc?.x},${loc?.y},${loc?.z}`);
+        log(LogCategory.Game, `${target.userkey ?? "npc"}/${target.realName} was impregnated by a facehugger at ${loc?.x},${loc?.y},${loc?.z}`);
       }
     } else target.visibleMessage(`<span class='danger'>${e(this.name)} violates ${e(target.name)}'s face!</span>`, `<span class='userdanger'>${e(this.name)} violates your face!</span>`);
   }
@@ -467,7 +467,7 @@ export class QueenPromote extends Item {
       return;
     }
     const A = M as Living;
-    if (A.stat === Stat.Conscious && A.ckey) {
+    if (A.stat === Stat.Conscious && A.userkey) {
       if (!(user instanceof Carbon) || !usePlasma(user, 500)) {
         user.toChat("<span class='noticealien'>You must have 500 plasma stored to use this!</span>");
         return;
@@ -477,7 +477,7 @@ export class QueenPromote extends Item {
       const newPrae = world.spawn<Living>("/mob/living/carbon/alien/humanoid/royal/praetorian", A.loc);
       const p = A.client;
       if (p) p.setMob(newPrae);
-      else newPrae.ckey = A.ckey;
+      else newPrae.userkey = A.userkey;
       A.qdel();
       this.qdel();
     } else user.toChat("<span class='warning'>This child must be alert and responsive to become a Praetorian!</span>");
@@ -492,7 +492,7 @@ export class QueenPromote extends Item {
 export function getAlienType(path: string): Living | null {
   for (const A of world.mobs) {
     if (!(A instanceof Living) || !A.isType("/mob/living/carbon/alien/humanoid") || !A.isType(path)) continue;
-    if (!A.ckey || A.stat === Stat.Dead) continue;
+    if (!A.userkey || A.stat === Stat.Dead) continue;
     return A;
   }
   return null;

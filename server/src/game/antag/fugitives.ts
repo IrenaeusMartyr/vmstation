@@ -302,8 +302,8 @@ export class HunterSpawn extends MobSpawn {
     fughunter.backstory = this.backStory;
     mindOf(m).addAntagDatum(fughunter);
     fughunter.greet();
-    messageAdmins(`${e(m.ckey ?? m.name)} has been made into a Fugitive Hunter by an event.`);
-    log(LogCategory.Game, `${m.ckey} was spawned as a Fugitive Hunter by an event.`);
+    messageAdmins(`${e(m.userkey ?? m.name)} has been made into a Fugitive Hunter by an event.`);
+    log(LogCategory.Game, `${m.userkey} was spawned as a Fugitive Hunter by an event.`);
   }
   override leaves() {
     return this.isType("/obj/effect/mob_spawn/human/fugitive/bounty") ? "/obj/structure/fluff/empty_sleeper" : super.leaves();
@@ -426,8 +426,8 @@ class FugitivesEvent extends GhostRole {
     mind.addAntagDatum(fugitiveAntag);
     fugitiveAntag.greet(backstory);
     equipOutfit(S, OUTFITS[backstory]);
-    messageAdmins(`${e(selected.ckey)} has been made into a Fugitive by an event.`);
-    log(LogCategory.Game, `${selected.ckey} was spawned as a Fugitive by an event.`);
+    messageAdmins(`${e(selected.userkey)} has been made into a Fugitive by an event.`);
+    log(LogCategory.Game, `${selected.userkey} was spawned as a Fugitive by an event.`);
     this.spawnedMobs.push(S);
     return S;
   }

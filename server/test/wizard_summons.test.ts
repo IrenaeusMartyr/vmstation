@@ -23,7 +23,7 @@ test("wizard summons", async () => {
   const human = (dx: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
-    h.ckey = `h${dx}`;
+    h.userkey = `h${dx}`;
     return h;
   };
   const master = human(0);
@@ -115,7 +115,7 @@ test("wizard summons", async () => {
     const vial = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon", at(1));
     const D = vial.spawnAntag(p, at(1));
     const A = D.mind.hasAntagDatum(ws.SlaughterAntag);
-    assert.ok(A && D.ckey === "bottle_ghost", "a slaughter demon");
+    assert.ok(A && D.userkey === "bottle_ghost", "a slaughter demon");
     assert.equal(D.mind.specialRole, D.name);
     assert.deepEqual(A.objectives.map((o: any) => o.explanationText), ["Kill everyone."]);
     const tickle = world.spawn<any>("/obj/item/antag_spawner/slaughter_demon/laughter", at(1));
@@ -128,7 +128,7 @@ test("wizard summons", async () => {
     const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
     const ev = await runGhostRole("slaughter", volunteers("slaughter_ghost"));
     const D = ev.spawnedMobs[0];
-    assert.ok(D?.isType("/mob/living/simple_animal/slaughter") && D.ckey === "slaughter_ghost", "a demon");
+    assert.ok(D?.isType("/mob/living/simple_animal/slaughter") && D.userkey === "slaughter_ghost", "a demon");
     assert.ok(ws.isBloodcrawling(D), "phased out");
     assert.equal(D.mind.specialRole, "Slaughter Demon");
     assert.ok(D.mind.hasAntagDatum(ws.SlaughterAntag));

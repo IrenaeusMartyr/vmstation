@@ -6,7 +6,7 @@ import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import { Stat } from "../engine/mob";
 import type { Player } from "../net/player";
-import { playersByCkey } from "../net/room";
+import { playersByUserkey } from "../net/room";
 import { addVerb } from "../game/verbs";
 import { registerUI, handleUIAction } from "../game/ui";
 import { SSticker, reboot } from "../game/ticker";
@@ -101,7 +101,7 @@ function playerCounts(): string {
   let livingSkipped = 0;
   let drones = 0;
   for (const M of world.mobs) {
-    if (!M.ckey || M.destroyed) continue;
+    if (!M.userkey || M.destroyed) continue;
     const isBrain = M.isType("/mob/living/brain");
     if (M.stat !== Stat.Dead && M.mind && !isBrain && !(M instanceof Observer)) {
       if (M.isType("/mob/living/simple_animal/drone")) {
@@ -219,12 +219,12 @@ registerUI("checkantags", async (p, action, params) => {
       await handleUIAction(p, "admin", action, { id: params.id });
       return;
     case "pm": {
-      const ckey = String(params.ckey ?? "");
-      if (!playersByCkey.get(ckey)) {
+      const userkey = String(params.userkey ?? "");
+      if (!playersByUserkey.get(userkey)) {
         p.toChat("<span class='warning'>They are not connected.</span>");
         return;
       }
-      await handleUIAction(p, "admin", "pm", { ckey, text: params.value });
+      await handleUIAction(p, "admin", "pm", { userkey, text: params.value });
       return;
     }
     case "vvmind":

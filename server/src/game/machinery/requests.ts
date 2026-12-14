@@ -71,12 +71,12 @@ export interface RcSignal {
 const assistanceDepartments: string[] = [];
 const suppliesDepartments: string[] = [];
 const informationDepartments: string[] = [];
-/** req_console_ckey_departments: ckey(department) to the department */
-const ckeyDepartments = new Map<string, string>();
+/** req_console_userkey_departments: userkey(department) to the department */
+const userkeyDepartments = new Map<string, string>();
 const consoles = new Set<RequestsConsole>();
 
-/** ckey(): lowercase, letters, digits and the at sign */
-const ckey = (s: string) => s.toLowerCase().replace(/[^a-z0-9@]/g, "");
+/** userkey(): lowercase, letters, digits and the at sign */
+const userkey = (s: string) => s.toLowerCase().replace(/[^a-z0-9@]/g, "");
 
 /** Sends a requests console signal out through telecomms (set by machinery/message_server.ts). Returns signal.data["done"] */
 export const rcRouting: { route: ((source: Atom, signal: RcSignal) => boolean) | null } = { route: null };
@@ -88,9 +88,9 @@ export function sendRcSignal(source: Atom, signal: RcSignal): boolean {
 
 /** /datum/signal/subspace/messaging/rc/broadcast(): every console of the receiving department, or taking ore updates */
 export function deliverRcSignal(signal: RcSignal) {
-  const recDpt = ckey(signal.recDpt ?? "");
+  const recDpt = userkey(signal.recDpt ?? "");
   for (const C of [...consoles]) {
-    if (ckey(C.department) === recDpt || (signal.oreUpdate && C.receiveOreUpdates)) C.createMessage(signal.sender, signal.sendDpt ?? "", signal.message, signal.verified ?? "", signal.stamped ?? "", signal.priority, signal.notifyFreq ?? 0);
+    if (userkey(C.department) === recDpt || (signal.oreUpdate && C.receiveOreUpdates)) C.createMessage(signal.sender, signal.sendDpt ?? "", signal.message, signal.verified ?? "", signal.stamped ?? "", signal.priority, signal.notifyFreq ?? 0);
   }
 }
 
@@ -129,7 +129,7 @@ export class RequestsConsole extends Machinery implements UIHost {
       if (this.departmentType & ReqDepartment.Supplies && !suppliesDepartments.includes(this.department)) suppliesDepartments.push(this.department);
       if (this.departmentType & ReqDepartment.Information && !informationDepartments.includes(this.department)) informationDepartments.push(this.department);
     }
-    ckeyDepartments.set(ckey(this.department), this.department);
+    userkeyDepartments.set(userkey(this.department), this.department);
     this.radio = world.spawn<Radio>("/obj/item/radio", this);
     this.radio.listening = false;
     this.updateIcon();
@@ -252,8 +252,8 @@ export class RequestsConsole extends Machinery implements UIHost {
       if (dpt === this.department) continue;
       dat += "<tr>";
       dat += `<td width='55%'>${dpt}</td>`;
-      dat += `<td width='45%'>${link("write", "Normal", { write: ckey(dpt), priority: ReqPriority.Normal })} ${link("write", "High", { write: ckey(dpt), priority: ReqPriority.High })}`;
-      if (this.hackState) dat += link("write", "EXTREME", { write: ckey(dpt), priority: ReqPriority.Extreme });
+      dat += `<td width='45%'>${link("write", "Normal", { write: userkey(dpt), priority: ReqPriority.Normal })} ${link("write", "High", { write: userkey(dpt), priority: ReqPriority.High })}`;
+      if (this.hackState) dat += link("write", "EXTREME", { write: userkey(dpt), priority: ReqPriority.Extreme });
       dat += "</td></tr>";
     }
     dat += "</table>";
@@ -270,12 +270,12 @@ export class RequestsConsole extends Machinery implements UIHost {
       case "write": {
         const write = rejectBadText(String(params.write ?? ""));
         if (!write) break;
-        // write holds the ckey of the receiving department
-        this.toDepartment = ckey(write);
-        if (!ckeyDepartments.has(this.toDepartment)) break;
+        // write holds the userkey of the receiving department
+        this.toDepartment = userkey(write);
+        if (!userkeyDepartments.has(this.toDepartment)) break;
         const newMessage = rejectBadText(await prompts.text(user, "Awaiting Input", "Write your message:", MAX_MESSAGE_LEN))?.slice(0, MAX_MESSAGE_LEN);
         if (!newMessage) break;
-        this.toDepartment = ckeyDepartments.get(this.toDepartment)!;
+        this.toDepartment = userkeyDepartments.get(this.toDepartment)!;
         this.message = newMessage;
         this.screen = ReqScreen.Authenticate;
         // A reply from a received message has no priority, and clamps up to normal
@@ -299,9 +299,9 @@ export class RequestsConsole extends Machinery implements UIHost {
         if (user instanceof Living) this.message = treatMessage(user, this.message);
         minorAnnounce(this.message, `${this.department} Announcement:`);
         world.events.emit("newsArticle", this.message, this.department, "Station Announcements");
-        log(LogCategory.Say, `${user.ckey ?? user.name} station announcement from ${this.name}: ${this.message}`);
+        log(LogCategory.Say, `${user.userkey ?? user.name} station announcement from ${this.name}: ${this.message}`);
         const T = user.getTurf();
-        messageAdmins(`${user.ckey ?? user.name} has made a station announcement from ${this.name} at ${T?.area.name ?? "nowhere"} (${user.x},${user.y},${user.z}).`);
+        messageAdmins(`${user.userkey ?? user.name} has made a station announcement from ${this.name} at ${T?.area.name ?? "nowhere"} (${user.x},${user.y},${user.z}).`);
         this.announceAuth = false;
         this.message = "";
         this.screen = ReqScreen.Main;
@@ -344,7 +344,7 @@ export class RequestsConsole extends Machinery implements UIHost {
           verified: this.msgVerified,
           stamped: this.msgStamped,
           priority: this.priority,
-          notifyFreq: notifyFreq[ckey(this.toDepartment)],
+          notifyFreq: notifyFreq[userkey(this.toDepartment)],
         });
         this.screen = done ? ReqScreen.Sent : ReqScreen.Err;
         break;
@@ -382,7 +382,7 @@ export class RequestsConsole extends Machinery implements UIHost {
     let sending = `${message}<br>`;
     if (msgVerified) sending += `${msgVerified}<br>`;
     if (msgStamped) sending += `${msgStamped}<br>`;
-    const linkedSender = sourceDepartment ? link("write", sourceDepartment, { write: ckey(sourceDepartment) }) : source || "unknown";
+    const linkedSender = sourceDepartment ? link("write", sourceDepartment, { write: userkey(sourceDepartment) }) : source || "unknown";
     const authentic = msgVerified || msgStamped ? " (Authenticated)" : "";
     let alert = `Message from ${source}${authentic}`;
     let silenced = this.silent;

@@ -370,7 +370,7 @@ export class Sigil extends Structure {
     super.crossed(a, oldLoc);
     if (!(a instanceof Living) || a.stat > this.statAffected) return;
     if (isServant(a) && !this.affectsServants) return;
-    if (!a.ckey && !hasStatus(a, "sigil_mark")) return;
+    if (!a.userkey && !hasStatus(a, "sigil_mark")) return;
     if (a.isType("/mob/living/simple_animal/drone")) return;
     const anti = antiMagicSource(a);
     if (anti) {
@@ -442,7 +442,7 @@ export class SigilSubmission extends Sigil {
       }
     }
     if (addServant(l)) {
-      log(LogCategory.Attack, `${l.ckey}/${l.name}'s conversion was done with a ${this.sigilName}`);
+      log(LogCategory.Attack, `${l.userkey}/${l.name}'s conversion was done with a ${this.sigilName}`);
       if (l instanceof Human && l.handcuffed) {
         const cuffs = l.handcuffed;
         l.unequip(cuffs, true);
@@ -872,7 +872,7 @@ defineStatus({
   alert: "vanguard",
   apply(s) {
     const o = s.owner;
-    log(LogCategory.Attack, `${o.ckey}/${o.name} gained Vanguard stun immunity`);
+    log(LogCategory.Attack, `${o.userkey}/${o.name} gained Vanguard stun immunity`);
     o.addStunAbsorption("vanguard", Infinity, 1, "'s yellow aura momentarily intensifies!", "Your ward absorbs the stun!", " radiating with a soft yellow light!");
     o.visibleMessage(`<span class='warning'>${e(o.name)} begins to faintly glow!</span>`, "<span class='brass'>You will absorb all stuns for the next twenty seconds.</span>", undefined, o);
     o.stunnedUntil = o.knockdownUntil = o.paralyzedUntil = 0;
@@ -898,7 +898,7 @@ defineStatus({
       }
     } else blocked = 0;
     o.visibleMessage(`<span class='warning'>${e(o.name)}'s glowing aura fades!</span>`, msg, undefined, o);
-    log(LogCategory.Attack, `${o.ckey}/${o.name} lost Vanguard stun immunity${blocked ? ` and was stunned for ${blocked}` : ""}`);
+    log(LogCategory.Attack, `${o.userkey}/${o.name} lost Vanguard stun immunity${blocked ? ` and was stunned for ${blocked}` : ""}`);
   },
 });
 defineStatus({
@@ -968,7 +968,7 @@ class HatefulManaclesAbility extends SlabAbility {
             L.stopPulling();
             L.updateHud();
             user.toChat(`<span class='neovgre_small'>You shackle ${e(L.name)}.</span>`);
-            log(LogCategory.Attack, `${user.ckey}/${user.name} handcuffed ${L.ckey ?? "npc"}/${L.name}`);
+            log(LogCategory.Attack, `${user.userkey}/${user.name} handcuffed ${L.userkey ?? "npc"}/${L.name}`);
           }
         } else user.toChat(`<span class='warning'>You fail to shackle ${e(L.name)}.</span>`);
         this.successful = true;
@@ -1013,11 +1013,11 @@ class CompromiseAbility extends SlabAbility {
         L.adjustOxyLoss(-oxy);
         L.adjustToxLoss(total * 0.5, true, true);
         clockworkSay(user, text2ratvar(`${hasHolyWater ? "Heal tainted" : "Mend wounded"} flesh!`));
-        log(LogCategory.Attack, `${user.ckey}/${user.name} healed ${L.ckey ?? "npc"}/${L.name} with Sentinel's Compromise`);
+        log(LogCategory.Attack, `${user.userkey}/${user.name} healed ${L.userkey ?? "npc"}/${L.name} with Sentinel's Compromise`);
         L.visibleMessage(`<span class='warning'>A blue light washes over ${e(L.name)}, ${hasHolyWater ? `causing ${pThem(L)} to briefly glow as it mends` : " mending"} ${pTheir(L)} bruises and burns!</span>`, `<span class='heavy_brass'>You feel Inath-neq's power healing your wounds${hasHolyWater ? " and purging the darkness within you" : ""}, but a deep nausea overcomes you!</span>`, undefined, L);
       } else {
         clockworkSay(user, text2ratvar("Purge foul darkness!"));
-        log(LogCategory.Attack, `${user.ckey}/${user.name} purged ${L.ckey ?? "npc"}/${L.name} of holy water with Sentinel's Compromise`);
+        log(LogCategory.Attack, `${user.userkey}/${user.name} purged ${L.userkey ?? "npc"}/${L.name} of holy water with Sentinel's Compromise`);
         L.visibleMessage(`<span class='warning'>A blue light washes over ${e(L.name)}, causing ${pThem(L)} to briefly glow!</span>`, "<span class='heavy_brass'>You feel Inath-neq's power purging the darkness within you!</span>", undefined, L);
       }
       targetTurf?.playSound("sound/magic/staff_healing.ogg", 50, true);
@@ -1041,7 +1041,7 @@ class KindleAbility extends SlabAbility {
       const U = target.getTurf();
       user.toChat("<span class='brass'>You release the light of Ratvar!</span>");
       clockworkSay(user, text2ratvar("Purge all untruths and honor Engine!"));
-      log(LogCategory.Attack, `${user.ckey}/${user.name} fired at ${U?.x},${U?.y},${U?.z} with Kindle`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} fired at ${U?.x},${U?.y},${U?.z} with Kindle`);
       user.playSound("sound/magic/blink.ogg", 50, true);
       fireProjectile("/obj/item/projectile/kindle", T, target, caller);
       this.removeRangedAbility();

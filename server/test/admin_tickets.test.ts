@@ -8,7 +8,7 @@ test("admin tickets, bans and the game panel", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
-  const { playersByCkey } = await import("../src/net/room");
+  const { playersByUserkey } = await import("../src/net/room");
   const { prompts } = await import("../src/game/input");
   const { runVerb } = await import("../src/game/verbs");
   const { holderTopic } = await import("../src/admin/topic");
@@ -20,8 +20,8 @@ test("admin tickets, bans and the game panel", async () => {
   await bootGame();
 
   const floors: any[] = world.level(world.stationZ)!.turfs.filter((t: any) => t && t.isType("/turf/open/floor/plasteel") && !t.density && !t.contents.some((c: any) => c.density));
-  const mk = (ckey: string, rank: string | null, name: string, floor: any) => {
-    const p: any = new Player(ckey, ckey, `id_${ckey}`, null, rank as any);
+  const mk = (userkey: string, rank: string | null, name: string, floor: any) => {
+    const p: any = new Player(userkey, userkey, `id_${userkey}`, null, rank as any);
     p.chat = [] as string[];
     p.windows = [] as any[];
     p.toChat = (m: string) => p.chat.push(m);
@@ -31,12 +31,12 @@ test("admin tickets, bans and the game panel", async () => {
     p.sendSound = () => {};
     p.queueHud = () => {};
     const M: any = world.spawn("/mob/living/carbon/human", floor);
-    M.ckey = ckey;
+    M.userkey = userkey;
     M.realName = M.name = name;
     M.client = p;
     p.mob = M;
     world.players.add(p);
-    playersByCkey.set(ckey, p);
+    playersByUserkey.set(userkey, p);
     return p;
   };
   const admin = mk("ckadmin", "superadmin", "Ada Admin", floors[0]);

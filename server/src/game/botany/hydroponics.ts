@@ -337,8 +337,8 @@ export class HydroTray extends Machinery {
   /** mutatepest(): mutagen on a pest-ridden tray hatches spiderlings */
   mutatepest(user: Mob | null) {
     if (this.pestlevel > 5) {
-      messageAdmins(`${e(user?.ckey ?? "?")} caused spiderling pests to spawn in a hydro tray`);
-      log(LogCategory.Game, `${user?.ckey ?? "?"} caused spiderling pests to spawn in a hydro tray`);
+      messageAdmins(`${e(user?.userkey ?? "?")} caused spiderling pests to spawn in a hydro tray`);
+      log(LogCategory.Game, `${user?.userkey ?? "?"} caused spiderling pests to spawn in a hydro tray`);
       this.visibleMessage("<span class='warning'>The pests seem to behave oddly...</span>");
       for (let i = 0; i < 3; i++) world.spawn("/obj/structure/spider/spiderling/hunter", this.getTurf());
     } else user?.toChat("<span class='warning'>The pests seem to behave oddly, but quickly settle down...</span>");

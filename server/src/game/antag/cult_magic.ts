@@ -483,7 +483,7 @@ export class BloodHand extends Item {
       return;
     }
     log(LogCategory.Attack, `${keyName(user)} used a cult spell on ${keyName(M)} (${this.source?.name ?? ""})`);
-    if (M instanceof Living) M.lastAttacker = user.ckey;
+    if (M instanceof Living) M.lastAttacker = user.userkey;
   }
 
   /** afterattack(): the whispered invocation, the arm's price, and the uses left */

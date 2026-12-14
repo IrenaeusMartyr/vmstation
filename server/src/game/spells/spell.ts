@@ -390,7 +390,7 @@ export abstract class Spell extends ProcHolder {
   perform(targets: Atom[] | null, recharge = true, user: Mob | null = this.owner) {
     this.beforeCast(targets ?? []);
     if (user) this.invoke(user);
-    if (user?.ckey) log(LogCategory.Attack, `${user.ckey}/${user.name} cast the spell ${this.name}.`);
+    if (user?.userkey) log(LogCategory.Attack, `${user.userkey}/${user.name} cast the spell ${this.name}.`);
     if (recharge) this.recharging = true;
     if (this.sound) this.playMagSound(user);
     // COMSIG_MOB_CAST_SPELL, from the newer /tg/station (the honorbound read it)

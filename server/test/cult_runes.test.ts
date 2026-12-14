@@ -36,7 +36,7 @@ test("cult runes", async () => {
     h.gender = "male";
     const log: string[] = [];
     chats.set(h, log);
-    const base: any = { mob: h, toChat: (m: string) => log.push(m), ckey: name.toLowerCase().replace(/ /g, ""), prefs: defaultPreferences("stub"), isAfk: () => false };
+    const base: any = { mob: h, toChat: (m: string) => log.push(m), userkey: name.toLowerCase().replace(/ /g, ""), prefs: defaultPreferences("stub"), isAfk: () => false };
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     h.client = p;
     h.toChat = (m: string) => log.push(m);

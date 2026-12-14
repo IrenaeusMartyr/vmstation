@@ -407,15 +407,15 @@ class ShuttleSubsystem extends Subsystem {
     const signalOrigin = user.getTurf()?.area ?? null;
     const emergencyReason = `\nNature of emergency:\n\n${unescape(callReason)}`;
     this.request(signalOrigin, emergencyReason, level >= 2);
-    log(LogCategory.Game, `${user.ckey}/${user.realName} has called the shuttle.`);
-    log(LogCategory.Shuttle, `${user.ckey}/${user.realName} has called the emergency shuttle: ${callReason}`);
+    log(LogCategory.Game, `${user.userkey}/${user.realName} has called the shuttle.`);
+    log(LogCategory.Shuttle, `${user.userkey}/${user.realName} has called the emergency shuttle: ${callReason}`);
     deadchatBroadcast(` has called the shuttle at <span class='name'>${escapeHtml(signalOrigin?.name ?? "")}</span>.`, `<span class='name'>${escapeHtml(user.realName)}</span>`, { follow: user });
     if (callReason) {
       SSblackbox.recordFeedback(FeedbackType.Text, "shuttle_reason", 1, callReason);
       log(LogCategory.Game, `Shuttle call reason: ${callReason}`);
     }
-    const msg = `${escapeHtml(user.ckey ?? "")}/${escapeHtml(user.realName)} has called the shuttle. (<a href='#' data-action='ui' data-ui='admin' data-act='trigger_centcom_recall'>TRIGGER CENTCOM RECALL</a>)`;
-    log(LogCategory.Admin, `${user.ckey}/${user.realName} has called the shuttle.`);
+    const msg = `${escapeHtml(user.userkey ?? "")}/${escapeHtml(user.realName)} has called the shuttle. (<a href='#' data-action='ui' data-ui='admin' data-act='trigger_centcom_recall'>TRIGGER CENTCOM RECALL</a>)`;
+    log(LogCategory.Admin, `${user.userkey}/${user.realName} has called the shuttle.`);
     for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${msg}</span></span>`, ChatType.Admin);
   }
 
@@ -439,9 +439,9 @@ class ShuttleSubsystem extends Subsystem {
     if (!this.canRecall()) return false;
     const area = user.getTurf()?.area ?? null;
     this.cancel(area);
-    log(LogCategory.Game, `${user.ckey}/${user.realName} has recalled the shuttle.`);
-    log(LogCategory.Shuttle, `${user.ckey}/${user.realName} has recalled the emergency shuttle`);
-    messageAdmins(`${user.ckey}/${user.realName} has recalled the shuttle.`);
+    log(LogCategory.Game, `${user.userkey}/${user.realName} has recalled the shuttle.`);
+    log(LogCategory.Shuttle, `${user.userkey}/${user.realName} has recalled the emergency shuttle`);
+    messageAdmins(`${user.userkey}/${user.realName} has recalled the shuttle.`);
     deadchatBroadcast(` has recalled the shuttle from <span class='name'>${escapeHtml(area?.name ?? "")}</span>.`, `<span class='name'>${escapeHtml(user.realName)}</span>`, { follow: user });
     return true;
   }

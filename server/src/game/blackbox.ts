@@ -224,7 +224,7 @@ class BlackboxSubsystem extends Subsystem {
   /** ReportDeath(): the round's first death for the report, and the death row */
   reportDeath(L: Living) {
     if (this.sealed) return;
-    if (!L.ckey || !L.mind) return;
+    if (!L.userkey || !L.mind) return;
     const T = L.getTurf();
     if (!L.suiciding && !this.firstDeath) {
       this.firstDeath = {
@@ -237,7 +237,7 @@ class BlackboxSubsystem extends Subsystem {
     }
     if (!db.enabled) return;
     const row = {
-      pod: T?.area.name ?? "", x: L.x, y: L.y, z: L.z, name: L.realName, ckey: L.ckey, job: L.mind.assignedRole ?? null, special: L.mind.specialRole ?? null,
+      pod: T?.area.name ?? "", x: L.x, y: L.y, z: L.z, name: L.realName, userkey: L.userkey, job: L.mind.assignedRole ?? null, special: L.mind.specialRole ?? null,
       lakey: L.lastAttacker ?? null, brute: L.getBruteLoss(), fire: L.getFireLoss(), brain: L.getOrganLoss("brain") || BRAIN_DAMAGE_DEATH, oxy: L.oxyLoss, tox: L.toxLoss,
       clone: L.cloneLoss, stamina: L.getStaminaLoss(), lastWords: L.lastWords || null,
     };

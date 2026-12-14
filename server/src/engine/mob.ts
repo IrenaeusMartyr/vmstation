@@ -121,8 +121,8 @@ export class Mob extends Movable {
     }
     return factionCheck(this.faction, target.faction, false);
   }
-  /** ckey of whoever last owned this mob, so we know whos body this is */
-  ckey: string | null = null;
+  /** userkey of whoever last owned this mob, so we know whos body this is */
+  userkey: string | null = null;
   /** LAssailant: the carbon who last grabbed, batoned or stuffed us somewhere */
   lAssailant: Mob | null = null;
   /** The mind in this body (datums/mind.dm). Observers share their body's mind for re-entry */
@@ -1018,7 +1018,7 @@ export class Mob extends Movable {
     return world.ghostize(this, canReenter);
   }
 
-  /** ckey swap: put `player` in this mob */
+  /** userkey swap: put `player` in this mob */
   possessedBy(player: Player) {}
 
   /** getBackSlot(): the slot equip_to_best_slot() looks in for a backpack */

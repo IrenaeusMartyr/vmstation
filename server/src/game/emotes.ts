@@ -198,7 +198,7 @@ export function runEmote(mob: Mob, act: string, intentional = true) {
   if (mob instanceof Living) for (const I of [...mob.implants]) I.trigger(def.key, mob);
   if (!msg) return;
   const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
-  log(LogCategory.Emote, `${mob.ckey ?? "npc"}/${mob.name}: ${msg}`);
+  log(LogCategory.Emote, `${mob.userkey ?? "npc"}/${mob.name}: ${msg}`);
   logMessage(mob, msg, LogType.Emote);
   if (def.kind === 2) mob.audibleMessage(html);
   else mob.visibleMessage(html);

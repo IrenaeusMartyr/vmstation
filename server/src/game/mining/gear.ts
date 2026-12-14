@@ -48,7 +48,7 @@ export class LazarusInjector extends Item {
         target.robustSearching = 1;
         target.friends.add(user);
         target.attackSame = 1;
-        log(LogCategory.Game, `${user.ckey} revived hostile mob ${target.name} with a malfunctioning lazarus injector`);
+        log(LogCategory.Game, `${user.userkey} revived hostile mob ${target.name} with a malfunctioning lazarus injector`);
       } else target.attackSame = 0;
     }
     this.loaded = false;
@@ -118,7 +118,7 @@ export class WormholeJaunter extends Item {
     if (!here) return;
     const J = world.spawn<JauntTunnel>("/obj/effect/portal/jaunt_tunnel", here);
     J.setUp(null, 100, null, false, pick(dests).getTurf());
-    log(LogCategory.Game, `${user.ckey} opened a jaunt tunnel at ${here.x},${here.y},${here.z}`);
+    log(LogCategory.Game, `${user.userkey} opened a jaunt tunnel at ${here.x},${here.y},${here.z}`);
     if (adjacent) {
       tryMoveAdjacent(J);
     }

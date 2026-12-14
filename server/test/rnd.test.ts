@@ -29,7 +29,7 @@ test("R&D: techweb, console, lathes, analyzer, wires, servers, mech fabricator",
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", at(0, -1));
   u.client = stub();
-  u.ckey = "scientist";
+  u.userkey = "scientist";
   const said: string[] = [];
   const sci = SSresearch.scienceTech;
 

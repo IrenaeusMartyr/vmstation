@@ -7,7 +7,7 @@ import { registerType } from "../../../engine/registry";
 import { NOPOWER } from "../../machinery/machinery";
 import { Living } from "../../mobs/living";
 import { REAGENTS } from "../../reagents/holder";
-import { ckey, name2reagent } from "../../reagents/chemistry_machinery/chem_dispenser";
+import { userkey, name2reagent } from "../../reagents/chemistry_machinery/chem_dispenser";
 import { pickListReplacements } from "../../strings";
 import { prob } from "../../util";
 import type { UIHost } from "../../ui";
@@ -85,13 +85,13 @@ export class PlumbingSynthesizer extends PlumbingMachine implements UIHost {
       if (!R) continue;
       let chemname = R.name;
       if (isHallucinating && prob(5)) chemname = pickListReplacements("hallucination.json", "chemicals");
-      chemicals.push({ title: chemname, id: ckey(R.name) });
+      chemicals.push({ title: chemname, id: userkey(R.name) });
     }
     return {
       chemicals,
       amount: this.amount,
       possible_amounts: POSSIBLE_AMOUNTS,
-      current_reagent: ckey(this.reagentId ? (REAGENTS.get(this.reagentId)?.name ?? "") : ""),
+      current_reagent: userkey(this.reagentId ? (REAGENTS.get(this.reagentId)?.name ?? "") : ""),
     };
   }
 

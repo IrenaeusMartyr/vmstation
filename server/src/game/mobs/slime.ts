@@ -593,7 +593,7 @@ export class Slime extends SimpleAnimal {
       // Slimes are such snowflakes
       this.reagents.removeAll(0.5 * REAGENTS_METABOLISM * (this.reagents.list.length ?? 0));
       this.handleTargets();
-      if (!this.ckey) {
+      if (!this.userkey) {
         this.handleMood();
         this.handleSpeech();
       }
@@ -713,7 +713,7 @@ export class Slime extends SimpleAnimal {
       this.amountGrown++;
       this.updateHud();
     }
-    if (this.amountGrown >= SLIME_EVOLUTION_THRESHOLD && !this.buckledTo && !this.target && !this.ckey) {
+    if (this.amountGrown >= SLIME_EVOLUTION_THRESHOLD && !this.buckledTo && !this.target && !this.userkey) {
       if (this.isAdult) this.reproduce();
       else this.evolve();
     }
@@ -1183,7 +1183,7 @@ export class Slime extends SimpleAnimal {
       else childColour = this.colour;
       const M = world.spawn<Slime>("/mob/living/simple_animal/slime", this.loc, { colour: childColour });
       // Player slimes are more robust at spliting. Once an oversight of poor copypasta, now a feature!
-      if (this.ckey) M.nutrition = newNutrition;
+      if (this.userkey) M.nutrition = newNutrition;
       M.powerlevel = newPowerlevel;
       if (i !== 1) M.stepAway(this);
       M.friends = new Map(this.friends);

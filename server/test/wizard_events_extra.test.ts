@@ -64,7 +64,7 @@ test("more wizard events", async () => {
 
   // Possessing ghosts get Boo! and Possess!
   const ghost = world.spawn<any>("/mob/dead/observer", at(3));
-  const base: any = { mob: ghost, ckey: "ghosty", isAdmin: () => false, setMob(m: any) { base.mob = m; } };
+  const base: any = { mob: ghost, userkey: "ghosty", isAdmin: () => false, setMob(m: any) { base.mob = m; } };
   const player: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   (world.players as Set<any>).add(player);
   SSevents.trigger("wiz_possession");
@@ -120,7 +120,7 @@ test("more wizard events", async () => {
 
   // The bolt of bounty: kill the marked and the hunter is rewarded
   const hunter = human(0);
-  hunter.ckey = "hunter";
+  hunter.userkey = "hunter";
   hunter.adjustBruteLoss(30);
   const mark = human(1);
   const bolt = world.spawn<any>("/obj/item/projectile/magic/bounty", at(1));

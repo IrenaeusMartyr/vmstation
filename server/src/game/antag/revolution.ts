@@ -16,7 +16,7 @@ import { getDNA, hasDNA } from "../genetics/dna";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "../items/storage";
 import { AntagDatum, AntagTeam, adminListingLink, allAntags, printPlayer, printPlayerList, registerAntag } from "./antag";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
-import { toCkey } from "../../auth/session";
+import { toUserkey } from "../../auth/session";
 import { SSticker } from "../ticker";
 import { MutinyObjective, getAllContents } from "./objective";
 import { SpecialRole } from "./roles";
@@ -67,7 +67,7 @@ export class Revolutionary extends AntagDatum {
   override onGain(): void {
     this.createObjectives();
     this.equipRev();
-    log(LogCategory.Attack, `${this.ckey} has been converted to the revolution!`);
+    log(LogCategory.Attack, `${this.userkey} has been converted to the revolution!`);
     super.onGain();
   }
 
@@ -137,8 +137,8 @@ export class Revolutionary extends AntagDatum {
   private adminPromote(admin: Mob): void {
     const O = this.owner;
     this.promote();
-    messageAdmins(`${admin.ckey} has head-rev'ed ${O?.key}.`);
-    log(LogCategory.Admin, `${admin.ckey} has head-rev'ed ${O?.key}.`);
+    messageAdmins(`${admin.userkey} has head-rev'ed ${O?.userkey}.`);
+    log(LogCategory.Admin, `${admin.userkey} has head-rev'ed ${O?.userkey}.`);
   }
 
   /** can_be_converted(): a carbon whose mind could hold the role */
@@ -164,8 +164,8 @@ export class Revolutionary extends AntagDatum {
   removeRevolutionary(borged: boolean, deconverter: Mob | null = null): void {
     const owner = this.owner;
     if (!owner) return;
-    log(LogCategory.Attack, `${this.ckey} has been deconverted from the revolution by ${deconverter?.ckey ?? "nobody"}!`);
-    if (borged) messageAdmins(`${this.ckey} has been borged while being a ${this.name}`);
+    log(LogCategory.Attack, `${this.userkey} has been deconverted from the revolution by ${deconverter?.userkey ?? "nobody"}!`);
+    if (borged) messageAdmins(`${this.userkey} has been borged while being a ${this.name}`);
     owner.specialRole = null;
     if (owner.current instanceof Carbon) owner.current.unconscious(100);
     owner.removeAntagDatum(this.constructor as typeof Revolutionary);
@@ -190,8 +190,8 @@ export class HeadRevolutionary extends Revolutionary {
     this.giveHud = true;
     this.removeClumsy = true;
     newOwner.addAntagDatum(this);
-    messageAdmins(`${admin.ckey} has head-rev'ed ${newOwner.key}.`);
-    log(LogCategory.Admin, `${admin.ckey} has head-rev'ed ${newOwner.key}.`);
+    messageAdmins(`${admin.userkey} has head-rev'ed ${newOwner.userkey}.`);
+    log(LogCategory.Admin, `${admin.userkey} has head-rev'ed ${newOwner.userkey}.`);
     newOwner.current?.toChat("<span class='userdanger'>You are a member of the revolutionaries' leadership now!</span>");
   }
 
@@ -240,8 +240,8 @@ export class HeadRevolutionary extends Revolutionary {
 
   /** admin_demote() */
   private adminDemote(admin: Mob): void {
-    messageAdmins(`${admin.ckey} has demoted ${this.ckey} from head revolutionary.`);
-    log(LogCategory.Admin, `${admin.ckey} has demoted ${this.ckey} from head revolutionary.`);
+    messageAdmins(`${admin.userkey} has demoted ${this.userkey} from head revolutionary.`);
+    log(LogCategory.Admin, `${admin.userkey} has demoted ${this.userkey} from head revolutionary.`);
     this.demote();
   }
 
@@ -316,12 +316,12 @@ export class RevolutionTeam extends AntagTeam {
       const M = N.current;
       if (M) {
         headsReport += `<tr><td>${adminListingLink("pp", M.id, M.realName)}${M.client ? "" : " <i>(No Client)</i>"}${M.stat === Stat.Dead ? " <b><font color=red>(DEAD)</font></b>" : ""}</td>`;
-        headsReport += `<td>${adminListingLink("pm", M.ckey ?? "", "PM", "ckey")}</td>`;
+        headsReport += `<td>${adminListingLink("pm", M.userkey ?? "", "PM", "userkey")}</td>`;
         headsReport += `<td>${adminListingLink("follow", M.id, "FLW")}</td>`;
         headsReport += `<td>${escapeHtml(M.getTurf()?.area?.name ?? "")}</td></tr>`;
       } else {
-        headsReport += `<tr><td>${escapeHtml(`${N.name ?? "?"}(${N.key ?? "?"})`)}<i>Head body destroyed!</i></td>`;
-        headsReport += `<td>${adminListingLink("pm", toCkey(N.key ?? ""), "PM", "ckey")}</td></tr>`;
+        headsReport += `<tr><td>${escapeHtml(`${N.name ?? "?"}(${N.userkey ?? "?"})`)}<i>Head body destroyed!</i></td>`;
+        headsReport += `<td>${adminListingLink("pm", toUserkey(N.userkey ?? ""), "PM", "userkey")}</td></tr>`;
       }
     }
     return `${common}${headsReport}</table>`;
@@ -386,7 +386,7 @@ export class RevolutionTeam extends AntagTeam {
     let numRevs = 0;
     let numSurvivors = 0;
     for (const survivor of world.instancesOf(Carbon)) {
-      if (survivor.stat === Stat.Dead || !survivor.ckey) continue;
+      if (survivor.stat === Stat.Dead || !survivor.userkey) continue;
       numSurvivors++;
       if (survivor.mind && isRevolutionary(survivor)) numRevs++;
     }

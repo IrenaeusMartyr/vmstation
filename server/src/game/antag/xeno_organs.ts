@@ -179,7 +179,7 @@ export const POWERS: Record<string, () => AlienPower> = {
         user.toChat(`<span class='notice'>As you try to communicate with ${e(M.name)}, you're suddenly stopped by a vision of a massive tinfoil wall that streches beyond visible range. It seems you've been foiled.</span>`);
         return false;
       }
-      log(LogCategory.Say, `${user.ckey}/${user.name} (alien whisper) to ${M.ckey ?? "npc"}/${M.name}: ${msg}`);
+      log(LogCategory.Say, `${user.userkey}/${user.name} (alien whisper) to ${M.userkey ?? "npc"}/${M.name}: ${msg}`);
       M.toChat(`<span class='noticealien'>You hear a strange, alien voice in your head...</span>${e(msg)}`);
       user.toChat(`<span class='noticealien'>You said: "${e(msg)}" to ${e(M.name)}</span>`);
       for (const ded of world.mobs) if (ded.isType("/mob/dead/observer")) ded.toChat(`${followLink(user)} <span class='name'>${e(user.name)}</span> <span class='alertalien'>Alien Whisper --> </span> ${followLink(M)} <span class='name'>${e(M.name)}</span> <span class='noticealien'>${e(msg)}</span>`);

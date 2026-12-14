@@ -431,7 +431,7 @@ export class AiShellBoard extends BorgUpgrade {
       return false;
     }
     // You cannot replace a player unless the key is completely removed.
-    if (R.ckey) {
+    if (R.userkey) {
       user.toChat(`<span class='warning'>Intelligence patterns detected in this ${e(R.braintype)}. Aborting.</span>`);
       return false;
     }

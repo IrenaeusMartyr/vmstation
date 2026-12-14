@@ -174,7 +174,7 @@ class HolywaterReagent extends WaterReagent {
         } else {
           removeServant(M);
         }
-        log(LogCategory.Game, `${M.ckey ?? "npc"}/${M.name} was deconverted with holy water`);
+        log(LogCategory.Game, `${M.userkey ?? "npc"}/${M.name} was deconverted with holy water`);
         M.jitteriness = 0;
         M.stuttering = 0;
         this.holder?.remove(this.type, this.volume);
@@ -1087,7 +1087,7 @@ function gorillize(C: Carbon): void {
   if (C.mind) {
     C.mind.transferTo(gorilla);
   } else {
-    gorilla.ckey = C.ckey;
+    gorilla.userkey = C.userkey;
   }
   gorilla.toChat("<B>You are now a gorilla. Ooga ooga!</B>");
   C.qdel();

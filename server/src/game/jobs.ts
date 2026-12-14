@@ -323,10 +323,10 @@ export function resetJobs() {
   const overflow = JOBS.get(jobState.overflowRole);
   if (overflow) overflow.spawnPositions = overflow.totalPositions = OVERFLOW_CAP;
   // ResetOccupations(): nobody in the lobby has banked anything this round yet
-  for (const p of world.players) if (p.inLobby && p.mind) antagRepChange.set(p.ckey, 0);
+  for (const p of world.players) if (p.inLobby && p.mind) antagRepChange.set(p.userkey, 0);
 }
 
-/** is_banned_from(ckey, rank): a ban from the job or its whole department */
+/** is_banned_from(userkey, rank): a ban from the job or its whole department */
 export function isJobBanned(p: Player, title: string): boolean {
   const department = JOBS.get(title)?.department;
   const ban = p.roleBans.get(title) ?? (department ? p.roleBans.get(department) : undefined);
@@ -483,8 +483,8 @@ export function checkPreferences(p: Player): boolean {
   p.ineligibleForRoles = true;
   p.ready = false;
   if (p.prefs.beSpecial.length) {
-    log(LogCategory.Admin, `${p.ckey} just got booted back to lobby with no jobs, but antags enabled.`);
-    messageAdmins(`${escapeHtml(p.ckey)} just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.`);
+    log(LogCategory.Admin, `${p.userkey} just got booted back to lobby with no jobs, but antags enabled.`);
+    messageAdmins(`${escapeHtml(p.userkey)} just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.`);
   }
   return false;
 }
@@ -848,7 +848,7 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
   }
   const relatedPolicy = getPolicy(rank);
   if (relatedPolicy) M.toChat(relatedPolicy);
-  if (job && p) addAntagRepChange(p.ckey, job.getAntagRep());
+  if (job && p) addAntagRepChange(p.userkey, job.getAntagRep());
   if (p?.rank) {
     if (settings.game.autoDeadminPlayers || p.prefs.deadminAlways) autoDeadmin(p);
     else handleAutoDeadminRoles(p, rank);
@@ -856,7 +856,7 @@ export function equipRank(H: Human, rank: string, latejoin: boolean, p: Player |
   if (M instanceof Human && M.accountId !== null) M.mind?.storeMemory(`Your account ID is ${M.accountId}.`);
   // Note: this happens before the mob has a key in the original, so messages go to the player
   job?.afterSpawn(M, p, latejoin);
-  log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${M.realName}, the ${rank}`);
+  log(LogCategory.Game, `${p?.userkey ?? "?"} spawned as ${M.realName}, the ${rank}`);
   return M;
 }
 

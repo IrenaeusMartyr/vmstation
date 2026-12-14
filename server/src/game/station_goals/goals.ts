@@ -181,7 +181,7 @@ export class MeteorShieldSatellite extends Satellite {
     this.emagged = true;
     user?.toChat("<span class='notice'>You access the satellite's debug mode, increasing the chance of meteor strikes.</span>");
     if (this.active) changeMeteorChance(2);
-    log(LogCategory.Game, `${user?.ckey} emagged a meteor shield satellite`);
+    log(LogCategory.Game, `${user?.userkey} emagged a meteor shield satellite`);
     return true;
   }
   override destroy() {

@@ -43,7 +43,7 @@ test("votes", async () => {
     const m: any = world.spawn("/mob/living/carbon/human", floor);
     p.mob = m;
     m.client = p;
-    m.ckey = name;
+    m.userkey = name;
     world.players.add(p);
     return p;
   };

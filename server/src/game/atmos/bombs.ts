@@ -160,7 +160,7 @@ export class TransferValve extends Item implements PulseTarget, UIHost {
       const attachment = this.attachedDevice ? this.attachedDevice.name : "";
       const attachmentMessage = attachment ? ` with ${attachment} attached by ${this.attacher ? keyName(this.attacher) : "Unknown"}` : "";
       const lastTouched = fingerprintsLast(this);
-      const bomber = lastTouched ? ([...world.players].find((p) => p.ckey === lastTouched)?.mob ?? null) : null;
+      const bomber = lastTouched ? ([...world.players].find((p) => p.userkey === lastTouched)?.mob ?? null) : null;
       const bomberMessage = bomber ? ` - Last touched by: ${keyName(bomber)}` : "";
       const bombMessage = `Bomb valve opened in ${areaCoord(bombturf)}${attachmentMessage}${bomberMessage}`;
       logBomber(bombMessage);

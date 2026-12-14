@@ -388,7 +388,7 @@ export class NaniteChamber extends Machinery {
   /** MouseDrop_T() */
   async mouseDrop(target: Atom, user: Mob) {
     if (!(user instanceof Living) || !user.canUseTopic(this, true, false) || !this.adjacent(target) || !user.adjacent(target) || !(target instanceof Carbon)) return false;
-    if (this.closeMachine(target)) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} inserted ${target.ckey ?? "npc"}/${target.name} into ${this.name}.`);
+    if (this.closeMachine(target)) log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} inserted ${target.userkey ?? "npc"}/${target.name} into ${this.name}.`);
     addFingerprint(this, user);
     return true;
   }
@@ -467,7 +467,7 @@ export class NaniteChamberControl extends Computer implements UIHost {
         if (!c || !occ || n) return false;
         this.playSound("sound/machines/terminal_prompt.ogg", 25, false);
         c.injectNanites();
-        log(LogCategory.Attack, `${user.ckey} injected ${occ.ckey ?? "npc"}/${occ.name} with nanites via ${this.name}`);
+        log(LogCategory.Attack, `${user.userkey} injected ${occ.userkey ?? "npc"}/${occ.name} with nanites via ${this.name}`);
         investigateLog(occ, `was injected with nanites by ${keyName(user)} via ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
         return true;
       case "add_program":
@@ -527,7 +527,7 @@ export class PublicNaniteChamber extends Machinery {
     if (!(occupant instanceof Living)) return;
     if (attacker) {
       investigateLog(occupant, `was injected with nanites by ${keyName(attacker)} using ${this.name} at ${areaCoord(this)}.`, InvestigateSubject.Nanites);
-      log(LogCategory.Attack, `${attacker.ckey ?? "npc"}/${attacker.name} injected ${occupant.ckey ?? "npc"}/${occupant.name} with nanites via ${this.name}`);
+      log(LogCategory.Attack, `${attacker.userkey ?? "npc"}/${attacker.name} injected ${occupant.userkey ?? "npc"}/${occupant.name} with nanites via ${this.name}`);
     }
     addNanites(occupant, 75, this.cloudId);
   }
@@ -620,7 +620,7 @@ export class PublicNaniteChamber extends Machinery {
 
   async mouseDrop(target: Atom, user: Mob) {
     if (!(user instanceof Living) || !user.canUseTopic(this, true, false) || !this.adjacent(target) || !user.adjacent(target) || !(target instanceof Carbon)) return false;
-    if (this.closeMachine(target, user)) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} inserted ${target.ckey ?? "npc"}/${target.name} into ${this.name}.`);
+    if (this.closeMachine(target, user)) log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} inserted ${target.userkey ?? "npc"}/${target.name} into ${this.name}.`);
     addFingerprint(this, user);
     return true;
   }
@@ -676,7 +676,7 @@ export class NaniteRemote extends Item implements UIHost {
     else n.receiveSignal(this.code, source);
   }
   override afterAttack(target: Atom, user: Mob) {
-    const src = `${user.ckey ?? user.name}`;
+    const src = `${user.userkey ?? user.name}`;
     switch (this.remoteMode) {
       case "Local":
         user.toChat(`<span class='notice'>You activate ${escapeHtml(this.name)}, signaling the nanites in your bloodstream.</span>`);

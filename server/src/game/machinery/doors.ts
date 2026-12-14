@@ -368,7 +368,7 @@ export class Door extends Machinery {
         L.paralyze(100);
       } else L.adjustBruteLoss(DOOR_CRUSH_DAMAGE);
       world.events.emit("addSplatterFloor", L, location, false);
-      log(LogCategory.Attack, `${this.name} at ${this.x},${this.y},${this.z} crushed ${L.ckey ?? "npc"}/${L.name}`);
+      log(LogCategory.Attack, `${this.name} at ${this.x},${this.y},${this.z} crushed ${L.userkey ?? "npc"}/${L.name}`);
     }
     for (const M of [...(location?.contents ?? [])]) {
       if (!M.isType("/obj/mecha")) continue;

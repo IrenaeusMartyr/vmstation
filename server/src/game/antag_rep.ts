@@ -11,7 +11,7 @@ import { world } from "../engine/world";
 /** FILE_ANTAG_REP */
 const FILE_ANTAG_REP = path.join(DATA, "runtime/AntagReputation.json");
 
-/** SSpersistence.antag_rep: each ckey's banked reputation */
+/** SSpersistence.antag_rep: each userkey's banked reputation */
 export const antagRep = new Map<string, number>();
 /** SSpersistence.antag_rep_change: this round's changes, committed at round end */
 export const antagRepChange = new Map<string, number>();
@@ -26,7 +26,7 @@ export function loadAntagReputation(): void {
   }
   try {
     antagRep.clear();
-    for (const [ckey, rep] of Object.entries(JSON.parse(json) as Record<string, number>)) antagRep.set(ckey, Number(rep) || 0);
+    for (const [userkey, rep] of Object.entries(JSON.parse(json) as Record<string, number>)) antagRep.set(userkey, Number(rep) || 0);
   } catch {
     log(LogCategory.Game, "Failed to load antag reputation. File likely corrupt.");
   }
@@ -35,7 +35,7 @@ export function loadAntagReputation(): void {
 /** CollectAntagReputation(): adds the round's changes to the bank, between 0 and ANTAG_REP_MAXIMUM, and saves it */
 export function collectAntagReputation(): void {
   const maximum = gameOptions.antagRepMaximum;
-  for (const [ckey, change] of antagRepChange) antagRep.set(ckey, Math.max(0, Math.min((antagRep.get(ckey) ?? 0) + change, maximum)));
+  for (const [userkey, change] of antagRepChange) antagRep.set(userkey, Math.max(0, Math.min((antagRep.get(userkey) ?? 0) + change, maximum)));
   antagRepChange.clear();
   fs.mkdirSync(path.dirname(FILE_ANTAG_REP), { recursive: true });
   fs.writeFileSync(FILE_ANTAG_REP, JSON.stringify(Object.fromEntries(antagRep)));
@@ -46,7 +46,7 @@ world.events.on("roundEnd", () => {
   if (gameOptions.useAntagRep) collectAntagReputation();
 });
 
-/** antag_rep_change[ckey] += amount */
-export function addAntagRepChange(ckey: string, amount: number): void {
-  antagRepChange.set(ckey, (antagRepChange.get(ckey) ?? 0) + amount);
+/** antag_rep_change[userkey] += amount */
+export function addAntagRepChange(userkey: string, amount: number): void {
+  antagRepChange.set(userkey, (antagRepChange.get(userkey) ?? 0) + amount);
 }

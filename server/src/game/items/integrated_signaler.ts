@@ -57,7 +57,7 @@ export class IntegratedSignaler extends Item {
     if (this.lastTransmission && world.time < this.lastTransmission + 5) return;
     this.lastTransmission = world.time;
     const T = this.getTurf();
-    logSignaler(`${user.ckey ?? user.name} used ${this.name} @ location ${T ? `(${T.x},${T.y},${T.z})` : "(nullspace)"} : ${formatFrequency(this.frequency)}/${this.code}`);
+    logSignaler(`${user.userkey ?? user.name} used ${this.name} @ location ${T ? `(${T.x},${T.y},${T.z})` : "(nullspace)"} : ${formatFrequency(this.frequency)}/${this.code}`);
     this.radioConnection?.postSignal(this, new Signal({ code: this.code }), RADIO_SIGNALER);
   }
 }

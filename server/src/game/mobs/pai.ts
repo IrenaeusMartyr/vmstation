@@ -1289,7 +1289,7 @@ const paiCardList = new Set<PaiCard>();
 
 /** /datum/paiCandidate */
 interface PaiCandidate {
-  key: string;
+  userkey: string;
   name: string;
   description: string;
   role: string;
@@ -1305,7 +1305,7 @@ const SPAM_DELAY = 100;
 /** check_ready(): submitted, and still a ghost */
 function checkReady(C: PaiCandidate): PaiCandidate | null {
   if (!C.ready) return null;
-  for (const p of world.players) if (p.mob instanceof Observer && p.ckey === C.key) return C;
+  for (const p of world.players) if (p.mob instanceof Observer && p.userkey === C.userkey) return C;
   return null;
 }
 
@@ -1313,9 +1313,9 @@ const RECRUIT_STYLE = "<style>p.top { background-color: #AAAAAA; color: black; }
 
 /** recruitWindow(): the ghost's pAI personality form */
 export function recruitWindow(p: Player) {
-  let candidate = paiCandidates.find((c) => c.key === p.ckey);
+  let candidate = paiCandidates.find((c) => c.userkey === p.userkey);
   if (!candidate) {
-    candidate = { key: p.ckey, name: "", description: "", role: "", comments: "", ready: false };
+    candidate = { userkey: p.userkey, name: "", description: "", role: "", comments: "", ready: false };
     paiCandidates.push(candidate);
   }
   const edit = (option: string, prompt: string) => `<a href='#' data-act='new' data-p='${e(JSON.stringify({ option }))}' data-prompt='${e(prompt)}'>[Edit]</a>`;
@@ -1343,7 +1343,7 @@ export function recruitWindow(p: Player) {
 const clean = (t: unknown, max: number) => String(t ?? "").replace(/[<>]/g, "").slice(0, max - 1);
 
 registerUI("pairecruit", (p, action, params) => {
-  const candidate = paiCandidates.find((c) => c.key === p.ckey);
+  const candidate = paiCandidates.find((c) => c.userkey === p.userkey);
   if (action !== "new" || !candidate) return;
   const t = params.value;
   switch (params.option) {
@@ -1387,7 +1387,7 @@ export function findPai(card: PaiCard, user: Mob) {
     dat += `<tr class="d1"><td>Description:</td><td>${e(c.description)}</td></tr>`;
     dat += `<tr class="d0"><td>Preferred Role:</td><td>${e(c.role)}</td></tr>`;
     dat += `<tr class="d1"><td>OOC Comments:</td><td>${e(c.comments)}</td></tr>`;
-    dat += `<tr class="d2"><td><a href='#' data-act='download' data-p='${e(JSON.stringify({ candidate: c.key, device: card.id }))}'>[Download ${e(c.name)}]</a></td><td></td></tr>`;
+    dat += `<tr class="d2"><td><a href='#' data-act='download' data-p='${e(JSON.stringify({ candidate: c.userkey, device: card.id }))}'>[Download ${e(c.name)}]</a></td><td></td></tr>`;
   }
   dat += "</table>";
   user.client?.openWindow({ id: "findpai:main", kind: "browse", title: "pAI Personalities", width: 520, height: 520, data: { html: dat } });
@@ -1395,10 +1395,10 @@ export function findPai(card: PaiCard, user: Mob) {
 
 /** download: the chosen candidate's ghost is put into a new pAI in the card */
 export function downloadPai(user: Mob, candidateKey: string, card: PaiCard) {
-  const candidate = paiCandidates.find((c) => c.key === candidateKey);
+  const candidate = paiCandidates.find((c) => c.userkey === candidateKey);
   if (!candidate || card.pai || !paiCardList.has(card)) return null;
   if (checkReady(candidate) !== candidate) return null;
-  const ghost = [...world.players].find((x) => x.ckey === candidate.key);
+  const ghost = [...world.players].find((x) => x.userkey === candidate.userkey);
   if (!ghost) return null;
   const pai = world.spawn<Pai>("/mob/living/silicon/pai", card);
   pai.name = candidate.name || pick(namesFile("ninjaname"));

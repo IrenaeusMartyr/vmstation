@@ -90,7 +90,7 @@ export class RoboticsConsole extends Computer {
     if (action === "magbot") {
       const hacker = (user instanceof Silicon && (user as Silicon & { hackSoftware?: boolean }).hackSoftware) || isAdminGhost(user);
       if (!hacker || r.emagged || !this.canControl(user, r)) return false;
-      log(LogCategory.Game, `${user.ckey} emagged ${r.ckey} using robotic console!`);
+      log(LogCategory.Game, `${user.userkey} emagged ${r.userkey} using robotic console!`);
       r.emagged = true;
       return true;
     }
@@ -98,14 +98,14 @@ export class RoboticsConsole extends Computer {
     if (!this.canControl(user, r)) return false;
     const ai = (r as Cyborg & { connectedAi?: AI | null }).connectedAi;
     if (action === "killbot") {
-      log(LogCategory.Admin, `${user.ckey} detonated ${r.ckey}/${r.name} at ${r.x},${r.y},${r.z}!`);
+      log(LogCategory.Admin, `${user.userkey} detonated ${r.userkey}/${r.name} at ${r.x},${r.y},${r.z}!`);
       ai?.toChat(`<br><br><span class='alert'>ALERT - Cyborg detonation detected: ${e(r.name)}</span><br>`);
       r.selfDestruct();
       return true;
     }
     if (action === "stopbot") {
       const lock = !r.lockcharge;
-      log(LogCategory.Admin, `${user.ckey} ${lock ? "locked down" : "released"} ${r.ckey}/${r.name}!`);
+      log(LogCategory.Admin, `${user.userkey} ${lock ? "locked down" : "released"} ${r.userkey}/${r.name}!`);
       r.setLockdown(lock);
       r.toChat(lock ? "<span class='alert'>You have been locked down!</span>" : "<span class='notice'>Your lockdown has been lifted!</span>");
       ai?.toChat(lock ? `<span class='alert'>ALERT - Cyborg lockdown detected: ${e(r.name)}</span><br>` : `<span class='notice'>NOTICE - Cyborg lockdown lifted: ${e(r.name)}</span><br>`);
@@ -244,7 +244,7 @@ export class ApcControlConsole extends Computer {
         user.toChat(`<span class='robot notice'>Connected to APC in ${e(area)}. Interface request sent.</span>`);
         this.logActivity(`remotely accessed APC in ${area}`);
         a.remoteControl = this;
-        log(LogCategory.Admin, `${user.ckey} remotely accessed ${a.name} from ${this.name} at ${this.x},${this.y},${this.z}.`);
+        log(LogCategory.Admin, `${user.userkey} remotely accessed ${a.name} from ${this.name} at ${this.x},${this.y},${this.z}.`);
         if (a.locked) {
           a.say("Remote access detected. Interface unlocked.");
           a.playSound("sound/machines/boltsup.ogg", 25, false);
@@ -293,7 +293,7 @@ export class ApcControlConsole extends Computer {
       this.logActivity("logged in");
     } else if (!this.emagged) {
       user.visibleMessage(`<span class='warning'>You emag ${e(this.name)}, disabling precise logging and allowing you to clear logs.</span>`);
-      log(LogCategory.Game, `${user.ckey} emagged ${this.name} at ${this.x},${this.y},${this.z}, disabling operator tracking.`);
+      log(LogCategory.Game, `${user.userkey} emagged ${this.name} at ${this.x},${this.y},${this.z}, disabling operator tracking.`);
       this.emagged = true;
     }
     this.playSound("sound/effects/sparks4.ogg", 50, true);
@@ -465,7 +465,7 @@ export class BankMachine extends Computer {
     if (action === "siphon") {
       this.say("Siphon of station credits has begun!");
       this.siphoning = true;
-      log(LogCategory.Game, `${user.ckey} started siphoning the cargo budget at the bank machine`);
+      log(LogCategory.Game, `${user.userkey} started siphoning the cargo budget at the bank machine`);
       return true;
     }
     if (action === "halt") {

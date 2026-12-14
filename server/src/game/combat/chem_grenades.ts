@@ -25,7 +25,7 @@ import { NODROP } from "../../engine/mob";
 import { ExplosiveWires, type Wires } from "../wires";
 import { ProxSensor, Timer } from "../items/assembly";
 import { fingerprintsLast, addFingerprint } from "../forensics";
-import { displayTimeText, getMobByCkey, strippedInput } from "../util";
+import { displayTimeText, getMobByUserkey, strippedInput } from "../util";
 import { prompts } from "../input";
 import { messageAdmins } from "../announce";
 import { logBomber } from "../../admin/secrets_logs";
@@ -61,7 +61,7 @@ function premadeFor(type: string): Premade | null {
  * proximity sensor makes it a landmine, and whatever pulses the wire sets the grenade off */
 class ChemGrenadeWires extends ExplosiveWires {
   override holderType = "/obj/item/grenade/chem_grenade";
-  /** The last ckey to touch the attached assembly */
+  /** The last userkey to touch the attached assembly */
   fingerprint: string | null = null;
 
   constructor(private readonly G: ChemGrenade) {
@@ -88,7 +88,7 @@ class ChemGrenadeWires extends ExplosiveWires {
     const line = `An ${assembly ? assembly.name : ""} has pulsed a grenade, which was installed by ${this.fingerprint}.`;
     messageAdmins(line);
     log(LogCategory.Game, line);
-    const M = getMobByCkey(this.fingerprint);
+    const M = getMobByUserkey(this.fingerprint);
     this.G.logGrenade(M, M?.getTurf() ?? null);
     this.G.prime();
   }
@@ -207,7 +207,7 @@ export class ChemGrenade extends Grenade {
       if (!user.transferItemTo(item, this)) return true;
       user.toChat(`<span class='notice'>You add ${e(item.name)} to the ${e(this.baseName())} assembly.</span>`);
       this.beakers.push(item);
-      log(LogCategory.Game, `${user.ckey} inserted ${item.name} (${r.describe()}) into ${this.name}`);
+      log(LogCategory.Game, `${user.userkey} inserted ${item.name} (${r.describe()}) into ${this.name}`);
       return true;
     }
     if (this.stage === GRENADE_EMPTY && item.isType("/obj/item/stack/cable_coil")) {
@@ -229,7 +229,7 @@ export class ChemGrenade extends Grenade {
           O.forceMove(this.getTurf());
           const r = (O as Item & { reagents?: Reagents }).reagents;
           if (!r) continue;
-          log(LogCategory.Game, `${user.ckey} removed ${O.name} (${r.describe()}) from ${this.name}`);
+          log(LogCategory.Game, `${user.userkey} removed ${O.name} (${r.describe()}) from ${this.name}`);
         }
         this.beakers = [];
         user.toChat(`<span class='notice'>You open the ${e(this.baseName())} assembly and remove the payload.</span>`);
@@ -259,7 +259,7 @@ export class ChemGrenade extends Grenade {
       reagentString += ` (${b.name} ${beakerNumber++} : ${r.describe()});`;
     }
     const where = T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere";
-    const line = `${user ? `${user.ckey} ` : ""}${this.landminemode ? "activated a proxy" : "primed a"} ${this.name} at ${where} containing:${reagentString}.`;
+    const line = `${user ? `${user.userkey} ` : ""}${this.landminemode ? "activated a proxy" : "primed a"} ${this.name} at ${where} containing:${reagentString}.`;
     logBomber(line);
     log(LogCategory.Game, line);
     messageAdmins(line);

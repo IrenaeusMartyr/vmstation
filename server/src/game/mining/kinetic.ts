@@ -548,7 +548,7 @@ export class ResonanceField extends TempVisual {
       here.playSound("sound/weapons/resonator_blast.ogg", 50, true);
       for (const l of [...here.contents]) {
         if (!(l instanceof Living)) continue;
-        if (this.creator) log(LogCategory.Attack, `${this.creator.ckey ?? this.creator.name} used a resonator field on ${l.ckey ?? "npc"}/${l.name}`);
+        if (this.creator) log(LogCategory.Attack, `${this.creator.userkey ?? this.creator.name} used a resonator field on ${l.userkey ?? "npc"}/${l.name}`);
         l.toChat(`<span class='userdanger'>${e(this.name)} ruptured with you in it!</span>`);
         l.applyDamage(this.resonanceDamage, "brute");
       }

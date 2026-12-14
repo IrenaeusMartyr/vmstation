@@ -54,7 +54,7 @@ export class AiSlipper extends Machinery {
     world.spawn("/obj/effect/particle_effect/foam", this.getTurf());
     this.uses--;
     user.toChat(`<span class='notice'>You activate ${e(this.name)}. It now has <b>${this.uses}</b> uses of foam remaining.</span>`);
-    log(LogCategory.Game, `${user.ckey} activated a foam dispenser at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Game, `${user.userkey} activated a foam dispenser at ${this.x},${this.y},${this.z}`);
     this.readyAt = world.time + this.cooldownTime;
     this.updateIcon();
     this.addTimer(() => this.updateIcon(), this.cooldownTime);

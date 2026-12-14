@@ -4,6 +4,8 @@
 --
 -- import with:   mariadb -u root -p < server/database/schema.sql
 -- or run:        build/setup-db.sh
+-- revision 1.3 renamed every ckey column to userkey (the ALTERs after each table bring older databases along)
+-- and gave bans the Discord ID they follow
 -- table prefix is configurable in appsettings (database.prefix) but this file uses the default SS13_
 
 CREATE DATABASE IF NOT EXISTS `vmstation` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -18,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `SS13_schema_revision` (
 INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 0);
 
 CREATE TABLE IF NOT EXISTS `SS13_player` (
-  `ckey` VARCHAR(32) NOT NULL,
+  `userkey` VARCHAR(32) NOT NULL,
   `discord_id` VARCHAR(32) NOT NULL,
   `display_name` VARCHAR(64) NOT NULL,
   `firstseen` DATETIME NOT NULL,
@@ -29,10 +31,11 @@ CREATE TABLE IF NOT EXISTS `SS13_player` (
   `lastadminrank` VARCHAR(32) NOT NULL DEFAULT 'Player',
   `flags` SMALLINT(5) UNSIGNED NOT NULL DEFAULT 0,
   `preferences` MEDIUMTEXT NULL,
-  PRIMARY KEY (`ckey`),
+  PRIMARY KEY (`userkey`),
   UNIQUE KEY `idx_player_discord` (`discord_id`),
-  KEY `idx_player_ip_ckey` (`ip`, `ckey`)
+  KEY `idx_player_ip_userkey` (`ip`, `userkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_player` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL;
 
 -- kind: 'server' (cant join), 'role' (cant be a job/antag, role column says which), 'cluwne' (forced to be a cluwne)
 -- expiration_time NULL = permanent
@@ -45,16 +48,19 @@ CREATE TABLE IF NOT EXISTS `SS13_ban` (
   `expiration_time` DATETIME NULL DEFAULT NULL,
   `applies_to_admins` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   `reason` VARCHAR(2048) NOT NULL,
-  `ckey` VARCHAR(32) NULL DEFAULT NULL,
+  `userkey` VARCHAR(32) NULL DEFAULT NULL,
   `ip` VARCHAR(45) NULL DEFAULT NULL,
-  `a_ckey` VARCHAR(32) NOT NULL,
+  `a_userkey` VARCHAR(32) NOT NULL,
   `edits` TEXT NULL DEFAULT NULL,
   `unbanned_datetime` DATETIME NULL DEFAULT NULL,
-  `unbanned_ckey` VARCHAR(32) NULL DEFAULT NULL,
+  `unbanned_userkey` VARCHAR(32) NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_ban_isbanned` (`ckey`, `kind`, `role`, `unbanned_datetime`, `expiration_time`),
+  KEY `idx_ban_isbanned` (`userkey`, `kind`, `role`, `unbanned_datetime`, `expiration_time`),
   KEY `idx_ban_ip` (`ip`, `unbanned_datetime`, `expiration_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_ban` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NULL DEFAULT NULL;
+ALTER TABLE `SS13_ban` CHANGE COLUMN IF EXISTS `a_ckey` `a_userkey` VARCHAR(32) NOT NULL;
+ALTER TABLE `SS13_ban` CHANGE COLUMN IF EXISTS `unbanned_ckey` `unbanned_userkey` VARCHAR(32) NULL DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS `SS13_round` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -77,19 +83,21 @@ CREATE TABLE IF NOT EXISTS `SS13_connection_log` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
   `datetime` DATETIME NOT NULL,
   `round_id` INT(11) UNSIGNED NOT NULL DEFAULT 0,
-  `ckey` VARCHAR(32) NOT NULL,
+  `userkey` VARCHAR(32) NOT NULL,
   `ip` VARCHAR(45) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
-  KEY `idx_connection_ckey` (`ckey`)
+  KEY `idx_connection_userkey` (`userkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_connection_log` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL;
 
 -- playtime per job. "Living" and "Ghost" are special rows that add up everything
 CREATE TABLE IF NOT EXISTS `SS13_role_time` (
-  `ckey` VARCHAR(32) NOT NULL,
+  `userkey` VARCHAR(32) NOT NULL,
   `job` VARCHAR(64) NOT NULL,
   `minutes` INT(10) UNSIGNED NOT NULL DEFAULT 0,
-  PRIMARY KEY (`ckey`, `job`)
+  PRIMARY KEY (`userkey`, `job`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_role_time` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS `SS13_death` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -121,8 +129,8 @@ CREATE TABLE IF NOT EXISTS `SS13_death` (
 CREATE TABLE IF NOT EXISTS `SS13_messages` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
   `type` ENUM('memo', 'message', 'message sent', 'note', 'watchlist entry') NOT NULL,
-  `targetckey` VARCHAR(32) NOT NULL,
-  `adminckey` VARCHAR(32) NOT NULL,
+  `targetuserkey` VARCHAR(32) NOT NULL,
+  `adminuserkey` VARCHAR(32) NOT NULL,
   `text` VARCHAR(2048) NOT NULL,
   `timestamp` DATETIME NOT NULL,
   `round_id` INT(11) UNSIGNED NOT NULL DEFAULT 0,
@@ -133,15 +141,18 @@ CREATE TABLE IF NOT EXISTS `SS13_messages` (
   `lasteditor` VARCHAR(32) NULL,
   `edits` TEXT NULL,
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
-  `deleted_ckey` VARCHAR(32) NULL,
+  `deleted_userkey` VARCHAR(32) NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_msg_ckey_time` (`targetckey`, `timestamp`, `deleted`)
+  KEY `idx_msg_userkey_time` (`targetuserkey`, `timestamp`, `deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_messages` CHANGE COLUMN IF EXISTS `targetckey` `targetuserkey` VARCHAR(32) NOT NULL;
+ALTER TABLE `SS13_messages` CHANGE COLUMN IF EXISTS `adminckey` `adminuserkey` VARCHAR(32) NOT NULL;
+ALTER TABLE `SS13_messages` CHANGE COLUMN IF EXISTS `deleted_ckey` `deleted_userkey` VARCHAR(32) NULL;
 -- revision 1.1: the columns the message system (sql_message_system.dm) edits
 ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `server` VARCHAR(32) NULL AFTER `round_id`;
 ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `lasteditor` VARCHAR(32) NULL AFTER `severity`;
 ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `edits` TEXT NULL AFTER `lasteditor`;
-ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `deleted_ckey` VARCHAR(32) NULL AFTER `deleted`;
+ALTER TABLE `SS13_messages` ADD COLUMN IF NOT EXISTS `deleted_userkey` VARCHAR(32) NULL AFTER `deleted`;
 INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 1);
 
 -- the library. books persist across rounds. markdown now instead of byond html soup
@@ -151,13 +162,14 @@ CREATE TABLE IF NOT EXISTS `SS13_library` (
   `title` VARCHAR(128) NOT NULL,
   `content` MEDIUMTEXT NOT NULL,
   `category` ENUM('Any', 'Fiction', 'Non-Fiction', 'Adult', 'Reference', 'Religion') NOT NULL DEFAULT 'Any',
-  `ckey` VARCHAR(32) NOT NULL DEFAULT 'LEGACY',
+  `userkey` VARCHAR(32) NOT NULL DEFAULT 'LEGACY',
   `datetime` DATETIME NOT NULL,
   `deleted` TINYINT(1) UNSIGNED NULL DEFAULT NULL,
   `round_id_created` INT(11) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `deleted_idx` (`deleted`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_library` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL DEFAULT 'LEGACY';
 
 CREATE TABLE IF NOT EXISTS `SS13_poll_question` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -169,7 +181,7 @@ CREATE TABLE IF NOT EXISTS `SS13_poll_question` (
   `subtitle` VARCHAR(255) NULL,
   `adminonly` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   `multiplechoiceoptions` INT(2) NULL,
-  `createdby_ckey` VARCHAR(32) NOT NULL,
+  `createdby_userkey` VARCHAR(32) NOT NULL,
   `createdby_ip` VARCHAR(45) NULL,
   `dontshow` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   `allow_revoting` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
@@ -178,6 +190,7 @@ CREATE TABLE IF NOT EXISTS `SS13_poll_question` (
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_poll_question` CHANGE COLUMN IF EXISTS `createdby_ckey` `createdby_userkey` VARCHAR(32) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS `SS13_poll_option` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -199,40 +212,43 @@ CREATE TABLE IF NOT EXISTS `SS13_poll_vote` (
   `datetime` DATETIME NOT NULL,
   `pollid` INT(11) UNSIGNED NOT NULL,
   `optionid` INT(11) UNSIGNED NOT NULL,
-  `ckey` VARCHAR(32) NOT NULL,
+  `userkey` VARCHAR(32) NOT NULL,
   `ip` VARCHAR(45) NULL,
   `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player',
   `rating` INT(2) NULL,
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  KEY `idx_pvote_pollid_ckey` (`pollid`, `ckey`)
+  KEY `idx_pvote_pollid_userkey` (`pollid`, `userkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_poll_vote` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS `SS13_poll_textreply` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
   `datetime` DATETIME NOT NULL,
   `pollid` INT(11) UNSIGNED NOT NULL,
-  `ckey` VARCHAR(32) NOT NULL,
+  `userkey` VARCHAR(32) NOT NULL,
   `ip` VARCHAR(45) NULL,
   `replytext` MEDIUMTEXT NOT NULL,
   `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player',
   `deleted` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  KEY `idx_ptext_pollid_ckey` (`pollid`, `ckey`)
+  KEY `idx_ptext_pollid_userkey` (`pollid`, `userkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_poll_textreply` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL;
 
-ALTER TABLE `SS13_poll_question` ADD COLUMN IF NOT EXISTS `createdby_ip` VARCHAR(45) NULL AFTER `createdby_ckey`;
+ALTER TABLE `SS13_poll_question` ADD COLUMN IF NOT EXISTS `createdby_ip` VARCHAR(45) NULL AFTER `createdby_userkey`;
 ALTER TABLE `SS13_poll_question` ADD COLUMN IF NOT EXISTS `allow_revoting` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0 AFTER `dontshow`;
-ALTER TABLE `SS13_poll_vote` ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) NULL AFTER `ckey`;
+ALTER TABLE `SS13_poll_vote` ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) NULL AFTER `userkey`;
 ALTER TABLE `SS13_poll_vote` ADD COLUMN IF NOT EXISTS `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player' AFTER `ip`;
-ALTER TABLE `SS13_poll_textreply` ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) NULL AFTER `ckey`;
+ALTER TABLE `SS13_poll_textreply` ADD COLUMN IF NOT EXISTS `ip` VARCHAR(45) NULL AFTER `userkey`;
 ALTER TABLE `SS13_poll_textreply` ADD COLUMN IF NOT EXISTS `adminrank` VARCHAR(32) NOT NULL DEFAULT 'Player' AFTER `replytext`;
 
 CREATE TABLE IF NOT EXISTS `SS13_admin` (
-  `ckey` VARCHAR(32) NOT NULL,
+  `userkey` VARCHAR(32) NOT NULL,
   `rank` VARCHAR(32) NOT NULL,
-  PRIMARY KEY (`ckey`)
+  PRIMARY KEY (`userkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE `SS13_admin` CHANGE COLUMN IF EXISTS `ckey` `userkey` VARCHAR(32) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS `SS13_admin_ranks` (
   `rank` VARCHAR(32) NOT NULL,
@@ -246,13 +262,14 @@ CREATE TABLE IF NOT EXISTS `SS13_admin_log` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
   `datetime` DATETIME NOT NULL,
   `round_id` INT(11) UNSIGNED NOT NULL DEFAULT 0,
-  `adminckey` VARCHAR(32) NOT NULL,
+  `adminuserkey` VARCHAR(32) NOT NULL,
   `operation` VARCHAR(64) NOT NULL,
   `target` VARCHAR(64) NOT NULL,
   `log` VARCHAR(1000) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-ALTER TABLE `SS13_admin_log` ADD COLUMN IF NOT EXISTS `adminip` VARCHAR(45) NULL AFTER `adminckey`;
+ALTER TABLE `SS13_admin_log` CHANGE COLUMN IF EXISTS `adminckey` `adminuserkey` VARCHAR(32) NOT NULL;
+ALTER TABLE `SS13_admin_log` ADD COLUMN IF NOT EXISTS `adminip` VARCHAR(45) NULL AFTER `adminuserkey`;
 
 CREATE TABLE IF NOT EXISTS `SS13_feedback` (
   `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -277,11 +294,17 @@ CREATE TABLE IF NOT EXISTS `SS13_legacy_population` (
 
 -- revision 1.2: the columns the ban system (sql_ban_system.dm) records
 ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `computerid` VARCHAR(32) NULL AFTER `ip`;
-ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `a_ip` VARCHAR(45) NULL AFTER `a_ckey`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `a_ip` VARCHAR(45) NULL AFTER `a_userkey`;
 ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `a_computerid` VARCHAR(32) NULL AFTER `a_ip`;
 ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `who` VARCHAR(2048) NULL AFTER `a_computerid`;
 ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `adminwho` VARCHAR(2048) NULL AFTER `who`;
-ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_ip` VARCHAR(45) NULL AFTER `unbanned_ckey`;
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_ip` VARCHAR(45) NULL AFTER `unbanned_userkey`;
 ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_computerid` VARCHAR(32) NULL AFTER `unbanned_ip`;
 ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `unbanned_round_id` INT(11) UNSIGNED NULL AFTER `unbanned_computerid`;
 INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 2);
+
+-- revision 1.3: every ckey column is now userkey (each table's CHANGE COLUMN above), and bans follow the banned player's Discord account
+ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `discord_id` VARCHAR(32) NULL DEFAULT NULL AFTER `userkey`;
+CREATE INDEX IF NOT EXISTS `idx_ban_discord` ON `SS13_ban` (`discord_id`, `kind`, `role`, `unbanned_datetime`, `expiration_time`);
+UPDATE `SS13_ban` b JOIN `SS13_player` p ON p.`userkey` = b.`userkey` SET b.`discord_id` = p.`discord_id` WHERE b.`discord_id` IS NULL;
+INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 3);

@@ -46,7 +46,7 @@ export class DevilMode extends GameMode {
       this.antagCandidates.splice(this.antagCandidates.indexOf(devil), 1);
       this.devils.push(devil);
       this.markAntagonist(devil, SpecialRole.Devil);
-      log(LogCategory.Game, `${devil.key} has been selected as a ${SpecialRole.Devil}`);
+      log(LogCategory.Game, `${devil.userkey} has been selected as a ${SpecialRole.Devil}`);
     }
     if (this.devils.length >= this.requiredEnemies) return true;
     this.setupError = "Not enough devil candidates";

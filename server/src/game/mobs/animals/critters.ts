@@ -21,7 +21,7 @@ export class Crab extends SimpleAnimal {
   override life(seconds: number) {
     super.life(seconds);
     // CRAB movement
-    if (this.ckey || this.stat || this.destroyed) return;
+    if (this.userkey || this.stat || this.destroyed) return;
     // So it only moves if it's not inside a closet, a genetics machine and the like
     if (!this.loc?.isTurf() || this.resting || this.buckledTo) return;
     this.turnsSinceMove++;

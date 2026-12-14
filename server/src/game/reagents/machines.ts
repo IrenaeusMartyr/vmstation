@@ -88,7 +88,7 @@ export class ReagentDispenserTank extends Structure {
       W.updateIcon();
     } else {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} catastrophically fails at refilling ${pTheir(user)} ${escapeHtml(W.name)}!</span>`, "<span class='userdanger'>That was stupid of you.</span>");
-      log(LogCategory.Game, `${user.ckey ?? user.name} detonated a fuel tank via welding tool`);
+      log(LogCategory.Game, `${user.userkey ?? user.name} detonated a fuel tank via welding tool`);
       this.boom();
     }
     return true;
@@ -97,7 +97,7 @@ export class ReagentDispenserTank extends Structure {
     const r = super.bulletAct(P, defZone);
     // wasn't deleted by the projectile's effects
     if (this.isType("/obj/structure/reagent_dispensers/fueltank") && !this.destroyed && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
-      logBomber(`${(P.firer instanceof Mob ? P.firer.ckey : null) ?? "?"} detonated a ${this.name} via projectile at (${this.x},${this.y},${this.z})`);
+      logBomber(`${(P.firer instanceof Mob ? P.firer.userkey : null) ?? "?"} detonated a ${this.name} via projectile at (${this.x},${this.y},${this.z})`);
       this.boom();
     }
     return r;

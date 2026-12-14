@@ -14,7 +14,7 @@ test("intellicard and holopad", async () => {
   let floor = null as any;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor);
-  ai.ckey = "testai";
+  ai.userkey = "testai";
   const said: string[] = [];
   ai.toChat = (m: string) => said.push(m);
   // Holopad: project, hear people, talk back

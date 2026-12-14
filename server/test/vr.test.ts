@@ -33,9 +33,9 @@ test("virtual reality", async () => {
   assert.ok(sleeper.stateOpen && sleeper.iconState === "sleeper-open");
   const h = world.spawn<any>("/mob/living/carbon/human", here);
   h.realName = h.name = "Dreamer";
-  const player: any = new Proxy({ mob: h, ckey: "dreamer", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ mob: h, userkey: "dreamer", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.userkey = this.userkey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   h.client = player;
-  h.ckey = "dreamer";
+  h.userkey = "dreamer";
   world.players.add(player);
   mindInitialize(h);
 
@@ -49,7 +49,7 @@ test("virtual reality", async () => {
   assert.equal(v.getTurf(), there, "at the VR spawn");
   assert.equal(v.realName, "Dreamer");
   assert.equal(v.realMind, h.mind, "tied to the real mind");
-  assert.equal(h.ckey, null);
+  assert.equal(h.userkey, null);
   assert.ok(sleeper.uiData(h).html.includes("Dreamer"), "the avatar shows in the sleeper");
 
   // Quitting brings you back, and the avatar waits for you

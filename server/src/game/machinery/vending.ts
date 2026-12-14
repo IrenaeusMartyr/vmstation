@@ -640,7 +640,7 @@ export class Vending extends Machinery implements UIHost {
       }
     } else if (!recordToCheck.includes(R)) {
       this.vendReady = true;
-      messageAdmins(`Vending machine exploit attempted by ${user.ckey ?? user.name}!`);
+      messageAdmins(`Vending machine exploit attempted by ${user.userkey ?? user.name}!`);
       return;
     }
     if (R.amount <= 0) {

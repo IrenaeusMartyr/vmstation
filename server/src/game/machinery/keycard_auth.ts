@@ -99,8 +99,8 @@ export class KeycardAuth extends Machinery implements UIHost {
     const e = this.event;
     const by = this.triggerer;
     if (!e || !by) return;
-    log(LogCategory.Game, `${by.ckey} triggered and ${confirmer.ckey} confirmed event ${e}`);
-    messageAdmins(`${by.ckey} triggered and ${confirmer.ckey} confirmed event ${e}`);
+    log(LogCategory.Game, `${by.userkey} triggered and ${confirmer.userkey} confirmed event ${e}`);
+    messageAdmins(`${by.userkey} triggered and ${confirmer.userkey} confirmed event ${e}`);
     deadchatBroadcast(` triggered ${e} at ${by.getTurf()?.area?.name ?? "somewhere"}.`, by.name);
     deadchatBroadcast(` confirmed ${e} at ${confirmer.getTurf()?.area?.name ?? "somewhere"}.`, confirmer.name);
     if (e === KeycardEvent.RedAlert) setSecurityLevel("red");

@@ -18,10 +18,10 @@ test("clockwork extras", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const human = (dx: number, ckey: string) => {
+  const human = (dx: number, userkey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
-    h.ckey = ckey;
+    h.userkey = userkey;
     h.doAfter = async () => true;
     h.doMob = async () => true;
     return h;
@@ -35,12 +35,12 @@ test("clockwork extras", async () => {
   heretic.paralyze(100);
   heretic.unconscious(100);
   assert.ok(vessel.attack(heretic, s));
-  assert.equal(vessel.brainmob.ckey, "heretic", "the mind is trapped");
+  assert.equal(vessel.brainmob.userkey, "heretic", "the mind is trapped");
   assert.ok(vessel.brainmob.name.startsWith("Slave "), "named a slave");
   assert.equal(heretic.stat, Stat.Dead);
   // Non-servants can't use one
   const crew = human(2, "crew");
-  vessel.brainmob.ckey = null;
+  vessel.brainmob.userkey = null;
   vessel.attackSelf(crew);
   assert.ok(!vessel.searching, "nothing happens");
 

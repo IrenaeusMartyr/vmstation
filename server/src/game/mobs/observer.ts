@@ -110,7 +110,7 @@ export const POLL_IGNORE_DESC: Record<string, string> = {
   split_personality: "Split Personality",
   contractor_support: "Contractor Support Unit",
 };
-/** GLOB.poll_ignore: key -> the ckeys ignoring it this round */
+/** GLOB.poll_ignore: key -> the userkeys ignoring it this round */
 export const POLL_IGNORE = new Map<string, Set<string>>(Object.keys(POLL_IGNORE_DESC).map((k) => [k, new Set<string>()]));
 
 /** A ghost notification on the screen (obj/screen/alert/notify_action): click it to jump, orbit or join */
@@ -416,7 +416,7 @@ export class Observer extends Mob {
       this.toChat("<span class='warning'>You cannot re-enter your body.</span>");
       return false;
     }
-    // A body keeps its owner's ckey here when they ghost, so it is someone connected that resists
+    // A body keeps its owner's userkey here when they ghost, so it is someone connected that resists
     if (current.client) {
       this.toChat("<span class='warning'>Another consciousness is in your body...It is resisting you.</span>");
       return false;
@@ -543,7 +543,7 @@ export function ghostize(mob: Mob, canReenter: boolean): Mob | null {
   ghost.realName = ghost.name;
   ghost.body = mob instanceof Observer ? null : mob;
   ghost.canReenter = canReenter;
-  ghost.ckey = p.ckey;
+  ghost.userkey = p.userkey;
   // The ghost carries its body's mind so it can re-enter, but the mind stays in the body
   ghost.mind = mob.mind;
   // A body with hair leaves a ghost with hair
@@ -570,7 +570,7 @@ export function makeObserver(p: Player): Observer {
   ghost.canReenter = false;
   ghost.gender = p.prefs.gender;
   ghost.name = ghost.realName = p.prefs.realName || p.key;
-  ghost.ckey = p.ckey;
+  ghost.userkey = p.userkey;
   ghost.setGhostAppearance(p);
   p.setMob(ghost);
   world.events.emit("ghostCreated", ghost);
@@ -591,7 +591,7 @@ export function notifyGhosts(message: string, opts: { sound?: string; enterLink?
   for (const p of world.players) {
     const g = p.mob;
     if (!(g instanceof Observer)) continue;
-    if (opts.ignoreKey && POLL_IGNORE.get(opts.ignoreKey)?.has(p.ckey)) continue;
+    if (opts.ignoreKey && POLL_IGNORE.get(opts.ignoreKey)?.has(p.userkey)) continue;
     const orbit = opts.source && action === "orbit" ? ` <a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${opts.source.id}'>(Orbit)</a>` : "";
     g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
     if (opts.sound) p.sendSound({ file: opts.sound, volume: 100 });

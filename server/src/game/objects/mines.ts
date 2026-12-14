@@ -140,7 +140,7 @@ export class Bloodbath extends PickupMine {
     victim.toChat("<span class='reallybig redtext'>RIP AND TEAR</span>");
     void halDelusion(victim, "demon", this.duration, false);
     const chainsaw = world.spawn<Item>("/obj/item/twohanded/required/chainsaw/doomslayer", victim.loc ?? victim.getTurf());
-    log(LogCategory.Attack, `${victim.ckey}/${victim.realName} entered a blood frenzy`);
+    log(LogCategory.Attack, `${victim.userkey}/${victim.realName} entered a blood frenzy`);
     chainsaw.itemFlags |= NODROP;
     victim.dropAllHeld();
     victim.putInHands(chainsaw);
@@ -160,7 +160,7 @@ export class Bloodbath extends PickupMine {
     await this.sleep(10 + this.duration);
     victim.toChat("<span class='notice'>Your bloodlust seeps back into the bog of your subconscious and you regain self control.</span>");
     chainsaw.qdel();
-    log(LogCategory.Attack, `${victim.ckey}/${victim.realName} exited a blood frenzy`);
+    log(LogCategory.Attack, `${victim.userkey}/${victim.realName} exited a blood frenzy`);
     this.qdel();
   }
 }

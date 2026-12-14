@@ -69,7 +69,7 @@ test("library", async () => {
   // newscaster post makes the book club channel
   const { newsNetwork } = await import("../src/game/machinery/newscaster");
   await mgmt.uiAct(u, "newspost", {});
-  const club = newsNetwork.channels.find((c: any) => c.name === "Nanotrasen Book Club") as any;
+  const club = newsNetwork.channels.find((c: any) => c.channelName === "Nanotrasen Book Club") as any;
   assert.ok(club);
   assert.equal(club.messages.at(-1).author, title, "the book's name as the author");
   // barcode scanner adds books to the inventory

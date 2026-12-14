@@ -29,7 +29,7 @@ export function honkify(message: string): string {
 
 export function cluwnify(h: Human, p: Player | null) {
   if (h.hasTrait(Trait.Cluwne)) return;
-  log(LogCategory.Admin, `${h.ckey}/${h.realName} became a cluwne (${p ? "cluwne ban" : "smite"})`);
+  log(LogCategory.Admin, `${h.userkey}/${h.realName} became a cluwne (${p ? "cluwne ban" : "smite"})`);
   for (const i of h.allItems()) {
     h.unequip(i, true);
     i.qdel();

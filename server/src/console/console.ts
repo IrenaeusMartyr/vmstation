@@ -7,7 +7,7 @@ import { world } from "../engine/world";
 import { info, warn, log, LogCategory, onLog, recent } from "../log";
 import { Master } from "../controllers/master";
 import { reloadSettings, settings, RANKS, type AdminRank } from "../config";
-import { playersByCkey } from "../net/room";
+import { kickDiscordAccount, playersByUserkey } from "../net/room";
 import { escapeHtml } from "../engine/atom";
 import { ChatType } from "@vmstation/shared";
 import { R_PERMISSIONS, rankNamed } from "../admin/rights";
@@ -63,7 +63,7 @@ addConsoleCommand({
 addConsoleCommand({
   name: "who",
   help: "list connected players",
-  run: () => [...world.players].map((p) => `  ${p.ckey}${p.rank ? ` [${p.rank}]` : ""} - ${p.mob ? `${p.mob.name} (${p.mob.type})` : "lobby"}${p.connected ? "" : " (disconnected)"}`).join("\n") || "  no players connected",
+  run: () => [...world.players].map((p) => `  ${p.userkey}${p.rank ? ` [${p.rank}]` : ""} - ${p.mob ? `${p.mob.name} (${p.mob.type})` : "lobby"}${p.connected ? "" : " (disconnected)"}`).join("\n") || "  no players connected",
 });
 addConsoleCommand({
   name: "say",
@@ -74,21 +74,20 @@ addConsoleCommand({
 });
 addConsoleCommand({
   name: "kick",
-  help: "kick <ckey> [reason]",
+  help: "kick <userkey> [reason]",
   run: (a) => {
-    const p = playersByCkey.get(a[0]);
+    const p = playersByUserkey.get(a[0]);
     if (!p?.conn) return "not connected";
-    p.send("kicked", { reason: a.slice(1).join(" ") || "kicked by the server" });
-    p.conn.leave(4001);
+    kickDiscordAccount(p.discordId, a.slice(1).join(" ") || "kicked by the server");
     return `kicked ${a[0]}`;
   },
 });
 addConsoleCommand({
   name: "op",
   rights: R_PERMISSIONS,
-  help: "op <ckey> <rank> - give someone a rank until restart (mentor moderator admin developer superadmin gamemaster). put it in VMSTATION_ADMINS in .env.local to keep it",
+  help: "op <userkey> <rank> - give someone a rank until restart (mentor moderator admin developer superadmin gamemaster). put it in VMSTATION_ADMINS in .env.local to keep it",
   run: (a) => {
-    const p = playersByCkey.get(a[0]);
+    const p = playersByUserkey.get(a[0]);
     if (!p) return "no such player";
     const rank = a[1] ?? "admin";
     const R = rankNamed(rank);
@@ -99,7 +98,7 @@ addConsoleCommand({
       D.disassociate();
       D.rank = R;
       D.associate(p);
-    } else new AdminDatum(R, p.ckey, true);
+    } else new AdminDatum(R, p.userkey, true);
     if (RANKS.includes(rank as AdminRank)) settings.admins.users[p.discordId] = rank as AdminRank;
     p.toChat(`<span class='adminnotice'>You have been given the rank ${escapeHtml(rank)}.</span>`);
     return `${a[0]} is now ${rank}`;
@@ -108,9 +107,9 @@ addConsoleCommand({
 addConsoleCommand({
   name: "deop",
   rights: R_PERMISSIONS,
-  help: "deop <ckey>",
+  help: "deop <userkey>",
   run: (a) => {
-    const p = playersByCkey.get(a[0]);
+    const p = playersByUserkey.get(a[0]);
     if (!p) return "no such player";
     const D = holderOf(p);
     if (D) {

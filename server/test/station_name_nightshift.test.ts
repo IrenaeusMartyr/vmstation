@@ -51,7 +51,7 @@ test("station name and night shift", async () => {
   await settle();
   assert.match(said.at(-1)!, /sent to your employers/);
   assert.ok(banner.responseTimerId);
-  const adminP: any = { mob: cap, ckey: "adm", isAdmin: () => true, checkRights: () => true, toChat() {} };
+  const adminP: any = { mob: cap, userkey: "adm", isAdmin: () => true, checkRights: () => true, toChat() {} };
   await handleUIAction(adminP, "charter", "reject_custom_name", { id: banner.id });
   assert.equal(banner.responseTimerId, null, "rejected");
   assert.equal(sn.stationName(), "Stanford Station 42");

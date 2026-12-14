@@ -166,7 +166,7 @@ export class Sdql2Query extends Datum {
   startTime = 0;
   endTime = 0;
   whereSwitched = false;
-  showNextToKey: string | null = null;
+  showNextToUserkey: string | null = null;
   // Select query only
   selectRefs: Map<unknown, boolean> | null = null;
   selectText: string[] | null = null;
@@ -318,7 +318,7 @@ export class Sdql2Query extends Datum {
     const msg = `${keyNameOf(user)} has (re)started query #${this.queryId}`;
     messageAdmins(msg);
     log(LogCategory.Admin, msg);
-    this.showNextToKey = user.ckey;
+    this.showNextToUserkey = user.userkey;
     this.usr = user;
     this.aRun();
   }
@@ -386,8 +386,8 @@ export class Sdql2Query extends Datum {
     this.endTime = realtimeofday();
     this.state = Sdql2State.Idle;
     this.finished = true;
-    if (this.showNextToKey) {
-      const C = [...world.players].find((P) => P.ckey === this.showNextToKey);
+    if (this.showNextToUserkey) {
+      const C = [...world.players].find((P) => P.userkey === this.showNextToUserkey);
       if (C) {
         const count = (c: Sdql2Count) => (c instanceof Map ? c.size : Array.isArray(c) ? c.length : c);
         C.toChat(`<span class='admin'>SDQL query results: ${e(this.getQueryText())}<br>SDQL query completed: ${count(this.objCountAll)} objects selected by path, and ${this.whereSwitched ? `${count(this.objCountEligible)} objects executed on after WHERE keyword selection.` : ""}<br>SDQL query took ${displayTimeText(this.endTime - this.startTime)} to complete.</span>`);
@@ -398,7 +398,7 @@ export class Sdql2Query extends Datum {
         }
       }
     }
-    this.showNextToKey = null;
+    this.showNextToUserkey = null;
     if (this.qdelOnFinish) this.qdel();
     return true;
   }
@@ -1004,7 +1004,7 @@ export async function sdql2QueryWorld(usr: Player | null, queryText: string, log
   for (const queryTree of querys) {
     const query = new Sdql2Query(queryTree, usr);
     if (query.destroyed) continue;
-    if (usr) query.showNextToKey = usr.ckey;
+    if (usr) query.showNextToUserkey = usr.userkey;
     waitingQueue.push(query);
     if (query.options & Sdql2Option.Sequential) sequential = true;
   }
@@ -1075,9 +1075,9 @@ export async function sdql2Query(p: Player, queryText: string | null) {
     return false;
   }
   if (queryText === null) return;
-  const results = await sdql2QueryWorld(p, queryText, keyNameOf(p, true), p.mob ? keyName(p.mob) : p.ckey);
+  const results = await sdql2QueryWorld(p, queryText, keyNameOf(p, true), p.mob ? keyName(p.mob) : p.userkey);
   if (results?.length === 3) for (let i = 0; i < 3; i++) p.toChat(String(results[i]));
-  SSblackbox.recordFeedback(FeedbackType.NestedTally, "SDQL query", 1, [p.ckey, queryText]);
+  SSblackbox.recordFeedback(FeedbackType.NestedTally, "SDQL query", 1, [p.userkey, queryText]);
 }
 
 addVerb({ name: "SDQL2_query", label: "SDQL2 query", category: "Debug", rights: R_DEBUG, run: async (p) => {

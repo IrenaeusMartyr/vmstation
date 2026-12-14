@@ -91,7 +91,7 @@ export class Structure extends Obj {
       if (this.loc) {
         if (this.doClimb(user)) {
           user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} climbs onto ${escapeHtml(this.name)}.</span>`, `<span class='notice'>You climb onto ${escapeHtml(this.name)}.</span>`);
-          log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} climbed onto ${this.name}`);
+          log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} climbed onto ${this.name}`);
           if (this.climbStun) user.stun(this.climbStun);
           climbed = true;
         } else user.toChat(`<span class='warning'>You fail to climb onto ${escapeHtml(this.name)}.</span>`);
@@ -491,7 +491,7 @@ export class Table extends Structure implements Smoothable {
       dropped.knockdown(40);
       dropped.adjustBruteLoss(5);
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(dropped.name)} onto ${escapeHtml(this.name)}!</span>`);
-      log(LogCategory.Attack, `${user.ckey} tableslammed ${dropped.ckey ?? "npc"}/${dropped.name}`);
+      log(LogCategory.Attack, `${user.userkey} tableslammed ${dropped.userkey ?? "npc"}/${dropped.name}`);
       user.stopPulling();
       return true;
     }
@@ -1017,7 +1017,7 @@ export class Closet extends Structure {
     if (!(await tool.useTool(this, user, 40, 50)) || this.opened) return true;
     this.welded = !this.welded;
     user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} ${this.welded ? "welds shut" : "unwelds"} ${escapeHtml(this.name)}.</span>`);
-    log(LogCategory.Game, `${user.ckey} ${this.welded ? "welded" : "unwelded"} ${this.name} at ${this.x},${this.y}`);
+    log(LogCategory.Game, `${user.userkey} ${this.welded ? "welded" : "unwelded"} ${this.name} at ${this.x},${this.y}`);
     this.updateIcon();
     return true;
   }

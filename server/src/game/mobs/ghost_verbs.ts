@@ -58,7 +58,7 @@ export function getpois(mobsOnly = false, skipMindless = false): { id: number; n
   };
   const out: { id: number; name: string }[] = [];
   for (const m of mobs) {
-    if (skipMindless && !m.ckey && !m.isType("/mob/living/simple_animal/bot") && !m.isType("/mob/camera") && !m.isType("/mob/living/simple_animal/hostile/megafauna")) continue;
+    if (skipMindless && !m.userkey && !m.isType("/mob/living/simple_animal/bot") && !m.isType("/mob/camera") && !m.isType("/mob/living/simple_animal/hostile/megafauna")) continue;
     let name = unique(m.name);
     if (m.realName && m.realName !== m.name) name += ` [${m.realName}]`;
     if (m.stat === Stat.Dead) name += m instanceof Observer ? " [ghost]" : " [dead]";
@@ -195,7 +195,7 @@ addVerb({ name: "possess", label: "Possess!", category: "Ghost", available: (p) 
     return alert(p, "Move On", `Your soul is still tied to your former life as ${former.name}, if you go forward there is no going back to that life. Are you sure you wish to continue?`, ["Yes", "No"], "possess", { id: a.id });
   }
   if (a.answer === "No") return;
-  if (target.ckey) return g.toChat("<span class='warning'>Someone has taken this body while you were choosing!</span>");
+  if (target.userkey) return g.toChat("<span class='warning'>Someone has taken this body while you were choosing!</span>");
   p.setMob(target);
   target.faction = ["neutral"];
   g.qdel();
@@ -312,7 +312,7 @@ registerUI("spawners", (p, action, params) => {
 // ---- notification preferences (notificationprefs.dm) ----
 function notificationHtml(p: Player) {
   return Object.entries(POLL_IGNORE_DESC).map(([key, desc]) => {
-    const ignored = POLL_IGNORE.get(key)?.has(p.ckey) ?? false;
+    const ignored = POLL_IGNORE.get(key)?.has(p.userkey) ?? false;
     return `<div class='line'><a data-act='toggle_ignore' data-p='${e(JSON.stringify({ key }))}'>${ignored ? "Ignoring" : "Notifying"}</a> ${e(desc)}</div>`;
   }).join("");
 }
@@ -323,8 +323,8 @@ registerUI("notificationpanel", (p, action, params) => {
   if (action !== "toggle_ignore") return;
   const set = POLL_IGNORE.get(String(params.key));
   if (!set) return;
-  if (set.has(p.ckey)) set.delete(p.ckey);
-  else set.add(p.ckey);
+  if (set.has(p.userkey)) set.delete(p.userkey);
+  else set.add(p.userkey);
   p.updateWindow("notificationpanel:main", { html: notificationHtml(p) });
 });
 
@@ -338,7 +338,7 @@ world.events.on("ctrlShiftClick", (user: Mob, target: Atom) => {
   h.name = h.realName = target.realName || target.name;
   if (p) p.setMob(h);
   target.qdel();
-  log(LogCategory.Admin, `${user.ckey} made ${target.name} a human`);
+  log(LogCategory.Admin, `${user.userkey} made ${target.name} a human`);
 });
 
 // ---- ghosts see the advanced data huds while they're on (show_data_huds) ----

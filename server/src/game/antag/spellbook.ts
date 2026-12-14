@@ -458,7 +458,7 @@ export class Spellbook extends Item {
           if (await E.buy(H, this)) {
             if (E.limit) E.limit--;
             this.uses -= E.cost;
-            log(LogCategory.Game, `${H.ckey} bought ${E.name} from their spellbook`);
+            log(LogCategory.Game, `${H.userkey} bought ${E.name} from their spellbook`);
           }
         }
       } else if (params.refund) {

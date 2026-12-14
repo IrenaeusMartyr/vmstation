@@ -26,8 +26,8 @@ test("drones", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const fakePlayer = (mob: any, ckey: string) => {
-    const base: any = { mob, ckey, roleBans: new Map(), setMob(m: any) { base.mob = m; m.client = stub(); m.ckey = ckey; } };
+  const fakePlayer = (mob: any, userkey: string) => {
+    const base: any = { mob, userkey, roleBans: new Map(), setMob(m: any) { base.mob = m; m.client = stub(); m.userkey = userkey; } };
     return new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => null) });
   };
   const heard = new Map<any, string[]>();
@@ -203,7 +203,7 @@ test("drones", async () => {
 
   // The cogscarab: a brass toolbox with a fabricator and a slab, the Hierophant Network, and no access
   const scarab = drone(3, "/mob/living/simple_animal/drone/cogscarab/ratvar");
-  scarab.ckey = "scarab";
+  scarab.userkey = "scarab";
   scarab.client = stub();
   scarab.possessedBy(fakePlayer(scarab, "scarab"));
   assert.ok(cc.isServant(scarab), "a servant");

@@ -36,7 +36,7 @@ test("traitor panel", async () => {
 
   const victim: any = world.spawn("/mob/living/carbon/human", floor);
   victim.realName = victim.name = "Tar Get";
-  victim.ckey = "target";
+  victim.userkey = "target";
   victim.toChat = () => {};
   const mind = mindOf(victim);
   mind.assignedRole = "Assistant";

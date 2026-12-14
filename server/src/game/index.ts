@@ -616,6 +616,7 @@ import "../admin/investigate";
 import "../admin/shuttle_manipulator";
 import "../admin/messages";
 import "../admin/random_verbs";
+import "../admin/verb_panel";
 import "../admin/view_variables";
 import "../admin/topic";
 import "../admin/player_panel";
@@ -636,6 +637,8 @@ import "../admin/sdql2/query";
 import "../admin/permissionedit";
 import { loadPollData, refreshNewPolls } from "./polls";
 import { loadAdmins } from "../admin/holder";
+import { openAdminPanel } from "../admin/admin";
+import { enterPanel, leavePanel } from "../admin/web_panel";
 import { buildBanCache, isBanned, panicBunkerRefuses } from "../admin/sql_ban_system";
 import { adminGreet } from "../admin/game_panel";
 import "../admin/admin_jump";
@@ -745,38 +748,40 @@ export async function bootGame() {
 }
 
 // ---- hooks for the net/auth layers ----
-game.checkBan = async (ckey, ip, key = ckey, isAdmin = false) => {
-  const refused = await isBanned(key, ckey, ip, isAdmin);
+game.checkBan = async (userkey, ip, key = userkey, isAdmin = false, discordId) => {
+  const refused = await isBanned(key, userkey, ip, isAdmin, discordId);
   if (refused) return refused.desc;
-  return panicBunkerRefuses({ key, ckey }, isAdmin);
+  return panicBunkerRefuses({ key, userkey }, isAdmin);
 };
 
-game.banInfo = async (ckey, ip) => {
-  // The server ban that turns the connection away (on the ckey or the address), else a cluwne ban
-  const b = (await db.bansMatching(ckey, ip || null, null, "Server"))[0] ?? (await db.activeBans(ckey)).find((x) => x.kind === "cluwne");
+game.banInfo = async (userkey, ip, discordId) => {
+  // The server ban that turns the connection away (on the Discord account, the userkey or the address), else a cluwne ban
+  const b = (await db.bansMatching(userkey, ip || null, null, "Server", discordId))[0] ?? (await db.activeBans(userkey, undefined, discordId)).find((x) => x.kind === "cluwne");
   if (!b) return null;
-  return { reason: b.reason, expires: b.expires, admin: b.aCkey, bannedAt: b.bantime, kind: b.kind === "cluwne" ? "cluwne" : "server" };
+  return { reason: b.reason, expires: b.expires, admin: b.aUserkey, bannedAt: b.bantime, kind: b.kind === "cluwne" ? "cluwne" : "server" };
 };
 
-game.ckeyForDiscord = (id, wanted) => db.ckeyForDiscord(id, wanted);
+game.userkeyForDiscord = (id, wanted) => db.userkeyForDiscord(id, wanted);
 
 game.loadPlayer = async (p: Player) => {
   await loadPrefs(p);
-  p.exp = await db.playtime(p.ckey);
+  p.exp = await db.playtime(p.userkey);
   await setExpFromDb(p);
   await buildBanCache(p);
-  for (const b of await db.activeBans(p.ckey)) if (b.kind === "cluwne") p.cluwneUntil = b.expires || Number.MAX_SAFE_INTEGER;
-  await db.touchPlayer(p.ckey, p.discordId, p.key, p.ip, p.rank, SSticker.roundId);
+  for (const b of await db.activeBans(p.userkey, undefined, p.discordId)) if (b.kind === "cluwne") p.cluwneUntil = b.expires || Number.MAX_SAFE_INTEGER;
+  await db.touchPlayer(p.userkey, p.discordId, p.key, p.ip, p.rank, SSticker.roundId);
   await setDbPlayerFlags(p);
 };
 
 game.playerConnected = (p: Player) => {
   p.send(S2C.clientPrefs, clientPrefsOf(p.prefs));
+  // Back through the game page after the web admin panel: the panel's ghost goes, and they're in the lobby
+  if (!p.inPanel) leavePanel(p);
   if (p.mob) {
     p.mob.client = p;
     p.mob.updateHud();
     p.toChat("<span class='notice'>Reconnected. Welcome back!</span>");
-  } else {
+  } else if (!p.inPanel) {
     p.inLobby = true;
     p.send(S2C.lobby, SSticker.lobbyPacket(p));
     void refreshNewPolls(p);
@@ -785,6 +790,10 @@ game.playerConnected = (p: Player) => {
   }
   world.events.emit("playerConnected", p);
   if (p.isAdmin()) adminGreet(p);
+  if (p.inPanel) {
+    enterPanel(p);
+    openAdminPanel(p);
+  }
   // Admins get told
   for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
   // Cluwne bans apply the second you log in, even mid round
@@ -815,12 +824,12 @@ world.events.on("mobDeath", (m: Mob) => {
 });
 
 world.events.on("mobDeath", (m: Mob) => {
-  if (!(m instanceof Human) || !m.ckey) return;
+  if (!(m instanceof Human) || !m.userkey) return;
   const t = m.getTurf();
-  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.ckey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
+  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.userkey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
   // Original: the dead get told too, so they can come and point and laugh
   if (!m.suiciding) deadchatBroadcast(` has died at ${t?.area.name ?? "?"}.`, m.realName, { follow: m, type: "deathrattle" });
-  log(LogCategory.Game, `${m.ckey}/${m.realName} died`);
+  log(LogCategory.Game, `${m.userkey}/${m.realName} died`);
 });
 
 void warn;

@@ -40,7 +40,7 @@ test("lavaland ruin objects", async () => {
 
   // Greed: the slot machine costs clone damage; a jackpot leaves the money bag, which holds a die of fate
   const greedy = human(20, 20);
-  greedy.ckey = "greedy";
+  greedy.userkey = "greedy";
   const slots = world.spawn<any>("/obj/structure/cursed_slot_machine", at(21, 20));
   slots.winProb = 100;
   slots.attackHand(greedy);

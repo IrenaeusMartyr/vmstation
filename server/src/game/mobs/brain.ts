@@ -54,7 +54,7 @@ export class BrainMob extends Living {
 
   override destroy() {
     // Brains can die again
-    if (this.ckey && this.stat !== Stat.Dead) this.death(true);
+    if (this.userkey && this.stat !== Stat.Dead) this.death(true);
     if (this.client) this.ghostize(false);
     this.container = null;
     super.destroy();

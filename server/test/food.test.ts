@@ -22,7 +22,7 @@ test("food and drinks", async () => {
   const { defaultPreferences } = await import("../src/net/player");
   H.doAfter = async () => true;
   H.doMob = async () => true;
-  H.client = new Proxy({ mob: H, ckey: "cook", prefs: defaultPreferences("stub"), toChat: (m: string) => chat.push(m), isAfk: () => false, openWindow() {} }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  H.client = new Proxy({ mob: H, userkey: "cook", prefs: defaultPreferences("stub"), toChat: (m: string) => chat.push(m), isAfk: () => false, openWindow() {} }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
 
   // ---- eating: the message by fullness, then the trash in hand ----
   const steak = world.spawn<any>("/obj/item/reagent_containers/food/snacks/meat/steak/plain", at(2, 2));

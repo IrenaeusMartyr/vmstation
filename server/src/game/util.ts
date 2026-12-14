@@ -227,10 +227,10 @@ export function spawnAndRandomWalk(spawnType: string | string[], target: Atom, a
   return spawned;
 }
 
-/** get_mob_by_ckey() */
-export function getMobByCkey(key: string | null | undefined) {
-  if (!key) return null;
-  for (const M of world.mobs) if (M.ckey === key) return M;
+/** get_mob_by_userkey() */
+export function getMobByUserkey(userkey: string | null | undefined) {
+  if (!userkey) return null;
+  for (const M of world.mobs) if (M.userkey === userkey) return M;
   return null;
 }
 
@@ -300,7 +300,7 @@ export function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, 
   return inputKey;
 }
 
-/** ckey(): lower case, keeping only letters, digits and @ */
-export function ckey(s: string): string {
+/** userkey(): lower case, keeping only letters, digits and @ */
+export function userkey(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9@]/g, "");
 }

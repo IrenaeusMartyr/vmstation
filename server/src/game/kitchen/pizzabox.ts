@@ -360,7 +360,7 @@ const PIZZA_TYPES: Record<string, number> = {
   [`${PIZZA}/donkpocket`]: 0.3,
   [`${PIZZA}/dank`]: 0.1,
 };
-/** pizza_preferences: everyone's favourite, by ckey, for the round */
+/** pizza_preferences: everyone's favourite, by userkey, for the round */
 const pizzaPreferences = new Map<string, string>();
 
 /** An anomalous pizza box that, when opened, produces the opener's favorite kind of pizza. */
@@ -380,17 +380,17 @@ export class InfinitePizzaBox extends PizzaBox {
   }
   /** tonight on "proc names I never thought I'd type" */
   attunePizza(noms: Human) {
-    const key = noms.ckey ?? "";
-    if (!pizzaPreferences.get(key)) {
-      pizzaPreferences.set(key, pickWeight(PIZZA_TYPES)!);
-      if (hasQuirk(noms, "Ananas Affinity")) pizzaPreferences.set(key, `${PIZZA}/pineapple`);
+    const userkey = noms.userkey ?? "";
+    if (!pizzaPreferences.get(userkey)) {
+      pizzaPreferences.set(userkey, pickWeight(PIZZA_TYPES)!);
+      if (hasQuirk(noms, "Ananas Affinity")) pizzaPreferences.set(userkey, `${PIZZA}/pineapple`);
       else if (hasQuirk(noms, "Ananas Aversion")) {
         const pineapplePizzaLiker = { ...PIZZA_TYPES };
         delete pineapplePizzaLiker[`${PIZZA}/pineapple`];
-        pizzaPreferences.set(key, pickWeight(pineapplePizzaLiker)!);
-      } else if (noms.mind?.assignedRole === "Botanist") pizzaPreferences.set(key, `${PIZZA}/dank`);
+        pizzaPreferences.set(userkey, pickWeight(pineapplePizzaLiker)!);
+      } else if (noms.mind?.assignedRole === "Botanist") pizzaPreferences.set(userkey, `${PIZZA}/dank`);
     }
-    this.pizza = world.spawn<Item>(pizzaPreferences.get(key)!, this);
+    this.pizza = world.spawn<Item>(pizzaPreferences.get(userkey)!, this);
     // it's our favorite!
     if (this.pizza instanceof Snack) this.pizza.foodtype = noms.likedFood;
   }

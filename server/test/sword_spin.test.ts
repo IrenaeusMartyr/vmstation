@@ -16,7 +16,7 @@ test("sword spin", async () => {
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.());
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => free(t) && free(t.getStep(4)));
   const cultist = world.spawn<any>("/mob/living/carbon/human", here);
-  cultist.client = new Proxy({ mob: cultist, ckey: "spinner", prefs: null, clickIntercept: null, toChat: () => {}, eyeTurf: () => cultist.getTurf() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  cultist.client = new Proxy({ mob: cultist, userkey: "spinner", prefs: null, clickIntercept: null, toChat: () => {}, eyeTurf: () => cultist.getTurf() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   mindOf(cultist).assignedRole = "Assistant";
   assert.ok(addCultist(mindOf(cultist), false, false, new CultTeam()));
   const victim = world.spawn<any>("/mob/living/carbon/human", here.getStep(4));

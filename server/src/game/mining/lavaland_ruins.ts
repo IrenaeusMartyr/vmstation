@@ -171,8 +171,8 @@ export class LegionGate extends NecropolisGate {
       messageAdmins("Legion took damage while the necropolis gate was closed, and has released itself!");
       log(LogCategory.Game, "Legion took damage while the necropolis gate was closed and released itself.");
     } else {
-      messageAdmins(`${e(user?.ckey ?? "Unknown")} has released Legion!`);
-      log(LogCategory.Game, `${user?.ckey ?? "Unknown"} released Legion.`);
+      messageAdmins(`${e(user?.userkey ?? "Unknown")} has released Legion!`);
+      log(LogCategory.Game, `${user?.userkey ?? "Unknown"} released Legion.`);
     }
     for (const p of world.players) {
       if (p.mob?.z !== this.z) continue;
@@ -529,7 +529,7 @@ export class DieOfFate extends Dice {
   reusable = true;
   used = false;
   restricted(user: Mob) {
-    return !(user instanceof Human) || !user.ckey || isWizard(user);
+    return !(user instanceof Human) || !user.userkey || isWizard(user);
   }
   override diceroll(user: Mob | null) {
     const roll = super.diceroll(user);
@@ -672,7 +672,7 @@ export class DieOfFate extends Dice {
         void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((candidates) => {
           if (!candidates.length || H.destroyed) return;
           const C = pick(candidates);
-          messageAdmins(`${e(C.ckey)} was spawned as Dice Servant`);
+          messageAdmins(`${e(C.userkey)} was spawned as Dice Servant`);
           C.setMob(H);
         });
         const S = createSpell<SummonMobSpell>("/obj/effect/proc_holder/spell/targeted/summonmob");
@@ -704,7 +704,7 @@ export class DieOfFate extends Dice {
         world.events.emit("makeWizard", user);
         break;
     }
-    log(LogCategory.Game, `${user.ckey} rolled ${roll} on ${this.name}`);
+    log(LogCategory.Game, `${user.userkey} rolled ${roll} on ${this.name}`);
   }
 }
 

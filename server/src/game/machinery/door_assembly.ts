@@ -350,7 +350,7 @@ export class DoorAssembly extends Structure {
     door.assemblytype = this.type;
     electronics.forceMove(door);
     door.updateIcon();
-    log(LogCategory.Game, `${user.ckey} built ${door.name} at ${door.x},${door.y},${door.z}`);
+    log(LogCategory.Game, `${user.userkey} built ${door.name} at ${door.x},${door.y},${door.z}`);
     this.electronics = null;
     this.qdel();
   }

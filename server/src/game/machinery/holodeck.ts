@@ -37,7 +37,7 @@ const HOLODECK_DMG_CD = 500;
 /** LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF */
 const HOLO_RESISTANCE = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
 /** Vars that /DuplicateObject never copies */
-const FORBIDDEN = new Set(["tag", "datumComponents", "area", "type", "loc", "locs", "vars", "parent", "parentType", "verbs", "ckey", "key", "powerSupply", "contents", "reagents", "stat", "x", "y", "z", "group", "atmosAdjacentTurfs", "compLookup", "id", "destroyed", "client", "_overlays", "appearanceVersion"]);
+const FORBIDDEN = new Set(["tag", "datumComponents", "area", "type", "loc", "locs", "vars", "parent", "parentType", "verbs", "userkey", "key", "powerSupply", "contents", "reagents", "stat", "x", "y", "z", "group", "atmosAdjacentTurfs", "compLookup", "id", "destroyed", "client", "_overlays", "appearanceVersion"]);
 
 /** DuplicateObject(): a copy of an object with all its simple vars, made a hologram */
 export function duplicateObject(original: Atom, newloc: Atom | null, nerf: boolean, holoitem: boolean): Atom {
@@ -233,7 +233,7 @@ export class HolodeckComputer extends Computer implements UIHost {
     this.objFlags |= EMAGGED;
     user?.toChat("<span class='warning'>You vastly increase projector power and override the safety and security protocols.</span>");
     this.say("Warning. Automatic shutoff and derezzing protocols have been corrupted. Please call Nanotrasen maintenance and do not use the simulator.");
-    log(LogCategory.Game, `${user?.ckey ?? "?"} emagged the Holodeck Control Console`);
+    log(LogCategory.Game, `${user?.userkey ?? "?"} emagged the Holodeck Control Console`);
     this.nerf(!this.emagged);
     return true;
   }

@@ -88,7 +88,7 @@ class TickerSubsystem extends Subsystem {
   /** SSticker.mode_result and news_report, set as the round ends */
   modeResult = "undefined";
   newsReport: NewsReport | null = null;
-  /** GLOB.joined_player_list: the ckeys of everyone who joined the round */
+  /** GLOB.joined_player_list: the userkeys of everyone who joined the round */
   readonly joinedPlayers = new Set<string>();
   /** delay_end: an admin is holding the reboot */
   delayEnd = false;
@@ -187,7 +187,7 @@ class TickerSubsystem extends Subsystem {
     // new_player/Login(): every readied player has a mind for the mode to give roles to
     for (const p of ready) {
       if (p.mind) continue;
-      p.mind = new Mind(p.ckey);
+      p.mind = new Mind(p.userkey);
       minds.push(p.mind);
     }
     world.broadcast(`<span class='boldannounce'>Starting game...</span>`);
@@ -297,7 +297,7 @@ class TickerSubsystem extends Subsystem {
     applyPrefsToHuman(h, p);
     p.inLobby = false;
     p.ready = false;
-    this.joinedPlayers.add(p.ckey);
+    this.joinedPlayers.add(p.userkey);
     p.setMob(h);
     h.updateName();
     p.send(S2C.lobby, this.lobbyPacket(p));
@@ -317,7 +317,7 @@ class TickerSubsystem extends Subsystem {
     applyPrefsToHuman(h, p);
     p.inLobby = false;
     p.ready = false;
-    this.joinedPlayers.add(p.ckey);
+    this.joinedPlayers.add(p.userkey);
     p.setMob(h);
     let character: Mob = h;
     if (cluwne) {

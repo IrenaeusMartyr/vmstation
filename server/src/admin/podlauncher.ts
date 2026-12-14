@@ -658,9 +658,9 @@ export class CentcomPodLauncher implements ClickIntercept {
       for (const X of B) explosionString += `${X}|`;
     }
     const msg = `launched ${podString}${whomString}.${delayString}${damageString}${explosionString}`;
-    const usr = this.holder.mob ? keyName(this.holder.mob) : this.holder.ckey;
+    const usr = this.holder.mob ? keyName(this.holder.mob) : this.holder.userkey;
     messageAdmins(`${e(usr)} ${e(msg)} in ${e(areaCoord(this.specificTarget))}.`);
-    for (const M of whoDyin) if (M.ckey) adminTicketLog(M.ckey, `${usr} ${msg}`);
+    for (const M of whoDyin) if (M.userkey) adminTicketLog(M.userkey, `${usr} ${msg}`);
   }
 }
 

@@ -80,7 +80,7 @@ export class SoulVessel extends Posibrain {
     if (!isServant(user) || !(target instanceof Human)) return super.attack(target, user);
     const B = this.brainmob;
     if (!B || B.destroyed) return true;
-    if (B.ckey) return user.toChat("<span class='nezbere'>\"This vessel is filled, friend. Provide it with a body.\"</span>"), true;
+    if (B.userkey) return user.toChat("<span class='nezbere'>\"This vessel is filled, friend. Provide it with a body.\"</span>"), true;
     if (isServant(target)) return user.toChat("<span class='nezbere'>\"It would be more wise to revive your allies, friend.\"</span>"), true;
     if (target.suiciding) return user.toChat("<span class='nezbere'>\"This ally isn't able to be revived.\"</span>"), true;
     if (target.stat === Stat.Conscious) return user.toChat(`<span class='warning'>${e(target.name)} must be dead or unconscious for you to claim their mind!</span>`), true;
@@ -92,7 +92,7 @@ export class SoulVessel extends Posibrain {
     if (!brain) return user.toChat(`<span class='warning'>${e(target.name)} has no brain, and thus no mind to claim!</span>`), true;
     if (brain.suicided || brain.brainmob?.suiciding) return user.toChat("<span class='nezbere'>\"This ally isn't able to be revived.\"</span>"), true;
     // Nobody's home
-    if (!target.ckey) return user.toChat(`<span class='warning'>${e(target.name)} has no mind to claim!</span>`), true;
+    if (!target.userkey) return user.toChat(`<span class='warning'>${e(target.name)} has no mind to claim!</span>`), true;
     if (B.suiciding) B.suiciding = false;
     target.playSound("sound/misc/splort.ogg", 60, true, -1);
     target.playSound("sound/magic/clockwork/anima_fragment_attack.ogg", 40, true, -1);
@@ -112,7 +112,7 @@ export class SoulVessel extends Posibrain {
     removeOrgan(target, brain, null, true);
     brain.qdel();
     target.updateIcon();
-    log(LogCategory.Attack, `${user.ckey}/${user.name} trapped ${target.ckey}/${target.name} in a soul vessel`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} trapped ${target.userkey}/${target.name} in a soul vessel`);
     return true;
   }
 }
@@ -246,7 +246,7 @@ export class RatvarCamera extends CameraAdvanced {
     this.removeEyeControl(user);
     marker.qdel();
     this.warping = null;
-    log(LogCategory.Game, `${user.ckey}/${user.name} warped from Reebe to ${AR.name}`);
+    log(LogCategory.Game, `${user.userkey}/${user.name} warped from Reebe to ${AR.name}`);
   }
 }
 

@@ -40,12 +40,12 @@ test("round end", async () => {
   const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const windows = new Map<any, any[]>();
   const chat = new Map<any, string[]>();
-  const player = (mob: any, ckey: string) => {
+  const player = (mob: any, userkey: string) => {
     const p = new Proxy(
       {
         mob,
-        ckey,
-        key: ckey,
+        userkey,
+        key: userkey,
         prefs: {},
         isAdmin: () => false,
         openWindow: (w: any) => windows.get(p)!.push(w),
@@ -56,18 +56,18 @@ test("round end", async () => {
     windows.set(p, []);
     chat.set(p, []);
     world.players.add(p);
-    SSticker.joinedPlayers.add(ckey);
+    SSticker.joinedPlayers.add(userkey);
     return p;
   };
   const human = (name: string, job = "Assistant") => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     h.client = stub();
-    h.ckey = `rend${h.id}`;
+    h.userkey = `rend${h.id}`;
     h.realName = name;
     h.name = name;
     const m = mindOf(h);
     m.assignedRole = job;
-    m.key = h.ckey;
+    m.userkey = h.userkey;
     m.name = name;
     return h;
   };
@@ -80,9 +80,9 @@ test("round end", async () => {
 
   // The crew: a survivor, someone who dies first with last words, a traitor and a changeling
   const survivor = human("Sam Survivor");
-  const pSurvivor = player(survivor, survivor.ckey);
+  const pSurvivor = player(survivor, survivor.userkey);
   const victim = human("Vic Victim", "Chemist");
-  const pVictim = player(victim, victim.ckey);
+  const pVictim = player(victim, victim.userkey);
   victim.lastWords = "tell my wife";
   victim.adjustBruteLoss(30);
   victim.death();
@@ -106,13 +106,13 @@ test("round end", async () => {
 
   // An AI with a cyborg, and a cyborg on its own
   const ai = world.spawn<any>("/mob/living/silicon/ai", floor);
-  mindOf(ai).key = "aiplayer";
+  mindOf(ai).userkey = "aiplayer";
   ai.lawChangeCounter = 2;
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
-  mindOf(borg).key = "borgplayer";
+  mindOf(borg).userkey = "borgplayer";
   borg.connectedAi = ai;
   const lone = world.spawn<any>("/mob/living/silicon/robot", floor);
-  mindOf(lone).key = "loneplayer";
+  mindOf(lone).userkey = "loneplayer";
   lone.connectedAi = null;
 
   commendations.push("Someone awarded <b>Sam Survivor</b> the medal!");

@@ -364,7 +364,7 @@ export class ReplicaFabricator extends ClockworkItem {
       if (!vals.noTargetDeletion) target.qdel();
     }
     adjustClockworkPower(-vals.powerCost);
-    log(LogCategory.Game, `${user.ckey}/${user.name} fabricated ${what || "power"} from ${targetType}`);
+    log(LogCategory.Game, `${user.userkey}/${user.name} fabricated ${what || "power"} from ${targetType}`);
     return noTableCheck;
   }
   /** fabricate_checks(): checked throughout the fabrication */
@@ -710,9 +710,9 @@ export class OcularWarden extends ClockworkStructure {
       if (isServant(m) || m.isBlind() || antiMagicSource(m) || m.stat !== Stat.Conscious || m.isLying()) continue;
       if (m instanceof Human && m.handcuffed?.isType("/obj/item/restraints/handcuffs/clockwork")) continue;
       if (m instanceof SimpleAnimal) {
-        if (m.faction.includes("ratvar") || (!m.ckey && m.faction.includes("neutral"))) continue;
+        if (m.faction.includes("ratvar") || (!m.userkey && m.faction.includes("neutral"))) continue;
         if (m.isType("/mob/living/simple_animal/hostile/megafauna")) continue;
-      } else if (!m.ckey) continue;
+      } else if (!m.userkey) continue;
       out.push(m);
     }
     return out;
@@ -863,7 +863,7 @@ export class JudicialVisor extends Clothing {
     user.visibleMessage(`<span class='warning'>${e(user.name)}'s judicial visor fires a stream of energy at ${e(target.name)}, creating a strange mark!</span>`, `<span class='heavy_brass'>You direct ${e(this.name)}'s power to ${e(target.name)}. You must wait for some time before doing this again.</span>`, undefined, user);
     const marker = world.spawn<JudicialMarker>("/obj/effect/clockwork/judicial_marker", t);
     marker.caster = user;
-    log(LogCategory.Attack, `${user.ckey}/${user.name} created a judicial marker at ${t.x},${t.y},${t.z}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} created a judicial marker at ${t.x},${t.y},${t.z}`);
     this.addTimer(() => this.recharge(user), cd);
   }
   recharge(user: Mob) {
@@ -949,7 +949,7 @@ export class JudicialMarker extends Structure {
       }
       judged++;
       if (!l.destroyed) l.adjustBruteLoss(20);
-      log(LogCategory.Attack, `${this.caster?.ckey}/${this.caster?.name} struck ${l.ckey ?? "npc"}/${l.name} with a judicial blast`);
+      log(LogCategory.Attack, `${this.caster?.userkey}/${this.caster?.name} struck ${l.userkey ?? "npc"}/${l.name} with a judicial blast`);
     }
     this.caster?.toChat(`<span class='brass'><b>${judged ? `Successfully judged <span class='neovgre'>${judged}</span>` : "Judged no"} heretic${judged === 1 ? "" : "s"}.</b></span>`);
     this.addTimer(() => this.qdel(), 3);
@@ -1557,7 +1557,7 @@ class JudicialAbility extends SlabAbility {
       const targetTurf = target.getTurf();
       const marker = world.spawn<JudicialMarker>("/obj/effect/clockwork/judicial_marker", targetTurf);
       marker.caster = user;
-      log(LogCategory.Attack, `${user.ckey}/${user.name} created a judicial marker at ${targetTurf?.x},${targetTurf?.y},${targetTurf?.z}`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} created a judicial marker at ${targetTurf?.x},${targetTurf?.y},${targetTurf?.z}`);
       this.removeRangedAbility();
     }
     return true;

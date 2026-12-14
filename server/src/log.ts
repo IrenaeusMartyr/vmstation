@@ -59,10 +59,10 @@ export function log(category: LogCategory, msg: string) {
   for (const l of listeners) l(line);
 }
 
-/** key_name() as the logs write it: ckey/name, or the name alone for those without a player */
-function keyName(a: { name: string; ckey?: string | null } | null): string {
+/** key_name() as the logs write it: userkey/name, or the name alone for those without a player */
+function keyName(a: { name: string; userkey?: string | null } | null): string {
   if (!a) return "*null*";
-  return a.ckey ? `${a.ckey}/${a.name}` : a.name;
+  return a.userkey ? `${a.userkey}/${a.name}` : a.name;
 }
 type IndividualLogHook = (user: object, target: object, message: string, reverse: string) => void;
 let individualLogHook: IndividualLogHook | null = null;
@@ -71,7 +71,7 @@ export function setIndividualLogHook(fn: IndividualLogHook) {
   individualLogHook = fn;
 }
 /** log_combat(): "[user] [what_done] [target] with [object] [addition]" in the attack log, and in each mob's own */
-export function logCombat(user: { name: string; ckey?: string | null } | null, target: { name: string; ckey?: string | null } | null, whatDone: string, object: { name: string } | string | null = null, addition: string | null = null) {
+export function logCombat(user: { name: string; userkey?: string | null } | null, target: { name: string; userkey?: string | null } | null, whatDone: string, object: { name: string } | string | null = null, addition: string | null = null) {
   const obj = object ? ` with ${typeof object === "string" ? object : object.name}` : "";
   log(LogCategory.Attack, `${keyName(user)} ${whatDone} ${keyName(target)}${obj}${addition ? ` ${addition}` : ""}`);
   if (!user || !target) return;

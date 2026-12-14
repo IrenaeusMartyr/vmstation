@@ -21,7 +21,7 @@ test("modular computers", async () => {
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", at(0));
   u.client = stub();
-  u.ckey = "user";
+  u.userkey = "user";
 
   // NTNet is up once there's a relay (MiniStation has none of its own)
   if (!ntnet.relays.length) world.spawn("/obj/machinery/ntnet_relay", at(4));

@@ -18,7 +18,7 @@ import { Carbon, Human, randomName } from "../mobs/human";
 import { Observer, followLink } from "../mobs/observer";
 import { JOBS, equipOutfit } from "../jobs";
 import { pollGhostCandidates } from "../ghost_poll";
-import { setCkey } from "../mind";
+import { setUserkey } from "../mind";
 import { BrainTrauma, registerTrauma, brainDamageLine, TRAUMA_TRAIT, type HearingArgs, type SpeechArgs } from "./traumas";
 import type { BluespaceStream } from "./traumas_magic";
 import { voiceOfGod } from "./internal_organs/vocal_cords";
@@ -409,7 +409,7 @@ export class ImaginaryFriendTrauma extends BrainTrauma {
     const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s imaginary friend?`, "pAI", 7.5, friend, "imaginary_friend");
     if (this.destroyed) return;
     if (candidates.length) {
-      setCkey(this.friend!, pick(candidates).ckey);
+      setUserkey(this.friend!, pick(candidates).userkey);
       this.friendInitialized = true;
     } else this.qdel();
   }
@@ -470,7 +470,7 @@ class SplitPersonalityTrauma extends BrainTrauma {
     const candidates = await pollCandidatesForMob(`Do you want to play as ${owner.name}'s split personality?`, "pAI", 7.5, seat, "split_personality");
     if (this.destroyed) return;
     if (candidates.length) {
-      setCkey(seat, pick(candidates).ckey);
+      setUserkey(seat, pick(candidates).userkey);
       log(LogCategory.Game, `${keyName(seat)} became ${keyName(owner)}'s split personality.`);
       messageAdmins(`${e(keyName(seat))} became ${e(keyName(owner))}'s split personality.`);
     } else this.qdel();
@@ -503,16 +503,16 @@ class SplitPersonalityTrauma extends BrainTrauma {
     if (!owner || owner.destroyed || owner.stat === Stat.Dead || !stranger || stranger.destroyed || !ownerSeat || ownerSeat.destroyed) return;
     const currentBackseat = this.currentController === Controller.Owner ? stranger : ownerSeat;
     const freeBackseat = this.currentController === Controller.Owner ? ownerSeat : stranger;
-    log(LogCategory.Game, `${keyName(currentBackseat)} assumed control of ${keyName(owner)} due to ${this.name}. (Original owner: ${this.currentController === Controller.Owner ? owner.ckey : currentBackseat.ckey})`);
+    log(LogCategory.Game, `${keyName(currentBackseat)} assumed control of ${keyName(owner)} due to ${this.name}. (Original owner: ${this.currentController === Controller.Owner ? owner.userkey : currentBackseat.userkey})`);
     owner.toChat("<span class='userdanger'>You feel your control being taken away... your other personality is in charge now!</span>");
     currentBackseat.toChat("<span class='userdanger'>You manage to take control of your body!</span>");
     // Body to backseat
-    const bodyKey = owner.ckey;
-    setCkey(freeBackseat, bodyKey);
+    const bodyUserkey = owner.userkey;
+    setUserkey(freeBackseat, bodyUserkey);
     freeBackseat.name = owner.name;
     if (owner.mind) freeBackseat.mind = owner.mind;
     // Backseat to body
-    setCkey(owner, currentBackseat.ckey);
+    setUserkey(owner, currentBackseat.userkey);
     owner.mind = currentBackseat.mind;
     this.currentController = this.currentController === Controller.Owner ? Controller.Stranger : Controller.Owner;
   }
@@ -547,7 +547,7 @@ class BrainwashingTrauma extends SplitPersonalityTrauma {
     const seat = this.strangerBackseat!;
     const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s brainwashed mind?`, null, 7.5, seat);
     if (this.destroyed) return;
-    if (candidates.length) setCkey(seat, pick(candidates).ckey);
+    if (candidates.length) setUserkey(seat, pick(candidates).userkey);
     else this.qdel();
   }
   /** No random switching */

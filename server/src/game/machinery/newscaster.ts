@@ -924,7 +924,7 @@ export class Newscaster extends Machinery implements UIHost {
         if (cominput && FM) {
           this.scanUser(user);
           FM.comments.push(new FeedComment(this.scannedUser, cominput, stationTime(world.time)));
-          log(LogCategory.Pda, `COMMENT: ${user.ckey ?? user.name}/(${user.name}) (as ${this.scannedUser}) commented on message ${FM.returnBody(-1)} -- ${cominput}`);
+          log(LogCategory.Pda, `COMMENT: ${user.userkey ?? user.name}/(${user.name}) (as ${this.scannedUser}) commented on message ${FM.returnBody(-1)} -- ${cominput}`);
         }
         return true;
       }

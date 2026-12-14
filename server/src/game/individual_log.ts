@@ -1,5 +1,5 @@
 // mob/log_message() (mob_helpers.dm): each mob's own log of what it did and had done to it, kept on the mob and on the
-// player's details (by ckey, across rounds), and individual_logging.dm's panel that shows them.
+// player's details (by userkey, across rounds), and individual_logging.dm's panel that shows them.
 import { escapeHtml as e, type Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
 import { setIndividualLogHook } from "../log";
@@ -44,7 +44,7 @@ const mobLogging = new WeakMap<Mob, Logging>();
 const playerLogging = new Map<string, Logging>();
 
 const timeStamp = () => new Date().toISOString().slice(11, 19);
-const keyName = (M: Mob) => (M.ckey ? `${M.ckey}/(${M.name})` : M.name);
+const keyName = (M: Mob) => (M.userkey ? `${M.userkey}/(${M.name})` : M.name);
 const locName = (A: Atom) => {
   const T = A.getTurf();
   return T ? `(${T.area.name} (${T.x},${T.y},${T.z}))` : "(INVALID LOCATION)";
@@ -62,8 +62,8 @@ export function logMessage(src: Atom | null | undefined, message: string, type: 
   own.push(entry);
   const C = src.client;
   if (C) {
-    let pl = playerLogging.get(C.ckey);
-    if (!pl) playerLogging.set(C.ckey, (pl = new Map()));
+    let pl = playerLogging.get(C.userkey);
+    if (!pl) playerLogging.set(C.userkey, (pl = new Map()));
     let list = pl.get(type);
     if (!list) pl.set(type, (list = []));
     list.push(entry);
@@ -106,7 +106,7 @@ export function individualLoggingPanel(M: Mob, source: string = LogSource.Client
   dat += "<hr style='background:#000000; border:0; height:1px'>";
   let logSource = mobLogging.get(M) ?? new Map();
   // if client doesn't exist just fall back to the mob log
-  if (source === LogSource.Client && M.client) logSource = playerLogging.get(M.client.ckey) ?? new Map();
+  if (source === LogSource.Client && M.client) logSource = playerLogging.get(M.client.userkey) ?? new Map();
   for (const [logType, entries] of logSource) {
     if (!(logType & ntype)) continue;
     for (const [entry, msg] of [...entries].reverse()) dat += `<font size=2px><b>${entry}</b><br>${msg}</font><br>`;

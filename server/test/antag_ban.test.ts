@@ -13,16 +13,16 @@ test("antag ban replacement", async () => {
   const { answerPoll } = await import("../src/game/ghost_poll");
   await bootGame();
   const floor = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
-  const stub = (ckey: string, mob: any, chat: string[]) => {
+  const stub = (userkey: string, mob: any, chat: string[]) => {
     const base: any = {
-      ckey, key: ckey, mob, roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, beSpecial: ["Traitor"] },
+      userkey, key: userkey, mob, roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, beSpecial: ["Traitor"] },
       isRoleBanned(role: string) { return this.roleBans.has(role); },
       setMob(m: any) { if (this.mob?.client === p) this.mob.client = null; this.mob = m; if (m) m.client = p; },
       toChat: (m: string) => chat.push(m),
     };
     const p: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => undefined), set: (o, k, v) => ((o[k] = v), true) });
     mob.client = p;
-    mob.ckey = ckey;
+    mob.userkey = userkey;
     world.players.add(p);
     return p;
   };
@@ -47,8 +47,8 @@ test("antag ban replacement", async () => {
   await poll;
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(volunteer.mob, body, "the volunteer has the body");
-  assert.equal(body.ckey, "volunteer");
-  assert.equal(body.mind.key, "volunteer", "the mind goes with it");
+  assert.equal(body.userkey, "volunteer");
+  assert.equal(body.mind.userkey, "volunteer", "the mind goes with it");
   assert.ok(bodyChat.includes("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!"));
   assert.notEqual(banned.mob, body, "the banned player was ghosted out");
 

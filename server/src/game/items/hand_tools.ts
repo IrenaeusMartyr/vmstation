@@ -65,7 +65,7 @@ export function eyestab(I: Item, M: Living, user: Mob): void {
   else if (M instanceof Carbon) takeBodypartDamage(M, 7);
   else M.adjustBruteLoss(7);
   addMoodEvent(M, "eye_stab", "eye_stab");
-  log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attacked ${M.ckey ?? "npc"}/${M.name} with ${I.name} (INTENT: ${String(user.intent).toUpperCase()})`);
+  log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} attacked ${M.userkey ?? "npc"}/${M.name} with ${I.name} (INTENT: ${String(user.intent).toUpperCase()})`);
 
   const eyes = M instanceof Carbon ? getOrgan(M, "eye_sight") : null;
   if (!eyes) return;

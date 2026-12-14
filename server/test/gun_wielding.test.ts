@@ -15,7 +15,7 @@ test("gun wielding", async () => {
   const shooter = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   const said: string[] = [];
   shooter.toChat = (m: string) => said.push(m);
-  shooter.ckey = "shooter";
+  shooter.userkey = "shooter";
 
   // The sniper rifle needs the other hand empty
   const sniper = world.spawn<any>("/obj/item/gun/ballistic/automatic/sniper_rifle", at(5, 5));

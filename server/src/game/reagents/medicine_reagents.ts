@@ -904,7 +904,7 @@ class StrangeReagentReagent extends MedicineReagent {
         M.updateHealth();
         if (M.revive()) {
           M.emote("gasp");
-          log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} was revived by strange reagent`);
+          log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} was revived by strange reagent`);
         }
       }, 100);
     }

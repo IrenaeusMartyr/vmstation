@@ -282,7 +282,7 @@ export class SupplyPod extends Closet {
     this.opened = true;
     const T = holder.getTurf();
     // A player controlled holder only opens when they choose to, or when it's destroyed
-    if (holder instanceof Mob && holder.ckey && !forced && !broken) return false;
+    if (holder instanceof Mob && holder.userkey && !forced && !broken) return false;
     if (this.openingSound) T?.playSound(this.openingSound, this.soundVolume, false);
     (holder as Atom & PodHolder).setOpened?.();
     if (this.style === PodStyle.Seethrough) this.updateIcon();

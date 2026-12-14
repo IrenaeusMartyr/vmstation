@@ -58,14 +58,14 @@ test("holidays", async () => {
   const b = world.spawn<any>("/mob/living/carbon/human", here);
   for (const m of [a, b]) {
     m.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
-    m.ckey = `v${m.id}`;
+    m.userkey = `v${m.id}`;
   }
-  h.ckey = "solo";
+  h.userkey = "solo";
   // Valentines are picked from the player list: living, conscious, with a client and a mind
   const { mindOf } = await import("../src/game/mind");
   for (const m of [a, b, h]) {
     mindOf(m);
-    (world.players as Set<any>).add(new Proxy({ mob: m, ckey: m.ckey, prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
+    (world.players as Set<any>).add(new Proxy({ mob: m, userkey: m.userkey, prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
   }
   SSevents.trigger("holiday_valentines");
   const dated = [a, b, h].filter((m: any) => m.mind?.hasAntagDatum(hol.ValentineDatum));

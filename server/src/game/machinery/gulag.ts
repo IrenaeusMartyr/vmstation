@@ -280,7 +280,7 @@ export class GulagConsole extends Computer implements UIHost {
       id.goal = this.defaultGoal;
       this.say(`${id.name}'s ID card goal defaulting to ${id.goal} points.`);
     }
-    log(LogCategory.Game, `${user.ckey} teleported ${prisoner.ckey ?? prisoner.realName} to the Labor Camp (${beacon.x},${beacon.y},${beacon.z}) for ${defaulted ? "default goal of " : ""}${id.goal} points.`);
+    log(LogCategory.Game, `${user.userkey} teleported ${prisoner.userkey ?? prisoner.realName} to the Labor Camp (${beacon.x},${beacon.y},${beacon.z}) for ${defaulted ? "default goal of " : ""}${id.goal} points.`);
     this.containedId = null;
     tp.handlePrisoner(id, this.record(prisoner));
     this.playSound("sound/weapons/emitter.ogg", 50, true);

@@ -7,7 +7,7 @@ import { subtypesOf, isSubtype, typeExists } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 import { prompts } from "../input";
-import { setCkey } from "../mind";
+import { setUserkey } from "../mind";
 import { pick, pickWeight } from "../util";
 import { becomeOvermind as overmindFor } from "../antag/blob";
 import { getDNA, hasDNA, updateappearance } from "../genetics/dna";
@@ -84,7 +84,7 @@ export function corgize(H: Human): Mob | null {
   shedBody(H);
   const newCorgi = world.spawn<Mob>("/mob/living/simple_animal/pet/dog/corgi", H.loc);
   newCorgi.intent = Intent.Harm;
-  setCkey(newCorgi, H.ckey);
+  setUserkey(newCorgi, H.userkey);
   newCorgi.toChat("<B>You are now a Corgi. Yap Yap!</B>");
   H.qdel();
   return newCorgi;
@@ -100,7 +100,7 @@ export function alienize(H: Human): Living | null {
   const path = alienCaste === "Hunter" ? "/mob/living/carbon/alien/humanoid/hunter" : alienCaste === "Sentinel" ? "/mob/living/carbon/alien/humanoid/sentinel" : "/mob/living/carbon/alien/humanoid/drone";
   const newXeno = world.spawn<Living>(path, H.loc);
   newXeno.intent = Intent.Harm;
-  setCkey(newXeno, H.ckey);
+  setUserkey(newXeno, H.userkey);
   newXeno.toChat("<B>You are now an alien.</B>");
   H.qdel();
   return newXeno;
@@ -126,7 +126,7 @@ export function slimeize(H: Human, reproduce = false): Living | null {
     newSlime = pick(babies);
   } else newSlime = world.spawn<Slime>("/mob/living/simple_animal/slime", H.loc);
   newSlime.intent = Intent.Harm;
-  setCkey(newSlime, H.ckey);
+  setUserkey(newSlime, H.userkey);
   newSlime.toChat("<B>You are now a slime. Skreee!</B>");
   H.qdel();
   return newSlime;
@@ -177,7 +177,7 @@ export async function animalize(M: Mob, usr: Mob): Promise<Mob | null> {
     shedBody(M);
   }
   const newMob = world.spawn<Mob>(mobpath!, M.loc);
-  setCkey(newMob, M.ckey);
+  setUserkey(newMob, M.userkey);
   newMob.intent = Intent.Harm;
   newMob.toChat(M instanceof Human ? "You suddenly feel more... animalistic." : "You feel more... animalistic");
   M.qdel();
@@ -217,7 +217,7 @@ export async function changeMobType(M: Mob, usr: Mob | null, newType: string | n
     getDNA(N).updateDnaIdentity();
   }
   if (M.mind && N instanceof Living) M.mind.transferTo(N, true);
-  else setCkey(N, M.ckey);
+  else setUserkey(N, M.userkey);
   if (deleteOldMob) M.addTimer(() => M.qdel(), 1);
   return N;
 }

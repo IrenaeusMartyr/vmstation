@@ -244,8 +244,8 @@ export class NukeOp extends AntagDatum {
   override adminAdd(newOwner: Mind, admin: Mob): void {
     newOwner.assignedRole = SpecialRole.Syndicate;
     newOwner.addAntagDatum(this);
-    messageAdmins(`${admin.ckey} has nuke op'ed ${newOwner.key}.`);
-    log(LogCategory.Admin, `${admin.ckey} has nuke op'ed ${newOwner.key}.`);
+    messageAdmins(`${admin.userkey} has nuke op'ed ${newOwner.userkey}.`);
+    log(LogCategory.Admin, `${admin.userkey} has nuke op'ed ${newOwner.userkey}.`);
   }
 
   override getAdminCommands(): Map<string, (admin: Mob) => void> {
@@ -376,8 +376,8 @@ export class ClownOperative extends NukeOp {
   override adminAdd(newOwner: Mind, admin: Mob): void {
     newOwner.assignedRole = OperativeRole.Clown;
     newOwner.addAntagDatum(this);
-    messageAdmins(`${admin.ckey} has clown op'ed ${newOwner.key}.`);
-    log(LogCategory.Admin, `${admin.ckey} has clown op'ed ${newOwner.key}.`);
+    messageAdmins(`${admin.userkey} has clown op'ed ${newOwner.userkey}.`);
+    log(LogCategory.Admin, `${admin.userkey} has clown op'ed ${newOwner.userkey}.`);
   }
 }
 
@@ -535,7 +535,7 @@ export class NuclearTeam extends AntagTeam implements DiscountTeam {
     let tcUses = 0;
     let purchases = "";
     for (const syndicate of this.members) {
-      const H = purchaseLogOf(syndicate.key);
+      const H = purchaseLogOf(syndicate.userkey);
       if (!H) continue;
       tcUses += H.totalSpent;
       purchases += H.generateRender(false);
@@ -561,7 +561,7 @@ function postEquipSyndicate(H: Human, visualsOnly: boolean, outfit: string): voi
   const uplinkType = String((vars.uplinkType as { $type?: string } | undefined)?.$type ?? vars.uplinkType ?? "/obj/item/uplink/nuclear");
   // /obj/item/uplink/nuclear understands 0 telecrystals
   if (uplinkType.startsWith("/obj/item/uplink/nuclear") || tc) {
-    const U = spawnUplinkDevice(uplinkType, H, H.mind?.key ?? H.ckey, tc);
+    const U = spawnUplinkDevice(uplinkType, H, H.mind?.userkey ?? H.userkey, tc);
     equipInOneOfSlots(H, U, [["backpack", SLOT_IN_BACKPACK]]);
   }
   for (const path of ["/obj/item/implant/weapons_auth", "/obj/item/implant/explosive"]) world.spawn<Implant>(path, H).implant(H, null, true);
@@ -1273,7 +1273,7 @@ export class OperativeTeleporter extends Item {
       M.mind.addAntagDatum(newOp, creatorOp.nukeTeam);
       M.mind.specialRole = OperativeRole.Nuclear;
     }
-    log(LogCategory.Game, `${user.ckey} called in ${M.ckey} as a nuclear operative reinforcement`);
+    log(LogCategory.Game, `${user.userkey} called in ${M.userkey} as a nuclear operative reinforcement`);
   }
 
   /** The operative datum this teleporter's reinforcement gets */
@@ -1298,7 +1298,7 @@ export class ClownOperativeTeleporter extends OperativeTeleporter {
       M.mind.addAntagDatum(newOp, creatorOp.nukeTeam);
       M.mind.specialRole = OperativeRole.Clown;
     }
-    log(LogCategory.Game, `${user.ckey} called in ${M.ckey} as a clown operative reinforcement`);
+    log(LogCategory.Game, `${user.userkey} called in ${M.userkey} as a clown operative reinforcement`);
   }
 
   protected override newOperative(): NukeOp {
@@ -1337,7 +1337,7 @@ export class CyborgTeleporter extends OperativeTeleporter {
       R.mind.addAntagDatum(newBorg, creatorOp.nukeTeam);
       R.mind.specialRole = "Syndicate Cyborg";
     }
-    log(LogCategory.Game, `${user.ckey} called in ${R.ckey} as a syndicate ${this.borgToSpawn} cyborg`);
+    log(LogCategory.Game, `${user.userkey} called in ${R.userkey} as a syndicate ${this.borgToSpawn} cyborg`);
   }
 }
 export class AssaultCyborgTeleporter extends CyborgTeleporter {

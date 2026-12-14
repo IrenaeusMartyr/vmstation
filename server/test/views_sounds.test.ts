@@ -19,8 +19,8 @@ test("views and sounds", async () => {
   const lvl = world.loadSpaceLevel("views test", "space", 30, 30, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
-  const player = (ckey: string) => {
-    const p = new Player(ckey, ckey, `id_${ckey}`, null, null) as any;
+  const player = (userkey: string) => {
+    const p = new Player(userkey, userkey, `id_${userkey}`, null, null) as any;
     p.send = () => {};
     p.inLobby = false;
     p.sounds = [] as any[];

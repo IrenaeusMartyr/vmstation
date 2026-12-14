@@ -42,7 +42,7 @@ import type { Item } from "../engine/item";
 import { R_ADMIN, R_DEBUG, R_FUN, R_POSSESS, R_SERVER, R_SOUND, R_VAREDIT } from "./rights";
 
 const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, name);
-const usrKey = (p: Player) => keyName(p.mob ?? p.ckey);
+const usrKey = (p: Player) => keyName(p.mob ?? p.userkey);
 
 // ---- admin_verbs.dm ----
 
@@ -452,7 +452,7 @@ async function playWebSound(p: Player) {
           const res = await prompts.alert(p, `Show the title of and link to this song to the players?\n${title}`, "", ["No", "Yes", "Cancel"]);
           if (res === "Yes") world.broadcast(`<span class='boldannounce'>An admin played: ${webpageUrl}</span>`);
           else if (res === "Cancel") return;
-          SSblackbox.recordFeedback(FeedbackType.NestedTally, "played_url", 1, [p.ckey, webSoundInput]);
+          SSblackbox.recordFeedback(FeedbackType.NestedTally, "played_url", 1, [p.userkey, webSoundInput]);
           log(LogCategory.Admin, `${usrKey(p)} played web sound: ${webSoundInput}`);
           messageAdmins(`${usrKey(p)} played web sound: ${webSoundInput}`);
         }
@@ -591,7 +591,7 @@ addVerb({ name: "cmd_mass_modify_object_variables", label: "Mass Edit Variables"
   if (A) void massModifyObjectVariables(p, A, typeof a.var === "string" ? a.var : null);
 } });
 addVerb({ name: "cmd_admin_mod_antag_rep", label: "Modify Antagonist Reputation", category: "hidden", rights: R_ADMIN, run: async (p, a) => {
-  let C = typeof a.ckey === "string" ? [...world.players].find((x) => x.ckey === a.ckey) : undefined;
+  let C = typeof a.userkey === "string" ? [...world.players].find((x) => x.userkey === a.userkey) : undefined;
   if (!C) {
     const keys = [...world.players].map((x) => x.key);
     const k = await prompts.choose(p, "C", keys);

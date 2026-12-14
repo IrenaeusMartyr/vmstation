@@ -483,7 +483,7 @@ export class ED209 extends Bot {
     C.paralyze(100);
     C.stuttering = 5;
     if (C instanceof Human) threat = assessThreat(C, this.judgementCriteria(), "", checkForWeapons);
-    log(LogCategory.Attack, `${this.name} stunned ${C.ckey ?? "npc"}/${C.name}`);
+    log(LogCategory.Attack, `${this.name} stunned ${C.userkey ?? "npc"}/${C.name}`);
     if (this.declareArrests) {
       const location = this.getTurf()?.area.name ?? "";
       this.botSpeak(`${this.arrestType ? "Detaining" : "Arresting"} level ${threat} scumbag <b>${e(C.name)}</b> in ${e(location)}.`, this.radioChannel);

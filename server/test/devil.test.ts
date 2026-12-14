@@ -20,10 +20,10 @@ test("devils", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const human = (dx: number, ckey: string) => {
+  const human = (dx: number, userkey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
-    h.ckey = ckey;
+    h.userkey = userkey;
     h.doAfter = async () => true;
     h.doMob = async () => true;
     return h;
@@ -105,10 +105,10 @@ test("devils", async () => {
   const scrubs = world.spawn<any>("/obj/item/clothing/under/color/white", at(1));
   other.equipToSlot(scrubs, "w_uniform", true);
   assert.equal(devilBody.checkWeakness(toolbox, other), 3, "pure white");
-  // A moth is weak to flyswatters
-  const moth = human(3, "moth");
-  moth.setSpecies("moth");
-  assert.equal(moth.checkWeakness(world.spawn<any>("/obj/item/melee/flyswatter", at(3)), other), 10, "ten times the damage");
+  // A flyperson is weak to flyswatters (moths, the other species weak to them, were removed)
+  const fly = human(3, "fly");
+  fly.setSpecies("fly");
+  assert.equal(fly.checkWeakness(world.spawn<any>("/obj/item/melee/flyswatter", at(3)), other), 30, "thirty times the damage");
 
   // Sin touch
   const sinner = human(1, "sinner");
@@ -137,7 +137,7 @@ test("devils", async () => {
     const [p] = volunteers("friend_ghost");
     shell.create(p);
     const friend = spell.friend;
-    assert.ok(friend && friend.ckey === "friend_ghost", "a friend");
+    assert.ok(friend && friend.userkey === "friend_ghost", "a friend");
     assert.equal(friend.realName, "Sammy's best friend");
     assert.equal(spell.chargeCounter, spell.chargeMax);
     // The summoner dies: the friend goes back to hell
@@ -194,7 +194,7 @@ test("devils", async () => {
     const { SSevents } = await import("../src/game/events/events");
     const ev = await runGhostRole("devil", volunteers("devil_ghost"));
     const D = ev.spawnedMobs[0];
-    assert.ok(D && dv.isDevil(D) && D.ckey === "devil_ghost", "a devil");
+    assert.ok(D && dv.isDevil(D) && D.userkey === "devil_ghost", "a devil");
     assert.equal(mindOf(D).specialRole, "Devil");
     assert.equal(D.job, "Assistant");
     assert.ok(D.slots.w_uniform, "dressed");

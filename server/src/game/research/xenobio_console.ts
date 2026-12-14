@@ -169,7 +169,7 @@ export class XenobioConsole extends CameraAdvanced {
     if (!t || !cameraSees(t)) return user.toChat(NOT_NEAR_CAMERA);
     for (const S of t.contents.filter((c): c is Slime => c instanceof Slime)) {
       if (this.slimes().length >= this.maxSlimes) break;
-      if (S.ckey) continue;
+      if (S.userkey) continue;
       this.storeSlime(S);
     }
   }
@@ -266,7 +266,7 @@ export class XenobioConsole extends CameraAdvanced {
     if (!cameraSees(S.getTurf())) return user.toChat(NOT_NEAR_CAMERA);
     if (!this.eyeobj?.allows(S.getTurf()?.area)) return;
     if (this.slimes().length >= this.maxSlimes) return user.toChat("<span class='warning'>Slime storage is full.</span>");
-    if (S.ckey) return user.toChat("<span class='warning'>The slime wiggled free!</span>");
+    if (S.userkey) return user.toChat("<span class='warning'>The slime wiggled free!</span>");
     this.storeSlime(S);
   }
 

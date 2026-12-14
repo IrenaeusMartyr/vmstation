@@ -30,7 +30,7 @@ test("contractor", async () => {
   const human = (name: string, at = floor) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at);
     h.client = stub();
-    h.ckey = `ckey${h.id}`;
+    h.userkey = `userkey${h.id}`;
     h.realName = name;
     h.name = name;
     h.doAfter = async () => true;

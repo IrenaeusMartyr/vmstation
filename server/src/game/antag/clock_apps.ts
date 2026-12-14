@@ -160,7 +160,7 @@ defineStatus({
     if (o.toxLoss > MANIA_DAMAGE_TO_CONVERT) {
       if (isEligibleServant(o)) {
         o.toChat(`<span class='sevtug${span}'>"${e(text2ratvar("You are mine and his, now."))}"</span>`);
-        if (addServant(o)) log(LogCategory.Attack, `${o.ckey}/${o.name}'s conversion was done with a Mania Motor`);
+        if (addServant(o)) log(LogCategory.Attack, `${o.userkey}/${o.name}'s conversion was done with a Mania Motor`);
       }
       o.unconscious(100);
       return;
@@ -302,12 +302,12 @@ export class HeraldsBeacon extends ClockworkStructure {
     return true;
   }
   vote(user: Mob) {
-    const key = user.ckey ?? String(user.id);
-    const voting = !this.voters.has(key);
-    if (voting) this.voters.add(key);
-    else this.voters.delete(key);
+    const userkey = user.userkey ?? String(user.id);
+    const voting = !this.voters.has(userkey);
+    if (voting) this.voters.add(userkey);
+    else this.voters.delete(userkey);
     const left = this.votesNeeded - this.voters.size;
-    log(LogCategory.Game, `${user.ckey} has ${voting ? "voted" : "undone their vote"} to activate the herald's beacon`);
+    log(LogCategory.Game, `${user.userkey} has ${voting ? "voted" : "undone their vote"} to activate the herald's beacon`);
     hierophantMessage(`<span class='brass'><b>${e((user as Mob & { realName?: string }).realName ?? user.name)}</b> has ${voting ? "voted" : "undone their vote"} to activate ${e(this.name)}! The beacon needs ${Math.max(0, left)} more votes to activate.</span>`);
     chime("sound/magic/clockwork/fellowship_armory.ogg");
     if (left <= 0) this.heraldTheJusticiar();
@@ -525,7 +525,7 @@ export class Eminence extends Mob {
   override say(message: string) {
     message = message.trim().slice(0, 1024);
     if (!message) return;
-    log(LogCategory.Say, `${this.ckey} (clockwork eminence): ${message}`);
+    log(LogCategory.Say, `${this.userkey} (clockwork eminence): ${message}`);
     if (clockState.ratvarAwakens) {
       this.visibleMessage(`<span class='brass'><b>You feel light slam into your mind and form words:</b> "${e(message.charAt(0).toUpperCase() + message.slice(1))}"</span>`);
       this.playSound("sound/machines/clockcult/ark_scream.ogg", 50, false);

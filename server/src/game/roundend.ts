@@ -93,7 +93,7 @@ function gatherRoundendFeedback(): Popcount {
     const mobData: MobRecord = {};
     if (m.mind) {
       if (m.stat !== Stat.Dead && !m.isType("/mob/living/brain") && !m.isType("/mob/camera")) survivors++;
-      Object.assign(mobData, { name: m.name, ckey: m.mind.key?.toLowerCase() ?? null });
+      Object.assign(mobData, { name: m.name, userkey: m.mind.userkey?.toLowerCase() ?? null });
       if (m instanceof Observer) {
         escaped = "ghosts";
       } else if (m instanceof Living) {
@@ -160,7 +160,7 @@ function gatherAntagData(): void {
       teamInfo = { type: team.type, name: team.name, id: teamIds.get(team) };
     }
     SSblackbox.recordFeedback(FeedbackType.Associative, "antagonists", 1, {
-      key: A.owner.key,
+      key: A.owner.userkey,
       name: A.owner.name,
       antagonist_type: A.type,
       antagonist_name: A.name,
@@ -216,7 +216,7 @@ function lawReport(): string {
   let borgSpacer = false;
   for (const aiPlayer of world.instancesOf(AI)) {
     if (aiPlayer.mind) {
-      parts.push(`<b>${e(aiPlayer.name)}</b> (Played by: <b>${e(aiPlayer.mind.key ?? "")}</b>)'s laws ${aiPlayer.stat !== Stat.Dead ? "at the end of the round" : "when it was <span class='redtext'>deactivated</span>"} were:`);
+      parts.push(`<b>${e(aiPlayer.name)}</b> (Played by: <b>${e(aiPlayer.mind.userkey ?? "")}</b>)'s laws ${aiPlayer.stat !== Stat.Dead ? "at the end of the round" : "when it was <span class='redtext'>deactivated</span>"} were:`);
       parts.push(...aiPlayer.laws.getLawList(true));
     }
     parts.push(`<b>Total law changes: ${aiPlayer.lawChangeCounter}</b>`);
@@ -226,7 +226,7 @@ function lawReport(): string {
       parts.push(`<br><b>${e(aiPlayer.realName)}</b>'s minions were:`);
       for (const robo of robots) {
         borgNum--;
-        if (robo.mind) parts.push(`<b>${e(robo.name)}</b> (Played by: <b>${e(robo.mind.key ?? "")}</b>)${robo.stat === Stat.Dead ? " <span class='redtext'>(Deactivated)</span>" : ""}${borgNum ? ", " : ""}`);
+        if (robo.mind) parts.push(`<b>${e(robo.name)}</b> (Played by: <b>${e(robo.mind.userkey ?? "")}</b>)${robo.stat === Stat.Dead ? " <span class='redtext'>(Deactivated)</span>" : ""}${borgNum ? ", " : ""}`);
       }
     }
     borgSpacer = true;
@@ -234,7 +234,7 @@ function lawReport(): string {
   for (const robo of world.instancesOf(Cyborg)) {
     if (robo.connectedAi || !robo.mind) continue;
     parts.push(
-      `${borgSpacer ? "<br>" : ""}<b>${e(robo.name)}</b> (Played by: <b>${e(robo.mind.key ?? "")}</b>) ${robo.stat !== Stat.Dead ? "<span class='greentext'>survived</span> as an AI-less borg!" : "was <span class='redtext'>unable to survive</span> the rigors of being a cyborg without an AI."} Its laws were:`,
+      `${borgSpacer ? "<br>" : ""}<b>${e(robo.name)}</b> (Played by: <b>${e(robo.mind.userkey ?? "")}</b>) ${robo.stat !== Stat.Dead ? "<span class='greentext'>survived</span> as an AI-less borg!" : "was <span class='redtext'>unable to survive</span> the rigors of being a cyborg without an AI."} Its laws were:`,
     );
     parts.push(...robo.laws.getLawList(true));
     borgSpacer = true;
@@ -312,7 +312,7 @@ function personalReport(p: Player): string {
 }
 
 function reportFile(p: Player): string {
-  return path.join(REPORT_DIR, `${p.ckey}.html`);
+  return path.join(REPORT_DIR, `${p.userkey}.html`);
 }
 
 /** show_roundend_report(): this round's report, saved for the client, or the one they saw last */
@@ -371,7 +371,7 @@ function declareCompletion(): void {
   const totalAntagonists = new Map<string, string[]>();
   for (const A of allAntags) {
     if (!A.owner) continue;
-    totalAntagonists.set(A.name, [...(totalAntagonists.get(A.name) ?? []), `${A.owner.key ?? "*no key*"}/(${A.owner.name ?? ""})`]);
+    totalAntagonists.set(A.name, [...(totalAntagonists.get(A.name) ?? []), `${A.owner.userkey ?? "*no key*"}/(${A.owner.name ?? ""})`]);
   }
   log(LogCategory.Game, "Antagonists at round end were...");
   for (const [antagName, L] of totalAntagonists) log(LogCategory.Game, `${antagName}s :${L.join(", ")}.`);

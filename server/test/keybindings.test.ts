@@ -25,7 +25,7 @@ test("keybindings", async () => {
   };
   const heard = (m: any, text: string) => chat.get(m)!.some((s) => s.includes(text));
   const client = (m: any) => {
-    const base: any = { ckey: "keys", mob: m, rank: null, keysHeld: new Map(), lastTurn: 0, adminhelpBlocked: false, sent: [] as string[], toChat: (s: string) => m.toChat(s) };
+    const base: any = { userkey: "keys", mob: m, rank: null, keysHeld: new Map(), lastTurn: 0, adminhelpBlocked: false, sent: [] as string[], toChat: (s: string) => m.toChat(s) };
     base.send = (type: string, d: any) => base.sent.push(`${type}:${JSON.stringify(d)}`);
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     m.client = p;

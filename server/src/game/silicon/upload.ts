@@ -90,7 +90,7 @@ export class AiModule extends Item {
     if (totLaws > settings.game.siliconMaxLawAmount && !this.bypassLawAmtCheck) {
       const who = lawDatum.owner ? escapeHtml(lawDatum.owner.name) : "the AI core";
       user.toChat(`<span class='caution'>Not enough memory allocated to ${who}'s law processor to handle this amount of laws.</span>`);
-      messageAdmins(`${user.ckey ?? user.name} tried to upload laws to ${lawDatum.owner ? lawDatum.owner.ckey ?? lawDatum.owner.name : "an AI core"} that would exceed the law cap.`);
+      messageAdmins(`${user.userkey ?? user.name} tried to upload laws to ${lawDatum.owner ? lawDatum.owner.userkey ?? lawDatum.owner.name : "an AI core"} that would exceed the law cap.`);
       overflow = true;
     }
     // Freeform boards hand back the law they added, for the logs
@@ -101,13 +101,13 @@ export class AiModule extends Item {
       lawDatum.owner.lawChangeCounter++;
     } else user.toChat("<span class='notice'>Upload complete.</span>");
     const ainame = lawDatum.owner ? lawDatum.owner.name : "empty AI core";
-    const aikey = lawDatum.owner ? lawDatum.owner.ckey ?? "null" : "null";
+    const aikey = lawDatum.owner ? lawDatum.owner.userkey ?? "null" : "null";
     const tail = law2log ? ` The law specified ${law2log}` : "";
     const T = user.getTurf();
     const where = T ? `${T.area.name} (${T.x}, ${T.y}, ${T.z})` : "nullspace";
-    logLawChange(`${user.name}(${user.ckey ?? "?"}) used ${this.name} on ${ainame}(${aikey}).${tail}`);
-    log(LogCategory.Game, `[law] ${user.ckey}/${user.name} used ${this.name} on ${aikey}/(${ainame}) from ${where}.${tail}`);
-    messageAdmins(`${user.ckey ?? user.name} used ${this.name} on ${lawDatum.owner ? lawDatum.owner.ckey ?? ainame : "an empty AI core"} from ${where}.${tail}`);
+    logLawChange(`${user.name}(${user.userkey ?? "?"}) used ${this.name} on ${ainame}(${aikey}).${tail}`);
+    log(LogCategory.Game, `[law] ${user.userkey}/${user.name} used ${this.name} on ${aikey}/(${ainame}) from ${where}.${tail}`);
+    messageAdmins(`${user.userkey ?? user.name} used ${this.name} on ${lawDatum.owner ? lawDatum.owner.userkey ?? ainame : "an empty AI core"} from ${where}.${tail}`);
     return true;
   }
 
@@ -450,7 +450,7 @@ registerType("/obj/item/aiModule/toyAI", ToyAiModule);
 
 /** active_ais(): living AIs whose control isn't disabled */
 export function activeAis(checkMind = false): AI[] {
-  return [...world.mobs].filter((A): A is AI => A instanceof AI && A.stat !== Stat.Dead && !A.controlDisabled && (!checkMind || !!A.ckey));
+  return [...world.mobs].filter((A): A is AI => A instanceof AI && A.stat !== Stat.Dead && !A.controlDisabled && (!checkMind || !!A.userkey));
 }
 /** active_free_borgs(): living cyborgs slaved to no AI, not shells and not emagged or scrambled */
 export function activeFreeBorgs(): Cyborg[] {

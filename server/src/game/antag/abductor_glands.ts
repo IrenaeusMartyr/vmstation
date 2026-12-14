@@ -85,7 +85,7 @@ export class Gland extends Heart {
     o.toChat("<span class='userdanger'>You suddenly feel an irresistible compulsion to follow an order...</span>");
     o.toChat(`<span class='mind_control'>${e(command)}</span>`);
     this.activeMindControl = true;
-    messageAdmins(`${e(user.ckey ?? user.name)} sent an abductor mind control message to ${e(o.ckey ?? o.name)}: ${e(command)}`);
+    messageAdmins(`${e(user.userkey ?? user.name)} sent an abductor mind control message to ${e(o.userkey ?? o.name)}: ${e(command)}`);
     o.updateHud();
     throwMindControl(o, command);
     this.addTimer(() => this.clearMindControl(), this.mindControlDuration);
@@ -406,7 +406,7 @@ class MindshockGland extends Gland {
       this.broadcastedMobs.push(M);
       M.toChat("<span class='userdanger'>You suddenly feel an irresistible compulsion to follow an order...</span>");
       M.toChat(`<span class='mind_control'>${e(command)}</span>`);
-      messageAdmins(`${e(user.ckey ?? user.name)} broadcasted an abductor mind control message from ${e(o.ckey ?? o.name)} to ${e(M.ckey ?? M.name)}: ${e(command)}`);
+      messageAdmins(`${e(user.userkey ?? user.name)} broadcasted an abductor mind control message from ${e(o.userkey ?? o.name)} to ${e(M.userkey ?? M.name)}: ${e(command)}`);
       throwMindControl(M, command);
     }
     if (this.broadcastedMobs.length) {
@@ -483,7 +483,7 @@ class QuantumGland extends Gland {
       E.toChat("<span class='userdanger'>You suddenly feel an irresistible compulsion to follow an order...</span>");
       E.toChat(`<span class='mind_control'>${e(command)}</span>`);
       throwMindControl(E, command);
-      messageAdmins(`${e(this.owner?.ckey ?? "?")} mirrored an abductor mind control message to ${e(E.ckey ?? E.name)}: ${e(command)}`);
+      messageAdmins(`${e(this.owner?.userkey ?? "?")} mirrored an abductor mind control message to ${e(E.userkey ?? E.name)}: ${e(command)}`);
       this.owner?.updateHud();
     }
     return true;

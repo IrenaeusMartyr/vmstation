@@ -7,7 +7,7 @@ import "../styles/goonchat-dark.css";
 import Phaser from "phaser";
 import { S2C, C2S, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
-import { net } from "./net";
+import { IN_PANEL, net } from "./net";
 import { MapScene, mapHooks } from "./map";
 import { chat } from "./chat";
 import { stat } from "./stat";
@@ -44,8 +44,11 @@ const chatPane = h("div", { class: "chat-pane" });
 const linkBar = h("div", { class: "link-bar" });
 const side = h("div", { class: "side" }, linkBar, statPane, h("div", { class: "splitter-h" }), chatPane);
 const windowsLayer = h("div", { class: "windows" });
-app.append(h("div", { class: "layout" }, mapPane, h("div", { class: "splitter-v" }), side), windowsLayer);
+// The web admin panel (/admin): the admin panel docked at the left, beside the map
+const panelDock = IN_PANEL ? h("div", { class: "panel-dock" }) : null;
+app.append(h("div", { class: "layout" }, ...(panelDock ? [panelDock] : []), mapPane, h("div", { class: "splitter-v" }), side), windowsLayer);
 windows.mount(windowsLayer);
+if (panelDock) windows.setDock(panelDock);
 stat.mount(statPane);
 chat.mount(chatPane);
 lobby.mount(mapPane);
@@ -149,6 +152,13 @@ const game = new Phaser.Game({
   input: { mouse: { preventDefaultWheel: false } },
   disableContextMenu: true,
 });
+// The panel's dock resizes from its edge, which the window's resize event doesn't see
+if (panelDock) {
+  new ResizeObserver(() => {
+    game.scale.getParentBounds();
+    game.scale.refresh();
+  }).observe(mapPane);
+}
 mapHooks.ready = (s) => {
   scene = s;
   scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));

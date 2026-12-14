@@ -32,7 +32,7 @@ test("client verbs", async () => {
     m.realName = m.name = name;
     p.mob = m;
     m.client = p;
-    m.ckey = name;
+    m.userkey = name;
     world.players.add(p);
     return p;
   };

@@ -454,7 +454,7 @@ export class AbductorExperiment extends AbductorMachine {
       this.say("Experimental dissection not detected!");
       return "<span class='bad'>No glands detected!</span>";
     }
-    if (H.ckey) {
+    if (H.userkey) {
       this.history.push(H);
       this.abducteeMinds.push(H);
       this.say("Processing specimen...");

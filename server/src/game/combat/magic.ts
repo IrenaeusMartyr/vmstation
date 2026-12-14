@@ -735,7 +735,7 @@ export function wabbajack(m: Living): Living | null {
   n.toChat(`<span class='warning'>Your form morphs into that of a ${kind}.</span>`);
   const polyMsg = getPolicy(PolicyKeyword.Polymorph);
   if (polyMsg) n.toChat(polyMsg);
-  log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} was wabbajacked into ${n.name} (${path})`);
+  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} was wabbajacked into ${n.name} (${path})`);
   m.qdel();
   return n;
 }
@@ -847,7 +847,7 @@ export class CopyMimic extends HostileAnimal {
   override life(seconds: number) {
     super.life(seconds);
     if (this.destroyed) return;
-    if (this.idledamage && !this.target && !this.ckey) this.adjustBruteLoss(1);
+    if (this.idledamage && !this.target && !this.userkey) this.adjustBruteLoss(1);
     // A fix for animated statues from the flesh to stone spell
     for (const M of [...this.contents]) if (M instanceof Living) this.death();
   }

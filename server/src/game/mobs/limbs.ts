@@ -33,7 +33,7 @@ export function dismember(h: Carbon, limb: string, cause: string, damType = "bru
   const BP = getBodypart(h, limb);
   if (!BP) return false;
   const ok = BP.dismember(damType);
-  if (ok) log(LogCategory.Attack, `${h.ckey ?? "npc"}/${h.realName} lost their ${limb} (${cause})`);
+  if (ok) log(LogCategory.Attack, `${h.userkey ?? "npc"}/${h.realName} lost their ${limb} (${cause})`);
   return ok;
 }
 

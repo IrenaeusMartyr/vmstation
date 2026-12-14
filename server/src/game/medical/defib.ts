@@ -454,7 +454,7 @@ export class Paddles extends TwoHanded {
     M.updateHealth();
     this.playSound("sound/machines/defib_zap.ogg", 50, true, -1);
     M.emote("gasp");
-    log(LogCategory.Attack, `${user.ckey ?? user.name} stunned ${M.ckey ?? M.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? user.name} stunned ${M.userkey ?? M.name} with ${this.name}`);
     if (this.reqDefib) {
       this.defib?.deductCharge(this.revivecost);
       this.cooldown = true;
@@ -496,7 +496,7 @@ export class Paddles extends TwoHanded {
           setHeartattack(H, true);
         }
         H.applyDamage(50, "burn", "chest");
-        log(LogCategory.Attack, `${user.ckey ?? user.name} overloaded the heart of ${H.ckey ?? H.name} with ${this.speaker}`);
+        log(LogCategory.Attack, `${user.userkey ?? user.name} overloaded the heart of ${H.userkey ?? H.name} with ${this.speaker}`);
         H.paralyze(100);
         H.jitter(100);
         if (this.reqDefib) {
@@ -583,7 +583,7 @@ export class Paddles extends TwoHanded {
             H.emote("gasp");
             H.jitter(100);
             world.events.emit("minorShock", H);
-            log(LogCategory.Attack, `${user.ckey ?? user.name} revived ${H.ckey ?? H.name} with ${this.speaker}`);
+            log(LogCategory.Attack, `${user.userkey ?? user.name} revived ${H.userkey ?? H.name} with ${this.speaker}`);
           }
           if (this.reqDefib) {
             this.defib?.deductCharge(this.revivecost);

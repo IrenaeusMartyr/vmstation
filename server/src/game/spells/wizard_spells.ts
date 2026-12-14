@@ -1718,10 +1718,10 @@ export class MindTransfer extends TargetedSpell {
     if (!inOview && !distanceoverride) return say(`<span class='warning'>${e(target.name)} is too far away!</span>`), false;
     if (target.isType("/mob/living/simple_animal/hostile/megafauna")) return say("<span class='warning'>This creature is too powerful to control!</span>"), false;
     if (target.stat === Stat.Dead) return say("<span class='warning'>You don't particularly want to be dead!</span>"), false;
-    if (!target.ckey) return say(`<span class='warning'>${e(target.name)} appears to be catatonic! Not even magic can affect their vacant mind.</span>`), false;
+    if (!target.userkey) return say(`<span class='warning'>${e(target.name)} appears to be catatonic! Not even magic can affect their vacant mind.</span>`), false;
     if (user.suiciding) return say("<span class='warning'>You're killing yourself! You can't concentrate enough to do this!</span>"), false;
     const resists = mindswapResistantRoles.some((type) => target.mind?.hasAntagDatum(type));
-    if (antiMagicCheck(target, true, false) || resists || target.ckey.startsWith("@")) return say("<span class='warning'>Their mind is resisting your spell!</span>"), false;
+    if (antiMagicCheck(target, true, false) || resists || target.userkey.startsWith("@")) return say("<span class='warning'>Their mind is resisting your spell!</span>"), false;
     const stand = target as Living & { summoner?: Living | null };
     if (target.isType("/mob/living/simple_animal/hostile/guardian") && stand.summoner) {
       if (stand.summoner === user) return say("<span class='warning'>Swapping minds with your own guardian would just put you back into your own head!</span>"), false;
@@ -1740,7 +1740,7 @@ export class MindTransfer extends TargetedSpell {
       S.grant(caster);
     }
     ghost?.qdel();
-    log(LogCategory.Attack, `${victim.ckey} (the caster) swapped minds with ${caster.ckey}`);
+    log(LogCategory.Attack, `${victim.userkey} (the caster) swapped minds with ${caster.userkey}`);
     caster.unconscious(this.unconsciousAmountCaster);
     victim.unconscious(this.unconsciousAmountVictim);
     caster.client?.sendSound({ file: "sound/magic/mandswap.ogg", volume: 100 });

@@ -121,7 +121,7 @@ export class SecureCrate extends Crate {
   boom(user: Mob | null): void {
     if (user) {
       user.toChat("<span class='danger'>The crate's anti-tamper system activates!</span>");
-      log(LogCategory.Attack, `${user.ckey} has detonated a ${this.name}`);
+      log(LogCategory.Attack, `${user.userkey} has detonated a ${this.name}`);
     }
     for (const AM of [...this.contents]) AM.qdel();
     explosion(this.getTurf(), 0, 1, 5, 5);

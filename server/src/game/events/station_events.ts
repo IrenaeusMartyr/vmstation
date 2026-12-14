@@ -289,8 +289,8 @@ class DiseaseOutbreak extends RoundEvent {
       forceContractDisease(H, D, false);
       if (advancedVirus && D instanceof AdvanceDisease) {
         const nameSymptoms = D.symptoms.map((S) => S.name);
-        messageAdmins(`An event has triggered a random advanced virus outbreak on ${H.ckey ?? H.name}! It has these symptoms: ${englishList(nameSymptoms)}`);
-        log(LogCategory.Game, `An event has triggered a random advanced virus outbreak on ${H.ckey}! It has these symptoms: ${englishList(nameSymptoms)}`);
+        messageAdmins(`An event has triggered a random advanced virus outbreak on ${H.userkey ?? H.name}! It has these symptoms: ${englishList(nameSymptoms)}`);
+        log(LogCategory.Game, `An event has triggered a random advanced virus outbreak on ${H.userkey}! It has these symptoms: ${englishList(nameSymptoms)}`);
       }
       break;
     }

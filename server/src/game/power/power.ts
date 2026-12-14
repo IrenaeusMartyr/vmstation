@@ -440,7 +440,7 @@ export function electrocuteMob(M: Mob | null, powerSource: Area | Cable | Powern
     shockDamage = cellDamage;
   }
   const drainedHp = M.electrocuteAct(shockDamage, source, siemensCoeff) || 0;
-  log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} was electrocuted by ${source.name}`);
+  log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} was electrocuted by ${source.name}`);
   const drainedEnergy = drainedHp * 20;
   if (sourceArea) sourceArea.usePower(drainedEnergy / CELLRATE, "equip");
   else if (usingNet && PN) {

@@ -167,6 +167,8 @@ export interface ChatMessage {
 
 /** Websocket close codes we use. Colyseus owns 4000-4099 (4000 = normal leave, which is also what you get when the server shuts down) */
 export enum CloseCode {
+  Kicked = 4001,
+  Banned = 4003,
   LoggedInElsewhere = 4100,
 }
 
@@ -315,7 +317,7 @@ export interface HelloPacket {
   tabTitle: string;
   /** world.name: the station's name, which is the tab's title */
   stationName?: string;
-  ckey: string;
+  userkey: string;
   displayName: string;
   rank: string | null;
   links: Record<string, string>;
@@ -333,6 +335,8 @@ export interface HelloPacket {
   lastChangelog?: string;
   /** set_macros(): the Hotkeys macro set ("default") when true, the old input-focused one ("old_default") when false */
   hotkeys: boolean;
+  /** Joined through the web admin panel (/admin) */
+  panel: boolean;
 }
 
 // ---- client -> server ----

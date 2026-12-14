@@ -21,6 +21,7 @@ Welcome to /vm/station!
 - **rscadd** a button row above the stat panel: Changelog, Rules, Wiki, Source, Report a Bug and Discord.
 - **rscadd** THE WIKI is at /wiki: the actual 2019 /tg/station wiki, rescued from the Internet Archive, with /vm/station boxes wherever our version differs and tables generated from the game.
 - **rscadd** banned? the sign-in page shows why, who, when, and the time left, counting down.
+- **tweak** your userkey (what logs, notes and the admin tools call you) comes from your Discord username, and bans and kicks follow your Discord account: a new username doesn't lift a ban.
 
 #### The station
 - **rscadd** atmospherics: real gas mixtures through pipes, pumps, filters, mixers, vents and scrubbers, fires, plasma floods and hull breaches. max those pumps at roundstart like the old days.
@@ -57,6 +58,8 @@ Welcome to /vm/station!
 
 #### Admins
 - **rscadd** the admin panel: players, tickets, logs, bans, notes, round controls, events and fun buttons in one window. right click anything for admin options.
+- **rscadd** THE WEB ADMIN PANEL at /admin: admin without joining the round. tickets with ping, past rounds' logs, the live map as an admin ghost with a jump to every level, and every admin tool, docked beside the map. adminwho shows you "(in panel)".
+- **rscadd** the Admin Verb Panel: every admin verb by category, searchable, with favourites, your own categories and a target picker.
 - **rscadd** the original admin tools: player panels, view variables, SDQL2, the permissions panel, the ban panel, secrets, smites, Edit Appearance, YouTube playback.
 - **rscadd** CLUWNE BANS: a cluwne-banned player can't leave their body, every word they say (OOC and LOOC too) comes out as a honk, they get a clown's name, and their airhorn hands can't use anything except airlocks.
 - **rscadd** the round log records every bank account change and every shuttle call, recall and move.

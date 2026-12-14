@@ -523,7 +523,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
       this.removeControl();
       return false;
     }
-    log(LogCategory.Attack, `${caller.ckey} fired with manual turret control at ${A.name}`);
+    log(LogCategory.Attack, `${caller.userkey} fired with manual turret control at ${A.name}`);
     this.target(A);
     return true;
   }

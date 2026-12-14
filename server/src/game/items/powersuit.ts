@@ -182,7 +182,7 @@ export class Powersuit extends Item {
     this.itemFlags |= NODROP;
     SSobj.processing.add(this);
     user.toChat("<span class='notice'>Suit sealed. All systems nominal.</span>");
-    log(LogCategory.Game, `${user.ckey} deployed a powersuit (${this.modules.map((m) => m.moduleId).join(",") || "no modules"})`);
+    log(LogCategory.Game, `${user.userkey} deployed a powersuit (${this.modules.map((m) => m.moduleId).join(",") || "no modules"})`);
   }
 
   retract(user: Human | null) {

@@ -197,7 +197,7 @@ export class CultStructure extends Structure {
     this.cooldownUntil = Date.now() + 240_000;
     for (const p of o.paths) world.spawn(p, t);
     user.toChat(`<span class='cult italic'>${this.offerMessage(o.name)}</span>`);
-    log(LogCategory.Game, `${user.ckey} took a ${o.name} from the ${this.name}`);
+    log(LogCategory.Game, `${user.userkey} took a ${o.name} from the ${this.name}`);
   }
 }
 

@@ -38,9 +38,9 @@ test("capture the flag and barricades", async () => {
   assert.ok(on && red.ctfEnabled && blue.ctfEnabled);
   SSticker.phase = "playing" as any;
   const ghost = world.spawn<any>("/mob/dead/observer", red.getTurf());
-  const player: any = new Proxy({ mob: ghost, ckey: "ctfer", prefs: { mutantColor: "#ffffff", features: {}, actionButtonsScreenLocs: {}, buttonsLocked: false }, isAdmin: () => false, setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ mob: ghost, userkey: "ctfer", prefs: { mutantColor: "#ffffff", features: {}, actionButtonsScreenLocs: {}, buttonsLocked: false }, isAdmin: () => false, setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.userkey = this.userkey; } } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   ghost.client = player;
-  ghost.ckey = "ctfer";
+  ghost.userkey = "ctfer";
   world.players.add(player);
   red.attackGhost(ghost);
   const fighter = player.mob;

@@ -624,7 +624,7 @@ export class DisposalBin extends Machinery implements UIHost {
     if (user === target) user.visibleMessage(`${e(user.name)} climbs into ${e(this.name)}.`, `<span class='notice'>You climb into ${e(this.name)}.</span>`);
     else {
       target.visibleMessage(`<span class='danger'>${e(user.name)} has placed ${e(target.name)} in ${e(this.name)}.</span>`, `<span class='userdanger'>${e(user.name)} has placed you in ${e(this.name)}.</span>`);
-      log(LogCategory.Attack, `${user.ckey} stuffed ${target.ckey ?? "npc"}/${target.name} into ${this.name}`);
+      log(LogCategory.Attack, `${user.userkey} stuffed ${target.userkey ?? "npc"}/${target.name} into ${this.name}`);
       target.lAssailant = user;
     }
     this.updateIcon();
@@ -1165,7 +1165,7 @@ export class PackageWrap extends Stack {
       addFingerprint(target, user);
     } else return void user.toChat("<span class='warning'>The object you are trying to wrap is unsuitable for the sorting machinery!</span>");
     user.visibleMessage(`<span class='notice'>${e(user.name)} wraps ${e(target.name)}.</span>`);
-    log(LogCategory.Attack, `${user.ckey} has used ${this.name} on ${target.name}`);
+    log(LogCategory.Attack, `${user.userkey} has used ${this.name} on ${target.name}`);
   }
 }
 /** can_be_package_wrapped(): not storage (boxes are fine), not parcels */

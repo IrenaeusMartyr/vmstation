@@ -20,7 +20,7 @@ test("antag events and cinematics", async () => {
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const mk = (job: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(3, 3, lvl.z));
-    h.ckey = `p_${job}`;
+    h.userkey = `p_${job}`;
     mindOf(h).assignedRole = job;
     h.toChat = () => {};
     return h;
@@ -43,7 +43,7 @@ test("antag events and cinematics", async () => {
 
   // Ghost role events: no volunteers is reported to the admins
   const adminChat: string[] = [];
-  const admin: any = new Proxy({ ckey: "admin", prefs: {}, mob: null, toChat: (m: string) => adminChat.push(m), isAdmin: () => true, checkRights: () => true }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
+  const admin: any = new Proxy({ userkey: "admin", prefs: {}, mob: null, toChat: (m: string) => adminChat.push(m), isAdmin: () => true, checkRights: () => true }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
   (world.players as Set<any>).add(admin);
   SSevents.trigger("operative");
   await new Promise((r) => setTimeout(r, 1000));
@@ -59,7 +59,7 @@ test("antag events and cinematics", async () => {
     const ev = await runGhostRole(id, volunteers(`${id}_ghost`));
     const M = ev.spawnedMobs[0];
     assert.ok(M?.isType(path), `${id} spawned`);
-    assert.equal(M.ckey, `${id}_ghost`, `${id}: the volunteer is in it`);
+    assert.equal(M.userkey, `${id}_ghost`, `${id}: the volunteer is in it`);
     assert.equal(mindOf(M).specialRole, role);
     assert.ok(mindOf(M).antagDatums.length, `${id}: an antagonist`);
   }

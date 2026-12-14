@@ -298,7 +298,7 @@ export class Traitor extends AntagDatum {
   override roundendReport(): string {
     const result = [printPlayer(this.owner)];
     let traitorwin = true;
-    const log = purchaseLogOf(this.owner?.key);
+    const log = purchaseLogOf(this.owner?.userkey);
     let objectivesText = "";
     this.objectives.forEach((objective, i) => {
       if (objective.checkCompletion()) objectivesText += `<br><B>Objective #${i + 1}</B>: ${e(objective.explanationText)} <span class='greentext'>Success!</span>`;
@@ -398,7 +398,7 @@ export function equipTraitor(mind: Mind, employer = "The Syndicate", silent = fa
     if (!silent) traitorMob.toChat(`Unfortunately, ${e(employer)} wasn't able to get you an Uplink.`);
     return null;
   }
-  const U: Uplink = addUplink(uplinkLoc, { owner: mind.key ?? traitorMob.ckey });
+  const U: Uplink = addUplink(uplinkLoc, { owner: mind.userkey ?? traitorMob.userkey });
   U.setupUnlockCode();
   if (!silent) {
     if (uplinkLoc === R) traitorMob.toChat(`${e(employer)} has cunningly disguised a Syndicate Uplink as your ${e(R.name)}. Simply dial the frequency ${U.describeCode(U.unlockCode)} to unlock its hidden features.`);

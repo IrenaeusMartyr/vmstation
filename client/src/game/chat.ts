@@ -48,7 +48,7 @@ function getCookie(name: Cookie): string {
 
 /** One saved connection: the client's details as the server last sent them */
 interface ClientData {
-  ckey: string;
+  userkey: string;
   ip: string;
   compid: string;
 }
@@ -649,11 +649,11 @@ class Chat {
       return;
     }
     if (action === "admin:reply" || action === "admin:ticket") {
-      const ckey = a.dataset.ckey;
+      const userkey = a.dataset.userkey;
       if (action === "admin:ticket") net.ui("admin", "refresh");
-      if (ckey) {
-        const text = await askText(`Reply to ${ckey}`);
-        if (text) net.ui("admin", "pm", { ckey, text });
+      if (userkey) {
+        const text = await askText(`Reply to ${userkey}`);
+        if (text) net.ui("admin", "pm", { userkey, text });
       } else net.verb("admin_panel");
     }
   }
@@ -669,12 +669,12 @@ class Chat {
   }
 
   /** handleClientData(): this connection's details saved, the saved ones sent for the server to look over */
-  private handleClientData(ckey: string, ip: string, compid: string) {
-    const currentData: ClientData = { ckey, ip, compid };
+  private handleClientData(userkey: string, ip: string, compid: string) {
+    const currentData: ClientData = { userkey, ip, compid };
     if (opts.clientData && opts.clientData.length) {
       topic("analyzeClientData", { cookie: JSON.stringify({ connData: opts.clientData }) });
       for (const saved of opts.clientData) {
-        if (currentData.ckey === saved.ckey && currentData.ip === saved.ip && currentData.compid === saved.compid) return;
+        if (currentData.userkey === saved.userkey && currentData.ip === saved.ip && currentData.compid === saved.compid) return;
       }
       if (opts.clientData.length >= opts.clientDataLimit) opts.clientData.shift();
     } else topic("analyzeClientData", { cookie: "none" });
@@ -717,8 +717,8 @@ class Chat {
             el.textContent = "The round restarted and you successfully reconnected!";
           }
         }
-        if (!dataJ.clientData.ckey && !dataJ.clientData.ip && !dataJ.clientData.compid) return;
-        this.handleClientData(dataJ.clientData.ckey, dataJ.clientData.ip, dataJ.clientData.compid);
+        if (!dataJ.clientData.userkey && !dataJ.clientData.ip && !dataJ.clientData.compid) return;
+        this.handleClientData(dataJ.clientData.userkey, dataJ.clientData.ip, dataJ.clientData.compid);
         this.sendVolumeUpdate();
       } else if (dataJ.adminMusic) {
         if (typeof dataJ.adminMusic === "string") this.playAdminMusic(dataJ);

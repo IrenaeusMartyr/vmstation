@@ -321,7 +321,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
       this.beaker = I as CryoCell["beaker"];
       user.visibleMessage(`${e(user.name)} places ${e(I.name)} in ${e(this.name)}.`, `<span class='notice'>You place ${e(I.name)} in ${e(this.name)}.</span>`);
       const list = this.beaker!.reagents.list.map((r) => `${r.type} (${r.volume})`).join(", ");
-      log(LogCategory.Game, `${user.ckey} added an ${I.name} to cryo containing ${list}`);
+      log(LogCategory.Game, `${user.userkey} added an ${I.name} to cryo containing ${list}`);
       return true;
     }
     if (I.isTool("screwdriver") && (this.on || this.occupant || this.stateOpen)) {

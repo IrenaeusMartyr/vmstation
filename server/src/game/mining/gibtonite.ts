@@ -70,9 +70,9 @@ export class GibtoniteDeposit extends Mineral {
     this.updateIcon();
     this.visibleMessage("<span class='danger'>There was gibtonite inside! It's going to explode!</span>");
     const notifyAdmins = notMining(this);
-    if (!triggeredByExplosion) logBomber(`${user?.ckey ?? "?"} has trigged a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
+    if (!triggeredByExplosion) logBomber(`${user?.userkey ?? "?"} has trigged a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
     else logBomber(`An explosion has triggered a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
-    if (notifyAdmins) messageAdmins(`${triggeredByExplosion ? "An explosion" : user?.ckey ?? "?"} has triggered a gibtonite deposit reaction at ${this.x},${this.y},${this.z}.`);
+    if (notifyAdmins) messageAdmins(`${triggeredByExplosion ? "An explosion" : user?.userkey ?? "?"} has triggered a gibtonite deposit reaction at ${this.x},${this.y},${this.z}.`);
     void this.countdown(notifyAdmins);
   }
 
@@ -169,7 +169,7 @@ export class GibtoniteOre extends Item {
     if (!this.wires && item.isType("/obj/item/assembly/igniter")) {
       user.visibleMessage(`${e(user.name)} attaches ${e(item.name)} to ${e(this.name)}.`, `<span class='notice'>You attach ${e(item.name)} to ${e(this.name)}.</span>`);
       this.wires = new GibtoniteWires(this);
-      this.attacher = user.ckey ?? user.name;
+      this.attacher = user.userkey ?? user.name;
       item.qdel();
       this.updateIcon();
       return true;
@@ -226,7 +226,7 @@ export class GibtoniteOre extends Item {
       logBomber(msg);
     } else {
       user?.visibleMessage(`<span class='warning'>${e(user.name)} strikes ${e(this.name)}, causing a chain reaction!</span>`, `<span class='danger'>You strike ${e(this.name)}, causing a chain reaction.</span>`);
-      logBomber(`${user?.ckey ?? "?"} has primed a ${this.name} for detonation at (${t?.x},${t?.y},${t?.z})`);
+      logBomber(`${user?.userkey ?? "?"} has primed a ${this.name} for detonation at (${t?.x},${t?.y},${t?.z})`);
     }
     // a global timer, so the blast lands wherever the ore has been carried
     this.detTimer = this.addTimer(() => this.detonate(notify), this.detTime, TimerFlag.Stoppable);

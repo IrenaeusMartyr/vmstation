@@ -27,7 +27,7 @@ export class ReplicaPodSeed extends Seed {
   volume = 5;
   /** the donor's mind */
   mind: unknown = null;
-  ckey: string | null = null;
+  userkey: string | null = null;
   realName: string | null = null;
   bloodGender: Human["gender"] | null = null;
   bloodType: string | null = null;
@@ -49,7 +49,7 @@ export class ReplicaPodSeed extends Seed {
       const d = (B.data ?? {}) as BloodData;
       if (d.mind && d.cloneable) {
         this.mind = d.mind;
-        this.ckey = d.ckey ?? null;
+        this.userkey = d.userkey ?? null;
         this.realName = d.realName ?? null;
         this.bloodGender = (d.gender ?? null) as Human["gender"] | null;
         this.bloodType = d.bloodType ?? null;
@@ -58,12 +58,12 @@ export class ReplicaPodSeed extends Seed {
         this.quirks = d.quirks ?? null;
         this.containsSample = true;
         this.visibleMessage(`<span class='notice'>The ${e(this.name)} is injected with a fresh blood sample.</span>`);
-        log(LogCategory.Game, `${d.ckey}'s cloning record was added to ${this.name} at ${this.x},${this.y},${this.z}`);
+        log(LogCategory.Game, `${d.userkey}'s cloning record was added to ${this.name} at ${this.x},${this.y},${this.z}`);
       } else this.visibleMessage(`<span class='warning'>The ${e(this.name)} rejects the sample!</span>`);
     }
     if (!this.reagents.has("/datum/reagent/blood")) {
       this.mind = null;
-      this.ckey = this.realName = this.bloodType = null;
+      this.userkey = this.realName = this.bloodType = null;
       this.bloodGender = null;
       this.features = null;
       this.factions = null;
@@ -79,9 +79,9 @@ export class ReplicaPodSeed extends Seed {
     const parent = this.loc as Atom & { updateTray(u: Mob | null): void };
     let makePodman = false;
     let player = null as (typeof world.players extends Set<infer P> ? P : never) | null;
-    if (settings.game.revivalPodPlants && this.ckey) {
+    if (settings.game.revivalPodPlants && this.userkey) {
       for (const p of world.players) {
-        if (p.ckey !== this.ckey || !p.mob) continue;
+        if (p.userkey !== this.userkey || !p.mob) continue;
         const M = p.mob;
         if (M instanceof Observer) makePodman = M.canReenter;
         else if (M.stat === Stat.Dead && !(M as Human & { suiciding?: boolean }).suiciding) makePodman = !(M as Human & { hellbound?: boolean }).hellbound;
@@ -107,7 +107,7 @@ export class ReplicaPodSeed extends Seed {
       Object.assign(podman as object, { features: { ...(podman as Human & { features?: object }).features, ...features } });
       for (const q of this.quirks ?? []) addQuirk(podman, q, false);
       podman.updateIcon();
-      log(LogCategory.Game, `${this.ckey} cloned as a podman via ${this.name} at ${t.x},${t.y},${t.z}`);
+      log(LogCategory.Game, `${this.userkey} cloned as a podman via ${this.name} at ${t.x},${t.y},${t.z}`);
     } else {
       let n = 1;
       if (prob(this.getYield() * 20)) n++;

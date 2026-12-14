@@ -520,7 +520,7 @@ export class Sleeper extends Machinery implements UIHost {
   injectChem(chem: string, user: Mob | null): boolean {
     if (!this.availableChems.includes(chem) || !this.chemAllowed(chem) || !(this.occupant instanceof Carbon)) return false;
     this.occupant.reagents.add(this.chemButtons.get(chem) ?? chem, 10);
-    if (user) log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} injected ${chem} into ${this.occupant.ckey ?? "npc"}/${this.occupant.name} via ${this.name}`);
+    if (user) log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} injected ${chem} into ${this.occupant.userkey ?? "npc"}/${this.occupant.name} via ${this.name}`);
     return true;
   }
 

@@ -20,5 +20,5 @@ world.events.on("crafted", (user: Mob, R: CraftingRecipe, _result: Atom) => {
   if (!mind || !MASTER_CHEF_RECIPES.has(R.type) || mind.traits.has(Trait.MasterChef)) return;
   mind.traits.add(Trait.MasterChef);
   user.toChat(`<span class='nicegreen'>You have mastered cooking! After ${R.name.toLowerCase()}, there is nothing you can't deep fry.</span>`);
-  log(LogCategory.Game, `${user.ckey ?? "npc"}/${user.realName ?? user.name} became a master chef by cooking ${R.name}`);
+  log(LogCategory.Game, `${user.userkey ?? "npc"}/${user.realName ?? user.name} became a master chef by cooking ${R.name}`);
 });

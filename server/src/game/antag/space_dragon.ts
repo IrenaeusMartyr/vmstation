@@ -84,8 +84,8 @@ class SpaceDragonEvent extends GhostRole {
     mind.specialRole = "Space Dragon";
     mind.addAntagDatum(new SpaceDragonAntag(S));
     S.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
-    messageAdmins(`${e(selected.ckey)} has been made into a Space Dragon by an event.`);
-    log(LogCategory.Game, `${selected.ckey} was spawned as a Space Dragon by an event.`);
+    messageAdmins(`${e(selected.userkey)} has been made into a Space Dragon by an event.`);
+    log(LogCategory.Game, `${selected.userkey} was spawned as a Space Dragon by an event.`);
     this.spawnedMobs.push(S);
     return SpawnStatus.Successful;
   }

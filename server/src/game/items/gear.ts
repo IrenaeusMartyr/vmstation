@@ -48,7 +48,7 @@ export class MedicalStack extends Stack {
       if (!(await user.doMob(target, this.selfDelay, { extraChecks: () => target.canInject(user, true) }))) return;
     }
     if (this.heal(target, user)) {
-      log(LogCategory.Attack, `${user.ckey}/${user.name} healed ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} healed ${target.userkey ?? "npc"}/${target.name} with ${this.name}`);
       this.use(1);
     }
   }

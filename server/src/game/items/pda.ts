@@ -674,7 +674,7 @@ export class Pda extends Item implements UIHost {
       if (!p.mob?.isType("/mob/dead/observer") || p.prefs.ghostPda === false) continue;
       p.toChat(`${followLink(user)} ${ghostMessage}`, ChatType.Pda);
     }
-    log(LogCategory.Pda, `${user.ckey}/(${user.name}) (PDA: ${initial(this.type, "name")} to ${targetText}) "${message}"`);
+    log(LogCategory.Pda, `${user.userkey}/(${user.name}) (PDA: ${initial(this.type, "name")} to ${targetText}) "${message}"`);
     logTalk(user, message, LogType.Pda, `PDA: ${initial(this.type, "name")} to ${targetText}`);
     user.toChat(`<span class='info'>Message sent to ${e(targetText)}: "${message}"</span>`);
     this.picture = null;

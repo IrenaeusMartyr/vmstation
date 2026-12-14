@@ -9,7 +9,7 @@ import { Carbon } from "../mobs/human";
 import { MagicBolt } from "./magic";
 import { TrappedOwner } from "../medical/traumas_special";
 import { gainTrauma, traumasOf } from "../medical/traumas";
-import { setCkey } from "../mind";
+import { setUserkey } from "../mind";
 import { allSpellsOf } from "../spells/spell";
 import { pollGhostCandidates } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
@@ -43,7 +43,7 @@ world.events.on("mobDeath", (m: Mob) => {
   const hunter = bounties.get(m);
   if (!hunter) return;
   bounties.delete(m);
-  if (hunter.destroyed || hunter.stat === Stat.Dead || !hunter.ckey) return;
+  if (hunter.destroyed || hunter.stat === Stat.Dead || !hunter.userkey) return;
   m.toChat("<span class='boldnotice'>You hear something behind you talking...</span> <span class='notice'>Bounty claimed.</span>");
   m.playSound("sound/weapons/shotgunshot.ogg", 75);
   hunter.toChat("<span class='greentext'>You feel a surge of mana flow into you!</span>");
@@ -98,16 +98,16 @@ async function possessionTest(M: Carbon) {
   if (candidates.length) {
     const C = pick(candidates);
     M.toChat("You have been noticed by a ghost, and it has possessed you!");
-    const oldkey = M.ckey;
+    const oldUserkey = M.userkey;
     M.ghostize(false);
-    setCkey(M, C.ckey);
+    setUserkey(M, C.userkey);
     // The trauma can be gone already (no one was playing the body): the figment's key goes nowhere
     const friend = trauma?.friend;
     if (!trauma || !friend) return;
-    setCkey(friend, oldkey);
+    setUserkey(friend, oldUserkey);
     friend.show();
     trauma.friendInitialized = true;
-    log(LogCategory.Attack, `${C.ckey} possessed ${oldkey ?? "npc"}/${M.realName} with a bolt of possession`);
+    log(LogCategory.Attack, `${C.userkey} possessed ${oldUserkey ?? "npc"}/${M.realName} with a bolt of possession`);
   } else {
     M.toChat("<span class='notice'>Your mind has managed to go unnoticed in the spirit world.</span>");
     trauma?.qdel();

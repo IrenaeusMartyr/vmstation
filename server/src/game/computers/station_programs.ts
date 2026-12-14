@@ -25,7 +25,7 @@ import { jobSlotClock, playerCount } from "../machinery/idconsole";
 import { stationName } from "../station_name";
 import { settings } from "../../config";
 import { prompts } from "../input";
-import { ckey, rand, pick, rejectBadText, sanitize, strippedInput, stripHtmlSimple, stationTimeTimestamp } from "../util";
+import { userkey, rand, pick, rejectBadText, sanitize, strippedInput, stripHtmlSimple, stationTimeTimestamp } from "../util";
 import { isMiningLevel, isStationLevel } from "../levels";
 import { log, LogCategory } from "../../log";
 import { ntnet, NtnetFunction, NTNETSPEED_LOWSIGNAL, NTNETSPEED_HIGHSIGNAL, NTNETSPEED_ETHERNET, MIN_NTNET_LOGS, MAX_NTNET_LOGS } from "./ntnet";
@@ -688,7 +688,7 @@ export class ChatClient extends Program {
         const message = rejectBadText(await prompts.text(user, "", "Enter message or leave blank to cancel: ", 512));
         if (!message || !this.channel) return true;
         this.channel.addMessage(message, this.username);
-        log(LogCategory.Pda, `CHAT: ${user.ckey ?? user.name}/(${user.name}) as ${this.username} to channel ${this.channel.title}: "${message}"`);
+        log(LogCategory.Pda, `CHAT: ${user.userkey ?? user.name}/(${user.name}) as ${this.username} to channel ${this.channel.title}: "${message}"`);
         return true;
       }
       case "PRG_joinchannel": {
@@ -1172,7 +1172,7 @@ export class CardMod extends Program {
             let access: number[] = [];
             if (this.isCentcom) access = centcomAccess(t1) ?? [];
             else {
-              const jobdatum = jobList().find((J) => ckey(J.title) === ckey(t1));
+              const jobdatum = jobList().find((J) => userkey(J.title) === userkey(t1));
               if (!jobdatum) {
                 user.toChat(`<span class='warning'>No log exists for this job: ${t1}</span>`);
                 return undefined;

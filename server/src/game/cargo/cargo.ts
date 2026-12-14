@@ -195,8 +195,8 @@ export class SupplyShuttle extends Shuttle {
       } else SO.generate(takeTurf());
 
       SSblackbox.recordFeedback(FeedbackType.NestedTally, "cargo_imports", 1, [String(SO.pack.cost), SO.pack.name]);
-      investigateLog(this, `Order #${SO.id} (${SO.pack.name}, placed by ${keyName(SO.ordererCkey)}), paid by ${holder} has shipped.`, InvestigateSubject.Cargo);
-      if (SO.pack.dangerous) messageAdmins(`A ${SO.pack.name} ordered by ${keyName(SO.ordererCkey)}, paid by ${holder} has shipped.`);
+      investigateLog(this, `Order #${SO.id} (${SO.pack.name}, placed by ${keyName(SO.ordererUserkey)}), paid by ${holder} has shipped.`, InvestigateSubject.Cargo);
+      if (SO.pack.dangerous) messageAdmins(`A ${SO.pack.name} ordered by ${keyName(SO.ordererUserkey)}, paid by ${holder} has shipped.`);
       purchases++;
     }
 
@@ -380,7 +380,7 @@ export class CargoConsole extends Computer implements UIHost {
     if ((pack.hidden && !this.emagged) || (pack.contraband && !this.contraband) || pack.DropPodOnly) return false;
     let name: string | null = "*None Provided*";
     let rank = "*None Provided*";
-    const ckey = user.ckey;
+    const userkey = user.userkey;
     if (user instanceof Human) {
       name = user.getAuthentificationName();
       rank = user.getAssignment("No id", "No job", true);
@@ -406,7 +406,7 @@ export class CargoConsole extends Computer implements UIHost {
       reason = strippedInput(await prompts.text(user, name ?? "", "Reason:", 1024, ""));
       if (reason === null || !this.uiCanUse(user)) return false;
     }
-    const SO = new SupplyOrder(pack, name, rank, ckey, reason, account);
+    const SO = new SupplyOrder(pack, name, rank, userkey, reason, account);
     SO.generateRequisition(this.getTurf());
     if (this.requestonly && !selfPaid) cargo.requestlist.push(SO);
     else {

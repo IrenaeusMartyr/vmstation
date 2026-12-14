@@ -393,7 +393,7 @@ function giveSummoned(kind: "guns" | "magic", h: Human) {
   if (h.mind && (isWizard(h) || h.mind.hasAntagDatum(Survivalist)?.kind === kind)) return;
   if (prob(survivorChance[kind]) && !h.mind?.antagDatums.length) {
     mindOf(h).addAntagDatum(new Survivalist(kind));
-    log(LogCategory.Attack, `${h.ckey} was made into a survivalist, and trusts no one!`);
+    log(LogCategory.Attack, `${h.userkey} was made into a survivalist, and trusts no one!`);
   }
   let path = kind === "guns" ? pick(SUMMONED_GUNS) : pick(SUMMONED_MAGIC);
   let lucky = false;
@@ -414,9 +414,9 @@ function giveSummoned(kind: "guns" | "magic", h: Human) {
 export function rightAndWrong(kind: "guns" | "magic", user: Mob | null, survivorProbability = 10) {
   if (user) {
     user.toChat(`<span class='warning'>You summoned ${kind}!</span>`);
-    messageAdmins(`${escapeHtml(user.ckey ?? user.name)} summoned ${kind}!`);
+    messageAdmins(`${escapeHtml(user.userkey ?? user.name)} summoned ${kind}!`);
   }
-  log(LogCategory.Game, `${user?.ckey ?? "?"} summoned ${kind}`);
+  log(LogCategory.Game, `${user?.userkey ?? "?"} summoned ${kind}`);
   survivorChance[kind] = survivorProbability;
   for (const p of world.players) {
     const h = p.mob;
@@ -437,8 +437,8 @@ export function curseOfMadness(user: Mob | null, message: string) {
   if (user) {
     // Someone holding a spellbook, or an admin
     user.toChat(`<span class='warning'>You sent a curse of madness with the message "${escapeHtml(message)}"!</span>`);
-    messageAdmins(`${escapeHtml(user.ckey ?? user.name)} sent a curse of madness with the message "${escapeHtml(message)}"!`);
-    log(LogCategory.Game, `${user.ckey} sent a curse of madness with the message "${message}"!`);
+    messageAdmins(`${escapeHtml(user.userkey ?? user.name)} sent a curse of madness with the message "${escapeHtml(message)}"!`);
+    log(LogCategory.Game, `${user.userkey} sent a curse of madness with the message "${message}"!`);
   }
   // So latejoiners are afflicted too
   curseOfMadnessTriggered = message;

@@ -319,7 +319,7 @@ export class ExpressConsole extends Computer implements UIHost {
       name = user.realName;
       rank = "Silicon";
     }
-    const SO = new SupplyOrder(pack, name, rank, user.ckey, "");
+    const SO = new SupplyOrder(pack, name, rank, user.userkey, "");
     const hasAccount = "CAR" in departmentBudgets;
     const pointsToCheck = hasAccount ? departmentBudgets.CAR : 0;
     if (!this.emagged) {

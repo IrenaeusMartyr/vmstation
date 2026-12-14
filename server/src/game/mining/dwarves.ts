@@ -339,7 +339,7 @@ export class MigrantSpawner extends MobSpawn {
     m.realName = m.name = m.species.randomName(m.gender);
     m.toChat(`<b>Objective #1</b>: ${e(DWARF_OBJECTIVE)}`);
     dwarfList.add(m);
-    log(LogCategory.Game, `${player.ckey} migrated through ${this.name} as ${m.realName}`);
+    log(LogCategory.Game, `${player.userkey} migrated through ${this.name} as ${m.realName}`);
   }
 
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {

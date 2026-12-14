@@ -29,10 +29,10 @@ test("species melee", async () => {
   const human = (name: string, at = floor) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at);
     h.client = stub();
-    h.ckey = `melee${h.id}`;
+    h.userkey = `melee${h.id}`;
     h.realName = name;
     h.name = name;
-    mindOf(h).key = h.ckey;
+    mindOf(h).userkey = h.userkey;
     chat.set(h, []);
     const toChat = h.toChat.bind(h);
     h.toChat = (msg: string, ...rest: unknown[]) => {

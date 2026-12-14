@@ -4,7 +4,7 @@
 import { escapeHtml as e } from "../engine/atom";
 import { world } from "../engine/world";
 import type { Player } from "../net/player";
-import { playersByCkey } from "../net/room";
+import { playersByUserkey } from "../net/room";
 import { db, MessageType, NoteSeverity, sqlTime, type MessageRow } from "../database/db";
 import { settings } from "../config";
 import { log, LogCategory } from "../log";
@@ -25,18 +25,18 @@ const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
 const UI = "messages";
 const MAX_TEXT = 2048;
 
-/** ckey(): lowercase, letters and digits only */
-const ckeyOf = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** userkey(): lowercase, letters and digits only */
+const userkeyOf = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, "");
 const link = (label: string, action: string, params: Record<string, unknown> = {}, extra = "") =>
   `<a href='#' data-act='${action}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</a>`;
 
 /** key_name(usr) for the admin at the keyboard */
-const userKeyName = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const userKeyName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 
-/** A ckey's display name, or the ckey itself (IFNULL(byond_key, ckey)) */
-async function keyOf(ckey: string | null): Promise<string> {
-  if (!ckey) return "";
-  return (await db.playerKey(ckey)) ?? ckey;
+/** A userkey's display name, or the userkey itself (IFNULL(byond_key, userkey)) */
+async function keyOf(userkey: string | null): Promise<string> {
+  if (!userkey) return "";
+  return (await db.playerKey(userkey)) ?? userkey;
 }
 
 /** STR_TO_DATE(:expire_time,'%Y-%c-%d %T') > NOW(): a valid expiry later than now, as SQLtime(), or null */
@@ -51,7 +51,7 @@ export function parseExpiry(text: string): string | null {
 
 interface CreateOptions {
   targetKey?: string | null;
-  adminCkey?: string;
+  adminUserkey?: string;
   text?: string;
   timestamp?: string;
   server?: string;
@@ -67,23 +67,23 @@ interface CreateOptions {
 export async function createMessage(p: Player | null, type: MessageType, o: CreateOptions = {}) {
   const user = p?.mob ?? null;
   let targetKey = o.targetKey ?? null;
-  let targetCkey = targetKey ? ckeyOf(targetKey) : "";
+  let targetUserkey = targetKey ? userkeyOf(targetKey) : "";
   if (!targetKey && PER_PLAYER.has(type)) {
     if (!user) return;
-    const newKey = await prompts.text(user, "Enter a key or ckey", `Who would you like to create a ${type} for?`, 32);
+    const newKey = await prompts.text(user, "Enter a key or userkey", `Who would you like to create a ${type} for?`, 32);
     if (!newKey) return;
-    const newCkey = ckeyOf(newKey);
-    if (!(await db.playerSeen(newCkey))) {
-      const answer = await prompts.alert(user, `${newKey}/(${newCkey}) has not been seen before, are you sure you want to create a ${type} for them?`, "Unknown ckey", ["Yes", "No", "Cancel"]);
+    const newUserkey = userkeyOf(newKey);
+    if (!(await db.playerSeen(newUserkey))) {
+      const answer = await prompts.alert(user, `${newKey}/(${newUserkey}) has not been seen before, are you sure you want to create a ${type} for them?`, "Unknown userkey", ["Yes", "No", "Cancel"]);
       if (answer !== "Yes") return;
     }
-    targetCkey = newCkey;
+    targetUserkey = newUserkey;
     targetKey = newKey;
   }
-  const adminCkey = o.adminCkey ?? p?.ckey;
-  if (!adminCkey) return;
-  if (!targetCkey) targetCkey = adminCkey;
-  if (!targetKey) targetKey = targetCkey;
+  const adminUserkey = o.adminUserkey ?? p?.userkey;
+  if (!adminUserkey) return;
+  if (!targetUserkey) targetUserkey = adminUserkey;
+  if (!targetKey) targetKey = targetUserkey;
   let text = o.text;
   if (!text) {
     if (!user) return;
@@ -119,58 +119,58 @@ export async function createMessage(p: Player | null, type: MessageType, o: Crea
     if (!choice) return;
     severity = choice.toLowerCase() as NoteSeverity;
   }
-  await db.createMessage({ type, targetckey: targetCkey, adminckey: adminCkey, text, timestamp, server, roundId: SSticker.roundId, secret, expireTimestamp: expiry, severity });
+  await db.createMessage({ type, targetuserkey: targetUserkey, adminuserkey: adminUserkey, text, timestamp, server, roundId: SSticker.roundId, secret, expireTimestamp: expiry, severity });
   if (o.logged === false) return;
   const forWhom = PER_PLAYER.has(type) ? ` for ${targetKey}` : "";
-  const who = p ? userKeyName(p) : adminCkey;
+  const who = p ? userKeyName(p) : adminUserkey;
   log(LogCategory.AdminPrivate, `${who} has created a ${type}${forWhom}: ${text}`);
   messageAdmins(`${who} has created a ${type}${forWhom}:\n${text}`);
-  adminTicketLog(targetCkey, `${who} has created a ${type}${forWhom}`);
-  adminTicketLog(targetCkey, text);
+  adminTicketLog(targetUserkey, `${who} has created a ${type}${forWhom}`);
+  adminTicketLog(targetUserkey, text);
   if (!p) return;
   if (o.browse) await browseMessages(p, { type });
-  else await browseMessages(p, { targetCkey, agegate: true });
+  else await browseMessages(p, { targetUserkey, agegate: true });
 }
 
 /** Where to go once a message changed: the type's list, or its player's page */
-async function rebrowse(p: Player, browse: boolean, type: MessageType, targetCkey: string) {
+async function rebrowse(p: Player, browse: boolean, type: MessageType, targetUserkey: string) {
   if (browse) await browseMessages(p, { type });
-  else await browseMessages(p, { targetCkey, agegate: true });
+  else await browseMessages(p, { targetUserkey, agegate: true });
 }
 
 /** delete_message() */
 export async function deleteMessage(p: Player, id: number, browse = false) {
   const m = await db.message(id);
-  await db.updateMessage(id, { deletedCkey: p.ckey });
+  await db.updateMessage(id, { deletedUserkey: p.userkey });
   const type = m?.type;
-  const targetKey = await keyOf(m?.targetckey ?? null);
+  const targetKey = await keyOf(m?.targetuserkey ?? null);
   const what = `${type}${type && PER_PLAYER.has(type) ? " for" : " made by"} ${targetKey}`;
   log(LogCategory.AdminPrivate, `${userKeyName(p)} has deleted a ${what}: ${m?.text ?? ""}`);
   messageAdmins(`${userKeyName(p)} has deleted a ${what}:\n${m?.text ?? ""}`);
-  if (m) await rebrowse(p, browse, m.type, m.targetckey);
+  if (m) await rebrowse(p, browse, m.type, m.targetuserkey);
 }
 
 /** edit_message() */
 export async function editMessage(p: Player, id: number, browse = false) {
   const m = await db.message(id);
   if (!m || !p.mob) return;
-  const targetKey = await keyOf(m.targetckey);
-  const adminKey = (await db.playerKey(m.adminckey)) ?? m.targetckey;
+  const targetKey = await keyOf(m.targetuserkey);
+  const adminKey = (await db.playerKey(m.adminuserkey)) ?? m.targetuserkey;
   const newText = await prompts.text(p.mob, `New ${m.type}`, `Input new ${m.type}`, MAX_TEXT);
   if (!newText) return;
-  await db.updateMessage(id, { text: newText, lasteditor: p.ckey, editText: `Edited by ${p.key} on ${sqlTime(new Date())} from<br>${e(m.text)}<br>to<br>${e(newText)}<hr>` });
+  await db.updateMessage(id, { text: newText, lasteditor: p.userkey, editText: `Edited by ${p.key} on ${sqlTime(new Date())} from<br>${e(m.text)}<br>to<br>${e(newText)}<hr>` });
   const forWhom = PER_PLAYER.has(m.type) ? ` for ${targetKey}` : "";
   log(LogCategory.AdminPrivate, `${userKeyName(p)} has edited a ${m.type} ${forWhom} made by ${adminKey} from ${m.text} to ${newText}`);
   messageAdmins(`${userKeyName(p)} has edited a ${m.type} ${forWhom} made by ${adminKey} from\n${m.text}\nto\n${newText}`);
-  await rebrowse(p, browse, m.type, m.targetckey);
+  await rebrowse(p, browse, m.type, m.targetuserkey);
 }
 
 /** edit_message_expiry(): -1 removes the expiry */
 export async function editMessageExpiry(p: Player, id: number, browse = false) {
   const m = await db.message(id);
   if (!m || !p.mob) return;
-  const targetKey = await keyOf(m.targetckey);
-  const adminKey = await keyOf(m.adminckey);
+  const targetKey = await keyOf(m.targetuserkey);
+  const adminKey = await keyOf(m.adminuserkey);
   const oldExpiry = m.expireTimestamp;
   const expireTime = await prompts.text(p.mob, "Set expiry time", `Set expiry time for ${m.type} as format YYYY-MM-DD HH:MM:SS. All times in server time. HH:MM:SS is optional and 24-hour. Must be later than current time for obvious reasons. Enter -1 to remove expiry time.`, 32);
   if (!expireTime) return;
@@ -184,46 +184,46 @@ export async function editMessageExpiry(p: Player, id: number, browse = false) {
     }
     newExpiry = parsed;
   }
-  await db.updateMessage(id, { expireTimestamp: expireTime === "-1" ? null : newExpiry, lasteditor: p.ckey, editText: `Expiration time edited by ${p.key} on ${sqlTime(new Date())} from ${oldExpiry} to ${newExpiry}<hr>` });
+  await db.updateMessage(id, { expireTimestamp: expireTime === "-1" ? null : newExpiry, lasteditor: p.userkey, editText: `Expiration time edited by ${p.key} on ${sqlTime(new Date())} from ${oldExpiry} to ${newExpiry}<hr>` });
   const forWhom = PER_PLAYER.has(m.type) ? ` for ${targetKey}` : "";
   log(LogCategory.AdminPrivate, `${userKeyName(p)} has edited the expiration time of a ${m.type} ${forWhom} made by ${adminKey} from ${oldExpiry} to ${newExpiry}`);
   messageAdmins(`${userKeyName(p)} has edited the expiration time of a ${m.type} ${forWhom} made by ${adminKey} from ${oldExpiry} to ${newExpiry}`);
-  await rebrowse(p, browse, m.type, m.targetckey);
+  await rebrowse(p, browse, m.type, m.targetuserkey);
 }
 
 /** edit_message_severity() */
 export async function editMessageSeverity(p: Player, id: number) {
   const m = await db.message(id);
   if (!m || !p.mob) return;
-  const targetKey = await keyOf(m.targetckey);
-  const adminKey = await keyOf(m.adminckey);
+  const targetKey = await keyOf(m.targetuserkey);
+  const adminKey = await keyOf(m.adminuserkey);
   const oldSeverity = m.severity ?? "NA";
   const choice = await prompts.choose(p.mob, "Set the severity of the note.", [NoteSeverity.High, NoteSeverity.Medium, NoteSeverity.Minor, NoteSeverity.None]);
   if (!choice) return;
   const newSeverity = choice as NoteSeverity;
-  await db.updateMessage(id, { severity: newSeverity, lasteditor: p.ckey, editText: `Note severity edited by ${p.key} on ${sqlTime(new Date())} from ${oldSeverity} to ${newSeverity}<hr>` });
+  await db.updateMessage(id, { severity: newSeverity, lasteditor: p.userkey, editText: `Note severity edited by ${p.key} on ${sqlTime(new Date())} from ${oldSeverity} to ${newSeverity}<hr>` });
   log(LogCategory.AdminPrivate, `${userKeyName(p)} has edited the severity of a ${m.type} for ${targetKey} made by ${adminKey} from ${oldSeverity} to ${newSeverity}`);
   messageAdmins(`${userKeyName(p)} has edited the severity time of a ${m.type} for ${targetKey} made by ${adminKey} from ${oldSeverity} to ${newSeverity}`);
-  await browseMessages(p, { targetCkey: m.targetckey, agegate: true });
+  await browseMessages(p, { targetUserkey: m.targetuserkey, agegate: true });
 }
 
 /** toggle_message_secrecy() */
 export async function toggleMessageSecrecy(p: Player, id: number) {
   const m = await db.message(id);
   if (!m) return;
-  const targetKey = await keyOf(m.targetckey);
-  const adminKey = (await db.playerKey(m.adminckey)) ?? m.targetckey;
+  const targetKey = await keyOf(m.targetuserkey);
+  const adminKey = (await db.playerKey(m.adminuserkey)) ?? m.targetuserkey;
   const now = m.secret ? "not secret" : "secret";
-  await db.updateMessage(id, { toggleSecret: true, lasteditor: p.ckey, editText: `Made ${now} by ${p.key} on ${sqlTime(new Date())}<hr>` });
+  await db.updateMessage(id, { toggleSecret: true, lasteditor: p.userkey, editText: `Made ${now} by ${p.key} on ${sqlTime(new Date())}<hr>` });
   log(LogCategory.AdminPrivate, `${userKeyName(p)} has toggled ${targetKey}'s ${m.type} made by ${adminKey} to ${now}`);
   messageAdmins(`${userKeyName(p)} has toggled ${targetKey}'s ${m.type} made by ${adminKey} to ${now}`);
-  await browseMessages(p, { targetCkey: m.targetckey, agegate: true });
+  await browseMessages(p, { targetUserkey: m.targetuserkey, agegate: true });
 }
 
 export interface BrowseOptions {
   type?: MessageType;
-  targetCkey?: string;
-  /** A letter, 1 for everyone or 2 for ckeys not starting with a letter */
+  targetUserkey?: string;
+  /** A letter, 1 for everyone or 2 for userkeys not starting with a letter */
   index?: string | number;
   /** The player's own view: no links, no secret notes */
   linkless?: boolean;
@@ -236,8 +236,8 @@ export interface BrowseOptions {
 /** One row of a type listing (memos, the watchlist) */
 async function typeRow(type: MessageType, m: MessageRow) {
   let out = "<b>";
-  if (type === MessageType.Watchlist) out += `${e(await keyOf(m.targetckey))} | `;
-  out += `${m.timestamp} | ${e(m.server ?? "")} | ${e(await keyOf(m.adminckey))}`;
+  if (type === MessageType.Watchlist) out += `${e(await keyOf(m.targetuserkey))} | `;
+  out += `${m.timestamp} | ${e(m.server ?? "")} | ${e(await keyOf(m.adminuserkey))}`;
   if (m.expireTimestamp) out += ` | Expires ${m.expireTimestamp}`;
   out += "</b>";
   out += ` ${link("Change Expiry Time", "editmessageexpiryempty", { id: m.id })}`;
@@ -254,7 +254,7 @@ export async function browseMessages(p: Player, o: BrowseOptions = {}) {
     output += link("All", "nonalpha", { index: 1 }) + link("#", "nonalpha", { index: 2 });
     for (const letter of ALPHABET) output += link(letter, "showmessages", { index: letter });
     output += link("Memos", "showmemo") + link("Watchlist", "showwatch");
-    output += `<br>${link("Search", "searchmessages", {}, " data-prompt='Search for a ckey'")}${o.index !== undefined ? ` ${e(String(o.index))}` : ""}<br>`;
+    output += `<br>${link("Search", "searchmessages", {}, " data-prompt='Search for a userkey'")}${o.index !== undefined ? ` ${e(String(o.index))}` : ""}<br>`;
   }
   if (o.type === MessageType.Memo || o.type === MessageType.Watchlist) {
     if (o.type === MessageType.Memo) output += `<h2><center>Admin memos</h2>${link("Add memo", "addmemo")}</center>`;
@@ -264,24 +264,24 @@ export async function browseMessages(p: Player, o: BrowseOptions = {}) {
     }
     output += RULER;
     for (const m of await db.messagesOfType(o.type)) {
-      if (o.type === MessageType.Watchlist && o.filter && !playersByCkey.has(m.targetckey)) continue;
+      if (o.type === MessageType.Watchlist && o.filter && !playersByUserkey.has(m.targetuserkey)) continue;
       output += await typeRow(o.type, m);
     }
   }
-  if (o.targetCkey) output += await playerPage(o.targetCkey, !!o.linkless, !!o.agegate);
+  if (o.targetUserkey) output += await playerPage(o.targetUserkey, !!o.linkless, !!o.agegate);
   if (o.index !== undefined && o.index !== "") {
     output += `<center>${link("Add message", "addmessageempty")}${link("Add watchlist entry", "addwatchempty")}${link("Add note", "addnoteempty")}</center>${RULER}`;
     const index = String(o.index).toLowerCase();
     const search = index === "1" ? /^./ : index === "2" ? /^[^a-z]/ : new RegExp(`^${index.replace(/[^a-z0-9]/g, "")}`);
-    for (const ckey of await db.messageTargets(search)) output += `${link(e(await keyOf(ckey)), "showmessageckey", { ckey })}<br>`;
-  } else if (!o.type && !o.targetCkey) {
+    for (const userkey of await db.messageTargets(search)) output += `${link(e(await keyOf(userkey)), "showmessageuserkey", { userkey })}<br>`;
+  } else if (!o.type && !o.targetUserkey) {
     output += `<center>${link("Add message", "addmessageempty")}${link("Add watchlist entry", "addwatchempty")}${link("Add note", "addnoteempty")}</center>${RULER}`;
   }
   p.openWindow({ id: `${UI}:panel`, kind: "browse", title: "Manage player notes", width: 1000, height: 500, data: { html: output } });
 }
 
 /** The messages, watchlist entries and notes about one player */
-async function playerPage(targetCkey: string, linkless: boolean, agegate: boolean) {
+async function playerPage(targetUserkey: string, linkless: boolean, agegate: boolean) {
   const messageData: string[] = [];
   const watchData: string[] = [];
   const noteData: string[] = [];
@@ -289,10 +289,10 @@ async function playerPage(targetCkey: string, linkless: boolean, agegate: boolea
   let targetKey: string | null = null;
   const nfd = settings.game.noteFreshDays;
   const nsd = settings.game.noteStaleDays;
-  for (const m of await db.messagesFor(targetCkey)) {
+  for (const m of await db.messagesFor(targetUserkey)) {
     if (m.type === MessageType.Memo) continue;
     if (linkless && m.secret) continue;
-    targetKey = await keyOf(m.targetckey);
+    targetKey = await keyOf(m.targetuserkey);
     const age = (Date.now() - new Date(m.timestamp.replace(" ", "T")).getTime()) / 86_400_000;
     let alphaText = "";
     if (agegate && m.type === MessageType.Note && nsd > nfd) {
@@ -311,7 +311,7 @@ async function playerPage(targetCkey: string, linkless: boolean, agegate: boolea
     }
     let data = `<div style='margin:0px;${alphaText}'><p class='severity'>`;
     if (m.severity) data += `<img src='/assets/notes/${m.severity}_button.png' height='24' width='24'></img> `;
-    data += `<b>${m.timestamp} | ${e(m.server ?? "")} | ${e(await keyOf(m.adminckey))}${m.secret ? " | <i>- Secret</i>" : ""}`;
+    data += `<b>${m.timestamp} | ${e(m.server ?? "")} | ${e(await keyOf(m.adminuserkey))}${m.secret ? " | <i>- Secret</i>" : ""}`;
     if (m.expireTimestamp) data += ` | Expires ${m.expireTimestamp}`;
     data += "</b></p><center>";
     if (!linkless) {
@@ -334,39 +334,39 @@ async function playerPage(targetCkey: string, linkless: boolean, agegate: boolea
     else if (m.type === MessageType.Watchlist) watchData.push(data);
     else if (m.type === MessageType.Note) noteData.push(data);
   }
-  targetKey ??= (await db.playerKey(targetCkey)) ?? "";
+  targetKey ??= (await db.playerKey(targetUserkey)) ?? "";
   let out = `<h2><center>${e(targetKey)}</center></h2><center>`;
   if (!linkless) {
     out += link("Add note", "addnote", { key: targetKey });
     out += ` ${link("Add message", "addmessage", { key: targetKey })}`;
     out += ` ${link("Add to watchlist", "addwatch", { key: targetKey })}`;
-    out += ` ${link("Refresh page", "showmessageckey", { ckey: targetCkey })}</center>`;
-  } else out += ` ${link("Refresh page", "showmessageckeylinkless", { ckey: targetCkey })}</center>`;
+    out += ` ${link("Refresh page", "showmessageuserkey", { userkey: targetUserkey })}</center>`;
+  } else out += ` ${link("Refresh page", "showmessageuserkeylinkless", { userkey: targetUserkey })}</center>`;
   out += RULER;
   out += "<h2>Messages</h2>" + messageData.join("");
   out += "<h2>Watchlist</h2>" + watchData.join("");
   out += "<h2>Notes</h2>" + noteData.join("");
   if (!linkless) {
     if (agegate) {
-      if (skipped) out += `<center>${link(`Show ${skipped} hidden messages`, "showmessageckey", { ckey: targetCkey, showall: 1 }, " style='position: relative; top: -3em;'")}</center>`;
-      else out += `<center>${link("Show All", "showmessageckey", { ckey: targetCkey, showall: 1 })}</center>`;
-    } else out += `<center>${link("Hide Old", "showmessageckey", { ckey: targetCkey })}</center>`;
+      if (skipped) out += `<center>${link(`Show ${skipped} hidden messages`, "showmessageuserkey", { userkey: targetUserkey, showall: 1 }, " style='position: relative; top: -3em;'")}</center>`;
+      else out += `<center>${link("Show All", "showmessageuserkey", { userkey: targetUserkey, showall: 1 })}</center>`;
+    } else out += `<center>${link("Hide Old", "showmessageuserkey", { userkey: targetUserkey })}</center>`;
   }
   return out;
 }
 
 /** get_message_output(): what a connecting player or admin is shown. Messages are marked sent once shown */
-export async function getMessageOutput(type: MessageType, targetCkey: string): Promise<string> {
+export async function getMessageOutput(type: MessageType, targetUserkey: string): Promise<string> {
   let output = "";
   const perPlayer = type === MessageType.Message || type === MessageType.Watchlist;
-  for (const m of await db.messagesOfType(type, perPlayer ? targetCkey : undefined)) {
-    const adminKey = await keyOf(m.adminckey);
+  for (const m of await db.messagesOfType(type, perPlayer ? targetUserkey : undefined)) {
+    const adminKey = await keyOf(m.adminuserkey);
     if (type === MessageType.Message) {
       output += `<font color='red' size='3'><b>Admin message left by <span class='prefix'>${e(adminKey)}</span> on ${m.timestamp}</b></font>`;
       output += `<br><font color='red'>${e(m.text)}</font><br>`;
       await db.updateMessage(m.id, { type: MessageType.MessageSent });
     } else if (type === MessageType.Watchlist) {
-      messageAdmins(`Notice: ${keyName(targetCkey)} has been on the watchlist since ${m.timestamp} and has just connected - Reason: ${m.text}`);
+      messageAdmins(`Notice: ${keyName(targetUserkey)} has been on the watchlist since ${m.timestamp} and has just connected - Reason: ${m.text}`);
     } else if (type === MessageType.Memo) {
       output += `<span class='memo'>Memo by <span class='prefix'>${e(adminKey)}</span> on ${m.timestamp}`;
       if (m.lasteditor) output += `<br><span class='memoedit'>Last edit by ${e(await keyOf(m.lasteditor))}</span>`;
@@ -379,11 +379,11 @@ export async function getMessageOutput(type: MessageType, targetCkey: string): P
 /** client/New(): memos for admins, the watchlist notice, then any messages left for the player */
 async function onConnect(p: Player) {
   if (p.isAdmin()) {
-    const memos = await getMessageOutput(MessageType.Memo, p.ckey);
+    const memos = await getMessageOutput(MessageType.Memo, p.userkey);
     if (memos) p.toChat(memos);
   }
-  await getMessageOutput(MessageType.Watchlist, p.ckey);
-  const messages = await getMessageOutput(MessageType.Message, p.ckey);
+  await getMessageOutput(MessageType.Watchlist, p.userkey);
+  const messages = await getMessageOutput(MessageType.Message, p.userkey);
   if (messages) p.toChat(messages);
 }
 world.events.on("playerConnected", (p: Player) => void onConnect(p));
@@ -392,10 +392,10 @@ world.events.on("playerConnected", (p: Player) => void onConnect(p));
 registerUI(UI, async (p, action, params) => {
   const id = Number(params.id);
   const key = typeof params.key === "string" ? params.key : undefined;
-  const ckey = typeof params.ckey === "string" ? ckeyOf(params.ckey) : "";
+  const userkey = typeof params.userkey === "string" ? userkeyOf(params.userkey) : "";
   // The player's own view needs no rights
-  if (action === "showmessageckeylinkless") {
-    if (ckey === p.ckey || p.checkRights(R_ADMIN)) await browseMessages(p, { targetCkey: ckey, linkless: true });
+  if (action === "showmessageuserkeylinkless") {
+    if (userkey === p.userkey || p.checkRights(R_ADMIN)) await browseMessages(p, { targetUserkey: userkey, linkless: true });
     return;
   }
   if (!p.checkRights(R_ADMIN)) return;
@@ -445,8 +445,8 @@ registerUI(UI, async (p, action, params) => {
       return browseMessages(p, { type: MessageType.Watchlist });
     case "showwatchfilter":
       return browseMessages(p, { type: MessageType.Watchlist, filter: true });
-    case "showmessageckey":
-      return browseMessages(p, { targetCkey: ckey, agegate: !params.showall });
+    case "showmessageuserkey":
+      return browseMessages(p, { targetUserkey: userkey, agegate: !params.showall });
     case "messageedits": {
       const edits = await db.messageEdits(id);
       if (edits !== null) p.openWindow({ id: `${UI}:edits`, kind: "browse", title: "Note edits", width: 500, height: 400, data: { html: edits } });
@@ -465,6 +465,6 @@ addVerb({
       p.toChat("<span class='notice'>Sorry, that function is not enabled on this server.</span>");
       return;
     }
-    return browseMessages(p, { targetCkey: p.ckey, linkless: true });
+    return browseMessages(p, { targetUserkey: p.userkey, linkless: true });
   },
 });

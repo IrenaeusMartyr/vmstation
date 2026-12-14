@@ -201,7 +201,7 @@ export class AICore extends Structure implements AiTransferTarget {
             if (!M.destroyed) user.toChat(`<span class='warning'>This ${e(M.name)} does not seem to fit!</span>`);
             return true;
           }
-          if (!B.ckey) return user.toChat(`<span class='warning'>This ${e(M.name)} is mindless!</span>`), true;
+          if (!B.userkey) return user.toChat(`<span class='warning'>This ${e(M.name)} is mindless!</span>`), true;
           if (!user.transferItemTo(M, this)) return true;
           this.brain = M;
           user.toChat(`<span class='notice'>You add ${e(M.name)} to the frame.</span>`);
@@ -417,13 +417,13 @@ export class Intellicard extends Item implements UIHost {
     if (this.AI) {
       // The AI is on the card, so the user wants to upload it
       const ai: AI = this.AI;
-      log(LogCategory.Attack, `${user.ckey} uploaded ${ai.ckey}/${ai.name} with ${this.name} to ${target.name}`);
+      log(LogCategory.Attack, `${user.userkey} uploaded ${ai.userkey}/${ai.name} with ${this.name} to ${target.name}`);
       await transferAi(target, AI_TRANS_FROM_CARD, user, ai, this);
     } else {
       // No AI on the card, so the user wants to download one
       await transferAi(target, AI_TRANS_TO_CARD, user, null, this);
       const carded = this.AI as AI | null;
-      if (carded) log(LogCategory.Attack, `${user.ckey} carded ${carded.ckey}/${carded.name} with ${this.name}`);
+      if (carded) log(LogCategory.Attack, `${user.userkey} carded ${carded.userkey}/${carded.name} with ${this.name}`);
     }
     // Whatever happened, the card's icon and name follow its state
     this.updateIcon();

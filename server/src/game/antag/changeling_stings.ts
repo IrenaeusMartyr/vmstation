@@ -20,7 +20,7 @@ const e = escapeHtml;
 
 /** log_combat() for a sting */
 function logSting(user: Mob, target: Mob, what: string, addition = ""): void {
-  log(LogCategory.Attack, `${user.ckey}/${user.name} stung ${target.ckey ?? "npc"}/${target.name} with ${what}${addition}`);
+  log(LogCategory.Attack, `${user.userkey}/${user.name} stung ${target.userkey ?? "npc"}/${target.name} with ${what}${addition}`);
 }
 
 /** /datum/action/changeling/sting: prepared with the button, delivered with a click */

@@ -171,7 +171,7 @@ function createOutfitFinalize(p: Player, href: Record<string, unknown>) {
   };
   const O: CustomOutfit = { id: nextOutfitId++, type: "/datum/outfit", name: String(href.outfit_name ?? ""), vars };
   customOutfits.push(O);
-  messageAdmins(`${p.mob ? keyName(p.mob) : p.ckey} created "${e(O.name)}" outfit!`);
+  messageAdmins(`${p.mob ? keyName(p.mob) : p.userkey} created "${e(O.name)}" outfit!`);
 }
 
 registerUI("outfitmanager", (p, action, params) => {

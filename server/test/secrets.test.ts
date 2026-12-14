@@ -103,10 +103,10 @@ test("secrets panel", async () => {
 
   // There can only be one
   SSticker.phase = "playing" as any;
-  const hp: any = { mob: h, ckey: "scot", toChat() {}, sendSound() {} };
+  const hp: any = { mob: h, userkey: "scot", toChat() {}, sendSound() {} };
   h.client = new Proxy(hp, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   world.players.add(h.client);
-  h.ckey = "scot";
+  h.userkey = "scot";
   await run("onlyone");
   assert.ok(h.mind?.hasAntagDatum(Highlander), "a highlander");
   assert.ok(h.held.some((i: any) => i?.isType("/obj/item/claymore/highlander")), "claymore in hand");

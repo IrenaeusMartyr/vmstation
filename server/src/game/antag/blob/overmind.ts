@@ -258,7 +258,7 @@ export class Overmind extends Mob {
   blobTalk(message: string) {
     message = message.trim().slice(0, 1024);
     if (!message) return;
-    log(LogCategory.Say, `${this.ckey}/${this.name} (blob): ${message}`);
+    log(LogCategory.Say, `${this.userkey}/${this.name} (blob): ${message}`);
     const verb = message.endsWith("!") ? "exclaims" : message.endsWith("?") ? "asks" : "says";
     const rendered = `<span class='big'><font color="#EE4000"><b>[Blob Telepathy] ${e(this.name)}(<font color="${this.blobstrain.color}">${e(this.blobstrain.name)}</font>)</b> ${verb}, "${e(message)}"</font></span>`;
     sendBlobTelepathy(rendered, this);
@@ -839,11 +839,11 @@ export class BlobAntag extends AntagDatum {
     B.placeBlobCore(this.pointRateHumanBlob, true);
   }
   override roundendReport(): string {
-    const who = `<b>${e(this.overmind?.realName ?? this.body?.realName ?? "?")}</b> (${e(this.ckey ?? "?")})`;
+    const who = `<b>${e(this.overmind?.realName ?? this.body?.realName ?? "?")}</b> (${e(this.userkey ?? "?")})`;
     const won = this.objectives.every((o) => o.checkCompletion());
     let out = `${who} was a Blob.<br><b>Objective #1</b>: Reach critical mass! ${won ? "<span class='good' style='color:#3a3'>Success!</span>" : "<span class='bad' style='color:#d33'>Fail.</span>"}`;
     // The largest it grew, for blobs that lost
-    if (this.overmind && !this.overmind.victoryInProgress) out += `<br><b>${e(this.ckey ?? "?")}</b> took over ${this.overmind.maxCount} tiles at the height of its growth.`;
+    if (this.overmind && !this.overmind.victoryInProgress) out += `<br><b>${e(this.userkey ?? "?")}</b> took over ${this.overmind.maxCount} tiles at the height of its growth.`;
     return out;
   }
 }
@@ -870,8 +870,8 @@ export function blobEventSpawn(p: Player): Overmind | null {
   const t = pick(starts).getTurf();
   if (!t) return null;
   const BC = becomeOvermind(p, t);
-  messageAdmins(`${e(p.ckey)} has been made into a blob overmind by an event.`);
-  log(LogCategory.Game, `${p.ckey} was spawned as a blob overmind by an event.`);
+  messageAdmins(`${e(p.userkey)} has been made into a blob overmind by an event.`);
+  log(LogCategory.Game, `${p.userkey} was spawned as a blob overmind by an event.`);
   return BC;
 }
 

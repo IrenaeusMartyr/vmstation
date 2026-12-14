@@ -140,7 +140,7 @@ export class Transformer extends Machinery {
       R.lawupdate = true;
       R.lawsync();
     }
-    log(LogCategory.Game, `${H.ckey ?? H.name} was turned into a cyborg by a robotics factory at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Game, `${H.userkey ?? H.name} was turned into a cyborg by a robotics factory at ${this.x},${this.y},${this.z}`);
     this.addTimer(() => void this.unlockNewRobot(R), 50);
   }
 

@@ -82,14 +82,14 @@ export class Button extends Machinery {
           for (const p of machinesWithId(this, PodDoor)) void p.close();
         }, 60);
       }, 10);
-      log(LogCategory.Game, `${user.ckey} fired the mass driver (${this.mapId})`);
+      log(LogCategory.Game, `${user.userkey} fired the mass driver (${this.mapId})`);
       return true;
     }
     if (this.isType("/obj/machinery/button/ignition")) {
       this.cooldownUntil = Date.now() + 3000;
       for (const sp of machinesWithId(this, Sparker)) sp.ignite();
       for (const ig of machinesWithId(this, Igniter)) ig.toggle();
-      log(LogCategory.Game, `${user.ckey} pressed the ignition button (${this.mapId}) at ${this.x},${this.y},${this.z}`);
+      log(LogCategory.Game, `${user.userkey} pressed the ignition button (${this.mapId}) at ${this.x},${this.y},${this.z}`);
       return true;
     }
     if (this.isType("/obj/machinery/button/crematorium")) {
@@ -99,14 +99,14 @@ export class Button extends Machinery {
     }
     if (this.normaldoorcontrol) {
       this.airlockControl(user);
-      log(LogCategory.Game, `${user.ckey} pressed ${this.name} (${this.mapId})`);
+      log(LogCategory.Game, `${user.userkey} pressed ${this.name} (${this.mapId})`);
       return true;
     }
     // Shutters / blast doors with our id flip together
     const pods = machinesWithId(this, PodDoor);
     const closing = pods.some((p) => !p.density);
     for (const p of pods) void (closing ? p.close() : p.open());
-    log(LogCategory.Game, `${user.ckey} pressed ${this.name} (${this.mapId})`);
+    log(LogCategory.Game, `${user.userkey} pressed ${this.name} (${this.mapId})`);
     return true;
   }
   /** The airlock controller inside: open/close, ID scan, bolts, shock and safeties on every airlock tagged with our id */
@@ -696,7 +696,7 @@ export class TurretControl extends Machinery implements UIHost {
     if (action === "toggleOn") this.enabled = !this.enabled;
     else if (action === "toggleLethal") this.lethal = !this.lethal;
     else return false;
-    log(LogCategory.Attack, `${user.ckey} set turret control at ${this.x},${this.y},${this.z} to ${this.enabled ? "on" : "off"}/${this.lethal ? "lethal" : "stun"}`);
+    log(LogCategory.Attack, `${user.userkey} set turret control at ${this.x},${this.y},${this.z} to ${this.enabled ? "on" : "off"}/${this.lethal ? "lethal" : "stun"}`);
     this.updateTurrets();
     return true;
   }
@@ -1130,7 +1130,7 @@ export class BodyContainer extends Structure {
     for (const m of conts) {
       if (!(m instanceof Living) || m.destroyed) continue;
       if (m.stat !== Stat.Dead) m.emote("scream");
-      log(LogCategory.Attack, `${user?.ckey ?? "?"} cremated ${m.ckey ?? "npc"}/${m.name}`);
+      log(LogCategory.Attack, `${user?.userkey ?? "?"} cremated ${m.userkey ?? "npc"}/${m.name}`);
       m.death(true);
       if (!m.destroyed) {
         if (m.client) ghostize(m, false);

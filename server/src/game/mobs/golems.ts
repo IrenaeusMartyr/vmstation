@@ -1064,8 +1064,8 @@ export class GolemShellSpawn extends MobSpawn {
     else {
       newSpawn.mind?.storeMemory(`<b>Serve ${e(this.owner.realName)}, your creator.</b>`);
       newSpawn.mind?.enslaveMindToCreator(this.owner);
-      log(LogCategory.Game, `${newSpawn.ckey} possessed a golem shell enslaved to ${this.owner.ckey}.`);
-      log(LogCategory.Admin, `${newSpawn.ckey} possessed a golem shell enslaved to ${this.owner.ckey}.`);
+      log(LogCategory.Game, `${newSpawn.userkey} possessed a golem shell enslaved to ${this.owner.userkey}.`);
+      log(LogCategory.Admin, `${newSpawn.userkey} possessed a golem shell enslaved to ${this.owner.userkey}.`);
     }
     if (newSpawn instanceof Human) {
       const H = newSpawn;
@@ -1093,7 +1093,7 @@ export class GolemShellSpawn extends MobSpawn {
   transferInto(user: Living) {
     const p = [...world.players].find((x) => x.mob === user);
     if (!p || this.destroyed || this.uses <= 0) return;
-    log(LogCategory.Game, `${user.ckey} golem-swapped into ${this.name}`);
+    log(LogCategory.Game, `${user.userkey} golem-swapped into ${this.name}`);
     user.visibleMessage(`<span class='notice'>A faint light leaves ${e(user.name)}, moving to ${e(this.name)} and animating it!</span>`, `<span class='notice'>You leave your old body behind, and transfer into ${e(this.name)}!</span>`);
     this.showFlavour = false;
     this.transferName = user.realName;

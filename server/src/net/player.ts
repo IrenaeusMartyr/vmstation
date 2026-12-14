@@ -337,8 +337,8 @@ export function defaultPreferences(name: string): Preferences {
 }
 
 export class Player {
-  /** unique-ish name used for logs, bans, ownership. Like byond's ckey */
-  ckey: string;
+  /** unique-ish name used for logs, bans, ownership. Like byond's userkey */
+  userkey: string;
   /** "Bob" or whatever they typed */
   key: string;
   discordId: string;
@@ -404,6 +404,8 @@ export class Player {
   lastMessageCount = 0;
   /** They're in the lobby (not in a mob on the map) */
   inLobby = true;
+  /** Connected through the web admin panel (/admin) rather than the game page */
+  inPanel = false;
   ready = false;
   /** ineligible_for_roles: check_preferences() has told them their job preferences can't get them a role */
   ineligibleForRoles = false;
@@ -451,8 +453,8 @@ export class Player {
   private lastAiDetectKey = "";
   statTick = 0;
 
-  constructor(ckey: string, key: string, discordId: string, avatar: string | null, rank: AdminRank | null) {
-    this.ckey = ckey;
+  constructor(userkey: string, key: string, discordId: string, avatar: string | null, rank: AdminRank | null) {
+    this.userkey = userkey;
     this.key = key;
     this.discordId = discordId;
     this.avatar = avatar;
@@ -826,7 +828,7 @@ export class Player {
     if (mob) {
       if (mob.client && mob.client !== this) mob.client.setMob(null);
       mob.client = this;
-      mob.ckey = this.ckey;
+      mob.userkey = this.userkey;
       // new_player/close_spawn_windows(): joining or observing stops the title music
       if (fromLobby) world.events.emit("leftLobby", this);
       // client.change_view(default_view): only ghosts look further than normal
@@ -842,7 +844,7 @@ export class Player {
       if (!mob.isType("/mob/dead")) syncMind(mob);
       mob.possessedBy(this);
       world.events.emit("mobLogin", mob, this);
-      log(LogCategory.Game, `${this.ckey} took control of ${mob.name} (${mob.type})`);
+      log(LogCategory.Game, `${this.userkey} took control of ${mob.name} (${mob.type})`);
     }
     this.resetView();
   }

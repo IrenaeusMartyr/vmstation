@@ -38,7 +38,7 @@ class VoteSubsystem extends Subsystem {
   question: string | null = null;
   /** Each option and its votes, in the order offered */
   choices = new Map<string, number>();
-  /** The ckeys that have voted */
+  /** The userkeys that have voted */
   voted = new Set<string>();
   /** Who has the voting panel open */
   voting = new Set<Player>();
@@ -75,7 +75,7 @@ class VoteSubsystem extends Subsystem {
     let greatestVotes = 0;
     for (const votes of this.choices.values()) if (votes > greatestVotes) greatestVotes = votes;
     if (!settings.game.defaultNoVote && this.choices.size) {
-      const nonVoters = [...world.players].filter((C) => C.connected && !this.voted.has(C.ckey) && !C.isAfk());
+      const nonVoters = [...world.players].filter((C) => C.connected && !this.voted.has(C.userkey) && !C.isAfk());
       if (nonVoters.length > 0) {
         if (this.mode === VoteMode.Restart) {
           this.add(CONTINUE_PLAYING, nonVoters.length);
@@ -158,14 +158,14 @@ class VoteSubsystem extends Subsystem {
     return winner;
   }
 
-  /** submit_vote(): one vote per ckey, by the option's number */
+  /** submit_vote(): one vote per userkey, by the option's number */
   submitVote(p: Player, vote: number): number {
     if (!this.mode) return 0;
     if (settings.game.noDeadVote && p.mob?.stat === Stat.Dead && !p.isAdmin()) return 0;
-    if (this.voted.has(p.ckey)) return 0;
+    if (this.voted.has(p.userkey)) return 0;
     const option = [...this.choices.keys()][vote - 1];
     if (!Number.isInteger(vote) || option === undefined) return 0;
-    this.voted.add(p.ckey);
+    this.voted.add(p.userkey);
     this.add(option, 1);
     return vote;
   }

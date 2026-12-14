@@ -200,7 +200,7 @@ export class TankControl extends AtmosControl {
       }
     }
     this.radioConnection.postSignal(this, new Signal(data), RADIO_ATMOSIA);
-    if (changed) log(LogCategory.Game, `${user.ckey} used ${this.name}: ${action}${params.value !== undefined ? ` ${params.value}` : ""}`);
+    if (changed) log(LogCategory.Game, `${user.userkey} used ${this.name}: ${action}${params.value !== undefined ? ` ${params.value}` : ""}`);
     return changed;
   }
 }

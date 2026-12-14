@@ -375,7 +375,7 @@ export function projectThought(H: Human, M: Living, msg: string) {
     H.toChat(`<span class='notice'>As you try to communicate with ${e(M.name)}, you're suddenly stopped by a vision of a massive tinfoil wall that streches beyond visible range. It seems you've been foiled.</span>`);
     return;
   }
-  log(LogCategory.Say, `${H.ckey ?? "npc"}/${H.name} -> ${M.ckey ?? "npc"}/${M.name} (slime telepathy): ${msg}`);
+  log(LogCategory.Say, `${H.userkey ?? "npc"}/${H.name} -> ${M.userkey ?? "npc"}/${M.name} (slime telepathy): ${msg}`);
   M.toChat(`<span class='notice'>You hear an alien voice in your head... </span><font color=#008CA2>${msg}</font>`);
   H.toChat(`<span class='notice'>You telepathically said: "${msg}" to ${e(M.name)}</span>`);
   for (const dead of deadMobList()) {
@@ -467,7 +467,7 @@ export class StargazerSpecies extends JellySpecies {
   /** The linked_speech message, once it's written */
   linkedSay(H: Living, message: string) {
     const msg = `<i><font color=#008CA2>[${e(this.slimelinkOwner?.realName ?? "")}'s Slime Link] <b>${e(H.name)}:</b> ${message}</font></i>`;
-    log(LogCategory.Say, `${H.ckey ?? "npc"}/${H.name} (slime link of ${this.slimelinkOwner?.realName}): ${message}`);
+    log(LogCategory.Say, `${H.userkey ?? "npc"}/${H.name} (slime link of ${this.slimelinkOwner?.realName}): ${message}`);
     for (const M of [...this.linkedMobs]) {
       if (!M) continue;
       if (M.destroyed || M.stat === Stat.Dead) {

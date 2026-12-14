@@ -61,7 +61,7 @@ test("team panel", async () => {
   // A member, then a custom objective: the member gets a custom antagonist datum on the team
   const robber: any = world.spawn("/mob/living/carbon/human", floor);
   robber.realName = robber.name = "Rob Ber";
-  robber.ckey = "robber";
+  robber.userkey = "robber";
   const said: string[] = [];
   robber.toChat = (m: string) => said.push(m);
   const mind = mindOf(robber);

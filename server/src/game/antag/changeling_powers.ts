@@ -236,7 +236,7 @@ class AbsorbDna extends ChangelingPower {
     changeling.chemCharges = Math.min(changeling.chemCharges + 10, changeling.chemStorage);
     changeling.isAbsorbing = false;
     changeling.canRespec = true;
-    log(LogCategory.Attack, `${user.ckey}/${user.name} absorbed ${target.ckey ?? "npc"}/${target.realName}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} absorbed ${target.userkey ?? "npc"}/${target.realName}`);
     target.death(false);
     target.drain();
     return true;

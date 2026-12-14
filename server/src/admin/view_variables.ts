@@ -63,8 +63,8 @@ const VV_SPECIAL_LIST_NO_EXPAND_THRESHOLD = 150;
 export const VV_LOCKED = new Set(["vars", "datumFlags", "client", "mob"]);
 /** GLOB.VVicon_edit_lock: requires DEBUG or FUN */
 export const VV_ICON_EDIT_LOCK = new Set(["icon", "iconState", "overlays", "underlays"]);
-/** GLOB.VVckey_edit: requires DEBUG or SPAWN */
-export const VV_CKEY_EDIT = new Set(["key", "ckey"]);
+/** GLOB.VVuserkey_edit: requires DEBUG or SPAWN */
+export const VV_USERKEY_EDIT = new Set(["key", "userkey"]);
 
 // ---- refs: REF() and locate() for anything, atoms or not ----
 
@@ -235,9 +235,9 @@ function vvGetHeader(D: object): string[] {
   out.push(`<a ${href({ datumedit: 1, target: refid, targetvar: "name" })}><b id='name'>${escapeHtml(D.name)}</b></a>`);
   out.push(`<br><font size='1'><a ${href({ rotatedatum: refid, rotatedir: "left" })}>&lt;&lt;</a> <a ${href({ datumedit: 1, target: refid, targetvar: "dir" })} id='dir'>${dir2text(D.dir) || D.dir}</a> <a ${href({ rotatedatum: refid, rotatedir: "right" })}>&gt;&gt;</a></font>`);
   if (D instanceof Living) {
-    // mob/living/vv_get_header(): the name, ckey and damage links
+    // mob/living/vv_get_header(): the name, userkey and damage links
     out.push(`<br><font size='1'><a ${href({ rename: refid })} id='real_name'>${escapeHtml(D.realName || "No real name")}</a><br>`);
-    out.push(`<a ${href({ datumedit: 1, target: refid, targetvar: "ckey" })} id='ckey'>${escapeHtml(D.ckey || "No ckey")}</a></font>`);
+    out.push(`<a ${href({ datumedit: 1, target: refid, targetvar: "userkey" })} id='userkey'>${escapeHtml(D.userkey || "No userkey")}</a></font>`);
     const dmg = (label: string, type: string, v: number) => `<a ${href({ mobToDamage: refid, adjustDamage: type })}>${label}:<font size='1'><span id='${type}'>${v}</span></font></a>`;
     out.push(`<br><font size='1'>${dmg("BRUTE", "brute", D.getBruteLoss())} ${dmg("FIRE", "fire", D.getFireLoss())} ${dmg("TOXIN", "toxin", D.getToxLoss())} ${dmg("OXY", "oxygen", D.getOxyLoss())} ${dmg("CLONE", "clone", D.getCloneLoss())} ${dmg("BRAIN", "brain", D.getOrganLoss?.("brain") ?? 0)} ${dmg("STAMINA", "stamina", D.getStaminaLoss())}</font>`);
   }
@@ -339,7 +339,7 @@ export function vvGetClass(varName: string, value: unknown): VV {
   if (value instanceof Mob) return VV.MobReference;
   if (isAtom(value)) return VV.AtomReference;
   if (Array.isArray(value) || value instanceof Map || value instanceof Set) return VV.List;
-  if (typeof value === "object" && "ckey" in value && "openWindow" in value) return VV.Client;
+  if (typeof value === "object" && "userkey" in value && "openWindow" in value) return VV.Client;
   if (typeof value === "object") return VV.DatumReference;
   return VV.Null;
 }
@@ -564,7 +564,7 @@ export async function vvGetValue(p: Player, opts: { class?: string | null; defau
 /** vv_varname_lockcheck() */
 export function vvVarnameLockcheck(p: Player, name: string): boolean {
   if (VV_LOCKED.has(name) && !p.checkRights(R_DEBUG)) return false;
-  if (VV_CKEY_EDIT.has(name) && !p.checkRights(R_SPAWN | R_DEBUG)) return false;
+  if (VV_USERKEY_EDIT.has(name) && !p.checkRights(R_SPAWN | R_DEBUG)) return false;
   if (VV_ICON_EDIT_LOCK.has(name) && !p.checkRights(R_FUN | R_DEBUG)) return false;
   return true;
 }
@@ -572,9 +572,9 @@ export function vvVarnameLockcheck(p: Player, name: string): boolean {
 /** vv_edit_var(): `vars` can't be edited; the rest is set and the datum marked as edited */
 export function vvEditVar(D: object, name: string, value: unknown): boolean {
   if (name === "vars") return false;
-  if (isAtom(D) && name === "ckey" && D instanceof Mob) {
-    const { setCkey } = require("../game/mind") as typeof import("../game/mind");
-    setCkey(D, value === null ? null : String(value));
+  if (isAtom(D) && name === "userkey" && D instanceof Mob) {
+    const { setUserkey } = require("../game/mind") as typeof import("../game/mind");
+    setUserkey(D, value === null ? null : String(value));
   } else (D as Record<string, unknown>)[name] = value;
   varEdited.add(D);
   // atom/vv_edit_var(): the colour edit takes the admin colour priority; anything visible is redrawn
@@ -596,7 +596,7 @@ export function dirHint(p: Player, v: unknown) {
   if (t) p.toChat(`If a direction, direction is: ${t}`);
 }
 
-const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 
 /** vv_parse_text(): "[var]" in a string replaced by that var of O */
 export async function vvParseText(p: Player, O: object | null, text: string): Promise<string> {
@@ -659,7 +659,7 @@ export async function modifyVariables(p: Player, O: object, paramVarName: string
   log(LogCategory.Admin, `${usrKey(p)} modified ${originalName}'s ${variable} from ${String(varValue)} to ${String(varNew)}`);
   const msg = `${usrKey(p)} modified ${escapeHtml(originalName)}'s ${escapeHtml(variable)} from ${escapeHtml(String(varValue))} to ${escapeHtml(String(varNew))}`;
   messageAdmins(msg);
-  if (O instanceof Mob && O.ckey) adminTicketLog(O.ckey, msg);
+  if (O instanceof Mob && O.userkey) adminTicketLog(O.userkey, msg);
   return true;
 }
 
@@ -1080,7 +1080,7 @@ registerUI("vv", async (p, action, params) => {
         const logMsg = `${usrKey(p)} dealt ${amount} amount of ${Text} damage to ${keyName(L)}`;
         messageAdminsHtml(`${escapeHtml(usrKey(p))} dealt ${amount} amount of ${escapeHtml(Text)} damage to ${adminLookupFlw(L)}`);
         log(LogCategory.Admin, logMsg);
-        if (L.ckey) adminTicketLog(L.ckey, `<font color='blue'>${escapeHtml(logMsg)}</font>`);
+        if (L.userkey) adminTicketLog(L.userkey, `<font color='blue'>${escapeHtml(logMsg)}</font>`);
         void newamt;
         vvUpdateDisplay(p, L);
       }

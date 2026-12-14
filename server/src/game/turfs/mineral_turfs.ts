@@ -100,7 +100,7 @@ export class PlasmaWall extends Wall {
   override attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);
     if (heat > 300) {
-      adminNote(`Plasma wall ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+      adminNote(`Plasma wall ignited by ${user.userkey ?? user.name} at ${this.x},${this.y},${this.z}`);
       this.ignite(heat);
       return true;
     }
@@ -134,7 +134,7 @@ export class PlasmaFloor extends Floor {
   override attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);
     if (heat > 300) {
-      adminNote(`Plasma flooring was ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+      adminNote(`Plasma flooring was ignited by ${user.userkey ?? user.name} at ${this.x},${this.y},${this.z}`);
       this.ignite(heat);
       return true;
     }

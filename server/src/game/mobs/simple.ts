@@ -264,7 +264,7 @@ export class SimpleAnimal extends Living {
       // Check if it's conscious FIRST
       if (M.stat !== Stat.Conscious) continue;
       if (M.isType(species)) {
-        if (M.ckey) continue;
+        if (M.userkey) continue;
         // Better safe than sorry ;_;
         if ((M as Mob & { gender?: string }).gender === "male") partner = M;
       } else if (M instanceof Living && !this.factionCheckMob(M)) {
@@ -320,7 +320,7 @@ export class SimpleAnimal extends Living {
     this.bruteLoss = Math.round(Math.max(0, Math.min(this.bruteLoss + amount, this.maxHealth)) * 10) / 10;
     if (update) this.updateHealth();
     // Hurt while idling, it wakes up
-    if (!this.ckey && !this.stat && this.aiStatus === AIStatus.Idle) this.toggleAi(AIStatus.On);
+    if (!this.userkey && !this.stat && this.aiStatus === AIStatus.Idle) this.toggleAi(AIStatus.On);
     return amount;
   }
   private coeffed(kind: string, amount: number, update: boolean, forced: boolean): number {
@@ -544,7 +544,7 @@ export class SimpleAnimal extends Living {
         this.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} ${this.responseHarm} ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} ${this.responseHarm} you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
         this.playSound(this.attackedSound, 25, true, -1);
         this.attackThresholdCheck(this.harmIntentDamage);
-        log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name}`);
+        log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} attacked ${this.userkey ?? "npc"}/${this.name}`);
         return true;
     }
   }
@@ -1056,7 +1056,7 @@ export class HostileAnimal extends SimpleAnimal {
   /** adjustHealth(): hurt, it forgets the object it was after, wakes up, and may change targets */
   override adjustHealth(amount: number, update = true, forced = false): number {
     const r = super.adjustHealth(amount, update, forced);
-    if (!this.ckey && !this.stat && this.searchObjects < 3 && r > 0) {
+    if (!this.userkey && !this.stat && this.searchObjects < 3 && r > 0) {
       if (this.searchObjects) {
         // More concerned with fight or flight than the item it was looking at
         this.target = null;
@@ -1398,7 +1398,7 @@ class NpcPoolSubsystem extends Subsystem {
   override priority = 32;
   override fire() {
     for (const SA of world.mobs) {
-      if (!(SA instanceof SimpleAnimal) || SA.aiStatus !== AIStatus.On || SA.ckey || SA.notransform) continue;
+      if (!(SA instanceof SimpleAnimal) || SA.aiStatus !== AIStatus.On || SA.userkey || SA.notransform) continue;
       try {
         if (SA.stat !== Stat.Dead) SA.handleAutomatedMovement();
         if (SA.stat !== Stat.Dead) SA.handleAutomatedAction();
@@ -1418,7 +1418,7 @@ class IdleNpcPoolSubsystem extends Subsystem {
   override priority = 33;
   override fire() {
     for (const SA of world.mobs) {
-      if (!(SA instanceof SimpleAnimal) || SA.aiStatus !== AIStatus.Idle || SA.ckey) continue;
+      if (!(SA instanceof SimpleAnimal) || SA.aiStatus !== AIStatus.Idle || SA.userkey) continue;
       try {
         if (SA.stat !== Stat.Dead) SA.handleAutomatedMovement();
         if (SA.stat !== Stat.Dead) SA.considerWakeup();

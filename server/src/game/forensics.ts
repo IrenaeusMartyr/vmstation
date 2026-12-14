@@ -32,17 +32,17 @@ const CHEST = 2, HANDS = 128 | 256;
 
 export interface ForensicData {
   fingerprints: Set<string>;
-  /** ckey -> "First: name[time](gloves). Ckey: x Last: ..." for admins */
+  /** userkey -> "First: name[time](gloves). Userkey: x Last: ..." for admins */
   hiddenprints: Map<string, string>;
   /** DNA -> blood type */
   bloodDNA: Map<string, string>;
   fibers: Set<string>;
-  lastCkey: string | null;
+  lastUserkey: string | null;
 }
 const DATA = new WeakMap<Atom, ForensicData>();
 export function forensics(a: Atom): ForensicData {
   let d = DATA.get(a);
-  if (!d) DATA.set(a, (d = { fingerprints: new Set(), hiddenprints: new Map(), bloodDNA: new Map(), fibers: new Set(), lastCkey: null }));
+  if (!d) DATA.set(a, (d = { fingerprints: new Set(), hiddenprints: new Map(), bloodDNA: new Map(), fibers: new Set(), lastUserkey: null }));
   return d;
 }
 export const peek = (a: Atom) => DATA.get(a) ?? null;
@@ -54,17 +54,17 @@ export function addHiddenprint(a: Atom, who: Mob) {
 Reagents.addHiddenprint = (a, who) => addHiddenprintOn(a, who);
 function addHiddenprintOn(a: Atom, who: Mob) {
   const m = livingToucher(who);
-  if (!m?.ckey) return;
+  if (!m?.userkey) return;
   const d = forensics(a);
   const gloves = m instanceof Human && m.slots.gloves ? "(gloves)" : "";
-  const stamp = `${m.realName}[${timeStamp()}]${gloves}. Ckey: ${m.ckey}`;
-  const old = d.hiddenprints.get(m.ckey);
-  d.hiddenprints.set(m.ckey, !old ? `First: ${stamp}` : `${old.split(" Last: ")[0]} Last: ${stamp}`);
-  d.lastCkey = m.ckey;
+  const stamp = `${m.realName}[${timeStamp()}]${gloves}. Userkey: ${m.userkey}`;
+  const old = d.hiddenprints.get(m.userkey);
+  d.hiddenprints.set(m.userkey, !old ? `First: ${stamp}` : `${old.split(" Last: ")[0]} Last: ${stamp}`);
+  d.lastUserkey = m.userkey;
 }
-/** fingerprintslast: the ckey of whoever last touched it */
+/** fingerprintslast: the userkey of whoever last touched it */
 export function fingerprintsLast(a: Atom | null | undefined) {
-  return a ? (DATA.get(a)?.lastCkey ?? null) : null;
+  return a ? (DATA.get(a)?.lastUserkey ?? null) : null;
 }
 /** "\\a [thing]": no article for proper names */
 function article(name: string) {
@@ -211,7 +211,7 @@ export function transferFingerprints(from: Atom, to: Atom) {
   const t = forensics(to);
   for (const p of f?.fingerprints ?? []) t.fingerprints.add(p);
   for (const [k, v] of f?.hiddenprints ?? []) t.hiddenprints.set(k, v);
-  t.lastCkey = f?.lastCkey ?? null;
+  t.lastUserkey = f?.lastUserkey ?? null;
 }
 
 /** copy_evidences(): a stack taking in another keeps its blood and prints */

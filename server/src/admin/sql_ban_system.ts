@@ -5,6 +5,8 @@
 import { escapeHtml as e } from "../engine/atom";
 import { world } from "../engine/world";
 import type { Player } from "../net/player";
+import { kickDiscordAccount } from "../net/room";
+import { CloseCode } from "@vmstation/shared";
 import { settings } from "../config";
 import { log, LogCategory } from "../log";
 import { db, type BanRow, type BanSearch } from "../database/db";
@@ -31,22 +33,22 @@ const INTERVALS = ["SECOND", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "YEAR"] a
 type Interval = (typeof INTERVALS)[number];
 const INTERVAL_MINUTES: Record<Interval, number> = { SECOND: 1 / 60, MINUTE: 1, HOUR: 60, DAY: 1440, WEEK: 10080, MONTH: 43200, YEAR: 525600 };
 
-const ckeyOf = (key: string | null | undefined) => (key ?? "").toLowerCase().replace(/[^a-z0-9@]/g, "");
-const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const userkeyOf = (key: string | null | undefined) => (key ?? "").toLowerCase().replace(/[^a-z0-9@]/g, "");
+const usrKey = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const adminLogPrivate = (text: string) => log(LogCategory.AdminPrivate ?? LogCategory.Admin, text);
 const sqlTime = (t: number) => new Date(t).toISOString().slice(0, 19).replace("T", " ");
 const A = (args: Record<string, unknown>, text: string) => `<a ${holderHref(args)}>${text}</a>`;
 
 /** rank.can_edit_rights: the flags an admin may hand out, which only those with +PERMISSIONS have */
 const canEditRights = (p: Player) => (p.rights & R_PERMISSIONS ? p.rights : 0);
-const isAdminCkey = (ckey: string) => !!datumFor(ckey) || [...world.players].some((c) => c.ckey === ckey && (c.rank || c.holdRank));
+const isAdminUserkey = (userkey: string) => !!datumFor(userkey) || [...world.players].some((c) => c.userkey === userkey && (c.rank || c.holdRank));
 
 /** build_ban_cache(): the roles a client is banned from, the admin-exempt ones skipped for admins */
 export async function buildBanCache(C: Player) {
   const isAdmin = !!(C.rank || C.holdRank);
   C.banCache = new Set();
   C.roleBans.clear();
-  for (const b of await db.banCacheRows(C.ckey)) {
+  for (const b of await db.banCacheRows(C.userkey, C.discordId)) {
     if (isAdmin && !b.appliesToAdmins) continue;
     const role = b.role ?? (b.kind === "server" ? "Server" : null);
     if (!role) continue;
@@ -56,16 +58,16 @@ export async function buildBanCache(C: Player) {
 }
 
 /** is_banned_from(): banned from any of the roles */
-export async function isBannedFrom(playerCkey: string, roles: string | string[]): Promise<boolean> {
-  if (!playerCkey) return false;
+export async function isBannedFrom(playerUserkey: string, roles: string | string[]): Promise<boolean> {
+  if (!playerUserkey) return false;
   const list = Array.isArray(roles) ? roles : [roles];
-  const C = [...world.players].find((c) => c.ckey === playerCkey);
+  const C = [...world.players].find((c) => c.userkey === playerUserkey);
   if (C) {
     if (!C.banCache) await buildBanCache(C);
     return list.some((R) => C.banCache!.has(R));
   }
-  const mustApplyToAdmins = isAdminCkey(playerCkey);
-  return (await db.banCacheRows(playerCkey)).some((b) => list.includes(b.role ?? "") && (!mustApplyToAdmins || !!b.appliesToAdmins));
+  const mustApplyToAdmins = isAdminUserkey(playerUserkey);
+  return (await db.banCacheRows(playerUserkey)).some((b) => list.includes(b.role ?? "") && (!mustApplyToAdmins || !!b.appliesToAdmins));
 }
 
 /** ban_target_string() */
@@ -200,11 +202,11 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
 		<input type='hidden' name='page' value='${a.page ?? ""}'>
 		<input type='hidden' name='adminkey' value='${e(a.adminKey ?? "")}'>
 		<br>
-		When ticked, edits here will also affect bans created with matching ckey, IP, CID and time. Use this to edit all role bans which were made at the same time.`);
+		When ticked, edits here will also affect bans created with matching userkey, IP, CID and time. Use this to edit all role bans which were made at the same time.`);
   } else {
     out.push("<input type='hidden' name='roleban_delimiter' value='1'>");
     // there's not always a client to use the bancache of so to avoid many individual queries we'll build a cache to use here
-    const bannedFrom = playerKey ? await db.bannedRoles(ckeyOf(playerKey)) : [];
+    const bannedFrom = playerKey ? await db.bannedRoles(userkeyOf(playerKey)) : [];
     const box = (job: string) => (bannedFrom.includes(job) ? " banned" : "");
     let breakCounter = 0;
     out.push("<div class='row'><div class='column'><label class='rolegroup command'><input type='checkbox' name='Command' class='hidden'>Command</label><div class='content'>");
@@ -219,7 +221,7 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
     const jobLists: Record<string, readonly string[]> = { Security: SECURITY_POSITIONS, Engineering: ENGINEERING_POSITIONS, Medical: MEDICAL_POSITIONS, Science: SCIENCE_POSITIONS, Supply: SUPPLY_POSITIONS };
     for (const [department, jobs] of Object.entries(jobLists)) {
       // the first element is the department head
-      out.push(`<div class='column'><label class='rolegroup ${ckeyOf(department)}'><input type='checkbox' name='${department}' class='hidden'>${department}</label><div class='content'>`);
+      out.push(`<div class='column'><label class='rolegroup ${userkeyOf(department)}'><input type='checkbox' name='${department}' class='hidden'>${department}</label><div class='content'>`);
       out.push(checkbox(jobs[0], jobs[0], false, ` id='${e(jobs[0])}_dep' class='${department}'`, box(jobs[0])));
       breakCounter = 1;
       for (const job of jobs.slice(1)) {
@@ -232,7 +234,7 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
     // departments/groups that don't have command staff
     const headless: Record<string, readonly string[]> = { Silicon: NONHUMAN_POSITIONS, Abstract: ["Appearance", "Emote", "Deadchat", "OOC"] };
     for (const [department, jobs] of Object.entries(headless)) {
-      out.push(`<div class='column'><label class='rolegroup ${ckeyOf(department)}'><input type='checkbox' name='${department}' class='hidden'>${department}</label><div class='content'>`);
+      out.push(`<div class='column'><label class='rolegroup ${userkeyOf(department)}'><input type='checkbox' name='${department}' class='hidden'>${department}</label><div class='content'>`);
       breakCounter = 0;
       for (const job of jobs) {
         if (breakCounter > 0 && breakCounter % 3 === 0) out.push("<br>");
@@ -249,11 +251,11 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
       "Antagonist Positions": [R.Abductor, R.Alien, R.Blob, R.Brother, R.Changeling, R.Cultist, R.Devil, R.InternalAffairs, R.Malf, R.Monkey, R.Ninja, R.Operative, R.Overthrow, R.Rev, R.Revenant, R.RevHead, R.ServantOfRatvar, R.Syndicate, R.Traitor, R.Wizard, R.Hive],
     };
     for (const [department, jobs] of Object.entries(longLists)) {
-      out.push(`<div class='column'><label class='rolegroup long ${ckeyOf(department)}'><input type='checkbox' name='${department}' class='hidden'>${department}</label><div class='content'>`);
+      out.push(`<div class='column'><label class='rolegroup long ${userkeyOf(department)}'><input type='checkbox' name='${department}' class='hidden'>${department}</label><div class='content'>`);
       breakCounter = 0;
       for (const job of jobs) {
         if (breakCounter > 0 && breakCounter % 10 === 0) out.push("<br>");
-        out.push(checkbox(job, job, false, ` class='${ckeyOf(department)}'`, box(job)));
+        out.push(checkbox(job, job, false, ` class='${userkeyOf(department)}'`, box(job)));
         breakCounter++;
       }
       out.push("</div></div>");
@@ -373,7 +375,7 @@ interface CreateBanArgs {
 
 /** The admin ban limit: false (and the warning) once reached */
 async function underAdminBanLimit(p: Player): Promise<boolean> {
-  const adminbanCount = await db.adminBanCount(p.ckey);
+  const adminbanCount = await db.adminBanCount(p.userkey);
   let maxAdminbans = MAX_ADMINBANS_PER_ADMIN;
   // edit rights are a more effective way to check hierarchical rank since many non-headmins have R_PERMISSIONS now
   if (R_EVERYTHING && !(R_EVERYTHING & canEditRights(p))) maxAdminbans = MAX_ADMINBANS_PER_HEADMIN;
@@ -389,8 +391,8 @@ const banMessage = (by: Player, appliesToAdmins: boolean, roles: string[], reaso
   return `<span class='boldannounce'>You have been ${appliesToAdmins ? "admin " : ""}banned by ${e(by.key)} from ${roles[0] === "Server" ? "the server" : ` Roles: ${e(roles.join(", "))}`}.\nReason: ${e(reason)}</span><br><span class='danger'>This ban is ${permanent ? "permanent." : `temporary, it will be removed in ${timeMessage}.`} The round ID is ${SSticker.roundId}.</span><br><span class='danger'>To appeal this ban go to ${e(appealUrl)}</span>`;
 };
 
-/** qdel(client): the client is disconnected */
-const disconnect = (C: Player) => C.conn?.leave(4001);
+/** qdel(client): the client is disconnected, with every other connection of its Discord account */
+const disconnect = (C: Player) => kickDiscordAccount(C.discordId, "You have been banned.", CloseCode.Banned);
 
 /** create_ban() */
 async function createBan(p: Player, a: CreateBanArgs) {
@@ -398,9 +400,9 @@ async function createBan(p: Player, a: CreateBanArgs) {
   let playerKey = a.playerKey;
   let playerIp = a.playerIp;
   let playerCid = a.playerCid;
-  const playerCkey = ckeyOf(playerKey);
-  if (playerCkey) {
-    const last = await db.playerLastConnection(playerCkey);
+  const playerUserkey = userkeyOf(playerKey);
+  if (playerUserkey) {
+    const last = await db.playerLastConnection(playerUserkey);
     if (last) {
       playerKey = last.key;
       if (a.useLastConnection) {
@@ -409,12 +411,12 @@ async function createBan(p: Player, a: CreateBanArgs) {
       }
     } else {
       const q = a.useLastConnection
-        ? `${playerKey}/(${playerCkey}) has not been seen before, unable to use IP and CID from last connection. Are you sure you want to create a ban for them?`
-        : `${playerKey}/(${playerCkey}) has not been seen before, are you sure you want to create a ban for them?`;
+        ? `${playerKey}/(${playerUserkey}) has not been seen before, unable to use IP and CID from last connection. Are you sure you want to create a ban for them?`
+        : `${playerKey}/(${playerUserkey}) has not been seen before, are you sure you want to create a ban for them?`;
       if ((await prompts.alert(p.mob, q, "Unknown key", ["Yes", "No", "Cancel"])) !== "Yes") return;
     }
   }
-  const adminCkey = p.ckey;
+  const adminUserkey = p.userkey;
   if (a.appliesToAdmins && !(await underAdminBanLimit(p))) return;
   const duration = a.duration === null ? null : Number(a.duration);
   const interval: Interval = (INTERVALS as readonly string[]).includes(a.interval) ? (a.interval as Interval) : "MINUTE";
@@ -434,10 +436,10 @@ async function createBan(p: Player, a: CreateBanArgs) {
     kind: role === "Server" ? ("server" as const) : ("role" as const),
     role,
     reason: a.reason,
-    ckey: playerCkey || null,
+    userkey: playerUserkey || null,
     ip: playerIp || null,
     computerid: playerCid || null,
-    aCkey: adminCkey,
+    aUserkey: adminUserkey,
     aIp: p.ip || null,
     aComputerid: null,
     expires,
@@ -451,12 +453,12 @@ async function createBan(p: Player, a: CreateBanArgs) {
   const msg = `has created a ${duration === null ? "permanent" : `temporary ${timeMessage}`} ${a.appliesToAdmins ? "admin " : ""}${roles[0] === "Server" ? "server ban" : `role ban from ${roles.length} roles`} for ${target}.`;
   adminLogPrivate(`${kn} ${msg}${roles[0] === "Server" ? "" : ` Roles: ${roles.join(", ")}`} Reason: ${a.reason}`);
   messageAdminsHtml(e(`${kn} ${msg}${roles[0] === "Server" ? "" : ` Roles: ${roles.join("\n")}`}\nReason: ${a.reason}`));
-  if (playerCkey) {
+  if (playerUserkey) {
     const severity = (Object.values(NoteSeverity) as string[]).includes(a.severity) ? (a.severity as NoteSeverity) : null;
-    await createMessage(p, MessageType.Note, { targetKey: playerCkey, adminCkey, text: noteReason, secret: false, logged: false, browse: false, expiry: "", severity });
+    await createMessage(p, MessageType.Note, { targetKey: playerUserkey, adminUserkey, text: noteReason, secret: false, logged: false, browse: false, expiry: "", severity });
   }
-  const C = [...world.players].find((x) => x.ckey === playerCkey) ?? null;
-  adminTicketLog(playerCkey, e(msg));
+  const C = [...world.players].find((x) => x.userkey === playerUserkey) ?? null;
+  adminTicketLog(playerUserkey, e(msg));
   let isAdmin = false;
   const notify = async (target: Player) => {
     await buildBanCache(target);
@@ -465,13 +467,13 @@ async function createBan(p: Player, a: CreateBanArgs) {
     if (roles[0] === "Server" && (!isAdmin || (isAdmin && a.appliesToAdmins))) disconnect(target);
   };
   if (C) await notify(C);
-  if (roles[0] === "Server") resolveTicket(playerCkey);
+  if (roles[0] === "Server") resolveTicket(playerUserkey);
   for (const i of [...world.players]) if (i !== C && ((playerIp && i.ip === playerIp) || (playerCid && false))) await notify(i);
 }
 
 /** AH.Resolve(): the banned player's open ticket is closed */
-function resolveTicket(ckey: string) {
-  void import("./ahelp").then((m) => m.ticketOf(ckey)?.resolve());
+function resolveTicket(userkey: string) {
+  void import("./ahelp").then((m) => m.ticketOf(userkey)?.resolve());
 }
 
 /** unban_panel() */
@@ -490,7 +492,7 @@ export async function unbanPanel(p: Player, playerKey: string | null = null, adm
 	`);
   if (playerKey || adminKey || playerIp || playerCid) {
     const bansperpage = 10;
-    const search: BanSearch = { ckey: ckeyOf(playerKey) || null, aCkey: ckeyOf(adminKey) || null, ip: playerIp || null, computerid: playerCid || null };
+    const search: BanSearch = { userkey: userkeyOf(playerKey) || null, aUserkey: userkeyOf(adminKey) || null, ip: playerIp || null, computerid: playerCid || null };
     let bancount = await db.banSearchCount(search);
     const searchArgs = { unbankey: playerKey ?? "", unbanadminkey: adminKey ?? "", unbanip: playerIp ?? "", unbancid: playerCid ?? "" };
     if (bancount > bansperpage) {
@@ -511,9 +513,9 @@ export async function unbanPanel(p: Player, playerKey: string | null = null, adm
       const unbanHref = A({ unbanid: ban.id, ...searchArgs, unbanrole: role, unbanpage: page }, "Unban");
       const expired = ban.expires && ban.expires < now;
       const duration = ban.expires ? Math.round((ban.expires - ban.bantime) / 60_000) : null;
-      const bKey = (ban.ckey && (await db.playerKey(ban.ckey))) ?? ban.ckey;
-      const aKey = (await db.playerKey(ban.aCkey)) ?? ban.aCkey;
-      const unbanKey = ban.unbannedCkey ? (await db.playerKey(ban.unbannedCkey)) ?? ban.unbannedCkey : null;
+      const bKey = (ban.userkey && (await db.playerKey(ban.userkey))) ?? ban.userkey;
+      const aKey = (await db.playerKey(ban.aUserkey)) ?? ban.aUserkey;
+      const unbanKey = ban.unbannedUserkey ? (await db.playerKey(ban.unbannedUserkey)) ?? ban.unbannedUserkey : null;
       const target = banTargetString(bKey, ban.ip, ban.computerid ?? null);
       out.push(`<div class='banbox'><div class='header ${ban.unbannedTime ? "unbanned" : "banned"}'><b>${e(target)}</b>${ban.appliesToAdmins ? " <b>ADMIN</b>" : ""} banned by <b>${e(aKey)}</b> from <b>${e(role)}</b> on <b>${sqlTime(ban.bantime)}</b> during round <b>#${ban.roundId}</b>.<br>`);
       if (!ban.expires) out.push("<b>Permanent ban</b>.");
@@ -538,10 +540,10 @@ async function unban(p: Player, banId: number, playerKey: string | null, playerI
   const target = banTargetString(playerKey, playerIp, playerCid);
   if ((await prompts.alert(p.mob, `Please confirm unban of ${target} from ${role}.`, "Unban confirmation", ["Yes", "No"])) === "No") return;
   const kn = usrKey(p);
-  await db.liftBan(banId, p.ckey, p.ip || null, null, SSticker.roundId);
+  await db.liftBan(banId, p.userkey, p.ip || null, null, SSticker.roundId);
   adminLogPrivate(`${kn} has unbanned ${target} from ${role}.`);
   messageAdminsHtml(`${e(kn)} has unbanned ${e(target)} from ${e(role)}.`);
-  const C = [...world.players].find((x) => x.ckey === ckeyOf(playerKey)) ?? null;
+  const C = [...world.players].find((x) => x.userkey === userkeyOf(playerKey)) ?? null;
   if (C) {
     await buildBanCache(C);
     C.toChat(`<span class='boldannounce'>${e(p.key)} has removed a ban from ${e(role)} for your key.</span>`);
@@ -582,10 +584,10 @@ async function editBan(p: Player, a: EditBanArgs) {
   let playerKey = a.playerKey;
   let playerIp = a.playerIp;
   let playerCid = a.playerCid;
-  const playerCkey = ckeyOf(playerKey);
+  const playerUserkey = userkeyOf(playerKey);
   const bantime = (await db.banById(a.banId))?.bantime ?? 0;
-  if (playerCkey) {
-    const last = await db.playerLastConnection(playerCkey);
+  if (playerUserkey) {
+    const last = await db.playerLastConnection(playerUserkey);
     if (last) {
       playerKey = last.key;
       if (a.useLastConnection) {
@@ -594,8 +596,8 @@ async function editBan(p: Player, a: EditBanArgs) {
       }
     } else {
       const q = a.useLastConnection
-        ? `${playerKey}/(${playerCkey}) has not been seen before, unable to use IP and CID from last connection. Are you sure you want to edit a ban for them?`
-        : `${playerKey}/(${playerCkey}) has not been seen before, are you sure you want to edit a ban for them?`;
+        ? `${playerKey}/(${playerUserkey}) has not been seen before, unable to use IP and CID from last connection. Are you sure you want to edit a ban for them?`
+        : `${playerKey}/(${playerUserkey}) has not been seen before, are you sure you want to edit a ban for them?`;
       if ((await prompts.alert(p.mob, q, "Unknown key", ["Yes", "No", "Cancel"])) !== "Yes") return;
     }
   }
@@ -605,11 +607,11 @@ async function editBan(p: Player, a: EditBanArgs) {
   const changesKeys = a.changes.map(([k]) => k);
   const changeMessage = `${e(p.key)} edited the following ${changesText.join(", ")}<hr>`;
   const duration = a.duration ? Number(a.duration) * INTERVAL_MINUTES[interval] : null;
-  await db.editBans(a.banId, a.mirrorEdit ? { bantime, ckey: ckeyOf(a.oldKey) || null, ip: a.oldIp || null, computerid: a.oldCid || null } : null, {
+  await db.editBans(a.banId, a.mirrorEdit ? { bantime, userkey: userkeyOf(a.oldKey) || null, ip: a.oldIp || null, computerid: a.oldCid || null } : null, {
     durationMinutes: duration,
     reason: a.reason,
     appliesToAdmins: a.appliesToAdmins,
-    ckey: playerCkey || null,
+    userkey: playerUserkey || null,
     ip: playerIp || null,
     computerid: playerCid || null,
     changeMessage,
@@ -620,7 +622,7 @@ async function editBan(p: Player, a: EditBanArgs) {
   const whose = a.oldKey ? a.oldKey : `${a.oldIp}-${a.oldCid}`;
   adminLogPrivate(`${kn} has edited the ${changesKeysText} of a ban for ${whose}.`);
   messageAdminsHtml(`${e(kn)} has edited the ${e(changesKeysText)} of a ban for ${e(whose)}.`);
-  const C = [...world.players].find((x) => x.ckey === ckeyOf(a.oldKey)) ?? null;
+  const C = [...world.players].find((x) => x.userkey === userkeyOf(a.oldKey)) ?? null;
   if (C) {
     await buildBanCache(C);
     C.toChat(`<span class='boldannounce'>${e(p.key)} has edited the ${e(changesKeysText)} of a ban for your key.</span>`);
@@ -683,20 +685,20 @@ holderTopicHandlers.push(async (p, href) => {
 
 // ---- IsBanned ----
 
-/** IsBanned()'s messages to admins are only sent the first time a ckey is checked */
-const checkedckeys = new Map<string, number>();
+/** IsBanned()'s messages to admins are only sent the first time a userkey is checked */
+const checkeduserkeys = new Map<string, number>();
 
 /** world/IsBanned(): the reason a connection is refused, or null to let it in */
-export async function isBanned(key: string, ckey: string, address: string, isAdmin: boolean): Promise<{ reason: string; desc: string } | null> {
+export async function isBanned(key: string, userkey: string, address: string, isAdmin: boolean, discordId?: string): Promise<{ reason: string; desc: string } | null> {
   if (!key || !address) {
     log(LogCategory.Access, `Failed Login (invalid data): ${key} ${address}`);
     return { reason: "invalid login data", desc: `Error: Could not check ban status, Please try again. Error message: Your computer provided invalid or blank information to the server on connection (byond username, IP, and Computer ID.) Provided information for reference: Username:'${key}' IP:'${address}' Computer ID:''. (If you continue to get this error, please restart byond or contact byond support.)` };
   }
-  const C = [...world.players].find((x) => x.ckey === ckey && x.connected);
+  const C = [...world.players].find((x) => x.userkey === userkey && x.connected);
   // don't recheck connected clients
   if (C && address === C.ip) return null;
-  const count = checkedckeys.get(ckey) ?? 0;
-  checkedckeys.set(ckey, count + 1);
+  const count = checkeduserkeys.get(userkey) ?? 0;
+  checkeduserkeys.set(userkey, count + 1);
   const message = !count;
   // Guest Checking
   if (!C && isGuestKey(key)) {
@@ -709,14 +711,14 @@ export async function isBanned(key: string, ckey: string, address: string, isAdm
       return { reason: "guest", desc: "\nReason: Sorry but the server is currently not accepting connections from never before seen players or guests. If you have played on this server with a byond account before, please log in to the byond account you have played from." };
     }
   }
-  for (const i of await db.bansMatching(ckey, address, null, "Server")) {
+  for (const i of await db.bansMatching(userkey, address, null, "Server", discordId)) {
     if (isAdmin) {
       if (i.appliesToAdmins) {
         const msg = `Admin ${key} is admin banned, and has been disallowed access.`;
         log(LogCategory.Admin, msg);
         if (message) messageAdminsHtml(e(msg));
       } else {
-        const msg = `Admin ${key} has been allowed to bypass a matching non-admin ban on ${i.ckey ?? ""} ${i.ip ?? ""}-${i.computerid ?? ""}.`;
+        const msg = `Admin ${key} has been allowed to bypass a matching non-admin ban on ${i.userkey ?? ""} ${i.ip ?? ""}-${i.computerid ?? ""}.`;
         log(LogCategory.Admin, msg);
         if (message) messageAdminsHtml(e(msg));
         continue;
@@ -724,8 +726,8 @@ export async function isBanned(key: string, ckey: string, address: string, isAdm
     }
     let expires = "This is a permanent ban.";
     if (i.expires) expires = ` The ban is for ${displayTimeText(Math.round((i.expires - i.bantime) / 60_000) * 600)} and expires on ${sqlTime(i.expires)} (server time).`;
-    const bKey = (i.ckey && (await db.playerKey(i.ckey))) ?? i.ckey ?? "";
-    const aKey = (await db.playerKey(i.aCkey)) ?? i.aCkey;
+    const bKey = (i.userkey && (await db.playerKey(i.userkey))) ?? i.userkey ?? "";
+    const aKey = (await db.playerKey(i.aUserkey)) ?? i.aUserkey;
     const desc = `You, or another user of this computer or connection (${bKey}) is banned from playing here.
 				The ban reason is: ${i.reason}
 				This ban (BanID #${i.id}) was applied by ${aKey} on ${sqlTime(i.bantime)} during round ID ${i.roundId}.
@@ -740,9 +742,9 @@ export async function isBanned(key: string, ckey: string, address: string, isAdm
 const isGuestKey = (key: string) => /^Guest-\d+$/.test(key);
 
 /** client/New()'s panic bunker: a never before seen key is turned away */
-export async function panicBunkerRefuses(p: { key: string; ckey: string }, isAdmin: boolean): Promise<string | null> {
+export async function panicBunkerRefuses(p: { key: string; userkey: string }, isAdmin: boolean): Promise<string | null> {
   if (!settings.game.panicBunker || isAdmin || !db.enabled) return null;
-  if (await db.playerSeen(p.ckey)) return null;
+  if (await db.playerSeen(p.userkey)) return null;
   log(LogCategory.Access, `Failed Login: ${p.key} - New account attempting to connect during panic bunker`);
   messageAdminsHtml(`<span class='adminnotice'>Failed Login: ${e(p.key)} - New account attempting to connect during panic bunker</span>`);
   return settings.game.panicBunkerMessage;
@@ -753,4 +755,4 @@ addVerb({ name: "unban_panel", label: "Unbanning Panel", category: "Admin", righ
 
 /** banpanel links from the player panel and elsewhere: the panel for a key */
 export const banPanelFor = (p: Player, key: string, role: string | null = null) => banPanel(p, { playerKey: key, role });
-void isAdminCkey;
+void isAdminUserkey;

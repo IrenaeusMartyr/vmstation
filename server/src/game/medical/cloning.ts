@@ -150,7 +150,7 @@ export class ClonePod extends Machinery {
   override destroy() {
     const occupant = this.occupant;
     this.goOut();
-    if (occupant) log(LogCategory.Game, `CLONING: ${occupant.ckey ?? occupant.name} ejected from ${this.name} at ${this.areaCoord()} due to Destroy().`);
+    if (occupant) log(LogCategory.Game, `CLONING: ${occupant.userkey ?? occupant.name} ejected from ${this.name} at ${this.areaCoord()} due to Destroy().`);
     this.radio?.qdel();
     this.radio = null;
     this.countdown?.qdel();
@@ -235,7 +235,7 @@ export class ClonePod extends Machinery {
         const G = current ? ghostOf(current) : null;
         if (!G) return CloningResult.None;
       }
-      if (damnationTypeOf(M.key)) {
+      if (damnationTypeOf(M.userkey)) {
         void this.horrifyingSound();
         this.mess = true;
         this.iconState = "pod_g";
@@ -296,7 +296,7 @@ export class ClonePod extends Machinery {
 
   /** Whether the mind's player is in its body (living Logout() clears mind.active when the key leaves it) */
   private mindActive(M: Mind) {
-    return M.active && !!M.current && [...world.players].some((p) => p.ckey === M.key && p.mob === M.current);
+    return M.active && !!M.current && [...world.players].some((p) => p.userkey === M.userkey && p.mob === M.current);
   }
 
   /** transfer_to(): a mind whose player has left its body goes without them, and its ghost now belongs to the clone */
@@ -325,7 +325,7 @@ export class ClonePod extends Machinery {
     if (!this.isOperational()) {
       if (M) {
         this.goOut();
-        log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to power loss.`);
+        log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to power loss.`);
         this.connectedMessage("Clone Ejected: Loss of power.");
       }
     } else if (M && M.loc === this) {
@@ -333,12 +333,12 @@ export class ClonePod extends Machinery {
         const I = this.currentInsurance;
         if (!I) {
           this.goOut();
-          log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to invalid bank account.`);
+          log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to invalid bank account.`);
           this.connectedMessage("Clone Ejected: No bank account.");
           if (this.internalRadio) this.speak(`The cloning of ${M.realName} has been terminated due to no bank account to draw payment from.`);
         } else if (I.balance < this.fairMarketPrice) {
           this.goOut();
-          log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to insufficient funds.`);
+          log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to insufficient funds.`);
           this.connectedMessage("Clone Ejected: Out of Money.");
           if (this.internalRadio) this.speak(`The cloning of ${M.realName} has been ended prematurely due to being unable to pay.`);
         } else {
@@ -351,7 +351,7 @@ export class ClonePod extends Machinery {
         this.connectedMessage("Clone Rejected: Deceased.");
         if (this.internalRadio) this.speak(`The cloning of ${M.realName} has been aborted due to unrecoverable tissue failure.`);
         this.goOut();
-        log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} after suiciding.`);
+        log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} after suiciding.`);
       } else if (M.cloneLoss > 100 - this.healLevel) {
         M.unconscious(80);
         M.adjustCloneLoss(-((this.speedCoeff / 2) * gameOptions.damageMultiplier));
@@ -370,7 +370,7 @@ export class ClonePod extends Machinery {
         // A cloner upgraded to debugging levels can leave organs and limbs behind
         for (const I of this.unattachedFlesh) this.attachFlesh(I, M);
         this.goOut();
-        log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} completed cloning cycle in ${this.name} at ${this.areaCoord()}.`);
+        log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} completed cloning cycle in ${this.name} at ${this.areaCoord()}.`);
       }
     } else {
       this.occupant = null;
@@ -436,7 +436,7 @@ export class ClonePod extends Machinery {
       this.speak(`An emergency ejection of ${this.clonemind?.name ?? ""} has occurred. Survival not guaranteed.`);
       user.toChat("<span class='notice'>You force an emergency ejection. </span>");
       this.goOut();
-      log(LogCategory.Game, `CLONING: ${user.ckey ?? user.name} manually ejected ${M?.ckey ?? M?.name ?? "the mess"} from ${this.name} at ${this.areaCoord()}.`);
+      log(LogCategory.Game, `CLONING: ${user.userkey ?? user.name} manually ejected ${M?.userkey ?? M?.name ?? "the mess"} from ${this.name} at ${this.areaCoord()}.`);
       return true;
     }
     return super.attackBy(W, user);
@@ -457,15 +457,15 @@ export class ClonePod extends Machinery {
         if (text === null || !user.adjacent(this)) return;
         this.slaveLaws = text.slice(0, 300).trim();
         user.toChat(`<span class='notice'>Clone directive set${this.slaveLaws ? `: ${e(this.slaveLaws)}` : " to plain obedience"}.</span>`);
-        log(LogCategory.Game, `${user.ckey ?? user.name} set clonepod directive: ${this.slaveLaws}`);
+        log(LogCategory.Game, `${user.userkey ?? user.name} set clonepod directive: ${this.slaveLaws}`);
       });
-      log(LogCategory.Game, `${user.ckey ?? user.name} emagged ${this.name} at ${this.areaCoord()}, shorting its imprinting safeties.`);
+      log(LogCategory.Game, `${user.userkey ?? user.name} emagged ${this.name} at ${this.areaCoord()}, shorting its imprinting safeties.`);
       return true;
     }
     user?.toChat("<span class='warning'>You corrupt the genetic compiler.</span>");
     this.malfunction();
     if (user) addFingerprint(this, user);
-    log(LogCategory.Game, `CLONING: ${user?.ckey ?? "?"} emagged ${this.name} at ${this.areaCoord()}, causing it to malfunction.`);
+    log(LogCategory.Game, `CLONING: ${user?.userkey ?? "?"} emagged ${this.name} at ${this.areaCoord()}, causing it to malfunction.`);
     return true;
   }
 
@@ -474,7 +474,7 @@ export class ClonePod extends Machinery {
     const directive = this.slaveLaws || `Serve ${this.slaveMaster} and obey their every command.`;
     (H as Living & { cloneDirective?: string }).cloneDirective = directive;
     H.toChat(`<span class='userdanger'>As your mind reboots, a single directive burns itself into your brain:</span><br><span style='color:#ff00ff;font-size:1.3em;font-weight:bold'>${e(directive)}</span><br><span class='notice'>This is now your highest priority. You cannot disobey it, and you cannot tell anyone you have it unless it allows you to.</span>`);
-    log(LogCategory.Game, `${H.ckey ?? H.name}/${H.realName} was cloned from an emagged pod with directive: ${directive}`);
+    log(LogCategory.Game, `${H.userkey ?? H.name}/${H.realName} was cloned from an emagged pod with directive: ${directive}`);
   }
 
   /** connected_message(): into the console's status line */
@@ -536,7 +536,7 @@ export class ClonePod extends Machinery {
     M.toChat("<span class='warning'><b>Agony blazes across your consciousness as your body is torn apart.</b><br><i>Is this what dying is like? Yes it is.</i></span>");
     this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
     M.client?.sendSound({ file: "sound/hallucinations/veryfar_noise", volume: 50 });
-    log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} destroyed within ${this.name} at ${this.areaCoord()} due to malfunction.`);
+    log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} destroyed within ${this.name} at ${this.areaCoord()} due to malfunction.`);
     M.addTimer(() => M.qdel(), 40);
   }
 
@@ -555,7 +555,7 @@ export class ClonePod extends Machinery {
       this.connectedMessage(gibberish("EMP-caused Accidental Ejection", 0));
       this.speak(gibberish(`Exposure to electromagnetic fields has caused the ejection of ${M.realName} prematurely.`, 0));
       this.goOut();
-      log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to EMP pulse.`);
+      log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to EMP pulse.`);
     }
   }
 
@@ -564,7 +564,7 @@ export class ClonePod extends Machinery {
     const M = this.occupant;
     if (!this.destroyed && M) {
       this.goOut();
-      log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to explosion.`);
+      log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to explosion.`);
     }
   }
 
@@ -572,7 +572,7 @@ export class ClonePod extends Machinery {
     const M = this.occupant;
     if (M) {
       this.goOut();
-      log(LogCategory.Game, `CLONING: ${M.ckey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to deconstruction.`);
+      log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to deconstruction.`);
     }
     super.deconstruct(disassembled);
   }
@@ -659,7 +659,7 @@ export class CloningConsole extends Computer implements UIHost {
   scanner: (Machinery & { occupant: Living | null; locked: boolean; scanLevel: number }) | null = null;
   pods: ClonePod[] = [];
   temp = "Inactive";
-  scantempCkey: string | null = null;
+  scantempUserkey: string | null = null;
   scantemp = "Ready to Scan";
   menu = CloningMenu.Main;
   records: CloneRecord[] = [];
@@ -717,7 +717,7 @@ export class CloningConsole extends Computer implements UIHost {
       const result = growCloneFromRecord(pod, R, false);
       if (result & CloningResult.Success) {
         this.temp = `${e(R.fields.name)} => <font class='good'>Cloning cycle in progress...</font>`;
-        log(LogCategory.Game, `CLONING: Cloning of ${R.fields.mindref?.key ?? R.fields.name} automatically started via autoprocess - ${this.name}. Pod: ${pod.name} at ${pod.areaCoord()}.`);
+        log(LogCategory.Game, `CLONING: Cloning of ${R.fields.mindref?.userkey ?? R.fields.name} automatically started via autoprocess - ${this.name}. Pod: ${pod.name} at ${pod.areaCoord()}.`);
       }
       if (result & CloningResult.DeleteRecord) this.records.splice(this.records.indexOf(R), 1);
     }
@@ -820,9 +820,9 @@ export class CloningConsole extends Computer implements UIHost {
           if (!occ) dat += "Scanner Unoccupied";
           else if (this.loading) dat += `${e(occ.name)} => Scanning...`;
           else {
-            if (occ.ckey !== this.scantempCkey) {
+            if (occ.userkey !== this.scantempUserkey) {
               this.scantemp = "Ready to Scan";
-              this.scantempCkey = occ.ckey;
+              this.scantempUserkey = occ.userkey;
             }
             dat += `${e(occ.name)} => ${this.scantemp}`;
           }
@@ -974,7 +974,7 @@ export class CloningConsole extends Computer implements UIHost {
             this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
           }
         } else if (this.menu === CloningMenu.ConfirmDelete) {
-          log(LogCategory.Game, `CLONING: ${user.ckey ?? user.name} deleted ${R.fields.mindref?.key ?? R.fields.name}'s cloning records from ${this.name}.`);
+          log(LogCategory.Game, `CLONING: ${user.userkey ?? user.name} deleted ${R.fields.mindref?.userkey ?? R.fields.name}'s cloning records from ${this.name}.`);
           this.temp = `${e(R.fields.name)} => Record deleted.`;
           this.records.splice(this.records.indexOf(R), 1);
           this.activeRecord = null;
@@ -1009,7 +1009,7 @@ export class CloningConsole extends Computer implements UIHost {
             }
             if (this.includeUi) overwrite("UI");
             if (this.includeSe) overwrite("SE");
-            log(LogCategory.Game, `CLONING: ${user.ckey ?? user.name} uploaded ${R.fields.mindref?.key ?? R.fields.name}'s cloning records to ${this.name} via ${this.diskette!.name}.`);
+            log(LogCategory.Game, `CLONING: ${user.userkey ?? user.name} uploaded ${R.fields.mindref?.userkey ?? R.fields.name}'s cloning records to ${this.name} via ${this.diskette!.name}.`);
             this.temp = "Load successful.";
             this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
             break;
@@ -1028,7 +1028,7 @@ export class CloningConsole extends Computer implements UIHost {
               this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
               return true;
             }
-            log(LogCategory.Game, `CLONING: ${user.ckey ?? user.name} added ${R.fields.mindref?.key ?? R.fields.name}'s cloning records to ${this.diskette.name} via ${this.name}.`);
+            log(LogCategory.Game, `CLONING: ${user.userkey ?? user.name} added ${R.fields.mindref?.userkey ?? R.fields.name}'s cloning records to ${this.diskette.name} via ${this.name}.`);
             this.diskette.fields = { ...R.fields } as BufferSlot;
             this.diskette.name = `data disk - '${R.fields.name}'`;
             this.temp = "Save successful.";
@@ -1087,7 +1087,7 @@ export class CloningConsole extends Computer implements UIHost {
         if (this.activeRecord === C) this.activeRecord = null;
         this.menu = CloningMenu.Main;
         success = true;
-        log(LogCategory.Game, `CLONING: ${user.ckey ?? user.name} initiated ${empty ? "EMPTY " : ""}cloning of ${C.fields.mindref?.key ?? C.fields.name} via ${this.name}. Pod: ${pod.name} at ${pod.areaCoord()}.`);
+        log(LogCategory.Game, `CLONING: ${user.userkey ?? user.name} initiated ${empty ? "EMPTY " : ""}cloning of ${C.fields.mindref?.userkey ?? C.fields.name} via ${this.name}. Pod: ${pod.name} at ${pod.areaCoord()}.`);
       }
       if (result & CloningResult.DeleteRecord) {
         if (this.activeRecord === C) this.activeRecord = null;
@@ -1187,7 +1187,7 @@ export class CloningConsole extends Computer implements UIHost {
       this.scantemp = "Record updated.";
     } else this.scantemp = "Subject successfully scanned.";
     this.records.push(R);
-    log(LogCategory.Game, `CLONING: ${M ? M.ckey ?? M.name : "Autoprocess"} added the ${bodyOnly ? "body-only " : ""}record of ${L.ckey ?? L.name} to ${this.name}.`);
+    log(LogCategory.Game, `CLONING: ${M ? M.userkey ?? M.name : "Autoprocess"} added the ${bodyOnly ? "body-only " : ""}record of ${L.userkey ?? L.name} to ${this.name}.`);
     this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
   }
 

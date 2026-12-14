@@ -88,7 +88,7 @@ export class CultComm extends CultAction {
     } else if (!(user instanceof Human)) title = "Construct";
     const who = user.name.includes(user.realName) ? e(user.name) : `${e(user.realName)} (as ${e(user.name)})`;
     cultBroadcast(user, `<span class='${span}'><b>${title} ${who}:</b> ${message}</span>`);
-    log(LogCategory.Say, `[cult] ${user.ckey}/${user.name}: ${decodeHtml(message)}`);
+    log(LogCategory.Say, `[cult] ${user.userkey}/${user.name}: ${decodeHtml(message)}`);
   }
 }
 

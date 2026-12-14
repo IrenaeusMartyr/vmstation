@@ -6,9 +6,9 @@ import { cluwnify } from "../game/cluwne";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
-import { Mob } from "../engine/mob";
+import { Mob, Stat } from "../engine/mob";
 import type { Player } from "../net/player";
-import { playersByCkey } from "../net/room";
+import { kickDiscordAccount, playersByUserkey } from "../net/room";
 import { Living } from "../game/mobs/living";
 import { Human } from "../game/mobs/human";
 import { Observer, ghostize } from "../game/mobs/observer";
@@ -27,6 +27,7 @@ import { Master } from "../controllers/master";
 import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
+import { panelLevels, pastRounds, roundLog } from "./web_panel";
 import { adminPM, panelTickets, closeTicket, adminTicketLog } from "./ahelp";
 import { beam } from "../game/effects/beam";
 import { explosion } from "../game/explosion";
@@ -52,7 +53,7 @@ const partOptions = (part: string) => {
   const kind = featureAccessoryKind(part);
   return kind ? accessories(kind) : [];
 };
-import { ChatType, CARDINALS, NORTH } from "@vmstation/shared";
+import { ChatType, CARDINALS, CloseCode, NORTH, S2C } from "@vmstation/shared";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { prompts } from "../game/input";
 import { CentcomPod, launchPod } from "../game/cargo/supplypod";
@@ -110,7 +111,7 @@ function applyAppearance(admin: Player, h: Human, v: Record<string, unknown>) {
     }
   }
   h.updateIcon();
-  adminLog(admin, "appearance", h.name, `edited the appearance of ${h.ckey ?? "npc"}/${h.realName}`);
+  adminLog(admin, "appearance", h.name, `edited the appearance of ${h.userkey ?? "npc"}/${h.realName}`);
 }
 
 let evCache: { id: string; name: string }[] = [];
@@ -120,8 +121,8 @@ function eventListCached() {
 void import("../game/events/events").then((m) => (evCache = m.eventList()));
 
 function adminLog(p: Player, op: string, target: string, text: string) {
-  log(LogCategory.Admin, `${p.ckey} ${op} ${target}: ${text}`);
-  void db.adminLog(p.ckey, op, target, text, SSticker.roundId);
+  log(LogCategory.Admin, `${p.userkey} ${op} ${target}: ${text}`);
+  void db.adminLog(p.userkey, op, target, text, SSticker.roundId);
   for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, ChatType.Admin);
 }
 
@@ -159,7 +160,7 @@ export function viewVariables(a: Atom): [string, string][] {
 }
 
 export function openPlayerPanel(admin: Player, target: Mob) {
-  const tp = target.client ?? [...world.players].find((p) => p.ckey === target.ckey) ?? null;
+  const tp = target.client ?? [...world.players].find((p) => p.userkey === target.userkey) ?? null;
   admin.openWindow({
     id: `admin:pp:${target.id}`,
     kind: "playerpanel",
@@ -170,7 +171,7 @@ export function openPlayerPanel(admin: Player, target: Mob) {
       id: target.id,
       name: target.name,
       realName: target.realName,
-      ckey: target.ckey,
+      userkey: target.userkey,
       type: target.type,
       job: (target as Human).job ?? null,
       stat: target.stat,
@@ -178,7 +179,7 @@ export function openPlayerPanel(admin: Player, target: Mob) {
       connected: !!tp?.connected,
       rank: tp?.rank ?? null,
       expLiving: tp ? getExpLiving(tp) : null,
-      antagRep: tp ? (antagRep.get(tp.ckey) ?? 0) : null,
+      antagRep: tp ? (antagRep.get(tp.userkey) ?? 0) : null,
       muted: tp?.muted ?? 0,
       antags: target.mind ? target.mind.antagDatums.map((a) => a.name) : [],
       area: target.getTurf()?.area.name ?? "nullspace",
@@ -208,7 +209,7 @@ function adminPanelData(p: Player) {
     server: r & R_SERVER ? serverData() : null,
     debug: r & R_DEBUG ? debugData() : null,
     players: [...world.players].map((x) => ({
-      ckey: x.ckey,
+      userkey: x.userkey,
       key: x.key,
       connected: x.connected,
       mob: x.mob ? { id: x.mob.id, name: x.mob.name, type: x.mob.type, stat: x.mob.stat, job: (x.mob as Human).job ?? null, area: x.mob.getTurf()?.area.name ?? "" } : null,
@@ -221,6 +222,8 @@ function adminPanelData(p: Player) {
     modes: ["secret", ...modeTags()],
     events: eventListCached(),
     chat: chatState,
+    panel: p.inPanel,
+    levels: panelLevels(),
   };
 }
 
@@ -249,7 +252,8 @@ function debugData() {
 
 /** Original check_rights() per panel action. 0 = any admin. Actions missing here are refused */
 const ACTION_RIGHTS: Record<string, number> = {
-  refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0,
+  refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0, ping: 0,
+  rounds: R_ADMIN, roundlog: R_ADMIN, respawn: R_ADMIN, jumpz: R_ADMIN,
   pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN, modantagrep: R_ADMIN,
   centcomreply: R_ADMIN, syndicatereply: R_ADMIN, set_selfdestruct_code: R_ADMIN,
   mode: R_ADMIN, toggle: R_ADMIN, announce: R_ADMIN, aghost: R_ADMIN, jumpcoord: R_ADMIN,
@@ -271,7 +275,7 @@ registerUI("admin", async (p, action, params) => {
     return;
   }
   const target = params.id !== undefined ? world.get<Mob>(Number(params.id)) : undefined;
-  const tp = typeof params.ckey === "string" ? playersByCkey.get(params.ckey) : target?.client ?? undefined;
+  const tp = typeof params.userkey === "string" ? playersByUserkey.get(params.userkey) : target?.client ?? undefined;
   switch (action) {
     case "refresh":
       p.updateWindow("admin:panel", adminPanelData(p));
@@ -327,7 +331,7 @@ registerUI("admin", async (p, action, params) => {
     case "set_selfdestruct_code": {
       const code = randomNukecode();
       for (const SD of world.instancesOf(Nuke)) if (SD.isType("/obj/machinery/nuclearbomb/selfdestruct")) SD.rCode = code;
-      messageAdmins(`${keyName(p.ckey)} has set the self-destruct code to "${code}".`);
+      messageAdmins(`${keyName(p.userkey)} has set the self-destruct code to "${code}".`);
       return;
     }
     case "pm":
@@ -335,21 +339,20 @@ registerUI("admin", async (p, action, params) => {
       return;
     case "kick":
       if (tp?.conn) {
-        tp.send("kicked", { reason: String(params.reason ?? "kicked by an admin") });
-        tp.conn.leave(4001);
-        adminLog(p, "kick", tp.ckey, `kicked ${tp.ckey}: ${params.reason ?? ""}`);
+        kickDiscordAccount(tp.discordId, String(params.reason ?? "kicked by an admin"));
+        adminLog(p, "kick", tp.userkey, `kicked ${tp.userkey}: ${params.reason ?? ""}`);
       }
       return;
     case "mute":
-      if (tp) cmdAdminMute(p, tp.ckey, Number(params.flag) as Mute);
+      if (tp) cmdAdminMute(p, tp.userkey, Number(params.flag) as Mute);
       return;
     case "ban":
-      return doBan(p, String(params.ckey ?? target?.ckey ?? ""), params);
+      return doBan(p, String(params.userkey ?? target?.userkey ?? ""), params);
     case "unban":
-      await db.unban(Number(params.banId), p.ckey);
+      await db.unban(Number(params.banId), p.userkey);
       return;
     case "bans": {
-      const bans = await db.allBans(typeof params.ckey === "string" ? params.ckey : undefined);
+      const bans = await db.allBans(typeof params.userkey === "string" ? params.userkey : undefined);
       p.openWindow({ id: "admin:bans", kind: "bans", title: "Ban Panel", width: 640, height: 520, data: { bans } });
       return;
     }
@@ -358,10 +361,10 @@ registerUI("admin", async (p, action, params) => {
       if (target) openPlayerPanel(p, target);
       return;
     case "playtime":
-      await showExpPanel(p, playersByCkey.get(String(params.ckey ?? "")));
+      await showExpPanel(p, playersByUserkey.get(String(params.userkey ?? "")));
       return;
     case "notes":
-      await browseMessages(p, { targetCkey: String(params.ckey ?? ""), agegate: true });
+      await browseMessages(p, { targetUserkey: String(params.userkey ?? ""), agegate: true });
       return;
     case "ticket":
       if (params.close) closeTicket(p, Number(params.ticket), params.close === "resolved" ? "resolved" : "closed");
@@ -506,8 +509,8 @@ registerUI("admin", async (p, action, params) => {
     case "setrank": {
       if (!tp) return;
       const rank = String(params.rank ?? "");
-      const out = await runConsoleLine(rank === "none" ? `deop ${tp.ckey}` : `op ${tp.ckey} ${rank}`, p.rights);
-      adminLog(p, "setrank", tp.ckey, `set the rank of ${tp.ckey} to ${rank}`);
+      const out = await runConsoleLine(rank === "none" ? `deop ${tp.userkey}` : `op ${tp.userkey} ${rank}`, p.rights);
+      adminLog(p, "setrank", tp.userkey, `set the rank of ${tp.userkey} to ${rank}`);
       p.toChat(`<span class='adminnotice'>${escapeHtml(out)}</span>`);
       p.updateWindow("admin:panel", adminPanelData(p));
       return;
@@ -573,6 +576,47 @@ registerUI("admin", async (p, action, params) => {
     case "stopsound":
       for (const x of world.players) x.sendSound({ file: "", volume: 0, channel: "admin", stop: true });
       return;
+    // The web admin panel: get a player's attention (the adminhelp sound and a flashing tab, whatever their prefs)
+    case "ping":
+      if (tp?.connected) {
+        tp.sendSound({ file: "sound/effects/adminhelp", volume: 100, channel: "admin" });
+        tp.windowFlash(true);
+        tp.toChat(`<span class='adminhelp'>${escapeHtml(p.fakekey ? "An administrator" : p.key)} is trying to get your attention.</span>`);
+        adminTicketLog(tp.userkey, `${escapeHtml(p.key)} pinged ${escapeHtml(tp.key)}.`);
+      }
+      return;
+    // The panel's Respawn: a ghost (or a dead body's player) back to the lobby, as the player panel's "Send back to Lobby"
+    case "respawn": {
+      if (!tp?.connected || !tp.mob) return;
+      const M = tp.mob;
+      if (!(M instanceof Observer) && !(M instanceof Living && M.stat === Stat.Dead)) return p.toChat("<span class='notice'>Only the dead and ghosts can be sent back to the lobby.</span>");
+      adminLog(p, "respawn", tp.userkey, `sent ${tp.userkey} back to the lobby`);
+      messageAdmins(`${escapeHtml(p.key)} has sent ${escapeHtml(tp.key)} back to the Lobby.`);
+      tp.setMob(null);
+      tp.inLobby = true;
+      tp.send(S2C.lobby, SSticker.lobbyPacket(tp));
+      if (M instanceof Observer) M.qdel();
+      return;
+    }
+    case "rounds":
+      p.openWindow({ id: "admin:rounds", kind: "pastrounds", title: "Past Rounds", width: 640, height: 520, data: { rounds: await pastRounds(), current: SSticker.roundId } });
+      return;
+    case "roundlog": {
+      const id = Number(params.round);
+      if (!Number.isInteger(id) || id < 0) return;
+      const data = await roundLog(id, String(params.category ?? ""), String(params.filter ?? "").slice(0, 200));
+      const open = { id: "admin:roundlog", kind: "roundlog", title: `Round ${id}`, width: 820, height: 600, data };
+      if (params.refine) p.updateWindow(open.id, data);
+      else p.openWindow(open);
+      return;
+    }
+    // The panel's map buttons: the middle of another level
+    case "jumpz": {
+      const L = world.level(Number(params.z));
+      const t = L && world.turfAt(Math.floor(L.width / 2), Math.floor(L.height / 2), L.z);
+      if (t && p.mob instanceof Observer) p.mob.forceMove(t);
+      return;
+    }
   }
 });
 
@@ -590,21 +634,20 @@ function setVar(p: Player, target: Atom, name: string, value: string) {
   adminLog(p, "setvar", target.name, `set ${target.name}.${name} to ${value}`);
 }
 
-async function doBan(p: Player, ckey: string, params: Record<string, unknown>) {
-  if (!p.checkRights(R_BAN) || !ckey) return;
+async function doBan(p: Player, userkey: string, params: Record<string, unknown>) {
+  if (!p.checkRights(R_BAN) || !userkey) return;
   const minutes = Number(params.minutes) || 0;
   const kind = params.kind === "role" ? "role" : params.kind === "cluwne" ? "cluwne" : "server";
   const reason = String(params.reason ?? "no reason given").slice(0, 2000);
   const roles = Array.isArray(params.roles) ? (params.roles as string[]) : [null];
-  const tp = playersByCkey.get(ckey);
+  const tp = playersByUserkey.get(userkey);
   for (const role of roles) {
-    await db.addBan({ kind, role: kind === "role" ? role : null, reason, ckey, ip: kind === "server" ? tp?.ip ?? null : null, aCkey: p.ckey, expires: minutes ? Date.now() + minutes * 60000 : 0, roundId: SSticker.roundId });
+    await db.addBan({ kind, role: kind === "role" ? role : null, reason, userkey, ip: kind === "server" ? tp?.ip ?? null : null, aUserkey: p.userkey, expires: minutes ? Date.now() + minutes * 60000 : 0, roundId: SSticker.roundId });
   }
-  adminLog(p, "ban", ckey, `${kind}-banned ${ckey}${kind === "role" ? ` from ${roles.join(", ")}` : ""} ${minutes ? `for ${minutes} minutes` : "permanently"}: ${reason}`);
+  adminLog(p, "ban", userkey, `${kind}-banned ${userkey}${kind === "role" ? ` from ${roles.join(", ")}` : ""} ${minutes ? `for ${minutes} minutes` : "permanently"}: ${reason}`);
   if (!tp) return;
   if (kind === "server" && tp.conn) {
-    tp.send("kicked", { reason: `You have been banned. Reason: ${reason}`, banned: true });
-    tp.conn.leave(4003);
+    kickDiscordAccount(tp.discordId, `You have been banned. Reason: ${reason}`, CloseCode.Banned);
   } else if (kind === "role") {
     for (const r of roles) if (r) tp.roleBans.set(r, { until: minutes ? Date.now() + minutes * 60000 : 0, reason });
     tp.toChat(`<span class='boldannounce'>You have been banned from ${escapeHtml(roles.join(", "))}. Reason: ${escapeHtml(reason)}</span>`);
@@ -722,7 +765,7 @@ export async function smite(p: Player, target: Living) {
 
 /** punish_log() */
 function punishLog(p: Player, whom: Mob, punishment: string) {
-  const msg = `${keyName(p.mob ?? p.ckey)} punished ${keyName(whom)} with ${punishment}.`;
+  const msg = `${keyName(p.mob ?? p.userkey)} punished ${keyName(whom)} with ${punishment}.`;
   messageAdmins(msg);
   adminTicketLog(whom, escapeHtml(msg));
   log(LogCategory.Admin, msg);
@@ -749,7 +792,7 @@ function bluespaceArtillery(p: Player, target: Living) {
 export function toggleAdmin(p: Player) {
   if (p.rank) {
     deactivate(p);
-    log(LogCategory.Admin, `${p.ckey} deadminned`);
+    log(LogCategory.Admin, `${p.userkey} deadminned`);
     p.toChat("<span class='interface'>You are now a normal player.</span>");
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Deadmin");
   } else if (p.holdRank) {
@@ -759,7 +802,7 @@ export function toggleAdmin(p: Player) {
       p.rank = p.holdRank;
       p.holdRank = null;
     }
-    log(LogCategory.Admin, `${p.ckey} readminned`);
+    log(LogCategory.Admin, `${p.userkey} readminned`);
     p.toChat("<span class='interface'>You are an admin again.</span>");
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Readmin");
   }
@@ -806,12 +849,12 @@ addConsoleCommand({ name: "delay", help: "delay <seconds> - set the round start 
 addConsoleCommand({ name: "mode", help: "mode <name> - set next mode (secret, extended, traitor...)", run: (a) => { if (a[0] === "secret" || modeTags().includes(a[0])) { SSticker.modeChoice = a[0]; return `mode set to ${a[0]}`; } return `modes: secret ${modeTags().join(" ")}`; } });
 addConsoleCommand({ name: "endround", help: "end the round", run: () => { SSticker.endRound("Round ended from the server console."); } });
 addConsoleCommand({ name: "reboot", help: "reboot the world (restarts if run via build/run.sh)", run: () => { reboot(); return "rebooting"; } });
-addConsoleCommand({ name: "ban", rights: R_BAN, help: "ban <ckey> <minutes|0> <reason...>", run: async (a) => {
-  await db.addBan({ kind: "server", role: null, reason: a.slice(2).join(" ") || "banned from console", ckey: a[0], ip: null, aCkey: "CONSOLE", expires: Number(a[1]) ? Date.now() + Number(a[1]) * 60000 : 0, roundId: SSticker.roundId });
-  const tp = playersByCkey.get(a[0]);
+addConsoleCommand({ name: "ban", rights: R_BAN, help: "ban <userkey> <minutes|0> <reason...>", run: async (a) => {
+  await db.addBan({ kind: "server", role: null, reason: a.slice(2).join(" ") || "banned from console", userkey: a[0], ip: null, aUserkey: "CONSOLE", expires: Number(a[1]) ? Date.now() + Number(a[1]) * 60000 : 0, roundId: SSticker.roundId });
+  const tp = playersByUserkey.get(a[0]);
   tp?.conn?.leave(4003);
   return `banned ${a[0]}`;
 } });
 addConsoleCommand({ name: "unban", rights: R_BAN, help: "unban <ban id>", run: async (a) => { await db.unban(Number(a[0]), "CONSOLE"); return "unbanned"; } });
-addConsoleCommand({ name: "bans", rights: R_BAN, help: "bans [ckey] - list active bans", run: async (a) => (await db.allBans(a[0])).map((b) => `  #${b.id} ${b.ckey} ${b.kind}${b.role ? `(${b.role})` : ""} ${b.expires ? new Date(b.expires).toISOString() : "perm"}: ${b.reason}`).join("\n") || "  no bans" });
+addConsoleCommand({ name: "bans", rights: R_BAN, help: "bans [userkey] - list active bans", run: async (a) => (await db.allBans(a[0])).map((b) => `  #${b.id} ${b.userkey} ${b.kind}${b.role ? `(${b.role})` : ""} ${b.expires ? new Date(b.expires).toISOString() : "perm"}: ${b.reason}`).join("\n") || "  no bans" });
 addConsoleCommand({ name: "announce", help: "announce <text> - priority announcement", run: (a) => { world.broadcast(`<span class='announce'><b>Priority Announcement</b><br>${escapeHtml(a.join(" "))}</span>`, ChatType.Announce); } });

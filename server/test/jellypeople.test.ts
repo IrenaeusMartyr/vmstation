@@ -41,9 +41,9 @@ test("jellypeople", async () => {
   const { Player } = (await import("../src/net/player")) as any;
   void Player;
   const s = mk("slime");
-  const player: any = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, mob: s, ckey: "slimey", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.ckey = this.ckey; } }, toChat() {}, notify() {}, send() {}, queueHud() {}, eyeTurf() { return this.mob?.getTurf(); }, isAdmin() { return false; }, openWindow(w: any) { this.window = w; } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  const player: any = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, mob: s, userkey: "slimey", setMob(m: any) { if (this.mob) this.mob.client = null; this.mob = m; if (m) { m.client = this; m.userkey = this.userkey; } }, toChat() {}, notify() {}, send() {}, queueHud() {}, eyeTurf() { return this.mob?.getTurf(); }, isAdmin() { return false; }, openWindow(w: any) { this.window = w; } } as any, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   s.client = player;
-  s.ckey = "slimey";
+  s.userkey = "slimey";
   (await import("../src/game/mind")).syncMind(s);
   world.players.add(player);
   s.bloodVolume = 1200;

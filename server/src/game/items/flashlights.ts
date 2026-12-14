@@ -163,7 +163,7 @@ export class EmpFlashlight extends Flashlight {
     }
     this.empCurCharges -= 1;
     if (A.isType("/mob")) {
-      log(LogCategory.Attack, `${user.ckey ?? user.name} attacked ${(A as Mob).ckey ?? A.name} with an EMP-light`);
+      log(LogCategory.Attack, `${user.userkey ?? user.name} attacked ${(A as Mob).userkey ?? A.name} with an EMP-light`);
       A.visibleMessage(`<span class='danger'>${e(user.name)} blinks the ${e(this.name)} at the ${e(A.name)}.</span>`, `<span class='userdanger'>${e(user.name)} blinks the ${e(this.name)} at you.</span>`);
     } else A.visibleMessage(`<span class='danger'>${e(user.name)} blinks the ${e(this.name)} at the ${e(A.name)}.</span>`);
     user.toChat(`The ${e(this.name)} now has ${this.empCurCharges} charge${this.empCurCharges === 1 ? "" : "s"}.</span>`);

@@ -21,7 +21,7 @@ test("brainwashing, mines and the blood contract", async () => {
   const human = (name: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floors[next++ * 7]);
     h.realName = h.name = name;
-    h.ckey = name.toLowerCase().replace(/ /g, "");
+    h.userkey = name.toLowerCase().replace(/ /g, "");
     const log: string[] = [];
     chat.set(h, log);
     h.toChat = (m: string) => log.push(m);
@@ -30,7 +30,7 @@ test("brainwashing, mines and the blood contract", async () => {
   };
   const heard = (h: any, text: string) => chat.get(h)!.some((m) => m.includes(text));
   const withClient = (h: any) => {
-    const base: any = { ckey: h.ckey, mob: h, prefs: {}, roleBans: new Map(), left: false, connected: true, conn: { leave: () => (base.left = true) } };
+    const base: any = { userkey: h.userkey, mob: h, prefs: {}, roleBans: new Map(), left: false, connected: true, conn: { leave: () => (base.left = true) } };
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     h.client = p;
     world.players.add(p);

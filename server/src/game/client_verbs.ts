@@ -102,7 +102,7 @@ async function selfPlaytime(p: Player): Promise<void> {
     return;
   }
   const body = `<BR>Playtime:${await getExpReport(p)}`;
-  p.openWindow({ id: `playerplaytime:${p.ckey}`, kind: "browse", title: `Playtime for ${p.key}`, width: 550, height: 615, data: { html: body } });
+  p.openWindow({ id: `playerplaytime:${p.userkey}`, kind: "browse", title: `Playtime for ${p.key}`, width: 550, height: 615, data: { html: body } });
 }
 
 /** get_policy_keywords(): the mob's type, its job and special role, its antagonists, its species or its brain's MMI */
@@ -144,7 +144,7 @@ export function pray(M: Mob, text: string): void {
   if (sayState.disabled) return void M.toChat("<span class='danger'>Speech is currently admin-disabled.</span>");
   let msg = text.slice(0, MAX_MESSAGE_LEN - 1);
   if (!msg) return;
-  log(LogCategory.Prayer, `${M.client?.key ?? M.ckey}/(${M.name}): ${msg}`);
+  log(LogCategory.Prayer, `${M.client?.key ?? M.userkey}/(${M.name}): ${msg}`);
   const C = M.client;
   if (C) {
     if (C.muted & Mute.Pray) {
@@ -185,16 +185,16 @@ export function pray(M: Mob, text: string): void {
 /** toggleooc(): "Toggle OOC" */
 export function toggleOocVerb(p: Player): void {
   toggleOoc();
-  log(LogCategory.Admin, `${keyName(p.ckey)} toggled OOC.`);
-  messageAdmins(`${keyName(p.ckey)} toggled OOC.`);
+  log(LogCategory.Admin, `${keyName(p.userkey)} toggled OOC.`);
+  messageAdmins(`${keyName(p.userkey)} toggled OOC.`);
   SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle OOC", chatState.oocEnabled ? "Enabled" : "Disabled"]);
 }
 
 /** toggleoocdead(): "Toggle Dead OOC" */
 export function toggleDoocVerb(p: Player): void {
   toggleDooc();
-  log(LogCategory.Admin, `${keyName(p.ckey)} toggled OOC.`);
-  messageAdmins(`${keyName(p.ckey)} toggled Dead OOC.`);
+  log(LogCategory.Admin, `${keyName(p.userkey)} toggled OOC.`);
+  messageAdmins(`${keyName(p.userkey)} toggled Dead OOC.`);
   SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Toggle Dead OOC", chatState.doocEnabled ? "Enabled" : "Disabled"]);
 }
 
@@ -204,11 +204,11 @@ async function setAdminNotice(p: Player): Promise<void> {
   const notice = await prompts.text(p.mob, "Set Notice", "Set a public notice for this round. Everyone who joins the server will see it.\n(Leaving it blank will delete the current notice):", MAX_MESSAGE_LEN);
   if (notice === null || notice === adminNotice) return;
   if (notice === "") {
-    messageAdmins(`${keyName(p.ckey)} removed the admin notice.`);
-    log(LogCategory.Admin, `${keyName(p.ckey)} removed the admin notice:\n${adminNotice}`);
+    messageAdmins(`${keyName(p.userkey)} removed the admin notice.`);
+    log(LogCategory.Admin, `${keyName(p.userkey)} removed the admin notice:\n${adminNotice}`);
   } else {
-    messageAdmins(`${keyName(p.ckey)} set the admin notice.`);
-    log(LogCategory.Admin, `${keyName(p.ckey)} set the admin notice:\n${notice}`);
+    messageAdmins(`${keyName(p.userkey)} set the admin notice.`);
+    log(LogCategory.Admin, `${keyName(p.userkey)} set the admin notice:\n${notice}`);
     world.broadcast(`<span class='adminnotice'><b>Admin Notice:</b>\n \t ${escapeHtml(notice)}</span>`);
   }
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Set Admin Notice");

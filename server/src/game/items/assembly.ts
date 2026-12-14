@@ -242,8 +242,8 @@ export class Signaler extends Assembly {
     this.radioConnection.postSignal(this, new Signal({ code: this.code }));
     const T = this.getTurf();
     if (user && T) {
-      logSignaler(`${user.ckey ?? user.name} used ${this.name} @ location (${T.x},${T.y},${T.z}) : ${formatFrequency(this.frequency)}/${this.code}`);
-      log(LogCategory.Game, `${user.ckey} signaled ${formatFrequency(this.frequency)}/${this.code} at ${T.x},${T.y},${T.z}`);
+      logSignaler(`${user.userkey ?? user.name} used ${this.name} @ location (${T.x},${T.y},${T.z}) : ${formatFrequency(this.frequency)}/${this.code}`);
+      log(LogCategory.Game, `${user.userkey} signaled ${formatFrequency(this.frequency)}/${this.code} at ${T.x},${T.y},${T.z}`);
     }
   }
   /** receive_signal(): the right code pulses it and it beeps */
@@ -414,7 +414,7 @@ export class Timer extends Assembly {
     switch (action) {
       case "toggle":
         this.timing = !this.timing;
-        if (this.timing && this.pair?.loc?.isType("/obj/item/transfer_valve")) log(LogCategory.Attack, `${user.ckey} activated a ${this.name} attachment on ${this.pair.loc.name}`);
+        if (this.timing && this.pair?.loc?.isType("/obj/item/transfer_valve")) log(LogCategory.Attack, `${user.userkey} activated a ${this.name} attachment on ${this.pair.loc.name}`);
         this.updateIcon();
         break;
       case "loop":

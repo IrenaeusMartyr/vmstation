@@ -250,7 +250,7 @@ export class Uplink implements PdaAttachment, RadioAttachment, PenAttachment {
     U.purchase(user, this);
     if (U.limitedStock > 0) U.limitedStock -= 1;
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "traitor_uplink_items_bought", 1, [U.initialName, String(U.cost)]);
-    log(LogCategory.Game, `${user.ckey} bought ${U.initialName} for ${U.cost} TC`);
+    log(LogCategory.Game, `${user.userkey} bought ${U.initialName} for ${U.cost} TC`);
     return true;
   }
 
@@ -264,7 +264,7 @@ export class Uplink implements PdaAttachment, RadioAttachment, PenAttachment {
 
   /** implanting(): the uplink belongs to whoever implants it */
   implanting(user: Mob | null): void {
-    if (user?.ckey) this.owner = user.ckey;
+    if (user?.userkey) this.owner = user.userkey;
   }
 
   /** new_implant(): a second uplink implant pours its telecrystals into the one already there */

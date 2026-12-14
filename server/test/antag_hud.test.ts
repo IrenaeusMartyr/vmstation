@@ -25,7 +25,7 @@ test("antag HUDs", async () => {
   let next = 0;
   const human = (name: string, job = "Assistant") => {
     const h = world.spawn<any>("/mob/living/carbon/human", floors[next++ * 5]);
-    h.ckey = name.toLowerCase().replace(/ /g, "");
+    h.userkey = name.toLowerCase().replace(/ /g, "");
     h.realName = h.name = name;
     h.toChat = () => {};
     mindOf(h).assignedRole = job;
@@ -60,7 +60,7 @@ test("antag HUDs", async () => {
   // The admin combo HUD shows every antag HUD and the advanced data HUDs, judged by the traitor HUD
   const admin = human("Ada Admin");
   const said: string[] = [];
-  const player: any = { mob: admin, ckey: "adaadmin", prefs: { comboHudLighting: false }, checkRights: () => true, toChat: (m: string) => said.push(m) };
+  const player: any = { mob: admin, userkey: "adaadmin", prefs: { comboHudLighting: false }, checkRights: () => true, toChat: (m: string) => said.push(m) };
   assert.ok(!hasAntagHud(admin));
   toggleComboHud(player);
   assert.ok(hasAntagHud(admin));

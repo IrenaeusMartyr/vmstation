@@ -508,7 +508,7 @@ export class OneTankBomb extends Item implements PulseTarget {
       if (!W.toolStartCheck(user, 0)) return true;
       if (await W.useTool(this, user, 0, 40)) {
         this.status = true;
-        log(LogCategory.Attack, `${user.ckey} welded a single tank bomb at ${this.x},${this.y},${this.z} | Temp: ${(this.bombtank?.air.temperature ?? T0C) - T0C}`);
+        log(LogCategory.Attack, `${user.userkey} welded a single tank bomb at ${this.x},${this.y},${this.z} | Temp: ${(this.bombtank?.air.temperature ?? T0C) - T0C}`);
         user.toChat(`<span class='notice'>A pressure hole has been bored to ${e(this.bombtank?.name ?? "")} valve. ${e(this.bombtank?.name ?? "")} can now be ignited.</span>`);
       }
       return true;

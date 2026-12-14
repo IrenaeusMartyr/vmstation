@@ -24,13 +24,13 @@ test("pai", async () => {
     if (free(t) && [1, 2, 3].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const makePlayer = (ckey: string) => {
+  const makePlayer = (userkey: string) => {
     const chat: string[] = [];
     const windows: any[] = [];
     const base: any = {
-      ckey, key: ckey, prefs: { ...defaultPreferences(ckey), realName: `${ckey} Smith`, beSpecial: ["pAI"] }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
+      userkey, key: userkey, prefs: { ...defaultPreferences(userkey), realName: `${userkey} Smith`, beSpecial: ["pAI"] }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
       chat, windows,
-      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = ckey; },
+      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.userkey = userkey; },
       toChat(h: string) { chat.push(h); },
       openWindow(w: any) { windows.push(w); },
       checkRights: () => false, isAdmin: () => false, isMentor: () => false,
@@ -46,7 +46,7 @@ test("pai", async () => {
   runVerb(ghostPlayer, "paisetup", {});
   await handleUIAction(ghostPlayer, "pairecruit:main", "new", { option: "name", value: "Buddy<b>" });
   await handleUIAction(ghostPlayer, "pairecruit:main", "new", { option: "submit" });
-  const candidate = paiCandidates.find((c) => c.key === "volunteer");
+  const candidate = paiCandidates.find((c) => c.userkey === "volunteer");
   assert.ok(candidate?.ready, "submitted");
   assert.equal(candidate?.name, "Buddyb", "sanitized");
 

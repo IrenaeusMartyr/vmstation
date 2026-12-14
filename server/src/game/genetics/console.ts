@@ -1007,13 +1007,13 @@ export class DnaInjector extends Item {
   inject(M: Carbon, user: Mob): boolean {
     if (!this.canTake(M)) return false;
     M.radiation += rand(Math.floor(20 / this.damageCoeff ** 2), Math.floor(50 / this.damageCoeff ** 2));
-    let logMsg = `${user.ckey ?? "?"}/${user.name} injected ${M.ckey ?? "npc"}/${M.name} with the ${this.name}`;
+    let logMsg = `${user.userkey ?? "?"}/${user.name} injected ${M.userkey ?? "npc"}/${M.name} with the ${this.name}`;
     const D = getDNA(M);
     for (const HM of this.removeMutations) D.removeMutation(HM);
     for (const HM of this.addMutations) {
       const path = typeof HM === "string" ? HM : HM.type;
       if (path === RACEMUT) {
-        messageAdmins(`${e(user.ckey ?? "?")} injected ${e(M.ckey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
+        messageAdmins(`${e(user.userkey ?? "?")} injected ${e(M.userkey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
         logMsg += " (MONKEY)";
       }
       if (D.mutationInSequence(path)) D.activateMutation(HM);
@@ -1039,13 +1039,13 @@ export class DnaInjector extends Item {
     if (!user.hasHands()) return void user.toChat("<span class='warning'>You don't have the dexterity to do this!</span>"), true;
     if (this.used) return void user.toChat("<span class='warning'>This injector is used up!</span>"), true;
     if (target instanceof Human && !target.canInject(user, true)) return true;
-    log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} attempted to inject ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? "?"}/${user.name} attempted to inject ${target.userkey ?? "npc"}/${target.name} with ${this.name}`);
     if (target !== user) {
       target.visibleMessage(`<span class='danger'>${e(user.name)} is trying to inject ${e(target.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} is trying to inject you with ${e(this.name)}!</span>`);
       if (!(await user.doMob(target)) || this.used) return true;
       target.visibleMessage(`<span class='danger'>${e(user.name)} injects ${e(target.name)} with the syringe with ${e(this.name)}!`, `<span class='userdanger'>${e(user.name)} injects you with the syringe with ${e(this.name)}!</span>`);
     } else user.toChat(`<span class='notice'>You inject yourself with ${e(this.name)}.</span>`);
-    log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} injected ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? "?"}/${user.name} injected ${target.userkey ?? "npc"}/${target.name} with ${this.name}`);
     if (!(target instanceof Carbon) || !this.inject(target, user)) user.toChat(`<span class='notice'>It appears that ${e(target.name)} does not have compatible DNA.</span>`);
     this.used = true;
     this.iconState = "dnainjector0";
@@ -1066,7 +1066,7 @@ export class TimedInjector extends DnaInjector {
     }
     if (!hasDNA(M) || M.hasTrait(Trait.BadDna)) return false;
     M.radiation += rand(Math.floor(20 / this.damageCoeff ** 2), Math.floor(50 / this.damageCoeff ** 2));
-    let logMsg = `${user.ckey ?? "?"}/${user.name} injected ${M.ckey ?? "npc"}/${M.name} with the ${this.name}`;
+    let logMsg = `${user.userkey ?? "?"}/${user.name} injected ${M.userkey ?? "npc"}/${M.name} with the ${this.name}`;
     const endtime = world.time + this.duration;
     let D = getDNA(M);
     for (const mutation of this.removeMutations) {
@@ -1078,7 +1078,7 @@ export class TimedInjector extends DnaInjector {
       // Permanent mutations already there are skipped
       if (D.getMutation(mutation)) continue;
       if (mutation === RACEMUT && M instanceof Human) {
-        messageAdmins(`${e(user.ckey ?? "?")} injected ${e(M.ckey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
+        messageAdmins(`${e(user.userkey ?? "?")} injected ${e(M.userkey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
         logMsg += " (MONKEY)";
       }
       // The original passes the end time as the timer itself
@@ -1120,7 +1120,7 @@ export class Activator extends DnaInjector {
   override inject(M: Carbon, user: Mob): boolean {
     if (!this.canTake(M)) return false;
     M.radiation += rand(Math.floor(20 / this.damageCoeff ** 2), Math.floor(50 / this.damageCoeff ** 2));
-    let logMsg = `${user.ckey ?? "?"}/${user.name} injected ${M.ckey ?? "npc"}/${M.name} with the ${this.name}`;
+    let logMsg = `${user.userkey ?? "?"}/${user.name} injected ${M.userkey ?? "npc"}/${M.name} with the ${this.name}`;
     const D = getDNA(M);
     for (const HM of this.addMutations) {
       const mutation = typeof HM === "string" ? HM : HM.type;

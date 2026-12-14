@@ -275,7 +275,7 @@ export class AreaEditor extends Item implements UIHost {
     }
     renameArea(A, str);
     user.toChat(`<span class='notice'>You rename the '${e(prevname)}' to '${e(str)}'.</span>`);
-    log(LogCategory.Game, `${user.ckey ?? user.name} has renamed ${prevname} to ${str}`);
+    log(LogCategory.Game, `${user.userkey ?? user.name} has renamed ${prevname} to ${str}`);
     return true;
   }
 }

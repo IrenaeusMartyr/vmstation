@@ -11,7 +11,7 @@ import { messageAdmins } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { R_DEBUG, R_FUN, R_VAREDIT } from "./rights";
-import { allOfType, dirHint, textOf, typeOf, varsOf, vvEditVar, vvGetClass, vvGetValue, vvSubtypePrompt, VV, VV_CKEY_EDIT, VV_ICON_EDIT_LOCK, VV_LOCKED } from "./view_variables";
+import { allOfType, dirHint, textOf, typeOf, varsOf, vvEditVar, vvGetClass, vvGetValue, vvSubtypePrompt, VV, VV_USERKEY_EDIT, VV_ICON_EDIT_LOCK, VV_LOCKED } from "./view_variables";
 
 /** GLOB.VVpixelmovement */
 const VV_PIXEL_MOVEMENT = new Set(["step_x", "step_y", "step_size", "bound_height", "bound_width", "bound_x", "bound_y"]);
@@ -44,7 +44,7 @@ async function massmodifyVariables(p: Player, O: object, varName: string | null,
   else variable = varName;
   if (!variable || !(variable in O)) return;
   const varValue = (O as Record<string, unknown>)[variable];
-  if (VV_CKEY_EDIT.has(variable)) return p.toChat("It's forbidden to mass-modify ckeys. It'll crash everyone's client you dummy.");
+  if (VV_USERKEY_EDIT.has(variable)) return p.toChat("It's forbidden to mass-modify userkeys. It'll crash everyone's client you dummy.");
   if (VV_LOCKED.has(variable) && !p.checkRights(R_DEBUG)) return;
   if (VV_ICON_EDIT_LOCK.has(variable) && !p.checkRights(R_FUN | R_DEBUG)) return;
   if (VV_PIXEL_MOVEMENT.has(variable)) {
@@ -114,7 +114,7 @@ async function massmodifyVariables(p: Player, O: object, varName: string | null,
   if (!accepted) return p.toChat("Every object rejected your edit");
   if (rejected) p.toChat(`${rejected} out of ${count} objects rejected your edit`);
   const now = String((O as Record<string, unknown>)[variable]);
-  info(`### MassVarEdit by ${p.ckey}: ${typeOf(O)} (A/R ${accepted}/${rejected}) ${variable}=${e(now)}`);
+  info(`### MassVarEdit by ${p.userkey}: ${typeOf(O)} (A/R ${accepted}/${rejected}) ${variable}=${e(now)}`);
   log(LogCategory.Admin, `${keyName(usr)} mass modified ${originalName}'s ${variable} to ${now} (${accepted} objects modified)`);
   messageAdmins(`${keyName(usr)} mass modified ${e(originalName)}'s ${e(variable)} to ${e(now)} (${accepted} objects modified)`);
 }

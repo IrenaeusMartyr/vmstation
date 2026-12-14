@@ -588,7 +588,7 @@ registerUI("abductor_device", (p, action, params) => {
     if (!(target instanceof Living) || target.destroyed || target.stat === Stat.Dead) return;
     target.toChat(`<span class='italics'>You hear a voice in your head saying: </span><span class='abductor'>${e(text)}</span>`);
     user.toChat("<span class='notice'>You send the message to your target.</span>");
-    log(LogCategory.Say, `${user.ckey}/${user.name} (abductor whisper) to ${target.ckey ?? "npc"}/${target.name}: ${text}`);
+    log(LogCategory.Say, `${user.userkey}/${user.name} (abductor whisper) to ${target.userkey ?? "npc"}/${target.name}: ${text}`);
   }
 });
 
@@ -643,15 +643,15 @@ export class AbductorBaton extends AbductorItem {
     this.toggle(user);
   }
   stunAttack(L: Living, user: Mob) {
-    (L as Living & { lastattacker?: string; lastattackerckey?: string | null }).lastattacker = (user as Living).realName;
-    (L as Living & { lastattackerckey?: string | null }).lastattackerckey = user.ckey;
+    (L as Living & { lastattacker?: string; lastattackeruserkey?: string | null }).lastattacker = (user as Living).realName;
+    (L as Living & { lastattackeruserkey?: string | null }).lastattackeruserkey = user.userkey;
     L.paralyze(140);
     L.stuttering = Math.max(L.stuttering, 7);
     world.events.emit("minorShock", L);
     L.visibleMessage(`<span class='danger'>${e(user.name)} has stunned ${e(L.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has stunned you with ${e(this.name)}!</span>`);
     this.playSound("sound/weapons/egloves.ogg", 50, true);
     if (L instanceof Human) void L.forcesay(HIT_APPENDS);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${L.ckey ?? "npc"}/${L.name} with an advanced baton`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} stunned ${L.userkey ?? "npc"}/${L.name} with an advanced baton`);
   }
   sleepAttack(L: Living, user: Mob) {
     if (L.incapacitated(true)) {
@@ -664,7 +664,7 @@ export class AbductorBaton extends AbductorItem {
       L.visibleMessage(`<span class='danger'>${e(user.name)} has induced sleep in ${e(L.name)} with ${e(this.name)}!</span>`, "<span class='userdanger'>You suddenly feel very drowsy!</span>");
       this.playSound("sound/weapons/egloves.ogg", 50, true);
       L.sleeping(1200);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} put ${L.ckey ?? "npc"}/${L.name} to sleep with an advanced baton`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} put ${L.userkey ?? "npc"}/${L.name} to sleep with an advanced baton`);
     } else {
       if (antiMagicCheck(L, false, false, true, 0)) {
         user.toChat("<span class='warning'>The specimen's tinfoil protection is completely blocking our sleep inducement methods!</span>");
@@ -688,7 +688,7 @@ export class AbductorBaton extends AbductorItem {
           const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", null);
           C.equipToSlot(cuffs, "handcuffed" as never, true);
           user.toChat(`<span class='notice'>You restrain ${e(C.name)}.</span>`);
-          log(LogCategory.Attack, `${user.ckey}/${user.name} handcuffed ${C.ckey ?? "npc"}/${C.name} with an advanced baton`);
+          log(LogCategory.Attack, `${user.userkey}/${user.name} handcuffed ${C.userkey ?? "npc"}/${C.name} with an advanced baton`);
         }
       } else user.toChat(`<span class='warning'>You fail to restrain ${e(C.name)}.</span>`);
     } else user.toChat(`<span class='warning'>${e(C.name)} doesn't have two hands...</span>`);
@@ -817,8 +817,8 @@ export function makeAbductorTeam(agent: Human, scientist: Human): AbductorTeam |
     allTeams.splice(allTeams.indexOf(T), 1);
     return null;
   }
-  log(LogCategory.Game, `${scientist.ckey} has been selected as ${T.name} abductor scientist.`);
-  log(LogCategory.Game, `${agent.ckey} has been selected as ${T.name} abductor agent.`);
+  log(LogCategory.Game, `${scientist.userkey} has been selected as ${T.name} abductor scientist.`);
+  log(LogCategory.Game, `${agent.userkey} has been selected as ${T.name} abductor agent.`);
   mindOf(scientist).addAntagDatum(new AbductorScientist(), T);
   mindOf(agent).addAntagDatum(new AbductorAgent(), T);
   return T;

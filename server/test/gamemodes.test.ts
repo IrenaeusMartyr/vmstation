@@ -48,7 +48,7 @@ test("game modes", async () => {
     h.toChat = () => {};
     h.mind = p.mind;
     p.mind.current = h;
-    h.ckey = p.ckey;
+    h.userkey = p.userkey;
     return h;
   };
 
@@ -200,7 +200,7 @@ test("game modes", async () => {
   assert.ok(SSticker.mode?.gamemodeReady && SSticker.setupDone, "post_setup ran");
   for (const p of players) {
     assert.ok(!p.inLobby && dataCore.locked.some((L) => L.fields.mindref === p.mob?.mind), "spawned with a crew record");
-    assert.ok(SSticker.joinedPlayers.has(p.ckey), "joined the round");
+    assert.ok(SSticker.joinedPlayers.has(p.userkey), "joined the round");
   }
   assert.equal(GM.joinedPlayerCount(), players.length, "the modes see who joined");
   assert.ok(GM.roundInProgress());

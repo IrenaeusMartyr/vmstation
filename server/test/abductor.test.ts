@@ -18,7 +18,7 @@ test("abductors", async () => {
   const human = () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     h.client = stub();
-    h.ckey = `ckey${h.id}`;
+    h.userkey = `userkey${h.id}`;
     h.doAfter = async () => true;
     h.doMob = async () => true;
     return h;

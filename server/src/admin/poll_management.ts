@@ -217,7 +217,7 @@ async function pollParseHref(p: Player, hrefList: Record<string, unknown>, poll:
   let clearVotes = false;
   let submitReady = false;
   if (!poll) {
-    poll = new PollQuestion(p.ckey);
+    poll = new PollQuestion(p.userkey);
     newPoll = true;
   }
   if (newPoll) poll.pollType = str(hrefList.polltype) as PollType;
@@ -295,7 +295,7 @@ async function savePollData(p: Player, poll: PollQuestion, clearVotes: boolean) 
   const saved = await db.savePoll({
     id: poll.pollId, polltype: poll.pollType as PollType, start: poll.startDatetime, duration: poll.duration, interval: poll.interval,
     question: poll.question ?? "", subtitle: poll.subtitle, adminonly: poll.adminOnly ? 1 : 0, multiplechoiceoptions: poll.optionsAllowed,
-    createdbyCkey: poll.createdBy, createdbyIp: p.ip, dontshow: poll.dontShow ? 1 : 0, allowRevoting: poll.allowRevoting ? 1 : 0, minimumPlaytime: poll.minimumPlaytime,
+    createdbyUserkey: poll.createdBy, createdbyIp: p.ip, dontshow: poll.dontShow ? 1 : 0, allowRevoting: poll.allowRevoting ? 1 : 0, minimumPlaytime: poll.minimumPlaytime,
   });
   if (!saved) return;
   poll.pollId ??= saved.id;

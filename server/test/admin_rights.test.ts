@@ -52,7 +52,7 @@ test("admin rights", async () => {
   assert.equal(ss.canFire, false, "developer can pause subsystems");
   await handleUIAction(dev.p, "admin", "sspause", { name: ss.name });
   assert.equal(ss.canFire, true);
-  await handleUIAction(dev.p, "admin", "kick", { ckey: "nobody" });
+  await handleUIAction(dev.p, "admin", "kick", { userkey: "nobody" });
   assert.ok(dev.out.chat.some((m) => m.includes("do not have the rights")), "developer has no ADMIN");
 
   // Toggle admin

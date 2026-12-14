@@ -60,7 +60,7 @@ test("anomalous crystals", async () => {
   const player = world.spawn<any>("/mob/living/carbon/human", spots[5]);
   const fake: any = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, setMob(m: any) { if (fake.mob) fake.mob.client = null; fake.mob = m; m.client = fake; }, toChat() {}, sendSound() {}, updateHud() {}, queueHud() {} };
   fake.setMob(player);
-  player.ckey = "possessor";
+  player.userkey = "possessor";
   // Login: a played mob always has a mind
   (await import("../src/game/mind")).syncMind(player);
   for (const m of [...world.turfsInRange(spots[5], 7)].flatMap((t: any) => t.contents)) if (m !== rat && m.isType?.("/mob/living/simple_animal") && m !== mouse) m.qdel?.();

@@ -29,8 +29,26 @@ const PLANET = { planetX: 100 + Math.floor(Math.random() * 61), planetY: 100 + M
 import { game } from "../game/hooks";
 import { stationName } from "../game/station_name";
 
-/** players by ckey, survives disconnects so you can reconnect to your body */
-export const playersByCkey = new Map<string, Player>();
+/** What a client sends when it joins: its session token, and whether it is the web admin panel */
+interface JoinOptions {
+  token?: string;
+  panel?: boolean;
+}
+
+/** players by userkey, survives disconnects so you can reconnect to your body */
+export const playersByUserkey = new Map<string, Player>();
+
+/** Kicks and bans follow the Discord account, not the key: every connection of the account is dropped. Returns the keys dropped */
+export function kickDiscordAccount(discordId: string, reason: string, code: CloseCode.Kicked | CloseCode.Banned = CloseCode.Kicked): string[] {
+  const dropped: string[] = [];
+  for (const p of [...world.players]) {
+    if (p.discordId !== discordId || !p.conn) continue;
+    p.send("kicked", { reason, banned: code === CloseCode.Banned });
+    p.conn.leave(code);
+    dropped.push(p.key);
+  }
+  return dropped;
+}
 
 export class StationRoom extends Room {
   override maxClients = 500; // Real limit is checked in onAuth so admins can bypass it
@@ -47,19 +65,21 @@ export class StationRoom extends Room {
       try {
         handleInput(p, String(type), payload);
       } catch (e) {
-        console.warn(`input "${String(type)}" from ${p.ckey} threw an error: ${(e as Error).stack}`);
+        console.warn(`input "${String(type)}" from ${p.userkey} threw an error: ${(e as Error).stack}`);
       }
     });
   }
 
-  override async onAuth(client: Client, options: { token?: string }, context: AuthContext) {
+  override async onAuth(client: Client, options: JoinOptions, context: AuthContext) {
     const session = verifySession(options?.token ?? "");
     if (!session) throw new Error("not signed in. go to /signin");
     const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
     const isAdmin = sessionIsAdmin(session) || (settings.auth.devLogin && session.discordId.startsWith("dev:") && !!settings.auth.devLoginRank);
-    const ban = await game.checkBan(session.ckey, ip, session.name, isAdmin);
+    const ban = await game.checkBan(session.userkey, ip, session.name, isAdmin, session.discordId);
     if (ban) throw new Error(`banned: ${ban}`);
-    const existing = playersByCkey.get(session.ckey);
+    // The web admin panel is for admins only
+    if (options?.panel && !isAdmin) throw new Error("not an admin: the admin panel is for admins");
+    const existing = playersByUserkey.get(session.userkey);
     const online = [...world.players].filter((p) => p.connected).length;
     if (!existing?.mob && !isAdmin && online >= settings.server.maxPlayers) {
       throw new Error(`server is full (${settings.server.maxPlayers} players). try again in a bit`);
@@ -68,8 +88,8 @@ export class StationRoom extends Room {
     return session;
   }
 
-  override async onJoin(client: Client, _options: unknown, session: Session) {
-    let player = playersByCkey.get(session.ckey);
+  override async onJoin(client: Client, options: JoinOptions, session: Session) {
+    let player = playersByUserkey.get(session.userkey);
     const devRank = settings.auth.devLogin && session.discordId.startsWith("dev:") ? settings.auth.devLoginRank : null;
     if (player) {
       // Reconnecting to an existing player (maybe kick the old tab)
@@ -80,13 +100,14 @@ export class StationRoom extends Room {
       // client/New(): the holder from GLOB.admin_datums, or readmin for GLOB.deadmins
       associateOnLogin(player, devRank);
     } else {
-      player = new Player(session.ckey, session.name, session.discordId, session.avatar, null);
+      player = new Player(session.userkey, session.name, session.discordId, session.avatar, null);
       player.username = session.username ?? "";
       associateOnLogin(player, devRank);
-      playersByCkey.set(session.ckey, player);
+      playersByUserkey.set(session.userkey, player);
       await game.loadPlayer(player);
     }
     player.ip = String((client as any).ip ?? "");
+    player.inPanel = !!options?.panel;
     player.conn = client;
     (client as Client & { player?: Player }).player = player;
     world.players.add(player);
@@ -95,7 +116,7 @@ export class StationRoom extends Room {
       serverName: settings.server.name,
       tabTitle: settings.server.tabTitle,
       stationName: stationName(),
-      ckey: player.ckey,
+      userkey: player.userkey,
       displayName: player.key,
       rank: player.rank,
       links: settings.links,
@@ -108,10 +129,11 @@ export class StationRoom extends Room {
       changelogHash: changelogHash(),
       lastChangelog: player.prefs.lastChangelog ?? "",
       hotkeys: player.prefs.hotkeys,
+      panel: player.inPanel,
     };
     client.send(S2C.hello, hello);
-    log(LogCategory.Access, `${player.ckey} connected (${player.ip})`);
-    info(`${player.ckey} joined`);
+    log(LogCategory.Access, `${player.userkey} connected (${player.ip})`);
+    info(`${player.userkey} joined`);
     game.playerConnected(player);
   }
 
@@ -119,7 +141,7 @@ export class StationRoom extends Room {
     const player = (client as Client & { player?: Player }).player;
     if (!player || player.conn !== client) return;
     player.conn = null;
-    log(LogCategory.Access, `${player.ckey} disconnected`);
+    log(LogCategory.Access, `${player.userkey} disconnected`);
     game.playerDisconnected(player);
     if (!consented) {
       try {

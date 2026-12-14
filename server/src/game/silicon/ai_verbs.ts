@@ -75,7 +75,7 @@ addVerb({
     const incorrect = words.filter((w) => !voxSounds()[w]);
     if (incorrect.length) return void ai.toChat(`<span class='notice'>These words are not available on the announcement system: ${escapeHtml(incorrect.join(", "))}.</span>`);
     announcingVox = world.time + VOX_DELAY;
-    log(LogCategory.Game, `${ai.ckey}/${ai.name} made a vocal announcement with the following message: ${message}.`);
+    log(LogCategory.Game, `${ai.userkey}/${ai.name} made a vocal announcement with the following message: ${message}.`);
     for (const w of words) playVoxWord(w, ai.z, null);
   },
 });

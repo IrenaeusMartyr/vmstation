@@ -731,7 +731,7 @@ export class InstantSummons extends TargetedSpell {
           // Organs live in nullspace
           const owner = (itemToRetrieve as Item & { owner?: Carbon | null }).owner;
           if (itemToRetrieve.isType("/obj/item/organ") && owner) {
-            log(LogCategory.Attack, `${L.ckey} magically removed ${itemToRetrieve.name} from ${owner.ckey ?? owner.name}`);
+            log(LogCategory.Attack, `${L.userkey} magically removed ${itemToRetrieve.name} from ${owner.userkey ?? owner.name}`);
             (itemToRetrieve as Item & { remove?(C: Carbon): void }).remove?.(owner);
           }
         } else {
@@ -802,7 +802,7 @@ export class Telepathy extends TargetedSpell {
         this.chargeCounter = this.chargeMax;
         return;
       }
-      log(LogCategory.Say, `${user.ckey}/${user.name} (${this.name}) to ${M.ckey ?? "npc"}/${M.name}: ${msg}`);
+      log(LogCategory.Say, `${user.userkey}/${user.name} (${this.name}) to ${M.userkey ?? "npc"}/${M.name}: ${msg}`);
       user.toChat(`<span class='${this.boldnotice}'>You transmit to ${e(M.name)}:</span> <span class='${this.notice}'>${e(msg)}</span>`);
       // Hear no evil
       if (!antiMagicCheck(M, this.magicCheck, this.holyCheck, this.tinfoilCheck, 0)) M.toChat(`<span class='${this.boldnotice}'>You hear something behind you talking...</span> <span class='${this.notice}'>${e(msg)}</span>`);

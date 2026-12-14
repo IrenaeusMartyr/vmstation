@@ -847,7 +847,7 @@ export class MindreadSpell extends TargetedSpell {
         return void user.toChat("<span class='warning'>As you reach out with your mind, you're suddenly stopped by a vision of a massive tinfoil wall that streches beyond visible range. It seems you've been foiled.</span>");
       }
       if (M.stat === Stat.Dead) return void user.toChat(`<span class='boldnotice'>${e(M.name)} is dead!</span>`);
-      if (M.ckey || (M as Living & { mind?: unknown }).mind) {
+      if (M.userkey || (M as Living & { mind?: unknown }).mind) {
         user.toChat(`<span class='boldnotice'>You plunge into ${e(M.name)}'s mind...</span>`);
         // A chance to alert the one being read
         if (prob(20)) M.toChat("<span class='danger'>You feel something foreign enter your mind.</span>");
@@ -1490,7 +1490,7 @@ defineStatus({
         const I = owner.getActiveHeld();
         if (I) {
           owner.toChat("<span class='warning'>Your fingers spasm!</span>");
-          log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} used ${I.name} due to a Muscle Spasm`);
+          log(LogCategory.Attack, `${owner.userkey ?? "npc"}/${owner.name} used ${I.name} due to a Muscle Spasm`);
           I.attackSelf(owner);
         }
         break;
@@ -1502,7 +1502,7 @@ defineStatus({
         const targets = world.mobsInView(owner, range).filter((M) => M !== owner && M instanceof Living);
         if (targets.length) {
           owner.toChat("<span class='warning'>Your arm spasms!</span>");
-          log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} attacked someone due to a Muscle Spasm`);
+          log(LogCategory.Attack, `${owner.userkey ?? "npc"}/${owner.name} attacked someone due to a Muscle Spasm`);
           owner.clickOn(pick(targets), SPASM_CLICK);
         }
         owner.intent = prevIntent;
@@ -1512,7 +1512,7 @@ defineStatus({
         const prevIntent = owner.intent;
         owner.intent = Intent.Harm;
         owner.toChat("<span class='warning'>Your arm spasms!</span>");
-        log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} attacked themself due to a Muscle Spasm`);
+        log(LogCategory.Attack, `${owner.userkey ?? "npc"}/${owner.name} attacked themself due to a Muscle Spasm`);
         owner.clickOn(owner, SPASM_CLICK);
         owner.intent = prevIntent;
         break;
@@ -1525,7 +1525,7 @@ defineStatus({
         const target = turfs.length ? pick(turfs) : null;
         if (I && target) {
           owner.toChat("<span class='warning'>Your arm spasms!</span>");
-          log(LogCategory.Attack, `${owner.ckey ?? "npc"}/${owner.name} threw ${I.name} due to a Muscle Spasm`);
+          log(LogCategory.Attack, `${owner.userkey ?? "npc"}/${owner.name} threw ${I.name} due to a Muscle Spasm`);
           owner.throwItem(target);
         }
         break;
@@ -1689,9 +1689,9 @@ export function corgize(H: Human) {
   const corgi = world.spawn<Living>("/mob/living/simple_animal/pet/dog/corgi", H.getTurf());
   corgi.intent = Intent.Harm;
   if (H.mind) H.mind.transferTo(corgi);
-  else corgi.ckey = H.ckey;
+  else corgi.userkey = H.userkey;
   corgi.toChat("<B>You are now a Corgi. Yap Yap!</B>");
-  H.ckey = null;
+  H.userkey = null;
   H.qdel();
   return corgi;
 }
@@ -1717,7 +1717,7 @@ export function monkeyize(h: Human): Carbon | null {
   }
   h.forceMove(mk);
   if (h.mind) h.mind.transferTo(mk);
-  else mk.ckey = h.ckey;
+  else mk.userkey = h.userkey;
   mk.adjustBruteLoss(h.getBruteLoss());
   mk.adjustFireLoss(h.getFireLoss());
   // TR_KEEPVIRUS: the diseases go with them
@@ -1748,7 +1748,7 @@ export function humanize(mk: Carbon & { storedHuman?: Human }): Human | null {
   updateappearance(h);
   world.events.emit("transferDiseases", mk, h);
   if (mk.mind) mk.mind.transferTo(h);
-  else h.ckey = mk.ckey;
+  else h.userkey = mk.userkey;
   h.visibleMessage(`<span class='danger'>${e(mk.name)} transforms into a human!</span>`);
   world.events.emit("humanized", mk, h);
   mk.storedHuman = undefined;

@@ -21,13 +21,13 @@ test("station events", async () => {
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(5, 5, lvl.z));
   h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
-  h.ckey = "eventtester";
+  h.userkey = "eventtester";
   h.toChat = () => {};
 
   SSevents.trigger("spontaneous_appendicitis");
   assert.ok(diseasesOf(h).some((i: any) => i.def.id === "appendicitis"), "appendicitis");
   // The fake virus picks from the player list
-  (world.players as Set<any>).add(new Proxy({ mob: h, ckey: "eventtester", prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
+  (world.players as Set<any>).add(new Proxy({ mob: h, userkey: "eventtester", prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
   SSevents.trigger("fake_virus");
   assert.ok(hasStatus(h, "fake_virus"), "imaginary symptoms");
   assert.ok(infect(h, "magnitis") && infect(h, "brainrot"), "the outbreak diseases exist");

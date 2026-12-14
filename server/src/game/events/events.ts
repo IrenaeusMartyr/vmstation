@@ -682,6 +682,6 @@ registerUI("eventcontrol", (p, action, params) => {
     return;
   }
   SSevents.triggering.delete(e.id);
-  messageAdmins(`${p.ckey} cancelled event ${e.name}.`);
+  messageAdmins(`${p.userkey} cancelled event ${e.name}.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "event_admin_cancelled", 1, (resolvedVars(e.path).typepath as { $type?: string } | null)?.$type);
 });

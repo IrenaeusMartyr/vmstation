@@ -168,22 +168,22 @@ export function devilLore(key: string): string {
 const soulOwners = new Map<string, Devil>();
 const damnation = new Map<string, string>();
 const hellbound = new Set<string>();
-export const isHellbound = (m: Mob) => !!m.ckey && hellbound.has(m.ckey);
+export const isHellbound = (m: Mob) => !!m.userkey && hellbound.has(m.userkey);
 /** hellbound = TRUE: never to be revived */
 export function markHellbound(m: Mob) {
-  if (m.ckey) hellbound.add(m.ckey);
+  if (m.userkey) hellbound.add(m.userkey);
 }
 /** damnation_type: the contract a key's soul was sold under, if it was */
 export function damnationTypeOf(key: string | null) {
   return key ? damnation.get(key) ?? null : null;
 }
-export const ownsSoul = (m: Mob) => !!m.ckey && !soulOwners.has(m.ckey);
+export const ownsSoul = (m: Mob) => !!m.userkey && !soulOwners.has(m.userkey);
 export function soulOwnerOf(m: Mob) {
-  return m.ckey ? soulOwners.get(m.ckey) ?? null : null;
+  return m.userkey ? soulOwners.get(m.userkey) ?? null : null;
 }
 /** return_soul(): a lawyer's reminder that Nanotrasen got there first */
 export function returnSoul(m: Mob) {
-  const ck = m.ckey;
+  const ck = m.userkey;
   if (!ck) return;
   const d = soulOwners.get(ck);
   soulOwners.delete(ck);
@@ -247,7 +247,7 @@ class BuyTargetObjective extends Objective {
     this.explanationText = this.target ? `Purchase and retain the soul of ${this.target.name}, the ${this.target.assignedRole}.` : "Free objective.";
   }
   override checkCompletion(): boolean {
-    return !!this.target?.key && soulOwners.get(this.target.key) === devilOfMind(this.owner);
+    return !!this.target?.userkey && soulOwners.get(this.target.userkey) === devilOfMind(this.owner);
   }
 }
 /** /datum/objective/devil/outsell: devil agents racing each other */
@@ -284,7 +284,7 @@ export class Devil extends AntagDatum {
   bane = pick(BANES);
   banish = pick(BANISHES);
   truename = randomDevilName();
-  /** The ckeys of the souls it bought */
+  /** The userkeys of the souls it bought */
   souls = new Set<string>();
   reviveNumber = 0;
   form = Form.Basic;
@@ -327,9 +327,9 @@ export class Devil extends AntagDatum {
   }
 
   // ---- souls ----
-  addSoul(ckey: string) {
-    if (this.souls.has(ckey)) return;
-    this.souls.add(ckey);
+  addSoul(userkey: string) {
+    if (this.souls.has(userkey)) return;
+    this.souls.add(userkey);
     const m = this.mob;
     if (m) {
       (m as Living & { nutrition?: number }).nutrition = NUTRITION_LEVEL_FULL;
@@ -346,8 +346,8 @@ export class Devil extends AntagDatum {
       case ARCH_THRESHOLD: void this.increaseArchDevil(); break;
     }
   }
-  removeSoul(ckey: string) {
-    if (!this.souls.delete(ckey)) return;
+  removeSoul(userkey: string) {
+    if (!this.souls.delete(userkey)) return;
     this.checkRegression();
     this.mob?.toChat("<span class='warning'>You feel as though a soul has slipped from your grasp.</span>");
     this.updateHud();
@@ -1040,7 +1040,7 @@ function unjaunt(m: Living) {
 /** valid_location(): always on a shuttle, otherwise only near someone who still owns their soul */
 function nearSigner(m: Living) {
   if (m.getTurf()?.area.isType("/area/shuttle")) return true;
-  for (const x of world.mobsInView(m, 2)) if (x !== m && x instanceof Living && x.ckey && ownsSoul(x) && Math.max(Math.abs(x.x - m.x), Math.abs(x.y - m.y)) <= 2) return true;
+  for (const x of world.mobsInView(m, 2)) if (x !== m && x instanceof Living && x.userkey && ownsSoul(x) && Math.max(Math.abs(x.x - m.x), Math.abs(x.y - m.y)) <= 2) return true;
   return false;
 }
 /** infernalphaseout(): into the flames, leaving dust behind */
@@ -1067,7 +1067,7 @@ function infernalPhaseIn(u: Living) {
   return true;
 }
 function sintouch(u: Human, range: number, max: number) {
-  const targets = shuffle(world.mobsInView(u, range).filter((m): m is Human => m instanceof Human && m !== u && !!m.ckey && !m.mind?.hasAntagDatum(Sintouched) && !m.traits.has(Trait.Holy))).slice(0, max);
+  const targets = shuffle(world.mobsInView(u, range).filter((m): m is Human => m instanceof Human && m !== u && !!m.userkey && !m.mind?.hasAntagDatum(Sintouched) && !m.traits.has(Trait.Holy))).slice(0, max);
   for (const h of targets) {
     mindOf(h).addAntagDatum(new Sintouched());
     h.paralyze(400);
@@ -1221,7 +1221,7 @@ export class SinTouch extends TargetedSpell {
   override invocationType: Spell["invocationType"] = "shout";
   override cast(targets: Atom[]) {
     for (const H of targets) {
-      if (!(H instanceof Human) || !H.ckey) continue;
+      if (!(H instanceof Human) || !H.userkey) continue;
       if (H.mind?.hasAntagDatum(Sintouched)) continue;
       if (antiMagicCheck(H, false, true)) continue;
       mindOf(H).addAntagDatum(new Sintouched());
@@ -1449,7 +1449,7 @@ export class InfernalContract extends Paper {
     if (user !== this.target) return user.toChat("<span class='warning'>Your signature simply slides off the sheet, it seems this contract is not meant for you to sign!</span>"), false;
     if (soulOwnerOf(user) === this.owner) return user.toChat("<span class='warning'>This devil already owns your soul, you may not sell it to them again!</span>"), false;
     if (this.signed) return user.toChat("<span class='warning'>This contract has already been signed! It may not be signed again.</span>"), false;
-    if (!user.ckey) return user.toChat("<span class='warning'>You do not possess a soul.</span>"), false;
+    if (!user.userkey) return user.toChat("<span class='warning'>You do not possess a soul.</span>"), false;
     if (user.hasTrait(Trait.Dumb)) {
       user.toChat("<span class='notice'>You quickly scrawl 'your name' on the contract.</span>");
       this.signed = true;
@@ -1464,7 +1464,7 @@ export class InfernalContract extends Paper {
   /** fulfillContract(): the boon, then the soul changes hands */
   fulfill(h: Human, blood: boolean): boolean {
     const owner = this.owner;
-    if (!owner || !h.ckey) return false;
+    if (!owner || !h.userkey) return false;
     switch (this.contractType) {
       case "power":
         getDNA(h).addMutation("/datum/mutation/human/hulk");
@@ -1495,16 +1495,16 @@ export class InfernalContract extends Paper {
       case "friend": mindAddSpell(h, createSpell(`${SPELL}/targeted/summon_friend`)); break;
     }
     this.signed = true;
-    const prior = soulOwners.get(h.ckey);
-    if (prior && prior !== owner) prior.removeSoul(h.ckey);
-    soulOwners.set(h.ckey, owner);
-    hellbound.add(h.ckey);
-    damnation.set(h.ckey, this.contractType);
-    owner.addSoul(h.ckey);
+    const prior = soulOwners.get(h.userkey);
+    if (prior && prior !== owner) prior.removeSoul(h.userkey);
+    soulOwners.set(h.userkey, owner);
+    hellbound.add(h.userkey);
+    damnation.set(h.userkey, this.contractType);
+    owner.addSoul(h.userkey);
     this.updateText(h.realName, blood);
     h.toChat("<span class='notice'>A profound emptiness washes over you as you lose ownership of your soul.</span>");
     h.toChat("<span class='boldnotice'>This does NOT make you an antagonist if you were not already.</span>");
-    log(LogCategory.Game, `${h.ckey} sold their soul to ${owner.ckey} (${owner.truename}) for ${this.contractType}`);
+    log(LogCategory.Game, `${h.userkey} sold their soul to ${owner.userkey} (${owner.truename}) for ${this.contractType}`);
     return true;
   }
   offerRevival(target: Mob, user: Mob) {
@@ -1512,7 +1512,7 @@ export class InfernalContract extends Paper {
     if (this.reviveCooldown) return user.toChat(`<span class='warning'>Give ${e(target.name)} a chance to think through the contract, don't rush them!</span>`);
     this.reviveCooldown = true;
     this.addTimer(() => (this.reviveCooldown = false), 300);
-    const p = [...world.players].find((x) => x.ckey === target.ckey);
+    const p = [...world.players].find((x) => x.userkey === target.userkey);
     p?.mob?.client?.openWindow({ id: `picker:infernalrevive${this.id}`, kind: "picker", title: "A devil is offering you another chance at life, at the price of your soul, do you accept?", width: 360, height: 180, data: { ui: "infernalrevive", action: "answer", arg: "choice", extra: { contract: this.id, user: user.id }, options: [{ id: "yes", name: "Yes" }, { id: "no", name: "No" }] } });
   }
 }
@@ -1520,7 +1520,7 @@ registerUI("infernalrevive", (p, _action, params) => {
   const extra = (params.extra ?? {}) as Record<string, unknown>;
   const c = world.atoms.get(Number(extra.contract));
   const user = world.atoms.get(Number(extra.user)) as Mob | undefined;
-  if (!(c instanceof InfernalContract) || params.choice !== "yes" || !(c.target instanceof Human) || c.target.ckey !== p.ckey || c.target.stat !== Stat.Dead) return;
+  if (!(c instanceof InfernalContract) || params.choice !== "yes" || !(c.target instanceof Human) || c.target.userkey !== p.userkey || c.target.stat !== Stat.Dead) return;
   const h = c.target;
   h.revive(true);
   if (p.mob !== h) {
@@ -1529,7 +1529,7 @@ registerUI("infernalrevive", (p, _action, params) => {
     if (ghost?.isType("/mob/dead")) ghost.qdel();
   }
   user?.visibleMessage(`<span class='notice'>With a sudden blaze, ${e(h.name)} stands back up.</span>`);
-  log(LogCategory.Attack, `${user?.ckey} infernally revived ${h.ckey} via contract`);
+  log(LogCategory.Attack, `${user?.userkey} infernally revived ${h.userkey} via contract`);
   c.fulfill(h, true);
 });
 /** Summon infernal contract: a contract for whoever you point at (a revival one if they're dead) */
@@ -1537,7 +1537,7 @@ function summonContract(u: Human, t: Atom | null) {
   const devil = devilOf(u);
   if (!devil || !(t instanceof Human) || t === u) return;
   if (Math.max(Math.abs(t.x - u.x), Math.abs(t.y - u.y)) > 5) return u.toChat("<span class='warning'>They're too far away.</span>");
-  if (!t.ckey) return u.toChat(`<span class='warning'>${e(t.name)} seems to not be sentient. You cannot summon a contract for them.</span>`);
+  if (!t.userkey) return u.toChat(`<span class='warning'>${e(t.name)} seems to not be sentient. You cannot summon a contract for them.</span>`);
   if (t.stat === Stat.Dead) {
     const held = u.getActiveHeld();
     if (held) {
@@ -1566,7 +1566,7 @@ registerUI("infernalcontract", (p, _action, params) => {
 world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
   if (!item.isType("/obj/item/paper/contract/employment") || !(target instanceof Human) || ownsSoul(target)) return;
   // only the contract with your own name on it (M.mind == target)
-  const bound = (item as Item & { targetCkey?: string | null; targetName?: string }).targetName;
+  const bound = (item as Item & { targetUserkey?: string | null; targetName?: string }).targetName;
   if (bound !== undefined && bound !== target.realName) return;
   out.handled = true;
   const job = (user as Human).job ?? "";
@@ -1681,8 +1681,8 @@ class DevilEvent extends GhostRole {
     mind.active = true;
     makeDevil(devil, false);
     this.spawnedMobs.push(devil);
-    messageAdmins(`${e(devil.ckey ?? "?")} has been made into a devil by an event.`);
-    log(LogCategory.Game, `${devil.ckey} was spawned as a devil by an event.`);
+    messageAdmins(`${e(devil.userkey ?? "?")} has been made into a devil by an event.`);
+    log(LogCategory.Game, `${devil.userkey} was spawned as a devil by an event.`);
     devil.job = "Assistant";
     equipOutfit(devil, "/datum/outfit/job/assistant", { jobTitle: "Assistant" });
     return SpawnStatus.Successful;

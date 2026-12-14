@@ -69,7 +69,7 @@ function beakerPanelAct(p: Player, href: Record<string, unknown>) {
       const containerdata = json<ContainerData>("container");
       if (!containerdata) return;
       const container = beakerPanelCreateContainer(containerdata, usr?.getTurf() ?? null);
-      if (container) log(LogCategory.Game, `${keyName(usr ?? p.ckey)} spawned a ${container.name} containing ${prettyStringFromReagentList(container.reagents)}`);
+      if (container) log(LogCategory.Game, `${keyName(usr ?? p.userkey)} spawned a ${container.name} containing ${prettyStringFromReagentList(container.reagents)}`);
       break;
     }
     case "spawngrenade": {
@@ -92,7 +92,7 @@ function beakerPanelAct(p: Player, href: Record<string, unknown>) {
           break;
         }
       }
-      log(LogCategory.Game, `${keyName(usr ?? p.ckey)} spawned a ${grenade.name} containing: ${reagentString}`);
+      log(LogCategory.Game, `${keyName(usr ?? p.userkey)} spawned a ${grenade.name} containing: ${reagentString}`);
       break;
     }
   }

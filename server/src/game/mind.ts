@@ -31,8 +31,8 @@ export enum HolyRole {
 }
 
 export class Mind {
-  /** The ckey this mind belongs to */
-  key: string | null;
+  /** The userkey this mind belongs to */
+  userkey: string | null;
   /** The character's real name when the mind was made (replaces mob/var/original_name) */
   name: string | null = null;
   /** The body this mind is in. Observers keep pointing at it through `Observer.body` */
@@ -80,16 +80,16 @@ export class Mind {
   antagHudIconState: string | null = null;
   teamAntagHudIconState: string | null = null;
 
-  constructor(key: string | null) {
-    this.key = key;
+  constructor(userkey: string | null) {
+    this.userkey = userkey;
   }
 
   /** The player connected to this mind: in its body, in a ghost carrying it, or anywhere under its key */
   private get player(): Player | null {
     if (this.current?.client) return this.current.client;
     for (const m of world.mobs) if (m.mind === this && m.client && m.isType("/mob/dead/observer")) return m.client;
-    if (!this.key) return null;
-    for (const p of world.players) if (p.ckey === this.key) return p;
+    if (!this.userkey) return null;
+    for (const p of world.players) if (p.userkey === this.userkey) return p;
     return null;
   }
 
@@ -107,10 +107,10 @@ export class Mind {
     // The key moves with whoever is connected: the old body's client, or a ghost carrying this mind
     const player = this.active || forceKeyMove ? this.player : null;
     if (oldCurrent) oldCurrent.mind = null;
-    if (this.key) {
+    if (this.userkey) {
       // Transferring into a body that someone else is playing: they get ghosted out of it
-      if (newCharacter.ckey && newCharacter.ckey !== this.key && newCharacter.client) newCharacter.ghostize(true);
-    } else this.key = newCharacter.ckey;
+      if (newCharacter.userkey && newCharacter.userkey !== this.userkey && newCharacter.client) newCharacter.ghostize(true);
+    } else this.userkey = newCharacter.userkey;
     if (newCharacter.mind) newCharacter.mind.current = null;
     // Taken before the datums move their HUDs, which clears them
     const globalHudToTransfer = this.antagHud;
@@ -220,7 +220,7 @@ export class Mind {
     const creatorMind = creator.mind;
     // A servant of an antagonist is on their side; a servant of the crew is not an antagonist
     if (creatorMind?.isAntag()) this.specialRole = creatorMind.specialRole ?? "servant";
-    log(LogCategory.Game, `${this.key} was enslaved to ${creator.ckey}`);
+    log(LogCategory.Game, `${this.userkey} was enslaved to ${creator.userkey}`);
   }
 }
 
@@ -230,9 +230,9 @@ export const minds: Mind[] = [];
 /** mob/proc/mind_initialize(): updates the mob's mind, or creates one if it has none */
 export function mindInitialize(mob: Mob): Mind {
   let mind = mob.mind;
-  if (mind) mind.key = mob.ckey;
+  if (mind) mind.userkey = mob.userkey;
   else {
-    mind = new Mind(mob.ckey);
+    mind = new Mind(mob.userkey);
     minds.push(mind);
     mob.mind = mind;
   }
@@ -262,9 +262,9 @@ export function mindOf(mob: Mob): Mind {
   return mob.mind ?? mindInitialize(mob);
 }
 
-/** mob.ckey = key: whoever is connected with that key takes over the mob */
-export function setCkey(M: Mob, key: string | null) {
-  M.ckey = key;
-  if (!key) return;
-  for (const p of world.players) if (p.ckey === key && p.mob !== M) p.setMob(M);
+/** mob.userkey = key: whoever is connected with that key takes over the mob */
+export function setUserkey(M: Mob, userkey: string | null) {
+  M.userkey = userkey;
+  if (!userkey) return;
+  for (const p of world.players) if (p.userkey === userkey && p.mob !== M) p.setMob(M);
 }

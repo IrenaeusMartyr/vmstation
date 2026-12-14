@@ -64,8 +64,12 @@ test("revenant", async () => {
   blight.chargeCounter = blight.chargeMax;
   rev.essence = 200;
   const sick = world.spawn<any>("/mob/living/carbon/human", floor);
+  const revSaid: string[] = [];
+  const revChat = rev.toChat.bind(rev);
+  rev.toChat = (m: string) => (revSaid.push(m), revChat(m));
   blight.click(rev);
-  assert.ok(diseasesOf(sick).some((d: any) => d.name === "Unnatural Wasting"), "blighted");
+  rev.toChat = revChat;
+  assert.ok(diseasesOf(sick).some((d: any) => d.name === "Unnatural Wasting"), `blighted (${revSaid.join(" | ")})`);
   assert.equal(sick.forcedColour, "#1d2953", "hair tinted");
   diseasesOf(sick).find((d: any) => d.name === "Unnatural Wasting")!.cure();
   assert.equal(sick.forcedColour, null, "and restored when cured");
@@ -90,6 +94,9 @@ test("revenant", async () => {
   // The event waits for twenty dead before it asks for a volunteer
   const { runGhostRole, volunteers } = await import("./helpers/ghost_role");
   const { GhostRole, SpawnStatus } = await import("../src/game/events/round_event");
+  // The random ruins bring their own corpses: none of them count here
+  const { Observer } = await import("../src/game/mobs/observer");
+  for (const M of [...world.mobs]) if (M instanceof Observer || M.stat === Stat.Dead) M.qdel();
   const waiting = await runGhostRole("revenant", volunteers("rev_early"));
   assert.equal(waiting.status, SpawnStatus.WaitingForSomething, "not enough dead yet");
   assert.equal(waiting.spawnedMobs.length, 0);
@@ -113,5 +120,5 @@ test("revenant", async () => {
   proto.getCandidates = realCandidates;
   proto.trySpawning = realTry;
   assert.equal(made.status, SpawnStatus.Successful);
-  assert.ok(made.spawnedMobs[0]?.isType("/mob/living/simple_animal/revenant") && made.spawnedMobs[0].ckey === "rev_admin", "a revenant");
+  assert.ok(made.spawnedMobs[0]?.isType("/mob/living/simple_animal/revenant") && made.spawnedMobs[0].userkey === "rev_admin", "a revenant");
 });

@@ -13,7 +13,7 @@ test("engraving, rating and erasing messages", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", here);
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
-  h.ckey = "carver";
+  h.userkey = "carver";
   h.doAfter = async () => true;
   h.doMob = async () => true;
   const stone = world.spawn<any>("/obj/item/soapstone", here);
@@ -27,7 +27,7 @@ test("engraving, rating and erasing messages", async () => {
   // the creator can't rate their own; others can
   assert.equal(await msg.uiAct(h, "like"), false);
   const other = world.spawn<any>("/mob/living/carbon/human", here);
-  other.ckey = "reader";
+  other.userkey = "reader";
   await msg.uiAct(other, "like");
   assert.deepEqual(msg.likeKeys, ["reader"]);
   await msg.uiAct(other, "dislike");

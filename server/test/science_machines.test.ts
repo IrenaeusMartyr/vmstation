@@ -21,7 +21,7 @@ test("doppler arrays and the smoke machine", async () => {
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", at(0));
   u.client = stub();
-  u.ckey = "scientist";
+  u.userkey = "scientist";
 
   // A research array facing east hears a bomb to the east, and sells the data once
   const arr = world.spawn<any>("/obj/machinery/doppler_array/research/science", at(0));

@@ -31,7 +31,7 @@ test("chronosuit", async () => {
   const stub = () => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const h = world.spawn<any>("/mob/living/carbon/human", start);
   h.client = stub();
-  h.ckey = "chrono";
+  h.userkey = "chrono";
   const chat: string[] = [];
   const toChat = h.toChat.bind(h);
   h.toChat = (msg: string, ...rest: unknown[]) => {

@@ -274,7 +274,7 @@ export class Dominate extends TargetedSpell {
       return void this.revertCast(user);
     }
     const S = targets[0] as SimpleAnimal;
-    if (S.ckey) {
+    if (S.userkey) {
       user.toChat(`<span class='warning'>${e(S.name)} is too intelligent to dominate!</span>`);
       return void this.revertCast(user);
     }

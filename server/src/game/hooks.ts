@@ -13,14 +13,14 @@ export interface BanInfo {
 
 export const game = {
   /** Returns a reason string if this person may not join */
-  async checkBan(ckey: string, ip: string, key: string = ckey, isAdmin = false): Promise<string | null> {
+  async checkBan(userkey: string, ip: string, key: string = userkey, isAdmin = false, discordId?: string): Promise<string | null> {
     return null;
   },
-  async banInfo(ckey: string, ip?: string): Promise<BanInfo | null> {
+  async banInfo(userkey: string, ip?: string, discordId?: string): Promise<BanInfo | null> {
     return null;
   },
-  /** Discord id -> ckey. Keeps ckeys stable if someone renames on discord */
-  async ckeyForDiscord(discordId: string, wanted: string): Promise<string> {
+  /** Discord id -> userkey. Keeps userkeys stable if someone renames on discord */
+  async userkeyForDiscord(discordId: string, wanted: string): Promise<string> {
     return wanted;
   },
   async loadPlayer(p: Player): Promise<void> {},

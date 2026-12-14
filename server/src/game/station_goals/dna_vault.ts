@@ -46,7 +46,7 @@ export class DnaVaultGoal extends StationGoal {
   constructor() {
     super();
     // 75%+ of the roundstart population
-    const ready = Math.max(1, [...world.mobs].filter((m) => m instanceof Human && m.ckey).length);
+    const ready = Math.max(1, [...world.mobs].filter((m) => m instanceof Human && m.userkey).length);
     this.humanCount = rand(Math.round(0.75 * ready), ready);
     const rare = nonStandardPlantsCount();
     this.plantCount = rand(Math.round(0.5 * rare), Math.round(0.7 * rare));

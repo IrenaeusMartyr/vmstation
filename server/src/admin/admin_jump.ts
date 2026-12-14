@@ -16,7 +16,7 @@ import { R_ADMIN } from "./rights";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 
 const adminLog = (text: string) => log(LogCategory.Admin, text);
-const usr = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usr = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 
 /** safepick() */
 const safepick = <T,>(list: readonly T[]): T | null => (list.length ? pick(list) : null);
@@ -49,7 +49,7 @@ async function mobArg(p: Player, args: Record<string, unknown>, title: string): 
   }
   if (!p.mob) return null;
   const mobs = [...world.mobs].filter((m) => !m.destroyed).sort((a, b) => a.name.localeCompare(b.name));
-  const labels = mobs.map((m) => `${m.name}${m.ckey ? ` (${m.ckey})` : ""} [${m.id}]`);
+  const labels = mobs.map((m) => `${m.name}${m.userkey ? ` (${m.userkey})` : ""} [${m.id}]`);
   const choice = await prompts.choose(p.mob, title, labels);
   return choice === null ? null : (mobs[labels.indexOf(choice)] ?? null);
 }
@@ -127,7 +127,7 @@ function getMob(p: Player, M: Mob): void {
   adminLog(`${usr(p)} teleported ${keyName(M)} to ${areaCoord(loc)}`);
   const msg = `${usr(p)} teleported ${keyName(M)} to ${areaCoord(loc)}`;
   messageAdmins(msg);
-  if (M.ckey) adminTicketLog(M.ckey, msg);
+  if (M.userkey) adminTicketLog(M.userkey, msg);
   M.forceMove(loc);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Get Mob");
 }
@@ -140,7 +140,7 @@ async function getKey(p: Player): Promise<void> {
   adminLog(`${usr(p)} teleported ${keyName(M)}`);
   const msg = `${usr(p)} teleported ${keyName(M)}`;
   messageAdmins(msg);
-  if (M.ckey) adminTicketLog(M.ckey, msg);
+  if (M.userkey) adminTicketLog(M.userkey, msg);
   const T = p.mob.getTurf();
   if (T) M.forceMove(T);
   if (M.loc) p.mob.forceMove(M.loc);
@@ -156,7 +156,7 @@ async function sendMob(p: Player, M: Mob): Promise<void> {
     adminLog(`${usr(p)} teleported ${keyName(M)} to ${areaCoord(T)}`);
     const msg = `${usr(p)} teleported ${keyName(M)} to ${areaCoord(T)}`;
     messageAdmins(msg);
-    if (M.ckey) adminTicketLog(M.ckey, msg);
+    if (M.userkey) adminTicketLog(M.userkey, msg);
   } else p.toChat("Failed to move mob to a valid location.");
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Send Mob");
 }

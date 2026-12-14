@@ -799,7 +799,7 @@ export class DestroyObjective extends Objective {
   override checkCompletion(): boolean {
     const current = this.target?.current;
     if (!current) return true;
-    return current.stat === Stat.Dead || current.z > 6 || !current.ckey;
+    return current.stat === Stat.Dead || current.z > 6 || !current.userkey;
   }
 
   override updateExplanationText(): void {

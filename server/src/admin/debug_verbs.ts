@@ -27,7 +27,7 @@ import { Observer, ghostize } from "../game/mobs/observer";
 import { robotize } from "../game/mobs/silicon";
 import { alienize, animalize, becomeOvermind, changeMobType, slimeize } from "../game/mobs/transform";
 import { paiCandidates } from "../game/mobs/pai";
-import { setCkey } from "../game/mind";
+import { setUserkey } from "../game/mind";
 import { TankControl } from "../game/atmos/atmos_control";
 import { Emitter, RadCollector } from "../game/power/engine";
 import { FieldGenerator, Singularity, SingularityGen } from "../game/power/singularity";
@@ -42,7 +42,7 @@ import { atomArg, mobArg, yes } from "./random_verbs";
 import { R_ADMIN, R_DEBUG, R_FUN } from "./rights";
 import { viewVariablesOf } from "./view_variables";
 
-const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, name);
 const adminLog = (text: string) => log(LogCategory.Admin, text);
 /** alert("Wait until the game starts") */
@@ -77,7 +77,7 @@ function cell(p: Player) {
 async function makeRobot(p: Player, M: Mob) {
   if (!(await roundStarted(p))) return;
   if (!(M instanceof Human)) return invalidMob(p);
-  adminLog(`${usrName(p)} has robotized ${M.ckey}.`);
+  adminLog(`${usrName(p)} has robotized ${M.userkey}.`);
   robotize(M);
 }
 
@@ -85,7 +85,7 @@ async function makeRobot(p: Player, M: Mob) {
 async function makeBlob(p: Player, M: Mob) {
   if (!(await roundStarted(p))) return;
   if (!(M instanceof Human)) return invalidMob(p);
-  adminLog(`${usrName(p)} has blobized ${M.ckey}.`);
+  adminLog(`${usrName(p)} has blobized ${M.userkey}.`);
   becomeOvermind(M);
 }
 
@@ -94,29 +94,29 @@ async function makeAnimal(p: Player, M: Mob | null) {
   if (!(await roundStarted(p))) return;
   if (!M) return void yes(p, "That mob doesn't seem to exist, close the panel and try again.", "", ["OK"]);
   if (M.isType("/mob/dead/new_player")) return void yes(p, "The mob must not be a new_player.", "", ["OK"]);
-  adminLog(`${usrName(p)} has animalized ${M.ckey}.`);
+  adminLog(`${usrName(p)} has animalized ${M.userkey}.`);
   if (p.mob) void animalize(M, p.mob);
 }
 
 /** makepAI(): a pAI device at a mob's turf, with a player of the admin's choice in it */
 async function makePai(p: Player, T: Atom | null) {
   if (!p.mob || !T) return;
-  const available = [...world.mobs].filter((C) => C.ckey);
-  const labels = available.map((C) => `${C.name} (${C.ckey})`);
+  const available = [...world.mobs].filter((C) => C.userkey);
+  const labels = available.map((C) => `${C.name} (${C.userkey})`);
   const pick = await prompts.choose(p.mob, "Choose a player to play the pAI", labels);
   const choice = pick ? available[labels.indexOf(pick)] : null;
   if (!choice) return;
   if (!(choice instanceof Observer)) {
-    const confirm = await prompts.choose(p.mob, `${choice.ckey} isn't ghosting right now. Are you sure you want to yank him out of them out of their body and place them in this pAI?`, ["Yes", "No"]);
+    const confirm = await prompts.choose(p.mob, `${choice.userkey} isn't ghosting right now. Are you sure you want to yank him out of them out of their body and place them in this pAI?`, ["Yes", "No"]);
     if (confirm !== "Yes") return;
   }
   const card = world.spawn<Item & { setPersonality(pai: Mob): void }>("/obj/item/paicard", T.getTurf());
   const pai = world.spawn<Mob>("/mob/living/silicon/pai", card);
   pai.name = (await prompts.text(choice, "pAI Name", "Enter your pAI name:", 64, "Personal AI")) ?? "";
   pai.realName = pai.name;
-  setCkey(pai, choice.ckey);
+  setUserkey(pai, choice.userkey);
   card.setPersonality(pai);
-  for (const candidate of [...paiCandidates]) if (candidate.key === choice.ckey) paiCandidates.splice(paiCandidates.indexOf(candidate), 1);
+  for (const candidate of [...paiCandidates]) if (candidate.userkey === choice.userkey) paiCandidates.splice(paiCandidates.indexOf(candidate), 1);
   tally("Make pAI");
 }
 
@@ -193,14 +193,14 @@ async function grantFullAccess(p: Player, M: Mob) {
     }
   } else invalidMob(p);
   tally("Grant Full Access");
-  adminLog(`${usrName(p)} has granted ${M.ckey} full access.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} has granted ${M.ckey} full access.</span>`);
+  adminLog(`${usrName(p)} has granted ${M.userkey} full access.`);
+  messageAdmins(`<span class='adminnotice'>${usrName(p)} has granted ${M.userkey} full access.</span>`);
 }
 
 /** cmd_assume_direct_control(): the admin takes the mob; whoever had it is made a ghost */
 async function assumeDirectControl(p: Player, M: Mob) {
-  if (M.ckey) {
-    if ((await yes(p, `This mob is being controlled by ${M.ckey}. Are you sure you wish to assume control of it? ${M.ckey} will be made a ghost.`, "")) !== "Yes") return;
+  if (M.userkey) {
+    if ((await yes(p, `This mob is being controlled by ${M.userkey}. Are you sure you wish to assume control of it? ${M.userkey} will be made a ghost.`, "")) !== "Yes") return;
     ghostize(M, false);
   }
   messageAdmins(`<span class='adminnotice'>${usrName(p)} assumed direct control of ${e(M.name)}.</span>`);

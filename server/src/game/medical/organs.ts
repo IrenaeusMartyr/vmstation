@@ -263,7 +263,7 @@ export class Brain extends Organ {
     const B = this.brainmob;
     if (B) {
       if (C.client) C.ghostize(false);
-      if (!transferMind(B, C)) C.ckey = B.ckey;
+      if (!transferMind(B, C)) C.userkey = B.userkey;
       this.brainmob = null;
       B.qdel();
     }
@@ -465,14 +465,14 @@ export function getOrgansZone(h: Carbon, zone: string, subzones = false): Organ[
 export function removeOrgan(h: Carbon, o: Organ, user: Mob | null, special = false) {
   o.remove(h, special);
   if (o.loc === h) o.forceMove(h.getTurf());
-  log(LogCategory.Attack, `${user?.ckey ?? "?"} removed ${o.name} from ${h.ckey ?? "npc"}/${h.realName}`);
+  log(LogCategory.Attack, `${user?.userkey ?? "?"} removed ${o.name} from ${h.userkey ?? "npc"}/${h.realName}`);
 }
 
 /** Put an organ in (Insert()), replacing whatever was in its slot */
 export function insertOrgan(h: Carbon, o: Organ, user: Mob | null, special = false) {
   if (user) user.unequip(o, true);
   o.insert(h, special);
-  log(LogCategory.Attack, `${user?.ckey ?? "?"} inserted ${o.name} into ${h.ckey ?? "npc"}/${h.realName}`);
+  log(LogCategory.Attack, `${user?.userkey ?? "?"} inserted ${o.name} into ${h.userkey ?? "npc"}/${h.realName}`);
   return o.owner === h;
 }
 

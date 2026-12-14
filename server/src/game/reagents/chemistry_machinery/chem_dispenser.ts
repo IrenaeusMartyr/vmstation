@@ -29,9 +29,9 @@ import type { UIHost } from "../../ui";
 /** MAX_NAME_LEN */
 const MAX_NAME_LEN = 42;
 
-/** ckey(): lowercase letters and digits only */
-import { ckey } from "../../util";
-export { ckey };
+/** userkey(): lowercase letters and digits only */
+import { userkey } from "../../util";
+export { userkey };
 
 /** translate_legacy_chem_id() */
 export function translateLegacyChemId(id: string): string {
@@ -45,16 +45,16 @@ export function translateLegacyChemId(id: string): string {
     case "mine_salve":
       return "minerssalve";
     default:
-      return ckey(id);
+      return userkey(id);
   }
 }
 
 let name2reagentMap: Map<string, string> | null = null;
-/** GLOB.name2reagent: each reagent by ckey(name) */
+/** GLOB.name2reagent: each reagent by userkey(name) */
 export function name2reagent(name: string): string | undefined {
   if (!name2reagentMap) {
     name2reagentMap = new Map();
-    for (const R of REAGENTS.values()) if (R.name) name2reagentMap.set(ckey(R.name), R.type);
+    for (const R of REAGENTS.values()) if (R.name) name2reagentMap.set(userkey(R.name), R.type);
   }
   return name2reagentMap.get(name);
 }
@@ -201,7 +201,7 @@ export class ChemDispenser extends Machinery implements UIHost {
       if (!temp) continue;
       let chemname = temp.name;
       if (isHallucinating && prob(5)) chemname = pickListReplacements("hallucination.json", "chemicals");
-      chemicals.push({ title: chemname, id: ckey(temp.name) });
+      chemicals.push({ title: chemname, id: userkey(temp.name) });
     }
     return {
       amount: this.amount,

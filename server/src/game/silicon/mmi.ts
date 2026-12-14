@@ -326,7 +326,7 @@ export class Posibrain extends MMI {
 
   /** is_occupied() */
   isOccupied() {
-    if (this.brainmob?.ckey) return true;
+    if (this.brainmob?.userkey) return true;
     const R = this.loc as (Item & { mmi?: unknown }) | null;
     return !!R?.isType("/mob/living/silicon/robot") && R.mmi === this;
   }
@@ -375,10 +375,10 @@ export class Posibrain extends MMI {
     if (candidate instanceof Observer) {
       const p = candidate.client;
       if (!p) return false;
-      B.ckey = p.ckey;
+      B.userkey = p.userkey;
       p.setMob(B);
       candidate.qdel();
-    } else if (!transferMind(candidate, B)) B.ckey = candidate.ckey;
+    } else if (!transferMind(candidate, B)) B.userkey = candidate.userkey;
     this.name = `${this.initialName()} (${B.name})`;
     B.toChat(this.welcomeMessage.replace(/\n/g, "<br>"));
     B.stat = Stat.Conscious;
@@ -390,7 +390,7 @@ export class Posibrain extends MMI {
   override examine(user: Mob) {
     const l = Item.prototype.examine.call(this, user);
     const B = this.brainmob;
-    if (B && B.ckey) {
+    if (B && B.userkey) {
       if (B.stat === Stat.Conscious && !B.client) l.push("It appears to be in stand-by mode.");
       else if (B.stat === Stat.Dead) l.push("<span class='deadsay'>It appears to be completely inactive.</span>");
     } else l.push(this.deadMessage);
@@ -405,7 +405,7 @@ export class Posibrain extends MMI {
   override updateIconState() {
     const base = String(initial(this.type, "iconState") ?? "posibrain");
     if (this.searching) this.iconState = `${base}-searching`;
-    else if (this.brainmob?.ckey) this.iconState = `${base}-occupied`;
+    else if (this.brainmob?.userkey) this.iconState = `${base}-occupied`;
     else this.iconState = base;
   }
   override buildOverlays() {

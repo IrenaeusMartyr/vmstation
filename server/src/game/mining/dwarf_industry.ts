@@ -281,7 +281,7 @@ export class Anvil extends Machinery {
         const bars = world.spawn<Stack>(smithStats(r.type).produceType, t);
         if (bars instanceof Stack) bars.amount = 5;
       }
-      log(LogCategory.Game, `${user.ckey} cast ${reagentName(r.type)} in ${mold.name}`);
+      log(LogCategory.Game, `${user.userkey} cast ${reagentName(r.type)} in ${mold.name}`);
     }
     this.currentMold = null;
     mold.qdel();
@@ -992,7 +992,7 @@ export async function issueMandate(scepter: MandateScepter, t: Turf, user: Mob, 
     d.toChat("<span class='userdanger'>A new mandate has been issued! You take the time to read it and contemplate it:</span>");
     d.toChat(`<span class='danger'>${e(mandate)}</span>`);
   }
-  log(LogCategory.Game, `${user.ckey} issued a mandate: ${mandate}`);
+  log(LogCategory.Game, `${user.userkey} issued a mandate: ${mandate}`);
 }
 world.events.on("examineExtra", (a: Atom, _user: Mob, out: string[]) => {
   const m = (a as Atom & { mandate?: string }).mandate;

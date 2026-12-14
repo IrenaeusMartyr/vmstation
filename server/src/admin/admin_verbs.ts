@@ -29,7 +29,7 @@ import { mobArg } from "./random_verbs";
 import { R_ADMIN, R_BUILD, R_DEBUG, R_FUN, R_STEALTH } from "./rights";
 
 const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, name);
-const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const INVISIBILITY_OBSERVER = 60;
 const INVISIBILITY_MAXIMUM = 100;
 
@@ -76,7 +76,7 @@ async function stealth(p: Player) {
     }
   } else {
     if (!M) return;
-    // ckeyEx()
+    // userkeyEx()
     let newKey = (await prompts.text(M, "Fake Key", "Enter your desired display name.", 64, p.key))?.replace(/[^A-Za-z0-9_@-]/g, "") ?? "";
     if (!newKey) return;
     if (newKey.length >= 26) newKey = newKey.slice(0, 25);
@@ -103,12 +103,12 @@ function createStealthKey(p: Player) {
   let num = Math.floor(Math.random() * 1001);
   const taken = new Set(stealthminID.values());
   while (taken.has(`@${num}`)) num++;
-  stealthminID.set(p.ckey, `@${num}`);
+  stealthminID.set(p.userkey, `@${num}`);
 }
 /** findStealthKey() */
 export function findStealthKey(p: Player, txt: string | null = null): string | null {
   if (txt) for (const [P, id] of stealthminID) if (id === txt) return P;
-  return stealthminID.get(p.ckey) ?? null;
+  return stealthminID.get(p.userkey) ?? null;
 }
 
 /** drop_bomb() */

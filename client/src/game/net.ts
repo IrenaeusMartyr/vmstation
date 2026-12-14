@@ -5,6 +5,9 @@ import { C2S, CloseCode } from "@vmstation/shared";
 
 type Handler = (payload: any) => void;
 
+/** The web admin panel (/admin) is this client in panel mode */
+export const IN_PANEL = document.body.classList.contains("panel-page");
+
 class Net {
   room: Room | null = null;
   private handlers = new Map<string, Handler[]>();
@@ -65,10 +68,15 @@ class Net {
         return;
       }
       const { token } = await res.json();
-      const room = await this.client.join("station", { token });
+      const room = await this.client.join("station", { token, panel: IN_PANEL });
       this.attach(room);
     } catch (e) {
       const msg = (e as Error).message ?? String(e);
+      if (msg.startsWith("not an admin")) {
+        this.noReconnect = true;
+        location.href = "/game";
+        return;
+      }
       if (msg.startsWith("banned")) {
         this.noReconnect = true;
         location.href = "/signin";

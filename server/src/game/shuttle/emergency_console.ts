@@ -111,8 +111,8 @@ export class EmergencyShuttleConsole extends Computer implements UIHost {
     if (this.authorized.includes(ID)) return false;
     if (this.authorized.some((other) => other.registeredName === ID.registeredName)) return false;
     this.authorized.push(ID);
-    messageAdmins(`${user.ckey}/${user.realName} has authorized early shuttle launch`);
-    log(LogCategory.Game, `${user.ckey}/${user.realName} has authorized early shuttle launch in (${this.x},${this.y},${this.z})`);
+    messageAdmins(`${user.userkey}/${user.realName} has authorized early shuttle launch`);
+    log(LogCategory.Game, `${user.userkey}/${user.realName} has authorized early shuttle launch in (${this.x},${this.y},${this.z})`);
     this.process();
     return true;
   }
@@ -139,8 +139,8 @@ export class EmergencyShuttleConsole extends Computer implements UIHost {
       return false;
     }
     const time = SSshuttle.timeLeft();
-    messageAdmins(`${user?.ckey}/${user?.realName} has emagged the emergency shuttle ${time} seconds before launch.`);
-    log(LogCategory.Game, `${user?.ckey}/${user?.realName} has emagged the emergency shuttle in (${this.x},${this.y},${this.z}) ${time} seconds before launch.`);
+    messageAdmins(`${user?.userkey}/${user?.realName} has emagged the emergency shuttle ${time} seconds before launch.`);
+    log(LogCategory.Game, `${user?.userkey}/${user?.realName} has emagged the emergency shuttle in (${this.x},${this.y},${this.z}) ${time} seconds before launch.`);
     this.objFlags |= EMAGGED;
     // YOUR PUNY SEATBELTS can SAVE YOU NOW, MORTAL
     SSshuttle.emergency!.movementForce = { KNOCKDOWN: 60, THROW: 20 };

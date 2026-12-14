@@ -21,7 +21,7 @@ test("monkey mode", async () => {
   const chat: string[] = [];
   const mkClient = (log: string[]) => ({ openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: (m: string) => log.push(m), setViewRange: () => {}, roleBans: new Map(), setMob(m: any) { m.client = this; } });
   const zero = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
-  zero.ckey = "zero";
+  zero.userkey = "zero";
   zero.client = mkClient(chat);
   zero.toChat = (m: string) => chat.push(m);
   const a = M.addMonkeyLeader(mindOf(zero))!;
@@ -32,7 +32,7 @@ test("monkey mode", async () => {
 
   // An ordinary carrier shows on scanners and turns into a monkey at stage five
   const victim = world.spawn<any>("/mob/living/carbon/human", at(6, 5));
-  victim.ckey = "victim";
+  victim.userkey = "victim";
   victim.client = mkClient([]);
   victim.toChat = () => {};
   forceContractDisease(victim, new JungleFever(), false);

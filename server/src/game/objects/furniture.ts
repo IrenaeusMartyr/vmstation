@@ -230,8 +230,8 @@ export class PlasmaDoor extends MineralDoor {
   override async attackBy(W: Item, user: Mob): Promise<boolean> {
     if (W.heat > 0) {
       const T = this.getTurf();
-      messageAdmins(`Plasma mineral door ignited by ${user.ckey ?? user.name} at ${T?.x},${T?.y},${T?.z}`);
-      log(LogCategory.Game, `Plasma mineral door ignited by ${user.ckey} at ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
+      messageAdmins(`Plasma mineral door ignited by ${user.userkey ?? user.name} at ${T?.x},${T?.y},${T?.z}`);
+      log(LogCategory.Game, `Plasma mineral door ignited by ${user.userkey} at ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
       this.temperatureAct();
       return true;
     }

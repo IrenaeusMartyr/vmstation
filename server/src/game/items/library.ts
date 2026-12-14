@@ -289,12 +289,12 @@ export class BookManagement extends Computer implements UIHost {
         const b = this.scanner?.cache;
         if (!b) break;
         if ((await prompts.choose(user, "Are you certain you wish to upload this title to the Archive?", ["Confirm", "Abort"])) !== "Confirm") break;
-        const ok = await db.addBook(b.author, b.name, b.content, this.uploadCategory, user.ckey ?? "", SSticker.roundId).then(() => true, () => false);
+        const ok = await db.addBook(b.author, b.name, b.content, this.uploadCategory, user.userkey ?? "", SSticker.roundId).then(() => true, () => false);
         if (!ok) {
           await prompts.alert(user, "Database error encountered uploading to Archive", "", ["Ok"]);
           return true;
         }
-        log(LogCategory.Game, `${user.ckey ?? user.name} has uploaded the book titled ${b.name}, ${b.content.length} signs`);
+        log(LogCategory.Game, `${user.userkey ?? user.name} has uploaded the book titled ${b.name}, ${b.content.length} signs`);
         this.archive = null;
         await prompts.alert(user, "Upload Complete. Uploaded title will be unavailable for printing for a short period", "", ["Ok"]);
         break;

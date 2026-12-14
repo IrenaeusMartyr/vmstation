@@ -426,7 +426,7 @@ class OverloadMachineAction extends RangedMalfAction {
   detonateMachine(M: Machinery) {
     if (M.destroyed) return;
     const T = M.getTurf();
-    log(LogCategory.Attack, `${this.ownerAI.ckey} overloaded ${M.name} at ${T?.x},${T?.y},${T?.z}`);
+    log(LogCategory.Attack, `${this.ownerAI.userkey} overloaded ${M.name} at ${T?.x},${T?.y},${T?.z}`);
     explosion(T, 0, 2, 3, 0);
     if (!M.destroyed) M.qdel();
   }

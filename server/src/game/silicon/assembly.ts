@@ -215,7 +215,7 @@ export class RobotSuit extends Item implements UIHost {
         O.lockcharge = true;
         O.updateMobility();
       }
-      log(LogCategory.Game, `${user.ckey} built an AI shell`);
+      log(LogCategory.Game, `${user.userkey} built an AI shell`);
       return true;
     }
     if (W.isType("/obj/item/pen")) {
@@ -244,7 +244,7 @@ export class RobotSuit extends Item implements UIHost {
     if (!this.loc?.isTurf()) return user.toChat(`<span class='warning'>You can't put ${e(M.name)} in, the frame has to be standing on the ground to be perfectly precise!</span>`), true;
     const BM = M.brainmob;
     if (!BM) return user.toChat(`<span class='warning'>Sticking an empty ${e(M.name)} into the frame would sort of defeat the purpose!</span>`), true;
-    if (!BM.ckey || !BM.mind) return user.toChat("<span class='warning'>The MMI indicates that their mind is completely unresponsive; there's no point!</span>"), true;
+    if (!BM.userkey || !BM.mind) return user.toChat("<span class='warning'>The MMI indicates that their mind is completely unresponsive; there's no point!</span>"), true;
     // Braindead
     if (!BM.client) return user.toChat("<span class='warning'>The MMI indicates that their mind is currently inactive; it might change!</span>"), true;
     if (BM.stat === Stat.Dead || BM.suiciding || (M.brain && (M.brain.brainDeath || M.brain.suicided))) return user.toChat("<span class='warning'>Sticking a dead brain into the frame would sort of defeat the purpose!</span>"), true;
@@ -303,7 +303,7 @@ export class RobotSuit extends Item implements UIHost {
       O.toChat("<span class='warning'>Error: Servo motors unresponsive.</span>");
     }
     world.events.emit("cyborgBuilt", O, M);
-    log(LogCategory.Game, `${user.ckey} built cyborg ${O.name} for ${O.ckey}`);
+    log(LogCategory.Game, `${user.userkey} built cyborg ${O.name} for ${O.userkey}`);
     return true;
   }
 

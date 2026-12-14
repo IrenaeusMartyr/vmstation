@@ -27,7 +27,7 @@ test("minds", async () => {
   p.setMob(first);
   const mind = first.mind;
   assert.ok(mind, "a mind on login");
-  assert.equal(mind.key, "ck_mind");
+  assert.equal(mind.userkey, "ck_mind");
   assert.equal(mind.current, first);
   assert.ok(mind.active, "synced with the client");
   assert.equal(mind.name, "Alice");

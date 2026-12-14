@@ -85,7 +85,7 @@ export class WishGranter extends Machinery {
     this.insisting = 0;
     makeAvatar(user);
     user.toChat("You have a very bad feeling about this.");
-    log(LogCategory.Game, `${user.ckey ?? "npc"}/${user.realName} became the avatar of the wish granter`);
+    log(LogCategory.Game, `${user.userkey ?? "npc"}/${user.realName} became the avatar of the wish granter`);
     return true;
   }
 }
@@ -165,7 +165,7 @@ export function grantWish(user: Human, granter: DarkWishGranter, wish: string) {
     default:
       return;
   }
-  log(LogCategory.Game, `${user.ckey ?? "npc"}/${user.realName} wished for ${wish}`);
+  log(LogCategory.Game, `${user.userkey ?? "npc"}/${user.realName} wished for ${wish}`);
 }
 registerUI("wishgranter", (p, action, params) => {
   const h = p.mob;
@@ -219,7 +219,7 @@ export class MeatGrinder extends Obj {
     this.trip(thing);
   }
   trip(thing: Movable) {
-    if (this.triggered || !(thing instanceof Human) || thing.stat === Stat.Dead || !thing.ckey) return;
+    if (this.triggered || !(thing instanceof Human) || thing.stat === Stat.Dead || !thing.userkey) return;
     this.visibleMessage(`<span class='warning'>${e(thing.name)} triggered ${e(this.name)}!</span>`);
     this.triggered = true;
     doSparks(3, true, this);

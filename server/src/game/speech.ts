@@ -92,8 +92,8 @@ export function autoMute(C: Player, muteType: Mute): void {
   const muteString = MUTE_NAMES.get(muteType);
   if (!muteString) return;
   C.muted |= muteType;
-  log(LogCategory.Admin, `SPAM AUTOMUTE: auto-muted ${keyName(C.ckey)} from ${muteString}`);
-  messageAdmins(`SPAM AUTOMUTE: auto-muted ${keyName(C.ckey)} from ${muteString}.`);
+  log(LogCategory.Admin, `SPAM AUTOMUTE: auto-muted ${keyName(C.userkey)} from ${muteString}`);
+  messageAdmins(`SPAM AUTOMUTE: auto-muted ${keyName(C.userkey)} from ${muteString}.`);
   C.toChat(`You have been auto-muted from ${muteString} by the SPAM AUTOMUTE system. Contact an admin.`);
 }
 
@@ -229,8 +229,8 @@ export async function ooc(p: Player, text: string): Promise<void> {
     if (handleSpamPrevention(p, raw, Mute.OOC)) return;
     if (raw.includes("byond://")) {
       p.toChat("<B>Advertising other servers is not allowed.</B>");
-      log(LogCategory.Admin, `${keyName(p.ckey)} has attempted to advertise in OOC: ${raw}`);
-      messageAdmins(`${keyName(p.ckey)} has attempted to advertise in OOC: ${msg}`);
+      log(LogCategory.Admin, `${keyName(p.userkey)} has attempted to advertise in OOC: ${raw}`);
+      messageAdmins(`${keyName(p.userkey)} has attempted to advertise in OOC: ${msg}`);
       return;
     }
   }
@@ -238,7 +238,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
     p.toChat("<span class='danger'>You have OOC muted.</span>");
     return;
   }
-  log(LogCategory.Ooc, `${p.ckey}: ${raw}`);
+  log(LogCategory.Ooc, `${p.userkey}: ${raw}`);
   logTalk(p.mob, raw, LogType.Ooc);
   const keyname = escapeHtml(p.key);
   const body = `<span class='prefix'>OOC:</span> <EM>${keyname}:</EM> <span class='message linkify'>${msg}</span>`;
@@ -263,7 +263,7 @@ export function looc(p: Player, text: string) {
   const mob = p.mob;
   if (!mob) return void ooc(p, text);
   text = text.slice(0, 512);
-  log(LogCategory.Looc, `${p.ckey}: ${text}`);
+  log(LogCategory.Looc, `${p.userkey}: ${text}`);
   const html = `<span class='looc'><span class='prefix'>LOOC:</span> <span class='name'>${escapeHtml(mob.name)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
   const sent = new Set<Player>();
   for (const m of world.mobsInView(mob, 7)) {
@@ -272,12 +272,12 @@ export function looc(p: Player, text: string) {
       m.client.toChat(html, ChatType.Looc);
     }
   }
-  for (const a of world.players) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.ckey)}):`), ChatType.Looc);
+  for (const a of world.players) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.userkey)}):`), ChatType.Looc);
 }
 
 export function asay(p: Player, text: string) {
   if (!p.isAdmin()) return;
-  log(LogCategory.AdminPrivate, `ASAY ${p.ckey}: ${text}`);
+  log(LogCategory.AdminPrivate, `ASAY ${p.userkey}: ${text}`);
   const customAsayColor = settings.game.allowAdminAsaycolor && p.prefs.asaycolor ? p.prefs.asaycolor : "#FF4500";
   const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <font color='${customAsayColor}'><span class='message linkify'>${emojiParse(escapeHtml(text))}</span></font></span>`;
   for (const a of world.players) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
@@ -286,7 +286,7 @@ export function asay(p: Player, text: string) {
 
 export function msay(p: Player, text: string) {
   if (!p.isMentor()) return;
-  log(LogCategory.Mentor, `MSAY ${p.ckey}: ${text}`);
+  log(LogCategory.Mentor, `MSAY ${p.userkey}: ${text}`);
   const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
   for (const a of world.players) if (a.isMentor()) a.toChat(html, ChatType.AdminChat);
 }
@@ -313,7 +313,7 @@ export function deadchatFrom(name: string, text: string, rankLabel: string | nul
   if (from && isMuted(from, Mute.Deadchat)) return;
   if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
   if (from && handleSpamPrevention(from, text, Mute.Deadchat)) return;
-  log(LogCategory.Dsay, `${from?.ckey ?? "?"} (${name}): ${text}`);
+  log(LogCategory.Dsay, `${from?.userkey ?? "?"} (${name}): ${text}`);
   logTalk(from?.mob, text, LogType.Dsay);
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${emojiParse(escapeHtml(text))}"</span></span>`;
   for (const pl of world.players) {
@@ -734,7 +734,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
   if ((inCritical && !fullcrit) || messageMode === MODE_WHISPER) {
     messageRange = 1;
     messageMode = MODE_WHISPER;
-    log(LogCategory.Whisper, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+    log(LogCategory.Whisper, `${mob.userkey ?? "npc"}/${mob.name}: ${message}`);
     logTalk(mob, message, LogType.Whisper);
     if (fullcrit) {
       // Cut short, the last words trail off
@@ -747,7 +747,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
       succumbed = true;
     }
   } else {
-    log(LogCategory.Say, `${mob.ckey ?? "npc"}/${mob.name}: ${message}`);
+    log(LogCategory.Say, `${mob.userkey ?? "npc"}/${mob.name}: ${message}`);
     logTalk(mob, message, LogType.Say);
     mob.sayLog.push(`"${message}"`);
   }
@@ -867,7 +867,7 @@ function binarycheck(M: Mob): boolean {
 
 /** living/robot_talk(): binary chat, to everyone who understands it and the dead */
 export function robotTalk(speaker: Living, message: string) {
-  log(LogCategory.Say, `${speaker.ckey ?? "npc"}/${speaker.name}: ${message}`);
+  log(LogCategory.Say, `${speaker.userkey ?? "npc"}/${speaker.name}: ${message}`);
   // ezmode for taters
   let desig = "Default Cyborg";
   if (speaker.isType("/mob/living/silicon")) {
@@ -978,7 +978,7 @@ export function customEmote(mob: Mob, text: string) {
   if (p && isMuted(p, Mute.IC)) return;
   if (mob.stat === Stat.Dead) return;
   text = escapeHtml(text.slice(0, 512));
-  log(LogCategory.Emote, `${mob.ckey}/${mob.name}: ${text}`);
+  log(LogCategory.Emote, `${mob.userkey}/${mob.name}: ${text}`);
   logMessage(mob, text, LogType.Emote);
   mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${text}</span>`);
 }

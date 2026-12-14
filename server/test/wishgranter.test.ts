@@ -57,7 +57,7 @@ test("wish granters", async () => {
   // The meat grinder goes off once
   const grinder = world.spawn<any>("/obj/effect/meatgrinder", here);
   const d = mk();
-  d.ckey = "victim";
+  d.userkey = "victim";
   grinder.crossed(d);
   assert.ok(grinder.destroyed, "triggered");
 });

@@ -149,7 +149,7 @@ export class SentiencePotion extends SlimePotion {
   override async attack(M: Mob, user: Mob) {
     if (this.beingUsed) return;
     // only works on animals that aren't player controlled
-    if (!(M instanceof SimpleAnimal) || M.ckey) return user.toChat(`<span class='warning'>${e(M.name)} is already too intelligent for this to work!</span>`);
+    if (!(M instanceof SimpleAnimal) || M.userkey) return user.toChat(`<span class='warning'>${e(M.name)} is already too intelligent for this to work!</span>`);
     if (M.stat) return user.toChat(`<span class='warning'>${e(M.name)} is dead!</span>`);
     const SM = M;
     if (SM.sentienceType !== this.sentienceType) return user.toChat(`<span class='warning'>${e(this.name)} won't work on ${e(SM.name)}.</span>`);
@@ -198,7 +198,7 @@ export class TransferencePotion extends SlimePotion {
   override async afterAttack(M: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
     if (this.prompted || !(M instanceof Mob)) return;
     // much like sentience, these will not work on something that is already player controlled
-    if (!(M instanceof SimpleAnimal) || M.ckey) {
+    if (!(M instanceof SimpleAnimal) || M.userkey) {
       user.toChat(`<span class='warning'>${e(M.name)} already has a higher consciousness!</span>`);
       return super.afterAttack(M, user, proximity, params);
     }
@@ -362,7 +362,7 @@ export class RenamingPotion extends SlimePotion {
   private beingUsed = false;
   override async attack(M: Mob, user: Mob) {
     if (this.beingUsed) return;
-    if (!M.ckey) return user.toChat(`<span class='warning'>${e(M.name)} is not self aware, and cannot pick its own name.</span>`);
+    if (!M.userkey) return user.toChat(`<span class='warning'>${e(M.name)} is not self aware, and cannot pick its own name.</span>`);
     this.beingUsed = true;
     user.toChat(`<span class='notice'>You offer ${e(this.name)} to ${e(user.name)}...</span>`);
     const newName = strippedInput(await prompts.text(M, "Input a name", "What would you like your name to be?", MAX_NAME_LEN, M.realName), MAX_NAME_LEN);
@@ -371,7 +371,7 @@ export class RenamingPotion extends SlimePotion {
       return;
     }
     M.visibleMessage(`<span class='notice'><span class='name'>${e(M.name)}</span> has a new name, <span class='name'>${newName}</span>.</span>`, `<span class='notice'>Your old name of <span class='name'>${e(M.realName)}</span> fades away, and your new name <span class='name'>${newName}</span> anchors itself in your mind.</span>`);
-    log(LogCategory.Admin, `${user.ckey ?? "npc"}/${user.name} used ${this.name} on ${M.ckey}/${M.name}, letting them rename themselves into ${newName}.`);
+    log(LogCategory.Admin, `${user.userkey ?? "npc"}/${user.name} used ${this.name} on ${M.userkey}/${M.name}, letting them rename themselves into ${newName}.`);
     // pass null as first arg to not update records or ID/PDA
     fullyReplaceCharacterName(M, null, newName);
     this.qdel();

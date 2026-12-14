@@ -28,7 +28,7 @@ test("clockwork scripture", async () => {
     h.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k === "clickIntercept" ? null : k in t ? t[k] : () => {}) });
     h.doAfter = async () => true;
     h.doMob = async () => true;
-    h.ckey = `servant${dx}`;
+    h.userkey = `servant${dx}`;
     return h;
   };
   const heard = (text: string) => said.some((m) => m.includes(text));

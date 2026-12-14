@@ -19,16 +19,16 @@ test("clockwork applications", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const human = (dx: number, ckey: string) => {
+  const human = (dx: number, userkey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
-    h.ckey = ckey;
+    h.userkey = userkey;
     h.doAfter = async () => true;
     h.doMob = async () => true;
     return h;
   };
-  const fakePlayer = (mob: any, ckey: string) => {
-    const base: any = { mob, ckey, setMob(m: any) { base.mob = m; m.client = stub(); m.ckey = ckey; } };
+  const fakePlayer = (mob: any, userkey: string) => {
+    const base: any = { mob, userkey, setMob(m: any) { base.mob = m; m.client = stub(); m.userkey = userkey; } };
     return new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => null) });
   };
   const s = human(0, "servant");
@@ -95,7 +95,7 @@ test("clockwork applications", async () => {
 
   // A cogscarab builds with the fabricator from its brass toolbox
   const scarab = world.spawn<any>("/mob/living/simple_animal/drone/cogscarab", at(5));
-  scarab.ckey = "scarab";
+  scarab.userkey = "scarab";
   scarab.client = stub();
   scarab.doAfter = async () => true;
   scarab.doMob = async () => true;

@@ -227,8 +227,8 @@ class MorphEvent extends GhostRole {
     mind.addAntagDatum(new MorphAntag());
     S.toChat(MORPH_PLAYSTYLE);
     S.client?.sendSound({ file: "sound/magic/mutate", volume: 100 });
-    messageAdmins(`${e(selected.ckey)} has been made into a morph by an event.`);
-    log(LogCategory.Game, `${selected.ckey} was spawned as a morph by an event.`);
+    messageAdmins(`${e(selected.userkey)} has been made into a morph by an event.`);
+    log(LogCategory.Game, `${selected.userkey} was spawned as a morph by an event.`);
     this.spawnedMobs.push(S);
     return SpawnStatus.Successful;
   }

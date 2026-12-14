@@ -66,8 +66,8 @@ export class SacrificialAltar extends Chair {
     const l = this.buckledMobs.find((m): m is Living => m instanceof Living);
     if (!l) return false;
     user.toChat(`<span class='notice'>You attempt to sacrifice ${e(l.name)} by invoking the sacrificial ritual.</span>`);
-    messageAdmins(`${user.ckey} has sacrificed ${l.ckey ?? l.name} on the sacrificial altar at ${this.x},${this.y},${this.z}.`);
-    log(LogCategory.Attack, `${user.ckey} sacrificed ${l.ckey ?? l.name} on the sacrificial altar`);
+    messageAdmins(`${user.userkey} has sacrificed ${l.userkey ?? l.name} on the sacrificial altar at ${this.x},${this.y},${this.z}.`);
+    log(LogCategory.Attack, `${user.userkey} sacrificed ${l.userkey ?? l.name} on the sacrificial altar`);
     l.gib();
     return true;
   }
@@ -216,23 +216,23 @@ export class SpiritBoard extends Structure {
   setLetter(m: Mob, letter: string) {
     if (!LETTERS.includes(letter) || !m.adjacent(this) || this.nextUse > world.time) return;
     this.planchette = letter;
-    log(LogCategory.Game, `${m.ckey} picked a letter on ${this.name}, which was "${letter}".`);
+    log(LogCategory.Game, `${m.userkey} picked a letter on ${this.name}, which was "${letter}".`);
     this.nextUse = world.time + rand(30, 50);
-    this.lastuser = m.ckey;
+    this.lastuser = m.userkey;
     // the blind message is the same, because not everyone brings night vision to seances
     const msg = `<span class='notice'>The planchette slowly moves... and stops at the letter "${letter}".</span>`;
     this.visibleMessage(msg, undefined, msg);
   }
   /** spirit_board_checks(): off cooldown, dark enough, and at least two attentive people next to it */
   checks(m: Mob) {
-    const bonus = m.ckey && m.ckey === this.lastuser ? 10 : 0;
+    const bonus = m.userkey && m.userkey === this.lastuser ? 10 : 0;
     if (this.nextUse - bonus > world.time) return false;
     const t = this.getTurf();
     if (t && lit(t)) return m.toChat(`<span class='warning'>It's too bright here to use ${e(this.name)}!</span>`), false;
     let users = 0;
     for (const l of world.mobsInView(this, 1)) {
       if (!(l instanceof Living) || l.getTurf() === null || Math.max(Math.abs(l.x - this.x), Math.abs(l.y - this.y)) > 1 || (l.x === this.x && l.y === this.y)) continue;
-      if (!l.ckey || !l.client) continue;
+      if (!l.userkey || !l.client) continue;
       if (l.stat !== Stat.Conscious || l.restrained()) m.toChat(`<span class='warning'>${e(l.name)} doesn't seem to be paying attention...</span>`);
       else users++;
     }
@@ -251,7 +251,7 @@ export class LifeCandle extends Structure {
   iconStateActive = "candle1_lit";
   iconStateInactive = "candle1";
   litLuminosity = 2;
-  /** the people linked to it, by ckey (the original linked minds) */
+  /** the people linked to it, by userkey (the original linked minds) */
   linked = new Set<string>();
   /** a respawn already queued for these */
   private pending = new Set<string>();
@@ -260,13 +260,13 @@ export class LifeCandle extends Structure {
   respawnTime = 50;
   respawnSound = "sound/magic/staff_animation.ogg";
   override attackHand(user: Mob) {
-    if (!user.ckey) return false;
-    if (this.linked.has(user.ckey)) {
+    if (!user.userkey) return false;
+    if (this.linked.has(user.userkey)) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} reaches out and pinches the flame of ${e(this.name)}.</span>`, `<span class='warning'>You sever the connection between yourself and ${e(this.name)}.</span>`);
-      this.linked.delete(user.ckey);
+      this.linked.delete(user.userkey);
     } else {
       user.visibleMessage(`<span class='notice'>${e(user.name)} touches ${e(this.name)}. It seems to respond to their presence!</span>`, `<span class='warning'>You create a connection between you and ${e(this.name)}.</span>`);
-      this.linked.add(user.ckey);
+      this.linked.add(user.userkey);
     }
     this.updateIcon();
     if (this.linked.size) {
@@ -287,29 +287,29 @@ export class LifeCandle extends Structure {
     return l;
   }
   /** mind.current: the living body this person is in, or the body their ghost left */
-  static current(ckey: string): Mob | null {
-    for (const m of world.mobs) if (m.ckey === ckey) return m instanceof Observer ? m.body ?? null : m;
+  static current(userkey: string): Mob | null {
+    for (const m of world.mobs) if (m.userkey === userkey) return m instanceof Observer ? m.body ?? null : m;
     return null;
   }
   process() {
     if (!this.linked.size || this.destroyed) return SSobj.processing.delete(this);
-    for (const ckey of this.linked) {
-      const cur = LifeCandle.current(ckey);
-      if ((!cur || cur.stat === Stat.Dead) && !this.pending.has(ckey)) {
-        this.pending.add(ckey);
+    for (const userkey of this.linked) {
+      const cur = LifeCandle.current(userkey);
+      if ((!cur || cur.stat === Stat.Dead) && !this.pending.has(userkey)) {
+        this.pending.add(userkey);
         this.addTimer(() => {
-          this.pending.delete(ckey);
-          this.respawn(ckey);
+          this.pending.delete(userkey);
+          this.respawn(userkey);
         }, this.respawnTime);
       }
     }
   }
-  respawn(ckey: string) {
+  respawn(userkey: string) {
     const t = this.getTurf();
     if (!t) return;
-    let body = LifeCandle.current(ckey) as Living | null;
+    let body = LifeCandle.current(userkey) as Living | null;
     if (body && body.stat !== Stat.Dead) return;
-    const player = [...world.players].find((p) => p.ckey === ckey);
+    const player = [...world.players].find((p) => p.userkey === userkey);
     if (!body || body.destroyed) {
       body = world.spawn<Living>(this.mobType, t);
       (player as unknown as { prefs?: { copyTo?(h: Human): void } } | undefined)?.prefs?.copyTo?.(body as Human);

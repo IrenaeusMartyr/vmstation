@@ -23,7 +23,7 @@ import { allStationAccess } from "./access";
 import { closeUIFor, type UIHost } from "./ui";
 import { doSparks, Effect, Landmark } from "./effects/effects";
 import { SecurityBarricade } from "./objects/barricades";
-import { mindInitialize, setCkey, type Mind } from "./mind";
+import { mindInitialize, setUserkey, type Mind } from "./mind";
 import { getDNA, updateappearance } from "./genetics/dna";
 import { spawnUplinkDevice } from "./uplink/uplink";
 import { equipInOneOfSlots, SLOT_IN_BACKPACK } from "./items/storage";
@@ -56,7 +56,7 @@ registerPostEquip(VR_OUTFIT, postEquipVr);
  * and the syndicate faction */
 registerPostEquip("/datum/outfit/vr/syndicate", (H) => {
   postEquipVr(H);
-  const U = spawnUplinkDevice("/obj/item/uplink/nuclear_restricted", H, H.ckey, 80);
+  const U = spawnUplinkDevice("/obj/item/uplink/nuclear_restricted", H, H.userkey, 80);
   equipInOneOfSlots(H, U, [["backpack", SLOT_IN_BACKPACK]]);
   for (const path of ["/obj/item/implant/weapons_auth", "/obj/item/implant/explosive"]) world.spawn<Implant>(path, H).implant(H, null, true);
   if (!H.faction.includes(SpecialRole.Syndicate)) H.faction.push(SpecialRole.Syndicate);
@@ -135,9 +135,9 @@ export class VirtualHuman extends Human {
       const real = this.realMind.current;
       // The original runtimes on a mind with no body
       if (!real) return;
-      const key = this.ckey;
-      setCkey(real, key);
-      if (key) this.ckey = null;
+      const userkey = this.userkey;
+      setUserkey(real, userkey);
+      if (userkey) this.userkey = null;
       real.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
       if (deathchecks && this.vrSleeper?.youDieInTheGameYouDieForReal) {
         real.toChat("<span class='warning'>You feel everything fading away...</span>");
@@ -351,8 +351,8 @@ export class VrSleeper extends Machinery implements UIHost {
     if (v && v.stat === Stat.Conscious && !v.realMind) {
       closeUIFor(occupant, this);
       v.realMind = occupant instanceof VirtualHuman ? occupant.realMind : occupant.mind;
-      setCkey(v, occupant.ckey);
-      occupant.ckey = null;
+      setUserkey(v, occupant.userkey);
+      occupant.userkey = null;
       v.toChat(`<span class='notice'>Transfer successful! You are now playing as ${e(v.name)} in VR!</span>`);
       return;
     }
@@ -397,8 +397,8 @@ export class VrSleeper extends Machinery implements UIHost {
     if (outfit && !equipOutfit(v, outfit)) return false;
     if (transfer && H.mind) {
       closeUIFor(H, this);
-      setCkey(v, H.ckey);
-      H.ckey = null;
+      setUserkey(v, H.userkey);
+      H.userkey = null;
     }
     return true;
   }

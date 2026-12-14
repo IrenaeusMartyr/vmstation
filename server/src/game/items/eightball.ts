@@ -106,7 +106,7 @@ export class HauntedEightball extends Eightball implements UIHost {
   override cooldownTime = 1800;
   lastMessage: string | null = null;
   selectedMessage: string | null = null;
-  /** ckey to the answer that ghost picked. Never cleared */
+  /** userkey to the answer that ghost picked. Never cleared */
   votes = new Map<string, string>();
   uiKind = "eightball";
   uiSize: [number, number] = [400, 600];
@@ -169,14 +169,14 @@ export class HauntedEightball extends Eightball implements UIHost {
     return {
       shaking: this.shaking,
       question: this.selectedMessage,
-      answers: POSSIBLE_ANSWERS.map((pa) => ({ answer: pa, amount: tallied.get(pa) ?? 0, selected: this.votes.get(user.ckey ?? "") === pa })),
+      answers: POSSIBLE_ANSWERS.map((pa) => ({ answer: pa, amount: tallied.get(pa) ?? 0, selected: this.votes.get(user.userkey ?? "") === pa })),
     };
   }
 
   /** ui_act(): `!selected_answer in possible_answers` is never true, so any answer counts */
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "vote") return;
-    this.votes.set(user.ckey ?? "", String(params.answer));
+    this.votes.set(user.userkey ?? "", String(params.answer));
     return true;
   }
 }

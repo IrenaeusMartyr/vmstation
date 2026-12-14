@@ -112,7 +112,7 @@ export class GangSpraycan extends Item {
     g.territories.add(area.type);
     this.uses--;
     this.playSound("sound/effects/spray.ogg", 5, true);
-    log(LogCategory.Game, `${user.ckey} tagged ${area.name} for ${g.name}`);
+    log(LogCategory.Game, `${user.userkey} tagged ${area.name} for ${g.name}`);
   }
 }
 
@@ -134,7 +134,7 @@ export class RecruitmentPen extends Item {
       return;
     }
     mindOf(target).addAntagDatum(new Gangster(g, false));
-    log(LogCategory.Game, `${user.ckey} recruited ${target.ckey}/${target.realName} into ${g.name}`);
+    log(LogCategory.Game, `${user.userkey} recruited ${target.userkey}/${target.realName} into ${g.name}`);
   }
 }
 
@@ -191,7 +191,7 @@ registerUI("gangtool", (p, action, params) => {
   if (thing instanceof Item) u.putInHands(thing);
   if (thing instanceof Dominator) thing.gang = g;
   p.updateWindow("gangtool", toolData(g));
-  log(LogCategory.Game, `${u.ckey} bought ${item.name} for ${g.name}`);
+  log(LogCategory.Game, `${u.userkey} bought ${item.name} for ${g.name}`);
 });
 
 /** Hold one of these for the timer in your territory and your gang wins */

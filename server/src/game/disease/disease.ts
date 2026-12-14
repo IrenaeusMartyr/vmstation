@@ -162,7 +162,7 @@ export class Disease {
     D.afterAdd();
     infectee.updateHud();
     const t = infectee.getTurf();
-    log(LogCategory.Game, `${infectee.ckey ?? "npc"}/${infectee.name} was infected by virus: ${this.adminDetails()} at ${t ? `${t.x},${t.y},${t.z}` : "nullspace"}`);
+    log(LogCategory.Game, `${infectee.userkey ?? "npc"}/${infectee.name} was infected by virus: ${this.adminDetails()} at ${t ? `${t.x},${t.y},${t.z}` : "nullspace"}`);
     world.events.emit("diseaseContracted", infectee, D.id, D);
   }
 
@@ -1143,7 +1143,7 @@ class RhumbaBeat extends Disease {
     super.stageAct();
     const M = this.affectedMob;
     if (!M) return;
-    if (M.ckey === "rosham") return void this.cure();
+    if (M.userkey === "rosham") return void this.cure();
     switch (this.stage) {
       case 2:
         if (prob(45)) M.adjustFireLoss(5);

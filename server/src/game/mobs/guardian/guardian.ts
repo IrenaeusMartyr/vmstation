@@ -12,7 +12,7 @@ import { log, LogCategory } from "../../../log";
 import { addVerb } from "../../verb_registry";
 import { prompts } from "../../input";
 import { pollGhostCandidates } from "../../ghost_poll";
-import { setCkey } from "../../mind";
+import { setUserkey } from "../../mind";
 import { followLink } from "../observer";
 import { Living } from "../living";
 import { Carbon, Human } from "../human";
@@ -329,7 +329,7 @@ export class Guardian extends HostileAnimal {
     S.toChat(myMessage);
     for (const para of hasParasites(S)) para.toChat(myMessage);
     for (const M of deadMobs()) M.toChat(`${followLink(this)} ${myMessage}`);
-    log(LogCategory.Say, `${this.ckey}/(${this.name}) [guardian] ${input}`);
+    log(LogCategory.Say, `${this.userkey}/(${this.name}) [guardian] ${input}`);
   }
 
   /** hasmatchingsummoner(): whether the other guardian shares our summoner */
@@ -422,7 +422,7 @@ async function guardianComm(L: Living) {
   L.toChat(myMessage);
   for (const G of hasParasites(L)) G.toChat(`<font color="${G.nameDatum.colour}"><b><i>${e(L.name)}:</i></b></font> ${preliminaryMessage}`);
   for (const M of deadMobs()) M.toChat(`${followLink(L)} ${myMessage}`);
-  log(LogCategory.Say, `${L.ckey}/(${L.name}) [guardian] ${input}`);
+  log(LogCategory.Say, `${L.userkey}/(${L.name}) [guardian] ${input}`);
 }
 
 /** guardian_recall() */
@@ -453,10 +453,10 @@ async function guardianReset(L: Living) {
   const C = pick(candidates);
   G.toChat("<span class='holoparasite'>Your user reset you, and your body was taken over by a ghost. Looks like they weren't happy with your performance.</span>");
   L.toChat(`<span class='holoparasite bold'>Your <font color="${G.nameDatum.colour}">${e(G.realName)}</font> has been successfully reset.</span>`);
-  log(LogCategory.Admin, `${C.ckey} has taken control of (${G.name})`);
+  log(LogCategory.Admin, `${C.userkey} has taken control of (${G.name})`);
   G.ghostize(false);
   G.setthemename(G.nameDatum.theme); // give it a new color, to show it's a new person
-  setCkey(G, C.ckey);
+  setUserkey(G, C.userkey);
   G.reset = true;
   switch (G.nameDatum.theme) {
     case "tech":
@@ -531,7 +531,7 @@ export class GuardianCreator extends Item {
     const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, null, 10, POLL_IGNORE_HOLOPARASITE);
     if (candidates.length) {
       const C = pick(candidates);
-      await this.spawnGuardian(user, C.ckey);
+      await this.spawnGuardian(user, C.userkey);
     } else {
       user.toChat(this.failureMessage);
       this.used = false;
@@ -558,9 +558,9 @@ export class GuardianCreator extends Item {
     }
     const G = world.spawn<Guardian>(pickedtype, user, { initialTheme: this.theme });
     G.summoner = user;
-    setCkey(G, key);
+    setUserkey(G, key);
     G.mind?.enslaveMindToCreator(user);
-    log(LogCategory.Game, `${user.ckey}/(${user.name}) has summoned ${G.ckey}/(${G.name}), a ${guardiantype} holoparasite.`);
+    log(LogCategory.Game, `${user.userkey}/(${user.name}) has summoned ${G.userkey}/(${G.name}), a ${guardiantype} holoparasite.`);
     switch (this.theme) {
       case "tech":
         user.toChat(G.techFluffString);

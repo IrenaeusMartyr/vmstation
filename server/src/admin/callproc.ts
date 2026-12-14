@@ -31,13 +31,13 @@ export let lastAdminCalledTargetRef: string | null = null;
 /** usr in an admin-called proc: the mob of the admin whose procs are running */
 export function adminProcUsr(): Mob | null {
   if (!adminProcCaller) return null;
-  for (const P of world.players) if (P.ckey === adminProcCaller) return P.mob ?? null;
+  for (const P of world.players) if (P.userkey === adminProcCaller) return P.mob ?? null;
   return null;
 }
 
 /** IsAdminAdvancedProcCall() */
 export function isAdminAdvancedProcCall(p: Player | null): boolean {
-  return !!p && adminProcCaller === p.ckey;
+  return !!p && adminProcCaller === p.userkey;
 }
 
 /** The modules exporting a function of this name: "/proc/name" in the original */
@@ -68,14 +68,14 @@ export async function wrapAdminProcCall(p: Player, target: object | null, procna
     p.toChat("Calling Del() is not allowed");
     return null;
   }
-  const ckey = p.ckey;
-  if (adminProcCaller && adminProcCaller !== ckey) {
-    if (!adminProcCallSpamPrevention.has(ckey)) {
+  const userkey = p.userkey;
+  if (adminProcCaller && adminProcCaller !== userkey) {
+    if (!adminProcCallSpamPrevention.has(userkey)) {
       p.toChat("<span class='adminnotice'>Another set of admin called procs are still running, your proc will be run after theirs finish.</span>");
-      adminProcCallSpamPrevention.add(ckey);
+      adminProcCallSpamPrevention.add(userkey);
       while (adminProcCaller) await new Promise((r) => setTimeout(r, 100));
       p.toChat("<span class='adminnotice'>Running your proc</span>");
-      adminProcCallSpamPrevention.delete(ckey);
+      adminProcCallSpamPrevention.delete(userkey);
     } else while (adminProcCaller) await new Promise((r) => setTimeout(r, 100));
   }
   lastAdminCalledProc = procname;
@@ -84,7 +84,7 @@ export async function wrapAdminProcCall(p: Player, target: object | null, procna
     lastAdminCalledTargetRef = REF(target);
   }
   // if this runtimes, too bad for you
-  adminProcCaller = ckey;
+  adminProcCaller = userkey;
   ++adminProcCallCount;
   try {
     if (!target) {
@@ -95,7 +95,7 @@ export async function wrapAdminProcCall(p: Player, target: object | null, procna
       return typeof fn === "function" ? await (fn as (...a: unknown[]) => unknown)(...args) : null;
     }
     if (target === world) {
-      log(LogCategory.Admin, `${p.mob ? keyName(p.mob) : ckey} attempted to call world/proc/${procname} with arguments: ${args.map(String).join(", ")}`);
+      log(LogCategory.Admin, `${p.mob ? keyName(p.mob) : userkey} attempted to call world/proc/${procname} with arguments: ${args.map(String).join(", ")}`);
       return null;
     }
     return await ((target as Record<string, unknown>)[procname] as (...a: unknown[]) => unknown).apply(target, args);
@@ -190,7 +190,7 @@ export async function callprocBlocking(p: Player, getRetval: unknown[] | null = 
     const msg = `${keyName(p.mob)} called ${textOf(target)}'s ${procname}() with ${argText}.`;
     log(LogCategory.Admin, msg);
     messageAdmins(e(msg));
-    if (target instanceof Mob && target.ckey) adminTicketLog(target.ckey, e(msg));
+    if (target instanceof Mob && target.userkey) adminTicketLog(target.userkey, e(msg));
     returnval = await wrapAdminProcCall(p, target, procname, lst);
   } else {
     // this currently has no hascall protection. wasn't able to get it working.
@@ -216,7 +216,7 @@ export async function callprocDatum(p: Player, A: object): Promise<void> {
   const msg = `${keyName(p.mob)} called ${textOf(A)}'s ${procname}() with ${lst.length ? `the arguments ${list2params(lst)}` : "no arguments"}.`;
   log(LogCategory.Admin, msg);
   messageAdmins(e(msg));
-  if (A instanceof Mob && A.ckey) adminTicketLog(A.ckey, e(msg));
+  if (A instanceof Mob && A.userkey) adminTicketLog(A.userkey, e(msg));
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Atom ProcCall");
   const returnval = await wrapAdminProcCall(p, A, procname, lst);
   const out = getCallprocReturnval(returnval, procname);

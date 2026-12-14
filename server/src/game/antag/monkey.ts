@@ -174,7 +174,7 @@ world.events.on("hivemindSay", (m: Mob, text: string, result: { handled: boolean
   const lead = isMonkeyLeader(m);
   if (!lead && !(isMonkeyMob(m) && isMonkey(m))) return;
   result.handled = true;
-  log(LogCategory.Say, `MONKEY ${m.ckey}/${m.name}: ${text}`);
+  log(LogCategory.Say, `MONKEY ${m.userkey}/${m.name}: ${text}`);
   if (prob(75) && isMonkeyMob(m)) m.visibleMessage(`<span class='notice'>The ${e(m.name)} chimpers.</span>`);
   const msg = `<span class='${lead ? "monkeylead" : "monkeyhive"}'><b><font size=2>[${lead ? "Monkey Leader" : "Monkey"}]</font> ${e(m.name)}</b>: ${e(text)}</span>`;
   for (const M of world.mobs) {
@@ -210,7 +210,7 @@ function printPlayers(list: MonkeyAntag[]) {
       const m = a.mob;
       if (!m) return printPlayer(a.owner);
       const status = m.destroyed || m.stat === Stat.Dead ? "<span class='redtext'>died</span>" : onCentCom(m) || SSshuttle.escaped(m as never) ? "<span class='greentext'>escaped</span>" : "<span class='greentext'>survived</span>";
-      return `<b>${e(m.ckey ?? a.ckey ?? "?")}</b> was <b>${e(m.realName || m.name)}</b> and ${status}`;
+      return `<b>${e(m.userkey ?? a.userkey ?? "?")}</b> was <b>${e(m.realName || m.name)}</b> and ${status}`;
     })
     .join("<br>");
 }

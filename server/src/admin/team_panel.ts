@@ -134,8 +134,8 @@ registerUI("teampanel", async (p, action, params) => {
       if (!teamName) break;
       const C = new CustomTeam();
       C.name = teamName;
-      // The original names the admin datum ("ckey's admin datum (rank)") rather than the team here
-      const holder = `${p.ckey}'s admin datum (${p.rank})`;
+      // The original names the admin datum ("userkey's admin datum (rank)") rather than the team here
+      const holder = `${p.userkey}'s admin datum (${p.rank})`;
       messageAdmins(`${keyName(usr)} created new ${e(holder)} antagonist team.`);
       adminLog(`${keyName(usr)} created new ${holder} antagonist team.`);
       break;
@@ -180,20 +180,20 @@ registerUI("teampanel", async (p, action, params) => {
     case "add_member": {
       if (!T) break;
       const minds = new Map<string, Mind>();
-      for (const M of world.mobs) if (M.mind && ![...minds.values()].includes(M.mind)) minds.set(`${M.mind.name ?? M.mind.key ?? "mind"} (${minds.size + 1})`, M.mind);
+      for (const M of world.mobs) if (M.mind && ![...minds.values()].includes(M.mind)) minds.set(`${M.mind.name ?? M.mind.userkey ?? "mind"} (${minds.size + 1})`, M.mind);
       const choice = await prompts.choose(usr, "New team member: Select new member:", [...minds.keys()]);
       const value = choice ? minds.get(choice) : undefined;
       if (!value) break;
-      messageAdmins(`${keyName(usr)} added ${e(value.key ?? "")}/(${e(value.name ?? "")}) as a member of ${e(T.name)} team`);
-      adminLog(`${keyName(usr)} added ${value.key}/(${value.name}) as a member of ${T.name} team`);
+      messageAdmins(`${keyName(usr)} added ${e(value.userkey ?? "")}/(${e(value.name ?? "")}) as a member of ${e(T.name)} team`);
+      adminLog(`${keyName(usr)} added ${value.userkey}/(${value.name}) as a member of ${T.name} team`);
       T.addMember(value);
       break;
     }
     case "remove_member": {
       const M = T?.members[Number(params.tmember)];
       if (!T || !M) break;
-      messageAdmins(`${keyName(usr)} removed ${e(M.key ?? "")}/(${e(M.name ?? "")}) from ${e(T.name)} team`);
-      adminLog(`${keyName(usr)} removed ${M.key}/(${M.name}) from ${T.name} team`);
+      messageAdmins(`${keyName(usr)} removed ${e(M.userkey ?? "")}/(${e(M.name ?? "")}) from ${e(T.name)} team`);
+      adminLog(`${keyName(usr)} removed ${M.userkey}/(${M.name}) from ${T.name} team`);
       T.removeMember(M);
       break;
     }

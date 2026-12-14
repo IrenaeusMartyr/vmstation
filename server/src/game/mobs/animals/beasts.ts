@@ -240,7 +240,7 @@ export class Mushroom extends HostileAnimal {
       M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} devours ${escapeHtml(this.name)}!</span>`);
       let levelGain = this.powerlevel - M.powerlevel;
       // Player shrooms can't level up to become robust gods
-      if (levelGain >= -1 && !this.bruised && !M.ckey) {
+      if (levelGain >= -1 && !this.bruised && !M.userkey) {
         // So we still gain a level if two mushrooms were the same level
         if (levelGain < 1) levelGain = 1;
         M.levelUp(levelGain);

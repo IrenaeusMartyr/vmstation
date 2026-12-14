@@ -91,7 +91,7 @@ function gameOf(prefs: Preferences): Record<string, unknown> {
 }
 function write(p: Player, S: Savefile) {
   savefiles.set(p, S);
-  void db.savePrefs(p.ckey, S);
+  void db.savePrefs(p.userkey, S);
 }
 
 /** sanitize_integer() */
@@ -245,7 +245,7 @@ export function savePaiPersonality(p: Player, personality: NonNullable<Preferenc
 
 /** /datum/preferences/New(): the savefile, or a random character saved as the first */
 export async function loadPrefs(p: Player) {
-  const saved = (await db.loadPrefs(p.ckey)) as Savefile | null;
+  const saved = (await db.loadPrefs(p.userkey)) as Savefile | null;
   p.prefs = defaultPreferences(p.key);
   const names = (p.prefs.customNames = {} as Record<string, string>);
   for (const id of Object.values(CustomNameId)) names[id] = getDefaultName(id, p.prefs.gender);
@@ -823,13 +823,13 @@ function setQuirks(p: Player) {
 
 /** The bancheck link: the newest ban on that role, as the original tells it */
 async function bancheck(p: Player, role: string) {
-  const bans = (await db.activeBans(p.ckey, p.ip)).filter((b) => b.kind === "role" && b.role === role).sort((a, b) => b.id - a.id);
+  const bans = (await db.activeBans(p.userkey, p.ip)).filter((b) => b.kind === "role" && b.role === role).sort((a, b) => b.id - a.id);
   const ban = bans[0];
   if (!ban) return;
   const expires = ban.expires
     ? ` The ban is for ${displayTimeText((ban.expires - ban.bantime) / 100)} and expires on ${new Date(ban.expires).toISOString().replace("T", " ").slice(0, 19)} (server time).`
     : "This is a permanent ban.";
-  p.toChat(`<span class='danger'>You, or another user of this computer or connection (${e(ban.ckey ?? p.ckey)}) is banned from playing ${e(role)}.<br>The ban reason is: ${e(ban.reason)}<br>This ban (BanID #${ban.id}) was applied by ${e(ban.aCkey)} on ${new Date(ban.bantime).toISOString().replace("T", " ").slice(0, 19)} during round ID ${ban.roundId}.<br>${expires}</span>`);
+  p.toChat(`<span class='danger'>You, or another user of this computer or connection (${e(ban.userkey ?? p.userkey)}) is banned from playing ${e(role)}.<br>The ban reason is: ${e(ban.reason)}<br>This ban (BanID #${ban.id}) was applied by ${e(ban.aUserkey)} on ${new Date(ban.bantime).toISOString().replace("T", " ").slice(0, 19)} during round ID ${ban.roundId}.<br>${expires}</span>`);
 }
 
 /** next_list_item() / previous_list_item() */
@@ -1303,7 +1303,7 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         saveCharacter(p);
         break;
       case "load": {
-        const S = (await db.loadPrefs(p.ckey)) as Savefile | null;
+        const S = (await db.loadPrefs(p.userkey)) as Savefile | null;
         if (S) {
           savefiles.set(p, S);
           loadPreferences(p, S);

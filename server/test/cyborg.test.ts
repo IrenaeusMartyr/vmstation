@@ -23,7 +23,7 @@ test("cyborg", async () => {
   const R = world.spawn<any>("/mob/living/silicon/robot", at(5, 5));
   const chat: string[] = [];
   R.toChat = (m: string) => chat.push(m);
-  const player: any = { ckey: "borgplayer", mob: R, prefs: {}, roleBans: new Map(), openWindow() {}, updateWindow() {}, sendSound() {}, queueHud() {}, toChat() {}, setViewRange() {}, send() {}, resetView() {}, sendFx() {} };
+  const player: any = { userkey: "borgplayer", mob: R, prefs: {}, roleBans: new Map(), openWindow() {}, updateWindow() {}, sendSound() {}, queueHud() {}, toChat() {}, setViewRange() {}, send() {}, resetView() {}, sendFx() {} };
   R.client = player;
 
   // ---- Initialize(): the cell from its path, the blank module, three empty slots, and a brain ----

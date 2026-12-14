@@ -18,7 +18,7 @@ test("kitchen carts", async () => {
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
   const u = world.spawn<any>("/mob/living/carbon/human", at(0));
   u.client = stub();
-  u.ckey = "chef";
+  u.userkey = "chef";
 
   // The vat: a cone, a scoop of strawberry
   const vat = world.spawn<any>("/obj/machinery/icecream_vat", at(1));

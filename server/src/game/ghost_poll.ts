@@ -19,7 +19,7 @@ export function pollGhosts(question: string, seconds = 30): Promise<Player[]> {
   return pollObservers(question, seconds, () => true);
 }
 
-/** is_banned_from(ckey, list(role, ROLE_SYNDICATE)) */
+/** is_banned_from(userkey, list(role, ROLE_SYNDICATE)) */
 export function isBannedFrom(p: Player, role: string): boolean {
   return p.isRoleBanned(role) || p.isRoleBanned("Syndicate");
 }
@@ -27,7 +27,7 @@ export function isBannedFrom(p: Player, role: string): boolean {
 /** pollGhostCandidates(): only ghosts who opted into the role, aren't banned from it and aren't ignoring the category
  * (GLOB.poll_ignore) are asked */
 export function pollGhostCandidates(question: string, jobbanType: string | null, beSpecialFlag: string | null, seconds = 30, ignoreCategory: string | null = null): Promise<Player[]> {
-  return pollObservers(question, seconds, (p) => (!beSpecialFlag || !!p.prefs?.beSpecial?.includes(beSpecialFlag)) && (!jobbanType || !isBannedFrom(p, jobbanType)) && !(ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.ckey)));
+  return pollObservers(question, seconds, (p) => (!beSpecialFlag || !!p.prefs?.beSpecial?.includes(beSpecialFlag)) && (!jobbanType || !isBannedFrom(p, jobbanType)) && !(ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.userkey)));
 }
 
 function pollObservers(question: string, seconds: number, eligible: (p: Player) => boolean): Promise<Player[]> {

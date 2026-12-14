@@ -71,14 +71,14 @@ export class GiantSpider extends PoisonAnimal {
   }
   /** attack_ghost(): a ghost can take over a playable spider */
   override attackGhost(user: Mob) {
-    if (this.ckey || !this.playableSpider || this.stat !== Stat.Conscious) return false;
+    if (this.userkey || !this.playableSpider || this.stat !== Stat.Conscious) return false;
     const player = [...world.players].find((p) => p.mob === user);
     if (!player || !(user instanceof Observer)) return false;
     player.setMob(this);
     if (this.directive) {
       this.toChat("<span class='spider'>Your mother left you a directive! Follow it at all costs.</span>");
       this.toChat(`<span class='spider'><b>${e(this.directive)}</b></span>`);
-      log(LogCategory.Game, `${player.ckey} took control of ${this.name} with the objective: '${this.directive}'`);
+      log(LogCategory.Game, `${player.userkey} took control of ${this.name} with the objective: '${this.directive}'`);
     }
     return true;
   }
@@ -238,7 +238,7 @@ export class NurseSpider extends GiantSpider {
     this.visibleMessage(`<span class='notice'>${e(this.name)} begins to lay a cluster of eggs.</span>`, "<span class='notice'>You begin to lay a cluster of eggs.</span>");
     if ((await this.doAfter(50, t, { needHands: false })) && this.busy === "eggs" && this.loc?.isTurf() && !t.contents.some((c) => c instanceof EggCluster)) {
       const c = world.spawn<EggCluster>("/obj/structure/spider/eggcluster", t);
-      c.playerSpiders = !!this.ckey;
+      c.playerSpiders = !!this.userkey;
       c.directive = this.directive;
       c.poisonType = this.poisonType;
       c.poisonPerBite = this.poisonPerBite;

@@ -407,7 +407,7 @@ export class Greentext extends Item {
     // You're winner!
     winner.toChat("<font color='green'>At last it feels like victory is assured!</font>");
     mindOf(winner).addAntagDatum(new GreentextWinner());
-    log(LogCategory.Attack, `${winner.ckey} won with greentext!!!`);
+    log(LogCategory.Attack, `${winner.userkey} won with greentext!!!`);
     this.colorAlteredMobs.delete(winner);
     this.victorious = true;
     this.qdel();
@@ -563,7 +563,7 @@ class WizImposter extends RoundEvent {
       mind.addAntagDatum(imposter);
       apprentices.add(mind);
       mind.specialRole = "imposter";
-      log(LogCategory.Attack, `${I.ckey} is an imposter!`);
+      log(LogCategory.Attack, `${I.userkey} is an imposter!`);
       I.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100 });
     }
   }

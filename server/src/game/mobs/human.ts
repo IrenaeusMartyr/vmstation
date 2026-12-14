@@ -539,7 +539,7 @@ export class Carbon extends Living {
           // The pacifist lets go gently, and throws them anyway
           if (this.hasTrait(Trait.Pacifism)) this.toChat(`<span class='notice'>You gently let go of ${escapeHtml(throwableMob.name)}.</span>`);
           const startT = this.getTurf(), endT = target.getTurf();
-          if (startT && endT) log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} has thrown ${throwableMob.ckey ?? "npc"}/${throwableMob.name} (grab) from (${startT.x},${startT.y},${startT.z}) towards (${endT.x},${endT.y},${endT.z})`);
+          if (startT && endT) log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.name} has thrown ${throwableMob.userkey ?? "npc"}/${throwableMob.name} (grab) from (${startT.x},${startT.y},${startT.z}) towards (${endT.x},${endT.y},${endT.z})`);
         }
       }
     } else if (!(I.itemFlags & ABSTRACT) && !(I.itemFlags & NODROP)) {
@@ -552,7 +552,7 @@ export class Carbon extends Living {
     }
     if (!thrownThing) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} throws ${escapeHtml(thrownThing.name)}.</span>`, `<span class='danger'>You throw ${escapeHtml(thrownThing.name)}.</span>`);
-    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} has thrown ${thrownThing.name}`);
+    log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.name} has thrown ${thrownThing.name}`);
     this.newtonianMove(dirTo(target.x, target.y, this.x, this.y));
     thrownThing.safeThrowAt(target, thrownThing.throwRange, thrownThing.throwSpeed, this, false, false, null, this.moveForce);
   }
@@ -932,8 +932,8 @@ export class Carbon extends Living {
     data.traceChem = this.reagents.list.map((R) => `${encodeURIComponent(R.type)}=${R.volume}`).join("&");
     if (this.mind) data.mind = this.mind;
     else if (this.lastMind) data.mind = this.lastMind;
-    if (this.ckey) data.ckey = this.ckey;
-    else if (this.lastMind) data.ckey = this.lastMind.key?.toLowerCase().replace(/[^a-z0-9@]/g, "") ?? null;
+    if (this.userkey) data.userkey = this.userkey;
+    else if (this.lastMind) data.userkey = this.lastMind.userkey?.toLowerCase().replace(/[^a-z0-9@]/g, "") ?? null;
     if (!this.suiciding) data.cloneable = 1;
     data.bloodType = self.bloodType ?? null;
     data.gender = (this as Carbon & { gender?: string }).gender ?? null;
@@ -1546,7 +1546,7 @@ export class Human extends Carbon {
       this.updateHealth();
     }
     this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} hits ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} hits you!</span>`);
-    log(LogCategory.Attack, `${pilot.ckey ?? pilot.name} attacked ${this.ckey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
+    log(LogCategory.Attack, `${pilot.userkey ?? pilot.name} attacked ${this.userkey ?? this.name} with ${M.name} (INTENT: ${pilot.intent.toUpperCase()}) (DAMTYPE: ${M.damtype.toUpperCase()})`);
     return undefined;
   }
   override isLiterate(): boolean {
@@ -2756,9 +2756,9 @@ export class Human extends Carbon {
     const targetArea = parseZone(checkZone(user.zoneSelected));
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "item_used_for_combat", 1, [String(I.force), I.type]);
     SSblackbox.recordFeedback(FeedbackType.Tally, "zone_targeted", 1, targetArea);
-    this.lastAttacker = user.ckey;
+    this.lastAttacker = user.userkey;
     this.species.specAttackedBy(I, user, affecting, this);
-    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} attacked ${this.ckey ?? "npc"}/${this.name} with ${I.name} (INTENT: ${String(user.intent).toUpperCase()}) (DAMTYPE: ${String(I.damtype).toUpperCase()})`);
+    log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} attacked ${this.userkey ?? "npc"}/${this.name} with ${I.name} (INTENT: ${String(user.intent).toUpperCase()}) (DAMTYPE: ${String(I.damtype).toUpperCase()})`);
     world.events.emit("meleeHit", this, I, user, affecting?.bodyZone ?? checkZone(user.zoneSelected));
   }
 
@@ -2798,11 +2798,11 @@ export class Human extends Carbon {
         const now = Date.now();
         if (this.knockdownUntil > now && this.paralyzedUntil <= now) {
           this.paralyze(40);
-          log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} pinned ${this.ckey ?? "npc"}/${this.name}`);
+          log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} pinned ${this.userkey ?? "npc"}/${this.name}`);
           this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has pinned ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has pinned you down!</span>`);
         } else {
           this.knockdown(30);
-          log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} tackled ${this.ckey ?? "npc"}/${this.name}`);
+          log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} tackled ${this.userkey ?? "npc"}/${this.name}`);
           this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has tackled ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has tackled you down!</span>`);
         }
       }
@@ -2943,7 +2943,7 @@ export class Human extends Carbon {
     this.visibleMessage(`${escapeHtml(this.name)} performs CPR on ${escapeHtml(C.name)}!`, `<span class='notice'>You perform CPR on ${escapeHtml(C.name)}.</span>`);
     world.events.emit("performedCpr", this);
     C.cprTime = world.time;
-    log(LogCategory.Attack, `${this.ckey ?? "npc"}/${this.name} CPRed ${C.ckey ?? "npc"}/${C.name}`);
+    log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.name} CPRed ${C.userkey ?? "npc"}/${C.name}`);
     if (theyBreathe && theyLung) {
       C.adjustOxyLoss(-Math.min(C.getOxyLoss(), 7));
       C.updateHealth();
@@ -3439,7 +3439,7 @@ export class Human extends Carbon {
       world.events.emit("hellboundCheck", this, hell);
       if (hell.hellbound) out.push(`<span class='warning'>${tHis} soul seems to have been ripped out of ${tHis_} body.  Revival is impossible.</span>`);
       out.push("");
-      if (this.getOrganSlot("brain") && !this.ckey && !ghostOf(this, true)) out.push(`<span class='deadsay'>${tHe} ${tIs} limp and unresponsive; there are no signs of life and ${tHis_} soul has departed...</span>`);
+      if (this.getOrganSlot("brain") && !this.userkey && !ghostOf(this, true)) out.push(`<span class='deadsay'>${tHe} ${tIs} limp and unresponsive; there are no signs of life and ${tHis_} soul has departed...</span>`);
       else out.push(`<span class='deadsay'>${tHe} ${tIs} limp and unresponsive; there are no signs of life...</span>`);
     }
 
@@ -3563,7 +3563,7 @@ export class Human extends Carbon {
         if (this.inCritical()) msg.push(`${tHe} ${tIs} barely conscious.\n`);
       }
       if (this.getOrganSlot("brain")) {
-        if (!this.ckey) msg.push(`<span class='deadsay'>${tHe} ${tIs} totally catatonic. The stresses of life in deep-space must have been too much for ${tHim}. Any recovery is unlikely.</span>\n`);
+        if (!this.userkey) msg.push(`<span class='deadsay'>${tHe} ${tIs} totally catatonic. The stresses of life in deep-space must have been too much for ${tHim}. Any recovery is unlikely.</span>\n`);
         else if (!this.client) msg.push(`${tHe} ${tHas} a blank, absent-minded stare and appears completely unresponsive to anything. ${tHe} may snap out of it soon.\n`);
       }
       if (this.digitalCamo) msg.push(`${tHe} ${tIs} moving ${tHis_} body in an unnatural and blatantly inhuman manner.\n`);

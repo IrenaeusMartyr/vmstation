@@ -13,7 +13,7 @@ import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { pick, prob, rand } from "../util";
 import { fingerprintsLast } from "../forensics";
-import { getMobByCkey } from "../util";
+import { getMobByUserkey } from "../util";
 import { areaCoord, keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { addSpill } from "../components/spill";
@@ -205,7 +205,7 @@ export class MonkeyCube extends Snack {
 
   /** Expand(): the mob it makes, told who last touched the cube */
   expand() {
-    const spammer = getMobByCkey(fingerprintsLast(this));
+    const spammer = getMobByUserkey(fingerprintsLast(this));
     const bananas = world.spawn<Living>(this.spawnedMob, this.dropLocation(), { cubespawned: true, spawner: spammer });
     if (this.faction) bananas.faction = [...this.faction];
     if (!bananas.destroyed) {

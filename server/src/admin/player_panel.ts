@@ -28,7 +28,7 @@ const vvHref = (args: Record<string, unknown>) => `href='#' data-action='ui' dat
 /** show_player_panel() */
 export async function showPlayerPanel(p: Player, M: Mob | null) {
   if (!p.isAdmin()) return;
-  log(LogCategory.Admin, `${p.mob ? keyName(p.mob) : p.ckey} checked the individual player panel for ${M ? keyName(M) : "null"}${p.mob instanceof Observer ? "" : " while in game"}.`);
+  log(LogCategory.Admin, `${p.mob ? keyName(p.mob) : p.userkey} checked the individual player panel for ${M ? keyName(M) : "null"}${p.mob instanceof Observer ? "" : " while in game"}.`);
   if (!M || M.destroyed) return p.toChat("You seem to be selecting a mob that doesn't exist anymore.");
   const ref = M.id;
   const C = M.client;
@@ -42,10 +42,10 @@ export async function showPlayerPanel(p: Player, M: Mob | null) {
   if (newPlayer) body += " <B>Hasn't Entered Game</B> ";
   else body += ` [${A({ revive: ref }, "Heal")}] `;
   if (C) {
-    body += `<br>[<b>First Seen:</b> ${e((await db.playerJoinDate(C.ckey)) ?? "")}]`;
+    body += `<br>[<b>First Seen:</b> ${e((await db.playerJoinDate(C.userkey)) ?? "")}]`;
     body += "<br><br><b>Show related accounts by:</b> ";
-    body += `[ ${A({ showrelatedacc: "ip", client: C.ckey }, "IP")} ]`;
-    const rep = antagRep.get(M.ckey ?? "") ?? 0;
+    body += `[ ${A({ showrelatedacc: "ip", client: C.userkey }, "IP")} ]`;
+    const rep = antagRep.get(M.userkey ?? "") ?? 0;
     body += `<br><br>Antagonist reputation: ${rep}`;
     body += `<br>${A({ modantagrep: "add", mob: ref }, "[increase]")} `;
     body += `${A({ modantagrep: "subtract", mob: ref }, "[decrease]")} `;
@@ -58,7 +58,7 @@ export async function showPlayerPanel(p: Player, M: Mob | null) {
   if (M.mind) body += `${A({ traitor: ref }, "TP")} - `;
   else body += `${A({ initmind: ref }, "Init Mind")} - `;
   if (M.isType("/mob/living/silicon/robot")) body += `${A({ borgpanel: ref }, "BP")} - `;
-  body += `${A({ priv_msg: M.ckey }, "PM")} - `;
+  body += `${A({ priv_msg: M.userkey }, "PM")} - `;
   body += `${A({ subtlemessage: ref }, "SM")} - `;
   if (M instanceof Human && M.mind) body += `${A({ HeadsetMessage: ref }, "HM")} - `;
   body += `${A({ adminplayerobservefollow: ref }, "FLW")} - `;
@@ -67,13 +67,13 @@ export async function showPlayerPanel(p: Player, M: Mob | null) {
   body += `${A({ individuallog: ref, log_src: source }, "LOGS")}] <br>`;
   body += `<b>Mob type</b> = ${M.type}<br><br>`;
   body += `${A({ boot2: ref }, "Kick")} | `;
-  body += `${A({ newbankey: M.ckey, ...(C ? { newbanip: C.ip } : {}) }, "Ban")} | `;
-  body += `${A({ showmessageckey: M.ckey }, "Notes | Messages | Watchlist")} | `;
+  body += `${A({ newbankey: M.userkey, ...(C ? { newbanip: C.ip } : {}) }, "Ban")} | `;
+  body += `${A({ showmessageuserkey: M.userkey }, "Notes | Messages | Watchlist")} | `;
   if (C) {
     body += `| ${A({ sendtoprison: ref }, "Prison")} | `;
     body += ` ${A({ sendbacktolobby: ref }, "Send back to Lobby")} | `;
     const muted = C.muted;
-    const mute = (type: Mute, label: string) => A({ mute: M.ckey, mute_type: type }, `<font color='${muted & type ? "red" : "blue"}'>${label}</font>`);
+    const mute = (type: Mute, label: string) => A({ mute: M.userkey, mute_type: type }, `<font color='${muted & type ? "red" : "blue"}'>${label}</font>`);
     body += "<br><b>Mute: </b> ";
     body += `[${mute(Mute.IC, "IC")} | ${mute(Mute.OOC, "OOC")} | ${mute(Mute.Pray, "PRAY")} | ${mute(Mute.Adminhelp, "ADMINHELP")} | ${mute(Mute.Deadchat, "DEADCHAT")}]`;
     body += `(${mute(Mute.All, "toggle all")})`;
@@ -122,7 +122,7 @@ export async function showPlayerPanel(p: Player, M: Mob | null) {
     body += `${A({ tdomeobserve: ref }, "Thunderdome Observer")} | `;
   }
   body += "<br>";
-  p.openWindow({ id: `holder:adminplayeropts-${ref}`, kind: "browse", title: `Options for ${M.ckey ?? M.name}`, width: 550, height: 515, data: { html: body } });
+  p.openWindow({ id: `holder:adminplayeropts-${ref}`, kind: "browse", title: `Options for ${M.userkey ?? M.name}`, width: 550, height: 515, data: { html: body } });
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Player Panel");
 }
 

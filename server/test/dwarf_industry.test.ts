@@ -30,7 +30,7 @@ test("the dwarf fortress and its industry", async () => {
   const { defaultPreferences } = await import("../src/net/player");
   const prefs = { ...defaultPreferences("urist"), species: "human", gender: "male", age: 30, realName: "Bob", randomName: false, skinTone: "caucasian1", hairStyle: "Bald", hairColor: "#000", facialHairStyle: "Shaved", facialHairColor: "#000", eyeColor: "#000", underwear: "Nude", undershirt: "Nude", socks: "Nude", backpack: "Backpack", features: {} };
   const said: string[] = [];
-  const base: any = { roleBans: new Map(), openWindow() {}, ckey: "urist", mob: ghost, prefs, setMob(m: any) { base.mob = m; m.client = player; m.ckey = base.ckey; } };
+  const base: any = { roleBans: new Map(), openWindow() {}, userkey: "urist", mob: ghost, prefs, setMob(m: any) { base.mob = m; m.client = player; m.userkey = base.userkey; } };
   const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
   (world.players as Set<any>).add(player);
   portal.attackGhost(ghost);

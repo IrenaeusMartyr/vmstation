@@ -427,8 +427,8 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
     for (const L of listeners) world.fx({ kind: "flick", id: L.id, state: "flip", duration: 2500 }, L);
   } else cooldown = COOLDOWN_NONE;
   const names = listeners.map((L) => L.name).join(", ");
-  if (adminMessage) messageAdmins(`${e(user.ckey ?? user.name)} has said '${e(logMessage)}' with a Voice of God, affecting ${e(names)}, with a power multiplier of ${power}.`);
-  log(LogCategory.Game, `${user.ckey ?? "npc"}/${user.name} has said '${logMessage}' with a Voice of God, affecting ${names}, with a power multiplier of ${power}.`);
+  if (adminMessage) messageAdmins(`${e(user.userkey ?? user.name)} has said '${e(logMessage)}' with a Voice of God, affecting ${e(names)}, with a power multiplier of ${power}.`);
+  log(LogCategory.Game, `${user.userkey ?? "npc"}/${user.name} has said '${logMessage}' with a Voice of God, affecting ${names}, with a power multiplier of ${power}.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "voice_of_god", 1, logMessage);
   return cooldown;
 }

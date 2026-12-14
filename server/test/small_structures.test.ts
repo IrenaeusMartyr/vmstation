@@ -68,7 +68,7 @@ test("small structures", async () => {
 
   // life candle
   const candle = world.spawn<any>("/obj/structure/life_candle", spots[7]);
-  h.ckey = "candletest";
+  h.userkey = "candletest";
   candle.attackHand(h);
   assert.ok(candle.linked.has("candletest"));
   assert.equal(candle.iconState, "candle1_lit");

@@ -66,9 +66,17 @@ async function main() {
   app.get("/game", async (req, res, next) => {
     const s = sessionFrom(req);
     if (!s) return res.redirect("/signin");
-    const ban = await game.banInfo(s.ckey, req.ip);
+    const ban = await game.banInfo(s.userkey, req.ip, s.discordId);
     if (ban && ban.kind !== "cluwne" && !sessionIsAdmin(s)) return res.redirect("/signin");
     return page("game.html")(req, res, next);
+  });
+  // The web admin panel: admins only, signed in (the rank check is the room's too)
+  app.get("/admin", async (req, res, next) => {
+    const s = sessionFrom(req);
+    if (!s) return res.redirect("/signin");
+    const devAdmin = settings.auth.devLogin && s.discordId.startsWith("dev:") && !!settings.auth.devLoginRank;
+    if (!sessionIsAdmin(s) && !devAdmin) return res.redirect("/game");
+    return page("admin.html")(req, res, next);
   });
   if (fs.existsSync(wiki)) app.use("/wiki", express.static(wiki, { extensions: ["html"] }));
   if (vite) app.use(vite.middlewares);

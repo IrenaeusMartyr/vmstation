@@ -55,7 +55,7 @@ export class PlasmaAirlock extends Airlock {
   override async attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);
     if (heat > 300) {
-      adminNote(`Plasma airlock ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+      adminNote(`Plasma airlock ignited by ${user.userkey ?? user.name} at ${this.x},${this.y},${this.z}`);
       this.plasmaBurn(heat);
       return true;
     }
@@ -110,7 +110,7 @@ export class PlasmaFalseWall extends FalseWall {
   override type = "/obj/structure/falsewall/plasma";
   override attackBy(item: Item, user: Mob) {
     if (heatOf(item) > 300) {
-      adminNote(`Plasma falsewall ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+      adminNote(`Plasma falsewall ignited by ${user.userkey ?? user.name} at ${this.x},${this.y},${this.z}`);
       this.burnBabyBurn();
       return true;
     }
@@ -235,7 +235,7 @@ export class PlasmaStatue extends Statue {
   }
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (!P.nodamage && P.damageType === "fire" && !this.destroyed) {
-      if (P.firer) adminNote(`Plasma statue ignited by ${(P.firer instanceof Mob ? P.firer.ckey : null) ?? P.firer.name} at ${this.x},${this.y},${this.z}`);
+      if (P.firer) adminNote(`Plasma statue ignited by ${(P.firer instanceof Mob ? P.firer.userkey : null) ?? P.firer.name} at ${this.x},${this.y},${this.z}`);
       else adminNote(`Plasma statue ignited by ${P.name}. No known firer, at ${this.x},${this.y},${this.z}`);
       this.plasmaBurn(2500);
     }
@@ -244,7 +244,7 @@ export class PlasmaStatue extends Statue {
   override async attackBy(item: Item, user: Mob) {
     const heat = heatOf(item);
     if (heat > 300 && !this.destroyed) {
-      adminNote(`Plasma statue ignited by ${user.ckey ?? user.name} at ${this.x},${this.y},${this.z}`);
+      adminNote(`Plasma statue ignited by ${user.userkey ?? user.name} at ${this.x},${this.y},${this.z}`);
       this.plasmaBurn(heat);
       return true;
     }

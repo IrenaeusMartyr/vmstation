@@ -193,7 +193,7 @@ export class Bible extends HollowBook {
       if (smack) {
         M.visibleMessage(`<span class='danger'>${e(user.name)} beats ${e(M.name)} over the head with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} beats ${e(M.name)} over the head with ${e(this.name)}!</span>`);
         this.playSound("punch", 25, true, -1);
-        log(LogCategory.Attack, `${user.ckey}/${user.name} attacked ${M.ckey ?? "npc"}/${M.name} with ${this.name}`);
+        log(LogCategory.Attack, `${user.userkey}/${user.name} attacked ${M.userkey ?? "npc"}/${M.name} with ${this.name}`);
       }
     } else {
       M.visibleMessage(`<span class='danger'>${e(user.name)} smacks ${e(M.name)}'s lifeless corpse with ${e(this.name)}.</span>`);

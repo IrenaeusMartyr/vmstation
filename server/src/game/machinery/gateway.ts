@@ -132,7 +132,7 @@ export class StationGateway extends GatewayCenter {
     if (!this.awaygate) return void user.toChat("<span class='notice'>Error: No destination found.</span>");
     if (Date.now() < this.wait) return void user.toChat(`<span class='notice'>Error: Warpspace triangulation in progress. Estimated time to completion: ${displayTime(this.wait - Date.now())}.</span>`);
     this.turnOnLinked();
-    log(LogCategory.Game, `${user.ckey} activated the station gateway`);
+    log(LogCategory.Game, `${user.userkey} activated the station gateway`);
   }
   /** Bumped(): through to the away gateway, or a random away spawn if it isn't calibrated */
   override bumpedBy(AM: Atom) {

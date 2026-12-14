@@ -20,7 +20,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { addFingerprint, copyEvidences } from "../forensics";
 import { log, LogCategory, logCombat } from "../../log";
-import { prob, stationTime, pTheir, pTheyre, theName, ckey } from "../util";
+import { prob, stationTime, pTheir, pTheyre, theName, userkey } from "../util";
 import { accounts as bankAccounts, getAccount } from "../bank_accounts";
 import { ALL_JOBS, ALL_CENTCOM_JOBS } from "../access";
 import { ItemAction } from "../action";
@@ -373,7 +373,7 @@ export class IdCard extends Card {
   override buildOverlays(): Overlay[] {
     const o = super.buildOverlays();
     if (!this.usesOverlays) return o;
-    const job = this.assignment ? ckey(this.getJobName()) : null;
+    const job = this.assignment ? userkey(this.getJobName()) : null;
     if (!this.blank) o.push({ icon: this.icon, state: "assigned" });
     if (job) o.push({ icon: this.icon, state: `id${job}` });
     return o;
@@ -1018,15 +1018,15 @@ export class Welder extends Item {
     if (location) hotspotExpose(location, 700, 50, true);
     if (this.getFuel() <= 0) this.lightRange = 0;
     if (O instanceof Living && O.igniteMob()) {
-      messageAdmins(`${escapeHtml(user.ckey ?? user.name)} set ${escapeHtml(O.ckey ?? O.name)} on fire with ${escapeHtml(this.name)}`);
-      log(LogCategory.Game, `${user.ckey ?? user.name} set ${O.ckey ?? O.name} on fire with ${this.name}`);
+      messageAdmins(`${escapeHtml(user.userkey ?? user.name)} set ${escapeHtml(O.userkey ?? O.name)} on fire with ${escapeHtml(this.name)}`);
+      log(LogCategory.Game, `${user.userkey ?? user.name} set ${O.userkey ?? O.name} on fire with ${this.name}`);
     }
   }
 
   /** attack_self(): a rigged welder goes off as it's switched on */
   override attackSelf(user: Mob) {
     if (this.reagents.has("/datum/reagent/toxin/plasma")) {
-      messageAdmins(`${escapeHtml(user.ckey ?? user.name)} activated a rigged welder.`);
+      messageAdmins(`${escapeHtml(user.userkey ?? user.name)} activated a rigged welder.`);
       this.explode();
     }
     this.switchedOn(user);
@@ -1395,8 +1395,8 @@ class PlasmaSheet extends Stack {
     // If the temperature of the object is over 300, then ignite
     if (W.isHot() > 300) {
       const T = this.getTurf();
-      messageAdmins(`Plasma sheets ignited by ${escapeHtml(user.ckey ?? user.name)} in ${T?.x},${T?.y},${T?.z}`);
-      log(LogCategory.Game, `Plasma sheets ignited by ${user.ckey}/${user.name} in ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
+      messageAdmins(`Plasma sheets ignited by ${escapeHtml(user.userkey ?? user.name)} in ${T?.x},${T?.y},${T?.z}`);
+      log(LogCategory.Game, `Plasma sheets ignited by ${user.userkey}/${user.name} in ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
       this.fireAct(W.isHot(), 0);
       return true;
     }

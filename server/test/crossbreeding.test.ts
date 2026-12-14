@@ -17,10 +17,10 @@ test("slime crossbreeding", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const human = (dx: number, ckey: string) => {
+  const human = (dx: number, userkey: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();
-    h.ckey = ckey;
+    h.userkey = userkey;
     h.doAfter = async () => true;
     h.doMob = async () => true;
     return h;

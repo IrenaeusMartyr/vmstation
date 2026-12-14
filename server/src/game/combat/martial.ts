@@ -27,7 +27,7 @@ import type { Mind } from "../mind";
 /** The art the body's mind knows: the default art until it learns one; none without a mind */
 export const martialArtOf = (h: Human) => (h.mind ? h.mind.martialArt ?? DEFAULT_MARTIAL_ART : null);
 const hit = (D: Human, verb: string, A: Human) => D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${verb} ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${verb} you!</span>`, undefined, D);
-const logc = (A: Mob, D: Mob, what: string) => log(LogCategory.Attack, `${A.ckey ?? A.name} ${what} ${D.ckey ?? "npc"}/${D.name}`);
+const logc = (A: Mob, D: Mob, what: string) => log(LogCategory.Attack, `${A.userkey ?? A.name} ${what} ${D.userkey ?? "npc"}/${D.name}`);
 const isParalyzed = (m: Living) => m.paralyzedUntil > Date.now();
 const isStunned = (m: Living) => m.stunnedUntil > Date.now();
 /** The effect icon over a punch for each species attack verb (ATTACK_EFFECT_*); anything else is a punch */
@@ -1117,7 +1117,7 @@ export class MartialGranter extends Granter {
     if (!d || !(user instanceof Human)) return;
     user.toChat(d.greet);
     newArt(d.id)?.teach(user);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} learned the martial art ${d.label}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} learned the martial art ${d.label}`);
     this.onlearned(user);
   }
   override onlearned(user: Mob) {

@@ -86,12 +86,12 @@ registerUI("hsb", (p, _action, params) => {
   if (act === "hsbtobj") {
     if (!admin) return;
     hsboxspawn = !hsboxspawn;
-    world.broadcast(hsboxspawn ? `<span class='boldnotice'>Sandbox:</span> <b>${e(p.ckey)} has enabled object spawning!</b>` : `<span class='boldannounce'>Sandbox:</span> <b>${e(p.ckey)} has disabled object spawning!</b>`);
+    world.broadcast(hsboxspawn ? `<span class='boldnotice'>Sandbox:</span> <b>${e(p.userkey)} has enabled object spawning!</b>` : `<span class='boldannounce'>Sandbox:</span> <b>${e(p.userkey)} has disabled object spawning!</b>`);
     return;
   }
   if (act === "hsbtac") {
     if (!admin) return;
-    world.broadcast(autoclose ? `<span class='boldnotice'>Sandbox:</span> <b>${e(p.ckey)} has removed the object spawn limiter.</b>` : `<span class='danger'>Sandbox:</span> <b>${e(p.ckey)} has added a limiter to object spawning.  The window will now auto-close after use.</b>`);
+    world.broadcast(autoclose ? `<span class='boldnotice'>Sandbox:</span> <b>${e(p.userkey)} has removed the object spawn limiter.</b>` : `<span class='danger'>Sandbox:</span> <b>${e(p.userkey)} has added a limiter to object spawning.  The window will now auto-close after use.</b>`);
     autoclose = !autoclose;
     return;
   }
@@ -148,7 +148,7 @@ registerUI("hsb", (p, _action, params) => {
     if (ADMIN_CANISTERS.some(([, c]) => c === path) && !admin) return;
     if (!spawnAt(m, path)) p.toChat(`Bad path: "${e(path)}"`);
   }
-  log(LogCategory.Game, `${p.ckey} sandbox-spawned ${path}`);
+  log(LogCategory.Game, `${p.userkey} sandbox-spawned ${path}`);
   if (autoclose) p.closeWindow("hsb:sandbox");
 });
 

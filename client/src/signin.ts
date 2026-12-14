@@ -7,7 +7,7 @@ import { h, clear } from "./ui/dom";
 interface Me {
   signedIn: boolean;
   name?: string;
-  ckey?: string;
+  userkey?: string;
   avatar?: string | null;
   devLogin?: boolean;
   discord?: boolean;
@@ -46,7 +46,7 @@ async function main() {
     if (b.kind === "cluwne") box.append(h("a", { class: "btn play", href: "/game" }, "Accept your fate"));
   } else if (me.signedIn) {
     box.append(
-      h("div", { class: "who" }, me.avatar ? h("img", { src: me.avatar, class: "avatar" }) : null, `Signed in as ${me.name} (${me.ckey})`),
+      h("div", { class: "who" }, me.avatar ? h("img", { src: me.avatar, class: "avatar" }) : null, `Signed in as ${me.name} (${me.userkey})`),
       h("a", { class: "btn play", href: "/game" }, "Play"),
       h("button", { class: "btn small", onclick: async () => { await fetch("/auth/logout", { method: "POST" }); location.reload(); } }, "Sign out"),
     );

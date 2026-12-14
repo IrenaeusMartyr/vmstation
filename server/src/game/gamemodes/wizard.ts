@@ -35,7 +35,7 @@ export class WizardMode extends GameMode {
     this.wizards.push(wizard);
     wizard.assignedRole = SpecialRole.Wizard;
     wizard.specialRole = SpecialRole.Wizard;
-    log(LogCategory.Game, `${wizard.key} has been selected as a Wizard`);
+    log(LogCategory.Game, `${wizard.userkey} has been selected as a Wizard`);
     const starts = wizardStart();
     if (!starts.length) {
       this.setupError = "No wizard starting location found";

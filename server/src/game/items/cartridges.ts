@@ -618,7 +618,7 @@ export class DetomatixCartridge extends VirusCartridge {
     }
     if (target.blocksDetonation() || prob(difficulty * 15)) U.toChat(`<span class='danger'>An error flashes on your ${e(this.name)}.</span>`);
     else {
-      log(LogCategory.Attack, `${U.ckey}/(${U.name}) triggered a PDA explosion on ${target.name}${!U.mind?.isAntag() ? " (TRIGGED BY NON-ANTAG)" : ""}`);
+      log(LogCategory.Attack, `${U.userkey}/(${U.name}) triggered a PDA explosion on ${target.name}${!U.mind?.isAntag() ? " (TRIGGED BY NON-ANTAG)" : ""}`);
       U.toChat("<span class='notice'>Success!</span>");
       target.explode();
     }

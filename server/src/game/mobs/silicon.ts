@@ -886,7 +886,7 @@ export class AI extends Silicon implements SpeechComposer {
     // If there is a hologram and its master is the user
     if (T?.isType("/obj/machinery/holopad") && (T as Atom & { masters?: Map<Mob, unknown> }).masters?.get(this)) {
       const padturf = T.getTurf();
-      log(LogCategory.Say, `${this.ckey}/${this.name} (HOLOPAD in ${padturf ? `${padturf.area.name} ${padturf.x},${padturf.y},${padturf.z}` : "(UNKNOWN)"}): ${message}`);
+      log(LogCategory.Say, `${this.userkey}/${this.name} (HOLOPAD in ${padturf ? `${padturf.area.name} ${padturf.x},${padturf.y},${padturf.z}` : "(UNKNOWN)"}): ${message}`);
       world.events.emit("holopadSpeech", T, this, message, language);
       this.toChat(`<i><span class='game say'>Holopad transmitted, <span class='name'>${escapeHtml(this.realName || this.name)}</span> <span class='message robot'>"${escapeHtml(message)}"</span></span></i>`);
     } else this.toChat("No holopad connected.");
@@ -1105,7 +1105,7 @@ export class AI extends Silicon implements SpeechComposer {
     if (!pixelTurf) return;
     if (!this.aiCanSee(A)) {
       // Clicking the static clicks the turf under it
-      if (!A.isTurf()) log(LogCategory.Admin, `${this.ckey} might be running a modified client (failed can_see on AI click of ${A.name} at ${pixelTurf.x},${pixelTurf.y},${pixelTurf.z})`);
+      if (!A.isTurf()) log(LogCategory.Admin, `${this.userkey} might be running a modified client (failed can_see on AI click of ${A.name} at ${pixelTurf.x},${pixelTurf.y},${pixelTurf.z})`);
       return;
     }
     if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
@@ -1429,7 +1429,7 @@ export class AI extends Silicon implements SpeechComposer {
     }
     // If the AI is controlling a cyborg, the player goes back to the core first
     this.disconnectShell();
-    if (!this.ckey) {
+    if (!this.userkey) {
       user.toChat("<span class='warning'>No intelligence patterns detected.</span>");
       return;
     }
@@ -1702,7 +1702,7 @@ export class AI extends Silicon implements SpeechComposer {
     if (Date.now() - this.lastAnnounce < 60_000 || this.stat !== Stat.Conscious) return;
     this.lastAnnounce = Date.now();
     text = text.replace(/[<>]/g, "").slice(0, 300);
-    log(LogCategory.Game, `AI ${this.ckey} announced: ${text}`);
+    log(LogCategory.Game, `AI ${this.userkey} announced: ${text}`);
     for (const p of world.players) {
       if (p.inLobby || p.mob?.z !== this.z) continue;
       p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, ChatType.Announce);
@@ -1732,7 +1732,7 @@ export class AI extends Silicon implements SpeechComposer {
     world.events.emit("aiDied", this);
     this.shutOffDoomsdayDevice();
     if (this.explosive) setTimeout(() => explosion(this.getTurf(), 3, 6, 12, 15), 1000);
-    if (this.ckey) world.events.emit("aiStatusDisplaysBlueScreen", this);
+    if (this.userkey) world.events.emit("aiStatusDisplaysBlueScreen", this);
     const card = this.loc;
     if (card?.isType("/obj/item/aicard/aitater")) card.iconState = "aitater-404";
     else if (card?.isType("/obj/item/aicard/aispook")) card.iconState = "aispook-404";
@@ -3448,7 +3448,7 @@ export class Cyborg extends Silicon {
     this.connectedAi = null;
     messageAdmins(`${keyName(user)} emagged cyborg ${keyName(this)}.  Laws overridden.`);
     log(LogCategory.Game, `${keyName(user)} emagged cyborg ${keyName(this)}.  Laws overridden.`);
-    logLawChange(`${user.name}(${user.ckey ?? ""}) emagged ${this.name}(${this.ckey ?? ""})`);
+    logLawChange(`${user.name}(${user.userkey ?? ""}) emagged ${this.name}(${this.userkey ?? ""})`);
     void (async () => {
       const sleep = (ds: number) => new Promise<void>((r) => this.addTimer(r, ds));
       this.toChat("<span class='danger'>ALERT: Foreign software detected.</span>");
@@ -3663,7 +3663,7 @@ export function createAI(loc: Turf, L: AiLaws | null, targetAi: Mob | null): AI 
   A.toChat(":o - AI Private, :c - Command, :s - Security, :e - Engineering, :u - Supply, :v - Service, :m - Medical, :n - Science.");
   A.showLaws();
   A.toChat("<b>These laws may be changed by other players, or by you being the traitor.</b>");
-  log(LogCategory.Game, `${A.ckey ?? "?"} became the AI ${A.name} from a brain`);
+  log(LogCategory.Game, `${A.userkey ?? "?"} became the AI ${A.name} from a brain`);
   return A;
 }
 
@@ -3676,7 +3676,7 @@ export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Pla
     const R = robotize(H as Human, false, true);
     if (R) {
       if (R.mind) R.mind.assignedRole = title;
-      log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${title} ${R.name}`);
+      log(LogCategory.Game, `${p?.userkey ?? "?"} spawned as ${title} ${R.name}`);
       return R;
     }
   }
@@ -3696,7 +3696,7 @@ export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Pla
   H.qdel();
   s.toChat("<b>You are the AI.</b>");
   s.showLaws();
-  log(LogCategory.Game, `${p?.ckey ?? "?"} spawned as ${title} ${s.name}`);
+  log(LogCategory.Game, `${p?.userkey ?? "?"} spawned as ${title} ${s.name}`);
   return s;
 }
 

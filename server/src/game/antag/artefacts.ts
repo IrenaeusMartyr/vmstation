@@ -50,7 +50,7 @@ export class VeilRender extends Item {
     rend.spawnFast = !!this.spawnFast;
     this.charges--;
     user.visibleMessage(`<span class='boldannounce'>${e(this.name)} hums with power as ${e(user.name)} deals a blow to ${e(this.activateDescriptor)} itself!</span>`);
-    log(LogCategory.Game, `${user.ckey} tore open a rend (${rend.spawnPath}) at ${user.x},${user.y},${user.z}`);
+    log(LogCategory.Game, `${user.userkey} tore open a rend (${rend.spawnPath}) at ${user.x},${user.y},${user.z}`);
   }
 }
 /** The tear: something comes through every couple of seconds, once nobody is standing in it */
@@ -146,7 +146,7 @@ export class NecromanticStone extends Item {
     target.toChat("<span class='userdanger'>They're your master now, assist them even if it costs you your new life!</span>");
     this.equipRoman(target);
     this.desc = `A shard capable of resurrecting humans as skeleton thralls${this.unlimited ? "." : `, ${this.thralls.size}/3 active thralls.`}`;
-    log(LogCategory.Game, `${user.ckey} raised ${target.ckey}/${target.realName} as a skeleton thrall`);
+    log(LogCategory.Game, `${user.userkey} raised ${target.userkey}/${target.realName} as a skeleton thrall`);
   }
   /** Fallen thralls turn to dust and free up a place */
   checkThralls() {
@@ -307,7 +307,7 @@ registerUI("voodoo", (p, action, params) => {
     const text = String(params.text ?? "").slice(0, 200);
     if (!text.trim()) return;
     d.target.say(text);
-    log(LogCategory.Game, `${u.ckey} made ${d.target.ckey ?? "npc"}/${d.target.realName} say "${text}" with a voodoo doll`);
+    log(LogCategory.Game, `${u.userkey} made ${d.target.userkey ?? "npc"}/${d.target.realName} say "${text}" with a voodoo doll`);
     d.cooldown = world.time + d.cooldownTime;
   }
 });

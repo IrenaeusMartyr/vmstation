@@ -60,7 +60,7 @@ export class ChangelingMode extends GameMode {
       changelingRound.teamObjectiveType = pick(possibleTeamObjectives);
     }
     for (const changeling of this.changelings) {
-      log(LogCategory.Game, `${changeling.key} has been selected as a changeling`);
+      log(LogCategory.Game, `${changeling.userkey} has been selected as a changeling`);
       const datum = new Changeling();
       datum.teamMode = true;
       changeling.addAntagDatum(datum);

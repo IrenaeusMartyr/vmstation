@@ -212,7 +212,7 @@ export class Statue extends HostileAnimal {
 
   /** CanAttack(): never mobs without a player */
   override canAttack(L: Atom | null) {
-    if (L instanceof Living && !L.client && !L.ckey) return false;
+    if (L instanceof Living && !L.client && !L.userkey) return false;
     return super.canAttack(L);
   }
 

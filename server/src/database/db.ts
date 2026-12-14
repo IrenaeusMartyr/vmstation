@@ -16,10 +16,12 @@ export interface BanRow {
   /** "Server" for a server ban, else the job or role */
   role: string | null;
   reason: string;
-  ckey: string | null;
+  userkey: string | null;
+  /** The banned player's Discord ID: bans follow the Discord account, whatever its key */
+  discordId?: string | null;
   ip: string | null;
   computerid?: string | null;
-  aCkey: string;
+  aUserkey: string;
   aIp?: string | null;
   aComputerid?: string | null;
   bantime: number;
@@ -30,16 +32,34 @@ export interface BanRow {
   adminwho?: string | null;
   edits?: string | null;
   unbannedTime?: number | null;
-  unbannedCkey?: string | null;
+  unbannedUserkey?: string | null;
   unbannedIp?: string | null;
   unbannedComputerid?: string | null;
   unbannedRoundId?: number | null;
 }
 
+/** A row of the round table, for the web admin panel */
+export interface PastRound {
+  id: number;
+  started: string | null;
+  ended: string | null;
+  mode: string | null;
+  result: string | null;
+  map: string | null;
+  station: string | null;
+}
+
+/** What the database kept of one round */
+export interface RoundRecords {
+  adminLog: { datetime: string; admin: string; operation: string; target: string; log: string }[];
+  deaths: { time: string; name: string; job: string; area: string; userkey: string; lastAttacker: string; lastWords: string }[];
+  connections: number;
+}
+
 /** The unban panel's search: null fields match anything */
 export interface BanSearch {
-  ckey: string | null;
-  aCkey: string | null;
+  userkey: string | null;
+  aUserkey: string | null;
   ip: string | null;
   computerid: string | null;
 }
@@ -50,7 +70,7 @@ export interface BanEdit {
   durationMinutes: number | null;
   reason: string;
   appliesToAdmins: boolean;
-  ckey: string | null;
+  userkey: string | null;
   ip: string | null;
   computerid: string | null;
   changeMessage: string;
@@ -77,8 +97,8 @@ export enum NoteSeverity {
 export interface MessageRow {
   id: number;
   type: MessageType;
-  targetckey: string;
-  adminckey: string;
+  targetuserkey: string;
+  adminuserkey: string;
   text: string;
   timestamp: string;
   server: string | null;
@@ -89,10 +109,10 @@ export interface MessageRow {
   lasteditor: string | null;
   edits: string | null;
   deleted: boolean;
-  deletedCkey: string | null;
+  deletedUserkey: string | null;
 }
 
-export type NewMessage = Pick<MessageRow, "type" | "targetckey" | "adminckey" | "text" | "timestamp" | "server" | "roundId" | "secret" | "expireTimestamp" | "severity">;
+export type NewMessage = Pick<MessageRow, "type" | "targetuserkey" | "adminuserkey" | "text" | "timestamp" | "server" | "roundId" | "secret" | "expireTimestamp" | "severity">;
 
 /** One update to a message; editText is appended to its edit log */
 export interface MessageChange {
@@ -101,7 +121,7 @@ export interface MessageChange {
   severity?: NoteSeverity;
   toggleSecret?: boolean;
   type?: MessageType;
-  deletedCkey?: string;
+  deletedUserkey?: string;
   lasteditor?: string;
   editText?: string;
 }
@@ -187,7 +207,7 @@ export interface PollQuestionSave {
   subtitle: string | null;
   adminonly: number;
   multiplechoiceoptions: number | null;
-  createdbyCkey: string;
+  createdbyUserkey: string;
   createdbyIp: string | null;
   dontshow: number;
   allowRevoting: number;
@@ -204,7 +224,7 @@ export interface PollVoteSave {
   id: number | null;
   pollid: number | null;
   optionid: number | null;
-  ckey: string;
+  userkey: string;
   ip: string;
   adminrank: string;
   rating: number | null;
@@ -219,7 +239,7 @@ interface MemPollQuestion {
   subtitle: string | null;
   adminonly: number;
   multiplechoiceoptions: number | null;
-  createdby_ckey: string;
+  createdby_userkey: string;
   createdby_ip: string | null;
   dontshow: number;
   allow_revoting: number;
@@ -231,7 +251,7 @@ interface MemPollVote {
   datetime: number;
   pollid: number | null;
   optionid: number | null;
-  ckey: string;
+  userkey: string;
   ip: string;
   adminrank: string;
   rating: number | null;
@@ -241,7 +261,7 @@ interface MemPollReply {
   id: number;
   datetime: number;
   pollid: number | null;
-  ckey: string;
+  userkey: string;
   ip: string;
   replytext: string;
   adminrank: string;
@@ -249,6 +269,17 @@ interface MemPollReply {
 }
 
 const RUNTIME = path.join(DATA, "runtime");
+
+/** Memory files written before the ckey to userkey rename: their field names and the new ones */
+const LEGACY_FIELDS: Readonly<Record<string, string>> = {
+  ckey: "userkey", aCkey: "aUserkey", unbannedCkey: "unbannedUserkey", deletedCkey: "deletedUserkey",
+  adminckey: "adminuserkey", targetckey: "targetuserkey", createdby_ckey: "createdby_userkey",
+};
+function renameLegacyKeys(v: any): any {
+  if (Array.isArray(v)) return v.map(renameLegacyKeys);
+  if (!v || typeof v !== "object") return v;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [Object.hasOwn(LEGACY_FIELDS, k) ? LEGACY_FIELDS[k] : k, renameLegacyKeys(x)]));
+}
 
 class Database {
   pool: mysql.Pool | null = null;
@@ -261,11 +292,12 @@ class Database {
   private memTextReplies: MemPollReply[] = [];
   private memAdmins = new Map<string, string>();
   private memAdminRanks = new Map<string, AdminRankRow>();
-  private memAdminLog: { id: number; datetime: string; round_id: number; adminckey: string; adminip: string; operation: string; target: string; log: string }[] = [];
+  private memAdminLog: { id: number; datetime: string; round_id: number; adminuserkey: string; adminip: string; operation: string; target: string; log: string }[] = [];
   private memBooks: any[] = [];
   private memNotes: MessageRow[] = [];
   private memPlayers = new Map<string, string>();
   private memPlayerIps = new Map<string, string>();
+  private memPlayerDiscord = new Map<string, string>();
   private memPlayerFlags = new Map<string, number>();
   private memRound = 0;
   private nextBanId = 1;
@@ -358,7 +390,7 @@ class Database {
   }
   private loadMemory() {
     try {
-      const d = readJson(this.memFile());
+      const d = renameLegacyKeys(readJson(this.memFile()));
       this.memBans = d.bans ?? [];
       this.nextBanId = d.nextBanId ?? 1;
       this.memRound = d.round ?? 0;
@@ -405,15 +437,16 @@ class Database {
         lasteditor: null,
         edits: null,
         deleted: false,
-        deletedCkey: null,
+        deletedUserkey: null,
         ...r,
         roundId: r.roundId ?? r.round_id ?? 0,
         timestamp: typeof r.timestamp === "number" ? sqlTime(new Date(r.timestamp)) : r.timestamp,
       }));
       this.memPlayers = new Map(Object.entries(d.players ?? {}));
       this.memPlayerIps = new Map(Object.entries(d.playerIps ?? {}));
+      this.memPlayerDiscord = new Map(Object.entries(d.playerDiscord ?? {}));
       this.memPlayerFlags = new Map(Object.entries(d.playerFlags ?? {}));
-      for (const [ckey, jobs] of Object.entries(d.playtime ?? {})) this.memPlaytime.set(ckey, new Map(Object.entries(jobs as Record<string, number>)));
+      for (const [userkey, jobs] of Object.entries(d.playtime ?? {})) this.memPlaytime.set(userkey, new Map(Object.entries(jobs as Record<string, number>)));
     } catch {
       // No file yet, fresh start
     }
@@ -422,7 +455,7 @@ class Database {
     if (this.pool) return;
     const playtime: Record<string, Record<string, number>> = {};
     for (const [k, m] of this.memPlaytime) playtime[k] = Object.fromEntries(m);
-    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, pollOptions: this.memPollOptions, votes: this.memVotes, pollReplies: this.memTextReplies, admins: Object.fromEntries(this.memAdmins), adminRanks: Object.fromEntries(this.memAdminRanks), adminLog: this.memAdminLog, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
+    fs.writeFileSync(this.memFile(), JSON.stringify({ bans: this.memBans, nextBanId: this.nextBanId, round: this.memRound, playtime, polls: this.memPolls, pollOptions: this.memPollOptions, votes: this.memVotes, pollReplies: this.memTextReplies, admins: Object.fromEntries(this.memAdmins), adminRanks: Object.fromEntries(this.memAdminRanks), adminLog: this.memAdminLog, books: this.memBooks, notes: this.memNotes, players: Object.fromEntries(this.memPlayers), playerIps: Object.fromEntries(this.memPlayerIps), playerDiscord: Object.fromEntries(this.memPlayerDiscord), playerFlags: Object.fromEntries(this.memPlayerFlags) }, null, 1));
   }
 
   // ---- rounds ----
@@ -439,51 +472,73 @@ class Database {
     await this.exec(`UPDATE ${this.t("round")} SET end_datetime = NOW() WHERE id = ?`, [id]);
   }
 
-  // ---- players ----
-  async ckeyForDiscord(discordId: string, wanted: string, displayName = wanted): Promise<string> {
-    if (!this.pool) return discordId.startsWith("dev:") ? wanted : `${wanted}`;
-    const existing = await this.query(`SELECT ckey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
-    if (existing[0]) return existing[0].ckey;
-    // ckey taken by someone else? Stick numbers on it until its free
-    let ckey = wanted;
-    for (let i = 2; (await this.query(`SELECT 1 FROM ${this.t("player")} WHERE ckey = ?`, [ckey])).length; i++) ckey = `${wanted}${i}`;
-    await this.exec(`INSERT INTO ${this.t("player")} (ckey, discord_id, display_name, firstseen, lastseen) VALUES (?, ?, ?, NOW(), NOW())`, [ckey, discordId, displayName]);
-    return ckey;
+  /** The web admin panel's round list: the newest rounds the round table has, empty without a database */
+  async pastRounds(take: number): Promise<PastRound[]> {
+    if (!this.pool) return [];
+    const rows = await this.tryQuery<Row>(
+      `SELECT id, DATE_FORMAT(start_datetime, '%Y-%m-%d %H:%i:%s') AS started, DATE_FORMAT(end_datetime, '%Y-%m-%d %H:%i:%s') AS ended, game_mode, game_mode_result, end_state, map_name, station_name FROM ${this.t("round")} ORDER BY id DESC LIMIT ?`,
+      [take],
+    );
+    return (rows ?? []).map((r) => ({ id: Number(r.id), started: r.started ?? null, ended: r.ended ?? null, mode: r.game_mode ?? null, result: r.game_mode_result ?? r.end_state ?? null, map: r.map_name ?? null, station: r.station_name ?? null }));
   }
 
-  async touchPlayer(ckey: string, discordId: string, name: string, ip: string, rank: string | null, roundId: number) {
+  /** The web admin panel's round records: what the database kept of one round */
+  async roundRecords(roundId: number): Promise<RoundRecords> {
     if (!this.pool) {
-      this.memPlayers.set(ckey, name);
-      this.memPlayerIps.set(ckey, ip);
+      return { adminLog: this.memAdminLog.filter((r) => r.round_id === roundId).map((r) => ({ datetime: r.datetime, admin: this.memPlayers.get(r.adminuserkey) ?? r.adminuserkey, operation: r.operation, target: r.target, log: r.log })), deaths: [], connections: 0 };
+    }
+    const adminLog = await this.tryQuery<Row>(`SELECT DATE_FORMAT(datetime, '%Y-%m-%d %H:%i:%s') AS datetime, adminuserkey AS admin, operation, target, log FROM ${this.t("admin_log")} WHERE round_id = ? ORDER BY datetime`, [roundId]);
+    const deaths = await this.tryQuery<Row>(`SELECT DATE_FORMAT(tod, '%H:%i:%s') AS time, name, job, pod AS area, byondkey AS userkey, lakey AS lastAttacker, last_words AS lastWords FROM ${this.t("death")} WHERE round_id = ? ORDER BY tod`, [roundId]);
+    const conns = await this.tryQuery<Row>(`SELECT COUNT(DISTINCT userkey) AS n FROM ${this.t("connection_log")} WHERE round_id = ?`, [roundId]);
+    return { adminLog: (adminLog ?? []) as RoundRecords["adminLog"], deaths: (deaths ?? []) as RoundRecords["deaths"], connections: Number(conns?.[0]?.n ?? 0) };
+  }
+
+  // ---- players ----
+  async userkeyForDiscord(discordId: string, wanted: string, displayName = wanted): Promise<string> {
+    if (!this.pool) return discordId.startsWith("dev:") ? wanted : `${wanted}`;
+    const existing = await this.query(`SELECT userkey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
+    if (existing[0]) return existing[0].userkey;
+    // userkey taken by someone else? Stick numbers on it until its free
+    let userkey = wanted;
+    for (let i = 2; (await this.query(`SELECT 1 FROM ${this.t("player")} WHERE userkey = ?`, [userkey])).length; i++) userkey = `${wanted}${i}`;
+    await this.exec(`INSERT INTO ${this.t("player")} (userkey, discord_id, display_name, firstseen, lastseen) VALUES (?, ?, ?, NOW(), NOW())`, [userkey, discordId, displayName]);
+    return userkey;
+  }
+
+  async touchPlayer(userkey: string, discordId: string, name: string, ip: string, rank: string | null, roundId: number) {
+    if (!this.pool) {
+      this.memPlayers.set(userkey, name);
+      this.memPlayerIps.set(userkey, ip);
+      this.memPlayerDiscord.set(userkey, discordId);
       this.saveMemory();
       return;
     }
     await this.exec(
-      `INSERT INTO ${this.t("player")} (ckey, discord_id, display_name, firstseen, firstseen_round_id, lastseen, lastseen_round_id, ip, lastadminrank)
+      `INSERT INTO ${this.t("player")} (userkey, discord_id, display_name, firstseen, firstseen_round_id, lastseen, lastseen_round_id, ip, lastadminrank)
        VALUES (?, ?, ?, NOW(), ?, NOW(), ?, ?, ?)
        ON DUPLICATE KEY UPDATE lastseen = NOW(), lastseen_round_id = VALUES(lastseen_round_id), ip = VALUES(ip), display_name = VALUES(display_name), lastadminrank = VALUES(lastadminrank)`,
-      [ckey, discordId, name, roundId, roundId, ip, rank ?? "Player"],
+      [userkey, discordId, name, roundId, roundId, ip, rank ?? "Player"],
     );
-    await this.exec(`INSERT INTO ${this.t("connection_log")} (datetime, round_id, ckey, ip) VALUES (NOW(), ?, ?, ?)`, [roundId, ckey, ip]);
+    await this.exec(`INSERT INTO ${this.t("connection_log")} (datetime, round_id, userkey, ip) VALUES (NOW(), ?, ?, ?)`, [roundId, userkey, ip]);
   }
 
-  /** client.player_join_date: when the ckey was first seen */
-  async playerJoinDate(ckey: string): Promise<string | null> {
+  /** client.player_join_date: when the userkey was first seen */
+  async playerJoinDate(userkey: string): Promise<string | null> {
     if (!this.pool) return null;
-    const r = await this.query(`SELECT DATE(firstseen) AS d FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+    const r = await this.query(`SELECT DATE(firstseen) AS d FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
     return r[0]?.d ? String(r[0].d instanceof Date ? r[0].d.toISOString().slice(0, 10) : r[0].d) : null;
   }
 
-  /** client.related_accounts_ip: the other ckeys that have connected from this address */
-  async relatedAccountsIp(ckey: string, ip: string): Promise<string[]> {
+  /** client.related_accounts_ip: the other userkeys that have connected from this address */
+  async relatedAccountsIp(userkey: string, ip: string): Promise<string[]> {
     if (!this.pool || !ip) return [];
-    const r = await this.query(`SELECT DISTINCT ckey FROM ${this.t("connection_log")} WHERE ip = ? AND ckey != ?`, [ip, ckey]);
-    return r.map((x) => String(x.ckey));
+    const r = await this.query(`SELECT DISTINCT userkey FROM ${this.t("connection_log")} WHERE ip = ? AND userkey != ?`, [ip, userkey]);
+    return r.map((x) => String(x.userkey));
   }
 
-  async loadPrefs(ckey: string): Promise<Record<string, unknown> | null> {
+  async loadPrefs(userkey: string): Promise<Record<string, unknown> | null> {
     if (this.pool) {
-      const r = await this.query(`SELECT preferences FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+      const r = await this.query(`SELECT preferences FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
       if (r[0]?.preferences) {
         try {
           return JSON.parse(r[0].preferences);
@@ -494,36 +549,36 @@ class Database {
       return null;
     }
     try {
-      return readJson(path.join(RUNTIME, "prefs", `${ckey}.json`));
+      return readJson(path.join(RUNTIME, "prefs", `${userkey}.json`));
     } catch {
       return null;
     }
   }
 
-  async savePrefs(ckey: string, prefs: unknown) {
+  async savePrefs(userkey: string, prefs: unknown) {
     const json = JSON.stringify(prefs);
     if (this.pool) {
-      await this.exec(`UPDATE ${this.t("player")} SET preferences = ? WHERE ckey = ?`, [json, ckey]);
+      await this.exec(`UPDATE ${this.t("player")} SET preferences = ? WHERE userkey = ?`, [json, userkey]);
       return;
     }
-    fs.writeFileSync(path.join(RUNTIME, "prefs", `${ckey}.json`), JSON.stringify(prefs, null, 1));
+    fs.writeFileSync(path.join(RUNTIME, "prefs", `${userkey}.json`), JSON.stringify(prefs, null, 1));
   }
 
   // ---- playtime ----
   /** Adds minutes to a job (and the Living/Ghost totals). this is what the original forgot to actually do */
-  async addPlaytime(ckey: string, job: string, minutes: number) {
+  async addPlaytime(userkey: string, job: string, minutes: number) {
     if (!this.pool) {
-      const m = this.memPlaytime.get(ckey) ?? new Map<string, number>();
+      const m = this.memPlaytime.get(userkey) ?? new Map<string, number>();
       m.set(job, (m.get(job) ?? 0) + minutes);
-      this.memPlaytime.set(ckey, m);
+      this.memPlaytime.set(userkey, m);
       return;
     }
-    await this.exec(`INSERT INTO ${this.t("role_time")} (ckey, job, minutes) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE minutes = minutes + VALUES(minutes)`, [ckey, job, minutes]);
+    await this.exec(`INSERT INTO ${this.t("role_time")} (userkey, job, minutes) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE minutes = minutes + VALUES(minutes)`, [userkey, job, minutes]);
   }
 
-  async playtime(ckey: string): Promise<Record<string, number>> {
-    if (!this.pool) return Object.fromEntries(this.memPlaytime.get(ckey) ?? []);
-    const rows = await this.query(`SELECT job, minutes FROM ${this.t("role_time")} WHERE ckey = ?`, [ckey]);
+  async playtime(userkey: string): Promise<Record<string, number>> {
+    if (!this.pool) return Object.fromEntries(this.memPlaytime.get(userkey) ?? []);
+    const rows = await this.query(`SELECT job, minutes FROM ${this.t("role_time")} WHERE userkey = ?`, [userkey]);
     return Object.fromEntries(rows.map((r) => [r.job, Number(r.minutes)]));
   }
 
@@ -531,13 +586,25 @@ class Database {
   private rowToBan(r: Row): BanRow {
     const t = (v: unknown) => (v ? new Date(v as string).getTime() : null);
     return {
-      id: r.id, kind: r.kind, role: r.role, reason: r.reason, ckey: r.ckey, ip: r.ip, computerid: r.computerid ?? null, aCkey: r.a_ckey,
+      id: r.id, kind: r.kind, role: r.role, reason: r.reason, userkey: r.userkey, ip: r.ip, discordId: r.discord_id ?? null, computerid: r.computerid ?? null, aUserkey: r.a_userkey,
       aIp: r.a_ip ?? null, aComputerid: r.a_computerid ?? null,
       bantime: new Date(r.bantime).getTime(), expires: r.expiration_time ? new Date(r.expiration_time).getTime() : 0, roundId: r.round_id,
       appliesToAdmins: !!r.applies_to_admins, who: r.who ?? null, adminwho: r.adminwho ?? null, edits: r.edits ?? null,
-      unbannedTime: t(r.unbanned_datetime), unbannedCkey: r.unbanned_ckey ?? null, unbannedIp: r.unbanned_ip ?? null,
+      unbannedTime: t(r.unbanned_datetime), unbannedUserkey: r.unbanned_userkey ?? null, unbannedIp: r.unbanned_ip ?? null,
       unbannedComputerid: r.unbanned_computerid ?? null, unbannedRoundId: r.unbanned_round_id ?? null,
     };
+  }
+
+  /** The Discord ID behind a userkey, or null for a key never seen */
+  async discordIdFor(userkey: string | null): Promise<string | null> {
+    if (!userkey) return null;
+    if (!this.pool) return this.memPlayerDiscord.get(userkey) ?? null;
+    return (await this.query(`SELECT discord_id FROM ${this.t("player")} WHERE userkey = ?`, [userkey]))[0]?.discord_id ?? null;
+  }
+
+  /** A ban on this userkey, or on the Discord account behind it */
+  private banOn(b: BanRow, userkey: string | null, discordId: string | null) {
+    return (!!userkey && b.userkey === userkey) || (!!discordId && b.discordId === discordId);
   }
 
   /** A ban still in force: not lifted and not expired */
@@ -545,38 +612,40 @@ class Database {
     return !b.unbannedTime && (!b.expires || b.expires > now);
   }
 
-  /** is_banned_from_with_details(): the bans in force on a ckey, IP or CID for one role, newest first */
-  async bansMatching(ckey: string | null, ip: string | null, computerid: string | null, role: string): Promise<BanRow[]> {
+  /** is_banned_from_with_details(): the bans in force on a userkey, IP or CID for one role, newest first */
+  async bansMatching(userkey: string | null, ip: string | null, computerid: string | null, role: string, knownDiscordId?: string): Promise<BanRow[]> {
+    const discordId = knownDiscordId ?? (await this.discordIdFor(userkey));
     if (!this.pool) {
       return this.memBans
-        .filter((b) => (b.role ?? (b.kind === "server" ? "Server" : null)) === role && ((ckey && b.ckey === ckey) || (ip && b.ip === ip) || (computerid && b.computerid === computerid)) && this.banActive(b))
+        .filter((b) => (b.role ?? (b.kind === "server" ? "Server" : null)) === role && (this.banOn(b, userkey, discordId) || (ip && b.ip === ip) || (computerid && b.computerid === computerid)) && this.banActive(b))
         .sort((a, b) => b.bantime - a.bantime);
     }
     const rows = await this.query(
-      `SELECT * FROM ${this.t("ban")} WHERE role = ? AND (ckey = ? OR ip = ? OR computerid = ?) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW()) ORDER BY bantime DESC`,
-      [role, ckey, ip, computerid],
+      `SELECT * FROM ${this.t("ban")} WHERE role = ? AND (userkey = ? OR discord_id = ? OR ip = ? OR computerid = ?) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW()) ORDER BY bantime DESC`,
+      [role, userkey, discordId, ip, computerid],
     );
     return rows.map((r) => this.rowToBan(r));
   }
 
-  /** build_ban_cache(): every ban in force on a ckey, with whether it applies to admins */
-  async banCacheRows(ckey: string): Promise<BanRow[]> {
-    if (!this.pool) return this.memBans.filter((b) => b.ckey === ckey && this.banActive(b));
-    const rows = await this.query(`SELECT * FROM ${this.t("ban")} WHERE ckey = ? AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`, [ckey]);
+  /** build_ban_cache(): every ban in force on a userkey, with whether it applies to admins */
+  async banCacheRows(userkey: string, knownDiscordId?: string): Promise<BanRow[]> {
+    const discordId = knownDiscordId ?? (await this.discordIdFor(userkey));
+    if (!this.pool) return this.memBans.filter((b) => this.banOn(b, userkey, discordId) && this.banActive(b));
+    const rows = await this.query(`SELECT * FROM ${this.t("ban")} WHERE (userkey = ? OR discord_id = ?) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`, [userkey, discordId]);
     return rows.map((r) => this.rowToBan(r));
   }
 
-  /** The roles other than Server a ckey is banned from */
-  async bannedRoles(ckey: string): Promise<string[]> {
-    return (await this.banCacheRows(ckey)).filter((b) => b.role && b.role.toLowerCase() !== "server").map((b) => b.role!);
+  /** The roles other than Server a userkey is banned from */
+  async bannedRoles(userkey: string): Promise<string[]> {
+    return (await this.banCacheRows(userkey)).filter((b) => b.role && b.role.toLowerCase() !== "server").map((b) => b.role!);
   }
 
   /** COUNT(DISTINCT bantime) of the admin bans an admin has in force */
-  async adminBanCount(aCkey: string): Promise<number> {
-    if (!this.pool) return new Set(this.memBans.filter((b) => b.aCkey === aCkey && b.appliesToAdmins && this.banActive(b)).map((b) => b.bantime)).size;
+  async adminBanCount(aUserkey: string): Promise<number> {
+    if (!this.pool) return new Set(this.memBans.filter((b) => b.aUserkey === aUserkey && b.appliesToAdmins && this.banActive(b)).map((b) => b.bantime)).size;
     const rows = await this.query(
-      `SELECT COUNT(DISTINCT bantime) AS n FROM ${this.t("ban")} WHERE a_ckey = ? AND applies_to_admins = 1 AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
-      [aCkey],
+      `SELECT COUNT(DISTINCT bantime) AS n FROM ${this.t("ban")} WHERE a_userkey = ? AND applies_to_admins = 1 AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
+      [aUserkey],
     );
     return Number(rows[0]?.n ?? 0);
   }
@@ -584,6 +653,7 @@ class Database {
   /** MassInsert() of the ban rows, all with the same ban time */
   async insertBans(rows: Omit<BanRow, "id" | "bantime">[]): Promise<boolean> {
     const bantime = Date.now();
+    for (const b of rows) b.discordId ??= await this.discordIdFor(b.userkey);
     if (!this.pool) {
       for (const b of rows) this.memBans.push({ ...b, id: this.nextBanId++, bantime });
       this.saveMemory();
@@ -591,8 +661,8 @@ class Database {
     }
     for (const b of rows) {
       const id = await this.exec(
-        `INSERT INTO ${this.t("ban")} (bantime, round_id, kind, role, expiration_time, applies_to_admins, reason, ckey, ip, computerid, a_ckey, a_ip, a_computerid, who, adminwho) VALUES (FROM_UNIXTIME(? / 1000), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [bantime, b.roundId, b.kind, b.role, b.expires ? new Date(b.expires) : null, b.appliesToAdmins ? 1 : 0, b.reason, b.ckey, b.ip, b.computerid ?? null, b.aCkey, b.aIp ?? null, b.aComputerid ?? null, b.who ?? null, b.adminwho ?? null],
+        `INSERT INTO ${this.t("ban")} (bantime, round_id, kind, role, expiration_time, applies_to_admins, reason, userkey, discord_id, ip, computerid, a_userkey, a_ip, a_computerid, who, adminwho) VALUES (FROM_UNIXTIME(? / 1000), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [bantime, b.roundId, b.kind, b.role, b.expires ? new Date(b.expires) : null, b.appliesToAdmins ? 1 : 0, b.reason, b.userkey, b.discordId ?? null, b.ip, b.computerid ?? null, b.aUserkey, b.aIp ?? null, b.aComputerid ?? null, b.who ?? null, b.adminwho ?? null],
       );
       if (!id) return false;
     }
@@ -600,15 +670,15 @@ class Database {
   }
 
   private banSearchMatches(b: BanRow, s: BanSearch) {
-    return (!s.ckey || b.ckey === s.ckey) && (!s.aCkey || b.aCkey === s.aCkey) && (!s.ip || b.ip === s.ip) && (!s.computerid || b.computerid === s.computerid);
+    return (!s.userkey || b.userkey === s.userkey) && (!s.aUserkey || b.aUserkey === s.aUserkey) && (!s.ip || b.ip === s.ip) && (!s.computerid || b.computerid === s.computerid);
   }
 
   /** The unban panel's count */
   async banSearchCount(s: BanSearch): Promise<number> {
     if (!this.pool) return this.memBans.filter((b) => this.banSearchMatches(b, s)).length;
     const rows = await this.query(
-      `SELECT COUNT(id) AS n FROM ${this.t("ban")} WHERE (? IS NULL OR ckey = ?) AND (? IS NULL OR a_ckey = ?) AND (? IS NULL OR ip = ?) AND (? IS NULL OR computerid = ?)`,
-      [s.ckey, s.ckey, s.aCkey, s.aCkey, s.ip, s.ip, s.computerid, s.computerid],
+      `SELECT COUNT(id) AS n FROM ${this.t("ban")} WHERE (? IS NULL OR userkey = ?) AND (? IS NULL OR a_userkey = ?) AND (? IS NULL OR ip = ?) AND (? IS NULL OR computerid = ?)`,
+      [s.userkey, s.userkey, s.aUserkey, s.aUserkey, s.ip, s.ip, s.computerid, s.computerid],
     );
     return Number(rows[0]?.n ?? 0);
   }
@@ -617,8 +687,8 @@ class Database {
   async banSearch(s: BanSearch, skip: number, take: number): Promise<BanRow[]> {
     if (!this.pool) return this.memBans.filter((b) => this.banSearchMatches(b, s)).sort((a, b) => b.id - a.id).slice(skip, skip + take);
     const rows = await this.query(
-      `SELECT * FROM ${this.t("ban")} WHERE (? IS NULL OR ckey = ?) AND (? IS NULL OR a_ckey = ?) AND (? IS NULL OR ip = ?) AND (? IS NULL OR computerid = ?) ORDER BY id DESC LIMIT ?, ?`,
-      [s.ckey, s.ckey, s.aCkey, s.aCkey, s.ip, s.ip, s.computerid, s.computerid, skip, take],
+      `SELECT * FROM ${this.t("ban")} WHERE (? IS NULL OR userkey = ?) AND (? IS NULL OR a_userkey = ?) AND (? IS NULL OR ip = ?) AND (? IS NULL OR computerid = ?) ORDER BY id DESC LIMIT ?, ?`,
+      [s.userkey, s.userkey, s.aUserkey, s.aUserkey, s.ip, s.ip, s.computerid, s.computerid, skip, take],
     );
     return rows.map((r) => this.rowToBan(r));
   }
@@ -630,65 +700,68 @@ class Database {
   }
 
   /** unban(): the ban marked lifted, by whom and when */
-  async liftBan(id: number, adminCkey: string, adminIp: string | null, adminCid: string | null, roundId: number) {
+  async liftBan(id: number, adminUserkey: string, adminIp: string | null, adminCid: string | null, roundId: number) {
     if (!this.pool) {
       const b = this.memBans.find((x) => x.id === id);
-      if (b) Object.assign(b, { unbannedTime: Date.now(), unbannedCkey: adminCkey, unbannedIp: adminIp, unbannedComputerid: adminCid, unbannedRoundId: roundId });
+      if (b) Object.assign(b, { unbannedTime: Date.now(), unbannedUserkey: adminUserkey, unbannedIp: adminIp, unbannedComputerid: adminCid, unbannedRoundId: roundId });
       this.saveMemory();
       return;
     }
-    await this.exec(`UPDATE ${this.t("ban")} SET unbanned_datetime = NOW(), unbanned_ckey = ?, unbanned_ip = ?, unbanned_computerid = ?, unbanned_round_id = ? WHERE id = ?`, [adminCkey, adminIp, adminCid, roundId, id]);
+    await this.exec(`UPDATE ${this.t("ban")} SET unbanned_datetime = NOW(), unbanned_userkey = ?, unbanned_ip = ?, unbanned_computerid = ?, unbanned_round_id = ? WHERE id = ?`, [adminUserkey, adminIp, adminCid, roundId, id]);
   }
 
   /** edit_ban(): one ban, or with mirroring every ban made at the same time on the same key, IP and CID */
-  async editBans(id: number, mirror: { bantime: number; ckey: string | null; ip: string | null; computerid: string | null } | null, e: BanEdit) {
-    const targets = (b: BanRow) => (mirror ? b.bantime === mirror.bantime && (!mirror.ckey || b.ckey === mirror.ckey) && (!mirror.ip || b.ip === mirror.ip) && (!mirror.computerid || b.computerid === mirror.computerid) : b.id === id);
+  async editBans(id: number, mirror: { bantime: number; userkey: string | null; ip: string | null; computerid: string | null } | null, e: BanEdit) {
+    const discordId = await this.discordIdFor(e.userkey);
+    const targets = (b: BanRow) => (mirror ? b.bantime === mirror.bantime && (!mirror.userkey || b.userkey === mirror.userkey) && (!mirror.ip || b.ip === mirror.ip) && (!mirror.computerid || b.computerid === mirror.computerid) : b.id === id);
     if (!this.pool) {
       for (const b of this.memBans.filter(targets)) {
-        Object.assign(b, { expires: e.durationMinutes === null ? 0 : b.bantime + e.durationMinutes * 60_000, appliesToAdmins: e.appliesToAdmins, reason: e.reason, ckey: e.ckey, ip: e.ip, computerid: e.computerid, edits: `${b.edits ?? ""}${e.changeMessage}` });
+        Object.assign(b, { expires: e.durationMinutes === null ? 0 : b.bantime + e.durationMinutes * 60_000, appliesToAdmins: e.appliesToAdmins, reason: e.reason, userkey: e.userkey, discordId, ip: e.ip, computerid: e.computerid, edits: `${b.edits ?? ""}${e.changeMessage}` });
       }
       this.saveMemory();
       return;
     }
     const where = mirror
-      ? `bantime = FROM_UNIXTIME(? / 1000)${mirror.ckey ? " AND ckey = ?" : ""}${mirror.ip ? " AND ip = ?" : ""}${mirror.computerid ? " AND computerid = ?" : ""}`
+      ? `bantime = FROM_UNIXTIME(? / 1000)${mirror.userkey ? " AND userkey = ?" : ""}${mirror.ip ? " AND ip = ?" : ""}${mirror.computerid ? " AND computerid = ?" : ""}`
       : "id = ?";
-    const whereArgs = mirror ? [mirror.bantime, ...[mirror.ckey, mirror.ip, mirror.computerid].filter((x) => x)] : [id];
+    const whereArgs = mirror ? [mirror.bantime, ...[mirror.userkey, mirror.ip, mirror.computerid].filter((x) => x)] : [id];
     await this.exec(
-      `UPDATE ${this.t("ban")} SET expiration_time = IF(? IS NULL, NULL, bantime + INTERVAL ? MINUTE), applies_to_admins = ?, reason = ?, ckey = ?, ip = ?, computerid = ?, edits = CONCAT(IFNULL(edits,''), ?) WHERE ${where}`,
-      [e.durationMinutes, e.durationMinutes, e.appliesToAdmins ? 1 : 0, e.reason, e.ckey, e.ip, e.computerid, e.changeMessage, ...whereArgs],
+      `UPDATE ${this.t("ban")} SET expiration_time = IF(? IS NULL, NULL, bantime + INTERVAL ? MINUTE), applies_to_admins = ?, reason = ?, userkey = ?, discord_id = ?, ip = ?, computerid = ?, edits = CONCAT(IFNULL(edits,''), ?) WHERE ${where}`,
+      [e.durationMinutes, e.durationMinutes, e.appliesToAdmins ? 1 : 0, e.reason, e.userkey, discordId, e.ip, e.computerid, e.changeMessage, ...whereArgs],
     );
   }
 
   /** The player table's key, IP and CID from their last connection */
-  async playerLastConnection(ckey: string): Promise<{ key: string; ip: string | null; computerid: string | null } | null> {
+  async playerLastConnection(userkey: string): Promise<{ key: string; ip: string | null; computerid: string | null } | null> {
     if (!this.pool) {
-      const name = this.memPlayers.get(ckey);
-      return name === undefined ? null : { key: name, ip: this.memPlayerIps.get(ckey) ?? null, computerid: null };
+      const name = this.memPlayers.get(userkey);
+      return name === undefined ? null : { key: name, ip: this.memPlayerIps.get(userkey) ?? null, computerid: null };
     }
-    const rows = await this.query(`SELECT display_name, ip FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+    const rows = await this.query(`SELECT display_name, ip FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
     return rows.length ? { key: rows[0].display_name, ip: rows[0].ip || null, computerid: null } : null;
   }
 
-  async activeBans(ckey: string, ip?: string): Promise<BanRow[]> {
+  async activeBans(userkey: string, ip?: string, knownDiscordId?: string): Promise<BanRow[]> {
     const now = Date.now();
-    if (!this.pool) return this.memBans.filter((b) => (b.ckey === ckey || (ip && b.ip === ip && b.kind === "server")) && !b.unbannedTime && (!b.expires || b.expires > now));
+    const discordId = knownDiscordId ?? (await this.discordIdFor(userkey));
+    if (!this.pool) return this.memBans.filter((b) => (this.banOn(b, userkey, discordId) || (ip && b.ip === ip && b.kind === "server")) && !b.unbannedTime && (!b.expires || b.expires > now));
     const rows = await this.query(
-      `SELECT * FROM ${this.t("ban")} WHERE (ckey = ? OR (? IS NOT NULL AND ip = ? AND kind = 'server')) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
-      [ckey, ip ?? null, ip ?? null],
+      `SELECT * FROM ${this.t("ban")} WHERE (userkey = ? OR discord_id = ? OR (? IS NOT NULL AND ip = ? AND kind = 'server')) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
+      [userkey, discordId, ip ?? null, ip ?? null],
     );
     return rows.map((r) => this.rowToBan(r));
   }
 
-  async allBans(ckey?: string): Promise<BanRow[]> {
-    if (!this.pool) return this.memBans.filter((b) => (!ckey || b.ckey === ckey) && !b.unbannedTime);
-    const rows = ckey
-      ? await this.query(`SELECT * FROM ${this.t("ban")} WHERE ckey = ? AND unbanned_datetime IS NULL ORDER BY id DESC`, [ckey])
+  async allBans(userkey?: string): Promise<BanRow[]> {
+    if (!this.pool) return this.memBans.filter((b) => (!userkey || b.userkey === userkey) && !b.unbannedTime);
+    const rows = userkey
+      ? await this.query(`SELECT * FROM ${this.t("ban")} WHERE userkey = ? AND unbanned_datetime IS NULL ORDER BY id DESC`, [userkey])
       : await this.query(`SELECT * FROM ${this.t("ban")} WHERE unbanned_datetime IS NULL ORDER BY id DESC LIMIT 200`);
     return rows.map((r) => this.rowToBan(r));
   }
 
   async addBan(b: Omit<BanRow, "id" | "bantime">): Promise<number> {
+    b.discordId ??= await this.discordIdFor(b.userkey);
     if (!this.pool) {
       const id = this.nextBanId++;
       this.memBans.push({ ...b, id, bantime: Date.now() });
@@ -696,18 +769,18 @@ class Database {
       return id;
     }
     return this.exec(
-      `INSERT INTO ${this.t("ban")} (bantime, round_id, kind, role, expiration_time, reason, ckey, ip, a_ckey) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [b.roundId, b.kind, b.role, b.expires ? new Date(b.expires) : null, b.reason, b.ckey, b.ip, b.aCkey],
+      `INSERT INTO ${this.t("ban")} (bantime, round_id, kind, role, expiration_time, reason, userkey, discord_id, ip, a_userkey) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [b.roundId, b.kind, b.role, b.expires ? new Date(b.expires) : null, b.reason, b.userkey, b.discordId, b.ip, b.aUserkey],
     );
   }
 
-  async unban(id: number, adminCkey: string) {
+  async unban(id: number, adminUserkey: string) {
     if (!this.pool) {
       this.memBans = this.memBans.filter((b) => b.id !== id);
       this.saveMemory();
       return;
     }
-    await this.exec(`UPDATE ${this.t("ban")} SET unbanned_datetime = NOW(), unbanned_ckey = ? WHERE id = ?`, [adminCkey, id]);
+    await this.exec(`UPDATE ${this.t("ban")} SET unbanned_datetime = NOW(), unbanned_userkey = ? WHERE id = ?`, [adminUserkey, id]);
   }
 
   // ---- polls (poll_management.dm and new_player/poll.dm's queries) ----
@@ -730,7 +803,7 @@ class Database {
   }
   private memPollVoteCount(q: MemPollQuestion) {
     if (q.polltype === "TEXT") return this.memTextReplies.filter((t) => t.pollid === q.id && !t.deleted).length;
-    return new Set(this.memVotes.filter((v) => v.pollid === q.id && !v.deleted).map((v) => v.ckey)).size;
+    return new Set(this.memVotes.filter((v) => v.pollid === q.id && !v.deleted).map((v) => v.userkey)).size;
   }
 
   /** load_poll_data(): every poll not yet ended, with its vote count, author and whether it starts in the future, then their options */
@@ -740,7 +813,7 @@ class Database {
       const polls = this.memPolls.filter((q) => now < q.endtime && !q.deleted).map((q): PollQuestionRow => ({
         id: q.id, polltype: q.polltype, starttime: sqlTime(new Date(q.starttime)), endtime: sqlTime(new Date(q.endtime)), question: q.question, subtitle: q.subtitle,
         adminonly: q.adminonly, multiplechoiceoptions: q.multiplechoiceoptions, dontshow: q.dontshow, allow_revoting: q.allow_revoting,
-        votes: this.memPollVoteCount(q), creator: this.memPlayers.get(q.createdby_ckey) ?? q.createdby_ckey, future: q.starttime > now ? 1 : 0, minimum_playtime: q.minimum_playtime,
+        votes: this.memPollVoteCount(q), creator: this.memPlayers.get(q.createdby_userkey) ?? q.createdby_userkey, future: q.starttime > now ? 1 : 0, minimum_playtime: q.minimum_playtime,
       }));
       const ids = new Set(polls.map((q) => q.id));
       // as written, the options are not filtered on deleted
@@ -749,8 +822,8 @@ class Database {
     const Q = this.t("poll_question");
     const polls = await this.tryQuery<PollQuestionRow>(
       `SELECT id, polltype, DATE_FORMAT(starttime, '%Y-%m-%d %H:%i:%s') AS starttime, DATE_FORMAT(endtime, '%Y-%m-%d %H:%i:%s') AS endtime, question, subtitle, adminonly, multiplechoiceoptions, dontshow, allow_revoting,
-      IF(polltype='TEXT', (SELECT COUNT(ckey) FROM ${this.t("poll_textreply")} AS t WHERE t.pollid = q.id AND deleted = 0), (SELECT COUNT(DISTINCT ckey) FROM ${this.t("poll_vote")} AS v WHERE v.pollid = q.id AND deleted = 0)) AS votes,
-      IFNULL((SELECT display_name FROM ${this.t("player")} AS p WHERE p.ckey = q.createdby_ckey), createdby_ckey) AS creator, IF(starttime > NOW(), 1, 0) AS future, minimum_playtime
+      IF(polltype='TEXT', (SELECT COUNT(userkey) FROM ${this.t("poll_textreply")} AS t WHERE t.pollid = q.id AND deleted = 0), (SELECT COUNT(DISTINCT userkey) FROM ${this.t("poll_vote")} AS v WHERE v.pollid = q.id AND deleted = 0)) AS votes,
+      IFNULL((SELECT display_name FROM ${this.t("player")} AS p WHERE p.userkey = q.createdby_userkey), createdby_userkey) AS creator, IF(starttime > NOW(), 1, 0) AS future, minimum_playtime
       FROM ${Q} AS q WHERE NOW() < endtime AND deleted = 0`,
     );
     if (!polls) return null;
@@ -787,7 +860,7 @@ class Database {
       if (!q) {
         q = {
           id: s.id ?? this.nextMemId(this.memPolls), polltype: s.polltype, created: now.getTime(), starttime: start ?? now.getTime(), endtime: end, question: s.question, subtitle: s.subtitle,
-          adminonly: s.adminonly, multiplechoiceoptions: s.multiplechoiceoptions, createdby_ckey: s.createdbyCkey, createdby_ip: s.createdbyIp, dontshow: s.dontshow,
+          adminonly: s.adminonly, multiplechoiceoptions: s.multiplechoiceoptions, createdby_userkey: s.createdbyUserkey, createdby_ip: s.createdbyIp, dontshow: s.dontshow,
           allow_revoting: s.allowRevoting, minimum_playtime: s.minimumPlaytime, deleted: 0,
         };
         this.memPolls.push(q);
@@ -801,10 +874,10 @@ class Database {
     }
     const endSql = interval ? `NOW() + INTERVAL ? ${interval}` : "?";
     const res = await this.tryExec(
-      `INSERT INTO ${this.t("poll_question")} (id, polltype, created_datetime, starttime, endtime, question, subtitle, adminonly, multiplechoiceoptions, createdby_ckey, createdby_ip, dontshow, allow_revoting, minimum_playtime)
+      `INSERT INTO ${this.t("poll_question")} (id, polltype, created_datetime, starttime, endtime, question, subtitle, adminonly, multiplechoiceoptions, createdby_userkey, createdby_ip, dontshow, allow_revoting, minimum_playtime)
       VALUES (?, ?, NOW(), COALESCE(?, NOW()), ${endSql}, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE starttime = ?, endtime = ${endSql}, question = ?, subtitle = ?, adminonly = ?, multiplechoiceoptions = ?, dontshow = ?, allow_revoting = ?`,
-      [s.id, s.polltype, s.start, s.duration, s.question, s.subtitle, s.adminonly, s.multiplechoiceoptions, s.createdbyCkey, s.createdbyIp, s.dontshow, s.allowRevoting, s.minimumPlaytime,
+      [s.id, s.polltype, s.start, s.duration, s.question, s.subtitle, s.adminonly, s.multiplechoiceoptions, s.createdbyUserkey, s.createdbyIp, s.dontshow, s.allowRevoting, s.minimumPlaytime,
         s.start, s.duration, s.question, s.subtitle, s.adminonly, s.multiplechoiceoptions, s.dontshow, s.allowRevoting],
     );
     if (!res) return null;
@@ -878,31 +951,31 @@ class Database {
   }
 
   /** A player's standing votes on a poll: id, option and rating */
-  async pollVotesOf(pollid: number | null, ckey: string): Promise<{ id: number; optionid: number | null; rating: number | null }[] | null> {
-    if (!this.pool) return this.memVotes.filter((v) => v.pollid === pollid && v.ckey === ckey && !v.deleted).map((v) => ({ id: v.id, optionid: v.optionid, rating: v.rating }));
-    return this.tryQuery(`SELECT id, optionid, rating FROM ${this.t("poll_vote")} WHERE pollid = ? AND ckey = ? AND deleted = 0`, [pollid, ckey]);
+  async pollVotesOf(pollid: number | null, userkey: string): Promise<{ id: number; optionid: number | null; rating: number | null }[] | null> {
+    if (!this.pool) return this.memVotes.filter((v) => v.pollid === pollid && v.userkey === userkey && !v.deleted).map((v) => ({ id: v.id, optionid: v.optionid, rating: v.rating }));
+    return this.tryQuery(`SELECT id, optionid, rating FROM ${this.t("poll_vote")} WHERE pollid = ? AND userkey = ? AND deleted = 0`, [pollid, userkey]);
   }
 
   /** A player's reply to a text poll, "" if none */
-  async pollReplyOf(pollid: number | null, ckey: string): Promise<string | null> {
-    if (!this.pool) return this.memTextReplies.find((t) => t.pollid === pollid && t.ckey === ckey && !t.deleted)?.replytext ?? "";
-    const rows = await this.tryQuery<{ replytext: string }>(`SELECT replytext FROM ${this.t("poll_textreply")} WHERE pollid = ? AND ckey = ? AND deleted = 0`, [pollid, ckey]);
+  async pollReplyOf(pollid: number | null, userkey: string): Promise<string | null> {
+    if (!this.pool) return this.memTextReplies.find((t) => t.pollid === pollid && t.userkey === userkey && !t.deleted)?.replytext ?? "";
+    const rows = await this.tryQuery<{ replytext: string }>(`SELECT replytext FROM ${this.t("poll_textreply")} WHERE pollid = ? AND userkey = ? AND deleted = 0`, [pollid, userkey]);
     if (!rows) return null;
     return rows[0]?.replytext ?? "";
   }
 
   /** vote_on_poll_handler()'s triple state: null if the query failed, no row if the poll isn't running, otherwise the player's vote id or null */
-  async validatePollVote(pollid: number | null, ckey: string, text: boolean): Promise<{ running: boolean; voteId: number | null } | null> {
+  async validatePollVote(pollid: number | null, userkey: string, text: boolean): Promise<{ running: boolean; voteId: number | null } | null> {
     if (!this.pool) {
       const now = Date.now();
       const q = this.memPolls.find((x) => x.id === pollid && !x.deleted && x.starttime <= now && now <= x.endtime);
       if (!q) return { running: false, voteId: null };
-      const vote = (text ? this.memTextReplies : this.memVotes).find((r) => r.ckey === ckey && r.pollid === pollid && !r.deleted);
+      const vote = (text ? this.memTextReplies : this.memVotes).find((r) => r.userkey === userkey && r.pollid === pollid && !r.deleted);
       return { running: true, voteId: vote?.id ?? null };
     }
     const rows = await this.tryQuery<{ vote: number | null }>(
-      `SELECT (SELECT id FROM ${this.t(text ? "poll_textreply" : "poll_vote")} WHERE ckey = ? AND pollid = ? AND deleted = 0 LIMIT 1) AS vote FROM ${this.t("poll_question")} WHERE NOW() BETWEEN starttime AND endtime AND deleted = 0 AND id = ?`,
-      [ckey, pollid, pollid],
+      `SELECT (SELECT id FROM ${this.t(text ? "poll_textreply" : "poll_vote")} WHERE userkey = ? AND pollid = ? AND deleted = 0 LIMIT 1) AS vote FROM ${this.t("poll_question")} WHERE NOW() BETWEEN starttime AND endtime AND deleted = 0 AND id = ?`,
+      [userkey, pollid, pollid],
     );
     if (!rows) return null;
     if (!rows[0]) return { running: false, voteId: null };
@@ -916,55 +989,55 @@ class Database {
       for (const r of rows) {
         const existing = duplicateKey && r.id !== null ? this.memVotes.find((v) => v.id === r.id) : undefined;
         if (existing) Object.assign(existing, { datetime: Date.now(), optionid: r.optionid, ip: r.ip, adminrank: r.adminrank, rating: r.rating });
-        else this.memVotes.push({ id: this.nextMemId(this.memVotes), datetime: Date.now(), pollid: r.pollid, optionid: r.optionid, ckey: r.ckey, ip: r.ip, adminrank: r.adminrank, rating: r.rating, deleted: 0 });
+        else this.memVotes.push({ id: this.nextMemId(this.memVotes), datetime: Date.now(), pollid: r.pollid, optionid: r.optionid, userkey: r.userkey, ip: r.ip, adminrank: r.adminrank, rating: r.rating, deleted: 0 });
       }
       this.saveMemory();
       return true;
     }
     const res = await this.tryExec(
-      `INSERT INTO ${this.t("poll_vote")} (id, datetime, pollid, optionid, ckey, ip, adminrank, rating) VALUES ${rows.map(() => "(?, NOW(), ?, ?, ?, ?, ?, ?)").join(", ")}${duplicateKey ? " ON DUPLICATE KEY UPDATE datetime = VALUES(datetime), optionid = VALUES(optionid), ip = VALUES(ip), adminrank = VALUES(adminrank), rating = VALUES(rating)" : ""}`,
-      rows.flatMap((r) => [r.id, r.pollid, r.optionid, r.ckey, r.ip, r.adminrank, r.rating]),
+      `INSERT INTO ${this.t("poll_vote")} (id, datetime, pollid, optionid, userkey, ip, adminrank, rating) VALUES ${rows.map(() => "(?, NOW(), ?, ?, ?, ?, ?, ?)").join(", ")}${duplicateKey ? " ON DUPLICATE KEY UPDATE datetime = VALUES(datetime), optionid = VALUES(optionid), ip = VALUES(ip), adminrank = VALUES(adminrank), rating = VALUES(rating)" : ""}`,
+      rows.flatMap((r) => [r.id, r.pollid, r.optionid, r.userkey, r.ip, r.adminrank, r.rating]),
     );
     return !!res;
   }
 
   /** vote_on_poll_text(): the reply inserted, or updated in place by its id */
-  async savePollReply(r: { id: number | null; pollid: number | null; ckey: string; ip: string; replytext: string; adminrank: string }): Promise<boolean> {
+  async savePollReply(r: { id: number | null; pollid: number | null; userkey: string; ip: string; replytext: string; adminrank: string }): Promise<boolean> {
     if (!this.pool) {
       const existing = r.id !== null ? this.memTextReplies.find((t) => t.id === r.id) : undefined;
       if (existing) Object.assign(existing, { datetime: Date.now(), ip: r.ip, replytext: r.replytext, adminrank: r.adminrank });
-      else this.memTextReplies.push({ id: this.nextMemId(this.memTextReplies), datetime: Date.now(), pollid: r.pollid, ckey: r.ckey, ip: r.ip, replytext: r.replytext, adminrank: r.adminrank, deleted: 0 });
+      else this.memTextReplies.push({ id: this.nextMemId(this.memTextReplies), datetime: Date.now(), pollid: r.pollid, userkey: r.userkey, ip: r.ip, replytext: r.replytext, adminrank: r.adminrank, deleted: 0 });
       this.saveMemory();
       return true;
     }
     return !!(await this.tryExec(
-      `INSERT INTO ${this.t("poll_textreply")} (id, datetime, pollid, ckey, ip, replytext, adminrank) VALUES (?, NOW(), ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE datetime = NOW(), ip = ?, replytext = ?, adminrank = ?`,
-      [r.id, r.pollid, r.ckey, r.ip, r.replytext, r.adminrank, r.ip, r.replytext, r.adminrank],
+      `INSERT INTO ${this.t("poll_textreply")} (id, datetime, pollid, userkey, ip, replytext, adminrank) VALUES (?, NOW(), ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE datetime = NOW(), ip = ?, replytext = ?, adminrank = ?`,
+      [r.id, r.pollid, r.userkey, r.ip, r.replytext, r.adminrank, r.ip, r.replytext, r.adminrank],
     ));
   }
 
   /** Every vote a player has on a poll marked deleted, for the multiple choice and IRV re-inserts */
-  async deletePollVotesOf(pollid: number | null, ckey: string): Promise<boolean> {
+  async deletePollVotesOf(pollid: number | null, userkey: string): Promise<boolean> {
     if (!this.pool) {
-      for (const v of this.memVotes) if (v.pollid === pollid && v.ckey === ckey) v.deleted = 1;
+      for (const v of this.memVotes) if (v.pollid === pollid && v.userkey === userkey) v.deleted = 1;
       this.saveMemory();
       return true;
     }
-    return !!(await this.tryExec(`UPDATE ${this.t("poll_vote")} SET deleted = 1 WHERE pollid = ? AND ckey = ?`, [pollid, ckey]));
+    return !!(await this.tryExec(`UPDATE ${this.t("poll_vote")} SET deleted = 1 WHERE pollid = ? AND userkey = ?`, [pollid, userkey]));
   }
 
   /** new_player_panel()'s query_get_new_polls: a running poll the player hasn't voted on or replied to; null if the query failed */
-  async hasNewPolls(ckey: string, isAdmin: boolean): Promise<boolean | null> {
+  async hasNewPolls(userkey: string, isAdmin: boolean): Promise<boolean | null> {
     if (!this.pool) {
       const now = Date.now();
       return this.memPolls.some((q) => (!q.adminonly || isAdmin) && q.starttime <= now && now <= q.endtime && !q.deleted
-        && !this.memVotes.some((v) => v.pollid === q.id && v.ckey === ckey && !v.deleted) && !this.memTextReplies.some((t) => t.pollid === q.id && t.ckey === ckey && !t.deleted));
+        && !this.memVotes.some((v) => v.pollid === q.id && v.userkey === userkey && !v.deleted) && !this.memTextReplies.some((t) => t.pollid === q.id && t.userkey === userkey && !t.deleted));
     }
     const rows = await this.tryQuery(
       `SELECT id FROM ${this.t("poll_question")} WHERE (adminonly = 0 OR ? = 1) AND NOW() BETWEEN starttime AND endtime AND deleted = 0
-      AND id NOT IN (SELECT pollid FROM ${this.t("poll_vote")} WHERE ckey = ? AND deleted = 0)
-      AND id NOT IN (SELECT pollid FROM ${this.t("poll_textreply")} WHERE ckey = ? AND deleted = 0)`,
-      [isAdmin ? 1 : 0, ckey, ckey],
+      AND id NOT IN (SELECT pollid FROM ${this.t("poll_vote")} WHERE userkey = ? AND deleted = 0)
+      AND id NOT IN (SELECT pollid FROM ${this.t("poll_textreply")} WHERE userkey = ? AND deleted = 0)`,
+      [isAdmin ? 1 : 0, userkey, userkey],
     );
     return rows ? rows.length > 0 : null;
   }
@@ -976,9 +1049,9 @@ class Database {
     return this.tryQuery<AdminRankRow>(`SELECT \`rank\`, flags, exclude_flags, can_edit_flags FROM ${this.t("admin_ranks")}`);
   }
   /** load_admins(): every admin in admin, by rank */
-  async loadAdmins(): Promise<{ ckey: string; rank: string }[] | null> {
-    if (!this.pool) return [...this.memAdmins].map(([ckey, rank]) => ({ ckey, rank })).sort((a, b) => a.rank.localeCompare(b.rank));
-    return this.tryQuery(`SELECT ckey, \`rank\` FROM ${this.t("admin")} ORDER BY \`rank\``);
+  async loadAdmins(): Promise<{ userkey: string; rank: string }[] | null> {
+    if (!this.pool) return [...this.memAdmins].map(([userkey, rank]) => ({ userkey, rank })).sort((a, b) => a.rank.localeCompare(b.rank));
+    return this.tryQuery(`SELECT userkey, \`rank\` FROM ${this.t("admin")} ORDER BY \`rank\``);
   }
   /** sync_ranks_with_db(): the settings' ranks inserted, or updated in place */
   async syncAdminRanks(rows: { rank: string; flags: number; excludeFlags: number; canEditFlags: number }[]) {
@@ -994,35 +1067,35 @@ class Database {
     );
   }
   /** An admin's rank in the admin table: undefined if they aren't in it, null if the query failed */
-  async adminRankInDb(ckey: string): Promise<string | undefined | null> {
-    if (!this.pool) return this.memAdmins.get(ckey);
-    const rows = await this.tryQuery<{ rank: string }>(`SELECT \`rank\` FROM ${this.t("admin")} WHERE ckey = ?`, [ckey]);
+  async adminRankInDb(userkey: string): Promise<string | undefined | null> {
+    if (!this.pool) return this.memAdmins.get(userkey);
+    const rows = await this.tryQuery<{ rank: string }>(`SELECT \`rank\` FROM ${this.t("admin")} WHERE userkey = ?`, [userkey]);
     if (!rows) return null;
     return rows[0]?.rank;
   }
-  async addAdminToDb(ckey: string): Promise<boolean> {
+  async addAdminToDb(userkey: string): Promise<boolean> {
     if (!this.pool) {
-      this.memAdmins.set(ckey, "NEW ADMIN");
+      this.memAdmins.set(userkey, "NEW ADMIN");
       this.saveMemory();
       return true;
     }
-    return !!(await this.tryExec(`INSERT INTO ${this.t("admin")} (ckey, \`rank\`) VALUES (?, 'NEW ADMIN')`, [ckey]));
+    return !!(await this.tryExec(`INSERT INTO ${this.t("admin")} (userkey, \`rank\`) VALUES (?, 'NEW ADMIN')`, [userkey]));
   }
-  async removeAdminFromDb(ckey: string): Promise<boolean> {
+  async removeAdminFromDb(userkey: string): Promise<boolean> {
     if (!this.pool) {
-      this.memAdmins.delete(ckey);
+      this.memAdmins.delete(userkey);
       this.saveMemory();
       return true;
     }
-    return !!(await this.tryExec(`DELETE FROM ${this.t("admin")} WHERE ckey = ?`, [ckey]));
+    return !!(await this.tryExec(`DELETE FROM ${this.t("admin")} WHERE userkey = ?`, [userkey]));
   }
-  async setAdminRankInDb(ckey: string, rank: string): Promise<boolean> {
+  async setAdminRankInDb(userkey: string, rank: string): Promise<boolean> {
     if (!this.pool) {
-      if (this.memAdmins.has(ckey)) this.memAdmins.set(ckey, rank);
+      if (this.memAdmins.has(userkey)) this.memAdmins.set(userkey, rank);
       this.saveMemory();
       return true;
     }
-    return !!(await this.tryExec(`UPDATE ${this.t("admin")} SET \`rank\` = ? WHERE ckey = ?`, [rank, ckey]));
+    return !!(await this.tryExec(`UPDATE ${this.t("admin")} SET \`rank\` = ? WHERE userkey = ?`, [rank, userkey]));
   }
   /** A rank's flags in admin_ranks: undefined if it isn't there, null if the query failed */
   async adminRankRow(rank: string): Promise<AdminRankRow | undefined | null> {
@@ -1065,11 +1138,11 @@ class Database {
   }
   /** The Management tab's admins whose rank isn't in admin_ranks */
   async adminsWithInvalidRanks(): Promise<{ key: string; rank: string }[] | null> {
-    if (!this.pool) return [...this.memAdmins].filter(([, rank]) => !this.memAdminRanks.has(rank)).map(([ckey, rank]) => ({ key: this.memPlayers.get(ckey) ?? ckey, rank }));
+    if (!this.pool) return [...this.memAdmins].filter(([, rank]) => !this.memAdminRanks.has(rank)).map(([userkey, rank]) => ({ key: this.memPlayers.get(userkey) ?? userkey, rank }));
     const A = this.t("admin");
     const R = this.t("admin_ranks");
     const P = this.t("player");
-    return this.tryQuery(`SELECT IFNULL((SELECT display_name FROM ${P} WHERE ${P}.ckey = ${A}.ckey), ckey) AS \`key\`, ${A}.\`rank\` AS \`rank\` FROM ${A} LEFT JOIN ${R} ON ${R}.\`rank\` = ${A}.\`rank\` WHERE ${R}.\`rank\` IS NULL`);
+    return this.tryQuery(`SELECT IFNULL((SELECT display_name FROM ${P} WHERE ${P}.userkey = ${A}.userkey), userkey) AS \`key\`, ${A}.\`rank\` AS \`rank\` FROM ${A} LEFT JOIN ${R} ON ${R}.\`rank\` = ${A}.\`rank\` WHERE ${R}.\`rank\` IS NULL`);
   }
   /** The Management tab's ranks no admin holds */
   async unusedAdminRanks(): Promise<AdminRankRow[] | null> {
@@ -1079,43 +1152,43 @@ class Database {
     return this.tryQuery(`SELECT ${R}.\`rank\` AS \`rank\`, flags, exclude_flags, can_edit_flags FROM ${R} LEFT JOIN ${A} ON ${A}.\`rank\` = ${R}.\`rank\` WHERE ${A}.\`rank\` IS NULL`);
   }
   /** sync_lastadminrank() */
-  async syncLastAdminRank(ckey: string, rank: string): Promise<boolean> {
+  async syncLastAdminRank(userkey: string, rank: string): Promise<boolean> {
     if (!this.pool) return true;
-    return !!(await this.tryExec(`UPDATE ${this.t("player")} SET lastadminrank = ? WHERE ckey = ?`, [rank, ckey]));
+    return !!(await this.tryExec(`UPDATE ${this.t("player")} SET lastadminrank = ? WHERE userkey = ?`, [rank, userkey]));
   }
   /** The permissions changes' admin_log rows */
-  async writeAdminLog(e: { roundId: number; adminckey: string; adminip: string; operation: string; target: string; log: string }): Promise<boolean> {
+  async writeAdminLog(e: { roundId: number; adminuserkey: string; adminip: string; operation: string; target: string; log: string }): Promise<boolean> {
     if (!this.pool) {
-      this.memAdminLog.push({ id: this.memAdminLog.length + 1, datetime: sqlTime(new Date()), round_id: e.roundId, adminckey: e.adminckey, adminip: e.adminip, operation: e.operation, target: e.target, log: e.log });
+      this.memAdminLog.push({ id: this.memAdminLog.length + 1, datetime: sqlTime(new Date()), round_id: e.roundId, adminuserkey: e.adminuserkey, adminip: e.adminip, operation: e.operation, target: e.target, log: e.log });
       this.saveMemory();
       return true;
     }
     return !!(await this.tryExec(
-      `INSERT INTO ${this.t("admin_log")} (datetime, round_id, adminckey, adminip, operation, target, log) VALUES (NOW(), ?, ?, ?, ?, ?, ?)`,
-      [e.roundId, e.adminckey, e.adminip, e.operation, e.target, e.log.slice(0, 1000)],
+      `INSERT INTO ${this.t("admin_log")} (datetime, round_id, adminuserkey, adminip, operation, target, log) VALUES (NOW(), ?, ?, ?, ?, ?, ?)`,
+      [e.roundId, e.adminuserkey, e.adminip, e.operation, e.target, e.log.slice(0, 1000)],
     ));
   }
   /** The Log tab's count, by admin and operation when given */
   async adminLogCount(target: string | null, operation: string | null): Promise<number | null> {
-    if (!this.pool) return this.memAdminLog.filter((r) => (target === null || r.adminckey === target) && (operation === null || r.operation === operation)).length;
-    const rows = await this.tryQuery<{ c: number }>(`SELECT COUNT(id) AS c FROM ${this.t("admin_log")} WHERE (? IS NULL OR adminckey = ?) AND (? IS NULL OR operation = ?)`, [target, target, operation, operation]);
+    if (!this.pool) return this.memAdminLog.filter((r) => (target === null || r.adminuserkey === target) && (operation === null || r.operation === operation)).length;
+    const rows = await this.tryQuery<{ c: number }>(`SELECT COUNT(id) AS c FROM ${this.t("admin_log")} WHERE (? IS NULL OR adminuserkey = ?) AND (? IS NULL OR operation = ?)`, [target, target, operation, operation]);
     if (!rows) return null;
     return Number(rows[0]?.c ?? 0);
   }
-  /** The Log tab's page: newest first, the target as its key; as written it filters the target (not the admin) by the ckey */
+  /** The Log tab's page: newest first, the target as its key; as written it filters the target (not the admin) by the userkey */
   async adminLogSearch(target: string | null, operation: string | null, skip: number, take: number): Promise<AdminLogRow[] | null> {
     if (!this.pool) {
       return this.memAdminLog
         .filter((r) => (target === null || r.target === target) && (operation === null || r.operation === operation))
         .sort((a, b) => b.datetime.localeCompare(a.datetime) || b.id - a.id)
         .slice(skip, skip + take)
-        .map((r) => ({ datetime: r.datetime, round_id: r.round_id, admin_key: this.memPlayers.get(r.adminckey) ?? r.adminckey, operation: r.operation, target: this.memPlayers.get(r.target) ?? r.target, log: r.log }));
+        .map((r) => ({ datetime: r.datetime, round_id: r.round_id, admin_key: this.memPlayers.get(r.adminuserkey) ?? r.adminuserkey, operation: r.operation, target: this.memPlayers.get(r.target) ?? r.target, log: r.log }));
     }
     const L = this.t("admin_log");
     const P = this.t("player");
     return this.tryQuery<AdminLogRow>(
-      `SELECT DATE_FORMAT(datetime, '%Y-%m-%d %H:%i:%s') AS datetime, round_id, IFNULL((SELECT display_name FROM ${P} WHERE ckey = adminckey), adminckey) AS admin_key, operation, IF(ckey IS NULL, target, display_name) AS target, log
-      FROM ${L} LEFT JOIN ${P} ON target = ckey WHERE (? IS NULL OR ckey = ?) AND (? IS NULL OR operation = ?) ORDER BY datetime DESC LIMIT ?, ?`,
+      `SELECT DATE_FORMAT(datetime, '%Y-%m-%d %H:%i:%s') AS datetime, round_id, IFNULL((SELECT display_name FROM ${P} WHERE userkey = adminuserkey), adminuserkey) AS admin_key, operation, IF(userkey IS NULL, target, display_name) AS target, log
+      FROM ${L} LEFT JOIN ${P} ON target = userkey WHERE (? IS NULL OR userkey = ?) AND (? IS NULL OR operation = ?) ORDER BY datetime DESC LIMIT ?, ?`,
       [target, target, operation, operation, skip, take],
     );
   }
@@ -1141,27 +1214,27 @@ class Database {
     if (!this.pool) return this.memBooks.find((b) => b.id === id && !b.deleted) ?? null;
     return (await this.query(`SELECT * FROM ${this.t("library")} WHERE id = ? AND deleted IS NULL`, [id]))[0] ?? null;
   }
-  async addBook(author: string, title: string, content: string, category: string, ckey: string, roundId: number) {
+  async addBook(author: string, title: string, content: string, category: string, userkey: string, roundId: number) {
     if (!this.pool) {
       const id = this.memBooks.length + 1;
-      this.memBooks.push({ id, author, title, content, category, ckey, datetime: Date.now(), round_id_created: roundId });
+      this.memBooks.push({ id, author, title, content, category, userkey, datetime: Date.now(), round_id_created: roundId });
       this.saveMemory();
       return id;
     }
-    return this.exec(`INSERT INTO ${this.t("library")} (author, title, content, category, ckey, datetime, round_id_created) VALUES (?, ?, ?, ?, ?, NOW(), ?)`, [author, title, content, category, ckey, roundId]);
+    return this.exec(`INSERT INTO ${this.t("library")} (author, title, content, category, userkey, datetime, round_id_created) VALUES (?, ?, ?, ?, ?, NOW(), ?)`, [author, title, content, category, userkey, roundId]);
   }
 
   // ---- messages: notes, messages, memos and watchlist entries (sql_message_system.dm) ----
   async createMessage(m: NewMessage): Promise<number> {
     if (!this.pool) {
       const id = this.memNotes.reduce((n, r: MessageRow) => Math.max(n, r.id), 0) + 1;
-      this.memNotes.push({ ...m, id, lasteditor: null, edits: null, deleted: false, deletedCkey: null });
+      this.memNotes.push({ ...m, id, lasteditor: null, edits: null, deleted: false, deletedUserkey: null });
       this.saveMemory();
       return id;
     }
     return this.exec(
-      `INSERT INTO ${this.t("messages")} (type, targetckey, adminckey, text, timestamp, server, round_id, secret, expire_timestamp, severity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [m.type, m.targetckey, m.adminckey, m.text, m.timestamp, m.server, m.roundId, m.secret ? 1 : 0, m.expireTimestamp, m.severity],
+      `INSERT INTO ${this.t("messages")} (type, targetuserkey, adminuserkey, text, timestamp, server, round_id, secret, expire_timestamp, severity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [m.type, m.targetuserkey, m.adminuserkey, m.text, m.timestamp, m.server, m.roundId, m.secret ? 1 : 0, m.expireTimestamp, m.severity],
     );
   }
   /** A message that has not been deleted */
@@ -1184,9 +1257,9 @@ class Database {
       if (change.severity !== undefined) r.severity = change.severity;
       if (change.toggleSecret) r.secret = !r.secret;
       if (change.type !== undefined) r.type = change.type;
-      if (change.deletedCkey !== undefined) {
+      if (change.deletedUserkey !== undefined) {
         r.deleted = true;
-        r.deletedCkey = change.deletedCkey;
+        r.deletedUserkey = change.deletedUserkey;
       }
       if (change.lasteditor !== undefined) r.lasteditor = change.lasteditor;
       if (change.editText !== undefined) r.edits = (r.edits ?? "") + change.editText;
@@ -1204,9 +1277,9 @@ class Database {
     if (change.severity !== undefined) set("severity = ?", change.severity);
     if (change.toggleSecret) set("secret = NOT secret");
     if (change.type !== undefined) set("type = ?", change.type);
-    if (change.deletedCkey !== undefined) {
+    if (change.deletedUserkey !== undefined) {
       set("deleted = 1");
-      set("deleted_ckey = ?", change.deletedCkey);
+      set("deleted_userkey = ?", change.deletedUserkey);
     }
     if (change.lasteditor !== undefined) set("lasteditor = ?", change.lasteditor);
     if (change.editText !== undefined) set("edits = CONCAT(IFNULL(edits,''), ?)", change.editText);
@@ -1214,73 +1287,73 @@ class Database {
     await this.exec(`UPDATE ${this.t("messages")} SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
   }
   /** Live (not deleted, not expired) messages of one type, for everyone, or only one player's where the type is per player */
-  async messagesOfType(type: MessageType, targetckey?: string): Promise<MessageRow[]> {
+  async messagesOfType(type: MessageType, targetuserkey?: string): Promise<MessageRow[]> {
     const now = sqlTime(new Date());
-    if (!this.pool) return this.memNotes.filter((r: MessageRow) => r.type === type && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now) && (targetckey === undefined || r.targetckey === targetckey));
+    if (!this.pool) return this.memNotes.filter((r: MessageRow) => r.type === type && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now) && (targetuserkey === undefined || r.targetuserkey === targetuserkey));
     return this.query<MessageRow>(
-      `${this.messageSelect()} WHERE type = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)${targetckey === undefined ? "" : " AND targetckey = ?"}`,
-      targetckey === undefined ? [type] : [type, targetckey],
+      `${this.messageSelect()} WHERE type = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)${targetuserkey === undefined ? "" : " AND targetuserkey = ?"}`,
+      targetuserkey === undefined ? [type] : [type, targetuserkey],
     );
   }
   /** A player's live notes, messages and watchlist entries, newest first */
-  async messagesFor(targetckey: string): Promise<MessageRow[]> {
+  async messagesFor(targetuserkey: string): Promise<MessageRow[]> {
     const now = sqlTime(new Date());
     if (!this.pool) {
       return this.memNotes
-        .filter((r: MessageRow) => r.type !== MessageType.Memo && r.targetckey === targetckey && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now))
+        .filter((r: MessageRow) => r.type !== MessageType.Memo && r.targetuserkey === targetuserkey && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now))
         .sort((a: MessageRow, b: MessageRow) => (a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0));
     }
-    return this.query<MessageRow>(`${this.messageSelect()} WHERE type <> 'memo' AND targetckey = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL) ORDER BY timestamp DESC`, [targetckey]);
+    return this.query<MessageRow>(`${this.messageSelect()} WHERE type <> 'memo' AND targetuserkey = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL) ORDER BY timestamp DESC`, [targetuserkey]);
   }
-  /** The ckeys with live non-memo messages whose ckey matches the pattern, in order */
+  /** The userkeys with live non-memo messages whose userkey matches the pattern, in order */
   async messageTargets(pattern: RegExp): Promise<string[]> {
     const now = sqlTime(new Date());
     const live = this.pool
-      ? (await this.query<{ targetckey: string }>(`SELECT DISTINCT targetckey FROM ${this.t("messages")} WHERE type <> 'memo' AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)`)).map((r) => r.targetckey)
-      : this.memNotes.filter((r: MessageRow) => r.type !== MessageType.Memo && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now)).map((r: MessageRow) => r.targetckey);
+      ? (await this.query<{ targetuserkey: string }>(`SELECT DISTINCT targetuserkey FROM ${this.t("messages")} WHERE type <> 'memo' AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)`)).map((r) => r.targetuserkey)
+      : this.memNotes.filter((r: MessageRow) => r.type !== MessageType.Memo && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now)).map((r: MessageRow) => r.targetuserkey);
     return [...new Set(live)].filter((c) => pattern.test(c)).sort();
   }
   /** The most recent live message about a player */
-  async latestMessage(targetckey: string): Promise<MessageRow | null> {
+  async latestMessage(targetuserkey: string): Promise<MessageRow | null> {
     const now = sqlTime(new Date());
     if (!this.pool) {
-      const live = this.memNotes.filter((r: MessageRow) => r.targetckey === targetckey && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now));
+      const live = this.memNotes.filter((r: MessageRow) => r.targetuserkey === targetuserkey && !r.deleted && (!r.expireTimestamp || r.expireTimestamp > now));
       return live.sort((a: MessageRow, b: MessageRow) => (a.timestamp < b.timestamp ? 1 : -1))[0] ?? null;
     }
-    return (await this.query<MessageRow>(`${this.messageSelect()} WHERE targetckey = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL) ORDER BY timestamp DESC LIMIT 1`, [targetckey]))[0] ?? null;
+    return (await this.query<MessageRow>(`${this.messageSelect()} WHERE targetuserkey = ? AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL) ORDER BY timestamp DESC LIMIT 1`, [targetuserkey]))[0] ?? null;
   }
   private messageSelect() {
     const time = (c: string) => `DATE_FORMAT(${c}, '%Y-%m-%d %H:%i:%s')`;
-    return `SELECT id, type, targetckey, adminckey, text, ${time("timestamp")} AS timestamp, server, round_id AS roundId, secret, ${time("expire_timestamp")} AS expireTimestamp, severity, lasteditor, edits, deleted, deleted_ckey AS deletedCkey FROM ${this.t("messages")}`;
+    return `SELECT id, type, targetuserkey, adminuserkey, text, ${time("timestamp")} AS timestamp, server, round_id AS roundId, secret, ${time("expire_timestamp")} AS expireTimestamp, severity, lasteditor, edits, deleted, deleted_userkey AS deletedUserkey FROM ${this.t("messages")}`;
   }
 
-  /** Whether a ckey has ever connected */
+  /** Whether a userkey has ever connected */
   /** The player table's flags, or null for an unknown player */
-  async playerFlags(ckey: string): Promise<number | null> {
-    if (!this.pool) return this.memPlayers.has(ckey) ? (this.memPlayerFlags.get(ckey) ?? 0) : null;
-    const r = await this.query(`SELECT flags FROM ${this.t("player")} WHERE ckey = ?`, [ckey]);
+  async playerFlags(userkey: string): Promise<number | null> {
+    if (!this.pool) return this.memPlayers.has(userkey) ? (this.memPlayerFlags.get(userkey) ?? 0) : null;
+    const r = await this.query(`SELECT flags FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
     return r.length ? Number(r[0].flags) : null;
   }
 
-  async setPlayerFlags(ckey: string, flags: number): Promise<boolean> {
+  async setPlayerFlags(userkey: string, flags: number): Promise<boolean> {
     if (!this.pool) {
-      if (!this.memPlayers.has(ckey)) return false;
-      this.memPlayerFlags.set(ckey, flags);
+      if (!this.memPlayers.has(userkey)) return false;
+      this.memPlayerFlags.set(userkey, flags);
       this.saveMemory();
       return true;
     }
-    await this.exec(`UPDATE ${this.t("player")} SET flags = ? WHERE ckey = ?`, [flags, ckey]);
+    await this.exec(`UPDATE ${this.t("player")} SET flags = ? WHERE userkey = ?`, [flags, userkey]);
     return true;
   }
 
-  async playerSeen(ckey: string): Promise<boolean> {
-    if (!this.pool) return this.memPlayers.has(ckey);
-    return (await this.query(`SELECT ckey FROM ${this.t("player")} WHERE ckey = ?`, [ckey])).length > 0;
+  async playerSeen(userkey: string): Promise<boolean> {
+    if (!this.pool) return this.memPlayers.has(userkey);
+    return (await this.query(`SELECT userkey FROM ${this.t("player")} WHERE userkey = ?`, [userkey])).length > 0;
   }
-  /** The display name ("byond_key") a ckey last connected with, or null */
-  async playerKey(ckey: string): Promise<string | null> {
-    if (!this.pool) return this.memPlayers.get(ckey) ?? null;
-    return (await this.query<{ display_name: string }>(`SELECT display_name FROM ${this.t("player")} WHERE ckey = ?`, [ckey]))[0]?.display_name ?? null;
+  /** The display name ("byond_key") a userkey last connected with, or null */
+  async playerKey(userkey: string): Promise<string | null> {
+    if (!this.pool) return this.memPlayers.get(userkey) ?? null;
+    return (await this.query<{ display_name: string }>(`SELECT display_name FROM ${this.t("player")} WHERE userkey = ?`, [userkey]))[0]?.display_name ?? null;
   }
 
   /** The original binds the suicide flag under a misspelt name, so it is never recorded and the column keeps its default */
@@ -1288,16 +1361,16 @@ class Database {
     await this.exec(
       `INSERT INTO ${this.t("death")} (round_id, tod, pod, x_coord, y_coord, z_coord, name, job, special, byondkey, lakey, bruteloss, brainloss, fireloss, oxyloss, toxloss, cloneloss, staminaloss, last_words)
        VALUES (?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [d.roundId, d.pod, d.x, d.y, d.z, d.name, d.job, d.special, d.ckey, d.lakey, d.brute, d.brain, d.fire, d.oxy, d.tox, d.clone, d.stamina, d.lastWords],
+      [d.roundId, d.pod, d.x, d.y, d.z, d.name, d.job, d.special, d.userkey, d.lakey, d.brute, d.brain, d.fire, d.oxy, d.tox, d.clone, d.stamina, d.lastWords],
     );
   }
 
   async adminLog(admin: string, operation: string, target: string, text: string, roundId: number) {
     if (!this.pool) {
-      this.memAdminLog.push({ id: this.memAdminLog.length + 1, datetime: sqlTime(new Date()), round_id: roundId, adminckey: admin, adminip: "", operation, target, log: text.slice(0, 1000) });
+      this.memAdminLog.push({ id: this.memAdminLog.length + 1, datetime: sqlTime(new Date()), round_id: roundId, adminuserkey: admin, adminip: "", operation, target, log: text.slice(0, 1000) });
       return;
     }
-    await this.exec(`INSERT INTO ${this.t("admin_log")} (datetime, round_id, adminckey, operation, target, log) VALUES (NOW(), ?, ?, ?, ?, ?)`, [roundId, admin, operation, target, text.slice(0, 1000)]);
+    await this.exec(`INSERT INTO ${this.t("admin_log")} (datetime, round_id, adminuserkey, operation, target, log) VALUES (NOW(), ?, ?, ?, ?, ?)`, [roundId, admin, operation, target, text.slice(0, 1000)]);
   }
 }
 

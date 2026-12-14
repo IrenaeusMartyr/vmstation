@@ -129,7 +129,7 @@ export class LimbGrower extends Machinery implements UIHost {
       this.updateIcon();
       const category = this.selectedCategory ?? "human";
       this.addTimer(() => this.buildItem(d, category), 32 * this.prodCoeff);
-      log(LogCategory.Game, `${user.ckey} grew a ${d.name} at the limb grower`);
+      log(LogCategory.Game, `${user.userkey} grew a ${d.name} at the limb grower`);
     } else return false;
     return true;
   }

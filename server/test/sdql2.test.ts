@@ -9,7 +9,7 @@ test("SDQL2 queries", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
-  const { playersByCkey } = await import("../src/net/room");
+  const { playersByUserkey } = await import("../src/net/room");
   const { AdminDatum } = await import("../src/admin/holder");
   const { rankNamed } = await import("../src/admin/rights");
   const { statTabsFor } = await import("../src/game/verbs");
@@ -19,8 +19,8 @@ test("SDQL2 queries", async () => {
   const W = await import("../src/admin/sdql2/wrappers");
   await bootGame();
 
-  const mk = (ckey: string) => {
-    const p: any = new Player(ckey, ckey, `id_${ckey}`, null, null);
+  const mk = (userkey: string) => {
+    const p: any = new Player(userkey, userkey, `id_${userkey}`, null, null);
     p.chat = [] as string[];
     p.windows = [] as any[];
     p.toChat = (m: string) => p.chat.push(m);
@@ -30,12 +30,12 @@ test("SDQL2 queries", async () => {
     p.send = () => {};
     p.sendSound = () => {};
     world.players.add(p);
-    playersByCkey.set(ckey, p);
+    playersByUserkey.set(userkey, p);
     return p;
   };
   const u = `${Date.now() % 1e8}`;
   const gm = mk(`sdqlgm${u}`);
-  new AdminDatum(rankNamed("gamemaster")!, gm.ckey, true).associate(gm);
+  new AdminDatum(rankNamed("gamemaster")!, gm.userkey, true).associate(gm);
   const lastWin = (p: any) => p.windows[p.windows.length - 1];
   const chat = (p: any) => p.chat.join("\n");
 
@@ -145,7 +145,7 @@ test("SDQL2 queries", async () => {
   assert.equal(W._list_join([1, 2, 3], ","), "");
   assert.equal(W._list_join([1, 2, 3], ",", 1, 0), "1,2,3");
   assert.equal(W._max(1, 5, 3), 5);
-  assert.equal(W._ckeyEx("Some_Key-1!"), "Some_Key-1");
+  assert.equal(W._userkeyEx("Some_Key-1!"), "Some_Key-1");
 
   // a non-admin is refused
   const pleb = mk(`sdqlpleb${u}`);

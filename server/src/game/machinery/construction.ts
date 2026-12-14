@@ -257,7 +257,7 @@ export function deconstructMachine(m: Machinery, user: Mob | null) {
   parts.delete(m);
   // Anything else in the machine (occupants, beakers) falls out too
   for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
-  log(LogCategory.Game, `${user?.ckey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
+  log(LogCategory.Game, `${user?.userkey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
   m.qdel();
 }
 
@@ -423,7 +423,7 @@ export class MachineFrame extends Structure {
     this.circuit!.qdel();
     (m as Machinery & { onConstruction?(): void }).onConstruction?.();
     (m as Machinery & { refreshParts?(): void }).refreshParts?.();
-    log(LogCategory.Game, `${user.ckey} built ${m.name} (${build}) at ${t.x},${t.y},${t.z}`);
+    log(LogCategory.Game, `${user.userkey} built ${m.name} (${build}) at ${t.x},${t.y},${t.z}`);
     this.circuit = null;
     this.components = [];
     this.qdel();
@@ -575,7 +575,7 @@ export class ComputerFrame extends Structure {
     if ("targetDept" in c) (c as Machinery & { targetDept: number }).targetDept = this.circuit!.targetDept;
     c.updateIcon();
     this.circuit!.qdel();
-    log(LogCategory.Game, `${user.ckey} built ${c.name} (${build}) at ${t.x},${t.y},${t.z}`);
+    log(LogCategory.Game, `${user.userkey} built ${c.name} (${build}) at ${t.x},${t.y},${t.z}`);
     this.qdel();
   }
   override deconstruct() {
@@ -613,7 +613,7 @@ export function deconstructComputer(m: Machinery, user: Mob | null) {
   }
   f.updateIcon();
   for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
-  log(LogCategory.Game, `${user?.ckey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
+  log(LogCategory.Game, `${user?.userkey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
   m.qdel();
 }
 

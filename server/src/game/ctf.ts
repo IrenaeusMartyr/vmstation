@@ -159,7 +159,7 @@ export class CtfController extends Machinery {
   controlPointsToWin = 180;
   teamMembers: string[] = [];
   spawnedMobs: Living[] = [];
-  recentlyDeadCkeys: string[] = [];
+  recentlyDeadUserkeys: string[] = [];
   ctfEnabled = false;
   ctfGear = "/datum/outfit/ctf";
   instagibGear = "/datum/outfit/ctf/instagib";
@@ -211,7 +211,7 @@ export class CtfController extends Machinery {
         if (response === "Yes") toggleAllCtf(user);
         return;
       }
-      if (user.ckey && !peopleWhoWantToPlay.has(user.ckey)) peopleWhoWantToPlay.add(user.ckey);
+      if (user.userkey && !peopleWhoWantToPlay.has(user.userkey)) peopleWhoWantToPlay.add(user.userkey);
       const num = peopleWhoWantToPlay.size;
       const remaining = CTF_REQUIRED_PLAYERS - num;
       if (remaining <= 0) {
@@ -221,9 +221,9 @@ export class CtfController extends Machinery {
       return;
     }
     if (!SSticker.hasRoundStarted()) return;
-    const ckey = user.ckey ?? "";
-    if (this.teamMembers.includes(ckey)) {
-      if (this.recentlyDeadCkeys.includes(ckey)) {
+    const userkey = user.userkey ?? "";
+    if (this.teamMembers.includes(userkey)) {
+      if (this.recentlyDeadUserkeys.includes(userkey)) {
         user.toChat(`<span class='warning'>It must be more than ${displayTimeText(this.respawnCooldown)} from your last death to respawn!</span>`);
         return;
       }
@@ -234,7 +234,7 @@ export class CtfController extends Machinery {
     }
     for (const CTF of controllers()) {
       if (CTF === this || !CTF.ctfEnabled) continue;
-      if (CTF.teamMembers.includes(ckey)) {
+      if (CTF.teamMembers.includes(userkey)) {
         user.toChat("<span class='warning'>No switching teams while the round is going!</span>");
         return;
       }
@@ -243,7 +243,7 @@ export class CtfController extends Machinery {
         return;
       }
     }
-    if (!this.teamMembers.includes(ckey)) this.teamMembers.push(ckey);
+    if (!this.teamMembers.includes(userkey)) this.teamMembers.push(userkey);
     const current = user.mind?.current;
     if (current) this.ctfDustOld(current);
     if (client) this.spawnTeamMember(client);
@@ -252,15 +252,15 @@ export class CtfController extends Machinery {
   ctfDustOld(body: Mob) {
     if (!(body instanceof Living) || !body.faction.includes(this.team)) return;
     world.spawn("/obj/effect/ctf/ammo", body.getTurf());
-    const ckey = body.ckey ?? "";
-    this.recentlyDeadCkeys.push(ckey);
-    this.addTimer(() => this.clearCooldown(ckey), this.respawnCooldown);
+    const userkey = body.userkey ?? "";
+    this.recentlyDeadUserkeys.push(userkey);
+    this.addTimer(() => this.clearCooldown(userkey), this.respawnCooldown);
     body.dust();
   }
   /** clear_cooldown(): -= takes out the first one */
-  clearCooldown(ckey: string) {
-    const i = this.recentlyDeadCkeys.indexOf(ckey);
-    if (i >= 0) this.recentlyDeadCkeys.splice(i, 1);
+  clearCooldown(userkey: string) {
+    const i = this.recentlyDeadUserkeys.indexOf(userkey);
+    if (i >= 0) this.recentlyDeadUserkeys.splice(i, 1);
   }
   /** spawn_team_member(): a synth with the player's preferences, in the team's gear */
   spawnTeamMember(newTeamMember: Player) {
@@ -337,10 +337,10 @@ export class CtfController extends Machinery {
   stopCtf() {
     this.ctfEnabled = false;
     arenaReset = false;
-    for (const M of [...world.mobs]) if (M.ckey && this.teamMembers.includes(M.ckey) && M instanceof Living) M.dust();
+    for (const M of [...world.mobs]) if (M.userkey && this.teamMembers.includes(M.userkey) && M instanceof Living) M.dust();
     this.teamMembers = [];
     this.spawnedMobs = [];
-    this.recentlyDeadCkeys = [];
+    this.recentlyDeadUserkeys = [];
   }
   /** instagib_mode(): nothing calls it */
   instagibMode() {
@@ -563,7 +563,7 @@ export class ControlPoint extends Machinery {
   async capture(user: Mob) {
     if (!(await user.doAfter(30, this))) return;
     for (const CTF of controllers()) {
-      if (!CTF.ctfEnabled || !user.ckey || !CTF.teamMembers.includes(user.ckey)) continue;
+      if (!CTF.ctfEnabled || !user.userkey || !CTF.teamMembers.includes(user.userkey)) continue;
       this.controlling = CTF;
       this.iconState = `dominator-${CTF.team}`;
       tellArena(`<span class='userdanger'>${e(user.realName)} has captured the ${e(this.name)}, claiming it for ${CTF.team}! Go take it back!</span>`);

@@ -187,7 +187,7 @@ export class Gibber extends Machinery {
       allmeat.push(newmeat);
     }
     const skin = typeofskin ? world.spawn<Item>(typeofskin, null) : null;
-    log(LogCategory.Attack, `${user.ckey}/${user.name} gibbed ${occupant.ckey ?? "npc"}/${occupant.name}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} gibbed ${occupant.userkey ?? "npc"}/${occupant.name}`);
     occupant.death(true);
     if (occupant.client) occupant.ghostize(false);
     occupant.qdel();

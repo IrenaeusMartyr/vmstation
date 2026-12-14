@@ -31,7 +31,7 @@ export function deployToShell(ai: AI, target: Cyborg | null) {
   ai.deployedShell = target;
   target.deployInit(ai);
   ai.mind.transferTo(target);
-  log(LogCategory.Game, `AI ${ai.ckey} deployed to shell ${target.name}`);
+  log(LogCategory.Game, `AI ${ai.userkey} deployed to shell ${target.name}`);
 }
 
 // undeploy(): the core gets its "Reconnect to shell" button (redeploy_action), for the shell last used

@@ -121,7 +121,7 @@ export function getExpLiving(p: Player): string {
 /** client/set_exp_from_db(): the play records, with every job and special category present */
 export async function setExpFromDb(p: Player): Promise<void> {
   if (!settings.game.useExpTracking) return;
-  const playRecords: Record<string, number> = await db.playtime(p.ckey);
+  const playRecords: Record<string, number> = await db.playtime(p.userkey);
   for (const rtype of JOBS.keys()) playRecords[rtype] ??= 0;
   for (const rtype of Object.keys(EXP_SPECIALMAP)) playRecords[rtype] ??= 0;
   p.exp = playRecords;
@@ -210,7 +210,7 @@ export function updateExpList(p: Player, minutes: number, announceChanges = fals
   } else return;
   for (const [jtype, jvalue] of Object.entries(playRecords)) {
     if (!jvalue) continue;
-    void db.addPlaytime(p.ckey, jtype, jvalue);
+    void db.addPlaytime(p.userkey, jtype, jvalue);
     p.exp[jtype] = (p.exp[jtype] ?? 0) + jvalue;
   }
 }
@@ -225,7 +225,7 @@ export function updateExp(players: Iterable<Player>, mins: number, ann = false):
 
 /** client/set_db_player_flags(): the player's flags from the database */
 export async function setDbPlayerFlags(p: Player): Promise<boolean> {
-  const flags = await db.playerFlags(p.ckey);
+  const flags = await db.playerFlags(p.userkey);
   if (flags === null) return false;
   p.dbFlags = flags;
   return true;
@@ -236,5 +236,5 @@ export async function updateFlagDb(p: Player, newflag: number, state = false): P
   if (!(await setDbPlayerFlags(p))) return false;
   if (p.dbFlags & newflag && !state) p.dbFlags &= ~newflag;
   else p.dbFlags |= newflag;
-  return db.setPlayerFlags(p.ckey, p.dbFlags);
+  return db.setPlayerFlags(p.userkey, p.dbFlags);
 }

@@ -2,7 +2,7 @@
 import type { Express, Request, Response } from "express";
 import crypto from "node:crypto";
 import { settings } from "../config";
-import { COOKIE, signSession, toCkey, verifySession, rankFor, type Session } from "./session";
+import { COOKIE, signSession, toUserkey, verifySession, rankFor, type Session } from "./session";
 import { game } from "../game/hooks";
 import { log, LogCategory } from "../log";
 
@@ -69,16 +69,16 @@ export function installAuthRoutes(app: Express) {
       const meRes = await fetch(`${DISCORD_API}/users/@me`, { headers: { Authorization: `${token.token_type} ${token.access_token}` } });
       if (!meRes.ok) throw new Error(`users/@me ${meRes.status}`);
       const me = (await meRes.json()) as { id: string; username: string; global_name?: string; avatar?: string };
-      const ckey = await game.ckeyForDiscord(me.id, toCkey(me.username));
+      const userkey = await game.userkeyForDiscord(me.id, toUserkey(me.username));
       const session: Session = {
         discordId: me.id,
-        ckey,
+        userkey,
         name: me.global_name || me.username,
         username: me.username.toLowerCase(),
         avatar: me.avatar ? `https://cdn.discordapp.com/avatars/${me.id}/${me.avatar}.png?size=64` : null,
       };
       setSession(res, session);
-      log(LogCategory.Access, `discord login ${me.username} (${me.id}) as ${ckey}`);
+      log(LogCategory.Access, `discord login ${me.username} (${me.id}) as ${userkey}`);
       res.redirect("/game");
     } catch (e) {
       log(LogCategory.Access, `discord login failed: ${(e as Error).message}`);
@@ -93,9 +93,9 @@ export function installAuthRoutes(app: Express) {
       return;
     }
     const name = String(req.body?.name ?? "").slice(0, 30) || "tester";
-    const ckey = toCkey(name);
-    setSession(res, { discordId: `dev:${ckey}`, ckey, name, username: ckey, avatar: null });
-    res.json({ ok: true, ckey });
+    const userkey = toUserkey(name);
+    setSession(res, { discordId: `dev:${userkey}`, userkey, name, username: userkey, avatar: null });
+    res.json({ ok: true, userkey });
   });
 
   app.post("/auth/logout", (_req, res) => {
@@ -119,7 +119,7 @@ export function installAuthRoutes(app: Express) {
       res.json({ signedIn: false, devLogin: settings.auth.devLogin, discord: !!settings.auth.discord.clientId });
       return;
     }
-    const ban = await game.banInfo(s.ckey, req.ip);
+    const ban = await game.banInfo(s.userkey, req.ip, s.discordId);
     res.json({ signedIn: true, ...s, rank: rankFor(s, settings.admins.users), ban });
   });
 }

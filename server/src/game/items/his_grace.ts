@@ -279,7 +279,7 @@ defineStatus({
   tickInterval: 4,
   alert: "his_grace",
   apply: (s) => {
-    log(LogCategory.Attack, `${s.owner.ckey ?? s.owner.name} gained His Grace's stun immunity`);
+    log(LogCategory.Attack, `${s.owner.userkey ?? s.owner.name} gained His Grace's stun immunity`);
     s.owner.addStunAbsorption("hisgrace", Infinity, 3, "", "His Grace protects you from the stun!");
     s.data.bloodlust = 0;
   },
@@ -305,7 +305,7 @@ defineStatus({
     s.owner.adjustCloneLoss(-graceHeal);
   },
   remove: (s) => {
-    log(LogCategory.Attack, `${s.owner.ckey ?? s.owner.name} lost His Grace's stun immunity`);
+    log(LogCategory.Attack, `${s.owner.userkey ?? s.owner.name} lost His Grace's stun immunity`);
     s.owner.stunAbsorption.delete("hisgrace");
   },
 });

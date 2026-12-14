@@ -32,7 +32,7 @@ import { pickClosestPath } from "./view_variables";
 import { R_DEBUG, R_SPAWN } from "./rights";
 
 const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, name);
-const usrKey = (p: Player) => keyName(p.mob ?? p.ckey);
+const usrKey = (p: Player) => keyName(p.mob ?? p.userkey);
 const TURN_AROUND = (d: number) => ({ 1: 2, 2: 1, 4: 8, 8: 4, 5: 10, 10: 5, 6: 9, 9: 6 })[d] ?? d;
 
 /** GLOB.admin_verbs_debug_mapping, as the verbs are named here. Dirty Varedits is TESTING only and the line profiler
@@ -364,18 +364,18 @@ interface ObjAsMobSettings {
   idledamage: string;
   dropitem: string;
   mobtype: string;
-  ckey: string;
+  userkey: string;
 }
 const pendingObjAsMob = new Map<Player, ObjAsMobSettings>();
 
 /** presentpreflikepicker(): the settings, each editable, and Ok */
 function showObjAsMob(p: Player, s: ObjAsMobSettings) {
-  const row = (k: keyof ObjAsMobSettings, desc: string, kind: "string" | "number" | "datum" | "boolean" | "ckey") => {
+  const row = (k: keyof ObjAsMobSettings, desc: string, kind: "string" | "number" | "datum" | "boolean" | "userkey") => {
     const v = e(s[k]);
     const input = kind === "boolean" ? `<select name='${k}'><option${s[k] === "Yes" ? " selected" : ""}>Yes</option><option${s[k] === "No" ? " selected" : ""}>No</option></select>` : `<input type='text' name='${k}' value='${v}'>`;
     return `<tr><td>${desc}:</td><td>${input}</td></tr>`;
   };
-  const html = `<form><table>${row("name", "Name", "string")}${row("maxhealth", "Max. health", "number")}${row("access", "Access ID", "datum")}${row("objtype", "Base obj type", "datum")}${row("googlyeyes", "Googly eyes", "boolean")}${row("disableai", "Disable AI", "boolean")}${row("idledamage", "Damaged while idle", "boolean")}${row("dropitem", "Drop obj on death", "boolean")}${row("mobtype", "Base mob type", "datum")}${row("ckey", "ckey", "ckey")}</table><input type='submit' value='Ok'></form>`;
+  const html = `<form><table>${row("name", "Name", "string")}${row("maxhealth", "Max. health", "number")}${row("access", "Access ID", "datum")}${row("objtype", "Base obj type", "datum")}${row("googlyeyes", "Googly eyes", "boolean")}${row("disableai", "Disable AI", "boolean")}${row("idledamage", "Damaged while idle", "boolean")}${row("dropitem", "Drop obj on death", "boolean")}${row("mobtype", "Base mob type", "datum")}${row("userkey", "userkey", "userkey")}</table><input type='submit' value='Ok'></form>`;
   p.openWindow({ id: OBJASMOB_WINDOW, kind: "byond", title: "Customize mob", width: 450, height: 420, data: { html } });
 }
 
@@ -394,7 +394,7 @@ async function spawnObjasmob(p: Player, object: string | null) {
     idledamage: "No",
     dropitem: "Yes",
     mobtype: "/mob/living/simple_animal/hostile/mimic/copy",
-    ckey: "none",
+    userkey: "none",
   };
   pendingObjAsMob.set(p, s);
   showObjAsMob(p, s);
@@ -426,7 +426,7 @@ registerUI("objasmob", (p, action, params) => {
   const maxhealth = Number(s.maxhealth);
   if (s.maxhealth && maxhealth > 0) basemob.maxHealth = maxhealth;
   if (s.name) basemob.name = basemob.realName = s.name;
-  if (s.ckey !== "none") basemob.ckey = s.ckey;
+  if (s.userkey !== "none") basemob.userkey = s.userkey;
   log(LogCategory.Admin, `${usrKey(p)} spawned a sentient object-mob ${basemob.name} from ${chosenObj} at ${areaCoord(usr)}`);
   tally("Spawn object-mob");
 });

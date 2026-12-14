@@ -128,7 +128,7 @@ export class AshWalkerEgg extends MobSpawn {
   }
   /** One per person unless you get a bonus spawn */
   protected override allowSpawn(user: Mob) {
-    if (!user.ckey || !this.team?.playersSpawned.has(user.ckey)) return true;
+    if (!user.userkey || !this.team?.playersSpawned.has(user.userkey)) return true;
     user.toChat("<span class='warning'><b>You have exhausted your usefulness to the Necropolis</b>.</span>");
     return false;
   }
@@ -143,8 +143,8 @@ export class AshWalkerEgg extends MobSpawn {
       m.updateIcon();
       m.traits.add(Trait.Primitive, ROUNDSTART_TRAIT);
     }
-    const key = m.ckey ?? player?.ckey;
-    if (key) this.team?.playersSpawned.add(key);
+    const userkey = m.userkey ?? player?.userkey;
+    if (userkey) this.team?.playersSpawned.add(userkey);
     const shell = this.eggshell;
     this.eggshell = null;
     if (shell) {
@@ -212,12 +212,12 @@ export class AshWalkerNest extends Structure {
         this.visibleMessage(`<span class='warning'>Serrated tendrils eagerly pull ${e(h.name)} to ${e(this.name)}, tearing the body apart as its blood seeps over the eggs.</span>`);
         this.playSound("sound/magic/demon_consume.ogg", 100, true);
         // the key of whoever brought the body, and their mob
-        const deliverykey = fingerprintsLast(h);
-        const deliverymob = deliverykey ? [...world.players].find((p) => p.ckey === deliverykey)?.mob ?? null : null;
+        const deliveryUserkey = fingerprintsLast(h);
+        const deliverymob = deliveryUserkey ? [...world.players].find((p) => p.userkey === deliveryUserkey)?.mob ?? null : null;
         // there is a 40% chance that the Lava Lizard unlocks their respawn with each sacrifice
-        if (deliverykey && deliverymob?.mind?.hasAntagDatum(AshWalkerAntag) && this.team.playersSpawned.has(deliverykey) && prob(40)) {
+        if (deliveryUserkey && deliverymob?.mind?.hasAntagDatum(AshWalkerAntag) && this.team.playersSpawned.has(deliveryUserkey) && prob(40)) {
           deliverymob.toChat("<span class='warning'><b>The Necropolis is pleased with your sacrifice. You feel confident your existence after death is secure.</b></span>");
-          this.team.playersSpawned.delete(deliverykey);
+          this.team.playersSpawned.delete(deliveryUserkey);
         }
         h.gib();
         // restores 5% hp of the tendril
@@ -546,7 +546,7 @@ registerUI("barpatron", (p: Player, action, params) => {
   const user = p.mob;
   if (action !== "despawn" || params.answer !== "Yes" || !(s instanceof BarPatronSpawn) || !user || !user.adjacent(s)) return;
   user.visibleMessage(`<span class='notice'>${e(user.name)} climbs back into cryosleep...</span>`);
-  log(LogCategory.Game, `${p.ckey} went back into cryosleep at the space bar`);
+  log(LogCategory.Game, `${p.userkey} went back into cryosleep at the space bar`);
   user.qdel();
 });
 

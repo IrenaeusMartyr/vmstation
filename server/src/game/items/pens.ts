@@ -64,7 +64,7 @@ export class Pen extends Item {
       if (!stealth) target.toChat("<span class='danger'>You feel a tiny prick!</span>");
       pricked = true;
     }
-    log(LogCategory.Attack, `${user.ckey}/${user.name} stabbed ${target.ckey ?? "npc"}/${target.name} with ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} stabbed ${target.userkey ?? "npc"}/${target.name} with ${this.name}`);
     return pricked;
   }
 

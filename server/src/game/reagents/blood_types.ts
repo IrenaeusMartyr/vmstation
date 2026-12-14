@@ -36,7 +36,7 @@ export interface BloodData {
   resistances?: string[] | null;
   traceChem?: string | null;
   mind?: unknown;
-  ckey?: string | null;
+  userkey?: string | null;
   gender?: string | null;
   realName?: string | null;
   cloneable?: boolean | number | null;

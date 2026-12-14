@@ -58,7 +58,7 @@ export function ionStorm(opts: IonStormOptions = {}) {
       else M.addIonLaw(message, false);
     }
     if (prob(o.shuffleLawsChance)) M.shuffleLaws([LAW_INHERENT, LAW_SUPPLIED, LAW_ION], false);
-    log(LogCategory.Game, `Ion storm changed laws of ${M.ckey ?? M.name} to ${M.laws.getLawList(true, true, false).join(", ")}`);
+    log(LogCategory.Game, `Ion storm changed laws of ${M.userkey ?? M.name} to ${M.laws.getLawList(true, true, false).join(", ")}`);
     M.postLawchange();
   }
   if (o.botEmagChance) {
@@ -539,8 +539,8 @@ addVerb({ name: "add_freeform_ai_law", label: "Add Custom AI law", category: "Fu
   if (!u) return;
   const input = await prompts.text(u, "What?", "Please enter anything you want the AI to do. Anything. Serious.", settings.game.maxLawLen);
   if (!input) return;
-  log(LogCategory.Admin, `Admin ${p.ckey} has added a new AI law - ${input}`);
-  messageAdmins(`Admin ${p.ckey} has added a new AI law - ${input}`);
+  log(LogCategory.Admin, `Admin ${p.userkey} has added a new AI law - ${input}`);
+  messageAdmins(`Admin ${p.userkey} has added a new AI law - ${input}`);
   const showLog = await prompts.alert(u, "Show ion message?", "Message", ["Yes", "No"]);
   ionStorm({ ...ADD_LAW_ONLY, announceEvent: showLog === "Yes" ? ION_ANNOUNCE : ION_SILENT, ionMessage: input });
 } });

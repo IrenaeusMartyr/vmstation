@@ -25,7 +25,7 @@ test("mech ai pilot", async () => {
   };
   const ai = world.spawn<any>("/mob/living/silicon/ai", at(20, 20));
   ai.client = client();
-  ai.ckey = "mechai";
+  ai.userkey = "mechai";
   ai.toChat = () => {};
 
   // Card the AI, then upload it into an empty ripley

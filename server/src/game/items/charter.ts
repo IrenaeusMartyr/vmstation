@@ -139,5 +139,5 @@ registerType("/obj/item/station_charter/flag", StationCharterFlag);
 registerUI("charter", (p, action, params) => {
   if (action !== "reject_custom_name" || !p.checkRights(R_ADMIN)) return;
   const charter = world.atoms.get(Number(params.id));
-  if (charter instanceof StationCharter) charter.rejectProposed(p.mob, p.mob ? keyName(p.mob) : p.ckey);
+  if (charter instanceof StationCharter) charter.rejectProposed(p.mob, p.mob ? keyName(p.mob) : p.userkey);
 });

@@ -159,8 +159,8 @@ export class Flash extends Assembly {
   /** flash_carbon(): confusion stacking up to twice the power, and a stun when targeted */
   flashCarbon(M: Living, user: Mob | null, power = 15, targeted = true, genericMessage = false) {
     if (!(M instanceof Carbon)) return;
-    if (user) log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} ${targeted ? "flashed(targeted)" : "flashed(AOE)"} ${M.ckey ?? "npc"}/${M.name} with ${this.name}`);
-    else log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} was ${targeted ? "flashed(targeted)" : "flashed(AOE)"}`);
+    if (user) log(LogCategory.Attack, `${user.userkey ?? "?"}/${user.name} ${targeted ? "flashed(targeted)" : "flashed(AOE)"} ${M.userkey ?? "npc"}/${M.name} with ${this.name}`);
+    else log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} was ${targeted ? "flashed(targeted)" : "flashed(AOE)"}`);
     if (genericMessage && M !== user) M.toChat(`<span class='disarm'>${e(this.name)} emits a blinding light!</span>`);
     if (targeted) {
       if (M.flashAct(1, true)) {
@@ -193,7 +193,7 @@ export class Flash extends Assembly {
       return true;
     }
     if (M instanceof Silicon) {
-      log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} flashed ${M.ckey ?? "npc"}/${M.name} with ${this.name}`);
+      log(LogCategory.Attack, `${user.userkey ?? "?"}/${user.name} flashed ${M.userkey ?? "npc"}/${M.name} with ${this.name}`);
       this.flashIcon(true);
       M.paralyze(rand(80, 120));
       const diff = 5 * CONFUSION_STACK_MAX_MULTIPLIER - M.confused;
@@ -293,8 +293,8 @@ export class HypnoticFlash extends Flash {
   override burnOut() {}
   override flashCarbon(M: Living, user: Mob | null, _power = 15, targeted = true, genericMessage = false) {
     if (!(M instanceof Carbon)) return;
-    if (user) log(LogCategory.Attack, `${user.ckey ?? "?"}/${user.name} ${targeted ? "hypno-flashed(targeted)" : "hypno-flashed(AOE)"} ${M.ckey ?? "npc"}/${M.name}`);
-    else log(LogCategory.Attack, `${M.ckey ?? "npc"}/${M.name} was ${targeted ? "hypno-flashed(targeted)" : "hypno-flashed(AOE)"}`);
+    if (user) log(LogCategory.Attack, `${user.userkey ?? "?"}/${user.name} ${targeted ? "hypno-flashed(targeted)" : "hypno-flashed(AOE)"} ${M.userkey ?? "npc"}/${M.name}`);
+    else log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} was ${targeted ? "hypno-flashed(targeted)" : "hypno-flashed(AOE)"}`);
     if (genericMessage && M !== user) M.toChat(`<span class='disarm'>${e(this.name)} emits a soothing light...</span>`);
     if (targeted) {
       if (M.flashAct(1, true)) {

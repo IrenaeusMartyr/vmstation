@@ -13,7 +13,7 @@ import { LIGHTING_PLANE_ALPHA_INVISIBLE, LIGHTING_PLANE_ALPHA_VISIBLE } from "..
 import { Item } from "../engine/item";
 import { Trait } from "../engine/traits";
 import type { Player } from "../net/player";
-import { playersByCkey } from "../net/room";
+import { playersByUserkey } from "../net/room";
 import { log, LogCategory } from "../log";
 import { settings } from "../config";
 import { prompts } from "../game/input";
@@ -37,7 +37,7 @@ import { ionStorm, ADD_LAW_ONLY, ION_ANNOUNCE, ION_SILENT } from "../game/events
 import { Nuke } from "../game/antag/nukeops";
 import { Mute, MUTE_NAMES, autoMute } from "../game/speech";
 import { Stat } from "../engine/mob";
-import { toCkey } from "../auth/session";
+import { toUserkey } from "../auth/session";
 import { defaultPreferences } from "../net/player";
 import { copyPrefsTo, randomCharacter } from "../game/preferences";
 import { equipRank, JOBS, landmarks, sendToLateJoin } from "../game/jobs";
@@ -68,7 +68,7 @@ export const enum HeadsetSender {
 }
 
 const adminLog = (text: string) => log(LogCategory.Admin, text);
-const usr = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usr = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 /** ADMIN_LOOKUPFLW(M) without the links: the mob's key name */
 const lookup = (M: Mob) => keyName(M);
 
@@ -76,7 +76,7 @@ const lookup = (M: Mob) => keyName(M);
 export async function pickMob<T extends Mob = Mob>(p: Player, title: string, filter?: (m: Mob) => m is T): Promise<T | null> {
   if (!p.mob) return null;
   const mobs = [...world.mobs].filter((m): m is T => !m.destroyed && (!filter || filter(m))).sort((a, b) => a.name.localeCompare(b.name));
-  const labels = mobs.map((m) => `${m.name}${m.ckey ? ` (${m.ckey})` : ""} [${m.id}]`);
+  const labels = mobs.map((m) => `${m.name}${m.userkey ? ` (${m.userkey})` : ""} [${m.id}]`);
   const choice = await prompts.choose(p.mob, title, labels);
   return choice === null ? null : (mobs[labels.indexOf(choice)] ?? null);
 }
@@ -116,7 +116,7 @@ async function dropEverything(p: Player, M: Mob) {
   adminLog(`${usr(p)} made ${keyName(M)} drop everything!`);
   const msg = `${usr(p)} made ${lookup(M)} drop everything!`;
   messageAdmins(msg);
-  if (M.ckey) adminTicketLog(M.ckey, msg);
+  if (M.userkey) adminTicketLog(M.userkey, msg);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Drop Everything");
 }
 
@@ -124,7 +124,7 @@ async function dropEverything(p: Player, M: Mob) {
 async function subtleMessage(p: Player, M: Mob) {
   if (!p.checkRights(R_ADMIN) || !p.mob) return;
   messageAdmins(`${usr(p)} has started answering ${lookup(M)}'s prayer.`);
-  const msg = await prompts.text(p.mob, `Subtle PM to ${M.ckey ?? M.name}`, "Message:", 1024);
+  const msg = await prompts.text(p.mob, `Subtle PM to ${M.userkey ?? M.name}`, "Message:", 1024);
   if (!msg) {
     messageAdmins(`${usr(p)} decided not to answer ${lookup(M)}'s prayer`);
     return;
@@ -133,7 +133,7 @@ async function subtleMessage(p: Player, M: Mob) {
   adminLog(`SubtlePM: ${usr(p)} -> ${keyName(M)} : ${msg}`);
   const line = `SubtleMessage: ${usr(p)} -> ${keyName(M)} : ${msg}`;
   messageAdmins(line);
-  if (M.ckey) adminTicketLog(M.ckey, line);
+  if (M.userkey) adminTicketLog(M.userkey, line);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Subtle Message");
 }
 
@@ -185,10 +185,10 @@ async function directNarrate(p: Player, target: Mob | null) {
   const msg = await prompts.text(p.mob, "Enter the text you wish to appear to your target:", "Message:", 2048);
   if (!msg) return;
   M.toChat(msg);
-  adminLog(`DirectNarrate: ${usr(p)} to (${M.name}/${M.ckey}): ${msg}`);
-  const line = `DirectNarrate: ${usr(p)} to (${M.name}/${M.ckey}): ${msg}`;
+  adminLog(`DirectNarrate: ${usr(p)} to (${M.name}/${M.userkey}): ${msg}`);
+  const line = `DirectNarrate: ${usr(p)} to (${M.name}/${M.userkey}): ${msg}`;
   messageAdmins(line);
-  if (M.ckey) adminTicketLog(M.ckey, line);
+  if (M.userkey) adminTicketLog(M.userkey, line);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Direct Narrate");
 }
 
@@ -215,7 +215,7 @@ function godmode(p: Player, M: Mob) {
   adminLog(`${usr(p)} has toggled ${keyName(M)}'s nodamage to ${on ? "On" : "Off"}`);
   const msg = `${usr(p)} has toggled ${lookup(M)}'s nodamage to ${on ? "On" : "Off"}`;
   messageAdmins(msg);
-  if (M.ckey) adminTicketLog(M.ckey, msg);
+  if (M.userkey) adminTicketLog(M.userkey, msg);
   SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Godmode", on ? "Enabled" : "Disabled"]);
 }
 
@@ -224,7 +224,7 @@ function godmode(p: Player, M: Mob) {
 export function cmdAdminMute(by: Player | null, whom: string, muteType: Mute, automute = false) {
   const muteString = MUTE_NAMES.get(muteType);
   if (!whom || !muteString) return;
-  const C = playersByCkey.get(whom);
+  const C = playersByUserkey.get(whom);
   if (!C) return;
   if (automute) return autoMute(C, muteType);
   if (!by?.isAdmin()) return;
@@ -264,7 +264,7 @@ function rejuvenate(p: Player, M: Mob) {
   adminLog(`${usr(p)} healed / revived ${keyName(M)}`);
   const msg = `Admin ${usr(p)} healed / revived ${lookup(M)}!`;
   messageAdmins(msg);
-  if (M.ckey) adminTicketLog(M.ckey, msg);
+  if (M.userkey) adminTicketLog(M.userkey, msg);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Rejuvinate");
 }
 
@@ -579,16 +579,16 @@ const XENO_CASTES: Record<string, string> = {
 const xenoSpawn = () => landmarks("/obj/effect/landmark/xeno_spawn").flatMap((l) => l.getTurf() ?? []);
 
 /** mob.key = key: the player with that key, if connected, takes the mob */
-function giveKey(M: Mob, ckey: string): void {
-  const player = playersByCkey.get(ckey);
+function giveKey(M: Mob, userkey: string): void {
+  const player = playersByUserkey.get(userkey);
   if (player) player.setMob(M);
-  else M.ckey = ckey;
+  else M.userkey = userkey;
 }
 
 /** create_xeno(): a dead player who wants to be an alien, or the given key, as the caste the admin picks */
-async function createXeno(p: Player, ckey: string | null): Promise<boolean> {
+async function createXeno(p: Player, userkey: string | null): Promise<boolean> {
   if (!p.mob) return false;
-  if (!ckey) {
+  if (!userkey) {
     const candidates: string[] = [];
     for (const P of world.players) {
       const M = P.mob;
@@ -596,22 +596,22 @@ async function createXeno(p: Player, ckey: string | null): Promise<boolean> {
       if (!P.prefs.beSpecial.includes(SpecialRole.Alien)) continue;
       if (P.isAfk()) continue;
       if (M.mind?.current && M.mind.current.stat !== Stat.Dead) continue;
-      candidates.push(P.ckey);
+      candidates.push(P.userkey);
     }
-    if (candidates.length) ckey = await prompts.choose(p.mob, "Suitable Candidates", candidates);
+    if (candidates.length) userkey = await prompts.choose(p.mob, "Suitable Candidates", candidates);
     else p.toChat("<span class='danger'>Error: create_xeno(): no suitable candidates.</span>");
   }
-  if (!ckey) return false;
+  if (!userkey) return false;
   const alienCaste = await prompts.choose(p.mob, "Pick a caste", Object.keys(XENO_CASTES));
   if (!alienCaste || !XENO_CASTES[alienCaste]) return false;
   const spawns = xenoSpawn();
   const spawnHere = spawns.length ? pick(spawns) : null;
   const newXeno = world.spawn<Mob>(XENO_CASTES[alienCaste], spawnHere);
   if (!spawnHere) sendToLateJoin(newXeno, false);
-  giveKey(newXeno, ckey);
-  const msg = `${usr(p)} has spawned ${ckey} as a filthy xeno ${alienCaste}.`;
+  giveKey(newXeno, userkey);
+  const msg = `${usr(p)} has spawned ${userkey} as a filthy xeno ${alienCaste}.`;
   messageAdmins(msg);
-  adminTicketLog(ckey, msg);
+  adminTicketLog(userkey, msg);
   return true;
 }
 
@@ -624,9 +624,9 @@ async function createXeno(p: Player, ckey: string | null): Promise<boolean> {
  */
 async function respawnCharacter(p: Player): Promise<Mob | null> {
   if (!p.checkRights(R_ADMIN) || !p.mob) return null;
-  const input = toCkey((await prompts.text(p.mob, "Key", "Please specify which key will be respawned.", 64)) ?? "");
+  const input = toUserkey((await prompts.text(p.mob, "Key", "Please specify which key will be respawned.", 64)) ?? "");
   if (!input) return null;
-  const G = [...world.players].find((P) => P.mob instanceof Observer && toCkey(P.ckey) === input);
+  const G = [...world.players].find((P) => P.mob instanceof Observer && toUserkey(P.userkey) === input);
   const ghost = G?.mob;
   if (!G || !ghost) {
     p.toChat("<font color='red'>There is no active key like that in the game or the person is not currently a ghost.</font>");
@@ -643,7 +643,7 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
         const T = spawns.length ? pick(spawns) : null;
         const caste = mind.specialRole ?? "";
         if (caste === "Larva" || !XENO_CASTES[caste]) {
-          await createXeno(p, G.ckey);
+          await createXeno(p, G.userkey);
           return null;
         }
         const newXeno = world.spawn<Mob>(XENO_CASTES[caste], T);
@@ -651,9 +651,9 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
         mind.transferTo(newXeno);
         G.setMob(newXeno);
         newXeno.toChat("You have been fully respawned. Enjoy the game.");
-        const msg = `${usr(p)} has respawned ${G.ckey} as a filthy xeno.`;
+        const msg = `${usr(p)} has respawned ${G.userkey} as a filthy xeno.`;
         messageAdmins(msg);
-        adminTicketLog(G.ckey, msg);
+        adminTicketLog(G.userkey, msg);
         return newXeno;
       }
     } else if (ghost.realName.toLowerCase().includes("monkey")) {
@@ -663,9 +663,9 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
         mind.transferTo(newMonkey);
         G.setMob(newMonkey);
         newMonkey.toChat("You have been fully respawned. Enjoy the game.");
-        const msg = `${usr(p)} has respawned ${G.ckey} as a filthy xeno.`;
+        const msg = `${usr(p)} has respawned ${G.userkey} as a filthy xeno.`;
         messageAdmins(msg);
-        adminTicketLog(G.ckey, msg);
+        adminTicketLog(G.userkey, msg);
         return newMonkey;
       }
     }
@@ -688,7 +688,7 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
     H.age = Number(f.age);
     hardsetDna(H, { ui: f.identity ?? null, newrealName: f.name ?? null, newbloodType: f.blood_type ?? null, speciesId: f.species ?? null, newfeatures: f.features ?? null });
   } else {
-    const A = defaultPreferences(G.ckey);
+    const A = defaultPreferences(G.userkey);
     randomCharacter(A);
     H.gender = A.gender;
     H.age = A.age;
@@ -704,7 +704,7 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
   G.setMob(H);
 
   const admin = usr(p);
-  const playerKey = G.ckey;
+  const playerUserkey = G.userkey;
 
   // Antagonists get their gear back
   const traitor = newMind.hasAntagDatum(Traitor);
@@ -743,9 +743,9 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
     if ((await prompts.alert(newCharacter, "Would you like an active AI to announce this character?", "", ["No", "Yes"])) === "Yes") world.events.emit("announceArrival", newCharacter, newMind.assignedRole);
   }
 
-  const msg = `${admin} has respawned ${playerKey} as ${newCharacter.realName}.`;
+  const msg = `${admin} has respawned ${playerUserkey} as ${newCharacter.realName}.`;
   messageAdmins(msg);
-  adminTicketLog(playerKey, msg);
+  adminTicketLog(playerUserkey, msg);
   newCharacter.toChat("You have been fully respawned. Enjoy the game.");
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Respawn Character");
   return newCharacter;
@@ -768,7 +768,7 @@ async function forceRandom(p: Player, appearances: boolean) {
   if (notifyPlayers === "Cancel" || notifyPlayers === null) return;
   adminLog(`Admin ${usr(p)} has forced the players to have random appearances.`);
   messageAdmins(`Admin ${usr(p)} has forced the players to have random appearances.`);
-  if (notifyPlayers === "Yes") world.broadcast(`<span class='adminnotice'>Admin ${e(p.ckey)} has forced the players to have completely random ${appearances ? "identities" : "names"}!</span>`);
+  if (notifyPlayers === "Yes") world.broadcast(`<span class='adminnotice'>Admin ${e(p.userkey)} has forced the players to have completely random ${appearances ? "identities" : "names"}!</span>`);
   p.toChat("<i>Remember: you can always disable the randomness by using the verb again, assuming the round hasn't started yet</i>.");
   settings.game[key] = true;
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, appearances ? "Make Everyone Random" : "Randomized Names");
@@ -977,29 +977,29 @@ export async function cmdAdminModAntagRep(p: Player, C: Player | undefined, oper
   let logText: string;
   if (operation === AntagRepOperation.Zero) {
     logText = "Set to 0";
-    antagRep.delete(C.ckey);
+    antagRep.delete(C.userkey);
   } else {
     const prompt = operation === AntagRepOperation.Set ? "Please enter the new reputation value:" : `Please enter the amount of reputation to ${operation}:`;
     const msg = await prompts.num(p.mob, prompt, "Message:");
     if (!msg) return;
     const maximum = gameOptions.antagRepMaximum;
-    const current = antagRep.get(C.ckey) ?? 0;
+    const current = antagRep.get(C.userkey) ?? 0;
     if (operation === AntagRepOperation.Set) {
       logText = `Set to ${msg}`;
-      antagRep.set(C.ckey, Math.max(0, Math.min(msg, maximum)));
+      antagRep.set(C.userkey, Math.max(0, Math.min(msg, maximum)));
     } else if (operation === AntagRepOperation.Add) {
       logText = `Added ${msg}`;
-      antagRep.set(C.ckey, Math.min(current + msg, maximum));
+      antagRep.set(C.userkey, Math.min(current + msg, maximum));
     } else if (operation === AntagRepOperation.Subtract) {
       logText = `Subtracted ${msg}`;
-      antagRep.set(C.ckey, Math.max(current - msg, 0));
+      antagRep.set(C.userkey, Math.max(current - msg, 0));
     } else {
       p.toChat(`Invalid operation for antag rep modification: ${e(operation)} by user ${e(usr(p))}`);
       return;
     }
-    if ((antagRep.get(C.ckey) ?? 0) <= 0) antagRep.delete(C.ckey);
+    if ((antagRep.get(C.userkey) ?? 0) <= 0) antagRep.delete(C.userkey);
   }
-  const who = C.mob ? keyName(C.mob) : C.ckey;
+  const who = C.mob ? keyName(C.mob) : C.userkey;
   adminLog(`${usr(p)}: Modified ${who}'s antagonist reputation ${logText}`);
   messageAdmins(`${usr(p)}: Modified ${who}'s antagonist reputation (${logText})`);
 }
@@ -1014,8 +1014,8 @@ function checkPlayerExp(p: Player): void {
   const msg = ["Playtime:<BR><UL>"];
   for (const C of world.players) {
     if (!C.connected) continue;
-    const who = C.mob ? keyName(C.mob) : C.ckey;
-    msg.push(`<LI> - ${e(who)}: <a href='#' data-act='getplaytimewindow' data-p='${e(JSON.stringify({ ckey: C.ckey }))}'>${getExpLiving(C)}</a></LI>`);
+    const who = C.mob ? keyName(C.mob) : C.userkey;
+    msg.push(`<LI> - ${e(who)}: <a href='#' data-act='getplaytimewindow' data-p='${e(JSON.stringify({ userkey: C.userkey }))}'>${getExpLiving(C)}</a></LI>`);
   }
   msg.push("</UL>");
   p.openWindow({ id: "playtime:check", kind: "browse", title: "Playtime Report", width: 480, height: 480, data: { html: msg.join("") } });
@@ -1032,8 +1032,8 @@ export async function showExpPanel(p: Player, C: Player | undefined): Promise<vo
     p.toChat("<span class='warning'>Tracking is disabled in the server configuration file.</span>");
     return;
   }
-  const body = `<BR>Playtime:${await getExpReport(C)}<a href='#' data-act='toggleexempt' data-p='${e(JSON.stringify({ ckey: C.ckey }))}'>Toggle Exempt status</a>`;
-  p.openWindow({ id: `playtime:${C.ckey}`, kind: "browse", title: `Playtime for ${C.key}`, width: 550, height: 615, data: { html: body } });
+  const body = `<BR>Playtime:${await getExpReport(C)}<a href='#' data-act='toggleexempt' data-p='${e(JSON.stringify({ userkey: C.userkey }))}'>Toggle Exempt status</a>`;
+  p.openWindow({ id: `playtime:${C.userkey}`, kind: "browse", title: `Playtime for ${C.key}`, width: 550, height: 615, data: { html: body } });
 }
 
 /** toggle_exempt_status(): unlocks, or locks again, every playtime-locked job for a player */
@@ -1049,14 +1049,14 @@ async function toggleExemptStatus(p: Player, C: Player | undefined): Promise<voi
     p.toChat("<span class='danger'>ERROR: Unable to update player flags. Please check logs.</span>");
     return;
   }
-  const who = C.mob ? keyName(C.mob) : C.ckey;
+  const who = C.mob ? keyName(C.mob) : C.userkey;
   messageAdmins(`${usr(p)} has ${newstate ? "activated" : "deactivated"} job exp exempt status on ${who}`);
   adminLog(`${usr(p)} has ${newstate ? "activated" : "deactivated"} job exp exempt status on ${who}`);
 }
 
 /** The playtime window links */
 registerUI("playtime", (p, action, params) => {
-  const C = [...world.players].find((x) => x.ckey === String(params.ckey));
+  const C = [...world.players].find((x) => x.userkey === String(params.userkey));
   if (action === "getplaytimewindow") void showExpPanel(p, C);
   else if (action === "toggleexempt") void toggleExemptStatus(p, C);
 });

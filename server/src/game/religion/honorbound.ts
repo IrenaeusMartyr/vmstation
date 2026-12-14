@@ -264,7 +264,7 @@ class DeclareEvil extends PointedSpell {
       return false;
     }
     const guiltyConscience = victim.mind;
-    if (!victim.ckey || !guiltyConscience) {
+    if (!victim.userkey || !guiltyConscience) {
       if (!silent) user.toChat("<span class='warning'>There is no evil a vacant mind can do.</span>");
       return false;
     }

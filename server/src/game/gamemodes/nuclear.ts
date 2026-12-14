@@ -55,7 +55,7 @@ export class NuclearMode extends GameMode {
       this.preNukeops.push(newOp);
       newOp.assignedRole = OperativeRole.Nuclear;
       newOp.specialRole = OperativeRole.Nuclear;
-      log(LogCategory.Game, `${newOp.key} has been selected as a nuclear operative`);
+      log(LogCategory.Game, `${newOp.userkey} has been selected as a nuclear operative`);
       // Operatives have no job: they wait at the base until their datum sends them to their spawn
       if (!starts.length) starts = nukeopStart();
       const start = pickNTake(starts);

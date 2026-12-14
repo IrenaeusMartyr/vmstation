@@ -666,7 +666,7 @@ registerStep("/datum/surgery_step/insert_pill", {
     target.addAction({ id, name: `Activate ${tool.name}`, icon: tool.icon, state: tool.iconState, use: (m) => {
       if (tool.loc !== m) return;
       m.toChat(`<span class='caution'>You grit your teeth and burst the implanted ${e(tool.name)}!</span>`);
-      log(LogCategory.Attack, `${m.ckey}/${m.name} swallowed an implanted pill`);
+      log(LogCategory.Attack, `${m.userkey}/${m.name} swallowed an implanted pill`);
       const r = (tool as Item & { reagents?: { total: number; transferTo(dest: unknown, amount: number, mult?: number, method?: number): void } }).reagents;
       if (r?.total && (m as Carbon).reagents) r.transferTo((m as Carbon).reagents, r.total, 1, 1);
       tool.qdel();
@@ -853,7 +853,7 @@ registerStep("/datum/surgery_step/replace_limb", {
         part.replaceLimb(target, true);
       }
       displayResults(user, target, `<span class='notice'>You successfully augment ${e(target.name)}'s ${zoneOf(zone)}.</span>`, `${e(user.name)} successfully augments ${e(target.name)}'s ${zoneOf(zone)} with ${e(part?.name ?? "")}!`, `${e(user.name)} successfully augments ${e(target.name)}'s ${zoneOf(zone)}!`);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} augmented ${target.ckey ?? "npc"}/${target.realName} by giving them a new ${zoneOf(zone)}`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} augmented ${target.userkey ?? "npc"}/${target.realName} by giving them a new ${zoneOf(zone)}`);
     } else user.toChat(`<span class='warning'>${e(target.name)} has no organic ${zoneOf(zone)} there!</span>`);
     return true;
   },
@@ -978,7 +978,7 @@ registerStep("/datum/surgery_step/manipulate_organs", {
     } else if (s.data.current === "extract") {
       if (I && I.loc === target) {
         displayResults(user, target, `<span class='notice'>You successfully extract ${e(I.name)} from ${e(target.name)}'s ${zoneOf(zone)}.</span>`, `${e(user.name)} successfully extracts ${e(I.name)} from ${e(target.name)}'s ${zoneOf(zone)}!`, `${e(user.name)} successfully extracts something from ${e(target.name)}'s ${zoneOf(zone)}!`);
-        log(LogCategory.Attack, `${user.ckey}/${user.name} surgically removed ${I.name} from ${target.ckey ?? "npc"}/${target.name} INTENT: ${String(user.intent).toUpperCase()}`);
+        log(LogCategory.Attack, `${user.userkey}/${user.name} surgically removed ${I.name} from ${target.userkey ?? "npc"}/${target.name} INTENT: ${String(user.intent).toUpperCase()}`);
         removeOrgan(target as Human, I, user);
         I.forceMove(target.getTurf());
       } else displayResults(user, target, `<span class='warning'>You can't extract anything from ${e(target.name)}'s ${zoneOf(zone)}!</span>`, `${e(user.name)} can't seem to extract anything from ${e(target.name)}'s ${zoneOf(zone)}!`, `${e(user.name)} can't seem to extract anything from ${e(target.name)}'s ${zoneOf(zone)}!`);
@@ -1147,8 +1147,8 @@ registerStep("/datum/surgery_step/brainwash", {
     const objective = String(s.data.objective);
     target.toChat("<span class='userdanger'>A new compulsion fills your mind... you feel forced to obey it!</span>");
     brainwash(target, objective);
-    messageAdmins(`${user.ckey} surgically brainwashed ${target.ckey} with the objective '${e(objective)}'.`);
-    log(LogCategory.Game, `${user.ckey}/${user.name} surgically brainwashed ${target.ckey}/${target.name} with the objective '${objective}'.`);
+    messageAdmins(`${user.userkey} surgically brainwashed ${target.userkey} with the objective '${e(objective)}'.`);
+    log(LogCategory.Game, `${user.userkey}/${user.name} surgically brainwashed ${target.userkey}/${target.name} with the objective '${objective}'.`);
     return true;
   },
   failure: (_s, user, target) => {
@@ -1484,7 +1484,7 @@ export async function attemptInitiateSurgery(item: Item, m: Living, user: Mob): 
     if (S.ignoreClothes || locationAccessible(m, zone)) {
       const procedure = new Surgery(S, m, zone, part);
       user.visibleMessage(`${e(user.name)} drapes ${e(item.name)} over ${e(m.name)}'s ${zoneOf(zone)} to prepare for surgery.`, `<span class='notice'>You drape ${e(item.name)} over ${e(m.name)}'s ${zoneOf(zone)} to prepare for ${/^[aeiou]/i.test(procedure.name) ? "an" : "a"} ${e(procedure.name)}.</span>`);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} operated on ${m.ckey ?? "npc"}/${m.name} (OPERATION TYPE: ${procedure.name}) (TARGET AREA: ${zone})`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} operated on ${m.userkey ?? "npc"}/${m.name} (OPERATION TYPE: ${procedure.name}) (TARGET AREA: ${zone})`);
     } else user.toChat(`<span class='warning'>You need to expose ${e(m.name)}'s ${zoneOf(zone)} first!</span>`);
   } else if (!current.stepInProgress) attemptCancelSurgery(current, item, m, user);
   return true;

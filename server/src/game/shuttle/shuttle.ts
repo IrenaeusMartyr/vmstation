@@ -544,7 +544,7 @@ export class Shuttle {
     if (this.portType === "/obj/docking_port/mobile/assault_pod" && isStationLevel(this.z)) return false;
     if (!this.checkDock(dockId)) return false;
     if (this.mode === ShuttleMode.Igniting && this.destination === dockId) return false;
-    log(LogCategory.Shuttle, `${user ? `${user.ckey ?? "npc"}/${user.name}` : "automatic"} sent ${this.name} (${this.id}) to ${docks.get(dockId)?.name ?? dockId}`);
+    log(LogCategory.Shuttle, `${user ? `${user.userkey ?? "npc"}/${user.name}` : "automatic"} sent ${this.name} (${this.id}) to ${docks.get(dockId)?.name ?? dockId}`);
     switch (this.mode) {
       case ShuttleMode.Call:
         if (dockId === this.destination) {
@@ -763,7 +763,7 @@ export class Shuttle {
           thing.pulledBy?.stopPulling();
           thing.stopPulling();
           thing.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} slams into ${escapeHtml(thing.name)}!</span>`);
-          log(LogCategory.Attack, `${thing.ckey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
+          log(LogCategory.Attack, `${thing.userkey ?? "npc"}/${thing.name} was crushed by shuttle ${this.id}`);
           SSblackbox.recordFeedback(FeedbackType.Tally, "shuttle_gib", 1, thing.type);
           thing.gib();
         } else if (thing.isType("/mob")) continue;

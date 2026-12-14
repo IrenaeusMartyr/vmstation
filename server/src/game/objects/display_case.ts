@@ -160,13 +160,13 @@ export class DisplayCase extends Structure {
     user.changeNextMove(8);
     if (this.showpiece && (this.broken || this.open)) {
       user.toChat("<span class='notice'>You deactivate the hover field built into the case.</span>");
-      log(LogCategory.Attack, `${user.ckey} deactivated the hover field of ${this.name}`);
+      log(LogCategory.Attack, `${user.userkey} deactivated the hover field of ${this.name}`);
       this.dump();
       return true;
     }
     if (!user.adjacent(this)) return false;
     user.visibleMessage(`<span class='danger'>${e(user.name)} kicks the display case.</span>`);
-    log(LogCategory.Attack, `${user.ckey} kicked ${this.name}`);
+    log(LogCategory.Attack, `${user.userkey} kicked ${this.name}`);
     this.takeDamage(2);
     return true;
   }
@@ -241,7 +241,7 @@ function trophies(): TrophyData[] {
 
 export class TrophyCase extends DisplayCase {
   override type = "/obj/structure/displaycase/trophy";
-  placerKey = "";
+  placerUserkey = "";
   addedRoundstart = true;
   isLocked = true;
   override alert = true;
@@ -268,7 +268,7 @@ export class TrophyCase extends DisplayCase {
     user.toChat(`<span class='notice'>You insert ${e(item.name)} into the case.</span>`);
     this.showpiece = item;
     this.addedRoundstart = false;
-    this.placerKey = user.ckey ?? "";
+    this.placerUserkey = user.userkey ?? "";
     this.trophyMessage = item.desc ?? "";
     this.updateIcon();
     user.client?.openWindow({ id: `textinput:trophy${this.id}`, kind: "textinput", title: "Trophy Plaque", width: 340, height: 180, data: { ui: "trophycase", action: "plaque", arg: "text", extra: { case: this.id }, prompt: "What would you like the plaque to say? Default value is item's description.", maxLength: 256 } });
@@ -277,7 +277,7 @@ export class TrophyCase extends DisplayCase {
   }
   setPlaque(user: Mob, text: string) {
     const t = text.replace(/[<>]/g, "").trim();
-    if (!t || this.addedRoundstart || this.placerKey !== (user.ckey ?? "")) return;
+    if (!t || this.addedRoundstart || this.placerUserkey !== (user.userkey ?? "")) return;
     if (!user.adjacent(this)) return user.toChat("<span class='warning'>You are too far to set the plaque's text!</span>");
     this.trophyMessage = t;
     user.toChat("<span class='notice'>You set the plaque's text.</span>");
@@ -287,8 +287,8 @@ export class TrophyCase extends DisplayCase {
   saveTrophy() {
     if (this.addedRoundstart || !this.showpiece) return;
     const list = trophies();
-    const prior = list.findIndex((t) => t.placer_key === this.placerKey && t.path === this.showpiece!.type && (t as TrophyData & { case?: number }).case === this.id);
-    const entry = { path: this.showpiece.type, message: this.trophyMessage, placer_key: this.placerKey, case: this.id };
+    const prior = list.findIndex((t) => t.placer_key === this.placerUserkey && t.path === this.showpiece!.type && (t as TrophyData & { case?: number }).case === this.id);
+    const entry = { path: this.showpiece.type, message: this.trophyMessage, placer_key: this.placerUserkey, case: this.id };
     if (prior >= 0) list[prior] = entry;
     else list.push(entry);
   }
@@ -325,7 +325,7 @@ export function setUpTrophies() {
     dummy.iconState = String(initial(data.path, "iconState") ?? "");
     t.showpiece = dummy;
     t.trophyMessage = data.message;
-    t.placerKey = data.placer_key;
+    t.placerUserkey = data.placer_key;
     t.updateIcon();
   }
 }

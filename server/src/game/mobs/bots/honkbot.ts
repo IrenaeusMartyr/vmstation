@@ -222,7 +222,7 @@ export class Honkbot extends Bot {
         this.target = this.oldtargetName;
       } else this.threatlevel = 6; // An emagged honkbot never lets you go
       this.addTimer(() => this.spamFlagFalse(), this.cooldowntime);
-      log(LogCategory.Attack, `${this.name} honked ${C.ckey ?? "npc"}/${C.name}`);
+      log(LogCategory.Attack, `${this.name} honked ${C.userkey ?? "npc"}/${C.name}`);
       C.visibleMessage(`<span class='danger'>${e(this.name)} has honked ${e(C.name)}!</span>`, `<span class='userdanger'>${e(this.name)} has honked you!</span>`);
     } else {
       C.stuttering = 20;

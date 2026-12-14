@@ -190,13 +190,13 @@ export class BrainwashChair extends ImplantChair {
         if (!user.client) resolve(null);
       });
       this.objective = (text ?? "").replace(/[<>]/g, "").slice(0, 120);
-      messageAdmins(`${user.ckey} set brainwash machine objective to '${this.objective}'.`);
-      log(LogCategory.Game, `${user.ckey} set brainwash machine objective to '${this.objective}'.`);
+      messageAdmins(`${user.userkey} set brainwash machine objective to '${this.objective}'.`);
+      log(LogCategory.Game, `${user.userkey} set brainwash machine objective to '${this.objective}'.`);
     }
     if (m.hasTrait(Trait.Mindshield)) return false;
     brainwash(m, this.objective);
-    messageAdmins(`${user?.ckey ?? "?"} brainwashed ${m.ckey ?? m.name} with objective '${this.objective}'.`);
-    log(LogCategory.Game, `${user?.ckey ?? "?"} brainwashed ${m.ckey ?? m.name} with objective '${this.objective}'.`);
+    messageAdmins(`${user?.userkey ?? "?"} brainwashed ${m.userkey ?? m.name} with objective '${this.objective}'.`);
+    log(LogCategory.Game, `${user?.userkey ?? "?"} brainwashed ${m.userkey ?? m.name} with objective '${this.objective}'.`);
     return true;
   }
 }

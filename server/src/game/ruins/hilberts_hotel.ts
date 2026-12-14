@@ -92,7 +92,7 @@ export class HilbertsHotel extends Item {
     if (this.getTurf()?.area.type === "/area/ruin/space/has_grav/hilbertresearchfacility") this.ruinSpawned = true;
   }
   override attack(target: Mob, user: Mob) {
-    if (target.ckey) {
+    if (target.userkey) {
       user.toChat(`<span class='notice'>You invite ${e(target.name)} to the hotel.</span>`);
       this.promptAndCheckIn(target);
     } else user.toChat(`<span class='warning'>${e(target.name)} is not intelligent enough to understand how to use this device!</span>`);
@@ -188,7 +188,7 @@ export class HilbertsHotel extends Item {
       for (let i = 0; i < ROOM_W; i++) for (let j = 0; j < ROOM_H; j++) {
         const t = world.turfAt(r.x0 + i, r.y0 + j, r.z);
         for (const a of [...(t?.contents ?? [])] as Movable[]) {
-          if ((a as Mob).ckey) (a as Mob).toChat("<span class='warning'>As the sphere breaks apart, you're suddenly ejected into the depths of space!</span>");
+          if ((a as Mob).userkey) (a as Mob).toChat("<span class='warning'>As the sphere breaks apart, you're suddenly ejected into the depths of space!</span>");
           const to = randomSpace();
           if (to) a.forceMove(to);
         }
@@ -219,7 +219,7 @@ registerUI("hilbertshotel", (p, _action, params) => {
 export class HotelDoor extends ClosedTurf {
   override type = "/turf/closed/indestructible/hoteldoor";
   promptExit(user: Mob) {
-    if (!(user instanceof Living) || !user.ckey) return;
+    if (!(user instanceof Living) || !user.userkey) return;
     const room = roomAt(this);
     if (!room) return user.toChat("<span class='warning'>The door seems to be malfunctioning and refuses to operate!</span>");
     user.client?.openWindow({ id: `picker:hoteldoor${this.x}_${this.y}`, kind: "picker", title: "Exit", width: 380, height: 220, data: { ui: "hoteldoor", action: "exit", arg: "choice", extra: { x: this.x, y: this.y, z: this.z }, prompt: "Hilbert's Hotel would like to remind you that while we will do everything we can to protect the belongings you leave behind, we make no guarantees of their safety while you're gone, especially that of the health of any living creatures. With that in mind, are you ready to leave?", options: [{ id: "Leave", name: "Leave" }, { id: "Stay", name: "Stay" }] } });
@@ -382,13 +382,13 @@ world.events.on("mobMoved", (m: Mob, old: Atom | null) => {
   const peeping = peepers.get(m);
   if (peeping && Math.max(Math.abs(m.x - peeping.x), Math.abs(m.y - peeping.y)) >= 2) stopPeeping(m);
   const from = roomAt((old as Turf | null)?.getTurf?.() ?? null);
-  if (!from || roomAt(m.getTurf()) === from || !m.ckey) return;
+  if (!from || roomAt(m.getTurf()) === from || !m.userkey) return;
   vacateIfEmpty(from);
 });
 export function vacateIfEmpty(r: Room) {
   for (let i = 0; i < ROOM_W; i++) for (let j = 0; j < ROOM_H; j++) {
     const t = world.turfAt(r.x0 + i, r.y0 + j, r.z);
-    const anyone = (a: Atom): boolean => a.contents.some((c) => (c instanceof Living && !!c.ckey) || anyone(c));
+    const anyone = (a: Atom): boolean => a.contents.some((c) => (c instanceof Living && !!c.userkey) || anyone(c));
     if (t && anyone(t)) return;
   }
   r.sphere.storeRoom(r);

@@ -138,7 +138,7 @@ export class MobSpawn extends Obj {
   /** The ghost said yes */
   becomeBy(player: import("../net/player").Player) {
     if (this.destroyed || !this.loc || !this.uses || !(player.mob instanceof Observer)) return;
-    log(LogCategory.Game, `${player.ckey} became ${this.mobName || this.name}`);
+    log(LogCategory.Game, `${player.userkey} became ${this.mobName || this.name}`);
     this.create(player);
   }
   mobPath() {

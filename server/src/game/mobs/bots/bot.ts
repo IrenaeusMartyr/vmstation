@@ -388,7 +388,7 @@ export abstract class Bot extends SimpleAnimal {
       // It turns on when emagged, unless recently hit with an EMP
       this.turnOn();
       this.toChat("<span class='userdanger'>(#$*#$^^( OVERRIDE DETECTED</span>");
-      log(LogCategory.Attack, `${user?.ckey ?? "?"} emagged ${this.name}`);
+      log(LogCategory.Attack, `${user?.userkey ?? "?"} emagged ${this.name}`);
       return true;
     }
     user?.toChat("<span class='warning'>You need to open maintenance panel first!</span>");
@@ -975,15 +975,15 @@ export abstract class Bot extends SimpleAnimal {
           this.hacked = true;
           this.locked = true;
           user.toChat(`<span class='warning'>${e(this.textHack)}</span>`);
-          messageAdmins(`Safety lock of ${e(this.name)} was disabled by ${e(user.ckey ?? user.name)}`);
-          log(LogCategory.Game, `Safety lock of ${this.name} was disabled by ${user.ckey}`);
+          messageAdmins(`Safety lock of ${e(this.name)} was disabled by ${e(user.userkey ?? user.name)}`);
+          log(LogCategory.Game, `Safety lock of ${this.name} was disabled by ${user.userkey}`);
           this.botReset();
         } else if (!this.hacked) user.toChat(`<span class='boldannounce'>${e(this.textDehackFail)}</span>`);
         else {
           this.emagged = 0;
           this.hacked = false;
           user.toChat(`<span class='notice'>${e(this.textDehack)}</span>`);
-          log(LogCategory.Game, `Safety lock of ${this.name} was re-enabled by ${user.ckey}`);
+          log(LogCategory.Game, `Safety lock of ${this.name} was re-enabled by ${user.userkey}`);
           this.botReset();
         }
         break;
@@ -1022,7 +1022,7 @@ export abstract class Bot extends SimpleAnimal {
       if (this.paicard || this.allowPai) {
         eject += "Personality card status: ";
         if (this.paicard) eject += this.link({ operation: "ejectpai" }, this.client ? "Active" : "Inactive");
-        else if (!this.allowPai || this.ckey) eject += "Unavailable";
+        else if (!this.allowPai || this.userkey) eject += "Unavailable";
         else eject += "Not inserted";
         eject += "<BR>";
       }
@@ -1035,7 +1035,7 @@ export abstract class Bot extends SimpleAnimal {
 
   insertpai(user: Mob, card: Item & { pai?: Mob | null }) {
     if (this.paicard) return void user.toChat(`<span class='warning'>A ${e(this.paicard.name)} is already inserted!</span>`);
-    if (!this.allowPai || this.ckey) return void user.toChat(`<span class='warning'>${e(this.name)} is not compatible with ${e(card.name)}</span>`);
+    if (!this.allowPai || this.userkey) return void user.toChat(`<span class='warning'>${e(this.name)} is not compatible with ${e(card.name)}</span>`);
     if (this.locked || this.open) return void user.toChat("<span class='warning'>The personality slot is locked.</span>");
     const pai = card.pai;
     if (!pai || !pai.client) return void user.toChat(`<span class='warning'>${e(card.name)} is inactive.</span>`);
@@ -1049,7 +1049,7 @@ export abstract class Bot extends SimpleAnimal {
     this.name = pai.name;
     this.faction = [...((user as Mob & { faction?: string[] }).faction ?? ["neutral"])];
     this.languageHolder = pai.getLanguageHolder(false).copy(this);
-    log(LogCategory.Attack, `${user.ckey} uploaded ${pai.name} to ${this.botName}`);
+    log(LogCategory.Attack, `${user.userkey} uploaded ${pai.name} to ${this.botName}`);
     return true;
   }
   ejectpai(user: Mob | null = null, announce = true) {
@@ -1059,9 +1059,9 @@ export abstract class Bot extends SimpleAnimal {
     const p = this.client;
     if (p && pai) p.setMob(pai);
     else if (p) this.ghostize(false);
-    this.ckey = null;
+    this.userkey = null;
     card.forceMove(this.loc);
-    log(LogCategory.Attack, `${user?.ckey ?? this.name} ejected ${pai?.name ?? "a pAI"} from ${this.botName}`);
+    log(LogCategory.Attack, `${user?.userkey ?? this.name} ejected ${pai?.name ?? "a pAI"} from ${this.botName}`);
     if (announce && pai) pai.toChat(`<span class='notice'>You feel your control fade as ${e(card.name)} ejects from ${e(this.botName)}.</span>`);
     this.paicard = null;
     this.name = this.botName;

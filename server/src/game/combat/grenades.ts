@@ -523,8 +523,8 @@ export class C4 extends Grenade {
       if (!(await user.doAfter(30, AM))) return;
       if (!user.isHolding(this) || !user.unequip(this)) return;
       this.target = AM;
-      messageAdmins(`${e(user.ckey ?? user.name)} planted ${e(this.name)} on ${e(AM.name)} at ${e(where(AM.getTurf()))} with ${this.detTime} second fuse`);
-      log(LogCategory.Game, `${user.ckey ?? user.name} planted ${this.name} on ${AM.name} at ${where(user.getTurf())} with a ${this.detTime} second fuse`);
+      messageAdmins(`${e(user.userkey ?? user.name)} planted ${e(this.name)} on ${e(AM.name)} at ${e(where(AM.getTurf()))} with ${this.detTime} second fuse`);
+      log(LogCategory.Game, `${user.userkey ?? user.name} planted ${this.name} on ${AM.name} at ${where(user.getTurf())} with a ${this.detTime} second fuse`);
       notifyGhosts(`${e(user.name)} has planted a ${e(this.name)} on ${e(AM.name)} with a ${this.detTime} second fuse!`, { source: AM, action: "orbit", header: "Bomb Planted" });
       this.forceMove(null);
       // A throwing star can't fly so well with a brick of C-4 on it
@@ -551,8 +551,8 @@ export class C4 extends Grenade {
     M.say(messageSay);
   }
   override suicideAct(user: Mob): SuicideDamage | Promise<SuicideDamage> {
-    messageAdmins(`${e(user.ckey ?? user.name)} suicided with ${e(this.name)} at ${e(where(user.getTurf()))}`);
-    log(LogCategory.Game, `${user.ckey ?? user.name} suicided with ${this.name} at ${where(user.getTurf())}`);
+    messageAdmins(`${e(user.userkey ?? user.name)} suicided with ${e(this.name)} at ${e(where(user.getTurf()))}`);
+    log(LogCategory.Game, `${user.userkey ?? user.name} suicided with ${this.name} at ${where(user.getTurf())}`);
     user.visibleMessage(`<span class='suicide'>${e(user.name)} activates ${e(this.name)} and holds it above ${pTheir(user)} head! It looks like ${pTheyre(user)} going out with a bang!</span>`);
     this.shoutSyndicateCrap(user);
     // A cheap imitation of the explosion, since priming here would go wrong

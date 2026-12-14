@@ -116,7 +116,7 @@ export function doTeleport(teleatom: Movable, destination: Atom, opts: TeleportO
     if (success) teleatom.forceMove(destturf);
   }
   if (success) {
-    log(LogCategory.Game, `${(teleatom as Movable & { ckey?: string | null }).ckey ?? teleatom.name} has teleported from ${curturf.area.name} (${curturf.x}, ${curturf.y}, ${curturf.z}) to ${destturf.area.name} (${destturf.x}, ${destturf.y}, ${destturf.z})`);
+    log(LogCategory.Game, `${(teleatom as Movable & { userkey?: string | null }).userkey ?? teleatom.name} has teleported from ${curturf.area.name} (${curturf.x}, ${curturf.y}, ${curturf.z}) to ${destturf.area.name} (${destturf.x}, ${destturf.y}, ${destturf.z})`);
     telePlaySpecials(teleatom, destturf, effectout, opts.asoundout ?? null);
     if (teleatom.isType("/mob/living/simple_animal/hostile/megafauna")) messageAdmins(`${teleatom.name} has teleported from ${curturf.x}, ${curturf.y}, ${curturf.z} to ${destturf.x}, ${destturf.y}, ${destturf.z}.`);
   }

@@ -318,7 +318,7 @@ export class PyroAnomaly extends Anomaly {
     if (S.destroyed || !S.loc || !candidates.length) return;
     const chosen = pick(candidates);
     chosen.setMob(S);
-    log(LogCategory.Game, `${chosen.ckey} was made into a slime by pyroclastic anomaly at ${T ? `${T.area.name} (${T.x},${T.y},${T.z})` : "nullspace"}.`);
+    log(LogCategory.Game, `${chosen.userkey} was made into a slime by pyroclastic anomaly at ${T ? `${T.area.name} (${T.x},${T.y},${T.z})` : "nullspace"}.`);
   }
 }
 /** atmos_spawn_air() */

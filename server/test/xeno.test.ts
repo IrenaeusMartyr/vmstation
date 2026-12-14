@@ -112,7 +112,7 @@ test("xeno life cycle", async () => {
     if (ev.status === SpawnStatus.Successful) {
       assert.ok(ev.spawnedMobs.length >= 1 && ev.spawnedMobs.length <= 2, "one or two larvae");
       for (const L of ev.spawnedMobs) {
-        assert.ok(L.isType("/mob/living/carbon/alien/larva") && L.ckey, "a larva with a player");
+        assert.ok(L.isType("/mob/living/carbon/alien/larva") && L.userkey, "a larva with a player");
         assert.ok(L.getTurf().contents.some((v: any) => v.isType("/obj/machinery/atmospherics/components/unary/vent_pump")), "on a vent");
       }
     } else assert.equal(ev.status, SpawnStatus.MapError, "no big enough vent network");

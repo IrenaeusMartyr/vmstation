@@ -22,7 +22,7 @@ export class SupplyOrder {
     readonly pack: SupplyPack,
     readonly orderer: string | null,
     readonly ordererRank: string,
-    readonly ordererCkey: string | null,
+    readonly ordererUserkey: string | null,
     readonly reason: string,
     readonly payingAccount: Account | null = null,
   ) {

@@ -148,7 +148,7 @@ addVerb({ name: "who", label: "Who", category: "OOC", run: (p) => {
   p.toChat(`<b>Current Players:</b><br>${list.join("<br>")}<br><b>Total Players: ${list.length}</b>`);
 } });
 addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
-  const list = [...world.players].filter((x) => x.connected && x.rank).map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}`);
+  const list = [...world.players].filter((x) => x.connected && x.rank).map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}${x.inPanel ? " (in panel)" : ""}`);
   p.toChat(`<b>Current Admins:</b><br>${list.length ? list.join("<br>") : "nobody :("}`);
 } });
 addVerb({ name: "setup", label: "Character Setup", category: "OOC", run: (p) => showChoices(p) });

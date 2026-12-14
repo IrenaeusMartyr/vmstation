@@ -169,7 +169,7 @@ export class Leaper extends JungleMob {
 
   /** adjustHealth(): keeps em on their toes instead of a constant rotation */
   override adjustHealth(amount: number, update = true, forced = false): number {
-    if (prob(33) && !this.ckey) this.rangedCooldown = 0;
+    if (prob(33) && !this.userkey) this.rangedCooldown = 0;
     return super.adjustHealth(amount, update, forced);
   }
 
@@ -177,12 +177,12 @@ export class Leaper extends JungleMob {
   override openFire(theTarget: Atom) {
     if (this.target) this.faceAtom(this.target);
     if (this.rangedCooldown > world.time) return;
-    if (this.ckey) {
+    if (this.userkey) {
       if (this.hopping) return;
       // No stunlocking. Hop on them after you stun them, you donk.
       if (this.target instanceof Living && this.target.incapacitated()) return;
     }
-    if (this.aiStatus === AIStatus.On && !this.projectileReady && !this.ckey) return;
+    if (this.aiStatus === AIStatus.On && !this.projectileReady && !this.userkey) return;
     super.openFire(theTarget);
     this.projectileReady = false;
     this.updateIcons();
@@ -216,7 +216,7 @@ export class Leaper extends JungleMob {
     this.hopping = false;
     this.playSound(METEOR_IMPACT_SOUND, 100, true);
     const T = this.target;
-    if (T && this.aiStatus === AIStatus.On && this.projectileReady && !this.ckey) {
+    if (T && this.aiStatus === AIStatus.On && this.projectileReady && !this.userkey) {
       this.faceAtom(T);
       this.addTimer(() => this.openFire(T), 5);
     }
@@ -256,7 +256,7 @@ export class Leaper extends JungleMob {
       }
     }
     // Lessens ability to chain stun as a player
-    if (this.ckey) {
+    if (this.userkey) {
       this.rangedCooldown = this.rangedCooldownTime + world.time;
       this.updateIcons();
     }
@@ -276,7 +276,7 @@ export class Leaper extends JungleMob {
       this.iconState = "leaper_dead";
       return;
     }
-    if (this.rangedCooldown <= world.time && ((this.aiStatus === AIStatus.On && this.projectileReady) || this.ckey)) {
+    if (this.rangedCooldown <= world.time && ((this.aiStatus === AIStatus.On && this.projectileReady) || this.userkey)) {
       this.iconState = "leaper_alert";
       return;
     }

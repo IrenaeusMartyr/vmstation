@@ -861,7 +861,7 @@ export class Mouse extends SimpleAnimal {
     this.death();
   }
   override death(gibbed = false, toast = false) {
-    if (this.ckey) return super.death(gibbed);
+    if (this.userkey) return super.death(gibbed);
     const loc = this.loc;
     super.death(true);
     if (!gibbed) {

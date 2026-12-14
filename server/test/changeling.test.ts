@@ -31,7 +31,7 @@ test("changeling", async () => {
   const human = (name: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     h.client = stub();
-    h.ckey = `ckey${h.id}`;
+    h.userkey = `userkey${h.id}`;
     h.realName = name;
     h.name = name;
     h.doAfter = async () => true;

@@ -693,7 +693,7 @@ export class DiseaseAntag extends AntagDatum {
     this.objectives.forEach((o, i) => D?.toChat(`<b>Objective #${i + 1}</b>: ${e(o.explanationText)}`));
   }
   override roundendReport(): string {
-    const result: string[] = [`<b>Disease name:</b> ${e(this.diseaseName)}`, `<b>${e(this.overmind?.realName ?? "?")}</b> (${e(this.ckey ?? "?")})`];
+    const result: string[] = [`<b>Disease name:</b> ${e(this.diseaseName)}`, `<b>${e(this.overmind?.realName ?? "?")}</b> (${e(this.userkey ?? "?")})`];
     let win = true;
     let objectivesText = "";
     this.objectives.forEach((o, i) => {
@@ -742,8 +742,8 @@ class SentientDiseaseEvent extends GhostRole {
     selected.setMob(virus);
     makeSentientDiseaseAntag(virus);
     virus.pickName();
-    messageAdmins(`${e(selected.ckey)} has been made into a sentient disease by an event.`);
-    log(LogCategory.Game, `${selected.ckey} was spawned as a sentient disease by an event.`);
+    messageAdmins(`${e(selected.userkey)} has been made into a sentient disease by an event.`);
+    log(LogCategory.Game, `${selected.userkey} was spawned as a sentient disease by an event.`);
     this.spawnedMobs.push(virus);
     return SpawnStatus.Successful;
   }

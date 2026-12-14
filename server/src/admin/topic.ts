@@ -7,6 +7,7 @@ import { world } from "../engine/world";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { S2C } from "@vmstation/shared";
+import { kickDiscordAccount } from "../net/room";
 import { registerUI } from "../game/ui";
 import { runVerb } from "../game/verbs";
 import { prompts } from "../game/input";
@@ -37,7 +38,7 @@ import { adminPM } from "./ahelp";
 import { cmdAdminModAntagRep, cmdAdminMute, showExpPanel } from "./random_verbs";
 import { locate } from "./view_variables";
 
-const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.ckey);
+const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const adminLog = (text: string) => log(LogCategory.Admin, text);
 const ask = (p: Player, question: string, title: string, buttons = ["Yes", "No"]) => (p.mob ? prompts.alert(p.mob, question, title, buttons) : Promise.resolve(null));
 
@@ -72,7 +73,7 @@ export function adminGhost(p: Player): boolean {
     const g = ghostize(body, true) as Observer | null;
     if (g) g.adminGhost = true;
     // Haaaaaaaack. But the people have spoken. If it breaks; blame adminbus
-    if (body && !body.ckey) body.ckey = `@${p.key}`;
+    if (body && !body.userkey) body.userkey = `@${p.key}`;
     SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Admin Ghost");
   }
   return true;
@@ -153,7 +154,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     if ((await ask(p, `Send ${keyName(M)} back to Lobby?`, "Message")) !== "Yes") return;
     adminLog(`${usrName(p)} has sent ${keyName(M)} back to the Lobby.`);
     messageAdmins(`${usrName(p)} has sent ${e(keyName(M))} back to the Lobby.`);
-    // new /mob/dead/new_player with their ckey
+    // new /mob/dead/new_player with their userkey
     const C = M.client;
     C.setMob(null);
     C.inLobby = true;
@@ -276,8 +277,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     M.toChat(`<span class='danger'>You have been kicked from the server by ${p.fakekey ? "an Administrator" : e(p.key)}.</span>`);
     adminLog(`${usrName(p)} kicked ${keyName(M)}.`);
     messageAdmins(`<span class='adminnotice'>${usrName(p)} kicked ${e(keyName(M))}.</span>`);
-    C.send("kicked", { reason: "kicked by an admin" });
-    C.conn?.leave(4001);
+    kickDiscordAccount(C.discordId, "kicked by an admin");
     return;
   }
   if (has("mute")) {
@@ -377,11 +377,11 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
   }
   if (has("showrelatedacc")) {
     if (!p.checkRights(R_ADMIN)) return;
-    const C = [...world.players].find((x) => x.ckey === href.client);
+    const C = [...world.players].find((x) => x.userkey === href.client);
     if (!C) return;
-    const thingToCheck = await db.relatedAccountsIp(C.ckey, C.ip);
+    const thingToCheck = await db.relatedAccountsIp(C.userkey, C.ip);
     const dat = [`Related accounts by ${String(href.showrelatedacc).toUpperCase()}:`, ...thingToCheck.map((x) => e(x))];
-    p.openWindow({ id: `holder:related_${C.ckey}`, kind: "browse", title: "Related accounts", width: 420, height: 300, data: { html: dat.join("<br>") } });
+    p.openWindow({ id: `holder:related_${C.userkey}`, kind: "browse", title: "Related accounts", width: 420, height: 300, data: { html: dat.join("<br>") } });
     return;
   }
   if (has("getplaytimewindow")) {
@@ -400,13 +400,13 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     await showPlayerPanel(p, M);
     return;
   }
-  if (has("showmessageckey")) {
+  if (has("showmessageuserkey")) {
     if (!p.checkRights(R_ADMIN)) return;
-    await browseMessages(p, { targetCkey: String(href.showmessageckey), agegate: !href.showall });
+    await browseMessages(p, { targetUserkey: String(href.showmessageuserkey), agegate: !href.showall });
     return;
   }
   if (has("priv_msg")) {
-    const C = [...world.players].find((x) => x.ckey === href.priv_msg);
+    const C = [...world.players].find((x) => x.userkey === href.priv_msg);
     if (!C || !p.mob) return;
     const msg = await prompts.text(p.mob, `Private message to ${C.key}`, "Message:", 2048);
     if (msg) adminPM(p, C, msg);
@@ -469,7 +469,7 @@ function adminMoreInfo(p: Player, M: Mob) {
   const genderDescription = gender === "male" || gender === "female" ? gender : `<font color='red'><b>${gender}</b></font>`;
   p.toChat(`<b>Info about ${e(M.name)}:</b> `);
   p.toChat(`Mob type = ${M.type}; Gender = ${genderDescription} Damage = ${healthDescription}`);
-  p.toChat(`Name = <b>${e(M.name)}</b>; Real_name = ${e(M.realName)}; Mind_name = ${M.mind ? e(M.mind.name ?? "") : ""}; Key = <b>${e(M.ckey ?? "")}</b>;`);
+  p.toChat(`Name = <b>${e(M.name)}</b>; Real_name = ${e(M.realName)}; Mind_name = ${M.mind ? e(M.mind.name ?? "") : ""}; Key = <b>${e(M.userkey ?? "")}</b>;`);
   p.toChat(`Location = ${locationDescription};`);
   p.toChat(specialRoleDescription);
   p.toChat(adminFullMontyNoname(M));

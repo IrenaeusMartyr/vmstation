@@ -260,7 +260,7 @@ export function antiMagicSource(m: Living): Atom | null {
 }
 /** is_eligible_servant() */
 export function isEligibleServant(m: Mob | null | undefined): boolean {
-  if (!m || m.destroyed || !m.ckey && !(m instanceof Living && m.isType("/mob/living/simple_animal/drone/cogscarab"))) return false;
+  if (!m || m.destroyed || !m.userkey && !(m instanceof Living && m.isType("/mob/living/simple_animal/drone/cogscarab"))) return false;
   if (m instanceof Human && ["Captain", "Chaplain"].includes(m.job ?? "")) return false;
   if (isCultist(m) || m.isType("/mob/living/simple_animal/hostile/construct") || m.isType("/mob/living/silicon/pai")) return false;
   if (m instanceof Living && m.hasTrait(Trait.Mindshield)) return false;
@@ -337,7 +337,7 @@ export function addServant(m: Mob, silent = false): boolean {
   if (m instanceof Silicon || m.isType("/mob/living/brain") || m.isType("/mob/living/simple_animal/hostile/clockwork")) m.toChat(`<span class='${m instanceof Silicon ? "heavy_brass" : "nezbere"}'>You can communicate with other servants by using the Hierophant Network action button in the upper left.</span>`);
   m.toChat(`<b>This is Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}`);
   if (clockState.ark?.active && m instanceof Human) m.updateIcon();
-  log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} has been converted to the cult of Ratvar!`);
+  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} has been converted to the cult of Ratvar!`);
   world.events.emit("servantGained", m);
   return true;
 }
@@ -360,7 +360,7 @@ export function removeServant(m: Mob, silent = false) {
   }
   if (m instanceof Cyborg) m.toChat("<span class='warning'>Despite your freedom from Ratvar's influence, you are still irreparably damaged and no longer possess certain functions such as AI linking.</span>");
   if (m instanceof Human) m.updateIcon();
-  log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} has renounced the cult of Ratvar!`);
+  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} has renounced the cult of Ratvar!`);
   world.events.emit("servantLost", m);
   return true;
 }
@@ -412,7 +412,7 @@ registerUI("hierophant", (p, _action, params) => {
   if (m instanceof Living && (m.stat !== Stat.Conscious || m.incapacitated())) return;
   const title = String((params.extra as Record<string, unknown> | undefined)?.title ?? "Servant");
   if (m instanceof Human) clockworkSay(m, text2ratvar(`Servants, hear my words: ${text}`), true);
-  log(LogCategory.Say, `${m.ckey}/${m.name} (clockwork): ${text}`);
+  log(LogCategory.Say, `${m.userkey}/${m.name} (clockwork): ${text}`);
   const silicon = title === "Silicon" || title === "Construct";
   titledHierophantMessage(m, text, silicon || title === "Vessel" ? "nezbere" : "heavy_brass", title === "Vessel" ? "alloy" : "brass", title);
 });
@@ -901,7 +901,7 @@ export class Ark extends ClockworkStructure {
     // Servants who wander off are brought back
     for (const m of allServants()) {
       const t = m.getTurf();
-      if (m instanceof Living && m.ckey && (!t || t.z !== this.z)) {
+      if (m instanceof Living && m.userkey && (!t || t.z !== this.z)) {
         const south = world.turfAt(here.x, here.y - 1, here.z);
         if (south) m.forceMove(south);
         m.overlayFullscreen("flash", Fullscreen.Flash);
@@ -1015,7 +1015,7 @@ export class Ark extends ClockworkStructure {
 registerUI("clockark", (p, _action, params) => {
   const ark = clockState.ark;
   if (params.choice !== "yes" || !ark || clockState.servantsActive || !p.isAdmin) return;
-  log(LogCategory.Admin, `Admin ${p.ckey} started the Ark's countdown on a non-clockcult mode!`);
+  log(LogCategory.Admin, `Admin ${p.userkey} started the Ark's countdown on a non-clockcult mode!`);
   p.mob?.toChat("<span class='userdanger'>The gamemode is now being treated as clockwork cult, and the Ark is counting down from 35 minutes. You will need to create servant players yourself.</span>");
   ark.finalCountdown(35);
 });
@@ -1181,7 +1181,7 @@ export class Ratvar extends ClockworkStructure {
       this.prey = narsie;
       if (Math.max(Math.abs(narsie.x - this.x), Math.abs(narsie.y - this.y)) <= 10) return void this.clash();
     }
-    const meals = [...world.mobs].filter((m): m is Living => m instanceof Living && m.stat !== Stat.Dead && m.z === this.z && !isServant(m) && !!m.ckey);
+    const meals = [...world.mobs].filter((m): m is Living => m instanceof Living && m.stat !== Stat.Dead && m.z === this.z && !isServant(m) && !!m.userkey);
     let dir = pick([1, 2, 4, 8]);
     if (!this.prey && meals.length) {
       this.prey = pick(meals);
@@ -1373,9 +1373,9 @@ export function clockReport() {
   parts.push(`<b>Construction Value(CV)</b> was: <b>${clockState.constructionValue}</b>`);
   for (const tier of [SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION]) parts.push(`<b>${tier} scripture</b> was: <b>${scriptureUnlocked(tier) ? "UN" : ""}LOCKED</b>`);
   const em = clockState.eminence;
-  if (em) parts.push(`<span class='header'>The Eminence was:</span> <b>${e(em.ckey ?? em.name)}</b>`);
+  if (em) parts.push(`<span class='header'>The Eminence was:</span> <b>${e(em.userkey ?? em.name)}</b>`);
   const members = all.filter((m) => m !== em);
-  if (members.length) parts.push("<span class='header'>Ratvar's servants were:</span>", members.map((m) => `<b>${e((m as Mob & { realName?: string }).realName ?? m.name)}</b> (${e(m.ckey ?? "?")})${m.stat === Stat.Dead ? " <span class='redtext'>died</span>" : ""}`).join("<br>"));
+  if (members.length) parts.push("<span class='header'>Ratvar's servants were:</span>", members.map((m) => `<b>${e((m as Mob & { realName?: string }).realName ?? m.name)}</b> (${e(m.userkey ?? "?")})${m.stat === Stat.Dead ? " <span class='redtext'>died</span>" : ""}`).join("<br>"));
   return `<div class='panel clockborder'>${parts.join("<br>")}</div>`;
 }
 

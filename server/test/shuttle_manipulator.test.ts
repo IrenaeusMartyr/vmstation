@@ -22,7 +22,7 @@ test("shuttle manipulator", async () => {
   const admin = world.spawn<any>("/mob/living/carbon/human", floor);
   admin.toChat = () => {};
   let html = "";
-  const p: any = { ckey: "admin", mob: admin, checkRights: () => true, openWindow: (w: any) => (html = w.data.html), updateWindow: (_id: string, d: any) => (html = d.html), toChat() {} };
+  const p: any = { userkey: "admin", mob: admin, checkRights: () => true, openWindow: (w: any) => (html = w.data.html), updateWindow: (_id: string, d: any) => (html = d.html), toChat() {} };
   const act = (action: string, params: Record<string, unknown> = {}) => handleUIAction(p, "shuttle_manipulator", action, params);
 
   // The catalogue: an id shared by two templates goes to the later one

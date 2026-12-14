@@ -621,7 +621,7 @@ export class RaiseDeadRune extends Rune {
       }
       const C = pick(candidates);
       mobToRevive.toChat("Your physical form has been taken over by another soul due to your inactivity! Ahelp if you wish to regain your form.");
-      messageAdmins(`${e(C.ckey)} has taken control of (${e(keyName(mobToRevive))}) to replace an AFK player.`);
+      messageAdmins(`${e(C.userkey)} has taken control of (${e(keyName(mobToRevive))}) to replace an AFK player.`);
       mobToRevive.ghostize(false);
       C.setMob(mobToRevive);
     }

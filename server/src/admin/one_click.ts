@@ -150,7 +150,7 @@ registerUI("oneclick", async (p, _action, params) => {
   const key = String(params.antag);
   const a = ACTIONS[key];
   if (!a) return;
-  const who = keyName(p.mob ?? p.ckey);
+  const who = keyName(p.mob ?? p.userkey);
   const report = (text: string | undefined) => {
     if (!text) return;
     messageAdmins(`${e(who)} ${e(text)}`);
@@ -276,7 +276,7 @@ export async function sendErt(s: ErtSettings, candidates?: Player[]): Promise<bo
     }
     const spawnloc = spawnpoints[numagents - 1];
     const chosen = pickNTake(candidates)!;
-    if (!chosen.ckey) continue;
+    if (!chosen.userkey) continue;
     // The body
     const operative = world.spawn<Human>("/mob/living/carbon/human", spawnloc);
     applyPrefsToHuman(operative, chosen);

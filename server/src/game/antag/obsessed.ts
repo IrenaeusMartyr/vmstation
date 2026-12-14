@@ -55,7 +55,7 @@ class ObsessedAssassinateObjective extends AssassinateObjective {
     super.updateExplanationText();
     if (this.target?.current) this.explanationText = `Murder ${this.target.name}, the ${!this.targetRoleType ? this.target.assignedRole : this.target.specialRole}.`;
     else {
-      log(LogCategory.Admin, `WARNING! ${this.owner?.key} obsessed objectives forged without an obsession!`);
+      log(LogCategory.Admin, `WARNING! ${this.owner?.userkey} obsessed objectives forged without an obsession!`);
       this.explanationText = "Free Objective";
     }
   }
@@ -221,7 +221,7 @@ export class ObsessedAntag extends AntagDatum {
       admin.toChat(`${this.roundendCategory} come from a brain trauma, so they need to HAVE A BRAIN.`);
       return;
     }
-    log(LogCategory.Admin, `${admin.ckey} made ${newOwner.key} into ${this.name}.`);
+    log(LogCategory.Admin, `${admin.userkey} made ${newOwner.userkey} into ${this.name}.`);
     gainTrauma(C, OBSESSED_TRAUMA);
   }
 

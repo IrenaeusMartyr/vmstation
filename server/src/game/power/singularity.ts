@@ -1437,7 +1437,7 @@ export class EnergyBall extends Singularity {
   dustMob(a: Atom) {
     if (!(a instanceof Carbon) || a.hasTrait(Trait.Godmode)) return;
     for (const r of world.inRange(this, 2)) if (r instanceof GroundingRod && r.anchored) return;
-    log(LogCategory.Attack, `${a.ckey ?? a.name} was dusted by the tesla at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Attack, `${a.userkey ?? a.name} was dusted by the tesla at ${this.x},${this.y},${this.z}`);
     a.dust();
   }
   override bumpedBy(thing: Atom) {

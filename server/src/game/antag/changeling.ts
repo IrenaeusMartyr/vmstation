@@ -914,7 +914,7 @@ export function hivemindSay(user: Mob, message: string): void {
   }
   const speaker = hive === LingHive.Ling ? lingOf(user)!.changelingID : user.mind?.name ?? user.name;
   const msg = `<span class='changeling'><b>${escapeHtml(speaker)}:</b> ${escapeHtml(message)}</span>`;
-  if (hive === LingHive.Ling) log(LogCategory.Say, `changeling ${speaker} ${user.ckey}: ${message}`);
+  if (hive === LingHive.Ling) log(LogCategory.Say, `changeling ${speaker} ${user.userkey}: ${message}`);
   const outsiderSense = hive === LingHive.Ling ? "We can faintly sense another of our kind trying to communicate through the hivemind..." : "We can faintly sense an outsider trying to communicate through the hivemind...";
   for (const p of world.players) {
     const M = p.mob;

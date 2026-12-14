@@ -24,7 +24,7 @@ test("space ninja", async () => {
   const chat: string[] = [];
   const h = ninja.createSpaceNinja(here);
   h.client = stub();
-  h.ckey = "ninja";
+  h.userkey = "ninja";
   h.doAfter = async () => true;
   h.doMob = async () => true;
   h.toChat = (m: string) => void chat.push(m);
@@ -166,7 +166,7 @@ test("space ninja", async () => {
   const ev = await runGhostRole("ninja", volunteers("ninja_ghost"));
   const N = ev.spawnedMobs[0];
   assert.ok(N, "a ninja spawned");
-  assert.equal(N.ckey, "ninja_ghost");
+  assert.equal(N.userkey, "ninja_ghost");
   assert.ok(N.slots.wear_suit instanceof ninja.NinjaSuit, "equipped by the antag datum");
   assert.equal(mindOf(N).specialRole, "Space Ninja");
   assert.match(N.realName, /^\S+ \S+/);

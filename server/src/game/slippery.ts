@@ -44,7 +44,7 @@ export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, p
   if (!(lube & SLIDE_ICE)) {
     m.toChat(`<span class='notice'>You slipped${source ? ` on the ${e(source.name)}` : ""}!</span>`);
     m.playSound("sound/misc/slip.ogg", 50, true, -3);
-    log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} slipped on the ${source?.name ?? "floor"}${lube & SLIDE ? " (LUBE)" : ""}`);
+    log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} slipped on the ${source?.name ?? "floor"}${lube & SLIDE ? " (LUBE)" : ""}`);
   }
   world.events.emit("slipped", m);
   if (forceDrop) for (const i of [...m.held]) if (i) m.dropItem(i);

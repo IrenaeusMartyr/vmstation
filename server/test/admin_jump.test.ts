@@ -32,7 +32,7 @@ test("admin jump", async () => {
   Object.defineProperty(bp, "connected", { get: () => true });
   bp.mob = bob;
   bob.client = bp;
-  bob.ckey = "ck_bobj";
+  bob.userkey = "ck_bobj";
   world.players.add(bp);
 
   let answers: (string | null)[] = [];

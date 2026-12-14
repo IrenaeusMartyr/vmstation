@@ -26,13 +26,13 @@ test("job exp", async () => {
   g.useExpRestrictionsAdminBypass = false;
 
   const floor: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.isType("/turf/open/floor") && !t.density)!;
-  const ckey = `exp${Date.now() % 100000}`;
-  const p: any = new Player(ckey, ckey, "id_exp", null, null as any);
+  const userkey = `exp${Date.now() % 100000}`;
+  const p: any = new Player(userkey, userkey, "id_exp", null, null as any);
   const chat: string[] = [];
   p.toChat = (m: string) => chat.push(m);
   p.send = () => {};
   Object.defineProperty(p, "connected", { get: () => true });
-  await db.touchPlayer(ckey, "", ckey, "", null, 0);
+  await db.touchPlayer(userkey, "", userkey, "", null, 0);
 
   // The formats
   assert.equal(X.getExpFormat(0), "0h");
@@ -69,7 +69,7 @@ test("job exp", async () => {
 
   // Exemption is saved with the player
   assert.ok(await X.updateFlagDb(p, X.DB_FLAG_EXEMPT, true));
-  assert.equal(await db.playerFlags(ckey), X.DB_FLAG_EXEMPT);
+  assert.equal(await db.playerFlags(userkey), X.DB_FLAG_EXEMPT);
   assert.equal(X.requiredPlaytimeRemaining(captain, p), 0);
   assert.ok(await X.updateFlagDb(p, X.DB_FLAG_EXEMPT, false));
   assert.equal(p.dbFlags & X.DB_FLAG_EXEMPT, 0);
@@ -107,7 +107,7 @@ test("job exp", async () => {
   X.updateExp([p], 10);
   assert.equal(p.exp.Ghost, 10);
   // Saved to the database
-  const saved = await db.playtime(ckey);
+  const saved = await db.playtime(userkey);
   assert.equal(saved.Living, 30);
 
   // The report: time by category, with the locked jobs
@@ -128,11 +128,11 @@ test("job exp", async () => {
   runVerb(admin, "cmd_admin_check_player_exp", {});
   assert.equal(windows.at(-1).title, "Playtime Report");
   assert.ok(windows.at(-1).data.html.includes(">30m</a>"));
-  await handleUIAction(admin, "playtime", "getplaytimewindow", { ckey });
+  await handleUIAction(admin, "playtime", "getplaytimewindow", { userkey });
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(windows.at(-1).title, `Playtime for ${ckey}`);
+  assert.equal(windows.at(-1).title, `Playtime for ${userkey}`);
   assert.ok(windows.at(-1).data.html.includes("Toggle Exempt status"));
-  await handleUIAction(admin, "playtime", "toggleexempt", { ckey });
+  await handleUIAction(admin, "playtime", "toggleexempt", { userkey });
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(p.dbFlags & X.DB_FLAG_EXEMPT);
   assert.ok(adminChat.some((c) => c.includes("has activated job exp exempt status on")));

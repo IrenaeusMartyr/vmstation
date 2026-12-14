@@ -17,7 +17,7 @@ import { Living } from "../../mobs/living";
 import { Reagents, REAGENTS } from "../holder";
 import { ReagentState } from "../reagent";
 import { ReagentContainer } from "../reagent_containers/reagent_container";
-import { ckey, name2reagent } from "./chem_dispenser";
+import { userkey, name2reagent } from "./chem_dispenser";
 import { prompts } from "../../input";
 import { clamp, prob, rand, strippedInput } from "../../util";
 import type { UIHost } from "../../ui";
@@ -172,7 +172,7 @@ export class ChemMaster extends Machinery implements UIHost {
   }
 
   uiData() {
-    const list = (R: Reagents) => R.list.map((N) => ({ name: N.name, id: ckey(N.name), volume: N.volume }));
+    const list = (R: Reagents) => R.list.map((N) => ({ name: N.name, id: userkey(N.name), volume: N.volume }));
     return {
       isBeakerLoaded: this.beaker ? 1 : 0,
       beakerCurrentVolume: this.beaker ? this.beaker.reagents.total : null,

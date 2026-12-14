@@ -219,7 +219,7 @@ export class Revenant extends SimpleAnimal {
   /** say(): heard only by other revenants and the dead */
   override say(message: string) {
     if (!message) return;
-    log(LogCategory.Say, `${this.ckey}/${this.name} (revenant): ${message}`);
+    log(LogCategory.Say, `${this.userkey}/${this.name} (revenant): ${message}`);
     const rendered = `<span class='revennotice'><b>${e(this.name)}</b> says, "${e(message)}"</span>`;
     for (const M of world.mobs) {
       if (M instanceof Revenant) M.toChat(rendered);
@@ -305,7 +305,7 @@ export class Revenant extends SimpleAnimal {
       // The ectoplasm keeps the gained essence capacity, less any perfect souls
       const R = world.spawn<Ectoplasm>("/obj/item/ectoplasm/revenant", this.getTurf());
       R.essence = Math.max(this.essenceRegenCap - 15 * this.perfectsouls, 75);
-      R.oldKey = this.client?.ckey ?? this.ckey ?? null;
+      R.oldUserkey = this.client?.userkey ?? this.userkey ?? null;
       R.revenant = this;
       this.invisibility = INVISIBILITY_ABSTRACT;
       this.revealed = false;
@@ -444,7 +444,7 @@ export class Revenant extends SimpleAnimal {
     };
     // Did they get deleted in that second?
     if (!(await this.doAfter(rand(10, 20), target, { needHands: false }))) return done();
-    if (target.ckey) {
+    if (target.userkey) {
       this.toChat(`<span class='revennotice'>${Their} soul burns with intelligence.</span>`);
       this.essenceDrained += rand(20, 30);
     }
@@ -496,7 +496,7 @@ export class Revenant extends SimpleAnimal {
       target.visibleMessage(`<span class='warning'>${e(target.name)} slumps onto the ground.</span>`, "<span class='revenwarning'>Violets lights, dancing in your vision, getting clo--</span>");
       this.drainedMobs.add(target);
       target.death(false);
-      log(LogCategory.Attack, `${this.ckey}/${this.name} (revenant) harvested ${target.ckey ?? "npc"}/${target.realName}`);
+      log(LogCategory.Attack, `${this.userkey}/${this.name} (revenant) harvested ${target.userkey ?? "npc"}/${target.realName}`);
     } else {
       this.toChat(`<span class='revenwarning'>${e(target.name)} has been drawn out of your grasp. The link has been broken.</span>`);
       if (!target.destroyed) target.visibleMessage(`<span class='warning'>${e(target.name)} slumps onto the ground.</span>`, "<span class='revenwarning'>Violets lights, dancing in your vision, receding--</span>");
@@ -519,7 +519,7 @@ export class Ectoplasm extends Item {
   reforming = true;
   inert = false;
   /** The previous revenant's key, which gets first pick on reform */
-  oldKey: string | null = null;
+  oldUserkey: string | null = null;
   revenant: Revenant | null = null;
   override initialize() {
     super.initialize();
@@ -573,7 +573,7 @@ export class Ectoplasm extends Item {
     this.forceMove(this.getTurf());
     rev.forceMove(this.loc);
     // The old player only comes back if they're dead (a ghost or a dead body)
-    let player = this.oldKey ? [...world.players].find((p) => p.ckey === this.oldKey && p.mob && (p.mob instanceof Observer || p.mob.stat === Stat.Dead)) ?? null : null;
+    let player = this.oldUserkey ? [...world.players].find((p) => p.userkey === this.oldUserkey && p.mob && (p.mob instanceof Observer || p.mob.stat === Stat.Dead)) ?? null : null;
     if (!player) {
       messageAdmins("The new revenant's old client either could not be found or is in a new, living mob - grabbing a random candidate instead...");
       const candidates = await pollGhostCandidates(`Do you want to be ${rev.name} (reforming)?`, SpecialRole.Revenant, SpecialRole.Revenant, 5);
@@ -587,9 +587,9 @@ export class Ectoplasm extends Item {
       }
       player = pick(candidates);
     }
-    const key = player.ckey;
-    messageAdmins(`${e(key)} has been ${this.oldKey === key ? "re" : ""}made into a revenant by reforming ectoplasm.`);
-    log(LogCategory.Game, `${key} was ${this.oldKey === key ? "re" : ""}made as a revenant by reforming ectoplasm.`);
+    const userkey = player.userkey;
+    messageAdmins(`${e(userkey)} has been ${this.oldUserkey === userkey ? "re" : ""}made into a revenant by reforming ectoplasm.`);
+    log(LogCategory.Game, `${userkey} was ${this.oldUserkey === userkey ? "re" : ""}made as a revenant by reforming ectoplasm.`);
     this.visibleMessage(`<span class='revenboldnotice'>${e(this.name)} suddenly rises into the air before fading away.</span>`);
     rev.essence = this.essence;
     rev.essenceRegenCap = this.essence;
@@ -1090,8 +1090,8 @@ class RevenantEvent extends GhostRole {
     if (!spawnLocs.length) return SpawnStatus.MapError;
     const revvie = world.spawn<Revenant>("/mob/living/simple_animal/revenant", pick(spawnLocs));
     selected.setMob(revvie);
-    messageAdmins(`${e(revvie.ckey ?? "?")}/${e(revvie.name)} has been made into a revenant by an event.`);
-    log(LogCategory.Game, `${revvie.ckey}/${revvie.name} was spawned as a revenant by an event.`);
+    messageAdmins(`${e(revvie.userkey ?? "?")}/${e(revvie.name)} has been made into a revenant by an event.`);
+    log(LogCategory.Game, `${revvie.userkey}/${revvie.name} was spawned as a revenant by an event.`);
     this.spawnedMobs.push(revvie);
     return SpawnStatus.Successful;
   }

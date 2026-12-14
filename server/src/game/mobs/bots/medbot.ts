@@ -420,13 +420,13 @@ export class Medbot extends Bot {
           if (this.useBeaker && glass?.reagents.total) {
             const fraction = Math.min(this.injectionAmount / glass.reagents.total, 1);
             const reagentlist = glass.reagents.list.map((R) => `${reagentName(R.type)} (${R.volume}u)`).join(", ");
-            log(LogCategory.Attack, `${this.name} injected ${patient.ckey ?? "npc"}/${patient.name} (beaker source, ${reagentlist}:${this.injectionAmount})`);
+            log(LogCategory.Attack, `${this.name} injected ${patient.userkey ?? "npc"}/${patient.name} (beaker source, ${reagentlist}:${this.injectionAmount})`);
             glass.reagents.reaction(patient, ReagentMethod.Inject, fraction);
             glass.reagents.transferTo(patient.reagents, this.injectionAmount, 1);
           }
         } else {
           patient.reagents.add(reagentId, this.injectionAmount);
-          log(LogCategory.Attack, `${this.name} injected ${patient.ckey ?? "npc"}/${patient.name} (internal synthesizer, ${reagentName(reagentId)}:${this.injectionAmount})`);
+          log(LogCategory.Attack, `${this.name} injected ${patient.userkey ?? "npc"}/${patient.name} (internal synthesizer, ${reagentName(reagentId)}:${this.injectionAmount})`);
         }
         C.visibleMessage(`<span class='danger'>${e(this.name)} injects ${e(patient.name)} with its syringe!</span>`, `<span class='userdanger'>${e(this.name)} injects you with its syringe!</span>`);
       } else failed = true;

@@ -22,8 +22,8 @@ test("brains, MMIs and AI cores", async () => {
   // A real player object without a connection
   const { Player } = await import("../src/net/player");
   const sent: string[] = [];
-  const fakeClient = (ckey: string) => {
-    const p = new Player(ckey, ckey, `id_${ckey}`, null, null) as any;
+  const fakeClient = (userkey: string) => {
+    const p = new Player(userkey, userkey, `id_${userkey}`, null, null) as any;
     p.send = () => {};
     p.inLobby = false;
     p.openWindow = () => {};

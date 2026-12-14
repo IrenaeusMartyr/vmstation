@@ -872,7 +872,7 @@ export class HeadPart extends Bodypart {
       // this shouldn't happen without badminnery
       if (this.brainmob && !this.brainmob.destroyed) {
         const where = this.getTurf();
-        const m = `Brainmob: (${this.brainmob.ckey ?? this.brainmob.name}) was left stranded in ${this.name} at (${where?.x},${where?.y},${where?.z}) without a brain!`;
+        const m = `Brainmob: (${this.brainmob.userkey ?? this.brainmob.name}) was left stranded in ${this.name} at (${where?.x},${where?.y},${where?.z}) without a brain!`;
         messageAdmins(m);
         log(LogCategory.Game, m);
       }

@@ -133,8 +133,8 @@ export class Photocopier extends Machinery implements UIHost {
         let copyAsPaper = true;
         if (this.copy.isType("/obj/item/paper/contract/employment")) {
           // A contract for whoever the original binds; the toner isn't counted
-          const targetCkey = (this.copy as Paper & { targetCkey?: string | null }).targetCkey;
-          const current = [...world.mobs].find((m) => m.ckey === targetCkey && m.mind);
+          const targetUserkey = (this.copy as Paper & { targetUserkey?: string | null }).targetUserkey;
+          const current = [...world.mobs].find((m) => m.userkey === targetUserkey && m.mind);
           if (current instanceof Human) employmentContract(this.loc!, current);
           copyAsPaper = false;
         }

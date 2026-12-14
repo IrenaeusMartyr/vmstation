@@ -39,7 +39,7 @@ build/run.sh              # run the server. type `help` for console commands
 ```
 
 The server runs like a minecraft server: logs scroll by and you type admin commands
-(`who`, `start`, `ban`, `op <ckey> <rank>`, `announce`, `reboot`, `stop`...). When a round ends the
+(`who`, `start`, `ban`, `op <userkey> <rank>`, `announce`, `reboot`, `stop`...). When a round ends the
 server exits with code 77 and `run.sh` boots it straight back up for the next round.
 
 `build/dev.sh` runs everything on http://localhost:3100 using the testing config: client changes hot reload, server changes restart the server
@@ -87,8 +87,13 @@ Settings are Node-style `.env` files at the repository root, loaded in this orde
   in-game Server tab (the console commands, in game). Ranks without AUTOADMIN start deadminned (Readmin to take it).
   The Permissions Panel makes temporary changes, or permanent ones in the `admin` and `admin_ranks` tables, which
   are loaded too when `VMSTATION_ADMIN_LEGACY_SYSTEM=false`.
+* **Web admin panel:** admins can open `/admin` (signed in) to administrate without joining the round: the
+  admin panel docked beside a live view as an admin ghost, tickets, past rounds' logs and every admin tool.
+* **Players:** a player's userkey comes from their Discord username at first sign-in and stays with their Discord
+  account. Bans and kicks follow the Discord account, not the key.
 * **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,
-  then set `VMSTATION_DB_ENABLED=true`. With the database off the game still runs (bans, playtime and
+  then set `VMSTATION_DB_ENABLED=true`. To bring an existing database up to date, import `server/database/schema.sql`
+  again: it only adds and renames columns (revision 1.3 renamed every `ckey` column to `userkey`). With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
 * **Links:** wiki, rules, source code and the bug report url are the `VMSTATION_LINK_*` settings.
 * **Game:** the bomb cap, poll playtime minimum, random events, the away mission list and how long the

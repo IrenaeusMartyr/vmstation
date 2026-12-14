@@ -20,7 +20,7 @@ test("friendly animals", async () => {
   const chat: string[] = [];
   H.toChat = (m: string) => chat.push(m);
   const { defaultPreferences } = await import("../src/net/player");
-  H.client = new Proxy({ mob: H, ckey: "farmer", prefs: defaultPreferences("stub"), toChat: (m: string) => chat.push(m), isAfk: () => false }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
+  H.client = new Proxy({ mob: H, userkey: "farmer", prefs: defaultPreferences("stub"), toChat: (m: string) => chat.push(m), isAfk: () => false }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });
 
   // ---- the cockroach: a human stepping on it squashes it half the time; immune to explosions ----
   const roach = world.spawn<any>("/mob/living/simple_animal/cockroach", at(3, 2));

@@ -36,8 +36,8 @@ enum PermissionsTab {
 const A = (args: Record<string, unknown>, text: string, cls = "") => `<a${cls ? ` class='${cls}'` : ""} ${holderHref(args)}>${text}</a>`;
 const kn = (p: Player) => keyNameOf(p, false);
 const kna = (p: Player) => keyNameOf(p, true);
-/** ckey() */
-const ckey = (key: string | null | undefined) => String(key ?? "").toLowerCase().replace(/[^a-z0-9@]/g, "");
+/** userkey() */
+const userkey = (key: string | null | undefined) => String(key ?? "").toLowerCase().replace(/[^a-z0-9@]/g, "");
 /** html/panels.css */
 const PANELS_CSS = `body {padding:0px;margin:0px;}
 #top {position:fixed;top:5px;left:10%;width:80%;text-align:center;background-color:#fff;border:2px solid #ccc;}
@@ -53,7 +53,7 @@ const HR = (h: number) => `<hr style='background:#000000; border:0; height:${h}p
 
 /** The admin_log rows permission changes write. As written, 'text' + :target is a numeric sum in MySQL, so these logs read 0 */
 function adminLogEntry(p: Player, operation: string, target: string, logText: string) {
-  return db.writeAdminLog({ roundId: SSticker.roundId, adminckey: p.ckey, adminip: p.ip, operation, target, log: logText });
+  return db.writeAdminLog({ roundId: SSticker.roundId, adminuserkey: p.userkey, adminip: p.ip, operation, target, log: logText });
 }
 
 /** edit_admin_permissions(): the admins with their ranks and flags, the log, or the management of the db's admins and ranks */
@@ -84,7 +84,7 @@ export async function editAdminPermissions(p: Player, action: PermissionsTab = P
     }
   }
   if (action === PermissionsTab.Management) {
-    output.push("<h3>Admin ckeys with invalid ranks</h3>");
+    output.push("<h3>Admin userkeys with invalid ranks</h3>");
     const invalid = await db.adminsWithInvalidRanks();
     if (!invalid) return;
     for (const row of invalid) {
@@ -104,7 +104,7 @@ export async function editAdminPermissions(p: Player, action: PermissionsTab = P
   } else if (!action) {
     output.push(`<div id='main'><table id='searchable' cellspacing='0'>
 		<thead><tr class='title'>
-		<th style='width:150px;'>CKEY ${A({ editrights: EditRightsTask.Add }, "[+]", "small")}</th>
+		<th style='width:150px;'>USERKEY ${A({ editrights: EditRightsTask.Add }, "[+]", "small")}</th>
 		<th style='width:125px;'>RANK</th>
 		<th style='width:40%;'>PERMISSIONS</th>
 		<th style='width:20%;'>DENIED</th>
@@ -112,12 +112,12 @@ export async function editAdminPermissions(p: Player, action: PermissionsTab = P
 		</tr></thead><tbody id='searchablerows'>
 		`);
     for (const [target, D] of [...adminDatums, ...deadmins]) {
-      let admCkey = target;
-      if (D.owner) admCkey = D.owner.key;
-      const key = { key: admCkey };
+      let admUserkey = target;
+      if (D.owner) admUserkey = D.owner.key;
+      const key = { key: admUserkey };
       const deadminlink = D.deadmined ? ` ${A({ editrights: EditRightsTask.Activate, ...key }, "[RA]", "small")}` : ` ${A({ editrights: EditRightsTask.Deactivate, ...key }, "[DA]", "small")}`;
       output.push("<tr>");
-      output.push(`<td style='text-align:center;'>${e(admCkey)}<br>${deadminlink}${A({ editrights: EditRightsTask.Remove, ...key }, "[-]", "small")}${A({ editrights: EditRightsTask.Sync, ...key }, "[SYNC TGDB]", "small")}</td>`);
+      output.push(`<td style='text-align:center;'>${e(admUserkey)}<br>${deadminlink}${A({ editrights: EditRightsTask.Remove, ...key }, "[-]", "small")}${A({ editrights: EditRightsTask.Sync, ...key }, "[SYNC TGDB]", "small")}</td>`);
       output.push(`<td>${A({ editrights: EditRightsTask.Rank, ...key }, e(D.rank.name))}</td>`);
       output.push(`<td>${A({ editrights: EditRightsTask.Permissions, ...key }, rights2text(D.rank.includeRights, " "), "small")}</td>`);
       output.push(`<td>${A({ editrights: EditRightsTask.Permissions, ...key }, rights2text(D.rank.excludeRights, " ", "-"), "small")}</td>`);
@@ -130,8 +130,8 @@ export async function editAdminPermissions(p: Player, action: PermissionsTab = P
   p.openWindow({ id: "holder:editrights", kind: "byond", title: "Permissions Panel", width: 1000, height: 650, data: { html: `<!DOCTYPE html><html>${output.join("")}</html>` } });
 }
 
-/** The key or ckey the topic names, then the datum among the admins and deadmins it belongs to */
-const datumForKey = (adminCkey: string, adminKey: string) => adminDatums.get(adminCkey) ?? deadmins.get(adminCkey) ?? adminDatums.get(adminKey) ?? deadmins.get(adminKey) ?? null;
+/** The key or userkey the topic names, then the datum among the admins and deadmins it belongs to */
+const datumForKey = (adminUserkey: string, adminKey: string) => adminDatums.get(adminUserkey) ?? deadmins.get(adminUserkey) ?? adminDatums.get(adminKey) ?? deadmins.get(adminKey) ?? null;
 
 /** edit_rights_topic() */
 async function editRightsTopic(p: Player, hrefList: Record<string, unknown>) {
@@ -141,14 +141,14 @@ async function editRightsTopic(p: Player, hrefList: Record<string, unknown>) {
     return;
   }
   const adminKey = String(hrefList.key ?? "");
-  let adminCkey = ckey(adminKey);
-  let D = datumForKey(adminCkey, adminKey);
+  let adminUserkey = userkey(adminKey);
+  let D = datumForKey(adminUserkey, adminKey);
   let useDb = false;
   const task = String(hrefList.editrights) as EditRightsTask;
   let legacyOnly = false;
   const skip = task === EditRightsTask.Activate || task === EditRightsTask.Deactivate || task === EditRightsTask.Sync;
   if (!settings.admins.legacySystem && settings.admins.protectLegacyAdmins && task === EditRightsTask.Rank) {
-    if (protectedAdmins.has(adminCkey) || protectedAdmins.has(adminKey)) {
+    if (protectedAdmins.has(adminUserkey) || protectedAdmins.has(adminKey)) {
       p.toChat("<span class='admin prefix'>Editing the rank of this admin is blocked by server configuration.</span>");
       return;
     }
@@ -171,7 +171,7 @@ async function editRightsTopic(p: Player, hrefList: Record<string, unknown>) {
     if (!world.players.has(p)) return;
   }
   if (task !== EditRightsTask.Add) {
-    D = datumForKey(adminCkey, adminKey);
+    D = datumForKey(adminUserkey, adminKey);
     if (!D) return;
     const us = holderOf(p);
     if (task !== EditRightsTask.Sync && us && !us.checkIfGreaterRightsThanHolder(D)) {
@@ -180,23 +180,23 @@ async function editRightsTopic(p: Player, hrefList: Record<string, unknown>) {
       return;
     }
     // the key is the datum's own (a settings name, or the online admin's key)
-    adminCkey = D.target;
+    adminUserkey = D.target;
   }
   switch (task) {
     case EditRightsTask.Add: {
-      const added = await addAdmin(p, adminCkey, adminKey, useDb);
+      const added = await addAdmin(p, adminUserkey, adminKey, useDb);
       if (!added) return;
-      await changeAdminRank(p, added.ckey, added.key, useDb, null, legacyOnly);
+      await changeAdminRank(p, added.userkey, added.key, useDb, null, legacyOnly);
       break;
     }
     case EditRightsTask.Remove:
-      await removeAdmin(p, adminCkey, adminKey, useDb, D);
+      await removeAdmin(p, adminUserkey, adminKey, useDb, D);
       break;
     case EditRightsTask.Rank:
-      await changeAdminRank(p, adminCkey, adminKey, useDb, D, legacyOnly);
+      await changeAdminRank(p, adminUserkey, adminKey, useDb, D, legacyOnly);
       break;
     case EditRightsTask.Permissions:
-      await changeAdminFlags(p, adminCkey, adminKey, useDb, D!, legacyOnly);
+      await changeAdminFlags(p, adminUserkey, adminKey, useDb, D!, legacyOnly);
       break;
     case EditRightsTask.Activate:
       forceReadmin(p, adminKey, D);
@@ -205,22 +205,22 @@ async function editRightsTopic(p: Player, hrefList: Record<string, unknown>) {
       forceDeadmin(p, adminKey, D);
       break;
     case EditRightsTask.Sync:
-      await syncLastadminrank(p, adminCkey, adminKey, D);
+      await syncLastadminrank(p, adminUserkey, adminKey, D);
       break;
   }
   await editAdminPermissions(p);
 }
 
-/** add_admin(): the new admin's ckey, asked for when not given, refused if already an admin; permanently a NEW ADMIN row */
-async function addAdmin(p: Player, adminCkey: string, adminKey: string, useDb: boolean): Promise<{ ckey: string; key: string } | null> {
+/** add_admin(): the new admin's userkey, asked for when not given, refused if already an admin; permanently a NEW ADMIN row */
+async function addAdmin(p: Player, adminUserkey: string, adminKey: string, useDb: boolean): Promise<{ userkey: string; key: string } | null> {
   let out: string;
-  if (adminCkey) out = adminCkey;
+  if (adminUserkey) out = adminUserkey;
   else {
     adminKey = (await prompts.text(p, "Admin key", "New admin's key", 64)) ?? "";
-    out = ckey(adminKey);
+    out = userkey(adminKey);
   }
   if (!out) return null;
-  if (!adminCkey && (adminDatums.has(out) || deadmins.has(out))) {
+  if (!adminUserkey && (adminDatums.has(out) || deadmins.has(out))) {
     p.toChat(`<span class='danger'>${e(adminKey)} is already an admin.</span>`);
     return null;
   }
@@ -235,14 +235,14 @@ async function addAdmin(p: Player, adminCkey: string, adminKey: string, useDb: b
     if (!(await db.addAdminToDb(out))) return null;
     if (!(await adminLogEntry(p, "add admin", out, "0"))) return null;
   }
-  return { ckey: out, key: adminKey };
+  return { userkey: out, key: adminKey };
 }
 
 /** remove_admin() */
-async function removeAdmin(p: Player, adminCkey: string, adminKey: string, useDb: boolean, D: AdminDatum | null) {
-  if ((await prompts.alert(p, `Are you sure you want to remove ${adminCkey}?`, "Confirm Removal", ["Do it", "Cancel"])) !== "Do it") return;
-  adminDatums.delete(adminCkey);
-  deadmins.delete(adminCkey);
+async function removeAdmin(p: Player, adminUserkey: string, adminKey: string, useDb: boolean, D: AdminDatum | null) {
+  if ((await prompts.alert(p, `Are you sure you want to remove ${adminUserkey}?`, "Confirm Removal", ["Do it", "Cancel"])) !== "Do it") return;
+  adminDatums.delete(adminUserkey);
+  deadmins.delete(adminUserkey);
   const formerOwner = D?.owner ?? null;
   D?.disassociate();
   if (formerOwner) formerOwner.holdRank = null;
@@ -250,9 +250,9 @@ async function removeAdmin(p: Player, adminCkey: string, adminKey: string, useDb
   const m1 = `${kna(p)} removed ${e(adminKey)} from the admins list ${how}`;
   const m2 = `${kn(p)} removed ${adminKey} from the admins list ${how}`;
   if (useDb) {
-    if (!(await db.removeAdminFromDb(adminCkey))) return;
-    if (!(await adminLogEntry(p, "remove admin", adminCkey, "0"))) return;
-    await syncLastadminrank(p, adminCkey, adminKey, null);
+    if (!(await db.removeAdminFromDb(adminUserkey))) return;
+    if (!(await adminLogEntry(p, "remove admin", adminUserkey, "0"))) return;
+    await syncLastadminrank(p, adminUserkey, adminKey, null);
   }
   messageAdminsHtml(m1);
   log(LogCategory.Admin, m2);
@@ -275,7 +275,7 @@ function forceDeadmin(p: Player, adminKey: string, D: AdminDatum | null) {
 }
 
 /** change_admin_rank(): a rank the editor can give, or a new one copying the old rank's rights */
-async function changeAdminRank(p: Player, adminCkey: string, adminKey: string, useDb: boolean, D: AdminDatum | null, legacyOnly: boolean) {
+async function changeAdminRank(p: Player, adminUserkey: string, adminKey: string, useDb: boolean, D: AdminDatum | null, legacyOnly: boolean) {
   const rankNames = new Map<string, AdminRankDatum | null>();
   if (!useDb || !legacyOnly) rankNames.set("*New Rank*", null);
   const canEdit = holderOf(p)?.rank.canEditRights ?? 0;
@@ -295,9 +295,9 @@ async function changeAdminRank(p: Player, adminCkey: string, adminKey: string, u
   const m2 = `${kn(p)} edited the admin rank of ${adminKey} to ${newRank} ${how}`;
   if (useDb) {
     // if a player was tempminned before having a permanent change made to their rank they won't yet be in the db
-    const inDb = await db.adminRankInDb(adminCkey);
+    const inDb = await db.adminRankInDb(adminUserkey);
     if (inDb === null) return;
-    if (inDb === undefined) await addAdmin(p, adminCkey, adminKey, true);
+    if (inDb === undefined) await addAdmin(p, adminUserkey, adminKey, true);
     // similarly if a temp rank is created it won't be in the db if someone is permanently changed to it
     const rankInDb = await db.adminRankRow(newRank);
     if (rankInDb === null) return;
@@ -305,8 +305,8 @@ async function changeAdminRank(p: Player, adminCkey: string, adminKey: string, u
       if (!(await db.addAdminRankToDb(newRank))) return;
       if (!(await adminLogEntry(p, "add rank", newRank, "0"))) return;
     }
-    if (!(await db.setAdminRankInDb(adminCkey, newRank))) return;
-    if (!(await adminLogEntry(p, "change admin rank", adminCkey, "0"))) return;
+    if (!(await db.setAdminRankInDb(adminUserkey, newRank))) return;
+    if (!(await adminLogEntry(p, "change admin rank", adminUserkey, "0"))) return;
   }
   if (D) {
     // they were previously an admin: disassociated, given the rank, and associated again if online
@@ -315,13 +315,13 @@ async function changeAdminRank(p: Player, adminCkey: string, adminKey: string, u
     D.rank = R;
     if (C && !D.deadmined) D.associate(C);
     else if (C) C.holdRank = R.name;
-  } else new AdminDatum(R, adminCkey, true);
+  } else new AdminDatum(R, adminUserkey, true);
   messageAdminsHtml(m1);
   log(LogCategory.Admin, m2);
 }
 
 /** change_admin_flags(): the included, excluded and editable flags; permanently for every admin of the rank, or temporarily as a rank of their own */
-async function changeAdminFlags(p: Player, adminCkey: string, adminKey: string, useDb: boolean, D: AdminDatum, legacyOnly: boolean) {
+async function changeAdminFlags(p: Player, adminUserkey: string, adminKey: string, useDb: boolean, D: AdminDatum, legacyOnly: boolean) {
   const canEdit = holderOf(p)?.rank.canEditRights ?? 0;
   const affects = useDb ? "This will affect ALL admins with this rank." : `This will affect only the current admin ${e(adminKey)}`;
   let newFlags = await prompts.bitfield(p, `Include permission flags<br>${affects}`, ADMIN_FLAGS, D.rank.includeRights, 350, 590, undefined, canEdit);
@@ -357,9 +357,9 @@ async function changeAdminFlags(p: Player, adminCkey: string, adminKey: string, 
   } else {
     const C = D.owner;
     D.disassociate();
-    if (!D.rank.name.includes(`(${adminCkey})`)) {
+    if (!D.rank.name.includes(`(${adminUserkey})`)) {
       // not a modified subrank: a copy of the rank for this admin alone, so the others keep theirs
-      D.rank = new AdminRankDatum(`${D.rank.name}(${adminCkey})`, newFlags, newExcludeFlags, newCanEditFlags);
+      D.rank = new AdminRankDatum(`${D.rank.name}(${adminUserkey})`, newFlags, newExcludeFlags, newCanEditFlags);
       customRanks.set(D.rank.name, D.rank);
     } else {
       D.rank.rights = newFlags &= ~newExcludeFlags;
@@ -408,9 +408,9 @@ async function removeRank(p: Player, adminRank: string) {
 }
 
 /** sync_lastadminrank(): the player table's lastadminrank set to their rank, or Player */
-async function syncLastadminrank(p: Player, adminCkey: string, adminKey: string, D: AdminDatum | null) {
+async function syncLastadminrank(p: Player, adminUserkey: string, adminKey: string, D: AdminDatum | null) {
   const sqlrank = D ? D.rank.name : "Player";
-  if (!(await db.syncLastAdminRank(adminCkey, sqlrank))) return;
+  if (!(await db.syncLastAdminRank(adminUserkey, sqlrank))) return;
   p.toChat(`<span class='admin'>Sync of ${e(adminKey)} successful.</span>`);
 }
 
@@ -427,8 +427,8 @@ holderTopicHandlers.push(async (p, href) => {
     return true;
   }
   if (href.editrightsbrowsermanage) {
-    if (href.editrightschange) await changeAdminRank(p, ckey(String(href.editrightschange)), String(href.editrightschange), true, null, false);
-    else if (href.editrightsremove) await removeAdmin(p, ckey(String(href.editrightsremove)), String(href.editrightsremove), true, null);
+    if (href.editrightschange) await changeAdminRank(p, userkey(String(href.editrightschange)), String(href.editrightschange), true, null, false);
+    else if (href.editrightsremove) await removeAdmin(p, userkey(String(href.editrightsremove)), String(href.editrightsremove), true, null);
     else if (href.editrightsremoverank) await removeRank(p, String(href.editrightsremoverank));
     await editAdminPermissions(p, PermissionsTab.Management);
     return true;

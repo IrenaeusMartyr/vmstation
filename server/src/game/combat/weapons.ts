@@ -536,8 +536,8 @@ export class Projectile extends Obj {
       reagentNote = " REAGENTS:";
       for (const R of reagents.list) reagentNote += `${R.name} (${R.volume})`;
     }
-    if (this.firer instanceof Mob) log(LogCategory.Attack, `${this.firer.ckey ?? "npc"}/${this.firer.name} shot ${L.ckey ?? "npc"}/${L.name} with ${this.name}${reagentNote}`);
-    else log(LogCategory.Attack, `${L.ckey ?? "npc"}/${L.name} has been shot by ${(this.firer as Atom | null)?.name ?? "nothing"} with ${this.name}`);
+    if (this.firer instanceof Mob) log(LogCategory.Attack, `${this.firer.userkey ?? "npc"}/${this.firer.name} shot ${L.userkey ?? "npc"}/${L.name} with ${this.name}${reagentNote}`);
+    else log(LogCategory.Attack, `${L.userkey ?? "npc"}/${L.name} has been shot by ${(this.firer as Atom | null)?.name ?? "nothing"} with ${this.name}`);
     return BulletAct.Hit;
   }
 
@@ -2737,9 +2737,9 @@ export class StunBaton extends Item {
     L.stuttering = Math.max(L.stuttering, this.stunforce);
     world.events.emit("minorShock", L);
     if (user) {
-      L.lastAttacker = user.ckey;
+      L.lastAttacker = user.userkey;
       L.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} has stunned ${escapeHtml(L.name)} with ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} has stunned you with ${escapeHtml(this.name)}!</span>`, undefined, L);
-      log(LogCategory.Attack, `${user.ckey}/${user.name} stunned ${L.ckey ?? "npc"}/${L.name} with ${this.name}`);
+      log(LogCategory.Attack, `${user.userkey}/${user.name} stunned ${L.userkey ?? "npc"}/${L.name} with ${this.name}`);
     }
     this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
     return true;
@@ -2838,7 +2838,7 @@ export class Handcuffs extends Item {
     target.stopPulling();
     user.toChat(`<span class='notice'>You handcuff ${escapeHtml(target.name)}.</span>`);
     SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
-    log(LogCategory.Attack, `${user.ckey}/${user.name} handcuffed ${target.ckey ?? "npc"}/${target.name}`);
+    log(LogCategory.Attack, `${user.userkey}/${user.name} handcuffed ${target.userkey ?? "npc"}/${target.name}`);
   }
 }
 
@@ -2951,8 +2951,8 @@ export class Grenade extends Item {
   }
   /** log_grenade() */
   logGrenade(user: Mob | null, T: Turf | null) {
-    logBomber(`${user?.ckey ?? "*null*"} has primed a ${this.name} for detonation at ${T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere"}`);
-    log(LogCategory.Attack, `${user?.ckey ?? "*null*"} has primed a ${this.name} for detonation`);
+    logBomber(`${user?.userkey ?? "*null*"} has primed a ${this.name} for detonation at ${T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere"}`);
+    log(LogCategory.Attack, `${user?.userkey ?? "*null*"} has primed a ${this.name} for detonation`);
   }
   /** preprime(): arm it and start the timer (or the given delay) */
   preprime(user: Mob | null, delayoverride?: number | null, msg = true, volume = 60) {

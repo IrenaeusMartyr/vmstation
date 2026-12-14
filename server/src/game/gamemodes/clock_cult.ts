@@ -71,7 +71,7 @@ export class ClockworkCultMode extends GameMode {
 
   override postSetup(): boolean {
     this.spreadOverSpawns((servant, spawn) => {
-      log(LogCategory.Game, `${servant.key} was made an initial servant of Ratvar`);
+      log(LogCategory.Game, `${servant.userkey} was made an initial servant of Ratvar`);
       const L = servant.current;
       if (!L) return;
       L.forceMove(spawn);

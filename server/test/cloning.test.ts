@@ -33,7 +33,7 @@ test("cloning", async () => {
   doc.name = doc.realName = "Doc";
   const patient = world.spawn<any>("/mob/living/carbon/human", here);
   patient.realName = patient.name = "Patient Zero";
-  patient.ckey = "patientkey";
+  patient.userkey = "patientkey";
   const mind = mindInitialize(patient);
   patient.death();
   // The player ghosted out of the body

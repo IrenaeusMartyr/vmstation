@@ -14,7 +14,7 @@
    "pressureResistance": 10,
    "resize": 1,
    "lastattacker": null,
-   "lastattackerckey": null,
+   "lastattackeruserkey": null,
    "maxHealth": 100,
    "health": 100,
    "bruteloss": 0,

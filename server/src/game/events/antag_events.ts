@@ -91,8 +91,8 @@ class OperativeEvent extends GhostRole {
     mind.specialRole = OperativeRole.Lone;
     mind.active = true;
     mind.addAntagDatum(new LoneOperative());
-    messageAdmins(`${selected.ckey} has been made into lone operative by an event.`);
-    log(LogCategory.Game, `${selected.ckey} was spawned as a lone operative by an event.`);
+    messageAdmins(`${selected.userkey} has been made into lone operative by an event.`);
+    log(LogCategory.Game, `${selected.userkey} was spawned as a lone operative by an event.`);
     this.spawnedMobs.push(operative);
     return SpawnStatus.Successful;
   }
@@ -157,7 +157,7 @@ class DepRevolt extends RoundEvent {
       if (!M.assignedRole || M.antagDatums.length || !tide.jobs.includes(M.assignedRole)) continue;
       citizens.push(H);
       M.addAntagDatum(new Separatist(), nation);
-      log(LogCategory.Attack, `${H.ckey} was made into a separatist, long live ${nationName}!`);
+      log(LogCategory.Attack, `${H.userkey} was made into a separatist, long live ${nationName}!`);
     }
     if (citizens.length) messageAdmins(`The nation of ${nationName} has been formed. Affected jobs are ${tide.jobs.map((j) => `${j},`).join("")}`);
   }

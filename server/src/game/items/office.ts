@@ -343,7 +343,7 @@ export class Toilet extends Structure {
       if (!this.open) return user.toChat("<span class='warning'>You need to lift the lid first!</span>"), true;
       user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} gives ${escapeHtml(victim.name)} a swirlie!</span>`, undefined, undefined, user);
       victim.adjustOxyLoss(5);
-      log(LogCategory.Attack, `${user.ckey} gave ${victim.ckey ?? victim.name} a swirlie`);
+      log(LogCategory.Attack, `${user.userkey} gave ${victim.userkey ?? victim.name} a swirlie`);
       return true;
     }
     if (this.cistern) {
@@ -477,7 +477,7 @@ export class KitchenSpike extends Structure {
     L.updateHud();
     L.turn = (L.turn + 180) % 360;
     L.pixelY = L.getStandardPixelYOffset(180);
-    log(LogCategory.Attack, `${user.ckey ?? "npc"}/${user.name} meatspiked ${L.ckey ?? "npc"}/${L.name}`);
+    log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} meatspiked ${L.userkey ?? "npc"}/${L.name}`);
   }
   // user_buckle_mob(): nobody gets put on the rack other than by spiking
   /** user_unbuckle_mob(): thirty seconds for someone else, opening fresh wounds; two minutes to struggle free yourself */
@@ -759,7 +759,7 @@ export class ElectricChair extends Chair {
       m.electrocuteAct(85, this, 1);
       m.toChat("<span class='userdanger'>You feel a deep shock course through your body!</span>");
       this.addTimer(() => m.electrocuteAct(85, this, 1), 1);
-      log(LogCategory.Attack, `${m.ckey ?? "npc"}/${m.name} was electrocuted by an electric chair`);
+      log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} was electrocuted by an electric chair`);
     }
     this.visibleMessage("<span class='danger'>The electric chair went off!</span>", "<span class='italics'>You hear a deep sharp shock!</span>");
   }

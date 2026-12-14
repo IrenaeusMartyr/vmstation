@@ -8,7 +8,7 @@ test("poll management and player polls", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
-  const { playersByCkey } = await import("../src/net/room");
+  const { playersByUserkey } = await import("../src/net/room");
   const { holderTopic } = await import("../src/admin/topic");
   const { handleUIAction } = await import("../src/game/ui");
   const { runVerb } = await import("../src/game/verbs");
@@ -16,8 +16,8 @@ test("poll management and player polls", async () => {
   const { db, PollType } = await import("../src/database/db");
   await bootGame();
 
-  const mk = (ckey: string, rank: string | null) => {
-    const p: any = new Player(ckey, ckey, `id_${ckey}`, null, rank as any);
+  const mk = (userkey: string, rank: string | null) => {
+    const p: any = new Player(userkey, userkey, `id_${userkey}`, null, rank as any);
     p.chat = [] as string[];
     p.windows = [] as any[];
     p.toChat = (m: string) => p.chat.push(m);
@@ -27,7 +27,7 @@ test("poll management and player polls", async () => {
     p.sendSound = () => {};
     p.queueHud = () => {};
     world.players.add(p);
-    playersByCkey.set(ckey, p);
+    playersByUserkey.set(userkey, p);
     return p;
   };
   const admin = mk("ckpolladmin", "superadmin");
@@ -115,7 +115,7 @@ test("poll management and player polls", async () => {
   await handleUIAction(bob, "polls:playerpoll", "topic", { src: "polls", votepollref: text.ref, replytext: "more <b>cats</b>" });
   await handleUIAction(bob, "polls:playerpoll", "topic", { src: "polls", votepollref: text.ref, replytext: "more dogs" });
   assert.equal(text.pollVotes, 1, "a revote isn't counted again");
-  assert.equal(await db.pollReplyOf(text.pollId, bob.ckey), "more dogs");
+  assert.equal(await db.pollReplyOf(text.pollId, bob.userkey), "more dogs");
   await handleUIAction(bob, "polls:playerpolllist", "topic", { viewpoll: text.ref });
   assert.match(lastWin(bob).data.html, /Feedback gathering runs/);
   assert.match(lastWin(bob).data.html, /<textarea name='replytext' cols='50' rows='14'>more dogs<\/textarea>/);
@@ -126,7 +126,7 @@ test("poll management and player polls", async () => {
   const [a, b, c] = multi.options;
   await handleUIAction(bob, "polls:playerpoll", "topic", { src: "polls", votepollref: multi.ref, [a.ref]: String(a.optionId), [b.ref]: String(b.optionId), [c.ref]: String(c.optionId) });
   assert.ok(bob.chat.some((m: string) => m.includes("only the first 2 selected options have been saved")));
-  const multiVotes = await db.pollVotesOf(multi.pollId, bob.ckey);
+  const multiVotes = await db.pollVotesOf(multi.pollId, bob.userkey);
   assert.deepEqual(multiVotes!.map((v) => v.optionid).sort(), [a.optionId, b.optionId].sort());
   await handleUIAction(bob, "polls:playerpolllist", "topic", { viewpoll: multi.ref });
   assert.match(lastWin(bob).data.html, /You can select up to 2 options/);
@@ -142,7 +142,7 @@ test("poll management and player polls", async () => {
   assert.match(lastWin(bob).data.html, /<option value='3'>3 \(ok\)<\/option>/);
   await handleUIAction(bob, "polls:playerpoll", "topic", { src: "polls", votepollref: rating.ref, [food.ref]: "4" });
   await handleUIAction(bob, "polls:playerpoll", "topic", { src: "polls", votepollref: rating.ref, [food.ref]: "2" });
-  const ratingVotes = await db.pollVotesOf(rating.pollId, bob.ckey);
+  const ratingVotes = await db.pollVotesOf(rating.pollId, bob.userkey);
   assert.equal(ratingVotes!.length, 1, "updated in place");
   assert.equal(Number(ratingVotes![0].rating), 2);
   // an option the rating poll rejects
@@ -171,7 +171,7 @@ test("poll management and player polls", async () => {
   assert.equal(option.question, `Option ${uniq} edited`);
   assert.equal(option.pollVotes, 0);
   assert.ok(admin.chat.some((m: string) => m.includes("has edited a server poll")));
-  assert.deepEqual(await db.pollVotesOf(option.pollId, bob.ckey), []);
+  assert.deepEqual(await db.pollVotesOf(option.pollId, bob.userkey), []);
 
   // reloading reads them back from the db with their options and counts
   await holderTopic(admin, { reloadpolls: 1 });

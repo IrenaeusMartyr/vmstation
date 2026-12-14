@@ -1042,7 +1042,7 @@ export class Apc extends PowerMachine implements UIHost {
   toggleBreaker(user: Mob) {
     if (!this.isOperational() || this.failureTimer) return;
     this.operating = !this.operating;
-    log(LogCategory.Game, `${user.ckey ?? user.name} turned ${this.operating ? "on" : "off"} the ${this.name} at ${this.x},${this.y},${this.z}`);
+    log(LogCategory.Game, `${user.userkey ?? user.name} turned ${this.operating ? "on" : "off"} the ${this.name} at ${this.x},${this.y},${this.z}`);
     this.update();
     this.updateIcon();
   }

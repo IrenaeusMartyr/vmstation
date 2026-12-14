@@ -246,8 +246,8 @@ export function onlyOne(p: Player | null) {
     if (!(h instanceof Human) || h.stat === Stat.Dead) continue;
     makeScottish(h);
   }
-  messageAdmins(`${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE!`);
-  log(LogCategory.Admin, `${p?.ckey ?? "?"} used THERE CAN BE ONLY ONE.`);
+  messageAdmins(`${p?.userkey ?? "?"} used THERE CAN BE ONLY ONE!`);
+  log(LogCategory.Admin, `${p?.userkey ?? "?"} used THERE CAN BE ONLY ONE.`);
   globalProc.addTimer(() => void import("../shuttle/emergency").then(({ SSshuttle }) => SSshuttle.request(null, "", false)), 50);
 }
 // AttemptLateSpawn(): latejoiners are Scottish too, once it has begun
@@ -260,8 +260,8 @@ world.events.on("latejoin", (h: Human) => {
 /** only_one_delayed(): bagpipes first */
 export function onlyOneDelayed(p: Player | null) {
   for (const pl of world.players) if (pl.mob && !pl.mob.isType("/mob/dead")) pl.toChat("<span class='userdanger'>Bagpipes begin to blare. You feel Scottish pride coming over you.</span>");
-  messageAdmins(`${p?.ckey ?? "?"} used (delayed) THERE CAN BE ONLY ONE!`);
-  log(LogCategory.Admin, `${p?.ckey ?? "?"} used delayed THERE CAN BE ONLY ONE.`);
+  messageAdmins(`${p?.userkey ?? "?"} used (delayed) THERE CAN BE ONLY ONE!`);
+  log(LogCategory.Admin, `${p?.userkey ?? "?"} used delayed THERE CAN BE ONLY ONE.`);
   globalProc.addTimer(() => onlyOne(p), 420);
 }
 registerAntag(Highlander);

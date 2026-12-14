@@ -25,7 +25,7 @@ test("admin messages", async () => {
   p.toChat = (m: string) => chat.push(m);
   p.openWindow = (w: any) => windows.push(w);
   const h: any = world.spawn("/mob/living/carbon/human", floor);
-  h.ckey = "ck_admin";
+  h.userkey = "ck_admin";
   h.realName = h.name = "Ada Admin";
   h.client = p;
   p.mob = h;
@@ -52,7 +52,7 @@ test("admin messages", async () => {
   assert.equal(M.parseExpiry(`${nextYear}-3-4 05:06:07`), `${nextYear}-03-04 05:06:07`);
   assert.equal(M.parseExpiry(`${nextYear}-03-04`), `${nextYear}-03-04 00:00:00`);
 
-  // Add note with no target: who, unknown ckey confirmation, text, secrecy, expiry, severity
+  // Add note with no target: who, unknown userkey confirmation, text, secrecy, expiry, severity
   answers = [target, "Yes", "Griefed the bar", "No", "No", "High"];
   await ui("addnoteempty");
   assert.ok(asked.includes("Who would you like to create a note for?"));
@@ -62,7 +62,7 @@ test("admin messages", async () => {
   assert.equal(rows[0].type, MessageType.Note);
   assert.equal(rows[0].severity, NoteSeverity.High);
   assert.equal(!!rows[0].secret, false);
-  assert.equal(rows[0].adminckey, "ck_admin");
+  assert.equal(rows[0].adminuserkey, "ck_admin");
   assert.equal(windows.at(-1).title, "Manage player notes");
   assert.ok(html().includes("Griefed the bar"));
   assert.ok(html().includes("High Severity"));
@@ -99,7 +99,7 @@ test("admin messages", async () => {
   assert.equal((await db.message(noteId))!.expireTimestamp, null);
 
   // A secret note is hidden from the player's own view, and that view has no links
-  await ui("showmessageckeylinkless", { ckey: target });
+  await ui("showmessageuserkeylinkless", { userkey: target });
   assert.ok(!html().includes("Griefed the bar"));
   assert.ok(!html().includes("Add note"));
 
@@ -117,7 +117,7 @@ test("admin messages", async () => {
   assert.ok(chat.some((c) => c.includes("has been on the watchlist since") && c.includes("Watch them")));
   rows = await db.messagesFor(target);
   assert.ok(rows.some((r) => r.type === MessageType.MessageSent), "marked sent");
-  await ui("showmessageckey", { ckey: target });
+  await ui("showmessageuserkey", { userkey: target });
   assert.ok(html().includes("Message has been sent"));
   assert.ok(html().includes("<h2>Watchlist</h2>"));
 
@@ -135,15 +135,15 @@ test("admin messages", async () => {
 
   // The index by first letter lists the target
   await ui("showmessages", { index: target[0] });
-  assert.ok(html().includes(`'showmessageckey'`) && html().includes(target));
+  assert.ok(html().includes(`'showmessageuserkey'`) && html().includes(target));
 
   // The age gate: a stale note fades out behind a "Show 1 hidden messages" link
   const old = new Date(Date.now() - (settings.game.noteStaleDays + 10) * 86_400_000);
-  await db.createMessage({ type: MessageType.Note, targetckey: target, adminckey: "ck_admin", text: "Ancient history", timestamp: sqlTime(old), server: null, roundId: 0, secret: false, expireTimestamp: null, severity: null });
-  await ui("showmessageckey", { ckey: target });
+  await db.createMessage({ type: MessageType.Note, targetuserkey: target, adminuserkey: "ck_admin", text: "Ancient history", timestamp: sqlTime(old), server: null, roundId: 0, secret: false, expireTimestamp: null, severity: null });
+  await ui("showmessageuserkey", { userkey: target });
   assert.ok(html().includes("Show 1 hidden messages"));
   assert.ok(html().includes("opacity: 0.1"));
-  await ui("showmessageckey", { ckey: target, showall: 1 });
+  await ui("showmessageuserkey", { userkey: target, showall: 1 });
   assert.ok(html().includes("Hide Old"));
 
   // Deleting asks first

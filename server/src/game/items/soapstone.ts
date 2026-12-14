@@ -48,7 +48,7 @@ export class ChiselMessage extends Structure implements UIHost {
   override type = "/obj/structure/chisel_message";
   override density = false;
   hiddenMessage = "";
-  creatorKey = "";
+  creatorUserkey = "";
   creatorName = "";
   realdate = 0;
   persists = true;
@@ -68,7 +68,7 @@ export class ChiselMessage extends Structure implements UIHost {
   register(user: Mob, message: string) {
     this.hiddenMessage = message;
     this.creatorName = (user as Mob & { realName?: string }).realName ?? user.name;
-    this.creatorKey = user.ckey ?? "";
+    this.creatorUserkey = user.userkey ?? "";
     this.realdate = Date.now();
     this.updateIcon();
   }
@@ -81,12 +81,12 @@ export class ChiselMessage extends Structure implements UIHost {
   }
   pack(): Packed {
     const t = this.originalTurf ?? this.getTurf()!;
-    return { hidden_message: this.hiddenMessage, creator_name: this.creatorName, creator_key: this.creatorKey, realdate: this.realdate, map: mapName(), x: t.x, y: t.y, z: t.z, like_keys: [...this.likeKeys], dislike_keys: [...this.dislikeKeys] };
+    return { hidden_message: this.hiddenMessage, creator_name: this.creatorName, creator_key: this.creatorUserkey, realdate: this.realdate, map: mapName(), x: t.x, y: t.y, z: t.z, like_keys: [...this.likeKeys], dislike_keys: [...this.dislikeKeys] };
   }
   unpack(d: Packed) {
     this.hiddenMessage = String(d.hidden_message ?? "");
     this.creatorName = String(d.creator_name ?? "");
-    this.creatorKey = String(d.creator_key ?? "");
+    this.creatorUserkey = String(d.creator_key ?? "");
     this.realdate = Number(d.realdate ?? 0);
     this.likeKeys = Array.isArray(d.like_keys) ? d.like_keys : [];
     this.dislikeKeys = Array.isArray(d.dislike_keys) ? d.dislike_keys : [];
@@ -103,20 +103,20 @@ export class ChiselMessage extends Structure implements UIHost {
     return this.name;
   }
   uiData(user: Mob) {
-    const ck = user.ckey ?? "";
+    const ck = user.userkey ?? "";
     const link = (label: string, act: string, on: boolean) => (on ? `<span class='linkOn'>${label}</span>` : `<a href='#' data-act='${act}'>${label}</a>`);
     let html = `<div class='statusDisplay'><i>${e(this.hiddenMessage)}</i><br><br>Engraved on ${new Date(this.realdate || Date.now()).toISOString().slice(0, 19).replace("T", " ")}</div>`;
     html += `<div>${this.likeKeys.length} likes, ${this.dislikeKeys.length} dislikes</div>`;
-    if (ck !== this.creatorKey) html += link("Like", "like", this.likeKeys.includes(ck)) + " " + link("Neutral", "neutral", !this.likeKeys.includes(ck) && !this.dislikeKeys.includes(ck)) + " " + link("Dislike", "dislike", this.dislikeKeys.includes(ck));
-    if (user.client?.checkRights(R_ADMIN)) html += `<div class='statusDisplay'>Creator: ${e(this.creatorName)} (${e(this.creatorKey)}) <a href='#' data-act='delete'>Delete</a></div>`;
+    if (ck !== this.creatorUserkey) html += link("Like", "like", this.likeKeys.includes(ck)) + " " + link("Neutral", "neutral", !this.likeKeys.includes(ck) && !this.dislikeKeys.includes(ck)) + " " + link("Dislike", "dislike", this.dislikeKeys.includes(ck));
+    if (user.client?.checkRights(R_ADMIN)) html += `<div class='statusDisplay'>Creator: ${e(this.creatorName)} (${e(this.creatorUserkey)}) <a href='#' data-act='delete'>Delete</a></div>`;
     return { html };
   }
   uiCanUse() {
     return true;
   }
   async uiAct(user: Mob, action: string) {
-    const ck = user.ckey ?? "";
-    const creator = ck === this.creatorKey;
+    const ck = user.userkey ?? "";
+    const creator = ck === this.creatorUserkey;
     if (action === "like" || action === "dislike" || action === "neutral") {
       if (creator) return false;
       this.likeKeys = this.likeKeys.filter((k) => k !== ck);
@@ -129,7 +129,7 @@ export class ChiselMessage extends Structure implements UIHost {
     if (action === "delete" && user.client?.checkRights(R_ADMIN)) {
       if ((await prompts.alert(user, "Confirm deletion of engraved message?", "Confirm Deletion", ["Yes", "No"])) !== "Yes") return false;
       this.persists = false;
-      log(LogCategory.Admin, `${ck} deleted an engraved message by ${this.creatorKey}: "${this.hiddenMessage}"`);
+      log(LogCategory.Admin, `${ck} deleted an engraved message by ${this.creatorUserkey}: "${this.hiddenMessage}"`);
       this.qdel();
       return true;
     }
@@ -184,7 +184,7 @@ export class Soapstone extends Item {
       user.visibleMessage(`<span class='notice'>${e(user.name)} starts erasing ${e(existing.name)}.</span>`, `<span class='notice'>You start erasing ${e(existing.name)}.</span>`, "<span class='italics'>You hear a chipping sound.</span>");
       this.playSound("sound/items/gavel.ogg", 50, true);
       if (!(await user.doAfter(this.toolSpeed, existing))) return;
-      const mine = existing.creatorKey === user.ckey;
+      const mine = existing.creatorUserkey === user.userkey;
       user.visibleMessage(`<span class='notice'>${e(user.name)} erases ${e(existing.name)}.</span>`, `<span class='notice'>You erase ${e(existing.name)}${mine ? ", refunding a use" : ""}.</span>`);
       existing.persists = false;
       existing.qdel();
@@ -207,7 +207,7 @@ export class Soapstone extends Item {
     const m = world.spawn<ChiselMessage>("/obj/structure/chisel_message", t);
     m.register(user, message);
     this.removeUse();
-    log(LogCategory.Game, `${user.ckey} engraved "${message}" at ${t.x},${t.y},${t.z}`);
+    log(LogCategory.Game, `${user.userkey} engraved "${message}" at ${t.x},${t.y},${t.z}`);
   }
 }
 /** LoadChiselMessages(): put back what was engraved on this map in earlier rounds */

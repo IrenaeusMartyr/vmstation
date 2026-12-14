@@ -401,7 +401,7 @@ export class FlightPack extends Item {
     this.updateSlowdown();
     this.updateIcon();
     this.ionTrail?.start();
-    log(LogCategory.Game, `${w.ckey} took off with a flight pack`);
+    log(LogCategory.Game, `${w.userkey} took off with a flight pack`);
     return true;
   }
   disableFlight(forced = false): boolean {

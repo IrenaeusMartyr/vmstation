@@ -96,15 +96,15 @@ export class TransformationDisease extends Disease {
       // Without a mind, new_mob.key = affected_mob.key: the player moves to the new body
       if (!transferMind(M, newMob)) {
         if (M.client) M.client.setMob(newMob);
-        else newMob.ckey = M.ckey;
+        else newMob.userkey = M.userkey;
       }
       if (banned) void this.replaceBannedPlayer(M, newMob);
     }
     newMob.name = M.realName;
     (newMob as Mob & { realName?: string }).realName = newMob.name;
-    log(LogCategory.Game, `${M.ckey ?? "npc"}/${M.realName} transformed into ${this.newForm}`);
+    log(LogCategory.Game, `${M.userkey ?? "npc"}/${M.realName} transformed into ${this.newForm}`);
     // The mind has moved on; deleting the old body must not ghost it
-    M.ckey = null;
+    M.userkey = null;
     M.qdel();
   }
 
@@ -114,17 +114,17 @@ export class TransformationDisease extends Disease {
     if (candidates.length) {
       const C = pick(candidates);
       newMob.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");
-      messageAdmins(`${C.ckey} has taken control of (${newMob.ckey}) to replace a jobbanned player.`);
+      messageAdmins(`${C.userkey} has taken control of (${newMob.userkey}) to replace a jobbanned player.`);
       newMob.ghostize(false);
       C.mob?.isType("/mob/dead") && C.mob.qdel();
       C.setMob(newMob);
-      newMob.ckey = C.ckey;
+      newMob.userkey = C.userkey;
     } else {
       newMob.toChat("Your mob has been claimed by death! Appeal your job ban if you want to avoid this in the future!");
       newMob.death();
       if (!newMob.destroyed) {
         newMob.ghostize(false);
-        newMob.ckey = null;
+        newMob.userkey = null;
       }
     }
   }
@@ -380,7 +380,7 @@ export class DragonsBlood extends Item {
         break;
     }
     user.playSound("sound/items/drink.ogg", rand(10, 50), true);
-    log(LogCategory.Game, `${user.ckey ?? "npc"}/${user.realName} drank dragon's blood`);
+    log(LogCategory.Game, `${user.userkey ?? "npc"}/${user.realName} drank dragon's blood`);
     this.qdel();
   }
 }

@@ -110,9 +110,9 @@ export class SurvivalCapsule extends Item {
     this.playSound("sound/effects/phasein.ogg", 100, true);
     // Only capsules away from the mining level get reported
     if (world.level(centre.z)?.trait !== "mining") {
-      messageAdmins(`${e(user?.ckey ?? "Someone")} activated a bluespace capsule away from the mining level at ${centre.x},${centre.y},${centre.z}`);
+      messageAdmins(`${e(user?.userkey ?? "Someone")} activated a bluespace capsule away from the mining level at ${centre.x},${centre.y},${centre.z}`);
     }
-    log(LogCategory.Game, `${user?.ckey ?? "someone"} deployed ${t.name} at ${centre.x},${centre.y},${centre.z}`);
+    log(LogCategory.Game, `${user?.userkey ?? "someone"} deployed ${t.name} at ${centre.x},${centre.y},${centre.z}`);
     const fp = footprint(t, centre);
     world.placeTemplate(t.file, fp.x0, fp.y0, centre.z);
     world.spawn("/obj/effect/particle_effect/smoke", centre);

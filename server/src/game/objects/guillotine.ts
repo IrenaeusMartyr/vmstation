@@ -92,7 +92,7 @@ export class Guillotine extends Chair {
       if (this.bladeSharpness >= DECAP_MIN_SHARP || limbDamage(h, "head").brute >= 100) {
         for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
         dismember(h, "head", "cut off by the guillotine");
-        log(LogCategory.Attack, `${user?.ckey ?? "?"} beheaded ${h.ckey ?? "npc"}/${h.realName} with a guillotine`);
+        log(LogCategory.Attack, `${user?.userkey ?? "?"} beheaded ${h.userkey ?? "npc"}/${h.realName} with a guillotine`);
         this.killCount++;
         // the crowd is pleased; bigger crowds clap for longer
         let delay = 0;
@@ -102,7 +102,7 @@ export class Guillotine extends Chair {
         }
       } else {
         h.applyDamage(15 * this.bladeSharpness, "brute", "head");
-        log(LogCategory.Attack, `${user?.ckey ?? "?"} dropped the guillotine blade on ${h.ckey ?? "npc"}/${h.realName}, non-fatally`);
+        log(LogCategory.Attack, `${user?.userkey ?? "?"} dropped the guillotine blade on ${h.userkey ?? "npc"}/${h.realName}, non-fatally`);
         h.emote("scream");
       }
       if (this.bladeSharpness > 1) this.bladeSharpness--;

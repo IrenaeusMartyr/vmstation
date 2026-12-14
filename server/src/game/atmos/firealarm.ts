@@ -224,7 +224,7 @@ export class FireAlarm extends Machinery {
     if (!area) return;
     firealert(area, this);
     this.playSound("goon/sound/machinery/FireAlarm.ogg", 75, false);
-    if (user) log(LogCategory.Game, `${user.ckey} triggered a fire alarm at ${this.x},${this.y},${this.z}`);
+    if (user) log(LogCategory.Game, `${user.userkey} triggered a fire alarm at ${this.x},${this.y},${this.z}`);
   }
 
   reset(user: Mob | null = null) {
@@ -232,7 +232,7 @@ export class FireAlarm extends Machinery {
     const area = this.getTurf()?.area as FireArea | undefined;
     if (!area) return;
     firereset(area, this);
-    if (user) log(LogCategory.Game, `${user.ckey} reset a fire alarm at ${this.x},${this.y},${this.z}`);
+    if (user) log(LogCategory.Game, `${user.userkey} reset a fire alarm at ${this.x},${this.y},${this.z}`);
   }
 
   override attackHand(user: Mob) {

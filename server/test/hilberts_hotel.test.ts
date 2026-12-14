@@ -11,7 +11,7 @@ test("Hilbert's Hotel", async () => {
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
   const h = world.spawn<any>("/mob/living/carbon/human", here);
-  h.ckey = "guest";
+  h.userkey = "guest";
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
   const sphere = world.spawn<any>("/obj/item/hilbertshotel", here);

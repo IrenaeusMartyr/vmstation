@@ -90,12 +90,12 @@ export function investigateLines(subject: string): readonly string[] | null {
 }
 
 /** key_name(): "key/(real name)" for a mob ("[DC]" after the key when it has no client, "*no key*" without a
- * key), the ckey for a string, "[name]" for any other atom */
+ * key), the userkey for a string, "[name]" for any other atom */
 export function keyName(whom: Atom | string | null | undefined): string {
   if (!whom) return "*null*";
   if (typeof whom === "string") return whom;
   if (!(whom instanceof Mob)) return `[${whom.name}]`;
-  const key = whom.ckey ? `${whom.ckey}${whom.client ? "" : "[DC]"}` : "*no key*";
+  const key = whom.userkey ? `${whom.userkey}${whom.client ? "" : "[DC]"}` : "*no key*";
   return `${key}/(${whom.realName || whom.name})`;
 }
 

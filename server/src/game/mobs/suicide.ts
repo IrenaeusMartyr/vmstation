@@ -197,10 +197,10 @@ async function paiSuicide(P: Pai) {
 export async function suicide(M: Living) {
   if (M instanceof Pai) return paiSuicide(M);
   if (!canSuicide(M)) return;
-  const oldkey = M.ckey;
+  const oldUserkey = M.userkey;
   const confirm = await prompts.alert(M, "Are you sure you want to commit suicide?", "Confirm Suicide", ["Yes", "No"]);
   // Humans who swapped bodies while deciding don't kill the new one
-  if (M instanceof Human && M.ckey !== oldkey) return;
+  if (M instanceof Human && M.userkey !== oldUserkey) return;
   if (!canSuicide(M)) return;
   if (confirm !== "Yes") return;
   if (M instanceof Human) await humanSuicide(M);

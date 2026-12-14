@@ -50,7 +50,7 @@ let roundStartedAt = Date.now();
 world.events.on("roundStart", () => (roundStartedAt = Date.now()));
 
 function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
-  log(LogCategory.Attack, `${user.ckey}/${user.name} ${what} ${(target as Mob).ckey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.type)} ${e.volume.toFixed(1)}u`).join(", ")}`);
+  log(LogCategory.Attack, `${user.userkey}/${user.name} ${what} ${(target as Mob).userkey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.type)} ${e.volume.toFixed(1)}u`).join(", ")}`);
 }
 
 // ---- food ----

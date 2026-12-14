@@ -92,7 +92,7 @@ export class Soulstone extends Item {
     if (!(target instanceof Human)) return super.attack(target, user);
     if (cultHooks.isCultist(target) && cultHooks.isCultist(user)) return user.toChat("<span class='cultlarge'>\"Come now, do not capture your bretheren's soul.\"</span>");
     if (this.purified && cultHooks.isCultist(user)) return user.toChat("<span class='warning'>Holy magic resides within the stone, you cannot use it.</span>");
-    log(LogCategory.Attack, `${user.ckey} used a soulstone on ${target.ckey ?? "npc"}/${target.realName}`);
+    log(LogCategory.Attack, `${user.userkey} used a soulstone on ${target.userkey ?? "npc"}/${target.realName}`);
     void this.captureVictim(target, user);
   }
   override attackSelf(user: Mob) {
@@ -170,7 +170,7 @@ export class Soulstone extends Item {
     if (user && (isWizard(user) || this.usability)) s.toChat(`Your soul has been captured! You are now bound to ${e(user.name)}'s will. Help them succeed in their goals at all costs.`);
     else if (user && cultHooks.isCultist(user)) s.toChat("Your soul has been captured! You are now bound to the cult's will. Help them succeed in their goals at all costs.");
     if (victim && user) user.toChat(`<span class='info'><b>Capture successful!</b>:</span> ${e(t.realName)}'s soul has been ripped from their body and stored within the soul stone.`);
-    log(LogCategory.Attack, `${user?.ckey ?? "a rune"} trapped ${t.ckey ?? "npc"}/${t.realName}'s soul in a soulstone`);
+    log(LogCategory.Attack, `${user?.userkey ?? "a rune"} trapped ${t.userkey ?? "npc"}/${t.realName}'s soul in a soulstone`);
     t.qdel();
   }
   /** transfer_soul("SHADE"): a freed shade goes back in */

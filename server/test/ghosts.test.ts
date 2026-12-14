@@ -29,13 +29,13 @@ test("ghosts", async () => {
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
 
-  const makePlayer = (ckey: string) => {
+  const makePlayer = (userkey: string) => {
     const chat: string[] = [];
     const windows: any[] = [];
     const base: any = {
-      ckey, key: ckey, prefs: { ...defaultPreferences(ckey), realName: `${ckey} Smith`, hairStyle: "Short Hair", hairColor: "#000000" }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
+      userkey, key: userkey, prefs: { ...defaultPreferences(userkey), realName: `${userkey} Smith`, hairStyle: "Short Hair", hairColor: "#000000" }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
       chat, windows,
-      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.ckey = ckey; if (!m.isType("/mob/dead")) syncMind(m); m.possessedBy?.(player); },
+      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.userkey = userkey; if (!m.isType("/mob/dead")) syncMind(m); m.possessedBy?.(player); },
       setViewRange(n: number) { base.viewRange = n; },
       toChat(h: string) { chat.push(h); },
       openWindow(w: any) { windows.push(w); },
@@ -156,7 +156,7 @@ test("ghosts", async () => {
   runVerb(p, "paisetup", {});
   await handleUIAction(p, "pairecruit:main", "new", { option: "name", value: "Buddy" });
   await handleUIAction(p, "pairecruit:main", "new", { option: "submit" });
-  assert.ok(paiCandidates.find((c: any) => c.key === "watcher")?.ready, "submitted");
+  assert.ok(paiCandidates.find((c: any) => c.userkey === "watcher")?.ready, "submitted");
   const card = world.spawn<any>("/obj/item/paicard", at(2));
   const holder = makePlayer("holder");
   holder.setMob(alice);

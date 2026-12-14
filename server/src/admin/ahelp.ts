@@ -33,7 +33,7 @@ export const enum AhelpState {
   Resolved = 3,
 }
 
-const playerOf = (ckey: string) => [...world.players].find((c) => c.ckey === ckey) ?? null;
+const playerOf = (userkey: string) => [...world.players].find((c) => c.userkey === userkey) ?? null;
 const admins = () => [...world.players].filter((c) => !!c.rank);
 const adminLogPrivate = (text: string) => log(LogCategory.AdminPrivate, text);
 /** `?_src_=holder;ahelp=ref;ahelp_action=x` */
@@ -45,31 +45,31 @@ export function keyNameOf(whom: Player | Mob | string | null | undefined, includ
   let C: Player | null = null;
   let M: Mob | null = null;
   let key: string | null;
-  let ckey: string | null;
+  let userkey: string | null;
   if (typeof whom === "string") {
     key = whom;
-    ckey = whom.toLowerCase().replace(/[^a-z0-9@]/g, "");
-    C = playerOf(ckey);
+    userkey = whom.toLowerCase().replace(/[^a-z0-9@]/g, "");
+    C = playerOf(userkey);
     M = C?.mob ?? null;
   } else if (whom instanceof Mob) {
     M = whom;
     C = M.client;
-    key = M.ckey;
-    ckey = M.ckey;
+    key = M.userkey;
+    userkey = M.userkey;
   } else {
     C = whom;
     M = C.mob;
     key = C.key;
-    ckey = C.ckey;
+    userkey = C.userkey;
   }
   let out = "";
-  if (!ckey) includeLink = false;
+  if (!userkey) includeLink = false;
   if (key) {
     if (C && C.rank && C.fakekey && !includeName) {
       if (includeLink) out += `<a href='#' data-action='ui' data-ui='client' data-act='topic' data-p='${e(JSON.stringify({ priv_msg: findStealthKeyOf(C) }))}'>`;
       out += "Administrator";
     } else {
-      if (includeLink) out += `<a href='#' data-action='ui' data-ui='client' data-act='topic' data-p='${e(JSON.stringify({ priv_msg: ckey }))}'>`;
+      if (includeLink) out += `<a href='#' data-action='ui' data-ui='client' data-act='topic' data-p='${e(JSON.stringify({ priv_msg: userkey }))}'>`;
       out += e(key);
     }
     if (!C) out += "[DC]";
@@ -88,7 +88,7 @@ const keyNameAdmin = (whom: Player | Mob | string | null | undefined, includeNam
 const plainKeyName = (whom: Player | Mob | string | null | undefined) => keyNameOf(whom).replace(/<[^>]*>/g, "");
 
 /** findStealthKey(): an admin's "@number" */
-const findStealthKeyOf = (C: Player) => findStealthKey(C) ?? C.ckey;
+const findStealthKeyOf = (C: Player) => findStealthKey(C) ?? C.userkey;
 
 /** time_stamp() */
 const timeStamp = () => new Date().toTimeString().slice(0, 8);
@@ -111,7 +111,7 @@ export class AdminHelp {
   closedAt: number | null = null;
   /** semi-misnomer, it's the person who ahelped/was bwoinked */
   initiator: Player | null;
-  initiatorCkey: string;
+  initiatorUserkey: string;
   initiatorKeyName: string;
   heardByNoAdmins = false;
   /** use addInteraction() or, preferably, adminTicketLog() */
@@ -124,7 +124,7 @@ export class AdminHelp {
     this.openedAt = world.time;
     this.name = msg;
     this.initiator = C;
-    this.initiatorCkey = C.ckey;
+    this.initiatorUserkey = C.userkey;
     this.initiatorKeyName = keyNameOf(C, false, true);
     if (C.currentTicket) {
       // This is a bug
@@ -150,7 +150,7 @@ export class AdminHelp {
   }
 
   addInteraction(formattedMessage: string, usr: Player | null) {
-    if (this.heardByNoAdmins && usr && usr.ckey !== this.initiatorCkey) this.heardByNoAdmins = false;
+    if (this.heardByNoAdmins && usr && usr.userkey !== this.initiatorUserkey) this.heardByNoAdmins = false;
     this.interactions.push(`${timeStamp()}: ${formattedMessage}`);
   }
 
@@ -186,7 +186,7 @@ export class AdminHelp {
   messageNoRecipient(msg: string) {
     const adminMsg = `<span class='adminnotice'><span class='adminhelp'>Ticket ${this.ticketHref(`#${this.id}`)}</span><b>: ${this.linkedReplyName()} ${this.fullMonty()}:</b> <span class='linkify'>${keywordsLookup(msg)}</span></span>`;
     this.addInteraction(`<font color='red'>${this.linkedReplyName()}: ${msg}</font>`, this.initiator);
-    adminLogPrivate(`Ticket #${this.id}: ${plainKeyName(this.initiator ?? this.initiatorCkey)}: ${msg}`);
+    adminLogPrivate(`Ticket #${this.id}: ${plainKeyName(this.initiator ?? this.initiatorUserkey)}: ${msg}`);
     // send this msg to all admins
     for (const X of admins()) {
       if (X.prefs.soundAdminhelp) X.sendSound({ file: "sound/effects/adminhelp", volume: 100, channel: "admin" });
@@ -200,7 +200,7 @@ export class AdminHelp {
   /** Reopen a closed ticket */
   reopen(usr: Player) {
     if (this.state === AhelpState.Active) return usr.toChat("<span class='warning'>This ticket is already open.</span>");
-    if (ahelpTickets.ckey2ActiveTicket(this.initiatorCkey)) return usr.toChat("<span class='warning'>This user already has an active ticket, cannot reopen this one.</span>");
+    if (ahelpTickets.userkey2ActiveTicket(this.initiatorUserkey)) return usr.toChat("<span class='warning'>This user already has an active ticket, cannot reopen this one.</span>");
     ahelpTickets.active.push(this);
     ahelpTickets.closed = ahelpTickets.closed.filter((t) => t !== this);
     ahelpTickets.resolved = ahelpTickets.resolved.filter((t) => t !== this);
@@ -366,8 +366,8 @@ export const ahelpTickets = {
   ticketById(id: number): AdminHelp | null {
     return [...this.active, ...this.closed, ...this.resolved].find((AH) => AH.id === id) ?? null;
   },
-  ticketsByCKey(ckey: string): AdminHelp[] {
-    return [...this.active, ...this.closed, ...this.resolved].filter((AH) => AH.initiatorCkey === ckey);
+  ticketsByUserkey(userkey: string): AdminHelp[] {
+    return [...this.active, ...this.closed, ...this.resolved].filter((AH) => AH.initiatorUserkey === userkey);
   },
   /** ListInsert(): into its state's list, in id order */
   listInsert(newTicket: AdminHelp) {
@@ -411,7 +411,7 @@ export const ahelpTickets = {
   },
   /** Reassociate still open ticket if one exists */
   clientLogin(C: Player) {
-    C.currentTicket = this.ckey2ActiveTicket(C.ckey);
+    C.currentTicket = this.userkey2ActiveTicket(C.userkey);
     if (C.currentTicket) {
       C.currentTicket.initiator = C;
       C.currentTicket.addInteraction("Client reconnected.", C);
@@ -425,14 +425,14 @@ export const ahelpTickets = {
       C.currentTicket = null;
     }
   },
-  /** Get a ticket given a ckey */
-  ckey2ActiveTicket(ckey: string): AdminHelp | null {
-    return this.active.find((AH) => AH.initiatorCkey === ckey) ?? null;
+  /** Get a ticket given a userkey */
+  userkey2ActiveTicket(userkey: string): AdminHelp | null {
+    return this.active.find((AH) => AH.initiatorUserkey === userkey) ?? null;
   },
 };
 
-/** The open ticket of a ckey */
-export const ticketOf = (ckey: string) => ahelpTickets.ckey2ActiveTicket(ckey);
+/** The open ticket of a userkey */
+export const ticketOf = (userkey: string) => ahelpTickets.userkey2ActiveTicket(userkey);
 
 clientStatTabs.push((p) => (p.rank ? [ahelpTickets.statEntry()] : []));
 world.events.on("playerConnected", (p: Player) => ahelpTickets.clientLogin(p));
@@ -474,7 +474,7 @@ export async function adminHelp(p: Player, msg: string) {
   new AdminHelp(msg, p, false, p);
 }
 
-/** admin_ticket_log(): what can be a client, ckey, or mob; returns the ticket it went into */
+/** admin_ticket_log(): what can be a client, userkey, or mob; returns the ticket it went into */
 export function adminTicketLog(what: Player | Mob | string | null | undefined, message: string): AdminHelp | null {
   let C: Player | null = null;
   if (what instanceof Mob) C = what.client;
@@ -484,7 +484,7 @@ export function adminTicketLog(what: Player | Mob | string | null | undefined, m
     return C.currentTicket;
   }
   if (typeof what === "string") {
-    const AH = ahelpTickets.ckey2ActiveTicket(what);
+    const AH = ahelpTickets.userkey2ActiveTicket(what);
     if (AH) {
       AH.addInteraction(message, null);
       return AH;
@@ -514,14 +514,14 @@ export function ircAdminWho(): string {
 
 /** These words are ignored by the parser when comparing message contents for names. MUST BE IN LOWER CASE! */
 const ADMINHELP_IGNORED_WORDS = ["unknown", "the", "a", "an", "of", "monkey", "alien", "as", "i"];
-const ckeyWord = (w: string) => w.toLowerCase().replace(/[^a-z0-9@]/g, "");
+const userkeyWord = (w: string) => w.toLowerCase().replace(/[^a-z0-9@]/g, "");
 
 /** keywords_lookup(): the names of mobs in a message linked to their more-info and follow links */
 export function keywordsLookup(msg: string, irc = false): string {
   const msglist = msg.split(" ");
   const surnames = new Map<string, Mob>();
   const forenames = new Map<string, Mob>();
-  const ckeys = new Map<string, Mob>();
+  const userkeys = new Map<string, Mob>();
   let founds = "";
   for (const M of world.mobs) {
     const indexing = [M.realName, M.name];
@@ -532,7 +532,7 @@ export function keywordsLookup(msg: string, irc = false): string {
       let surnameFound = 0;
       // surnames
       for (let i = L.length - 1; i >= 0; i--) {
-        const word = ckeyWord(L[i]);
+        const word = userkeyWord(L[i]);
         if (word) {
           surnames.set(word, M);
           surnameFound = i;
@@ -541,27 +541,27 @@ export function keywordsLookup(msg: string, irc = false): string {
       }
       // forenames
       for (let i = 0; i < surnameFound; i++) {
-        const word = ckeyWord(L[i]);
+        const word = userkeyWord(L[i]);
         if (word) forenames.set(word, M);
       }
-      // ckeys
-      if (M.ckey) ckeys.set(M.ckey, M);
+      // userkeys
+      if (M.userkey) userkeys.set(M.userkey, M);
     }
   }
   let aiFound = false;
   let out = "";
   const mobsFound: Mob[] = [];
   for (const originalWord of msglist) {
-    const word = ckeyWord(originalWord);
+    const word = userkeyWord(originalWord);
     if (word && !ADMINHELP_IGNORED_WORDS.includes(word)) {
       if (word === "ai") aiFound = true;
       else {
-        const found = ckeys.get(word) ?? surnames.get(word) ?? forenames.get(word);
+        const found = userkeys.get(word) ?? surnames.get(word) ?? forenames.get(word);
         if (found && !mobsFound.includes(found)) {
           mobsFound.push(found);
           if (!aiFound && found.isType("/mob/living/silicon/ai")) aiFound = true;
           const isAntag = !!found.mind?.specialRole;
-          founds += `Name: ${found.name}(${found.realName}) Key: ${found.ckey} Ckey: ${found.ckey} ${isAntag ? "(Antag)" : ""} `;
+          founds += `Name: ${found.name}(${found.realName}) Key: ${found.userkey} Userkey: ${found.userkey} ${isAntag ? "(Antag)" : ""} `;
           out += `${originalWord}<font size='1' color='${isAntag ? "red" : "black"}'>(${holderLink({ adminmoreinfo: found.id }, "?")}|${holderLink({ adminplayerobservefollow: found.id }, "F")})</font> `;
           continue;
         }
@@ -594,7 +594,7 @@ export async function cmdAhelpReply(p: Player, whom: Player | string | null) {
   await cmdAdminPm(p, C, msg);
 }
 
-/** cmd_admin_pm(): src is the sender; whom is a client or a ckey (or a stealth key) */
+/** cmd_admin_pm(): src is the sender; whom is a client or a userkey (or a stealth key) */
 export async function cmdAdminPm(p: Player, whom: Player | string | null, msg: string | null) {
   if (p.muted & Mute.Adminhelp) return p.toChat("<span class='danger'>Error: Admin-PM: You are unable to use admin PM-s (muted).</span>");
   if (!p.rank && !p.currentTicket) {
@@ -712,7 +712,7 @@ export function panelTickets() {
   const all = [...ahelpTickets.active, ...ahelpTickets.closed, ...ahelpTickets.resolved].sort((a, b) => a.id - b.id);
   return all.slice(-50).reverse().map((AH) => ({
     id: AH.id,
-    ckey: AH.initiatorCkey,
+    userkey: AH.initiatorUserkey,
     state: AH.state === AhelpState.Active ? "open" : AH.state === AhelpState.Closed ? "closed" : "resolved",
     handler: null,
     messages: AH.interactions.map((text) => ({ from: "", text: text.replace(/<[^>]*>/g, ""), time: Date.now(), admin: false })),

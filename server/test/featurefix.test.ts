@@ -133,7 +133,7 @@ test("featurefix", async () => {
     const { game } = await import("../src/game/hooks");
     await import("../src/game/index");
     const expires = Date.now() + 3_600_000;
-    await db.addBan({ kind: "server", role: "Server", reason: "griefing", ckey: "someoneelse", ip: "10.9.8.7", aCkey: "anadmin", expires, roundId: 1 });
+    await db.addBan({ kind: "server", role: "Server", reason: "griefing", userkey: "someoneelse", ip: "10.9.8.7", aUserkey: "anadmin", expires, roundId: 1 });
     const info = await game.banInfo("innocentkey", "10.9.8.7");
     assert.equal(info?.reason, "griefing");
     assert.equal(info?.expires, expires);
@@ -374,12 +374,12 @@ test("featurefix", async () => {
     assert.equal(egg.anchored, true);
     nest.team.playersSpawned.add("hatched");
     const said: string[] = [];
-    const ghostlike = { ckey: "hatched", toChat: (m: string) => said.push(m) };
+    const ghostlike = { userkey: "hatched", toChat: (m: string) => said.push(m) };
     assert.equal(egg.allowSpawn(ghostlike), false);
     assert.ok(said.some((m) => m.includes("You have exhausted your usefulness to the Necropolis")));
-    assert.equal(egg.allowSpawn({ ckey: "fresh", toChat() {} }), true);
+    assert.equal(egg.allowSpawn({ userkey: "fresh", toChat() {} }), true);
     const lizard = world.spawn<any>("/mob/living/carbon/human", here);
-    lizard.ckey = "fresh";
+    lizard.userkey = "fresh";
     egg.special(lizard, null);
     assert.ok(nest.team.playersSpawned.has("fresh"));
     assert.ok(lizard.hasTrait(Trait.Primitive));
@@ -678,7 +678,7 @@ test("featurefix", async () => {
     assert.ok(!honor.isHonorable(chap.M, innocent.M), "unless they're unready");
     // Declare Evil costs 150 favor
     const villain = mk("Assistant");
-    villain.M.ckey = "villain";
+    villain.M.userkey = "villain";
     const declare = spellsOf(chap.M).mob.concat(spellsOf(chap.M).mind).find((sp: any) => sp.name === "Declare Evil");
     sect.setFavor(100);
     assert.equal(declare.cast([villain.M], chap.M), false);
@@ -756,5 +756,110 @@ test("featurefix", async () => {
     assert.equal(burden.burdenLevel, 5, "a working organ lifts one");
     assert.ok(!dna.checkMutation("/datum/mutation/human/telekinesis"));
     religiousSect.current = null;
+  }
+
+  // Bans and kicks follow the Discord account: a ban made on one userkey holds the account under any other key
+  {
+    const { db } = await import("../src/database/db");
+    const { kickDiscordAccount } = await import("../src/net/room");
+    const { CloseCode } = await import("@vmstation/shared");
+    const mem = db as any;
+    const bansBefore = mem.memBans.length;
+    await db.touchPlayer("ff_banned", "ff-discord-1", "FF Banned", "10.9.8.7", null, 0);
+    assert.equal(await db.discordIdFor("ff_banned"), "ff-discord-1");
+    assert.ok(await db.insertBans([{ kind: "server", role: "Server", reason: "ff", userkey: "ff_banned", ip: null, aUserkey: "ff_admin", expires: 0, roundId: 0 }]));
+    const ban = (await db.allBans("ff_banned"))[0];
+    assert.equal(ban.discordId, "ff-discord-1", "the ban records the Discord ID");
+    assert.equal((await db.bansMatching("ff_newkey", null, null, "Server", "ff-discord-1")).length, 1, "another key, the same account");
+    assert.equal((await db.banCacheRows("ff_newkey", "ff-discord-1")).length, 1);
+    assert.equal((await db.bansMatching("ff_newkey", null, null, "Server", "ff-discord-2")).length, 0);
+    // the dev memory file keeps only what it had
+    mem.memBans.splice(bansBefore);
+    for (const m of [mem.memPlayers, mem.memPlayerIps, mem.memPlayerDiscord]) m.delete("ff_banned");
+    db.saveMemory();
+    const left: number[] = [];
+    const fake = (discordId: string, key: string) => ({ discordId, key, conn: { leave: (code: number) => left.push(code) }, send() {} });
+    const a = fake("ff-discord-3", "One"), b = fake("ff-discord-3", "Two"), c = fake("ff-discord-4", "Three");
+    for (const p of [a, b, c]) world.players.add(p as any);
+    assert.deepEqual(kickDiscordAccount("ff-discord-3", "bye", CloseCode.Banned), ["One", "Two"]);
+    assert.deepEqual(left, [CloseCode.Banned, CloseCode.Banned], "both connections of the account, not the other");
+    for (const p of [a, b, c]) world.players.delete(p as any);
+  }
+
+  // The web admin panel: an admin ghost on the station, "(in panel)" in adminwho, the lobby again through the game page
+  {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { Player } = await import("../src/net/player");
+    const { game } = await import("../src/game/hooks");
+    const { runVerb } = await import("../src/game/verbs");
+    const { LOG_DIR } = await import("../src/log");
+    const { roundLog, pastRounds } = await import("../src/admin/web_panel");
+    const { Observer } = await import("../src/game/mobs/observer");
+    const chat: string[] = [];
+    const P: any = new Player("ff_panel", "FF Panel", "ff-discord-panel", null, "gamemaster" as any);
+    P.toChat = (m: string) => chat.push(m);
+    P.conn = { send() {}, leave() {} };
+    P.send = () => {};
+    world.players.add(P);
+    P.inPanel = true;
+    game.playerConnected(P);
+    assert.ok(P.mob instanceof Observer && P.mob.adminGhost, "an admin ghost");
+    assert.equal(P.mob.name, "FF Panel", "named for the admin, not a character");
+    assert.ok(!P.inLobby);
+    runVerb(P, "adminwho", {});
+    assert.ok(chat.some((m) => m.includes("FF Panel is a gamemaster (in panel)")), chat.join("\n"));
+    const ghost = P.mob;
+    P.inPanel = false;
+    game.playerConnected(P);
+    assert.ok(!P.mob && P.inLobby && ghost.destroyed, "the game page puts them in the lobby");
+    world.players.delete(P);
+    // A past round's log, by category and search
+    const dir = path.join(LOG_DIR, "featurefix-test", "round-999999");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "game.log"), "[10:00:00] GAME: round 999999 starting\n[10:00:05] ATTACK: bob punched alice\n[10:00:09] SAY: alice: ow\n");
+    fs.writeFileSync(path.join(dir, "singulo.html"), "");
+    try {
+      assert.ok((await pastRounds()).some((r) => r.id === 999999 && r.hasLog));
+      const all = await roundLog(999999, "", "");
+      assert.equal(all.lines.length, 3);
+      assert.deepEqual(all.categories, ["ATTACK", "GAME", "SAY"]);
+      assert.deepEqual(all.files, ["singulo.html"]);
+      assert.deepEqual((await roundLog(999999, "ATTACK", "")).lines.map((l) => l.text), ["bob punched alice"]);
+      assert.deepEqual((await roundLog(999999, "", "OW")).lines.map((l) => l.time), ["10:00:09"]);
+    } finally {
+      fs.rmSync(path.join(LOG_DIR, "featurefix-test"), { recursive: true, force: true });
+    }
+  }
+
+  // The Admin Verb Panel: the admin verbs a rank allows, and a verb run on the chosen target
+  {
+    const { Player } = await import("../src/net/player");
+    const { handleInput } = await import("../src/net/input");
+    const { openVerbPanel } = await import("../src/admin/verb_panel");
+    const { C2S } = await import("@vmstation/shared");
+    const { Trait } = await import("../src/engine/traits");
+    const open: any[] = [];
+    const A: any = new Player("ff_verbs", "FF Verbs", "ff-discord-verbs", null, "gamemaster" as any);
+    A.openWindow = (w: any) => open.push(w);
+    A.toChat = () => {};
+    A.conn = { send() {} };
+    openVerbPanel(A);
+    const data = open[0].data;
+    assert.equal(open[0].kind, "adminverbpanel");
+    assert.ok(data.verbs.some((v: any) => v.name === "cmd_admin_godmode" && v.category === "Special Verbs"));
+    assert.ok(data.verbs.some((v: any) => v.category === "Targeted"), "the right click verbs");
+    assert.ok(!data.verbs.some((v: any) => v.name === "adminwho"), "player verbs aren't admin verbs");
+    const target = world.spawn<any>("/mob/living/carbon/human", here);
+    target.userkey = "ff_target";
+    handleInput(A, C2S.ui, { id: "adminverbs:panel", action: "invoke", params: { verb: "cmd_admin_godmode", id: target.id } });
+    await new Promise((r) => setTimeout(r, 50));
+    assert.ok(target.hasTrait(Trait.Godmode), "run on the target without asking");
+    const nobody: any = new Player("ff_nobody", "FF Nobody", "ff-discord-nobody", null, null as any);
+    nobody.openWindow = (w: any) => open.push(w);
+    const before = open.length;
+    openVerbPanel(nobody);
+    assert.equal(open.length, before, "not for players");
+    target.qdel();
   }
 });

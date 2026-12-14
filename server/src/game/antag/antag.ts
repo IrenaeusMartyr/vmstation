@@ -2,7 +2,7 @@
 // Each antag type (traitor, changeling, cultist...) lives in its own file and uses this
 import { world } from "../../engine/world";
 import { Datum } from "../../engine/datum";
-import { toCkey } from "../../auth/session";
+import { toUserkey } from "../../auth/session";
 import { isStationLevel } from "../levels";
 import { escapeHtml } from "../../engine/atom";
 import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
@@ -125,9 +125,9 @@ export abstract class AntagDatum extends Datum {
     return this.owner?.current ?? null;
   }
 
-  /** The owner's ckey */
-  get ckey(): string | null {
-    return this.owner?.key ?? null;
+  /** The owner's userkey */
+  get userkey(): string | null {
+    return this.owner?.userkey ?? null;
   }
 
   /** can_be_owned(): no duplicates, and nothing on the blacklist */
@@ -167,7 +167,7 @@ export abstract class AntagDatum extends Datum {
   onGain(): void {
     const current = this.current;
     if (!current) return;
-    log(LogCategory.Game, `${this.ckey}/${current.realName} became ${this.name}`);
+    log(LogCategory.Game, `${this.userkey}/${current.realName} became ${this.name}`);
     if (!this.silent) this.greet();
     this.applyInnateEffects();
     this.giveAntagMoodies();
@@ -179,7 +179,7 @@ export abstract class AntagDatum extends Datum {
   /** is_banned(): the mob's player is banned from Syndicate roles or this one, or the mob is gone */
   private isBanned(M: Mob): boolean {
     if (M.destroyed) return true;
-    const P = M.client ?? [...world.players].find((p) => p.ckey === M.ckey);
+    const P = M.client ?? [...world.players].find((p) => p.userkey === M.userkey);
     return !!P && isBannedFrom(P, this.jobRank ?? SpecialRole.Syndicate);
   }
 
@@ -195,8 +195,8 @@ export abstract class AntagDatum extends Datum {
     M.ghostize(false);
     const ghost = C.mob;
     C.setMob(M);
-    M.ckey = C.ckey;
-    if (this.owner) this.owner.key = C.ckey;
+    M.userkey = C.userkey;
+    if (this.owner) this.owner.userkey = C.userkey;
     if (ghost?.isType("/mob/dead")) ghost.qdel();
   }
 
@@ -337,7 +337,7 @@ export abstract class AntagDatum extends Datum {
     const owner = this.owner;
     if (!owner) return [];
     return [
-      adminListingLink("pm", toCkey(owner.key ?? ""), "PM", "ckey"),
+      adminListingLink("pm", toUserkey(owner.userkey ?? ""), "PM", "userkey"),
       owner.current ? adminListingLink("follow", owner.current.id, "FLW") : "",
       adminListingLink("objectives", this.id, "Show Objective", "antag"),
     ];
@@ -467,7 +467,7 @@ export class AntagTeam extends Datum {
 
 /**
  * A link in the Check Antagonists window. The window routes data-act to the checkantags UI handler, with the atom
- * id, antagonist datum id or ckey under `key`
+ * id, antagonist datum id or userkey under `key`
  */
 export function adminListingLink(act: string, id: number | string, text: string, key = "id"): string {
   // A private message asks for its text first, like the original priv_msg link
@@ -482,7 +482,7 @@ export const allTeams: AntagTeam[] = [];
 export function printPlayer(mind: Mind | null, fleecheck = false): string {
   if (!mind) return "";
   const jobtext = mind.assignedRole ? ` the <b>${escapeHtml(mind.assignedRole)}</b>` : "";
-  let text = `<b>${escapeHtml(mind.key ?? "")}</b> was <b>${escapeHtml(mind.name ?? "")}</b>${jobtext} and`;
+  let text = `<b>${escapeHtml(mind.userkey ?? "")}</b> was <b>${escapeHtml(mind.name ?? "")}</b>${jobtext} and`;
   const current = mind.current;
   if (!current) return `${text} <span class='redtext'>had their body destroyed</span>`;
   text += current.stat === Stat.Dead ? " <span class='redtext'>died</span>" : " <span class='greentext'>survived</span>";

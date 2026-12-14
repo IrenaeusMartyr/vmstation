@@ -522,7 +522,7 @@ export class SecHailer extends Clothing {
     }
     user.audibleMessage(`${e(user.name)}'s Compli-o-Nator: <font color='red' size='4'><b>${e(text)}</b></font>`);
     this.playSound(`sound/voice/complionator/${sound}.ogg`, 100, false, 4);
-    log(LogCategory.Say, `${user.ckey ?? user.name} (Compli-o-Nator): ${text}`);
+    log(LogCategory.Say, `${user.userkey ?? user.name} (Compli-o-Nator): ${text}`);
     this.cooldown = world.time;
     this.cooldownSpecial = world.time;
   }

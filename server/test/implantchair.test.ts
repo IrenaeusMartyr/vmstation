@@ -57,7 +57,7 @@ test("the implant chairs", async () => {
   v.toChat = (m: string) => vs.push(m);
   bw.closeMachine(v);
   assert.equal(await bw.implantAction(v, op), false, "no mind");
-  v.ckey = "testvictim";
+  v.userkey = "testvictim";
   (await import("../src/game/mind")).mindOf(v);
   assert.equal(await bw.implantAction(v, op), true);
   const { Brainwashed } = await import("../src/game/antag/brainwashing");

@@ -29,7 +29,7 @@ test("admin server and mapping verbs", async () => {
   admin.sendSound = () => {};
   admin.queueHud = () => {};
   const ah: any = world.spawn("/mob/living/carbon/human", floors[0]);
-  ah.ckey = "ckadmin";
+  ah.userkey = "ckadmin";
   ah.realName = ah.name = "Ada Admin";
   ah.client = admin;
   admin.mob = ah;

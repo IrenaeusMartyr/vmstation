@@ -55,7 +55,7 @@ test("blackbox", async () => {
 
   // the first non-suicide death is kept for the report
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
-  h.ckey = "victim";
+  h.userkey = "victim";
   h.mind = new Mind("victim");
   h.mind.assignedRole = "Assistant";
   h.suiciding = true;

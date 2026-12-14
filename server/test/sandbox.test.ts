@@ -22,7 +22,7 @@ test("sandbox", async () => {
   h.toChat = () => {};
   let admin = false;
   const windows: any[] = [];
-  const p: any = { mob: h, ckey: "builder", prefs: { actionButtonsScreenLocs: {} }, isAdmin: () => admin, toChat: () => {}, openWindow: (w: any) => windows.push(w), closeWindow: () => {}, queueHud: () => {}, sendSound: () => {}, updateWindow: () => {}, setViewRange: () => {} };
+  const p: any = { mob: h, userkey: "builder", prefs: { actionButtonsScreenLocs: {} }, isAdmin: () => admin, toChat: () => {}, openWindow: (w: any) => windows.push(w), closeWindow: () => {}, queueHud: () => {}, sendSound: () => {}, updateWindow: () => {}, setViewRange: () => {} };
   h.client = p;
   const hsb = (act: string) => handleUIAction(p, "hsb:panel", "hsb", { hsb: act });
 

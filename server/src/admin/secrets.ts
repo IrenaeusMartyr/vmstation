@@ -92,7 +92,7 @@ async function customPortal(p: Player, s: PortalSettings) {
       setTimeout(() => { for (const pl of world.players) pl.sendSound({ file: "sound/magic/lightningbolt.ogg", volume: 100 }); }, 2000);
     }, 8000);
   }
-  messageAdmins(`${p.ckey} has created a customized portal storm that will spawn ${s.portalnum} portals, each of them spawning ${s.amount} of ${s.typepath}`);
+  messageAdmins(`${p.userkey} has created a customized portal storm that will spawn ${s.portalnum} portals, each of them spawning ${s.amount} of ${s.typepath}`);
   const turfs = [...world.level(world.stationZ)!.turfs].filter((t) => t && t.isType("/turf/open/floor") && !t.density && t.area.type.startsWith("/area/") && !t.area.type.startsWith("/area/space"));
   for (let i = 1; i <= s.portalnum; i++) {
     setTimeout(() => {
@@ -109,13 +109,13 @@ async function customPortal(p: Player, s: PortalSettings) {
 const SECRETS: Record<string, Secret> = {
   // General
   admin_log: { label: "Admin Log", rights: 0, run: (p) => show(p, "adminlog", "Admin Log", "<b>Admin Log</b><hr>" + (secretsLogs.admin.length ? secretsLogs.admin.map((l) => `<li>${e(l)}</li>`).join("") : "No-one has done anything this round!")) },
-  show_admins: { label: "Show Admin List", rights: 0, run: (p) => show(p, "admins", "Current admins", "<b>Current admins:</b><hr>" + [...world.players].filter((pl) => pl.rank).map((pl) => `${e(pl.ckey)} - ${e(String(pl.rank))}`).join("<br>"), 600, 500) },
+  show_admins: { label: "Show Admin List", rights: 0, run: (p) => show(p, "admins", "Current admins", "<b>Current admins:</b><hr>" + [...world.players].filter((pl) => pl.rank).map((pl) => `${e(pl.userkey)} - ${e(String(pl.rank))}`).join("<br>"), 600, 500) },
   // Admin
   clear_virus: { label: "Cure all diseases currently in existence", rights: R_ADMIN, run: async (p, v) => {
     if (v !== "Yes") return ask(p, "clear_virus", "Are you sure you want to cure all disease?", ["Yes", "Cancel"]);
     const { cure } = await import("../game/disease/disease");
     for (const m of world.mobs) if (m instanceof Living) cure(m);
-    messageAdmins(`${p.ckey} has cured all diseases.`);
+    messageAdmins(`${p.userkey} has cured all diseases.`);
   } },
   list_bombers: { label: "Bombing List", rights: R_ADMIN, run: (p) => show(p, "bombers", "Bombing List", "<b>Bombing List</b><hr>" + secretsLogs.bombers.map((l) => e(l)).join("<br>")) },
   list_signalers: { label: "Show last signalers", rights: R_ADMIN, run: (p) => show(p, "signalers", "Signalers", `<b>Showing last ${secretsLogs.signalers.length} signalers.</b><hr>` + secretsLogs.signalers.map((l) => e(l)).join("<br>"), 800, 500) },
@@ -126,14 +126,14 @@ const SECRETS: Record<string, Secret> = {
       const laws = (m as Atom & { laws?: { zeroth: string | null; ion: string[]; inherent: string[]; supplied: string[] } }).laws;
       if (!laws || !m.isType("/mob/living/silicon")) continue;
       const lines = [...(laws.zeroth ? [`0. ${laws.zeroth}`] : []), ...laws.ion.map((l) => `###. ${l}`), ...laws.inherent.map((l, i) => `${i + 1}. ${l}`), ...laws.supplied.filter(Boolean).map((l, i) => `${laws.inherent.length + i + 1}. ${l}`)];
-      rows.push(`<b>${e(m.name)}</b> (${e(m.ckey ?? "no key")})${m.stat === Stat.Dead ? " (DEAD)" : ""}<br>${lines.map(e).join("<br>")}`);
+      rows.push(`<b>${e(m.name)}</b> (${e(m.userkey ?? "no key")})${m.stat === Stat.Dead ? " (DEAD)" : ""}<br>${lines.map(e).join("<br>")}`);
     }
     show(p, "ailaws", "AI Laws", rows.join("<hr>") || "No silicons.", 600, 500);
   } },
   showgm: { label: "Show Game Mode", rights: R_ADMIN, run: (p) => p.toChat(SSticker.phase === "lobby" ? "The game hasn't started yet!" : SSticker.mode ? `The game mode is ${e(SSticker.mode.name)}` : "For some reason there's a SSticker, but not a game mode") },
   manifest: { label: "Show Crew Manifest", rights: R_ADMIN, run: (p) => show(p, "manifest", "Crew Manifest", "<b>Showing Crew Manifest.</b><hr><table cellspacing=5><tr><th>Name</th><th>Position</th></tr>" + dataCore.general.map((t) => `<tr><td>${t.fields.name}</td><td>${t.fields.rank}</td></tr>`).join("") + "</table>") },
-  DNA: { label: "List DNA (Blood)", rights: R_ADMIN, run: (p) => show(p, "dna", "DNA", "<b>Showing DNA from blood.</b><hr><table cellspacing=5><tr><th>Name</th><th>DNA</th><th>Blood Type</th></tr>" + humans().filter((h) => h.ckey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.dnaUE ?? ""))}</td><td>${e(String((h as Human & { bloodType?: string }).bloodType ?? ""))}</td></tr>`).join("") + "</table>") },
-  fingerprints: { label: "List Fingerprints", rights: R_ADMIN, run: (p) => show(p, "fingerprints", "Fingerprints", "<b>Showing Fingerprints.</b><hr><table cellspacing=5><tr><th>Name</th><th>Fingerprints</th></tr>" + humans().filter((h) => h.ckey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.fingerprint ?? ""))}</td></tr>`).join("") + "</table>") },
+  DNA: { label: "List DNA (Blood)", rights: R_ADMIN, run: (p) => show(p, "dna", "DNA", "<b>Showing DNA from blood.</b><hr><table cellspacing=5><tr><th>Name</th><th>DNA</th><th>Blood Type</th></tr>" + humans().filter((h) => h.userkey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.dnaUE ?? ""))}</td><td>${e(String((h as Human & { bloodType?: string }).bloodType ?? ""))}</td></tr>`).join("") + "</table>") },
+  fingerprints: { label: "List Fingerprints", rights: R_ADMIN, run: (p) => show(p, "fingerprints", "Fingerprints", "<b>Showing Fingerprints.</b><hr><table cellspacing=5><tr><th>Name</th><th>Fingerprints</th></tr>" + humans().filter((h) => h.userkey).map((h) => `<tr><td>${e(h.name)}</td><td>${e(String(h.fingerprint ?? ""))}</td></tr>`).join("") + "</table>") },
   ctfbutton: { label: "Enable/Disable CTF", rights: R_ADMIN, run: (p) => {
     if (!secretsHooks.toggleCtf) return p.toChat("Capture the flag isn't available.");
     secretsHooks.toggleCtf(p);
@@ -141,8 +141,8 @@ const SECRETS: Record<string, Secret> = {
   tdomereset: { label: "Reset Thunderdome to default state", rights: R_ADMIN, run: (p, v) => {
     if (!v) return ask(p, "tdomereset", "Clear all mobs?", ["Yes", "No", "Cancel"]);
     if (v === "Cancel") return;
-    log(LogCategory.Admin, `${p.ckey} reset the thunderdome to default with delete_mobs==${v}.`);
-    messageAdmins(`${p.ckey} reset the thunderdome to default with delete_mobs==${v}.`);
+    log(LogCategory.Admin, `${p.userkey} reset the thunderdome to default with delete_mobs==${v}.`);
+    messageAdmins(`${p.userkey} reset the thunderdome to default with delete_mobs==${v}.`);
     if (!resetThunderdome(v === "Yes")) p.toChat("There's no thunderdome on this map.");
   } },
   set_name: { label: "Rename Station Name", rights: R_ADMIN, run: (p, v) => {
@@ -150,15 +150,15 @@ const SECRETS: Record<string, Secret> = {
     const name = v.trim().slice(0, 100);
     if (!name) return;
     setStationName(name);
-    log(LogCategory.Admin, `${p.ckey} renamed the station to "${name}".`);
-    messageAdmins(`${p.ckey} renamed the station to: ${name}.`);
+    log(LogCategory.Admin, `${p.userkey} renamed the station to "${name}".`);
+    messageAdmins(`${p.userkey} renamed the station to: ${name}.`);
     priorityAnnounce(`${commandName()} has renamed the station to "${name}".`);
   } },
   reset_name: { label: "Reset Station Name", rights: R_ADMIN, run: (p) => {
     const name = newStationName();
     setStationName(name);
-    log(LogCategory.Admin, `${p.ckey} reset the station name.`);
-    messageAdmins(`${p.ckey} reset the station name.`);
+    log(LogCategory.Admin, `${p.userkey} reset the station name.`);
+    messageAdmins(`${p.userkey} reset the station name.`);
     priorityAnnounce(`${commandName()} has renamed the station to "${name}".`);
   } },
   night_shift_set: { label: "Set Night Shift Mode", rights: R_ADMIN, run: (p, v) => {
@@ -176,7 +176,7 @@ const SECRETS: Record<string, Secret> = {
     if (!a) return p.toChat("<span class='admin'>There is no arrivals shuttle</span>");
     a.permaDocked = !a.permaDocked;
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_toggle", 1, ["Permadock Arrivals Shuttle", a.permaDocked ? "Enabled" : "Disabled"]);
-    messageAdmins(`${p.ckey} ${a.permaDocked ? "stopped" : "started"} the arrivals shuttle`);
+    messageAdmins(`${p.userkey} ${a.permaDocked ? "stopped" : "started"} the arrivals shuttle`);
   } },
   moveminingshuttle: { label: "Move Mining Shuttle", rights: R_ADMIN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Send Mining Shuttle"]);
@@ -191,19 +191,19 @@ const SECRETS: Record<string, Secret> = {
     const { SSevents } = await import("../game/events/events");
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Virus Outbreak"]);
     SSevents.trigger("disease_outbreak");
-    messageAdmins(`${p.ckey} triggered a virus outbreak.`);
+    messageAdmins(`${p.userkey} triggered a virus outbreak.`);
   } },
   monkey: { label: "Turn all humans into monkeys", rights: R_FUN, run: async (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Monkeyize All Humans"]);
     const { monkeyize } = await import("../game/genetics/mutations");
     for (const h of humans()) monkeyize(h);
-    world.broadcast(`<b>A secret has been activated by ${e(p.ckey)}!</b>`);
+    world.broadcast(`<b>A secret has been activated by ${e(p.userkey)}!</b>`);
   } },
   anime: { label: "Chinese Cartoons", rights: R_FUN, run: (p, v) => {
     if (!v) return ask(p, "anime", "Would you like to have the clothes be changed?", ["Yes", "No", "Yes (Nodrop)", "Cancel"]);
     if (v === "Cancel") return;
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Chinese Cartoons"]);
-    messageAdmins(`${p.ckey} made everything kawaii.`);
+    messageAdmins(`${p.userkey} made everything kawaii.`);
     const HONORIFICS: Record<string, string[]> = { male: ["kun"], female: ["chan", "tan"], neuter: ["san"], plural: ["san"] };
     const seifuku = [...new Set([...atomsOf<Atom>("/obj/item/clothing/under/costume/schoolgirl").map((a) => a.type)])];
     for (const h of humans()) {
@@ -233,23 +233,23 @@ const SECRETS: Record<string, Secret> = {
     if (!v) return ask(p, "allspecies", "Please choose a new species", allSpecies().map((s) => s.id));
     if (!allSpecies().some((s) => s.id === v)) return;
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Mass Species Change", v]);
-    log(LogCategory.Admin, `${p.ckey} turned all humans into ${v}`);
-    messageAdmins(`${p.ckey} turned all humans into ${v}`);
+    log(LogCategory.Admin, `${p.userkey} turned all humans into ${v}`);
+    messageAdmins(`${p.userkey} turned all humans into ${v}`);
     for (const h of humans()) h.setSpecies(v);
   } },
   power: { label: "Make all areas powered", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Power All APCs"]);
-    messageAdmins(`${p.ckey} made all areas powered`);
+    messageAdmins(`${p.userkey} made all areas powered`);
     powerRestore();
   } },
   unpower: { label: "Make all areas unpowered", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Depower All APCs"]);
-    messageAdmins(`${p.ckey} made all areas unpowered`);
+    messageAdmins(`${p.userkey} made all areas unpowered`);
     powerFailure();
   } },
   quickpower: { label: "Power all SMES", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Power All SMESs"]);
-    messageAdmins(`${p.ckey} made all SMESs powered`);
+    messageAdmins(`${p.userkey} made all SMESs powered`);
     powerRestoreQuick();
   } },
   tripleAI: { label: "Triple AI mode (needs to be used in the lobby)", rights: R_FUN, run: (p) => {
@@ -261,7 +261,7 @@ const SECRETS: Record<string, Secret> = {
     ai.spawnPositions = tripleAI ? 3 : 1;
     ai.totalPositions = Math.max(ai.totalPositions, ai.spawnPositions);
     p.toChat(tripleAI ? "There will be an AI Triumvirate at round start." : "Only one AI will be spawned at round start.");
-    messageAdmins(`${p.ckey} has toggled ${tripleAI ? "on" : "off"} triple AIs at round start.`);
+    messageAdmins(`${p.userkey} has toggled ${tripleAI ? "on" : "off"} triple AIs at round start.`);
   } },
   traitor_all: { label: "Everyone is the traitor", rights: R_FUN, run: async (p, v) => {
     if (SSticker.phase !== "playing") return p.toChat("The game hasn't started yet!");
@@ -278,7 +278,7 @@ const SECRETS: Record<string, Secret> = {
       t.objectives.push(new CustomObjective(m.mind ?? mindOf(m), text));
       mindOf(m).addAntagDatum(t);
     }
-    messageAdmins(`${p.ckey} used everyone is a traitor secret. Objective is ${text}`);
+    messageAdmins(`${p.userkey} used everyone is a traitor secret. Objective is ${text}`);
   } },
   guns: { label: "Summon Guns", rights: R_FUN, run: async (p, v) => {
     if (!v) return ask(p, "guns", "Do you want this to create survivors antagonists?", ["No Antags", "Some Antags", "All Antags!"]);
@@ -326,7 +326,7 @@ const SECRETS: Record<string, Secret> = {
       h.toChat("<span class='boldannounce'>You suddenly feel stupid.</span>");
       h.adjustOrganLoss("brain", 60, 80);
     }
-    messageAdmins(`${p.ckey} made everybody retarded`);
+    messageAdmins(`${p.userkey} made everybody retarded`);
   } },
   eagles: { label: "Egalitarian Station Mode", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Egalitarian Station"]);
@@ -336,24 +336,24 @@ const SECRETS: Record<string, Secret> = {
       d.reqAccess = [];
       d.reqOneAccess = [];
     }
-    messageAdmins(`${p.ckey} activated Egalitarian Station mode`);
+    messageAdmins(`${p.userkey} activated Egalitarian Station mode`);
     priorityAnnounce("CentCom airlock control override activated. Please take this time to get acquainted with your coworkers.", "", "sound/ai/commandreport");
   } },
   ancap: { label: "Anarcho-Capitalist Station Mode", rights: R_FUN, run: async (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Anarcho-capitalist Station"]);
     const econ = await import("../game/economy");
     econ.economyFlags.fullAncap = !econ.economyFlags.fullAncap;
-    messageAdmins(`${p.ckey} toggled Anarcho-capitalist mode`);
+    messageAdmins(`${p.userkey} toggled Anarcho-capitalist mode`);
     priorityAnnounce(econ.economyFlags.fullAncap ? "The NAP is now in full effect." : "The NAP has been revoked.", "", "sound/ai/commandreport");
   } },
   blackout: { label: "Break all lights", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Break All Lights"]);
-    messageAdmins(`${p.ckey} broke all lights`);
+    messageAdmins(`${p.userkey} broke all lights`);
     for (const l of atomsOf<Atom & { breakLightTube(): void }>("/obj/machinery/light")) l.breakLightTube();
   } },
   whiteout: { label: "Fix all lights", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Fix All Lights"]);
-    messageAdmins(`${p.ckey} fixed all lights`);
+    messageAdmins(`${p.userkey} fixed all lights`);
     for (const l of atomsOf<Atom & { fix(): void }>("/obj/machinery/light")) l.fix();
   } },
   floorlava: { label: "The floor is lava! (DANGEROUS: extremely lame)", rights: R_FUN, run: async () => {
@@ -366,7 +366,7 @@ const SECRETS: Record<string, Secret> = {
       h.facialHairStyle = "Dward Beard";
       h.updateIcon();
     }
-    messageAdmins(`${p.ckey} activated dorf mode`);
+    messageAdmins(`${p.userkey} activated dorf mode`);
   } },
   customportal: { label: "Spawn a custom portal storm", rights: R_FUN, run: (p, v) => {
     if (v === undefined) return prompt(p, "customportal", "Mob path, number per portal, number of portals, delay (ds), announce? e.g. /mob/living/simple_animal/hostile/poison/bees,1,10,50,yes");
@@ -377,13 +377,13 @@ const SECRETS: Record<string, Secret> = {
     if (!v) return ask(p, "flipmovement", "Flip all movement controls?", ["Yes", "Cancel"]);
     if (v !== "Yes") return;
     for (const d of DIRS) movementRemap.set(d, turn(movementRemap.get(d) ?? d, 180));
-    messageAdmins(`${p.ckey} has flipped all movement directions.`);
+    messageAdmins(`${p.userkey} has flipped all movement directions.`);
   } },
   randommovement: { label: "Randomize client movement directions", rights: R_FUN, run: (p, v) => {
     if (!v) return ask(p, "randommovement", "Randomize all movement controls?", ["Yes", "Cancel"]);
     if (v !== "Yes") return;
     for (const d of DIRS) movementRemap.set(d, turn(movementRemap.get(d) ?? d, 45 * rand(1, 8)));
-    messageAdmins(`${p.ckey} has randomized all movement directions.`);
+    messageAdmins(`${p.userkey} has randomized all movement directions.`);
   } },
   custommovement: { label: "Set each movement direction manually", rights: R_FUN, run: (p, v) => {
     if (v === undefined) return prompt(p, "custommovement", "New directions for north, south, east, west, e.g. south,north,west,east");
@@ -392,13 +392,13 @@ const SECRETS: Record<string, Secret> = {
       const nd = DIR_NAMES[names[i]];
       if (nd) movementRemap.set(d, nd);
     });
-    messageAdmins(`${p.ckey} has configured all movement directions.`);
+    messageAdmins(`${p.userkey} has configured all movement directions.`);
   } },
   resetmovement: { label: "Reset movement directions to default", rights: R_FUN, run: (p, v) => {
     if (!v) return ask(p, "resetmovement", "Are you sure you want to reset movement keys to default?", ["Yes", "Cancel"]);
     if (v !== "Yes") return;
     movementRemap.clear();
-    messageAdmins(`${p.ckey} has reset all movement keys.`);
+    messageAdmins(`${p.userkey} has reset all movement keys.`);
   } },
   changebombcap: { label: "Change bomb cap", rights: R_FUN, run: (p, v) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Bomb Cap"]);
@@ -409,7 +409,7 @@ const SECRETS: Record<string, Secret> = {
     settings.game.bombCap.light = light;
     settings.game.bombCap.heavy = Math.round(light / 2);
     settings.game.bombCap.devastation = Math.round(light / 4);
-    messageAdmins(`${p.ckey} changed the bomb cap to ${settings.game.bombCap.devastation}, ${settings.game.bombCap.heavy}, ${settings.game.bombCap.light}`);
+    messageAdmins(`${p.userkey} changed the bomb cap to ${settings.game.bombCap.devastation}, ${settings.game.bombCap.heavy}, ${settings.game.bombCap.light}`);
   } },
   // Debug
   maint_access_engiebrig: { label: "Change all maintenance doors to engie/brig access only", rights: R_DEBUG, run: (p) => {
@@ -418,20 +418,20 @@ const SECRETS: Record<string, Secret> = {
       d.reqAccess = [];
       d.reqOneAccess = [ACCESS.brig, ACCESS.engine];
     }
-    messageAdmins(`${p.ckey} made all maint doors engineering and brig access-only.`);
+    messageAdmins(`${p.userkey} made all maint doors engineering and brig access-only.`);
   } },
   maint_access_brig: { label: "Change all maintenance doors to brig access only", rights: R_DEBUG, run: (p) => {
     for (const d of atomsOf<Atom & { reqAccess: number[] | null }>("/obj/machinery/door/airlock/maintenance")) {
       if (d.reqAccess?.includes(ACCESS.maint_tunnels)) d.reqAccess = [ACCESS.brig];
     }
-    messageAdmins(`${p.ckey} made all maint doors brig access-only.`);
+    messageAdmins(`${p.userkey} made all maint doors brig access-only.`);
   } },
   infinite_sec: { label: "Remove cap on security officers", rights: R_DEBUG, run: (p) => {
     const j = JOBS.get("Security Officer");
     if (!j) return;
     j.totalPositions = -1;
     j.spawnPositions = -1;
-    messageAdmins(`${p.ckey} has removed the cap on security officers.`);
+    messageAdmins(`${p.userkey} has removed the cap on security officers.`);
   } },
 };
 export let tripleAI = false;
@@ -442,8 +442,8 @@ export const secretsHooks = { toggleCtf: null as null | ((p: Player) => void) };
 async function toggleShuttle(p: Player, id: string, home: string, away: string, what: string) {
   const { SSshuttle } = await import("../game/shuttle/emergency");
   if (SSshuttle.toggleShuttle(id, home, away, false)) return;
-  messageAdmins(`${p.ckey} moved ${what}`);
-  log(LogCategory.Admin, `${p.ckey} moved the ${what.replace(/^the /, "")}`);
+  messageAdmins(`${p.userkey} moved ${what}`);
+  log(LogCategory.Admin, `${p.userkey} moved the ${what.replace(/^the /, "")}`);
 }
 
 const SECTIONS: [string, number, string[]][] = [
@@ -468,8 +468,8 @@ export async function runSecret(p: Player, id: string, value?: string) {
   const s = SECRETS[id];
   if (!s || (s.rights && !p.checkRights(s.rights))) return;
   await s.run(p, value);
-  log(LogCategory.Admin, `${p.ckey} used secret ${id}${value !== undefined ? ` (${value})` : ""}`);
-  secretsLogs.admin.push(`${p.ckey} used secret ${id}`);
+  log(LogCategory.Admin, `${p.userkey} used secret ${id}${value !== undefined ? ` (${value})` : ""}`);
+  secretsLogs.admin.push(`${p.userkey} used secret ${id}`);
 }
 registerUI("secrets", (p, action, params) => {
   if (action !== "run") return;

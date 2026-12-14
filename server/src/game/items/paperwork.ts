@@ -100,7 +100,7 @@ export class Paper extends Item implements UIHost {
         if (!held?.isType("/obj/item/pen")) return false;
         const text = cleanPaperText(String(params.text ?? ""));
         this.info = text;
-        log(LogCategory.Game, `${user.ckey} wrote on ${this.name}: ${text.slice(0, 200).replace(/\n/g, " ")}`);
+        log(LogCategory.Game, `${user.userkey} wrote on ${this.name}: ${text.slice(0, 200).replace(/\n/g, " ")}`);
         this.updateIcon();
         return true;
       }
