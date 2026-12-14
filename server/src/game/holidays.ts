@@ -55,7 +55,6 @@ const SPECIAL: Record<string, (dd: number, mm: number, yy: number, ww: number, d
   // The 256th day of the year
   "/datum/holiday/programmers": (dd, mm, yy) => mm === 9 && dd === (yy % 4 === 0 ? 12 : 13),
   // The last full week of July
-  "/datum/holiday/moth": (_dd, mm, _yy, ww, ddd) => mm === 7 && (ww === 4 || (ww === 5 && ddd === "Sun")),
   // Calibrated against the start and end of Ramadan in 2000, like the original
   "/datum/holiday/ramadan": (_a, _b, _c, _d, _e, now) => Math.floor(((realtime(now) - 285984000) / 864000) % 354.373435326843) === 0,
   "/datum/holiday/ramadan/end": (_a, _b, _c, _d, _e, now) => Math.floor(((realtime(now) - 312768000) / 864000) % 354.373435326843) === 0,

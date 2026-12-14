@@ -16,7 +16,6 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Implant } from "../items/implants";
 import { Organ, insertOrgan } from "../medical/organs";
-import { purrbationRemove } from "../mobs/felinids_moths";
 import { getDNA } from "../genetics/dna";
 import { messageAdmins } from "../announce";
 import { displayTimeText } from "../util";
@@ -164,13 +163,11 @@ export class ImplantChair extends Machinery {
 
 export class GenePurgeChair extends ImplantChair {
   override type = "/obj/machinery/implantchair/genepurge";
-  /** set_species(human), purrbation_remove(), remove_all_mutations() */
+  /** set_species(human), remove_all_mutations() (vmstation: no felinids, so no purrbation_remove()) */
   override async implantAction(m: Living) {
     if (!(m instanceof Human)) return false;
     // lizards go home
     m.setSpecies("/datum/species/human", true);
-    // remove cats
-    purrbationRemove(m);
     // hulks out
     const dna = getDNA(m);
     dna.removeAllMutations();

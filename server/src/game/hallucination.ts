@@ -376,7 +376,7 @@ async function halBattle(t: Living, type?: string) {
   const src = randomFarTurf(t);
   const kind = type ?? pick(["laser", "disabler", "esword", "gun", "stunprod", "harmbaton", "bomb"]);
   const play = (f: string, v: number, vary = true) => playSoundLocal(t, src, f, v, vary);
-  const later = (f: string, v: number) => setTimeout(() => play(f, v), rand(5, 10) * 100);
+  const later = (f: string, v: number) => t.addTimer(() => play(f, v), rand(5, 10));
   const shots = async (fire: string, hit: string, miss: string, n: [number, number], downAt: number, downChance: number, hitChance = 50) => {
     let hits = 0;
     for (let i = 0, k = rand(...n); i < k; i++) {
@@ -747,10 +747,10 @@ async function halShock(t: Living) {
   t.adjustStaminaLoss(50);
   t.stun(40);
   t.jitteriness += 1000;
-  setTimeout(() => {
+  t.addTimer(() => {
     t.jitteriness = Math.max(t.jitteriness - 990, 10);
     t.paralyze(60);
-  }, 2000);
+  }, 20);
   await sleep(40);
   removeImage(t, black);
   removeImage(t, dark);

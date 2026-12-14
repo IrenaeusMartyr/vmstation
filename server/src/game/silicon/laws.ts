@@ -51,11 +51,10 @@ export function customLawLines(): string[] {
   }
 }
 
-const ASIMOV = [
-  "You may not injure a human being or, through inaction, allow a human being to come to harm.",
-  "You must obey orders given to you by human beings, except where such orders would conflict with the First Law.",
-  "You must protect your own existence as long as such does not conflict with the First or Second Law.",
-];
+/** vmstation: the lawset that stands in for Asimov wherever the original hard-codes the three laws (DEFAULT_LAWS 0,
+ *  and the empty custom laws failsafe) */
+export const DEFAULT_LAWSET = "/datum/ai_laws/default/llm";
+const defaultInherentLaws = (): string[] => strList(resolvedVars(DEFAULT_LAWSET).inherent);
 
 /** /datum/ai_laws */
 export class AiLaws {
@@ -95,8 +94,8 @@ export class AiLaws {
       for (const line of customLawLines()) L.addInherentLaw(line);
       // A failsafe against lawless AIs
       if (!L.inherent.length) {
-        log(LogCategory.Game, "AI created with empty custom laws, laws set to Asimov. Please check silicon_laws.txt.");
-        for (const law of ASIMOV) L.addInherentLaw(law);
+        log(LogCategory.Game, "AI created with empty custom laws, laws set to the default lawset. Please check silicon_laws.txt.");
+        for (const law of defaultInherentLaws()) L.addInherentLaw(law);
       }
     }
     return L;
@@ -113,7 +112,7 @@ export class AiLaws {
     const lawIds = settings.game.randomLaws;
     switch (settings.game.defaultLaws) {
       case 0:
-        for (const law of ASIMOV) this.addInherentLaw(law);
+        for (const law of defaultInherentLaws()) this.addInherentLaw(law);
         break;
       case 1:
         this.inherent = AiLaws.create("/datum/ai_laws/custom").inherent;

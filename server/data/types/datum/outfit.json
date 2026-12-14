@@ -335,36 +335,6 @@
   },
   "parent": "/datum/outfit"
  },
- "/datum/outfit/cat_butcher": {
-  "vars": {
-   "name": "Cat Butcher Uniform",
-   "uniform": {
-    "$type": "/obj/item/clothing/under/rank/medical/doctor/green"
-   },
-   "suit": {
-    "$type": "/obj/item/clothing/suit/apron/surgical"
-   },
-   "shoes": {
-    "$type": "/obj/item/clothing/shoes/sneakers/white"
-   },
-   "gloves": {
-    "$type": "/obj/item/clothing/gloves/color/latex/nitrile"
-   },
-   "ears": {
-    "$type": "/obj/item/radio/headset"
-   },
-   "back": {
-    "$type": "/obj/item/storage/backpack/satchel/med"
-   },
-   "id": {
-    "$type": "/obj/item/card/id"
-   },
-   "glasses": {
-    "$type": "/obj/item/clothing/glasses/hud/health"
-   }
-  },
-  "parent": "/datum/outfit"
- },
  "/datum/outfit/centcom": {
   "vars": {},
   "parent": "/datum/outfit"
@@ -4522,5 +4492,87 @@
    }
   },
   "parent": "/datum/outfit"
+ },
+ "/datum/outfit/centcom/centcom_intern": {
+  "vars": {
+   "name": "CentCom Intern",
+   "id": {
+    "$type": "/obj/item/card/id/centcom"
+   },
+   "uniform": {
+    "$type": "/obj/item/clothing/under/rank/centcom/officer"
+   },
+   "back": {
+    "$type": "/obj/item/storage/backpack/satchel"
+   },
+   "box": {
+    "$type": "/obj/item/storage/box/survival"
+   },
+   "belt": {
+    "$type": "/obj/item/melee/classic_baton"
+   },
+   "ears": {
+    "$type": "/obj/item/radio/headset/headset_cent"
+   },
+   "glasses": {
+    "$type": "/obj/item/clothing/glasses/sunglasses"
+   },
+   "gloves": {
+    "$type": "/obj/item/clothing/gloves/color/black"
+   },
+   "shoes": {
+    "$type": "/obj/item/clothing/shoes/sneakers/black"
+   },
+   "lPocket": {
+    "$type": "/obj/item/ammo_box/a762"
+   },
+   "rPocket": {
+    "$type": "/obj/item/ammo_box/a762"
+   },
+   "lHand": {
+    "$type": "/obj/item/gun/ballistic/rifle/boltaction"
+   }
+  },
+  "parent": "/datum/outfit/centcom"
+ },
+ "/datum/outfit/centcom/centcom_intern/unarmed": {
+  "vars": {
+   "name": "CentCom Intern (Unarmed)",
+   "belt": null,
+   "lPocket": null,
+   "rPocket": null,
+   "lHand": null
+  },
+  "parent": "/datum/outfit/centcom/centcom_intern"
+ },
+ "/datum/outfit/centcom/centcom_intern/leader": {
+  "vars": {
+   "name": "CentCom Head Intern",
+   "suit": {
+    "$type": "/obj/item/clothing/suit/armor/vest"
+   },
+   "suitStore": {
+    "$type": "/obj/item/gun/ballistic/rifle/boltaction"
+   },
+   "belt": {
+    "$type": "/obj/item/melee/baton/loaded"
+   },
+   "head": {
+    "$type": "/obj/item/clothing/head/soft/green"
+   },
+   "lHand": {
+    "$type": "/obj/item/megaphone"
+   }
+  },
+  "parent": "/datum/outfit/centcom/centcom_intern"
+ },
+ "/datum/outfit/centcom/centcom_intern/leader/unarmed": {
+  "vars": {
+   "name": "CentCom Head Intern (Unarmed)",
+   "suitStore": null,
+   "lPocket": null,
+   "rPocket": null
+  },
+  "parent": "/datum/outfit/centcom/centcom_intern/leader"
  }
 }

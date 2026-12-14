@@ -31121,7 +31121,6 @@
     ],
     "bQl": [
       {"type": "/obj/structure/table/wood"},
-      {"type": "/obj/item/toy/plush/carpplushie", "vars": {"color": "red", "name": "Nanotrasen wildlife department space carp plushie"}},
       {"type": "/turf/open/floor/carpet"},
       {"type": "/area/bridge/showroom/corporate"}
     ],

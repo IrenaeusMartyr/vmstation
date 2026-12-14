@@ -69,11 +69,10 @@ test("ghost views, death and clicking", async () => {
 
   // Orbiting: the ghost turns as it goes round
   ghost.orbit(living);
-  ghost.orbitStarted = Date.now() - 500; // a quarter of a lap
   ghost.followOrbit();
-  assert.ok(ghost.turn !== 0, `turned (${ghost.turn})`);
+  assert.ok(ghost.loopAnimation.offsets.slice(1).every((o: any) => o.turn < -90), "turned as it goes");
   ghost.stopOrbit();
-  assert.equal(ghost.turn, 0, "upright again");
+  assert.ok(ghost.loopAnimation.offsets.every((o: any) => o.turn === undefined), "upright again");
 
   // Right click: Pick up
   const crowbar = world.spawn<any>("/obj/item/crowbar", at(7, 6));

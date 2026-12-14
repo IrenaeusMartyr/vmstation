@@ -2838,6 +2838,9 @@
      "$type": "/obj/item/reagent_containers/glass/bottle/beesease"
     },
     {
+     "$type": "/obj/item/reagent_containers/glass/bottle/ancient_coronavirus"
+    },
+    {
      "$type": "/obj/item/storage/box/syringes"
     },
     {

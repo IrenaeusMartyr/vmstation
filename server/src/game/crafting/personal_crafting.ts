@@ -200,6 +200,7 @@ class PersonalCrafting {
     for (const P of parts) if (!(P instanceof Atom)) (I as Atom & { reagents?: { add(t: string, v: number): unknown } | null }).reagents?.add(P.type, P.volume);
     I.checkParts(parts.filter((P): P is Atom => P instanceof Atom), R);
     SSblackbox.recordFeedback(FeedbackType.Tally, "object_crafted", 1, I.type);
+    world.events.emit("crafted", user, R, I);
     return null;
   }
 

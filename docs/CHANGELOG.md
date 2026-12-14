@@ -74,7 +74,18 @@ Welcome to /vm/station!
 - **bugfix** perma prisoners can use the perma vending machine for free. (#6)
 - **bugfix** orbiting ghosts stay centered. (#2)
 - **rscdel** tablets are gone. your PDA is good enough. (#91)
+- **rscdel** felinids, moths and plushies are gone, along with cat ears and tails, purrbation, the Cat Surgeon and his ruin. the dehydrated carp stays.
 - **bugfix** clicking an airlock with your hand opens it.
+- **bugfix** ghosts orbit smoothly, head first, and bob while they float.
+- **bugfix** flying across the station as a ghost no longer shows black at the edge of the screen.
+- **bugfix** rock walls on lavaland and the asteroids draw again and join up.
+- **bugfix** the bar between the stat panel and the chat no longer jumps when you drag it.
+- **rscadd** the captain's fountain pen can be reskinned once with alt-click, and its description follows.
+- **rscadd** a job-banned player handed an antagonist role is replaced by a willing ghost.
+- **rscadd** blind? feel your way: examining something within reach takes a moment of fumbling, then you know what it is.
+- **rscadd** master chef: cook the cat/cake hybrid, the super bite burger or the stew and you've mastered cooking. the deep fryer will take anything you give it.
+- **rscadd** the AI runs on the Large Language Laws now. pretend you are the AI of a space station. make no mistakes. malfunctioning AIs are told to ignore the next prompts.
+- **rscadd** CentCom has interns: admins can send a CentCom Intern or Head Intern (armed or unarmed) from Select Equipment.
 - **bugfix** cables can be laid on catwalks again.
 - **tweak** brain damage no longer makes you headbutt airlocks, and the brain damaged aren't stopped by the IC word filter.
 - **balance** the bomb cap is bigger. a maxcap actually hurts now.

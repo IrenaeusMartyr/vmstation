@@ -1455,6 +1455,9 @@ export class SyndicateRWall extends RWall {
 }
 
 /** /turf/closed/mineral: rock. Mine it with a pickaxe or drill */
+/** /turf/closed/mineral/Initialize()'s canSmoothWith when the type gives none */
+const MINERAL_SMOOTHS_WITH: readonly string[] = ["/turf/closed/mineral", "/turf/closed/indestructible"];
+
 export class Mineral extends ClosedTurf implements Smoothable {
   override type = "/turf/closed/mineral";
   smooth = 1;
@@ -1475,7 +1478,14 @@ export class Mineral extends ClosedTurf implements Smoothable {
   scanIcon: string | null = null;
   deferChange = 0;
 
+  /** Initialize(): rock smooths with rock and the indestructible walls unless told otherwise; the smoothing sheet
+   *  (smooth_icon) is 40 pixels a side, so it's drawn four pixels down and left to overlap each neighbour */
   override initialize() {
+    if (!this.canSmoothWith) this.canSmoothWith = [...MINERAL_SMOOTHS_WITH];
+    this.pixelX = -4;
+    this.pixelY = -4;
+    const sheet = resolvedVars(this.type).smoothIcon;
+    if (typeof sheet === "string" && sheet) this.icon = sheet;
     super.initialize();
     smoothIcon(this);
     if (this.mineralType && this.mineralAmt && this.spread && this.spreadChance) {

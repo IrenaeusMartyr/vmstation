@@ -77,14 +77,6 @@ export function randomUniquePlasmamanName(): string {
   return unique(() => capitalize(plasmamanName()));
 }
 
-/** moth_name() */
-export function mothName(): string {
-  return `${pick(namesFile("moth_first"))} ${pick(namesFile("moth_last"))}`;
-}
-/** random_unique_moth_name() */
-export function randomUniqueMothName(): string {
-  return unique(() => `${capitalize(pick(namesFile("moth_first")))} ${capitalize(pick(namesFile("moth_last")))}`);
-}
 
 /** squid_name() */
 export function squidName(gender: string): string {
@@ -109,6 +101,5 @@ export function randomFeatures(): Record<string, string> {
     ethcolor: ETHEREAL_COLOR_LIST[pick(Object.keys(ETHEREAL_COLOR_LIST))],
     tail_lizard: any("tails/lizard"), tail_human: "None", wings: "None", snout: any("snouts"), horns: any("horns"), ears: "None",
     frills: any("frills"), spines: any("spines"), body_markings: any("body_markings"), legs: "Normal Legs", caps: any("caps"),
-    moth_wings: any("moth_wings"), moth_markings: any("moth_markings"),
   };
 }

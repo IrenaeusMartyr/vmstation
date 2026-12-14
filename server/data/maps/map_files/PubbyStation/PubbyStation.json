@@ -1445,7 +1445,6 @@
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Permabrig Cell 2", "network": ["ss13", "prison"]}},
       {"type": "/obj/item/radio/intercom", "vars": {"desc": "Talk through this. It looks like it has been modified to not broadcast.", "name": "Prison Intercom (General)", "pixelY": 24, "prisonRadio": 1}},
       {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
-      {"type": "/obj/item/toy/plush/slimeplushie"},
       {"type": "/obj/effect/decal/cleanable/dirt"},
       {"type": "/turf/open/floor/plasteel"},
       {"type": "/area/security/prison"}
@@ -1470,7 +1469,6 @@
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Permabrig Cell 1", "network": ["ss13", "prison"]}},
       {"type": "/obj/item/radio/intercom", "vars": {"desc": "Talk through this. It looks like it has been modified to not broadcast.", "name": "Prison Intercom (General)", "pixelY": 24, "prisonRadio": 1}},
       {"type": "/obj/machinery/light/small", "vars": {"dir": 1}},
-      {"type": "/obj/item/toy/plush/lizardplushie"},
       {"type": "/obj/effect/decal/cleanable/dirt"},
       {"type": "/turf/open/floor/plasteel"},
       {"type": "/area/security/prison"}

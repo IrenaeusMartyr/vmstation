@@ -116,19 +116,6 @@ export class LaserPointer extends Item {
     }
     if (targloc) {
       const near = world.mobsInView(targloc, 1);
-      // catpeople
-      for (const H of near) {
-        if (!(H instanceof Human) || H.speciesId !== "felinid" || H.incapacitated() || H.eyeBlind) continue;
-        if (!(user instanceof Living) || !user.lying) {
-          // kitty always looks at the light
-          H.dir = getDir(H, targloc) || H.dir;
-          if (prob(this.effectchance)) {
-            H.visibleMessage(`<span class='warning'>${e(H.name)} makes a grab for the light!</span>`, "<span class='userdanger'>LIGHT!</span>");
-            moveOnto(H, targloc);
-            log(LogCategory.Attack, `${user.ckey} moved ${H.ckey ?? H.name} with a laser pointer`);
-          } else H.visibleMessage(`<span class='notice'>${e(H.name)} looks briefly distracted by the light.</span>`, "<span class='warning'> You're briefly tempted by the shiny light... </span>");
-        } else H.visibleMessage(`<span class='notice'>${e(H.name)} stares at the light</span>`, "<span class='warning'> You stare at the light... </span>");
-      }
       // cats!
       for (const C of near) {
         if (!(C instanceof Living) || !C.isType("/mob/living/simple_animal/pet/cat")) continue;

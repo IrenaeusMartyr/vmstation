@@ -1,7 +1,6 @@
-// Plushies (game/objects/items/plushes.dm): they squeak, you can pet them, rip the stuffing out and hide a grenade
-// inside (petting it then primes the grenade), and bash two together to make them kiss, then marry, then have a little
-// plush Jr. Love isn't always returned, and a jilted plushie remembers. A Ratvar and a Nar'Sie plushie brought next
-// to each other fight it out. The dehydrated carp (dehy_carp.dm) is a carp plushie that grows into a carp when wet.
+// The plush base (game/objects/items/plushes.dm), kept for the dehydrated carp (dehy_carp.dm), a carp plushie that
+// grows into a carp when wet: it squeaks, can be petted, have its stuffing ripped out and a grenade hidden inside, and
+// kisses, marries and has a little plush Jr. with another plush. vmstation removed every other plushie.
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -14,8 +13,6 @@ import { Grenade } from "../combat/weapons";
 import { addSqueak } from "../components/squeak";
 import { addFingerprint } from "../forensics";
 import { areaCoord, keyName } from "../investigate";
-import { sendSpeech } from "../speech";
-import { explosion } from "../explosion";
 import { log, LogCategory } from "../../log";
 import { pick, prob, pTheyre } from "../util";
 
@@ -24,20 +21,10 @@ type PlushGender = "male" | "female" | "neuter";
 /** squeak_override: the plushes with their own squeak, and their subtypes */
 const SQUEAK_OVERRIDES: [string, Record<string, number>][] = [
   ["/obj/item/toy/plush/carpplushie", { "sound/weapons/bite.ogg": 1 }],
-  ["/obj/item/toy/plush/bubbleplush", { "sound/magic/demon_attack1.ogg": 1 }],
-  ["/obj/item/toy/plush/lizardplushie", { "sound/weapons/slash.ogg": 1 }],
-  ["/obj/item/toy/plush/snakeplushie", { "sound/weapons/bite.ogg": 1 }],
-  ["/obj/item/toy/plush/nukeplushie", { "sound/effects/hit_punch.ogg": 1 }],
-  ["/obj/item/toy/plush/slimeplushie", { "sound/effects/blobattack.ogg": 1 }],
-  ["/obj/item/toy/plush/beeplushie", { "sound/voice/moth/scream_moth.ogg": 1 }],
 ];
 
 /** The plushes that aren't NEUTER, so don't get a gender at random */
 const GENDERS: [string, PlushGender][] = [
-  ["/obj/item/toy/plush/plushvar", "male"],
-  ["/obj/item/toy/plush/narplush", "female"],
-  ["/obj/item/toy/plush/slimeplushie", "female"],
-  ["/obj/item/toy/plush/beeplushie", "female"],
 ];
 
 /** breeding_blacklist: you cannot have sexual relations with this plush */
@@ -390,114 +377,6 @@ export class Plush extends Item {
   }
 }
 
-/** /obj/item/toy/plush/plushvar: Ratvar, who fights any Nar'Sie plushie that comes near */
-export class PlushVar extends Plush {
-  override type = "/obj/item/toy/plush/plushvar";
-  clashTarget: NarPlush | null = null;
-
-  /** Moved() */
-  onMoved() {
-    if (this.clashTarget) return;
-    const P = [...world.inRange(this, 1)].find((A): A is NarPlush => A instanceof NarPlush);
-    if (P && P.loc?.isType("/turf/open") && !P.clashing) void this.clashOfThePlushies(P);
-  }
-
-  async clashOfThePlushies(P: NarPlush) {
-    this.clashTarget = P;
-    P.clashing = true;
-    this.say("YOU.");
-    P.say("Ratvar?!");
-    let aWinnarIs: Plush | null = null;
-    let victoryChance = 10;
-    // Did either of them go away during the last pause? Returns true if the fight's over
-    const gone = () => {
-      if (this.destroyed) {
-        P.clashing = false;
-        return true;
-      }
-      if (P.destroyed) {
-        this.clashTarget = null;
-        return true;
-      }
-      return false;
-    };
-    // We only fight ten times max
-    for (let i = 1; i <= 10; i++) {
-      if (gone()) return;
-      if (!this.adjacent(P)) {
-        this.visibleMessage("<span class='warning'>The two plushies angrily flail at each other before giving up.</span>");
-        this.clashTarget = null;
-        P.clashing = false;
-        return;
-      }
-      this.playSound("sound/magic/clockwork/ratvar_attack.ogg", 50, true);
-      await sleep(this, 2.4);
-      if (gone()) return;
-      if (prob(victoryChance)) {
-        aWinnarIs = this;
-        break;
-      }
-      spinOnce(P);
-      await sleep(this, 5);
-      if (gone()) return;
-      P.playSound("sound/magic/clockwork/narsie_attack.ogg", 50, true);
-      await sleep(this, 3.3);
-      if (gone()) return;
-      if (prob(victoryChance)) {
-        aWinnarIs = P;
-        break;
-      }
-      spinOnce(this);
-      victoryChance += 10;
-      await sleep(this, 5);
-    }
-    if (!aWinnarIs) aWinnarIs = pick<Plush>([this, P]);
-    if (aWinnarIs === this) {
-      this.say(pick(["DIE.", "ROT."]));
-      P.say(pick(["Nooooo...", "Not die. To y-", "Die. Ratv-", "Sas tyen re-"]));
-      this.playSound("sound/magic/clockwork/anima_fragment_attack.ogg", 50, true);
-      P.playSound("sound/magic/demon_dies.ogg", 50, true);
-      explosion(P, 0, 0, 1);
-      P.qdel();
-      this.clashTarget = null;
-    } else {
-      this.say("NO! I will not be banished again...");
-      P.say(pick(["Ha.", "Ra'sha fonn dest.", "You fool. To come here."]));
-      this.playSound("sound/magic/clockwork/anima_fragment_death.ogg", 62, true);
-      P.playSound("sound/magic/demon_attack1.ogg", 50, true);
-      explosion(this, 0, 0, 1);
-      this.qdel();
-      P.clashing = false;
-    }
-  }
-
-  override say(message: string) {
-    sendSpeech(this, message, 7, [], this.defaultLanguage(), null);
-  }
-}
-
-/** /obj/item/toy/plush/narplush: Nar'Sie, who picks a fight with any Ratvar plushie she's moved next to */
-export class NarPlush extends Plush {
-  override type = "/obj/item/toy/plush/narplush";
-  clashing = false;
-
-  /** Moved() */
-  onMoved() {
-    const P = [...world.inRange(this, 1)].find((A): A is PlushVar => A instanceof PlushVar);
-    if (P && P.loc?.isType("/turf/open") && !P.clashTarget && !this.clashing) void P.clashOfThePlushies(this);
-  }
-
-  override say(message: string) {
-    sendSpeech(this, message, 7, [], this.defaultLanguage(), null);
-  }
-}
-
-// /obj/item/toy/plush/awakenedplushie's edit_complainer waits on COMSIG_GLOB_VAR_EDIT, which nothing ever sends
-
-world.events.on("movableMoved", (AM: Movable) => {
-  if (AM instanceof PlushVar || AM instanceof NarPlush) AM.onMoved();
-});
-
 /**
  * /obj/item/toy/plush/carpplushie/dehy_carp (dehy_carp.dm): a plush that grows into a space carp when it gets wet.
  * Whoever pets it first owns it
@@ -575,6 +454,4 @@ export class DehydratedCarp extends Plush {
 }
 
 registerType("/obj/item/toy/plush", Plush);
-registerType("/obj/item/toy/plush/plushvar", PlushVar);
-registerType("/obj/item/toy/plush/narplush", NarPlush);
 registerType("/obj/item/toy/plush/carpplushie/dehy_carp", DehydratedCarp);

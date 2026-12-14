@@ -9473,7 +9473,6 @@
       {"type": "/area/awaymission/snowdin/cave"}
     ],
     "ED": [
-      {"type": "/obj/item/toy/plush/nukeplushie"},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/awaymission/snowdin/cave"}
     ],

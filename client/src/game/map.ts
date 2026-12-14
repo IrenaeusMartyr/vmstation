@@ -64,6 +64,9 @@ interface AtomView {
   progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
   /** A running transform animation (animate() on translate matrices) */
   animation?: Phaser.Tweens.TweenChain;
+  /** The sprites the running animation moves, from where they were drawn, and how to put them where it has got to.
+   *  A rebuild (any appearance change) draws new sprites, which are bound in their place */
+  animBind?: { sprites: Phaser.GameObjects.Sprite[]; base: (readonly [number, number])[]; apply(): void };
   /** Status display text and friends (original maptext). Plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
   maptext?: Phaser.GameObjects.Text;
 }
@@ -459,6 +462,12 @@ export class MapScene extends Phaser.Scene {
       else v.sprites.push(info);
     }
     if (v.maptext) v.container.add(v.maptext); // on top of the icon
+    // A running animation carries on with the new sprites
+    if (v.animBind) {
+      v.animBind.sprites = v.sprites.map((i) => i.sprite);
+      v.animBind.base = v.animBind.sprites.map((sp) => [sp.x, sp.y] as const);
+      v.animBind.apply();
+    }
     this.updateDepth(v);
   }
 
@@ -586,6 +595,15 @@ export class MapScene extends Phaser.Scene {
     if (f) {
       cx = f.container.x;
       cy = f.container.y;
+      // A glide never leaves the camera further behind the eye than the tiles sent round the view, or the
+      // black past them shows (a ghost flying across the station steps faster than it glides)
+      const vis = this.visible;
+      if (vis && this.eye.x) {
+        const margin = Math.max(0, (vis.w - this.viewW) / 2) * TILE;
+        const c = tileCenter(this.eye.x, this.eye.y);
+        cx = Math.min(c.x + margin, Math.max(c.x - margin, cx));
+        cy = Math.min(c.y + margin, Math.max(c.y - margin, cy));
+      }
     } else if (this.eye.x) {
       const c = tileCenter(this.eye.x, this.eye.y);
       cx = c.x;
@@ -960,29 +978,36 @@ export class MapScene extends Phaser.Scene {
       }
       a.animation?.destroy();
       a.animation = undefined;
-      const sprites = a.sprites.map((s) => s.sprite);
-      const base = sprites.map((s) => [s.x, s.y] as const);
+      a.animBind = undefined;
       const baseAlpha = a.container.alpha;
       const offset = { px: 0, py: 0, alpha: baseAlpha * 255, turn: 0 };
-      const apply = () => {
-        const rad = (offset.turn * Math.PI) / 180;
-        const cos = Math.cos(rad);
-        const sin = Math.sin(rad);
-        sprites.forEach((s, i) => {
-          // Turned about the sprite's middle: the origin moved by the middle's offset less its rotated offset
-          const vx = (0.5 - s.originX) * s.displayWidth;
-          const vy = (0.5 - s.originY) * s.displayHeight;
-          s.setAngle(offset.turn);
-          s.setPosition(base[i][0] + offset.px + vx - (vx * cos - vy * sin), base[i][1] - offset.py + vy - (vx * sin + vy * cos));
-        });
-        a.container.setAlpha(offset.alpha / 255);
+      const bind: NonNullable<AtomView["animBind"]> = {
+        sprites: a.sprites.map((s) => s.sprite),
+        base: [],
+        apply: () => {
+          const rad = (offset.turn * Math.PI) / 180;
+          const cos = Math.cos(rad);
+          const sin = Math.sin(rad);
+          bind.sprites.forEach((s, i) => {
+            if (!s.active) return;
+            // Turned about the sprite's middle: the origin moved by the middle's offset less its rotated offset
+            const vx = (0.5 - s.originX) * s.displayWidth;
+            const vy = (0.5 - s.originY) * s.displayHeight;
+            s.setAngle(offset.turn);
+            s.setPosition(bind.base[i][0] + offset.px + vx - (vx * cos - vy * sin), bind.base[i][1] - offset.py + vy - (vx * sin + vy * cos));
+          });
+          a.container.setAlpha(offset.alpha / 255);
+        },
       };
+      bind.base = bind.sprites.map((s) => [s.x, s.y] as const);
+      const apply = bind.apply;
       if (!f.offsets?.length) return;
+      a.animBind = bind;
       a.animation = this.tweens.chain({
         targets: offset,
         loop: f.loop ? -1 : 0,
         tweens: f.offsets.map((o) => ({ px: o.px, py: o.py, ...(o.alpha !== undefined && { alpha: o.alpha }), ...(o.turn !== undefined && { turn: o.turn }), duration: o.ms, onUpdate: apply })),
-        onStop: () => ((offset.px = offset.py = offset.turn = 0), (offset.alpha = baseAlpha * 255), apply()),
+        onStop: () => ((offset.px = offset.py = offset.turn = 0), (offset.alpha = baseAlpha * 255), apply(), a.animBind === bind && (a.animBind = undefined)),
       });
       return;
     }

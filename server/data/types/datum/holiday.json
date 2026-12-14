@@ -312,12 +312,6 @@
   },
   "parent": "/datum/holiday"
  },
- "/datum/holiday/moth": {
-  "vars": {
-   "name": "Moth Week"
-  },
-  "parent": "/datum/holiday"
- },
  "/datum/holiday/mother": {
   "vars": {
    "name": "Mother's Day",

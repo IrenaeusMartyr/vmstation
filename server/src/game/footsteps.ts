@@ -39,7 +39,7 @@ export const HEAVYFOOTSTEP: Record<string, StepSet> = {
 };
 
 // GLOB.shoefootmob etc (is_helpers.dm)
-const SHOEFOOT = ["/mob/living/carbon/human", "/mob/living/simple_animal/cow", "/mob/living/simple_animal/hostile/cat_butcherer", "/mob/living/simple_animal/hostile/faithless",
+const SHOEFOOT = ["/mob/living/carbon/human", "/mob/living/simple_animal/cow", "/mob/living/simple_animal/hostile/faithless",
   "/mob/living/simple_animal/hostile/nanotrasen", "/mob/living/simple_animal/hostile/pirate", "/mob/living/simple_animal/hostile/russian", "/mob/living/simple_animal/hostile/syndicate",
   "/mob/living/simple_animal/hostile/wizard", "/mob/living/simple_animal/hostile/zombie", "/mob/living/simple_animal/hostile/retaliate/clown", "/mob/living/simple_animal/hostile/retaliate/spaceman",
   "/mob/living/simple_animal/hostile/retaliate/nanotrasenpeace", "/mob/living/simple_animal/hostile/retaliate/goat", "/mob/living/carbon/true_devil"];

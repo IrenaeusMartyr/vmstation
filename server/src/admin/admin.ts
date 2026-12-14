@@ -47,7 +47,7 @@ import { equipOutfit } from "../game/jobs";
 import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
 import { allSpecies, featureAccessoryKind } from "../game/mobs/species";
 /** The dna.features chosen from sprite accessories (the preferences' features list, less the colours) */
-const ALL_PARTS = ["tail_lizard", "tail_human", "snout", "horns", "ears", "wings", "frills", "spines", "body_markings", "legs", "moth_wings", "moth_markings"];
+const ALL_PARTS = ["tail_lizard", "tail_human", "snout", "horns", "ears", "wings", "frills", "spines", "body_markings", "legs"];
 const partOptions = (part: string) => {
   const kind = featureAccessoryKind(part);
   return kind ? accessories(kind) : [];

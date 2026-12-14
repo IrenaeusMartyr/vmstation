@@ -24,10 +24,13 @@ www.vmstation.net/wiki     the wiki
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |
-| `docs/` | PORT-LEDGER.md (what got ported) and CHANGELOG.md (shown to players) |
+| `docs/` | PORT-LEDGER.md (what got ported), featurefix-ledger.md (fixes and features since the port) and CHANGELOG.md (shown to players) |
 | `wiki/` | the wiki (served at /wiki). `tg2019/` = imported 2019 /tg/ pages (CC BY-SA), `pages/` = our pages and our additions on top of the 2019 ones, `build.sh` builds it into `wiki/dist` |
 
 ## Running it
+
+You need Node.js 20 or newer. MariaDB is optional (see Settings), and Python 3 only for the map editor and the
+conversion scripts.
 
 ```bash
 build/install.sh          # npm install
@@ -41,6 +44,15 @@ server exits with code 77 and `run.sh` boots it straight back up for the next ro
 
 `build/dev.sh` runs everything on http://localhost:3100 using the testing config: client changes hot reload, server changes restart the server
 (dev login enabled, 60 second lobby; set VMSTATION_LOBBY_SECONDS to change it).
+
+## Tests
+
+```bash
+build/test.sh                                   # every server test (slow: each one boots the game)
+cd server && VMSTATION_ENV=testing npx tsx --test --test-force-exit test/featurefix.test.ts   # one of them
+```
+
+Tests use `.env.testing`. They live in `server/test/`, one file per system, and boot the real game on a small map.
 
 ## Running it as a service (Linux)
 

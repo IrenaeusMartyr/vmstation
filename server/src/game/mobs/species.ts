@@ -1616,8 +1616,6 @@ const MUTANT_BODYPART_LISTS: Readonly<Record<string, readonly [kind: string, fea
   wings: ["wings", "wings"],
   wingsopen: ["wings_open", "wings"],
   legs: ["legs", "legs"],
-  moth_wings: ["moth_wings", "moth_wings"],
-  moth_markings: ["moth_markings", "moth_markings"],
   caps: ["caps", "caps"],
 };
 /** The sprite accessory a mutant bodypart is drawn with */

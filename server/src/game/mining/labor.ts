@@ -167,8 +167,9 @@ export function aloneInArea(theArea: Atom | null, mustBeAlone: Mob, checkType = 
 /** /obj/machinery/mineral/labor_points_checker: swipe a prisoner ID to see where you stand */
 export class LaborPointsChecker extends MineralMachine {
   override type = "/obj/machinery/mineral/labor_points_checker";
+  /** attack_hand(): a look at it, unless blind (whose examine is this touch, tgstation#52727) */
   override attackHand(user: Mob) {
-    if (super.attackHand(user)) return true;
+    if (super.attackHand(user) || user.isBlind()) return true;
     user.examinate(this);
     return true;
   }

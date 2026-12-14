@@ -42,7 +42,7 @@ export function isEasterTime(now: Date) {
 }
 
 // ---- prize eggs ----
-const PRIZES = ["/obj/item/clothing/head/bunnyhead", "/obj/item/clothing/suit/bunnysuit", "/obj/item/reagent_containers/food/snacks/grown/carrot", "/obj/item/reagent_containers/food/snacks/chocolateegg", "/obj/item/toy/balloon", "/obj/item/toy/gun", "/obj/item/toy/sword", "/obj/item/toy/foamblade", "/obj/item/toy/prize/ripley", "/obj/item/toy/prize/honk", "/obj/item/toy/plush/carpplushie", "/obj/item/toy/redbutton", "/obj/item/clothing/head/collectable/rabbitears"];
+const PRIZES = ["/obj/item/clothing/head/bunnyhead", "/obj/item/clothing/suit/bunnysuit", "/obj/item/reagent_containers/food/snacks/grown/carrot", "/obj/item/reagent_containers/food/snacks/chocolateegg", "/obj/item/toy/balloon", "/obj/item/toy/gun", "/obj/item/toy/sword", "/obj/item/toy/foamblade", "/obj/item/toy/prize/ripley", "/obj/item/toy/prize/honk", "/obj/item/toy/redbutton", "/obj/item/clothing/head/collectable/rabbitears"];
 export class Egg extends Snack {
   override type = "/obj/item/reagent_containers/food/snacks/egg";
   containsPrize = false;

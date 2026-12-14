@@ -299,22 +299,6 @@
   },
   "parent": "/datum/crafting_recipe"
  },
- "/datum/crafting_recipe/catwhip": {
-  "vars": {
-   "name": "Cat O' Nine Tails",
-   "result": {
-    "$type": "/obj/item/melee/chainofcommand/tailwhip/kitty"
-   },
-   "reqs": {
-    "/obj/item/organ/tail/cat": 1,
-    "/obj/item/stack/cable_coil": 1
-   },
-   "time": 40,
-   "category": "Weaponry",
-   "subcategory": "Weapons"
-  },
-  "parent": "/datum/crafting_recipe"
- },
  "/datum/crafting_recipe/chainsaw": {
   "vars": {
    "name": "Chainsaw",
@@ -4637,21 +4621,6 @@
    "time": 100,
    "category": "Weaponry",
    "subcategory": "Weapons"
-  },
-  "parent": "/datum/crafting_recipe"
- },
- "/datum/crafting_recipe/kittyears": {
-  "vars": {
-   "name": "Kitty Ears",
-   "result": {
-    "$type": "/obj/item/clothing/head/kitty/genuine"
-   },
-   "time": 10,
-   "reqs": {
-    "/obj/item/organ/tail/cat": 1,
-    "/obj/item/organ/ears/cat": 1
-   },
-   "category": "Misc"
   },
   "parent": "/datum/crafting_recipe"
  },

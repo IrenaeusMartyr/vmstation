@@ -306,7 +306,6 @@
     "XA": [
       {"type": "/obj/structure/fluff/bus/passable/seat"},
       {"type": "/obj/effect/decal/cleanable/dirt"},
-      {"type": "/obj/item/toy/plush/awakenedplushie"},
       {"type": "/turf/open/floor/plasteel/airless/dark", "vars": {"iconState": "bus"}},
       {"type": "/area/ruin/unpowered/no_grav"}
     ]

@@ -1,7 +1,7 @@
 // Suicide (client/verbs/suicide.dm): canSuicide's checks, the human verb with nothing in hand and with an item's
 // suicide_act (two hundred damage of its type, a shameful failure), the brain remembering it, the tank's valve
 // bursting a body over a thousand kilopascals, the jetpack's suffocation, a cyborg powering down with its MMI marked,
-// a simple animal falling down, virtual reality refusing
+// a simple animal falling down, virtual reality refusing, the hand teleporter taking a head through a portal
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
@@ -23,7 +23,7 @@ test("suicide", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];
     h.toChat = (m: string) => said.push(m);
-    h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+    h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {}, wingetInputText: async () => null };
     return { h, said };
   };
   const brainOf = (h: any) => h.contents.find((c: any) => c.isType("/obj/item/organ/brain"));
@@ -101,7 +101,7 @@ test("suicide", async () => {
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
   const bSaid2: string[] = [];
   borg.toChat = (m: string) => bSaid2.push(m);
-  borg.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  borg.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {}, wingetInputText: async () => null };
   const mmi = world.spawn<any>("/obj/item/mmi", null);
   mmi.brain = world.spawn<any>("/obj/item/organ/brain", mmi);
   borg.mmi = mmi;
@@ -124,4 +124,13 @@ test("suicide", async () => {
   await suicide(vr);
   assert.ok(vrSaid.includes("<span class='warning'>I'm sorry Neo, I'm afraid you can't do that.</span>"));
   assert.notEqual(vr.stat, Stat.Dead);
+
+  // The hand teleporter takes the head through a weak portal to a random safe level
+  const { getBodypart, BODY_ZONE_HEAD } = await import("../src/game/mobs/bodyparts");
+  const { h: t } = spawnHuman();
+  t.putInActiveHand(world.spawn<any>("/obj/item/hand_tele", floor));
+  await suicide(t);
+  assert.ok(t.suiciding);
+  assert.ok(!getBodypart(t, BODY_ZONE_HEAD), "the head went through the portal");
+  assert.equal(t.stat, Stat.Dead);
 });

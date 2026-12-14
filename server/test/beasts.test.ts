@@ -1,5 +1,5 @@
-// bear.dm, tree.dm, faithless.dm, cat_butcher.dm, nanotrasen.dm and mushroom.dm: armouring a bear, trees breathing
-// carbon dioxide into oxygen, the cat butcherer taking tails, soldiers calling for backup, and mushrooms rolling their
+// bear.dm, tree.dm, faithless.dm, nanotrasen.dm and mushroom.dm: armouring a bear, trees breathing
+// carbon dioxide into oxygen, soldiers calling for backup, and mushrooms rolling their
 // stats, devouring each other to level up, bruised by cheats, revived with a mushroom and harvested into slices
 import { test } from "node:test";
 import assert from "node:assert";
@@ -44,19 +44,6 @@ test("beasts", async () => {
   assert.ok(Math.abs(air.get("o2") - (o2 + 9)) < 1e-6, "oxygen");
   air.set("co2", 0);
   tree.qdel();
-
-  // The cat butcherer takes tails
-  const butcher = world.spawn<any>("/mob/living/simple_animal/hostile/cat_butcherer", floor);
-  const cat = world.spawn<any>("/mob/living/carbon/human", east);
-  cat.hairColor = "#ff8800";
-  const tail = world.spawn<any>("/obj/item/organ/tail/cat", null);
-  tail.insert(cat);
-  assert.ok(getOrganByType(cat, "/obj/item/organ/tail/cat"));
-  for (let i = 0; i < 60 && getOrganByType(cat, "/obj/item/organ/tail/cat"); i++) { butcher.attackTarget(cat); cat.revive(true); }
-  assert.ok(!getOrganByType(cat, "/obj/item/organ/tail/cat"), "severed");
-  const dropped = east.contents.find((c: any) => c.isType("/obj/item/organ/tail/cat") && c !== tail);
-  assert.equal(dropped?.color, "#ff8800");
-  butcher.qdel();
 
   // Nanotrasen soldiers call for backup
   const nt = world.spawn<any>("/mob/living/simple_animal/hostile/nanotrasen", floor);

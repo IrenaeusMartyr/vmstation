@@ -101,9 +101,8 @@ test("plushies", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.length) { floor = t; break; }
   const kid = world.spawn<any>("/mob/living/carbon/human", floor);
   const a = world.spawn<any>("/obj/item/toy/plush/carpplushie", floor);
-  const b = world.spawn<any>("/obj/item/toy/plush/lizardplushie", floor);
+  const b = world.spawn<any>("/obj/item/toy/plush/carpplushie", floor);
   assert.ok(a.gender === "male" || a.gender === "female", "NEUTER plushes get a gender");
-  assert.equal(world.spawn<any>("/obj/item/toy/plush/beeplushie", floor).gender, "female");
   const realRandom = Math.random;
   Math.random = () => 0.1;
   a.love(b, kid);
@@ -118,7 +117,7 @@ test("plushies", async () => {
   assert.match(a.plushChild.name, /Jr$/);
   assert.equal(b.plushChild, null, "the father doesn't take ownership");
   // A jilted plushie remembers, and is told when its scorner is gone
-  const c = world.spawn<any>("/obj/item/toy/plush/snakeplushie", floor);
+  const c = world.spawn<any>("/obj/item/toy/plush/carpplushie", floor);
   Math.random = () => 0.01;
   c.love(b, kid);
   Math.random = realRandom;

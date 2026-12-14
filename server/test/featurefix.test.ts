@@ -255,4 +255,104 @@ test("featurefix", async () => {
     assert.ok(smes.charge > 0 && smes.outputting, "the hotel SMES still outputs");
     assert.ok(doors.every((d) => d.hasPower()), "every hotel door is still powered");
   }
+  // The captain's fountain pen reskins once on alt-click, and its description names the skin
+  {
+    const { prompts } = await import("../src/game/input");
+    const C = world.spawn<any>("/mob/living/carbon/human", here);
+    C.toChat = () => {};
+    const pen = world.spawn<any>("/obj/item/pen/fountain/captain", here);
+    assert.ok(C.putInActiveHand(pen));
+    const realChoose = prompts.choose;
+    prompts.choose = (async () => "Rosewood") as any;
+    await pen.reskinObj(C);
+    prompts.choose = realChoose;
+    assert.equal(pen.iconState, "pen-fountain-r");
+    assert.equal(pen.currentSkin, "Rosewood");
+    assert.equal(pen.desc, "It's an expensive Rosewood fountain pen. The nib is quite sharp.");
+  }
+  // Rock draws from its smoothing sheet (smooth_icon), four pixels down and left, joined to the rock around it
+  {
+    let rock: any = null;
+    for (let z = 1; z < 20 && !rock; z++) {
+      const L = world.level(z);
+      if (!L) continue;
+      for (const t of L.turfs as any) {
+        if (!t?.isType("/turf/closed/mineral/volcanic") && !t?.isType("/turf/closed/mineral/random/volcanic")) continue;
+        if ([1, 2, 4, 8].every((d) => t.getStep(d)?.isType("/turf/closed/mineral"))) { rock = t; break; }
+      }
+    }
+    assert.ok(rock, "a rock with rock all round");
+    assert.equal(rock.icon, "icons/turf/smoothrocks");
+    assert.equal(rock.pixelX, -4);
+    assert.equal(rock.pixelY, -4);
+    assert.deepEqual(rock.canSmoothWith, ["/turf/closed/mineral", "/turf/closed/indestructible"]);
+    const corners = rock.buildOverlays();
+    assert.ok(corners.length === 4 && corners.every((o: any) => o.icon === "icons/turf/smoothrocks" && /^[1-4]-(f|n|s|e|w|ne|nw|se|sw)$/.test(o.state)), JSON.stringify(corners));
+  }
+  // The blind examine by touch: next to it with a free hand, a search, then a help-intent touch, then the examine
+  {
+    const B = world.spawn<any>("/mob/living/carbon/human", here);
+    const said: string[] = [];
+    B.toChat = (m: string) => said.push(m);
+    B.eyeBlind = 10;
+    assert.ok(B.isBlind());
+    const far = world.spawn<any>("/obj/item/crowbar", world.turfAt(here.x + 3, here.y, here.z));
+    B.examinate(far);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(said.includes("<span class='warning'>Something is there, but you can't see it!</span>"), "out of reach");
+    const pen = world.spawn<any>("/obj/item/pen", here);
+    const held = world.spawn<any>("/obj/item/paper", here);
+    assert.ok(B.putInActiveHand(held));
+    said.length = 0;
+    B.examinate(pen);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(said.includes("<span class='warning'>Your hands are too full to examine this!</span>"));
+    // What's in the hand can be felt
+    said.length = 0;
+    B.intent = "harm";
+    B.examinate(held);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.ok(said.includes("<span class='notice'>You start feeling around for something...</span>"));
+    for (let i = 0; i < 60 && !said.some((m) => m.includes("class='examine'")); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      for (const m of [...world.doAfters]) m.tickDoAfters(Date.now());
+    }
+    assert.ok(said.some((m) => m.includes("class='examine'") && m.includes("paper")), "felt, then examined");
+    assert.equal(B.intent, "harm", "back to the intent it had");
+  }
+  // Master chef: cooking a master recipe marks the mind, and the fryer then takes what its blacklist keeps out
+  {
+    const { Mind } = await import("../src/game/mind");
+    const { Trait } = await import("../src/engine/traits");
+    const cook = world.spawn<any>("/mob/living/carbon/human", here);
+    cook.mind = new Mind("cook");
+    const said: string[] = [];
+    cook.toChat = (m: string) => said.push(m);
+    const fryer = world.spawn<any>("/obj/machinery/deepfryer", here.getStep(4) ?? here);
+    const crowbar = world.spawn<any>("/obj/item/crowbar", here);
+    assert.ok(cook.putInActiveHand(crowbar));
+    await fryer.attackBy(crowbar, cook);
+    assert.equal(crowbar.loc, cook, "no frying tools for an ordinary cook");
+    world.events.emit("crafted", cook, { type: "/datum/crafting_recipe/food/stew", name: "Stew" }, null);
+    assert.ok(cook.mind.traits.has(Trait.MasterChef));
+    assert.ok(said.some((m) => m.includes("You have mastered cooking!")));
+    await fryer.attackBy(crowbar, cook);
+    assert.ok(fryer.frying, "the master chef fries a crowbar");
+    world.events.emit("crafted", cook, { type: "/datum/crafting_recipe/food/stew", name: "Stew" }, null);
+    assert.equal(said.filter((m) => m.includes("mastered")).length, 1, "told once");
+  }
+  // CentCom's interns (the newer /tg/station's), spawnable from the admin outfit list
+  {
+    const { equipOutfit } = await import("../src/game/jobs");
+    const intern = world.spawn<any>("/mob/living/carbon/human", here);
+    equipOutfit(intern, "/datum/outfit/centcom/centcom_intern");
+    assert.equal(intern.slots.wear_id?.assignment, "CentCom Intern");
+    assert.ok(intern.held.some((I: any) => I?.isType("/obj/item/gun/ballistic/rifle/boltaction")), "the rifle");
+    assert.ok(intern.slots.wear_id.access.includes(101) && !intern.slots.wear_id.access.includes(19), "CentCom, no bridge");
+    const head = world.spawn<any>("/mob/living/carbon/human", here);
+    equipOutfit(head, "/datum/outfit/centcom/centcom_intern/leader/unarmed");
+    assert.equal(head.slots.wear_id?.assignment, "CentCom Head Intern");
+    assert.ok(head.slots.wear_id.access.includes(12) && !head.slots.wear_id.access.includes(20), "maintenance, but not the captain's office");
+    assert.ok(head.slots.belt?.isType("/obj/item/melee/baton") && !head.slots.s_store, "keeps the baton, not the rifle");
+  }
 });

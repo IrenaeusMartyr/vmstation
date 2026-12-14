@@ -608,15 +608,6 @@
   },
   "parent": "/obj/item/organ/ears"
  },
- "/obj/item/organ/ears/cat": {
-  "vars": {
-   "name": "cat ears",
-   "icon": "icons/obj/clothing/hats.dmi",
-   "iconState": "kitty",
-   "damageMultiplier": 2
-  },
-  "parent": "/obj/item/organ/ears"
- },
  "/obj/item/organ/ears/dullahan": {
   "vars": {
    "zone": "abstract"
@@ -1407,14 +1398,6 @@
    "tailType": "None"
   },
   "parent": "/obj/item/organ"
- },
- "/obj/item/organ/tail/cat": {
-  "vars": {
-   "name": "cat tail",
-   "desc": "A severed cat tail. Who's wagging now?",
-   "tailType": "Cat"
-  },
-  "parent": "/obj/item/organ/tail"
  },
  "/obj/item/organ/tail/lizard": {
   "vars": {

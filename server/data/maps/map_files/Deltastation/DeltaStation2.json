@@ -3534,7 +3534,6 @@
     ],
     "aow": [
       {"type": "/obj/structure/table/wood"},
-      {"type": "/obj/item/toy/plush/carpplushie"},
       {"type": "/obj/effect/decal/cleanable/cobweb"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/neutral"},

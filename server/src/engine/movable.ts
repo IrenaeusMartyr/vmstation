@@ -1,7 +1,7 @@
 // /atom/movable - anything that can move around. Objs and mobs.
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
-import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN, ALL_DIRS } from "@vmstation/shared";
+import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN, ALL_DIRS, type FxPacket } from "@vmstation/shared";
 import { Atom, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1 } from "./atom";
 import { TICK_LAG } from "./datum";
 import type { Item } from "./item";
@@ -342,14 +342,23 @@ export class Movable extends Atom {
     if (!this.anchored && Atom.gravityCheck(this)) this.step(movedir);
   }
 
+  /** A looping animate() the client plays by itself (floating, orbiting). It is sent again to anyone who starts
+   *  seeing this, as BYOND keeps an atom's animation with its appearance */
+  loopAnimation: FxPacket | null = null;
+  /** animate(src, ..., loop = -1) through these steps; null or none stops it and puts the sprite back */
+  setLoopAnimation(offsets: NonNullable<FxPacket["offsets"]> | null) {
+    this.loopAnimation = offsets?.length ? { kind: "animate", id: this.id, loop: true, offsets } : null;
+    world.fx(this.loopAnimation ?? { kind: "animate", id: this.id, offsets: [] }, this);
+  }
+
   /** float(): bobbing two pixels up and down, a second each way, while FLOATING */
   float(on: boolean) {
     if (this.throwing) return;
     if (on && !(this.movementType & MovementType.Floating)) {
-      world.fx({ kind: "animate", id: this.id, loop: true, offsets: [{ px: 0, py: 2, ms: 1000 }, { px: 0, py: 0, ms: 1000 }] }, this);
+      this.setLoopAnimation([{ px: 0, py: 2, ms: 1000 }, { px: 0, py: 0, ms: 1000 }]);
       this.setMovetype(this.movementType | MovementType.Floating);
     } else if (!on && this.movementType & MovementType.Floating) {
-      world.fx({ kind: "animate", id: this.id, offsets: [] }, this);
+      this.setLoopAnimation(null);
       this.setMovetype(this.movementType & ~MovementType.Floating);
     }
   }

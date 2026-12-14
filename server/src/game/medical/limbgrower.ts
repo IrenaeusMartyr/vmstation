@@ -14,7 +14,7 @@ import { log, LogCategory } from "../../log";
 
 const LIMBGROWER = 1 << 6;
 const SYNTHFLESH = "/datum/reagent/medicine/synthflesh";
-const CATEGORIES = ["human", "lizard", "fly", "moth", "plasmaman", "other"];
+const CATEGORIES = ["human", "lizard", "fly", "plasmaman", "other"];
 const ZONE_NAMES: Record<string, string> = { l_arm: "left arm", r_arm: "right arm", l_leg: "left leg", r_leg: "right leg", head: "head", chest: "chest" };
 
 interface LimbDesign {

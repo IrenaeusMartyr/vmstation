@@ -102,7 +102,7 @@ function emoteSound(def: EmoteDef, mob: Mob): string | null {
   switch (def.path) {
     case "/datum/emote/living/carbon/human/scream": {
       if (!human || h.miming) return null;
-      if (h.species?.id !== "human" && h.species?.id !== "felinid") return null;
+      if (h.species?.id !== "human") return null;
       if (h.gender === "female") return `sound/voice/human/femalescream_${pick(["1", "2", "3", "4", "5"])}.ogg`;
       if (Math.random() < 0.01) return "sound/voice/human/wilhelm_scream.ogg";
       return `sound/voice/human/malescream_${pick(["1", "2", "3", "4", "5", "6"])}.ogg`;

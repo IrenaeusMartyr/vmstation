@@ -19,7 +19,24 @@ test("diseases spread and get cured", async () => {
   // Injected: blood/reaction_mob() with INJECT
   bottle.reagents.reaction(h, 5);
   bottle.reagents.transferTo(h.reagents, 5);
-  assert.equal(diseasesOf(h)[0]?.def.name, "Ancient Coronavirus", "infected");
+  const virus: any = diseasesOf(h)[0];
+  assert.equal(virus?.def.name, "Ancient Coronavirus", "infected");
+  assert.equal(virus.constructor.name, "AncientCoronavirus", "its own disease class");
+  assert.equal(virus.agent, "SARS-CoV-2 (Preserved Sol Strain)");
+  assert.equal(virus.maxStages, 4);
+  // The last stage takes your breath, on top of the earlier stages' cough
+  const realRandom = Math.random;
+  Math.random = () => 0;
+  const emotes: string[] = [];
+  const realEmote = h.emote;
+  h.emote = (e: string) => void emotes.push(e);
+  virus.stage = 4;
+  const oxy = h.getOxyLoss();
+  virus.stageAct();
+  Math.random = realRandom;
+  h.emote = realEmote;
+  assert.ok(h.getOxyLoss() > oxy, "can't catch your breath");
+  assert.ok(emotes.includes("cough"));
   h.reagents.add("/datum/reagent/medicine/spaceacillin", 50);
   for (let i = 0; i < 300 && diseasesOf(h).length; i++) handleDiseases(h);
   assert.equal(diseasesOf(h).length, 0, "cured");

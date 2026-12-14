@@ -23,27 +23,6 @@ export class Tail extends Organ {
   }
 }
 
-export class CatTail extends Tail {
-  override type = "/obj/item/organ/tail/cat";
-  override tailType = "Cat";
-  override onInsert(H: Carbon) {
-    if (!(H instanceof Human)) return;
-    if (!H.species.mutantBodyparts.includes("tail_human")) {
-      addPart(H, "tail_human");
-      H.features.tail_human = this.tailType;
-      H.updateIcon();
-    }
-  }
-  override onRemove(H: Carbon) {
-    super.onRemove(H);
-    if (!(H instanceof Human)) return;
-    H.features.tail_human = "None";
-    removePart(H, "tail_human");
-    this.color = H.hairColor;
-    H.updateIcon();
-  }
-}
-
 export class LizardTail extends Tail {
   override type = "/obj/item/organ/tail/lizard";
   override tailType = "Smooth";
@@ -74,5 +53,4 @@ export class LizardTail extends Tail {
 }
 
 registerType("/obj/item/organ/tail", Tail);
-registerType("/obj/item/organ/tail/cat", CatTail);
 registerType("/obj/item/organ/tail/lizard", LizardTail);

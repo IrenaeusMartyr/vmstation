@@ -18,6 +18,8 @@ import { soundFile } from "../engine/sound_files";
 import type { Mind } from "../game/mind";
 
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
+/** Tiles sent beyond the view on every side, so a camera gliding behind the eye never runs off what was sent */
+const VIEW_GLIDE_MARGIN = 1;
 export const VIEW_HALF_H = 7;
 
 interface Known {
@@ -425,6 +427,8 @@ export class Player {
   /** Last hud icons sent per atom (json), so we only resend when they change */
   private knownHuds = new Map<number, string>();
   private lastEye = "";
+  /** buildFrame(): the looping animations of atoms the frame added */
+  private pendingAnimations: FxPacket[] = [];
   private lastLightingAlpha = 255;
   private lastLighting = "";
   /** client.view: half the view width. 7 is the normal 15x15, ghosts can look further (View Range) */
@@ -593,6 +597,7 @@ export class Player {
     }
     const frame = this.buildFrame();
     if (frame) this.send(S2C.frame, frame);
+    for (const fx of this.pendingAnimations) this.sendFx(fx);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;
       const hud = this.mob.hudData();
@@ -620,19 +625,24 @@ export class Player {
     const seen = new Set<number>();
     const mob = this.mob;
     const huds: Record<number, Overlay[]> = {};
+    /** The looping animations of what was just added, played once the frame has put it on the map */
+    const animations: FxPacket[] = [];
 
     if (eye && mob) {
       const sight = mob.viewSight();
       const xray = (sight & 16) !== 0 || (sight & 4) !== 0; // SEE_TURFS / SEE_MOBS, close enough for ghosts
       const half = this.viewRange;
-      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, xray);
-      const w = half * 2 + 1;
-      const x0 = eye.x - half;
-      const yTop = eye.y + half;
       if (half !== this.lastViewRange) {
         this.lastViewRange = half;
-        frame.view = { w, h: w };
+        frame.view = { w: half * 2 + 1, h: half * 2 + 1 };
       }
+      // The view plus a tile all round (VIEW_GLIDE_MARGIN): the camera glides a tile behind the eye after each step,
+      // and without the margin the trailing edge would show the black outside what was sent
+      const reach = half + VIEW_GLIDE_MARGIN;
+      const mask = world.visibleMask(eye.x, eye.y, eye.z, reach, reach, xray);
+      const w = reach * 2 + 1;
+      const x0 = eye.x - reach;
+      const yTop = eye.y + reach;
       const seeInvis = mob.viewSeeInvisible();
       // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
       const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;
@@ -681,6 +691,8 @@ export class Player {
           snap.z = t.z;
           if (a.isTurf()) snap.turf = true;
           add.push(snap);
+          const anim = (a as Atom & { loopAnimation?: FxPacket | null }).loopAnimation;
+          if (anim) animations.push(anim);
           this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: t.x, y: t.y });
           return;
         }
@@ -764,6 +776,7 @@ export class Player {
     if (update.length) frame.update = update;
     if (move.length) frame.move = move;
     if (remove.length) frame.remove = remove;
+    this.pendingAnimations = animations;
     return Object.keys(frame).length ? frame : null;
   }
 

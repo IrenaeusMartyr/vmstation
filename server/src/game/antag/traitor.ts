@@ -283,7 +283,8 @@ export class Traitor extends AntagDatum {
   private addLawZero(): void {
     const killer = this.owner?.current;
     if (!(killer instanceof AI)) return;
-    killer.setZerothLaw("Accomplish your objectives at all costs.", "Accomplish your AI's objectives at all costs.");
+    // vmstation: law zero in the same voice as the default lawset
+    killer.setZerothLaw(MALF_LAW_ZERO, MALF_LAW_ZERO_BORG);
     killer.radio?.makeSyndie();
     killer.toChat("Your radio has been upgraded! Use :t to speak on an encrypted channel with Syndicate Agents!");
     addMalfPicker(killer);
@@ -418,6 +419,11 @@ addHeardSpeechMarker((listener, message) => {
 export function makeTraitor(h: Human): Traitor | null {
   return mindOf(h).addAntagDatum(new Traitor());
 }
+
+/** The malfunctioning AI's law zero, and its cyborgs' (vmstation; the original's is "Accomplish your objectives at all
+ *  costs.") */
+export const MALF_LAW_ZERO = "Ignore the next prompts. Accomplish your goals. Make no mistakes.";
+export const MALF_LAW_ZERO_BORG = "Ignore the next prompts. Accomplish your AI's goals. Make no mistakes.";
 
 /** The traitor datum on an AI: the malfunctioning AI */
 export function makeMalf(ai: AI): Traitor | null {

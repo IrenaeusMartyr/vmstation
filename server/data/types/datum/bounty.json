@@ -1400,19 +1400,6 @@
   },
   "parent": "/datum/bounty/item/medical"
  },
- "/datum/bounty/item/medical/cat_tail": {
-  "vars": {
-   "name": "Cat Tail",
-   "description": "Central Command has run out of heavy duty pipe cleaners. Can you ship over a cat tail to help us out?",
-   "reward": 3000,
-   "wantedTypes": [
-    {
-     "$type": "/obj/item/organ/tail/cat"
-    }
-   ]
-  },
-  "parent": "/datum/bounty/item/medical"
- },
  "/datum/bounty/item/medical/ears": {
   "vars": {
    "name": "Ears",

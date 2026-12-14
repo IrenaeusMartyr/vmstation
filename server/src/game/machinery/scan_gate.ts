@@ -24,7 +24,7 @@ const SEVERITIES = ["Positive", "Harmless", "Minor", "Medium", "Harmful", "Dange
 /** get_disease_severity_value(): 1 to 7, or nothing for a severity it doesn't know */
 const severityValue = (s: string | null | undefined) => (s && SEVERITIES.includes(s) ? SEVERITIES.indexOf(s) + 1 : 0);
 /** Some species are not scannable, like abductors (too unknown), androids (too artificial) or skeletons (too magic) */
-const SPECIES: Record<string, string> = { Human: "/datum/species/human", Lizardperson: "/datum/species/lizard", Flyperson: "/datum/species/fly", Plasmaman: "/datum/species/plasmaman", Mothmen: "/datum/species/moth", Jellyperson: "/datum/species/jelly", Podperson: "/datum/species/pod", Golem: "/datum/species/golem", Zombie: "/datum/species/zombie" };
+const SPECIES: Record<string, string> = { Human: "/datum/species/human", Lizardperson: "/datum/species/lizard", Flyperson: "/datum/species/fly", Plasmaman: "/datum/species/plasmaman", Jellyperson: "/datum/species/jelly", Podperson: "/datum/species/pod", Golem: "/datum/species/golem", Zombie: "/datum/species/zombie" };
 const NUTRITION_LEVEL_FAT = 600;
 const NUTRITION_LEVEL_STARVING = 150;
 

@@ -1064,5 +1064,32 @@
    ]
   },
   "parent": "/datum/disease"
+ },
+ "/datum/disease/ancient_coronavirus": {
+  "vars": {
+   "name": "Ancient Coronavirus",
+   "maxStages": 4,
+   "stageProb": 3,
+   "spreadText": "Airborne",
+   "cureText": "Spaceacillin",
+   "cures": [
+    {
+     "$type": "/datum/reagent/medicine/spaceacillin"
+    }
+   ],
+   "agent": "SARS-CoV-2 (Preserved Sol Strain)",
+   "viableMobtypes": [
+    {
+     "$type": "/mob/living/carbon/human"
+    },
+    {
+     "$type": "/mob/living/carbon/monkey"
+    }
+   ],
+   "spreadFlags": 60,
+   "desc": "An ancient virus from the early 21st century that once locked down nearly the entire world of old Earth.",
+   "severity": "Medium"
+  },
+  "parent": "/datum/disease"
  }
 }

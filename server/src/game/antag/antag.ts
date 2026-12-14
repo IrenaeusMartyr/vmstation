@@ -26,6 +26,8 @@ import type { Objective } from "./objective";
 import { AntagHud, allAntagHuds, setAntagHud } from "./antag_hud";
 import { autoDeadmin } from "../../admin/deadmin";
 import { settings } from "../../config";
+import { pollGhostCandidates, isBannedFrom } from "../ghost_poll";
+import { SpecialRole } from "./roles";
 
 /** can_hijack: how an antagonist alone on the shuttle affects a hijack */
 export enum HijackStance {
@@ -170,7 +172,32 @@ export abstract class AntagDatum extends Datum {
     this.applyInnateEffects();
     this.giveAntagMoodies();
     const C = current.client;
-    if (C?.rank && (settings.game.autoDeadminAntagonists || C.prefs.deadminAntagonist)) autoDeadmin(C);
+    if (this.isBanned(current) && this.replaceBanned) void this.replaceBannedPlayer();
+    else if (C?.rank && (settings.game.autoDeadminAntagonists || C.prefs.deadminAntagonist)) autoDeadmin(C);
+  }
+
+  /** is_banned(): the mob's player is banned from Syndicate roles or this one, or the mob is gone */
+  private isBanned(M: Mob): boolean {
+    if (M.destroyed) return true;
+    const P = M.client ?? [...world.players].find((p) => p.ckey === M.ckey);
+    return !!P && isBannedFrom(P, this.jobRank ?? SpecialRole.Syndicate);
+  }
+
+  /** replace_banned_player(): a willing ghost who isn't banned from the role takes the banned player's body */
+  private async replaceBannedPlayer(): Promise<void> {
+    const M = this.current;
+    if (!M) return;
+    const candidates = (await pollGhostCandidates(`Do you want to play as a ${this.name}?`, this.name, this.jobRank, 5)).filter(() => !M.destroyed);
+    if (!candidates.length || this.current !== M) return;
+    const C = pick(candidates);
+    this.owner?.current?.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");
+    messageAdmins(`${keyName(C.mob)} has taken control of (${keyName(M)}) to replace a jobbanned player.`);
+    M.ghostize(false);
+    const ghost = C.mob;
+    C.setMob(M);
+    M.ckey = C.ckey;
+    if (this.owner) this.owner.key = C.ckey;
+    if (ghost?.isType("/mob/dead")) ghost.qdel();
   }
 
   /** on_removal() */

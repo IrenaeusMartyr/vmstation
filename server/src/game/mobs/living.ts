@@ -1007,6 +1007,46 @@ export class Living extends Mob {
     return this.eyeBlind > 0;
   }
 
+  /**
+   * blind_examine_check() (tgstation#52727 and #53313): the blind examine by touch. They have to be next to it and
+   * awake, with a working hand that's empty or holding the very thing, and no more searches going than they have hands.
+   * Finding it takes a second or two, half as long again for an object and twice as long for someone else, and then
+   * they touch it on help intent
+   */
+  protected override async blindExamineCheck(target: Atom): Promise<boolean> {
+    if (!this.adjacent(target) || this.incapacitated()) {
+      this.toChat("<span class='warning'>Something is there, but you can't see it!</span>");
+      return false;
+    }
+    const activeItem = this.getActiveHeld();
+    if (activeItem && activeItem !== target) {
+      this.toChat("<span class='warning'>Your hands are too full to examine this!</span>");
+      return false;
+    }
+    const parts = (this as { bodyparts?: { heldIndex: number; disabled: unknown }[] }).bodyparts;
+    const activeHand = parts?.find((B) => B.heldIndex === this.activeHand + 1) ?? null;
+    if (!activeHand || activeHand.disabled || this.doAfters.length >= this.getNumArms()) {
+      this.toChat("<span class='warning'>You don't have a free hand to examine this!</span>");
+      return false;
+    }
+    if (this.doAfters.some((d) => d.target === target)) return false;
+    this.toChat("<span class='notice'>You start feeling around for something...</span>");
+    this.visibleMessage(`<span class='notice'> ${escapeHtml(this.name)} begins feeling around for ${escapeHtml(theName(target.name))}...</span>`);
+    // client.recent_examines (examine_more) is from a later version than this codebase
+    let delay = rand(10, 20);
+    if (target instanceof Obj) delay *= 1.5;
+    else if (target instanceof Mob && target !== this) delay *= 2;
+    if (delay > 0 && !(await this.doAfter(delay, target))) {
+      this.toChat("<span class='notice'>You can't get a good feel for what is there.</span>");
+      return false;
+    }
+    const previousIntent = this.intent;
+    this.intent = Intent.Help;
+    target.attackHand(this);
+    this.intent = previousIntent;
+    return true;
+  }
+
   /** blur_eyes(): at least this much blur */
   blurEyes(amount: number) {
     if (amount > 0) this.eyeBlurry = Math.max(amount, this.eyeBlurry);

@@ -209,20 +209,17 @@ function loadCharacter(p: Player, slot = p.prefs.defaultSlot): boolean {
   pr.mutantColor = sanitizeShortHex(pr.mutantColor);
   f.ethcolor = String(f.ethcolor).slice(0, 6);
   f.tail_lizard = sanitizeInlist(f.tail_lizard, spriteAccessoryLists("tails/lizard").all);
-  f.tail_human = sanitizeInlist(f.tail_human, spriteAccessoryLists("tails/human").all, "None");
   f.snout = sanitizeInlist(f.snout, spriteAccessoryLists("snouts").all);
   f.horns = sanitizeInlist(f.horns, spriteAccessoryLists("horns").all);
-  f.ears = sanitizeInlist(f.ears, spriteAccessoryLists("ears").all, "None");
   f.frills = sanitizeInlist(f.frills, spriteAccessoryLists("frills").all);
   f.spines = sanitizeInlist(f.spines, spriteAccessoryLists("spines").all);
   f.body_markings = sanitizeInlist(f.body_markings, spriteAccessoryLists("body_markings").all);
   // features["feature_lizard_legs"]: the original sanitises legs into a key nothing reads, leaving "legs" as it was
-  f.moth_wings = sanitizeInlist(f.moth_wings, spriteAccessoryLists("moth_wings").all, "Plain");
-  f.moth_markings = sanitizeInlist(f.moth_markings, spriteAccessoryLists("moth_markings").all, "None");
-  if (!settings.game.joinWithMutantHumans) {
-    f.tail_human = "none";
-    f.ears = "none";
-  }
+  // vmstation: no felinids or moths, so no cat ears, cat tails, moth wings or moth markings
+  f.tail_human = "None";
+  f.ears = "None";
+  delete f.moth_wings;
+  delete f.moth_markings;
   pr.joblessRole = sanitizeInteger(pr.joblessRole, 1, 3, JoblessRole.BeRandomJob);
   pr.jobPrefs = Object.fromEntries(Object.entries(pr.jobPrefs ?? {}).filter(([, v]) => v === "low" || v === "medium" || v === "high"));
   pr.quirks = Array.isArray(pr.quirks) ? pr.quirks.filter((q) => typeof q === "string") : [];
@@ -419,15 +416,14 @@ const MAX_MUTANT_ROWS = 4;
 /** The mutant bodypart rows, in the window's order, with their headings */
 const MUTANT_ROWS: readonly [string, string][] = [
   ["tail_lizard", "Tail"], ["snout", "Snout"], ["horns", "Horns"], ["frills", "Frills"], ["spines", "Spines"], ["body_markings", "Body Markings"],
-  ["legs", "Legs"], ["moth_wings", "Moth wings"], ["moth_markings", "Moth markings"], ["tail_human", "Tail"], ["ears", "Ears"],
+  ["legs", "Legs"],
 ];
 /** The sprite accessory lists each feature is picked from */
 const FEATURE_LISTS: Readonly<Record<string, [kind: string, prompt: string]>> = {
-  tail_lizard: ["tails/lizard", "Choose your character's tail:"], tail_human: ["tails/human", "Choose your character's tail:"],
-  snout: ["snouts", "Choose your character's snout:"], horns: ["horns", "Choose your character's horns:"], ears: ["ears", "Choose your character's ears:"],
+  tail_lizard: ["tails/lizard", "Choose your character's tail:"],
+  snout: ["snouts", "Choose your character's snout:"], horns: ["horns", "Choose your character's horns:"],
   frills: ["frills", "Choose your character's frills:"], spines: ["spines", "Choose your character's spines:"],
   body_markings: ["body_markings", "Choose your character's body markings:"], legs: ["legs", "Choose your character's legs:"],
-  moth_wings: ["moth_wings", "Choose your character's wings:"], moth_markings: ["moth_markings", "Choose your character's markings:"],
 };
 
 /** ShowChoices(): the Character Setup window */

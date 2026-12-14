@@ -5,7 +5,10 @@ import { world } from "../engine/world";
 import type { Item } from "../engine/item";
 import { Human } from "./mobs/human";
 import { registerPostEquip } from "./jobs";
-import { ACCESS, allStationAccess, centcomAccess } from "./access";
+import { ACCESS, allStationAccess, centcomAccess, regionAccesses } from "./access";
+
+/** get_region_accesses(7): Command */
+const ACCESS_REGION_COMMAND = 7;
 import { IdCard } from "./items/items";
 import { Pda } from "./items/pda";
 import { Radio, EncryptionKey } from "./radio";
@@ -163,6 +166,25 @@ registerPostEquip("/datum/outfit/centcom_official", (H, visualsOnly) => {
   if (visualsOnly) return;
   namePda(H.slots.r_store, H.realName, "CentCom Official");
   nameCard(H, "CentCom Official", [...(centcomAccess("CentCom Official") ?? []), ACCESS.weapons]);
+});
+
+/**
+ * The interns, from the newer /tg/station's outfits (ert.dm) and ID trims (id_trim/centcom.dm): /datum/outfit/centcom
+ * post_equip()'s mindshield and the card in the wearer's name. Interns have CentCom's general and living quarters
+ * access and weapons permits; the head intern adds the station's common access, everything outside Command here.
+ * This version has no intern jumpsuit or beancap sprites, so they wear the CentCom officer's jumpsuit and a green cap
+ */
+registerPostEquip("/datum/outfit/centcom/centcom_intern", (H, visualsOnly) => {
+  if (visualsOnly) return;
+  mindshield(H);
+  nameCard(H, "CentCom Intern", [...(centcomAccess("CentCom Intern") ?? []), ACCESS.weapons]);
+});
+registerPostEquip("/datum/outfit/centcom/centcom_intern/leader", (H, visualsOnly) => {
+  if (visualsOnly) return;
+  mindshield(H);
+  const command = new Set(regionAccesses(ACCESS_REGION_COMMAND));
+  const common = allStationAccess().filter((a) => !command.has(a));
+  nameCard(H, "CentCom Head Intern", [...new Set([...(centcomAccess("CentCom Head Intern") ?? []), ACCESS.weapons, ...common])]);
 });
 
 registerPostEquip("/datum/outfit/santa", (H, visualsOnly) => {

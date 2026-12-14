@@ -1191,31 +1191,6 @@
   },
   "parent": "/datum/species"
  },
- "/datum/species/human/felinid": {
-  "vars": {
-   "name": "Felinid",
-   "id": "felinid",
-   "limbsId": "human",
-   "mutantBodyparts": [
-    "ears",
-    "tail_human"
-   ],
-   "defaultFeatures": {
-    "mcolor": "FFF",
-    "tail_human": "Cat",
-    "ears": "Cat",
-    "wings": "None"
-   },
-   "mutantears": {
-    "$type": "/obj/item/organ/ears/cat"
-   },
-   "mutanttail": {
-    "$type": "/obj/item/organ/tail/cat"
-   },
-   "changesourceFlags": 127
-  },
-  "parent": "/datum/species/human"
- },
  "/datum/species/jelly": {
   "vars": {
    "name": "Jellyperson",
@@ -1387,45 +1362,6 @@
    ]
   },
   "parent": "/datum/species/lizard"
- },
- "/datum/species/moth": {
-  "vars": {
-   "name": "Mothman",
-   "id": "moth",
-   "sayMod": "flutters",
-   "defaultColor": "00FF00",
-   "speciesTraits": [
-    5,
-    18
-   ],
-   "inherentBiotypes": [
-    "organic",
-    "humanoid",
-    "bug"
-   ],
-   "mutantBodyparts": [
-    "moth_wings",
-    "moth_markings"
-   ],
-   "defaultFeatures": {
-    "moth_wings": "Plain",
-    "moth_markings": "None"
-   },
-   "attackVerb": "slash",
-   "attackSound": "sound/weapons/slash.ogg",
-   "missSound": "sound/weapons/slashmiss.ogg",
-   "meat": {
-    "$type": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/moth"
-   },
-   "likedFood": 16450,
-   "dislikedFood": 1056,
-   "toxicFood": 5,
-   "mutanteyes": {
-    "$type": "/obj/item/organ/eyes/moth"
-   },
-   "changesourceFlags": 127
-  },
-  "parent": "/datum/species"
  },
  "/datum/species/mush": {
   "vars": {

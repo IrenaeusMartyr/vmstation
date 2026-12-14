@@ -94,6 +94,8 @@ export enum Trait {
   ChunkyFingers = "chunkyfingers",
   /** TRAIT_HOLY: blessed, like a chaplain */
   Holy = "holy",
+  /** vmstation: a cook who has made one of the master recipes, and fries anything (a mind trait, like the holy) */
+  MasterChef = "master_chef",
   /** TRAIT_NOMOBSWAP: nobody swaps places with you */
   NoMobSwap = "no-mob-swap",
   /** TRAIT_NO_TELEPORT: you just can't */

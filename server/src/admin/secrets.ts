@@ -1,6 +1,6 @@
 // The admin Secrets panel, from admin/secrets.dm: general and admin information (logs, manifests, DNA, laws),
 // station controls (renaming, night shift, shuttles, thunderdome) and the fun buttons (mass monkeyfication, power
-// failures, summon guns and magic, Chinese Cartoons, the floor is lava, egalitarian doors, purrbation, flipped
+// failures, summon guns and magic, Chinese Cartoons, the floor is lava, egalitarian doors, flipped
 // movement, custom portal storms). Questions the original asked with alert() come up as a short list of links.
 import { dataCore } from "../game/datacore";
 import { world } from "../engine/world";
@@ -212,8 +212,6 @@ const SECRETS: Record<string, Secret> = {
         h.toChat("You're not kawaii enough for this.");
         continue;
       }
-      if (!h.contents.some((c) => c.isType("/obj/item/organ/tail/cat"))) world.spawn("/obj/item/organ/tail/cat", h);
-      h.features = { ...h.features, ears: "Cat", tail_human: "Cat" };
       const names = h.realName.split(" ");
       const forename = names.length > 1 ? names[1] : names[0];
       h.realName = h.name = `${forename}-${pick(HONORIFICS[h.gender] ?? HONORIFICS.plural)}`;
@@ -413,14 +411,6 @@ const SECRETS: Record<string, Secret> = {
     settings.game.bombCap.devastation = Math.round(light / 4);
     messageAdmins(`${p.ckey} changed the bomb cap to ${settings.game.bombCap.devastation}, ${settings.game.bombCap.heavy}, ${settings.game.bombCap.light}`);
   } },
-  masspurrbation: { label: "Mass Purrbation", rights: R_FUN, run: async (p) => {
-    (await import("../game/mobs/felinids_moths")).massPurrbation();
-    messageAdmins(`${p.ckey} has put everyone on purrbation!`);
-  } },
-  massremovepurrbation: { label: "Mass Remove Purrbation", rights: R_FUN, run: async (p) => {
-    (await import("../game/mobs/felinids_moths")).massRemovePurrbation();
-    messageAdmins(`${p.ckey} has removed everyone from purrbation.`);
-  } },
   // Debug
   maint_access_engiebrig: { label: "Change all maintenance doors to engie/brig access only", rights: R_DEBUG, run: (p) => {
     for (const d of atomsOf<Atom & { reqAccess: number[] | null; reqOneAccess: number[] | null }>("/obj/machinery/door/airlock/maintenance")) {
@@ -460,7 +450,7 @@ const SECTIONS: [string, number, string[]][] = [
   ["General Secrets", 0, ["admin_log", "show_admins"]],
   ["Admin Secrets", R_ADMIN, ["clear_virus", "list_bombers", "list_signalers", "list_lawchanges", "showailaws", "showgm", "manifest", "DNA", "fingerprints", "ctfbutton", "tdomereset", "set_name", "reset_name", "night_shift_set"]],
   ["Shuttles", R_ADMIN, ["moveferry", "togglearrivals", "moveminingshuttle", "movelaborshuttle"]],
-  ["Fun Secrets", R_FUN, ["virus", "monkey", "anime", "allspecies", "power", "unpower", "quickpower", "tripleAI", "traitor_all", "guns", "magic", "events", "onlyone", "delayed_onlyone", "retardify", "eagles", "ancap", "blackout", "whiteout", "floorlava", "dorf", "customportal", "flipmovement", "randommovement", "custommovement", "resetmovement", "changebombcap", "masspurrbation", "massremovepurrbation"]],
+  ["Fun Secrets", R_FUN, ["virus", "monkey", "anime", "allspecies", "power", "unpower", "quickpower", "tripleAI", "traitor_all", "guns", "magic", "events", "onlyone", "delayed_onlyone", "retardify", "eagles", "ancap", "blackout", "whiteout", "floorlava", "dorf", "customportal", "flipmovement", "randommovement", "custommovement", "resetmovement", "changebombcap"]],
   ["Security Level Elevated", R_DEBUG, ["maint_access_engiebrig", "maint_access_brig", "infinite_sec"]],
 ];
 

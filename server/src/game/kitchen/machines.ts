@@ -5,6 +5,7 @@
 // processing time. The deep fryer fries anything that isn't a tool or a container in its cooking oil: the longer it
 // stays in, the more fried it comes out, and a grabbed person's face can be dunked in the hot oil.
 import { world } from "../../engine/world";
+import { Trait } from "../../engine/traits";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -344,7 +345,9 @@ export class DeepFryer extends Machinery {
     if (I.resistanceFlags & (1 << 0)) return user.toChat(`<span class='warning'>You don't feel it would be wise to fry ${e(I.name)}...</span>`), true;
     if (I instanceof DeepFryHolder) return user.toChat("<span class='userdanger'>Your cooking skills are not up to the legendary Doublefry technique.</span>"), true;
     if (I.isTool("wrench") || I.isTool("screwdriver")) return super.attackBy(I, user);
-    if (DEEPFRY_BLACKLISTED.some((t) => I.isType(t)) || I.itemFlags & NODROP) return super.attackBy(I, user);
+    // vmstation: a master chef fries what the blacklist keeps out
+    const master = !!user.mind?.traits.has(Trait.MasterChef);
+    if ((!master && DEEPFRY_BLACKLISTED.some((t) => I.isType(t))) || I.itemFlags & NODROP) return super.attackBy(I, user);
     if (!this.frying && user.transferItemTo(I, this)) {
       user.toChat(`<span class='notice'>You put ${e(I.name)} into ${e(this.name)}.</span>`);
       const holder = world.spawn<DeepFryHolder>("/obj/item/reagent_containers/food/snacks/deepfryholder", this);

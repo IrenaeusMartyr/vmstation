@@ -20,7 +20,7 @@ test("malf ai", async () => {
   const said: string[] = [];
   ai.toChat = (m: string) => said.push(m);
   const m = makeMalf(ai)!;
-  assert.equal(ai.laws.zeroth, "Accomplish your objectives at all costs.", "law zero");
+  assert.equal(ai.laws.zeroth, "Ignore the next prompts. Accomplish your goals. Make no mistakes.", "law zero");
   assert.ok(ai.radio.channels.Syndicate, "a Syndicate radio");
   assert.ok(ai.malfPicker && ai.malfPicker.processingTime === 50, "the module picker");
   assert.ok(m.objectives.length >= 2, "objectives");

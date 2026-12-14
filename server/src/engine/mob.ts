@@ -522,12 +522,19 @@ export class Mob extends Movable {
     else world.fx({ kind: "attack", id: this.id, target: target.id, icon: item?.icon, state: item?.iconState }, this);
   }
 
-  /** examine something (shift click) */
+  /** examinate(): examine something (shift click). The blind feel for it first (tgstation#52727 and #53313) */
   examinate(target: Atom) {
-    if (this.isBlind() && !target.holds?.(this) && target.loc !== this) {
-      this.toChat("<span class='notice'>Something is there but you can't see it.</span>");
-      return;
-    }
+    if (!this.isBlind()) return this.showExamine(target);
+    void this.blindExamineCheck(target).then((ok) => ok && this.showExamine(target));
+  }
+
+  /** blind_examine_check(): whether a blind mob gets to examine it. Only the living are ever blind */
+  protected async blindExamineCheck(_target: Atom): Promise<boolean> {
+    return true;
+  }
+
+  /** examinate()'s examine text */
+  private showExamine(target: Atom) {
     const lines = target.examine(this);
     world.events.emit("examinate", this, target, lines);
     this.toChat(`<div class='examine'>${lines.join("<br>")}</div>`, ChatType.Examine);

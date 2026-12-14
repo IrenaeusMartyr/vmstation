@@ -651,7 +651,6 @@
       {"type": "/obj/item/bodypart/r_arm/robot"},
       {"type": "/obj/item/bodypart/l_arm/robot"},
       {"type": "/obj/structure/table/reinforced"},
-      {"type": "/obj/item/toy/plush/nukeplushie"},
       {"type": "/obj/effect/turf_decal/tile/neutral"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
       {"type": "/turf/open/floor/plasteel/dark"},

@@ -335,23 +335,6 @@
   },
   "parent": "/obj/effect/mob_spawn/human/corpse"
  },
- "/obj/effect/mob_spawn/human/corpse/cat_butcher": {
-  "vars": {
-   "name": "The Cat Surgeon",
-   "idJob": "Cat Surgeon",
-   "idAccessList": [
-    200,
-    201
-   ],
-   "hairStyle": "Cut Hair",
-   "facialHairStyle": "Watson Mustache",
-   "skinTone": "caucasian1",
-   "outfit": {
-    "$type": "/datum/outfit/cat_butcher"
-   }
-  },
-  "parent": "/obj/effect/mob_spawn/human/corpse"
- },
  "/obj/effect/mob_spawn/human/corpse/charredskeleton": {
   "vars": {
    "name": "charred skeletal remains",

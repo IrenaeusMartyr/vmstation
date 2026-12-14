@@ -182,9 +182,10 @@ export class ClonePod extends Machinery {
     this.healLevel = Math.min(100, Math.max(MINIMUM_HEAL_LEVEL, this.efficiency * 15 + 10));
   }
 
-  /** attack_hand() and attack_ai(): a look at it */
+  /** attack_hand() and attack_ai(): a look at it. The blind's examine is this touch (tgstation#52727), so it isn't
+   *  examined again for them */
   override attackHand(user: Mob) {
-    user.examinate(this);
+    if (!user.isBlind()) user.examinate(this);
     return true;
   }
   override attackAI(user: Mob) {

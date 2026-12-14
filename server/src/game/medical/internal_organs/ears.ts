@@ -56,26 +56,6 @@ export class Ears extends Organ {
   }
 }
 
-/** Cat ears show on the head, in the hair colour */
-export class CatEars extends Ears {
-  override type = "/obj/item/organ/ears/cat";
-  override damageMultiplier = 2;
-  override onInsert(H: Carbon) {
-    if (!(H instanceof Human)) return;
-    this.color = H.hairColor;
-    if (!H.species.mutantBodyparts.includes("ears")) H.species.mutantBodyparts.push("ears");
-    H.features.ears = "Cat";
-    H.updateIcon();
-  }
-  override onRemove(H: Carbon) {
-    if (!(H instanceof Human)) return;
-    this.color = H.hairColor;
-    H.features.ears = "None";
-    H.species.mutantBodyparts = H.species.mutantBodyparts.filter((p) => p !== "ears");
-    H.updateIcon();
-  }
-}
-
 /** Penguin ears: the source of a penguin's happy feet */
 export class PenguinEars extends Ears {
   override type = "/obj/item/organ/ears/penguin";
@@ -109,5 +89,4 @@ Carbon.earsOf = (C) => {
 world.events.on("restoreEars", (C: Carbon) => restoreEars(C));
 
 registerType("/obj/item/organ/ears", Ears);
-registerType("/obj/item/organ/ears/cat", CatEars);
 registerType("/obj/item/organ/ears/penguin", PenguinEars);

@@ -50,6 +50,9 @@ const CENTCOM_JOB_ACCESS: Record<string, readonly number[]> = {
   "Engineer Response Officer": ERT_ACCESS.eng,
   "Medical Response Officer": ERT_ACCESS.med,
   "CentCom Bartender": [101, 105, 110],
+  // vmstation: the newer /tg/station's interns (id_trim/centcom.dm), who also carry ACCESS_WEAPONS
+  "CentCom Intern": [101, 105],
+  "CentCom Head Intern": [101, 105],
 };
 
 /** get_centcom_access() */
@@ -174,7 +177,7 @@ export function regionAccessesName(code: number): string {
 export const ALL_JOBS: readonly string[] = ["Assistant", "Captain", "Head of Personnel", "Bartender", "Cook", "Botanist", "Quartermaster", "Cargo Technician", "Shaft Miner", "Clown", "Mime", "Janitor", "Curator", "Lawyer", "Chaplain", "Chief Engineer", "Station Engineer", "Atmospheric Technician", "Chief Medical Officer", "Medical Doctor", "Chemist", "Geneticist", "Virologist", "Research Director", "Scientist", "Roboticist", "Head of Security", "Warden", "Detective", "Security Officer"];
 
 /** get_all_centcom_jobs() */
-export const ALL_CENTCOM_JOBS: readonly string[] = ["VIP Guest", "Custodian", "Thunderdome Overseer", "CentCom Official", "Medical Officer", "Death Commando", "Research Officer", "Special Ops Officer", "Admiral", "CentCom Commander", "Emergency Response Team Commander", "Security Response Officer", "Engineer Response Officer", "Medical Response Officer", "CentCom Bartender"];
+export const ALL_CENTCOM_JOBS: readonly string[] = ["VIP Guest", "Custodian", "Thunderdome Overseer", "CentCom Official", "Medical Officer", "Death Commando", "Research Officer", "Special Ops Officer", "Admiral", "CentCom Commander", "Emergency Response Team Commander", "Security Response Officer", "Engineer Response Officer", "Medical Response Officer", "CentCom Bartender", "CentCom Intern", "CentCom Head Intern"];
 
 /** get_all_syndicate_access(): ACCESS_SYNDICATE and ACCESS_SYNDICATE_LEADER */
 export function allSyndicateAccess(): number[] {

@@ -32,7 +32,6 @@ const HOLIDAY_PREFIXES: Record<string, string[]> = {
   "/datum/holiday/halloween": ["Bone-Rattling", "Mr. Bones' Own", "2SPOOKY", "Spooky", "Scary", "Skeletons"],
   "/datum/holiday/vegan": ["Tofu", "Tempeh", "Seitan", "Tofurkey"],
   "/datum/holiday/october_revolution": ["Communist", "Soviet", "Bolshevik", "Socialist", "Red", "Workers'"],
-  "/datum/holiday/moth": ["Mothball", "Lepidopteran", "Lightbulb", "Moth", "Giant Atlas", "Twin-spotted Sphynx", "Madagascan Sunset", "Luna", "Death's Head", "Emperor Gum", "Polyphenus", "Oleander Hawk", "Io", "Rosy Maple", "Cecropia", "Noctuidae", "Giant Leopard", "Dysphania Militaris", "Garden Tiger"],
   "/datum/holiday/ramadan": ["Harm", "Halaal", "Jihad", "Muslim"],
   "/datum/holiday/lifeday": ["Itchy", "Lumpy", "Malla", "Kazook"],
   "/datum/holiday/friday_thirteenth": ["Mike", "Friday", "Evil", "Myers", "Murder", "Deathly", "Stabby"],

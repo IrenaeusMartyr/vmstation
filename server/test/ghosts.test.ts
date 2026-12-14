@@ -83,11 +83,16 @@ test("ghosts", async () => {
   // Orbiting goes round the target; moving stops it
   const alice = world.spawn<any>("/mob/living/carbon/human", at(2));
   g.orbit(alice);
-  g.orbitStarted = Date.now() - 500;
   g.followOrbit();
-  assert.ok(g.loc === at(2) && (g.pixelX !== 0 || g.pixelY !== 0), "going round");
+  // The client goes round: 36 segments of a two-second lap, starting at the top, head first
+  const spin = g.loopAnimation;
+  assert.ok(g.loc === at(2) && spin?.loop && spin.offsets.length === 37, "going round");
+  assert.deepEqual(spin.offsets[0], { px: 0, py: 24, turn: -90, ms: 0 });
+  assert.equal(spin.offsets[36].turn, -450, "a full turn a lap");
+  assert.ok(Math.abs(spin.offsets.reduce((t: number, o: any) => t + o.ms, 0) - 2000) < 1e-6, "two seconds a lap");
   g.relayMove(4);
   assert.ok(!g.orbiting && g.pixelX === 0, "free again");
+  assert.deepEqual(g.loopAnimation.offsets, [{ px: 0, py: 2, ms: 1000 }, { px: 0, py: 0, ms: 0 }], "bobbing again");
 
   // Ghost ears: a player's speech from anywhere, with a follow link
   const talker = world.spawn<any>("/mob/living/carbon/human", world.turfAt(here.x, here.y + 30, here.z) ?? at(3));

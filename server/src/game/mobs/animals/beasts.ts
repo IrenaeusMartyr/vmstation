@@ -1,6 +1,6 @@
 // More hostile mobs: the bear and the armour you can strap to one (bear.dm), the pine tree breathing in carbon dioxide
-// and knocking people over (tree.dm), the faithless knocking people down (faithless.dm), the cat butcherer taking
-// tails (cat_butcher.dm), Nanotrasen soldiers calling for backup (nanotrasen.dm), and the walking mushrooms
+// and knocking people over (tree.dm), the faithless knocking people down (faithless.dm),
+// Nanotrasen soldiers calling for backup (nanotrasen.dm), and the walking mushrooms
 // (mushroom.dm): each one a little different, regenerating, eating their own kind's corpses to level up, bruised by
 // those who'd cheat them, and brought back with a mushroom
 import { BulletAct } from "../../../engine/atom";
@@ -101,24 +101,6 @@ export class Faithless extends HostileAnimal {
   }
 }
 
-/** /mob/living/simple_animal/hostile/cat_butcherer: a landed hit may take a cat tail, which drops in its owner's hair colour */
-export class CatButcherer extends HostileAnimal {
-  override type = "/mob/living/simple_animal/hostile/cat_butcherer";
-  override attackTarget(t: Atom): boolean {
-    const r = super.attackTarget(t);
-    if (r && prob(35) && t instanceof Carbon) {
-      const tail = getOrganByType(t, "/obj/item/organ/tail/cat");
-      if (tail && !tail.destroyed) {
-        this.visibleMessage(`${escapeHtml(this.name)} severs ${escapeHtml(t.name)}'s tail in one swift swipe!`, `<span class='notice'>You sever ${escapeHtml(t.name)}'s tail in one swift swipe.</span>`);
-        tail.remove(t);
-        const droppedTail = world.spawn("/obj/item/organ/tail/cat", t.getTurf());
-        if (t instanceof Human) droppedTail.color = t.hairColor;
-      }
-      return true;
-    }
-    return r;
-  }
-}
 
 /** /mob/living/simple_animal/hostile/nanotrasen: calls for backup when it spots you */
 export class NanotrasenMob extends HostileAnimal {
@@ -366,7 +348,6 @@ registerType("/mob/living/simple_animal/hostile/bear", Bear);
 registerType("/obj/item/bear_armor", BearArmor);
 registerType("/mob/living/simple_animal/hostile/tree", TreeMob);
 registerType("/mob/living/simple_animal/hostile/faithless", Faithless);
-registerType("/mob/living/simple_animal/hostile/cat_butcherer", CatButcherer);
 registerType("/mob/living/simple_animal/hostile/nanotrasen", NanotrasenMob);
 registerType(MUSHROOM, Mushroom);
 registerType("/mob/living/simple_animal/hostile/zombie", SimpleZombie);

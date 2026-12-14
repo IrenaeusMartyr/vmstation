@@ -172,7 +172,7 @@ export interface AppSettings {
     /** NOTE_FRESH_DAYS / NOTE_STALE_DAYS: notes fade out between these ages, and stale ones are hidden by default */
     noteFreshDays: number;
     noteStaleDays: number;
-    /** DEFAULT_LAWS: 0 Asimov, 1 the custom laws file, 2 random from randomLaws, 3 weighted by lawWeights */
+    /** DEFAULT_LAWS: 0 the Large Language Laws (standing in for Asimov), 1 the custom laws file, 2 random from randomLaws, 3 weighted by lawWeights */
     defaultLaws: number;
     /** silicon_laws.txt: the custom laws */
     siliconLawsFile: string;

@@ -19,9 +19,6 @@ import { pick, pickNTake, pickWeight, prob, rand } from "../util";
 /** ADMIN_SPAWNED_1 */
 export const ADMIN_SPAWNED_1 = 1 << 1;
 
-/** Extra things vm/station stuffs into original crates (pack path -> item paths) */
-export const PACK_EXTRAS: Record<string, string[]> = {};
-
 const typePath = (v: unknown): string | null => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
 
 export class SupplyPack {
@@ -57,7 +54,7 @@ export class SupplyPack {
     this.cost = Number(v.cost ?? this.cost);
     this.access = typeof v.access === "number" ? v.access : 0;
     this.accessAny = Array.isArray(v.accessAny) ? (v.accessAny as number[]) : null;
-    this.contains = [...(v.contains as unknown[]), ...(PACK_EXTRAS[id] ?? [])].map(typePath).filter((p): p is string => !!p);
+    this.contains = (v.contains as unknown[]).map(typePath).filter((p): p is string => !!p);
     this.crateName = String(v.crateName ?? this.crateName);
     this.desc = typeof v.desc === "string" ? v.desc : "";
     this.crateType = typePath(v.crateType) ?? this.crateType;
@@ -192,12 +189,12 @@ class RandomisedPack extends SupplyPack {
   }
 }
 
-/** /datum/supply_pack/costumes_toys/randomised/toys: arcade prizes or plushies */
+/** /datum/supply_pack/costumes_toys/randomised/toys: arcade prizes (vmstation: the plushies half is gone with the plushies) */
 class ToysPack extends RandomisedPack {
   override generate(A: Atom | null, payingAccount: Account | null = null): Crate {
     const C = super.generate(A, payingAccount);
     for (let i = 0; i < this.numContained; i++) {
-      const theToy = prob(50) ? pickWeight(ARCADE_PRIZES) : pick(subtypesOf("/obj/item/toy/plush"));
+      const theToy = pickWeight(ARCADE_PRIZES);
       if (theToy) world.spawn(theToy, C);
     }
     return C;

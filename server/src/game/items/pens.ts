@@ -1,5 +1,5 @@
 // Pens, ported from modules/paperwork/pen.dm: rotating the head (which the uplink pen listens for), stabbing,
-// renaming things, the four-colour pen, the sleepy pen and the energy dagger.
+// renaming things, the four-colour pen, the sleepy pen, the energy dagger and the captain's reskinnable fountain pen.
 import { escapeHtml } from "../../engine/atom";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Atom } from "../../engine/atom";
@@ -223,7 +223,18 @@ class EnergyDagger extends Pen {
   }
 }
 
+/** /obj/item/pen/fountain/captain: reskinned once, and the description names the wood or metal chosen */
+class CaptainFountainPen extends Pen {
+  override type = "/obj/item/pen/fountain/captain";
+
+  override async reskinObj(M: Mob) {
+    await super.reskinObj(M);
+    if (this.currentSkin) this.desc = `It's an expensive ${this.currentSkin} fountain pen. The nib is quite sharp.`;
+  }
+}
+
 registerType("/obj/item/pen", Pen);
+registerType("/obj/item/pen/fountain/captain", CaptainFountainPen);
 registerType("/obj/item/pen/fourcolor", FourColorPen);
 registerType("/obj/item/pen/sleepy", SleepyPen);
 registerType("/obj/item/pen/edagger", EnergyDagger);

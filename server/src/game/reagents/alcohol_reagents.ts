@@ -61,9 +61,9 @@ function mindHasTrait(M: Living, trait: Trait): boolean {
   return !!M.mind && mindOf(M).traits.has(trait);
 }
 
-/** Moths and flypeople, who shouldn't drink bug spray */
+/** Flypeople, who shouldn't drink bug spray */
 function isBug(M: Living): boolean {
-  return M instanceof Human && (M.species.id === "moth" || M.species.id === "fly");
+  return M instanceof Human && M.species.id === "fly";
 }
 
 /** A mob that can get drunk */

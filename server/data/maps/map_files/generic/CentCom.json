@@ -6449,7 +6449,6 @@
     "sS": [
       {"type": "/obj/structure/table"},
       {"type": "/obj/item/toy/katana"},
-      {"type": "/obj/item/toy/plush/carpplushie"},
       {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 1}},
       {"type": "/turf/open/floor/plasteel"},
       {"type": "/area/centcom/evac"}

@@ -71,8 +71,11 @@ vbar.addEventListener("mousedown", (e) => {
 const hbar = side.querySelector(".splitter-h") as HTMLElement;
 hbar.addEventListener("mousedown", (e) => {
   e.preventDefault();
-  const top = side.getBoundingClientRect().top;
-  const move = (m: MouseEvent) => { statPane.style.height = `${Math.max(60, Math.min(side.clientHeight - 120, m.clientY - top))}px`; };
+  // From the stat pane's own top (the link bar sits above it), keeping the bar where it was grabbed
+  const top = statPane.getBoundingClientRect().top;
+  const grab = e.clientY - statPane.getBoundingClientRect().bottom;
+  const room = side.getBoundingClientRect().bottom - top - hbar.offsetHeight;
+  const move = (m: MouseEvent) => { statPane.style.height = `${Math.max(60, Math.min(room - 120, m.clientY - grab - top))}px`; };
   const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); saveLayout(); };
   window.addEventListener("mousemove", move);
   window.addEventListener("mouseup", up);

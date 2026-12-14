@@ -14,7 +14,6 @@ import { defineType, resolvedVars, typeExists, define } from "../../engine/typet
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { ReagentContainer } from "../reagents/reagent_containers/reagent_container";
-import { PACK_EXTRAS } from "../cargo/packs";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand } from "../util";
 import { Stat } from "../../engine/mob";
@@ -556,6 +555,35 @@ class Brainrot extends Disease {
         }
         if (prob(15)) M.stuttering += 3;
         break;
+    }
+  }
+}
+
+/** The ancient coronavirus (vmstation): a preserved sample of the virus that locked down old Earth. A cough, then a
+ * fever, then no taste and no energy, then no breath; each stage keeps the symptoms of the ones before it */
+class AncientCoronavirus extends Disease {
+  override stageAct() {
+    super.stageAct();
+    const M = this.affectedMob;
+    if (!M) return;
+    if (this.stage >= 1 && prob(6)) M.emote("cough");
+    if (this.stage >= 2) {
+      if (prob(6)) M.emote("cough");
+      if (prob(4)) {
+        chat(M, "<span class='warning'>You feel feverish.</span>");
+        M.bodytemperature += 4;
+      }
+    }
+    if (this.stage >= 3) {
+      if (prob(4)) chat(M, "<span class='warning'>Your food tastes like... nothing at all.</span>");
+      if (prob(3)) {
+        chat(M, "<span class='warning'>You feel exhausted.</span>");
+        M.adjustStaminaLoss(10);
+      }
+    }
+    if (this.stage >= 4 && prob(4)) {
+      chat(M, "<span class='danger'>You can't catch your breath!</span>");
+      M.adjustOxyLoss(4);
     }
   }
 }
@@ -1296,6 +1324,7 @@ const CLASSES: Record<string, new (path?: string) => Disease> = {
   "/datum/disease/rhumba_beat": RhumbaBeat,
   "/datum/disease/tuberculosis": Tuberculosis,
   "/datum/disease/wizarditis": Wizarditis,
+  "/datum/disease/ancient_coronavirus": AncientCoronavirus,
 };
 /** Other modules register their disease classes (virology's advance diseases, the transformations) */
 export function registerDiseaseClass(path: string, C: new (path?: string) => Disease) {
@@ -1492,27 +1521,6 @@ world.events.on("bloodViruses", (m: Living, method: number, viruses: unknown[]) 
   }
 });
 
-/** The china virus (feature list): a preserved sample of the virus that locked down old earth */
-// todo: make this better
-defineDisease({
-  id: "ancient_coronavirus",
-  name: "Ancient Coronavirus",
-  agent: "SARS-CoV-2 (Preserved Sol Strain)",
-  desc: "An ancient virus from the early 21st century that once locked down nearly the entire world of old Earth.",
-  severity: "Medium",
-  cureText: "Spaceacillin",
-  cures: ["/datum/reagent/medicine/spaceacillin"],
-  maxStages: 4,
-  stageProb: 3,
-  spread: "airborne",
-  symptoms: [
-    [{ chance: 6, emote: "cough" }],
-    [{ chance: 6, emote: "cough" }, { chance: 4, msg: "You feel feverish.", effect: (m) => (m.bodytemperature += 4) }],
-    [{ chance: 4, msg: "Your food tastes like... nothing at all." }, { chance: 3, msg: "You feel exhausted.", effect: (m) => m.adjustStaminaLoss?.(10) }],
-    [{ chance: 4, msg: "<span class='danger'>You can't catch your breath!</span>", effect: (m) => m.adjustOxyLoss(4) }],
-  ],
-});
-
 
 // new spawned_disease() for a reagent container's culture
 ReagentContainer.makeDisease = (path) => {
@@ -1522,12 +1530,4 @@ ReagentContainer.makeDisease = (path) => {
   return DEFS.has(id) ? diseaseById(id) : makeDisease(sd);
 };
 
-//todo: remove this garbage and clean up corona virus
-const CHINA_VIRUS = "/obj/item/reagent_containers/glass/bottle/ancient_coronavirus";
-defineType(CHINA_VIRUS, "/obj/item/reagent_containers/glass/bottle", {
-  name: "Ancient Coronavirus culture bottle",
-  desc: "A small, very old bottle stamped with faded biohazard warnings. Contains a preserved culture of the virus that locked down the whole world of old Earth back in the early 21st century. Someone at CentCom thought this was a good thing to ship to a space station.",
-  spawnedDisease: "/datum/disease/ancient_coronavirus",
-});
-PACK_EXTRAS["/datum/supply_pack/medical/virus"] = [CHINA_VIRUS];
 

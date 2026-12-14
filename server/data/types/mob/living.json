@@ -502,14 +502,6 @@
   },
   "parent": "/mob/living/carbon/human/species"
  },
- "/mob/living/carbon/human/species/felinid": {
-  "vars": {
-   "race": {
-    "$type": "/datum/species/human/felinid"
-   }
-  },
-  "parent": "/mob/living/carbon/human/species"
- },
  "/mob/living/carbon/human/species/fly": {
   "vars": {
    "race": {
@@ -797,14 +789,6 @@
    }
   },
   "parent": "/mob/living/carbon/human/species/lizard"
- },
- "/mob/living/carbon/human/species/moth": {
-  "vars": {
-   "race": {
-    "$type": "/datum/species/moth"
-   }
-  },
-  "parent": "/mob/living/carbon/human/species"
  },
  "/mob/living/carbon/human/species/mush": {
   "vars": {
@@ -4480,63 +4464,6 @@
    "health": 75
   },
   "parent": "/mob/living/simple_animal/hostile/carp/ranged"
- },
- "/mob/living/simple_animal/hostile/cat_butcherer": {
-  "vars": {
-   "name": "Cat Surgeon",
-   "desc": "A man with the quest of chasing endless feline tail.",
-   "icon": "icons/mob/simple_human.dmi",
-   "iconState": "cat_butcher",
-   "iconLiving": "cat_butcher",
-   "iconDead": "syndicate_dead",
-   "iconGib": "syndicate_gib",
-   "speakChance": 0,
-   "turnsPerMove": 5,
-   "responseHelp": "pokes",
-   "responseDisarm": "shoves",
-   "responseHarm": "hits",
-   "speed": 0,
-   "statAttack": 2,
-   "robustSearching": 1,
-   "maxHealth": 100,
-   "health": 100,
-   "harmIntentDamage": 5,
-   "meleeDamageLower": 15,
-   "meleeDamageUpper": 15,
-   "attacktext": "slashes at",
-   "attackSound": "sound/weapons/circsawhit.ogg",
-   "aIntent": "harm",
-   "mobBiotypes": [
-    "organic",
-    "humanoid"
-   ],
-   "loot": [
-    {
-     "$type": "/obj/effect/mob_spawn/human/corpse/cat_butcher"
-    },
-    {
-     "$type": "/obj/item/circular_saw"
-    }
-   ],
-   "atmosRequirements": {
-    "min_oxy": 5,
-    "max_oxy": 0,
-    "min_tox": 0,
-    "max_tox": 1,
-    "min_co2": 0,
-    "max_co2": 5,
-    "min_n2": 0,
-    "max_n2": 0
-   },
-   "unsuitableAtmosDamage": 15,
-   "faction": [
-    "hostile"
-   ],
-   "checkFriendlyFire": 1,
-   "statusFlags": 8,
-   "delOnDeath": 1
-  },
-  "parent": "/mob/living/simple_animal/hostile"
  },
  "/mob/living/simple_animal/hostile/clockwork": {
   "vars": {
@@ -10219,9 +10146,7 @@
     }
    ],
    "butcherResults": {
-    "/obj/item/reagent_containers/food/snacks/meat/slab": 2,
-    "/obj/item/organ/ears/cat": 1,
-    "/obj/item/organ/tail/cat": 1
+    "/obj/item/reagent_containers/food/snacks/meat/slab": 2
    },
    "responseHelp": "pets",
    "responseDisarm": "gently pushes aside",

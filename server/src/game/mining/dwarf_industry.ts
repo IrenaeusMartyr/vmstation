@@ -951,7 +951,7 @@ defineType("/datum/chemical_reaction/soapification/two", "/datum/chemical_reacti
 });
 patchType("/datum/chemical_reaction/soapification", { requiredTemp: 0 });
 patchType("/mob/living/simple_animal/pet/cat", {
-  butcherResults: { "/obj/item/reagent_containers/food/snacks/meat/slab": 2, "/obj/item/organ/ears/cat": 1, "/obj/item/organ/tail/cat": 1, "/obj/item/stack/sheet/animalhide/cat": 1 },
+  butcherResults: { "/obj/item/reagent_containers/food/snacks/meat/slab": 2, "/obj/item/stack/sheet/animalhide/cat": 1 },
 });
 
 // ================= the royal scepter =================

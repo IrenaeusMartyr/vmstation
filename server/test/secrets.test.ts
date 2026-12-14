@@ -34,7 +34,7 @@ test("secrets panel", async () => {
   // The panel lists every section for a superadmin
   sec.openSecrets(p);
   const html = windows.at(-1).data.html;
-  for (const s of ["General Secrets", "Admin Secrets", "Shuttles", "Fun Secrets", "Security Level Elevated", "Rename Station Name", "Mass Purrbation"]) assert.ok(html.includes(s), s);
+  for (const s of ["General Secrets", "Admin Secrets", "Shuttles", "Fun Secrets", "Security Level Elevated", "Rename Station Name", "Chinese Cartoons"]) assert.ok(html.includes(s), s);
   // A moderator sees only the general ones
   const mod: any = new Player("ck_mod", "ck_mod", "id_mod", null, "moderator" as any);
   mod.openWindow = (w: any) => windows.push(w);

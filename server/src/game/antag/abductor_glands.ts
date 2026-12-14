@@ -537,7 +537,7 @@ class TransformGland extends Gland {
     if (!(o instanceof Human)) return;
     o.toChat("<span class='notice'>You feel unlike yourself.</span>");
     randomizeHuman(o);
-    o.setSpecies(pick(["human", "lizard", "moth", "fly"]));
+    o.setSpecies(pick(["human", "lizard", "fly"]));
   }
 }
 

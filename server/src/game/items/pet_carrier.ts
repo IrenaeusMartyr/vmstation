@@ -66,7 +66,7 @@ export class PetCarrier extends Item {
     if (user.intent === Intent.Harm || !(target instanceof Living)) return super.attack(target, user);
     if (!this.open) return user.toChat(`<span class='warning'>You need to open ${e(this.name)}'s door!</span>`);
     if (target.mobSize > this.maxOccupantWeight) {
-      if (target instanceof Human) user.toChat(target.speciesId === "felinid" ? "<span class='warning'>You'd need a lot of catnip and treats, plus maybe a laser pointer, for that to work.</span>" : "<span class='warning'>Humans, generally, do not fit into pet carriers.</span>");
+      if (target instanceof Human) user.toChat("<span class='warning'>Humans, generally, do not fit into pet carriers.</span>");
       else user.toChat(`<span class='warning'>You get the feeling ${e(target.name)} isn't meant for a ${e(this.name)}.</span>`);
       return;
     }

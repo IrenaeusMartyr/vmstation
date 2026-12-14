@@ -14215,5 +14215,15 @@
    }
   },
   "parent": "/obj/item/reagent_containers/syringe"
+ },
+ "/obj/item/reagent_containers/glass/bottle/ancient_coronavirus": {
+  "vars": {
+   "name": "Ancient Coronavirus culture bottle",
+   "desc": "A small, very old bottle stamped with faded biohazard warnings. Contains a preserved culture of the virus that locked down the whole world of old Earth back in the early 21st century. Someone at CentCom thought this was a good thing to ship to a space station.",
+   "spawnedDisease": {
+    "$type": "/datum/disease/ancient_coronavirus"
+   }
+  },
+  "parent": "/obj/item/reagent_containers/glass/bottle"
  }
 }

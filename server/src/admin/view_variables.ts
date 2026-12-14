@@ -219,7 +219,6 @@ function vvGetDropdown(D: object): string[] {
       add("makeslime", "Make Slime");
       add("makealien", "Make Alien");
       add("setspecies", "Set Species");
-      add("purrbation", "Toggle Purrbation");
     }
   }
   return o;
@@ -945,7 +944,6 @@ async function vvDoTopic(p: Player, D: object, params: Record<string, unknown>) 
       if (has("copy_outfit") && p.checkRights(R_SPAWN)) verb("copy_outfit");
       if (has("quirkmod") && p.checkRights(R_SPAWN)) verb("quirkmod");
       if (has("setspecies") && p.checkRights(R_SPAWN)) verb("set_species");
-      if (has("purrbation") && p.checkRights(R_SPAWN)) verb("purrbation");
     }
   }
 }

@@ -28,6 +28,28 @@ const LIGHTING_ALPHAS = [255, 192, 128, 0];
 
 /** ghost looks. The original locked most of these behind byond membership (issue #26), now everyone gets them */
 export const GHOST_FORMS = ["ghost", "ghost_red", "ghost_black", "ghost_blue", "ghost_yellow", "ghost_green", "ghost_pink", "ghost_cyan", "ghost_dblue", "ghost_dred", "ghost_dgreen", "ghost_dcyan", "ghost_grey", "ghost_dyellow", "ghost_dpink", "skeleghost", "ghost_purpleswirl", "ghost_rainbow", "ghost_fire", "ghost_funkypurp", "ghost_pinksherbert", "ghost_blazeit", "ghost_mellow", "ghost_camo", "ghostian2", "ghostking", "catghost"];
+/** The rotation_segments ghost/ManualFollow() gives each GLOB.ghost_orbits shape */
+const ORBIT_SEGMENTS: Readonly<Record<string, number>> = { circle: 36, triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+/** The orbit's radius for a 32x32 target: (width + height) / 2, less a quarter tile per tile of size */
+const ORBIT_RADIUS = 24;
+/** rotation_speed: deciseconds a lap */
+const ORBIT_LAP_DS = 20;
+
+/**
+ * orbit() and SpinAnimation() as the client's animate() steps: Turn(-90) so the ghost goes head first, Translate(0,
+ * radius), then turned anticlockwise a segment at a time over the lap. Each step is that matrix reached in a straight
+ * line, the sprite's offset and turn. The first step puts it at the top at once; the last comes back there a full turn
+ * later, which the first step's turn then takes back by a circle, so each lap starts again without spinning back
+ */
+function orbitSteps(segments: number): { px: number; py: number; turn: number; ms: number }[] {
+  const ms = (ORBIT_LAP_DS * 100) / segments;
+  const step = (i: number) => {
+    const a = (2 * Math.PI * i) / segments;
+    return { px: Math.round(-Math.sin(a) * ORBIT_RADIUS), py: Math.round(Math.cos(a) * ORBIT_RADIUS), turn: -90 - (360 * i) / segments, ms };
+  };
+  return [{ ...step(0), ms: 0 }, ...Array.from({ length: segments }, (_, i) => step(i + 1))];
+}
+
 /** GLOB.ghost_orbits */
 export const GHOST_ORBITS = ["circle", "triangle", "square", "pentagon", "hexagon"];
 /** GLOB.ghost_forms_with_directions_list / ghost_forms_with_accessories_list */
@@ -123,7 +145,6 @@ export class Observer extends Mob {
   startedAsObserver = false;
   /** What we're orbiting (following) */
   orbiting: Atom | null = null;
-  orbitStarted = 0;
   /** ghost_orbit: the shape we orbit in */
   ghostOrbit = "circle";
   /** Admin ghosts get all access and can interact with stuff */
@@ -170,6 +191,7 @@ export class Observer extends Mob {
     this.updatedir = true;
     this.grantAllLanguages();
     world.mobs.add(this);
+    this.bob();
   }
 
   /** set_invisibility(): a visible ghost glows faintly */
@@ -325,70 +347,42 @@ export class Observer extends Mob {
   }
 
   // ---- orbiting ----
-  /** ManualFollow(): orbit something in our chosen shape */
+  /** ManualFollow(): orbit something in our chosen shape (ghost/orbit(): facing south first) */
   orbit(target: Atom) {
     if (target === this) return;
     this.stopObserving();
     this.orbiting = target;
-    this.orbitStarted = Date.now();
     this.dir = 2;
     const t = target.getTurf();
     if (t) this.forceMove(t);
+    this.setLoopAnimation(orbitSteps(ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
     this.toChat(`<span class='notice'>Now orbiting ${e(target.name)}.</span>`);
   }
 
+  /** stop_orbit(): SpinAnimation(0, 0), then the float starts again from the ground */
   stopOrbit() {
     if (!this.orbiting) return;
     this.orbiting = null;
     this.pixelX = 0;
     this.pixelY = 0;
     this.turn = 0;
+    this.bob();
   }
 
-  /** Every tick: stay on the orbit target and go round it (2 seconds a lap), or bob up and down when free */
+  /** animate(src, pixel_y = 2, time = 10, loop = -1): rising two pixels over a second, again and again */
+  private bob() {
+    this.setLoopAnimation([{ px: 0, py: 2, ms: 1000 }, { px: 0, py: 0, ms: 0 }]);
+  }
+
+  /** orbiter_move_react(): every tick, onto the tile of what we orbit. The going round is the client's animation */
   followOrbit() {
-    const now = Date.now();
     const o = this.orbiting;
-    if (!o) {
-      // animate(src, pixel_y = 2, time = 10, loop = -1)
-      const py = Math.floor(((now % 1000) / 1000) * 3);
-      if (this.pixelY !== py || this.pixelX) {
-        this.pixelX = 0;
-        this.pixelY = py;
-      }
-      return;
-    }
+    if (!o) return;
     if (o.destroyed) return this.stopOrbit();
     const t = o.getTurf();
     if (t && t !== this.loc) {
       this.glideMs = 100;
       this.setLoc(t, true);
-    }
-    // The orbit component: radius from the target's size, rot_seg corners per lap
-    const radius = 24;
-    const segs = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 }[this.ghostOrbit] ?? 36;
-    const lap = ((now - this.orbitStarted) % 2000) / 2000;
-    const pos = lap * segs;
-    const i = Math.floor(pos);
-    const f = pos - i;
-    // orbit(clockwise = FALSE): starting at the top and going anticlockwise
-    const corner = (k: number) => [-Math.sin((2 * Math.PI * k) / segs) * radius, Math.cos((2 * Math.PI * k) / segs) * radius];
-    const [ax, ay] = corner(i);
-    const [bx, by] = corner(i + 1);
-    const dx = ax + (bx - ax) * f;
-    const dy = ay + (by - ay) * f;
-    // The sprite goes round with it, head first: Turn(-90) then SpinAnimation() anticlockwise, so it lies on its
-    // side and turns a full circle each lap. The client turns the pixel offset with the sprite (like a transform),
-    // so the offset is given in the turned frame
-    const spun = pos * (360 / segs);
-    const turn = Math.round((((-90 - spun) % 360) + 360) % 360);
-    const phi = ((90 + spun) * Math.PI) / 180;
-    const px = Math.round(dx * Math.cos(phi) + dy * Math.sin(phi));
-    const py = Math.round(-dx * Math.sin(phi) + dy * Math.cos(phi));
-    if (px !== this.pixelX || py !== this.pixelY || turn !== this.turn) {
-      this.pixelX = px;
-      this.pixelY = py;
-      this.turn = turn;
     }
   }
 
