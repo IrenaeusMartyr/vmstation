@@ -64,18 +64,18 @@ class Bloodchiller extends MagicGun {
     this.itemFlags |= NODROP;
   }
 
-  override recharge() {
+  override process() {
     this.chargeTick++;
-    if (this.chargeTick < this.rechargeRate || this.charges >= this.maxCharges) return;
+    if (this.chargeTick < this.rechargeRate || this.charges >= this.maxCharges) return 0;
     this.chargeTick = 0;
     const M = this.loc;
-    if (M instanceof Living) {
-      const blooded = M as Living & { bloodVolume?: number };
-      if ((blooded.bloodVolume ?? 0) >= 20) {
-        this.charges++;
-        blooded.bloodVolume! -= 20;
-      }
+    const blooded = M as Living & { bloodVolume?: number };
+    if (M instanceof Living && (blooded.bloodVolume ?? 0) >= 20) {
+      this.charges++;
+      blooded.bloodVolume! -= 20;
     }
+    if (this.charges === 1) this.rechargeNewshot();
+    return 1;
   }
 }
 

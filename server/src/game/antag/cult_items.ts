@@ -540,59 +540,6 @@ world.events.on("cultSpearBound", (spear: Item, user: Living) => {
   spear.spearAct = S;
 });
 
-// ---- enchanted rifles: fire once, then a fresh one takes its place ----
-export class EnchantedRifle extends BallisticGun {
-  override type = "/obj/item/gun/ballistic/rifle/boltaction/enchanted";
-  gunsLeft = 30;
-  private firedThisClick = false;
-  override attackSelf() {}
-  override afterShot() {
-    super.afterShot();
-    this.firedThisClick = true;
-  }
-  override shoot(target: Atom, user: Mob) {
-    this.firedThisClick = false;
-    super.shoot(target, user);
-    if (!this.firedThisClick || this.destroyed) return;
-    if (this.gunsLeft > 0) {
-      const next = world.spawn<EnchantedRifle>(this.type, user.getTurf()!);
-      next.gunsLeft = this.gunsLeft - 1;
-      this.discard(user);
-      user.swapHand?.();
-      if (!user.putInHands(next, false)) next.qdel();
-    } else {
-      rejectItem(user, this, 0);
-    }
-  }
-  /** The plain rifle gets thrown aside; magic ones just vanish */
-  discard(user: Mob) {
-    user.unequip(this, true);
-    const from = user.getTurf();
-    if (!from) return this.qdel();
-    this.forceMove(from);
-    const t = pick([...world.turfsInRange(from, 7)].filter((x) => x !== from));
-    if (t) this.throwAt(t, 7, 1, user);
-  }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    this.gunsLeft = 0;
-  }
-}
-export class ArcaneBarrage extends EnchantedRifle {
-  override type = "/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage";
-  override initialize() {
-    super.initialize();
-    this.itemFlags |= NODROP;
-  }
-  override discard(user: Mob) {
-    user.unequip(this, true);
-    this.qdel();
-  }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    if (!this.destroyed) this.qdel();
-  }
-}
 /** /obj/item/projectile/magic/arcane_barrage/blood: blood bolts pass harmlessly into cultists, mending them instead */
 export class BloodBolt extends ArcaneBarrageBolt {
   override type = "/obj/item/projectile/magic/arcane_barrage/blood";
@@ -943,8 +890,6 @@ registerType("/obj/item/shuttle_curse", ShuttleCurse);
 registerType("/obj/item/cult_shift", VeilShifter);
 registerType("/obj/item/flashlight/flare/culttorch", VoidTorch);
 registerType("/obj/item/twohanded/cult_spear", CultSpear);
-registerType("/obj/item/gun/ballistic/rifle/boltaction/enchanted", EnchantedRifle);
-registerType("/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage", ArcaneBarrage);
 registerType("/obj/item/blood_beam", BloodBeam);
 registerType("/obj/item/shield/mirror", MirrorShield);
 registerType("/mob/living/simple_animal/hostile/illusion", Illusion);

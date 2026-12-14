@@ -556,16 +556,7 @@ export class Obj extends Movable {
 
   /** Whacked with an item. Default: take damage if it's got force */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
-    if (item.force > 0 && (this.objFlags & CAN_BE_HIT) && user.intent === Intent.Harm) {
-      // COMSIG_ITEM_ATTACK_OBJ
-      world.events.emit("itemAttackObj", item, this, user);
-      user.doAttackAnimation(this);
-      user.changeNextMove(8);
-      this.visibleMessage(`<span class='danger'>${user.name} has hit ${this.name} with ${item.name}!</span>`);
-      this.takeDamage(item.force, item.damtype === "fire" ? "burn" : "brute", "melee");
-      return true;
-    }
-    return false;
+    return !!(this.objFlags & CAN_BE_HIT) && item.attackObj(this, user);
   }
 
   /** attack_generic(): an alien's slash, an animal's bite or a slime's touch. Only brute and burn hurt an obj */

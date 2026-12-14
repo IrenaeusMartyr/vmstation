@@ -22,12 +22,12 @@ test("guns and batons", async () => {
   const gun = world.spawn<any>("/obj/item/gun/energy/e_gun", start);
   shooter.putInActiveHand(gun);
   shooter.intent = "harm";
-  gun.shoot(victim, shooter); // Disabler
+  gun.afterAttack(victim, shooter, false); // Disabler
   for (let i = 0; i < 10; i++) Master.tick();
   console.log("after disabler: stamina", victim.getStaminaLoss(), "brute", victim.getBruteLoss(), "burn", victim.getFireLoss());
   gun.attackSelf(shooter);
-  gun.lastFire = 0;
-  gun.shoot(victim, shooter); // Laser
+  gun.semicd = false;
+  gun.afterAttack(victim, shooter, false); // Laser
   for (let i = 0; i < 10; i++) Master.tick();
   console.log("after laser: burn", victim.getFireLoss(), "charge", gun.cell.charge);
   assert.ok(victim.getStaminaLoss() > 0 || victim.getFireLoss() > 0, "projectiles hit");

@@ -111,7 +111,7 @@ test("cult items", async () => {
   const barrage = world.spawn<any>("/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage/blood", at(0));
   cultist.dropAllHeld();
   cultist.putInHands(barrage);
-  barrage.shoot(world.turfAt(here.x, here.y + 3, here.z), cultist);
+  barrage.processFire(world.turfAt(here.x, here.y + 3, here.z), cultist);
   assert.ok(barrage.destroyed, "spent");
   const next = cultist.held.find((h: any) => h?.isType("/obj/item/gun/ballistic/rifle/boltaction/enchanted/arcane_barrage/blood"));
   assert.ok(next && next.gunsLeft === barrage.gunsLeft - 1, "and replaced");

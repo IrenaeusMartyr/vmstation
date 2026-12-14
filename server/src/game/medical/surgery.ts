@@ -1226,7 +1226,7 @@ registerStep("/datum/surgery_step/revive", {
       return false;
     }
     if (tool instanceof EnergyGun) {
-      if ((tool.current() ?? "").startsWith("/obj/item/ammo_casing/energy/electrode")) return true;
+      if (tool.shot()?.isType("/obj/item/ammo_casing/energy/electrode")) return true;
       user.toChat("<span class='warning'>You need an electrode for this!</span>");
       return false;
     }

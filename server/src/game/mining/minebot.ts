@@ -51,7 +51,7 @@ export class MiningDrone extends HostileAnimal {
     out.push(`<span class='notice'>Using a mining scanner on it will instruct it to drop stored ore. <b>${this.storedOre().length} Stored Ore</b>\nField repairs can be done with a welder.</span>`);
     const g = this.storedGun;
     if (g && g.maxModCapacity) {
-      out.push(`<b>${g.remainingModCapacity()}%</b> mod capacity remaining.`);
+      out.push(`<b>${g.getRemainingModCapacity()}%</b> mod capacity remaining.`);
       for (const m of g.modkits) out.push(`<span class='notice'>There is a ${e(m.name)} installed, using <b>${m.cost}%</b> capacity.</span>`);
     }
     return out;

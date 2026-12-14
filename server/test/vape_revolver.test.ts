@@ -41,20 +41,20 @@ test("vape and russian revolver", async () => {
   gun.afterAttack(other, h, true);
   assert.ok(chat.some((m) => m.includes("anyone but yourself")), "won't shoot others");
   chat.length = 0;
-  gun.roulette(h, h);
+  gun.afterAttack(h, h, true);
   assert.ok(chat.some((m) => m.includes("spin")), "has to be spun first");
   gun.attackSelf(h);
   assert.ok(gun.spun, "spun");
   // A full cylinder (as in the original) always fires: aim at the arm and survive it
-  const rounds = gun.liveRounds();
+  const rounds = gun.getAmmo(false, false);
   assert.ok(rounds > 0);
   h.zoneSelected = "l_arm";
-  gun.roulette(h, h);
-  assert.equal(gun.liveRounds(), rounds - 1, "a round went off");
+  gun.afterAttack(h, h, true);
+  assert.equal(gun.getAmmo(false, false), rounds - 1, "a round went off");
   assert.ok(!gun.spun, "needs spinning again");
   // Spinning a normal revolver shuffles which chamber comes up
   const rev = world.spawn<any>("/obj/item/gun/ballistic/revolver", at(5, 5));
-  const n = rev.liveRounds();
+  const n = rev.getAmmo(false, false);
   rev.altClick(h);
-  assert.equal(rev.liveRounds(), n, "spinning keeps every round");
+  assert.equal(rev.getAmmo(false, false), n, "spinning keeps every round");
 });

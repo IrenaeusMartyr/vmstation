@@ -15,7 +15,7 @@ import { Machinery } from "../machinery/machinery";
 import { Clothing, Stack, addStackRecipes } from "../items/items";
 import { TwoHanded } from "../items/gear";
 import { Shield } from "../combat/shields";
-import { BallisticGun, AmmoBox, Projectile } from "../combat/weapons";
+import { BallisticGun, AmmoBox, AmmoCasing, Projectile } from "../combat/weapons";
 import { GlassContainer, Drink } from "../reagents/containers";
 import { Reagents, REAGENTS } from "../reagents/holder";
 import { ReagentMethod, Reagent, createReagent, registerReagent, type ReagentMob } from "../reagents/reagent";
@@ -630,14 +630,13 @@ class HandLoaded extends BallisticGun {
   /** Load a round: a casing of the magazine's type */
   loadRound(item: Item, user: Mob): boolean {
     const mag = this.magazine;
-    if (!mag || !item.isType(mag.ammoType)) return false;
-    if (this.chambered || mag.rounds.length >= mag.maxAmmo) {
+    if (!mag || !(item instanceof AmmoCasing) || !item.isType(mag.ammoType)) return false;
+    if (this.chambered || mag.storedAmmo.length >= mag.maxAmmo) {
       user.toChat(`<span class='warning'>${e(this.name)} is already loaded.</span>`);
       return true;
     }
-    if (!user.unequip(item)) return true;
-    item.qdel();
-    this.chambered = item.type;
+    if (!user.transferItemTo(item, this)) return true;
+    this.chambered = item;
     this.updateIcon();
     user.updateInhands();
     return true;
@@ -681,23 +680,18 @@ export class Bow extends HandLoaded {
     this.updateIcon();
     user.updateInhands();
   }
-  override nextShot() {
-    if (!this.readyToFire) return null;
-    const shot = super.nextShot();
-    this.readyToFire = false;
-    return shot;
-  }
-  override shoot(target: Atom, user: Mob) {
-    // shoot_with_empty_chamber: an undrawn bow just doesn't fire
+  override afterAttack(target: Atom, user: Mob, flag: boolean, params?: Record<string, unknown>) {
+    // an undrawn bow just doesn't fire
     if (!this.readyToFire) return;
-    super.shoot(target, user);
+    super.afterAttack(target, user, flag, params);
+    this.readyToFire = false;
+    this.updateIcon();
   }
   override dropped(user: Mob) {
     super.dropped(user);
     // Dropping a bow lets the arrow fall out
     if (this.chambered) {
-      const t = this.getTurf();
-      if (t) world.spawn(this.chambered, t);
+      this.chambered.forceMove(this.getTurf());
       this.chambered = null;
     }
     this.readyToFire = false;

@@ -79,7 +79,7 @@ test("copy mimics", async () => {
   const target = world.spawn<any>("/mob/living/carbon/human", floor);
   const charge = laser.cell.charge;
   g.openFire(target);
-  assert.equal(laser.cell.charge, charge - laser.eCost());
+  assert.equal(laser.cell.charge, charge - laser.shot().eCost);
   g.zapgun = null;
   g.openFire(target);
   assert.equal(g.ranged, 0, "BANZAI");
@@ -91,10 +91,10 @@ test("copy mimics", async () => {
   animateAtom(pistol, wizard);
   const p = mimicOn("/mob/living/simple_animal/hostile/mimic/copy/ranged");
   assert.ok(p.casingtype);
-  const rounds = pistol.magazine.rounds.length;
+  const rounds = pistol.magazine.storedAmmo.length;
   p.openFire(target);
   assert.ok(pistol.chambered);
-  assert.equal(pistol.magazine.rounds.length, rounds - 1);
+  assert.equal(pistol.magazine.storedAmmo.length, rounds - 1);
   p.qdel();
 
   // A petrified statue: an animate statue of whoever was stoned, on its animator's side

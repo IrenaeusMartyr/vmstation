@@ -1,6 +1,7 @@
 // A cyborg's module and its energy storages, from robot_modules.dm: the tools it carries (basic, emag-only and
 // Ratvar's), the upgrades' tools kept across a change of module, the synthesizers its stacks draw on, respawning
 // consumables from a charger, rebuilding the usable list, and changing into another module with its animation
+import type { EnergyGun } from "../combat/weapons";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -233,9 +234,9 @@ export class RobotModule extends Item {
         const B = I as Item & { cell: { charge: number; maxcharge: number } | null };
         if (B.cell) B.cell.charge = B.cell.maxcharge;
       } else if (I.isType("/obj/item/gun/energy")) {
-        const EG = I as Item & { chambered?: unknown; rechargeNewshot?(): void };
+        const EG = I as EnergyGun;
         // try to reload a new shot
-        if (!EG.chambered) EG.rechargeNewshot?.();
+        if (!EG.chambered) EG.rechargeNewshot();
       }
     }
     R.toner = R.tonermax;
@@ -338,10 +339,11 @@ export class SecurityModule extends RobotModule {
   /** The advanced taser recharges a shot's worth at a time; the module never carries one, so it never does */
   override respawnConsumable(R: ModuleHolder, coeff = 1) {
     super.respawnConsumable(R, coeff);
-    const T = locate(this.basicModules, "/obj/item/gun/energy/e_gun/advtaser/cyborg") as (Item & { cell: { charge: number; maxcharge: number; give(n: number): void }; eCost(): number; chargeTick: number }) | null;
+    const T = locate(this.basicModules, "/obj/item/gun/energy/e_gun/advtaser/cyborg") as EnergyGun | null;
     if (!T) return;
-    if (T.cell.charge < T.cell.maxcharge) {
-      T.cell.give(T.eCost() * coeff);
+    if (T.cell!.charge < T.cell!.maxcharge) {
+      const S = T.shot()!;
+      T.cell!.give(S.eCost * coeff);
       T.updateIcon();
     } else T.chargeTick = 0;
   }

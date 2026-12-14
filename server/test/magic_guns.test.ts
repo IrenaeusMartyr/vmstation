@@ -27,15 +27,15 @@ test("magic guns", async () => {
   const max = staff.charges;
   const corpse = world.spawn<any>("/mob/living/carbon/human", at(3));
   corpse.death();
-  staff.lastFire = 0;
-  staff.shoot(corpse, wiz);
+  staff.semicd = false;
+  staff.processFire(corpse, wiz);
   assert.equal(staff.charges, max - 1);
   for (let i = 0; i < 40 && corpse.stat === Stat.Dead; i++) {
     Master.tick();
     await new Promise((r) => setTimeout(r, 5));
   }
   assert.notEqual(corpse.stat, Stat.Dead, "raised from the dead");
-  for (let i = 0; i < staff.rechargeRate; i++) staff.recharge();
+  for (let i = 0; i < staff.rechargeRate; i++) staff.process();
   assert.equal(staff.charges, max, "recharged");
 
   // Death
@@ -71,8 +71,8 @@ test("magic guns", async () => {
   wiz.traits.add(Trait.AntiMagic);
   const msgs: string[] = [];
   wiz.toChat = (m: string) => void msgs.push(m);
-  staff.lastFire = 0;
-  staff.shoot(corpse, wiz);
+  staff.semicd = false;
+  staff.processFire(corpse, wiz);
   assert.ok(msgs.pop()!.includes("interfering"));
   wiz.traits.delete(Trait.AntiMagic);
 
@@ -81,7 +81,7 @@ test("magic guns", async () => {
   assert.ok([10, 5, 4].includes(wand.maxCharges), "charges rolled");
   wiz.adjustBruteLoss(50);
   const c0 = wand.charges;
-  wand.useOnSelf(wiz);
+  wand.afterAttack(wiz, wiz, true);
   assert.equal(wand.charges, c0 - 1);
   assert.equal(wiz.getBruteLoss(), 0, "you feel great");
 });

@@ -17,7 +17,9 @@ import { Observer } from "./mobs/observer";
 import { Machinery } from "./machinery/machinery";
 import { Emitter } from "./power/engine";
 import { Effect } from "./effects/effects";
-import { AmmoBox, BallisticGun, Projectile } from "./combat/weapons";
+import { Projectile } from "./combat/weapons";
+import { AutomaticGun } from "./combat/guns_ballistic";
+import { RechargeMagazine } from "./combat/guns_misc";
 import { Trap } from "./objects/traps";
 import { SecurityBarricade } from "./objects/barricades";
 import { Radio } from "./radio";
@@ -385,7 +387,7 @@ secretsHooks.toggleCtf = (p) => void toggleAllCtf(p.mob);
 function floorVanish(I: Item) {
   if (I.loc?.isTurf()) I.qdel();
 }
-class CtfDeagle extends BallisticGun {
+class CtfDeagle extends AutomaticGun {
   override type = "/obj/item/gun/ballistic/automatic/pistol/deagle/ctf";
   override dropped(user: Mob) {
     super.dropped(user);
@@ -393,7 +395,7 @@ class CtfDeagle extends BallisticGun {
   }
 }
 registerType("/obj/item/gun/ballistic/automatic/pistol/deagle/ctf", CtfDeagle);
-class CtfLaserRifle extends BallisticGun {
+class CtfLaserRifle extends AutomaticGun {
   override type = "/obj/item/gun/ballistic/automatic/laser/ctf";
   override dropped(user: Mob) {
     super.dropped(user);
@@ -401,7 +403,7 @@ class CtfLaserRifle extends BallisticGun {
   }
 }
 registerType("/obj/item/gun/ballistic/automatic/laser/ctf", CtfLaserRifle);
-class CtfMagazine extends AmmoBox {
+class CtfMagazine extends RechargeMagazine {
   override type = "/obj/item/ammo_box/magazine/recharge/ctf";
   override dropped(user: Mob) {
     super.dropped(user);

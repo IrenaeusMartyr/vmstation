@@ -28,15 +28,15 @@ test("kinetic accelerator and resonator", async () => {
   const ka = world.spawn<any>("/obj/item/gun/energy/kinetic_accelerator", here);
   assert.equal(ka.cell.charge, 0, "starts empty");
   user.putInHands(ka);
-  await wait(() => ka.cell.charge >= ka.eCost());
-  assert.ok(ka.cell.charge >= ka.eCost(), "reloads when picked up");
+  await wait(() => ka.cell.charge >= ka.shot().eCost);
+  assert.ok(ka.cell.charge >= ka.shot().eCost, "reloads when picked up");
 
   // Indoors the bolt is weakened to a quarter
   const carp = world.spawn<any>("/mob/living/simple_animal/hostile/carp", at(2));
   carp.toggleAi(3); // AI_OFF
   const before = carp.health;
-  ka.lastFire = 0;
-  ka.shoot(carp, user);
+  ka.semicd = false;
+  ka.afterAttack(carp, user, false);
   assert.ok(ka.overheat, "overheats after a shot");
   await wait(() => carp.health < before);
   assert.equal(before - carp.health, 10, "40 damage at a quarter indoors");
@@ -47,7 +47,7 @@ test("kinetic accelerator and resonator", async () => {
   user.putInHands(dmg);
   ka.attackBy(dmg, user);
   assert.equal(ka.modkits.length, 1);
-  assert.equal(ka.remainingModCapacity(), 70);
+  assert.equal(ka.getRemainingModCapacity(), 70);
   const cool = world.spawn<any>("/obj/item/borg/upgrade/modkit/cooldown", here);
   const oldHeat = ka.overheatTime;
   ka.attackBy(cool, user);
@@ -59,13 +59,13 @@ test("kinetic accelerator and resonator", async () => {
   assert.equal(ka.modkits.length, 3, "no room for a fourth");
   // Damage mod: 50 at a quarter
   const before2 = carp.health;
-  ka.lastFire = 0;
-  ka.shoot(carp, user);
+  ka.semicd = false;
+  ka.afterAttack(carp, user, false);
   await wait(() => carp.health < before2);
   assert.equal(before2 - carp.health, 12.5);
   // Crowbar pulls them all out
   const bar = world.spawn<any>("/obj/item/crowbar", here);
-  ka.attackBy(bar, user);
+  ka.crowbarAct(user, bar);
   assert.equal(ka.modkits.length, 0);
   assert.equal(ka.overheatTime, oldHeat, "cooldown restored");
   assert.equal(dmg.getTurf(), user.getTurf());
@@ -74,8 +74,8 @@ test("kinetic accelerator and resonator", async () => {
   // The bolt breaks rock
   const rock = at(2).changeTurf("/turf/closed/mineral");
   await wait(() => !ka.overheat);
-  ka.lastFire = 0;
-  ka.shoot(rock, user);
+  ka.semicd = false;
+  ka.afterAttack(rock, user, false);
   await wait(() => !world.turfAt(here.x + 2, here.y, here.z)!.isType("/turf/closed/mineral"));
   assert.ok(!world.turfAt(here.x + 2, here.y, here.z)!.isType("/turf/closed/mineral"), "rock broken");
 

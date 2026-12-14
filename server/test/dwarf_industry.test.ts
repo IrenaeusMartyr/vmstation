@@ -136,7 +136,7 @@ test("the dwarf fortress and its industry", async () => {
   assert.ok(bow.chambered && bow.iconState === "bow_loaded", "nocked");
   bow.attackSelf(dwarf);
   assert.ok(bow.readyToFire && bow.iconState === "bow_firing" && bow.slowdown === 2, "drawn");
-  bow.shoot(at(5), dwarf);
+  bow.afterAttack(at(5), dwarf, false);
   assert.ok(!bow.chambered && !bow.readyToFire, "loosed");
   const { Master } = await import("../src/controllers/master");
   for (let i = 0; i < 40; i++) Master.tick();

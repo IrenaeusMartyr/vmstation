@@ -25,7 +25,7 @@ test("gun wielding", async () => {
   shooter.activeHand = 1;
   assert.equal(sniper.weaponWeight, 3);
   const before = sniper.chambered;
-  sniper.shoot(at(5, 15), shooter);
+  sniper.afterAttack(at(5, 15), shooter, false);
   assert.ok(said.some((m) => m.includes("both hands free")) && sniper.chambered === before, "won't fire one-handed");
 
   // Two pistols on harm intent: both go off
@@ -36,9 +36,9 @@ test("gun wielding", async () => {
   shooter.putInHand(a, 1);
   shooter.putInHand(b, 0);
   shooter.intent = Intent.Harm;
-  const roundsA = a.magazine.rounds.length, roundsB = b.magazine.rounds.length;
-  a.shoot(at(5, 15), shooter);
+  const roundsA = a.magazine.storedAmmo.length, roundsB = b.magazine.storedAmmo.length;
+  a.afterAttack(at(5, 15), shooter, false);
   await new Promise((r) => setTimeout(r, 300));
-  assert.equal(a.magazine.rounds.length, roundsA - 1, "the first pistol fired");
-  assert.equal(b.magazine.rounds.length, roundsB - 1, "and the second one with it");
+  assert.equal(a.magazine.storedAmmo.length, roundsA - 1, "the first pistol fired");
+  assert.equal(b.magazine.storedAmmo.length, roundsB - 1, "and the second one with it");
 });

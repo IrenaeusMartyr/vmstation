@@ -42,9 +42,9 @@ test("golems", async () => {
   // Chunky fingers don't fit a trigger guard
   const gun = world.spawn<any>("/obj/item/gun/energy/laser", at(0));
   g.putInHands(gun);
-  const shots = gun.lastFire;
-  gun.shoot(at(3), g);
-  assert.equal(gun.lastFire, shots, "can't pull the trigger");
+  const charge = gun.cell.charge;
+  gun.afterAttack(at(3), g, false);
+  assert.equal(gun.cell.charge, charge, "can't pull the trigger");
 
   // Glass reflects lasers, sand swallows bullets
   const glass = human(1);

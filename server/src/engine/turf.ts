@@ -23,6 +23,10 @@ function initialBaseturf(type: string): string {
 const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
 
 export class Turf extends Atom {
+  /** If a spent casing should sizzle when it lands here */
+  bulletSizzle = false;
+  /** The sound a spent casing makes bouncing off it */
+  bulletBounceSound: string | null = "sound/weapons/bulletremove.ogg";
   /** singularity_act(): the hidden pipes and wires under an intact floor go with it, then a layer is scraped away */
   override singularityAct(_currentSize = 0, _S: Atom | null = null): number {
     if (this.intact) {

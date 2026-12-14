@@ -199,19 +199,13 @@ class Tentacle extends MagicGun implements GrownItem {
     else user.toChat("<span class='notice'>You prepare to extend a tentacle.</span>");
   }
 
-  /** shoot_with_empty_chamber() */
-  override shoot(target: Atom, user: Mob) {
-    if (!this.charges) return user.toChat(`<span class='warning'>The ${e(this.name)} is not ready yet.</span>`);
-    super.shoot(target, user);
+  override shootWithEmptyChamber(user: Mob | null) {
+    user?.toChat(`<span class='warning'>The ${e(this.name)} is not ready yet.</span>`);
   }
 
-  /** process_chamber(): spent, it goes */
-  override afterShot() {
-    super.afterShot();
-    if (!this.charges) {
-      this.holder?.unequip(this, true);
-      this.qdel();
-    }
+  override processChamber() {
+    super.processChamber();
+    if (this.charges === 0) this.qdel();
   }
 
   override dropped(user: Mob) {

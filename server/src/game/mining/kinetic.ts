@@ -13,17 +13,18 @@ import { BulletAct } from "../../engine/atom";
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, type Mob } from "../../engine/mob";
+import { Stat, Mob } from "../../engine/mob";
 import { Item, TRIGGER_GUARD_ALLOW_ALL, TRIGGER_GUARD_NORMAL } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { EnergyGun, Projectile } from "../combat/weapons";
+import { EnergyGun, EnergyCasing, Projectile } from "../combat/weapons";
 import { Living } from "../mobs/living";
 import { Mineral } from "../turfs/turfs";
 import { TempVisual } from "../effects/effects";
 import { applyStatus, defineStatus, statusEffects } from "../status_effects";
 import { registerUI } from "../ui";
+import { aAn } from "../util";
 import { log, LogCategory } from "../../log";
 import { BorgUpgrade } from "../silicon/borg_upgrades";
 import type { Cyborg } from "../mobs/silicon";
@@ -54,91 +55,104 @@ export class KineticAccelerator extends EnergyGun {
   rechargeTimerid: TimerId | null = null;
   override initialize() {
     super.initialize();
-    this.selfcharge = 0;
-    this.modkits = [];
     if (!this.holdsCharge) this.empty();
   }
   override examine(user: Mob) {
     const out = super.examine(user);
     if (this.maxModCapacity) {
-      out.push(`<b>${this.remainingModCapacity()}%</b> mod capacity remaining.`, "<span class='info'>You can use a <b>crowbar</b> to remove modules.</span>");
-      for (const m of this.modkits) out.push(`<span class='notice'>There is a ${e(m.name)} installed, using <b>${m.cost}%</b> capacity.</span>`);
+      out.push(`<b>${this.getRemainingModCapacity()}%</b> mod capacity remaining.`, "<span class='info'>You can use a <b>crowbar</b> to remove modules.</span>");
+      for (const M of this.getModkits()) out.push(`<span class='notice'>There is ${aAn(M.name)} installed, using <b>${M.cost}%</b> capacity.</span>`);
     }
     return out;
   }
-  remainingModCapacity() {
-    return this.maxModCapacity - this.modkits.reduce((n, m) => n + m.cost, 0);
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Modkit) {
-      item.install(this, user);
-      return true;
-    }
-    if (item.isTool("crowbar")) {
-      if (!this.modkits.length) return user.toChat("<span class='notice'>There are no modifications currently installed.</span>"), true;
+  override crowbarAct(user: Mob, I: Item) {
+    if (this.modkits.length) {
       user.toChat("<span class='notice'>You pry the modifications out.</span>");
-      item.playSound("sound/items/crowbar.ogg", 100, true);
-      for (const m of [...this.modkits]) m.uninstall(this);
-      return true;
+      I.playToolSound(this, 100);
+      for (const M of [...this.modkits]) M.uninstall(this);
+    } else user.toChat("<span class='notice'>There are no modifications currently installed.</span>");
+    return true;
+  }
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (I instanceof Modkit) {
+      I.install(this, user);
+      return false;
     }
-    return super.attackBy(item, user);
+    return super.attackBy(I, user, params);
   }
-  override modifyProjectile(p: Projectile) {
-    if (!(p instanceof KineticProjectile)) return;
-    p.kineticGun = this;
-    for (const m of this.modkits) m.modifyProjectile(p);
+  getRemainingModCapacity() {
+    let currentCapacityUsed = 0;
+    for (const M of this.getModkits()) currentCapacityUsed += M.cost;
+    return this.maxModCapacity - currentCapacityUsed;
   }
-  override afterShot() {
+  getModkits() {
+    return [...this.modkits];
+  }
+  /** modify_projectile() */
+  modifyProjectile(K: KineticProjectile) {
+    // do something special on-hit, easy!
+    K.kineticGun = this;
+    for (const M of this.getModkits()) M.modifyProjectile(K);
+  }
+  override shootLiveShot(user: Mob, pointblank = false, pbtarget: Atom | null = null, message = true) {
+    super.shootLiveShot(user, pointblank, pbtarget, message);
     this.attemptReload();
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (!this.cell || this.cell.charge < this.eCost()) this.attemptReload();
+    if (!this.canShoot()) this.attemptReload();
   }
   override dropped(user: Mob) {
     super.dropped(user);
-    // Moving it from slot to hand drops it for a moment, so wait before emptying
-    if (!this.holdsCharge) this.addTimer(() => !this.destroyed && !(this.loc && this.loc.isType("/mob")) && this.empty(), 2);
+    // Put it on a delay because moving item from slot to hand calls dropped().
+    if (!this.destroyed && !this.holdsCharge) this.addTimer(() => this.emptyIfNotHeld(), 2);
+  }
+  emptyIfNotHeld() {
+    if (!(this.loc instanceof Mob)) this.empty();
   }
   empty() {
-    if (this.cell) this.cell.charge = 0;
+    if (this.cell) this.cell.use(this.cell.charge);
     this.updateIcon();
   }
   /** attempt_reload(): each other accelerator on the same frequency you carry slows the reload */
-  attemptReload(rechargeTime?: number) {
-    if (!this.cell || this.overheat) return;
-    const time = rechargeTime ?? this.overheatTime;
+  attemptReload(rechargeTime = 0) {
+    if (!this.cell) return;
+    if (this.overheat) return;
+    if (!rechargeTime) rechargeTime = this.overheatTime;
     this.overheat = true;
-    let carried = 1;
-    if (!this.uniqueFrequency && this.loc) {
-      const all: Atom[] = [];
-      const walk = (a: Atom) => {
-        for (const c of a.contents) {
-          all.push(c);
-          walk(c);
-        }
-      };
-      walk(this.loc);
-      carried = Math.max(1, all.filter((a) => a instanceof KineticAccelerator && !a.uniqueFrequency).length);
-    }
+    let carried = 0;
+    if (!this.uniqueFrequency) {
+      for (const K of this.loc!.getAllContents()) if (K instanceof KineticAccelerator && !K.uniqueFrequency) carried++;
+      carried = Math.max(carried, 1);
+    } else carried = 1;
     deltimer(this.rechargeTimerid);
-    this.rechargeTimerid = this.addTimer(() => this.reload(), time * carried, TimerFlag.Stoppable);
+    this.rechargeTimerid = this.addTimer(() => this.reload(), rechargeTime * carried, TimerFlag.Stoppable);
   }
   reload() {
-    if (this.destroyed || !this.cell) return;
-    this.cell.give(this.cell.maxcharge);
-    if (!this.suppressed) this.playSound("sound/weapons/kenetic_reload.ogg", 60, true);
-    else (this.loc as Mob | null)?.toChat?.(`<span class='warning'>${e(this.name)} silently charges up.</span>`);
-    this.overheat = false;
+    this.cell!.give(this.cell!.maxcharge);
+    if (!this.suppressed) this.loc?.playSound("sound/weapons/kenetic_reload.ogg", 60, true);
+    else if (this.loc instanceof Mob) this.loc.toChat(`<span class='warning'>${e(this.name)} silently charges up.</span>`);
     this.updateIcon();
+    this.overheat = false;
   }
   override empAct() {}
+  /** update_icon(): cut_overlays() takes the attachments with it when it can shoot */
   override buildOverlays() {
-    return this.cell && this.cell.charge >= this.eCost() ? [] : [{ icon: this.icon, state: `${this.iconState}_empty`, px: 0, layer: 0.1 }];
+    if (!this.canShoot()) return [...super.buildOverlays(), { icon: this.icon, state: `${this.iconState}_empty`, layer: 0.3 }];
+    return [];
   }
 }
 
 // ---- the bolt ----
+/** /obj/item/ammo_casing/energy/kinetic: the gun's modkits shape each bolt */
+class KineticCasing extends EnergyCasing {
+  override type = "/obj/item/ammo_casing/energy/kinetic";
+  override readyProj(target: Atom, user: Mob, quiet: boolean, zoneOverride = "", firedFrom: Atom | null = null) {
+    super.readyProj(target, user, quiet, zoneOverride, firedFrom);
+    if (this.loc instanceof KineticAccelerator) this.loc.modifyProjectile(this.BB as KineticProjectile);
+  }
+}
+
 export class KineticProjectile extends Projectile {
   override type = "/obj/item/projectile/kinetic";
   pressureDecreaseActive = false;
@@ -217,8 +231,8 @@ export class Modkit extends BorgUpgrade {
       const denied = this.deniedType;
       if (ka.modkits.filter((m) => m.isType(denied)).length >= this.maximumOfType) ok = false;
     }
-    if (ka.remainingModCapacity() < this.cost) {
-      user.toChat(`<span class='notice'>You don't have room(<b>${ka.remainingModCapacity()}%</b> remaining, ${this.cost}% needed) to install this modkit. Use a crowbar to remove existing modkits.</span>`);
+    if (ka.getRemainingModCapacity() < this.cost) {
+      user.toChat(`<span class='notice'>You don't have room(<b>${ka.getRemainingModCapacity()}%</b> remaining, ${this.cost}% needed) to install this modkit. Use a crowbar to remove existing modkits.</span>`);
       return false;
     }
     if (!ok) {
@@ -557,6 +571,7 @@ registerUI("katracer", (p, _a, params) => {
 
 registerType("/obj/item/gun/energy/kinetic_accelerator", KineticAccelerator);
 registerType("/obj/item/projectile/kinetic", KineticProjectile);
+registerType("/obj/item/ammo_casing/energy/kinetic", KineticCasing);
 registerType("/obj/item/borg/upgrade/modkit", Modkit);
 registerType("/obj/item/borg/upgrade/modkit/range", RangeModkit);
 registerType("/obj/item/borg/upgrade/modkit/damage", DamageModkit);

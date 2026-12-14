@@ -12,7 +12,8 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, factionRef, Mob } from "../../engine/mob";
 import { antiMagicCheck } from "./anti_magic";
 import { Item, type AttackType } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
+import { ForcedMovement } from "../forced_movement";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
@@ -25,7 +26,11 @@ import { regenerateLimbs } from "../mobs/bodyparts";
 import { grabGhost } from "../mobs/observer";
 import { hasSoul, setSoul } from "../souls";
 import { getEdgeTargetTurf } from "../util";
-import { Gun, Projectile, fireProjectile, BallisticGun, EnergyGun, projectilePathOf } from "./weapons";
+import { Gun, Projectile, fireProjectile, BallisticGun, EnergyGun, projectilePathOf, type AmmoCasing, type EnergyCasing } from "./weapons";
+import { SSobj } from "../../controllers/subsystems";
+import { SuicideDamage } from "../../engine/item";
+import { keyName } from "../investigate";
+import { addFingerprint } from "../forensics";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import type { Statue } from "../mobs/animals/hostiles";
 import { Living } from "../mobs/living";
@@ -36,7 +41,7 @@ import { teslaZap, TESLA } from "../power/singularity";
 import { addMoodEvent } from "../mood";
 import { applyStatus, defineStatus } from "../status_effects";
 import { beam, type Beam } from "../effects/beam";
-import { capitalize, pick, prob, theName } from "../util";
+import { capitalize, pick, prob, theName, pThem, pTheir, pTheyre } from "../util";
 import { log, LogCategory } from "../../log";
 import { Subsystem, Master } from "../../controllers/master";
 import { Closet } from "../objects/structures";
@@ -50,77 +55,90 @@ const inDen = (m: Mob) => !!m.getTurf()?.area.isType("/area/wizard_station");
 
 
 // ---- the guns ----
+/** /obj/item/gun/magic: charges instead of ammo, one casing chambered for good that's refilled from them */
 export class MagicGun extends Gun {
   override type = "/obj/item/gun/magic";
+  checksAntimagic = true;
   maxCharges = 6;
   charges = 0;
   rechargeRate = 4;
   chargeTick = 0;
   canCharge = true;
+  ammoType: string | null = null;
   noDenUsage = 0;
-  checksAntimagic = true;
-  override fireSound = "sound/weapons/emitter.ogg";
+  /** process_fire(): the Den is off limits for some, and anti-magic jams the lot */
+  override processFire(target: Atom, user: Mob, message = true, params: Record<string, unknown> | null = null, zoneOverride: string | null = "", bonusSpread = 0) {
+    if (this.noDenUsage) {
+      if (inDen(user)) {
+        addFingerprint(this, user);
+        user.toChat(`<span class='warning'>You know better than to violate the security of The Den, best wait until you leave to use ${e(this.name)}.</span>`);
+        return;
+      }
+      this.noDenUsage = 0;
+    }
+    if (this.checksAntimagic && user instanceof Living && antiMagicCheck(user, true, false, false, 0, true)) {
+      addFingerprint(this, user);
+      user.toChat(`<span class='warning'>Something is interfering with ${e(this.name)}.</span>`);
+      return;
+    }
+    return super.processFire(target, user, message, params, zoneOverride, bonusSpread);
+  }
+  override canShoot() {
+    return !!this.charges;
+  }
+  override rechargeNewshot() {
+    if (this.charges && this.chambered && !this.chambered.BB) this.chambered.newshot();
+  }
+  override processChamber() {
+    // if BB is null, i.e the shot has been fired...
+    if (this.chambered && !this.chambered.BB) {
+      // ... drain a charge
+      this.charges--;
+      this.rechargeNewshot();
+    }
+  }
   override initialize() {
     super.initialize();
     this.charges = this.maxCharges;
-    if (this.canCharge) SSmagicguns.guns.add(this);
+    this.chambered = world.spawn<AmmoCasing>(this.ammoType!, this);
+    if (this.canCharge) SSobj.processing.add(this);
   }
-  casing() {
-    return pathOf(resolvedVars(this.type).ammoType) ?? "/obj/item/ammo_casing/magic";
+  override destroy() {
+    if (this.canCharge) SSobj.processing.delete(this);
+    super.destroy();
   }
-  /** process_fire(): the Den is off limits for some, and anti-magic jams the lot */
-  override shoot(target: Atom, user: Mob) {
-    if (this.noDenUsage) {
-      if (inDen(user)) return user.toChat(`<span class='warning'>You know better than to violate the security of The Den, best wait until you leave to use ${e(this.name)}.</span>`);
-      this.noDenUsage = 0;
-    }
-    if (this.checksAntimagic && antiMagic(user)) return user.toChat(`<span class='warning'>Something is interfering with ${e(this.name)}.</span>`);
-    if (!this.charges) return user.toChat(`<span class='warning'>The ${e(this.name)} whizzles quietly.</span>`);
-    super.shoot(target, user);
-  }
-  override nextShot() {
-    if (!this.charges) return null;
-    this.charges--;
-    return this.casing();
-  }
-  override harmful() {
-    return true;
-  }
-  /** process(): a charge back every few ticks */
-  recharge() {
-    if (++this.chargeTick < this.rechargeRate || this.charges >= this.maxCharges) return;
+  process() {
+    this.chargeTick++;
+    if (this.chargeTick < this.rechargeRate || this.charges >= this.maxCharges) return 0;
     this.chargeTick = 0;
     this.charges++;
+    if (this.charges === 1) this.rechargeNewshot();
+    return 1;
   }
-  override qdel() {
-    SSmagicguns.guns.delete(this);
-    super.qdel();
+  override updateIcon() {}
+  override shootWithEmptyChamber(user: Mob | null) {
+    user?.toChat(`<span class='warning'>The ${e(this.name)} whizzles quietly.</span>`);
+  }
+  override suicideAct(user: Mob): SuicideDamage {
+    user.visibleMessage(`<span class='suicide'>${e(user.name)} is twisting ${e(this.name)} above ${pTheir(user)} head, releasing a magical blast! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
+    this.loc?.playSound(this.fireSound, 50, true, -1);
+    return SuicideDamage.Fire;
   }
 }
 
-class MagicGunSubsystem extends Subsystem {
-  name = "Magic guns";
-  override wait = 20; // SSobj ticks
-  guns = new Set<MagicGun>();
-  fire() {
-    for (const g of this.guns) if (!g.destroyed) g.recharge();
-  }
+/** /obj/item/gun/magic/staff/healing: stops people trying to commit suicide to heal themselves */
+export class HealingStaff extends MagicGun {
+  override type = "/obj/item/gun/magic/staff/healing";
+  override async handleSuicide() {}
 }
-export const SSmagicguns = Master.add(new MagicGunSubsystem());
 
 const CHAOS_BOLTS = ["/obj/item/projectile/magic/change", "/obj/item/projectile/magic/animate", "/obj/item/projectile/magic/resurrection", "/obj/item/projectile/magic/death", "/obj/item/projectile/magic/teleport", "/obj/item/projectile/magic/door", "/obj/item/projectile/magic/aoe/fireball", "/obj/item/projectile/magic/spellblade", "/obj/item/projectile/magic/arcane_barrage", "/obj/item/projectile/magic/locker", "/obj/item/projectile/magic/flying", "/obj/item/projectile/magic/bounty", "/obj/item/projectile/magic/antimagic", "/obj/item/projectile/magic/fetch", "/obj/item/projectile/magic/sapping", "/obj/item/projectile/magic/necropotence", "/obj/item/projectile/magic", "/obj/item/projectile/temp/chill", "/obj/item/projectile/magic/wipe"];
-/** The staff of chaos: any bolt at all */
+/** The staff of chaos: the casing's next bolt is picked as it fires, so what leaves is the one picked last time */
 export class ChaosStaff extends MagicGun {
   override type = "/obj/item/gun/magic/staff/chaos";
-  override shoot(target: Atom, user: Mob) {
-    const from = user.getTurf();
-    if (!from || !this.charges) return super.shoot(target, user);
-    if (this.noDenUsage && inDen(user)) return super.shoot(target, user);
-    this.noDenUsage = 0;
-    this.charges--;
-    const p = fireProjectile(pick(CHAOS_BOLTS), from, target, user);
-    if (p) this.modifyProjectile(p);
-    this.playSound(this.fireSound, 50, true);
+  override processFire(target: Atom, user: Mob, message = true, params: Record<string, unknown> | null = null, zoneOverride: string | null = "", bonusSpread = 0) {
+    this.chambered!.projectileType = pick(CHAOS_BOLTS);
+    return super.processFire(target, user, message, params, zoneOverride, bonusSpread);
   }
 }
 /** The spellblade cuts as well as it shoots */
@@ -136,46 +154,44 @@ export class Spellblade extends MagicGun {
 export class Wand extends MagicGun {
   override type = "/obj/item/gun/magic/wand";
   variableCharges = true;
+  /** 25% chance of listed max charges, 50% chance of 1/2 max charges, 25% chance of 1/3 max charges */
   override initialize() {
-    // 25% the listed charges, 50% half, 25% a third
-    const v = resolvedVars(this.type) as { maxCharges?: number; variableCharges?: boolean };
-    const max = Number(v.maxCharges ?? 100);
-    this.maxCharges = v.variableCharges === false || !prob(75) ? max : prob(33) ? Math.ceil(max / 3) : Math.ceil(max / 2);
+    if (prob(75) && this.variableCharges) {
+      if (prob(33)) this.maxCharges = Math.ceil(this.maxCharges / 3);
+      else this.maxCharges = Math.ceil(this.maxCharges / 2);
+    }
     super.initialize();
-    this.maxCharges = this.charges;
   }
   override examine(user: Mob) {
     const out = super.examine(user);
     out.push(`Has ${this.charges} charge${this.charges === 1 ? "" : "s"} remaining.`);
     return out;
   }
-  override updateIconState() {
-    const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-drained$/, "");
-    this.iconState = this.charges ? base : `${base}-drained`;
-  }
   override attack(target: Mob, user: Mob) {
-    if (target === user) return this.useOnSelf(user);
-    super.attack(target, user);
+    if (target === user) return;
+    return super.attack(target, user);
   }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (target === (user as Atom)) return this.useOnSelf(user);
-    if (!this.charges) return user.toChat(`<span class='warning'>The ${e(this.name)} whizzles quietly.</span>`);
-    super.afterAttack(target, user, proximity);
-    this.updateIcon();
-  }
-  useOnSelf(user: Mob) {
-    if (!this.charges) return user.toChat(`<span class='warning'>The ${e(this.name)} whizzles quietly.</span>`);
-    if (this.noDenUsage) {
-      if (inDen(user)) return user.toChat(`<span class='warning'>You know better than to violate the security of The Den, best wait until you leave to use ${e(this.name)}.</span>`);
-      this.noDenUsage = 0;
+  override afterAttack(target: Atom, user: Mob, flag: boolean, params?: Record<string, unknown>) {
+    if (!this.charges) {
+      this.shootWithEmptyChamber(user);
+      return;
     }
-    this.zapSelf(user);
+    if (target === user) {
+      if (this.noDenUsage) {
+        if (inDen(user)) {
+          user.toChat(`<span class='warning'>You know better than to violate the security of The Den, best wait until you leave to use ${e(this.name)}.</span>`);
+          return;
+        }
+        this.noDenUsage = 0;
+      }
+      this.zapSelf(user);
+    } else super.afterAttack(target, user, flag, params);
     this.updateIcon();
   }
   zapSelf(user: Mob) {
-    user.visibleMessage(`<span class='danger'>${e(user.name)} zaps themself with ${e(this.name)}.</span>`);
+    user.visibleMessage(`<span class='danger'>${e(user.name)} zaps ${pThem(user)}self with ${e(this.name)}.</span>`);
     user.playSound(this.fireSound, 50, true);
-    log(LogCategory.Attack, `${user.ckey} zapped themself with a ${this.name}`);
+    log(LogCategory.Attack, `${keyName(user)} zapped ${pThem(user)}self with a <b>${this.name}</b>`);
   }
 }
 export class DeathWand extends Wand {
@@ -183,7 +199,7 @@ export class DeathWand extends Wand {
   override zapSelf(user: Mob) {
     super.zapSelf(user);
     user.toChat(`<span class='warning'>You irradiate yourself with pure energy! ${pick(["Do not pass go. Do not collect 200 zorkmids.", "You feel more confident in your spell casting skills.", "You Die...", "Do you want your possessions identified?"])}</span>`);
-    (user as Living).adjustOxyLoss?.(500);
+    (user as Living).adjustOxyLoss(500);
     this.charges--;
   }
 }
@@ -192,17 +208,25 @@ export class ResurrectionWand extends Wand {
   override zapSelf(user: Mob) {
     super.zapSelf(user);
     this.charges--;
-    if (antiMagic(user)) return user.visibleMessage(`<span class='warning'>${e(this.name)} has no effect on ${e(user.name)}!</span>`);
-    (user as Living).revive?.(true);
+    if (user instanceof Living && antiMagicCheck(user)) {
+      user.visibleMessage(`<span class='warning'>${e(this.name)} has no effect on ${e(user.name)}!</span>`);
+      return;
+    }
+    (user as Living).revive(true);
+    if (user instanceof Carbon) {
+      regenerateLimbs(user);
+      user.regenerateOrgans();
+    }
     user.toChat("<span class='notice'>You feel great!</span>");
   }
 }
 export class PolymorphWand extends Wand {
   override type = "/obj/item/gun/magic/wand/polymorph";
   override zapSelf(user: Mob) {
+    // because the user mob ceases to exists by the time wabbajack fully resolves
     super.zapSelf(user);
-    this.charges--;
     wabbajack(user as Living);
+    this.charges--;
   }
 }
 export class TeleportWand extends Wand {
@@ -221,9 +245,7 @@ export class SafetyWand extends Wand {
     const origin = user.getTurf();
     const destination = findSafeTurf();
     if (destination && doTeleport(user, destination, { channel: TELEPORT_CHANNEL_MAGIC })) {
-      for (const t of [origin, destination]) {
-        new SmokeSpread().setUp(0, t).start();
-      }
+      for (const t of [origin, destination]) new SmokeSpread().setUp(0, t).start();
     }
     super.zapSelf(user);
   }
@@ -242,6 +264,41 @@ export class FireballWand extends Wand {
     super.zapSelf(user);
     explosion(user.loc, -1, 0, 2, 3, false, false, 2);
     this.charges--;
+  }
+}
+
+/** /obj/item/gun/magic/hook/bounty: just a nerfed version of the real thing for the bounty hunters */
+export class BountyHook extends MagicGun {
+  override type = "/obj/item/gun/magic/hook/bounty";
+  override shootWithEmptyChamber(user: Mob | null) {
+    user?.toChat(`<span class='warning'>The ${e(this.name)} isn't ready to fire yet!</span>`);
+  }
+}
+
+/** /obj/item/projectile/hook: drags what it snags back to the firer */
+export class HookProjectile extends Projectile {
+  override type = "/obj/item/projectile/hook";
+  chain: Beam | null = null;
+  override fire(from: Turf, target: Atom, firer: Mob | null, angleOffset = 0) {
+    if (this.firer ?? firer) this.chain = beam((this.firer ?? firer)!, this, "chain", "icons/effects/beam.dmi", Infinity, Infinity);
+    super.fire(from, target, firer, angleOffset);
+    // TODO: root the firer until the chain returns
+  }
+  override onHit(target: Atom, blocked = 0): BulletAct | false {
+    const r = super.onHit(target, blocked);
+    if (target instanceof Movable) {
+      const A = target;
+      if (A.anchored) return r;
+      A.visibleMessage(`<span class='danger'>${e(A.name)} is snagged by ${e(this.firer?.name ?? "")}'s hook!</span>`);
+      new ForcedMovement(A, this.firer?.getTurf() ?? null, 5, true);
+      // TODO: keep the chain beamed to A, and a callback to delete the chain
+    }
+    return r;
+  }
+  override destroy() {
+    this.chain?.qdel();
+    this.chain = null;
+    super.destroy();
   }
 }
 
@@ -856,7 +913,7 @@ export class RangedCopyMimic extends CopyMimic {
     this.trueGun = G;
     if (G instanceof MagicGun) {
       this.zapstick = G;
-      this.projectiletype = projectilePathOf(G.casing());
+      this.projectiletype = G.ammoType ? projectilePathOf(G.ammoType) : null;
     }
     if (G instanceof BallisticGun) {
       this.pewgun = G;
@@ -864,8 +921,8 @@ export class RangedCopyMimic extends CopyMimic {
     }
     if (G instanceof EnergyGun) {
       this.zapgun = G;
-      const E = G.ammoType[G.select];
-      this.projectiletype = E ? projectilePathOf(E) : null;
+      const E = G.ammoType[G.select - 1];
+      this.projectiletype = E ? projectilePathOf(typeof E === "string" ? E : E.type) : null;
     }
     return true;
   }
@@ -875,9 +932,9 @@ export class RangedCopyMimic extends CopyMimic {
     const zapgun = this.zapgun, zapstick = this.zapstick, pewgun = this.pewgun;
     if (zapgun) {
       if (zapgun.cell) {
-        const cost = zapgun.eCost();
-        if (zapgun.cell.charge >= cost) {
-          zapgun.cell.use(cost);
+        const shot = zapgun.ammoType[zapgun.select - 1] as EnergyCasing;
+        if (zapgun.cell.charge >= shot.eCost) {
+          zapgun.cell.use(shot.eCost);
           zapgun.updateIcon();
           super.openFire(theTarget);
         }
@@ -890,15 +947,25 @@ export class RangedCopyMimic extends CopyMimic {
       }
     } else if (pewgun) {
       if (pewgun.chambered) {
-        super.openFire(theTarget);
-        // The spent casing is ejected where it stands
-        world.spawn(pewgun.chambered, this.loc);
+        if (pewgun.chambered.BB) {
+          pewgun.chambered.BB.qdel();
+          // because qdel takes too long, ensures icon update
+          pewgun.chambered.BB = null;
+          pewgun.chambered.updateIcon();
+          super.openFire(theTarget);
+        } else this.visibleMessage(`<span class='danger'>The <b>${escapeHtml(this.name)}</b> clears a jam!</span>`);
+        // rip revolver immersions, blame shotgun snowflake procs
+        pewgun.chambered.forceMove(this.loc);
         pewgun.chambered = null;
-        if (pewgun.magazine?.rounds.length) pewgun.chambered = pewgun.magazine.rounds.pop()!;
+        if (pewgun.magazine && pewgun.magazine.storedAmmo.length) {
+          pewgun.chambered = pewgun.magazine.getRound(false);
+          pewgun.chambered!.forceMove(pewgun);
+        }
         pewgun.updateIcon();
-      } else if (pewgun.magazine?.rounds.length) {
-        // Only true for pumpguns
-        pewgun.chambered = pewgun.magazine.rounds.pop()!;
+      } else if (pewgun.magazine && pewgun.magazine.storedAmmo.length) {
+        // only true for pumpguns i think
+        pewgun.chambered = pewgun.magazine.getRound(false);
+        pewgun.chambered!.forceMove(pewgun);
         this.visibleMessage(`<span class='danger'>The <b>${escapeHtml(this.name)}</b> cocks itself!</span>`);
       }
     } else {
@@ -917,6 +984,9 @@ export class RangedCopyMimic extends CopyMimic {
 
 registerType("/obj/item/gun/magic", MagicGun);
 registerType("/obj/item/gun/magic/staff/chaos", ChaosStaff);
+registerType("/obj/item/gun/magic/hook/bounty", BountyHook);
+registerType("/obj/item/projectile/hook", HookProjectile);
+registerType("/obj/item/gun/magic/staff/healing", HealingStaff);
 registerType("/obj/item/gun/magic/staff/spellblade", Spellblade);
 registerType("/obj/item/gun/magic/wand", Wand);
 registerType("/obj/item/gun/magic/wand/death", DeathWand);

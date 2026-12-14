@@ -6,7 +6,7 @@ import type { Mob } from "./mob";
 import type { Mecha } from "../game/mecha/mecha";
 import { Atom, escapeHtml } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
-import { NODROP, NOBLUDGEON } from "./mob";
+import { NODROP, NOBLUDGEON, CLICK_CD_MELEE, Intent } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
 import { initial, parentOf } from "./typetree";
@@ -401,6 +401,17 @@ export class Item extends Obj {
     return r instanceof Promise || r;
   }
 
+  /** attack_obj(): hitting an obj that can be hit with us. A harmful swing takes damage off it */
+  attackObj(O: Obj, user: Mob): boolean {
+    if (this.force <= 0 || user.intent !== Intent.Harm) return false;
+    // COMSIG_ITEM_ATTACK_OBJ
+    world.events.emit("itemAttackObj", this, O, user);
+    user.doAttackAnimation(O);
+    user.changeNextMove(CLICK_CD_MELEE);
+    O.visibleMessage(`<span class='danger'>${user.name} has hit ${O.name} with ${this.name}!</span>`);
+    O.takeDamage(this.force, this.damtype === "fire" ? "burn" : "brute", "melee");
+    return true;
+  }
   /** attack(): hitting a mob with us. COMSIG_ITEM_ATTACK, then nothing for NOBLUDGEON, the pacifist's refusal, the tap
    *  of a harmless item, and the mob's attacked_by() */
   attack(target: Mob, user: Mob): unknown {
