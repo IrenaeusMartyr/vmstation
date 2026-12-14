@@ -1,7 +1,7 @@
 // /atom/movable - anything that can move around. Objs and mobs.
 // Movement works like byond: you ask the destination turf "can i come in?", it asks
 // everything on it "can this guy pass?", and if anyone says no you Bump() them.
-import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
+import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN, ALL_DIRS } from "@vmstation/shared";
 import { Atom, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1 } from "./atom";
 import { TICK_LAG } from "./datum";
 import type { Item } from "./item";
@@ -185,6 +185,10 @@ export class Movable extends Atom {
   walkTowards(target: Atom | null, lag = 0) {
     this.walkLoop(target ? () => (target.destroyed ? false : void this.stepTowards(target)) : null, lag);
   }
+  /** walk_rand(Ref, Lag): a random step every Lag ticks */
+  walkRand(lag = 0) {
+    this.walkLoop(() => void this.stepRand(), lag);
+  }
   /** The loop behind the walk procs: `move` runs every lag ticks until it returns false or another walk starts */
   private walkLoop(move: (() => boolean | void) | null, lag: number) {
     const token = ++this.walkToken;
@@ -220,6 +224,11 @@ export class Movable extends Atom {
     if (!dir) return false;
     if (this.step(dir, true)) return true;
     for (const alt of [turnDir(dir, 45), turnDir(dir, -45)]) if (this.step(alt, true)) return true;
+    return false;
+  }
+  /** step_rand(Ref): a step in a random direction it can go */
+  stepRand(): boolean {
+    for (const dir of [...ALL_DIRS].sort(() => Math.random() - 0.5)) if (this.step(dir, true)) return true;
     return false;
   }
   /** step_towards(Ref, Trg): one straight step at the target */

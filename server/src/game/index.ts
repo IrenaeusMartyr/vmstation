@@ -627,6 +627,7 @@ import "../admin/server_verbs";
 import "../admin/mapping_verbs";
 import "../admin/beaker_panel";
 import "../admin/poll_management";
+import "../admin/sdql2/query";
 import "../admin/permissionedit";
 import { loadPollData, refreshNewPolls } from "./polls";
 import { loadAdmins } from "../admin/holder";

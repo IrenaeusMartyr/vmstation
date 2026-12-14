@@ -2973,13 +2973,13 @@
      "$type": "/obj/item/book/codex_gigas"
     },
     {
-     "$type": "/obj/item/book/manual/random/"
+     "$type": "/obj/item/book/manual/random"
     },
     {
-     "$type": "/obj/item/book/manual/random/"
+     "$type": "/obj/item/book/manual/random"
     },
     {
-     "$type": "/obj/item/book/manual/random/"
+     "$type": "/obj/item/book/manual/random"
     },
     {
      "$type": "/obj/item/book/random/triple"

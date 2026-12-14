@@ -12318,7 +12318,7 @@
      "$type": "/obj/item/melee/cultblade"
     },
     {
-     "$type": "/obj/item/tank/internals/"
+     "$type": "/obj/item/tank/internals"
     }
    ],
    "armor": {

@@ -1544,7 +1544,7 @@
    "effect": "reproductive",
    "effectDesc": "When fed monkey cubes it produces more extracts. Bio bag compatible as well.",
    "extractType": {
-    "$type": "/obj/item/slime_extract/"
+    "$type": "/obj/item/slime_extract"
    },
    "cubesEaten": 0,
    "lastProduce": 0,

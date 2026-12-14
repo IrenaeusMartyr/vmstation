@@ -107,7 +107,7 @@
      "$type": "/obj/item/organ/tongue"
     },
     {
-     "$type": "/obj/item/organ/appendix/"
+     "$type": "/obj/item/organ/appendix"
     }
    ],
    "meteorgibs": {

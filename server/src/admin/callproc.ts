@@ -28,6 +28,13 @@ const adminProcCallSpamPrevention = new Set<string>();
 export let lastAdminCalledProc: string | null = null;
 export let lastAdminCalledTargetRef: string | null = null;
 
+/** usr in an admin-called proc: the mob of the admin whose procs are running */
+export function adminProcUsr(): Mob | null {
+  if (!adminProcCaller) return null;
+  for (const P of world.players) if (P.ckey === adminProcCaller) return P.mob ?? null;
+  return null;
+}
+
 /** IsAdminAdvancedProcCall() */
 export function isAdminAdvancedProcCall(p: Player | null): boolean {
   return !!p && adminProcCaller === p.ckey;
@@ -56,7 +63,7 @@ const hascall = (target: object, procname: string) => typeof (target as Record<s
 const list2params = (lst: unknown[]) => lst.map((x) => encodeURIComponent(x !== null && typeof x === "object" ? textOf(x) : String(x))).join("&");
 
 /** WrapAdminProcCall(): one admin's procs at a time; Del() and the world's procs refused */
-async function wrapAdminProcCall(p: Player, target: object | null, procname: string, args: unknown[]): Promise<unknown> {
+export async function wrapAdminProcCall(p: Player, target: object | null, procname: string, args: unknown[]): Promise<unknown> {
   if (target && (procname === "Del" || procname === "qdel")) {
     p.toChat("Calling Del() is not allowed");
     return null;

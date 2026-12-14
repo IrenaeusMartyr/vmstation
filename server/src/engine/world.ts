@@ -157,6 +157,8 @@ class World {
 
   /** Make a thing at a place. Like new /obj/foo(loc). vars override typetree defaults */
   spawn<T extends Atom = Atom>(type: string, loc: Atom | null, vars?: Record<string, unknown>): T {
+    // a path written with a trailing slash is the same type, as in DM
+    if (type.length > 1 && type.endsWith("/")) type = type.slice(0, -1);
     if (!typeExists(type)) warn(`spawning unknown type ${type}; using a generic atom`);
     if (isSubtype(type, "/turf")) {
       const t = loc?.getTurf();

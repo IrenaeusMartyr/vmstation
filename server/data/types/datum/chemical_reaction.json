@@ -3271,7 +3271,7 @@
     "/datum/reagent/consumable/nutriment/peptides": 0.5
    },
    "requiredReagents": {
-    "/datum/reagent/consumable/nutriment/": 0.5
+    "/datum/reagent/consumable/nutriment": 0.5
    },
    "requiredCatalysts": {
     "/datum/reagent/medicine/metafactor": 0.5
@@ -3961,7 +3961,7 @@
     "$type": "/datum/reagent/medicine/rhigoxane"
    },
    "results": {
-    "/datum/reagent/medicine/rhigoxane/": 5
+    "/datum/reagent/medicine/rhigoxane": 5
    },
    "requiredReagents": {
     "/datum/reagent/cryostylane": 3,

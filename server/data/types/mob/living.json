@@ -3670,7 +3670,7 @@
      "$type": "/obj/effect/decal/cleanable/xenoblood/xgibs"
     },
     {
-     "$type": "/obj/effect/decal/cleanable/blood/gibs/"
+     "$type": "/obj/effect/decal/cleanable/blood/gibs"
     },
     {
      "$type": "/obj/item/organ"
@@ -10008,7 +10008,7 @@
    "speakChance": 1,
    "turnsPerMove": 5,
    "butcherResults": {
-    "/obj/item/reagent_containers/food/snacks/cracker/": 1
+    "/obj/item/reagent_containers/food/snacks/cracker": 1
    },
    "meleeDamageUpper": 10,
    "meleeDamageLower": 5,

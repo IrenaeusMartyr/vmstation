@@ -625,7 +625,7 @@
      "$type": "/obj/mecha"
     },
     {
-     "$type": "/obj/machinery/door/"
+     "$type": "/obj/machinery/door"
     },
     {
      "$type": "/obj/machinery/door/poddoor/shutters"
