@@ -655,6 +655,8 @@ const ATTACK_SOUNDS: [string, (o: Obj, amount: number, burn: boolean) => SoundPi
   ["/obj/structure/bed/nest", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/effects/attackblob.ogg", 100])],
   ["/obj/structure/blob", (_o, a, burn) => smashOrTap("sound/effects/attackblob.ogg", 50)(a, burn)],
   ["/obj/structure/alien", (_o, a, burn) => (burn ? (a ? ["sound/items/welder.ogg", 100] : null) : smashOrTap("sound/effects/attackblob.ogg", 100)(a, burn))],
+  // lifted from xeno eggs
+  ["/obj/structure/ash_walker_eggshell", (_o, a, burn) => (burn ? (a ? ["sound/items/welder.ogg", 100] : null) : smashOrTap("sound/effects/attackblob.ogg", 100)(a, burn))],
   ["/obj/structure/swarmer", (_o, _a, burn) => (burn ? ["sound/items/welder.ogg", 100] : ["sound/weapons/egloves.ogg", 80])],
   ["/obj/structure/projected_forcefield", () => ["sound/weapons/egloves.ogg", 80]],
   ["/obj/structure/holosign", () => ["sound/weapons/egloves.ogg", 80]],

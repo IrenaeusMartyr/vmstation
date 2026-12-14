@@ -13,7 +13,8 @@ import { MobSpawn } from "./mob_spawn";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { getSpecies } from "./mobs/species";
-import { notifyGhosts } from "./mobs/observer";
+import { notifyGhosts, ghostOf, grabGhost } from "./mobs/observer";
+import { fingerprintsLast } from "./forensics";
 import { AntagDatum, AntagTeam, allAntags, printPlayerList, registerAntag } from "./antag/antag";
 import { Objective, ProtectObjectObjective, consideredAlive } from "./antag/objective";
 import { SpecialRole } from "./antag/roles";
@@ -26,7 +27,12 @@ import { jsonStrings } from "./strings";
 import { pick, rand, prob } from "./util";
 import { log, LogCategory } from "../log";
 import { registerUI } from "./ui";
-import { mindOf } from "./mind";
+import { mindOf, type Mind } from "./mind";
+import { ALL_DIRS } from "@vmstation/shared";
+import { equipOutfit } from "./jobs";
+import { fullyReplaceCharacterName } from "./mobs/naming";
+import { randomUniqueLizardName } from "./mobs/names";
+import { Trait, ROUNDSTART_TRAIT } from "../engine/traits";
 
 const e = escapeHtml;
 const areaOf = (a: { getTurf(): { area: { name: string } } | null }) => a.getTurf()?.area.name ?? null;
@@ -53,6 +59,8 @@ export class SeedVaultSpawn extends MobSpawn {
 export class AshWalkerTeam extends AntagTeam {
   override name = "Ashwalkers";
   override showRoundendReport = false;
+  /** players_spawned: the keys that have already hatched from this nest's eggs */
+  readonly playersSpawned = new Set<string>();
 }
 /** /datum/antagonist/ashwalker: no greeting, no round end report, just the nest to protect */
 export class AshWalkerAntag extends AntagDatum {
@@ -72,29 +80,84 @@ export class AshWalkerAntag extends AntagDatum {
   }
 }
 
+/** /obj/structure/ash_walker_eggshell: the breakable shell around an ash walker egg */
+export class AshWalkerEggshell extends Structure {
+  override type = "/obj/structure/ash_walker_eggshell";
+  egg: AshWalkerEgg | null = null;
+  /** Pass on ghost clicks to the mob spawner */
+  override attackGhost(user: Mob) {
+    if (this.egg) this.egg.attackGhost(user);
+    return super.attackGhost(user);
+  }
+  override destroy() {
+    const egg = this.egg;
+    const t = this.getTurf();
+    if (egg && t) {
+      // this is an authentic mess we're making
+      const yolk = world.spawn<Human>("/mob/living/carbon/human", t);
+      fullyReplaceCharacterName(yolk, null, randomUniqueLizardName(EGGSHELL_GENDER));
+      yolk.setSpecies(ASHWALKER_SPECIES);
+      yolk.underwear = "Nude";
+      equipOutfit(yolk, ASHWALKER_OUTFIT);
+      yolk.updateIcon();
+      yolk.gib();
+      egg.qdel();
+    }
+    super.destroy();
+  }
+}
+/** The shell's own gender, which the yolk's name is drawn from */
+const EGGSHELL_GENDER = "neuter";
+const ASHWALKER_SPECIES = "/datum/species/lizard/ashwalker";
+const ASHWALKER_OUTFIT = "/datum/outfit/ashwalker";
+
 export class AshWalkerEgg extends MobSpawn {
   override type = "/obj/effect/mob_spawn/human/ash_walker";
   team: AshWalkerTeam | null = null;
+  private eggshell: AshWalkerEggshell | null = null;
   override initialize() {
     super.initialize();
+    const t = this.getTurf();
+    if (t) {
+      this.eggshell = world.spawn<AshWalkerEggshell>("/obj/structure/ash_walker_eggshell", t);
+      this.eggshell.egg = this;
+      this.forceMove(this.eggshell);
+    }
     const a = areaOf(this);
     if (a && !world.loading) notifyGhosts(`An ash walker egg is ready to hatch in the ${e(a)}.`, { source: this, action: "attack", ignoreKey: "ashwalker" });
   }
-  override special(m: Living) {
+  /** One per person unless you get a bonus spawn */
+  protected override allowSpawn(user: Mob) {
+    if (!user.ckey || !this.team?.playersSpawned.has(user.ckey)) return true;
+    user.toChat("<span class='warning'><b>You have exhausted your usefulness to the Necropolis</b>.</span>");
+    return false;
+  }
+  override special(m: Living, player: Player | null) {
     m.realName = m.name = getSpecies("lizard").randomName?.((m as Human).gender ?? "male") ?? m.name;
-    m.toChat("<b>Drag the corpses of men and beasts to your nest. It will absorb them to create more of your kind. Don't leave your nest undefended, protect it with your life. Glory to the Necropolis!</b>");
+    m.toChat("<b>Drag the corpses of men and beasts to your nest. It will absorb them to create more of your kind. Invade the strange structure of the outsiders if you must. Do not cause unnecessary destruction, as littering the wastes with ugly wreckage is certain to not gain you favor. Glory to the Necropolis!</b>");
     m.grantLanguage("draconic");
     m.getLanguageHolder().selectedDefaultLanguage = "draconic";
     if (m instanceof Human) {
       mindOf(m).addAntagDatum(new AshWalkerAntag(), this.team);
       m.underwear = "Nude";
       m.updateIcon();
+      m.traits.add(Trait.Primitive, ROUNDSTART_TRAIT);
+    }
+    const key = m.ckey ?? player?.ckey;
+    if (key) this.team?.playersSpawned.add(key);
+    const shell = this.eggshell;
+    this.eggshell = null;
+    if (shell) {
+      shell.egg = null;
+      shell.qdel();
     }
   }
 }
 
 /** The nest: it pulls in anything dead or unconscious beside it, and every two bodies is another egg */
 const ASH_WALKER_SPAWN_THRESHOLD = 2;
+/** A fallen ash walker is remade after 20 seconds */
+const REMAKE_DELAY_DS = 200;
 export class AshWalkerNest extends Structure {
   override type = "/obj/structure/lavaland/ash_walker";
   meatCounter = 6;
@@ -116,18 +179,48 @@ export class AshWalkerNest extends Structure {
   consume() {
     const t = this.getTurf();
     if (!t) return;
+    // Only for corpses right next to or on the same tile
     for (const n of world.turfsInRange(t, 1)) {
       for (const h of [...n.contents]) {
         if (!(h instanceof Living) || h.stat === Stat.Conscious || h.destroyed) continue;
-        this.visibleMessage(`<span class='warning'>Serrated tendrils eagerly pull ${e(h.name)} to ${e(this.name)}, tearing the body apart as its blood seeps over the eggs.</span>`);
-        this.playSound("sound/magic/demon_consume.ogg", 100, true);
         // Everything they had drops to the floor
         if (h instanceof Human) for (const i of h.allItems()) {
           h.unequip(i, true);
           i.forceMove(n);
         }
+        // no advantage to sacrificing borgs...
+        if (h.isType("/mob/living/silicon")) {
+          h.gib();
+          this.visibleMessage(`<span class='notice'>Serrated tendrils eagerly pull ${e(h.name)} apart, but find nothing of interest.</span>`);
+          return;
+        }
+        // special interactions for dead lava lizards with ghosts attached
+        const ghost = ghostOf(h, true);
+        if (h.mind?.hasAntagDatum(AshWalkerAntag) && (h.client || ghost)) {
+          this.visibleMessage(`<span class='warning'>Serrated tendrils carefully pull ${e(h.name)} to ${e(this.name)}, absorbing the body and creating it anew.</span>`);
+          const deadmind: Mob | null = h.client ? h : ghost;
+          deadmind?.toChat("Your body has been returned to the nest. You are being remade anew, and will awaken shortly. </br><b>Your memories will remain intact in your new body, as your soul is being salvaged</b>");
+          deadmind?.client?.sendSound({ file: "sound/magic/enter_blood", volume: 100 });
+          const mind = h.mind;
+          const oldname = h.realName;
+          this.addTimer(() => this.remakeWalker(mind, oldname), REMAKE_DELAY_DS);
+          world.spawn("/obj/effect/gibspawner/generic", n);
+          h.qdel();
+          return;
+        }
         this.meatCounter += h.isType("/mob/living/simple_animal/hostile/megafauna") ? 20 : 1;
+        this.visibleMessage(`<span class='warning'>Serrated tendrils eagerly pull ${e(h.name)} to ${e(this.name)}, tearing the body apart as its blood seeps over the eggs.</span>`);
+        this.playSound("sound/magic/demon_consume.ogg", 100, true);
+        // the key of whoever brought the body, and their mob
+        const deliverykey = fingerprintsLast(h);
+        const deliverymob = deliverykey ? [...world.players].find((p) => p.ckey === deliverykey)?.mob ?? null : null;
+        // there is a 40% chance that the Lava Lizard unlocks their respawn with each sacrifice
+        if (deliverykey && deliverymob?.mind?.hasAntagDatum(AshWalkerAntag) && this.team.playersSpawned.has(deliverykey) && prob(40)) {
+          deliverymob.toChat("<span class='warning'><b>The Necropolis is pleased with your sacrifice. You feel confident your existence after death is secure.</b></span>");
+          this.team.playersSpawned.delete(deliverykey);
+        }
         h.gib();
+        // restores 5% hp of the tendril
         this.objIntegrity = Math.min(this.objIntegrity + this.maxIntegrity * 0.05, this.maxIntegrity);
         for (const m of world.mobsInView(this, 5)) {
           if (!(m instanceof Living)) continue;
@@ -135,6 +228,20 @@ export class AshWalkerNest extends Structure {
         }
       }
     }
+  }
+  /** remake_walker(): a fallen ash walker's new body beside the nest */
+  private remakeWalker(oldmind: Mind, oldname: string) {
+    const t = this.getTurf();
+    if (!t) return;
+    const M = world.spawn<Human>("/mob/living/carbon/human", t.getStep(pick([...ALL_DIRS])) ?? t);
+    M.setSpecies(ASHWALKER_SPECIES);
+    M.realName = M.name = oldname;
+    M.underwear = "Nude";
+    M.updateIcon();
+    oldmind.transferTo(M);
+    grabGhost(M);
+    M.toChat("<b>You have been pulled back from beyond the grave, with a new body and renewed purpose. Glory to the Necropolis!</b>");
+    M.playSound("sound/magic/exit_blood.ogg", 100, true);
   }
   spawnMob() {
     if (this.meatCounter < ASH_WALKER_SPAWN_THRESHOLD) return;
@@ -446,6 +553,7 @@ registerUI("barpatron", (p: Player, action, params) => {
 registerType("/obj/effect/mob_spawn/human/seed_vault", SeedVaultSpawn);
 registerType("/obj/effect/mob_spawn/human/ash_walker", AshWalkerEgg);
 registerType("/obj/structure/lavaland/ash_walker", AshWalkerNest);
+registerType("/obj/structure/ash_walker_eggshell", AshWalkerEggshell);
 registerType("/obj/effect/mob_spawn/human/exile", ExileSpawn);
 registerType("/obj/effect/mob_spawn/human/hermit", HermitSpawn);
 registerType("/obj/effect/mob_spawn/human/prisoner_transport", PrisonerSpawn);

@@ -932,6 +932,11 @@ export class Mecha extends Obj implements Topicable {
     if (user !== M || user.incapacitated() || !this.adjacent(user)) return false;
     // no silicons or drones in mechas
     if (!(user instanceof Human)) return false;
+    // no lavalizards either
+    if (user.hasTrait(Trait.Primitive)) {
+      user.toChat("<span class='warning'>The knowledge to use this device eludes you!</span>");
+      return true;
+    }
     this.logMessage(`${user.name} tries to move in.`);
     if (this.occupant) {
       user.toChat(`<span class='warning'>The ${e(this.name)} is already occupied!</span>`);

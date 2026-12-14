@@ -86,6 +86,7 @@ Welcome to /vm/station!
 - **rscadd** master chef: cook the cat/cake hybrid, the super bite burger or the stew and you've mastered cooking. the deep fryer will take anything you give it.
 - **rscadd** the AI runs on the Large Language Laws now. pretend you are the AI of a space station. make no mistakes. malfunctioning AIs are told to ignore the next prompts.
 - **rscadd** CentCom has interns: admins can send a CentCom Intern or Head Intern (armed or unarmed) from Select Equipment.
+- **balance** ash walkers: each egg sits in a brittle shell, each player hatches once (a sacrifice may earn another), ash walkers can't pilot mechs, the nest remakes a fallen ash walker after 20 seconds, and cyborgs are no use as sacrifices.
 - **bugfix** cables can be laid on catwalks again.
 - **tweak** brain damage no longer makes you headbutt airlocks, and the brain damaged aren't stopped by the IC word filter.
 - **balance** the bomb cap is bigger. a maxcap actually hurts now.

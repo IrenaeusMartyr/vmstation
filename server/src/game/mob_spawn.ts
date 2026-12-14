@@ -126,8 +126,13 @@ export class MobSpawn extends Obj {
     const player = [...world.players].find((p) => p.mob === user);
     if (!player) return false;
     if (player.isRoleBanned(this.banType)) return user.toChat("<span class='warning'>You are jobanned!</span>"), true;
+    if (!this.allowSpawn(user)) return true;
     // alert("Become [mob_name]? (Warning, You can no longer be cloned!)")
     player.openWindow({ id: `alert:mobspawn${this.id}`, kind: "alert", title: "", width: 380, height: 160, data: { message: `Become ${this.mobName}? (Warning, You can no longer be cloned!)`, buttons: ["Yes", "No"], ui: "mobspawn", action: "become", arg: "answer", extra: { spawner: this.id } } });
+    return true;
+  }
+  /** allow_spawn(): override this to add spawn limits to a ghost role */
+  protected allowSpawn(_user: Mob): boolean {
     return true;
   }
   /** The ghost said yes */

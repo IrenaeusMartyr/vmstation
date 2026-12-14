@@ -92,6 +92,8 @@ export enum Trait {
   MonkeyLike = "monkeylike",
   /** TRAIT_CHUNKYFINGERS: too big for most trigger guards */
   ChunkyFingers = "chunkyfingers",
+  /** TRAIT_PRIMITIVE: unable to use mechs. Given to Ash Walkers */
+  Primitive = "primitive",
   /** TRAIT_HOLY: blessed, like a chaplain */
   Holy = "holy",
   /** vmstation: a cook who has made one of the master recipes, and fries anything (a mind trait, like the holy) */

@@ -1,0 +1,13 @@
+{
+ "/obj/structure/ash_walker_eggshell": {
+  "vars": {
+   "name": "ash walker egg",
+   "desc": "A man-sized yellow egg, spawned from some unfathomable creature. A humanoid silhouette lurks within. The egg shell looks resistant to temperature but otherwise rather brittle.",
+   "icon": "icons/mob/lavaland/lavaland_monsters.dmi",
+   "iconState": "large_egg",
+   "resistanceFlags": 131,
+   "maxIntegrity": 80
+  },
+  "parent": "/obj/structure"
+ }
+}

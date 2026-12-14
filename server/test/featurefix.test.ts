@@ -355,4 +355,66 @@ test("featurefix", async () => {
     assert.ok(head.slots.wear_id.access.includes(12) && !head.slots.wear_id.access.includes(20), "maintenance, but not the captain's office");
     assert.ok(head.slots.belt?.isType("/obj/item/melee/baton") && !head.slots.s_store, "keeps the baton, not the rifle");
   }
+  // Ash walkers (tg#49316): eggs in a breakable shell, one hatch per key, no mechs, and the nest remakes its own dead
+  {
+    const { AshWalkerAntag } = await import("../src/game/ghost_roles");
+    const { mindOf } = await import("../src/game/mind");
+    const { Trait } = await import("../src/engine/traits");
+    const spot = here.getStep(8) ?? here;
+    const nest = world.spawn<any>("/obj/structure/lavaland/ash_walker", spot);
+    const egg = world.spawn<any>("/obj/effect/mob_spawn/human/ash_walker", here);
+    egg.team = nest.team;
+    const shell = egg.loc;
+    assert.ok(shell?.isType("/obj/structure/ash_walker_eggshell"), "the egg sits in its shell");
+    assert.equal(shell.egg, egg);
+    assert.equal(egg.anchored, true);
+    nest.team.playersSpawned.add("hatched");
+    const said: string[] = [];
+    const ghostlike = { ckey: "hatched", toChat: (m: string) => said.push(m) };
+    assert.equal(egg.allowSpawn(ghostlike), false);
+    assert.ok(said.some((m) => m.includes("You have exhausted your usefulness to the Necropolis")));
+    assert.equal(egg.allowSpawn({ ckey: "fresh", toChat() {} }), true);
+    const lizard = world.spawn<any>("/mob/living/carbon/human", here);
+    lizard.ckey = "fresh";
+    egg.special(lizard, null);
+    assert.ok(nest.team.playersSpawned.has("fresh"));
+    assert.ok(lizard.hasTrait(Trait.Primitive));
+    assert.ok(shell.destroyed && egg.destroyed, "the shell is gone with the egg");
+    const mech = world.spawn<any>("/obj/mecha/working/ripley", here);
+    const lizardSaid: string[] = [];
+    lizard.toChat = (m: string) => lizardSaid.push(m);
+    await mech.mouseDrop(lizard, lizard);
+    assert.ok(lizardSaid.some((m) => m.includes("The knowledge to use this device eludes you!")));
+    assert.ok(!mech.occupant);
+    // Breaking a shell with an egg in it gibs the yolk and wastes the egg
+    const egg2 = world.spawn<any>("/obj/effect/mob_spawn/human/ash_walker", here);
+    const shell2 = egg2.loc;
+    shell2.qdel();
+    assert.ok(egg2.destroyed);
+    // A dead ash walker with a ghost goes back to the nest and comes out again with its mind and name
+    const fallen = world.spawn<any>("/mob/living/carbon/human", nest.getStep?.(4) ?? here.getStep(4) ?? here);
+    fallen.forceMove(spot.getStep(4) ?? here);
+    const mind = mindOf(fallen);
+    mind.addAntagDatum(new AshWalkerAntag(), nest.team);
+    fallen.realName = fallen.name = "Sees-The-Nest";
+    fallen.death();
+    const ghost = world.spawn<any>("/mob/dead/observer", here);
+    ghost.body = fallen;
+    ghost.canReenter = true;
+    const ghostSaid: string[] = [];
+    ghost.toChat = (m: string) => ghostSaid.push(m);
+    nest.consume();
+    assert.ok(fallen.destroyed, "absorbed");
+    assert.ok(ghostSaid.some((m) => m.includes("Your body has been returned to the nest")));
+    nest.remakeWalker(mind, "Sees-The-Nest");
+    assert.ok(mind.current && mind.current !== fallen && mind.current.realName === "Sees-The-Nest");
+    assert.ok(mind.hasAntagDatum(AshWalkerAntag));
+    // A cyborg is pulled apart for nothing
+    const borg = world.spawn<any>("/mob/living/silicon/robot", spot.getStep(4) ?? here);
+    borg.death();
+    const meat = nest.meatCounter;
+    nest.consume();
+    assert.ok(borg.destroyed);
+    assert.equal(nest.meatCounter, meat);
+  }
 });
