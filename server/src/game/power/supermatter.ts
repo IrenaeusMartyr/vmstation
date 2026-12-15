@@ -103,6 +103,9 @@ function oview(center: Atom, range: number): Atom[] {
 /** GLOB.main_supermatter_engine */
 export let mainSupermatterEngine: Supermatter | null = null;
 
+/** What a delamination leaves: a Singularity or an EnergyBall (singularity.ts, which imports this file) */
+type DelamSpawn = Obj & { energy: number; consume(a: Atom): void; startSelfFeeding(): void };
+
 export class Supermatter extends PowerMachine {
   override type = "/obj/machinery/power/supermatter_crystal";
   /** blob_act(): the blob burns itself on the crystal, feeding it; a weak blob is consumed outright */
@@ -301,15 +304,17 @@ export class Supermatter extends PowerMachine {
     investigateLog(this, "has collapsed into a singularity.", InvestigateSubject.Supermatter);
     const power = this.power;
     if (t) {
-      const s = world.spawn<Obj & { energy: number; consume(a: Atom): void }>("/obj/singularity", t);
+      const s = world.spawn<DelamSpawn>("/obj/singularity", t);
       s.energy = 800;
+      s.startSelfFeeding();
       s.consume(this);
     }
     if (!this.destroyed) this.qdel();
     if (t && power > POWER_PENALTY_THRESHOLD) {
       investigateLog(this, "has spawned additional energy balls.", InvestigateSubject.Supermatter);
-      const ball = world.spawn<Obj & { energy: number }>("/obj/singularity/energy_ball", t);
+      const ball = world.spawn<DelamSpawn>("/obj/singularity/energy_ball", t);
       ball.energy = power;
+      ball.startSelfFeeding();
     }
   }
 
@@ -660,7 +665,7 @@ export class Supermatter extends PowerMachine {
       }
     }
     if (!target) return zapstart.dir;
-    beam(zapstart, target, "nzcrentrs_power", "icons/effects/beam.dmi", 5);
+    beam(zapstart, target, "nzcrentrs_power", "icons/effects/beam", 5);
     if (kind === "mob") (target as Living).electrocuteAct(rand(5, 10), "Supermatter Discharge Bolt", 1, false, false, false, false, false);
     if (prob(15)) {
       this.zap(target, 5, power / 2);
@@ -731,8 +736,6 @@ export class Emitter extends PowerMachine {
   override initialize() {
     super.initialize();
     this.usePower = 0;
-    // The maps place their emitters welded down (state = 2). One anchored without it is wrenched, still to be welded
-    // (the original left it unwrenched, so the welder refused it; later tg fixed it the same way)
     if (this.anchored && this.state === EMITTER_UNWRENCHED) this.state = EMITTER_WRENCHED;
     if (this.isType("/obj/machinery/power/emitter/ctf")) Object.assign(this, { active: true, activePowerUsage: 0, locked: true, state: EMITTER_WELDED });
     this.wires = new EmitterWires(this);

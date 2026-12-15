@@ -20,7 +20,7 @@ import { KineticAccelerator, Modkit } from "./kinetic";
 const e = escapeHtml;
 const COLLECT = 1;
 const ATTACK = 2;
-const ACTION_ICON = "icons/mob/actions/actions_mecha.dmi";
+const ACTION_ICON = "icons/mob/actions/actions_mecha";
 
 export class MiningDrone extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/mining_drone";

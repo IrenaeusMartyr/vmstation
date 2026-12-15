@@ -285,7 +285,7 @@ export class HookProjectile extends Projectile {
   override type = "/obj/item/projectile/hook";
   chain: Beam | null = null;
   override fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.firer) this.chain = beam(this.firer, this, "chain", "icons/effects/beam.dmi", Infinity, Infinity);
+    if (this.firer) this.chain = beam(this.firer, this, "chain", "icons/effects/beam", Infinity, Infinity);
     super.fire(angle, directTarget);
     // TODO: root the firer until the chain returns
   }
@@ -662,7 +662,7 @@ export class LightningBolt extends AoeBolt {
   teslaRange = 15;
   chain: Beam | null = null;
   override fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.firer) this.chain = beam(this.firer, this, `lightning${1 + Math.floor(Math.random() * 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
+    if (this.firer) this.chain = beam(this.firer, this, `lightning${1 + Math.floor(Math.random() * 12)}`, "icons/effects/beam", Infinity, Infinity);
     super.fire(angle, directTarget);
   }
   teslaFlags = TESLA.MOB_DAMAGE | TESLA.MOB_STUN | TESLA.OBJ_DAMAGE;

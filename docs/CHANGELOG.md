@@ -58,7 +58,8 @@ Welcome to /vm/station!
 
 #### Admins
 - **rscadd** the admin panel: players, tickets, logs, bans, notes, round controls, events and fun buttons in one window. right click anything for admin options.
-- **rscadd** THE WEB ADMIN PANEL at /admin: admin without joining the round. tickets with ping, past rounds' logs, the live map as an admin ghost with a jump to every level, and every admin tool, docked beside the map. adminwho shows you "(in panel)".
+- **rscadd** THE WEB ADMIN PANEL at /admin: run the server from outside the game. players, tickets with ping, past rounds' logs, bans, notes, polls and every admin verb on a page of its own, with the admin chat beside it and a map to open when you need one. you're not a ghost and not in the round, and you can keep it open while you play. adminwho shows you "(in panel)".
+- **bugfix** build mode has its buttons, and coordinate links in the admin chat go where they say.
 - **rscadd** the Admin Verb Panel: every admin verb by category, searchable, with favourites, your own categories and a target picker.
 - **rscadd** a full map editor for mappers (`build/mapedit.sh`): tabs, the game's own sprites, select/add/fill/erase/pick, cut, copy and paste between maps, undo, find and replace, resize, a var inspector and a minimap.
 - **bugfix** mesons show the walls and floors behind walls again, not everything on them. thermals show the mobs and nothing else.
@@ -95,6 +96,10 @@ Welcome to /vm/station!
 - **bugfix** THE EMITTERS WORK. box's start welded down and powered, reflectors reflect, and the beams reach the crystal. reflectors can be turned, welded, repaired and built in all three kinds.
 - **bugfix** the supermatter dusts animals, aliens and cyborgs that touch it, takes the brain of anyone who grabs it with their mind, and no longer glows brighter with power. rad collectors make research points and money from tritium and oxygen again.
 - **rscadd** the prototype emitter: sit in it and aim it yourself.
+- **balance** the supermatter's emitters start the round unwelded. weld them down before you switch them on.
+- **balance** a singularity left by a delaminating supermatter starts at stage two and a tesla with its first ball, so they grow and roam instead of fading away.
+- **bugfix** taking things out of a backpack, or any other storage: every box takes your click, even if the mouse moves a little, and tools, shift-click and right-click work on what's inside.
+- **bugfix** icons that never showed are back: the glow on lit lights, the cult's halos, crayon and spray can colours, aiming cursors and more.
 - **bugfix** Conceal Runes hides engraved floors instead of giving up at the first one.
 - **tweak** the server is a lot harder to cheat or break into. you'll have to sign in once more.
 - **bugfix** the captain's and SWAT hardsuit helmets look like themselves, and every hardsuit works like the original's.

@@ -205,10 +205,11 @@ export interface ChatMessage {
 }
 
 /** Websocket close codes we use. Colyseus owns 4000-4099 (4000 = normal leave, which is also what you get when the server shuts down) */
+/** Why the server closed a connection. Colyseus keeps 4000 to 4010 for itself */
 export enum CloseCode {
-  Kicked = 4001,
-  Banned = 4003,
   LoggedInElsewhere = 4100,
+  Kicked = 4101,
+  Banned = 4102,
 }
 
 export interface SoundPacket {
@@ -396,8 +397,6 @@ export interface HelloPacket {
   lastChangelog?: string;
   /** set_macros(): the Hotkeys macro set ("default") when true, the old input-focused one ("old_default") when false */
   hotkeys: boolean;
-  /** Joined through the web admin panel (/admin) */
-  panel: boolean;
 }
 
 // ---- client -> server ----
@@ -484,7 +483,23 @@ export const S2C = {
   ping: "ping",
   /** chatOutput's ehjax_send(): an instruction ("pang", "pong", "roundrestart", "stopMusic") or JSON data for the chat */
   chatEhjax: "chat:ehjax",
+  /** The web admin panel's own state (AdminPanelPacket) */
+  adminPanel: "panel",
 } as const;
+
+/** What the web admin panel (/admin) knows about its admin: the powers they hold now, and where its map looks */
+export interface AdminPanelPacket {
+  /** Null while they are de-adminned */
+  rank: string | null;
+  /** The rank they can take back with Readmin */
+  heldRank: string | null;
+  /** They may open the map (R_ADMIN) */
+  canMap: boolean;
+  /** The map is open: the server is sending it */
+  mapOpen: boolean;
+  place: { area: string; x: number; y: number; z: number; following: string | null } | null;
+  levels: { z: number; name: string }[];
+}
 
 /** clientfps, ambientocclusion, auto_fit_viewport and the UI style's icon */
 export interface ClientPrefsPacket {

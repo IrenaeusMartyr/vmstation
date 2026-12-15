@@ -105,5 +105,5 @@ export function messageAdminsHtml(html: string) {
 }
 
 function toAdmins(html: string) {
-  for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${html}</span></span>`, ChatType.Admin);
+  for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${html}</span></span>`, ChatType.Admin);
 }

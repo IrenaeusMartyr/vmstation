@@ -176,7 +176,7 @@ registerType("/obj/item/storage/backpack/snail", SnailShell);
 class FlightAction extends InnateAction {
   override name = "Toggle Flight";
   override checkFlags = ActionCheck.Conscious | ActionCheck.Stun;
-  override iconIcon = "icons/mob/actions/actions_items.dmi";
+  override iconIcon = "icons/mob/actions/actions_items";
   override buttonIconState = "flight";
   override activate() {
     const H = this.owner as Human;

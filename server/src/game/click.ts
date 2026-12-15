@@ -83,9 +83,14 @@ export function mouseAngleFromClient(p: Player): number | null {
   return modulus(atan2Byond(m.sy, m.sx), 360);
 }
 
+/** Whether the target is in the storage the mob is looking into */
+const inOpenStorage = (mob: Mob, target: Atom) => mob.viewingStorage instanceof Storage && target.loc === mob.viewingStorage.realLocation();
+
 /** Byond only lets you click what's on your screen. We check view too so people can't click stuff behind walls */
 export function canSeeForClick(mob: Mob, target: Atom) {
   if (target.holds(mob) || mob.holds(target) || target === mob) return true;
+  // Laid out on the screen in an open bag, wherever the bag keeps its things (a blue paradox bag shares another's)
+  if (inOpenStorage(mob, target)) return true;
   const t = target.getTurf();
   const eye = (mob.eye ?? mob).getTurf();
   // Seen through a picture-in-picture window
@@ -112,7 +117,7 @@ export function canSeeAtom(mob: Mob, target: Atom): boolean {
   if (mob instanceof Observer || target === mob || target.isTurf()) return true;
   const loc = target.loc;
   if (!loc || loc.isTurf() || mob.holds(target) || target.holds(mob)) return true;
-  if (mob.client?.onScreen(target) || loc === mob.viewingStorage) return true;
+  if (mob.client?.onScreen(target) || inOpenStorage(mob, target)) return true;
   return loc instanceof Mob;
 }
 

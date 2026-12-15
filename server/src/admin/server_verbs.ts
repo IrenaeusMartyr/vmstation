@@ -147,7 +147,7 @@ async function reloadAdmins(p: Player) {
   const fresh = loadSettings().admins;
   settings.admins.users = fresh.users;
   settings.admins.ranks = fresh.ranks;
-  for (const C of world.players) if (C.rank) world.events.emit("adminDeactivating", C);
+  for (const C of world.clients()) if (C.rank) world.events.emit("adminDeactivating", C);
   await loadAdmins();
   tally("Reload All Admins");
   messageAdminsHtml(`${e(usrKey(p))} manually reloaded admins`);

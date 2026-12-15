@@ -22,7 +22,7 @@ import { Stack } from "../items/items";
 import { Storage } from "../items/storage";
 import { SlimeExtract } from "../research/xenobiology";
 import { Intellicard } from "../silicon/aicore";
-import { mainSupermatterEngine } from "../power/engine";
+import { mainSupermatterEngine } from "../power/supermatter";
 import { pick, rand } from "../util";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";

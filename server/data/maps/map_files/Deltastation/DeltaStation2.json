@@ -4550,7 +4550,7 @@
       {"type": "/area/solar/port/fore"}
     ],
     "ark": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/circuit/green"},
       {"type": "/area/engine/atmospherics_engine"}
@@ -4600,7 +4600,7 @@
     ],
     "arr": [
       {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden", "vars": {"dir": 10}},
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/circuit/green"},
       {"type": "/area/engine/atmospherics_engine"}

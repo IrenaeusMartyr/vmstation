@@ -69,9 +69,7 @@ export class FoldedBluespaceBag extends FoldedBodyBag {
     super.destroy();
   }
   /** CanReachReact(): nothing outside is in reach of what's inside, nor the other way round */
-  override canReachReact(): boolean {
-    return false;
-  }
+  override canReachReact() {}
   protected override unpack(into: BodyBag) {
     for (const A of [...this.contents] as Movable[]) {
       A.forceMove(into);

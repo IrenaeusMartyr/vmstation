@@ -129,7 +129,7 @@ addConsoleCommand({
   help: "shut down the server (no restart)",
   run: () => {
     world.broadcast("<span class='boldannounce'>The server is shutting down.</span>");
-    for (const p of world.players) p.flush();
+    for (const p of world.clients()) p.flush();
     setTimeout(() => process.exit(0), 500);
     return "bye";
   },

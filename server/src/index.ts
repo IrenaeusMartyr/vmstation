@@ -23,7 +23,7 @@ import { limitByAddress } from "./net/rate_limit";
 import { securityHeaders } from "./net/security_headers";
 import { game } from "./game/hooks";
 import { JUKEBOX_SOUNDS, JUKEBOX_URL } from "./game/machinery/jukebox";
-import { sessionIsAdmin } from "./admin/holder";
+import { sessionIsAdmin, sessionOpensPanel } from "./admin/holder";
 
 const DEV_CLIENT = process.env.VMSTATION_DEV_CLIENT === "1";
 
@@ -84,8 +84,7 @@ async function main() {
     const s = sessionFrom(req);
     if (!s) return res.redirect("/signin");
     if (!sessionPassesGuild(s)) return res.redirect("/auth/discord");
-    const devAdmin = settings.auth.devLogin && s.discordId.startsWith("dev:") && !!settings.auth.devLoginRank;
-    if (!sessionIsAdmin(s) && !devAdmin) return res.redirect("/game");
+    if (!sessionOpensPanel(s)) return res.redirect("/game");
     return page("admin.html")(req, res, next);
   });
   if (fs.existsSync(wiki)) app.use("/wiki", express.static(wiki, { extensions: ["html"] }));
@@ -94,10 +93,11 @@ async function main() {
   else app.use(express.static(dist, { index: false, maxAge: "1h" }));
 
   // maxPayload: enough for the longest text a window takes, and for one piece of a file (game/input.ts)
-  const gameServer = new Server({ transport: new WebSocketTransport({ server, maxPayload: 256 * 1024 }) });
+  const gameServer = new Server({ greet: false, transport: new WebSocketTransport({ server, maxPayload: 256 * 1024 }) });
   gameServer.define("station", StationRoom);
-  installMatchmakeGuard(server);
   await gameServer.listen(settings.server.port, settings.server.host || undefined);
+  // listen() has just wrapped the server's request handler in colyseus's own; nothing is answered before this
+  installMatchmakeGuard(server, app);
   // Make the one room exist right away so the station is ticking even with nobody on
   const { matchMaker } = await import("@colyseus/core");
   await matchMaker.createRoom("station", {});

@@ -22,7 +22,7 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "run this as root: sudo $0" >&2
   exit 1
 fi
-command -v node >/dev/null || { echo "node isn't installed (node 20 or newer)" >&2; exit 1; }
+command -v node >/dev/null || { echo "node isn't installed (node 22 or newer)" >&2; exit 1; }
 command -v rsync >/dev/null || { echo "rsync isn't installed" >&2; exit 1; }
 
 # The service's own user, with no login

@@ -130,7 +130,7 @@ export class MapScene extends Phaser.Scene {
   /** Something that can change the lighting happened since the last redraw */
   private lightDirty = true; // ugly fix but it should work *IRENAEUS*
   private animated = new Set<SpriteInfo>();
-  private dragFrom: { id: number; slot?: string; movable?: string; x: number; y: number } | null = null;
+  private dragFrom: { id: number; hud?: string; movable?: string; x: number; y: number } | null = null;
   /** The server's view of the lighting around us (lights, opaque and unlit tiles), seen or not */
   private lightingData: LightingPacket | null = null;
   /** shows/hides lighting (admins and ghosts toggle this) */
@@ -1266,7 +1266,7 @@ export class MapScene extends Phaser.Scene {
     const hudHit = this.hud.pick(p);
     if (hudHit) {
       const movable = this.hud.movableAt(hudHit);
-      this.dragFrom = hudHit.itemId ? { id: hudHit.itemId, slot: hudHit.slot, x: p.x, y: p.y } : movable ? { id: 0, movable, x: p.x, y: p.y } : null;
+      this.dragFrom = { id: hudHit.itemId ?? 0, hud: hudHit.el.key, ...(movable ? { movable } : {}), x: p.x, y: p.y };
       return;
     }
     const picture = this.pictures.at(p.x, p.y);
@@ -1298,7 +1298,10 @@ export class MapScene extends Phaser.Scene {
     const from = this.dragFrom;
     this.dragFrom = null;
     const hudHit = this.hud.pick(p);
-    const moved = from && Math.hypot(p.x - from.x, p.y - from.y) > 8;
+    // Let go over what it was pressed on, it's a click however far the mouse went in between (MouseDrop() with
+    // over == src is Click()); a button that can be moved is put where it was let go
+    const same = from && !from.movable && (from.hud ? hudHit?.el.key === from.hud && (hudHit.itemId ?? 0) === from.id : !hudHit && this.pick(p)?.id === from.id);
+    const moved = from && !same && Math.hypot(p.x - from.x, p.y - from.y) > 8;
     if (moved && from?.movable) {
       // An action button or the toggle dragged: onto another button to swap, anywhere else to put it there
       const loc = this.hud.dropLoc(p);
@@ -1310,14 +1313,19 @@ export class MapScene extends Phaser.Scene {
     }
     if (moved && from) {
       // Drag and drop
+      if (!from.id) return;
       if (hudHit?.slot) net.send("drag", { from: from.id, to: "slot", slot: hudHit.slot });
-      else {
+      // Over another thing in the bag, or over a button: never through it to the map behind
+      else if (hudHit) {
+        if (hudHit.itemId && hudHit.itemId !== from.id) net.send("drag", { from: from.id, to: hudHit.itemId });
+      } else {
         const target = this.pick(p);
         if (target && target.id !== from.id) net.send("drag", { from: from.id, to: target.id });
       }
       return;
     }
     if (hudHit) {
+      if (hudHit.action === "storage:item" && this.openContext(hudHit.itemId, button, mods, ev)) return;
       this.hud.click(hudHit, button, mods);
       return;
     }
@@ -1325,11 +1333,7 @@ export class MapScene extends Phaser.Scene {
     if (picture && !picture.camera) return void net.hud("picture", { id: picture.id, button: "select" });
     const v = this.pick(p);
     if (!v) return;
-    if (button === "right" && !mods.shift && !mods.ctrl && !mods.alt) {
-      net.verb("context", { id: v.id });
-      this.events.emit("contextmenu", { x: ev.clientX, y: ev.clientY });
-      return;
-    }
+    if (this.openContext(v.id, button, mods, ev)) return;
     // BYOND sends Click, then DblClick for the second click of a double click
     const now = performance.now();
     const dbl = button === "left" && this.lastClick?.id === v.id && now - this.lastClick.at < 400;
@@ -1337,6 +1341,14 @@ export class MapScene extends Phaser.Scene {
     net.send("click", { id: v.id, button, ...mods, ...this.tilePixel(p), ...this.screenOffset(p), ...(dbl ? { dbl: true } : {}) });
   }
   private lastClick: { id: number; at: number } | null = null;
+
+  /** A plain right click asks for the atom's menu */
+  private openContext(id: number | undefined, button: string, mods: { shift: boolean; ctrl: boolean; alt: boolean }, ev: MouseEvent): boolean {
+    if (!id || button !== "right" || mods.shift || mods.ctrl || mods.alt) return false;
+    net.verb("context", { id });
+    this.events.emit("contextmenu", { x: ev.clientX, y: ev.clientY });
+    return true;
+  }
 
   /** The name of what's under the mouse, for the hint at the bottom left of the map */
   private hoverName = "";

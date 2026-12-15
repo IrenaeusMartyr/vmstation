@@ -307,12 +307,12 @@ export class ImaginaryFriend extends Mob {
   }
 
   private joinAction(): MobAction {
-    return { id: "imaginary_join", name: "Join", desc: "Join your owner, following them from inside their mind.", icon: "icons/mob/actions/actions_minor_antag.dmi", state: "join", bg: "bg_revenant", use: () => void this.recall() };
+    return { id: "imaginary_join", name: "Join", desc: "Join your owner, following them from inside their mind.", icon: "icons/mob/actions/actions_minor_antag", state: "join", bg: "bg_revenant", use: () => void this.recall() };
   }
 
   private hideAction(): MobAction {
     const action: MobAction = {
-      id: "imaginary_hide", name: "Hide", desc: "Hide yourself from your owner's sight.", icon: "icons/mob/actions/actions_minor_antag.dmi", state: "hide", bg: "bg_revenant",
+      id: "imaginary_hide", name: "Hide", desc: "Hide yourself from your owner's sight.", icon: "icons/mob/actions/actions_minor_antag", state: "hide", bg: "bg_revenant",
       use: () => {
         this.concealed = !this.concealed;
         this.show();
@@ -337,7 +337,7 @@ class TrappedFigment extends ImaginaryFriend {
   }
   protected override setupFriend() {
     this.realName = this.name = `${this.owner?.realName ?? ""}?`;
-    this.icon = "icons/mob/lavaland/lavaland_monsters.dmi";
+    this.icon = "icons/mob/lavaland/lavaland_monsters";
     this.iconState = "curseblob";
     this.copied = [];
   }

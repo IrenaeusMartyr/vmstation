@@ -34844,7 +34844,7 @@
       {"type": "/area/crew_quarters/heads/chief"}
     ],
     "kAU": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8}},
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Engine -Emitters Right", "dir": 8, "network": ["ss13", "Engineering", "Engine"]}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
@@ -35191,7 +35191,7 @@
       {"type": "/area/engine/engineering"}
     ],
     "mHo": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engine_room"}
@@ -35847,7 +35847,7 @@
       {"type": "/area/engine/engine_room"}
     ],
     "pLI": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engine_room"}
@@ -36873,7 +36873,7 @@
       {"type": "/area/engine/engine_room/external"}
     ],
     "vbr": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4}},
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Engine - Emitters Left", "dir": 4, "network": ["ss13", "Engineering", "Engine"]}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},

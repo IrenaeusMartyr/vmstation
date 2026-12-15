@@ -526,8 +526,7 @@ export class Movable extends Atom {
         if (target.isTurf() || target.loc?.isTurf() || direct.includes(target)) {
           if (this.adjacent(target) || (tool && checkToolReach(this, target, tool.reach))) return true;
         }
-        if (!target.loc) continue;
-        if (target.loc.canReachReact()) next.push(target.loc);
+        target.loc?.canReachReact(next);
       }
       checking = next;
     }

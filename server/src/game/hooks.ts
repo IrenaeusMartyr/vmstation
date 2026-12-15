@@ -34,6 +34,9 @@ export const game = {
   },
   playerConnected(p: Player): void {},
   playerDisconnected(p: Player): void {},
+  /** An admin opened or closed the web admin panel, which is a connection of its own and not a player */
+  async panelOpened(p: Player): Promise<void> {},
+  panelClosed(p: Player): void {},
   /** client.images: what this viewer alone sees of an atom (hallucinations). Returns the appearance to send */
   viewerAppearance(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom, ap: import("@vmstation/shared").Appearance): import("@vmstation/shared").Appearance {
     return ap;

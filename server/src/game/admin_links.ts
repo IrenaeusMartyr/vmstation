@@ -51,7 +51,7 @@ export function adminVerboseJmp(A: Atom | null | undefined): string {
 /** The admins' copy of a message sent from a communications console; every console's cooldown starts over */
 function commandMessage(text: string, header: string, Sender: Mob) {
   const msg = escapeHtml(text).slice(0, MAX_MESSAGE_LEN - 1);
-  for (const A of world.players) if (A.isAdmin()) A.toChat(`<span class='adminnotice'><b>${header}${adminFullMonty(Sender)} ${headerLinks(Sender, header)}:</b> ${msg}</span>`, ChatType.Admin);
+  for (const A of world.clients()) if (A.isAdmin()) A.toChat(`<span class='adminnotice'><b>${header}${adminFullMonty(Sender)} ${headerLinks(Sender, header)}:</b> ${msg}</span>`, ChatType.Admin);
   world.events.emit("overrideCommsCooldown");
 }
 /** ADMIN_CENTCOM_REPLY, ADMIN_SYNDICATE_REPLY and ADMIN_SET_SD_CODE */

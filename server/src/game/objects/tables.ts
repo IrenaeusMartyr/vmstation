@@ -234,7 +234,7 @@ class PokerTable extends WoodTable {
  *  on Initialize() */
 class FancyTable extends WoodTable {
   override type = "/obj/structure/table/wood/fancy";
-  smoothIcon = "icons/obj/smooth_structures/fancy_table.dmi";
+  smoothIcon = "icons/obj/smooth_structures/fancy_table";
   override initialize() {
     this.icon = this.smoothIcon;
     super.initialize();

@@ -150,7 +150,7 @@ test("security: secrets, sign-in, sessions, addresses and logs", async () => {
   const { matchMaker } = await import("@colyseus/core");
   const { installMatchmakeGuard } = await import("../src/net/matchmake_guard");
   const web = http.createServer((_q, res) => res.end("reached"));
-  installMatchmakeGuard(web);
+  installMatchmakeGuard(web, (_q, res) => res.end("the app"));
   assert.deepEqual(matchMaker.controller.exposedMethods, ["join"], "no create, joinOrCreate or reconnect from outside");
   assert.equal((matchMaker.controller.getCorsHeaders as (r?: unknown) => Record<string, string>)()["Access-Control-Allow-Origin"], new URL(config.settings.server.publicUrl).origin, "not any origin");
   await new Promise<void>((r) => web.listen(0, "127.0.0.1", r));

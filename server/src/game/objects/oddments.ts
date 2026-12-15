@@ -68,7 +68,7 @@ export class Target extends Item {
   stake: TargetStake | null = null;
   holes: { state: string; px: number; py: number; dir: number }[] = [];
   override buildOverlays() {
-    return this.holes.map((h) => ({ icon: "icons/effects/effects.dmi", state: h.state, px: h.px, py: h.py, dir: h.dir, layer: 0.5 }));
+    return this.holes.map((h) => ({ icon: "icons/effects/effects", state: h.state, px: h.px, py: h.py, dir: h.dir, layer: 0.5 }));
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("welder")) {

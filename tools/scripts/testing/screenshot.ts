@@ -2,7 +2,7 @@
 // usage: npx tsx tools/scripts/testing/screenshot.ts <out.png> [name]
 import puppeteer from "puppeteer-core";
 
-const base = process.env.VMSTATION_URL ?? "http://localhost:3100";
+const base = process.env.VMSTATION_URL ?? "http://localhost:13131";
 const out = process.argv[2] ?? "shot.png";
 const name = process.argv[3] ?? "shotty";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

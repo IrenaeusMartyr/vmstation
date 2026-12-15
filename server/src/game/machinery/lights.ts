@@ -195,7 +195,7 @@ export class LightConstruct extends Structure {
 /** /obj/machinery/light: the standard tube fixture */
 export class Light extends Machinery {
   override type = "/obj/machinery/light";
-  overlayicon = "icons/obj/lighting_overlay.dmi";
+  overlayicon = "icons/obj/lighting_overlay";
   /** Base description and icon_state */
   baseState = "tube";
   override maxIntegrity = 100;

@@ -9,7 +9,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { ActionCheck, InnateAction } from "../action";
 import { calculateProjectileAngleAndPixelOffsets } from "../combat/weapons";
-import { Emitter } from "./engine";
+import { Emitter } from "./supermatter";
 
 const DEFAULT_VIEW_RANGE = 7;
 const MOVE_SOUND = "sound/mecha/mechmove01.ogg";

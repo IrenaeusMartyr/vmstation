@@ -147,6 +147,11 @@ export function handleSay(p: Player, raw: string, mode: string) {
   let text = raw.replace(/[\r\n\t]+/g, " ").trim();
   if (!text) return;
   const mob = p.mob;
+  // The web admin panel is out of the game: nothing to speak, whisper or emote with
+  if (p.inPanel && ["", "say", "whisper", "me"].includes(mode)) {
+    p.toChat("<span class='warning'>The admin panel is not in the game. Use OOC, or one of the admin channels.</span>");
+    return;
+  }
   // Cluwne banned: in-world speech only (game/cluwne.ts)
   // Cluwne banned: talking, whispering, emotes, OOC and LOOC all come out as honks; nothing else gets through
   if (cluwneBanned(p)) {
@@ -257,7 +262,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
       html = `<span class='adminooc'>${colour}${body}</span>${colour ? "</font>" : ""}`;
     } else html = `<span class='adminobserverooc'>${body}</span>`;
   }
-  for (const C of world.players) {
+  for (const C of world.clients()) {
     if (!C.connected || !C.prefs.listenOoc) continue;
     if (!p.isAdmin() && C.prefs.ignoring.includes(p.key)) continue;
     C.toChat(html, ChatType.Ooc);
@@ -279,7 +284,7 @@ export function looc(p: Player, text: string) {
       m.client.toChat(html, ChatType.Looc);
     }
   }
-  for (const a of world.players) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.userkey)}):`), ChatType.Looc);
+  for (const a of world.clients()) if (a.isAdmin() && !sent.has(a)) a.toChat(html.replace("LOOC:", `LOOC (${escapeHtml(p.userkey)}):`), ChatType.Looc);
 }
 
 export function asay(p: Player, text: string) {
@@ -287,7 +292,7 @@ export function asay(p: Player, text: string) {
   log(LogCategory.AdminPrivate, `ASAY ${p.userkey}: ${text}`);
   const customAsayColor = settings.game.allowAdminAsaycolor && p.prefs.asaycolor ? p.prefs.asaycolor : "#FF4500";
   const html = `<span class='admin_channel'>ADMIN: <span class='name'>${escapeHtml(p.key)}</span>: <font color='${customAsayColor}'><span class='message linkify'>${emojiParse(escapeHtml(text))}</span></font></span>`;
-  for (const a of world.players) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
+  for (const a of world.clients()) if (a.isAdmin()) a.toChat(html, ChatType.AdminChat);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Asay");
 }
 
@@ -295,7 +300,7 @@ export function msay(p: Player, text: string) {
   if (!p.isMentor()) return;
   log(LogCategory.Mentor, `MSAY ${p.userkey}: ${text}`);
   const html = `<span class='mentor_channel'>MENTOR: <span class='name'>${escapeHtml(p.key)}</span>: <span class='message'>${escapeHtml(text)}</span></span>`;
-  for (const a of world.players) if (a.isMentor()) a.toChat(html, ChatType.AdminChat);
+  for (const a of world.clients()) if (a.isMentor()) a.toChat(html, ChatType.AdminChat);
 }
 
 /** FOLLOW_OR_TURF_LINK(), FOLLOW_LINK() and TURF_LINK(): a ghost's way there */
@@ -317,14 +322,14 @@ export interface DeadchatOptions {
  */
 export function deadchatBroadcast(message: string, source = "", opts: DeadchatOptions = {}): void {
   const html = `<span class='deadsay'>${source}<span class='linkify'>${message}</span></span>`;
-  for (const pl of world.players) {
+  for (const pl of world.clients()) {
     const m = pl.mob;
     const override = (pl.isAdmin() && pl.prefs.listenDeadchat) || (m instanceof Living && m.hasTrait(Trait.SixthSense));
     if (!override && m?.stat !== Stat.Dead) continue;
     if (opts.speakerKey && pl.prefs.ignoring.includes(opts.speakerKey)) continue;
     // DISABLE_DEATHRATTLE and DISABLE_ARRIVALRATTLE
     if (opts.type && pl.prefs[opts.type] === false) continue;
-    const link = m instanceof Observer ? deadchatLink(opts.follow, opts.turf) : "";
+    const link = m instanceof Observer || pl.inPanel ? deadchatLink(opts.follow, opts.turf) : "";
     pl.toChat(link ? `${link} ${html}` : html, ChatType.Deadchat);
   }
 }
@@ -366,7 +371,7 @@ export function dsay(p: Player, message: string): void {
   const rankName = nicknames ? pick(nicknames.ranks) : String(p.rank);
   const adminName = nicknames ? pick(nicknames.names) : p.key;
   const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(rankName)}(${escapeHtml(adminName)})</span> says, <span class='message'>"${emojiParse(escapeHtml(message))}"</span></span>`;
-  for (const pl of world.players) if (pl.mob && (pl.mob.stat === Stat.Dead || (pl.isAdmin() && pl.prefs.listenDeadchat))) pl.toChat(html, ChatType.Deadchat);
+  for (const pl of world.clients()) if (pl.mob && (pl.mob.stat === Stat.Dead || (pl.isAdmin() && pl.prefs.listenDeadchat))) pl.toChat(html, ChatType.Deadchat);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Dsay");
 }
 
@@ -941,7 +946,7 @@ export function robotTalk(speaker: Living, message: string) {
  */
 export function sendSpeech(speaker: Atom, message: string, range: number, spans: string[], language: string | null, mode: string | null, source: Atom = speaker) {
   const eavesdropRange = mode && EAVESDROPPING_MODES.has(mode) ? EAVESDROP_EXTRA_RANGE : 0;
-  const listening = new Set<Mob>(world.mobsInView(source, range + eavesdropRange).filter((M) => M.flags1 & HEAR_1));
+  const listening = new Set<Mob>([...world.mobsInView(source, range + eavesdropRange).filter((M) => M.flags1 & HEAR_1), ...world.panelsWatching(source, range + eavesdropRange)]);
   const theDead = new Set<Mob>();
   if ((speaker as Mob).client) {
     for (const M of deadWith(mode && EAVESDROPPING_MODES.has(mode) ? "ghostWhispers" : "ghostEars")) {

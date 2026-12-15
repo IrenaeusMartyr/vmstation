@@ -336,7 +336,7 @@ function giveShowReportButton(p: Player): void {
   p.mob?.addAction({
     id: "roundend_report",
     name: "Show roundend report",
-    icon: "icons/mob/actions.dmi",
+    icon: "icons/mob/actions",
     state: "round_end",
     use: () => showReportAgain(p),
   });

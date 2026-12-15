@@ -37,6 +37,7 @@ import { browseMessages } from "./messages";
 import { adminPM } from "./ahelp";
 import { cmdAdminModAntagRep, cmdAdminMute, showExpPanel } from "./random_verbs";
 import { locate } from "./view_variables";
+import { panelFollow } from "./web_panel";
 
 const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const adminLog = (text: string) => log(LogCategory.Admin, text);
@@ -50,7 +51,8 @@ function located(v: unknown): object | null {
 
 /** client/admin_ghost(): out of the body as an admin ghost, or back into it */
 export function adminGhost(p: Player): boolean {
-  if (!p.isAdmin() || !p.mob) return false;
+  // The web admin panel has no body to leave
+  if (!p.isAdmin() || !p.mob || p.inPanel) return false;
   if (p.mob instanceof Observer) {
     const ghost = p.mob;
     // won't do anything if there is no body
@@ -229,6 +231,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
   if (has("adminplayerobservefollow")) {
     if (!(p.mob instanceof Observer) && !p.checkRights(R_ADMIN)) return;
     const AM = located(href.adminplayerobservefollow);
+    if (panelFollow(p, AM instanceof Movable ? AM : null)) return;
     let canGhost = true;
     if (!(p.mob instanceof Observer)) canGhost = adminGhost(p);
     if (!canGhost || !(p.mob instanceof Observer) || !(AM instanceof Movable)) return;

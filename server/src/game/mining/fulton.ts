@@ -17,7 +17,7 @@ import { pick } from "../util";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
-const BALLOON_ICON = "icons/obj/fulton_balloon.dmi";
+const BALLOON_ICON = "icons/obj/fulton_balloon";
 const beacons = new Set<ExtractionPoint>();
 
 export class ExtractionPoint extends Structure {

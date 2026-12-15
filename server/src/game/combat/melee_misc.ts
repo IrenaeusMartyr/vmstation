@@ -21,7 +21,7 @@ import { deltimer } from "../../engine/datum";
 import { SSobj } from "../../controllers/subsystems";
 import { immediateCalculateAdjacentTurfs } from "../atmos/air";
 import { beam, type Beam } from "../effects/beam";
-import type { Supermatter } from "../power/engine";
+import type { Supermatter } from "../power/supermatter";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
@@ -519,7 +519,7 @@ export class RoastingStick extends Item {
     if (target.isType("/obj/singularity") && dist < 10) {
       user.toChat(`You send ${this.heldSausage ? e(this.heldSausage.name) : ""} towards ${e(target.name)}.`);
       this.playSound("sound/items/rped.ogg", 50, true);
-      this.roastBeam = beam(user, target, "rped_upgrade", "icons/effects/beam.dmi", 100);
+      this.roastBeam = beam(user, target, "rped_upgrade", "icons/effects/beam", 100);
     } else if (user.adjacent(target)) {
       user.toChat(`You extend ${e(this.name)} towards ${e(target.name)}.`);
       this.playSound("sound/weapons/batonextend.ogg", 50, true);

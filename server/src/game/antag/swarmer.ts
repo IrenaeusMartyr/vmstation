@@ -438,7 +438,7 @@ export class Swarmer extends HostileAnimal {
 }
 
 function act(id: string, name: string, state: string, use: (m: Mob) => void): MobAction {
-  return { id, name, icon: "icons/mob/swarmer.dmi", state, bg: "bg_alien", use };
+  return { id, name, icon: "icons/mob/swarmer", state, bg: "bg_alien", use };
 }
 
 /** The dormant shell a ghost wakes up */

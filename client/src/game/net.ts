@@ -1,13 +1,13 @@
 // The connection to the server. Colyseus does the socket, we do the yelling.
 // Handles reconnecting when your wifi flakes out (or when the server reboots between rounds)
-import { Client, type Room } from "colyseus.js";
+import { Client, type Room } from "@colyseus/sdk";
 import { C2S, CloseCode } from "@vmstation/shared";
 import { browserTimezone } from "../ui/schedule";
 
 type Handler = (payload: any) => void;
 
-/** The web admin panel (/admin) is this client in panel mode */
-export const IN_PANEL = document.body.classList.contains("panel-page");
+/** This is the web admin panel's page (/admin), not the game's */
+export const IN_PANEL = document.body.classList.contains("admin-page");
 
 class Net {
   room: Room | null = null;
@@ -92,6 +92,8 @@ class Net {
   private attach(room: Room) {
     this.room = room;
     this.attempts = 0;
+    // The server holds no seat for a dropped connection: coming back is an ordinary join with a new ticket (retry())
+    room.reconnection.enabled = false;
     this.setStatus("connected");
     room.onMessage("*", (type, payload) => this.dispatch(String(type), payload));
     room.onLeave((code) => {

@@ -25,7 +25,7 @@ import { PROCESS_KILL } from "../../controllers/master";
 
 function adminNote(msg: string) {
   log(LogCategory.Game, msg);
-  for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${e(msg)}</span>`);
+  for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${e(msg)}</span>`);
 }
 
 // ---- airlocks ----

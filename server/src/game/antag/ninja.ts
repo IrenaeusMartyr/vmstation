@@ -131,15 +131,15 @@ export class NinjaSuit extends Clothing {
       fn();
     };
     for (const a of [
-      action("ninja_init", "Toggle ninja suit", "icons/obj/clothing/suits.dmi", this.iconState, () => void this.toggleOnOff()),
-      action("ninja_smoke", "Smoke Bomb", "icons/mob/actions/actions_spells.dmi", "smoke", online(() => this.ninjasmoke()), "Blind your enemies momentarily with a well-placed smoke bomb."),
-      action("ninja_boost", "Adrenaline Boost", "icons/mob/actions/actions_spells.dmi", "repulse", online(() => this.ninjaboost()), "Inject a secret chemical that will counteract all movement-impairing effect.", true),
-      action("ninja_pulse", "EM Burst (25E)", "icons/mob/actions/actions_spells.dmi", "emp", online(() => this.ninjapulse()), "Disable any nearby technology with an electro-magnetic pulse."),
-      action("ninja_star", "Create Throwing Stars (1E)", "icons/obj/items_and_weapons.dmi", "throwingstar", online(() => this.ninjastar()), "Creates some throwing stars"),
-      action("ninja_net", "Energy Net (20E)", "icons/effects/effects.dmi", "energynet", online(() => void this.ninjanet()), "Captures a fallen opponent in a net of energy. Will teleport them to a holding facility after 30 seconds."),
-      action("ninja_recall", "Recall Energy Katana (Variable Cost)", "icons/obj/items_and_weapons.dmi", "energy_katana", online(() => this.ninjaSwordRecall()), "Teleports the Energy Katana linked to this suit to its wearer, cost based on distance."),
-      action("ninja_stealth", "Toggle Stealth", "icons/mob/actions/actions_minor_antag.dmi", "ninja_cloak", online(() => this.stealthAction()), "Toggles stealth mode on and off."),
-      action("ninja_glove", "Toggle interaction", "icons/obj/clothing/gloves.dmi", "s-ninjan", online(() => this.nGloves?.toggledrain()), "Switch between normal interaction and drain mode."),
+      action("ninja_init", "Toggle ninja suit", "icons/obj/clothing/suits", this.iconState, () => void this.toggleOnOff()),
+      action("ninja_smoke", "Smoke Bomb", "icons/mob/actions/actions_spells", "smoke", online(() => this.ninjasmoke()), "Blind your enemies momentarily with a well-placed smoke bomb."),
+      action("ninja_boost", "Adrenaline Boost", "icons/mob/actions/actions_spells", "repulse", online(() => this.ninjaboost()), "Inject a secret chemical that will counteract all movement-impairing effect.", true),
+      action("ninja_pulse", "EM Burst (25E)", "icons/mob/actions/actions_spells", "emp", online(() => this.ninjapulse()), "Disable any nearby technology with an electro-magnetic pulse."),
+      action("ninja_star", "Create Throwing Stars (1E)", "icons/obj/items_and_weapons", "throwingstar", online(() => this.ninjastar()), "Creates some throwing stars"),
+      action("ninja_net", "Energy Net (20E)", "icons/effects/effects", "energynet", online(() => void this.ninjanet()), "Captures a fallen opponent in a net of energy. Will teleport them to a holding facility after 30 seconds."),
+      action("ninja_recall", "Recall Energy Katana (Variable Cost)", "icons/obj/items_and_weapons", "energy_katana", online(() => this.ninjaSwordRecall()), "Teleports the Energy Katana linked to this suit to its wearer, cost based on distance."),
+      action("ninja_stealth", "Toggle Stealth", "icons/mob/actions/actions_minor_antag", "ninja_cloak", online(() => this.stealthAction()), "Toggles stealth mode on and off."),
+      action("ninja_glove", "Toggle interaction", "icons/obj/clothing/gloves", "s-ninjan", online(() => this.nGloves?.toggledrain()), "Switch between normal interaction and drain mode."),
     ]) user.addAction(a);
   }
   override dropped(user: Mob) {
@@ -414,7 +414,7 @@ export class NinjaSuit extends Clothing {
     // Nets through walls would be cheesy
     if (getLine(HT, CT).some((T) => T.density)) return void H.toChat("<span class='warning'>You may not use an energy net through solid obstacles!</span>");
     if (this.ninjacost(200, NinjaCheck.StealthCancel)) return;
-    beam(H, C, "n_beam", "icons/effects/beam.dmi", 15);
+    beam(H, C, "n_beam", "icons/effects/beam", 15);
     H.say("Get over here!");
     const E = world.spawn<EnergyNet>("/obj/structure/energy_net", CT);
     E.affecting = C as Living;
@@ -821,7 +821,7 @@ export class EnergyKatana extends Item {
   /** pickup(): the dash button */
   override pickup(user: Mob) {
     super.pickup(user);
-    user.addAction({ id: "katana_dash", name: "Dash", desc: "Teleport to the targeted location.", icon: "icons/mob/actions/actions_items.dmi", state: "jetboot", isAvailable: () => this.jaunt.charges > 0, use: (m) => this.attackSelf(m) });
+    user.addAction({ id: "katana_dash", name: "Dash", desc: "Teleport to the targeted location.", icon: "icons/mob/actions/actions_items", state: "jetboot", isAvailable: () => this.jaunt.charges > 0, use: (m) => this.attackSelf(m) });
     user.updateIcon();
     this.playSound("sound/items/unsheath.ogg", 25, true);
   }

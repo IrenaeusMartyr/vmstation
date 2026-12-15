@@ -1,4 +1,4 @@
-// vite config. three pages: /signin, /game and the web admin panel at /admin
+// vite config. three pages: /signin, /game and the web admin panel at /admin, which is an app of its own
 import { defineConfig } from "vite";
 import path from "node:path";
 

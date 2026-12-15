@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DATA } from "../config";
 import { readJson } from "../util/json";
+import { dmiPath } from "./iconpaths";
 
 export interface TypeDef {
   parent: string | null;
@@ -120,7 +121,10 @@ export function isSubtype(p: string, base: string): boolean {
   return false;
 }
 
-/** All var defaults for a type with inheritance applied. parent first, kids override */
+/** An icon file in the type data, "icons/obj/lighting_overlay.dmi" */
+const ICON_FILE = /^icons\/.*\.dmi$/i;
+
+/** All var defaults for a type with inheritance applied. parent first, kids override. Icon files as the client knows them */
 export function resolvedVars(p: string): Record<string, unknown> {
   const cached = resolvedCache.get(p);
   if (cached) return cached;
@@ -135,6 +139,7 @@ export function resolvedVars(p: string): Record<string, unknown> {
     const def = types.get(t);
     if (def) Object.assign(out, def.vars);
   }
+  for (const [k, v] of Object.entries(out)) if (typeof v === "string" && ICON_FILE.test(v)) out[k] = dmiPath(v);
   resolvedCache.set(p, out);
   return out;
 }

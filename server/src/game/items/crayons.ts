@@ -54,7 +54,7 @@ const PUNCTUATION = ["!", "?", ".", ",", "/", "+", "-", "=", "%", "#", "&"];
 const CATEGORIES: [string, string[]][] = [["Graffiti", GRAFFITI], ["Graffiti Large Horizontal", LARGE_H], ["Symbols", SYMBOLS], ["Drawings", DRAWINGS], ["Oriented", ORIENTED], ["Runes", RUNES], ["Random", RANDOMS]];
 const PAINT_NORMAL = 1;
 const PAINT_LARGE_HORIZONTAL = 2;
-const PAINT_LARGE_HORIZONTAL_ICON = "icons/effects/96x32.dmi";
+const PAINT_LARGE_HORIZONTAL_ICON = "icons/effects/96x32";
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
 
@@ -383,7 +383,7 @@ export class CrayonBox extends Storage {
   }
   override buildOverlays(): Overlay[] {
     const o = super.buildOverlays();
-    for (const crayon of this.contents) if (crayon instanceof Crayon) o.push({ icon: "icons/obj/crayons.dmi", state: crayon.itemColor });
+    for (const crayon of this.contents) if (crayon instanceof Crayon) o.push({ icon: "icons/obj/crayons", state: crayon.itemColor });
     return o;
   }
   override attackBy(W: Item, user: Mob) {
@@ -520,7 +520,7 @@ export class Spraycan extends Crayon {
   }
   override buildOverlays() {
     const o = super.buildOverlays();
-    if (this.useOverlays) o.push({ icon: "icons/obj/crayons.dmi", state: this.isCapped ? "spraycan_cap_colors" : "spraycan_colors", color: this.paintColor ?? undefined });
+    if (this.useOverlays) o.push({ icon: "icons/obj/crayons", state: this.isCapped ? "spraycan_cap_colors" : "spraycan_colors", color: this.paintColor ?? undefined });
     return o;
   }
 }

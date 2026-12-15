@@ -270,7 +270,7 @@ export class Phylactery extends Item {
       const wheresWizdo = dirName(dirTo(bodyTurf.x, bodyTurf.y, itemTurf.x, itemTurf.y));
       if (wheresWizdo) {
         oldBody.visibleMessage(`<span class='warning'>Suddenly ${e(oldBody.name)}'s corpse falls to pieces! You see a strange energy rise from the remains, and speed off towards the ${wheresWizdo}!</span>`);
-        beam(bodyTurf, itemTurf, "lichbeam", "icons/effects/beam.dmi", 10 + 10 * this.resurrections, Infinity);
+        beam(bodyTurf, itemTurf, "lichbeam", "icons/effects/beam", 10 + 10 * this.resurrections, Infinity);
       }
       (oldBody as Living).dust?.();
     }

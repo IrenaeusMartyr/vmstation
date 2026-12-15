@@ -3,7 +3,7 @@
 // Announce, Start Now, the entering, AI, respawn and guest toggles, the pre-game delay, Unprison, Podspawn and Spawn
 // Cargo, the tinted welding helmets, the devil info, Create or modify area, kicking the lobby and dragging a ghost
 // into a mob, and the greeting admins get when they log in or out
-import { S2C } from "@vmstation/shared";
+import { CloseCode, S2C } from "@vmstation/shared";
 import { escapeHtml as e, type Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
 import { Item } from "../engine/item";
@@ -833,7 +833,7 @@ export function kickClientsInLobby(message: string | null, kickOnlyAfk = false):
     if (kickOnlyAfk && !C.isAfk()) continue;
     if (message) C.toChat(message);
     kicked.push(C.key);
-    C.conn?.leave(4001);
+    C.conn?.leave(CloseCode.Kicked);
   }
   return kicked;
 }

@@ -344,7 +344,7 @@ export class Seed extends Item {
   plantname = "Plants";
   product: string | null = null;
   species = "";
-  growingIcon = "icons/obj/hydroponics/growing.dmi";
+  growingIcon = "icons/obj/hydroponics/growing";
   iconGrow: string | null = null;
   iconDead: string | null = null;
   iconHarvest: string | null = null;

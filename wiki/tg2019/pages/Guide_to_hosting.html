@@ -42,7 +42,7 @@
 <p>The /vm/station 13 source code is under the GNU AGPL v3 license, as /tg/station's was, and the assets (icons and sounds) are CC BY-SA 3.0. If you run a server with changes of your own, the AGPL asks you to offer your players the changed code. The full list of licenses and attributions is in <tt>docs/LICENSES.md</tt>.
 </p>
 <h2><span class="mw-headline" id="What_you_need">What you need</span></h2>
-<ul><li> <b>Node.js 20</b> or newer. This is the only thing you can't do without.
+<ul><li> <b>Node.js 22</b> or newer. This is the only thing you can't do without.
 </li>
 <li> A computer to run it on. Linux is what the scripts are written for; they are ordinary bash scripts, so on Windows run them inside WSL.
 </li>
@@ -63,7 +63,7 @@
 </li>
 <li> Run <tt>build/dev.sh</tt>. This is the test server. It answers on your own computer only, lets you sign in under any name you like without Discord, and makes whoever signs in a gamemaster. Logs scroll by as the map loads. The server is fully started when it prints a line beginning <b>listening on</b>.
 </li>
-<li> Open <b>http://localhost:3100</b> in your browser and sign in with any name.
+<li> Open <b>http://localhost:13131</b> in your browser and sign in with any name.
 </li>
 <li> You are an admin with every right there is. Type <tt>start</tt> in the server's window to start the round now, or wait for the lobby's countdown (a minute). <tt>who</tt> lists who is connected.
 </li></ol>
@@ -77,7 +77,7 @@
 </li>
 <li> <b>An https address</b> players can reach. See <a href="#DNS_records">DNS records</a>. Plain http works on your own machine only: browsers send the sign-in cookie over https and to localhost, and nowhere else.
 </li></ol>
-<p>Then run <tt>build/run.sh</tt> and open the address. On the machine itself that is <b>http://localhost:3000</b>.
+<p>Then run <tt>build/run.sh</tt> and open the address. On the machine itself that is <b>http://localhost:13130</b>.
 </p><p>When a round ends, the server exits and <tt>run.sh</tt> boots it straight back up for the next round, on the next map if one was voted for. To stop it for good, type <tt>stop</tt>.
 </p>
 <h2><span class="mw-headline" id="The_console">The console</span></h2>
@@ -206,7 +206,7 @@
 <tr>
 <th><tt>PORT</tt>
 </th>
-<td>The port the game listens on. 3000 if you don't say.
+<td>The port the game listens on. 13130 if you don't say.
 </td></tr>
 <tr>
 <th><tt>PUBLIC_URL</tt>
@@ -416,7 +416,7 @@ sudo build/install-service.sh
 <p><b>Caddy</b> (it gets its certificate on its own), in the Caddyfile:</p>
 <pre>
 ss13.example.org {
-    reverse_proxy 127.0.0.1:3000 {
+    reverse_proxy 127.0.0.1:13130 {
         header_up X-Real-IP {remote_host}
     }
 }
@@ -424,7 +424,7 @@ ss13.example.org {
 <p><b>nginx</b> (with a certificate from certbot), inside the <code>server</code> block for the site:</p>
 <pre>
 location / {
-    proxy_pass http://127.0.0.1:3000;
+    proxy_pass http://127.0.0.1:13130;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";

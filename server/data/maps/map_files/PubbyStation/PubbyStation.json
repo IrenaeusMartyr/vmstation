@@ -31507,7 +31507,7 @@
     ],
     "ccd": [
       {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 9}},
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}
@@ -32111,7 +32111,7 @@
     ],
     "cfb": [
       {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 8}},
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}
@@ -38659,7 +38659,7 @@
     ],
     "kfS": [
       {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 4}},
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}

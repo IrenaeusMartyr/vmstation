@@ -151,7 +151,7 @@ export class MeteorShieldSatellite extends Satellite {
       if (m.destroyed || m.z !== this.z || Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) > this.killRange) continue;
       if (!this.emagged && this.spaceLos(m)) {
         const mt = m.getTurf();
-        if (mt) beam(this, mt, "sat_beam", "icons/effects/beam.dmi", 5, this.killRange);
+        if (mt) beam(this, mt, "sat_beam", "icons/effects/beam", 5, this.killRange);
         m.qdel();
       }
     }

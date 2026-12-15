@@ -217,7 +217,7 @@ import "./machinery/buttons";
 import "./machinery/gulag";
 import "./machinery/doppler_array";
 import "./machinery/magnets";
-import "./power/engine";
+import "./power/supermatter";
 import "./power/proto_emitter";
 import "./machinery/manned_turret";
 import "./power/solar";
@@ -701,8 +701,8 @@ import "../admin/sdql2/query";
 import "../admin/permissionedit";
 import { loadPollData, refreshNewPolls } from "./polls";
 import { loadAdmins } from "../admin/holder";
-import { openAdminPanel } from "../admin/admin";
-import { enterPanel, leavePanel } from "../admin/web_panel";
+import "../admin/admin";
+import { closePanel, openPanel } from "../admin/web_panel";
 import { buildBanCache, isBanned, panicBunkerRefuses } from "../admin/sql_ban_system";
 import { adminGreet } from "../admin/game_panel";
 import "../admin/admin_jump";
@@ -845,13 +845,11 @@ game.loadPlayer = async (p: Player) => {
 
 game.playerConnected = (p: Player) => {
   p.send(S2C.clientPrefs, clientPrefsOf(p.prefs));
-  // Back through the game page after the web admin panel: the panel's ghost goes, and they're in the lobby
-  if (!p.inPanel) leavePanel(p);
   if (p.mob) {
     p.mob.client = p;
     p.mob.updateHud();
     p.toChat("<span class='notice'>Reconnected. Welcome back!</span>");
-  } else if (!p.inPanel) {
+  } else {
     p.inLobby = true;
     p.send(S2C.lobby, SSticker.lobbyPacket(p));
     void refreshNewPolls(p);
@@ -860,12 +858,8 @@ game.playerConnected = (p: Player) => {
   }
   world.events.emit("playerConnected", p);
   if (p.isAdmin()) adminGreet(p);
-  if (p.inPanel) {
-    enterPanel(p);
-    openAdminPanel(p);
-  }
   // Admins get told
-  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
+  for (const a of world.clients()) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has connected.</span>`, ChatType.Admin);
   // Cluwne bans apply the second you log in, even mid round
   if (p.cluwneUntil > Date.now() && p.mob instanceof Human) cluwnify(p.mob, p);
 };
@@ -873,8 +867,15 @@ game.playerConnected = (p: Player) => {
 game.playerDisconnected = (p: Player) => {
   world.events.emit("playerDisconnected", p);
   if (p.isAdmin()) adminGreet(p, true);
-  for (const a of world.players) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has disconnected.</span>`, ChatType.Admin);
+  for (const a of world.clients()) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} has disconnected.</span>`, ChatType.Admin);
 };
+
+game.panelOpened = async (p: Player) => {
+  await loadPrefs(p);
+  p.send(S2C.clientPrefs, clientPrefsOf(p.prefs));
+  openPanel(p);
+};
+game.panelClosed = closePanel;
 
 game.statTabs = (p: Player) => statTabsFor(p);
 
@@ -897,7 +898,7 @@ world.events.on("mobDeath", (m: Mob) => {
 world.events.on("mobDeath", (m: Mob) => {
   if (!(m instanceof Human) || !m.userkey) return;
   const t = m.getTurf();
-  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.userkey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
+  for (const a of world.clients()) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.userkey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
   log(LogCategory.Game, `${m.userkey}/${m.realName} died`);
 });
 // living/death(): the dead hear of it, so they can come and point and laugh

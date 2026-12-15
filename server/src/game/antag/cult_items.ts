@@ -117,7 +117,7 @@ export class Dash {
     user.forceMove(t);
     t.playSound(this.dashSound, 25, true);
     const inn = world.spawn(this.phaseIn, t, { dir: user.dir });
-    beam(out, inn, this.beamState, "icons/effects/beam.dmi", 20);
+    beam(out, inn, this.beamState, "icons/effects/beam", 20);
     this.charges--;
     this.item.addTimer(() => {
       this.charges = Math.min(this.maxCharges, this.charges + 1);
@@ -288,7 +288,7 @@ export class CultShieldArmor extends HoodedSuit {
     return true;
   }
   override wornOverlays(): Overlay[] {
-    return this.currentCharges ? [{ icon: "icons/effects/cult_effects.dmi", state: "shield-cult", layer: 4.01 }] : [];
+    return this.currentCharges ? [{ icon: "icons/effects/cult_effects", state: "shield-cult", layer: 4.01 }] : [];
   }
 }
 export class BerserkerRobes extends HoodedSuit {
@@ -683,7 +683,7 @@ export class BloodBeam extends Item {
           }
         }
       }
-      beam(user, end, "blood_beam", "icons/effects/beam.dmi", 7, 50, "/obj/effect/ebeam/blood");
+      beam(user, end, "blood_beam", "icons/effects/beam", 7, 50, "/obj/effect/ebeam/blood");
     }
   }
 }

@@ -1,10 +1,5 @@
 # npm audit over what the server ships with (no dev packages): on every change to the lockfile, and weekly, since
 # advisories arrive without the lockfile changing.
-#
-# The level is critical for now. `npm audit` reports one high and two moderate advisories, all in nanoid 2 under
-# @colyseus/core 0.16: they concern sizes that are zero, negative or not whole numbers, and the matchmaker only asks
-# for ids of a fixed length of nine, so they cannot be reached from outside. The fix is Colyseus 0.18, a breaking
-# upgrade (docs/SECURITY-TODO.md, M6). Lower the level to high once that is done.
 name: audit
 on:
   push:
@@ -23,5 +18,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm audit --omit=dev --audit-level=critical
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high

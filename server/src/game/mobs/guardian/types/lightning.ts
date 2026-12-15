@@ -77,7 +77,7 @@ class LightningGuardian extends Guardian {
   }
 
   private chainTo(target: Atom, time: number, maxdistance: number): Beam {
-    return beam(this, target, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", time, maxdistance, "/obj/effect/ebeam/chain");
+    return beam(this, target, `lightning${rand(1, 12)}`, "icons/effects/beam", time, maxdistance, "/obj/effect/ebeam/chain");
   }
 
   private cleardeletedchains() {

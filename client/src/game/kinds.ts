@@ -3,22 +3,6 @@ import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
 import { iconImg } from "./icons";
 
-// ---- storage (backpacks, boxes) ----
-registerWindow("storage", (c) => {
-  const grid = h("div", { class: "grid" });
-  for (const it of c.data.items as { id: number; name: string; icon: string; state: string; overlays?: any[] }[]) {
-    const cell = h("div", { class: "itemcell", title: it.name }, iconImg(it.icon, it.state, { overlays: it.overlays }), h("div", null, it.name));
-    cell.addEventListener("click", (e) => c.act(e.shiftKey ? "examine" : "take", { id: it.id }));
-    cell.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-      c.act("use", { id: it.id });
-    });
-    grid.append(cell);
-  }
-  for (let i = c.data.items.length; i < c.data.slots; i++) grid.append(h("div", { class: "itemcell", style: "opacity:.3; min-height:50px" }));
-  c.body.append(h("div", { class: "dim" }, "Click to take out, shift-click to examine. Click with an item in hand to use it on something inside."), grid);
-});
-
 // ---- airlock wires (hacking!) ----
 registerWindow("airlock_wires", (c) => {
   const t = h("table");

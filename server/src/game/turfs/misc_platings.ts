@@ -26,7 +26,7 @@ class AlienPlating extends Plating {
 /** Ash and rocky ground: drawn from a 40-pixel sheet, four pixels down and left, to overlap what's around it */
 class AshPlating extends Plating {
   override type = "/turf/open/floor/plating/ashplanet";
-  smoothIcon = "icons/turf/floors/ash.dmi";
+  smoothIcon = "icons/turf/floors/ash";
   override initialize() {
     if (this.smooth) {
       this.pixelX = -4;

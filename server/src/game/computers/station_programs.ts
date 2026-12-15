@@ -14,7 +14,7 @@ import { notifyGhostCloning } from "../mobs/observer";
 import { rejectBadName } from "../mobs/naming";
 import { Cable, getApc, displayPower, Terminal, type Powernet } from "../power/power";
 import type { Apc } from "../power/apc";
-import { Supermatter, SUPERMATTER_INACTIVE } from "../power/engine";
+import { Supermatter, SUPERMATTER_INACTIVE } from "../power/supermatter";
 import { airOf } from "../atmos/air";
 import { GASES } from "../atmos/gas";
 import { dataCore, sortRecord } from "../datacore";

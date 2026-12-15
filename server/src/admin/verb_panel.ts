@@ -3,7 +3,7 @@
 // A verb run with a target gets it as its id argument, which the targeted verbs take instead of asking.
 import type { Player } from "../net/player";
 import { VERBS, addVerb, type Verb } from "../game/verb_registry";
-import { runVerb } from "../game/verbs";
+import { runVerb, verbAllowed } from "../game/verbs";
 import { registerUI } from "../game/ui";
 import { world } from "../engine/world";
 import type { Human } from "../game/mobs/human";
@@ -16,7 +16,7 @@ const TARGETED_CATEGORY = "Targeted";
 function verbsFor(p: Player) {
   const list: { name: string; label: string; category: string }[] = [];
   for (const v of VERBS.values()) {
-    if (!isAdminVerb(v) || !p.checkRights(v.rights!) || (v.available && !v.available(p))) continue;
+    if (!isAdminVerb(v) || !verbAllowed(p, v) || (v.available && !v.available(p))) continue;
     list.push({ name: v.name, label: v.label, category: v.category === "hidden" ? TARGETED_CATEGORY : v.category });
   }
   return list.sort((a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label));

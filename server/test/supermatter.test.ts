@@ -9,7 +9,7 @@ test("supermatter engine", async () => {
   const { world } = await import("../src/engine/world");
   const { radiationPulse, SSradiation } = await import("../src/game/radiation");
   const { airOf } = await import("../src/game/atmos/air");
-  const { Supermatter } = await import("../src/game/power/engine");
+  const { Supermatter } = await import("../src/game/power/supermatter");
   await bootGame();
   const lvl = world.loadSpaceLevel("engine test", "space", 40, 40, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");

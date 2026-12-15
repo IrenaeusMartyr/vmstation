@@ -105,7 +105,7 @@ export class DoorAssembly extends Structure {
   override type = "/obj/structure/door_assembly";
   override anchored = false;
   override density = true;
-  overlaysFile = "icons/obj/doors/airlocks/station/overlays.dmi";
+  overlaysFile = "icons/obj/doors/airlocks/station/overlays";
   state = AIRLOCK_ASSEMBLY_NEEDS_WIRES;
   baseName = "airlock";
   mineral: string | null = null;

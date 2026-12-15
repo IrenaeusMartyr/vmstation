@@ -18,6 +18,9 @@ const ACTION_TOGGLE_DESC = "Shift-click any button to reset its position, and Co
 /** /obj/screen/movable x_off and y_off: a dropped button lands centred on the mouse */
 const MOVABLE_OFFSET = -16;
 
+/** Where an open bag's boxes lie: over every other part of the hud */
+const STORAGE_DEPTH = 4;
+
 /** HUD_STYLE_STANDARD, HUD_STYLE_REDUCED and HUD_STYLE_NOHUD */
 enum HudStyle {
   Standard = 1,
@@ -162,12 +165,12 @@ export class Hud {
     });
   }
 
-  private drawItem(el: El, item: NonNullable<HudSlot["item"]>) {
+  private drawItem(el: El, item: NonNullable<HudSlot["item"]>, depth = 2) {
     el.itemId = item.id;
     if (item.tip !== undefined) el.tip = { title: item.name, content: item.tip, theme: "", examine: true };
-    this.draw(el, item.icon, item.state, { depth: 2 });
+    this.draw(el, item.icon, item.state, { depth });
     // Overlays keep their pixel offsets (an energy gun's charge bars, one per section)
-    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: 2 + (o.layer ?? 0) * 0.01, color: o.color, px: o.px, py: o.py, dir: o.dir });
+    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: depth + (o.layer ?? 0) * 0.01, color: o.color, px: o.px, py: o.py, dir: o.dir });
   }
 
   rebuild() {
@@ -175,7 +178,6 @@ export class Hud {
     const d = this.data;
     const W = this.viewW();
     for (const P of this.scene.pictures.list()) this.drawPictureButtons(P);
-    if (d.storage) this.drawStorage(d.storage);
     if (d.kind === "human") {
       for (const [slot, x, ox, y, oy, bg] of HUMAN_LAYOUT) {
         const hidden = !this.showInventory && ["shoes", "w_uniform", "wear_suit", "gloves", "glasses", "wear_mask", "ears", "neck", "head"].includes(slot);
@@ -531,6 +533,7 @@ export class Hud {
       this.draw(el, UI, "template");
       this.draw(el, "icons/mob/actions", d.actionToggle.hidden ? "show" : "hide", { depth: 2 });
     }
+    if (d.storage) this.drawStorage(d.storage);
     if (d.hotkeyUiHidden && (d.kind === "human" || d.kind === "monkey")) this.removeEls((el) => el.key === "resist" || el.key === "throw");
     this.applyHudStyle(d.hudStyle ?? HudStyle.Standard, W);
     // The fullscreen overlays (mob.screens) in layer order, stretched over the view as update_for_view() did, or
@@ -707,36 +710,38 @@ export class Hud {
   }
 
   /** The storage box's maptext count, white in the bottom left corner */
-  private drawCount(el: El, n: number) {
+  private drawCount(el: El, n: number, depth: number) {
     const p = this.pos(el.tx, el.ox, el.ty, el.oy);
     const t = this.scene.add.text(p.x + 1, p.y + TILE - 1, String(n), { fontFamily: "Verdana, sans-serif", fontSize: "8px", color: "#ffffff", resolution: 3 }).setOrigin(0, 1);
     this.scene.hudLayer.add(t);
-    t.setDepth(3);
+    t.setDepth(depth);
     el.objs.push(t);
   }
 
-  /** Original storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row */
+  /**
+   * Original storage boxes: block tiles from 4:16,2:16, items on them, the close button at the end of the row. The
+   * row crosses the swap hands and equip buttons, and lies over them (ABOVE_HUD_LAYER): it is drawn above the rest
+   * of the hud and, added last, it's the first thing pick() finds
+   */
   private drawStorage(st: NonNullable<HudPacket["storage"]>) {
     const GEN = "icons/mob/screen_gen";
     for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
       const i = r * st.cols + c;
       const item = st.items[i];
       const el = this.addEl({ key: `storage${i}`, tx: 4 + c, ox: 16, ty: 2 + r, oy: 16, bg: "block", action: item ? "storage:item" : "storage:empty" });
-      this.draw(el, GEN, "block", { depth: 0.9 });
-      if (item) this.drawItem(el, item);
-      if (item?.count) this.drawCount(el, item.count);
+      this.draw(el, GEN, "block", { depth: STORAGE_DEPTH });
+      if (item) this.drawItem(el, item, STORAGE_DEPTH + 1);
+      if (item?.count) this.drawCount(el, item.count, STORAGE_DEPTH + 2);
     }
     const close = this.addEl({ key: "storageclose", tx: 4 + st.cols, ox: 16, ty: 2, oy: 16, bg: "backpack_close", action: "storage:close" });
-    this.draw(close, GEN, "backpack_close");
+    this.draw(close, GEN, "backpack_close", { depth: STORAGE_DEPTH + 1 });
   }
 
   click(hit: HudHit, button: string, mods: { shift: boolean; ctrl: boolean; alt: boolean }) {
-    if (hit.action?.startsWith("storage:")) {
-      const what = hit.action.slice(8);
-      if (what === "close") return void net.hud("storage", { act: "close" });
-      if (what === "empty") return void net.hud("storage", { act: "insert" });
-      return void net.hud("storage", { act: mods.shift ? "examine" : button === "right" ? "use" : "take", id: hit.itemId });
-    }
+    // What's in the open bag is clicked as any other atom: taken out, used on, examined, pulled apart
+    if (hit.action === "storage:item" && hit.itemId) return void net.send("click", { id: hit.itemId, button, ...mods });
+    if (hit.action === "storage:close") return void net.hud("storage", { act: "close" });
+    if (hit.action === "storage:empty") return void net.hud("storage", { act: "insert" });
     if (hit.slot) {
       net.send("click", { id: 0, button, slot: hit.slot, ...mods });
       return;
@@ -799,11 +804,13 @@ function zoneAt(x: number, y: number, current: string): string {
 
 /**
  * A BYOND screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,NORTH:-3") as hud tile coordinates: each
- * axis is an anchor (WEST/EAST/CENTER/SOUTH/NORTH or a number) with an optional tile offset and a pixel offset
+ * axis is an anchor (WEST/EAST/CENTER/SOUTH/NORTH or a number) with an optional tile offset and a pixel offset. The
+ * row may come first when an anchor says which is which ("NORTH,WEST+1")
  */
 export function parseScreenLoc(loc: string, viewW: number, viewH: number): { tx: number; ox: number; ty: number; oy: number } | null {
   const parts = loc.split(",");
   if (parts.length !== 2) return null;
+  if (/^\s*(NORTH|SOUTH)/.test(parts[0]) || /^\s*(WEST|EAST)/.test(parts[1])) parts.reverse();
   const axis = (part: string, horizontal: boolean) => {
     const m = /^([A-Z]+|\d+)([+-]\d+)?(?::(-?\d+))?$/.exec(part.replace(/\s+/g, ""));
     if (!m) return null;

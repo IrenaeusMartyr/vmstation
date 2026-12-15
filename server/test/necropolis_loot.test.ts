@@ -112,7 +112,12 @@ test("necropolis loot", async () => {
   packer.putInActiveHand(thing);
   assert.ok(blueBag.storageInsert(thing, packer));
   assert.equal(thing.loc, redBag, "the item lands in the red bag");
-  assert.equal(blueBag.uiData().items.length, 1, "and shows in the blue one");
+  packer.putInActiveHand(blueBag);
+  blueBag.openStorage(packer, true);
+  assert.deepEqual(packer.storageView().items.map((i: any) => i.id), [thing.id], "and shows in the blue one");
+  assert.ok(packer.canReach(thing), "from which it can be taken");
+  blueBag.closeStorage(packer);
+  blueBag.forceMove(here);
   assert.equal(redBag.storageSlots, 21);
   const orphan = world.spawn<any>("/obj/item/shared_storage/blue", here);
   await tick();

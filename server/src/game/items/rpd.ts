@@ -188,12 +188,12 @@ const RECIPES_BY_CATEGORY: Record<number, Record<string, PipeInfo[]>> = {
 const first = (r: Record<string, PipeInfo[]>) => Object.values(r)[0][0];
 /** The pipes spritesheet: the file each kind's preview comes from. Belts are only named */
 const PREVIEW_ICONS: Partial<Record<PipeInfo["kind"], string>> = {
-  pipe: "icons/obj/atmospherics/pipes/pipe_item.dmi",
-  meter: "icons/obj/atmospherics/pipes/pipe_item.dmi",
-  disposal: "icons/obj/atmospherics/pipes/disposal.dmi",
-  transit: "icons/obj/atmospherics/pipes/transit_tube.dmi",
-  plumbing: "icons/obj/plumbing/fluid_ducts.dmi",
-  plumbing_multilayer: "icons/obj/plumbing/fluid_ducts.dmi",
+  pipe: "icons/obj/atmospherics/pipes/pipe_item",
+  meter: "icons/obj/atmospherics/pipes/pipe_item",
+  disposal: "icons/obj/atmospherics/pipes/disposal",
+  transit: "icons/obj/atmospherics/pipes/transit_tube",
+  plumbing: "icons/obj/plumbing/fluid_ducts",
+  plumbing_multilayer: "icons/obj/plumbing/fluid_ducts",
 };
 const MAKE_PIPE_WHITELIST = ["/obj/structure/lattice", "/obj/structure/girder", "/obj/item/pipe", "/obj/structure/window", "/obj/structure/grille"];
 

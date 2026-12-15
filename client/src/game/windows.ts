@@ -50,13 +50,18 @@ interface Win {
   state: Record<string, any>;
 }
 
-/** The windows the web admin panel keeps docked beside the map instead of floating */
-const PANEL_DOCKED = new Set(["admin:panel"]);
+/** Where the web admin panel's page keeps the windows that are its sections: they fill the page instead of floating */
+interface Dock {
+  el: HTMLElement;
+  /** Whether this window is one of the sections */
+  holds(id: string): boolean;
+  /** A section was opened, by the page or by the server */
+  opened(id: string): void;
+}
 
 class WindowManager {
   root!: HTMLElement;
-  /** The web admin panel's dock: the admin panel lives here, not in a floating window */
-  private dock: HTMLElement | null = null;
+  private dock: Dock | null = null;
   wins = new Map<string, Win>();
   private z = 10;
   private cascade = 0;
@@ -70,9 +75,19 @@ class WindowManager {
     });
   }
 
-  /** The web admin panel: dock its windows in this pane */
-  setDock(dock: HTMLElement) {
+  setDock(dock: Dock) {
     this.dock = dock;
+  }
+  /** Draws one docked window in place of the others; null for none */
+  showDocked(id: string | null) {
+    for (const w of this.wins.values()) if (this.dock?.holds(w.pkt.id)) w.el.hidden = w.pkt.id !== id;
+  }
+  /** Changes a window's own state (the tab it shows) and draws it again */
+  setState(id: string, state: Record<string, unknown>) {
+    const w = this.wins.get(id);
+    if (!w) return;
+    Object.assign(w.state, state);
+    this.render(w);
   }
 
   open(pkt: UIWindowPacket) {
@@ -89,15 +104,17 @@ class WindowManager {
       existing.el.querySelector(".t")!.textContent = pkt.title;
       this.render(existing);
       this.focus(existing);
+      if (this.dock?.holds(pkt.id)) this.dock.opened(pkt.id);
       return;
     }
     const body = h("div", { class: "win-body" });
-    if (this.dock && PANEL_DOCKED.has(pkt.id)) {
+    if (this.dock?.holds(pkt.id)) {
       const el = h("div", { class: `win docked ${themeFor(pkt.kind)}` }, h("div", { class: "win-title" }, h("span", { class: "t" }, pkt.title)), body);
       const win: Win = { pkt, el, body, state: {} };
-      this.dock.replaceChildren(el);
+      this.dock.el.append(el);
       this.wins.set(pkt.id, win);
       this.render(win);
+      this.dock.opened(pkt.id);
       return;
     }
     const title = h("div", { class: "win-title" }, h("span", { class: "t" }, pkt.title), h("button", { onclick: () => this.close(pkt.id, true), title: "close" }, "X"));
@@ -128,6 +145,13 @@ class WindowManager {
       return;
     }
     w.pkt.data = data;
+    // The page refreshes itself: not under an open dropdown, which would close
+    const active = document.activeElement;
+    if (this.dock?.holds(id) && active instanceof HTMLSelectElement && w.body.contains(active)) {
+      active.addEventListener("blur", () => this.render(w), { once: true });
+      active.addEventListener("change", () => active.blur(), { once: true });
+      return;
+    }
     this.render(w);
   }
 
@@ -143,12 +167,16 @@ class WindowManager {
 
   closeTop() {
     let top: Win | null = null;
-    for (const w of this.wins.values()) if (!top || Number(w.el.style.zIndex) > Number(top.el.style.zIndex)) top = w;
+    for (const w of this.wins.values()) {
+      if (this.dock?.holds(w.pkt.id)) continue;
+      if (!top || Number(w.el.style.zIndex) > Number(top.el.style.zIndex)) top = w;
+    }
     if (top) this.close(top.pkt.id, true);
     return !!top;
   }
 
   private focus(w: Win) {
+    if (this.dock?.holds(w.pkt.id)) return;
     w.el.style.zIndex = String(++this.z);
   }
 

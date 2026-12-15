@@ -340,7 +340,7 @@ export class Living extends Mob {
 
   /** do_alert_animation(): the "!" popping up over an atom, seen by those around */
   doAlertAnimation(A: Atom) {
-    world.fx({ kind: "flick", id: A.id, icon: "icons/obj/closet.dmi", state: "cardboard_special", duration: 800, overlay: true }, A);
+    world.fx({ kind: "flick", id: A.id, icon: "icons/obj/closet", state: "cardboard_special", duration: 800, overlay: true }, A);
   }
 
   hasTrait(t: Trait) {

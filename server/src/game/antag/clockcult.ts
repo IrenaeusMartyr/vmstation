@@ -654,8 +654,8 @@ export function reebeHome(): Turf | null {
 }
 
 // ---- the Ratvarian temporary visuals (effects/temporary_visuals/clockcult.dm, which the typetree extraction missed) ----
-const RV = "icons/effects/clockwork_effects.dmi";
-const CO = "icons/obj/clockwork_objects.dmi";
+const RV = "icons/effects/clockwork_effects";
+const CO = "icons/obj/clockwork_objects";
 const RATVAR_VISUALS: [string, string, Record<string, unknown>][] = [
   ["/obj/effect/temp_visual/ratvar", "/obj/effect/temp_visual", { icon: RV, duration: 8, randomdir: 0, layer: 2.01 }],
   ["/obj/effect/temp_visual/ratvar/door", "/obj/effect/temp_visual/ratvar", { iconState: "ratvardoorglow", layer: 3.1 }],
@@ -679,8 +679,8 @@ const RATVAR_VISUALS: [string, string, Record<string, unknown>][] = [
   ["/obj/effect/temp_visual/ratvar/belligerent_cast", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 20 }],
   ["/obj/effect/temp_visual/ratvar/mending_mantra", "/obj/effect/temp_visual/ratvar", { iconState: "mending_mantra", layer: 4.1, duration: 20, lightRange: 1.5, lightColor: "#1E8CE1" }],
   ["/obj/effect/temp_visual/ratvar/ocular_warden", "/obj/effect/temp_visual/ratvar", { iconState: "warden_gaze", layer: 4.1, duration: 3 }],
-  ["/obj/effect/temp_visual/ratvar/prolonging_prism", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64.dmi", iconState: "prismhex1", duration: 30 }],
-  ["/obj/effect/temp_visual/ratvar/spearbreak", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64.dmi", iconState: "ratvarspearbreak", layer: 3.9, pixelX: -16, pixelY: -16 }],
+  ["/obj/effect/temp_visual/ratvar/prolonging_prism", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64", iconState: "prismhex1", duration: 30 }],
+  ["/obj/effect/temp_visual/ratvar/spearbreak", "/obj/effect/temp_visual/ratvar", { icon: "icons/effects/64x64", iconState: "ratvarspearbreak", layer: 3.9, pixelX: -16, pixelY: -16 }],
   ["/obj/effect/temp_visual/ratvar/geis_binding", "/obj/effect/temp_visual/ratvar", { iconState: "geisbinding" }],
   ["/obj/effect/temp_visual/ratvar/geis_binding/top", "/obj/effect/temp_visual/ratvar/geis_binding", { iconState: "geisbinding_top" }],
   ["/obj/effect/temp_visual/ratvar/component", "/obj/effect/temp_visual/ratvar", { icon: CO, iconState: "belligerent_eye", layer: 4.1, duration: 10 }],

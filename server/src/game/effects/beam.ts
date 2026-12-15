@@ -29,7 +29,7 @@ export class Beam extends Datum {
   constructor(
     public origin: Atom,
     public target: Atom,
-    public icon = "icons/effects/beam.dmi",
+    public icon = "icons/effects/beam",
     public iconState = "b_beam",
     time = 50,
     public maxDistance = 10,
@@ -122,7 +122,7 @@ export class Beam extends Datum {
 }
 
 /** Atom/Beam(): draw a beam from `origin` to `target` */
-export function beam(origin: Atom, target: Atom, iconState = "b_beam", icon = "icons/effects/beam.dmi", time = 50, maxDistance = 10, segmentType = "/obj/effect/ebeam", sleepTime = 3): Beam {
+export function beam(origin: Atom, target: Atom, iconState = "b_beam", icon = "icons/effects/beam", time = 50, maxDistance = 10, segmentType = "/obj/effect/ebeam", sleepTime = 3): Beam {
   const b = new Beam(origin, target, icon, iconState, time, maxDistance, segmentType, sleepTime);
   b.start();
   return b;

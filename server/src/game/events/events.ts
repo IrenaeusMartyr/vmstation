@@ -576,7 +576,7 @@ class EventSubsystem extends Subsystem {
     if (alertsObservers(e)) {
       const link = `<a href='#' data-action='ui' data-ui='eventcontrol' data-act='cancel' data-id='${escapeHtml(e.id)}'>CANCEL</a>`;
       log(LogCategory.Admin, `Random Event triggering in 10 seconds: ${e.name}`);
-      for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>Random Event triggering in 10 seconds: ${escapeHtml(e.name)} (${link})</span></span>`, ChatType.Admin);
+      for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>Random Event triggering in 10 seconds: ${escapeHtml(e.name)} (${link})</span></span>`, ChatType.Admin);
       await new Promise((resolve) => setTimeout(resolve, CANCEL_WINDOW_MS));
       if (!this.canSpawnEvent(e, getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "")) {
         messageAdmins(`Second pre-condition check for ${e.name} failed, skipping...`);

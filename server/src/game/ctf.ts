@@ -16,7 +16,7 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { Machinery } from "./machinery/machinery";
-import { Emitter } from "./power/engine";
+import { Emitter } from "./power/supermatter";
 import { Effect } from "./effects/effects";
 import { Projectile } from "./combat/weapons";
 import { AutomaticGun } from "./combat/guns_ballistic";

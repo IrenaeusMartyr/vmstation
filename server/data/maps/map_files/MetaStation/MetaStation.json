@@ -51014,7 +51014,7 @@
       {"type": "/area/engine/engineering"}
     ],
     "deK": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored"},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}
@@ -51188,13 +51188,13 @@
       {"type": "/area/engine/engineering"}
     ],
     "dfB": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}
     ],
     "dfC": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 1}},
       {"type": "/obj/machinery/light", "vars": {"dir": 4}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},

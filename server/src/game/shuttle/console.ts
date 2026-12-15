@@ -245,7 +245,7 @@ export class FerryRequestConsole extends FerryConsole {
     user.toChat("<span class='notice'>Your request has been received by CentCom.</span>");
     const follow = `(<a href='#' data-action='ui' data-ui='admin' data-act='follow' data-id='${user.id}'>FLW</a>)`;
     const move = "(<a href='#' data-action='ui' data-ui='secrets' data-act='run' data-secret='moveferry'>Move Ferry</a>)";
-    for (const p of world.players) if (p.isAdmin()) p.toChat(`<b>FERRY: <font color='#3d5bc3'>${e(keyName(user))} ${follow} ${move}</b> is requesting to move the transport ferry to CentCom.</font>`);
+    for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<b>FERRY: <font color='#3d5bc3'>${e(keyName(user))} ${follow} ${move}</b> is requesting to move the transport ferry to CentCom.</font>`);
     return true;
   }
 }

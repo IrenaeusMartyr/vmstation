@@ -367,7 +367,7 @@ class UnstableTeleportAction extends InnateAction {
   override name = "Unstable Teleport";
   override checkFlags = ActionCheck.Conscious;
   override buttonIconState = "jaunt";
-  override iconIcon = "icons/mob/actions/actions_spells.dmi";
+  override iconIcon = "icons/mob/actions/actions_spells";
   cooldown = 150;
   lastTeleport = 0;
   override isAvailable(): boolean {
@@ -818,7 +818,7 @@ class BonechillAction extends InnateAction {
   override name = "Bone Chill";
   override desc = "Rattle your bones and strike fear into your enemies!";
   override checkFlags = ActionCheck.Conscious;
-  override iconIcon = "icons/mob/actions/actions_spells.dmi";
+  override iconIcon = "icons/mob/actions/actions_spells";
   override buttonIconState = "bonechill";
   cooldown = 600;
   lastUse = 0;

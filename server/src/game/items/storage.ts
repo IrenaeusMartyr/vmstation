@@ -210,6 +210,11 @@ export class Storage extends Item implements UIHost {
   storageMaster: Storage | null = null;
   /** Slave storages sharing our contents, whose viewers see what we hold */
   readonly storageSlaves = new Set<Storage>();
+  /** canreach_react(): what's inside is reached through the bag itself, or through any bag that shares its contents */
+  override canReachReact(next: Atom[]) {
+    const master = this.realLocation();
+    next.push(master, ...master.storageSlaves);
+  }
   /** real_location(): where the items actually are */
   realLocation(): Storage {
     return this.storageMaster ?? this;
@@ -575,27 +580,12 @@ export class Storage extends Item implements UIHost {
   uiTitle() {
     return this.name;
   }
-  uiData() {
-    return {
-      slots: this.storageSlots,
-      items: this.realLocation().contents.map((c) => ({ id: c.id, name: c.name, icon: c.icon, state: c.iconState, overlays: c.overlays.length ? c.overlays : undefined })),
-    };
+  /** The contents are laid out on the hud; only kinds with a window of their own (a keypad, a pod launcher) have data */
+  uiData(): Record<string, unknown> {
+    return {};
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (this.locked) return false;
-    const item = this.realLocation().contents.find((c) => c.id === Number(params.id)) as Item | undefined;
-    if (!item) return false;
-    if (action === "take") {
-      const held = user.getActiveHeld();
-      if (held) {
-        // Using your held thing on an item in the bag (like a pen on paper)
-        user.clickOn(item, { button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 });
-        return true;
-      }
-      user.putInActiveHand(item);
-    } else if (action === "examine") user.examinate(item);
-    else if (action === "use") item.attackSelf(user);
-    return true;
+  uiAct(_user: Mob, _action: string, _params: Record<string, unknown>): boolean {
+    return false;
   }
 
   /**
@@ -728,7 +718,7 @@ export async function bluespaceDumpContentAt(S: Storage, dest: Atom, M: Mob): Pr
   if (!dumpingLocation || !bagT || !destT) return false; // runtimes on the missing turf
   if (bagT.z === destT.z && distance(M, dumpingLocation) < BLUESPACE_DUMPING_RANGE) {
     if (await dumpingLocation.storageContentsDumpAct(S, M)) {
-      beam(M, dumpingLocation, "rped_upgrade", "icons/effects/beam.dmi", 5);
+      beam(M, dumpingLocation, "rped_upgrade", "icons/effects/beam", 5);
       return true;
     }
   }

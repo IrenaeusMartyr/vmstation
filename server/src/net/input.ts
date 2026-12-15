@@ -54,9 +54,18 @@ function rateLimited(p: Player, type: string, now = Date.now()) {
   return n > budget;
 }
 
+/** What the web admin panel's page sends. It has no body, so nothing else a player can do is taken from it */
+const PANEL_INPUTS = new Set<string>([C2S.say, C2S.verb, C2S.ui, C2S.ui_close, C2S.chatTopic, C2S.ping, C2S.inputText]);
+/** And what its map sends, while it is open */
+const PANEL_MAP_INPUTS = new Set<string>([C2S.move, C2S.click, C2S.mouseDown, C2S.mouseUp, C2S.mouseDrag, C2S.hud]);
+
 export function handleInput(p: Player, type: string, payload: any) {
   if (rateLimited(p, type)) {
     refused(p, "messages over the rate limit");
+    return;
+  }
+  if (p.inPanel && !PANEL_INPUTS.has(type) && !(p.watching && PANEL_MAP_INPUTS.has(type))) {
+    refused(p, "game input from the admin panel");
     return;
   }
   p.lastInput = Date.now();
@@ -83,7 +92,7 @@ export function handleInput(p: Player, type: string, payload: any) {
     case C2S.click: {
       if (!mob) return;
       const c = payload as ClickInput;
-      if (c?.slot) {
+      if (c?.slot && !p.inPanel) {
         hudAction(p, { action: "slot", slot: String(c.slot), button: c.button, shift: !!c.shift, ctrl: !!c.ctrl, alt: !!c.alt });
         return;
       }

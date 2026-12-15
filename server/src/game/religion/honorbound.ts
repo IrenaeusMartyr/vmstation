@@ -217,7 +217,7 @@ class DeclareEvil extends PointedSpell {
   override clothesReq = false;
   override range = 7;
   override cooldownMin = 0;
-  override rangedMousepointer = "icons/vm/sects/effects/mouse_pointers/honorbound.dmi";
+  override rangedMousepointer = "icons/vm/sects/effects/mouse_pointers/honorbound";
   override actionIcon = "icons/vm/sects/mob/actions/actions_spells";
   override actionIconState = "declaration";
   override activeMsg = "You prepare to declare a sinner...";

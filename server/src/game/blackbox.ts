@@ -123,7 +123,7 @@ class BlackboxSubsystem extends Subsystem {
   /** CheckPlayerCount() */
   private async checkPlayerCount(roundId: number) {
     if (!db.enabled) return;
-    const admincount = [...world.players].filter((p) => p.isAdmin()).length;
+    const admincount = new Set(world.clients().filter((p) => p.isAdmin()).map((p) => p.userkey)).size;
     await db.exec(`INSERT INTO ${db.t("legacy_population")} (playercount, admincount, time, server_port, round_id) VALUES (?, ?, ?, ?, ?)`, [
       world.players.size, admincount, sqlTime(new Date()), String(settings.server.port), roundId,
     ]);

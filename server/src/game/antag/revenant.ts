@@ -479,7 +479,7 @@ export class Revenant extends SimpleAnimal {
       this.draining = false;
       return;
     }
-    const B = beam(this, target, "drain_life", "icons/effects/beam.dmi", 1e9);
+    const B = beam(this, target, "drain_life", "icons/effects/beam", 1e9);
     // As one cannot prove the existence of ghosts, ghosts cannot prove the existence of the target they were draining
     if (await this.doAfter(46, target, { needHands: false })) {
       this.changeEssenceAmount(this.essenceDrained, false, target);
@@ -722,7 +722,7 @@ export class Overload extends RevenantSpell {
     L.flick(`${L.baseState}2`);
     for (const M of world.mobsInView(L, this.shockRange)) {
       if (!(M instanceof Human) || M === user) continue;
-      beam(L, M, "purple_lightning", "icons/effects/beam.dmi", 5);
+      beam(L, M, "purple_lightning", "icons/effects/beam", 5);
       if (!antiMagicCheck(M, false, true)) M.electrocuteAct(this.shockDamage, L, 1, true);
       doSparks(4, false, M);
       M.playSound("sound/machines/defib_zap.ogg", 50, true, -1);

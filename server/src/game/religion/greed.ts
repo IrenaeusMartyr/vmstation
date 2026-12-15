@@ -93,7 +93,7 @@ class GreedSect extends ReligionSect {
 }
 
 /** The sect altars this version's hand_of_god_structures.dmi doesn't have */
-export const SECT_ALTARS = "icons/vm/sects/obj/hand_of_god_structures.dmi";
+export const SECT_ALTARS = "icons/vm/sects/obj/hand_of_god_structures";
 
 /** /datum/religion_rites/greed: all greed rites cost money instead */
 abstract class GreedRite extends ReligionRite {

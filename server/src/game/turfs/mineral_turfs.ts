@@ -23,7 +23,7 @@ const e = escapeHtml;
 export const heatOf = (i: Item) => Math.max(i.heat ?? 0, (i as Item & { isHot?(): number }).isHot?.() ?? 0, (i as Item & { welding?: boolean }).welding ? 3800 : 0, (i as Item & { lit?: boolean }).lit ? 1000 : 0);
 function adminNote(msg: string) {
   log(LogCategory.Game, msg);
-  for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${e(msg)}</span>`);
+  for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<span class='adminnotice'>${e(msg)}</span>`);
 }
 /** atmos_spawn_air("plasma=N;TEMP=T") */
 export function spawnPlasma(t: Atom, moles: number, temp: number) {

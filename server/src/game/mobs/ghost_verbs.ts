@@ -4,9 +4,10 @@
 import { dataCore } from "../datacore";
 import type { Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
+import { Movable } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { resolvedVars } from "../../engine/typetree";
-import { R_SPAWN } from "../../admin/rights";
+import { R_ADMIN, R_SPAWN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { addVerb, runVerb } from "../verbs";
 import { registerUI, openUI, type UIHost } from "../ui";
@@ -14,6 +15,7 @@ import { Living } from "./living";
 import { Human } from "./human";
 import { VirtualHuman } from "../vr";
 import { Observer, ghostize, isAdminGhost, GHOST_MAX_VIEW_RANGE, POLL_IGNORE, POLL_IGNORE_DESC } from "./observer";
+import { PanelCamera } from "./panel_camera";
 import { MobSpawn, mobSpawners } from "../mob_spawn";
 import { healthScan, HealthScanMode } from "../medical/medical";
 import { gasScan } from "../atmos/machines";
@@ -269,6 +271,13 @@ export function ghostButton(p: Player, which: string) {
 
 // ---- chat links: (F)ollow, coordinates, re-enter ----
 registerUI("ghost", (p, action, params) => {
+  // The same links, read in the web admin panel: its map goes there
+  if (p.mob instanceof PanelCamera && p.checkRights(R_ADMIN)) {
+    const t = action === "follow" ? world.get(Number(params.id)) : action === "jump" ? world.turfAt(Number(params.x), Number(params.y), Number(params.z)) : null;
+    if (t instanceof Movable) p.mob.follow(t);
+    else if (t) p.mob.forceMove(t);
+    return;
+  }
   const g = ghostOf(p);
   if (!g) return;
   if (action === "follow") {

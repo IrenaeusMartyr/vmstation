@@ -427,8 +427,10 @@ export class Player {
   lastMessageCount = 0;
   /** They're in the lobby (not in a mob on the map) */
   inLobby = true;
-  /** Connected through the web admin panel (/admin) rather than the game page */
+  /** This is an admin's web admin panel (/admin), not a player: it is in world.panels, and its mob is only a camera */
   inPanel = false;
+  /** The panel's map is open. Nothing of the map is sent while it isn't */
+  watching = false;
   ready = false;
   /** ineligible_for_roles: check_preferences() has told them their job preferences can't get them a role */
   ineligibleForRoles = false;
@@ -646,14 +648,15 @@ export class Player {
       this.send(S2C.chat, this.chatQueue);
       this.chatQueue = [];
     }
-    const frame = this.buildFrame();
+    const onMap = !this.inPanel || this.watching;
+    const frame = onMap ? this.buildFrame() : null;
     if (frame) this.send(S2C.frame, frame);
     if (this.heldFx.length) {
       for (const fx of this.heldFx) if (fx.x !== undefined || this.known.has((fx.target ?? fx.id)!)) this.send(S2C.fx, fx);
       this.heldFx = [];
     }
     for (const fx of this.pendingAnimations) this.sendFx(fx);
-    if (this.hudDirty && this.mob) {
+    if (this.hudDirty && this.mob && onMap) {
       this.hudDirty = false;
       const hud = this.mob.hudData();
       if (this.screen.size) hud.screenObjs = [...(hud.screenObjs ?? []), ...[...this.screen.values()].map(({ click: _click, ...o }) => o)];
@@ -1002,6 +1005,11 @@ export class Player {
 
   /** Stick this player into a mob */
   setMob(mob: Mob | null) {
+    // The admin panel is not in the game: its admin takes over mobs from the game page
+    if (this.inPanel) {
+      this.toChat("<span class='warning'>The admin panel is not in the game. Join the game to do that.</span>");
+      return;
+    }
     this.pictures.clear();
     // coming out of the lobby (no mob yet): the ticker may already have cleared inLobby
     const fromLobby = this.inLobby || !this.mob;

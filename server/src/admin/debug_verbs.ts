@@ -29,7 +29,7 @@ import { alienize, animalize, becomeOvermind, changeMobType, slimeize } from "..
 import { paiCandidates } from "../game/mobs/pai";
 import { setUserkey } from "../game/mind";
 import { TankControl } from "../game/atmos/atmos_control";
-import { Emitter, RadCollector } from "../game/power/engine";
+import { Emitter, RadCollector } from "../game/power/supermatter";
 import { FieldGenerator, Singularity, SingularityGen } from "../game/power/singularity";
 import { Smes } from "../game/power/smes";
 import { SSevents } from "../game/events/events";

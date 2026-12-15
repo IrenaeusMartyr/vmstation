@@ -1513,7 +1513,7 @@ class SpatialGatewayScripture extends ClockworkScripture {
 /** Linked Vanguard: the cyborg and a nearby servant both get Vanguard */
 class VanguardAbility extends SlabAbility {
   override type = "/obj/effect/proc_holder/slab/vanguard";
-  override rangedMousepointer = "icons/effects/vanguard_target.dmi";
+  override rangedMousepointer = "icons/effects/vanguard_target";
   override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
     if (super.interceptClickOn(caller, params, target)) return true;
     const user = this.rangedAbilityUser as Living;
@@ -1543,7 +1543,7 @@ class VanguardAbility extends SlabAbility {
 /** Judicial Marker: a judicial marker at the target */
 class JudicialAbility extends SlabAbility {
   override type = "/obj/effect/proc_holder/slab/judicial";
-  override rangedMousepointer = "icons/effects/visor_reticule.dmi";
+  override rangedMousepointer = "icons/effects/visor_reticule";
   override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
     if (super.interceptClickOn(caller, params, target)) return true;
     const user = this.rangedAbilityUser as Living;

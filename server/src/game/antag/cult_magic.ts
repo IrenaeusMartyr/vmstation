@@ -314,7 +314,7 @@ const cursed = new Set<Human>();
 /** /obj/effect/proc_holder/horror */
 class HorrorHolder extends ProcHolder {
   override type = "/obj/effect/proc_holder/horror";
-  override rangedMousepointer = "icons/effects/cult_target.dmi";
+  override rangedMousepointer = "icons/effects/cult_target";
   override hasAction = false;
 
   constructor(private attachedAction: HorrorSpell | null) {
@@ -806,7 +806,7 @@ export class BloodRitesAura extends BloodHand {
           H.updateHealth();
           H.getTurf()?.playSound("sound/magic/staff_healing.ogg", 25);
           world.spawn("/obj/effect/temp_visual/cult/sparks", H.getTurf());
-          beam(user, H, "sendbeam", "icons/effects/beam.dmi", 15);
+          beam(user, H, "sendbeam", "icons/effects/beam", 15);
         }
       } else {
         const They = pTheir(H, true);
@@ -821,7 +821,7 @@ export class BloodRitesAura extends BloodHand {
         if (H.bloodVolume > BLOOD_VOLUME_SAFE) {
           H.bloodVolume -= 100;
           this.uses += 50;
-          beam(user, H, "drainbeam", "icons/effects/beam.dmi", 10);
+          beam(user, H, "drainbeam", "icons/effects/beam", 10);
           H.getTurf()?.playSound("sound/magic/enter_blood.ogg", 50);
           H.visibleMessage(`<span class='danger'>${e(user.name)} has drained some of ${e(H.name)}'s blood!</span>`);
           user.toChat(`<span class='cultitalic'>Your blood rite gains 50 charges from draining ${e(H.name)}'s blood.</span>`);
@@ -846,7 +846,7 @@ export class BloodRitesAura extends BloodHand {
           this.uses = 0;
         }
         M.getTurf()?.playSound("sound/magic/staff_healing.ogg", 25);
-        beam(user, M, "sendbeam", "icons/effects/beam.dmi", 10);
+        beam(user, M, "sendbeam", "icons/effects/beam", 10);
       }
     }
     if (target.isType("/obj/effect/decal/cleanable/blood")) this.bloodDraw(target, user);
@@ -877,7 +877,7 @@ export class BloodRitesAura extends BloodHand {
       shoecheck.bloodyShoes["/datum/reagent/blood"] = 0;
     }
     if (!temp) return;
-    beam(user, T, "drainbeam", "icons/effects/beam.dmi", 15);
+    beam(user, T, "drainbeam", "icons/effects/beam", 15);
     world.spawn("/obj/effect/temp_visual/cult/sparks", user.getTurf());
     T.playSound("sound/magic/enter_blood.ogg", 50);
     user.toChat(`<span class='cultitalic'>Your blood rite has gained ${Math.round(temp)} charge${Math.round(temp) === 1 ? "" : "s"} from blood sources around you!</span>`);

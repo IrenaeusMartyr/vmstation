@@ -251,7 +251,7 @@ class Wrap extends ProcHolder {
   override name = "Wrap";
   override panel = "Spider";
   override desc = "Wrap something or someone in a cocoon. If it's a living being, you'll also consume them, allowing you to lay eggs.";
-  override rangedMousepointer = "icons/effects/wrap_target.dmi";
+  override rangedMousepointer = "icons/effects/wrap_target";
   override actionIcon = "icons/mob/actions/actions_animal";
   override actionIconState = "wrap_0";
   override actionBackgroundIconState = "bg_alien";

@@ -263,7 +263,7 @@ export class NarsieLarge extends Narsie {
   }
   spawnAnimation() {
     const icon = this.icon;
-    this.icon = "icons/obj/narsie_spawn_anim.dmi";
+    this.icon = "icons/obj/narsie_spawn_anim";
     this.iconState = "narsie_spawn_anim";
     this.dir = 2;
     this.moveSelf = 0;

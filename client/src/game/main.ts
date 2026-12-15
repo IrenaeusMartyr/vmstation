@@ -7,7 +7,7 @@ import "../styles/goonchat-dark.css";
 import Phaser from "phaser";
 import { S2C, C2S, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
-import { IN_PANEL, net } from "./net";
+import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
 import { chat } from "./chat";
 import { stat } from "./stat";
@@ -31,6 +31,7 @@ import "./kinds_atmos";
 import "./kinds_tgui";
 import "./kinds_schedule";
 import { openLink } from "./dialogs";
+import { setContextPos, showContext, type ContextPacket } from "./context_menu";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;
@@ -48,11 +49,8 @@ const chatPane = h("div", { class: "chat-pane" });
 const linkBar = h("div", { class: "link-bar" });
 const side = h("div", { class: "side" }, linkBar, statPane, h("div", { class: "splitter-h" }), chatPane);
 const windowsLayer = h("div", { class: "windows" });
-// The web admin panel (/admin): the admin panel docked at the left, beside the map
-const panelDock = IN_PANEL ? h("div", { class: "panel-dock" }) : null;
-app.append(h("div", { class: "layout" }, ...(panelDock ? [panelDock] : []), mapPane, h("div", { class: "splitter-v" }), side), windowsLayer);
+app.append(h("div", { class: "layout" }, mapPane, h("div", { class: "splitter-v" }), side), windowsLayer);
 windows.mount(windowsLayer);
-if (panelDock) windows.setDock(panelDock);
 stat.mount(statPane);
 chat.mount(chatPane);
 lobby.mount(mapPane);
@@ -156,16 +154,9 @@ const game = new Phaser.Game({
   input: { mouse: { preventDefaultWheel: false } },
   disableContextMenu: true,
 });
-// The panel's dock resizes from its edge, which the window's resize event doesn't see
-if (panelDock) {
-  new ResizeObserver(() => {
-    game.scale.getParentBounds();
-    game.scale.refresh();
-  }).observe(mapPane);
-}
 mapHooks.ready = (s) => {
   scene = s;
-  scene.events.on("contextmenu", (pos: { x: number; y: number }) => (contextPos = pos));
+  scene.events.on("contextmenu", setContextPos);
   scene.events.on("hovername", (name: string) => {
     hoverHint.textContent = name;
     hoverHint.hidden = !name;
@@ -292,67 +283,13 @@ net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }
 net.on("open:link", (d: { url: string }) => openLink(d.url));
 net.on("open:say", (d: { mode: any }) => chat.focus(d.mode));
 net.on("open:changelog", () => void showChangelog());
-type ContextItem = { label: string; verb: string; args?: Record<string, unknown> };
-net.on("context", (d: { id: number; name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) => showContext(d));
+net.on("context", (d: ContextPacket) => showContext(d, viewBounds()));
 
-// ---- right click menu ----
 /** The game's view on the page, which menus stay inside */
 function viewBounds(): DOMRect {
   const r = mapPane.getBoundingClientRect();
   return r.width && r.height ? r : new DOMRect(0, 0, window.innerWidth, window.innerHeight);
 }
-/** Moves a fixed menu back inside the game's view */
-function keepInView(el: HTMLElement) {
-  const bounds = viewBounds();
-  const r = el.getBoundingClientRect();
-  let left = r.left;
-  let top = r.top;
-  if (r.right > bounds.right) left = bounds.right - r.width;
-  if (r.bottom > bounds.bottom) top = bounds.bottom - r.height;
-  el.style.left = `${Math.max(bounds.left, left)}px`;
-  el.style.top = `${Math.max(bounds.top, top)}px`;
-}
-let contextPos = { x: 0, y: 0 };
-let contextEl: HTMLElement | null = null;
-function showContext(d: { name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) {
-  contextEl?.remove();
-  const el = h("div", { class: "context-menu", style: { left: `${contextPos.x}px`, top: `${contextPos.y}px` } });
-  const verbLink = (it: ContextItem) => h("a", { onclick: () => { net.verb(it.verb, it.args ?? {}); el.remove(); } }, it.label);
-  if (!d.atoms || d.atoms.length < 2) {
-    el.append(h("div", { class: "head" }, d.name), ...d.items.map(verbLink));
-  } else {
-    // Several things on the tile: one entry each, its verbs in a submenu (BYOND's right click)
-    for (const a of d.atoms) {
-      const sub = h("div", { class: "context-menu sub" }, ...a.items.map(verbLink));
-      el.append(h("div", { class: "entry" }, h("span", null, a.name), h("span", { class: "arrow" }, "\u25B8"), sub));
-    }
-  }
-  document.body.append(el);
-  keepInView(el);
-  // a submenu opens to the left, or higher up, when it would leave the game's view
-  for (const entry of el.querySelectorAll<HTMLElement>(".entry")) {
-    entry.addEventListener("mouseenter", () => {
-      const sub = entry.querySelector<HTMLElement>(".sub");
-      if (!sub) return;
-      sub.style.left = sub.style.right = sub.style.top = "";
-      const bounds = viewBounds();
-      const r = sub.getBoundingClientRect();
-      if (r.right > bounds.right) {
-        sub.style.left = "auto";
-        sub.style.right = "100%";
-      }
-      if (r.bottom > bounds.bottom) sub.style.top = `${Math.max(bounds.top - entry.getBoundingClientRect().top, bounds.bottom - r.bottom - 1)}px`;
-    });
-  }
-  contextEl = el;
-  setTimeout(() => window.addEventListener("mousedown", function close(e) {
-    if (!el.contains(e.target as Node)) {
-      el.remove();
-      window.removeEventListener("mousedown", close);
-    }
-  }), 0);
-}
-
 
 // ---- browser integration: tab notifications for ahelps, defibs, cloning etc ----
 /** The tab's title: the station's name (world.name), else the configured title */

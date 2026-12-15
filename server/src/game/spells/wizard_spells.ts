@@ -1650,12 +1650,12 @@ export class TeslaBlast extends TargetedSpell {
       return this.reset(user);
     }
     world.playSound(user.getTurf()!, "sound/magic/lightningbolt.ogg", 50, true);
-    beam(user, target, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5);
+    beam(user, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 5);
     this.bolt(user, target, 30, 5, user);
     this.reset(user);
   }
   bolt(origin: Mob, target: Living, boltEnergy: number, bounces: number, user: Mob) {
-    beam(origin, target, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5);
+    beam(origin, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 5);
     const current = target;
     if (antiMagicCheck(current)) {
       current.playSound("sound/magic/lightningshock.ogg", 50, true, -1);

@@ -109,7 +109,7 @@ async function customPortal(p: Player, s: PortalSettings) {
 const SECRETS: Record<string, Secret> = {
   // General
   admin_log: { label: "Admin Log", rights: 0, run: (p) => show(p, "adminlog", "Admin Log", "<b>Admin Log</b><hr>" + (secretsLogs.admin.length ? secretsLogs.admin.map((l) => `<li>${e(l)}</li>`).join("") : "No-one has done anything this round!")) },
-  show_admins: { label: "Show Admin List", rights: 0, run: (p) => show(p, "admins", "Current admins", "<b>Current admins:</b><hr>" + [...world.players].filter((pl) => pl.rank).map((pl) => `${e(pl.userkey)} - ${e(String(pl.rank))}`).join("<br>"), 600, 500) },
+  show_admins: { label: "Show Admin List", rights: 0, run: (p) => show(p, "admins", "Current admins", "<b>Current admins:</b><hr>" + [...new Set(world.clients().filter((pl) => pl.rank).map((pl) => `${e(pl.userkey)} - ${e(String(pl.rank))}`))].join("<br>"), 600, 500) },
   // Admin
   clear_virus: { label: "Cure all diseases currently in existence", rights: R_ADMIN, run: async (p, v) => {
     if (v !== "Yes") return ask(p, "clear_virus", "Are you sure you want to cure all disease?", ["Yes", "Cancel"]);

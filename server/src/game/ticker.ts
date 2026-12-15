@@ -604,6 +604,6 @@ export function reboot(fastTrack = false) {
   log(LogCategory.Game, "World rebooted");
   // SSserver_maint's Shutdown(): the chats told the server is restarting
   chatRoundRestart();
-  for (const p of world.players) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
+  for (const p of world.clients()) p.send(S2C.kicked, { reason: "reboot", reconnect: true });
   setTimeout(() => process.exit(77), 1500);
 }

@@ -2397,7 +2397,7 @@ export class Cyborg extends Silicon {
     }
     if (this.opened) o.push({ icon: this.icon, state: this.wiresexposed ? "ov-opencover +w" : this.cell ? "ov-opencover +c" : "ov-opencover -c" });
     if (this.hat) {
-      const head = this.hat.wornOverlay("icons/mob/head.dmi", 20);
+      const head = this.hat.wornOverlay("icons/mob/head", 20);
       head.state = this.hat.iconState;
       head.py = (head.py ?? 0) + this.hatOffset;
       o.push(head);

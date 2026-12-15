@@ -33,8 +33,10 @@ export const enum AhelpState {
   Resolved = 3,
 }
 
-const playerOf = (userkey: string) => [...world.players].find((c) => c.userkey === userkey) ?? null;
-const admins = () => [...world.players].filter((c) => !!c.rank);
+/** GLOB.directory[userkey]: an admin in the game and in the web admin panel at once is reached where they were last active */
+const playerOf = (userkey: string) =>
+  world.clients().filter((c) => c.userkey === userkey).sort((a, b) => Number(b.connected) - Number(a.connected) || b.lastInput - a.lastInput)[0] ?? null;
+const admins = () => world.clients().filter((c) => !!c.rank);
 const adminLogPrivate = (text: string) => log(LogCategory.AdminPrivate, text);
 /** `?_src_=holder;ahelp=ref;ahelp_action=x` */
 const holderLink = (args: Record<string, unknown>, text: string) => `<A href='#' data-action='ui' data-ui='holder' data-act='topic' data-p='${e(JSON.stringify(args))}'>${text}</A>`;
@@ -54,8 +56,7 @@ export function keyNameOf(whom: Player | Mob | string | null | undefined, includ
   } else if (whom instanceof Mob) {
     M = whom;
     C = M.client;
-    key = M.userkey;
-    userkey = M.userkey;
+    key = userkey = M.userkey ?? C?.userkey ?? null;
   } else {
     C = whom;
     M = C.mob;
@@ -509,7 +510,7 @@ export function adminCounts(requiredflags = R_BAN) {
 /** ircadminwho() */
 export function ircAdminWho(): string {
   const keys = admins().map((C) => `${C.key}${C.fakekey ? "(Stealth)" : ""}${C.isAfk() ? "(AFK)" : ""}`);
-  return `Admins: ${keys.join(", ")}`;
+  return `Admins: ${[...new Set(keys)].join(", ")}`;
 }
 
 /** These words are ignored by the parser when comparing message contents for names. MUST BE IN LOWER CASE! */
@@ -623,7 +624,7 @@ export async function cmdAdminPm(p: Player, whom: Player | string | null, msg: s
     msg = (await prompts.text(p, `Private message to ${target && target.rank && target.fakekey ? "an Administrator" : plainKeyName(target)}.`, "Message:", 65536))?.trim() ?? null;
     if (!msg) return;
     if (p.muted & Mute.Adminhelp) return p.toChat("<span class='danger'>Error: Admin-PM: You are unable to use admin PM-s (muted).</span>");
-    if (!recipient || !world.players.has(recipient)) {
+    if (!recipient || !world.clients().includes(recipient)) {
       if (p.rank) p.toChat("<span class='danger'>Error: Admin-PM: Client not found.</span>");
       else p.currentTicket?.messageNoRecipient(msg);
       return;
@@ -676,7 +677,7 @@ export async function cmdAdminPm(p: Player, whom: Player | string | null, msg: s
   adminLogPrivate(`PM: ${plainKeyName(p)}->${plainKeyName(recipient)}: ${rawmsg}`);
   // we don't use message_admins here because the sender/receiver might get it too
   for (const X of admins()) {
-    if (X.key !== p.key && X.key !== recipient.key) X.toChat(`<span class='notice'><B>PM: ${keyNameOf(p, X, false)}-&gt;${keyNameOf(recipient, X, false)}:</B> ${keywordparsedmsg}</span>`, ChatType.AdminPm);
+    if (X !== p && X !== recipient) X.toChat(`<span class='notice'><B>PM: ${keyNameOf(p, X, false)}-&gt;${keyNameOf(recipient, X, false)}:</B> ${keywordparsedmsg}</span>`, ChatType.AdminPm);
   }
 }
 

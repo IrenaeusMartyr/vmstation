@@ -133,7 +133,7 @@ class PingSubsystem extends Subsystem {
   name = "Ping";
   override wait = 30;
   fire() {
-    for (const C of world.players) {
+    for (const C of world.clients()) {
       if (!C.connected) continue;
       const out = chatOutputOf(C);
       if (!out.loaded) continue;
@@ -147,5 +147,5 @@ Master.add(SSping);
 
 /** SSserver_maint's Shutdown(): every chat is told the server is restarting */
 export function chatRoundRestart() {
-  for (const C of world.players) if (C.connected) chatOutputOf(C).ehjaxSend("roundrestart");
+  for (const C of world.clients()) if (C.connected) chatOutputOf(C).ehjaxSend("roundrestart");
 }

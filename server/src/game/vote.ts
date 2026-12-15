@@ -217,7 +217,7 @@ class VoteSubsystem extends Subsystem {
     this.timeRemaining = Math.round(vp / 10);
     for (const C of world.players) {
       if (!C.connected || !C.mob) continue;
-      C.mob.addAction({ id: "vote", name: this.question ? `Vote: ${this.question}` : "Vote!", icon: "icons/mob/actions.dmi", state: "vote", use: () => this.triggerAction(C) });
+      C.mob.addAction({ id: "vote", name: this.question ? `Vote: ${this.question}` : "Vote!", icon: "icons/mob/actions", state: "vote", use: () => this.triggerAction(C) });
       this.generatedActions.add(C);
     }
     return true;

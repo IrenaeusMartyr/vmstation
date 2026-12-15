@@ -95,7 +95,8 @@ export function keyName(whom: Atom | string | null | undefined): string {
   if (!whom) return "*null*";
   if (typeof whom === "string") return whom;
   if (!(whom instanceof Mob)) return `[${whom.name}]`;
-  const key = whom.userkey ? `${whom.userkey}${whom.client ? "" : "[DC]"}` : "*no key*";
+  const userkey = whom.userkey ?? whom.client?.userkey;
+  const key = userkey ? `${userkey}${whom.client ? "" : "[DC]"}` : "*no key*";
   return `${key}/(${whom.realName || whom.name})`;
 }
 

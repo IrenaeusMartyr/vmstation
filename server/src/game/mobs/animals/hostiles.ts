@@ -410,8 +410,8 @@ export class RegalRat extends HostileAnimal {
     super.initialize();
     addSpell(this, createSpell(`${SPELL}/targeted/night_vision/revenant`));
     this.actions.push(
-      { id: "coffer", name: "Fill Coffers", icon: "icons/mob/actions/actions_animal.dmi", state: "coffer", bg: "bg_clock", use: () => this.fillCoffers() },
-      { id: "riot", name: "Raise Army", icon: "icons/mob/actions/actions_animal.dmi", state: "riot", bg: "bg_clock", use: () => this.raiseArmy() },
+      { id: "coffer", name: "Fill Coffers", icon: "icons/mob/actions/actions_animal", state: "coffer", bg: "bg_clock", use: () => this.fillCoffers() },
+      { id: "riot", name: "Raise Army", icon: "icons/mob/actions/actions_animal", state: "riot", bg: "bg_clock", use: () => this.raiseArmy() },
     );
     // A ghost may take the throne
     void import("../../ghost_poll").then(({ pollGhosts }) => pollGhosts("Do you want to play as the Royal Rat?", 10)).then((c) => {
@@ -621,7 +621,7 @@ export class VenusHumanTrap extends HostileAnimal {
       if (!this.clearLine(L)) continue;
       if (prob(this.graspChance)) {
         L.toChat(`<span class='userdanger'>${e(capitalize(theName(this.name)))} has you entangled!</span>`);
-        this.grasping.set(L, beam(this, L, "vine", "icons/effects/beam.dmi", Infinity, 5, "/obj/effect/ebeam/vine"));
+        this.grasping.set(L, beam(this, L, "vine", "icons/effects/beam", Infinity, 5, "/obj/effect/ebeam/vine"));
         for (const t of [addTether(L, this, this.graspRange + 1, "/obj/effect/ebeam/vine"), addTether(this, L, this.graspRange + 1, "/obj/effect/ebeam/vine")]) if (t) this.tethers.push(t);
         break; // Only take one new victim per cycle
       }
@@ -633,7 +633,7 @@ export class VenusHumanTrap extends HostileAnimal {
   override openFire(theTarget: Atom) {
     if (!this.target || !this.clearLine(this.target)) return;
     const dist = Math.max(Math.abs(theTarget.x - this.x), Math.abs(theTarget.y - this.y));
-    beam(this, theTarget, "vine", "icons/effects/beam.dmi", dist * 2, dist + 2, "/obj/effect/ebeam/vine");
+    beam(this, theTarget, "vine", "icons/effects/beam", dist * 2, dist + 2, "/obj/effect/ebeam/vine");
     theTarget.attackAnimal(this);
   }
 
@@ -652,7 +652,7 @@ export class FlowerBud extends Resin {
     for (const [dx, dy] of [[-2, 2], [2, 2], [-2, -2], [2, -2]]) {
       const t = world.turfAt(this.x + dx, this.y + dy, this.z);
       // These don't move, so a second between updates is plenty
-      if (t) this.vines.push(beam(this, t, "vine", "icons/effects/beam.dmi", Infinity, 5, "/obj/effect/ebeam/vine", 10));
+      if (t) this.vines.push(beam(this, t, "vine", "icons/effects/beam", Infinity, 5, "/obj/effect/ebeam/vine", 10));
     }
     this.addTimer(() => {
       if (this.destroyed) return;

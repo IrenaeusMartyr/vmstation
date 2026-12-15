@@ -229,7 +229,7 @@ export class VrSleeper extends Machinery implements UIHost {
     // The module isn't in the typetree, so its vars are set here
     this.name = "virtual reality sleeper";
     this.desc = "A sleeper modified to alter the subconscious state of the user, allowing them to visit virtual worlds.";
-    this.icon = "icons/obj/machines/sleeper.dmi";
+    this.icon = "icons/obj/machines/sleeper";
     this.iconState = "sleeper";
     this.stateOpen = true;
     this.circuit = "/obj/item/circuitboard/machine/vr_sleeper";
@@ -440,7 +440,7 @@ class VrCleanMaster extends Effect {
   private vrArea: Area | null = null;
 
   override initialize() {
-    this.icon = "icons/mob/screen_gen.dmi";
+    this.icon = "icons/mob/screen_gen";
     this.iconState = "x2";
     this.color = "#00FF00";
     super.initialize();

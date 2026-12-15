@@ -402,7 +402,7 @@ export class DehydratedCarp extends Plush {
     this.desc = "It's growing!";
     this.visibleMessage(`<span class='notice'>${e(this.name)} swells up!</span>`);
     // Animation
-    this.icon = "icons/mob/carp.dmi";
+    this.icon = "icons/mob/carp";
     this.flick("carp_swell");
     // Wait for animation to end
     await sleep(this, 6);
@@ -433,7 +433,7 @@ export class DehydratedCarp extends Plush {
         // we move it back
         this.forceMove(H.getTurf());
       }
-      this.icon = "icons/mob/carp.dmi";
+      this.icon = "icons/mob/carp";
       this.flick("carp_swell");
       // let the animation play out
       await sleep(this, 6);

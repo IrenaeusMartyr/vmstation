@@ -965,7 +965,7 @@ export class ManifestRune extends Rune {
     while (!affecting.destroyed) {
       if (affecting.loc !== T) {
         affecting.visibleMessage(`<span class='warning'>A spectral tendril wraps around ${e(affecting.name)} and pulls ${pThem(affecting)} back to the rune!</span>`);
-        beam(this, affecting, "drainbeam", "icons/effects/beam.dmi", 2);
+        beam(this, affecting, "drainbeam", "icons/effects/beam", 2);
         // No escape
         affecting.forceMove(this.getTurf());
       }

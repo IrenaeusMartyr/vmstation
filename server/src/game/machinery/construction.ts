@@ -407,7 +407,7 @@ export class MachineFrame extends Structure {
   /** Original: the RPED dumps whatever fits, best parts first */
   rped(r: PartReplacer, user: Mob) {
     // The bluespace RPED works at range, with a beam to show for it
-    if (!user.adjacent(this)) beam(user, this, "rped_upgrade", "icons/effects/beam.dmi", 5);
+    if (!user.adjacent(this)) beam(user, this, "rped_upgrade", "icons/effects/beam", 5);
     const pool = [...r.contents].filter((c): c is Item => c instanceof Item).sort((a, b) => (Number(initial(b.type, "rating")) || 0) - (Number(initial(a.type, "rating")) || 0));
     let any = false;
     for (const path of Object.keys(this.req)) {
@@ -687,7 +687,7 @@ export class PartReplacer extends Storage implements PartReplacerLike {
     if (!(T instanceof Machinery) || !T.circuit) return super.preAttack(T, user, params);
     if (user.adjacent(T)) {
       // no TK upgrading.
-      if (this.worksFromDistance) beam(user, T, "rped_upgrade", "icons/effects/beam.dmi", 5);
+      if (this.worksFromDistance) beam(user, T, "rped_upgrade", "icons/effects/beam", 5);
       T.exchangeParts(user, this);
       return false;
     }
@@ -698,7 +698,7 @@ export class PartReplacer extends Storage implements PartReplacerLike {
   override afterAttack(T: Atom, user: Mob, adjacent: boolean, params?: Record<string, unknown>) {
     if (adjacent || !(T instanceof Machinery) || !T.circuit) return super.afterAttack(T, user, adjacent, params);
     if (this.worksFromDistance) {
-      beam(user, T, "rped_upgrade", "icons/effects/beam.dmi", 5);
+      beam(user, T, "rped_upgrade", "icons/effects/beam", 5);
       T.exchangeParts(user, this);
       return;
     }

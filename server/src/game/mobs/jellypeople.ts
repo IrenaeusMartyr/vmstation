@@ -26,7 +26,7 @@ const BLOOD_VOLUME_OKAY = 336;
 const BLOOD_VOLUME_BAD = 224;
 const NUTRITION_LEVEL_STARVING = 150;
 const NUTRITION_LEVEL_WELL_FED = 450;
-const SLIME_ICONS = "icons/mob/actions/actions_slime.dmi";
+const SLIME_ICONS = "icons/mob/actions/actions_slime";
 
 /** isjellyperson() */
 export const isJelly = (m: unknown): m is Human => m instanceof Human && m.species instanceof JellySpecies;

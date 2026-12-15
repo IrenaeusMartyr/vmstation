@@ -28,7 +28,7 @@ import { pick } from "../util";
 export const LUMINESCENT_DEFAULT_GLOW = 2;
 const MINOR = 1;
 const MAJOR = 2;
-const SLIME_ICONS = "icons/mob/actions/actions_slime.dmi";
+const SLIME_ICONS = "icons/mob/actions/actions_slime";
 
 /** put_in_active_hand(), or the floor */
 function spit(h: Human, path: string, vars?: Record<string, unknown>): Item {

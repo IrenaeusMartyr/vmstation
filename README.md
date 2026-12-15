@@ -30,7 +30,7 @@ www.vmstation.net/wiki     the wiki
 
 ## Running it
 
-You need Node.js 20 or newer. MariaDB is optional (see Settings), and Python 3 only for the map editor and the
+You need Node.js 22 or newer. MariaDB is optional (see Settings), and Python 3 only for the map editor and the
 conversion scripts.
 
 ```bash
@@ -46,7 +46,7 @@ server exits with code 77 and `run.sh` boots it straight back up for the next ro
 `build/run.sh` is the real thing: it needs a session secret in `.env.local` (`python3 tools/setup_env.py` writes one) and
 Discord sign-in, refuses the dev login, and wants https in front of it for anyone not on the machine itself.
 
-`build/dev.sh` runs everything on http://localhost:3100 using the testing config: client changes hot reload, server changes restart the server
+`build/dev.sh` runs everything on http://localhost:13131 using the testing config: client changes hot reload, server changes restart the server
 (dev login enabled, 60 second lobby; set VMSTATION_LOBBY_SECONDS to change it). It answers on this machine only: everyone who signs in to it
 is a gamemaster.
 
@@ -105,8 +105,9 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
   in-game Server tab (the console commands, in game). Ranks without AUTOADMIN start deadminned (Readmin to take it).
   The Permissions Panel makes temporary changes, or permanent ones in the `admin` and `admin_ranks` tables, which
   are loaded too when `VMSTATION_ADMIN_LEGACY_SYSTEM=false`.
-* **Web admin panel:** admins can open `/admin` (signed in) to administrate without joining the round: the
-  admin panel docked beside a live view as an admin ghost, tickets, past rounds' logs and every admin tool.
+* **Web admin panel:** admins (above mentor) can open `/admin` (signed in) to administrate from outside the game:
+  players, tickets, past rounds' logs, bans and every admin tool on a page of its own, with a map to open when one is
+  needed. Nothing of it is in the round, and it can be open beside the game.
 * **Players:** a player's userkey comes from their Discord username at first sign-in and stays with their Discord
   account. Bans and kicks follow the Discord account, not the key.
 * **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,

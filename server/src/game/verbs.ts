@@ -37,7 +37,14 @@ function verbHidden(p: Player, v: Verb) {
   return hidden.has(v.name) || v.name === "hide_most_verbs";
 }
 
-function verbAllowed(p: Player, v: Verb) {
+/** The admin verbs that act on the admin's own body or ghost, which the web admin panel doesn't have */
+const BODY_VERBS = new Set(["admin_panel", "admin_aghost", "invisimin", "cmd_assume_direct_control", "cmd_admin_gib_self", "possess", "release_obj", "toggle_combo_hud"]);
+/** The other verbs the web admin panel has: who is on, and taking a held rank back */
+const PANEL_VERBS = new Set(["who", "adminwho", "ping", "readmin", "deadmin", "examine"]);
+
+/** The verb is this client's to use: its rights, and for the web admin panel not a verb that needs a body in the round */
+export function verbAllowed(p: Player, v: Verb) {
+  if (p.inPanel && (BODY_VERBS.has(v.name) || v.category === "Preferences" || (v.rights === undefined && !v.mentor && !PANEL_VERBS.has(v.name)))) return false;
   if (v.rights !== undefined && !p.checkRights(v.rights)) return false;
   if (v.mentor && !p.isMentor()) return false;
   return true;
@@ -103,10 +110,10 @@ export function statTabsFor(p: Player): StatTab[] {
   return tabs;
 }
 
-/** The verbs one atom offers on the right click menu */
 /** Admin right click entries other modules add (the verbs that take a mob or an atom) */
 export const adminContextItems: ((p: Player, target: Atom) => { label: string; verb: string; args?: Record<string, unknown> }[])[] = [];
 
+/** The verbs one atom offers on the right click menu */
 function contextItems(p: Player, target: Atom) {
   const mob = p.mob!;
   const id = target.id;
@@ -114,11 +121,10 @@ function contextItems(p: Player, target: Atom) {
   // verb_pickup(): set src in oview(1), on the floor next to you
   if (mob instanceof Living && target instanceof Item && !target.anchored && target.loc?.isTurf() && mob.adjacent(target)) items.push({ label: "Pick up", verb: "pickup", args: { id } });
   if (mob instanceof Living && mob.hasPullVerb && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
-  items.push({ label: "Point To", verb: "point", args: { id } });
-  for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
+  if (!p.inPanel) items.push({ label: "Point To", verb: "point", args: { id } });
+  if (!p.inPanel) for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
   if (mob instanceof Observer) items.push({ label: "Orbit", verb: "orbit", args: { id } });
   if (p.isAdmin()) {
-    items.push({ label: "View Variables", verb: "admin_vv", args: { id } });
     if (target instanceof Mob && p.checkRights(R_ADMIN)) items.push({ label: "Player Panel", verb: "admin_pp", args: { id } }, { label: "Heal", verb: "admin_heal", args: { id } });
     if (target instanceof Mob && p.checkRights(R_FUN)) items.push({ label: "Smite", verb: "admin_smite_menu", args: { id } });
     if (p.checkRights(R_ADMIN)) items.push({ label: "Jump To", verb: "admin_jumpto", args: { id } });
@@ -155,7 +161,9 @@ addVerb({ name: "who", label: "Who", category: "OOC", run: (p) => {
 } });
 addVerb({ name: "ping", label: "Ping", category: "OOC", run: (p) => p.ping() });
 addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
-  const list = [...world.players].filter((x) => x.connected && x.rank).map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}${x.inPanel ? " (in panel)" : ""}`);
+  const inGame = new Set([...world.players].filter((x) => x.connected).map((x) => x.userkey));
+  const admins = world.clients().filter((x) => x.connected && x.rank && !(x.inPanel && inGame.has(x.userkey)));
+  const list = admins.map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}${x.inPanel ? " (in panel)" : ""}`);
   p.toChat(`<b>Current Admins:</b><br>${list.length ? list.join("<br>") : "nobody :("}`);
 } });
 addVerb({ name: "setup", label: "Character Setup", category: "OOC", run: (p) => showChoices(p) });

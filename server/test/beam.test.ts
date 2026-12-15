@@ -17,7 +17,7 @@ test("beams", async () => {
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const a = world.spawn<any>("/obj/item/crowbar", here);
   const b = world.spawn<any>("/obj/item/crowbar", at(3));
-  const bm = beam(a, b, "lightning1", "icons/effects/beam.dmi", 50, 10);
+  const bm = beam(a, b, "lightning1", "icons/effects/beam", 50, 10);
   assert.equal(bm.elements.length, 3, "a segment per tile");
   assert.equal(bm.elements[0].turn, 90, "facing east");
   b.forceMove(at(5));

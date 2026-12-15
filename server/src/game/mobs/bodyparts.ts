@@ -49,8 +49,8 @@ export const PARALYSIS_TRAITS: Readonly<Record<string, Trait>> = {
 };
 
 /** DEFAULT_BODYPART_ICON_ORGANIC / DEFAULT_BODYPART_ICON_ROBOTIC */
-const DEFAULT_BODYPART_ICON_ORGANIC = "icons/mob/human_parts.dmi";
-const DEFAULT_BODYPART_ICON_ROBOTIC = "icons/mob/augmentation/augments.dmi";
+const DEFAULT_BODYPART_ICON_ORGANIC = "icons/mob/human_parts";
+const DEFAULT_BODYPART_ICON_ROBOTIC = "icons/mob/augmentation/augments";
 /** The animal_origin values */
 export const MONKEY_BODYPART = "monkey";
 export const ALIEN_BODYPART = "alien";

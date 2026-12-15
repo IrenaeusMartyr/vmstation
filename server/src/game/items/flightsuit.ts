@@ -500,7 +500,7 @@ export class FlightPack extends Item {
     super.equipped(user, slot);
     this.changeWearer(user instanceof Human && slot === "back" ? user : null);
     if (slot !== "back") return;
-    const act = (id: string, name: string, state: string, use: () => void) => user.addAction({ id: `flightpack_${id}_${this.id}`, name, icon: "icons/mob/actions/actions_flightsuit.dmi", state, use });
+    const act = (id: string, name: string, state: string, use: () => void) => user.addAction({ id: `flightpack_${id}_${this.id}`, name, icon: "icons/mob/actions/actions_flightsuit", state, use });
     act("flight", "Toggle Flight", "flightpack_fly", () => this.toggleFlight());
     act("boost", "Toggle Boosters", "flightpack_boost", () => (this.boost ? this.deactivateBooster() : this.activateBooster()));
     act("stabilizers", "Toggle Stabilizers", "flightpack_stabilizer", () => (this.stabilizer ? this.disableStabilizers() : this.enableStabilizers()));
@@ -601,7 +601,7 @@ export class FlightSuit extends Hardsuit {
     }
     super.equipped(user, slot);
     if (slot !== "wear_suit") return;
-    const act = (id: string, name: string, use: () => void) => user.addAction({ id: `flightsuit_${id}_${this.id}`, name, icon: "icons/mob/actions/actions_flightsuit.dmi", state: `flightsuit_${id}`, use });
+    const act = (id: string, name: string, use: () => void) => user.addAction({ id: `flightsuit_${id}_${this.id}`, name, icon: "icons/mob/actions/actions_flightsuit", state: `flightsuit_${id}`, use });
     act("lock", "Lock/Unlock Suit", () => (this.locked ? this.unlockSuit() : this.lockSuit()));
     act("pack", "Toggle Flightpack", () => (this.deployedpack ? this.retractFlightpack() : this.extendFlightpack()));
     act("shoes", "Toggle Boots", () => (this.deployedshoes ? this.retractFlightshoes() : this.extendFlightshoes()));
@@ -777,7 +777,7 @@ export class FlightHelmet extends HardsuitHelmet {
   zoom = false;
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    user.addAction({ id: `flightsuit_zoom_${this.id}`, name: "Helmet Smart Zoom", icon: "icons/mob/actions/actions_flightsuit.dmi", state: "flightsuit_zoom", use: () => this.toggleZoom(user) });
+    user.addAction({ id: `flightsuit_zoom_${this.id}`, name: "Helmet Smart Zoom", icon: "icons/mob/actions/actions_flightsuit", state: "flightsuit_zoom", use: () => this.toggleZoom(user) });
   }
   override dropped(user: Mob) {
     super.dropped(user);

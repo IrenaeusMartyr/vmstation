@@ -65,6 +65,25 @@ class World {
   atoms = new Map<number, Atom>();
   areas = new Map<string, Area>();
   players = new Set<Player>();
+  /** The admins in the web admin panel (/admin). They are on the server but not in the game: no body, no ghost, no
+   *  place in the lobby, and nothing in the round counts them (admin/web_panel.ts) */
+  panels = new Set<Player>();
+  /** Everyone connected: the players, and the admins in the web admin panel */
+  clients(): Player[] {
+    return [...this.players, ...this.panels];
+  }
+  /** The web admin panels whose map is open with this place in view: they read what is said and seen there */
+  panelsWatching(source: Atom, range: number): Mob[] {
+    if (!this.panels.size) return [];
+    const c = source.getTurf();
+    if (!c) return [];
+    const out: Mob[] = [];
+    for (const p of this.panels) {
+      const t = p.watching ? p.eyeTurf() : null;
+      if (t && p.mob && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) out.push(p.mob);
+    }
+    return out;
+  }
   mobs = new Set<Mob>();
   doAfters = new Set<Mob>();
   /** Stuff currently flying through the air. SSthrowing moves it */
@@ -646,7 +665,7 @@ class World {
   // ---- messages, sounds & fx ----
   /** Everyone who can see `source` gets a message. selfMsg goes to `self` instead */
   visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
-    for (const m of this.mobsInView(source, range)) {
+    for (const m of [...this.mobsInView(source, range), ...this.panelsWatching(source, range)]) {
       if (!m.client) continue;
       // viewers(): only those who can see it (the living don't see a ghost point or emote)
       if (m !== source && m !== self && source.invisibility > m.viewSeeInvisible()) continue;
@@ -663,7 +682,7 @@ class World {
     if (!c) return;
     // A ghost's audible emotes only reach those who can perceive ghosts
     const ghostly = (source as Atom & { isMob?(): boolean }).isMob?.() && source.invisibility > 0;
-    for (const m of this.mobs) {
+    for (const m of [...this.mobs, ...this.panelsWatching(source, range)]) {
       if (!m.client) continue;
       if (ghostly && m !== source && source.invisibility > m.viewSeeInvisible()) continue;
       const t = m.getTurf();
@@ -720,7 +739,7 @@ class World {
 
   /** message to every connected player */
   broadcast(html: string, type: ChatType = ChatType.Info) {
-    for (const p of this.players) p.toChat(html, type);
+    for (const p of this.clients()) p.toChat(html, type);
   }
 
   ghostize(mob: Mob, canReenter: boolean): Mob | null {

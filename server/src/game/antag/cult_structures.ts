@@ -79,8 +79,8 @@ export class CultAirlock extends Airlock {
   }
   /** conceal() */
   conceal() {
-    this.icon = "icons/obj/doors/airlocks/station/maintenance.dmi";
-    this.overlaysFile = dmiPath("icons/obj/doors/airlocks/station/overlays.dmi");
+    this.icon = "icons/obj/doors/airlocks/station/maintenance";
+    this.overlaysFile = dmiPath("icons/obj/doors/airlocks/station/overlays");
     this.name = "airlock";
     this.desc = "It opens and closes.";
     this.stealthy = true;
@@ -153,7 +153,7 @@ export class CultStructure extends Structure {
     if (this.objIntegrity >= this.maxIntegrity) return by.toChat(`<span class='cult'>You cannot repair ${e(this.name)}, as it's undamaged!</span>`);
     by.changeNextMove(8);
     this.repairDamage(5);
-    beam(this, by, "sendbeam", "icons/effects/beam.dmi", 4);
+    beam(this, by, "sendbeam", "icons/effects/beam", 4);
     by.visibleMessage(`<span class='danger'>${e(by.name)} repairs <b>${e(this.name)}</b>.</span>`, `<span class='cult'>You repair <b>${e(this.name)}</b>, leaving it at <b>${Math.round((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {

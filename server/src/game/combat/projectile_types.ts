@@ -527,7 +527,7 @@ export class CurseHand extends Projectile {
     this.iconState = `cursehand${this.handedness}`;
   }
   override fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.starting) this.arm = beam(this.starting, this, `curse${this.handedness}`, "icons/effects/beam.dmi", Infinity, Infinity, "/obj/effect/ebeam/curse_arm");
+    if (this.starting) this.arm = beam(this.starting, this, `curse${this.handedness}`, "icons/effects/beam", Infinity, Infinity, "/obj/effect/ebeam/curse_arm");
     super.fire(angle, directTarget);
   }
   override prehit(target: Atom): boolean {
@@ -550,7 +550,7 @@ export class CurseHand extends Projectile {
       for (const G of [...starting.contents]) if (G.isType("/obj/effect/temp_visual/dir_setting/curse/grasp_portal")) G.qdel();
       world.spawn("/obj/effect/temp_visual/dir_setting/curse/grasp_portal/fading", starting, { dir: this.dir });
       if (T) {
-        const D = beam(starting, T, `curse${this.handedness}`, "icons/effects/beam.dmi", 32, Infinity, "/obj/effect/ebeam/curse_arm", 1);
+        const D = beam(starting, T, `curse${this.handedness}`, "icons/effects/beam", 32, Infinity, "/obj/effect/ebeam/curse_arm", 1);
         for (const B of D.elements) world.fx({ kind: "animate", id: B.id, offsets: [{ px: B.pixelX, py: B.pixelY, alpha: 0, ms: 3200 }] }, B);
       }
     }

@@ -333,7 +333,7 @@ export class Construct extends HostileAnimal {
     if (this.health < this.maxHealth) {
       this.adjustHealth(-5);
       if (this !== M) {
-        beam(M, this, "sendbeam", "icons/effects/beam.dmi", 4);
+        beam(M, this, "sendbeam", "icons/effects/beam", 4);
         M.visibleMessage(`<span class='danger'>${e(M.name)} repairs some of <b>${e(this.name)}'s</b> dents.</span>`, `<span class='cult'>You repair some of <b>${e(this.name)}'s</b> dents, leaving <b>${e(this.name)}</b> at <b>${Math.round(this.health)}/${this.maxHealth}</b> health.</span>`);
       } else M.visibleMessage(`<span class='danger'>${e(M.name)} repairs some of its own dents.</span>`, `<span class='cult'>You repair some of your own dents, leaving you at <b>${Math.round(M.health)}/${M.maxHealth}</b> health.</span>`);
     } else if (this !== M) M.toChat(`<span class='cult'>You cannot repair <b>${e(this.name)}'s</b> dents, as it has none!</span>`);
@@ -360,7 +360,7 @@ export class Construct extends HostileAnimal {
     if (target instanceof Shade && this.canRepairConstructs) {
       if (target.health >= target.maxHealth) return void this.toChat(`<span class='cult'>You cannot heal <b>${e(target.name)}</b>, as it is unharmed!</span>`), true;
       target.adjustBruteLoss(-25);
-      beam(this, target, "sendbeam", "icons/effects/beam.dmi", 4);
+      beam(this, target, "sendbeam", "icons/effects/beam", 4);
       this.visibleMessage(`<span class='danger'>${e(this.name)} heals ${e(target.name)}.</span>`);
       return;
     }

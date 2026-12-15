@@ -151,7 +151,7 @@ export class ShieldedHardsuit extends Hardsuit {
     if (this.loc instanceof Human) this.loc.updateIcon();
   }
   override wornOverlays(): Overlay[] {
-    return [{ icon: "icons/effects/effects.dmi", state: this.shieldState, layer: 4.01 }];
+    return [{ icon: "icons/effects/effects", state: this.shieldState, layer: 4.01 }];
   }
 }
 /** The battlemage armour never recharges; it starts with fifteen charges, and runes add more */

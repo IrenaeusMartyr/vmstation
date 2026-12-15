@@ -3,13 +3,13 @@
 // (we don't use colyseus Schema state because SS13 needs per-player vision. You can't see through walls!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
 import { S2C, CloseCode, type HelloPacket } from "@vmstation/shared";
-import { settings, ROOT } from "../config";
+import { settings, ROOT, type AdminRank } from "../config";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { takeTicket, type Session } from "../auth/session";
 import { GUILD_RECHECK_MS, guildGateOn, sessionPassesGuild } from "../auth/discord_guild";
-import { associateOnLogin, sessionIsAdmin } from "../admin/holder";
+import { associateOnLogin, sessionIsAdmin, sessionOpensPanel } from "../admin/holder";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H, parallaxLayersMax } from "./player";
 import { handleInput } from "./input";
@@ -55,7 +55,7 @@ const guildStamps = new WeakMap<Player, number>();
 export function dropExpiredGuildMembers(now = Date.now()): string[] {
   if (!guildGateOn()) return [];
   const dropped: string[] = [];
-  for (const p of world.players) {
+  for (const p of world.clients()) {
     if (!p.conn || p.discordId.startsWith("dev:")) continue;
     if (now - (guildStamps.get(p) ?? 0) < GUILD_RECHECK_MS) continue;
     p.send("kicked", { reason: "Your Discord server membership needs checking. Sign in again to carry on." });
@@ -98,13 +98,38 @@ export const playersByUserkey = new Map<string, Player>();
 /** Kicks and bans follow the Discord account, not the key: every connection of the account is dropped. Returns the keys dropped */
 export function kickDiscordAccount(discordId: string, reason: string, code: CloseCode.Kicked | CloseCode.Banned = CloseCode.Kicked): string[] {
   const dropped: string[] = [];
-  for (const p of [...world.players]) {
+  for (const p of world.clients()) {
     if (p.discordId !== discordId || !p.conn) continue;
     p.send("kicked", { reason, banned: code === CloseCode.Banned });
     p.conn.leave(code);
     dropped.push(p.key);
   }
   return dropped;
+}
+
+/** The rank the dev login gives, on servers that have it on */
+const devRankOf = (session: Session): AdminRank | null => (settings.auth.devLogin && session.discordId.startsWith("dev:") ? settings.auth.devLoginRank : null);
+
+/** The first thing a connection is told */
+function helloFor(player: Player): HelloPacket {
+  return {
+    serverName: settings.server.name,
+    tabTitle: settings.server.tabTitle,
+    stationName: stationName(),
+    userkey: player.userkey,
+    displayName: player.key,
+    rank: player.rank,
+    links: settings.links,
+    viewWidth: VIEW_HALF_W * 2 + 1,
+    viewHeight: VIEW_HALF_H * 2 + 1,
+    tickMs: Master.tickMs,
+    changelogUrl: "/changelog",
+    motd: settings.server.motd,
+    parallax: { ...PLANET, stationZ: world.stationZ, layers: parallaxLayersMax(player.prefs.parallax) },
+    changelogHash: changelogHash(),
+    lastChangelog: player.prefs.lastChangelog ?? "",
+    hotkeys: player.prefs.hotkeys,
+  };
 }
 
 export class StationRoom extends Room {
@@ -115,7 +140,7 @@ export class StationRoom extends Room {
     // A client that reserved a seat while the server was busy (the heavy first ticks after a boot, when everyone
     // is reconnecting at once) still gets in. Colyseus's 15 seconds was too short for that and threw
     // "seat reservation expired"
-    this.setSeatReservationTime(60);
+    this.seatReservationTimeout = 60;
     this.onMessage("*", (client, type, payload) => {
       const p = (client as Client & { player?: Player }).player;
       if (!p) return;
@@ -143,11 +168,11 @@ export class StationRoom extends Room {
     if (!session) throw new Error("not signed in. go to /signin");
     if (!sessionPassesGuild(session)) throw new Error("your Discord server membership needs checking. sign in again at /signin");
     const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
-    const isAdmin = sessionIsAdmin(session) || (settings.auth.devLogin && session.discordId.startsWith("dev:") && !!settings.auth.devLoginRank);
+    const isAdmin = sessionIsAdmin(session) || !!devRankOf(session);
     const ban = await game.checkBan(session.userkey, ip, session.name, isAdmin, session.discordId);
     if (ban) throw new Error(`banned: ${ban}`);
-    // The web admin panel is for admins only
-    if (options?.panel && !isAdmin) throw new Error("not an admin: the admin panel is for admins");
+    // The web admin panel is for admins only. It is not a player: neither the player limit nor the schedule is its concern
+    if (options?.panel && !sessionOpensPanel(session)) throw new Error("not an admin: the admin panel is for admins");
     const existing = playersByUserkey.get(session.userkey);
     // A userkey belongs to one Discord account. Nobody else walks into its body, preferences and bans
     if (existing && existing.discordId !== session.discordId) throw new Error("that key belongs to another account. sign in again at /signin");
@@ -164,7 +189,8 @@ export class StationRoom extends Room {
     const { session, ip, seen } = auth;
     let player = playersByUserkey.get(session.userkey);
     if (player && player.discordId !== session.discordId) throw new Error("that key belongs to another account");
-    const devRank = settings.auth.devLogin && session.discordId.startsWith("dev:") ? settings.auth.devLoginRank : null;
+    const devRank = devRankOf(session);
+    if (options?.panel) return this.joinPanel(client, options, auth, devRank);
     if (player) {
       // Reconnecting to an existing player (maybe kick the old tab)
       if (player.conn && player.conn !== client) {
@@ -183,43 +209,54 @@ export class StationRoom extends Room {
     }
     player.ip = ip;
     guildStamps.set(player, session.guildCheckedAt ?? 0);
-    player.inPanel = !!options?.panel;
     const tz = options?.timezone;
     if (game.validTimezone(tz)) player.timezone = tz;
     player.conn = client;
     (client as Client & { player?: Player }).player = player;
     world.players.add(player);
     player.resetView();
-    const hello: HelloPacket = {
-      serverName: settings.server.name,
-      tabTitle: settings.server.tabTitle,
-      stationName: stationName(),
-      userkey: player.userkey,
-      displayName: player.key,
-      rank: player.rank,
-      links: settings.links,
-      viewWidth: VIEW_HALF_W * 2 + 1,
-      viewHeight: VIEW_HALF_H * 2 + 1,
-      tickMs: Master.tickMs,
-      changelogUrl: "/changelog",
-      motd: settings.server.motd,
-      parallax: { ...PLANET, stationZ: world.stationZ, layers: parallaxLayersMax(player.prefs.parallax) },
-      changelogHash: changelogHash(),
-      lastChangelog: player.prefs.lastChangelog ?? "",
-      hotkeys: player.prefs.hotkeys,
-      panel: player.inPanel,
-    };
-    client.send(S2C.hello, hello);
+    client.send(S2C.hello, helloFor(player));
     logAddress(LogCategory.Access, `${player.userkey} connected`, player.ip);
     info(`${player.userkey} joined`);
     game.playerConnected(player);
     void reportBannedAccounts(player, seen);
   }
 
+  /**
+   * The web admin panel: a connection of its own beside the admin's game, or without one. It isn't a player, so it
+   * takes no place on the server, leaves the game tab alone, and nothing of it lingers once it is closed
+   */
+  private async joinPanel(client: Client, options: JoinOptions, { session, ip }: JoinAuth, devRank: AdminRank | null) {
+    for (const open of [...world.panels]) {
+      if (open.userkey !== session.userkey) continue;
+      open.send(S2C.kicked, { reason: "you opened the admin panel somewhere else" });
+      open.conn?.leave(CloseCode.LoggedInElsewhere);
+      open.conn = null;
+      game.panelClosed(open);
+    }
+    const panel = new Player(session.userkey, session.name, session.discordId, session.avatar, null);
+    panel.username = session.username ?? "";
+    panel.ip = ip;
+    panel.inPanel = true;
+    panel.conn = client;
+    guildStamps.set(panel, session.guildCheckedAt ?? 0);
+    if (game.validTimezone(options.timezone)) panel.timezone = options.timezone;
+    (client as Client & { player?: Player }).player = panel;
+    associateOnLogin(panel, devRank);
+    client.send(S2C.hello, helloFor(panel));
+    logAddress(LogCategory.Access, `${panel.userkey} opened the admin panel`, panel.ip);
+    await game.panelOpened(panel);
+  }
+
   override onLeave(client: Client) {
     const player = (client as Client & { player?: Player }).player;
     if (!player || player.conn !== client) return;
     player.conn = null;
+    if (player.inPanel) {
+      logAddress(LogCategory.Access, `${player.userkey} closed the admin panel`, player.ip);
+      game.panelClosed(player);
+      return;
+    }
     log(LogCategory.Access, `${player.userkey} disconnected`);
     game.playerDisconnected(player);
     // Wifi happens: they count as on the server for two minutes, and coming back is an ordinary join (ticket, ban

@@ -140,7 +140,7 @@ class Stalker extends BrainTrauma {
     p.victim = o;
     p.name = "???";
     p.desc = "It's coming closer...";
-    p.icon = "icons/mob/lavaland/lavaland_monsters.dmi";
+    p.icon = "icons/mob/lavaland/lavaland_monsters";
     p.iconState = "curseblob";
     this.stalker = p;
   }
@@ -189,7 +189,7 @@ export class ImaginarySecuritron extends PrivateHallucination {
     super.initialize();
     this.name = pick(["officer Beepsky", "officer Johnson", "officer Pingsky"]);
     this.desc = "The LAW is coming.";
-    this.icon = "icons/mob/aibots.dmi";
+    this.icon = "icons/mob/aibots";
     this.iconState = "secbot-c";
     this.chase();
   }

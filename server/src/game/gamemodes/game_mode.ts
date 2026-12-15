@@ -600,5 +600,5 @@ function displayRoundstartLogoutReport(): void {
     // People who died or left gain no reputation; people who rolled antagonist still lose theirs
     if (failed && (antagRepChange.get(client.userkey) ?? 0) > 0) antagRepChange.set(client.userkey, 0);
   }
-  for (const p of world.players) if (p.isAdmin()) p.toChat(lines.join("<br>"));
+  for (const p of world.clients()) if (p.isAdmin()) p.toChat(lines.join("<br>"));
 }

@@ -96,8 +96,6 @@
 .win td, .win th { padding: 2px 4px; text-align: left; font-size: 12px; border-bottom: 1px solid var(--border); }
 .win .row { display: flex; gap: 6px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
 .win .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 4px; }
-.win .itemcell { border: 1px solid var(--border); border-radius: 3px; padding: 2px; text-align: center; cursor: pointer; font-size: 10px; overflow: hidden; }
-.win .itemcell:hover { border-color: var(--accent); }
 .win .good { color: var(--good); }
 .win .bad { color: var(--danger); }
 .win .dim { color: var(--dim); }
@@ -208,10 +206,6 @@ canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -web
 .vm-tooltip.clockwork .wrap { border-color: #170800; }
 .vm-tooltip.clockwork .content { color: #B18B25; border-color: #000000; background-color: #5F380E; }
 
-/* The web admin panel (/admin): the admin panel docked at the left of the map, resizable from its edge */
-.panel-dock { flex: 0 0 auto; width: 460px; min-width: 320px; max-width: 70vw; resize: horizontal; overflow: hidden; display: flex; border-right: 5px solid var(--border); }
-.panel-dock .win.docked { position: relative; flex: 1; border: 0; border-radius: 0; box-shadow: none; min-width: 0; }
-.panel-dock .win.docked .win-title { cursor: default; }
 /* the server schedule, beside the player options */
 .lobby .win.lobby-schedule { position: relative; width: 320px; margin-left: 8px; z-index: 1; }
 /* the crew monitor (crew.ract) */

@@ -1006,7 +1006,7 @@ class HatefulManaclesAbility extends SlabAbility {
 /** Sentinel's Compromise: a servant's brute, burn and oxygen damage becomes half as much toxin */
 class CompromiseAbility extends SlabAbility {
   override type = "/obj/effect/proc_holder/slab/compromise";
-  override rangedMousepointer = "icons/effects/compromise_target.dmi";
+  override rangedMousepointer = "icons/effects/compromise_target";
   override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
     if (super.interceptClickOn(caller, params, target)) return true;
     const user = this.rangedAbilityUser!;
@@ -1052,7 +1052,7 @@ class CompromiseAbility extends SlabAbility {
 /** Kindle: a bolt of Ratvar's light */
 class KindleAbility extends SlabAbility {
   override type = "/obj/effect/proc_holder/slab/kindle";
-  override rangedMousepointer = "icons/effects/volt_target.dmi";
+  override rangedMousepointer = "icons/effects/volt_target";
   override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom) {
     if (super.interceptClickOn(caller, params, target)) return true;
     const user = this.rangedAbilityUser!;

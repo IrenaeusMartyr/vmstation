@@ -36927,7 +36927,7 @@
       {"type": "/area/engine/engineering"}
     ],
     "cAu": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 4}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}
@@ -38233,7 +38233,7 @@
       {"type": "/area/engine/engineering"}
     ],
     "cHj": [
-      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8, "state": 2}},
+      {"type": "/obj/machinery/power/emitter/anchored", "vars": {"dir": 8}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/engine/engineering"}

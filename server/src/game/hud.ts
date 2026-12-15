@@ -47,19 +47,13 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       mob.swapHand();
       return;
     case "storage": {
-      // The original storage boxes on the hud: click an item to take it (or use your held item on it),
-      // click an empty box to put your held item in, X to close
-      const s = mob.viewingStorage as (Storage | null);
-      if (!s || !(s instanceof Storage)) return;
-      const act = String(payload.act);
-      if (act === "close") return s.closeStorage(mob);
-      if (!s.uiCanUse(mob)) return s.closeStorage(mob);
-      if (act === "insert") {
-        const held = mob.getActiveHeld();
-        if (held) s.storageInsert(held, mob);
-        return;
-      }
-      s.uiAct(mob, act === "examine" ? "examine" : act === "use" ? "use" : "take", { id: payload.id });
+      // /obj/screen/storage and its close button: an empty box takes what's in your hand. The things in the other
+      // boxes are atoms of their own, and are clicked as such
+      const s = mob.viewingStorage;
+      if (!(s instanceof Storage)) return;
+      if (payload.act === "close" || !s.uiCanUse(mob)) return s.closeStorage(mob);
+      const held = mob.getActiveHeld();
+      if (payload.act === "insert" && held) s.storageInsert(held, mob);
       return;
     }
     case "activate": {

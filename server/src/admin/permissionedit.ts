@@ -38,11 +38,12 @@ const kn = (p: Player) => keyNameOf(p, false);
 const kna = (p: Player) => keyNameOf(p, true);
 /** userkey() */
 const userkey = (key: string | null | undefined) => String(key ?? "").toLowerCase().replace(/[^a-z0-9@]/g, "");
-/** html/panels.css */
+/** html/panels.css. The search box sticks to the top of the window's scrolling body, which is where a fixed one was in a browser window of its own */
 const PANELS_CSS = `body {padding:0px;margin:0px;}
-#top {position:fixed;top:5px;left:10%;width:80%;text-align:center;background-color:#fff;border:2px solid #ccc;}
+#top {position:sticky;top:0;z-index:1;margin:5px 10%;text-align:center;color:#000;background-color:#fff;border:2px solid #ccc;}
 #main {position:relative;top:10px;left:3%;width:96%;text-align:center;z-index:0;}
 #searchable {table-layout:fixed;width:100%;text-align:center;}
+#searchable a {white-space:normal;}
 tr.norm {background-color:#f4f4f4;}
 tr.title {background-color:#ccc;}
 tr.alt {background-color:#e7e7e7;}
@@ -102,7 +103,7 @@ export async function editAdminPermissions(p: Player, action: PermissionsTab = P
 			${HR(1)}`);
     }
   } else if (!action) {
-    output.push(`<div id='main'><table id='searchable' cellspacing='0'>
+    output.push(`<div id='top'><b>Search:</b> <input type='text' id='filter' value='' style='width:70%;' data-filter='searchablerows'></div><div id='main'><table id='searchable' cellspacing='0'>
 		<thead><tr class='title'>
 		<th style='width:150px;'>USERKEY ${A({ editrights: EditRightsTask.Add }, "[+]", "small")}</th>
 		<th style='width:125px;'>RANK</th>
@@ -125,7 +126,7 @@ export async function editAdminPermissions(p: Player, action: PermissionsTab = P
       output.push("</tr>");
     }
     // search.js's updateSearch() is the filter box's data-filter
-    output.push("</tbody></table></div><div id='top'><b>Search:</b> <input type='text' id='filter' value='' style='width:70%;' data-filter='searchablerows'></div>");
+    output.push("</tbody></table></div>");
   }
   p.openWindow({ id: "holder:editrights", kind: "byond", title: "Permissions Panel", width: 1000, height: 650, data: { html: `<!DOCTYPE html><html>${output.join("")}</html>` } });
 }
@@ -168,7 +169,7 @@ async function editRightsTopic(p: Player, hrefList: Record<string, unknown>) {
     const choice = await prompts.alert(p, "Permanent changes are saved to the database for future rounds, temporary changes will affect only the current round", "Permanent or Temporary?", ["Permanent", "Temporary", "Cancel"]);
     if (choice === "Cancel" || choice === null) return;
     useDb = choice === "Permanent";
-    if (!world.players.has(p)) return;
+    if (!world.clients().includes(p)) return;
   }
   if (task !== EditRightsTask.Add) {
     D = datumForKey(adminUserkey, adminKey);
@@ -243,9 +244,7 @@ async function removeAdmin(p: Player, adminUserkey: string, adminKey: string, us
   if ((await prompts.alert(p, `Are you sure you want to remove ${adminUserkey}?`, "Confirm Removal", ["Do it", "Cancel"])) !== "Do it") return;
   adminDatums.delete(adminUserkey);
   deadmins.delete(adminUserkey);
-  const formerOwner = D?.owner ?? null;
-  D?.disassociate();
-  if (formerOwner) formerOwner.holdRank = null;
+  for (const formerOwner of D?.disassociate() ?? []) formerOwner.holdRank = null;
   const how = useDb ? "permanently" : "temporarily";
   const m1 = `${kna(p)} removed ${e(adminKey)} from the admins list ${how}`;
   const m2 = `${kn(p)} removed ${adminKey} from the admins list ${how}`;
@@ -310,11 +309,12 @@ async function changeAdminRank(p: Player, adminUserkey: string, adminKey: string
   }
   if (D) {
     // they were previously an admin: disassociated, given the rank, and associated again if online
-    const C = D.owner;
-    D.disassociate();
+    const clients = D.disassociate();
     D.rank = R;
-    if (C && !D.deadmined) D.associate(C);
-    else if (C) C.holdRank = R.name;
+    for (const C of clients) {
+      if (!D.deadmined) D.associate(C);
+      else C.holdRank = R.name;
+    }
   } else new AdminDatum(R, adminUserkey, true);
   messageAdminsHtml(m1);
   log(LogCategory.Admin, m2);
@@ -350,13 +350,10 @@ async function changeAdminFlags(p: Player, adminUserkey: string, adminKey: strin
     }
     for (const other of [...adminDatums.values(), ...deadmins.values()]) {
       if (other.rank.name !== D.rank.name) continue;
-      const C = other.owner;
-      other.disassociate();
-      if (C) other.associate(C);
+      for (const C of other.disassociate()) other.associate(C);
     }
   } else {
-    const C = D.owner;
-    D.disassociate();
+    const clients = D.disassociate();
     if (!D.rank.name.includes(`(${adminUserkey})`)) {
       // not a modified subrank: a copy of the rank for this admin alone, so the others keep theirs
       D.rank = new AdminRankDatum(`${D.rank.name}(${adminUserkey})`, newFlags, newExcludeFlags, newCanEditFlags);
@@ -367,7 +364,7 @@ async function changeAdminFlags(p: Player, adminUserkey: string, adminKey: strin
       D.rank.excludeRights = newExcludeFlags;
       D.rank.canEditRights = newCanEditFlags;
     }
-    if (C) D.associate(C);
+    for (const C of clients) D.associate(C);
   }
   messageAdminsHtml(m1);
   log(LogCategory.Admin, m2);

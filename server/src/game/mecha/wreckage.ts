@@ -39,7 +39,7 @@ export class MechWreckage extends Structure {
     // Put the dead AI inside the wreckage for recovery
     this.AI.forceMove(this);
     // Overlay for the recovery beacon
-    this.addOverlay({ icon: "icons/obj/projectiles.dmi", state: "green_laser" });
+    this.addOverlay({ icon: "icons/obj/projectiles", state: "green_laser" });
     this.AI.controlledMech = null;
     this.AI.remoteControl = null;
   }

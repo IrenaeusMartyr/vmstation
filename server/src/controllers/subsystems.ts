@@ -10,7 +10,7 @@ class InputSubsystem extends Subsystem {
   override priority = 1;
   override fire() {
     const now = Date.now();
-    for (const p of world.players) {
+    for (const p of world.clients()) {
       const mob = p.mob;
       if (!mob || !mob.heldDir || mob.destroyed) continue;
       // Steps happen on server ticks, so let one through up to half a tick early instead of making it wait
@@ -134,7 +134,7 @@ class NetworkSubsystem extends Subsystem {
   override wait = 0.5;
   override priority = 1000;
   override fire() {
-    for (const p of world.players) p.flush();
+    for (const p of world.clients()) p.flush();
   }
 }
 export const SSnetwork = Master.add(new NetworkSubsystem());

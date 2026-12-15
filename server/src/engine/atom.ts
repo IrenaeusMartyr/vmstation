@@ -258,9 +258,9 @@ export class Atom extends Datum {
   }
   /** set iconState based on whatever state you're in */
   updateIconState() {}
-  /** COMSIG_ATOM_CANREACH: whether what's inside can be reached through it */
-  canReachReact(): boolean {
-    return true;
+  /** COMSIG_ATOM_CANREACH: adds to `next` what someone must reach to reach what's inside */
+  canReachReact(next: Atom[]) {
+    next.push(this);
   }
   /** return the overlays this atom should have right now */
   buildOverlays(): Overlay[] {

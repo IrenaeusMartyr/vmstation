@@ -24,7 +24,7 @@ import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE, NO_POWER_USE } from "../machinery/machinery";
 import { PowerMachine, updateCableIconsOnTurf } from "./power";
-import { Supermatter } from "./engine";
+import { Supermatter } from "./supermatter";
 import { radiationPulse, RAD_DISTANCE_COEFFICIENT } from "../radiation";
 import { Structure } from "../objects/structures";
 import { Effect, doSparks } from "../effects/effects";
@@ -538,6 +538,14 @@ export class Singularity extends Obj {
     size -= 2;
     if (this.currentSize < size) return this.expand(size);
     return false;
+  }
+  /**
+   * What a supermatter delamination leaves starts at stage two, the smallest that grows by itself. Stage one neither
+   * moves nor eats past its own tile, so without a particle accelerator it only fades
+   */
+  startSelfFeeding() {
+    this.allowedSize = STAGE.TWO;
+    this.applyLook(STAGE.TWO);
   }
   checkEnergy() {
     if (this.energy <= 0) {
@@ -1397,7 +1405,7 @@ export function teslaZap(source: Atom, zapRange = 3, power: number, teslaFlags =
   }
   // Alright, we've done our loop, now lets see if was anything interesting in range
   if (closestAtom) {
-    beam(source, closestAtom, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5, Infinity);
+    beam(source, closestAtom, `lightning${rand(1, 12)}`, "icons/effects/beam", 5, Infinity);
     if (!(teslaFlags & TESLA_ALLOW_DUPLICATES)) shockedTargets.add(closestAtom);
     const zapdir = source.getTurf() && closestAtom.getTurf() ? dirTo(source.x, source.y, closestAtom.x, closestAtom.y) : 0;
     if (zapdir) ret = zapdir;
@@ -1495,10 +1503,18 @@ export class EnergyBall extends Singularity {
       for (const c of [...t!.contents]) if (c instanceof Carbon) this.dustMob(c);
     }
   }
+  /** The tesla's second stage is its first mini-ball, and each one makes it roam further */
+  override startSelfFeeding() {
+    this.raiseThresholds();
+    this.newMiniBall();
+  }
+  private raiseThresholds() {
+    this.energyToLower = this.energyToRaise - 20;
+    this.energyToRaise *= 1.25;
+  }
   handleEnergy() {
     if (this.energy >= this.energyToRaise) {
-      this.energyToLower = this.energyToRaise - 20;
-      this.energyToRaise *= 1.25;
+      this.raiseThresholds();
       this.playSound("sound/magic/lightning_chargeup.ogg", 100, true);
       this.addTimer(() => this.newMiniBall(), 100);
     } else if (this.energy < this.energyToLower && this.orbiting.length) {

@@ -30,9 +30,11 @@ test("featurefix", async () => {
   assert.ok(!overlays.some((o: any) => String(o.icon).includes("icons/mob/head") && o.state === "that"));
   assert.ok(overlays.some((o: any) => String(o.icon).includes("icons/mob/hands") && o.state === (gloves.itemState || gloves.iconState)));
 
-  // Storage: any item in an open bag can be taken from the hud, not only the last
+  // Storage: any item in an open bag can be taken from the hud, not only the last. The client clicks it as an atom
   {
     const { hudAction } = await import("../src/game/hud");
+    const { clickOn } = await import("../src/game/click");
+    const click = { button: "left" as const, shift: false, ctrl: false, alt: false, px: 16, py: 16 };
     const bag = world.spawn<any>("/obj/item/storage/backpack", here);
     const things = ["/obj/item/pen", "/obj/item/paper", "/obj/item/crowbar"].map((t) => world.spawn<any>(t, here));
     const M = world.spawn<any>("/mob/living/carbon/human", here);
@@ -41,10 +43,21 @@ test("featurefix", async () => {
     bag.openStorage(M, true);
     const view = M.storageView();
     assert.equal(view.items.length, 3);
-    const p: any = new Proxy({ mob: M }, { get: (t: any, k) => (k in t ? t[k] : () => undefined) });
+    const p: any = new Proxy({ mob: M, clickIntercept: null }, { get: (t: any, k) => (k in t ? t[k] : () => undefined) });
     M.client = p;
-    hudAction(p, { action: "storage", act: "take", id: view.items[0].id });
+    clickOn(M, world.get(view.items[0].id)!, click);
     assert.ok(M.held.includes(things[0]), "took the first item");
+    // An empty box puts it back, at the end
+    hudAction(p, { action: "storage", act: "insert" });
+    assert.equal(things[0].loc, bag);
+    assert.deepEqual(M.storageView().items.map((i: any) => i.id), [things[1], things[2], things[0]].map((t) => t.id));
+    // With your hands cuffed nothing comes out
+    M.nextClick = 0;
+    const cuffs = world.spawn<any>("/obj/item/restraints/handcuffs", M);
+    M.handcuffed = cuffs;
+    clickOn(M, things[1], click);
+    assert.equal(things[1].loc, bag);
+    M.handcuffed = null;
     M.client = null;
   }
 
@@ -788,34 +801,82 @@ test("featurefix", async () => {
     for (const p of [a, b, c]) world.players.delete(p as any);
   }
 
-  // The web admin panel: an admin ghost on the station, "(in panel)" in adminwho, the lobby again through the game page
+  // The web admin panel: a session of its own, beside the game or without it, and nothing of it in the round
   {
     const fs = await import("node:fs");
     const path = await import("node:path");
     const { Player } = await import("../src/net/player");
-    const { game } = await import("../src/game/hooks");
+    const { handleInput } = await import("../src/net/input");
     const { runVerb } = await import("../src/game/verbs");
     const { LOG_DIR } = await import("../src/log");
-    const { roundLog, pastRounds } = await import("../src/admin/web_panel");
-    const { Observer } = await import("../src/game/mobs/observer");
-    const chat: string[] = [];
-    const P: any = new Player("ff_panel", "FF Panel", "ff-discord-panel", null, "gamemaster" as any);
-    P.toChat = (m: string) => chat.push(m);
-    P.conn = { send() {}, leave() {} };
-    P.send = () => {};
-    world.players.add(P);
-    P.inPanel = true;
-    game.playerConnected(P);
-    assert.ok(P.mob instanceof Observer && P.mob.adminGhost, "an admin ghost");
-    assert.equal(P.mob.name, "FF Panel", "named for the admin, not a character");
-    assert.ok(!P.inLobby);
+    const { openPanel, closePanel, roundLog, pastRounds } = await import("../src/admin/web_panel");
+    const { openVerbPanel } = await import("../src/admin/verb_panel");
+    const { sessionOpensPanel } = await import("../src/admin/holder");
+    const { PanelCamera } = await import("../src/game/mobs/panel_camera");
+    const { C2S, S2C } = await import("@vmstation/shared");
+    const connect = (type: string) => {
+      const p: any = new Player("ff_panel", "FF Panel", "ff-discord-panel", null, "gamemaster" as any);
+      p.chat = [] as string[];
+      p.sent = [] as [string, any][];
+      p.windowsOpened = [] as any[];
+      p.toChat = (m: string) => p.chat.push(m);
+      p.conn = { send() {}, leave() {}, type };
+      p.send = (kind: string, d: any) => p.sent.push([kind, d]);
+      p.openWindow = (w: any) => p.windowsOpened.push(w);
+      return p;
+    };
+    const P = connect("panel");
+    const mobs = world.mobs.size;
+    openPanel(P);
+    assert.ok(P.mob instanceof PanelCamera && !P.inLobby, "a camera to look through");
+    assert.equal(P.mob.loc, null, "which is nowhere");
+    assert.equal(world.mobs.size, mobs, "no mob in the round, not even a ghost");
+    assert.ok(world.panels.has(P) && !world.players.has(P), "not a player");
+    assert.ok(P.windowsOpened.some((w: any) => w.id === "admin:panel"), "its tools open");
     runVerb(P, "adminwho", {});
-    assert.ok(chat.some((m) => m.includes("FF Panel is a gamemaster (in panel)")), chat.join("\n"));
-    const ghost = P.mob;
-    P.inPanel = false;
-    game.playerConnected(P);
-    assert.ok(!P.mob && P.inLobby && ghost.destroyed, "the game page puts them in the lobby");
-    world.players.delete(P);
+    assert.ok(P.chat.some((m: string) => m.includes("FF Panel is a gamemaster (in panel)")), P.chat.join("\n"));
+
+    // Beside the game: both are the same admin, and adminwho lists them once, in the game
+    const G = connect("game");
+    world.players.add(G);
+    P.chat.length = 0;
+    runVerb(P, "adminwho", {});
+    const who = P.chat.join("\n");
+    assert.ok(who.includes("FF Panel is a gamemaster") && !who.includes("(in panel)"), who);
+    world.players.delete(G);
+
+    // Nothing of the game reaches it and it does nothing in the round, until its map is open
+    const state = () => P.sent.filter(([k]: [string, any]) => k === S2C.adminPanel).at(-1)[1];
+    assert.equal(state().mapOpen, false);
+    const at = P.mob.getTurf();
+    handleInput(P, C2S.move, { dir: 4 });
+    assert.equal(P.mob.heldDir, 0, "no moving with the map closed");
+    const body = world.spawn<any>("/mob/living/carbon/human", here);
+    P.setMob(body);
+    assert.ok(P.mob instanceof PanelCamera && !body.client, "it takes over no mob");
+    openVerbPanel(P);
+    const verbs = P.windowsOpened.at(-1).data.verbs.map((v: any) => v.name);
+    assert.ok(verbs.includes("cmd_admin_godmode") && !verbs.includes("admin_aghost") && !verbs.includes("invisimin"), "the verbs that need a body aren't offered");
+
+    // Jumping and following open the map where they lead
+    P.mob.forceMove(here);
+    assert.ok(P.watching && P.mob.getTurf() === here && here !== at);
+    assert.equal(state().mapOpen, true);
+    assert.deepEqual([state().place.x, state().place.y, state().place.z], [here.x, here.y, here.z]);
+    runVerb(P, "panel_follow", { id: body.id });
+    assert.equal(P.mob.following, body);
+    const next = world.turfAt(here.x + 1, here.y, here.z)!;
+    body.forceMove(next);
+    assert.equal(P.mob.getTurf(), next, "it goes where they go");
+    body.qdel();
+    assert.equal(P.mob.getTurf(), next, "and stays when they are gone");
+    handleInput(P, C2S.ui, { id: "panel", action: "map", params: { open: false } });
+    assert.equal(P.watching, false);
+
+    const camera = P.mob;
+    closePanel(P);
+    assert.ok(!world.panels.has(P) && !P.mob && !camera.client, "closed with its page");
+    assert.equal(sessionOpensPanel({ discordId: "ff-discord-nobody", userkey: "ff_nobody" } as any), false, "admins only");
     // A past round's log, by category and search
     const dir = path.join(LOG_DIR, "featurefix-test", "round-999999");
     fs.mkdirSync(dir, { recursive: true });

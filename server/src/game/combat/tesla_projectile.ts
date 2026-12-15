@@ -18,7 +18,7 @@ export class TeslaProjectile extends Projectile {
   power = 10000;
 
   override fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.firer) this.chain = beam(this.firer, this, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", Infinity, Infinity);
+    if (this.firer) this.chain = beam(this.firer, this, `lightning${rand(1, 12)}`, "icons/effects/beam", Infinity, Infinity);
     super.fire(angle, directTarget);
   }
 

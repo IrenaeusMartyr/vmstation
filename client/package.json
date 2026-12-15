@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "colyseus.js": "^0.16.22",
+    "@colyseus/sdk": "^0.18.10",
     "phaser": "3.90"
   },
   "devDependencies": {

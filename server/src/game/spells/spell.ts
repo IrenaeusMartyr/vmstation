@@ -596,7 +596,7 @@ export abstract class TargetedSpell extends Spell {
  * it, and the next click on a target casts it
  */
 export abstract class PointedSpell extends Spell {
-  override rangedMousepointer = "icons/effects/throw_target.dmi";
+  override rangedMousepointer = "icons/effects/throw_target";
   override actionIconState = "projectile";
   /** Message showing to the spell owner upon deactivating pointed spell. */
   deactiveMsg = "You dispel the magic...";

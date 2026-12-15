@@ -426,7 +426,7 @@ class ShuttleSubsystem extends Subsystem {
     }
     const msg = `${escapeHtml(user.userkey ?? "")}/${escapeHtml(user.realName)} has called the shuttle. (<a href='#' data-action='ui' data-ui='admin' data-act='trigger_centcom_recall'>TRIGGER CENTCOM RECALL</a>)`;
     log(LogCategory.Admin, `${user.userkey}/${user.realName} has called the shuttle.`);
-    for (const p of world.players) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${msg}</span></span>`, ChatType.Admin);
+    for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>${msg}</span></span>`, ChatType.Admin);
   }
 
   /** centcom_recall(): CentCom turns the shuttle round, with a report saying why, if it's still the same call */

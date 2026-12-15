@@ -13,7 +13,12 @@ export class AdminDatum {
   rank: AdminRankDatum;
   /** The userkey (or the settings' name for them) this datum belongs to */
   target: string;
-  owner: Player | null = null;
+  /** The clients associated with it: the admin in the game, and the admin in the web admin panel */
+  readonly owners = new Set<Player>();
+  /** holder.owner */
+  get owner(): Player | null {
+    return [...this.owners][0] ?? null;
+  }
   deadmined = false;
   /** Made from VMSTATION_ADMINS: the target is a Discord id or username there, not a userkey */
   readonly fromSettings: boolean;
@@ -33,8 +38,7 @@ export class AdminDatum {
     deadmins.delete(this.target);
     adminDatums.set(this.target, this);
     this.deadmined = false;
-    const C = clientFor(this);
-    if (C) this.associate(C);
+    for (const C of clientsFor(this)) this.associate(C);
   }
 
   /** deactivate(): the rank held back so readmin can take it again */
@@ -42,10 +46,10 @@ export class AdminDatum {
     deadmins.set(this.target, this);
     adminDatums.delete(this.target);
     this.deadmined = true;
-    const C = this.owner ?? clientFor(this);
-    if (C) {
-      world.events.emit("adminDeactivating", C);
-      this.disassociate();
+    const clients = new Set([...this.owners, ...clientsFor(this)]);
+    for (const C of clients) world.events.emit("adminDeactivating", C);
+    this.disassociate();
+    for (const C of clients) {
       C.holdRank = this.rank.name;
       C.closeWindow("admin:panel");
     }
@@ -60,16 +64,17 @@ export class AdminDatum {
       return;
     }
     if (this.deadmined) this.activate();
-    this.owner = C;
+    this.owners.add(C);
     C.rank = this.rank.name;
     C.holdRank = null;
   }
 
-  /** disassociate() */
-  disassociate() {
-    if (!this.owner) return;
-    this.owner.rank = null;
-    this.owner = null;
+  /** disassociate(): the rank taken off its clients, who are returned */
+  disassociate(): Player[] {
+    const former = [...this.owners];
+    for (const C of former) C.rank = null;
+    this.owners.clear();
+    return former;
   }
 
   /** check_if_greater_rights_than_holder(): they have no rights, we have all the rights, it's us, or we have all theirs and more */
@@ -112,15 +117,20 @@ export function settingsNameMatches(C: Identity, name: string): boolean {
 export function sessionIsAdmin(s: Identity): boolean {
   return [...adminDatums.values(), ...deadmins.values()].some((D) => matches(s, D));
 }
+/** Whether a session may open the web admin panel: an admin, de-adminned or not, above mentor. The dev login's rank counts */
+export function sessionOpensPanel(s: Identity): boolean {
+  const ranks = [...adminDatums.values(), ...deadmins.values()].filter((D) => matches(s, D)).map((D) => D.rank.name);
+  if (!ranks.length && settings.auth.devLogin && s.discordId.startsWith("dev:") && settings.auth.devLoginRank) ranks.push(settings.auth.devLoginRank);
+  return ranks.some((rank) => rank !== "mentor");
+}
 /** GLOB.directory[target] */
-function clientFor(D: AdminDatum): Player | null {
-  for (const C of world.players) if (C.connected && matches(C, D)) return C;
-  return null;
+function clientsFor(D: AdminDatum): Player[] {
+  return world.clients().filter((C) => C.connected && matches(C, D));
 }
 
 /** The admin datum, active or deadminned, a player is or would be associated with */
 export function holderOf(C: Player): AdminDatum | null {
-  for (const D of [...adminDatums.values(), ...deadmins.values()]) if (D.owner === C || matches(C, D)) return D;
+  for (const D of [...adminDatums.values(), ...deadmins.values()]) if (D.owners.has(C) || matches(C, D)) return D;
   return null;
 }
 /** The datum for a userkey or settings name, active or deadminned */
@@ -185,7 +195,7 @@ export async function loadAdmins(noUpdate = false) {
     dbfail = true;
   }
   adminDatums.clear();
-  for (const C of world.players) {
+  for (const C of world.clients()) {
     C.rank = null;
     C.holdRank = null;
   }

@@ -17,7 +17,10 @@
     "test": "npm test -w server"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@colyseus/sdk": "^0.18.10"
+  }
 }

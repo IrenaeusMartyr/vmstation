@@ -372,11 +372,11 @@ defineType("/obj/item/smithed_sword", "/obj/item", {
   name: "unobtanium broadsword",
   desc: "A broadsword made of unobtanium, you probably shouldn't be seeing this.",
   attackVerb: ["attacked", "slashed", "stabbed", "sliced", "torn", "ripped", "diced", "cut"],
-  icon: "icons/obj/items_and_weapons.dmi",
+  icon: "icons/obj/items_and_weapons",
   iconState: "claymore",
   itemState: "claymore",
-  lefthandFile: "icons/mob/inhands/weapons/swords_lefthand.dmi",
-  righthandFile: "icons/mob/inhands/weapons/swords_righthand.dmi",
+  lefthandFile: "icons/mob/inhands/weapons/swords_lefthand",
+  righthandFile: "icons/mob/inhands/weapons/swords_righthand",
   wClass: 3,
 });
 export class SmithedSword extends Item implements SmithedThing {
@@ -402,7 +402,7 @@ registerType("/obj/item/smithed_sword", SmithedSword);
 defineType("/obj/item/twohanded/smithed_warhammer", "/obj/item/twohanded", {
   name: "unobtanium warhammer",
   desc: "A warhammer made of unobtanium, you probably shouldn't be seeing this.",
-  icon: "icons/obj/items_and_weapons.dmi",
+  icon: "icons/obj/items_and_weapons",
   iconState: "sledgehammer",
   itemState: "sledgehammer",
   force: 11,
@@ -437,7 +437,7 @@ registerType("/obj/item/twohanded/smithed_warhammer", SmithedWarhammer);
 defineType("/obj/item/pickaxe/smithed_pickaxe", "/obj/item/pickaxe", {
   name: "unobtanium pickaxe",
   desc: "A pickaxe made of unobtanium, you probably shouldn't be seeing this.",
-  icon: "icons/obj/mining.dmi",
+  icon: "icons/obj/mining",
   iconState: "spickaxe",
   itemState: "spickaxe",
 });
@@ -467,7 +467,7 @@ registerType("/obj/item/pickaxe/smithed_pickaxe", SmithedPickaxe);
 defineType("/obj/item/shovel/smithed_shovel", "/obj/item/shovel", {
   name: "unobtanium shovel",
   desc: "A shovel made of unobtanium, you probably shouldn't be seeing this.",
-  icon: "icons/obj/mining.dmi",
+  icon: "icons/obj/mining",
   iconState: "shovel",
 });
 export class SmithedShovel extends Item implements SmithedThing {
@@ -646,11 +646,11 @@ class HandLoaded extends BallisticGun {
 defineType("/obj/item/gun/ballistic/bow", "/obj/item/gun/ballistic", {
   name: "bow",
   desc: "A sturdy bow made out of wood and reinforced with iron.",
-  icon: "icons/obj/guns/projectile.dmi",
+  icon: "icons/obj/guns/projectile",
   iconState: "bow_unloaded",
   itemState: "bow",
-  lefthandFile: "icons/mob/inhands/weapons/guns_lefthand.dmi",
-  righthandFile: "icons/mob/inhands/weapons/guns_righthand.dmi",
+  lefthandFile: "icons/mob/inhands/weapons/guns_lefthand",
+  righthandFile: "icons/mob/inhands/weapons/guns_righthand",
   fireSound: "sound/weapons/grenadelaunch.ogg",
   magType: "/obj/item/ammo_box/magazine/internal/bow",
   weaponWeight: 3,
@@ -706,8 +706,8 @@ defineType("/obj/item/gun/ballistic/automatic/speargun/crossbow", "/obj/item/gun
   icon: `${DWARF_ICONS}/obj/guns/projectile.dmi`,
   iconState: "dwarf_crossbow",
   itemState: "crossbow",
-  lefthandFile: "icons/mob/inhands/weapons/guns_lefthand.dmi",
-  righthandFile: "icons/mob/inhands/weapons/guns_righthand.dmi",
+  lefthandFile: "icons/mob/inhands/weapons/guns_lefthand",
+  righthandFile: "icons/mob/inhands/weapons/guns_righthand",
   wClass: 4,
   force: 10,
   fireSound: "sound/weapons/grenadelaunch.ogg",

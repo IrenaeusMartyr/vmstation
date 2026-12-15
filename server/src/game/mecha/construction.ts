@@ -107,7 +107,7 @@ export class MechChassis extends MechaPart {
     item.qdel();
     this.remainingParts = this.remainingParts.filter((t) => t !== part);
     if (!this.remainingParts.length) {
-      this.icon = "icons/mecha/mech_construction.dmi";
+      this.icon = "icons/mecha/mech_construction";
       this.density = true;
       this.index = 1;
       this.updateParent(p);

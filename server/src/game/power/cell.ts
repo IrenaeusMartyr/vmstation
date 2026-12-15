@@ -68,7 +68,7 @@ export class Cell extends StockPart {
 
   override buildOverlays() {
     const o: { icon: string; state: string; layer?: number }[] = [];
-    if (this.grownBattery) o.push({ icon: "icons/obj/power.dmi", state: "grown_wires" });
+    if (this.grownBattery) o.push({ icon: "icons/obj/power", state: "grown_wires" });
     if (this.isType("/obj/item/stock_parts/cell/infinite/abductor")) return o;
     if (this.charge < 0.01) return o;
     o.push({ icon: this.icon, state: this.charge / this.maxcharge >= 0.995 ? "cell-o2" : "cell-o1" });

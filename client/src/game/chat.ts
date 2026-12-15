@@ -17,6 +17,9 @@ import { sound } from "./sound";
 const INPUT_HINT = "Press T to talk, O for OOC, Enter to send";
 const INPUT_HINT_FOCUSED = "Press Tab to unfocus chat window";
 
+/** The input bar's modes in the game. The first is what it goes back to after a message */
+const GAME_MODES = ["say", "me", "whisper", "ooc", "looc", "adminhelp", "command"] as const;
+
 export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | "asay" | "msay" | "dsay" | "command";
 
 /** The flag internal output passes so it doesn't count as hearing from the server */
@@ -245,7 +248,13 @@ class Chat {
   /** $last_message: the text of the last message, for combining */
   private lastMessage: string | null = null;
 
-  mount(root: HTMLElement) {
+  private modes: readonly SayMode[] = GAME_MODES;
+  private hints = { idle: INPUT_HINT, focused: INPUT_HINT_FOCUSED };
+
+  /** `modes` and `hints` are the admin panel's, which has no body to speak with and no map to unfocus to */
+  mount(root: HTMLElement, modes: readonly SayMode[] = GAME_MODES, hints = this.hints) {
+    this.modes = modes;
+    this.hints = hints;
     this.messages = h("div", { id: "messages" });
     this.body = h("div", { class: "chat-body" }, this.messages);
     this.pingDot = h("i", { class: "fas fa-circle", id: "pingDot" });
@@ -308,8 +317,8 @@ class Chat {
     }
     this.wireOutputEvents();
 
-    this.mode = h("select", null, ...["say", "me", "whisper", "ooc", "looc", "adminhelp", "command"].map((m) => h("option", { value: m }, m))) as HTMLSelectElement;
-    this.input = h("input", { placeholder: INPUT_HINT, maxlength: "1024" }) as HTMLInputElement;
+    this.mode = h("select", null, ...modes.map((m) => h("option", { value: m }, m))) as HTMLSelectElement;
+    this.input = h("input", { placeholder: hints.idle, maxlength: "1024" }) as HTMLInputElement;
     this.wireInputBar();
     root.append(this.output, h("div", { class: "chat-input" }, this.mode, this.input));
 
@@ -454,7 +463,7 @@ class Chat {
         else if (text) net.send(C2S.say, { text, mode: this.mode.value });
         this.input.value = "";
         this.input.blur();
-        this.mode.value = "say";
+        if (this.modes === GAME_MODES) this.mode.value = "say";
         if (typingSent) net.send(C2S.typing, { typing: false });
         typingSent = false;
         e.stopPropagation();
@@ -476,11 +485,11 @@ class Chat {
     this.input.addEventListener("input", updateTyping);
     // A hint for leaving the bar while it has the focus, and for getting into it while it doesn't
     this.input.addEventListener("focus", () => {
-      this.input.placeholder = INPUT_HINT_FOCUSED;
+      this.input.placeholder = this.hints.focused;
       updateTyping();
     });
     this.input.addEventListener("blur", () => {
-      this.input.placeholder = INPUT_HINT;
+      this.input.placeholder = this.hints.idle;
       updateTyping();
     });
   }

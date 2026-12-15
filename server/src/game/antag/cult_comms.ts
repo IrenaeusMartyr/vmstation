@@ -347,7 +347,7 @@ export class MasterCultMark extends MasterAction {
 /** /obj/effect/proc_holder/cultmark: the Master's next click marks the target */
 class CultMarkHolder extends ProcHolder {
   override type = "/obj/effect/proc_holder/cultmark";
-  override rangedMousepointer = "icons/effects/cult_target.dmi";
+  override rangedMousepointer = "icons/effects/cult_target";
   override hasAction = false;
 
   constructor(private attachedAction: MasterCultMark | null) {
@@ -496,7 +496,7 @@ export class MasterPulse extends MasterAction {
 /** /obj/effect/proc_holder/pulse: one click to seize, another to send */
 class PulseHolder extends ProcHolder {
   override type = "/obj/effect/proc_holder/pulse";
-  override rangedMousepointer = "icons/effects/throw_target.dmi";
+  override rangedMousepointer = "icons/effects/throw_target";
   override hasAction = false;
 
   constructor(private attachedAction: MasterPulse | null) {
@@ -535,7 +535,7 @@ class PulseHolder extends ProcHolder {
     if (!from || !to || getDist(from, to) >= 16) return false;
     // No volume given, so the sound plays at none
     target.playSound("sound/magic/exit_blood.ogg", 0);
-    beam(throwee, target, "sendbeam", "icons/effects/beam.dmi", 4);
+    beam(throwee, target, "sendbeam", "icons/effects/beam", 4);
     throwee.forceMove(to);
     world.spawn("/obj/effect/temp_visual/cult/sparks", to, { dir: user.dir });
     action.throwing = false;

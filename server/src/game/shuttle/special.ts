@@ -11,7 +11,7 @@ import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { SSobj } from "../../controllers/subsystems";
-import { EnergyCannon } from "../power/engine";
+import { EnergyCannon } from "../power/supermatter";
 import { Forcefield } from "../objects/forcefields";
 import { Table, WoodTable } from "../objects/tables";
 import { Living } from "../mobs/living";

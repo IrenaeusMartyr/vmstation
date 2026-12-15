@@ -542,7 +542,7 @@ export function makeCultist(L: Living): boolean {
 // The halo, in place of overlays_standing[HALO_LAYER]
 world.events.on("humanOverlays", (h: Human, out: Overlay[]) => {
   const halo = halos.get(h);
-  if (halo) out.push({ icon: "icons/effects/32x64.dmi", state: halo, layer: overlayLayer(MobLayer.Halo) });
+  if (halo) out.push({ icon: "icons/effects/32x64", state: halo, layer: overlayLayer(MobLayer.Halo) });
 });
 
 // Soulstones and constructs ask through these, as they come before the cult in the load order

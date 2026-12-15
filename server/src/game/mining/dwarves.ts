@@ -283,7 +283,7 @@ defineType("/datum/outfit/dorf", "/datum/outfit", {
 defineType("/obj/item/reagent_containers/food/drinks/wooden_mug", "/obj/item/reagent_containers/food/drinks", {
   name: "wooden mug",
   desc: "A mug for serving hearty brews.",
-  icon: "icons/obj/drinks.dmi",
+  icon: "icons/obj/drinks",
   iconState: "manlydorfglass",
   itemState: "manlydorfglass",
   spillable: true,

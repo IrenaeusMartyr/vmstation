@@ -91,14 +91,15 @@ function jumpToMob(p: Player, M: Mob): void {
   } else A.toChat("This mob is not located in the game world.");
 }
 
-/** jumptocoord() */
-async function jumpToCoord(p: Player): Promise<void> {
+/** jumptocoord(): asks for the coordinates it isn't given (a chat link's) */
+async function jumpToCoord(p: Player, a: Record<string, unknown>): Promise<void> {
   if (!p.mob) return;
-  const tx = await prompts.num(p.mob, "Jump to Coordinate", "tx");
+  const coordinate = async (name: "x" | "y" | "z") => (typeof a[name] === "number" && Number.isInteger(a[name]) ? a[name] : p.mob && (await prompts.num(p.mob, "Jump to Coordinate", `t${name}`)));
+  const tx = await coordinate("x");
   if (tx === null) return;
-  const ty = await prompts.num(p.mob, "Jump to Coordinate", "ty");
+  const ty = await coordinate("y");
   if (ty === null) return;
-  const tz = await prompts.num(p.mob, "Jump to Coordinate", "tz");
+  const tz = await coordinate("z");
   if (tz === null) return;
   const T = world.turfAt(tx, ty, tz);
   if (T) p.mob.forceMove(T);
@@ -170,7 +171,7 @@ addVerb({ name: "admin_jumptomob", label: "Jump to Mob", category: "Admin", righ
   const M = await mobArg(p, a, "Jump to Mob");
   if (M) jumpToMob(p, M);
 } });
-addVerb({ name: "admin_jumptocoord", label: "Jump to Coordinate", category: "Admin", rights: R_ADMIN, run: (p) => void jumpToCoord(p) });
+addVerb({ name: "admin_jumptocoord", label: "Jump to Coordinate", category: "Admin", rights: R_ADMIN, run: (p, a) => void jumpToCoord(p, a) });
 addVerb({ name: "admin_jumptokey", label: "Jump to Key", category: "Admin", rights: R_ADMIN, run: (p) => void jumpToKey(p) });
 addVerb({ name: "admin_getmob", label: "Get Mob", category: "Admin", rights: R_ADMIN, run: async (p, a) => {
   const M = await mobArg(p, a, "Mob to teleport");

@@ -1,5 +1,6 @@
 // game/objects/effects/mines.dm: mines that go off when something walks over them, and the pickup orbs that go off
 // for whoever touches them. The red orb is the blood contract's bloodbath (mining/lavaland/necropolis_chests.dm).
+import { CloseCode } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { MovementType, type Movable } from "../../engine/movable";
@@ -80,7 +81,7 @@ export class KickMine extends Mine {
   protected override mineEffect(victim: Movable): void {
     if (!(victim instanceof Living) || !victim.client) return;
     victim.toChat("<span class='userdanger'>You have been kicked FOR NO REISIN!</span>");
-    victim.client.conn?.leave(4001);
+    victim.client.conn?.leave(CloseCode.Kicked);
   }
 }
 

@@ -262,7 +262,7 @@ export function loadSettings(): AppSettings {
     process.env.VMSTATION_ENV = "mimic-production";
     console.log("[config] VMSTATION_MIMIC_PRODUCTION is on. Testing shortcuts are off");
   }
-  const port = num("PORT", 3000);
+  const port = num("PORT", 13130);
   const users: Record<string, AdminRank> = {};
   for (const pair of list("ADMINS")) {
     const i = pair.lastIndexOf(":");

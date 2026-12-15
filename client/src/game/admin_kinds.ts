@@ -4,7 +4,7 @@ import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 import { askConfirm, askText } from "./dialogs";
 import { BtnState, bar, button, section } from "./kinds_ntos";
-import { net } from "./net";
+import { IN_PANEL, net } from "./net";
 
 function tabs(c: WinCtx, names: string[]) {
   const cur = (c.state.tab ??= names[0]);
@@ -12,19 +12,37 @@ function tabs(c: WinCtx, names: string[]) {
 }
 
 
-registerWindow("adminpanel", (c) => {
-  const d = c.data;
-  const can = d.can ?? {};
-  // tabs follow the original rights flags: Players/Round need ADMIN, Fun needs FUN or SOUND, Server needs SERVER, Debug needs DEBUG
-  const names = [
+/** What an admin's rights open, by the original rights flags */
+export interface AdminRights {
+  admin: boolean;
+  server: boolean;
+  debug: boolean;
+  fun: boolean;
+  ban: boolean;
+  sound: boolean;
+  spawn: boolean;
+  permissions: boolean;
+  poll: boolean;
+}
+
+/** The admin panel's tabs: Players and Round need ADMIN, Fun needs FUN, SOUND or SPAWN, Server SERVER and Debug DEBUG */
+export function adminTabs(can: AdminRights): string[] {
+  return [
     ...(can.admin ? ["Players"] : []), "Tickets",
     ...(can.admin || can.server ? ["Round"] : []),
     ...(can.fun || can.sound || can.spawn ? ["Fun"] : []),
     ...(can.server ? ["Server"] : []),
     ...(can.debug ? ["Debug"] : []),
   ];
+}
+
+registerWindow("adminpanel", (c) => {
+  const d = c.data;
+  const can = d.can as AdminRights;
+  const names = adminTabs(can);
   if (!names.includes(c.state.tab)) c.state.tab = names[0];
-  c.body.append(
+  // The web admin panel's page has the tabs and these buttons in its own menu
+  if (!IN_PANEL) c.body.append(
     tabs(c, names),
     h("div", { class: "row", style: "justify-content:space-between;align-items:center" },
       h("span", { class: "dim" }, `Rank: ${d.rank} (${d.rights})`),
@@ -36,10 +54,6 @@ registerWindow("adminpanel", (c) => {
       ),
     ),
   );
-  // The web admin panel: jump between the levels (the station, lavaland, CentCom and the rest)
-  if (d.panel && can.admin) {
-    c.body.append(h("div", { class: "row" }, h("span", { class: "dim" }, "Maps: "), ...d.levels.map((l: any) => h("button", { title: l.trait, onclick: () => c.act("jumpz", { z: l.z }) }, `${l.z}: ${l.name}`))));
-  }
   const tab = c.state.tab;
   if (tab === "Players") {
     const filter = h("input", { placeholder: "filter by userkey / name / job", "data-key": "pf", value: c.state.pf ?? "", style: "width:100%" }) as HTMLInputElement;
@@ -111,7 +125,7 @@ registerWindow("adminpanel", (c) => {
         h("button", { onclick: () => c.act("stopsound") }, "Stop Music"),
         h("button", { onclick: async () => { const u = await askText("Lobby title screen image URL"); if (u) c.act("titlescreen", { url: u }); } }, "Set Title Screen"),
       )),
-      h("div", { class: "section" }, h("h3", null, "Spawning"), h("div", { class: "row" }, h("button", { onclick: () => c.act("aghost") }, "Aghost"))),
+      IN_PANEL ? "" : h("div", { class: "section" }, h("h3", null, "Spawning"), h("div", { class: "row" }, h("button", { onclick: () => c.act("aghost") }, "Aghost"))),
       h("div", { class: "section" }, h("h3", null, "Trigger Event"), h("div", { class: "row" }, ...(d.events ?? []).map((e: any) => h("button", { onclick: async () => await askConfirm(`Trigger ${e.name}?`) && c.act("event", { event: e.id }) }, e.name)))),
     );
   } else if (tab === "Server" && d.server) {
@@ -130,14 +144,18 @@ function fmtUptime(s: number) {
 function serverTab(c: WinCtx, d: any) {
   const sv = d.server;
   const out = h("div", { style: "font-family:monospace;font-size:11px;white-space:pre-wrap;height:220px;overflow-y:auto;background:#000;color:#ccc;padding:4px;border:1px solid #444" }, ...sv.log.map((l: string) => h("div", { style: l.startsWith(">") ? "color:#8f8" : "" }, l)));
-  const input = h("input", { placeholder: "console command (help for a list)", "data-key": "cmd", style: "width:100%;font-family:monospace" }) as HTMLInputElement;
+  const input = h("input", { placeholder: "console command (help for a list)", "data-key": "cmd", value: c.state.cmd ?? "", style: "width:100%;font-family:monospace" }) as HTMLInputElement;
   const hist: string[] = (c.state.hist ??= []);
   let hi = hist.length;
+  // What is being typed, and where the output was scrolled to, outlast a refresh
+  input.addEventListener("input", () => (c.state.cmd = input.value));
+  out.addEventListener("scroll", () => (c.state.scrolled = out.scrollTop + out.clientHeight < out.scrollHeight - 4 ? out.scrollTop : null));
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && input.value.trim()) {
       hist.push(input.value);
       c.act("console", { line: input.value });
-      input.value = "";
+      input.value = c.state.cmd = "";
+      c.state.scrolled = null;
     } else if (e.key === "ArrowUp" && hi > 0) input.value = hist[--hi];
     else if (e.key === "ArrowDown") input.value = hi < hist.length - 1 ? hist[++hi] : ((hi = hist.length), "");
   });
@@ -166,7 +184,7 @@ function serverTab(c: WinCtx, d: any) {
     ),
     h("div", { class: "section" }, h("h3", null, "Console"), out, input),
   );
-  out.scrollTop = out.scrollHeight;
+  out.scrollTop = c.state.scrolled ?? out.scrollHeight;
 }
 
 // The original Debug verbs: controller overview, powernets, del-all, air status...
@@ -284,7 +302,7 @@ registerWindow("bans", (c) => {
 registerWindow("spawn", (c) => {
   const q = h("input", { placeholder: "search types (e.g. toolbox)", "data-key": "q", value: c.state.q ?? c.data.q ?? "", style: "width:100%" }) as HTMLInputElement;
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") { c.state.q = q.value; c.act("searchtypes", { q: q.value }); } });
-  c.body.append(q, h("div", { class: "dim" }, "Enter to search, click to spawn under you."), ...c.data.results.map((t: string) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("spawn", { type: t, count: 1 }); } }, t))));
+  c.body.append(q, h("div", { class: "dim" }, IN_PANEL ? "Enter to search, click to spawn it at the middle of the map." : "Enter to search, click to spawn under you."), ...c.data.results.map((t: string) => h("div", null, h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); c.act("spawn", { type: t, count: 1 }); } }, t))));
 });
 
 // Character customization editor. Every field of a human's looks in one window

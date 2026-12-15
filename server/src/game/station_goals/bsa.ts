@@ -146,7 +146,7 @@ export class BsaFull extends Bsa {
   /** Initialize(mapload, cannon_direction) */
   setup(direction: number) {
     this.dir = direction;
-    this.icon = "icons/obj/lavaland/cannon.dmi";
+    this.icon = "icons/obj/lavaland/cannon";
     this.iconState = direction === EAST ? "cannon_east" : "cannon_west";
     this.pixelX = -192;
     this.pixelY = -32;
@@ -163,7 +163,7 @@ export class BsaFull extends Bsa {
     this.reload();
   }
   override buildOverlays() {
-    return [{ icon: "icons/obj/lavaland/cannon.dmi", state: this.dir === EAST ? "top_east" : "top_west", layer: 4.1 }] as ReturnType<Bsa["buildOverlays"]>;
+    return [{ icon: "icons/obj/lavaland/cannon", state: this.dir === EAST ? "top_east" : "top_west", layer: 4.1 }] as ReturnType<Bsa["buildOverlays"]>;
   }
   frontTurf() {
     return world.turfAt(this.dir === WEST ? this.x - 7 : this.x + 4, this.y, this.z) ?? this.getTurf();
@@ -181,7 +181,7 @@ export class BsaFull extends Bsa {
         for (const c of [...t.contents]) c.exAct(1);
         t.exAct(1);
       }
-      beam(point, target, "bsa_beam", "icons/effects/beam.dmi", 50, 500);
+      beam(point, target, "bsa_beam", "icons/effects/beam", 50, 500);
       if (typeExists("/obj/effect/temp_visual/bsa_splash")) world.spawn("/obj/effect/temp_visual/bsa_splash", point);
     }
     const where = bullseye ? `${bullseye.area.name} (${bullseye.x}, ${bullseye.y}, ${bullseye.z})` : "nowhere";

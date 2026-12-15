@@ -1,15 +1,25 @@
-// The web admin panel at /admin: administration without joining the game. The panel is the game client in
-// panel mode: the admin is put on the station as an admin ghost (out of the lobby, or out of their body) with
-// the admin panel docked beside the map, and adminwho shows them "(in panel)". Past rounds come from the
-// database's round table and the round's log folder.
+// The web admin panel at /admin: a page of admin tools, for running the server without being in the game. Each panel is
+// a session of its own (a Player in world.panels, never in world.players), so an admin can have it open beside the
+// game, or without ever joining. It has no body, no ghost and no place in the lobby. Its map looks through a camera
+// that is not in the world (game/mobs/panel_camera.ts). The admin channels, adminhelps, OOC, deadchat and the
+// announcements reach it like any other admin. Past rounds come from the database's round table and the round's log
+// folder.
 import fs from "node:fs";
 import path from "node:path";
+import { ChatType, CloseCode, S2C, type AdminPanelPacket } from "@vmstation/shared";
+import { Master, Subsystem } from "../controllers/master";
 import type { Player } from "../net/player";
 import { db, type PastRound, type RoundRecords } from "../database/db";
 import { ADDRESS_LOG, LOG_DIR, readLogFile } from "../log";
 import { world } from "../engine/world";
-import { Living } from "../game/mobs/living";
-import { Observer, ghostize, makeObserver } from "../game/mobs/observer";
+import { escapeHtml, type Atom } from "../engine/atom";
+import { Movable } from "../engine/movable";
+import { PanelCamera } from "../game/mobs/panel_camera";
+import { addVerb, adminContextItems, runVerb } from "../game/verbs";
+import { registerUI } from "../game/ui";
+import { adminPanelData, openAdminPanel } from "./admin";
+import { holderOf } from "./holder";
+import { R_ADMIN } from "./rights";
 
 /** How many past rounds the panel lists */
 const PAST_ROUNDS_SHOWN = 100;
@@ -20,35 +30,134 @@ const ROUND_DIR = /^round-(\d+)$/;
 /** A log line: "[hh:mm:ss] CATEGORY: text" */
 const LOG_LINE = /^\[(\d\d:\d\d:\d\d)\] ([A-Z]+): (.*)$/;
 
-/** The ghost the panel made, so a later game login sends its owner back to the lobby instead */
-const panelGhosts = new WeakSet<Observer>();
+/** The camera of a web admin panel, or null for a player */
+export const panelCameraOf = (p: Player): PanelCamera | null => (p.mob instanceof PanelCamera ? p.mob : null);
 
-/** The admin opened the panel: an admin ghost on the station, wherever they were */
-export function enterPanel(p: Player) {
-  const M = p.mob;
-  if (!M || p.inLobby || M.isType("/mob/dead/new_player")) {
-    const ghost = makeObserver(p);
-    // Watching from the panel, not playing: the ghost goes by the admin's key, not their character
-    ghost.name = ghost.realName = p.key;
-    ghost.adminGhost = true;
-    panelGhosts.add(ghost);
-    p.inLobby = false;
-  } else if (M instanceof Living) {
-    const ghost = ghostize(M, true);
-    if (ghost instanceof Observer) ghost.adminGhost = true;
-  } else if (M instanceof Observer) {
-    M.adminGhost = true;
-  }
-  p.toChat("<span class='adminnotice'>You are in the admin panel. adminwho shows you as in the panel.</span>");
+/** The middle of a level */
+function middleOf(z: number) {
+  const L = world.level(z);
+  return L ? world.turfAt(Math.floor(L.width / 2), Math.floor(L.height / 2), z) ?? null : null;
 }
 
-/** The admin came back through the game page: the panel's ghost is dropped and they go to the lobby */
-export function leavePanel(p: Player): boolean {
-  const M = p.mob;
-  if (!(M instanceof Observer) || !panelGhosts.has(M)) return false;
-  panelGhosts.delete(M);
-  p.setMob(null);
-  M.qdel();
+/** An admin opened the panel */
+export function openPanel(p: Player) {
+  // Closed again before it was ready
+  if (!p.connected) return;
+  p.inPanel = true;
+  p.inLobby = false;
+  const camera = new PanelCamera(`${p.key} (in panel)`);
+  camera.client = p;
+  camera.eye = middleOf(world.stationZ);
+  // A tool that takes the admin somewhere (Jump to Mob, a follow link in the chat) opens the map there
+  camera.onMoved = () => setWatching(p, true);
+  camera.onPicked = (A) => runVerb(p, "context", { id: A.id });
+  p.mob = camera;
+  world.panels.add(p);
+  sendPanelState(p);
+  if (p.isAdmin()) openAdminPanel(p);
+  tellAdmins(p, "opened the admin panel");
+}
+
+/** The panel's page was closed */
+export function closePanel(p: Player) {
+  holderOf(p)?.owners.delete(p);
+  if (!world.panels.delete(p)) return;
+  if (p.mob) p.mob.client = null;
+  p.mob = null;
+  tellAdmins(p, "closed the admin panel");
+}
+
+function tellAdmins(p: Player, what: string) {
+  for (const a of world.clients()) if (a.isAdmin() && a !== p) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${what}.</span>`, ChatType.Admin);
+}
+
+/** The map is sent only while it is open, and only to those who could ghost out and look (R_ADMIN) */
+function setWatching(p: Player, open: boolean) {
+  const watching = open && p.checkRights(R_ADMIN);
+  if (watching !== p.watching) {
+    p.watching = watching;
+    if (p.mob) p.mob.heldDir = 0;
+    p.resetView();
+  }
+  sendPanelState(p);
+}
+
+const sentStates = new WeakMap<Player, string>();
+function sendPanelState(p: Player) {
+  const camera = panelCameraOf(p);
+  const T = camera?.getTurf();
+  const state: AdminPanelPacket = {
+    rank: p.rank,
+    heldRank: p.holdRank,
+    canMap: p.checkRights(R_ADMIN),
+    mapOpen: p.watching,
+    place: T && p.checkRights(R_ADMIN) ? { area: T.area.name, x: T.x, y: T.y, z: T.z, following: camera?.following?.name ?? null } : null,
+    levels: world.levels.map((L) => ({ z: L.z, name: L.name })),
+  };
+  const json = JSON.stringify(state);
+  if (sentStates.get(p) === json) return;
+  sentStates.set(p, json);
+  p.send(S2C.adminPanel, state);
+}
+
+const sentData = new WeakMap<Player, string>();
+/** Keeps the open panels up to date, and lets go of whoever has stopped being an admin */
+class PanelSubsystem extends Subsystem {
+  override name = "Admin Panels";
+  override wait = 20;
+  override fire() {
+    for (const p of [...world.panels]) {
+      if (!p.rank && !p.holdRank) {
+        p.send(S2C.kicked, { reason: "You are not an admin any more." });
+        p.conn?.leave(CloseCode.Kicked);
+        continue;
+      }
+      if (p.watching && !p.checkRights(R_ADMIN)) setWatching(p, false);
+      else sendPanelState(p);
+      if (!p.isAdmin()) continue;
+      const data = adminPanelData(p);
+      const json = JSON.stringify(data);
+      if (sentData.get(p) === json) continue;
+      sentData.set(p, json);
+      p.updateWindow("admin:panel", data);
+    }
+  }
+}
+Master.add(new PanelSubsystem());
+
+registerUI("panel", (p, action, params) => {
+  const camera = panelCameraOf(p);
+  if (!camera) return;
+  switch (action) {
+    // The page opens its sections itself: one is opened again after Readmin
+    case "open":
+      if (p.isAdmin()) openAdminPanel(p);
+      return;
+    case "map":
+      setWatching(p, params.open === true);
+      return;
+    case "level": {
+      const T = middleOf(Number(params.z));
+      if (T && p.checkRights(R_ADMIN)) camera.forceMove(T);
+      return;
+    }
+    case "darkness":
+      camera.toggleDarkness();
+      return;
+  }
+});
+
+addVerb({ name: "panel_follow", label: "Follow", category: "hidden", rights: R_ADMIN, available: (p) => p.inPanel, run: (p, a) => {
+  const target = world.get(Number(a.id));
+  if (target) panelFollow(p, target);
+} });
+adminContextItems.push((p, target) => (p.inPanel && target instanceof Movable && p.checkRights(R_ADMIN) ? [{ label: "Follow", verb: "panel_follow", args: { id: target.id } }] : []));
+
+/** Follow something from the panel. Returns whether this is a panel, which has no ghost to do it with */
+export function panelFollow(p: Player, target: Atom | null | undefined): boolean {
+  const camera = panelCameraOf(p);
+  if (!camera) return false;
+  if (target instanceof Movable && p.checkRights(R_ADMIN)) camera.follow(target);
   return true;
 }
 
@@ -114,9 +223,4 @@ export async function roundLog(id: number, category: string, filter: string): Pr
     records: await db.roundRecords(id),
     truncated: lines.length > ROUND_LOG_LINES,
   };
-}
-
-/** The levels an admin in the panel can jump between */
-export function panelLevels() {
-  return world.levels.map((l) => ({ z: l.z, name: l.name, trait: l.trait }));
 }

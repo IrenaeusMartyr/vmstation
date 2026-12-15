@@ -106,7 +106,7 @@ export class KirbyPlant extends TwoHanded {
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/twohanded/required/kirbyplants/random")) {
-      this.icon = "icons/obj/flora/plants.dmi";
+      this.icon = "icons/obj/flora/plants";
       this.iconState = pick(PLANTS);
     }
   }

@@ -1,8 +1,8 @@
 // headless smoke test: dev-logs in, joins the station, latejoins, walks around, talks.
-// usage: VMSTATION_URL=http://localhost:3100 npx tsx tools/scripts/testing/smoke-client.ts [name]
-import { Client } from "colyseus.js";
+// usage: VMSTATION_URL=http://localhost:13131 npx tsx tools/scripts/testing/smoke-client.ts [name]
+import { Client } from "@colyseus/sdk";
 
-const base = process.env.VMSTATION_URL ?? "http://localhost:3100";
+const base = process.env.VMSTATION_URL ?? "http://localhost:13131";
 const name = process.argv[2] ?? "smokey";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

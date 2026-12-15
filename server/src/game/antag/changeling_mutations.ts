@@ -227,7 +227,7 @@ class TentacleProjectile extends Projectile {
   private chain: Beam | null = null;
 
   override fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.firer) this.chain = beam(this.firer, this, "tentacle", "icons/effects/beam.dmi", Infinity, Infinity, "/obj/effect/ebeam", 1);
+    if (this.firer) this.chain = beam(this.firer, this, "tentacle", "icons/effects/beam", Infinity, Infinity, "/obj/effect/ebeam", 1);
     super.fire(angle, directTarget);
   }
 

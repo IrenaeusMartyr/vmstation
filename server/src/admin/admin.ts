@@ -27,7 +27,7 @@ import { Master } from "../controllers/master";
 import { airOf } from "../game/atmos/air";
 import { reloadSettings } from "../config";
 import { registerUI } from "../game/ui";
-import { panelLevels, pastRounds, roundLog } from "./web_panel";
+import { panelFollow, pastRounds, roundLog } from "./web_panel";
 import { adminPM, panelTickets, closeTicket, adminTicketLog } from "./ahelp";
 import { beam } from "../game/effects/beam";
 import { explosion } from "../game/explosion";
@@ -59,7 +59,7 @@ import { CentcomPod, launchPod } from "../game/cargo/supplypod";
 import { openPodLauncher, LaunchChoice, DamageChoice, ExplosionChoice } from "./podlauncher";
 import { SSshuttle } from "../game/shuttle/emergency";
 import { messageAdmins } from "../game/announce";
-import { keyName } from "../game/investigate";
+import { areaCoord, keyName } from "../game/investigate";
 import { Nuke, randomNukecode } from "../game/antag/nukeops";
 import { printCommandReport } from "../game/machinery/comms";
 
@@ -122,7 +122,7 @@ void import("../game/events/events").then((m) => (evCache = m.eventList()));
 function adminLog(p: Player, op: string, target: string, text: string) {
   log(LogCategory.Admin, `${p.userkey} ${op} ${target}: ${text}`);
   void db.adminLog(p.userkey, op, target, text, SSticker.roundId);
-  for (const a of world.players) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, ChatType.Admin);
+  for (const a of world.clients()) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(p.key)} ${escapeHtml(text)}</span>`, ChatType.Admin);
 }
 
 /** Turns an atom into the view-variables list. Only plain data, functions skipped */
@@ -199,15 +199,16 @@ export function openAdminPanel(p: Player) {
   });
 }
 
-function adminPanelData(p: Player) {
+/** What the panel's tabs show. An admin is sent only the tabs their rank opens */
+export function adminPanelData(p: Player) {
   const r = p.rights;
   return {
     rank: p.rank,
     rights: rightsToString(r),
-    can: { admin: !!(r & R_ADMIN), server: !!(r & R_SERVER), debug: !!(r & R_DEBUG), fun: !!(r & R_FUN), ban: !!(r & R_BAN), sound: !!(r & R_SOUND), spawn: !!(r & R_SPAWN), permissions: !!(r & R_PERMISSIONS) },
+    can: { admin: !!(r & R_ADMIN), server: !!(r & R_SERVER), debug: !!(r & R_DEBUG), fun: !!(r & R_FUN), ban: !!(r & R_BAN), sound: !!(r & R_SOUND), spawn: !!(r & R_SPAWN), permissions: !!(r & R_PERMISSIONS), poll: !!(r & R_POLL) },
     server: r & R_SERVER ? serverData() : null,
     debug: r & R_DEBUG ? debugData() : null,
-    players: [...world.players].map((x) => ({
+    players: !(r & R_ADMIN) ? [] : [...world.players].map((x) => ({
       userkey: x.userkey,
       key: x.key,
       connected: x.connected,
@@ -221,8 +222,6 @@ function adminPanelData(p: Player) {
     modes: ["secret", ...modeTags()],
     events: eventListCached(),
     chat: chatState,
-    panel: p.inPanel,
-    levels: panelLevels(),
   };
 }
 
@@ -252,7 +251,7 @@ function debugData() {
 /** Original check_rights() per panel action. 0 = any admin. Actions missing here are refused */
 const ACTION_RIGHTS: Record<string, number> = {
   refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0, ping: 0,
-  rounds: R_ADMIN, roundlog: R_ADMIN, respawn: R_ADMIN, jumpz: R_ADMIN,
+  rounds: R_ADMIN, roundlog: R_ADMIN, messages: R_ADMIN, respawn: R_ADMIN,
   pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN, modantagrep: R_ADMIN,
   centcomreply: R_ADMIN, syndicatereply: R_ADMIN, set_selfdestruct_code: R_ADMIN,
   mode: R_ADMIN, toggle: R_ADMIN, announce: R_ADMIN, aghost: R_ADMIN, jumpcoord: R_ADMIN,
@@ -319,7 +318,7 @@ registerUI("admin", async (p, action, params) => {
       }
       return;
     case "follow":
-      if (target && p.mob instanceof Observer) p.mob.orbit(target);
+      if (!panelFollow(p, target) && target && p.mob instanceof Observer) p.mob.orbit(target);
       return;
     // Topic()'s CentComReply and SyndicateReply: a headset message back to whoever messaged from a console
     case "centcomreply":
@@ -364,6 +363,10 @@ registerUI("admin", async (p, action, params) => {
       return;
     case "notes":
       await browseMessages(p, { targetUserkey: String(params.userkey ?? ""), agegate: true });
+      return;
+    // The notes, messages, memos and watchlist entries of everyone
+    case "messages":
+      await browseMessages(p);
       return;
     case "ticket":
       if (params.close) closeTicket(p, Number(params.ticket), params.close === "resolved" ? "resolved" : "closed");
@@ -456,7 +459,7 @@ registerUI("admin", async (p, action, params) => {
     case "aghost":
       if (p.mob instanceof Observer) {
         if (p.mob.body) p.mob.reenterCorpse();
-      } else if (p.mob) {
+      } else if (p.mob && !p.inPanel) {
         const g = ghostize(p.mob, true) as Observer | null;
         if (g) g.adminGhost = true;
       }
@@ -502,7 +505,7 @@ registerUI("admin", async (p, action, params) => {
       const out = await runConsoleLine(line, p.rights);
       consoleLog.push(`> ${line}`, ...(out ? out.split("\n") : []));
       if (consoleLog.length > 300) consoleLog.splice(0, consoleLog.length - 300);
-      for (const a of world.players) if (a.checkRights(R_SERVER)) a.updateWindow("admin:panel", adminPanelData(a));
+      for (const a of world.clients()) if (a.checkRights(R_SERVER)) a.updateWindow("admin:panel", adminPanelData(a));
       return;
     }
     case "setrank": {
@@ -573,7 +576,7 @@ registerUI("admin", async (p, action, params) => {
       return;
     }
     case "stopsound":
-      for (const x of world.players) x.sendSound({ file: "", volume: 0, channel: "admin", stop: true });
+      for (const x of world.clients()) x.sendSound({ file: "", volume: 0, channel: "admin", stop: true });
       return;
     // The web admin panel: get a player's attention (the adminhelp sound and a flashing tab, whatever their prefs)
     case "ping":
@@ -607,13 +610,6 @@ registerUI("admin", async (p, action, params) => {
       const open = { id: "admin:roundlog", kind: "roundlog", title: `Round ${id}`, width: 820, height: 600, data };
       if (params.refine) p.updateWindow(open.id, data);
       else p.openWindow(open);
-      return;
-    }
-    // The panel's map buttons: the middle of another level
-    case "jumpz": {
-      const L = world.level(Number(params.z));
-      const t = L && world.turfAt(Math.floor(L.width / 2), Math.floor(L.height / 2), L.z);
-      if (t && p.mob instanceof Observer) p.mob.forceMove(t);
       return;
     }
   }
@@ -660,9 +656,9 @@ async function doBan(p: Player, userkey: string, params: Record<string, unknown>
 function doSpawn(p: Player, type: string, count: number) {
   if (!p.checkRights(R_SPAWN) || !typeExists(type) || !p.mob) return;
   const t = p.mob.getTurf();
-  if (!t) return;
+  if (!t) return void p.toChat("<span class='warning'>There is nowhere to put it.</span>");
   for (let i = 0; i < Math.min(count, 50); i++) world.spawn(type, t);
-  adminLog(p, "spawn", type, `spawned ${count}x ${type}`);
+  adminLog(p, "spawn", type, `spawned ${count}x ${type} at ${areaCoord(t)}`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Spawn Atom");
 }
 
@@ -696,7 +692,7 @@ export async function smite(p: Player, target: Living) {
   switch (punishment) {
     case Punishment.Lightning: {
       const T = target.getTurf()?.getStep(NORTH)?.getStep(NORTH) ?? null;
-      if (T) beam(T, target, `lightning${rand(1, 12)}`, "icons/effects/beam.dmi", 5);
+      if (T) beam(T, target, `lightning${rand(1, 12)}`, "icons/effects/beam", 5);
       target.adjustFireLoss(75);
       if (target instanceof Human) target.electrocutionAnimation(40);
       target.toChat("<span class='userdanger'>The gods have punished you for your sins!</span>");
@@ -826,8 +822,8 @@ addVerb({ name: "admin_dsay", label: "Dsay", category: "Admin", rights: 0, run: 
 addVerb({ name: "admin_asay", label: "Asay", category: "Admin", rights: 0, run: (p) => p.send("open:say", { mode: "asay" }) });
 
 // Context menu actions route here
-for (const [name, action] of [["admin_vv", "vv"], ["admin_pp", "pp"], ["admin_heal", "heal"], ["admin_jumpto", "jumpto"]] as const) {
-  addVerb({ name, label: name, category: "hidden", rights: 0, run: (p, a) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, action, a)); } });
+for (const [name, action, label] of [["admin_pp", "pp", "Player Panel"], ["admin_heal", "heal", "Heal"], ["admin_jumpto", "jumpto", "Jump To"]] as const) {
+  addVerb({ name, label, category: "hidden", rights: 0, run: (p, a) => { void import("../game/ui").then((m) => m.handleUIAction(p, ChatType.Admin, action, a)); } });
 }
 addVerb({ name: "admin_delete", label: "Delete", category: "hidden", rights: R_SPAWN | R_DEBUG, run: (p, a) => {
   const t = world.get(Number(a.id));
@@ -851,7 +847,7 @@ addConsoleCommand({ name: "reboot", help: "reboot the world (restarts if run via
 addConsoleCommand({ name: "ban", rights: R_BAN, help: "ban <userkey> <minutes|0> <reason...>", run: async (a) => {
   await db.addBan({ kind: "server", role: null, reason: a.slice(2).join(" ") || "banned from console", userkey: a[0], ip: null, aUserkey: "CONSOLE", expires: Number(a[1]) ? Date.now() + Number(a[1]) * 60000 : 0, roundId: SSticker.roundId });
   const tp = playersByUserkey.get(a[0]);
-  tp?.conn?.leave(4003);
+  tp?.conn?.leave(CloseCode.Banned);
   return `banned ${a[0]}`;
 } });
 addConsoleCommand({ name: "unban", rights: R_BAN, help: "unban <ban id>", run: async (a) => { await db.unban(Number(a[0]), "CONSOLE"); return "unbanned"; } });
