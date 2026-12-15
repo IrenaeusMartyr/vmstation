@@ -26,7 +26,7 @@ www.vmstation.net/wiki     the wiki
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
 | `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |
 | `docs/` | PORT-LEDGER.md (what got ported), featurefix-ledger.md (fixes and features since the port) and CHANGELOG.md (shown to players) |
-| `wiki/` | the wiki (served at /wiki). `tg2019/` = imported 2019 /tg/ pages (CC BY-SA), `pages/` = our pages and our additions on top of the 2019 ones, `build.sh` builds it into `wiki/dist` |
+| `wiki/` | the wiki (served at /wiki). `tg2019/` = the pages: the 2019 /tg/ wiki's (CC BY-SA), kept up to date, and ours, `build.sh` builds it into `wiki/dist` |
 
 ## Running it
 
@@ -114,10 +114,10 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
 
 The wiki looks like the 2019 /tg/station wiki because most of it *is* the 2019 /tg/station wiki:
 `tools/scripts/wiki/import_tgwiki.py` pulled the pages from the Internet Archive into `wiki/tg2019/`.
-Our own changes are markdown files in `wiki/pages/`. A page with the same name as a 2019 page gets added
-to it (in a blue "/vm/station" box), `<!-- mode: prepend -->` puts the box on top and
-`<!-- mode: replace -->` replaces the 2019 page. Tables of chems, supply packs and research nodes are
-generated from the game data (`{{generated|reactions|medicine}}` etc). Images that weren't downloaded
+Those pages are kept up to date with the game by editing them in place, in their own style, and pages written
+for /vm/station since sit beside them in `wiki/tg2019/pages/` (see the wiki's Guide to contributing to the wiki).
+Tables of chems, supply packs and research nodes are generated from the game data
+(`<!-- generated: reactions|medicine -->` etc). Images that weren't downloaded
 yet load from the archive; `import_tgwiki.py --images` downloads them.
 
 ## License

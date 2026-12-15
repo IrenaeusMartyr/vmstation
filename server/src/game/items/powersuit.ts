@@ -111,6 +111,17 @@ export class Powersuit extends Item {
     return this.loc instanceof Human && this.loc.slots.back === this ? this.loc : null;
   }
 
+  /** worn on the back the unit can't be used in hand, so it has a button on the HUD */
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "back") user.addAction({ id: `powersuit_${this.id}`, name: "Powersuit Controls", icon: this.icon, state: this.iconState, use: () => this.attackSelf(user) });
+    else user.removeAction(`powersuit_${this.id}`);
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    user.removeAction(`powersuit_${this.id}`);
+  }
+
   override attackSelf(user: Mob) {
     const opts = [
       { id: "toggle", name: this.deployed ? "RETRACT the suit" : "DEPLOY the suit (wear me on your back first)" },
@@ -170,7 +181,7 @@ export class Powersuit extends Item {
       it.itemFlags |= NODROP;
       if (this.has("armor")) {
         const a = { ...((it.armor as Record<string, number>) ?? {}) };
-        for (const k of ["melee", "bullet", "laser", "energy", "bomb"]) a[k] = Math.min(90, (a[k] ?? 0) + 30);
+        for (const k of ["melee", "bullet", "laser", "energy", "bomb"]) a[k] = Math.max(a[k] ?? 0, Math.min(90, (a[k] ?? 0) + 30));
         it.armor = a as any;
       }
       if (this.has("servo")) it.slowdown = 0;

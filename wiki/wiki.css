@@ -111,12 +111,39 @@ li.gallerybox div.thumb { text-align: center; border: 1px solid #c8ccd1; backgro
 .navbox { border: 1px solid #aaa; width: 100%; margin: auto; clear: both; font-size: 88%; text-align: center; padding: 1px; }
 .mw-collapsible-toggle { float: right; }
 .error { color: #d33; font-size: larger; }
-.vm-changes { border: 1px solid #b6c7e0; background: #f3f7ff; padding: 6px 12px; margin: 1em 0; }
-.vm-changes > h2:first-child { margin-top: 0.2em; }
 .sprite { display: inline-block; vertical-align: middle; image-rendering: pixelated; background-repeat: no-repeat; }
 .missing-icon { display: inline-block; width: 32px; height: 32px; background: #fcc; text-align: center; vertical-align: middle; }
 img { image-rendering: auto; }
 img[src$=".png"], img[src$=".gif"] { image-rendering: pixelated; }
+
+/* ---- the Tabs extension (<tabs>, <tab>): CSS-only tab boxes and toggle boxes, as the 2019 wiki had them ---- */
+.tabs { margin: 0.5em 0; }
+.tabs-input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+.tabs-tabbox > .tabs-label { display: inline-block; position: relative; z-index: 1; margin: 0 2px -1px 0; padding: 0.2em 0.7em; border: 1px solid #a2a9b1; border-radius: 4px 4px 0 0; background: #eaecf0; cursor: pointer; vertical-align: bottom; }
+.tabs-tabbox > .tabs-label:hover { background: #f8f9fa; }
+.tabs-tabbox > .tabs-input:checked + .tabs-label,
+.tabs-tabbox > .tabs-input-0:checked + .tabs-input-1 + .tabs-label { background: #fff; border-bottom-color: #fff; }
+.tabs-tabbox > .tabs-container { border: 1px solid #a2a9b1; border-radius: 0 4px 4px 4px; padding: 0.5em; background: #fff; overflow: auto; }
+.tabs-tabbox > .tabs-container > .tabs-content { display: none; }
+.tabs-tabbox > .tabs-input-0:checked ~ .tabs-container > .tabs-content-1,
+.tabs-tabbox > .tabs-input-1:checked ~ .tabs-container > .tabs-content-1,
+.tabs-tabbox > .tabs-input-2:checked ~ .tabs-container > .tabs-content-2,
+.tabs-tabbox > .tabs-input-3:checked ~ .tabs-container > .tabs-content-3,
+.tabs-tabbox > .tabs-input-4:checked ~ .tabs-container > .tabs-content-4,
+.tabs-tabbox > .tabs-input-5:checked ~ .tabs-container > .tabs-content-5,
+.tabs-tabbox > .tabs-input-6:checked ~ .tabs-container > .tabs-content-6,
+.tabs-tabbox > .tabs-input-7:checked ~ .tabs-container > .tabs-content-7,
+.tabs-tabbox > .tabs-input-8:checked ~ .tabs-container > .tabs-content-8,
+.tabs-tabbox > .tabs-input-9:checked ~ .tabs-container > .tabs-content-9,
+.tabs-tabbox > .tabs-input-10:checked ~ .tabs-container > .tabs-content-10 { display: block; }
+.tabs-togglebox > .tabs-container { display: inline-block; min-width: 50%; border: 1px solid #a2a9b1; border-radius: 4px; background: #fff; }
+.tabs-togglebox .tabs-label { display: block; padding: 0.2em 0.6em; background: #eaecf0; font-weight: bold; cursor: pointer; }
+.tabs-togglebox .tabs-label::before { content: "\25B8  "; }
+.tabs-togglebox .tabs-input:checked + .tabs-label::before { content: "\25BE  "; }
+.tabs-togglebox .tabs-content { display: none; padding: 0.5em 0.6em; }
+.tabs-togglebox .tabs-input:checked ~ .tabs-content { display: block; }
+.tabs-togglebox .tabs-close, .tabs-togglebox .tabs-input:checked + .tabs-label .tabs-open { display: none; }
+.tabs-togglebox .tabs-input:checked + .tabs-label .tabs-close { display: inline; }
 
 /* ---- footer ---- */
 #footer { margin-left: 11em; margin-top: 0; padding: 0.75em; font-size: 0.75em; direction: ltr; }

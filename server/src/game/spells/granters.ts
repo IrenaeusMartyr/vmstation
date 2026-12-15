@@ -20,18 +20,9 @@ import { Wizard } from "../antag/wizard";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
-/** is_literate() and can_read() */
+/** can_read() */
 export function canRead(user: Mob, O: Item): boolean {
-  if (user.isBlind()) {
-    user.toChat(`<span class='warning'>As you are trying to read ${e(O.name)}, you suddenly feel very stupid!</span>`);
-    return false;
-  }
-  const literate = user instanceof Human || user.isType("/mob/living/silicon");
-  if (!literate) {
-    user.toChat(`<span class='notice'>You try to read ${e(O.name)}, but can't comprehend any of it.</span>`);
-    return false;
-  }
-  return true;
+  return user.canRead(O);
 }
 
 /** /obj/item/book/granter */

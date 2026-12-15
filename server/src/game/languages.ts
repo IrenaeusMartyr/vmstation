@@ -108,11 +108,24 @@ export function loadLanguages() {
   };
 }
 
+/** A language's own scramble() (codespeak.dm). It gets what was said, and returns what the others hear */
+const OWN_SCRAMBLE = new Map<string, (input: string) => string>();
+export function setScrambler(language: string, own: (input: string) => string) {
+  OWN_SCRAMBLE.set(language, own);
+}
+
+/** The sentence ending a scramble keeps */
+export function sentenceEnding(input: string): string {
+  const end = input.slice(-1);
+  return end && "!?.".includes(end) ? end : "";
+}
+
 /** datum/language/scramble: syllables until the length matches, the original sentence ending kept */
 export function scramble(input: string, language: string): string {
   const lang = LANGUAGES[language];
   if (!lang) return input;
-  if (!lang.syllables.length) return input.replace(/\S/g, (c) => (Math.random() < 0.5 ? "*" : c)); // stars()
+  const own = OWN_SCRAMBLE.get(language);
+  if (!own && !lang.syllables.length) return input.replace(/\S/g, (c) => (Math.random() < 0.5 ? "*" : c)); // stars()
   const hit = lang.cache.get(input);
   if (hit) {
     lang.cache.delete(input);
@@ -120,24 +133,26 @@ export function scramble(input: string, language: string): string {
     return hit;
   }
   let out = "";
-  let capitalize = true;
-  while (out.length < input.length) {
-    let next = pick(lang.syllables);
-    if (capitalize) {
-      next = next.charAt(0).toUpperCase() + next.slice(1);
-      capitalize = false;
+  if (own) out = own(input);
+  else {
+    let capitalize = true;
+    while (out.length < input.length) {
+      let next = pick(lang.syllables);
+      if (capitalize) {
+        next = next.charAt(0).toUpperCase() + next.slice(1);
+        capitalize = false;
+      }
+      out += next;
+      const chance = rand(0, 100);
+      if (chance <= lang.sentenceChance) {
+        out += ". ";
+        capitalize = true;
+      } else if (chance <= lang.spaceChance) out += " ";
     }
-    out += next;
-    const chance = rand(0, 100);
-    if (chance <= lang.sentenceChance) {
-      out += ". ";
-      capitalize = true;
-    } else if (chance <= lang.spaceChance) out += " ";
+    out = out.trim();
+    if (out.endsWith(".")) out = out.slice(0, -1);
+    out += sentenceEnding(input);
   }
-  out = out.trim();
-  if (out.endsWith(".")) out = out.slice(0, -1);
-  const end = input.slice(-1);
-  if ("!?.".includes(end) && end) out += end;
   lang.cache.set(input, out);
   if (lang.cache.size > 50) lang.cache.delete(lang.cache.keys().next().value!);
   return out;

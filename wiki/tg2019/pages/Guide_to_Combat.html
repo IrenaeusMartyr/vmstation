@@ -1,0 +1,2292 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_Combat (revision 28346 of 2019-08-10, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<table cellpadding="0" cellspacing="0" width="80%" style="border: 1px solid #aaa; margin: 0 auto; display: block;">
+
+<tr>
+<td width="10px" style="background: #f4C340;">
+</td>
+<td style="padding: 0 0 0 5px;"><a href="/wiki/images/Pen.png" class="image"><img alt="Pen.png" src="/wiki/images/Pen.png" width="64" height="64" /></a>
+</td>
+<td style="padding: 10px 0 10px 5px;"><font size="3"><b>This page needs revising!</b></font>
+<p><font size="1">The following page is out of date and/or needs to be revised. If the page's guide needs revision, <a href="/wiki/Guide_to_contributing_to_the_wiki#Guide_to_Writing_and_Revising_a_Guide" title="Guide to contributing to the wiki">see here for an example</a>.</font><br />The revision reason is: <b>"Add improvised slug and buyable armor in sec vendor"</b>
+</p>
+</td></tr></table>
+<p><br />
+There are times when running away from a fight is not an option. The combat system is <a href="/wiki/Terminology#Robust.2FRobusting" title="Terminology">robust</a> but functional, and can feel weird at times. Sometimes your clicks are ignored. Sometimes you suddenly realise your <a href="#Melee_Weapons">melee weapon</a> is <a href="#Cheap_Tricks">no longer in your hand</a>. Sometimes your ranged shots <a href="/wiki/Syndicate_items#Martial_Arts_Scroll" class="mw-redirect" title="Syndicate items">bounce off</a> your target. Sometimes you even <a href="/wiki/Guide_to_chemistry#Amanitin" title="Guide to chemistry">suddenly die</a> without knowing why. Some people reduce it to "click spaceman until horizontal", but there is a lot more to it. This guide may only cover some basics, but its intention is to help you win fights (or successfully commit murder as <a href="/wiki/Terminology#Antag" title="Terminology">antag</a>), even against veteran players. <br /><br />
+</p><p>The <a href="#Basics_to_Combat">practical part</a> this guide was written april 2019. If you are reading it much later, some things may be outdated. 
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Basics_to_Combat"><span class="tocnumber">1</span> <span class="toctext">Basics to Combat</span></a>
+<ul>
+<li class="toclevel-2 tocsection-2"><a href="#Health_System"><span class="tocnumber">1.1</span> <span class="toctext">Health System</span></a>
+</li>
+<li class="toclevel-2 tocsection-3"><a href="#Damage_Zone"><span class="tocnumber">1.2</span> <span class="toctext">Damage Zone</span></a>
+</li>
+<li class="toclevel-2 tocsection-4"><a href="#Movement_Speed"><span class="tocnumber">1.3</span> <span class="toctext">Movement Speed</span></a>
+</li>
+<li class="toclevel-2 tocsection-5"><a href="#Stuns"><span class="tocnumber">1.4</span> <span class="toctext">Stuns</span></a>
+</li>
+<li class="toclevel-2 tocsection-6"><a href="#Cuffing"><span class="tocnumber">1.5</span> <span class="toctext">Cuffing</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-7"><a href="#Melee_Combat"><span class="tocnumber">2</span> <span class="toctext">Melee Combat</span></a>
+<ul>
+<li class="toclevel-2 tocsection-8"><a href="#Unarmed_Combat"><span class="tocnumber">2.1</span> <span class="toctext">Unarmed Combat</span></a>
+<ul>
+<li class="toclevel-3 tocsection-9"><a href="#Shoving"><span class="tocnumber">2.1.1</span> <span class="toctext">Shoving</span></a>
+</li>
+<li class="toclevel-3 tocsection-10"><a href="#Grabbing"><span class="tocnumber">2.1.2</span> <span class="toctext">Grabbing</span></a>
+<ul>
+<li class="toclevel-4 tocsection-11"><a href="#Tabling"><span class="tocnumber">2.1.2.1</span> <span class="toctext">Tabling</span></a>
+</li>
+<li class="toclevel-4 tocsection-12"><a href="#Strangling"><span class="tocnumber">2.1.2.2</span> <span class="toctext">Strangling</span></a>
+</li>
+<li class="toclevel-4 tocsection-13"><a href="#Throwing_Spacemen"><span class="tocnumber">2.1.2.3</span> <span class="toctext">Throwing Spacemen</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-3 tocsection-14"><a href="#Punching_and_kicking"><span class="tocnumber">2.1.3</span> <span class="toctext">Punching and kicking</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-15"><a href="#Using_Melee_Weapons"><span class="tocnumber">2.2</span> <span class="toctext">Using Melee Weapons</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-16"><a href="#Ranged_Combat"><span class="tocnumber">3</span> <span class="toctext">Ranged Combat</span></a>
+<ul>
+<li class="toclevel-2 tocsection-17"><a href="#Ranged_Intents"><span class="tocnumber">3.1</span> <span class="toctext">Ranged Intents</span></a>
+</li>
+<li class="toclevel-2 tocsection-18"><a href="#Throwing"><span class="tocnumber">3.2</span> <span class="toctext">Throwing</span></a>
+<ul>
+<li class="toclevel-3 tocsection-19"><a href="#Embedding"><span class="tocnumber">3.2.1</span> <span class="toctext">Embedding</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-20"><a href="#Execution_With_Guns"><span class="tocnumber">3.3</span> <span class="toctext">Execution With Guns</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-21"><a href="#Cheap_Tricks"><span class="tocnumber">4</span> <span class="toctext">Cheap Tricks</span></a>
+</li>
+<li class="toclevel-1 tocsection-22"><a href="#Weapons"><span class="tocnumber">5</span> <span class="toctext">Weapons</span></a>
+</li>
+<li class="toclevel-1 tocsection-23"><a href="#Offense"><span class="tocnumber">6</span> <span class="toctext">Offense</span></a>
+<ul>
+<li class="toclevel-2 tocsection-24"><a href="#Melee_Weapons"><span class="tocnumber">6.1</span> <span class="toctext">Melee Weapons</span></a>
+<ul>
+<li class="toclevel-3 tocsection-25"><a href="#Make_Shift_Weapon"><span class="tocnumber">6.1.1</span> <span class="toctext">Make Shift Weapon</span></a>
+</li>
+<li class="toclevel-3 tocsection-26"><a href="#Actual_Melee_Weapon"><span class="tocnumber">6.1.2</span> <span class="toctext">Actual Melee Weapon</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-27"><a href="#Ranged_Weapons"><span class="tocnumber">6.2</span> <span class="toctext">Ranged Weapons</span></a>
+<ul>
+<li class="toclevel-3 tocsection-28"><a href="#Energy_Based"><span class="tocnumber">6.2.1</span> <span class="toctext">Energy Based</span></a>
+</li>
+<li class="toclevel-3 tocsection-29"><a href="#Pulse_Based"><span class="tocnumber">6.2.2</span> <span class="toctext">Pulse Based</span></a>
+</li>
+<li class="toclevel-3 tocsection-30"><a href="#Automatic"><span class="tocnumber">6.2.3</span> <span class="toctext">Automatic</span></a>
+</li>
+<li class="toclevel-3 tocsection-31"><a href="#Shotgun"><span class="tocnumber">6.2.4</span> <span class="toctext">Shotgun</span></a>
+</li>
+<li class="toclevel-3 tocsection-32"><a href="#Shotgun_Shells"><span class="tocnumber">6.2.5</span> <span class="toctext">Shotgun Shells</span></a>
+</li>
+<li class="toclevel-3 tocsection-33"><a href="#Laser_Based"><span class="tocnumber">6.2.6</span> <span class="toctext">Laser Based</span></a>
+</li>
+<li class="toclevel-3 tocsection-34"><a href="#Pulse_Based_2"><span class="tocnumber">6.2.7</span> <span class="toctext">Pulse Based</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-35"><a href="#Misc_Weapons"><span class="tocnumber">6.3</span> <span class="toctext">Misc Weapons</span></a>
+</li>
+<li class="toclevel-2 tocsection-36"><a href="#Admin_Only_Weapons"><span class="tocnumber">6.4</span> <span class="toctext">Admin Only Weapons</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-37"><a href="#Defense"><span class="tocnumber">7</span> <span class="toctext">Defense</span></a>
+<ul>
+<li class="toclevel-2 tocsection-38"><a href="#Stuns_and_Incapacitation"><span class="tocnumber">7.1</span> <span class="toctext">Stuns and Incapacitation</span></a>
+</li>
+<li class="toclevel-2 tocsection-39"><a href="#Damage_Prevention"><span class="tocnumber">7.2</span> <span class="toctext">Damage Prevention</span></a>
+</li>
+<li class="toclevel-2 tocsection-40"><a href="#Armor"><span class="tocnumber">7.3</span> <span class="toctext">Armor</span></a>
+<ul>
+<li class="toclevel-3 tocsection-41"><a href="#Body_Armor"><span class="tocnumber">7.3.1</span> <span class="toctext">Body Armor</span></a>
+</li>
+<li class="toclevel-3 tocsection-42"><a href="#Helmets"><span class="tocnumber">7.3.2</span> <span class="toctext">Helmets</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+<h1><span class="mw-headline" id="Basics_to_Combat">Basics to Combat</span></h1>
+<p>Some good to know basics about the combat system. 
+</p>
+<h2><span class="mw-headline" id="Health_System"><a href="/wiki/Health" title="Health">Health</a> System</span></h2>
+<p>Get familiar with how <a href="/wiki/Health" title="Health">health</a> works. Some important bits are:
+</p>
+<ul><li>You have 200 max hp.</li>
+<li>If you have over 40 total damage of any types you get slowed down until healed.</li>
+<li>After losing around 100 hp (depending on <a href="/wiki/Mood" title="Mood">mood</a>) you enter <a href="/wiki/Health#Critical_Status" title="Health">softcrit</a>. All you can do in this state is slowly crawl, and <a href="/wiki/Radio_channels#Other_Communication_Codes" title="Radio channels">whisper</a>. If this happens you have probably lost.</li>
+<li>After losing 150 hp you enter a <a href="/wiki/Health#Critical_Status" title="Health">hardcrit</a> state. In this state you will be <a href="/wiki/Status_Effects#Unconscious" title="Status Effects">unconscious</a> and slowly die. If you <a href="/wiki/Radio_channels#Other_Communication_Codes" title="Radio channels">whisper</a> you will say your last words and succumb to death.</li></ul>
+<h2><span class="mw-headline" id="Damage_Zone">Damage Zone</span></h2>
+<p><a href="/wiki/images/Hud-target.gif" class="image"><img alt="Hud-target.gif" src="/wiki/images/Hud-target.gif" width="32" height="32" /></a> You can target specific damage zones by using the Numpad Keys. Each limb has its own pool of hitpoints. Hurting the head, legs or arms with enough <a href="/wiki/Health#Brute" title="Health">brute damage</a> can cut them off when using a sharp weapon. There are a few <a href="#Cheap_Tricks">specific items</a> that do certain things when aimed at certain zones. If you are unsure what to aim at, then targeting chest or head are the safest choices. Limbs are capped and will stop taking damage if hurt enough, sometimes making you waste damage by hitting them.
+</p>
+<h2><span class="mw-headline" id="Movement_Speed">Movement Speed</span></h2>
+<p>To keep an upper hand in a fight, speed is very helpful. Stop or slow your enemy down with <a href="/wiki/Health#Damage_Types" title="Health">damage</a>, <a href="/wiki/Makeshift_weapons#Bola" title="Makeshift weapons">bola</a>, <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">slipping them</a>, <a href="#Cheap_Tricks">other tricks</a> or many other methods and they will be easier to hit with both <a href="#Melee_Weapons">melee</a> and <a href="#Ranged_Weapons">ranged weapons</a>. There are also ways to speed yourself up, such as <a href="/wiki/Guide_to_food_and_drinks#Nuka_Cola" title="Guide to food and drinks">Nuka Cola</a> from <a href="/wiki/Vendor#Food_and_Drink_Machines" class="mw-redirect" title="Vendor">drink vendors</a>. 
+</p>
+<h2><span class="mw-headline" id="Stuns">Stuns</span></h2>
+<p>A fight is typically won by either stunning your enemy, which lets you <a href="#Cuffing">cuff</a> them, or by hurting them to a <a href="/wiki/Health#Critical_Status" title="Health">crit</a> state or <a href="/wiki/Health#Death" title="Health">worse</a>. Learn what the different types of <a href="/wiki/Status_Effects#Disables" title="Status Effects">stuns</a> do. An accessible stunning weapon can be made by crafting a <a href="/wiki/Makeshift_weapons#Stunprod" title="Makeshift weapons">stunprod</a> <a href="/wiki/images/Stunprod.png" class="image"><img alt="Stunprod.png" src="/wiki/images/Stunprod.png" width="32" height="32" /></a>. Also note, when the wiki or players talk about "stuns", they typically mean both the <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> and the <a href="/wiki/Status_Effects#Stun" title="Status Effects">stun</a> <a href="/wiki/Status_Effects" title="Status Effects">status effects</a>. Stun times varies depending on item used, but are usually around 4-15 seconds. You can reduce stun times on yourself in several ways, such as with certain <a href="/wiki/Guide_to_chemistry#Narcotics" title="Guide to chemistry">chemicals</a>, including from smoking <a href="/wiki/Guide_to_chemistry#Nicotine" title="Guide to chemistry">nicotine</a>. Some stuns are conditional, such as the <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> from the <a href="/wiki/Security_items#Flash" title="Security items">flash</a> <a href="/wiki/images/Flash.gif" class="image"><img alt="Flash.gif" src="/wiki/images/Flash.gif" width="32" height="32" /></a>, which only works if the target has no <a href="/wiki/Clothing_and_Accessories#Sunglasses" title="Clothing and Accessories">sunglasses</a> or similar protection. If your target is <a href="/wiki/Guide_to_genetics#Mutations_and_Their_Consequences" title="Guide to genetics">immune to stuns</a>, you will usually have to damage them instead.
+</p>
+<h2><span class="mw-headline" id="Cuffing">Cuffing</span></h2>
+<p>If you are unsure if your target is <a href="/wiki/Terminology#Valid.2FValidhunting" title="Terminology">valid</a> or not, you should opt for a non-lethal takedown. Do this by somehow <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">stunning</a> or <a href="/wiki/Unconscious" class="mw-redirect" title="Unconscious">knocking out</a> your target and then <a href="/wiki/Makeshift_weapons#Cablecuffs" title="Makeshift weapons">cuffing</a> it. If you do not have access to <a href="/wiki/Security_items#Handcuffs" title="Security items">handcuffs</a> <a href="/wiki/images/Handcuffs.png" class="image"><img alt="Handcuffs.png" src="/wiki/images/Handcuffs.png" width="32" height="32" /></a>, you can easily craft <a href="/wiki/Makeshift_weapons#Cablecuffs" title="Makeshift weapons">cablecuffs</a> <a href="/wiki/images/Cablecuffs.png" class="image"><img alt="Cablecuffs.png" src="/wiki/images/Cablecuffs.png" width="32" height="32" /></a> by activating <a href="/wiki/Engineering_items#Cable_Coil" title="Engineering items">cable coils</a> <a href="/wiki/images/CableCoils.png" class="image"><img alt="CableCoils.png" src="/wiki/images/CableCoils.png" width="32" height="32" /></a> in your hand. Cuff a person by holding cuffs in your active hand, and then clicking your target. Grab your target by ctrl+clicking it (works even while cuffing). Switch to <a href="/wiki/Starter_guide#Help_Intent" title="Starter guide">help intent</a> <a href="/wiki/images/Intent_Help.png" class="image"><img alt="Intent Help.png" src="/wiki/images/Intent_Help.png" width="32" height="32" /></a> so you can move around easier with the cuffed person. The target is now completely under your control as long as you don't stand still long enough for them to uncuff themself, and as long as they don't get bumped out of your grab. Remove cuffs from yourself by <a href="/wiki/Keyboard_Shortcuts#Hotkey-mode_Enabled" title="Keyboard Shortcuts">resisting</a>. Remove cuffs from someone else by clickdragging their sprite onto yours and then click the cuffs in the menu that pops up.
+</p>
+<h1><span class="mw-headline" id="Melee_Combat">Melee Combat</span></h1>
+<p>On /tg/station, you interact with a person in melee by being next to them and clicking <b>on their sprite</b> (and not on the tile they are standing on/moving towards). When your interaction connects, something will happen depending on what your <a href="/wiki/Starter_guide#Intents" title="Starter guide">intent</a> is and which <a href="#Melee_Weapons">weapon</a> you are wielding. Due to technical limitations, some clicks will not connect, so what you should do is spamclick that target while moving around and trying to avoid being clicked yourself. Every time you successfully <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">attack</a> (or <a href="/wiki/Starter_guide#Help_Intent" title="Starter guide">hug</a>) someone in melee there is a cooldown before you can do it again. The cooldown is usually less than a second. 
+</p>
+<h2><span class="mw-headline" id="Unarmed_Combat">Unarmed Combat</span></h2>
+<p>This guy <a href="/wiki/images/Traitor.png" class="image"><img alt="Traitor.png" src="/wiki/images/Traitor.png" width="64" height="64" /></a> just broke into your department and whipped out an <a href="/wiki/Syndicate_items#Energy_Sword" class="mw-redirect" title="Syndicate items">energy sword</a> and <a href="/wiki/Syndicate_items#Mini_Energy_Crossbow" class="mw-redirect" title="Syndicate items">energy crossbow</a>. You are unarmed. You are at a huge disadvantage. What can you do? Let's say he somehow missed a shot with the bow, due to you dodging behind a machine or wall, and is now coming towards you with the <a href="/wiki/Syndicate_items#Energy_Sword" class="mw-redirect" title="Syndicate items">e-sword</a>. You have have a few options. 
+</p>
+<h3><span class="mw-headline" id="Shoving">Shoving</span></h3>
+<p>You enable <a href="/wiki/Starter_guide#Disarm_Intent" title="Starter guide">disarm intent</a> <a href="/wiki/images/Intent_Disarm.png" class="image"><img alt="Intent Disarm.png" src="/wiki/images/Intent_Disarm.png" width="32" height="32" /></a> and read <a href="/wiki/Starter_guide#Disarm_Intent" title="Starter guide">here</a> about how shoving works. You can try to lure your enemy into a spot where you can shove him against an object, making him drop both weapons. Then shove him one more time on the ground to <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> him for 4 seconds. Then you must quickly left click his own dropped <a href="/wiki/Syndicate_items#Energy_Sword" class="mw-redirect" title="Syndicate items">energy sword</a> to pick it up. Kill him with it. 
+</p>
+<h3><span class="mw-headline" id="Grabbing">Grabbing</span></h3>
+<p>You enable <a href="/wiki/Starter_guide#Grab_Intent" title="Starter guide">grab intent</a> <a href="/wiki/images/Intent_Grab.png" class="image"><img alt="Intent Grab.png" src="/wiki/images/Intent_Grab.png" width="32" height="32" /></a>. For this to work your enemy must either be temporarily stunned or standing still and not paying attention. First you click your target once to passive grab. Keep spamclicking him, and if he doesn't move or "<a href="/wiki/Keyboard_Shortcuts" title="Keyboard Shortcuts">resist</a>" to break out of your grab, you will grab him aggressively. This will make you <a href="/wiki/Stun" class="mw-redirect" title="Stun">stun</a> the target for a very short moment, making him drop any held items. Either pick up the dropped <a href="/wiki/Syndicate_items#Energy_Sword" class="mw-redirect" title="Syndicate items">energy sword</a> and kill him with it, or continue to <a href="#Tabling">tabling</a>. 
+</p>
+<h4><span class="mw-headline" id="Tabling">Tabling</span></h4>
+<p>When having an aggressive grab on the enemy, you can quickly "table" him. Do this by clicking any <a href="/wiki/Guide_to_construction#Tables.2FReinforced_Table" title="Guide to construction">table</a> <a href="/wiki/images/Table.png" class="image"><img alt="Table.png" src="/wiki/images/Table.png" width="32" height="32" /></a> within your melee range, while still on <a href="/wiki/Starter_guide#Grab_Intent" title="Starter guide">grab intent</a>. This will instantly transport him to the top of the table, and <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> him for 4 seconds. If you are very fast you can attempt to <a href="#Cuffing">cuff</a> him on the table. Or you can permanently keep him stunned by spamclicking him with <a href="/wiki/Starter_guide#Grab_Intent" title="Starter guide">grab</a> to aggressive again, and clicking the same table again. Over and over. You have time to deal a single punch on <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a> after each tabling. If you are on the receiving end of this treatment, all you can do is yell for help and spam "<a href="/wiki/Keyboard_Shortcuts" title="Keyboard Shortcuts">resist</a>", which will make you attempt to break out of the grab (with a 2 second cooldown or so). Resisting will not work the 4 seconds you are <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyzed</a>, so your enemy must mess up the timing for you to escape. Tabling on a <a href="/wiki/Guide_to_construction#Tables.2FReinforced_Table" title="Guide to construction">glass table</a> <a href="/wiki/images/Glass_table.png" class="image"><img alt="Glass table.png" src="/wiki/images/Glass_table.png" width="32" height="32" /></a> will stun for a longer duration, but will break the table.
+</p>
+<h4><span class="mw-headline" id="Strangling">Strangling</span></h4>
+<p>If having an aggressive grab, you can reinforce your grab two more times by clicking the target on <a href="/wiki/Starter_guide#Grab_Intent" title="Starter guide">grab intent</a> <a href="/wiki/images/Intent_Grab.png" class="image"><img alt="Intent Grab.png" src="/wiki/images/Intent_Grab.png" width="32" height="32" /></a>. The level 3 grab makes you grab his neck (deals no damage). Level 4 makes you start strangling him, causing <a href="/wiki/Health#Oxygen" title="Health">suffocation damage</a>. This is a slow process, and the target can attempt to break free by spamming "<a href="/wiki/Keyboard_Shortcuts" title="Keyboard Shortcuts">resist</a>" or trying to move away. The target has 5% chance to break out per try (down from ~30% on aggressive grab) and takes 8-15 <a href="/wiki/Health#Stamina" title="Health">stamina</a> damage every failed attempt. Strangling is rarely used unless the target is already <a href="#Cuffing">cuffed</a>. The target can call for help while being strangled.
+</p>
+<h4><span class="mw-headline" id="Throwing_Spacemen">Throwing Spacemen</span></h4>
+<p>If you have an aggressive grab, you can also activate "throw" mode with <b>R</b>. Then left click somewhere to throw the grabbed person in that direction. Unlike with <a href="#Tabling">tabling</a>, you must throw the person away from you. Otherwise the thrown spaceman will hit yourself and <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> you both. Throwing him on top of a <a href="/wiki/Guide_to_construction#Tables.2FReinforced_Table" title="Guide to construction">glass table</a> <a href="/wiki/images/Glass_table.png" class="image"><img alt="Glass table.png" src="/wiki/images/Glass_table.png" width="32" height="32" /></a> will <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> him long enough to <a href="#Cuffing">cuff</a> him. Throwing a person or a monkey corpse at someone is a reliable method to <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> someone for a moment. Throwing him at a <a href="/wiki/Guide_to_construction#Walls" title="Guide to construction">wall</a> <a href="/wiki/images/Wall.png" class="image"><img alt="Wall.png" src="/wiki/images/Wall.png" width="32" height="32" /></a> or <a href="/wiki/Guide_to_construction#Reinforced_Wall" title="Guide to construction">reinforced wall</a> <a href="/wiki/images/R_wall.png" class="image"><img alt="R wall.png" src="/wiki/images/R_wall.png" width="32" height="32" /></a> will <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> him for a moment as well. Throwing him at an <a href="/wiki/Guide_to_construction#Airlock" title="Guide to construction">airlock</a> <a href="/wiki/images/Airlock.gif" class="image"><img alt="Airlock.gif" src="/wiki/images/Airlock.gif" width="32" height="32" /></a> will make it open, if he is wearing a valid ID.
+</p>
+<h3><span class="mw-headline" id="Punching_and_kicking">Punching and kicking</span></h3>
+<p>You enable <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a>. Punching does a small and random amount of <a href="/wiki/Health#Stamina" title="Health">stamina</a> and <a href="/wiki/Health#Brute" title="Health">brute</a> damage. What you're hoping for though, is the random chance for a punch to cause a short <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">knockdown</a>. Keep clicking your target with punches until this happens, then quickly enable <a href="/wiki/Starter_guide#Disarm_Intent" title="Starter guide">disarm intent</a> <a href="/wiki/images/Intent_Disarm.png" class="image"><img alt="Intent Disarm.png" src="/wiki/images/Intent_Disarm.png" width="32" height="32" /></a> and <a href="#Shoving">shove</a> the target on the ground to <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> him for 4 seconds. Then quickly pick up the dropped <a href="/wiki/Syndicate_items#Energy_Sword" class="mw-redirect" title="Syndicate items">energy sword</a> and kill him with it (you know the drill). If the target has no weapon to pick up, you can keep clicking the prone target with fists to <i>kick</i> him instead, which simply deals 1.5-15 <a href="/wiki/Health#Brute" title="Health">brute</a> damage.
+</p>
+<h2><span class="mw-headline" id="Using_Melee_Weapons">Using Melee Weapons</span></h2>
+<p>Fighting with <a href="#Melee_Weapons">melee weapons</a> works similarly to fighting <a href="#Unarmed_Combat">unarmed</a>. You click the enemy while holding a melee weapon in your hand and you will deal damage to them with that weapon. The differences to <a href="#Unarmed_Combat">unarmed</a> fighting is that there is usually no randomness to damage dealt, and <a href="/wiki/Starter_guide#Intents" title="Starter guide">intent</a> usually doesn't matter. There are exceptions though. <a href="/wiki/Security_items#Stun_Baton" title="Security items">Stun batons</a> <a href="/wiki/images/StunBaton.gif" class="image"><img alt="StunBaton.gif" src="/wiki/images/StunBaton.gif" width="32" height="32" /></a> and <a href="/wiki/Makeshift_weapons#Stunprod" title="Makeshift weapons">stunprods</a> <a href="/wiki/images/Stunprod.png" class="image"><img alt="Stunprod.png" src="/wiki/images/Stunprod.png" width="32" height="32" /></a> will only deal damage when on <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a>. Otherwise they will <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">stun</a> harmlessly. To defeat someone by only using a melee weapon, you should generally use as strong weapon as possible to give the target as little time as possible to counter you. Most melee weapons can't <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">stun</a>, so there is risk involved unless you <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">stun</a> your target before you start whacking.
+</p>
+<h1><span class="mw-headline" id="Ranged_Combat">Ranged Combat</span></h1>
+<p>Ranged projectiles in this game use pixel perfect movement. Shoot by having a ranged weapon in your hand, and clicking a target tile. The projectile will hit the first object in its path, but will pass over people who are <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyzed</a>, <a href="/wiki/Status_Effects#Sleep" title="Status Effects">sleeping</a> or <a href="/wiki/Health#Death" title="Health">dead</a> unless you click directly on their sprites. Sometimes when you're running your weapon will randomly not fire when clicking. This can be due to how the game engine works, so just keep spamclicking until you fire. 
+</p>
+<h2><span class="mw-headline" id="Ranged_Intents">Ranged Intents</span></h2>
+<p>There are some differences to firing guns between different <a href="/wiki/Starter_guide#Intents" title="Starter guide">intents</a>:
+</p>
+<ul><li>On <a href="/wiki/Starter_guide#Help_Intent" title="Starter guide">help</a> <a href="/wiki/images/Intent_Help.png" class="image"><img alt="Intent Help.png" src="/wiki/images/Intent_Help.png" width="32" height="32" /></a>, <a href="/wiki/Starter_guide#Disarm_Intent" title="Starter guide">disarm</a> <a href="/wiki/images/Intent_Disarm.png" class="image"><img alt="Intent Disarm.png" src="/wiki/images/Intent_Disarm.png" width="32" height="32" /></a> and <a href="/wiki/Starter_guide#Grab_Intent" title="Starter guide">grab</a> <a href="/wiki/images/Intent_Grab.png" class="image"><img alt="Intent Grab.png" src="/wiki/images/Intent_Grab.png" width="32" height="32" /></a> intents you can fire at a target point blank by clicking directly on them. On <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a> you will instead do a melee strike with your gun, unless you aim behind your target.</li>
+<li>On <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a> you can fire two guns at the same time. However, you will also have a random spread to your accuracy.</li></ul>
+<h2><span class="mw-headline" id="Throwing">Throwing</span></h2>
+<p>This is a safe way to take down a target. Pick nearby items up and throw them at the enemy. Most items deal the same damage when thrown as when used as a melee weapon. Some, such as <a href="/wiki/Makeshift_weapons#Spear" title="Makeshift weapons">spears</a> <a href="/wiki/images/Spear.png" class="image"><img alt="Spear.png" src="/wiki/images/Spear.png" width="32" height="32" /></a>, will deal even more. First pick an item up, then activate "throw" with the <b>R</b> key. Then click where you want to throw the object. You can pick up some <a href="/wiki/Guide_to_construction#Chairs" title="Guide to construction">chairs</a> <a href="/wiki/images/Chair.png" class="image"><img alt="Chair.png" src="/wiki/images/Chair.png" width="32" height="32" /></a> or <a href="/wiki/Guide_to_construction#Chairs" title="Guide to construction">stools</a> <a href="/wiki/images/Stool.png" class="image"><img alt="Stool.png" src="/wiki/images/Stool.png" width="32" height="32" /></a> for throwing, by dragging their sprites onto yours. Throwing, like <a href="#Ranged_Combat">ranged combat</a>, uses pixel perfect movement, which means you can throw in any direction. You can also craft a <a href="/wiki/Makeshift_weapons#Bola" title="Makeshift weapons">bolas</a> to throw at enemies, which will slow them down until they <a href="/wiki/Keyboard_Shortcuts" title="Keyboard Shortcuts">resist</a> out of it. Thrown objects do not count as ranged shots and can not be reflected by <a href="/wiki/Syndicate_items#Martial_Arts_Scroll" class="mw-redirect" title="Syndicate items">sleeping carp</a> users. You can counter having items thrown at you by activating "throw" yourself (with <b>R</b>). If your active hand is empty, you will then capture the next object thrown at you, instead of getting hit by it.
+</p>
+<h3><span class="mw-headline" id="Embedding">Embedding</span></h3>
+<p>Some items, such as the <a href="/wiki/Makeshift_weapons#Spear" title="Makeshift weapons">spears</a> <a href="/wiki/images/Spear.png" class="image"><img alt="Spear.png" src="/wiki/images/Spear.png" width="32" height="32" /></a>, has a chance to <i>embed</i> into a body part when they are thrown at someone. An embedded item deals additional brute damage and bleeding until the item is removed. Some embedded items can automatically fall out after a while. Else you remove an embedded item from yourself by <a href="/wiki/Starter_guide#Controls" title="Starter guide">examining</a> your body, and then clicking the underlined string of text that appears in the chat window. You remove embedded items from others with <a href="/wiki/Surgery#Removal_of_Embedded_Objects" title="Surgery">surgery</a>. Many items, such as <a href="#Glass_Shard">glass shards</a> <a href="/wiki/images/Shard.png" class="image"><img alt="Shard.png" src="/wiki/images/Shard.png" width="32" height="32" /></a> and <a href="/wiki/Guide_to_construction#Rods" title="Guide to construction">metal rods</a> <a href="/wiki/images/Rods.png" class="image"><img alt="Rods.png" src="/wiki/images/Rods.png" width="32" height="32" /></a> can only embed from higher than normal throw speed, such as from explosions. Some more items that can embed from normal <a href="#Throwing">throws</a> are: <a href="/wiki/Syndicate_Items#Energy_Sword" title="Syndicate Items">Energy sword</a> <a href="/wiki/images/ESword.png" class="image"><img alt="ESword.png" src="/wiki/images/ESword.png" width="32" height="32" /></a>, <a href="#Combat_Knife">combat knife</a> <a href="/wiki/images/Buckknife.png" class="image"><img alt="Buckknife.png" src="/wiki/images/Buckknife.png" width="32" height="32" /></a> and <a href="/wiki/Syndicate_Items#Box_of_Throwing_Weapons" title="Syndicate Items">throwing star</a> <a href="/wiki/images/Tstar.png" class="image"><img alt="Tstar.png" src="/wiki/images/Tstar.png" width="32" height="32" /></a>.
+</p>
+<h2><span class="mw-headline" id="Execution_With_Guns">Execution With Guns</span></h2>
+<p>If you target mouth <a href="/wiki/images/Hud_target_mouth.gif" class="image"><img alt="Hud target mouth.gif" src="/wiki/images/Hud_target_mouth.gif" width="32" height="32" /></a>, and use any intent except <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a>, you will aim for the target's head with a slow progress bar, and fire once it finishes (if the target is still in melee range). Mostly useful for roleplay. It also deals 10 times more damage.
+</p>
+<h1><span class="mw-headline" id="Cheap_Tricks">Cheap Tricks</span></h1>
+<p>There many tricks to winning a fight. These are only a select few of them:
+</p>
+<ul><li>Aim for eyes <a href="/wiki/images/Hud_target_eyes.gif" class="image"><img alt="Hud target eyes.gif" src="/wiki/images/Hud_target_eyes.gif" width="32" height="32" /></a> and stab multiple times with a screwdriver make the target blind. Only works if target has no <a href="/wiki/Clothing_and_Accessories#Eyewear" title="Clothing and Accessories">eyewear</a>.</li>
+<li>Alt-click a <a href="/wiki/Fire_Extinguisher" class="mw-redirect" title="Fire Extinguisher">Fire Extinguisher</a> <a href="/wiki/images/Fire_extinguisher.gif" class="image"><img alt="Fire extinguisher.gif" src="/wiki/images/Fire_extinguisher.gif" width="32" height="32" /></a> to subtly empty its water on the floor below you. People chasing you may <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">slip</a>.</li>
+<li>Carry a bottle or beaker of water. Select <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a> and click on ground with it to splash the water on the ground, making people <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">slip</a>.</li>
+<li>Drag a <a href="/wiki/General_items#Soap" title="General items">soap</a> <a href="/wiki/images/Soaps.gif" class="image"><img alt="Soaps.gif" src="/wiki/images/Soaps.gif" width="32" height="32" /></a> behind you to <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">slip</a> people.</li>
+<li>Drag an open <a href="/wiki/Guide_to_construction#Lockers" title="Guide to construction">locker</a> <a href="/wiki/images/Locker.png" class="image"><img alt="Locker.png" src="/wiki/images/Locker.png" width="32" height="32" /></a> behind you. People accidentally clicking the locker will put their weapon in it.</li>
+<li>If you know what you're doing (or is an <a href="/wiki/Terminology#Antag" title="Terminology">antag</a>), learn how to make and utilize <a href="/wiki/Guide_to_chemistry#Explosion" title="Guide to chemistry">bombs</a>.</li>
+<li>You can <a href="/wiki/Status_Effects#Knockdown" title="Status Effects">knock people down</a> a couple of seconds by aiming at their head on <a href="/wiki/Starter_guide#Harm_Intent" title="Starter guide">harm intent</a> <a href="/wiki/images/Intent_Harm.png" class="image"><img alt="Intent Harm.png" src="/wiki/images/Intent_Harm.png" width="32" height="32" /></a>, and hitting them with a bottle of booze.</li></ul>
+<p><br />
+</p><p>There is much more to learn than this. Some things must come from experience, or from <a href="/wiki/Ghost" title="Ghost">observing</a> others. Good luck out there, and don't hate yourself if you fail. Just try again another round. What follows below is a table of some common, or just robust, items that may help you win. Much of it is outdated, so don't rely on the numbers.
+</p>
+<h1><span class="mw-headline" id="Weapons">Weapons</span></h1>
+<p>This is not a list of how much damage each item does, just some of the best items and short notes on how to best use them. If you feel something should be added, please go ahead and do so, if it's robust enough.  This is in alphabetical order. While most items in the game can be used as a makeshift weapon, actual dedicated weapons are far more effective in harming, subduing or killing a target.
+</p>
+<h1><span class="mw-headline" id="Offense">Offense</span></h1>
+<h2><span class="mw-headline" id="Melee_Weapons">Melee Weapons</span></h2>
+<p>Most station personnel lack access to proper firearms, thus if push comes to shove most people will have to rely on the old fashion method of melee combat to deal with a attacker.
+</p>
+<h3><span class="mw-headline" id="Make_Shift_Weapon">Make Shift Weapon</span></h3><p>Almost any object on the station can be used as a makeshift melee weapon, however some are better than others. 
+</p><table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#EB4C42;">Icon
+</th>
+<th scope="col" style="background-color:#EB4C42;">Item
+</th>
+<th scope="col" style="width:80px; background-color:#EB4C42;">Damage
+</th>
+<th scope="col" style="width:80px; background-color:#EB4C42;">How to Acquire
+</th>
+<th scope="col" style="width:80px; background-color:#EB4C42;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#EB4C42;">Notes
+</th></tr>
+
+
+
+<tr>
+<th><a href="/wiki/images/Brokenbottle.png" class="image"><img alt="Brokenbottle.png" src="/wiki/images/Brokenbottle.png" width="64" height="64" /></a>
+</th>
+<th><span id="Broken_Bottle"></span>Broken Bottle
+</th>
+<td>15 Brute when breaking<br />9 Brute after broken
+</td>
+<td>Get a bottle from the Booze-o-mat, smash it on someone.
+</td>
+<td>Civilian
+</td>
+<td>Has to be broken first, to break simply change intent to harm then smash it against someone; by aiming for the head you will also knock them down if they are not wearing protective head gear. Smashing it spills its contents over the target so you could use it as a chemist to knock out your opponent, by filling it with chloral, and then beat them to death with it. Another reason why traitor Chemist is so great. If the bottle's contents are flammable (booze bottles, for instance) you can follow up by setting your opponent on fire.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Butcherknife.png" class="image"><img alt="Butcherknife.png" src="/wiki/images/Butcherknife.png" width="64" height="64" /></a>
+</th>
+<th><span id="Butcher&#39;s_Cleaver"></span>Butcher's Cleaver
+</th>
+<td>15 Brute
+</td>
+<td>Hack the Dinnerware vending machine.
+</td>
+<td>Civilian: Kitchen Staff
+</td>
+<td>Somewhat hard to get. Security will likely have their suspicions as the only reason to have this over the normal knife is its robusting power. Works as a ghetto circular saw in surgery.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Saw.png" class="image"><img alt="Saw.png" src="/wiki/images/Saw.png" width="64" height="64" /></a>
+</th>
+<th><span id="Circular_Saw"></span><a href="/wiki/Circular_Saw" class="mw-redirect" title="Circular Saw">Circular Saw</a>
+</th>
+<td>15 Brute
+</td>
+<td><a href="/wiki/Operating_Theatre" title="Operating Theatre">Operating Theatre</a> <a href="/wiki/Robotics_Lab" title="Robotics Lab">Robotics Lab</a> <a href="/wiki/Autolathe" title="Autolathe">Autolathe</a>
+</td>
+<td>Civilian: Medical/Research
+</td>
+<td>One of the most robust things you can find. Sadly they are rather uncommon and departments like to hang onto theirs, and security likes to take them. You can print one at the <a href="/wiki/Cargo_Bay" title="Cargo Bay">Cargo Bay</a>'s autolathe, if it has metal to make it.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Deathnettle.png" class="image"><img alt="Deathnettle.png" src="/wiki/images/Deathnettle.png" width="64" height="64" /></a>
+</th>
+<th><span id="Death_Nettle"></span><a href="/wiki/Death_Nettle" class="mw-redirect" title="Death Nettle">Death Nettle</a>
+</th>
+<td>Up to 30 Burn.<br />Damage depends on potency.<br />Loses a random amount of damage after each hit.
+</td>
+<td>Growing them at <a href="/wiki/Hydroponics" title="Hydroponics">Hydroponics</a>
+</td>
+<td>Civilian: Botany
+</td>
+<td>A red nettle that deals high damage and can paralyze. Requires gloves to wield, lasts for several hits (damage reduced with each hit) until they disintegrate (i.e. the evidence disappears). Experienced Botanists can make these. At low potency they are mostly a joke but at high potency they are as strong as energy swords.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Extinguisher.png" class="image"><img alt="Extinguisher.png" src="/wiki/images/Extinguisher.png" width="64" height="64" /></a>
+</th>
+<th><span id="Fire_Extinguisher"></span><a href="/wiki/Fire_Extinguisher" class="mw-redirect" title="Fire Extinguisher">Fire Extinguisher</a>
+</th>
+<td>10 Brute
+</td>
+<td>Emergency Fire closets and lockers, emergency storage rooms
+</td>
+<td>Civilian
+</td>
+<td>Found across the station so they're aren't in short supply. Unlikely to be taken by security if they search you. They are also very useful if you get spaced, spray in opposite direction of where you want to go, and you'll fly away. With a limit of 50 units, that's 10 squirts using 5 per spray.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/OxygenTank.png" class="image"><img alt="OxygenTank.png" src="/wiki/images/OxygenTank.png" width="64" height="64" /></a> <br /> <a href="/wiki/images/N2Otank.png" class="image"><img alt="N2Otank.png" src="/wiki/images/N2Otank.png" width="64" height="64" /></a>
+</th>
+<th><span id="Gas_tank"></span><a href="/wiki/Atmospherics_items" title="Atmospherics items">Air/Oxygen</a>/<a href="/wiki/Medical_items#Anesthetic_Tank" title="Medical items">Anaesthetic tank</a>
+</th>
+<td>10 Brute
+</td>
+<td>Emergency lockers <a href="/wiki/E.V.A." title="E.V.A.">E.V.A.</a> <a href="/wiki/Toxins_lab" class="mw-redirect" title="Toxins lab">Toxins lab</a> <a href="/wiki/Atmospherics" title="Atmospherics">Atmospherics</a> <a href="/wiki/Operating_Theatre" title="Operating Theatre">Operating Theatre</a> (for anaesthetic tanks).
+</td>
+<td>Civilian
+</td>
+<td>Found across the station so they're aren't in short supply. Air and oxygen tanks are unlikely to be taken by security if they search you. You can use it for internals while having it in your hand (though it is recommended you don't use an anaesthetic tank).
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Fireaxe.png" class="image"><img alt="Fireaxe.png" src="/wiki/images/Fireaxe.png" width="64" height="64" /></a>
+</th>
+<th><span id="Fire_Axe"></span><a href="/wiki/Fire_Axe" class="mw-redirect" title="Fire Axe">Fire Axe</a>
+</th>
+<td>5 Onehand<br />24 Twohand
+</td>
+<td><a href="/wiki/Bridge" title="Bridge">Bridge</a> and <a href="/wiki/Atmospherics" title="Atmospherics">Atmospherics</a>.
+</td>
+<td>Civilian: Atmospherics/Command
+</td>
+<td>Most robust thing you can get from the Station. Has to be held with two hands to be used properly. Security will likely take it and it's a large object. Best to store this on your back. They are also rare, one is in Atmos and the other is in the Bridge, good luck breaking in before it gets taken. Can be used as a crowbar (while wielded) on unpowered doors, and is strong enough to break powered ones.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Hatchet.png" class="image"><img alt="Hatchet.png" src="/wiki/images/Hatchet.png" width="64" height="64" /></a>
+</th>
+<th><span id="Hatchet"></span><a href="/wiki/Hatchet" class="mw-redirect" title="Hatchet">Hatchet</a>
+</th>
+<td>12 Brute<br />15 thrown
+</td>
+<td><a href="/wiki/Hydroponics" title="Hydroponics">Hydroponics</a>.
+</td>
+<td>Civilian: Botany
+</td>
+<td>Botanists use these to chop wood, they also are good at chopping limbs. Easy to conceal, and if you're a Botanist, security probably won't care if you're carrying one. Throwing it at someone deals 15 damage. Bonus points for finishing off an escaping enemy this way, Navajo-style. Works as a ghetto circular saw in surgery.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Knife.png" class="image"><img alt="Knife.png" src="/wiki/images/Knife.png" width="64" height="64" /></a>
+</th>
+<th><span id="Kitchen_Knife"></span><a href="/wiki/Kitchen_Knife" class="mw-redirect" title="Kitchen Knife">Kitchen Knife</a>
+</th>
+<td>10 Brute
+</td>
+<td><a href="/wiki/Kitchen" class="mw-redirect" title="Kitchen">Kitchen</a> <a href="/wiki/Autolathe" title="Autolathe">Autolathe</a>.
+</td>
+<td>Civilian
+</td>
+<td>Useful if you're the Chef, as Security are unlikely to give a single shit if they see you with it. Works as a ghetto scalpel in surgery. Can be hidden in boots.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Nullrod.png" class="image"><img alt="Nullrod.png" src="/wiki/images/Nullrod.png" width="64" height="64" /></a>
+</th>
+<th><span id="Null_Rod"></span><a href="/wiki/Null_Rod" class="mw-redirect" title="Null Rod">Null Rod</a>
+</th>
+<td>18 Brute (base)
+</td>
+<td><a href="/wiki/Chapel" title="Chapel">Chapel</a> and on the <a href="/wiki/Chaplain" title="Chaplain">Chaplain</a>.
+</td>
+<td>Civilian: Chaplain
+</td>
+<td>Similar to the Circular Saw, but there's only one of them, and the Chaplain tends to keep it on him. It can destroy runes and protect against some cult magics. Can be transformed into a variety of religious weapons, with different characteristics.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Pickaxe.png" class="image"><img alt="Pickaxe.png" src="/wiki/images/Pickaxe.png" width="64" height="64" /></a>
+</th>
+<th><span id="Pickaxe"></span><a href="/wiki/Pickaxe" class="mw-redirect" title="Pickaxe">Pickaxe</a>
+</th>
+<td>15 Brute
+</td>
+<td><a href="/wiki/Mining_Dock" title="Mining Dock">Mining Dock</a> and <a href="/wiki/Mining_Station" title="Mining Station">Mining Station</a>.
+</td>
+<td>Civilian: Supply
+</td>
+<td>Fairly robust, but it's very big, so it can only be stored on the back or belt slot. Miners barely use these anymore in favor of the Kinetic Accelerator, so it's mostly seen on the <a href="/wiki/Labor_Camp" title="Labor Camp">Gulag</a>. Mining drills and jackhammers all do the same amount of damage as a pickaxe.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Minipick.gif" class="image"><img alt="Minipick.gif" src="/wiki/images/Minipick.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Compact_Pickaxe"></span>Compact Pickaxe
+</th>
+<td>10 Brute
+</td>
+<td><a href="/wiki/Mining_Dock" title="Mining Dock">Mining Dock</a> and <a href="/wiki/Mining_Station" title="Mining Station">Mining Station</a>, in miner's equipment closets.
+</td>
+<td>Civilian
+</td>
+<td>Does less damage, but can fit in a backpack.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Survivalknife.gif" class="image"><img alt="Survivalknife.gif" src="/wiki/images/Survivalknife.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Survival_Knife"></span>Survival Knife
+</th>
+<td>15 Brute
+</td>
+<td>Miner's explorer backpacks, Miner's explorer boots
+</td>
+<td>Civilian: Supply
+</td>
+<td>Miners spawn with a very robust knife that can fit in their pockets or boots.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Scalpel.png" class="image"><img alt="Scalpel.png" src="/wiki/images/Scalpel.png" width="64" height="64" /></a>
+</th>
+<th><span id="Scalpel"></span><a href="/wiki/Scalpel" class="mw-redirect" title="Scalpel">Scalpel</a>
+</th>
+<td>10 Brute
+</td>
+<td><a href="/wiki/Operating_Theatre" title="Operating Theatre">Operating Theatre</a> <a href="/wiki/Autolathe" title="Autolathe">Autolathe</a>.
+</td>
+<td>Civilian: Medical/Research
+</td>
+<td>Despite being not as good at the saw, this is still quite robust.  Jabbing people in the eyes occasionally stuns them and eventually blinds them, limiting their ability to run. Best part is you can have it your pocket and if you have access to this (not counting autolathe produced scalpels) security wouldn't care, unless it's covered in blood, of course. But even then they might assume you're just a bad doctor.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Shard.png" class="image"><img alt="Shard.png" src="/wiki/images/Shard.png" width="64" height="64" /></a>
+</th>
+<th><span id="Glass_Shard"></span><a href="/wiki/Glass_Shard" class="mw-redirect" title="Glass Shard">Glass Shard</a>
+</th>
+<td>5 Brute<br />10 thrown
+</td>
+<td>Anywhere there's <a href="/wiki/Glass" title="Glass">glass</a> (read: everywhere).
+</td>
+<td>Civilian
+</td>
+<td>Extremely easy to obtain, just break a glass/reinforced glass pane or climb a glass table. Works also as a ghetto scalpel. You need gloves to hit stuff with it without cutting yourself, but you can still throw it.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Screwdriver_tool.png" class="image"><img alt="Screwdriver tool.png" src="/wiki/images/Screwdriver_tool.png" width="64" height="64" /></a>
+</th>
+<th><span id="Screwdriver"></span><a href="/wiki/Screwdriver" title="Screwdriver">Screwdriver</a>
+</th>
+<td>5 Brute
+</td>
+<td>Most storage rooms and <a href="/wiki/Engineering" title="Engineering">Engineering</a>.
+</td>
+<td>Civilian
+</td>
+<td>Its robustness doesn't come from the damage, but from its thin, pointed edge. Anyone not wearing glasses can have their eyes stabbed out causing them lose sight. Doesn't make them mute so they'll still scream, or might even fight back before you have a chance to blind them enough.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Drill.png" class="image"><img alt="Drill.png" src="/wiki/images/Drill.png" width="64" height="64" /></a>
+</th>
+<th><span id="Surgical_Drill"></span><a href="/wiki/Surgical_Drill" class="mw-redirect" title="Surgical Drill">Surgical Drill</a>
+</th>
+<td>15 Brute
+</td>
+<td><a href="/wiki/Operating_Theatre" title="Operating Theatre">Operating Theatre</a> <a href="/wiki/Autolathe" title="Autolathe">Autolathe</a>.
+</td>
+<td>Civilian: Medical/Research
+</td>
+<td>Only found in Surgery. Only used for dental implants, so it'll barely be noticed if it goes missing.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/BlueToolbox.png" class="image"><img alt="BlueToolbox.png" src="/wiki/images/BlueToolbox.png" width="64" height="64" /></a>
+</th>
+<th><span id="Toolbox"></span><a href="/wiki/Toolbox" class="mw-redirect" title="Toolbox">Toolbox</a>
+</th>
+<td>12 Brute
+</td>
+<td>Most storage rooms and <a href="/wiki/Engineering" title="Engineering">Engineering</a>.
+</td>
+<td>Civilian
+</td>
+<td>Rather common. Althought it deals a moderate amount of damage, it's a bulky item, so you'll have to hold it.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Welder.png" class="image"><img alt="Welder.png" src="/wiki/images/Welder.png" width="64" height="64" /></a>
+</th>
+<th><span id="Welding_tool"></span><a href="/wiki/Welding_tool" title="Welding tool">Welding tool</a>
+</th>
+<td>3 Brute when off <br /> 15 Burn when on
+</td>
+<td>Most storage rooms and <a href="/wiki/Engineering" title="Engineering">Engineering</a>.
+</td>
+<td>Civilian
+</td>
+<td>When switched on, it deals a robust amount of burn damage, but consumes fuel after every hit.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Syndicatetools.png" class="image"><img alt="Syndicatetools.png" src="/wiki/images/Syndicatetools.png" width="64" height="64" /></a>
+</th>
+<th><span id="Toolbox"></span><a href="/wiki/Syndicate_Items#Fully_Loaded_Toolbox" title="Syndicate Items">Syndicate Toolbox</a>
+</th>
+<td>15 brute<br />18 brute when thrown
+</td>
+<td>Syndicate uplink and the <a href="/wiki/Derelict" title="Derelict">Derelict</a>.
+</td>
+<td>Syndicate
+</td>
+<td>Worth more for emergency tools than anything. Expect security to come cracking down unless they know you've taken a trip to the derelict.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Spear.png" class="image"><img alt="Spear.png" src="/wiki/images/Spear.png" width="64" height="64" /></a>
+</th>
+<th><span id="Spear"></span><a href="/wiki/Spear" class="mw-redirect" title="Spear">Spear</a>
+</th>
+<td>10 brute in Onehand<br />18 brute when wielded/Twohand<br />20 brute when Thrown
+</td>
+<td><a href="/wiki/Makeshift_weapons" title="Makeshift weapons">Made by yourself</a>
+</td>
+<td>Civilian
+</td>
+<td>A haphazardly-constructed yet still deadly weapon of ancient design. You can attach an explosive to it. If you attach one, Alt-clicking it will allow you to set a war cry when attacking with it.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Chainsaw.gif" class="image"><img alt="Chainsaw.gif" src="/wiki/images/Chainsaw.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Chainsaw"></span>Chainsaw
+</th>
+<td>13 Brute when off<br />21 Brute when on
+</td>
+<td><a href="/wiki/Makeshift_weapons" title="Makeshift weapons">Made by yourself</a>
+</td>
+<td>Civilian
+</td>
+<td>You can <a href="/wiki/Surgery#Limb_Augmentation" title="Surgery">surgically replace an arm</a> with a chainsaw. Can break an airlock down.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Baseball_bat.png" class="image"><img alt="Baseball bat.png" src="/wiki/images/Baseball_bat.png" width="64" height="64" /></a>
+</th>
+<th><span id="Baseball_bat"></span>Baseball bat
+</th>
+<td>10 Brute
+</td>
+<td><a href="/wiki/Makeshift_weapons" title="Makeshift weapons">Made by yourself</a>
+</td>
+<td>Civilian
+</td>
+<td>Knocks back targets on hit.
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Actual_Melee_Weapon">Actual Melee Weapon</span></h3><p>Unlike makeshift melee weapons, these melee weapons are usually more reliable and robust, however most station personnel can't get access to them, as well as these weapons being very noticeable.
+</p><table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#EB4C42;">Icon
+</th>
+<th scope="col" style="background-color:#EB4C42;">Item
+</th>
+<th scope="col" style="width:80px; background-color:#EB4C42;">Damage
+</th>
+<th scope="col" style="width:80px; background-color:#EB4C42;">How to Acquire
+</th>
+<th scope="col" style="width:80px; background-color:#EB4C42;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#EB4C42;">Notes
+</th></tr>
+
+
+
+<tr>
+<th><a href="/wiki/images/Cultblade.png" class="image"><img alt="Cultblade.png" src="/wiki/images/Cultblade.png" width="64" height="64" /></a>
+</th>
+<th><span id="Cult_Blade"></span><a href="/wiki/Cult_Blade" class="mw-redirect" title="Cult Blade">Cult Blade</a>
+</th>
+<td>30 Brute
+</td>
+<td><a href="/wiki/Cult_magic" class="mw-redirect" title="Cult magic">Cult magic</a>
+</td>
+<td>Cultists
+</td>
+<td>Those who aren't Cultists suffer from wielding this blade...<i><b>MENTALLY</b></i>. Aside from being very robust, it is Cult exclusive. Expect a wave of <strike>batons</strike> lasers when Security sees you holding this.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/ESword.png" class="image"><img alt="ESword.png" src="/wiki/images/ESword.png" width="64" height="64" /></a>
+</th>
+<th><span id="Energy_Sword"></span><a href="/wiki/Energy_Sword" class="mw-redirect" title="Energy Sword">Energy Sword</a>
+</th>
+<td>3 Brute Off<br />30 Brute On
+</td>
+<td>Through a <a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">Syndicate Uplink</a>
+</td>
+<td>Syndicate/Nanotrasen
+</td>
+<td>Despite being very strong in melee combat, its activation is loud, very obvious to those around you, and a very big target for people looking for free gear. It also counts as a shield when active! Aim for the legs or arms. Use a multitool on one to turn on RAINBOW MODE (permanently). <i><b>TURN IT ON BEFORE YOU USE IT</b></i>
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/DoubleESword.png" class="image"><img alt="DoubleESword.png" src="/wiki/images/DoubleESword.png" width="64" height="64" /></a>
+</th>
+<th><span id="Double-bladed_Energy_Sword"></span><a href="/wiki/Double-bladed_Energy_Sword" class="mw-redirect" title="Double-bladed Energy Sword">Double-bladed Energy Sword</a>
+</th>
+<td>3 Brute Off<br />34 Brute On
+</td>
+<td>Through a <a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">Syndicate Uplink</a>
+</td>
+<td>Syndicate/Nanotrasen
+</td>
+<td>Has to be held with two hands while on. Four extra damage may not seem much, but it means one less hit to crit an unarmored opponent. When wielded it gives a 100% chance to deflect energy-based shots, like tasers and lasers. Like the energy sword, its activation is very loud. To create this, you must combine two Energy Swords together of any color (hold one in each hand and click the other sword) or receive it in a Syndicate Bundle. You cannot put two holodeck swords together. Use a multitool on one to turn on RAINBOW MODE (permanently).  <i><b>TURN IT ON BEFORE YOU USE IT</b></i> For obvious balance reasons, hulks cannot use these.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/StunBaton.gif" class="image"><img alt="StunBaton.gif" src="/wiki/images/StunBaton.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Stun_Baton"></span><a href="/wiki/Stun_Baton" class="mw-redirect" title="Stun Baton">Stun Baton</a>
+</th>
+<td>10 Brute
+</td>
+<td><a href="/wiki/Security_Office" title="Security Office">Security Office</a> and <a href="/wiki/Security_Officer" title="Security Officer">Security Officer</a>'s backpack.
+</td>
+<td>Security
+</td>
+<td>Very robust if you know how to use it <a href="/wiki/Shitcurity" title="Shitcurity">properly</a>. Only the security force can get these easily. Deploy liberally, but stow for transport.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Katana.gif" class="image"><img alt="Katana.gif" src="/wiki/images/Katana.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Katana"></span><a href="/wiki/Katana" title="Katana">Katana</a>
+</th>
+<td>40 brute
+</td>
+<td>Possible loot from necropolis chests in <a href="/wiki/Lavaland" title="Lavaland">Lavaland</a> and in the ninja bundle.
+</td>
+<td>Mining and Traitors
+</td>
+<td>Real katanas are very robust, but only miners or traitors have a reasonable chance of finding them.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Telescopic_Baton.png" class="image"><img alt="Telescopic Baton.png" src="/wiki/images/Telescopic_Baton.png" width="64" height="64" /></a>
+</th>
+<th><span id="Telescopic_Baton"></span>Telescopic Baton
+</th>
+<td>10 Brute
+</td>
+<td><a href="/wiki/Heads_of_Staff" class="mw-redirect" title="Heads of Staff">Heads of Staff</a>'s backpacks.
+</td>
+<td>Command
+</td>
+<td>Like the stunbaton but retractable, with a shorter stun time, but the same capability for bludgeoning. Heads of Staff start their shift with one in their backpack. Be sure to extend it before using!
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Sabre.gif" class="image"><img alt="Sabre.gif" src="/wiki/images/Sabre.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Officer&#39;s_Sabre"></span>Officer's Sabre
+</th>
+<td>15 Brute
+</td>
+<td>Captain's locker.
+</td>
+<td>Captain
+</td>
+<td>A sabre intended for ceremonial uses. Comes with its own sheath. Can block melee attacks and has good armor penetration.  Surprisingly sharp for a fashion accessory.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Buckknife.png" class="image"><img alt="Buckknife.png" src="/wiki/images/Buckknife.png" width="64" height="64" /></a>
+</th>
+<th><span id="Combat_Knife"></span>Combat Knife
+</th>
+<td>20 Brute
+</td>
+<td>Can be ordered through Cargo.
+</td>
+<td>Security
+</td>
+<td>Very robust for its size.
+</td></tr></table>
+<h2><span class="mw-headline" id="Ranged_Weapons">Ranged Weapons</span></h2>
+<p>Although often hard to get, these can put you at a huge advantage. Not just from being outside melee range, but also by shooting through windows and destroying walls. Guns rely on a stock of ammo, and those are hard to get, while energy guns use recharging units or just recharge by themselves.
+</p>
+<h2><span id="Sidearms_.28Ballistic.29"></span><span class="mw-headline" id="Sidearms_(Ballistic)">Sidearms (Ballistic)</span></h2>
+<p>Ballistic weapons remain a popular weapon in the 26th century, typically however Nanotrasen prefer the usage of Energy weapons over Ballistic weapons, so don't expect to see many ballistic weapons on station.
+</p>
+<table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/Deagle.gif" class="image"><img alt="Deagle.gif" src="/wiki/images/Deagle.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Desert_Eagle"></span>Desert Eagle
+</th>
+<td><a href="/wiki/images/Ammo_50.png" class="image"><img alt="Ammo 50.png" src="/wiki/images/Ammo_50.png" width="64" height="64" /></a><br />.50
+</td>
+<td>7 Rounds
+</td>
+<td>60 Brute
+</td>
+<td>Summon guns, can spawn in the secure contraband locker on metastation.
+</td>
+<td>Nanotrasen
+</td>
+<td>Comes in three tasteful variants. Normal, gold and camo gold. Hope for the gold gun. 7 Rounds of pure mlg; spare ammo available nowhere.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Mateba.png" class="image"><img alt="Mateba.png" src="/wiki/images/Mateba.png" width="64" height="64" /></a>
+</th>
+<th><span id="Mateba"></span>Mateba
+</th>
+<td><a href="/wiki/images/357_speedloader.png" class="image"><img alt="357 speedloader.png" src="/wiki/images/357_speedloader.png" width="64" height="64" /></a><br />.357
+</td>
+<td>7 Rounds
+</td>
+<td>60 Brute
+</td>
+<td><a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">Syndicate Uplink</a> and summon guns.
+</td>
+<td>Nanotrasen
+</td>
+<td>All in all the syndicate revolver, but for death squad and emergency response team officers.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Revolver.png" class="image"><img alt="Revolver.png" src="/wiki/images/Revolver.png" width="64" height="64" /></a>
+</th>
+<th><span id="Revolver"></span>Revolver
+</th>
+<td><a href="/wiki/images/357_speedloader.png" class="image"><img alt="357 speedloader.png" src="/wiki/images/357_speedloader.png" width="64" height="64" /></a><br />.357
+</td>
+<td>7 Rounds
+</td>
+<td>60 Brute
+</td>
+<td><a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">Syndicate Uplink</a> and summon guns
+</td>
+<td>Syndicate
+</td>
+<td>Security (or generally anyone) will be quick to scream 'TRAITOR!' if they see you with one. You can get more ammo from hacked autolathes. Serve with a side of grenade to finish your foe off for good.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Detectivegun.png" class="image"><img alt="Detectivegun.png" src="/wiki/images/Detectivegun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Revolver"></span>Revolver
+</th>
+<td><a href="/wiki/images/Ammo_38.png" class="image"><img alt="Ammo 38.png" src="/wiki/images/Ammo_38.png" width="64" height="64" /></a><br />.38
+</td>
+<td>6 Rounds
+</td>
+<td>25 Brute
+</td>
+<td><a href="/wiki/Detective" title="Detective">Detective</a>'s locker or summon guns.
+</td>
+<td>Security
+</td>
+<td>Deals moderate damage. Can be modified to fire .357, but may break with the modification.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Stetchkin.png" class="image"><img alt="Stetchkin.png" src="/wiki/images/Stetchkin.png" width="64" height="64" /></a>
+</th>
+<th><span id="Syringe_Gun"></span>Stetchkin Pistol
+</th>
+<td><a href="/wiki/images/Ammo_9mm.png" class="image"><img alt="Ammo 9mm.png" src="/wiki/images/Ammo_9mm.png" width="64" height="64" /></a><br />10mm
+</td>
+<td>8 rounds
+</td>
+<td>30 Brute
+</td>
+<td><a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">Syndicate Uplink</a>.
+</td>
+<td>Syndicate
+</td>
+<td>The <a href="/wiki/Syndicate_guide" class="mw-redirect" title="Syndicate guide">nuke op</a>'s weapon last resort; spend telecrystals on something better. Small enough to fit in pockets. One of the few guns that takes the universal silencer.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Revolver.png" class="image"><img alt="Revolver.png" src="/wiki/images/Revolver.png" width="64" height="64" /></a>
+</th>
+<th><span id="Russian_Revolver"></span>Russian Revolver
+</th>
+<td><a href="/wiki/images/357_speedloader.png" class="image"><img alt="357 speedloader.png" src="/wiki/images/357_speedloader.png" width="64" height="64" /></a><br />.357
+</td>
+<td>1 round. Can load up to 6.
+</td>
+<td>60 Brute<br />300 Brute when used on self
+</td>
+<td><a href="/wiki/MetaStation" title="MetaStation">MetaStation</a>
+</td>
+<td>Old Russia
+</td>
+<td>A Russian made revolver. Uses .357 ammo. It has a single slot in its chamber for a bullet. A gun to play Russian Roulette! You can spin the chamber to randomize the position of the bullet.  True men aim for the head.
+</td></tr>
+</table>
+<h2><span id="Sidearms_.28Energy.29"></span><span class="mw-headline" id="Sidearms_(Energy)">Sidearms (Energy)</span></h2>
+<p>Energy weapons are among the most common kind of weapon you'll find on a Nanotrasen space station. Reliable but has issues with ammo.
+</p>
+<h3><span class="mw-headline" id="Energy_Based">Energy Based</span></h3>
+<table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/ModernDisabler.png" class="image"><img alt="ModernDisabler.png" src="/wiki/images/ModernDisabler.png" width="64" height="64" /></a>
+</th>
+<th><span id="Disabler"></span>Disabler
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>20 Disable
+</td>
+<td>Disables target
+</td>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>, disabler crates and summon guns.
+</td>
+<td>Security
+</td>
+<td>If you're trying to kill someone, stamina crit, then beat the living daylights out of them.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Ebow.png" class="image"><img alt="Ebow.png" src="/wiki/images/Ebow.png" width="64" height="64" /></a>
+</th>
+<th><span id="Energy_Crossbow"></span>Energy Crossbow
+</th>
+<td><a href="/wiki/images/Powercell.png" class="image"><img alt="Powercell.png" src="/wiki/images/Powercell.png" width="64" height="64" /></a><br />Energy (Self-Charging)
+</td>
+<td>Infinite Bolts (needs to cooldown after shooting)
+</td>
+<td>10 Toxin + Stun
+</td>
+<td><a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">Syndicate Uplink</a>.
+</td>
+<td>Syndicate
+</td>
+<td>The syndicate's energy crossbow, small, silent and deadly. It's worth noting that the stun is much shorter than the standard taser gun.
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Pulse_Based">Pulse Based</span></h3>
+<table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/Pulsepistol.png" class="image"><img alt="Pulsepistol.png" src="/wiki/images/Pulsepistol.png" width="64" height="64" /></a>
+</th>
+<th><span id="Pulse_Pistol"></span>Pulse Pistol
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>10 Pulse, 20 Laser, 10 Stun
+</td>
+<td>50 Burn
+</td>
+<td>Emergency Response Team
+</td>
+<td>Nanotrasen
+</td>
+<td>A sidearm based on the Pulse Rifle. Is capable of fitting inside pockets and other small places but has a very limited ammo capacity. Issued to all Elite Emergency Response Team personnel.
+</td></tr></table>
+<h2><span id="Longarm_.28Ballistic.29"></span><span class="mw-headline" id="Longarm_(Ballistic)">Longarm (Ballistic)</span></h2>
+<h3><span class="mw-headline" id="Automatic">Automatic</span></h3><table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/C20r.png" class="image"><img alt="C20r.png" src="/wiki/images/C20r.png" width="64" height="64" /></a>
+</th>
+<th><span id="C-20r_SMG"></span>C-20r SMG
+</th>
+<td><a href="/wiki/images/12mmMag.png" class="image"><img alt="12mmMag.png" src="/wiki/images/12mmMag.png" width="64" height="64" /></a><br />.45
+</td>
+<td>24 Rounds
+</td>
+<td>30 Brute
+</td>
+<td>Can only be found in Nuke Op rounds, or with Summon guns.
+</td>
+<td>Syndicate
+</td>
+<td>Powerful SMG that will crit unarmored targets in two 2-round bursts. Far from the strongest Nuke Op weapon but certainly one of the most cost efficient, and more than deadly enough.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Autorifle.png" class="image"><img alt="Autorifle.png" src="/wiki/images/Autorifle.png" width="64" height="64" /></a>
+</th>
+<th><span id="WT550_Automatic_Rifle"></span>WT550 Automatic Rifle
+</th>
+<td><a href="/wiki/images/46x30ammo.png" class="image"><img alt="46x30ammo.png" src="/wiki/images/46x30ammo.png" width="64" height="64" /></a><br />4.6×30mm
+</td>
+<td>20 Rounds
+</td>
+<td>20 Brute
+</td>
+<td>Security and Cargo.
+</td>
+<td>Nanotrasen
+</td>
+<td>A older rifle often used by paramilitary or high security forces. Has some boutique ammo that can be researched and printed at the Security Techfab to expand its' usefulness. Practically just a brute, harder to reload in most cases laser gun.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/L6machinegun.png" class="image"><img alt="L6machinegun.png" src="/wiki/images/L6machinegun.png" width="64" height="64" /></a>
+</th>
+<th><span id="L6_SAW"></span>L6 SAW
+</th>
+<td><a href="/wiki/images/A762.png" class="image"><img alt="A762.png" src="/wiki/images/A762.png" width="64" height="64" /></a><br />7.12x82mm
+</td>
+<td>50 Rounds
+</td>
+<td>45 Brute
+</td>
+<td>Nuke ops and summon guns only.
+</td>
+<td>Syndicate
+</td>
+<td>Holds the most ammo of any gun, 50 shots dealing 45 brute damage each, firing in a fast 3-round burst that is moderately inaccurate. With AP ammo this thing will take down even heavily armored targets in one or two bursts.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Uzi.png" class="image"><img alt="Uzi.png" src="/wiki/images/Uzi.png" width="64" height="64" /></a>
+</th>
+<th><span id="Uzi"></span>Uzi
+</th>
+<td><a href="/wiki/images/Ammo_50.png" class="image"><img alt="Ammo 50.png" src="/wiki/images/Ammo_50.png" width="64" height="64" /></a><br />9mm
+</td>
+<td>32 rounds
+</td>
+<td>20 Brute
+</td>
+<td>Summon guns, Gang Wars
+</td>
+<td>Gangs
+</td>
+<td>A lightweight, fast firing gun, for when you want someone dead. Uses 9mm rounds.
+</td></tr>
+</table>
+<h3><span class="mw-headline" id="Shotgun">Shotgun</span></h3><table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+
+<tr>
+<th><a href="/wiki/images/Improvised_shotgun.png" class="image"><img alt="Improvised shotgun.png" src="/wiki/images/Improvised_shotgun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Improvised_Shotgun"></span>Improvised Shotgun
+</th>
+<td><a href="/wiki/images/Blank_shell.png" class="image"><img alt="Blank shell.png" src="/wiki/images/Blank_shell.png" width="64" height="64" /></a><br />12 Gauge shells
+</td>
+<td>1 Shell
+</td>
+<td>Depends on shell
+</td>
+<td>Crafted
+</td>
+<td>Civilian
+</td>
+<td>A handcrafted shotgun made of scavenged materials.<br />
+<p>To load shells, simply use the full shell on the shotgun; when you shoot a shell, you don't need to eject it manually, it will be ejected when you load a new shell.<br /> Can bet cut down with a circular saw just like the Double-Barrelled Shotgun to fit into a backpack.
+</p>
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Doubleshotgun.png" class="image"><img alt="Doubleshotgun.png" src="/wiki/images/Doubleshotgun.png" width="64" height="64" /></a> <a href="/wiki/images/Doubleshotgunsawnoff.png" class="image"><img alt="Doubleshotgunsawnoff.png" src="/wiki/images/Doubleshotgunsawnoff.png" width="64" height="64" /></a>
+</th>
+<th><span id="Double-Barrelled_Shotgun"></span>Double-Barrelled Shotgun
+</th>
+<td><a href="/wiki/images/Blank_shell.png" class="image"><img alt="Blank shell.png" src="/wiki/images/Blank_shell.png" width="64" height="64" /></a><br />12 Gauge shells
+</td>
+<td>2 Shells
+</td>
+<td>Depends on shell
+</td>
+<td><a href="/wiki/Bar" title="Bar">Bar</a>.
+</td>
+<td>Civilian
+</td>
+<td>Easiest shotgun to get, yet the rarest. Only one starts on the station and the Bartender likes to keep it in case of bar fights. Can be sawn off with a circular saw (make sure it's not loaded). A sawn-off shotgun will fit in your backpack.<br />
+<p>To load shells, simply use the full shell on the shotgun. Use it in hand to eject the shells.
+</p>
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Riot_shotgun.png" class="image"><img alt="Riot shotgun.png" src="/wiki/images/Riot_shotgun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Shotgun"></span>Riot Shotgun
+</th>
+<td><a href="/wiki/images/Blank_shell.png" class="image"><img alt="Blank shell.png" src="/wiki/images/Blank_shell.png" width="64" height="64" /></a><br />12 Gauge shells
+</td>
+<td>6 Shells
+</td>
+<td>Depends on shell
+</td>
+<td>The Armoury and summon spells.
+</td>
+<td>Security
+</td>
+<td>A uncommon shotgun, typically only used in emergencies by Security or when facing someone with ranged energy protection. Is the only main shotgun on the station at round start sans the bartender's double barrel.<br />
+<p>To load shells, simply use the full shell on the shotgun; when you shoot a shell, you need to eject it manually by using the shotgun in your hand before shooting another. It can also be sawed off with a circular saw or chainsaw to fit in your backpack.
+</p>
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Combatshotgun.png" class="image"><img alt="Combatshotgun.png" src="/wiki/images/Combatshotgun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Combat_Shotgun"></span>Combat Shotgun
+</th>
+<td><a href="/wiki/images/Blank_shell.png" class="image"><img alt="Blank shell.png" src="/wiki/images/Blank_shell.png" width="64" height="64" /></a><br />12 Gauge Shells
+</td>
+<td>8 Shells
+</td>
+<td>Depends on shell
+</td>
+<td>Armory contraband locker, ordered in <a href="/wiki/Cargo" class="mw-redirect" title="Cargo">Cargo</a> and from <a href="/wiki/Summon_guns" class="mw-redirect" title="Summon guns">Summon guns</a>.
+</td>
+<td>Nanotrasen
+</td>
+<td>The highest ammo capacity of any shotgun. Best of all, you don't need to manually eject shells after shooting. Unlike the riot shotgun, it cannot be sawed off, but a compact version is given to the <a href="/wiki/Warden" title="Warden">Warden</a>.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Bulldog.png" class="image"><img alt="Bulldog.png" src="/wiki/images/Bulldog.png" width="64" height="64" /></a>
+</th>
+<th><span id="Shotgun"></span>Bulldog
+</th>
+<td><a href="/wiki/images/Blank_shell.png" class="image"><img alt="Blank shell.png" src="/wiki/images/Blank_shell.png" width="64" height="64" /></a><br />12 Gauge shells
+</td>
+<td>8 Shells
+</td>
+<td>Depends on drum
+</td>
+<td>Uplink
+</td>
+<td>Syndicate
+</td>
+<td>A powerful semi-automatic, drum fed, shotgun employed by syndicate nuclear operative teams.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Short_combatshotgun.png" class="image"><img alt="Short combatshotgun.png" src="/wiki/images/Short_combatshotgun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Shotgun"></span>Compact Combat Shotgun
+</th>
+<td><a href="/wiki/images/Blank_shell.png" class="image"><img alt="Blank shell.png" src="/wiki/images/Blank_shell.png" width="64" height="64" /></a><br />12 Gauge shells
+</td>
+<td>4 Shells
+</td>
+<td>Depends on shell
+</td>
+<td><a href="/wiki/Warden" title="Warden">Wardens</a> Locker
+</td>
+<td>Security
+</td>
+<td>Unique weapon held by the Warden. A compact version of the combat shotgun with a four shell capacity. Can fit in armor slots.
+</td></tr></table>
+<h3><span class="mw-headline" id="Shotgun_Shells">Shotgun Shells</span></h3>
+<ul><li><a href="/wiki/images/Buckshot_shell.png" class="image"><img alt="Buckshot shell.png" src="/wiki/images/Buckshot_shell.png" width="32" height="32" /></a><b>Buckshot:</b> Shoots 6 pellets dealing 12.5 brute damage each, for a maximum of 75. Extremely lethal at close range.</li>
+<li><a href="/wiki/images/Bean_shell.png" class="image"><img alt="Bean shell.png" src="/wiki/images/Bean_shell.png" width="32" height="32" /></a> <b>Rubber Shot:</b> Shoots 6 pellets dealing 3 brute and 25 stamina damage each. More effective at stopping a target, but stamina damage fades with time.</li>
+<li><a href="/wiki/images/Bean_shell.png" class="image"><img alt="Bean shell.png" src="/wiki/images/Bean_shell.png" width="32" height="32" /></a> <b>Beanbag:</b> Shoots one single beanbag, dealing 5 brute and 80 stamina damage. The bartender uses these by default.</li>
+<li><a href="/wiki/images/Stun_Shell.png" class="image"><img alt="Stun Shell.png" src="/wiki/images/Stun_Shell.png" width="32" height="32" /></a> <b>Stun Shell:</b> Shoots an electrode that stuns on hit, much like a taser.</li>
+<li><a href="/wiki/images/Fire_shell.png" class="image"><img alt="Fire shell.png" src="/wiki/images/Fire_shell.png" width="32" height="32" /></a> <b>Incendiary Slug:</b> Shoots a single projectile that leaves a fire trail and ignites the target, on top of 20 brute damage.</li>
+<li><a href="/wiki/images/Tech_shell.png" class="image"><img alt="Tech shell.png" src="/wiki/images/Tech_shell.png" width="32" height="32" /></a> <b>Shotgun Dart:</b> A single dart that can contain up to 30 units of chemicals that'll be injected on hit.</li>
+<li><a href="/wiki/images/Tech_shell.png" class="image"><img alt="Tech shell.png" src="/wiki/images/Tech_shell.png" width="32" height="32" /></a> <b>Technological Shells:</b> Unloaded technological shells can be made in a <a href="/wiki/Guide_to_Research_and_Development" title="Guide to Research and Development">Protolathe</a>. See <a href="/wiki/Research_items#Unloaded_Technological_Shell" title="Research items">here</a> for the recipes.
+<ul><li><a href="/wiki/images/Meteor_shell.png" class="image"><img alt="Meteor shell.png" src="/wiki/images/Meteor_shell.png" width="32" height="32" /></a> <b>Meteorshot Shell:</b> A single powerful projectile, deals 30 brute damage and stuns for 8 seconds. Pushes back machinery on hit.</li>
+<li><a href="/wiki/images/Pulse_shell.png" class="image"><img alt="Pulse shell.png" src="/wiki/images/Pulse_shell.png" width="32" height="32" /></a> <b>Pulse Slug:</b> Works like one of the deathsquad's pulse rifle shots, dealing 50 burn damage and damaging or destroying walls and machinery.</li>
+<li><a href="/wiki/images/Dragon_shell.png" class="image"><img alt="Dragon shell.png" src="/wiki/images/Dragon_shell.png" width="32" height="32" /></a> <b>Dragonsbreath Shell:</b> Like the incendiary slug, but shoots a spread of 4 burning pellets. Deals less direct damage.</li>
+<li><a href="/wiki/images/Frag_shell.png" class="image"><img alt="Frag shell.png" src="/wiki/images/Frag_shell.png" width="32" height="32" /></a> <b>FRAG-12 Slug:</b> An explosive shell that knocks down targets and causes an explosion where it hits, on top of dealing 25 brute damage.</li>
+<li><a href="/wiki/images/Ion_shell.png" class="image"><img alt="Ion shell.png" src="/wiki/images/Ion_shell.png" width="32" height="32" /></a> <b>Ion Scatter Shell:</b> Shoots a spread of 4 ion bolts, each of which ions a single target instead of the 3x3 area hit by normal ion rifles.</li>
+<li><a href="/wiki/images/Laser_shell.png" class="image"><img alt="Laser shell.png" src="/wiki/images/Laser_shell.png" width="32" height="32" /></a> <b>Laser Scatter Shell:</b> Shoots a spred of 6 laser beams with up to 90 total damage.</li></ul></li></ul>
+<h2><span id="Longarm_.28Energy.29"></span><span class="mw-headline" id="Longarm_(Energy)">Longarm (Energy)</span></h2>
+<h3><span class="mw-headline" id="Laser_Based">Laser Based</span></h3><table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/Laser_gun.png" class="image"><img alt="Laser gun.png" src="/wiki/images/Laser_gun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Laser_Gun"></span>Laser Gun
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>12 Lasers
+</td>
+<td>20 Burn
+</td>
+<td><a href="/wiki/Armory" title="Armory">Armory</a> and weapons crates.
+</td>
+<td>Security
+</td>
+<td>Lethal ONLY, but 2 extra shots. Good choice for Security officers who already carry Hybrid Tasers.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Laser_Cannon.png" class="image"><img alt="Laser Cannon.png" src="/wiki/images/Laser_Cannon.png" width="64" height="64" /></a>
+</th>
+<th><span id="Laser_Cannon"></span>Laser Cannon
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>10 Lasers
+</td>
+<td>40 Burn
+</td>
+<td>Summon guns
+</td>
+<td>Nanotrasen
+</td>
+<td>This is the Laser Gun's bigger brother, fear him, he will fuck you over.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Energy_Gun.gif" class="image"><img alt="Energy Gun.gif" src="/wiki/images/Energy_Gun.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Energy_Gun"></span>Energy Gun
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>10 Lasers, 20 Disable
+</td>
+<td>20 Burn<br />Stun
+</td>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>, energy weapons crate, HoP/Captain lockers.
+</td>
+<td>Security
+</td>
+<td>A versatile energy weapon. Best thing is to disable a target and then either handcuff (for arresting) or spam the other remaining shots at them on kill mode (for murder).
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Advegun.png" class="image"><img alt="Advegun.png" src="/wiki/images/Advegun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Advanced_Energy_Gun"></span>Advanced Energy Gun
+</th>
+<td><a href="/wiki/images/Powercell.png" class="image"><img alt="Powercell.png" src="/wiki/images/Powercell.png" width="64" height="64" /></a><br />Energy
+</td>
+<td>10 (recharges over time)
+</td>
+<td>20 Burn/Stun target
+</td>
+<td>Security protolathe once researched first.
+</td>
+<td>Nanotrasen
+</td>
+<td>Using advanced <s>wizardry</s> SCIENCE, a mini nuclear generator has been fitted into this gun to provide unlimited shots! Researched from R&amp;D. Cannot be used in recharging units. Unreliable models may emit radiation, take caution.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Antique_laser.png" class="image"><img alt="Antique laser.png" src="/wiki/images/Antique_laser.png" width="64" height="64" /></a>
+</th>
+<th><span id="Antique_Laser_Gun"></span>Antique Laser Gun
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>12 (recharges over time)
+</td>
+<td>20 Burn
+</td>
+<td><a href="/wiki/Captain%27s_Quarters" title="Captain&#39;s Quarters">Captain's Quarters</a>.
+</td>
+<td>Nanotrasen
+</td>
+<td>The prized weapon of the Captain, and the target of many enemy forces. Similar to the laser gun except it's self-recharging. <i>They just don't make guns like they used to.</i>
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Multiphase_gun_stun.gif" class="image"><img alt="Multiphase gun stun.gif" src="/wiki/images/Multiphase_gun_stun.gif" width="64" height="64" /></a>
+</th>
+<th><span id="X-01_Multiphase_Energy_Gun"></span>X-01 Multiphase Energy Gun
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>5 Stun, 10 Laser, 20 Disable
+</td>
+<td>20 Burn
+</td>
+<td><a href="/wiki/Head_of_Security" title="Head of Security">Head of Security</a>'s locker.
+</td>
+<td>Nanotrasen
+</td>
+<td>The first attempt by Nanotrasen to remake the Captain's Antique Laser. Has more firing modes on offer but lacks the ability to recharge.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Milgun.png" class="image"><img alt="Milgun.png" src="/wiki/images/Milgun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Tactical_Energy_Gun"></span>TacticalEnergy Gun
+</th>
+<td><a href="/wiki/images/Powercell.png" class="image"><img alt="Powercell.png" src="/wiki/images/Powercell.png" width="64" height="64" /></a><br />Energy
+</td>
+<td>10 Stun, 20 Energy, 20 Kill
+</td>
+<td>20 Burn target
+</td>
+<td>Elite Emergency Response Team
+</td>
+<td>Nanotrasen
+</td>
+<td>A tactical variant of the Energy Gun. Holds more of a charge and can fire stun rounds.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Ionrifle.png" class="image"><img alt="Ionrifle.png" src="/wiki/images/Ionrifle.png" width="64" height="64" /></a>
+</th>
+<th><span id="Ion_Rifle"></span>Ion Rifle
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>10 Ion Pulses
+</td>
+<td>20 Brute to silicon mobs<br />Up to 90 damage to mechs<br />3x3 EMP
+</td>
+<td><a href="/wiki/Armory" title="Armory">Armory</a> and on the Nuclear Operative shuttle.
+</td>
+<td>Security
+</td>
+<td>Large and unwieldy, great for dealing with mechs and cyborgs. Also opens lockers and crates.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Retrolaser.png" class="image"><img alt="Retrolaser.png" src="/wiki/images/Retrolaser.png" width="64" height="64" /></a>
+</th>
+<th><span id="Retro_Laser"></span>Retro Laser
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>12 Lasers
+</td>
+<td>20 Burn
+</td>
+<td><a href="/wiki/White_Ship" title="White Ship">White Ship</a>, deep space ruins.
+</td>
+<td>Unknown
+</td>
+<td>Found on the white ship, this old beast is like the laser gun; anyone with a spaaaaaace suit and a little know-how can reach it.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Tempgun.png" class="image"><img alt="Tempgun.png" src="/wiki/images/Tempgun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Temperature_Gun"></span>Temperature Gun
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>40 Freeze/heat Beams
+</td>
+<td>Heats/Cools target dependent upon the setting.
+</td>
+<td>Armory, security protolathe once researched.
+</td>
+<td>Nanotrasen
+</td>
+<td>This weapon is deceptively strong since the projectiles aren't blocked by eswords/eshields and can slow people down to a crawl.<br /> Slimes die to it in two to three hits.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Xraygun.png" class="image"><img alt="Xraygun.png" src="/wiki/images/Xraygun.png" width="64" height="64" /></a>
+</th>
+<th><span id="X-Ray_Gun"></span>X-Ray Gun
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>20 Lasers
+</td>
+<td>15 Burn + 30 Irradiate
+</td>
+<td>Security protolathe once researched first.
+</td>
+<td>Nanotrasen
+</td>
+<td>This beams from this gun will pass through everything, including walls, until they hit a mob.
+</td></tr></table>
+<h3><span class="mw-headline" id="Pulse_Based_2">Pulse Based</span></h3><table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+
+<tr>
+<th><a href="/wiki/images/Pulserifle.png" class="image"><img alt="Pulserifle.png" src="/wiki/images/Pulserifle.png" width="64" height="64" /></a>
+</th>
+<th><span id="Pulse_Rifle"></span>Pulse Rifle
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>200 Pulse
+</td>
+<td>50 Burn
+</td>
+<td>Deathsquad
+</td>
+<td>Nanotrasen
+</td>
+<td>The most powerful energy weapon in existence. Bruteforces energy weapon's ammo problems by having a very large power source. Its pulse setting is capable of doing massive damage to a target as well as destroying cover and walls.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Pulsecarbine.png" class="image"><img alt="Pulsecarbine.png" src="/wiki/images/Pulsecarbine.png" width="64" height="64" /></a>
+</th>
+<th><span id="Pulse_Carbine"></span>Pulse Carbine
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>25 Pulse, 50 Laser, 25 Stun
+</td>
+<td>50 Burn
+</td>
+<td>Emergency Response Team
+</td>
+<td>Nanotrasen
+</td>
+<td>A scaled down version of the Pulse Rifle, holds significantly less power than the Pulse Rifle but is capable of being placed inside bags. Issued to Elite Emergency Response Team Security personnel.
+</td></tr>
+</table>
+<h2><span class="mw-headline" id="Misc_Weapons">Misc Weapons</span></h2>
+<table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/Chem_sprayer.png" class="image"><img alt="Chem sprayer.png" src="/wiki/images/Chem_sprayer.png" width="64" height="64" /></a>
+</th>
+<th><span id="Chem_Sprayer"></span>Chem Sprayer
+</th>
+<td>Chemicals
+</td>
+<td>600 units total
+<ul><li>150 units of Spore Toxin (Causes blindness)</li>
+<li>150 units of <a href="/wiki/Cryptobiolin" class="mw-redirect" title="Cryptobiolin">Cryptobiolin</a></li>
+<li>150 units of <a href="/wiki/Unstable_Mutagen" class="mw-redirect" title="Unstable Mutagen">Unstable Mutagen</a></li>
+<li>150 units of <a href="/wiki/Chloral_Hydrate" class="mw-redirect" title="Chloral Hydrate">Chloral Hydrate</a></li></ul>
+</td>
+<td>Confusion, blindness, dizziness, knockout, and random mutations with the standard reagents.
+</td>
+<td>Ordered via syndicate uplink, costs 10 telecrystals, only available to Nuclear Agents.
+</td>
+<td>Syndicate
+</td>
+<td>Think of it as a spray bottle. Except each spray is three tiles wide and can travel the entire screen. Generally kept away from players due to the potential of the lubepocalypse.
+</td></tr>
+
+
+<tr>
+<th><a href="/wiki/images/Flamethrower.png" class="image"><img alt="Flamethrower.png" src="/wiki/images/Flamethrower.png" width="64" height="64" /></a>
+</th>
+<th><span id="Flamethrower"></span>Flamethrower
+</th>
+<td><a href="/wiki/images/Plasma_tank.png" class="image"><img alt="Plasma tank.png" src="/wiki/images/Plasma_tank.png" width="64" height="64" /></a><br />Gas of your choice
+</td>
+<td>Depends on tank pressure
+</td>
+<td>Depends on the gas
+</td>
+<td><a href="/wiki/Makeshift_weapons" title="Makeshift weapons">Made by yourself</a> or with a hacked <a href="/wiki/Autolathe" title="Autolathe">Autolathe</a>
+</td>
+<td>Civilian
+</td>
+<td>You are a firestarter! Allows for creative gas mixes if you know your atmos. An area denial tool, generally useful for making small areas uninhabitable for people, not so useful when trying to kill someone, as it's easy to run away.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Sgun.png" class="image"><img alt="Sgun.png" src="/wiki/images/Sgun.png" width="64" height="51" /></a>
+</th>
+<th><span id="Syringe_Gun"></span>Syringe Gun
+</th>
+<td><a href="/wiki/images/Syringe.png" class="image"><img alt="Syringe.png" src="/wiki/images/Syringe.png" width="64" height="64" /></a><br />Syringes
+</td>
+<td>1 Syringe
+</td>
+<td>6 Brute + 15u chemicals
+</td>
+<td><a href="/wiki/Medbay_Storage" class="mw-redirect" title="Medbay Storage">Medbay Storage</a>.
+</td>
+<td>Civilian
+</td>
+<td>In fact, this is very robust. Think of it as a ranged hypospray.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Rapidsyringegun.png" class="image"><img alt="Rapidsyringegun.png" src="/wiki/images/Rapidsyringegun.png" width="64" height="51" /></a>
+</th>
+<th><span id="Rapid_Syringe_Gun"></span>Rapid Syringe Gun
+</th>
+<td><a href="/wiki/images/Syringe.png" class="image"><img alt="Syringe.png" src="/wiki/images/Syringe.png" width="64" height="64" /></a><br />Syringes
+</td>
+<td>6 Syringes
+</td>
+<td>6 Brute + 15u chemicals
+</td>
+<td><a href="/wiki/R%26D_Lab" class="mw-redirect" title="R&amp;D Lab">R&amp;D Lab</a> once researched first.
+</td>
+<td>Nanotrasen
+</td>
+<td>See the syringe gun, but take into account it holds six syringes. Can be made through researching them, and only costs metal and glass to make. This gun gives <b>you</b> the power to fuck over six people at once! First syringe in is first out.
+</td></tr>
+
+</table>
+<h2><span class="mw-headline" id="Admin_Only_Weapons">Admin Only Weapons</span></h2>
+<p>These weapons are currently restricted to admin spawn only, some may also appear in 'summon gun' events during a Wizard round however.
+</p>
+<table class="wikitable sortable" style="width:80%" border="1" cellspacing="0" cellpadding="2">
+
+<tr>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Icon
+</th>
+<th scope="col" style="background-color:#F0DC82;">Item
+</th>
+<th scope="col" style="background-color:#F0DC82;">Ammo
+</th>
+<th scope="col" style="background-color:#F0DC82;">Capacity
+</th>
+<th scope="col" style="background-color:#F0DC82;">Damage &amp; Effects
+</th>
+<th scope="col" style="background-color:#F0DC82;">How to Acquire
+</th>
+<th scope="col" style="background-color:#F0DC82;">Faction Usage
+</th>
+<th scope="col" class="unsortable" style="background-color:#F0DC82;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/Hybrid_taser.gif" class="image"><img alt="Hybrid taser.gif" src="/wiki/images/Hybrid_taser.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Taser"></span>Taser
+</th>
+<td><a href="/wiki/images/Recharger.gif" class="image"><img alt="Recharger.gif" src="/wiki/images/Recharger.gif" width="64" height="64" /></a><br />Energy
+</td>
+<td>5 Stun, 20 Disable
+</td>
+<td>Stun target
+</td>
+<td>Admins.
+</td>
+<td>Security
+</td>
+<td>Previously security's sidearm of choice, now replaced by disablers.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Automaticsilenced.png" class="image"><img alt="Automaticsilenced.png" src="/wiki/images/Automaticsilenced.png" width="64" height="64" /></a>
+</th>
+<th><span id="Silenced_Pistol"></span>Silenced Pistol
+</th>
+<td><a href="/wiki/images/Ammo_50.png" class="image"><img alt="Ammo 50.png" src="/wiki/images/Ammo_50.png" width="64" height="64" /></a><br />.45
+</td>
+<td>12 rounds
+</td>
+<td>20 Brute + Knockdown
+</td>
+<td>Away missions. Admins.
+</td>
+<td>Admin
+</td>
+<td>A small, quiet,  easily concealable gun. Uses .45 rounds.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Tommy_gun.png" class="image"><img alt="Tommy gun.png" src="/wiki/images/Tommy_gun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Tommy_Gun"></span>Tommy Gun
+</th>
+<td><a href="/wiki/images/Ammo_9mm.png" class="image"><img alt="Ammo 9mm.png" src="/wiki/images/Ammo_9mm.png" width="64" height="64" /></a><br />9mm
+</td>
+<td>50 rounds
+</td>
+<td>20 Brute + Knockdown
+</td>
+<td>Admins
+</td>
+<td>Admin
+</td>
+<td>A genuine Chicago Typewriter.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Gyrogun.png" class="image"><img alt="Gyrogun.png" src="/wiki/images/Gyrogun.png" width="64" height="64" /></a>
+</th>
+<th><span id="Gyrojet_Pistol"></span>Gyrojet Pistol
+</th>
+<td><a href="/wiki/images/Ammo_75.png" class="image"><img alt="Ammo 75.png" src="/wiki/images/Ammo_75.png" width="64" height="64" /></a><br />.75
+</td>
+<td>8 Rounds
+</td>
+<td>74 Brute from direct hit <br />24 from a tile away <br />explosion (-1, 0, 2)
+</td>
+<td>Summon guns exclusive.
+</td>
+<td>Admin
+</td>
+<td>Delivers an explosion with every shot, plus you can afford to be less accurate with it, as the explosion hits 3x3, so it's great against groups.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Instagib.png" class="image"><img alt="Instagib.png" src="/wiki/images/Instagib.png" width="64" height="64" /></a>
+</th>
+<th><span id="Instakill_Rifle"></span>Instakill Rifle
+</th>
+<td>None
+</td>
+<td>Infinite
+</td>
+<td>Infinite
+</td>
+<td>Admins
+</td>
+<td>Admin
+</td>
+<td>Flat out disintegrates all living targets. Only likely to be encountered if someone particularly likes or hates you.
+</td></tr></table>
+<h1><span class="mw-headline" id="Defense">Defense</span></h1>
+<p>To be good at combat, you must be able to survive an encounter with anything; Nuclear Operatives, Wizards, Assistants and such.  While some may say that the best defense is a robust offense (which can be true in some cases), knowing how to protect yourself is a vital skill needed to be <a href="/wiki/Robust" title="Robust">robust</a>.
+</p>
+<h2><span class="mw-headline" id="Stuns_and_Incapacitation">Stuns and Incapacitation</span></h2>
+<p>Having the ability to stun at a moment's notice will protect you from getting robusted quite often (as long as you don't get stunned first).
+</p><p><br />
+</p>
+<table class="wikitable sortable" border="1" align="center" cellspacing="0" cellpadding="2">
+<tr>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">Icon
+</th>
+<th scope="col" style="background-color:Lightgreen;">Item
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">Type of Stun
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">How to Acquire
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">Notes
+</th></tr>
+<tr>
+<th><a href="/wiki/images/StunBaton.gif" class="image"><img alt="StunBaton.gif" src="/wiki/images/StunBaton.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Stun_Baton"></span><a href="/wiki/Stun_Baton" class="mw-redirect" title="Stun Baton">Stun Baton</a>
+</th>
+<td>Stun<br />Duration 14
+</td>
+<td><a href="/wiki/Security" title="Security">Security</a>
+</td>
+<td>Not being security, and having this out, is likely to land you in the brig.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Stunprod.png" class="image"><img alt="Stunprod.png" src="/wiki/images/Stunprod.png" width="64" height="64" /></a>
+</th>
+<th><span id="Stunprod"></span><a href="/wiki/Stunprod" class="mw-redirect" title="Stunprod">Stunprod</a>
+</th>
+<td>Stun<br />Duration 10
+</td>
+<td><a href="/wiki/Makeshift_weapons" title="Makeshift weapons">Made by yourself</a>
+</td>
+<td>Having this is a quick way to get robusted by security. Doesn't fit in backpacks, but can be carried on your back.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Telescopic_Baton.png" class="image"><img alt="Telescopic Baton.png" src="/wiki/images/Telescopic_Baton.png" width="64" height="64" /></a>
+</th>
+<th><span id="Telescopic_Baton"></span>Telescopic Baton
+</th>
+<td>Duration 5
+</td>
+<td>Be a <a href="/wiki/Head_of_Staff" title="Head of Staff">Head of Staff</a>
+</td>
+<td>Not being a head of staff and having one of these is yet another way to incur security's ire.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/ModernDisabler.png" class="image"><img alt="ModernDisabler.png" src="/wiki/images/ModernDisabler.png" width="64" height="64" /></a>
+</th>
+<th><span id="Disabler"></span><a href="/wiki/Disabler" class="mw-redirect" title="Disabler">Disabler</a>
+</th>
+<td>Stamina damage
+</td>
+<td>Spawns on officers, <a href="/wiki/Armory" title="Armory">Armory</a>.<br />Disabler Crate from Cargo.
+</td>
+<td>A non-lethal type of laser that deals Stamina Damage, which has the same slowing/debilitating effects of normal damage, without actually harming. Heals on its own over time.<br />
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Flash.gif" class="image"><img alt="Flash.gif" src="/wiki/images/Flash.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Flash"></span><a href="/wiki/Flash" title="Flash">Flash</a>
+</th>
+<td>Stun<br />Duration 8<br />stuns cyborgs
+</td>
+<td><a href="/wiki/Security" title="Security">Security</a>, <a href="/wiki/Bridge" title="Bridge">Bridge</a>, <a href="/wiki/Security_Checkpoint" class="mw-redirect" title="Security Checkpoint">Sec Checkpoint</a>, <a href="/wiki/Tech_Storage" class="mw-redirect" title="Tech Storage">Tech Storage</a>
+</td>
+<td><a href="/wiki/Cyborg" title="Cyborg">Cyborgs</a> are vulnerable to this method of stunning. Eye protection, such as sunglasses or welding helmets prevents you from being stunned this way.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Hspray.png" class="image"><img alt="Hspray.png" src="/wiki/images/Hspray.png" width="64" height="64" /></a>
+</th>
+<th><span id="Chemicals"></span><a href="/wiki/Guide_to_chemistry" title="Guide to chemistry">Chemicals</a>
+</th>
+<td>Depends on chemical
+</td>
+<td><a href="/wiki/Chemistry" class="mw-redirect" title="Chemistry">Chemistry</a>
+</td>
+<td>Typically used with a syringe gun, <a href="/wiki/Hypospray" class="mw-redirect" title="Hypospray">Hypospray</a>, or <a href="/wiki/Grenade" title="Grenade">Smoke Grenade</a>. Some chemicals, like <a href="/wiki/Chloral_Hydrate" class="mw-redirect" title="Chloral Hydrate">Chloral Hydrate</a>, or <a href="/wiki/Morphine" class="mw-redirect" title="Morphine">Morphine</a>, can hold targets still for some time, while others can be very harmful.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Flashbang.gif" class="image"><img alt="Flashbang.gif" src="/wiki/images/Flashbang.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Flashbang"></span><a href="/wiki/Flashbang" title="Flashbang">Flashbang</a>
+</th>
+<td>Stun<br />Duration varies with distance. Max 10
+</td>
+<td><a href="/wiki/Security" title="Security">Security</a>
+</td>
+<td>Very good for stunning a whole room. Not wearing ear protection will make you deaf for awhile. Wearing both sunglasses and a bowman headset makes you immune to these.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Laser_Pointer.png" class="image"><img alt="Laser Pointer.png" src="/wiki/images/Laser_Pointer.png" width="64" height="64" /></a>
+</th>
+<th><span id="Laser_Pointer"></span><a href="/wiki/High-risk_items#Laser_Pointer" title="High-risk items">Laser Pointer</a>
+</th>
+<td>Blinds humans<br />Stuns cyborgs<br />Duration 5-10
+</td>
+<td><a href="/wiki/Lawyer" title="Lawyer">Lawyer</a>, <a href="/wiki/Curator" title="Curator">Curator</a>, <a href="/wiki/Research_Director" title="Research Director">Research Director</a>
+</td>
+<td>Has a chance of blinding people and cyborgs, like a <a href="/wiki/Flash" title="Flash">Flash</a>; a fully upgraded laser pointer has a 100% chance.
+</td></tr>
+
+<tr>
+<th>
+</th>
+<th><span id="Resonant_Shriek"></span><a href="/wiki/Resonant_Shriek" class="mw-redirect" title="Resonant Shriek">Resonant Shriek</a>
+</th>
+<td>Duration 5-10
+</td>
+<td>Being a changeling
+</td>
+<td>Humans become deaf and confused.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Fff.png" class="image"><img alt="Fff.png" src="/wiki/images/Fff.png" width="64" height="64" /></a>
+</th>
+<th><span id="Cult_Stun"></span><a href="/wiki/Cult" class="mw-redirect" title="Cult">Cult Stun</a>
+</th>
+<td>Stun<br />Duration 15 + 15 duration silence
+</td>
+<td>Being a cultist and making one.
+</td>
+<td>Works on cyborgs. Blocked by null rod.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Beepsky.png" class="image"><img alt="Beepsky.png" src="/wiki/images/Beepsky.png" width="64" height="64" /></a>
+</th>
+<th><span id="Beepsky"></span><a href="/wiki/Beepsky" class="mw-redirect" title="Beepsky">Beepsky</a>
+</th>
+<td>Stun<br />Duration 14
+</td>
+<td>Made in robotics.
+</td>
+<td>Attacks those set to arrest, and, depending on the mode, with weapons out without permission.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Ed209.png" class="image"><img alt="Ed209.png" src="/wiki/images/Ed209.png" width="64" height="64" /></a>
+</th>
+<th><span id="ED-209"></span><a href="/wiki/ED-209" class="mw-redirect" title="ED-209">ED-209</a>
+</th>
+<td>Stamina damage
+</td>
+<td>Made in robotics.
+</td>
+<td>Attacks those set to arrest, and, depending on the mode, with weapons out without permission.
+</td></tr></table>
+<table class="wikitable sortable" border="1" align="center" cellspacing="0" cellpadding="2">
+<tr>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">Icon
+</th>
+<th scope="col" style="background-color:Lightgreen;">Counter
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">Type of Stun
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">How to Acquire
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightgreen;">Notes
+</th></tr>
+<tr>
+<th><a href="/wiki/images/Hulk.png" class="image"><img alt="Hulk.png" src="/wiki/images/Hulk.png" width="64" height="64" /></a>
+</th>
+<th><a href="/wiki/Hulk" class="mw-redirect" title="Hulk">Hulk</a>
+</th>
+<td>Any
+</td>
+<td><a href="/wiki/Genetics" title="Genetics">Genetics</a>
+</td>
+<td>Hulks don't get stunned and don't fall ever. Even space lube doesn't make them fall, though they do slip.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/SGlasses.png" class="image"><img alt="SGlasses.png" src="/wiki/images/SGlasses.png" width="64" height="64" /></a>
+</th>
+<th>Eye protection
+</th>
+<td>Flashes
+</td>
+<td><a href="/wiki/Cargo" class="mw-redirect" title="Cargo">Cargo</a> and <a href="/wiki/Engineering" title="Engineering">Engineering</a> for welding helmets, <a href="/wiki/Security" title="Security">Security</a> for sunglasses.
+</td>
+<td>Doesn't do anything with the stun itself; rather, it protects you from flashing
+</td></tr></table>
+<h2><span class="mw-headline" id="Damage_Prevention">Damage Prevention</span></h2>
+<p>A few items, when used, can randomly completely block damage.
+</p>
+<table class="wikitable sortable" border="1" align="center" cellspacing="0" cellpadding="2">
+<tr>
+<th scope="col" class="unsortable" style="background-color:Lightyellow;">Icon
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightyellow;">Item
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightyellow;">How to acquire
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightyellow;">Protection
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightyellow;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/RiotS.png" class="image"><img alt="RiotS.png" src="/wiki/images/RiotS.png" width="64" height="64" /></a>
+</th>
+<th><span id="Riot_Shield"></span><a href="/wiki/Riot_Shield" class="mw-redirect" title="Riot Shield">Riot Shield</a>
+</th>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>
+</td>
+<td>Blocks melee and projectile attacks to the chest.
+</td>
+<td>Note that attacks aimed at other parts of the body (commonly the head) may miss, and have a chance of hitting another part instead, usually your chest.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Eshield.png" class="image"><img alt="Eshield.png" src="/wiki/images/Eshield.png" width="64" height="64" /></a>
+</th>
+<th><span id="Energy_Combat_Shield"></span><a href="/wiki/Energy_Combat_Shield" class="mw-redirect" title="Energy Combat Shield">Energy Combat Shield</a>
+</th>
+<td><a href="/wiki/Nuke_ops" class="mw-redirect" title="Nuke ops">Nuke ops</a>
+</td>
+<td>Blocks most melee and ranged projectiles
+</td>
+<td>Works just like a riot shield, except with a 100% chance to deflect all lasers and energy shots, making it very robust. Can also be turned off to fit in your pocket.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Reactivearmor.png" class="image"><img alt="Reactivearmor.png" src="/wiki/images/Reactivearmor.png" width="64" height="64" /></a>
+</th>
+<th><span id="Reactive_Teleport_Armor"></span><a href="/wiki/Reactive_Teleport_Armor" class="mw-redirect" title="Reactive Teleport Armor">Reactive Teleport Armor</a>
+</th>
+<td><a href="/wiki/Research_Director%27s_Office" title="Research Director&#39;s Office">Research Director's Office</a>
+</td>
+<td>Teleports you randomly if you're hit.
+</td>
+<td>It could end badly if you get spaced due to this, but it'll still improve your odds of surviving.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Sword.gif" class="image"><img alt="Sword.gif" src="/wiki/images/Sword.gif" width="64" height="64" /></a>
+</th>
+<th><span id="Energy_Sword"></span><a href="/wiki/Energy_Sword" class="mw-redirect" title="Energy Sword">Energy Sword</a>
+</th>
+<td><a href="/wiki/Syndicate_Items" title="Syndicate Items">Syndicate Uplinks</a>
+</td>
+<td>Blocks most projectiles
+</td>
+<td>Needs to be turned on to work. Counts as a shield just like the riot shield.
+</td></tr>
+</table>
+<h2><span class="mw-headline" id="Armor">Armor</span></h2>
+<p>Armor is a great passive way to keep you from getting hurt too badly in a fight.  Some jobs will have difficulty acquiring armor.  Some armor, like hardsuits, will slow you, as well.
+</p><p>Armor will reduce all damage of a certain type, on parts of your body that are protected by the armor. You will see <i>"Your armor softens the blow!"</i> when your armor reduces damage. The defense values are indicated by an armor's percent protection from different damage types, for example basic Armor has a melee protection rate of 50, as such it will reduce all melee damage to the chest by 50%.
+</p><p>Armor only protects the region that it covers on your body. No armor protects your entire body.
+</p>
+<h3><span class="mw-headline" id="Body_Armor">Body Armor</span></h3>
+<table class="wikitable sortable" border="1" align="center" cellspacing="0" cellpadding="2">
+<tr>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">Icon
+</th>
+<th scope="col" style="background-color:Lightblue;">Item
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">How to acquire
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">Protection
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue; width:80px">Defense values&#160;%
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/CaptArmor.png" class="image"><img alt="CaptArmor.png" src="/wiki/images/CaptArmor.png" width="64" height="64" /></a>
+</th>
+<th><span id="Captain&#39;s_Armor"></span><a href="/wiki/Captain%27s_Armor" class="mw-redirect" title="Captain&#39;s Armor">Captain's Armor</a>
+</th>
+<td><a href="/wiki/Captain%27s_Quarters" title="Captain&#39;s Quarters">Captain's Quarters</a>
+</td>
+<td>Offers moderate protection from most sources.
+</td>
+<td>melee = 40 <br />bullet = 50 <br />laser = 50 <br />energy = 25 <br />bomb = 50 <br />bio = 100 <br />rad = 50 <br />fire = 100<br />acid = 100
+</td>
+<td>The Captain will sometimes wear this.  It's also space-worthy, but it will slow you down.  Wearing this while not the Captain is a good way to get robusted.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Capscarapace.png" class="image"><img alt="Capscarapace.png" src="/wiki/images/Capscarapace.png" width="64" height="64" /></a>
+</th>
+<th><span id="Captain&#39;s_Carapace"></span><a href="/wiki/Captain%27s_Carapace" class="mw-redirect" title="Captain&#39;s Carapace">Captain's Carapace</a>
+</th>
+<td><a href="/wiki/Captain%27s_Quarters" title="Captain&#39;s Quarters">Captain's Quarters</a>
+</td>
+<td>Offers moderate protection from most sources.
+</td>
+<td>melee = 50 <br />bullet = 40 <br />laser = 50 <br />energy = 10 <br />bomb = 25
+</td>
+<td>A special armor vest unique to the Captain. Offers far greater  protection than most armor, and also displays your authority to the crew.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/RIG.png" class="image"><img alt="RIG.png" src="/wiki/images/RIG.png" width="64" height="64" /></a>
+</th>
+<th><span id="Engineering_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">Engineering Hardsuit</a>
+</th>
+<td><a href="/wiki/Engineering" title="Engineering">Engineering</a>
+</td>
+<td>Gives low protection from melee attacks and explosions.
+</td>
+<td>melee = 30 <br />bullet = 5 <br />laser = 10 <br />energy = 5 <br />bomb = 10 <br />bio = 100 <br />rad = 75<br /> fire = 100<br /> acid = 75
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Atmospherics_Hardsuit.png" class="image"><img alt="Atmospherics Hardsuit.png" src="/wiki/images/Atmospherics_Hardsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Atmospherics_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">Atmospherics Hardsuit</a>
+</th>
+<td><a href="/wiki/Atmospherics" title="Atmospherics">Atmospherics</a>
+</td>
+<td>Identical to normal RIG however it is one of the only items that grants complete protection from Fire at the cost of no Radiation protection.
+</td>
+<td>melee = 30 <br />bullet = 5 <br />laser = 10 <br />energy = 5 <br />bomb = 10 <br />bio = 100 <br />fire = 100 <br />acid = 75
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Mining_Hardsuit.png" class="image"><img alt="Mining Hardsuit.png" src="/wiki/images/Mining_Hardsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Mining_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">Mining Hardsuit</a>
+</th>
+<td><a href="/wiki/Mining" title="Mining">Mining</a>
+</td>
+<td>Gives quite good protection from melee attacks and explosions. Can be upgraded with goliath hide plates to a maximum of 80 melee defense. Essentially becoming a spaceworthy riot suit. The helmet must be upgraded independently of the suit.
+</td>
+<td>melee = 30 - 70 <br />bullet = 5 <br />laser = 10 <br />energy = 5 <br />bomb = 50 <br />bio = 100 <br />rad = 50 <br />fire = 50 <br />acid = 75
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/AdvRIG.png" class="image"><img alt="AdvRIG.png" src="/wiki/images/AdvRIG.png" width="64" height="64" /></a>
+</th>
+<th><span id="CE_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">CE Hardsuit</a>
+</th>
+<td><a href="/wiki/Chief_Engineer" title="Chief Engineer">Chief Engineer</a>
+</td>
+<td>Gives good protection from melee attacks, near complete Radiation protection and complete protection against Fire.
+</td>
+<td>melee = 40 <br />bullet = 5 <br />laser = 10 <br />energy = 5 <br />bomb = 50 <br />bio = 100 <br />rad = 90 <br />fire = 100 <br />acid = 90
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Medical_Hardsuit.png" class="image"><img alt="Medical Hardsuit.png" src="/wiki/images/Medical_Hardsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="CMO_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">CMO Hardsuit</a>
+</th>
+<td><a href="/wiki/Chief_Medical_Officer" title="Chief Medical Officer">Chief Medical Officer</a>
+</td>
+<td>Provides little physical protection and does not block intense light based weapons, such as flashbangs or flashes. But is a easy to access Hardsuit for the CMO.
+</td>
+<td>melee = 30 <br />bullet = 5 <br />laser = 10 <br />energy = 5 <br />bomb = 10 <br />bio = 100 <br />rad = 50 <br />fire = 75 <br />acid = 75
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/RDRIG.png" class="image"><img alt="RDRIG.png" src="/wiki/images/RDRIG.png" width="64" height="64" /></a>
+</th>
+<th><span id="RD_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">RD Hardsuit</a>
+</th>
+<td><a href="/wiki/Research_Director" title="Research Director">Research Director</a>
+</td>
+<td>More accurately described as a space proof bomb suit. One of the only Hardsuits to provide 100% bomb protection, the helmet also has a diagnostic HUD built in.
+</td>
+<td>melee = 30 <br />bullet = 5 <br />laser = 10 <br />energy = 5 <br />bomb = 100 <br />bio = 100 <br />rad = 60 <br />fire = 60 <br />acid = 80
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Security_Hardsuit.png" class="image"><img alt="Security Hardsuit.png" src="/wiki/images/Security_Hardsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Security_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">Security Hardsuit</a>
+</th>
+<td><a href="/wiki/Brig" title="Brig">Brig</a>, or in the case of <a href="/wiki/BoxStation" title="BoxStation">BoxStation</a> in <a href="/wiki/E.V.A." title="E.V.A.">E.V.A.</a>
+</td>
+<td>Gives slightly increased protection against all damage sources.
+</td>
+<td>melee = 30 <br />bullet = 15 <br />laser = 30 <br />energy = 10 <br />bomb = 10 <br />bio = 100 <br />rad = 50 <br />fire = 75 <br />acid = 75
+</td>
+<td>See <a href="/wiki/Space_suit" class="mw-redirect" title="Space suit">here</a> for information on the different styles.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/HoSRIG.png" class="image"><img alt="HoSRIG.png" src="/wiki/images/HoSRIG.png" width="64" height="64" /></a>
+</th>
+<th><span id="HoS_Hardsuit"></span><a href="/wiki/Hardsuit" class="mw-redirect" title="Hardsuit">HoS Hardsuit</a>
+</th>
+<td><a href="/wiki/Head_of_Security%27s_Office" title="Head of Security&#39;s Office">Head of Security's Office</a>, or in the case of <a href="/wiki/BoxStation" title="BoxStation">BoxStation</a> in <a href="/wiki/E.V.A." title="E.V.A.">E.V.A.</a>
+</td>
+<td>Gives slightly increased protection against all damage sources.
+</td>
+<td>melee = 45 <br />bullet = 25 <br />laser = 30 <br />energy = 10 <br />bomb = 25 <br />bio = 100 <br />rad = 50 <br />fire = 95 <br />acid = 95
+</td>
+<td>Offer more protection than the standard Security Hardsuit. Still not as good as the Captain's spacesuit.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Wizardsuit.png" class="image"><img alt="Wizardsuit.png" src="/wiki/images/Wizardsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Gem-encrusted_hardsuit"></span><a href="/wiki/Wizard" title="Wizard">Gem-encrusted hardsuit</a>
+</th>
+<td><a href="/wiki/Wizard" title="Wizard">Wizard</a> or Summon magic
+</td>
+<td>Offers good protection overall and counts as a robe for spellcasting. Protective against fire and totally acidproof to boot!
+</td>
+<td>melee = 40<br />bullet = 40<br />laser = 40<br />energy = 20<br />bomb = 35<br />bio = 100<br />rad = 50<br />fire = 100<br />acid = 100
+</td>
+<td>See <a href="/wiki/Wizard" title="Wizard">here</a> for information on the magical arts.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Ablative.png" class="image"><img alt="Ablative.png" src="/wiki/images/Ablative.png" width="64" height="64" /></a>
+</th>
+<th><span id="Ablative_Armor_Vest"></span><a href="/wiki/Ablative_Armor_Vest" class="mw-redirect" title="Ablative Armor Vest">Ablative Armor Vest</a>
+</th>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>
+</td>
+<td>Gives excellent protection against Laser and Energy attacks and can even deflect them.
+</td>
+<td>melee = 10 <br />bullet = 10 <br />laser = 60 <br />energy = 50
+</td>
+<td>It will sometimes deflect energy projectiles, which includes <a href="/wiki/Taser" class="mw-redirect" title="Taser">Taser</a> shots!  It's also a <a href="/wiki/High-risk_items" title="High-risk items">traitor objective</a>. Expect to receive a harsh sentence from security if caught with this.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Bulletproofvest.png" class="image"><img alt="Bulletproofvest.png" src="/wiki/images/Bulletproofvest.png" width="64" height="64" /></a>
+</th>
+<th><span id="Bulletproof_Vest"></span><a href="/wiki/Bulletproof_Vest" class="mw-redirect" title="Bulletproof Vest">Bulletproof Vest</a>
+</th>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>
+</td>
+<td>Makes the wearer very resilient to bullets at the cost of being poor defense against other weapons.
+</td>
+<td>melee = 15 <br />bullet = 60 <br />laser = 10 <br />energy = 10 <br />bomb = 40
+</td>
+<td>Very useful against gangsters and nuke ops. The helmet only provides half of the protection of the vest sadly.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Armor.png" class="image"><img alt="Armor.png" src="/wiki/images/Armor.png" width="64" height="64" /></a>
+</th>
+<th><span id="Body_Armor"></span><a href="/wiki/Body_Armor" class="mw-redirect" title="Body Armor">Body Armor</a>
+</th>
+<td><a href="/wiki/HoS" title="HoS">HoS</a>, <a href="/wiki/HoP" title="HoP">HoP</a>, <a href="/wiki/Security" title="Security">Security</a>
+</td>
+<td>Protects moderately against melee and lasers, which are common things to be harmed by.
+</td>
+<td>melee = 30 <br />bullet = 30 <br />laser = 30 <br />energy = 10 <br />bomb = 25
+</td>
+<td>The standard armor found on security mooks.  Also sometimes found on <a href="/wiki/Ian" title="Ian">Ian</a>. Also comes in identical tactical (officer lockers) and Black Mesa (security vendor) versions.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Swatarmor.png" class="image"><img alt="Swatarmor.png" src="/wiki/images/Swatarmor.png" width="64" height="64" /></a>
+</th>
+<th><span id="Riot_Suit"></span><a href="/wiki/Riot_Suit" class="mw-redirect" title="Riot Suit">Riot Suit</a>
+</th>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>
+</td>
+<td>This, combined with the riot shield, will make you be the nightmare of fire extinguisher -wielding <a href="/wiki/Assistant" title="Assistant">assistants</a> everywhere. Gives complete protection to the entire body.
+</td>
+<td>melee = 50 <br />bullet = 10 <br />laser = 10 <br />energy = 10
+</td>
+<td>It's very resistant to melee attacks, BUT it's less protective against lasers than standard armor.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Armoredcoat.png" class="image"><img alt="Armoredcoat.png" src="/wiki/images/Armoredcoat.png" width="64" height="64" /></a>
+</th>
+<th><span id="Armored_Coat"></span><a href="/wiki/Armored_Coat" class="mw-redirect" title="Armored Coat">Armored Coat</a>
+</th>
+<td><a href="/wiki/HoS" title="HoS">HoS</a>
+</td>
+<td>A good set of armour that covers the entire body, and the HoS starts with it. Not as powerful as it once was but it's still robust.
+</td>
+<td>melee = 30 <br />bullet = 30 <br />laser = 30 <br />energy = 10 <br />bomb = 25
+</td>
+<td>Wear this as your rightful trophy if you manage to outrobust him.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Deathsquad.png" class="image"><img alt="Deathsquad.png" src="/wiki/images/Deathsquad.png" width="64" height="64" /></a>
+</th>
+<th><span id="Deathsquad_Armor"></span><a href="/wiki/edit/Deathsquad_Armor?redlink=1" class="new" title="Deathsquad Armor (page does not exist)">Deathsquad Armor</a>
+</th>
+<td><a href="/wiki/Death_Squad" title="Death Squad">Death Squad</a>
+</td>
+<td>Extremely robust armor found only on Deathsquad Officers.  Offers strong protection against all damage sources to the entire body, in addition to being spaceworthy.  Moderate slowdown.
+</td>
+<td>melee = 80 <br />bullet = 80 <br />laser = 50 <br />energy = 50 <br />bomb = 100 <br />bio = 100 <br />rad = 100 <br />fire = 100 <br />acid = 100
+</td>
+<td>If you see someone wearing this, it's a good idea to run.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Bomb-suit.png" class="image"><img alt="Bomb-suit.png" src="/wiki/images/Bomb-suit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Bomb_Suit"></span><a href="/wiki/Bomb-suit" class="mw-redirect" title="Bomb-suit">Bomb Suit</a>
+</th>
+<td><a href="/wiki/Toxins_Lab" class="mw-redirect" title="Toxins Lab">Toxins Lab</a>, <a href="/wiki/Armory" title="Armory">Armory</a>
+</td>
+<td>Protects you from bombs. Even if a bomb manages to kill you, your body will not be gibbed and you can be cloned.
+</td>
+<td>melee = 40 <br />laser = 20 <br />energy = 10 <br />bomb = 100
+</td>
+<td>A suit designed for safety when handling explosives.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Secjumpsuit.png" class="image"><img alt="Secjumpsuit.png" src="/wiki/images/Secjumpsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Security_Officer&#39;s_Jumpsuit"></span>Security Officer's Jumpsuit
+</th>
+<td><a href="/wiki/Security_Offices" title="Security Offices">Security Offices</a>
+</td>
+<td>A security officer's jumpsuit provides a small amount of melee protection. All security-division jumpsuits have the same benefit, whether it be an officer's, the detective's, or the HoS's. Lawyers do not, however.
+</td>
+<td>melee = 10
+</td>
+<td>The kicker? It goes in your jumpsuit slot, and when worn underneath armor will stack their defenses additively. The riot suit's 80% melee reduction becomes an incredible 90%.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/MK.I_SWAT_Suit.png" class="image"><img alt="MK.I SWAT Suit.png" src="/wiki/images/MK.I_SWAT_Suit.png" width="64" height="64" /></a>
+</th>
+<th><span id="MK.I_SWAT_Suit"></span><a href="/wiki/edit/MK.I_SWAT_Suit?redlink=1" class="new" title="MK.I SWAT Suit (page does not exist)">MK.I SWAT Suit</a>
+</th>
+<td>Order it from <a href="/wiki/Cargo" class="mw-redirect" title="Cargo">Cargo</a>
+</td>
+<td>An all rounded suit available through the Cargo Supply Console for 6000 points. Causes moderate slowdown
+</td>
+<td>melee = 40 <br />bullet = 30 <br />laser = 30 <br />energy = 30 <br />bomb = 50 <br />bio = 90 <br />rad = 20 <br />fire = 100 <br />acid = 100
+</td>
+<td>This suit, although costly, can provide a decent addition to security should they need extra defense against a multitude of threats.
+</td></tr>
+<tr>
+<th><a href="/wiki/images/Syndi_hardsuit.png" class="image"><img alt="Syndi hardsuit.png" src="/wiki/images/Syndi_hardsuit.png" width="64" height="64" /></a>
+</th>
+<th><span id="Blood-red_Hardsuit"></span><a href="/wiki/Syndicate_Items#Syndicate_Hardsuit" title="Syndicate Items">Blood-red Hardsuit</a>
+</th>
+<td>From <a href="/wiki/Syndicate_Uplink" class="mw-redirect" title="Syndicate Uplink">the Syndicate</a>
+</td>
+<td>A dual-mode advanced helmet designed for work in special operations. Has two modes: EVA and Combat.
+</td>
+<td>melee = 40 <br />bullet = 50 <br />laser = 30 <br />energy = 15 <br />bomb = 35 <br />bio = 100 <br />rad = 50 <br />fire = 50 <br />acid = 90
+</td>
+<td>Costs 8 telecrystals from the uplink. EVA is space proof while Combat is not, but increases your speed, fits in backpacks. Property of Gorlex Marauders.
+</td></tr></table>
+<h3><span class="mw-headline" id="Helmets">Helmets</span></h3>
+<table class="wikitable sortable" border="1" align="center" cellspacing="0" cellpadding="2">
+<tr>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">Icon
+</th>
+<th scope="col" style="background-color:Lightblue;">Item
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">How to acquire
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">Protection
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue; width:80px">Defense values&#160;%
+</th>
+<th scope="col" class="unsortable" style="background-color:Lightblue;">Notes
+</th></tr>
+
+<tr>
+<th><a href="/wiki/images/Helmet.png" class="image"><img alt="Helmet.png" src="/wiki/images/Helmet.png" width="64" height="64" /></a>
+</th>
+<th><span id="Helmet"></span><a href="/wiki/Helmet" class="mw-redirect" title="Helmet">Helmet</a>
+</th>
+<td><a href="/wiki/Security_Office" title="Security Office">Security Office</a>
+</td>
+<td>Standard head gear for security mooks. Keeps your head safe.
+</td>
+<td>melee = 35 <br />bullet = 30 <br />laser = 30 <br />energy = 10 <br />bomb = 25
+</td>
+<td>Brave officers may opt to wear the security beret or hat instead.  The warden's hat offers the same protection as this.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Swathelmet.png" class="image"><img alt="Swathelmet.png" src="/wiki/images/Swathelmet.png" width="64" height="64" /></a>
+</th>
+<th><span id="Swat_Helmet"></span>Swat Helmet
+</th>
+<td><a href="/wiki/Derelict" title="Derelict">Derelict</a> or order it from <a href="/wiki/Cargo" class="mw-redirect" title="Cargo">Cargo</a>
+</td>
+<td>A rare and extremely powerful helmet that protects against all kinds of damage.  Spaceworthy.
+</td>
+<td>melee = 40 <br />bullet = 30 <br />laser = 25 <br />energy = 25 <br />bomb = 50 <br />bio = 10
+</td>
+<td>If you get this, be proud that you are wearing the best protective headgear in the game.
+</td></tr>
+
+
+<tr>
+<th><a href="/wiki/images/Riothelm.png" class="image"><img alt="Riothelm.png" src="/wiki/images/Riothelm.png" width="64" height="64" /></a>
+</th>
+<th><span id="Riot_Helmet"></span><a href="/wiki/Riot_Helmet" class="mw-redirect" title="Riot Helmet">Riot Helmet</a>
+</th>
+<td><a href="/wiki/Armory" title="Armory">Armory</a>
+</td>
+<td>Provides excellent melee protection, but lacks in other areas.
+</td>
+<td>melee = 45 <br />bullet = 15 <br />laser = 5 <br />energy = 5 <br />bomb = 5 <br />bio = 2
+</td>
+<td>Useful during revolutions, and other situations where you might be swarmed with melee weapons.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Hoscap.png" class="image"><img alt="Hoscap.png" src="/wiki/images/Hoscap.png" width="64" height="64" /></a>
+</th>
+<th><span id="Head_of_Security_Hat"></span>Head of Security Hat
+</th>
+<td><a href="/wiki/HoS" title="HoS">HoS</a>
+</td>
+<td>Provides robust head protection in all damage types.  The HoS starts with this.
+</td>
+<td>melee = 40 <br />bullet = 30 <br />laser = 25 <br />energy = 10 <br />bomb = 25 <br />bio = 10
+</td>
+<td>Powerful and stylish, also for showing who is in charge around here.  The dermal armor in the HoS's locker offers the same protection as this.
+</td></tr>
+
+<tr>
+<th><a href="/wiki/images/Deathsquadhelm.png" class="image"><img alt="Deathsquadhelm.png" src="/wiki/images/Deathsquadhelm.png" width="64" height="64" /></a>
+</th>
+<th><span id="Deathsquad_Helmet"></span>Deathsquad Helmet
+</th>
+<td><a href="/wiki/Death_squad" class="mw-redirect" title="Death squad">Death squad</a>
+</td>
+<td>A strong helmet that provides reduction against most damage types. Spaceworthy.
+</td>
+<td>melee = 80 <br />bullet = 80 <br />laser = 50 <br />energy = 50 <br />bomb = 100 <br />bio = 100 <br /> rad = 100
+</td>
+<td>Underwhelming compared to the deathsquad body armor
+</td></tr></table>
+<!-- categories: Needs revision|Guides|Weapons -->

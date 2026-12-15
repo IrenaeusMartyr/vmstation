@@ -1,0 +1,195 @@
+<!-- imported from https://tgstation13.org/wiki/Guide_to_spriting (revision 18592 of 2017-03-11, from the wiki's history; the file format sections rewritten for /vm/station). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p>This is not a technical guide on how to do sprites in a graphical program, this is a guide intended for people who know how to sprite, but need to know what exactly is needed when people want sprites done for them. Most sprites are 32x32 pixels. They use 32b colors (24b + alpha channel).
+</p><p>/vm/station draws the same sprites /tg/station did in 2019, but it doesn't run on BYOND, so it doesn't read .dmi files. Every .dmi was converted once into an ordinary <b>PNG sprite sheet</b> with a small <b>JSON file</b> beside it that says which sprite is where. If you've sprited for SS13 before, everything you know still applies. Only the file you hand in is different.
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Object_overview"><span class="tocnumber">1</span> <span class="toctext">Object overview</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#The_sprite_sheet_format"><span class="tocnumber">2</span> <span class="toctext">The sprite sheet format</span></a>
+<ul>
+<li class="toclevel-2 tocsection-3"><a href="#Adding_a_sprite_to_a_sheet"><span class="tocnumber">2.1</span> <span class="toctext">Adding a sprite to a sheet</span></a>
+</li>
+<li class="toclevel-2 tocsection-4"><a href="#A_new_sheet"><span class="tocnumber">2.2</span> <span class="toctext">A new sheet</span></a>
+</li>
+<li class="toclevel-2 tocsection-5"><a href="#From_DMI_to_a_sheet"><span class="tocnumber">2.3</span> <span class="toctext">From DMI to a sheet</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-6"><a href="#Required_sprites_by_object_category"><span class="tocnumber">3</span> <span class="toctext">Required sprites by object category</span></a>
+<ul>
+<li class="toclevel-2 tocsection-7"><a href="#Mobs"><span class="tocnumber">3.1</span> <span class="toctext">Mobs</span></a>
+<ul>
+<li class="toclevel-3 tocsection-8"><a href="#Mobs_with_Limbs"><span class="tocnumber">3.1.1</span> <span class="toctext">Mobs with Limbs</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-9"><a href="#Turfs"><span class="tocnumber">3.2</span> <span class="toctext">Turfs</span></a>
+</li>
+<li class="toclevel-2 tocsection-10"><a href="#Objects"><span class="tocnumber">3.3</span> <span class="toctext">Objects</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-11"><a href="#Contributing_sprites_and_finding_sprite_requests"><span class="tocnumber">4</span> <span class="toctext">Contributing sprites and finding sprite requests</span></a>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#Guides_For_Making_Sprites"><span class="tocnumber">5</span> <span class="toctext">Guides For Making Sprites</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Object_overview">Object overview</span></h2>
+<p>There are 4 types of objects in the game:
+</p>
+<ul><li><b>Area</b> - we won't be interested in these as you can't see it ingame and wip graphics are sufficient,</li>
+<li><b>Mob</b> - humans, monkeys, cyborgs, aliens and other living creatures on the station,</li>
+<li><b>Objects</b> - machines, doors, items and anything else in the game,</li>
+<li><b>Turf</b> - walls, floors and space</li></ul>
+<h2><span class="mw-headline" id="The_sprite_sheet_format">The sprite sheet format</span></h2>
+<p>A .dmi was always a PNG in disguise: a grid of frames, with a hidden block of text listing the icon states. Here the disguise is off. The grid is a <tt>.png</tt> any image editor opens, and the list is a <tt>.json</tt> of the same name next to it. They live in <tt>client/public/assets/icons/</tt>, in the same folders the .dmi files had: <tt>icons/obj/library.dmi</tt> became <tt>icons/obj/library.png</tt> and <tt>icons/obj/library.json</tt>.
+</p><p>The JSON looks like this:
+</p>
+<pre>
+{
+ "width": 32,
+ "height": 32,
+ "columns": 8,
+ "states": {
+  "powersuit": { "offset": 0, "dirs": 1, "frames": 1 },
+  "powersuit_worn": { "offset": 1, "dirs": 4, "frames": 1 }
+ }
+}
+</pre>
+<ul><li> <b>width</b> and <b>height</b> are the size of one frame. Most sheets are 32x32. One sheet cannot hold sprites of different sizes, unfortunately.
+</li>
+<li> <b>columns</b> is how many frames wide the PNG is. Frames are counted left to right, top to bottom, starting at 0.
+</li>
+<li> Each entry in <b>states</b> is one sprite, by its name. This name is the <b>icon_state</b> (<tt>iconState</tt> in the code), the same as it ever was.
+</li>
+<li> <b>offset</b> is the number of the state's first frame.
+</li>
+<li> <b>dirs</b> is how many directions it has: 1, 4 or 8. The order is BYOND's: south, north, east, west, then southeast, southwest, northeast, northwest.
+</li>
+<li> <b>frames</b> is how many frames of animation it has. An animated state also has <b>delay</b>: a list with the time each frame is shown, in 1/10 of a second.
+</li>
+<li> <b>loop</b> (how many times to play, for animations that stop) and <b>rewind</b> (play forwards, then backwards) are optional and mean what they did in Dream Maker.
+</li>
+<li> A state named <tt>something:move</tt> is a <i>movement state</i>: it's drawn in place of <tt>something</tt> while the thing is moving.
+</li></ul>
+<p>A state's frames sit one after another from its offset: all the directions of the first frame of animation, then all the directions of the second, and so on. So the frame you want is
+</p>
+<pre>
+offset + frame * dirs + direction
+</pre>
+<p>A static sprite that faces four ways takes four frames in a row: south, north, east, west. A three frame animation that faces four ways takes twelve.
+</p>
+<h3><span class="mw-headline" id="Adding_a_sprite_to_a_sheet">Adding a sprite to a sheet</span></h3>
+<ol><li> Open the <tt>.png</tt> in a graphics program that keeps transparency (GIMP, Aseprite, Paint.NET...). Turn on a 32x32 grid.
+</li>
+<li> Find the first empty cell after the last sprite. If the last row is full, make the image one row (32 pixels) taller. <b>Don't</b> insert a cell in the middle: every offset after it would be wrong.
+</li>
+<li> Draw your sprite in that cell, and its other directions and frames in the cells after it.
+</li>
+<li> Open the <tt>.json</tt> and add your state to <tt>states</tt>, with the number of the cell you started in as its <tt>offset</tt>.
+</li>
+<li> Save both. Sprites are not compiled into anything: the game reads the two files as they are, so if you are running it from source, reloading the page is enough to see your work.
+</li></ol>
+<p>To change a sprite that's already there, just paint over it. The JSON doesn't need touching unless you change how many directions or frames it has, and if you do, everything after it in the sheet moves.
+</p>
+<h3><span class="mw-headline" id="A_new_sheet">A new sheet</span></h3>
+<p>Things made for /vm/station that /tg/station never had go in <tt>icons/vm/</tt>, in sheets of their own (the powersuit, the language icons, the dwarves' forge). A new sheet is a new PNG and a JSON written by hand as above. Several of ours are drawn by small scripts in <tt>tools/scripts/art/</tt>, which is worth a look if you'd rather type a sprite than paint one.
+</p>
+<h3><span class="mw-headline" id="From_DMI_to_a_sheet">From DMI to a sheet</span></h3>
+<p>If you already have a .dmi, or you'd rather work in Dream Maker's icon editor and its movie sprites, there's a converter. It turns every .dmi under a folder into a PNG and its JSON:
+</p>
+<pre>
+python3 tools/scripts/port-scripts/dmi2sheet.py <folder with icons/ in it> client/public/assets
+</pre>
+<p>That's how the whole game's art got here. It also rewrites <tt>icons/_index.json</tt>, the list of every sheet, which the server uses to find sheets whatever capitals the old code spelled them with. If you add a sheet by hand, add its path to that list too.
+</p><p>There is no way back from a sheet to a .dmi, and nothing here needs one.
+</p>
+<h2><span class="mw-headline" id="Required_sprites_by_object_category">Required sprites by object category</span></h2>
+<p>Now to tell you what sprites different types of items need:
+</p>
+<p>All of these paths are under <tt>client/public/assets/icons/</tt>, and every sheet is a .png with its .json.
+</p>
+<h3><span class="mw-headline" id="Mobs">Mobs</span></h3>
+<ul><li>Mob sprites for the most part require four directions.</li>
+<li>Mob sprites require dead sprites.</li>
+<li>If you choose to you can make a laying sprite.</li>
+<li>If making a mob that can wear clothing you can use pixelY, pixelX to shift clothing on when coding the mob.</li></ul>
+<h4><span class="mw-headline" id="Mobs_with_Limbs">Mobs with Limbs</span></h4>
+<ul><li>Humans and human species are composed of limbs - a head, a chest, two arms and two legs.</li>
+<li>The sheets are icons/mob/human_parts for limbs that have a set color, and icons/mob/human_parts_greyscale for limbs that can be recolored and begin greyscaled.</li>
+<li>Limbs have 4 dirs, like full icons.</li>
+<li>Limbs are also used as item icons in case of dismemberment.</li>
+<li>Naming is as follows:
+<ul><li>[race]_l/r_arm/leg for arms and legs.</li>
+<li>[race]_chest(_m/f) for the chest (m/f for male/female variants, optional)</li>
+<li>[race]_head(_m/f) for the head (m/f for male/female variants, optional)</li></ul></li>
+<li>Extra bodyparts like lizard tails go in icons/mob/mutant_bodyparts</li></ul>
+<h3><span class="mw-headline" id="Turfs">Turfs</span></h3>
+<ul><li>Floors are in icons/turf/floors - Check the sheet for examples.</li>
+<li>Walls are in icons/turf/walls - Check the sheet for examples.</li>
+<li>Shuttle walls and floors are in icons/turf/shuttle - Check the sheet for examples.</li>
+<li>Space tiles are in icons/turf/space - Check the sheet for examples.</li>
+<li>I think these are pretty self explanatory.</li></ul>
+<h3><span class="mw-headline" id="Objects">Objects</span></h3>
+<ul><li>Objects sprites are located in the icons/obj folder.</li>
+<li>Items sprites are spread throughout said folder.</li>
+<li>Item sprites for the most part require in-hand sprites. They can be located in the icons/mob/inhands folder, in a _lefthand and a _righthand sheet for each kind of item.</li>
+<li>Clothing sprites are located in the icons/obj/clothing folder.</li>
+<li>Clothing sprites on mobs can be found in the icons/mob folder.</li>
+<li>Clothing sprites for the most part require in-hand sprites. They can be located in the icons/mob/inhands folder, in a _lefthand and a _righthand sheet for each kind of item.</li>
+<li>Machinery sprites are located icons/obj/machines folder. Although a good amount of them are located in the icons/obj folder.</li>
+<li>Door sprites are located under icons/obj/door folder.</li>
+<li>Normal door sprite require door_closed, door_locked, door_opening, door_deny, door_closing, door_open, door_spark, o_door_opening, o_door_closing, panel_open, welded, and elights. I suggest looking over a door sheet.</li>
+<li>Blast doors only require opening and closing sprites and sprites for when it is open and closed.</li></ul>
+<h2><span class="mw-headline" id="Contributing_sprites_and_finding_sprite_requests">Contributing sprites and finding sprite requests</span></h2>
+<p>Sprites go in with a pull request like any other change: see <a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a>. A sprite nothing uses does nothing, so say in the pull request what it's for, or pair up with somebody who's writing the code for it.
+</p>
+<ul><li> The game's art is <b>CC BY-SA 3.0</b>, like /tg/station's. Whatever you add is shared under the same license, so it has to be yours to share, or already under a license that allows it. Credit the artist. See <tt>docs/LICENSES.md</tt>.
+</li>
+<li> Don't trace or lift sprites from other games.
+</li>
+<li> Match what's there. The station is drawn from a three quarter top down view, lit from above, with dark outlines and small palettes. A sprite that's beautifully drawn in another style still looks wrong on the floor next to a toolbox.
+</li>
+<li> Test it in the game, on a floor and on space, in the hand and on a table.
+</li></ul>
+<h2><span class="mw-headline" id="Guides_For_Making_Sprites">Guides For Making Sprites</span></h2>
+<p>/tg/station's spriters keep a thread of tutorials and advice, all of which applies here: <a rel="nofollow" class="external free" href="https://tgstation13.org/phpBB/viewtopic.php?f=11&amp;t=687">https://tgstation13.org/phpBB/viewtopic.php?f=11&amp;t=687</a>
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a href="/wiki/Setting_up_git" title="Setting up git">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> • <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a class="mw-selflink selflink">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Guides|Game Resources|Contribution guides -->

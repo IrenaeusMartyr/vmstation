@@ -1,166 +1,111 @@
 <!-- imported from https://tgstation13.org/wiki/Downloading_the_source_code (wayback 20190901000000). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
-<p>This page contains the information and steps needed to download the latest version of the code, compile it and host your own server.
+<p>This page contains the information and steps needed to download the latest version of the code, build it and host your own server.
 </p>
-<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
-<ul>
-<li class="toclevel-1 tocsection-1"><a href="#Licensing"><span class="tocnumber">1</span> <span class="toctext">Licensing</span></a></li>
-<li class="toclevel-1 tocsection-2"><a href="#Downloading"><span class="tocnumber">2</span> <span class="toctext">Downloading</span></a></li>
-<li class="toclevel-1 tocsection-3"><a href="#.22I_did_not_change_anything.2C_but_the_code_does_not_work_anymore.21.22"><span class="tocnumber">3</span> <span class="toctext">"I did not change anything, but the code does not work anymore!"</span></a></li>
-<li class="toclevel-1 tocsection-4"><a href="#Hosting_a_server"><span class="tocnumber">4</span> <span class="toctext">Hosting a server</span></a></li>
-<li class="toclevel-1 tocsection-5"><a href="#Making_your_server_visible_on_byond.com"><span class="tocnumber">5</span> <span class="toctext">Making your server visible on byond.com</span></a></li>
-<li class="toclevel-1 tocsection-6"><a href="#Setting_up_the_database"><span class="tocnumber">6</span> <span class="toctext">Setting up the database</span></a>
-<ul>
-<li class="toclevel-2 tocsection-7"><a href="#Database_based_banning"><span class="tocnumber">6.1</span> <span class="toctext">Database based banning</span></a></li>
-<li class="toclevel-2 tocsection-8"><a href="#Database_based_administration"><span class="tocnumber">6.2</span> <span class="toctext">Database based administration</span></a></li>
-</ul>
-</li>
-</ul>
-</div>
 <h2><span class="mw-headline" id="Licensing">Licensing</span></h2>
-<p>The /tg/station 13 source code is under <a rel="nofollow" class="external text" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3 license</a> and the assets are <a rel="nofollow" class="external text" href="https://freedomdefined.org/Licenses/CC-BY-SA">CC-BY-SA</a>.
+<p>The /vm/station 13 source code is under <a rel="nofollow" class="external text" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3 license</a>, as the /tg/station 13 code it was ported from is, and the assets are <a rel="nofollow" class="external text" href="https://freedomdefined.org/Licenses/CC-BY-SA">CC-BY-SA</a>.
 </p>
 <h2><span class="mw-headline" id="Downloading">Downloading</span></h2>
 <p>We use GitHub to host our project.
-</p><p>A zip download is available here: <a rel="nofollow" class="external autonumber" href="https://github.com/tgstation/-tg-station">[1]</a>
-</p><p>If you don't want to download 30MB of data every time an update is made, you can <a href="/wiki/Setting_up_git" title="Setting up git">follow this guide</a> to set up TortoiseGit.
+</p><p>A zip download is available here: <a rel="nofollow" class="external text" href="https://github.com/IrenaeusMartyr/vmstation">[1]</a> (the green Code button, then Download ZIP)
+</p><p>If you don't want to download the whole thing every time an update is made, you can <a href="/wiki/Setting_up_git" title="Setting up git">follow this guide</a> to set up git. With git, the first download is
+</p>
+<pre>
+git clone https://github.com/IrenaeusMartyr/vmstation.git
+</pre>
+<p>and every update after that is <tt>git pull</tt> in the folder it made.
+</p><p>You will also need <b>Node.js</b>, version 20 or newer, which is what the game runs on. BYOND is not needed for anything.
 </p>
 <h2><span class="mw-headline" id=".22I_did_not_change_anything.2C_but_the_code_does_not_work_anymore.21.22">"I did not change anything, but the code does not work anymore!"</span></h2>
-<p>This is likely due to corrupted files.
+<p>This is likely due to corrupted or half-updated files.
 To fix this, you need to:
 </p>
-<ul>
-<li>Re-download everything
+<ul><li> Re-download everything
 </li>
-<li>Copy over your config folder and the data folder
+<li> Copy over your .env.local file and the server/data/runtime folder
 </li>
-<li>Clean compile
-</li>
-</ul>
-<p>If you're using git reset hard against the tgstation upstream master branch and then recompile
+<li> Run <tt>build/install.sh</tt> and <tt>build/build.sh</tt> again
+</li></ul>
+<p>If you're using git, <tt>git status</tt> shows which files differ from the downloaded ones, and a reset hard against the master branch followed by the two scripts above does the same job.
+</p><p>The other usual cause is an update which added a library: the code is new but the libraries are the old ones. Running build/install.sh after every update avoids it.
 </p>
 <h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
 <p>To get a simple server running first
 </p>
-<ul>
-<li> Download the source code as explained <a href="/wiki/Downloading_the_source_code#Downloading" title="Downloading the source code">above</a>
+<ol><li> Download the source code as explained above
 </li>
-<li> Open tgstation.dme in dream maker (double click it)
+<li> Open a terminal in the folder it is in
 </li>
-<li> Once it opens select Build &gt; Compile
+<li> Run <tt>build/install.sh</tt> and wait until it finishes. It downloads the libraries the game uses, which usually takes a few minutes the first time.
 </li>
-<li> Wait until it compiles. Once it does a new file "tgstation.dmb" will be created in the same folder where "tgstation.dme" is. The dmb file has an orange icon. Compile time usually takes between 1 and 10 minutes, depending on your computer. Dream maker will show as 'not responding' during this time, but it is compiling.
+<li> Run <tt>build/build.sh</tt>. This builds the part of the game which runs in the players' browsers and checks the server's code. There is no .dmb at the end of it. The server is run from its source.
 </li>
-<li> Open dream daemon (Win7: start menu &gt; all programs &gt; BYOND &gt; Dream Daemon; Win8: start &gt; type Dream Daemon &gt; Dream Daemon)
+<li> Make a file named <tt>.env.local</tt> in the folder, containing the line <tt>VMSTATION_DEV_LOGIN=true</tt> (for a server on your own computer only. It lets anyone in under any name.)
 </li>
-<li> Select the "..." in the lower right corner and select the file "tgstation.dmb".
+<li> Run <tt>build/run.sh</tt> and wait. It is fully started once a line beginning "listening on" is present at the bottom.
 </li>
-<li> Click the "GO" button and wait until it changes to a red "stop" button. Starting the server usually takes between 1 and 5 minutes. It is fully started once you can normally interact with Dream Daemon and a byond://xxx.xxx.xxx.xxx:xxxxx link is present at the bottom.
+<li> Open http://localhost:3000 in your web browser to join
 </li>
-<li> Click the yellow button (former "...") to auto-join
-</li>
-<li> Left click the link (byond://xxx.xxx.xxx.xxx:xxxxx) to copy it to clipboard
-</li>
-<li> Paste the link (ctrl+v) to your friends so they can join.
-</li>
-</ul>
+<li> Paste your address to your friends so they can join. (They will need to be able to reach your computer on port 3000.)
+</li></ol>
+<p>That is enough to play with. For a server other people can rely on (a proper address, Discord sign-in, admins, running as a service), see the <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a>.
+</p>
 <h2><span class="mw-headline" id="Making_your_server_visible_on_byond.com">Making your server visible on byond.com</span></h2>
-<p>You <b>DO NOT NEED</b> to pay for membership to make your server visible on byond.com!
-</p><p>To make your server show up, edit the hub config option <a rel="nofollow" class="external free" href="https://github.com/tgstation/tgstation/blob/master/config/config.txt#L7">https://github.com/tgstation/tgstation/blob/master/config/config.txt#L7</a>
+<p>You can't, and you <b>DO NOT NEED</b> to. /vm/station doesn't run on BYOND, so there is no hub for it to show up on. Your server is a web address: put it wherever your players are, such as your Discord server.
 </p>
 <h2><span class="mw-headline" id="Setting_up_the_database">Setting up the database</span></h2>
-<p>Also see <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>.
+<p>The server runs without a database, keeping what it must remember in files. Setting one up moves bans, notes, playtime, polls, the library and (if you choose) the admins into MariaDB.
 </p>
-<ul>
-<li> Download and install <a rel="nofollow" class="external text" href="https://mariadb.com/downloads/mariadb-tx">MariaDB</a> for your operating system.
-<ul>
-<li> (Defaults should work, you need tcp enabled and to set a root password. if it offers do not set it up to use windows authentication)
+<ol><li> Download and install MariaDB for your operating system.
 </li>
-</ul>
+<li> (Defaults should work, you need to be able to run its command line tool as root.)
 </li>
-<li> Open HeidiSQL (comes with mariadb) and connect it to the database
-<ul>
-<li> Click on new to create a new session, check prompt for credentials and leave the rest as default.
+<li> In the game's folder, run <tt>build/setup-db.sh</tt>
 </li>
-<li> Click save, then click open and enter in root for the username and the password you setup during the installation.
+<li> It creates a database named vmstation. (Don't name yours 'test' unless you like security issues)
 </li>
-</ul>
+<li> It creates a new user account for the server, which may only connect from the same machine and only has permissions on that database, and gives it a randomly generated password.
 </li>
-<li> Right click on the server entry in the left side plane (the area with information_schema, mysql, etc) (the server entry will be the first one) and go to create new -&gt; database
-<ul>
-<li> You can name it anything at this step, tg13, tgstation13, ss13.
-<ul>
-<li> (Don't name it 'test' unless you like security issues)
+<li> It imports the schema, the file server/database/schema.sql. If the schema imported correctly you should have no errors.
 </li>
-</ul>
+<li> It prints the settings to use. Copy the password before closing the window, as it is not kept anywhere else.
 </li>
-</ul>
+<li> Open the file .env.local in a text editor
 </li>
-<li> Select the database you just created and then go to file -&gt; open sql file and Open the file tgstation_schema.sql file in the SQL directory of the game. You can also find it <a rel="nofollow" class="external text" href="https://raw.githubusercontent.com/tgstation/tgstation/master/SQL/tgstation_schema.sql">here</a>, but it may be newer than the version you are using.
+<li> Make sure to set it so that<ul><li> VMSTATION_DB_ENABLED=true
 </li>
-<li> Press the blue play icon in the topic bar of icon hieroglyphs and pray. If the schema imported correctly you should have no errors in the message box on the bottom.
+<li> VMSTATION_DB_HOST=127.0.0.1 (Replace with the database server's ip if not hosted locally)
 </li>
-<li> Create a new user account for the server by going to tools -&gt; user manager
-<ul>
-<li> hostname should be 127.0.0.1, not localhost if hosted locally, other wise use the ip of the game server.
+<li> VMSTATION_DB_PORT=3306
 </li>
-<li> For permissions, do not give it any global permissions, instead click add object, and then select the database you created for the server, hit ok, then give it select, update, insert, and delete permissions on that database.
+<li> VMSTATION_DB_NAME=vmstation
 </li>
-<li> You can click the arrow on the password field to get a randomly generated password of certain lengths, copy the password before saving as it will be cleared the moment you hit save.
+<li> VMSTATION_DB_USER=vmstation (or the name you gave the script)
 </li>
-</ul>
+<li> VMSTATION_DB_PASSWORD= the password it printed
+</li></ul>
+
 </li>
-<li> Open the file: <a rel="nofollow" class="external text" href="https://github.com/tgstation/-tg-station/blob/master/config/dbconfig.txt">config/dbconfig.txt</a> in notepad
-</li>
-<li> Make sure to set it so that
-<ul>
-<li> SQL_ENABLED does not have a # in front of it
-</li>
-<li> ADDRESS 127.0.0.1 (Replace with the database server's ip if not hosted locally)
-</li>
-<li> PORT 3306
-</li>
-<li> FEEDBACK_DATABASE tgs3 (replace with the database you created)
-</li>
-<li> FEEDBACK_LOGIN myuser (replace with the user you created)
-</li>
-<li> FEEDBACK_PASSWORD mypass (replace with the user you created)
-</li>
-</ul>
-</li>
-<li> The database is now set up for death logging, population logging, polls (<a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Tutorial</a>), library, privacy poll, connection logging and player logging. There are two more features which you should consider. And it's best to do so now, since adopting them later can be a pain.
-</li>
-</ul>
+<li> Restart the server. The log says so as it starts if the database could not be reached, and the server then carries on with its files.
+</li></ol>
+<p>The database is now set up for death logging, population logging, polls, library, bans, notes and playtime. There are two more features which you can turn on.
+</p>
 <h3><span class="mw-headline" id="Database_based_banning">Database based banning</span></h3>
-<p>Offers temporary jobbans, admin bans, cross-server bans, keeps bans logged even after they've expired or were unbanned, and allows for the use of the off-server ban log.
-</p><p>To enable database based banning:
+<p>Offers temporary jobbans, admin bans, keeps bans logged even after they've expired or were unbanned.
+</p><p>There is nothing to enable. The old BAN_LEGACY_SYSTEM option is gone, and bans work the same whether they are kept in the database or in the server's file. See <a href="/wiki/Bans" title="Bans">Bans</a>.
 </p>
-<ul>
-<li> Open config/config.txt
-</li>
-<li> Add a # in front of BAN_LEGACY_SYSTEM, so the line looks like "#BAN_LEGACY_SYSTEM"
-</li>
-<li> Done. Note that any legacy bans are no longer enforced once this is done! So it's a good idea to do it when you're starting up.
-</li>
-</ul>
 <h3><span class="mw-headline" id="Database_based_administration">Database based administration</span></h3>
-<p>Offers a changelog for changes done to admins, which increases accountability (adding/removing admins, adding/removing permissions, changing ranks); allows admins with +PERMISSIONS to edit other admins' permissions ingame, meaning they don't need remote desktop access to edit admins; Allows for custom ranks, with permissions not being tied to ranks, offering a better ability for the removal or addition of permissions to certain admins, if they need to be punished, or need extra permissions. Enabling this can be done any time, it's just a bit tedious the first time you do it, if you don't have direct access to the database.
+<p>Offers a changelog for changes done to admins, which increases accountability (adding/removing admins, adding/removing permissions, changing ranks); allows admins with +PERMISSIONS to edit other admins' permissions ingame, meaning they don't need access to the server's files to edit admins; Allows for custom ranks. Enabling this can be done any time.
 </p><p>To enable database based administration:
 </p>
-<ul>
-<li> Open config/config.txt
+<ul><li> Open .env.local
 </li>
-<li> Add a # in front of ADMIN_LEGACY_SYSTEM, so the line looks like "#ADMIN_LEGACY_SYSTEM"
+<li> Add the line VMSTATION_ADMIN_LEGACY_SYSTEM=false
 </li>
-<li> Do the steps described in <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Adding your first admin</a>.
+<li> Restart, and add your admins in the ingame panel called 'Permissions Panel'. See <a href="/wiki/Administrators" title="Administrators">Administrators</a>.
 </li>
-<li> Done. Note that anyone in admins.txt lost admin status, including you! So do the step above! You can repeat it for everyone, as it's a lot easier to do that and just correct permissions with the ingame panel called 'permissions panel'.
-</li>
-<li> If your database ever dies, your server will revert to the old admin system, so it is a good idea to have admins.txt and admin_ranks.txt set up with some admins too, just so the loss of the database doesn't completely destroy everything.
-</li>
-</ul>
-<p>If you need more help contact <a href="/wiki/Community" title="Community" class="mw-redirect">#coderbus</a>.
-</p><p>For additional database-related tutorials, see <a href="/wiki/Working_with_the_database" class="new" class="new" title="Working with the database (page does not exist)">Working with the database</a>.
-</p><p><br />
+<li> The admins listed in VMSTATION_ADMINS keep working beside the ones in the database, so leave yourself in that list. If your database ever dies, your server will revert to that list, and it is a good idea for it to have some admins in it, just so the loss of the database doesn't completely destroy everything.
+</li></ul>
+<p><br />
 </p>
 <table style="background-color:#e7e7ff" width="100%">
 <tr>
@@ -174,7 +119,7 @@ To fix this, you need to:
 <tr>
 <td width="150" align="center"><b>Database (MySQL)</b>
 </td>
-<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a>, <a href="/wiki/MySQL" title="MySQL">MySQL</a>
 </td></tr>
 <tr>
 <td align="center"><b>Coding</b>

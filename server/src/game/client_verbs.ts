@@ -14,6 +14,7 @@ import { prompts } from "./input";
 import { messageAdmins } from "./announce";
 import { keyName } from "./investigate";
 import { savePreferences, sanitizeOoccolor } from "./preferences";
+import { sanitize } from "./util";
 import { getExpReport } from "./job_exp";
 import { getPolicy, PolicyKeyword } from "./policy";
 import { chatState, toggleOoc, toggleDooc, handleSpamPrevention, Mute, sayState } from "./speech";
@@ -233,6 +234,27 @@ addVerb({ name: "pray", label: "Pray", category: "IC", run: async (p, a) => {
   if (!M) return;
   const text = typeof a.text === "string" ? a.text : await prompts.text(M, "Pray", "", MAX_MESSAGE_LEN);
   if (text) pray(M, text);
+} });
+// mob.dm memory() and add_memory(): the character's notes, with their objectives under them
+addVerb({ name: "memory", label: "Notes", category: "IC", run: (p) => {
+  const M = p.mob;
+  if (!M) return;
+  if (M.mind) M.mind.showMemory(M);
+  else M.toChat("You don't have a mind datum for some reason, so you can't look at your notes, if you had any.");
+} });
+/** memory_throttle_time: a note every five seconds */
+const nextNote = new WeakMap<Mob, number>();
+addVerb({ name: "add_memory", label: "Add Note", category: "IC", run: async (p, a) => {
+  const M = p.mob;
+  if (!M) return;
+  if (!M.mind) {
+    M.toChat("You don't have a mind datum for some reason, so you can't add a note to it.");
+    return;
+  }
+  const msg = typeof a.text === "string" ? a.text : await prompts.text(M, "Add Note", "", MAX_MESSAGE_LEN);
+  if (!msg || !M.mind || world.time < (nextNote.get(M) ?? 0)) return;
+  nextNote.set(M, world.time + 50);
+  M.mind.storeMemory(sanitize(msg.slice(0, MAX_MESSAGE_LEN - 1)));
 } });
 addVerb({ name: "colorooc", label: "Set Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => void colorOoc(p) });
 // etips.dm: the examine tooltips on inventory items

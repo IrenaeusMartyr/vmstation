@@ -306,6 +306,19 @@ export class Mob extends Movable {
     return false;
   }
 
+  /** can_read(): not blind and able to read, and told why not */
+  canRead(O: Atom): boolean {
+    if (this.isBlind()) {
+      this.toChat(`<span class='warning'>As you are trying to read ${escapeHtml(O.name)}, you suddenly feel very stupid!</span>`);
+      return false;
+    }
+    if (!this.isLiterate()) {
+      this.toChat(`<span class='notice'>You try to read ${escapeHtml(O.name)}, but can't comprehend any of it.</span>`);
+      return false;
+    }
+    return true;
+  }
+
   /** is there stuff that stops us doing anything (stunned, cuffed, dead...) */
   incapacitated(ignoreRestraints = false, _ignoreGrab = false): boolean {
     return this.stat !== Stat.Conscious;

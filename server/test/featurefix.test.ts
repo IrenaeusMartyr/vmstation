@@ -1008,4 +1008,118 @@ test("featurefix", async () => {
     assert.strictEqual(tank.loc, here);
     tank.qdel();
   }
+  // Codespeak is heard as code phrases (codespeak.dm scramble()), the same ones for the same sentence, and the
+  // codespeak manual teaches it: the one-use book turns into another manual, the deluxe one lasts
+  {
+    const { scramble } = await import("../src/game/languages");
+    const said = "The nuke is in the vault, bring the disk!";
+    const heard = scramble(said, "codespeak");
+    assert.ok(heard.length >= said.length && heard.endsWith("!") && !heard.includes("*"), heard);
+    assert.strictEqual(heard[0], heard[0].toUpperCase());
+    assert.strictEqual(scramble(said, "codespeak"), heard);
+    assert.ok(/^[A-Z][a-z]+/.test(scramble("Hello there.", "draconic")));
+
+    const A = world.spawn<any>("/mob/living/carbon/human", here);
+    const B = world.spawn<any>("/mob/living/carbon/human", here);
+    const manual = world.spawn<any>("/obj/item/codespeak_manual", here);
+    assert.ok(A.putInHands(manual));
+    assert.ok(!A.hasLanguage("codespeak"));
+    manual.attackSelf(A);
+    assert.ok(A.hasLanguage("codespeak") && manual.destroyed);
+    const deluxe = world.spawn<any>("/obj/item/codespeak_manual/unlimited", here);
+    assert.ok(A.putInHands(deluxe));
+    deluxe.attackSelf(A);
+    assert.ok(!deluxe.destroyed);
+    deluxe.attack(B, A);
+    assert.ok(B.hasLanguage("codespeak") && !deluxe.destroyed);
+    deluxe.attack(B, A);
+    assert.ok(!deluxe.destroyed);
+    for (const x of [A, B, deluxe]) x.qdel();
+  }
+  // The Notes and Add Note verbs (mob.dm memory() and add_memory()): a note is kept with the mind, one every five seconds
+  {
+    const { runVerb } = await import("../src/game/verbs");
+    const { Mind } = await import("../src/game/mind");
+    const N = world.spawn<any>("/mob/living/carbon/human", here);
+    const said: string[] = [];
+    N.toChat = (m: string) => void said.push(m);
+    const p: any = { mob: N, checkRights: () => false, toChat: (m: string) => void said.push(m) };
+    N.mind = new Mind("notes-test");
+    N.mind.current = N;
+    await runVerb(p, "add_memory", { text: "The safe code is <b>1234</b>" });
+    await runVerb(p, "add_memory", { text: "too soon" });
+    await runVerb(p, "memory", {});
+    assert.ok(said.some((m) => m.includes("Memories:") && m.includes("The safe code is &lt;b&gt;1234") && !m.includes("too soon")), said.join("|"));
+    N.qdel();
+  }
+  // Books and bookcases (lib_items.dm, random_books.dm): the manuals written in code have their pages and can't be
+  // written in, a pen writes a book's title, contents and author, a knife hollows it out, the random manual is a real
+  // one, and a bookcase is built from a frame, a wrench and two planks
+  {
+    const { prompts } = await import("../src/game/input");
+    const H = world.spawn<any>("/mob/living/carbon/human", here);
+    const said: string[] = [];
+    H.toChat = (m: string) => void said.push(m);
+    H.doAfter = async () => true;
+    const chef = world.spawn<any>("/obj/item/book/manual/chef_recipes", here);
+    assert.ok(chef.dat.includes("<") && chef.unique && chef.uiData().dat === chef.dat, "the manual's own page");
+    const pen = world.spawn<any>("/obj/item/pen", here);
+    await chef.attackBy(pen, H);
+    assert.ok(said.some((m) => m.includes("don't seem to take the ink well")), said.join("|"));
+
+    const book = world.spawn<any>("/obj/item/book", here);
+    assert.ok(H.putInHands(book));
+    book.attackSelf(H);
+    assert.ok(said.some((m) => m.includes("completely blank")));
+    const realChoose = prompts.choose, realText = prompts.text;
+    const answers: [string, string][] = [["Title", "Moby <Dick>"], ["Title", "A title far too long for a cover"], ["Title", "Moby Dick"], ["Contents", "Call me Ishmael."], ["Author", "H. Melville"]];
+    for (const [what, text] of answers) {
+      prompts.choose = async () => what;
+      prompts.text = async () => text;
+      await book.attackBy(pen, H);
+    }
+    prompts.choose = realChoose;
+    prompts.text = realText;
+    assert.ok(said.includes("That title won't fit on the cover!"));
+    assert.deepStrictEqual([book.name, book.title, book.content, book.author], ["Moby Dick", "Moby Dick", "Call me Ishmael.", "H. Melville"]);
+
+    const before = new Set(here.contents);
+    for (let i = 0; i < 20; i++) {
+      assert.ok(world.spawn<any>("/obj/item/book/manual/random", here).destroyed);
+    }
+    const manuals = here.contents.filter((c: any) => !before.has(c) && c.isType?.("/obj/item/book/manual"));
+    assert.ok(manuals.length === 20 && manuals.every((m: any) => !["/obj/item/book/manual/random", "/obj/item/book/manual/nuclear", "/obj/item/book/manual/wiki"].includes(m.type)), manuals.map((m: any) => m.type).join(","));
+    for (const m of manuals) m.qdel();
+
+    const shelf = world.spawn<any>("/obj/structure/bookcase", here);
+    assert.deepStrictEqual([shelf.state, shelf.anchored, shelf.iconState], [0, false, "bookempty"]);
+    const wrench = world.spawn<any>("/obj/item/wrench", here);
+    const crowbar = world.spawn<any>("/obj/item/crowbar", here);
+    const wood = world.spawn<any>("/obj/item/stack/sheet/mineral/wood", here, { amount: 5 });
+    await shelf.attackBy(book, H);
+    assert.strictEqual(book.loc, H, "a frame takes no books");
+    await shelf.attackBy(wrench, H);
+    assert.deepStrictEqual([shelf.state, shelf.anchored], [1, true]);
+    await shelf.attackBy(wood, H);
+    assert.deepStrictEqual([shelf.state, shelf.iconState, wood.amount], [2, "book-0", 3]);
+    await shelf.attackBy(book, H);
+    assert.deepStrictEqual([book.loc, shelf.iconState], [shelf, "book-1"]);
+    await shelf.attackBy(crowbar, H);
+    assert.ok(said.includes("<span class='warning'>You need to remove the books first!</span>"));
+    shelf.take(H, book);
+    assert.ok(H.isHolding(book) && shelf.iconState === "book-0");
+    assert.ok(shelf.examine(H).some((l: string) => l.includes("small crack</b> visible on the shelf")));
+    await shelf.attackBy(crowbar, H);
+    assert.deepStrictEqual([shelf.state, shelf.iconState], [1, "bookempty"]);
+    await shelf.attackBy(wrench, H);
+    await shelf.attackBy(crowbar, H);
+    assert.ok(shelf.destroyed, "pried apart");
+
+    const knife = world.spawn<any>("/obj/item/kitchen/knife", here);
+    await book.attackBy(knife, H);
+    const hollow = H.held.find((I: any) => I?.isType("/obj/item/storage/book"));
+    assert.ok(book.destroyed && hollow && hollow.name === "Moby Dick" && hollow.title === "Moby Dick", "carved out");
+    for (const x of [...here.contents].filter((c: any) => c.isType?.("/obj/item/stack/sheet/mineral/wood"))) x.qdel();
+    for (const x of [H, chef, pen, wrench, crowbar, knife, hollow]) x.qdel();
+  }
 });

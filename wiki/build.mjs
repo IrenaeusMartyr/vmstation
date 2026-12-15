@@ -1,12 +1,12 @@
-// builds the wiki. wiki/pages/*.md -> wiki/dist/*.html, wearing a 2019 mediawiki-ish skin.
-// no dependencies on purpose: its a tiny markdown dialect with a couple of wiki extras.
+// builds the wiki: wiki/tg2019/pages/*.html -> wiki/dist/*.html, wearing a 2019 mediawiki-ish skin.
+// The pages are the 2019 /tg/station wiki's, saved from the Internet Archive, kept up to date with /vm/station by
+// editing them in place, plus pages written for /vm/station in the same html. A page names its categories in a
+// <!-- categories: A|B --> comment, and a <!-- generated: kind|arg --> comment becomes a table made from the game's
+// code at build time (reactions|medicine, supplypacks, research), so those never go out of date.
+// The changelog page is made from docs/CHANGELOG.md, in the tiny markdown dialect below (also used for the tables):
 //
 //   [[Page]] [[Page|text]] [[Page#Section|text]]   wiki links (spaces become underscores)
 //   {{icon|icons/obj/storage|toolbox_blue}}         a real game sprite (first frame, south)
-//   {{note|text}} {{warning|text}}                  the coloured boxes everybody ignored
-//   [[File:name.png|caption]] [[File:name.png|left|300px|caption]]   a thumbnail on its own line, from wiki/images
-//                                                    (screenshots taken for this wiki) or the 2019 wiki's images
-//   [[Category:Guides]]                              puts the page in a category
 //   | a | b |  pipe tables (first row is the header)
 //
 // edits go through the git repo, no community editing. thats the whole permissions system lol
@@ -14,10 +14,8 @@ import fs from "node:fs";
 import { parseEnv } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJson } from "../server/src/util/json.ts";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PAGES = path.join(ROOT, "pages");
 const OUT = path.join(ROOT, "dist");
 const ICONS = path.join(ROOT, "..", "client", "public", "assets");
 
@@ -104,6 +102,7 @@ function generated(kind, arg) {
 function inline(s, known) {
   s = esc(s);
   s = s.replace(/\{\{icon\|([^|}]+)\|([^|}]+)(?:\|(\d))?\}\}/g, (_, i, st, sc) => sprite(i, st, Number(sc ?? 1)));
+  s = s.replace(/\{\{img\|([^|}]+)(?:\|(\d+))?\}\}/g, (_, f, w) => `<img alt="${f}" src="/wiki/images/${encodeURIComponent(f.trim().replace(/ /g, "_"))}"${w ? ` width="${w}" height="${w}"` : ""} />`);
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   s = s.replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>");
@@ -135,8 +134,7 @@ function splitCells(row) {
   return out;
 }
 
-function render(md, known) {
-  md = md.replace(/^\{\{generated\|(\w+)(?:\|([^}]*))?\}\}\s*$/gm, (_, kind, arg) => generated(kind, arg ?? ""));
+function render(md, known, { toc: wantToc = true } = {}) {
   const lines = md.replace(/\r/g, "").split("\n");
   const out = [];
   const toc = [];
@@ -161,7 +159,8 @@ function render(md, known) {
       const lvl = hd[1].length;
       const id = anchor(hd[2]);
       toc.push({ lvl, id, text: hd[2] });
-      out.push(`<h${lvl} id="${id}">${inline(hd[2], known)}</h${lvl}>`);
+      // mediawiki's own heading markup, so our sections look and number like the 2019 pages' around them
+      out.push(`<h${lvl}><span class="mw-headline" id="${id}">${inline(hd[2], known)}</span></h${lvl}>`);
       i++;
       continue;
     }
@@ -245,7 +244,7 @@ function render(md, known) {
   flush();
   // the contents box shows up once a page has 3+ headings, like mediawiki
   let body = out.join("\n");
-  if (toc.length >= 3) {
+  if (wantToc && toc.length >= 3) {
     const n = [0, 0, 0];
     const items = toc.map((t) => {
       const d = t.lvl - 2;
@@ -279,7 +278,7 @@ const BUILT = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "l
 
 function page(title, name, body, cats, extra = {}) {
   const nice = title.replace(/_/g, " ");
-  const src = extra.imported ? `wiki/tg2019/pages/${name}.html` : `wiki/pages/${name}.md`;
+  const src = extra.src ?? `wiki/tg2019/pages/${name}.html`;
   const gh = LINKS.sourceCode || "";
   return `<!DOCTYPE html>
 <html lang="en" dir="ltr" class="client-nojs">
@@ -333,6 +332,51 @@ ${SIDEBAR.map(([h, links], i) => `    <div class="portal${i === 0 ? " first" : "
 `;
 }
 
+// ---------------------------------------------------------------- the contents box ----
+const stripTags = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+/** A page's contents box, made again so it lists the sections of its generated tables */
+function rebuildToc(html) {
+  const start = html.indexOf('<div id="toc"');
+  if (start < 0) return html;
+  let depth = 0;
+  let end = -1;
+  for (const m of html.slice(start).matchAll(/<\/?div\b[^>]*>/g)) {
+    depth += m[0].startsWith("</") ? -1 : 1;
+    if (depth === 0) {
+      end = start + m.index + m[0].length;
+      break;
+    }
+  }
+  if (end < 0) return html;
+  const hs = [];
+  for (const m of html.matchAll(/<h([2-4])>\s*<span class="mw-headline" id="([^"]+)">([\s\S]*?)<\/span>\s*<\/h\1>/g)) hs.push({ lvl: Number(m[1]), id: m[2], text: stripTags(m[3]) });
+  const base = Math.min(...hs.map((h) => h.lvl));
+  const n = [0, 0, 0];
+  const items = hs.map((h) => {
+    const d = h.lvl - base;
+    n[d]++;
+    for (let k = d + 1; k < n.length; k++) n[k] = 0;
+    return { d, html: `<a href="#${h.id}"><span class="tocnumber">${n.slice(0, d + 1).join(".")}</span> <span class="toctext">${esc(h.text)}</span></a>` };
+  });
+  // nested lists, as mediawiki writes them
+  let ul = "<ul>";
+  let depthNow = 0;
+  items.forEach((it, i) => {
+    while (depthNow < it.d) {
+      ul = ul.replace(/<\/li>$/, "") + "<ul>";
+      depthNow++;
+    }
+    while (depthNow > it.d) {
+      ul += "</ul></li>";
+      depthNow--;
+    }
+    ul += `<li class="toclevel-${it.d + 1}">${it.html}</li>`;
+  });
+  while (depthNow-- > 0) ul += "</ul></li>";
+  ul += "</ul>";
+  return html.slice(0, start) + `<div id="toc" class="toc"><div class="toctitle" lang="en" dir="ltr"><h2>Contents</h2></div>${ul}</div>` + html.slice(end);
+}
+
 // ---------------------------------------------------------------- build ----
 const TG = path.join(ROOT, "tg2019");
 const norm = (n) => {
@@ -341,53 +385,37 @@ const norm = (n) => {
 };
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-// the player changelog doubles as a wiki page
-fs.writeFileSync(path.join(PAGES, "Changelog.md"), "<!-- mode: replace -->\n# Changelog\n\n" + fs.readFileSync(path.join(ROOT, "..", "docs", "CHANGELOG.md"), "utf8").replace(/^# .*\n/, "").replace(/^(#{1,2}) /gm, "## ") + "\n[[Category:Meta]]\n");
-
-/** name -> { title, html?, imported, cats } */
+/** name -> { title, html, imported, cats } */
 const pages = new Map();
 const redirects = new Map();
-const tgIndex = fs.existsSync(path.join(TG, "index.json")) ? JSON.parse(fs.readFileSync(path.join(TG, "index.json"), "utf8")) : {};
-if (fs.existsSync(path.join(TG, "pages"))) {
-  for (const f of fs.readdirSync(path.join(TG, "pages"))) {
-    if (!f.endsWith(".html")) continue;
-    const name = f.slice(0, -5);
-    let html = fs.readFileSync(path.join(TG, "pages", f), "utf8");
-    const cm = html.match(/<!-- categories: (.*?) -->/);
-    const cats = cm ? cm[1].split("|").filter((c) => c !== "SS13") : [];
-    html = html.replace(/<!-- .*? -->\n?/g, "");
-    pages.set(name, { title: tgIndex[name]?.title ?? name, html, imported: true, cats });
-  }
-  for (const [from, v] of Object.entries(tgIndex)) if (v.redirect) redirects.set(norm(from), norm(v.redirect));
+/** the section a redirect points at, for the ones that do (PDA -> General_items#PDA) */
+const redirectSection = new Map();
+const tgIndex = JSON.parse(fs.readFileSync(path.join(TG, "index.json"), "utf8"));
+for (const [from, v] of Object.entries(tgIndex)) {
+  if (!v.redirect) continue;
+  const [to, section] = v.redirect.split("#");
+  redirects.set(norm(from), norm(to));
+  if (section) redirectSection.set(norm(from), section);
 }
-// our pages: new pages, or changes on top of an imported one.
-// <!-- mode: append --> (the default) adds a "/vm/station" box at the end, prepend puts it at the top,
-// replace throws the imported page away (server specific stuff like the main page)
-const ours = fs.readdirSync(PAGES).filter((f) => f.endsWith(".md") || f.endsWith(".html"));
-const known = new Set([...pages.keys(), ...ours.map((f) => f.replace(/\.(md|html)$/, "")), ...redirects.keys(), "Special:AllPages", "Special:Random"]);
-for (const f of ours) {
-  const isHtml = f.endsWith(".html");
-  const name = f.replace(/\.(md|html)$/, "");
-  let md = fs.readFileSync(path.join(PAGES, f), "utf8");
-  const mode = md.match(/^<!-- mode: (\w+) -->\n/)?.[1] ?? "append";
-  md = md.replace(/^<!-- mode: \w+ -->\n/, "");
-  let title = name;
-  const m = md.match(/^# (.+)\n/);
-  if (m) {
-    title = m[1].trim();
-    md = md.slice(m[0].length);
-  }
-  // .html pages are raw mediawiki-ish html (the main page), categories in a <!-- categories: a|b --> comment
-  const { body, cats } = isHtml ? { body: md.replace(/<!-- categories: .*? -->/, ""), cats: (md.match(/<!-- categories: (.*?) -->/)?.[1] ?? "").split("|").filter(Boolean) } : render(md, known);
-  const existing = pages.get(name);
-  if (!existing || mode === "replace") {
-    pages.set(name, { title: existing && mode !== "replace" ? existing.title : title, html: body, imported: false, cats: [...new Set([...(existing && mode !== "replace" ? existing.cats : []), ...cats])] });
-    continue;
-  }
-  const box = `<div class="vm-changes">${body}</div>`;
-  existing.html = mode === "prepend" ? box + existing.html : existing.html + box;
-  existing.cats = [...new Set([...existing.cats, ...cats])];
+const known = new Set([...fs.readdirSync(path.join(TG, "pages")).map((f) => f.replace(/\.html$/, "")), ...redirects.keys(), "Changelog", "Special:AllPages", "Special:Random"]);
+for (const f of fs.readdirSync(path.join(TG, "pages"))) {
+  if (!f.endsWith(".html")) continue;
+  const name = f.slice(0, -5);
+  let html = fs.readFileSync(path.join(TG, "pages", f), "utf8");
+  const cm = html.match(/<!-- categories: (.*?) -->/);
+  const cats = cm ? cm[1].split("|").filter((c) => c !== "SS13") : [];
+  const imported = /^<!-- imported from /.test(html);
+  let tables = false;
+  html = html.replace(/<!-- generated: (\w+)(?:\|(.*?))? -->/g, (_, kind, arg) => {
+    tables = true;
+    return render(generated(kind, arg ?? ""), known, { toc: false }).body;
+  });
+  html = html.replace(/<!-- .*? -->\n?/g, "");
+  pages.set(name, { title: tgIndex[name]?.title ?? name, html: tables ? rebuildToc(html) : html, imported, cats });
 }
+// the player changelog doubles as a wiki page
+const changelog = fs.readFileSync(path.join(ROOT, "..", "docs", "CHANGELOG.md"), "utf8").replace(/^# .*\n/, "").replace(/^(#{1,2}) /gm, "## ");
+pages.set("Changelog", { title: "Changelog", html: render(changelog, known).body, imported: false, cats: ["Meta"], src: "docs/CHANGELOG.md" });
 
 // links to pages that dont exist go red, like the original wiki full of red links
 const exists = (n) => pages.has(n) || redirects.has(n) || n.startsWith("Category:") || n.startsWith("Special:");
@@ -399,6 +427,8 @@ function fixLinks(html) {
   return html.replace(/<a ([^>]*?)href="\/wiki\/([^"#?]*)([^"]*)"([^>]*)>/g, (all, pre, target, rest, post) => {
     if (!target || target.startsWith("images/") || /\.(css|js)$/.test(target)) return all;
     const n = norm(target);
+    // a link to a redirect that points at a section goes to that section
+    if (!rest && redirectSection.has(n) && !pages.has(n)) rest = `#${redirectSection.get(n)}`;
     if (exists(n)) return `<a ${pre.replace(/class="new"\s*/, "")}href="/wiki/${n}${rest}"${post.replace(/\s*class="new"/, "")}>`;
     return /class="new"/.test(pre + post) ? all : `<a ${pre}href="/wiki/${n}${rest}" class="new"${post}>`;
   });
@@ -410,13 +440,13 @@ for (const [name, p] of pages) {
     if (!byCat.has(c)) byCat.set(c, []);
     byCat.get(c).push(name);
   }
-  fs.writeFileSync(path.join(OUT, `${name}.html`), page(p.title, name, fixLinks(p.html), p.cats, { imported: p.imported }));
+  fs.writeFileSync(path.join(OUT, `${name}.html`), page(p.title, name, fixLinks(p.html), p.cats, { imported: p.imported, src: p.src }));
 }
 // redirects: a copy of the target page with "(Redirected from ...)", same as mediawiki
 for (const [from, to] of redirects) {
   if (pages.has(from) || !pages.has(to)) continue;
   const p = pages.get(to);
-  fs.writeFileSync(path.join(OUT, `${from}.html`), page(p.title, to, fixLinks(p.html), p.cats, { imported: p.imported, redirectedFrom: from }));
+  fs.writeFileSync(path.join(OUT, `${from}.html`), page(p.title, to, fixLinks(p.html), p.cats, { imported: p.imported, src: p.src, redirectedFrom: from }));
 }
 const li = (n) => `<li><a href="/wiki/${n}">${esc((pages.get(n)?.title ?? n).replace(/_/g, " "))}</a></li>`;
 for (const [c, list] of byCat) {
@@ -431,7 +461,5 @@ fs.writeFileSync(path.join(OUT, "search.json"), JSON.stringify(names.map((n) => 
 fs.copyFileSync(path.join(ROOT, "wiki.css"), path.join(OUT, "wiki.css"));
 fs.copyFileSync(path.join(ROOT, "wiki.js"), path.join(OUT, "wiki.js"));
 if (fs.existsSync(path.join(TG, "images"))) fs.cpSync(path.join(TG, "images"), path.join(OUT, "images"), { recursive: true });
-// our own screenshots and pictures, beside the 2019 ones
-if (fs.existsSync(path.join(ROOT, "images"))) fs.cpSync(path.join(ROOT, "images"), path.join(OUT, "images"), { recursive: true });
 fs.copyFileSync(path.join(OUT, "Main_Page.html"), path.join(OUT, "index.html"));
 console.log(`wiki: built ${pages.size} pages (${[...pages.values()].filter((p) => p.imported).length} from the 2019 /tg/ wiki), ${redirects.size} redirects, ${byCat.size} categories`);

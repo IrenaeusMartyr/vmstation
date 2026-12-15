@@ -1,0 +1,189 @@
+<!-- imported from https://tgstation13.org/wiki/Setting_up_git (revision 26828 of 2019-04-26, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<p><b>WARNING: This guide is heavily outdated, and if you follow it, it's likely nobody will be able to help you if things go wrong.</b>
+</p><p>Follow this guide and use GitKraken instead: <a rel="nofollow" class="external free" href="https://forums.yogstation.net/index.php?threads/release-the-gitkraken-how-to-make-your-first-pull-request.15099/">https://forums.yogstation.net/index.php?threads/release-the-gitkraken-how-to-make-your-first-pull-request.15099/</a>
+</p>
+<hr />
+<p>This guide uses TortoiseGIT. While there are other programs out there, this one is the most commonly used. This guide is for Windows only.
+TortoiseGIT is a simple enough program but other clients or the git command line are recommended once you are familiar with the basics.
+</p><p>It's recommended if you don't want to read this that you just watch this video:<a rel="nofollow" class="external free" href="https://www.youtube.com/watch?v=ZDR433b0HJY">https://www.youtube.com/watch?v=ZDR433b0HJY</a>
+</p><p>Some further videos that are recommended watching for any git user:
+</p><p><a rel="nofollow" class="external free" href="https://www.youtube.com/watch?v=MYP56QJpDr4">https://www.youtube.com/watch?v=MYP56QJpDr4</a> - Git from bits up
+</p><p><a rel="nofollow" class="external free" href="https://www.youtube.com/watch?v=4XpnKHJAok8">https://www.youtube.com/watch?v=4XpnKHJAok8</a> - Linus Torvalds (yes that linus) on git
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#If_you_are_having_trouble"><span class="tocnumber">1</span> <span class="toctext">If you are having trouble</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#Step_1_-_Install_Git"><span class="tocnumber">2</span> <span class="toctext">Step 1 - Install Git</span></a>
+</li>
+<li class="toclevel-1 tocsection-3"><a href="#Step_2_-_Register_on_Github"><span class="tocnumber">3</span> <span class="toctext">Step 2 - Register on Github</span></a>
+</li>
+<li class="toclevel-1 tocsection-4"><a href="#Step_3_-_Configure_Git"><span class="tocnumber">4</span> <span class="toctext">Step 3 - Configure Git</span></a>
+</li>
+<li class="toclevel-1 tocsection-5"><a href="#Step_4_-_TortoiseGit"><span class="tocnumber">5</span> <span class="toctext">Step 4 - TortoiseGit</span></a>
+</li>
+<li class="toclevel-1 tocsection-6"><a href="#Step_5_-_Forking_Code"><span class="tocnumber">6</span> <span class="toctext">Step 5 - Forking Code</span></a>
+</li>
+<li class="toclevel-1 tocsection-7"><a href="#Step_6_-_Downloading_the_Code"><span class="tocnumber">7</span> <span class="toctext">Step 6 - Downloading the Code</span></a>
+</li>
+<li class="toclevel-1 tocsection-8"><a href="#Step_7_-_Setting_up_TortoiseGit"><span class="tocnumber">8</span> <span class="toctext">Step 7 - Setting up TortoiseGit</span></a>
+</li>
+<li class="toclevel-1 tocsection-9"><a href="#Step_8_-_Updating_your_Repo"><span class="tocnumber">9</span> <span class="toctext">Step 8 - Updating your Repo</span></a>
+</li>
+<li class="toclevel-1 tocsection-10"><a href="#Step_9_-_Making_a_Branch"><span class="tocnumber">10</span> <span class="toctext">Step 9 - Making a Branch</span></a>
+</li>
+<li class="toclevel-1 tocsection-11"><a href="#Step_10_-_Making_a_Commit"><span class="tocnumber">11</span> <span class="toctext">Step 10 - Making a Commit</span></a>
+</li>
+<li class="toclevel-1 tocsection-12"><a href="#Step_11_-_Making_a_Pull_Request"><span class="tocnumber">12</span> <span class="toctext">Step 11 - Making a Pull Request</span></a>
+<ul>
+<li class="toclevel-2 tocsection-13"><a href="#Git_command_line_verison"><span class="tocnumber">12.1</span> <span class="toctext">Git command line verison</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="If_you_are_having_trouble">If you are having trouble</span></h2>
+<p>Watch this video guide if you are having difficulty with any step below. <a rel="nofollow" class="external autonumber" href="http://www.youtube.com/watch?v=Z5tTCo6IHLg">[1]</a>
+If you have further problems, contact someone on <a href="/wiki/Community" class="mw-redirect" title="Community">#coderbus</a>
+</p>
+<h2><span class="mw-headline" id="Step_1_-_Install_Git">Step 1 - Install Git</span></h2>
+<ul><li>Go here: <a rel="nofollow" class="external free" href="http://git-scm.com/downloads">http://git-scm.com/downloads</a></li>
+<li>Download the Windows Git program.</li>
+<li>It should look something like 'Git-1.7.11-preview20120620.exe'</li>
+<li>Install it and leave everything on default (just keep clicking next).</li>
+<li>Wait till the installer has finished.</li>
+<li>Step 1 over!</li></ul>
+<h2><span class="mw-headline" id="Step_2_-_Register_on_Github">Step 2 - Register on Github</span></h2>
+<ul><li>Head over here: <a rel="nofollow" class="external free" href="https://github.com/">https://github.com/</a></li>
+<li>Click <b>Signup and Pricing</b> in the top right-hand corner.</li>
+<li>Click the <i>Create free account button'</i>.</li>
+<li>Create an account with your username and email.</li>
+<li>Done!</li></ul>
+<h2><span class="mw-headline" id="Step_3_-_Configure_Git">Step 3 - Configure Git</span></h2>
+<p><b>OPTIONAL!</b>
+</p>
+<ul><li>Head here: <a rel="nofollow" class="external free" href="https://help.github.com/articles/set-up-git/#setting-up-git">https://help.github.com/articles/set-up-git/#setting-up-git</a></li>
+<li>Follow the guide above from steps 2 to 4, you can install Git for Windows if you want however it's not recommended</li>
+<li>Now you have Git all setup, but if you're command line illiterate like me, you'll wanna have some fancy graphics!</li></ul>
+<h2><span class="mw-headline" id="Step_4_-_TortoiseGit">Step 4 - TortoiseGit</span></h2>
+<ul><li>Go here: <a rel="nofollow" class="external free" href="http://code.google.com/p/tortoisegit/wiki/Download">http://code.google.com/p/tortoisegit/wiki/Download</a></li>
+<li>Download the right TortoiseGit for your system.</li>
+<li>When installing, click <b>OpenSSH</b> rather than TortoisePLink</li>
+<li>Finish installing.</li></ul>
+<h2><span class="mw-headline" id="Step_5_-_Forking_Code">Step 5 - Forking Code</span></h2>
+<ul><li>Head over to: <a rel="nofollow" class="external free" href="https://github.com/tgstation/tgstation">https://github.com/tgstation/tgstation</a></li>
+<li>Click the <b>Fork</b> button in the top right corner.</li>
+<li>The page you'll be directed to is now your fork. You'll be pushing updates here, and making pull requests to have them merged the main (master) repository.</li>
+<li>Copy the HTTP URL. It's next to the <b>HTTP</b> <b>GIT</b> and <b>Git Read-Only</b> buttons. It'll look something like: <a rel="nofollow" class="external free" href="https://github.com/NAME/tgstation">https://github.com/NAME/tgstation</a></li></ul>
+<h2><span class="mw-headline" id="Step_6_-_Downloading_the_Code">Step 6 - Downloading the Code</span></h2>
+<ul><li>Find a computer folder where you don't mind the code sitting.</li>
+<li>Right click and choose <b>Git Clone...</b></li>
+<li>The URL field should be filled with the URL of your Fork. If not, paste it in.</li>
+<li>Click Next and watch flying tortoises bring you your code.</li></ul>
+<h2><span class="mw-headline" id="Step_7_-_Setting_up_TortoiseGit">Step 7 - Setting up TortoiseGit</span></h2>
+<ul><li>Right click <b>on the folder that was created</b> (usually called tgstation13), and go to <b>TortoiseGit</b> and then click on <b>Settings</b>.</li>
+<li>Click on <b>Remote</b> under <b>Git</b>.</li>
+<li>There should be one thing on the list of remotes, with the name: <b>origin</b>.</li>
+<li>You're now adding the main repository as a source you can pull updates from.</li>
+<li>In the <b>Remote</b> box type in <b>upstream</b>.</li>
+<li>In the <b>URL:</b> box put: <a rel="nofollow" class="external free" href="https://github.com/tgstation/tgstation.git">https://github.com/tgstation/tgstation.git</a></li>
+<li>Click <b>Add New/Save</b>.</li>
+<li>Click <b>Ok</b>.</li>
+<li>Almost done!</li></ul>
+<h2><span class="mw-headline" id="Step_8_-_Updating_your_Repo">Step 8 - Updating your Repo</span></h2>
+<ul><li>Updating your repo with the master should be done before trying anything.</li>
+<li>Right-click the folder your repo is in and select <b>TortoiseGit</b> then <b>Pull</b>.</li>
+<li>Click the radial button next to <b>Remote</b> and make sure <b>upstream</b> (or whatever you called it) is selected next to it.</li>
+<li>The <b>remote branch</b> should be set to <b>master</b>.</li>
+<li>Then click <b>Ok</b>. This will pull the latest changes from the master repo.</li></ul>
+<h2><span class="mw-headline" id="Step_9_-_Making_a_Branch">Step 9 - Making a Branch</span></h2>
+<ul><li><b>Branching your repo is very important for organising your commits, you should have a different branch for each unrelated code change (e.g. if you wanted to make some new sprites for one item and change the properties of another these should be in seperate branches), as Pull requests work off branches rather than commits this will allow you to make a seperate Pull Request per change. Doing this streamlines the whole process and will save everyone a bunch of headaches.</b></li>
+<li>Right-click in your working folder. Then choose <b>TortoiseGit</b>, and <b>Create Branch...</b></li>
+<li>Type in your new branch name</li>
+<li>(Optional) Tick <b>Switch to new branch</b></li>
+<li>Press <b>Okay</b> and your new branch is created</li></ul>
+<p>To switch between Branches:
+</p>
+<ul><li>Right-click in your working folder. Then choose <b>TortoiseGit</b>, and <b>Switch/Checkout...</b></li>
+<li>Choose your Branch then press <b>Okay</b></li></ul>
+<h2><span class="mw-headline" id="Step_10_-_Making_a_Commit">Step 10 - Making a Commit</span></h2>
+<ul><li>A commit is confirmed change of the files in your repo, it's how you make changes permanently to the files in your repo, so try not to commit without making sure it works (though subsequent commits can fix it).</li>
+<li>As said before, you should use different branches to separate your commits/changes.  Don't commit to master.  It should be clean, so you can fall back on it if needed.</li>
+<li>To make your commits, you need to edit the files using BYOND's inbuilt editing tools. Make sure to <a href="/wiki/edit/Coding_Standards?redlink=1" class="new" title="Coding Standards (page does not exist)">follow coding standards</a> when making your changes! When you're finished, right click the folder you're working with and choose <b>Git Commit -&gt; "[Your Branch Name]"</b> (Example: Git Commit -&gt; "My_First_Branch")</li>
+<li>You can then select only the files you want to be committed by ticking or unticking them. You should also write a detailed commit summary, detailing what happened in that commit.</li>
+<li>Click <b>Ok</b> and the commit will be committed to your local repo!</li></ul>
+<h2><span class="mw-headline" id="Step_11_-_Making_a_Pull_Request">Step 11 - Making a Pull Request</span></h2>
+<ul><li>Right-click in your working folder. Then choose <b>TortoiseGit</b>, and <b>Push...</b></li>
+<li>Set <b>Local</b> and <b>Remote</b> to the name of the branch you committed before. (e.g. My_First_Branch)</li>
+<li>Under Destination, set Remote: to <b>origin</b>.</li>
+<li>Click <b>Ok</b>. This'll upload your changes to your remote repo (the one on GitHub).</li>
+<li>Head to your GitHub repo e.g <a rel="nofollow" class="external free" href="https://github.com/NAME/tgstation13.git">https://github.com/NAME/tgstation13.git</a></li>
+<li>Click <b>Pull Request</b> at the top right.</li>
+<li><a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Give this a quick read.</a></li>
+<li>Fill out a summary and then create the pull request.</li>
+<li>You're done! In many cases there will be issues pointed out by other contributors, unfortunate merge conflicts, and other things that will require you to revisit your pull request.</li>
+<li>Optionally, view step 13 for a guide on cleaner commit logs, <b>cleaner commits help maintainers review!</b></li></ul>
+<h2><span id="Step_12_-_Checking_Out_Github_PRs_Locally_.28Optional.29"></span><span class="mw-headline" id="Step_12_-_Checking_Out_Github_PRs_Locally_(Optional)">Step 12 - Checking Out Github PRs Locally (Optional)</span></h2>
+<ul><li><b>This is a must for maintainers who need to easily test other people's code!</b></li>
+<li>Locate the section for your Github remote in the .git/config file. Note that it is hidden by default. It looks like this:</li></ul>
+<dl><dd>[remote "upstream"]
+<dl><dd>fetch = +refs/heads/*:refs/remotes/upstream/*</dd>
+<dd>url = <a rel="nofollow" class="external free" href="https://github.com/tgstation/tgstation.git">https://github.com/tgstation/tgstation.git</a></dd></dl></dd></dl>
+<ul><li>Now add the following line:</li></ul>
+<dl><dd><dl><dd>fetch = +refs/pull/*/head:refs/remotes/upstream/pr/*</dd></dl></dd></dl>
+<ul><li>Fetch from the upstream remote.</li>
+<li>To check out a particular pull request, use Switch/Checkout and select the branch from the drop-down list.</li></ul>
+<h3><span class="mw-headline" id="Git_command_line_verison">Git command line verison</span></h3>
+<p>No editing of the git config file needed, just do git fetch &lt;remote&gt; pull/&lt;pr&gt;/head:target_branch usually something like git fetch upstream pull/26271/head:pr-26271.
+</p><p>Then you can checkout the target_branch
+</p>
+<h2><span id="Step_13_-_Clean_commits_.28Optional.29"></span><span class="mw-headline" id="Step_13_-_Clean_commits_(Optional)">Step 13 - Clean commits (Optional)</span></h2>
+<ul><li><b>This is a guide specifically for TortoiseGit, our recommended client</b></li>
+<li>Your commit logs are filthy, full of one or two line commits that fix an error that makes you look bad, and the commit is called "Whoops" or "oops"</li>
+<li>Navigate to your <b>local version of the branch</b></li>
+<li>Ensure it is up to date with the <b>remote</b></li>
+<li>Go to <b>Show log</b></li>
+<li>Select all the commits associated with this change or PR</li>
+<li>Right click and choose <b>Combine to one commit</b></li>
+<li>This will open up the standard commit interface for TortoiseGit, with the commit logs of the selected commits merged together</li>
+<li>Perform the normal routine for a commit</li>
+<li>Go to <b>push</b> your branch to the <b>remote branch</b></li>
+<li>Ensure <b>Force Overwrite Existing Branch (may discard changes)</b> is selected to make sure the PR/Remote updates to contain just this squashed commit</li></ul>
+<p><br />
+</p>
+<table style="background-color:#e7e7ff" width="100%">
+<tr>
+<td colspan="2" style="background-color:#d8d8ff"><div align="center"><b><a href="/wiki/Category:Contribution_guides" title="Category:Contribution guides">Contribution guides</a></b></div>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Hosting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Downloading_the_source_code#Hosting_a_server" title="Downloading the source code">Hosting a server</a> • <a href="/wiki/Downloading_the_source_code#Setting_up_the_database" title="Downloading the source code">Setting up the database</a> • <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a> • <a href="/wiki/Guide_to_working_with_tgstation_as_an_upstream_repository" title="Guide to working with tgstation as an upstream repository">Working with /tg/station as an upstream repository</a>
+</td></tr>
+<tr>
+<td width="150" align="center"><b>Contributing</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_game" title="Guide to contributing to the game">Guide to contributing to the game</a> • <a class="mw-selflink selflink">Setting up git</a> • <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a> • <a href="/wiki/Reporting_Issues" title="Reporting Issues">Reporting issues</a> • <a href="/wiki/Guide_to_Changelogs" title="Guide to Changelogs">Changelogs</a>
+</td></tr>
+<tr>
+<td align="center"><b>Coding</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Understanding_SS13_code" title="Understanding SS13 code">Understanding SS13 code</a> • <a href="/wiki/SS13_for_experienced_programmers" title="SS13 for experienced programmers">SS13 for experienced programmers</a> • <a rel="nofollow" class="external text" href="https://codedocs.tgstation13.org/">Code docs</a> • <a rel="nofollow" class="external text" href="https://github.com/tgstation/tgstation/blob/master/.github/CONTRIBUTING.md">Coding standards</a> • <a href="/wiki/Getting_Your_Pull_Accepted" title="Getting Your Pull Accepted">Getting Your Pull Accepted</a> • <a href="/wiki/Binary_flags" title="Binary flags">Binary flags‎</a> • <a href="/wiki/Text_Formatting" title="Text Formatting">Text Formatting</a> • <a href="/wiki/MySQL" title="MySQL">MySQL</a>
+</td></tr>
+<tr>
+<td align="center"><b>Mapping</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_mapping" title="Guide to mapping">Guide to mapping</a> • <a href="/wiki/Map_Merger" title="Map Merger">Map merger</a>
+</td></tr>
+<tr>
+<td align="center"><b>Spriting</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_spriting" title="Guide to spriting">Guide to spriting</a>
+</td></tr>
+<tr>
+<td align="center"><b>Wiki</b>
+</td>
+<td align="left" style="background-color:#f0f0ff;"><a href="/wiki/Guide_to_contributing_to_the_wiki" title="Guide to contributing to the wiki">Guide to contributing to the wiki</a> • <a href="/wiki/Wikicode" title="Wikicode">Wikicode</a>
+</td></tr></table>
+<!-- categories: Contribution guides|Game Resources|Guides -->

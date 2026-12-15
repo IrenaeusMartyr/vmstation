@@ -1,0 +1,19 @@
+<!-- imported from https://tgstation13.org/wiki/Thermo-Electric_Generator_optimizations (revision 14747 of 2016-02-26, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<h1><span id="Hot_.26_Cold_Loops"></span><span class="mw-headline" id="Hot_&amp;_Cold_Loops">Hot &amp; Cold Loops</span></h1>
+<p>Because of how gas mixtures behave on SS13, instead of using 2 Nitrogen canisters on each loop, you can try the following setup:
+</p>
+<ul><li>1 Canister on the hot loop: This will ensure that the pressure will remain reasonable and that the pump won't jam.</li>
+<li>2 to 3 Canisters on the cold loop: The cold loop is exposed to space temperature and will contract a lot, allowing you to add more gas to it.</li></ul>
+<h1><span class="mw-headline" id="SMES_Setup">SMES Setup</span></h1>
+<p>Due to how the TEG power output fluctuates over time, you can either baby-sit the SMES charging rates, or use a staggered charging profile, on MiniStation SMES are prioritized from left to right, so an optimal setup can be achieved by setting the charge rates (from left to right) to: 120 000 W, 60 000 W and 30 000 W. This will ensure that, for any TEG output over 30 kW, we will always have at least one SMES charging, with priority given to the leftmost SMES.
+</p><p>This charging setup means that we have charging at:
+</p>
+<ul><li>30 kW  (0-0-1)</li>
+<li>60 kW  (0-1-0)</li>
+<li>90 kW  (0-1-1)</li>
+<li>120 kW (1-0-0)</li>
+<li>150 kW (1-0-1)</li>
+<li>180 kW (1-1-0)</li>
+<li>210 kW (1-1-1)</li></ul>
+<p>Which covers the entire output rampdown of the TEG.
+</p>

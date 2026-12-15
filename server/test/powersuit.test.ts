@@ -24,6 +24,7 @@ test("powersuit deploys and retracts", async () => {
   }
   assert.equal(unit.modules.length, 3);
   assert.ok(h.equipToSlot(unit, "back", true));
+  assert.ok(h.actions.some((a: any) => a.name === "Powersuit Controls"), "worn on the back it has a HUD button");
   await unit.deploy(h);
   assert.ok(unit.deployed, "deployed");
   assert.equal(h.slots.wear_suit?.name, "powersuit chassis");
@@ -37,4 +38,6 @@ test("powersuit deploys and retracts", async () => {
   unit.process(1);
   unit.retract(h);
   assert.ok(!h.slots.wear_suit && !h.getActiveHeld(), "retracted");
+  h.unequip(unit);
+  assert.ok(!h.actions.some((a: any) => a.name === "Powersuit Controls"), "and the button goes with the unit");
 });

@@ -1,0 +1,269 @@
+<!-- imported from https://tgstation13.org/wiki/Health (revision 28644 of 2019-08-23, from the wiki's history). CC BY-SA 3.0, /tg/station 13 wiki contributors -->
+<div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/HealthMax.gif" class="image"><img alt="HealthMax.gif" src="/wiki/images/HealthMax.gif" width="32" height="32" class="thumbimage" /></a>  <div class="thumbcaption">Maximum Health</div></div></div><p><br />
+</p><div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/HealthLow.gif" class="image"><img alt="HealthLow.gif" src="/wiki/images/HealthLow.gif" width="32" height="32" class="thumbimage" /></a>  <div class="thumbcaption">Low Health</div></div></div><p><br />
+</p><p>Health, in general, measures how much damage you can take before dying. If the sum of your damage lowers your health to 0, you will fall in <a href="#Critical_Statis">critical status</a>. Further damage will lower health into negative numbers; you'll die if you reach the opposite of your max health.
+</p><p>Health is not precisely visible normally; all you have is a green pulse that gets redder and smaller when you get hurt. You will also have a Health Doll, which shows which limbs have been hurt. To heal from damage with brute packs or ointments, you'll have to target the hurt limbs first.
+</p><p><a href="/wiki/Health_Analyzer" class="mw-redirect" title="Health Analyzer">Health Analyzers</a> can be used to obtain a detailed readout of the health of a humanoid, showing precisely how much of each type of damage has been taken, and where. It will also tell in broad terms if the target is suffering from special damage types.
+</p><p><a href="/wiki/Health_Scanner_HUD" class="mw-redirect" title="Health Scanner HUD">Health Scanner HUDs</a> are a special type of glasses that will show a lifebar on top of all living beings. The bar will go from full to empty when going from alive to <a href="#Critical_Status">crit</a>; when in <a href="#Critical_Status">crit</a>, the bar will start flashing red, with the flashes becoming more frequent as the target approaches death.
+</p><p>By default, humans and humanoids have 100 health (and consequently up to -100 crit health).
+</p>
+<div id="toc" class="toc"><div id="toctitle"><h2>Contents</h2></div>
+<ul>
+<li class="toclevel-1 tocsection-1"><a href="#Blood"><span class="tocnumber">1</span> <span class="toctext">Blood</span></a>
+</li>
+<li class="toclevel-1 tocsection-2"><a href="#Damage_Types"><span class="tocnumber">2</span> <span class="toctext">Damage Types</span></a>
+<ul>
+<li class="toclevel-2 tocsection-3"><a href="#Main_Damage_Types"><span class="tocnumber">2.1</span> <span class="toctext">Main Damage Types</span></a>
+<ul>
+<li class="toclevel-3 tocsection-4"><a href="#Brute"><span class="tocnumber">2.1.1</span> <span class="toctext">Brute</span></a>
+</li>
+<li class="toclevel-3 tocsection-5"><a href="#Burn"><span class="tocnumber">2.1.2</span> <span class="toctext">Burn</span></a>
+</li>
+<li class="toclevel-3 tocsection-6"><a href="#Toxin"><span class="tocnumber">2.1.3</span> <span class="toctext">Toxin</span></a>
+</li>
+<li class="toclevel-3 tocsection-7"><a href="#Oxygen"><span class="tocnumber">2.1.4</span> <span class="toctext">Oxygen</span></a>
+</li>
+<li class="toclevel-3 tocsection-8"><a href="#Cellular"><span class="tocnumber">2.1.5</span> <span class="toctext">Cellular</span></a>
+</li>
+</ul>
+</li>
+<li class="toclevel-2 tocsection-9"><a href="#Special_Damage_Types"><span class="tocnumber">2.2</span> <span class="toctext">Special Damage Types</span></a>
+<ul>
+<li class="toclevel-3 tocsection-10"><a href="#Stamina"><span class="tocnumber">2.2.1</span> <span class="toctext">Stamina</span></a>
+</li>
+<li class="toclevel-3 tocsection-11"><a href="#Brain"><span class="tocnumber">2.2.2</span> <span class="toctext">Brain</span></a>
+</li>
+<li class="toclevel-3 tocsection-12"><a href="#Bleeding"><span class="tocnumber">2.2.3</span> <span class="toctext">Bleeding</span></a>
+</li>
+<li class="toclevel-3 tocsection-13"><a href="#Radiation"><span class="tocnumber">2.2.4</span> <span class="toctext">Radiation</span></a>
+</li>
+<li class="toclevel-3 tocsection-14"><a href="#Ear_Damage"><span class="tocnumber">2.2.5</span> <span class="toctext">Ear Damage</span></a>
+</li>
+<li class="toclevel-3 tocsection-15"><a href="#Eye_Damage"><span class="tocnumber">2.2.6</span> <span class="toctext">Eye Damage</span></a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toclevel-1 tocsection-16"><a href="#Critical_Status"><span class="tocnumber">3</span> <span class="toctext">Critical Status</span></a>
+</li>
+<li class="toclevel-1 tocsection-17"><a href="#Death"><span class="tocnumber">4</span> <span class="toctext">Death</span></a>
+</li>
+<li class="toclevel-1 tocsection-18"><a href="#Simple_Animals"><span class="tocnumber">5</span> <span class="toctext">Simple Animals</span></a>
+</li>
+</ul>
+</div>
+
+<h2><span class="mw-headline" id="Blood">Blood</span></h2>
+<p>Most humanoids have blood. The base amount is 560cc, which generally remains at that level. Blood can be drawn and injected with <a href="/wiki/Syringe" class="mw-redirect" title="Syringe">syringes</a> and <a href="/wiki/Guide_to_medicine#Bleeding" title="Guide to medicine">IV drips</a>, can be lost from wounds and regenerated through chemicals. Blood regenerates slowly over time, and regenerates faster the better fed you are.
+</p><p>There are also blood types, which follow the general real world rules. <a href="/wiki/Lizard" class="mw-redirect" title="Lizard">Lizardpeople</a> have a special bloodtype, marked L, which can only receive from and donate to the L blood type.
+See the table below to see which blood types can receive which. Red is the donor.
+</p>
+<table class="wikitable" style="text-align: center;">
+
+<tr>
+<td colspan="2" rowspan="2"></td>
+<td style="background: red; color: white" colspan="10">Donor
+</td></tr>
+<tr>
+<td style="background: red; color: white; width: 25px">A+
+</td>
+<td style="background: red; color: white; width: 25px">A-
+</td>
+<td style="background: red; color: white; width: 25px">B+
+</td>
+<td style="background: red; color: white; width: 25px">B-
+</td>
+<td style="background: red; color: white; width: 25px">AB+
+</td>
+<td style="background: red; color: white; width: 25px">AB-
+</td>
+<td style="background: red; color: white; width: 25px">0+
+</td>
+<td style="background: red; color: white; width: 25px">0-
+</td>
+<td style="background: red; color: white; width: 25px">L
+</td></tr>
+<tr>
+<td style="background: blue; color: white" rowspan="10">Receiver</td>
+<td style="background: blue; color: white">A+</td>
+<td>Y</td>
+<td>Y</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">A-</td>
+<td>N</td>
+<td>Y</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">B+</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">B-</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">AB+</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">AB-</td>
+<td>N</td>
+<td>Y</td>
+<td>N</td>
+<td>Y</td>
+<td>N</td>
+<td>Y</td>
+<td>N</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">0+</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">0-</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y</td>
+<td>N
+</td></tr>
+<tr>
+<td style="background: blue; color: white">L</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>N</td>
+<td>Y
+</td></tr></table>
+<h2><span class="mw-headline" id="Damage_Types">Damage Types</span></h2>
+<p>To restore lost health the specific type of damage dealt must be fixed. If you take 40 total damage of any types you get slowed down. 
+</p>
+<h3><span class="mw-headline" id="Main_Damage_Types">Main Damage Types</span></h3>
+<p>There are five types of damage that affect your overall health (HP), and some other forms of damage which does not directly harm it. See the <a href="/wiki/Guide_to_medicine#Treatment" title="Guide to medicine">Guide to medicine</a> for suggestions on how to heal different types of damage. 
+</p>
+<h4><span class="mw-headline" id="Brute">Brute</span></h4>
+<p>Brute damage is the most common: it's caused by being hit with physical weapons, pressure or lack thereof, explosions, acid, surgery, and so on.<br />
+</p><p>A side effect of brute damage is <a href="#Blood">Bleeding</a>: once you take enough brute damage, you'll start bleeding out in proportion to the damage taken. Bleeding can be noticed by drops of blood falling off your character periodically.
+</p>
+<h4><span class="mw-headline" id="Burn">Burn</span></h4>
+<p>The second most common damage, Burn damage is usually dealt by lasers, hot weapons like welding tools, electric shocks, explosions, and fire. Damage dealt by cold is also taken as burn damage.
+</p><p>Burn damage cannot cause bleeding, but corpses affected by enough burn damage become <a href="/wiki/edit/Husks?redlink=1" class="new" title="Husks (page does not exist)">Husks</a>, becoming hard to identify and to clone.
+</p>
+<h4><span class="mw-headline" id="Toxin">Toxin</span></h4>
+<p>The least common (normal) damage is Toxin damage. It's caused mainly by, obviously, <a href="/wiki/Guide_to_chemistry#Toxins" title="Guide to chemistry">toxins</a>, and miscellaneous poisoning.
+</p><p>Unlike burn or brute damage, toxin damage leaves no physical marks, making it invisible to bystanders examining you. It can still be detected by using a <a href="/wiki/Health_Analyzer" class="mw-redirect" title="Health Analyzer">Health Analyzer</a>. You can't directly detect the presence of toxins on yourself without one either, but you can usually tell by checking the health bar on the <a href="/wiki/Medical_items#Health_Scanner_HUD" title="Medical items">health scanner HUD</a>, or from the fact that you are slowed down without being hurt in other ways.
+</p>
+<h4><span class="mw-headline" id="Oxygen">Oxygen</span></h4>
+<p>Also known as suffocation, or oxyloss, oxygen damage is taken when not breathing, or by some special toxins.<br />
+Oxyloss, unlike other forms of damage, will heal quickly over time if you're breathing, making it generally not too threatening on its own. However, it still counts as normal damage when calculating crit and death, so continued lack of breathing will still end up being lethal.  If you take 50 or more suffocation damage, you <a href="/wiki/Status_Effects#Unconscious" title="Status Effects">pass out</a>.
+</p><p>Accumulating too much oxygen damage also causes you to occasionally pass out, making it harder to get to a safe spot or acquire internals.
+</p><p><br />
+</p>
+<h4><span class="mw-headline" id="Cellular">Cellular</span></h4>
+<p>Cellular damage (also referred to as cloneloss or clone damage) is a special type of damage which is hidden even from <a href="/wiki/Health_Analyzer" class="mw-redirect" title="Health Analyzer">Health Analyzers</a>, although it will still factor into the health total, which means that subtracting the other damage from the total health will let you figure out the total cellular damage.
+</p><p>The most common source of cellular damage is <a href="/wiki/Cloning" class="mw-redirect" title="Cloning">cloning</a>: clones will start with heavy cellular damage when they get out of the pod. Other sources are <a href="/wiki/Slime" class="mw-redirect" title="Slime">slimes</a>, which are rarely seen unless you work in <a href="/wiki/Xenobiology" class="mw-redirect" title="Xenobiology">Xenobiology</a>.
+</p>
+<h3><span class="mw-headline" id="Special_Damage_Types">Special Damage Types</span></h3>
+<h4><span class="mw-headline" id="Stamina">Stamina</span></h4>
+<p>Stamina damage (also called holodamage) is basically "fake" damage: it will change your health icon as if it was real damage, but it's not calculated for crit or death. If you gain over 40 stamina damage you get slowed just like with normal damage. However, if you gain 100 stamina damage, you'll get inflicted with a special variety of <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a> for some time, a stamcrit version which works separatedly from ordinary <a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a>. This paralization can not be reduced with "stun time reduction" chems or abilities, but stun immunities will still make you immune to it. Maximum stamina damage to chest is 120. Stamina does not stack with normal damage when calculating slowdown and stamcrit thresholds. 
+</p><p>Limbs can take stamina damage too. If a limb takes over 50 stamina damage it will become disabled until it regenerates. Limbs only take 75% stamina damage. 
+</p><p>Normally caused by disablers and similar weapons, damage from holograms made by the <a href="/wiki/Holodeck" title="Holodeck">holodeck</a>, some <a href="/wiki/Guide_to_chemistry#Tirizene" title="Guide to chemistry">toxins</a>, and <a href="/wiki/Hallucination" class="mw-redirect" title="Hallucination">hallucinations</a>.
+</p><p>Stamina damage will start to rapidly regenerate 10 seconds after last time you took such damage, and some stun-reducing <a href="/wiki/Guide_to_chemistry" title="Guide to chemistry">chemicals</a> can increase the regeneration speed. Your stamina-critical state (<a href="/wiki/Status_Effects#Paralyze" title="Status Effects">paralyze</a>) will end when you regenerate to under 100 stamina damage.
+</p>
+<h4><span class="mw-headline" id="Brain">Brain</span></h4>
+<p>Brain damage can be caused by <a href="/wiki/Cloning" class="mw-redirect" title="Cloning">cloning</a>, hits to the head, some <a href="/wiki/Guide_to_chemistry#Impedrezene" title="Guide to chemistry">chemicals</a> and <a href="/wiki/Guide_to_chemistry#Fentanyl" title="Guide to chemistry">toxins</a>, the <a href="/wiki/Chaplain" title="Chaplain">chaplain</a> with his bible, and some <a href="/wiki/Infections" title="Infections">diseases</a>.
+</p><p>By itself it does nothing, but taking brain damage has a chance of inflicting <a href="/wiki/Guide_to_Traumas" title="Guide to Traumas">Brain Traumas</a>. This chance scales both with the amount of damage taken by the hit and the brain damage you already have.
+</p><p><a href="/wiki/Guide_to_Traumas" title="Guide to Traumas">Brain Traumas</a> can be Mild, Severe or Special. See the <a href="/wiki/Guide_to_Traumas#Brain_Trauma_Prefixes" title="Guide to Traumas">Guide to Traumas</a> for info about how to cure different traumas. 
+</p><p>If brain damage reaches extremely high levels (200 hp) you'll die of brain death, with no possibility of cloning as the brain becomes unusable. You can still fix this by splashing some <a href="/wiki/Mannitol" class="mw-redirect" title="Mannitol">Mannitol</a> on the brain. It will heal its damage instantly.
+</p><p><br />
+</p>
+<h4><span class="mw-headline" id="Bleeding">Bleeding</span></h4>
+<p>Bleeding is generally caused by brute damage, and rarely by embedded objects or <a href="/wiki/Heparin" class="mw-redirect" title="Heparin">heparin</a>.
+When bleeding, your blood volume decreases over time. When it starts getting low, you'll start seeing messages like <i>"You start to feel tired..."</i>. If it gets even lower, you'll start rapidly taking oxygen damage, proportionally to the amount of blood lost.
+</p><p>If your blood volume gets too low, you'll die even if you managed to stave off the oxygen damage.
+</p>
+<h4><span class="mw-headline" id="Radiation">Radiation</span></h4>
+<p>Radiation can be accumulated through <a href="/wiki/Genetics" title="Genetics">genetics</a> testing, radiation storms, staying too close to the <a href="/wiki/Supermatter" class="mw-redirect" title="Supermatter">supermatter</a> or the <a href="/wiki/edit/Nuclear_fission_device?redlink=1" class="new" title="Nuclear fission device (page does not exist)">nuclear fission device</a>, fusion and its nuclear particles as well as hot tritium (probably due to atmos techs), or by certain weapons and traitor devices. Items exposed to radiation can themselves become sources of radiation (even things like air alarms and plasma windows).
+</p><p>Radiation will gradually deal toxin damage. Additionally, it can cause complete hair loss, random mutations, fainting, and vomiting.
+</p>
+<h4><span class="mw-headline" id="Ear_Damage">Ear Damage</span></h4>
+<p>Ear damage is caused by loud noises like flashbangs, or diseases. Enough ear damage will result in deafness.
+</p><p><br />
+</p>
+<h4><span class="mw-headline" id="Eye_Damage">Eye Damage</span></h4>
+<p>Eye damage is caused by stabbing eyes with sharp items, bright flashes from flashbangs or explosions, or diseases. Eye damage will result in eye blurring, nearsightedness, and eventually total blindness.
+</p><p><br />
+</p>
+<h2><span class="mw-headline" id="Critical_Status">Critical Status</span></h2>
+<div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/HealthCrit.gif" class="image"><img alt="HealthCrit.gif" src="/wiki/images/HealthCrit.gif" width="32" height="32" class="thumbimage" /></a>  <div class="thumbcaption">Critical Health</div></div></div><p><br />
+</p><p>Also referred to as Crit, critical status happens when you fall below 0 health. This essentially means that you are barley alive, and are on the verge of death. Reaching this means you you will most likely require assistance from another crewmember to have a chance of living.
+</p><p>There are two kinds of critical status, which are nicknamed Softcrit and Hardcrit. After losing around 100 hp (changes depending on mood) you enter softcrit. You are severely hurt and are close to passing out; all you can do in this state is slowly crawl and whisper, which can help you hide or get away to saftey.
+</p><p>After reaching -50 HP, you will enter Hardcrit. You are still technically alive, but you are effectively helpless: you'll be deaf, mute, blind and unable to move or act. You'll also start slowly suffocating, meaning that eventually you will die if nobody saves you. Whispering (.w) while in hardcrit will allow you to whisper a short message in your last breath to those who are close to you; however, doing so will kill you instantly.
+</p><p>Deathgasp (*deathgasp) can also be used while in crit (or at anytime). It's an emote that mimics your death message, which may fool bystanders (or your killer) into thinking you died, buying you some time.
+</p>
+<h2><span class="mw-headline" id="Death">Death</span></h2>
+<div class="thumb tright"><div class="thumbinner" style="width:34px;"><a href="/wiki/images/HealthDead.gif" class="image"><img alt="HealthDead.gif" src="/wiki/images/HealthDead.gif" width="32" height="32" class="thumbimage" /></a>  <div class="thumbcaption">RIP</div></div></div><p><br />
+</p><p>The final stag
+</p><p>Otherwise, enjoy spectating the round as a <a href="/wiki/Ghost" title="Ghost">Ghost</a>, or take one of the <a href="/wiki/Lavaland/Space_Role" title="Lavaland/Space Role">Ghost Roles</a>. There are also special opportunities and events where ghosts can enter a round again as another role or <a href="/wiki/Antagonist" class="mw-redirect" title="Antagonist">antagonist</a>. All of these are separate lives, and you cannot use knowledge gained in a previous life while playing them.
+</p>
+<h1><span class="mw-headline" id="Simple_Animals">Simple Animals</span></h1>
+<p>Simple animals handle health in a simpler way: They have a health value, which is displayed to the player as a percentage in the Status tab on the right. Any damage taken will lower the health value, which in most cases can be healed by bruise packs, or in rare cases self-healing.
+</p>

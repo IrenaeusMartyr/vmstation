@@ -19,7 +19,7 @@ Welcome to /vm/station!
 - **rscadd** Character Setup has a preview doll wearing your top job's outfit, free ghost customization, and an occupation list that shows any temporary job ban's time left.
 - **rscadd** the lobby has round tips, a title screen admins can change, and a reconnect screen that reconnects you by itself if your connection drops or the server reboots.
 - **rscadd** a button row above the stat panel: Changelog, Rules, Wiki, Source, Report a Bug and Discord.
-- **rscadd** THE WIKI is at /wiki: the actual 2019 /tg/station wiki, rescued from the Internet Archive, with /vm/station boxes wherever our version differs and tables generated from the game.
+- **rscadd** THE WIKI is at /wiki: the actual 2019 /tg/station wiki, rescued from the Internet Archive and kept up to date with /vm/station in its own style, plus tables generated from the game.
 - **rscadd** banned? the sign-in page shows why, who, when, and the time left, counting down.
 - **tweak** your userkey (what logs, notes and the admin tools call you) comes from your Discord username, and bans and kicks follow your Discord account: a new username doesn't lift a ban.
 
@@ -70,6 +70,12 @@ Welcome to /vm/station!
 - **bugfix** admin music from the admin panel no longer stops when an adminhelp pings you or you leave the lobby.
 - **rscadd** Admin Music Volume in Character Setup (OOC tab), set as a percentage from 0 to 100, beside Play Admin MIDIs. it's saved, and the chat's music slider is the same setting. it covers YouTube links too.
 - **bugfix** lava dwarfs match their pull request: the hair sits a pixel lower than the eyes, they bruise like monkeys, they skin into human hide, examining one says what they are, their lungs are full of booze when eaten, and a drained vessel past empty stops hurting as it did there.
+- **rscadd** the wiki is the 2019 wiki, updated: what's new here is written into its pages in their own style (the AI's Large Language Laws, chaplain sects, the master chef, gang war back in secret, synthflesh cloning, ash walker rules, lavaland's ruins, the browser in the starter guide), Squidpeople and Lava Dwarves are in the Guide to races, Nol is in Languages, and the new location pages have the 2019 infoboxes.
+- **rscadd** the wiki's own pages are proper articles now: Lava Dwarf, Squidperson, Ethereals, Languages, Antagonists, Powersuits, Blindness, Books, Deep Space, Bans, Administrators and the hosting guide, and the coding, mapping, spriting and wiki guides are the 2019 ones rewritten for this engine.
+- **rscadd** books: write a title, contents and an author into a book with a pen, read the manuals' own pages, and carve one out with a knife or wirecutters to hide something small in. bookcases can be built from wood, filled, named with a pen and taken apart.
+- **bugfix** Codespeak sounds like code phrases again to those who don't know it, and its manual teaches it.
+- **bugfix** a powersuit worn on your back has its controls on your HUD, and its armor module no longer weakens a bomb suit.
+- **rscadd** admins have the Notes and Add Note verbs again.
 - **bugfix** the crossbow bolts and the smeltery fort-in-a-box can be made: standing next to the anvil counts as the tool. clay spreads through the rock like other ores. two mugs of ale poured together keep both ingredient lists.
 - **tweak** hotkeys are on by default: the game has the keyboard when you join, and Tab moves to the chat bar. turn them off in character setup.
 - **tweak** the camera follows a gliding ghost again without being held to it.

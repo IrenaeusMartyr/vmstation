@@ -74,14 +74,15 @@ registerWindow("paper", (c) => {
 
 registerWindow("book", (c) => {
   const d = c.data;
+  const penned = `<tt><i>Penned by ${String(d.author).replace(/&/g, "&amp;").replace(/</g, "&lt;")}.</i></tt><br>`;
+  // The manuals written in code are whole pages of the original's HTML with styles of their own, so they get a frame to themselves
+  if (d.dat) {
+    c.body.style.padding = "0";
+    c.body.append(h("iframe", { sandbox: "", srcdoc: penned + d.dat, style: "width:100%; height:100%; border:0; background:#fff" }));
+    return;
+  }
   const page = h("div", { style: "background:#fdfbf0; color:#111; padding:18px 22px; font-family:Georgia, serif; line-height:1.5; min-height:480px" });
-  page.innerHTML = `<h2 style="margin-top:0">${d.title.replace(/</g, "&lt;")}</h2><div style="color:#666"><i>by ${d.author.replace(/</g, "&lt;") || "Anonymous"}</i></div><hr>` + renderPaper(d.content);
+  page.innerHTML = penned + renderPaper(d.content);
   c.body.append(page);
-});
-
-registerWindow("bookmeta", (c) => {
-  const t = h("input", { "data-key": "t", value: c.data.title, placeholder: "title" }) as HTMLInputElement;
-  const a = h("input", { "data-key": "a", value: c.data.author, placeholder: "author" }) as HTMLInputElement;
-  c.body.append(h("div", { class: "row" }, "Title ", t), h("div", { class: "row" }, "Author ", a), h("button", { onclick: () => { c.act("save", { id: c.data.id, title: t.value, author: a.value }); c.close(); } }, "Save"));
 });
 
