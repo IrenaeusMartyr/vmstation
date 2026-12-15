@@ -7,7 +7,7 @@
 // design, assets and the first attempt; Xhuis and ChangelingRain from /tg/ for the mode and its upkeep.
 import type { Countdown } from "../effects/countdown";
 import { Fullscreen } from "../../engine/fullscreen";
-import type { ArmorType } from "../../engine/obj";
+import type { ArmorType, Obj } from "../../engine/obj";
 import type { Mecha } from "../mecha/mecha";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -19,17 +19,19 @@ import type { Level } from "../../engine/world";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists, defineType } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
-import { Living } from "../mobs/living";
+import { Living, registerScreenAlert } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
-import { Silicon, AI, Cyborg } from "../mobs/silicon";
-import { AntagDatum, AntagTeam, allTeams, registerAntag } from "./antag";
+import { Silicon, AI, Cyborg, POWER_REQ_CLOCKCULT, POWER_REQ_ALL } from "../mobs/silicon";
+import { AntagDatum, AntagTeam, allAntags, allTeams, registerAntag } from "./antag";
+import { SpecialRole } from "./roles";
+import { keyName } from "../investigate";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { registerUI } from "../ui";
 import { speak } from "../speech";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
-import { priorityAnnounce, setSecurityLevel } from "../announce";
+import { messageAdmins, priorityAnnounce, setSecurityLevel } from "../announce";
 import { equipOutfit, landmarks } from "../jobs";
 import { ACCESS } from "../access";
 import { Effect, doSparks } from "../effects/effects";
@@ -37,12 +39,14 @@ import { explosion } from "../explosion";
 import { Paper } from "../items/paperwork";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
-import { flashColor, gibberish, pick, prob, rand, timeText } from "../util";
+import { flashColor, gibberish, pick, prob, pTheir, rand, timeText } from "../util";
 import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
 import { cultNarsie } from "./narsie";
-import { mindOf } from "../mind";
+import { mindOf, type Mind } from "../mind";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
+import { CARDINALS } from "@vmstation/shared";
+import { Airlock } from "../machinery/airlock";
 
 const e = escapeHtml;
 
@@ -105,8 +109,6 @@ export const clockState = {
 };
 /** GLOB.all_clockwork_objects */
 export const clockObjects = new Set<Atom>();
-/** Everyone who serves, humans or not (GLOB.all_clockwork_mobs plus the minds) */
-const servants = new Set<Mob>();
 
 // ---- the component spans and colours (component_helpers.dm) ----
 export function componentSpan(id?: string) {
@@ -242,10 +244,11 @@ world.events.on("isServantOfRatvar", (m: Atom, out: { servant: boolean }) => {
   out.servant = isServant(m);
 });
 export function isServant(m: Atom | null | undefined): boolean {
-  return m instanceof Mob && !(m instanceof Observer) && servants.has(m);
+  return m instanceof Mob && !(m instanceof Observer) && !!m.mind?.hasAntagDatum(ClockServant);
 }
+/** Every body that serves */
 export function allServants(): Mob[] {
-  return [...servants].filter((m) => !m.destroyed);
+  return allAntags.filter((A) => A instanceof ClockServant).map((A) => A.current).filter((m): m is Mob => isServant(m) && !m!.destroyed);
 }
 /** anti_magic_check(): the null rod and friends, or the trait */
 export function antiMagicSource(m: Living): Atom | null {
@@ -260,8 +263,10 @@ export function antiMagicSource(m: Living): Atom | null {
 }
 /** is_eligible_servant() */
 export function isEligibleServant(m: Mob | null | undefined): boolean {
-  if (!m || m.destroyed || !m.userkey && !(m instanceof Living && m.isType("/mob/living/simple_animal/drone/cogscarab"))) return false;
-  if (m instanceof Human && ["Captain", "Chaplain"].includes(m.job ?? "")) return false;
+  if (!m || m.destroyed || !m.mind) return false;
+  if (m instanceof Human && [m.mind.assignedRole, m.job].some((role) => role === "Captain" || role === "Chaplain")) return false;
+  if (m.mind.enslavedTo && !isServant(m.mind.enslavedTo)) return false;
+  if (m.mind.unconvertable) return false;
   if (isCultist(m) || m.isType("/mob/living/simple_animal/hostile/construct") || m.isType("/mob/living/silicon/pai")) return false;
   if (m instanceof Living && m.hasTrait(Trait.Mindshield)) return false;
   return m instanceof Human || m instanceof Silicon || m.isType("/mob/living/brain") || m.isType("/mob/living/simple_animal/hostile/guardian") || m.isType("/mob/living/simple_animal/hostile/clockwork") || m.isType("/mob/living/simple_animal/drone/cogscarab") || m.isType("/mob/camera/eminence");
@@ -276,111 +281,223 @@ export class ClockCultTeam extends AntagTeam {
   }
 }
 
-/** The servant datum, for the humans (silicons and constructs are tracked without one) */
+/** What a servant is on the Hierophant Network */
+function networkTitle(m: Mob): string {
+  if (m instanceof Silicon) return "Silicon";
+  if (m.isType("/mob/living/brain")) return "Vessel";
+  return m.isType("/mob/living/simple_animal/hostile/clockwork") ? "Construct" : "Servant";
+}
+
+/** /datum/antagonist/clockcult: a servant of Ratvar's */
 export class ClockServant extends AntagDatum {
   override type = "/datum/antagonist/clockcult";
-  override name = "Servant of Ratvar";
+  override name = "Clock Cultist";
+  override roundendCategory = "clock cultists";
+  override jobRank = SpecialRole.ServantOfRatvar;
+  protected override antagMoodlet = "cult";
   override roleColor = "#BE8700";
+  /** make_team: only false for tutorial scarabs */
+  makeTeam = true;
   private clockTeam: ClockCultTeam | null = null;
   override getTeam(): ClockCultTeam | null {
     return this.clockTeam;
   }
   /** create_team(): join the team another servant already has, or found it */
   override createTeam(team: AntagTeam | null): void {
-    if (team instanceof ClockCultTeam) {
-      this.clockTeam = team;
-      return;
-    }
-    this.clockTeam = allTeams.find((t): t is ClockCultTeam => t instanceof ClockCultTeam) ?? new ClockCultTeam();
+    if (team instanceof ClockCultTeam) this.clockTeam = team;
+    else if (this.makeTeam) this.clockTeam = allTeams.find((t): t is ClockCultTeam => t instanceof ClockCultTeam) ?? new ClockCultTeam();
   }
-  override onGain() {
-    // update_servant_icons_added()
-    joinAntagHud(AntagHudKind.Clockwork, this.owner?.current ?? null, "clockwork");
-    super.onGain();
-    this.antagMemory += `<b>Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}<br>`;
+  override canBeOwned(newOwner: Mind): boolean {
+    return super.canBeOwned(newOwner) && isEligibleServant(newOwner.current);
   }
-  override onRemoval() {
-    // update_servant_icons_removed()
-    leaveAntagHud(AntagHudKind.Clockwork, this.owner?.current ?? null);
-    super.onRemoval();
-  }
-  override greet() {}
-}
-
-/** add_servant_of_ratvar(): returns false if they resisted */
-export function addServant(m: Mob, silent = false): boolean {
-  if (isServant(m)) return true;
-  const flare = pick(["ank", "ink", "unk", "ang"]);
-  if (!isEligibleServant(m)) {
-    if (!silent) {
-      m.visibleMessage(`<span class='boldwarning'>${e(m.name)} seems to resist an unseen force!</span>`, undefined, undefined, m);
-      m.toChat(`<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${m instanceof Silicon ? "You cannot compute this truth!" : "Your mind is racing!"} You hear the whooshing steam and cl${flare}ing cogs of a billion billion machines, and the sound</span> <span class='boldwarning'>is a meaningless cacophony.</span><br><span class='userdanger'>You see an abomination of rusting parts${clockState.ratvarAwakens ? ", and it is here.<br>It is too late" : " in an endless grey void.<br>It cannot be allowed to escape"}.</span>`);
-      m.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 40 });
-    }
-    return false;
-  }
-  servants.add(m);
-  if (m instanceof Human) mindOf(m).addAntagDatum(new ClockServant());
-  m.grantLanguage("ratvar");
-  const f = (m as Mob & { faction?: string[] }).faction;
-  if (f && !f.includes("ratvar")) f.push("ratvar");
-  if (!silent) {
-    m.toChat(`<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. ${m instanceof Silicon ? "You cannot compute this truth!" : "Your mind is racing!"} You hear the whooshing steam and cl${flare}ing cogs of a billion billion machines, and all at once it comes to you.<br>Ratvar, the Clockwork Justiciar, ${clockState.ratvarAwakens ? "has been freed from his eternal prison" : "lies in exile, derelict and forgotten in an unseen realm"}.</span>`);
-    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 50);
+  override greet(): void {
+    const m = this.current;
+    if (!m) return;
     m.visibleMessage(`<span class='heavy_brass'>${e(m.name)}'s eyes glow a blazing yellow!</span>`, undefined, undefined, m);
     m.toChat("<span class='heavy_brass'>Assist your new companions in their righteous efforts. Your goal is theirs, and theirs yours. You serve the Clockwork Justiciar above all else. Perform his every whim without hesitation.</span>");
     m.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 70 });
   }
-  if (m instanceof Silicon) convertSilicon(m, silent);
-  const title = m instanceof Silicon ? "Silicon" : m.isType("/mob/living/brain") ? "Vessel" : m.isType("/mob/living/simple_animal/hostile/clockwork") ? "Construct" : "Servant";
-  m.addAction({ id: "clock_hierophant", name: "Hierophant Network", icon: "icons/mob/actions/actions_clockcult", state: "hierophant", bg: "bg_clock", theme: "clockcult", use: () => openHierophant(m, title) });
-  if (m instanceof Silicon || m.isType("/mob/living/brain") || m.isType("/mob/living/simple_animal/hostile/clockwork")) m.toChat(`<span class='${m instanceof Silicon ? "heavy_brass" : "nezbere"}'>You can communicate with other servants by using the Hierophant Network action button in the upper left.</span>`);
-  m.toChat(`<b>This is Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}`);
-  if (clockState.ark?.active && m instanceof Human) m.updateIcon();
-  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} has been converted to the cult of Ratvar!`);
-  world.events.emit("servantGained", m);
-  return true;
+  override onGain(): void {
+    const m = this.current;
+    if (!m || !this.owner) return;
+    // update_servant_icons_added()
+    joinAntagHud(AntagHudKind.Clockwork, m, "clockwork");
+    this.owner.specialRole = SpecialRole.ServantOfRatvar;
+    log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} has been converted to the cult of Ratvar!`);
+    if (m instanceof Silicon) {
+      if (m instanceof Cyborg && !this.silent) m.toChat(`<span class='boldwarning'>${m.connectedAi && !isServant(m.connectedAi) ? "You have been desynced from your master AI.<br>In addition, your" : "Your"} onboard camera is no longer active and you have gained additional equipment, including a limited clockwork slab.</span>`);
+      if (m instanceof AI) m.toChat("<span class='boldwarning'>You are now able to use your cameras to listen in on conversations, but can no longer speak in anything but Ratvarian.</span>");
+      m.toChat("<span class='heavy_brass'>You can communicate with other servants by using the Hierophant Network action button in the upper left.</span>");
+    } else if (networkTitle(m) !== "Servant") m.toChat("<span class='nezbere'>You can communicate with other servants by using the Hierophant Network action button in the upper left.</span>");
+    super.onGain();
+    m.toChat(`<b>This is Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}`);
+    // Memorize the objectives
+    this.antagMemory += `<b>Ratvar's will:</b> ${CLOCKCULT_OBJECTIVE}<br>`;
+  }
+  override applyInnateEffects(mobOverride: Mob | null = null): void {
+    const m = mobOverride ?? this.current;
+    if (!m) return;
+    const faction = (m as Mob & { faction?: string[] }).faction;
+    if (faction && !faction.includes("ratvar")) faction.push("ratvar");
+    m.grantLanguage("ratvar");
+    if (m instanceof Silicon) convertSilicon(m);
+    m.addAction({ id: "clock_hierophant", name: "Hierophant Network", icon: "icons/mob/actions/actions_clockcult", state: "hierophant", bg: "bg_clock", theme: "clockcult", use: () => openHierophant(m, networkTitle(m)) });
+    if (m instanceof Living) m.throwAlert("clockinfo", CLOCK_INFO_ALERT);
+    // The servitude overlay, once the Ark is active
+    if (m instanceof Human) m.updateIcon();
+    world.events.emit("servantGained", m);
+  }
+  override removeInnateEffects(mobOverride: Mob | null = null): void {
+    const m = mobOverride ?? this.current;
+    if (!m) return;
+    const faction = (m as Mob & { faction?: string[] }).faction;
+    if (faction?.includes("ratvar")) faction.splice(faction.indexOf("ratvar"), 1);
+    m.removeLanguage?.("ratvar");
+    if (m instanceof Living) m.clearAlert("clockinfo");
+    m.removeAction("clock_hierophant");
+    if (m instanceof Silicon) freeSilicon(m);
+    if (m instanceof Human) m.updateIcon();
+    world.events.emit("servantLost", m);
+  }
+  override onRemoval(): void {
+    const { owner, current: m } = this;
+    // update_servant_icons_removed()
+    leaveAntagHud(AntagHudKind.Clockwork, m);
+    if (m) {
+      if (!this.silent) {
+        m.visibleMessage(`<span class='deconversion_message'>${e(m.name)} seems to have remembered ${pTheir(m)} true allegiance!</span>`, undefined, undefined, m);
+        m.toChat("<span class='userdanger'>A cold, cold darkness flows through your mind, extinguishing the Justiciar's light and all of your memories as his servant.</span>");
+      }
+      log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} has renounced the cult of Ratvar!`);
+      if (m instanceof Cyborg) m.toChat("<span class='warning'>Despite your freedom from Ratvar's influence, you are still irreparably damaged and no longer possess certain functions such as AI linking.</span>");
+    }
+    super.onRemoval();
+    if (owner) owner.specialRole = null;
+    if (m instanceof Human) m.updateIcon();
+  }
+  override adminAdd(newOwner: Mind, admin: Mob): void {
+    if (newOwner.current) addServant(newOwner.current, true);
+    messageAdmins(`${e(keyName(admin))} has made ${e(keyName(newOwner.current))} into a servant of Ratvar.`);
+    log(LogCategory.Admin, `${keyName(admin)} has made ${keyName(newOwner.current)} into a servant of Ratvar.`);
+  }
+  override adminRemove(admin: Mob | null): void {
+    const m = this.current;
+    if (!admin || !m) return;
+    removeServant(m, true);
+    messageAdmins(`${e(keyName(admin))} has removed clockwork servant status from ${e(keyName(m))}.`);
+    log(LogCategory.Admin, `${keyName(admin)} has removed clockwork servant status from ${keyName(m)}.`);
+  }
+  override getAdminCommands(): Map<string, (admin: Mob) => void> {
+    return super.getAdminCommands().set("Give slab", (admin) => {
+      const m = this.current;
+      if (m instanceof Human && equipServant(m)) admin.toChat(`<span class='notice'>Successfully gave ${e(m.name)} servant equipment!</span>`);
+      else admin.toChat(`<span class='warning'>Failed to outfit ${e(m?.name ?? "")}!</span>`);
+    });
+  }
+}
+
+const CLOCK_INFO_ALERT = "/obj/screen/alert/clockwork/infodump";
+/** /obj/screen/alert/clockwork/infodump: how the cult is doing, read from the state of things as it's looked at */
+registerScreenAlert(CLOCK_INFO_ALERT, (viewer) => ({
+  hudEntry: () => ({ desc: clockInfo(viewer) }),
+  destroy() {},
+}));
+
+/** infodump/MouseEntered(): the alert's description */
+function clockInfo(viewer: Living): string {
+  if (clockState.ratvarAwakens) return "<font size=3><b>CHETR<br>NYY<br>HAGEHUGF-NAQ-UBABE<br>RATVAR.</b></font>";
+  const serving = allServants().filter((m) => m.stat !== Stat.Dead).length;
+  const text: string[] = [];
+  if (viewer.mind?.hasAntagDatum(ClockServant)?.getTeam()) text.push(clockState.eminence ? "There is an Eminence." : "<b>There is no Eminence! Get one ASAP!</b>");
+  text.push(`There ${serving > 1 ? "are" : "is"} currently <b>${serving}</b> servant${serving > 1 ? "s" : ""} of Ratvar.`);
+  // The always-unlocked stuff is left out
+  for (const tier of [SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION]) text.push(`${tier} Scripture: <b>${clockState.scriptureStates[tier] ? "UNLOCKED" : "LOCKED"}</b>`);
+  const G = clockState.ark;
+  const seconds = G && !G.destroyed ? G.arrivalSeconds() : 0;
+  if (G && seconds > 0) {
+    const until = G.secondsUntilActivation > 0 ? "until the Ark activates" : G.gracePeriod ? "of grace period remaining" : "until the Ark finishes summoning";
+    text.push(`<b>${Math.round(seconds / 6) / 10} minutes</b> ${until}.`);
+  }
+  text.push(`<b>${displayPower(clockState.power)} / ${displayPower(MAX_CLOCKWORK_POWER)}</b> power available for use.`);
+  return text.join("<br>");
+}
+
+/** add_servant_of_ratvar(): returns false if they resisted */
+export function addServant(m: Mob, silent = false, createTeam = true): boolean {
+  if (isServant(m)) return true;
+  const mind = m.userkey ? mindOf(m) : m.mind;
+  if (!mind) return false;
+  if (m instanceof Cyborg && m.deployed) {
+    // The AI needs to be in its core to properly be converted
+    const AI = m.mainframe;
+    m.undeploy();
+    AI?.toChat("<span class='userdanger'>Anomaly Detected. Returned to core!</span>");
+    return false;
+  }
+  const C = new ClockServant();
+  C.silent = silent;
+  C.makeTeam = C.showInRoundend = createTeam;
+  const gained = !!mind.addAntagDatum(C);
+  if (!gained) C.onRemoval();
+  if (silent) return gained;
+  const flare = pick(["ank", "ink", "unk", "ang"]);
+  const glow = `The world before you suddenly glows a brilliant yellow. ${m instanceof Silicon ? "You cannot compute this truth!" : "Your mind is racing!"} You hear the whooshing steam and cl${flare}ing cogs of a billion billion machines, and`;
+  if (gained) {
+    m.toChat(`<span class='heavy_brass'>${glow} all at once it comes to you.<br>Ratvar, the Clockwork Justiciar, ${clockState.ratvarAwakens ? "has been freed from his eternal prison" : "lies in exile, derelict and forgotten in an unseen realm"}.</span>`);
+    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 50);
+  } else {
+    m.visibleMessage(`<span class='boldwarning'>${e(m.name)} seems to resist an unseen force!</span>`, undefined, undefined, m);
+    m.toChat(`<span class='heavy_brass'>${glow} the sound</span> <span class='boldwarning'>is a meaningless cacophony.</span><br><span class='userdanger'>You see an abomination of rusting parts${clockState.ratvarAwakens ? ", and it is here.<br>It is too late" : " in an endless grey void.<br>It cannot be allowed to escape"}.</span>`);
+    m.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 40 });
+    flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 5);
+  }
+  return gained;
 }
 /** remove_servant_of_ratvar() */
-export function removeServant(m: Mob, silent = false) {
-  if (!servants.delete(m)) return false;
-  m.mind?.removeAntagDatum(ClockServant);
-  m.removeLanguage?.("ratvar");
-  const f = (m as Mob & { faction?: string[] }).faction;
-  if (f?.includes("ratvar")) f.splice(f.indexOf("ratvar"), 1);
-  m.removeAction("clock_hierophant");
-  if (m instanceof Silicon) {
-    m.laws.zeroth = null;
-    if (m instanceof AI) m.canBeCarded = true;
-    m.showLaws();
-  }
-  if (!silent) {
-    m.visibleMessage(`<span class='deconversion_message'>${e(m.name)} seems to have remembered ${m instanceof Human && m.gender === "female" ? "her" : m instanceof Human && m.gender === "male" ? "his" : "their"} true allegiance!</span>`, undefined, undefined, m);
-    m.toChat("<span class='userdanger'>A cold, cold darkness flows through your mind, extinguishing the Justiciar's light and all of your memories as his servant.</span>");
-  }
-  if (m instanceof Cyborg) m.toChat("<span class='warning'>Despite your freedom from Ratvar's influence, you are still irreparably damaged and no longer possess certain functions such as AI linking.</span>");
-  if (m instanceof Human) m.updateIcon();
-  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} has renounced the cult of Ratvar!`);
-  world.events.emit("servantLost", m);
+export function removeServant(m: Mob, silent = false): boolean {
+  const clockDatum = m.mind?.hasAntagDatum(ClockServant);
+  if (!clockDatum) return false;
+  clockDatum.silent = silent;
+  clockDatum.onRemoval();
   return true;
 }
-/** Converted silicons get the Ratvarian lawset; an AI takes its cyborgs along */
-function convertSilicon(s: Silicon, silent: boolean) {
+/** apply_innate_effects() for silicons: the Ratvarian lawset; a cyborg is cut off from its AI and gets its brass tools,
+ *  an AI gets its frame, runs beside transmission sigils, and takes its cyborgs along */
+function convertSilicon(s: Silicon) {
+  if (s instanceof Cyborg) {
+    if (!s.shell) s.unlinkSelf();
+    s.module?.rebuildModules();
+  }
+  if (s instanceof AI) {
+    s.canBeCarded = false;
+    s.requiresPower = POWER_REQ_CLOCKCULT;
+    // The eyes are randomly fast or slow
+    s.clockFrame = [
+      { icon: "icons/mob/clockwork_mobs", state: "aiframe", layer: 0.01 },
+      ...CARDINALS.map((dir) => ({ icon: "icons/mob/clockwork_mobs", state: `eye${rand(1, 10)}`, layer: 0.02, dir })),
+    ];
+    if (!s.lacksPower()) s.aiRestorePower();
+    if (s.aiEye) s.aiEye.relaySpeech = true;
+    for (const R of [...s.connectedRobots]) addServant(R);
+  }
   const v = resolvedVars("/datum/ai_laws/ratvar");
   s.laws.zeroth = String(v.zeroth ?? "Purge all untruths and honor Ratvar.");
   s.laws.inherent = Array.isArray(v.inherent) ? (v.inherent as unknown[]).map(String) : [];
   s.laws.supplied = [];
   s.laws.ion = [];
-  if (s instanceof Cyborg) {
-    if (!silent) s.toChat(`<span class='boldwarning'>${(s as Cyborg & { connectedAi?: AI | null }).connectedAi && !isServant((s as Cyborg & { connectedAi?: AI | null }).connectedAi) ? "You have been desynced from your master AI.<br>In addition, your" : "Your"} onboard camera is no longer active and you have gained additional equipment, including a limited clockwork slab.</span>`);
-    (s as Cyborg & { connectedAi?: AI | null }).connectedAi = null;
-    world.events.emit("clockCyborgConverted", s);
-  }
+  s.updateIcon();
+  s.showLaws();
+}
+/** remove_innate_effects() for silicons: their own laws and tools back */
+function freeSilicon(s: Silicon) {
   if (s instanceof AI) {
-    s.canBeCarded = false;
-    if (!silent) s.toChat("<span class='boldwarning'>You are now able to use your cameras to listen in on conversations, but can no longer speak in anything but Ratvarian.</span>");
-    for (const m of world.mobs) if (m instanceof Cyborg && (m as Cyborg & { connectedAi?: AI | null }).connectedAi === s) addServant(m);
+    s.canBeCarded = true;
+    s.requiresPower = POWER_REQ_ALL;
+    s.clockFrame = [];
   }
+  s.makeLaws();
+  if (s instanceof Cyborg) s.module?.rebuildModules();
+  s.updateIcon();
   s.showLaws();
 }
 
@@ -1054,9 +1171,8 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
       return false;
     }
     if (t.isType("/turf/open/floor/clockwork") || t.isType("/turf/closed/wall/clockwork")) return true;
-    if (t.isType("/turf/open/floor/engine/cult")) t.changeTurf("/turf/open/floor/clockwork");
-    else if (t.isType("/turf/open/floor")) t.changeTurf("/turf/open/floor/clockwork");
-    else if (t.isType("/turf/closed/wall") && !t.isType("/turf/closed/wall/r_wall") && !t.isType("/turf/closed/indestructible")) t.changeTurf("/turf/closed/wall/clockwork");
+    if (t.isType("/turf/open/floor")) t.changeTurf("/turf/open/floor/clockwork");
+    else if (t.isType("/turf/closed/wall")) t.changeTurf("/turf/closed/wall/clockwork");
     return true;
   }
   if (a instanceof Observer) {
@@ -1082,46 +1198,44 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
   if (a instanceof ClockworkStructure) return a.ratvarAct(), true;
   const t = a.getTurf();
   if (!t) return false;
-  const swap = (path: string, keepDir = false) => {
-    const dir = a.dir;
-    a.qdel();
-    const n = world.spawn(path, t);
-    if (keepDir) n.dir = dir;
-    return true;
-  };
-  if (a.isType("/obj/structure/table/reinforced/brass")) return (a as Structure).objIntegrity = (a as Structure).maxIntegrity, true;
-  if (a.isType("/obj/structure/table") && !a.isType("/obj/structure/table/reinforced/brass")) return swap("/obj/structure/table/reinforced/brass");
-  if (a.isType("/obj/structure/window/reinforced/clockwork")) return true;
-  if (a.isType("/obj/structure/window")) return swap((a as Atom & { fulltile?: boolean }).fulltile ? "/obj/structure/window/reinforced/clockwork/fulltile" : "/obj/structure/window/reinforced/clockwork", true);
-  if (a.isType("/obj/structure/lattice/catwalk/clockwork") || a.isType("/obj/structure/lattice/clockwork")) return true;
-  if (a.isType("/obj/structure/lattice/catwalk")) return swap("/obj/structure/lattice/catwalk/clockwork");
-  if (a.isType("/obj/structure/lattice")) return swap("/obj/structure/lattice/clockwork");
-  if (a.isType("/obj/structure/girder") && !a.isType("/obj/structure/girder/bronze")) return swap("/obj/structure/destructible/clockwork/wall_gear");
+  const own = a as Atom & { ratvarAct?(awakened: boolean): void };
+  if (own.ratvarAct && !a.isType("/obj/mecha")) return own.ratvarAct(clockState.ratvarAwakens > 0), true;
   if (a.isType("/obj/item/stack/sheet/metal") || a.isType("/obj/item/stack/sheet/runed_metal")) {
     const n = (a as Item & { amount?: number }).amount ?? 1;
     a.qdel();
     world.spawn("/obj/item/stack/tile/brass", t, { amount: n });
     return true;
   }
-  if (a.isType("/obj/machinery/computer") && !(a as Atom & { clockwork?: boolean }).clockwork) {
-    (a as Atom & { clockwork?: boolean }).clockwork = true;
-    a.iconState = `ratvarcomputer${rand(1, 4)}`;
+  // chairs become brass ones facing the same way
+  if (a.isType("/obj/structure/chair")) {
+    if (a.isType("/obj/structure/chair/brass")) return false;
+    world.spawn("/obj/structure/chair/brass", t, { dir: a.dir });
+    a.qdel();
     return true;
   }
   // windoors: brass windoors mend once Ratvar is here, the rest become brass ones of the same name
-  if (a.isType("/obj/machinery/door/window/clockwork")) return (a as Atom & { ratvarAct(): void }).ratvarAct(), true;
+  if (a.isType("/obj/machinery/door/window/clockwork")) {
+    const W = a as Obj;
+    if (clockState.ratvarAwakens) W.objIntegrity = W.maxIntegrity;
+    return false;
+  }
   if (a.isType("/obj/machinery/door/window")) {
     const C = world.spawn("/obj/machinery/door/window/clockwork", a.loc, { dir: a.dir });
     C.name = a.name;
     a.qdel();
     return true;
   }
-  if (a.isType("/obj/machinery/door/airlock") && !a.isType("/obj/machinery/door/airlock/clockwork")) return false;
+  // airlocks become pinion airlocks that only allow servants
+  if (a instanceof Airlock) {
+    if (a.isType("/obj/machinery/door/airlock/clockwork")) return false;
+    const A = world.spawn(a.glass ? "/obj/machinery/door/airlock/clockwork/brass" : "/obj/machinery/door/airlock/clockwork", t);
+    A.name = a.name;
+    a.qdel();
+    return true;
+  }
   if (a.isType("/obj/mecha")) return (a as Mecha).ratvarAct(clockState.ratvarAwakens > 0 || clockState.gatewayActivated, isServant, (L) => void ratvarAct(L)), false;
-  world.events.emit("ratvarActObj", a);
   return false;
 }
-world.events.on("ratvarAct", (a: Atom, force?: boolean) => void ratvarAct(a, !!force));
 
 // ---- Ratvar, the Clockwork Justiciar (ratvar_the_clockwork_justicar.dm) ----
 export class Ratvar extends ClockworkStructure {
@@ -1264,6 +1378,7 @@ export class CogsRift extends Effect {
     }
   }
   override destroy() {
+    this.visibleMessage(`<span class='warning'>${e(this.name)} cracks as it destabilizes and breaks apart!</span>`);
     clockObjects.delete(this);
     super.destroy();
   }
@@ -1390,6 +1505,11 @@ registerType("/obj/item/paper/servant_primer", ServantPrimer);
 // mind_transfer: a servant of Ratvar's mind resists the swap
 mindswapResistantRoles.push(ClockServant);
 registerAntag(ClockServant);
+
+// enslave_mind_to_creator(): a servant's creation serves Ratvar
+world.events.on("mindEnslaved", (mind: Mind, creator: Mob) => {
+  if (mind.current && isServant(creator)) addServant(mind.current);
+});
 
 // remove_servant_of_ratvar(): a brain borged under any laws but Ratvar's is freed
 world.events.on("removeServantOfRatvar", (m: Mob, silent: boolean) => {

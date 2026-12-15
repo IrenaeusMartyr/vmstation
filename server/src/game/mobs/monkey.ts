@@ -7,21 +7,36 @@ import { Trait } from "../../engine/traits";
 import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, Intent, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
-import { Item, ABSTRACT } from "../../engine/item";
+import { Stat, Intent, CLICK_CD_BREAKOUT, NODROP, type Mob } from "../../engine/mob";
+import { Item, ABSTRACT, FlagsInv, SLOT_BACK, SLOT_HEAD, SLOT_MASK, SLOT_NECK } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Subsystem, Master } from "../../controllers/master";
-import { Carbon, Human, adjustEarDamageOf } from "./human";
-import { BODY_ZONE_CHEST, ranZone, takeOverallDamage } from "./bodyparts";
+import { Carbon, Human, adjustEarDamageOf, type SlotName } from "./human";
+import { MobLayer, overlayLayer } from "./mob_layers";
+import { BODY_ZONE_CHEST, damageOverlays, ranZone, takeOverallDamage } from "./bodyparts";
 import { Living, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving } from "./living";
-import { CARDINALS, dirTo } from "@vmstation/shared";
-import { pick, prob, rand } from "../util";
+import { CARDINALS, type HudPacket, type HudSlot, type Overlay } from "@vmstation/shared";
+import { pick, prob, rand, roman } from "../util";
+import { UNACIDABLE } from "../../engine/obj";
+import { typeExists } from "../../engine/typetree";
+import { readNpcSave, writeNpcSave } from "../npc_saves";
+import { SSticker } from "../ticker";
+import type { Slime } from "./slime";
 import { gameOptions } from "../gamemodes/game_options";
+
+/** The slots a monkey has besides its hands, and what fits in each */
+const MONKEY_SLOTS: Partial<Record<SlotName, number>> = { wear_mask: SLOT_MASK, neck: SLOT_NECK, head: SLOT_HEAD, back: SLOT_BACK };
+/** MOVESPEED_ID_MONKEY_* */
+const enum Movespeed {
+  Reagent = "monkey_reagent",
+  Health = "monkey_health",
+  Temperature = "monkey_temperature",
+}
+/** Below this the cold slows them (50 degrees Fahrenheit) */
+const COLD_SLOWDOWN_TEMPERATURE = 283.222;
 
 /** SSmobs.cubemonkeys: the monkeys monkey cubes have made */
 export const CUBEMONKEYS = new Set<Monkey>();
-import { UNACIDABLE } from "../../engine/obj";
-import type { Slime } from "./slime";
 
 const e = escapeHtml;
 const enum Mode { Idle, Hunt, Flee, Dispose }
@@ -40,9 +55,67 @@ export class Monkey extends Carbon {
     }
     return super.bulletAct(P, defZone);
   }
-  /** can_equip(): an empty hand takes anything */
-  override canEquip(_item: Item, slot: string): boolean {
-    return slot === "hands" && this.held.includes(null);
+  /** can_equip(): an empty hand takes anything; a monkey's head, face, neck and back take what's made for them */
+  override canEquip(item: Item, slot: string): boolean {
+    if (slot === "hands") return this.held.includes(null);
+    const flag = MONKEY_SLOTS[slot as SlotName];
+    return !!flag && !this.getSlot(slot) && !!(item.slotFlags & flag) && item.mobCanEquip(this, slot);
+  }
+  /** IsVocal(): not without lungs */
+  override isVocal() {
+    return !!this.getOrganSlot("lungs");
+  }
+
+  // ---- speed ----
+  /** on_reagent_change(): morphine and Nuka Cola quicken them */
+  onReagentChange() {
+    if (this.reagents.has("/datum/reagent/medicine/morphine") || this.reagents.has("/datum/reagent/consumable/nuka_cola")) this.addMovespeedModifier(Movespeed.Reagent, -1);
+    else this.removeMovespeedModifier(Movespeed.Reagent);
+  }
+  /** updatehealth(): slowed by anything worse than a scratch */
+  override updateHealth() {
+    super.updateHealth();
+    const deficiency = this.hasTrait(Trait.IgnoreDamageSlowdown) ? 0 : this.maxHealth - this.health;
+    this.addMovespeedModifier(Movespeed.Health, deficiency >= 45 ? deficiency / 25 : 0);
+  }
+  /** adjust_bodytemperature(): and by the cold */
+  override adjustBodytemperature(amount: number, minTemp = 0, maxTemp = Infinity) {
+    super.adjustBodytemperature(amount, minTemp, maxTemp);
+    this.addMovespeedModifier(Movespeed.Temperature, this.bodytemperature < COLD_SLOWDOWN_TEMPERATURE ? ((COLD_SLOWDOWN_TEMPERATURE - this.bodytemperature) / 10) * 1.75 : 0);
+  }
+
+  // ---- appearance (monkey/update_icons.dm) ----
+  override buildOverlays(): Overlay[] {
+    this.updateBodyParts();
+    return [...super.buildOverlays(), ...this.bodypartsStanding, ...damageOverlays(this), ...this.brainlessOverlay(), ...this.wornOverlays(), ...this.heldOverlays(), ...this.fireOverlay("Monkey_burning")];
+  }
+  /** update_hair(): the only hair a monkey has is the hole where its brain was */
+  private brainlessOverlay(): Overlay[] {
+    if (!this.getBodypart("head") || this.hasTrait(Trait.Husk) || this.getOrganSlot("brain")) return [];
+    if (((this.slots.head?.flagsInv ?? 0) | (this.slots.wear_mask?.flagsInv ?? 0)) & FlagsInv.HideHair) return [];
+    return [{ icon: "icons/mob/human_face", state: "debrained", layer: overlayLayer(MobLayer.Hair) }];
+  }
+  protected override wornOverlaysOf(slot: SlotName, item: Item): Overlay[] {
+    const o = super.wornOverlaysOf(slot, item);
+    return slot === "legcuffed" ? o.map((l) => ({ ...l, py: 8 })) : o;
+  }
+
+  /** datum/hud/monkey */
+  override hudData(): HudPacket {
+    const slots: HudSlot[] = [];
+    for (const slot of ["l_hand", "r_hand", ...Object.keys(MONKEY_SLOTS)]) slots.push({ slot, item: this.getSlot(slot)?.hudItem() });
+    return {
+      ...super.hudData(),
+      kind: "monkey",
+      slots,
+      storage: this.storageView(),
+      activeHand: this.activeHand === 0 ? "l" : "r",
+      throwMode: this.throwMode,
+      mouseDown: !!this.canMobMousedown(null, {}) || !!this.getActiveHeld()?.canItemAutoclick(null, {}),
+      internals: !!this.internal,
+      alerts: this.thrownAlerts(),
+      eyeBlur: this.eyeBlurry,
+    };
   }
   /** IsAdvancedToolUser(): only in monkey mode */
   override isAdvancedToolUser() {
@@ -166,13 +239,16 @@ export class Monkey extends Carbon {
   lastDist = 0;
   pickpocketing = false;
   aggressive = false;
+  bestForce = 0;
   /** MONKEY_DISPOSE: the bin a downed enemy is going into */
   bodyDisposal: Atom | null = null;
   disposingBody = false;
   /** Initialize(mapload, cubespawned, spawner): made by a monkey cube, and whose fingerprints were last on it */
   cubespawned = false;
   spawner: Mob | null = null;
+  gender: "male" | "female" | "neuter" = "neuter";
   override initialize() {
+    if (this.uniqueName) this.gender = pick(["male", "female"]);
     super.initialize();
     this.realName = this.name;
     // create_internal_organs() (medical/organs.ts)
@@ -227,18 +303,27 @@ export class Monkey extends Carbon {
     this.frustration = 0;
     this.bodyDisposal = null;
   }
-  equipItem(i: Item) {
-    if (i.anchored || i.destroyed) return;
-    this.putInActiveHand(i);
+  /** equip_item(): nothing weaker than the best weapon it has had in its hands will do */
+  equipItem(i: Item): boolean {
+    if (i.loc === this) return true;
+    if (!i.anchored && !i.destroyed && i.force >= this.bestForce && this.putInHands(i, false)) {
+      this.bestForce = i.force;
+      return true;
+    }
+    this.blacklist.set(i, (this.blacklist.get(i) ?? 0) + 1);
+    return false;
   }
   async pickpocket(m: Mob) {
     const item = this.pickupTarget;
     if (!item) return;
     if ((await this.doMob(m, ITEM_SNATCH_DELAY)) && item.loc === m && this.pickupTarget === item) {
-      m.unequip(item, true);
-      item.forceMove(this.getTurf());
-      this.equipItem(item);
       m.visibleMessage(`<span class='danger'>${e(this.name)} snatches ${e(item.name)} from ${e(m.name)}.</span>`, `<span class='userdanger'>${e(this.name)} snatched ${e(item.name)}!</span>`);
+      if (item.itemFlags & NODROP) m.visibleMessage(`<span class='danger'>${e(this.name)} tried to snatch ${e(item.name)} from ${e(m.name)}, but failed!</span>`, `<span class='userdanger'>${e(this.name)} tried to grab ${e(item.name)}!</span>`);
+      else {
+        m.unequip(item);
+        item.forceMove(this.getTurf());
+        this.equipItem(item);
+      }
     }
     this.pickpocketing = false;
     this.pickupTarget = null;
@@ -253,7 +338,7 @@ export class Monkey extends Carbon {
   handleCombat() {
     if (this.pickupTarget) {
       const p = this.pickupTarget;
-      if (this.stat !== Stat.Conscious || this.restrained() || (this.blacklist.get(p) ?? 0) > 0 || p.destroyed) this.pickupTarget = null;
+      if (this.stat !== Stat.Conscious || this.restrained() || (this.blacklist.get(p) ?? 0) > 0 || p.destroyed || p.itemFlags & NODROP) this.pickupTarget = null;
       else if (++this.pickupTimer >= 4) {
         this.blacklist.set(p, (this.blacklist.get(p) ?? 0) + 1);
         this.pickupTarget = null;
@@ -317,8 +402,8 @@ export class Monkey extends Carbon {
         if (!t || t.destroyed || t.stat !== Stat.Conscious) return this.backToIdle(), true;
         // Grab a better weapon now and then
         if (!this.pickupTarget && prob(WEAPON_PROB)) {
-          const best = this.getActiveHeld()?.force ?? 0;
-          const w = [...world.inRange(this, 2)].find((a): a is Item => a instanceof Item && a.loc?.isTurf() === true && a.force > best && !(this.blacklist.get(a) ?? 0));
+          if (!this.held.some(Boolean)) this.bestForce = 0;
+          const w = [...world.inRange(this, 2)].find((a): a is Item => a instanceof Item && a.loc?.isTurf() === true && a.force > this.bestForce && !(this.blacklist.get(a) ?? 0));
           if (w) this.pickupTarget = w;
         }
         for (const m of world.mobsInView(this, ENEMY_VISION)) {
@@ -476,4 +561,78 @@ class MonkeySubsystem extends Subsystem {
 }
 Master.add(new MonkeySubsystem());
 
+/** The aggressive ones; one in ten has got away with an alarm on its head */
+export class AngryMonkey extends Monkey {
+  override type = "/mob/living/carbon/monkey/angry";
+
+  override initialize() {
+    super.initialize();
+    if (this.destroyed || !prob(10)) return;
+    const helmet = world.spawn<Item>("/obj/item/clothing/head/helmet/justice/escape", this);
+    if (this.equipToSlot(helmet, "head")) void helmet.attackSelf(this);
+    else helmet.qdel();
+  }
+}
+
+const PET_MONKEY_SAVE = "Punpun";
+
+/** Pun Pun: the barman's monkey, or whoever took over from it, in its hat and mask from the round before */
+export class PunPun extends Monkey {
+  override type = "/mob/living/carbon/monkey/punpun";
+  ancestorName: string | null = null;
+  ancestorChain = 1;
+  memorySaved = false;
+  petMonkeyNames: string[] = [];
+  rarePetMonkeyNames: string[] = [];
+
+  override initialize() {
+    const memory = readNpcSave(PET_MONKEY_SAVE);
+    if (typeof memory?.ancestor_name === "string") {
+      this.ancestorName = memory.ancestor_name;
+      this.ancestorChain = Number(memory.ancestor_chain) || 1;
+      this.name = this.ancestorName + (this.ancestorChain > 1 ? ` ${roman(this.ancestorChain)}` : "");
+    } else {
+      this.name = pick(prob(5) ? this.rarePetMonkeyNames : this.petMonkeyNames);
+      this.gender = pick(["male", "female"]);
+    }
+    super.initialize();
+    // Read_Memory() takes both from relic_hat, so last round's mask is never seen again
+    this.wearRelic(memory?.relic_hat, "head");
+    this.wearRelic(memory?.relic_hat, "wear_mask");
+  }
+  private wearRelic(path: unknown, slot: SlotName) {
+    if (typeof path !== "string" || !typeExists(path)) return;
+    const I = world.spawn(path, this);
+    if (!(I instanceof Item) || !this.equipToSlot(I, slot)) I.qdel();
+  }
+
+  /** At the round's end, alive, it's the same monkey next time */
+  override life(seconds: number) {
+    if (!this.stat && SSticker.phase === "ending" && !this.memorySaved) {
+      this.writeMemory(false, false);
+      this.memorySaved = true;
+    }
+    super.life(seconds);
+  }
+  override death(gibbed = false) {
+    if (this.stat !== Stat.Dead && !this.memorySaved) this.writeMemory(true, gibbed);
+    super.death(gibbed);
+  }
+  private writeMemory(dead: boolean, gibbed: boolean) {
+    writeNpcSave(
+      PET_MONKEY_SAVE,
+      gibbed
+        ? { ancestor_name: null, ancestor_chain: null, relic_hat: null, relic_mask: null }
+        : {
+            ancestor_name: this.ancestorName ?? this.name,
+            ancestor_chain: dead ? this.ancestorChain + 1 : this.ancestorChain,
+            relic_hat: this.slots.head?.type ?? null,
+            relic_mask: this.slots.wear_mask?.type ?? null,
+          },
+    );
+  }
+}
+
 registerType("/mob/living/carbon/monkey", Monkey);
+registerType("/mob/living/carbon/monkey/angry", AngryMonkey);
+registerType("/mob/living/carbon/monkey/punpun", PunPun);

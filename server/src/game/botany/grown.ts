@@ -240,7 +240,7 @@ export class GrownItem extends Item implements GrownLike {
     const res = self.grindResults ?? (initial(this.type, "grindResults") as Record<string, number> | null);
     if (!res || !this.seed) return;
     const out: Record<string, number> = {};
-    for (const k of Object.keys(res)) out[pathOf(k) ?? k] = Math.round(this.seed.potency);
+    for (const k of Object.keys(res)) out[pathOf(k) ?? k] = Math.floor(this.seed.potency);
     self.grindResults = out;
   }
 }
@@ -289,18 +289,62 @@ export class Cotton extends GrownItem {
   cottonName = "raw cotton";
   override attackSelf(user: Mob) {
     user.toChat(`<span class='notice'>You pull some ${this.cottonName} out of the ${e(this.name)}!</span>`);
-    const mod = this.seed ? Math.round(this.seed.potency / 25) : 0;
-    const type = pathOf(this.cottonType) ?? "/obj/item/stack/sheet/cotton";
-    const cotton = world.spawn<Item & { amount: number; maxAmount: number }>(type, user.getTurf(), { amount: 1 + mod });
-    const old = cotton.amount;
-    for (const ST of [...(user.getTurf()?.contents ?? [])]) {
-      if (ST === cotton || !ST.isType(type)) continue;
-      const s = ST as Item & { amount: number; maxAmount: number };
-      if (s.amount < s.maxAmount) s.attackBy(cotton, user);
-    }
-    if (cotton.amount > old) user.toChat(`<span class='notice'>You add the newly-formed ${this.cottonName} to the stack. It now contains ${cotton.amount} ${this.cottonName}.</span>`);
+    pileUp(pathOf(this.cottonType) ?? "/obj/item/stack/sheet/cotton", this.seed ? Math.floor(this.seed.potency / 25) : 0, this.cottonName, user);
     this.qdel();
   }
+}
+
+/** towercap.dm logs: anything sharp cuts them into planks, and a dried leaf wrapped around one makes a torch */
+export class GrownLog extends GrownItem {
+  override type = "/obj/item/grown/log";
+  plankType = "/obj/item/stack/sheet/mineral/wood";
+  plankName = "wooden planks";
+  private static readonly WRAPS = ["/obj/item/reagent_containers/food/snacks/grown/tobacco", "/obj/item/reagent_containers/food/snacks/grown/tea", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus", "/obj/item/reagent_containers/food/snacks/grown/wheat"];
+  /** CheckAccepted(): what can be wrapped around it */
+  protected checkAccepted(I: Item): boolean {
+    return GrownLog.WRAPS.some((t) => I.isType(t));
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (W.sharpness) {
+      user.toChat(`<span class='notice'>You make ${this.plankName} out of ${e(this.name)}!</span>`);
+      pileUp(pathOf(this.plankType) ?? "/obj/item/stack/sheet/mineral/wood", this.seed ? Math.floor(this.seed.potency / 25) : 0, this.plankName, user);
+      this.qdel();
+      return true;
+    }
+    if (!this.checkAccepted(W)) return super.attackBy(W, user, params);
+    if (!(W as Grown).dry) return user.toChat("<span class='warning'>You must dry this first!</span>"), true;
+    user.toChat(`<span class='notice'>You wrap ${e(W.name)} around the log, turning it into a torch!</span>`);
+    const T = world.spawn<Item>("/obj/item/flashlight/flare/torch", user.loc);
+    user.dropItemToGround(W);
+    user.putInActiveHand(T);
+    W.qdel();
+    this.qdel();
+    return true;
+  }
+}
+/** Bamboo and steel logs make no torches */
+export class BambooLog extends GrownLog {
+  override type = "/obj/item/grown/log/bamboo";
+  protected override checkAccepted() {
+    return false;
+  }
+}
+export class SteelLog extends GrownLog {
+  override type = "/obj/item/grown/log/steel";
+  protected override checkAccepted() {
+    return false;
+  }
+}
+
+/** Drops a fresh stack at someone's feet, topped up from the unfinished ones already there */
+function pileUp(type: string, seedModifier: number, name: string, user: Mob): void {
+  type Pile = Item & { amount: number; maxAmount: number };
+  const pile = world.spawn<Pile>(type, user.loc, { amount: 1 + seedModifier });
+  const old = pile.amount;
+  for (const ST of [...(user.loc?.contents ?? [])]) {
+    if (ST !== pile && ST.isType(type) && (ST as Pile).amount < (ST as Pile).maxAmount) (ST as Pile).attackBy(pile, user);
+  }
+  if (pile.amount > old) user.toChat(`<span class='notice'>You add the newly-formed ${name} to the stack. It now contains ${pile.amount} ${name}.</span>`);
 }
 
 /** citrus.dm combustible lemon: primed, it goes off like an IED a few seconds later */
@@ -584,7 +628,7 @@ export class Holymelon extends Grown {
   antiMagicUses = 1;
   override initialize() {
     super.initialize();
-    this.antiMagicUses = this.seed ? Math.round(this.seed.potency / 20) : 1;
+    this.antiMagicUses = this.seed ? Math.floor(this.seed.potency / 20) : 1;
   }
   /** anti_magic component callbacks */
   blockMagic(user: Mob, major: boolean) {
@@ -798,6 +842,9 @@ registerType("/obj/item/grown", GrownItem);
 registerType("/obj/item/reagent_containers/food/snacks/grown/meatwheat", Meatwheat);
 registerType("/obj/item/reagent_containers/food/snacks/grown/ghost_chili", GhostChili);
 registerType("/obj/item/grown/cotton", Cotton);
+registerType("/obj/item/grown/log", GrownLog);
+registerType("/obj/item/grown/log/bamboo", BambooLog);
+registerType("/obj/item/grown/log/steel", SteelLog);
 registerType("/obj/item/reagent_containers/food/snacks/grown/firelemon", FireLemon);
 registerType("/obj/item/reagent_containers/food/snacks/grown/citrus/orange_3d", Orange3D);
 registerType("/obj/item/reagent_containers/food/snacks/grown/onion", Onion);

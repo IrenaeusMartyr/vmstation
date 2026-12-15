@@ -7,7 +7,6 @@ import type { Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Movable, MovementType } from "../engine/movable";
 import { Item } from "../engine/item";
-import { resolvedVars } from "../engine/typetree";
 import { Trait } from "../engine/traits";
 import { Carbon, Human } from "./mobs/human";
 import { hasGravity } from "./power/gravity";
@@ -55,7 +54,7 @@ export function slip(m: Mob, knockdown: number, source: Atom | null, lube = 0, p
     m.stopPulling();
   } else m.knockdown(20);
   if (buckled) {
-    (buckled as Atom & { userUnbuckle?(m: Mob, u: Mob): void }).userUnbuckle?.(m, m);
+    buckled.unbuckleMob(m);
     lube |= SLIDE_ICE;
   }
   // SLIDE: off you go, four tiles the way you were facing; ice only takes you one

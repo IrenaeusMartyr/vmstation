@@ -25,11 +25,7 @@ import { pick, prob } from "../../util";
 /** C.handcuffed = new /obj/item/restraints/handcuffs/cable/zipties/used(C), then update_handcuffed() */
 export function applyZipties(C: Carbon) {
   const ties = world.spawn<Item>("/obj/item/restraints/handcuffs/cable/zipties/used", C);
-  if (C instanceof Human) C.equipToSlot(ties, "handcuffed", true);
-  else C.handcuffed = ties;
-  C.dropAllHeld();
-  C.stopPulling();
-  C.updateHud();
+  C.cuffHands(ties);
 }
 
 /** canBeHandcuffed(): two arms to cuff */

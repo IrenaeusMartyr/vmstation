@@ -7,7 +7,6 @@ import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
-import { Obj } from "../../engine/obj";
 import { escapeHtml as e } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
@@ -22,7 +21,6 @@ import { Stat } from "../../engine/mob";
 import { isServant, clockState, ratvarAct } from "../antag/clockcult";
 import { transferFingerprints } from "../forensics";
 import { flashColor, pick, prob, rand } from "../util";
-import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 
 /** /obj/effect/clockwork/overlay: what clockwork walls and floors look like to mesons */
 export class ClockworkOverlay extends Effect {
@@ -46,18 +44,15 @@ export class ClockworkOverlay extends Effect {
 }
 
 /** /obj/effect/clockwork/overlay/wall: smooths with its kind and brass false walls */
-export class ClockworkWallOverlay extends ClockworkOverlay implements Smoothable {
+export class ClockworkWallOverlay extends ClockworkOverlay {
   override type = "/obj/effect/clockwork/overlay/wall";
-  smooth = 1;
-  canSmoothWith = ["/obj/effect/clockwork/overlay/wall", "/obj/structure/falsewall/brass"];
-  smoothCorners?: import("@vmstation/shared").Overlay[];
   override initialize() {
     super.initialize();
-    smoothNeighbors(this);
-    this.addTimer(() => smoothIcon(this), 1);
+    world.queueSmoothNeighbors(this);
+    world.queueSmooth(this);
   }
   override destroy() {
-    smoothNeighbors(this);
+    world.queueSmoothNeighbors(this);
     super.destroy();
   }
 }

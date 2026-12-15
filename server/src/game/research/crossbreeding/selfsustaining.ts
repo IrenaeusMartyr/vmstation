@@ -39,7 +39,7 @@ class Autoslime extends Item {
 
   override async attackSelf(user: Mob) {
     const extract = this.extract!;
-    let reagentselect = await prompts.choose(user, "Choose the reagent the extract will produce.", extract.activateReagents);
+    let reagentselect = await prompts.choose(user, "Self-sustaining Reaction: Choose the reagent the extract will produce.", extract.activateReagents);
     let amount = 5;
     let secondary: string | null = null;
     if (user.getActiveHeld() !== this || user.stat || user.restrained()) return;

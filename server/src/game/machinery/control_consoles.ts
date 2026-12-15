@@ -3,7 +3,7 @@
 // bank machine).
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { escapeHtml } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -13,7 +13,7 @@ import { NOPOWER, BROKEN } from "./machinery";
 import { openUI, updateUIs } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer, ghostOf, isAdminGhost } from "../mobs/observer";
+import { ghostOf, isAdminGhost } from "../mobs/observer";
 import { AI, Cyborg, Silicon } from "../mobs/silicon";
 import { Apc } from "../power/apc";
 import type { Intellicard } from "../silicon/aicore";

@@ -68,7 +68,7 @@ export class LightConstruct extends Structure {
     super.destroy();
   }
 
-  getCell() {
+  override getCell() {
     return this.cell;
   }
 
@@ -91,6 +91,15 @@ export class LightConstruct extends Structure {
     user.putInHands(C);
     C.updateIcon();
     return true;
+  }
+
+  override attackTk(user: Mob) {
+    const C = this.cell;
+    if (!C) return;
+    user.toChat(`<span class='notice'>You telekinetically remove ${e(C.name)}.</span>`);
+    this.cell = null;
+    C.forceMove(this.getTurf());
+    C.attackTk(user);
   }
 
   override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
@@ -383,7 +392,7 @@ export class Light extends Machinery {
     this.update();
   }
 
-  getCell() {
+  override getCell() {
     return this.cell;
   }
 
@@ -596,6 +605,12 @@ export class Light extends Machinery {
     // Create a tube or bulb and put it in the user's hand
     this.dropLightTube(user);
     return true;
+  }
+
+  override attackTk(user: Mob) {
+    if (this.status === LIGHT_EMPTY) return user.toChat(`There is no ${this.fitting} in this light.`);
+    user.toChat(`<span class='notice'>You telekinetically remove the light ${this.fitting}.</span>`);
+    this.dropLightTube().attackTk(user);
   }
 
   /** drop_light_tube(): the item comes out with the fixture's state */

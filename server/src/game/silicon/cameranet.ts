@@ -39,7 +39,6 @@ function dist(a: { x: number; y: number }, b: { x: number; y: number }) {
 }
 
 /** /datum/camerachunk */
-/** /datum/camerachunk */
 export class CameraChunk extends Datum {
   obscuredTurfs = new Set<Turf>();
   visibleTurfs = new Set<Turf>();

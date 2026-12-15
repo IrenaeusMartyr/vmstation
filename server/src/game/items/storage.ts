@@ -1,13 +1,13 @@
 // Backpacks, boxes, belts, satchels... anything you can put stuff in.
 // The original used a storage component with a hud strip. We use a little in-game window instead
 import { populate } from "../objects/populate";
-import { Item, ABSTRACT, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_SMALL } from "../../engine/item";
+import { Item, ABSTRACT, WEIGHT_CLASS_SMALL } from "../../engine/item";
 import { NODROP, Stat, inRange, type Mob } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import type { Human, SlotName } from "../mobs/human";
 import { distance, type Movable } from "../../engine/movable";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, pictureOf } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { updateUIs, type UIHost } from "../ui";
@@ -18,7 +18,7 @@ import { newlistContents, resolvedVars } from "../../engine/typetree";
 import { ItemAction } from "../action";
 import { beam } from "../effects/beam";
 import type { Janicart } from "../objects/janitorial";
-import { rand, pThem } from "../util";
+import { pick, rand } from "../util";
 
 /** collection_mode: what a gathering bag picks up from a tile in one click */
 export enum CollectMode {
@@ -472,7 +472,7 @@ export class Storage extends Item implements UIHost {
   }
 
   /** mousedrop_receive(): the held item dragged onto it goes in */
-  mouseDrop(from: Atom, user: Mob): boolean {
+  override mouseDrop(from: Atom, user: Mob): boolean {
     if (!(from instanceof Item) || !(user.isType("/mob/living/carbon") || user.isType("/mob/living/simple_animal/drone"))) return false;
     if (user.incapacitated() || from !== user.getActiveHeld()) return false;
     if (from instanceof Storage || !this.canInsert(from, null)) return false;
@@ -681,7 +681,7 @@ export class Storage extends Item implements UIHost {
 
   /** emp_act(): passed on to everything inside, unless shielded */
   override empAct(severity: number) {
-    world.events.emit("empAct", this, severity);
+    super.empAct(severity);
     if (this.empShielded) return;
     for (const A of [...this.realLocation().contents]) A.empAct(severity);
   }
@@ -812,7 +812,7 @@ export class Tray extends Storage {
 
   override buildOverlays(): Overlay[] {
     const o = super.buildOverlays();
-    for (const I of this.contents) if (I instanceof Item) o.push({ icon: I.icon, state: I.iconState, ...(I.color ? { color: I.color } : {}) });
+    for (const I of this.contents) o.push(...pictureOf(I));
     return o;
   }
 
@@ -828,7 +828,18 @@ export class Tray extends Storage {
 }
 
 registerType("/obj/item/storage", Storage);
+/** /obj/item/storage/belt/military/snack: whoever sponsored the team */
+class SnackRig extends Belt {
+  override type = "/obj/item/storage/belt/military/snack";
+  override initialize() {
+    super.initialize();
+    const sponsor = pick(["DonkCo", "Waffle Co.", "Roffle Co.", "Gorlax Marauders", "Tiger Cooperative"]);
+    this.desc = `A set of snack-tical webbing worn by athletes of the ${sponsor} VR sports division.`;
+  }
+}
+
 registerType("/obj/item/storage/belt", Belt);
+registerType("/obj/item/storage/belt/military/snack", SnackRig);
 registerType("/obj/item/storage/bag/trash", TrashBag);
 registerType("/obj/item/storage/bag/tray", Tray);
 

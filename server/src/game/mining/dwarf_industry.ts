@@ -16,7 +16,7 @@ import { Machinery } from "../machinery/machinery";
 import { Clothing, Stack, addStackRecipes } from "../items/items";
 import { TwoHanded } from "../items/gear";
 import { Shield } from "../combat/shields";
-import { BallisticGun, AmmoBox, AmmoCasing, Projectile } from "../combat/weapons";
+import { BallisticGun, AmmoCasing, Projectile } from "../combat/weapons";
 import { GlassContainer, Drink } from "../reagents/containers";
 import { Reagents, REAGENTS } from "../reagents/holder";
 import { ReagentMethod, Reagent, createReagent, registerReagent, type ReagentMob } from "../reagents/reagent";

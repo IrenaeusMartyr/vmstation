@@ -41,7 +41,7 @@ const ADMIN_VERBS_HIDEABLE: ReadonlySet<string> = new Set([
   "cmd_admin_gib_self", "drop_bomb", "drop_dynex_bomb", "get_dynex_range", "get_dynex_power", "set_dynex_scale", "cinematic", "cmd_admin_add_freeform_ai_law",
   "cmd_admin_create_centcom_report", "cmd_change_command_name", "object_say", "toggle_random_events", "startnow", "restart", "delay", "toggleaban",
   "everyone_random", "toggleAI", "restart_controller", "cmd_admin_list_open_jobs", "callproc", "callproc_datum", "Debug2", "reload_admins",
-  "cmd_debug_make_powernets", "startSinglo", "cmd_debug_mob_lists", "cmd_debug_del_all", "enable_debug_verbs", "possess", "release", "panicbunker",
+  "cmd_debug_make_powernets", "startSinglo", "cmd_debug_mob_lists", "cmd_debug_del_all", "enable_debug_verbs", "possess_obj", "release_obj", "panicbunker",
   "admin_change_sec_level", "toggle_nuke", "cmd_display_del_log", "toggle_combo_hud", "debug_huds",
 ]);
 

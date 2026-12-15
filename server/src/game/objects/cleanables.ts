@@ -143,6 +143,15 @@ export class OldBlood extends Blood {
   }
 }
 
+/** /obj/effect/decal/cleanable/blood/xtracks: something with acid for blood was here */
+export class XenoTracks extends Blood {
+  override type = "/obj/effect/decal/cleanable/blood/xtracks";
+  override initialize() {
+    super.initialize();
+    if (!this.destroyed) addBloodDNA(this, new Map([["Unknown DNA", "X*"]]));
+  }
+}
+
 /** /obj/effect/decal/cleanable/blood/drip: up to five drips on a tile, each an overlay of its own */
 export class BloodDrip extends Blood {
   override type = "/obj/effect/decal/cleanable/blood/drip";
@@ -235,8 +244,40 @@ export class TrailHolder extends Cleanable {
     return [...super.buildOverlays(), ...this.trails];
   }
 }
+/** /obj/effect/decal/cleanable/vomit: a flyperson drinks it up */
+class Vomit extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/vomit";
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    if (!(user instanceof Human) || user.species.id !== "fly") return false;
+    this.playSound("sound/items/drink.ogg", 50, true); // slurp
+    user.visibleMessage(`<span class='alert'>${escapeHtml(user.name)} extends a small proboscis into the vomit pool, sucking it with a slurping sound.</span>`);
+    for (const R of [...this.reagents.list]) {
+      if (!(R instanceof ConsumableReagent) || R.nutrimentFactor <= 0) continue;
+      user.adjustNutrition(R.nutrimentFactor * R.volume);
+      this.reagents.remove(R.type, R.volume);
+    }
+    if (user.reagents) this.reagents.transferTo(user.reagents, this.reagents.total);
+    this.qdel();
+    return true;
+  }
+}
+
+/** /obj/effect/decal/cleanable/food/salt: no snailperson crosses it */
+class SaltPile extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/food/salt";
+  override canPass(AM: Movable): boolean {
+    if (!(AM instanceof Human) || AM.species.id !== "snail") return true;
+    AM.toChat("<span class='danger'>Your path is obstructed by <span class='phobia'>salt</span>.</span>");
+    return false;
+  }
+}
+
+registerType("/obj/effect/decal/cleanable/vomit", Vomit);
+registerType("/obj/effect/decal/cleanable/food/salt", SaltPile);
 registerType("/obj/effect/decal/cleanable/trail_holder", TrailHolder);
 registerType("/obj/effect/decal/cleanable/blood", Blood);
+registerType("/obj/effect/decal/cleanable/blood/xtracks", XenoTracks);
 registerType("/obj/effect/decal/cleanable/blood/old", OldBlood);
 registerType("/obj/effect/decal/cleanable/blood/drip", BloodDrip);
 registerType("/obj/effect/decal/cleanable/blood/footprints", Footprints);

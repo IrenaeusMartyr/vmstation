@@ -7,7 +7,7 @@ import { TurfWet } from "../turfs/wet_floor";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, EmpProtect } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { Stat, NOBLUDGEON } from "../../engine/mob";
@@ -450,12 +450,14 @@ export class C4 extends Grenade {
   fullDamageOnMobs = false;
   wires: C4Wires | null = null;
 
+  override get empProtection() {
+    return EmpProtect.Wires;
+  }
   override initialize() {
     super.initialize();
     this.itemFlags |= NOBLUDGEON;
     this.plasticOverlay = { icon: this.icon, state: `${String(resolvedVars(this.type).itemState ?? "plastic-explosive")}2`, layer: 5 };
     this.wires = new C4Wires(this);
-    // EMP_PROTECT_WIRES: an EMP doesn't pulse the wires
   }
   override destroy() {
     this.wires?.destroy();

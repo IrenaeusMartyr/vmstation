@@ -16,14 +16,10 @@ import { registerType } from "../../engine/registry";
 import { typeExists, initial } from "../../engine/typetree";
 import { Storage } from "../items/storage";
 import { Structure } from "../objects/structures";
-import { Mirror } from "../objects/furniture";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { allSpecies } from "../mobs/species";
-import { SKIN_TONES, accessories } from "../mobs/appearance_data";
 import { notifyGhosts } from "../mobs/observer";
 import { Chasm, Lava } from "../turfs/turfs";
-import { registerUI } from "../ui";
 import { explosion } from "../explosion";
 import { forceContractDisease, makeDisease } from "../disease/disease";
 import { markHellbound } from "../antag/devil";
@@ -35,15 +31,15 @@ import { ALL_DIRS, CARDINALS, dirOffset, dirTo } from "@vmstation/shared";
 import { monkeyize } from "../genetics/mutations";
 import { messageAdmins } from "../announce";
 import { pollGhosts } from "../ghost_poll";
-import { equipOutfit, landmarks } from "../jobs";
+import { equipOutfit } from "../jobs";
 import { flashColor, getEdgeTargetTurf, pick, prob, rand, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
 import { Mind, minds } from "../mind";
 import { isWizard } from "../antag/wizard";
+import { MagicMirror } from "../objects/mirrors";
+import { prompts } from "../input";
 
 const e = escapeHtml;
-const ALERT = (p: Mob, id: string, message: string, buttons: string[], ui: string, action: string, extra: Record<string, unknown>) =>
-  p.client?.openWindow({ id: `alert:${id}`, kind: "alert", title: "", width: 380, height: 160, data: { message, buttons, ui, action, arg: "answer", extra } });
 
 // ================= the necropolis gate =================
 /** The gate's sight blocker: it blocks sight a tile or two north of the gate */
@@ -149,13 +145,15 @@ export class LegionGate extends NecropolisGate {
   override type = "/obj/structure/necropolis_gate/legion_gate";
   override attackHand(user: Mob) {
     if (!this.open && !this.changingOpenness) {
-      ALERT(user, `legiongate${this.id}`, "You think this might be a bad idea...", ["Proceed", "Abort"], "legiongate", "knock", { gate: this.id });
+      void prompts.alert(user, "You think this might be a bad idea...", "Knock on the door?", ["Proceed", "Abort"]).then((answer) => {
+        if (answer === "Proceed") void this.knock(user);
+      });
       return true;
     }
     return super.attackHand(user);
   }
   async knock(user: Mob) {
-    if (this.open || this.changingOpenness || !user.adjacent(this) || user.incapacitated()) return;
+    if (this.destroyed || this.open || this.changingOpenness || !user.adjacent(this) || user.incapacitated()) return;
     user.visibleMessage(`<span class='warning'>${e(user.name)} knocks on ${e(this.name)}...</span>`, `<span class='boldannounce'>You tentatively knock on ${e(this.name)}...</span>`);
     user.playSound("sound/effects/shieldbash.ogg", 100, true);
     await new Promise((r) => setTimeout(r, 5000));
@@ -186,10 +184,6 @@ export class LegionGate extends NecropolisGate {
     return true;
   }
 }
-registerUI("legiongate", (p, action, params) => {
-  const g = world.get(Number(params.gate));
-  if (action === "knock" && params.answer === "Proceed" && g instanceof LegionGate && p.mob) void g.knock(p.mob);
-});
 // Legion hurt while the gate's still shut lets itself out
 world.events.on("legionDamaged", () => {
   for (const g of world.instancesOf(LegionGate)) if (!g.open) void g.toggleTheGate(null, true);
@@ -329,26 +323,7 @@ export class EnvyKnife extends KitchenKnife {
   }
 }
 
-// ---- the magic mirror (and pride's) ----
-const MIRROR_BADMIN = 1, MIRROR_MAGIC = 2, MIRROR_PRIDE = 4;
-export class MagicMirror extends Mirror {
-  override type = "/obj/structure/mirror/magic";
-  choosableRaces: string[] = [];
-  override initialize() {
-    super.initialize();
-    const flag = this.isType("/obj/structure/mirror/magic/pride") ? MIRROR_PRIDE : this.isType("/obj/structure/mirror/magic/badmin") ? MIRROR_BADMIN : MIRROR_MAGIC;
-    if (this.isType("/obj/structure/mirror/magic/lesser")) this.choosableRaces = allSpecies().filter((s) => s.id !== "dwarf").map((s) => s.id);
-    else for (const s of allSpecies()) {
-      if (s.changesourceFlags & flag) this.choosableRaces.push(s.id);
-    }
-  }
-  override attackHand(user: Mob) {
-    if (!(user instanceof Human)) return false;
-    user.client?.openWindow({ id: `picker:magicmirror${this.id}`, kind: "picker", title: "Magical Grooming", width: 260, height: 220, data: { ui: "magicmirror", action: "choice", arg: "choice", extra: { m: this.id }, options: ["name", "race", "gender", "hair", "eyes"].map((x) => ({ id: x, name: x })) } });
-    return true;
-  }
-  curse(_user: Mob) {}
-}
+// ---- pride.dm: pride's mirror ----
 export class PrideMirror extends MagicMirror {
   override type = "/obj/structure/mirror/magic/pride";
   /** The ground splits under you and drops you onto the space ruins level */
@@ -362,72 +337,6 @@ export class PrideMirror extends MagicMirror {
     if (dest) user.forceMove(dest);
   }
 }
-registerUI("magicmirror", (p, action, params) => {
-  const m = world.get(Number(params.m));
-  const u = p.mob;
-  if (!(m instanceof MagicMirror) || !(u instanceof Human) || !u.adjacent(m)) return;
-  const pickWin = (title: string, options: { id: string; name: string }[], act: string) => p.openWindow({ id: `picker:magicmirror2${m.id}`, kind: "picker", title, width: 300, height: 400, data: { ui: "magicmirror", action: act, arg: "value", extra: { m: m.id }, options } });
-  const ask = (prompt: string, act: string) => p.openWindow({ id: `textinput:magicmirror${m.id}`, kind: "textinput", title: prompt, width: 300, height: 170, data: { ui: "magicmirror", action: act, arg: "value", extra: { m: m.id }, prompt, maxLength: 42 } });
-  const done = () => {
-    u.updateName();
-    u.updateIcon();
-    m.curse(u);
-  };
-  const hex = (v: unknown) => (/^#?[0-9a-f]{6}$/i.test(String(v)) ? `#${String(v).replace("#", "")}` : null);
-  const value = String(params.value ?? "");
-  switch (action) {
-    case "choice":
-      if (params.choice === "name") ask("Who are we again?", "name");
-      else if (params.choice === "race") pickWin("What are we again?", m.choosableRaces.map((r) => ({ id: r, name: r })), "race");
-      else if (params.choice === "gender") {
-        if (u.gender !== "male" && u.gender !== "female") return;
-        ALERT(u, `mirrorgender${m.id}`, u.gender === "male" ? "Become a Witch?" : "Become a Warlock?", ["Yes", "No"], "magicmirror", "gender", { m: m.id });
-      } else if (params.choice === "hair") ALERT(u, `mirrorhair${m.id}`, "Hair style or hair color?", ["Style", "Color"], "magicmirror", "hair", { m: m.id });
-      else if (params.choice === "eyes") ask("Choose your eye color (#rrggbb)", "eyes");
-      return;
-    case "name": {
-      const n = value.replace(/[<>]/g, "").trim().slice(0, 42);
-      if (!n) return;
-      u.realName = u.name = n;
-      return done();
-    }
-    case "race":
-      if (!m.choosableRaces.includes(value)) return;
-      u.setSpecies(value);
-      if (u.species.useSkintones) pickWin("Choose your skin tone:", Object.keys(SKIN_TONES).map((s) => ({ id: s, name: s })), "skintone");
-      return done();
-    case "skintone":
-      if (SKIN_TONES[value]) u.skinTone = value;
-      return u.updateIcon();
-    case "gender":
-      if (params.answer !== "Yes") return;
-      u.gender = u.gender === "male" ? "female" : "male";
-      u.toChat(u.gender === "female" ? "<span class='notice'>Man, you feel like a woman!</span>" : "<span class='notice'>Whoa man, you feel like a man!</span>");
-      return done();
-    case "hair":
-      if (params.answer === "Style") {
-        // "So you just want to use a mirror then?"
-        Mirror.prototype.attackHand.call(m, u);
-        m.curse(u);
-        return;
-      }
-      return ask("Choose your hair color (#rrggbb)", "haircolor");
-    case "haircolor": {
-      const c = hex(value);
-      if (!c) return;
-      u.hairColor = c;
-      if (u.gender === "male") u.facialHairColor = c;
-      return done();
-    }
-    case "eyes": {
-      const c = hex(value);
-      if (!c) return;
-      u.eyeColor = c;
-      return done();
-    }
-  }
-});
-
 // ================= dice =================
 /** rigged: how loaded the die is */
 export enum DiceRig {
@@ -598,7 +507,7 @@ export class DieOfFate extends Dice {
       case 6:
         // Cut speed
         say(`${e(user.name)} starts moving slower!`);
-        user.movespeedModifiers.set("die_of_fate", 1);
+        user.addMovespeedModifier("die_of_fate", 1);
         break;
       case 7: {
         // Throw
@@ -632,7 +541,7 @@ export class DieOfFate extends Dice {
       case 12:
         // Healing
         say(`${e(user.name)} looks very healthy!`);
-        user.revive(true);
+        user.revive(true, true);
         break;
       case 13:
         // Mad dosh
@@ -1042,7 +951,6 @@ registerType("/obj/structure/cursed_slot_machine", CursedSlotMachine);
 registerType("/obj/structure/cursed_money", CursedMoney);
 registerType("/obj/effect/gluttony", GluttonyWall);
 registerType("/obj/item/kitchen/knife/envy", EnvyKnife);
-registerType("/obj/structure/mirror/magic", MagicMirror);
 registerType("/obj/structure/mirror/magic/pride", PrideMirror);
 registerType("/obj/item/dice", Dice);
 registerType("/obj/item/storage/pill_bottle/dice", DiceBag);

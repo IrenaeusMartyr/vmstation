@@ -1,7 +1,6 @@
 // shuttles. Ported from modules/shuttle. a shuttle is a bunch of turfs in an /area/shuttle that
 // gets picked up and put down somewhere else, rotated to match the dock. Emergency shuttle, arrivals,
 // cargo, all the same machinery underneath
-import { smoothArea } from "../smoothing";
 import fs from "node:fs";
 import path from "node:path";
 import { NORTH, SOUTH, EAST, WEST, turnDir, type Overlay } from "@vmstation/shared";
@@ -10,9 +9,9 @@ import { escapeHtml, NOJAUNT_1, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { MOVE_FORCE_EXTREMELY_STRONG, type Movable } from "../../engine/movable";
-import { registerType, create } from "../../engine/registry";
-import { world } from "../../engine/world";
-import { typeExists, resolvedVars } from "../../engine/typetree";
+import { registerType } from "../../engine/registry";
+import { world, type MapJson } from "../../engine/world";
+import { typeExists } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { info, warn, log, LogCategory } from "../../log";
 import { Space } from "../turfs/turfs";
@@ -24,7 +23,7 @@ import { readJson } from "../../util/json";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { isStationLevel } from "../levels";
 import { security, SEC_LEVELS } from "../announce";
-import type { Mob } from "../../engine/mob";
+import { Mob } from "../../engine/mob";
 import { edgeTarget } from "../effects/edge";
 import { pick, rand } from "../util";
 import { crosslinkedLevels, TRANSITIONEDGE } from "../space_transition";
@@ -309,6 +308,8 @@ export interface TemplateSpot {
   z: number;
   dir?: number;
   mapId: string | null;
+  /** The spot is where the template's bottom left corner goes, rather than its port */
+  corner?: boolean;
 }
 
 /** What the shuttles ask of SSshuttle, which imports this module */
@@ -335,6 +336,10 @@ export function isInShuttleBounds(A: Atom): boolean {
 /** /obj/docking_port/stationary: a spot shuttles dock at, which stays put while they come and go */
 function isStationaryPort(a: import("../../engine/atom").Atom) {
   return a instanceof DockingPort && a.isType("/obj/docking_port/stationary");
+}
+/** Doesn't leave with the shuttle: the spot's docking ports, and camera mobs (move_on_shuttle) */
+function staysBehind(a: import("../../engine/atom").Atom) {
+  return isStationaryPort(a) || (a instanceof Mob && !a.moveOnShuttle);
 }
 
 interface Tile {
@@ -727,8 +732,7 @@ export class Shuttle {
       const [ox, oy] = this.worldPos(tile);
       const t = world.turfAt(ox, oy, this.z);
       if (!t) continue;
-      // Stationary docking ports belong to the spot, not the shuttle
-      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: t.contents.filter((c) => !isStationaryPort(c)) as Movable[], air: airOf(t)?.copy() ?? null });
+      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: t.contents.filter((c) => !staysBehind(c)) as Movable[], air: airOf(t)?.copy() ?? null });
     }
     // 2. Put the old spot back the way it was
     for (const c of cargo) {
@@ -736,7 +740,7 @@ export class Shuttle {
       const t = world.turfAt(ox, oy, this.z);
       if (!t) continue;
       const under = this.underlying.get(`${ox},${oy}`);
-      const ports = t.contents.filter(isStationaryPort);
+      const ports = t.contents.filter(staysBehind);
       for (const m of c.things) m.loc = null;
       t.contents = [];
       const fresh = t.changeTurf(under?.type ?? "/turf/open/space");
@@ -760,7 +764,7 @@ export class Shuttle {
       for (const thing of [...t.contents] as Movable[]) {
         if (isStationaryPort(thing)) continue;
         if (thing instanceof Living) {
-          (thing.buckledTo as (Movable & { unbuckle?(m: Living): void }) | null)?.unbuckle?.(thing);
+          thing.buckledTo?.unbuckleMob(thing, true);
           thing.pulledBy?.stopPulling();
           thing.stopPulling();
           thing.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} slams into ${escapeHtml(thing.name)}!</span>`);
@@ -801,9 +805,11 @@ export class Shuttle {
     this.angle = angle;
     this.currentDock = dockId;
     for (const t of this.turfs()) airUpdateTurf(t, true);
-    // queue_smooth() for everything aboard and around it, once all of it has landed: the turfs changed one at a time and
-    // smoothed against neighbours that hadn't arrived yet (a shuttle window joined only to the one placed before it)
-    smoothArea(this.turfs());
+    // shuttleRotate(): everything aboard smooths again where it landed, and so does what it landed beside
+    for (const t of this.turfs()) {
+      world.queueSmooth(t);
+      world.queueSmoothNeighbors(t);
+    }
     if (newHiddenTurfs) {
       updateHiddenDockingPorts(this.hiddenTurfs, null);
       this.hiddenTurfs = newHiddenTurfs.map(turfKey);
@@ -966,13 +972,16 @@ export class Shuttle {
   }
 
   /** First time placement from a template json; with no dir, the template's own way round */
-  static fromTemplate(id: string, file: string, dock: TemplateSpot): Shuttle | null {
+  static fromTemplate(id: string, file: string | MapJson, dock: TemplateSpot): Shuttle | null {
+    if (typeof file !== "string") return Shuttle.fromMap(id, file, dock);
     const full = path.join(DATA, "maps", "shuttles", file.endsWith(".json") ? file : `${file}.json`);
     if (!fs.existsSync(full)) {
       warn(`shuttle template ${file} is missing`);
       return null;
     }
-    const map = readJson(full) as { size: [number, number, number]; keys: Record<string, { type: string; vars?: Record<string, unknown> }[]>; levels: string[][] };
+    return Shuttle.fromMap(id, readJson(full) as MapJson, dock);
+  }
+  private static fromMap(id: string, map: MapJson, dock: TemplateSpot): Shuttle {
     const [w, h] = map.size;
     const rows = map.levels[0];
     // find the mobile port. Its position is our pivot
@@ -1025,8 +1034,8 @@ export class Shuttle {
     }
     sh.templateDir = pdir;
     sh.angle = dock.dir === undefined ? 0 : (ANGLE[dock.dir] ?? 0) - (ANGLE[pdir] ?? 0);
-    sh.x = dock.x;
-    sh.y = dock.y;
+    sh.x = dock.corner ? dock.x + px - 1 : dock.x;
+    sh.y = dock.corner ? dock.y + py - 1 : dock.y;
     sh.z = dock.z;
     sh.currentDock = dock.mapId === null ? null : String(dock.mapId);
     world.loading = true;
@@ -1043,7 +1052,7 @@ export class Shuttle {
         const t = world.turfAt(x, y, sh.z);
         if (!t) continue;
         sh.underlying.set(`${x},${y}`, { type: t.type, area: t.area });
-        for (const thing of [...t.contents]) if (!isStationaryPort(thing)) thing.qdel();
+        if (!dock.corner) for (const thing of [...t.contents]) if (!isStationaryPort(thing)) thing.qdel();
         let fresh = t;
         if (turfDef && !turfDef.type.startsWith("/turf/template_noop") && typeExists(turfDef.type)) {
           fresh = t.changeTurf(turfDef.type, { ...(turfDef.vars ?? {}), dir: rotateDir(Number(turfDef.vars?.dir ?? 2), sh.angle) });
@@ -1079,14 +1088,12 @@ export class Shuttle {
     const spawned = world.takeSpawnedDuringMapload();
     for (const a of [...pending, ...spawned]) if (!a.destroyed) (a as any).lateInitialize?.();
     sh.lateInitialize();
-    // smooth_zlevel()/queue_smooth(): the turfs changed and smoothed before the windows on them existed
-    smoothArea(sh.turfs());
     // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
     for (const t of sh.turfs()) {
       initTurfAir(t);
       airUpdateTurf(t, true);
     }
-    info(`loaded shuttle ${id} (${file}) at ${dock.mapId ?? `${dock.x},${dock.y},${dock.z}`}`);
+    info(`loaded shuttle ${id} (${map.name}) at ${dock.mapId ?? `${dock.x},${dock.y},${dock.z}`}`);
     return sh;
   }
 }
@@ -1167,7 +1174,7 @@ export function getTransitAngle(T: Turf): number {
 export class TransitTurf extends Space {
   override type = "/turf/open/space/transit";
   override flags1 = NOJAUNT_1;
-  explosionBlock = Infinity;
+  override explosionBlock = Infinity;
   override initialize() {
     super.initialize();
     this.updateTransitIcon();

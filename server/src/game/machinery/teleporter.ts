@@ -5,7 +5,6 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
@@ -403,7 +402,7 @@ export class TeleporterConsole extends Computer implements UIHost {
       for (const I of trackedImplants) {
         if (!I.impIn || !(I.loc instanceof Living) || !I.allowTeleport) continue;
         const M = I.loc;
-        if (M.stat === Stat.Dead && M.timeOfDeath + I.lifespanPostmortem < world.time) continue;
+        if (I.expired(M)) continue;
         if (this.isEligible(I)) L.set(avoidAssocDuplicateKeys(`${M.realName} (${M.getTurf()?.area?.name ?? ""})`, areaindex), I);
       }
       const desc = await prompts.choose(user, "Please select a location to lock in.", [...L.keys()]);

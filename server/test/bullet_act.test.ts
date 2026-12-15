@@ -52,14 +52,14 @@ test("bullet_act", async () => {
   // The paralysed are passed over (merely knocked down, they could still use their hands and are hit); the one aimed
   // at is hit even so
   first.paralyze(100);
-  first.lying = true;
+  first.lying = 90;
   const firstBefore = first.getBruteLoss();
   p = fireProjectile("/obj/item/projectile/bullet", at(0), behind, shooter);
   fly(p);
   assert.equal(first.getBruteLoss(), firstBefore, "passed over the fallen");
   assert.ok(behind.getBruteLoss() > 0, "and hit the one behind");
   behind.paralyze(100);
-  behind.lying = true;
+  behind.lying = 90;
   const behindBefore = behind.getBruteLoss();
   p = fireProjectile("/obj/item/projectile/bullet", at(0), behind, shooter);
   fly(p);

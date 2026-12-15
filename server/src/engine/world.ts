@@ -11,7 +11,7 @@ import type { Atom } from "./atom";
 import { ChangeTurfFlag, type Turf } from "./turf";
 import type { Area } from "./area";
 import type { Movable } from "./movable";
-import type { Mob } from "./mob";
+import { MessageType, type Mob } from "./mob";
 import type { Player } from "../net/player";
 import { typeExists, isSubtype, defineType } from "./typetree";
 import { ChatType } from "@vmstation/shared";
@@ -38,11 +38,11 @@ export interface LevelLinks {
   down?: number;
 }
 
-interface MapAtom {
+export interface MapAtom {
   type: string;
   vars?: Record<string, unknown>;
 }
-interface MapJson {
+export interface MapJson {
   name: string;
   size: [number, number, number];
   keys: Record<string, MapAtom[]>;
@@ -55,7 +55,7 @@ export interface SpeechSystem {
   deadchat(speaker: Mob, message: string): void;
 }
 export interface EmoteSystem {
-  run(mob: Mob, act: string, intentional: boolean): void;
+  run(mob: Mob, act: string, intentional: boolean, message?: string): void;
 }
 
 const EMPTY: ReadonlySet<never> = new Set();
@@ -93,6 +93,18 @@ class World {
     const spawned = this.spawnedDuringMapload;
     this.spawnedDuringMapload = [];
     return spawned;
+  }
+  /** queue_smooth(): atoms waiting for SSicon_smooth to smooth them */
+  readonly smoothQueue = new Set<Atom>();
+  queueSmooth(A: Atom) {
+    if (A.smooth) this.smoothQueue.add(A);
+  }
+  /** queue_smooth_neighbors(): everything smooth within a tile of it */
+  queueSmoothNeighbors(A: Atom) {
+    for (const T of this.turfsInRange(A, 1)) {
+      if (T !== A) this.queueSmooth(T);
+      for (const C of T.contents) if (C !== A) this.queueSmooth(C);
+    }
   }
   loading = false;
   /** set while atoms placed by a map load initialise (Initialize(mapload) in the original) */
@@ -267,9 +279,8 @@ class World {
 
   // ---- map loading ----
   /** Loads a converted map json as a new z-level (or levels, if the map has more than one) */
-  loadMap(file: string, trait: string, links: LevelLinks[] = []): Level[] {
-    const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
-    const map = readJson(full) as MapJson;
+  loadMap(file: string | MapJson, trait: string, links: LevelLinks[] = []): Level[] {
+    const map = typeof file === "string" ? this.readMap(file) : file;
     const [w, h] = map.size;
     const out: Level[] = [];
     const started = Date.now();
@@ -288,6 +299,11 @@ class World {
     this.finishLoading();
     info(`loaded map ${map.name} (${w}x${h}x${map.levels.length}, ${atoms} atoms) in ${Date.now() - started}ms`);
     return out;
+  }
+
+  /** A converted map's json, from data/maps unless it is a full path */
+  readMap(file: string): MapJson {
+    return readJson(path.isAbsolute(file) ? file : path.join(DATA, "maps", file)) as MapJson;
   }
 
   /** map types the converter never saw (the original only gave them procs, like /obj/item/defibrillator/loaded)
@@ -403,47 +419,59 @@ class World {
    * initialise. Returns how many levels the map has.
    */
   reloadRegion(file: string, z0: number, xLow: number, yLow: number, xHigh: number, yHigh: number): number {
-    const full = path.isAbsolute(file) ? file : path.join(DATA, "maps", file);
-    const map = readJson(full) as MapJson;
+    const map = this.readMap(file);
     this.loading = true;
     map.levels.forEach((rows, li) => {
-      const z = z0 + li;
-      if (!this.level(z)) return;
-      for (let r = 0; r < rows.length; r++) {
-        const y = rows.length - r;
-        if (y < yLow || y > yHigh) continue;
-        const keys = rows[r].split(" ");
-        for (let xi = 0; xi < keys.length; xi++) {
-          const x = xi + 1;
-          const cell = map.keys[keys[xi]];
-          let old = this.turfAt(x, y, z);
-          if (!cell || !old || x < xLow || x > xHigh) continue;
-          let turfDef: MapAtom | undefined;
-          let areaDef: MapAtom | undefined;
-          for (const a of cell) {
-            if (a.type.startsWith("/turf")) turfDef = a;
-            else if (a.type.startsWith("/area")) areaDef = a;
-          }
-          if (areaDef && !areaDef.type.startsWith("/area/template_noop")) {
-            const area = this.getArea(areaDef.type, areaDef.vars);
-            if (area !== old.area) {
-              const ai = old.area.turfs.indexOf(old);
-              if (ai >= 0) old.area.turfs.splice(ai, 1);
-              old.area = area;
-              area.turfs.push(old);
-            }
-          }
-          // ChangeTurf() to the same type does nothing
-          if (turfDef && !turfDef.type.startsWith("/turf/template_noop") && turfDef.type !== old.type) old = this.changeTurf(old, turfDef.type, turfDef.vars);
-          for (const a of cell) {
-            if (a.type.startsWith("/turf") || a.type.startsWith("/area") || !this.mapType(a.type)) continue;
-            this.spawn(a.type, old, a.vars);
-          }
-        }
-      }
+      if (this.level(z0 + li)) this.buildRows(map, rows, 1, 1, z0 + li, { xLow, yLow, xHigh, yHigh });
     });
     this.finishLoading();
     return map.levels.length;
+  }
+
+  /** map_template/load(): the map built over what is already there, its turfs on top of the old ones */
+  loadTemplate(map: MapJson, x0: number, y0: number, z: number) {
+    this.loading = true;
+    this.buildRows(map, map.levels[0], x0, y0, z, null, true);
+    this.finishLoading();
+  }
+
+  /** build_coordinate() over turfs that exist: each takes the map's area, turf and objects, and keeps what is on it */
+  private buildRows(map: MapJson, rows: string[], x0: number, y0: number, z: number, box: { xLow: number; yLow: number; xHigh: number; yHigh: number } | null, placeOnTop = false) {
+    for (let r = 0; r < rows.length; r++) {
+      const y = y0 + rows.length - 1 - r;
+      if (box && (y < box.yLow || y > box.yHigh)) continue;
+      const keys = rows[r].split(" ");
+      for (let xi = 0; xi < keys.length; xi++) {
+        const x = x0 + xi;
+        const cell = map.keys[keys[xi]];
+        let old = this.turfAt(x, y, z);
+        if (!cell || !old || (box && (x < box.xLow || x > box.xHigh))) continue;
+        let turfDef: MapAtom | undefined;
+        let areaDef: MapAtom | undefined;
+        for (const a of cell) {
+          if (a.type.startsWith("/turf")) turfDef = a;
+          else if (a.type.startsWith("/area")) areaDef = a;
+        }
+        if (areaDef && !areaDef.type.startsWith("/area/template_noop")) {
+          const area = this.getArea(areaDef.type, areaDef.vars);
+          if (area !== old.area) {
+            const ai = old.area.turfs.indexOf(old);
+            if (ai >= 0) old.area.turfs.splice(ai, 1);
+            old.area = area;
+            area.turfs.push(old);
+          }
+        }
+        if (turfDef && !turfDef.type.startsWith("/turf/template_noop")) {
+          if (placeOnTop) old = old.placeOnTop(null, turfDef.type, 0, turfDef.vars);
+          // ChangeTurf() to the same type does nothing
+          else if (turfDef.type !== old.type) old = this.changeTurf(old, turfDef.type, turfDef.vars);
+        }
+        for (const a of cell) {
+          if (a.type.startsWith("/turf") || a.type.startsWith("/area") || !this.mapType(a.type)) continue;
+          this.spawn(a.type, old, a.vars);
+        }
+      }
+    }
   }
 
   /** An empty space level with ruin templates stamped into it. ruins = [file, x, y] (bottom-left corner) */
@@ -630,7 +658,7 @@ class World {
   }
 
   /** Everyone in hearing range (walls don't block sound much in ss13) */
-  audibleMessage(source: Atom, msg: string, range = 7) {
+  audibleMessage(source: Atom, msg: string, range = 7, deafMsg?: string) {
     const c = source.getTurf();
     if (!c) return;
     // A ghost's audible emotes only reach those who can perceive ghosts
@@ -639,7 +667,7 @@ class World {
       if (!m.client) continue;
       if (ghostly && m !== source && source.invisibility > m.viewSeeInvisible()) continue;
       const t = m.getTurf();
-      if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.toChat(msg, ChatType.Emote);
+      if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.showMessage(msg, MessageType.Audible, deafMsg, MessageType.Visual, ChatType.Emote);
     }
   }
 

@@ -25,6 +25,7 @@ import { fullyReplaceCharacterName } from "../game/mobs/naming";
 import { adminTicketLog } from "./ahelp";
 import { R_ADMIN, R_DEBUG, R_FUN, R_SPAWN, R_VAREDIT, R_SERVER } from "./rights";
 import { BITFIELDS } from "./bitfields";
+import { dir2text } from "../game/util";
 
 /** VV_ classes */
 export const enum VV {
@@ -244,8 +245,6 @@ function vvGetHeader(D: object): string[] {
   return out;
 }
 
-const DIR_TEXT: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest", 16: "up", 32: "down" };
-const dir2text = (d: number) => DIR_TEXT[d] ?? "";
 
 // ---- debug_variables(): the page ----
 
@@ -500,7 +499,7 @@ export async function vvGetValue(p: Player, opts: { class?: string | null; defau
     case VV.Icon: {
       const v = await prompts.file(usr, out.class === VV.File ? "File" : "Icon", out.class === VV.File ? "Pick file:" : "Pick icon:");
       if (v === null) return fail();
-      out.value = v;
+      out.value = v.text;
       break;
     }
     case VV.MarkedDatum: {

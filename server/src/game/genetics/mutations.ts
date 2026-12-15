@@ -4,6 +4,7 @@
 // genetic breakdown from datums/dna.dm (something_horrible()), and _onclick/click.dm's LaserEyes().
 import { overlayLayer } from "../mobs/mob_layers";
 import { PASSTABLE } from "../../engine/movable";
+import { rangedTarget } from "../effects/edge";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Stat, Intent, type ClickParams, type Mob } from "../../engine/mob";
@@ -11,12 +12,12 @@ import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType, create } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
-import { CARDINALS, dirName, dirOffset, dirTo, turnAround } from "@vmstation/shared";
+import { CARDINALS, dirName, dirTo, turnAround } from "@vmstation/shared";
 import { Carbon, Human, randomName } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { ranZone, getBodypart } from "../mobs/bodyparts";
 import { RadioImplant } from "../items/implants";
-import { runEmote } from "../emotes";
+import { runEmote } from "../emote";
 import { addMoodEvent, clearMoodEvent } from "../mood";
 import { radiationPulse } from "../radiation";
 import { doTeleport, TELEPORT_CHANNEL_FREE } from "../effects/teleport";
@@ -75,9 +76,6 @@ function unregisterSpeech(owner: Mob, M: Mutation) {
 world.events.on("mobSay", (mob: Mob, args: SpeechArgs) => {
   for (const M of speechHandlers.get(mob) ?? []) M.handleSpeech(args);
 });
-
-/** replacetext() over the whole message, the way the speech mutations pad it with spaces first */
-const swap = (message: string, from: string, to: string) => message.split(from).join(to);
 
 // ======================================================================
 // body.dm
@@ -143,7 +141,7 @@ export class Cough extends Mutation {
       runEmote(owner, "cough", false);
       if (getMutationPower(this) > 1) {
         const coughRange = getMutationPower(this) * 4;
-        const target = getRangedTargetTurf(owner, turnAround(owner.dir), coughRange);
+        const target = rangedTarget(owner, turnAround(owner.dir), coughRange);
         if (target) owner.throwAt(target, coughRange, getMutationPower(this), owner);
       }
     }
@@ -1762,19 +1760,4 @@ function shareDNA(from: Carbon, to: Carbon) {
   d.holder = to;
   setDNA(to, d);
   for (const M of d.mutations) if (M.owner === (from as unknown as Human)) M.owner = to as unknown as Human;
-}
-
-/** get_ranged_target_turf() */
-function getRangedTargetTurf(A: Atom, direction: number, range: number) {
-  const T = A.getTurf();
-  if (!T) return null;
-  const [dx, dy] = dirOffset(direction);
-  let x = T.x + dx * range;
-  let y = T.y + dy * range;
-  const L = world.level(T.z);
-  if (L) {
-    x = Math.max(1, Math.min(x, L.width - 1));
-    y = Math.max(1, Math.min(y, L.height - 1));
-  }
-  return world.turfAt(x, y, T.z);
 }

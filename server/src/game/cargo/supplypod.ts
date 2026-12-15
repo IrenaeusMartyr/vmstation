@@ -13,7 +13,7 @@ import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { globalProc } from "../../engine/datum";
 import { registerType } from "../../engine/registry";
-import { Closet } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import { Effect, doSparks } from "../effects/effects";
 import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
@@ -91,8 +91,6 @@ function getPixelAngle(y: number, x: number): number {
 
 export class SupplyPod extends Closet {
   override type = "/obj/structure/closet/supplypod";
-  override anchored = true;
-  override canWeldShut = false;
   /** Named by an admin with the pod launcher: setStyle() leaves the name alone */
   adminNamed = false;
   /** Deletes itself (in a shower of sparks) after landing */
@@ -166,10 +164,11 @@ export class SupplyPod extends Closet {
     this.updateIcon();
   }
 
-  /** tool_interact(): nothing to do with a bluespace pod, which is about to delete itself anyway */
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (this.bluespace) return false;
-    return super.attackBy(item, user, params);
+  /** tool_interact(): nothing to do with a bluespace pod, which is about to delete itself anyway. It never says that a
+   * tool was used, so the blow lands as well */
+  protected override async toolInteract(W: Item, user: Mob): Promise<boolean> {
+    if (!this.bluespace) await super.toolInteract(W, user);
+    return false;
   }
 
   /** Explosions don't touch us, as pods make explosions when they land, and neither do they touch what's inside */
@@ -181,9 +180,6 @@ export class SupplyPod extends Closet {
   /** Supply pods can't be opened by hand */
   override toggle() {
     return false;
-  }
-  override attackHand() {
-    return true;
   }
   /** Struggling inside only calls open() without a holder, which does nothing */
   override relaymove() {}
@@ -210,7 +206,7 @@ export class SupplyPod extends Closet {
       this.open(holder, false, true);
       return;
     }
-    this.audibleMessage("<span class='notice'>The pod hisses, closing quickly and launching itself away from the station.</span>");
+    this.audibleMessage("<span class='notice'>The pod hisses, closing quickly and launching itself away from the station.</span>", undefined, "<span class='notice'>The ground vibrates, the nearby pod launching away from the station.</span>");
     this.stayAfterDrop = false;
     this.specialisedPod(holder);
   }
@@ -307,10 +303,6 @@ export class SupplyPod extends Closet {
     }
   }
 
-  override close(holder: Atom | null): boolean {
-    return super.close(holder instanceof Mob ? holder : null);
-  }
-
   setOpened(): void {
     this.updateIcon();
   }
@@ -321,8 +313,6 @@ export class SupplyPod extends Closet {
   override destroy() {
     // Dump our contents by opening up
     this.open(this, true);
-    // closet/Destroy(): dump_contents()
-    for (const AM of [...this.contents]) AM.forceMove(this.loc);
     super.destroy();
   }
 }

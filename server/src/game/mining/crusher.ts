@@ -13,7 +13,6 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
 import { initial, resolvedVars, typeExists } from "../../engine/typetree";
@@ -23,7 +22,6 @@ import { Projectile, fireProjectile } from "../combat/weapons";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Mineral } from "../turfs/turfs";
-import { TempVisual } from "../effects/effects";
 import { applyStatus, defineStatus, hasStatus, removeStatus } from "../status_effects";
 import { prob } from "../util";
 
@@ -38,16 +36,7 @@ const addCrusherDamage = (l: Living, n: number) => {
 };
 const isLarge = (l: Living) => l.mobSize >= 3 || l.isType("/mob/living/simple_animal/hostile/asteroid") || l.isType("/mob/living/simple_animal/hostile/megafauna");
 
-/** heal_ordered_damage(): brute first, then burns, then air */
-function healOrdered(l: Living, amount: number) {
-  let left = amount;
-  for (const [get, adj] of [[() => l.getBruteLoss(), (n: number) => l.adjustBruteLoss(-n)], [() => l.getFireLoss(), (n: number) => l.adjustFireLoss(-n)], [() => l.oxyLoss, (n: number) => l.adjustOxyLoss(-n)]] as const) {
-    if (left <= 0) break;
-    const n = Math.min(left, get());
-    if (n > 0) adj(n);
-    left -= n;
-  }
-}
+const DAMAGE_HEAL_ORDER = ["brute", "burn", "oxy"] as const;
 
 defineStatus({
   id: "crusher_mark",
@@ -350,10 +339,10 @@ export class DemonClawsTrophy extends CrusherTrophy {
     h.detonationDamage -= this.bonusValue * 0.8;
   }
   override onMeleeHit(_target: Living, user: Mob) {
-    if (user instanceof Living) healOrdered(user, this.bonusValue * 0.1);
+    if (user instanceof Living) user.healOrderedDamage(this.bonusValue * 0.1, DAMAGE_HEAL_ORDER);
   }
   override onMarkDetonation(_target: Living, user: Mob) {
-    if (user instanceof Living) healOrdered(user, this.bonusValue * 0.4);
+    if (user instanceof Living) user.healOrderedDamage(this.bonusValue * 0.4, DAMAGE_HEAL_ORDER);
   }
 }
 /** The colossus's blaster tubes: a detonation primes the next bolt to hurt (the magmawing does the same, faster) */

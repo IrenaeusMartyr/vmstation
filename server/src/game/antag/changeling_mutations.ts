@@ -21,7 +21,7 @@ import { Projectile } from "../combat/weapons";
 import { beam, type Beam } from "../effects/beam";
 import { Airlock } from "../machinery/airlock";
 import { Computer } from "../machinery/computer";
-import { Table } from "../objects/structures";
+import { Table } from "../objects/tables";
 import { ChangelingPower } from "./changeling_powers";
 import { lingOf, registerChangelingPower } from "./changeling";
 

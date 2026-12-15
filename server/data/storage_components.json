@@ -4,6 +4,9 @@
   "max_w_class": 3,
   "max_items": 21
  },
+ "/obj/item/storage/backpack/bannerpack": {
+  "max_combined_w_class": 27
+ },
  "/obj/item/storage/backpack/duffelbag": {
   "max_combined_w_class": 30
  },

@@ -7,7 +7,6 @@ import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { NODROP, type Mob } from "../../engine/mob";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import { Item, NOPASS, SuicideDamage, WEIGHT_CLASS_BULKY, WEIGHT_CLASS_SMALL } from "../../engine/item";
-import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Reagents } from "../reagents/holder";
@@ -19,10 +18,11 @@ import { generateIonLaw } from "../events/ion_storm";
 import { fakeDevil, devilLore } from "../antag/devil";
 import { chatter } from "../medical/internal_organs/tongue";
 import { sendSpeech } from "../speech";
+import { stringsFile } from "../strings";
 import { prompts } from "../input";
 import { openUI, closeUIFor, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, pickWeight, rand, pTheir, pThey, pHave, shakeCamera, stationTimeTimestamp, strippedInput } from "../util";
+import { pick, pickWeight, rand, shuffle, pTheir, pThey, pHave, shakeCamera, stationTimeTimestamp, strippedInput } from "../util";
 import type { HolodeckComputer } from "../machinery/holodeck";
 
 /** MAX_NAME_LEN */
@@ -553,13 +553,14 @@ export class CardDeck extends Cards {
     else this.iconState = `deck_${this.deckstyle}_empty`;
   }
 
+  shuffleCards() {
+    shuffle(this.cards);
+  }
+
   /** attack_self(): a shuffle, once every five seconds */
   override attackSelf(user: Mob) {
     if (this.cooldown < world.time - 50) {
-      for (let i = this.cards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
-      }
+      this.shuffleCards();
       this.playSound("sound/items/cardshuffle.ogg", 50, true);
       user.visibleMessage(`${e(user.name)} shuffles the deck.`, "<span class='notice'>You shuffle the deck.</span>");
       this.cooldown = world.time;
@@ -806,6 +807,122 @@ export class SingleCard extends Cards {
   }
 }
 
+// ---- Cards Against Spess (modules/games/cas.dm) ----
+
+interface CasPlayingCard {
+  name: string;
+  face: string;
+}
+const BLANK_CARD = "Blank Card";
+
+/** /obj/item/toy/cards/deck/cas: a random selection of the white or the black cards, the white ones with blanks to
+ * write on. Any card of the game goes back into either deck */
+export class CasDeck extends CardDeck {
+  override type = "/obj/item/toy/cards/deck/cas";
+  cardFace = "cas_white";
+  blanks = 25;
+  decksize = 150;
+  casCards: CasPlayingCard[] = [];
+
+  override populateDeck() {
+    const possible = [...stringsFile(`${this.cardFace}.txt`)];
+    if (possible.length < this.decksize) this.decksize = possible.length - 1;
+    for (let i = 0; i < this.decksize; i++) this.casCards.push({ name: possible.splice(rand(0, possible.length - 1), 1)[0], face: this.cardFace });
+    if (!this.blanks) return;
+    for (let i = 0; i < this.blanks; i++) this.casCards.push({ name: BLANK_CARD, face: "cas_white" });
+    // distribute blank cards throughout deck
+    this.shuffleCards();
+  }
+
+  override shuffleCards() {
+    shuffle(this.casCards);
+  }
+
+  override drawCard(user: Mob) {
+    if (user instanceof Living && !user.mobilityItem) return;
+    const choice = this.casCards.shift();
+    if (!choice) {
+      user.toChat("<span class='warning'>There are no more cards to draw!</span>");
+      return;
+    }
+    const H = world.spawn<CasCard>("/obj/item/toy/cards/singlecard/cas", user.loc);
+    H.blank = choice.name === BLANK_CARD;
+    H.name = H.buffertext = choice.name;
+    H.iconState = H.cardFace = choice.face;
+    H.parentdeck = this;
+    H.updateIcon();
+    H.pickup(user);
+    user.putInHands(H);
+    user.visibleMessage(`${e(user.name)} draws a card from the deck.`, "<span class='notice'>You draw a card from the deck.</span>");
+    this.updateIcon();
+  }
+
+  override attackBy(I: Item, user: Mob) {
+    if (I instanceof CasCard) {
+      if (!user.unequip(I)) {
+        user.toChat("<span class='warning'>The card is stuck to your hand, you can't add it to the deck!</span>");
+        return true;
+      }
+      this.casCards.push({ name: I.name, face: I.cardFace });
+      user.visibleMessage(`${e(user.name)} adds a card to the bottom of the deck.`, "<span class='notice'>You add the card to the bottom of the deck.</span>");
+      I.qdel();
+    }
+    this.updateIcon();
+    return true;
+  }
+
+  override updateIconState() {
+    if (this.casCards.length < 26) this.iconState = `deck_${this.deckstyle}_low`;
+  }
+}
+
+/** /obj/item/toy/cards/singlecard/cas: anyone can read one that's face up */
+export class CasCard extends SingleCard {
+  override type = "/obj/item/toy/cards/singlecard/cas";
+  cardFace = "cas_white";
+  blank = false;
+  buffertext = "A funny bit of text.";
+
+  override examine(user: Mob) {
+    const out = super.examine(user);
+    if (this.flipped) out.push("<span class='notice'>The card is face down.</span>");
+    else if (this.blank) out.push("<span class='notice'>The card is blank. Write on it with a pen.</span>");
+    else out.push(`<span class='notice'>The card reads: ${e(this.name)}</span>`);
+    out.push("<span class='notice'>Alt-click to flip it.</span>");
+    return out;
+  }
+
+  override flip(usr: Mob) {
+    if (!(usr instanceof Human) || !usr.canUseTopic(this, true)) return;
+    this.name = this.flipped ? this.buffertext : "CAS card";
+    this.flipped = !this.flipped;
+    this.updateIcon();
+  }
+
+  override altClick(user: Mob) {
+    this.flip(user);
+    return true;
+  }
+
+  override updateIconState() {
+    this.iconState = this.flipped ? `${this.cardFace}_flipped` : this.cardFace;
+  }
+
+  override attackBy(I: Item, user: Mob) {
+    if (I.isType("/obj/item/pen")) void this.writeOn(user);
+    return false;
+  }
+
+  private async writeOn(user: Mob) {
+    if (!user.isLiterate()) return user.toChat(`<span class='notice'>You scribble illegibly on ${e(this.name)}!</span>`);
+    if (!this.blank) return user.toChat("<span class='warning'>You cannot write on that card!</span>");
+    const cardtext = (await prompts.text(user, "Card Writing", "What do you wish to write on the card?", 50))?.replace(/[<>]/g, "").trim();
+    if (!cardtext || !(user instanceof Living) || !user.canUseTopic(this, true)) return;
+    this.name = this.buffertext = cardtext;
+    this.blank = false;
+  }
+}
+
 // ---- the toy nuke, the mini-meteor and the big red button ----
 
 /** /obj/item/toy/nuke: an alarm and a countdown display, once every three minutes */
@@ -1020,6 +1137,8 @@ registerType("/obj/item/toy/cards", Cards);
 registerType("/obj/item/toy/cards/deck", CardDeck);
 registerType("/obj/item/toy/cards/cardhand", CardHand);
 registerType("/obj/item/toy/cards/singlecard", SingleCard);
+registerType("/obj/item/toy/cards/deck/cas", CasDeck);
+registerType("/obj/item/toy/cards/singlecard/cas", CasCard);
 registerType("/obj/item/toy/nuke", ToyNuke);
 registerType("/obj/item/toy/minimeteor", MiniMeteor);
 registerType("/obj/item/toy/redbutton", RedButton);

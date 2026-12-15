@@ -10,7 +10,7 @@ import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept, type ClickParam
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
-import { Carbon, Human } from "../mobs/human";
+import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Organ, getOrgan, getOrganByType, organs } from "../medical/organs";
 import { antiMagicCheck } from "../combat/anti_magic";

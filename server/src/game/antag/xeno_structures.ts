@@ -7,11 +7,12 @@ import { ProximityMonitor } from "../effects/proximity";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
-import type { Movable, ThrownThing } from "../../engine/movable";
-import { Stat, type Mob } from "../../engine/mob";
+import { distance, type Movable, type ThrownThing } from "../../engine/movable";
+import { Stat, type Mob, Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Structure, Bed } from "../objects/structures";
+import { Structure } from "../objects/structures";
+import { Bed } from "../objects/beds";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { getBodypart, BODYPART_ROBOTIC } from "../mobs/bodyparts";
@@ -19,6 +20,10 @@ import { getOrganByType } from "../medical/organs";
 import { log, LogCategory } from "../../log";
 import { pick, rand } from "../util";
 import { usePlasma } from "./xeno_organs";
+import type { Overlay } from "@vmstation/shared";
+import { initial } from "../../engine/typetree";
+import { airUpdate,  moveUpdateAir } from "../atmos/air";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 
 const isAlien = (m: Atom | null | undefined) => !!m?.isType("/mob/living/carbon/alien");
 const hasVessel = (m: Atom) => m instanceof Carbon && !!getOrganByType(m, "/obj/item/organ/alien/plasmavessel");
@@ -42,9 +47,8 @@ export class AlienStructure extends Structure {
 /** A gelatinous mound with a corpse in it */
 export class Gelpod extends AlienStructure {
   override type = "/obj/structure/alien/gelpod";
-  override deconstruct() {
-    const T = this.getTurf();
-    if (T) world.spawn("/obj/effect/mob_spawn/human/corpse/damaged", T);
+  override deconstruct(_disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) world.spawn("/obj/effect/mob_spawn/human/corpse/damaged", this.getTurf());
     this.qdel();
   }
 }
@@ -55,9 +59,24 @@ export class Resin extends AlienStructure {
   override density = true;
   override anchored = true;
   resintype: string | null = null;
+  override initialize() {
+    super.initialize();
+    airUpdate(this);
+  }
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    moveUpdateAir(this, oldLoc);
+  }
+  override attackPaw(user: Mob): boolean {
+    return this.attackHand(user);
+  }
   /** CanPass(): only while it is dense */
   override canPass(): boolean {
     return !this.density;
+  }
+  /** BlockSuperconductivity(): resin walls hold the heat in */
+  blockSuperconductivity() {
+    return this.isType("/obj/structure/alien/resin/wall");
   }
 }
 
@@ -74,9 +93,11 @@ export class Weeds extends AlienStructure {
   growthCooldownLow = 150;
   growthCooldownHigh = 200;
   override initialize() {
+    // The sheets are 40 pixels wide
+    this.pixelX = this.pixelY = -4;
+    if (!this.isType("/obj/structure/alien/weeds/node")) this.icon = `icons/obj/smooth_structures/alien/weeds${rand(1, 3)}`;
     super.initialize();
     this.lastExpand = world.time + rand(this.growthCooldownLow, this.growthCooldownHigh);
-    if (!this.isType("/obj/structure/alien/weeds/node")) this.icon = `icons/obj/smooth_structures/alien/weeds${rand(1, 3)}`;
   }
   /** expand(): onto every air-connected neighbour without weeds */
   expand(): boolean {
@@ -93,7 +114,7 @@ export class Weeds extends AlienStructure {
     return true;
   }
   /** temperature_expose(): it burns over 300K */
-  override temperatureExpose(exposedTemperature: number) {
+  override temperatureExpose(_air: unknown, exposedTemperature: number) {
     if (exposedTemperature > 300) this.takeDamage(5, "burn", "fire", false);
   }
 }
@@ -205,7 +226,7 @@ export class AlienEgg extends AlienStructure {
   override objBreak() {
     if (this.status !== BURST) this.burst(true);
   }
-  override temperatureExpose(exposedTemperature: number) {
+  override temperatureExpose(_air: unknown, exposedTemperature: number) {
     if (exposedTemperature > 500) this.takeDamage(5, "burn", "fire", false);
   }
   /** HasProximity(): grown eggs burst for prey without an embryo */
@@ -218,48 +239,67 @@ export class AlienEgg extends AlienStructure {
 
 // ---- nests ----
 
-const NEST_OVERLAY = { icon: "icons/mob/alien", state: "nestoverlay", layer: 4.1 };
+const LYING_MOB_LAYER = 3.8;
+const BELOW_MOB_LAYER = 3.7;
 /** An alien nest: only aliens can put someone in it, and getting out alone takes two minutes */
 export class AlienNest extends Bed {
   override type = "/obj/structure/bed/nest";
-  override async buckleMob(M: Living, user: Mob) {
-    if (Math.max(Math.abs(this.x - user.x), Math.abs(this.y - user.y)) > 1 || M.loc !== this.loc || user.incapacitated() || M.buckledTo) return false;
+  override userBuckleMob(M: Mob, user: Mob): boolean {
+    if (distance(user, this) > 1 || M.loc !== this.loc || user.incapacitated() || M.buckledTo) return false;
     if (hasVessel(M) || !hasVessel(user)) return false;
-    for (const b of [...this.buckledMobs]) this.unbuckle(b as Living);
-    const ok = await super.buckleMob(M, M);
-    if (!ok) return false;
-    M.visibleMessage(`${e(user.name)} secretes a thick vile goo, securing ${e(M.name)} into ${e(this.name)}!`, `<span class='danger'>${e(user.name)} drenches you in a foul-smelling resin, trapping you in ${e(this.name)}!</span>`);
-    // post_buckle_mob()
-    M.layer = 3.9;
-    this.addOverlay(NEST_OVERLAY);
+    this.unbuckleAllMobs();
+    if (!this.buckleMob(M)) return false;
+    M.visibleMessage(`${e(user.name)} secretes a thick vile goo, securing ${e(M.name)} into ${e(this.name)}!`, `<span class='danger'>${e(user.name)} drenches you in a foul-smelling resin, trapping you in ${e(this.name)}!</span>`, "<span class='italics'>You hear squelching...</span>");
     return true;
   }
-  override async userUnbuckle(M: Living, user: Mob) {
-    if (!this.buckledMobs.length) return;
-    // Breaking a nest releases everyone in it
-    for (const B of [...this.buckledMobs] as Living[]) {
+  override userUnbuckleMob(_M: Mob, user: Mob): Mob | null {
+    void this.pullFree(user);
+    return null;
+  }
+  /** Breaking a nest releases everyone in it, because it isn't holding them down any more */
+  private async pullFree(user: Mob) {
+    const heard = "<span class='italics'>You hear squelching...</span>";
+    for (const M of [...this.buckledMobs] as Living[]) {
+      const m = e(M.name), u = e(user.name);
       if (hasVessel(user)) {
-        this.unbuckle(B);
+        this.unbuckleMob(M);
+        world.events.emit("touched", this, user, null);
         return;
       }
-      if (B !== user) B.visibleMessage(`${e(user.name)} pulls ${e(B.name)} free from the sticky nest!`, `<span class='notice'>${e(user.name)} pulls you free from the gelatinous resin.</span>`);
+      if (M !== user) M.visibleMessage(`${u} pulls ${m} free from the sticky nest!`, `<span class='notice'>${u} pulls you free from the gelatinous resin.</span>`, heard);
       else {
-        B.visibleMessage(`<span class='warning'>${e(B.name)} struggles to break free from the gelatinous resin!</span>`, "<span class='notice'>You struggle to break free from the gelatinous resin... (Stay still for two minutes.)</span>");
-        if (!(await B.doAfter(1200, this, { needHands: false }))) {
-          if (B.buckledTo) B.toChat("<span class='warning'>You fail to unbuckle yourself!</span>");
+        M.visibleMessage(`<span class='warning'>${m} struggles to break free from the gelatinous resin!</span>`, "<span class='notice'>You struggle to break free from the gelatinous resin... (Stay still for two minutes.)</span>", heard);
+        if (!(await M.doAfter(1200, this, { needHands: false }))) {
+          if (M.buckledTo) M.toChat("<span class='warning'>You fail to unbuckle yourself!</span>");
           return;
         }
-        if (!B.buckledTo) return;
-        B.visibleMessage(`<span class='warning'>${e(B.name)} breaks free from the gelatinous resin!</span>`, "<span class='notice'>You break free from the gelatinous resin!</span>");
+        if (!M.buckledTo) return;
+        M.visibleMessage(`<span class='warning'>${m} breaks free from the gelatinous resin!</span>`, "<span class='notice'>You break free from the gelatinous resin!</span>", heard);
       }
-      this.unbuckle(B);
+      this.unbuckleMob(M);
+      world.events.emit("touched", this, user, null);
     }
-    void M;
   }
-  override unbuckle(M: Living) {
-    super.unbuckle(M);
-    M.layer = 4;
-    this.cutOverlay(NEST_OVERLAY);
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), ...(this.hasBuckledMobs() ? [{ icon: "icons/mob/alien", state: "nestoverlay", over: LYING_MOB_LAYER }] : [])];
+  }
+  override postBuckleMob(M: Mob) {
+    M.pixelY = 0;
+    M.pixelX = Number(initial(M.type, "pixelX") ?? 0) + 2;
+    M.layer = BELOW_MOB_LAYER;
+    this.updateIcon();
+  }
+  override postUnbuckleMob(M: Mob) {
+    const L = M as Living;
+    L.pixelX = L.getStandardPixelXOffset(L.lying);
+    L.pixelY = L.getStandardPixelYOffset(L.lying);
+    L.layer = Number(initial(L.type, "layer") ?? 4);
+    this.updateIcon();
+  }
+  /** attack_alien(): they reach in, unless they mean harm */
+  override attackAlien(user: Mob) {
+    if (user.intent !== Intent.Harm) this.attackHand(user);
+    else super.attackAlien(user);
   }
   override playAttackSound(_amount: number, damageType: "brute" | "burn" = "brute") {
     this.playSound(damageType === "brute" ? "sound/effects/attackblob.ogg" : "sound/items/welder.ogg", 100, true);
@@ -326,7 +366,7 @@ export class Facehugger extends Mask {
     if (this.sterile) out.push("<span class='boldannounce'>It looks like the proboscis has been removed.</span>");
     return out;
   }
-  override temperatureExpose(exposedTemperature: number) {
+  override temperatureExpose(_air: unknown, exposedTemperature: number) {
     if (exposedTemperature > 300) this.die();
   }
   override equipped(M: Mob, slot: string) {
@@ -376,8 +416,7 @@ export class Facehugger extends Mask {
   /** Leap(): at the face, tearing off any mask; a helmet over the mouth stops it dead */
   leap(M: Living): boolean {
     if (!this.validToAttach(M)) return false;
-    const target = M as Carbon & { slots?: Record<string, Item | null>; wearMask?: Item | null };
-    const mask = target.slots?.wear_mask ?? target.wearMask ?? null;
+    const mask = M.getSlot("wear_mask");
     if (mask instanceof Facehugger) return false;
     M.visibleMessage(`<span class='danger'>${e(this.name)} leaps at ${e(M.name)}'s face!</span>`, `<span class='userdanger'>${e(this.name)} leaps at your face!</span>`);
     if (M instanceof Human && M.isMouthCovered(true)) {
@@ -411,8 +450,7 @@ export class Facehugger extends Mask {
   }
   impregnate(target: Living) {
     if (!target || target.stat === Stat.Dead) return;
-    const T = target as Carbon & { slots?: Record<string, Item | null>; wearMask?: Item | null };
-    if ((T.slots?.wear_mask ?? T.wearMask ?? null) !== this) return;
+    if (target.getSlot("wear_mask") !== this) return;
     if (!this.sterile) {
       target.visibleMessage(`<span class='danger'>${e(this.name)} falls limp after violating ${e(target.name)}'s face!</span>`, `<span class='userdanger'>${e(this.name)} falls limp after violating your face!</span>`);
       this.die();

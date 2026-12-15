@@ -25,14 +25,13 @@ import { minorAnnounce } from "../announce";
 import { updateUIs, type UIHost } from "../ui";
 import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
+import { pick, dir2text } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { isMiningLevel } from "../levels";
 import { addGpsComponent } from "../components/gps";
 import { dirTo } from "@vmstation/shared";
 import { closeUIFor } from "../ui";
 
-const DIR_TEXT: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest" };
 
 const ZONE_SET = 0, BAD_ZLEVEL = 1, BAD_AREA = 2, BAD_COORDS = 3, BAD_TURF = 4;
 const AUX_AREA = "/area/shuttle/auxillary_base";
@@ -91,7 +90,7 @@ export class AuxBaseConsole extends Computer implements UIHost {
         const integrity = Math.max(Math.round(((t.objIntegrity - fail) / Math.max(1, t.maxIntegrity - fail)) * 100), 0);
         const st = t.stat & BROKEN ? "<span class='bad'>ERROR</span>" : !t.on ? "Disabled" : t.raised ? "<span class='average'><b>Firing</b></span>" : "<span class='good'>All Clear</span>";
         const dist = Math.max(Math.abs(t.x - this.x), Math.abs(t.y - this.y));
-        dat += `${e(t.name)} | ${integrity}% | ${st} | ${DIR_TEXT[dirTo(this.x, this.y, t.x, t.y)] ?? ""} | ${dist}m ${link("Toggle Power", "turret", { id: t.id })}<br>`;
+        dat += `${e(t.name)} | ${integrity}% | ${st} | ${dir2text(dirTo(this.x, this.y, t.x, t.y))} | ${dist}m ${link("Toggle Power", "turret", { id: t.id })}<br>`;
       }
     }
     dat += link("Close", "close");
@@ -269,7 +268,7 @@ export class MiningShuttleBeacon extends Structure {
 export class ConstructionDrone extends RemoteEye {
   override type = "/mob/camera/aiEye/remote/base_construction";
   /** move_on_shuttle: any curious crew can watch the base after it leaves (it can't be modified once it does) */
-  moveOnShuttle = true;
+  override moveOnShuttle = true;
   startingArea: Area | null = null;
   override initialize() {
     super.initialize();

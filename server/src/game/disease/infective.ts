@@ -7,7 +7,6 @@ import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { define } from "../../engine/typetree";
 import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { pick } from "../util";

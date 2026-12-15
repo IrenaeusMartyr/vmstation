@@ -16,7 +16,6 @@ import { AdvancedField, FieldShape, FieldPart, isTurfInField, makeField, type Fi
 import { Projectile } from "../combat/weapons";
 import { Living } from "../mobs/living";
 import { Cyborg } from "../mobs/silicon";
-import { unbuckleRider } from "../mobs/carrying";
 import { doSparks } from "../effects/effects";
 
 /** PKBORG_DAMPEN_CYCLE_DELAY */
@@ -48,7 +47,7 @@ export class PeaceborgDampener extends AdvancedField {
           // I know it's bad
           L.visibleMessage(`<span class='warning'>${e(L.name)} is knocked off of ${e(R.name)} by the charge in ${e(R.name)}'s chassis induced by ${e(this.name)}!</span>`);
           L.paralyze(10);
-          unbuckleRider(R, L);
+          R.unbuckleMob(L);
           doSparks(5, false, L);
         }
       }

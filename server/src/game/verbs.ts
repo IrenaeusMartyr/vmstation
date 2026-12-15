@@ -19,7 +19,7 @@ import { showChoices, savePreferences } from "./preferences";
 import { openPolls } from "./polls";
 import { SSticker } from "./ticker";
 import { SSshuttle } from "./shuttle/emergency";
-import { emoteList } from "./emotes";
+import { emoteList } from "./emote";
 import { R_ADMIN, R_FUN, R_SPAWN, R_DEBUG } from "../admin/rights";
 
 export { addVerb, type Verb };
@@ -153,6 +153,7 @@ addVerb({ name: "who", label: "Who", category: "OOC", run: (p) => {
   const list = [...world.players].filter((x) => x.connected).map((x) => escapeHtml(x.key) + (p.isAdmin() && x.mob ? ` - ${escapeHtml(x.mob.name)}${x.mob.stat === Stat.Dead ? " (DEAD)" : ""}` : ""));
   p.toChat(`<b>Current Players:</b><br>${list.join("<br>")}<br><b>Total Players: ${list.length}</b>`);
 } });
+addVerb({ name: "ping", label: "Ping", category: "OOC", run: (p) => p.ping() });
 addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
   const list = [...world.players].filter((x) => x.connected && x.rank).map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}${x.inPanel ? " (in panel)" : ""}`);
   p.toChat(`<b>Current Admins:</b><br>${list.length ? list.join("<br>") : "nobody :("}`);
@@ -221,7 +222,4 @@ for (const v of HIDDEN) addVerb(v);
 
 addVerb({ name: "toggle_sensors", label: "Sensor Augmentation", category: "Silicon Commands", available: (p) => p.mob?.isType("/mob/living/silicon") ?? false, run: (p) => {
   if (p.mob) toggleSensors(p.mob);
-} });
-addVerb({ name: "ai_announce", label: "AI Announcement", category: "hidden", available: (p) => p.mob?.isType("/mob/living/silicon/ai") ?? false, run: (p, a) => {
-  if (typeof a.text === "string") (p.mob as any).announce(a.text);
 } });

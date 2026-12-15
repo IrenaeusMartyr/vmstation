@@ -2,7 +2,6 @@
 // Every living mob has one: carbons at full volume, everything else at half. Every second step
 // plays the sound for the turf's footstep category, picked by what kind of feet the mob has
 import { MovementType } from "../engine/movable";
-import { Trait } from "../engine/traits";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";

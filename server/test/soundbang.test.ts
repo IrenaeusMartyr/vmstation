@@ -26,6 +26,16 @@ test("soundbang and flash", async () => {
   b.equipToSlot(world.spawn<any>("/obj/item/clothing/ears/earmuffs", at(5, 3)), "ears", true);
   assert.equal(b.soundbangAct(1, 20, 5, 15), 0, "earmuffs protect");
   assert.ok(!(b.paralyzedUntil > Date.now()), "not stunned");
+  // and mend the ears under them, a little every second, once the ears work at all
+  const { SSprocessing } = await import("../src/controllers/subsystems");
+  ears(b).deaf = 1;
+  ears(b).damage = 10;
+  SSprocessing.fire();
+  assert.equal(ears(b).deaf, 0.75, "hearing comes back");
+  assert.equal(ears(b).damage, 9.975, "the damage heals");
+  b.dropItemToGround(b.slots.ears, true);
+  SSprocessing.fire();
+  assert.equal(ears(b).damage, 9.975, "only while they're worn");
 
   // Aliens and the earless don't care
   const xeno = world.spawn<any>("/mob/living/carbon/alien/humanoid/drone", at(7, 3));

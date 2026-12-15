@@ -373,13 +373,13 @@ export class Shapeshift extends TargetedSpell {
       L.mob.splice(L.mob.indexOf(this), 1);
       mindAddSpell(user, this);
     }
-    if (user.buckledTo) user.buckledTo = null;
+    user.buckledTo?.unbuckleMob(user, true);
     for (const M of targets) {
       if (!(M instanceof Living)) continue;
       if (!this.shapeshiftType) {
         const animals = new Map<string, string>();
         for (const path of this.possibleShapes) animals.set(String(resolvedVars(path).name ?? path), path);
-        const choice = await prompts.choose(M, "Choose Your Animal Form!", [...animals.keys()]);
+        const choice = await prompts.choose(M, "It's Morphing Time!: Choose Your Animal Form!", [...animals.keys()]);
         if (this.shapeshiftType) return;
         // If you aren't going to decide, I am
         this.shapeshiftType = animals.get(choice ?? pick([...animals.keys()])) ?? null;
@@ -682,6 +682,17 @@ export class SpacetimeDist extends Effect {
 
 // ---- summonitem.dm ----
 
+/** An item recalled out of a wound it was embedded in */
+function unembed(C: Carbon, I: Item) {
+  const part = C.bodyparts.find((BP) => BP.embeddedObjects.includes(I));
+  if (!part) return;
+  part.embeddedObjects.splice(part.embeddedObjects.indexOf(I), 1);
+  C.toChat(`<span class='warning'>The ${e(I.name)} that was embedded in your ${e(part.name)} has mysteriously vanished. How fortunate!</span>`);
+  if (C.hasEmbeddedObjects()) return;
+  C.clearAlert("embeddedobject");
+  world.events.emit("clearMoodEvent", C, "embedded");
+}
+
 export class InstantSummons extends TargetedSpell {
   override type = `${SPELL}/targeted/summonitem`;
   override name = "Instant Summons";
@@ -749,8 +760,7 @@ export class InstantSummons extends TargetedSpell {
                 break;
               }
               loc.dropItem(itemToRetrieve as Item) || (loc.unequip(itemToRetrieve as Item, true), itemToRetrieve.forceMove(loc.getTurf()));
-              // Embedded in someone: it vanishes from the wound
-              world.events.emit("embeddedRemoved", loc, itemToRetrieve);
+              if (loc instanceof Carbon) unembed(loc, itemToRetrieve as Item);
             } else {
               if (loc?.isType("/obj/machinery/portable_atmospherics")) {
                 (loc as Atom & { disconnect?(): void }).disconnect?.();

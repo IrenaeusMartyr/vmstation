@@ -1,22 +1,19 @@
-// Odds and ends from all over the original: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
-// barricades, the kitchen meat spike, beartraps, electropacks, razors, lipstick, coins, cards. Each one small,
-// together they're half the station's personality
+// Folders and clipboards, curtains, the kitchen meat spike, electropacks, shock kits and electric chairs,
+// and coins
 import { Assembly } from "./assembly";
-import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Movable, MovementType } from "../../engine/movable";
 import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { typeExists, initial, subtypesOf } from "../../engine/typetree";
-import { Structure, Chair } from "../objects/structures";
+import { Structure } from "../objects/structures";
+import { Chair } from "../objects/chairs";
 import { POWER_EQUIP } from "../../engine/area";
 import { doSparks } from "../effects/effects";
 import type { Signal } from "../radio_frequency";
 import { CARDINALS, SOUTH } from "@vmstation/shared";
-import { Stack, newStack } from "./items";
+import { newStack } from "./items";
 import { addSplatterFloor } from "../objects/cleanables";
 import { Living } from "../mobs/living";
 import { addFingerprint, transferFingerprints } from "../forensics";
@@ -24,14 +21,13 @@ import { Carbon, Human } from "../mobs/human";
 import { SSradio, RADIO_SIGNALER } from "../radio_frequency";
 import { FREQ_ELECTROPACK, formatFrequency, sanitizeFrequency } from "../communications";
 import { distance } from "../../engine/movable";
-import { closeUIFor, openUI, registerUI, type UIHost } from "../ui";
+import { closeUIFor, openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prompts } from "../input";
-import { pick, prob, pThem, pTheyre, rand, theName } from "../util";
+import { pick, rand, theName } from "../util";
 import { setSuicide, suicideLog } from "../mobs/suicide";
 
 import { Intent } from "../../engine/mob";
-import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** MAX_NAME_LEN */
 const MAX_NAME_LEN = 42;
@@ -236,184 +232,6 @@ export class Clipboard extends Item implements UIHost {
   }
 }
 
-// ---- bedsheets ----
-const DORM_COLOURS = ["/obj/item/bedsheet", "/obj/item/bedsheet/blue", "/obj/item/bedsheet/green", "/obj/item/bedsheet/grey", "/obj/item/bedsheet/orange", "/obj/item/bedsheet/purple", "/obj/item/bedsheet/red", "/obj/item/bedsheet/yellow", "/obj/item/bedsheet/brown", "/obj/item/bedsheet/black"];
-const DORM_SPECIALS = ["/obj/item/bedsheet/patriot", "/obj/item/bedsheet/rainbow", "/obj/item/bedsheet/ian", "/obj/item/bedsheet/cosmos", "/obj/item/bedsheet/nanotrasen"];
-export class Bedsheet extends Item {
-  override type = "/obj/item/bedsheet";
-  /** attack(): a sheet does for drapes, starting or cancelling a procedure; with none to start, it hits them */
-  override attack(M: Mob, user: Mob) {
-    if (!(M instanceof Living)) return super.attack(M, user);
-    void Living.initiateSurgery(this, M, user).then((started) => {
-      if (!started && !this.destroyed && user.holds(this)) super.attack(M, user);
-    });
-  }
-  override initialize() {
-    super.initialize();
-    // Random and dorm sheets become a real sheet (80% plain colours, 20% special in the dorms)
-    let path: string | null = null;
-    if (this.isType("/obj/item/bedsheet/random")) path = pick(subtypesOf("/obj/item/bedsheet").concat("/obj/item/bedsheet").filter((p) => !p.startsWith("/obj/item/bedsheet/random") && !p.startsWith("/obj/item/bedsheet/dorms")));
-    else if (this.isType("/obj/item/bedsheet/dorms")) path = prob(80) ? pick(DORM_COLOURS) : pick(DORM_SPECIALS);
-    const t = this.loc;
-    if (path && t && typeExists(path)) {
-      world.spawn(path, t);
-      this.addTimer(() => this.qdel(), 0);
-    }
-  }
-  /** Original: use it in hand to throw it over yourself (it drops on your tile, above you) */
-  override attackSelf(user: Mob) {
-    if (!user.dropItem(this)) return;
-    this.layer = 4.5;
-    this.dir = user.dir;
-    user.toChat(`<span class='notice'>You cover yourself with ${escapeHtml(this.name)}.</span>`);
-  }
-  override pickup(user: Mob) {
-    this.layer = 3;
-    return super.pickup(user);
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wirecutter") || item.sharpness) {
-      const t = this.getTurf();
-      if (t && typeExists("/obj/item/stack/sheet/cloth")) world.spawn("/obj/item/stack/sheet/cloth", t, { amount: 3 });
-      user.toChat(`<span class='notice'>You tear ${escapeHtml(this.name)} up.</span>`);
-      this.qdel();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-export class BedsheetBin extends Structure {
-  override type = "/obj/structure/bedsheetbin";
-  amount = 10;
-  /** fire_act(): the sheets go up first */
-  override fireAct(exposedTemperature: number, exposedVolume: number) {
-    if (this.amount) {
-      this.amount = 0;
-      this.updateIcon();
-    }
-    return super.fireAct(exposedTemperature, exposedVolume);
-  }
-  override updateIconState() {
-    this.iconState = this.amount === 0 ? "linenbin-empty" : this.amount <= 5 ? "linenbin-half" : "linenbin-full";
-  }
-  override initialize() {
-    super.initialize();
-    this.updateIcon();
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof Bedsheet) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.amount++;
-      this.updateIcon();
-      user.toChat(`<span class='notice'>You put ${escapeHtml(item.name)} in ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackHand(user: Mob) {
-    if (this.amount <= 0) return user.toChat(`<span class='notice'>${escapeHtml(this.name)} is empty.</span>`), true;
-    this.amount--;
-    const stored = this.contents.find((c): c is Bedsheet => c instanceof Bedsheet);
-    const b = stored ?? world.spawn<Bedsheet>(prob(2) ? "/obj/item/bedsheet/random" : "/obj/item/bedsheet", this.getTurf());
-    b.forceMove(this.getTurf());
-    user.putInHands(b);
-    user.toChat(`<span class='notice'>You take ${escapeHtml(b.name)} out of ${escapeHtml(this.name)}.</span>`);
-    this.updateIcon();
-    return true;
-  }
-}
-
-// ---- toilets + urinals ----
-export class Toilet extends Structure {
-  override type = "/obj/structure/toilet";
-  open = false;
-  cistern = false;
-  wClassLimit = 3;
-  override updateIconState() {
-    this.iconState = `toilet${this.open ? 1 : 0}${this.cistern ? 1 : 0}`;
-  }
-  override initialize() {
-    super.initialize();
-    this.open = prob(50);
-    this.updateIcon();
-  }
-  override attackHand(user: Mob) {
-    // Swirly time
-    const victim = user.pulling;
-    if (victim instanceof Living && user.intent === Intent.Grab && victim.adjacent(this)) {
-      if (!this.open) return user.toChat("<span class='warning'>You need to lift the lid first!</span>"), true;
-      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} gives ${escapeHtml(victim.name)} a swirlie!</span>`, undefined, undefined, user);
-      victim.adjustOxyLoss(5);
-      log(LogCategory.Attack, `${user.userkey} gave ${victim.userkey ?? victim.name} a swirlie`);
-      return true;
-    }
-    if (this.cistern) {
-      const hidden = this.contents.find((c): c is Item => c instanceof Item);
-      if (!hidden) return user.toChat("<span class='notice'>The cistern is empty.</span>"), true;
-      hidden.forceMove(this.getTurf());
-      user.putInHands(hidden);
-      user.toChat(`<span class='notice'>You find ${escapeHtml(hidden.name)} in the cistern.</span>`);
-      return true;
-    }
-    this.open = !this.open;
-    this.updateIcon();
-    return true;
-  }
-  override async attackBy(item: Item, user: Mob) {
-    if (item.isTool("crowbar")) {
-      user.toChat(`<span class='notice'>You start to ${this.cistern ? "replace the lid on the cistern" : "lift the cistern's lid"}...</span>`);
-      this.playSound("sound/effects/stonedoor_openclose.ogg", 50, true);
-      if (!(await user.doAfter(30, this))) return true;
-      this.cistern = !this.cistern;
-      this.updateIcon();
-      return true;
-    }
-    if (this.cistern) {
-      if (item.wClass > this.wClassLimit) return user.toChat(`<span class='warning'>${escapeHtml(item.name)} doesn't fit inside the cistern!</span>`), true;
-      if (this.contents.filter((c) => c instanceof Item).length >= 3) return user.toChat("<span class='warning'>The cistern is full!</span>"), true;
-      if (!user.transferItemTo(item, this)) return true;
-      user.toChat(`<span class='notice'>You carefully place ${escapeHtml(item.name)} into the cistern.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-export class Urinal extends Structure {
-  override type = "/obj/structure/urinal";
-  exposed = false;
-  override attackHand(user: Mob) {
-    const victim = user.pulling;
-    if (victim instanceof Living && user.intent === Intent.Grab) {
-      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} slams ${escapeHtml(victim.name)} into ${escapeHtml(this.name)}!</span>`);
-      victim.adjustBruteLoss(8);
-      return true;
-    }
-    if (this.exposed) {
-      const hidden = this.contents.find((c): c is Item => c instanceof Item);
-      if (hidden) {
-        hidden.forceMove(this.getTurf());
-        user.putInHands(hidden);
-        user.toChat(`<span class='notice'>You fish ${escapeHtml(hidden.name)} out of the drain enclosure.</span>`);
-      } else user.toChat("<span class='notice'>There is nothing in the drain holder.</span>");
-      return true;
-    }
-    return false;
-  }
-  override async attackBy(item: Item, user: Mob) {
-    if (item.isTool("screwdriver")) {
-      user.toChat(`<span class='notice'>You start to ${this.exposed ? "screw the cap back into place" : "unscrew the cap to the drain protector"}...</span>`);
-      if (!(await item.useTool(this, user, 20, 50))) return true;
-      this.exposed = !this.exposed;
-      return true;
-    }
-    if (this.exposed && item.wClass <= 2 && !this.contents.length) {
-      if (user.transferItemTo(item, this)) user.toChat(`<span class='notice'>You place ${escapeHtml(item.name)} into the drain enclosure.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-
 // ---- curtains (watercloset.dm) ----
 /** SIGN_LAYER, an open curtain's */
 const CURTAIN_OPEN_LAYER = 3.4;
@@ -493,7 +311,7 @@ export class KitchenSpike extends Structure {
     const L = user.pulling;
     if (viableMob(L) && user.intent === Intent.Grab && !this.buckledMobs.length) void this.spike(user, L);
     else if (this.buckledMobs.length) {
-      for (const M of [...this.buckledMobs]) if (M instanceof Living) void this.userUnbuckle(M, user);
+      for (const M of [...this.buckledMobs]) this.userUnbuckleMob(M as Mob, user);
     } else super.attackHand(user);
     return true;
   }
@@ -510,19 +328,21 @@ export class KitchenSpike extends Structure {
     addSplatterFloor(L, L.getTurf());
     L.adjustBruteLoss(30);
     L.dir = SOUTH;
-    // buckle_mob(L, force = 1)
-    L.buckledTo = this;
-    this.buckledMobs.push(L);
-    world.events.emit("movableBuckle", this, L);
-    L.dir = this.dir;
-    L.updateHud();
+    this.buckleMob(L, true);
     L.turn = (L.turn + 180) % 360;
     L.pixelY = L.getStandardPixelYOffset(180);
     log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} meatspiked ${L.userkey ?? "npc"}/${L.name}`);
   }
-  // user_buckle_mob(): nobody gets put on the rack other than by spiking
+  /** user_buckle_mob(): nobody gets put on the rack other than by spiking */
+  override userBuckleMob(): boolean {
+    return false;
+  }
   /** user_unbuckle_mob(): thirty seconds for someone else, opening fresh wounds; two minutes to struggle free yourself */
-  async userUnbuckle(M: Living, user: Mob) {
+  override userUnbuckleMob(M: Mob, user: Mob): Mob | null {
+    if (M.buckledTo && M instanceof Living) void this.pullFree(M, user);
+    return null;
+  }
+  private async pullFree(M: Living, user: Mob) {
     if (M !== user) {
       M.visibleMessage(`${escapeHtml(user.name)} tries to pull ${escapeHtml(M.name)} free of ${escapeHtml(this.name)}!`, `<span class='notice'>${escapeHtml(user.name)} is trying to pull you off ${escapeHtml(this.name)}, opening up fresh wounds!</span>`, "<span class='italics'>You hear a squishy wet noise.</span>");
       if (!(await user.doAfter(300, this))) {
@@ -546,10 +366,7 @@ export class KitchenSpike extends Structure {
     M.pixelY = M.getStandardPixelYOffset(180);
     M.adjustBruteLoss(30);
     this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} falls free of ${escapeHtml(this.name)}!</span>`);
-    // unbuckle_mob(M, force = 1)
-    M.buckledTo = null;
-    this.buckledMobs = this.buckledMobs.filter((x) => x !== M);
-    M.updateHud();
+    this.unbuckleMob(M, true);
     M.emote("scream");
     M.adjustParalyzed(20);
   }
@@ -577,41 +394,6 @@ export class KitchenSpike extends Structure {
     this.qdel();
   }
 }
-
-// ---- beartraps (and legcuffs in general) ----
-export class BearTrap extends Item {
-  override type = "/obj/item/restraints/legcuffs/beartrap";
-  armed = false;
-  trapDamage = 20;
-  override initialize() {
-    super.initialize();
-    if (this.isType("/obj/item/restraints/legcuffs/beartrap/energy")) this.armed = true;
-    this.updateIcon();
-  }
-  override updateIconState() {
-    this.iconState = `${this.iconState.replace(/\d$/, "")}${this.armed ? 1 : 0}`;
-  }
-  override attackSelf(user: Mob) {
-    this.armed = !this.armed;
-    this.updateIcon();
-    user.toChat(`<span class='notice'>${escapeHtml(this.name)} is now ${this.armed ? "armed" : "disarmed"}</span>`);
-  }
-  override crossed(thing: Movable) {
-    if (!this.armed || !this.loc?.isTurf() || !(thing instanceof Living) || thing.lying || thing.movementType & MovementType.Flying) return;
-    this.armed = false;
-    this.updateIcon();
-    this.playSound("sound/effects/snap.ogg", 50, true);
-    thing.visibleMessage(`<span class='danger'>${escapeHtml(thing.name)} triggers ${escapeHtml(this.name)}.</span>`, `<span class='userdanger'>You trigger ${escapeHtml(this.name)}!</span>`, undefined, thing);
-    thing.adjustBruteLoss(this.trapDamage);
-    if (thing instanceof Human && !thing.slots.legcuffed) {
-      thing.equipToSlot(this, "legcuffed", true);
-      SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
-    }
-  }
-}
-world.events.on("humanMovementDelay", (h: Human, out: { delay: number }) => {
-  if (h.slots.legcuffed) out.delay += 7; // Original legcuffs slowdown
-});
 
 // ---- electropacks: a radio receiver you wear. Guess what the signal does ----
 /** C.back */
@@ -806,71 +588,6 @@ export class ElectricChair extends Chair {
   }
 }
 
-// ---- razors + lipstick ----
-export class Razor extends Item {
-  override type = "/obj/item/razor";
-  /** shave(): the mouth loses its facial hair, anywhere else the hair */
-  shave(H: Human, location = "mouth") {
-    if (location === "mouth") H.facialHairStyle = "Shaved";
-    else H.hairStyle = "Skinhead";
-    H.updateIcon();
-    this.loc?.playSound("sound/items/welder2.ogg", 20, true);
-  }
-  override suicideAct(user: Mob): SuicideDamage {
-    user.visibleMessage(`<span class='suicide'>${escapeHtml(user.name)} begins shaving ${pThem(user)}self without the razor guard! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-    if (user instanceof Human) {
-      this.shave(user, "mouth");
-      this.shave(user, "head");
-    }
-    return SuicideDamage.Brute;
-  }
-  override async attack(target: Mob, user: Mob) {
-    if (!(target instanceof Human) || user.intent === Intent.Harm) return super.attack(target, user);
-    const zone = user.zoneSelected;
-    const field = zone === "mouth" ? "facialHairStyle" : zone === "head" ? "hairStyle" : null;
-    if (!field) return super.attack(target, user);
-    const bald = field === "facialHairStyle" ? "Shaved" : "Skinhead";
-    if (target[field] === bald) return user.toChat(`<span class='warning'>There's nothing to shave!</span>`), true;
-    if (target !== user) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} tries to shave ${escapeHtml(target.name)}'s ${field === "hairStyle" ? "head" : "facial hair"} with ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doAfter(50, target))) return true;
-    }
-    this.shave(target, zone);
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} shaves ${target === user ? "their" : `${escapeHtml(target.name)}'s`} ${field === "hairStyle" ? "head" : "facial hair"} clean with ${escapeHtml(this.name)}.</span>`);
-    return true;
-  }
-}
-export class Lipstick extends Item {
-  override type = "/obj/item/lipstick";
-  open = false;
-  colour = "red";
-  override initialize() {
-    super.initialize();
-    if (this.isType("/obj/item/lipstick/random")) {
-      this.colour = pick(["red", "purple", "jade", "black"]);
-      this.name = `${this.colour} lipstick`;
-    } else this.colour = String(initial(this.type, "colour") ?? "red");
-  }
-  override attackSelf(user: Mob) {
-    this.open = !this.open;
-    this.iconState = this.open ? `lipstick_uncap_color` : "lipstick";
-    user.toChat(`<span class='notice'>You twist ${escapeHtml(this.name)} ${this.open ? "open" : "closed"}.</span>`);
-  }
-  override async attack(target: Mob, user: Mob) {
-    if (!this.open || !(target instanceof Human) || user.zoneSelected !== "mouth") return super.attack(target, user);
-    if (target.lipStyle) return user.toChat(`<span class='warning'>${target === user ? "You're" : `${escapeHtml(target.name)} is`} already wearing lipstick!</span>`), true;
-    if (target !== user) {
-      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} begins to do ${escapeHtml(target.name)}'s lips with ${escapeHtml(this.name)}.</span>`);
-      if (!(await user.doAfter(20, target))) return true;
-    }
-    target.lipStyle = "lipstick";
-    target.lipColor = this.colour === "jade" ? "#00a86b" : this.colour;
-    target.updateIcon();
-    user.toChat(`<span class='notice'>${target === user ? "You take a moment to apply" : `You apply`} ${escapeHtml(this.name)}. Perfect!</span>`);
-    return true;
-  }
-}
-
 // ---- coins (mining/ores_coins.dm): flip them, string them, spend them ----
 export class Coin extends Item {
   override type = "/obj/item/coin";
@@ -970,16 +687,9 @@ export class Coin extends Item {
 
 registerType("/obj/item/folder", Folder);
 registerType("/obj/item/clipboard", Clipboard);
-registerType("/obj/item/bedsheet", Bedsheet);
-registerType("/obj/structure/bedsheetbin", BedsheetBin);
-registerType("/obj/structure/toilet", Toilet);
-registerType("/obj/structure/urinal", Urinal);
 registerType("/obj/structure/curtain", Curtain);
 registerType("/obj/structure/kitchenspike", KitchenSpike);
-registerType("/obj/item/restraints/legcuffs/beartrap", BearTrap);
 registerType("/obj/item/electropack", Electropack);
 registerType("/obj/item/assembly/shock_kit", ShockKit);
 registerType("/obj/structure/chair/e_chair", ElectricChair);
-registerType("/obj/item/razor", Razor);
-registerType("/obj/item/lipstick", Lipstick);
 registerType("/obj/item/coin", Coin);

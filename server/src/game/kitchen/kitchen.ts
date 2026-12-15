@@ -4,10 +4,8 @@ import { radialImage } from "../radial";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { subtypesOf, resolvedVars, typeExists, isSubtype } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE } from "../machinery/machinery";
 import { Wires, isWireTool, WIRE_ACTIVATE } from "../wires";
 import { Reagents } from "../reagents/holder";
@@ -25,11 +23,9 @@ import { initial } from "../../engine/typetree";
 import { Human } from "../mobs/human";
 import { Stack } from "../items/items";
 import { ReagentContainer } from "../reagents/containers";
-import { registerUI, openUI, type UIHost } from "../ui";
 import { pick, prob, capitalize, aAn } from "../util";
 import { LoopingSound } from "../looping_sound";
 import { Intent } from "../../engine/mob";
-import { SSblackbox, FeedbackType } from "../blackbox";
 
 // ---- microwave ----
 /** What the microwave's loop is running towards */

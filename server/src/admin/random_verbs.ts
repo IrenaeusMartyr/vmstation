@@ -260,7 +260,7 @@ function rejuvenate(p: Player, M: Mob) {
     p.toChat("Cannot revive a ghost");
     return;
   }
-  M.fullyHeal(true);
+  M.revive(true, true);
   adminLog(`${usr(p)} healed / revived ${keyName(M)}`);
   const msg = `Admin ${usr(p)} healed / revived ${lookup(M)}!`;
   messageAdmins(msg);

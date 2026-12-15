@@ -122,7 +122,7 @@ function lubricate(snail: Atom): boolean {
 // snail_crawl(), on COMSIG_MOVABLE_MOVED
 world.events.on("mobMoved", (snail: Mob) => {
   if (!(snail instanceof Carbon) || !snailcrawlers.has(snail)) return;
-  if (snail.resting && !snail.buckledTo && lubricate(snail)) snail.addMovespeedModifier(MOVESPEED_ID_SNAIL_CRAWL, -7);
+  if (snail.resting && !snail.buckledTo && lubricate(snail)) snail.addMovespeedModifier(MOVESPEED_ID_SNAIL_CRAWL, -7, { movetypes: MovementType.Ground });
   else snail.removeMovespeedModifier(MOVESPEED_ID_SNAIL_CRAWL);
 });
 

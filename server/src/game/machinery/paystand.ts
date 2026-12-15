@@ -100,9 +100,7 @@ export class PayStand extends Machinery {
       const chip = held(params.chip);
       if (!(chip instanceof Holochip) || !this.myCard) return;
       // spend(): all or nothing
-      if (amount > 0 && chip.credits >= amount) {
-        chip.credits -= amount;
-        chip.updateCredits();
+      if (amount > 0 && chip.spend(amount)) {
         this.purchase(user.name, amount);
         user.toChat("Thanks for purchasing! The vendor has been informed.");
       } else user.toChat("<span class='warning'>ERROR: Insufficient funds to make transaction.</span>");

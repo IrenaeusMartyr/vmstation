@@ -260,7 +260,7 @@ export class Duct extends Machinery implements DuctLike {
   }
 
   /** MouseDrop_T(): another duct dragged onto this one with a wrench in hand forces the connection */
-  mouseDrop(A: Atom, user: Mob): boolean {
+  override mouseDrop(A: Atom, user: Mob): boolean {
     if (!(A instanceof Duct)) return false;
     const D = A;
     const I = user.getActiveHeld();

@@ -7,9 +7,10 @@ import { Machinery } from "./machinery";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { security, setSecurityLevel, minorAnnounce, messageAdmins, SEC_LEVELS } from "../announce";
 import { Airlock } from "./airlock";
-import { deadchatBroadcast } from "../speech";
+import { deadchatBroadcast, deadchatName } from "../speech";
 import { log, LogCategory } from "../../log";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { getAreaName } from "../util";
 
 export enum KeycardEvent {
   RedAlert = "Red Alert",
@@ -101,8 +102,8 @@ export class KeycardAuth extends Machinery implements UIHost {
     if (!e || !by) return;
     log(LogCategory.Game, `${by.userkey} triggered and ${confirmer.userkey} confirmed event ${e}`);
     messageAdmins(`${by.userkey} triggered and ${confirmer.userkey} confirmed event ${e}`);
-    deadchatBroadcast(` triggered ${e} at ${by.getTurf()?.area?.name ?? "somewhere"}.`, by.name);
-    deadchatBroadcast(` confirmed ${e} at ${confirmer.getTurf()?.area?.name ?? "somewhere"}.`, confirmer.name);
+    deadchatBroadcast(` triggered ${e} at ${deadchatName(getAreaName(by))}.`, deadchatName(by.name), { follow: by });
+    deadchatBroadcast(` confirmed ${e} at ${deadchatName(getAreaName(confirmer))}.`, deadchatName(confirmer.name), { follow: confirmer });
     if (e === KeycardEvent.RedAlert) setSecurityLevel("red");
     else if (e === KeycardEvent.EmergencyMaint) makeMaintAllAccess();
     else if (e === KeycardEvent.BsaUnlock) {

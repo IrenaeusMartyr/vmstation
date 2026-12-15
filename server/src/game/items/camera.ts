@@ -21,8 +21,6 @@ import { cameranet } from "../silicon/cameranet";
 import { HoloRecord, type Holodisk } from "../silicon/holopad";
 
 const CAMERA_PICTURE_SIZE_HARD_LIMIT = 21;
-/** suicide_act()'s damage type */
-const OXYLOSS = 1 << 3;
 const MAX_NAME_LEN = 42;
 
 /** see_ghosts: whether the camera's pictures show ghosts */

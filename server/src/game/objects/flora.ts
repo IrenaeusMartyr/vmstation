@@ -6,7 +6,8 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { pathOf, resolvedVars } from "../../engine/typetree";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { Structure } from "./structures";
 import { TwoHanded } from "../items/gear";
 import { pick, rand } from "../util";
@@ -60,18 +61,40 @@ export class Flora extends Structure {
   }
   /** Trees: anything sharp cuts them down, faster the harder it hits */
   override attackBy(item: Item, user: Mob) {
-    if (!this.isType("/obj/structure/flora/tree") || !this.logAmount || !item.sharpness || item.force <= 0) return super.attackBy(item, user);
+    if (!this.isType("/obj/structure/flora/tree") || !this.logAmount || this.flags1 & NODECONSTRUCT_1 || !item.sharpness || item.force <= 0) return super.attackBy(item, user);
     if (item.hitsound) this.playSound(item.hitsound, 100);
-    user.visibleMessage(`<span class='notice'>${e(user.name)} begins to cut down ${e(this.name)} with ${e(item.name)}.</span>`, `<span class='notice'>You begin to cut down ${e(this.name)} with ${e(item.name)}.</span>`);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} begins to cut down ${e(this.name)} with ${e(item.name)}.</span>`, `<span class='notice'>You begin to cut down ${e(this.name)} with ${e(item.name)}.</span>`, "You hear the sound of sawing.");
     void user.doAfter(1000 / item.force, this).then((ok) => {
       if (!ok || this.destroyed) return;
-      user.visibleMessage(`<span class='notice'>${e(user.name)} fells ${e(this.name)} with the ${e(item.name)}.</span>`, `<span class='notice'>You fell ${e(this.name)} with the ${e(item.name)}.</span>`);
+      user.visibleMessage(`<span class='notice'>${e(user.name)} fells ${e(this.name)} with the ${e(item.name)}.</span>`, `<span class='notice'>You fell ${e(this.name)} with the ${e(item.name)}.</span>`, "You hear the sound of a tree falling.");
       this.playSound("sound/effects/meteorimpact.ogg", 100);
       for (let i = 0; i < this.logAmount; i++) world.spawn("/obj/item/grown/log/tree", this.getTurf());
       const stump = world.spawn("/obj/structure/flora/stump", this.getTurf());
       stump.name = `${this.name} stump`;
       this.qdel();
     });
+    return true;
+  }
+}
+
+/** /obj/structure/flora/tree/pine/xmas/presents: one present each, unless its supply is endless */
+class PresentTree extends Flora {
+  override type = "/obj/structure/flora/tree/pine/xmas/presents";
+  giftType: string | null = "/obj/item/a_gift/anything";
+  unlimited = false;
+  /** shared between all xmas trees */
+  private static readonly tookPresents = new Set<string>();
+
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    if (!user.userkey) return false;
+    if (!this.unlimited && PresentTree.tookPresents.has(user.userkey)) {
+      user.toChat("<span class='warning'>There are no presents with your name on.</span>");
+      return true;
+    }
+    user.toChat("<span class='warning'>After a bit of rummaging, you locate a gift with your name on it!</span>");
+    if (!this.unlimited) PresentTree.tookPresents.add(user.userkey);
+    user.putInHands(world.spawn<Item>(pathOf(this.giftType) ?? "/obj/item/a_gift/anything", this));
     return true;
   }
 }
@@ -90,4 +113,5 @@ export class KirbyPlant extends TwoHanded {
 }
 
 registerType("/obj/structure/flora", Flora);
+registerType("/obj/structure/flora/tree/pine/xmas/presents", PresentTree);
 registerType("/obj/item/twohanded/required/kirbyplants", KirbyPlant);

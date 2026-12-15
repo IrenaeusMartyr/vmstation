@@ -39,8 +39,6 @@ const MAX_VENDING_INPUT_AMOUNT = 30;
 const MACHINE_NOT_ELECTRIFIED = 0;
 const MACHINE_ELECTRIFIED_PERMANENT = -1;
 const MACHINE_DEFAULT_ELECTRIFY_TIME = 30;
-/** NO_FREEBIES: no account's job pays into this, so everyone pays */
-const NO_FREEBIES = "commies go home";
 
 type ProductList = Record<string, number>;
 const productList = (v: unknown): ProductList => (v && typeof v === "object" && !Array.isArray(v) ? { ...(v as ProductList) } : {});
@@ -289,18 +287,11 @@ export class Vending extends Machinery implements UIHost {
     for (const VR of componentParts(this)) if (VR instanceof VendingRefill) this.restock(VR);
   }
 
-  override deconstruct() {
+  override deconstruct(disassembled = true, user: Mob | null = null) {
+    if (this.refillCanister) return super.deconstruct(disassembled, user);
     // The non-constructable vendors drop metal instead of a machine frame
-    if (!this.refillCanister) {
-      if (!(this.flags1 & NODECONSTRUCT_1)) world.spawn("/obj/item/stack/sheet/metal", this.loc, { amount: 3 });
-      this.qdel();
-      return;
-    }
-    if (this.flags1 & NODECONSTRUCT_1) {
-      this.qdel();
-      return;
-    }
-    Machinery.deconstructIntoFrame(this, null);
+    if (!(this.flags1 & NODECONSTRUCT_1)) world.spawn("/obj/item/stack/sheet/metal", this.loc, { amount: 3 });
+    this.qdel();
   }
 
   /** obj_break(): bust open, some of the stock spills out and the rest is ruined */
@@ -492,11 +483,6 @@ export class Vending extends Machinery implements UIHost {
     this.objFlags |= EMAGGED;
     user?.toChat(`<span class='notice'>You short out the product lock on ${e(this.name)}.</span>`);
     return true;
-  }
-
-  override empAct(severity: number) {
-    super.empAct(severity);
-    this.wires?.empPulse();
   }
 
   /** _try_interact(): an electrified machine shocks whoever touches it */

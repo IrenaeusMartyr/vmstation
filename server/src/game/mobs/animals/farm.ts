@@ -8,7 +8,6 @@ import type { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
 import { SimpleAnimal, RetaliateAnimal } from "../simple";
 import { Human } from "../human";
-import { Living } from "../living";
 import { Reagents } from "../../reagents/holder";
 import { SSobj } from "../../../controllers/subsystems";
 import { Egg } from "../../easter";

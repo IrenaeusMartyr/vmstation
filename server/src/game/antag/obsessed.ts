@@ -1,7 +1,7 @@
 // The Obsessed, ported from modules/antagonists/creep/creep.dm, datums/brain_damage/creepy_trauma.dm and
 // modules/events/creep_awakening.dm. A brain trauma makes someone fixate on a crewmember: the voices want them
 // stalked, photographed, hugged, their heirloom stolen or a coworker killed, and in the end the obsession dead.
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
 import { world } from "../../engine/world";
@@ -9,7 +9,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Photo } from "../items/camera";
-import { familyHeirloomOf } from "../quirks";
+import { familyHeirloomOf, HEIRLOOM_OWNERS } from "../quirks";
 import { addMoodEvent, moodOf, SANITY_GREAT } from "../mood";
 import { registerEvent } from "../events/events";
 import { RoundEvent } from "../events/round_event";
@@ -482,3 +482,13 @@ class ObsessedEvent extends RoundEvent {
 }
 registerEvent({ id: "obsessed", name: "Obsession Awakening", path: "/datum/round_event_control/obsessed", fallbackWeight: 10, maxOccurrences: 1, minPlayers: 20, event: ObsessedEvent });
 registerAntag(ObsessedAntag);
+
+/** /datum/component/heirloom/examine(): its owner, the dead and whoever is obsessed with its owner know it */
+world.events.on("examineExtra", (A: Atom, user: Mob, lines: string[]) => {
+  const heirloom = HEIRLOOM_OWNERS.get(A);
+  if (!heirloom) return;
+  const { owner, familyName } = heirloom;
+  if (user.mind === owner) lines.push(`<span class='notice'>It is your precious ${e(familyName)} family heirloom. Keep it safe!</span>`);
+  else if (user.isType("/mob/dead/observer")) lines.push(`<span class='notice'>It is the ${e(familyName)} family heirloom, belonging to ${e(owner.name ?? "")}.</span>`);
+  else if (creeperOf(user.mind as Mind | null)?.trauma?.obsession?.mind === owner) lines.push(`<span class='nicegreen'>This must be ${e(owner.name ?? "")}'s family heirloom! It smells just like them...</span>`);
+});

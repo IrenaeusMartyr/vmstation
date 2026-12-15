@@ -16,7 +16,6 @@ import { Storage } from "./storage";
 import { Camera, Photo, newPhoto, type Picture } from "./camera";
 import { Wallframe } from "../objects/wallframes";
 import { Sign } from "../objects/signs";
-import { Structure } from "../objects/structures";
 import { Cyborg } from "../mobs/silicon";
 import { addVerb } from "../verbs";
 import { prompts } from "../input";
@@ -363,6 +362,8 @@ export function pictureSync(R: Cyborg) {
   for (const p of own.stored) if (!theirs.stored.includes(p)) theirs.stored.push(p);
   for (const p of theirs.stored) if (!own.stored.includes(p)) own.stored.push(p);
 }
+
+world.events.on("cyborgPictureSync", pictureSync);
 
 // Print Image: a cyborg's verb
 addVerb({

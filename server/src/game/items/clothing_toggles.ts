@@ -18,12 +18,9 @@ import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
-import { SSobj } from "../../controllers/subsystems";
-import { GeigerSound } from "../looping_sound";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
-const NODROP = 2;
 const STOPSPRESSUREDAMAGE = 2;
 const initialOf = <T>(i: Item, key: string) => (resolvedVars(i.type) as Record<string, unknown>)[key] as T | undefined;
 
@@ -208,13 +205,24 @@ export function adjustMask(mask: Clothing & { maskAdjusted?: boolean; savedFlags
   mask.maskAdjusted = !mask.maskAdjusted;
   const base = String(initialOf<string>(mask, "iconState") ?? mask.iconState.replace(/_up$/, ""));
   const visorFlags = Number(initialOf<number>(mask, "visorFlags") ?? 8); // MASKINTERNALS
+  const coveredInv = Number(initialOf<number>(mask, "visorFlagsInv") ?? 0);
+  const coveredParts = Number(initialOf<number>(mask, "visorFlagsCover") ?? 0);
   if (!mask.maskAdjusted) {
     mask.iconState = base;
+    mask.permeabilityCoefficient = Number(initialOf<number>(mask, "permeabilityCoefficient") ?? 1);
     mask.clothingFlags |= visorFlags;
+    mask.flagsInv |= coveredInv;
+    mask.flagsCover |= coveredParts;
+    mask.slotFlags = Number(initialOf<number>(mask, "slotFlags") ?? mask.slotFlags);
     user?.toChat(`<span class='notice'>You push ${e(mask.name)} back into place.</span>`);
   } else {
     mask.iconState = `${base}_up`;
+    mask.permeabilityCoefficient = 0;
     mask.clothingFlags &= ~visorFlags;
+    mask.flagsInv &= ~coveredInv;
+    mask.flagsCover &= ~coveredParts;
+    const adjusted = initialOf<number>(mask, "adjustedFlags");
+    if (adjusted) mask.slotFlags = adjusted;
     user?.toChat(`<span class='notice'>You push ${e(mask.name)} out of the way.</span>`);
     // Your internals stop with it
     if (user instanceof Human && (user.slots.wear_mask as Item | null) === mask && user.internal && !((user.slots.head as Clothing | null)?.clothingFlags! & STOPSPRESSUREDAMAGE)) user.toggleInternals();

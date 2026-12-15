@@ -1,7 +1,6 @@
 // Original PopulateContents(), as data. tools/scripts/port-scripts/extract_populate.py turns the DM procs into tiny
 // programs (server/data/vm/populate.json) and this runs them: lockers get their gear, boxes their stuff,
 // emergency closets their coin flip of oxygen tanks. 1% of emergency closets still delete themselves. Teehee
-import fs from "node:fs";
 import path from "node:path";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";

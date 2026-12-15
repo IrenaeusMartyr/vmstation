@@ -556,6 +556,11 @@ cultHooks.bloodTarget = (m) => cultTeamOf(m)?.bloodTarget ?? null;
 mindswapResistantRoles.push(Cultist);
 registerAntag(Cultist, CultMaster);
 
+// enslave_mind_to_creator(): a cultist's creation is of the cult
+world.events.on("mindEnslaved", (mind: Mind, creator: Mob) => {
+  if (isCultist(creator)) addCultist(mind);
+});
+
 // remove_antag_for_borging() (game_mode.dm): the brain going into a cyborg leaves the cult first
 world.events.on("removeAntagForBorging", (mob: Mob) => {
   if (mob.mind) removeCultist(mob.mind, false, false);

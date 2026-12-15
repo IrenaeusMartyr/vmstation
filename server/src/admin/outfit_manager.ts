@@ -102,7 +102,7 @@ function deleteOutfit(p: Player, O: CustomOutfit) {
 
 /** load_outfit() */
 async function loadOutfit(p: Player) {
-  const filedata = await prompts.file(p, "File", "Pick outfit json file:");
+  const filedata = (await prompts.file(p, "File", "Pick outfit json file:"))?.text;
   if (!filedata) return;
   let json: Record<string, unknown> | null = null;
   try {

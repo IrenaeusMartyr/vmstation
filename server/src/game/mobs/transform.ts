@@ -21,6 +21,7 @@ import { applyPrefName, CustomNameId } from "./naming";
 import { stopTitleMusic } from "../ambience";
 import { messageAdmins } from "../announce";
 import type { Player } from "../../net/player";
+import { StartLandmark } from "../effects/effects";
 
 /** The hidden body before it's deleted: items dropped, the icon gone, the bodyparts deleted */
 function shedBody(H: Human) {
@@ -45,12 +46,12 @@ export function aiize(M: Mob, transferAfter = true, preferenceSource: Player | n
     M.icon = "";
     M.invisibility = 101;
   }
-  const starts = [...world.atoms.values()].filter((a) => a.isType("/obj/effect/landmark/start/ai") && !a.destroyed);
+  const starts = [...world.atoms.values()].filter((a): a is StartLandmark => a instanceof StartLandmark && a.isType("/obj/effect/landmark/start/ai") && !a.destroyed);
   let landmarkLoc: Turf[] = [];
   for (const sloc of starts) {
     const T = sloc.getTurf();
     if (!T || T.contents.some((c) => c.isType("/mob/living/silicon/ai"))) continue;
-    if ((sloc as typeof sloc & { primaryAi?: boolean }).primaryAi) {
+    if (sloc.primaryAi) {
       landmarkLoc = [T];
       break;
     }

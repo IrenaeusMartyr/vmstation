@@ -102,6 +102,9 @@ function allContents(a: Atom): Atom[] {
   return out;
 }
 
+/** Silicons and admin ghosts may work the safeties */
+const canToggleSafety = (user: Mob) => user instanceof Silicon || (user instanceof Observer && !!user.client?.isAdmin());
+
 export class HolodeckComputer extends Computer implements UIHost {
   override type = "/obj/machinery/computer/holodeck";
   /** blob_act(): the program shuts down first */
@@ -109,7 +112,7 @@ export class HolodeckComputer extends Computer implements UIHost {
     this.emergencyShutdown();
     return super.blobAct(B);
   }
-  uiKind = "tgui_page";
+  uiKind = "holodeck";
   uiSize: [number, number] = [400, 500];
   linked: Area | null = null;
   program: Area | null = null;
@@ -170,19 +173,13 @@ export class HolodeckComputer extends Computer implements UIHost {
     return this.name;
   }
   uiData(user: Mob) {
-    const btn = (label: string, act: string, p: Record<string, unknown> = {}, on = false) => on ? `<span class='linkOn'>${e(label)}</span>` : `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${e(label)}</a>`;
-    const canToggle = user instanceof Silicon || (user instanceof Observer && !!user.client?.isAdmin());
-    let html = "<div class='statusDisplay'><h3>Holodeck Controls</h3>";
-    if (canToggle) html += `<div>Safety: ${btn(this.emagged ? "Off" : "On", "safety")}</div>`;
-    html += "<h4>Default Programs</h4>";
-    for (const p of this.programCache) html += `<div>${btn(p.name, "load_program", { type: p.type }, this.program?.type === p.type)}</div>`;
-    html += "</div>";
-    if (this.emagged) {
-      html += "<div class='statusDisplay'><h4 class='bad'>Dangerous Programs</h4>";
-      for (const p of this.emagPrograms) html += `<div>${btn(p.name, "load_program", { type: p.type }, this.program?.type === p.type)}</div>`;
-      html += "</div>";
-    }
-    return { html };
+    return {
+      default_programs: this.programCache,
+      emagged: this.emagged,
+      emag_programs: this.emagged ? this.emagPrograms : [],
+      program: this.program?.type ?? null,
+      can_toggle_safety: canToggleSafety(user),
+    };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action === "load_program") {
@@ -192,7 +189,7 @@ export class HolodeckComputer extends Computer implements UIHost {
       const A = world.areas.get(type);
       if (A) this.loadProgram(A);
     } else if (action === "safety") {
-      if (!(user instanceof Silicon) && !(user instanceof Observer && user.client?.isAdmin())) return false;
+      if (!canToggleSafety(user)) return false;
       this.objFlags ^= EMAGGED;
       if (this.emagged && this.program && this.emagPrograms.some((p) => p.name === this.program!.name)) this.emergencyShutdown();
       this.nerf(this.emagged);

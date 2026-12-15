@@ -14,7 +14,7 @@ import type { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { subtypesOf } from "../../engine/typetree";
 import { Reagent, ReagentMethod, REM, REAGENTS_METABOLISM, registerReagent } from "./reagent";
-import { Living } from "../mobs/living";
+import { ON_FOOT, Living } from "../mobs/living";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL, randomizeHuman } from "../mobs/human";
 import { Monkey } from "../mobs/monkey";
 import { Silicon } from "../mobs/silicon";
@@ -883,7 +883,7 @@ class NitrylReagent extends Reagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.addMovespeedModifier(this.type, -1);
+    L.addMovespeedModifier(this.type, -1, ON_FOOT);
   }
 
   override onMobEndMetabolize(L: Living): void {

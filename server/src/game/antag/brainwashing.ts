@@ -1,7 +1,7 @@
 // antagonists/brainwashing/brainwashing.dm: brainwash() imprints directives on a mind as a Brainwashed Victim's
 // objectives. The brainwashing surgery, the brainwashing implant chair and the mind control nanites give them; brain
 // surgery, a lobotomy, a mindshield and the nanites switching off take them away.
-import { escapeHtml as e } from "../../engine/atom";
+import { escapeHtml as e, escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Carbon } from "../mobs/human";
 import type { Living } from "../mobs/living";
@@ -91,7 +91,7 @@ export function brainwash(L: Living, directives: string | string[]): void {
     for (const O of list) fresh.objectives.push(new BrainwashingObjective(O));
     M.addAntagDatum(fresh);
   }
-  deadchatBroadcast(` has been brainwashed with the following objectives: ${englishList(list)}.`, L.name, { follow: L });
+  deadchatBroadcast(` has been brainwashed with the following objectives: ${escapeHtml(englishList(list))}.`, `<b>${escapeHtml(L.name)}</b>`, { follow: L, turf: L.getTurf() });
 }
 
 /** mind.remove_antag_datum(/datum/antagonist/brainwashed), if they are one */

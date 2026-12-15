@@ -3,7 +3,7 @@
 import type { AdminHelp } from "../admin/ahelp";
 import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type LightingPacket, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
+import { S2C, type LightingPacket, type PictureWindow, PICTURE_OFFSET, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { BLIND, SEE_MOBS, SEE_OBJS, SEE_TURFS, type ClickIntercept, type Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -19,6 +19,8 @@ import { soundFile } from "../engine/sound_files";
 /** SAVEFILE_VERSION_MAX: 1, hotkeys on by default */
 export const SAVEFILE_VERSION_MAX = 1;
 import type { Mind } from "../game/mind";
+import type { PictureInPicture } from "../game/picture_in_picture";
+import { mirageTurf } from "../game/space_transition";
 
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
@@ -28,6 +30,10 @@ interface Known {
   mv: number;
   x: number;
   y: number;
+  /** How far off its own tile it was sent: in the view itself, in a picture-in-picture window (PICTURE_OFFSET) or past
+   *  the edge of space */
+  shift: number;
+  shiftY: number;
 }
 
 /** The backbag preferences (GLOB.backbaglist) */
@@ -397,6 +403,8 @@ export class Player {
   /** client.screen: screen objects that belong to the client rather than its mob (build mode's buttons), and what
    *  clicking each does */
   screen = new Map<string, NonNullable<HudPacket["screenObjs"]>[number] & { click(p: Player, mods: { button?: unknown; shift?: unknown; ctrl?: unknown; alt?: unknown }): void }>();
+  /** The picture-in-picture windows on the screen */
+  pictures = new Set<PictureInPicture>();
   /** client.images: overlays only this client sees, on the atoms they're on */
   images = new Map<Atom, Overlay[]>();
   /** AI_Interact: as an admin ghost, use machines as an AI would */
@@ -470,6 +478,7 @@ export class Player {
   private hudDirty = true;
   private lastStat = "";
   private lastMaskKey = "";
+  private lastPictures: string | null = null;
   private lastStaticKey = "";
   private lastAiDetectKey = "";
   statTick = 0;
@@ -537,6 +546,22 @@ export class Player {
     if (!r) return;
     this.inputRequests.delete(id);
     r(text);
+  }
+  private pings = new Map<number, number>();
+  private nextPing = 1;
+  /** client/ping(): how long a message takes to the client and back */
+  ping() {
+    const id = this.nextPing++;
+    this.pings.clear();
+    this.pings.set(id, performance.now());
+    this.send(S2C.ping, { id });
+  }
+  /** client/display_ping() */
+  answerPing(id: number) {
+    const sent = this.pings.get(id);
+    if (sent === undefined) return;
+    this.pings.delete(id);
+    this.toChat(`<span class='notice'>Round trip ping took ${Math.round(performance.now() - sent)}ms</span>`);
   }
   /** winset(client, "input", "text=..."): set the input bar's text */
   winsetInputText(text: string) {
@@ -607,6 +632,7 @@ export class Player {
     this.lastLighting = "";
     this.lastViewRange = -1;
     this.lastMaskKey = "";
+    this.lastPictures = null;
     this.lastStaticKey = "";
     this.lastAiDetectKey = "";
     this.hudDirty = true;
@@ -690,8 +716,8 @@ export class Player {
         const ap = game.viewerAppearance(mob, a, base);
         return ap.invisible ? { ...ap, invisible: false } : ap;
       };
-      /** Returns whether the atom was sent */
-      const consider = (a: Atom): boolean => {
+      /** Returns whether the atom was sent. shift and shiftY: how far east and north of its tile it is laid out */
+      const consider = (a: Atom, shift = 0, shiftY = 0): boolean => {
         // Some things are only there for certain people (an imaginary friend)
         const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
         if (only && !only.call(a, mob)) return false;
@@ -700,6 +726,7 @@ export class Player {
         if (sight & BLIND && !piped && a !== mob.eye && !(a.isTurf() ? sight & SEE_TURFS : (a as Partial<Mob>).isMob?.() ? sight & SEE_MOBS : sight & SEE_OBJS)) return false;
         const tr = a.invisibility > seeInvis && trayed(a) && !piped;
         if (a.invisibility > seeInvis && !tr && !piped) return false;
+        if (seen.has(a.id)) return true;
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
         // (the diagnostic hud also tags mechs and electrified airlocks)
@@ -715,18 +742,19 @@ export class Player {
           }
         }
         const k = this.known.get(a.id);
-        if (!k) {
+        // Something that has gone between the view, a picture-in-picture window and the edge of space is sent afresh
+        if (!k || k.shift !== shift || k.shiftY !== shiftY) {
           const snap = (tr ? ghostly(look(a)) : look(a)) as AtomSnapshot;
           snap.id = a.id;
           const t = a.getTurf()!;
-          snap.x = t.x;
-          snap.y = t.y;
+          snap.x = t.x + shift;
+          snap.y = t.y + shiftY;
           snap.z = t.z;
           if (a.isTurf()) snap.turf = true;
           add.push(snap);
           const anim = (a as Atom & { loopAnimation?: FxPacket | null }).loopAnimation;
           if (anim) animations.push(anim);
-          this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: t.x, y: t.y });
+          this.known.set(a.id, { v: a.appearanceVersion, mv: (a as Movable).moveVersion ?? 0, x: snap.x, y: snap.y, shift, shiftY });
           return true;
         }
         if (k.v !== a.appearanceVersion) {
@@ -737,10 +765,12 @@ export class Player {
         if (mv !== undefined && mv !== k.mv) {
           k.mv = mv;
           const t = a.getTurf()!;
-          if (t.x !== k.x || t.y !== k.y) {
-            k.x = t.x;
-            k.y = t.y;
-            move.push({ id: a.id, x: t.x, y: t.y, glide: (a as Movable).glideMs, dir: a.dir });
+          const x = t.x + shift;
+          const y = t.y + shiftY;
+          if (x !== k.x || y !== k.y) {
+            k.x = x;
+            k.y = y;
+            move.push({ id: a.id, x, y, glide: (a as Movable).glideMs, dir: a.dir });
           }
         }
         return true;
@@ -759,7 +789,15 @@ export class Player {
           const hidden = !!t && !!obscured && obscured(t);
           staticStr += hidden ? "1" : "0";
           let shown = false;
-          if (t && !(hidden && camStatic!.opaque)) {
+          // Past the edge of space, the level it leads to
+          const beyond = t && inSight && !obscured ? mirageTurf(x0 + mx, y, eye.z) : null;
+          if (t && beyond) {
+            const east = t.x - beyond.x;
+            const north = t.y - beyond.y;
+            shown = consider(beyond, east, north);
+            for (const c of beyond.contents) consider(c, east, north);
+            for (const c of t.contents) consider(c);
+          } else if (t && !(hidden && camStatic!.opaque)) {
             if (inSight || seeTurfs) shown = consider(t);
             for (const c of t.contents) {
               if (inSight || ((c as Partial<Mob>).isMob?.() ? seeMobs : seeObjs)) shown = consider(c) || shown;
@@ -797,11 +835,17 @@ export class Player {
       // Lights around corners and off the edge of the screen still light what you can see, and walls you can't see
       // still stop light; but only what this eye's picture needs is sent (see lightingAround). An eye that sees
       // turfs, objects or mobs through walls is sent the whole neighbourhood
-      const lighting = this.lightingAround(eye, half, seeTurfs || seeObjs || seeMobs ? null : mask);
+      const lighting = this.lightingAround(x0, yTop, w, w, eye.z, seeTurfs || seeObjs || seeMobs ? null : mask);
       const lightingKey = JSON.stringify(lighting);
       if (lightingKey !== this.lastLighting) {
         this.lastLighting = lightingKey;
         frame.lighting = lighting;
+      }
+      const pictures = this.pictureWindows(consider);
+      const picturesKey = pictures.length ? JSON.stringify(pictures) : "";
+      if (picturesKey !== this.lastPictures) {
+        this.lastPictures = picturesKey;
+        frame.pictures = pictures;
       }
     }
     for (const id of this.known.keys()) {
@@ -820,6 +864,38 @@ export class Player {
     return Object.keys(frame).length ? frame : null;
   }
 
+  /** The picture-in-picture windows, after sending what is in them. vis_contents shows turfs whatever the line of sight,
+   *  so a window hides only what its camera static covers */
+  private pictureWindows(consider: (a: Atom, shift: number) => boolean): PictureWindow[] {
+    const out: PictureWindow[] = [];
+    for (const P of this.pictures) {
+      const B = P.block();
+      const w = B?.w ?? 0;
+      const h = B?.h ?? 0;
+      const shift = (B?.z ?? 0) * PICTURE_OFFSET;
+      const open = new Uint8Array(w * h);
+      let hidden = "";
+      for (let row = 0; B && row < h; row++) {
+        for (let col = 0; col < w; col++) {
+          const t = world.turfAt(B.x0 + col, B.yTop - row, B.z);
+          const covered = !t || P.obscures(t);
+          hidden += covered ? "1" : "0";
+          if (covered) continue;
+          open[row * w + col] = 1;
+          consider(t, shift);
+          for (const c of t.contents) consider(c, shift);
+        }
+      }
+      const lighting = B && this.lightingAround(B.x0, B.yTop, w, h, B.z, open);
+      if (lighting) {
+        lighting.x0 += shift;
+        for (const src of lighting.sources) src.x += shift;
+      }
+      out.push({ id: P.id, loc: P.screenLoc, width: P.width, height: P.height, highlighted: P.highlighted, x0: (B?.x0 ?? 0) + shift, y0: B?.yTop ?? 0, w, h, static: hidden, lighting });
+    }
+    return out;
+  }
+
   /**
    * The lighting of what the eye sees: opaque tiles, unlit (fullbright) tiles and light sources, over the view plus a
    * margin as wide as the longest light. A light's source is its top atom's tile: whatever it's on, or for a light
@@ -831,28 +907,30 @@ export class Player {
    * behind a wall, or a door opening in a room the eye cannot see into, is not in the packet. The client draws the
    * same picture from it as from the whole neighbourhood (lighting.ts computeCorners)
    */
-  private lightingAround(eye: Turf, half: number, sight: Uint8Array | null): LightingPacket {
+  private lightingAround(left: number, top: number, sw: number, sh: number, z: number, sight: Uint8Array | null): LightingPacket {
     const M = 9;
-    const x0 = eye.x - half - M;
-    const y0 = eye.y + half + M;
-    const w = (half + M) * 2 + 1;
-    const h = w;
+    const x0 = left - M;
+    const y0 = top + M;
+    const w = sw + M * 2;
+    const h = sh + M * 2;
     const op = new Uint8Array(w * h);
     const full = new Uint8Array(w * h);
     const sources: LightingPacket["sources"] = [];
     for (let row = 0; row < h; row++) {
       for (let col = 0; col < w; col++) {
-        const t = world.turfAt(x0 + col, y0 - row, eye.z);
+        const x = x0 + col;
+        const y = y0 - row;
+        const t = mirageTurf(x, y, z) ?? world.turfAt(x, y, z);
         if (!t) {
           full[row * w + col] = 1;
           continue;
         }
         let opaque = t.opacity;
-        if (t.lightRange > 0 && t.lightPower) sources.push({ x: t.x, y: t.y, range: t.lightRange, power: t.lightPower, color: t.lightColor });
+        if (t.lightRange > 0 && t.lightPower) sources.push({ x, y, range: t.lightRange, power: t.lightPower, color: t.lightColor });
         for (const c of t.contents) {
           if (c.opacity) opaque = true;
-          if (c.lightRange > 0 && c.lightPower) sources.push({ x: t.x, y: t.y, range: c.lightRange, power: c.lightPower, color: c.lightColor });
-          for (const cc of c.contents) if (cc.lightRange > 0 && cc.lightPower) sources.push({ x: t.x, y: t.y, range: cc.lightRange, power: cc.lightPower, color: cc.lightColor });
+          if (c.lightRange > 0 && c.lightPower) sources.push({ x, y, range: c.lightRange, power: c.lightPower, color: c.lightColor });
+          for (const cc of c.contents) if (cc.lightRange > 0 && cc.lightPower) sources.push({ x, y, range: cc.lightRange, power: cc.lightPower, color: cc.lightColor });
         }
         if (opaque) op[row * w + col] = 1;
         if (!t.area || !t.area.dynamicLighting || t.plane === -95) full[row * w + col] = 1;
@@ -865,9 +943,8 @@ export class Player {
     };
     if (!sight) return { x0, y0, w, h, opaque: bits(op), fullbright: bits(full), sources };
     // The tiles whose corners the eye's picture draws on: those in sight and their neighbours
-    const sw = half * 2 + 1;
     const lit = new Uint8Array(w * h);
-    for (let my = 0; my < sw; my++) {
+    for (let my = 0; my < sh; my++) {
       for (let mx = 0; mx < sw; mx++) {
         if (!sight[my * sw + mx]) continue;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) lit[(my + M + dy) * w + mx + M + dx] = 1;
@@ -925,6 +1002,7 @@ export class Player {
 
   /** Stick this player into a mob */
   setMob(mob: Mob | null) {
+    this.pictures.clear();
     // coming out of the lobby (no mob yet): the ticker may already have cleared inLobby
     const fromLobby = this.inLobby || !this.mob;
     const old = this.mob;

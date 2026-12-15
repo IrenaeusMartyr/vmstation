@@ -10,7 +10,9 @@ import type { Trait } from "../engine/traits";
 import type { Player } from "../net/player";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
-import { log, LogCategory } from "../log";
+import { adminLookupFlw } from "./admin_links";
+import { browse } from "./browse";
+import { messageAdminsHtml } from "./announce";
 import type { AntagDatum, AntagTeam } from "./antag/antag";
 import type { Objective } from "./antag/objective";
 import { type AntagHud, transferAntagHuds } from "./antag/antag_hud";
@@ -201,26 +203,39 @@ export class Mind {
     this.current?.toChat(lines.join("<br>"));
   }
 
-  /** show_memory(): the Notes verb */
-  showMemory(recipient: Mob): void {
-    const name = this.current?.realName ?? this.name ?? "Unknown";
-    const lines = [`<b>${escapeHtml(name)}'s Memories:</b>`, this.memory];
-    for (const datum of this.antagDatums) if (datum.antagMemory) lines.push(datum.antagMemory);
+  /** show_memory(): notes and objectives, in a window or, if there are any, in chat */
+  showMemory(recipient: Mob, window = true): void {
+    const name = this.current?.realName ?? this.name ?? "";
+    let output = `<B>${escapeHtml(name)}'s Memories:</B><br>${this.memory}`;
+    for (const datum of this.antagDatums) output += datum.antagMemory;
     const objectives = this.getAllObjectives();
     if (objectives.length) {
-      lines.push("<b>Objectives:</b>");
-      objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
+      output += "<B>Objectives:</B>";
+      objectives.forEach((objective, i) => {
+        output += `<br><B>Objective #${i + 1}</B>: ${escapeHtml(objective.explanationText)}`;
+        const others = objective.getOwners().filter((M) => M !== this);
+        if (others.length) output += `<ul>${others.map((M) => `<li>Conspirator: ${escapeHtml(M.name ?? "")}</li>`).join("")}</ul>`;
+      });
     }
-    recipient.toChat(lines.filter(Boolean).join("<br>"));
+    if (window) browse(recipient, output, "memory");
+    else if (objectives.length || this.memory) recipient.toChat(`<i>${output}</i>`);
   }
 
   /** enslave_mind_to_creator(): golems and emagged clones serve whoever made them */
   enslaveMindToCreator(creator: Mob): void {
+    // The creator's cause takes them in: the cult, the revolution, Ratvar or the operatives
+    world.events.emit("mindEnslaved", this, creator);
     this.enslavedTo = creator;
-    const creatorMind = creator.mind;
-    // A servant of an antagonist is on their side; a servant of the crew is not an antagonist
-    if (creatorMind?.isAntag()) this.specialRole = creatorMind.specialRole ?? "servant";
-    log(LogCategory.Game, `${this.userkey} was enslaved to ${creator.userkey}`);
+    const current = this.current as (Mob & { faction?: string[] }) | null;
+    const master = creator as Mob & { faction?: string[] };
+    if (current?.faction && master.faction) {
+      const shared = [...new Set([...current.faction, ...master.faction])];
+      current.faction = [...shared];
+      master.faction = [...shared];
+    }
+    if (!current || !creator.mind?.specialRole) return;
+    messageAdminsHtml(`${adminLookupFlw(current)} has been created by ${adminLookupFlw(creator)}, an antagonist.`);
+    current.toChat(`<span class='userdanger'>Despite your creators current allegiances, your true master remains ${escapeHtml(creator.realName)}. If their loyalties change, so do yours. This will never change unless your creator's body is destroyed.</span>`);
   }
 }
 
@@ -249,6 +264,11 @@ export function mindInitialize(mob: Mob): Mind {
   }
   return mind;
 }
+
+// living/Login(): what they know and what they're after
+world.events.on("mobLogin", (mob: Mob) => {
+  if (!mob.isType("/mob/dead")) mob.mind?.showMemory(mob, false);
+});
 
 /** mob/proc/sync_mind(): called when a client takes control of a living mob */
 export function syncMind(mob: Mob): Mind {

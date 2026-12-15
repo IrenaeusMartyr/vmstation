@@ -251,7 +251,7 @@ export class Spacevine extends Structure {
     this.master?.vineDestroyed(this);
     this.mutations = [];
     this.opacity = false;
-    this.unbuckleAll();
+    this.unbuckleAllMobs(true);
     super.destroy();
   }
   /** on_chem_effect(): plant-b-gone kills it half the time */
@@ -284,22 +284,8 @@ export class Spacevine extends Structure {
   /** attack_hand ignores the parent's return value: mutations react, then you try to pull free */
   override attackHand(user: Mob) {
     for (const m of this.mutations) m.onHit(this, user, null, 0);
-    for (const b of [...this.buckledMobs]) if (b instanceof Living) void this.userUnbuckle(b, user);
+    this.userUnbuckleMob(user, user);
     return super.attackHand(user);
-  }
-  /** user_unbuckle_mob() */
-  async userUnbuckle(m: Living, user: Mob) {
-    if (m.buckledTo !== this) return;
-    this.unbuckle(m);
-    m.unbuckledBy(this, user);
-  }
-  unbuckle(m: Living) {
-    m.buckledTo = null;
-    this.buckledMobs = this.buckledMobs.filter((x) => x !== m);
-    m.updateHud?.();
-  }
-  unbuckleAll() {
-    for (const b of [...this.buckledMobs]) if (b instanceof Living) this.unbuckle(b);
   }
   grow() {
     if (!this.energy) {
@@ -328,9 +314,7 @@ export class Spacevine extends Structure {
     for (const mu of this.mutations) mu.onBuckle(this, m);
     if (m.stat !== Stat.Dead && m.buckledTo !== this && !m.buckledTo) {
       m.toChat(`<span class='danger'>The vines ${pick(["wind", "tangle", "tighten"])} around you!</span>`);
-      m.buckledTo = this;
-      this.buckledMobs.push(m);
-      m.updateHud?.();
+      this.buckleMob(m, true);
     }
   }
   spread() {

@@ -6,16 +6,18 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import { Item, ABSTRACT } from "../../engine/item";
-import type { Movable, ThrownThing } from "../../engine/movable";
+import { PASSTABLE, type Movable, type ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
 import { SSobj } from "../../controllers/subsystems";
 import { Structure } from "./structures";
 import { Living, GRAB_AGGRESSIVE } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { caltropCrossed, CALTROP_BYPASS_SHOES } from "../components/caltrop";
 import { airOf, SSair } from "../atmos/air";
-import { ReagentContainer } from "../reagents/containers";
-import { prob } from "../util";
+import { prob, theName, clamp, rand } from "../util";
+import type { Turf } from "../../engine/turf";
+import type { Overlay } from "@vmstation/shared";
+import { newStack, Stack } from "../items/items";
+import { prompts } from "../input";
 
 const e = escapeHtml;
 
@@ -183,8 +185,6 @@ export class Bonfire extends Structure {
   override type = "/obj/structure/bonfire";
   burning = false;
   grill = false;
-  /** A rod stake you can tie people to */
-  stake = false;
   fireStackStrength = 5;
   get burnIcon() {
     return "bonfire_on_fire";
@@ -197,84 +197,67 @@ export class Bonfire extends Structure {
     SSobj.processing.delete(this);
     super.destroy();
   }
-  override canPass(mover: Movable) {
-    if (mover.throwing) return true;
-    return !this.density;
+  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+    return !!(mover.passFlags & PASSTABLE) || !!mover.throwing || super.canPass(mover, target, from);
   }
-  override buildOverlays() {
-    const o: { icon: string; state: string; pixelY?: number; layer?: number }[] = [];
-    if (this.stake) o.push({ icon: this.icon, state: "bonfire_rod", pixelY: 16, layer: 2.8 });
+  override buildOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    if (this.canBuckle) o.push({ icon: this.icon, state: "bonfire_rod", py: 16, layer: -1 });
     if (this.grill) o.push({ icon: this.icon, state: "bonfire_grill" });
     return o;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/stack/rods") && !this.stake && !this.grill) {
-      // There's no list prompt here, so: grab intent makes a stake, anything else a grill
-      const rods = item as Item & { use(n: number): boolean };
-      if (!rods.use(1)) return true;
-      if (user.intent === Intent.Grab) {
-        this.stake = true;
-        user.toChat(`<span class='italics'>You add a rod to ${e(this.name)}.</span>`);
+  override async attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (item instanceof Stack && item.isType("/obj/item/stack/rods") && !this.canBuckle && !this.grill) {
+      const choice = await prompts.choose(user, "What would you like to construct?", ["Stake", "Grill"]);
+      if (this.destroyed || item.destroyed || !choice || this.canBuckle || this.grill) return true;
+      item.use(1);
+      if (choice === "Stake") {
+        // Only the restrained can be tied to it
+        this.canBuckle = true;
+        this.buckleRequiresRestraints = true;
+        user.toChat(`<span class='italics'>You add a rod to ${theName(this.name)}.</span>`);
       } else {
         this.grill = true;
-        user.toChat(`<span class='italics'>You add a grill to ${e(this.name)}.</span>`);
+        user.toChat(`<span class='italics'>You add a grill to ${theName(this.name)}.</span>`);
       }
       this.updateIcon();
-      return true;
     }
     if (item.isHot()) this.startBurning();
     if (!this.grill) return true;
-    if (user.intent === Intent.Harm || item.itemFlags & ABSTRACT) return super.attackBy(item, user);
-    // Set it on the grill
-    if (user.unequip(item, true)) item.forceMove(this.getTurf());
+    if (user.intent === Intent.Harm || item.itemFlags & ABSTRACT) return super.attackBy(item, user, params);
+    if (item.loc !== user || !user.transferItemTo(item, this.getTurf()!)) return true;
+    // Where it was clicked, without leaving the tile
+    const x = Number(params?.["icon-x"]), y = Number(params?.["icon-y"]);
+    if (!x || !y) return true;
+    item.pixelX = clamp(x - 16, -16, 16);
+    item.pixelY = clamp(y - 16, -16, 16);
     return true;
   }
   override attackHand(user: Mob) {
-    const victim = this.buckledMobs[0] as Living | undefined;
-    if (victim) {
-      this.unbuckle(victim);
-      victim.visibleMessage(`${e(user.name)} unties ${e(victim.name)} from ${e(this.name)}.`);
-      return true;
-    }
+    if (super.attackHand(user)) return true;
     if (this.burning) return user.toChat(`<span class='warning'>You need to extinguish ${e(this.name)} before removing the logs!</span>`), true;
-    void this.dismantle(user);
+    if (!this.hasBuckledMobs()) void this.dismantle(user);
     return true;
   }
   async dismantle(user: Mob) {
-    if (!(await user.doAfter(50, this))) return;
+    if (!(await user.doAfter(50, this)) || this.destroyed) return;
     for (let i = 0; i < 5; i++) {
-      const log = world.spawn<Item>("/obj/item/grown/log", this.getTurf()!);
-      log.pixelX += 1 + Math.floor(Math.random() * 4);
-      log.pixelY += 1 + Math.floor(Math.random() * 4);
+      const log = world.spawn<Item>("/obj/item/grown/log", this.loc);
+      log.pixelX += rand(1, 4);
+      log.pixelY += rand(1, 4);
     }
-    if (this.stake || this.grill) world.spawn("/obj/item/stack/rods", this.getTurf()!, { amount: 1 });
+    if (this.canBuckle || this.grill) newStack("/obj/item/stack/rods", this.loc, 1);
     this.qdel();
   }
-  /** Dragging a restrained mob onto a staked bonfire ties them to it */
-  override async mouseDrop(dropped: Atom, user: Mob) {
-    if (!this.stake || !(dropped instanceof Living) || this.buckledMobs.length || !user.adjacent(this) || !user.adjacent(dropped)) return false;
-    if (!(dropped instanceof Human && dropped.handcuffed)) return user.toChat(`<span class='warning'>${e(dropped.name)} needs to be restrained first!</span>`), true;
-    if (!(await user.doAfter(20, dropped, { needHands: false }))) return true;
-    dropped.forceMove(this.getTurf());
-    dropped.buckledTo = this;
-    this.buckledMobs.push(dropped);
-    dropped.pixelY += 13;
-    user.visibleMessage(`<span class='warning'>${e(user.name)} ties ${e(dropped.name)} to ${e(this.name)}!</span>`);
-    dropped.updateHud();
+  override buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    if (!super.buckleMob(M, force, checkLoc, user)) return false;
+    M.pixelY += 13;
     return true;
   }
-  /** user_unbuckle_mob() */
-  async userUnbuckle(m: Living, user: Mob) {
-    if (m.buckledTo !== this) return;
-    this.unbuckle(m);
-    m.unbuckledBy(this, user);
-  }
-  unbuckle(m: Living) {
-    if (m.buckledTo !== this) return;
-    m.buckledTo = null;
-    this.buckledMobs = this.buckledMobs.filter((x) => x !== m);
-    m.pixelY -= 13;
-    m.updateHud();
+  override unbuckleMob(M: Mob, force = false): Mob | null {
+    const freed = super.unbuckleMob(M, force);
+    if (freed) freed.pixelY -= 13;
+    return freed;
   }
   checkOxygen() {
     const air = airOf(this.getTurf());
@@ -367,6 +350,16 @@ export class Holohoop extends Structure {
   }
 }
 
+/** towercap.dm: bamboo stakes that go right through a shoe */
+export class PunjiSticks extends Structure {
+  override type = "/obj/structure/punji_sticks";
+  override crossed(AM: Movable, oldLoc: Atom | null) {
+    super.crossed(AM, oldLoc);
+    caltropCrossed(this, AM, 20, 30, 100, CALTROP_BYPASS_SHOES);
+  }
+}
+
+registerType("/obj/structure/punji_sticks", PunjiSticks);
 registerType("/obj/structure/showcase", Showcase);
 registerType("/obj/structure/fireplace", Fireplace);
 registerType("/obj/structure/bonfire", Bonfire);

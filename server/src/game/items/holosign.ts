@@ -14,6 +14,7 @@ import { typeExists } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
+import { Cyborg } from "../mobs/silicon";
 import { diseasesOf } from "../disease/disease";
 import { airUpdate } from "../atmos/air";
 
@@ -112,9 +113,7 @@ export class Holosign extends Structure {
   override destroy() {
     this.projector?.signs.delete(this);
     this.projector = null;
-    const t = this.getTurf();
     super.destroy();
-    if (t && this.isType("/obj/structure/holosign/barrier/atmos")) airUpdate(t);
   }
 }
 
@@ -195,5 +194,28 @@ export class HolosignCreator extends Item {
   }
 }
 
+/** A peacekeeper cyborg's energy barrier projector. Emagged, using it in hand switches between the ordinary fields and
+ * charged ones that shock whoever touches them */
+export class CyborgHolosignCreator extends HolosignCreator {
+  override type = "/obj/item/holosign_creator/cyborg";
+  shock = false;
+
+  override attackSelf(user: Mob) {
+    if (!(user instanceof Cyborg) || (!this.shock && !user.emagged)) return super.attackSelf(user);
+    if (this.shock) {
+      user.toChat("<span class='notice'>You clear all active holograms, and reset your projector to normal.</span>");
+      this.holosignType = "/obj/structure/holosign/barrier/cyborg";
+      this.creationTime = 5;
+    } else {
+      user.toChat("<span class='warning'>You clear all active holograms, and overload your energy projector!</span>");
+      this.holosignType = "/obj/structure/holosign/barrier/cyborg/hacked";
+      this.creationTime = 30;
+    }
+    for (const s of [...this.signs]) s.qdel();
+    this.shock = !this.shock;
+  }
+}
+
 registerType("/obj/item/holosign_creator", HolosignCreator);
+registerType("/obj/item/holosign_creator/cyborg", CyborgHolosignCreator);
 registerType("/obj/structure/holosign", Holosign);

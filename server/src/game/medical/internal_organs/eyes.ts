@@ -379,7 +379,7 @@ export function updateSight(C: Carbon) {
   if (G) {
     C.sight |= Number(G.visionFlags ?? initial<number>(G.type, "visionFlags") ?? 0);
     C.seeInDark = Math.max(Number(G.darknessView ?? initial<number>(G.type, "darknessView") ?? 2), C.seeInDark);
-    if (G.invisOverride) C.seeInvisible = G.invisOverride;
+    C.seeInvisible = G.invisOverride || Math.min(G.invisView ?? initial<number>(G.type, "invisView") ?? C.seeInvisible, C.seeInvisible);
     if (G.lightingAlpha !== null && G.lightingAlpha !== undefined) C.lightingAlpha = Math.min(C.lightingAlpha, G.lightingAlpha);
   }
   if (C.hasTrait(Trait.ThermalVision)) {

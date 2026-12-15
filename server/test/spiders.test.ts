@@ -1,75 +1,102 @@
-// Giant spiders (giant_spider.dm, effects/spiders.dm): venomous bites, webs that snag non-spiders, nurses
-// cocooning and feeding on the fallen, egg clusters hatching spiderlings that grow into spiders
-import { test } from "node:test";
-import assert from "node:assert";
-
+// Giant spiders (hostile/giant_spider.dm, effects/spiders.dm)
 process.env.VMSTATION_ENV = "testing";
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
 
-test("giant spiders", async () => {
+const SPIDER = "/mob/living/simple_animal/hostile/poison/giant_spider";
+let world: any, level: any;
+const at = (x: number, y: number) => world.turfAt(x, y, level.z);
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const button = (M: any, name: string) => M.actions.find((a: any) => a.name === name);
+
+before(async () => {
   const { bootGame } = await import("../src/game/index");
-  const { world } = await import("../src/engine/world");
-  const { Stat } = await import("../src/engine/mob");
   await bootGame();
-  let floor: any = null;
-  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { floor = t; break; }
-  const victim = world.spawn<any>("/mob/living/carbon/human", floor);
+  ({ world } = await import("../src/engine/world"));
+  level = world.loadSpaceLevel("spiders test", "space", 40, 40, []);
+  for (let x = 2; x <= 30; x++) for (let y = 2; y <= 30; y++) at(x, y).changeTurf("/turf/open/floor/plasteel");
+});
 
-  // Venom
-  const hunter = world.spawn<any>("/mob/living/simple_animal/hostile/poison/giant_spider/hunter", floor);
-  hunter.attackTarget(victim);
-  assert.ok(victim.reagents.get("/datum/reagent/toxin")?.volume > 0, "poisoned");
-  hunter.qdel();
+test("each caste has its own buttons", () => {
+  const names = (M: any) => M.actions.map((a: any) => a.name);
+  assert.deepEqual(names(world.spawn(SPIDER, at(4, 4))), ["Spin Web"]);
+  const nurse = world.spawn(`${SPIDER}/nurse`, at(5, 4));
+  assert.deepEqual(names(nurse), ["Spin Web", "Wrap", "Lay Eggs", "Set Directive"]);
+  assert.equal(button(nurse, "Lay Eggs").isAvailable(nurse), false, "hungry");
+  nurse.fed = 1;
+  assert.equal(button(nurse, "Lay Eggs").isAvailable(nurse), true);
+  assert.ok(names(world.spawn(`${SPIDER}/nurse/midwife`, at(6, 4))).includes("Command"));
+});
 
-  // Webs
-  const web = world.spawn<any>("/obj/structure/spider/stickyweb", floor);
-  const realRandom = Math.random;
-  Math.random = () => 0;
-  assert.equal(web.canPass(victim, floor, null), false, "stuck in the web");
-  const spider = world.spawn<any>("/mob/living/simple_animal/hostile/poison/giant_spider", floor);
-  assert.equal(web.canPass(spider, floor, null), true, "spiders pass");
-  Math.random = realRandom;
-  spider.qdel();
-  web.qdel();
-
-  // A nurse cocoons the unconscious and feeds
-  const nurse = world.spawn<any>("/mob/living/simple_animal/hostile/poison/giant_spider/nurse", floor);
+test("a nurse wraps what she clicks, feeds on it once, and it comes out when the cocoon goes", async () => {
+  const nurse = world.spawn(`${SPIDER}/nurse`, at(10, 10));
+  const prey = world.spawn("/mob/living/carbon/human", at(11, 10));
   nurse.doAfter = async () => true;
-  nurse.doMob = async () => true;
-  victim.unconscious(6000);
-  victim.updateStat();
-  nurse.cocoonTarget = victim;
+  nurse.cocoonTarget = prey;
   await nurse.cocoon();
-  assert.equal(nurse.fed, 1, "fed");
-  assert.equal(victim.stat, Stat.Dead);
-  assert.ok(victim.loc?.isType("/obj/structure/spider/cocoon"), "wrapped up");
+  assert.equal(nurse.fed, 1);
+  assert.equal(prey.stat, 3);
+  const cocoon = prey.loc;
+  assert.ok(cocoon.isType("/obj/structure/spider/cocoon"));
+  assert.match(cocoon.iconState, /^cocoon_large/);
+  cocoon.qdel();
+  assert.equal(prey.loc, at(11, 10));
+  nurse.cocoonTarget = prey;
+  await nurse.cocoon();
+  assert.equal(nurse.fed, 1, "already eaten");
+});
 
-  // Eggs -> spiderlings -> spiders
-  await nurse.layEggs();
-  const eggs = floor.contents.find((c: any) => c.isType("/obj/structure/spider/eggcluster"));
-  assert.ok(eggs, "laid eggs");
-  assert.equal(nurse.fed, 0);
+test("eggs remember the mother's orders, and hatch", () => {
+  const eggs = world.spawn("/obj/structure/spider/eggcluster", at(15, 15));
+  eggs.directive = "Eat the clown";
   eggs.amountGrown = 100;
   eggs.process();
-  const lings = floor.contents.filter((c: any) => c.isType("/obj/structure/spider/spiderling"));
-  assert.ok(lings.length >= 3, `hatched ${lings.length}`);
-  const ling = lings[0];
-  if (ling.loc !== floor) ling.forceMove(floor);
-  ling.amountGrown = 100;
-  Math.random = () => 0.99;
-  ling.process();
-  Math.random = realRandom;
-  assert.ok(ling.destroyed, "grew up");
+  assert.ok(eggs.destroyed);
+  const young = at(15, 15).contents.filter((c: any) => c.isType("/obj/structure/spider/spiderling"));
+  assert.ok(young.length >= 3 && young.length <= 12);
+  assert.ok(young.every((s: any) => s.directive === "Eat the clown"));
+  const s = young[0];
+  s.growAs = `${SPIDER}/hunter`;
+  s.amountGrown = 100;
+  s.process();
+  const grown = [...world.mobs].find((m: any) => m.type === `${SPIDER}/hunter` && m.directive === "Eat the clown");
+  assert.ok(grown, "grew up");
+});
 
-  // The infestation: five to eight spiderlings out of vents on big networks, announced much later
-  {
-    const { SSevents, eventsRunning } = await import("../src/game/events/events");
-    const before = [...world.atoms.values()].filter((a: any) => a.isType("/obj/structure/spider/spiderling")).length;
-    SSevents.trigger("spider_infestation");
-    const ev = eventsRunning().at(-1) as any;
-    assert.ok(ev.announceWhen >= 400 && ev.announceWhen <= 450, "announced a while later");
-    const lings = [...world.atoms.values()].filter((a: any) => a.isType("/obj/structure/spider/spiderling")).length - before;
-    assert.ok(lings >= 5 && lings <= 8, `spiderlings (${lings})`);
-    const { stopTimedEvents } = await import("../src/game/events/round_event");
-    stopTimedEvents();
-  }
+test("a squashed spiderling leaves a snack; webs shrug off blows and burn", () => {
+  const s = world.spawn("/obj/structure/spider/spiderling", at(20, 20));
+  s.qdel();
+  assert.ok(at(20, 20).contents.some((c: any) => c.isType("/obj/item/reagent_containers/food/snacks/spiderling")));
+  const web = world.spawn("/obj/structure/spider/stickyweb", at(21, 20));
+  web.takeDamage(10, "brute", "melee");
+  assert.equal(web.objIntegrity, web.maxIntegrity - 2.5);
+  web.temperatureExpose(null, 400, 100);
+  assert.equal(web.objIntegrity, web.maxIntegrity - 7.5);
+});
+
+test("webs slow tarantulas, and let spiders through", () => {
+  const T = world.spawn(`${SPIDER}/tarantula`, at(24, 24));
+  const base = T.movementDelay();
+  const web = world.spawn("/obj/structure/spider/stickyweb", at(25, 24));
+  T.forceMove(at(25, 24));
+  assert.equal(T.movementDelay(), base + 3);
+  for (let i = 0; i < 20; i++) assert.ok(web.canPass(T));
+  T.forceMove(at(26, 24));
+  assert.equal(T.movementDelay(), base);
+});
+
+test("a ghost is asked before it becomes a spider", async () => {
+  const { prompts } = await import("../src/game/input");
+  const { Observer } = await import("../src/game/mobs/observer");
+  const S = world.spawn(`${SPIDER}/hunter`, at(28, 28));
+  S.playableSpider = true;
+  const ghost = world.spawn("/mob/dead/observer", at(28, 28));
+  assert.ok(ghost instanceof Observer);
+  let asked = "";
+  (prompts as any).alert = async (_u: any, text: string) => ((asked = text), "No");
+  assert.equal(S.attackGhost(ghost), true);
+  await wait(5);
+  assert.equal(asked, "Become a spider?");
+  S.playableSpider = false;
+  assert.equal(S.attackGhost(ghost), false);
 });

@@ -7,7 +7,6 @@ import type { Atom } from "../engine/atom";
 import type { Level } from "../engine/world";
 import { DATA } from "../config";
 import { log, LogCategory } from "../log";
-import { shuffle } from "./util";
 import { subtypesOf, resolvedVars, typeExists } from "../engine/typetree";
 import { settings } from "../config";
 

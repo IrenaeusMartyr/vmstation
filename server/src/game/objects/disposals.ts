@@ -19,7 +19,8 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
-import { Structure, Closet } from "./structures";
+import { Structure } from "./structures";
+import { Closet } from "./closets";
 import { Stack } from "../items/items";
 import { Living } from "../mobs/living";
 import { Subsystem, Master } from "../../controllers/master";
@@ -518,7 +519,7 @@ export class DisposalBin extends Machinery implements UIHost {
   flushCount = 0;
   lastSound = 0;
   stored: DisposalConstruct | null = null;
-  uiKind = "tgui_page";
+  uiKind = "disposal_unit";
   uiSize: [number, number] = [300, 200];
   binOverlaysList: Overlay[] = [];
 
@@ -600,7 +601,7 @@ export class DisposalBin extends Machinery implements UIHost {
     user.visibleMessage(`${e(user.name)} places ${e(I.name)} into ${e(this.name)}.`, `<span class='notice'>You place ${e(I.name)} into ${e(this.name)}.</span>`);
   }
   /** MouseDrop_T(): put someone (or yourself) in */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (!(target instanceof Living) || !(user instanceof Living)) return false;
     await this.stuffMobIn(target, user);
     return true;
@@ -757,13 +758,8 @@ export class DisposalUnit extends DisposalBin {
     return true;
   }
   override uiData(user: Mob) {
-    const per = Math.round(Math.max(0, Math.min(100, (100 * this.airContents.pressure()) / SEND_PRESSURE)));
-    const b = (act: string, label: string, on = false) => `<a href='#' class='${on ? "linkOn" : ""}' data-act='${act}'>${label}</a>`;
-    const row = (l: string, v: string) => `<div class='line'><div class='statusLabel'>${l}:</div><div class='statusValue'>${v}</div></div>`;
-    const state = this.fullPressure ? "Ready" : this.panelOpen ? "Power Disabled" : this.pressureCharging ? "Pressurizing" : "Off";
-    return {
-      html: `<div class='statusDisplay'>${row("State", state)}${row("Pressure", `${per}%`)}${row("Handle", `${b("handle-0", "Disengaged", !this.flush)} ${b("handle-1", "Engaged", this.flush)}`)}${user.isType("/mob/living/silicon/ai") ? "" : row("Eject", b("eject", "Eject Contents"))}${row("Compressor", `${b("pump-0", "Off", !this.pressureCharging)} ${b("pump-1", "On", this.pressureCharging)}`)}<div class='clearBoth'></div></div>`,
-    };
+    const per = Math.max(0, Math.min(100, (100 * this.airContents.pressure()) / SEND_PRESSURE));
+    return { flush: this.flush, full_pressure: this.fullPressure, pressure_charging: this.pressureCharging, panel_open: this.panelOpen, per: Math.round(per), isai: user.isType("/mob/living/silicon/ai") };
   }
   override uiAct(_user: Mob, action: string) {
     switch (action) {
@@ -1155,11 +1151,10 @@ export class PackageWrap extends Stack {
       }
     } else if (target instanceof Closet) {
       if (target.opened) return;
-      const icon = (target as Closet & { deliveryIcon?: string | null }).deliveryIcon;
-      if (!icon) return void user.toChat("<span class='warning'>You can't wrap this!</span>");
+      if (!target.deliveryIcon) return void user.toChat("<span class='warning'>You can't wrap this!</span>");
       if (!this.use(3)) return void user.toChat("<span class='warning'>You need more paper!</span>");
       const P = world.spawn<BigDelivery>("/obj/structure/bigDelivery", target.getTurf());
-      P.iconState = icon;
+      P.iconState = target.deliveryIcon;
       target.forceMove(P);
       addFingerprint(P, user);
       addFingerprint(target, user);

@@ -6,16 +6,16 @@ import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { SOUTH } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat } from "../../engine/mob";
+import { Mob, Stat, SEE_TURFS, SEE_MOBS, SEE_OBJS, LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE } from "../../engine/mob";
 import { DROPDEL, Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Cyborg } from "../mobs/silicon";
-import { Handcuffs, Projectile, fireProjectile } from "../combat/weapons";
+import { Projectile, fireProjectile } from "../combat/weapons";
+import { Handcuffs } from "../items/restraints";
 import { Clothing } from "../items/items";
 import type { Apc } from "../power/apc";
 import { SSfastprocess, SSobj } from "../../controllers/subsystems";
@@ -36,6 +36,10 @@ import {
 import { RECOLLECTION_CATEGORIES, recollection, recollectionText } from "./clock_recollection";
 import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
+import { pollGhostCandidates } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { messageAdmins } from "../announce";
+import { keyName } from "../investigate";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, hasClockworkPower, hierophantMessage, text2ratvar, clockworkSay, antiMagicSource, displayPower, componentSpan, componentColorBright, isReebe, scriptureUnlocked, SCRIPT_UNLOCK_THRESHOLD, APPLICATION_UNLOCK_THRESHOLD, SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION, ABSCOND_ABDUCTION_COST, SIGIL_ACCESS_RANGE, MIN_CLOCKCULT_POWER,
 } from "./clockcult";
@@ -318,6 +322,8 @@ registerUI("clockwork_slab", (p, action, params) => {
 // ---- sigils (clock_sigils.dm) ----
 export class Sigil extends Effect {
   override type = "/obj/effect/clockwork/sigil";
+  /** attack_tk(): you can't stomp one out with your mind, but you can hit it with something */
+  override attackTk(_user: Mob) {}
   override density = false;
   clockworkDesc = "A sigil of some purpose.";
   affectsServants = false;
@@ -563,6 +569,25 @@ export class SigilVitality extends Sigil {
     }
     return out;
   }
+  /** Servants whose player isn't there, already asked after */
+  private readonly polled = new WeakSet<Living>();
+  /** A willing ghost takes the place of a servant whose player isn't there */
+  private async replaceInactive(l: Living): Promise<void> {
+    if (this.polled.has(l)) return;
+    this.polled.add(l);
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, SpecialRole.ServantOfRatvar, 5);
+    this.polled.delete(l);
+    if (!candidates.length || l.destroyed || l.client && !l.client.isAfk()) return;
+    const C = pick(candidates);
+    l.toChat("<span class='userdanger'>Your physical form has been taken over by another soul due to your inactivity! Ahelp if you wish to regain your form!</span>");
+    messageAdmins(`${e(C.userkey)} has taken control of (${e(keyName(l))}) to replace an inactive clock cultist.`);
+    l.ghostize(false);
+    C.setMob(l);
+    const t = this.getTurf();
+    if (t) world.spawn("/obj/effect/temp_visual/ratvar/sigil/vitality", t);
+    l.playSound("sound/magic/staff_healing.ogg", 50, true);
+    l.visibleMessage(`<span class='warning'>${e(l.name)}'s eyes suddenly open wide, gleaming with renewed vigor for the cause!</span>`, `<span class='inathneq'>"${e(text2ratvar("Awaken!"))}"</span>`);
+  }
   override async sigilEffects(l: Living) {
     if (this.active) return;
     this.alpha = 255;
@@ -592,7 +617,8 @@ export class SigilVitality extends Sigil {
         clockState.vitality += drained;
       } else {
         if (l.stat === Stat.Dead) {
-          const cost = clockState.ratvarAwakens ? 0 : this.reviveCost;
+          // No cost if Ratvar is summoned, or to revive a convert who killed themselves
+          const cost = clockState.ratvarAwakens || l.suiciding ? 0 : this.reviveCost;
           const ghost = findGhost(l);
           if (clockState.vitality >= cost && (ghost || l.client)) {
             if (hasStatus(l, "ichorial_stain")) {
@@ -600,7 +626,7 @@ export class SigilVitality extends Sigil {
               const puller = l.pulledBy;
               if (puller instanceof Mob) puller.toChat(`<span class='userdanger'>${e(l.name)} was already revived recently by a vitality matrix! Wait a bit longer!</span>`);
             } else {
-              l.revive(true);
+              l.revive(true, true);
               if (ghost?.mob instanceof Observer) ghost.mob.reenterCorpse();
               if (t) world.spawn("/obj/effect/temp_visual/ratvar/sigil/vitality", t);
               l.playSound("sound/magic/staff_healing.ogg", 50, true);
@@ -611,9 +637,10 @@ export class SigilVitality extends Sigil {
           }
           break;
         }
+        if ((!l.client || l.client.isAfk())) void this.replaceInactive(l);
         let forCycle = 3;
         if (!clockState.ratvarAwakens) forCycle = Math.min(clockState.vitality, l.stat === Stat.Conscious ? 2 : 3);
-        const used = healOrdered(l, forCycle);
+        const used = l.healOrderedDamage(forCycle, ["clone", "tox", "burn", "brute", "oxy"]);
         if (!used) break;
         if (!clockState.ratvarAwakens) clockState.vitality -= used;
       }
@@ -622,27 +649,6 @@ export class SigilVitality extends Sigil {
     this.active = false;
     this.alpha = 75;
   }
-}
-/** heal_ordered_damage(): clone, toxin, burn, brute, oxygen */
-function healOrdered(l: Living, amount: number) {
-  let left = amount;
-  const order: [() => number, (n: number) => void][] = [
-    [() => l.cloneLoss, (n) => l.adjustCloneLoss(-n, false)],
-    [() => l.toxLoss, (n) => l.adjustToxLoss(-n, false)],
-    [() => l.getFireLoss(), (n) => l.adjustFireLoss(-n, false)],
-    [() => l.getBruteLoss(), (n) => l.adjustBruteLoss(-n, false)],
-    [() => l.oxyLoss, (n) => l.adjustOxyLoss(-n, false)],
-  ];
-  for (const [get, heal] of order) {
-    if (left <= 0) break;
-    const n = Math.min(get(), left);
-    if (n > 0) {
-      heal(n);
-      left -= n;
-    }
-  }
-  l.updateHealth();
-  return amount - left;
 }
 
 // ---- the integration cog: a cult power siphon in an APC (clock_items/integration_cog.dm) ----
@@ -685,6 +691,7 @@ export function apcHasCog(apc: Apc) {
 // ---- wraith spectacles: true sight, at the cost of your eyes ----
 export class WraithSpectacles extends Clothing {
   override type = "/obj/item/clothing/glasses/wraith_spectacles";
+  darknessView = 2;
   override initialize() {
     super.initialize();
     clockObjects.add(this);
@@ -696,10 +703,21 @@ export class WraithSpectacles extends Clothing {
   override attackSelf(user: Mob) {
     this.up = !this.up;
     user.toChat(`<span class='notice'>You push ${e(this.name)} ${this.up ? "up out of" : "down into"} your face.</span>`);
-    if (user instanceof Human && user.slots.glasses === this) {
-      world.events.emit("equipChanged", user);
-      if (!this.up) this.putOn(user);
-    }
+    if (!(user instanceof Human) || user.slots.glasses !== this) return;
+    this.setVisionVars(user);
+    world.events.emit("equipChanged", user);
+    if (!this.up) this.lookThrough(user, "push the spectacles down", !clockState.ratvarAwakens, false);
+  }
+  /** set_vision_vars(): true sight for servants, and nothing at all for anyone else */
+  private setVisionVars(user: Mob) {
+    const sees = !this.up && isServant(user);
+    this.tint = this.up || sees ? 0 : 3;
+    this.visionFlags = sees ? SEE_TURFS | SEE_MOBS | SEE_OBJS : 0;
+    this.lightingAlpha = sees ? LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE : null;
+    this.darknessView = sees ? 3 : 2;
+    if (!(user instanceof Carbon)) return;
+    Carbon.updateTintHook?.(user);
+    user.updateSight();
   }
   /** blind_cultist(): Nar'Sie's dogs lose their eyes */
   blindCultist(v: Human) {
@@ -713,31 +731,42 @@ export class WraithSpectacles extends Clothing {
     v.eyeBlind += 30;
     return true;
   }
-  putOn(user: Human) {
+  /** What whoever has them over their eyes sees, and what it does to them */
+  private lookThrough(user: Human, action: string, hurts: boolean, puttingOn: boolean) {
     if (user.hasTrait(Trait.Blind)) return user.toChat("<span class='heavy_brass'>\"You're blind, idiot. Stop embarrassing yourself.\"</span>");
     if (this.blindCultist(user)) return;
-    if (isServant(user)) {
-      user.toChat(`<span class='heavy_brass'>As you put on the spectacles, all is revealed to you.${clockState.ratvarAwakens || clockState.ratvarApproaches ? "" : " Your eyes begin to itch - you cannot do this for long."}</span>`);
-      const ws = hasStatus(user, "wraith_spectacles");
-      if (ws) wraithEyeDamage(ws);
-      else applyStatus(user, "wraith_spectacles");
-    } else user.toChat("<span class='heavy_brass'>You put on the spectacles, but you can't see through the glass.</span>");
+    // Only now: the glass is opaque to anyone else, and they'd be told they are blind
+    if (puttingOn) this.setVisionVars(user);
+    if (!isServant(user)) return user.toChat(`<span class='heavy_brass'>You ${action}, but you can't see through the glass.</span>`);
+    user.toChat(`<span class='heavy_brass'>${action.startsWith("push") ? `You ${action}, and` : `As you ${action},`} all is revealed to you.${hurts ? " Your eyes begin to itch - you cannot do this for long." : ""}</span>`);
+    const ws = hasStatus(user, "wraith_spectacles");
+    if (ws) wraithEyeDamage(ws);
+    else applyStatus(user, "wraith_spectacles");
   }
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot === "glasses" && !this.up && user instanceof Human) this.putOn(user);
-  }
-  /** True sight for servants, and nothing at all for anyone else */
-  seesTrue(user: Mob) {
-    return !this.up && isServant(user);
+    if (slot !== "glasses" || this.up || !(user instanceof Human)) return;
+    this.lookThrough(user, "put on the spectacles", !clockState.ratvarAwakens && !clockState.ratvarApproaches, true);
   }
 }
-world.events.on("equipChanged", (h: Human) => {
-  const g = h.slots.glasses;
-  if (!(g instanceof WraithSpectacles) || g.up) return;
-  if (g.seesTrue(h)) h.sight = 4 | 8 | 16;
-  else h.blindEyes(2);
-});
+/** The alert's description, worked out as it's looked at */
+function wraithAlertDesc(s: StatusEffect): string {
+  const h = s.owner;
+  if (!(h instanceof Human)) return "";
+  const worn = h.slots.glasses instanceof WraithSpectacles;
+  const looking = worn && !(h.slots.glasses as WraithSpectacles).up;
+  const bold = (text: string | number) => `<font color=#DAAA18><b>${text}</b></font>`;
+  let desc = looking ? bold("You are wearing wraith spectacles!") : `You are ${worn ? "" : "not "}wearing wraith spectacles.`;
+  desc += `<br>You have taken ${bold(Number(s.data.done ?? 0))} eye damage from them.<br>`;
+  if (h.hasTrait(Trait.Nearsight)) desc += `${bold("You are nearsighted!")}<br>`;
+  else if (looking) desc += `You will become nearsighted at ${bold(WRAITH_NEARSIGHT_BREAKPOINT)} eye damage.<br>`;
+  if (h.hasTrait(Trait.Blind)) desc += bold("You are blind!");
+  else if (looking) desc += `You will become blind at ${bold(WRAITH_BLIND_BREAKPOINT)} eye damage.`;
+  return desc;
+}
+/** The eye damage the spectacles have to do before their wearer goes nearsighted, then blind */
+const WRAITH_NEARSIGHT_BREAKPOINT = 30;
+const WRAITH_BLIND_BREAKPOINT = 45;
 function wraithEyeDamage(s: StatusEffect) {
   const h = s.owner;
   if (!(h instanceof Human) || h.hasTrait(Trait.Blind)) return;
@@ -746,13 +775,13 @@ function wraithEyeDamage(s: StatusEffect) {
   const done = ((s.data.done as number) ?? 0) + 0.5;
   s.data.done = done;
   if (done >= 20) h.eyeBlurry += 2;
-  if (done >= 30) {
-    if (!s.data.nearsighted) h.toChat("<span class='nzcrentr'>Your vision doubles, then trembles. Darkness begins to close in. You can't keep this up!</span>");
-    s.data.nearsighted = true;
+  if (done >= WRAITH_NEARSIGHT_BREAKPOINT) {
+    if (!h.hasTrait(Trait.Nearsight)) h.toChat("<span class='nzcrentr'>Your vision doubles, then trembles. Darkness begins to close in. You can't keep this up!</span>");
+    h.becomeNearsighted("eye_damage");
   }
-  if (done >= 45) {
+  if (done >= WRAITH_BLIND_BREAKPOINT) {
     if (!h.hasTrait(Trait.Blind)) h.toChat("<span class='nzcrentr_large'>A piercing white light floods your vision. Suddenly, all goes dark!</span>");
-    if (eyes) eyes.setDamage(eyes.maxHealth);
+    eyes?.applyDamage(eyes.maxHealth);
   }
   if (prob(Math.min(20, 5 + done))) h.toChat("<span class='nzcrentr_small'><i>Your eyes continue to burn.</i></span>");
 }
@@ -761,6 +790,7 @@ defineStatus({
   duration: -1,
   tickInterval: 20,
   alert: "wraith_spectacles",
+  alertDesc: wraithAlertDesc,
   apply(s) {
     if (!(s.owner instanceof Human)) return false;
     s.data.done = 0;
@@ -773,16 +803,15 @@ defineStatus({
     const eyes = getOrgan(h, "eye_sight");
     if (g instanceof WraithSpectacles && !g.up && !clockState.ratvarAwakens && !clockState.ratvarApproaches) return wraithEyeDamage(s);
     const done = (s.data.done as number) ?? 0;
-    if (s.data.nearsighted) h.eyeBlurry = Math.max(h.eyeBlurry, 2);
     if (clockState.ratvarAwakens) {
-      s.data.nearsighted = false;
+      h.cureNearsighted("eye_damage");
+      h.cureBlind("eye_damage");
       eyes?.applyDamage(-done);
       s.data.done = 0;
     } else if (prob(50) && done) {
       eyes?.applyDamage(-1);
       s.data.done = Math.max(0, done - 1);
     }
-    if ((s.data.done as number) < 30) s.data.nearsighted = false;
     if (!s.data.done) removeStatus(h, "wraith_spectacles");
   },
 });
@@ -959,12 +988,7 @@ class HatefulManaclesAbility extends SlabAbility {
         if (ok) {
           if (!(L.handcuffed instanceof ClockworkManacles)) {
             const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/clockwork", L);
-            // update_handcuffed(): the hands empty and let go
-            if (L instanceof Human) L.equipToSlot(cuffs, "handcuffed", true);
-            else L.handcuffed = cuffs;
-            L.dropAllHeld();
-            L.stopPulling();
-            L.updateHud();
+            L.cuffHands(cuffs);
             user.toChat(`<span class='neovgre_small'>You shackle ${e(L.name)}.</span>`);
             log(LogCategory.Attack, `${user.userkey}/${user.name} handcuffed ${L.userkey ?? "npc"}/${L.name}`);
           }

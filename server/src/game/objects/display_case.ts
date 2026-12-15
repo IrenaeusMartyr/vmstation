@@ -30,7 +30,7 @@ export class DisplayCase extends Structure {
   alert = true;
   open = false;
   openable = true;
-  broken = false;
+  override broken = false;
   electronics: AirlockElectronics | null = null;
   startShowpieceType: unknown = null;
   startShowpieces: { type?: unknown; trophy_message?: string }[] = [];

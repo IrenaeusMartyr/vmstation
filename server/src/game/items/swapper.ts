@@ -110,8 +110,7 @@ export class Swapper extends Item {
         if (AM.buckledTo.anchored) {
           break;
         }
-        const seat = AM.buckledTo as Movable & { unbuckle?(m: Living): void };
-        seat.unbuckle?.(AM);
+        AM.buckledTo.unbuckleMob(AM, true);
       }
       teleportable = AM;
     }

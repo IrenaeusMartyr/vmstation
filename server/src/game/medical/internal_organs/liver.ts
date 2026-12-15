@@ -4,7 +4,6 @@
 import { prob } from "../../util";
 import { registerType } from "../../../engine/registry";
 import { Trait } from "../../../engine/traits";
-import { drunkEffects } from "../../reagents/effects";
 import { ToxinReagent } from "../../reagents/toxin_reagents";
 import { Organ, ORGAN_SYNTHETIC, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY } from "../organs";
 import type { Carbon } from "../../mobs/human";
@@ -53,7 +52,6 @@ export class Liver extends Organ {
         }
       }
       C.reagents.metabolize(C, true, false);
-      drunkEffects(C);
       if (providePainMessage && this.damage > 10 && prob(this.damage / 3)) C.toChat("<span class='warning'>You feel a dull pain in your abdomen.</span>");
     } else {
       // A failing liver: only self-consuming reagents work, and it poisons its owner

@@ -2,7 +2,6 @@
 // faces and spins up on hot, dense gas; the turbine behind it turns that spin into power on the cable under it and
 // pushes the exhaust out the other side. The control computer switches the starter.
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -17,7 +16,6 @@ import { GasMixture } from "../atmos/gas";
 import { airOf, airUpdate } from "../atmos/air";
 import { displayPower } from "../antag/clockcult";
 
-const e = escapeHtml;
 const link = (act: string, label: string) => `<a href='#' data-act='${act}'>${label}</a>`;
 const COMPFRICTION = 5e5;
 /** TurbGenQ scales the raw energy from the spin; TurbGenG shapes the curve */
@@ -215,7 +213,7 @@ export class Turbine extends PowerMachine implements UIHost {
 export class TurbineComputer extends Computer implements UIHost {
   override type = "/obj/machinery/computer/turbine_computer";
   compressor: Compressor | null = null;
-  uiKind = "tgui_page";
+  uiKind = "turbine_computer";
   uiSize: [number, number] = [350, 280];
   override initialize() {
     super.initialize();
@@ -233,19 +231,17 @@ export class TurbineComputer extends Computer implements UIHost {
   }
   uiData() {
     const c = this.compressor;
-    const compBroke = !c || !!(c.stat & BROKEN);
-    const turbBroke = !c || !c.turbine || !!(c.turbine.stat & BROKEN);
-    let html = "<div class='statusDisplay'>";
-    if (!c || !c.turbine) html += "<b>No turbine connected.</b><br>";
-    else if (compBroke || turbBroke) html += `<b>Status:</b> <span class='bad'>${compBroke ? "Compressor" : "Turbine"} broken</span><br>`;
-    else {
-      html += `<b>Status:</b> ${c.starter ? "Online" : "Offline"} ${c.starter ? link("power-off", "Turn off") : link("power-on", "Turn on")}<br>`;
-      html += `<b>Turbine speed:</b> ${Math.round(c.rpm)} RPM<br>`;
-      html += `<b>Internal temperature:</b> ${Math.round(c.gasContained.temperature)} K<br>`;
-      html += `<b>Generated power:</b> ${displayPower(c.turbine.lastgen)}<br>`;
-    }
-    html += `</div><br>${link("reconnect", "Reconnect")}`;
-    return { html };
+    const compressor_broke = !c || !!(c.stat & BROKEN);
+    const turbine_broke = !c?.turbine || !!(c.turbine.stat & BROKEN);
+    return {
+      compressor_broke,
+      turbine_broke,
+      broken: compressor_broke || turbine_broke,
+      online: !!c?.starter,
+      power: displayPower(c?.turbine?.lastgen ?? 0),
+      rpm: c?.rpm ?? 0,
+      temp: c?.gasContained.temperature ?? 0,
+    };
   }
   uiAct(_user: Mob, action: string) {
     const c = this.compressor;

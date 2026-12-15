@@ -35,7 +35,7 @@ test("footsteps and ambience", async () => {
 
   // ambience: ship hum on first area entry, area ambience at most once a minute
   const sent: any[] = [];
-  const p: any = { connected: true, sendSound: (s: any) => sent.push(s), inLobby: false };
+  const p: any = { connected: true, sendSound: (s: any) => sent.push(s), inLobby: false, queueHud: () => {}, prefs: { hearAmbience: true, hearShipAmbience: true, lobbyMusic: true } };
   h.client = p;
   const other = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && x.area !== t.area && x.area.ambientsounds?.length) as any;
   const rnd = Math.random;
@@ -54,7 +54,7 @@ test("footsteps and ambience", async () => {
 
   // lobby title music
   const lobby: any[] = [];
-  playTitleMusic({ sendSound: (s: any) => lobby.push(s) } as any);
+  playTitleMusic({ sendSound: (s: any) => lobby.push(s), prefs: { lobbyMusic: true } } as any);
   assert.equal(lobby[0].channel, "lobby");
   assert.match(lobby[0].file, /^sound\/ambience\/(title\d|clown)$/);
   void loginMusic;

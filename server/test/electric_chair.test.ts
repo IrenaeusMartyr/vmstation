@@ -30,7 +30,7 @@ test("electric chair", async () => {
   assert.ok(chair.destroyed);
 
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
-  await echair.buckleMob(victim, victim);
+  echair.buckleMob(victim, false, false);
   const remote = world.spawn<any>("/obj/item/assembly/signaler", floor);
   remote.setFrequency(pack.frequency);
   remote.code = pack.code;

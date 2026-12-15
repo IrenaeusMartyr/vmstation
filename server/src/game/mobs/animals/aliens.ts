@@ -1,7 +1,8 @@
 // The simple alien mobs (simple_animal/hostile/alien.dm): hunters, sentinels spitting neurotoxin, drones planting
 // weeds and queens planting weeds and (if not sterile) laying eggs while idle, all hurt badly by heat and a little by
 // cold, and the lusty xenomorph maid cleaning wherever it walks and whatever it "attacks"; and the hivebots
-// (hivebot.dm), lighting up red and shouting when they spot an intruder and blowing apart when killed
+// (hivebot.dm), lighting up red and shouting when they spot an intruder and blowing apart when killed, with
+// the beacon that brings them (structures/hivebot.dm)
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
 import { Intent } from "../../../engine/mob";
@@ -12,8 +13,10 @@ import { HostileAnimal, AIStatus } from "../simple";
 import { cleaningElementClean } from "../../effects/cleaning";
 import { CLEAN_STRENGTH_BLOOD } from "../../forensics";
 import { doSparks } from "../../effects/effects";
+import { doSmoke } from "../../effects/smoke";
+import { Structure } from "../../objects/structures";
 import { aIntentChange } from "../../keybindings";
-import { pick, prob } from "../../util";
+import { pick, prob, rand } from "../../util";
 
 /** COLOR_RED_LIGHT */
 const COLOR_RED_LIGHT = "#FF3333";
@@ -173,8 +176,38 @@ export class Hivebot extends HostileAnimal {
   }
 }
 
+const HIVEBOT = "/mob/living/simple_animal/hostile/hivebot";
+const BEACON_BOTS: Record<string, string> = { norm: HIVEBOT, range: `${HIVEBOT}/range`, rapid: `${HIVEBOT}/rapid` };
+
+/** /obj/structure/hivebot_beacon: warps in, and up to a minute later ten hivebots come out of it */
+export class HivebotBeacon extends Structure {
+  override type = "/obj/structure/hivebot_beacon";
+  botType = "norm";
+  botAmt = 10;
+
+  override initialize() {
+    super.initialize();
+    doSmoke(2, this);
+    this.visibleMessage(`<span class='boldannounce'>${escapeHtml(this.name)} warps in!</span>`);
+    this.playSound("sound/effects/empulse.ogg", 25, true);
+    this.addTimer(() => this.warpbots(), rand(10, 600));
+  }
+
+  private warpbots() {
+    this.iconState = "def_radar";
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} turns on!</span>`);
+    for (; this.botAmt > 0; this.botAmt--) world.spawn(BEACON_BOTS[this.botType] ?? HIVEBOT, this.getTurf());
+    this.addTimer(() => {
+      this.visibleMessage(`<span class='boldannounce'>${escapeHtml(this.name)} warps out!</span>`);
+      this.playSound("sound/effects/empulse.ogg", 25, true);
+      this.qdel();
+    }, 100);
+  }
+}
+
+registerType("/obj/structure/hivebot_beacon", HivebotBeacon);
 registerType(ALIEN, AlienMob);
 registerType(`${ALIEN}/drone`, AlienDrone);
 registerType(`${ALIEN}/queen`, AlienQueen);
 registerType(`${ALIEN}/maid`, AlienMaid);
-registerType("/mob/living/simple_animal/hostile/hivebot", Hivebot);
+registerType(HIVEBOT, Hivebot);

@@ -1,7 +1,6 @@
 // The organ harvester, from game/machinery/harvester.dm: shut a dead, organic, unclothed body inside, alt-click,
 // and it takes the limbs off one at a time (legs first, chest last), spilling limbs and organs onto the next free
 // tile. An emag lets it harvest the living.
-import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { NODECONSTRUCT_1 } from "../../engine/obj";

@@ -30,7 +30,6 @@ import { isMiningLevel, isStationLevel } from "../levels";
 import { log, LogCategory } from "../../log";
 import { ntnet, NtnetFunction, NTNETSPEED_LOWSIGNAL, NTNETSPEED_HIGHSIGNAL, NTNETSPEED_ETHERNET, MIN_NTNET_LOGS, MAX_NTNET_LOGS } from "./ntnet";
 import { Program, registerProgram, LogFile, ProgramState, PROGRAM_CONSOLE, type ComputerFile } from "./programs";
-import { MC } from "./hardware";
 import type { CardSlot, Printer } from "./hardware";
 
 // ---- powermonitor.dm ----

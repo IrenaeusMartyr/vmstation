@@ -2,14 +2,13 @@
 // away-mission signpost, the spirit board and the life candle. From game/objects/structures/headpike.dm, divine.dm,
 // loom.dm, spirit_board.dm, life_candle.dm and modules/awaymissions/signpost.dm.
 import { world } from "../../engine/world";
-import { escapeHtml as e, type Atom } from "../../engine/atom";
+import { escapeHtml as e, pictureOf, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Stat, type Mob } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
-import { Structure, Chair } from "./structures";
+import { Structure } from "./structures";
 import { Stack } from "../items/items";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -45,7 +44,7 @@ export class HeadPike extends Structure {
   }
   override buildOverlays(): Overlay[] {
     const h = this.victim;
-    return h ? [{ icon: h.icon, state: h.iconState, py: 12, layer: 0.1 }] : [];
+    return h ? pictureOf(h, { py: 12 }) : [];
   }
   override attackHand(user: Mob) {
     user.toChat(`<span class='notice'>You take down ${e(this.name)}.</span>`);
@@ -59,7 +58,7 @@ export class HeadPike extends Structure {
 }
 
 /** The sacrificial altar: buckle someone on and invoke the ritual */
-export class SacrificialAltar extends Chair {
+export class SacrificialAltar extends Structure {
   override type = "/obj/structure/sacrificealtar";
   override attackHand(user: Mob) {
     // The original's parent attack_hand unbuckled the victim first, so the ritual could never run; here it does
@@ -315,7 +314,7 @@ export class LifeCandle extends Structure {
       (player as unknown as { prefs?: { copyTo?(h: Human): void } } | undefined)?.prefs?.copyTo?.(body as Human);
     } else {
       body.forceMove(t);
-      body.revive(true);
+      body.revive(true, true);
     }
     // grab_ghost(): back into the body
     if (player && player.mob !== body) player.setMob(body);

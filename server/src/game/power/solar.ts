@@ -237,7 +237,7 @@ export class SolarControl extends PowerMachine implements UIHost {
   nexttime = 0;
   connectedTracker: SolarTracker | null = null;
   connectedPanels = new Set<SolarPanel>();
-  uiKind = "tgui_page";
+  uiKind = "solar_control";
   uiSize: [number, number] = [500, 400];
 
   override initialize() {
@@ -310,20 +310,17 @@ export class SolarControl extends PowerMachine implements UIHost {
     }
     return undefined;
   }
-  uiData(_user: Mob) {
-    const link = (act: string, label: string, p: Record<string, unknown> = {}, on = false) => `<a data-act='${act}' data-p='${e(JSON.stringify(p))}'${on ? " class='selected'" : ""}>${label}</a>`;
-    const row = (l: string, v: string) => `<div class='line'><span class='statusLabel'>${l}:</span> ${v}</div>`;
-    let html = "<h3>Status</h3><div class='statusDisplay'>";
-    html += row("Generated power", `${Math.round(this.lastgen)} W`);
-    html += row("Orientation", `${this.currentdir}&deg; (${angle2text(this.currentdir)})`);
-    html += row("Connected panels", String(this.connectedPanels.size));
-    html += row("Tracker", this.connectedTracker ? "<span class='good'>Found</span>" : "<span class='bad'>Not found</span>");
-    html += "</div><h3>Controls</h3>";
-    html += row("Tracking", [["Off", 0], ["Timed", 1], ["Auto", 2]].map(([l, m]) => (m === 2 && !this.connectedTracker ? `<span class='disabled'>${l}</span>` : link("tracking", String(l), { mode: m }, this.track === m))).join(" "));
-    html += row("Azimuth", `${link("angle", "-15", { adjust: -15 })} ${link("angle", "-1", { adjust: -1 })} ${this.currentdir}&deg; ${link("angle", "+1", { adjust: 1 })} ${link("angle", "+15", { adjust: 15 })}`);
-    if (this.track === 1) html += row("Rotation rate", `${link("rate", "-180", { adjust: -180 })} ${link("rate", "-30", { adjust: -30 })} ${link("rate", "-1", { adjust: -1 })} ${Math.abs(this.trackrate)}&deg;/h (${this.trackrate < 0 ? "CCW" : "CW"}) ${link("rate", "+1", { adjust: 1 })} ${link("rate", "+30", { adjust: 30 })} ${link("rate", "+180", { adjust: 180 })}`);
-    html += `<br>${link("refresh", "Search for devices")}`;
-    return { html };
+  uiData() {
+    return {
+      generated: Math.floor(this.lastgen),
+      angle: this.currentdir,
+      direction: angle2text(this.currentdir),
+      tracking_state: this.track,
+      tracking_rate: this.trackrate,
+      rotating_way: this.trackrate < 0 ? "CCW" : "CW",
+      connected_panels: this.connectedPanels.size,
+      connected_tracker: !!this.connectedTracker,
+    };
   }
   uiAct(_user: Mob, action: string, params: Record<string, unknown>) {
     const adjust = Number(params.adjust);

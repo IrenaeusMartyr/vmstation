@@ -16,7 +16,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
 import { keyName, areaCoord } from "../investigate";
-import { messageAdmins, messageAdminsHtml } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
 import { isCentcomLevel } from "../levels";
 import { radiationPulse } from "../radiation";

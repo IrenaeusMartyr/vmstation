@@ -8,7 +8,6 @@ import { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
-import { Clothing } from "./items";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { reagentsExplosion } from "../reagents/special";

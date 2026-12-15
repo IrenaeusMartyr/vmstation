@@ -132,5 +132,15 @@ world.events.on("cleanAct", (a: Atom) => {
   if (a instanceof Human) a.washCream();
 });
 
+/** soda_cans/lemon_lime: the vending machine calls it orange soda */
+export class LemonLimeCan extends SodaCan {
+  override type = "/obj/item/reagent_containers/food/drinks/soda_cans/lemon_lime";
+  override initialize() {
+    super.initialize();
+    this.name = "lemon-lime soda";
+  }
+}
+
 registerType("/obj/item/reagent_containers/food/drinks/soda_cans", SodaCan);
+registerType("/obj/item/reagent_containers/food/drinks/soda_cans/lemon_lime", LemonLimeCan);
 registerType("/obj/item/reagent_containers/food/snacks/pie/cream", CreamPie);

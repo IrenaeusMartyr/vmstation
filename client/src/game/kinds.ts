@@ -1,9 +1,7 @@
 // window renderers for normal player stuff. Admin ones live in admin_kinds.ts
 import { h } from "../ui/dom";
-import { registerWindow, type WinCtx } from "./windows";
+import { registerWindow } from "./windows";
 import { iconImg } from "./icons";
-import { net } from "./net";
-import { C2S, JoblessRole } from "@vmstation/shared";
 
 // ---- storage (backpacks, boxes) ----
 registerWindow("storage", (c) => {

@@ -20,7 +20,7 @@ import { UnaryComponent, getpipeimage, canUseTopicClose, MAX_TRANSFER_RATE, PIPI
 import { GasMixture, GASES, gasId, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB } from "./gas";
 import { SSair, assumeAir, removeAir, returnAir, airUpdate, getAtmosAdjacentTurfs } from "./air";
 import { SSradio, Signal, RadioFrequency, FREQ_ATMOS_CONTROL, RADIO_FROM_AIRALARM, RADIO_TO_AIRALARM } from "../radio_frequency";
-import { row, btn, page, numericParam, clamp } from "./atmos_ui";
+import { askNumber, askedAmount, clamp } from "./atmos_ui";
 import { addFingerprint } from "../forensics";
 import type { Turf } from "../../engine/turf";
 
@@ -435,7 +435,7 @@ export class OutletInjector extends UnaryComponent {
   volumeRate = 50;
   frequency = 0;
   radioConnection: RadioFrequency | null = null;
-  uiKind = "tgui_page";
+  uiKind = "atmos_pump";
   uiSize: [number, number] = [310, 115];
   override destroy() {
     SSradio.removeObject(this, this.frequency);
@@ -519,12 +519,9 @@ export class OutletInjector extends UnaryComponent {
     return true;
   }
   uiData() {
-    return page([
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row("Transfer Rate", `${btn("rate", `${Math.round(this.volumeRate)} L/s`, { rate: "input" }, false, `New transfer rate (0-${MAX_TRANSFER_RATE} L/s):`)} ${btn("rate", "Max", { rate: "max" }, this.volumeRate >= MAX_TRANSFER_RATE)}`),
-    ]);
+    return { on: !!this.on, rate: Math.floor(this.volumeRate), max_rate: Math.floor(MAX_TRANSFER_RATE) };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (!this.uiAllowed(user)) return false;
     let changed = false;
     if (action === "power") {
@@ -532,7 +529,7 @@ export class OutletInjector extends UnaryComponent {
       investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
     } else if (action === "rate") {
-      const v = numericParam(params, "rate", MAX_TRANSFER_RATE);
+      const v = await askedAmount(user, this, params.rate, MAX_TRANSFER_RATE, `New transfer rate (0-${MAX_TRANSFER_RATE} L/s):`, this.volumeRate);
       if (v !== null) {
         this.volumeRate = clamp(v, 0, MAX_TRANSFER_RATE);
         investigateLog(this, `was set to ${this.volumeRate} L/s by ${keyName(user)}`, InvestigateSubject.Atmos);
@@ -686,7 +683,7 @@ export class Thermomachine extends UnaryComponent {
   heatCapacity = 0;
   /** Mappers can disable interaction */
   interactive = true;
-  uiKind = "tgui_page";
+  uiKind = "thermomachine";
   uiSize: [number, number] = [400, 240];
 
   override initialize() {
@@ -796,18 +793,16 @@ export class Thermomachine extends UnaryComponent {
   }
   uiData() {
     const air1 = this.airs[0];
-    const initialTarget = Number(initial(this.type, "targetTemperature") ?? T20C);
-    return page([
-      row("Temperature", `${(air1?.temperature ?? 0).toFixed(2)} K`),
-      row("Pressure", `${(air1?.pressure() ?? 0).toFixed(2)} kPa`),
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row(
-        "Target Temperature",
-        `${btn("target", "Min", { target: this.minTemperature })} ${btn("target", "-", { adjust: -10 })} ${btn("target", `${this.targetTemperature.toFixed(2)} K`, { target: "input" }, false, `Set new target (${this.minTemperature}-${this.maxTemperature} K):`)} ${btn("target", "+", { adjust: 10 })} ${btn("target", "Max", { target: this.maxTemperature })} ${btn("target", "Reset", { target: initialTarget })}`,
-      ),
-    ]);
+    return {
+      on: !!this.on,
+      min: this.minTemperature,
+      max: this.maxTemperature,
+      target: this.targetTemperature,
+      temperature: air1?.temperature ?? 0,
+      pressure: air1?.pressure() ?? 0,
+    };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (!this.interactive || !this.uiAllowed(user)) return false;
     let changed = false;
     if (action === "power") {
@@ -818,10 +813,10 @@ export class Thermomachine extends UnaryComponent {
     } else if (action === "target") {
       const adjust = Number(params.adjust);
       let target: number | null = null;
-      if (params.target === "input") target = params.value === undefined ? null : Number(params.value);
+      if (params.target === "input") target = await askNumber(user, this, `Set new target (${this.minTemperature}-${this.maxTemperature} K):`, this.targetTemperature);
       else if (adjust) target = this.targetTemperature + adjust;
-      else if (Number.isFinite(Number(params.target))) target = Number(params.target);
-      if (target !== null && Number.isFinite(target)) {
+      else if (params.target !== undefined && Number.isFinite(Number(params.target))) target = Number(params.target);
+      if (target !== null) {
         this.targetTemperature = clamp(target, this.minTemperature, this.maxTemperature);
         investigateLog(this, `was set to ${this.targetTemperature} K by ${keyName(user)}`, InvestigateSubject.Atmos);
         changed = true;
@@ -831,7 +826,6 @@ export class Thermomachine extends UnaryComponent {
     return changed;
   }
 }
-void numericParam;
 
 registerType("/obj/machinery/atmospherics/components/unary/vent_pump", VentPump);
 registerType("/obj/machinery/atmospherics/components/unary/vent_scrubber", Scrubber);

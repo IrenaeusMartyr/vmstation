@@ -75,7 +75,7 @@ export function spiralRangeTurfs(range: number, center: Turf): Turf[] {
 
 /** CaculateExplosionBlock(): each turf's block, from itself (while dense) and everything on it */
 function explosionBlockOf(T: Turf): number {
-  let block = T.density ? Number((T as Turf & { explosionBlock?: number }).explosionBlock ?? 0) : 0;
+  let block = T.density ? T.explosionBlock : 0;
   for (const O of T.contents) {
     if (!(O instanceof Obj)) continue;
     block += O.getExplosionBlock();
@@ -110,9 +110,19 @@ export function explosion(epicenterAtom: Atom | null, devastationRange: number, 
     flameRange = Math.min(cap.light * capMultiplier, flameRange);
   }
   const [dev, heavy, light, flash, flame] = [devastationRange, heavyImpactRange, lightImpactRange, flashRange, flameRange];
+  explosionSources.set(id, epicenterAtom);
   // Wait a tick so the thing that set it off can delete itself first, rather than being caught in its own explosion
-  setTimeout(() => runExplosion(id, epicenter, dev, heavy, light, flash, flame, adminlog, silent, smoke, origDev, origHeavy, origLight, origMaxDistance), 0);
+  setTimeout(() => {
+    try {
+      runExplosion(id, epicenter, dev, heavy, light, flash, flame, adminlog, silent, smoke, origDev, origHeavy, origLight, origMaxDistance);
+    } finally {
+      explosionSources.delete(id);
+    }
+  }, 0);
 }
+/** explosion_source: what set off each explosion under way (GLOB.explosions), by its id */
+const explosionSources = new Map<number, Atom | null>();
+export const explosionSourceOf = (id: number) => explosionSources.get(id) ?? null;
 
 function runExplosion(id: number, epicenter: Turf, devastationRange: number, heavyImpactRange: number, lightImpactRange: number, flashRange: number, flameRange: number, adminlog: boolean, silent: boolean, smoke: boolean, origDev: number, origHeavy: number, origLight: number, origMaxDistance: number) {
   if (epicenter.destroyed) {

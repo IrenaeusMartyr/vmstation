@@ -410,7 +410,10 @@ class LinkMindsAction extends InnateAction {
     if (await H.doAfter(60, target)) {
       if (H.pulling !== target || H.grabState < GRAB_AGGRESSIVE) return;
       if (this.species.linkMob(target)) H.toChat(`<span class='notice'>You connect ${e(target.name)}'s mind to your slime link!</span>`);
-      else H.toChat(`<span class='warning'>You can't seem to link ${e(target.name)}'s mind...</span>`);
+      else {
+        H.toChat(`<span class='warning'>You can't seem to link ${e(target.name)}'s mind...</span>`);
+        target.toChat("<span class='warning'>The foreign presence leaves your mind.</span>");
+      }
     }
   }
 }

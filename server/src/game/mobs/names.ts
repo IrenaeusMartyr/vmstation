@@ -3,23 +3,10 @@ import { world } from "../../engine/world";
 import { namesFile } from "../strings";
 import { spriteAccessoryLists } from "./appearance_data";
 import { ETHEREAL_COLOR_LIST } from "./ethereal_charge";
-import { capitalize, pick, pickWeight, prob, rand } from "../util";
+import { capitalize, pick, pickWeight, prob, rand, roman } from "../util";
 
 /** The attempts random_unique_*_name() make at a name nobody has */
 const ATTEMPTS_TO_FIND_UNIQUE_NAME = 10;
-
-/** \Roman[n] */
-export function roman(n: number): string {
-  const map: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-  let out = "";
-  for (const [v, s] of map) {
-    while (n >= v) {
-      out += s;
-      n -= v;
-    }
-  }
-  return out;
-}
 
 /** random_capital_letter() */
 function randomCapitalLetter(): string {

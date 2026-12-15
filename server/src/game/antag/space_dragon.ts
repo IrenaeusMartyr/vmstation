@@ -3,8 +3,6 @@
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
-import { registerType } from "../../engine/registry";
 import { SpaceDragon } from "../mining/drake";
 import { AntagDatum, registerAntagPrototype } from "./antag";
 import { AssassinateObjective, SurviveObjective } from "./objective";
@@ -15,7 +13,6 @@ import { landmarks, getAllHeads } from "../jobs";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
-import { createSpell, addSpell } from "../spells/spell";
 import { mindOf } from "../mind";
 
 

@@ -1,148 +1,19 @@
-// Assorted structures from the original: body bags (closets/bodybag.dm, items/bodybag.dm), chain link fences
-// (structures/fence.dm), personal lockers (secure/personal.dm), abandoned loot crates with their deca-code lock
-// (mining/abandoned_crates.dm), the water cooler (reagent_dispenser.dm) and the Cabin's firepit.
+// Assorted structures from the original: chain link fences (structures/fence.dm), abandoned loot crates with their
+// deca-code lock (mining/abandoned_crates.dm), the water cooler (reagent_dispenser.dm) and the Cabin's firepit.
 import { world } from "../../engine/world";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Item, SuicideDamage } from "../../engine/item";
-import { addFingerprint } from "../forensics";
+import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars as resolvedVarsFn } from "../../engine/typetree";
-import { Closet, Structure } from "./structures";
+import { Structure } from "./structures";
 import { SecureCrate } from "./crates";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
 import { Reagents } from "../reagents/holder";
 import { registerUI } from "../ui";
-import { explosion } from "../explosion";
-import { logBomber } from "../../admin/secrets_logs";
-import { log, LogCategory } from "../../log";
-import { pick, rand, pTheyre } from "../util";
-
-// ---- body bags ----
-export class BodyBag extends Closet {
-  override type = "/obj/structure/closet/body_bag";
-  override density = false;
-  override mobStorageCapacity = 2;
-  override openSound = "sound/items/zip.ogg";
-  override closeSound = "sound/items/zip.ogg";
-  override canWeldShut = false;
-  foldedPath = "/obj/item/bodybag";
-  folded: Item | null = null;
-  tagged = false;
-  override initialize() {
-    super.initialize();
-    if (this.isType("/obj/structure/closet/body_bag/bluespace")) {
-      this.foldedPath = "/obj/item/bodybag/bluespace";
-      this.mobStorageCapacity = 15;
-    }
-  }
-  override close(user: Mob | null) {
-    const r = super.close(user);
-    if (r) this.density = false;
-    return r;
-  }
-  override buildOverlays() {
-    const o = super.buildOverlays().filter((x) => !String(x.state).endsWith("_door"));
-    if (this.tagged) o.push({ icon: this.icon, state: "bodybag_label", layer: 0.2 });
-    return o;
-  }
-  override updateIconState() {
-    const base = this.isType("/obj/structure/closet/body_bag/bluespace") ? "bluebodybag" : "bodybag";
-    this.iconState = this.opened ? `${base}_open` : base;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/pen") || item.isType("/obj/item/toy/crayon")) {
-      user.client?.openWindow({ id: `textinput:bodybag${this.id}`, kind: "textinput", title: this.name, width: 340, height: 170, data: { ui: "bodybag", action: "label", arg: "text", extra: { bag: this.id }, prompt: "What would you like the label to be?", maxLength: 53 } });
-      return true;
-    }
-    if (item.isTool("wirecutter")) {
-      user.toChat(`<span class='notice'>You cut the tag off ${e(this.name)}.</span>`);
-      this.name = "body bag";
-      this.tagged = false;
-      this.updateIcon();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  /** MouseDrop() onto yourself: fold it up */
-  foldUp(user: Mob) {
-    if (!(user instanceof Human) || !user.adjacent(this)) return;
-    if (this.opened) return user.toChat(`<span class='warning'>You wrestle with ${e(this.name)}, but it won't fold while unzipped.</span>`);
-    const limit = this.isType("/obj/structure/closet/body_bag/bluespace") ? this.mobStorageCapacity / 2 : 1;
-    if (this.contents.length >= limit) return user.toChat(`<span class='warning'>There are too many things inside of ${e(this.name)} to fold it up!</span>`);
-    this.visibleMessage(`<span class='notice'>${e(user.name)} folds up ${e(this.name)}.</span>`);
-    const bag = this.folded && !this.folded.destroyed ? this.folded : world.spawn<Item>(this.foldedPath, null);
-    // the bluespace bag keeps what's inside
-    for (const c of [...this.contents]) c.forceMove(bag);
-    user.putInHands(bag);
-    this.folded = null;
-    this.qdel();
-  }
-  /** MouseDrop() onto yourself */
-  mouseDragTo(over: Atom, user: Mob) {
-    if (over !== user) return false;
-    this.foldUp(user);
-    return true;
-  }
-}
-registerType("/obj/structure/closet/body_bag", BodyBag);
-registerUI("bodybag", (p, action, params) => {
-  const bag = world.get(Number(params.bag));
-  const u = p.mob;
-  if (action !== "label" || !(bag instanceof BodyBag) || !u?.adjacent(bag)) return;
-  const t = String(params.text ?? "").replace(/[<>]/g, "").trim().slice(0, 53);
-  bag.name = t ? `body bag - ${t}` : "body bag";
-  bag.tagged = !!t;
-  bag.updateIcon();
-});
-
-export class FoldedBodyBag extends Item {
-  override type = "/obj/item/bodybag";
-  unfoldedPath = "/obj/structure/closet/body_bag";
-  override initialize() {
-    super.initialize();
-    if (this.isType("/obj/item/bodybag/bluespace")) this.unfoldedPath = "/obj/structure/closet/body_bag/bluespace";
-  }
-  override attackSelf(user: Mob) {
-    this.deploy(user, user.getTurf());
-  }
-  /** suicide_act(): on open floor they zip themselves in; anywhere else nothing */
-  override suicideAct(user: Mob): SuicideDamage {
-    const T = user.loc;
-    if (!T?.isTurf() || !T.isType("/turf/open")) return SuicideDamage.None;
-    user.visibleMessage(`<span class='suicide'>${e(user.name)} is crawling into ${e(this.name)}! It looks like ${pTheyre(user)} trying to commit suicide!</span>`);
-    const R = world.spawn<BodyBag>(this.unfoldedPath, T);
-    addFingerprint(R, user);
-    this.qdel();
-    user.forceMove(R);
-    this.playSound("sound/items/zip.ogg", 15, true, -3);
-    return SuicideDamage.Oxy;
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    if (this.contents.length) l.push(`<span class='notice'>You can make out the shape${this.contents.length === 1 ? "" : "s"} of ${this.contents.length} object${this.contents.length === 1 ? "" : "s"} through the fabric.</span>`);
-    return l;
-  }
-  /** deploy_bodybag() */
-  deploy(user: Mob, at: Atom | null) {
-    if (!at) return;
-    const bag = world.spawn<BodyBag>(this.unfoldedPath, at);
-    for (const c of [...this.contents]) c.forceMove(bag);
-    bag.open(user);
-    user.unequip(this, true);
-    this.forceMove(null);
-    bag.folded = this;
-  }
-}
-registerType("/obj/item/bodybag", FoldedBodyBag);
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(item instanceof FoldedBodyBag) || !target.isType("/turf/open") || !user.adjacent(target)) return;
-  item.deploy(user, target);
-  out.handled = true;
-});
+import { pick, rand } from "../util";
 
 // ---- fences ----
 const NO_HOLE = 0, MEDIUM_HOLE = 1, LARGE_HOLE = 2;
@@ -222,29 +93,6 @@ export class FenceDoor extends Fence {
 }
 registerType("/obj/structure/fence/door", FenceDoor);
 
-// ---- personal lockers: the first ID swiped claims it ----
-export class PersonalCloset extends Closet {
-  override type = "/obj/structure/closet/secure_closet/personal";
-  registeredName: string | null = null;
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    const id = (item as Item & { getId?(): (Item & { registeredName?: string | null }) | null }).getId?.();
-    if (!id) return super.attackBy(item, user, params);
-    if (this.broken) return user.toChat("<span class='danger'>It appears to be broken.</span>"), true;
-    if (!id.registeredName) return true;
-    if (this.allowed(user) || !this.registeredName || this.registeredName === id.registeredName) {
-      // they can open all lockers, or nobody owns this, or they own this locker
-      this.locked = !this.locked;
-      this.updateIcon();
-      if (!this.registeredName) {
-        this.registeredName = id.registeredName;
-        this.desc = `Owned by ${id.registeredName}.`;
-      }
-    } else user.toChat("<span class='danger'>Access Denied.</span>");
-    return true;
-  }
-}
-registerType("/obj/structure/closet/secure_closet/personal", PersonalCloset);
-
 // ---- abandoned crates ----
 const LOOT: [number, number, () => string[]][] = [
   [1, 5, () => ["/obj/item/reagent_containers/food/drinks/bottle/rum", "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus", "/obj/item/reagent_containers/food/drinks/bottle/whiskey", "/obj/item/lighter"]],
@@ -294,9 +142,6 @@ const LOOT: [number, number, () => string[]][] = [
 const NULLSPACE_BALACLAVA = "/obj/item/clothing/mask/balaclava";
 export class LootCrate extends SecureCrate {
   override type = "/obj/structure/closet/crate/secure/loot";
-  /** no breaking open the crate */
-  override integrityFailure = 0;
-  override tamperproof = 90;
   code = "";
   lastAttempt: string | null = null;
   attempts = 10;
@@ -346,7 +191,7 @@ export class LootCrate extends SecureCrate {
     }
   }
   /** The multitool reads out how close the last guess was (bulls and cows) */
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+  override async attackBy(item: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
     if (this.locked && item.toolBehaviour === "multitool") {
       user.toChat("<span class='notice'>DECA-CODE LOCK REPORT:</span>");
       user.toChat(this.attempts === 1 ? "<span class='warning'>* Anti-Tamper Bomb will activate on next failed access attempt.</span>" : `<span class='notice'>* Anti-Tamper Bomb will activate after ${this.attempts} failed access attempts.</span>`);
@@ -375,9 +220,9 @@ export class LootCrate extends SecureCrate {
     if (this.locked) this.boom(user);
     return true;
   }
-  override toggleLock(user: Mob) {
+  override toggleLock(user: Mob, silent = false) {
     if (this.locked) this.boom(user);
-    else super.toggleLock(user);
+    else super.toggleLock(user, silent);
   }
   override deconstruct() {
     this.boom(null);

@@ -9,7 +9,7 @@ import type { Turf } from "../../../engine/turf";
 import type { Mob } from "../../../engine/mob";
 import { Stat } from "../../../engine/mob";
 import type { Item } from "../../../engine/item";
-import { resolvedVars, subtypesOf, define } from "../../../engine/typetree";
+import { resolvedVars, subtypesOf } from "../../../engine/typetree";
 import { Living } from "../../mobs/living";
 import { Human } from "../../mobs/human";
 import { Observer } from "../../mobs/observer";
@@ -41,11 +41,6 @@ function applyDamage(M: Living, amount: number, kind: "brute" | "burn" | "tox" |
 /** A mob's faction list (only some mobs declare one) */
 export function factionOf(m: Atom): string[] {
   return (m as Atom & { faction?: string[] }).faction ?? [];
-}
-
-/** mob/living/get_permeability_protection() (mobs/living.ts and mobs/human.ts) */
-export function permeabilityProtection(L: Living): number {
-  return L.getPermeabilityProtection();
 }
 
 // ---------------------------------------------------------------- reagents (_reagent.dm and each strain's reagent)
@@ -126,7 +121,7 @@ class ExplosiveLatticeReagent extends BlobReagent {
         for (const L of world.inRange(t, 1)) {
           if (!(L instanceof Living)) continue;
           if (factionOf(L).includes(ROLE_BLOB)) continue;
-          const aoeVolume = super.reactionMob(L, ReagentMethod.Touch, initialVolume, false, permeabilityProtection(L), O);
+          const aoeVolume = super.reactionMob(L, ReagentMethod.Touch, initialVolume, false, L.getPermeabilityProtection(), O);
           applyDamage(L, 0.4 * aoeVolume, "brute");
         }
       }
@@ -404,12 +399,12 @@ export function setBlobsRef(f: () => Iterable<BlobStructure>) {
 export abstract class ReagentStrain extends BlobStrain {
   abstract reagent: BlobReagent;
   override attackLiving(L: Living) {
-    this.reagent.reactionMob(L, ReagentMethod.Vapor, 25, true, permeabilityProtection(L), this.overmind);
+    this.reagent.reactionMob(L, ReagentMethod.Vapor, 25, true, L.getPermeabilityProtection(), this.overmind);
     this.sendMessage(L);
   }
   /** Between 10 and 20 damage, reduced by protection, depending on the strain; plus the blobbernaut's own 4 brute */
   override blobbernautAttack(L: Living) {
-    this.reagent.reactionMob(L, ReagentMethod.Vapor, 20, false, permeabilityProtection(L), this.overmind);
+    this.reagent.reactionMob(L, ReagentMethod.Vapor, 20, false, L.getPermeabilityProtection(), this.overmind);
   }
   override onSporedeath(spore: BlobSpore) {
     spore.reagents.add(this.reagent.path, 10);

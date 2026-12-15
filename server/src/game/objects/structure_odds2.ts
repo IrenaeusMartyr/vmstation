@@ -1,6 +1,5 @@
-// The infinite closet (it keeps making more of whatever was first inside), fluff structures (a wrench breaks them
-// down for scrap), and the ethereal disco ball (and its portable deployer). From crates_lockers/closets/infinite.dm,
-// structures/fluff.dm and items/etherealdiscoball.dm.
+// Fluff structures (a wrench breaks them down for scrap), and the ethereal disco ball (and its portable deployer).
+// From structures/fluff.dm and items/etherealdiscoball.dm.
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -8,42 +7,7 @@ import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { Structure, Closet } from "./structures";
-import { SSobj } from "../../controllers/subsystems";
-
-export class InfiniteCloset extends Closet {
-  override type = "/obj/structure/closet/infinite";
-  replicatingType: string | null = null;
-  stopReplicatingAt = 4;
-  /** deciseconds; 0 never closes on its own */
-  autoCloseTime = 150;
-  override initialize() {
-    super.initialize();
-    SSobj.processing.add(this);
-  }
-  process() {
-    if (this.destroyed) return SSobj.processing.delete(this);
-    if (!this.replicatingType) {
-      if (!this.contents.length) return;
-      this.replicatingType = this.contents[0].type;
-    }
-    if (this.replicatingType && !this.opened && this.contents.length < this.stopReplicatingAt) world.spawn(this.replicatingType, this);
-  }
-  override open(user: Mob | null) {
-    const r = super.open(user);
-    if (r && this.autoCloseTime) {
-      // TIMER_OVERRIDE without TIMER_UNIQUE overrides nothing: every opening queues its own close
-      this.addTimer(() => {
-        if (this.close(null)) this.visibleMessage(`<span class='notice'>${e(this.name)} closes on its own.</span>`);
-      }, this.autoCloseTime);
-    }
-    return r;
-  }
-  override destroy() {
-    SSobj.processing.delete(this);
-    super.destroy();
-  }
-}
+import { Structure } from "./structures";
 
 export class Fluff extends Structure {
   override type = "/obj/structure/fluff";
@@ -69,6 +33,15 @@ export class Fluff extends Structure {
       return true;
     }
     return super.attackHand(user);
+  }
+}
+
+/** /obj/structure/fluff/iced_abductor: broken open, someone is still in there */
+export class IcedAbductor extends Fluff {
+  override type = "/obj/structure/fluff/iced_abductor";
+  override destroy() {
+    world.spawn("/obj/effect/mob_spawn/human/abductor", this.getTurf());
+    super.destroy();
   }
 }
 
@@ -138,7 +111,7 @@ export class EtherealBallDeployer extends Item {
   }
 }
 
-registerType("/obj/structure/closet/infinite", InfiniteCloset);
 registerType("/obj/structure/fluff", Fluff);
+registerType("/obj/structure/fluff/iced_abductor", IcedAbductor);
 registerType("/obj/structure/etherealball", EtherealBall);
 registerType("/obj/item/etherealballdeployer", EtherealBallDeployer);

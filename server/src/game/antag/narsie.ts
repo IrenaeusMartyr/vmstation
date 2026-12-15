@@ -80,6 +80,8 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
   if (a instanceof Living) return narsieActLiving(a);
   const t = a.getTurf();
   if (!t) return false;
+  const own = a as Atom & { narsieAct?(): void };
+  if (own.narsieAct && !a.isType("/obj/mecha")) return own.narsieAct(), true;
   const swap = (path: string) => {
     const dir = a.dir;
     a.qdel();
@@ -88,12 +90,8 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
     return true;
   };
   if (a instanceof Airlock) return airlockNarsieAct(a);
-  if (a.isType("/obj/structure/girder") && !a.isType("/obj/structure/girder/cult")) return swap("/obj/structure/girder/cult");
-  if (a.isType("/obj/structure/table") && !a.isType("/obj/structure/table/wood")) return swap("/obj/structure/table/wood");
-  if (a.isType("/obj/structure/table_frame") && !a.isType("/obj/structure/table_frame/wood")) return swap("/obj/structure/table_frame/wood");
-  if (a.isType("/obj/structure/chair/stool")) return swap("/obj/structure/chair/stool/bar");
-  if (a.isType("/obj/structure/chair") && !a.isType("/obj/structure/chair/wood")) return swap("/obj/structure/chair/wood");
-  if (a.isType("/obj/structure/window")) return void (a.color = "#7D1919"), true;
+  // A stool is sturdy enough to ignore a god
+  for (const chair of ["/obj/structure/chair", "/obj/item/chair"]) if (a.isType(chair) && !a.isType(`${chair}/wood`) && !a.isType(`${chair}/stool`)) return swap(`${chair}/wood`);
   // the brass windoor buckles, flashing red
   if (a.isType("/obj/machinery/door/window/clockwork")) {
     (a as Obj).takeDamage(rand(30, 60), "brute");
@@ -112,7 +110,6 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
     return true;
   }
   if (a.isType("/obj/mecha")) return (a as Mecha).narsieAct(), false;
-  world.events.emit("narsieActObj", a);
   return false;
 }
 

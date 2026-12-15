@@ -11,7 +11,6 @@ import type { DamageKind } from "../../mobs/living";
 import type { GasMixture } from "../../atmos/gas";
 import { R_IDEAL_GAS_EQUATION } from "../../atmos/gas";
 import { addMoodEvent, clearMoodEvent } from "../../mood";
-import { forceContractDisease } from "../../disease/disease";
 import { randomVirus } from "../../disease/virology";
 import { Organ, ORGAN_SYNTHETIC, STANDARD_ORGAN_THRESHOLD, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY } from "../organs";
 import { prob, pick, clamp } from "../../util";

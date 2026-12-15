@@ -13,7 +13,6 @@ import { world } from "../engine/world";
 import type { Player } from "../net/player";
 import { ADDRESS_LOG, log, LogCategory, LOG_DIR, readLogFile, roundLogDir } from "../log";
 import { ROOT, loadSettings, settings } from "../config";
-import { rankFor } from "../auth/session";
 import { Master } from "../controllers/master";
 import { db } from "../database/db";
 import { prompts } from "../game/input";
@@ -606,8 +605,8 @@ addVerb({ name: "play_local_sound", label: "Play Local Sound", category: "Fun", 
 addVerb({ name: "play_web_sound", label: "Play Internet Sound", category: "Fun", rights: R_SOUND, available: () => !!settings.game.invokeYoutubedl, run: (p) => void playWebSound(p) });
 addVerb({ name: "set_round_end_sound", label: "Set Round End Sound", category: "Fun", rights: R_SOUND, run: (p) => void setRoundEndSound(p) });
 addVerb({ name: "stop_sounds", label: "Stop All Playing Sounds", category: "Debug", rights: 0, run: (p) => stopSounds(p) });
-addVerb({ name: "possess", label: "Possess Obj", category: "hidden", available: canPossess, run: (p, a) => possess(p, world.get(Number(a.id)) ?? null) });
-addVerb({ name: "release", label: "Release Obj", category: "Object", available: canPossess, run: (p) => release(p) });
+addVerb({ name: "possess_obj", label: "Possess Obj", category: "hidden", available: canPossess, run: (p, a) => possess(p, world.get(Number(a.id)) ?? null) });
+addVerb({ name: "release_obj", label: "Release Obj", category: "Object", available: canPossess, run: (p) => release(p) });
 addVerb({ name: "givetestverbs", label: "Give Possessing Verbs", category: "hidden", rights: R_DEBUG, run: (p, a) => {
   const M = world.get(Number(a.id));
   if (!(M instanceof Mob)) return;
@@ -642,7 +641,7 @@ adminContextItems.push((p, target) => {
     if (target instanceof Mob) items.push({ label: "Give Possessing Verbs", verb: "givetestverbs", args: { id: target.id } });
   }
   if (p.checkRights(R_VAREDIT)) items.push({ label: "Mass Edit Variables", verb: "cmd_mass_modify_object_variables", args: { id: target.id } });
-  if (target instanceof Obj && canPossess(p)) items.push({ label: "Possess Obj", verb: "possess", args: { id: target.id } });
+  if (target instanceof Obj && canPossess(p)) items.push({ label: "Possess Obj", verb: "possess_obj", args: { id: target.id } });
   return items;
 });
 

@@ -5,7 +5,7 @@ import { Item, ITALICS, REDUCE_RANGE, type ItemAttachment } from "../engine/item
 import { Mob } from "../engine/mob";
 import { Movable, distance } from "../engine/movable";
 import type { Atom } from "../engine/atom";
-import { escapeHtml } from "../engine/atom";
+import { escapeHtml, EmpProtect } from "../engine/atom";
 import { registerType } from "../engine/registry";
 import { world } from "../engine/world";
 import { initial, isSubtype, typeExists } from "../engine/typetree";
@@ -133,6 +133,9 @@ export class Radio extends Item implements UIHost {
   channels: Record<string, number> = {};
   secureRadioConnections: Record<string, number | undefined> = {};
   wires: RadioWires | null = null;
+  override get empProtection() {
+    return EmpProtect.Wires;
+  }
 
   override initialize() {
     // "keyslot = new /obj/item/encryptionkey/..." is made with the radio, nowhere in particular

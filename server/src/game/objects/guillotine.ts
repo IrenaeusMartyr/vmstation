@@ -7,11 +7,12 @@ import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { Chair } from "./structures";
-import type { Living } from "../mobs/living";
+import { Structure } from "./structures";
+import { pThey } from "../util";
 import { Human } from "../mobs/human";
 import { dismember, limbDamage } from "../mobs/limbs";
 import { log, LogCategory } from "../../log";
+import { Stack } from "../items/items";
 
 const MAX_SHARP = 10;
 const DECAP_MIN_SHARP = 7;
@@ -22,7 +23,7 @@ const ACTIVATE_DELAY = 30;
 const WRENCH_DELAY = 10;
 type Blade = "raised" | "moving" | "dropped" | "sharpening";
 
-export class Guillotine extends Chair {
+export class Guillotine extends Structure {
   override type = "/obj/structure/guillotine";
   override density = true;
   override anchored = true;
@@ -77,7 +78,7 @@ export class Guillotine extends Chair {
           // two short so the sound and the cut land with the animation
           this.addTimer(() => this.dropBlade(user), ANIMATION_LENGTH - 2);
         });
-      } else for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
+      } else this.unbuckleAllMobs();
       return true;
     }
     this.blade = "moving";
@@ -90,7 +91,7 @@ export class Guillotine extends Chair {
     if (h instanceof Human && this.bladeSharpness && !h.missingLimbs.has("head")) {
       this.playSound("sound/weapons/bladeslice.ogg", 100, true);
       if (this.bladeSharpness >= DECAP_MIN_SHARP || limbDamage(h, "head").brute >= 100) {
-        for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
+        this.unbuckleAllMobs();
         dismember(h, "head", "cut off by the guillotine");
         log(LogCategory.Attack, `${user?.userkey ?? "?"} beheaded ${h.userkey ?? "npc"}/${h.realName} with a guillotine`);
         this.killCount++;
@@ -125,24 +126,42 @@ export class Guillotine extends Chair {
       }
       return true;
     }
+    if (item instanceof Stack && item.isType("/obj/item/stack/sheet/plasteel")) {
+      await this.repairBlade(item, user);
+      return true;
+    }
     if (item.isTool("wrench")) return this.wrenchAct(user, item);
     return super.attackBy(item, user);
   }
-  override async buckleMob(m: Living, user: Mob) {
-    if (!this.anchored) return user.toChat(`<span class='warning'>The ${e(this.name)} needs to be wrenched to the floor!</span>`), false;
-    if (!(m instanceof Human)) return user.toChat("<span class='warning'>It doesn't look like they can fit into this properly!</span>"), false;
-    if (this.blade !== "raised") return user.toChat("<span class='warning'>You need to raise the blade before buckling someone in!</span>"), false;
-    if (!(await super.buckleMob(m, user))) return false;
-    // post_buckle_mob(): only the head shows above the stocks
-    m.pixelY -= HEAD_OFFSET;
-    m.layer += LAYER_DIFF;
-    return true;
+  private async repairBlade(plasteel: Stack, user: Mob) {
+    user.toChat("<span class='notice'>You start repairing the guillotine with the plasteel.</span>");
+    if (this.bladeSharpness >= MAX_SHARP) return user.toChat("<span class='notice'>The guillotine is already fully repaired!</span>");
+    if (!(await user.doAfter(100, user))) return user.toChat("<span class='notice'>You stop repairing the guillotine with the plasteel.</span>");
+    this.bladeSharpness = Math.min(MAX_SHARP, this.bladeSharpness + 3);
+    plasteel.use(1);
+    user.toChat("<span class='notice'>You repair the guillotine with the plasteel.</span>");
   }
-  override unbuckle(m: Living) {
-    super.unbuckle(m);
-    m.pixelY += HEAD_OFFSET;
-    m.layer -= LAYER_DIFF;
-    m.updateIcon();
+  override buckleMob(M: Mob, force = false, _checkLoc = true, user: Mob | null = null): boolean {
+    if (!this.anchored) return user?.toChat(`<span class='warning'>The ${e(this.name)} needs to be wrenched to the floor!</span>`), false;
+    if (!(M instanceof Human)) return user?.toChat(`<span class='warning'>It doesn't look like ${pThey(M)} can fit into this properly!</span>`), false;
+    if (this.blade !== "raised") return user?.toChat("<span class='warning'>You need to raise the blade before buckling someone in!</span>"), false;
+    return super.buckleMob(M, force, false, user);
+  }
+  /** post_buckle_mob(): only the head shows, above the stocks */
+  override postBuckleMob(M: Mob) {
+    if (!(M instanceof Human)) return;
+    M.headOnly = true;
+    M.pixelY -= HEAD_OFFSET;
+    M.layer += LAYER_DIFF;
+    M.updateIcon();
+    super.postBuckleMob(M);
+  }
+  override postUnbuckleMob(M: Mob) {
+    if (M instanceof Human) M.headOnly = false;
+    M.pixelY += HEAD_OFFSET;
+    M.layer -= LAYER_DIFF;
+    M.updateIcon();
+    super.postUnbuckleMob(M);
   }
   override async wrenchAct(user: Mob, tool: Item) {
     if (this.buckledMobs.length) return user.toChat("<span class='warning'>Can't unfasten, someone's strapped in!</span>"), true;
@@ -157,6 +176,5 @@ export class Guillotine extends Chair {
     this.dir = 2;
     return true;
   }
-  override spin() {}
 }
 registerType("/obj/structure/guillotine", Guillotine);

@@ -24,27 +24,20 @@ class Stairs extends Structure {
   override type = "/obj/structure/stairs";
   forceOpenAbove = false;
   terminatorMode = StairTerminator.Automatic;
-  /** listeningTo: the turf above whose COMSIG_TURF_MULTIZ_NEW keeps it open */
-  private listeningTo: Turf | null = null;
 
   override initialize() {
-    if (this.forceOpenAbove) {
-      this.openAbove();
-      this.buildSignalListener();
-    }
+    if (this.forceOpenAbove) this.openAbove();
     this.updateSurrounding();
     super.initialize();
   }
 
   override destroy() {
-    this.listeningTo = null;
     super.destroy();
   }
 
   /** Move(): this should never happen, but */
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
-    if (this.forceOpenAbove) this.buildSignalListener();
     this.updateSurrounding();
   }
 
@@ -89,13 +82,6 @@ class Stairs extends Structure {
     const target = getStepMultiz(here, this.dir | UP);
     // Don't throw them into a tile that will just dump them back down
     if (target && !target.canZFall(AM, null, getStepMultiz(target, DOWN))) AM.forceMove(target);
-  }
-
-  /** build_signal_listener(): listens for COMSIG_TURF_MULTIZ_NEW on the turf above. Its handler, on_multiz_new(source,
-   * dir), is handed the sending turf and then the new turf, so it compares a turf with UP and never opens anything
-   * back up; only the listener is kept */
-  private buildSignalListener() {
-    this.listeningTo = getStepMultiz(this, UP);
   }
 
   /** force_open_above() */

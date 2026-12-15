@@ -250,6 +250,13 @@ export class PdaPainter extends Painter {
     this.stored.iconState = s.iconState;
     this.stored.desc = s.desc;
   }
+  /** verb/ejectpda() */
+  contextVerbs(user: Mob) {
+    return user.adjacent(this) ? [{ name: "ejectpda", label: "Eject PDA" }] : [];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "ejectpda" && user.adjacent(this) && !user.stat && !user.restrained()) this.eject(user);
+  }
 }
 
 /** Augment styles: the icon file the robotic limb is drawn from */

@@ -375,6 +375,9 @@ export class FireAlarm extends Machinery {
   }
 }
 
+/** party_overlay, at AREA_LAYER */
+const PARTY_OVERLAY: Overlay = { icon: "icons/turf/areas", state: "party", over: 10 };
+
 /** The PARTY BUTTON: same box, the area just gets a party instead */
 export class PartyAlarm extends FireAlarm {
   override type = "/obj/machinery/firealarm/partyalarm";
@@ -383,14 +386,14 @@ export class PartyAlarm extends FireAlarm {
     const area = this.getTurf()?.area as FireArea | undefined;
     if (!area?.party) return;
     area.party = false;
-    world.events.emit("areaPartyChanged", area);
+    area.cutOverlay(PARTY_OVERLAY);
   }
   override alarm() {
     if (this.stat & (NOPOWER | BROKEN)) return;
     const area = this.getTurf()?.area as FireArea | undefined;
     if (!area || area.party || area.name === "Space") return;
     area.party = true;
-    world.events.emit("areaPartyChanged", area);
+    area.addOverlay(PARTY_OVERLAY);
   }
   override attackHand(user: Mob) {
     if (this.buildstage !== 2) return false;

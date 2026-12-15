@@ -2,14 +2,14 @@
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { ReagentMethod } from "../reagents/reagent";
 import { getSafeBlood, BLOOD_VOLUME_BAD, BLOOD_VOLUME_MAXIMUM, type BloodData } from "../reagents/blood_types";
-import { BulletAct } from "../../engine/atom";
+import { BulletAct, EmpProtect } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
 import { STAGE_SIX } from "../../engine/singularity_stage";
 import type { Mecha } from "../mecha/mecha";
-import type { HudPacket } from "@vmstation/shared";
+import type { ChatType, HudPacket } from "@vmstation/shared";
 import { turnDir, dirTo, dirOffset, ALL_DIRS, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
-import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, CLICK_CD_RESIST, NODROP, factionRef, inRange } from "../../engine/mob";
+import { Mob, Stat, Intent, StatusFlag, CLICK_CD_MELEE, CLICK_CD_RESIST, NODROP, factionRef, inRange, MessageType } from "../../engine/mob";
 import { Item, TRIGGER_GUARD_ALLOW_ALL, type AttackType } from "../../engine/item";
 import { Atom } from "../../engine/atom";
 import { Movable, type ThrownThing, PASSMOB, MOVE_FORCE_CRUSH_RATIO, MOVE_FORCE_FORCEPUSH_RATIO, MOVE_FORCE_PUSH_RATIO, MovementType } from "../../engine/movable";
@@ -17,7 +17,7 @@ import { Obj, type AnimalAttacker } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import type { LanguageHolder } from "../../engine/language_holder";
 import { T0C } from "../atmos/gas";
-import type { Window } from "../objects/structures";
+import type { Window } from "../objects/windows";
 import type { Implant } from "../items/implants";
 import type { Tether } from "../effects/tether";
 import type { Slime } from "./slime";
@@ -26,12 +26,13 @@ import { registerType } from "../../engine/registry";
 import { initial, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { capitalize, getLine, pick, prob, pTheir, pThem, pThey, pAre, rand, stationTimeTimestamp, theName } from "../util";
+import { capitalize, getLine, pick, prob, pTheir, pThey, pAre, rand, stationTimeTimestamp, theName } from "../util";
 import { closeUIFor } from "../ui";
 import { Trait, TraitSet } from "../../engine/traits";
 import { Fullscreen } from "../../engine/fullscreen";
-import { BODY_ZONE_CHEST, checkZone, parseZone, ranZone } from "./bodyparts";
-import { SSblackbox, FeedbackType } from "../blackbox";
+import { BODY_ZONE_CHEST, parseZone, ranZone } from "./bodyparts";
+import { gameOptions } from "../gamemodes/game_options";
+import { BODYTEMP_NORMAL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_START_MAX, NUTRITION_LEVEL_START_MIN } from "./species_defines";
 
 /** One alert on the HUD */
 export type AlertEntry = NonNullable<HudPacket["alerts"]>[number];
@@ -115,13 +116,7 @@ const STANDARD_GRAVITY = 1;
 /** GRAVITY_DAMAGE_TRESHOLD: starting with this value gravity will start to damage mobs */
 const GRAVITY_DAMAGE_TRESHOLD = 3;
 
-/** show_message() message types */
-export enum MessageType {
-  /** MSG_VISUAL: needs eyes */
-  Visual = 1,
-  /** MSG_AUDIBLE: needs ears */
-  Audible = 2,
-}
+export { MessageType };
 
 /** EFFECT_*: what apply_effect() does */
 export const enum EffectType {
@@ -138,8 +133,27 @@ export const enum EffectType {
   Jitter = "jitter",
 }
 
+const MOB_LAYER = 4, LYING_MOB_LAYER = 3.8;
 /** SCREWYHUD_*: what a lying health HUD shows */
 export type Screwyhud = "" | "crit" | "dead" | "healthy";
+
+/** One of movespeed_modification's entries: what it adds to the movement delay, for the movement types in movetypes (any,
+ *  unless given) and none of blacklistedMovetypes */
+export interface MovespeedModifier {
+  slowdown: number;
+  movetypes?: number;
+  blacklistedMovetypes?: number;
+  /** MOVE_CONFLICT_*: modifiers that don't add up */
+  conflict?: string;
+}
+/** Modifiers that only help on your own two feet: no use while flying or floating */
+export const ON_FOOT = { blacklistedMovetypes: MovementType.Flying | MovementType.Floating };
+/** Modifiers that don't count while flying */
+export const NOT_FLYING = { movetypes: ~MovementType.Flying };
+/** A jetpack or thrusters, not both */
+export const JETPACK_SPEED = { movetypes: MovementType.Floating, conflict: "JETPACK" };
+/** PULL_PRONE_SLOWDOWN */
+const PULL_PRONE_SLOWDOWN = 1.5;
 
 export class Living extends Mob {
   /** The tether component holding it, if any */
@@ -185,8 +199,9 @@ export class Living extends Mob {
   paralyzedUntil = 0;
   /** Chose to lie down */
   resting = false;
-  /** Currently horizontal (resting, knocked down, crit, dead) */
-  lying = false;
+  /** The angle it lies at (resting, knocked down, crit, dead), 0 standing up */
+  lying = 0;
+  lyingPrev = 0;
   /** Jitter, dizzy, drunk etc, in "units" that tick down */
   jitteriness = 0;
   dizziness = 0;
@@ -201,6 +216,16 @@ export class Living extends Mob {
   stuttering = 0;
   /** Hallucination points: one wears off each life tick, and while there are any you see things (hallucination.ts) */
   hallucination = 0;
+  /** nutrition: how well fed it is (the NUTRITION_LEVEL_ defines) */
+  nutrition = rand(NUTRITION_LEVEL_START_MIN, NUTRITION_LEVEL_START_MAX);
+  /** adjust_nutrition() */
+  adjustNutrition(change: number) {
+    this.nutrition = Math.max(0, this.nutrition + change);
+  }
+  /** set_nutrition() */
+  setNutrition(change: number) {
+    this.nutrition = Math.max(0, change);
+  }
   /** bloodcrawl: 0 for none, 1 (BLOODCRAWL) to crawl through blood, 2 (BLOODCRAWL_EAT) to drag the helpless in and eat them */
   bloodcrawl = 0;
   /** crit_threshold: health at or below this is soft crit. Low sanity raises it (game/mood.ts) */
@@ -250,9 +275,9 @@ export class Living extends Mob {
   /** Burning! */
   onFire = false;
   fireStacks = 0;
-  bodytemperature = 310.055; // 37C, BODYTEMP_NORMAL
+  bodytemperature = BODYTEMP_NORMAL;
   /** Grab state on whatever we're pulling */
-  grabState = GRAB_PASSIVE;
+  override grabState = GRAB_PASSIVE;
   /** now_pushing: partway through swapping places with or shoving something */
   nowPushing = false;
   /** Last time someone attacked us, for logs/hud */
@@ -274,15 +299,18 @@ export class Living extends Mob {
   aiEnabled = false;
   /** Stuff we're immune to: "stun", "sleep", "shock", "pierce" etc */
   traits = new TraitSet();
-  /** Where we are relative to the station for the round end report */
-  hasBeenRevived = false;
   /** digitalcamo: the AI can't track this mob through the cameras, and it looks uncanny up close */
   digitalCamo = false;
   /** digitalinvis: the AI can't see this mob at all */
   digitalInvis = false;
   /** handle_diginvis(): hidden from the AI's view while digitally invisible */
-  /** wabbajack_act(): whatever a mob does just before the wabbajack replaces it */
-  wabbajackAct(): void {}
+  /** wabbajack_act(): the name and the mind go to the new body, and guardians to their new summoner */
+  wabbajackAct(newMob: Living): void {
+    newMob.name = newMob.realName = this.realName || this.name;
+    if (this.mind) this.mind.transferTo(newMob);
+    else this.client?.setMob(newMob);
+    world.events.emit("wabbajacked", this, newMob);
+  }
 
   visibleTo(m: Mob): boolean {
     return !(this.digitalInvis && m.isType("/mob/living/silicon/ai"));
@@ -305,6 +333,7 @@ export class Living extends Mob {
   }
 
   override destroy() {
+    this.buckledTo?.unbuckleMob(this, true);
     world.mobs.delete(this);
     super.destroy();
   }
@@ -395,7 +424,7 @@ export class Living extends Mob {
    * show_message(): a message seen or heard, or the alternative when that sense is out (nothing if there is none).
    * Unconscious, only something heard gets through, as a murmur
    */
-  showMessage(msg: string, type = 0, altMsg = "", altType = 0) {
+  override showMessage(msg: string, type = 0, altMsg = "", altType = 0, chat?: ChatType) {
     if (!this.client) return;
     if (type) {
       if (type & MessageType.Visual && this.eyeBlind) {
@@ -412,7 +441,7 @@ export class Living extends Mob {
     }
     if (this.stat === Stat.Unconscious) {
       if (type & MessageType.Audible) this.toChat("<I>... You can almost hear something ...</I>");
-    } else this.toChat(msg);
+    } else this.toChat(msg, chat);
   }
 
   /** get_language_holder(): the mind's language holder shadows the body's */
@@ -449,6 +478,41 @@ export class Living extends Mob {
     return dmg;
   }
 
+  /** get_damage_amount() */
+  getDamageAmount(kind: DamageKind): number {
+    switch (kind) {
+      case "brute": return this.getBruteLoss();
+      case "fire":
+      case "burn": return this.getFireLoss();
+      case "tox": return this.toxLoss;
+      case "oxy": return this.getOxyLoss();
+      case "clone": return this.cloneLoss;
+      case "stamina": return this.staminaLoss;
+      case "brain": return this.getOrganLoss("brain");
+    }
+  }
+  /** heal_ordered_damage(): heals this much, one kind after another; returns how much there was to heal */
+  healOrderedDamage(amount: number, kinds: readonly DamageKind[]): number {
+    let left = amount;
+    for (const kind of kinds) {
+      if (left <= 0) break;
+      const healed = Math.min(left, this.getDamageAmount(kind));
+      if (healed <= 0) continue;
+      switch (kind) {
+        case "brute": this.adjustBruteLoss(-healed); break;
+        case "fire":
+        case "burn": this.adjustFireLoss(-healed); break;
+        case "tox": this.adjustToxLoss(-healed); break;
+        case "oxy": this.adjustOxyLoss(-healed); break;
+        case "clone": this.adjustCloneLoss(-healed); break;
+        case "stamina": this.adjustStaminaLoss(-healed); break;
+        case "brain": this.adjustOrganLoss("brain", -healed); break;
+      }
+      left -= healed;
+    }
+    return amount - left;
+  }
+
   /** cure_husk(): with no source every source of TRAIT_HUSK goes; true once no husk is left */
   cureHusk(source?: string): boolean {
     this.traits.delete(Trait.Husk, source);
@@ -470,17 +534,57 @@ export class Living extends Mob {
     return became;
   }
 
-  /** Heals everything. admin heal, aheal etc */
-  fullyHeal(admin = false) {
-    this.bruteLoss = this.fireLoss = this.toxLoss = this.oxyLoss = this.cloneLoss = this.staminaLoss = 0;
-    this.stunnedUntil = this.knockdownUntil = this.unconsciousUntil = this.paralyzedUntil = 0;
-    this.fireStacks = 0;
-    this.extinguish();
-    this.bodytemperature = 310.055;
+  /** remove_CC(): everything that keeps it down or still is over */
+  removeCC() {
+    this.setStun(0);
+    this.setKnockdown(0);
+    this.setImmobilized(0);
+    this.setParalyzed(0);
+    this.setSleeping(0);
+    this.setStaminaLoss(0);
+    this.setUnconscious(0);
+    this.updateMobility();
+  }
+
+  /** setStaminaLoss() */
+  setStaminaLoss(amount: number) {
+    if (this.hasTrait(Trait.Godmode)) return;
+    this.staminaLoss = amount;
+    this.updateStamina();
+  }
+
+  /** fully_heal(): everything mended and cured; an admin's also grows back what's missing */
+  fullyHeal(_adminRevive = false) {
+    this.setToxLoss(0, false);
+    this.setOxyLoss(0, false);
+    this.setCloneLoss(0, false);
+    this.removeCC();
+    this.radiation = 0;
+    this.setNutrition(NUTRITION_LEVEL_FED + 50);
+    this.bodytemperature = BODYTEMP_NORMAL;
     this.setBlindness(0);
-    this.eyeBlurry = this.earDeaf = 0;
+    this.setBlurriness(0);
+    this.cureNearsighted();
+    this.cureBlind();
     this.cureHusk();
-    if (admin && this.stat === Stat.Dead) this.revive();
+    this.hallucination = 0;
+    this.healAllDamage();
+    this.extinguish();
+    this.fireStacks = 0;
+    this.confused = 0;
+    this.dizziness = 0;
+    this.drowsyness = 0;
+    this.stuttering = 0;
+    this.slurring = 0;
+    this.jitteriness = 0;
+    this.updateMobility();
+    this.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
+  }
+  /** heal_overall_damage(INFINITY, INFINITY, INFINITY): carbons heal it limb by limb */
+  protected healAllDamage() {
+    this.adjustBruteLoss(-Infinity, false);
+    this.adjustFireLoss(-Infinity, false);
+    this.adjustStaminaLoss(-Infinity, false);
     this.updateHealth();
   }
 
@@ -514,7 +618,7 @@ export class Living extends Mob {
       return;
     }
     const now = Date.now();
-    if (this.unconsciousUntil > now || this.sleepingUntil > now || (this.health <= HEALTH_THRESHOLD_FULLCRIT && !this.hasTrait(Trait.NoHardCrit)) || this.hasTrait(Trait.DeathComa)) {
+    if (this.unconsciousUntil > now || this.sleepingUntil > now || this.suffocated() || (this.health <= HEALTH_THRESHOLD_FULLCRIT && !this.hasTrait(Trait.NoHardCrit)) || this.hasTrait(Trait.DeathComa)) {
       this.stat = Stat.Unconscious;
     } else if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoSoftCrit)) {
       this.stat = Stat.SoftCrit;
@@ -522,6 +626,11 @@ export class Living extends Mob {
       this.stat = Stat.Conscious;
     }
     this.updateMobility();
+  }
+
+  /** Whether oxygen damage alone keeps it unconscious: only carbons */
+  protected suffocated(): boolean {
+    return false;
   }
 
   /** get_num_legs(): mobs without bodyparts always have their legs */
@@ -552,24 +661,38 @@ export class Living extends Mob {
 
   /** MOBILITY_MOVE taken out of mobility_flags by hand (the step trigger thrower), until update_mobility() recomputes it */
   mobilityMoveCleared = false;
-  /** Works out if we're lying down etc and updates the sprite */
-  updateMobility() {
+  /** update_mobility(): whether it lies down, and at what angle; those who can't use their hands drop what they hold */
+  override updateMobility() {
     this.mobilityMoveCleared = false;
     const now = Date.now();
-    const shouldLie = this.stat !== Stat.Conscious || this.resting || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now || !(this.getLegIgnore() || this.getNumLegs() > 0);
-    if (shouldLie !== this.lying) {
-      this.lying = shouldLie;
-      if (shouldLie && this.pulling) this.stopPulling();
-      // lying people don't block the corridor (much)
-      this.density = !shouldLie;
-      this.layer = shouldLie ? 3.8 : 4;
-      this.turn = shouldLie ? (this.dir & 8 ? 270 : 90) : 0;
-      // fall(!canstand_involuntary): resting on purpose isn't a forced fall
-      if (shouldLie) this.fall(this.stat !== Stat.Conscious || this.knockdownUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now || !(this.getLegIgnore() || this.getNumLegs() > 0));
-      this.updateIcon();
-    }
+    const buckleLying = this.buckledTo?.buckleLying ?? -1;
+    const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && this.stat === Stat.Conscious && !this.hasTrait(Trait.DeathComa);
+    const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
+    const canStand = conscious && this.knockdownUntil <= now && !chokehold && this.paralyzedUntil <= now && (this.getLegIgnore() || this.getNumLegs() > 0) && !(this.buckledTo && buckleLying);
+    if (buckleLying !== -1 ? buckleLying : !canStand || this.resting) {
+      if (buckleLying !== -1) this.lying = buckleLying;
+      this.lying ||= pick([90, 270]);
+    } else this.lying = 0;
+    if (!this.mobilityItem && this.held.some(Boolean)) this.dropAllHeld();
+    if (this.pulling && (this.lying || this.restrained() || this.incapacitated())) this.stopPulling();
+    this.density = !this.lying;
+    const standing = Number(initial(this.type, "layer") ?? MOB_LAYER);
+    if (this.lying) {
+      if (!this.lyingPrev) this.fall(!canStand);
+      // to avoid special cases like hiding larvas
+      if (this.layer === standing) this.layer = LYING_MOB_LAYER;
+    } else if (this.layer === LYING_MOB_LAYER) this.layer = standing;
+    this.updateTransform();
+    if (this.lying !== this.lyingPrev) this.updateIcon();
+    this.lyingPrev = this.lying;
     this.updateHud();
   }
+  /** get_mob_buckling_height(): being on top of a small mob doesn't put you very high */
+  override mobBucklingHeight(seat: Mob): number {
+    return seat instanceof Living && seat.mobSize <= MobSize.Small ? 0 : 9;
+  }
+  /** update_transform(): turned to lie as it does now; only carbons turn */
+  updateTransform() {}
 
   /** fall(): without the use of its hands, what it held falls with it */
   fall(_forced: boolean) {
@@ -849,11 +972,14 @@ export class Living extends Mob {
   screenAlerts = new Map<string, string>();
   /** The thrown alerts with a state of their own, by category */
   private readonly screenAlertObjects = new Map<string, ScreenAlert>();
+  /** Which throwing of each alert is up, for those that time out */
+  private screenAlertThrown = new Map<string, object>();
   /** The severity each thrown alert was given, its number on the end of the icon state */
   private readonly screenAlertSeverity = new Map<string, number>();
   /** throw_alert(): show an alert, by category, of a /obj/screen/alert type and severity; the alert's own object when it has one */
   throwAlert(category: string, type: string, severity = 0): ScreenAlert | null {
-    if (this.screenAlerts.get(category) === type) {
+    const timeout = Number(resolvedVars(type).timeout) || 0;
+    if (this.screenAlerts.get(category) === type && !timeout) {
       // no need to update
       if (!severity || severity === this.screenAlertSeverity.get(category)) return null;
       this.screenAlertSeverity.set(category, severity);
@@ -868,12 +994,21 @@ export class Living extends Mob {
     const thealert = make ? make(this) : null;
     if (thealert) this.screenAlertObjects.set(category, thealert);
     this.updateHud();
+    // alert_timeout(): the passing ones clear themselves, unless thrown again since
+    if (timeout) {
+      const thrown = {};
+      this.screenAlertThrown.set(category, thrown);
+      this.addTimer(() => {
+        if (this.screenAlertThrown.get(category) === thrown) this.clearAlert(category);
+      }, timeout);
+    }
     return thealert;
   }
   /** clear_alert() */
   clearAlert(category: string) {
     if (!this.screenAlerts.delete(category)) return;
     this.screenAlertSeverity.delete(category);
+    this.screenAlertThrown.delete(category);
     this.screenAlertObjects.get(category)?.destroy();
     this.screenAlertObjects.delete(category);
     this.updateHud();
@@ -912,7 +1047,7 @@ export class Living extends Mob {
   }
 
   isLying() {
-    return this.lying;
+    return this.lying !== 0;
   }
 
   // ---- fire ----
@@ -951,7 +1086,7 @@ export class Living extends Mob {
     if (!this.hasTrait(Trait.Blind)) this.blindEyes(1);
     this.traits.add(Trait.Blind, source);
   }
-  cureBlind(source: string) {
+  cureBlind(source?: string) {
     this.traits.delete(Trait.Blind, source);
     if (!this.hasTrait(Trait.Blind)) this.adjustBlindness(-1);
   }
@@ -978,7 +1113,7 @@ export class Living extends Mob {
     if (!this.hasTrait(Trait.Nearsight)) this.overlayFullscreen("nearsighted", Fullscreen.Impaired, 1);
     this.traits.add(Trait.Nearsight, source);
   }
-  cureNearsighted(source: string) {
+  cureNearsighted(source?: string) {
     this.traits.delete(Trait.Nearsight, source);
     if (!this.hasTrait(Trait.Nearsight)) this.clearFullscreen("nearsighted");
   }
@@ -987,10 +1122,15 @@ export class Living extends Mob {
     return 0;
   }
 
-  /** living/forceMove(): a mob with a client looks out from wherever it ends up */
+  /** living/forceMove(): it lets go of what it pulls and is buckled to, and looks out from wherever it ends up */
   override forceMove(dest: Atom | null): boolean {
+    this.stopPulling();
+    this.buckledTo?.unbuckleMob(this, true);
+    this.unbuckleAllMobs(true);
     const moved = super.forceMove(dest);
     if (moved && this.client) this.resetPerspective(null);
+    // asleep inside a container and now out of it, it falls
+    this.updateMobility();
     return moved;
   }
 
@@ -1307,16 +1447,34 @@ export class Living extends Mob {
     world.events.emit("mobDeath", this);
   }
 
-  revive(fullHeal = false) {
-    if (fullHeal) this.fullyHeal();
-    if (this.stat !== Stat.Dead) return true;
-    if (this.health <= HEALTH_THRESHOLD_DEAD && !fullHeal) return false;
-    this.stat = Stat.Conscious;
-    this.hasBeenRevived = true;
+  /** fakefire() and fakefireextinguish(): the look of burning alone, for those with a sprite for it */
+  fakeFire() {}
+  fakeFireExtinguish() {}
+
+  /**
+   * revive(): back to life, if it can be. True only when it was dead and no longer is. A full heal comes first, and
+   * an admin's (or anything as strong) grows back the limbs and organs too
+   */
+  revive(fullHeal = false, adminRevive = false): boolean {
+    world.events.emit("livingRevive", this, fullHeal, adminRevive);
+    if (fullHeal) this.fullyHeal(adminRevive);
+    // In some cases you can't revive (no brain, for one)
+    if (this.stat !== Stat.Dead || !this.canBeRevived()) return false;
+    world.events.emit("setSuicide", this, false);
+    // It starts out unconscious, and then we check if it should wake up
+    this.stat = Stat.Unconscious;
+    this.blindEyes(1);
     this.updateHealth();
+    this.updateMobility();
+    this.updateSight();
+    this.clearAlert("not_enough_oxy");
     this.updateIcon();
-    world.events.emit("mobRevive", this);
+    this.updateHud();
     return true;
+  }
+  /** can_be_revived(): not if it would die again at once */
+  canBeRevived(): boolean {
+    return this.health > HEALTH_THRESHOLD_DEAD;
   }
 
   /** living/ex_act(): only the contents; each kind of mob takes its own damage */
@@ -1324,10 +1482,11 @@ export class Living extends Mob {
     super.exAct(severity, target);
   }
 
-  /** EMPs fry whatever you carry (cells, radios, guns). Silicons override this to get properly zapped */
-  override empAct(severity: number) {
-    world.events.emit("mobEmp", this, severity);
-    for (const c of this.contents) c.empAct(severity);
+  /** emp_act(): passed on to everything they carry */
+  override empAct(severity: number): number | void {
+    const protection = super.empAct(severity) ?? 0;
+    if (!(protection & EmpProtect.Contents)) for (const O of [...this.contents]) if (O.isType("/obj")) O.empAct(severity);
+    return protection;
   }
 
   /**
@@ -1357,6 +1516,7 @@ export class Living extends Mob {
   dust(justAsh = false, dropItems = false, _force = false) {
     this.death(true);
     if (dropItems) this.unequipEverything();
+    this.buckledTo?.unbuckleMob(this, true);
     this.dustAnimation();
     this.spawnDust(justAsh);
     if (this.client) this.ghostize(false);
@@ -1443,18 +1603,7 @@ export class Living extends Mob {
       }
       if (this.getStaminaLoss() > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
       this.handleFire(seconds);
-      // Status ticking
-      if (this.jitteriness) this.jitteriness = Math.max(0, this.jitteriness - seconds);
-      if (this.dizziness) this.dizziness = Math.max(0, this.dizziness - seconds);
-      if (this.confused) this.confused = Math.max(0, this.confused - seconds);
-      if (this.stuttering) this.stuttering = Math.max(0, this.stuttering - seconds);
-      if (this.slurring) this.slurring = Math.max(0, this.slurring - seconds);
-      if (this.silent) this.silent = Math.max(0, this.silent - seconds);
-      this.handleTraits(); // eye, ear, brain damages
       this.tickDeafness(seconds);
-      // carbon/handle_status_effects()
-      if (this.druggy) this.adjustDrugginess(-1);
-      if (this.drunkenness) this.drunkenness = Math.max(0, this.drunkenness - 0.2 * seconds);
       this.updateHealth();
       this.handleMutationsAndRadiation();
       // handle_breathing(): carbons breathe (atmos/breathing.ts)
@@ -1468,6 +1617,11 @@ export class Living extends Mob {
     if (this.stat !== Stat.Dead) this.handleRandomEvents();
     if (this.stat !== Stat.Dead) this.handleEnvironment(seconds);
     this.handleGravity();
+    if (this.stat !== Stat.Dead) {
+      this.handleTraits(); // eye, ear, brain damages
+      this.handleStatusEffects(seconds / 2);
+    }
+    if (this.destroyed) return;
     // The machine being used checks whether we can still see through it
     this.machine?.checkEye?.(this);
     this.updateMobility();
@@ -1572,6 +1726,10 @@ export class Living extends Mob {
         }
       } else this.eyeBlind = Math.max(this.eyeBlind - 1, 1);
     } else if (this.eyeBlurry) this.eyeBlurry = Math.max(this.eyeBlurry - 1, 0);
+  }
+  /** handle_status_effects(): all the special effects wear off, over this many of the original's life ticks */
+  handleStatusEffects(ticks: number) {
+    if (this.confused) this.confused = Math.max(0, this.confused - ticks);
   }
   /** handle_random_events(): vomiting and the like */
   handleRandomEvents() {}
@@ -1895,10 +2053,10 @@ export class Living extends Mob {
       const P = mover as Movable & { permutated: ReadonlySet<Atom>; original: Atom | null; canHitTarget(target: Atom, passthrough: ReadonlySet<Atom>, directTarget: boolean, ignoreLoc: boolean): boolean };
       return !P.canHitTarget(this, P.permutated, this === P.original, true);
     }
-    if (mover.throwing) return !this.density || this.lying || (mover.throwing.thrower === this && !(mover instanceof Mob));
+    if (mover.throwing) return !this.density || !!this.lying || (mover.throwing.thrower === this && !(mover instanceof Mob));
     if (this.buckledTo === mover) return true;
     if (mover instanceof Mob && this.buckledMobs.includes(mover)) return true;
-    return !mover.density || !this.density || this.lying;
+    return !mover.density || !this.density || !!this.lying;
   }
 
   /** Bump(): something thrown hits instead; otherwise mobs swap or shove, then anything gets pushed */
@@ -2204,7 +2362,10 @@ export class Living extends Mob {
     world.events.emit("makeTrail", this, targetTurf, start, direction);
   }
 
-  /** get_standard_pixel_y_offset(): where we sit on our tile */
+  /** get_standard_pixel_x_offset() and get_standard_pixel_y_offset(): where we are drawn on our tile */
+  getStandardPixelXOffset(_lying = 0): number {
+    return Number(initial(this.type, "pixelX") ?? 0);
+  }
   getStandardPixelYOffset(_lying = 0): number {
     return Number(initial(this.type, "pixelY") ?? 0);
   }
@@ -2214,30 +2375,31 @@ export class Living extends Mob {
     return this.getBruteLoss() < 300 ? pick(["ltrails_1", "ltrails_2"]) : pick(["trails_1", "trails_2"]);
   }
 
-  /** The rest of user_unbuckle_mob() once `from` has let us go: who did it, their fingerprints, and the pull offsets */
-  unbuckledBy(from: Atom, user: Mob) {
-    if (user !== this) {
-      this.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} unbuckles ${escapeHtml(this.name)} from ${escapeHtml(from.name)}.</span>`, `<span class='notice'>${escapeHtml(user.name)} unbuckles you from ${escapeHtml(from.name)}.</span>`, "<span class='italics'>You hear metal clanking.</span>");
-    } else {
-      this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} unbuckles ${pThem(this)}self from ${escapeHtml(from.name)}.</span>`, `<span class='notice'>You unbuckle yourself from ${escapeHtml(from.name)}.</span>`, "<span class='italics'>You hear metal clanking.</span>");
-    }
-    world.events.emit("touched", from, user, null);
-    if (this.pulledBy instanceof Living) this.pulledBy.setPullOffsets(this, this.pulledBy.grabState);
-  }
-
-  setPullOffsets(M: Living, grabState = GRAB_PASSIVE) {
+  override setPullOffsets(M: Living, grabState = GRAB_PASSIVE) {
     // don't make them change direction or offset them if they're buckled into something
     if (M.buckledTo) return;
     const offset = grabState === GRAB_PASSIVE ? GRAB_PIXEL_SHIFT_PASSIVE : grabState === GRAB_AGGRESSIVE ? GRAB_PIXEL_SHIFT_AGGRESSIVE : GRAB_PIXEL_SHIFT_NECK;
     M.dir = dirTo(M.x, M.y, this.x, this.y);
     if (M.dir === 1) [M.pixelX, M.pixelY] = [0, offset];
     else if (M.dir === 2) [M.pixelX, M.pixelY] = [0, -offset];
-    else if (M.dir === 4) [M.pixelX, M.pixelY] = [offset, 0];
-    else if (M.dir === 8) [M.pixelX, M.pixelY] = [-offset, 0];
+    else if (M.dir === 4) {
+      M.turnLying(270, 90);
+      [M.pixelX, M.pixelY] = [offset, 0];
+    } else if (M.dir === 8) {
+      M.turnLying(90, 270);
+      [M.pixelX, M.pixelY] = [-offset, 0];
+    }
+  }
+  /** Dragged the other way, it lies the other way */
+  private turnLying(from: number, to: number) {
+    if (this.lying !== from) return;
+    this.lying = to;
+    this.updateTransform();
+    this.lyingPrev = to;
   }
 
   /** reset_pull_offsets() */
-  resetPullOffsets(M: Living, override = false) {
+  override resetPullOffsets(M: Living, override = false) {
     if (!override && M.buckledTo) return;
     M.pixelX = 0;
     M.pixelY = 0;
@@ -2277,7 +2439,7 @@ export class Living extends Mob {
     if (this.processGrab()) return;
     if (this.buckledTo) {
       const ride = this.buckledTo as Atom & { drive?(m: Mob, dir: number): boolean };
-      if (ride.drive && this.stat === Stat.Conscious && !this.incapacitated()) ride.drive(this, direct);
+      ride.drive?.(this, direct);
       return;
     }
     if (!this.canMove()) return;
@@ -2589,7 +2751,7 @@ export class Living extends Mob {
 
   /** resist_buckle() */
   resistBuckle() {
-    void (this.buckledTo as (Atom & { userUnbuckle?(m: Living, user: Mob): unknown }) | null)?.userUnbuckle?.(this, this);
+    this.buckledTo?.userUnbuckleMob(this, this);
   }
   /** resist_fire(): only carbons can roll it out */
   async resistFire(): Promise<void> {}
@@ -2659,17 +2821,19 @@ export class Living extends Mob {
   /** The forensics component's blood_DNA on the mob itself, as bloody hands leave it (game/forensics.ts) */
   static bloodDnaOnBody: (L: Living) => boolean = () => false;
 
-  /** Movespeed modifiers by id: their multiplicative slowdown, added to the movement delay */
-  movespeedModifiers = new Map<string, number>();
+  /** movespeed_modification: what speeds this mob up or slows it down, by id */
+  movespeedModifiers = new Map<string, MovespeedModifier>();
+  /** drag_slowdown: dragging someone who's down is slow going */
+  dragSlowdown = true;
 
   /** playsound_local(): a sound only this mob hears */
   playSoundLocal(file: string, volume = 100) {
     this.client?.sendSound({ file, volume });
   }
 
-  /** add_movespeed_modifier() */
-  addMovespeedModifier(id: string, multiplicativeSlowdown: number) {
-    this.movespeedModifiers.set(id, multiplicativeSlowdown);
+  /** add_movespeed_modifier(): how much is added to the movement delay, and which ways of moving it counts for */
+  addMovespeedModifier(id: string, slowdown: number, when: Omit<MovespeedModifier, "slowdown"> = {}) {
+    this.movespeedModifiers.set(id, { slowdown, ...when });
   }
   /** remove_movespeed_modifier() */
   removeMovespeedModifier(id: string) {
@@ -2684,12 +2848,24 @@ export class Living extends Mob {
     this.traits.delete(Trait.IgnoreSlowdown, source);
   }
 
+  /** update_movespeed(): walking or running, the config's say about this type, the floor, whoever is being dragged and
+   *  the modifiers. Of the modifiers in conflict with each other only the strongest counts */
   override movementDelay() {
-    let d = super.movementDelay();
-    for (const v of this.movespeedModifiers.values()) d += v;
-    if (this.getStaminaLoss() >= 50 && !this.hasTrait(Trait.IgnoreSlowdown)) d += 1;
-    if (this.bodytemperature < 283) d += (283 - this.bodytemperature) / 10 * 1.75;
-    if (this.pulling && (this.pulling as Living).lying) d += 1;
+    let d = this.moveIntent === "walk" ? gameOptions.walkDelay : gameOptions.runDelay;
+    const config = gameOptions.multiplicativeMovespeed.findLast(([type]) => this.isType(type));
+    if (config) d += config[1];
+    // update_turf_movespeed()
+    if (this.loc?.isType("/turf/open") && !(this.movementType & MovementType.Flying)) d += (this.loc as Turf).slowdown;
+    // update_pull_movespeed()
+    const L = this.pulling;
+    if (L instanceof Living && this.dragSlowdown && L.lying && !L.buckledTo && this.grabState < GRAB_AGGRESSIVE) d += PULL_PRONE_SLOWDOWN;
+    const conflicts = new Map<string, number>();
+    for (const { slowdown, movetypes = ~0, blacklistedMovetypes = 0, conflict } of this.movespeedModifiers.values()) {
+      if (!(movetypes & this.movementType) || blacklistedMovetypes & this.movementType) continue;
+      if (!conflict) d += slowdown;
+      else if (Math.abs(conflicts.get(conflict) ?? 0) < Math.abs(slowdown)) conflicts.set(conflict, slowdown);
+    }
+    for (const slowdown of conflicts.values()) d += slowdown;
     return d;
   }
 }

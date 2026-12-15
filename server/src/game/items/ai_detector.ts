@@ -3,7 +3,6 @@
 // blocks of turfs each AI eye is looking at tinted in the eye's colour.
 import { world } from "../../engine/world";
 import type { Mob } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
 import { distance } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { SSobj } from "../../controllers/subsystems";
@@ -12,7 +11,7 @@ import { ActionCheck, ItemAction } from "../action";
 import { Multitool } from "./multitool";
 import { RemoteEye, UseStatic } from "../machinery/camera_advanced";
 import { cameranet, transparentStaticEyes } from "../silicon/cameranet";
-import { aiEyes } from "../mobs/silicon";
+import { aiEyes } from "../silicon/ai_eye";
 
 /** PROXIMITY_*: what the detector has picked up */
 export enum Proximity {
@@ -170,23 +169,13 @@ export class AIDetector extends Multitool {
   }
 }
 
-/** get_visible_turfs(): the block of the view around an eye, kept on the map */
-function visibleBlock(eye: Turf, view: number) {
-  const lvl = world.level(eye.z);
-  const size = view * 2 + 1;
-  const x0 = Math.max(1, eye.x - view);
-  const y0 = Math.max(1, eye.y - view);
-  return { x0, y0, x1: Math.min(lvl?.width ?? x0 + size - 1, x0 + size - 1), y1: Math.min(lvl?.height ?? y0 + size - 1, y0 + size - 1) };
-}
-
 // update_ai_detect_hud(): every eye the detector can see marks the turfs it looks at, for those with the HUD
 game.aiDetectHud = (viewer: Mob) => {
   if (!hudUsers.has(viewer)) return null;
   const blocks: { x0: number; y0: number; x1: number; y1: number; color: string; z: number }[] = [];
   for (const E of aiEyes) {
-    if (!E.aiDetectorVisible || !E.loc?.isTurf()) continue;
-    const T = E.loc as Turf;
-    blocks.push({ ...visibleBlock(T, E.ai?.viewRange() ?? 7), color: E.aiDetectorColor, z: T.z });
+    const block = E.aiDetectorVisible && E.visibleBlock();
+    if (block) blocks.push({ ...block, color: E.aiDetectorColor, z: E.z });
   }
   const z = viewer.getTurf()?.z;
   return blocks.filter((b) => b.z === z).map(({ z: _z, ...b }) => b);

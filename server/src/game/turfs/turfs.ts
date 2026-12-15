@@ -3,7 +3,7 @@
 import { STAGE_THREE, STAGE_FOUR, STAGE_FIVE } from "../../engine/singularity_stage";
 import { turnDir, UP, DOWN, CARDINALS, type Overlay } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
-import { Turf, ChangeTurfFlag } from "../../engine/turf";
+import { spaceIconState, Turf, ChangeTurfFlag } from "../../engine/turf";
 import { TimerFlag } from "../../engine/datum";
 import { ChasmComponent } from "../effects/chasm";
 import type { Mecha } from "../mecha/mecha";
@@ -19,13 +19,11 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, initial, isSubtype } from "../../engine/typetree";
 import type { Atom } from "../../engine/atom";
 import { world } from "../../engine/world";
-import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 import { Living } from "../mobs/living";
 import { WetFloor, TurfWet, MAXIMUM_WET_TIME } from "./wet_floor";
 import { prob, pick, pickWeight } from "../util";
 import { gameOptions } from "../gamemodes/game_options";
 import type { GasMixture } from "../atmos/gas";
-import { Trait } from "../../engine/traits";
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import type { Rcd } from "../items/rcd";
@@ -124,7 +122,7 @@ export class OpenTurf extends Turf {
   hotspot?: import("../atmos/air").Hotspot | null;
 
   override buildOverlays(): Overlay[] {
-    const o = [...this.decals];
+    const o = [...super.buildOverlays(), ...this.decals];
     for (const g of this.gasOverlay ?? []) o.push({ icon: "icons/effects/atmospherics", state: g.state, alpha: g.alpha, layer: 4 });
     if (this.wetFloor?.currentOverlay) o.push(this.wetFloor.currentOverlay);
     return o;
@@ -356,11 +354,6 @@ world.events.on("turfChanged", (fresh: Turf) => {
   for (const S of world.turfsInRange(fresh, 1)) if (S instanceof Space) S.updateStarlight();
 });
 
-/** SPACE_ICON_STATE */
-function spaceIconState(T: Turf): string {
-  return String(Math.abs((T.x + T.y) ^ (~(T.x * T.y) + T.z)) % 25);
-}
-
 /** CAN_BE_DIRTY_1: turfs and areas that can be made dirty at roundstart */
 const CAN_BE_DIRTY_1 = 1 << 2;
 /** So damaged or burnt tiles or platings don't get remembered as the default tile */
@@ -490,11 +483,6 @@ export class Floor extends OpenTurf {
     if (this.broken || this.burnt || ICONS_TO_IGNORE_AT_FLOOR_INIT.has(this.iconState)) this.iconRegularFloor = "floor";
     else this.iconRegularFloor = this.iconState;
     if (world.mapload && prob(33)) this.makeDirty();
-  }
-
-  /** update_icon(): update_visuals(); plasteel goes back to its regular look unless broken or burnt */
-  override updateIconState() {
-    if (this.isType("/turf/open/floor/plasteel") && !this.broken && !this.burnt) this.iconState = this.iconRegularFloor;
   }
 
   /** MakeDirty() (dirtystation.dm): a third of mapped floors roll for a mess fitting their area */
@@ -784,7 +772,7 @@ export class Plating extends Floor {
 /** LIGHT_COLOR_LAVA */
 const LIGHT_COLOR_LAVA = "#C48A18";
 /** set_basalt_light(): the glowing basalt frames light up */
-function setBasaltLight(B: Floor) {
+export function setBasaltLight(B: Floor) {
   switch (B.iconState) {
     case "basalt1":
     case "basalt2":
@@ -840,8 +828,7 @@ export class AsteroidFloor extends Plating {
     if (item.toolBehaviour === "shovel" || item.toolBehaviour === "mining") {
       if (!this.canDig(user) || !user.loc?.isTurf()) return true;
       user.toChat("<span class='notice'>You start digging...</span>");
-      item.playSound(item.usesound ?? "sound/effects/shovel_dig.ogg", 50, true);
-      void user.doAfter(40, this).then((ok) => {
+      void item.useTool(this, user, 40, 50).then((ok) => {
         if (!ok || !this.canDig(user)) return;
         user.toChat("<span class='notice'>You dig a hole.</span>");
         this.getDug();
@@ -938,9 +925,12 @@ export class HoloFloor extends Floor {
   override initialize() {
     super.initialize();
     if (this.isType("/turf/open/floor/holofloor/asteroid")) this.iconState = `asteroid${Math.floor(Math.random() * 13)}`;
-    else if (this.isType("/turf/open/floor/holofloor/basalt") && prob(15)) this.iconState = `basalt${Math.floor(Math.random() * 13)}`;
+    else if (this.isType("/turf/open/floor/holofloor/basalt") && prob(15)) {
+      this.iconState = `basalt${Math.floor(Math.random() * 13)}`;
+      setBasaltLight(this);
+    }
     else if (this.isType("/turf/open/floor/holofloor/hyperspace")) this.iconState = `speedspace_ns_${((this.x + 5 * this.y + ((this.y % 2) + 1) * 7) % 15) + 1}`;
-    else if (this.isType("/turf/open/floor/holofloor/space")) this.iconState = String(Math.abs((this.x + this.y) ^ (~(this.x * this.y) + this.z)) % 25);
+    else if (this.isType("/turf/open/floor/holofloor/space")) this.iconState = spaceIconState(this);
   }
   override attackBy() {
     return true;
@@ -961,36 +951,19 @@ export class HoloFloor extends Floor {
   override burnTile() {}
 }
 
-/** Floors that are just a different texture with the same behaviour, the typetree gives them their icon */
-export class CarpetFloor extends Floor implements Smoothable {
-  override type = "/turf/open/floor/carpet";
-  smooth = 1;
-  canSmoothWith: string[] | null = null;
-  smoothCorners?: Overlay[];
-  override initialize() {
-    super.initialize();
-    smoothIcon(this);
-  }
-  override neighbourChanged() {
-    smoothIcon(this);
-  }
-  override buildOverlays() {
-    return [...(this.smoothCorners ?? []), ...super.buildOverlays()];
-  }
-  override updateIconState() {
-    if (this.smoothCorners) this.iconState = "";
-  }
-}
-
 export class ClosedTurf extends Turf {
   override type = "/turf/closed";
+  /** get_smooth_underlay_icon(): nothing of a wall shows past another's corner */
+  override getSmoothUnderlayIcon(_underlay: Overlay, _askingTurf: Turf, _adjacencyDir: number): boolean {
+    return false;
+  }
   override density = true;
   protected override _opacity = true;
   override blocksAir = true;
 }
 
 /** walls. Smoothable, deconstructable, explodeable */
-export class Wall extends ClosedTurf implements Smoothable {
+export class Wall extends ClosedTurf {
   /** acid_act(): we reduce the power so strong walls never get melted */
   override acidAct(acidpwr: number, acidVolume: number, bodyzoneHit: string | null = null): boolean {
     if (this.explosionBlock >= 2) acidpwr = Math.min(acidpwr, 50);
@@ -1019,9 +992,6 @@ export class Wall extends ClosedTurf implements Smoothable {
     this.scrapeAway();
     return true;
   }
-  smooth = 1;
-  canSmoothWith: string[] | null = null;
-  smoothCorners?: Overlay[];
   /** What you get when you take it apart */
   sheetType = "/obj/item/stack/sheet/metal";
   sheetAmount = 2;
@@ -1029,33 +999,7 @@ export class Wall extends ClosedTurf implements Smoothable {
   /** How long welding through it takes (deciseconds) */
   slicingDuration = 100;
   hardness = 40;
-  explosionBlock = 1;
-  /** Posters, signs, etc. */
-
-  override initialize() {
-    super.initialize();
-    smoothIcon(this);
-  }
-
-  lateInitialize() {
-    smoothIcon(this);
-  }
-
-  override neighbourChanged() {
-    smoothIcon(this);
-  }
-
-  afterChangeTurf() {
-    smoothNeighbors(this);
-  }
-
-  override updateIconState() {
-    if (this.smoothCorners) this.iconState = "";
-  }
-
-  override buildOverlays(): Overlay[] {
-    return this.smoothCorners ?? [];
-  }
+  override explosionBlock = 1;
 
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -1137,9 +1081,7 @@ export class Wall extends ClosedTurf implements Smoothable {
     for (const O of [...this.contents]) {
       if (O.isType("/obj/structure/sign/poster")) (O as Atom & { rollAndDrop?(T: Turf): void }).rollAndDrop?.(this);
     }
-    const fresh = this.scrapeAway();
-    smoothNeighbors(fresh);
-    return fresh;
+    return this.scrapeAway();
   }
   /** break_wall(): its sheets and a girder */
   breakWall() {
@@ -1167,7 +1109,6 @@ export class Wall extends ClosedTurf implements Smoothable {
     switch (severity) {
       case 1: {
         const NT = this.scrapeAway();
-        smoothNeighbors(NT);
         NT.contentsExplosion(severity, target);
         return;
       }
@@ -1434,13 +1375,13 @@ export class RWall extends Wall {
   updateRwallIcon() {
     if (this.dState !== INTACT) {
       this.smooth = 0;
-      this.smoothCorners = undefined;
+      this.smoothCorners = null;
       this.iconState = `r_wall-${this.dState}`;
     } else {
       this.smooth = 1;
       this.iconState = "r_wall";
-      smoothIcon(this);
-      smoothNeighbors(this);
+      world.queueSmoothNeighbors(this);
+      world.queueSmooth(this);
     }
     this.updateIcon();
   }
@@ -1458,11 +1399,8 @@ export class SyndicateRWall extends RWall {
 /** /turf/closed/mineral/Initialize()'s canSmoothWith when the type gives none */
 const MINERAL_SMOOTHS_WITH: readonly string[] = ["/turf/closed/mineral", "/turf/closed/indestructible"];
 
-export class Mineral extends ClosedTurf implements Smoothable {
+export class Mineral extends ClosedTurf {
   override type = "/turf/closed/mineral";
-  smooth = 1;
-  canSmoothWith: string[] | null = null;
-  smoothCorners?: Overlay[];
   environmentType = "asteroid";
   turfType = "/turf/open/floor/plating/asteroid/airless";
   mineralType: string | null = null;
@@ -1487,7 +1425,6 @@ export class Mineral extends ClosedTurf implements Smoothable {
     const sheet = resolvedVars(this.type).smoothIcon;
     if (typeof sheet === "string" && sheet) this.icon = sheet;
     super.initialize();
-    smoothIcon(this);
     if (this.mineralType && this.mineralAmt && this.spread && this.spreadChance) {
       for (const dir of CARDINALS) {
         if (!prob(this.spreadChance)) continue;
@@ -1496,16 +1433,6 @@ export class Mineral extends ClosedTurf implements Smoothable {
       }
     }
   }
-  override neighbourChanged() {
-    smoothIcon(this);
-  }
-  override updateIconState() {
-    if (this.smoothCorners) this.iconState = "";
-  }
-  override buildOverlays(): Overlay[] {
-    return [...(this.smoothCorners ?? [])];
-  }
-
   /** get_smooth_underlay_icon(): the floor it'd be dug out into */
   override getSmoothUnderlayIcon(underlay: Overlay, askingTurf: Turf, adjacencyDir: number): boolean {
     if (this.turfType) {
@@ -1658,6 +1585,11 @@ export class Lava extends OpenTurf {
   }
   override getTemperature() {
     return 5000;
+  }
+  override getSmoothUnderlayIcon(underlay: Overlay, _askingTurf: Turf, _adjacencyDir: number): boolean {
+    underlay.icon = "icons/turf/floors";
+    underlay.state = "basalt";
+    return true;
   }
   override makeSlippery() {}
   override makeDry() {}
@@ -1849,7 +1781,6 @@ registerType("/turf/open", OpenTurf);
 registerType("/turf/open/space", Space);
 registerType("/turf/open/floor", Floor);
 registerType("/turf/open/floor/plating", Plating);
-registerType("/turf/open/floor/carpet", CarpetFloor);
 registerType("/turf/open/floor/plating/asteroid", AsteroidFloor);
 registerType("/turf/open/floor/engine", EngineFloor);
 registerType("/turf/open/floor/holofloor", HoloFloor);

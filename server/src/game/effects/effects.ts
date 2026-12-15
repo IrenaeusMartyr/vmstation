@@ -13,11 +13,15 @@ import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { OpenTurf } from "../turfs/turfs";
 import { Reagents } from "../reagents/holder";
-import { pick, pickWeight, prob, rand } from "../util";
+import { pick, pickWeight, prob } from "../util";
 import { maintenanceLoot } from "./maintenance_loot";
 import { isStationLevel } from "../levels";
 import { BloodState } from "../blood_states";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { SMOOTH_MORE } from "../smoothing";
+import type { Item } from "../../engine/item";
+import type { Mob } from "../../engine/mob";
+import { logCombat } from "../../log";
 
 /** The effects whose own singularity_act() returns without a thing: the abstract, the visual and the magical */
 const SINGULARITY_PROOF_EFFECTS = [
@@ -103,6 +107,8 @@ export class Landmark extends Effect {
 /** /obj/effect/landmark/start: where a job's crew stand at round start; most are deleted once the round starts */
 export class StartLandmark extends Landmark {
   override type = "/obj/effect/landmark/start";
+  /** primary_ai: where an AI made during the round starts */
+  primaryAi = false;
   /** used: someone has started here */
   used = false;
 
@@ -276,6 +282,35 @@ export class Cleanable extends Decal {
   /** can_bloodcrawl_in(): blood (not oil) holds a slaughter demon */
   canBloodcrawlIn(): boolean {
     return this.bloodState !== BloodState.Oil && this.bloodState !== BloodState.NotBloody ? !!this.bloodiness : false;
+  }
+  /** attackby(): scooped up into a glass, or heated with something hot */
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    let handled = false;
+    const into = (W as Item & { reagents?: Reagents }).reagents;
+    if (into && (W.isType("/obj/item/reagent_containers/glass") || W.isType("/obj/item/reagent_containers/food/drinks"))) {
+      // so the containers don't splash their content on it while scooping
+      handled = true;
+      if (!this.reagents.total) {
+        user.toChat(`<span class='notice'>${escapeHtml(this.name)} isn't thick enough to scoop up!</span>`);
+        return true;
+      }
+      if (into.total >= into.maxVolume) {
+        user.toChat(`<span class='notice'>${escapeHtml(W.name)} is full!</span>`);
+        return true;
+      }
+      user.toChat(`<span class='notice'>You scoop up ${escapeHtml(this.name)} into ${escapeHtml(W.name)}!</span>`);
+      this.reagents.transferTo(into, this.reagents.total);
+      if (!this.reagents.total) {
+        this.qdel();
+        return true;
+      }
+    }
+    const heat = W.isHot();
+    if (!heat) return handled || super.attackBy(W, user, params);
+    if (W.isType("/obj/item/clothing/mask/cigarette")) return handled;
+    this.reagents.exposeTemperature(heat);
+    user.toChat(`<span class='notice'>You heat ${escapeHtml(this.name)} with ${escapeHtml(W.name)}!</span>`);
+    return handled;
   }
   /** fire_act(): what's in it heats up, then it goes */
   override fireAct(exposedTemperature: number, exposedVolume: number) {
@@ -486,11 +521,46 @@ class Shreds extends Cleanable {
   }
 }
 
+/** /obj/effect/decal/cleanable/dirt: on a tiled floor it joins up into patches with the dirt and walls around it */
+class Dirt extends Cleanable {
+  override type = "/obj/effect/decal/cleanable/dirt";
+  override initialize() {
+    super.initialize();
+    if (this.destroyed) return;
+    if (this.getTurf()?.tiledDirt) {
+      this.smooth = SMOOTH_MORE;
+      this.icon = "icons/effects/dirt";
+      this.iconState = "";
+      world.queueSmooth(this);
+    }
+    world.queueSmoothNeighbors(this);
+  }
+  override destroy() {
+    world.queueSmoothNeighbors(this);
+    super.destroy();
+  }
+}
+
+/** The temperature oil catches fire at */
+const OIL_IGNITION = 480;
+
 /** robots.dm's oil: hot enough, it catches */
 class Oil extends Cleanable {
   override type = "/obj/effect/decal/cleanable/oil";
+  override initialize() {
+    super.initialize();
+    if (!this.destroyed) this.reagents.add("/datum/reagent/oil", 30);
+  }
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    const heat = I.isHot();
+    if (!heat) return super.attackBy(I, user, params);
+    this.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} tries to ignite ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`, `<span class='warning'>You try to ignite ${escapeHtml(this.name)} with ${escapeHtml(I.name)}.</span>`);
+    logCombat(user, this, heat < OIL_IGNITION ? "tried to ignite" : "ignited", I);
+    this.fireAct(heat, 0);
+    return false;
+  }
   override fireAct(exposedTemperature: number, _exposedVolume: number) {
-    if (exposedTemperature < 480) return;
+    if (exposedTemperature < OIL_IGNITION) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} catches fire!</span>`);
     const T = this.getTurf();
     this.qdel();
@@ -516,6 +586,7 @@ registerType("/obj/effect/decal/cleanable", Cleanable);
 registerType("/obj/effect/decal/cleanable/greenglow", ExplosionProofCleanable);
 registerType("/obj/effect/decal/cleanable/shreds", Shreds);
 registerType("/obj/effect/decal/cleanable/oil", Oil);
+registerType("/obj/effect/decal/cleanable/dirt", Dirt);
 registerType("/obj/effect/particle_effect/sparks", Sparks);
 registerType("/obj/effect/particle_effect/steam", Steam);
 registerType("/obj/effect/particle_effect/sparks/quantum", Sparks);

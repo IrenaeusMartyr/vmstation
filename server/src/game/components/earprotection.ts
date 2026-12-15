@@ -19,6 +19,8 @@ const EAR_PROTECTION: [string, string[]][] = [
 
 /** The slots an item gives ear protection in, if any */
 export function earProtectionSlots(I: Item): string[] | null {
+  // helmet/knight/Initialize() takes its component off again
+  if (I.isType("/obj/item/clothing/head/helmet/knight")) return null;
   for (const [type, slots] of EAR_PROTECTION) if (I.isType(type)) return slots;
   return null;
 }

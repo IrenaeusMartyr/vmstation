@@ -10,7 +10,6 @@ import { Clothing } from "./items";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { getOrgan } from "../medical/organs";
-import { prob } from "../util";
 import { ItemAction } from "../action";
 import { changeGlassColor } from "../client_colour";
 

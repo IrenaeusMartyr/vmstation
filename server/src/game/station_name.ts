@@ -5,7 +5,7 @@ import { S2C } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { stringsFile } from "./strings";
 import { settings } from "../config";
-import { pick, prob, rand } from "./util";
+import { pick, prob, rand, roman } from "./util";
 
 let current: string | null = null;
 /** Today's holidays, filled in by holidays.ts (it imports too much to be imported from here) */
@@ -37,16 +37,6 @@ const HOLIDAY_PREFIXES: Record<string, string[]> = {
   "/datum/holiday/friday_thirteenth": ["Mike", "Friday", "Evil", "Myers", "Murder", "Deathly", "Stabby"],
   "/datum/holiday/easter": ["Fluffy", "Bunny", "Easter", "Egg"],
 };
-
-function roman(n: number) {
-  const map: [number, string][] = [[90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-  let out = "";
-  for (const [v, s] of map) while (n >= v) {
-    out += s;
-    n -= v;
-  }
-  return out;
-}
 
 /** new_station_name() */
 export function newStationName(): string {

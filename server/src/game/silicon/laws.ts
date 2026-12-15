@@ -276,11 +276,8 @@ export class AiLaws {
 
   /** clear_zeroth_law(): an antagonist silicon (or an antagonist AI's deployed shell) keeps it unless forced */
   clearZerothLaw(force = false) {
-    if (!force) {
-      const out = { special: false };
-      if (this.owner) world.events.emit("siliconSpecialRole", this.owner, out);
-      if (out.special) return;
-    }
+    const shell = (this.owner as (Silicon & { deployedShell?: Silicon | null }) | null)?.deployedShell;
+    if (!force && (this.owner?.isSpecialRole() || shell?.isSpecialRole())) return;
     this.zeroth = null;
     this.zerothBorg = null;
   }

@@ -20,6 +20,10 @@ import { Living } from "../mobs/living";
 import { makeSlippery } from "../components/slippery";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { chemSmokeSpread } from "../reagents/special";
+import { GasMixture, ONE_ATMOSPHERE, T20C } from "../atmos/gas";
+import { airUpdateTurf, assumeAir, returnAir } from "../atmos/air";
+import { MIASMA_CORPSE_MOLES } from "../components/rot";
+import { SSobj } from "../../controllers/subsystems";
 import { pick, prob, rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -540,6 +544,7 @@ export class Seed extends Item {
 
   /** get_analyzer_text() */
   analyzerText(): string {
+    if (this.isType("/obj/item/seeds/sample")) return " The DNA of this sample is damaged beyond recovery, it can't support life on its own.\n*---------*";
     const lines: string[] = [];
     const weed = this.getGene("/datum/plant_gene/trait/plant_type/weed_hardy");
     const fungal = this.getGene("/datum/plant_gene/trait/plant_type/fungal_metabolism");
@@ -643,6 +648,31 @@ export class StarthistleSeed extends Seed {
   }
 }
 
+/** misc.dm corpse_flower: planted in an empty tray, it stinks the place out with miasma once it's about to bloom */
+export class CorpseFlowerSeed extends StarthistleSeed {
+  override type = "/obj/item/seeds/starthistle/corpse_flower";
+  override preAttack(target: Atom, user: Mob, params?: Record<string, unknown>): boolean {
+    if (target.isType("/obj/machinery/hydroponics") && !(target as Atom & { myseed: Seed | null }).myseed) SSobj.processing.add(this);
+    return super.preAttack(target, user, params);
+  }
+  process() {
+    const parent = this.loc as (Atom & { age: number }) | null;
+    if (!parent?.isType("/obj/machinery/hydroponics")) return void SSobj.processing.delete(this);
+    // Start a little before it blooms
+    if (parent.age < this.maturation) return;
+    const T = parent.getTurf();
+    // Clouds can begin showing at around 50-60 potency in standard atmos
+    if (!T?.isType("/turf/open") || Math.abs(ONE_ATMOSPHERE - returnAir(T).pressure()) > this.potency / 10 + 10) return;
+    const stank = new GasMixture();
+    // This is only called about 2/7 as much as a corpse's, so this is 12-32 times a corpse's
+    stank.set("miasma", (this.yield + 6) * 7 * MIASMA_CORPSE_MOLES);
+    // Without this the room would eventually freeze and miasma mining would be easier
+    stank.temperature = T20C;
+    assumeAir(T, stank);
+    airUpdateTurf(T);
+  }
+}
+
 /**
  * seedify(): produce (or other grown things) into seeds, then the produce is gone. t_max of -1 means 1-4 seeds,
  * times the extractor's multiplier. Returns the seeds made (or true for an inedible grown thing), or false
@@ -678,3 +708,4 @@ export function seedify(O: Item, tMax: number, extractor: (Atom & { seedMultipli
 registerType("/obj/item/seeds", Seed);
 registerType("/obj/item/seeds/random", RandomSeed);
 registerType("/obj/item/seeds/starthistle", StarthistleSeed);
+registerType("/obj/item/seeds/starthistle/corpse_flower", CorpseFlowerSeed);

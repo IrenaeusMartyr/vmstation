@@ -11,7 +11,7 @@ import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Area } from "../../engine/area";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { escapeHtml, type Atom, EmpProtect } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { Stat, SEE_INVISIBLE_LIVING, SEE_TURFS, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -185,9 +185,12 @@ export class Camera extends Machinery {
     return l;
   }
 
+  override get empProtection() {
+    return this.isEmpProof() ? EmpProtect.Self | EmpProtect.Wires | EmpProtect.Contents : 0;
+  }
   override empAct(severity: number) {
-    if (!this.status) return;
-    if (this.isEmpProof()) return;
+    const protection = super.empAct(severity) ?? 0;
+    if (!this.status || protection & EmpProtect.Self) return;
     if (!prob(150 / severity)) return;
     this.updateIcon();
     const previous = this.network;

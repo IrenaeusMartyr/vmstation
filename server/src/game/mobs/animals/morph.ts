@@ -174,8 +174,9 @@ export class Morph extends HostileAnimal {
     return r;
   }
   /** wabbajack_act(): everything swallowed comes back up first */
-  override wabbajackAct() {
+  override wabbajackAct(newMob: Living) {
     this.barfContents();
+    super.wabbajackAct(newMob);
   }
   override death(gibbed = false) {
     if (this.morphed) {

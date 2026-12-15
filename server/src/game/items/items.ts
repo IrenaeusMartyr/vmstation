@@ -1,9 +1,8 @@
 // The basic items: clothes, id cards, pdas, stacks, tools, bags. The typetree gives them
 // names and sprites, these classes give them brains (small ones)
-import { cluwneDenied } from "../cluwne";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Overlay } from "@vmstation/shared";
-import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, type ItemAttachment } from "../../engine/item";
+import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import type { ArmorType } from "../../engine/obj";
@@ -15,26 +14,24 @@ import { BloodState } from "../blood_states";
 import { world } from "../../engine/world";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { addFingerprint, copyEvidences } from "../forensics";
 import { log, LogCategory, logCombat } from "../../log";
-import { prob, stationTime, pTheir, pTheyre, theName, userkey } from "../util";
+import { prob, pTheir, pTheyre, theName, userkey } from "../util";
 import { accounts as bankAccounts, getAccount } from "../bank_accounts";
 import { ALL_JOBS, ALL_CENTCOM_JOBS } from "../access";
 import { ItemAction } from "../action";
 import { XRAY } from "../genetics/mutation";
 import { Stat, Intent } from "../../engine/mob";
-import { caltropCrossed } from "../components/caltrop";
-import { hasGravity } from "../power/gravity";
 import { Trait } from "../../engine/traits";
-import { ChatType, EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
+import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { parentOf, resolvedVars, isSubtype, initial } from "../../engine/typetree";
 import { Reagents } from "../reagents/holder";
-import { hotspotExpose, atmosSpawnAir } from "../atmos/air";
+import { hotspotExpose } from "../atmos/air";
 import { dynExplosion } from "../explosion";
 import { messageAdmins } from "../announce";
 import { getBodypart, checkZone, BODYPART_ROBOTIC } from "../mobs/bodyparts";
@@ -172,6 +169,13 @@ export class Clothing extends Item {
   lightingAlpha: number | null = null;
   /** glass_colour_type: the client colour glasses tint their wearer's view with */
   glassColourType: string | null = null;
+  /** clothing/head/throw_impact(), in thrown_hats.ts */
+  static hatLanded: ((hat: Clothing, hit: Atom, TT: ThrownThing | null) => void) | null = null;
+  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
+    const out = super.throwImpact(hit, TT);
+    if (this.isType("/obj/item/clothing/head")) Clothing.hatLanded?.(this, hit, TT);
+    return out;
+  }
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/clothing/under")) this.sensorMode = this.hasSensor ? 3 : 0;
@@ -348,9 +352,7 @@ export class IdCard extends Card {
     if (!amountToRemove || amountToRemove < 0) return user.toChat("<span class='warning'>You're pretty sure that's not how money works.</span>");
     if (!this.altClickCanUseId(user)) return;
     if (acc.adjustMoney(-amountToRemove)) {
-      const holochip = world.spawn<Item & { credits: number; updateCredits(): void }>("/obj/item/holochip", user.dropLocation());
-      holochip.credits = amountToRemove;
-      holochip.updateCredits();
+      const holochip = world.spawn<Item>("/obj/item/holochip", user.dropLocation(), { credits: amountToRemove });
       user.putInHands(holochip);
       user.toChat(`<span class='notice'>You withdraw ${amountToRemove} credits into a holochip.</span>`);
       return;
@@ -533,15 +535,10 @@ const openSublists = new WeakMap<Mob, number | null>();
 
 export class Stack extends Item implements UIHost {
   override type = "/obj/item/stack";
-  /** microwave_act(): a microwave gets a unit dirtier per item in the stack; wet leather comes out dried */
+  /** microwave_act(): a microwave gets a unit dirtier per item in the stack */
   override microwaveAct(M: Atom | null): Item | null {
     const mw = M as (Atom & { dirty?: number }) | null;
     if (mw?.isType("/obj/machinery/microwave") && (mw.dirty ?? 0) < 100) mw.dirty = (mw.dirty ?? 0) + this.amount;
-    if (this.isType("/obj/item/stack/sheet/wetleather")) {
-      const leather = newStack("/obj/item/stack/sheet/leather", this.getTurf(), this.amount);
-      this.qdel();
-      return leather;
-    }
     return null;
   }
   uiKind = "stack";
@@ -554,6 +551,8 @@ export class Stack extends Item implements UIHost {
   source: RobotEnergyStorage | null = null;
   /** How much of the storage's energy one takes */
   cost = 1;
+  /** What walls and airlocks plated with these sheets are called in their type paths */
+  sheettype: string | null = null;
   /** This path and its children merge with this stack; its own type by default */
   mergeType: string | null = null;
   /** The weight class past two thirds of the maximum */
@@ -738,7 +737,7 @@ export class Stack extends Item implements UIHost {
   }
 
   /** attackby(): a stack of this kind used on it takes this one in */
-  override attackBy(item: Item, user: Mob) {
+  override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
     if (!(item instanceof Stack) || !item.isType(this.stackType)) return false;
     if (this.merge(item)) user.toChat(`<span class='notice'>Your ${escapeHtml(item.name)} stack now contains ${item.getAmount()} ${escapeHtml(item.singularName)}s.</span>`);
     return true;
@@ -890,6 +889,8 @@ export class Stack extends Item implements UIHost {
     // A new stack may already have merged away
     if (!O || O.destroyed) return;
     if (O instanceof Item) user.putInHands(O);
+    addFingerprint(O, user);
+    world.events.emit("stackBuilt", O, user);
     // So newly formed boxes are empty
     if (O.isType("/obj/item/storage")) for (const I of [...O.contents]) if (I instanceof Item) I.qdel();
   }
@@ -1348,23 +1349,6 @@ export class Flashlight extends Item {
 /** HEADCOVERSMOUTH */
 const HEADCOVERSMOUTH = 1 << 4;
 
-export class Shard extends Item {
-  override type = "/obj/item/shard";
-  override initialize() {
-    super.initialize();
-    this.iconState = ["large", "medium", "small"][Math.floor(Math.random() * 3)];
-    this.pixelX = Math.floor(Math.random() * 16) - 8;
-    this.pixelY = Math.floor(Math.random() * 16) - 8;
-    const T = this.getTurf();
-    if (T && isStationLevel(T.z)) SSblackbox.recordFeedback(FeedbackType.Tally, "station_mess_created", 1, this.name);
-  }
-  /** Crossed(): a crunch underfoot (quieter with TRAIT_LIGHT_STEP), and the caltrop component at its force */
-  override crossed(thing: import("../../engine/movable").Movable) {
-    if (thing instanceof Living && hasGravity(this.getTurf())) this.playSound("sound/effects/glass_step.ogg", thing.hasTrait(Trait.LightStep) ? 30 : 50, true);
-    caltropCrossed(this, thing, this.force);
-  }
-}
-
 /** /obj/item/trash: the station's litter, counted as it's made and cleaned up */
 export class Trash extends Item {
   override type = "/obj/item/trash";
@@ -1386,26 +1370,6 @@ class Coal extends Trash {
   override burn() {
     this.visibleMessage(`${escapeHtml(this.name)} fuses into a diamond! Someone wasn't so naughty after all...`);
     world.spawn("/obj/item/stack/ore/diamond", this.loc);
-    this.qdel();
-  }
-}
-
-/** mineral.dm's plasma sheets: lit, they turn into burning gas */
-class PlasmaSheet extends Stack {
-  override type = "/obj/item/stack/sheet/mineral/plasma";
-  override attackBy(W: Item, user: Mob) {
-    // If the temperature of the object is over 300, then ignite
-    if (W.isHot() > 300) {
-      const T = this.getTurf();
-      messageAdmins(`Plasma sheets ignited by ${escapeHtml(user.userkey ?? user.name)} in ${T?.x},${T?.y},${T?.z}`);
-      log(LogCategory.Game, `Plasma sheets ignited by ${user.userkey}/${user.name} in ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
-      this.fireAct(W.isHot(), 0);
-      return true;
-    }
-    return super.attackBy(W, user);
-  }
-  override fireAct(exposedTemperature: number, _exposedVolume: number) {
-    atmosSpawnAir(this, `plasma=${this.amount * 10};TEMP=${exposedTemperature}`);
     this.qdel();
   }
 }
@@ -1436,6 +1400,8 @@ function freshBloodyShoes(): Record<string, number> {
 /** /obj/item/clothing/gloves */
 export class Gloves extends Clothing {
   override type = "/obj/item/clothing/gloves";
+  /** transfer_prints: the wearer leaves fingerprints through them */
+  transferPrints = false;
   /** transfer_blood: how many more things bloodied gloves will stain */
   transferBlood = 0;
   /** Touch(): a special glove's power, before the hand's attack_hand(); true stops that (an awaited true, for one that
@@ -1459,8 +1425,6 @@ registerType("/obj/item/weldingtool/largetank/cyborg", CyborgWelder);
 registerType("/obj/item/weldingtool/abductor", AbductorWelder);
 registerType("/obj/item/weldingtool/experimental", ExperimentalWelder);
 registerType("/obj/item/flashlight", Flashlight);
-registerType("/obj/item/shard", Shard);
 registerType("/obj/item/trash", Trash);
 registerType("/obj/item/trash/coal", Coal);
-registerType("/obj/item/stack/sheet/mineral/plasma", PlasmaSheet);
 void [WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, prob];

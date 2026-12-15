@@ -299,7 +299,7 @@ export class DoorAssembly extends Structure {
         return true;
       }
       if (!this.mineral) {
-        const M = (G as Stack & { sheettype?: string | null }).sheettype;
+        const M = G.sheettype;
         if (G.isType("/obj/item/stack/sheet/mineral") && M) {
           if (G.amount >= 2) {
             this.playSound("sound/items/crowbar.ogg", 100, true);

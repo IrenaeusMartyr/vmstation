@@ -12,7 +12,9 @@ import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable, ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { Structure, Window, Grille } from "../objects/structures";
+import { Structure } from "../objects/structures";
+import { Window } from "../objects/windows";
+import { Grille } from "../objects/grilles";
 import { Living } from "../mobs/living";
 import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
@@ -40,6 +42,7 @@ import {
   POWER_GEAR, CLOCKCULT_POWER_UNIT, MIN_CLOCKCULT_POWER, OCULAR_WARDEN_EXCLUSION_RANGE, CLOCKWORK_ARMOR_COOLDOWN, RATVARIAN_SPEAR_COOLDOWN,
 } from "./clockcult";
 import { ClockworkItem } from "./clock_slab";
+import { Girder,  GirderState } from "../objects/girders";
 import {
   ClockworkScripture, CreateObjectScripture, RangedAbilityScripture, SlabAbility, hasVanguard, registerScripture,
 } from "./clock_scripture";
@@ -71,23 +74,13 @@ function consumeVisual(target: Atom, powerAmount: number) {
     B.pixelY = target.pixelY;
   }
 }
-/** heal_ordered_damage() in the fabricator's order: brute, burn, toxin, oxygen */
+/** fabricator_heal_tick() */
 function fabricatorHealTick(L: Living, amount: number) {
   if (L instanceof SimpleAnimal) {
     L.adjustHealth(-amount);
     return;
   }
-  for (const kind of ["brute", "burn", "tox", "oxy"] as const) {
-    const have = kind === "brute" ? L.getBruteLoss() : kind === "burn" ? L.getFireLoss() : kind === "tox" ? L.getToxLoss() : L.getOxyLoss();
-    const n = Math.min(have, amount);
-    if (n <= 0) continue;
-    if (kind === "brute") L.adjustBruteLoss(-n);
-    else if (kind === "burn") L.adjustFireLoss(-n);
-    else if (kind === "tox") L.adjustToxLoss(-n);
-    else L.adjustOxyLoss(-n);
-    amount -= n;
-    if (amount <= 0) break;
-  }
+  L.healOrderedDamage(amount, ["brute", "burn", "tox", "oxy"]);
 }
 /** The power an alloy shard is worth */
 function shardPower(target: Atom) {
@@ -189,12 +182,12 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
   // Tables
   if (is("/obj/structure/table/reinforced/brass")) return false;
   if (is("/obj/structure/table")) {
-    const table = target as Atom & { framestack?: string; framestackamount?: number; buildingMaterial?: string | null; buildstackamount?: number };
+    const table = target as Atom & { framestack?: string; framestackamount?: number; buildstack?: string; buildstackamount?: number };
     let cost = POWER_STANDARD;
     if (table.framestack === "/obj/item/stack/rods") cost -= POWER_ROD * (table.framestackamount ?? 0);
     else if (table.framestack === "/obj/item/stack/tile/brass") cost -= POWER_FLOOR * (table.framestackamount ?? 0);
-    if (table.buildingMaterial === "/obj/item/stack/sheet/metal") cost -= POWER_METAL * (table.buildstackamount ?? 0);
-    else if (table.buildingMaterial === "/obj/item/stack/sheet/plasteel") cost -= POWER_PLASTEEL * (table.buildstackamount ?? 0);
+    if (table.buildstack === "/obj/item/stack/sheet/metal") cost -= POWER_METAL * (table.buildstackamount ?? 0);
+    else if (table.buildstack === "/obj/item/stack/sheet/plasteel") cost -= POWER_PLASTEEL * (table.buildstackamount ?? 0);
     return { operationTime: 20, newObjType: "/obj/structure/table/reinforced/brass", powerCost: cost, spawnDir: SOUTH };
   }
   if (is("/obj/structure/table_frame/brass")) return false;
@@ -234,9 +227,9 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
   if (is("/obj/structure/lattice/catwalk")) return { operationTime: 0, newObjType: "/obj/structure/lattice/catwalk/clockwork", powerCost: 0, spawnDir: SOUTH, noTargetDeletion: true };
   if (is("/obj/structure/lattice")) return { operationTime: 0, newObjType: "/obj/structure/lattice/clockwork", powerCost: 0, spawnDir: SOUTH, noTargetDeletion: true };
   // Girders become wall gears
-  if (is("/obj/structure/girder")) {
+  if (target instanceof Girder) {
     let cost = POWER_GEAR - POWER_METAL * 2;
-    if ((target as Atom & { reinforced?: boolean }).reinforced) cost -= POWER_PLASTEEL;
+    if (target.state === GirderState.ReinfStruts || target.state === GirderState.Reinf) cost -= POWER_PLASTEEL;
     return { operationTime: 20, newObjType: "/obj/structure/destructible/clockwork/wall_gear", powerCost: cost, spawnDir: SOUTH };
   }
   // Clockwork structures are repaired

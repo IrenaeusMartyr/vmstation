@@ -2,8 +2,7 @@
 // it can dock at. Admin controlled consoles with nowhere to go ask for authorisation. The escape pod's console
 // (emergency.dm) only launches on red alert or when emagged, and goes to lavaland.
 import { Computer } from "../machinery/computer";
-import { Circuitboard, type BoardState } from "../machinery/construction";
-import { typeExists } from "../../engine/typetree";
+import { Circuitboard, boardStateOf, type BoardState } from "../machinery/construction";
 import type { Mob } from "../../engine/mob";
 import { EMAGGED } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -168,12 +167,7 @@ export class SyndicateShuttleConsole extends ShuttleConsole {
 
   override initialize() {
     super.initialize();
-    // A mapped console's board, made fresh
-    if (!this.circuitState && this.circuit && typeExists(this.circuit)) {
-      const B = world.spawn<Circuitboard>(this.circuit, null);
-      this.circuitState = B.saveState();
-      B.qdel();
-    }
+    boardStateOf(this);
   }
 
   /** The circuit's challenge and moved state */

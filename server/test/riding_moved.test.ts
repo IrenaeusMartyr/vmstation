@@ -14,7 +14,7 @@ test("riding moved", async () => {
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => free(t) && free(t.getStep(4)) && free(t.getStep(1)));
   const atv = world.spawn<any>("/obj/vehicle/ridden/atv", here);
   const rider = world.spawn<any>("/mob/living/carbon/human", here);
-  assert.ok(await atv.buckleMob(rider, rider), "riding");
+  assert.ok(atv.buckleMob(rider, false, false), "riding");
   atv.dir = 2;
   atv.handleLayer();
   const south = atv.layer;
@@ -37,6 +37,6 @@ test("riding moved", async () => {
   atv.dir = 4;
   atv.handleOffsets();
   assert.ok(rider.pixelX === 5 && rider.pixelY === 7, "kept for east");
-  atv.unbuckle(rider);
+  atv.unbuckleMob(rider);
   assert.ok(rider.pixelX === 0 && rider.pixelY === 0, "restore_position");
 });

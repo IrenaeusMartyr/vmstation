@@ -1,7 +1,6 @@
 // Special objects for shuttle templates (modules/shuttle/special.dm): the Wabbajack shuttle's statue and its altars,
 // the bar shuttle's indestructible staff and its bar that boots off anyone who climbs it, and the luxury shuttle's
 // ticket booth that only lets paying passengers through.
-import { Effect } from "../effects/effects";
 import { AlienMaid } from "../mobs/animals/aliens";
 import { world } from "../../engine/world";
 import { escapeHtml as e, ColourPriority, type Atom } from "../../engine/atom";
@@ -13,11 +12,11 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { SSobj } from "../../controllers/subsystems";
 import { EnergyCannon } from "../power/engine";
-import { Table } from "../objects/structures";
+import { Forcefield } from "../objects/forcefields";
+import { Table, WoodTable } from "../objects/tables";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { SnowflakeDrone, Drone } from "../mobs/drone";
-import { HostileAnimal } from "../mobs/simple";
+import { SnowflakeDrone } from "../mobs/drone";
 import { grabGhost } from "../mobs/observer";
 import { edgeTarget } from "../effects/edge";
 import { Holochip } from "../machinery/slots";
@@ -167,7 +166,7 @@ export class Barmaid extends AlienMaid {
 
 /** /obj/structure/table/wood/bar: kicks off anyone climbing it who isn't bar staff (a roundstart bartender, or
  * anyone with the CentCom bar's access) */
-export class BarTable extends Table {
+export class BarTable extends WoodTable {
   override type = "/obj/structure/table/wood/bar";
   bootDir = 1;
 
@@ -199,8 +198,9 @@ const coinValue = (I: Atom) => Number(initial(I.type, "value") ?? 0);
 const cashValue = (I: Atom) => Number(initial(I.type, "value") ?? 0) * Number((I as Atom & { amount?: number }).amount ?? 1);
 
 /** /obj/effect/forcefield/luxury_shuttle: let through only those who've paid the fare */
-export class LuxuryShuttleBooth extends Effect {
+export class LuxuryShuttleBooth extends Forcefield {
   override type = "/obj/effect/forcefield/luxury_shuttle";
+  override timeleft = 0;
   threshold = 500;
   /** Shared by every booth */
   static approvedPassengers = new Set<Movable>();

@@ -11,7 +11,7 @@ import type { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { AI, Cyborg, makeJobSilicon } from "./mobs/silicon";
 import { latejoinCoreAvailable, takeLatejoinCore } from "./silicon/aicore";
-import { applyPrefName, CustomNameId, DEFAULT_CYBORG_NAME, fullyReplaceCharacterName } from "./mobs/naming";
+import { applyPrefName, CustomNameId, fullyReplaceCharacterName } from "./mobs/naming";
 import { minorAnnounce } from "./announce";
 import { SSticker } from "./ticker";
 import { isHoliday } from "./holidays";

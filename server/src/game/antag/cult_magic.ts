@@ -13,7 +13,7 @@ import { Living } from "../mobs/living";
 import { Cyborg, Silicon } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
 import { Stack } from "../items/items";
-import { Handcuffs } from "../combat/weapons";
+import { Handcuffs } from "../items/restraints";
 import { Airlock } from "../machinery/airlock";
 import { beam } from "../effects/beam";
 import { doSparks } from "../effects/effects";
@@ -585,7 +585,7 @@ export class ShacklesAura extends BloodHand {
   override async afterAttack(target: Atom, user: Mob, proximity: boolean): Promise<void> {
     if (!isCultist(user) || !(target instanceof Carbon) || !proximity || !(user instanceof Living)) return;
     const C = target;
-    if (C.getNumArms(false) >= 2) await this.cuffAttack(C, user);
+    if (C.getNumArms(false) >= 2 || C.getArmIgnore()) await this.cuffAttack(C, user);
     else {
       user.visibleMessage("<span class='cultitalic'>This victim doesn't have enough arms to complete the restraint!</span>");
       return;
@@ -610,11 +610,7 @@ export class ShacklesAura extends BloodHand {
       return;
     }
     const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/cult/used", C);
-    if (C instanceof Human) C.equipToSlot(cuffs, "handcuffed", true);
-    else C.handcuffed = cuffs;
-    // update_handcuffed()
-    C.dropAllHeld();
-    C.stopPulling();
+    C.cuffHands(cuffs);
     C.silent += 5;
     user.toChat(`<span class='notice'>You shackle ${e(C.name)}.</span>`);
     log(LogCategory.Attack, `${keyName(user)} shackled ${keyName(C)}`);
@@ -625,7 +621,6 @@ export class ShacklesAura extends BloodHand {
 /** /obj/item/restraints/handcuffs/energy/cult: for the shackling spell; they shatter when they come off */
 export class CultShackles extends Handcuffs {
   override type = "/obj/item/restraints/handcuffs/energy/cult";
-  override trashtype = "/obj/item/restraints/handcuffs/energy/used";
 
   override dropped(user: Mob): void {
     if (this.isType("/obj/item/restraints/handcuffs/energy/cult/used")) user.visibleMessage(`<span class='danger'>${e(user.name)}'s shackles shatter in a discharge of dark magic!</span>`, `<span class='userdanger'>Your ${e(this.name)} shatters in a discharge of dark magic!</span>`);

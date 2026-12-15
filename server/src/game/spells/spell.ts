@@ -163,6 +163,12 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
   }
 }
 
+// living/Login(): a ranged ability readied before the player left is still readied
+world.events.on("mobLogin", (m: Mob) => {
+  const ability = rangedAbilities.get(m);
+  if (ability) m.toChat(`<span class='notice'>You currently have <b>${e(ability.name)}</b> active!</span>`);
+});
+
 /** The ranged ability currently taking a mob's clicks */
 export function rangedAbilityOf(m: Mob) {
   return rangedAbilities.get(m) ?? null;

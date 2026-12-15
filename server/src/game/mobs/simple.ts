@@ -75,6 +75,30 @@ export enum SentienceType {
 }
 
 export class SimpleAnimal extends Living {
+  /** update_mobility(): animals never lie down, they have sprites for it; helpless, they drop what they hold */
+  override updateMobility() {
+    this.mobilityMoveCleared = false;
+    if (!this.awakeAndUp()) this.dropAllHeld();
+    this.updateTransform();
+    this.updateIcon();
+    this.updateHud();
+  }
+  private awakeAndUp(): boolean {
+    const now = Date.now();
+    return this.unconsciousUntil <= now && this.sleepingUntil <= now && this.paralyzedUntil <= now && this.stunnedUntil <= now && this.knockdownUntil <= now && !this.stat && !this.resting;
+  }
+  override get mobilityMove(): boolean {
+    return !this.mobilityMoveCleared && this.awakeAndUp() && !this.buckledTo;
+  }
+  override get mobilityItem(): boolean {
+    return this.awakeAndUp();
+  }
+  override get mobilityUi(): boolean {
+    return this.awakeAndUp();
+  }
+  override canMove() {
+    return super.canMove() && this.awakeAndUp();
+  }
   /** update_sight(): its own sight, unless what it looks through overrides it */
   override updateSight() {
     if (!this.client || this.stat === Stat.Dead) return;
@@ -292,10 +316,10 @@ export class SimpleAnimal extends Living {
     return undefined;
   }
 
-  /** speed: movement delay, where the default of 1 moves like a running human */
+  /** speed: added to the movement delay */
   speed = 1;
   override movementDelay() {
-    return Math.max(0.5, super.movementDelay() + this.speed - 1);
+    return super.movementDelay() + this.speed;
   }
 
   /** obj_damage: how hard it hits objects (0 = it only nuzzles them) */
@@ -415,13 +439,13 @@ export class SimpleAnimal extends Living {
   }
 
   override updateHealth() {
-    // Simple animals just have one health bar, the original did health = max - brute - fire (roughly)
-    this.health = this.maxHealth - this.getBruteLoss() - this.getFireLoss() - this.toxLoss - this.oxyLoss;
-    if (this.health <= 0 && this.stat !== Stat.Dead) this.death();
-    this.updateHud();
+    super.updateHealth();
+    this.health = Math.min(Math.max(this.health, 0), this.maxHealth);
   }
   override updateStat() {
+    if (this.hasTrait(Trait.Godmode) || this.stat === Stat.Dead) return;
     if (this.health <= 0) this.death();
+    else this.stat = Stat.Conscious;
   }
 
   /** drop_loot() */
@@ -449,11 +473,17 @@ export class SimpleAnimal extends Living {
     super.death(gibbed);
   }
 
-  override revive(fullHeal = false) {
-    const ok = super.revive(fullHeal);
-    if (ok && this.iconLiving) this.iconState = this.iconLiving;
-    this.density = true;
-    return ok;
+  /** revive(): the look, the bulk and the way it moves are back to what they were alive */
+  override revive(fullHeal = false, adminRevive = false) {
+    if (!super.revive(fullHeal, adminRevive)) return false;
+    this.icon = initial<string>(this.type, "icon") ?? this.icon;
+    if (this.iconLiving) this.iconState = this.iconLiving;
+    this.density = initial<boolean>(this.type, "density") ?? true;
+    this.layer = initial<number>(this.type, "layer") ?? this.layer;
+    if (this.flipOnDeath) this.turn = (this.turn + 180) % 360;
+    this.updateMobility();
+    this.setMovetype(initial<number>(this.type, "movementType") ?? this.movementType);
+    return true;
   }
 
   override updateIconState() {}
@@ -590,13 +620,13 @@ export class SimpleAnimal extends Living {
   }
 
   /** emote(): not while out of it */
-  override emote(act: string, intentional = true) {
+  override emote(act: string, intentional = false, message = "") {
     if (this.stat) return;
-    super.emote(act, intentional);
+    super.emote(act, intentional, message);
   }
   /** emote("me", m_type, message) as code calls it, never intentional: the custom emote refuses it, so nothing shows */
   customEmote(message: string) {
-    this.emote(`me ${message}`, false);
+    this.emote("me", false, message);
   }
 
   /** handle_automated_speech(): now and then a line from speak, or an emote, weighted by how many of each it has */

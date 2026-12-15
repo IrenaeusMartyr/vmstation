@@ -21,7 +21,7 @@ import { GasMixture, GASES, gasId, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T0C, T2
 import { SSair, returnAir, assumeAir, airUpdate, getAtmosAdjacentTurfs } from "./air";
 import { PortablesConnector } from "./unary_devices";
 import { PassiveGate, GasPump } from "./binary_devices";
-import { row, btn, page, numericParam, clamp } from "./atmos_ui";
+import { askNumber, askedAmount, clamp } from "./atmos_ui";
 import { prompts } from "../input";
 import { ACCESS } from "../access";
 
@@ -39,7 +39,7 @@ export abstract class PortableAtmospherics extends Machinery implements UIHost {
   holding: HeldTank | null = null;
   volume = 0;
   maximumPressure = 90 * ONE_ATMOSPHERE;
-  uiKind = "tgui_page";
+  abstract uiKind: string;
   uiSize: [number, number] = [420, 415];
   uiWorksUnpowered = true;
 
@@ -177,6 +177,10 @@ export abstract class PortableAtmospherics extends Machinery implements UIHost {
     return true;
   }
   abstract uiData(user: Mob): unknown;
+  /** What the window says of the tank it holds */
+  protected heldTank() {
+    return this.holding && { name: this.holding.name, pressure: Math.floor(this.holding.air.pressure()) };
+  }
   abstract uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | Promise<boolean>;
 }
 
@@ -209,6 +213,7 @@ const LABEL2TYPES: Record<string, string> = {
 /** portable_atmospherics/canister */
 export class Canister extends PortableAtmospherics {
   override type = "/obj/machinery/portable_atmospherics/canister";
+  uiKind = "canister";
   override density = true;
   valveOpen = false;
   pump: PassiveGate | null = null;
@@ -391,20 +396,28 @@ export class Canister extends PortableAtmospherics {
     return undefined;
   }
   uiData() {
-    const r = (n: number) => Math.round(n || 0);
-    const rows = [
-      row("Tank Pressure", `${r(this.airContents.pressure())} kPa`),
-      row("Port", this.connectedPort ? "Connected" : "Not Connected"),
-      row("Release Pressure", `${btn("pressure", "Reset", { pressure: "reset" })} ${btn("pressure", "Min", { pressure: "min" })} ${btn("pressure", `${r(this.releasePressure)} kPa`, { pressure: "input" }, false, `New release pressure (${this.canMinReleasePressure}-${this.canMaxReleasePressure} kPa):`)} ${btn("pressure", "Max", { pressure: "max" })}`),
-      row("Release Valve", btn("valve", this.valveOpen ? "Open" : "Closed", {}, this.valveOpen)),
-      row("Label", btn("relabel", "Relabel")),
-    ];
-    if (this.prototype) {
-      rows.push(row("Access", btn("restricted", this.restricted ? "Restricted to Engineering" : "Public", {}, this.restricted)));
-      rows.push(row("Valve Timer", `${btn("timer", "Reset", { change: "reset" }, false)} ${btn("timer", "-", { change: "decrease" })} ${btn("timer", `${this.getTimeLeft()} s`, { change: "input" }, false, "Set time to valve toggle.")} ${btn("timer", "+", { change: "increase" })} ${btn("timer", this.timing ? "Stop" : "Start", { change: "toggle_timer" }, this.timing)}`));
-    }
-    rows.push(row("Holding Tank", this.holding ? `${e(this.holding.name)} (${r(this.holding.air.pressure())} kPa) ${btn("eject", "Eject")}` : "No Holding Tank"));
-    return page(rows);
+    const r = (n: number) => Math.floor(n || 0);
+    const prototype = {
+      restricted: this.restricted,
+      timing: this.timing,
+      time_left: this.getTimeLeft(),
+      timer_set: this.timerSet,
+      timer_is_not_default: this.timerSet !== this.defaultTimerSet,
+      timer_is_not_min: this.timerSet !== this.minimumTimerSet,
+      timer_is_not_max: this.timerSet !== this.maximumTimerSet,
+    };
+    return {
+      portConnected: !!this.connectedPort,
+      tankPressure: r(this.airContents.pressure()),
+      releasePressure: r(this.releasePressure),
+      defaultReleasePressure: r(CAN_DEFAULT_RELEASE_PRESSURE),
+      minReleasePressure: r(this.canMinReleasePressure),
+      maxReleasePressure: r(this.canMaxReleasePressure),
+      valveOpen: this.valveOpen,
+      isPrototype: this.prototype,
+      ...(this.prototype ? prototype : {}),
+      holdingTank: this.heldTank(),
+    };
   }
   async uiAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
     let changed = false;
@@ -433,9 +446,9 @@ export class Canister extends PortableAtmospherics {
         if (p === "reset") pressure = CAN_DEFAULT_RELEASE_PRESSURE;
         else if (p === "min") pressure = this.canMinReleasePressure;
         else if (p === "max") pressure = this.canMaxReleasePressure;
-        else pressure = numericParam(params, "pressure", this.canMaxReleasePressure);
+        else pressure = await askedAmount(user, this, p, this.canMaxReleasePressure, `New release pressure (${this.canMinReleasePressure}-${this.canMaxReleasePressure} kPa):`, this.releasePressure);
         if (pressure !== null) {
-          this.releasePressure = clamp(Math.round(pressure), this.canMinReleasePressure, this.canMaxReleasePressure);
+          this.releasePressure = clamp(Math.floor(pressure), this.canMinReleasePressure, this.canMaxReleasePressure);
           investigateLog(this, `was set to ${this.releasePressure} kPa by ${keyName(user)}.`, InvestigateSubject.Atmos);
           changed = true;
         }
@@ -477,7 +490,7 @@ export class Canister extends PortableAtmospherics {
             this.timerSet = Math.min(this.maximumTimerSet, this.timerSet + 10);
             break;
           case "input": {
-            const N = Number(params.value);
+            const N = await askNumber(user, this, "Set time to valve toggle.", this.timerSet);
             if (!N) return false;
             this.timerSet = clamp(N, this.minimumTimerSet, this.maximumTimerSet);
             log(LogCategory.Admin, `${keyName(user)} has activated a prototype valve timer`);
@@ -514,6 +527,7 @@ const PUMP_DEFAULT_PRESSURE = ONE_ATMOSPHERE;
 /** portable_atmospherics/pump: an internal pressure pump moving gas in or out of its tank */
 export class PortablePump extends PortableAtmospherics {
   override type = "/obj/machinery/portable_atmospherics/pump";
+  uiKind = "portable_pump";
   override density = true;
   on = false;
   direction = PUMP_OUT;
@@ -588,18 +602,20 @@ export class PortablePump extends PortableAtmospherics {
     return r;
   }
   uiData() {
-    const r = (n: number) => Math.round(n || 0);
-    const target = this.pump?.targetPressure ?? 0;
-    return page([
-      row("Pressure", `${r(this.airContents.pressure())} kPa`),
-      row("Port", this.connectedPort ? "Connected" : "Not Connected"),
-      row("Pump", btn("power", this.on ? "On" : "Off", {}, this.on)),
-      row("Direction", btn("direction", this.direction === PUMP_OUT ? "Out" : "In")),
-      row("Target Pressure", `${btn("pressure", "Reset", { pressure: "reset" })} ${btn("pressure", "Min", { pressure: "min" })} ${btn("pressure", `${r(target)} kPa`, { pressure: "input" }, false, `New release pressure (${PUMP_MIN_PRESSURE}-${PUMP_MAX_PRESSURE} kPa):`)} ${btn("pressure", "Max", { pressure: "max" })}`),
-      row("Holding Tank", this.holding ? `${e(this.holding.name)} (${r(this.holding.air.pressure())} kPa) ${btn("eject", "Eject")}` : "No Holding Tank"),
-    ]);
+    const r = (n: number) => Math.floor(n || 0);
+    return {
+      on: this.on,
+      direction: this.direction,
+      connected: !!this.connectedPort,
+      pressure: r(this.airContents.pressure()),
+      target_pressure: r(this.pump?.targetPressure ?? 0),
+      default_pressure: r(PUMP_DEFAULT_PRESSURE),
+      min_pressure: r(PUMP_MIN_PRESSURE),
+      max_pressure: r(PUMP_MAX_PRESSURE),
+      holding: this.heldTank(),
+    };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     let changed = false;
     switch (action) {
       case "power":
@@ -629,9 +645,9 @@ export class PortablePump extends PortableAtmospherics {
         if (p === "reset") pressure = PUMP_DEFAULT_PRESSURE;
         else if (p === "min") pressure = PUMP_MIN_PRESSURE;
         else if (p === "max") pressure = PUMP_MAX_PRESSURE;
-        else pressure = numericParam(params, "pressure", PUMP_MAX_PRESSURE);
+        else pressure = await askedAmount(user, this, p, PUMP_MAX_PRESSURE, `New release pressure (${PUMP_MIN_PRESSURE}-${PUMP_MAX_PRESSURE} kPa):`, this.pump?.targetPressure ?? 0);
         if (pressure !== null && this.pump) {
-          this.pump.targetPressure = clamp(Math.round(pressure), PUMP_MIN_PRESSURE, PUMP_MAX_PRESSURE);
+          this.pump.targetPressure = clamp(Math.floor(pressure), PUMP_MIN_PRESSURE, PUMP_MAX_PRESSURE);
           investigateLog(this, `was set to ${this.pump.targetPressure} kPa by ${keyName(user)}.`, InvestigateSubject.Atmos);
           changed = true;
         }
@@ -654,6 +670,7 @@ const SCRUBBING_DEFAULT = ["plasma", "co2", "n2o", "bz", "no2", "tritium", "nob"
 /** portable_atmospherics/scrubber: filters the listed gases out of the room (or a held tank) into its tank */
 export class PortableScrubber extends PortableAtmospherics {
   override type = "/obj/machinery/portable_atmospherics/scrubber";
+  uiKind = "portable_scrubber";
   override density = true;
   on = false;
   volumeRate = 1000;
@@ -729,14 +746,15 @@ export class PortableScrubber extends PortableAtmospherics {
     return r;
   }
   uiData() {
-    const r = (n: number) => Math.round(n || 0);
-    return page([
-      row("Pressure", `${r(this.airContents.pressure())} kPa`),
-      row("Port", this.connectedPort ? "Connected" : "Not Connected"),
-      row("Power", btn("power", this.on ? "On" : "Off", {}, this.on)),
-      row("Filters", Object.values(GASES).map((g) => btn("toggle_filter", e(g.name), { val: g.id }, this.scrubbing.includes(g.id))).join(" ")),
-      row("Holding Tank", this.holding ? `${e(this.holding.name)} (${r(this.holding.air.pressure())} kPa) ${btn("eject", "Eject")}` : "No Holding Tank"),
-    ]);
+    return {
+      on: this.on,
+      connected: !!this.connectedPort,
+      pressure: Math.floor(this.airContents.pressure() || 0),
+      // One window's filters for portable and vent scrubbers: these have no tag
+      id_tag: -1,
+      filter_types: Object.values(GASES).map((g) => ({ gas_id: g.id, gas_name: g.name, enabled: this.scrubbing.includes(g.id) })),
+      holding: this.heldTank(),
+    };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     let changed = false;

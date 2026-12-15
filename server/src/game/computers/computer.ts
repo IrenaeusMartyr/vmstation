@@ -562,7 +562,7 @@ export class ModularComputer extends Item implements UIHost {
     if (batteryModule?.battery) return batteryModule.battery.give(amount);
     return 0;
   }
-  getCell() {
+  override getCell() {
     return this.battery()?.battery ?? null;
   }
   powerFailure() {

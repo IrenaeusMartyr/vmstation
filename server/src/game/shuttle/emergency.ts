@@ -5,7 +5,7 @@
 // alive, or nothing left that can call it, it comes by itself.
 import { SSmapping } from "../map_config";
 import { Subsystem, Master } from "../../controllers/master";
-import { world } from "../../engine/world";
+import { world, type MapJson } from "../../engine/world";
 import type { Area } from "../../engine/area";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
@@ -135,6 +135,13 @@ class ShuttleSubsystem extends Subsystem {
       this.linkup(sh, template, dock);
       this.shuttles.set(sh.id, sh);
     }
+    return sh;
+  }
+
+  /** map_template/shuttle/load() where an admin places it, its bottom left corner at the spot */
+  placeTemplate(id: string, map: string | MapJson, corner: { x: number; y: number; z: number }): Shuttle | null {
+    const sh = Shuttle.fromTemplate(id, map, { ...corner, mapId: null, corner: true });
+    if (sh) this.register(sh);
     return sh;
   }
 
@@ -288,7 +295,10 @@ class ShuttleSubsystem extends Subsystem {
 
   /** register(): into SSshuttle.mobile; an emergency shuttle (but the backup) becomes the emergency shuttle */
   private register(M: Shuttle) {
-    this.shuttles.set(M.id, M);
+    // Two can share an id: whichever came first answers to it
+    let key = M.id;
+    for (let i = 2; this.shuttles.has(key) && this.shuttles.get(key) !== M; i++) key = `${M.id}#${i}`;
+    this.shuttles.set(key, M);
     if (!M.portType.startsWith("/obj/docking_port/mobile/emergency") || M.portType === "/obj/docking_port/mobile/emergency/backup") return;
     this.emergency = M;
     // The construction kit docks at the station as soon as it's registered

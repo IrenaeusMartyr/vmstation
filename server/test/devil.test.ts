@@ -46,7 +46,7 @@ test("devils", async () => {
   // A contract for power: the signer gets hulk, the devil gets a soul
   const mark = human(1, "mark");
   const c = world.spawn<any>("/obj/item/paper/contract/infernal/power", at(1));
-  c.setup(mark, d);
+  c.setup(mindOf(mark), d);
   assert.ok(c.info.includes(d.truename), "names the devil");
   const pen = world.spawn<any>("/obj/item/pen", at(1));
   c.attackBy(pen, mark);
@@ -56,8 +56,20 @@ test("devils", async () => {
   // Someone else can't sign it
   const other = human(2, "other");
   const c2 = world.spawn<any>("/obj/item/paper/contract/infernal/wealth", at(2));
-  c2.setup(mark, d);
+  c2.setup(mindOf(mark), d);
   assert.equal(c2.attemptSignature(other), false, "not their contract");
+
+  // The small print
+  assert.ok(c2.info.startsWith("## Contract for unlimited wealth") && c2.info.includes("a pocket that never runs out of valuable resources"), "the terms");
+  // Knowledge comes with x-ray eyes and distant vision
+  const sage = human(4, "sage");
+  const kn = world.spawn<any>("/obj/item/paper/contract/infernal/knowledge", at(4));
+  kn.setup(mindOf(sage), d);
+  kn.attackBy(world.spawn<any>("/obj/item/pen", at(4)), sage);
+  assert.ok(kn.signed && kn.info.includes(sage.realName) && hasSpell(sage, "/obj/effect/proc_holder/spell/targeted/view_range"), "distant vision");
+  assert.equal(kn.attemptSignature(sage), false, "already sold");
+  dv.returnSoul(sage);
+  sage.qdel();
 
   // A lawyer can win the soul back for Nanotrasen
   const lawyer = human(2, "lawyer");
@@ -71,7 +83,7 @@ test("devils", async () => {
   for (let i = 0; i < 3; i++) {
     const s = human(3, `soul${i}`);
     const k = world.spawn<any>("/obj/item/paper/contract/infernal/wealth", at(3));
-    k.setup(s, d);
+    k.setup(mindOf(s), d);
     k.attackBy(world.spawn<any>("/obj/item/pen", at(3)), s);
   }
   await new Promise((r) => setTimeout(r, 120));

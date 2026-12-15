@@ -15,7 +15,7 @@ import { Spell, registerSpell, createSpell, addSpell, spellsOf, mindAddSpell, mi
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { HostileAnimal } from "../mobs/simple";
-import { Observer } from "../mobs/observer";
+import { grabGhost } from "../mobs/observer";
 import { landmarks } from "../jobs";
 import { applyPrefsToHuman } from "../preferences";
 import { pollGhosts, pollGhostCandidates } from "../ghost_poll";
@@ -36,6 +36,7 @@ import { registerEvent } from "../events/events";
 import { messageAdmins } from "../announce";
 import { pick, pickNTake } from "../util";
 import { mindOf, type Mind } from "../mind";
+import { deltimer } from "../../engine/datum";
 
 const e = escapeHtml;
 const testing = () => process.env.VMSTATION_ENV === "testing";
@@ -301,7 +302,7 @@ export class SlaughterDemon extends HostileAnimal {
   override type = "/mob/living/simple_animal/slaughter";
   feastSound = "sound/magic/demon_consume.ogg";
   playstyle = "<span class='big bold'>You are a slaughter demon,</span><b> a terrible creature from another realm. You have a single desire: To kill. You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to feast and regain your health. You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish.</b>";
-  speedUntil = 0;
+  private speedTimer: string | null = null;
   override initialize() {
     super.initialize();
     this.faction = ["slaughter"];
@@ -321,10 +322,9 @@ export class SlaughterDemon extends HostileAnimal {
   }
   /** phasein(): faster for six seconds after leaving the pool */
   phasedIn() {
-    this.speedUntil = Date.now() + 6000;
-  }
-  override movementDelay() {
-    return super.movementDelay() - (Date.now() < this.speedUntil ? 1 : 0);
+    this.addMovespeedModifier("SLAUGHTER", -1);
+    deltimer(this.speedTimer);
+    this.speedTimer = this.addTimer(() => this.removeMovespeedModifier("SLAUGHTER"), 60);
   }
 }
 export class LaughterDemon extends SlaughterDemon {
@@ -359,14 +359,8 @@ export class LaughterDemon extends SlaughterDemon {
       const t = findSafeTurf() ?? this.getTurf();
       if (!t) continue;
       m.forceMove(t);
-      if (m.revive(true)) {
-        // grab_ghost(): back into the body they were hugged out of
-        const ghost = [...world.players].find((pl) => pl.mob instanceof Observer && (pl.mob as Observer).body === m);
-        if (ghost) {
-          const g = ghost.mob;
-          ghost.setMob(m);
-          g?.qdel();
-        }
+      if (m.revive(true, true)) {
+        grabGhost(m, true);
         t.playSound(this.feastSound, 50, true, -1);
         m.toChat(`<span class='clown'>You leave ${e(this.name)}'s warm embrace, and feel ready to take on the world.</span>`);
       }

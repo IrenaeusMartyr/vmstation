@@ -32,7 +32,6 @@ import { applyFantasy } from "../items/fantasy";
 import { Storage } from "../items/storage";
 import { SmokeSpread } from "../effects/smoke";
 import { pollGhostCandidates } from "../ghost_poll";
-import { registerUI } from "../ui";
 import { Living } from "../mobs/living";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";

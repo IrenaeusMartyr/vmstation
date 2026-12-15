@@ -13,7 +13,7 @@ import { typeExists } from "../../engine/typetree";
 import { Machinery } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { Structure } from "../objects/structures";
-import { openUI, registerUI } from "../ui";
+import { openUI } from "../ui";
 import { explosion } from "../explosion";
 import { beam } from "../effects/beam";
 import { gpsList, type GpsComponent } from "../components/gps";

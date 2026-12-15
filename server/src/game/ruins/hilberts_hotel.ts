@@ -12,7 +12,7 @@ import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { IndestructibleClosedTurf, Space, ClosedTurf } from "../turfs/turfs";
+import { IndestructibleClosedTurf, Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { GasAnalyzer } from "../atmos/machines";

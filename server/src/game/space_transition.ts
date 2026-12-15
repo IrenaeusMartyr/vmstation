@@ -1,10 +1,11 @@
 // Space transitions (modules/mapping/space_management/space_level.dm, space_transition.dm): the levels linked through
 // space are laid out at random on a grid, each next to the ones already placed, and drifting off an edge of one comes
 // out at the far side of its neighbour that way (or, with none that way, of the furthest level the other way). Each
-// space turf within TRANSITIONEDGE of the edge keeps where it leads.
+// space turf within TRANSITIONEDGE of the edge keeps where it leads, and from beside it you can see there.
 import { world, type Level } from "../engine/world";
 import { Space } from "./turfs/turfs";
-import { pick } from "./util";
+import type { Turf } from "../engine/turf";
+import { clamp, pick } from "./util";
 
 /** ZTRAIT_LINKAGE; a level without one has no transitions (UNAFFECTED) */
 export enum Linkage {
@@ -156,4 +157,23 @@ export function setupMapTransitions() {
 /** The z values of every crosslinked level (each /datum/space_level with linkage CROSSLINKED in SSmapping.z_list) */
 export function crosslinkedLevels(): number[] {
   return world.levels.filter((l) => LEVEL_LINKAGE[l.trait] === Linkage.Crosslinked).map((l) => l.z);
+}
+
+/** How far the next level shows past the edge (world.view) */
+const MIRAGE_RANGE = 7;
+/**
+ * mirage_border.dm: past the last tile of space before a linked level's edge, you see the level it leads to. What is
+ * drawn in place of this tile, if it is past one
+ */
+export function mirageTurf(x: number, y: number, z: number): Turf | null {
+  const lvl = world.level(z);
+  if (!lvl) return null;
+  const edgeX = clamp(x, TRANSITIONEDGE + 1, lvl.width - TRANSITIONEDGE);
+  const edgeY = clamp(y, TRANSITIONEDGE + 1, lvl.height - TRANSITIONEDGE);
+  // Anything further in than the edge itself is just space
+  const onEdge = edgeX === TRANSITIONEDGE + 1 || edgeX === lvl.width - TRANSITIONEDGE || edgeY === TRANSITIONEDGE + 1 || edgeY === lvl.height - TRANSITIONEDGE;
+  if (!onEdge || Math.abs(x - edgeX) > MIRAGE_RANGE || Math.abs(y - edgeY) > MIRAGE_RANGE) return null;
+  const edge = world.turfAt(edgeX, edgeY, z);
+  if (!(edge instanceof Space) || !edge.destinationZ) return null;
+  return world.turfAt(edge.destinationX + x - edgeX, edge.destinationY + y - edgeY, edge.destinationZ);
 }

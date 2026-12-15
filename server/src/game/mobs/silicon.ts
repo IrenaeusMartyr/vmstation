@@ -1,14 +1,14 @@
 // Silicons: the AI and cyborgs. Ported from modules/mob/living/silicon.
 // They have laws, all access, binary chat (:b), and they open machines from a distance
 import { IonTrail } from "../effects/trail_follow";
-import { BulletAct } from "../../engine/atom";
+import { BulletAct, COMBAT_MESSAGE_RANGE, EmpProtect } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { Fullscreen } from "../../engine/fullscreen";
 import { type TimerId } from "../../engine/datum";
 import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
-import { dirOffset, ChatType } from "@vmstation/shared";
-import { Living, type ScreenAlert } from "./living";
+import { dirOffset } from "@vmstation/shared";
+import { Living, type AnimalAttackerLiving } from "./living";
 import { Mob, Stat, Intent, inRange, SEE_TURFS, SEE_MOBS, SEE_OBJS, SEE_INVISIBLE_LIVING, LIGHTING_PLANE_ALPHA_VISIBLE, LIGHTING_PLANE_ALPHA_INVISIBLE, LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE, type ClickParams } from "../../engine/mob";
 import type { Atom } from "../../engine/atom";
 import { distance, Movable, MOVE_FORCE_NORMAL, MOVE_FORCE_VERY_STRONG } from "../../engine/movable";
@@ -18,14 +18,14 @@ import type { Pda } from "../items/pda";
 import { cmdSendPdamesg, cmdShowMessageLog } from "../pda_messenger";
 import { escapeHtml } from "../../engine/atom";
 import { registerType, create } from "../../engine/registry";
-import { initial, resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { explosion } from "../explosion";
 import type { Turf } from "../../engine/turf";
 import type { Player } from "../../net/player";
 import { Machinery } from "../machinery/machinery";
 import { Cell } from "../combat/weapons";
-import { unbuckleRider } from "./carrying";
+import { CyborgRide } from "./riding";
 import { Stack, RobotEnergyStorage } from "../items/items";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -38,18 +38,22 @@ import type { Multitool } from "../items/multitool";
 import type { SpeechComposer } from "../speech";
 import { RADIO_CHANNELS } from "../communications";
 import { livingRadio, MODE_ROBOT, RADIO_KEYS } from "../speech";
+import { dataCore } from "../datacore";
+import { openLanguageMenu } from "../languages";
 import { ITALICS, REDUCE_RANGE } from "../../engine/item";
-import { cameranet, transparentStaticEyes, USE_STATIC_NONE, USE_STATIC_OPAQUE, USE_STATIC_TRANSPARENT, type CameraChunk } from "../silicon/cameranet";
+import { cameranet, transparentStaticEyes, USE_STATIC_OPAQUE, USE_STATIC_TRANSPARENT, type CameraChunk } from "../silicon/cameranet";
 import { Camera } from "../machinery/camera";
 import { prompts } from "../input";
 import type { Area } from "../../engine/area";
 import { Trait } from "../../engine/traits";
 import { HEALTH_THRESHOLD_DEAD } from "./living";
 import { game } from "../hooks";
+import { AIEye } from "../silicon/ai_eye";
+import { dropNewMulticam, endMulticam, multicamRoom, toggleMulticam, type AIPicture } from "../silicon/multicam";
 import { AiLaws, makeLaws, ionnum } from "../silicon/laws";
-import { transferMind, ghostOf } from "./observer";
+import { transferMind } from "./observer";
 import type { MMI } from "../silicon/mmi";
-import { SSblackbox, FeedbackType } from "../blackbox";
+import { SSblackbox } from "../blackbox";
 import type { Slime } from "./slime";
 import type { Human } from "./human";
 import type { BorgUpgrade } from "../silicon/borg_upgrades";
@@ -60,22 +64,23 @@ import { settings } from "../../config";
 import { CustomNameId, DEFAULT_CYBORG_NAME, applyPrefName } from "./naming";
 import { SLOT_HEAD, DROPDEL } from "../../engine/item";
 import { addFingerprint } from "../forensics";
-import { runEmote } from "../emotes";
 import { newStack } from "../items/items";
 import { SEE_INVISIBLE_OBSERVER } from "./observer";
 import { toggleSensors } from "../huds";
 import { clamp, pTheir, pThey, pS } from "../util";
-import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
 import { keyName } from "../investigate";
 import { messageAdmins } from "../announce";
 import { INVISIBILITY_MAXIMUM } from "../machinery/camera_advanced";
 import type { Overlay } from "@vmstation/shared";
+import { cleaningElementClean } from "../effects/cleaning";
 
 
 // requires_power
 const POWER_REQ_NONE = 0;
-const POWER_REQ_ALL = 1;
-const POWER_REQ_CLOCKCULT = 2;
+export const POWER_REQ_ALL = 1;
+export const POWER_REQ_CLOCKCULT = 2;
+/** SIGIL_ACCESS_RANGE: how near a transmission sigil keeps a servant AI running */
+const SIGIL_ACCESS_RANGE = 2;
 // aiRestorePowerRoutine
 const POWER_RESTORATION_OFF = 0;
 const POWER_RESTORATION_START = 1;
@@ -145,7 +150,7 @@ export class Silicon extends Living {
         for (const M of [...this.buckledMobs]) {
           if (!(M instanceof Living)) continue;
           M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is knocked off of ${escapeHtml(this.name)}!</span>`);
-          unbuckleRider(this, M);
+          this.unbuckleMob(M);
           M.paralyze(40);
         }
       }
@@ -153,7 +158,7 @@ export class Silicon extends Living {
     if (P.stun || P.knockdown || P.paralyze) {
       for (const M of [...this.buckledMobs]) {
         if (!(M instanceof Living)) continue;
-        unbuckleRider(this, M);
+        this.unbuckleMob(M);
         M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is knocked off of ${escapeHtml(this.name)} by the ${escapeHtml(P.name)}!</span>`);
       }
     }
@@ -207,6 +212,59 @@ export class Silicon extends Living {
     this.updateHealth();
     return false;
   }
+  /** grippedby(): can't upgrade a simple pull into a more aggressive grab */
+  override async grippedBy(_user: Living, _instant = false): Promise<boolean> {
+    return false;
+  }
+  /** get_ear_protection(): no ears */
+  override getEarProtection(): number {
+    return 2;
+  }
+  /** attack_hand(): a pat, a pull, or a fist against the chassis */
+  override attackHand(user: Mob): boolean {
+    if (user.intent === Intent.Help) {
+      user.visibleMessage(`${escapeHtml(user.name)} pets ${escapeHtml(this.name)}.`, `<span class='notice'>You pet ${escapeHtml(this.name)}.</span>`);
+    } else if (user.intent === Intent.Grab) {
+      if (user instanceof Living) void this.grabbedBy(user);
+    } else {
+      user.doAttackAnimation(this, null, "punch");
+      this.getTurf()?.playSound("sound/effects/bang.ogg", 10, true);
+      this.visibleMessage(
+        `<span class='danger'>${escapeHtml(user.name)} punches ${escapeHtml(this.name)}, but doesn't leave a dent!</span>`,
+        `<span class='warning'>${escapeHtml(user.name)} punches you, but doesn't leave a dent!</span>`,
+        undefined,
+        undefined,
+        COMBAT_MESSAGE_RANGE,
+      );
+    }
+    return false;
+  }
+  /** attack_paw() */
+  override attackPaw(user: Mob): boolean {
+    return this.attackHand(user);
+  }
+  /** attack_larva() */
+  override attackLarva(L: Mob) {
+    if (L.intent === Intent.Help) this.visibleMessage(`${escapeHtml(L.name)} rubs its head against ${escapeHtml(this.name)}.`);
+  }
+  /** attack_animal(): the bite, which may knock off whoever rides it */
+  override attackAnimal(M: AnimalAttackerLiving): boolean {
+    if (!super.attackAnimal(M)) return false;
+    const damage = rand(M.meleeDamageLower, M.meleeDamageUpper);
+    if (prob(damage)) {
+      for (const N of [...this.buckledMobs]) {
+        if (!(N instanceof Living)) continue;
+        N.paralyze(20);
+        this.unbuckleMob(N);
+        N.visibleMessage(
+          `<span class='boldwarning'>${escapeHtml(N.name)} is knocked off of ${escapeHtml(this.name)} by ${escapeHtml(M.name)}!</span>`,
+          `<span class='boldwarning'>You're knocked off of ${escapeHtml(this.name)} by ${escapeHtml(M.name)}!</span>`,
+        );
+      }
+    }
+    this.applyDamage(damage, M.meleeDamageType);
+    return true;
+  }
   /** attack_hulk(): ten to fifteen brute */
   override attackHulk(user: Mob, _doesAttackAnimation = false): boolean {
     if (user.intent !== Intent.Harm) return false;
@@ -217,6 +275,7 @@ export class Silicon extends Living {
     return true;
   }
   override type = "/mob/living/silicon";
+  deathsound: string | null = null;
   /** builtInCamera: the camera a silicon carries */
   builtInCamera: Camera | null = null;
   /** The built in radio. Silicons get every station channel */
@@ -320,7 +379,7 @@ export class Silicon extends Living {
   lastLawchangeAnnounce = -1;
   lawChangeCounter = 0;
   postLawchange(announce = true) {
-    world.events.emit("siliconNewLaw", this);
+    this.throwAlert("newlaw", "/obj/screen/alert/newlaw");
     if (announce && this.lastLawchangeAnnounce !== world.time) {
       this.toChat("<b>Your laws have been changed.</b>");
       this.addTimer(() => this.showLaws(), 0);
@@ -380,11 +439,9 @@ export class Silicon extends Living {
     this.laws.clearLawSixsixsix(force);
     this.postLawchange(announce);
   }
-  /** Whether the silicon (or the shell its AI is deployed in) is an antagonist */
-  isSpecialRole() {
-    const out = { special: false };
-    world.events.emit("siliconSpecialRole", this, out);
-    return out.special;
+  /** mind.special_role: whether it's an antagonist */
+  isSpecialRole(): boolean {
+    return !!this.mind?.specialRole;
   }
   /** remove_law(): by its number, inherent first then supplied */
   removeLaw(number: number, announce = true): string | undefined {
@@ -452,7 +509,7 @@ export class Silicon extends Living {
     this.toChat("<span class='userdanger'>*BZZZT*</span>");
     for (const M of [...this.buckledMobs]) {
       if (!(M instanceof Living) || !prob(severity * 50)) continue;
-      unbuckleRider(this, M);
+      this.unbuckleMob(M);
       M.paralyze(40);
       M.visibleMessage(`<span class='boldwarning'>${escapeHtml(M.name)} is thrown off of ${escapeHtml(this.name)}!</span>`);
     }
@@ -592,84 +649,38 @@ export class Silicon extends Living {
 }
 
 // ---- the AI ----
-/** /mob/camera/aiEye (freelook/eye.dm): the invisible mob the AI looks around the station with. As it moves it
- * streams the camera net's chunks around it, which decides what the AI sees and what shows as static */
-export class AIEye extends Mob {
-  override type = "/mob/camera/aiEye";
-  override density = false;
-  ai: AI | null = null;
-  visibleCameraChunks = new Set<CameraChunk>();
-  relaySpeech = false;
-  useStatic = USE_STATIC_OPAQUE;
-  staticVisibilityRange = 16;
-  aiDetectorVisible = true;
-  aiDetectorColor = "#FF0000";
-
-  override initialize() {
-    super.initialize();
-    // INVISIBILITY_MAXIMUM until the AI makes it visible to observers
-    this.invisibility = 101;
-    this.icon = "icons/mob/cameramob";
-    this.iconState = "ai_camera";
-    this.mouseOpacity = 0;
-    aiEyes.add(this);
-    this.setEyeLoc(this.loc, true);
-  }
-
-  /** setLoc(): move the eye and stream the chunks around its new position */
-  setEyeLoc(T: Atom | null, forceUpdate = false) {
-    const ai = this.ai;
-    if (!ai) return;
-    if (!ai.loc?.isTurf()) return;
-    const turf = T?.getTurf() ?? null;
-    if (!forceUpdate && turf === this.getTurf()) return;
-    this.glideMs = 0;
-    super.forceMove(turf);
-    this.afterMoved();
-  }
-
-  /** Everything setLoc() does after the move: other code (holopads, cores) moves the eye directly too */
-  afterMoved() {
-    const ai = this.ai;
-    if (!ai) return;
-    if (this.useStatic !== USE_STATIC_NONE) ai.cameraVisibility(this);
-    if (ai.client && !ai.multicamOn) ai.eye = this;
-    world.events.emit("aiEyeMoved", ai, this);
-    if (ai.cameraLightOn) ai.lightCameras();
-  }
-
-  override forceMove(dest: Atom | null): boolean {
-    const r = super.forceMove(dest);
-    this.afterMoved();
-    return r;
-  }
-
-  /** Move(): the eye doesn't walk */
-  override canMove() {
-    return false;
-  }
-
-  getViewerClient() {
-    return this.ai?.client ?? null;
-  }
-
-  override destroy() {
-    if (this.ai) {
-      this.ai.allEyes.delete(this);
-      this.ai = null;
-    }
-    for (const c of [...this.visibleCameraChunks]) c.remove(this);
-    aiEyes.delete(this);
-    super.destroy();
-  }
-}
-
-/** GLOB.aiEyes */
-export const aiEyes = new Set<AIEye>();
+/** /obj/screen/ai (_onclick/hud/ai.dm): the AI's buttons, at their screen_locs */
+const AI_HUD_BUTTONS: { id: string; name: string; state: string; loc: string; icon?: string; click(ai: AI): void }[] = [
+  { id: "language", name: "language menu", state: "talk_wheel", loc: "CENTER+4:21,SOUTH+1:5", icon: "icons/mob/screen_midnight", click: (ai) => ai.client && openLanguageMenu(ai.client) },
+  { id: "core", name: "AI core", state: "ai_core", loc: "WEST,SOUTH:6", click: (ai) => ai.viewCore() },
+  { id: "camera_list", name: "Show Camera List", state: "camera", loc: "WEST+1,SOUTH:6", click: (ai) => void ai.showCameraList() },
+  { id: "camera_track", name: "Track With Camera", state: "track", loc: "WEST+2,SOUTH:6", click: (ai) => void ai.aiCameraTrack() },
+  { id: "camera_light", name: "Toggle Camera Light", state: "camera_light", loc: "WEST+3,SOUTH:6", click: (ai) => ai.toggleCameraLight() },
+  { id: "crew_monitor", name: "Crew Monitoring Console", state: "crew_monitor", loc: "WEST+4,SOUTH:6", click: (ai) => world.events.emit("showCrewMonitor", ai) },
+  { id: "crew_manifest", name: "Crew Manifest", state: "manifest", loc: "WEST+5,SOUTH:6", click: (ai) => ai.aiRoster() },
+  { id: "alerts", name: "Show Alerts", state: "alerts", loc: "WEST+6,SOUTH:6", click: (ai) => ai.aiAlerts() },
+  { id: "announce", name: "Make Vox Announcement", state: "announcement", loc: "WEST+7,SOUTH:6", click: (ai) => world.events.emit("aiVoxAnnouncement", ai) },
+  { id: "call_shuttle", name: "Call Emergency Shuttle", state: "call_shuttle", loc: "WEST+8,SOUTH:6", click: (ai) => world.events.emit("aiCallShuttle", ai) },
+  { id: "laws", name: "State Laws", state: "state_laws", loc: "WEST+9,SOUTH:6", click: (ai) => ai.checklaws() },
+  { id: "pda_msg_send", name: "PDA - Send Message", state: "pda_send", loc: "WEST+10,SOUTH:6", click: (ai) => void cmdSendPdamesg(ai, ai) },
+  { id: "pda_msg_show", name: "PDA - Show Message Log", state: "pda_receive", loc: "WEST+11,SOUTH:6", click: (ai) => cmdShowMessageLog(ai, ai) },
+  { id: "image_take", name: "Take Image", state: "take_picture", loc: "WEST+12,SOUTH:6", click: (ai) => ai.aicamera?.toggleCameraMode(ai) },
+  { id: "image_view", name: "View Images", state: "view_images", loc: "WEST+13,SOUTH:6", click: (ai) => void ai.aicamera?.viewPictures(ai) },
+  { id: "sensors", name: "Sensor Augmentation", state: "ai_sensor", loc: "WEST+14,SOUTH:6", click: (ai) => toggleSensors(ai) },
+  { id: "multicam", name: "Multicamera Mode", state: "multicam", loc: "WEST+13,SOUTH+1:6", click: (ai) => toggleMulticam(ai) },
+  { id: "add_multicam", name: "New Camera", state: "new_cam", loc: "WEST+14,SOUTH+1:6", click: (ai) => void dropNewMulticam(ai) },
+];
 
 /** AI_MECH_HACK: the AI taking a mech from its core */
 const AI_MECH_HACK = 3;
 export class AI extends Silicon implements SpeechComposer {
+  override canBeBuckled(): boolean {
+    return false;
+  }
+  /** update_mobility(): dead or not, nobody goes through it */
+  override updateMobility() {
+    this.updateHud();
+  }
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     this.updateHealth();
@@ -736,7 +747,11 @@ export class AI extends Silicon implements SpeechComposer {
   acceleration = 1;
   tracking = false;
   cameraFollow: Atom | null = null;
+  /** multicam_on: looking at the multicamera room and its windows instead of through the eye (silicon/multicam.ts) */
   multicamOn = false;
+  /** master_multicam: the highlighted window, which the eye moves */
+  masterMulticam: AIPicture | null = null;
+  multicamScreens = new Set<AIPicture>();
   allEyes = new Set<AIEye>();
   cameraLightOn = false;
   litCameras = new Set<Camera>();
@@ -787,17 +802,6 @@ export class AI extends Silicon implements SpeechComposer {
     return [...world.mobs].filter((m): m is Cyborg => m instanceof Cyborg && m.connectedAi === this);
   }
   /** throw_alert()/clear_alert() for the hacking alert */
-  override throwAlert(id: string, _type: string): ScreenAlert & { target?: Atom } {
-    this.hackingAlert = id === "hackingapc";
-    this.updateHud();
-    return { hudEntry: () => ({}), destroy: () => {} };
-  }
-  override clearAlert(id: string) {
-    if (id === "hackingapc") this.hackingAlert = false;
-    this.updateHud();
-  }
-  hackingAlert = false;
-
   override initialize() {
     super.initialize();
     this.icon = this.core.startsWith("llm:") ? "icons/vm/ai_llm" : "icons/mob/ai";
@@ -1037,6 +1041,16 @@ export class AI extends Silicon implements SpeechComposer {
     this.eye = eye;
   }
 
+  /** revive(): the display and the eye come back on */
+  override revive(fullHeal = false, adminRevive = false) {
+    const revived = super.revive(fullHeal, adminRevive);
+    if (revived) {
+      this.setCoreDisplayIcon(this.displayIconOverride);
+      this.setEyeobjVisible(true);
+    }
+    return revived;
+  }
+
   /** set_eyeobj_visible(): observers can see where the AI is looking */
   setEyeobjVisible(state = true) {
     const eye = this.aiEye;
@@ -1058,6 +1072,36 @@ export class AI extends Silicon implements SpeechComposer {
       this.createEye();
     }
     this.aiEye?.setEyeLoc(this.loc);
+  }
+
+  /** reset_perspective(): through the eye while in the core. Anything but the multicamera room ends multicamera mode */
+  override resetPerspective(A: Atom | null = null) {
+    if (this.cameraLightOn) this.lightCameras();
+    if (A instanceof Camera) this.current = A;
+    if (!this.client) return;
+    if (A instanceof Movable) {
+      if (A !== multicamRoom()) endMulticam(this);
+      this.eye = A;
+    } else {
+      endMulticam(this);
+      this.eye = this.loc?.isTurf() ? this.aiEye : this.loc;
+    }
+    this.updateSight();
+    this.updateRemoteView();
+  }
+
+  override forceMove(dest: Atom | null): boolean {
+    const moved = super.forceMove(dest);
+    if (moved) endMulticam(this);
+    return moved;
+  }
+
+  /** Login(): its displays go neutral, and it looks out from its core */
+  onLogin() {
+    if (this.stat !== Stat.Dead) world.events.emit("aiStatusReset");
+    this.setEyeobjVisible(true);
+    endMulticam(this);
+    this.viewCore();
   }
 
   /** camera_visibility() */
@@ -1100,6 +1144,11 @@ export class AI extends Silicon implements SpeechComposer {
     if (now <= this.nextClick) return;
     this.nextClick = now + 100;
     if (!this.canInteractWith(A)) return;
+    if (this.multicamOn) {
+      const T = A.getTurf();
+      const P = T && [...this.multicamScreens].find((M) => M.shows(T));
+      if (P) P.click();
+    }
     if (this.checkClickIntercept(params, A)) return;
     if (this.controlDisabled || this.incapacitated()) return;
     const pixelTurf = A.getTurf();
@@ -1297,9 +1346,7 @@ export class AI extends Silicon implements SpeechComposer {
       case POWER_REQ_ALL:
         return !T || !A || ((!A.powerEquip || T.isType("/turf/open/space")) && !this.loc?.isType("/obj/item") && !this.loc?.isType("/obj/mecha"));
       case POWER_REQ_CLOCKCULT: {
-        const near = { found: false };
-        world.events.emit("clockSigilTransmissionNear", this, near);
-        if (near.found) return false;
+        if (T && [...world.turfsInRange(T, SIGIL_ACCESS_RANGE)].some((t) => t.contents.some((c) => c.isType("/obj/effect/clockwork/sigil/transmission")))) return false;
         return !T || !A || (!T.isType("/turf/open/floor/clockwork") && (!A.powerEquip || T.isType("/turf/open/space")) && !this.loc?.isType("/obj/item") && !this.loc?.isType("/obj/mecha"));
       }
     }
@@ -1308,10 +1355,7 @@ export class AI extends Silicon implements SpeechComposer {
 
   override life(seconds: number) {
     if (this.destroyed || this.stat === Stat.Dead) return;
-    // handle_status_effects()
-    if (this.jitteriness) this.jitteriness = Math.max(0, this.jitteriness - seconds);
-    if (this.dizziness) this.dizziness = Math.max(0, this.dizziness - seconds);
-    if (this.confused) this.confused = Math.max(0, this.confused - seconds);
+    this.handleStatusEffects(seconds / 2);
     world.events.emit("aiLife", this);
     if (this.loc?.isTurf() && (!this.aiEye || this.aiEye.destroyed || !this.aiEye.loc)) this.viewCore();
     this.machine?.checkEye?.(this);
@@ -1504,6 +1548,24 @@ export class AI extends Silicon implements SpeechComposer {
     return new Map([...sorted(humans), ...sorted(others)]);
   }
 
+  /** The Track With Camera button and verb: choose who to follow */
+  async aiCameraTrack() {
+    const list = this.trackableMobs();
+    const choice = await prompts.choose(this, "Choose who you want to track", [...list.keys()]);
+    this.aiCameraTrackNamed(choice);
+  }
+
+  /** ai_camera_track(): follow someone by the name they have in trackable_mobs() */
+  aiCameraTrackNamed(name: string | null) {
+    const target = name ? this.trackableMobs().get(name) : null;
+    if (target) this.aiActualTrack(target);
+  }
+
+  /** ai_roster(): the crew manifest */
+  aiRoster() {
+    this.client?.openWindow({ id: "airoster", kind: "browse", title: "Crew Manifest", width: 387, height: 420, data: { html: dataCore.getManifest() } });
+  }
+
   /** ai_actual_track(): follow a mob on camera until it leaves camera view for ten seconds */
   aiActualTrack(target: Living) {
     this.cameraFollow = target;
@@ -1664,50 +1726,32 @@ export class AI extends Silicon implements SpeechComposer {
     this.doomsdayDevice = null;
   }
 
+  /** The brass frame and the eyes of a servant of Ratvar's core (antag/clockcult.ts) */
+  clockFrame: Overlay[] = [];
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), ...this.clockFrame];
+  }
+
+  /** datum/hud/ai */
   override hudData(): HudPacket {
     return {
       kind: "silicon",
-      actions: [
-        { id: "core", name: "AI Core", icon: "icons/mob/actions/actions_AI", state: "ai_core" },
-        { id: "laws", name: "State Laws", icon: "icons/mob/actions/actions_AI", state: "state_laws" },
-        { id: "announce", name: "Make Announcement", icon: "icons/mob/actions/actions_AI", state: "announcement" },
-        { id: "call_shuttle", name: "Call Emergency Shuttle", icon: "icons/mob/screen_ai", state: "call_shuttle" },
-        { id: "pda_msg_send", name: "PDA - Send Message", icon: "icons/mob/screen_ai", state: "pda_send" },
-        { id: "pda_msg_show", name: "PDA - Show Message Log", icon: "icons/mob/screen_ai", state: "pda_receive" },
-        { id: "image_take", name: "Take Image", icon: "icons/mob/screen_ai", state: "take_picture" },
-        { id: "image_view", name: "View Images", icon: "icons/mob/screen_ai", state: "view_images" },
-        ...this.extraActions,
-        ...this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state })),
-      ],
+      screenObjs: AI_HUD_BUTTONS.map((b) => ({ id: b.id, name: b.name, loc: b.loc, icon: b.icon ?? "icons/mob/screen_ai", state: b.state, clickable: true })),
+      actions: [...this.extraActions, ...this.actions.map((a) => ({ id: a.id, name: a.name, icon: a.icon, state: a.state }))],
+      alerts: this.thrownAlerts(),
     };
   }
   /** Buttons other systems bolt on (malf modules). Clicks on them come out as the "aiAction" event */
   extraActions: { id: string; name: string; icon: string; state: string }[] = [];
   override useAction(id: string) {
-    if (id === "core") this.viewCore();
-    // The State Laws button opens the law checklist (ai hud /obj/screen/ai/state_laws)
-    if (id === "laws") this.checklaws();
-    if (id === "announce") this.client?.send("ai:announce", {});
-    if (id === "call_shuttle") world.events.emit("aiCallShuttle", this);
-    if (id === "pda_msg_send") void cmdSendPdamesg(this, this);
-    if (id === "pda_msg_show") cmdShowMessageLog(this, this);
-    if (id === "image_take") this.aicamera?.toggleCameraMode(this);
-    if (id === "image_view") void this.aicamera?.viewPictures(this);
+    const button = AI_HUD_BUTTONS.find((b) => b.id === id);
+    if (button) {
+      // The language menu opens whatever state it is in
+      if (id === "language" || !this.incapacitated()) button.click(this);
+      return;
+    }
     if (this.extraActions.some((a) => a.id === id)) world.events.emit("aiAction", this, id);
     else if (this.actions.some((a) => a.id === id)) super.useAction(id);
-  }
-
-  lastAnnounce = 0;
-  /** AI announcements: big text + everyone hears the robot voice read it */
-  announce(text: string) {
-    if (Date.now() - this.lastAnnounce < 60_000 || this.stat !== Stat.Conscious) return;
-    this.lastAnnounce = Date.now();
-    text = text.replace(/[<>]/g, "").slice(0, 300);
-    log(LogCategory.Game, `AI ${this.userkey} announced: ${text}`);
-    for (const p of world.players) {
-      if (p.inLobby || p.mob?.z !== this.z) continue;
-      p.toChat(`<span class='announce'><b>A.I. Announcement:</b> ${escapeHtml(text)}</span>`, ChatType.Announce);
-    }
   }
 
   override death(gibbed = false) {
@@ -1762,6 +1806,7 @@ const ACCESS_ROBOTICS = 29;
 const MOUSE_OPACITY_OPAQUE = 2;
 /** GLOB.blacklisted_borg_hats: hats that don't really work on borgos */
 const BLACKLISTED_BORG_HATS = ["/obj/item/clothing/head/helmet/space/santahat", "/obj/item/clothing/head/welding", "/obj/item/clothing/head/mob_holder", "/obj/item/clothing/head/helmet/space/eva"];
+export const isBlacklistedBorgHat = (hat: Item) => BLACKLISTED_BORG_HATS.some((p) => hat.isType(p));
 /** temporarilyRemoveItemFromInventory(): off the mob without landing anywhere; stuck items stay unless forced */
 function temporarilyRemove(user: Mob, I: Item, force = false): boolean {
   if (!force && I.itemFlags & NODROP) return false;
@@ -1784,8 +1829,6 @@ export enum RobotHudButton {
   Album = "album",
   Sensors = "sensors",
 }
-/** ui_inv1..3 */
-const UI_INV = ["CENTER-2:16,SOUTH:5", "CENTER-1:16,SOUTH:5", "CENTER:16,SOUTH:5"];
 
 /** One alarm a cyborg knows of: the area, its camera (or cameras) and the sources raising it */
 interface RobotAlarm {
@@ -1859,6 +1902,9 @@ export class Cyborg extends Silicon {
   undeploymentAction: MobAction = { id: "undeployment", name: "Disconnect from shell", desc: "Stop controlling your shell and resume normal core operations.", icon: "icons/mob/actions/actions_AI", state: "ai_core", use: (m) => (m as Cyborg).undeploy() };
   /** wires: /datum/wires/robot, made by silicon/robot_wires.ts */
   wires: Wires | null = null;
+  override get empProtection() {
+    return EmpProtect.Wires;
+  }
   static makeWires: (R: Cyborg) => Wires | null = () => null;
   /** GLOB.available_ai_shells */
   static availableAiShells = new Set<Cyborg>();
@@ -1921,7 +1967,7 @@ export class Cyborg extends Silicon {
   }
 
   /** get_cell() */
-  getCell(): Cell | null {
+  override getCell(): Cell | null {
     return this.cell;
   }
 
@@ -2099,9 +2145,10 @@ export class Cyborg extends Silicon {
 
   /** attackby(): hats on help intent, then repairs, maintenance, upgrades and the cover lock */
   override attackBy(W: Item, user: Mob) {
+    world.events.emit("cyborgAttackedBy", this, W, user);
     const e = escapeHtml;
     // robot_defense.dm: a hat goes on the head
-    if (W.slotFlags & SLOT_HEAD && this.hatOffset !== Infinity && user.intent === Intent.Help && !BLACKLISTED_BORG_HATS.some((p) => W.isType(p))) {
+    if (W.slotFlags & SLOT_HEAD && this.hatOffset !== Infinity && user.intent === Intent.Help && !isBlacklistedBorgHat(W)) {
       user.toChat(`<span class='notice'>You begin to place ${e(W.name)} on ${e(this.name)}'s head...</span>`);
       this.toChat(`<span class='notice'>${e(user.name)} is placing ${e(W.name)} on your head...</span>`);
       void user.doAfter(30, this).then((ok) => {
@@ -2220,7 +2267,7 @@ export class Cyborg extends Silicon {
       if (this.shell) return user.toChat(`<span class='warning'>${e(this.name)} is controlled remotely! You cannot upload new laws this way!</span>`), true;
       // Can't be sure which, metagamers
       if (this.emagged || (this.connectedAi && this.lawupdate)) {
-        runEmote(this, `buzz ${user.name}`);
+        this.emote("buzz", false, e(user.name));
         return true;
       }
       // A player mind is required for law procs to run antag checks
@@ -2627,7 +2674,7 @@ export class Cyborg extends Silicon {
 
   /** revive(): the camera back on unless its wire is cut, the headlamp, the cover locked by an admin revive, and the AI told */
   override revive(fullHeal = false, adminRevive = false) {
-    const revived = super.revive(fullHeal);
+    const revived = super.revive(fullHeal, adminRevive);
     // successfully ressuscitated from death
     if (revived) {
       if (this.builtInCamera && !this.builtInCamera.destroyed && !this.wires?.isCut(WIRE_CAMERA)) this.builtInCamera.toggleCam(this, false);
@@ -2678,7 +2725,6 @@ export class Cyborg extends Silicon {
     this.designation = this.module.name;
     if (this.module.canBePushed) this.statusFlags |= StatusFlag.CanPush;
     else this.statusFlags &= ~StatusFlag.CanPush;
-    world.events.emit("cleaningElement", this, this.module.cleanOnMove);
     this.hatOffset = this.module.hatOffset;
     this.magpulse = this.module.magpulsing;
     this.updateName();
@@ -3221,6 +3267,50 @@ export class Cyborg extends Silicon {
     return false;
   }
 
+  // ---- riding (robot.dm) ----
+  /** The riding/cyborg component */
+  readonly ride = new CyborgRide(this, () => this.module);
+
+  /** MouseDrop_T(): anyone living dragged on gets a ride */
+  override mouseDrop(dropped: Atom, user: Mob): boolean | Promise<boolean> {
+    if (super.mouseDrop(dropped, user)) return true;
+    if (!dropped.adjacent(user) || !this.adjacent(user)) return false;
+    return dropped instanceof Living && !this.buckledMobs.includes(dropped) && this.buckleMob(dropped);
+  }
+  override buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    const m = escapeHtml(M.name), us = escapeHtml(this.name);
+    if (!M.isType("/mob/living/carbon/human")) {
+      M.visibleMessage(`<span class='warning'>${m} really can't seem to mount ${us}...</span>`);
+      return false;
+    }
+    const rider = M as Living;
+    if (this.buckledMobs.length >= this.maxBuckledMobs || this.stat || this.incapacitated()) return false;
+    if (!this.module.allowRiding) {
+      M.visibleMessage(`<span class='boldwarning'>Unfortunately, ${m} just can't seem to hold onto ${us}!</span>`);
+      return false;
+    }
+    if (!M.incapacitated() && !this.ride.equipInhands(rider, 1, rider)) {
+      M.visibleMessage(rider.getNumArms() <= 0 ? `<span class='boldwarning'>${m} can't climb onto ${us} because ${pThey(M)} don't have any usable arms!</span>` : `<span class='boldwarning'>${m} can't climb onto ${us} because ${pTheir(M)} hands are full!</span>`);
+      return false;
+    }
+    if (super.buckleMob(M, force, checkLoc, user)) return true;
+    this.ride.unequipInhands(M);
+    return false;
+  }
+  override postBuckleMob(M: Mob) {
+    super.postBuckleMob(M);
+    this.ride.onBuckle(M);
+  }
+  override postUnbuckleMob(M: Mob) {
+    this.ride.onUnbuckle(M);
+    super.postUnbuckleMob(M);
+  }
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if (this.module?.cleanOnMove) cleaningElementClean(this);
+    if (this.buckledMobs.length) this.ride.onMoved();
+  }
+
   /** update_mobility(): it can't move while out of it, buckled or locked down */
   override updateMobility() {
     this.updateHud();
@@ -3334,7 +3424,7 @@ export class Cyborg extends Silicon {
     // particularly to ensure sight modes are cleared
     this.uneqAll();
     this.updateIcon();
-    for (const m of [...this.buckledMobs]) if (m instanceof Living) unbuckleRider(this, m);
+    this.unbuckleAllMobs(true);
     SSblackbox.reportDeath(this);
   }
 
@@ -3355,7 +3445,7 @@ export class Cyborg extends Silicon {
     return true;
   }
 
-  /** attack_hand(): an open cover with the wires tucked away gives up its cell; a closed one may be hulk-smashed */
+  /** attack_hand(): an open cover with the wires tucked away gives up its cell; a closed one takes the hand like any silicon */
   override attackHand(user: Mob): boolean {
     addFingerprint(this, user);
     if (this.opened && !this.wiresexposed && !user.isType("/mob/living/silicon")) {
@@ -3371,22 +3461,13 @@ export class Cyborg extends Silicon {
         this.updateIcon();
       }
     }
-    if (!this.opened) {
-      // hulk attack
-      if (super.attackHand(user)) {
-        doSparks(5, false, this);
-        void (async () => {
-          this.stepAway(user, 15);
-          await new Promise<void>((r) => this.addTimer(r, 3));
-          this.stepAway(user, 15);
-        })();
-      }
-    }
+    if (!this.opened) super.attackHand(user);
     return true;
   }
 
   /** fire_act(): silicons don't gain stacks from hotspots, but hotspots can ignite them */
   override fireAct() {
+    world.events.emit("siliconFireAct", this);
     if (!this.onFire) this.igniteMob();
   }
 
@@ -3602,28 +3683,10 @@ export class CyborgRglass extends Stack {
   }
 }
 
-/** Recharge stations heal and charge borgs that step in */
-export class RechargeStation extends Machinery {
-  override type = "/obj/machinery/recharge_station";
-  override process(seconds: number) {
-    super.process(seconds);
-    const t = this.getTurf();
-    if (!t || !this.isOperational()) return undefined;
-    // COMSIG_PROCESS_BORGCHARGER_OCCUPANT: two stock capacitors' worth (cyborgs and ethereals charge off it)
-    for (const c of t.contents) if (c instanceof Living) world.events.emit("borgChargerOccupant", c, 200, 0);
-    return undefined;
-  }
-  override canPass() {
-    return true;
-  }
-}
-
 registerType("/mob/living/silicon", Silicon);
 registerType("/mob/living/silicon/ai", AI);
-registerType("/mob/camera/aiEye", AIEye);
 registerType("/mob/living/silicon/robot", Cyborg);
 registerType("/mob/living/silicon/robot/modules/syndicate", SyndicateCyborg);
-registerType("/obj/machinery/recharge_station", RechargeStation);
 registerType("/obj/item/stack/sheet/rglass/cyborg", CyborgRglass);
 
 world.events.on("robotHudButton", (m: Mob, button: string) => {
@@ -3632,7 +3695,7 @@ world.events.on("robotHudButton", (m: Mob, button: string) => {
 
 // Login(): the cyborg's icons, then its laws
 world.events.on("mobLogin", (m: Mob) => {
-  if (m instanceof Cyborg) m.onLogin();
+  if (m instanceof Cyborg || m instanceof AI) m.onLogin();
 });
 
 world.events.on("borgChargerOccupant", (m: Mob, amount: number, repairs: number) => {
@@ -3705,7 +3768,8 @@ export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Pla
 // An eye seen through (obscured_transparent), like the AI detector's, gives its user static that hides nothing
 game.cameraStatic = (viewer: Mob) => {
   // The AI's eye, or a camera console's remote eye
-  const eye = viewer.eye as (Atom & { visibleCameraChunks?: Set<CameraChunk>; useStatic?: number }) | null;
+  // (in multicamera mode the AI's own eye streams still, while it looks at the multicamera room)
+  const eye = (viewer instanceof AI && viewer.multicamOn ? viewer.aiEye : viewer.eye) as (Atom & { visibleCameraChunks?: Set<CameraChunk>; useStatic?: number }) | null;
   const streams = (e: { visibleCameraChunks?: Set<CameraChunk>; useStatic?: number } | null, kind: number) =>
     !!e?.visibleCameraChunks?.size && e.useStatic === kind;
   if (streams(eye, USE_STATIC_OPAQUE)) return { obscured: (t: Turf) => cameranet.isObscured(t), opaque: true };

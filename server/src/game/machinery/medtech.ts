@@ -1,5 +1,4 @@
 // The operating computer (patient monitor next to the surgery table). Ported from machinery/computer/Operating.dm
-import { world } from "../../engine/world";
 import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Computer } from "./computer";

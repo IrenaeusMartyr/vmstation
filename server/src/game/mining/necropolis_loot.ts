@@ -14,7 +14,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { log, LogCategory } from "../../log";
 import { ItemAction } from "../action";
 import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
-import { messageAdmins, messageAdminsHtml } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { SpraycanPaintable } from "../components/spraycan_paintable";
 import { Effect, TempVisual } from "../effects/effects";

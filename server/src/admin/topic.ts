@@ -190,7 +190,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     if (!p.checkRights(R_ADMIN)) return;
     const L = located(href.revive);
     if (!(L instanceof Living)) return p.toChat("This can only be used on instances of type /mob/living.");
-    L.revive(true);
+    L.revive(true, true);
     messageAdmins(`<span class='danger'>Admin ${usrName(p)} healed / revived ${e(keyName(L))}!</span>`);
     adminLog(`${usrName(p)} healed / Revived ${keyName(L)}.`);
     return;

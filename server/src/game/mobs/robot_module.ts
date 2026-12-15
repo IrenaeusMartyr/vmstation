@@ -130,19 +130,10 @@ export class RobotModule extends Item {
 
   /** emp_act(): the tools feel it, twice, as the original's second ..() has it */
   override empAct(severity: number) {
-    const protection = this.empProtection();
     super.empAct(severity);
-    if (protection) return;
     for (const O of this.modules) O.empAct(severity);
     super.empAct(severity);
   }
-  /** EMP_PROTECT_CONTENTS from the empprotection component */
-  private empProtection(): boolean {
-    const out = { contents: false };
-    world.events.emit("empProtection", this, out);
-    return out.contents;
-  }
-
   get robot(): ModuleHolder {
     return this.loc as ModuleHolder;
   }

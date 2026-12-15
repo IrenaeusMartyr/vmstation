@@ -4,15 +4,15 @@
 // internal_organs/ (heart, lungs, liver, stomach, appendix) and here (the brain and the eyes, for now); the carbon's
 // Life() calls on_life() on each (handle_organs). Brains go in MMIs, and MMIs go in cyborgs (silicon/assembly.ts).
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, NOBLUDGEON, type Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { Item } from "../../engine/item";
 import { checkZone } from "../mobs/bodyparts";
 import { registerType } from "../../engine/registry";
-import { typeExists, resolvedVars, define } from "../../engine/typetree";
+import { typeExists } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
-import { Observer, transferMind, ghostOf } from "../mobs/observer";
+import { transferMind, ghostOf } from "../mobs/observer";
 import { BrainMob } from "../mobs/brain";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { traumasOf, brainGainTraumaType, BRAIN_TRAUMA_MILD, BRAIN_TRAUMA_SEVERE, BRAIN_TRAUMA_SPECIAL, BRAIN_DAMAGE_MILD, BRAIN_DAMAGE_SEVERE, brainDamageLine, type BrainTrauma } from "./traumas";
@@ -42,6 +42,9 @@ export const ORGAN_ZONE: Record<string, "head" | "chest"> = {
 
 /** Organs process (decay) on SSobj, which fires every two seconds in the original */
 export const SSorgans = Master.add(new ProcessingSubsystem("Organs", 20, 41));
+
+/** DEFIB_TIME_LIMIT: how long after death a heart can be shocked back, in seconds */
+export const DEFIB_TIME_LIMIT = 900;
 
 export class Organ extends Item {
   override type = "/obj/item/organ";
@@ -474,6 +477,16 @@ export function insertOrgan(h: Carbon, o: Organ, user: Mob | null, special = fal
   o.insert(h, special);
   log(LogCategory.Attack, `${user?.userkey ?? "?"} inserted ${o.name} into ${h.userkey ?? "npc"}/${h.realName}`);
   return o.owner === h;
+}
+
+/** recursive_organ_check(): flips the frozen flag of every organ in O, loose or in a body, so that being put somewhere
+ * cold keeps them fresh and coming out again doesn't. What's inside another freezer is that one's business */
+export function recursiveOrganCheck(O: Atom) {
+  const queue: Atom[] = [O];
+  for (const A of queue) {
+    if (A instanceof Organ) A.organFlags ^= ORGAN_FROZEN;
+    for (const B of A.contents) if (!B.isType("/obj/structure/closet/crate/freezer") && !B.isType("/obj/structure/closet/secure_closet/freezer")) queue.push(B);
+  }
 }
 
 /** handle_organs(): every organ's on_life(), before the rest of the carbon's Life() */

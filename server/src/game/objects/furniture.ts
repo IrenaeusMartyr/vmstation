@@ -14,14 +14,13 @@ import { PASSGLASS, type Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
-import { typeExists, initial } from "../../engine/typetree";
+import { typeExists } from "../../engine/typetree";
 import { Structure } from "./structures";
+import { CardboardBox } from "./closets";
 import { Living } from "../mobs/living";
-import { Human, Carbon } from "../mobs/human";
-import { accessories } from "../mobs/appearance_data";
-import { atmosSpawnAir } from "../atmos/air";
+import { Carbon } from "../mobs/human";
+import { atmosSpawnAir, airUpdate, airUpdateTurf } from "../atmos/air";
 import { messageAdmins } from "../announce";
-import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
@@ -70,7 +69,7 @@ export class MineralDoor extends Structure {
   override initialize() {
     this.baseIconState = String(this.iconState);
     super.initialize();
-    world.events.emit("airUpdateTurf", this.getTurf());
+    airUpdate(this);
   }
   isTransparent() {
     return this.isType("/obj/structure/mineral_door/transparent");
@@ -126,7 +125,7 @@ export class MineralDoor extends Structure {
     this.density = false;
     this.doorOpened = true;
     this.layer = 2.7;
-    world.events.emit("airUpdateTurf", this.getTurf());
+    airUpdate(this);
     this.updateIcon();
     this.isSwitchingStates = false;
     if (this.closeDelay !== -1) this.addTimer(() => void this.close(), this.closeDelay);
@@ -144,7 +143,7 @@ export class MineralDoor extends Structure {
     this.opacity = !this.isTransparent();
     this.doorOpened = false;
     this.layer = 3.1;
-    world.events.emit("airUpdateTurf", this.getTurf());
+    airUpdate(this);
     this.updateIcon();
     this.isSwitchingStates = false;
   }
@@ -217,7 +216,7 @@ export class MineralDoor extends Structure {
   override destroy() {
     const T = this.getTurf();
     super.destroy();
-    world.events.emit("airUpdateTurf", T);
+    if (T) airUpdateTurf(T, true);
   }
 }
 
@@ -283,12 +282,12 @@ export class PlasticFlaps extends Structure {
     super.initialize();
     // Mobs show under it, but are hit as if above it
     this.layer = 4.5;
-    world.events.emit("airUpdateTurf", this.getTurf());
+    airUpdate(this);
   }
   override destroy() {
     const T = this.getTurf();
     super.destroy();
-    world.events.emit("airUpdateTurf", T);
+    if (T) airUpdateTurf(T, true);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -323,7 +322,7 @@ export class PlasticFlaps extends Structure {
   override canPass(A: Movable, target: Turf, from: Turf | null) {
     if (A.passFlags & PASSGLASS) return prob(60);
     if (A.isType("/obj/structure/bed") && (A.buckledMobs.length || A.density)) return false;
-    if (A.isType("/obj/structure/closet/cardboard") && (A as unknown as { moveDelay?: unknown }).moveDelay) return false;
+    if (A instanceof CardboardBox && A.walking) return false;
     if (A.isType("/obj/mecha")) return false;
     if (A instanceof Living) {
       if (A.isType("/mob/living/simple_animal/bot")) return true;
@@ -338,81 +337,8 @@ export class PlasticFlaps extends Structure {
   }
 }
 
-// ---- mirror.dm ----
-
-/** /obj/structure/mirror */
-export class Mirror extends Structure {
-  override type = "/obj/structure/mirror";
-  override density = false;
-  override anchored = true;
-  override maxIntegrity = 200;
-  override integrityFailure = 100;
-  broken = false;
-
-  override initialize() {
-    super.initialize();
-    if (this.iconState === "mirror_broke" && !this.broken) this.breakMirror(true);
-  }
-  /** attack_hand(): men pick a beard and everyone picks a hairstyle; women's beards are shaved */
-  override attackHand(user: Mob) {
-    if (this.broken || !user.adjacent(this)) return true;
-    if (user instanceof Human) void this.groom(user);
-    return true;
-  }
-  async groom(H: Human) {
-    if (H.gender !== "female") {
-      const newStyle = await prompts.choose(H, "Select a facial hair style", ["Shaved", ...accessories("facial_hair").map((a) => a.name)]);
-      // No grooming from afar
-      if (!H.adjacent(this) || H.incapacitated()) return;
-      if (newStyle) H.facialHairStyle = newStyle;
-    } else H.facialHairStyle = "Shaved";
-    const newHair = await prompts.choose(H, "Select a hair style", ["Bald", ...accessories("hair").map((a) => a.name)]);
-    if (!H.adjacent(this) || H.incapacitated()) return;
-    if (newHair) H.hairStyle = newHair;
-    H.updateIcon();
-  }
-  override examine(user: Mob) {
-    // examine_status(): no damage message spam once it's broken
-    return this.broken ? [this.desc ?? ""].filter(Boolean) : super.examine(user);
-  }
-  override objBreak() {
-    this.breakMirror(false);
-  }
-  /** obj_break(): seven years of bad luck */
-  breakMirror(mapload: boolean) {
-    if (this.broken || this.flags1 & NODECONSTRUCT_1) return;
-    this.iconState = "mirror_broke";
-    if (!mapload) this.playSound("shatter", 70, true);
-    if (this.desc === initial(this.type, "desc")) this.desc = "Oh no, seven years of bad luck!";
-    this.broken = true;
-  }
-  override deconstruct(disassembled = true) {
-    if (!(this.flags1 & NODECONSTRUCT_1) && !disassembled) world.spawn("/obj/item/shard", this.loc);
-    this.qdel();
-  }
-  override async attackBy(I: Item, user: Mob): Promise<boolean> {
-    if (I.isTool("welder") && user.intent !== "harm") {
-      if (!this.broken) return true;
-      if (!I.toolStartCheck(user, 0)) return true;
-      user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}...</span>`);
-      if (await I.useTool(this, user, 10, 50)) {
-        user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
-        this.broken = false;
-        this.iconState = String(initial(this.type, "iconState") ?? "mirror");
-        this.desc = String(initial(this.type, "desc") ?? "");
-      }
-      return true;
-    }
-    return super.attackBy(I, user);
-  }
-  override playAttackSound() {
-    this.playSound("sound/effects/hit_on_shattered_glass.ogg", 70, true);
-  }
-}
-
 registerType("/obj/structure/mineral_door", MineralDoor);
 registerType("/obj/structure/mineral_door/transparent/plasma", PlasmaDoor);
 registerType("/obj/structure/mineral_door/wood", WoodDoor);
 registerType("/obj/structure/plasticflaps", PlasticFlaps);
-registerType("/obj/structure/mirror", Mirror);
 import "./cabinets";

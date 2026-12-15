@@ -18,7 +18,7 @@ import { EthanolReagent } from "../reagents/alcohol_reagents";
 import { mineralScanPulse } from "../items/scanners";
 import { applyPrefsToHuman } from "../preferences";
 import { equipOutfit } from "../jobs";
-import { Species, getSpecies, registerSpecies } from "../mobs/species";
+import { Species, registerSpecies } from "../mobs/species";
 import { SpeciesTrait } from "../mobs/species_defines";
 import { Trait } from "../../engine/traits";
 import { namesFile } from "../strings";

@@ -232,7 +232,7 @@
    "density": false,
    "canBuckle": true,
    "bucklePreventsPull": true,
-   "buckleLying": false
+   "buckleLying": 0
   },
   "parent": "/obj/structure/destructible/clockwork/trap"
  },

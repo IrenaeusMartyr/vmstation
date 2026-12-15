@@ -1,6 +1,7 @@
 // The DNA Vault, from code/modules/station_goals/dna_vault.dm. Cargo ships DNA samplers and the vault board; the
 // crew probes animals, rare harvest-ready plants and people, then uploads the samples into the vault. Once it holds
 // enough of each, everyone who opens it is offered two of seven genetic upgrades and can take one.
+import { ON_FOOT } from "../mobs/living";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -236,7 +237,7 @@ export class DnaVault extends Machinery {
         break;
       case VAULT_SPEED:
         h.toChat("<span class='notice'>Your legs feel faster.</span>");
-        h.movespeedModifiers.set("dna_vault", -1);
+        h.addMovespeedModifier("dna_vault", -1, ON_FOOT);
         break;
       case VAULT_QUICK:
         h.toChat("<span class='notice'>Your arms move as fast as lightning.</span>");

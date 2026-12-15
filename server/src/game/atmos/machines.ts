@@ -3,7 +3,6 @@
 // NOTE: the original had full pipe networks. We don't (yet). Vents and scrubbers act like the distro loop
 // and waste loop are always hooked up and powered by the area. So: no power = no vents. Its close
 // enough that a breached room refills once you patch it, which is what players actually notice
-import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import type { Mob } from "../../engine/mob";
@@ -12,24 +11,13 @@ import type { Turf } from "../../engine/turf";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
-import { Effect } from "../effects/effects";
 import { Living } from "../mobs/living";
-import { GasMixture, standardAir, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION, T20C, T0C, TCMB, MOLES_CELLSTANDARD, HAZARD_LOW_PRESSURE, GAS_PATHS, GASES, O2STANDARD, N2STANDARD } from "./gas";
+import { GasMixture, ONE_ATMOSPHERE, T0C, GASES, O2STANDARD, N2STANDARD } from "./gas";
 import { SSair, airOf, returnAir } from "./air";
 import { SSobj } from "../../controllers/subsystems";
-import { PROCESS_KILL } from "../../controllers/master";
-import type { UIHost } from "../ui";
-import { openUI } from "../ui";
-import { log, LogCategory } from "../../log";
 import { prob, displayTimeText } from "../util";
 import { addFingerprint } from "../forensics";
-import { ChatType } from "@vmstation/shared";
 
-
-function molesFor(pressure: number, volume: number, temp = T20C) {
-  return (pressure * volume) / (R_IDEAL_GAS_EQUATION * temp);
-}
 
 /** atmosanalyzer_scan() (devices/scanners.dm): what a thing's return_analyzable_air() holds, node by node */
 export function atmosanalyzerScan(user: Mob, target: Atom, silent = false): boolean {

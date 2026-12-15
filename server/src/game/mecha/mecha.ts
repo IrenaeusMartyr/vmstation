@@ -271,7 +271,7 @@ export class Mecha extends Obj implements Topicable {
     if (this.siliconPilot && this.siliconIconState) this.iconState = this.siliconIconState;
   }
 
-  getCell() {
+  override getCell() {
     return this.cell;
   }
 
@@ -928,7 +928,7 @@ export class Mecha extends Obj implements Topicable {
   }
 
   /** MouseDrop_T(): climbing in */
-  async mouseDrop(M: Atom, user: Mob) {
+  override async mouseDrop(M: Atom, user: Mob) {
     if (user !== M || user.incapacitated() || !this.adjacent(user)) return false;
     // no silicons or drones in mechas
     if (!(user instanceof Human)) return false;

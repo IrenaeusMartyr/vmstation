@@ -60,7 +60,7 @@ export class DefibMount extends Machinery {
     if (this.clampsLocked) o.push({ icon: this.icon, state: "clamps" });
     return o;
   }
-  getCell() {
+  override getCell() {
     return this.defib?.cell ?? null;
   }
   override attackHand(user: Mob) {

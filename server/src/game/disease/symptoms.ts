@@ -19,7 +19,7 @@ import { MOLES_GAS_VISIBLE } from "../atmos/gas";
 import { explosion } from "../explosion";
 import { canSpreadAirborneDisease } from "./disease";
 import { Symptom, AdvanceDisease, registerSymptom } from "./advance";
-import { pick, prob, rand, clamp } from "../util";
+import { pick, prob, rand } from "../util";
 import { naniteOf } from "../research/nanites";
 import { cureTraumaType, TRAUMA_RESILIENCE_BASIC, TRAUMA_RESILIENCE_LOBOTOMY } from "../medical/traumas";
 import { restoreEars } from "../medical/internal_organs/ears";
@@ -917,7 +917,7 @@ class NanoBoost extends Symptom {
     if (!super.activate(A)) return false;
     const M = A.affectedMob!;
     // COMSIG_NANITE_ADJUST_VOLUME, then COMSIG_HAS_NANITES
-    naniteOf(M)?.adjust(0.5 * this.power);
+    naniteOf(M)?.adjustNanites(0.5 * this.power);
     if (this.reverseBoost && naniteOf(M) && prob(A.stageProb)) A.stage = Math.min(A.stage + 1, A.maxStages);
     return true;
   }
@@ -934,7 +934,7 @@ class NanoDestroy extends Symptom {
   override activate(A: AdvanceDisease) {
     if (!super.activate(A)) return false;
     const M = A.affectedMob!;
-    naniteOf(M)?.adjust(-0.4 * this.power);
+    naniteOf(M)?.adjustNanites(-0.4 * this.power);
     if (this.reverseBoost && naniteOf(M) && prob(A.stageProb)) A.stage = Math.min(A.stage + 1, A.maxStages);
     return true;
   }

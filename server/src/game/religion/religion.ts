@@ -33,8 +33,6 @@ import { pick, prob, pThem, pTheyre } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
-/** BRUTELOSS: the suicide is brute damage */
-const BRUTELOSS = 1;
 
 /** GLOB.religion, GLOB.deity, GLOB.bible_name, GLOB.bible_icon_state, GLOB.bible_item_state */
 export const religion = { name: null as string | null, deity: null as string | null, bibleName: null as string | null, bibleIconState: null as string | null, bibleItemState: null as string | null };

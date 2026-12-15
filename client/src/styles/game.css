@@ -214,3 +214,7 @@ canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -web
 .panel-dock .win.docked .win-title { cursor: default; }
 /* the server schedule, beside the player options */
 .lobby .win.lobby-schedule { position: relative; width: 320px; margin-left: 8px; z-index: 1; }
+/* the crew monitor (crew.ract) */
+table.crew { border-collapse: collapse; }
+table.crew td { padding: 0 10px; }
+.crew-health { width: 16px; height: 16px; border: 1px solid #434343; position: relative; top: 2px; display: inline-block; }

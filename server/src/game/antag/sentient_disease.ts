@@ -7,7 +7,6 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Mob, Stat, type ClickParams } from "../../engine/mob";
-import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";

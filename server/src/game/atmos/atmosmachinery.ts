@@ -590,8 +590,8 @@ export class Pipe extends AtmosMachinery {
   override canUnwrench = 1;
   parent: Pipeline | null = null;
   override canBuckle = true;
-  buckleRequiresRestraints = true;
-  buckleLying = -1;
+  override buckleRequiresRestraints = true;
+  override buckleLying = -1;
 
   override initialize() {
     if (this.pipeColor) this.color = this.pipeColor;

@@ -9,7 +9,7 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
-import { partRating, componentParts } from "../machinery/construction";
+import { componentParts } from "../machinery/construction";
 import { Slime, SLIME_EXTRACT_CROSSING_REQUIRED } from "../mobs/slime";
 import { SimpleAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
@@ -18,7 +18,6 @@ import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 import { Multitool } from "../items/multitool";
 import { Reagents } from "../reagents/holder";
-import { SSblackbox, FeedbackType } from "../blackbox";
 
 import { prompts } from "../input";
 import { MAX_NAME_LEN, fullyReplaceCharacterName } from "../mobs/naming";
@@ -451,7 +450,7 @@ export class MonkeyRecycler extends Machinery {
   }
 
   /** MouseDrop_T(): only monkeys go in */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (!(target instanceof Living)) return false;
     if (target.isType("/mob/living/carbon/monkey")) this.stuffMonkeyIn(target, user);
     return true;

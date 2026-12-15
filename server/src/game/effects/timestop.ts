@@ -7,7 +7,6 @@ import { world } from "../../engine/world";
 import { ColourPriority, colourMatrix, type Atom } from "../../engine/atom";
 import { Movable, preMoveSignal } from "../../engine/movable";
 import { Mob } from "../../engine/mob";
-import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
 import { AIStatus, SimpleAnimal, HostileAnimal } from "../mobs/simple";

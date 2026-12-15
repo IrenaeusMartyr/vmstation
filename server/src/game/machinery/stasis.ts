@@ -3,7 +3,6 @@
 // their death stops too, so a corpse stays revivable. Alt click turns it on and off. The survival pod's sleeper
 // is one too
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
@@ -12,8 +11,9 @@ import { registerType } from "../../engine/registry";
 import { Machinery, IDLE_POWER_USE, ACTIVE_POWER_USE, BROKEN, MAINT } from "./machinery";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
+import { checkNapViolations } from "../economy";
+import type { Movable } from "../../engine/movable";
 
-const e = escapeHtml;
 const TOGGLE_COOLDOWN = 50;
 
 /** IS_IN_STASIS(mob) */
@@ -42,17 +42,15 @@ export class StasisUnit extends Machinery {
   lastStasisSound = false;
   stasisCanToggle = 0;
   mattressState: string | null = "stasis_on";
-  buckleLying = 90;
-  buckled: Living | null = null;
+  override canBuckle = true;
+  override buckleLying = 90;
+  fairMarketPrice = 10;
+  paymentDepartment = "MED";
 
   override initialize() {
     super.initialize();
     this.density = false;
     this.updateIcon();
-  }
-  override destroy() {
-    if (this.buckled) this.unbuckle(this.buckled);
-    super.destroy();
   }
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -70,7 +68,7 @@ export class StasisUnit extends Machinery {
     this.lastStasisSound = r;
   }
   override altClick(user: Mob) {
-    if (world.time < this.stasisCanToggle || !user.adjacent(this) || user.incapacitated()) return true;
+    if (world.time < this.stasisCanToggle || !(user as Living).canUseTopic?.(this, !user.isType("/mob/living/silicon"))) return true;
     this.stasisEnabled = !this.stasisEnabled;
     this.stasisCanToggle = world.time + TOGGLE_COOLDOWN;
     this.playSound("sound/machines/click.ogg", 60, true);
@@ -99,7 +97,7 @@ export class StasisUnit extends Machinery {
     this.updateIcon();
   }
   chillOut(m: Living) {
-    if (m !== this.buckled) return;
+    if (m !== this.occupant) return;
     this.playSound("sound/effects/spray.ogg", 5, true, 2);
     freeze(m, this);
     m.extinguish();
@@ -107,13 +105,12 @@ export class StasisUnit extends Machinery {
   }
   thawThem(m: Living) {
     if (m.stasisFrom === this) thaw(m);
-    if (m === this.buckled) this.usePower = IDLE_POWER_USE;
+    if (m === this.occupant) this.usePower = IDLE_POWER_USE;
   }
   override process(seconds: number) {
     super.process(seconds);
-    const m = this.buckled;
-    if (!m || m.destroyed || m.buckledTo !== this) {
-      if (m) this.buckled = null;
+    const m = this.occupant;
+    if (!(m instanceof Living) || !this.napPaid()) {
       this.usePower = IDLE_POWER_USE;
       return undefined;
     }
@@ -128,54 +125,31 @@ export class StasisUnit extends Machinery {
     return r;
   }
 
-  // ---- buckling (can_buckle, buckle_lying 90) ----
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (!(dropped instanceof Living) || this.buckled || dropped.buckledTo || !user.adjacent(this) || !dropped.adjacent(this) || user.incapacitated()) return false;
-    if (dropped !== user) {
-      user.visibleMessage(`<span class='warning'>${e(user.name)} starts buckling ${e(dropped.name)} to ${e(this.name)}!</span>`);
-      if (!(await user.doAfter(20, dropped, { needHands: false })) || this.buckled) return true;
-    }
-    const t = this.getTurf();
-    if (!t) return true;
-    dropped.forceMove(t);
-    dropped.buckledTo = this;
-    this.buckled = dropped;
-    dropped.setResting(true, true);
-    dropped.visibleMessage(dropped === user ? `${e(dropped.name)} buckles themself to ${e(this.name)}.` : `${e(user.name)} buckles ${e(dropped.name)} to ${e(this.name)}!`);
-    // post_buckle_mob()
-    this.occupant = dropped;
-    if (this.running()) this.chillOut(dropped);
-    dropped.updateHud();
-    this.updateIcon();
-    return true;
+  /** check_nap_violations(): whoever can't pay is let go */
+  private napPaid(): boolean {
+    return checkNapViolations(this, this.fairMarketPrice, this.paymentDepartment, () => this.unbuckleMob(this.occupant as Living, true));
   }
-  unbuckle(m: Living) {
-    // post_unbuckle_mob()
-    this.thawThem(m);
-    if (m.buckledTo === this) m.buckledTo = null;
-    if (this.buckled === m) this.buckled = null;
-    if (this.occupant === m) this.occupant = null;
-    m.setResting(false, true);
-    m.updateHud();
+
+  override postBuckleMob(M: Mob) {
+    if (!(M instanceof Living)) return;
+    this.occupant = M;
+    if (this.running() && this.napPaid()) this.chillOut(M);
     this.updateIcon();
   }
-  /** user_unbuckle_mob() */
-  async userUnbuckle(m: Living, user: Mob) {
-    if (m.buckledTo !== this) return;
-    this.unbuckle(m);
-    m.unbuckledBy(this, user);
+  override postUnbuckleMob(M: Mob) {
+    this.thawThem(M as Living);
+    if (M === this.occupant) this.occupant = null;
+    this.updateIcon();
   }
-  override attackHand(user: Mob) {
-    if (this.buckled && user.adjacent(this)) {
-      void this.userUnbuckle(this.buckled, user);
-      return true;
-    }
-    return super.attackHand(user);
+  /** Exited() */
+  override exited(thing: Movable, newLoc: Atom | null) {
+    if (thing === this.occupant && inStasis(thing as Living)) this.thawThem(thing as Living);
+    super.exited(thing, newLoc);
   }
   /** attack_robot(): a cyborg next to it unbuckles whoever's on it */
   override attackAI(user: Mob) {
-    if (this.buckled && user.adjacent(this)) {
-      this.unbuckle(this.buckled);
+    if (user.isType("/mob/living/silicon/robot") && user.adjacent(this) && this.occupant instanceof Living) {
+      this.unbuckleMob(this.occupant);
       return true;
     }
     return super.attackAI(user);

@@ -401,7 +401,7 @@
    ],
    "pressureResistance": 25,
    "canBuckle": true,
-   "buckleLying": false,
+   "buckleLying": 0,
    "mobBiotypes": [
     "organic",
     "humanoid"
@@ -1397,7 +1397,7 @@
    "hasExpanded": false,
    "hatOffset": -3,
    "canBuckle": true,
-   "buckleLying": false
+   "buckleLying": 0
   },
   "parent": "/mob/living/silicon"
  },

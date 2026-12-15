@@ -147,7 +147,7 @@ type AtmosBlocker = Atom & { canAtmosPass?: number; atmosBlocks?(dir: number, ot
 /** CANATMOSPASS(O, other) for an object: false if it stops air crossing toward `dir` */
 function objCanAtmosPass(thing: AtmosBlocker, dir: number, other: Turf): boolean {
   // Directional windows and windoors are ATMOS_PASS_PROC in the original and only block the edge they sit on
-  if (thing.flagsBorder && thing.density) return thing.fulltile ? false : thing.dir !== dir;
+  if (thing.flagsBorder && thing.density && !thing.atmosBlocks) return thing.fulltile ? false : thing.dir !== dir;
   const pass = thing.canAtmosPass ?? typeAtmosPass(thing.type) ?? ATMOS_PASS_YES;
   if (pass === ATMOS_PASS_PROC) return typeof thing.atmosBlocks === "function" ? !thing.atmosBlocks(dir, other) : true;
   if (pass === ATMOS_PASS_DENSITY) return !thing.density;
@@ -279,6 +279,15 @@ export function moveUpdateAir(a: Atom, T: Atom | null) {
   if (T?.isTurf()) airUpdateTurf(T, true);
   airUpdate(a, true);
 }
+
+// Restore air flow if it was being blocked (ATMOS_PASS_PROC movables do this themselves)
+Movable.restoreAirFlow = (M, T) => {
+  const blocker = M as AtmosBlocker & Movable;
+  const pass = blocker.canAtmosPass ?? typeAtmosPass(M.type);
+  if (pass !== ATMOS_PASS_NO && !(pass === ATMOS_PASS_DENSITY && M.density)) return;
+  blocker.canAtmosPass = ATMOS_PASS_YES;
+  airUpdateTurf(T, true);
+};
 
 // ---- excited groups ----
 

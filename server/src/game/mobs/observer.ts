@@ -3,6 +3,7 @@
 // walls, hear and see everything (chat toggles permitting), orbit things in the shape of your choice, keep your
 // character's hair (ghost accessories), and get told about everything they can join as. The verbs, the HUD
 // buttons, the spawners menu and the clicking live in mobs/ghost_verbs.ts
+import { orbitSteps } from "../orbit";
 import type { Appearance, HudPacket, Overlay } from "@vmstation/shared";
 import { ChatType, dirOffset } from "@vmstation/shared";
 import { R_ADMIN } from "../../admin/rights";
@@ -34,21 +35,6 @@ const ORBIT_SEGMENTS: Readonly<Record<string, number>> = { circle: 36, triangle:
 const ORBIT_RADIUS = 24;
 /** rotation_speed: deciseconds a lap */
 const ORBIT_LAP_DS = 20;
-
-/**
- * orbit() and SpinAnimation() as the client's animate() steps: Turn(-90) so the ghost goes head first, Translate(0,
- * radius), then turned anticlockwise a segment at a time over the lap. Each step is that matrix reached in a straight
- * line, the sprite's offset and turn. The first step puts it at the top at once; the last comes back there a full turn
- * later, which the first step's turn then takes back by a circle, so each lap starts again without spinning back
- */
-function orbitSteps(segments: number): { px: number; py: number; turn: number; ms: number }[] {
-  const ms = (ORBIT_LAP_DS * 100) / segments;
-  const step = (i: number) => {
-    const a = (2 * Math.PI * i) / segments;
-    return { px: Math.round(-Math.sin(a) * ORBIT_RADIUS), py: Math.round(Math.cos(a) * ORBIT_RADIUS), turn: -90 - (360 * i) / segments, ms };
-  };
-  return [{ ...step(0), ms: 0 }, ...Array.from({ length: segments }, (_, i) => step(i + 1))];
-}
 
 /** GLOB.ghost_orbits */
 export const GHOST_ORBITS = ["circle", "triangle", "square", "pentagon", "hexagon"];
@@ -355,7 +341,7 @@ export class Observer extends Mob {
     this.dir = 2;
     const t = target.getTurf();
     if (t) this.forceMove(t);
-    this.setLoopAnimation(orbitSteps(ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
+    this.setLoopAnimation(orbitSteps(ORBIT_RADIUS, false, ORBIT_LAP_DS, ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
     this.toChat(`<span class='notice'>Now orbiting ${e(target.name)}.</span>`);
   }
 
@@ -499,23 +485,11 @@ export function isAdminGhost(user: Mob | null | undefined): boolean {
 }
 registerType("/mob/dead/observer", Observer);
 
-/** The dead with a chat toggle on (CHAT_GHOSTEARS and friends): they get it from anywhere. Skips `except` */
-/** grab_ghost(): the body's ghost back into it, if it may re-enter */
-export function grabGhost(M: Mob): void {
+/** grab_ghost(): the body's ghost back into it, if it may re-enter (or is made to) */
+export function grabGhost(M: Mob, force = false): void {
   if (M.client) return;
-  const ghost = [...world.players].find((p) => p.mob instanceof Observer && p.mob.body === M && p.mob.canReenter);
+  const ghost = [...world.players].find((p) => p.mob instanceof Observer && p.mob.body === M && (force || p.mob.canReenter));
   ghost?.setMob(M);
-}
-
-export function deadWith(pref: "ghostEars" | "ghostSight" | "ghostWhispers" | "ghostRadio" | "ghostPda", except: Iterable<Mob> = []): Mob[] {
-  const skip = new Set(except);
-  const out: Mob[] = [];
-  for (const p of world.players) {
-    const m = p.mob;
-    if (!m || m.stat !== Stat.Dead || skip.has(m) || p.prefs[pref] === false) continue;
-    out.push(m);
-  }
-  return out;
 }
 
 /** FOLLOW_LINK(): the (F) in front of everything a ghost hears */

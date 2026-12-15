@@ -1,7 +1,7 @@
 // The particle acceleration rifle (modules/projectiles/guns/misc/beam_rifle.dm, datums/actions/beam_rifle.dm): hold the
 // mouse down while scoped to aim, the tracer going from red to green as it charges, and let go to fire a hitscan beam
 // that pierces walls and structures and sears everything around where it lands
-import { BulletAct, type Atom } from "../../engine/atom";
+import { BulletAct, type Atom, EmpProtect } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Mob, Intent } from "../../engine/mob";
 import { Movable } from "../../engine/movable";
@@ -260,11 +260,11 @@ export class BeamRifle extends EnergyGun {
     super.destroy();
   }
   override empAct(severity: number) {
-    const protection = (super.empAct(severity) as unknown as number) || 0;
-    if (protection & EMP_PROTECT_SELF) return protection as unknown as void;
+    const protection = super.empAct(severity) ?? 0;
+    if (protection & EmpProtect.Self) return protection;
     this.chambered = null;
     this.rechargeNewshot();
-    return protection as unknown as void;
+    return protection;
   }
 
   /** aiming_beam(): the tracer showing where it would go, red to green as it charges */
@@ -445,8 +445,7 @@ export class BeamRifle extends EnergyGun {
     this.aimingTimeLeft = Math.max(0, Math.min(this.aimingTimeLeft + amount, this.aimingTime));
   }
 }
-/** EMP_PROTECT_SELF */
-const EMP_PROTECT_SELF = 1 << 0;
+/** EmpProtect.Self */
 
 /** /obj/item/ammo_casing/energy/beam_rifle: the lens, its beam made to the rifle's settings */
 export class BeamRifleCasing extends EnergyCasing {

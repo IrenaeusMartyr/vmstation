@@ -5,8 +5,11 @@ import { dirOffset, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN, ALL_DIRS
 import { Atom, escapeHtml, INVISIBILITY_ABSTRACT, ON_BORDER_1 } from "./atom";
 import { TICK_LAG } from "./datum";
 import type { Item } from "./item";
+import type { Mob } from "./mob";
 import { getStepMultiz, type Turf } from "./turf";
+import { initial } from "./typetree";
 import { world } from "./world";
+import type { Cell } from "../game/power/cell";
 import { LanguageHolder, type LanguageHolderDef, type LanguageKnowledge } from "./language_holder";
 
 // move_force.dm: how hard things push, pull and resist being moved, and the ratios each kind of shove needs
@@ -125,10 +128,106 @@ export class Movable extends Atom {
   /** Set if we're buckled to something */
   buckledTo: Movable | null = null;
   canBuckle = false;
+  /** buckle_lying: the angle whoever is buckled here lies at, 0 sitting up, or -1 to leave them be */
+  buckleLying = -1;
+  /** buckle_requires_restraints: only the handcuffed can be buckled here */
+  buckleRequiresRestraints = false;
+  maxBuckledMobs = 1;
   /** buckle_prevents_pull: whoever is buckled here can't be pulled away */
   bucklePreventsPull = false;
   /** moving_diagonally: which half of a diagonal step is under way */
   movingDiagonally = DiagonalStep.None;
+
+  // ---- buckling (buckling.dm) ----
+  /** Filled in by game/input.ts: "Who do you wish to unbuckle?" */
+  static chooseBuckled: (user: Mob, mobs: Mob[]) => Promise<Mob | null> = async (_user, mobs) => mobs[0] ?? null;
+  /** Filled in by game/util.ts: p_them() */
+  static pronounThem: (m: Mob) => string = () => "them";
+
+  /** movable/attack_hand(): an empty hand lets go of whoever is buckled here */
+  override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
+    if (!this.canBuckle || !this.buckledMobs.length) return false;
+    const mobs = this.buckledMobs as Mob[];
+    if (mobs.length === 1) return !!this.userUnbuckleMob(mobs[0], user);
+    void Movable.chooseBuckled(user, [...mobs]).then((M) => {
+      if (M) this.userUnbuckleMob(M, user);
+    });
+    return true;
+  }
+  /** movable/MouseDrop_T(): dragging a mob here buckles them; both have to be next to the user */
+  mouseDrop(dropped: Atom, user: Mob): boolean | Promise<boolean> {
+    if (!dropped.adjacent(user) || !this.adjacent(user)) return false;
+    return this.canBuckle && dropped.isType("/mob/living") && user.isType("/mob/living") && this.userBuckleMob(dropped as Mob, user);
+  }
+  hasBuckledMobs(): boolean {
+    return this.buckledMobs.length > 0;
+  }
+  /** buckle_mob(): `checkLoc` wants them on the same tile already; `user` is who hears that it can't be done */
+  buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    if (!M.isType("/mob/living")) return false;
+    if (checkLoc && M.loc !== this.loc) return false;
+    if ((!this.canBuckle && !force) || M.buckledTo || this.buckledMobs.length >= this.maxBuckledMobs || (this.buckleRequiresRestraints && !M.restrained()) || M === (this as Movable)) return false;
+    if (!M.canBeBuckled() && !force) {
+      user?.toChat(`<span class='warning'>You are unable to buckle ${M === user ? "yourself" : escapeHtml(M.name)} to ${escapeHtml(this.name)}!</span>`);
+      return false;
+    }
+    if (M.pulledBy) {
+      if (this.bucklePreventsPull) M.pulledBy.stopPulling();
+      else if (M.pulledBy.isType("/mob/living")) (M.pulledBy as Mob).resetPullOffsets(M, true);
+    }
+    if (!checkLoc && M.loc !== this.loc) M.forceMove(this.loc);
+    M.buckledTo = this;
+    M.dir = this.dir;
+    this.buckledMobs.push(M);
+    M.updateMobility();
+    M.updateHud();
+    this.postBuckleMob(M);
+    world.events.emit("movableBuckle", this, M);
+    return true;
+  }
+  /** unbuckle_mob(): who was let go, or null */
+  unbuckleMob(M: Mob, force = false): Mob | null {
+    if (M.buckledTo !== this || !(M.canBeUnbuckled() || force)) return null;
+    M.buckledTo = null;
+    M.anchored = !!initial(M.type, "anchored");
+    this.buckledMobs = this.buckledMobs.filter((x) => x !== M);
+    M.updateMobility();
+    M.updateHud();
+    world.events.emit("movableUnbuckle", this, M);
+    this.postUnbuckleMob(M);
+    return M;
+  }
+  unbuckleAllMobs(force = false) {
+    for (const M of [...this.buckledMobs]) this.unbuckleMob(M as Mob, force);
+  }
+  /** post_buckle_mob() and post_unbuckle_mob(): any extras after either */
+  postBuckleMob(_M: Mob): void {}
+  postUnbuckleMob(_M: Mob): void {}
+  /** user_buckle_mob(): the checks on who does it, and what everyone sees */
+  userBuckleMob(M: Mob, user: Mob, checkLoc = true): boolean {
+    if (distance(user, this) > 1 || !user.loc?.isTurf() || user.incapacitated() || M.anchored) return false;
+    world.events.emit("touched", this, user, null);
+    if (!this.buckleMob(M, false, checkLoc, user)) return false;
+    const m = escapeHtml(M.name), u = escapeHtml(user.name), it = escapeHtml(this.name);
+    const heard = "<span class='italics'>You hear metal clanking.</span>";
+    if (M === user) M.visibleMessage(`<span class='notice'>${m} buckles ${Movable.pronounThem(M)}self to ${it}.</span>`, `<span class='notice'>You buckle yourself to ${it}.</span>`, heard);
+    else M.visibleMessage(`<span class='warning'>${u} buckles ${m} to ${it}!</span>`, `<span class='warning'>${u} buckles you to ${it}!</span>`, heard);
+    return true;
+  }
+  /** user_unbuckle_mob(): who was let go, or null; some take a while and say null until then */
+  userUnbuckleMob(buckled: Mob, user: Mob): Mob | null {
+    const M = this.unbuckleMob(buckled);
+    if (!M) return null;
+    const m = escapeHtml(M.name), u = escapeHtml(user.name), it = escapeHtml(this.name);
+    const heard = "<span class='italics'>You hear metal clanking.</span>";
+    if (M !== user) M.visibleMessage(`<span class='notice'>${u} unbuckles ${m} from ${it}.</span>`, `<span class='notice'>${u} unbuckles you from ${it}.</span>`, heard);
+    else M.visibleMessage(`<span class='notice'>${m} unbuckles ${Movable.pronounThem(M)}self from ${it}.</span>`, `<span class='notice'>You unbuckle yourself from ${it}.</span>`, heard);
+    world.events.emit("touched", this, user, null);
+    const puller = M.pulledBy;
+    if (puller?.isType("/mob/living")) (puller as Mob).setPullOffsets(M, (puller as Mob).grabState);
+    return M;
+  }
 
   // ---- languages (the original /datum/language_holder) ----
   /** Made from initial_language_holder the first time it's asked for */
@@ -342,6 +441,20 @@ export class Movable extends Atom {
     if (!this.anchored && Atom.gravityCheck(this)) this.step(movedir);
   }
 
+  /** random_step(): up to `steps` steps any which way, each less likely than the last */
+  randomStep(steps: number, chance: number) {
+    const initialChance = chance;
+    for (; steps > 0; steps--) {
+      if (Math.random() * 100 < chance) this.step(ALL_DIRS[Math.floor(Math.random() * ALL_DIRS.length)]);
+      chance = Math.max(chance - initialChance / steps, 0);
+    }
+  }
+
+  /** get_cell(): the power cell inside this, if it has one */
+  getCell(): Cell | null {
+    return null;
+  }
+
   /** A looping animate() the client plays by itself (floating, orbiting). It is sent again to anyone who starts
    *  seeing this, as BYOND keeps an atom's animation with its appearance */
   loopAnimation: FxPacket | null = null;
@@ -414,10 +527,7 @@ export class Movable extends Atom {
           if (this.adjacent(target) || (tool && checkToolReach(this, target, tool.reach))) return true;
         }
         if (!target.loc) continue;
-        // COMSIG_ATOM_CANREACH: storage can hand on a different location to search, or block the reach
-        const out = { next, blocked: false };
-        world.events.emit("atomCanReach", target.loc, out);
-        if (!out.blocked) next.push(target.loc);
+        if (target.loc.canReachReact()) next.push(target.loc);
       }
       checking = next;
     }
@@ -701,11 +811,17 @@ export class Movable extends Atom {
     return chosen;
   }
 
+  /** Destroy(): lets the air through again where it was in the way. Set by game/atmos/air.ts */
+  static restoreAirFlow: (M: Movable, T: Turf) => void = () => {};
+
   override destroy() {
     this.languageHolder = null;
+    this.unbuckleAllMobs(true);
     this.stopPulling();
     this.pulledBy?.stopPulling();
-    this.loc?.handleAtomDel(this);
+    const here = this.loc;
+    if (here?.isTurf()) Movable.restoreAirFlow(this, here as Turf);
+    here?.handleAtomDel(this);
     if (this.loc) this.setLoc(null, false);
     super.destroy();
   }

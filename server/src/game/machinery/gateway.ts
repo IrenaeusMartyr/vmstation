@@ -12,7 +12,6 @@ import { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, NO_POWER_USE, IDLE_POWER_USE } from "./machinery";
-import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
@@ -105,6 +104,12 @@ abstract class GatewayCenter extends Gateway {
 
 export class StationGateway extends GatewayCenter {
   override type = "/obj/machinery/gateway/centerstation";
+  /** attack_ghost(): observers step through without it being on */
+  override attackGhost(user: Mob): boolean {
+    if (this.awaygate && !this.awaygate.destroyed) user.forceMove(this.awaygate.loc);
+    else user.toChat(`${e(this.name)} has no destination.`);
+    return super.attackGhost(user);
+  }
   wait = 0;
   awaygate: AwayGateway | null = null;
   override initialize() {
@@ -158,6 +163,11 @@ export class StationGateway extends GatewayCenter {
 
 export class AwayGateway extends GatewayCenter {
   override type = "/obj/machinery/gateway/centeraway";
+  override attackGhost(user: Mob): boolean {
+    if (this.stationgate && !this.stationgate.destroyed) user.forceMove(this.stationgate.loc);
+    else user.toChat(`${e(this.name)} has no destination.`);
+    return super.attackGhost(user);
+  }
   stationgate: StationGateway | null = null;
   override initialize() {
     super.initialize();

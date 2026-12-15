@@ -34,6 +34,7 @@ import { addVerb } from "../verbs";
 import { prob, rand } from "../util";
 import type { Player } from "../../net/player";
 import { log, LogCategory } from "../../log";
+import { CommsConsole } from "../machinery/comms";
 
 const ICON = "icons/mob/actions/actions_AI";
 /** DEFAULT_DOOMSDAY_TIMER: 450 seconds */
@@ -334,7 +335,10 @@ class LockdownAction extends MalfAction {
       D.hostileLockdown(owner);
       D.addTimer(() => D.disableLockdown(), 900);
     }
-    world.events.emit("statusDisplaysAlert", "lockdown");
+    for (const C of world.instancesOf(CommsConsole)) {
+      C.postStatus("alert", "lockdown");
+      break;
+    }
     minorAnnounce("Hostile runtime detected in door controllers. Isolation lockdown protocols are now in effect. Please remain calm.", "Network Alert:");
     owner.toChat("<span class='danger'>Lockdown initiated. Network reset in 90 seconds.</span>");
     globalProc.addTimer(() => minorAnnounce("Automatic system reboot complete. Have a secure day.", "Network reset:"), 900);
@@ -815,6 +819,12 @@ export function removeMalfPicker(ai: AI): void {
 }
 
 // ---- the AI side of APC hacking and shunting (ai.dm, apc.dm) ----
+
+// hackingapc/Click(): the eye goes to the APC
+world.events.on("alertClicked", (ai: unknown, id: string) => {
+  const T = id === "hackingapc" && ai instanceof AI ? (ai.malfhack as Apc | null)?.getTurf() : null;
+  if (T) (ai as AI).aiEye?.setEyeLoc(T);
+});
 
 /** malfhacked(): the minute is up */
 export function malfhacked(ai: AI, apc: Apc) {

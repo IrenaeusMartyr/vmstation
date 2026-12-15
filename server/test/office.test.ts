@@ -95,7 +95,9 @@ test("office odds and ends", async () => {
   victim.doMob = async () => true;
   h.doAfter = async () => true;
   h.doMob = async () => true;
+  h.intent = "harm";
   await razor.attack(victim, h);
+  h.intent = "help";
   assert.equal(victim.facialHairStyle, "Shaved");
   // Lipstick
   const lip = give("/obj/item/lipstick");

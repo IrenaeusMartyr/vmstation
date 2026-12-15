@@ -20,6 +20,8 @@ export class Area extends Atom {
   override type = "/area";
 
   turfs: Turf[] = [];
+  /** What's in this area only smooths with areas of this type (the original's typecache) */
+  canSmoothWithAreas: string | null = null;
   /** Does stuff in here need an APC to work */
   requiresPower = true;
   /** Never powered, whatever the channels say (space, the asteroid, lavaland) */
@@ -77,6 +79,12 @@ export class Area extends Atom {
   readonly cameras = new Set<Atom>();
   /** map_name: the name the map gave it, kept if the blueprints rename it */
   mapName = "";
+
+  /** An area's look is its turfs': they all show its overlays */
+  override updateIcon() {
+    super.updateIcon();
+    for (const T of this.turfs) T.updateIcon();
+  }
 
   /** Initialize(): an area that needs no power has every channel on */
   override initialize() {
@@ -190,6 +198,10 @@ export class SpaceArea extends Area {
 /** /area/shuttle: plating built on a shuttle gets a skipover under it, so the shuttle can take it when it leaves */
 export class ShuttleArea extends Area {
   override type = "/area/shuttle";
+  override initialize() {
+    this.canSmoothWithAreas ??= this.type;
+    super.initialize();
+  }
   override placeOnTopReact(newBaseturfs: string[] | null, fakeTurfType: string | null, flags: number): number {
     flags = super.placeOnTopReact(newBaseturfs, fakeTurfType, flags);
     // More complicated larger changes indicate this isn't a player

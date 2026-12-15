@@ -16,7 +16,7 @@ import { Human, Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { cameranet } from "../silicon/cameranet";
 import { CameraAdvanced, INVISIBILITY_OBSERVER } from "../machinery/camera_advanced";
-import { Table } from "../objects/structures";
+import { OpTable } from "../objects/tables";
 import { doSparks } from "../effects/effects";
 import { latejoinSpawnPoint } from "../jobs";
 import { registerUI } from "../ui";
@@ -361,7 +361,7 @@ export class AbductorExperiment extends AbductorMachine {
   }
 
   /** MouseDrop_T(): drag a human in */
-  mouseDrop(target: Atom, user: Mob) {
+  override mouseDrop(target: Atom, user: Mob) {
     if (!(user instanceof Living) || user.stat || user.lying || user.incapacitated() || !user.adjacent(this) || !user.adjacent(target) || !(target instanceof Human)) return false;
     if (isAbductor(target)) return false;
     this.closeMachine(target);
@@ -565,7 +565,7 @@ registerUI("glands", (p, action, params) => {
 // ---- the alien operating table (abduction_gear.dm) ----
 
 /** A carbon lying on it gets kept topped up with corazone */
-export class AbductorOptable extends Table {
+export class AbductorOptable extends OpTable {
   override type = "/obj/structure/table/optable/abductor";
   static readonly INJECTED = ["/datum/reagent/medicine/corazone"];
   processing = false;

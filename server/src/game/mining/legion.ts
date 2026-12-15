@@ -14,7 +14,6 @@ import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import type { Projectile } from "../combat/weapons";
 import { PointVector, generateTracerBetweenPoints } from "../combat/projectile_points";
-import { Beam } from "../effects/beam";
 import { keyName } from "../investigate";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";

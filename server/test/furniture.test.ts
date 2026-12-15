@@ -38,6 +38,7 @@ test("furniture", async () => {
   await door.tryToSwitchState(u);
   assert.ok(door.density, "nobody playing, nothing happens");
   u.client = new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  u.lastBumped = -100; // the round has only just started
   await door.tryToSwitchState(u);
   assert.ok(!door.density && door.doorOpened && !door.opacity, "swung open");
   u.client = null;

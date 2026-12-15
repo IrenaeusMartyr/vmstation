@@ -130,6 +130,13 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       return hideToggleClick(p, mob, payload);
     case "actiontoggledrag":
       return hideToggleDrop(mob, payload.loc ? String(payload.loc) : null);
+    // /obj/screen/movable/pic_in_pic
+    case "picture":
+      for (const P of [...p.pictures]) if (P.id === Number(payload.id)) P.button(String(payload.button));
+      return;
+    case "picturedrag":
+      for (const P of p.pictures) if (P.id === Number(payload.id)) P.drop(String(payload.loc));
+      return;
     case "ghost":
       world.events.emit("ghostButton", p, String(payload.button));
       return;
@@ -185,8 +192,7 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
         mob.updateHud();
         return;
       }
-      mob.activeHand = hand;
-      mob.updateHud();
+      if (mob.activeHand !== hand) mob.swapHand();
       return;
     }
     if (inSlot) {

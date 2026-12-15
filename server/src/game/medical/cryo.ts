@@ -5,8 +5,8 @@
 // It turns off without oxygen in its gas, and ejects the patient (and says so on the medical channel) once they are
 // fully healed.
 import { Fullscreen } from "../../engine/fullscreen";
-import type { Overlay } from "@vmstation/shared";
-import { escapeHtml as e } from "../../engine/atom";
+import { SOUTH, type Overlay } from "@vmstation/shared";
+import { escapeHtml as e, pictureOf } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
@@ -31,6 +31,9 @@ import { reagentName } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 
 const CRYOMOBS = "icons/obj/cryo_mobs";
+/** Where the occupant's picture sits at its lowest, and the layer the cover is drawn on over it */
+const FLUID_BOTTOM = 22;
+const COVER_LAYER = 0.5;
 
 /** /obj/machinery/atmospherics/components/unary/cryo_cell */
 export class CryoCell extends UnaryComponent implements UIHost {
@@ -62,10 +65,9 @@ export class CryoCell extends UnaryComponent implements UIHost {
   messageCooldown = 0;
   breakoutTime = 300;
   fairMarketPrice = 10;
-  uiKind = "tgui_page";
+  uiKind = "cryo";
   uiSize: [number, number] = [400, 550];
   private cryoOverlays: Overlay[] = [];
-  private occupantOverlay: Overlay | null = null;
 
   override initialize() {
     super.initialize();
@@ -131,29 +133,17 @@ export class CryoCell extends UnaryComponent implements UIHost {
       this.iconState = "pod-open";
       return;
     }
-    const cover = (state: string) => this.cryoOverlays.push({ icon: this.icon, state });
+    const cover = (state: string) => this.cryoOverlays.push({ icon: this.icon, state, layer: COVER_LAYER });
     const O = this.patient;
     if (O) {
-      let ov: Overlay;
-      if (O.isType("/mob/living/carbon/monkey")) ov = { icon: CRYOMOBS, state: "monkey" };
-      else if (O.isType("/mob/living/carbon/alien/humanoid")) {
-        if (O.isType("/mob/living/carbon/alien/humanoid/royal")) ov = { icon: CRYOMOBS, state: "alienq" };
-        else if (O.isType("/mob/living/carbon/alien/humanoid/hunter")) ov = { icon: CRYOMOBS, state: "alienh" };
-        else if (O.isType("/mob/living/carbon/alien/humanoid/sentinel")) ov = { icon: CRYOMOBS, state: "aliens" };
-        else ov = { icon: CRYOMOBS, state: "aliend" };
-      } else if (O instanceof Human || O.isType("/mob/living/carbon/alien/larva") || (O.isType("/mob/living/simple_animal") && !O.isType("/mob/living/simple_animal/hostile/megafauna"))) {
-        ov = { icon: O.icon, state: O.iconState };
-      } else ov = { icon: CRYOMOBS, state: "generic" };
-      ov.dir = 2;
-      ov.py = 22;
-      this.occupantOverlay = ov;
+      const picture = this.patientPicture(O);
       if (this.on && !this.runningAnim && this.isOperational()) {
         this.iconState = "pod-on";
         this.runningAnim = true;
-        this.runAnim(true, ov);
+        this.runAnim(true, picture);
       } else {
         this.iconState = "pod-off";
-        this.cryoOverlays.push(ov);
+        this.cryoOverlays.push(...picture);
         cover("cover-off");
       }
     } else if (this.on && this.isOperational()) {
@@ -167,17 +157,32 @@ export class CryoCell extends UnaryComponent implements UIHost {
   override buildOverlays() {
     return [...super.buildOverlays(), ...this.cryoOverlays];
   }
-  /** run_anim(): the patient bobs up and down in the fluid */
-  runAnim(animUp: boolean, ov: Overlay) {
+  /** The image of the occupant: themselves with everything drawn over them if they fit the tube, or a stand-in */
+  private patientPicture(O: Living): Overlay[] {
+    const standIn = (state: string): Overlay[] => [{ icon: CRYOMOBS, state, dir: SOUTH, py: FLUID_BOTTOM }];
+    if (O.isType("/mob/living/carbon/monkey")) return standIn("monkey");
+    if (O.isType("/mob/living/carbon/alien/humanoid")) {
+      if (O.isType("/mob/living/carbon/alien/humanoid/royal")) return standIn("alienq");
+      if (O.isType("/mob/living/carbon/alien/humanoid/hunter")) return standIn("alienh");
+      return standIn(O.isType("/mob/living/carbon/alien/humanoid/sentinel") ? "aliens" : "aliend");
+    }
+    const fits = O instanceof Human || O.isType("/mob/living/carbon/alien/larva") || (O.isType("/mob/living/simple_animal") && !O.isType("/mob/living/simple_animal/hostile/megafauna"));
+    if (!fits) return standIn("generic");
+    // Between the pod and its cover
+    return pictureOf(O, { dir: SOUTH, py: FLUID_BOTTOM, depth: COVER_LAYER });
+  }
+  /** run_anim(): the patient bobs up and down in the fluid, a pixel either side of its middle */
+  runAnim(animUp: boolean, picture: Overlay[], height = FLUID_BOTTOM) {
     if (!this.on || !this.occupant || !this.isOperational()) {
       this.runningAnim = false;
       return;
     }
-    if (ov.py !== 23) animUp = ov.py === 22;
-    ov.py = (ov.py ?? 22) + (animUp ? 1 : -1);
-    this.cryoOverlays = [ov, { icon: this.icon, state: "cover-on" }];
+    if (height !== FLUID_BOTTOM + 1) animUp = height === FLUID_BOTTOM;
+    const step = animUp ? 1 : -1;
+    const moved = picture.map((part) => ({ ...part, py: (part.py ?? 0) + step }));
+    this.cryoOverlays = [...moved, { icon: this.icon, state: "cover-on", layer: COVER_LAYER }];
     this.changed();
-    this.addTimer(() => this.runAnim(animUp, ov), 7);
+    this.addTimer(() => this.runAnim(animUp, moved, height + step), 7);
   }
 
   // ---- open and close (machinery.dm open_machine/close_machine) ----
@@ -303,7 +308,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     }
   }
   /** MouseDrop_T(): put someone in; the helpless go straight in, anyone else gets shoved for a couple of seconds */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (user.incapacitated() || !user.adjacent(this) || !user.adjacent(target) || !target.isType("/mob/living/carbon") || !(user instanceof Living)) return false;
     const L = target as Living;
     if (L.incapacitated()) this.closeMachine(L);
@@ -365,23 +370,34 @@ export class CryoCell extends UnaryComponent implements UIHost {
     return true;
   }
   uiData() {
-    const row = (label: string, value: string) => `<div class='line'><div class='statusLabel'>${label}:</div><div class='statusValue'>${value}</div></div>`;
-    const btn = (act: string, label: string, on = false) => `<a href='#' class='${on ? "linkOn" : ""}' data-act='${act}'>${label}</a>`;
-    const rows: string[] = [];
     const O = this.patient;
-    if (O) {
-      const stat = O.stat === Stat.Conscious ? ["Conscious", "good"] : O.stat === Stat.SoftCrit ? ["Conscious", "average"] : O.stat === Stat.Unconscious ? ["Unconscious", "average"] : ["Dead", "bad"];
-      rows.push(row("Occupant", e(O.name)), row("State", `<span class='${stat[1]}'>${stat[0]}</span>`));
-      rows.push(row("Health", `${Math.round(O.health)} / ${O.maxHealth} (min ${HEALTH_THRESHOLD_DEAD})`));
-      rows.push(row("Damage", `Brute ${Math.round(O.getBruteLoss())}, Resp. ${Math.round(O.oxyLoss)}, Toxin ${Math.round(O.toxLoss)}, Burn ${Math.round(O.getFireLoss())}`));
-      const tclass = O.bodytemperature < TCRYO ? "good" : O.bodytemperature < T0C ? "average" : "bad";
-      rows.push(row("Temperature", `<span class='${tclass}'>${Math.round(O.bodytemperature)} K</span>`));
-    } else rows.push(row("Occupant", "No Occupant"));
-    rows.push(row("Cell", `${btn("power", this.on ? "On" : "Off", !!this.on)} ${btn("door", this.stateOpen ? "Closed" : "Open")} ${btn("autoeject", this.autoeject ? "Auto" : "Manual", this.autoeject)}`));
-    rows.push(row("Temperature", `${Math.round(this.airs[0]?.temperature ?? 0)} K`));
-    const contents = this.beaker?.reagents.list.map((r) => `${Math.round(r.volume * 100) / 100} units of ${e(reagentName(r.type))}`).join("<br>") ?? "";
-    rows.push(row("Beaker", this.beaker ? `${btn("ejectbeaker", "Eject")}<br>${contents || "Beaker Empty"}` : "No Beaker"));
-    return { html: `<div class='statusDisplay'>${rows.join("")}<div class='clearBoth'></div></div>` };
+    return {
+      isOperating: !!this.on,
+      hasOccupant: !!O,
+      isOpen: this.stateOpen,
+      autoEject: this.autoeject,
+      occupant: O && this.occupantData(O),
+      cellTemperature: Math.round(this.airs[0]?.temperature ?? 0),
+      isBeakerLoaded: !!this.beaker,
+      beakerContents: this.beaker?.reagents.list.map((r) => ({ name: reagentName(r.type), volume: r.volume })) ?? [],
+    };
+  }
+  private occupantData(O: Living) {
+    const [stat, statstate] = O.stat === Stat.Conscious ? ["Conscious", "good"] : O.stat === Stat.SoftCrit ? ["Conscious", "average"] : O.stat === Stat.Unconscious ? ["Unconscious", "average"] : ["Dead", "bad"];
+    return {
+      name: O.name,
+      stat,
+      statstate,
+      health: Math.round(O.health),
+      maxHealth: O.maxHealth,
+      minHealth: HEALTH_THRESHOLD_DEAD,
+      bruteLoss: Math.round(O.getBruteLoss()),
+      oxyLoss: Math.round(O.oxyLoss),
+      toxLoss: Math.round(O.toxLoss),
+      fireLoss: Math.round(O.getFireLoss()),
+      bodyTemperature: Math.round(O.bodytemperature),
+      temperaturestatus: O.bodytemperature < TCRYO ? "good" : O.bodytemperature < T0C ? "average" : "bad",
+    };
   }
   uiAct(user: Mob, action: string) {
     let changed = false;

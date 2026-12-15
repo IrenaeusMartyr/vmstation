@@ -185,6 +185,62 @@ These are the open items from [#72](https://github.com/sperky7933/vmstation/issu
 | Signs | ✅ | `objects/signs.ts`: they unfasten to a backing and a pen rewrites them. |
 | Mops, soap, paint, the hot potato, the CRAB-17 phone, the picket sign, the gavel, the latex balloon, the taster | ✅ | `objects/janitorial.ts`, `items/paint.ts`, `items/hot_potato.ts`, `items/crab17.ts`, `items/novelties.ts`. `test/small_items.test.ts`. |
 | Hydroponics trays were drawn eight pixels low | ✅ | `pixel_z` is part of the appearance. |
+| Buckling | ✅ | `engine/movable.ts`, `game/riding.ts`. One set of procs from `buckling.dm` in place of about fifteen versions. The two-second wait to buckle someone else is gone, you have to be on the same tile as a chair or bed, and something on fire sets whoever is buckled to it alight. `test/buckling.test.ts`, `test/carrying.test.ts`. |
+| Beds, roller beds and chairs | ✅ | `objects/beds.ts`, `objects/chairs.ts`: folding and carrying roller beds, the cyborg's dock, picking chairs up to hit with or to block, armrests, the brass chair, turning. |
+| Windows | ✅ | `objects/windows.ts`: each step of fastening and unfastening, repairs, cracks, shards and rods, turning, heat damage, and the shuttle, plastitanium and brass kinds. `test/windows_grilles.test.ts`, `test/window_air.test.ts`. |
+| Grilles | ✅ | `objects/grilles.ts`: damaged and broken sprites, rebuilding, putting windows on, and shocks. Same tests. |
+| Girders, racks, tables, lattices, catwalks and false walls | ✅ | `objects/tables.ts`, `objects/girders.ts`, `objects/lattices.ts`, `objects/false_walls.ts`, with the cult, bronze and clockwork kinds beside their antagonists. `test/tables_racks.test.ts`, `test/walls_lattices.test.ts`. |
+| What every structure does | ✅ | `objects/structures.ts`: wear and fire show when it is examined, climbing, icon smoothing in one place. Items hit objects through `attack_obj()` on any intent. |
+| Lockers and crates | ✅ | `objects/closets.ts`, `objects/crates.ts`, `objects/body_bags.ts`: cutting apart, welding, bolting down, locking, breaking out, climbing, stuffing people in, freezers and morgue trays keeping organs fresh, the cardboard box that walks, the large crate's crowbar, the trash bin's light, bluespace body bags. `test/closets.test.ts`. |
+| Type data that never reached its class | ✅ | A value in the type data is applied only to a field its class declares. The ones that were dropped are declared now: mineral walls from sheets, spacewalking animals, explosion-proof turfs, gloves that leave prints, death sounds and others. |
+| The bluespace locator | ✅ | `items/locator.ts`: tracking beacons and implants, by distance and direction. |
+| The supermatter theft kit | ✅ | `items/theft_tools.ts`. `test/theft_tools.test.ts`. |
+| Reactive armour | ✅ | `items/reactive_armour.ts`. `test/reactive_armour.test.ts`. |
+| Manned turrets and the gun control offhand | ✅ | `machinery/manned_turret.ts`. |
+| The AI's malfunction and surveillance upgrade items | ✅ | `items/ai_upgrades.ts`. `test/upgrades_and_games.test.ts`. |
+| The nanite hijacker, the injector and the public nanite chamber's board | ✅ | Same test. The rest of the nanites followed, see below. |
+| CAS cards, the banner pack, fun balloons, the cyborg holosign projector | ✅ | Same test. |
+| The cargo console's board: multitool and emag | ✅ | `test/circuitboard_settings.test.ts`. |
+| Stacks | ✅ | `items/sheets.ts`: cutting hides, filling sandbags, reinforcing plasma glass. `test/sheets_chrono.test.ts`. |
+| The chrono eraser's beam and the chrono target | ✅ | `items/chrono_eraser.ts`. Same test. |
+| What a spell book says while it is read, and once it has been | ✅ | `spells/granters.ts`. |
+| Bounty hunter traps, the hivebot beacon, the arena shuttle's forcefields, the station crash variants | ✅ | `objects/traps.ts`, `objects/odd_structures.ts`. `test/odd_structures.test.ts`, `test/structure_odds.test.ts`. |
+| Punpun remembers earlier rounds, and monkeys wear things | ✅ | `mobs/monkey.ts`: something on the head, face, neck and back, with a HUD of their own. `test/monkey_wear.test.ts`. |
+| The corpse flower, peppermills, stacking pancakes, paper sack designs, udders | ✅ | `test/shakers_sacks.test.ts`. |
+| Clothing procs | ✅ | `items/clothing_toggles.ts`, `items/clothing_extras.ts`: the cardborg disguise, the fedora and the detective's hat, reagent sunglasses, blindfolds, the thermal monocle, cutting black gloves, the plasmaman clown's helmet, fragile suits tearing. `test/clothing_behaviour.test.ts`. |
+| Floors | ✅ | Unscrewing and prying wood, circuit and mineral floors, the underlays of fake glass and necropolis tiles, what shuttle walls leave behind. `test/floors.test.ts`. |
+| Combat cybernetic arms | ✅ | The gun's EMP, the flash and the combat toolset. |
+| Swarmer and statue variants, tarantula webs, wrapping, the maid and the udder of the gutlunch | ✅ | `mobs/animals/spiders.ts` and their own files. Nurses click what they wrap, broodmothers command. `test/spiders.test.ts`. |
+| The AI's second camera view | ✅ | `silicon/multicam.ts`. `test/multicam.test.ts`. |
+| Nanites | ✅ | `research/nanites.ts`, `research/nanite_programs/`, `research/nanite_machines.ts`, rewritten from the original's component, its seventy programs and its machines. Every program does what its own file says: healing limb by limb, real traumas cured, the full check before a defibrillation, hallucinations of the chosen kind, viruses that overwrite programs or the cloud, subdermal access through `allowed()`. Faults decay into their rogue programs with the programming they had. An unpowered cloud controller takes its backups down. The nanite gauge shows on diagnostic HUDs and monitored hosts on medical and security HUDs. All the windows follow the original's. `test/nanites.test.ts`. |
+| RPG loot | ✅ | `items/fantasy.ts`: every prefix and suffix of the fantasy component (life stealing, knockback, summoning, bane, shrapnel, disguise, squeaking), and upgrade scrolls that keep them. `test/fantasy.test.ts`. |
+| Reviving and healing in full | ✅ | `revive()` and `fully_heal()` restore organs and limbs, remove cuffs, diseases and bad mutations. `test/revive.test.ts`. |
+| Dead chat | ✅ | Follow and turf links, "(died as ...)", and living people with the sixth sense hear it. Same test. |
+| Bedsheets, linen bins and dreams | ✅ | `objects/bedsheets.ts`, `game/dreaming.ts`: sheets fold, cover you and shape what you dream of, and bins hide things and come apart. Same test. |
+| Toilets, urinals, sinks, showers and mirrors | ✅ | `objects/watercloset.ts`, `objects/mirrors.ts`, `items/cosmetics.ts`: the cistern, swirlies, washing, shower temperature, mist and wet floors, razors, lipstick, magic mirrors. `test/watercloset.test.ts`. |
+| Chargers, recharging stations and space heaters | ✅ | `machinery/chargers.ts`, `machinery/recharge_station.ts`, `machinery/space_heater.ts`. `test/chargers.test.ts`. |
+| Movement speed | ✅ | Every slowdown and modifier of the original. `test/movespeed.test.ts`. |
+| Icon smoothing | ✅ | One implementation, with diagonal corners on shuttle walls. |
+| Dropped items lost their own layer | ✅ | `resetLayer()`: a sheet dropped on a bed covers whoever lies there again. |
+| Signals sent by one side only | ✅ | About thirty events that were sent and never heard, or listened for and never sent, are connected. |
+| Emotes | ✅ | `game/emote.ts`, `game/emotes.ts`: rewritten from `emote.dm` and the emote files. What each needs (hands, a mouth, being awake), collapsing, fainting, surrendering, slapping, offering a circle, wagging, wings, pointing without arms, *custom and *me asking for their text, and sounds only for screams that weren't typed. `test/emotes.test.ts`. |
+| Drunkenness, dizziness, jitters, slurring and the other status effects | ✅ | `medical/drunkenness.ts` and the status effects: they build up, show and wear off at the original's rates. |
+| Handcuffs, zipties, legcuffs and straitjackets | ✅ | `items/restraints.ts`: cuffing yourself when clumsy, the zipties that stay behind broken, no cuffing someone with fewer than two hands. `test/restraints.test.ts`. |
+| Suffocation and near death | ✅ | Too much oxygen damage knocks people out, and those nearly dead hear the dead (`VMSTATION_NEAR_DEATH_EXPERIENCE`). |
+| Examining people, monkeys and xenomorphs | ✅ | Every line of the original's examine text, with heirlooms. |
+| Hats thrown onto heads | ✅ | `items/thrown_hats.ts`: onto people and cyborgs. `test/clothing_extras.test.ts`. |
+| The stethoscope, the flight helmet's zoom and locks, suit sensors, the God eye, wraith spectacles | ✅ | Same test, and `test/allegiances.test.ts`. |
+| The saboteur cyborg's chameleon projector | ✅ | `items/borg_chameleon.ts`. The ripple it drew is a filter effect the client doesn't have. |
+| Polymorph | ✅ | `wabbajack()` in `combat/magic.ts`: every form, what is worn kept where the new body can wear it, and the mind and name carried over. |
+| Field generators and containment fields | ✅ | `power/singularity.ts`, from `field_generator.dm` and `containment_field.dm`: power levels, warming up, shocks that insulation stops, megafauna. `test/singularity.test.ts`. |
+| Hands, claws, teeth and bites on cyborgs and the AI | ✅ | `silicon_defense.dm` in `mobs/silicon.ts`: petting, pulling, punching, bites that knock riders off. Bare hands did nothing before. `test/silicon_defense.test.ts`. |
+| Infernal contracts | ✅ | `antag/infernal_contracts.ts`: each contract made out to a mind, who can sign it and what it says, the offer to the dead, Distant Vision, and the devil burning as it jaunts. `test/devil.test.ts`. |
+| Ghost roles' objectives | ✅ | `mob_spawn.ts`: hotel staff and others were never given theirs, their role wasn't recorded, and corpses didn't carry the disease they should. `test/ghost_spawners.test.ts`. |
+| Allegiances | ✅ | Golems, guardians and intelligent slimes join their maker's side, cult gear punishes servants of Ratvar, and servants keep their faith in a new body. `test/allegiances.test.ts`. |
+| Clockwork components | ✅ | `antag/clock_components.ts`: crushing them for power, their shards, and voting at the Herald's Beacon. |
+| Tower-cap and steel-cap logs | ✅ | `botany/grown.ts`: planks from anything sharp, and torches. |
+| The Ping verb, the Notes window, what you are told when you take over a body | ✅ | `net/player.ts`, `mind.ts`. |
+| Server settings | ✅ | Silent AI, the AFK kick, random or real shift time, reopening suicides' jobs, no Summon Events, event multipliers, news reports to allied servers. All off by default, in `.env`. |
 
 ### Still missing from the original
 
@@ -192,31 +248,17 @@ Found by comparing every type and proc in the original with the port. This is th
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Buckling | ⬜ | `buckling.dm`. One set of procs for everything that can be buckled to, where the port has about fifteen versions. The two-second wait to buckle someone else isn't in the original, and something on fire sets whoever is buckled to it alight. |
-| Beds, roller beds and chairs | ⬜ | Folding and carrying roller beds, the cyborg's dock, picking chairs up to hit with or to block, armrests, the brass chair's spinning, turning with alt-click. |
-| Windows | ⬜ | Fastening and unfastening step by step, repairing with a welder, the cracks, the shards and rods, turning them, heat damage, and the shuttle, plastitanium and brass kinds. |
-| Grilles | ⬜ | The damaged and broken sprites, rebuilding with rods, putting windows on, shocks from tools, animals and bumping. |
-| Girders, racks, tables, lattices, catwalks and false walls | ⬜ | Kicking racks, glass tables shattering, tabling people, the wall kinds each girder takes, displaced and cult girders. |
-| Lockers and crates | ⬜ | Cutting apart, welding, locking, breaking out, and the freezer crate keeping organs fresh. |
-| The bluespace locator | ⬜ | Tracking beacons and implants. |
-| The supermatter theft kit | ⬜ | The sliver, the scalpel, the tongs and the bin. |
-| Reactive armour | ⬜ | Fire, stealth, tesla, repulse and table, and the shell to build them from. |
-| Manned turrets and the gun control offhand | ⬜ | |
-| The AI's malfunction and surveillance upgrade items | ⬜ | |
-| The nanite hijacker, the injector and the public nanite chamber's board | ⬜ | |
-| CAS cards, the banner pack, fun balloons, the cyborg holosign projector | ⬜ | |
-| The cargo console's board: multitool and emag | ⬜ | |
-| Stacks | ⬜ | Cutting hides, filling sandbags, reinforcing plasma glass. |
-| The chrono eraser's beam and the chrono target | ⬜ | |
-| What a spell book says while it is read, and once it has been | ⬜ | `granters.dm` |
-| Bounty hunter traps, the hivebot beacon, the arena shuttle's forcefields, the station crash variants | ⬜ | |
-| Punpun remembers earlier rounds | ⬜ | |
-| The corpse flower, peppermills, stacking pancakes, paper sack designs, udders | ⬜ | |
-| Clothing procs | ⬜ | The cardborg disguise, the fedora and the detective's hat, reagent sunglasses, blindfolds, the thermal monocle, cutting black gloves, the plasmaman clown's helmet, fragile suits tearing. |
-| Floors | ⬜ | Unscrewing and prying wood, circuit and mineral floors, the underlays of fake glass and necropolis tiles, what shuttle walls leave behind. |
-| Combat cybernetic arms | ⬜ | The gun's EMP, the flash and the combat toolset. |
-| Swarmer and statue variants, tarantula webs, wrapping, the maid and the udder of the gutlunch | ⬜ | |
-| The AI's second camera view | ⬜ | `multicam.dm` |
-| Missing messages and steps in machines | ⬜ | The announcement system, the jukebox, the requests console, shield generators, the slot machine, space heaters, the singularity beacon, the washing machine, turret gun properties, the cell charger, toilets, sinks, windoor assemblies, the pet carrier, the inducer, the camera bug, the implant chair. |
-| Windows still on the plain layout | ⬜ | The gulag and the holodeck among others. |
-| The rest of `modules/`, `datums/`, surgery and admin | ⬜ | Compared by name only so far. Anything found goes into this table. |
+| Missing messages and steps in machines | ✅ | The announcement system, the jukebox, the slot machine, the singularity beacon, the crew monitor, the requests console, shield generators, the washing machine, turrets, windoor assemblies, the pet carrier, the inducer, the camera bug and the implant chair, besides those with rows of their own. |
+| Windows still on the plain layout | ✅ | `client/src/game/kinds_atmos.ts` and `kinds_tgui.ts`, laid out from the original's `.ract` files: pumps, filters, mixers, freezers, canisters, portable pumps and scrubbers, air alarms, the RPD with its sprites, space heaters, cryo, disposal bins, generators, the turbine and solar computers, the VR sleeper, the holodeck, the gulag's console and reclaimer, the spawners menu and the notification panel. `test/window_kinds.test.ts`. |
+| Things drawn inside other things | ✅ | Cryo patients, heads on pikes, what lies on a morgue tray, and what hangs from a fulton or sits in the deep fryer are drawn whole, with their own overlays. |
+| The rest of `modules/`, `datums/`, surgery and admin | ✅ | Every message the original can show, every proc a type overrides and every verb name were looked up in the port. What was missing is in the rows here. What the original never uses, or can't work outside BYOND (the line profiler, the hub, sticky bans, the Discord bot of its server toolkit, the credits roll without its `contributors.dmi`), is left out. |
+| EMPs | ✅ | `empAct()` and `empProtection` in `engine/atom.ts`: wires pulse (airlocks, APCs, vending machines, autolathes, microwaves, air alarms), robotic limbs overload, and only what passes an EMP on (guns, storage, PDAs) reaches what's inside. `test/emp_reactions.test.ts`. |
+| The next level seen past the edge of space (`mirage_border.dm`) | ✅ | `space_transition.ts` and `net/player.ts`: near an edge you see the level you would drift to, and only as far as you could see anyway. `test/space_transition.test.ts`. |
+| Mapping helpers and spawners | ✅ | `effects/mapping_helpers.ts`, `effects/spawners.ts`: bodies in the station's morgue, Ian's birthday decorations on the day, the right ground under dug floors, no lava where a map forbids it, random costumes, three course meals, traps. `test/mapping_extras.test.ts`. |
+| Admin verbs for maps and bombs | ✅ | `admin/map_templates.ts`: Map template - Place (any ruin, shuttle, shelter or generic template, shown in green first), Map Template - Upload with the validation report, Load Away Mission and Check Bomb Impact. Uploads are the port's JSON maps. `test/map_templates.test.ts`. |
+| Small items whose only code is an override | ✅ | Earmuffs that mend the ears, the extradimensional blade, the fugitive hunters' pinpointer, the cyborgs' signaler and hand labeler, the chameleon mask's GPS, the admins' mining scanner, construction paper, punji sticks, clown targets, bamboo, xenomorph tracks, and the PDA painter's Eject PDA. |
+| Found on the way: the server cut off anyone who sent a message over 4 KB | ✅ | A long command report or a file was enough. The limit is 256 KB, and files come in pieces. |
+| Found on the way: a floor built on top of another forgot what was underneath | ✅ | `placeOnTop()` in `engine/turf.ts` read the type's own baseturf wrongly. |
+| Barricades, sandbags and the barrier grenade | ✅ | `objects/barricades.ts`: repairs through the welder, the spread button, and throwing over sandbags is out. `test/ctf.test.ts`. |
+| What xenomorphs look like holding things, on fire and pouncing | ✅ | `antag/xeno.ts`. A pouncing hunter was invisible. `test/xeno.test.ts`. |
+| Plastitanium walls that explode | ✅ | `turfs/mineral_turfs.ts`: the syndicate base's self-destruct. `test/explosion.test.ts`. |

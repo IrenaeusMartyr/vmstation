@@ -25,7 +25,7 @@ import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { ActionCheck, ItemAction, type ActionItem } from "../action";
 import { Storage } from "./storage";
-import { Closet } from "../objects/structures";
+import { CardboardBox } from "../objects/closets";
 import { addBloodDNA, bloodOf } from "../forensics";
 import { prompts } from "../input";
 import { openUI, updateUIs, type UIHost } from "../ui";
@@ -208,6 +208,10 @@ export class TrackingImplant extends Implant {
   lifespanPostmortem = 6000;
   /** Implantees act as teleporter beacons */
   allowTeleport = true;
+  /** Its host has been dead for too long */
+  expired(host: Living): boolean {
+    return host.stat === Stat.Dead && Date.now() - host.timeOfDeath > this.lifespanPostmortem * 100;
+  }
   override initialize() {
     super.initialize();
     trackedImplants.add(this);
@@ -612,7 +616,7 @@ export class StorageImplant extends Implant {
 }
 
 /** /obj/structure/closet/cardboard/agent: the S3 implant's box, unseen until something walks into it */
-export class AgentBox extends Closet {
+export class AgentBox extends CardboardBox {
   override type = "/obj/structure/closet/cardboard/agent";
   override initialize() {
     super.initialize();
@@ -624,7 +628,7 @@ export class AgentBox extends Closet {
     const from = this.alpha;
     for (let i = 1; i <= steps; i++) this.addTimer(() => (this.alpha = Math.round(from * (1 - i / steps))), (20 * i) / steps);
   }
-  override open(user: Mob | null) {
+  override open(user: Atom | null = null): boolean {
     const opened = super.open(user);
     this.qdel();
     return opened;

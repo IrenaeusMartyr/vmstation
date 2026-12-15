@@ -19,7 +19,7 @@ import { JungleFever, JungleFeverMonkeymode, monkeyHooks } from "../disease/tran
 import { stationName } from "../station_name";
 import { followLink } from "../mobs/observer";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { prob, rand } from "../util";
 import { mindOf, type Mind } from "../mind";
 
 const MONKEYS_ESCAPED = 1, MONKEYS_LIVED = 2, MONKEYS_DIED = 3, DISEASE_LIVED = 4;

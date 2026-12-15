@@ -21,7 +21,6 @@ import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
-import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand, capitalize } from "../util";
 import { Organ, organs, getOrgan, insertOrgan, removeOrgan } from "./organs";
@@ -42,6 +41,7 @@ import { brainwash, unbrainwash } from "../antag/brainwashing";
 import { ImplantCase, type Implant } from "../items/implants";
 import { REAGENTS, reagentName } from "../reagents/holder";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { EYE_DAMAGE } from "./internal_organs/eyes";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
@@ -448,9 +448,6 @@ export function displayResults(user: Mob, target: Atom, selfMessage: string, det
 const zoneOf = (z: string) => parseZone(z);
 const isHot = (i: Item) => i.heat > 0;
 const isSharp = (i: Item) => i.sharpness > 0;
-const bleedMore = (t: Living, n: number) => {
-  if (t instanceof Human) t.bleedRate += n;
-};
 const bleedLess = (t: Living, n: number) => {
   if (t instanceof Human) t.bleedRate = Math.max(t.bleedRate - n, 0);
 };
@@ -728,8 +725,9 @@ registerStep("/datum/surgery_step/fix_eyes", {
   success: (_s, user, target) => {
     user.visibleMessage(`${e(user.name)} successfully fixes ${e(target.name)}'s eyes!`, `<span class='notice'>You succeed in fixing ${e(target.name)}'s eyes.</span>`);
     displayResults(user, target, `<span class='notice'>You succeed in fixing ${e(target.name)}'s eyes.</span>`, `${e(user.name)} successfully fixes ${e(target.name)}'s eyes!`, `${e(user.name)} completes the surgery on ${e(target.name)}'s eyes.`);
-    world.events.emit("eyesFixed", target);
+    target.cureBlind(EYE_DAMAGE);
     target.setBlindness(0);
+    target.cureNearsighted(EYE_DAMAGE);
     target.eyeBlurry = Math.max(target.eyeBlurry, 35);
     (target as Human).setOrganLoss("eye_sight", 0);
     return true;

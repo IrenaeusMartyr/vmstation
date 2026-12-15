@@ -9,7 +9,6 @@ import { resolvedVars } from "../../engine/typetree";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
-import { Silicon } from "../mobs/silicon";
 import { Posibrain } from "../silicon/mmi";
 import { AiLaws } from "../silicon/laws";
 import { Sleeper } from "../medical/medical";
@@ -123,10 +122,6 @@ defineStatus({
   tick(s) {
     if (s.owner.stat < Stat.Dead) removeStatus(s.owner, "sigil_mark");
   },
-});
-// A cyborg built from a soul vessel serves Ratvar
-world.events.on("cyborgBuilt", (borg: Silicon, brain: Atom) => {
-  if (brain instanceof SoulVessel) addServant(borg, true);
 });
 
 // ---- the soothing sleeper: vitality heals whoever sleeps in it ----

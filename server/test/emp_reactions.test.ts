@@ -33,4 +33,42 @@ test("EMP reactions of glasses and cybernetic organs", async () => {
   insertOrgan(h, cyber, null);
   h.empAct(1);
   assert.ok(cyber.stopped, "the cybernetic heart stops");
+
+  // A robotic arm overloads
+  const { getBodypart } = await import("../src/game/mobs/bodyparts");
+  const amputee = world.spawn<any>("/mob/living/carbon/human", here);
+  const felt: string[] = [];
+  amputee.toChat = (m: string) => felt.push(m);
+  getBodypart(amputee, "l_arm")!.changeBodypartStatus(2);
+  amputee.empAct(1);
+  assert.equal(getBodypart(amputee, "l_arm")!.burnDam, 10);
+  assert.ok(felt.some((m) => m.includes("robotic limbs overload")));
+
+  // The wires of whatever it reaches are pulsed, and only once, unless they're shielded
+  const pulses = (path: string) => {
+    const A = world.spawn<any>(path, here);
+    let count = 0;
+    A.wires.empPulse = () => count++;
+    A.empAct(2);
+    A.qdel();
+    return count;
+  };
+  for (const path of ["/obj/machinery/door/airlock", "/obj/machinery/autolathe", "/obj/machinery/vending/snack", "/obj/machinery/microwave", "/obj/machinery/airalarm"]) assert.equal(pulses(path), 1, path);
+  for (const path of ["/obj/machinery/power/emitter", "/obj/item/grenade/c4", "/obj/item/radio", "/mob/living/silicon/robot"]) assert.equal(pulses(path), 0, path);
+
+  // What's inside is only reached when the thing lets it through: a gun's cell is drained once, a lamp's bulb isn't touched
+  const gun = world.spawn<any>("/obj/item/gun/energy/laser", here);
+  const charge = gun.cell.charge;
+  gun.empAct(2);
+  assert.ok(gun.cell.charge < charge && gun.cell.charge > 0, `${gun.cell.charge}/${charge}`);
+
+  // A hardened camera shrugs it off
+  const camera = world.spawn<any>("/obj/machinery/camera/emp_proof", here);
+  camera.empAct(1);
+  assert.equal(camera.emped ?? 0, 0);
+
+  // Swarmer barricades fall apart
+  const blockade = world.spawn<any>("/obj/structure/swarmer/blockade", here);
+  blockade.empAct(2);
+  assert.ok(blockade.destroyed);
 });

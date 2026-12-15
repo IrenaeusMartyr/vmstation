@@ -64,6 +64,15 @@ export function hasParasites(L: Mob): Guardian[] {
   return [...parasites].filter((G) => G.summoner === L);
 }
 
+// wabbajack_act(): the summoner's new body
+world.events.on("wabbajacked", (old: Mob, newMob: Living) => {
+  for (const G of hasParasites(old)) {
+    G.summoner = newMob;
+    G.recall();
+    G.toChat("<span class='holoparasite'>Your summoner has changed form!</span>");
+  }
+});
+
 /** /mob/living/simple_animal/hostile/guardian */
 export class Guardian extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/guardian";

@@ -9,8 +9,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Item } from "../../engine/item";
-import { registerType } from "../../engine/registry";
-import { defineType, resolvedVars, typeExists, define } from "../../engine/typetree";
+import { resolvedVars, typeExists, define } from "../../engine/typetree";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { ReagentContainer } from "../reagents/reagent_containers/reagent_container";
@@ -362,7 +361,7 @@ export function contactContractDisease(m: Living, D: Disease, targetZone?: strin
         through(S.shoes);
         break;
     }
-  } else if (m.isType("/mob/living/carbon/monkey") && targetZone === "head") through((m as Carbon & { wearMask?: Item | null }).wearMask);
+  } else if (m.isType("/mob/living/carbon/monkey") && targetZone === "head") through(m.getSlot("wear_mask"));
   if (passed) return D.tryInfect(m);
   return false;
 }
@@ -1020,7 +1019,7 @@ function stepTowards(A: Atom & { forceMove?(t: Atom): boolean }, to: Atom) {
 }
 
 /** Parrot Possession: the vengeful spirit of a parrot speaks through its host */
-class ParrotPossession extends Disease {
+export class ParrotPossession extends Disease {
   parrot: (Living & { speakChance?: number; speechBuffer?: string[] }) | null = null;
   override stageAct() {
     super.stageAct();
@@ -1530,4 +1529,7 @@ ReagentContainer.makeDisease = (path) => {
   return DEFS.has(id) ? diseaseById(id) : makeDisease(sd);
 };
 
-
+// carbon/fully_heal(): everything but the beneficial
+world.events.on("carbonFullyHeal", (C: Carbon) => {
+  for (const D of [...diseasesOf(C)]) if (D.severity !== DISEASE_SEVERITY_POSITIVE) D.cure(false);
+});

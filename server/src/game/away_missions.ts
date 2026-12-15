@@ -2,10 +2,7 @@
 // effects), super_secret_room.dm (the speaking tile and the rupees), pamphlet.dm, bluespaceartillery.dm, the corpse
 // spawners of corpse.dm that make something other than a mob, Academy.dm (the defensive system and the teleport
 // runes) and stationCollision.dm (the safe code hints, the safe, the emptied guns and the contained Nar'Sie).
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { DATA } from "../config";
+import { readNpcSave } from "./npc_saves";
 import { ColourPriority, escapeHtml as e, type Atom } from "../engine/atom";
 import { Item } from "../engine/item";
 import { inRange, Stat, type Mob } from "../engine/mob";
@@ -17,7 +14,7 @@ import { world } from "../engine/world";
 import { SSobj } from "../controllers/subsystems";
 import { dirTo } from "@vmstation/shared";
 import { adminLookupFlw } from "./admin_links";
-import { messageAdmins, messageAdminsHtml, priorityAnnounce } from "./announce";
+import { messageAdminsHtml, priorityAnnounce } from "./announce";
 import { considerPressureDifference } from "./atmos/air";
 import { Effect, Landmark } from "./effects/effects";
 import { SmokeSpread } from "./effects/smoke";
@@ -110,9 +107,6 @@ export class PathBlocker extends Effect {
 
 // ---- super_secret_room.dm ----
 
-/** data/npc_saves, where Poly keeps his phrases; tests get their own folder */
-const POLY_SAVES = process.env.VMSTATION_ENV === "testing" ? path.join(os.tmpdir(), `vmstation-npc-saves-${process.pid}`) : path.join(DATA, "runtime/npc_saves");
-
 /** /obj/structure/speaking_tile: the error handling room's guide, who gets more and more bored of you */
 export class SpeakingTile extends Structure {
   override type = "/obj/structure/speaking_tile";
@@ -123,14 +117,8 @@ export class SpeakingTile extends Structure {
   override initialize() {
     super.initialize();
     // Poly's saved phrases
-    try {
-      const file = path.join(POLY_SAVES, "Poly.json");
-      if (!fs.existsSync(file)) return;
-      const json = JSON.parse(fs.readFileSync(file, "utf8")) as { phrases?: string[] };
-      this.shenanigans = json.phrases ?? [];
-    } catch {
-      // json_decode() of a broken file runtimes and leaves no phrases
-    }
+    const phrases = readNpcSave("Poly")?.phrases;
+    if (Array.isArray(phrases)) this.shenanigans = phrases as string[];
   }
 
   async interact(user: Mob) {
@@ -368,7 +356,7 @@ export class AcademyWizardSpawner extends Structure {
   cooldown = 600;
   faction = "wizard";
   braindeadCheck = 0;
-  broken = false;
+  override broken = false;
 
   override initialize() {
     super.initialize();

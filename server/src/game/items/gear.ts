@@ -19,19 +19,19 @@ import { newtonianMove } from "../mobs/spacemove";
 import { Item, SuicideDamage, type AttackType } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
-import { initial, typeExists } from "../../engine/typetree";
+import { initial } from "../../engine/typetree";
 import { Clothing, Stack } from "./items";
-import { Snack } from "../reagents/containers";
 import { Living } from "../mobs/living";
 import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
 import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
-import { getOrgan } from "../medical/organs";
+import { getOrgan, type Organ, DEFIB_TIME_LIMIT } from "../medical/organs";
 import { limbDamage, healLimb } from "../mobs/limbs";
 import { log, LogCategory } from "../../log";
 import { pick, pTheir, pTheyre } from "../util";
-import { getBodypart } from "../mobs/bodyparts";
+import { getBodypart, parseZone } from "../mobs/bodyparts";
 import { registerUI } from "../ui";
+import { Trait } from "../../engine/traits";
 
 // ---- bruise packs, ointment, gauze (stacks/medical.dm) ----
 const MED_ZONES: Record<string, string> = { eyes: "head", mouth: "head", groin: "chest", l_hand: "l_arm", r_hand: "r_arm", l_foot: "l_leg", r_foot: "r_leg" };
@@ -176,6 +176,11 @@ export class Extinguisher extends Item {
     if (this.reagents.total) out.push("<span class='notice'>Alt-click to empty it.</span>");
     return out;
   }
+  /** attack_obj(): its tank refills it, and the afterattack() that follows doesn't spray */
+  override attackObj(O: Obj, user: Mob) {
+    if (this.attemptRefill(O, user)) this.refilling = true;
+    else super.attackObj(O, user);
+  }
   /** AttemptRefill(): from its tank type, next to the user */
   attemptRefill(target: Atom, user: Mob): boolean {
     if (!target.isType(this.tanktype) || !user.adjacent(target)) return false;
@@ -286,12 +291,6 @@ export class Extinguisher extends Item {
     return super.attackBy(O, user);
   }
 }
-// attack_obj(): hitting its tank refills it instead. The original flags `refilling` so the afterattack() that
-// follows doesn't spray; ending the attack chain here has the same effect
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: Atom, out: { handled: boolean }) => {
-  if (!(item instanceof Extinguisher) || target instanceof Mob || out.handled) return;
-  if (item.attemptRefill(target, user)) out.handled = true;
-});
 /** step_towards() for a particle */
 export function stepTowards(W: Atom, T: Turf) {
   const here = W.getTurf();
@@ -582,6 +581,8 @@ export class Pinpointer extends Item {
   alert = false;
   /** What it's locked onto */
   tracked: Atom | null = null;
+  /** icon_suffix: the arrows of special pinpointers */
+  iconSuffix = "";
   private arrow: string | null = null;
   /** scan_for_target(): each kind of pinpointer finds its own target */
   scanForTarget() {}
@@ -620,6 +621,7 @@ export class Pinpointer extends Item {
         st = this.alert ? "pinonalert" : d <= 8 ? "pinonclose" : d <= 16 ? "pinonmedium" : "pinonfar";
       }
     }
+    if (st) st += this.iconSuffix;
     if (st !== this.arrow) {
       this.arrow = st;
       this.updateIcon();
@@ -804,20 +806,45 @@ function dirTowards(a: Turf, b: Turf) {
   return d || 2;
 }
 
+/** The eye of god: stuck on once it's worn. A second one touched to it makes a pair */
+class GodEye extends Clothing {
+  override type = "/obj/item/clothing/glasses/godeye";
+  override initialize() {
+    super.initialize();
+    this.itemFlags |= NODROP;
+  }
+  override attackBy(W: Item, user: Mob) {
+    if (!W.isType(this.type) || W === this || W.loc !== user) return super.attackBy(W, user);
+    if (W.iconState === "godeye") {
+      W.iconState = W.itemState = "doublegodeye";
+      W.desc = "A pair of strange eyes, said to have been torn from an omniscient creature that used to roam the wastes. There's no real reason to have two, but that isn't stopping you.";
+      user.updateIcon();
+    } else user.toChat("<span class='notice'>The eye winks at you and vanishes into the abyss, you feel really unlucky.</span>");
+    this.qdel();
+    return true;
+  }
+}
 // ---- stethoscope ----
+/** The stethoscope: a heartbeat from anywhere on the body, and breathing with it held to the chest */
 export class Stethoscope extends Clothing {
   override type = "/obj/item/clothing/neck/stethoscope";
   override attack(target: Mob, user: Mob) {
-    if (!(target instanceof Human)) return super.attack(target, user);
-    const heart = getOrgan(target, "heart");
+    if (!(target instanceof Human) || !(user instanceof Living) || user.intent !== Intent.Help) return super.attack(target, user);
+    const e = escapeHtml;
+    const heart = getOrgan(target, "heart") as (Organ & { beating?: boolean }) | null;
     const lungs = getOrgan(target, "lungs");
-    const beat = target.stat === Stat.Dead || !heart ? "no heartbeat" : target.health < 0 ? "a weak heartbeat" : "a healthy heartbeat";
-    const breath = target.stat === Stat.Dead || !lungs ? "no respiration" : target.oxyLoss > 30 ? "laboured breathing" : "healthy respiration";
-    user.toChat(`<span class='notice'>You hear ${beat} and ${breath}.</span>`);
+    let pulse = "<span class='danger'>no</span>";
+    let breath = "<span class='danger'>no</span>";
+    if (target.stat !== Stat.Dead && !target.hasTrait(Trait.FakeDeath)) {
+      if (heart) pulse = heart.beating ? "a healthy" : "<span class='danger'>an unstable</span>";
+      if (lungs) breath = target.failedLastBreath || target.losebreath ? "<span class='danger'>strained</span>" : "healthy";
+    }
+    if (target.stat === Stat.Dead && heart && Date.now() - target.timeOfDeath < DEFIB_TIME_LIMIT * 1000) pulse = "<span class='boldannounce'>a faint, fluttery</span>";
+    const diagnosis = user.zoneSelected === "chest" ? `You hear ${pulse} pulse and ${breath} respiration.` : `You faintly hear ${pulse} pulse.`;
+    const where = `${e(this.name)} against ${e(target.name)}'s ${parseZone(user.zoneSelected)}`;
+    user.visibleMessage(`${e(user.name)} places ${where} and listens attentively.`, `<span class='notice'>You place ${where}. ${diagnosis}</span>`);
   }
 }
-
-
 
 // Vision from glasses (mesons see walls, thermals see people through them) is update_sight()'s
 // (medical/internal_organs/eyes.ts)
@@ -837,3 +864,4 @@ registerType("/obj/item/pinpointer/crew", CrewPinpointer);
 registerType("/obj/item/pinpointer/nuke", NukePinpointer);
 registerType("/obj/item/pinpointer/syndicate_cyborg", SyndicateCyborgPinpointer);
 registerType("/obj/item/clothing/neck/stethoscope", Stethoscope);
+registerType("/obj/item/clothing/glasses/godeye", GodEye);

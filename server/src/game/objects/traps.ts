@@ -3,15 +3,19 @@
 // flame trap starts a fire, the frost trap freezes, the earth trap drops a rock on you, and the divine ward is a wall
 // that fades after two minutes.
 import { world } from "../../engine/world";
-import type { Atom } from "../../engine/atom";
+import { escapeHtml as e } from "../../engine/atom";
+import { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
 import { Structure } from "./structures";
 import { Living } from "../mobs/living";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { applyStatus } from "../status_effects";
 import { doSparks } from "../effects/effects";
+import type { Radio } from "../radio";
+import { rand } from "../util";
 
 export class Trap extends Structure {
   override type = "/obj/structure/trap";
@@ -28,8 +32,6 @@ export class Trap extends Structure {
   sparks = true;
   override initialize() {
     super.initialize();
-    // Quite hidden while it isn't recharging
-    this.alpha = 30;
     this.flareMessage = `<span class='warning'>${this.name} flares brightly!</span>`;
   }
   override examine(user: Mob): string[] {
@@ -51,7 +53,7 @@ export class Trap extends Structure {
     if (this.charges <= 0) {
       this.alpha = 0;
       this.addTimer(() => this.qdel(), 10);
-    } else this.addTimer(() => (this.alpha = 30), this.timeBetweenTriggers);
+    } else this.addTimer(() => (this.alpha = initial<number>(this.type, "alpha") ?? 255), this.timeBetweenTriggers);
   }
   override crossed(AM: Movable): void {
     if (this.lastTrigger && this.lastTrigger + this.timeBetweenTriggers > world.time) return;
@@ -115,11 +117,82 @@ export class WardTrap extends Trap {
   }
 }
 
+/** The bounty hunters' trap: goes off under fugitives only, and folds back into its item */
+export class HunterTrap extends StunTrap {
+  override type = "/obj/structure/trap/stun/hunter";
+  override stunTime = 200;
+  // The item gives them off
+  override sparks = false;
+  override checksAntimagic = false;
+  storedItem: BountyTrap | null = null;
+  private caught = false;
+
+  override initialize() {
+    super.initialize();
+    this.timeBetweenTriggers = 10;
+    this.flareMessage = `<span class='warning'>${e(this.name)} snaps shut!</span>`;
+  }
+  override crossed(AM: Movable) {
+    if (AM instanceof Living && !AM.mind?.antagDatums.some((A) => A.isType("/datum/antagonist/fugitive"))) return;
+    this.caught = true;
+    super.crossed(AM);
+  }
+  override flare() {
+    super.flare();
+    const item = this.storedItem;
+    if (!item) return;
+    item.forceMove(this.getTurf());
+    this.forceMove(item);
+    if (!this.caught) return;
+    item.announceFugitive();
+    this.caught = false;
+  }
+}
+
+/** /obj/item/bountytrap: the trap packed up */
+export class BountyTrap extends Item {
+  override type = "/obj/item/bountytrap";
+  storedTrap: HunterTrap | null = null;
+  radio: Radio | null = null;
+
+  override initialize() {
+    super.initialize();
+    this.radio = world.spawn<Radio>("/obj/item/radio", this);
+    this.radio.subspaceTransmission = true;
+    this.radio.canhearRange = 0;
+    this.radio.recalculateChannels();
+    this.name = `${this.name} #${rand(1, 999)}`;
+    this.storedTrap = world.spawn<HunterTrap>("/obj/structure/trap/stun/hunter", this);
+    this.storedTrap.name = this.name;
+    this.storedTrap.storedItem = this;
+  }
+  override destroy() {
+    this.storedTrap?.qdel();
+    this.radio?.qdel();
+    this.storedTrap = this.radio = null;
+    super.destroy();
+  }
+
+  announceFugitive() {
+    doSparks(4, true, this);
+    this.playSound("sound/machines/ding.ogg", 50, true);
+    this.radio?.talkInto(this, `Fugitive has triggered this trap in the ${this.getTurf()?.area.name}!`, "Common");
+  }
+  /** Set up where you stand, the item waiting inside the trap */
+  override attackSelf(user: Mob) {
+    const T = this.getTurf();
+    if (!T || !this.storedTrap || !user.transferItemTo(this, T)) return;
+    user.toChat(`<span class='notice'>You set up ${e(this.name)}. Examine while close to disarm it.</span>`);
+    this.storedTrap.forceMove(T);
+    this.forceMove(this.storedTrap);
+  }
+}
+
 registerType("/obj/structure/trap", Trap);
 registerType("/obj/structure/trap/stun", StunTrap);
+registerType("/obj/structure/trap/stun/hunter", HunterTrap);
+registerType("/obj/item/bountytrap", BountyTrap);
 registerType("/obj/structure/trap/fire", FireTrap);
 registerType("/obj/structure/trap/chill", ChillTrap);
 registerType("/obj/structure/trap/damage", DamageTrap);
 registerType("/obj/structure/trap/ward", WardTrap);
-
-void (null as unknown as Atom);

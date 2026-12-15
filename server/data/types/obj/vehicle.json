@@ -36,7 +36,7 @@
    "name": "ridden vehicle",
    "canBuckle": true,
    "maxBuckledMobs": 1,
-   "buckleLying": false,
+   "buckleLying": 0,
    "defaultDriverMove": false,
    "legsRequired": 2,
    "armsRequired": 1,

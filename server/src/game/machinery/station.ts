@@ -14,27 +14,24 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
-import { Door, PodDoor, Windoor, MACHINE_ELECTRIFIED_PERMANENT, MACHINE_NOT_ELECTRIFIED } from "./doors";
-import { WIRE_BOLTS } from "../wires";
-import { Airlock } from "./airlock";
-import { Structure, Closet } from "../objects/structures";
+import { Windoor } from "./doors";
+import { Structure } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import type { Radio } from "../radio";
 import { FREQ_SECURITY } from "../communications";
 import { PortaTurret, TURRET_LETHAL, TURRET_STUN } from "./turrets";
 import { Trait } from "../../engine/traits";
 import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
-import { Cell, EnergyGun, fireProjectile } from "../combat/weapons";
 import { Flash, flashLightingFx } from "../items/flash";
-import { ReagentContainer } from "../reagents/containers";
-import { airOf, SSair } from "../atmos/air";
+import { airOf } from "../atmos/air";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob } from "../util";
-import { LoopingSound } from "../looping_sound";
+import { prob } from "../util";
 import type { Overlay } from "@vmstation/shared";
+import { recursiveOrganCheck } from "../medical/organs";
+import { newStack } from "../items/items";
 
 // ---- mass drivers: the piston that yeets stuff into space (original mass_driver.dm) ----
 export class MassDriver extends Machinery {
@@ -626,54 +623,6 @@ export class TurretControl extends Machinery implements UIHost {
   }
 }
 
-// ---- rechargers (guns, batons) and cell chargers ----
-export class Recharger extends Machinery {
-  override type = "/obj/machinery/recharger";
-  charging: Item | null = null;
-  cellOf(i: Item | null): Cell | null {
-    if (!i) return null;
-    if (i instanceof Cell) return i;
-    return (i as Item & { cell?: Cell | null }).cell ?? null;
-  }
-  accepts(i: Item) {
-    return this.isType("/obj/machinery/cell_charger") ? i instanceof Cell : i instanceof EnergyGun || i.isType("/obj/item/melee/baton") || i.isType("/obj/item/gun/energy");
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (!this.charging && this.accepts(item) && this.cellOf(item)) {
-      if (!user.transferItemTo(item, this)) return true;
-      this.charging = item;
-      this.updateIcon();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackHand(user: Mob) {
-    if (!this.charging) return false;
-    this.charging.forceMove(this.getTurf());
-    user.putInHand(this.charging, user.activeHand);
-    this.charging = null;
-    this.updateIcon();
-    return true;
-  }
-  override updateIconState() {
-    const base = this.isType("/obj/machinery/cell_charger") ? "ccharger" : "recharger";
-    const cell = this.cellOf(this.charging);
-    this.iconState = base === "ccharger" ? "ccharger" : !this.charging ? "recharger0" : cell && cell.charge >= cell.maxcharge ? "recharger2" : "recharger1";
-  }
-  override process(seconds: number) {
-    super.process(seconds);
-    const cell = this.cellOf(this.charging);
-    if (!cell || this.stat & (NOPOWER | BROKEN)) return undefined;
-    if (cell.charge < cell.maxcharge) {
-      cell.charge = Math.min(cell.maxcharge, cell.charge + cell.maxcharge * 0.05 * seconds);
-      this.usePowerOnce(250 * seconds);
-      (this.charging as Item & { updateIcon?(): void }).updateIcon?.();
-    }
-    this.updateIcon();
-    return undefined;
-  }
-}
-
 // ---- smartfridges (kitchen_machinery/smartfridge.dm): each kind takes its own sort of thing ----
 const CHEMFRIDGE = ["/obj/item/reagent_containers/syringe", "/obj/item/reagent_containers/glass/bottle", "/obj/item/reagent_containers/glass/beaker", "/obj/item/reagent_containers/spray", "/obj/item/reagent_containers/medigel", "/obj/item/reagent_containers/chem_pack"];
 const hasReagents = (o: Item) => ((o as Item & { reagents?: { total: number } }).reagents?.total ?? 0) > 0;
@@ -896,6 +845,7 @@ export class BodyContainer extends Structure {
       this.connected = world.spawn<Tray>(tray, this);
       this.connected.connected = this;
     }
+    recursiveOrganCheck(this);
     this.updateIcon();
   }
   get isOpen() {
@@ -954,6 +904,7 @@ export class BodyContainer extends Structure {
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/pen")) {
+      if (!user.isLiterate()) return user.toChat(`<span class='notice'>You scribble illegibly on the side of ${escapeHtml(this.name)}!</span>`), false;
       user.client?.openWindow({ id: `textinput:bodylabel${this.id}`, kind: "textinput", title: this.name, width: 300, height: 160, data: { ui: "bodycontainer", action: "label", arg: "text", extra: { box: this.id }, prompt: "What would you like the label to be?", maxLength: 42 } });
       return true;
     }
@@ -964,6 +915,11 @@ export class BodyContainer extends Structure {
     const t = text.replace(/[<>]/g, "").trim().slice(0, 42);
     const base = String(initial(this.type, "name") ?? this.name);
     this.name = t ? `${base}- '${t}'` : base;
+  }
+  override deconstruct() {
+    newStack("/obj/item/stack/sheet/metal", this.loc, 5);
+    recursiveOrganCheck(this);
+    this.qdel();
   }
   relaymove(user: Mob) {
     if (user.stat || !this.loc?.isTurf()) return;
@@ -987,6 +943,7 @@ export class BodyContainer extends Structure {
   }
   /** open(): the tray and everything on it slide out in front */
   open() {
+    recursiveOrganCheck(this);
     this.playSound("sound/items/deconstruct.ogg", 50, true);
     this.playSound("sound/effects/roll.ogg", 5, true);
     const t = this.getTurf()?.getStep(this.dir || 2);
@@ -1005,6 +962,7 @@ export class BodyContainer extends Structure {
       if (c.isType("/mob") && !(c instanceof Living)) continue;
       c.forceMove(this);
     }
+    recursiveOrganCheck(this);
     this.updateIcon();
   }
   override altClick(user: Mob) {
@@ -1108,81 +1066,6 @@ export class Tray extends Structure {
   }
 }
 
-// ---- sinks and showers ----
-export class Sink extends Structure {
-  override type = "/obj/structure/sink";
-  override attackBy(item: Item, user: Mob) {
-    if (item instanceof ReagentContainer && item.reagents.free > 0) {
-      item.reagents.add("/datum/reagent/water", Math.min(10, item.reagents.free));
-      user.toChat(`<span class='notice'>You fill ${escapeHtml(item.name)} from ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override attackHand(user: Mob) {
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} washes their hands using ${escapeHtml(this.name)}.</span>`);
-    return true;
-  }
-}
-
-export class Shower extends Machinery {
-  override type = "/obj/machinery/shower";
-  on = false;
-  private soundloop: LoopingSound | null = null;
-  override initialize() {
-    super.initialize();
-    this.soundloop = new LoopingSound("/datum/looping_sound/showering", [this], false);
-  }
-  override destroy() {
-    this.soundloop?.qdel();
-    this.soundloop = null;
-    super.destroy();
-  }
-  override attackHand(user: Mob) {
-    this.on = !this.on;
-    user.visibleMessage(`<span class='notice'>${escapeHtml(user.name)} turns ${this.on ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
-    if (this.on) this.soundloop?.start();
-    else this.soundloop?.stop();
-    return true;
-  }
-  override process(seconds: number) {
-    super.process(seconds);
-    if (!this.on) return undefined;
-    for (const c of this.getTurf()?.contents ?? []) if (c instanceof Living) {
-      c.extinguish();
-      c.bodytemperature += (310 - c.bodytemperature) * 0.2;
-      // wash_mob(): blood, cream and the rest come off
-      world.events.emit("cleanAct", c, 3);
-    }
-    return undefined;
-  }
-}
-
-// ---- space heaters ----
-export class SpaceHeater extends Machinery {
-  override type = "/obj/machinery/space_heater";
-  on = false;
-  targetTemperature = 293;
-  override attackHand(user: Mob) {
-    this.on = !this.on;
-    this.iconState = this.on ? "sheater-heat" : "sheater-off";
-    user.toChat(`<span class='notice'>You switch ${this.on ? "on" : "off"} ${escapeHtml(this.name)}.</span>`);
-    return true;
-  }
-  override process(seconds: number) {
-    super.process(seconds);
-    const t = this.getTurf();
-    const air = airOf(t);
-    if (!this.on || !air || this.stat & BROKEN) return undefined;
-    const diff = this.targetTemperature - air.temperature;
-    if (Math.abs(diff) > 1) {
-      air.temperature += Math.sign(diff) * Math.min(Math.abs(diff), 5 * seconds);
-      SSair.addToActive(t!);
-    }
-    return undefined;
-  }
-}
-
 registerType("/obj/structure/tray", Tray);
 registerType("/obj/machinery/flasher", Flasher);
 registerType("/obj/machinery/door_timer", DoorTimer);
@@ -1190,10 +1073,5 @@ registerType("/obj/machinery/mass_driver", MassDriver);
 registerType("/obj/machinery/igniter", Igniter);
 registerType("/obj/machinery/sparker", Sparker);
 registerType("/obj/machinery/turretid", TurretControl);
-registerType("/obj/machinery/recharger", Recharger);
-registerType("/obj/machinery/cell_charger", Recharger);
 registerType("/obj/machinery/smartfridge", SmartFridge);
 registerType("/obj/structure/bodycontainer", BodyContainer);
-registerType("/obj/structure/sink", Sink);
-registerType("/obj/machinery/shower", Shower);
-registerType("/obj/machinery/space_heater", SpaceHeater);

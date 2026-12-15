@@ -1,20 +1,17 @@
 // The thermoelectric generator (power/generator.dm) and its circulators (binary_devices/circulator.dm). Hot gas runs
 // through one circulator, cold through the other, and the generator between them turns the temperature difference
 // into power: 65% of the heat moved becomes electricity.
-import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import { AtmosMachinery, BinaryComponent, PIPING_ONE_PER_TURF, PIPING_DEFAULT_LAYER_ONLY } from "../atmos/atmosmachinery";
 import { turnDir } from "@vmstation/shared";
-import { PowerMachine, Cable } from "./power";
-import { GasMixture, R_IDEAL_GAS_EQUATION, ONE_ATMOSPHERE, T20C, CELL_VOLUME, MOLES_CELLSTANDARD, GAS_PATHS } from "../atmos/gas";
-import { airOf, SSair, airUpdate } from "../atmos/air";
-import { Space, OpenTurf } from "../turfs/turfs";
+import { PowerMachine } from "./power";
+import { GasMixture, R_IDEAL_GAS_EQUATION, ONE_ATMOSPHERE } from "../atmos/gas";
+import { SSair } from "../atmos/air";
 import { openUI } from "../ui";
 
 const e = escapeHtml;
@@ -170,7 +167,7 @@ export class Teg extends PowerMachine {
   lastgen = 0;
   lastgenlev = -1;
   lastcirc = "00";
-  uiKind = "tgui_page";
+  uiKind = "browse";
   uiSize: [number, number] = [460, 300];
   override initialize() {
     super.initialize();
@@ -257,6 +254,9 @@ export class Teg extends PowerMachine {
     this.lastgenlev = out;
     this.lastgen -= out;
     return undefined;
+  }
+  uiTitle() {
+    return "Thermo-Electric Generator";
   }
   /** get_menu() */
   uiData() {

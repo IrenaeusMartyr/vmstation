@@ -201,7 +201,7 @@ export class RobotSuit extends Item implements UIHost {
         O.connectedAi = null;
       } else {
         if (this.forcedAi) O.connectedAi = this.forcedAi;
-        world.events.emit("notifyAiShell", O);
+        O.notifyAi(BorgNotify.AiShell);
       }
       if (!this.lawsync) {
         O.lawupdate = false;
@@ -302,7 +302,6 @@ export class RobotSuit extends Item implements UIHost {
       O.updateMobility();
       O.toChat("<span class='warning'>Error: Servo motors unresponsive.</span>");
     }
-    world.events.emit("cyborgBuilt", O, M);
     log(LogCategory.Game, `${user.userkey} built cyborg ${O.name} for ${O.userkey}`);
     return true;
   }

@@ -15,7 +15,7 @@ import { Revolver } from "./revolvers";
 import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { SSobj } from "../../controllers/subsystems";
-import { prob, rand, theName, capitalize } from "../util";
+import { prob, rand } from "../util";
 import type { CableCoil } from "../power/power";
 
 const e = escapeHtml;

@@ -17,7 +17,8 @@ import { Human } from "../human";
 import { Spawner } from "../../mining/necropolis";
 import { isZombie } from "../zombies";
 import { SSprocessing } from "../../../controllers/subsystems";
-import { pick, prob, rand, pTheir } from "../../util";
+import { pick, prob, pTheir } from "../../util";
+import { Swarming } from "../../components/swarming";
 
 const SYNDICATE = "/mob/living/simple_animal/hostile/syndicate";
 const RED_ENERGY_SWORD_LIGHT = "/obj/effect/light_emitter/red_energy_sword";
@@ -116,67 +117,11 @@ export class SyndicateCivilian extends HostileAnimal {
   }
 }
 
-// ---- viscerators and swarming ----
-/**
- * /datum/component/swarming: things that swarm spread out over each other's tiles by a random offset when they meet,
- * and back again when the last of them leaves
- */
-class Swarming {
-  offsetX: number;
-  offsetY: number;
-  isSwarming = false;
-  swarmMembers = new Set<Swarming>();
-  constructor(readonly parent: Movable, maxX = 24, maxY = 24) {
-    this.offsetX = rand(-maxX, maxX);
-    this.offsetY = rand(-maxY, maxY);
-  }
-  /** join_swarm() */
-  joinSwarm(AM: Movable) {
-    const other = swarmingOf(AM);
-    if (!other) return;
-    this.swarm();
-    this.swarmMembers.add(other);
-    other.swarm();
-    other.swarmMembers.add(this);
-  }
-  /** leave_swarm() */
-  leaveSwarm(AM: Movable) {
-    const other = swarmingOf(AM);
-    if (!other || !this.swarmMembers.has(other)) return;
-    this.swarmMembers.delete(other);
-    if (!this.swarmMembers.size) this.unswarm();
-    other.swarmMembers.delete(this);
-    if (!other.swarmMembers.size) other.unswarm();
-  }
-  swarm() {
-    if (this.isSwarming) return;
-    this.isSwarming = true;
-    this.parent.pixelX += this.offsetX;
-    this.parent.pixelY += this.offsetY;
-  }
-  unswarm() {
-    if (!this.isSwarming) return;
-    this.parent.pixelX -= this.offsetX;
-    this.parent.pixelY -= this.offsetY;
-    this.isSwarming = false;
-  }
-  /** Destroy() */
-  destroy() {
-    for (const other of this.swarmMembers) {
-      other.swarmMembers.delete(this);
-      if (!other.swarmMembers.size) other.unswarm();
-    }
-    this.swarmMembers.clear();
-  }
-}
-function swarmingOf(AM: Movable): Swarming | null {
-  return AM instanceof Viscerator ? AM.swarming : null;
-}
-
+// ---- viscerators ----
 /** /mob/living/simple_animal/hostile/viscerator: a small twin-bladed machine that swarms with its fellows */
 export class Viscerator extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/viscerator";
-  swarming: Swarming = new Swarming(this);
+  readonly swarming = new Swarming(this);
   override crossed(AM: Movable, oldLoc: Atom | null) {
     super.crossed(AM, oldLoc);
     this.swarming.joinSwarm(AM);
@@ -186,7 +131,7 @@ export class Viscerator extends HostileAnimal {
     this.swarming.leaveSwarm(AM);
   }
   override destroy() {
-    this.swarming.destroy();
+    this.swarming.dispose();
     super.destroy();
   }
 }

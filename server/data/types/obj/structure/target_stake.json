@@ -9,7 +9,7 @@
    "flags1": 32,
    "canBuckle": true,
    "maxBuckledMobs": 1,
-   "buckleLying": false
+   "buckleLying": 0
   },
   "parent": "/obj/structure"
  }

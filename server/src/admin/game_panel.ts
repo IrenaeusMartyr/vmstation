@@ -15,7 +15,6 @@ import { settings } from "../config";
 import { log, LogCategory } from "../log";
 import { prompts } from "../game/input";
 import { addVerb } from "../game/verbs";
-import { registerUI } from "../game/ui";
 import { messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
 import { SSticker } from "../game/ticker";

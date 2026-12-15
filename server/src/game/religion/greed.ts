@@ -516,8 +516,7 @@ export class CustomVending extends Vending {
   }
 
   override destroy() {
-    for (const m of [...this.buckledMobs]) (m as Living).buckledTo = null;
-    this.buckledMobs = [];
+    this.unbuckleAllMobs(true);
     const T = this.getTurf();
     if (T) {
       for (const I of [...this.contents]) if (I instanceof Item) I.forceMove(T);

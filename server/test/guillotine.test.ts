@@ -18,7 +18,7 @@ test("the guillotine", async () => {
   const traitor = world.spawn<any>("/mob/living/carbon/human", here);
   traitor.toChat = () => {};
   const y0 = traitor.pixelY;
-  assert.ok(await g.buckleMob(traitor, traitor));
+  assert.ok(g.buckleMob(traitor, false, false));
   assert.equal(traitor.pixelY, y0 - 16, "only the head shows");
 
   // help intent lets them out
@@ -26,7 +26,7 @@ test("the guillotine", async () => {
   g.attackHand(exec);
   assert.ok(!g.buckledMobs.length);
   assert.equal(traitor.pixelY, y0);
-  await g.buckleMob(traitor, traitor);
+  g.buckleMob(traitor, false, false);
 
   exec.intent = "harm";
   g.attackHand(exec);
@@ -48,7 +48,7 @@ test("the guillotine", async () => {
   g.bladeSharpness = 3;
   const v2 = world.spawn<any>("/mob/living/carbon/human", here);
   v2.toChat = () => {};
-  await g.buckleMob(v2, v2);
+  g.buckleMob(v2, false, false);
   g.dropBlade(exec);
   assert.ok(!v2.missingLimbs.has("head") && v2.getBruteLoss() >= 40, "hurt, not beheaded");
 });

@@ -10,6 +10,7 @@ test("air alarms", async () => {
   const { AirAlarm, AALARM_MODE_PANIC, AALARM_MODE_OFF, AALARM_MODE_FLOOD } = await import("../src/game/atmos/airalarm");
   const { VentPump, Scrubber } = await import("../src/game/atmos/unary_devices");
   const { airOf } = await import("../src/game/atmos/air");
+  const { prompts } = await import("../src/game/input");
   await bootGame();
   // An alarm in a room that has vents and scrubbers
   const alarm = [...world.instancesOf(AirAlarm)].find((a: any) => {
@@ -37,27 +38,31 @@ test("air alarms", async () => {
   const user = world.spawn<any>("/mob/living/carbon/human", alarm.getTurf());
   user.toChat = () => {};
   alarm.locked = true;
-  assert.equal(alarm.uiAct(user, "mode", { mode: AALARM_MODE_OFF }), false, "locked");
+  assert.equal(await alarm.uiAct(user, "mode", { mode: AALARM_MODE_OFF }), false, "locked");
   alarm.locked = false;
   // Modes drive every vent and scrubber in the area
-  alarm.uiAct(user, "mode", { mode: AALARM_MODE_PANIC });
+  await alarm.uiAct(user, "mode", { mode: AALARM_MODE_PANIC });
   assert.ok(vents.every((v: any) => !v.on), "panic: vents off");
   assert.ok(scrubbers.every((s: any) => s.on && !s.scrubbing && s.widenet), "panic: scrubbers siphoning wide");
-  alarm.uiAct(user, "mode", { mode: 1 });
+  await alarm.uiAct(user, "mode", { mode: 1 });
   assert.ok(vents.every((v: any) => v.on && v.externalPressureBound === 101.325) && scrubbers.every((s: any) => s.scrubbing && s.filterTypes.join() === "co2"), "filtering again");
   // Flood needs the safeties off
-  alarm.uiAct(user, "mode", { mode: AALARM_MODE_FLOOD });
+  await alarm.uiAct(user, "mode", { mode: AALARM_MODE_FLOOD });
   assert.notEqual(alarm.mode, AALARM_MODE_FLOOD, "no flood without an emag");
   alarm.emagAct(user);
-  alarm.uiAct(user, "mode", { mode: AALARM_MODE_FLOOD });
+  await alarm.uiAct(user, "mode", { mode: AALARM_MODE_FLOOD });
   assert.ok(alarm.mode === AALARM_MODE_FLOOD && scrubbers.every((s: any) => !s.on) && vents.every((v: any) => v.pressureChecks === 2), "flood");
   // Per-device control and thresholds
-  alarm.uiAct(user, "power", { id_tag: vents[0].idTag, val: 0 });
+  await alarm.uiAct(user, "power", { id_tag: vents[0].idTag, val: 0 });
   assert.equal(vents[0].on, false, "one vent off");
-  alarm.uiAct(user, "threshold", { env: "pressure", var: "max2", value: 500 });
+  prompts.num = async () => 500;
+  await alarm.uiAct(user, "threshold", { env: "pressure", var: "max2" });
   assert.equal(alarm.tlv.pressure.max2, 500);
-  // The page renders
-  assert.ok(alarm.uiData(user).html.includes("Pressure"), "the status page");
+  // What the window shows
+  const data = alarm.uiData(user);
+  assert.ok(data.environment_data[0].name === "Pressure" && data.vents.length === vents.length && data.scrubbers.length === scrubbers.length, "the readings and the devices");
+  assert.equal(data.thresholds[0].settings.find((t: any) => t.val === "max2").selected, 500);
+  assert.equal(data.modes.at(-1).name, "Flood - Shuts off scrubbers and opens vents", "listed once emagged");
 
   // The server room's alarm doesn't check anything
   const server = world.spawn<any>("/obj/machinery/airalarm/server", alarm.getTurf());

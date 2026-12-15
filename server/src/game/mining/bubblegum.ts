@@ -16,6 +16,7 @@ import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { canBloodcrawlIn } from "../antag/wizard_summons";
 import type { Decoy } from "../effects/effects";
+import { rangedTarget } from "../effects/edge";
 import { EXPLODE_HEAVY, EXPLODE_LIGHT } from "../explosion";
 import { Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -38,19 +39,6 @@ function getDir(A: Atom, B: Atom): number {
   const sx = Math.sign(B.x - A.x);
   const sy = Math.sign(B.y - A.y);
   return (sy > 0 ? 1 : sy < 0 ? 2 : 0) | (sx > 0 ? 4 : sx < 0 ? 8 : 0);
-}
-
-/** get_ranged_target_turf(): `range` tiles on in a direction, kept inside the level */
-function getRangedTargetTurf(T: Turf, direction: number, range: number): Turf | null {
-  const L = world.level(T.z);
-  if (!L) return null;
-  let x = T.x;
-  let y = T.y;
-  if (direction & 1) y = Math.min(L.height, y + range);
-  else if (direction & 2) y = Math.max(1, y - range);
-  if (direction & 4) x = Math.min(L.width, x + range);
-  else if (direction & 8) x = Math.max(1, x - range);
-  return world.turfAt(x, y, T.z);
 }
 
 /** shake_camera() */
@@ -178,7 +166,7 @@ export class Bubblegum extends Megafauna {
     const chargeturf = chargeat.getTurf();
     if (!chargeturf) return;
     const dir = getDir(this, chargeturf);
-    const T = getRangedTargetTurf(chargeturf, dir, chargepast);
+    const T = rangedTarget(chargeturf, dir, chargepast);
     if (!T) return;
     world.spawn("/obj/effect/temp_visual/dragon_swoop/bubblegum", T);
     this.charging = true;
@@ -322,7 +310,7 @@ export class Bubblegum extends Megafauna {
   beAggressive(): boolean {
     if (this.enraged) return true;
     const t = this.target;
-    if (t instanceof Living) return t.stat !== Stat.Conscious || t.lying;
+    if (t instanceof Living) return t.stat !== Stat.Conscious || !!t.lying;
     return false;
   }
 

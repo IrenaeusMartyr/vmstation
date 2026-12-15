@@ -15,6 +15,8 @@ import { Storage, CollectMode, bluespaceDumpContentAt } from "../items/storage";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob } from "../util";
+import { transferFingerprints } from "../forensics";
+import type { Movable } from "../../engine/movable";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
 type Counts = Record<string, number>;
@@ -92,6 +94,11 @@ export interface BoardState {
   targetDept: number;
   /** syndicate shuttle boards: whether war was declared, and whether the shuttle has left */
   syndicateShuttle?: { challenge: boolean; moved: boolean };
+  /** public nanite chamber boards */
+  cloudId?: number;
+  /** supply console boards: what it can order, and whether it has been emagged */
+  contraband?: boolean;
+  emagged?: boolean;
 }
 
 export class Circuitboard extends Item {
@@ -130,6 +137,10 @@ export class Circuitboard extends Item {
     const req = this.requirements();
     const nice = Object.entries(req).filter(([, n]) => n).map(([p, n]) => `${n} ${initial<string>(p, "name") ?? p}`);
     if (nice.length) l.push(`<span class='notice'>Required components: ${escapeHtml(nice.join(", "))}.</span>`);
+    if (this.isType("/obj/item/circuitboard/machine/dish_drive")) {
+      l.push(`<span class='notice'>Its suction function is ${this.suction ? "enabled" : "disabled"}. Use it in-hand to switch.</span>`);
+      l.push(`<span class='notice'>Its disposal auto-transmit function is ${this.transmit ? "enabled" : "disabled"}. Alt-click it to switch.</span>`);
+    }
     if (this.isType("/obj/item/circuitboard/machine/smartfridge")) {
       const name = FRIDGES_NAME_PATHS.find(([p]) => p === this.build)?.[1] ?? "plant produce";
       l.push(`<span class='info'>${escapeHtml(this.name)} is set to ${name}. You can use a screwdriver to reconfigure it.</span>`);
@@ -210,6 +221,16 @@ registerUI("vendorboard", (p, _action, params) => {
   b.setVendorType(String(params.path ?? ""));
 });
 
+/** What a machine's board remembers. A machine that came with the map has had no board yet, so it gets a new one's */
+export function boardStateOf(m: Machinery): BoardState | null {
+  if (!m.circuitState && m.circuit && typeExists(m.circuit)) {
+    const B = world.spawn<Circuitboard>(m.circuit, null);
+    m.circuitState = B.saveState();
+    B.qdel();
+  }
+  return m.circuitState as BoardState | null;
+}
+
 /** NODECONSTRUCT_1: machines and structures that don't break into parts (holograms) */
 export const NODECONSTRUCT_1 = 1 << 7;
 
@@ -242,23 +263,22 @@ export function partRating(m: Machinery, base: string): number {
   return componentParts(m).filter((i) => i.isType(base)).reduce((a, i) => a + (Number(initial(i.type, "rating")) || 1), 0);
 }
 
-/** Crowbar a machine with its panel open: frame + board + parts on the floor */
-export function deconstructMachine(m: Machinery, user: Mob | null) {
+/** What's left of a machine built from parts: spawn_frame(), then its board and parts (machinery/deconstruct()) */
+function spawnFrameAndParts(m: Machinery, disassembled: boolean, user: Mob | null) {
   const t = m.getTurf();
-  if (!t || m.destroyed) return;
+  if (!t || !m.circuit?.startsWith("/obj/item/circuitboard/machine")) return;
   const inside = componentParts(m);
-  (m as Machinery & { onDeconstruction?(): void }).onDeconstruction?.();
   const frame = world.spawn<MachineFrame>("/obj/structure/frame/machine", t);
-  frame.anchored = m.anchored;
+  frame.setAnchored(m.anchored);
+  // the frame is already half broken
+  if (!disassembled) frame.objIntegrity = frame.maxIntegrity * 0.5;
+  transferFingerprints(m, frame);
   frame.frameState = 2;
   frame.updateIcon();
-  if (m.circuit && typeExists(m.circuit)) world.spawn<Circuitboard>(m.circuit, t).loadState?.(m.circuitState as BoardState | undefined);
+  if (typeExists(m.circuit)) world.spawn<Circuitboard>(m.circuit, t).loadState?.(m.circuitState as BoardState | undefined);
   for (const i of inside) i.forceMove(t);
   parts.delete(m);
-  // Anything else in the machine (occupants, beakers) falls out too
-  for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
-  log(LogCategory.Game, `${user?.userkey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
-  m.qdel();
+  if (user) log(LogCategory.Game, `${user.userkey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
 }
 
 // ---- machine frame ----
@@ -299,7 +319,7 @@ export class MachineFrame extends Structure {
           return true;
         }
         if (item.isTool("screwdriver") && !this.anchored) {
-          user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} disassembles the frame.</span>`, "<span class='notice'>You start to disassemble the frame...</span>");
+          user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} disassembles the frame.</span>`, "<span class='notice'>You start to disassemble the frame...</span>", "You hear banging and clanking.");
           if (!(await item.useTool(this, user, 40, 50)) || this.frameState !== 1) return true;
           say("You disassemble the frame.");
           spawnStack("/obj/item/stack/sheet/metal", this.getTurf(), 5);
@@ -567,13 +587,7 @@ export class ComputerFrame extends Structure {
     const t = this.getTurf();
     const build = this.circuit?.build;
     if (!t || !build || !typeExists(build)) return;
-    const c = world.spawn<Machinery>(build, t);
-    c.dir = this.dir;
-    c.circuit = this.circuit!.type;
-    c.circuitState = this.circuit!.saveState();
-    // the department console takes its department from the board
-    if ("targetDept" in c) (c as Machinery & { targetDept: number }).targetDept = this.circuit!.targetDept;
-    c.updateIcon();
+    const c = world.spawn<Machinery>(build, t, { dir: this.dir, circuit: this.circuit!.type, circuitState: this.circuit!.saveState() });
     this.circuit!.qdel();
     log(LogCategory.Game, `${user.userkey} built ${c.name} (${build}) at ${t.x},${t.y},${t.z}`);
     this.qdel();
@@ -590,30 +604,34 @@ export class ComputerFrame extends Structure {
   }
 }
 
-/** Original computer/deconstruct: the frame keeps the board, and the glass unless the screen was smashed */
+/** computer/deconstruct(): the frame keeps the board, and the glass unless the screen was smashed */
 export function deconstructComputer(m: Machinery, user: Mob | null) {
   const t = m.getTurf();
-  if (!t) return;
+  if (!t || m.destroyed) return;
   (m as Machinery & { onDeconstruction?(): void }).onDeconstruction?.();
-  const f = world.spawn<ComputerFrame>("/obj/structure/frame/computer", t);
-  f.dir = m.dir;
-  f.anchored = true;
-  if (m.circuit && typeExists(m.circuit)) {
-    f.circuit = world.spawn<Circuitboard>(m.circuit, f);
-    f.circuit.loadState?.(m.circuitState as BoardState | undefined);
+  if (!(m.flags1 & NODECONSTRUCT_1)) {
+    // no circuit, no computer frame
+    if (m.circuit && typeExists(m.circuit)) {
+      const A = world.spawn<ComputerFrame>("/obj/structure/frame/computer", t);
+      A.dir = m.dir;
+      A.circuit = world.spawn<Circuitboard>(m.circuit, A);
+      A.circuit.loadState?.(m.circuitState as BoardState | undefined);
+      A.setAnchored(true);
+      if (m.stat & BROKEN) {
+        if (user) user.toChat("<span class='notice'>The broken glass falls out.</span>");
+        else m.playSound("sound/effects/hit_on_shattered_glass.ogg", 70, true);
+        world.spawn("/obj/item/shard", t);
+        world.spawn("/obj/item/shard", t);
+        A.frameState = 3;
+      } else {
+        user?.toChat("<span class='notice'>You disconnect the monitor.</span>");
+        A.frameState = 4;
+      }
+      A.updateIcon();
+    }
+    for (const c of [...m.contents]) if (c.isType("/obj")) (c as Movable).forceMove(t);
   }
-  if (m.stat & BROKEN) {
-    user?.toChat("<span class='notice'>The broken glass falls out.</span>");
-    world.spawn("/obj/item/shard", t);
-    world.spawn("/obj/item/shard", t);
-    f.frameState = 3;
-  } else {
-    user?.toChat("<span class='notice'>You disconnect the monitor.</span>");
-    f.frameState = 4;
-  }
-  f.updateIcon();
-  for (const c of [...m.contents]) (c as Atom & { forceMove(x: Atom): void }).forceMove(t);
-  log(LogCategory.Game, `${user?.userkey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
+  if (user) log(LogCategory.Game, `${user.userkey ?? "?"} deconstructed ${m.name} (${m.type}) at ${t.x},${t.y},${t.z}`);
   m.qdel();
 }
 
@@ -694,7 +712,7 @@ export class PartReplacer extends Storage implements PartReplacerLike {
   }
 }
 
-Machinery.deconstructIntoFrame = deconstructMachine;
+Machinery.spawnFrameAndParts = spawnFrameAndParts;
 Machinery.componentPartsOf = componentParts;
 Machinery.setComponentParts = (m, p) => void parts.set(m, p);
 Machinery.circuitRequirementsOf = (m) => ((m.circuitState as BoardState | null)?.req ?? (m.circuit ? reqOf(m.circuit) : {})) as Record<string, number>;

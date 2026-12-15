@@ -173,7 +173,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
   }
 
   /** MouseDrop_T(): squeezing into it, or shoving someone in */
-  async mouseDrop(A: Atom, user: Mob) {
+  override async mouseDrop(A: Atom, user: Mob) {
     if (!(user instanceof Living) || user.stat || !this.adjacent(user) || !this.adjacent(A) || !(A instanceof Living)) return false;
     if (user.lying) return false;
     const target = A;

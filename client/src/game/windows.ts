@@ -25,9 +25,10 @@ type Renderer = (ctx: WinCtx) => void;
  * BYOND browser popup styled by html/browser/common.css.
  */
 const TGUI_KINDS = new Set([
-  "airalarm", "apc", "canister", "portableatmos", "chemdispenser", "chemmaster", "chemheater", "chemsynthesizer", "smoke_machine", "acclimator", "synthesizer", "personal_crafting", "crewmonitor", "nuke", "operating",
+  "airalarm", "apc", "canister", "portable_pump", "portable_scrubber", "atmos_pump", "atmos_filter", "atmos_mixer", "thermomachine", "rpd", "space_heater", "cryo", "disposal_unit",
+  "portable_generator", "turbine_computer", "solar_control", "spawners_menu", "notificationpanel", "vr_sleeper", "gulag_console", "gulag_item_reclaimer", "holodeck", "chemdispenser", "chemmaster", "chemheater", "chemsynthesizer", "smoke_machine", "acclimator", "synthesizer", "personal_crafting", "crewmonitor", "nuke", "operating",
   "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
-  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page", "pandemic", "eightball",
+  "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "pandemic", "eightball",
   "ntos_main", "ntos_configuration", "ntos_net_downloader", "ntos_file_manager", "ntos_net_chat", "ntos_net_transfer", "ntos_net_monitor", "ntos_station_alert",
   "ntos_power_monitor", "ntos_supermatter_monitor", "ntos_ai_restorer", "ntos_card", "ntos_revelation", "ntos_net_dos", "synd_contract", "ntnet_relay", "computer_fabricator",
   "labor_claim_console", "launchpad_console", "launchpad_remote",
@@ -478,9 +479,6 @@ registerWindow("byond", (c) => {
     }
   }, 1000);
 });
-// The same server-built page for machines that were tgui in the original (NTOS, the turbine computer...):
-// drawn in the nanotrasen theme, links as tgui buttons and statusDisplay blocks as tgui sections
-registerWindow("tgui_page", browsePage);
 
 // A page from our own site (the wiki manuals). Same origin only, no random websites in here
 registerWindow("iframe", (c) => {
@@ -503,14 +501,26 @@ registerWindow("textinput", (c) => {
   setTimeout(() => area.focus(), 0);
 });
 
+const FILE_PIECE = 32768;
+const FILE_PIECES_AT_ONCE = 5;
 // input() as file: a file from the player's computer, its text sent back to the server
 registerWindow("fileinput", (c) => {
   const input = h("input", { type: "file" }) as HTMLInputElement;
-  const ok = h("button", { onclick: () => {
+  const ok: HTMLButtonElement = h("button", { onclick: () => {
     const f = input.files?.[0];
     if (!f) return;
-    void f.text().then((text) => {
-      net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: text, name: f.name });
+    ok.disabled = true;
+    // In pieces the server takes as messages, a few at a time under its rate limit
+    void f.text().then(async (text) => {
+      for (let i = 0, n = 0; i < text.length; ) {
+        let end = Math.min(i + FILE_PIECE, text.length);
+        // not through the middle of a character
+        if (end < text.length && /[\ud800-\udbff]/.test(text[end - 1])) end--;
+        net.ui(c.data.ui, "filepiece", { [c.data.arg]: text.slice(i, end), name: f.name });
+        i = end;
+        if (++n % FILE_PIECES_AT_ONCE === 0) await new Promise((r) => setTimeout(r, 500));
+      }
+      net.ui(c.data.ui, c.data.action, { ...(c.data.extra ?? {}), [c.data.arg]: "" });
       c.close();
     });
   } }, "OK");

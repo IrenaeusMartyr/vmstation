@@ -5,7 +5,7 @@
 // gland, and the experimentation machine sends it home with a new purpose. Each success earns the team a data point
 // and a supply credit to spend at the console. The glands, the machinery and the gear are in abductor_glands.ts and
 // abductor_machines.ts.
-import { Handcuffs } from "../combat/weapons";
+import { Handcuffs } from "../items/restraints";
 import { Clothing } from "../items/items";
 import { HIT_APPENDS } from "../mobs/species";
 import { world } from "../../engine/world";
@@ -30,12 +30,14 @@ import { Implant } from "../items/implants";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { doSparks, Landmark } from "../effects/effects";
 import { registerUI } from "../ui";
-import { Headset, Radio } from "../radio";
+import { Headset } from "../radio";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { stringsFile } from "../strings";
 import { pick, prob, timeText } from "../util";
 import { Changeling } from "./changeling";
+import { prompts } from "../input";
+import { keyName } from "../investigate";
 
 /** ABDUCTOR_MAX_TEAMS */
 export const ABDUCTOR_MAX_TEAMS = 4;
@@ -132,6 +134,24 @@ export abstract class AbductorAntag extends AntagDatum {
   }
   override getTeam(): AbductorTeam | null {
     return this.team;
+  }
+  /** admin_add(): onto a mothership's team, or a new one */
+  override async adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
+    const current = new Map(allTeams.filter((T): T is AbductorTeam => T instanceof AbductorTeam).map((T) => [T.name, T]));
+    const choice = await prompts.choose(admin, "Add to which team ?", [...current.keys(), "new team"]);
+    if (!choice) return;
+    newOwner.addAntagDatum(this, current.get(choice) ?? new AbductorTeam());
+    log(LogCategory.Admin, `${keyName(admin)} made ${keyName(newOwner.current)} ${this.name} on ${choice}!`);
+    messageAdmins(`${e(keyName(admin))} made ${e(keyName(newOwner.current))} ${e(this.name)} on ${e(choice)} !`);
+  }
+  override getAdminCommands(): Map<string, (admin: Mob) => void> {
+    return super.getAdminCommands().set("Equip", (admin) => void this.adminEquip(admin));
+  }
+  private async adminEquip(admin: Mob): Promise<void> {
+    const H = this.body;
+    if (!H) return admin.toChat("<span class='warning'>This only works on humans!</span>");
+    const gear = await prompts.alert(admin, "Agent or Scientist Gear", "Gear", ["Agent", "Scientist"]);
+    if (gear) equipAbductorOutfit(H, `/datum/outfit/abductor/${gear.toLowerCase()}`, this.team?.teamNumber);
   }
   override onGain() {
     if (this.owner) {
@@ -686,16 +706,16 @@ export class AbductorBaton extends AbductorItem {
     }
   }
   async cuffAttack(L: Living, user: Mob) {
-    if (!(L instanceof Human)) return;
+    if (!(L instanceof Carbon)) return;
     const C = L;
     if (C.handcuffed) return;
-    if (C.getNumArms(false) >= 2) {
+    if (C.getNumArms(false) >= 2 || C.getArmIgnore()) {
       this.playSound("sound/weapons/cablecuff.ogg", 30, true);
       C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping an energy field around your hands!</span>`);
-      if ((await user.doMob(C, 30)) && C.getNumArms(false) >= 2) {
+      if ((await user.doMob(C, 30)) && (C.getNumArms(false) >= 2 || C.getArmIgnore())) {
         if (!C.handcuffed) {
           const cuffs = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", null);
-          C.equipToSlot(cuffs, "handcuffed" as never, true);
+          C.cuffHands(cuffs);
           user.toChat(`<span class='notice'>You restrain ${e(C.name)}.</span>`);
           log(LogCategory.Attack, `${user.userkey}/${user.name} handcuffed ${C.userkey ?? "npc"}/${C.name} with an advanced baton`);
         }

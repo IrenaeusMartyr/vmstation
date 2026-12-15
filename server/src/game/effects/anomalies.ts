@@ -27,7 +27,7 @@ import { explosion } from "../explosion";
 import { priorityAnnounce } from "../announce";
 import { airOf, airUpdate } from "../atmos/air";
 import { GasMixture } from "../atmos/gas";
-import { pollGhosts, pollGhostCandidates } from "../ghost_poll";
+import { pollGhostCandidates } from "../ghost_poll";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "./teleport";
 import { pick, prob, rand, pTheir } from "../util";
@@ -44,7 +44,6 @@ export function stepTowards(m: Movable, target: Atom, ignoreAnchored = false) {
   if (!a || !b || a === b) return false;
   return m.step(dirTo(a.x, a.y, b.x, b.y), ignoreAnchored);
 }
-const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 /** orange(r): everything in range but the center */
 function orange(center: Atom, r: number): Atom[] {
   const c = center.getTurf();

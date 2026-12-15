@@ -58,7 +58,9 @@ test("showcases, fireplaces, bonfires and the hoop", async () => {
   assert.ok(bf.burning && bf.iconState === "bonfire_on_fire");
   assert.ok(victim.fireStacks > 0 && victim.onFire, "set alight");
   const rods = world.spawn<any>("/obj/item/stack/rods", at(0), { amount: 2 });
-  bf.attackBy(rods, u);
+  const { prompts } = await import("../src/game/input");
+  prompts.choose = (async () => "Grill") as never;
+  await bf.attackBy(rods, u);
   assert.ok(bf.grill, "a grill");
   victim.forceMove(at(4));
   const meat = world.spawn<any>("/obj/item/reagent_containers/food/snacks/meat/slab", at(3));

@@ -7,7 +7,6 @@ import type { Movable } from "../../engine/movable";
 import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
 import { CopyMimic } from "../combat/magic";
 import { Machinery, BROKEN, NOPOWER } from "../machinery/machinery";
 import { Human } from "../mobs/human";

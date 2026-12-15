@@ -14,7 +14,7 @@ import { closeUIFor, openUI, type UIHost } from "../ui";
 import { SSshuttle, shuttleCallerList, ShuttleMode } from "../shuttle/emergency";
 import { isReservedLevel, isStationLevel } from "../levels";
 import { commandName, stationName } from "../station_name";
-import { priorityAnnounce, minorAnnounce, messageAdmins, messageAdminsHtml, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
+import { priorityAnnounce, minorAnnounce, messageAdminsHtml, AnnounceType, security, setSecurityLevel, SEC_LEVELS } from "../announce";
 import { keycardState, makeMaintAllAccess, revokeMaintAllAccess } from "./keycard_auth";
 import { statusDisplays } from "./status_display";
 import { NOPOWER, BROKEN } from "./machinery";
@@ -26,8 +26,8 @@ import { log, LogCategory } from "../../log";
 import { ACCESS } from "../access";
 import type { Atom } from "../../engine/atom";
 import { prompts } from "../input";
-import { MAX_MESSAGE_LEN, treatMessage, deadchatBroadcast } from "../speech";
-import { htmlDecode, prob, rejectBadText, strippedInput } from "../util";
+import { MAX_MESSAGE_LEN, treatMessage, deadchatBroadcast, deadchatName } from "../speech";
+import { htmlDecode, prob, rejectBadText, strippedInput, getAreaName } from "../util";
 import { keyName, areaCoord } from "../investigate";
 import { adminLookupFlw, centcomAnnounce, syndicateAnnounce, nukeRequest } from "../admin_links";
 import { settings } from "../../config";
@@ -47,7 +47,6 @@ const enum SecurityLevel {
 }
 
 /** get_area_name(A, TRUE) */
-const getAreaName = (A: Atom) => A.getTurf()?.area?.name ?? "";
 
 const STATE_DEFAULT = 1, STATE_CALLSHUTTLE = 2, STATE_CANCELSHUTTLE = 3, STATE_MESSAGELIST = 4, STATE_VIEWMESSAGE = 5, STATE_DELMESSAGE = 6, STATE_STATUSDISPLAY = 7, STATE_ALERT_LEVEL = 8, STATE_CONFIRM_LEVEL = 9, STATE_TOGGLE_EMERGENCY = 10, STATE_PURCHASE = 11;
 /** Deciseconds a console's board waits between messages to Central Command */
@@ -499,7 +498,7 @@ export class CommsConsole extends Computer implements UIHost {
           minorAnnounce(input, "Outgoing message to allied station");
           log(LogCategory.Say, `${keyName(user)} (message to the other server): ${input}`);
           messageAdminsHtml(`${adminLookupFlw(user)} has sent a message to the other server.`);
-          deadchatBroadcast(" has sent an outgoing message to the other station(s).", user.realName, { follow: user });
+          deadchatBroadcast(" has sent an outgoing message to the other station(s).", deadchatName(user.realName), { follow: user });
           this.lastTimeUsed = world.time;
         }
         break;
@@ -596,7 +595,7 @@ export class CommsConsole extends Computer implements UIHost {
         const what = `${enable ? "enabled" : "disabled"} emergency maintenance access`;
         log(LogCategory.Game, `${keyName(user)} ${what}.`);
         messageAdminsHtml(`${adminLookupFlw(user)} ${escapeHtml(what)}.`);
-        deadchatBroadcast(` ${what} at ${getAreaName(user)}.`, user.realName, { follow: user });
+        deadchatBroadcast(` ${what} at ${deadchatName(getAreaName(user))}.`, deadchatName(user.realName), { follow: user });
         this.state = STATE_DEFAULT;
         break;
       }
@@ -635,7 +634,7 @@ export class CommsConsole extends Computer implements UIHost {
           centcomAnnounce(input, user);
           user.toChat("<span class='notice'>Message transmitted to Central Command.</span>");
           log(LogCategory.Say, `${keyName(user)} (CentCom announcement): ${input}`);
-          deadchatBroadcast(` has messaged CentCom, "${htmlDecode(input)}" at ${getAreaName(user)}.`, user.realName, { follow: user });
+          deadchatBroadcast(` has messaged CentCom, "${input}" at ${deadchatName(getAreaName(user))}.`, deadchatName(user.realName), { follow: user });
           this.lastTimeUsed = world.time;
         }
         break;
@@ -653,7 +652,7 @@ export class CommsConsole extends Computer implements UIHost {
           syndicateAnnounce(input, user);
           user.toChat("<span class='danger'>SYSERR @l(19833)of(transmit.dm): !@$ MESSAGE TRANSMITTED TO SYNDICATE COMMAND.</span>");
           log(LogCategory.Say, `${keyName(user)} (Syndicate announcement): ${input}`);
-          deadchatBroadcast(` has messaged the Syndicate, "${htmlDecode(input)}" at ${getAreaName(user)}.`, user.realName, { follow: user });
+          deadchatBroadcast(` has messaged the Syndicate, "${input}" at ${deadchatName(getAreaName(user))}.`, deadchatName(user.realName), { follow: user });
           this.lastTimeUsed = world.time;
         }
         break;
@@ -764,7 +763,7 @@ export class CommsConsole extends Computer implements UIHost {
         const what = `${enable ? "enabled" : "disabled"} emergency maintenance access`;
         log(LogCategory.Game, `${keyName(user)} ${what}.`);
         messageAdminsHtml(`${adminLookupFlw(user)} ${escapeHtml(what)}.`);
-        deadchatBroadcast(` ${what}.`, user.realName, { follow: user });
+        deadchatBroadcast(` ${what}.`, deadchatName(user.realName), { follow: user });
         this.aistate = STATE_DEFAULT;
         break;
       }
@@ -786,7 +785,7 @@ export class CommsConsole extends Computer implements UIHost {
     const level = security.level;
     log(LogCategory.Game, `${keyName(user)} has changed the security level to ${level} ${preposition} ${this.name} at ${areaCoord(user)}.`);
     messageAdminsHtml(`${adminLookupFlw(user)} has changed the security level to ${escapeHtml(level)} ${escapeHtml(preposition)} ${escapeHtml(this.name)} at ${escapeHtml(areaCoord(user))}.`);
-    deadchatBroadcast(` has changed the security level to ${level} ${preposition} ${this.name} at ${getAreaName(user)}.`, user.realName, { follow: user });
+    deadchatBroadcast(` has changed the security level to ${level} ${preposition} ${escapeHtml(this.name)} at ${deadchatName(getAreaName(user))}.`, deadchatName(user.realName), { follow: user });
   }
 
   /** buyshuttle: a replacement emergency shuttle, paid for from the cargo budget */
@@ -813,7 +812,7 @@ export class CommsConsole extends Computer implements UIHost {
     const input = strippedInput(await prompts.text(user, "What?", "Please choose a message to announce to the station crew.", MAX_MESSAGE_LEN));
     if (!input || !(user as Mob & { canUseTopic?(A: Atom, beClose?: boolean): boolean }).canUseTopic?.(this, !(user instanceof Silicon))) return;
     commsMakeAnnouncement(user, isSilicon, input);
-    deadchatBroadcast(` made a priority announcement from ${getAreaName(user)}.`, user.realName, { follow: user });
+    deadchatBroadcast(` made a priority announcement from ${deadchatName(getAreaName(user))}.`, deadchatName(user.realName), { follow: user });
   }
 
   /** post_status(): a signal on the status display frequency */
@@ -859,6 +858,13 @@ registerWorldTopic("Comms_Console", {
     minorAnnounce(input.get("message") ?? "", `Incoming message from ${input.get("message_sender") ?? ""}`);
     for (const CM of world.instancesOf(CommsConsole)) CM.overrideCooldown();
   },
+});
+
+// news_report: how an allied station's round ended
+registerWorldTopic("News_Report", {
+  requireCommsKey: true,
+  log: true,
+  run: (input) => minorAnnounce(input.get("message") ?? "", `Breaking Update From ${input.get("message_sender") ?? ""}`),
 });
 
 registerType("/obj/machinery/computer/communications", CommsConsole);

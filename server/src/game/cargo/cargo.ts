@@ -8,6 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { Item as ItemBase } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Computer } from "../machinery/computer";
+import { Circuitboard, boardStateOf, type BoardState } from "../machinery/construction";
 import type { UIHost } from "../ui";
 import { SSshuttle } from "../shuttle/emergency";
 import { Shuttle, ShuttleMode, shuttleClasses } from "../shuttle/shuttle";
@@ -245,6 +246,9 @@ export class CargoConsole extends Computer implements UIHost {
   override initialize() {
     super.initialize();
     this.requestonly = this.isType("/obj/machinery/computer/cargo/request");
+    const board = boardStateOf(this);
+    this.contraband = !!board?.contraband;
+    this.emagged = !!board?.emagged;
   }
 
   /**
@@ -264,6 +268,9 @@ export class CargoConsole extends Computer implements UIHost {
     user?.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} swipes a suspicious card through ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You adjust ${escapeHtml(this.name)}'s routing and receiver spectrum, unlocking special supplies and contraband.</span>`);
     this.emagged = true;
     this.contraband = true;
+    // This also permanently sets this on the circuit board
+    const board = boardStateOf(this);
+    if (board) board.contraband = board.emagged = true;
     return true;
   }
 
@@ -455,5 +462,52 @@ export class ExportScanner extends ItemBase {
   }
 }
 
+/** /obj/item/circuitboard/computer/cargo: a multitool widens what its console can order, an emag unlocks everything */
+export class CargoBoard extends Circuitboard {
+  override type = "/obj/item/circuitboard/computer/cargo";
+  contraband = false;
+
+  override saveState(): BoardState {
+    return { ...super.saveState(), contraband: this.contraband, emagged: this.emagged };
+  }
+  override loadState(s: BoardState | undefined) {
+    super.loadState(s);
+    this.contraband = !!s?.contraband;
+    this.emagged = !!s?.emagged;
+  }
+  override multitoolAct(user: Mob, _I: ItemBase) {
+    if (this.emagged) user.toChat("<span class='notice'>The spectrum chip is unresponsive.</span>");
+    else {
+      this.contraband = !this.contraband;
+      user.toChat(`<span class='notice'>Receiver spectrum set to ${this.contraband ? "Broad" : "Standard"}.</span>`);
+    }
+    return true;
+  }
+  override emagAct(user: Mob | null): boolean {
+    if (this.emagged) return false;
+    this.contraband = true;
+    this.emagged = true;
+    user?.toChat(`<span class='notice'>You adjust ${escapeHtml(this.name)}'s routing and receiver spectrum, unlocking special supplies and contraband.</span>`);
+    return true;
+  }
+}
+
+/** The express console's: emagged, its pods land anywhere, and a multitool puts that right */
+export class ExpressCargoBoard extends CargoBoard {
+  override type = "/obj/item/circuitboard/computer/cargo/express";
+  override multitoolAct(user: Mob, _I: ItemBase) {
+    user.toChat(`<span class='notice'>${this.emagged ? "You reset the routing protocols to" : "Routing protocols are already set to"}: "factory defaults".</span>`);
+    this.emagged = false;
+    return true;
+  }
+  override emagAct(user: Mob | null): boolean {
+    user?.toChat("<span class='notice'>You change the routing protocols, allowing the Drop Pod to land anywhere on the station.</span>");
+    this.emagged = true;
+    return true;
+  }
+}
+
+registerType("/obj/item/circuitboard/computer/cargo", CargoBoard);
+registerType("/obj/item/circuitboard/computer/cargo/express", ExpressCargoBoard);
 registerType("/obj/machinery/computer/cargo", CargoConsole);
 registerType("/obj/item/export_scanner", ExportScanner);

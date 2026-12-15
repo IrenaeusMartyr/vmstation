@@ -6,17 +6,12 @@
 // one routine (an invisible wall, chair or box), and the Guide for Advanced Mimery books sold to mime traitors teach
 // the Invisible Blockade and Finger Guns. Every routine needs the vow.
 import { Book } from "./items/paperwork";
-import { Effect } from "./effects/effects";
 import { registerJobOutfit } from "./jobs";
 import { escapeHtml as e, type Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
-import { Item } from "../engine/item";
-import { Obj } from "../engine/obj";
-import type { Movable } from "../engine/movable";
 import { registerType } from "../engine/registry";
 import { Human, Carbon } from "./mobs/human";
-import { Living } from "./mobs/living";
-import { Chair } from "./objects/structures";
+import { Chair } from "./objects/chairs";
 import { Box } from "./items/fancy";
 import { addMoodEvent, clearMoodEvent } from "./mood";
 import { openUI } from "./ui";
@@ -103,7 +98,7 @@ export class MimeChairSpell extends ConjureSpell {
     for (const A of T.contents) {
       if (!(A instanceof MimeChair)) continue;
       A.dir = user.dir;
-      if (user instanceof Living) void A.buckleMob(user, user);
+      A.buckleMob(user);
     }
   }
 }
@@ -322,38 +317,6 @@ export class MimeryBook extends Book {
   }
 }
 
-// ---- forcefields.dm: the mime walls ----
-
-/** /obj/effect/forcefield/mime: an invisible wall that blocks everyone, for thirty seconds */
-export class MimeForcefield extends Effect {
-  override type = "/obj/effect/forcefield/mime";
-  override anchored = true;
-  override density = true;
-  /** timeleft: zero for permanent */
-  timeleft = 300;
-  override initialize() {
-    super.initialize();
-    this.name = "invisible wall";
-    this.desc = "You have a bad feeling about this.";
-    this.iconState = "nothing";
-    if (this.timeleft) this.addTimer(() => this.destroyed || this.qdel(), this.timeleft);
-  }
-  override canPass(_mover: Movable) {
-    return false;
-  }
-}
-
-/** /obj/effect/forcefield/mime/advanced: the blockade, for a minute */
-export class AdvancedMimeForcefield extends MimeForcefield {
-  override type = "/obj/effect/forcefield/mime/advanced";
-  override timeleft = 600;
-  override initialize() {
-    super.initialize();
-    this.name = "invisible blockade";
-    this.desc = "You're gonna be here awhile.";
-  }
-}
-
 // ---- chair.dm: the invisible chair ----
 
 export class MimeChair extends Chair {
@@ -365,16 +328,11 @@ export class MimeChair extends Chair {
     this.desc = "The mime needs to sit down and shut up.";
     this.iconState = "";
   }
-  override async buckleMob(m: Living, user: Mob) {
-    const r = await super.buckleMob(m, user);
-    // post_buckle_mob()
-    if (r) m.pixelY += 5;
-    return r;
+  override postBuckleMob(M: Mob) {
+    M.pixelY += 5;
   }
-  override unbuckle(m: Living) {
-    super.unbuckle(m);
-    // post_unbuckle_mob()
-    m.pixelY -= 5;
+  override postUnbuckleMob(M: Mob) {
+    M.pixelY -= 5;
   }
   /** NODECONSTRUCT_1: nothing to take apart */
   override deconstruct() {
@@ -409,7 +367,5 @@ export class MimeBox extends Box {
 registerType("/obj/item/book/mimery", MimeryBook);
 registerType("/obj/item/book/granter/spell/mimery_blockade", MimeryBlockadeBook);
 registerType("/obj/item/book/granter/spell/mimery_guns", MimeryGunsBook);
-registerType("/obj/effect/forcefield/mime", MimeForcefield);
-registerType("/obj/effect/forcefield/mime/advanced", AdvancedMimeForcefield);
 registerType("/obj/structure/chair/mime", MimeChair);
 registerType("/obj/item/storage/box/mime", MimeBox);

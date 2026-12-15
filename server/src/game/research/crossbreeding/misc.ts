@@ -9,13 +9,12 @@ import { Trait } from "../../../engine/traits";
 import { world } from "../../../engine/world";
 import { prompts } from "../../input";
 import { Camera } from "../../items/camera";
-import { Effect } from "../../effects/effects";
 import type { Timestop } from "../../effects/timestop";
 import { addDejavu } from "../../components/dejavu";
 import { Structure } from "../../objects/structures";
 import { Snack } from "../../reagents/containers";
 import { Living } from "../../mobs/living";
-import { Human, type Carbon } from "../../mobs/human";
+import { Human } from "../../mobs/human";
 import { SimpleAnimal } from "../../mobs/simple";
 
 /** Rewind camera - I'm already Burning Sepia */
@@ -74,21 +73,6 @@ class BarrierCube extends Item {
     const B = world.spawn("/obj/structure/barricade/slime", T);
     B.visibleMessage(`<span class='warning'>${e(this.name)} suddenly grows into a large, gelatinous barrier!</span>`);
     this.qdel();
-  }
-}
-
-/** Melting Gel Wall - Chilling Metal: a forcefield, completely impenetrable but melting away */
-class SlimeWall extends Effect {
-  override type = "/obj/effect/forcefield/slimewall";
-  override density = true;
-  protected override _opacity = true;
-  canAtmosPass = 0;
-  /** Set to 0 for permanent forcefields */
-  timeleft = 100;
-
-  override initialize() {
-    super.initialize();
-    if (this.timeleft) this.addTimer(() => this.destroyed || this.qdel(), this.timeleft);
   }
 }
 
@@ -183,7 +167,6 @@ class CaptureDevice extends Item {
 registerType("/obj/item/camera/rewind", RewindCamera);
 registerType("/obj/item/camera/timefreeze", TimefreezeCamera);
 registerType("/obj/item/barriercube", BarrierCube);
-registerType("/obj/effect/forcefield/slimewall", SlimeWall);
 registerType("/obj/item/reagent_containers/food/snacks/rationpack", Rationpack);
 registerType("/obj/structure/ice_stasis", IceStasis);
 registerType("/obj/item/capturedevice", CaptureDevice);

@@ -48,10 +48,10 @@ test("trash bin, paper frames, puddle and geyser", async () => {
   // geyser
   const geyser = world.spawn<any>("/obj/structure/geyser", spots[5]);
   const weak = world.spawn<any>("/obj/item/plunger", spots[5]);
-  await geyser.plungerAct(weak, h);
+  await geyser.plungerAct(weak, h, false);
   assert.ok(!geyser.activated, "too weak");
   const strong = world.spawn<any>("/obj/item/plunger/reinforced", spots[5]);
-  await geyser.plungerAct(strong, h);
+  await geyser.plungerAct(strong, h, true);
   assert.ok(geyser.activated);
   assert.equal(geyser.reagents.total, 50);
   // SSfluids: two units every fire

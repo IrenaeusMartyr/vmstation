@@ -117,7 +117,8 @@ test("round end", async () => {
 
   commendations.push("Someone awarded <b>Sam Survivor</b> the medal!");
 
-  // The round ends
+  // The round ends. The clock starts again here: setting up can take longer than the second it would read
+  SSticker.roundStartedAt = Date.now() - 65_000;
   SSticker.endRound("test");
   const report = windows.get(pSurvivor)!.find((w) => w.id === "roundend")?.data.html as string;
   assert.ok(report, "the report window");

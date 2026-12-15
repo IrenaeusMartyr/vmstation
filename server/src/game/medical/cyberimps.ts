@@ -13,15 +13,19 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat, NODROP } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { ACID_PROOF, FIRE_PROOF, INDESTRUCTIBLE, LAVA_PROOF, UNACIDABLE } from "../../engine/obj";
+import { ArmImplantFlash } from "../items/flash";
 import { registerType } from "../../engine/registry";
 import { initial, resolvedVars, typeExists, newlistContents } from "../../engine/typetree";
-import { Heart } from "./internal_organs/heart";
+import { canHeartattack, setHeartattack } from "./internal_organs/heart";
 import { Organ, insertOrgan, organs } from "./organs";
-import { Human, type Carbon } from "../mobs/human";
+import { Human, Carbon } from "../mobs/human";
 import { ORGAN_TRAIT, type Trait } from "../../engine/traits";
-import { Living } from "../mobs/living";
-import { airOf } from "../atmos/air";
-import { pick, prob } from "../util";
+import { JETPACK_SPEED, Living } from "../mobs/living";
+import { airOf, assumeAir } from "../atmos/air";
+import type { GasMixture } from "../atmos/gas";
+import { adjustPlasma, getPlasma } from "../antag/xeno_organs";
+import { pTheir, prob } from "../util";
 import { prompts } from "../input";
 import { radialImageOf } from "../radial";
 
@@ -118,19 +122,8 @@ export class AntiDrop extends BrainImp {
   }
   override empAct(severity: number) {
     super.empAct(severity);
-    const o = this.owner;
-    if (!o) return;
-    if (this.active) this.release();
-    const range = severity ? 10 : 5;
-    for (const i of [...o.held]) {
-      if (!i) continue;
-      const t = world.turfAt(o.x + Math.floor(Math.random() * (range * 2 + 1)) - range, o.y + Math.floor(Math.random() * (range * 2 + 1)) - range, o.z);
-      if (!t) continue;
-      o.toChat(`<span class='warning'>Your ${o.held[0] === i ? "left" : "right"} hand spasms and throws the ${e(i.name)}!</span>`);
-      o.dropItem(i);
-      i.throwAt(t, range, 2, o);
-    }
-    this.active = false;
+    // release_items() empties the list that the original then goes through for things to throw, so nothing is thrown
+    if (this.owner && this.active) this.release();
   }
 }
 
@@ -150,8 +143,8 @@ export class AntiStun extends BrainImp {
   }
   clearStuns() {
     const o = this.owner;
-    if (!o || this.failing) return;
-    o.stunnedUntil = o.knockdownUntil = o.paralyzedUntil = 0;
+    if (!o) return;
+    o.stunnedUntil = o.knockdownUntil = o.immobilizedUntil = o.paralyzedUntil = 0;
     o.updateMobility();
   }
   override empAct(severity: number) {
@@ -249,13 +242,12 @@ export class Reviver extends CyberImp {
     if (!o) return;
     if (this.reviving) this.reviveCost += 200;
     else this.cooldown += 20_000;
-    const heart = organs(o).find((x): x is Heart => x instanceof Heart);
-    if (o.stat !== Stat.Dead && heart && !heart.stopped && prob(50 / severity)) {
-      heart.stopped = true;
+    if (o.stat !== Stat.Dead && prob(50 / severity) && canHeartattack(o)) {
+      setHeartattack(o, true);
       o.toChat("<span class='userdanger'>You feel a horrible agony in your chest!</span>");
       this.addTimer(() => {
-        if (!this.owner) return;
-        heart.stopped = false;
+        if (this.owner !== o) return;
+        setHeartattack(o, false);
         if (o.stat === Stat.Conscious) o.toChat("<span class='notice'>You feel your heart beating again!</span>");
       }, 600 / severity);
     }
@@ -282,29 +274,36 @@ export class Thrusters extends CyberImp {
     if (!this.on) {
       if (this.failing) return silent || o?.toChat("<span class='warning'>Your thrusters set seems to be broken!</span>");
       this.on = true;
-      if (this.thrust()) {
+      if (this.allowThrust(0.01)) {
         this.ionTrail?.start();
+        o?.addMovespeedModifier("CYBER_THRUSTER", -2, JETPACK_SPEED);
         silent || o?.toChat("<span class='notice'>You turn your thrusters set on.</span>");
       }
     } else {
       this.ionTrail?.stop();
+      o?.removeMovespeedModifier("CYBER_THRUSTER");
       this.on = false;
       silent || o?.toChat("<span class='notice'>You turn your thrusters set off.</span>");
     }
     this.iconState = this.on ? "imp_jetpack-on" : "imp_jetpack";
   }
-  /** allow_thrust(): air around you first, then your internals */
-  thrust(): boolean {
+  /** allow_thrust(): the air around you first, then an alien's plasma, then your internals */
+  allowThrust(num: number): boolean {
     const o = this.owner;
     if (!this.on || !o) return false;
     const t = o.getTurf();
     if (!t) return false;
     const air = airOf(t);
     if (air && air.pressure() > 30) return true;
-    const tank = o.internal as (Item & { air?: { totalMoles(): number; remove(n: number): unknown } }) | null;
-    if (tank?.air && tank.air.totalMoles() > 0.01) {
-      tank.air.remove(0.01);
+    if (getPlasma(o) >= num * 100) {
+      adjustPlasma(o, -num * 100);
       return true;
+    }
+    const tank = o.internal as (Item & { air?: GasMixture }) | null;
+    if (tank?.air && tank.air.totalMoles() > num) {
+      const removed = tank.air.remove(num);
+      assumeAir(t, removed);
+      if (removed.totalMoles() > 0.005) return true;
     }
     this.toggle(true);
     return false;
@@ -321,7 +320,11 @@ export class ArmImplant extends CyberImp {
     super.initialize();
     // contents = newlist(...): the tools that live in the arm
     for (const path of newlistContents(this.type)) this.items.push(world.spawn<Item>(path, this));
+    for (const I of this.items) if (I instanceof ArmImplantFlash) I.implant = this;
     this.setSlotFromZone();
+  }
+  protected side() {
+    return this.zone === "r_arm" ? "right" : "left";
   }
   setSlotFromZone() {
     this.slot = this.zone === "l_arm" ? "l_arm_device" : "r_arm_device";
@@ -357,7 +360,8 @@ export class ArmImplant extends CyberImp {
     const o = this.owner;
     const it = this.extended;
     if (!o || !it || it.loc === this) return;
-    o.visibleMessage(`<span class='notice'>${e(o.name)} retracts ${e(it.name)} back into their ${this.zone === "r_arm" ? "right" : "left"} arm.</span>`, `<span class='notice'>${e(it.name)} snaps back into your ${this.zone === "r_arm" ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+    o.visibleMessage(`<span class='notice'>${e(o.name)} retracts ${e(it.name)} back into ${pTheir(o)} ${this.side()} arm.</span>`, `<span class='notice'>${e(it.name)} snaps back into your ${this.side()} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+    if (it instanceof ArmImplantFlash) it.lightRange = 0;
     it.itemFlags &= ~NODROP;
     o.unequip(it, true);
     it.forceMove(this);
@@ -375,13 +379,17 @@ export class ArmImplant extends CyberImp {
     }
     this.extended = it;
     it.itemFlags |= NODROP;
+    it.resistanceFlags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF;
+    it.slotFlags = 0;
+    it.materials = null;
+    if (it instanceof ArmImplantFlash) it.lightRange = 7;
     if (!o.putInHand(it, hand)) {
       this.extended = null;
       it.itemFlags &= ~NODROP;
       return o.toChat(`<span class='warning'>Your ${e(this.name)} fails to activate!</span>`);
     }
     o.activeHand = hand;
-    o.visibleMessage(`<span class='notice'>${e(o.name)} extends ${e(it.name)} from their ${hand ? "right" : "left"} arm.</span>`, `<span class='notice'>You extend ${e(it.name)} from your ${hand ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
+    o.visibleMessage(`<span class='notice'>${e(o.name)} extends ${e(it.name)} from ${pTheir(o)} ${hand ? "right" : "left"} arm.</span>`, `<span class='notice'>You extend ${e(it.name)} from your ${hand ? "right" : "left"} arm.</span>`, "<span class='italics'>You hear a short mechanical noise.</span>");
     o.playSound("sound/mecha/mechmove03.ogg", 50, true);
     o.updateHud();
   }
@@ -407,6 +415,25 @@ export class ArmImplant extends CyberImp {
     return true;
   }
 }
+
+/** /obj/item/organ/cyberimp/arm/gun: a strong enough EMP blows it up inside the arm */
+export class ArmGunImplant extends ArmImplant {
+  override type = "/obj/item/organ/cyberimp/arm/gun";
+  override empAct(severity: number) {
+    super.empAct(severity);
+    const o = this.owner;
+    if (!o || this.failing || !prob(30 / severity)) return;
+    this.retract();
+    o.visibleMessage(`<span class='danger'>A loud bang comes from ${e(o.name)}'s ${this.side()} arm!</span>`);
+    o.playSound("sound/weapons/flashbang.ogg", 100, true);
+    o.toChat(`<span class='userdanger'>You feel an explosion erupt inside your ${this.side()} arm as your implant breaks!</span>`);
+    o.adjustFireStacks(20);
+    o.igniteMob();
+    o.adjustFireLoss(25);
+    this.organFlags |= ORGAN_FAILING;
+  }
+}
+
 // ---- the autosurgeon ----
 export class Autosurgeon extends Item {
   /** attack_self_tk(): no telekinetic surgery */
@@ -472,10 +499,11 @@ world.events.on("mobStunned", (m: Living) => {
 export function hasBreathingTube(h: Human) {
   return organs(h).some((o) => o instanceof BreathingTube);
 }
-/** For space movement: implanted thrusters that are on */
-export function implantThrusters(h: Human): Thrusters | null {
-  return (organs(h).find((o) => o instanceof Thrusters && o.on) as Thrusters | undefined) ?? null;
-}
+// move_react(): every step uses a little gas
+world.events.on("newtonianMove", (AM: unknown) => {
+  if (!(AM instanceof Carbon)) return;
+  for (const o of organs(AM)) if (o instanceof Thrusters && o.on) o.allowThrust(0.01);
+});
 
 registerType("/obj/item/organ/cyberimp", CyberImp);
 registerType("/obj/item/organ/cyberimp/eyes/hud", HudImplant);
@@ -487,5 +515,5 @@ registerType("/obj/item/organ/cyberimp/chest/nutriment", NutrimentPump);
 registerType("/obj/item/organ/cyberimp/chest/reviver", Reviver);
 registerType("/obj/item/organ/cyberimp/chest/thrusters", Thrusters);
 registerType("/obj/item/organ/cyberimp/arm", ArmImplant);
+registerType("/obj/item/organ/cyberimp/arm/gun", ArmGunImplant);
 registerType("/obj/item/autosurgeon", Autosurgeon);
-void pick;

@@ -1,6 +1,7 @@
 // /mob/living/carbon and /mob/living/carbon/human. The main character of ss13.
 // a fleshy bag of organs in a jumpsuit, holding a toolbox, about to make poor decisions
-import { BulletAct, REFLECT_NORMAL } from "../../engine/atom";
+import { settings } from "../../config";
+import { BulletAct, REFLECT_NORMAL, EmpProtect } from "../../engine/atom";
 import { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY, BLOOD_VOLUME_BAD, BLOOD_VOLUME_SURVIVE, type BloodData } from "../reagents/blood_types";
 import type { Projectile } from "../combat/weapons";
 import { STAGE_THREE } from "../../engine/singularity_stage";
@@ -9,18 +10,19 @@ import { hotspotExpose } from "../atmos/air";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { Mind } from "../mind";
 import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
-import { dirTo, ALL_DIRS, CARDINALS, turnAround, maskedIcon } from "@vmstation/shared";
+import { dirTo, ALL_DIRS, EAST, NORTH, SOUTH, WEST, maskedIcon } from "@vmstation/shared";
 import { NO_FEMALE_UNIFORM, FEMALE_UNIFORM_FULL } from "../items/clothing_defines";
+import { HumanRide } from "./riding";
 import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
 import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams, whileEquipping } from "../../engine/mob";
 import type { Clothing, Gloves, IdCard, Shoes } from "../items/items";
 import type { Cleanable } from "../effects/effects";
 import { BLOOD_LOSS_IN_SPREAD, BLOOD_LOSS_PER_STEP } from "../blood_states";
 import type { Pda } from "../items/pda";
-import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY, TRIGGER_GUARD_NORMAL, BodyCover, FlagsInv, type AttackType } from "../../engine/item";
+import { Item, ABSTRACT, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, TRIGGER_GUARD_NORMAL, BodyCover, FlagsInv, type AttackType } from "../../engine/item";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { Atom, escapeHtml, ColourPriority, ON_BORDER_1 } from "../../engine/atom";
+import { Atom, escapeHtml, ColourPriority } from "../../engine/atom";
 import { type ArmorType, UNACIDABLE } from "../../engine/obj";
 import { doSparks } from "../effects/effects";
 import type { Slime } from "./slime";
@@ -29,7 +31,7 @@ import { loadCorpseRot } from "../components/rot";
 import { registerType } from "../../engine/registry";
 import { dmiPath } from "../../engine/iconpaths";
 import { world } from "../../engine/world";
-import { subtypesOf, resolvedVars, define, initial } from "../../engine/typetree";
+import { resolvedVars, define, initial } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { HULK, TK, STONER } from "../genetics/mutation";
 import { tkMaxRangeCheck } from "../telekinesis";
@@ -37,11 +39,11 @@ import { openUI, closeUIFor } from "../ui";
 import type { Tank } from "../items/tanks";
 import { aAn, capitalize, theName, displayTimeText, pAre, pDo, pHave, pick, prob, pS, pTheir, pThem, pThey, rand, shuffle } from "../util";
 import { ghostOf } from "./observer";
-import { skinToneHex, hairState, facialHairState, underwearState, accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
+import { accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } from "./appearance_data";
 import { newSpecies, speciesHooks, type Species } from "./species";
 import { Physiology } from "./physiology";
 import { addBloodDNA, addFingerprint, returnBloodDNA } from "../forensics";
-import { SpeciesTrait } from "./species_defines";
+import { SpeciesTrait, BODYTEMP_NORMAL, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_WELL_FED, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING, NUTRITION_LEVEL_FAT } from "./species_defines";
 import { MobLayer, overlayLayer } from "./mob_layers";
 import { randomBloodType, randomFeatures } from "./names";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -55,9 +57,10 @@ import { Reagents } from "../reagents/holder";
 import type { Reagent } from "../reagents/reagent";
 import type { Account } from "../economy";
 import { getAccount } from "../bank_accounts";
-import { Trait, SPECIES_TRAIT, EYES_COVERED } from "../../engine/traits";
+import { Trait, EYES_COVERED } from "../../engine/traits";
 import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 import { honkify } from "../cluwne";
+export { NUTRITION_LEVEL_FULL } from "./species_defines";
 
 /** Weighted pick from {thing: weight} */
 function pickWeighted(w: Record<string, number>): string {
@@ -107,6 +110,8 @@ function wornStateOf(item: Item, slot: SlotName): string {
   return item.iconState;
 }
 /** GLOB.limb_icon_cache: the limbs drawn for each render key */
+/** Only for telling who's so close to death that they hear the other side */
+const HEALTH_THRESHOLD_NEARDEATH = -90;
 const LIMB_ICON_CACHE = new Map<string, Overlay[]>();
 /** The slot each flags_inv bit hides, for check_obscured_slots() */
 const OBSCURING_FLAGS: readonly (readonly [FlagsInv, SlotName])[] = [
@@ -129,7 +134,6 @@ export const ALL_SLOTS: SlotName[] = ["w_uniform", "wear_suit", "shoes", "gloves
 
 // ---- carbon ----
 // Body temperature (__DEFINES/atmospherics.dm)
-const BODYTEMP_NORMAL = 310.15;
 const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
 const BODYTEMP_COLD_DAMAGE_LIMIT = BODYTEMP_NORMAL - 50;
 // Radiation (__DEFINES/radiation.dm)
@@ -148,19 +152,9 @@ export const DISGUST_LEVEL_DISGUSTED = 75;
 export const DISGUST_LEVEL_VERYGROSS = 50;
 export const DISGUST_LEVEL_GROSS = 25;
 
-/** ATTACK_EFFECT_KICK: the verb and the animation for a blow at someone on the floor */
-const ATTACK_EFFECT_KICK = "kick";
 /** GLOB.hit_appends: what a stun punch knocks out of someone mid-sentence */
 export const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
-// The shove (combat.dm), in deciseconds
-const SHOVE_KNOCKDOWN_SOLID = 30;
-const SHOVE_KNOCKDOWN_HUMAN = 30;
-const SHOVE_KNOCKDOWN_TABLE = 30;
-const SHOVE_KNOCKDOWN_COLLATERAL = 10;
-const SHOVE_CHAIN_PARALYZE = 40;
-const SHOVE_SLOWDOWN_LENGTH = 30;
-/** a multiplier */
-const SHOVE_SLOWDOWN_STRENGTH = 0.85;
+// The shove (combat.dm)
 const MOVESPEED_ID_SHOVE = "SHOVE";
 /** GLOB.shove_disarming_types: what a second shove knocks out of someone's hand */
 const SHOVE_DISARMING_TYPE = "/obj/item/gun";
@@ -196,10 +190,39 @@ const CHANGELING_DRAIN = "drain";
 
 /** SCAN_REAGENTS in clothing_flags (items.ts ClothingFlag.ScanReagents) */
 const SCAN_REAGENTS = 1 << 9;
+/** CRAWLING_ADD_SLOWDOWN and SOFTCRIT_ADD_SLOWDOWN */
+const CRAWLING_ADD_SLOWDOWN = 4;
+const SOFTCRIT_ADD_SLOWDOWN = 2;
+
 export class Carbon extends Living {
+  /** movement_delay(): a tighter grab, missing legs (and then arms), leg cuffs, crawling and soft crit all slow them down */
+  override movementDelay(): number {
+    const flightpack = (this.getSlot("back") as (Item & { flight?: boolean }) | null)?.flight;
+    let d = super.movementDelay() + this.grabState * (flightpack ? 3 : 1);
+    if (!this.getLegIgnore()) {
+      const legs = this.getNumLegs();
+      d += 6 - 3 * legs;
+      // Crawling is harder with fewer arms
+      if (!legs) d += 6 - 3 * this.getNumArms();
+      const cuffs = this.getSlot("legcuffed");
+      if (cuffs) d += cuffs.slowdown;
+    }
+    if (this.lying) d += CRAWLING_ADD_SLOWDOWN;
+    if (this.stat === Stat.SoftCrit) d += SOFTCRIT_ADD_SLOWDOWN;
+    return d;
+  }
   /** fall(): it's the turf's handle_fall(), so it doesn't call the mob's, which does nothing */
   override fall(forced: boolean) {
     (this.loc as Turf | null)?.handleFall?.(this, forced);
+  }
+  /** rotate_on_lying: alien larvae and humanoids have sprites for lying down instead */
+  rotateOnLying = true;
+  /** carbon/update_transform(): turned to the angle they lie at, a little lower, and on their side rather than their face */
+  override updateTransform() {
+    if (this.lying === this.lyingPrev || !this.rotateOnLying) return;
+    this.turn = (this.turn + this.lying - this.lyingPrev + 360) % 360;
+    this.pixelY = this.getStandardPixelYOffset(this.lying);
+    if (this.lying && !this.lyingPrev && this.dir & (EAST | WEST)) this.dir = pick([NORTH, SOUTH]);
   }
   override canMobAutoclick(object: Atom, params: Record<string, number>): number {
     return this.getActiveHeld()?.canItemAutoclick(object, params) ?? 0;
@@ -347,6 +370,17 @@ export class Carbon extends Living {
     return result;
   }
 
+  /** Cuffed (update_handcuffed()): the hands empty and let go of whatever they were pulling */
+  cuffHands(cuffs: Item) {
+    this.equipToSlot(cuffs, "handcuffed", true);
+    this.dropAllHeld();
+    this.stopPulling();
+  }
+  /** The handcuffs are off, and whatever only holds the cuffed lets go */
+  uncuffed() {
+    this.handcuffed = null;
+    if (this.buckledTo?.buckleRequiresRestraints) this.buckledTo.unbuckleMob(this);
+  }
   /** clear_cuffs(): only handcuffs or legcuffs, and not while buckled; broken ones are gone, removed ones drop */
   clearCuffs(I: Item, cuffBreak: CuffBreak): boolean {
     if (!I.loc || this.buckledTo) return false;
@@ -356,7 +390,7 @@ export class Carbon extends Living {
     this.toChat(`<span class='notice'>You successfully ${verb} ${escapeHtml(I.name)}.</span>`);
     const wasHandcuffs = I === this.handcuffed;
     this.unequip(I, true);
-    if (wasHandcuffs) this.handcuffed = null;
+    if (wasHandcuffs) this.uncuffed();
     else this.legcuffed = null;
     this.updateHud();
     if (cuffBreak) {
@@ -436,8 +470,7 @@ export class Carbon extends Living {
 
   /** is_muzzled() */
   override isMuzzled(): boolean {
-    const C = this as Carbon & { slots?: Record<string, Item | null>; wearMask?: Item | null };
-    return !!(C.slots?.wear_mask ?? C.wearMask)?.isType("/obj/item/clothing/mask/muzzle");
+    return !!this.getSlot("wear_mask")?.isType("/obj/item/clothing/mask/muzzle");
   }
 
   /** help_shake_act(): shaking someone up off the floor, or a hug, either of which brings them round a little */
@@ -711,6 +744,10 @@ export class Carbon extends Living {
   override getNumArms(checkDisabled = true) {
     return this.bodyparts.filter((B) => (B.bodyZone === "l_arm" || B.bodyZone === "r_arm") && (!checkDisabled || !B.disabled)).length;
   }
+  /** get_arm_ignore(): those who can be cuffed without two arms */
+  getArmIgnore() {
+    return false;
+  }
   /** update_mobility(): no arms and no legs, no moving */
   override canMove() {
     return super.canMove() && (this.getLegIgnore() || this.getNumArms() > 0 || this.getNumLegs() > 0);
@@ -776,7 +813,7 @@ export class Carbon extends Living {
     return amount;
   }
   /** setStaminaLoss() */
-  setStaminaLoss(amount: number) {
+  override setStaminaLoss(amount: number) {
     const diff = amount - this.getStaminaLoss();
     if (diff) this.adjustStaminaLoss(diff);
   }
@@ -813,15 +850,39 @@ export class Carbon extends Living {
     if (this.maxHealth - this.getFireLoss() < HEALTH_THRESHOLD_DEAD && this.stat === Stat.Dead) this.becomeHusk("burn");
   }
 
-  /** fully_heal(): every limb mended; an admin heal grows back lost limbs too */
-  override fullyHeal(admin = false) {
+  /** fully_heal(): clean blood, sound organs and an untroubled mind; an admin's replaces what's missing and frees it */
+  override fullyHeal(adminRevive = false) {
+    const R = this.reagents;
+    R?.clear();
+    for (const addiction of [...(R?.addictionList ?? [])]) R?.removeAddiction(addiction);
     for (const O of Carbon.internalOrgans?.(this) ?? []) O.setDamage(0);
     const B = this.getOrganSlot("brain");
     if (B) B.brainDeath = false;
-    if (admin) regenerateLimbs(this);
-    if (this instanceof Human) this.removeAllEmbeddedObjects();
+    if (adminRevive) {
+      regenerateLimbs(this);
+      this.regenerateOrgans();
+      for (const I of this.contents.filter((c): c is Item => c.isType("/obj/item/restraints"))) {
+        this.unequip(I, true);
+        I.qdel();
+      }
+    }
+    // The diseases (but for the good ones) and the brain's traumas
+    world.events.emit("carbonFullyHeal", this);
+    this.setDisgust(0);
+    super.fullyHeal(adminRevive);
+    // Ears after the traits, since they check whether we're deaf
+    world.events.emit("restoreEars", this);
+  }
+  protected override healAllDamage() {
     for (const BP of this.bodyparts) BP.healDamage(Infinity, Infinity, Infinity, null, false);
-    super.fullyHeal(admin);
+    super.healAllDamage();
+  }
+
+  /** Set by antag/changeling.ts: changelings don't need their brains */
+  static livesWithoutBrain: ((C: Carbon) => boolean) | null = null;
+  /** carbon/can_be_revived(): not without a brain, unless it's a changeling */
+  override canBeRevived() {
+    return super.canBeRevived() && (!!this.getOrganSlot("brain") || !!Carbon.livesWithoutBrain?.(this));
   }
 
   /** carbon/electrocute_act: shocks pass along grabs, stun, jitter, then a second stun */
@@ -1011,6 +1072,13 @@ export class Carbon extends Living {
     if (this.stat === Stat.Dead || this.hasTrait(Trait.Godmode)) return;
     if (this.stat === Stat.Unconscious) this.blindEyes(1);
     else this.adjustBlindness(-1);
+    // Someone so close to death hears the other side
+    const nearDeath = this.stat === Stat.Unconscious && settings.game.nearDeathExperience && this.health <= HEALTH_THRESHOLD_NEARDEATH && !this.hasTrait(Trait.NoDeath);
+    if (nearDeath) this.traits.add(Trait.SixthSense, "near-death");
+    else this.traits.delete(Trait.SixthSense, "near-death");
+  }
+  protected override suffocated() {
+    return this.getOxyLoss() > 50;
   }
   /** adjust_disgust() */
   adjustDisgust(amount: number) {
@@ -1061,18 +1129,126 @@ export class Carbon extends Living {
     // handle_changeling(): a changeling's chemicals come back, dead or alive
     Carbon.handleChangelingHook?.(this, seconds);
     if (this.stat === Stat.Dead) return;
-    // handle_status_effects(): drowsiness wears off faster while resting
+    // Per-life effects that other modules hang off the carbon's Life() (hallucinations, banes, holy water)
+    world.events.emit("metabolize", this, seconds);
+  }
+
+  /** carbon/examine(): monkeys and xenomorphs; people have a fuller one of their own */
+  override examine(user: Mob): string[] {
+    const They = pThey(this, true);
+    const Their = pTheir(this, true);
+    const their = pTheir(this);
+    const are = pAre(this);
+    const s = pS(this);
+    const ex = (I: Item) => I.getExamineString(user);
+    const { handcuffed, head, wear_mask: mask, neck, back } = this.slots as Partial<Record<SlotName, Item | null>>;
+    const obscured = this.checkObscuredSlots();
+    const out = [`<span class='info'>*---------*\nThis is ${this.iconHtml()} ${/^[A-Z]/.test(this.name) ? "" : /^[aeiou]/i.test(this.name) ? "an " : "a "}<EM>${escapeHtml(this.name)}</EM>!`];
+    if (handcuffed) out.push(`<span class='warning'>${They} ${are} ${handcuffed.iconHtml()} handcuffed!</span>`);
+    if (head) out.push(`${They} ${are} wearing ${ex(head)} on ${their} head. `);
+    if (mask && !obscured.includes("wear_mask")) out.push(`${They} ${are} wearing ${ex(mask)} on ${their} face.`);
+    if (neck && !obscured.includes("neck")) out.push(`${They} ${are} wearing ${ex(neck)} around ${their} neck.`);
+    this.held.forEach((I, i) => {
+      if (I && !(I.itemFlags & ABSTRACT)) out.push(`${They} ${are} holding ${ex(I)} in ${their} ${heldIndexName(i + 1)}.`);
+    });
+    if (back) out.push(`${They} ${pHave(this)} ${ex(back)} on ${their} back.`);
+    const dead = this.stat === Stat.Dead;
+    if (dead) {
+      if (this.getOrganSlot("brain")) out.push(`<span class='deadsay'>${They} ${are} limp and unresponsive, with no signs of life.</span>`);
+      else if (this.getBodypart("head")) out.push(`<span class='deadsay'>It appears that ${their} brain is missing...</span>`);
+    }
+    for (const zone of ["head", "chest", "r_arm", "l_arm", "r_leg", "l_leg"]) {
+      if (!this.getBodypart(zone)) out.push(`<span class='${zone === "head" ? "deadsay" : "warning"}'><B>${Their} ${parseZone(zone)} is missing!</B></span>`);
+    }
+
+    const msg: string[] = [];
+    const degree = (amount: number, minor: string, moderate: string, severe: string) => {
+      if (amount) msg.push(amount < 25 ? `${minor}\n` : amount < 50 ? `${moderate}\n` : `<B>${severe}</B>\n`);
+    };
+    // fake healthy
+    if (!(user === this && this.screwyHud === "healthy")) {
+      const have = `${They} ${pHave(this)}`;
+      degree(this.getBruteLoss(), `${have} minor bruising.`, `${have} <b>moderate</b> bruising!`, `${have} severe bruising!`);
+      degree(this.getFireLoss(), `${have} minor burns.`, `${have} <b>moderate</b> burns!`, `${have} severe burns!`);
+      degree(this.getCloneLoss(), `${They} ${are} slightly deformed.`, `${They} ${are} <b>moderately</b> deformed!`, `${They} ${are} severely deformed!`);
+    }
+    if (this.hasTrait(Trait.Dumb)) msg.push(`${They} seem${s} to be clumsy and unable to think.\n`);
+    if (this.fireStacks > 0) msg.push(`${They} ${are} covered in something flammable.\n`);
+    if (this.fireStacks < 0) msg.push(`${They} look${s} a little soaked.\n`);
+    const puller = this.pulledBy as Living | null;
+    if (puller?.grabState) msg.push(`${They} ${are} restrained by ${escapeHtml(puller.name)}'s grip.\n`);
+    if (msg.length) out.push(`<span class='warning'>${msg.join("")}</span>`);
+
+    if (!dead) {
+      if (this.stat === Stat.Unconscious) out.push(`${They} ${are}n't responding to anything around ${pThem(this)} and seems to be asleep.`);
+      else if (this.inCritical()) out.push(`${Their} breathing is shallow and labored.`);
+      if (this.digitalCamo) out.push(`${They} ${are} moving ${their} body in an unnatural and blatantly unsimian manner.`);
+    }
+    const traitExam = this.commonTraitExamine();
+    if (traitExam !== null) out.push(traitExam);
+    out.push("*---------*</span>");
+    return out;
+  }
+  /** common_trait_examine() */
+  commonTraitExamine(): string | null {
+    if (this.hasTrait(Trait.Dissected)) return "<span class='notice'>This body has been dissected and analyzed. It is no longer worth experimenting on.</span><br>";
+    return null;
+  }
+
+  /** The drunkenness in handle_status_effects(), set by medical/drunkenness.ts */
+  static handleDrunkennessHook: ((C: Carbon) => void) | null = null;
+  /** carbon/handle_status_effects(): drugs, drink, dizziness, jitters and the rest. Lying down helps against some */
+  override handleStatusEffects(ticks: number) {
+    super.handleStatusEffects(ticks);
+    const resting = (1 + (this.resting ? 4 : 0)) * ticks;
+    if (this.dizziness) {
+      this.swayView();
+      this.dizziness = Math.max(this.dizziness - resting, 0);
+    }
     if (this.drowsyness) {
-      const restingpwr = 1 + 4 * (this.resting ? 1 : 0);
-      this.drowsyness = Math.max(this.drowsyness - restingpwr * (seconds / 2), 0);
+      this.drowsyness = Math.max(this.drowsyness - resting, 0);
       this.blurEyes(2);
-      if (prob(5 * (seconds / 2))) {
-        this.sleeping(20 + this.amountSleeping());
+      if (prob(5)) {
+        this.adjustSleeping(20);
         this.unconscious(100);
       }
     }
-    // Per-life effects that other modules hang off the carbon's Life() (hallucinations, banes, holy water)
-    world.events.emit("metabolize", this, seconds);
+    if (this.jitteriness) {
+      this.doJitterAnimation(this.jitteriness);
+      this.jitteriness = Math.max(this.jitteriness - resting, 0);
+      world.events.emit("moodEvent", this, "jittery", "jittery");
+    } else world.events.emit("clearMoodEvent", this, "jittery");
+    if (this.stuttering) this.stuttering = Math.max(this.stuttering - ticks, 0);
+    if (this.slurring) this.slurring = Math.max(this.slurring - ticks, 0);
+    if (this.cultslurring) this.cultslurring = Math.max(this.cultslurring - ticks, 0);
+    if (this.silent) this.silent = Math.max(this.silent - ticks, 0);
+    if (this.druggy) this.adjustDrugginess(-1);
+    if (this.drunkenness) Carbon.handleDrunkennessHook?.(this);
+  }
+  /** Dizziness: the view lurches twice, three deciseconds each, further the dizzier they are, then back */
+  private swayView() {
+    const C = this.client;
+    if (!C) return;
+    const { dizziness } = this;
+    const degrees = Math.PI / 180;
+    const amplitude = dizziness * (Math.sin(dizziness * world.time * degrees) + 1);
+    let swayedX = 0;
+    let swayedY = 0;
+    const lurch = () => {
+      const x = amplitude * Math.sin(dizziness * world.time * degrees);
+      const y = amplitude * Math.cos(dizziness * world.time * degrees);
+      swayedX += x;
+      swayedY += y;
+      C.pixelX += x;
+      C.pixelY += y;
+    };
+    // On the clock rather than on us: the view comes back even if we are gone by then
+    lurch();
+    setTimeout(lurch, 300);
+    setTimeout(() => {
+      C.pixelX -= swayedX;
+      C.pixelY -= swayedY;
+    }, 600);
   }
 
   /** check_cremation(): burning with the chest at full damage, the limbs go one by one, then the head, then the rest to ash */
@@ -1135,16 +1311,15 @@ export class Carbon extends Living {
       this.updateHud();
       return;
     }
-    const h = this as unknown as Human;
-    const mask = h.slots?.wear_mask as any;
-    const helmet = h.slots?.head as any;
+    const mask = this.slots.wear_mask as any;
+    const helmet = this.slots.head as any;
     // MASKINTERNALS = 8, STOPSPRESSUREDAMAGE = 2 (original clothing_flags)
     if (!((mask?.clothingFlags & 8) || (helmet?.clothingFlags & 2) || this.contents.some((o) => o.isType("/obj/item/organ/cyberimp/mouth/breathing_tube")))) {
       this.toChat("<span class='warning'>You are not wearing an internals mask!</span>");
       return;
     }
     // Hands first, then back, belt, suit storage, pockets. Same order as the original
-    const candidates = [this.getActiveHeld(), this.getInactiveHeld(), h.slots?.back, h.slots?.belt, h.slots?.s_store, h.slots?.l_store, h.slots?.r_store];
+    const candidates = [this.getActiveHeld(), this.getInactiveHeld(), this.slots.back, this.slots.belt, this.slots.s_store, this.slots.l_store, this.slots.r_store];
     const tank = candidates.find((i) => i && (i as any).air && i.isType("/obj/item/tank"));
     if (!tank) {
       this.toChat("<span class='warning'>You don't have a tank!</span>");
@@ -1160,11 +1335,154 @@ export class Carbon extends Living {
     return lying ? -6 : super.getStandardPixelYOffset(lying);
   }
 
-  /** get_item_by_slot(): a carbon's worn slots are a human's; what any carbon has are its cuffs */
+  // ---- what we wear ----
+  /** The stuff we're wearing. can_equip() says which slots a kind of carbon has */
+  slots: Partial<Record<SlotName, Item | null>> = {};
+
+  /** get_item_by_slot(), hands included */
   override getSlot(slot: string): Item | null {
+    if (slot === "l_hand") return this.held[0];
+    if (slot === "r_hand") return this.held[1];
     if (slot === "handcuffed") return this.handcuffed;
     if (slot === "legcuffed") return this.legcuffed;
+    return this.slots[slot as SlotName] ?? null;
+  }
+
+  override isEquipped(thing: Movable): boolean {
+    return thing instanceof Item && this.slotOf(thing) !== null;
+  }
+  slotOf(item: Item): string | null {
+    const hi = this.held.indexOf(item);
+    if (hi >= 0) return this.handSlotName(hi);
+    for (const s of ALL_SLOTS) if (this.slots[s] === item) return s;
     return null;
+  }
+
+  /** All worn + held items */
+  allItems(): Item[] {
+    const out: Item[] = [];
+    for (const h of this.held) if (h) out.push(h);
+    for (const s of ALL_SLOTS) {
+      const i = this.slots[s];
+      if (i) out.push(i);
+    }
+    return out;
+  }
+
+  /** Put an item into a slot. It has to be in our hands or nowhere. Returns success */
+  override equipToSlot(item: Item, slot: SlotName, force = false): boolean {
+    if (!force && !this.canEquip(item, slot)) return false;
+    if (this.slots[slot]) return false;
+    if (this.isHolding(item)) this.unequip(item, true);
+    else if (item.holder === this) this.unequip(item, true);
+    item.forceMove(this);
+    this.slots[slot] = item;
+    item.layer = 20;
+    whileEquipping(item, () => item.equipped(this, slot));
+    world.events.emit("itemEquipped", item, this, slot);
+    if (slot === "handcuffed") this.handcuffed = item;
+    if (slot === "legcuffed") this.legcuffed = item;
+    // Prescription lenses
+    if (slot === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0)) {
+      this.clearFullscreen("nearsighted");
+      this.clearFullscreen("eye_damage");
+    }
+    // when equipping a straightjacket, you can't pull if restrained
+    if (slot === "wear_suit" && item.breakouttime) this.stopPulling();
+    world.events.emit("equipChanged", this);
+    this.updateIcon();
+    this.updateHud();
+    return true;
+  }
+
+  /** Dragging an item onto a hud slot */
+  equipFromDrag(item: Item, slot: string) {
+    if (!this.isHolding(item) && item.loc !== this) return;
+    if (slot === "l_hand" || slot === "r_hand") {
+      const hand = slot === "l_hand" ? 0 : 1;
+      if (this.held[hand]) return;
+      if (!item.allowMouseDropToHand(this)) return;
+      if (this.slotOf(item)) this.unequip(item, true);
+      this.putInHand(item, hand);
+      return;
+    }
+    this.equipToSlot(item, slot as SlotName);
+  }
+
+  /** Tries every slot until one works. Used by outfits and "equip" hotkey */
+  equipToAppropriateSlot(item: Item): boolean {
+    const order: SlotName[] = ["back", "wear_id", "w_uniform", "wear_suit", "wear_mask", "head", "neck", "shoes", "gloves", "ears", "glasses", "belt", "s_store", "l_store", "r_store"];
+    const priority = (item.slotEquipmentPriority() as SlotName[] | null) ?? order;
+    for (const s of priority) if (this.canEquip(item, s, true) && this.equipToSlot(item, s)) return true;
+    return false;
+  }
+
+  override unequip(item: Item, silent = false): string | null {
+    if (!item) return null;
+    const res = { blocked: false };
+    world.events.emit("tryUnequip", this, item, res);
+    if (res.blocked && !this.destroyed) return null;
+    const handSlot = super.unequip(item, silent);
+    if (handSlot) return handSlot;
+    for (const s of ALL_SLOTS) {
+      if (this.slots[s] === item) {
+        this.slots[s] = null;
+        if (s === "handcuffed") this.uncuffed();
+        if (s === "legcuffed") this.legcuffed = null;
+        if (s === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0) && this.hasTrait(Trait.Nearsight)) this.overlayFullscreen("nearsighted", Fullscreen.Impaired, 1);
+        if (!silent) item.dropped(this);
+        world.events.emit("itemUnequipped", item, this);
+        world.events.emit("equipChanged", this);
+        // Taking off your jumpsuit drops the stuff that clips onto it. Tg did this too
+        if (s === "w_uniform") {
+          for (const dep of ["l_store", "r_store", "wear_id", "belt"] as SlotName[]) {
+            const d = this.slots[dep];
+            if (d) {
+              this.unequip(d);
+              d.forceMove(this.getTurf());
+            }
+          }
+        }
+        if (s === "wear_suit" && this.slots.s_store) {
+          const d = this.slots.s_store;
+          this.unequip(d);
+          d.forceMove(this.getTurf());
+        }
+        // when unequipping a straightjacket, the suit was restraining
+        if (s === "wear_suit" && item.breakouttime) this.dropAllHeld();
+        this.updateIcon();
+        this.updateHud();
+        return s;
+      }
+    }
+    return null;
+  }
+
+  /** dropItemToGround(): anything held or worn, unless it's stuck on; true when it came off */
+  override dropItemToGround(item: Item): boolean {
+    if (this.isHolding(item)) return this.dropItem(item);
+    if (item.loc !== this || item.itemFlags & NODROP) return false;
+    if (!this.unequip(item, true)) return false;
+    const t = this.getTurf();
+    if (t) item.forceMove(t);
+    item.resetLayer();
+    item.dropped(this);
+    return true;
+  }
+
+  /** Take something off and drop it at our feet */
+  dropFromSlot(slot: SlotName) {
+    const item = this.slots[slot];
+    if (!item) return;
+    this.unequip(item);
+    const t = this.getTurf();
+    if (t) item.forceMove(t);
+    item.resetLayer();
+  }
+
+  override unequipEverything() {
+    for (const I of this.getEquippedItems(true)) this.dropItemToGround(I);
+    super.unequipEverything();
   }
 
   /** get_equipped_items(): the back, head, mask and neck */
@@ -1187,6 +1505,92 @@ export class Carbon extends Living {
     const obscured: SlotName[] = [];
     for (const [flag, slot] of OBSCURING_FLAGS) if (hiddenSlots & flag) obscured.push(slot);
     return obscured;
+  }
+
+  // ---- appearance (carbon/update_icons.dm) ----
+  /** icon_render_key: the look of the limbs last drawn */
+  protected iconRenderKey = "";
+  /** overlays_standing[BODYPARTS_LAYER] */
+  protected bodypartsStanding: Overlay[] = [];
+  /** update_body_parts(): the limbs, redrawn (or taken from the cache) only when the render key changes */
+  protected updateBodyParts() {
+    const oldkey = this.iconRenderKey;
+    this.iconRenderKey = this.generateIconRenderKey();
+    if (oldkey === this.iconRenderKey) return;
+    this.bodypartsStanding = [];
+    for (const BP of this.bodyparts) BP.updateLimb();
+    const cached = LIMB_ICON_CACHE.get(this.iconRenderKey);
+    if (cached) {
+      this.bodypartsStanding = cached;
+      return;
+    }
+    const newLimbs: Overlay[] = [];
+    for (const BP of this.bodyparts) newLimbs.push(...BP.getLimbIcon());
+    if (newLimbs.length) {
+      this.bodypartsStanding = newLimbs;
+      LIMB_ICON_CACHE.set(this.iconRenderKey, newLimbs);
+    }
+  }
+  /** generate_icon_render_key() */
+  protected generateIconRenderKey(): string {
+    let key = "";
+    for (const BP of this.bodyparts) {
+      key += `-${BP.bodyZone}`;
+      if (BP.useDigitigrade) key += `-digitigrade${BP.useDigitigrade}`;
+      if (BP.animalOrigin) key += `-${BP.animalOrigin}`;
+      key += BP.status === BODYPART_ORGANIC ? "-organic" : "-robotic";
+    }
+    if (this.hasTrait(Trait.Husk)) key += "-husk";
+    return key;
+  }
+  /** An item as it looks worn in a slot */
+  protected wornOverlaysOf(slot: SlotName, item: Item): Overlay[] {
+    const layer = overlayLayer(WORN_LAYER[slot] ?? MobLayer.Uniform);
+    if (slot === "handcuffed") return [{ icon: "icons/mob/mob", state: "handcuff1", layer }];
+    if (slot === "legcuffed") return [{ icon: "icons/mob/mob", state: "legcuff1", layer }];
+    if (slot === "wear_id") return [{ icon: "icons/mob/mob", state: "id", layer }];
+    // build_worn_icon(): alternate_worn_layer over the slot's own
+    const wornLayer = item.alternateWornLayer ? overlayLayer(item.alternateWornLayer) : layer;
+    // worn_overlays(): extra layers an item draws on top of itself (damage, blood, the cult's shield aura)
+    const o: Overlay[] = [...((item as Item & { wornOverlays?(layer: number): Overlay[] }).wornOverlays?.(wornLayer) ?? [])];
+    o.push(item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), wornLayer, wornStateOf(item, slot)));
+    return o;
+  }
+  /** Whether a worn slot is drawn: nothing on a head that's gone, or under what covers it */
+  protected showsWorn(slot: SlotName): boolean {
+    if (slot === "l_store" || slot === "r_store") return false;
+    if (slot === "head" || slot === "wear_mask") {
+      if (!this.getBodypart("head")) return false;
+    }
+    return (slot !== "wear_mask" && slot !== "neck") || !this.checkObscuredSlots().includes(slot);
+  }
+  protected wornOverlays(): Overlay[] {
+    const o: Overlay[] = [];
+    for (const slot of ALL_SLOTS) {
+      const item = this.getSlot(slot);
+      if (item && this.showsWorn(slot)) o.push(...this.wornOverlaysOf(slot, item));
+    }
+    return o;
+  }
+  /** update_inv_hands() */
+  protected heldOverlays(): Overlay[] {
+    const layer = overlayLayer(MobLayer.Hands);
+    return this.held.flatMap((I, i) => (I?.inhandOverlays(i % 2 ? "r" : "l") ?? []).map((o) => ({ ...o, layer })));
+  }
+  /** fakefire(): looks on fire without burning */
+  private fakeBurning = false;
+  override fakeFire() {
+    this.fakeBurning = true;
+    this.updateIcon();
+  }
+  /** fakefireextinguish() */
+  override fakeFireExtinguish() {
+    this.fakeBurning = false;
+    this.updateIcon();
+  }
+  /** update_fire() */
+  protected fireOverlay(state = "Generic_mob_burning"): Overlay[] {
+    return this.onFire || this.fakeBurning ? [{ icon: "icons/mob/onfire", state, layer: overlayLayer(MobLayer.Fire) }] : [];
   }
 
   // ---- the strip panel (carbon.dm show_inv and Topic) ----
@@ -1366,7 +1770,7 @@ export class Carbon extends Living {
     if (damageType !== "brute" && damageType !== "burn") return;
     damageAmount *= 0.5;
     if (!defZone || defZone === "head") {
-      const slots = (this as Carbon & { slots?: Record<string, Item | null | undefined> }).slots ?? {};
+      const slots = this.slots;
       const hitClothes = slots.head ?? slots.neck ?? slots.wear_mask ?? null;
       hitClothes?.takeDamage(damageAmount, damageType, damageFlag, false);
     }
@@ -1376,7 +1780,7 @@ export class Carbon extends Living {
   override getPermeabilityProtection(): number {
     const zones = ["HANDS", "CHEST", "GROIN", "LEGS", "FEET", "ARMS", "HEAD"].map((z) => define<number>(z) ?? 0);
     const tally = new Map<number, number>();
-    const slots = (this as Carbon & { slots?: Record<string, Item | null | undefined> }).slots ?? {};
+    const slots = this.slots;
     for (const I of Object.values(slots)) {
       if (!I) continue;
       for (const zone of zones) if (I.bodyPartsCovered & zone) tally.set(zone, Math.max(1 - I.permeabilityCoefficient, tally.get(zone) ?? 0));
@@ -1389,16 +1793,15 @@ export class Carbon extends Living {
   /** is_mouth_covered(): a helmet or mask over the mouth */
   override isMouthCovered(headOnly = false, maskOnly = false): boolean {
     const MASKCOVERSMOUTH = 1 << 3, HEADCOVERSMOUTH = 1 << 4;
-    const S = (this as Carbon & { slots?: Record<string, Item | null> }).slots;
-    const head = S?.head ?? null;
-    const mask = S?.wear_mask ?? (this as Carbon & { wearMask?: Item | null }).wearMask ?? null;
+    const head = this.getSlot("head");
+    const mask = this.getSlot("wear_mask");
     return (!maskOnly && !!head && !!(head.flagsCover & HEADCOVERSMOUTH)) || (!headOnly && !!mask && !!(mask.flagsCover & MASKCOVERSMOUTH));
   }
 
   /** is_eyes_covered(): the helmet, mask or glasses over the eyes, if any */
   isEyesCovered(checkGlasses = true, checkHead = true, checkMask = true): Item | null {
     const GLASSESCOVERSEYES = 1 << 0, MASKCOVERSEYES = 1 << 1, HEADCOVERSEYES = 1 << 2;
-    const S = (this as Carbon & { slots?: Record<string, Item | null> }).slots;
+    const S = this.slots;
     const head = S?.head ?? null;
     const mask = S?.wear_mask ?? null;
     const glasses = S?.glasses ?? null;
@@ -1415,8 +1818,7 @@ export class Carbon extends Living {
   vomit(lostNutrition = 10, blood = false, stun = true, distance = 1, message = true, toxic = false, harm = true, force = false): boolean {
     void toxic;
     if ((this.hasTrait(Trait.NoHunger) || this.hasTrait(Trait.ToxinLover)) && !force) return true;
-    const self = this as Carbon & { nutrition?: number };
-    if ((self.nutrition ?? 400) < 100 && !blood) {
+    if (this.nutrition < 100 && !blood) {
       if (message) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} dry heaves!</span>`, "<span class='userdanger'>You try to throw up, but there's nothing in your stomach!</span>");
       if (stun) this.paralyze(200);
       return true;
@@ -1435,7 +1837,7 @@ export class Carbon extends Living {
     this.getTurf()?.playSound("sound/effects/splat.ogg", 50, true);
     let T = this.getTurf();
     if (!blood) {
-      if (self.nutrition !== undefined) self.nutrition = Math.max(0, self.nutrition - lostNutrition);
+      this.adjustNutrition(-lostNutrition);
       this.adjustToxLoss(-3);
     }
     for (let i = 0; i <= distance; i++) {
@@ -1481,6 +1883,17 @@ const INSULATING_SLOTS: readonly SlotName[] = ["head", "wear_suit", "w_uniform",
 const ONE_ATMOSPHERE = 101.325;
 /** STOPSPRESSUREDAMAGE */
 const STOPSPRESSUREDAMAGE = 1 << 1;
+
+/** HUMAN_CARRY_SLOWDOWN */
+const HUMAN_CARRY_SLOWDOWN = 0.35;
+/** can_ride_typecache */
+const CAN_RIDE_HUMAN = ["/mob/living/carbon/human", "/mob/living/simple_animal/slime", "/mob/living/simple_animal/parrot"];
+/** How someone is carried: the angle they lie at, and the hands it takes on either side */
+interface CarryOptions {
+  lying?: number;
+  handsNeeded?: number;
+  targetHandsNeeded?: number;
+}
 
 export class Human extends Carbon {
   /** forcesay(): whatever they were typing into the say verb is blurted out, with one of the appends tacked on */
@@ -1605,7 +2018,6 @@ export class Human extends Carbon {
   }
   override type = "/mob/living/carbon/human";
 
-
   /** human/electrocute_act: the gloves (and for tesla bolts, the suit) decide the siemens coefficient */
   override electrocuteAct(shockDamage: number, source: { name: string } | string, siemensCoeff = 1, safety = false, override = false, teslaShock = false, illusion = false, stun = true): number | false {
     const gloves = this.slots.gloves as (Item & { siemensCoefficient: number }) | null | undefined;
@@ -1665,16 +2077,6 @@ export class Human extends Carbon {
   backbag: string = "Department Backpack";
   /** dna.features: the mutant colour ("mcolor", hex without the #) and the mutant parts, random_features() to start */
   features: Record<string, string> = randomFeatures();
-  /** hunger. 400 = fed, 0 = starving */
-  nutrition = 400;
-  /** adjust_nutrition() */
-  adjustNutrition(change: number) {
-    this.nutrition = Math.max(0, this.nutrition + change);
-  }
-  /** set_nutrition() */
-  setNutrition(change: number) {
-    this.nutrition = Math.max(0, change);
-  }
   /** makeup. Original lip_style ("lipstick", "spray_face"...) and lip_color */
   lipStyle: string | null = null;
   lipColor: string | null = null;
@@ -1699,9 +2101,6 @@ export class Human extends Carbon {
   /** account_id: the bank account opened for their job */
   accountId: number | null = null;
   mindRole: string | null = null;
-  /** The stuff we're wearing */
-  slots: Partial<Record<SlotName, Item | null>> = {};
-
   /** get_equipped_items(): the carbon's back, head, mask and neck, then the rest of what's worn, pockets if asked */
   override getEquippedItems(includePockets = false): Item[] {
     const order: SlotName[] = ["back", "head", "wear_mask", "neck", "belt", "ears", "glasses", "gloves", "shoes", "wear_id", "wear_suit", "w_uniform"];
@@ -1798,11 +2197,6 @@ export class Human extends Carbon {
       }
     }
     return super.uiAct(user, action, params);
-  }
-
-  override unequipEverything() {
-    for (const I of this.getEquippedItems(true)) this.dropItemToGround(I);
-    super.unequipEverything();
   }
 
   /** ExtinguishMob(): the acid washes off what we're wearing and it goes out too */
@@ -1947,9 +2341,18 @@ export class Human extends Carbon {
     if (iconUpdate) this.updateIcon();
   }
 
-  override empAct(severity: number) {
-    super.empAct(severity);
+  /** emp_act(): robotic limbs overload */
+  override empAct(severity: number): number | void {
+    const protection = super.empAct(severity) ?? 0;
     this.species.onEmp?.(this, severity);
+    if (protection & EmpProtect.Contents) return protection;
+    const robotic = this.bodyparts.filter((L) => L.status === BODYPART_ROBOTIC);
+    if (robotic.length) this.toChat("<span class='userdanger'>You feel a sharp pain as your robotic limbs overload.</span>");
+    for (const L of robotic) {
+      L.receiveDamage(0, 10 / severity);
+      this.paralyze(200 / severity);
+    }
+    return protection;
   }
   override emagAct(user: Mob | null): boolean {
     return this.species.onEmag?.(this, user) ?? super.emagAct(user);
@@ -2005,10 +2408,19 @@ export class Human extends Carbon {
     }
     this.radAct(currentSize * 3);
   }
-  /** fully_heal(): the species' own healing first */
-  override fullyHeal(admin = false) {
+  /** regenerate_organs(): the species decides which */
+  override regenerateOrgans() {
+    this.species.regenerateOrgans(this);
+  }
+  /** fully_heal(): the species' own healing first, then what's stuck in it, its heart, the drink and the bad mutations */
+  override fullyHeal(adminRevive = false) {
     this.species.specFullyHeal(this);
-    super.fullyHeal(admin);
+    this.removeAllEmbeddedObjects();
+    world.events.emit("setHeartattack", this, false);
+    this.drunkenness = 0;
+    world.events.emit("humanFullyHeal", this);
+    this.restoreBlood();
+    super.fullyHeal(adminRevive);
   }
   /** handle_mutations_and_radiation(): the species may take it over */
   override handleMutationsAndRadiation() {
@@ -2073,23 +2485,6 @@ export class Human extends Carbon {
     return super.understands(language) || !!(this.slots.glasses as { translates?: boolean } | null)?.translates;
   }
 
-  /** Get whatever's in a slot (hands included) */
-  override getSlot(slot: string): Item | null {
-    if (slot === "l_hand") return this.held[0];
-    if (slot === "r_hand") return this.held[1];
-    return this.slots[slot as SlotName] ?? super.getSlot(slot);
-  }
-
-  override isEquipped(thing: Movable): boolean {
-    return thing instanceof Item && this.slotOf(thing) !== null;
-  }
-  slotOf(item: Item): string | null {
-    const hi = this.held.indexOf(item);
-    if (hi >= 0) return this.handSlotName(hi);
-    for (const s of ALL_SLOTS) if (this.slots[s] === item) return s;
-    return null;
-  }
-
   /** get_all_slots(): the head's slots, then the body's (dependent slots first) */
   getAllSlots(): Item[] {
     return [...new Set([...this.getHeadSlots(), ...this.getBodySlots()])];
@@ -2113,17 +2508,6 @@ export class Human extends Carbon {
     for (const I of this.held) I?.qdel();
   }
 
-  /** All worn + held items */
-  allItems(): Item[] {
-    const out: Item[] = [];
-    for (const h of this.held) if (h) out.push(h);
-    for (const s of ALL_SLOTS) {
-      const i = this.slots[s];
-      if (i) out.push(i);
-    }
-    return out;
-  }
-
   /** can_equip(): the species decides, and the item may object (mob_can_equip()) */
   override canEquip(item: Item, slot: SlotName, silent = false): boolean {
     // Clothing made for, or not for, certain species (the lava dwarfs' gear)
@@ -2132,32 +2516,6 @@ export class Human extends Carbon {
       if (fit.speciesClothingBlacklist.includes(this.speciesId)) return false;
     } else if (fit.speciesClothingWhitelist && !fit.speciesClothingWhitelist.includes(this.speciesId)) return false;
     return this.species.canEquip(item, slot, silent, this) && item.mobCanEquip(this, slot);
-  }
-
-  /** Put an item into a slot. It has to be in our hands or nowhere. Returns success */
-  override equipToSlot(item: Item, slot: SlotName, force = false): boolean {
-    if (!force && !this.canEquip(item, slot)) return false;
-    if (this.slots[slot]) return false;
-    if (this.isHolding(item)) this.unequip(item, true);
-    else if (item.holder === this) this.unequip(item, true);
-    item.forceMove(this);
-    this.slots[slot] = item;
-    item.layer = 20;
-    whileEquipping(item, () => item.equipped(this, slot));
-    world.events.emit("itemEquipped", item, this, slot);
-    if (slot === "handcuffed") this.handcuffed = item;
-    if (slot === "legcuffed") this.legcuffed = item;
-    // Prescription lenses
-    if (slot === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0)) {
-      this.clearFullscreen("nearsighted");
-      this.clearFullscreen("eye_damage");
-    }
-    // when equipping a straightjacket, you can't pull if restrained
-    if (slot === "wear_suit" && item.breakouttime) this.stopPulling();
-    world.events.emit("equipChanged", this);
-    this.updateIcon();
-    this.updateHud();
-    return true;
   }
 
   /** binarycheck(): a headset that translates binary */
@@ -2188,91 +2546,6 @@ export class Human extends Carbon {
       return ITALICS | REDUCE_RANGE;
     }
     return 0;
-  }
-
-  /** Dragging an item onto a hud slot */
-  equipFromDrag(item: Item, slot: string) {
-    if (!this.isHolding(item) && item.loc !== this) return;
-    if (slot === "l_hand" || slot === "r_hand") {
-      const hand = slot === "l_hand" ? 0 : 1;
-      if (this.held[hand]) return;
-      if (!item.allowMouseDropToHand(this)) return;
-      if (this.slotOf(item)) this.unequip(item, true);
-      this.putInHand(item, hand);
-      return;
-    }
-    this.equipToSlot(item, slot as SlotName);
-  }
-
-  /** Tries every slot until one works. Used by outfits and "equip" hotkey */
-  equipToAppropriateSlot(item: Item): boolean {
-    const order: SlotName[] = ["back", "wear_id", "w_uniform", "wear_suit", "wear_mask", "head", "neck", "shoes", "gloves", "ears", "glasses", "belt", "s_store", "l_store", "r_store"];
-    const priority = (item.slotEquipmentPriority() as SlotName[] | null) ?? order;
-    for (const s of priority) if (this.canEquip(item, s, true) && this.equipToSlot(item, s)) return true;
-    return false;
-  }
-
-  override unequip(item: Item, silent = false): string | null {
-    if (!item) return null;
-    const res = { blocked: false };
-    world.events.emit("tryUnequip", this, item, res);
-    if (res.blocked && !this.destroyed) return null;
-    const handSlot = super.unequip(item, silent);
-    if (handSlot) return handSlot;
-    for (const s of ALL_SLOTS) {
-      if (this.slots[s] === item) {
-        this.slots[s] = null;
-        if (s === "handcuffed") this.handcuffed = null;
-        if (s === "legcuffed") this.legcuffed = null;
-        if (s === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0) && this.hasTrait(Trait.Nearsight)) this.overlayFullscreen("nearsighted", Fullscreen.Impaired, 1);
-        if (!silent) item.dropped(this);
-        world.events.emit("itemUnequipped", item, this);
-        world.events.emit("equipChanged", this);
-        // Taking off your jumpsuit drops the stuff that clips onto it. Tg did this too
-        if (s === "w_uniform") {
-          for (const dep of ["l_store", "r_store", "wear_id", "belt"] as SlotName[]) {
-            const d = this.slots[dep];
-            if (d) {
-              this.unequip(d);
-              d.forceMove(this.getTurf());
-            }
-          }
-        }
-        if (s === "wear_suit" && this.slots.s_store) {
-          const d = this.slots.s_store;
-          this.unequip(d);
-          d.forceMove(this.getTurf());
-        }
-        // when unequipping a straightjacket, the suit was restraining
-        if (s === "wear_suit" && item.breakouttime) this.dropAllHeld();
-        this.updateIcon();
-        this.updateHud();
-        return s;
-      }
-    }
-    return null;
-  }
-
-  /** dropItemToGround(): anything held or worn, unless it's stuck on; true when it came off */
-  override dropItemToGround(item: Item): boolean {
-    if (this.isHolding(item)) return this.dropItem(item);
-    if (item.loc !== this || item.itemFlags & NODROP) return false;
-    if (!this.unequip(item, true)) return false;
-    const t = this.getTurf();
-    if (t) item.forceMove(t);
-    item.layer = 3;
-    item.dropped(this);
-    return true;
-  }
-
-  /** Take something off and drop it at our feet */
-  dropFromSlot(slot: SlotName) {
-    const item = this.slots[slot];
-    if (!item) return;
-    this.unequip(item);
-    const t = this.getTurf();
-    if (t) item.forceMove(t);
-    item.layer = 3;
   }
 
   // ---- id and access ----
@@ -2339,10 +2612,7 @@ export class Human extends Carbon {
   }
 
   override getAccess(): number[] {
-    const out = { access: this.getIdCard()?.access ?? [] };
-    // extra access from inside (subdermal ID nanites)
-    world.events.emit("mobAccess", this, out);
-    return out.access;
+    return this.getIdCard()?.access ?? [];
   }
   override canInject(user: Mob | null, errorMsg = false, zone?: string, penetrateThick = false): boolean {
     let ok = true;
@@ -2356,13 +2626,6 @@ export class Human extends Carbon {
     if (!ok && errorMsg && user) user.toChat(`<span class='alert'>There is no exposed flesh or thin material ${aboveNeck ? `on ${this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their"} head` : `on ${this.gender === "female" ? "her" : this.gender === "male" ? "his" : "their"} body`}.</span>`);
     return ok;
   }
-  /** COMSIG_MOB_ALLOWED: something lets us through every door (the abductors' access gland) */
-  override hasUnlimitedAccess(): boolean {
-    const out = { allowed: false };
-    world.events.emit("mobAllowed", this, out);
-    return out.allowed;
-  }
-
   /** get_visible_name(): the face, with the ID's name when it differs; the ID alone with no face to see */
   visibleName(): string {
     const faceName = this.getFaceName("");
@@ -2476,33 +2739,9 @@ export class Human extends Carbon {
     super.resistRestraints();
   }
 
-
   // ---- appearance ----
-  /** icon_render_key: the look of the limbs last drawn */
-  private iconRenderKey = "";
-  /** overlays_standing[BODYPARTS_LAYER] */
-  private bodypartsStanding: Overlay[] = [];
-  /** update_body_parts(): the limbs, redrawn (or taken from the cache) only when the render key changes */
-  private updateBodyParts() {
-    const oldkey = this.iconRenderKey;
-    this.iconRenderKey = this.generateIconRenderKey();
-    if (oldkey === this.iconRenderKey) return;
-    this.bodypartsStanding = [];
-    for (const BP of this.bodyparts) BP.updateLimb();
-    const cached = LIMB_ICON_CACHE.get(this.iconRenderKey);
-    if (cached) {
-      this.bodypartsStanding = cached;
-      return;
-    }
-    const newLimbs: Overlay[] = [];
-    for (const BP of this.bodyparts) newLimbs.push(...BP.getLimbIcon());
-    if (newLimbs.length) {
-      this.bodypartsStanding = newLimbs;
-      LIMB_ICON_CACHE.set(this.iconRenderKey, newLimbs);
-    }
-  }
   /** generate_icon_render_key() */
-  private generateIconRenderKey(): string {
+  protected override generateIconRenderKey(): string {
     const sp = this.species;
     let key = sp.limbsId;
     if (this.hasMutation(HULK)) key += "-coloured-hulk";
@@ -2525,13 +2764,55 @@ export class Human extends Carbon {
   nameOverride: string | null = null;
   /** A copied look drawn in place of our own body and clothes, with whatever we hold on top */
   disguiseOverlays: Overlay[] | null = null;
+  /** The species' offsets, and the uniform's own styles and cuts */
+  protected override wornOverlaysOf(slot: SlotName, item: Item): Overlay[] {
+    const o = super.wornOverlaysOf(slot, item);
+    if (slot === "handcuffed" || slot === "legcuffed" || slot === "wear_id") return o;
+    const sp = this.species;
+    const worn = o[o.length - 1];
+    if (slot === "w_uniform") {
+      // item_color (or the icon state), with _d when it's worn rolled down
+      const base = (item as any).wornIconState ?? (item as any).itemColor ?? worn.state;
+      worn.state = (item as Item & { uniformState?(b: string): string }).uniformState?.(base) ?? base;
+      // wear_female_version(): a sexed species' women wear it cut to female_full or female_top
+      const fitted = (item as Item & { fitted?: number }).fitted ?? NO_FEMALE_UNIFORM;
+      if (sp.sexes && this.gender === "female" && fitted !== NO_FEMALE_UNIFORM) worn.icon = maskedIcon(worn.icon, worn.state, "icons/mob/uniform", fitted === FEMALE_UNIFORM_FULL ? "female_full" : "female_top");
+    }
+    const offset = sp.offsetFeatures[WORN_OFFSET[slot] ?? ""];
+    if (offset) {
+      worn.px = (worn.px ?? 0) + offset[0];
+      worn.py = (worn.py ?? 0) + offset[1];
+    }
+    return o;
+  }
+  /** Each update_inv_*(): what the suit, hat or mask covers up isn't drawn */
+  protected override showsWorn(slot: SlotName): boolean {
+    const { head, wear_mask: mask, wear_suit: suit } = this.slots;
+    if (slot === "w_uniform") return !(suit && suit.flagsInv & FlagsInv.HideJumpsuit);
+    if (slot === "glasses") return !!this.getBodypart("head") && !(((head?.flagsInv ?? 0) | (mask?.flagsInv ?? 0)) & FlagsInv.HideEyes);
+    if (slot === "ears") return !!this.getBodypart("head");
+    return super.showsWorn(slot);
+  }
+  /** Locked in the guillotine's stocks, only the head is seen */
+  headOnly = false;
+  /** update_body_parts_head_only() */
+  private headOverlays(): Overlay[] {
+    const HD = this.getBodypart("head");
+    if (!HD) return [];
+    HD.updateLimb();
+    const o = [...HD.getLimbIcon(), ...damageOverlays(this), ...this.species.handleFace(this), ...this.species.handleHair(this)];
+    for (const slot of ["head", "wear_mask"] as const) {
+      const item = this.slots[slot];
+      if (item) o.push(...this.wornOverlaysOf(slot, item));
+    }
+    return o;
+  }
   override buildOverlays(): Overlay[] {
     if (this.disguiseOverlays) {
       const d = [...this.disguiseOverlays];
-      for (const lh of this.held[0]?.inhandOverlays("l") ?? []) d.push({ ...lh, layer: overlayLayer(MobLayer.Hands) });
-      for (const rh of this.held[1]?.inhandOverlays("r") ?? []) d.push({ ...rh, layer: overlayLayer(MobLayer.Hands) });
-      return d;
+      return [...d, ...this.heldOverlays()];
     }
+    if (this.headOnly) return this.headOverlays();
     const o: Overlay[] = [];
     const sp = this.species;
     // update_mutant_bodyparts(), before the limbs it may change
@@ -2548,43 +2829,7 @@ export class Human extends Carbon {
     // Things that hang about a body without being worn (the cult's halos, the mutations)
     world.events.emit("humanOverlays", this, o);
 
-    // worn stuff
-    for (const slot of ALL_SLOTS) {
-      const item = this.slots[slot];
-      if (!item || slot === "l_store" || slot === "r_store") continue;
-      const layer = overlayLayer(WORN_LAYER[slot] ?? MobLayer.Uniform);
-      if (slot === "handcuffed") {
-        o.push({ icon: "icons/mob/mob", state: "handcuff1", layer });
-        continue;
-      }
-      if (slot === "legcuffed") {
-        o.push({ icon: "icons/mob/mob", state: "legcuff1", layer });
-        continue;
-      }
-      if (slot === "wear_id") {
-        o.push({ icon: "icons/mob/mob", state: "id", layer });
-        continue;
-      }
-      // build_worn_icon(): alternate_worn_layer over the slot's own
-      const wornLayer = item.alternateWornLayer ? overlayLayer(item.alternateWornLayer) : layer;
-      // worn_overlays(): extra layers an item draws on top of itself (damage, blood, the cult's shield aura)
-      for (const extra of (item as Item & { wornOverlays?(layer: number): Overlay[] }).wornOverlays?.(wornLayer) ?? []) o.push(extra);
-      const worn = item.wornOverlay(dmiPath((item as any).alternateWornIcon || WORN_ICON[slot] || "icons/mob/mob"), wornLayer, wornStateOf(item, slot));
-      if (slot === "w_uniform") {
-        // item_color (or the icon state), with _d when it's worn rolled down
-        const base = (item as any).wornIconState ?? (item as any).itemColor ?? worn.state;
-        worn.state = (item as Item & { uniformState?(b: string): string }).uniformState?.(base) ?? base;
-        // wear_female_version(): a sexed species' women wear it cut to female_full or female_top
-        const fitted = (item as Item & { fitted?: number }).fitted ?? NO_FEMALE_UNIFORM;
-        if (sp.sexes && this.gender === "female" && fitted !== NO_FEMALE_UNIFORM) worn.icon = maskedIcon(worn.icon, worn.state, "icons/mob/uniform", fitted === FEMALE_UNIFORM_FULL ? "female_full" : "female_top");
-      }
-      const offset = sp.offsetFeatures[WORN_OFFSET[slot] ?? ""];
-      if (offset) {
-        worn.px = (worn.px ?? 0) + offset[0];
-        worn.py = (worn.py ?? 0) + offset[1];
-      }
-      o.push(worn);
-    }
+    o.push(...this.wornOverlays());
 
     // update_inv_gloves(): bare hands show the blood on them
     if (!this.slots.gloves && this.bloodyHands) {
@@ -2596,10 +2841,7 @@ export class Human extends Carbon {
       o.push({ icon: "icons/effects/blood", state, layer: overlayLayer(MobLayer.Gloves) });
     }
 
-    // Stuff in hands
-    for (const l of this.held[0]?.inhandOverlays("l") ?? []) o.push({ ...l, layer: overlayLayer(MobLayer.Hands) });
-    for (const r of this.held[1]?.inhandOverlays("r") ?? []) o.push({ ...r, layer: overlayLayer(MobLayer.Hands) });
-    if (this.onFire) o.push({ icon: "icons/mob/onfire", state: "Standing", layer: overlayLayer(MobLayer.Fire) });
+    o.push(...this.heldOverlays(), ...this.fireOverlay("Standing"));
     if (this.typing && this.stat === Stat.Conscious) o.push({ icon: "icons/mob/talk", state: "default0", layer: 30, dir: 2 });
     return o;
   }
@@ -2618,7 +2860,7 @@ export class Human extends Carbon {
   /** check_shields(): each held item, then the suit and the uniform, gets a hit_reaction() with its block chance less the
    *  armour penetration it doesn't match and a third of the damage; a shield that blocks may yet break (on_shield_block) */
   override checkShields(by: Atom, damage: number, text = "the attack", kind: AttackType = "melee", armourPenetration = 0): boolean {
-    const modifier = Math.round(damage / -3);
+    const modifier = Math.floor(damage / -3);
     const finalChance = (I: Item) => I.blockChance - Math.max(0, Math.min(100, (armourPenetration - I.armourPenetration) / 2)) + modifier;
     for (const I of this.held) {
       if (!I || I.isType("/obj/item/clothing")) continue;
@@ -2983,6 +3225,7 @@ export class Human extends Carbon {
    */
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
+    if (this.buckledMobs.length) this.ride.onMoved();
     const shoes = this.slots.shoes;
     if (!shoes?.isType("/obj/item/clothing/shoes") || this.lying || !this.loc) return;
     if (!Atom.gravityLevelOf(this.loc)) return;
@@ -3263,14 +3506,96 @@ export class Human extends Carbon {
     return total + (this.armorMods[kind] ?? 0) + (kind !== "bio" && kind !== "rad" ? this.species.armor : 0);
   }
 
+  // ---- carrying people (human.dm) ----
+  /** The riding/human component */
+  readonly ride = new HumanRide(this);
+
+  /** MouseDrop_T(): with someone in an aggressive grab, they can drag themselves onto your back, or you can lift them */
+  override mouseDrop(dropped: Atom, user: Mob): boolean | Promise<boolean> {
+    if (this.pulling === dropped && this.grabState >= GRAB_AGGRESSIVE && this.stat === Stat.Conscious) {
+      if (user === dropped && this.canPiggyback(dropped)) {
+        void this.piggyback(dropped);
+        return true;
+      }
+      if (user !== dropped && this.canBeFiremanned(dropped)) {
+        void this.firemanCarry(dropped);
+        return true;
+      }
+    }
+    return super.mouseDrop(dropped, user);
+  }
+  /** can_piggyback() */
+  canPiggyback(target: Atom): target is Carbon {
+    return target instanceof Carbon && target.stat === Stat.Conscious;
+  }
+  /** can_be_firemanned() */
+  canBeFiremanned(target: Atom): target is Human {
+    return target instanceof Human && !!target.lying;
+  }
+  /** fireman_carry() */
+  async firemanCarry(target: Carbon) {
+    const us = escapeHtml(this.name), them = escapeHtml(target.name);
+    if (!this.canBeFiremanned(target)) return this.toChat(`<span class='warning'>You can't fireman carry ${them} while they're standing!</span>`);
+    this.visibleMessage(`<span class='notice'>${us} starts lifting ${them} onto their back...</span>`, `<span class='notice'>You start lifting ${them} onto your back...</span>`);
+    // Second check to make sure they're still valid to be carried
+    if ((await this.doAfter(50, target)) && this.canBeFiremanned(target) && !this.incapacitated(false, true)) {
+      this.buckleMob(target, true, true, null, { lying: 90, handsNeeded: 1 });
+      return;
+    }
+    this.visibleMessage(`<span class='warning'>${us} fails to fireman carry ${them}!</span>`);
+  }
+  /** piggyback() */
+  async piggyback(target: Carbon) {
+    const us = escapeHtml(this.name), them = escapeHtml(target.name);
+    if (!this.canPiggyback(target)) return (target as Mob).toChat(`<span class='warning'>You can't piggyback ride ${us} right now!</span>`);
+    this.visibleMessage(`<span class='notice'>${them} starts to climb onto ${us}...</span>`);
+    if (!(await target.doAfter(15, this))) return this.visibleMessage(`<span class='warning'>${them} fails to climb onto ${us}!</span>`);
+    if (!this.canPiggyback(target)) return;
+    if (target.incapacitated(false, true) || this.incapacitated(false, true)) return target.visibleMessage(`<span class='warning'>${them} can't hang onto ${us}!</span>`);
+    this.buckleMob(target, true, true, null, { targetHandsNeeded: 2 });
+  }
+  /** buckle_mob(): humans are only meant to be ridden through piggybacking and special cases */
+  override buckleMob(target: Mob, force = false, checkLoc = true, user: Mob | null = null, { lying = 0, handsNeeded = 0, targetHandsNeeded = 0 }: CarryOptions = {}): boolean {
+    if (!force) return false;
+    const us = escapeHtml(this.name), them = escapeHtml(target.name);
+    if (!CAN_RIDE_HUMAN.some((p) => target.isType(p))) {
+      target.visibleMessage(`<span class='warning'>${them} really can't seem to mount ${us}...</span>`);
+      return false;
+    }
+    if (this.buckledMobs.length >= this.maxBuckledMobs || this.buckledTo) return false;
+    const rider = target as Living;
+    this.buckleLying = lying;
+    this.ride.riderHolds = targetHandsNeeded > 0;
+    if (handsNeeded && !this.ride.equipInhands(this, handsNeeded, rider)) {
+      this.visibleMessage(`<span class='warning'>${us} can't get a grip on ${them} because their hands are full!</span>`, `<span class='warning'>You can't get a grip on ${them} because your hands are full!</span>`);
+      return false;
+    }
+    if (targetHandsNeeded && !this.ride.equipInhands(rider, targetHandsNeeded, rider)) {
+      target.visibleMessage(`<span class='warning'>${them} can't get a grip on ${us} because their hands are full!</span>`, `<span class='warning'>You can't get a grip on ${us} because your hands are full!</span>`);
+      return false;
+    }
+    this.stopPulling();
+    if (super.buckleMob(target, force, checkLoc, user)) return true;
+    this.ride.unequipInhands(this);
+    this.ride.unequipInhands(target);
+    return false;
+  }
+  override postBuckleMob(M: Mob) {
+    super.postBuckleMob(M);
+    this.ride.onBuckle(M);
+    this.ride.handleLayer();
+  }
+  override postUnbuckleMob(M: Mob) {
+    this.ride.onUnbuckle(M);
+    this.ride.unequipInhands(this);
+    super.postUnbuckleMob(M);
+  }
+
   /** movement_delay(): the species' on top */
   override movementDelay() {
-    let d = super.movementDelay() + this.species.movementDelay(this);
-    // MOVESPEED_ID_SANITY: low sanity drags your feet (game/mood.ts)
-    d += (this as { sanitySlowdown?: number }).sanitySlowdown ?? 0;
-    const out = { delay: d };
-    world.events.emit("humanMovementDelay", this, out);
-    return out.delay;
+    const d = super.movementDelay() + this.species.movementDelay(this);
+    // MOVESPEED_ID_HUMAN_CARRYING
+    return this.buckledMobs.length ? d + HUMAN_CARRY_SLOWDOWN : d;
   }
 
   override theyAre() {
@@ -3322,6 +3647,8 @@ export class Human extends Carbon {
     if (out.override) return;
     // COMSIG_HUMAN_MELEE_UNARMED_ATTACK
     world.events.emit("humanMeleeUnarmedAttack", this, A);
+    // riding/human on_host_unarmed_melee(): a disarm on your rider pushes them off
+    if (this.intent === Intent.Disarm && A instanceof Living && this.buckledMobs.includes(A)) this.ride.forceDismount(A);
     if (A.attackHandSignal(this)) return;
     A.attackHand(this);
   }
@@ -3583,12 +3910,6 @@ export class Human extends Carbon {
     world.events.emit("humanExamineHud", this, user, out, this.getTraitString());
     out.push("*---------*</span>");
     return out;
-  }
-
-  /** common_trait_examine() */
-  commonTraitExamine(): string | null {
-    if (this.hasTrait(Trait.Dissected)) return "<span class='notice'>This body has been dissected and analyzed. It is no longer worth experimenting on.</span><br>";
-    return null;
   }
 
   /** get_trait_string(): the quirks by name, or "None" */
@@ -3934,19 +4255,11 @@ export class Human extends Carbon {
 }
 
 const HUNGER_FACTOR = 0.1;
-const MAX_SATIETY = 600;
 const SANITY_DISTURBED = 75;
 const SANITY_NEUTRAL = 100;
-export const NUTRITION_LEVEL_FULL = 550;
-const NUTRITION_LEVEL_WELL_FED = 450;
-const NUTRITION_LEVEL_FED = 350;
-const NUTRITION_LEVEL_HUNGRY = 250;
-const NUTRITION_LEVEL_STARVING = 150;
-const NUTRITION_LEVEL_FAT = 600;
 export { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY, BLOOD_VOLUME_BAD, BLOOD_VOLUME_SURVIVE } from "../reagents/blood_types";
 /** TCRYO: below this the blood doesn't flow (cryo) */
 const TCRYO = 225;
-const NOBLOOD = 6;
 const THICKMATERIAL = 1 << 5;
 
 /** random_eye_color() */

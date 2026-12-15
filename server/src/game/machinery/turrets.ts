@@ -3,7 +3,7 @@
 // threat assessment checks records, weapon authorisation, mindshields and anyone who attacked it, and an unlocked
 // panel sets which. Turrets can be built from a frame with an energy gun, moved with a wrench, salvaged when
 // broken, controlled from a turret control panel, and taken over by a silicon with hacking software.
-import { BulletAct } from "../../engine/atom";
+import { BulletAct, EmpProtect } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -294,9 +294,12 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     this.addTimer(() => (this.on = true), 60);
     return true;
   }
+  override get empProtection() {
+    return this.isType("/obj/machinery/porta_turret/syndicate") || this.isType("/obj/machinery/porta_turret/centcom_shuttle") ? EmpProtect.Self | EmpProtect.Wires : 0;
+  }
   override empAct(severity: number) {
-    super.empAct(severity);
-    if (!this.on || this.isType("/obj/machinery/porta_turret/syndicate") || this.isType("/obj/machinery/porta_turret/centcom_shuttle")) return;
+    const protection = super.empAct(severity) ?? 0;
+    if (!this.on || protection & EmpProtect.Self) return;
     // knocked out for a while, with its settings scrambled
     this.checkRecords = prob(50);
     this.criminals = prob(50);

@@ -9,7 +9,7 @@
 import { getPolicy, PolicyKeyword } from "../policy";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Stat, factionRef, Mob } from "../../engine/mob";
+import { Intent, Stat, factionRef, Mob } from "../../engine/mob";
 import { antiMagicCheck } from "./anti_magic";
 import { Item, type AttackType } from "../../engine/item";
 import { Movable } from "../../engine/movable";
@@ -17,7 +17,7 @@ import { ForcedMovement } from "../forced_movement";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars } from "../../engine/typetree";
 import { BulletAct } from "../../engine/atom";
 import { globalProc } from "../../engine/datum";
 import { dirTo } from "@vmstation/shared";
@@ -26,31 +26,34 @@ import { regenerateLimbs } from "../mobs/bodyparts";
 import { grabGhost } from "../mobs/observer";
 import { hasSoul, setSoul } from "../souls";
 import { getEdgeTargetTurf } from "../util";
-import { Gun, Projectile, fireProjectile, BallisticGun, EnergyGun, projectilePathOf, type AmmoCasing, type EnergyCasing } from "./weapons";
+import { Gun, Projectile, BallisticGun, EnergyGun, projectilePathOf, type AmmoCasing, type EnergyCasing } from "./weapons";
 import { SSobj } from "../../controllers/subsystems";
 import { SuicideDamage } from "../../engine/item";
 import { keyName } from "../investigate";
 import { addFingerprint } from "../forensics";
-import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
+import { HostileAnimal } from "../mobs/simple";
 import type { Statue } from "../mobs/animals/hostiles";
 import { Living } from "../mobs/living";
-import { Carbon, Human } from "../mobs/human";
+import { Carbon, Human, randomizeHuman } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { explosion } from "../explosion";
 import { teslaZap, TESLA } from "../power/singularity";
 import { addMoodEvent } from "../mood";
 import { applyStatus, defineStatus } from "../status_effects";
 import { beam, type Beam } from "../effects/beam";
-import { capitalize, pick, prob, theName, pThem, pTheir, pTheyre } from "../util";
+import { capitalize, pick, pickWeight, prob, theName, pThem, pTheir, pTheyre } from "../util";
 import { log, LogCategory } from "../../log";
-import { Subsystem, Master } from "../../controllers/master";
-import { Closet } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import { doTeleport, TELEPORT_CHANNEL_MAGIC, findSafeTurf } from "../effects/teleport";
 import { SmokeSpread } from "../effects/smoke";
+import { spellsOf } from "../spells/spell";
+import { Cyborg } from "../mobs/silicon";
+import { BorgNotify } from "../mobs/robot_module";
+import type { MMI } from "../silicon/mmi";
+import { allSpecies } from "../mobs/species";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
-const antiMagic = (m: Atom) => m instanceof Living && m.traits.has(Trait.AntiMagic);
 const inDen = (m: Mob) => !!m.getTurf()?.area.isType("/area/wizard_station");
 
 
@@ -342,11 +345,9 @@ export class ResurrectionBolt extends MagicBolt {
         regenerateLimbs(target);
         target.regenerateOrgans();
       }
-      const wasDead = target.stat === Stat.Dead;
-      target.revive(true);
-      if (wasDead && target.stat !== Stat.Dead) {
+      if (target.revive(true)) {
         // even suicides
-        grabGhost(target);
+        grabGhost(target, true);
         target.toChat("<span class='notice'>You rise with a start, you're alive!!!</span>");
       } else if (target.stat !== Stat.Dead) target.toChat("<span class='notice'>You feel great!</span>");
     }
@@ -494,33 +495,44 @@ export class LockerBolt extends MagicBolt {
     super.destroy();
   }
 }
-/** The cursed locker: it bursts open after five minutes, and fades away once it has been opened */
+/** /obj/structure/closet/decay: the cursed locker bursts open after five minutes, and fades away once it has been opened
+ * or welded */
 export class DecayCloset extends Closet {
   override type = "/obj/structure/closet/decay";
+  magicIcon = "cursed";
+  weakenedIcon = "decursed";
+  autoDestroy = true;
   override initialize() {
     super.initialize();
-    this.addTimer(() => !this.destroyed && this.bustOpen(), 3000);
-    this.addTimer(() => {
-      if (this.destroyed || !this.welded) return;
-      this.iconState = "cursed";
-    }, 5);
+    if (this.autoDestroy) this.addTimer(() => this.bustOpen(), 3000);
+    this.addTimer(() => this.magiclyLock(), 5);
   }
-  bustOpen() {
-    this.welded = false;
-    this.open(null);
-    this.decaySoon();
+  private magiclyLock() {
+    if (!this.welded) return;
+    this.iconState = this.magicIcon;
+    this.updateIcon();
   }
-  decaySoon() {
-    this.addTimer(() => {
-      if (this.destroyed) return;
-      for (const c of [...this.contents] as Movable[]) c.forceMove(this.getTurf());
-      this.qdel();
-    }, 150);
+  protected override afterWeld(welded: boolean) {
+    if (welded) this.unmagify();
   }
-  override attackHand(user: Mob) {
-    const r = super.attackHand(user);
-    if (this.opened) this.decaySoon();
-    return r;
+  override open(user: Atom | null = null): boolean {
+    if (!super.open(user)) return false;
+    // check if we used the magic icon at all before giving it the lesser magic icon
+    if (this.iconState === this.magicIcon) this.unmagify();
+    else this.addTimer(() => this.decay(), 150);
+    return true;
+  }
+  private unmagify() {
+    this.iconState = this.weakenedIcon;
+    this.updateIcon();
+    this.addTimer(() => this.decay(), 150);
+    this.iconWelded = "welded";
+  }
+  /** decay(): animate(src, alpha = 0, time = 30) */
+  private decay() {
+    const from = this.alpha, steps = 6;
+    for (let i = 1; i <= steps; i++) this.addTimer(() => (this.alpha = Math.round(from * (1 - i / steps))), (30 * i) / steps);
+    this.addTimer(() => this.qdel(), 30);
   }
 }
 export class FlyingBolt extends MagicBolt {
@@ -571,13 +583,15 @@ export class AntimagicBolt extends MagicBolt {
 defineStatus({
   id: "antimagic",
   duration: 100,
-  statusType: "refresh",
+  examineText: "<span class='notice'>They seem to be covered in a dull, grey aura.</span>",
   apply(s) {
-    s.owner.traits.add(Trait.AntiMagic);
-    s.owner.toChat("<span class='notice'>You feel a strange sense of sheltering from magic.</span>");
+    s.owner.visibleMessage(`<span class='notice'>${escapeHtml(s.owner.name)} is coated with a dull aura!</span>`);
+    s.owner.traits.add(Trait.AntiMagic, "magic");
+    s.owner.playSound("sound/weapons/fwoosh.ogg", 75, false);
   },
   remove(s) {
-    s.owner.traits.delete(Trait.AntiMagic);
+    s.owner.traits.delete(Trait.AntiMagic, "magic");
+    s.owner.visibleMessage(`<span class='warning'>${escapeHtml(s.owner.name)}'s dull aura fades away...</span>`);
   },
 });
 export class SappingBolt extends MagicBolt {
@@ -612,7 +626,11 @@ export class NecropotenceBolt extends MagicBolt {
         L.toChat(`<span class='userdanger'>Your weakened soul is completely consumed by the ${e(this.name)}!</span>`);
         setSoul(L, false);
       }
-      world.events.emit("resetSpellCooldowns", L);
+      for (const S of spellsOf(L).mind) {
+        S.chargeCounter = S.chargeMax;
+        S.recharging = false;
+        S.updateIcon();
+      }
     }
     return r;
   }
@@ -701,41 +719,78 @@ export class InfernalFireballBolt extends FireballBolt {
 }
 
 // ---- wabbajack ----
-const WABBA_ANIMALS = ["/mob/living/simple_animal/hostile/carp", "/mob/living/simple_animal/hostile/bear", "/mob/living/simple_animal/hostile/mushroom", "/mob/living/simple_animal/hostile/statue", "/mob/living/simple_animal/hostile/retaliate/bat", "/mob/living/simple_animal/hostile/retaliate/goat", "/mob/living/simple_animal/hostile/killertomato", "/mob/living/simple_animal/hostile/poison/giant_spider", "/mob/living/simple_animal/hostile/poison/giant_spider/hunter", "/mob/living/simple_animal/hostile/carp/ranged", "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher", "/mob/living/simple_animal/hostile/asteroid/goliath/beast", "/mob/living/simple_animal/hostile/headcrab", "/mob/living/simple_animal/hostile/stickman", "/mob/living/simple_animal/hostile/megafauna/dragon/lesser", "/mob/living/simple_animal/hostile/gorilla", "/mob/living/simple_animal/parrot", "/mob/living/simple_animal/pet/dog/corgi", "/mob/living/simple_animal/crab", "/mob/living/simple_animal/pet/dog/pug", "/mob/living/simple_animal/pet/cat", "/mob/living/simple_animal/mouse", "/mob/living/simple_animal/chicken", "/mob/living/simple_animal/cow", "/mob/living/simple_animal/hostile/lizard", "/mob/living/simple_animal/pet/fox", "/mob/living/simple_animal/butterfly", "/mob/living/simple_animal/pet/cat/cak", "/mob/living/simple_animal/chick"];
-const WABBA_SPECIES = ["human", "lizard", "fly", "jelly", "plasmaman", "skeleton", "golem", "pod", "shadow", "abductor", "zombie"];
+/** WABBAJACK: species it can turn someone into */
+const WABBAJACK = 1 << 6;
+const WABBAJACK_ROBOTS: Record<string, number> = {
+  "/mob/living/silicon/robot": 200,
+  "/mob/living/silicon/robot/modules/syndicate": 100,
+  "/mob/living/silicon/robot/modules/syndicate/medical": 100,
+  "/mob/living/silicon/robot/modules/syndicate/saboteur": 100,
+  "/mob/living/simple_animal/drone/polymorphed": 200,
+};
+const WABBAJACK_ANIMALS = [
+  "hostile/carp", "hostile/bear", "hostile/mushroom", "hostile/statue", "hostile/retaliate/bat", "hostile/retaliate/goat", "hostile/killertomato", "hostile/poison/giant_spider",
+  "hostile/poison/giant_spider/hunter", "hostile/blob/blobbernaut/independent", "hostile/carp/ranged", "hostile/carp/ranged/chaos", "hostile/asteroid/basilisk/watcher",
+  "hostile/asteroid/goliath/beast", "hostile/headcrab", "hostile/morph", "hostile/stickman", "hostile/stickman/dog", "hostile/megafauna/dragon/lesser", "hostile/gorilla", "parrot",
+  "pet/dog/corgi", "crab", "pet/dog/pug", "pet/cat", "mouse", "chicken", "cow", "hostile/lizard", "pet/fox", "butterfly", "pet/cat/cak", "chick",
+];
 /** wabbajack(): a random new body, monkey to megafauna, and the old one is gone */
 export function wabbajack(m: Living): Living | null {
-  if (!(m instanceof Living) || m.stat === Stat.Dead || m.hasTrait(Trait.Godmode) || m.destroyed) return null;
+  if (!(m instanceof Living) || m.stat === Stat.Dead || m.notransform || m.hasTrait(Trait.Godmode) || m.destroyed) return null;
   const at = m.getTurf();
   if (!at) return null;
-  m.wabbajackAct();
-  // Everything they carry falls to the floor
-  for (const i of [...m.contents]) if (i instanceof Item) {
-    m.unequip(i, true);
-    i.forceMove(at);
-  }
+  m.notransform = true;
+  // Everything they carry falls to the floor. Organs and limbs are the body itself
+  const carried = m.contents.filter((i): i is Item => i instanceof Item && !i.isType("/obj/item/organ") && !i.isType("/obj/item/bodypart"));
+  if (m instanceof Cyborg) {
+    m.mmi?.qdel();
+    m.notifyAi(BorgNotify.NewBorg);
+  } else for (const W of carried) if (!m.dropItemToGround(W)) W.qdel();
+
   const kind = pick(["monkey", "robot", "slime", "xeno", "humanoid", "animal"]);
-  let path: string;
+  let n: Living;
   switch (kind) {
-    case "monkey": path = "/mob/living/carbon/monkey"; break;
-    case "robot": path = pick(["/mob/living/silicon/robot", "/mob/living/silicon/robot/modules/syndicate", "/mob/living/silicon/robot/modules/syndicate/medical"]); break;
-    case "slime": path = "/mob/living/simple_animal/slime/random"; break;
-    case "xeno": path = pick(["/mob/living/carbon/alien/humanoid/hunter", "/mob/living/carbon/alien/humanoid/sentinel"]); break;
-    case "animal": path = pick(WABBA_ANIMALS.filter((p) => typeExists(p))); break;
-    default: path = "/mob/living/carbon/human";
+    case "monkey":
+      n = world.spawn<Living>("/mob/living/carbon/monkey", at);
+      break;
+    case "robot":
+      n = world.spawn<Living>(pickWeight(WABBAJACK_ROBOTS)!, at);
+      if (n instanceof Cyborg) {
+        (n as Living & { gender?: string }).gender = (m as Living & { gender?: string }).gender;
+        n.job = "Cyborg";
+        n.lawupdate = false;
+        n.connectedAi = null;
+        (n.mmi as MMI | null)?.transferIdentity(m);
+        n.clearInherentLaws(false);
+        n.clearZerothLaw(false, false);
+      }
+      break;
+    case "slime":
+      n = world.spawn<Living>("/mob/living/simple_animal/slime/random", at);
+      break;
+    case "xeno":
+      n = world.spawn<Living>(pick(["/mob/living/carbon/alien/humanoid/hunter", m.userkey ? "/mob/living/carbon/alien/humanoid/sentinel" : "/mob/living/simple_animal/hostile/alien/sentinel"]), at);
+      break;
+    case "animal":
+      n = world.spawn<Living>(`/mob/living/simple_animal/${pick(WABBAJACK_ANIMALS)}`, at);
+      break;
+    default: {
+      const H = world.spawn<Human>("/mob/living/carbon/human", at);
+      if (prob(50)) world.events.emit("setSpecies", H, pick(allSpecies().filter((S) => S.changesourceFlags & WABBAJACK)).id);
+      randomizeHuman(H);
+      n = H;
+    }
   }
-  if (!typeExists(path)) path = "/mob/living/carbon/human";
-  const n = world.spawn<Living>(path, at);
-  if (n instanceof Human && prob(50)) world.events.emit("setSpecies", n, pick(WABBA_SPECIES));
-  if (n instanceof Human) world.events.emit("randomiseAppearance", n);
-  if (n instanceof SimpleAnimal && !(n instanceof HostileAnimal)) n.faction = ["neutral"];
   n.grantLanguage("galactic_common");
-  const player = [...world.players].find((p) => p.mob === m);
-  if (player) player.setMob(n);
+  // Some forms can still wear some items
+  if (n instanceof Human) for (const W of carried) if (!W.destroyed) n.equipToAppropriateSlot(W);
+  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} became ${n.name}`);
+  n.intent = Intent.Harm;
+  m.wabbajackAct(n);
   n.toChat(`<span class='warning'>Your form morphs into that of a ${kind}.</span>`);
   const polyMsg = getPolicy(PolicyKeyword.Polymorph);
   if (polyMsg) n.toChat(polyMsg);
-  log(LogCategory.Attack, `${m.userkey ?? "npc"}/${m.name} was wabbajacked into ${n.name} (${path})`);
+  for (const p of world.players) if (p.mob instanceof Observer && p.mob.orbiting === m) p.mob.orbit(n);
   m.qdel();
   return n;
 }

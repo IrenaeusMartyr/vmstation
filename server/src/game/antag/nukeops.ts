@@ -126,7 +126,7 @@ export class NukeOp extends AntagDatum {
   protected alwaysNewTeam = false;
   /** Whether the operative is moved to the base's spawn points */
   sendToSpawnpoint = true;
-  nukeopOutfit = "/datum/outfit/syndicate";
+  nukeopOutfit: string | null = "/datum/outfit/syndicate";
 
   override applyInnateEffects(mobOverride: Mob | null = null): void {
     joinAntagHud(AntagHudKind.Ops, mobOverride ?? this.owner?.current ?? null, "synd");
@@ -142,6 +142,8 @@ export class NukeOp extends AntagDatum {
   equipOp(): boolean {
     const H = this.current;
     if (!(H instanceof Human)) return false;
+    // None when the datum comes from enslaving a mind, as with golems
+    if (!this.nukeopOutfit) return false;
     // Plasmamen burn up otherwise, and lizards are vulnerable to asimov AIs
     H.setSpecies("human");
     equipOutfit(H, this.nukeopOutfit);
@@ -595,9 +597,6 @@ enum NukeStatus {
   OnTiming = 2,
   OnExploding = 3,
 }
-
-/** REFILLABLE: containers the beer nuke's tap can fill */
-const REFILLABLE = 1 << 2;
 
 /** The nuclear fission explosive, from modules/antagonists/nukeop/equipment/nuclearbomb.dm */
 export class Nuke extends Machinery implements UIHost {
@@ -1372,3 +1371,13 @@ registerType("/obj/item/antag_spawner/nuke_ops/borg_tele/assault", AssaultCyborg
 registerType("/obj/item/antag_spawner/nuke_ops/borg_tele/medical", MedicalCyborgTeleporter);
 registerType("/obj/item/antag_spawner/nuke_ops/borg_tele/saboteur", SaboteurCyborgTeleporter);
 registerAntag(NukeOp, NukeOpLeader, LoneOperative, NukeOpReinforcement, ClownOperative, ClownOperativeLeader);
+
+// enslave_mind_to_creator(): an operative's creation joins the team as it is
+world.events.on("mindEnslaved", (mind: Mind, creator: Mob) => {
+  const converter = creator.mind?.hasAntagDatum(NukeOp);
+  if (!converter) return;
+  const op = new NukeOp();
+  op.sendToSpawnpoint = false;
+  op.nukeopOutfit = null;
+  mind.addAntagDatum(op, converter.nukeTeam);
+});

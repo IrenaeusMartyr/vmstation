@@ -1,5 +1,20 @@
 // The species defines of __DEFINES/DNA.dm and __DEFINES/mobs.dm that more than the species read
 
+/** The normal body temperature (__DEFINES/atmospherics.dm) */
+export const BODYTEMP_NORMAL = 310.15;
+
+/** The nutrition levels (__DEFINES/mobs.dm) */
+export const NUTRITION_LEVEL_FAT = 600;
+export const NUTRITION_LEVEL_FULL = 550;
+export const NUTRITION_LEVEL_ALMOST_FULL = 535;
+export const NUTRITION_LEVEL_WELL_FED = 450;
+export const NUTRITION_LEVEL_FED = 350;
+export const NUTRITION_LEVEL_HUNGRY = 250;
+export const NUTRITION_LEVEL_STARVING = 150;
+/** Everyone starts between these */
+export const NUTRITION_LEVEL_START_MIN = 250;
+export const NUTRITION_LEVEL_START_MAX = 400;
+
 /** species_traits */
 export enum SpeciesTrait {
   Mutcolors = 1,

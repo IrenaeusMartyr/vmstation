@@ -12,11 +12,11 @@ import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { TwoHanded, Offhand } from "../items/gear";
 import { Living } from "../mobs/living";
-import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
+import { Carbon, SLOT_FLAG } from "../mobs/human";
 import { Cyborg } from "../mobs/silicon";
 import { ghostOf, grabGhost, notifyGhostCloning } from "../mobs/observer";
 import { Cell } from "../power/cell";
-import { getOrgan } from "./organs";
+import { getOrgan, DEFIB_TIME_LIMIT } from "./organs";
 import { canHeartattack, setHeartattack, undergoingCardiacArrest } from "./internal_organs/heart";
 import { log, LogCategory } from "../../log";
 
@@ -26,13 +26,11 @@ const HEALTH_THRESHOLD_DEAD = -100;
 const HALFWAYCRITDEATH = (HEALTH_THRESHOLD_CRIT + HEALTH_THRESHOLD_DEAD) * 0.5;
 const MAX_REVIVE_BRUTE_DAMAGE = 180;
 const MAX_REVIVE_FIRE_DAMAGE = 180;
-/** DEFIB_TIME_LIMIT, in seconds */
-export const DEFIB_TIME_LIMIT = 900;
 const ITEM_SLOT_BACK = SLOT_FLAG.back!;
 const ITEM_SLOT_BELT = SLOT_FLAG.belt!;
 
 /** Whether a soul is claimed by a devil's contract (antag/devil.ts answers) */
-function isHellbound(M: Mob) {
+export function isHellbound(M: Mob) {
   const out = { hellbound: false };
   world.events.emit("hellboundCheck", M, out);
   return out.hellbound;
@@ -63,7 +61,7 @@ export class Defibrillator extends Item {
     this.updateIcon();
   }
 
-  getCell() {
+  override getCell() {
     return this.cell;
   }
 

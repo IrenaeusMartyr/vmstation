@@ -16,10 +16,10 @@ import { registerType } from "../../engine/registry";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { HostileAnimal } from "../mobs/simple";
-import { Flashlight } from "../items/items";
 import { TwoHanded } from "../items/gear";
 import { HoodedSuit } from "../items/clothing_toggles";
-import { BallisticGun, Bola, REFLECT_NORMAL, type Projectile } from "../combat/weapons";
+import { REFLECT_NORMAL, type Projectile } from "../combat/weapons";
+import { Bola } from "../items/restraints";
 import { beam } from "../effects/beam";
 import { ReagentMethod, registerReagent } from "../reagents/reagent";
 import type { Reagents } from "../reagents/holder";
@@ -29,7 +29,7 @@ import { security, priorityAnnounce } from "../announce";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { doTeleport, TELEPORT_CHANNEL_CULT } from "../effects/teleport";
-import { pick, prob, rand } from "../util";
+import { pick, prob, rand, pThey } from "../util";
 import { isCultist } from "./cult";
 import { CultAction } from "./cult_action";
 import { antiMagicCheck } from "../combat/anti_magic";
@@ -50,6 +50,18 @@ function rejectItem(user: Mob, item: Item, paralyze = 100) {
 }
 
 // ---- blades ----
+/** pickup() of the blades by a servant of Ratvar: it goes for the arm and lets go */
+function punishServant(user: Mob, blade: Item, paralyze = 0) {
+  user.toChat(`<span class='cultlarge'>"One of Ratvar's toys is trying to play with things ${pThey(user)} shouldn't. Cute."</span>`);
+  user.toChat("<span class='userdanger'>A horrible force yanks at your arm!</span>");
+  user.emote("scream");
+  if (!(user instanceof Living)) return;
+  user.applyDamage(30, "brute", arm());
+  // It is still on its way into the hand
+  blade.addTimer(() => {
+    if (!user.destroyed) rejectItem(user, blade, paralyze);
+  }, 0);
+}
 export class CultBlade extends Item {
   override type = "/obj/item/melee/cultblade";
   override attack(target: Mob, user: Mob) {
@@ -63,7 +75,9 @@ export class CultBlade extends Item {
   }
   override pickup(user: Mob) {
     super.pickup(user);
-    if (!isCultist(user)) user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
+    if (isCultist(user)) return;
+    if (isServant(user)) punishServant(user, this);
+    else user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
   }
 }
 /** The blade summoned with a Spirit Realm ghost: bound to their hand */
@@ -145,6 +159,7 @@ export class CultBastard extends TwoHanded {
   override pickup(user: Mob) {
     super.pickup(user);
     if (!isCultist(user)) {
+      if (isServant(user)) return punishServant(user, this, 50);
       user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
       this.force = 5;
       return;
@@ -231,26 +246,34 @@ export class CultBola extends Bola {
 }
 
 // ---- clothing ----
-/** equipped() on the empowered armour, flagellant robes and zealot's blindfold */
-function punishWearer(user: Mob, item: Item, blind = false) {
-  if (isCultist(user) || !(user instanceof Living)) return false;
-  user.toChat(blind ? "<span class='cultlarge'>\"You want to be blind, do you?\"</span>" : "<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
-  if (!blind) user.toChat("<span class='warning'>An overwhelming sense of nausea overpowers you!</span>");
-  // Let the equip finish before throwing it off
+/** equipped() on the empowered armour and the flagellant's robes by someone they aren't for */
+function punishWearer(user: Mob, item: Item, squeeze: string) {
+  if (isCultist(user) || !(user instanceof Living)) return;
+  if (isServant(user)) {
+    user.toChat("<span class='cultlarge'>\"Trying to use things you don't own is bad, you know.\"</span>");
+    user.toChat(`<span class='userdanger'>${squeeze} at your body!</span>`);
+    user.emote("scream");
+    user.adjustBruteLoss(25);
+    return throwOff(user, item);
+  }
+  user.toChat("<span class='cultlarge'>\"I wouldn't advise that.\"</span>");
+  user.toChat("<span class='warning'>An overwhelming sense of nausea overpowers you!</span>");
+  throwOff(user, item, () => user.dizzy(30));
+}
+/** Off it comes, once the equip has finished. With an effect of its own they're knocked down too */
+function throwOff(user: Living, item: Item, effect?: () => void) {
   item.addTimer(() => {
     if (user.destroyed) return;
-    rejectItem(user, item);
-    user.dizziness += 30;
-    if (blind) user.blindEyes(30);
+    rejectItem(user, item, effect ? 100 : 0);
+    effect?.();
   }, 0);
-  return true;
 }
 export class CultShieldArmor extends HoodedSuit {
   override type = "/obj/item/clothing/suit/hooded/cultrobes/cult_shield";
   currentCharges = 3;
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot === "wear_suit") punishWearer(user, this);
+    punishWearer(user, this, "The armor squeezes");
   }
   /** hit_reaction(): each charge turns one attack aside */
   override hitReaction(owner: Mob, _hitby: Atom, attackText: string): boolean {
@@ -272,14 +295,19 @@ export class BerserkerRobes extends HoodedSuit {
   override type = "/obj/item/clothing/suit/hooded/cultrobes/berserker";
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot === "wear_suit") punishWearer(user, this);
+    punishWearer(user, this, "The robes squeeze");
   }
 }
 export class CultBlindfold extends HudGlasses {
   override type = "/obj/item/clothing/glasses/hud/health/night/cultblind";
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
-    if (slot === "glasses") punishWearer(user, this, true);
+    if (isCultist(user) || !(user instanceof Living)) return;
+    user.toChat("<span class='cultlarge'>\"You want to be blind, do you?\"</span>");
+    throwOff(user, this, () => {
+      user.dizzy(30);
+      user.blindEyes(30);
+    });
   }
 }
 

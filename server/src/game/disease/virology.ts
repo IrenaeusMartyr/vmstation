@@ -22,7 +22,6 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
 import { strippedInput } from "../util";
 import { keyName, locName } from "../investigate";
-import { log, LogCategory } from "../../log";
 import { Disease, diseaseById, diseasesOf, resistancesOf, HIDDEN_PANDEMIC } from "./disease";
 import { AdvanceDisease, AdvanceRandom, Symptom, advanceMix, archiveDiseases, logVirus } from "./advance";
 

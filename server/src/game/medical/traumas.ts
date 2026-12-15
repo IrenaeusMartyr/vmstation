@@ -286,6 +286,9 @@ export function cureAllTraumas(C: Carbon, resilience = TraumaResilience.Basic) {
   for (const BT of traumasOfType(brain, BRAIN_TRAUMA, resilience)) BT.qdel();
 }
 
+// carbon/fully_heal()
+world.events.on("carbonFullyHeal", (C: Carbon) => cureAllTraumas(C, TraumaResilience.Magic));
+
 /** pick_list_replacements(BRAIN_DAMAGE_FILE, key): a line with its @pick(list) parts filled in */
 export function brainDamageLine(key = "brain_damage"): string {
   const lists = jsonStrings<Record<string, string[]>>(BRAIN_DAMAGE_FILE);

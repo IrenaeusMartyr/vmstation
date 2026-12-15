@@ -23,10 +23,10 @@ test("more assemblies", async () => {
   const v = world.spawn<any>("/obj/item/assembly/voice", floor);
   v.attackSelf(h);
   assert.equal(v.listening, true);
-  world.events.emit("hear", h, "banana", "galactic_common", "say");
+  world.events.emit("hear", h, "banana", "galactic_common", "say", 7, h);
   assert.equal(v.recorded, "banana");
   v.addTimer = (fn: () => void) => fn();
-  world.events.emit("hear", h, "i love a good BANANA split", "galactic_common", "say");
+  world.events.emit("hear", h, "i love a good BANANA split", "galactic_common", "say", 7, h);
   assert.ok(pulses.includes(v), "voice analyzer pulsed");
   // Health sensor in a pocket of someone in crit
   const hs = world.spawn<any>("/obj/item/assembly/health", h);

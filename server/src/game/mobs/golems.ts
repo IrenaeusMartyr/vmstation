@@ -20,7 +20,6 @@ import { Species, registerSpecies, holidayHooks, NUTRITION_LEVEL_FAT, NUTRITION_
 import { BulletAct } from "./species_defines";
 import { MobLayer, overlayLayer } from "./mob_layers";
 import { BODYPART_ORGANIC, healOverallDamage, takeOverallDamage, healBodypartDamage, type Bodypart } from "./bodyparts";
-import { roman } from "./names";
 import { MobSpawn, registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { notifyGhosts, grabGhost } from "./observer";
 import { Structure } from "../objects/structures";
@@ -39,7 +38,7 @@ import { radiationPulse } from "../radiation";
 import { getLumcount } from "../lighting";
 import { playSoundLocal } from "../hallucination";
 import { isHellbound } from "../antag/devil";
-import { clamp, pick, prob, pTheir, pThem, rand } from "../util";
+import { clamp, pick, prob, pTheir, pThem, rand, roman } from "../util";
 import { fullyReplaceCharacterName } from "./naming";
 import { registerUI } from "../ui";
 import { createSpell, addSpell, removeSpell, type Spell } from "../spells/spell";
@@ -667,7 +666,7 @@ export class ClothPile extends Structure {
     this.invisibility = INVISIBILITY_MAXIMUM;
     world.spawn("/obj/effect/temp_visual/mummy_animation", this.getTurf());
     // won't pull if it's a suicide
-    if (G.revive(true)) grabGhost(G);
+    if (G.revive(true, true)) grabGhost(G);
     this.addTimer(() => {
       G.forceMove(this.getTurf());
       G.visibleMessage(`<span class='danger'>${e(this.name)} rises and reforms into ${e(G.name)}!</span>`, "<span class='userdanger'>You reform into yourself!</span>");
@@ -1075,7 +1074,7 @@ export class GolemShellSpawn extends MobSpawn {
         if (this.hasOwner) fullyReplaceCharacterName(H, null, `${String(initial(X, "prefix") ?? "")} Golem (${rand(1, 999)})`);
         else fullyReplaceCharacterName(H, null, H.species.randomName(H.gender));
       } else fullyReplaceCharacterName(H, null, this.transferName);
-      H.job = this.hasOwner ? "Servant Golem" : "Free Golem";
+      if (H.mind) H.mind.assignedRole = this.hasOwner ? "Servant Golem" : "Free Golem";
     }
   }
 

@@ -17,7 +17,6 @@ import { resolvedVars } from "../../engine/typetree";
 import { CARDINALS } from "@vmstation/shared";
 import { Computer } from "../machinery/computer";
 import { DnaScanner } from "../medical/medical";
-import { componentParts } from "../machinery/construction";
 import { Carbon, Human } from "../mobs/human";
 import type { Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";

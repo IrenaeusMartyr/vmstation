@@ -1,6 +1,6 @@
 // Guns, projectiles, batons, cuffs, flashes, flashbangs and power cells.
 // Ported from modules/projectiles, game/objects/items/weapons/stunbaton.dm, restraints.dm, assembly/flash.dm
-import { REFLECT_NORMAL, ON_BORDER_1, COMBAT_MESSAGE_RANGE, BulletAct } from "../../engine/atom";
+import { REFLECT_NORMAL, ON_BORDER_1, COMBAT_MESSAGE_RANGE, BulletAct, EmpProtect } from "../../engine/atom";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Item, SuicideDamage, TRIGGER_GUARD_NORMAL, SLOT_BACK, SLOT_BELT, type AttackType } from "../../engine/item";
 import { Obj, CHECK_RICOCHET_1 } from "../../engine/obj";
@@ -9,7 +9,7 @@ import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { MovementType, PASSMOB, Movable, type ThrownThing } from "../../engine/movable";
 import { escapeHtml } from "../../engine/atom";
-import { registerType, create } from "../../engine/registry";
+import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { resolvedVars, typeExists, initial, pathOf } from "../../engine/typetree";
 import { Subsystem, Master } from "../../controllers/master";
@@ -22,7 +22,7 @@ import { prob, rand, pick, getAngle, pTheir, pThem, pThey, pTheyre, pS, displayT
 import type { Organ } from "../medical/organs";
 import { getBodypart, ranZone, parseZone } from "../mobs/bodyparts";
 import { rangedTarget } from "../effects/edge";
-import { doSparks, TempVisual } from "../effects/effects";
+import { TempVisual } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { logBomber } from "../../admin/secrets_logs";
@@ -186,7 +186,6 @@ export class Projectile extends Obj {
 
   /** fire(): off along an angle (or the one prepared), or straight into a target on our own turf */
   fire(angle: number | null = null, directTarget: Atom | null = null) {
-    if (this.firedFrom) world.events.emit("projectileBeforeFire", this.firedFrom, this, this.original);
     // If no angle needs to resolve it from xo/yo!
     if (!this.logOverride && this.firer && this.original) logCombat(this.firer, this.original, "fired at", this, `from ${this.getTurf()?.area?.name ?? ""}`);
     if (directTarget) {
@@ -848,7 +847,6 @@ const SAWN_OFF_ACC_PENALTY = 25;
 const SAWN_OFF_RECOIL = 1;
 const CLICK_CD_MELEE = 8;
 const CLICK_CD_RANGE = 4;
-const EMP_PROTECT_CONTENTS = 1 << 1;
 const ALL_DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 
 /** weapon_weight */
@@ -1503,10 +1501,10 @@ export class Gun extends Item {
       }
     }
   }
-  override empAct(severity: number): void {
-    const protection = (super.empAct(severity) as unknown as number) || 0;
-    if (!(protection & EMP_PROTECT_CONTENTS)) for (const O of [...this.contents]) if (O instanceof Obj) O.empAct(severity);
-    return protection as unknown as void;
+  override empAct(severity: number): number | void {
+    const protection = super.empAct(severity) ?? 0;
+    if (!(protection & EmpProtect.Contents)) for (const O of [...this.contents]) if (O instanceof Obj) O.empAct(severity);
+    return protection;
   }
 
   override afterAttack(target: Atom, user: Mob, flag: boolean, params?: Record<string, unknown>) {
@@ -1690,12 +1688,12 @@ export class Gun extends Item {
     }
   }
   /** attack_obj(): a bayonet does the hitting */
-  override attackObj(O: Obj, user: Mob): boolean {
+  override attackObj(O: Obj, user: Mob) {
     if (user.intent === Intent.Harm && this.bayonet) {
       O.attackBy(this.bayonet, user);
-      return false;
+      return;
     }
-    return super.attackObj(O, user);
+    super.attackObj(O, user);
   }
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (user.intent === Intent.Harm) return super.attackBy(I, user, params);
@@ -2374,9 +2372,9 @@ export class EnergyGun extends Gun {
   deadCell = false;
   private chargeOverlays: Overlay[] = [];
 
-  override empAct(severity: number): void {
-    const protection = (super.empAct(severity) as unknown as number) || 0;
-    if (!(protection & EMP_PROTECT_CONTENTS) && this.cell) {
+  override empAct(severity: number): number | void {
+    const protection = super.empAct(severity) ?? 0;
+    if (!(protection & EmpProtect.Contents) && this.cell) {
       this.cell.use(Math.round(this.cell.charge / severity));
       // we empty the chamber
       this.chambered = null;
@@ -2384,9 +2382,9 @@ export class EnergyGun extends Gun {
       this.rechargeNewshot();
       this.updateIcon();
     }
-    return protection as unknown as void;
+    return protection;
   }
-  getCell(): Cell | null {
+  override getCell(): Cell | null {
     return this.cell;
   }
   override initialize() {
@@ -2599,7 +2597,7 @@ export class StunBaton extends Item {
     this.updateIcon();
   }
 
-  getCell(): Cell | null {
+  override getCell(): Cell | null {
     return this.cell;
   }
 
@@ -2632,16 +2630,16 @@ export class StunBaton extends Item {
   }
 
   override updateIconState() {
-    const base = String(initial(this.type, "icon_state") ?? this.iconState);
+    const base = String(initial(this.type, "iconState") ?? this.iconState);
     this.iconState = this.status ? `${base}_active` : !this.cell ? `${base}_nocell` : base;
   }
 
   override examine(user: Mob): string[] {
     const out = super.examine(user);
     if (this.cell) {
-      out.push(`<span class='notice'>\The ${escapeHtml(this.name)} is ${Math.round(this.cell.percent())}% charged.</span>`);
+      out.push(`<span class='notice'>The ${escapeHtml(this.name)} is ${Math.floor(this.cell.percent())}% charged.</span>`);
     } else {
-      out.push(`<span class='warning'>\The ${escapeHtml(this.name)} does not have a power source installed.</span>`);
+      out.push(`<span class='warning'>The ${escapeHtml(this.name)} does not have a power source installed.</span>`);
     }
     return out;
   }
@@ -2818,77 +2816,6 @@ export class Teleprod extends Cattleprod {
         doTeleport(M, T, { precision: 15, channel: TELEPORT_CHANNEL_BLUESPACE });
       }
     }
-  }
-}
-
-// ---- restraints ----
-export class Handcuffs extends Item {
-  override type = "/obj/item/restraints/handcuffs";
-  override breakouttime = 600;
-  cuffSound = "sound/weapons/handcuffs.ogg";
-  /** Zipties and cable break when removed */
-  trashtype: string | null = null;
-  override async attack(target: Mob, user: Mob) {
-    if (!(target instanceof Carbon) || target.handcuffed) return;
-    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
-      user.toChat("<span class='warning'>Uh... how do those things work?!</span>");
-      return;
-    }
-    target.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} is trying to put ${escapeHtml(this.name)} on ${escapeHtml(target.name)}!</span>`, `<span class='userdanger'>${escapeHtml(user.name)} is trying to put ${escapeHtml(this.name)} on you!</span>`, undefined, target);
-    this.playSound(this.cuffSound, 30, true, -2);
-    if (!(await user.doMob(target, 30)) || target.handcuffed || !(target instanceof Human)) return;
-    if (!user.isHolding(this)) return;
-    user.unequip(this, true);
-    target.equipToSlot(this, "handcuffed", true);
-    target.dropAllHeld();
-    target.stopPulling();
-    user.toChat(`<span class='notice'>You handcuff ${escapeHtml(target.name)}.</span>`);
-    SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
-    log(LogCategory.Attack, `${user.userkey}/${user.name} handcuffed ${target.userkey ?? "npc"}/${target.name}`);
-  }
-}
-
-/** Bolas (handcuffs.dm): thrown at someone, they wrap around their legs */
-export class Bola extends Item {
-  override type = "/obj/item/restraints/legcuffs/bola";
-  override breakouttime = 35;
-  knockdown = 0;
-  override throwAt(target: Atom | null, range: number, speed: number, thrower: Atom | null = null, spin = true, diagonalsFirst = false, callback: (() => void) | null = null, force?: number): boolean {
-    if (!super.throwAt(target, range, speed, thrower, spin, diagonalsFirst, callback, force)) return false;
-    this.playSound("sound/weapons/bolathrow.ogg", 75, true);
-    return true;
-  }
-  /** throw_impact(): unless it's caught, it wraps around the legs of whoever it hits */
-  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
-    if (super.throwImpact(hit, TT) || !(hit instanceof Human)) return false;
-    // A bola already gone (the energy bola) has nothing left to ensnare with
-    if (this.destroyed) return false;
-    this.ensnare(hit);
-    return false;
-  }
-  /** ensnare(): only someone with both legs who isn't legcuffed already */
-  ensnare(c: Human) {
-    if (c.legcuffed || c.getNumLegs(false) < 2) return;
-    this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} ensnares ${escapeHtml(c.name)}!</span>`);
-    if (this.loc instanceof Mob) this.loc.unequip(this, true);
-    c.equipToSlot(this, "legcuffed", true);
-    SSblackbox.recordFeedback(FeedbackType.Tally, "handcuffs", 1, this.type);
-    c.toChat(`<span class='userdanger'>${escapeHtml(this.name)} ensnares you!</span>`);
-    if (this.knockdown) c.paralyze(this.knockdown);
-    this.playSound("sound/effects/snap.ogg", 50, true);
-  }
-}
-
-/** The energy bola: it leaves a hard-light trap around the legs of the carbon it hits, then fades */
-export class EnergyBola extends Bola {
-  override type = "/obj/item/restraints/legcuffs/bola/energy";
-  override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
-    if (hit instanceof Carbon) {
-      const trap = world.spawn<Item>("/obj/item/restraints/legcuffs/beartrap/energy/cyborg", hit.getTurf()!);
-      trap.crossed(hit as Movable, null);
-      this.qdel();
-    }
-    return super.throwImpact(hit, TT);
   }
 }
 
@@ -3097,9 +3024,4 @@ registerType("/obj/effect/temp_visual/dir_setting/firing_effect", FiringEffect);
 registerType("/obj/item/melee/baton", StunBaton);
 registerType("/obj/item/melee/baton/cattleprod", Cattleprod);
 registerType("/obj/item/melee/baton/cattleprod/teleprod", Teleprod);
-registerType("/obj/item/restraints/handcuffs", Handcuffs);
-registerType("/obj/item/restraints/legcuffs/bola", Bola);
-registerType("/obj/item/restraints/legcuffs/bola/energy", EnergyBola);
 registerType("/obj/item/grenade", Grenade);
-void [dirTo, pick];
-void ({} as Movable);

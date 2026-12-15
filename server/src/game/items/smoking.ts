@@ -24,7 +24,6 @@ import { reagentsExplosion } from "../reagents/special";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { addMoodEvent } from "../mood";
-import { Clothing } from "./items";
 import { pick, pS, pTheir, pTheyre, pThey, prob, rand } from "../util";
 
 const REAGENTS_METABOLISM = 0.4;

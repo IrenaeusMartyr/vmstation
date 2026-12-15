@@ -6,10 +6,10 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Stat } from "../../engine/mob";
+import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { Living, HEALTH_THRESHOLD_DEAD } from "./living";
-import { EMOTE_HOOKS } from "../emotes";
+import { Emote, registerEmote } from "../emote";
 import { gibberish, prob } from "../util";
 import type { Radio } from "../radio";
 import { ITALICS, REDUCE_RANGE } from "../../engine/item";
@@ -86,7 +86,7 @@ export class BrainMob extends Living {
   override blurEyes() {}
 
   /** can_be_revived(): only in a container, and not beaten past death */
-  canBeRevived() {
+  override canBeRevived() {
     return !!this.container && this.health > HEALTH_THRESHOLD_DEAD;
   }
 
@@ -183,8 +183,8 @@ export class BrainMob extends Living {
 registerType("/mob/living/brain", BrainMob);
 
 // emote.dm: brain emotes need the brain to be in an MMI
-for (const key of ["alarm", "alert", "flash", "notice", "whistle"]) {
-  EMOTE_HOOKS.set(`/datum/emote/brain/${key}`, {
-    can: (m) => m instanceof BrainMob && !!m.container?.isType("/obj/item/mmi"),
-  });
-}
+registerEmote("/datum/emote/brain", class extends Emote {
+  override canRunEmote(user: Mob, statusCheck: boolean, intentional: boolean) {
+    return super.canRunEmote(user, statusCheck, intentional) && user instanceof BrainMob && !!user.container?.isType("/obj/item/mmi");
+  }
+});

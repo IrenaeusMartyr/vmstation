@@ -14,13 +14,12 @@ import { type UIHost } from "../ui";
 import { Wires, isWireTool, WIRE_HACK, WIRE_DISABLE, WIRE_SHOCK, WIRE_ZAP } from "../wires";
 import { electrocuteMob } from "../power/power";
 import { doSparks } from "../effects/effects";
-import { prob, clamp, rand } from "../util";
+import { prob, clamp } from "../util";
 import { prompts } from "../input";
 import { MaterialContainer, type MaterialKey } from "../components/material_container";
 import { getMaterialRef, materialsByCategory, setCustomMaterials, Material, MINERAL_MATERIAL_AMOUNT } from "../materials";
 import { AUTOLATHE, autolatheTechweb, type Design, SSresearch, type Techweb } from "../research/techweb";
 import type { DesignDisk } from "../research/disks";
-import { resolvedVars } from "../../engine/typetree";
 import { Stack, newStack } from "../items/items";
 
 enum AutolatheMenu {

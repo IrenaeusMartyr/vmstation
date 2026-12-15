@@ -15,7 +15,6 @@ import { Living } from "../living";
 import { Carbon, Human } from "../human";
 import { OpenTurf } from "../../turfs/turfs";
 import { airOf, atmosSpawnAir } from "../../atmos/air";
-import { getOrganByType } from "../../medical/organs";
 import { Projectile } from "../../combat/weapons";
 import { MobSpawn } from "../../mob_spawn";
 import { JOBS } from "../../jobs";
@@ -252,8 +251,8 @@ export class Mushroom extends HostileAnimal {
     return super.attackAnimal(L);
   }
 
-  override revive(fullHeal = false) {
-    const r = super.revive(fullHeal);
+  override revive(fullHeal = false, adminRevive = false) {
+    const r = super.revive(fullHeal, adminRevive);
     if (r) {
       this.iconState = "mushroom_color";
       this.updateMushroomCap();

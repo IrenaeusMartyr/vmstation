@@ -11,7 +11,6 @@ import { Mob, Stat, type ClickParams } from "../../../engine/mob";
 import { registerType } from "../../../engine/registry";
 import type { Player } from "../../../net/player";
 import { Living } from "../../mobs/living";
-import { Human } from "../../mobs/human";
 import { transferMind } from "../../mobs/observer";
 import { SSticker } from "../../ticker";
 import { SSshuttle } from "../../shuttle/emergency";
@@ -31,6 +30,7 @@ import { BlobSpore, Blobbernaut, sendBlobTelepathy } from "./mobs";
 import type { BlobMob } from "./mobs";
 import type { BlobResource } from "./structures";
 import { mindOf } from "../../mind";
+import { cannotSendIC } from "../../speech";
 
 /** CLICK_CD_MELEE and CLICK_CD_RAPID, in deciseconds */
 const CLICK_CD_MELEE = 8;
@@ -251,7 +251,7 @@ export class Overmind extends Mob {
   }
 
   override say(message: string) {
-    if (!message || this.stat) return;
+    if (!message || cannotSendIC(this.client, message) || this.stat) return;
     this.blobTalk(message);
   }
 

@@ -1,15 +1,14 @@
 // Floors with their own behaviour: light floors you can cycle through colours (and their wired glass and light
-// tiles), grass and snow you can dig up with a shovel, foamed plating you tile over or smash, and the plasma
-// "lava" on the snowdin away mission you can scoop. From turfs/simulated/floor/light_floor.dm, fancy_floor.dm,
-// plating.dm, items/stacks/tiles/light.dm, stacks/sheets/light.dm and mission_code/snowdin.dm.
+// tiles), foamed plating you tile over or smash, and the plasma "lava" on the snowdin away mission you can scoop.
+// From turfs/simulated/floor/light_floor.dm, plating.dm, items/stacks/tiles/light.dm, stacks/sheets/light.dm and mission_code/snowdin.dm.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
-import { initial } from "../../engine/typetree";
 import { Floor, Plating, Lava } from "./turfs";
 import { Stack } from "../items/items";
+import { Tile } from "../items/sheets";
 import { MovementType, type Movable } from "../../engine/movable";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -19,7 +18,6 @@ import { pick, prob, rand, pTheir } from "../util";
 import type { Rcd } from "../items/rcd";
 import { RcdMode, type RcdVals } from "../rcd_defines";
 
-const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
 export class LightFloor extends Floor {
   override type = "/turf/open/floor/light";
@@ -91,7 +89,7 @@ export class LightFloor extends Floor {
 }
 
 /** The light tile: comes in some condition, and a crowbar takes it back apart */
-export class LightTile extends Stack {
+export class LightTile extends Tile {
   override type = "/obj/item/stack/tile/light";
   state = 0;
   override initialize() {
@@ -128,36 +126,6 @@ export class WiredGlass extends Stack {
     return super.attackBy(item, user);
   }
 }
-/** glass sheet + five cable: wired glass (sheets/glass.dm) */
-world.events.on("itemUsedOn", (item: Item, user: Mob, target: unknown, out: { handled: boolean }) => {
-  if (!(item instanceof Stack) || !item.isType("/obj/item/stack/cable_coil") || !(target instanceof Stack) || target.type !== "/obj/item/stack/sheet/glass") return;
-  out.handled = true;
-  if (item.amount < 5) return user.toChat("<span class='warning'>You need five lengths of coil for this!</span>");
-  item.use(5);
-  user.toChat("<span class='notice'>You attach wire to the glass.</span>");
-  world.spawn("/obj/item/stack/light_w", user.getTurf());
-  target.use(1);
-});
-
-/** Grass and snow: a shovel digs it up */
-export class GrassFloor extends Floor {
-  override type = "/turf/open/floor/grass";
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("shovel")) {
-      const ore = pathOf(initial(this.type, "oreType")) ?? "/obj/item/stack/ore/glass";
-      world.spawn(ore, this, { amount: 2 });
-      const verb = String(initial(this.type, "turfverb") ?? "uproot");
-      user.visibleMessage(`${e(user.name)} digs up ${e(this.name)}.`, `<span class='notice'>You ${verb} ${e(this.name)}.</span>`);
-      this.playSound("sound/effects/shovel_dig.ogg", 50, true);
-      this.changeTurf("/turf/open/floor/plating");
-      return true;
-    }
-    // snow won't take a new tile
-    if (this.isType("/turf/open/floor/grass/snow") && item.isType("/obj/item/stack/tile")) return true;
-    return super.attackBy(item, user);
-  }
-}
-
 /** Foamed plating: tile over it, or try to smash through it */
 export class FoamPlating extends Plating {
   override type = "/turf/open/floor/plating/foam";
@@ -272,6 +240,5 @@ export class PlasmaLava extends Lava {
 registerType("/turf/open/floor/light", LightFloor);
 registerType("/obj/item/stack/tile/light", LightTile);
 registerType("/obj/item/stack/light_w", WiredGlass);
-registerType("/turf/open/floor/grass", GrassFloor);
 registerType("/turf/open/floor/plating/foam", FoamPlating);
 registerType("/turf/open/lava/plasma", PlasmaLava);

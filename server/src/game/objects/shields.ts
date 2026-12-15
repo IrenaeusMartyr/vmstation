@@ -26,6 +26,7 @@ export class EmergencyShield extends Structure {
     this.dir = pick([1, 2, 4, 8]);
   }
   override empAct(severity: number) {
+    super.empAct(severity);
     if (severity === 1) this.qdel();
     else if (severity === 2) this.takeDamage(50, "brute", "energy", false);
   }

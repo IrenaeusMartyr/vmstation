@@ -51,7 +51,7 @@ test("rare species", async () => {
   snail.resting = true;
   world.events.emit("mobMoved", snail);
   assert.equal(here.isWet(), 8, "lube trail");
-  assert.equal(snail.movespeedModifiers.get("SNAIL_CRAWL"), -7);
+  assert.equal(snail.movespeedModifiers.get("SNAIL_CRAWL")?.slowdown, -7);
   here.clearWet();
   snail.setSpecies("human");
   assert.ok(!snail.slots.back?.isType?.("/obj/item/storage/backpack/snail"), "shell gone");
@@ -60,7 +60,7 @@ test("rare species", async () => {
   assert.ok(angel.hasTrait(Trait.Holy));
   assert.ok(states(angel).includes("m_wings_angel_BEHIND"));
   angel.actions.find((a: any) => a.name === "Toggle Flight").use(angel);
-  assert.ok(angel.movementType & 2, "flying: " + angel.said.join("|") + " lying=" + angel.lying + " stat=" + angel.stat);
+  assert.ok(angel.movementType & 2, "scalying: " + angel.said.join("|") + " lying=" + angel.lying + " stat=" + angel.stat);
   assert.ok(states(angel).includes("m_wingsopen_angel_BEHIND"), "wings open");
   assert.equal(angel.species.spaceMove(angel), true);
   angel.stun(10);
@@ -99,9 +99,9 @@ test("rare species", async () => {
   dull.setSpecies("human");
   assert.ok(dull.getBodypart("head") && relay.destroyed && !head.destroyed, "a new head grows back; the old one stays where it is");
 
-  const fly = mk("moth");
-  fly.setSpecies("synth");
-  assert.equal(fly.species.name, "Mothman", "disguised as what it was");
-  assert.equal(fly.species.sayMod, "flutters");
-  assert.ok(fly.hasTrait(Trait.VirusImmune));
+  const scaly = mk("lizard");
+  scaly.setSpecies("synth");
+  assert.equal(scaly.species.name, "Lizardperson", "disguised as what it was");
+  assert.equal(scaly.species.sayMod, "hisses");
+  assert.ok(scaly.hasTrait(Trait.VirusImmune));
 });

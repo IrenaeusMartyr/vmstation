@@ -6,9 +6,10 @@ import { getBodypart, type Bodypart } from "./mobs/bodyparts";
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
-import type { Item } from "../engine/item";
+import { Item } from "../engine/item";
 import type { Turf } from "../engine/turf";
-import { escapeHtml } from "../engine/atom";
+import { escapeHtml, type Atom } from "../engine/atom";
+import type { Mind } from "./mind";
 import { Trait, ROUNDSTART_TRAIT } from "../engine/traits";
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
@@ -18,6 +19,8 @@ import { prob, pick, rand } from "./util";
 import { addMoodEvent, clearMoodEvent, moodOf } from "./mood";
 import { gainTrauma } from "./medical/traumas";
 import { addClientColour, removeClientColour } from "./client_colour";
+import type { Movable } from "../engine/movable";
+import { fingerprintsLast } from "./forensics";
 
 /** MAX_QUIRKS: the most positive quirks one character can have */
 export const MAX_QUIRKS = 6;
@@ -174,13 +177,23 @@ function junkieSpawn(h: Human, q: Held, smoker: boolean) {
     }
   }
   const whereDrug = stash(h, container);
+  q.data.where = [whereDrug];
   const name = escapeHtml(REAGENTS.get(reagent)?.name ?? "something");
   if (smoker) {
     const lighter = spawnAt(h, "/obj/item/lighter/greyscale");
     const whereLighter = stash(h, lighter);
+    q.data.where = [whereDrug, whereLighter];
     h.toChat(`<span class='boldnotice'>There is a ${escapeHtml(container.name)} ${whereDrug}, and a lighter ${whereLighter}. Make sure you get your favorite brand when you run out.</span>`);
   } else h.toChat(`<span class='boldnotice'>There is a ${escapeHtml(container.name)} of ${name} ${whereDrug}. Better hope you don't run out...</span>`);
 }
+
+/** post_add(): the backpack opens if what the quirk gave is in it */
+function showBackpack(h: Human, ...where: unknown[]) {
+  if (where.includes("in your backpack")) (h.getSlot("back") as (Item & { openStorage?(user: Mob): void }) | null)?.openStorage?.(h);
+}
+
+/** /datum/component/heirloom: whose each heirloom is, and the family's name */
+export const HEIRLOOM_OWNERS = new WeakMap<Atom, { owner: Mind; familyName: string }>();
 
 /** an item anywhere on the mob (GetAllContents) */
 function carrying(h: Human, item: Item): boolean {
@@ -239,13 +252,16 @@ const B: Record<string, Behaviour> = {
     // gain_trauma(/datum/brain_trauma/severe/paralysis/paraplegic, TRAUMA_RESILIENCE_ABSOLUTE)
     add: (h) => void gainTrauma(h, "/datum/brain_trauma/severe/paralysis/paraplegic", 5),
     onSpawn: (h) => {
-      if (h.buckledTo) { const b = h.buckledTo as { buckledMobs: unknown[] }; b.buckledMobs.splice(b.buckledMobs.indexOf(h), 1); h.buckledTo = null; }
+      // Late joiners come buckled to the arrival shuttle's chairs
+      h.buckledTo?.unbuckleMob(h);
       const t = h.getTurf();
       if (!t) return;
       const chair = t.contents.find((a) => a.isType("/obj/structure/chair"));
-      const wheels = world.spawn<Item & { buckleMob?(m: Human, u: Human): Promise<boolean> }>("/obj/vehicle/ridden/wheelchair", t);
+      const wheels = world.spawn<Movable>("/obj/vehicle/ridden/wheelchair", t);
       if (chair) wheels.dir = chair.dir;
-      void wheels.buckleMob?.(h, h);
+      wheels.buckleMob(h);
+      // Their legs gave way as they arrived: what they dropped goes back in their hands
+      for (const I of t.contents.filter((x): x is Item => x instanceof Item && fingerprintsLast(x) === h.userkey)) if (!h.putInHands(I, false)) break;
     },
   },
   "Prosthetic Limb": {
@@ -284,10 +300,12 @@ const B: Record<string, Behaviour> = {
   },
   "Junkie": {
     onSpawn: (h, q) => junkieSpawn(h, q, false),
+    postAdd: (h, q) => showBackpack(h, ...(q.data.where as string[])),
     onProcess: (h, q) => relapse(h, q),
   },
   "Smoker": {
     onSpawn: (h, q) => junkieSpawn(h, q, true),
+    postAdd: (h, q) => showBackpack(h, ...(q.data.where as string[])),
     onProcess: (h, q) => {
       relapse(h, q);
       // smoking another brand than your usual pack's spawn_type is upsetting
@@ -317,7 +335,8 @@ const B: Record<string, Behaviour> = {
   "Tagger": { onSpawn: (h) => { const s = spawnAt(h, "/obj/item/toy/crayon/spraycan"); if (stash(h, s, [["backpack", "backpack"]]) === "at your feet") h.putInHands(s); } },
   "Family Heirloom": {
     onSpawn: (h, q) => {
-      const type = pick(HEIRLOOMS[h.job ?? ""] ?? ["/obj/item/toy/cards/deck", "/obj/item/lighter", "/obj/item/dice/d20"]);
+      // look at this nerd
+      const type = pick(h.job === "Roboticist" ? subtypesOf("/obj/item/toy/prize").filter((path) => path !== "/obj/item/toy/prize") : HEIRLOOMS[h.job ?? ""] ?? ["/obj/item/toy/cards/deck", "/obj/item/lighter", "/obj/item/dice/d20"]);
       const item = spawnAt(h, type);
       q.data.heirloom = item;
       q.data.where = stash(h, item);
@@ -334,6 +353,8 @@ const B: Record<string, Behaviour> = {
     },
     postAdd: (h, q) => {
       const item = q.data.heirloom as Item;
+      showBackpack(h, q.data.where);
+      if (h.mind) HEIRLOOM_OWNERS.set(item, { owner: h.mind, familyName: h.realName.split(" ").at(-1)! });
       h.toChat(`<span class='boldnotice'>There is a precious family ${escapeHtml(item.name)} ${q.data.where}, passed down from generation to generation. Keep it safe!</span>`);
     },
   },

@@ -1,8 +1,6 @@
 // Food and drinks, from modules/food_and_drinks; the other reagent containers are in reagent_containers/, re-exported
 // here
 import { Trait } from "../../engine/traits";
-import { ReagentFlag } from "./reagent_flags";
-import { resolvedVars } from "../../engine/typetree";
 import { blendedIcon } from "@vmstation/shared";
 import type { ThrownThing } from "../../engine/movable";
 import type { BulletAct } from "../../engine/atom";
@@ -16,7 +14,7 @@ import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { Reagents, REAGENTS, reagentName } from "./holder";
+import { Reagents, reagentName } from "./holder";
 import { ReagentMethod } from "./reagent";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, pTheir } from "../util";
@@ -26,7 +24,6 @@ import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 import { ReagentContainer } from "./reagent_containers/reagent_container";
-import { GlassContainer } from "./reagent_containers/glass";
 export { ReagentContainer } from "./reagent_containers/reagent_container";
 export { GlassContainer, Beaker, Bucket, Mortar } from "./reagent_containers/glass";
 export { Bottle } from "./reagent_containers/bottle";
@@ -41,8 +38,6 @@ export { BorgHypo } from "./reagent_containers/borghydro";
 export { Medigel } from "./reagent_containers/medigel";
 
 export const GROSS = 1024; // foodtype flags from the original
-const TOXIC = 2048;
-const JUNKFOOD = 8; // code/__DEFINES/food.dm
 const BREAKFAST = 8192;
 /** STOP_SERVING_BREAKFAST: breakfast only counts in the first 15 minutes of the round */
 const STOP_SERVING_BREAKFAST = 15 * 60_000;
@@ -377,13 +372,13 @@ export class Snack extends Food {
   override attackAnimal(M: AnimalAttacker): boolean {
     if (!M.isType("/mob/living/simple_animal")) return false;
     if (M.isType("/mob/living/simple_animal/pet/dog/corgi")) {
-      if (this.bitecount === 0 || prob(50)) M.emote(`me nibbles away at the ${this.name}`, false);
+      if (this.bitecount === 0 || prob(50)) M.emote("me", false, `nibbles away at the ${this.name}`);
       this.bitecount++;
       // Why should carbons get all the fun?
       world.events.emit("taste", M, this.reagents);
       if (this.bitecount >= 5) {
         const sattisfactionText = pick(["burps from enjoyment", "yaps for more", "woofs twice", `looks at the area where the ${this.name} was`]);
-        if (sattisfactionText) M.emote(`me ${sattisfactionText}`, false);
+        if (sattisfactionText) M.emote("me", false, sattisfactionText);
         this.qdel();
       }
     }

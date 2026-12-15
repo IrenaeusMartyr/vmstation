@@ -164,7 +164,7 @@ test("data core and records consoles", async () => {
   assert.ok(html.includes("Jaywalking") && html.includes("Littering") && html.includes("**REPORT TO THE BRIG**"));
   const chip = world.spawn<any>("/obj/item/holochip", floor);
   chip.credits = 1000;
-  chip.updateCredits();
+  chip.updateIcon();
   perp.putInHands(chip);
   const before = departmentBudgets.SEC;
   warrant.uiAct(perp, "Pay", { cdataid: S.fields.citation![0].dataId });

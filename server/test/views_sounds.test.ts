@@ -14,7 +14,7 @@ test("views and sounds", async () => {
   const { ShuttleMode } = await import("../src/game/shuttle/shuttle");
   const { inStasis } = await import("../src/game/machinery/stasis");
   const { soundFile } = await import("../src/engine/sound_files");
-  const { runEmote } = await import("../src/game/emotes");
+  const { runEmote } = await import("../src/game/emote");
   await bootGame();
   const lvl = world.loadSpaceLevel("views test", "space", 30, 30, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
@@ -86,14 +86,14 @@ test("views and sounds", async () => {
   const unit = world.spawn<any>("/obj/machinery/stasis", at(15, 15));
   unit.powered = () => true;
   unit.powerChange();
-  const sleeper = world.spawn<any>("/mob/living/carbon/human", at(15, 16));
+  const sleeper = world.spawn<any>("/mob/living/carbon/human", at(15, 15));
   await unit.mouseDrop(sleeper, sleeper);
   assert.ok(sleeper.buckledTo === unit && inStasis(sleeper), "frozen");
   assert.ok(sleeper.incapacitated() && sleeper.screens !== undefined, "can't act");
   sleeper.death();
   const tod = sleeper.timeOfDeath;
   await new Promise((r) => setTimeout(r, 20));
-  unit.unbuckle(sleeper);
+  unit.unbuckleMob(sleeper);
   assert.ok(!inStasis(sleeper) && sleeper.timeOfDeath > tod, "the clock on death stopped while frozen");
   assert.equal(sleeper.stat, Stat.Dead);
 

@@ -1,6 +1,6 @@
-// Crates (crates_lockers/crates.dm, crates/secure.dm): closets you can walk over, which keep their shipping manifest
-// on the outside until it's torn off; secure crates that shrug off weak blows and can blow up when tampered with; and
-// private crates, which only their buyer's ID can open
+// Crates (crates_lockers/crates.dm and crates/): closets you can walk over, which keep their shipping manifest on the
+// outside until it's torn off. Freezers, animal crates, trash bins, the big wooden ones that take a crowbar, secure
+// crates that shrug off weak blows and can blow up when tampered with, and private crates only their buyer can open
 import type { Overlay } from "@vmstation/shared";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
@@ -9,12 +9,17 @@ import type { Turf } from "../../engine/turf";
 import type { ArmorType } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
-import { Closet } from "./structures";
+import { Closet } from "./closets";
 import { Carbon, Human } from "../mobs/human";
 import { explosion } from "../explosion";
 import type { Account } from "../economy";
 import type { Manifest } from "../cargo/exports";
-import { log, LogCategory } from "../../log";
+import { logBomber } from "../../admin/secrets_logs";
+import { Intent } from "../../engine/mob";
+import { Item } from "../../engine/item";
+import { newStack } from "../items/items";
+import { Storage } from "../items/storage";
+import { recursiveOrganCheck } from "../medical/organs";
 import { addFingerprint } from "../forensics";
 import { prob } from "../util";
 import { world } from "../../engine/world";
@@ -30,15 +35,11 @@ export class Crate extends Closet {
   override type = "/obj/structure/closet/crate";
   /** The shipping manifest stuck to the outside */
   manifest: Manifest | null = null;
-  override climbable = true;
-  // real fast, because let's be honest stepping into or onto a crate is easy
-  override climbTime = 10;
-  override canWeldShut = false;
 
   override initialize() {
     super.initialize();
     if (this.iconState === `${initial<string>(this.type, "iconState")}open`) this.opened = true;
-    this.updateIcon();
+    if (!this.destroyed) this.updateIcon();
   }
 
   /** CanPass(): crates can be walked over like tables, unless you'd be stepping out of a closed one into an open one */
@@ -53,28 +54,26 @@ export class Crate extends Closet {
     return !this.density;
   }
 
+  /** update_icon(): the whole crate changes rather than its door, and none of the closet's overlays apply */
   override updateIconState() {
-    this.iconState = `${initial<string>(this.type, "iconState") ?? "crate"}${this.opened ? "open" : ""}`;
+    this.iconState = `${initial<string>(this.type, "iconState")}${this.opened ? "open" : ""}`;
   }
-
   override buildOverlays(): Overlay[] {
     return this.manifest ? [{ icon: this.icon, state: "manifest", layer: 0.1 }] : [];
   }
 
   /** attack_hand(): the closet's toggle, then whatever manifest is left (on a crate that stayed shut) comes off */
-  override attackHand(user: Mob) {
-    if (!super.attackHand(user)) return false;
-    if (this.manifest) this.tearManifest(user);
-    return true;
+  override attackHand(user: Mob): boolean {
+    if (super.attackHand(user)) return true;
+    this.tearManifest(user);
+    return false;
   }
 
-  /** open(): crates stay dense, and the manifest comes off */
-  override open(user: Mob | null) {
+  /** open(): the manifest comes off */
+  override open(user: Atom | null = null): boolean {
     if (!super.open(user)) return false;
-    // dense_when_open
-    this.density = true;
     if (this.manifest) {
-      user?.toChat(`<span class='notice'>The manifest is torn off ${e(this.name)}.</span>`);
+      (user as Mob | null)?.toChat?.(`<span class='notice'>The manifest is torn off ${e(this.name)}.</span>`);
       this.playSound("sound/items/poster_ripped.ogg", 75, true);
       this.manifest.forceMove(this.getTurf());
       this.manifest = null;
@@ -95,6 +94,84 @@ export class Crate extends Closet {
   }
 }
 registerType("/obj/structure/closet/crate", Crate);
+
+/** /obj/structure/closet/crate/freezer: the organs in it don't decay. Both ends of a trip are checked with everything in
+ * the crate */
+export class FreezerCrate extends Crate {
+  override type = "/obj/structure/closet/crate/freezer";
+  override initialize() {
+    super.initialize();
+    recursiveOrganCheck(this);
+  }
+  override destroy() {
+    recursiveOrganCheck(this);
+    super.destroy();
+  }
+  override open(user: Atom | null = null): boolean {
+    if (this.opened || !this.canOpen(user)) return false;
+    recursiveOrganCheck(this);
+    return super.open(user);
+  }
+  override close(user: Atom | null = null): boolean {
+    if (!super.close(user)) return false;
+    recursiveOrganCheck(this);
+    return true;
+  }
+}
+registerType("/obj/structure/closet/crate/freezer", FreezerCrate);
+
+/** crates/bins.dm: the light on it says whether it's empty, in use or full, and a trash bag takes everything out of it */
+export class TrashBin extends Crate {
+  override type = "/obj/structure/closet/crate/bin";
+  override buildOverlays(): Overlay[] {
+    const n = this.contents.length;
+    return [{ icon: this.icon, state: n === 0 ? "largebing" : n >= this.storageCapacity ? "largebinr" : "largebino", layer: 0.1 }];
+  }
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
+    if (!(W instanceof Storage) || !W.isType("/obj/item/storage/bag/trash")) return super.attackBy(W, user, params);
+    user.toChat("<span class='notice'>You fill the bag.</span>");
+    for (const O of [...this.contents]) if (O instanceof Item && W.canInsert(O, user, true)) O.forceMove(W.realLocation());
+    W.updateIcon();
+    this.doAnimate();
+    return true;
+  }
+  /** do_animate(): the lid flaps */
+  private doAnimate() {
+    this.playSound(this.openSound, 15, true, -3);
+    world.fx({ kind: "flick", id: this.id, state: "animate_largebins", duration: 1300 }, this);
+    this.addTimer(() => {
+      this.playSound(this.closeSound, 15, true, -3);
+      this.updateIcon();
+    }, 13);
+  }
+}
+registerType("/obj/structure/closet/crate/bin", TrashBin);
+
+/** crates/large.dm: it has to be pried open, which leaves only planks */
+export class LargeCrate extends Crate {
+  override type = "/obj/structure/closet/crate/large";
+  override attackHand(user: Mob): boolean {
+    addFingerprint(this, user);
+    if (this.manifest) this.tearManifest(user);
+    else user.toChat("<span class='warning'>You need a crowbar to pry this open!</span>");
+    return false;
+  }
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
+    if (!W.isTool("crowbar")) {
+      if (user.intent === Intent.Harm) return super.attackBy(W, user, params);
+      user.toChat("<span class='warning'>You need a crowbar to pry this open!</span>");
+      return false;
+    }
+    if (this.manifest) this.tearManifest(user);
+    user.visibleMessage(`${e(user.name)} pries ${e(this.name)} open.`, `<span class='notice'>You pry open ${e(this.name)}.</span>`, "<span class='italics'>You hear splitting wood.</span>");
+    this.playSound("sound/weapons/slashmiss.ogg", 75, true);
+    if (this.materialDrop) newStack(this.materialDrop, this.loc, this.materialDropAmount);
+    this.dumpContents();
+    this.qdel();
+    return false;
+  }
+}
+registerType("/obj/structure/closet/crate/large", LargeCrate);
 
 /** /obj/structure/closet/crate/critter: a wooden crate for animals, with an emergency oxygen tank for them to breathe */
 export class CritterCrate extends Crate {
@@ -139,31 +216,26 @@ export class SecureCrate extends Crate {
   tamperproof = 0;
 
   override buildOverlays(): Overlay[] {
-    const o = super.buildOverlays();
-    if (this.broken) o.push({ icon: this.icon, state: "securecrateemag", layer: 0.2 });
-    else if (this.locked) o.push({ icon: this.icon, state: "securecrater", layer: 0.2 });
-    else o.push({ icon: this.icon, state: "securecrateg", layer: 0.2 });
-    return o;
+    return [...super.buildOverlays(), { icon: this.icon, state: this.broken ? "securecrateemag" : this.locked ? "securecrater" : "securecrateg", layer: 0.2 }];
   }
 
-  /** take_damage(): the tamper charge; run_obj_armor(): weak blows don't scratch it */
-  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true): number {
-    if (prob(this.tamperproof) && amount >= DAMAGE_PRECISION) {
-      this.boom(null);
-      return 0;
-    }
-    if (flag === "melee" && amount < 25) {
-      if (sound && !this.destroyed) this.playAttackSound(amount, damageType);
-      return 0;
-    }
-    return super.takeDamage(amount, damageType, flag, sound);
+  /** run_obj_armor(): weak blows don't scratch it */
+  override runObjArmor(amount: number, damageType: "brute" | "burn", flag: ArmorType | null, attackDir = 0, armourPenetration = 0): number {
+    if (flag === "melee" && amount < 25) return 0;
+    return super.runObjArmor(amount, damageType, flag, attackDir, armourPenetration);
+  }
+  /** take_damage(): the tamper charge */
+  override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, attackDir = 0, armourPenetration = 0): number {
+    if (!prob(this.tamperproof) || amount < DAMAGE_PRECISION) return super.takeDamage(amount, damageType, flag, sound, attackDir, armourPenetration);
+    this.boom(null);
+    return 0;
   }
 
   /** boom(): everything inside is destroyed, and so is the crate */
   boom(user: Mob | null): void {
     if (user) {
       user.toChat("<span class='danger'>The crate's anti-tamper system activates!</span>");
-      log(LogCategory.Attack, `${user.userkey} has detonated a ${this.name}`);
+      logBomber(`${user.userkey} has detonated a ${this.name}`);
     }
     for (const AM of [...this.contents]) AM.qdel();
     explosion(this.getTurf(), 0, 1, 5, 5);
@@ -185,7 +257,7 @@ export class OwnedCrate extends SecureCrate {
   }
 
   override toggleLock(user: Mob, silent = false) {
-    if (!this.privacyLock) return super.toggleLock(user);
+    if (!this.privacyLock) return super.toggleLock(user, silent);
     if (this.broken) {
       if (!silent) user.toChat(`<span class='warning'>${e(this.name)} is broken!</span>`);
       return;

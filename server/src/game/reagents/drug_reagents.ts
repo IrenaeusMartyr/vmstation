@@ -1,5 +1,6 @@
 // /datum/reagent/drug (modules/reagents/chemistry/reagents/drug_reagents.dm): recreational drugs. The high they give
 // is a mood event that wears off with them.
+import { ON_FOOT } from "../mobs/living";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Trait } from "../../engine/traits";
@@ -204,7 +205,7 @@ class MethamphetamineReagent extends DrugReagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.addMovespeedModifier(this.type, -2);
+    L.addMovespeedModifier(this.type, -2, ON_FOOT);
   }
 
   override onMobEndMetabolize(L: Living): void {

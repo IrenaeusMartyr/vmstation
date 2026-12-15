@@ -9,7 +9,6 @@ import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
 import { joinedPlayerCount } from "../gamemodes/round_state";
 import { pick, pickNTake, pickWeight, prob } from "../util";
-import { log, LogCategory } from "../../log";
 import type { Uplink } from "./uplink";
 import { SSblackbox, FeedbackType } from "../blackbox";
 

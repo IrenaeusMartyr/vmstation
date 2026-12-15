@@ -21,7 +21,6 @@ import type { SelfDestructTerminal } from "./antag/nukeops";
 /** Where the schedule is kept between rounds */
 const FILE_SCHEDULE = path.join(DATA, "runtime/ServerSchedule.json");
 const MINUTE_MS = 60_000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
 const MINUTES_PER_DAY = 24 * 60;
 /** The days the schedule looks ahead for the next opening */
 const LOOKAHEAD_DAYS = 14;

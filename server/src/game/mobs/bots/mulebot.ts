@@ -19,7 +19,7 @@ import { Bot, BotMode, MODE_NAMES, MULE_BOT, deliveryBeacons } from "./bot";
 import { Living } from "../living";
 import { Human } from "../human";
 import { Cell } from "../../power/cell";
-import { Closet } from "../../objects/structures";
+import { Closet } from "../../objects/closets";
 import { Wires, isWireTool, WIRE_POWER1, WIRE_POWER2, WIRE_AVOIDANCE, WIRE_LOADCHECK, WIRE_MOTOR1, WIRE_MOTOR2, WIRE_RX, WIRE_TX, WIRE_BEACON } from "../../wires";
 import { openUI, updateUIs, type UIHost } from "../../ui";
 import { prompts } from "../../input";
@@ -27,6 +27,7 @@ import { addBloodDNA, bloodOf } from "../../forensics";
 import { doSparks } from "../../effects/effects";
 import { log, LogCategory } from "../../../log";
 import { prob, rand } from "../../util";
+import { initial } from "../../../engine/typetree";
 
 const SIGH = 0, ANNOYED = 1, DELIGHT = 2;
 
@@ -372,15 +373,15 @@ export class Mulebot extends Bot implements UIHost {
   buzz(type: number) {
     switch (type) {
       case SIGH:
-        this.audibleMessage(`${e(this.name)} makes a sighing buzz.`);
+        this.audibleMessage(`${e(this.name)} makes a sighing buzz.`, undefined, "<span class='italics'>You hear an electronic buzzing sound.</span>");
         this.playSound("sound/machines/buzz-sigh.ogg", 50, false);
         break;
       case ANNOYED:
-        this.audibleMessage(`${e(this.name)} makes an annoyed buzzing sound.`);
+        this.audibleMessage(`${e(this.name)} makes an annoyed buzzing sound.`, undefined, "<span class='italics'>You hear an electronic buzzing sound.</span>");
         this.playSound("sound/machines/buzz-two.ogg", 50, false);
         break;
       case DELIGHT:
-        this.audibleMessage(`${e(this.name)} makes a delighted ping!`);
+        this.audibleMessage(`${e(this.name)} makes a delighted ping!`, undefined, "<span class='italics'>You hear a ping.</span>");
         this.playSound("sound/machines/ping.ogg", 50, false);
         break;
     }
@@ -422,35 +423,28 @@ export class Mulebot extends Bot implements UIHost {
   }
   /** load_mob(): the rider is buckled on top */
   loadMob(M: Living) {
-    if (M.buckledTo || this.buckledMobs.length) return false;
-    const T = this.getTurf();
-    if (!T) return false;
-    M.forceMove(T);
-    M.buckledTo = this;
-    this.buckledMobs.push(M);
-    world.events.emit("movableBuckle", this, M);
-    // post_buckle_mob()
-    M.pixelY = 9;
-    if (M.layer < this.layer) M.layer = this.layer + 0.01;
+    this.canBuckle = true;
+    if (!this.buckleMob(M)) return false;
     this.passenger = M;
     this.load = M;
+    this.canBuckle = false;
     return true;
   }
-  /** post_unbuckle_mob() */
-  unbuckleMob(M: Movable) {
-    M.buckledTo = null;
-    this.buckledMobs = this.buckledMobs.filter((x) => x !== M);
+  override postBuckleMob(M: Mob) {
+    M.pixelY = Number(initial(M.type, "pixelY") ?? 0) + 9;
+    if (M.layer < this.layer) M.layer = this.layer + 0.01;
+  }
+  override postUnbuckleMob(M: Mob) {
     this.load = null;
-    M.layer = (M.constructor as typeof Movable & { prototype: Movable }).prototype.layer ?? M.layer;
-    M.pixelY = 0;
-    if (M instanceof Mob) M.updateHud();
+    M.layer = Number(initial(M.type, "layer") ?? 4);
+    M.pixelY = Number(initial(M.type, "pixelY") ?? 0);
   }
 
   /** unload(): onto its own tile, or a step in `dirn` if that tile would let the load pass */
   unload(dirn = 0) {
     if (!this.load) return;
     this.mode = BotMode.Idle;
-    for (const M of [...this.buckledMobs]) this.unbuckleMob(M);
+    this.unbuckleAllMobs();
     const L = this.load;
     if (L) {
       L.forceMove(this.loc);
@@ -614,7 +608,7 @@ export class Mulebot extends Bot implements UIHost {
   atTarget() {
     if (!this.reachedTarget) {
       this.radioChannel = "Supply";
-      this.audibleMessage(`${e(this.name)} makes a chiming sound!`);
+      this.audibleMessage(`${e(this.name)} makes a chiming sound!`, undefined, "<span class='italics'>You hear a chime.</span>");
       this.playSound("sound/machines/chime.ogg", 50, false);
       this.reachedTarget = true;
       if (this.pathset) {

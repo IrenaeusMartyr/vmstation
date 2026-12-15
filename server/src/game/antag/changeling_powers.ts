@@ -11,7 +11,7 @@ import { Trait } from "../../engine/traits";
 
 import { dirTo } from "@vmstation/shared";
 import { Carbon, Human } from "../mobs/human";
-import { Living, GRAB_AGGRESSIVE, GRAB_NECK } from "../mobs/living";
+import { ON_FOOT, Living, GRAB_AGGRESSIVE, GRAB_NECK } from "../mobs/living";
 import { getMissingLimbs, regenerateLimbs, takeOverallDamage } from "../mobs/bodyparts";
 import { Brain, ORGAN_VITAL, getOrgan, getOrganByType, getOrgansZone } from "../medical/organs";
 import { adjustEarDamage } from "../medical/internal_organs/ears";
@@ -20,7 +20,7 @@ import { getDNA, hasDNA } from "../genetics/dna";
 import { humanize, monkeyize } from "../genetics/mutations";
 import { DISEASE_SEVERITY_POSITIVE, diseasesOf } from "../disease/disease";
 import { Light } from "../machinery/lights";
-import { Closet } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import { explosion, empulse } from "../explosion";
 import { defineStatus, applyStatus, hasStatus, removeStatus, type StatusEffect } from "../status_effects";
 import { prompts } from "../input";
@@ -447,10 +447,7 @@ class Biodegrade extends ChangelingPower {
     if (C.destroyed || user.loc !== C) return;
     C.visibleMessage(`<span class='warning'>${e(C.name)}'s door breaks and opens!</span>`);
     world.spawn("/obj/effect/decal/cleanable/greenglow", C.getTurf());
-    C.welded = false;
-    C.locked = false;
-    C.broken = true;
-    C.open(null);
+    C.bustOpen();
     user.toChat("<span class='warning'>We open the container restraining us!</span>");
   }
 
@@ -1255,7 +1252,7 @@ class StrainedMuscles extends ChangelingPower {
     this.active = !this.active;
     if (this.active) user.toChat("<span class='notice'>Our muscles tense and strengthen.</span>");
     else {
-      user.movespeedModifiers.delete(MOVESPEED_ID_CHANGELING_MUSCLES);
+      user.removeMovespeedModifier(MOVESPEED_ID_CHANGELING_MUSCLES);
       user.toChat("<span class='notice'>Our muscles relax.</span>");
       if (this.stacks >= 10) {
         user.toChat("<span class='danger'>We collapse in exhaustion.</span>");
@@ -1269,12 +1266,12 @@ class StrainedMuscles extends ChangelingPower {
 
   private async muscleLoop(user: Human): Promise<void> {
     while (this.active && !user.destroyed) {
-      user.movespeedModifiers.set(MOVESPEED_ID_CHANGELING_MUSCLES, -1);
+      user.addMovespeedModifier(MOVESPEED_ID_CHANGELING_MUSCLES, -1, ON_FOOT);
       if (user.stat !== Stat.Conscious || user.staminaLoss >= 90) {
         this.active = false;
         user.toChat("<span class='notice'>Our muscles relax without the energy to strengthen them.</span>");
         user.paralyze(40);
-        user.movespeedModifiers.delete(MOVESPEED_ID_CHANGELING_MUSCLES);
+        user.removeMovespeedModifier(MOVESPEED_ID_CHANGELING_MUSCLES);
         break;
       }
       this.stacks++;

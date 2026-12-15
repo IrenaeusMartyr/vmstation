@@ -28,7 +28,7 @@ import { addUplink, uplinkOf } from "../uplink/uplink";
 import { stringsFile } from "../strings";
 import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, rejectBadText } from "../util";
+import { pick, prob, rand, rejectBadText, dir2text } from "../util";
 import type { Picture } from "./camera";
 import type { Pda } from "./pda";
 
@@ -50,7 +50,6 @@ export const CART = {
   DRONEPHONE: 1 << 14,
 } as const;
 
-const DIR_TEXT: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest" };
 /** add_tspace(): padded with spaces after, to a length */
 const addTspace = (t: string, n: number) => t.padEnd(n, " ");
 /** add_lspace(): padded with spaces before, to a length */
@@ -305,7 +304,7 @@ ${cartLink("+", { choice: "Signal Code", scode: 5 })}<br>`;
               if (!ml || ml.z !== cl.z) continue;
               const here = this.getTurf()!;
               const direction = dirTo(here.x, here.y, ml.x, ml.y);
-              ldat += `${label} - <b>[${ml.x},${ml.y} (${(DIR_TEXT[direction] ?? "").toUpperCase()})]</b> - ${extra(M)}<br>`;
+              ldat += `${label} - <b>[${ml.x},${ml.y} (${dir2text(direction).toUpperCase()})]</b> - ${extra(M)}<br>`;
             }
             return ldat || "None";
           };

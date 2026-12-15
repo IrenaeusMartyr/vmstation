@@ -4,7 +4,6 @@
 // a radiation pulse, a shower of gibs) and is gone. The wave tables decide which kinds a wave is made of.
 import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
-import { Movable } from "../../engine/movable";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";

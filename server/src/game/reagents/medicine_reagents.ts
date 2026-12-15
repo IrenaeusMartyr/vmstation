@@ -6,7 +6,7 @@ import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { Trait, GENERIC_TRAIT, SPECIES_TRAIT, ROUNDSTART_TRAIT, ORGAN_TRAIT } from "../../engine/traits";
 import { Reagent, ReagentMethod, REM, REAGENTS_METABOLISM, registerReagent, type ReagentMob } from "./reagent";
-import { Living } from "../mobs/living";
+import { ON_FOOT, Living } from "../mobs/living";
 import { Carbon, Human, BLOOD_VOLUME_NORMAL } from "../mobs/human";
 import { healBodypartDamage } from "../mobs/bodyparts";
 import { getOrgan, organs } from "../medical/organs";
@@ -594,7 +594,7 @@ class EphedrineReagent extends MedicineReagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.addMovespeedModifier(this.type, -0.85);
+    L.addMovespeedModifier(this.type, -0.85, ON_FOOT);
   }
 
   override onMobEndMetabolize(L: Living): void {
@@ -982,7 +982,7 @@ class StimulantsReagent extends MedicineReagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.addMovespeedModifier(this.type, -1);
+    L.addMovespeedModifier(this.type, -1, ON_FOOT);
   }
 
   override onMobEndMetabolize(L: Living): void {
@@ -1257,7 +1257,7 @@ class ChangelinghasteReagent extends MedicineReagent {
 
   override onMobMetabolize(L: Living): void {
     super.onMobMetabolize(L);
-    L.addMovespeedModifier(this.type, -2);
+    L.addMovespeedModifier(this.type, -2, ON_FOOT);
   }
 
   override onMobEndMetabolize(L: Living): void {

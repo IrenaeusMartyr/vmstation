@@ -9,7 +9,6 @@ import { world } from "../../../engine/world";
 import { SSobj } from "../../../controllers/subsystems";
 import { Reagents } from "../../reagents/holder";
 import { createRandomMob, getRandomDrink, HOSTILE_SPAWN } from "../../reagents/slime_reactions";
-import { Living } from "../../mobs/living";
 import { Human } from "../../mobs/human";
 import { allSpecies } from "../../mobs/species";
 import { Slime } from "../../mobs/slime";
@@ -166,7 +165,7 @@ class ChargedGreen extends ChargedExtract {
       return;
     }
     const H = user;
-    const racechoice = await prompts.choose(H, "Choose your slime subspecies.", subtypesOf("/datum/species/jelly"));
+    const racechoice = await prompts.choose(H, "Slime Selection: Choose your slime subspecies.", subtypesOf("/datum/species/jelly"));
     if (!racechoice) {
       user.toChat("<span class='notice'>You decide not to become a slime for now.</span>");
       return;

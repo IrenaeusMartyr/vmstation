@@ -18,7 +18,7 @@ import { ReagentMethod } from "../reagents/reagent";
 import { ReagentContainer, Syringe } from "../reagents/containers";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { AIStatus, HostileAnimal } from "../mobs/simple";
+import { AIStatus } from "../mobs/simple";
 import { HydroTray } from "./hydroponics";
 import { pick, prob, rand } from "../util";
 import { subtypesOf } from "../../engine/typetree";

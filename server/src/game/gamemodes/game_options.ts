@@ -56,14 +56,33 @@ export interface GameModeOptions {
   emojis: boolean;
   /** DAMAGE_MULTIPLIER: scales healing over time, such as a cloning pod's */
   damageMultiplier: number;
-  /** RUN_DELAY: the movement delay of running */
+  /** RUN_DELAY and WALK_DELAY: every mob's movement delay before its own modifiers */
   runDelay: number;
+  walkDelay: number;
+  /** MULTIPLICATIVE_MOVESPEED: a type (with its subtypes) to what is added to its movement delay; later entries win */
+  multiplicativeMovespeed: [string, number][];
   /** REVIVAL_CLONING: cloning consoles can bring back the dead, not only grow empty bodies */
   revivalCloning: boolean;
   /** MONKEYCAP: the most monkeys monkey cubes may have out at once */
   monkeycap: number;
   /** STARLIGHT: space next to anything else lights it */
   starlight: boolean;
+  /** ALLOW_AI_MULTICAM: the AI's multicamera mode */
+  allowAiMulticam: boolean;
+  /** NO_SUMMON_EVENTS: the wizard's spellbook doesn't offer Summon Events */
+  noSummonEvents: boolean;
+  /** EVENTS_MIN_TIME_MUL / EVENTS_MIN_PLAYERS_MUL: scale how long into the round, and how many players, events wait for */
+  eventsMinTimeMul: number;
+  eventsMinPlayersMul: number;
+  /** RANDOMIZE_SHIFT_TIME / SHIFT_TIME_REALTIME: the hour the shift starts at, noon otherwise */
+  randomizeShiftTime: boolean;
+  shiftTimeRealtime: boolean;
+  /** REOPEN_ROUNDSTART_SUICIDE_ROLES: the jobs of those who kill themselves as the round begins open again, after a
+   *  delay in seconds, command's as well or not, with a report listing them or not */
+  reopenRoundstartSuicideRoles: boolean;
+  reopenRoundstartSuicideRolesCommandPositions: boolean;
+  reopenRoundstartSuicideRolesDelay: number;
+  reopenRoundstartSuicideRolesCommandReport: boolean;
 }
 
 function defaults(): GameModeOptions {
@@ -98,9 +117,22 @@ function defaults(): GameModeOptions {
     emojis: false,
     damageMultiplier: 1,
     runDelay: 0,
+    walkDelay: 0,
+    multiplicativeMovespeed: [],
     revivalCloning: false,
     monkeycap: 64,
     starlight: false,
+    allowAiMulticam: false,
+    noSummonEvents: false,
+    eventsMinTimeMul: 1,
+    eventsMinPlayersMul: 1,
+    randomizeShiftTime: false,
+    shiftTimeRealtime: false,
+    reopenRoundstartSuicideRoles: false,
+    reopenRoundstartSuicideRolesCommandPositions: false,
+    // 4 minutes if the delay isn't defined
+    reopenRoundstartSuicideRolesDelay: 240,
+    reopenRoundstartSuicideRolesCommandReport: false,
   };
 }
 
@@ -121,7 +153,11 @@ export function parseGameOptions(text: string): GameModeOptions {
     MAX_TICKETS_PER_ROLL: "maxTicketsPerRoll",
     DAMAGE_MULTIPLIER: "damageMultiplier",
     RUN_DELAY: "runDelay",
+    WALK_DELAY: "walkDelay",
     MONKEYCAP: "monkeycap",
+    EVENTS_MIN_TIME_MUL: "eventsMinTimeMul",
+    EVENTS_MIN_PLAYERS_MUL: "eventsMinPlayersMul",
+    REOPEN_ROUNDSTART_SUICIDE_ROLES_DELAY: "reopenRoundstartSuicideRolesDelay",
   };
   const flags: Partial<Record<string, keyof GameModeOptions>> = {
     PROTECT_ROLES_FROM_ANTAGONIST: "protectRolesFromAntagonist",
@@ -136,6 +172,13 @@ export function parseGameOptions(text: string): GameModeOptions {
     EMOJIS: "emojis",
     REVIVAL_CLONING: "revivalCloning",
     STARLIGHT: "starlight",
+    ALLOW_AI_MULTICAM: "allowAiMulticam",
+    NO_SUMMON_EVENTS: "noSummonEvents",
+    RANDOMIZE_SHIFT_TIME: "randomizeShiftTime",
+    SHIFT_TIME_REALTIME: "shiftTimeRealtime",
+    REOPEN_ROUNDSTART_SUICIDE_ROLES: "reopenRoundstartSuicideRoles",
+    REOPEN_ROUNDSTART_SUICIDE_ROLES_COMMAND_POSITIONS: "reopenRoundstartSuicideRolesCommandPositions",
+    REOPEN_ROUNDSTART_SUICIDE_ROLES_COMMAND_REPORT: "reopenRoundstartSuicideRolesCommandReport",
   };
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -152,6 +195,9 @@ export function parseGameOptions(text: string): GameModeOptions {
         continue;
       case "MIDROUND_ANTAG":
         if (tag) options.midroundAntag.add(tag);
+        continue;
+      case "MULTIPLICATIVE_MOVESPEED":
+        if (tag) options.multiplicativeMovespeed.push([tag, Number(rest[1]) || 0]);
         continue;
       case "MIN_POP":
         if (tag) options.minPop.set(tag, Number(rest[1]) || 0);

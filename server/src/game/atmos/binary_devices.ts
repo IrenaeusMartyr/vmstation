@@ -13,8 +13,7 @@ import { BinaryComponent, Pipeline, canUseTopicClose, MAX_OUTPUT_PRESSURE, MAX_T
 import { GasMixture, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "./gas";
 import { assumeAir, airUpdate, removeAir, returnAir } from "./air";
 import { SSradio, Signal, RadioFrequency, RADIO_ATMOSIA } from "../radio_frequency";
-import { row, btn, page, numericParam, clamp } from "./atmos_ui";
-
+import { askedAmount, clamp } from "./atmos_ui";
 
 /** Shared by the pumps: radio, ctrl-click power, the tgui window and the turn-it-off-first wrench check */
 abstract class RadioBinary extends BinaryComponent {
@@ -23,7 +22,7 @@ abstract class RadioBinary extends BinaryComponent {
   frequency = 0;
   radioConnection: RadioFrequency | null = null;
   radioFilter: string | null = RADIO_ATMOSIA;
-  uiKind = "tgui_page";
+  uiKind = "atmos_pump";
   uiSize: [number, number] = [335, 115];
   abstract deviceCode: string;
 
@@ -71,23 +70,19 @@ abstract class RadioBinary extends BinaryComponent {
     openUI(user, this);
     return true;
   }
-  uiData(_user: Mob): unknown {
-    return page([]);
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean {
+  abstract uiData(user: Mob): unknown;
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
     if (!this.uiAllowed(user)) return false;
     let changed = false;
     if (action === "power") {
       this.on = !this.on;
       investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
-    } else changed = this.deviceAct(user, action, params);
+    } else changed = await this.deviceAct(user, action, params);
     this.updateIcon();
     return changed;
   }
-  deviceAct(_user: Mob, _action: string, _params: Record<string, unknown>) {
-    return false;
-  }
+  abstract deviceAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean>;
 }
 
 /** binary/pump: pushes gas from node 1 into node 2 until node 2 reaches the target pressure */
@@ -125,15 +120,12 @@ export class GasPump extends RadioBinary {
   override statusData() {
     return { ...super.statusData(), target_output: this.targetPressure };
   }
-  override uiData() {
-    return page([
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row("Output Pressure", `${btn("pressure", `${Math.round(this.targetPressure)} kPa`, { pressure: "input" }, false, `New output pressure (0-${MAX_OUTPUT_PRESSURE} kPa):`)} ${btn("pressure", "Max", { pressure: "max" }, this.targetPressure >= MAX_OUTPUT_PRESSURE)}`),
-    ]);
+  uiData() {
+    return { on: !!this.on, pressure: Math.floor(this.targetPressure), max_pressure: Math.floor(MAX_OUTPUT_PRESSURE) };
   }
-  override deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "pressure") return false;
-    const v = numericParam(params, "pressure", MAX_OUTPUT_PRESSURE);
+    const v = await askedAmount(user, this, params.pressure, MAX_OUTPUT_PRESSURE, `New output pressure (0-${MAX_OUTPUT_PRESSURE} kPa):`, this.targetPressure);
     if (v === null) return false;
     this.targetPressure = clamp(v, 0, MAX_OUTPUT_PRESSURE);
     investigateLog(this, `was set to ${this.targetPressure} kPa by ${keyName(user)}`, InvestigateSubject.Atmos);
@@ -207,15 +199,12 @@ export class VolumePump extends RadioBinary {
   override statusData() {
     return { ...super.statusData(), transfer_rate: this.transferRate };
   }
-  override uiData() {
-    return page([
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row("Transfer Rate", `${btn("rate", `${Math.round(this.transferRate)} L/s`, { rate: "input" }, false, `New transfer rate (0-${MAX_TRANSFER_RATE} L/s):`)} ${btn("rate", "Max", { rate: "max" }, this.transferRate >= MAX_TRANSFER_RATE)}`),
-    ]);
+  uiData() {
+    return { on: !!this.on, rate: Math.floor(this.transferRate), max_rate: Math.floor(MAX_TRANSFER_RATE) };
   }
-  override deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "rate") return false;
-    const v = numericParam(params, "rate", MAX_TRANSFER_RATE);
+    const v = await askedAmount(user, this, params.rate, MAX_TRANSFER_RATE, `New transfer rate (0-${MAX_TRANSFER_RATE} L/s):`, this.transferRate);
     if (v === null) return false;
     this.transferRate = clamp(v, 0, MAX_TRANSFER_RATE);
     investigateLog(this, `was set to ${this.transferRate} L/s by ${keyName(user)}`, InvestigateSubject.Atmos);
@@ -279,15 +268,12 @@ export class PassiveGate extends RadioBinary {
   override statusData() {
     return { ...super.statusData(), target_output: this.targetPressure };
   }
-  override uiData() {
-    return page([
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row("Output Pressure", `${btn("pressure", `${Math.round(this.targetPressure)} kPa`, { pressure: "input" }, false, `New output pressure (0-${MAX_OUTPUT_PRESSURE} kPa):`)} ${btn("pressure", "Max", { pressure: "max" }, this.targetPressure >= MAX_OUTPUT_PRESSURE)}`),
-    ]);
+  uiData() {
+    return { on: !!this.on, pressure: Math.floor(this.targetPressure), max_pressure: Math.floor(MAX_OUTPUT_PRESSURE) };
   }
-  override deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "pressure") return false;
-    const v = numericParam(params, "pressure", MAX_OUTPUT_PRESSURE);
+    const v = await askedAmount(user, this, params.pressure, MAX_OUTPUT_PRESSURE, `New output pressure (0-${MAX_OUTPUT_PRESSURE} kPa):`, this.targetPressure);
     if (v === null) return false;
     this.targetPressure = clamp(v, 0, MAX_OUTPUT_PRESSURE);
     investigateLog(this, `was set to ${this.targetPressure} kPa by ${keyName(user)}`, InvestigateSubject.Atmos);

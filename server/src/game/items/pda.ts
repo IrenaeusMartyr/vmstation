@@ -13,7 +13,6 @@ import { Stat } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import { ChatType } from "@vmstation/shared";
 import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
 import { IdCard } from "./items";
 import { Cartridge, CART } from "./cartridges";
 import { Photo, type Picture } from "./camera";
@@ -33,7 +32,7 @@ import { followLink } from "../mobs/observer";
 import { explosion } from "../explosion";
 import { hotspotExpose } from "../atmos/air";
 import { log, LogCategory } from "../../log";
-import { getViewablePdas, cmdSendPdamesg, cmdShowMessageLog, cmdTogglePdaReceiver, cmdTogglePdaSilent, type PdaSilicon } from "../pda_messenger";
+import { getViewablePdas, cmdTogglePdaReceiver, cmdTogglePdaSilent, type PdaSilicon } from "../pda_messenger";
 import { gibberish, prob, pTheyre, sanitize, stationTimeTimestamp, strippedInput } from "../util";
 
 /** scanmode */

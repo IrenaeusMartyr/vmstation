@@ -36,7 +36,7 @@ export function spawnFloorbot(loc: Atom | null, toolboxColor: string): Floorbot 
 
 export class Floorbot extends Bot {
   override type = "/mob/living/simple_animal/bot/floorbot";
-  spacewalk = true;
+  override spacewalk = true;
   override radioKey = "/obj/item/encryptionkey/headset_eng";
   override radioChannel = "Engineering";
   override botType = FLOOR_BOT;

@@ -15,7 +15,7 @@ import { Obj } from "../../engine/obj";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
-import { SimpleAnimal, HostileAnimal, RetaliateAnimal } from "../mobs/simple";
+import { SimpleAnimal, HostileAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Portal, tryMoveAdjacent } from "../effects/portals";
@@ -40,7 +40,7 @@ export class LazarusInjector extends Item {
     if (kind !== this.reviveType) return user.toChat(`<span class='info'>${e(this.name)} does not work on this sort of creature.</span>`);
     if (target.stat !== Stat.Dead) return user.toChat(`<span class='info'>${e(this.name)} is only effective on the dead.</span>`);
     target.faction = ["neutral"];
-    target.revive(true);
+    target.revive(true, true);
     if (target instanceof HostileAnimal) {
       if (this.malfunctioning) {
         // Loyal to whoever revived it, and it turns on its own kind

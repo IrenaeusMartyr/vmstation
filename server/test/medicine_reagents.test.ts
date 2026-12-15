@@ -77,7 +77,7 @@ test("medicine reagents", async () => {
   const runner = human();
   runner.reagents.add("/datum/reagent/medicine/ephedrine", 5);
   tick(runner);
-  assert.equal(runner.movespeedModifiers.get("/datum/reagent/medicine/ephedrine"), -0.85, "faster");
+  assert.equal(runner.movespeedModifiers.get("/datum/reagent/medicine/ephedrine")?.slowdown, -0.85, "faster");
   runner.reagents.delReagent("/datum/reagent/medicine/ephedrine");
   assert.ok(!runner.movespeedModifiers.has("/datum/reagent/medicine/ephedrine"), "back to normal");
   const stim = human();

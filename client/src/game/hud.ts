@@ -1,7 +1,7 @@
 // The hud. Inventory slots, hands, intent, zone selector, health doll, alerts.
 // Positions use the original screen_loc grid ("CENTER-2:14,1:5") so it looks like home
 import Phaser from "phaser";
-import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
+import type { HudPacket, HudSlot, Overlay, PictureWindow } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { loadIcon, frameIndex, colorToInt } from "./icons";
 import { net } from "./net";
@@ -12,6 +12,7 @@ import { setClientCanvas, setClientColour } from "./client_color";
 /** The player's UI style (ui_style2icon()); Midnight until their preferences say otherwise */
 let UI = "icons/mob/screen_midnight";
 const TILE = 32;
+const PICTURE_ICON = "icons/misc/pic_in_pic";
 /** hide_toggle's desc */
 const ACTION_TOGGLE_DESC = "Shift-click any button to reset its position, and Control-click it to lock it in place. Alt-click this button to reset all buttons to their default positions.";
 /** /obj/screen/movable x_off and y_off: a dropped button lands centred on the mouse */
@@ -173,6 +174,7 @@ export class Hud {
     this.clear();
     const d = this.data;
     const W = this.viewW();
+    for (const P of this.scene.pictures.list()) this.drawPictureButtons(P);
     if (d.storage) this.drawStorage(d.storage);
     if (d.kind === "human") {
       for (const [slot, x, ox, y, oy, bg] of HUMAN_LAYOUT) {
@@ -337,6 +339,47 @@ export class Hud {
         if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
       }
     }
+    if (d.kind === "monkey") {
+      // datum/hud/monkey: the hands, its four slots, and what anyone with hands has, in the player's ui style
+      const at = (key: string, loc: string, opts: { bg?: string | null; slot?: string; action?: string; h?: number } = {}) => {
+        const l = parseScreenLoc(loc, W, this.viewH())!;
+        return this.addEl({ key, tx: l.tx, ox: l.ox, ty: l.ty, oy: l.oy, bg: opts.bg ?? null, slot: opts.slot, action: opts.action, h: opts.h });
+      };
+      const button = (key: string, loc: string, state: string, action: string) => {
+        const el = at(key, loc, { bg: state, action });
+        this.draw(el, UI, state);
+        return el;
+      };
+      /** A button on the top or bottom half of its square */
+      const half = (key: string, loc: string, state: string, action: string, bottom: boolean) => {
+        const el = at(key, loc, { bg: state, action, h: TILE / 2 });
+        if (bottom) el.oy -= TILE / 2;
+        this.draw(el, UI, state, { py: bottom ? TILE / 2 : 0 });
+      };
+      for (const [slot, loc, state] of [
+        ["l_hand", "CENTER:16,SOUTH:5", "hand_l"], ["r_hand", "CENTER-1:16,SOUTH:5", "hand_r"], ["wear_mask", "CENTER-4:14,SOUTH:5", "mask"],
+        ["neck", "CENTER-3:15,SOUTH:5", "neck"], ["head", "CENTER-5:13,SOUTH:5", "head"], ["back", "CENTER-2:16,SOUTH:5", "back"],
+      ] as const) {
+        const el = at(slot, loc, { bg: state, slot });
+        this.draw(el, UI, state);
+        const s = d.slots?.find((q) => q.slot === slot);
+        if (s?.item) this.drawItem(el, s.item);
+        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+      }
+      button("swap1", "CENTER-1:16,SOUTH+1:5", "swap_1_m", "swap");
+      button("swap2", "CENTER:16,SOUTH+1:5", "swap_2", "swap");
+      button("language", "EAST-4:6,SOUTH:21", "talk_wheel", "language");
+      button("move", "EAST-2:26,SOUTH:5", d.moveIntent === "walk" ? "walking" : "running", "walk");
+      this.draw(at("intent", "EAST-3:24,SOUTH:5", { bg: d.intent ?? "help", action: "intent" }), "icons/mob/screen_gen", d.intent ?? "help");
+      const zone = button("zone", "EAST-1:28,SOUTH:5", "zone_sel", "zone");
+      if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
+      half("drop", "EAST-1:28,SOUTH+1:7", "act_drop", "drop", true);
+      half("throw", "EAST-1:28,SOUTH+1:7", d.throwMode ? "act_throw_on" : "act_throw_off", "throw", false);
+      half("resist", "EAST-3:24,SOUTH+1:7", "act_resist", "resist", true);
+      half("pull", "EAST-2:26,SOUTH+1:7", d.pulling ? "pull" : "pull0", "pull", false);
+      this.draw(at("internals", "EAST-1:28,CENTER:17", { action: "internals" }), "icons/mob/screen_gen", d.internals ? "internal1" : "internal0");
+      if (d.health) this.draw(at("health", "EAST-1:28,CENTER-1:15"), "icons/mob/screen_gen", d.health.state);
+    }
     if (d.kind === "dextrous") {
       // datum/hud/dextrous (and dextrous/drone's internal storage and hat slots) in the player's ui style
       const at = (key: string, loc: string, opts: { bg?: string | null; slot?: string; action?: string }) => {
@@ -488,7 +531,7 @@ export class Hud {
       this.draw(el, UI, "template");
       this.draw(el, "icons/mob/actions", d.actionToggle.hidden ? "show" : "hide", { depth: 2 });
     }
-    if (d.hotkeyUiHidden && d.kind === "human") this.removeEls((el) => el.key === "resist" || el.key === "throw");
+    if (d.hotkeyUiHidden && (d.kind === "human" || d.kind === "monkey")) this.removeEls((el) => el.key === "resist" || el.key === "throw");
     this.applyHudStyle(d.hudStyle ?? HudStyle.Standard, W);
     // The fullscreen overlays (mob.screens) in layer order, stretched over the view as update_for_view() did, or
     // tiled over it for WEST,SOUTH to EAST,NORTH. A cleared one fades out over its animated time
@@ -510,6 +553,29 @@ export class Hud {
     this.scene.hudLayer.add(g);
     g.setDepth(-1);
     this.screens.push(g);
+  }
+
+  /** The tab along the top of a picture-in-picture window: a handle to drag it by, expand, shrink and close */
+  private drawPictureButtons(P: PictureWindow) {
+    const loc = parseScreenLoc(P.loc, this.viewW(), this.viewH());
+    if (!loc) return;
+    const top = loc.oy + (P.height + 0.25) * TILE;
+    const add = (key: string, state: string, x: number) => {
+      const el = this.addEl({ key: `picture-${P.id}-${key}`, tx: loc.tx, ox: loc.ox + x * TILE, ty: loc.ty, oy: top, bg: null, action: `picture:${P.id}:${key}`, h: TILE / 2 });
+      // The sprites fill the lower half of their square
+      el.oy -= TILE / 2;
+      this.draw(el, PICTURE_ICON, state, { py: TILE / 2 });
+    };
+    add("select", "move", 0);
+    add("expand", "expand", 1);
+    add("shrink", "shrink", 2);
+    add("close", "x", Math.max(4, P.width) - 0.75);
+  }
+
+  /** A window let go of: its tab's middle lands on the mouse (y_off = -height * world.icon_size - 16) */
+  dropPicture(id: number, p: Phaser.Input.Pointer) {
+    const P = this.scene.pictures.list().find((w) => w.id === id);
+    if (P) net.hud("picturedrag", { id, loc: this.dropLoc(p, MOVABLE_OFFSET, -P.height * TILE + MOVABLE_OFFSET) });
   }
 
   /** Takes elements off the screen, along with any icon still loading for them */
@@ -603,18 +669,19 @@ export class Hud {
 
   /** What's under the pointer on the hud */
   /** The screen-loc of a drop, as /obj/screen/movable/MouseDrop() normalises it: tile and pixel, the pixel off by x_off/y_off */
-  dropLoc(p: Phaser.Input.Pointer): string {
+  dropLoc(p: Phaser.Input.Pointer, xOff = MOVABLE_OFFSET, yOff = MOVABLE_OFFSET): string {
     const wp = this.scene.hudCam.getWorldPoint(p.x, p.y);
     const bx = Math.floor(wp.x);
     const by = Math.floor(this.viewH() * TILE - wp.y);
     const tx = Math.floor(bx / TILE) + 1;
     const ty = Math.floor(by / TILE) + 1;
-    return `${tx}:${bx - (tx - 1) * TILE + MOVABLE_OFFSET},${ty}:${by - (ty - 1) * TILE + MOVABLE_OFFSET}`;
+    return `${tx}:${bx - (tx - 1) * TILE + xOff},${ty}:${by - (ty - 1) * TILE + yOff}`;
   }
 
   /** A movable screen object under the pointer (an action button or the hide toggle) */
   movableAt(hit: HudHit | null): string | null {
     const a = hit?.action;
+    if (a?.startsWith("picture:")) return a.endsWith(":select") ? a.slice(0, -7) : null;
     return a && (a.startsWith("act:") || a === "acttoggle") ? a : null;
   }
 
@@ -698,7 +765,10 @@ export class Hud {
       case undefined:
         return;
       default:
-        if (hit.action.startsWith("alert:")) net.hud("alert", { id: hit.action.slice(6) });
+        if (hit.action.startsWith("picture:")) {
+          const [, id, which] = hit.action.split(":");
+          net.hud("picture", { id: Number(id), button: which });
+        } else if (hit.action.startsWith("alert:")) net.hud("alert", { id: hit.action.slice(6) });
         else if (hit.action.startsWith("ghost:")) net.hud("ghost", { button: hit.action.slice(6) });
         else if (hit.action.startsWith("act:")) net.hud("action", { id: hit.action.slice(4), button, ...mods });
         else if (hit.action === "acttoggle") net.hud("actiontoggle", mods);

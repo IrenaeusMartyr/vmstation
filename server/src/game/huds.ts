@@ -7,7 +7,6 @@ import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { Trait } from "../engine/traits";
 import { game } from "./hooks";
-import { initial } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import { Observer } from "./mobs/observer";
@@ -17,6 +16,7 @@ import { Silicon, Cyborg } from "./mobs/silicon";
 import { Bot, BotMode } from "./mobs/bots/bot";
 import { Mecha } from "./mecha/mecha";
 import { antagHudOverlay } from "./antag/antag_hud";
+import { monitored, naniteOf } from "./research/nanites";
 
 /** The original hud_type values */
 export enum HudType {
@@ -151,6 +151,10 @@ function diagOverlays(target: Atom, advanced = false): Overlay[] {
     // drone/med_hud_set_health() and med_hud_set_status()
     add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
     add(target.stat === Stat.Dead ? "huddead2" : target.incapacitated() ? "hudoffline" : "hudstat", 40.1);
+  } else if (target.isType("/mob/living/simple_animal/hostile/swarmer")) {
+    const swarmer = target as Living;
+    add(`huddiag${roundDiagBar(swarmer.health / swarmer.maxHealth)}`, 40);
+    add("hudstat", 40.1);
   } else if (target instanceof Bot) {
     add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
     add(target.on ? "hudstat" : target.stat ? "hudoffline" : "huddead2", 40.1);
@@ -187,6 +191,11 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   const advanced = types.includes(HudType.Diagnostic);
   if (!(target instanceof Living)) return diag ? diagOverlays(target, advanced) : null;
   const out: Overlay[] = diag ? diagOverlays(target, advanced) : [];
+  // DIAG_NANITE_FULL_HUD: how full of nanites they are
+  const naniteBar = diag ? naniteOf(target)?.naniteBar() : null;
+  if (naniteBar) out.push({ icon: ICON, state: naniteBar, layer: 40.3 });
+  // hud_set_nanite_indicator(): nanites reporting to the suit sensor network
+  if (monitored.has(target) && (types.includes(HudType.Medical) || types.includes(HudType.Security))) out.push({ icon: ICON, state: "nanite_ping", layer: 40.3 });
   if (types.includes(HudType.Medical)) {
     if (target.isType("/mob/living/simple_animal/hostile/guardian")) {
       // guardian/med_hud_set_health() and med_hud_set_status(): its summoner's, and nothing without one

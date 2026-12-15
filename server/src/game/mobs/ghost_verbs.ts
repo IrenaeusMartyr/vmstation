@@ -3,17 +3,13 @@
 // the ghost chat toggles from client/preferences_toggles.dm, and getpois() for the orbit and jump lists
 import { dataCore } from "../datacore";
 import type { Atom } from "../../engine/atom";
-import { escapeHtml } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
-import { Movable } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { resolvedVars } from "../../engine/typetree";
 import { R_SPAWN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { addVerb, runVerb } from "../verbs";
 import { registerUI, openUI, type UIHost } from "../ui";
-import { game } from "../hooks";
-import { SSticker } from "../ticker";
 import { Living } from "./living";
 import { Human } from "./human";
 import { VirtualHuman } from "../vr";
@@ -24,7 +20,6 @@ import { gasScan } from "../atmos/machines";
 import { log, LogCategory } from "../../log";
 import { cluwneDenied } from "../cluwne";
 
-const e = escapeHtml;
 const ghostOf = (p: Player) => (p.mob instanceof Observer ? p.mob : null);
 const isGhost = (p: Player) => p.mob instanceof Observer;
 
@@ -286,18 +281,11 @@ registerUI("ghost", (p, action, params) => {
 });
 
 // ---- the spawners menu (datums/spawners_menu.dm) ----
-function spawnersHtml(): string {
-  const groups = mobSpawners();
-  if (!groups.size) return "<i>No spawners are available.</i>";
-  let html = "";
-  for (const [name, list] of groups) {
-    const desc = list[0]?.flavourText ?? "";
-    html += `<div class='block'><h3>${e(name)}</h3><a data-act='jump' data-p='${e(JSON.stringify({ name }))}'>Jump</a> <a data-act='spawn' data-p='${e(JSON.stringify({ name }))}'>Spawn</a> (${list.length} left)<div>${desc}</div></div>`;
-  }
-  return html;
+function spawnersData() {
+  return { spawners: [...mobSpawners()].map(([name, list]) => ({ name, desc: list[0]?.flavourText ?? "", amount_left: list.length })) };
 }
 export function openSpawnersMenu(p: Player) {
-  p.openWindow({ id: "spawners:menu", kind: "tgui_page", title: "Spawners Menu", width: 700, height: 600, data: { html: spawnersHtml() } });
+  p.openWindow({ id: "spawners:menu", kind: "spawners_menu", title: "Spawners Menu", width: 700, height: 600, data: spawnersData() });
 }
 registerUI("spawners", (p, action, params) => {
   const g = ghostOf(p);
@@ -306,18 +294,15 @@ registerUI("spawners", (p, action, params) => {
   const ms = list[Math.floor(Math.random() * list.length)];
   if (action === "jump") jumpTo(g, ms);
   else if (action === "spawn") ms.attackGhost(g);
-  if (p.mob === g) p.updateWindow("spawners:menu", { html: spawnersHtml() });
+  if (p.mob === g) p.updateWindow("spawners:menu", spawnersData());
 });
 
 // ---- notification preferences (notificationprefs.dm) ----
-function notificationHtml(p: Player) {
-  return Object.entries(POLL_IGNORE_DESC).map(([key, desc]) => {
-    const ignored = POLL_IGNORE.get(key)?.has(p.userkey) ?? false;
-    return `<div class='line'><a data-act='toggle_ignore' data-p='${e(JSON.stringify({ key }))}'>${ignored ? "Ignoring" : "Notifying"}</a> ${e(desc)}</div>`;
-  }).join("");
+function notificationData(p: Player) {
+  return { ignore: Object.entries(POLL_IGNORE_DESC).map(([key, desc]) => ({ key, desc, enabled: POLL_IGNORE.get(key)?.has(p.userkey) ?? false })) };
 }
 function openNotificationPrefs(p: Player) {
-  p.openWindow({ id: "notificationpanel:main", kind: "tgui_page", title: "Notification Preferences", width: 700, height: 700, data: { html: notificationHtml(p) } });
+  p.openWindow({ id: "notificationpanel:main", kind: "notificationpanel", title: "Notification Preferences", width: 700, height: 700, data: notificationData(p) });
 }
 registerUI("notificationpanel", (p, action, params) => {
   if (action !== "toggle_ignore") return;
@@ -325,7 +310,7 @@ registerUI("notificationpanel", (p, action, params) => {
   if (!set) return;
   if (set.has(p.userkey)) set.delete(p.userkey);
   else set.add(p.userkey);
-  p.updateWindow("notificationpanel:main", { html: notificationHtml(p) });
+  p.updateWindow("notificationpanel:main", notificationData(p));
 });
 
 // ---- admin: ctrl-shift-click a ghost to make it human (change_mob_type) ----
@@ -341,15 +326,5 @@ world.events.on("ctrlShiftClick", (user: Mob, target: Atom) => {
   log(LogCategory.Admin, `${user.userkey} made ${target.name} a human`);
 });
 
-// ---- ghosts see the advanced data huds while they're on (show_data_huds) ----
-world.events.on("ghostPrefsChanged", (p: Player) => {
-  const g = ghostOf(p);
-  if (!g) return;
-  g.ghostOrbit = p.prefs.ghostOrbit ?? "circle";
-  g.updateGhostIcon(p.prefs.ghostForm);
-  // ghost_others changed: everything gets sent again with the new looks
-  p.resetView();
-});
-void game;
-
+// The ghost's HUD buttons
 world.events.on("ghostButton", ghostButton);

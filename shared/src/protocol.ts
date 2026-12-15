@@ -1,20 +1,31 @@
 // The wire protocol. Everything the server and client yell at each other lives here.
 // If you add a message, add it here first so both sides agree. No freestyling!
 
-/** A picture stuck on top of (or under) an atom. Like BYOND overlays/underlays */
 /**
  * An icon drawn only where another sprite is opaque: icon(mask) blended to white, then multiplied by the overlay, the
- * way item blood and damaged clothes are made. The result is a one-state icon named for the overlay's state
+ * way item blood and damaged clothes are made. maskFrame is the mask's animation frame, counted from 0. The result is
+ * a one-state icon named for the overlay's state. The icon may itself be a masked or blended one, so the key is read
+ * from its end
  */
 export const MASKED_ICON_PREFIX = "masked:";
-export function maskedIcon(icon: string, state: string, maskIcon: string, maskState: string): string {
-  return `${MASKED_ICON_PREFIX}${icon}:${state}:${maskIcon}:${maskState}`;
+export interface MaskedIcon {
+  icon: string;
+  state: string;
+  maskIcon: string;
+  maskState: string;
+  maskFrame: number;
 }
-export function parseMaskedIcon(key: string): { icon: string; state: string; maskIcon: string; maskState: string } | null {
+export function maskedIcon(icon: string, state: string, maskIcon: string, maskState: string, maskFrame = 0): string {
+  return `${MASKED_ICON_PREFIX}${icon}:${state}:${maskIcon}:${maskState}:${maskFrame}`;
+}
+export function parseMaskedIcon(key: string): MaskedIcon | null {
   if (!key.startsWith(MASKED_ICON_PREFIX)) return null;
-  const [icon, state, maskIcon, maskState] = key.slice(MASKED_ICON_PREFIX.length).split(":");
-  if (!icon || state === undefined || !maskIcon || maskState === undefined) return null;
-  return { icon, state, maskIcon, maskState };
+  const parts = key.slice(MASKED_ICON_PREFIX.length).split(":");
+  if (parts.length < 5) return null;
+  const [state, maskIcon, maskState, frame] = parts.splice(-4);
+  const icon = parts.join(":");
+  if (!icon || !maskIcon) return null;
+  return { icon, state, maskIcon, maskState, maskFrame: Number(frame) || 0 };
 }
 
 /**
@@ -33,6 +44,7 @@ export function parseBlendedIcon(key: string): { icon: string; state: string; ov
   return { icon, state, overIcon, overState, x: Number(x), y: Number(y), swapColor };
 }
 
+/** A picture stuck on top of (or under) an atom. Like BYOND overlays/underlays */
 export interface Overlay {
   icon: string;          // "icons/obj/doors/airlocks/station/public" (no .dmi)
   state: string;
@@ -43,6 +55,7 @@ export interface Overlay {
   px?: number;           // Pixel offsets
   py?: number;
   plane?: number;        // Set to LIGHTING_PLANE etc for glowy bits
+  over?: number;         // A map layer of its own, so it can be drawn over other atoms (the armrests of a chair)
   crop?: [number, number, number, number]; // x, y, width, height of the frame to keep, from its top left
   resize?: number;       // Uniform scale around its middle (transform = matrix() * n)
   turn?: number;         // Degrees clockwise around its middle (transform = turn(matrix(), n))
@@ -126,7 +139,33 @@ export interface FramePacket {
    *  server): a block of tiles from (x0, y0) (top left) w by h, row by row from the top, "1" where something opaque
    *  stands and where there's no dynamic lighting, and every light in or near it */
   lighting?: LightingPacket;
+  /** The picture-in-picture windows on the screen, later ones on top. Sent whole whenever one changes */
+  pictures?: PictureWindow[];
 }
+
+/**
+ * A picture-in-picture window (/obj/screen/movable/pic_in_pic): a block of tiles from (x0, y0) (top left) w by h.
+ * What it shows comes with the frame's other atoms, on tiles PICTURE_OFFSET to the east for each z level, as it can be
+ * on another level than the view
+ */
+export interface PictureWindow {
+  id: number;
+  /** screen_loc of its bottom left tile */
+  loc: string;
+  /** Its size in tiles; w and h are less where the map ends */
+  width: number;
+  height: number;
+  highlighted: boolean;
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+  /** "1" where camera static covers a tile, row by row from the top */
+  static: string;
+  lighting: LightingPacket | null;
+}
+/** How far apart the levels seen in picture-in-picture windows are laid out */
+export const PICTURE_OFFSET = 1000;
 
 export interface LightingPacket {
   x0: number;
@@ -441,6 +480,8 @@ export const S2C = {
   inputGet: "input:get",
   /** winset(client, "input", "text=..."): set the input bar's text ({ text }) */
   inputSet: "input:set",
+  /** The Ping verb: answered at once with C2S.ping ({ id }) */
+  ping: "ping",
   /** chatOutput's ehjax_send(): an instruction ("pang", "pong", "roundrestart", "stopMusic") or JSON data for the chat */
   chatEhjax: "chat:ehjax",
 } as const;
@@ -477,6 +518,8 @@ export const C2S = {
   inputText: "input:text",
   /** The chat's Topic() calls on its chatOutput ({ proc, params }) */
   chatTopic: "chat:topic",
+  /** The answer to S2C.ping ({ id }) */
+  ping: "ping",
 } as const;
 
 /** Visual effects that don't need an atom: flashes, emotes over heads, damage numbers, item attack anims */

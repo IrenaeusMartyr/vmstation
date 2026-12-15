@@ -9,13 +9,11 @@ import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item, type AttackType } from "../../engine/item";
+import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
-import { Structure, Chair } from "./structures";
-import { Living } from "../mobs/living";
-import { Human } from "../mobs/human";
+import { Structure } from "./structures";
 import { Crayon } from "../items/crayons";
 import { namesFile } from "../strings";
 import { registerUI } from "../ui";
@@ -23,7 +21,6 @@ import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 
 const e = escapeHtml;
-const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
 // ---- the AI's foam dispenser ----
 export class AiSlipper extends Machinery {
@@ -62,78 +59,12 @@ export class AiSlipper extends Machinery {
   }
 }
 
-// ---- folding chairs ----
-/** The chair you can carry: swing it, block with it, set it down again */
-export class ChairItem extends Item {
-  override type = "/obj/item/chair";
-  breakChance = 5;
-  hitReactionChance = 50;
-  originType(): string {
-    return pathOf(resolvedVars(this.type).originType) ?? "/obj/structure/chair";
-  }
-  override attackSelf(user: Mob) {
-    this.plant(user);
-  }
-  plant(user: Mob) {
-    const t = user.getTurf();
-    if (!t) return;
-    for (const a of t.contents) {
-      if (a instanceof Chair) return user.toChat("<span class='danger'>There is already a chair here.</span>");
-      if (a.density && !(a as Atom & { flagsBorder?: boolean }).flagsBorder && a !== (user as Atom)) return user.toChat("<span class='danger'>There is already something here.</span>");
-    }
-    user.visibleMessage(`<span class='notice'>${e(user.name)} rights the ${e(this.name)}.</span>`, `<span class='notice'>You right the ${e(this.name)}.</span>`);
-    const c = world.spawn<Chair>(this.originType(), t);
-    c.dir = user.dir;
-    this.qdel();
-  }
-  /** Bits of it come off when it breaks */
-  smash() {
-    const v = resolvedVars(this.originType()) as { buildstacktype?: unknown; buildstackamount?: number };
-    const stack = pathOf(v.buildstacktype);
-    const left = Number(v.buildstackamount ?? 1) - 1;
-    if (stack && typeExists(stack) && left > 0) for (let i = 0; i < left; i++) world.spawn(stack, this.getTurf());
-    else world.spawn("/obj/item/stack/rods", this.getTurf());
-    this.qdel();
-  }
-  /** hit_reaction(): fend off fists */
-  override hitReaction(owner: Mob, _hitby: Atom, attackText: string, _finalBlockChance: number, _damage: number, attackType: AttackType): boolean {
-    if (attackType === "unarmed" && prob(this.hitReactionChance)) {
-      owner.visibleMessage(`<span class='danger'>${e(owner.name)} fends off ${attackText} with ${e(this.name)}!</span>`);
-      return true;
-    }
-    return false;
-  }
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || !prob(this.breakChance)) return;
-    this.chairBreaks(target, user);
-  }
-  override attack(target: Mob, user: Mob) {
-    super.attack(target, user);
-    if (prob(this.breakChance) && !this.destroyed) this.chairBreaks(target, user);
-  }
-  chairBreaks(target: Atom, user: Mob) {
-    user.visibleMessage(`<span class='danger'>${e(user.name)} smashes the ${e(this.name)} to pieces against ${e(target.name)}</span>`);
-    if (target instanceof Living && target.isType("/mob/living/carbon") && target.health < target.maxHealth * 0.5) target.paralyze(20);
-    this.smash();
-  }
-}
-/** Drag a chair onto yourself to pick it up */
-world.events.on("mouseDropOnto", (from: Atom, to: Atom, user: Mob, out: { handled: boolean }) => {
-  if (!(from instanceof Chair) || to !== user || !user.adjacent(from) || !(user instanceof Human)) return;
-  const item = pathOf(resolvedVars(from.type).itemChair);
-  if (!item || !typeExists(item) || from.buckledMobs.length) return;
-  out.handled = true;
-  if (user.held.every((h) => h)) return user.toChat("<span class='warning'>You need a free hand!</span>");
-  user.visibleMessage(`<span class='notice'>${e(user.name)} grabs ${e(from.name)}.</span>`, `<span class='notice'>You grab ${e(from.name)}.</span>`);
-  const c = world.spawn<Item>(item, from.getTurf());
-  user.putInHands(c);
-  from.qdel();
-});
-
 // ---- shooting targets ----
+const OBJ_LAYER = 3;
 export class Target extends Item {
   override type = "/obj/item/target";
   hp = 1800;
+  /** pinnedLoc */
   stake: TargetStake | null = null;
   holes: { state: string; px: number; py: number; dir: number }[] = [];
   override buildOverlays() {
@@ -149,11 +80,16 @@ export class Target extends Item {
     return super.attackBy(item, user);
   }
   override attackHand(user: Mob) {
+    // It comes out of the stake before it can be picked up
     if (this.stake) {
       this.stake.removeTarget(user);
       return true;
     }
     return super.attackHand(user);
+  }
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    this.stake?.forceMove(this.loc);
   }
   override bulletAct(P: Projectile): BulletAct | false {
     // If it's a foam dart, don't bother with any of this other shit
@@ -176,42 +112,83 @@ export class Target extends Item {
     }
     return BulletAct.ForcePierce;
   }
-  override qdel() {
-    if (this.stake) this.stake.target = null;
-    super.qdel();
+  override destroy() {
+    this.stake?.unpin();
+    super.destroy();
+  }
+}
+/** /obj/item/target/clown: honks when hit */
+export class ClownTarget extends Target {
+  override type = "/obj/item/target/clown";
+  override bulletAct(P: Projectile): BulletAct | false {
+    const result = super.bulletAct(P);
+    this.playSound("sound/items/bikehorn.ogg", 50, true);
+    return result;
   }
 }
 export class TargetStake extends Structure {
   override type = "/obj/structure/target_stake";
+  override canBuckle = true;
+  override buckleLying = 0;
+  /** pinned_target */
   target: Target | null = null;
+  override destroy() {
+    const T = this.target;
+    if (T) {
+      T.stake = null;
+      T.density = false;
+    }
+    super.destroy();
+  }
+  private handleDensity() {
+    this.density = this.hasBuckledMobs() || !!this.target;
+  }
+  /** nullPinnedTarget() */
+  unpin() {
+    this.target = null;
+    this.handleDensity();
+  }
+  override postBuckleMob(_M: Mob) {
+    this.handleDensity();
+  }
+  override postUnbuckleMob(_M: Mob) {
+    this.handleDensity();
+  }
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    this.target?.forceMove(this.loc);
+  }
   override attackBy(item: Item, user: Mob) {
-    if (this.target || !(item instanceof Target)) return super.attackBy(item, user);
-    if (!user.transferItemTo(item, this.getTurf()!)) return true;
+    if (this.target || !(item instanceof Target) || !user.transferItemTo(item, this.getTurf()!)) return true;
     this.target = item;
     item.stake = this;
     item.density = true;
-    item.anchored = true;
-    this.density = true;
+    item.layer = OBJ_LAYER + 0.01;
+    this.handleDensity();
     user.toChat("<span class='notice'>You slide the target into the stake.</span>");
     return true;
   }
   override attackHand(user: Mob) {
-    if (this.target) {
-      this.removeTarget(user);
-      return true;
-    }
-    return super.attackHand(user);
+    if (super.attackHand(user)) return true;
+    if (this.target) this.removeTarget(user);
+    return !!this.target;
   }
   removeTarget(user: Mob) {
-    const t = this.target;
-    if (!t) return;
-    t.stake = null;
-    t.density = false;
-    t.anchored = false;
-    this.target = null;
-    this.density = false;
-    user.putInHands(t);
+    const T = this.target;
+    if (!T) return;
+    T.layer = OBJ_LAYER;
+    T.stake = null;
+    T.density = false;
+    this.unpin();
+    T.forceMove(user.getTurf());
+    if (user.isType("/mob/living/carbon/human")) {
+      if (user.getActiveHeld()) return;
+      user.putInHands(T);
+    }
     user.toChat("<span class='notice'>You take the target out of the stake.</span>");
+  }
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    return this.target ? this.target.bulletAct(P) : super.bulletAct(P, defZone);
   }
 }
 
@@ -311,7 +288,7 @@ registerUI("cutout", (p, _a, params) => {
 });
 
 registerType("/obj/machinery/ai_slipper", AiSlipper);
-registerType("/obj/item/chair", ChairItem);
 registerType("/obj/item/target", Target);
+registerType("/obj/item/target/clown", ClownTarget);
 registerType("/obj/structure/target_stake", TargetStake);
 registerType("/obj/item/cardboard_cutout", CardboardCutout);

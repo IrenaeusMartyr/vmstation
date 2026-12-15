@@ -148,8 +148,7 @@ export class ChameleonDummy extends Effect {
     this.plane = savedAppearance.plane ?? this.plane;
     this.changed();
     // Off any vehicle first
-    const ride = M.buckledTo as (Atom & { unbuckle?(m: Living): void }) | null;
-    if (ride?.isType("/obj/vehicle") && M instanceof Living) ride.unbuckle?.(M);
+    if (M.buckledTo?.isType("/obj/vehicle")) M.buckledTo.unbuckleMob(M, true);
     M.forceMove(this);
     this.master = C;
     C.activeDummy = this;

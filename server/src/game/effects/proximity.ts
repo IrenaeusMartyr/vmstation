@@ -9,7 +9,7 @@ import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { AbstractEffect, Effect } from "./effects";
+import { AbstractEffect } from "./effects";
 
 /** The monitors registered on each host's COMSIG_MOVABLE_MOVED */
 const monitorsByHost = new Map<Atom, Set<ProximityMonitor>>();

@@ -149,8 +149,6 @@ export class HandTele extends Item implements PortalCreator {
     return SuicideDamage.Brute;
   }
 }
-/** BRUTELOSS: the suicide is brute damage */
-const BRUTELOSS = 1;
 
 registerUI("handtele", (p, _a, params) => {
   const h = world.get(Number(params.h));

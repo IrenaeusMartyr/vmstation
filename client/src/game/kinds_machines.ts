@@ -81,27 +81,6 @@ registerWindow("smes", (c) => {
   );
 });
 
-registerWindow("canister", (c) => {
-  const d = c.data;
-  const rp = h("input", { type: "range", min: String(d.min), max: String(d.max), value: String(d.releasePressure), "data-key": "rp" }) as HTMLInputElement;
-  rp.addEventListener("change", () => c.act("pressure", { value: Number(rp.value) }));
-  c.body.append(
-    h("div", { class: "section" }, h("div", null, `Tank Pressure: ${d.pressure} kPa`), ...d.contents.map((l: string) => h("div", { class: "dim", html: l }))),
-    h("div", { class: "section" }, h("div", { class: "row" }, `Release Pressure: ${d.releasePressure} kPa`), rp,
-      h("div", { class: "row" }, "Valve: ", h("button", { class: d.valveOpen ? "selected" : "", onclick: () => c.act("valve") }, d.valveOpen ? "Open" : "Closed"))),
-    h("div", { class: "section" }, d.holding ? h("div", { class: "row" }, `Holding: ${d.holding.name} (${d.holding.pressure} kPa) `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No tank inserted.")),
-  );
-});
-
-registerWindow("airalarm", (c) => {
-  const d = c.data;
-  const status = ["Optimal", "Caution", "DANGER"][d.danger] ?? "?";
-  c.body.append(
-    h("div", { class: "section" }, h("h3", null, d.area ?? "Air Alarm"), h("div", { class: d.danger >= 2 ? "bad" : d.danger ? "" : "good" }, `Status: ${status}`), ...d.lines.map((l: string) => h("div", { html: l }))),
-    d.locked ? h("div", { class: "dim" }, "Swipe an ID to unlock the controls.") : h("button", { onclick: () => c.act("reset") }, "Reset Alarm"),
-  );
-});
-
 // tgui Radio: the frequency (unless locked), the microphone and speaker, the loud voice, subspace and the key's channels
 registerWindow("radio", (c) => {
   const d = c.data;
@@ -460,10 +439,25 @@ registerWindow("gps", (c) => {
   );
 });
 
+// The crew monitor (tgui crew.ract)
+const DEPARTMENT_COLOURS: [number, number, string][] = [[0, 0, "#C06616"], [10, 19, "#E74C3C"], [20, 29, "#3498DB"], [30, 39, "#9B59B6"], [40, 49, "#F1C40F"], [50, 59, "#F39C12"], [200, 229, "#00C100"]];
 registerWindow("crewmonitor", (c) => {
-  const t = h("table", null, h("tr", null, h("th", null, "Name"), h("th", null, "Status"), h("th", null, "Vitals"), h("th", null, "Location")));
-  for (const m of c.data.crew) t.append(h("tr", null, h("td", null, `${m.name} (${m.job})`), h("td", { class: m.alive ? "good" : "bad" }, m.alive ? "Alive" : "DEAD"), h("td", null, m.vitals ? `${m.vitals.oxy}/${m.vitals.tox}/${m.vitals.burn}/${m.vitals.brute}` : "-"), h("td", null, m.area ? `${m.area} (${m.pos.join(",")})` : "-")));
-  c.body.append(h("div", { class: "dim" }, "Vitals: oxy/tox/burn/brute"), t);
+  const health = (colour: string) => h("span", { class: "crew-health", style: `background:${colour}` });
+  const colourOf = (ijob: number | null) => DEPARTMENT_COLOURS.find(([from, to]) => ijob !== null && ijob >= from && ijob <= to)?.[2] ?? "#C38312";
+  const damageColour = (total: number) => (total <= 0 ? "#17d568" : total <= 25 ? "#2ecc71" : total <= 50 ? "#e67e22" : total <= 75 ? "#ed5100" : "#ed2814");
+  const table = h("table", { class: "crew" }, h("tr", null, ...["Name", "Status", "Vitals", "Position", ...(c.data.linkAllowed ? ["Tracking"] : [])].map((t) => h("th", null, t))));
+  for (const m of c.data.sensors) {
+    const vitals: [number, string][] = m.vitals ? m.vitals.map((n: number, i: number) => [n, ["#3498db", "#2ecc71", "#e67e22", "#e74c3c"][i]]) : [];
+    const damage = vitals.reduce((sum, [n]) => sum + n, 0);
+    table.append(h("tr", null,
+      h("td", { style: `color:${colourOf(m.ijob)}${m.ijob !== null && m.ijob % 10 === 0 ? ";font-weight:bold" : ""}` }, `${m.name} (${m.assignment})`),
+      h("td", null, health(m.vitals ? damageColour(damage) : m.lifeStatus ? "#17d568" : "#ed2814")),
+      h("td", null, ...(m.vitals ? ["( ", ...vitals.flatMap(([n, colour], i) => [...(i ? [" / "] : []), h("span", { style: `color:${colour}` }, String(n))]), " )"] : [m.lifeStatus ? "Alive" : "Dead"])),
+      h("td", null, m.area ?? "N/A"),
+      ...(c.data.linkAllowed ? [h("td", null, h("button", { disabled: !m.canTrack, onclick: () => c.act("select_person", { name: m.name }) }, "Track"))] : []),
+    ));
+  }
+  c.body.append(table);
 });
 
 registerWindow("cameras", (c) => {
@@ -519,27 +513,6 @@ registerWindow("keycard", (c) => {
     h("div", { class: "row" }, h("button", { disabled: d.emergencyMaint, onclick: () => c.act("emergency_maint") }, "Emergency Maintenance Access")),
     h("div", { class: "row" }, h("button", { onclick: () => c.act("bsa_unlock") }, d.bsaUnlock ? "Bluespace Artillery Lock" : "Bluespace Artillery Unlock")),
   );
-});
-
-// Portable pumps + scrubbers
-registerWindow("portableatmos", (c) => {
-  const d = c.data;
-  c.body.append(h("div", { class: "section" },
-    h("div", { class: "row" }, "Power: ", h("button", { class: d.on ? "selected" : "", onclick: () => c.act("power") }, d.on ? "On" : "Off")),
-    h("div", { class: "row" }, `Pressure: ${d.pressure} kPa`),
-    h("div", { class: "row" }, "Port: ", d.connected ? h("span", { class: "good" }, "Connected") : h("span", { class: "dim" }, "Not Connected")),
-  ));
-  if (d.kind === "pump") {
-    const p = h("input", { type: "number", min: String(d.min), max: String(d.max), value: String(d.targetPressure), style: "width:80px", "data-key": "tp" }) as HTMLInputElement;
-    p.addEventListener("change", () => c.act("pressure", { value: Number(p.value) }));
-    c.body.append(h("div", { class: "section" },
-      h("div", { class: "row" }, "Pump direction: ", h("button", { onclick: () => c.act("direction") }, d.direction === "out" ? "Out" : "In")),
-      h("div", { class: "row" }, "Target pressure: ", p, " kPa"),
-    ));
-  } else {
-    c.body.append(h("div", { class: "section" }, h("h3", null, "Filters"), ...d.filters.map((f: any) => h("button", { class: f.on ? "selected" : "", onclick: () => c.act("toggle_filter", { gas: f.id }) }, f.id))));
-  }
-  c.body.append(h("div", { class: "section" }, h("h3", null, "Holding Tank"), d.holding ? h("div", null, `${d.holding.name}: ${d.holding.pressure} kPa `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("div", { class: "dim" }, "No holding tank")));
 });
 
 // Turret control panel
@@ -618,17 +591,24 @@ registerWindow("photo", (c) => {
   c.body.append(canvas, scribble ? h("div", { style: "margin-top:6px" }, "Written on the back:", h("br"), h("i", null, scribble)) : "");
 });
 
-// slot machine
+// The slot machine (slotmachine.dm ui_interact())
+const SLOT_COLORS: Record<string, string> = { "7": "red", "&": "orange", "@": "yellow", $: "green", "?": "blue", "#": "grey", "!": "white", "%": "fuchsia" };
 registerWindow("slots", (c) => {
   const d = c.data;
-  const grid = h("div", { style: "font-family:'Courier New',monospace; font-size:22px; text-align:center; letter-spacing:8px; margin:8px 0" });
-  const colors: Record<string, string> = { "7": "red", "&": "orange", "@": "yellow", "$": "lime", "?": "#59f", "#": "grey", "!": "white", "%": "fuchsia" };
-  for (let i = 0; i < 3; i++) grid.append(h("div", { style: i === 1 ? "background:#222" : "" }, ...d.reels.map((r: string[]) => h("span", { style: `color:${colors[r[i]] ?? "white"}` }, r[i]))));
-  c.body.append(grid,
-    h("div", null, `Credit remaining: ${d.balance} | ${d.price} credits per spin`),
-    h("div", { class: "dim" }, `Plays: ${d.plays} | Jackpots: ${d.jackpots} | Prize pool: ${d.money}`),
-    h("div", { class: "row" }, h("button", { disabled: d.working, onclick: () => c.act("spin") }, d.working ? "Spinning..." : "Play!"), h("button", { disabled: d.working || !d.balance, onclick: () => c.act("refund") }, "Refund balance")),
-    h("div", { class: "dim" }, `Accepts ${d.coins ? "coins" : "holochips"}. Alt-click your ID to withdraw a holochip.`));
+  const line = (i: number) => h("div", null, "| ", ...d.reels.flatMap((reel: string[]) => ["[", h("span", { style: `color:${SLOT_COLORS[reel[i]]}` }, reel[i]), "] | "]));
+  const reels = h("div", { style: "font-family:'Courier New',monospace; text-align:center; white-space:pre" },
+    h("div", null, "/*****^*****^*****^*****^*****\\"), line(0), line(1), line(2), h("div", null, "\\*****v*****v*****v*****v*****/"));
+  if (d.working) return void c.body.append(reels);
+  c.body.append(
+    h("div", null, "Five credits to play!"),
+    h("div", null, h("b", null, "Prize Money Available: "), `${d.money} (jackpot payout is ALWAYS 100%!)`),
+    h("div", null, h("b", null, "Credit Remaining: "), String(d.balance)),
+    h("div", null, `${d.plays} players have tried their luck today, and ${d.jackpots} have won a jackpot!`),
+    h("hr"),
+    h("div", { class: "row" }, h("button", { onclick: () => c.act("spin") }, "Play!")),
+    reels,
+    d.balance > 0 ? h("div", { class: "row" }, h("button", { onclick: () => c.act("refund") }, "Refund balance")) : "",
+  );
 });
 
 // operating computer + mech bay console
@@ -727,102 +707,127 @@ registerWindow("holopad", (c) => {
 });
 
 // ---- nanites ----
-/** One nanite program, with knobs if `edit` is given (the programmer) */
-function naniteProgram(c: WinCtx, p: any, edit: ((act: string, params?: Record<string, unknown>) => void) | null, extra?: HTMLElement) {
-  const box = h("div", { class: "section" }, h("div", { class: "row" }, h("b", null, p.name), extra ?? ""), h("div", { class: "dim" }, p.desc));
-  if (p.activated !== undefined) box.append(h("div", null, `Status: ${p.activated ? "Active" : "Inactive"} | Use rate: ${p.useRate}${p.canTrigger ? ` | Trigger cost: ${p.triggerCost}, cooldown ${p.triggerCooldown}s` : ""}`));
-  const numIn = (key: string, value: number, act: string, params: Record<string, unknown> = {}) => {
-    const i = h("input", { type: "number", value: String(value), style: "width:70px", "data-key": `${key}` }) as HTMLInputElement;
-    i.addEventListener("change", () => edit!(act, { ...params, value: Number(i.value) }));
-    return i;
-  };
-  if (edit) {
-    box.append(h("div", { class: "row" }, h("button", { class: p.activated ? "selected" : "", onclick: () => edit("toggle_active") }, p.activated ? "Active" : "Inactive")));
-    box.append(h("div", { class: "row" }, "Activation delay (s): ", numIn("ad", p.activationDelay, "set_activation_delay"), " Timer (s): ", numIn("tm", p.timer, "set_timer"),
-      " ", h("select", { onchange: (e: Event) => edit("set_timer_type", { value: (e.target as HTMLSelectElement).value }) }, ...(c.data.disk?.timerTypes ?? []).filter((t: string) => t !== "Trigger" || p.canTrigger).map((t: string) => h("option", { value: t, selected: t === p.timerType }, t)))));
-    box.append(h("div", { class: "row" }, "Activation: ", numIn("ca", p.activationCode, "set_code", { which: "activation" }), " Deactivation: ", numIn("cd", p.deactivationCode, "set_code", { which: "deactivation" })));
-    box.append(h("div", { class: "row" }, "Kill: ", numIn("ck", p.killCode, "set_code", { which: "kill" }), p.canTrigger ? h("span", null, " Trigger: ", numIn("ct", p.triggerCode, "set_code", { which: "trigger" })) : ""));
-    for (const s of p.extra ?? []) {
-      let input: HTMLElement;
-      if (s.kind === "choice") input = h("select", { onchange: (e: Event) => edit("set_extra", { name: s.name, value: (e.target as HTMLSelectElement).value }) }, ...s.choices.map((o: string) => h("option", { value: o, selected: o === s.value }, o)));
-      else {
-        const i = h("input", { type: s.kind === "number" ? "number" : "text", value: String(s.value), style: s.kind === "number" ? "width:70px" : "width:220px", "data-key": `x_${s.name}` }) as HTMLInputElement;
-        i.addEventListener("change", () => edit("set_extra", { name: s.name, value: i.value }));
-        input = i;
-      }
-      box.append(h("div", { class: "row" }, `${s.name}: `, input));
-    }
-  } else if (p.activationCode !== undefined) {
-    box.append(h("div", { class: "dim" }, `Codes: activate ${p.activationCode} / deactivate ${p.deactivationCode} / kill ${p.killCode}${p.canTrigger ? ` / trigger ${p.triggerCode}` : ""} | Delay ${p.activationDelay}s, timer ${p.timer}s (${p.timerType})`));
-    for (const s of p.extra ?? []) box.append(h("div", { class: "dim" }, `${s.name}: ${s.value}`));
+const naniteNotice = (text: string) => h("div", { class: "section average" }, text);
+const naniteRow = (label: string, ...value: (string | Node)[]) => h("div", { class: "row" }, h("span", { class: "dim" }, `${label}: `), ...value);
+const naniteBox = (title: string, ...children: (string | Node)[]) => h("div", { class: "section" }, h("h3", null, title), ...children);
+/** A program's rows: those the console's scanning level doesn't reach aren't sent, and codes and timers only show when they're set */
+function naniteProgramRows(p: any): HTMLElement[] {
+  const rows = [naniteRow("Description", p.desc)];
+  const set = (label: string, value: unknown) => void (value && rows.push(naniteRow(label, String(value))));
+  if (p.activated !== undefined) {
+    rows.push(naniteRow("Activation Status", p.activated ? "Active" : "Inactive"), naniteRow("Nanites Consumed", `${p.useRate}/s`));
+    if (p.canTrigger) rows.push(naniteRow("Trigger Cost", String(p.triggerCost)), naniteRow("Trigger Cooldown", `${p.triggerCooldown} seconds`));
   }
-  return box;
+  set("Activation Delay", p.activationDelay);
+  if (p.timer) rows.push(naniteRow("Timer", String(p.timer)), naniteRow("Timer Type", p.timerType));
+  set("Activation Code", p.activationCode);
+  set("Deactivation Code", p.deactivationCode);
+  set("Kill Code", p.killCode);
+  set("Trigger Code", p.triggerCode);
+  for (const s of p.extraSettings ?? []) rows.push(naniteRow(s.name, String(s.value)));
+  return rows;
 }
-const diskRow = (c: WinCtx) => h("div", { class: "row" }, "Disk: ", c.data.disk ? h("span", null, `${c.data.disk.name} `, h("button", { onclick: () => c.act("eject") }, "Eject")) : h("span", { class: "dim" }, "none inserted"));
+/** The "Program Disk" at the top of a console's window */
+function naniteDisk(c: WinCtx) {
+  const { disk } = c.data;
+  if (!disk) return naniteBox("Program Disk", naniteNotice("Insert disk."));
+  const eject = h("button", { onclick: () => c.act("eject") }, "Eject Disk");
+  if (!disk.program) return naniteBox("Program Disk", eject, naniteNotice("No program detected."));
+  return naniteBox("Program Disk", eject, naniteRow("Program Name", disk.program.name), ...naniteProgramRows(disk.program));
+}
 
 registerWindow("nanitehub", (c) => {
   const d = c.data;
-  c.body.append(diskRow(c));
-  if (d.disk) c.body.append(h("div", { class: "row" }, `Program on disk: ${d.disk.program ?? "none"} `, d.disk.program ? h("button", { onclick: () => c.act("clear") }, "Clear") : ""));
-  const cats = Object.keys(d.categories).sort();
-  if (!cats.length) c.body.append(h("div", { class: "dim" }, "No nanite programs researched yet."));
-  for (const cat of cats) c.body.append(h("div", { class: "section" }, h("h3", null, cat), ...d.categories[cat].map((p: any) => h("div", { class: "row", title: p.desc }, h("button", { disabled: !d.disk, onclick: () => c.act("download", { id: p.id }) }, "Download"), ` ${p.name}`))));
+  if (!d.disk) c.body.append(naniteNotice("Insert disk."));
+  else {
+    const program = d.disk.program;
+    c.body.append(naniteBox("Program Disk",
+      h("div", { class: "row" }, h("button", { onclick: () => c.act("eject") }, "Eject Disk"), h("button", { onclick: () => c.act("clear") }, "Delete Program")),
+      ...(program ? [naniteRow("Program Name", program.name), naniteRow("Description", program.desc)] : [naniteNotice("No program installed.")])));
+  }
+  const download = (id: string, label: string) => h("button", { disabled: !d.disk, onclick: () => c.act("download", { program_id: id }) }, label);
+  c.body.append(naniteBox("Programs",
+    h("div", { class: "row" }, h("button", { onclick: () => c.act("set_category", { category: "Main" }) }, "Return"), h("button", { onclick: () => c.act("toggle_details") }, d.detailView ? "Compact View" : "Detailed View")),
+    ...(d.category === "Main"
+      ? d.categories.map((name: string) => h("div", { class: "row" }, h("button", { onclick: () => c.act("set_category", { category: name }) }, name)))
+      : [naniteBox(d.category, ...d.programs.map((p: any) => (d.detailView
+        ? h("div", { class: "section" }, h("b", null, p.name), h("div", null, p.desc), download(p.id, "Download"))
+        : h("div", { class: "row" }, download(p.id, p.name)))))])));
 });
 
 registerWindow("naniteprogrammer", (c) => {
-  const d = c.data;
-  c.body.append(diskRow(c));
-  if (!d.disk) return;
-  if (!d.disk.program) return void c.body.append(h("div", { class: "dim" }, "Blank disk."));
-  c.body.append(naniteProgram(c, d.disk.program, (act, params) => c.act(act, params ?? {})));
+  const { disk } = c.data;
+  if (!disk) return void c.body.append(naniteNotice("Insert a nanite program disk."));
+  c.body.append(h("button", { onclick: () => c.act("eject") }, "Eject Disk"));
+  const p = disk.program;
+  if (!p) return void c.body.append(naniteNotice("No program detected."));
+  const edit = (label: string, value: unknown, action: string, params: Record<string, unknown> = {}) =>
+    h("div", { class: "row" }, h("button", { title: `Set ${label.toLowerCase()}`, onclick: () => c.act(action, params) }, "Set"), ` ${label}: ${value}`);
+  c.body.append(
+    naniteBox(p.name, p.desc),
+    naniteBox("Program Info", h("div", null, `Nanites Consumed: ${p.useRate}`), p.canTrigger ? h("div", null, `Trigger Cost: ${p.triggerCost}u`) : ""),
+    naniteBox("Status", h("button", { class: p.activated ? "selected" : "", onclick: () => c.act("toggle_active") }, p.activated ? "Active" : "Inactive")),
+    naniteBox("Settings", edit("Activation Delay", p.activationDelay, "set_activation_delay"), edit("Timer", p.timer, "set_timer"), edit("Timer Type", p.timerType, "set_timer_type")),
+    naniteBox("Codes",
+      edit("Activation Code", p.activationCode, "set_code", { target_code: "activation" }),
+      edit("Deactivation Code", p.deactivationCode, "set_code", { target_code: "deactivation" }),
+      edit("Kill Code", p.killCode, "set_code", { target_code: "kill" }),
+      p.canTrigger ? edit("Trigger Code", p.triggerCode, "set_code", { target_code: "trigger" }) : ""),
+  );
+  if (p.extraSettings.length) c.body.append(naniteBox("Special", ...p.extraSettings.map((s: any) => edit(s.name, s.value, "set_extra_setting", { target_setting: s.name }))));
 });
 
 registerWindow("nanitecloud", (c) => {
   const d = c.data;
-  c.body.append(diskRow(c));
-  const idIn = h("input", { type: "number", min: "1", max: "100", style: "width:60px", "data-key": "newcloud" }) as HTMLInputElement;
-  c.body.append(h("div", { class: "row" }, "Backups: ", ...d.backups.map((id: number) => h("button", { class: d.view === id ? "selected" : "", onclick: () => c.act("set_view", { view: id }) }, `#${id}`)), " New ID: ", idIn, h("button", { onclick: () => c.act("create_backup", { id: Number(idIn.value) }) }, "Create")));
-  if (!d.view) return;
-  c.body.append(h("div", { class: "row" }, h("b", null, `Cloud backup #${d.view}`), " ", h("button", { disabled: !d.disk?.program, onclick: () => c.act("upload_program") }, "Upload program from disk"), h("button", { onclick: () => c.act("delete_backup") }, "Delete backup")));
-  for (const p of d.programs) c.body.append(naniteProgram(c, p, null, h("button", { onclick: () => c.act("remove_program", { id: p.id }) }, "Remove")));
+  c.body.append(naniteDisk(c));
+  if (!d.currentView) {
+    c.body.append(naniteBox("Cloud Storage", h("button", { onclick: () => c.act("create_backup") }, "Create New Backup"),
+      naniteBox("Active Backups", ...d.cloudBackups.map((id: number) => h("button", { onclick: () => c.act("set_view", { view: id }) }, `Backup #${id}`)))));
+    return;
+  }
+  const back = h("button", { onclick: () => c.act("set_view", { view: 0 }) }, "Return");
+  if (!d.cloudPrograms) return void c.body.append(naniteBox("Cloud Storage", back, naniteNotice("ERROR: Backup not found.")));
+  c.body.append(naniteBox("Cloud Storage", back, h("button", { onclick: () => c.act("delete_backup") }, "Delete Backup"),
+    naniteBox(`Backup #${d.currentView}`,
+      d.disk?.program ? h("button", { class: "selected", onclick: () => c.act("upload_program") }, "Upload Program From Disk") : "",
+      ...d.cloudPrograms.map((p: any) => naniteBox(p.name, h("button", { class: "danger", onclick: () => c.act("remove_program", { program_id: p.id }) }, "Uninstall"), ...naniteProgramRows(p))))));
 });
 
 registerWindow("nanitechamber", (c) => {
   const d = c.data;
-  c.body.append(diskRow(c));
-  if (!d.chamber) return void c.body.append(h("div", { class: "bad" }, "No chamber detected."));
-  c.body.append(h("div", { class: "row" }, h("button", { class: d.chamber.locked ? "selected" : "", disabled: d.chamber.busy, onclick: () => c.act("toggle_lock") }, d.chamber.locked ? "Locked" : "Unlocked"), d.chamber.busy ? h("span", { class: "average" }, ` ${d.chamber.message}`) : ""));
-  if (!d.occupant) return void c.body.append(h("div", { class: "dim" }, "No occupant detected."));
-  c.body.append(h("div", null, `Occupant: ${d.occupant.name}`));
-  const n = d.occupant.nanites;
-  if (!n) return void c.body.append(h("button", { disabled: d.chamber.busy || !d.occupant.compatible, onclick: () => c.act("nanite_injection") }, "Implant Nanites"));
-  const safety = h("input", { type: "number", value: String(n.safety), style: "width:60px", "data-key": "safety" }) as HTMLInputElement;
-  safety.addEventListener("change", () => c.act("set_safety", { value: Number(safety.value) }));
-  const cloud = h("input", { type: "number", value: String(n.cloudId), style: "width:60px", "data-key": "cloud" }) as HTMLInputElement;
-  cloud.addEventListener("change", () => c.act("set_cloud", { value: Number(cloud.value) }));
-  c.body.append(h("div", { class: "section" }, h("div", null, `Nanite volume: ${n.volume}/${n.max} | Growth: ${n.regen}/s`), h("div", { class: "row" }, "Safety threshold: ", safety, " Cloud ID: ", cloud),
-    h("div", { class: "row" }, h("button", { disabled: d.chamber.busy || !d.disk?.program, onclick: () => c.act("add_program") }, "Install program from disk"))));
-  for (const p of n.programs) c.body.append(naniteProgram(c, p, null, h("button", { disabled: d.chamber.busy, onclick: () => c.act("remove_program", { id: p.id }) }, "Uninstall")));
+  c.body.append(naniteDisk(c));
+  if (d.status) return void c.body.append(naniteNotice(d.status));
+  const n = d.nanites;
+  c.body.append(naniteBox("Chamber",
+    h("button", { onclick: () => c.act("toggle_lock") }, `${d.locked ? "Unlock" : "Lock"} Chamber`),
+    h("div", null, h("b", null, "Occupant: "), d.occupantName),
+    ...(n ? [] : [naniteNotice("No nanites detected."), h("button", { onclick: () => c.act("nanite_injection") }, "Implant Nanites")])));
+  if (!n) return;
+  c.body.append(naniteBox("Nanites",
+    d.disk?.program ? h("button", { onclick: () => c.act("add_program") }, "Install Program From Disk") : "",
+    naniteRow("Nanite Volume", String(n.naniteVolume)),
+    naniteRow("Growth Rate", String(n.regenRate)),
+    naniteRow("Safety Threshold", `${n.safetyThreshold} `, h("button", { onclick: () => c.act("set_safety") }, "Set")),
+    naniteRow("Cloud ID", `${n.cloudId || "No Cloud"} `, h("button", { onclick: () => c.act("set_cloud") }, "Set")),
+    naniteBox("Programs", ...n.programs.map((p: any) => naniteBox(p.name, h("button", { onclick: () => c.act("remove_program", { program_id: p.id }) }, "Uninstall"), ...naniteProgramRows(p))))));
 });
 
 registerWindow("naniteremote", (c) => {
   const d = c.data;
-  if (d.locked) return void c.body.append(h("div", { class: "bad" }, "This remote is locked. Alt-click with robotics access to unlock."));
-  const numIn = (key: string, value: number, act: string) => {
-    const i = h("input", { type: "number", value: String(value), style: "width:70px", "data-key": key }) as HTMLInputElement;
-    i.addEventListener("change", () => c.act(act, { value: Number(i.value) }));
-    return i;
-  };
-  c.body.append(h("div", { class: "row" }, "Mode: ", ...d.modes.map((m: string) => h("button", { class: d.mode === m ? "selected" : "", onclick: () => c.act("select_mode", { mode: m }) }, m))));
-  if (d.comm) {
-    const msg = h("input", { value: d.commMessage, style: "width:220px", "data-key": "msg" }) as HTMLInputElement;
-    msg.addEventListener("change", () => c.act("set_message", { value: msg.value }));
-    c.body.append(h("div", { class: "row" }, "Comm code: ", numIn("cc", d.commCode, "set_comm_code")), h("div", { class: "row" }, "Message: ", msg));
-  } else c.body.append(h("div", { class: "row" }, "Signal code: ", numIn("code", d.code, "set_code")));
-  if (d.mode === "Relay") c.body.append(h("div", { class: "row" }, "Relay channel: ", numIn("relay", d.relayCode, "set_relay_code")));
-  const nm = h("input", { placeholder: "preset name", style: "width:140px", "data-key": "save" }) as HTMLInputElement;
-  c.body.append(h("div", { class: "row" }, nm, h("button", { onclick: () => c.act("save", { name: nm.value }) }, "Save"), h("button", { onclick: () => c.act("lock") }, "Lock")));
-  for (const s of d.saved) c.body.append(h("div", { class: "row" }, `${s.name} (${s.mode}, code ${s.commCode ?? s.code}) `, h("button", { onclick: () => c.act("load", { id: s.id }) }, "Load"), h("button", { onclick: () => c.act("remove_save", { id: s.id }) }, "X")));
+  if (d.locked) c.body.append(naniteNotice("The interface is locked."));
+  else {
+    const set = (action: string) => h("button", { onclick: () => c.act(action) }, "Set");
+    c.body.append(
+      h("div", { class: "row" }, h("button", { onclick: () => c.act("lock") }, "Lock Interface"), h("button", { onclick: () => c.act("save") }, "Save Current Setting")),
+      d.comm ? naniteRow("Comm Code", `${d.commCode} `, set("set_comm_code")) : naniteRow("Signal Code", `${d.code} `, set("set_code")),
+      d.comm ? naniteRow("Message", `${d.commMessage} `, set("set_message")) : "",
+      d.mode === "Relay" ? naniteRow("Relay Code", `${d.relayCode} `, set("set_relay_code")) : "",
+      naniteRow("Signal Mode", ...["Off", "Local", "Targeted", "Area", "Relay"].map((mode) => h("button", { class: d.mode === mode ? "selected" : "", onclick: () => c.act("select_mode", { mode }) }, mode))),
+    );
+  }
+  c.body.append(naniteBox("Saved Settings", ...d.savedSettings.map((s: any) => h("div", { class: "row" },
+    h("button", { onclick: () => c.act("load", { save_id: s.id }) }, s.name),
+    d.locked ? "" : h("button", { onclick: () => c.act("remove_save", { save_id: s.id }) }, "Remove")))));
 });
 
 // Gravity generator

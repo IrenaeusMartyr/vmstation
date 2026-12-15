@@ -8,7 +8,6 @@ import { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
-import { unbuckleRider } from "../mobs/carrying";
 import { prob } from "../util";
 
 /** /datum/component/jousting */
@@ -72,7 +71,7 @@ export class Jousting {
     }
     if (prob(knockdownChance)) {
       msg += ` and knocks ${e(target.name)} ${targetBuckled ? `off of ${e(target.buckledTo!.name)}` : "down"}`;
-      if (targetBuckled) unbuckleMob(target.buckledTo!, target);
+      if (targetBuckled) target.buckledTo!.unbuckleMob(target);
       if (target instanceof Living) target.paralyze(knockdownTime);
     }
     if (msg.length) user.visibleMessage(`<span class='danger'>${msg}!</span>`);
@@ -92,12 +91,6 @@ export class Jousting {
   resetCharge() {
     this.currentTileCharge = 0;
   }
-}
-
-/** unbuckle_mob(): a rider comes off a mob through the riding code, off anything else through its own unbuckling */
-function unbuckleMob(seat: Movable, M: Mob) {
-  if (seat instanceof Living && M instanceof Living) unbuckleRider(seat, M);
-  else (seat as Movable & { unbuckle?(m: Mob): void }).unbuckle?.(M);
 }
 
 const components = new WeakMap<Item, Jousting>();

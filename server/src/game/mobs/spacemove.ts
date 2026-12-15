@@ -13,14 +13,12 @@ import { escapeHtml } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
-import { registerType } from "../../engine/registry";
 import { dirOffset, dirTo } from "@vmstation/shared";
 import { Living } from "./living";
 import { Human, Carbon } from "./human";
-import { Jetpack, getJetpack, jetpackUsers } from "../items/tanks";
+import { getJetpack, jetpackUsers } from "../items/tanks";
 export { getJetpack };
 import { hasGravity } from "../power/gravity";
-import { airOf } from "../atmos/air";
 import { Subsystem, Master } from "../../controllers/master";
 
 /** No gravity on this turf: space, a space area, or a station deck whose gravity generator is down */
@@ -108,12 +106,17 @@ export function pushOff(backup: Atom, movementDir: number): boolean {
 
 /** Process_Spacemove(): whether a movable can move (or stop drifting) right now */
 export function processSpacemove(AM: Movable, movementDir = 0): boolean {
+  const can = baseSpacemove(AM, movementDir);
+  // pAIs always can, only slower
+  return (AM as Movable & { afterSpacemove?(held: boolean): boolean }).afterSpacemove?.(can) ?? can;
+}
+function baseSpacemove(AM: Movable, movementDir: number): boolean {
   // mecha/Process_Spacemove(): its thrusters are only used for its own steps, but anything solid nearby holds it
   if (AM.isType("/obj/mecha")) return movableSpacemove(AM) || !!getMovableSpacemoveBackup(AM);
   if (!(AM instanceof Living) && !AM.isType("/mob")) return movableSpacemove(AM);
   const M = AM as unknown as Mob;
   // A spacewalking mob, or the movable rules
-  if ((M as Mob & { spacewalk?: boolean }).spacewalk || movableSpacemove(AM)) return true;
+  if (M.spacewalk || movableSpacemove(AM)) return true;
   // Mobs with their own Process_Spacemove() (blob mobs hold on to any blob next to them)
   if ((M as Mob & { processSpacemoveOverride?(): boolean }).processSpacemoveOverride?.()) return true;
   const backup = getSpacemoveBackup(M);
@@ -132,8 +135,8 @@ export function processSpacemove(AM: Movable, movementDir = 0): boolean {
     const F = (M as Human).slots?.back as (Item & { flight?: boolean }) | null;
     if (F?.isType("/obj/item/flightpack") && F.flight) return true;
     // A thruster implant that is switched on
-    const imp = M.contents.find((o) => o.isType("/obj/item/organ/cyberimp/chest/thrusters")) as (Item & { thrust?(): boolean }) | undefined;
-    if (imp && movementDir && imp.thrust?.()) return true;
+    const imp = M.contents.find((o) => o.isType("/obj/item/organ/cyberimp/chest/thrusters")) as (Item & { allowThrust?(num: number): boolean }) | undefined;
+    if (imp && movementDir && imp.allowThrust?.(0.01)) return true;
     const J = getJetpack(M);
     if (J && (movementDir || J.stabilizers) && J.allowThrust(0.01, M)) return true;
     return false;

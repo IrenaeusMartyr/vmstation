@@ -80,6 +80,13 @@ export interface AppSettings {
     youtubedlProxy: string;
     /** MUSIC_HOSTS: the hosts admin music may be played from (a leading *. for every subdomain); empty for any */
     musicHosts: string[];
+    /** NEAR_DEATH_EXPERIENCE: carbons unconscious and very close to death hear the dead */
+    nearDeathExperience: boolean;
+    /** SILENT_AI: the AI can't speak aloud */
+    silentAi: boolean;
+    /** KICK_INACTIVE and AFK_PERIOD: disconnect players who've done nothing for this many seconds, once the round is on */
+    kickInactive: boolean;
+    afkPeriod: number;
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
     /** LOG_TWITTER: export Poly's phrases to a JSON file of tweet sized lines */
@@ -204,7 +211,6 @@ export interface AppSettings {
     maxLawLen: number };
   /** Songs are urls (direct .ogg/.mp3 or youtube). We can't ship copyrighted music, so bring your own */
 }
-export interface JukeboxSong { title: string; url: string; lengthSeconds?: number }
 
 /** Keys that came from the .env files (not the real environment), so a reload can update them */
 const fromFiles = new Set<string>();
@@ -327,7 +333,10 @@ export function loadSettings(): AppSettings {
       useExpRestrictionsOther: bool("USE_EXP_RESTRICTIONS_OTHER", false),
       useExpRestrictionsAdminBypass: bool("USE_EXP_RESTRICTIONS_ADMIN_BYPASS", false),
       enforceHumanAuthority: bool("ENFORCE_HUMAN_AUTHORITY", true),
-      disableHumanMood: bool("DISABLE_HUMAN_MOOD", false),
+      disableHumanMood: bool("DISABLE_HUMAN_MOOD", false), nearDeathExperience: bool("NEAR_DEATH_EXPERIENCE", true),
+      silentAi: bool("SILENT_AI", false),
+      kickInactive: bool("KICK_INACTIVE", false),
+      afkPeriod: num("AFK_PERIOD", 600),
       disableSecborg: bool("DISABLE_SECBORG", false),
       disablePeaceborg: bool("DISABLE_PEACEBORG", false),
       silentBorg: bool("SILENT_BORG", false),

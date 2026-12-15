@@ -10,7 +10,7 @@ import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
-import { Decal, Effect } from "../effects/effects";
+import { Decal } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { AntagDatum } from "./antag";
 import { Objective } from "./objective";

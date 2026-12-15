@@ -14,10 +14,11 @@ import { Implant } from "../items/implants";
 import { petrify } from "../objects/mineral_objects";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
-import { type Spell, createSpell, mindAddSpell, spellsOf, addSpell, removeSpell, spellPaths } from "./spell";
+import { type Spell, createSpell, mindAddSpell, spellsOf, addSpell, removeSpell } from "./spell";
 import { MindTransfer } from "./wizard_spells";
 import { cursedMask } from "./wizard_spells2";
 import { Wizard } from "../antag/wizard";
+import { initial } from "../../engine/typetree";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
@@ -298,7 +299,22 @@ export class SpellImplant extends Implant {
   }
 }
 
+/** /obj/item/book/granter/crafting_recipe: its readers know how to make what it describes */
+class RecipeBook extends Granter {
+  override type = "/obj/item/book/granter/crafting_recipe";
+  craftingRecipeTypes: string[] = [];
+  override onReadingFinished(user: Mob) {
+    super.onReadingFinished(user);
+    if (!user.mind) return;
+    for (const type of this.craftingRecipeTypes) {
+      user.mind.learnedRecipes.add(type);
+      user.toChat(`<span class='notice'>You learned how to make ${e(initial<string>(type, "name") ?? "")}.</span>`);
+    }
+  }
+}
+
 registerType("/obj/item/book/granter", Granter);
+registerType("/obj/item/book/granter/crafting_recipe", RecipeBook);
 registerType("/obj/item/book/granter/spell", SpellGranter);
 registerType("/obj/item/book/granter/spell/fireball", FireballBook);
 registerType("/obj/item/book/granter/spell/sacredflame", SacredFlameBook);
@@ -314,4 +330,3 @@ registerType("/obj/item/book/granter/spell/summonitem", SummonItemBook);
 registerType("/obj/item/book/granter/spell/random", RandomSpellBook);
 registerType("/obj/item/implant/spell", SpellImplant);
 
-void spellPaths;

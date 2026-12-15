@@ -10,7 +10,6 @@ import { Mob, NODROP } from "../../engine/mob";
 import { CLICK_CD_MELEE } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { distance } from "../../engine/movable";
-import { Obj } from "../../engine/obj";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
@@ -34,7 +33,7 @@ import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
 import { areaCoord, keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
-import { capitalize, strippedInput, displayTimeText, pTheir, pTheyre, prob, theName } from "../util";
+import { capitalize, displayTimeText, pTheir, pTheyre, prob, theName } from "../util";
 import { SPAN_CLOWN, SPAN_COMMAND, SPAN_REALLYBIG, type SpeechArgs } from "../speech";
 import { EMAGGED } from "../../engine/obj";
 import { Traitor } from "../antag/traitor";
@@ -98,8 +97,6 @@ export class PressurePlate extends Item {
   canTrigger = true;
   triggerDelay = 10;
   private readonly tileOverlay = { icon: "icons/turf/floors", state: "pp_overlay" };
-  /** The turf the tile overlay went on */
-  private overlaidOn: Turf | null = null;
 
   override initialize() {
     super.initialize();
@@ -152,7 +149,6 @@ export class PressurePlate extends Item {
       this.canTrigger = true;
       if (this.loc) {
         this.loc.addOverlay(this.tileOverlay);
-        this.overlaidOn = this.loc as Turf;
       }
     } else {
       this.invisibility = Number(initial(this.type, "invisibility") ?? 0);

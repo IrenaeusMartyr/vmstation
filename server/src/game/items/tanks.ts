@@ -17,9 +17,8 @@ import { SSobj } from "../../controllers/subsystems";
 import { explosion } from "../explosion";
 import { ItemAction, type ActionItem } from "../action";
 import { Carbon, Human } from "../mobs/human";
-import { Living } from "../mobs/living";
+import { JETPACK_SPEED, Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
-import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { pick, prob, pTheir, pTheyre, pThem, pThey } from "../util";
 import type { Assembly, PulseTarget } from "./assembly";
@@ -600,7 +599,7 @@ export class Jetpack extends Tank {
     this.iconState = `${String(initial(this.type, "iconState"))}-on`;
     this.ionTrail?.start();
     jetpackUsers.set(user, this);
-    if (this.fullSpeed && user instanceof Living) user.addMovespeedModifier("jetpack", -0.25);
+    if (this.fullSpeed && user instanceof Living) user.addMovespeedModifier("JETPACK", -0.25, JETPACK_SPEED);
   }
   /** turn_off() */
   turnOff(user: Mob | null) {
@@ -610,7 +609,7 @@ export class Jetpack extends Tank {
     this.ionTrail?.stop();
     if (user) {
       if (jetpackUsers.get(user) === this) jetpackUsers.delete(user);
-      if (user instanceof Living) user.removeMovespeedModifier("jetpack");
+      if (user instanceof Living) user.removeMovespeedModifier("JETPACK");
     }
   }
   /** move_react() */

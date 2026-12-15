@@ -10,7 +10,10 @@ import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
+import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
+import { explosionSourceOf } from "../explosion";
+import type { Bombcore } from "../machinery/syndicatebomb";
 import { Wall, Floor } from "./turfs";
 import { radiationPulse } from "../radiation";
 import { airOf, airUpdate } from "../atmos/air";
@@ -30,6 +33,19 @@ export function spawnPlasma(t: Atom, moles: number, temp: number) {
   air.add("plasma", moles);
   air.temperature = heat / Math.max(1, air.heatCapacity());
   airUpdate(t);
+}
+
+/** /turf/open/floor/mineral: breaks into its own damaged look, and keeps to the looks its type lists */
+export class MineralFloor extends Floor {
+  override type = "/turf/open/floor/mineral";
+  icons: string[] = [];
+  override initialize() {
+    this.brokenStates ??= [`${initial<string>(this.type, "iconState") ?? ""}_dam`];
+    super.initialize();
+  }
+  override updateIconState() {
+    if (!this.broken && !this.burnt && !this.icons.includes(this.iconState)) this.iconState = initial<string>(this.type, "iconState") ?? "";
+  }
 }
 
 // ---- uranium ----
@@ -60,7 +76,7 @@ export class UraniumWall extends Wall {
   }
 }
 
-export class UraniumFloor extends Floor {
+export class UraniumFloor extends MineralFloor {
   override type = "/turf/open/floor/mineral/uranium";
   lastEvent = 0;
   active = false;
@@ -126,7 +142,7 @@ export class PlasmaWall extends Wall {
   }
 }
 
-export class PlasmaFloor extends Floor {
+export class PlasmaFloor extends MineralFloor {
   override type = "/turf/open/floor/mineral/plasma";
   override temperatureExpose(_air: unknown, temp: number) {
     if (temp > 300) this.plasmaBurn(temp);
@@ -152,7 +168,7 @@ export class PlasmaFloor extends Floor {
 
 // ---- bananium ----
 const nextHonk = new WeakMap<Atom, number>();
-export class BananiumFloor extends Floor {
+export class BananiumFloor extends MineralFloor {
   override type = "/turf/open/floor/mineral/bananium";
   honk() {
     if ((nextHonk.get(this) ?? 0) >= Date.now()) return;
@@ -196,8 +212,19 @@ export class WoodWall extends Wall {
   }
 }
 
+// ---- plastitanium ----
+/** /turf/closed/wall/mineral/plastitanium/explosive: a bomb going off nearby sets off the charge inside */
+class ExplosiveWall extends Wall {
+  override type = "/turf/closed/wall/mineral/plastitanium/explosive";
+  override exAct(severity: number, target?: Atom) {
+    if (explosionSourceOf(this.explosionId)?.isType("/obj/item/bombcore")) world.spawn<Bombcore>("/obj/item/bombcore/large", this).detonate();
+    super.exAct(severity, target);
+  }
+}
+registerType("/turf/closed/wall/mineral/plastitanium/explosive", ExplosiveWall);
+
 // ---- alien alloy ----
-export class AbductorFloor extends Floor {
+export class AbductorFloor extends MineralFloor {
   override type = "/turf/open/floor/mineral/abductor";
   override initialize() {
     super.initialize();
@@ -210,6 +237,7 @@ export class AbductorFloor extends Floor {
 registerType("/turf/closed/wall/mineral/uranium", UraniumWall);
 registerType("/turf/closed/wall/mineral/plasma", PlasmaWall);
 registerType("/turf/closed/wall/mineral/wood", WoodWall);
+registerType("/turf/open/floor/mineral", MineralFloor);
 registerType("/turf/open/floor/mineral/uranium", UraniumFloor);
 registerType("/turf/open/floor/mineral/plasma", PlasmaFloor);
 registerType("/turf/open/floor/mineral/bananium", BananiumFloor);

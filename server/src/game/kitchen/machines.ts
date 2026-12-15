@@ -8,7 +8,6 @@ import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
 import { NODROP, Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
@@ -154,7 +153,9 @@ export class Gibber extends Machinery {
     this.playSound("sound/machines/juicer.ogg", 50, true);
     this.operating = true;
     this.updateIcon();
-    world.events.emit("shakeAnimation", this, this.gibtime);
+    // start shaking: two pixels to one side and back, two hundred times
+    const offset = prob(50) ? -2 : 2;
+    world.fx({ kind: "animate", id: this.id, offsets: Array.from({ length: 200 }, () => [{ px: offset, py: 0, ms: 20 }, { px: 0, py: 0, ms: 0 }]).flat() }, this);
     const sourcename = occupant.realName || occupant.name;
     const sourcejob = occupant instanceof Human ? occupant.job : null;
     const sourcenutriment = ((occupant as Living & { nutrition?: number }).nutrition ?? 0) / 15;
@@ -250,8 +251,18 @@ export class DeepFryHolder extends Snack {
     this.iconState = fried.iconState;
     this.color = fried.color;
     this.desc = fried.desc;
+    this.addedOverlays = [...fried.overlays];
+    this.lefthandFile = fried.lefthandFile;
+    this.righthandFile = fried.righthandFile;
+    this.itemState = fried.itemState;
     this.wClass = fried.wClass;
+    this.slowdown = fried.slowdown;
+    this.equipDelaySelf = fried.equipDelaySelf;
+    this.equipDelayOther = fried.equipDelayOther;
+    this.stripDelay = fried.stripDelay;
+    this.speciesException = fried.speciesException;
     this.itemFlags = fried.itemFlags;
+    this.objFlags = fried.objFlags;
     if (fried instanceof Snack) {
       fried.reagents.transferTo(this.reagents, fried.reagents.total);
       fried.qdel();

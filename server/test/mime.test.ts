@@ -19,7 +19,7 @@ test("mime", async () => {
   mime.doMob = async () => true;
   (await import("../src/game/jobs")).equipRank(mime, "Mime", false, null);
   // the job's equipping may seat them at its spawn point
-  mime.buckledTo?.unbuckle(mime);
+  mime.buckledTo?.unbuckleMob(mime);
   mime.forceMove(floor);
   assert.ok(mime.miming, "under a vow of silence");
   assert.equal(mime.canSpeak(), false, "can't speak");
@@ -44,7 +44,7 @@ test("mime", async () => {
   spell("aoe_turf/conjure/mime_chair").click(mime);
   await new Promise((r) => setTimeout(r, 50));
   assert.ok(mime.buckledTo?.isType("/obj/structure/chair/mime"), "sitting on nothing");
-  mime.buckledTo.unbuckle(mime);
+  mime.buckledTo.unbuckleMob(mime);
 
   // The box: into the hand, visible to the mime
   for (const h of [...mime.held]) if (h) mime.dropItem(h);

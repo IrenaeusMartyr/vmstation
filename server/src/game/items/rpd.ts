@@ -147,7 +147,6 @@ export const FLUID_DUCT_RECIPES: Record<string, PipeInfo[]> = {
   ],
 };
 
-const DIR_NAMES: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 6: "southeast", 9: "northwest", 10: "southwest" };
 /** get_preview(): the directions a recipe can be built in, in rows of two */
 export function getPreview(info: PipeInfo, selectedDir: number) {
   let dirs: [number, string][] = [];
@@ -173,7 +172,10 @@ export function getPreview(info: PipeInfo, selectedDir: number) {
       dirs = [[1, "North"], [5, "North Flipped"], [4, "East"], [6, "East Flipped"], [2, "South"], [10, "South Flipped"], [8, "West"], [9, "West Flipped"]];
       break;
   }
-  return dirs.map(([dir, dirName]) => ({ selected: dir === selectedDir, dir, dirName, iconState: info.iconState, flipped: (info.dirtype === PIPE_TRIN_M || info.dirtype === PIPE_UNARY_FLIPPABLE) && [5, 6, 9, 10].includes(dir) }));
+  const previews = dirs.map(([dir, dir_name]) => ({ selected: dir === selectedDir, dir, dir_name, icon_state: info.iconState, flipped: (info.dirtype === PIPE_TRIN_M || info.dirtype === PIPE_UNARY_FLIPPABLE) && [5, 6, 9, 10].includes(dir) }));
+  const rows: (typeof previews)[] = [];
+  for (let i = 0; i < previews.length; i += 2) rows.push(previews.slice(i, i + 2));
+  return rows;
 }
 
 const RECIPES_BY_CATEGORY: Record<number, Record<string, PipeInfo[]>> = {
@@ -184,7 +186,15 @@ const RECIPES_BY_CATEGORY: Record<number, Record<string, PipeInfo[]>> = {
   [BELT_CATEGORY]: CONVEYOR_BELT_RECIPES,
 };
 const first = (r: Record<string, PipeInfo[]>) => Object.values(r)[0][0];
-const CATEGORY_NAMES = ["Atmospherics", "Disposals", "Transit Tubes", "Plumbing", "Conveyor Belts"];
+/** The pipes spritesheet: the file each kind's preview comes from. Belts are only named */
+const PREVIEW_ICONS: Partial<Record<PipeInfo["kind"], string>> = {
+  pipe: "icons/obj/atmospherics/pipes/pipe_item.dmi",
+  meter: "icons/obj/atmospherics/pipes/pipe_item.dmi",
+  disposal: "icons/obj/atmospherics/pipes/disposal.dmi",
+  transit: "icons/obj/atmospherics/pipes/transit_tube.dmi",
+  plumbing: "icons/obj/plumbing/fluid_ducts.dmi",
+  plumbing_multilayer: "icons/obj/plumbing/fluid_ducts.dmi",
+};
 const MAKE_PIPE_WHITELIST = ["/obj/structure/lattice", "/obj/structure/girder", "/obj/item/pipe", "/obj/structure/window", "/obj/structure/grille"];
 
 /** /obj/item/pipe_dispenser */
@@ -209,7 +219,7 @@ export class RPD extends Item implements UIHost {
   mode = BUILD_MODE | PAINT_MODE | DESTROY_MODE | WRENCH_MODE;
   /** Can't change category (the plumber's and belt variants) */
   locked = false;
-  uiKind = "tgui_page";
+  uiKind = "rpd";
   uiSize: [number, number] = [300, 550];
 
   override initialize() {
@@ -223,25 +233,19 @@ export class RPD extends Item implements UIHost {
     return this.loc === user || user.adjacent(this);
   }
   uiData() {
-    const link = (act: string, label: string, params: Record<string, unknown> = {}, selected = false) => `<a href='#' class='${selected ? "linkOn" : ""}' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
-    let html = "";
-    if (!this.locked) html += `<div class='line'>${CATEGORY_NAMES.map((n, i) => (i === PLUMBING_CATEGORY || i === BELT_CATEGORY ? "" : link("category", n, { category: i }, this.category === i))).join(" ")}</div>`;
-    const modes: [number, string][] = [[BUILD_MODE, "Build"], [WRENCH_MODE, "Wrench"], [DESTROY_MODE, "Destroy"], [PAINT_MODE, "Paint"]];
-    html += `<div class='line'>Modes: ${modes.map(([n, label]) => link("mode", label, { mode: n }, !!(this.mode & n))).join(" ")}</div>`;
-    if (this.category === ATMOS_CATEGORY) {
-      html += `<div class='line'>Color: ${Object.keys(PIPE_PAINT_COLORS).map((c) => link("color", `<span style='color:${PIPE_PAINT_COLORS[c]}'>${c}</span>`, { paint_color: c }, c === this.paintColor)).join(" ")}</div>`;
-      html += `<div class='line'>Layer: ${[1, 2, 3].map((l) => link("piping_layer", String(l), { piping_layer: l }, l === this.pipingLayer)).join(" ")}</div>`;
-    }
-    if (this.category === PLUMBING_CATEGORY) html += `<div class='line'>Layer: ${[1, 2, 4, 8, 16].map((l) => link("ducting_layer", String(l), { ducting_layer: l }, l === this.ductingLayer)).join(" ")}</div>`;
-    if (this.category === BELT_CATEGORY) html += `<div class='line'>Belt ID: ${link("belt_id", e(this.beltId))}</div>`;
-    html += `<div class='line'>${getPreview(this.recipe, this.pDir)
-      .map((p) => link("setdir", e(p.dirName), { dir: p.dir, flipped: p.flipped ? 1 : 0 }, p.selected))
-      .join(" ")}</div>`;
-    const recipes = RECIPES_BY_CATEGORY[this.category] ?? {};
-    for (const [cat, list] of Object.entries(recipes)) {
-      html += `<h3>${e(cat)}</h3><div class='line'>${list.map((info, i) => link("pipe_type", e(info.name), { category: cat, pipe_type: i + 1 }, info === this.recipe)).join(" ")}</div>`;
-    }
-    return { html: `<div class='statusDisplay'>${html}<div class='clearBoth'></div></div>` };
+    return {
+      category: this.category,
+      piping_layer: this.pipingLayer,
+      ducting_layer: this.ductingLayer,
+      icon: PREVIEW_ICONS[this.recipe.kind] ?? null,
+      preview_rows: getPreview(this.recipe, this.pDir),
+      categories: Object.entries(RECIPES_BY_CATEGORY[this.category] ?? {}).map(([cat_name, recipes]) => ({ cat_name, recipes: recipes.map((info, i) => ({ pipe_name: info.name, pipe_index: i + 1, selected: info === this.recipe })) })),
+      selected_color: this.paintColor,
+      paint_colors: Object.keys(PIPE_PAINT_COLORS),
+      belt_id: this.beltId,
+      mode: this.mode,
+      locked: this.locked,
+    };
   }
   async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (!user.adjacent(this) && this.loc !== user) return false;

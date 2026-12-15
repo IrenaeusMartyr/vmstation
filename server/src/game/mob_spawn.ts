@@ -4,9 +4,7 @@
 // and become that person, with the role's flavour text
 import { Effect } from "./effects/effects";
 import { world } from "../engine/world";
-import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
-import { Obj } from "../engine/obj";
 import { registerType } from "../engine/registry";
 import { resolvedVars, typeExists } from "../engine/typetree";
 import { Human } from "./mobs/human";
@@ -17,11 +15,14 @@ import type { Atom } from "../engine/atom";
 import type { Item } from "../engine/item";
 import { randomHairStyle, randomFacialHairStyle, randomSkinTone } from "./mobs/appearance_data";
 import { SSticker } from "./ticker";
+import { CustomAntag } from "./antag/antag";
+import { GenericObjective } from "./antag/objective";
+import { forceContractDisease, makeDisease } from "./disease/disease";
+import { mindOf } from "./mind";
 import { pick } from "./util";
 import { log, LogCategory } from "../log";
 import { registerUI } from "./ui";
 
-const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 
 // Anything can ask for a species change by event (lichdom, golem shells...)
@@ -73,6 +74,8 @@ export class MobSpawn extends Effect {
   bruteDamage = 0;
   oxyDamage = 0;
   burnDamage = 0;
+  /** disease: one they start with */
+  disease: unknown = null;
   mobColor: string | null = null;
   assignedrole: string | null = null;
   showFlavour = true;
@@ -81,7 +84,6 @@ export class MobSpawn extends Effect {
   banType = "lavaland";
   /** objectives: given as a custom antagonist's objectives (hotel staff and the like) */
   objectives: unknown = null;
-  antagonistType: unknown = null;
   // mob_spawn/human
   disablePda = true;
   disableSensors = true;
@@ -152,25 +154,38 @@ export class MobSpawn extends Effect {
     this.created = true;
     const m = world.spawn<Living>(path, t);
     if (!this.random) {
-      if (this.mobName) m.name = m.realName = this.mobName;
-      const g = pathOf(this.mobGender) ?? (this.mobGender as { $raw?: string } | null)?.$raw ?? null;
-      if (m instanceof Human) m.gender = g ? (String(g).toLowerCase() as Human["gender"]) : pick(["male", "female"]);
+      m.realName = this.mobName || m.name;
+      if (this.mobName) m.name = this.mobName;
+      const g = pathOf(this.mobGender) ?? (this.mobGender as { $raw?: string } | null)?.$raw;
+      if ("gender" in m) m.gender = g ? g.toLowerCase() : pick(["male", "female"]);
     }
     const f = this.faction;
-    if (f && m instanceof Living && "faction" in m) (m as Living & { faction: string[] }).faction = Array.isArray(f) ? f.map(String) : [String(f)];
-    if (this.mobColor) m.color = this.mobColor;
-    this.equip(m);
-    if (this.death) m.death();
+    if (f) m.faction = Array.isArray(f) ? f.map(String) : [String(f)];
+    const disease = pathOf(this.disease);
+    if (disease) forceContractDisease(m, makeDisease(disease));
+    // Kills the new mob
+    if (this.death) m.death(true);
     m.adjustOxyLoss(this.oxyDamage);
     m.adjustBruteLoss(this.bruteDamage);
     m.adjustFireLoss(this.burnDamage);
+    m.color = this.mobColor;
+    this.equip(m);
     if (player) {
       player.setMob(m);
       if (this.showFlavour) m.toChat(this.flavourText);
+      const mind = mindOf(m);
       const objectives = Array.isArray(this.objectives) ? this.objectives.map(String) : this.objectives ? [String(this.objectives)] : [];
-      if (objectives.length) (m as Living & { memory?: string }).memory = objectives.map((o, i) => `<b>Objective #${i + 1}</b>: ${o}`).join("<br>");
-      if (this.assignedrole && m instanceof Human) m.job = this.assignedrole;
+      if (objectives.length) {
+        const A = mind.addAntagDatum(new CustomAntag());
+        for (const text of objectives) {
+          const O = new GenericObjective(mind);
+          O.explanationText = text;
+          A?.objectives.push(O);
+        }
+      }
+      if (this.assignedrole) mind.assignedRole = this.assignedrole;
       this.special(m, player);
+      mind.name = m.realName;
     }
     if (this.uses > 0) this.uses--;
     if (!this.permanent && !this.uses) this.qdel();

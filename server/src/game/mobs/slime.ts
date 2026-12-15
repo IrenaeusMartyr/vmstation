@@ -24,7 +24,7 @@ import { htmlDecode, pick, prob, rand } from "../util";
 import { Reagents } from "../reagents/holder";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { ActionCheck, InnateAction, actionsOf } from "../action";
-import { EMOTE_HOOKS } from "../emotes";
+import { Emote, registerEmote } from "../emote";
 import { addVerb } from "../verb_registry";
 import { prompts } from "../input";
 import { gameOptions } from "../gamemodes/game_options";
@@ -139,6 +139,15 @@ class ReproduceAction extends SlimeAction {
 
 export class Slime extends SimpleAnimal {
   override type = "/mob/living/simple_animal/slime";
+  override canBeBuckled(): boolean {
+    return false;
+  }
+  override canBeUnbuckled(): boolean {
+    return false;
+  }
+  override mobBucklingHeight(seat: Mob): number {
+    return super.mobBucklingHeight(seat) ? 3 : 0;
+  }
   isAdult = false;
   docile = false;
   /** the number of /obj/item/slime_extract's the slime has left inside */
@@ -179,7 +188,7 @@ export class Slime extends SimpleAnimal {
   effectmod = "";
   /** How many extracts of the modtype have been applied */
   applied = 0;
-  nutrition = 700;
+  override nutrition = 700;
   /** create_reagents(100): slimes metabolise what they're injected with */
   reagents = new Reagents(100, this);
   // life.dm
@@ -287,7 +296,7 @@ export class Slime extends SimpleAnimal {
     return { state: "slime_health7", severity: 6 };
   }
   override hudData(): HudPacket {
-    const { state, severity } = this.healthHudState();
+    const { state } = this.healthHudState();
     return {
       kind: "slime",
       intent: this.intent,
@@ -1125,19 +1134,11 @@ export class Slime extends SimpleAnimal {
 
   /** Feedon(): slimes rip other mobs (eg: shoulder parrots) off and buckle themselves on */
   feedOn(M: Living) {
-    for (const b of [...M.buckledMobs]) {
-      b.buckledTo = null;
-      M.buckledMobs.splice(M.buckledMobs.indexOf(b), 1);
-    }
-    const T = M.getTurf();
-    if (!T) {
+    M.unbuckleAllMobs(true);
+    if (!M.buckleMob(this, true)) {
       this.toChat("<span class='warning'><i>I have failed to latch onto the subject!</i></span>");
       return;
     }
-    this.forceMove(T);
-    this.buckledTo = M;
-    M.buckledMobs.push(this);
-    this.updateMobility();
     // appear above the target mob
     this.layer = M.layer + 0.01;
     M.visibleMessage(`<span class='danger'>${e(this.name)} has latched onto ${e(M.name)}!</span>`, `<span class='userdanger'>${e(this.name)} has latched onto ${e(M.name)}!</span>`);
@@ -1150,9 +1151,7 @@ export class Slime extends SimpleAnimal {
     if (!living) this.toChat(`<span class='warning'>${pick(INCOMPATIBLE)}!</span>`);
     if (!silent) this.visibleMessage(`<span class='warning'>${e(this.name)} has let go of ${e(b.name)}!</span>`, "<span class='notice'><i>I stopped feeding.</i></span>");
     this.layer = Number(resolvedVars(this.type).layer ?? 4);
-    b.buckledMobs.splice(b.buckledMobs.indexOf(this), 1);
-    this.buckledTo = null;
-    this.updateMobility();
+    b.unbuckleMob(this, true);
   }
 
   /** Evolve() */
@@ -1240,16 +1239,15 @@ class RandomSlime extends Slime {
 }
 
 // emote.dm: the slime's moods, set by emote (/datum/emote/slime/mood and its mood vars)
-const MOOD_EMOTES: Record<string, string> = { "": "", sneaky: "mischievous", smile: ":3", cat: ":33", pout: "pout", sad: "sad", angry: "angry" };
-for (const [sub, mood] of Object.entries(MOOD_EMOTES)) {
-  EMOTE_HOOKS.set(`/datum/emote/slime/mood${sub ? `/${sub}` : ""}`, {
-    run(user) {
-      const S = user as Slime;
-      S.mood = mood;
-      S.regenerateIcons();
-    },
-  });
-}
+registerEmote("/datum/emote/slime/mood", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    const ran = super.runEmote(user, params, intentional);
+    if (!(user instanceof Slime)) return ran;
+    user.mood = String(this.vars.mood ?? "");
+    user.regenerateIcons();
+    return ran;
+  }
+});
 
 // The Slime verbs
 const slimeOf = (p: { mob: Mob | null }) => (p.mob instanceof Slime ? p.mob : null);

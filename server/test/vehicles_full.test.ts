@@ -21,7 +21,7 @@ test("vehicles in full", async () => {
 
   // The secway needs its key in the ignition, not in your hand
   const sw = world.spawn<any>("/obj/vehicle/ridden/secway", here);
-  await sw.buckleMob(h, h);
+  sw.buckleMob(h, false, false);
   assert.ok(sw.isDriver(h), "the first rider drives");
   const key = world.spawn<any>("/obj/item/key/security", here);
   h.putInActiveHand(key);
@@ -35,7 +35,7 @@ test("vehicles in full", async () => {
   assert.equal(h.pixelY, 4, "riding offset");
   sw.altClick(h);
   assert.ok(h.held.includes(key), "key back out");
-  sw.unbuckle(h);
+  sw.unbuckleMob(h);
   assert.ok(!sw.isOccupant(h) && h.pixelY === 0);
   // welding it back together
   sw.objIntegrity = 50;
@@ -77,11 +77,11 @@ test("vehicles in full", async () => {
 
   // Lava boat: an oar in hand, and only on lava
   const boat = world.spawn<any>("/obj/vehicle/ridden/lavaboat", at(4));
-  await boat.buckleMob(h, h);
+  boat.buckleMob(h, false, false);
   boat.lastVehicleMove = 0;
   h.relayMove(4);
   assert.ok(said.some((m) => m.includes("need the keys in one of your hands")), "needs an oar");
-  boat.unbuckle(h);
+  boat.unbuckleMob(h);
 
   // Clown car: drag a victim in, the clown drives, the honk
   const car = world.spawn<any>("/obj/vehicle/sealed/car/clowncar", at(1));

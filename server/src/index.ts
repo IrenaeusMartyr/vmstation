@@ -22,6 +22,7 @@ import { installMatchmakeGuard } from "./net/matchmake_guard";
 import { limitByAddress } from "./net/rate_limit";
 import { securityHeaders } from "./net/security_headers";
 import { game } from "./game/hooks";
+import { JUKEBOX_SOUNDS, JUKEBOX_URL } from "./game/machinery/jukebox";
 import { sessionIsAdmin } from "./admin/holder";
 
 const DEV_CLIENT = process.env.VMSTATION_DEV_CLIENT === "1";
@@ -88,11 +89,12 @@ async function main() {
     return page("admin.html")(req, res, next);
   });
   if (fs.existsSync(wiki)) app.use("/wiki", express.static(wiki, { extensions: ["html"] }));
+  app.use(JUKEBOX_URL, express.static(JUKEBOX_SOUNDS, { index: false, maxAge: "1h" }));
   if (vite) app.use(vite.middlewares);
   else app.use(express.static(dist, { index: false, maxAge: "1h" }));
 
-  // maxPayload: no player message comes near 4 KB
-  const gameServer = new Server({ transport: new WebSocketTransport({ server, maxPayload: 4096 }) });
+  // maxPayload: enough for the longest text a window takes, and for one piece of a file (game/input.ts)
+  const gameServer = new Server({ transport: new WebSocketTransport({ server, maxPayload: 256 * 1024 }) });
   gameServer.define("station", StationRoom);
   installMatchmakeGuard(server);
   await gameServer.listen(settings.server.port, settings.server.host || undefined);

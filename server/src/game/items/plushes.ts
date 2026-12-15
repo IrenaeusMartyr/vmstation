@@ -4,7 +4,6 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import type { Movable } from "../../engine/movable";
 import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Human } from "../mobs/human";
@@ -29,11 +28,6 @@ const GENDERS: [string, PlushGender][] = [
 
 /** breeding_blacklist: you cannot have sexual relations with this plush */
 const BREEDING_BLACKLIST = ["/obj/item/toy/plush/carpplushie/dehy_carp"];
-
-/** SpinAnimation(5, 0): one turn in half a second */
-function spinOnce(A: Atom) {
-  world.fx({ kind: "animate", id: A.id, offsets: Array.from({ length: 3 }, (_, i) => ({ px: 0, py: 0, turn: 120 * (i + 1), ms: 167 })) }, A);
-}
 
 const sleep = (A: Atom, ds: number) => new Promise<void>((r) => A.addTimer(r, ds));
 

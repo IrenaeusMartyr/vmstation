@@ -7,7 +7,6 @@ import { escapeHtml as e } from "../engine/atom";
 import type { Movable } from "../engine/movable";
 import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
-import { Obj } from "../engine/obj";
 import { registerType } from "../engine/registry";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
@@ -176,16 +175,6 @@ registerUI("wishgranter", (p, action, params) => {
   grantWish(h, granter, String(params.wish));
 });
 
-/** The syndicate resources closet the Wealth wish leaves: two full stacks of everything */
-const EVERYTHING = ["/obj/item/stack/sheet/metal", "/obj/item/stack/sheet/glass", "/obj/item/stack/sheet/mineral/gold", "/obj/item/stack/sheet/mineral/silver", "/obj/item/stack/sheet/mineral/plasma", "/obj/item/stack/sheet/mineral/uranium", "/obj/item/stack/sheet/mineral/diamond", "/obj/item/stack/sheet/mineral/bananium", "/obj/item/stack/sheet/plasteel", "/obj/item/stack/sheet/mineral/titanium", "/obj/item/stack/sheet/mineral/plastitanium", "/obj/item/stack/rods", "/obj/item/stack/sheet/bluespace_crystal", "/obj/item/stack/sheet/mineral/abductor", "/obj/item/stack/sheet/plastic", "/obj/item/stack/sheet/mineral/wood"];
-world.events.on("atomSpawned", (a: import("../engine/atom").Atom) => {
-  if (a.type !== "/obj/structure/closet/syndicate/resources/everything") return;
-  for (let i = 0; i < 2; i++) for (const path of EVERYTHING) {
-    const s = world.spawn<import("../engine/item").Item & { maxAmount?: number; amount?: number }>(path, a);
-    if (s.maxAmount) s.amount = s.maxAmount;
-  }
-});
-
 // ---- immortality: the Resurrection verb and the wish granter's gift ----
 defineStatus({
   id: "wish_granters_gift",
@@ -194,7 +183,7 @@ defineStatus({
   apply: (s) => s.owner.toChat("<span class='notice'>Death is not your end! The Wish Granter's energy suffuses you, and you begin to rise...</span>"),
   remove: (s) => {
     const o = s.owner;
-    o.revive(true);
+    o.revive(true, true);
     o.visibleMessage(`<span class='warning'>${e(o.name)} appears to wake from the dead, having healed all wounds!</span>`, "<span class='notice'>You have regenerated.</span>");
   },
 });

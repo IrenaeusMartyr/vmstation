@@ -8,7 +8,6 @@ import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import type { Overlay } from "@vmstation/shared";
 import { Reagents } from "../reagents/holder";

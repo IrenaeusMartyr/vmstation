@@ -80,7 +80,7 @@ test("slimes", async () => {
   assert.equal(hud.kind, "slime");
   assert.equal(hud.health.state, "slime_health3");
   assert.equal(baby.screens.get("brute")?.severity, 3, "the brute overlay");
-  assert.equal(baby.movespeedModifiers.get("SLIME_HEALTH_MODIFIER"), 4);
+  assert.equal(baby.movespeedModifiers.get("SLIME_HEALTH_MODIFIER")?.slowdown, 4);
 
   // burns heal slimes unless forced
   baby.adjustFireLoss(30);

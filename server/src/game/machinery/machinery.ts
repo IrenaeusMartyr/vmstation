@@ -1,9 +1,9 @@
 // /obj/machinery - things that use power and do stuff every couple seconds
 import { Obj, NODECONSTRUCT_1, TESLA_MACHINE_EXPLOSIVE, TESLA_OBJ_DAMAGE, INDESTRUCTIBLE, ON_FIRE } from "../../engine/obj";
-import type { Mob } from "../../engine/mob";
+import { CLICK_CD_MELEE, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { initial } from "../../engine/typetree";
-import { escapeHtml } from "../../engine/atom";
+import { COMBAT_MESSAGE_RANGE, escapeHtml, EmpProtect } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { SSmachines, SSfastprocess } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
@@ -37,6 +37,18 @@ export interface PartReplacerLike {
   playRpedSound(): void;
 }
 
+/** interaction_flags_machine */
+export const INTERACT_MACHINE_OPEN = 1;
+export const INTERACT_MACHINE_OFFLINE = 2;
+export const INTERACT_MACHINE_WIRES_IF_OPEN = 4;
+export const INTERACT_MACHINE_ALLOW_SILICON = 8;
+export const INTERACT_MACHINE_OPEN_SILICON = 16;
+export const INTERACT_MACHINE_REQUIRES_SILICON = 32;
+export const INTERACT_MACHINE_SET_MACHINE = 64;
+
+/** What a machine without any armour of its own gets */
+const DEFAULT_ARMOR = { melee: 25, bullet: 10, laser: 10, energy: 0, bomb: 0, bio: 0, rad: 0, fire: 50, acid: 70 };
+
 export class Machinery extends Obj {
   override type = "/obj/machinery";
   override anchored = true;
@@ -63,7 +75,11 @@ export class Machinery extends Obj {
   circuitState: unknown = null;
   speedProcess = false;
 
+  /** interaction_flags_machine: who may use it, and when (INTERACT_MACHINE_*) */
+  interactionFlagsMachine = INTERACT_MACHINE_WIRES_IF_OPEN | INTERACT_MACHINE_ALLOW_SILICON | INTERACT_MACHINE_OPEN_SILICON | INTERACT_MACHINE_SET_MACHINE;
+
   override initialize() {
+    this.armor ??= { ...DEFAULT_ARMOR };
     super.initialize();
     // circuit.apply_default_parts(): a machine with a board gets its default parts, then RefreshParts()
     if (this.circuit?.startsWith("/obj/item/circuitboard/machine")) (this as Machinery & { refreshParts?(): void }).refreshParts?.();
@@ -222,7 +238,7 @@ export class Machinery extends Obj {
   }
 
   override objBreak() {
-    if (this.stat & BROKEN) return;
+    if (this.stat & BROKEN || this.flags1 & NODECONSTRUCT_1) return;
     this.stat |= BROKEN;
     this.updateIcon();
   }
@@ -238,12 +254,13 @@ export class Machinery extends Obj {
   }
 
   /** emp_act(): a powered, working machine draws a surge of power */
-  override empAct(severity: number) {
-    super.empAct(severity);
-    if (this.usePower && !this.stat) {
+  override empAct(severity: number): number | void {
+    const protection = super.empAct(severity) ?? 0;
+    if (this.usePower && !this.stat && !(protection & EmpProtect.Self)) {
       this.usePowerOnce(7500 / severity);
       world.spawn("/obj/effect/temp_visual/emp", this.loc);
     }
+    return protection;
   }
 
   /**
@@ -317,14 +334,24 @@ export class Machinery extends Obj {
   /** Replaces component_parts (the fully upgraded subtypes' Initialize), set by construction.ts */
   static setComponentParts: (m: Machinery, parts: Item[]) => void = () => {};
 
-  /** Set by construction.ts: deconstruct() into a frame with the board and parts */
-  static deconstructIntoFrame: (m: Machinery, user: Mob | null) => void = () => {};
+  /** Set by construction.ts: what deconstruct() leaves behind of a machine built from parts, its frame, board and parts */
+  static spawnFrameAndParts: (m: Machinery, disassembled: boolean, user: Mob | null) => void = () => {};
+
+  /** deconstruct(): taken apart, or smashed, which leaves a half broken frame */
+  override deconstruct(disassembled = true, user: Mob | null = null) {
+    if (this.destroyed) return;
+    if (!(this.flags1 & NODECONSTRUCT_1)) {
+      (this as Machinery & { onDeconstruction?(): void }).onDeconstruction?.();
+      Machinery.spawnFrameAndParts(this, disassembled, user);
+    }
+    this.qdel();
+  }
 
   /** default_deconstruction_crowbar(): a crowbar through the open panel takes the machine apart */
   defaultDeconstructionCrowbar(user: Mob, I: Item, ignorePanel = false): boolean {
     if (!(this.panelOpen || ignorePanel) || this.flags1 & NODECONSTRUCT_1 || I.toolBehaviour !== "crowbar") return false;
     I.playToolSound(this, 50);
-    Machinery.deconstructIntoFrame(this, user);
+    this.deconstruct(true, user);
     return true;
   }
 
@@ -344,17 +371,38 @@ export class Machinery extends Obj {
     return true;
   }
 
-  /** A machine with a window does this on click */
+  /** can_interact(): powered and whole unless it works offline, and with its panel shut unless that doesn't matter */
+  canInteract(user: Mob): boolean {
+    const flags = this.interactionFlagsMachine;
+    const silicon = user.isType("/mob/living/silicon") || (user.isType("/mob/dead") && user.hasUnlimitedAccess());
+    const offline = flags & INTERACT_MACHINE_OFFLINE || (this as { uiWorksUnpowered?: boolean }).uiWorksUnpowered;
+    if (this.stat & (NOPOWER | BROKEN) && !offline) return false;
+    if (this.panelOpen && !(flags & INTERACT_MACHINE_OPEN) && !(silicon && flags & INTERACT_MACHINE_OPEN_SILICON)) return false;
+    return !!(silicon ? flags & INTERACT_MACHINE_ALLOW_SILICON : !(flags & INTERACT_MACHINE_REQUIRES_SILICON));
+  }
+
+  /** attack_paw(): a monkey uses machines like anyone else, or smashes against them */
+  override attackPaw(user: Mob): boolean {
+    if (super.attackPaw(user)) return true;
+    if (user.intent !== "harm") return this.attackHand(user);
+    user.changeNextMove(CLICK_CD_MELEE);
+    user.doAttackAnimation(this, null, "punch");
+    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} smashes against the ${escapeHtml(this.name)} with its paws.</span>`, undefined, undefined, null, COMBAT_MESSAGE_RANGE);
+    this.takeDamage(4, "brute", "melee", true);
+    return true;
+  }
+
   /** _try_interact(): the machine's window, if this user can use it (an airlock's is the AI's alone) */
   override attackHand(user: Mob): boolean {
     if ((this as unknown as UIHost).uiKind) {
-      if (!this.isOperational() && !(this as any).uiWorksUnpowered) return false;
+      if (!this.canInteract(user)) return false;
       return openUI(user, this as unknown as Machinery & UIHost);
     }
-    return false;
+    return super.attackHand(user);
   }
 
   override attackAI(user: Mob) {
+    if (!(this.interactionFlagsMachine & INTERACT_MACHINE_ALLOW_SILICON)) return false;
     return this.attackHand(user);
   }
 

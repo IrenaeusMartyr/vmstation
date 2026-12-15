@@ -23,7 +23,7 @@ import { Living, type ScreenAlert } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Structure } from "../objects/structures";
-import { fireProjectile, type Projectile } from "../combat/weapons";
+import { type Projectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";

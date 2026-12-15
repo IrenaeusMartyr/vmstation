@@ -11,6 +11,7 @@ test("clockwork applications", async () => {
   const cc = await import("../src/game/antag/clockcult");
   const ap = await import("../src/game/antag/clock_apps");
   const { statusEffects } = await import("../src/game/status_effects");
+  const { mindOf } = await import("../src/game/mind");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   let here: any = null;
@@ -41,6 +42,7 @@ test("clockwork applications", async () => {
   motor.attackHand(s);
   assert.ok(motor.active, "switched on");
   const victim = human(3, "victim");
+  mindOf(victim);
   const power = cc.clockState.power;
   motor.tick();
   assert.ok(cc.clockState.power < power, "it costs power");
@@ -63,11 +65,11 @@ test("clockwork applications", async () => {
   const skewer = world.spawn<any>("/obj/structure/destructible/clockwork/trap/brass_skewer", at(4));
   const sensor = world.spawn<any>("/obj/structure/destructible/clockwork/trap/trigger/pressure_sensor", at(4));
   assert.ok(sensor.wiredTo.has(skewer), "linked on placement");
-  const walker = human(4, "walker");
+  const walker = human(3, "walker");
   walker.forceMove(at(4));
-  sensor.crossed(walker, at(3));
   assert.ok(skewer.density && walker.buckledTo === skewer, "impaled");
-  await skewer.unbuckle(walker);
+  skewer.userUnbuckleMob(walker, walker);
+  await new Promise((r) => setTimeout(r, 20));
   assert.ok(!walker.buckledTo, "wriggled free");
   // A lever linked by slab
   const vent = world.spawn<any>("/obj/structure/destructible/clockwork/trap/steam_vent", at(5));
@@ -111,7 +113,14 @@ test("clockwork applications", async () => {
   const beacon = world.spawn<any>("/obj/structure/destructible/clockwork/heralds_beacon", at(3));
   beacon.available = true;
   beacon.votesNeeded = 1;
-  beacon.vote(s);
+  const { prompts } = await import("../src/game/input");
+  const alert = prompts.alert;
+  prompts.alert = async () => "Cancel";
+  await beacon.vote(s);
+  assert.ok(!cc.clockState.ratvarApproaches, "thought better of it");
+  prompts.alert = async () => "Change Vote";
+  await beacon.vote(s);
+  prompts.alert = alert;
   assert.ok(cc.clockState.ratvarApproaches, "the Justiciar comes");
   assert.equal(s.speciesId, "clockwork golem servant", "servants become brass");
 

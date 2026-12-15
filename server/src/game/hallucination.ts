@@ -23,7 +23,7 @@ import { Observer } from "./mobs/observer";
 import { Effect } from "./effects/effects";
 import { OpenTurf, Space } from "./turfs/turfs";
 import { atmosCanPass } from "./atmos/air";
-import { namesFile, pickListReplacements } from "./strings";
+import { pickListReplacements } from "./strings";
 import { pick, prob, rand } from "./util";
 import { warn } from "../log";
 import { investigateLog, InvestigateSubject } from "./investigate";
@@ -65,11 +65,21 @@ export function removeImage(viewer: Mob, img: ViewerImage | null | undefined) {
 export function removeImageEverywhere(img: ViewerImage) {
   for (const viewer of [...imagesOf.keys()]) removeImage(viewer, img);
 }
+/** An alternate appearance everyone sees (atom_hud/alternate_appearance/basic/everyone) */
+const imagesForAll = new Set<ViewerImage>();
+export function addImageForAll(img: ViewerImage) {
+  imagesForAll.add(img);
+  img.on.changed();
+  return img;
+}
+export function removeImageForAll(img: ViewerImage) {
+  if (imagesForAll.delete(img)) img.on.changed();
+}
 game.viewerAppearance = (viewer, target, ap) => {
   const set = imagesOf.get(viewer);
-  if (!set) return ap;
+  if (!set && !imagesForAll.size) return ap;
   let out = ap;
-  for (const img of set) {
+  for (const img of [...imagesForAll, ...(set ?? [])]) {
     if (img.on !== target) continue;
     if (out === ap) out = { ...ap };
     if (img.override) Object.assign(out, img.keepOverlays ? { turn: undefined, scale: undefined } : { overlays: undefined, turn: undefined, scale: undefined }, img.override);
@@ -233,7 +243,8 @@ class DangerHal extends HalEffect {
 }
 
 // ---- the hallucinations ----
-type HalFn = (t: Living) => unknown;
+/** `detail` is the specific message, sound, alert and so on asked for; left out, it's random */
+type HalFn = (t: Living, detail?: string) => unknown;
 
 /** chat: someone nearby says something, or the radio crackles */
 export async function halChat(t: Living, forceRadio = false, specific?: string) {
@@ -442,7 +453,7 @@ function halDangerflash(t: Living, type?: string) {
   d.kind = kind;
   d.name = kind === "anomaly" ? "flux wave anomaly" : kind;
   if (kind === "lava") Object.assign(d, { icon: "icons/turf/floors/lava", iconState: "smooth", layer: 2.01 });
-  else if (kind === "chasm") Object.assign(d, { icon: "icons/turf/floors/Chasms", iconState: "smooth", layer: 2.01 });
+  else if (kind === "chasm") Object.assign(d, { icon: "icons/turf/floors/chasms", iconState: "smooth", layer: 2.01 });
   else {
     Object.assign(d, { icon: "icons/effects/effects", iconState: "electricity2", layer: 3.01 });
     import("../controllers/subsystems").then((m) => m.SSobj.processing.add(d));
@@ -851,15 +862,15 @@ async function halXenoAttack(t: Living) {
 
 /** Every kind, for admins and forced hallucinations */
 export const HALLUCINATIONS: Record<string, HalFn> = {
-  chat: (t) => halChat(t),
-  message: halMessage,
-  sounds: (t) => halSounds(t),
-  battle: (t) => halBattle(t),
-  dangerflash: (t) => halDangerflash(t),
-  hudscrew: (t) => halHudscrew(t),
-  fake_alert: (t) => halFakeAlert(t),
-  weird_sounds: (t) => halWeirdSounds(t),
-  stationmessage: (t) => halStationMessage(t),
+  chat: (t, message) => halChat(t, false, message),
+  message: (t) => halMessage(t),
+  sounds: (t, type) => halSounds(t, type),
+  battle: (t, type) => halBattle(t, type),
+  dangerflash: (t, type) => halDangerflash(t, type),
+  hudscrew: (t, kind) => halHudscrew(t, kind as Screwyhud | undefined),
+  fake_alert: (t, alert) => halFakeAlert(t, alert),
+  weird_sounds: (t, type) => halWeirdSounds(t, type),
+  stationmessage: (t, message) => halStationMessage(t, message),
   fake_flood: halFakeFlood,
   stray_bullet: halStrayBullet,
   bolts: (t) => halBolts(t),
@@ -886,11 +897,11 @@ function pickWeighted() {
 }
 /** new /datum/hallucination/x(target, forced): start one now. Natural ones come from the hallucination status.
  * When it ends (Destroy()) the target's hallucinations investigate log records it */
-export function hallucinate(t: Living, kind?: string, forced = true) {
+export function hallucinate(t: Living, kind?: string, forced = true, detail?: string) {
   const k = kind ?? pickWeighted();
   const fn = HALLUCINATIONS[k];
   if (!fn) return false;
-  Promise.resolve(fn(t))
+  Promise.resolve(fn(t, detail))
     .catch((err) => warn(`hallucination ${k} failed: ${err instanceof Error ? err.stack : err}`))
     .finally(() => investigateLog(t, `was afflicted with a hallucination of type /datum/hallucination/${k} by ${forced ? "an external source" : "hallucination status"}. `, InvestigateSubject.Hallucinations));
   return true;
@@ -911,4 +922,3 @@ world.events.on("metabolize", (m: Mob) => {
 registerType("/obj/effect/hallucination", HalEffect);
 registerType("/obj/effect/hallucination/fake_door_lock", FakeDoorLock);
 registerType("/obj/effect/hallucination/danger", DangerHal);
-void namesFile;

@@ -280,6 +280,17 @@ export class Signaler extends Assembly {
   }
 }
 
+/** /obj/item/assembly/signaler/cyborg: part of the cyborg, so it can't be taken apart */
+export class CyborgSignaler extends Signaler {
+  override type = "/obj/item/assembly/signaler/cyborg";
+  override attackBy() {
+    return false;
+  }
+  override async screwdriverAct() {
+    return false;
+  }
+}
+
 /** /obj/item/assembly/signaler/receiver: a signaler with an off switch that pulsing it flips */
 export class Receiver extends Signaler {
   override type = "/obj/item/assembly/signaler/receiver";
@@ -685,6 +696,7 @@ export class AssemblyHolder extends Item {
 
 registerType("/obj/item/assembly", Assembly);
 registerType("/obj/item/assembly/signaler", Signaler);
+registerType("/obj/item/assembly/signaler/cyborg", CyborgSignaler);
 registerType("/obj/item/assembly/signaler/receiver", Receiver);
 registerType("/obj/item/assembly/igniter", Igniter);
 registerType("/obj/item/assembly/timer", Timer);

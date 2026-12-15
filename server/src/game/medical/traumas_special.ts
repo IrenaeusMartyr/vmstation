@@ -26,7 +26,7 @@ import { newArt, type MartialArt } from "../combat/martial";
 import { secludedLocation } from "../components/stationloving";
 import { pick, prob, rand, capitalize } from "../util";
 import { jsonStrings } from "../strings";
-import { sayQuote, MAX_MESSAGE_LEN } from "../speech";
+import { sayQuote, MAX_MESSAGE_LEN, cannotSendIC } from "../speech";
 import { flickSpeechBubble, sayTest } from "../runechat";
 import { messageAdmins } from "../announce";
 import { keyName } from "../investigate";
@@ -256,7 +256,7 @@ export class ImaginaryFriend extends Mob {
 
   /** say(): only the host hears it, and the dead */
   override say(message: string) {
-    if (!message) return;
+    if (!message || cannotSendIC(this.client, message)) return;
     this.friendTalk(message);
   }
 

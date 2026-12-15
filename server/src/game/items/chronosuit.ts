@@ -10,7 +10,6 @@ import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { Mob, NODROP, Stat } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
-import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { dirOffset } from "@vmstation/shared";

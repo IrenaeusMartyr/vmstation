@@ -18,7 +18,7 @@ test("portable pumps, scrubbers and canisters", async () => {
   const s = world.spawn<any>("/obj/machinery/portable_atmospherics/scrubber", floor);
   assert.ok(s instanceof PortableScrubber);
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
-  s.uiAct(h, "power", {});
+  await s.uiAct(h, "power", {});
   for (let i = 0; i < 10; i++) s.processAtmos(); // 40% of the room per tick, like the original
   assert.ok((air.gases.plasma ?? 0) < 1, `plasma scrubbed (${air.gases.plasma})`);
   assert.ok(s.airContents.gases.plasma > 19.8, "into the scrubber");
@@ -33,9 +33,9 @@ test("portable pumps, scrubbers and canisters", async () => {
   h.putInHand(tank, h.activeHand);
   p.attackBy(tank, h);
   assert.equal(p.holding, tank);
-  p.uiAct(h, "direction", {});
-  p.uiAct(h, "pressure", { pressure: 500 });
-  p.uiAct(h, "power", {});
+  await p.uiAct(h, "direction", {});
+  await p.uiAct(h, "pressure", { pressure: 500 });
+  await p.uiAct(h, "power", {});
   p.processAtmos();
   assert.ok(Math.abs(tank.air.pressure() - 500) < 5, `tank filled to 500 kPa (${tank.air.pressure()})`);
 

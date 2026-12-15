@@ -1,23 +1,16 @@
 // The black box (megafauna/colossus.dm): an indestructible crystal from the colossus' anomalous crystal room that
 // stores anything, keeps what it held at the end of a round for the next, and refuses anything taken back out of it
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { escapeHtml } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
-import { DATA } from "../../config";
-import { log, LogCategory } from "../../log";
-import { readJson } from "../../util/json";
+import { readNpcSave, writeNpcSave } from "../npc_saves";
 import { SmartFridge } from "../machinery/station";
 
 const e = escapeHtml;
-/** data/npc_saves; tests get their own folder */
-const NPC_SAVES = process.env.VMSTATION_ENV === "testing" ? path.join(os.tmpdir(), `vmstation-npc-saves-${process.pid}`) : path.join(DATA, "runtime/npc_saves");
-const SAVE_FILE = path.join(NPC_SAVES, "Blackbox.json");
+const SAVE = "Blackbox";
 
 /** The one black box in the world */
 let current: BlackBox | null = null;
@@ -76,23 +69,13 @@ export class BlackBox extends SmartFridge {
   /** WriteMemory(): the types of everything inside */
   writeMemory() {
     this.storedItems = this.contents.filter((O) => O.isType("/obj")).map((O) => O.type);
-    try {
-      fs.mkdirSync(NPC_SAVES, { recursive: true });
-      fs.writeFileSync(SAVE_FILE, JSON.stringify({ data: this.storedItems }));
-    } catch (err) {
-      log(LogCategory.Game, `Could not save the black box: ${(err as Error).message}`);
-    }
+    writeNpcSave(SAVE, { data: this.storedItems });
   }
 
   /** ReadMemory(): last round's items back inside */
   readMemory() {
-    if (!fs.existsSync(SAVE_FILE)) return;
-    try {
-      const json = readJson(SAVE_FILE) as { data?: unknown };
-      this.storedItems = Array.isArray(json.data) ? json.data.filter((t): t is string => typeof t === "string") : [];
-    } catch {
-      this.storedItems = [];
-    }
+    const data = readNpcSave(SAVE)?.data;
+    this.storedItems = Array.isArray(data) ? data.filter((t): t is string => typeof t === "string") : [];
     for (const item of this.storedItems) this.createItem(item);
   }
 

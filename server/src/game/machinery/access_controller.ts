@@ -24,6 +24,8 @@ export class DoorButtons extends Machinery {
     this.findObjsByTag();
   }
   findObjsByTag() {}
+  /** removeMe(): an airlock is gone, and shouldn't be held on to */
+  removeMe(_airlock: Airlock) {}
   override emagAct(user: Mob | null) {
     if (this.emagged) return false;
     this.emagged = true;
@@ -44,6 +46,9 @@ export class AccessButton extends DoorButtons {
   override findObjsByTag() {
     this.controller = ([...world.instancesOf(AirlockController)].find((a) => a.idSelf === this.idSelf) as AirlockController | undefined) ?? null;
     this.door = airlockTagged(this.idDoor);
+  }
+  override removeMe(airlock: Airlock) {
+    if (airlock === this.door) this.door = null;
   }
   override attackHand(user: Mob) {
     if (this.busy) return true;
@@ -82,6 +87,14 @@ export class AirlockController extends DoorButtons implements UIHost {
   override findObjsByTag() {
     this.interior = airlockTagged(this.idInterior);
     this.exterior = airlockTagged(this.idExterior);
+  }
+  override removeMe(airlock: Airlock) {
+    if (airlock === this.interior) this.interior = null;
+    else if (airlock === this.exterior) this.exterior = null;
+  }
+  override destroy() {
+    for (const A of world.instancesOf(AccessButton)) if (A.controller === this) A.controller = null;
+    super.destroy();
   }
   override attackHand(user: Mob) {
     if (!this.interior || !this.exterior) this.findObjsByTag();
@@ -197,3 +210,7 @@ export class AirlockController extends DoorButtons implements UIHost {
 registerType("/obj/machinery/doorButtons", DoorButtons);
 registerType("/obj/machinery/doorButtons/access_button", AccessButton);
 registerType("/obj/machinery/doorButtons/airlock_controller", AirlockController);
+
+world.events.on("airlockRemoved", (A: Airlock) => {
+  for (const D of world.instancesOf(DoorButtons)) D.removeMe(A);
+});

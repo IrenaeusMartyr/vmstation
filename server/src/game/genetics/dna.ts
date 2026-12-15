@@ -7,8 +7,6 @@
 // there; the accessors below read and write them through the DNA as the original did.
 import { createHash } from "node:crypto";
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
-import { Stat } from "../../engine/mob";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { accessories, SKIN_TONES } from "../mobs/appearance_data";
@@ -626,8 +624,12 @@ export function logGenetics(text: string) {
 export const geneticsHooks = {
   somethingHorrible: (_H: Human, _ignoreStability: boolean) => {},
 };
-void e;
-void Stat;
+
+// human/fully_heal(): only the good mutations stay
+world.events.on("humanFullyHeal", (H: Human) => {
+  const dna = getDNA(H);
+  for (const HM of [...dna.mutations]) if (HM.quality !== POSITIVE) dna.removeMutation(HM.type);
+});
 
 // drop_limb(): some mutations require having specific limbs to be kept
 world.events.on("limbReqLost", (C: Carbon, zone: string) => {

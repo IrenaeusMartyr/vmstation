@@ -9,7 +9,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Human } from "../mobs/human";
-import { AntagDatum, AntagTeam, printPlayerList, registerAntag, registerAntagPrototype } from "./antag";
+import { AntagDatum, AntagTeam, printPlayerList, registerAntag, registerAntagPrototype, printPlayer } from "./antag";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { AssassinateObjective, CustomObjective, EscapeObjective, HijackObjective, Objective, ProtectObjective, StealObjective, SurviveObjective, getAllContents } from "./objective";
 import { messageAdmins } from "../announce";
@@ -20,7 +20,6 @@ import { prompts } from "../input";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { typeExists } from "../../engine/typetree";
-import { Observer } from "../mobs/observer";
 import { gainTraumaType } from "../medical/traumas";
 import { namesFile } from "../strings";
 import { Stat } from "../../engine/mob";
@@ -30,6 +29,7 @@ import { mindOf, type Mind } from "../mind";
 import { SpellGranter } from "../spells/granters";
 import { Living } from "../mobs/living";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
+import { deadchatBroadcast } from "../speech";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 /** WIZARD_AGE_MIN and APPRENTICE_AGE_MIN: wizards by nature cannot be too young */
@@ -183,11 +183,18 @@ export class Wizard extends AntagDatum {
   }
   /** roundend_report(): with the spells they used */
   override roundendReport(): string {
-    let out = super.roundendReport();
+    const parts = [printPlayer(this.owner)];
+    let won = true;
+    this.objectives.forEach((objective, i) => {
+      const complete = objective.checkCompletion();
+      if (!complete) won = false;
+      parts.push(`<B>Objective #${i + 1}</B>: ${objective.explanationText} ${complete ? "<span class='greentext'>Success!</span>" : "<span class='redtext'>Fail.</span>"}`);
+    });
+    parts.push(won ? "<span class='greentext'>The wizard was successful!</span>" : "<span class='redtext'>The wizard has failed!</span>");
     const b = this.body;
     const spells = b ? spellsOf(b).mind : [];
-    if (spells.length) out += `<br><B>${escapeHtml(b!.name)} used the following spells: </B><br>${spells.map((S) => escapeHtml(S.name)).join(", ")}`;
-    return out;
+    if (spells.length) parts.push(`<B>${escapeHtml(this.owner?.name ?? "")} used the following spells: </B>`, spells.map((S) => escapeHtml(S.name)).join(", "));
+    return parts.join("<br>");
   }
 }
 /** /datum/team/wizard */
@@ -442,7 +449,7 @@ export function curseOfMadness(user: Mob | null, message: string) {
   }
   // So latejoiners are afflicted too
   curseOfMadnessTriggered = message;
-  for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`A <span class='name'>Curse of Madness</span> has stricken the station, shattering their minds with the awful secret: "<span class='big hypnophrase'>${escapeHtml(message)}</span>"`);
+  deadchatBroadcast(`A <span class='name'>Curse of Madness</span> has stricken the station, shattering their minds with the awful secret: "<span class='big hypnophrase'>${escapeHtml(message)}</span>"`);
   for (const p of world.players) {
     const H = p.mob;
     if (!(H instanceof Human) || H.stat === Stat.Dead) continue;

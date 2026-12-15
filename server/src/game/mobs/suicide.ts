@@ -22,6 +22,7 @@ import { AlienHumanoid } from "../antag/xeno";
 import { VirtualHuman } from "../vr";
 import type { MMI } from "../silicon/mmi";
 import { cluwneDenied } from "../cluwne";
+import { world } from "../../engine/world";
 
 /** set_suicide(): a carbon's brain and a cyborg's MMI remember it too */
 export function setSuicide(M: Living, state: boolean) {
@@ -37,6 +38,8 @@ export function setSuicide(M: Living, state: boolean) {
     if (mmi?.brainmob) mmi.brainmob.suiciding = state;
   }
 }
+
+world.events.on("setSuicide", setSuicide);
 
 /** canSuicide(): conscious, and for carbons, able to use their hands */
 export function canSuicide(M: Living): boolean {

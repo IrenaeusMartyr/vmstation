@@ -8,7 +8,6 @@ import type { Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
-import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { airOf } from "../atmos/air";
 import { settings } from "../../config";
@@ -115,7 +114,7 @@ export class ArrivalsShuttle extends Shuttle {
     for (const p of world.players) {
       const M = p.mob;
       if (!M || M.stat === Stat.Dead || !this.areas.includes(M.getTurf()?.area as Area)) continue;
-      if (!M.isType("/mob/camera") || (M as Mob & { moveOnShuttle?: boolean }).moveOnShuttle) return true;
+      if (!M.isType("/mob/camera") || M.moveOnShuttle) return true;
     }
     return false;
   }

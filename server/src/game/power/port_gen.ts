@@ -12,7 +12,7 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { SSmachines } from "../../controllers/subsystems";
-import { componentParts, deconstructMachine } from "../machinery/construction";
+import { componentParts } from "../machinery/construction";
 import { Stack } from "../items/items";
 import { PowerMachine, displayPower } from "./power";
 import { openUI, updateUIs, type UIHost } from "../ui";
@@ -112,7 +112,7 @@ export class Pacman extends PortGen implements UIHost {
   sheetLeft = 0;
   timePerSheet = 260;
   currentHeat = 0;
-  uiKind = "tgui_page";
+  uiKind = "portable_generator";
   uiSize: [number, number] = [450, 340];
 
   override initialize() {
@@ -241,7 +241,7 @@ export class Pacman extends PortGen implements UIHost {
       if (O.isTool("crowbar") && this.panelOpen) {
         // default_deconstruction_crowbar()
         O.playToolSound(this);
-        deconstructMachine(this, user);
+        this.deconstruct(true, user);
         return true;
       }
     }
@@ -287,27 +287,7 @@ export class Pacman extends PortGen implements UIHost {
       power_output: displayPower(this.powerGen * this.powerOutput),
       power_available: this.powernet === null ? 0 : displayPower(this.avail()),
       current_heat: this.currentHeat,
-      // The page the generic window draws
-      html: this.pageHtml(),
     };
-  }
-
-  /** The portable_generator interface, drawn as a page */
-  pageHtml() {
-    const l: string[] = [];
-    const btn = (label: string, action: string, disabled = false) => (disabled ? `<span class='linkOff'>${label}</span>` : `<a data-act='${action}' data-p='{}'>${label}</a>`);
-    if (!this.anchored) l.push("<div class='bad'>Generator not anchored.</div>");
-    l.push("<div class='statusDisplay'><h3>Status</h3>");
-    l.push(`<div>Power switch: ${btn(this.active ? "On" : "Off", "toggle_power", !this.active && !(this.anchored && this.hasFuel()))}</div>`);
-    l.push(`<div>${escapeHtml(this.sheetName.charAt(0).toUpperCase() + this.sheetName.slice(1))} sheets: ${this.sheets} ${btn("Eject", "eject", this.active || !this.sheets)}</div>`);
-    l.push(`<div>Current sheet level: ${Math.round(this.sheetLeft * 1000) / 10}%</div>`);
-    l.push(`<div>Heat level: ${this.currentHeat < 100 ? "<span class='good'>Nominal</span>" : this.currentHeat < 200 ? "<span class='average'>Caution</span>" : "<span class='bad'>DANGER</span>"}</div>`);
-    l.push("</div><div class='statusDisplay'><h3>Output</h3>");
-    l.push(`<div>Current output: ${displayPower(this.powerGen * this.powerOutput)}</div>`);
-    l.push(`<div>Adjust output: ${btn("-", "lower_power")} ${displayPower(this.powerGen)} ${btn("+", "higher_power")}</div>`);
-    l.push(`<div>Power available: ${this.powernet ? displayPower(this.avail()) : "<span class='bad'>Unconnected</span>"}</div>`);
-    l.push("</div>");
-    return l.join("");
   }
 
   uiAct(_user: Mob, action: string) {

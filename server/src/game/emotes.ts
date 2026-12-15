@@ -1,216 +1,263 @@
-// emotes. *scream, *flip, *dab (no). The messages come straight from the original /datum/emote/* vars
-import { logMessage, LogType } from "./individual_log";
-import { subtypesOf, resolvedVars } from "../engine/typetree";
+// The emotes that do more than show a message (modules/mob/emote.dm and the living, carbon, human and alien emote.dm
+// files).
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
-import { Stat } from "../engine/mob";
 import { Trait } from "../engine/traits";
 import { world } from "../engine/world";
-import { log, LogCategory } from "../log";
-import { pick, pS, pTheir, pThem } from "./util";
+import { pick, pTheir, prob } from "./util";
+import { prompts } from "./input";
+import { Emote, emoteList, EMOTE_AUDIBLE, EMOTE_VISIBLE, registerEmote } from "./emote";
+import { getOrgan } from "./medical/organs";
 import { Living } from "./mobs/living";
-import { canSpeakVocal } from "./speech";
-import { deadWith, followLink } from "./mobs/observer";
+import { Human } from "./mobs/human";
+import { Cyborg } from "./mobs/silicon";
+import { Mute, canSpeakVocal } from "./speech";
 
-interface EmoteDef {
-  key: string;
-  third: string;
-  message: string;
-  /** message_mime, message_alien, message_larva, message_robot, message_AI, message_monkey, message_simple */
-  messageMime: string;
-  messageAlien: string;
-  messageLarva: string;
-  messageRobot: string;
-  messageAI: string;
-  messageMonkey: string;
-  messageSimple: string;
-  messageParam: string;
-  /** 1 = visible, 2 = audible */
-  kind: number;
-  sound: string | null;
-  restraintCheck: boolean;
-  muzzleIgnore: boolean;
-  /** stat_allowed: the worst stat the emote still runs at */
-  statAllowed: number;
-  onlyForcedAudio: boolean;
-  vary: boolean;
-  allowed: string[];
-  path: string;
-}
+const MAX_MESSAGE_LEN = 1024;
 
-const EMOTES = new Map<string, EmoteDef[]>();
-/** run_emote() / can_run_emote() overrides by emote path. run returns false to skip the message (wag, stopping) */
-export const EMOTE_HOOKS = new Map<string, { can?(mob: Mob): boolean; run?(mob: Mob): boolean | void }>();
-const cooldowns = new WeakMap<Mob, number>();
+registerEmote("/datum/emote/flip", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    // SpinAnimation(7, 1): one turn in seven tenths of a second
+    world.fx({ kind: "animate", id: user.id, offsets: [1, 2, 3].map((i) => ({ px: 0, py: 0, turn: 120 * i, ms: 233 })) }, user);
+    return true;
+  }
+});
 
-export function loadEmotes() {
-  for (const p of subtypesOf("/datum/emote")) {
-    const v = resolvedVars(p);
-    const key = String(v.key ?? "");
-    // message-less emotes only exist for their run_emote() (the slime's moods)
-    if (!key || (!v.message && !EMOTE_HOOKS.has(p))) continue;
-    const allowedRaw = v.mobTypeAllowedTypecache;
-    const allowed = (Array.isArray(allowedRaw) ? allowedRaw : [allowedRaw]).map((x: any) => (typeof x === "string" ? x : x?.$type)).filter(Boolean) as string[];
-    const def: EmoteDef = {
-      key,
-      third: String(v.keyThirdPerson ?? key),
-      message: String(v.message ?? ""),
-      messageMime: String(v.messageMime ?? ""),
-      messageAlien: String(v.messageAlien ?? ""),
-      messageLarva: String(v.messageLarva ?? ""),
-      messageRobot: String(v.messageRobot ?? ""),
-      messageAI: String(v.messageAI ?? ""),
-      messageMonkey: String(v.messageMonkey ?? ""),
-      messageSimple: String(v.messageSimple ?? ""),
-      messageParam: String(v.messageParam ?? ""),
-      kind: Number(v.emoteType ?? 1),
-      sound: typeof v.sound === "string" ? v.sound : null,
-      restraintCheck: !!v.restraintCheck,
-      muzzleIgnore: !!v.muzzleIgnore,
-      statAllowed: Number(v.statAllowed ?? Stat.Conscious),
-      onlyForcedAudio: !!v.onlyForcedAudio,
-      vary: !!v.vary,
-      allowed: allowed.length ? allowed : ["/mob"],
-      path: p,
-    };
-    for (const k of [def.key, def.third]) {
-      const list = EMOTES.get(k) ?? [];
-      list.push(def);
-      EMOTES.set(k, list);
+registerEmote("/datum/emote/spin", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    user.spin(20, 1);
+    // A cyborg throws off whoever rides it
+    if (user instanceof Cyborg) for (const M of [...user.buckledMobs]) user.ride.forceDismount(M as Living);
+    return true;
+  }
+});
+
+registerEmote("/datum/emote/living/collapse", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    if (user instanceof Living) user.unconscious(40);
+    return true;
+  }
+});
+
+registerEmote("/datum/emote/living/cough", class extends Emote {
+  override canRunEmote(user: Mob, statusCheck: boolean, intentional: boolean) {
+    return super.canRunEmote(user, statusCheck, intentional) && !(user as Living).hasTrait(Trait.SoothedThroat);
+  }
+});
+
+registerEmote("/datum/emote/living/deathgasp", class extends Emote {
+  /** A simple animal dies with its own deathmessage */
+  protected override messageSimple(user: Mob) {
+    return (user as Mob & { deathmessage?: string }).deathmessage || super.messageSimple(user);
+  }
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    const deathsound = (user as Mob & { deathsound?: string | null }).deathsound;
+    // No sound from someone who can't speak or has no air left
+    if (deathsound && !(user instanceof Living && (!canSpeakVocal(user) || user.oxyLoss >= 50))) user.playSound(deathsound, 200, true, 1);
+    return true;
+  }
+});
+
+registerEmote("/datum/emote/living/faint", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    if (user instanceof Living) user.setSleeping(200);
+    return true;
+  }
+});
+
+registerEmote("/datum/emote/living/flap", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    if (!(user instanceof Human) || (user.features.wings ?? "None") === "None") return true;
+    const open = user.species.mutantBodyparts.includes("wingsopen");
+    if (open) user.closeWings();
+    else user.openWings();
+    user.addTimer(() => (open ? user.openWings() : user.closeWings()), Number(this.vars.wingTime));
+    return true;
+  }
+});
+
+registerEmote("/datum/emote/living/laugh", class extends Emote {
+  override canRunEmote(user: Mob, statusCheck: boolean, intentional: boolean) {
+    return super.canRunEmote(user, statusCheck, intentional) && !(user.isType("/mob/living/carbon") && (user as Living).silent);
+  }
+  override getSound(user: Mob) {
+    if (!(user instanceof Human) || user.speciesId !== "human" || user.miming) return null;
+    return user.gender === "female" ? "sound/voice/human/womanlaugh.ogg" : pick(["sound/voice/human/manlaugh1.ogg", "sound/voice/human/manlaugh2.ogg"]);
+  }
+});
+
+registerEmote("/datum/emote/living/point", class extends Emote {
+  /** Without hands it takes a leg, or one's head */
+  override selectParam(user: Mob, params: string) {
+    if (!(user instanceof Human) || user.getNumArms()) return super.selectParam(user, params);
+    if (user.getNumLegs()) {
+      user.paralyze(20);
+      return `tries to point at ${params} with a leg, <span class='userdanger'>falling down</span> in the process!`;
     }
+    getOrgan(user, "brain")?.applyDamage(5);
+    return `<span class='userdanger'>bumps ${pTheir(user)} head on the ground</span> trying to motion towards ${params}.`;
   }
-  // Scream got special sounds per gender in the original. Hardcoded there too
-  return EMOTES.size;
-}
+});
 
-export function emoteList(mob: Mob): string[] {
-  const out = new Set<string>();
-  for (const [k, defs] of EMOTES) if (defs.some((d) => d.allowed.some((a) => mob.isType(a))) && defs[0].key === k) out.add(k);
-  return [...out].sort();
-}
+registerEmote("/datum/emote/living/scream", class extends Emote {
+  override selectMessageType(user: Mob, intentional: boolean) {
+    if (!intentional && user.isType("/mob/living/simple_animal")) return "makes a loud and pained whimper.";
+    return super.selectMessageType(user, intentional);
+  }
+});
 
-/** emote/run_emote: ghosts with ghost sight see the emotes of players anywhere, with a follow link */
-function ghostSight(mob: Mob, html: string) {
-  if (!mob.client) return;
-  for (const g of deadWith("ghostSight", world.mobsInView(mob, 7))) g.toChat(`${followLink(mob)} ${html}`);
-}
+registerEmote("/datum/emote/living/surrender", class extends Emote {
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    if (user instanceof Living) user.paralyze(200);
+    return true;
+  }
+});
 
-/** The emotes whose get_sound() picks in code: screams and laughs by gender, claps with both arms */
-function emoteSound(def: EmoteDef, mob: Mob): string | null {
-  const h = mob as Mob & { gender?: string; species?: { id: string }; miming?: boolean; missingLimbs?: Set<string> };
-  const human = mob.isType("/mob/living/carbon/human");
-  switch (def.path) {
-    case "/datum/emote/living/carbon/human/scream": {
-      if (!human || h.miming) return null;
-      if (h.species?.id !== "human") return null;
-      if (h.gender === "female") return `sound/voice/human/femalescream_${pick(["1", "2", "3", "4", "5"])}.ogg`;
-      if (Math.random() < 0.01) return "sound/voice/human/wilhelm_scream.ogg";
-      return `sound/voice/human/malescream_${pick(["1", "2", "3", "4", "5", "6"])}.ogg`;
+/** The Me verb, and *me or *custom, which ask for what to show */
+class CustomEmote extends Emote {
+  override canRunEmote(user: Mob, statusCheck: boolean, intentional: boolean) {
+    return super.canRunEmote(user, statusCheck, intentional) && intentional;
+  }
+  /** check_invalid(): no putting words in anyone's mouth */
+  private checkInvalid(user: Mob, input: string) {
+    if (!/^(says|exclaims|yells|asks)/.test(input)) return false;
+    user.toChat("<span class='danger'>Invalid emote.</span>");
+    return true;
+  }
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!this.canRunEmote(user, true, intentional)) return false;
+    const p = user.client;
+    if (p?.isRoleBanned("Emote")) return user.toChat("You cannot send custom emotes (banned)."), false;
+    if (p && p.muted & Mute.IC) return user.toChat("You cannot send IC messages (muted)."), false;
+    if (params) this.show(user, params, EMOTE_VISIBLE);
+    else void this.ask(user);
+    return true;
+  }
+  private async ask(user: Mob) {
+    const typed = (await prompts.text(user, "Emote", "Choose an emote to display.", MAX_MESSAGE_LEN))?.trim();
+    if (!typed || user.destroyed || this.checkInvalid(user, typed)) return;
+    const kind = await prompts.choose(user, "Is this a visible or hearable emote?", ["Visible", "Hearable"]);
+    if (!kind) return void prompts.alert(user, "Unable to use this emote, must be either hearable or visible.", "", ["Ok"]);
+    if (!user.destroyed && this.canRunEmote(user, true, true)) this.show(user, escapeHtml(typed), kind === "Visible" ? EMOTE_VISIBLE : EMOTE_AUDIBLE);
+  }
+  private show(user: Mob, message: string, kind: number) {
+    this.message = message;
+    this.emoteType = kind;
+    super.runEmote(user, "", true);
+    this.message = "";
+    this.emoteType = EMOTE_VISIBLE;
+  }
+  override replacePronoun(_user: Mob, message: string) {
+    return message;
+  }
+}
+registerEmote("/datum/emote/living/custom", CustomEmote);
+
+registerEmote("/datum/emote/living/help", class extends Emote {
+  override runEmote(user: Mob) {
+    user.toChat(`Available emotes, you can use them with say "*emote": ${emoteList(user).join(", ")}.`);
+    return true;
+  }
+});
+
+/** Emotes that put something in the hands */
+class HandEmote extends Emote {
+  protected readonly item: string = "";
+  protected readonly ready: string = "";
+  protected readonly full: string = "";
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    const N = world.spawn(this.item, user);
+    if (user.putInHands(N as Parameters<Mob["putInHands"]>[0])) user.toChat(`<span class='notice'>${this.ready}</span>`);
+    else {
+      N.qdel();
+      user.toChat(`<span class='warning'>${this.full}</span>`);
     }
-    case "/datum/emote/living/carbon/clap":
-      if (!human) return null;
-      if (h.missingLimbs?.has("l_arm") || h.missingLimbs?.has("r_arm")) return null;
-      return `sound/misc/clap${pick(["1", "2", "3", "4"])}.ogg`;
-    case "/datum/emote/living/laugh":
-      if (!human || h.species?.id !== "human" || h.miming) return null;
-      return h.gender === "female" ? "sound/voice/human/womanlaugh.ogg" : pick(["sound/voice/human/manlaugh1.ogg", "sound/voice/human/manlaugh2.ogg"]);
+    return true;
   }
-  return def.sound;
 }
+registerEmote("/datum/emote/living/circle", class extends HandEmote {
+  override item = "/obj/item/circlegame";
+  override ready = "You make a circle with your hand.";
+  override full = "You don't have any free hands to make a circle with.";
+});
+registerEmote("/datum/emote/living/slap", class extends HandEmote {
+  override item = "/obj/item/slapper";
+  override ready = "You ready your slapping hand.";
+  override full = "You're incapable of slapping in your current state.";
+});
 
-/** select_message_type(): what the emote looks like on this kind of mob */
-function selectMessageType(def: EmoteDef, mob: Mob): string {
-  const M = mob as Mob & { miming?: boolean; slots?: { wear_mask?: { isType(p: string): boolean } | null }; deathmessage?: string };
-  const muzzled = !!M.slots?.wear_mask?.isType("/obj/item/clothing/mask/muzzle");
-  if (!def.muzzleIgnore && muzzled && def.kind === 2) return `makes a ${pick(["strong ", "weak ", ""])}noise.`;
-  let msg = def.message;
-  if (M.miming && def.messageMime) msg = def.messageMime;
-  // deathgasp's run_emote(): a simple animal dies with its own deathmessage
-  const messageSimple = def.path === "/datum/emote/living/deathgasp" && M.deathmessage ? M.deathmessage : def.messageSimple;
-  if (mob.isType("/mob/living/carbon/alien/humanoid") && def.messageAlien) msg = def.messageAlien;
-  else if (mob.isType("/mob/living/carbon/alien/larva") && def.messageLarva) msg = def.messageLarva;
-  else if (mob.isType("/mob/living/silicon/robot") && def.messageRobot) msg = def.messageRobot;
-  else if (mob.isType("/mob/living/silicon/ai") && def.messageAI) msg = def.messageAI;
-  else if (mob.isType("/mob/living/carbon/monkey") && def.messageMonkey) msg = def.messageMonkey;
-  else if (mob.isType("/mob/living/simple_animal") && messageSimple) msg = messageSimple;
-  return msg;
-}
+registerEmote("/datum/emote/living/carbon/clap", class extends Emote {
+  override getSound(user: Mob) {
+    if (!(user instanceof Human) || user.missingLimbs.has("l_arm") || user.missingLimbs.has("r_arm")) return null;
+    return `sound/misc/clap${pick(["1", "2", "3", "4"])}.ogg`;
+  }
+});
 
-/** replace_pronoun() */
-function replacePronoun(mob: Mob, message: string): string {
-  return message.replaceAll("their", pTheir(mob)).replaceAll("them", pThem(mob)).replaceAll("%s", pS(mob));
-}
+registerEmote("/datum/emote/living/carbon/sign", class extends Emote {
+  /** Only numbers */
+  override selectParam(user: Mob, params: string) {
+    return Number.isNaN(parseFloat(params)) ? this.message : super.selectParam(user, params);
+  }
+});
 
-export function runEmote(mob: Mob, act: string, intentional = true) {
-  const [rawKey, ...rest] = act.trim().split(/\s+/);
-  const key = rawKey.toLowerCase();
-  const param = rest.join(" ");
-  if (key === "help") {
-    mob.toChat(`<span class='notice'>Available emotes: ${emoteList(mob).join(", ")}</span>`);
-    return;
+registerEmote("/datum/emote/living/carbon/human/scream", class extends Emote {
+  override getSound(user: Mob) {
+    if (!(user instanceof Human) || user.miming || user.speciesId !== "human") return null;
+    if (user.gender === "female") return `sound/voice/human/femalescream_${pick(["1", "2", "3", "4", "5"])}.ogg`;
+    if (prob(1)) return "sound/voice/human/wilhelm_scream.ogg";
+    return `sound/voice/human/malescream_${pick(["1", "2", "3", "4", "5", "6"])}.ogg`;
   }
-  if (key === "me" || key === "custom") {
-    // can_run_emote(): ..() && intentional, so the emotes code runs for a mob show nothing
-    if (!intentional) return;
-    if (!param) return;
-    const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${escapeHtml(param)}</span>`;
-    mob.visibleMessage(html);
-    ghostSight(mob, html);
-    return;
+});
+
+registerEmote("/datum/emote/living/carbon/human/wag", class extends Emote {
+  override canRunEmote(user: Mob, statusCheck: boolean, intentional: boolean) {
+    return super.canRunEmote(user, statusCheck, intentional) && user instanceof Human && user.species.canWagTail(user);
   }
-  const defs = EMOTES.get(key);
-  // Most specific emote that applies to this mob wins (carbon/human/scream beats living/scream)
-  const def = defs?.filter((d) => d.allowed.some((a) => mob.isType(a))).sort((a, b) => b.path.length - a.path.length)[0];
-  if (!def) {
-    if (intentional) mob.toChat(`<span class='notice'>'${escapeHtml(key)}' emote does not exist. Say *help for a list.</span>`);
-    return;
+  /** Stopping shows nothing */
+  override selectMessageType(user: Mob, intentional: boolean) {
+    return (user as Human).species.isWaggingTail(user as Human) ? "" : super.selectMessageType(user, intentional);
   }
-  // can_run_emote()
-  if (mob.stat > def.statAllowed && !mob.isType("/mob/dead")) {
-    if (!intentional) return;
-    if (mob.stat === Stat.SoftCrit) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while in a critical condition!</span>`);
-    else if (mob.stat === Stat.Unconscious) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while unconscious!</span>`);
-    else if (mob.stat === Stat.Dead) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while dead!</span>`);
-    return;
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    if (!super.runEmote(user, params, intentional)) return false;
+    const H = user as Human;
+    if (H.species.isWaggingTail(H)) H.species.stopWaggingTail(H);
+    else H.species.startWaggingTail(H);
+    return true;
   }
-  const L = mob as Mob & { paralyzedUntil?: number; stunnedUntil?: number };
-  if (def.restraintCheck && ((L.paralyzedUntil ?? 0) > Date.now() || (L.stunnedUntil ?? 0) > Date.now())) {
-    if (intentional) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while stunned!</span>`);
-    return;
+});
+
+registerEmote("/datum/emote/living/carbon/human/wing", class extends Emote {
+  override canRunEmote(user: Mob, statusCheck: boolean, intentional: boolean) {
+    return super.canRunEmote(user, statusCheck, intentional) && user instanceof Human && (user.features.wings ?? "None") !== "None";
   }
-  if (def.restraintCheck && mob.restrained()) {
-    if (intentional) mob.toChat(`<span class='warning'>You cannot ${escapeHtml(def.key)} while restrained!</span>`);
-    return;
+  private folded(user: Mob) {
+    return (user as Human).species.mutantBodyparts.includes("wings");
   }
-  if (mob instanceof Living && mob.hasTrait(Trait.EmoteMute)) return;
-  const hook = EMOTE_HOOKS.get(def.path);
-  if (hook?.can && !hook.can(mob)) return;
-  const now = Date.now();
-  if (intentional && (cooldowns.get(mob) ?? 0) > now) return;
-  cooldowns.set(mob, now + 800);
-  if (hook?.run?.(mob) === false) return;
-  let msg = selectMessageType(def, mob);
-  if (param && def.messageParam) {
-    const target = [...world.inRange(mob, 7)].find((a) => a.name.toLowerCase().includes(param.toLowerCase()) && a !== mob);
-    if (target) msg = def.messageParam.replace("%t", escapeHtml(target.name));
+  override selectMessageType(user: Mob) {
+    return `${this.folded(user) ? "opens" : "closes"} ${this.message}`;
   }
-  msg = replacePronoun(mob, msg);
-  if (mob instanceof Living) for (const I of [...mob.implants]) I.trigger(def.key, mob);
-  if (!msg) return;
-  const html = `<span class='emote'><b>${escapeHtml(mob.name)}</b> ${msg}</span>`;
-  log(LogCategory.Emote, `${mob.userkey ?? "npc"}/${mob.name}: ${msg}`);
-  logMessage(mob, msg, LogType.Emote);
-  if (def.kind === 2) mob.audibleMessage(html);
-  else mob.visibleMessage(html);
-  ghostSight(mob, html);
-  const sound = emoteSound(def, mob);
-  // The client does a lil spin animation for flips
-  if (key === "flip") world.fx({ kind: "flick", id: mob.id, state: "flip", duration: 400 }, mob);
-  // Ghosts make no sound
-  if (sound && (!def.onlyForcedAudio || !intentional) && !mob.isType("/mob/dead")) mob.playSound(sound, 50, def.vary);
-  // deathgasp's run_emote(): the death sound, unless the voice is gone
-  const deathsound = (mob as Mob & { deathsound?: string | null }).deathsound;
-  if (def.path === "/datum/emote/living/deathgasp" && deathsound) {
-    if (!(mob instanceof Living) || (canSpeakVocal(mob) && mob.oxyLoss < 50)) mob.playSound(deathsound, 200, true, 1);
+  override runEmote(user: Mob, params: string, intentional: boolean) {
+    const open = user instanceof Human && this.folded(user);
+    if (!super.runEmote(user, params, intentional)) return false;
+    if (open) (user as Human).openWings();
+    else (user as Human).closeWings();
+    return true;
   }
-}
+});
+
+/** Only grown xenomorphs can be heard at it */
+const alienSound = (sound: string) => class extends Emote {
+  override getSound(user: Mob) {
+    return user.isType("/mob/living/carbon/alien/humanoid") ? sound : null;
+  }
+};
+registerEmote("/datum/emote/living/alien/hiss", alienSound("hiss"));
+registerEmote("/datum/emote/living/alien/roar", alienSound("sound/voice/hiss5.ogg"));

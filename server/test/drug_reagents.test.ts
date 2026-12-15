@@ -60,7 +60,7 @@ test("drug reagents", async () => {
   const tweaker = human();
   tweaker.reagents.add("/datum/reagent/drug/methamphetamine", 5);
   tick(tweaker);
-  assert.equal(tweaker.movespeedModifiers.get("/datum/reagent/drug/methamphetamine"), -2, "faster");
+  assert.equal(tweaker.movespeedModifiers.get("/datum/reagent/drug/methamphetamine")?.slowdown, -2, "faster");
   tweaker.reagents.delReagent("/datum/reagent/drug/methamphetamine");
   assert.ok(!tweaker.movespeedModifiers.has("/datum/reagent/drug/methamphetamine"), "back to normal");
 

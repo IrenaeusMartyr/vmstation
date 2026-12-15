@@ -19,7 +19,7 @@ import type { Grenade } from "./weapons";
 import type { TransferValve } from "../atmos/bombs";
 import { GasMixture } from "../atmos/gas";
 import { TANK_FRAGMENT_PRESSURE, TANK_FRAGMENT_SCALE } from "../items/tanks";
-import { messageAdmins, messageAdminsHtml } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { adminLookupFlw } from "../admin_links";
 import { areaCoord, keyName } from "../investigate";
 import { log, LogCategory } from "../../log";

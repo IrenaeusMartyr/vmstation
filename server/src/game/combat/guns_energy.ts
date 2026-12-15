@@ -2,7 +2,7 @@
 // and the casings of ammunition/energy/portal.dm and gravity.dm): the mini's built-in light, the nuclear gun's
 // reactor, guns that shrug off EMPs, the prize pulse rifle, the decloner's spin, the plasma cutter that welds, the
 // wormhole projector's portals and the borg printer
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { escapeHtml, type Atom, EmpProtect } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -24,8 +24,7 @@ import type { Stack } from "../items/items";
 import type { Flashlight } from "../items/items";
 
 const e = escapeHtml;
-/** EMP_PROTECT_SELF */
-const EMP_PROTECT_SELF = 1 << 0;
+/** EmpProtect.Self */
 
 /** /obj/item/gun/energy/e_gun/mini: a seclite built in before the gun is made */
 export class MiniEnergyGun extends EnergyGun {
@@ -72,11 +71,11 @@ export class NuclearEnergyGun extends EnergyGun {
       }
     }
   }
-  override empAct(severity: number): void {
-    const protection = (super.empAct(severity) as unknown as number) || 0;
-    if (protection & EMP_PROTECT_SELF) return protection as unknown as void;
+  override empAct(severity: number): number | void {
+    const protection = super.empAct(severity) ?? 0;
+    if (protection & EmpProtect.Self) return protection;
     this.failChance = Math.min(this.failChance + Math.round(15 / severity), 100);
-    return protection as unknown as void;
+    return protection;
   }
   override buildOverlays(): Overlay[] {
     const out = super.buildOverlays();

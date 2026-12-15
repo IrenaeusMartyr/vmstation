@@ -21,7 +21,6 @@ import type { Turf } from "../../engine/turf";
 import { Brain } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
 import { getLumcount } from "../lighting";
-import { Obj } from "../../engine/obj";
 import { SSobj } from "../../controllers/subsystems";
 import { takeOverallDamage, healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
 import { type Spell, TargetedSpell, registerSpell, createSpell, addSpell, removeSpell } from "../spells/spell";

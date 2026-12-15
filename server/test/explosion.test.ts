@@ -139,4 +139,26 @@ test("explosions", async () => {
   const roach = world.spawn<any>("/mob/living/simple_animal/cockroach", at(4));
   roach.exAct(1);
   assert.ok(!roach.destroyed && roach.stat !== 2, "the cockroach endures");
+
+  // The syndicate base's walls: only a bomb's explosion sets off the charge inside
+  const { explosionSourceOf } = await import("../src/game/explosion");
+  const { z } = world.loadSpaceLevel("exploding walls", "space", 40, 40, []);
+  const spot2 = (x: number) => world.turfAt(x, 20, z) as any;
+  const charges: string[] = [];
+  const watch = (T: any) => {
+    const exAct = T.exAct.bind(T);
+    T.exAct = (severity: number, target?: any) => {
+      charges.push(explosionSourceOf(T.explosionId)?.type ?? "nothing");
+      return exAct(severity, target);
+    };
+  };
+  watch(spot2(20).changeTurf("/turf/closed/wall/mineral/plastitanium/explosive"));
+  explosion(spot2(21), 0, 0, 3, 0, false, false, 0);
+  await tick();
+  assert.deepEqual(charges, ["/turf/open/space"].slice(0, charges.length), "an ordinary blast");
+  const core = world.spawn<any>("/obj/item/bombcore/miniature", spot2(21));
+  core.detonate();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.ok(charges.includes("/obj/item/bombcore/miniature"), "the bomb is what set it off");
+  assert.ok(!spot2(20).isType("/turf/closed/wall/mineral/plastitanium/explosive"), "gone, with its charge");
 });

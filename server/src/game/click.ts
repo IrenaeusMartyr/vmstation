@@ -88,6 +88,8 @@ export function canSeeForClick(mob: Mob, target: Atom) {
   if (target.holds(mob) || mob.holds(target) || target === mob) return true;
   const t = target.getTurf();
   const eye = (mob.eye ?? mob).getTurf();
+  // Seen through a picture-in-picture window
+  if (t && mob.client?.onScreen(target) && [...mob.client.pictures].some((P) => P.shows(t))) return true;
   if (!t || !eye || t.z !== eye.z) return false;
   const range = (mob.client?.viewRange ?? 7) + 1;
   if (Math.abs(t.x - eye.x) > range || Math.abs(t.y - eye.y) > range) return false;

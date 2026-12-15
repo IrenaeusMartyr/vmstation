@@ -33,6 +33,7 @@ import type { DockingPort } from "../shuttle/shuttle";
 import { log, LogCategory } from "../../log";
 import { capitalize, pick, pickNTake, prob, rand } from "../util";
 import { mindOf } from "../mind";
+import { Pinpointer } from "../items/gear";
 
 /** The result of the hunt, worst for the hunters last */
 export enum FugitiveResult {
@@ -265,7 +266,7 @@ export class FugitiveCapture extends Machinery {
     l.push("<span class='notice'>Add a prisoner by dragging them into the machine.</span>");
     return l;
   }
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (!(user instanceof Living) || user.stat || user.lying || !user.adjacent(this) || !(target instanceof Human) || !target.adjacent(user)) return false;
     // A mindless body stops the original here, before any message
     if (!target.mind) return true;
@@ -287,6 +288,16 @@ export class FugitiveCapture extends Machinery {
   }
 }
 registerType("/obj/machinery/fugitive_capture", FugitiveCapture);
+
+/** /obj/item/pinpointer/shuttle: points back to the hunters' own ship */
+export class ShuttlePinpointer extends Pinpointer {
+  override type = "/obj/item/pinpointer/shuttle";
+  override scanForTarget() {
+    const ship = SSshuttle.getShuttle("huntership");
+    this.tracked = ship ? world.turfAt(ship.x, ship.y, ship.z) : null;
+  }
+}
+registerType("/obj/item/pinpointer/shuttle", ShuttlePinpointer);
 
 /** The hunter ship's sleepers */
 export class HunterSpawn extends MobSpawn {

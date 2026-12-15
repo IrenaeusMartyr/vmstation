@@ -11,7 +11,7 @@ import { setUserkey, type Mind } from "../../mind";
 import { doSparks } from "../../effects/effects";
 import { TurfWet } from "../../turfs/wet_floor";
 import { OpenTurf } from "../../turfs/turfs";
-import { Living } from "../../mobs/living";
+import { ON_FOOT, Living } from "../../mobs/living";
 import { Carbon, Human } from "../../mobs/human";
 import { getDNA, updateappearance } from "../../genetics/dna";
 import { applyStatus, defineStatus, endStatus, hasStatus, removeStatus } from "../../status_effects";
@@ -316,7 +316,7 @@ defineStatus({
   id: "tarfoot",
   statusType: "replace",
   duration: 30,
-  apply: (s) => void s.owner.addMovespeedModifier(MOVESPEED_ID_TARFOOT, 0.5),
+  apply: (s) => void s.owner.addMovespeedModifier(MOVESPEED_ID_TARFOOT, 0.5, ON_FOOT),
   remove: (s) => s.owner.removeMovespeedModifier(MOVESPEED_ID_TARFOOT),
 });
 

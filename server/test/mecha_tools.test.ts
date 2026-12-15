@@ -66,7 +66,7 @@ test("mech medical and utility tools", async () => {
   hurt.adjustBruteLoss(30);
   gun.fireAt(hurt);
   assert.equal(gun.currentTarget, hurt);
-  gun.lastCheck = 0;
+  gun.lastCheck = -100;
   gun.process();
   assert.ok(hurt.getBruteLoss() < 30, "healed by the beam");
 

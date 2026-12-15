@@ -16,7 +16,7 @@ import { BODYPART_ORGANIC, BODYPART_ROBOTIC, getDamagedBodyparts } from "../mobs
 import { etherealStomach } from "../mobs/ethereal_charge";
 import { addMoodEvent } from "../mood";
 import { HolyRole, mindOf } from "../mind";
-import { Bed } from "../objects/structures";
+import { Structure } from "../objects/structures";
 import { openUI, type UIHost } from "../ui";
 import { FIRE_IMMUNITY_MAX_TEMP_PROTECT } from "../atmos/gas";
 import { FIRE_PROOF } from "../../engine/obj";
@@ -718,7 +718,7 @@ export class ReligiousTool {
 }
 
 /** /obj/structure/altar_of_gods: the head of the church picks the sect here, and offers sacrifices for favor */
-export class AltarOfGods extends Bed implements UIHost {
+export class AltarOfGods extends Structure implements UIHost {
   override type = "/obj/structure/altar_of_gods";
   override density = true;
   override climbable = true;

@@ -23,12 +23,10 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
-import { Computer } from "../machinery/computer";
 import { Structure } from "../objects/structures";
 import type { UIHost } from "../ui";
-import { openUI, updateUIs, registerUI } from "../ui";
+import { openUI, registerUI } from "../ui";
 import { db } from "../../database/db";
-import { SSticker } from "../ticker";
 import { log, LogCategory } from "../../log";
 
 const MAX_LEN = 6000;
@@ -119,6 +117,21 @@ export class Paper extends Item implements UIHost {
       }
     }
     return false;
+  }
+
+  /** attack(): aimed at the mouth, it wipes off lipstick (cosmetics.dm) */
+  override async attack(M: Mob, user: Mob) {
+    if (user.zoneSelected !== "mouth") return super.attack(M, user);
+    if (!(M instanceof Human)) return;
+    const name = escapeHtml(M.name), sheet = theName(escapeHtml(this.name));
+    if (M === user) user.toChat(`<span class='notice'>You wipe off the lipstick with ${sheet}.</span>`);
+    else {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} begins to wipe ${name}'s lipstick off with ${sheet}.</span>`, `<span class='notice'>You begin to wipe off ${name}'s lipstick...</span>`);
+      if (!(await user.doAfter(10, M))) return;
+      user.visibleMessage(`${escapeHtml(user.name)} wipes ${name}'s lipstick off with ${sheet}.`, `<span class='notice'>You wipe off ${name}'s lipstick.</span>`);
+    }
+    M.lipStyle = null;
+    M.updateIcon();
   }
 
   override attackSelf(user: Mob) {
@@ -507,7 +520,17 @@ export class WikiManual extends Book {
   }
 }
 
+/** /obj/item/paper/construction: comes in six colours */
+class ConstructionPaper extends Paper {
+  override type = "/obj/item/paper/construction";
+  override initialize() {
+    super.initialize();
+    this.color = pick(["#ff0000", "#33cc33", "#ffb366", "#551a8b", "#ff80d5", "#4d94ff"]);
+  }
+}
+
 registerType("/obj/item/paper", Paper);
+registerType("/obj/item/paper/construction", ConstructionPaper);
 
 /** The paper the verb works on: one held */
 const heldPaper = (m: Mob | null | undefined): Paper | null => (m?.held.find((I): I is Paper => I instanceof Paper) ?? null);

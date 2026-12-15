@@ -9,7 +9,6 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { distance } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
-import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
@@ -52,14 +51,12 @@ export class Smoke extends Effect {
   /** Blocks sight when there's enough of it */
   opaque = true;
   reagents = new Reagents(500, this);
-  private processing = false;
 
   override initialize() {
     super.initialize();
     this.pixelX = -32;
     this.pixelY = -32;
     SSobj.processing.add(this);
-    this.processing = true;
   }
   override destroy() {
     SSobj.processing.delete(this);
@@ -83,7 +80,6 @@ export class Smoke extends Effect {
   /** kill_smoke() */
   killSmoke() {
     SSobj.processing.delete(this);
-    this.processing = false;
     this.fadeOut();
     this.addTimer(() => this.qdel(), 10);
   }

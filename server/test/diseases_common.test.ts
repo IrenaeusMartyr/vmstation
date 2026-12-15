@@ -73,5 +73,5 @@ test("common diseases", async () => {
   const lines: string[] = [];
   const { healthScan } = await import("../src/game/medical/medical");
   healthScan({ toChat: (s: string) => lines.push(s) } as any, h3);
-  assert.ok(lines.some((l) => l.includes("Pierrot's Throat") && l.includes("Stage: 4/4")), lines.join("\n"));
+  assert.ok(lines.some((l) => l.includes("Pierrot&#39;s Throat") && l.includes("Stage: 4/4")), lines.join("\n"));
 });

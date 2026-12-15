@@ -5,7 +5,7 @@
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
-import type { Movable, ThrownThing } from "../../engine/movable";
+import { distance, type Movable, type ThrownThing } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -14,7 +14,8 @@ import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Storage } from "./storage";
 import { Human } from "../mobs/human";
 import { Pinpointer } from "./gear";
-import { pick } from "../util";
+import { pick, theName } from "../util";
+import { prompts } from "../input";
 
 const e = escapeHtml;
 const pathVar = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | undefined)?.$type) ?? null;
@@ -45,6 +46,59 @@ export class Box extends Storage {
     const flat = world.spawn<Item>(this.foldable, user.getTurf());
     this.qdel();
     user.putInHands(flat);
+  }
+}
+
+/** /obj/item/storage/box/papersack: the lunch bag. A pen draws one of four designs on an empty one, and something
+ *  sharp cuts eyeholes in the plain and smiley ones for a hat */
+export class PaperSack extends Box {
+  override type = "/obj/item/storage/box/papersack";
+  static readonly designs: Record<string, string> = {
+    None: "A sack neatly crafted out of paper.",
+    NanotrasenStandard: "A standard Nanotrasen paper lunch sack for loyal employees on the go.",
+    SyndiSnacks: "The design on this paper sack is a remnant of the notorious 'SyndieSnacks' program.",
+    Heart: "A paper sack with a heart etched onto the side.",
+    SmileyFace: "A paper sack with a crude smile etched onto the side.",
+  };
+  design = "None";
+  override updateIconState() {
+    this.iconState = this.contents.length ? `${this.itemState}_closed` : this.itemState!;
+  }
+  /** No illustration on this one */
+  override buildOverlays(): Overlay[] {
+    return super.buildOverlays().filter((o) => o.state !== this.illustration);
+  }
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (!this.destroyed) this.updateIcon();
+  }
+  override attackBy(W: Item, user: Mob) {
+    if (W.isType("/obj/item/pen")) {
+      if (this.contents.length) user.toChat(`<span class='warning'>You can't modify ${theName(e(this.name))} with items still inside!</span>`);
+      else void this.drawOn(user);
+      return false;
+    }
+    if (W.sharpness && !this.contents.length) {
+      const plain = this.itemState === "paperbag_None";
+      if (plain || this.itemState === "paperbag_SmileyFace") {
+        user.toChat(`<span class='notice'>You cut eyeholes into ${theName(e(this.name))}${plain ? "" : " and modify the design"}.</span>`);
+        world.spawn(plain ? "/obj/item/clothing/head/papersack" : "/obj/item/clothing/head/papersack/smiley", user.loc);
+        this.qdel();
+        return false;
+      }
+    }
+    return super.attackBy(W, user);
+  }
+  private async drawOn(user: Mob) {
+    const design = await prompts.choose(user, "Select a Design:", [...Object.keys(PaperSack.designs), "Cancel"]);
+    if (!design || this.destroyed) return;
+    if (distance(user, this) > 1) return user.toChat("<span class='warning'>You have moved too far away!</span>");
+    if (design === this.design || design === "Cancel") return;
+    user.toChat(`<span class='notice'>You make some modifications to ${theName(e(this.name))} using your pen.</span>`);
+    this.design = design;
+    this.iconState = this.itemState = `paperbag_${design}`;
+    this.desc = PaperSack.designs[design];
+    this.changed();
   }
 }
 
@@ -266,6 +320,7 @@ export class CleanToolbox extends Toolbox {
 registerType("/obj/item/storage/toolbox", Toolbox);
 registerType("/obj/item/storage/toolbox/mechanical/old/clean", CleanToolbox);
 registerType("/obj/item/storage/box", Box);
+registerType("/obj/item/storage/box/papersack", PaperSack);
 registerType("/obj/item/storage/box/monkeycubes", MonkeyCubeBox);
 registerType("/obj/item/storage/box/cyber_implants", CyberImplantBox);
 registerType("/obj/item/pinpointer/pair", PairPinpointer);

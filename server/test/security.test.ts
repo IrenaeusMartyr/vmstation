@@ -419,8 +419,8 @@ test("security: the input layer", async () => {
   world.changeTurf(at(18, 5), "/turf/closed/wall");
   const eye = at(5, 5);
   const sight = world.visibleMask(5, 5, lvl.z, 7, 7);
-  const whole = p.lightingAround(eye, 7, null);
-  const mine = p.lightingAround(eye, 7, sight);
+  const whole = p.lightingAround(eye.x - 7, eye.y + 7, 15, 15, eye.z, null);
+  const mine = p.lightingAround(eye.x - 7, eye.y + 7, 15, 15, eye.z, sight);
   const has = (L: any, x: number, y: number) => L.sources.some((s: any) => s.x === x && s.y === y);
   const opaqueAt = (L: any, x: number, y: number) => L.opaque[(L.y0 - y) * L.w + (x - L.x0)];
   assert.ok(has(whole, 16, 8) && has(whole, 7, 8) && opaqueAt(whole, 18, 5) === "1", "the whole neighbourhood, as it was sent to everyone");
@@ -430,7 +430,7 @@ test("security: the input layer", async () => {
   assert.equal(opaqueAt(mine, 10, 5), "1", "the wall in sight still stops light");
   // a gap in the wall: the far lamp's light now reaches tiles in sight, so it is sent
   world.changeTurf(at(10, 8), "/turf/open/floor/plasteel");
-  assert.ok(has(p.lightingAround(eye, 7, world.visibleMask(5, 5, lvl.z, 7, 7)), 16, 8));
+  assert.ok(has(p.lightingAround(eye.x - 7, eye.y + 7, 15, 15, eye.z, world.visibleMask(5, 5, lvl.z, 7, 7)), 16, 8));
   world.changeTurf(at(10, 8), "/turf/closed/wall");
   area.dynamicLighting = wasDynamic;
 

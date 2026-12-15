@@ -343,7 +343,7 @@ export class ChemDispenser extends Machinery implements UIHost {
     return super.attackBy(I, user, params);
   }
 
-  getCell() {
+  override getCell() {
     return this.cell;
   }
 

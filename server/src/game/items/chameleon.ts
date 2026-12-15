@@ -22,6 +22,7 @@ import { Drone, DroneSlot } from "../mobs/drone";
 import { JOBS, outfitPath, type Job } from "../jobs";
 import { prompts } from "../input";
 import { pick } from "../util";
+import { addGpsComponent } from "../components/gps";
 
 const EMP_RANDOMISE_TIME = 300;
 /** ABSTRACT in item_flags */
@@ -416,6 +417,15 @@ class ChameleonMask extends Mask {
   }
 }
 
+/** /obj/item/clothing/mask/chameleon/gps: the lavaland syndicate's comms agent can be tracked */
+class ChameleonGpsMask extends ChameleonMask {
+  override type = "/obj/item/clothing/mask/chameleon/gps";
+  override initialize() {
+    super.initialize();
+    addGpsComponent(this, "Encrypted Signal");
+  }
+}
+
 /** /obj/item/storage/belt/chameleon: ComponentInitialize() makes its storage silent */
 class ChameleonBelt extends Belt {
   override type = "/obj/item/storage/belt/chameleon";
@@ -505,6 +515,7 @@ class DroneCamomask extends ChameleonMask {
 }
 
 registerType("/obj/item/clothing/mask/chameleon", ChameleonMask);
+registerType("/obj/item/clothing/mask/chameleon/gps", ChameleonGpsMask);
 registerType("/obj/item/storage/belt/chameleon", ChameleonBelt);
 registerType("/obj/item/clothing/head/chameleon/drone", DroneCamogear);
 registerType("/obj/item/clothing/mask/chameleon/drone", DroneCamomask);

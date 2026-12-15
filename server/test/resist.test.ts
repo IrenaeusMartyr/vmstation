@@ -58,7 +58,7 @@ test("resist", async () => {
 
   // ---- buckled and cuffed ----
   const chair = world.spawn<any>("/obj/structure/chair", here);
-  await chair.buckleMob(H, H);
+  chair.buckleMob(H, false, false);
   assert.equal(H.buckledTo, chair, "buckled");
   const cuffs2 = world.spawn<any>("/obj/item/restraints/handcuffs", null);
   H.equipToSlot(cuffs2, "handcuffed", true);

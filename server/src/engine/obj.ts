@@ -39,7 +39,7 @@ export const INDESTRUCTIBLE = 64;
 export const FREEZE_PROOF = 128;
 
 /** The armour datum's ratings */
-const ARMOR_RATINGS: readonly ArmorType[] = ["melee", "bullet", "laser", "energy", "bomb", "bio", "rad", "fire", "acid"];
+export const ARMOR_RATINGS: readonly ArmorType[] = ["melee", "bullet", "laser", "energy", "bomb", "bio", "rad", "fire", "acid"];
 /** GLOB.fire_overlay */
 export const FIRE_OVERLAY: Overlay = { icon: "icons/effects/fire", state: "fire" };
 /** GLOB.acid_overlay */
@@ -103,6 +103,20 @@ function text2access(text: string): number[] {
 }
 
 export class Obj extends Movable {
+  /** setAnchored() */
+  setAnchored(v: boolean) {
+    this.anchored = v;
+  }
+  /** obj/buckle_mob(): whoever is buckled to something burning catches fire */
+  override buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    if (!super.buckleMob(M, force, checkLoc, user)) return false;
+    if (this.resistanceFlags & ON_FIRE) {
+      const L = M as Mob & { adjustFireStacks(n: number): void; igniteMob(): void };
+      L.adjustFireStacks(1);
+      L.igniteMob();
+    }
+    return true;
+  }
   /** ADD_TRAIT()/REMOVE_TRAIT() on an object: each trait with the sources that gave it */
   private objTraits: Map<Trait, Set<string>> | null = null;
   /** ADD_TRAIT(src, trait, source) */
@@ -255,8 +269,10 @@ export class Obj extends Movable {
   /** Does `user` have access? Checks their id card. Silicons always do */
   allowed(user: Mob | null): boolean {
     if (!user) return false;
-    // COMSIG_MOB_ALLOWED: something on the mob grants access everywhere (the abductors' access gland)
-    if ((user as Mob & { allowedOverride?: (o: Obj) => boolean }).allowedOverride?.(this)) return true;
+    // COMSIG_MOB_ALLOWED: something in the mob grants access (an access gland, subdermal ID nanites)
+    const out = { granted: false };
+    world.events.emit("mobAllowed", user, this, out);
+    if (out.granted) return true;
     if (user.hasUnlimitedAccess()) return true;
     return this.checkAccessList(user.getAccess());
   }
@@ -304,12 +320,25 @@ export class Obj extends Movable {
     return r;
   }
 
-  /** Take damage. Returns how much was actually taken */
-  /** attacked_by(): hit with an item */
-  attackedBy(I: Item, user: Mob) {
-    this.visibleMessage(`<span class='danger'>${user.name} has hit ${this.name} with ${I.name}!</span>`);
-    this.takeDamage(I.force, I.damtype === "fire" ? "burn" : "brute", "melee");
+  /** plunger_act(): true when the plunging takes the place of the blow */
+  plungerAct(_plunger: Item, _user: Mob, _reinforced: boolean): boolean | Promise<boolean> {
+    return false;
   }
+
+  /** attacked_by(): hit with an item. Only witnesses close by and the attacker see a hit message */
+  attackedBy(I: Item, user: Mob) {
+    if (I.force)
+      user.visibleMessage(
+        `<span class='danger'>${escapeHtml(user.name)} hits ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`,
+        `<span class='danger'>You hit ${escapeHtml(this.name)} with ${escapeHtml(I.name)}!</span>`,
+        undefined,
+        user,
+        COMBAT_MESSAGE_RANGE,
+      );
+    if (I.damtype === "brute" || I.damtype === "fire") this.takeDamage(I.force, I.damtype === "fire" ? "burn" : "brute", "melee");
+  }
+
+  /** Take damage. Returns how much was actually taken */
 
   takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: ArmorType | null = "melee", sound = true, _attackDir = 0, armourPenetration = 0): number {
     // taking damage after deletion
@@ -433,7 +462,7 @@ export class Obj extends Movable {
     let currentIntegrity = this.objIntegrity;
     const currentMax = this.maxIntegrity;
     if (currentIntegrity !== 0 && currentMax !== 0) {
-      currentIntegrity = Math.max(1, Math.round((currentIntegrity / currentMax) * newMax));
+      currentIntegrity = Math.max(1, Math.floor((currentIntegrity / currentMax) * newMax));
       this.objIntegrity = currentIntegrity;
     }
     this.maxIntegrity = newMax;
@@ -479,7 +508,7 @@ export class Obj extends Movable {
    */
   acidProcessing(): boolean {
     if (!(this.resistanceFlags & ACID_PROOF)) {
-      const loss = Math.round(Math.sqrt(this.acidLevel) * 0.1);
+      const loss = Math.floor(Math.sqrt(this.acidLevel) * 0.1);
       const armor: Partial<Record<ArmorType, number>> = { ...this.armor };
       for (const armourValue of ARMOR_RATINGS) {
         if (armourValue === "acid" || armourValue === "fire") continue;
@@ -487,9 +516,9 @@ export class Obj extends Movable {
       }
       this.armor = armor;
       if (Math.random() < 0.33) this.playSound("sound/items/welder.ogg", 150, true);
-      this.takeDamage(Math.min(1 + Math.round(Math.sqrt(this.acidLevel) * 0.3), 300), "burn", "acid", false);
+      this.takeDamage(Math.min(1 + Math.floor(Math.sqrt(this.acidLevel) * 0.3), 300), "burn", "acid", false);
     }
-    this.acidLevel = Math.max(this.acidLevel - (5 + 3 * Math.round(Math.sqrt(this.acidLevel))), 0);
+    this.acidLevel = Math.max(this.acidLevel - (5 + 3 * Math.floor(Math.sqrt(this.acidLevel))), 0);
     return this.acidLevel > 0;
   }
 
@@ -552,7 +581,7 @@ export class Obj extends Movable {
     // As long as it stays as anchored as it was and can still be secured
     if (await I.useTool(this, user, time, 50, 0, () => this.anchored === prevAnchored && this.canBeUnfastenWrench(user, true) === SUCCESSFUL_UNFASTEN)) {
       user.toChat(`<span class='notice'>You ${this.anchored ? "un" : ""}secure ${escapeHtml(this.name)}.</span>`);
-      this.anchored = !this.anchored;
+      this.setAnchored(!this.anchored);
       this.playSound("sound/items/deconstruct.ogg", 50, true);
       world.events.emit("objUnfastenWrench", this, this.anchored);
       return SUCCESSFUL_UNFASTEN;
@@ -572,7 +601,8 @@ export class Obj extends Movable {
 
   /** Whacked with an item. Default: take damage if it's got force */
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
-    return !!(this.objFlags & CAN_BE_HIT) && item.attackObj(this, user);
+    if (this.objFlags & CAN_BE_HIT) item.attackObj(this, user);
+    return false;
   }
 
   /** attack_generic(): an alien's slash, an animal's bite or a slime's touch. Only brute and burn hurt an obj */

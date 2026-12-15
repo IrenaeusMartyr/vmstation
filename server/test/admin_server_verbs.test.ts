@@ -109,12 +109,12 @@ test("admin server and mapping verbs", async () => {
 
   // Possess Obj and Release Obj
   const toolbox: any = world.spawn("/obj/item/storage/toolbox/mechanical", floors[2]);
-  await run("possess", { id: toolbox.id });
+  await run("possess_obj", { id: toolbox.id });
   assert.equal(ah.controlObject, toolbox);
   assert.equal(ah.loc, toolbox);
   assert.equal(ah.realName, toolbox.name);
   ah.clientMove(1);
-  await run("release");
+  await run("release_obj");
   assert.equal(ah.controlObject, null);
   assert.equal(ah.realName, "Ada Admin");
   assert.equal(ah.loc, toolbox.getTurf());

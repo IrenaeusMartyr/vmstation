@@ -5,7 +5,7 @@ import "../styles/ui-themes.css";
 import "../styles/goonchat-white.css";
 import "../styles/goonchat-dark.css";
 import Phaser from "phaser";
-import { S2C, C2S, ChatType, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
+import { S2C, C2S, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { IN_PANEL, net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -27,8 +27,10 @@ import "./kinds_toys";
 import "./kinds_ntos";
 import "./kinds_mining";
 import "./kinds_launchpad";
+import "./kinds_atmos";
+import "./kinds_tgui";
 import "./kinds_schedule";
-import { askText, openLink } from "./dialogs";
+import { openLink } from "./dialogs";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;
@@ -226,6 +228,7 @@ net.on(S2C.clientPrefs, (d: ClientPrefsPacket) => {
 });
 net.on(S2C.fitViewport, () => fitViewport());
 net.on(S2C.inputGet, (d: { id: number }) => net.send(C2S.inputText, { id: d.id, text: chat.inputBoxText() }));
+net.on(S2C.ping, (d: { id: number }) => net.send(C2S.ping, { id: d.id }));
 net.on(S2C.inputSet, (d: { text: string }) => chat.setInputText(d.text ?? ""));
 // window_flash(): the tab's title blinks until the player looks at it
 net.on(S2C.windowFlash, () => {
@@ -289,10 +292,6 @@ net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }
 net.on("open:link", (d: { url: string }) => openLink(d.url));
 net.on("open:say", (d: { mode: any }) => chat.focus(d.mode));
 net.on("open:changelog", () => void showChangelog());
-net.on("ai:announce", async () => {
-  const t = await askText("A.I. Announcement (read out loud to the station):");
-  if (t) net.verb("ai_announce", { text: t });
-});
 type ContextItem = { label: string; verb: string; args?: Record<string, unknown> };
 net.on("context", (d: { id: number; name: string; items: ContextItem[]; atoms?: { id: number; name: string; items: ContextItem[] }[] }) => showContext(d));
 

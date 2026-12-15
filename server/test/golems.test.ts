@@ -67,12 +67,13 @@ test("golems", async () => {
   assert.ok(shell.destroyed && silver.amount === 2, "used ten sheets");
   const spawner = at(2).contents.find((c: any) => c.isType("/obj/effect/mob_spawn/human/golem"));
   assert.ok(spawner && spawner.mobSpecies === "/datum/species/golem/silver" && spawner.owner === maker, "a servant silver golem shell");
-  const player: any = { mob: null, setMob(m: any) { this.mob = m; }, toChat() {} };
+  const { mindOf } = await import("../src/game/mind");
+  const player: any = { mob: null, setMob(m: any) { this.mob = m; m.mind = mindOf(m); }, toChat() {} };
   const { SSticker } = await import("../src/game/ticker");
   SSticker.phase = "playing" as any;
   spawner.create(player);
   assert.ok(player.mob && player.mob.speciesId === "silver golem" && player.mob.hasTrait(Trait.Holy), "a silver golem rises");
-  assert.equal(player.mob.job, "Servant Golem");
+  assert.equal(player.mob.mind.assignedRole, "Servant Golem");
 
   // Cloth golems fall into a pile and rise again
   const cloth = human(3);

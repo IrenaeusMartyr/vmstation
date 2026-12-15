@@ -1,6 +1,6 @@
 // /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
 // this is the base, the details are in game/mobs/
-import { ChatType, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
+import { ChatType, dirTo, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
@@ -9,6 +9,7 @@ import { getStepMultiz, type Turf } from "./turf";
 import type { Player } from "../net/player";
 import type { Mind } from "../game/mind";
 import { world } from "./world";
+import { initial } from "./typetree";
 import { escapeHtml } from "./atom";
 import { fullscreenPacket, showsWhenDead, type Fullscreen, type FullscreenScreen } from "./fullscreen";
 import { TimerFlag } from "./datum";
@@ -92,6 +93,14 @@ export enum Intent {
   Harm = "harm",
 }
 
+/** show_message() message types */
+export enum MessageType {
+  /** MSG_VISUAL: needs eyes */
+  Visual = 1,
+  /** MSG_AUDIBLE: needs ears */
+  Audible = 2,
+}
+
 /** status_flags: which status effects can be inflicted on a mob */
 export enum StatusFlag {
   CanStun = 1 << 0,
@@ -107,6 +116,10 @@ export class Mob extends Movable {
   /** status_flags */
   statusFlags = StatusFlag.CanStun | StatusFlag.CanKnockdown | StatusFlag.CanUnconscious | StatusFlag.CanPush;
 
+  /** Moves through space under its own power */
+  spacewalk = false;
+  /** Goes along when the shuttle it's on leaves */
+  moveOnShuttle = true;
   /** The player controlling us. null = braindead / npc */
   client: Player | null = null;
   /** faction: the sides this mob is on; mobs that share one leave each other alone */
@@ -249,6 +262,11 @@ export class Mob extends Movable {
     this.client?.toChat(html, type);
   }
 
+  /** show_message(): a message seen or heard. Only the living lose the senses for it */
+  showMessage(msg: string, _type = 0, _altMsg = "", _altType = 0, chat?: ChatType): void {
+    this.toChat(msg, chat);
+  }
+
   /** Sends a chat message from someone (runechat is game/runechat.ts) */
   hearMessage(html: string, type: ChatType, speaker: Atom | null) {
     void speaker;
@@ -271,8 +289,9 @@ export class Mob extends Movable {
     world.speech.deadchat(this, message);
   }
 
-  emote(act: string, intentional = true) {
-    world.emotes.run(this, act, intentional);
+  /** emote(): intentional when the player asked for it, rather than it happening to them */
+  emote(act: string, intentional = false, message = "") {
+    world.emotes.run(this, act, intentional, message);
   }
 
   canSpeak(): boolean {
@@ -329,6 +348,47 @@ export class Mob extends Movable {
     return false;
   }
 
+  /** grab_state: how hard we hold what we pull */
+  grabState = 0;
+  /** set_pull_offsets() and reset_pull_offsets(): where whoever we pull is drawn */
+  setPullOffsets(_M: Mob, _grabState?: number): void {}
+  resetPullOffsets(_M: Mob, _override = false): void {}
+  /** update_mobility(): what we can do now, and whether we lie down */
+  updateMobility(): void {}
+
+  /** can_buckle() and can_unbuckle(): whether we can be buckled to things, and let go of, at all */
+  canBeBuckled(): boolean {
+    return true;
+  }
+  canBeUnbuckled(): boolean {
+    return true;
+  }
+  /** mob/buckle_mob(): most mobs are dense, so whoever is next to us steps onto our tile first */
+  override buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    if (M.buckledTo) return false;
+    const T = this.getTurf();
+    if (T && M.loc !== T) {
+      const density = this.density;
+      this.density = false;
+      const stepped = M.step(dirTo(M.x, M.y, T.x, T.y));
+      this.density = density;
+      if (!stepped) return false;
+    }
+    return super.buckleMob(M, force, checkLoc, user);
+  }
+  override postBuckleMob(M: Mob) {
+    M.pixelY = Number(initial(M.type, "pixelY") ?? 0) + M.mobBucklingHeight(this);
+    if (M.layer < this.layer) M.layer = this.layer + 0.1;
+  }
+  override postUnbuckleMob(M: Mob) {
+    M.layer = Number(initial(M.type, "layer") ?? 4);
+    M.pixelY = Number(initial(M.type, "pixelY") ?? 0);
+  }
+  /** get_mob_buckling_height(): how high up we sit on another mob */
+  mobBucklingHeight(_seat: Mob): number {
+    return 9;
+  }
+
   /** Can we take a step right now */
   canMove(): boolean {
     return this.stat === Stat.Conscious && !this.buckledTo;
@@ -367,7 +427,7 @@ export class Mob extends Movable {
 
   /** deciseconds per tile */
   movementDelay(): number {
-    return this.moveIntent === "walk" ? 4 : 1;
+    return 0;
   }
 
   /** face_atom(): turn toward what was clicked; something on our own tile is faced by where it's drawn */
@@ -455,8 +515,10 @@ export class Mob extends Movable {
         if (A instanceof Mob) this.changeNextMove(CLICK_CD_MELEE);
         this.unarmedAttack(A, true);
       }
-    } else if (W) W.afterAttack(A, this, false, params);
-    else this.rangedAttack(A, params);
+    } else if (W) {
+      world.events.emit("itemAfterAttack", W, A, this, false);
+      W.afterAttack(A, this, false, params);
+    } else this.rangedAttack(A, params);
   }
 
   /** DblClickOn(): ignored by default; the first click of the pair already went through ClickOn() */
@@ -637,6 +699,9 @@ export class Mob extends Movable {
   }
 
   swapHand() {
+    // Both hands are on a two-handed weapon
+    const held = this.getActiveHeld() as (Item & { wielded?: unknown }) | null;
+    if (held?.wielded) return this.toChat(`<span class='warning'>Your other hand is too busy holding ${escapeHtml(held.name)}.</span>`);
     this.activeHand = 1 - this.activeHand;
     this.updateHud();
   }
@@ -743,9 +808,13 @@ export class Mob extends Movable {
     return false;
   }
 
-  /** dropItemToGround(): mobs that only hold things drop them */
+  /** dropItemToGround(): held or just inside them, it ends up on the floor */
   dropItemToGround(item: Item): boolean {
-    return this.dropItem(item);
+    if (this.isHolding(item) || item.loc !== this) return this.dropItem(item);
+    if (item.itemFlags & NODROP) return false;
+    item.forceMove(this.getTurf());
+    item.dropped(this);
+    return true;
   }
 
   // ---- the strip panel (mob.dm) ----
@@ -775,7 +844,7 @@ export class Mob extends Movable {
     const t = this.getTurf();
     if (t) item.forceMove(t);
     else item.qdel();
-    item.layer = 3;
+    item.resetLayer();
     item.dropped(this);
     return true;
   }
@@ -786,7 +855,7 @@ export class Mob extends Movable {
     if (item.itemFlags & NODROP) return false;
     this.unequip(item);
     item.forceMove(dest);
-    item.layer = 3;
+    item.resetLayer();
     return true;
   }
 

@@ -329,7 +329,7 @@ export class Piano extends Structure implements UIHost {
   override initialize() {
     super.initialize();
     this.song = new Song("piano", this);
-    if (prob(50) && this.iconState === initial(this.type, "icon_state")) {
+    if (prob(50) && this.iconState === initial(this.type, "iconState")) {
       this.name = "space minimoog";
       this.desc = "This is a minimoog, like a space piano, but more spacey!";
       this.iconState = "minimoog";

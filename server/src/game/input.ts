@@ -7,6 +7,7 @@ import type { Player } from "../net/player";
 import { registerUI } from "./ui";
 import type { Atom } from "../engine/atom";
 import { showRadialMenu, type RadialChoice, type RadialOptions } from "./radial";
+import { Movable } from "../engine/movable";
 import { Obj } from "../engine/obj";
 
 /** Who is asked: a mob's player, or a player still in the lobby (the original's new_player mob) */
@@ -15,6 +16,11 @@ type Asked = Mob | Player;
 const clientOf = (user: Asked): Player | null => ("openWindow" in user ? user : user.client);
 
 const pendingChoices = new Map<Asked, (v: string | null) => void>();
+
+/** A file comes in pieces no longer than this, before the answer that says it is whole; none may be larger in all */
+const FILE_PIECE = 32768;
+const MAX_FILE = 16 * 1024 * 1024;
+const pendingFiles = new Map<Asked, (piece: string, name: string) => void>();
 
 /** Replaceable, so tests can answer for the player */
 export const prompts = {
@@ -58,13 +64,27 @@ export const prompts = {
   },
   /** show_radial_menu(): a ring of choices around an atom; the key of the one picked, or null */
   radial: (user: Mob, anchor: Atom, choices: RadialChoice[], opts?: RadialOptions): Promise<string | null> => showRadialMenu(user, anchor, choices, opts),
-  /** input() as file: the text of a file the player picks, or null */
-  file: (user: Asked, title: string, prompt: string): Promise<string | null> => {
+  /** input() as file: the name and text of a file the player picks, or null */
+  file: (user: Asked, title: string, prompt: string): Promise<{ name: string; text: string } | null> => {
     const p = clientOf(user);
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
     return new Promise((resolve) => {
-      pendingChoices.set(user, resolve);
+      let name = "";
+      const pieces: string[] = [];
+      pendingFiles.set(user, (piece, of) => {
+        name = of;
+        pieces.push(piece);
+        if (pieces.length * FILE_PIECE <= MAX_FILE) return;
+        pendingFiles.delete(user);
+        pendingChoices.delete(user);
+        p.toChat("<span class='warning'>That file is too large.</span>");
+        resolve(null);
+      });
+      pendingChoices.set(user, (v) => {
+        pendingFiles.delete(user);
+        resolve(v === null ? null : { name, text: pieces.join("") });
+      });
       p.openWindow({ id: "fileinput:inputprompt", kind: "fileinput", title, width: 360, height: 160, data: { ui: "inputprompt", action: "file", arg: "v", prompt } });
     });
   },
@@ -161,9 +181,21 @@ world.events.on("uiClosed", (p: Player, id: string) => {
 });
 
 Obj.chooseSkin = (M, title, options) => prompts.choose(M, title, options);
+/** An input() list of mobs, told apart by number where they share a name */
+Movable.chooseBuckled = async (user, mobs) => {
+  const byName = new Map<string, Mob>();
+  for (const m of mobs) {
+    let name = m.name;
+    for (let i = 2; byName.has(name); i++) name = `${m.name} (${i})`;
+    byName.set(name, m);
+  }
+  const picked = await prompts.choose(user, "Who do you wish to unbuckle?", [...byName.keys()]);
+  return picked ? byName.get(picked) ?? null : null;
+};
 
-registerUI("inputprompt", (p, _action, params) => {
+registerUI("inputprompt", (p, action, params) => {
   const asked = p.mob && pendingChoices.has(p.mob) ? p.mob : p;
+  if (action === "filepiece") return void pendingFiles.get(asked)?.(String(params.v ?? "").slice(0, FILE_PIECE), String(params.name ?? ""));
   const r = pendingChoices.get(asked);
   pendingChoices.delete(asked);
   r?.(params.v === undefined || params.v === null ? null : String(params.v));

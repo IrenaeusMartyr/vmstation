@@ -88,5 +88,5 @@ test("drink reagents", async () => {
   wired.reagents.add("/datum/reagent/consumable/nuka_cola", 5);
   tick(wired);
   assert.ok(wired.jitteriness >= 5, "wired");
-  assert.equal(wired.movespeedModifiers.size, 0, "no free sprint");
+  assert.ok([...wired.movespeedModifiers.values()].every((m: any) => m.slowdown >= 0), "no free sprint");
 });

@@ -24,6 +24,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { prompts } from "../input";
 
 const e = escapeHtml;
 const HEAD = 1 << 0;
@@ -201,7 +202,10 @@ export class Under extends Clothing {
     if (this.hasSensor === LOCKED_SENSORS) return user.toChat("The controls are locked.");
     if (this.hasSensor === BROKEN_SENSORS) return user.toChat("The sensors have shorted out!");
     if (this.hasSensor <= NO_SENSORS) return user.toChat("This suit does not have any sensors.");
-    user.client?.openWindow({ id: `picker:sensors${this.id}`, kind: "picker", title: "Suit Sensor Mode", width: 260, height: 220, data: { ui: "suitsensors", action: "set", arg: "mode", extra: { suit: this.id }, options: SENSOR_MODES.map((n, i) => ({ id: String(i), name: n + (i === this.sensorMode ? " (current)" : "") })) } });
+    const options = SENSOR_MODES.map((n, i) => (i === this.sensorMode ? `${n} (current)` : n));
+    void prompts.choose(user, "Suit Sensor Mode", options).then((m) => {
+      if (m) this.setSensorMode(user, options.indexOf(m));
+    });
   }
   setSensorMode(user: Mob, mode: number) {
     if (!user.adjacent(this) && !user.holds(this)) return user.toChat("<span class='warning'>You have moved too far away!</span>");
@@ -241,11 +245,6 @@ export class Under extends Clothing {
     super.dropped(user);
   }
 }
-registerUI("suitsensors", (p, _action, params) => {
-  const s = world.get(Number(params.suit));
-  if (p.mob && s instanceof Under) s.setSensorMode(p.mob, Number(params.mode));
-});
-
 export class Accessory extends Clothing {
   override type = "/obj/item/clothing/accessory";
   aboveSuit = false;
@@ -383,6 +382,17 @@ export class Helmet extends Clothing {
   override type = "/obj/item/clothing/head/helmet";
   canFlashlight = false;
   attachedLight: Flashlight | null = null;
+  /** can_toggle: it has a visor to raise, or a siren to set off */
+  canToggle = false;
+  override up = false;
+  toggleCooldown = 0;
+  toggleMessage = "";
+  altToggleMessage = "";
+  /** What it sounds like, over and over, while it's on */
+  activeSound: string | null = null;
+  visorFlagsInv = 0;
+  visorFlagsCover = 0;
+  private lastToggle = -Infinity;
   override initialize() {
     super.initialize();
     this.canFlashlight = this.isType("/obj/item/clothing/head/helmet/sec") || !!resolvedVars(this.type).canFlashlight;
@@ -397,7 +407,8 @@ export class Helmet extends Clothing {
   }
   override updateIconState() {
     const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-flight(-on)?$/, "");
-    this.iconState = this.attachedLight ? `${base}-flight${this.attachedLight.on ? "-on" : ""}` : base;
+    if (this.up) this.iconState = `${base}up`;
+    else this.iconState = this.attachedLight ? `${base}-flight${this.attachedLight.on ? "-on" : ""}` : base;
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/flashlight/seclite") && this.canFlashlight && !this.attachedLight) {
@@ -436,7 +447,24 @@ export class Helmet extends Clothing {
   }
   override attackSelf(user: Mob) {
     if (this.attachedLight) return this.toggleHelmlight(user);
+    if (this.canToggle) return this.toggleVisor(user);
     return super.attackSelf(user);
+  }
+  private toggleVisor(user: Mob) {
+    if (user.incapacitated() || world.time <= this.lastToggle + this.toggleCooldown) return;
+    this.lastToggle = world.time;
+    this.up = !this.up;
+    this.flagsInv ^= this.visorFlagsInv;
+    this.flagsCover ^= this.visorFlagsCover;
+    this.updateIcon();
+    user.toChat(`${this.up ? this.altToggleMessage : this.toggleMessage} ${e(this.theName())}`);
+    user.updateIcon();
+    if (this.up) this.soundSiren();
+  }
+  private soundSiren() {
+    if (!this.activeSound || !this.up || this.destroyed) return;
+    this.playSound(this.activeSound, 100, false, 4);
+    this.addTimer(() => this.soundSiren(), 15);
   }
   override contextVerbs(user: Mob) {
     const v = super.contextVerbs(user);

@@ -1,7 +1,6 @@
 // The constructs' spells (modules/spells/spell_types/construct_spells.dm): the Artificer's lesser construct shells,
 // cult floors and walls, soulstones and lesser magic missiles; the Juggernaut's shield and gauntlet echo; the Wraith's
 // phase shift; the Harvester's area conversion; and the cult's paralysing smoke, abyssal gaze and dominate.
-import { Effect } from "../effects/effects";
 import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -118,17 +117,6 @@ export class SummonSoulstonePurified extends SummonSoulstoneNoncult {
   override summonType = ["/obj/item/soulstone/anybody/purified"];
 }
 
-/** /obj/effect/forcefield/cult: a short-lived barrier */
-export class CultForcefield extends Effect {
-  override type = "/obj/effect/forcefield/cult";
-  override anchored = true;
-  override density = true;
-  override initialize() {
-    super.initialize();
-    // Forcefields last thirty seconds
-    this.addTimer(() => this.qdel(), 300);
-  }
-}
 export class CultShield extends Forcewall {
   override type = `${SPELL}/targeted/forcewall/cult`;
   override name = "Shield";
@@ -348,7 +336,6 @@ export class JuggernautProjectile extends SpellProjectile {
   }
 }
 
-registerType("/obj/effect/forcefield/cult", CultForcefield);
 registerType("/obj/item/projectile/magic/spell/magic_missile/lesser", LesserMagicMissileProjectile);
 registerType("/obj/item/projectile/magic/spell/juggernaut", JuggernautProjectile);
 

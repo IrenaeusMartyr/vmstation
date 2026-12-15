@@ -222,7 +222,7 @@ export class VrSleeper extends Machinery implements UIHost {
   /** False for sleepers that always put you in the same body, or one-life games */
   protected allowCreatingVrHumans = true;
   protected onlyCurrentUserCanInteract = false;
-  uiKind = "tgui_page";
+  uiKind = "vr_sleeper";
   uiSize: [number, number] = [475, 340];
 
   override initialize() {
@@ -287,7 +287,7 @@ export class VrSleeper extends Machinery implements UIHost {
   }
 
   /** MouseDrop_T() */
-  mouseDrop(target: Atom, user: Mob) {
+  override mouseDrop(target: Atom, user: Mob) {
     if (!(user instanceof Living)) return false;
     if (user.stat || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Carbon) || !user.isAdvancedToolUser()) return false;
     if (user.lying) return false;
@@ -299,28 +299,14 @@ export class VrSleeper extends Machinery implements UIHost {
     return !user.incapacitated() && (user === this.occupant || user.adjacent(this));
   }
 
-  /** ui_data(), drawn as vr_sleeper.ract does */
   uiData(user: Mob) {
     const v = this.vrHuman && !this.vrHuman.destroyed ? this.vrHuman : null;
-    const btn = (icon: string, label: string, action: SleeperAction) => `<a data-act='${action}' data-p='{}'><i class='fa fa-${icon}'></i> ${label}</a>`;
-    const l: string[] = [];
-    if (this.youDieInTheGameYouDieForReal) l.push("<div class='notice'>Safety restraints disabled.</div>");
-    l.push("<h3>Virtual Avatar</h3><div class='statusDisplay'>");
-    if (v) {
-      const state = v.health > v.maxHealth / 1.5 ? "good" : v.health > v.maxHealth / 3 ? "average" : "bad";
-      const pct = Math.max(0, Math.min(100, (v.health / v.maxHealth) * 100));
-      const colour = state === "good" ? "#4f7529" : state === "average" ? "#cd7a0d" : "#bd2020";
-      l.push(`<div><span class='statusLabel'>Name:</span> ${e(v.name)}</div>`);
-      l.push(`<div><span class='statusLabel'>Status:</span> ${statusOf(v.stat)}</div>`);
-      l.push(`<div><span class='statusLabel'>Health:</span> <span class='bar'><span style='display:block;height:100%;width:${pct}%;background:${colour}'></span>`);
-      l.push(`<span style='position:absolute;inset:0;text-align:center;line-height:16px'>${Math.round(v.health)}/${v.maxHealth}</span></span></div>`);
-    } else l.push("No Virtual Avatar detected");
-    l.push("</div><h3>VR Commands</h3><div class='statusDisplay'>");
-    l.push(btn(this.stateOpen ? "times" : "plus", `${this.stateOpen ? "Close" : "Open"} the VR Sleeper`, SleeperAction.ToggleOpen));
-    if (user === this.occupant) l.push(btn("signal", "Connect to VR", SleeperAction.Connect));
-    if (v) l.push(btn("ban", "Delete Virtual Avatar", SleeperAction.DeleteAvatar));
-    l.push("</div>");
-    return { html: l.join("") };
+    return {
+      vr_avatar: v && { name: v.name, status: statusOf(v.stat), health: v.health, maxhealth: v.maxHealth },
+      toggle_open: this.stateOpen,
+      emagged: this.youDieInTheGameYouDieForReal,
+      isoccupant: user === this.occupant,
+    };
   }
 
   /** ui_act() */

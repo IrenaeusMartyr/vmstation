@@ -28,13 +28,7 @@ addVerb({
   label: "Track With Camera",
   category: "AI Commands",
   available: isAI,
-  run: async (p) => {
-    const ai = p.mob as AI;
-    const list = ai.trackableMobs();
-    const choice = await prompts.choose(ai, "Track who?", [...list.keys()]);
-    const target = choice ? list.get(choice) : null;
-    if (target) ai.aiActualTrack(target);
-  },
+  run: (p) => void (p.mob as AI).aiCameraTrack(),
 });
 
 // ---- VOX (say.dm) ----
@@ -61,24 +55,26 @@ addVerb({
   label: "Make Vox Announcement",
   category: "AI Commands",
   available: isAI,
-  run: async (p) => {
-    const ai = p.mob as AI;
-    if (announcingVox > world.time) return void ai.toChat(`<span class='notice'>Please wait ${Math.ceil((announcingVox - world.time) / 10)} seconds.</span>`);
-    const message = await prompts.text(ai, "Announcement", "WARNING: Misuse of this verb can result in you being job banned. More help is available in 'Announcement Help'", 1024);
-    if (message !== null) ai.lastVoxAnnouncement = message;
-    if (!message || announcingVox > world.time) return;
-    if (ai.incapacitated()) return;
-    if (ai.controlDisabled) return void ai.toChat("<span class='warning'>Wireless interface disabled, unable to interact with announcement PA.</span>");
-    let words = message.trim().split(" ");
-    if (words.length > 30) words = words.slice(0, 30);
-    words = words.map((w) => w.trim().toLowerCase()).filter((w) => w);
-    const incorrect = words.filter((w) => !voxSounds()[w]);
-    if (incorrect.length) return void ai.toChat(`<span class='notice'>These words are not available on the announcement system: ${escapeHtml(incorrect.join(", "))}.</span>`);
-    announcingVox = world.time + VOX_DELAY;
-    log(LogCategory.Game, `${ai.userkey}/${ai.name} made a vocal announcement with the following message: ${message}.`);
-    for (const w of words) playVoxWord(w, ai.z, null);
-  },
+  run: (p) => void announcement(p.mob as AI),
 });
+/** announcement() */
+async function announcement(ai: AI) {
+  if (announcingVox > world.time) return void ai.toChat(`<span class='notice'>Please wait ${Math.ceil((announcingVox - world.time) / 10)} seconds.</span>`);
+  const message = await prompts.text(ai, "Announcement", "WARNING: Misuse of this verb can result in you being job banned. More help is available in 'Announcement Help'", 1024);
+  if (message !== null) ai.lastVoxAnnouncement = message;
+  if (!message || announcingVox > world.time) return;
+  if (ai.incapacitated()) return;
+  if (ai.controlDisabled) return void ai.toChat("<span class='warning'>Wireless interface disabled, unable to interact with announcement PA.</span>");
+  let words = message.trim().split(" ");
+  if (words.length > 30) words = words.slice(0, 30);
+  words = words.map((w) => w.trim().toLowerCase()).filter((w) => w);
+  const incorrect = words.filter((w) => !voxSounds()[w]);
+  if (incorrect.length) return void ai.toChat(`<span class='notice'>These words are not available on the announcement system: ${escapeHtml(incorrect.join(", "))}.</span>`);
+  announcingVox = world.time + VOX_DELAY;
+  log(LogCategory.Game, `${ai.userkey}/${ai.name} made a vocal announcement with the following message: ${message}.`);
+  for (const w of words) playVoxWord(w, ai.z, null);
+}
+world.events.on("aiVoxAnnouncement", (ai: AI) => void announcement(ai));
 
 // ---- the hologram (ai.dm ai_hologram_change) ----
 const ANIMALS: Record<string, [string, string]> = {

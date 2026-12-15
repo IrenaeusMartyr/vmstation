@@ -16,7 +16,7 @@ import { beam } from "../effects/beam";
 import { newtonianMove } from "../mobs/spacemove";
 import { Carbon, Human, adjustEarDamageOf } from "../mobs/human";
 import { Space } from "../turfs/turfs";
-import { messageAdmins, messageAdminsHtml } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { adminLookupFlw, adminVerboseJmp } from "../admin_links";
 import { areaCoord, keyName } from "../investigate";
 import { href, sendByjax } from "../browse";

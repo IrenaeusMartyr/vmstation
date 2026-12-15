@@ -34,7 +34,7 @@ test("mood", async () => {
   for (let i = 0; i < 600; i++) mood.process();
   assert.ok(mood.sanity < 25, `sanity ${mood.sanity}`);
   assert.equal(h.critThreshold, 10, "major insanity penalty");
-  assert.equal(h.sanitySlowdown, 1);
+  assert.equal(h.movespeedModifiers.get("MOOD_SANITY")?.slowdown, 1);
   // hugs
   const friend = world.spawn<any>("/mob/living/carbon/human", t);
   world.events.emit("hugged", h, friend);

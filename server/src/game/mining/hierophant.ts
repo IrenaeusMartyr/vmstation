@@ -110,6 +110,15 @@ export class HierophantWall extends HierophantEffect {
   override type = "/obj/effect/temp_visual/hierophant/wall";
   override density = true;
   override anchored = true;
+  override initialize() {
+    super.initialize();
+    world.queueSmoothNeighbors(this);
+    world.queueSmooth(this);
+  }
+  override destroy() {
+    world.queueSmoothNeighbors(this);
+    super.destroy();
+  }
   override canPass(mover: Movable) {
     const c = this.caster;
     if (!c || c.destroyed) return false;

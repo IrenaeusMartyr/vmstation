@@ -224,7 +224,7 @@ export class Apc extends PowerMachine implements UIHost {
   uiKind = "apc";
   uiSize: [number, number] = [535, 515];
 
-  getCell() {
+  override getCell() {
     return this.cell;
   }
 
@@ -1063,8 +1063,7 @@ export class Apc extends PowerMachine implements UIHost {
     malf.toChat("Beginning override of APC systems. This takes some time, and you cannot perform other actions during the process.");
     malf.malfhack = this;
     malf.malfhacking = malf.addTimer(() => malf.malfhacked?.(this), 600, TimerFlag.Stoppable);
-    const A = malf.throwAlert?.("hackingapc", "/obj/screen/alert/hackingapc");
-    if (A) A.target = this;
+    malf.throwAlert?.("hackingapc", "/obj/screen/alert/hackingapc");
   }
 
   /** malfoccupy(): shunt the AI's core processes into this APC */
@@ -1324,6 +1323,7 @@ export class Apc extends PowerMachine implements UIHost {
   }
 
   override empAct(severity: number) {
+    super.empAct(severity);
     this.cell?.empAct(severity);
     this.occupier?.empAct(severity);
     this.lighting = 0;

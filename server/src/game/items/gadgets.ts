@@ -12,6 +12,7 @@ import { pick, pThem, pTheyre } from "../util";
 import type { Movable } from "../../engine/movable";
 import { distance } from "../../engine/movable";
 import { composeMessage, MODE_WHISPER, MODE_WHISPER_CRIT, sendSpeech, stars } from "../speech";
+import { Cyborg } from "../mobs/silicon";
 
 // ---- hand labeler ----
 export class HandLabeler extends Item {
@@ -64,6 +65,19 @@ export class HandLabeler extends Item {
       return true;
     }
     return super.attackBy(item, user);
+  }
+}
+/** /obj/item/hand_labeler/borg: never runs out, and the labels come out of the cyborg's cell */
+export class CyborgHandLabeler extends HandLabeler {
+  override type = "/obj/item/hand_labeler/borg";
+  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
+    const startingLabels = this.labelsLeft;
+    super.afterAttack(target, user, proximity);
+    if (!(user instanceof Cyborg)) return;
+    // 50 per label. Magical cyborg paper doesn't come cheap
+    const used = startingLabels - this.labelsLeft;
+    this.labelsLeft = startingLabels;
+    if (used) user.cell?.use(used * 50);
   }
 }
 registerUI("labeler", (p, _a, params) => {
@@ -373,5 +387,6 @@ world.events.on("hearRadio", (radios: readonly (Atom & { canhearRange: number })
 });
 
 registerType("/obj/item/hand_labeler", HandLabeler);
+registerType("/obj/item/hand_labeler/borg", CyborgHandLabeler);
 registerType("/obj/item/tape", Tape);
 registerType("/obj/item/taperecorder", TapeRecorder);

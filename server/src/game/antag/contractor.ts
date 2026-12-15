@@ -35,7 +35,7 @@ import { mindOf, type Mind } from "../mind";
 import type { Player } from "../../net/player";
 import { ContractObjective, CustomObjective } from "./objective";
 import { Traitor } from "./traitor";
-import { pick, rand, shuffle } from "../util";
+import { pick, rand, shuffle, dir2text } from "../util";
 
 const e = escapeHtml;
 
@@ -621,7 +621,7 @@ export class ContractUplinkProgram extends Program {
       let direction: string;
       // Direction calculations for same z-level only: not as precise, but still helpful
       if (curr && dropoffTurf && curr.z === dropoffTurf.z) {
-        direction = DIR_NAMES[dirTo(curr.x, curr.y, dropoffTurf.x, dropoffTurf.y)] ?? "";
+        direction = dir2text(dirTo(curr.x, curr.y, dropoffTurf.x, dropoffTurf.y)).toUpperCase();
         if (curr.area === current.contract.dropoff) direction = "LOCATION CONFIRMED";
       } else direction = "???";
       data.dropoff_direction = direction;
@@ -631,8 +631,6 @@ export class ContractUplinkProgram extends Program {
 }
 registerProgram(ContractUplinkProgram);
 
-/** uppertext(dir2text()) */
-const DIR_NAMES: Record<number, string> = { 1: "NORTH", 2: "SOUTH", 4: "EAST", 8: "WEST", 5: "NORTHEAST", 9: "NORTHWEST", 6: "SOUTHEAST", 10: "SOUTHWEST" };
 
 
 // ---- the contract kit ----

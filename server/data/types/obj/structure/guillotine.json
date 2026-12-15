@@ -9,7 +9,7 @@
    "anchored": true,
    "density": true,
    "maxBuckledMobs": 1,
-   "buckleLying": false,
+   "buckleLying": 0,
    "bucklePreventsPull": true,
    "layer": 4.1,
    "bladeStatus": 1,

@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
-import { Mob, Stat } from "../engine/mob";
+import { Stat } from "../engine/mob";
 import { resolvedVars } from "../engine/typetree";
 import type { Player } from "../net/player";
 import { DATA } from "../config";
@@ -33,6 +33,7 @@ import { addVerb } from "./verbs";
 import { displayTimeText } from "./util";
 import { allAntagHuds } from "./antag/antag_hud";
 import { SSblackbox, FeedbackType } from "./blackbox";
+import { sendNewsReport } from "./news_report";
 
 /** The popcount gather_roundend_feedback() hands to the survivor report */
 interface Popcount {
@@ -367,6 +368,7 @@ function declareCompletion(): void {
   for (const H of allAntagHuds) for (const p of world.players) if (p.mob) H.addHudTo(p.mob);
   // Set the news report and the mode result
   SSticker.recordRoundResult();
+  sendNewsReport(SSticker.newsReport);
   // The antagonists, for the log
   const totalAntagonists = new Map<string, string[]>();
   for (const A of allAntags) {

@@ -24,7 +24,7 @@ import { Light } from "../machinery/lights";
 import { Airlock } from "../machinery/airlock";
 import { DoorTimer } from "../machinery/station";
 import { HOLOGRAM_1 } from "../../engine/atom";
-import { Closet } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import { Scrubber } from "../atmos/unary_devices";
 import { airOf } from "../atmos/air";
 import { Cable } from "../power/power";

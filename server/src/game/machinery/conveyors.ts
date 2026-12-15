@@ -14,9 +14,6 @@ import type { Turf } from "../../engine/turf";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { hasGravity } from "../power/gravity";
 import { addFingerprint, transferFingerprints } from "../forensics";
-import { Living } from "../mobs/living";
-import { Paper } from "../items/paperwork";
-import { log, LogCategory } from "../../log";
 
 /** GLOB.conveyors_by_id: belts and switches by their id */
 const conveyorsById = new Map<string, Set<Conveyor | ConveyorSwitch>>();

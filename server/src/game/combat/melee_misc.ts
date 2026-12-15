@@ -8,8 +8,7 @@ import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "./weapons";
 import { ColourPriority, escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import { Intent } from "../../engine/mob";
+import { Intent, Mob } from "../../engine/mob";
 import { BodyCover, Item, SLOT_BELT, SuicideDamage, WEIGHT_CLASS_SMALL, type AttackType } from "../../engine/item";
 import { NODROP } from "../../engine/mob";
 import type { Bodypart } from "../mobs/bodyparts";
@@ -24,15 +23,14 @@ import { immediateCalculateAdjacentTurfs } from "../atmos/air";
 import { beam, type Beam } from "../effects/beam";
 import type { Supermatter } from "../power/engine";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Trait } from "../../engine/traits";
-import { log, LogCategory } from "../../log";
 import { pTheir, pThem, pTheyre } from "../util";
 import type { Organ } from "../medical/organs";
 import { addFingerprint, makeBloodProof } from "../forensics";
+import { Belt } from "../items/storage";
 
 const e = escapeHtml;
 
@@ -224,6 +222,37 @@ export class BeeSword extends Item {
   override afterAttack(target: Atom, user: Mob) {
     user.changeNextMove(2);
     if (target instanceof Carbon) (target as Carbon & { reagents?: { add(p: string, n: number): number } }).reagents?.add("/datum/reagent/toxin", 4);
+  }
+}
+
+/** /obj/item/storage/belt/sabre: the sheath shows the blade in it, and alt-click draws it */
+class SabreSheath extends Belt {
+  override type = "/obj/item/storage/belt/sabre";
+
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    if (this.contents.length) l.push("<span class='notice'>Alt-click it to quickly draw the blade.</span>");
+    return l;
+  }
+  override altClick(user: Mob) {
+    if (!(user instanceof Carbon) || !user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"))) return false;
+    const I = this.contents[0];
+    if (!(I instanceof Item)) return user.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`), true;
+    user.visibleMessage(`${e(user.name)} takes ${e(I.name)} out of ${e(this.name)}.`, `<span class='notice'>You take ${e(I.name)} out of ${e(this.name)}.</span>`);
+    user.putInHands(I);
+    return true;
+  }
+  override updateIconState() {
+    this.iconState = this.itemState = this.contents.length ? "sheath-sabre" : "sheath";
+    if (this.loc instanceof Mob) this.loc.updateIcon();
+  }
+  override entered(thing: Movable, oldLoc: Atom | null) {
+    super.entered(thing, oldLoc);
+    this.updateIcon();
+  }
+  override exited(thing: Movable, newLoc: Atom | null) {
+    super.exited(thing, newLoc);
+    if (!this.destroyed) this.updateIcon();
   }
 }
 
@@ -523,6 +552,7 @@ registerType("/obj/item/melee/classic_baton/telescopic", TelescopicBaton);
 registerType("/obj/item/melee/classic_baton/telescopic/contractor_baton", ContractorBaton);
 registerType("/obj/item/melee/beesword", BeeSword);
 registerType("/obj/item/melee/sabre", Sabre);
+registerType("/obj/item/storage/belt/sabre", SabreSheath);
 registerType("/obj/item/melee/curator_whip", CuratorWhip);
 registerType("/obj/item/melee/supermatter_sword", SupermatterSword);
 registerType("/obj/item/melee/roastingstick", RoastingStick);

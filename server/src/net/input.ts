@@ -32,6 +32,7 @@ export const MESSAGE_BUDGETS: Readonly<Record<string, number>> = {
   [C2S.drag]: 20,
   [C2S.say]: 5,
   [C2S.inputText]: 10,
+  [C2S.ping]: 5,
   [C2S.typing]: 10,
   [C2S.chatTopic]: 10,
   [C2S.lobby]: 10,
@@ -134,6 +135,9 @@ export function handleInput(p: Player, type: string, payload: any) {
       p.answerInputText(payload.id, typeof payload.text === "string" ? payload.text.slice(0, 2048) : null);
       return;
     }
+    case C2S.ping:
+      if (typeof payload?.id === "number") p.answerPing(payload.id);
+      return;
     case C2S.typing: {
       if (mob) {
         mob.typing = !!payload?.typing;

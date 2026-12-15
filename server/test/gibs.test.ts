@@ -56,7 +56,7 @@ test("gibbing", async () => {
   // Without its bodyparts every organ spills, and the gibs include limbs
   for (const g of gibs) g.qdel();
   const h2 = world.spawn<any>("/mob/living/carbon/human", floor);
-  h2.lying = true;
+  h2.lying = 90;
   const brain2 = h2.contents.find((c: any) => c.isType("/obj/item/organ/brain"));
   h2.gib(false, false, true);
   assert.equal(near("/obj/effect/temp_visual/gib_animation").length, 1, "no animation for a body already down");

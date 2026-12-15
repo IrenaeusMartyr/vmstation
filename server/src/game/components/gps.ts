@@ -16,10 +16,8 @@ import { SSfastprocess } from "../../controllers/subsystems";
 import { Living } from "../mobs/living";
 import { prompts } from "../input";
 import { closeAllFor, openUI, type UIHost } from "../ui";
-import { getAngle } from "../util";
+import { getAngle, dir2text } from "../util";
 
-/** uppertext(dir2text()) */
-const DIR_NAMES: Record<number, string> = { 1: "NORTH", 2: "SOUTH", 4: "EAST", 8: "WEST", 5: "NORTHEAST", 9: "NORTHWEST", 6: "SOUTHEAST", 10: "SOUTHWEST" };
 
 /** GLOB.GPS_list */
 const gpsComponents = new Set<GpsComponent>();
@@ -154,7 +152,7 @@ export class GpsItemComponent extends GpsComponent {
 function signalBearing(signal: Record<string, unknown>, curr: Turf, pos: Turf) {
   signal.dist = Math.max(distance(curr, pos), 0);
   signal.degrees = Math.round(getAngle(curr, pos));
-  const direction = DIR_NAMES[dirTo(curr.x, curr.y, pos.x, pos.y)];
+  const direction = dir2text(dirTo(curr.x, curr.y, pos.x, pos.y)).toUpperCase();
   if (!direction) {
     signal.direction = "CENTER";
     signal.degrees = "N/A";

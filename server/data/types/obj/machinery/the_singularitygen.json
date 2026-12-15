@@ -10,7 +10,7 @@
    "usePower": 0,
    "resistanceFlags": 2,
    "canBuckle": true,
-   "buckleLying": false,
+   "buckleLying": 0,
    "buckleRequiresRestraints": true,
    "energy": 0,
    "creationType": {

@@ -7,10 +7,8 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN, MAINT } from "./machinery";
-import { Computer } from "./computer";
 import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -21,9 +19,9 @@ import { doSparks } from "../effects/effects";
 import { ACCESS } from "../access";
 import { log, LogCategory } from "../../log";
 import { displayTimeText } from "../util";
+import { prompts } from "../input";
 
 const e = escapeHtml;
-const link = (act: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</a>`;
 type PrisonerId = Item & { points?: number; goal?: number; registeredName?: string | null };
 const isPrisonerId = (i: unknown): i is PrisonerId => i instanceof Item && i.isType("/obj/item/card/id/prisoner");
 /** What the teleporter leaves on the prisoner: implants and whatever keeps them breathing */
@@ -137,7 +135,7 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
   defaultGoal = 200;
   teleporter: GulagTeleporter | null = null;
   beacon: GulagBeacon | null = null;
-  uiKind = "tgui_page";
+  uiKind = "gulag_console";
   uiSize: [number, number] = [455, 440];
   override initialize() {
     super.initialize();
@@ -175,29 +173,18 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
   }
   uiData() {
     const p = this.prisoner();
-    const rec = this.record(p);
-    let html = "<h3>Prisoner</h3><div class='statusDisplay'>";
-    html += p ? `<b>Name:</b> ${e(p.realName)}<br><b>Criminal status:</b> ${e(rec?.fields.criminal ?? "No record")}` : "No prisoner detected.";
-    html += "</div><h3>Labor camp teleporter</h3><div class='statusDisplay'>";
-    if (this.teleporter) {
-      const tp = this.teleporter;
-      html += `Location: (${tp.x}, ${tp.y}, ${tp.z})<br>`;
-      html += `Door: ${link("toggle_open", tp.stateOpen ? "Open" : "Closed")} | Lock: ${link("teleporter_lock", tp.locked ? "Locked" : "Unlocked")}`;
-    } else html += `Not found. ${link("scan_teleporter", "Scan")}`;
-    html += "</div><h3>Labor camp beacon</h3><div class='statusDisplay'>";
-    html += this.beacon ? `Location: (${this.beacon.x}, ${this.beacon.y}, ${this.beacon.z})` : `Not found. ${link("scan_beacon", "Scan")}`;
-    html += "</div><h3>Prisoner ID</h3><div class='statusDisplay'>";
-    if (this.containedId) {
-      html += `${link("handle_id", e(this.containedId.registeredName ?? this.containedId.name))}<br>`;
-      html += `<b>Point goal:</b> ${link("set_goal", String(this.containedId.goal ?? 0), {}, " data-prompt='Set the amount of points:'")}`;
-    } else html += link("handle_id", "Insert a prisoner ID");
-    html += "</div><br>";
-    const canTeleport = !!(p && this.containedId && this.beacon);
-    html += canTeleport ? link("teleport", "Process Prisoner", {}, " data-confirm='Send this prisoner to the labor camp?'") : "<span class='linkOff'>Process Prisoner</span>";
-    return { html };
+    const { teleporter: tp, beacon, containedId: id } = this;
+    const place = (a: { x: number; y: number; z: number }) => `(${a.x}, ${a.y}, ${a.z})`;
+    return {
+      prisoner: { name: p?.realName, crimstat: this.record(p)?.fields.criminal },
+      teleporter: tp && { location: place(tp), locked: tp.locked, state_open: tp.stateOpen },
+      beacon: beacon && { location: place(beacon) },
+      id: id && { name: id.registeredName, goal: id.goal ?? 0 },
+      can_teleport: !!(p && id),
+    };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+  async uiAct(user: Mob, action: string) {
+    if (user instanceof Living) this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
     if (!this.allowedUser(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
     const tp = this.teleporter;
     switch (action) {
@@ -217,8 +204,8 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
       }
       case "set_goal": {
         if (!this.containedId) return false;
-        const n = Math.round(Number(params.value));
-        if (!Number.isFinite(n)) return false;
+        const n = await prompts.num(user, "Points", "Set the amount of points:", this.containedId.goal ?? 0);
+        if (n === null || !Number.isFinite(n) || !this.containedId) return false;
         if (n > 1000) user.toChat("The entered amount of points is too large. Points have instead been set to the maximum allowed amount.");
         this.containedId.goal = Math.max(0, Math.min(1000, n || this.defaultGoal));
         return true;
@@ -275,7 +262,7 @@ export class GulagReclaimer extends Machinery implements UIHost {
   override type = "/obj/machinery/gulag_item_reclaimer";
   /** Each processed prisoner's things */
   stored = new Map<Mob, Item[]>();
-  uiKind = "tgui_page";
+  uiKind = "gulag_item_reclaimer";
   uiSize: [number, number] = [455, 440];
   override emagAct() {
     if (this.emagged) return false;
@@ -296,21 +283,18 @@ export class GulagReclaimer extends Machinery implements UIHost {
     return true;
   }
   uiData(user: Mob) {
-    let html = "<h3>Stored items</h3>";
+    const mobs: { name: string; mob: number }[] = [];
     for (const m of [...this.stored.keys()]) {
       if (m.destroyed) {
         this.say("Alert! Unable to locate vital signals of a previously processed prisoner. Ejecting equipment!");
         this.dropItems(m);
-        continue;
-      }
-      html += `${e(m.realName ?? m.name)}: ${this.canReclaim(user) && (m === user || this.allowedUser(user)) ? link("release_items", "Release Items", { id: m.id }) : "<span class='linkOff'>Release Items</span>"}<br>`;
+      } else mobs.push({ name: m.realName ?? m.name, mob: m.id });
     }
-    if (!this.stored.size) html += "No stored items.";
-    return { html };
+    return { mobs, can_reclaim: this.canReclaim(user) };
   }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "release_items") return false;
-    const m = [...this.stored.keys()].find((k) => k.id === Number(params.id));
+    const m = [...this.stored.keys()].find((k) => k.id === Number(params.mobref));
     if (!m) return false;
     if (!(this.canReclaim(user) && (m === user || this.allowedUser(user)))) return user.toChat("Access denied."), true;
     // An ID among their things registered to their own account

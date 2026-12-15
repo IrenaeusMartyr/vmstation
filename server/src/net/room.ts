@@ -3,7 +3,7 @@
 // (we don't use colyseus Schema state because SS13 needs per-player vision. You can't see through walls!)
 import { Room, type Client, type AuthContext } from "@colyseus/core";
 import { S2C, CloseCode, type HelloPacket } from "@vmstation/shared";
-import { settings, ROOT, type AdminRank } from "../config";
+import { settings, ROOT } from "../config";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";

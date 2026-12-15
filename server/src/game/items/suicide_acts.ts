@@ -24,7 +24,6 @@ import { ReagentMethod } from "../reagents/reagent";
 import { ORGAN_VITAL } from "../medical/organs";
 import { addFingerprint } from "../forensics";
 import { Trait } from "../../engine/traits";
-import { NODROP } from "../../engine/mob";
 import { ALL_DIRS } from "@vmstation/shared";
 import { pick, prob, rand, pAre, pDo, pHave, pThem, pTheir, pThey, pTheyre, pWere, theName } from "../util";
 

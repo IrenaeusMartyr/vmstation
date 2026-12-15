@@ -92,7 +92,7 @@ Severity: **Critical** gives a stranger admin rights or another player's account
 * **Admin messages.** `messageAdmins()` escapes its text. `messageAdminsHtml()` is used where the caller built the markup.
 * **What the client is sent.** Atoms out of line of sight, above the viewer's `see_invisible`, or hidden by camera static are not sent. Clicks are refused on anything not on the player's screen.
 * **Movement.** Steps are timed by the server (`mob.nextStep`); a client cannot speed up.
-* **Message size.** The websocket refuses frames over 4 KB; JSON bodies are capped at 256 KB.
+* **Message size.** The websocket refuses frames over 256 KB (it was 4 KB, which cut off anyone sending a long text); files come in 32 KB pieces, 16 MB at most, and only while the server has asked for one. JSON bodies are capped at 256 KB.
 * **Dev login.** Refused in production whatever the settings say, and dev tokens stop working when it is off.
 * **OAuth.** The `state` value is random, kept in an `httpOnly` cookie and compared on return.
 * **Command execution.** The only child process is youtube-dl, run with `execFile` (no shell) and `--` before the URL.

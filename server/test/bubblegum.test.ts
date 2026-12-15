@@ -35,6 +35,8 @@ test("bubblegum", async () => {
   const at = (dx: number, dy: number) => world.turfAt(centre.x + dx, centre.y + dy, centre.z);
   const BG = "/mob/living/simple_animal/hostile/megafauna/bubblegum";
 
+  // Lavaland may have made its own
+  for (const m of [...world.mobs]) if (m.isType(BG)) m.qdel();
   const bg = world.spawn<any>(BG, at(-3, 0));
   bg.aiStatus = 3;
   assert.ok(!bg.destroyed);

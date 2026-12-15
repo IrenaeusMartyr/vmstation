@@ -22,6 +22,7 @@ import { slip } from "../../slippery";
 import { log, LogCategory } from "../../../log";
 import { pick, prob, timeText } from "../../util";
 import { SSblackbox, FeedbackType } from "../../blackbox";
+import type { Movable } from "../../../engine/movable";
 
 const COOLDOWN_STUN = 1200;
 const COOLDOWN_DAMAGE = 600;
@@ -378,14 +379,13 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   } else if (SIT.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      const chair = L.getTurf()?.contents.find((c) => c.isType("/obj/structure/chair")) as (Mob & { buckleMob?(m: Living, u: Mob): Promise<unknown> }) | undefined;
-      if (chair) void chair.buckleMob?.(L, L);
+      const chair = L.getTurf()?.contents.find((c) => c.isType("/obj/structure/chair"));
+      (chair as Movable | undefined)?.buckleMob(L);
     }
   } else if (STAND.test(message)) {
     cooldown = COOLDOWN_MEME;
     for (const L of listeners) {
-      const chair = L.buckledTo as (Mob & { unbuckle?(m: Living): void }) | null;
-      if (chair?.isType("/obj/structure/chair")) chair.unbuckle?.(L);
+      if (L.buckledTo?.isType("/obj/structure/chair")) L.buckledTo.unbuckleMob(L);
     }
   } else if (DANCE.test(message)) {
     cooldown = COOLDOWN_MEME;

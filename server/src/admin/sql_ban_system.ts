@@ -9,7 +9,7 @@ import { kickDiscordAccount } from "../net/room";
 import { CloseCode } from "@vmstation/shared";
 import { settings } from "../config";
 import { log, logAddress, LogCategory } from "../log";
-import { db, type BanRow, type BanSearch } from "../database/db";
+import { db, type BanSearch } from "../database/db";
 import { prompts } from "../game/input";
 import { addVerb } from "../game/verbs";
 import { messageAdminsHtml } from "../game/announce";

@@ -130,7 +130,7 @@ test("ghosts", async () => {
   const egg = world.spawn<any>("/obj/effect/mob_spawn/human/ash_walker", at(3));
   assert.ok(mobSpawners().get(egg.name)?.includes(egg), "listed by name");
   runVerb(p, "spawners", {});
-  assert.ok(p.windows.at(-1).id === "spawners:menu" && p.windows.at(-1).data.html.includes(egg.name), "in the menu");
+  assert.ok(p.windows.at(-1).id === "spawners:menu" && p.windows.at(-1).data.spawners.some((s: any) => s.name === egg.name && s.amount_left >= 1), "in the menu");
   await handleUIAction(p, "spawners:menu", "jump", { name: egg.name });
   assert.equal(g.loc, at(3), "jumped to it");
   await handleUIAction(p, "spawners:menu", "spawn", { name: egg.name });

@@ -12,7 +12,7 @@ import type { Item } from "../../engine/item";
 import { WEIGHT_CLASS_NORMAL } from "../../engine/item";
 import { Human, Carbon } from "./human";
 import { speciesHooks } from "./species";
-import { Bodypart, getBodypart, checkZone, BODYPART_ROBOTIC, BODYPART_ORGANIC, BODY_ZONE_HEAD, BODY_ZONE_CHEST } from "./bodyparts";
+import { Bodypart, getBodypart, checkZone, BODYPART_ROBOTIC, BODYPART_ORGANIC } from "./bodyparts";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
 

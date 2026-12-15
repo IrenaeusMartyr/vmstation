@@ -21,8 +21,6 @@ export type SayMode = "say" | "me" | "ooc" | "looc" | "whisper" | "adminhelp" | 
 
 /** The flag internal output passes so it doesn't count as hearing from the server */
 const INTERNAL = "internal";
-/** The days goonchat's cookies were kept */
-const COOKIE_DAYS = 365;
 /** The url linkify() turns into a link */
 const LINK_REGEX = /(?:(?:https?:\/\/)|(?:www\.))(?:[^ ]*?\.[^ ]*?)+[-A-Za-z0-9+&@#/%?=~_|$!:,.;()]+/gi;
 

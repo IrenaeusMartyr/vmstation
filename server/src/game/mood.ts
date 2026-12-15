@@ -9,8 +9,9 @@ import { escapeHtml } from "../engine/atom";
 import { Trait } from "../engine/traits";
 import { subtypesOf, resolvedVars } from "../engine/typetree";
 import { Subsystem, Master } from "../controllers/master";
-import { Living } from "./mobs/living";
+import { NOT_FLYING, Living } from "./mobs/living";
 import { Human } from "./mobs/human";
+import { world } from "../engine/world";
 
 export const MOOD_LEVEL_HAPPY4 = 15, MOOD_LEVEL_HAPPY3 = 10, MOOD_LEVEL_HAPPY2 = 6, MOOD_LEVEL_HAPPY1 = 2;
 export const MOOD_LEVEL_SAD1 = -3, MOOD_LEVEL_SAD2 = -7, MOOD_LEVEL_SAD3 = -15, MOOD_LEVEL_SAD4 = -20;
@@ -147,7 +148,8 @@ export class MoodComponent {
     else if (s < SANITY_NEUTRAL + 1) { this.setInsanityEffect(0); this.sanityLevel = 3; }
     else if (s < SANITY_GREAT + 1) { this.setInsanityEffect(0); this.sanityLevel = 2; }
     else { this.setInsanityEffect(0); this.sanityLevel = 1; }
-    (this.owner as Living & { sanitySlowdown?: number }).sanitySlowdown = slow;
+    if (slow) this.owner.addMovespeedModifier("MOOD_SANITY", slow, NOT_FLYING);
+    else this.owner.removeMovespeedModifier("MOOD_SANITY");
     this.owner.updateHud();
   }
 
@@ -226,6 +228,15 @@ export function addMoodEvent(m: Mob | null | undefined, category: string, type: 
 export function clearMoodEvent(m: Mob | null | undefined, category: string) {
   if (m instanceof Human) MOODS.get(m)?.clearEvent(category);
 }
+
+world.events.on("addMoodEvent", addMoodEvent);
+// on_revive(): a full heal is a fresh start for the mind as well
+world.events.on("livingRevive", (m: Living, fullHeal: boolean) => {
+  if (!fullHeal || !(m instanceof Human)) return;
+  const mood = moodOf(m);
+  mood?.removeTempMoods();
+  mood?.setSanity(SANITY_NEUTRAL);
+});
 
 class MoodSubsystem extends Subsystem {
   override name = "Mood";

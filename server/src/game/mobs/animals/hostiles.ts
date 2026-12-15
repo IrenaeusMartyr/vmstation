@@ -15,7 +15,6 @@ import { Beam, BeamSegment, beam } from "../../effects/beam";
 import { Living } from "../living";
 import { Carbon } from "../human";
 import { Light } from "../../machinery/lights";
-import { Structure } from "../../objects/structures";
 import { capitalize, getLine, pick, prob, rand, theName } from "../../util";
 import { namesFile } from "../../strings";
 import { addTether, type Tether } from "../../effects/tether";
@@ -366,6 +365,11 @@ export class Carp extends HostileAnimal {
   override death(gibbed = false) {
     super.death(gibbed);
     this.updateIcon();
+  }
+  override revive(fullHeal = false, adminRevive = false) {
+    const revived = super.revive(fullHeal, adminRevive);
+    if (revived) this.updateIcon();
+    return revived;
   }
 }
 

@@ -148,6 +148,22 @@ export class Revolutionary extends AntagDatum {
     return candidate instanceof Carbon;
   }
 
+  /** add_revolutionary(): a head's flash brings someone into the revolution */
+  addRevolutionary(revMind: Mind, stun = true): boolean {
+    const current = revMind.current;
+    if (!this.canBeConverted(current)) return false;
+    if (stun && current instanceof Living) {
+      if (current instanceof Carbon) {
+        current.silent = Math.max(current.silent, 5);
+        current.flashAct(1, true);
+      }
+      current.stun(100);
+    }
+    revMind.addAntagDatum(new Revolutionary(), this.revTeam);
+    revMind.specialRole = SpecialRole.Rev;
+    return true;
+  }
+
   /** farewell() */
   override farewell(): void {
     const current = this.current;
@@ -243,22 +259,6 @@ export class HeadRevolutionary extends Revolutionary {
     messageAdmins(`${admin.userkey} has demoted ${this.userkey} from head revolutionary.`);
     log(LogCategory.Admin, `${admin.userkey} has demoted ${this.userkey} from head revolutionary.`);
     this.demote();
-  }
-
-  /** add_revolutionary(): a head's flash brings someone into the revolution */
-  addRevolutionary(revMind: Mind, stun = true): boolean {
-    const current = revMind.current;
-    if (!this.canBeConverted(current)) return false;
-    if (stun && current instanceof Living) {
-      if (current instanceof Carbon) {
-        current.silent = Math.max(current.silent, 5);
-        current.flashAct(1, true);
-      }
-      current.stun(100);
-    }
-    revMind.addAntagDatum(new Revolutionary(), this.revTeam);
-    revMind.specialRole = SpecialRole.Rev;
-    return true;
   }
 
   /** demote(): back to the rank and file */
@@ -436,6 +436,11 @@ mindswapResistantRoles.push(Revolutionary);
 registerAntag(Revolutionary, HeadRevolutionary);
 
 speciesHooks.deconvertRevolutionary = (H, user) => H.mind?.hasAntagDatum(Revolutionary)?.removeRevolutionary(false, user);
+
+// enslave_mind_to_creator(): a revolutionary's creation joins the revolution
+world.events.on("mindEnslaved", (mind: Mind, creator: Mob) => {
+  creator.mind?.hasAntagDatum(Revolutionary)?.addRevolutionary(mind, false);
+});
 
 // remove_antag_for_borging() (game_mode.dm): the brain going into a cyborg leaves the revolution (and the cult, in cult.ts)
 world.events.on("removeAntagForBorging", (mob: Mob) => {

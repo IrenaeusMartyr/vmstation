@@ -35,7 +35,7 @@ export class ExtinguisherCabinet extends Structure {
   override integrityFailure = 50;
   storedExtinguisher: Item | null = null;
   opened = false;
-  broken = false;
+  override broken = false;
   /** Initialize(mapload, ndir, building): built from a wall frame, it starts open and empty */
   building = false;
 
@@ -159,7 +159,7 @@ export class FireaxeCabinet extends Structure {
   override integrityFailure = 50;
   locked = true;
   open = false;
-  broken = false;
+  override broken = false;
   fireaxe: Item | null = null;
 
   override initialize() {

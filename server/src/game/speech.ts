@@ -1,5 +1,5 @@
 // talking. say, radio, ooc, looc, deadchat, adminhelp, asay. All the ways to yell at each other
-import { logMessage, logTalk, LogType } from "./individual_log";
+import { logTalk, LogType } from "./individual_log";
 import { markHeardSpeech } from "./hearing";
 import { createChatMessage, flickSpeechBubble, sayTest, wantsRunechat } from "./runechat";
 import { world } from "../engine/world";
@@ -16,10 +16,11 @@ import { Trait, SPECIES_TRAIT } from "../engine/traits";
 import { resolvedVars } from "../engine/typetree";
 import { airOf as airOfTurf } from "./atmos/air";
 import { ONE_ATMOSPHERE } from "./atmos/gas";
-import { Observer, deadWith, followLink } from "./mobs/observer";
+import { Observer, followLink } from "./mobs/observer";
+import { deadWith } from "./dead_chat";
 import { pick, prob, rand } from "./util";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
-import { runEmote } from "./emotes";
+import { runEmote } from "./emote";
 import { cluwneBanned, cluwneDenied, honkify } from "./cluwne";
 
 /** What a cluwne-banned player can still say, in honks */
@@ -35,6 +36,8 @@ import type { InternalRadio } from "./items/implants";
 import { getRadioName, getRadioSpan, RADIO_CHANNELS } from "./communications";
 import { Movable } from "../engine/movable";
 import { ITALICS, NOPASS, REDUCE_RANGE, type Item } from "../engine/item";
+import { jsonStrings } from "./strings";
+import type { Turf } from "../engine/turf";
 
 /** The role ban that keeps someone out of OOC */
 const ROLE_OOC = "OOC";
@@ -167,9 +170,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
     case "msay":
       return msay(p, text);
     case "dsay":
-      if (!p.isAdmin()) return;
-      deadchatFrom(p.key, text, "ADMIN", p);
-      SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Dsay");
+      if (p.isAdmin()) dsay(p, text);
       return;
     case "me":
       if (mob) return customEmote(mob, text);
@@ -179,17 +180,23 @@ export function handleSay(p: Player, raw: string, mode: string) {
       return;
     default:
       if (!mob) return void ooc(p, text); // Lobby people typing in the say bar get ooc. The original did this too
-      if (text.startsWith("*")) return mob.emote(text.slice(1));
+      if (text.startsWith("*")) return mob.emote(text.slice(1), true);
       mob.say(text);
   }
 }
 
-function isMuted(p: Player, flag: number) {
-  if (p.muted & flag) {
-    p.toChat("<span class='danger'>You are muted.</span>", ChatType.Warning);
-    return true;
-  }
-  return false;
+/** Muted from speaking in character, or stopped by the spam filter */
+export function cannotSendIC(p: Player | null, message: string, ignoreSpam = false): boolean {
+  if (!p) return false;
+  if (p.muted & Mute.IC) return p.toChat("You cannot send IC messages (muted)."), true;
+  return !ignoreSpam && handleSpamPrevention(p, message, Mute.IC);
+}
+
+/** can_speak_basic()'s half of that */
+function mutedIC(p: Player | null) {
+  if (!p || !(p.muted & Mute.IC)) return false;
+  p.toChat("<span class='danger'>You cannot speak in IC (muted).</span>");
+  return true;
 }
 
 /** The start of a message that was probably meant for the game: a radio or say prefix, or "say" */
@@ -258,7 +265,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
 }
 
 export function looc(p: Player, text: string) {
-  if (isMuted(p, Mute.OOC)) return;
+  if (p.muted & Mute.OOC) return p.toChat("<span class='danger'>You cannot use OOC (muted).</span>");
   if (!chatState.loocEnabled && !p.isAdmin()) return;
   const mob = p.mob;
   if (!mob) return void ooc(p, text);
@@ -291,35 +298,76 @@ export function msay(p: Player, text: string) {
   for (const a of world.players) if (a.isMentor()) a.toChat(html, ChatType.AdminChat);
 }
 
-/** Original deadchat_broadcast(): a game event line for the dead ("Bob triggered Red Alert at the Bridge.") */
-export function deadchatBroadcast(message: string, speaker = "", opts: { follow?: Atom | null; type?: "deathrattle" | "arrivalrattle" } = {}) {
-  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> ${speaker ? `<span class='name'>${escapeHtml(speaker)}</span>` : ""}${escapeHtml(message)}</span>`;
+/** FOLLOW_OR_TURF_LINK(), FOLLOW_LINK() and TURF_LINK(): a ghost's way there */
+function deadchatLink(follow: Atom | null | undefined, turf: Turf | null | undefined): string {
+  if (follow) return followLink(follow);
+  return turf ? `<a href='#' data-action='ui' data-ui='ghost' data-act='jump' data-x='${turf.x}' data-y='${turf.y}' data-z='${turf.z}'>(T)</a>` : "";
+}
+
+export interface DeadchatOptions {
+  follow?: Atom | null;
+  turf?: Turf | null;
+  speakerKey?: string | null;
+  type?: "deathrattle" | "arrivalrattle";
+}
+
+/**
+ * deadchat_broadcast(): a line for the dead, the admins who listen in, and whoever can hear the dead. `message` and
+ * `source` are HTML: names in them have to be escaped
+ */
+export function deadchatBroadcast(message: string, source = "", opts: DeadchatOptions = {}): void {
+  const html = `<span class='deadsay'>${source}<span class='linkify'>${message}</span></span>`;
   for (const pl of world.players) {
     const m = pl.mob;
-    // DISABLE_DEATHRATTLE / DISABLE_ARRIVALRATTLE
+    const override = (pl.isAdmin() && pl.prefs.listenDeadchat) || (m instanceof Living && m.hasTrait(Trait.SixthSense));
+    if (!override && m?.stat !== Stat.Dead) continue;
+    if (opts.speakerKey && pl.prefs.ignoring.includes(opts.speakerKey)) continue;
+    // DISABLE_DEATHRATTLE and DISABLE_ARRIVALRATTLE
     if (opts.type && pl.prefs[opts.type] === false) continue;
-    if (opts.follow && m instanceof Observer) {
-      pl.toChat(`${followLink(opts.follow)} ${html}`, ChatType.Deadchat);
-      continue;
-    }
-    // TRAIT_SIXTHSENSE (the death whispers trauma) lets the living hear the dead
-    const sixth = !!(m as { traits?: Set<string> } | null)?.traits?.has("sixthsense");
-    if ((pl.isAdmin() && pl.prefs.listenDeadchat) || (m && (m.stat === Stat.Dead || m instanceof Observer || sixth))) pl.toChat(html, ChatType.Deadchat);
+    const link = m instanceof Observer ? deadchatLink(opts.follow, opts.turf) : "";
+    pl.toChat(link ? `${link} ${html}` : html, ChatType.Deadchat);
   }
 }
 
-/** deadchat. Ghosts and the dead can always hear it. Admins too */
-export function deadchatFrom(name: string, text: string, rankLabel: string | null, from: Player | null) {
-  if (from && isMuted(from, Mute.Deadchat)) return;
-  if (!chatState.deadchatEnabled && !from?.isAdmin()) return;
-  if (from && handleSpamPrevention(from, text, Mute.Deadchat)) return;
-  log(LogCategory.Dsay, `${from?.userkey ?? "?"} (${name}): ${text}`);
-  logTalk(from?.mob, text, LogType.Dsay);
-  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(name)}</span>${rankLabel ? ` (${rankLabel})` : ""} <span class='message'>says, "${emojiParse(escapeHtml(text))}"</span></span>`;
-  for (const pl of world.players) {
-    const m = pl.mob;
-    if ((pl.isAdmin() && pl.prefs.listenDeadchat) || (m && (m.stat === Stat.Dead || m instanceof Observer))) pl.toChat(html, ChatType.Deadchat);
+/** A name as deadchat_broadcast()'s callers write it */
+export const deadchatName = (name: string): string => `<span class='name'>${escapeHtml(name)}</span>`;
+
+/** say_dead(): the dead talking among themselves */
+export function sayDead(mob: Mob, message: string): void {
+  const p = mob.client;
+  if (mob.destroyed) return;
+  if (p?.isRoleBanned(ROLE_OOC)) return mob.toChat("<span class='danger'>You have been banned from deadchat.</span>");
+  if (p) {
+    if (p.muted & Mute.Deadchat) return mob.toChat("<span class='danger'>You cannot talk in deadchat (muted).</span>");
+    if (!chatState.deadchatEnabled && !p.isAdmin()) return;
+    if (handleSpamPrevention(p, message, Mute.Deadchat)) return;
   }
+  let name = mob.realName || mob.name;
+  let altName = "";
+  if (mob instanceof Observer && mob.deadchatName) name = mob.deadchatName;
+  else if (mob.mind?.name) {
+    if (mob.mind.name !== name) altName = ` (died as ${escapeHtml(name)})`;
+    name = mob.mind.name;
+  }
+  log(LogCategory.Say, `DEAD ${p?.userkey ?? "?"} (${name}): ${message}`);
+  logTalk(mob, message, LogType.Say);
+  const source = `<span class='game'><span class='prefix'>DEAD:</span> ${deadchatName(name)}${altName}`;
+  deadchatBroadcast(` <span class='message'>${emojiParse(sayQuote(mob, message, [], null))}</span></span>`, source, { follow: mob, speakerKey: p?.key ?? null });
+}
+
+/** client/dsay(): an admin speaks to the dead, under an assumed name in Stealth Mode */
+export function dsay(p: Player, message: string): void {
+  if (p.muted & Mute.Deadchat) return p.toChat("<span class='danger'>You cannot send DSAY messages (muted).</span>");
+  if (handleSpamPrevention(p, message, Mute.Deadchat)) return;
+  log(LogCategory.Dsay, `${p.userkey}: ${message}`);
+  logTalk(p.mob, message, LogType.Dsay);
+  if (!message) return;
+  const nicknames = p.fakekey ? jsonStrings<Record<"ranks" | "names", string[]>>("admin_nicknames.json", "original-config") : null;
+  const rankName = nicknames ? pick(nicknames.ranks) : String(p.rank);
+  const adminName = nicknames ? pick(nicknames.names) : p.key;
+  const html = `<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>${escapeHtml(rankName)}(${escapeHtml(adminName)})</span> says, <span class='message'>"${emojiParse(escapeHtml(message))}"</span></span>`;
+  for (const pl of world.players) if (pl.mob && (pl.mob.stat === Stat.Dead || (pl.isAdmin() && pl.prefs.listenDeadchat))) pl.toChat(html, ChatType.Deadchat);
+  SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Dsay");
 }
 
 // ---- saying things (mob/say.dm, mob/living/say.dm, carbon/say.dm, human/say.dm, game/say.dm, saymode.dm) ----
@@ -645,6 +693,8 @@ function seesRunechat(M: Mob, speaker: Atom): boolean {
 /** can_speak_vocal(): mute, muzzled, a mime, out of breath or silenced */
 export function canSpeakVocal(mob: Living): boolean {
   if (mob.hasTrait(Trait.Mute)) return false;
+  // ai/IsVocal()
+  if (settings.game.silentAi && mob.isType("/mob/living/silicon/ai")) return false;
   if (mob instanceof Human) {
     if ((mob.slots.wear_mask as (Atom & { muzzle?: boolean }) | null)?.muzzle) return false;
     if (mob.miming) return false;
@@ -687,11 +737,11 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
     return;
   }
   if (messageMode === MODE_DEADMIN) {
-    if (p?.isAdmin()) deadchatFrom(p.key, message, "ADMIN", p);
+    if (p?.isAdmin()) dsay(p, message);
     return;
   }
-  if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, originalMessage, null, p);
-  if (p && isMuted(p, Mute.IC)) return;
+  if (mob.stat === Stat.Dead) return sayDead(mob, originalMessage);
+  if (mutedIC(p)) return;
   // can_speak_basic(): forced speech skips the spam filter
   if (p && !opts.forced && handleSpamPrevention(p, originalMessage, Mute.IC)) return;
   if (inCritical) {
@@ -918,6 +968,7 @@ export function sendSpeech(speaker: Atom, message: string, range: number, spans:
 export function hear(M: Mob, speaker: Atom, language: string | null, raw: string, spans: string[], mode: string | null, radioFreq = 0) {
   // Map text, before the message is changed for the chat
   if (seesRunechat(M, speaker)) createChatMessage(M, speaker, (source) => langTreat(M, source, language, raw, spans, mode, true), spans);
+  world.events.emit("movableHear", M, raw);
   let heard = raw;
   // COMSIG_MOVABLE_HEAR: brain traumas and the like can change what a listener hears, their own words included
   const out = { text: heard };
@@ -954,8 +1005,8 @@ export function speak(mob: Mob, message: string, mode: "say" | "whisper" = "say"
     return;
   }
   const p = mob.client;
-  if (p && isMuted(p, Mute.IC)) return;
-  if (mob.stat === Stat.Dead) return deadchatFrom(mob.realName || mob.name, message, null, p);
+  if (mutedIC(p)) return;
+  if (mob.stat === Stat.Dead) return sayDead(mob, message);
   message = message.trim().slice(0, MAX_MESSAGE_LEN);
   if (!message || !mob.canSpeak()) return;
   sendSpeech(mob, message, 7, [], mob.defaultLanguage(), null);
@@ -966,20 +1017,15 @@ export function hearSay(speaker: Atom, text: string, language: string, mode: "sa
   sendSpeech(speaker, text, range, [], language, mode === "whisper" ? MODE_WHISPER : null);
 }
 
+/** me_verb() */
 export function customEmote(mob: Mob, text: string) {
-  const p = mob.client;
-  if (p && isMuted(p, Mute.IC)) return;
-  if (mob.stat === Stat.Dead) return;
-  text = escapeHtml(text.slice(0, 512));
-  log(LogCategory.Emote, `${mob.userkey}/${mob.name}: ${text}`);
-  logMessage(mob, text, LogType.Emote);
-  mob.visibleMessage(`<span class='emote'><b>${escapeHtml(mob.name)}</b> ${text}</span>`);
+  mob.emote("me", true, escapeHtml(text.slice(0, MAX_MESSAGE_LEN).trim()));
 }
 
 // Plug into the world so engine code (mob.say, mob.emote) can find us
 world.speech = {
   say: (m, msg) => speak(m, msg),
-  deadchat: (m, msg) => deadchatFrom(m.realName || m.name, msg, null, m.client),
+  deadchat: (m, msg) => sayDead(m, msg),
 };
 world.emotes = { run: runEmote };
 void settings;

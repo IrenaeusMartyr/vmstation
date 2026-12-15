@@ -62,7 +62,7 @@ test("clockwork scripts", async () => {
   assert.equal(vals.noTargetDeletion, true);
   const girder = world.spawn<any>("/obj/structure/girder", at(2));
   const plain = (sc.fabricationVals(girder, s, fab, false) as any).powerCost;
-  girder.reinforced = true;
+  girder.state = 2;
   assert.equal((sc.fabricationVals(girder, s, fab, false) as any).powerCost, plain - cc.POWER_PLASTEEL);
   lattice.qdel();
   girder.qdel();

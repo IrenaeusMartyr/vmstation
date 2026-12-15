@@ -92,4 +92,14 @@ export class MiningScanner extends Item {
 
 registerType("/obj/item/t_scanner", TRayScanner);
 registerType("/obj/item/t_scanner/adv_mining_scanner", AdvMiningScanner);
+/** /obj/item/mining_scanner/admin: shows every ore there is, for good */
+export class AdminMiningScanner extends MiningScanner {
+  override type = "/obj/item/mining_scanner/admin";
+  override attackSelf() {
+    for (const lvl of world.levels) for (const M of lvl?.turfs ?? []) if (M instanceof Mineral && M.scanState) M.iconState = M.scanState;
+    this.qdel();
+  }
+}
+
 registerType("/obj/item/mining_scanner", MiningScanner);
+registerType("/obj/item/mining_scanner/admin", AdminMiningScanner);

@@ -85,7 +85,7 @@ test("featurefix", async () => {
     const emag = world.spawn<any>("/obj/item/card/emag", here);
     assert.ok(M.putInActiveHand(emag));
     M.client = new Proxy({ mob: M }, { get: (t: any, k) => (k in t ? t[k] : () => undefined) });
-    emag.meleeAttackChain(M, locker, {});
+    await emag.meleeAttackChain(M, locker, {});
     M.client = null;
     assert.ok(locker.broken && !locker.locked, "the lock broke open");
     assert.ok(said.some((m) => m.includes("You scramble")), said.join("|"));
@@ -290,7 +290,7 @@ test("featurefix", async () => {
     assert.equal(rock.pixelX, -4);
     assert.equal(rock.pixelY, -4);
     assert.deepEqual(rock.canSmoothWith, ["/turf/closed/mineral", "/turf/closed/indestructible"]);
-    const corners = rock.buildOverlays();
+    const corners = rock.smoothCorners ?? [];
     assert.ok(corners.length === 4 && corners.every((o: any) => o.icon === "icons/turf/smoothrocks" && /^[1-4]-(f|n|s|e|w|ne|nw|se|sw)$/.test(o.state)), JSON.stringify(corners));
   }
   // The blind examine by touch: next to it with a free hand, a search, then a help-intent touch, then the examine
@@ -690,7 +690,7 @@ test("featurefix", async () => {
     assert.ok(honor.guilty.has(villain.M));
     // Join Crusade: a willing, buckled crusader becomes a deacon, honorbound too
     const recruit = mk("Assistant");
-    await altar.buckleMob(recruit.M, recruit.M);
+    altar.buckleMob(recruit.M, false, false);
     const deaconize = new sect.ritesList[0]();
     sect.possibleCrusaders.add(recruit.M);
     deaconize.newCrusader = recruit.M;
@@ -936,7 +936,7 @@ test("featurefix", async () => {
   // Everything that smooths shows the corners its neighbours call for, a shuttle's windows too once it has docked
   // again (the turfs land one at a time; the windows were joined only to the ones before them)
   {
-    const { cornerStates, adjacencies } = await import("../src/game/smoothing");
+    const { cornerStates, diagonalStates, adjacencies, SMOOTH_DIAGONAL, SSiconSmooth } = await import("../src/game/smoothing");
     const { shuttleHooks, docks } = await import("../src/game/shuttle/shuttle");
     const stale = () => {
       const bad: string[] = [];
@@ -944,8 +944,9 @@ test("featurefix", async () => {
         if (!t) continue;
         for (const a of [t, ...t.contents] as any[]) {
           if (!a.smooth || !a.smoothCorners) continue;
-          const want = cornerStates(adjacencies(a)).join(" ");
-          const have = a.smoothCorners.map((o: any) => o.state).join(" ");
+          const adj = adjacencies(a);
+          const want = ((a.smooth & SMOOTH_DIAGONAL && diagonalStates(adj)?.states) || cornerStates(adj)).join(" ");
+          const have = a.smoothCorners.filter((o: any) => !(o.layer < 0)).map((o: any) => o.state).join(" ");
           if (want !== have) bad.push(`${a.type}@${t.x},${t.y}: ${have} != ${want}`);
         }
       }
@@ -956,6 +957,7 @@ test("featurefix", async () => {
     assert.ok(arrivals, "the arrivals shuttle is docked at the station");
     const dock = docks.get(arrivals.currentDock!)!;
     arrivals.moveTo(dock.x, dock.y, dock.z, dock.dir, arrivals.currentDock);
+    SSiconSmooth.flush();
     assert.deepEqual(stale().slice(0, 5), [], "and the arrivals shuttle still does after docking");
   }
   // Hotkeys are on by default (the game has the focus, Tab goes to the chat); savefiles from before move over once
@@ -1043,13 +1045,15 @@ test("featurefix", async () => {
     const N = world.spawn<any>("/mob/living/carbon/human", here);
     const said: string[] = [];
     N.toChat = (m: string) => void said.push(m);
-    const p: any = { mob: N, checkRights: () => false, toChat: (m: string) => void said.push(m) };
+    const p: any = { mob: N, checkRights: () => false, toChat: (m: string) => void said.push(m), openWindow: (w: any) => void said.push(w.data.html) };
+    N.client = p;
     N.mind = new Mind("notes-test");
     N.mind.current = N;
     await runVerb(p, "add_memory", { text: "The safe code is <b>1234</b>" });
     await runVerb(p, "add_memory", { text: "too soon" });
     await runVerb(p, "memory", {});
     assert.ok(said.some((m) => m.includes("Memories:") && m.includes("The safe code is &lt;b&gt;1234") && !m.includes("too soon")), said.join("|"));
+    N.client = null;
     N.qdel();
   }
   // Books and bookcases (lib_items.dm, random_books.dm): the manuals written in code have their pages and can't be

@@ -610,7 +610,7 @@ export class RaiseDeadRune extends Rune {
       }
       RaiseDeadRune.revivesUsed += SOULS_TO_REVIVE;
       // This removes traits and such, but the rune might see some use because of it
-      mobToRevive.revive(true);
+      mobToRevive.revive(true, true);
       grabGhost(mobToRevive);
     }
     if (!mobToRevive.client || mobToRevive.client.isAfk()) {

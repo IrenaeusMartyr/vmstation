@@ -9,7 +9,7 @@
    "anchored": false,
    "density": true,
    "maxIntegrity": 100,
-   "buckleLying": false,
+   "buckleLying": 0,
    "layer": 4.1,
    "viewRange": 10,
    "cooldown": 0,

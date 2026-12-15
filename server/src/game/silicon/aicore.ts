@@ -4,7 +4,6 @@
 // an AI. Without a brain the finished core waits empty for a carded AI. Networked cores on AI start points let an
 // AI join mid-round. An intelliCard carries an AI between cores, the integrity restorer, exosuits and APCs.
 import { Circuitboard } from "../machinery/construction";
-import { resolvedVars } from "../../engine/typetree";
 import type { StartLandmark } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";

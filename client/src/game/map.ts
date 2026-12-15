@@ -8,6 +8,7 @@ import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, Lighting
 import { SOUTH } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, type StateDef } from "./icons";
 import { net } from "./net";
+import { Pictures } from "./pictures";
 import { Hud } from "./hud";
 import { computeCorners, cornerColour, type LightSource } from "./lighting";
 import { animateClientColor } from "./client_color";
@@ -103,6 +104,8 @@ export class MapScene extends Phaser.Scene {
   /** The open radial menu */
   radial!: RadialMenu;
   hud!: Hud;
+  /** The picture-in-picture windows */
+  pictures!: Pictures;
   viewW = 15;
   viewH = 15;
   eye = { x: 0, y: 0, z: 0, follow: undefined as number | undefined, px: 0, py: 0 };
@@ -199,6 +202,7 @@ export class MapScene extends Phaser.Scene {
     this.worldLayer.add(this.light);
     this.light.setDepth(15000);
     this.makeLightCorners();
+    this.pictures = new Pictures(this);
     this.hud = new Hud(this);
     this.input.mouse?.disableContextMenu();
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.onPointerDown(p));
@@ -261,6 +265,7 @@ export class MapScene extends Phaser.Scene {
       cam.setZoom(zoom);
     }
     this.hudCam.centerOn((this.viewW * TILE) / 2, (this.viewH * TILE) / 2);
+    this.pictures?.layout();
     this.hud?.layout();
   }
 
@@ -290,6 +295,7 @@ export class MapScene extends Phaser.Scene {
     if (f.lightingAlpha !== undefined) {
       this.lightingAlpha = f.lightingAlpha;
       this.lightDirty = true;
+      this.pictures.relight();
     }
     if (f.visible) {
       this.visible = f.visible;
@@ -303,6 +309,7 @@ export class MapScene extends Phaser.Scene {
       this.camStatic = f.camStatic;
       this.drawStatic();
     }
+    if (f.pictures) this.pictures.set(f.pictures);
     if (f.aiDetect !== undefined) {
       this.aiDetect = f.aiDetect;
       this.drawAiDetect();
@@ -358,9 +365,11 @@ export class MapScene extends Phaser.Scene {
   }
   /** Puts an atom on the game plane's layer when it's a non-turf on GAME_PLANES, else straight in the world */
   private occlude(v: AtomView) {
-    const onGamePlane = !v.snap.turf && GAME_PLANES.has(v.snap.plane ?? 0);
-    const layer = onGamePlane ? this.gamePlaneLayer : this.worldLayer;
+    const layer = this.planeLayer(v);
     if (v.container.displayList !== layer) layer.add(v.container);
+  }
+  private planeLayer(v: AtomView) {
+    return !v.snap.turf && GAME_PLANES.has(v.snap.plane ?? 0) ? this.gamePlaneLayer : this.worldLayer;
   }
 
   updateAtom(u: Partial<Appearance> & { id: number }) {
@@ -422,6 +431,7 @@ export class MapScene extends Phaser.Scene {
     this.drawStatic();
     this.aiDetect = null;
     this.drawAiDetect();
+    this.pictures.clear();
   }
 
   private updateDepth(v: AtomView) {
@@ -429,7 +439,7 @@ export class MapScene extends Phaser.Scene {
     // Planes are buckets, layers sort within. y-ish tiebreak so lower stuff draws over upper stuff on the same layer
     const depth = (s.plane ?? 0) * 1000 + (s.layer ?? 2) * 10 + (s.turf ? 0 : 0.5) - v.y * 0.0001 + (v.id % 1000) * 0.0000001;
     v.container.setDepth(depth);
-    for (const e of v.emissive) e.sprite.setDepth(16000 + (e.ov?.layer ?? 0));
+    for (const e of v.emissive) e.sprite.setDepth(e.ov?.over !== undefined ? depth + (e.ov.over - (s.layer ?? 2)) * 10 : 16000 + (e.ov?.layer ?? 0));
   }
 
   /** rebuild all the sprites for an atom from its appearance */
@@ -477,7 +487,8 @@ export class MapScene extends Phaser.Scene {
   private makeSprite(v: AtomView, l: Overlay & { main?: boolean }, main: boolean): SpriteInfo | null {
     if (!l.icon) return null;
     const s = v.snap;
-    const emissive = (l.plane ?? 0) >= 15;
+    // Drawn apart from the atom: what glows over the darkness, and what has a layer of its own
+    const emissive = (l.plane ?? 0) >= 15 || l.over !== undefined;
     const sprite = this.make.sprite({ x: 0, y: 0, add: false });
     sprite.setOrigin(0, 1);
     const px = (main ? s.px ?? 0 : (s.px ?? 0) + (l.px ?? 0)) - TILE / 2;
@@ -498,10 +509,11 @@ export class MapScene extends Phaser.Scene {
     if (l.alpha !== undefined) sprite.setAlpha(l.alpha / 255);
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };
+    if (l.over !== undefined && s.invisible) info.hidden = true;
     // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes)
-    if (main && s.plane === PLANE_SPACE && !this.parallaxDisabled()) info.hidden = true;
+    if ((main ? s.plane : l.plane) === PLANE_SPACE && !this.parallaxDisabled()) info.hidden = true;
     if (emissive) {
-      this.worldLayer.add(sprite);
+      (l.over === undefined ? this.worldLayer : this.planeLayer(v)).add(sprite);
     } else v.container.add(sprite);
     const meta = metaNow(l.icon);
     if (meta === undefined) {
@@ -587,6 +599,7 @@ export class MapScene extends Phaser.Scene {
       const frame = frameIndex(this.staticDef, SOUTH, frameAt(this.staticDef, now, false));
       for (const img of this.staticImages) img.setFrame(frame);
     }
+    this.pictures.update(now);
     this.followCamera();
     if (this.lightDirty && time - this.lastLight > 100) {
       this.lastLight = time;
@@ -839,17 +852,28 @@ export class MapScene extends Phaser.Scene {
     const ox = (vis.x0 - 3) * TILE;
     const oy = -(vis.y0 + 2) * TILE;
     rt.setPosition(ox, oy);
+    this.paintLighting(rt, this.lightCorners, this.lightImage, vis.x0 - 2, vis.y0 + 2, vis.w + 4, vis.h + 4, this.lightingData, () => {
+      // see_through_darkness: the human HUD adds screen_full.dmi's "nightvision" glow onto the lighting plane, so
+      // the dark right around you (and around your body once you're dead) isn't quite pitch black
+      if (this.hud.data.kind === "human") {
+        const glow = this.glowImage();
+        if (glow) {
+          glow.setDisplaySize(vis.w * TILE, vis.h * TILE);
+          rt.draw(glow, 2 * TILE, 2 * TILE);
+        } else this.lightDirty = true;
+      }
+    });
+  }
+
+  /** Paints the lighting of N by M tiles from (X0, YT) at their top left, with anything else that lies on the lighting
+   *  plane but under the tiles that have no lighting of their own */
+  paintLighting(rt: Phaser.GameObjects.RenderTexture, corners: Phaser.Textures.CanvasTexture, image: Phaser.GameObjects.Image, X0: number, YT: number, N: number, M: number, L: LightingPacket | null, under?: () => void) {
     // The tiles under the texture, and their corner grid (corner i,j sits at pixel i*TILE, j*TILE of the texture)
-    const X0 = vis.x0 - 2;
-    const YT = vis.y0 + 2;
-    const N = vis.w + 4;
-    const M = vis.h + 4;
     const CW = N + 1;
     const CH = M + 1;
     const opaque = new Set<string>();
     const fullbright = new Set<string>();
     const sources: LightSource[] = [];
-    const L = this.lightingData;
     if (L) {
       // From the server: everything around the view, whether we can see it or not
       for (let row = 0; row < L.h; row++) {
@@ -863,7 +887,7 @@ export class MapScene extends Phaser.Scene {
     }
     const grid = computeCorners(X0, YT, N, M, sources, opaque, fullbright);
     // lighting_corner/update_objects(): scale so no channel goes over 1, round to 1/64
-    const ctx = this.lightCorners.getContext();
+    const ctx = corners.getContext();
     const img = ctx.createImageData(CW, CH);
     for (let ci = 0; ci < CW * CH; ci++) {
       const [r, g, b] = cornerColour(grid, ci);
@@ -873,20 +897,14 @@ export class MapScene extends Phaser.Scene {
       img.data[ci * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
-    this.lightCorners.refresh();
-    this.lightCorners.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    corners.refresh();
+    corners.setFilter(Phaser.Textures.FilterMode.LINEAR);
     // Stretch the corners over the tiles: pixel centres land on the corners, linear filtering blends between them
-    rt.draw(this.lightImage, -TILE / 2, -TILE / 2);
-    // see_through_darkness: the human HUD adds screen_full.dmi's "nightvision" glow onto the lighting plane, so
-    // the dark right around you (and around your body once you're dead) isn't quite pitch black
-    if (this.hud.data.kind === "human") {
-      const glow = this.glowImage();
-      if (glow) {
-        glow.setDisplaySize(vis.w * TILE, vis.h * TILE);
-        rt.draw(glow, 2 * TILE, 2 * TILE);
-      } else this.lightDirty = true;
-    }
+    rt.draw(image, -TILE / 2, -TILE / 2);
+    under?.();
     // No lighting object here: full brightness
+    const ox = (X0 - 1) * TILE;
+    const oy = -YT * TILE;
     for (const k of fullbright) {
       const [x, y] = k.split(",").map(Number);
       if (x < X0 || x >= X0 + N || y > YT || y <= YT - M) continue;
@@ -957,6 +975,8 @@ export class MapScene extends Phaser.Scene {
       a.animation = undefined;
       a.animBind = undefined;
       const baseAlpha = a.container.alpha;
+      // Only a fade has a say in the alpha; otherwise it stays the atom's own to change
+      const fades = !!f.offsets?.some((o) => o.alpha !== undefined);
       const offset = { px: 0, py: 0, alpha: baseAlpha * 255, turn: 0 };
       const bind: NonNullable<AtomView["animBind"]> = {
         sprites: a.sprites.map((s) => s.sprite),
@@ -973,7 +993,7 @@ export class MapScene extends Phaser.Scene {
             s.setAngle(offset.turn);
             s.setPosition(bind.base[i][0] + offset.px + vx - (vx * cos - vy * sin), bind.base[i][1] - offset.py + vy - (vx * sin + vy * cos));
           });
-          a.container.setAlpha(offset.alpha / 255);
+          if (fades) a.container.setAlpha(offset.alpha / 255);
         },
       };
       bind.base = bind.sprites.map((s) => [s.x, s.y] as const);
@@ -1166,9 +1186,16 @@ export class MapScene extends Phaser.Scene {
   }
 
   // ---- clicking ----
+  /** The camera a point of the map is seen through: a picture-in-picture window's, or the main one */
+  private cameraAt(p: Phaser.Input.Pointer) {
+    return this.pictures.at(p.x, p.y)?.camera ?? this.cameras.main;
+  }
   /** Which atom is under the pointer. top-most first, pixel perfect for normal atoms */
   pick(p: Phaser.Input.Pointer): AtomView | null {
-    const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+    const picture = this.pictures.at(p.x, p.y);
+    // A window's border hides what's behind it
+    if (picture && !picture.camera) return null;
+    const wp = this.cameraAt(p).getWorldPoint(p.x, p.y);
     const tx = Math.floor(wp.x / TILE) + 1;
     const ty = Math.floor(-wp.y / TILE) + 1;
     // Check this tile and neighbours (big icons and pixel offsets can stick out)
@@ -1209,7 +1236,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Pixel within the tile, for placing things on tables at the right spot */
   private tilePixel(p: Phaser.Input.Pointer) {
-    const wp = this.cameras.main.getWorldPoint(p.x, p.y);
+    const wp = this.cameraAt(p).getWorldPoint(p.x, p.y);
     const px = Math.floor(((wp.x % TILE) + TILE) % TILE);
     const py = TILE - 1 - Math.floor(((wp.y % TILE) + TILE) % TILE);
     return { px, py };
@@ -1242,6 +1269,11 @@ export class MapScene extends Phaser.Scene {
       this.dragFrom = hudHit.itemId ? { id: hudHit.itemId, slot: hudHit.slot, x: p.x, y: p.y } : movable ? { id: 0, movable, x: p.x, y: p.y } : null;
       return;
     }
+    const picture = this.pictures.at(p.x, p.y);
+    if (picture && !picture.camera) {
+      this.dragFrom = { id: 0, movable: `picture:${picture.id}`, x: p.x, y: p.y };
+      return;
+    }
     const v = this.pick(p);
     this.dragFrom = v ? { id: v.id, x: p.x, y: p.y } : null;
     if (p.button === 0 && this.hud.data.mouseDown) {
@@ -1270,6 +1302,7 @@ export class MapScene extends Phaser.Scene {
     if (moved && from?.movable) {
       // An action button or the toggle dragged: onto another button to swap, anywhere else to put it there
       const loc = this.hud.dropLoc(p);
+      if (from.movable.startsWith("picture:")) return void this.hud.dropPicture(Number(from.movable.slice(8)), p);
       if (from.movable === "acttoggle") return void net.hud("actiontoggledrag", { loc });
       const over = this.hud.movableAt(hudHit);
       net.hud("actiondrag", { id: from.movable.slice(4), over: over && over !== "acttoggle" ? over.slice(4) : null, loc });
@@ -1288,6 +1321,8 @@ export class MapScene extends Phaser.Scene {
       this.hud.click(hudHit, button, mods);
       return;
     }
+    const picture = this.pictures.at(p.x, p.y);
+    if (picture && !picture.camera) return void net.hud("picture", { id: picture.id, button: "select" });
     const v = this.pick(p);
     if (!v) return;
     if (button === "right" && !mods.shift && !mods.ctrl && !mods.alt) {

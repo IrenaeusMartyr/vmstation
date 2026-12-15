@@ -2,7 +2,6 @@
 // A cell holds charge in units of CELLRATE energy (one unit is 1 kJ). Plasma injected into a cell rigs it to explode
 // the next time it is charged or drawn from; explosions and EMPs drain or corrupt it.
 import { StockPart } from "../machinery/construction";
-import { Item } from "../../engine/item";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -57,7 +56,7 @@ export class Cell extends StockPart {
     super.destroy();
   }
 
-  getCell() {
+  override getCell() {
     return this;
   }
 

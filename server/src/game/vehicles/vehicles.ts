@@ -11,11 +11,11 @@ import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { Mob, Stat, NODROP } from "../../engine/mob";
-import { Movable } from "../../engine/movable";
+import { distance, Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { initial, resolvedVars } from "../../engine/typetree";
-import { Chair } from "../objects/structures";
+import { Obj } from "../../engine/obj";
 import { Stack } from "../items/items";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -32,10 +32,13 @@ export const VEHICLE_CONTROL_PERMISSION = 1;
 export const VEHICLE_CONTROL_DRIVE = 2;
 /** can't leave the vehicle on their own; they have to resist */
 export const VEHICLE_CONTROL_KIDNAPPED = 4;
+/** CONFIG_GET(string/default_view) */
+const DEFAULT_VIEW_RANGE = 7;
 const OBJ_LAYER = 3;
 const BELOW_MOB_LAYER = 3.7;
 const LYING_MOB_LAYER = 3.8;
 const ABOVE_MOB_LAYER = 4.1;
+const FLY_LAYER = 5;
 const CARDINALS = [1, 2, 4, 8];
 const DIRS: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west" };
 type Offsets = Partial<Record<"north" | "south" | "east" | "west", number[]>>;
@@ -59,7 +62,7 @@ function edgeTarget(from: Atom, dir: number) {
   return world.turfAt(x, y, t.z);
 }
 
-export class Vehicle extends Chair {
+export class Vehicle extends Obj {
   override type = "/obj/vehicle";
   override anchored = false;
   override density = true;
@@ -76,6 +79,8 @@ export class Vehicle extends Chair {
   /** bumping a door makes the occupants bump it, so it opens */
   emulateDoorBumps = true;
   messageCooldown = 0;
+  /** are_legs_exposed: whether a rider's legs can get caught in a beartrap */
+  areLegsExposed = false;
 
   // ---- the riding datum ----
   vehicleMoveDelay = 2;
@@ -165,7 +170,7 @@ export class Vehicle extends Chair {
   }
   handleRide(user: Mob, dir: number) {
     if (user.incapacitated()) {
-      this.addTimer(() => this.unbuckle(user as Living), 0);
+      this.addTimer(() => this.unbuckleMob(user), 0);
       return;
     }
     const now = Date.now();
@@ -254,7 +259,6 @@ export class Vehicle extends Chair {
     this.handleRide(user, dir);
     return true;
   }
-  override spin() {}
 }
 
 /** Vehicles you buckle onto */
@@ -268,25 +272,26 @@ export class RiddenVehicle extends Vehicle {
     if (this.keyType()) l.push(this.insertedKey ? `<span class='notice'>Alt-click ${e(this.name)} to remove the key.</span>` : "<span class='notice'>Put a key inside it by clicking it with the key.</span>");
     return l;
   }
-  override async buckleMob(m: Living, user: Mob) {
-    if (this.occupants.size >= this.maxOccupants) return false;
-    if (!(await super.buckleMob(m, user))) return false;
-    this.addOccupant(m);
-    this.postBuckle(m);
+  override buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    if (!force && this.occupants.size >= this.maxOccupants) return false;
+    if (!super.buckleMob(M, force, checkLoc, user)) return false;
     this.handleOffsets();
-    this.handleLayer();
     return true;
   }
-  postBuckle(_m: Living) {}
-  override unbuckle(m: Living) {
-    super.unbuckle(m);
-    this.removeOccupant(m);
-    // restore_position()
-    m.pixelX = 0;
-    m.pixelY = 0;
-    this.postUnbuckle(m);
+  /** user_buckle_mob(): whoever gets on only has to be next to it */
+  override userBuckleMob(M: Mob, user: Mob): boolean {
+    return distance(M, this) <= 1 && super.userBuckleMob(M, user, false);
   }
-  postUnbuckle(_m: Living) {}
+  override postBuckleMob(M: Mob) {
+    this.addOccupant(M);
+  }
+  override postUnbuckleMob(M: Mob) {
+    // restore_position()
+    M.pixelX = 0;
+    M.pixelY = 0;
+    M.client?.setViewRange(DEFAULT_VIEW_RANGE);
+    this.removeOccupant(M);
+  }
   override async attackBy(item: Item, user: Mob) {
     if (this.keyType() && !this.isKey(this.insertedKey) && this.isKey(item)) {
       if (!user.transferItemTo(item, this)) return user.toChat(`<span class='warning'>${e(item.name)} seems to be stuck to your hand!</span>`), true;
@@ -321,7 +326,7 @@ export class RiddenVehicle extends Vehicle {
     const arms = armsOf(user);
     if (this.armsRequired && arms < this.armsRequired) {
       if (this.fallOffIfMissingArms) {
-        this.unbuckle(user as Living);
+        this.unbuckleMob(user, true);
         user.visibleMessage(`<span class='danger'>${e(user.name)} falls off ${e(this.name)}.</span>`, `<span class='danger'>You fall off ${e(this.name)} while trying to operate it without ${this.armsRequired ? "both arms" : "an arm"}!</span>`);
         (user as Living).stun?.(30);
         return false;
@@ -392,13 +397,15 @@ export class ATV extends SturdyRide {
   }
   override buildOverlays(): Overlay[] {
     // the atvcover, over the rider
-    return this.buckledMobs.length ? [{ icon: this.icon, state: "atvcover", layer: 1.2 }] : [];
+    return this.buckledMobs.length ? [{ icon: this.icon, state: "atvcover", over: ABOVE_MOB_LAYER }] : [];
   }
-  override postBuckle() {
+  override postBuckleMob(M: Mob) {
     this.updateIcon();
+    super.postBuckleMob(M);
   }
-  override postUnbuckle() {
+  override postUnbuckleMob(M: Mob) {
     this.updateIcon();
+    super.postUnbuckleMob(M);
   }
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
@@ -430,7 +437,7 @@ export class Bicycle extends RiddenVehicle {
     this.desc = "Well spent.";
     this.color = "#3f1704";
     this.canBuckle = false;
-    for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
+    this.unbuckleAllMobs(true);
     this.qdel();
   }
 }
@@ -443,9 +450,9 @@ export class Scooter extends RiddenVehicle {
     super.initialize();
     this.ridingOffsets.ALL = { north: [0], south: [-2], east: [0], west: [2] };
   }
-  override async buckleMob(m: Living, user: Mob) {
-    if (legsOf(m) < this.legsRequired && armsOf(m) < this.armsRequired) return m.toChat(`<span class='warning'>You don't think it'd be a good idea trying to ride ${e(this.name)}...</span>`), false;
-    return super.buckleMob(m, user);
+  override buckleMob(M: Mob, force = false, checkLoc = true, user: Mob | null = null): boolean {
+    if (legsOf(M) < this.legsRequired && armsOf(M) < this.armsRequired) return M.toChat(`<span class='warning'>You don't think it'd be a good idea trying to ride ${e(this.name)}...</span>`), false;
+    return super.buckleMob(M, force, checkLoc, user);
   }
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
@@ -458,10 +465,10 @@ export class Scooter extends RiddenVehicle {
     const s = world.spawn<Skateboard>("/obj/vehicle/ridden/scooter/skateboard", this.getTurf());
     world.spawn("/obj/item/stack/rods", this.getTurf(), { amount: 2 });
     user.toChat(`<span class='notice'>You remove the handlebars from ${e(this.name)}.</span>`);
-    const rider = this.buckledMobs[0] as Living | undefined;
+    const rider = this.buckledMobs[0] as Mob | undefined;
     if (rider) {
-      this.unbuckle(rider);
-      await s.buckleMob(rider, rider);
+      this.unbuckleMob(rider);
+      s.buckleMob(rider);
     }
     this.qdel();
     return true;
@@ -471,7 +478,7 @@ export class Scooter extends RiddenVehicle {
     const h = this.buckledMobs[0] as Living | undefined;
     if (!a.density || !h) return;
     const target = edgeTarget(h, pick(CARDINALS));
-    this.unbuckle(h);
+    this.unbuckleMob(h);
     if (target) h.throwAt(target, 4, 3, this);
     h.paralyze(paralyze);
     h.adjustStaminaLoss(stamina);
@@ -494,11 +501,13 @@ export class Skateboard extends Scooter {
     this.dirLayers = { 2: ABOVE_MOB_LAYER, 1: OBJ_LAYER, 4: OBJ_LAYER, 8: OBJ_LAYER };
   }
   /** non-dense, but two skateboarders still collide */
-  override postBuckle() {
+  override postBuckleMob(M: Mob) {
     this.density = true;
+    super.postBuckleMob(M);
   }
-  override postUnbuckle() {
+  override postUnbuckleMob(M: Mob) {
     if (!this.buckledMobs.length) this.density = false;
+    super.postUnbuckleMob(M);
   }
   override bump(a: Atom): boolean {
     const thrown = super.bump(a);
@@ -528,10 +537,10 @@ export class Skateboard extends Scooter {
       if (!(await user.doAfter(25, this)) || !item.use(2)) return true;
       user.toChat(`<span class='notice'>You add the rods to ${e(this.name)}, creating handlebars.</span>`);
       const s = world.spawn<Scooter>("/obj/vehicle/ridden/scooter", this.getTurf());
-      const rider = this.buckledMobs[0] as Living | undefined;
+      const rider = this.buckledMobs[0] as Mob | undefined;
       if (rider) {
-        this.unbuckle(rider);
-        await s.buckleMob(rider, rider);
+        this.unbuckleMob(rider);
+        s.buckleMob(rider);
       }
       this.qdel();
       return true;
@@ -542,7 +551,7 @@ export class Skateboard extends Scooter {
       user.toChat(`<span class='notice'>You deconstruct the wheels on ${e(this.name)}.</span>`);
       world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 5 });
       world.spawn("/obj/item/scooter_frame", this.getTurf());
-      for (const m of [...this.buckledMobs]) this.unbuckle(m as Living);
+      this.unbuckleAllMobs();
       this.qdel();
       return true;
     }
@@ -562,14 +571,16 @@ export class Wheelys extends Scooter {
     this.vehicleMoveDelay = 0;
     this.dirLayers = { 2: ABOVE_MOB_LAYER, 1: OBJ_LAYER, 4: OBJ_LAYER, 8: OBJ_LAYER };
   }
-  override postBuckle(m: Living) {
-    m.toChat("<span class='notice'>You pop out the Wheely-Heels' wheels.</span>");
+  override postBuckleMob(M: Mob) {
+    M.toChat("<span class='notice'>You pop out the Wheely-Heels' wheels.</span>");
+    super.postBuckleMob(M);
   }
-  override postUnbuckle(m: Living) {
+  override postUnbuckleMob(M: Mob) {
     if (!this.buckledMobs.length) {
-      m.toChat("<span class='notice'>You pop the Wheely-Heels' wheels back into place.</span>");
+      M.toChat("<span class='notice'>You pop the Wheely-Heels' wheels back into place.</span>");
       this.forceMove(null);
     }
+    super.postUnbuckleMob(M);
   }
   override bump(a: Atom): boolean {
     const thrown = super.bump(a);
@@ -634,18 +645,20 @@ export class Wheelchair extends RiddenVehicle {
     return super.driverMove(user, dir);
   }
   override buildOverlays(): Overlay[] {
-    return this.buckledMobs.length ? [{ icon: this.icon, state: "wheelchair_overlay", layer: 2, dir: this.dir }] : [];
+    return this.buckledMobs.length ? [{ icon: this.icon, state: "wheelchair_overlay", over: FLY_LAYER, dir: this.dir }] : [];
   }
   override afterMove(oldLoc: Atom | null, dir: number) {
     super.afterMove(oldLoc, dir);
     this.playSound("sound/effects/roll.ogg", 75, true);
     this.updateIcon();
   }
-  override postBuckle() {
+  override postBuckleMob(M: Mob) {
     this.updateIcon();
+    super.postBuckleMob(M);
   }
-  override postUnbuckle() {
+  override postUnbuckleMob(M: Mob) {
     this.updateIcon();
+    super.postUnbuckleMob(M);
   }
   override altClick(user: Mob) {
     if (!user.adjacent(this) || user.incapacitated()) return false;
@@ -752,7 +765,7 @@ export class Speedbike extends SpaceRide {
     this.handleOffsets();
   }
   override buildOverlays(): Overlay[] {
-    return [{ icon: this.icon, state: this.type.endsWith("/red") ? "cover_red" : "cover_blue", layer: 1.3 }];
+    return [{ icon: this.icon, state: this.type.endsWith("/red") ? "cover_red" : "cover_blue", over: ABOVE_MOB_LAYER }];
   }
   override vehicleStep(dir: number) {
     if (this.buckledMobs.length && typeof initial("/obj/effect/temp_visual/dir_setting/speedbike_trail", "name") === "string") {
@@ -782,7 +795,7 @@ export class Speedwagon extends SpaceRide {
     this.handleOffsets();
   }
   override buildOverlays(): Overlay[] {
-    return [{ icon: this.icon, state: "speedwagon_cover", layer: 1.3 }];
+    return [{ icon: this.icon, state: "speedwagon_cover", over: ABOVE_MOB_LAYER }];
   }
   override bump(a: Atom): boolean {
     const thrown = super.bump(a);

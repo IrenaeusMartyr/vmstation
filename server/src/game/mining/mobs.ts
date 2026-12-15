@@ -7,7 +7,7 @@ import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { ColourPriority, escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Movable, ThrownThing } from "../../engine/movable";
+import { MOVE_FORCE_DEFAULT, type Movable, type ThrownThing, MOVE_RESIST_DEFAULT, PULL_FORCE_DEFAULT } from "../../engine/movable";
 import { Stat } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { deltimer, TimerFlag } from "../../engine/datum";
@@ -91,6 +91,18 @@ export class Goliath extends AsteroidMob {
   override life(seconds: number) {
     super.life(seconds);
     this.handlePreattack();
+  }
+  override revive(fullHeal = false, adminRevive = false) {
+    const revived = super.revive(fullHeal, adminRevive);
+    if (revived) this.anchored = true;
+    return revived;
+  }
+  /** death(): the body can be shoved and dragged */
+  override death(gibbed = false) {
+    this.moveForce = MOVE_FORCE_DEFAULT;
+    this.moveResist = MOVE_RESIST_DEFAULT;
+    this.pullForce = PULL_FORCE_DEFAULT;
+    super.death(gibbed);
   }
   /** The wind-up pose before a tentacle strike */
   handlePreattack() {

@@ -144,7 +144,7 @@ test("client verbs", async () => {
 
   // Admins with deadchat hidden don't see it
   runVerb(admin, "deadchat", {});
-  speech.deadchatFrom("Ghosty", "boo", null, null);
+  speech.deadchatBroadcast("boo", "Ghosty");
   assert.ok(!heard(admin, "boo"));
 
   // The admin notice: announced, shown on request and on joining

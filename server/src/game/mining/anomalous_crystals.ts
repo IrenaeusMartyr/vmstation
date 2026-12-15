@@ -10,13 +10,12 @@ import { Mob, Stat } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { subtypesOf } from "../../engine/typetree";
 import { Machinery } from "../machinery/machinery";
-import { Closet } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
-import { Observer, notifyGhosts } from "../mobs/observer";
+import { Observer, notifyGhosts, grabGhost } from "../mobs/observer";
 import { equipOutfit } from "../jobs";
 import { fireProjectile, type Projectile } from "../combat/weapons";
 import { transferMind } from "../mobs/observer";
@@ -190,9 +189,7 @@ export class DarkRepriseCrystal extends AnomalousCrystal {
         h.setSpecies("shadow");
         h.revive(true);
         h.traits.add(Trait.BadDna);
-        // grab_ghost(): back into the body
-        const ghost = [...world.mobs].find((m): m is Observer => m instanceof Observer && m.body === h && !!m.client);
-        if (ghost) ghost.reenterCorpse();
+        grabGhost(h, true);
       }
     }
     return true;

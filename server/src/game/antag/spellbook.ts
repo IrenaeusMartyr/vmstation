@@ -15,6 +15,7 @@ import { log, LogCategory } from "../../log";
 import { type Spell, createSpell, spellsOf, mindAddSpell } from "../spells/spell";
 import { rightAndWrong, curseOfMadness, summonEvents } from "./wizard";
 import { Apprentice } from "./wizard";
+import { gameOptions } from "../gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const SPELL = "/obj/effect/proc_holder/spell";
@@ -231,6 +232,9 @@ class SummonEvents extends SummonEntry {
   override name = "Summon Events";
   override desc = "Give Murphy's law a little push and replace all events with special wizard ones that will confound and confuse everyone. Multiple castings increase the rate of these events.";
   times = 0;
+  override isAvailable() {
+    return !gameOptions.noSummonEvents;
+  }
   override buy(user: Human) {
     SSblackbox.recordFeedback(FeedbackType.Tally, "wizard_spell_learned", 1, this.name);
     summonEvents();

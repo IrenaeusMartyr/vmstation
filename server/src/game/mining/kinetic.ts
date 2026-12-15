@@ -352,14 +352,7 @@ export class LifestealModkit extends Modkit {
   override type = "/obj/item/borg/upgrade/modkit/lifesteal";
   override projectilePrehit(k: KineticProjectile, target: Atom) {
     if (!(target instanceof Living) || target.stat === Stat.Dead || !(k.firer instanceof Living)) return;
-    let left = this.modifier;
-    const f = k.firer;
-    for (const [get, adj] of [[() => f.getBruteLoss(), (n: number) => f.adjustBruteLoss(-n)], [() => f.getFireLoss(), (n: number) => f.adjustFireLoss(-n)], [() => f.oxyLoss, (n: number) => f.adjustOxyLoss(-n)]] as const) {
-      if (left <= 0) break;
-      const n = Math.min(left, get());
-      if (n > 0) adj(n);
-      left -= n;
-    }
+    k.firer.healOrderedDamage(this.modifier, ["brute", "burn", "oxy"]);
   }
 }
 

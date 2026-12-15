@@ -6,7 +6,6 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
-import { Obj } from "../../engine/obj";
 import type { Movable } from "../../engine/movable";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
@@ -39,8 +38,19 @@ export class ExtractionPoint extends Structure {
 export class ExtractionHolder extends Effect {
   override type = "/obj/effect/extraction_holder";
   balloon: string | null = null;
+  private worn: Overlay[] = [];
   override buildOverlays(): Overlay[] {
-    return this.balloon ? [{ icon: BALLOON_ICON, state: this.balloon, py: 10, layer: 1 }] : [];
+    return [...this.worn, ...(this.balloon ? [{ icon: BALLOON_ICON, state: this.balloon, py: 10, layer: 1 }] : [])];
+  }
+  /** holder_obj.appearance = A.appearance */
+  wear(A: Atom) {
+    this.name = A.name;
+    this.icon = A.icon;
+    this.iconState = A.iconState;
+    this.color = A.color;
+    this.dir = A.dir;
+    this.worn = [...A.overlays];
+    this.updateIcon();
   }
   setBalloon(state: string | null) {
     this.balloon = state;
@@ -99,16 +109,13 @@ export class ExtractionPack extends Item {
     const density = a.density;
     if (a instanceof Living) {
       a.paralyze(320); // Keep them from moving during the extraction
-      a.buckledTo = null;
+      a.buckledTo?.unbuckleMob(a, true);
     } else {
       a.anchored = true;
       a.density = false;
     }
     const holder = world.spawn<ExtractionHolder>("/obj/effect/extraction_holder", a.getTurf());
-    holder.name = a.name;
-    holder.icon = a.icon;
-    holder.iconState = a.iconState;
-    holder.dir = a.dir;
+    holder.wear(a);
     a.forceMove(holder);
     holder.setBalloon("fulton_expand");
     const at = (ds: number, fn: () => void) => holder.addTimer(() => !holder.destroyed && fn(), ds);

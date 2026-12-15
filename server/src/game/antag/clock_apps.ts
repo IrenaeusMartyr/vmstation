@@ -15,7 +15,7 @@ import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { Observer, notifyGhosts } from "../mobs/observer";
+import { Observer, notifyGhosts, isAdminGhost } from "../mobs/observer";
 import { registerSpawner, unregisterSpawner } from "../mob_spawn";
 import { Cyborg } from "../mobs/silicon";
 import { HostileAnimal } from "../mobs/simple";
@@ -26,10 +26,11 @@ import type { Projectile } from "../combat/weapons";
 import { defineStatus, applyStatus, statusEffects, removeStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { pollGhosts } from "../ghost_poll";
-import { priorityAnnounce } from "../announce";
+import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
+import { adminJmp, adminLookupFlw } from "../admin_links";
 import { landmarks } from "../jobs";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, displayTimeText } from "../util";
+import { pick, prob, rand, displayTimeText, pTheir } from "../util";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, canAccessClockworkPower, displayPower,
   text2ratvar, clockworkSay, antiMagicSource, hierophantMessage, titledHierophantMessage, allServants, isReebe, clockModeActive, ratvarAct,
@@ -39,6 +40,11 @@ import { ClockworkItem, ClockworkSlab } from "./clock_slab";
 import { ConstructScripture, CreateObjectScripture, registerScripture } from "./clock_scripture";
 import { ReplicaFabricator, procureGateway } from "./clock_scripts";
 import { ClockworkWall } from "../turfs/clockwork_turfs";
+import type { Overlay } from "@vmstation/shared";
+import { initial } from "../../engine/typetree";
+import { prompts } from "../input";
+import { keyName } from "../investigate";
+import { cannotSendIC } from "../speech";
 
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
@@ -275,7 +281,7 @@ export class HeraldsBeacon extends ClockworkStructure {
     }
     const servants = allServants().length;
     if (!servants) return;
-    if (!this.votesNeeded) this.votesNeeded = Math.max(1, Math.round(servants * 0.66));
+    if (!this.votesNeeded) this.votesNeeded = Math.max(1, Math.floor(servants * 0.66));
     this.timeRemaining--;
     if (this.timeRemaining <= 0) {
       hierophantMessage(`<span class='bold sevtug_small'>${e(this.name)} has lost its power, and can no longer be activated.</span>`);
@@ -298,16 +304,20 @@ export class HeraldsBeacon extends ClockworkStructure {
   override attackHand(user: Mob) {
     if (!isServant(user)) return user.toChat(`<span class='notice'>You can tell how powerful ${e(this.name)} is; you know better than to touch it.</span>`), true;
     if (!this.available) return user.toChat(`<span class='danger'>You can no longer vote with ${e(this.name)}.</span>`), true;
-    this.vote(user);
+    void this.vote(user);
     return true;
   }
-  vote(user: Mob) {
+  /** The end of attack_hand(): a vote for the beacon, or one taken back */
+  async vote(user: Mob) {
     const userkey = user.userkey ?? String(user.id);
     const voting = !this.voters.has(userkey);
+    const answer = await prompts.alert(user, `${voting ? "Cast a" : "Undo your"} vote to activate the beacon?`, "Herald's Beacon", ["Change Vote", "Cancel"]);
+    if (answer !== "Change Vote" || this.destroyed) return;
+    if (!(user instanceof Living) || !user.canUseTopic(this) || !isServant(user) || !this.available || voting === this.voters.has(userkey)) return;
     if (voting) this.voters.add(userkey);
     else this.voters.delete(userkey);
     const left = this.votesNeeded - this.voters.size;
-    log(LogCategory.Game, `${user.userkey} has ${voting ? "voted" : "undone their vote"} to activate the herald's beacon`);
+    messageAdminsHtml(`${adminLookupFlw(user)} has ${voting ? "voted" : "undone their vote"} to activate ${e(this.name)}! ${adminJmp(user)}`);
     hierophantMessage(`<span class='brass'><b>${e((user as Mob & { realName?: string }).realName ?? user.name)}</b> has ${voting ? "voted" : "undone their vote"} to activate ${e(this.name)}! The beacon needs ${Math.max(0, left)} more votes to activate.</span>`);
     chime("sound/magic/clockwork/fellowship_armory.ogg");
     if (left <= 0) this.heraldTheJusticiar();
@@ -358,12 +368,49 @@ export class EminenceSpire extends ClockworkStructure {
     if (this.kingmaking) return true;
     if (clockState.eminence && !clockState.eminence.destroyed) return user.toChat("<span class='warning'>There's already an Eminence!</span>"), true;
     if (!clockState.servantsActive) return user.toChat("<span class='warning'>The Ark isn't active!</span>"), true;
-    if (this.nominee) {
-      user.client?.openWindow({ id: `picker:spire${this.id}`, kind: "picker", title: this.nominee === user ? "Cancel your nomination?" : `Object to the selection of ${this.nominee === "ghosts" ? "the ghosts" : this.nominee.name} as Eminence?`, width: 320, height: 180, data: { ui: "eminencespire", action: this.nominee === user ? "cancel" : "object", arg: "choice", extra: { spire: this.id }, options: [{ id: "yes", name: this.nominee === user ? "Withdraw Nomination" : "Object" }, { id: "no", name: "Cancel" }] } });
-    } else {
-      user.client?.openWindow({ id: `picker:spire${this.id}`, kind: "picker", title: "Who would you like to nominate?", width: 320, height: 180, data: { ui: "eminencespire", action: "nominate", arg: "choice", extra: { spire: this.id }, options: [{ id: "self", name: "Nominate Yourself" }, { id: "ghosts", name: "Nominate Ghosts" }] } });
-    }
+    if (!(user instanceof Living)) return true;
+    if (!this.nominee) void this.nomination(user);
+    else if (this.nominee === user) void this.cancelation(user);
+    else void this.objection(user);
     return true;
+  }
+  /** attack_ghost(): an admin's ghost may become the Eminence outright */
+  override attackGhost(user: Mob) {
+    if (isAdminGhost(user)) void this.adminEminence(user);
+    return true;
+  }
+  private async adminEminence(user: Mob) {
+    if (clockState.eminence && !clockState.eminence.destroyed) return user.toChat("<span class='warning'>There's already an Eminence - too late!</span>");
+    if (!clockState.servantsActive) return user.toChat("<span class='warning'>The Ark must be active first!</span>");
+    if ((await prompts.alert(user, "Become the Eminence using admin?", "Become Eminence", ["Yes", "No"])) !== "Yes") return;
+    const player = user.client;
+    const t = this.getTurf();
+    if (!player || player.mob !== user || !t || (clockState.eminence && !clockState.eminence.destroyed)) return;
+    messageAdmins(`<span class='danger'>Admin ${e(keyName(user))} directly became the Eminence of the cult!</span>`);
+    log(LogCategory.Admin, `Admin ${keyName(user)} made themselves the Eminence.`);
+    const em = world.spawn<Eminence>("/mob/camera/eminence", t);
+    player.setMob(em);
+    user.qdel();
+    em.becomeEminence();
+    hierophantMessage("<span class='bold large_brass'>Ratvar has directly assigned the Eminence!</span>");
+    chime("sound/machines/clockcult/eminence_selected.ogg");
+  }
+  private async nomination(user: Living) {
+    const choice = await prompts.alert(user, "Who would you like to nominate?", "Eminence Nomination", ["Nominate Yourself", "Nominate Ghosts", "Cancel"]);
+    if (!isServant(user) || !user.canUseTopic(this) || this.nominee) return;
+    if (choice === "Nominate Yourself") this.nominate(user, "self");
+    else if (choice === "Nominate Ghosts") this.nominate(user, "ghosts");
+  }
+  private async objection(user: Living) {
+    const name = this.nominee instanceof Mob ? this.nominee.name : "ghosts";
+    if ((await prompts.alert(user, `Object to the selection of ${name} as Eminence?`, "Objection!", ["Object", "Cancel"])) !== "Object") return;
+    if (!isServant(user) || !user.canUseTopic(this) || !this.nominee) return;
+    this.reset(`<span class='brass'><b>${e(user.name)} objects to the nomination of ${e(name)}!</b> The eminence spire has been reset.</span>`);
+  }
+  private async cancelation(user: Living) {
+    if ((await prompts.alert(user, "Cancel your nomination?", "Cancel Nomination", ["Withdraw Nomination", "Cancel"])) !== "Withdraw Nomination") return;
+    if (!isServant(user) || !user.canUseTopic(this) || this.nominee !== user) return;
+    this.reset(`<span class='brass'><b>${e(user.name)} has withdrawn their nomination!</b> The eminence spire has been reset.</span>`);
   }
   nominate(user: Mob, who: "self" | "ghosts") {
     if (this.nominee || !isServant(user)) return;
@@ -418,15 +465,6 @@ export class EminenceSpire extends ClockworkStructure {
     this.nominee = null;
   }
 }
-registerUI("eminencespire", (p, action, params) => {
-  const user = p.mob;
-  const extra = (params.extra ?? {}) as Record<string, unknown>;
-  const spire = [...clockObjects].find((x): x is EminenceSpire => x instanceof EminenceSpire && x.id === Number(extra.spire));
-  if (!user || !spire || !isServant(user) || !user.adjacent(spire)) return;
-  if (action === "nominate" && (params.choice === "self" || params.choice === "ghosts")) spire.nominate(user, params.choice);
-  else if (action === "cancel" && params.choice === "yes" && spire.nominee === user) spire.reset(`<span class='brass'><b>${e(user.name)} has withdrawn their nomination!</b> The eminence spire has been reset.</span>`);
-  else if (action === "object" && params.choice === "yes" && spire.nominee) spire.reset(`<span class='brass'><b>${e(user.name)} objects to the nomination of ${spire.nominee === "ghosts" ? "ghosts" : e(spire.nominee.name)}!</b> The eminence spire has been reset.</span>`);
-});
 
 /** The Eminence: the cult's invisible leader */
 export class Eminence extends Mob {
@@ -523,6 +561,7 @@ export class Eminence extends Mob {
     this.setLoc(dest, true);
   }
   override say(message: string) {
+    if (cannotSendIC(this.client, message)) return;
     message = message.trim().slice(0, 1024);
     if (!message) return;
     log(LogCategory.Say, `${this.userkey} (clockwork eminence): ${message}`);
@@ -689,6 +728,11 @@ export class TrapTrigger extends ClockTrap {
     for (const t of this.wiredTo) if (!(t instanceof TrapTrigger)) t.activate();
   }
 }
+// The trap's builder hears which traps beneath it the trigger linked with
+world.events.on("stackBuilt", (built: Atom, user: Mob) => {
+  if (!(built instanceof TrapTrigger)) return;
+  for (const c of built.wiredTo) user.toChat(`<span class='alloy'>${e(built.name)} automatically links with ${e(c.name)} beneath it.</span>`);
+});
 export class Lever extends TrapTrigger {
   override type = "/obj/structure/destructible/clockwork/trap/trigger/lever";
   override attackHand(user: Mob) {
@@ -746,25 +790,32 @@ export class BrassSkewer extends ClockTrap {
   override type = "/obj/structure/destructible/clockwork/trap/brass_skewer";
   override density = false;
   override breakMessage = "<span class='warning'>The skewer snaps in two!</span>";
-  impaled: Living | null = null;
+  override canBuckle = true;
+  override buckleLying = 0;
+  override bucklePreventsPull = true;
   wiggling = false;
+  private get impaled(): Living | null {
+    return (this.buckledMobs[0] as Living | undefined) ?? null;
+  }
   override destroy() {
     const l = this.impaled;
-    if (l && !l.destroyed) {
-      if (l instanceof Carbon) {
-        l.paralyze(100);
-        l.visibleMessage(`<span class='warning'>${e(l.name)} is maimed as the skewer shatters while still in their body!</span>`);
-        l.adjustBruteLoss(15);
-      }
-      this.release(l);
+    if (l instanceof Carbon) {
+      l.paralyze(100);
+      l.visibleMessage(`<span class='warning'>${e(l.name)} is maimed as the skewer shatters while still in ${pTheir(l)} body!</span>`);
+      l.adjustBruteLoss(15);
     }
     super.destroy();
   }
   tick() {
-    const l = this.impaled;
-    if (!l) return;
-    if (l.destroyed || l.getTurf() !== this.getTurf()) return void this.release(l);
-    l.adjustBruteLoss(0.05);
+    if (this.density) this.impaled?.adjustBruteLoss(0.05);
+  }
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (this.buckledMobs.includes(user)) return user.toChat("<span class='warning'>You can't reach!</span>"), true;
+    return super.attackBy(item, user, params);
+  }
+  /** Whoever is stuck on it takes the shot */
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    return this.impaled ? this.impaled.bulletAct(P, defZone) : super.bulletAct(P, defZone);
   }
   override activate() {
     if (this.density) return;
@@ -782,73 +833,68 @@ export class BrassSkewer extends ClockTrap {
         victim.visibleMessage(`<span class='boldwarning'>A massive brass spike erupts from the ground, impaling ${e(victim.name)}!</span>`, "<span class='userdanger'>A massive brass spike rams through your chest, hoisting you into the air!</span>", undefined, victim);
         victim.emote("scream");
         victim.playSound("sound/effects/splat.ogg", 50, true);
+        victim.playSound("sound/misc/desceration-03.ogg", 50, true);
         victim.applyDamage(20, "brute", "chest");
-        this.impale(victim);
       }
+      // So players can click the tile it's on to pull them off
+      this.mouseOpacity = 2;
+      this.buckleMob(victim, true);
     } else this.visibleMessage("<span class='danger'>A massive brass spike erupts from the ground!</span>");
     this.playSound("sound/machines/clockcult/brass_skewer.ogg", 75, false);
     this.iconState = "brass_skewer_extended";
     this.density = true;
     this.desc = `A vicious brass spike protruding from the ground like a stala${pick(["gm", "ct"])}ite. It makes you sick to look at.`;
   }
-  impale(l: Living) {
-    this.impaled = l;
-    l.buckledTo = this;
-    l.pixelY = 3;
-    l.updateMobility?.();
-    this.overlays.push({ icon: "icons/obj/clockwork_objects", state: "brass_skewer_pokeybit", layer: 4.1 });
+  override buildOverlays(): Overlay[] {
+    // The tip, through whoever is on it
+    return [...super.buildOverlays(), ...(this.impaled ? [{ icon: this.icon, state: "brass_skewer_pokeybit", over: 4.1 }] : [])];
   }
-  release(l: Living) {
-    if (this.impaled !== l) return;
-    this.impaled = null;
-    if (l.buckledTo === this) l.buckledTo = null;
-    l.pixelY = 0;
-    l.updateMobility?.();
-    this.overlays.length = 0;
+  override userBuckleMob(): boolean {
+    return false;
   }
-  /** Getting off takes a while, and hurts */
-  async unbuckle(by: Living) {
-    const l = this.impaled;
-    if (!l) return;
-    if (by === l) {
+  override postBuckleMob(M: Mob) {
+    M.pixelY = 3;
+    this.updateIcon();
+  }
+  override postUnbuckleMob(M: Mob) {
+    M.pixelY = Number(initial(M.type, "pixelY") ?? 0);
+    this.updateIcon();
+  }
+  /** user_unbuckle_mob(): getting off takes a while, and hurts */
+  override userUnbuckleMob(M: Mob, user: Mob): Mob | null {
+    if (M instanceof Living) void this.comeFree(M, user);
+    return null;
+  }
+  private async comeFree(M: Living, user: Mob) {
+    const m = e(M.name), u = e(user.name), it = e(this.name);
+    if (user === M) {
       if (this.wiggling) return;
-      by.visibleMessage(`<span class='warning'>${e(by.name)} starts wriggling off of ${e(this.name)}!</span>`, `<span class='danger'>You start agonizingly working your way off of ${e(this.name)}...</span>`, undefined, by);
+      M.visibleMessage(`<span class='warning'>${u} starts wriggling off of ${it}!</span>`, `<span class='danger'>You start agonizingly working your way off of ${it}...</span>`);
       this.wiggling = true;
-      const ok = await by.doAfter(300, by, { needHands: false });
+      const ok = await M.doAfter(300, M, { needHands: false });
       this.wiggling = false;
       if (!ok) {
-        by.visibleMessage(`<span class='warning'>${e(by.name)} slides back down ${e(this.name)}!</span>`);
-        by.emote("scream");
-        by.applyDamage(10, "brute", "chest");
+        M.visibleMessage(`<span class='warning'>${u} slides back down ${it}!</span>`);
+        M.emote("scream");
+        M.applyDamage(10, "brute", "chest");
+        M.playSound("sound/misc/desceration-03.ogg", 50, true);
         return;
       }
     } else {
-      by.visibleMessage(`<span class='danger'>${e(by.name)} starts tenderly lifting ${e(l.name)} off of ${e(this.name)}...</span>`, `<span class='danger'>You start tenderly lifting ${e(l.name)} off of ${e(this.name)}...</span>`, undefined, by);
-      if (!(await by.doAfter(60, l))) {
-        l.visibleMessage(`<span class='warning'>${e(l.name)} painfully slides back down ${e(this.name)}.</span>`);
-        l.emote("moan");
+      user.visibleMessage(`<span class='danger'>${u} starts tenderly lifting ${m} off of ${it}...</span>`, `<span class='danger'>You start tenderly lifting ${m} off of ${it}...</span>`);
+      if (!(await user.doAfter(60, M))) {
+        M.visibleMessage(`<span class='warning'>${m} painfully slides back down ${it}.</span>`);
+        M.emote("moan");
         return;
       }
     }
-    l.visibleMessage(`<span class='danger'>${e(l.name)} comes free of ${e(this.name)} with a squelching pop!</span>`, `<span class='boldannounce'>You come free of ${e(this.name)}!</span>`, undefined, l);
-    l.paralyze(30);
-    l.playSound("sound/misc/desceration-03.ogg", 50, true);
-    this.release(l);
-  }
-  override attackHand(user: Mob) {
-    if (this.impaled && user instanceof Living) {
-      void this.unbuckle(user);
-      return true;
-    }
-    return super.attackHand(user);
+    if (M.buckledTo !== this) return;
+    M.visibleMessage(`<span class='danger'>${m} comes free of ${it} with a squelching pop!</span>`, `<span class='boldannounce'>You come free of ${it}!</span>`);
+    M.paralyze(30);
+    M.playSound("sound/misc/desceration-03.ogg", 50, true);
+    this.unbuckleMob(M);
   }
 }
-// Resisting while skewered wriggles you off
-world.events.on("resist", (m: Mob, out?: { handled: boolean }) => {
-  if (!(m instanceof Living) || !(m.buckledTo instanceof BrassSkewer)) return;
-  if (out) out.handled = true;
-  void m.buckledTo.unbuckle(m);
-});
 
 // ---- construct shells, clockwork mobs, the marauder and the cogscarab ----
 export class ConstructChassis extends ClockworkItem {
@@ -1011,10 +1057,6 @@ export class Marauder extends ClockworkMob {
   shieldRegen = 0;
   /** speed: added to the move delay (slower when badly hurt, faster under Ratvar) */
   override speed = 0;
-  override movementDelay() {
-    // the simple animal delay counts speed from 1; the marauder's counts from 0
-    return Math.max(0.5, super.movementDelay() + 1);
-  }
   override updateValues() {
     if (clockState.ratvarAwakens) {
       this.maxHealth = 300;

@@ -3,7 +3,7 @@
 // a bang. Emagged, Space Villain is Cuban Pete with a real bomb, and the Orion Trail is Realism Mode, where the trail
 // fights back and the prize is a toy ship with a very unstable reactor
 import { world } from "../../engine/world";
-import { escapeHtml as e, type Atom } from "../../engine/atom";
+import { escapeHtml as e, type Atom, EmpProtect } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { dismember } from "../mobs/limbs";
 import { namesFile } from "../strings";
-import { messageAdmins, messageAdminsHtml } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { adminLookupFlw } from "../admin_links";
 import { logBomber } from "../../admin/secrets_logs";
 import { areaCoord, keyName } from "../investigate";
@@ -26,8 +26,6 @@ import { log, LogCategory } from "../../log";
 import { englishList, pick, pickWeight, prob, rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-/** EMP_PROTECT_SELF */
-const EMP_PROTECT_SELF = 1;
 
 /** GLOB.arcade_prize_pool */
 export const ARCADE_PRIZES: Record<string, number> = {
@@ -143,9 +141,9 @@ export class Arcade extends Computer implements UIHost {
   }
 
   override empAct(severity: number) {
-    const protection = super.empAct(severity) as number | void;
+    const protection = super.empAct(severity) ?? 0;
     const override = !!this.prizeOverride;
-    if (this.stat & (NOPOWER | BROKEN) || (Number(protection) || 0) & EMP_PROTECT_SELF) return protection;
+    if (this.stat & (NOPOWER | BROKEN) || protection & EmpProtect.Self) return protection;
     let numOfPrizes = 0;
     switch (severity) {
       case 1:

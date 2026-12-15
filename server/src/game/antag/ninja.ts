@@ -27,10 +27,9 @@ import { beam } from "../effects/beam";
 import { empulse } from "../explosion";
 import { equipOutfit, landmarks, registerPostEquip } from "../jobs";
 import { holdingFacility } from "../cargo/supplypod";
-import { getLine, stationTimeTimestamp, theName } from "../util";
+import { getLine, stationTimeTimestamp, theName, roman } from "../util";
 import { T0C } from "../atmos/gas";
 import { diseasesOf } from "../disease/disease";
-import { roman } from "../mobs/names";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
@@ -109,7 +108,7 @@ export class NinjaSuit extends Clothing {
     this.cell.iconState = "bscell";
   }
 
-  getCell(): Cell | null {
+  override getCell(): Cell | null {
     return this.cell;
   }
 
@@ -373,7 +372,7 @@ export class NinjaSuit extends Clothing {
     H.unconsciousUntil = H.stunnedUntil = H.knockdownUntil = H.immobilizedUntil = H.paralyzedUntil = 0;
     H.adjustStaminaLoss(-75);
     H.stuttering = 0;
-    H.lying = false;
+    H.lying = 0;
     H.updateMobility();
     H.reagents?.add("/datum/reagent/medicine/stimulants", 5);
     H.say(pick(["A CORNERED FOX IS MORE DANGEROUS THAN A JACKAL!", "HURT ME MOOORRREEE!", "IMPRESSIVE!"]));
@@ -422,7 +421,7 @@ export class NinjaSuit extends Clothing {
     E.master = H;
     H.visibleMessage(`<span class='danger'>${e(H.name)} caught ${e(C.name)} with an energy net!</span>`, `<span class='notice'>You caught ${e(C.name)} with an energy net!</span>`);
     // The original unbuckles the ninja rather than the target, so a target already buckled stays as it is
-    if (C instanceof Living && !C.buckledTo) E.buckle(C);
+    E.buckleMob(C, true);
     E.startProcessing();
   }
 
@@ -738,13 +737,6 @@ export class EnergyNet extends Structure {
   check = 15;
   success = false;
 
-  buckle(C: Living) {
-    C.forceMove(this.getTurf());
-    C.buckledTo = this;
-    this.buckledMobs.push(C);
-    C.updateHud();
-  }
-
   /** START_PROCESSING(SSobj): every two seconds */
   startProcessing() {
     this.addTimer(() => this.process(), 20);
@@ -786,20 +778,15 @@ export class EnergyNet extends Structure {
   }
 
   /** Only the target is buckled in, and only destroying the net frees them */
-  userBuckleMob(): boolean {
+  override userBuckleMob(): boolean {
     return false;
   }
-  userUnbuckleMob(): boolean {
-    return false;
+  override userUnbuckleMob(): Mob | null {
+    return null;
   }
 
   override destroy() {
     const A = this.affecting;
-    if (A) {
-      A.buckledTo = null;
-      this.buckledMobs = this.buckledMobs.filter((x) => x !== A);
-      A.updateHud();
-    }
     if (!this.success) {
       if (A && !A.destroyed) A.visibleMessage(`${e(A.name)} was recovered from the energy net!`, "You were recovered from the energy net!", "<span class='italics'>You hear a grunt.</span>", A);
       if (this.master && !this.master.destroyed) this.master.toChat("<span class='userdanger'>ERROR</span>: unable to initiate transport protocol. Procedure terminated.");

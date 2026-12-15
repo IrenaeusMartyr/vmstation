@@ -9,10 +9,9 @@ import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { typeExists } from "../../engine/typetree";
 import { Computer } from "./computer";
 import { NOPOWER, BROKEN } from "./machinery";
-import { Circuitboard, type BoardState } from "./construction";
+import { boardStateOf } from "./construction";
 import { IdCard } from "../items/items";
 import { ACCESS, ACCESS_NAMES, ALL_CENTCOM_JOBS, ALL_JOBS, allCentcomAccess, allStationAccess, centcomAccess, centcomAccessDesc, regionAccesses, regionAccessesName } from "../access";
 import { JOBS, jobState, type Job } from "../jobs";
@@ -592,12 +591,7 @@ class MinorIdConsole extends IdConsole {
 
   override initialize() {
     super.initialize();
-    if (!this.circuitState && this.circuit && typeExists(this.circuit)) {
-      const B = world.spawn<Circuitboard>(this.circuit, null);
-      this.circuitState = B.saveState();
-      B.qdel();
-    }
-    const board = this.circuitState as BoardState | null;
+    const board = boardStateOf(this);
     if (board) {
       if (this.targetDept) board.targetDept = this.targetDept;
       else this.targetDept = board.targetDept;

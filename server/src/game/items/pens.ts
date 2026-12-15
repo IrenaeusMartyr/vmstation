@@ -75,7 +75,7 @@ export class Pen extends Item {
   }
 
   private async rename(O: Obj, user: Mob): Promise<void> {
-    const choice = await prompts.choose(user, "What would you like to edit?", ["Rename", "Change description"]);
+    const choice = await prompts.choose(user, "Rename or change description?: What would you like to edit?", ["Rename", "Change description"]);
     if (!choice || O.destroyed || !user.adjacent(O)) return;
     if (choice === "Rename") {
       const oldName = O.name;

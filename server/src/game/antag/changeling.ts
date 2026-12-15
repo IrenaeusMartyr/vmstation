@@ -44,8 +44,6 @@ const LING_DEAD_GENETICDAMAGE_HEAL_CAP = 50;
 export const LING_ABSORB_RECENT_SPEECH = 8;
 /** CHANGELING_TRAIT: the source of the traits a changeling's powers grant */
 export const CHANGELING_TRAIT = "changeling";
-/** CHANGELING_DRAIN: the source of an absorbed victim's husking and ruined DNA */
-const CHANGELING_DRAIN = "drain";
 /** The clown mutation a changeling evolves past */
 const CLOWN_MUTATION = "/datum/mutation/human/clumsy";
 /** The option select_dna() offers for shedding the flesh disguise */
@@ -1186,6 +1184,8 @@ export const CHANGELING_TEAM_OBJECTIVES: readonly ChangelingTeamObjectiveType[] 
 
 /** GLOB.changeling_team_objective_type: when set, every changeling is handed this objective */
 export const changelingRound = { teamObjectiveType: null as ChangelingTeamObjectiveType | null };
+
+Carbon.livesWithoutBrain = (C) => !!C.mind?.hasAntagDatum(Changeling);
 
 // mind_transfer: a changeling's mind resists the swap
 mindswapResistantRoles.push(Changeling);

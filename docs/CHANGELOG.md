@@ -105,6 +105,48 @@ Welcome to /vm/station!
 - **bugfix** a mop needs something in it, and soap wears down.
 - **bugfix** buttons can be taken apart, rebuilt and emagged.
 - **bugfix** about 290 wrong values: recipes, colours, armour, gun cells. magboots and dozens of other things do everything they should.
+- **rscadd** lockers and crates are the real thing: bolt them down, weld them, cut them apart, dive in if you're skittish. freezers keep organs fresh, the cardboard box walks, and everyone gets a "!" when you pop out of it.
+- **rscadd** windows, grilles, tables, racks, girders, lattices and false walls are built and taken apart step by step again. kick a rack. slam someone onto a glass table.
+- **rscadd** pick up a chair and hit someone with it. roller beds fold up.
+- **tweak** you have to be on the same tile to buckle someone into a chair or bed, but there's no two second wait.
+- **tweak** hitting an object with an item works on any intent. tables only come apart when you're not on help intent.
+- **bugfix** false walls and walls can be made out of gold, plasma and the other minerals.
+- **bugfix** air flows again when something that was blocking it is destroyed.
+- **bugfix** space carp and bears don't drift, and indestructible walls stop explosions.
+- **rscadd** NANITES do what they say: every program, the programmer, the cloud, the remotes and the hub work like the original's. security and medical HUDs show monitored hosts, diagnostic HUDs show how full of nanites someone is.
+- **rscadd** monkeys wear hats, masks, collars and backpacks, and Punpun remembers.
+- **rscadd** manned turrets, reactive armour, the supermatter theft kit, the bluespace locator, the chrono eraser, AI upgrade disks, Cards Against Spess, banner backpacks, fun balloons.
+- **rscadd** the AI's multicamera mode, with its buttons along the bottom of the screen.
+- **rscadd** sleepers dream, bedsheets cover you, linen bins hide things, and toilets, sinks, showers and mirrors are the real thing. swirlies included.
+- **rscadd** spiders: nurses click what they want to wrap, broodmothers can command the brood.
+- **rscadd** RPG loot can steal life, knock people back, fire shrapnel, summon things, disguise you or just squeak.
+- **tweak** movement speed follows the original to the letter.
+- **tweak** chargers charge at the cell's own rate, space heaters need a cell and an open hatch to change settings, and recharging stations close around you.
+- **tweak** smashed machines and computers leave their frames and parts behind.
+- **tweak** wood floors need a screwdriver if you want to keep the planks.
+- **tweak** razors shave, and restyle on help intent.
+- **bugfix** admin heals bring back organs and limbs and take off the handcuffs.
+- **bugfix** dead chat shows follow links and who people died as.
+- **rscadd** emotes do things again: collapse, faint, surrender, *slap, *circle, *wag, *wing. *me with nothing after it asks what you want to say.
+- **rscadd** throw a hat at someone's head. it might land.
+- **rscadd** polymorph turns you into more things, and you keep your name and whatever still fits.
+- **rscadd** pet the cyborg. punch the AI, for all the good it'll do you.
+- **rscadd** the devil's contracts have their fine print back, and knowledge comes with distant vision.
+- **rscadd** tower-cap logs make planks and torches.
+- **rscadd** golems, guardians and clever slimes work for whoever made them.
+- **rscadd** a Ping verb in the OOC tab.
+- **tweak** zipties are single use, and clumsy people cuff themselves.
+- **tweak** being drunk is worse for you.
+- **tweak** over 50 suffocation damage knocks you out, and the nearly dead can hear the dead.
+- **bugfix** hotel staff and other ghost roles know what they're supposed to be doing.
+- **bugfix** containment fields shock like they should, and insulated gloves help.
+- **rscadd** the windows on pumps, canisters, air alarms, cryo, the RPD, the holodeck and the rest of the machines look like the original's again.
+- **rscadd** EMPs mess with the wires of doors and machines, and with your robot arms.
+- **rscadd** floating near the edge of space, you can see where you're about to end up.
+- **rscadd** the morgue starts the shift with a couple of bodies in it. happy birthday Ian, when it's your birthday.
+- **rscadd** earmuffs heal your ears. slowly.
+- **rscadd** admins can place and upload map templates, load an away mission by hand, and check how far a bomb would reach.
+- **bugfix** sending a very long text doesn't disconnect you.
 
 #### Fixes from the issue list
 - **bugfix** lathe designs show real material costs. (#61)

@@ -3,7 +3,6 @@
 // from reinf_floor.dm. Altars, forges and archives hand out gear; pylons heal the faithful and spread the
 // engraved floor. Cult airlocks only let cultists, shades and constructs through.
 import type { ArmorType } from "../../engine/obj";
-import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
@@ -14,9 +13,9 @@ import { Airlock } from "../machinery/airlock";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Observer, INVISIBILITY_OBSERVER } from "../mobs/observer";
-import { Structure, Girder } from "../objects/structures";
-import { Stack } from "../items/items";
-import { Floor } from "../turfs/turfs";
+import { Structure } from "../objects/structures";
+import { BoltlessGirder } from "../objects/girders";
+import { Stack, newStack } from "../items/items";
 import { beam } from "../effects/beam";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -29,6 +28,7 @@ import { dmiPath } from "../../engine/iconpaths";
 import { BROKEN } from "../machinery/machinery";
 import { isCultist } from "./cult";
 import { Construct, Shade } from "./constructs";
+import { addFingerprint } from "../forensics";
 
 const e = escapeHtml;
 
@@ -322,45 +322,31 @@ export class RunedMetal extends Stack {
 }
 
 // ---- the runed girder ----
-export class CultGirder extends Girder {
+export class CultGirder extends BoltlessGirder {
   override type = "/obj/structure/girder/cult";
-  override async wrenchAct() {
+  protected override readonly material = "/obj/item/stack/sheet/runed_metal";
+  protected override readonly sliced = 1;
+
+  /** Cultists can demolish cult girders instantly with their daggers */
+  override async attackBy(item: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
+    if (!item.isType("/obj/item/melee/cultblade/dagger") || !isCultist(user)) return super.attackBy(item, user, params);
+    addFingerprint(this, user);
+    user.visibleMessage(`<span class='warning'>${e(user.name)} strikes ${e(this.name)} with ${e(item.name)}!</span>`, `<span class='notice'>You demolish ${e(this.name)}.</span>`);
+    this.deconstruct();
     return false;
   }
-  override async attackBy(item: Item, user: Mob) {
-    const t = this.getTurf();
-    if (!t) return true;
-    if (item.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
-      user.visibleMessage(`<span class='warning'>${e(user.name)} strikes ${e(this.name)} with ${e(item.name)}!</span>`, `<span class='notice'>You demolish ${e(this.name)}.</span>`);
-      world.spawn("/obj/item/stack/sheet/runed_metal", t, { amount: 1 });
-      this.qdel();
-      return true;
-    }
-    if (item.toolBehaviour === "welder") {
-      user.toChat("<span class='notice'>You start slicing apart the girder...</span>");
-      if (await item.useTool(this, user, 40, 50)) {
-        user.toChat("<span class='notice'>You slice apart the girder.</span>");
-        world.spawn("/obj/item/stack/sheet/runed_metal", t, { amount: 1 });
-        this.qdel();
-      }
-      return true;
-    }
-    if (item.isType("/obj/item/pickaxe/drill/jackhammer")) {
-      user.toChat("<span class='notice'>Your jackhammer smashes through the girder!</span>");
-      world.spawn("/obj/item/stack/sheet/runed_metal", t, { amount: 2 });
-      this.qdel();
-      return true;
-    }
-    if (item instanceof RunedMetal) {
-      user.visibleMessage(`<span class='notice'>${e(user.name)} begins laying runed metal on ${e(this.name)}...</span>`, "<span class='notice'>You begin constructing a runed wall...</span>");
-      if (!(await user.doAfter(50, this)) || item.amount < 1 || this.destroyed) return true;
-      user.visibleMessage(`<span class='notice'>${e(user.name)} plates ${e(this.name)} with runed metal.</span>`, "<span class='notice'>You construct a runed wall.</span>");
-      item.use(1);
-      this.qdel();
-      t.changeTurf("/turf/closed/wall/mineral/cult");
-      return true;
-    }
-    return super.attackBy(item, user);
+  protected override async layPlating(R: Stack, user: Mob) {
+    if (R.getAmount() < 1) return void user.toChat("<span class='warning'>You need at least one sheet of runed metal to construct a runed wall!</span>");
+    user.visibleMessage(`<span class='notice'>${e(user.name)} begins laying runed metal on ${e(this.name)}...</span>`, "<span class='notice'>You begin constructing a runed wall...</span>");
+    if (!(await this.plate(R, user, 50, 1))) return;
+    user.visibleMessage(`<span class='notice'>${e(user.name)} plates ${e(this.name)} with runed metal.</span>`, "<span class='notice'>You construct a runed wall.</span>");
+    this.getTurf()?.placeOnTop("/turf/closed/wall/mineral/cult");
+    this.qdel();
+  }
+  override narsieAct() {}
+  override deconstruct(_disassembled = true) {
+    if (!(this.flags1 & NODECONSTRUCT_1)) newStack(this.material, this.dropLocation(), 1);
+    this.qdel();
   }
 }
 

@@ -22,8 +22,6 @@ import { pick, prob, pThem, pTheyre, rand, strippedInput } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
-/** BRUTELOSS|FIRELOSS: the suicide is both */
-const BRUTELOSS_FIRELOSS = 1 | 2;
 const MAX_NAME_LEN = 42;
 
 /** GLOB.holy_weapon_type: once chosen, nobody re-picks this round */
@@ -68,7 +66,7 @@ export class NullRod extends Item {
     }
     this.choices.clear();
     for (const rodtype of ["/obj/item/nullrod", ...subtypesOf("/obj/item/nullrod")]) {
-      if (initial(rodtype, "chaplain_spawnable") !== false && initial(rodtype, "chaplain_spawnable") !== 0) {
+      if (initial(rodtype, "chaplainSpawnable") !== false && initial(rodtype, "chaplainSpawnable") !== 0) {
         this.choices.set(String(initial(rodtype, "name")), rodtype);
       }
     }
@@ -116,6 +114,15 @@ export class HolyClaymore extends NullRod {
   override hitReaction(owner: Mob, hitby: Atom, attackText: string, finalBlockChance: number, damage: number, attackType: AttackType): boolean {
     if (attackType === "projectile") finalBlockChance = 0;
     return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
+  }
+}
+
+/** /obj/item/nullrod/claymore/multiverse: its sharpness fluctuates wildly */
+export class ExtradimensionalBlade extends HolyClaymore {
+  override type = "/obj/item/nullrod/claymore/multiverse";
+  override attack(target: Mob, user: Mob) {
+    this.force = rand(1, 30);
+    return super.attack(target, user);
   }
 }
 
@@ -236,6 +243,7 @@ registerType("/obj/item/nullrod", NullRod);
 registerType("/obj/item/nullrod/godhand", GodHand);
 registerType("/obj/item/nullrod/staff", HolyStaff);
 registerType("/obj/item/nullrod/claymore", HolyClaymore);
+registerType("/obj/item/nullrod/claymore/multiverse", ExtradimensionalBlade);
 registerType("/obj/item/nullrod/scythe/talking", PossessedBlade);
 registerType("/obj/item/nullrod/chainsaw", HolyChainsaw);
 registerType("/obj/item/nullrod/armblade", HolyArmblade);

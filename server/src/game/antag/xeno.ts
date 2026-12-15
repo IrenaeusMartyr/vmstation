@@ -19,7 +19,9 @@ import type { HudPacket } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { Carbon, CuffBreak, Human, POCKET_STRIP_DELAY, adjustEarDamageOf, heldIndexName, stripLink } from "../mobs/human";
 import { takeOverallDamage } from "../mobs/bodyparts";
+import type { Overlay } from "@vmstation/shared";
 import { Living, type AnimalAttackerLiving } from "../mobs/living";
+import { MobLayer, overlayLayer } from "../mobs/mob_layers";
 import { SimpleAnimal } from "../mobs/simple";
 import { Silicon, Cyborg, AI } from "../mobs/silicon";
 import { Organ, getOrgan, getOrganByType } from "../medical/organs";
@@ -64,6 +66,10 @@ export class Alien extends Carbon {
     return this.getBruteLoss() < 200 ? pick(["xltrails_1", "xltrails2"]) : pick(["xttrails_1", "xttrails2"]);
   }
   override type = "/mob/living/carbon/alien";
+  /** What's in their claws, and the flames when they're alight */
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), ...this.heldOverlays(), ...this.fireOverlay()];
+  }
 
   /** UnarmedAttack(): attack_alien() */
   override unarmedAttack(A: Atom, _proximity: boolean) {
@@ -307,7 +313,14 @@ export class Alien extends Carbon {
 
 // ---- humanoids ----
 
+/** alt_icon: the pounce's own sprites */
+const LEAP_ICON = "icons/mob/alienleap";
+
 export class AlienHumanoid extends Alien {
+  /** get_standard_pixel_x_offset(): pouncing, a tile to the left */
+  override getStandardPixelXOffset(lying = 0): number {
+    return this.leaping ? -32 : super.getStandardPixelXOffset(lying);
+  }
   /** get_standard_pixel_y_offset(): pouncing, a tile lower */
   override getStandardPixelYOffset(lying = 0): number {
     return this.leaping ? -32 : super.getStandardPixelYOffset(lying);
@@ -373,8 +386,9 @@ export class AlienHumanoid extends Alien {
     return true;
   }
   override type = "/mob/living/carbon/alien/humanoid";
+  deathsound: string | null = null;
   caste = "";
-  altIcon = "icons/mob/alienleap";
+  altIcon = LEAP_ICON;
   leapOnClick = false;
   pounceCooldown = 0;
   pounceCooldownTime = 30;
@@ -409,19 +423,23 @@ export class AlienHumanoid extends Alien {
     else if (this.leapOnClick) this.iconState = `alien${this.caste}_pounce`;
     else if (this.lying) this.iconState = `alien${this.caste}_sleep`;
     else this.iconState = `alien${this.caste}`;
+    // The leap is drawn on a canvas of its own (alt_icon), three tiles across
+    if (this.leaping !== (this.altIcon !== LEAP_ICON)) [this.icon, this.altIcon] = [this.altIcon, this.icon];
     if (this.leaping) this.iconState = `alien${this.caste}_leap`;
+    this.pixelX = this.getStandardPixelXOffset(this.lying);
+    this.pixelY = this.getStandardPixelYOffset(this.lying);
   }
   override buildOverlays() {
     const o = super.buildOverlays();
     const large = this.mobSize >= 3;
     if (this.stat !== Stat.Dead && !this.lying && this.drooling) o.push({ icon: this.icon, state: large ? `alienspit_${this.caste}` : "alienspit", layer: 5 });
-    if (this.handcuffed) o.push({ icon: large ? "icons/mob/alienqueen" : "icons/mob/alien", state: large ? `aliencuff_${this.caste}` : "aliencuff", layer: 6 });
+    if (this.handcuffed) o.push({ icon: large ? "icons/mob/alienqueen" : "icons/mob/alien", state: large ? `aliencuff_${this.caste}` : "aliencuff", layer: overlayLayer(MobLayer.Handcuff) });
     return o;
   }
-  /** Alien humanoids don't turn sideways when lying; they have sprites for it */
-  override updateMobility() {
-    super.updateMobility();
-    this.turn = 0;
+  /** humanoid/update_transform(): lying any other way looks silly */
+  override updateTransform() {
+    if (this.lying) this.lying = 90;
+    super.updateTransform();
     this.updateIcon();
   }
 }
@@ -516,6 +534,11 @@ export class AlienRoyal extends AlienHumanoid {
   override type = "/mob/living/carbon/alien/humanoid/royal";
   override ventcrawler = 0;
   altInhandsFile = "icons/mob/alienqueen";
+  /** update_inv_hands(): royals have bigger sprites, so what they hold is drawn from their own file */
+  protected override heldOverlays(): Overlay[] {
+    const layer = overlayLayer(MobLayer.Hands);
+    return this.held.flatMap((I, i) => (I ? [{ icon: this.altInhandsFile, state: `${I.itemState || I.iconState}${this.caste}_${i % 2 ? "r" : "l"}`, layer }] : []));
+  }
   override initialize() {
     super.initialize();
     this.mobSize = 3;
@@ -581,6 +604,9 @@ export class AlienQueen extends AlienRoyal {
 // ---- the larva (larva.dm, powers.dm) ----
 
 export class Larva extends Alien {
+  override getArmIgnore() {
+    return true;
+  }
   /** show_inv(): nothing to show */
   override showInv(_user: Mob) {}
   override async stripPanelUnequip(_what: Item, _who: Mob, _slot: string, _hand: number | null): Promise<void> {
@@ -674,9 +700,9 @@ export class Larva extends Alien {
     else if (this.stunnedUntil > Date.now()) this.iconState = `larva${state}_stun`;
     else this.iconState = `larva${state}`;
   }
-  override updateMobility() {
-    super.updateMobility();
-    this.turn = 0;
+  override rotateOnLying = false;
+  override updateTransform() {
+    super.updateTransform();
     this.updateIcon();
   }
 }
@@ -928,15 +954,8 @@ export function attackAlien(A: Atom, M: Alien) {
     }
     return;
   }
-  // the airlock's and firelock's own attack_alien()
-  if (A.isType("/obj/machinery/door/airlock") || A.isType("/obj/machinery/door/firedoor")) return void A.attackAlien(M);
-  if (A.isType("/obj/structure/grille")) {
-    M.changeNextMove(8);
-    M.visibleMessage(`<span class='warning'>${e(M.name)} mangles ${e(A.name)}.</span>`);
-    const G = A as Atom & { shock?(u: Living, chance: number): boolean; takeDamage(n: number, t: "brute", f: "melee", s: boolean): number };
-    if (!G.shock?.(M, 70)) G.takeDamage(20, "brute", "melee", true);
-    return;
-  }
+  // attack_alien() of their own: airlocks, firelocks and grilles
+  if (A.isType("/obj/machinery/door/airlock") || A.isType("/obj/machinery/door/firedoor") || A.isType("/obj/structure/grille")) return void A.attackAlien(M);
   if (A.isType("/obj/machinery/atmospherics/components/unary/vent_pump") || A.isType("/obj/machinery/atmospherics/components/unary/vent_scrubber")) return void clawVent(A as VentLike, M);
   if (A.isType("/obj/mecha")) {
     A.playSound("sound/weapons/slash.ogg", 100, true);
@@ -997,6 +1016,7 @@ const pronounThem = (_A: Atom) => "her";
 export function attackLarva(A: Atom, L: Larva) {
   if (A instanceof Alien) return alienAttackAlien(A, L);
   if (!(A instanceof Living)) return;
+  if (A instanceof Silicon) return A.attackLarva(L);
   // /mob/living/attack_larva()
   let bit = false;
   if (L.intent === Intent.Help) A.visibleMessage(`<span class='notice'>${e(L.name)} rubs its head against ${e(A.name)}.</span>`, `<span class='notice'>${e(L.name)} rubs its head against you.</span>`);
@@ -1032,9 +1052,6 @@ export function attackLarva(A: Atom, L: Larva) {
       L.amountGrown = Math.min(L.amountGrown + damage, L.maxGrown);
       A.applyDamage(damage, "brute", ranZone(L.zoneSelected));
     }
-  } else if (A instanceof Silicon) {
-    const damage = rand(5, 10);
-    A.adjustBruteLoss(damage);
   }
 }
 

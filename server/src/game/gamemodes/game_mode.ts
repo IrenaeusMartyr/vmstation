@@ -27,6 +27,7 @@ import { toUserkey } from "../../auth/session";
 import { antagRep, antagRepChange } from "../antag_rep";
 import { repeatedModeWeight } from "./recent_modes";
 import { gameOptions } from "./game_options";
+import { reopenRoundstartSuicideRoles } from "./suicide_roles";
 import type { SpecialRole } from "../antag/roles";
 
 /** round_converted: where a continuous round is in swapping to a midround mode */
@@ -177,6 +178,7 @@ export abstract class GameMode extends Datum {
   /** post_setup(): everyone is on the station with their normal gear; the antagonists get their extras here */
   postSetup(report = !gameOptions.noInterceptReport): boolean {
     this.addTimer(() => displayRoundstartLogoutReport(), ROUNDSTART_LOGOUT_REPORT_TIME);
+    if (gameOptions.reopenRoundstartSuicideRoles) this.addTimer(() => reopenRoundstartSuicideRoles(), Math.max(gameOptions.reopenRoundstartSuicideRolesDelay, 30) * 10);
     if (report) this.addTimer(() => this.sendIntercept(), rand(INTERCEPT_DELAY_MIN, INTERCEPT_DELAY_MAX));
     this.generateStationGoals();
     this.gamemodeReady = true;
@@ -504,6 +506,17 @@ export function runnableModes(readyPlayers: Player[]): [GameMode, number][] {
     if (M.probability <= 0) continue;
     applyPopulationLimits(M);
     if (M.canStart(readyPlayers)) out.push([M, repeatedModeWeight(M.configTag, M.probability)]);
+  }
+  return out;
+}
+
+/** The config tags of the modes this many ready players are enough, and not too many, for */
+export function gameModesForPopulation(players: number): Set<string> {
+  const out = new Set<string>();
+  for (const type of modeTypes.values()) {
+    const M = new type();
+    applyPopulationLimits(M);
+    if (M.requiredPlayers <= players && (M.maximumPlayers < 0 || M.maximumPlayers >= players)) out.add(M.configTag);
   }
   return out;
 }

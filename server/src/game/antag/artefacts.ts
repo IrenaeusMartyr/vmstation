@@ -13,10 +13,10 @@ import { Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { resolvedVars, typeExists, subtypesOf } from "../../engine/typetree";
 import { CARDINALS } from "@vmstation/shared";
 import { Effect, TempVisual } from "../effects/effects";
-import { Human } from "../mobs/human";
+import { Human, Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { Organ, insertOrgan } from "../medical/organs";
 import { Heart } from "../medical/internal_organs/heart";
@@ -24,14 +24,17 @@ import { peek } from "../forensics";
 import { doTeleport, findSafeTurf, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";
 import { ghostize } from "../mobs/observer";
 import { registerUI } from "../ui";
-import { pick, prob } from "../util";
+import { pick, prob, dir2text } from "../util";
 import { log, LogCategory } from "../../log";
 import { addClientColour, removeClientColour } from "../client_colour";
+import { Singularity } from "../power/singularity";
+import { PROCESS_KILL } from "../../controllers/master";
+import { moodOf } from "../mood";
+import { BRAIN_TRAUMA_SEVERE, gainTrauma } from "../medical/traumas";
 
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
-const DIR_NAMES: Record<number, string> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest" };
 
 // ---- the veil render ----
 export class VeilRender extends Item {
@@ -53,6 +56,35 @@ export class VeilRender extends Item {
     log(LogCategory.Game, `${user.userkey} tore open a rend (${rend.spawnPath}) at ${user.x},${user.y},${user.z}`);
   }
 }
+/** Below this, someone has nothing left to lose to the sight of the tear */
+const ALREADY_GONE = 15;
+/** /obj/singularity/wizard: the tear in the fabric of reality. It only drifts and eats */
+export class RealityTear extends Singularity {
+  override type = "/obj/singularity/wizard";
+  override process(): unknown {
+    if (this.destroyed) return PROCESS_KILL;
+    this.move();
+    this.eat();
+    return undefined;
+  }
+  /** attack_tk(): whoever looks into it with their mind sees what is there */
+  override attackTk(user: Mob) {
+    if (!(user instanceof Carbon)) return;
+    const mood = moodOf(user);
+    // They've already seen it and are about to die, or are just too insane to care
+    if (mood && mood.sanity < ALREADY_GONE) return;
+    user.toChat("<span class='userdanger'>OH GOD! NONE OF IT IS REAL! NONE OF IT IS REEEEEEEEEEEEEEEEEEEEEEEEAL!</span>");
+    if (mood) mood.sanity = 0;
+    for (const lore of subtypesOf(BRAIN_TRAUMA_SEVERE)) gainTrauma(user, lore);
+    this.addTimer(() => {
+      if (user.destroyed || user.stat === Stat.Dead) return;
+      user.vomit(0, true, true, 3, true);
+      user.spewOrgan(3, 2);
+      user.death();
+    }, 100);
+  }
+}
+registerType("/obj/singularity/wizard", RealityTear);
 /** The tear: something comes through every couple of seconds, once nobody is standing in it */
 export class Rend extends Effect {
   override type = "/obj/effect/rend";
@@ -140,7 +172,7 @@ export class NecromanticStone extends Item {
     this.checkThralls();
     if (this.thralls.size >= 3 && !this.unlimited) return user.toChat("<span class='warning'>This artifact can only affect three undead at a time!</span>");
     world.events.emit("setSpecies", target, "skeleton");
-    target.revive(true);
+    target.revive(true, true);
     this.thralls.add(target);
     target.toChat(`<span class='userdanger'>You have been revived by </span><B>${e(user.realName)}!</B>`);
     target.toChat("<span class='userdanger'>They're your master now, assist them even if it costs you your new life!</span>");
@@ -284,16 +316,9 @@ export class VoodooDoll extends Item {
       const dx = Math.sign(here.x - victim.x);
       const dy = Math.sign(here.y - victim.y);
       const dir = (dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0);
-      victim.toChat(`<span class='notice'>You feel a dark presence from ${DIR_NAMES[dir] ?? "nearby"}</span>`);
+      victim.toChat(`<span class='notice'>You feel a dark presence from ${dir2text(dir) || "nearby"}</span>`);
     }
     if (prob(20) || force) victim.toChat(`<span class='notice'>You feel a dark presence from ${e(here.area.name)}</span>`);
-  }
-  /** fire_act(): burn the doll, burn the victim */
-  onFire() {
-    if (!this.target) return;
-    this.target.adjustFireStacks(20);
-    this.target.igniteMob();
-    this.hint(this.target, true);
   }
 }
 registerUI("voodoo", (p, action, params) => {
@@ -311,7 +336,6 @@ registerUI("voodoo", (p, action, params) => {
     d.cooldown = world.time + d.cooldownTime;
   }
 });
-world.events.on("itemBurned", (i: Item) => i instanceof VoodooDoll && i.onFire());
 
 // ---- the warp whistle ----
 export class WarpWhistle extends Item {

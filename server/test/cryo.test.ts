@@ -29,6 +29,13 @@ test("cryo cell heals with cryoxadone", async () => {
   assert.equal(cell.occupant, h, "inside");
   cell.uiAct(h, "power");
   assert.ok(cell.on, "switched on");
+  // The patient is drawn in the tube with their own body and clothes, under the cover
+  h.updateIcon();
+  cell.runningAnim = false;
+  cell.updateIcon();
+  const inTube = cell.overlays.filter((o: any) => h.overlays.some((own: any) => own.icon === o.icon && own.state === o.state));
+  assert.ok(h.overlays.length > 2 && inTube.length === h.overlays.length, `drawn whole (${inTube.length} of ${h.overlays.length})`);
+  assert.ok(inTube.every((o: any) => o.dir === 2 && o.layer < cell.overlays.find((c: any) => c.state === "cover-on").layer), "facing out, behind the glass");
   const chill = () => {
     const air = cell.airs[0];
     air.gases = { o2: 200 };

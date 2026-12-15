@@ -363,7 +363,6 @@ export function hypnosisVulnerable(m: Living) {
 
 // other modules apply effects through the event bus to avoid import cycles
 world.events.on("applyStatus", (m: Living, id: string, ...args: unknown[]) => void applyStatus(m, id, ...args));
-world.events.on("removeStatus", (m: Living, id: string) => void removeStatus(m, id));
 Human.statusAlerts = (h) => statusAlerts(h);
 Living.hypnosisVulnerable = hypnosisVulnerable;
 

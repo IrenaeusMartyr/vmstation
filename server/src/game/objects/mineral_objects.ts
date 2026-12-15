@@ -1,7 +1,7 @@
 // Things made of plasma, uranium and bananium besides the walls and floors (turfs/mineral_turfs.ts): the plasma
 // and uranium airlocks (airlock_types.dm), false walls (false_walls.dm) and statues (statues.dm), plus the art
 // component (datums/components/art.dm) that gives a moodlet to whoever admires a statue or a framed photo.
-import { BulletAct } from "../../engine/atom";
+import { BulletAct, colourMatrix, ColourPriority } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
@@ -13,7 +13,8 @@ import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Airlock } from "../machinery/airlock";
-import { FalseWall, Structure } from "./structures";
+import { FalseWall } from "./false_walls";
+import { Structure } from "./structures";
 import { UraniumWall, spawnPlasma, heatOf } from "../turfs/mineral_turfs";
 import { radiationPulse } from "../radiation";
 import { addMoodEvent } from "../mood";
@@ -286,19 +287,26 @@ registerType("/obj/structure/statue/bananium", BananiumStatue);
 // ---- the petrified statue (petrified_statue.dm): someone turned to stone ----
 /** The mob being turned to stone, and for how long, picked up by the statue's New() */
 let pendingPetrify: { L: import("../mobs/living").Living; timer: number | null } | null = null;
+/** Every colour as its shade of grey: list(rgb(77,77,77), rgb(150,150,150), rgb(28,28,28), rgb(0,0,0)) */
+const MARBLE = colourMatrix([77, 77, 77, 0, 150, 150, 150, 0, 28, 28, 28, 0, 0, 0, 0, 255, 0, 0, 0, 0].map((v) => v / 255));
 /** petrify(): a statue with the mob inside, until its timer runs out */
 export function petrify(L: import("../mobs/living").Living, statueTimer: number | null = null): boolean {
   if (!L.loc?.isTurf()) return false;
   const human = L.isType("/mob/living/carbon/human");
-  if (!human && !L.isType("/mob/living/carbon/monkey")) return false;
+  const corgi = L.isType("/mob/living/simple_animal/pet/dog/corgi");
+  if (!human && !corgi && !L.isType("/mob/living/carbon/monkey")) return false;
   pendingPetrify = { L, timer: statueTimer };
   try {
     const S = world.spawn<PetrifiedStatue>("/obj/structure/statue/petrified", L.loc);
     if (human) {
       S.name = `statue of ${L.name}`;
       (L as typeof L & { bleedsuppress?: boolean }).bleedsuppress = true;
-      // The grey of marble
-      S.color = "#4d4d4d";
+      S.copyOverlays(L);
+      S.addAtomColour(MARBLE, ColourPriority.Fixed);
+    } else if (corgi) {
+      S.name = "statue of a corgi";
+      S.iconState = "corgi";
+      S.desc = "If it takes forever, I will wait for you...";
     } else {
       S.name = "statue of a monkey";
       S.iconState = "monkey";
@@ -321,7 +329,7 @@ export class PetrifiedStatue extends Statue {
     if (P.timer) this.timer = P.timer;
     const L = P.L;
     this.petrified = L;
-    if (L.buckledTo) L.buckledTo = null;
+    L.buckledTo?.unbuckleMob(L, true);
     L.visibleMessage(`<span class='warning'>${e(L.name)}'s skin rapidly turns to marble!</span>`, "<span class='userdanger'>Your body freezes up! Can't... move... can't...  think...</span>");
     L.forceMove(this);
     L.traits.add(Trait.Mute, "statue_mute");
@@ -343,9 +351,8 @@ export class PetrifiedStatue extends Statue {
       return PROCESS_KILL;
     }
   }
-  override attackHand(user: Mob) {
-    return super.attackHand(user);
-  }
+  /** contents_explosion(): the stone takes it */
+  override contentsExplosion() {}
   /** deconstruct(): smashed apart, they die with it */
   override deconstruct(disassembled = true) {
     if (!disassembled && this.petrified && !this.petrified.destroyed) this.petrified.dust();
@@ -357,6 +364,17 @@ export class PetrifiedStatue extends Statue {
     SSobj.processing.delete(this);
     const m = this.petrified;
     const t = this.getTurf();
+    // An animated one gives up its body, and whoever was in it wakes up
+    const S = this.loc;
+    if (S instanceof Mob && S.isType("/mob/living/simple_animal/hostile/statue")) {
+      this.forceMove(S.loc);
+      if (S.mind && m && !m.destroyed) {
+        S.mind.transferTo(m);
+        m.paralyze(100);
+        m.toChat("<span class='notice'>You slowly come back to your senses. You are in control of yourself again!</span>");
+      }
+      S.qdel();
+    }
     for (const c of [...this.contents]) if (c !== m) c.forceMove(t);
     if (m && !m.destroyed) {
       m.traits.delete(Trait.Godmode, "statue");
@@ -365,7 +383,7 @@ export class PetrifiedStatue extends Statue {
       const o = this as Statue & { objIntegrity?: number; maxIntegrity?: number };
       // Any new damage the statue took goes to the mob
       const dmg = m.health - (o.objIntegrity ?? 0) + 100;
-      if (dmg > 0) m.adjustBruteLoss(dmg);
+      if (dmg > 0) m.takeOverallDamage(dmg);
       const f = (m as typeof m & { faction?: string[] }).faction;
       if (f) f.splice(f.indexOf("mimic"), 1);
     }

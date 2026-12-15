@@ -43,7 +43,6 @@ import { getExpLiving } from "../game/job_exp";
 import { Mute } from "../game/speech";
 import { chatState } from "../game/speech";
 import { toggleOocVerb, toggleDoocVerb } from "../game/client_verbs";
-import { settings } from "../config";
 import { equipOutfit } from "../game/jobs";
 import { SKIN_TONES, accessories } from "../game/mobs/appearance_data";
 import { allSpecies, featureAccessoryKind } from "../game/mobs/species";
@@ -302,7 +301,7 @@ registerUI("admin", async (p, action, params) => {
       return;
     case "heal":
       if (target instanceof Living) {
-        target.fullyHeal(true);
+        target.revive(true, true);
         adminLog(p, "heal", target.name, `healed ${target.name}`);
       }
       return;

@@ -11,7 +11,7 @@ import { Mob, Stat, NODROP } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { dirTo, turnDir, dirOffset, ALL_DIRS } from "@vmstation/shared";
+import { dirTo, turnDir, ALL_DIRS } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Projectile } from "../combat/weapons";
@@ -20,10 +20,11 @@ import { antiMagicCheck } from "../combat/anti_magic";
 import { getDNA } from "../genetics/dna";
 import { empulse, explosion } from "../explosion";
 import { Door } from "../machinery/doors";
-import { Closet } from "../objects/structures";
+import { Closet } from "../objects/closets";
 import { Cell } from "../power/cell";
 import { beam } from "../effects/beam";
 import { Effect, doSparks } from "../effects/effects";
+import { Forcefield } from "../objects/forcefields";
 import { SmokeSpread } from "../effects/smoke";
 import { doTeleport, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";
 import { edgeTarget } from "../effects/edge";
@@ -35,7 +36,7 @@ import { petrify } from "../objects/mineral_objects";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import {
-  Spell, TargetedSpell, AoeTurfSpell, SelfSpell, registerSpell, createSpell, viewOrRange, losCheck, spellsOf, allSpellsOf,
+  Spell, TargetedSpell, AoeTurfSpell, registerSpell, createSpell, viewOrRange, losCheck, spellsOf, allSpellsOf,
 } from "./spell";
 import type { AntagClass } from "../mind";
 
@@ -662,11 +663,7 @@ export class AreaTeleport extends TargetedSpell {
       if (!(target instanceof Living)) continue;
       const L = thearea.turfs.filter((T) => !T.density && !T.contents.some((O) => O instanceof Obj && O.density));
       if (!L.length) return void user?.toChat("The spell matrix was unable to locate a suitable teleport destination for an unknown reason. Sorry.");
-      if (target.buckledTo) {
-        const B = target.buckledTo as Movable & { unbuckle?(m: Living): void };
-        if (B.unbuckle) B.unbuckle(target);
-        else target.buckledTo = null;
-      }
+      target.buckledTo?.unbuckleMob(target, true);
       const tempL = [...L];
       let success = false;
       while (tempL.length) {
@@ -1158,16 +1155,12 @@ export class Knock extends AoeTurfSpell {
 }
 
 /** The wizard's forcefield: only its wizard, and the magic-proof, can pass */
-export class WizardForcefield extends Effect {
+export class WizardForcefield extends Forcefield {
   override type = "/obj/effect/forcefield/wizard";
-  override anchored = true;
-  override density = true;
   wizard: Mob | null = null;
   override initialize() {
     super.initialize();
     this.wizard = pendingSummoner;
-    // Forcefields last thirty seconds
-    this.addTimer(() => this.qdel(), 300);
   }
   override canPass(mover: Movable) {
     if (mover === this.wizard) return true;

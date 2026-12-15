@@ -1,6 +1,5 @@
 // Byond icon paths are case insensitive and end in .dmi. Ours are case sensitive and don't.
 // dmiPath() fixes both using the icon index that dmi2sheet.py writes
-import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "../config";
 import { readJson } from "../util/json";

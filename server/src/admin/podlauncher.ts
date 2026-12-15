@@ -512,7 +512,7 @@ export class CentcomPodLauncher implements ClickIntercept {
     if (this.specificTarget) target = this.specificTarget.getTurf();
     else if (clicked) target = clicked.getTurf();
     else return;
-    if (this.effectAnnounce) deadchatBroadcast("A special package is being launched at the station!", "", { follow: target });
+    if (this.effectAnnounce) deadchatBroadcast("A special package is being launched at the station!", "", { turf: target?.getTurf() });
     const bouttaDie = target ? target.contents.filter((M): M is Living => M instanceof Living) : [];
     this.supplypodPunishLog(bouttaDie);
     if (!this.effectBurst) {

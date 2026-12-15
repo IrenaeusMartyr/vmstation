@@ -21,8 +21,8 @@ test("monkey body disposal", async () => {
   monkey.doMob = async () => true;
   for (let i = 0; i < 40 && victim.loc !== bin; i++) {
     monkey.handleCombat();
-    monkey.nextStep = 0;
-    await new Promise((r) => setTimeout(r, 120));
+    // walk_to() at half a second a step, which each call starts over
+    await new Promise((r) => setTimeout(r, 600));
   }
   assert.equal(victim.loc, bin, "stuffed into the disposal bin");
   assert.equal(monkey.mode, 0, "back to idle");

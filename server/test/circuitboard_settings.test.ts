@@ -7,7 +7,6 @@ process.env.VMSTATION_ENV = "testing";
 test("switchable circuit boards keep their settings through building and deconstruction", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
-  const { deconstructMachine } = await import("../src/game/machinery/construction");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
@@ -74,7 +73,7 @@ test("switchable circuit boards keep their settings through building and deconst
   assert.equal(dd.suctionEnabled, false);
   assert.equal(dd.transmitEnabled, false);
   // and deconstructing gives the same board back
-  deconstructMachine(dd, h);
+  dd.deconstruct(true, h);
   const back = here.contents.find((c: any) => c !== dish && c.isType("/obj/item/circuitboard/machine/dish_drive"));
   assert.ok(back, "board dropped");
   assert.equal(back.suction, false);

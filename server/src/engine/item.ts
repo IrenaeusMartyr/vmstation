@@ -6,7 +6,7 @@ import type { Mob } from "./mob";
 import type { Mecha } from "../game/mecha/mecha";
 import { Atom, escapeHtml } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
-import { NODROP, NOBLUDGEON, CLICK_CD_MELEE, Intent } from "./mob";
+import { NODROP, NOBLUDGEON, CLICK_CD_MELEE } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
 import { initial, parentOf } from "./typetree";
@@ -149,6 +149,11 @@ export function onItemAttack(fn: (item: Item, target: Mob, user: Mob) => boolean
   itemAttackHandlers.push(fn);
 }
 
+/** The next step of an attack chain, unless the last one (which may have had to wait on a do_after) handled the click */
+function unlessHandled(step: boolean | Promise<boolean>, next: () => void | Promise<void>): void | Promise<void> {
+  return step instanceof Promise ? step.then((handled) => (handled ? undefined : next())) : step ? undefined : next();
+}
+
 export class Item extends Obj {
   override type = "/obj/item";
 
@@ -193,6 +198,8 @@ export class Item extends Obj {
   /** breakouttime: how long it takes to struggle free of it (restraints, the straitjacket) */
   breakouttime = 0;
   /** % chance to block an attack when held */
+  /** hit_reaction_chance: the chance of reacting to a hit in some way other than blocking it */
+  hitReactionChance = 0;
   blockChance = 0;
   slowdown = 0;
   /** Body zones this covers when worn, bitflags */
@@ -403,32 +410,32 @@ export class Item extends Obj {
   }
 
   /** melee_attack_chain(): the tool's act, or the item's pre-attack, attackby() and (if nothing took it) afterattack() */
-  meleeAttackChain(user: Mob, target: Atom, params?: Record<string, unknown>) {
-    if (this.toolAttackChain(user, target) || this.preAttack(target, user, params)) return;
-    if (target.attackBySignal(this, user)) return;
-    // Return true in attackby() to prevent afterattack() effects (when safely moving items for example)
-    const resolved = target.attackBy(this, user, params);
-    // An attackby() that waits on a do_after has taken the click
-    if (resolved instanceof Promise || resolved) return;
-    if (!target.destroyed && !this.destroyed) this.afterAttack(target, user, true, params);
+  meleeAttackChain(user: Mob, target: Atom, params?: Record<string, unknown>): void | Promise<void> {
+    return unlessHandled(this.toolAttackChain(user, target), () => {
+      if (this.preAttack(target, user, params) || target.attackBySignal(this, user)) return;
+      // Return true in attackby() to prevent afterattack() effects (when safely moving items for example)
+      return unlessHandled(target.attackBy(this, user, params), () => {
+        if (target.destroyed || this.destroyed) return;
+        // COMSIG_ITEM_AFTERATTACK
+        world.events.emit("itemAfterAttack", this, target, user, true);
+        if (!target.destroyed && !this.destroyed) this.afterAttack(target, user, true, params);
+      });
+    });
   }
 
   /** tool_attack_chain(): a tool's behaviour gets the first go through the target's tool_act() */
-  toolAttackChain(user: Mob, target: Atom): boolean {
-    if (!this.toolBehaviour) return false;
-    const r = target.toolAct(user, this, this.toolBehaviour);
-    return r instanceof Promise || r;
+  toolAttackChain(user: Mob, target: Atom): boolean | Promise<boolean> {
+    return !!this.toolBehaviour && target.toolAct(user, this, this.toolBehaviour);
   }
 
-  /** attack_obj(): hitting an obj that can be hit with us. A harmful swing takes damage off it */
-  attackObj(O: Obj, user: Mob): boolean {
-    if (this.force <= 0 || user.intent !== Intent.Harm) return false;
+  /** attack_obj(): hitting an obj that can be hit with us, whatever the intent. The click goes on to afterattack() */
+  attackObj(O: Obj, user: Mob): void {
     // COMSIG_ITEM_ATTACK_OBJ
     world.events.emit("itemAttackObj", this, O, user);
-    user.doAttackAnimation(O);
+    if (this.itemFlags & NOBLUDGEON) return;
     user.changeNextMove(CLICK_CD_MELEE);
+    user.doAttackAnimation(O);
     O.attackedBy(this, user);
-    return true;
   }
   /** attack(): hitting a mob with us. COMSIG_ITEM_ATTACK, then nothing for NOBLUDGEON, the pacifist's refusal, the tap
    *  of a harmless item, and the mob's attacked_by() */
@@ -448,6 +455,11 @@ export class Item extends Obj {
     target.attackedBy(this, user);
   }
 
+  /** Out of the hands or the inventory, we're drawn at our own layer again */
+  resetLayer() {
+    this.layer = initial<number>(this.type, "layer") ?? 3;
+  }
+
   /** get_clamped_volume(): how loud a hit with us is, by force and size */
   getClampedVolume(): number {
     if (!this.wClass) return 0;
@@ -460,6 +472,8 @@ export class Item extends Obj {
 
   /** Picked up */
   pickup(user: Mob) {
+    // COMSIG_ITEM_PICKUP
+    world.events.emit("itemPickedUp", this, user);
     if (this.pickupSound) this.playSound(this.pickupSound, 30, true);
   }
   /** on_mob_death(): the mob carrying it died */
@@ -566,16 +580,10 @@ export class Item extends Obj {
     if (this.loc?.isType("/mob")) (this.loc as Mob).updateIcon();
   }
 
-  /** EMPs hit whatever's inside too (cells in guns, stuff in bags) */
   /** blob_act(): items under a blob are eaten */
   override blobAct(B: Atom | null): unknown {
     if (B && B.loc === this.loc) this.qdel();
     return undefined;
-  }
-
-  override empAct(severity: number) {
-    world.events.emit("empAct", this, severity);
-    for (const c of this.contents) c.empAct(severity);
   }
 
   /** A short tool check: is this a screwdriver etc */

@@ -3,9 +3,6 @@
 // rounds, Lisa and the cats having litters, Runtime's family coming back each round, cats splatting mice, and
 // mice chewing through live cables
 import { MobHolder } from "../drone";
-import fs from "node:fs";
-import path from "node:path";
-import os from "node:os";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../../engine/world";
 import { escapeHtml, ColourPriority, HOLOGRAM_1, type Atom } from "../../../engine/atom";
@@ -20,7 +17,7 @@ import { Human } from "../human";
 import { Living } from "../living";
 import { addMoodEvent } from "../../mood";
 import { fullyReplaceCharacterName } from "../naming";
-import { DogBed } from "../../objects/structures";
+import { DogBed } from "../../objects/beds";
 import { prompts } from "../../input";
 import { MAX_MESSAGE_LEN } from "../../speech";
 import { addSqueak } from "../../components/squeak";
@@ -30,32 +27,11 @@ import { Snack } from "../../reagents/containers";
 import type { Reagents } from "../../reagents/holder";
 import { addWaddling } from "../../components/waddling";
 import { openUI } from "../../ui";
+import { readNpcSave, writeNpcSave } from "../../npc_saves";
 import { SSticker } from "../../ticker";
-import { DATA } from "../../../config";
-import { readJson } from "../../../util/json";
 import { pick, prob, rand, pThem, pTheir } from "../../util";
-import { log, LogCategory } from "../../../log";
 
 const e = escapeHtml;
-// Tests get their own folder, so they never touch the real Ian
-const NPC_SAVES = process.env.VMSTATION_ENV === "testing" ? path.join(os.tmpdir(), `vmstation-npc-saves-${process.pid}`) : path.join(DATA, "runtime/npc_saves");
-
-function readSave(name: string): Record<string, any> | null {
-  try {
-    return readJson(path.join(NPC_SAVES, `${name}.json`)) as Record<string, any>;
-  } catch {
-    return null;
-  }
-}
-function writeSave(name: string, data: unknown) {
-  try {
-    fs.mkdirSync(NPC_SAVES, { recursive: true });
-    fs.writeFileSync(path.join(NPC_SAVES, `${name}.json`), JSON.stringify(data));
-  } catch (err) {
-    log(LogCategory.Game, `Could not save ${name}: ${(err as Error).message}`);
-  }
-}
-
 /** A typetree path value: "/path", {$type: "/path"}, or a list/weighted map of them */
 function paths(v: unknown): { path: string; weight: number }[] {
   if (!v) return [];
@@ -67,11 +43,6 @@ function paths(v: unknown): { path: string; weight: number }[] {
     return Object.entries(o).map(([p, w]) => ({ path: p, weight: Number(w) || 1 }));
   }
   return [];
-}
-function pickWeight(list: { path: string; weight: number }[]) {
-  let roll = Math.random() * list.reduce((a, b) => a + b.weight, 0);
-  for (const x of list) if ((roll -= x.weight) <= 0) return x.path;
-  return list[list.length - 1]?.path;
 }
 
 /** The little spin pets do when bapped or dancing */
@@ -128,8 +99,8 @@ export class PetAnimal extends Pet {
     }
     return super.attackBy(O, user, params);
   }
-  override revive(fullHeal = false) {
-    const r = super.revive(fullHeal);
+  override revive(fullHeal = false, adminRevive = false) {
+    const r = super.revive(fullHeal, adminRevive);
     if (r) {
       if (this.collarType) this.collarType = String(initial<string>(this.type, "collarType"));
       this.updateIcon();
@@ -470,14 +441,10 @@ export class Ian extends Corgi {
   }
   /** Read_Memory() */
   readMemory() {
-    const json = readSave("Ian");
-    if (json) {
-      this.age = json.age;
-      this.recordAge = json.record_age;
-      this.savedHead = json.saved_head;
-    }
-    if (this.age === null || this.age === undefined) this.age = 0;
-    if (this.recordAge === null || this.recordAge === undefined) this.recordAge = 1;
+    const json = readNpcSave("Ian");
+    this.age = Number(json?.age ?? 0);
+    this.recordAge = Number(json?.record_age ?? 1);
+    if (json) this.savedHead = typeof json.saved_head === "string" ? json.saved_head : null;
     if (this.savedHead) this.placeOnHead(world.spawn<Item>(this.savedHead, null), null);
   }
   /** Write_Memory() */
@@ -492,7 +459,7 @@ export class Ian extends Corgi {
       fileData.record_age = this.recordAge;
       fileData.saved_head = null;
     }
-    writeSave("Ian", fileData);
+    writeNpcSave("Ian", fileData);
   }
   override death(gibbed = false) {
     if (!this.memorySaved) this.writeMemory(true);
@@ -777,9 +744,9 @@ export class Runtime extends Cat {
   }
   /** Read_Memory() */
   readMemory() {
-    const json = readSave("Runtime");
+    const json = readNpcSave("Runtime");
     if (!json) return;
-    this.family = json.family ?? {};
+    this.family = (json.family as Record<string, number> | null) ?? {};
   }
   /** Write_Memory() */
   writeMemory(dead: boolean) {
@@ -792,7 +759,7 @@ export class Runtime extends Cat {
         this.family[C.type] = (this.family[C.type] ?? 0) + 1;
       }
     }
-    writeSave("Runtime", { family: this.family });
+    writeNpcSave("Runtime", { family: this.family });
   }
   /** Deploy_The_Cats() */
   deployTheCats() {

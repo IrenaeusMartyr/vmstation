@@ -135,3 +135,8 @@ world.events.on("examineExtra", (target: Atom, user: Mob, lines: string[]) => {
 world.events.on("mobMoved", (m: Mob) => {
   if (m instanceof Living && (m.movementType & MovementType.Ventcrawling || m.loc instanceof AtmosMachinery)) updatePipeVision(m as Crawler);
 });
+
+// living/Login()
+world.events.on("mobLogin", (m: Mob) => {
+  if (m instanceof Living && m.ventcrawler) m.toChat("<span class='notice'>You can ventcrawl! Use alt+click on vents to quickly travel about the station.</span>");
+});

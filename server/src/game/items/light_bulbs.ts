@@ -1,5 +1,6 @@
 // Light tubes and bulbs as items (power/lighting.dm /obj/item/light). They shatter when thrown, swung, or stepped on,
 // and a syringe with 5u of plasma rigs one to blow when it's switched on in a fixture
+import type { Obj } from "../../engine/obj";
 import { escapeHtml } from "../../engine/atom";
 import { Trait } from "../../engine/traits";
 import type { Atom } from "../../engine/atom";
@@ -72,6 +73,10 @@ export class LightBulb extends Item {
   }
   override async attack(target: Mob, user: Mob) {
     await super.attack(target, user);
+    this.shatter();
+  }
+  override attackObj(O: Obj, user: Mob) {
+    super.attackObj(O, user);
     this.shatter();
   }
   override attackBy(item: Item, user: Mob) {

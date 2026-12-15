@@ -40,6 +40,14 @@ export const enum ChangeTurfFlag {
 const BLACKLISTED_AUTOMATED_BASETURFS = ["/turf/open/space", "/turf/baseturf_bottom"];
 
 export class Turf extends Atom {
+  /** The area's overlays are drawn over each of its turfs */
+  override buildOverlays(): Overlay[] {
+    return this.area ? [...this.area.overlays] : [];
+  }
+  /** slowdown: added to the movement delay of whoever walks on it */
+  slowdown = 0;
+  /** How much of an explosion it stops while dense */
+  explosionBlock = 0;
   /** If a spent casing should sizzle when it lands here */
   bulletSizzle = false;
   /** The sound a spent casing makes bouncing off it */
@@ -144,9 +152,15 @@ export class Turf extends Atom {
     return true;
   }
 
+  /** tiled_dirt: the dirt on it joins up into patches */
+  tiledDirt = false;
+  /** fixed_underlay: what shows past the corner cut off a diagonal wall, instead of the turf beside it */
+  fixedUnderlay: Record<string, unknown> | null = null;
+
   override initialize() {
     super.initialize();
     this.assembleBaseturfs();
+    if (this.smooth) world.queueSmooth(this);
     // The turfs above and below hear this one is new (multiz_turf_new and COMSIG_TURF_MULTIZ_NEW)
     let T = world.turfAbove(this);
     if (T) {
@@ -395,7 +409,7 @@ export class Turf extends Atom {
    * baseturfs, the last becomes the turf and the rest go under it; given a fake turf type, that's the turf, with the
    * new baseturfs (or, without any, its own as at roundstart) on top of the old. The area can change the arguments
    */
-  placeOnTop(newBaseturfs: string | string[] | null, fakeTurfType: string | null = null, flags = 0): Turf {
+  placeOnTop(newBaseturfs: string | string[] | null, fakeTurfType: string | null = null, flags = 0, vars?: Record<string, unknown>): Turf {
     const nb = newBaseturfs === null ? null : Array.isArray(newBaseturfs) ? [...newBaseturfs] : [newBaseturfs];
     // A hook so areas can modify the incoming args
     flags = this.area.placeOnTopReact(nb, fakeTurfType, flags);
@@ -405,8 +419,8 @@ export class Turf extends Atom {
       if (!nb) {
         // No baseturfs list, so one from the turf type
         if (!closed) base.push(this.type);
-        const newT = this.changeTurf(fakeTurfType, undefined, flags);
-        newT.assembleBaseturfs(initial<string | string[]>(fakeTurfType, "baseturfs"));
+        const newT = this.changeTurf(fakeTurfType, vars, flags);
+        newT.assembleBaseturfs(initialBaseturf(fakeTurfType));
         const own = (Array.isArray(newT.baseturfs) ? newT.baseturfs : [newT.baseturfs]).filter((t) => !BLACKLISTED_AUTOMATED_BASETURFS.some((b) => t === b || t.startsWith(`${b}/`)));
         // The old baseturfs are put underneath
         newT.baseturfs = [...base, ...own];
@@ -414,7 +428,7 @@ export class Turf extends Atom {
       }
       if (!closed) base.push(this.type);
       base.push(...nb);
-      return this.changeTurf(fakeTurfType, undefined, flags, base);
+      return this.changeTurf(fakeTurfType, vars, flags, base);
     }
     if (!closed) base.push(this.type);
     const changeType = nb?.pop() ?? null;
@@ -434,13 +448,9 @@ export class Turf extends Atom {
     // update firedoor adjacency
     const turfsToCheck = new Set<Turf>([...world.neighbours(this).filter((T) => !T.density), this]);
     for (const T of turfsToCheck) for (const FD of T.contents) (FD as Atom & { calculateAffectingAreas?(): void }).calculateAffectingAreas?.();
-    // queue_smooth_neighbors()
-    for (const n of world.neighbours(this, true)) n.neighbourChanged(this);
+    world.queueSmoothNeighbors(this);
     this.handleTurfChange(this);
   }
-
-  /** what queue_smooth_neighbors() does to a neighbour */
-  neighbourChanged(_T: Turf) {}
 
   /** levelupdate(): what lies under the floor hides under an intact one */
   levelupdate() {
@@ -668,4 +678,9 @@ export function dirInverseMultiz(dir: number): number {
   dir = turnAround(dir & ~(UP | DOWN));
   holder = holder === UP ? DOWN : UP;
   return dir | holder;
+}
+
+/** SPACE_ICON_STATE */
+export function spaceIconState(T: Turf): string {
+  return String(Math.abs((T.x + T.y) ^ (~(T.x * T.y) + T.z)) % 25);
 }

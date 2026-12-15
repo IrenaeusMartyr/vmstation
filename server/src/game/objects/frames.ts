@@ -6,7 +6,8 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { Structure, Table } from "./structures";
+import { Structure } from "./structures";
+import type { Table } from "./tables";
 import { PowerMachine } from "../power/power";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
 
@@ -17,65 +18,90 @@ import { theName } from "../util";
 const e = escapeHtml;
 
 // ---- table frames ----
-/** What each sheet makes out of each kind of frame, and how long it takes (deciseconds) */
-const TABLE_RECIPES: Record<string, [string, string, number][]> = {
-  "/obj/structure/table_frame": [
-    ["/obj/item/stack/sheet/plasteel", "/obj/structure/table/reinforced", 50],
-    ["/obj/item/stack/sheet/metal", "/obj/structure/table", 20],
-    ["/obj/item/stack/sheet/glass", "/obj/structure/table/glass", 20],
-    ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable", 20],
-    ["/obj/item/stack/tile/carpet/black", "/obj/structure/table/wood/fancy/black", 20],
-    ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/fancy", 20],
-    ["/obj/item/stack/tile/bronze", "/obj/structure/table/bronze", 20],
-  ],
-  "/obj/structure/table_frame/wood": [
-    ["/obj/item/stack/sheet/mineral/wood", "/obj/structure/table/wood", 20],
-    ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/poker", 20],
-  ],
-  "/obj/structure/table_frame/brass": [["/obj/item/stack/tile/brass", "/obj/structure/table/reinforced/brass", 20]],
-  // abduction_gear.dm: alien alloy makes an alien table, silver an alien operating table
-  "/obj/structure/table_frame/abductor": [
-    ["/obj/item/stack/sheet/mineral/abductor", "/obj/structure/table/abductor", 50],
-    ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable/abductor", 50],
-  ],
-};
+/** What each sheet makes out of a frame, what the player needs one of, and how long it takes (deciseconds) */
+export type TableRecipe = readonly [sheet: string, table: string, need: string, time: number];
 
 export class TableFrame extends Structure {
   override type = "/obj/structure/table_frame";
   framestack = "/obj/item/stack/rods";
   framestackamount = 2;
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wrench")) {
-      void this.disassemble(item, user);
-      return true;
-    }
-    const kind = ["/obj/structure/table_frame/wood", "/obj/structure/table_frame/brass", "/obj/structure/table_frame/abductor"].find((k) => this.isType(k)) ?? "/obj/structure/table_frame";
-    const recipes = TABLE_RECIPES[kind];
-    const r = recipes.find(([sheet]) => item.isType(sheet));
-    if (r) {
-      void this.build(item as Stack, user, r[1], r[2]);
-      return true;
-    }
-    return super.attackBy(item, user);
+
+  protected recipes(): readonly TableRecipe[] {
+    return [
+      ["/obj/item/stack/sheet/plasteel", "/obj/structure/table/reinforced", "plasteel sheet", 50],
+      ["/obj/item/stack/sheet/metal", "/obj/structure/table", "metal sheet", 20],
+      ["/obj/item/stack/sheet/glass", "/obj/structure/table/glass", "glass sheet", 20],
+      ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable", "silver sheet", 20],
+      ["/obj/item/stack/tile/carpet/black", "/obj/structure/table/wood/fancy/black", "black carpet sheet", 20],
+      ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/fancy", "carpet sheet", 20],
+      ["/obj/item/stack/tile/bronze", "/obj/structure/table/bronze", "bronze sheet", 20],
+    ];
   }
-  async disassemble(tool: Item, user: Mob) {
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (I.toolBehaviour === "wrench") return this.disassemble(I, user);
+    const recipe = this.recipes().find(([sheet]) => I.isType(sheet));
+    if (recipe) return this.build(I as Stack, user, recipe);
+    return super.attackBy(I, user, params);
+  }
+  private async disassemble(I: Item, user: Mob): Promise<boolean> {
     user.toChat(`<span class='notice'>You start disassembling ${e(this.name)}...</span>`);
-    if (!(await tool.useTool(this, user, 30))) return;
-    this.playSound("sound/items/deconstruct.ogg", 50, true);
-    const s = world.spawn<Stack>(this.framestack, this.getTurf()!);
-    s.amount = this.framestackamount;
+    I.playToolSound(this);
+    if (await I.useTool(this, user, 30, 0)) {
+      this.playSound("sound/items/deconstruct.ogg", 50, true);
+      this.deconstruct(true);
+    }
+    return false;
+  }
+  private async build(S: Stack, user: Mob, [, table, need, time]: TableRecipe): Promise<boolean> {
+    if (S.getAmount() < 1) {
+      user.toChat(`<span class='warning'>You need one ${need} to do this!</span>`);
+      return false;
+    }
+    user.toChat(`<span class='notice'>You start adding ${e(S.name)} to ${e(this.name)}...</span>`);
+    if ((await user.doAfter(time, this)) && !this.destroyed && S.use(1)) this.makeNewTable(table);
+    return false;
+  }
+  /** make_new_table(): it remembers what frame it came from */
+  protected makeNewTable(path: string) {
+    const T = world.spawn<Table>(path, this.loc);
+    T.frame = this.type;
+    T.framestack = this.framestack;
+    T.framestackamount = this.framestackamount;
     this.qdel();
   }
-  async build(sheet: Stack, user: Mob, table: string, time: number) {
-    if (sheet.amount < 1) return user.toChat(`<span class='warning'>You need one ${e(sheet.name)} to do this!</span>`);
-    user.toChat(`<span class='notice'>You start adding ${e(sheet.name)} to ${e(this.name)}...</span>`);
-    if (!(await user.doAfter(time, this)) || this.destroyed || !sheet.use(1)) return;
-    // The new table remembers what frame it came from
-    const t = world.spawn<Table>(table, this.getTurf()!);
-    t.frame = this.type;
-    t.framestack = this.framestack;
-    t.framestackamount = this.framestackamount;
+  override deconstruct(_disassembled = true) {
+    newStack(this.framestack, this.getTurf(), this.framestackamount);
     this.qdel();
+  }
+  narsieAct() {
+    world.spawn("/obj/structure/table_frame/wood", this.loc);
+    this.qdel();
+  }
+  ratvarAct(_awakened: boolean) {
+    world.spawn("/obj/structure/table_frame/brass", this.loc);
+    this.qdel();
+  }
+}
+
+class WoodTableFrame extends TableFrame {
+  override type = "/obj/structure/table_frame/wood";
+  protected override recipes(): readonly TableRecipe[] {
+    return [
+      ["/obj/item/stack/sheet/mineral/wood", "/obj/structure/table/wood", "wood sheet", 20],
+      ["/obj/item/stack/tile/carpet", "/obj/structure/table/wood/poker", "carpet sheet", 20],
+      ...super.recipes(),
+    ];
+  }
+}
+
+/** /obj/structure/table_frame/abductor (abduction_gear.dm): alien alloy makes an alien table, silver an operating table */
+class AlienTableFrame extends TableFrame {
+  override type = "/obj/structure/table_frame/abductor";
+  protected override recipes(): readonly TableRecipe[] {
+    return [
+      ["/obj/item/stack/sheet/mineral/abductor", "/obj/structure/table/abductor", "alien alloy sheet", 50],
+      ["/obj/item/stack/sheet/mineral/silver", "/obj/structure/table/optable/abductor", "sheet of silver", 50],
+    ];
   }
 }
 
@@ -228,6 +254,8 @@ export class Floodlight extends PowerMachine {
 }
 
 registerType("/obj/structure/table_frame", TableFrame);
+registerType("/obj/structure/table_frame/wood", WoodTableFrame);
+registerType("/obj/structure/table_frame/abductor", AlienTableFrame);
 registerType("/obj/structure/kitchenspike_frame", KitchenSpikeFrame);
 registerType("/obj/structure/floodlight_frame", FloodlightFrame);
 registerType("/obj/machinery/power/floodlight", Floodlight);

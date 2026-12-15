@@ -1,77 +1,105 @@
-// jukeboxes. The original streamed .ogg files from config/jukebox_music to everyone in range. We do the same with
-// song urls (direct .ogg/.mp3 links or youtube links), listed below.
-// Plus the LOST RADIO (feature list): a pink jukebox at the russian DJ station that only plays lost media
-import { world } from "../../engine/world";
+// The jukebox and the radiant dance machine (game/machinery/dance_machine.dm), which play the songs in
+// server/data/original-config/jukebox_music/sounds to everyone in range. Also the Lost Radio, a pink jukebox at the
+// russian DJ station that only plays lost media
+import fs from "node:fs";
+import path from "node:path";
+import { EAST, NORTH, S2C, SOUTH, WEST, turnDir, type FxPacket } from "@vmstation/shared";
+import { DATA } from "../../config";
 import { escapeHtml } from "../../engine/atom";
+import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
-import type { Movable } from "../../engine/movable";
-import { Living } from "../mobs/living";
-import { prob, rand } from "../util";
+import { distance, type Movable } from "../../engine/movable";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
+import type { Turf } from "../../engine/turf";
 import { defineType } from "../../engine/typetree";
-import type { Player } from "../../net/player";
-import { S2C } from "@vmstation/shared";
-import { Machinery, NOPOWER, BROKEN } from "./machinery";
-import { registerUI } from "../ui";
-import type { JukeboxSong } from "../../config";
+import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
+import type { Player } from "../../net/player";
+import { link } from "../computers/programs";
+import { addFingerprint } from "../forensics";
+import { prompts } from "../input";
+import { Living } from "../mobs/living";
+import { orbitSteps } from "../orbit";
+import { openUI, type UIHost } from "../ui";
+import { displayTimeText, pick, prob, rand } from "../util";
+import { Machinery } from "./machinery";
 
+const e = escapeHtml;
 const RANGE = 10;
+/** How long the machine resets for after a song, in deciseconds */
+const RESET_TIME = 100;
+const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
 
-/** The station jukebox playlist. songs with an empty url are hidden */
-export const SONGS: JukeboxSong[] = [];
+/** /datum/track. The times are in deciseconds; a song without a length plays until it's turned off */
+export interface Track {
+  name: string;
+  url: string;
+  length: number | null;
+  beat: number;
+}
+
+/** Where the songs are, and where the client gets them from (index.ts) */
+export const JUKEBOX_SOUNDS = path.join(DATA, "original-config/jukebox_music/sounds");
+export const JUKEBOX_URL = "/jukebox";
+
+/** The songs in the folder, each named "[song name]+[length in deciseconds]+[beat in deciseconds].ogg" */
+export function loadTracks(dir = JUKEBOX_SOUNDS): Track[] {
+  if (!fs.existsSync(dir)) return [];
+  const tracks: Track[] = [];
+  for (const file of fs.readdirSync(dir).sort()) {
+    const [name, length, beat, ...rest] = file.split("+");
+    const ds = parseFloat(length);
+    if (rest.length || !(ds > 0) || !(parseFloat(beat) > 0)) continue;
+    tracks.push({ name, url: `${JUKEBOX_URL}/${encodeURIComponent(file)}`, length: ds, beat: parseFloat(beat) });
+  }
+  return tracks;
+}
 
 /** The Lost Radio: lost media only */
-export const LOST_RADIO: JukeboxSong[] = [
-  { title: "Ulterior Motives", url: "https://www.youtube.com/watch?v=muupHD0dUSM" },
-  { title: "Subways of Your Mind", url: "https://www.youtube.com/watch?v=tnpU0j-vo4Y" },
+const LOST_MEDIA: Track[] = [
+  { name: "Ulterior Motives", url: "https://www.youtube.com/watch?v=muupHD0dUSM", length: null, beat: 5 },
+  { name: "Subways of Your Mind", url: "https://www.youtube.com/watch?v=tnpU0j-vo4Y", length: null, beat: 5 },
 ];
 
-export class Jukebox extends Machinery {
+export class Jukebox extends Machinery implements UIHost {
   override type = "/obj/machinery/jukebox";
+  uiKind = "browse";
+  uiSize: [number, number] = [400, 350];
   active = false;
-  selection = 0;
-  startedAt = 0;
-  listeners = new Set<Player>();
+  /** Who is being played to */
+  rangers = new Set<Player>();
+  /** When the song ends, or when the machine is ready again */
+  stop = 0;
+  songs: Track[] = [];
+  selection: Track | null = null;
 
-  playlist(): JukeboxSong[] {
-    return SONGS.filter((s) => s.url);
+  protected loadSongs() {
+    return loadTracks();
+  }
+  override initialize() {
+    super.initialize();
+    this.songs = this.loadSongs();
+    if (this.songs.length) this.selection = pick(this.songs);
+  }
+  override destroy() {
+    this.danceOver();
+    super.destroy();
   }
 
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    if (!this.allowed(user)) {
-      user.toChat("<span class='warning'>Error: Access Denied.</span>");
+  override attackBy(O: Item, user: Mob, params?: Record<string, unknown>) {
+    if (!this.active && !(this.flags1 & NODECONSTRUCT_1) && O.toolBehaviour === "wrench") {
+      if (this.anchored) {
+        user.toChat(`<span class='notice'>You unsecure and disconnect ${e(this.name)}.</span>`);
+        this.setAnchored(false);
+      } else if (!this.getTurf()?.isType("/turf/open/space")) {
+        user.toChat(`<span class='notice'>You secure ${e(this.name)} to the floor.</span>`);
+        this.setAnchored(true);
+      }
+      this.playSound("sound/items/deconstruct.ogg", 50, true);
       return true;
     }
-    const songs = this.playlist();
-    if (!songs.length) {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} has no songs loaded.</span>`);
-      return true;
-    }
-    const options = [...(this.active ? [{ id: "stop", name: "■ Stop" }] : []), ...songs.map((s, i) => ({ id: String(i), name: `${this.active && i === this.selection ? "▶ " : ""}${s.title}` }))];
-    user.client?.openWindow({ id: `picker:jukebox${this.id}`, kind: "picker", title: this.name, width: 320, height: 300, data: { ui: "jukebox", action: "pick", arg: "song", extra: { box: this.id }, options } });
-    return true;
-  }
-
-  play(i: number, user: Mob | null) {
-    const song = this.playlist()[i];
-    if (!song) return;
-    this.stopAll();
-    this.selection = i;
-    this.active = true;
-    this.startedAt = Date.now();
-    this.say(`Now playing: ${song.title}`);
-    log(LogCategory.Game, `${user?.userkey ?? "?"} played ${song.title} on ${this.name} at ${this.x},${this.y},${this.z}`);
-    this.updateIcon();
-  }
-
-  stopAll() {
-    for (const p of this.listeners) p.send(S2C.sound, { file: "", volume: 0, channel: "jukebox", stop: true });
-    this.listeners.clear();
-    this.active = false;
-    this.updateIcon();
+    return super.attackBy(O, user, params);
   }
 
   override updateIconState() {
@@ -79,34 +107,94 @@ export class Jukebox extends Machinery {
     this.iconState = this.active ? `${base}-active` : base;
   }
 
-  override process(seconds: number) {
-    super.process(seconds);
-    if (!this.active) return undefined;
-    const song = this.playlist()[this.selection];
-    if (!song || this.stat & (NOPOWER | BROKEN) || (song.lengthSeconds && Date.now() - this.startedAt > song.lengthSeconds * 1000)) {
-      this.stopAll();
-      return undefined;
+  // ---- the controls ----
+  override attackHand(user: Mob) {
+    if (!this.isOperational()) return false;
+    const refuse = (why: string) => (user.toChat(`<span class='warning'>${why}</span>`), true);
+    if (!this.anchored) return refuse("This device must be anchored by a wrench!");
+    if (!this.allowed(user)) {
+      user.client?.sendSound({ file: "sound/misc/compiler-failure.ogg", volume: 25 });
+      return refuse("Error: Access Denied.");
     }
-    // Whoever walks into range starts hearing it, whoever leaves stops
-    const t = this.getTurf();
-    for (const p of world.players) {
-      const m = p.mob;
-      // SOUND_INSTRUMENTS: the jukebox counts as an instrument
-      const near = !!m && !!t && p.prefs.hearInstruments && m.z === t.z && Math.max(Math.abs(m.x - t.x), Math.abs(m.y - t.y)) <= RANGE;
-      if (near && !this.listeners.has(p)) {
-        this.listeners.add(p);
-        p.send(S2C.sound, { file: "", url: song.url, volume: 60, channel: "jukebox", x: t!.x, y: t!.y, loop: !song.lengthSeconds });
-      } else if (!near && this.listeners.has(p)) {
-        this.listeners.delete(p);
-        p.send(S2C.sound, { file: "", volume: 0, channel: "jukebox", stop: true });
+    if (!this.songs.length) {
+      this.playSound("sound/misc/compiler-failure.ogg", 25, true);
+      return refuse("Error: No music tracks have been authorized for your station. Petition Central Command to resolve this issue.");
+    }
+    return openUI(user, this);
+  }
+  uiData() {
+    const track = this.selection;
+    return {
+      html: `<div class='statusDisplay' style='text-align:center'><b>${link("toggle", this.active ? "SHUT IT DOWN" : "BREAK IT DOWN")}</b><br></div><br>` +
+        `${link("select", "Select Track")}<br>Track Selected: ${e(track?.name ?? "")}<br>Track Length: ${track?.length ? displayTimeText(track.length) : "Unknown"}<br><br>`,
+    };
+  }
+  async uiAct(user: Mob, action: string) {
+    addFingerprint(this, user);
+    if (action === "toggle") {
+      if (this.active) this.stop = 0;
+      else if (this.stop > world.time) {
+        user.toChat(`<span class='warning'>Error: The device is still resetting from the last activation, it will be ready again in ${displayTimeText(this.stop - world.time)}.</span>`);
+        this.playSound("sound/misc/compiler-failure.ogg", 50, true);
+        return false;
+      } else {
+        if (!this.selection) return false;
+        this.activateMusic();
+        log(LogCategory.Game, `${user.userkey ?? "?"} played ${this.selection.name} on ${this.name} at ${this.x},${this.y},${this.z}`);
       }
+      return true;
     }
-    return undefined;
+    if (action !== "select") return false;
+    if (this.active) {
+      user.toChat("<span class='warning'>Error: You cannot change the song until the current one is over.</span>");
+      return false;
+    }
+    const name = await prompts.choose(user, "Choose your song", this.songs.map((s) => s.name));
+    const track = this.songs.find((s) => s.name === name);
+    if (this.destroyed || this.active || !track) return false;
+    this.selection = track;
+    return true;
   }
 
-  override destroy() {
-    this.stopAll();
-    super.destroy();
+  // ---- the music ----
+  /** activate_music() */
+  activateMusic() {
+    this.active = true;
+    this.updateIcon();
+    this.stop = world.time + (this.selection?.length ?? Infinity);
+  }
+  /** dance_over() */
+  danceOver() {
+    for (const p of this.rangers) this.silence(p);
+    this.rangers.clear();
+  }
+  private silence(p: Player) {
+    p.send(S2C.sound, { file: "", volume: 0, channel: "jukebox", stop: true });
+  }
+
+  override process(seconds: number): unknown {
+    super.process(seconds);
+    if (!this.active) return undefined;
+    const song = this.selection;
+    if (!song || world.time >= this.stop) {
+      this.active = false;
+      this.danceOver();
+      this.playSound("sound/machines/terminal_off.ogg", 50, true);
+      this.updateIcon();
+      this.stop = world.time + RESET_TIME;
+      this.updateUsrDialog();
+      return undefined;
+    }
+    for (const p of world.players) {
+      const M = p.mob;
+      const near = !!M && distance(this, M) <= RANGE;
+      // SOUND_INSTRUMENTS: the jukebox counts as an instrument
+      if (near && !this.rangers.has(p) && p.prefs.hearInstruments) {
+        this.rangers.add(p);
+        p.send(S2C.sound, { file: "", url: song.url, volume: 100, channel: "jukebox", x: this.x, y: this.y, loop: !song.length });
+      } else if (!near && this.rangers.delete(p)) this.silence(p);
+    }
+    return undefined;
   }
 }
 
@@ -123,7 +211,7 @@ const SPIN: Record<string, { next: string; power: number; lit: boolean }> = {
   [LC.yellow]: { next: LC.cyan, power: 1, lit: false },
   [LC.cyan]: { next: LC.red, power: 0.68, lit: true },
 };
-const CARDINALS = [1, 2, 4, 8];
+const CARDINALS = [NORTH, SOUTH, EAST, WEST];
 
 export class DiscoJukebox extends Jukebox {
   override type = "/obj/machinery/jukebox/disco";
@@ -131,9 +219,9 @@ export class DiscoJukebox extends Jukebox {
   sparkles: Movable[] = [];
   /** each spotlight's base range, which the spin scales */
   private spotRange = new Map<Movable, number>();
-  override play(i: number, user: Mob | null) {
-    super.play(i, user);
-    if (!this.active) return;
+
+  override activateMusic() {
+    super.activateMusic();
     this.danceSetup();
     void this.lightsSpin();
   }
@@ -166,101 +254,147 @@ export class DiscoJukebox extends Jukebox {
   }
   /** lights_spin(): sparkles appear around the machine, then the spotlights cycle colour on every beat */
   async lightsSpin() {
-    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
+    const over = () => this.destroyed || !this.active;
+    const sparkles = this.sparkles;
     for (let i = 1; i <= 25; i++) {
-      if (this.destroyed || !this.active) return;
-      const sp = world.spawn<Movable>("/obj/effect/overlay/sparkles", this.getTurf());
-      sp.alpha = 0;
-      if (i === 25) sp.pixelY = 7;
-      this.sparkles.push(sp);
+      if (over() || sparkles !== this.sparkles) return;
+      const S = world.spawn<Movable>("/obj/effect/overlay/sparkles", this.getTurf());
+      S.alpha = 0;
+      S.changed();
+      sparkles.push(S);
+      if (i < 25) S.setLoopAnimation(orbitSteps(i <= 8 ? 30 : i <= 16 ? 62 : 95, true, 60));
+      else S.pixelY = 7;
       await sleep(7);
     }
-    for (const sp of this.sparkles) sp.alpha = 255;
-    while (this.active && !this.destroyed) {
+    if (this.selection?.name === "Engineering's Ultimate High-Energy Hustle") await sleep(280);
+    if (over() || sparkles !== this.sparkles) return;
+    for (const S of sparkles) {
+      S.alpha = 255;
+      S.changed();
+    }
+    while (!over() && sparkles === this.sparkles) {
       for (const glow of this.spotlights) {
-        if (this.destroyed || !this.active || glow.destroyed) return;
+        if (glow.destroyed) return;
         const step = SPIN[glow.lightColor];
         if (!step) continue;
         glow.lightColor = step.next;
-        glow.lightPower = glow.lightPower * step.power;
+        glow.lightPower *= step.power;
         glow.lightRange = step.lit ? (this.spotRange.get(glow) ?? 1) * (rand(85, 115) * 0.01) : 0;
+        glow.changed();
       }
       // unique effects for the dance floor that show up randomly to mix things up
       if (prob(2)) void this.hierofunk();
-      await sleep(10);
+      await sleep(this.selection?.beat ?? 5);
     }
   }
   async hierofunk() {
     for (let i = 0; i < 10; i++) {
-      const t = this.getTurf();
-      if (!t || this.destroyed) return;
-      world.spawn("/obj/effect/temp_visual/hierophant/telegraph/edge", t);
-      await new Promise((r) => setTimeout(r, 500));
+      const T = this.getTurf();
+      if (!T || this.destroyed) return;
+      world.spawn("/obj/effect/temp_visual/hierophant/telegraph/edge", T);
+      await sleep(5);
     }
   }
-  /** dance(): show your moves */
-  dance(m: Mob) {
+
+  // ---- show your moves ----
+  /** dance() */
+  dance(M: Mob) {
     const roll = rand(0, 9);
-    if (roll <= 1) void this.danceSpin(m, true);
-    else if (roll <= 3 || roll >= 7) void this.danceSpin(m, false);
-    else void this.danceRest(m);
+    if (roll <= 1) void this.dance2(M);
+    else if (roll <= 3) void this.dance3(M);
+    else if (roll <= 6) void this.dance4(M);
+    else void this.dance5(M);
   }
-  /** dance2/3/5: spinning on the spot (the original also slid the sprite about, which the client has no transform for) */
-  async danceSpin(m: Mob, flips: boolean) {
-    const order = [1, 2, 4, 8, 4, 2, 1, 2, 4, 8, 4, 2];
+  private face(M: Mob, dir: number) {
+    M.dir = dir;
+    M.changed();
+  }
+  /** Turning on the spot again and again, with one round of flips */
+  async dance2(M: Mob) {
     for (let i = 1; i < 10; i++) {
-      for (const d of order) {
-        if (m.destroyed) return;
-        m.dir = d;
-        m.changed();
-        if (flips && i === 8) m.emote("flip");
-        await new Promise((r) => setTimeout(r, 100));
+      for (const d of [NORTH, SOUTH, EAST, WEST, EAST, SOUTH, NORTH, SOUTH, EAST, WEST, EAST, SOUTH]) {
+        if (M.destroyed) return;
+        this.face(M, d);
+        if (i === WEST) M.emote("flip");
+        await sleep(1);
       }
-      await new Promise((r) => setTimeout(r, 2000));
+      await sleep(20);
     }
   }
-  /** dance4(): turning about while everyone listening drops to the floor and back up */
-  async danceRest(m: Mob) {
+  /** Spinning around while sliding up, down, back and along */
+  dance3(M: Mob) {
+    return this.slide(M, 75, 0, (i) => (i <= 15 ? [0, 1] : i <= 30 ? [1, -1] : i <= 45 ? [-1, -1] : i <= 60 ? [-1, 1] : [1, 0]));
+  }
+  /** Turning about while everyone listening drops to the floor and back up */
+  async dance4(M: Mob) {
     const speed = rand(1, 3);
     for (let time = 30; time > 0; time--) {
-      await new Promise((r) => setTimeout(r, speed * 100));
+      await sleep(speed);
+      if (M.destroyed) return;
       for (let i = 0; i < speed; i++) {
-        m.dir = CARDINALS[rand(0, 3)];
-        m.changed();
-        for (const p of this.listeners) {
-          const c = p.mob;
-          if (c instanceof Living && c.isType("/mob/living/carbon")) c.setResting(!c.resting, true);
-        }
+        this.face(M, pick(CARDINALS));
+        for (const p of this.rangers) if (p.mob instanceof Living && p.mob.isType("/mob/living/carbon")) p.mob.setResting(!p.mob.resting, true);
       }
     }
   }
-  override stopAll() {
-    super.stopAll();
-    // dance_over(): the lights and sparkles go
+  /** Spinning upside down, up and back down */
+  dance5(M: Mob) {
+    return this.slide(M, 60, 180, (i) => [0, i < 31 ? 1 : -1]);
+  }
+  /** The moves that slide the dancer about: each decisecond a quarter turn, a pixel along the way and three the way
+   *  they face. The client plays the whole path by itself, then lying_fix() puts them back upright */
+  private async slide(M: Mob, steps: number, turn: number, way: (i: number) => [number, number]) {
+    const offsets: NonNullable<FxPacket["offsets"]> = turn ? [{ px: 0, py: 0, turn, ms: 100 }] : [];
+    let px = 0;
+    let py = 0;
+    let dir = M.dir;
+    const dirs: number[] = [];
+    for (let i = 1; i <= steps; i++) {
+      const [dx, dy] = way(i);
+      dir = turnDir(dir, -90);
+      dirs.push(dir);
+      px += dx + (dir === EAST ? 3 : dir === WEST ? -3 : 0);
+      py += dy + (dir === NORTH ? 3 : dir === SOUTH ? -3 : 0);
+      offsets.push({ px, py, turn, ms: 100 });
+    }
+    world.fx({ kind: "animate", id: M.id, offsets: [...offsets, { px: 0, py: 0, turn: 0, ms: 100 }] }, M);
+    for (const d of dirs) {
+      if (M.destroyed) return;
+      this.face(M, d);
+      await sleep(1);
+    }
+    if (!(M instanceof Living)) return;
+    M.turn = 0;
+    M.lyingPrev = 0;
+    M.changed();
+  }
+
+  /** dance_over(): the lights and sparkles go */
+  override danceOver() {
+    super.danceOver();
     for (const l of [...this.spotlights, ...this.sparkles]) l.qdel();
     this.spotlights = [];
     this.sparkles = [];
     this.spotRange.clear();
   }
   override process(seconds: number) {
-    const r = super.process(seconds);
-    if (this.active) {
-      for (const p of this.listeners) {
-        const m = p.mob;
-        if (!m || !prob(5 + (this.allowed(m) ? 4 : 0))) continue;
-        if (m instanceof Living && (m.incapacitated() || m.resting)) continue;
-        this.dance(m);
-      }
+    super.process(seconds);
+    if (!this.active) return undefined;
+    for (const p of this.rangers) {
+      const M = p.mob;
+      if (!M || !prob(5 + (this.allowed(M) ? 4 : 0))) continue;
+      if (M instanceof Living && !M.canMove()) continue;
+      this.dance(M);
     }
-    return r;
+    return undefined;
   }
 }
 
 /** The lost radio. Pink, free to use, lost media only */
 export class LostRadio extends Jukebox {
   override type = "/obj/machinery/jukebox/lost_radio";
-  override playlist() {
-    return LOST_RADIO.filter((s) => s.url);
+  protected override loadSongs() {
+    return [...LOST_MEDIA];
   }
 }
 defineType("/obj/machinery/jukebox/lost_radio", "/obj/machinery/jukebox", {
@@ -268,14 +402,6 @@ defineType("/obj/machinery/jukebox/lost_radio", "/obj/machinery/jukebox", {
   desc: "Everyone knows that.",
   color: "#ff88cc",
   reqAccess: null,
-});
-
-registerUI("jukebox", (p, action, params) => {
-  const box = world.get(Number(params.box));
-  const u = p.mob;
-  if (!(box instanceof Jukebox) || !u || !u.adjacent(box) || !box.allowed(u)) return;
-  if (params.song === "stop") box.stopAll();
-  else box.play(Number(params.song), u);
 });
 
 /** Stick the lost radio in the DJ station's lounge, by the DJ's tables, once deep space exists */

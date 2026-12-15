@@ -2,53 +2,51 @@
 // the singularity generator, the singularity itself, the energy ball, tesla coils and grounding rods.
 // Ported from modules/power/singularity/*.dm and modules/power/tesla/*.dm. "the singulo is contained", said
 // the engineer, moments before the singulo was not contained
-import { BulletAct } from "../../engine/atom";
+import { BulletAct, EmpProtect } from "../../engine/atom";
 import { beam } from "../effects/beam";
 import { world } from "../../engine/world";
 import { escapeHtml, TESLA_IGNORE_1, type Atom } from "../../engine/atom";
 import { type Mob, Mob as MobBase, CLICK_CD_MELEE } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
-import { Obj, NODECONSTRUCT_1, SUCCESSFUL_UNFASTEN, BEING_SHOCKED, TESLA_MACHINE_EXPLOSIVE, TESLA_ALLOW_DUPLICATES, TESLA_OBJ_DAMAGE, TESLA_MOB_DAMAGE, TESLA_MOB_STUN, TESLA_DEFAULT_FLAGS } from "../../engine/obj";
+import { Obj, NODECONSTRUCT_1, FAILED_UNFASTEN, SUCCESSFUL_UNFASTEN, BEING_SHOCKED, TESLA_MACHINE_EXPLOSIVE, TESLA_ALLOW_DUPLICATES, TESLA_OBJ_DAMAGE, TESLA_MOB_DAMAGE, TESLA_MOB_STUN, TESLA_DEFAULT_FLAGS, type AnimalAttacker } from "../../engine/obj";
 import { dirTo, turnDir } from "@vmstation/shared";
 import { Silicon } from "../mobs/silicon";
 import { Wires, isWireTool, WIRE_ZAP, WIRE_POWER, WIRE_STRENGTH, WIRE_LIMIT, WIRE_INTERFACE } from "../wires";
 import { Stack } from "../items/items";
 import { adjustDepartment, Department } from "../economy";
 import { SSresearch, TECHWEB_POINT_TYPE_DEFAULT } from "../research/techweb";
-import { transferFingerprints } from "../forensics";
+import { addFingerprint, transferFingerprints } from "../forensics";
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { Machinery, NOPOWER, BROKEN, IDLE_POWER_USE, ACTIVE_POWER_USE, NO_POWER_USE } from "../machinery/machinery";
-import { PowerMachine, updateCableIconsOnTurf, getCableNode } from "./power";
+import { PowerMachine, updateCableIconsOnTurf } from "./power";
 import { Supermatter } from "./engine";
 import { radiationPulse, RAD_DISTANCE_COEFFICIENT } from "../radiation";
-import { Structure, Grille } from "../objects/structures";
+import { Structure } from "../objects/structures";
 import { Effect, doSparks } from "../effects/effects";
 import { Projectile } from "../combat/weapons";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { explosion } from "../explosion";
 import { messageAdmins } from "../announce";
-import { openUI, updateUIs, closeUIFor, type UIHost } from "../ui";
+import { openUI, closeUIFor, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand } from "../util";
+import { getEdgeTargetTurf, pick, prob, rand } from "../util";
 import { Trait } from "../../engine/traits";
 import { Stat } from "../../engine/mob";
 import { Area } from "../../engine/area";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { ENVIRONMENT_SMASH_RWALLS } from "../turfs/turfs";
 
 const CARDINALS = [1, 2, 4, 8];
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const stepOf = (t: Turf | null, dir: number) => t?.getStep(dir) ?? null;
-const turnCW = (d: number) => ({ 1: 4, 4: 2, 2: 8, 8: 1 } as Record<number, number>)[d] ?? d;
-const turnCCW = (d: number) => ({ 1: 8, 8: 2, 2: 4, 4: 1 } as Record<number, number>)[d] ?? d;
-const reverse = (d: number) => ({ 1: 2, 2: 1, 4: 8, 8: 4 } as Record<number, number>)[d] ?? d;
 
 export const singularities = new Set<Singularity>();
 
@@ -58,94 +56,116 @@ const FG_POWER_LEVELS = 6;
 enum FG { Offline, Charging, Online }
 enum FGState { Unsecured, Secured, Welded }
 
-/** The shared field shock: zap, sparks, and yeet them away from the field */
+/** shock(): whoever touches a field is shocked and thrown clear of it */
 function fieldShock(field: Machinery & { hasShocked: boolean }, user: Living) {
-  const dmg = Math.min(rand(30, 40), rand(30, 40));
+  const damage = Math.min(rand(30, 40), rand(30, 40));
   if (user instanceof Carbon) {
     user.paralyze(300);
-    user.adjustFireLoss(dmg);
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by ${escapeHtml(field.name)}!</span>`, "<span class='userdanger'>You feel a powerful shock course through your body!</span>", undefined, user);
-  } else if (user.isType("/mob/living/silicon")) {
+    user.electrocuteAct(damage, field, 1);
+  } else if (user instanceof Silicon) {
     if (prob(20)) user.stun(40);
-    user.adjustFireLoss(dmg);
-    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} was shocked by the ${escapeHtml(field.name)}!</span>`, "<span class='userdanger'>Energy pulse detected, system damaged!</span>", undefined, user);
+    user.takeOverallDamage(0, damage);
+    user.visibleMessage(
+      `<span class='danger'>${escapeHtml(user.name)} was shocked by the ${escapeHtml(field.name)}!</span>`,
+      "<span class='userdanger'>Energy pulse detected, system damaged!</span>",
+      "<span class='italics'>You hear an electrical crack.</span>",
+    );
   }
   bumpField(field, user);
 }
-function bumpField(field: Machinery & { hasShocked: boolean }, am: Movable) {
+/** bump_field(): sparks, and off it flies towards the edge of the map */
+function bumpField(field: Machinery & { hasShocked: boolean }, AM: Movable) {
   if (field.hasShocked) return;
   field.hasShocked = true;
-  const t = am.getTurf();
-  if (t) doSparks(5, true, t);
-  // Throw them straight away from the field, all the way to the edge of the map (well, 200 tiles)
-  const dx = Math.sign(am.x - field.x), dy = Math.sign(am.y - field.y);
-  const target = t ? world.turfAt(t.x + dx * 20, t.y + dy * 20, t.z) ?? t : null;
-  if (target && (dx || dy)) am.throwAt(target, 200, 4, field);
-  field.addTimer(() => void (field.hasShocked = false), 5);
+  const T = AM.getTurf();
+  if (T) doSparks(5, true, T);
+  const away = AM.x === field.x && AM.y === field.y ? pick(ALLDIRS) : dirTo(field.x, field.y, AM.x, AM.y);
+  AM.throwAt(getEdgeTargetTurf(AM, away), 200, 4);
+  field.addTimer(() => (field.hasShocked = false), 5);
 }
-const fieldBlocks = (m: Movable) => m instanceof Living || m instanceof Machinery || m instanceof Structure || m.isType("/obj/mecha");
+/** What a field throws back besides the living */
+const isBulky = (m: Atom): m is Machinery => m instanceof Machinery || m instanceof Structure || m.isType("/obj/mecha");
 
-export class ContainmentField extends Machinery {
-  override type = "/obj/machinery/field/containment";
-  /** blob_act(): the field can't be eaten */
-  override blobAct() {
-    return false;
+/** /obj/machinery/field: what containment fields and the generators share */
+abstract class Field extends Machinery {
+  /** A delay between shocks */
+  hasShocked = false;
+  override bumpedBy(mover: Atom) {
+    if (this.hasShocked) return;
+    if (mover instanceof Living) this.shock(mover);
+    else if (isBulky(mover)) this.bumpField(mover);
   }
+  override canPass(mover: Movable, target: Turf, from: Turf | null): boolean {
+    if (this.hasShocked || mover instanceof Living || isBulky(mover)) return false;
+    return super.canPass(mover, target, from);
+  }
+  shock(user: Living) {
+    fieldShock(this, user);
+  }
+  bumpField(AM: Movable) {
+    bumpField(this, AM);
+  }
+}
+
+export class ContainmentField extends Field {
+  override type = "/obj/machinery/field/containment";
   override anchored = true;
   override density = false;
   fg1: FieldGenerator | null = null;
   fg2: FieldGenerator | null = null;
-  hasShocked = false;
   override initialize() {
     super.initialize();
     this.usePower = NO_POWER_USE;
     this.lightRange = 4;
     SSmachines.processing.delete(this);
   }
-  override qdel() {
-    this.fg1 && (this.fg1.fields = this.fg1.fields.filter((f) => f !== this));
-    this.fg2 && (this.fg2.fields = this.fg2.fields.filter((f) => f !== this));
-    super.qdel();
+  override destroy() {
+    for (const G of [this.fg1, this.fg2]) if (G) G.fields = G.fields.filter((f) => f !== this);
+    super.destroy();
   }
-  orphaned() {
-    if (this.fg1 && this.fg2 && !this.fg1.destroyed && !this.fg2.destroyed) return false;
+  /** Without both of its generators it's gone */
+  private orphaned(): boolean {
+    if (this.fg1 && this.fg2) return false;
     this.qdel();
     return true;
   }
-  override canPass(mover: Atom, _target: Atom, _from: Atom | null) {
-    if (this.hasShocked || (mover instanceof Movable && fieldBlocks(mover))) return false;
-    return true;
+  override shock(user: Living) {
+    if (!this.orphaned()) super.shock(user);
   }
-  override bumpedBy(thing: Atom) {
-    if (this.hasShocked || this.orphaned()) return;
-    if (thing instanceof Living) fieldShock(this, thing);
-    else if (thing instanceof Movable && fieldBlocks(thing)) bumpField(this, thing);
-  }
-  override crossed(thing: Movable) {
-    if (this.orphaned()) return;
-    if (thing instanceof Living) fieldShock(this, thing);
-    else if (fieldBlocks(thing)) bumpField(this, thing);
+  override crossed(mover: Movable) {
+    if (mover instanceof Living) this.shock(mover);
+    if (isBulky(mover)) this.bumpField(mover);
   }
   override attackHand(user: Mob) {
-    if (dist(this, user) > 1 || !(user instanceof Living)) return false;
-    if (!this.orphaned()) fieldShock(this, user);
+    if (dist(this, user) > 1) return false;
+    if (user instanceof Living) this.shock(user);
     return true;
   }
   override attackBy(_item: Item, user: Mob) {
-    if (user instanceof Living && !this.orphaned()) fieldShock(this, user);
+    if (user instanceof Living) this.shock(user);
     return true;
   }
+  /** attack_animal(): megafauna drain the generators and feed on it */
+  override attackAnimal(M: AnimalAttacker): boolean {
+    if (this.orphaned()) return false;
+    if (!M.isType("/mob/living/simple_animal/hostile/megafauna")) return super.attackAnimal(M);
+    M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} glows fiercely as the containment field flickers out!</span>`);
+    this.fg1!.calcPower(Infinity);
+    (M as AnimalAttacker & { adjustHealth(n: number): void; objDamage: number }).adjustHealth(-(M as AnimalAttacker & { objDamage: number }).objDamage);
+    return false;
+  }
+  override playAttackSound(_amount: number, _damageType: "brute" | "burn") {
+    this.playSound("sound/effects/empulse.ogg", 75, true);
+  }
+  /** blob_act(): the field can't be eaten */
+  override blobAct() {
+    return false;
+  }
   override exAct() {}
-  override empAct() {}
 }
 
-export class FieldGenerator extends Machinery {
+export class FieldGenerator extends Field {
   override type = "/obj/machinery/field/generator";
-  /** blob_act(): an active generator holds */
-  override blobAct(B: import("../../engine/atom").Atom | null): unknown {
-    if (this.active !== FG.Offline) return 0;
-    return super.blobAct(B);
-  }
   powerLevel = 0;
   active = FG.Offline;
   power = 20;
@@ -154,11 +174,16 @@ export class FieldGenerator extends Machinery {
   fields: ContainmentField[] = [];
   connectedGens: FieldGenerator[] = [];
   cleaningUp = false;
-  hasShocked = false;
+  override get empProtection() {
+    return EmpProtect.Self | EmpProtect.Wires;
+  }
   override initialize() {
     super.initialize();
     this.usePower = NO_POWER_USE;
-    if (this.anchored) this.fgState = FGState.Secured;
+  }
+  override destroy() {
+    this.cleanup();
+    super.destroy();
   }
   override updateIconState() {
     this.iconState = "Field_Gen";
@@ -174,38 +199,69 @@ export class FieldGenerator extends Machinery {
     if (this.active === FG.Online) this.calcPower();
     return undefined;
   }
+  /** interact(): only someone standing next to it can turn it on */
   override attackHand(user: Mob) {
     if (this.fgState !== FGState.Welded) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be firmly secured to the floor first!</span>`), true;
     if (dist(this, user) > 1) return false;
     if (this.active >= FG.Charging) return user.toChat(`<span class='warning'>You are unable to turn off ${escapeHtml(this.name)} once it is online!</span>`), true;
-    user.visibleMessage(`${escapeHtml(user.name)} turns on ${escapeHtml(this.name)}.`, `<span class='notice'>You turn on ${escapeHtml(this.name)}.</span>`);
+    user.visibleMessage(`${escapeHtml(user.name)} turns on ${escapeHtml(this.name)}.`, `<span class='notice'>You turn on ${escapeHtml(this.name)}.</span>`, "<span class='italics'>You hear heavy droning.</span>");
     this.turnOn();
     investigateLog(this, `<font color='green'>activated</font> by ${keyName(user)}.`, InvestigateSubject.Singulo);
+    addFingerprint(this, user);
     return true;
   }
-  override async wrenchAct(user: Mob, tool: Item) {
-    if (this.active) return user.toChat("<span class='warning'>Turn the field generator off first!</span>"), true;
-    if (this.fgState === FGState.Welded) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is welded to the floor!</span>`), true;
-    if (!(await user.doAfter(20, this))) return true;
-    this.anchored = !this.anchored;
-    this.fgState = this.anchored ? FGState.Secured : FGState.Unsecured;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${escapeHtml(this.name)}.</span>`);
+  override canBeUnfastenWrench(user: Mob, silent = false): number {
+    if (this.active) {
+      if (!silent) user.toChat(`<span class='warning'>Turn ${escapeHtml(this.name)} off first!</span>`);
+      return FAILED_UNFASTEN;
+    }
+    if (this.fgState === FGState.Welded) {
+      if (!silent) user.toChat(`<span class='warning'>${escapeHtml(this.name)} is welded to the floor!</span>`);
+      return FAILED_UNFASTEN;
+    }
+    return super.canBeUnfastenWrench(user, silent);
+  }
+  override async wrenchAct(user: Mob, I: Item) {
+    if ((await this.defaultUnfastenWrench(user, I)) === SUCCESSFUL_UNFASTEN) this.fgState = this.anchored ? FGState.Secured : FGState.Unsecured;
     return true;
   }
-  override async welderAct(user: Mob, tool: Item) {
-    if (this.active) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be off!</span>`), true;
-    if (this.fgState === FGState.Unsecured) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} needs to be wrenched to the floor!</span>`), true;
-    if (!(tool as Item & { welding?: boolean }).welding) return true;
-    const welding = this.fgState === FGState.Secured;
-    user.visibleMessage(`${escapeHtml(user.name)} starts to ${welding ? "weld" : "cut"} ${escapeHtml(this.name)} ${welding ? "to" : "free from"} the floor.`, `<span class='notice'>You start to ${welding ? "weld" : "cut"} ${escapeHtml(this.name)} ${welding ? "to" : "free from"} the floor...</span>`);
-    tool.playSound("sound/items/welder.ogg", 50, true);
-    if (!(await user.doAfter(20, this)) || this.fgState !== (welding ? FGState.Secured : FGState.Welded)) return true;
-    this.fgState = welding ? FGState.Welded : FGState.Secured;
-    user.toChat(`<span class='notice'>You ${welding ? "weld the field generator to" : "cut the field generator free from"} the floor.</span>`);
+  override async welderAct(user: Mob, I: Item) {
+    const name = escapeHtml(this.name);
+    if (this.active) return user.toChat(`<span class='warning'>${name} needs to be off!</span>`), true;
+    if (this.fgState === FGState.Unsecured) return user.toChat(`<span class='warning'>${name} needs to be wrenched to the floor!</span>`), true;
+    if (!I.toolStartCheck(user, 0)) return true;
+    const from = this.fgState;
+    if (from === FGState.Secured) {
+      user.visibleMessage(`${escapeHtml(user.name)} starts to weld ${name} to the floor.`, `<span class='notice'>You start to weld ${name} to the floor...</span>`, "<span class='italics'>You hear welding.</span>");
+      if ((await I.useTool(this, user, 20, 50)) && this.fgState === from) {
+        this.fgState = FGState.Welded;
+        user.toChat("<span class='notice'>You weld the field generator to the floor.</span>");
+      }
+    } else {
+      user.visibleMessage(`${escapeHtml(user.name)} starts to cut ${name} free from the floor.`, `<span class='notice'>You start to cut ${name} free from the floor...</span>`, "<span class='italics'>You hear welding.</span>");
+      if ((await I.useTool(this, user, 20, 50)) && this.fgState === from) {
+        this.fgState = FGState.Secured;
+        user.toChat(`<span class='notice'>You cut ${name} free from the floor.</span>`);
+      }
+    }
     return true;
   }
-  /** Emitter beams (anything but bullets) charge it up */
+  /** attack_animal(): the strongest rip it loose, and a loose one is pushed along */
+  override attackAnimal(M: AnimalAttacker): boolean {
+    let hit = false;
+    if ((M as AnimalAttacker & { environmentSmash?: number }).environmentSmash! & ENVIRONMENT_SMASH_RWALLS && this.active === FG.Offline && this.fgState !== FGState.Unsecured) {
+      this.fgState = FGState.Unsecured;
+      this.anchored = false;
+      M.visibleMessage(`<span class='warning'>${escapeHtml(M.name)} rips ${escapeHtml(this.name)} free from its moorings!</span>`);
+    } else hit = super.attackAnimal(M);
+    if (!this.anchored && !this.destroyed) this.step(dirTo(M.x, M.y, this.x, this.y));
+    return hit;
+  }
+  /** blob_act(): an active generator holds */
+  override blobAct(B: Atom | null): unknown {
+    return this.active ? 0 : super.blobAct(B);
+  }
+  /** Anything but bullets charges it up */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (P.flag !== "bullet") {
       this.power = Math.min(this.power + P.damage, FG_MAX_POWER);
@@ -213,50 +269,60 @@ export class FieldGenerator extends Machinery {
     }
     return super.bulletAct(P, defZone);
   }
+  /** The generator's own field throws things back while it's up */
+  override shock(user: Living) {
+    if (this.fields.length) super.shock(user);
+  }
+  override bumpField(AM: Movable) {
+    if (this.fields.length) super.bumpField(AM);
+  }
   checkPowerLevel() {
-    const lvl = Math.round((FG_POWER_LEVELS * this.power) / FG_MAX_POWER);
-    if (lvl !== this.powerLevel) {
-      this.powerLevel = lvl;
+    const level = Math.floor((FG_POWER_LEVELS * this.power) / FG_MAX_POWER);
+    if (level === this.powerLevel) return;
+    this.powerLevel = level;
+    this.updateIcon();
+  }
+  turnOff() {
+    this.active = FG.Offline;
+    const cool = () => {
+      if (this.warmingUp <= 0 || this.active) return;
+      this.warmingUp--;
       this.updateIcon();
-    }
+      this.addTimer(cool, 50);
+    };
+    this.addTimer(() => {
+      this.cleanup();
+      this.addTimer(cool, 50);
+    }, 1);
   }
   turnOn() {
     this.active = FG.Charging;
     const warm = () => {
-      if (!this.active || this.destroyed) return;
+      if (this.warmingUp >= 3 || !this.active) return;
       this.warmingUp++;
       this.updateIcon();
       if (this.warmingUp >= 3) this.startFields();
       else this.addTimer(warm, 50);
     };
-    this.addTimer(warm, 50);
+    this.addTimer(warm, 51);
   }
-  turnOff() {
-    this.active = FG.Offline;
-    this.cleanup();
-    const cool = () => {
-      if (this.active || this.destroyed || this.warmingUp <= 0) return;
-      this.warmingUp--;
-      this.updateIcon();
-      this.addTimer(cool, 50);
-    };
-    this.addTimer(cool, 50);
-  }
-  calcPower(setDraw = 0) {
-    const draw = setDraw || 2 + this.fields.length;
-    if (this.drawPower(Math.round(draw / 2))) {
+  /** calc_power(): two watts and one for each field; without it the fields come down */
+  calcPower(setPowerDraw = 0): boolean {
+    const powerDraw = setPowerDraw || 2 + this.fields.length;
+    if (this.drawPower(Math.round(powerDraw / 2))) {
       this.checkPowerLevel();
       return true;
     }
-    this.visibleMessage(`<span class='danger'>The ${escapeHtml(this.name)} shuts down!</span>`);
+    this.visibleMessage(`<span class='danger'>The ${escapeHtml(this.name)} shuts down!</span>`, undefined, "<span class='italics'>You hear something shutting down.</span>");
     this.turnOff();
     investigateLog(this, "ran out of power and <font color='red'>deactivated</font>", InvestigateSubject.Singulo);
     this.power = 0;
     this.checkPowerLevel();
     return false;
   }
-  /** Original draw_power: if we're short, ask the generators we're linked to */
+  /** draw_power(): short of it, it asks the generator it's linked to */
   drawPower(draw: number, failsafe = 0, asker: FieldGenerator | null = null, last: FieldGenerator | null = null): boolean {
+    // Going round in circles
     if (asker === this || failsafe >= 8) return false;
     failsafe++;
     if (this.power >= draw) {
@@ -265,91 +331,76 @@ export class FieldGenerator extends Machinery {
     }
     draw -= this.power;
     this.power = 0;
-    for (const g of this.connectedGens) {
-      if (g === last) continue;
-      return g.drawPower(draw, failsafe, asker ?? this, this);
-    }
+    for (const G of this.connectedGens) if (G !== last) return G.drawPower(draw, failsafe, asker ?? this, this);
     return false;
   }
   startFields() {
     if (this.fgState !== FGState.Welded || !this.anchored) return this.turnOff();
+    this.moveResist = Infinity;
     CARDINALS.forEach((d, i) => this.addTimer(() => this.setupField(d), i + 1));
-    this.addTimer(() => {
-      if (this.active) this.active = FG.Online;
-    }, 5);
+    this.addTimer(() => (this.active = FG.Online), 5);
   }
-  setupField(dir: number) {
+  /** setup_field(): a field to the nearest generator up to eight tiles that way, if nothing solid is between them */
+  setupField(dir: number): boolean {
     const start = this.loc?.isTurf() ? (this.loc as Turf) : null;
-    if (!start || !this.active) return false;
-    let t: Turf | null = start;
-    let other: FieldGenerator | null = null;
+    if (!start) return false;
+    let T: Turf | null = start;
+    let G: FieldGenerator | null = null;
     let steps = 0;
     for (let i = 0; i <= 7; i++) {
-      t = stepOf(t, dir);
-      if (!t || t.density) return false;
-      other = t.contents.find((c): c is FieldGenerator => c instanceof FieldGenerator) ?? null;
-      if (other) {
+      T = stepOf(T, dir);
+      if (!T || T.density) return false;
+      G = T.contents.find((c): c is FieldGenerator => c instanceof FieldGenerator) ?? null;
+      if (G) {
         steps--;
-        if (!other.active) return false;
+        if (!G.active) return false;
         break;
       }
-      if (t.contents.some((c) => !(c instanceof Living) && c.density)) return false;
+      if (T.contents.some((c) => c.density && !c.isType("/mob"))) return false;
       steps++;
     }
-    if (!other) return false;
-    t = start;
+    if (!G) return false;
+    T = start;
     for (let i = 0; i <= steps; i++) {
-      t = stepOf(t, dir);
-      if (!t) break;
-      if (t.contents.some((c) => c instanceof ContainmentField)) continue;
-      const f = world.spawn<ContainmentField>("/obj/machinery/field/containment", t);
-      f.fg1 = this;
-      f.fg2 = other;
-      f.dir = dir === 1 || dir === 2 ? 1 : 4;
-      this.fields.push(f);
-      other.fields.push(f);
-      for (const l of [...t.contents]) if (l instanceof Living) f.crossed(l);
+      T = stepOf(T, dir);
+      if (!T) break;
+      if (T.contents.some((c) => c instanceof ContainmentField)) continue;
+      const CF = world.spawn<ContainmentField>("/obj/machinery/field/containment", T);
+      CF.fg1 = this;
+      CF.fg2 = G;
+      CF.dir = dir;
+      this.fields.push(CF);
+      G.fields.push(CF);
+      for (const L of [...T.contents]) if (L instanceof Living) CF.crossed(L);
     }
-    if (!this.connectedGens.includes(other)) this.connectedGens.push(other);
-    if (!other.connectedGens.includes(this)) other.connectedGens.push(this);
+    if (!this.connectedGens.includes(G)) this.connectedGens.push(G);
+    if (!G.connectedGens.includes(this)) G.connectedGens.push(this);
     this.updateIcon();
-    other.updateIcon();
     return true;
   }
   cleanup() {
     this.cleaningUp = true;
-    for (const f of [...this.fields]) f.qdel();
-    this.fields = [];
-    for (const g of [...this.connectedGens]) {
-      g.connectedGens = g.connectedGens.filter((x) => x !== this);
-      if (!g.cleaningUp) g.cleanup();
+    for (const F of [...this.fields]) F.qdel();
+    // The other generators clean up as well
+    for (const G of [...this.connectedGens]) {
+      G.connectedGens = G.connectedGens.filter((x) => x !== this);
+      if (!G.cleaningUp) G.cleanup();
     }
     this.connectedGens = [];
     this.cleaningUp = false;
-    this.updateIcon();
-    // Only nag the admins if there's actually something to contain
-    for (const s of singularities) {
-      if (s.lastWarning && world.time - s.lastWarning > 50) {
-        const t = this.getTurf();
-        messageAdmins(`A singulo exists and a containment field has failed at ${areaCoord(t)}.`);
-        investigateLog(this, `has <font color='red'>failed</font> whilst a singulo exists at ${areaCoord(t)}.`, InvestigateSubject.Singulo);
+    if (!this.destroyed) this.updateIcon();
+    // Nobody is to let a singularity loose unnoticed
+    let warn = true;
+    for (const O of singularities) {
+      if (O.lastWarning && warn && world.time - O.lastWarning > 50) {
+        warn = false;
+        const T = this.getTurf();
+        messageAdmins(`A singulo exists and a containment field has failed at ${areaCoord(T)}.`);
+        investigateLog(this, `has <font color='red'>failed</font> whilst a singulo exists at ${areaCoord(T)}.`, InvestigateSubject.Singulo);
       }
-      s.lastWarning = world.time;
-      break;
+      O.lastWarning = world.time;
     }
-  }
-  override bumpedBy(thing: Atom) {
-    if (!this.fields.length || this.hasShocked) return;
-    if (thing instanceof Living) fieldShock(this, thing);
-  }
-  override qdel() {
-    this.cleanup();
-    super.qdel();
-  }
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push(["It is not secured to the floor.", "It is bolted to the floor.", "It is welded to the floor."][this.fgState]);
-    return l;
+    this.moveResist = initial<number>(this.type, "moveResist") ?? this.moveResist;
   }
 }
 
@@ -368,6 +419,30 @@ const STAGE_LOOK: Record<number, [string, string, number, number, number, number
 
 export class Singularity extends Obj {
   override type = "/obj/singularity";
+  /** attack_tk(): reaching into it with your mind pulls your head in after it */
+  override attackTk(user: Mob) {
+    if (!(user instanceof Carbon)) return;
+    user.visibleMessage(
+      `<span class='danger'>${escapeHtml(user.name)}'s head begins to collapse in on itself!</span>`,
+      "<span class='userdanger'>Your head feels like it's collapsing in on itself! This was really not a good idea!</span>",
+      "<span class='italics'>You hear something crack and explode in gore.</span>",
+    );
+    const T = user.getTurf();
+    const crush = (times: number) => {
+      if (user.destroyed) return;
+      if (times) {
+        user.applyDamage(30, "brute", "head");
+        if (T) world.spawn("/obj/effect/gibspawner/generic", T, { sourceMob: user });
+        user.addTimer(() => crush(times - 1), 1);
+        return;
+      }
+      world.ghostize(user, true);
+      const head = user.getBodypart("head");
+      head?.dismember("burn");
+      head?.qdel();
+    };
+    crush(3);
+  }
   /** blob_act(): the singularity is not food */
   override blobAct() {
     return undefined;
@@ -1350,6 +1425,15 @@ export class EnergyBall extends Singularity {
   override gravPull = 0;
   override energy = 0;
   override dissipateDelay = 5;
+  /** attack_tk(): the brain goes, and the body with it */
+  override attackTk(user: Mob) {
+    if (!(user instanceof Carbon)) return;
+    user.toChat("<span class='userdanger'>That was a shockingly dumb idea.</span>");
+    const brain = user.getOrganSlot("brain");
+    world.ghostize(user, false);
+    brain?.qdel();
+    user.death();
+  }
   orbiting: EnergyBall[] = [];
   parent: EnergyBall | null = null;
   miniball = false;
@@ -1719,13 +1803,3 @@ registerType("/obj/effect/accelerated_particle", AcceleratedParticle);
 registerType("/obj/machinery/power/tesla_coil", TeslaCoil);
 registerType("/obj/machinery/power/tesla_coil/research", ResearchTeslaCoil);
 registerType("/obj/machinery/power/grounding_rod", GroundingRod);
-
-/** grille hitby(): a thrown object makes a powered grille arc a hundredth of the grid's supply, and draws more */
-Grille.zapFromCable = (G) => {
-  const T = G.getTurf();
-  const C = T ? getCableNode(T) : null;
-  if (!C) return;
-  G.playSound("sound/magic/lightningshock.ogg", 100, true, 5);
-  teslaZap(G, 3, C.newavail() * 0.01, TESLA.MOB_DAMAGE | TESLA.OBJ_DAMAGE | TESLA.MOB_STUN | TESLA.ALLOW_DUPLICATES);
-  C.addDelayedload(C.newavail() * 0.0375);
-};

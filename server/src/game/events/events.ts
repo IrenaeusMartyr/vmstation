@@ -36,6 +36,7 @@ import { R_FUN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { ShuttleLoan } from "./shuttle_loan";
 import { RoundEvent, getActivePlayerCount, runningEvents } from "./round_event";
+import { gameOptions } from "../gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** /datum/round_event_control */
@@ -510,10 +511,10 @@ class EventSubsystem extends Subsystem {
     const v = typeExists(e.path) ? resolvedVars(e.path) : {};
     const maxOccurrences = this.cantRun.has(e.id) ? 0 : Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
     if ((this.counts.get(e.id) ?? 0) >= maxOccurrences) return false;
-    const earliestDs = v.earliestStart !== undefined ? Number(v.earliestStart) : (e.earliest ?? 0) * 600;
+    const earliestDs = Math.ceil((v.earliestStart !== undefined ? Number(v.earliestStart) : (e.earliest ?? 0) * 600) * gameOptions.eventsMinTimeMul);
     if (earliestDs >= (Date.now() - SSticker.roundStartedAt) / 100) return false;
     if (!!(v.wizardevent ?? e.wizard) !== this.wizardMode) return false;
-    if (playersAmt < Number(v.minPlayers ?? e.minPlayers ?? 0)) return false;
+    if (playersAmt < Math.ceil(Number(v.minPlayers ?? e.minPlayers ?? 0) * gameOptions.eventsMinPlayersMul)) return false;
     const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];
     const white = Array.isArray(v.gamemodeWhitelist) ? (v.gamemodeWhitelist as unknown[]).map(String) : [];
     if (black.length && black.includes(gamemode)) return false;
@@ -623,7 +624,7 @@ class EventSubsystem extends Subsystem {
     this.counts.set(e.id, (this.counts.get(e.id) ?? 0) + 1);
     if (random) log(LogCategory.Game, `Random Event triggering: ${e.name} (${e.path})`);
     const alert = alertsObservers(e);
-    if (alert) deadchatBroadcast(` has just been${random ? " randomly" : ""} triggered!`, e.name);
+    if (alert) deadchatBroadcast(` has just been${random ? " randomly" : ""} triggered!`, `<b>${escapeHtml(e.name)}</b>`);
     let E: RoundEvent;
     try {
       E = new e.event();

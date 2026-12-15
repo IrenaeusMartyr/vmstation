@@ -47,9 +47,8 @@ test("carrying people", async () => {
   assert.ok(big.held.some((i: any) => i?.isType("/obj/item/riding_offhand")), "an arm holding them");
   // disarm pushes them off
   big.intent = "disarm";
-  const out = { handled: false };
-  world.events.emit("preAttackHand", hurt, big, out);
-  assert.ok(out.handled && hurt.buckledTo === null, "pushed off");
+  big.unarmedAttack(hurt, true);
+  assert.ok(hurt.buckledTo === null, "pushed off");
 
   // riding a cyborg
   const borg = world.spawn<any>("/mob/living/silicon/robot", big.getTurf());

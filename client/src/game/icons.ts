@@ -1,7 +1,7 @@
 // Loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
 // frame index = state.offset + frame * dirs + dirIndex, same layout byond uses
 import Phaser from "phaser";
-import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon, parseBlendedIcon } from "@vmstation/shared";
+import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon, parseBlendedIcon, type MaskedIcon } from "@vmstation/shared";
 
 export interface StateDef {
   offset: number;
@@ -83,7 +83,7 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
  * either has (a one-direction side standing for all), as Blend() with a white mask does. One state, named for the
  * overlay's
  */
-async function loadMaskedIcon(key: string, m: { icon: string; state: string; maskIcon: string; maskState: string }): Promise<DmiMeta | null> {
+async function loadMaskedIcon(key: string, m: MaskedIcon): Promise<DmiMeta | null> {
   try {
     const [om, mm] = await Promise.all([loadIcon(m.icon), loadIcon(m.maskIcon)]);
     const odef = om?.states[m.state];
@@ -105,7 +105,7 @@ async function loadMaskedIcon(key: string, m: { icon: string; state: string; mas
     for (let k = 0; k < dirs; k++) {
       const dir = DMI_DIR_ORDER[k];
       const oi = frameIndex(odef, dir, 0);
-      const mi = frameIndex(mdef, dir, 0);
+      const mi = frameIndex(mdef, dir, Math.min(m.maskFrame, mdef.frames - 1));
       cctx.globalCompositeOperation = "source-over";
       cctx.clearRect(0, 0, cut.width, cut.height);
       cctx.drawImage(images.get(m.icon)!, (oi % om.columns) * om.width, Math.floor(oi / om.columns) * om.height, om.width, om.height, 0, 0, om.width, om.height);

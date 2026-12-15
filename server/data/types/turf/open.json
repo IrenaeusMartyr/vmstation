@@ -427,7 +427,7 @@
      "$type": "/turf/open/floor/fakepit"
     }
    ],
-   "icon": "icons/turf/floors/Chasms.dmi",
+   "icon": "icons/turf/floors/chasms.dmi",
    "iconState": "smooth",
    "tiledDirt": false
   },

@@ -13,7 +13,7 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { Machinery } from "./machinery";
 import { Living } from "../mobs/living";
-import { Carbon, Human } from "../mobs/human";
+import { Human } from "../mobs/human";
 import { Implant } from "../items/implants";
 import { Organ, insertOrgan } from "../medical/organs";
 import { getDNA } from "../genetics/dna";
@@ -146,7 +146,7 @@ export class ImplantChair extends Machinery {
     }
   }
   /** MouseDrop_T(): drag someone in and the door shuts behind them */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (user.stat || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Living) || !user.isAdvancedToolUser()) return false;
     if (user instanceof Living && user.lying) return false;
     this.closeMachine(target);

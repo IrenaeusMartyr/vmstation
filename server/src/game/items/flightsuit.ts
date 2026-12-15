@@ -17,13 +17,15 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
-import { Shoes, Clothing } from "./items";
+import { Shoes } from "./items";
 import { Hardsuit, HardsuitHelmet } from "./hardsuits";
 import { Human } from "../mobs/human";
 import { HudType } from "../huds";
 import { hasGravity } from "../power/gravity";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
+import { prompts } from "../input";
+import { VIEW_HALF_W } from "../../net/player";
 
 const e = escapeHtml;
 const NODROP = 2;
@@ -696,6 +698,35 @@ export class FlightSuit extends Hardsuit {
     this.deployedshoes = false;
     return true;
   }
+  /** allow_attack_hand_drop(): a locked suit stays on */
+  override allowAttackHandDrop(user: Mob) {
+    if (user instanceof Human && user.slots.wear_suit === this && this.locked) {
+      this.usermessage("You can not take a locked hardsuit off! Unlock it first!", "boldwarning");
+      return false;
+    }
+    return super.allowAttackHandDrop(user);
+  }
+  /** Prying out a part */
+  private async removePart(user: Mob) {
+    const t = (msg: string, span = "boldwarning") => user.toChat(`<span class='${span}'>|${e(msg)}</span>`);
+    if (!this.pack && !this.shoes) return t("There is nothing inside the flightsuit to remove!");
+    const part = await prompts.choose(user, "What to remove?", ["Pack", "Shoes"]);
+    if (!part || this.destroyed || !user.adjacent(this)) return;
+    if (part === "Pack" && this.pack) {
+      if (this.pack.flight) return t("You can not pry off an active flightpack!");
+      if (this.deployedpack) return t("Disengage the flightpack first!");
+      this.pack.suit = null;
+      this.pack.forceMove(this.getTurf());
+      this.pack = null;
+      t("You detach the flightpack.", "boldnotice");
+    } else if (part === "Shoes" && this.shoes) {
+      if (this.deployedshoes) return t("Disengage the shoes first!");
+      this.shoes.suit = null;
+      this.shoes.forceMove(this.getTurf());
+      this.shoes = null;
+      t("You detach the flight shoes.", "boldnotice");
+    }
+  }
   /** Servicing: off the body, unlocked, panel open */
   override attackBy(item: Item, user: Mob) {
     const t = (msg: string, span = "boldwarning") => (user.toChat(`<span class='${span}'>|${e(msg)}</span>`), true);
@@ -707,20 +738,8 @@ export class FlightSuit extends Hardsuit {
     }
     if (!this.maintPanel) return item.isTool("crowbar") || item instanceof FlightPack || item instanceof FlightShoes ? t("The maintenance panel is closed!") : super.attackBy(item, user);
     if (item.isTool("crowbar")) {
-      // Out comes the pack first, then the shoes
-      if (this.pack) {
-        this.pack.suit = null;
-        this.pack.forceMove(this.getTurf());
-        this.pack = null;
-        return t("You detach the flightpack.", "boldnotice");
-      }
-      if (this.shoes) {
-        this.shoes.suit = null;
-        this.shoes.forceMove(this.getTurf());
-        this.shoes = null;
-        return t("You detach the flight shoes.", "boldnotice");
-      }
-      return t("There is nothing inside the flightsuit to remove!");
+      void this.removePart(user);
+      return true;
     }
     if (item instanceof FlightPack) {
       if (this.pack) return t(`${this.name} already has a flightpack installed!`);
@@ -752,7 +771,24 @@ export class FlightSuit extends Hardsuit {
 /** The flight helmet: brighter lamp and a built-in security and medical HUD */
 export class FlightHelmet extends HardsuitHelmet {
   override type = "/obj/item/clothing/head/helmet/space/hardsuit/flightsuit";
-  datahuds = [HudType.Security, HudType.Medical];
+  datahuds = [HudType.Security, HudType.Medical, HudType.DiagnosticBasic];
+  /** How far the smart zoom sees */
+  zoomRange = 12;
+  zoom = false;
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    user.addAction({ id: `flightsuit_zoom_${this.id}`, name: "Helmet Smart Zoom", icon: "icons/mob/actions/actions_flightsuit.dmi", state: "flightsuit_zoom", use: () => this.toggleZoom(user) });
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    user.removeAction(`flightsuit_zoom_${this.id}`);
+    if (this.zoom) this.toggleZoom(user, true);
+  }
+  toggleZoom(user: Mob, forceOff = false) {
+    this.zoom = !this.zoom && !forceOff;
+    user.client?.setViewRange(this.zoom ? this.zoomRange : VIEW_HALF_W);
+    user.toChat(`<span class='boldnotice'>${this.zoom ? "Enabling smart zooming image enhancement!" : "Disabling smart zooming image enhancement..."}</span>`);
+  }
 }
 
 registerType("/obj/item/flightpack", FlightPack);

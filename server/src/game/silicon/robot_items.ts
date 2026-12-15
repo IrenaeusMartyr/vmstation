@@ -4,7 +4,7 @@
 // the fabricator fires. The dampening projector is in items/projectile_dampener.ts
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import { Intent, type Mob } from "../../engine/mob";
+import { type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";

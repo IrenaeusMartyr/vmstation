@@ -116,7 +116,7 @@ test("special shuttle objects", async () => {
   // Paying too much: the money's taken, the change is never made, and they're not let through
   const flush = human(at(-1, -2));
   const chip = world.spawn<any>("/obj/item/holochip", flush, { credits: 600 });
-  chip.updateCredits();
+  chip.updateIcon();
   booth.bumpedBy(flush);
   assert.ok(chip.destroyed, "taken");
   assert.equal(booth.payees.get(flush), 100);

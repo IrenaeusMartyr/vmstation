@@ -3,33 +3,21 @@
 //    with one, a second at a time, from its own high capacity cell. Screwdriver opens the battery compartment
 //  - the airlock painter (game/objects/items/airlock_painter.dm, airlock change_paintjob()): repaints an airlock
 //    as any department's, using up toner
+import type { Obj } from "../../engine/obj";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
+import type { Movable } from "../../engine/movable";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
 import { Cell } from "../combat/weapons";
+import { displayEnergy } from "../power/power";
 import { doSparks } from "../effects/effects";
 import { registerUI } from "../ui";
 
 const e = escapeHtml;
-
-/** What the inducer needs from a power cell */
-interface ChargeTarget {
-  charge: number;
-  maxcharge: number;
-  give(amount: number): number;
-}
-
-/** get_cell(): the power cell inside something, if it has one */
-export function cellOf(a: Atom): ChargeTarget | null {
-  if (a instanceof Cell) return null; // a loose cell isn't "inside" anything
-  const c = (a as Atom & { cell?: unknown }).cell;
-  return c instanceof Cell ? c : null;
-}
 
 export class Inducer extends Item {
   override type = "/obj/item/inducer";
@@ -45,31 +33,40 @@ export class Inducer extends Item {
     if (!this.cell && this.cellType) this.cell = world.spawn<Cell>(this.cellType, this);
     this.updateIcon();
   }
+  override getCell() {
+    return this.cell;
+  }
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.cell?.empAct(severity);
+  }
   override buildOverlays() {
     if (!this.opened) return [];
     return [{ icon: this.icon, state: this.cell ? "inducer-bat" : "inducer-nobat" }];
   }
   /** induce(): move up to powertransfer from our cell into theirs */
-  induce(target: ChargeTarget) {
+  induce(target: Cell) {
     if (!this.cell) return;
-    const moved = target.give(Math.min(this.cell.charge, this.powertransfer));
-    this.cell.use(moved);
+    const transferred = target.give(Math.min(this.cell.charge, this.powertransfer));
+    this.cell.use(transferred);
+    this.cell.updateIcon();
+    target.updateIcon();
   }
   cantBeUsed(user: Mob) {
-    if (!user.isType("/mob/living/carbon/human") && !user.isType("/mob/living/silicon")) return user.toChat(`<span class='warning'>You don't have the dexterity to use ${e(this.name)}!</span>`), true;
+    if (!user.isAdvancedToolUser()) return user.toChat(`<span class='warning'>You don't have the dexterity to use ${e(this.name)}!</span>`), true;
     if (!this.cell) return user.toChat(`<span class='warning'>${e(this.name)} doesn't have a power cell installed!</span>`), true;
     if (!this.cell.charge) return user.toChat(`<span class='warning'>${e(this.name)}'s battery is dead!</span>`), true;
     return false;
   }
   /** recharge(): a second per pulse until it's full, our battery's flat or they move */
-  async recharge(target: Atom, user: Mob): Promise<boolean> {
-    if (!target.isTurf() && user.loc === target) return false;
+  async recharge(target: Movable, user: Mob): Promise<boolean> {
+    if (user.loc === target) return false;
     if (this.recharging) return true;
     if (target.isType("/obj/item/gun/energy")) {
       user.toChat("Error unable to interface with device");
       return false;
     }
-    const c = cellOf(target);
+    const c = target.getCell();
     if (!c) return false;
     if (c.charge >= c.maxcharge) {
       user.toChat(`<span class='notice'>${e(target.name)} is fully charged!</span>`);
@@ -82,19 +79,25 @@ export class Inducer extends Item {
       if (!(await user.doAfter(10, user)) || !this.cell?.charge) break;
       any = true;
       this.induce(c);
-      doSparks(1, true, target);
-      target.updateIcon();
+      doSparks(1, false, target);
+      if (target.isType("/obj")) target.updateIcon();
     }
     if (any) user.visibleMessage(`${e(user.name)} recharged ${e(target.name)}!`, `<span class='notice'>You recharged ${e(target.name)}!</span>`);
     this.recharging = false;
     return true;
   }
-  /** used on a machine, a mech, a borg, a light: anything with a cell */
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (!proximity || user.intent === Intent.Harm || target === this) return;
-    if (!cellOf(target)) return;
+  /** attack() and attack_obj(): unless it's meant as a blow, it charges what has a cell */
+  override attack(M: Mob, user: Mob) {
+    if (user.intent === Intent.Harm) return super.attack(M, user);
     if (this.cantBeUsed(user)) return;
-    void this.recharge(target, user);
+    return this.recharge(M, user).then((done) => (done ? undefined : super.attack(M, user)));
+  }
+  override attackObj(O: Obj, user: Mob) {
+    if (user.intent === Intent.Harm) return super.attackObj(O, user);
+    if (this.cantBeUsed(user)) return;
+    void this.recharge(O, user).then((done) => {
+      if (!done && !O.destroyed && !this.destroyed) super.attackObj(O, user);
+    });
   }
   override async screwdriverAct(user: Mob, tool: Item) {
     tool.playSound(tool.usesound || "sound/items/screwdriver.ogg", 50, true);
@@ -112,20 +115,21 @@ export class Inducer extends Item {
       this.updateIcon();
       return true;
     }
-    return super.attackBy(item, user);
+    if (this.cantBeUsed(user)) return true;
+    return this.recharge(item, user).then((done) => done || super.attackBy(item, user));
   }
   override attackSelf(user: Mob) {
     if (!this.opened || !this.cell) return;
     user.visibleMessage(`${e(user.name)} removes ${e(this.cell.name)} from ${e(this.name)}!`, `<span class='notice'>You remove ${e(this.cell.name)}.</span>`);
     const c = this.cell;
     this.cell = null;
-    c.forceMove(user.getTurf());
+    c.updateIcon();
     user.putInHands(c);
     this.updateIcon();
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    l.push(this.cell ? `<span class='notice'>Its display shows: ${Math.round(this.cell.charge)} W.</span>` : "<span class='notice'>Its display is dark.</span>");
+    l.push(this.cell ? `<span class='notice'>Its display shows: ${displayEnergy(this.cell.charge)}.</span>` : "<span class='notice'>Its display is dark.</span>");
     if (this.opened) l.push("<span class='notice'>Its battery compartment is open.</span>");
     return l;
   }

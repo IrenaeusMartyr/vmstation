@@ -40,9 +40,6 @@ world.events.on("vomited", (m: Mob, overSelf: boolean) => {
 // the ongoing states, checked every life tick like carbon/life.dm does
 world.events.on("lifeEnvironment", (m: Mob) => {
   if (!(m instanceof Human)) return;
-  // drunk: "Everything just feels better after a drink or two."
-  if (m.drunkenness >= 6) addMoodEvent(m, "drunk", "drunk");
-  else clearMoodEvent(m, "drunk");
   // on fire
   if (m.onFire) addMoodEvent(m, "on_fire", "on_fire");
   else clearMoodEvent(m, "on_fire");

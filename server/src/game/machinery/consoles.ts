@@ -12,7 +12,7 @@ import { initial, subtypesOf } from "../../engine/typetree";
 import { Computer } from "./computer";
 import { BROKEN, NOPOWER } from "./machinery";
 import { Human } from "../mobs/human";
-import { Clothing, IdCard } from "../items/items";
+import { IdCard } from "../items/items";
 import type { UIHost } from "../ui";
 import { canUseUI, updateUIs } from "../ui";
 import { Stat, inRange } from "../../engine/mob";
@@ -26,7 +26,7 @@ import { MAX_MESSAGE_LEN } from "../speech";
 import { Photo, type Picture } from "../items/camera";
 import type { Paper } from "../items/paperwork";
 import type { Silicon } from "../mobs/silicon";
-import { Observer, isAdminGhost } from "../mobs/observer";
+import { isAdminGhost } from "../mobs/observer";
 import { Medbot } from "../mobs/bots/medbot";
 import { Disease } from "../disease/disease";
 import { printWantedPoster } from "../objects/posters";
@@ -1305,41 +1305,6 @@ export class WarrantConsole extends Computer implements UIHost {
   }
 }
 
-/** crew monitoring console: suit sensors */
-export class CrewMonitor extends Computer implements UIHost {
-  override type = "/obj/machinery/computer/crew";
-  uiKind = "crewmonitor";
-  uiSize: [number, number] = [520, 520];
-  uiData() {
-    return crewMonitorData();
-  }
-  uiAct() {
-    return false;
-  }
-}
-
-/** GLOB.crewmonitor: everyone on the station (and CentCom) with their suit sensors on, at their sensor level */
-export function crewMonitorData() {
-  const out: unknown[] = [];
-  for (const m of world.mobs) {
-    if (!(m instanceof Human) || m.z !== world.stationZ && m.z !== 1) continue;
-    const u = m.slots.w_uniform;
-    const mode = u instanceof Clothing ? u.sensorMode : 0;
-    if (!mode) continue;
-    const card = m.getIdCard();
-    out.push({
-      name: card?.registeredName ?? "Unknown",
-      job: card?.assignment ?? "",
-      alive: m.stat !== Stat.Dead,
-      vitals: mode >= 2 ? { oxy: Math.round(m.oxyLoss), tox: Math.round(m.toxLoss), burn: Math.round(m.getFireLoss()), brute: Math.round(m.getBruteLoss()) } : null,
-      area: mode >= 3 ? m.getTurf()?.area.name ?? "?" : null,
-      pos: mode >= 3 ? [m.x, m.y] : null,
-    });
-  }
-  return { crew: out };
-}
-
 registerType("/obj/machinery/computer/secure_data", SecurityRecordsConsole);
 registerType("/obj/machinery/computer/med_data", MedicalRecordsConsole);
-registerType("/obj/machinery/computer/crew", CrewMonitor);
 registerType("/obj/machinery/computer/warrant", WarrantConsole);

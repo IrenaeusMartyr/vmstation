@@ -46,6 +46,9 @@ export class PlasmamanUnder extends Under {
     if (this.nextExtinguish > world.time) return;
     this.nextExtinguish = world.time + this.extinguishCooldown;
     this.extinguishesLeft--;
+    this.putOut(H);
+  }
+  protected putOut(H: Human) {
     extinguishWearer(H);
   }
   override attackBy(item: Item, user: Mob) {
@@ -59,6 +62,17 @@ export class PlasmamanUnder extends Under {
     user.toChat("<span class='notice'>You refill the suit's built-in extinguisher, using up the cartridge.</span>");
     item.qdel();
     return true;
+  }
+}
+
+/** /obj/item/clothing/under/plasmaman/clown: puts you out with space lube */
+export class ClownEnvirosuit extends PlasmamanUnder {
+  override type = "/obj/item/clothing/under/plasmaman/clown";
+  protected override putOut(H: Human) {
+    H.visibleMessage(`<span class='warning'>${e(H.name)}'s suit spews out a tonne of space lube!</span>`, "<span class='warning'>Your suit spews out a tonne of space lube!</span>");
+    H.extinguish();
+    // Truly terrifying
+    world.spawn("/obj/effect/particle_effect/foam", H.getTurf());
   }
 }
 
@@ -156,5 +170,6 @@ world.events.on("cleanAct", (a: unknown) => {
 });
 
 registerType("/obj/item/clothing/under/plasmaman", PlasmamanUnder);
+registerType("/obj/item/clothing/under/plasmaman/clown", ClownEnvirosuit);
 registerType("/obj/item/clothing/suit/space/eva/plasmaman", PlasmamanEvaSuit);
 registerType("/obj/item/clothing/head/helmet/space/plasmaman", PlasmamanHelmet);

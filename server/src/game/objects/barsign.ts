@@ -1,18 +1,15 @@
 // The bar sign. Ported from game/objects/structures/barsigns.dm: the bartender picks what the bar is called (the
 // area takes the name too), an EMP or enough damage breaks it, cable fixes it, and an emag loads the Syndi Cat.
-import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { Sign } from "./signs";
-import { Structure } from "./structures";
 import { Stack } from "../items/items";
 import { registerUI } from "../ui";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
-const e = escapeHtml;
 interface SignDef { path: string; name: string | null; icon: string; desc: string; hidden: boolean; renameArea: boolean }
 function signDef(path: string): SignDef {
   const v = resolvedVars(path) as { name?: string | null; icon?: string; desc?: string | null; hidden?: boolean; renameArea?: boolean };
@@ -26,7 +23,7 @@ export class BarSign extends Sign {
   override type = "/obj/structure/sign/barsign";
   override density = false;
   panelOpen = false;
-  broken = false;
+  override broken = false;
   chosen: SignDef | null = null;
   override initialize() {
     super.initialize();
@@ -99,7 +96,8 @@ export class BarSign extends Sign {
     }
     this.qdel();
   }
-  override empAct() {
+  override empAct(severity: number) {
+    super.empAct(severity);
     this.setSign(signDef("/datum/barsign/hiddensigns/empbarsign"));
     this.broken = true;
   }

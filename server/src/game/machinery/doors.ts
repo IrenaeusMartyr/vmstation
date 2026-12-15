@@ -1118,3 +1118,13 @@ registerType("/obj/machinery/door/poddoor", PodDoor);
 registerType("/obj/machinery/door/poddoor/shuttledock", ShuttledockPodDoor);
 registerType("/obj/machinery/door/unpowered", UnpoweredDoor);
 registerType("/obj/machinery/door/password", PasswordDoor);
+
+// set_security_level(): from code red the doors meant to open up to everyone say so
+world.events.on("securityLevel", (level: (typeof SEC_LEVELS)[number]) => {
+  if (SEC_LEVELS.indexOf(level) < SEC_LEVEL_RED) return;
+  for (const D of world.instancesOf(Door)) {
+    if (!D.redAlertAccess) continue;
+    D.visibleMessage(`<span class='notice'>${escapeHtml(D.name)} whirrs as it automatically lifts access requirements!</span>`);
+    D.playSound("sound/machines/boltsup.ogg", 50, true);
+  }
+});

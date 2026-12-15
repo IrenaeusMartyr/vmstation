@@ -7,7 +7,7 @@ import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Carbon } from "../mobs/human";
 import { defineStatus, applyStatus, endStatus, type StatusEffect } from "../status_effects";
-import { Bola } from "./weapons";
+import { Bola } from "../items/restraints";
 
 /** The gonbola: whoever it wraps around is pacified, muted and jolly until it comes off */
 class Gonbola extends Bola {

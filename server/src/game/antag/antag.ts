@@ -5,14 +5,11 @@ import { Datum } from "../../engine/datum";
 import { toUserkey } from "../../auth/session";
 import { isStationLevel } from "../levels";
 import { escapeHtml } from "../../engine/atom";
-import { subtypesOf, resolvedVars, typeExists } from "../../engine/typetree";
-import type { Atom } from "../../engine/atom";
+import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
-import { pick, shuffle, prob } from "../util";
-import type { Player } from "../../net/player";
+import { pick } from "../util";
 import { Stat } from "../../engine/mob";
 import { ChatType } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
@@ -299,7 +296,7 @@ export abstract class AntagDatum extends Datum {
   async editMemory(user: Mob): Promise<void> {
     const newMemo = await prompts.text(user, "Memory", "Write new memory", MAX_MESSAGE_LEN);
     if (newMemo === null) return;
-    this.antagMemory = newMemo.trim().slice(0, MAX_MESSAGE_LEN - 1);
+    this.antagMemory = escapeHtml(newMemo.trim()).slice(0, MAX_MESSAGE_LEN - 1);
   }
 
   /** get_admin_commands(): extra buttons in the admin antagonist panel */

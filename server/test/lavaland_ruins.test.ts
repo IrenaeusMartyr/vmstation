@@ -10,7 +10,6 @@ test("lavaland ruin objects", async () => {
   const { world } = await import("../src/engine/world");
   const { MagicServant } = await import("../src/game/mining/lavaland_ruins");
   const { Stat } = await import("../src/engine/mob");
-  const { handleUIAction } = await import("../src/game/ui");
   await bootGame();
   const lvl = world.loadSpaceLevel("ruin test", "space", 40, 40, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
@@ -60,7 +59,7 @@ test("lavaland ruin objects", async () => {
   die.effect(greedy, 18);
   assert.ok(at(20, 20).contents.some((c: any) => c.isType("/obj/item/card/id/captains_spare")), "18: the spare ID");
   die.effect(greedy, 6);
-  assert.equal(greedy.movespeedModifiers.get("die_of_fate"), 1, "6: slower");
+  assert.equal(greedy.movespeedModifiers.get("die_of_fate")?.slowdown, 1, "6: slower");
   // 16: a servant, and the spell to call them
   const Sp = await import("../src/game/spells/spell");
   die.effect(greedy, 16);
@@ -93,9 +92,14 @@ test("lavaland ruin objects", async () => {
   // The magic mirror changes your name; pride's mirror drops you through the floor
   const vain = human(15, 15);
   const mirror = world.spawn<any>("/obj/structure/mirror/magic", at(15, 16));
-  const p: any = new Proxy({ mob: vain, openWindow() {}, toChat() {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
-  vain.client = p;
-  await handleUIAction(p, "magicmirror", "name", { m: mirror.id, value: "Gorgeous" });
+  const { prompts } = await import("../src/game/input");
+  const { choose, text } = prompts;
+  const answers = ["Shaved", "Bald", "name"];
+  prompts.choose = (async () => answers.shift() ?? null) as any;
+  prompts.text = (async () => "Gorgeous") as any;
+  await mirror.use(vain);
+  Object.assign(prompts, { choose, text });
+  assert.equal(vain.hairStyle, "Bald", "an ordinary mirror first");
   assert.equal(vain.realName, "Gorgeous", "renamed");
   assert.ok(mirror.choosableRaces.length > 0, "races to pick from");
   const pride = world.spawn<any>("/obj/structure/mirror/magic/pride", at(16, 16));

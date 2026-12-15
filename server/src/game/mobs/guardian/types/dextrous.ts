@@ -110,7 +110,7 @@ class DextrousGuardian extends Guardian {
     this.unequip(item, true);
     const T = this.getTurf();
     if (T) item.forceMove(T);
-    item.layer = 3;
+    item.resetLayer();
     item.dropped(this);
     return true;
   }

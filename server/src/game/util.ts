@@ -3,9 +3,13 @@ import { escapeHtml } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import { world } from "../engine/world";
 import type { Atom } from "../engine/atom";
-import type { Movable } from "../engine/movable";
+import { Movable } from "../engine/movable";
 import type { Mob } from "../engine/mob";
 
+/** get_area_name(): the name of the area something is in */
+export function getAreaName(A: Atom): string {
+  return A.getTurf()?.area?.name ?? "";
+}
 export function prob(pct: number) {
   return Math.random() * 100 < pct;
 }
@@ -56,7 +60,6 @@ export function shuffle<T>(list: T[]): T[] {
   }
   return list;
 }
-/** "1 minute 30 seconds" style time text */
 /** DisplayTimeText(): deciseconds as "right now", "5.5 seconds" or "1 hour and 2 minutes and 5 seconds" */
 export function displayTimeText(timeValue: number, roundSecondsTo = 0.1): string {
   const floorTo = (x: number, to: number) => Math.round(Math.floor(x / to) * to * 1000) / 1000;
@@ -130,15 +133,21 @@ export function own<T>(record: Readonly<Record<string, T>>, key: unknown): T | u
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+const DAY = 864000;
+/** SSticker.gametime_offset and round_start_time: when the shift began, by the station's clock (noon, by default) and the game's */
+export const stationClock = { offset: DAY / 2, roundStart: 0 };
+/** station_time(): deciseconds since midnight, by the station's clock */
+export const stationTimeDs = (wtime = world.time) => (((wtime - stationClock.roundStart + stationClock.offset) % DAY) + DAY) % DAY;
+
 /** station_time_timestamp(): the station time as hh:mm:ss */
-export function stationTimeTimestamp(deciseconds: number) {
-  const total = Math.floor(deciseconds / 10) + 12 * 3600;
+export function stationTimeTimestamp(wtime: number) {
+  const total = Math.floor(stationTimeDs(wtime) / 10);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(Math.floor(total / 3600) % 24)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
-/** Station time like 12:34 since round start + 12:00 offset */
-export function stationTime(deciseconds: number) {
-  const total = Math.floor(deciseconds / 10) + 12 * 3600;
+/** station_time_timestamp("hh:mm") */
+export function stationTime(wtime: number) {
+  const total = Math.floor(stationTimeDs(wtime) / 10);
   const h = Math.floor(total / 3600) % 24;
   const m = Math.floor((total % 3600) / 60);
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
@@ -180,6 +189,7 @@ export const theName = (name: string) => (/^[A-Z]/.test(name) ? name : `the ${na
 export const pTheir = (a: Gendered, capitalized = false) => pronoun(a, "his", "her", "their", "its", capitalized);
 export const pTheyre = (a: Gendered, capitalized = false) => pronoun(a, "he's", "she's", "they're", "it's", capitalized);
 export const pThem = (a: Gendered, capitalized = false) => pronoun(a, "him", "her", "them", "it", capitalized);
+Movable.pronounThem = (m) => pThem(m);
 /** p_s(): the verb ending, "s" except for plurals */
 export const pS = (a: Gendered) => pronoun(a, "s", "s", "", "s", false);
 export const pThey = (a: Gendered, capitalized = false) => pronoun(a, "he", "she", "they", "it", capitalized);
@@ -309,3 +319,20 @@ const ANGLE_OF_DIR: Readonly<Record<number, number>> = { 1: 0, 5: 45, 4: 90, 6: 
 export function dir2angle(dir: number): number {
   return ANGLE_OF_DIR[dir] ?? 0;
 }
+
+/** \Roman[n] */
+export function roman(n: number): string {
+  const map: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let out = "";
+  for (const [v, s] of map) {
+    while (n >= v) {
+      out += s;
+      n -= v;
+    }
+  }
+  return out;
+}
+
+const DIR_TEXT: Readonly<Record<number, string>> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest", 16: "up", 32: "down" };
+/** dir2text() */
+export const dir2text = (dir: number) => DIR_TEXT[dir] ?? "";

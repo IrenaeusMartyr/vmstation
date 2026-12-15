@@ -339,8 +339,7 @@ export class Swarmer extends HostileAnimal {
     if (!F) return;
     // Energy cuffs keep a human away a little longer
     if (target instanceof Human && !target.handcuffed) {
-      target.handcuffed = world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", target);
-      target.updateIcon();
+      target.cuffHands(world.spawn<Item>("/obj/item/restraints/handcuffs/energy/used", target));
       log(LogCategory.Attack, `${this.userkey}/${this.name} has handcuffed ${target.userkey ?? "npc"}/${target.name}`);
     }
     doSparks(4, true, target);
@@ -466,8 +465,15 @@ export class SwarmerShell extends MobSpawn {
   }
 }
 
+/** /obj/structure/swarmer: an electromagnetic pulse takes them apart */
+abstract class SwarmerStructure extends Structure {
+  override empAct(severity: number) {
+    super.empAct(severity);
+    this.qdel();
+  }
+}
 /** A trap that shocks anything living but a swarmer, without hurting it, then falls apart */
-export class SwarmerTrap extends Structure {
+export class SwarmerTrap extends SwarmerStructure {
   override type = "/obj/structure/swarmer/trap";
   override crossed(thing: Movable, oldLoc: Atom | null) {
     if (thing instanceof Living && !(thing instanceof Swarmer)) {
@@ -480,7 +486,7 @@ export class SwarmerTrap extends Structure {
   }
 }
 /** Barricades: walls to everyone but swarmers */
-export class SwarmerBlockade extends Structure {
+export class SwarmerBlockade extends SwarmerStructure {
   override type = "/obj/structure/swarmer/blockade";
   override canPass(mover: Movable) {
     return mover instanceof Swarmer || mover.isType("/obj/item/projectile/beam/disabler");

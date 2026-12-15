@@ -10,6 +10,7 @@ export const enum BtnState {
   Selected = "selected",
   Toggle = "toggle",
   Danger = "danger",
+  Caution = "caution",
 }
 
 /** ui-button: an action with its params, a state and an optional Font Awesome icon */
@@ -22,7 +23,7 @@ export function button(c: WinCtx, label: Child | Child[], action: string, params
       disabled: state === BtnState.Disabled,
       onclick: () => c.act(action, params),
     },
-    icon ? h("i", { class: `fas fa-${icon}` }) : null,
+    icon ? h("i", { class: `fa fa-${icon}` }) : null,
     icon ? " " : null,
     ...kids,
   );
@@ -31,13 +32,17 @@ export function button(c: WinCtx, label: Child | Child[], action: string, params
 export function display(title: string | null, ...kids: Child[]) {
   return h("div", { class: "section ntos-display" }, title ? h("h3", null, title) : null, ...kids);
 }
+/** ui-display with buttons at the right of its title */
+export function buttonDisplay(title: string, buttons: Child[], ...kids: Child[]) {
+  return h("div", { class: "section ntos-display" }, h("h3", null, title, h("div", { class: "tgui-buttons" }, ...buttons)), ...kids);
+}
 /** ui-subdisplay */
-function subdisplay(title: string, ...kids: Child[]) {
+export function subdisplay(title: string, ...kids: Child[]) {
   return h("div", { class: "ntos-subdisplay" }, h("div", { class: "ntos-subtitle" }, title), ...kids);
 }
 /** ui-section: a label column and its content */
 export function section(label: string | null, ...kids: Child[]) {
-  return h("div", { class: "ntos-section" }, h("span", { class: "label ntos-label" }, label ?? ""), h("span", { class: "ntos-content" }, ...kids));
+  return h("div", { class: "ntos-section" }, label ? h("span", { class: "label ntos-label" }, `${label}:`) : null, h("span", { class: "ntos-content" }, ...kids));
 }
 /** ui-bar: filled from min to max, coloured by state */
 export function bar(min: number, max: number, value: number, state: string | null, text: string) {
@@ -45,7 +50,7 @@ export function bar(min: number, max: number, value: number, state: string | nul
   return h("div", { class: `bar ntos-bar ${state ?? ""}` }, h("div", { class: "ntos-fill", style: `width:${pct}%` }), h("span", { class: "ntos-bartext" }, text));
 }
 /** ui-notice */
-function notice(...kids: Child[]) {
+export function notice(...kids: Child[]) {
   return h("div", { class: "notice" }, ...kids);
 }
 /** The .item / .itemLabel / .itemContent rows */

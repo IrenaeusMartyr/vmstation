@@ -21,9 +21,8 @@ import { divideOccupations, JOBS, jobList, jobAvailableTo, latejoinSpawnPoint, e
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Turf } from "../engine/turf";
-import { makeObserver } from "./mobs/observer";
 import { applyPrefsToHuman, forceRandomCharacter } from "./preferences";
-import { englishList, pick, prob, timeText, displayTimeText } from "./util";
+import { englishList, pick, prob, timeText, displayTimeText, getAreaName, rand, stationClock } from "./util";
 import { stringsFile } from "./strings";
 import type { GameMode, NewsReport } from "./gamemodes/game_mode";
 import { bindRoundState } from "./gamemodes/round_state";
@@ -32,7 +31,7 @@ import { gameOptions } from "./gamemodes/game_options";
 import { SSshuttle, ShuttleMode, EMERGENCY_CALL_TIME } from "./shuttle/emergency";
 import { prompts } from "./input";
 import { db } from "../database/db";
-import { deadchatBroadcast, toggleOoc, toggleDooc } from "./speech";
+import { deadchatBroadcast, toggleOoc, toggleDooc, deadchatName } from "./speech";
 import { closeSpawnWindows, isJobUnavailable, jobUnavailableErrorMessage, JobAvailability, lateChoices, lateChoicesData, livingPlayerCount, relevantPopcap } from "./lobby";
 import { chatRoundRestart } from "./chat_output";
 import { newPollsOf } from "./polls";
@@ -92,6 +91,8 @@ class TickerSubsystem extends Subsystem {
   readonly joinedPlayers = new Set<string>();
   /** delay_end: an admin is holding the reboot */
   delayEnd = false;
+  /** totalPlayersReady: how many were ready when the round was set up */
+  totalPlayersReady = 0;
   /** ready_for_reboot: the round end report is done */
   private readyForReboot = false;
   /** end_state: why the world rebooted, for the round's record */
@@ -198,6 +199,7 @@ class TickerSubsystem extends Subsystem {
   async setupRound() {
     this.phase = "setup";
     const ready = [...world.players].filter((p) => p.inLobby && p.ready && p.connected);
+    this.totalPlayersReady = ready.length;
     // new_player/Login(): every readied player has a mind for the mode to give roles to
     for (const p of ready) {
       if (p.mind) continue;
@@ -258,7 +260,9 @@ class TickerSubsystem extends Subsystem {
     if (livings.length) setTimeout(() => livings.forEach((L) => (L.notransform = false)), 3000);
     for (const fn of this.roundStartEvents.splice(0)) fn();
     this.roundStartedAt = Date.now();
-    this.roundStartTime = world.time;
+    this.roundStartTime = stationClock.roundStart = world.time;
+    if (gameOptions.randomizeShiftTime) stationClock.offset = rand(0, 23) * 36000;
+    else if (gameOptions.shiftTimeRealtime) stationClock.offset = new Date().getHours() * 36000 + new Date().getMinutes() * 600;
     world.broadcast(`<span class='notice'><b>Welcome to ${escapeHtml(stationName())}, enjoy your stay!</b></span>`);
     this.phase = "playing";
     // The welcome sound, the holiday greetings and the station's starting state
@@ -413,7 +417,7 @@ class TickerSubsystem extends Subsystem {
     this.queuedPlayers = this.queuedPlayers.filter((x) => x !== p);
     this.queueDelay = 4;
     const crew = this.spawnCrew(p, rank, true, arrivalsDocked);
-    if (crew) deadchatBroadcast(` (${rank}) has arrived on the station at ${crew.getTurf()?.area.name ?? "?"}.`, crew.realName, { follow: crew, type: "arrivalrattle" });
+    if (crew) deadchatBroadcast(` has arrived at the station at ${deadchatName(getAreaName(crew))}.`, `<span class='game'>${deadchatName(crew.realName)} (${escapeHtml(rank)})`, { follow: crew, type: "arrivalrattle" });
   }
 
   /** check_queue(): with the hard popcap gone everyone queued may join; otherwise the first in line is offered a free slot */

@@ -275,7 +275,7 @@
    "iconStateOn": "protoemitter_+a",
    "iconStateUnderpowered": "protoemitter_+u",
    "canBuckle": true,
-   "buckleLying": false,
+   "buckleLying": 0,
    "viewRange": 12
   },
   "parent": "/obj/machinery/power/emitter"
@@ -325,7 +325,7 @@
    "anchored": false,
    "density": true,
    "canBuckle": true,
-   "buckleLying": false,
+   "buckleLying": 0,
    "buckleRequiresRestraints": true
   },
   "parent": "/obj/machinery/power"
@@ -474,7 +474,7 @@
     "$type": "/obj/item/circuitboard/machine/rtg"
    },
    "canBuckle": true,
-   "buckleLying": false,
+   "buckleLying": 0,
    "buckleRequiresRestraints": true,
    "powerGen": 1000,
    "irradiate": true
@@ -785,7 +785,7 @@
    "anchored": false,
    "density": true,
    "canBuckle": true,
-   "buckleLying": false,
+   "buckleLying": 0,
    "buckleRequiresRestraints": true,
    "circuit": {
     "$type": "/obj/item/circuitboard/machine/tesla_coil"

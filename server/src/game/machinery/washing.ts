@@ -19,7 +19,7 @@ import { Under } from "../items/uniforms";
 import { Crayon } from "../items/crayons";
 import { newStack } from "../items/items";
 import { addFingerprint } from "../forensics";
-import { CLEAN_WEAK, CLEAN_STRENGTH_BLOOD } from "../cleaning_defines";
+import { CLEAN_STRENGTH_BLOOD } from "../cleaning_defines";
 import { pick, prob, rand } from "../util";
 
 /** CLEAN_STRENGTH_BLOOD */

@@ -11,7 +11,7 @@ import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { BROKEN } from "../machinery/machinery";
-import { componentParts, partRating, deconstructMachine } from "../machinery/construction";
+import { componentParts, partRating } from "../machinery/construction";
 import { PowerMachine, Terminal, CableCoil, getCableNode, electrocuteMob, displayPower } from "./power";
 import { updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
@@ -217,7 +217,7 @@ export class Smes extends PowerMachine implements UIHost {
     log(LogCategory.Game, `${this.name} has been deconstructed by ${keyName(user)} at ${areaCoord(this)}`);
     investigateLog(this, `SMES deconstructed by ${keyName(user)} at ${areaCoord(this)}`, InvestigateSubject.Singulo);
     this.onDeconstruction();
-    deconstructMachine(this, user);
+    this.deconstruct(true, user);
     return true;
   }
 
@@ -412,6 +412,7 @@ export class Smes extends PowerMachine implements UIHost {
   }
 
   override empAct(severity: number) {
+    super.empAct(severity);
     this.inputAttempt = !!rand(0, 1);
     this.inputting = this.inputAttempt;
     this.outputAttempt = !!rand(0, 1);

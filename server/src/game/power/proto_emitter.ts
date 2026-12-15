@@ -2,15 +2,13 @@
 // can take over the aiming.
 import { dirTo } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { NODROP } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { ActionCheck, InnateAction } from "../action";
 import { calculateProjectileAngleAndPixelOffsets } from "../combat/weapons";
-import { Living } from "../mobs/living";
-import { theName } from "../util";
 import { Emitter } from "./engine";
 
 const DEFAULT_VIEW_RANGE = 7;
@@ -22,29 +20,21 @@ export class PrototypeEmitter extends Emitter {
   viewRange = 12;
   auto: ManualFiring | null = null;
 
-  /** user_buckle_mob() */
-  async buckleMob(M: Living, user: Mob): Promise<boolean> {
-    if (!user.isType("/mob/living/carbon") || user.incapacitated() || this.buckledMobs.length || M.buckledTo) return false;
+  override userBuckleMob(M: Mob, user: Mob): boolean {
+    if (user.incapacitated() || !user.isType("/mob/living/carbon")) return false;
     const T = this.getTurf();
     if (!T || T.contents.some((A) => A.density && A !== this && A !== M)) return false;
     M.forceMove(T);
-    M.buckledTo = this;
-    this.buckledMobs.push(M);
-    world.events.emit("movableBuckle", this, M);
-    M.dir = this.dir;
-    M.visibleMessage(M === user ? `<span class='notice'>${escapeHtml(M.name)} buckles themself to ${theName(this.name)}.</span>` : `<span class='warning'>${escapeHtml(user.name)} buckles ${escapeHtml(M.name)} to ${theName(this.name)}!</span>`);
+    if (!super.userBuckleMob(M, user)) return false;
     this.playSound(MOVE_SOUND, 50, true);
     M.pixelY = 14;
     this.layer = 4.1;
     M.client?.setViewRange(this.viewRange);
     this.auto ??= new ManualFiring(this);
     this.auto.grant(M);
-    M.updateHud();
     return true;
   }
-  /** unbuckle_mob() */
-  unbuckle(M: Living) {
-    if (M.buckledTo !== this) return;
+  override unbuckleMob(M: Mob, force = false): Mob | null {
     this.playSound(MOVE_SOUND, 50, true);
     this.manual = false;
     for (const I of [...M.held]) if (I instanceof TurretControl) I.qdel();
@@ -52,30 +42,10 @@ export class PrototypeEmitter extends Emitter {
     M.pixelY = 0;
     M.client?.setViewRange(DEFAULT_VIEW_RANGE);
     this.auto?.remove(M);
-    M.buckledTo = null;
-    this.buckledMobs = this.buckledMobs.filter((x) => x !== M);
-    M.updateHud();
-  }
-  async userUnbuckle(M: Living, user: Mob) {
-    if (M.buckledTo !== this) return;
-    this.unbuckle(M);
-    M.unbuckledBy(this, user);
-  }
-
-  async mouseDrop(dropped: Atom, user: Mob) {
-    if (!(dropped instanceof Living) || !user.adjacent(this) || !user.adjacent(dropped)) return false;
-    return this.buckleMob(dropped, user);
-  }
-  override attackHand(user: Mob) {
-    const M = this.buckledMobs[0];
-    if (M instanceof Living) {
-      void this.userUnbuckle(M, user);
-      return true;
-    }
-    return super.attackHand(user);
+    return super.unbuckleMob(M, force);
   }
   override destroy() {
-    for (const M of [...this.buckledMobs]) if (M instanceof Living) this.unbuckle(M);
+    this.unbuckleAllMobs(true);
     this.auto?.destroy();
     this.auto = null;
     super.destroy();
@@ -117,14 +87,14 @@ class ManualFiring extends InnateAction {
 
 /** Where the operator sits for each way the emitter faces: the emitter's layer, then their pixel offset */
 const SEAT: Readonly<Record<number, readonly [layer: number, x: number, y: number]>> = {
-  1: [3.9, 0, -14],
-  5: [3.9, -8, -12],
+  1: [3.7, 0, -14],
+  5: [3.7, -8, -12],
   4: [4.1, -14, 0],
-  6: [3.9, -8, 12],
+  6: [3.7, -8, 12],
   2: [4.1, 0, 14],
-  10: [3.9, 8, 12],
+  10: [3.7, 8, 12],
   8: [4.1, 14, 0],
-  9: [3.9, 8, -12],
+  9: [3.7, 8, -12],
 };
 
 /** /obj/item/turret_control: the controls, stuck in the operator's hands while they're firing it themselves */

@@ -18,11 +18,10 @@ import { Reagents } from "./reagents/holder";
 import { ReagentMethod } from "./reagents/reagent";
 import { GlassContainer } from "./reagents/containers";
 import { Intent } from "../engine/mob";
-import { capitalize, pThem, pTheyre, prob, rand, theName } from "./util";
+import { capitalize, pThem, pTheyre, prob, rand, stationClock, stationTimeDs, theName } from "./util";
 import { distance } from "../engine/movable";
 import { timeStamp } from "./investigate";
-import { stationTimeDs } from "./nightshift";
-import { AIEye } from "./mobs/silicon";
+import { AIEye } from "./silicon/ai_eye";
 
 const e = escapeHtml;
 import { MAX_SHOE_BLOODINESS } from "./blood_states";
@@ -114,7 +113,7 @@ export function addFingerprint(a: Atom, who: Mob, ignoreGloves = false) {
   addHiddenprint(a, m);
   if (!(m instanceof Human)) return;
   addFibers(a, m);
-  const gloves = m.slots.gloves as (Item & { transferPrints?: boolean }) | null;
+  const gloves = m.slots.gloves as Gloves | null | undefined;
   if (gloves && !ignoreGloves && !gloves.transferPrints) {
     addFingerprint(gloves, m, true);
     return;
@@ -256,7 +255,7 @@ function stationTimestamp() {
 }
 /** get_timestamp(): the seconds again, of the game clock */
 function getTimestamp() {
-  return `:${String(Math.floor((world.time + 432000) / 10) % 60).padStart(2, "0")}`;
+  return `:${String(Math.floor((world.time + stationClock.offset) / 10) % 60).padStart(2, "0")}`;
 }
 
 // ---- the forensic scanner ----

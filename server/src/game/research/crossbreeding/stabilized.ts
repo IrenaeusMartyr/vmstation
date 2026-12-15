@@ -22,8 +22,8 @@ import { MonkeyCube } from "../../kitchen/snacks";
 import { DehydratedCarp } from "../../items/plushes";
 import type { Stack } from "../../items/items";
 import { Snack } from "../../reagents/containers";
-import { Living, GRAB_KILL } from "../../mobs/living";
-import { Carbon, Human, randomizeHuman } from "../../mobs/human";
+import { ON_FOOT, Living, GRAB_KILL } from "../../mobs/living";
+import { Human, randomizeHuman } from "../../mobs/human";
 import { SimpleAnimal } from "../../mobs/simple";
 import { Slime } from "../../mobs/slime";
 import { MAX_NAME_LEN } from "../../mobs/naming";
@@ -337,11 +337,11 @@ stabilized("sepia", {
     const mod = s.data.mod as number;
     if (prob(50) && mod > -1) {
       s.data.mod = mod - 1;
-      s.owner.addMovespeedModifier(MOVESPEED_ID_SEPIA, -1);
+      s.owner.addMovespeedModifier(MOVESPEED_ID_SEPIA, -1, ON_FOOT);
     } else if (mod < 1) {
       s.data.mod = mod + 1;
       // yeah a value of 0 does nothing but replacing the trait in place is cheaper than removing and adding repeatedly
-      s.owner.addMovespeedModifier(MOVESPEED_ID_SEPIA, 0);
+      s.owner.addMovespeedModifier(MOVESPEED_ID_SEPIA, 0, ON_FOOT);
     }
   },
   remove: (s) => s.owner.removeMovespeedModifier(MOVESPEED_ID_SEPIA),
@@ -541,7 +541,7 @@ stabilized("black", {
 
 stabilized("light pink", {
   id: "stabilizedlightpink",
-  apply: (s) => void s.owner.addMovespeedModifier(MOVESPEED_ID_SLIME_STATUS, -1),
+  apply: (s) => void s.owner.addMovespeedModifier(MOVESPEED_ID_SLIME_STATUS, -1, ON_FOOT),
   tick: (s) => {
     const U = s.owner.getTurf();
     if (!U) return;
@@ -625,7 +625,7 @@ class StabilizedGold extends StabilizedExtract {
   }
 
   override async attackSelf(user: Mob) {
-    const choice = await prompts.choose(user, "Which do you want to reset?", ["Familiar Location", "Familiar Species", "Familiar Sentience", "Familiar Name"]);
+    const choice = await prompts.choose(user, "Familiar Adjustment: Which do you want to reset?", ["Familiar Location", "Familiar Species", "Familiar Sentience", "Familiar Name"]);
     if (!(user instanceof Living) || !user.canUseTopic(this, true)) return;
     if (hasStatus(user, "stabilizedgold")) removeStatus(user, "stabilizedgold");
     if (choice === "Familiar Location") {

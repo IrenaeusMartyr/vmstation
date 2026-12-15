@@ -150,7 +150,7 @@ test("vending machines", async () => {
   other.attackBy(pie, h);
   assert.equal(pie.loc, other);
   assert.deepEqual(other.vendingMachineInput, { [pie.name]: 1 });
-  assert.ok(other.uiData(h).html.includes("Chef's Food Selection"));
+  assert.ok(other.uiData(h).html.includes("Chef&#39;s Food Selection"));
   acc.balance = 50;
   other.uiAct(h, "dispense", { dispense: pie.name });
   assert.equal(acc.balance, 40);

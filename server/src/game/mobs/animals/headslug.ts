@@ -7,7 +7,6 @@ import { Trait } from "../../../engine/traits";
 import { registerType } from "../../../engine/registry";
 import { world } from "../../../engine/world";
 import { Carbon, Human } from "../human";
-import type { Living } from "../living";
 import { HostileAnimal } from "../simple";
 import { Organ } from "../../medical/organs";
 import { BodyEgg } from "../../antag/xeno_organs";

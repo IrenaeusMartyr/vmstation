@@ -1,37 +1,39 @@
-// Giant spiders. Ported from modules/mob/living/simple_animal/hostile/giant_spider.dm and
-// game/objects/effects/spiders.dm: poisonous bites, nurses that spin webs, cocoon the fallen (feeding on them),
-// and lay egg clusters that hatch spiderlings that grow into more spiders. Webs snag anyone who isn't a spider.
-// Player spiders get the original actions, and ghosts can take over spiders hatched from a player's eggs
+// Giant spiders (simple_animal/hostile/giant_spider.dm, effects/spiders.dm, events/spider_infestation.dm): poisonous
+// bites, webs that snag anyone who isn't a spider, nurses that cocoon and feed on the fallen and lay eggs, the
+// spiderlings those hatch into, and the broodmother who commands them all. Ghosts can take over what a player's eggs
+// grow into.
 import type { ArmorType } from "../../../engine/obj";
 import { stationName } from "../../station_name";
 import { world } from "../../../engine/world";
 import { escapeHtml, type Atom } from "../../../engine/atom";
-import { Stat, type Mob, type MobAction } from "../../../engine/mob";
-import type { Movable } from "../../../engine/movable";
-import type { Turf } from "../../../engine/turf";
+import { CLICK_CD_BREAKOUT, Stat, type Mob } from "../../../engine/mob";
+import { Movable } from "../../../engine/movable";
 import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
 import { AIStatus, HostileAnimal } from "../simple";
 import { Obj } from "../../../engine/obj";
 import { Machinery } from "../../machinery/machinery";
 import { Living } from "../living";
-import { Observer } from "../observer";
+import { followLink, notifyGhosts, Observer } from "../observer";
 import { Structure } from "../../objects/structures";
+import { Swarming } from "../../components/swarming";
+import { ActionCheck, InnateAction } from "../../action";
+import { ProcHolder } from "../../spells/spell";
+import { prompts } from "../../input";
 import { SSobj } from "../../../controllers/subsystems";
 import { PROCESS_KILL } from "../../../controllers/master";
-import { CARDINALS } from "@vmstation/shared";
-import { pick, pickNTake, prob, rand } from "../../util";
+import { capitalize, displayTimeText, pick, pickNTake, prob, rand, sanitize, theName } from "../../util";
 import { RoundEvent } from "../../events/round_event";
 import { isStationLevel } from "../../levels";
 import { VentPump } from "../../atmos/unary_devices";
 import { log, LogCategory } from "../../../log";
-import { registerUI } from "../../ui";
 import { registerEvent } from "../../events/events";
-import { priorityAnnounce } from "../../announce";
+import { messageAdmins, priorityAnnounce } from "../../announce";
+import { keyName } from "../../investigate";
+import { MAX_MESSAGE_LEN } from "../../speech";
 
 const e = escapeHtml;
 const SPIDER = "/mob/living/simple_animal/hostile/poison/giant_spider";
-const anchored = (a: Atom) => !!(a as Movable).anchored;
 /** get_dist() */
 const chebyshev = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 /** urange(): the turfs in range and everything on them, the centre turf left out with orange */
@@ -59,28 +61,68 @@ export class PoisonAnimal extends HostileAnimal {
   }
 }
 
+/** What a spider is doing */
+const enum SpiderBusy {
+  Idle,
+  SpinningWeb,
+  LayingEggs,
+  MovingToTarget,
+  SpinningCocoon,
+}
+
+const STICKY_WEB = "/obj/structure/spider/stickyweb";
+const webOn = (T: Atom | null) => !!T?.contents.some((c) => c.isType(STICKY_WEB));
+/** GLOB.spidermobs: every spider a player has been in */
+const spiderMobs = new Set<GiantSpider>();
+
 export class GiantSpider extends PoisonAnimal {
   override type = SPIDER;
+  /** Message passed down to children, to relay the creator's orders */
   directive = "";
   playableSpider = false;
-  busy: "" | "moving" | "web" | "eggs" | "cocoon" = "";
-  skitterUntil = 0;
+  busy: SpiderBusy = SpiderBusy.Idle;
+  private readonly layWebAction = new LayWeb();
+
   override initialize() {
     super.initialize();
-    this.actions.push(spiderAction("lay_web", "Spin Web", "lay_web", (m) => void (m as GiantSpider).layWeb()));
+    this.layWebAction.grant(this);
   }
-  /** attack_ghost(): a ghost can take over a playable spider */
-  override attackGhost(user: Mob) {
-    if (this.userkey || !this.playableSpider || this.stat !== Stat.Conscious) return false;
-    const player = [...world.players].find((p) => p.mob === user);
-    if (!player || !(user instanceof Observer)) return false;
-    player.setMob(this);
-    if (this.directive) {
-      this.toChat("<span class='spider'>Your mother left you a directive! Follow it at all costs.</span>");
-      this.toChat(`<span class='spider'><b>${e(this.directive)}</b></span>`);
-      log(LogCategory.Game, `${player.userkey} took control of ${this.name} with the objective: '${this.directive}'`);
-    }
+  override destroy() {
+    this.layWebAction.qdel();
+    spiderMobs.delete(this);
+    super.destroy();
+  }
+  /** Login() */
+  onLogin() {
+    spiderMobs.add(this);
+    if (!this.directive) return;
+    const order = `<span class='spider'><b>${e(this.directive)}</b></span>`;
+    this.toChat("<span class='spider'>Your mother left you a directive! Follow it at all costs.</span>");
+    this.toChat(order);
+    this.mind?.storeMemory(order);
+  }
+  override attackGhost(user: Mob): boolean {
+    if (super.attackGhost(user)) return true;
+    return this.humanizeSpider(user);
+  }
+  /** humanize_spider(): a ghost takes over a playable spider */
+  private humanizeSpider(user: Mob): boolean {
+    // Someone is in it, it's dead, or the fun police are shutting it down
+    if (this.userkey || !this.playableSpider || this.stat) return false;
+    void this.askToBecome(user);
     return true;
+  }
+  private async askToBecome(user: Mob) {
+    const answer = await prompts.alert(user, "Become a spider?", "Are you australian?", ["Yes", "No"]);
+    const player = user.client;
+    if (answer !== "Yes" || this.destroyed || !player || !(user instanceof Observer)) return;
+    if (this.userkey) return user.toChat("<span class='notice'>Someone else already took this spider.</span>");
+    player.setMob(this);
+    if (this.directive) log(LogCategory.Game, `${keyName(this)} took control of ${this.name} with the objective: '${this.directive}'.`);
+  }
+  /** handle_temperature_damage() */
+  override handleTemperatureDamage() {
+    if (this.bodytemperature < this.minbodytemp || this.bodytemperature > this.maxbodytemp) this.adjustBruteLoss(20);
   }
   /**
    * handle_automated_action(): it only gets past the hostile AI's own business on the cycle that sends it idle,
@@ -101,47 +143,168 @@ export class GiantSpider extends PoisonAnimal {
     }
     return 1;
   }
+  /** lay_web/Activate() */
   async layWeb() {
-    const t = this.getTurf();
-    if (!t || !this.loc?.isTurf()) return;
-    if (t.contents.some((c) => c.isType("/obj/structure/spider/stickyweb"))) return this.toChat("<span class='warning'>There's already a web here!</span>");
-    if (this.busy === "web") return;
-    this.busy = "web";
+    const T = this.getTurf();
+    if (!T || !this.loc?.isTurf()) return;
+    if (webOn(T)) return this.toChat("<span class='warning'>There's already a web here!</span>");
+    if (this.busy === SpiderBusy.SpinningWeb) return this.toChat("<span class='warning'>You're already spinning a web!</span>");
+    this.busy = SpiderBusy.SpinningWeb;
     this.visibleMessage(`<span class='notice'>${e(this.name)} begins to secrete a sticky substance.</span>`, "<span class='notice'>You begin to lay a web.</span>");
-    if (await this.doAfter(40, t, { needHands: false })) {
-      if (this.busy === "web" && this.getTurf() === t && !t.contents.some((c) => c.isType("/obj/structure/spider/stickyweb"))) world.spawn("/obj/structure/spider/stickyweb", t);
-    }
-    this.busy = "";
+    this.stopAutomatedMovement = 1;
+    if ((await this.doAfter(40, T, { needHands: false })) && this.busy === SpiderBusy.SpinningWeb && this.loc === T) world.spawn(STICKY_WEB, T);
+    this.settle();
+  }
+  /** Done with whatever it was busy at */
+  protected settle() {
+    this.busy = SpiderBusy.Idle;
+    this.stopAutomatedMovement = 0;
+  }
+}
+world.events.on("mobLogin", (M: Mob) => {
+  if (M instanceof GiantSpider) M.onLogin();
+});
+
+// ---- the actions ----
+/** /datum/action/innate/spider */
+abstract class SpiderAction extends InnateAction {
+  override iconIcon = "icons/mob/actions/actions_animal";
+  override backgroundIconState = "bg_alien";
+}
+
+class LayWeb extends SpiderAction {
+  override name = "Spin Web";
+  override desc = "Spin a web to slow down potential prey.";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "lay_web";
+  override activate() {
+    if (this.owner instanceof GiantSpider) void this.owner.layWeb();
   }
 }
 
-function spiderAction(id: string, name: string, state: string, use: (m: Mob) => void): MobAction {
-  return { id, name, icon: "icons/mob/actions/actions_animal.dmi", state, bg: "bg_alien", use };
+class LayEggs extends SpiderAction {
+  override name = "Lay Eggs";
+  override desc = "Lay a cluster of eggs, which will soon grow into more spiders. You must wrap a living being to do this.";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "lay_eggs";
+  override isAvailable(): boolean {
+    return super.isAvailable() && this.owner instanceof NurseSpider && this.owner.fed > 0;
+  }
+  override activate() {
+    if (this.owner instanceof NurseSpider) void this.owner.layEggs();
+  }
+}
+
+class SetDirective extends SpiderAction {
+  override name = "Set Directive";
+  override desc = "Set a directive for your children to follow.";
+  override checkFlags = ActionCheck.Conscious;
+  override buttonIconState = "directive";
+  override isAvailable(): boolean {
+    return super.isAvailable() && this.owner instanceof GiantSpider && !this.owner.playableSpider;
+  }
+  override activate() {
+    void this.ask();
+  }
+  private async ask() {
+    const S = this.owner;
+    if (!(S instanceof NurseSpider) || S.playableSpider) return;
+    const directive = sanitize((await prompts.text(S, "Create directive", "Enter the new directive", MAX_MESSAGE_LEN, S.directive)) ?? "");
+    if (S.destroyed) return;
+    S.directive = directive;
+    messageAdmins(`${keyName(S)} set its directive to: '${e(directive)}'.`);
+    log(LogCategory.Game, `${keyName(S)} set its directive to: '${directive}'.`);
+  }
+}
+
+/** /datum/action/innate/spider/comm: the broodmother's word to every spider */
+class SpiderCommand extends SpiderAction {
+  override name = "Command";
+  override desc = "Send a command to all living spiders.";
+  override buttonIconState = "command";
+  override isAvailable(): boolean {
+    return this.owner instanceof Broodmother;
+  }
+  override trigger(): boolean {
+    void this.ask();
+    return true;
+  }
+  private async ask() {
+    const user = this.owner;
+    if (!user) return;
+    const input = sanitize((await prompts.text(user, "Command", "Input a command for your legions to follow.", MAX_MESSAGE_LEN)) ?? "");
+    if (this.destroyed || !input || !this.isAvailable()) return;
+    spiderCommand(user, input);
+  }
+}
+/** spider_command() */
+function spiderCommand(user: Mob, message: string) {
+  const line = `<span class='spider'><b>Command from ${e(user.name)}:</b> ${e(message)}</span>`;
+  for (const M of spiderMobs) M.toChat(line);
+  for (const M of world.mobs) if (M instanceof Observer || M.stat === Stat.Dead) M.toChat(`${followLink(user)} ${line}`);
+  log(LogCategory.Say, `${keyName(user)} (spider command): ${message}`);
+}
+
+/** /obj/effect/proc_holder/wrap: the nurse's next click is what she wraps */
+class Wrap extends ProcHolder {
+  override type = "/obj/effect/proc_holder/wrap";
+  override name = "Wrap";
+  override panel = "Spider";
+  override desc = "Wrap something or someone in a cocoon. If it's a living being, you'll also consume them, allowing you to lay eggs.";
+  override rangedMousepointer = "icons/effects/wrap_target.dmi";
+  override actionIcon = "icons/mob/actions/actions_animal";
+  override actionIconState = "wrap_0";
+  override actionBackgroundIconState = "bg_alien";
+
+  override updateIcon() {
+    this.actionIconState = `wrap_${this.active ? 1 : 0}`;
+    this.updateButtonIcon();
+  }
+  override click(user: Mob) {
+    if (!(user instanceof NurseSpider)) return;
+    if (this.active) this.removeRangedAbility("<span class='notice'>You no longer prepare to wrap something in a cocoon.</span>");
+    else this.addRangedAbility(user, "<span class='notice'>You prepare to wrap something in a cocoon. <B>Left-click your target to start wrapping!</B></span>", true);
+  }
+  override interceptClickOn(caller: Mob, params: Record<string, unknown>, target: Atom): boolean {
+    if (super.interceptClickOn(caller, params, target)) return false;
+    const user = this.rangedAbilityUser;
+    if (!(user instanceof NurseSpider) || user.incapacitated()) {
+      this.removeRangedAbility();
+      return false;
+    }
+    if (!user.adjacent(target) || !(target instanceof Movable) || target.anchored) return false;
+    user.cocoonTarget = target;
+    void user.cocoon();
+    this.removeRangedAbility();
+    return true;
+  }
+  override onLose() {
+    this.removeRangedAbility();
+  }
 }
 
 /** Nurses: webs, cocoons, eggs */
 export class NurseSpider extends GiantSpider {
   override type = `${SPIDER}/nurse`;
+  cocoonTarget: Movable | null = null;
   fed = 0;
-  cocoonTarget: Atom | null = null;
-  consumed = new WeakSet<Living>();
-  giveUpAt = 0;
+  private readonly wrap = new Wrap();
+  private readonly layEggsAction = new LayEggs();
+  private readonly setDirective = new SetDirective();
+  /** consumed_mobs: whoever any nurse has already fed on */
+  private static readonly consumedMobs = new WeakSet<Living>();
+
   override initialize() {
     super.initialize();
-    this.actions.push(
-      spiderAction("wrap", "Wrap", "wrap_0", (m) => {
-        const n = m as NurseSpider;
-        // The original was a click-to-target ability: wrap whatever is next to us
-        const t = [...world.inRange(n, 1)].find((a) => a !== n && !a.isTurf() && !anchored(a) && (a instanceof Item || a instanceof Living) && !(a instanceof GiantSpider));
-        if (!t) return n.toChat("<span class='warning'>There's nothing to wrap!</span>");
-        n.cocoonTarget = t;
-        void n.cocoon();
-      }),
-      spiderAction("lay_eggs", "Lay Eggs", "lay_eggs", (m) => void (m as NurseSpider).layEggs()),
-      spiderAction("directive", "Set Directive", "directive", (m) => {
-        m.client?.openWindow({ id: "spiderdirective", kind: "textinput", title: "Set Directive", width: 320, height: 170, data: { ui: "spiderdirective", action: "set", arg: "text", extra: {}, prompt: "Enter the new directive for your children", maxLength: 256 } });
-      }),
-    );
+    this.wrap.init().grant(this);
+    this.layEggsAction.grant(this);
+    this.setDirective.grant(this);
+  }
+  override destroy() {
+    this.wrap.qdel();
+    this.layEggsAction.qdel();
+    this.setDirective.qdel();
+    super.destroy();
   }
   /**
    * handle_automated_action(): on the cycle it goes idle, a three in ten chance it goes for something unconscious
@@ -151,8 +314,7 @@ export class NurseSpider extends GiantSpider {
    */
   override handleAutomatedAction(): unknown {
     if (!super.handleAutomatedAction()) {
-      this.busy = "";
-      this.stopAutomatedMovement = 0;
+      this.settle();
       return undefined;
     }
     const canSee = urange(10, this).filter((A) => world.inView(this, A, 10));
@@ -160,16 +322,12 @@ export class NurseSpider extends GiantSpider {
       // First, check for potential food nearby to cocoon
       for (const C of canSee) {
         if (C instanceof Living && C.stat && !(C instanceof GiantSpider) && !C.anchored) {
-          this.cocoonTarget = C;
-          this.busy = "moving";
-          this.goto(C, this.moveToDelay, 0);
-          // Give up if we can't reach them after 10 seconds
-          this.giveUp(C);
+          this.headFor(C);
           return undefined;
         }
       }
       // Second, spin a sticky spiderweb on this tile
-      if (!this.getTurf()?.contents.some((c) => c.isType("/obj/structure/spider/stickyweb"))) void this.layWeb();
+      if (!webOn(this.getTurf())) void this.layWeb();
       // Third, lay an egg cluster there
       else if (this.fed) void this.layEggs();
       else {
@@ -177,91 +335,124 @@ export class NurseSpider extends GiantSpider {
         for (const O of canSee) {
           if (!(O instanceof Obj) || O.anchored) continue;
           if (O instanceof Item || O instanceof Structure || O instanceof Machinery) {
-            this.cocoonTarget = O;
-            this.busy = "moving";
             this.stopAutomatedMovement = 1;
-            this.goto(O, this.moveToDelay, 0);
-            // Give up if we can't reach them after 10 seconds
-            this.giveUp(O);
+            this.headFor(O);
           }
         }
       }
-    } else if (this.busy === "moving" && this.cocoonTarget) {
-      if (chebyshev(this, this.cocoonTarget) <= 1) void this.cocoon();
-    }
+    } else if (this.busy === SpiderBusy.MovingToTarget && this.cocoonTarget && chebyshev(this, this.cocoonTarget) <= 1) void this.cocoon();
     return undefined;
   }
+  private headFor(C: Movable) {
+    this.cocoonTarget = C;
+    this.busy = SpiderBusy.MovingToTarget;
+    this.goto(C, this.moveToDelay, 0);
+    this.giveUp(C);
+  }
   /** GiveUp(): still heading for it ten seconds on, it stops */
-  giveUp(C: Atom) {
+  private giveUp(C: Atom) {
     this.addTimer(() => {
-      if (this.busy !== "moving") return;
-      if (this.cocoonTarget === C && this.cocoonTarget && chebyshev(this, this.cocoonTarget) > 1) this.cocoonTarget = null;
-      this.busy = "";
-      this.stopAutomatedMovement = 0;
+      if (this.busy === SpiderBusy.MovingToTarget) {
+        if (this.cocoonTarget === C && chebyshev(this, C) > 1) this.cocoonTarget = null;
+        this.settle();
+      }
     }, 100);
   }
+  /** cocoon() */
   async cocoon() {
-    const t = this.cocoonTarget;
-    if (this.stat === Stat.Dead || !t || anchored(t)) return this.resetBusy();
-    if (t === this) return this.toChat("<span class='warning'>You can't wrap yourself!</span>"), this.resetBusy();
-    if (t instanceof GiantSpider) return this.toChat("<span class='warning'>You can't wrap other spiders!</span>"), this.resetBusy();
-    if (!this.adjacent(t)) return this.toChat(`<span class='warning'>You can't reach ${e(t.name)}!</span>`), this.resetBusy();
-    if (this.busy === "cocoon") return this.toChat("<span class='warning'>You're already spinning a cocoon!</span>");
-    this.busy = "cocoon";
-    this.visibleMessage(`<span class='notice'>${e(this.name)} begins to secrete a sticky substance around ${e(t.name)}.</span>`, `<span class='notice'>You begin wrapping ${e(t.name)} into a cocoon.</span>`);
-    if ((await this.doAfter(50, t, { needHands: false })) && this.busy === "cocoon" && !t.destroyed && t.loc) {
-      const c = world.spawn<Cocoon>("/obj/structure/spider/cocoon", t.getTurf());
-      if (t instanceof Living) {
-        if ((t as Living & { bloodVolume?: number }).bloodVolume !== 0 && (t.stat !== Stat.Dead || !this.consumed.has(t))) {
-          this.consumed.add(t);
-          this.fed++;
-          this.visibleMessage(`<span class='danger'>${e(this.name)} sticks a proboscis into ${e(t.name)} and sucks a viscous substance out.</span>`, `<span class='notice'>You suck the nutriment out of ${e(t.name)}, feeding you enough to lay a cluster of eggs.</span>`);
-          t.death();
-        } else this.toChat(`<span class='warning'>${e(t.name)} cannot sate your hunger!</span>`);
+    const target = this.cocoonTarget;
+    if (this.stat !== Stat.Dead && target && !target.anchored) {
+      if (target === this) return this.toChat("<span class='warning'>You can't wrap yourself!</span>");
+      if (target instanceof GiantSpider) return this.toChat("<span class='warning'>You can't wrap other spiders!</span>");
+      if (!this.adjacent(target)) return this.toChat(`<span class='warning'>You can't reach ${e(theName(target.name))}!</span>`);
+      // We're already doing this, don't cancel out or anything
+      if (this.busy === SpiderBusy.SpinningCocoon) return this.toChat("<span class='warning'>You're already spinning a cocoon!</span>");
+      this.busy = SpiderBusy.SpinningCocoon;
+      this.visibleMessage(`<span class='notice'>${e(this.name)} begins to secrete a sticky substance around ${e(theName(target.name))}.</span>`, `<span class='notice'>You begin wrapping ${e(theName(target.name))} into a cocoon.</span>`);
+      this.stopAutomatedMovement = 1;
+      this.walk(0);
+      if ((await this.doAfter(50, target, { needHands: false })) && this.busy === SpiderBusy.SpinningCocoon) {
+        const C = world.spawn<Cocoon>("/obj/structure/spider/cocoon", target.loc);
+        if (target instanceof Living) this.feedOn(target);
+        target.forceMove(C);
+        if (target.density || target instanceof Living) C.iconState = pick(["cocoon_large1", "cocoon_large2", "cocoon_large3"]);
       }
-      (t as Movable).forceMove(c);
-      if (t.density || t instanceof Living) c.iconState = pick(["cocoon_large1", "cocoon_large2", "cocoon_large3"]);
     }
-    this.resetBusy();
-  }
-  resetBusy() {
     this.cocoonTarget = null;
-    this.busy = "";
+    this.settle();
   }
+  private feedOn(L: Living) {
+    const consumed = NurseSpider.consumedMobs;
+    // If they're not dead, you can consume them anyway
+    if (!(L as Living & { bloodVolume?: number }).bloodVolume || (L.stat === Stat.Dead && consumed.has(L))) return this.toChat(`<span class='warning'>${e(L.name)} cannot sate your hunger!</span>`);
+    consumed.add(L);
+    this.fed++;
+    this.layEggsAction.updateButtonIcon();
+    this.visibleMessage(`<span class='danger'>${e(this.name)} sticks a proboscis into ${e(L.name)} and sucks a viscous substance out.</span>`, `<span class='notice'>You suck the nutriment out of ${e(L.name)}, feeding you enough to lay a cluster of eggs.</span>`);
+    // You just ate them, they're dead.
+    L.death();
+  }
+  /** lay_eggs/Activate() */
   async layEggs() {
-    const t = this.getTurf();
-    if (!t) return;
-    if (t.contents.some((c) => c instanceof EggCluster)) return this.toChat("<span class='warning'>There is already a cluster of eggs here!</span>");
+    const T = this.getTurf();
+    if (!T) return;
+    const eggsHere = () => !!this.getTurf()?.contents.some((c) => c instanceof EggCluster);
+    if (eggsHere()) return this.toChat("<span class='warning'>There is already a cluster of eggs here!</span>");
     if (!this.fed) return this.toChat("<span class='warning'>You are too hungry to do this!</span>");
-    if (this.busy === "eggs") return;
-    this.busy = "eggs";
+    if (this.busy === SpiderBusy.LayingEggs) return;
+    this.busy = SpiderBusy.LayingEggs;
     this.visibleMessage(`<span class='notice'>${e(this.name)} begins to lay a cluster of eggs.</span>`, "<span class='notice'>You begin to lay a cluster of eggs.</span>");
-    if ((await this.doAfter(50, t, { needHands: false })) && this.busy === "eggs" && this.loc?.isTurf() && !t.contents.some((c) => c instanceof EggCluster)) {
-      const c = world.spawn<EggCluster>("/obj/structure/spider/eggcluster", t);
-      c.playerSpiders = !!this.userkey;
-      c.directive = this.directive;
-      c.poisonType = this.poisonType ?? c.poisonType;
-      c.poisonPerBite = this.poisonPerBite;
-      c.faction = [...this.faction];
+    this.stopAutomatedMovement = 1;
+    if ((await this.doAfter(50, T, { needHands: false })) && this.busy === SpiderBusy.LayingEggs && (!eggsHere() || !this.loc?.isTurf())) {
+      const C = world.spawn<EggCluster>("/obj/structure/spider/eggcluster", this.getTurf());
+      if (this.userkey) C.playerSpiders = true;
+      C.directive = this.directive;
+      C.faction = [...this.faction];
       this.fed--;
+      this.layEggsAction.updateButtonIcon();
     }
-    this.busy = "";
+    this.settle();
   }
 }
 
-/** Tarantulas are slowed down by webs (MOVESPEED_ID_TARANTULA_WEB) */
+/** Broodmothers are the queen of the spiders, can send messages to all them */
+export class Broodmother extends NurseSpider {
+  override type = `${SPIDER}/nurse/midwife`;
+  private readonly letMeTalk = new SpiderCommand();
+  override initialize() {
+    super.initialize();
+    this.letMeTalk.grant(this);
+  }
+  override destroy() {
+    this.letMeTalk.qdel();
+    super.destroy();
+  }
+}
+
+/** MOVESPEED_ID_TARANTULA_WEB */
+const TARANTULA_WEB = "TARANTULA_WEB";
+/** Tarantulas are really tanky, hulky monsters, slow already and slower still on webs */
 export class Tarantula extends GiantSpider {
   override type = `${SPIDER}/tarantula`;
-  override afterMove(oldLoc: Atom | null, dir: number) {
-    super.afterMove(oldLoc, dir);
-    const slowed = !!this.getTurf()?.contents.some((c) => c.isType("/obj/structure/spider/stickyweb"));
-    this.moveToDelay = slowed ? 8 : 5;
+  private slowedByWebs = false;
+  /** Moved(): however it got there */
+  override setLoc(dest: Atom | null, glide: boolean) {
+    super.setLoc(dest, glide);
+    const onWeb = webOn(this.loc);
+    if (onWeb === this.slowedByWebs) return;
+    this.slowedByWebs = onWeb;
+    if (onWeb) this.addMovespeedModifier(TARANTULA_WEB, 3);
+    else this.removeMovespeedModifier(TARANTULA_WEB);
   }
 }
 
-// ---- the structures ----
+// ---- the structures (effects/spiders.dm) ----
 export class SpiderStructure extends Structure {
   override type = "/obj/structure/spider";
+  /** play_attack_sound(): the stickiness of the web mutes all attack sounds except fire damage type */
+  override playAttackSound(_damageAmount: number, damageType: string) {
+    if (damageType === "burn") this.playSound("sound/items/welder.ogg", 100, true);
+  }
   /** run_obj_armor(): webs burn easily and shrug off blows */
   override runObjArmor(amount: number, damageType: "brute" | "burn", flag: ArmorType | null, attackDir = 0, armourPenetration = 0): number {
     if (flag === "melee") {
@@ -270,27 +461,27 @@ export class SpiderStructure extends Structure {
     }
     return super.runObjArmor(amount, damageType, flag, attackDir, armourPenetration);
   }
+  override temperatureExpose(_air: unknown, exposedTemperature: number) {
+    if (exposedTemperature > 300) this.takeDamage(5, "burn", null, false);
+  }
 }
 
 /** Sticky webs: spiders (and whoever they're dragging) pass, everyone else gets stuck half the time */
 export class StickyWeb extends SpiderStructure {
-  override type = "/obj/structure/spider/stickyweb";
+  override type = STICKY_WEB;
   override initialize() {
-    super.initialize();
     if (prob(50)) this.iconState = "stickyweb2";
+    super.initialize();
   }
-  override canPass(mover: Movable, target: Turf, from: Turf | null) {
+  override canPass(mover: Movable) {
     if (mover instanceof GiantSpider) return true;
     if (mover instanceof Living) {
       if (mover.pulledBy instanceof GiantSpider) return true;
-      if (prob(50)) {
-        mover.toChat(`<span class='danger'>You get stuck in ${e(this.name)} for a moment.</span>`);
-        return false;
-      }
-    } else if (mover.isType("/obj/item/projectile")) return prob(30);
-    void target;
-    void from;
-    return true;
+      if (!prob(50)) return true;
+      mover.toChat(`<span class='danger'>You get stuck in ${e(theName(this.name))} for a moment.</span>`);
+      return false;
+    }
+    return mover.isType("/obj/item/projectile") ? prob(30) : true;
   }
 }
 
@@ -298,107 +489,163 @@ export class EggCluster extends SpiderStructure {
   override type = "/obj/structure/spider/eggcluster";
   amountGrown = 0;
   playerSpiders = false;
+  /** Message from the mother */
   directive = "";
-  poisonType = "/datum/reagent/toxin";
-  poisonPerBite = 5;
   faction = ["spiders"];
   override initialize() {
-    super.initialize();
     this.pixelX = rand(-3, 3);
     this.pixelY = rand(-3, 3);
     SSobj.processing.add(this);
+    super.initialize();
   }
   process() {
     this.amountGrown += rand(0, 2);
-    if (this.amountGrown < 100) return;
-    for (let i = 0, n = rand(3, 12); i < n; i++) {
-      const s = world.spawn<Spiderling>("/obj/structure/spider/spiderling", this.getTurf());
-      s.faction = [...this.faction];
-      s.directive = this.directive;
-      s.playerSpiders = this.playerSpiders;
+    if (this.amountGrown < 100) return undefined;
+    for (let i = 0, num = rand(3, 12); i < num; i++) {
+      const S = world.spawn<Spiderling>("/obj/structure/spider/spiderling", this.loc);
+      S.faction = [...this.faction];
+      S.directive = this.directive;
+      if (this.playerSpiders) S.playerSpiders = true;
     }
     this.qdel();
     return PROCESS_KILL;
   }
 }
 
-/** Spiderlings skitter about, sometimes vanish into a vent and pop out of another, and grow up */
+/** Spiderlings never stay still for long: they scurry to whatever they see, sometimes through the vents, and grow up */
 export class Spiderling extends SpiderStructure {
   override type = "/obj/structure/spider/spiderling";
   override anchored = false;
   amountGrown = 0;
   growAs: string | null = null;
+  entryVent: VentPump | null = null;
+  travellingInVent = false;
   playerSpiders = false;
+  /** Message from the mother */
   directive = "";
   faction = ["spiders"];
+  private readonly swarming = new Swarming(this);
+
   override initialize() {
     super.initialize();
     this.pixelX = rand(-6, 6);
     this.pixelY = rand(-6, 6);
     SSobj.processing.add(this);
   }
+  override destroy() {
+    world.spawn("/obj/item/reagent_containers/food/snacks/spiderling", this.getTurf());
+    this.swarming.dispose();
+    super.destroy();
+  }
+  override crossed(AM: Movable, oldLoc: Atom | null) {
+    super.crossed(AM, oldLoc);
+    this.swarming.joinSwarm(AM);
+  }
+  override uncrossed(AM: Movable) {
+    super.uncrossed(AM);
+    this.swarming.leaveSwarm(AM);
+  }
+  /** Bump(): up onto tables */
+  override bump(thing: Atom): boolean {
+    if (!thing.isType("/obj/structure/table") || !thing.loc) return super.bump(thing);
+    this.forceMove(thing.loc);
+    return false;
+  }
   process() {
-    if (!this.loc?.isTurf()) return;
-    if (prob(33)) {
-      const d = pick([1, 2, 4, 8, 5, 6, 9, 10]);
-      this.step(d);
-      if (prob(40)) this.visibleMessage(`<span class='notice'>${e(this.name)} skitters${pick([" away", " around", ""])}.</span>`);
+    if (this.travellingInVent) {
+      if (this.loc?.isTurf()) {
+        this.travellingInVent = false;
+        this.entryVent = null;
+      }
+    } else if (this.entryVent) {
+      if (chebyshev(this, this.entryVent) <= 1) void this.ventcrawl(this.entryVent);
+    } else if (prob(33)) {
+      const nearby = urange(10, this, true).filter((A) => world.inView(this, A, 10));
+      if (nearby.length) {
+        this.walkTo(pick(nearby));
+        if (prob(40)) this.visibleMessage(`<span class='notice'>${e(capitalize(theName(this.name)))} skitters${pick([" away", " around", ""])}.</span>`);
+      }
     } else if (prob(10)) {
-      // Ventcrawl: into a nearby unwelded vent, out of another one on the same level
-      const vent = [...world.inRange(this, 7)].find((a) => a.isType("/obj/machinery/atmospherics/components/unary/vent_pump") && !(a as Atom & { welded?: boolean }).welded);
-      if (vent) {
-        const exits = [...world.atoms.values()].filter((a) => a !== vent && a.z === vent.z && a.isType("/obj/machinery/atmospherics/components/unary/vent_pump") && !(a as Atom & { welded?: boolean }).welded);
-        if (exits.length) {
-          if (prob(50)) this.visibleMessage(`<b>${e(this.name)} scrambles into the ventilation ducts!</b>`);
-          const exit = pick(exits);
-          this.forceMove(null);
-          this.addTimer(() => {
-            if (!this.destroyed) this.forceMove(exit.getTurf());
-          }, rand(20, 60));
-        }
+      // Ventcrawl!
+      for (const v of urange(7, this)) {
+        if (!(v instanceof VentPump) || v.welded || !world.inView(this, v, 7)) continue;
+        this.entryVent = v;
+        this.walkTo(v, 1);
+        break;
       }
     }
+    if (!this.loc?.isTurf()) return undefined;
     this.amountGrown += rand(0, 2);
-    if (this.amountGrown < 100) return;
-    if (!this.growAs) this.growAs = prob(3) ? pick([`${SPIDER}/tarantula`, `${SPIDER}/hunter/viper`, `${SPIDER}/nurse/midwife`]) : pick([SPIDER, `${SPIDER}/hunter`, `${SPIDER}/nurse`]);
-    const s = world.spawn<GiantSpider>(this.growAs, this.getTurf());
-    s.faction = [...this.faction];
-    s.directive = this.directive;
+    if (this.amountGrown < 100) return undefined;
+    this.growUp();
+    return PROCESS_KILL;
+  }
+  /** In through one vent and out of another on the same pipes, unless that one is welded shut */
+  private async ventcrawl(entry: VentPump) {
+    const vents = [...(entry.parents[0]?.otherAtmosmch ?? [])].filter((M): M is VentPump => M instanceof VentPump);
+    if (!vents.length) {
+      this.entryVent = null;
+      return;
+    }
+    const exit = pick(vents);
+    if (prob(50)) this.visibleMessage(`<B>${e(this.name)} scrambles into the ventilation ducts!</B>`, undefined, "<span class='italics'>You hear something scampering through the ventilation ducts.</span>");
+    const backOut = () => {
+      if (!exit.destroyed && !exit.welded) return false;
+      this.forceMove(entry);
+      this.entryVent = null;
+      return true;
+    };
+    await this.sleep(rand(20, 60));
+    if (this.destroyed) return;
+    this.forceMove(exit);
+    const travelTime = Math.floor(chebyshev(this, exit) / 2);
+    await this.sleep(travelTime);
+    if (this.destroyed || backOut()) return;
+    if (prob(50)) this.audibleMessage("<span class='italics'>You hear something scampering through the ventilation ducts.</span>");
+    await this.sleep(travelTime);
+    if (this.destroyed || backOut()) return;
+    this.forceMove(exit.loc);
+    this.entryVent = null;
+  }
+  private sleep(ds: number): Promise<void> {
+    return new Promise((resolve) => this.addTimer(resolve, ds));
+  }
+  private growUp() {
+    this.growAs ??= prob(3)
+      ? pick([`${SPIDER}/tarantula`, `${SPIDER}/hunter/viper`, `${SPIDER}/nurse/midwife`])
+      : pick([SPIDER, `${SPIDER}/hunter`, `${SPIDER}/nurse`]);
+    const S = world.spawn<GiantSpider>(this.growAs, this.loc);
+    S.faction = [...this.faction];
+    S.directive = this.directive;
     if (this.playerSpiders) {
-      s.playableSpider = true;
-      for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>Spider ${e(s.name)} can be controlled. Click it to play.</span>`);
+      S.playableSpider = true;
+      notifyGhosts(`Spider ${e(S.name)} can be controlled`, { source: S, action: "attack", ignoreKey: "spider" });
     }
     this.qdel();
-    return PROCESS_KILL;
   }
 }
 
-/** Something wrapped in silky spider web. Struggle out (a minute) or break it open */
+/** Something wrapped in silky spider web. Struggle out or break it open */
 export class Cocoon extends SpiderStructure {
   override type = "/obj/structure/spider/cocoon";
   override initialize() {
-    super.initialize();
     this.iconState = pick(["cocoon1", "cocoon2", "cocoon3"]);
+    super.initialize();
   }
   async containerResist(user: Mob) {
-    user.toChat("<span class='notice'>You struggle against the tight bonds... (This will take about a minute.)</span>");
-    this.visibleMessage(`You see something struggling and writhing in ${e(this.name)}!`);
-    if ((await user.doAfter(600, this, { needHands: false })) && user.stat === Stat.Conscious && user.loc === this) this.qdel();
+    const breakoutTime = 600;
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.toChat(`<span class='notice'>You struggle against the tight bonds... (This will take about ${displayTimeText(breakoutTime)}.)</span>`);
+    this.visibleMessage(`You see something struggling and writhing in ${e(theName(this.name))}!`);
+    if ((await user.doAfter(breakoutTime, this, { needHands: false })) && user.stat === Stat.Conscious && user.loc === this) this.qdel();
   }
-  override qdel() {
-    const t = this.getTurf();
-    if (t && !this.destroyed) {
-      this.visibleMessage(`<span class='warning'>${e(this.name)} splits open.</span>`);
-      for (const a of [...this.contents]) (a as Movable).forceMove(t);
-    }
-    super.qdel();
+  override destroy() {
+    const T = this.getTurf();
+    this.visibleMessage(`<span class='warning'>${e(capitalize(theName(this.name)))} splits open.</span>`);
+    for (const A of [...this.contents]) if (A instanceof Movable) A.forceMove(T);
+    super.destroy();
   }
 }
-
-registerUI("spiderdirective", (p, _a, params) => {
-  const m = p.mob;
-  if (m instanceof GiantSpider) m.directive = String(params.text ?? "").replace(/[<>]/g, "").slice(0, 256);
-});
 
 /** events/spider_infestation.dm: spiderlings, mostly nurses, crawl out of the station's vents */
 class SpiderInfestation extends RoundEvent {
@@ -435,6 +682,7 @@ registerEvent({ id: "spider_infestation", name: "Spider Infestation", path: "/da
 registerType("/mob/living/simple_animal/hostile/poison", PoisonAnimal);
 registerType(SPIDER, GiantSpider);
 registerType(`${SPIDER}/nurse`, NurseSpider);
+registerType(`${SPIDER}/nurse/midwife`, Broodmother);
 registerType(`${SPIDER}/tarantula`, Tarantula);
 registerType("/obj/structure/spider", SpiderStructure);
 registerType("/obj/structure/spider/stickyweb", StickyWeb);

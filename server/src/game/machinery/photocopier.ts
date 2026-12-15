@@ -282,7 +282,7 @@ export class Photocopier extends Machinery implements UIHost {
   }
 
   /** MouseDrop_T(): climb on, or put someone on */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     // Just to make sure that you can re-drag somebody onto it after they moved off.
     this.checkAss();
     if (!(target instanceof Living) || target.anchored || target.buckledTo || !this.adjacent(target) || !(user instanceof Living) || !user.canUseTopic(this, true) || target === this.ass || this.copierBlocked()) return false;

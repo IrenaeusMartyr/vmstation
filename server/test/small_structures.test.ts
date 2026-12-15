@@ -62,7 +62,7 @@ test("small structures", async () => {
   // sacrificial altar
   const altar = world.spawn<any>("/obj/structure/sacrificealtar", spots[6]);
   const victim = world.spawn<any>("/mob/living/carbon/human", spots[6]);
-  await altar.buckleMob(victim, victim);
+  altar.buckleMob(victim, false, false);
   altar.attackHand(h);
   assert.ok(victim.destroyed || victim.stat === 2, "sacrificed");
 

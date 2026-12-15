@@ -12,7 +12,6 @@ import { registerType } from "../../engine/registry";
 import { dirTo } from "@vmstation/shared";
 import { Effect } from "../effects/effects";
 import type { Carbon } from "../mobs/human";
-import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { BrainTrauma, registerTrauma, SHADOW_SPECIES_LIGHT_THRESHOLD } from "./traumas";
 import { getLumcount } from "../lighting";

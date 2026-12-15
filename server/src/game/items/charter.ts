@@ -12,7 +12,7 @@ import { stationName, setStationName } from "../station_name";
 import { stringsFile } from "../strings";
 import { minorAnnounce, messageAdmins } from "../announce";
 import { keyName } from "../investigate";
-import { displayTimeText, strippedInput } from "../util";
+import { displayTimeText, roman, strippedInput } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -20,19 +20,6 @@ import { R_ADMIN } from "../../admin/rights";
 
 /** MAX_CHARTER_LEN */
 const MAX_CHARTER_LEN = 80;
-
-/** \Roman[i] */
-function roman(n: number): string {
-  const map: [number, string][] = [[90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-  let out = "";
-  for (const [v, s] of map) {
-    while (n >= v) {
-      out += s;
-      n -= v;
-    }
-  }
-  return out;
-}
 
 /**
  * GLOB.station_numerals: Greek letters, the phonetic alphabet, numbers as words and generate_number_strings(), whose

@@ -41,8 +41,8 @@ test("virtual reality", async () => {
 
   sleeper.closeMachine(h);
   assert.equal(sleeper.occupant, h);
-  assert.ok(sleeper.uiData(h).html.includes("Connect to VR"), "the occupant can connect");
-  assert.ok(!sleeper.uiData(world.spawn("/mob/living/carbon/human", here)).html.includes("Connect to VR"), "nobody else can");
+  assert.ok(sleeper.uiData(h).isoccupant, "the occupant can connect");
+  assert.ok(!sleeper.uiData(world.spawn("/mob/living/carbon/human", here)).isoccupant, "nobody else can");
   sleeper.uiAct(h, "vr_connect");
   const v = player.mob;
   assert.ok(v instanceof vr.VirtualHuman, "in a virtual body");
@@ -50,7 +50,7 @@ test("virtual reality", async () => {
   assert.equal(v.realName, "Dreamer");
   assert.equal(v.realMind, h.mind, "tied to the real mind");
   assert.equal(h.userkey, null);
-  assert.ok(sleeper.uiData(h).html.includes("Dreamer"), "the avatar shows in the sleeper");
+  assert.ok(sleeper.uiData(h).vr_avatar.name.includes("Dreamer"), "the avatar shows in the sleeper");
 
   // Quitting brings you back, and the avatar waits for you
   v.actions.find((a: any) => a.id === "quit_vr")!.use(v);
@@ -73,7 +73,7 @@ test("virtual reality", async () => {
   // Emagged: dying in VR kills you for real
   sleeper.emagAct(null);
   assert.ok(sleeper.youDieInTheGameYouDieForReal);
-  assert.ok(sleeper.uiData(h).html.includes("Safety restraints disabled."));
+  assert.ok(sleeper.uiData(h).emagged);
   v.death();
   assert.equal(player.mob, h, "thrown out on death");
   assert.equal(h.stat, Stat.Dead, "and dead for real");

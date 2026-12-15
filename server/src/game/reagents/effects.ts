@@ -14,8 +14,6 @@ import "./drug_reagents";
 import "./drink_reagents";
 import "./other_reagents";
 import "./pyrotechnic_reagents";
-import { prob, rand } from "../util";
-import { Trait } from "../../engine/traits";
 
 export interface Effect {
   /** on_mob_life(): every life tick while being metabolized */
@@ -73,40 +71,6 @@ function E(path: string, e: Effect): void {
 /** For reagents whose effects live with their antagonist (the blob strains) */
 export function registerReagentEffect(path: string, e: Effect): void {
   E(path, e);
-}
-
-/** The original's drunkenness thresholds (carbon/life.dm handle_status_effects) */
-export function drunkEffects(m: Carbon): void {
-  const d = m.drunkenness;
-  // TRAIT_DRUNK_HEALING (Drunken Resilience): heals a little at 6+, more at 41+ and 61+
-  const heal = m.hasTrait(Trait.DrunkHealing);
-  if (d >= 6) {
-    if (prob(25)) m.slurring += 2;
-    m.jitteriness = Math.max(m.jitteriness - 3, 0);
-    if (heal) { m.adjustBruteLoss(-0.12, false); m.adjustFireLoss(-0.06, false); }
-  }
-  if (heal && d >= 41) { m.adjustBruteLoss(-0.3, false); m.adjustFireLoss(-0.15, false); }
-  if (heal && d >= 61) { m.adjustBruteLoss(-0.4, false); m.adjustFireLoss(-0.2, false); }
-  if (d >= 11 && m.slurring < 5) m.slurring += 1.2;
-  if (d >= 41) {
-    if (prob(25)) m.confused += 2;
-    m.dizziness += 2;
-  }
-  if (d >= 51 && prob(3)) {
-    m.confused += 15;
-    (m as any).vomit?.(10);
-  }
-  if (d >= 61 && prob(50)) m.eyeBlurry = Math.max(m.eyeBlurry, 5);
-  if (d >= 71 && prob(4)) m.unconscious(rand(30, 60));
-  if (d >= 81) {
-    m.adjustToxLoss(1);
-    if (prob(5) && !m.stat) m.toChat("<span class='warning'>Maybe you should lie down for a bit...</span>");
-  }
-  if (d >= 91) {
-    m.adjustOrganLoss("brain", 0.4);
-    if (prob(20) && !m.stat) m.unconscious(rand(40, 100));
-  }
-  if (d >= 101) m.adjustToxLoss(2);
 }
 
 // Space drugs: set_drugginess(15). While druggy, humans speak Beachtongue (game/language_sources.ts)

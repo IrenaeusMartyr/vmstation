@@ -53,7 +53,7 @@ test("gas turbine", async () => {
   assert.ok(intake.totalMoles() < before, "drew gas in");
   assert.ok(comp.rpm > 1000, `spun up (${Math.round(comp.rpm)} rpm)`);
   assert.ok(turb.lastgen > 0 && added > 0, "generating power");
-  assert.ok((pc.uiData().html as string).includes("RPM"), "the computer shows it");
+  assert.ok(pc.uiData().online && pc.uiData().rpm > 0, "the computer shows it");
   pc.uiAct(u, "power-off");
   assert.ok(!comp.starter);
   // The turbine's own panel toggles the starter too

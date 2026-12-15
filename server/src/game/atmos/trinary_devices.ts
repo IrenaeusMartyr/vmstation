@@ -11,8 +11,7 @@ import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { TrinaryComponent, getpipeimage, canUseTopicClose, MAX_OUTPUT_PRESSURE, MAX_TRANSFER_RATE } from "./atmosmachinery";
 import { GasMixture, GASES, gasId, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "./gas";
 import { SSradio, RadioFrequency, RADIO_ATMOSIA } from "../radio_frequency";
-import { row, btn, page, numericParam, clamp } from "./atmos_ui";
-
+import { askedAmount, clamp } from "./atmos_ui";
 
 /** The caps both devices draw on each connected side, coloured to the pipe they connect to */
 function capOverlays(D: TrinaryComponent): Overlay[] {
@@ -28,7 +27,7 @@ function capOverlays(D: TrinaryComponent): Overlay[] {
 abstract class TrinaryDevice extends TrinaryComponent {
   override canUnwrench = 1;
   override density = false;
-  uiKind = "tgui_page";
+  abstract uiKind: string;
   uiSize: [number, number] = [370, 165];
   override ctrlClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
@@ -59,18 +58,18 @@ abstract class TrinaryDevice extends TrinaryComponent {
     return true;
   }
   abstract uiData(user: Mob): unknown;
-  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean {
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
     if (!this.uiAllowed(user)) return false;
     let changed = false;
     if (action === "power") {
       this.on = !this.on;
       investigateLog(this, `was turned ${this.on ? "on" : "off"} by ${keyName(user)}`, InvestigateSubject.Atmos);
       changed = true;
-    } else changed = this.deviceAct(user, action, params);
+    } else changed = await this.deviceAct(user, action, params);
     this.updateIcon();
     return changed;
   }
-  abstract deviceAct(user: Mob, action: string, params: Record<string, unknown>): boolean;
+  abstract deviceAct(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean>;
 }
 
 /** trinary/filter: one gas out to the side, everything else straight through */
@@ -83,6 +82,7 @@ export class GasFilter extends TrinaryDevice {
   radioConnection: RadioFrequency | null = null;
   override constructionType: string | null = "/obj/item/pipe/trinary/flippable";
   override pipeState = "filter";
+  uiKind = "atmos_filter";
   override uiSize: [number, number] = [475, 195];
   override altClick(user: Mob) {
     if (canUseTopicClose(user, this)) {
@@ -134,16 +134,16 @@ export class GasFilter extends TrinaryDevice {
   }
   uiData() {
     const current = this.filterType ? gasId(this.filterType) : null;
-    const types = [btn("filter", "Nothing", { mode: "" }, !current), ...Object.values(GASES).map((g) => btn("filter", e(g.name), { mode: g.id }, current === g.id))];
-    return page([
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row("Transfer Rate", `${btn("rate", `${Math.round(this.transferRate)} L/s`, { rate: "input" }, false, `New transfer rate (0-${MAX_TRANSFER_RATE} L/s):`)} ${btn("rate", "Max", { rate: "max" }, this.transferRate >= MAX_TRANSFER_RATE)}`),
-      row("Filter", types.join(" ")),
-    ]);
+    return {
+      on: !!this.on,
+      rate: Math.floor(this.transferRate),
+      max_rate: Math.floor(MAX_TRANSFER_RATE),
+      filter_types: [{ name: "Nothing", id: "", selected: !current }, ...Object.values(GASES).map((g) => ({ name: g.name, id: g.id, selected: current === g.id }))],
+    };
   }
-  deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action === "rate") {
-      const v = numericParam(params, "rate", MAX_TRANSFER_RATE);
+      const v = await askedAmount(user, this, params.rate, MAX_TRANSFER_RATE, `New transfer rate (0-${MAX_TRANSFER_RATE} L/s):`, this.transferRate);
       if (v === null) return false;
       this.transferRate = clamp(v, 0, MAX_TRANSFER_RATE);
       investigateLog(this, `was set to ${this.transferRate} L/s by ${keyName(user)}`, InvestigateSubject.Atmos);
@@ -167,6 +167,7 @@ export class GasFilter extends TrinaryDevice {
 /** trinary/mixer: mixes the two inputs at set percentages into the output, up to a target pressure */
 export class GasMixer extends TrinaryDevice {
   override type = "/obj/machinery/atmospherics/components/trinary/mixer";
+  uiKind = "atmos_mixer";
   targetPressure = ONE_ATMOSPHERE;
   node1Concentration = 0.5;
   node2Concentration = 0.5;
@@ -230,16 +231,17 @@ export class GasMixer extends TrinaryDevice {
     return undefined;
   }
   uiData() {
-    return page([
-      row("Power", btn("power", this.on ? "On" : "Off", {}, !!this.on)),
-      row("Output Pressure", `${btn("pressure", `${Math.round(this.targetPressure)} kPa`, { pressure: "input" }, false, `New output pressure (0-${MAX_OUTPUT_PRESSURE} kPa):`)} ${btn("pressure", "Max", { pressure: "max" }, this.targetPressure >= MAX_OUTPUT_PRESSURE)}`),
-      row("Node 1", `${btn("node1", "-", { concentration: -0.1 })} ${btn("node1", "-", { concentration: -0.01 })} ${Math.round(this.node1Concentration * 100)}% ${btn("node1", "+", { concentration: 0.01 })} ${btn("node1", "+", { concentration: 0.1 })}`),
-      row("Node 2", `${btn("node2", "-", { concentration: -0.1 })} ${btn("node2", "-", { concentration: -0.01 })} ${Math.round(this.node2Concentration * 100)}% ${btn("node2", "+", { concentration: 0.01 })} ${btn("node2", "+", { concentration: 0.1 })}`),
-    ]);
+    return {
+      on: !!this.on,
+      set_pressure: Math.floor(this.targetPressure),
+      max_pressure: Math.floor(MAX_OUTPUT_PRESSURE),
+      node1_concentration: Math.round(this.node1Concentration * 100),
+      node2_concentration: Math.round(this.node2Concentration * 100),
+    };
   }
-  deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
+  async deviceAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action === "pressure") {
-      const v = numericParam(params, "pressure", MAX_OUTPUT_PRESSURE);
+      const v = await askedAmount(user, this, params.pressure, MAX_OUTPUT_PRESSURE, `New output pressure (0-${MAX_OUTPUT_PRESSURE} kPa):`, this.targetPressure);
       if (v === null) return false;
       this.targetPressure = clamp(v, 0, MAX_OUTPUT_PRESSURE);
       investigateLog(this, `was set to ${this.targetPressure} kPa by ${keyName(user)}`, InvestigateSubject.Atmos);

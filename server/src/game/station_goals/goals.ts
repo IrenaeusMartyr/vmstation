@@ -16,16 +16,9 @@ import { meteors } from "../gamemodes/meteors";
 import { eventWeightMods } from "../events/events";
 import { beam } from "../effects/beam";
 import { log, LogCategory } from "../../log";
-import { getLine, pick, rand } from "../util";
+import { getLine, pick, rand, roman } from "../util";
 
 const PHONETIC = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa", "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey", "X-ray", "Yankee", "Zulu"];
-const ROMAN: [number, string][] = [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-function roman(n: number) {
-  let s = "";
-  for (const [v, r] of ROMAN) while (n >= v) (s += r), (n -= v);
-  return s;
-}
-
 
 /** /datum/station_goal: the plain one is an admin's own goal, with a name and a report they write */
 export class StationGoal {

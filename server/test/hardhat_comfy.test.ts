@@ -29,9 +29,9 @@ test("hard hats and comfy chairs", async () => {
   assert.notEqual(weld.flashProtect, fp, "no flash protection with it up");
 
   const chair = world.spawn<any>("/obj/structure/chair/comfy/beige", at(7, 7));
-  await chair.buckleMob(h, h);
-  const arm = at(7, 7).contents.find((o: any) => o.iconState === "comfychair_armrest");
-  assert.ok(arm && arm.layer > h.layer, "armrest over the sitter");
-  chair.unbuckle(h);
-  assert.ok(!at(7, 7).contents.some((o: any) => o.iconState === "comfychair_armrest"), "gone when they get up");
+  chair.buckleMob(h, false, false);
+  const arm = chair.overlays.find((o: any) => o.state === "comfychair_armrest");
+  assert.ok(arm && arm.over > h.layer, "armrest over the sitter");
+  chair.unbuckleMob(h);
+  assert.ok(!chair.overlays.some((o: any) => o.state === "comfychair_armrest"), "gone when they get up");
 });

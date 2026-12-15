@@ -8,16 +8,8 @@ import { Subsystem, Master } from "../controllers/master";
 import { settings } from "../config";
 import { priorityAnnounce, security, SEC_LEVELS } from "./announce";
 import { log, LogCategory } from "../log";
+import { stationClock, stationTimeDs } from "./util";
 
-/** SSticker.gametime_offset: the round starts at 12:00 station time */
-const GAMETIME_OFFSET = 432000;
-const DAY = 864000;
-let roundStartTime = 0;
-world.events.on("roundStart", () => {
-  roundStartTime = world.time;
-});
-/** station_time(): deciseconds since midnight, station time */
-export const stationTimeDs = () => (((world.time - roundStartTime) + GAMETIME_OFFSET) % DAY + DAY) % DAY;
 
 interface NightshiftAPC {
   area: { isType(t: string): boolean; type: string } | null;
@@ -42,7 +34,7 @@ export class NightshiftSubsystem extends Subsystem {
   }
 
   fire() {
-    if (world.time - roundStartTime < this.firstCheck) return;
+    if (world.time - stationClock.roundStart < this.firstCheck) return;
     this.checkNightshift();
   }
 

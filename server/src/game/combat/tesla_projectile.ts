@@ -2,8 +2,6 @@
 // tesla zap from whatever it hits
 import { BulletAct } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { TESLA_MOB_DAMAGE, TESLA_OBJ_DAMAGE } from "../../engine/obj";
 import { Projectile } from "./weapons";

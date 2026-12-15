@@ -30,7 +30,7 @@ test("brainwashing, mines and the blood contract", async () => {
   };
   const heard = (h: any, text: string) => chat.get(h)!.some((m) => m.includes(text));
   const withClient = (h: any) => {
-    const base: any = { userkey: h.userkey, mob: h, prefs: {}, roleBans: new Map(), left: false, connected: true, conn: { leave: () => (base.left = true) } };
+    const base: any = { userkey: h.userkey, mob: h, prefs: { actionButtonsScreenLocs: {} }, roleBans: new Map(), left: false, connected: true, conn: { leave: () => (base.left = true) } };
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     h.client = p;
     world.players.add(p);
@@ -102,7 +102,7 @@ test("brainwashing, mines and the blood contract", async () => {
   assert.ok(heard(runner, "You feel great!"));
   const yellow = world.spawn<any>("/obj/effect/mine/pickup/speed", floors[204]);
   yellow.crossed(runner);
-  assert.equal(runner.movespeedModifiers.get("YELLOW_ORB"), -2);
+  assert.equal(runner.movespeedModifiers.get("YELLOW_ORB")?.slowdown, -2);
   assert.ok(!yellow.destroyed, "the orb waits out its duration");
 
   // The blood contract: the victim goes red with a chainsaw stuck in hand, everyone else gets a knife

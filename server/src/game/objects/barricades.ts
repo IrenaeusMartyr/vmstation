@@ -3,12 +3,15 @@
 // down in a line.
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
-import { LETPASSTHROW, type Movable } from "../../engine/movable";
+import type { Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { Structure } from "./structures";
+import type { Stack } from "../items/items";
+import { Carbon } from "../mobs/human";
 import { Grenade, Projectile } from "../combat/weapons";
 import { prob } from "../util";
 
@@ -38,24 +41,21 @@ export class Barricade extends Structure {
   /** make_debris() */
   makeDebris() {}
   override deconstruct(disassembled = true) {
-    this.makeDebris();
+    if (!(this.flags1 & NODECONSTRUCT_1)) this.makeDebris();
     super.deconstruct(disassembled);
   }
-  override objBreak() {
-    this.deconstruct(false);
-  }
   override attackBy(item: Item, user: Mob) {
-    // A welder patches metal ones up
-    if ((item as Item & { toolBehaviour?: string }).toolBehaviour === "welder" && user.intent !== Intent.Harm && this.barMaterial === METAL) {
-      if (this.objIntegrity < this.maxIntegrity) {
-        user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}...</span>`);
-        void user.doAfter(40, this).then((ok) => {
-          if (ok) this.objIntegrity = Math.min(this.objIntegrity + 20, this.maxIntegrity);
-        });
-      }
+    if (item.isTool("welder") && user.intent !== Intent.Harm && this.barMaterial === METAL) {
+      void this.repair(item, user);
       return true;
     }
     return super.attackBy(item, user);
+  }
+  /** A welder patches metal ones up, twenty points at a time */
+  private async repair(welder: Item, user: Mob) {
+    if (this.objIntegrity >= this.maxIntegrity || !welder.toolStartCheck(user)) return;
+    user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}...</span>`);
+    if (await welder.useTool(this, user, 40, 40)) this.objIntegrity = Math.min(this.objIntegrity + 20, this.maxIntegrity);
   }
 }
 registerType("/obj/structure/barricade", Barricade);
@@ -70,14 +70,14 @@ export class WoodenBarricade extends Barricade {
   /** Five planks board it up into a wall */
   override attackBy(item: Item, user: Mob) {
     if (item.isType("/obj/item/stack/sheet/mineral/wood")) {
-      const w = item as Item & { amount: number; use(n: number): boolean };
-      if (w.amount < 5) {
+      const planks = item as Stack;
+      if (planks.amount < 5) {
         user.toChat("<span class='warning'>You need at least five wooden planks to make a wall!</span>");
         return true;
       }
       user.toChat(`<span class='notice'>You start adding ${e(item.name)} to ${e(this.name)}...</span>`);
       void user.doAfter(50, this).then((ok) => {
-        if (!ok || this.destroyed || !w.use(5)) return;
+        if (!ok || this.destroyed || !planks.use(5)) return;
         const t = this.getTurf();
         this.qdel();
         t?.changeTurf("/turf/closed/wall/mineral/wood/nonmetal");
@@ -93,11 +93,6 @@ export class Sandbags extends Barricade {
   override type = "/obj/structure/barricade/sandbags";
   override barMaterial = SAND;
   override climbable = true;
-  /** LETPASSTHROW: things thrown go over */
-  override canPass(mover: Movable) {
-    if ((mover as Movable & { throwing?: unknown }).throwing) return true;
-    return super.canPass(mover);
-  }
 }
 registerType("/obj/structure/barricade/sandbags", Sandbags);
 
@@ -133,7 +128,10 @@ export class BarrierGrenade extends Grenade {
     return l;
   }
   override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return;
+    if (user instanceof Carbon && user.canUseTopic(this, true)) this.toggleMode(user);
+  }
+  /** ui_action_click(): the Toggle Barrier Spread button */
+  uiActionClick(user: Mob) {
     this.toggleMode(user);
   }
   toggleMode(user: Mob) {

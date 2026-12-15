@@ -26,7 +26,7 @@ const BODYTEMP_COLD_DAMAGE_LIMIT = 310.15 - 50;
 
 export class Firebot extends Bot {
   override type = "/mob/living/simple_animal/bot/firebot";
-  spacewalk = true;
+  override spacewalk = true;
   override radioKey = "/obj/item/encryptionkey/headset_eng";
   override radioChannel = "Engineering";
   override botType = FIRE_BOT;

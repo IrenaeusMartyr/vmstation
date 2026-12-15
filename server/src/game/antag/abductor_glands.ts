@@ -5,6 +5,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
+import type { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
@@ -155,13 +156,16 @@ world.events.on("alertClicked", (M: Mob, id: string) => {
 class AccessGland extends Gland {
   override activate() {
     this.owner?.toChat("<span class='notice'>You feel like a VIP for some reason.</span>");
-    if (this.owner) (this.owner as Carbon & { allowedOverride?: () => boolean }).allowedOverride = () => true;
+    if (this.owner) vips.add(this.owner);
   }
   override remove(M: Carbon, special = false) {
-    delete (M as Carbon & { allowedOverride?: () => boolean }).allowedOverride;
+    vips.delete(M);
     super.remove(M, special);
   }
 }
+/** Whoever the gland lets into everything */
+const vips = new WeakSet<Mob>();
+world.events.on("mobAllowed", (M: Mob, _O: Obj, out: { granted: boolean }) => void (vips.has(M) && (out.granted = true)));
 
 /** Pseudonuclear hemo-destabilizer: a random reagent for blood */
 class BloodGland extends Gland {

@@ -9,7 +9,7 @@ import { Stat, type Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
+import { Machinery } from "../machinery/machinery";
 import { Computer } from "../machinery/computer";
 import { componentParts } from "../machinery/construction";
 import { Living } from "../mobs/living";
@@ -568,13 +568,13 @@ export class ClonePod extends Machinery {
     }
   }
 
-  override deconstruct(disassembled = true) {
+  override deconstruct(disassembled = true, user: Mob | null = null) {
     const M = this.occupant;
     if (M) {
       this.goOut();
       log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} ejected from ${this.name} at ${this.areaCoord()} due to deconstruction.`);
     }
-    super.deconstruct(disassembled);
+    super.deconstruct(disassembled, user);
   }
 
   /** maim_clone(): full cellular damage, and the arms, legs and every organ but the vital ones held back */

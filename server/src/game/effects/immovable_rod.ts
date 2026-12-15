@@ -160,11 +160,11 @@ export class WizardRod extends ImmovableRod {
   }
   override penetrate(L: Living) {
     if (antiMagicCheck(L)) {
-      L.visibleMessage(`<span class='danger'>${e(this.name)} hits ${e(L.name)}, but it bounces back, then vanishes!</span>`, `<span class='userdanger'>${e(this.name)} hits you... but it bounces back, then vanishes!</span>`);
+      L.visibleMessage(`<span class='danger'>${e(this.name)} hits ${e(L.name)}, but it bounces back, then vanishes!</span>`, `<span class='userdanger'>${e(this.name)} hits you... but it bounces back, then vanishes!</span>`, "<span class='danger'>You hear a weak, sad, CLANG.</span>");
       this.qdel();
       return;
     }
-    L.visibleMessage(`<span class='danger'>${e(L.name)} is penetrated by an immovable rod!</span>`, "<span class='userdanger'>The rod penetrates you!</span>");
+    L.visibleMessage(`<span class='danger'>${e(L.name)} is penetrated by an immovable rod!</span>`, "<span class='userdanger'>The rod penetrates you!</span>", "<span class='danger'>You hear a CLANG!</span>");
     L.adjustBruteLoss(70 + this.damageBonus);
   }
 }

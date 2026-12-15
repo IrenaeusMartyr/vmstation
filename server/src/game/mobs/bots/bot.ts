@@ -9,12 +9,12 @@ import type { Projectile } from "../../combat/weapons";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
-import { Mob, Stat } from "../../../engine/mob";
+import { Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
 import { resolvedVars } from "../../../engine/typetree";
 import { findPath } from "../../../engine/path";
-import { dirTo, turnDir } from "@vmstation/shared";
+import { dirTo } from "@vmstation/shared";
 import type { Overlay } from "@vmstation/shared";
 import { SimpleAnimal } from "../simple";
 import { Living } from "../living";
@@ -1111,10 +1111,9 @@ export abstract class Bot extends SimpleAnimal {
     this.iconState = `${this.baseIconState()}${this.on ? 1 : 0}`;
   }
 
-  /** The bot's own action buttons, when a player controls it */
-  override revive(full = false) {
-    const r = super.revive(full);
-    this.updateIcon();
+  override revive(fullHeal = false, adminRevive = false) {
+    const r = super.revive(fullHeal, adminRevive);
+    if (r) this.updateIcon();
     return r;
   }
 }

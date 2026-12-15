@@ -3,12 +3,11 @@
 // walks around in it with its own laws and radio, and goes back to its core when it disconnects, when the shell
 // dies, or when the core is hurt, EMPed or carded. Emagging a shell only resets it.
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { AI, BorgNotify, Cyborg } from "../mobs/silicon";
+import { AI, Cyborg } from "../mobs/silicon";
 
 function availableShells(ai: AI): Cyborg[] {
   return [...world.mobs].filter((m): m is Cyborg => m instanceof Cyborg && m.shell && !m.deployed && m.stat !== Stat.Dead && (!m.mainframe || m.mainframe === ai));
@@ -45,7 +44,6 @@ world.events.on("aiRedeployGrant", (ai: AI, r: Cyborg) => {
 
 world.events.on("aiDeployShell", (ai: AI, target: Cyborg | null) => deployToShell(ai, target));
 world.events.on("aiShellUndeploy", (r: Cyborg) => r.undeploy());
-world.events.on("aiShellRevert", (r: Cyborg) => r.revertShell());
 // sharerDies: the shell dying sends the AI home
 world.events.on("mobDeath", (m: Mob) => {
   if (m instanceof Cyborg && m.deployed) m.undeploy();

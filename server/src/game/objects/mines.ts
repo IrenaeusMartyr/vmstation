@@ -7,7 +7,7 @@ import { Mob, NODROP } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Effect, doSparks } from "../effects/effects";
-import { Living } from "../mobs/living";
+import { ON_FOOT, Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { explosion } from "../explosion";
 import { atmosSpawnAir } from "../atmos/air";
@@ -172,7 +172,7 @@ export class HealingOrb extends PickupMine {
   protected override mineEffect(victim: Movable): void {
     if (!(victim instanceof Carbon) || !victim.client) return;
     victim.toChat("<span class='notice'>You feel great!</span>");
-    victim.fullyHeal(true);
+    victim.revive(true, true);
   }
 }
 
@@ -184,7 +184,7 @@ export class SpeedOrb extends PickupMine {
   protected override async mineEffect(victim: Movable): Promise<void> {
     if (!(victim instanceof Carbon) || !victim.client) return;
     victim.toChat("<span class='notice'>You feel fast!</span>");
-    victim.addMovespeedModifier(MOVESPEED_ID_YELLOW_ORB, -2);
+    victim.addMovespeedModifier(MOVESPEED_ID_YELLOW_ORB, -2, ON_FOOT);
     await this.sleep(this.duration);
     victim.removeMovespeedModifier(MOVESPEED_ID_YELLOW_ORB);
     victim.toChat("<span class='notice'>You slow down.</span>");

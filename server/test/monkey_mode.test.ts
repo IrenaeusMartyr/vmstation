@@ -19,7 +19,7 @@ test("monkey mode", async () => {
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
   const fever = (m: any) => diseasesOf(m).find((D: any) => D instanceof JungleFever) as any;
   const chat: string[] = [];
-  const mkClient = (log: string[]) => ({ openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: (m: string) => log.push(m), setViewRange: () => {}, roleBans: new Map(), setMob(m: any) { m.client = this; } });
+  const mkClient = (log: string[]) => ({ openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: (m: string) => log.push(m), setViewRange: () => {}, roleBans: new Map(), isRoleBanned: () => false, setMob(m: any) { m.client = this; } });
   const zero = world.spawn<any>("/mob/living/carbon/human", at(5, 5));
   zero.userkey = "zero";
   zero.client = mkClient(chat);

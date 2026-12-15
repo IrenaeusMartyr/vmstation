@@ -8,7 +8,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat, Intent, NODROP, whileEquipping } from "../../engine/mob";
+import { Mob, Stat, NODROP, whileEquipping } from "../../engine/mob";
 import { Item, ABSTRACT, SLOT_HEAD, SLOT_MASK } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, pathOf, resolvedVars } from "../../engine/typetree";
@@ -17,8 +17,7 @@ import type { Area } from "../../engine/area";
 import type { Player } from "../../net/player";
 import { SimpleAnimal } from "./simple";
 import { Living } from "./living";
-import { Human, Carbon } from "./human";
-import { Silicon } from "./silicon";
+import { Human } from "./human";
 import { Observer, ghostOf, notifyGhosts, followLink } from "./observer";
 import { Clothing } from "../items/items";
 import { prompts } from "../input";
@@ -567,7 +566,7 @@ export class Drone extends SimpleAnimal {
     this.unequip(item, true);
     const t = this.getTurf();
     if (t) item.forceMove(t);
-    item.layer = 3;
+    item.resetLayer();
     item.dropped(this);
     return true;
   }

@@ -31,8 +31,6 @@ import { MAX_MESSAGE_LEN } from "../speech";
 const MAX_NAME_LEN = 42;
 const PEN_FONT = "Verdana";
 const SIGNFONT = "Times New Roman";
-/** suicide_act()'s damage type */
-const TOXLOSS = 1 << 2;
 const REDACTED = "[REDACTED]";
 
 /** stripped_input() and stripped_multiline_input(): HTML-encoded, then cut to one short of the length and trimmed */

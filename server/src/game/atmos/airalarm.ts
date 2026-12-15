@@ -16,6 +16,7 @@ import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
 import type { UIHost } from "../ui";
 import { openUI } from "../ui";
 import { returnAir } from "./air";
+import { askNumber } from "./atmos_ui";
 import { GASES, ONE_ATMOSPHERE, T0C, R_IDEAL_GAS_EQUATION } from "./gas";
 import { SSradio, Signal, RadioFrequency, FREQ_ATMOS_CONTROL, FREQ_ATMOS_ALARMS, RADIO_TO_AIRALARM, RADIO_FROM_AIRALARM } from "../radio_frequency";
 import { Wires, isWireTool, WIRE_POWER, WIRE_IDSCAN, WIRE_AI, WIRE_PANIC, WIRE_ALARM } from "../wires";
@@ -168,6 +169,9 @@ class AirAlarmWires extends Wires {
   }
 }
 
+/** The limits of a threshold (datum/tlv), in the order the window lists them */
+const TLV_LIMITS = ["min2", "min1", "max1", "max2"] as const;
+
 export class AirAlarm extends Machinery implements UIHost {
   override type = "/obj/machinery/airalarm";
   override rcdVals(_user: Mob, rcd: Rcd): RcdVals | false {
@@ -195,10 +199,8 @@ export class AirAlarm extends Machinery implements UIHost {
   /** New(loc, ndir, nbuild): built from a wall frame */
   building = false;
   tlv: Record<string, TLV> = standardTLVs();
-  uiKind = "tgui_page";
+  uiKind = "airalarm";
   uiSize: [number, number] = [440, 650];
-  /** Which page each user is looking at */
-  private screens = new WeakMap<Mob, string>();
 
   override initialize() {
     super.initialize();
@@ -367,82 +369,61 @@ export class AirAlarm extends Machinery implements UIHost {
     return !this.locked;
   }
   uiData(user: Mob) {
-    return { html: this.page(user) };
-  }
-  page(user: Mob): string {
-    const area = this.getTurf()?.area;
+    const siliconUser = user.hasUnlimitedAccess();
     const T = this.getTurf();
+    const area = T?.area as Area | undefined;
     const air = T ? returnAir(T) : null;
-    const link = (act: string, label: string, p: Record<string, unknown> = {}, extra = "", on = false) => `<a data-act='${act}' data-p='${e(JSON.stringify(p))}'${extra}${on ? " class='selected'" : ""}>${label}</a>`;
-    const color = (lvl: number) => ["good", "average", "bad"][lvl];
-    let html = `<div class='statusDisplay'>`;
+    const environment: { name: string; value: number; unit: string; danger_level: number }[] = [];
     if (air) {
+      const pressure = air.pressure();
+      environment.push(
+        { name: "Pressure", value: pressure, unit: "kPa", danger_level: this.tlv.pressure.dangerLevel(pressure) },
+        { name: "Temperature", value: air.temperature, unit: `K (${Math.round((air.temperature - T0C) * 10) / 10}C)`, danger_level: this.tlv.temperature.dangerLevel(air.temperature) },
+      );
       const partial = (R_IDEAL_GAS_EQUATION * air.temperature) / air.volume;
       const total = air.totalMoles();
-      const row = (name: string, value: string, lvl: number) => `<div class='line'><span class='statusLabel'>${name}:</span> <span class='${color(lvl)}'>${value}</span></div>`;
-      html += row("Pressure", `${air.pressure().toFixed(2)} kPa`, this.tlv.pressure.dangerLevel(air.pressure()));
-      html += row("Temperature", `${air.temperature.toFixed(2)} K (${(air.temperature - T0C).toFixed(1)}C)`, this.tlv.temperature.dangerLevel(air.temperature));
       for (const [gas, moles] of Object.entries(air.gases)) {
-        if (!this.tlv[gas]) continue;
-        html += row(GASES[gas]?.name ?? gas, `${((moles / total) * 100).toFixed(2)} %`, this.tlv[gas].dangerLevel(moles * partial));
+        if (this.tlv[gas]) environment.push({ name: GASES[gas]?.name ?? gas, value: (moles / total) * 100, unit: "%", danger_level: this.tlv[gas].dangerLevel(moles * partial) });
       }
-      const local = ["Nominal", "Caution", "DANGER"][this.dangerLevel];
-      html += `<div class='line'><span class='statusLabel'>Local Status:</span> <span class='${color(this.dangerLevel)}'>${local}</span></div>`;
-      html += `<div class='line'><span class='statusLabel'>Area Status:</span> ${(area?.atmosalm ?? 0) ? "Atmosphere Alarm" : area?.fireAlarm ? "Fire Alarm" : "Nominal"}</div>`;
-    } else html += "<span class='bad'>Cannot obtain air sample for analysis.</span>";
-    html += "</div>";
-    if (this.safetiesOff) html += "<div class='bad'>Safety measures offline. Device may exhibit abnormal behavior.</div>";
-    if (!this.canControl(user)) return `${html}<div class='dim'>Swipe ID card to unlock interface.</div>`;
-    if (user.isType("/mob/living/silicon")) html += `<div>${link("lock", this.locked ? "Unlock interface" : "Lock interface")}</div>`;
-    const screen = this.screens.get(user) ?? "home";
-    html += `<div class='line'>${["home", "vents", "scrubbers", "modes", "thresholds"].map((s) => link("screen", s === "home" ? "Main" : s[0].toUpperCase() + s.slice(1), { screen: s }, "", s === screen)).join(" ")}</div>`;
-    const a = area as Area;
-    if (screen === "home") {
-      html += `<div class='block'>${(area?.atmosalm ?? 0) ? link("reset", "Reset Area Alarm") : link("alarm", "Activate Area Alarm")}</div>`;
-      html += `<div class='block'>${link("mode", "Panic Siphon", { mode: this.mode === AALARM_MODE_PANIC ? AALARM_MODE_SCRUBBING : AALARM_MODE_PANIC }, "", this.mode === AALARM_MODE_PANIC)} ${link("mode", "Filtering", { mode: AALARM_MODE_SCRUBBING }, "", this.mode === AALARM_MODE_SCRUBBING)}</div>`;
-    } else if (screen === "vents") {
-      for (const [idTag, longName] of a.airVentNames) {
-        const v = a.airVentInfo.get(idTag);
-        if (!v || v.frequency !== this.frequency) continue;
-        const p = { id_tag: idTag };
-        const checks = Number(v.checks);
-        html += `<div class='block'><h3>${e(longName)}</h3>`;
-        html += `<div class='line'>${link("power", v.power ? "On" : "Off", { ...p, val: v.power ? 0 : 1 }, "", !!v.power)} ${link("direction", v.direction === "release" ? "Pressurizing" : "Siphoning", { ...p, val: v.direction === "release" ? 0 : 1 })}</div>`;
-        html += `<div class='line'>Pressure checks: ${link("excheck", "External", { ...p, val: checks }, "", !!(checks & 1))} ${link("incheck", "Internal", { ...p, val: checks }, "", !!(checks & 2))}</div>`;
-        html += `<div class='line'>External target: ${link("set_external_pressure", `${Number(v.external).toFixed(2)} kPa`, p, " data-prompt='New target pressure:'")} ${link("reset_external_pressure", "Reset", p, "", false)}</div>`;
-        html += `<div class='line'>Internal target: ${link("set_internal_pressure", `${Number(v.internal).toFixed(2)} kPa`, p, " data-prompt='New target pressure:'")} ${link("reset_internal_pressure", "Reset", p)}</div></div>`;
-      }
-    } else if (screen === "scrubbers") {
-      for (const [idTag, longName] of a.airScrubNames) {
-        const sc = a.airScrubInfo.get(idTag);
-        if (!sc || sc.frequency !== this.frequency) continue;
-        const p = { id_tag: idTag };
-        html += `<div class='block'><h3>${e(longName)}</h3>`;
-        html += `<div class='line'>${link("power", sc.power ? "On" : "Off", { ...p, val: sc.power ? 0 : 1 }, "", !!sc.power)} ${link("scrubbing", sc.scrubbing ? "Scrubbing" : "Siphoning", { ...p, val: sc.scrubbing ? 0 : 1 })} ${link("widenet", sc.widenet ? "Expanded range" : "Normal range", { ...p, val: sc.widenet ? 0 : 1 }, "", !!sc.widenet)}</div>`;
-        const filters = (sc.filter_types as { gas_id: string; gas_name: string; enabled: boolean }[]) ?? [];
-        if (sc.scrubbing) html += `<div class='line'>Filters: ${filters.map((f) => link("toggle_filter", e(f.gas_name), { ...p, val: f.gas_id }, "", f.enabled)).join(" ")}</div>`;
-        html += "</div>";
-      }
-    } else if (screen === "modes") {
-      const modes = [...MODES, ...(this.safetiesOff ? [[AALARM_MODE_FLOOD, "Flood - Shuts off scrubbers and opens vents", 1] as [number, string, number]] : [])];
-      html += modes.map(([m, name, danger]) => `<div class='line'>${link("mode", e(name), { mode: m }, "", this.mode === m)}${danger ? " <span class='bad'>!</span>" : ""}</div>`).join("");
-    } else if (screen === "thresholds") {
-      html += "<table><tr><th></th><th>min2</th><th>min1</th><th>max1</th><th>max2</th></tr>";
-      const rows: [string, string][] = [["pressure", "Pressure"], ["temperature", "Temperature"], ...Object.keys(GASES).filter((g) => this.tlv[g]).map((g) => [g, GASES[g].name] as [string, string])];
-      for (const [env, name] of rows) {
-        const t = this.tlv[env];
-        html += `<tr><td>${e(name)}</td>${(["min2", "min1", "max1", "max2"] as const).map((v) => `<td>${link("threshold", t[v] === -1 ? "-" : String(t[v]), { env, var: v }, ` data-prompt='New ${v} for ${e(name)}:'`)}</td>`).join("")}</tr>`;
-      }
-      html += "</table>";
     }
-    return html;
+    return {
+      locked: this.locked,
+      siliconUser,
+      emagged: this.safetiesOff,
+      danger_level: this.dangerLevel,
+      atmos_alarm: !!area?.atmosalm,
+      fire_alarm: !!area?.fireAlarm,
+      environment_data: environment,
+      ...(area && (!this.locked || siliconUser) ? this.controlData(area) : {}),
+    };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (this.buildstage !== 2) return false;
-    if (action === "screen") {
-      this.screens.set(user, String(params.screen));
-      return true;
+  /** The rest of ui_data(), for those who may touch the controls */
+  private controlData(area: Area) {
+    const vents = [];
+    for (const [id_tag, long_name] of area.airVentNames) {
+      const info = area.airVentInfo.get(id_tag);
+      if (!info || info.frequency !== this.frequency) continue;
+      const checks = Number(info.checks);
+      vents.push({ id_tag, long_name, power: !!info.power, checks, excheck: !!(checks & 1), incheck: !!(checks & 2), direction: info.direction, external: Number(info.external), internal: Number(info.internal), extdefault: info.external === ONE_ATMOSPHERE, intdefault: info.internal === 0 });
     }
+    const scrubbers = [];
+    for (const [id_tag, long_name] of area.airScrubNames) {
+      const info = area.airScrubInfo.get(id_tag);
+      if (!info || info.frequency !== this.frequency) continue;
+      scrubbers.push({ id_tag, long_name, power: !!info.power, scrubbing: !!info.scrubbing, widenet: !!info.widenet, filter_types: info.filter_types ?? [] });
+    }
+    const modes = this.safetiesOff ? [...MODES, [AALARM_MODE_FLOOD, "Flood - Shuts off scrubbers and opens vents", 1] as const] : MODES;
+    const monitored: [string, string][] = [["pressure", "Pressure"], ["temperature", "Temperature"], ...Object.values(GASES).filter((g) => this.tlv[g.id]).map((g): [string, string] => [g.id, g.name])];
+    return {
+      vents,
+      scrubbers,
+      mode: this.mode,
+      modes: modes.map(([mode, name, danger]) => ({ name, mode, selected: this.mode === mode, danger: !!danger })),
+      thresholds: monitored.map(([env, name]) => ({ name, settings: TLV_LIMITS.map((val) => ({ env, val, selected: this.tlv[env][val] })) })),
+    };
+  }
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (this.buildstage !== 2) return false;
     if (action === "lock" && user.isType("/mob/living/silicon") && !this.wires?.isCut(WIRE_IDSCAN)) {
       this.locked = !this.locked;
       return true;
@@ -451,13 +432,11 @@ export class AirAlarm extends Machinery implements UIHost {
     const area = this.getTurf()?.area;
     if (!area) return false;
     const id = String(params.id_tag ?? "");
-    const value = Number(params.value);
     switch (action) {
       case "power":
       case "toggle_filter":
       case "widenet":
       case "scrubbing":
-      case "direction":
         this.sendSignal(id, { [action]: params.val }, user);
         break;
       case "excheck":
@@ -467,18 +446,22 @@ export class AirAlarm extends Machinery implements UIHost {
         this.sendSignal(id, { checks: Number(params.val) ^ 2 }, user);
         break;
       case "set_external_pressure":
-      case "set_internal_pressure":
-        if (!Number.isFinite(value)) return false;
+      case "set_internal_pressure": {
+        const value = await askNumber(user, this, "New target pressure:", Number((area as Area).airVentInfo.get(id)?.[action === "set_external_pressure" ? "external" : "internal"]) || 0);
+        if (value === null) return false;
         this.sendSignal(id, { [action]: value }, user);
         break;
+      }
       case "reset_external_pressure":
       case "reset_internal_pressure":
         this.sendSignal(id, { [action]: 1 }, user);
         break;
       case "threshold": {
         const t = own(this.tlv, params.env);
-        const v = String(params.var) as "min2" | "min1" | "max1" | "max2";
-        if (!t || !["min2", "min1", "max1", "max2"].includes(v) || !Number.isFinite(value)) return false;
+        const v = TLV_LIMITS.find((limit) => limit === params.var);
+        if (!t || !v) return false;
+        const value = await askNumber(user, this, `New ${v} for ${params.env}:`, t[v]);
+        if (value === null) return false;
         t[v] = value < 0 ? -1 : Math.round(value * 100) / 100;
         investigateLog(this, ` treshold value for ${params.env}:${v} was set to ${value} by ${keyName(user)}`, InvestigateSubject.Atmos);
         break;

@@ -104,6 +104,9 @@ export class Powersuit extends Item {
     super.initialize();
     this.cell = world.spawn<Cell>("/obj/item/stock_parts/cell/hyper", this);
   }
+  override getCell() {
+    return this.cell;
+  }
   has(id: string) {
     return this.modules.some((m) => m.moduleId === id);
   }

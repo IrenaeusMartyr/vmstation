@@ -169,6 +169,16 @@ export function setAiEmotion(ai: Mob, emotion: string) {
   statusDisplays.friend = emotion === "Friend Computer";
 }
 
+// ai/Login(): every AI display back to its neutral face
+world.events.on("aiStatusReset", () => {
+  for (const a of world.instancesOf(StatusDisplay)) if (a.isType("/obj/machinery/status_display/ai")) a.emotion = AI_EMOTIONS.Neutral;
+});
+
+// ai/death(): every AI display shows the blue screen
+world.events.on("aiStatusDisplaysBlueScreen", () => {
+  for (const a of world.instancesOf(StatusDisplay)) if (a.isType("/obj/machinery/status_display/ai")) a.emotion = AI_EMOTIONS.BSOD;
+});
+
 addVerb({
   name: "aistatus",
   label: "AI Status",

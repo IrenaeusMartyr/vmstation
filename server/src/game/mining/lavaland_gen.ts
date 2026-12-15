@@ -13,7 +13,6 @@ import { log, LogCategory } from "../../log";
 const DIR_ANGLE: Record<number, number> = { 1: 0, 5: 45, 4: 90, 6: 135, 2: 180, 10: 225, 8: 270, 9: 315 };
 const ANGLE_DIR: Record<number, number> = Object.fromEntries(Object.entries(DIR_ANGLE).map(([d, a]) => [a, Number(d)]));
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
-const CARDINALS = [1, 2, 4, 8];
 const angle2dir = (a: number) => ANGLE_DIR[((Math.round(a / 45) * 45) % 360 + 360) % 360];
 const dir2angle = (d: number) => DIR_ANGLE[d] ?? 0;
 const turn = (d: number, a: number) => angle2dir(dir2angle(d) - a);

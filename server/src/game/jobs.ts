@@ -28,6 +28,7 @@ import { addAntagRepChange, antagRepChange } from "./antag_rep";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "./blackbox";
 import { autoDeadmin } from "../admin/deadmin";
+import type { Movable } from "../engine/movable";
 
 /** DEADMIN_POSITION_*: the positions whose holders the auto-deadmin settings and preferences can deadmin */
 const enum DeadminPosition {
@@ -623,16 +624,8 @@ function joinRoundstartPoint(H: Mob, rank: string): void {
 
 /** JoinPlayerHere(): onto the spot, buckled in if it is a chair and that was asked for */
 function joinPlayerHere(dest: Atom, M: Mob, buckle: boolean): void {
-  const chair = dest as Atom & { buckledMobs?: Mob[] };
-  if (buckle && M instanceof Living && dest.isType("/obj/structure/chair") && chair.buckledMobs && !chair.buckledMobs.length && !M.buckledTo) {
-    // buckle_mob(M, FALSE, FALSE): no location check, and no message
-    M.forceMove(dest.getTurf()!);
-    M.buckledTo = dest as never;
-    chair.buckledMobs.push(M);
-    world.events.emit("movableBuckle", dest, M);
-    M.dir = dest.dir;
-    return;
-  }
+  // No location check, and no message
+  if (buckle && M instanceof Living && dest.isType("/obj/structure/chair") && (dest as Movable).buckleMob(M, false, false)) return;
   M.forceMove(dest.getTurf()!);
 }
 

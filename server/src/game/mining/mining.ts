@@ -1,18 +1,15 @@
 // Mining & lavaland. Ported from modules/mining. random ore veins, ores, the ORM, mining points,
 // the equipment vendor and kinetic accelerators. Lavaland gets loaded as its own z-level
-import { sendRcSignal, ReqPriority } from "../machinery/requests";
 import { EXPLODE_NONE } from "../explosion";
 import { doSparks } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { typeExists, isSubtype, initial } from "../../engine/typetree";
 import { ChangeTurfFlag } from "../../engine/turf";
 import { Mineral } from "../turfs/turfs";
-import { Machinery } from "../machinery/machinery";
 import { Card, Stack } from "../items/items";
 import { Human } from "../mobs/human";
 import type { UIHost } from "../ui";
@@ -23,8 +20,7 @@ import { getAccount } from "../economy";
 import { prompts } from "../input";
 import { MineralMachine } from "./processing";
 import { ACCESS } from "../access";
-import { log, LogCategory } from "../../log";
-import { prob, pick, rand, pickWeight } from "../util";
+import { prob, rand, pickWeight } from "../util";
 import { PENDING_CAVES } from "./lavaland_gen";
 import { SSblackbox, FeedbackType } from "../blackbox";
 

@@ -1,21 +1,19 @@
-// Shared pieces of the atmos device windows. The original used tgui templates (atmos_pump, atmos_filter,
-// atmos_mixer, thermomachine); these render the same fields and send the same actions and params as those
-// templates, as HTML pages in a tgui-style window.
-import { escapeHtml } from "../../engine/atom";
+// What the atmospherics windows share: numbers typed in, and clamping
+import type { Atom } from "../../engine/atom";
+import type { Mob } from "../../engine/mob";
+import { prompts } from "../input";
+import { canUseUI, type UIHost } from "../ui";
 
-/** A LabeledList row */
-export const row = (label: string, value: string) => `<div class='line'><div class='statusLabel'>${label}:</div><div class='statusValue'>${value}</div></div>`;
-/** A button; selected ones are highlighted. `prompt` asks for a value first, sent as params.value */
-export const btn = (act: string, label: string, params: Record<string, unknown> = {}, selected = false, prompt = "") =>
-  `<a href='#' class='${selected ? "linkOn" : ""}' data-act='${act}' data-p='${escapeHtml(JSON.stringify(params))}'${prompt ? ` data-prompt='${escapeHtml(prompt)}'` : ""}>${label}</a>`;
-export const page = (rows: string[]) => ({ html: `<div class='statusDisplay'>${rows.join("")}<div class='clearBoth'></div></div>` });
-
-/** A tgui numeric param: "max", "input" (prompted, arriving as params.value) or a number. null if nothing usable */
-export function numericParam(params: Record<string, unknown>, key: string, max: number): number | null {
-  const raw = params[key];
+/** input() as num|null in a ui_act(): null when cancelled, or when the user can't use the window any more */
+export async function askNumber(user: Mob, host: Atom & UIHost, prompt: string, value: number): Promise<number | null> {
+  const answer = await prompts.num(user, host.name, prompt, value);
+  return answer === null || !Number.isFinite(answer) || !canUseUI(user, host) ? null : answer;
+}
+/** A window's amount parameter: "max", "input" (asked for) or a number. null if nothing usable */
+export async function askedAmount(user: Mob, host: Atom & UIHost, raw: unknown, max: number, prompt: string, value: number): Promise<number | null> {
   if (raw === "max") return max;
-  const v = raw === "input" || raw === undefined ? Number(params.value) : Number(raw);
-  if (params.value === undefined && (raw === "input" || raw === undefined)) return null;
-  return Number.isFinite(v) ? v : null;
+  if (raw === "input") return askNumber(user, host, prompt, value);
+  const amount = Number(raw);
+  return raw !== undefined && raw !== null && raw !== "" && Number.isFinite(amount) ? amount : null;
 }
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

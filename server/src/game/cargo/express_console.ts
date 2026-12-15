@@ -10,7 +10,7 @@ import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { theStationAreas } from "../../engine/area";
 import { registerType } from "../../engine/registry";
-import { Computer } from "../machinery/computer";
+import { boardStateOf } from "../machinery/construction";
 import { Living } from "../mobs/living";
 import { Human, isBlockedTurf } from "../mobs/human";
 import { departmentBudgets, adjustDepartment } from "../economy";
@@ -213,6 +213,8 @@ export class ExpressConsole extends CargoConsole implements UIHost {
     if (this.emagged) return false;
     user?.visibleMessage(`<span class='warning'>${e(user.name)} swipes a suspicious card through ${e(this.name)}!</span>`, "<span class='notice'>You change the routing protocols, allowing the Supply Pod to land anywhere on the station.</span>");
     this.emagged = true;
+    const board = boardStateOf(this);
+    if (board) board.emagged = true;
     this.packinUp();
     return true;
   }

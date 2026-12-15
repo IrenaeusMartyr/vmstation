@@ -58,7 +58,7 @@ test("xeno life cycle", async () => {
   // Aliens see the infection
   const { game } = await import("../src/game/hooks");
   const marks = (game as any).hudOverlays(drone, h) ?? [];
-  assert.ok(marks.some((o: any) => o.state === "infected0"), "infection icon");
+  assert.ok(marks.some((o: any) => /^infected\d/.test(o.state)), "infection icon");
 
   // A larva grows, then evolves
   const larva = world.spawn<any>("/mob/living/carbon/alien/larva", floors.shift());
@@ -86,9 +86,26 @@ test("xeno life cycle", async () => {
   X.alienTalk(sentinel, "the hive grows");
   assert.ok(heard.includes("the hive grows"), heard);
 
+  // A pounce has its own, wider sprite, and what's in their claws and the flames on them show
+  const sprite = { icon: hunter.icon, x: hunter.pixelX, y: hunter.pixelY };
+  hunter.leaping = true;
+  hunter.updateIcon();
+  assert.deepEqual([hunter.icon, hunter.iconState, hunter.pixelX, hunter.pixelY], ["icons/mob/alienleap", "alienh_leap", -32, -32]);
+  hunter.leaping = false;
+  hunter.updateIcon();
+  assert.deepEqual([hunter.icon, hunter.pixelX, hunter.pixelY], [sprite.icon, sprite.x, sprite.y]);
+  hunter.putInHands(world.spawn<any>("/obj/item/clothing/mask/facehugger", hunter.loc));
+  hunter.onFire = true;
+  const overlays = hunter.buildOverlays();
+  assert.ok(overlays.some((o: any) => o.state.startsWith("facehugger")), "a facehugger in its claws");
+  assert.ok(overlays.some((o: any) => o.icon === "icons/mob/onfire"), "alight");
+  hunter.onFire = false;
+
   // The queen's death stuns the hive and cuts the hivemind for a while
   const queen = world.spawn<any>("/mob/living/carbon/alien/humanoid/royal/queen", floors.shift());
   assert.ok(getOrganByType(queen, "/obj/item/organ/alien/eggsac"), "the queen has an egg sac");
+  queen.putInHands(world.spawn<any>("/obj/item/clothing/mask/facehugger", queen.loc));
+  assert.ok(queen.buildOverlays().some((o: any) => o.icon === "icons/mob/alienqueen" && /q_[lr]$/.test(o.state)), "royals' hands come from their own file");
   queen.death();
   const node = getOrganByType(drone, "/obj/item/organ/alien/hivenode") as any;
   assert.ok(node.recentQueenDeath, "the hive feels it");

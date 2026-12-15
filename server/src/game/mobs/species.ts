@@ -1,6 +1,7 @@
 // /datum/species (modules/mob/living/carbon/human/species.dm): what a human is made of. Each mob has its own species
 // datum, made from a /datum/species type whose vars come from the typetree; the procs are below, and the species types
 // override them in classes of their own, registered by type
+import { NOT_FLYING } from "./living";
 import { COMBAT_MESSAGE_RANGE } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Human, SlotName } from "./human";
@@ -29,9 +30,10 @@ import { namesFile } from "../strings";
 import { getLumcount } from "../lighting";
 import { spriteAccessory, ColorSrc } from "./appearance_data";
 import { MobLayer, overlayLayer } from "./mob_layers";
-import { SpeciesTrait, MOVESPEED_ID_SPECIES, BulletAct } from "./species_defines";
+import { SpeciesTrait, MOVESPEED_ID_SPECIES, BulletAct, BODYTEMP_NORMAL, NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING } from "./species_defines";
 import { BODYPART_ORGANIC, BODYPART_ROBOTIC, FULL_DIGITIGRADE, SQUISHED_DIGITIGRADE, checkZone, ranZone, healOverallDamage, takeOverallDamage, healBodypartDamage, digitigradeLegSwap, type Bodypart } from "./bodyparts";
 import { randomBloodType, randomUniqueName, randomUniqueLizardName, lizardName, randomUniquePlasmamanName, plasmamanName, randomUniqueSquidName, squidName } from "./names";
+export { NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING } from "./species_defines";
 
 // ---- defines ----
 /** DWARFISM: the inert mutation species have unless they say otherwise */
@@ -42,12 +44,6 @@ export const HUNGER_FACTOR = 0.1;
 const MAX_SATIETY = 600;
 /** SANITY_DISTURBED */
 const SANITY_DISTURBED = 50;
-export const NUTRITION_LEVEL_FAT = 600;
-export const NUTRITION_LEVEL_FULL = 550;
-export const NUTRITION_LEVEL_ALMOST_FULL = 535;
-export const NUTRITION_LEVEL_FED = 350;
-export const NUTRITION_LEVEL_HUNGRY = 250;
-export const NUTRITION_LEVEL_STARVING = 150;
 /** BLOOD_VOLUME_MAXIMUM */
 const BLOOD_VOLUME_MAXIMUM = 2000;
 /** REAGENTS_METABOLISM */
@@ -69,7 +65,6 @@ const STANDARD_GRAVITY = 1;
 const COLD_SLOWDOWN_FACTOR = 20;
 const ETHEREAL_CHARGE_NORMAL = 50;
 // Temperature and pressure (__DEFINES/atmospherics.dm)
-export const BODYTEMP_NORMAL = 310.15;
 const BODYTEMP_COLD_DIVISOR = 6;
 const BODYTEMP_HEAT_DIVISOR = 15;
 const BODYTEMP_COOLING_MAX = -100;
@@ -463,7 +458,7 @@ export class Species {
     if (this.inherentTraits.includes(Trait.VirusImmune)) speciesHooks.cureDiseases(C);
     if (this.inherentTraits.includes(Trait.ToxImmune)) C.setToxLoss(0, true, true);
     if (this.inherentTraits.includes(Trait.NoMetabolism)) C.reagents.endMetabolization(C, true);
-    C.addMovespeedModifier(MOVESPEED_ID_SPECIES, this.speedmod);
+    C.addMovespeedModifier(MOVESPEED_ID_SPECIES, this.speedmod, NOT_FLYING);
     world.events.emit("speciesGain", C, this, oldSpecies);
   }
 
@@ -562,24 +557,29 @@ export class Species {
     return standing;
   }
 
-  /** handle_body(): lipstick, eyes, underwear, undershirt and socks */
-  handleBody(H: Human): Overlay[] {
+  /** The lips and the eyes on the head, if there is one to put them on */
+  handleFace(H: Human): Overlay[] {
     const standing: Overlay[] = [];
+    if (!H.getBodypart("head") || H.hasTrait(Trait.Husk)) return standing;
     const layer = overlayLayer(MobLayer.Body);
-    const HD = H.getBodypart("head");
     const face = this.offsetFeatures.face;
     const offset = (o: Overlay): Overlay => (face ? { ...o, px: (o.px ?? 0) + face[0], py: (o.py ?? 0) + face[1] } : o);
-    if (HD && !H.hasTrait(Trait.Husk)) {
-      // lipstick
-      if (H.lipStyle && this.has(SpeciesTrait.Lips)) standing.push(offset({ icon: "icons/mob/human_face", state: `lips_${H.lipStyle}`, layer, color: H.lipColor ?? undefined }));
-      // eyes
-      if (!this.has(SpeciesTrait.Noeyesprites)) {
-        const E = H.getOrganSlot("eye_sight") as { eyeIconState: string } | null;
-        const eye: Overlay = { icon: "icons/mob/human_face", state: E ? E.eyeIconState : "eyes_missing", layer };
-        if (this.has(SpeciesTrait.Eyecolor) && E) eye.color = H.eyeColor;
-        standing.push(offset(eye));
-      }
+    // lipstick
+    if (H.lipStyle && this.has(SpeciesTrait.Lips)) standing.push(offset({ icon: "icons/mob/human_face", state: `lips_${H.lipStyle}`, layer, color: H.lipColor ?? undefined }));
+    // eyes
+    if (!this.has(SpeciesTrait.Noeyesprites)) {
+      const E = H.getOrganSlot("eye_sight") as { eyeIconState: string } | null;
+      const eye: Overlay = { icon: "icons/mob/human_face", state: E ? E.eyeIconState : "eyes_missing", layer };
+      if (this.has(SpeciesTrait.Eyecolor) && E) eye.color = H.eyeColor;
+      standing.push(offset(eye));
     }
+    return standing;
+  }
+
+  /** handle_body(): lipstick, eyes, underwear, undershirt and socks */
+  handleBody(H: Human): Overlay[] {
+    const standing = this.handleFace(H);
+    const layer = overlayLayer(MobLayer.Body);
     // Underwear, Undershirts & Socks
     if (!this.has(SpeciesTrait.NoUnderwear)) {
       if (H.underwear) {

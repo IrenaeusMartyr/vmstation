@@ -2,24 +2,20 @@
 // machinery/sleeper.dm and machinery/dna_scanner.dm
 import { checkNapViolations } from "../economy";
 import { addFingerprint } from "../forensics";
-import { addQuirk } from "../quirks";
-import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { resolvedVars } from "../../engine/typetree";
 import { escapeHtml } from "../../engine/atom";
-import { registerType, create } from "../../engine/registry";
+import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
-import { Computer } from "../machinery/computer";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
-import { getOrgan, organs, Brain, type Organ } from "./organs";
+import { getOrgan, organs, Brain, type Organ, DEFIB_TIME_LIMIT } from "./organs";
 import { traumasOf, TRAUMA_RESILIENCE_SURGERY, TRAUMA_RESILIENCE_LOBOTOMY, TRAUMA_RESILIENCE_MAGIC, TRAUMA_RESILIENCE_ABSOLUTE } from "./traumas";
 import { undergoingCardiacArrest } from "./internal_organs/heart";
-import { DEFIB_TIME_LIMIT } from "./defib";
 import { diseasesOf, HIDDEN_SCANNER } from "../disease/disease";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { HULK } from "../genetics/mutation";
@@ -30,14 +26,12 @@ import { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_OKAY } from "../mo
 import { Carbon, Human } from "../mobs/human";
 import { getDamagedBodyparts } from "../mobs/bodyparts";
 import { Observer } from "../mobs/observer";
-import { Cell } from "../combat/weapons";
-import { reagentName, REAGENTS, Reagents } from "../reagents/holder";
+import { reagentName, REAGENTS } from "../reagents/holder";
 import type { UIHost } from "../ui";
-import { openUI, updateUIs, registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, pickNTake, displayTimeText, rand, englishList, capitalize } from "../util";
 import type { Player } from "../../net/player";
-import { Mob, Stat, Intent, CLICK_CD_BREAKOUT } from "../../engine/mob";
+import { Mob, Stat, CLICK_CD_BREAKOUT } from "../../engine/mob";
 
 // ---- health analyzer ----
 /** chemscan(): a health analyzer's reagent scan, also run by a medibot's examine */
@@ -436,7 +430,7 @@ export class Sleeper extends Machinery implements UIHost {
   }
 
   /** MouseDrop_T(): carbons only, put in by someone standing with hands */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (user.stat || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Carbon) || !user.isAdvancedToolUser()) return false;
     if (user instanceof Living && user.lying) return false;
     this.closeMachine(target);
@@ -658,7 +652,7 @@ export class DnaScanner extends Machinery {
     return true;
   }
   /** MouseDrop_T(): put someone in and shut the door */
-  async mouseDrop(target: Atom, user: Mob) {
+  override async mouseDrop(target: Atom, user: Mob) {
     if (user.stat || (user instanceof Living && (user.lying || user.incapacitated())) || !this.adjacent(user) || !user.adjacent(target) || !(target instanceof Carbon) || !user.isAdvancedToolUser()) return false;
     this.closeMachine(target);
     return true;

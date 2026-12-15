@@ -152,17 +152,17 @@ export class WheelyHeels extends Shoes {
     if (!(user.getSlot(SLOT_SHOES) instanceof WheelyHeels)) return void user.toChat("<span class='warning'>You must be wearing the wheely-heels to use them!</span>");
     if (!this.W.isOccupant(user)) this.wheelToggle = false;
     if (this.wheelToggle) {
-      this.W.unbuckle(user);
+      this.W.unbuckleMob(user);
       this.wheelToggle = false;
       return;
     }
     this.W.forceMove(user.getTurf());
-    void this.W.buckleMob(user, user);
+    this.W.buckleMob(user);
     this.wheelToggle = true;
   }
   override dropped(user: Mob) {
     if (this.wheelToggle && this.W && user instanceof Living) {
-      this.W.unbuckle(user);
+      this.W.unbuckleMob(user);
       this.wheelToggle = false;
     }
     this.wheelAction?.remove(user);
@@ -245,7 +245,7 @@ export class CowboyBoots extends Shoes {
     this.occupants = [];
   }
   /** MouseDrop_T(): snakes, headcrabs and larvae fit inside */
-  mouseDrop(target: Atom, user: Mob): boolean {
+  override mouseDrop(target: Atom, user: Mob): boolean {
     if (!(target instanceof Living) || !(user instanceof Living)) return false;
     if (user.stat || !user.mobilityItem || user.restrained() || !this.adjacent(user) || !user.adjacent(target) || target.stat === 2) return false;
     if (this.occupants.length >= this.maxOccupants) {

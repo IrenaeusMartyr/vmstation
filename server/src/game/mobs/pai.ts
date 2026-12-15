@@ -37,7 +37,6 @@ import type { SiliconCamera } from "../items/photography";
 import { airOf } from "../atmos/air";
 import { GASES, T0C } from "../atmos/gas";
 import { getDNA, hasDNA } from "../genetics/dna";
-import { SSticker } from "../ticker";
 import { openUI, registerUI } from "../ui";
 import { topicInReach } from "../browse";
 import { prompts } from "../input";
@@ -52,8 +51,6 @@ const ROLE_PAI = "pAI";
 /** MAX_NAME_LEN / MAX_MESSAGE_LEN */
 const MAX_NAME_LEN = 42;
 const MAX_MESSAGE_LEN = 1024;
-/** OXYLOSS: the suicide is suffocation */
-const OXYLOSS = 1 << 3;
 
 /** available_software: what a pAI can download, and its cost in RAM */
 const AVAILABLE_SOFTWARE: ReadonlyMap<string, number> = new Map([
@@ -284,7 +281,7 @@ export class PaiCard extends Item {
 
   /** alertUpdate(): a new personality was submitted */
   alertUpdate() {
-    this.audibleMessage(`<span class='info'>${e(this.name)} flashes a message across its screen, "Additional personalities available for download."</span>`);
+    this.audibleMessage(`<span class='info'>${e(this.name)} flashes a message across its screen, "Additional personalities available for download."</span>`, undefined, `<span class='notice'>${e(this.name)} vibrates with an alert.</span>`);
   }
 
   override empAct(severity: number) {
@@ -294,7 +291,19 @@ export class PaiCard extends Item {
 }
 
 export class Pai extends Silicon {
+  /** Process_Spacemove(): they get around in space with nothing to hold on to, slowly */
+  afterSpacemove(held: boolean): boolean {
+    if (held) this.removeMovespeedModifier("PAI_SPACEWALK");
+    else this.addMovespeedModifier("PAI_SPACEWALK", 2);
+    return true;
+  }
   override type = "/mob/living/silicon/pai";
+  override canBeBuckled(): boolean {
+    return false;
+  }
+  override canBeUnbuckled(): boolean {
+    return false;
+  }
 
   /** stripPanelUnequip(): prevents stripping */
   override async stripPanelUnequip(_what: Item, _who: Mob, _slot: string, _hand: number | null): Promise<void> {
@@ -557,6 +566,10 @@ export class Pai extends Silicon {
     this.addTimer(() => this.emittercool(), this.emittercd);
     this.density = true;
     const holder = card.loc;
+    if (holder?.isType("/obj/item/pda")) {
+      (holder as Pda).pai = null;
+      holder.visibleMessage(`<span class='notice'>${e(this.name)} ejects itself from ${e(holder.name)}!</span>`);
+    }
     if (holder instanceof Living) {
       if (card.itemFlags & NODROP) {
         this.toChat("<span class='warning'>Error: Unable to expand to mobile form. Chassis is restrained by some device or person.</span>");

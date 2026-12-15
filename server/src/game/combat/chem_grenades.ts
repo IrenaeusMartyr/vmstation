@@ -10,7 +10,6 @@ import { Mask } from "../items/clothing_speech";
 import path from "node:path";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
-import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -21,7 +20,6 @@ import { Reagents } from "../reagents/holder";
 import { ReagentContainer } from "../reagents/containers";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Clothing } from "../items/items";
 import { NODROP } from "../../engine/mob";
 import { ExplosiveWires, type Wires } from "../wires";
 import { ProxSensor, Timer } from "../items/assembly";
@@ -34,8 +32,6 @@ import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { chemSplash } from "../reagents/chem_splash";
 import { log, LogCategory } from "../../log";
-
-const reagentName = (p: string) => String(resolvedVars(p).name ?? p.split("/").pop());
 
 const e = escapeHtml;
 export const GRENADE_EMPTY = 1;

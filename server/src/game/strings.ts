@@ -29,8 +29,9 @@ export function namesFile(name: string): string[] {
   return l.length ? l : ["Nameless"];
 }
 
-export function jsonStrings<T = any>(file: string): T {
-  return readJson(path.join(DATA, "strings", file)) as T;
+/** strings(): a JSON list from the strings directory, or another one under the data */
+export function jsonStrings<T = any>(file: string, directory = "strings"): T {
+  return readJson(path.join(DATA, directory, file)) as T;
 }
 
 const jsonCache = new Map<string, Record<string, string[]>>();

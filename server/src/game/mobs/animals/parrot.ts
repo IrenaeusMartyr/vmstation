@@ -5,9 +5,6 @@
 import { BulletAct } from "../../../engine/atom";
 import type { Projectile } from "../../combat/weapons";
 import { twitterize } from "../../twitterize";
-import fs from "node:fs";
-import path from "node:path";
-import os from "node:os";
 import { world } from "../../../engine/world";
 import { escapeHtml as e, type Atom } from "../../../engine/atom";
 import { Intent, Stat, type Mob } from "../../../engine/mob";
@@ -24,19 +21,15 @@ import { RADIO_CHANNELS } from "../../communications";
 import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../../speech";
 import { ITALICS, REDUCE_RANGE } from "../../../engine/item";
 import { RADIO_KEYS } from "../../speech";
-import { DATA } from "../../../config";
-import { readJson } from "../../../util/json";
-import { CARDINALS, dirTo } from "@vmstation/shared";
+import { NPC_SAVES, readNpcSave, writeNpcSave } from "../../npc_saves";
+import { CARDINALS } from "@vmstation/shared";
 import { pick, prob, rand } from "../../util";
 import { openUI } from "../../ui";
 import { addVerb } from "../../verbs";
-import { perchOnShoulder, unbuckleRider } from "../carrying";
 import { SSticker } from "../../ticker";
+import { makeDisease, forceContractDisease, type ParrotPossession } from "../../disease/disease";
 
 const WEIGHT_CLASS_SMALL = 2;
-const SAVES = process.env.VMSTATION_ENV === "testing" ? path.join(os.tmpdir(), `vmstation-npc-saves-${process.pid}`) : path.join(DATA, "runtime/npc_saves");
-/** A world tick, in deciseconds: walk_to()'s lag is counted in them */
-const TICK_LAG = 0.5;
 
 /** One action and at most one intent at a time */
 export enum ParrotState {
@@ -120,9 +113,7 @@ export class Parrot extends SimpleAnimal {
   }
 
   private leaveShoulder() {
-    const B = this.buckledTo;
-    if (B instanceof Living) unbuckleRider(B, this);
-    this.buckledTo = null;
+    this.buckledTo?.unbuckleMob(this, true);
   }
 
   /** Hear(): half of what others say goes in the buffer; only a tenth of what comes over the radio */
@@ -645,7 +636,7 @@ export class Parrot extends SimpleAnimal {
       for (const H of this.visibleMovables(1)) {
         if (!(H instanceof Human)) continue;
         // Already has a parrot, or a slime
-        if (H.buckledMobs.length >= 1) continue;
+        if (H.buckledMobs.length >= H.maxBuckledMobs) continue;
         this.perchOnHuman(H);
         return;
       }
@@ -662,7 +653,7 @@ export class Parrot extends SimpleAnimal {
 
   perchOnHuman(H: Human) {
     this.forceMove(H.getTurf());
-    if (!perchOnShoulder(H, this)) return;
+    if (!H.buckleMob(this, true)) return;
     this.pixelY = 9;
     this.pixelX = pick([-8, 8]);
     this.iconState = this.iconSit;
@@ -697,7 +688,7 @@ parrotVerb("parrot_toggle_mode", "Toggle mode", (P) => P.toggleMode());
 export function loadPoly(): void {
   for (const P of world.mobs) {
     if (!(P instanceof Poly) || P.stat === Stat.Dead) continue;
-    twitterize(P.speechBuffer, SAVES, "polytalk");
+    twitterize(P.speechBuffer, NPC_SAVES, "polytalk");
     // Who's been duping the bird?!
     break;
   }
@@ -744,12 +735,8 @@ export class Poly extends Parrot {
   }
 
   readMemory() {
-    let json: Record<string, unknown> | null = null;
-    try {
-      json = readJson(path.join(SAVES, "Poly.json")) as Record<string, unknown>;
-    } catch {
-      return;
-    }
+    const json = readNpcSave("Poly");
+    if (!json) return;
     this.speechBuffer = Array.isArray(json?.phrases) ? (json.phrases as string[]) : [];
     this.roundsSurvived = Number(json?.roundssurvived) || 0;
     this.longestSurvival = Number(json?.longestsurvival) || 0;
@@ -767,12 +754,7 @@ export class Poly extends Parrot {
       data.longestsurvival = this.roundsSurvived + 1 > this.longestSurvival ? this.roundsSurvived + 1 : this.longestSurvival;
       data.longestdeathstreak = this.longestDeathstreak;
     }
-    try {
-      fs.mkdirSync(SAVES, { recursive: true });
-      fs.writeFileSync(path.join(SAVES, "Poly.json"), JSON.stringify(data));
-    } catch {
-      // The data folder isn't writable; Poly forgets
-    }
+    writeNpcSave("Poly", data);
   }
 
   /** A record holder, or one time in 150, comes back as a ghost */
@@ -823,7 +805,9 @@ export class PolyGhost extends Poly {
 
   possess(H: Human) {
     this.forceMove(H);
-    world.events.emit("parrotPossess", H, this);
+    const P = makeDisease("/datum/disease/parrot_possession") as ParrotPossession;
+    P.parrot = this;
+    forceContractDisease(H, P);
     this.parrotInterest = null;
     H.visibleMessage(`<span class='danger'>${e(this.name)} dive bombs into ${e(H.name)}'s chest and vanishes!</span>`, `<span class='userdanger'>${e(this.name)} dive bombs into your chest, vanishing! This can't be good!</span>`);
   }

@@ -3,13 +3,13 @@
 // gas around it (plasma and oxygen feed it, nitrogen cools it, CO2 stops its power decaying, N2O helps it take the
 // heat), pulses radiation the collectors turn into power, and starts zapping, pulling and spawning anomalies when it
 // runs too hot. Damaged past its limit, it counts down and collapses into a singularity.
-import { BulletAct } from "../../engine/atom";
+import { BulletAct, EmpProtect } from "../../engine/atom";
 import { LoopingSound } from "../looping_sound";
 import { world } from "../../engine/world";
 import { TimerFlag, type TimerId } from "../../engine/datum";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Intent } from "../../engine/mob";
+import { Intent, MessageType } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
@@ -50,6 +50,7 @@ import { ABSTRACT } from "../../engine/item";
 import { MOVE_FORCE_EXTREMELY_STRONG } from "../../engine/movable";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 import { fingerprintsLast } from "../forensics";
+import { SupermatterScalpel } from "../items/theft_tools";
 
 const e = escapeHtml;
 
@@ -552,18 +553,14 @@ export class Supermatter extends PowerMachine {
       radiationPulse(this, 50, 3);
       return true;
     }
-    if (w.isType("/obj/item/scalpel/supermatter")) {
-      const scalpel = w as Item & { usesLeft?: number };
+    if (w instanceof SupermatterScalpel) {
       user.toChat(`<span class='notice'>You carefully begin to scrape ${e(this.name)} with ${e(w.name)}...</span>`);
-      if (await w.useTool(this, user, 60, 100)) {
-        if (scalpel.usesLeft) {
-          user.toChat(`<span class='danger'>You extract a sliver from ${e(this.name)}. ${e(this.name)} begins to react violently!</span>`);
-          world.spawn("/obj/item/nuke_core/supermatter_sliver", this.getTurf());
-          this.matterPower += 800;
-          scalpel.usesLeft--;
-          if (!scalpel.usesLeft) user.toChat(`<span class='notice'>A tiny piece of ${e(w.name)} falls off, rendering it useless!</span>`);
-        } else user.toChat(`<span class='warning'>You fail to extract a sliver from ${e(this.name)}! ${e(w.name)} isn't sharp enough anymore.</span>`);
-      }
+      if (!(await w.useTool(this, user, 60, 100))) return true;
+      if (!w.usesLeft) return user.toChat(`<span class='warning'>You fail to extract a sliver from ${e(this.name)}! ${e(w.name)} isn't sharp enough anymore.</span>`), true;
+      user.toChat(`<span class='danger'>You extract a sliver from ${e(this.name)}. ${e(this.name)} begins to react violently!</span>`);
+      world.spawn("/obj/item/nuke_core/supermatter_sliver", this.dropLocation());
+      this.matterPower += 800;
+      if (!--w.usesLeft) user.toChat(`<span class='notice'>A tiny piece of ${e(w.name)} falls off, rendering it useless!</span>`);
       return true;
     }
     if (user.dropItem(w)) {
@@ -613,8 +610,8 @@ export class Supermatter extends PowerMachine {
     for (const a of world.inRange(this, 10)) {
       if (!(a instanceof Living)) continue;
       investigateLog(this, `has irradiated ${keyName(a)} after consuming ${am?.name ?? ""}.`, InvestigateSubject.Supermatter);
-      if (seen.has(a)) a.toChat(`<span class='danger'>As ${e(this.name)} slowly stops resonating, you find your skin covered in new radiation burns.</span>`);
-      else a.toChat("<span class='italics'>You hear an unearthly ringing and notice your skin is covered in fresh radiation burns.</span>");
+      if (seen.has(a)) a.showMessage(`<span class='danger'>As ${e(this.name)} slowly stops resonating, you find your skin covered in new radiation burns.</span>`, MessageType.Visual, "<span class='danger'>The unearthly ringing subsides and you notice you have new radiation burns.</span>", MessageType.Audible);
+      else a.showMessage("<span class='italics'>You hear an unearthly ringing and notice your skin is covered in fresh radiation burns.</span>", MessageType.Audible);
     }
   }
 
@@ -726,6 +723,10 @@ export class Emitter extends PowerMachine {
   charge = 0;
   /** last_projectile_params: the angle and the place in the clicked icon the prototype's operator last aimed at */
   lastProjectileParams: [number, number, number] | null = null;
+
+  override get empProtection() {
+    return EmpProtect.Self | EmpProtect.Wires;
+  }
 
   override initialize() {
     super.initialize();
@@ -1137,6 +1138,7 @@ export class RadCollector extends PowerMachine {
     return true;
   }
   override multitoolAct(user: Mob) {
+    if (!isStationLevel(this.z) && !SSresearch.scienceTech) return user.toChat(`<span class='warning'>${e(this.name)} isn't linked to a research system!</span>`), true;
     if (this.locked) return user.toChat(`<span class='warning'>${e(this.name)} is locked!</span>`), true;
     if (this.active) return user.toChat(`<span class='warning'>${e(this.name)} is currently active, producing ${this.bitcoinmining ? "research points" : "power"}.</span>`), true;
     this.bitcoinmining = !this.bitcoinmining;

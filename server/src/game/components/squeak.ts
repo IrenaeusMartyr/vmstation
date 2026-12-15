@@ -7,8 +7,6 @@ import { Movable } from "../../engine/movable";
 import { ABSTRACT, Item, type ItemAttachment } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { pickWeight, prob } from "../util";
-import type { Turf } from "../../engine/turf";
-import { hasGravity } from "../power/gravity";
 
 const DEFAULT_SQUEAK_SOUNDS: Record<string, number> = { "sound/items/toysqueak1.ogg": 1, "sound/items/toysqueak2.ogg": 1, "sound/items/toysqueak3.ogg": 1 };
 

@@ -37,9 +37,9 @@ test("uniforms and accessories", async () => {
   assert.equal(suit.bodyPartsCovered, covered, "back to normal");
 
   // Suit sensors through the picker
-  await handleUIAction({ mob: crew } as any, "suitsensors:x", "set", { suit: suit.id, mode: 0 });
+  suit.setSensorMode(crew, 0);
   assert.equal(suit.sensorMode, 0);
-  await handleUIAction({ mob: crew } as any, "suitsensors:x", "set", { suit: suit.id, mode: 3 });
+  suit.setSensorMode(crew, 3);
   assert.equal(suit.sensorMode, 3);
 
   // Pinning a medal with a commendation

@@ -16,6 +16,7 @@ import { ReagentFlag } from "../game/reagents/reagent_flags";
 import { world } from "./world";
 import { dmiPath } from "./iconpaths";
 import { initial } from "./typetree";
+import { logCombat } from "../log";
 
 /** NOJAUNT_1: jaunting and incorporeal movement can't enter (transit space, the Hilbert hotel, multicam rooms) */
 export const NOJAUNT_1 = 1 << 0;
@@ -63,6 +64,16 @@ interface ReagentHolderView {
   readonly total: number;
 }
 
+
+/** set_light() brings a smaller range up to this, just barely brighter than the soft light around players */
+const MINIMUM_USEFUL_LIGHT_RANGE = 1.4;
+
+/** EMP_PROTECT_SELF, _CONTENTS and _WIRES */
+export enum EmpProtect {
+  Self = 1 << 0,
+  Contents = 1 << 1,
+  Wires = 1 << 2,
+}
 
 export class Atom extends Datum {
   override type = "/atom";
@@ -183,7 +194,12 @@ export class Atom extends Datum {
   get maptext() { return this._maptext; }
   set maptext(v: string | null) { if (v !== this._maptext) { this._maptext = v; this.changed(); } }
   get lightRange() { return this._lightRange; }
-  set lightRange(v: number) { if (v !== this._lightRange) { this._lightRange = v || 0; this.lightChanged(); } }
+  set lightRange(v: number) {
+    v = v > 0 ? Math.max(v, MINIMUM_USEFUL_LIGHT_RANGE) : v || 0;
+    if (v === this._lightRange) return;
+    this._lightRange = v;
+    this.lightChanged();
+  }
   get lightPower() { return this._lightPower; }
   set lightPower(v: number) { if (v !== this._lightPower) { this._lightPower = v; this.lightChanged(); } }
   get lightColor() { return this._lightColor; }
@@ -195,6 +211,12 @@ export class Atom extends Datum {
   }
   get overlays() { return this._overlays; }
 
+  /** Icon smoothing (icon_smoothing.dm): how the atom joins up with the types in canSmoothWith, or with its own type */
+  smooth = 0;
+  canSmoothWith: string[] | null = null;
+  /** The corners it's drawn with, set by smooth_icon() */
+  smoothCorners: Overlay[] | null = null;
+
   /** Something visual changed, tell the netcode */
   changed() {
     this.appearanceVersion++;
@@ -203,7 +225,8 @@ export class Atom extends Datum {
   /** Like tg's update_icon(). override updateIconState and buildOverlays, call this */
   updateIcon() {
     this.updateIconState();
-    this._overlays = this.addedOverlays.length ? [...this.buildOverlays(), ...this.addedOverlays] : this.buildOverlays();
+    const own = this.buildOverlays();
+    this._overlays = this.smoothCorners || this.addedOverlays.length ? [...(this.smoothCorners ?? []), ...own, ...this.addedOverlays] : own;
     this.changed();
   }
   /** add_overlay()/cut_overlay(): overlays other code puts on this atom, kept across icon updates */
@@ -235,6 +258,10 @@ export class Atom extends Datum {
   }
   /** set iconState based on whatever state you're in */
   updateIconState() {}
+  /** COMSIG_ATOM_CANREACH: whether what's inside can be reached through it */
+  canReachReact(): boolean {
+    return true;
+  }
   /** return the overlays this atom should have right now */
   buildOverlays(): Overlay[] {
     return [];
@@ -618,7 +645,7 @@ export class Atom extends Datum {
     world.events.emit("hulkAttacked", this, user);
     if (doesAttackAnimation) {
       user.changeNextMove(8);
-      world.events.emit("logCombat", user, this, "punched", "hulk powers");
+      logCombat(user, this, "punched", "hulk powers");
       user.doAttackAnimation(this, null, "smash");
     }
     return false;
@@ -690,8 +717,17 @@ export class Atom extends Datum {
   radFlags = 0;
   /** temperature_expose: a gas reaction on your tile got hot enough to burn */
   temperatureExpose(air: unknown, temperature: number, volume: number): void {}
-  /** EMP pulse. severity 1 = heavy, 2 = light */
-  empAct(severity: number): void {}
+  /** empprotection.dm: what an EMP can't reach of it */
+  get empProtection(): number {
+    return 0;
+  }
+  /** emp_act(): an EMP, 1 heavy or 2 light, pulses its wires. Gives back what of it is protected */
+  empAct(severity: number): number | void {
+    world.events.emit("empAct", this, severity);
+    const protection = this.empProtection;
+    if (!(protection & EmpProtect.Wires)) (this as { wires?: { empPulse?(): void } }).wires?.empPulse?.();
+    return protection;
+  }
   /** singularity_act(): eaten by a singularity of current_size; what it's worth to it (nothing, and untouched, here) */
   singularityAct(_currentSize = 0, _S: Atom | null = null): number {
     return 0;
@@ -774,8 +810,8 @@ export class Atom extends Datum {
     // mob/visible_message(): a mob's self_message goes to the mob itself
     world.visibleMessage(this, msg, selfMsg, blindMsg, self !== undefined ? self : this.isType("/mob") ? (this as unknown as Mob) : null, range);
   }
-  audibleMessage(msg: string, range = 7) {
-    world.audibleMessage(this, msg, range);
+  audibleMessage(msg: string, range = 7, deafMsg?: string) {
+    world.audibleMessage(this, msg, range, deafMsg);
   }
   playSound(file: string | null | undefined, volume = 50, vary = false, extraRange = 0) {
     if (file) world.playSound(this, file, volume, vary, extraRange);
@@ -813,4 +849,15 @@ export function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;")
     .replace(/`/g, "&#96;");
+}
+
+/**
+ * new /mutable_appearance(other): another atom with everything drawn over it, as overlays for this one to wear. They
+ * keep their own order, spread between `layer` and `layer + depth`
+ */
+export function pictureOf(other: Atom, { px = 0, py = 0, dir = 0, layer = 0, depth = 0.1 }: { px?: number; py?: number; dir?: number; layer?: number; depth?: number } = {}): Overlay[] {
+  const base: Overlay = { icon: other.icon, state: other.iconState, layer: 0 };
+  if (other.color) base.color = other.color;
+  const parts = [base, ...other.overlays].sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0));
+  return parts.map((part, i) => ({ ...part, dir: dir || part.dir, px: (part.px ?? 0) + px, py: (part.py ?? 0) + py, layer: layer + ((i + 1) / (parts.length + 1)) * depth }));
 }
