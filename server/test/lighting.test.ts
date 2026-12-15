@@ -88,13 +88,15 @@ test("lighting test map", async () => {
   assert.ok(!flare.on && flare.lightRange === 0 && flare.iconState === "flare-empty", "burnt out");
 });
 
-test("the lighting packet covers what the player can't see", async () => {
+test("the lighting packet covers the lights that reach what the player sees, seen or not", async () => {
   const { world } = await import("../src/engine/world");
   const { Player } = await import("../src/net/player");
   const lvl = world.loadSpaceLevel("light packet", "space", 40, 40, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
-  // A wall between us and a lamp around the corner
+  // Open space is lit everywhere and takes no light: make it a place where lamps matter
+  at(18, 20).area.dynamicLighting = true;
+  // A wall between us and a lamp around the corner, near enough that it lights the wall's far corners
   for (let y = 10; y <= 30; y++) world.changeTurf(at(22, y), "/turf/closed/wall");
   const lamp = world.spawn<any>("/obj/item/flashlight/lamp", at(25, 20));
   assert.ok(lamp.lightRange > 0);
@@ -106,10 +108,14 @@ test("the lighting packet covers what the player can't see", async () => {
   const f = p.buildFrame();
   assert.ok(!f.add.some((s: any) => s.id === lamp.id), "the lamp itself is out of sight");
   const L = f.lighting;
-  assert.ok(L.sources.some((s: any) => s.x === 25 && s.y === 20), "but its light is in the lighting data");
+  assert.ok(L.sources.some((s: any) => s.x === 25 && s.y === 20), "but its light reaches what is in sight, so it is in the lighting data");
   const bit = (x: number, y: number) => L.opaque[(L.y0 - y) * L.w + (x - L.x0)];
   assert.equal(bit(22, 20), "1", "the wall is opaque");
   assert.equal(bit(25, 20), "0");
+  // One whose light stops short of anything in sight is not (a modified client could follow it through the wall)
+  const far = world.spawn<any>("/obj/item/flashlight/flare", at(33, 20));
+  Object.assign(far, { lightRange: 3, lightPower: 1 });
+  assert.ok(!(p.buildFrame()?.lighting ?? L).sources.some((s: any) => s.x === 33), "a light behind the wall, out of reach");
   // A light carried by someone shines from them
   const torch = world.spawn<any>("/obj/item/flashlight", at(18, 21));
   h.putInHands(torch);

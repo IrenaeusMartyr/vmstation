@@ -1015,7 +1015,7 @@ registerUI("mandate", (p, action, params) => {
   const scepter = world.get(Number(params.scepter));
   const t = world.get(Number(params.turf));
   const user = p.mob;
-  if (action !== "issue" || !user || !(scepter instanceof MandateScepter) || !(t && t.isTurf()) || scepter.loc !== user) return;
+  if (action !== "issue" || !user || !(scepter instanceof MandateScepter) || !(t && t.isTurf()) || scepter.loc !== user || !user.adjacent(t) || user.incapacitated()) return;
   void issueMandate(scepter, t as Turf, user, String(params.text ?? ""));
 });
 

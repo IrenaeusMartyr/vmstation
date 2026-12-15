@@ -40,8 +40,18 @@ export function isAdminAdvancedProcCall(p: Player | null): boolean {
   return !!p && adminProcCaller === p.userkey;
 }
 
+/**
+ * Where an admin-called proc may not reach: sign-in and sessions, the console (its commands carry no rights check of
+ * their own), the settings and their secrets, the database, and the helpers that read and write any path on the disk
+ */
+const NO_PROCCALL = [/^auth\//, /^console\//, /^database\//, /^config\.ts$/, /^log\.ts$/, /^util\/json\.ts$/, /^game\/twitterize\.ts$/];
+export const procCallRefused = (file: string) => {
+  const rel = path.relative(SRC, file).split(path.sep).join("/");
+  return rel.startsWith("..") || NO_PROCCALL.some((r) => r.test(rel));
+};
+
 /** The modules exporting a function of this name: "/proc/name" in the original */
-function findGlobalProc(procname: string): string | null {
+export function findGlobalProc(procname: string): string | null {
   const pattern = new RegExp(`^export (?:async )?function ${procname.replace(/[^A-Za-z0-9_$]/g, "")}\\b`, "m");
   const walk = (dir: string): string | null => {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -49,7 +59,7 @@ function findGlobalProc(procname: string): string | null {
       if (ent.isDirectory()) {
         const found = walk(full);
         if (found) return found;
-      } else if (ent.name.endsWith(".ts") && pattern.test(fs.readFileSync(full, "utf8"))) return full;
+      } else if (ent.name.endsWith(".ts") && !procCallRefused(full) && pattern.test(fs.readFileSync(full, "utf8"))) return full;
     }
     return null;
   };

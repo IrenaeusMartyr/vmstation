@@ -2,8 +2,11 @@
 // handler by one of its keys. Handlers needing the comms key get "Bad Key" without it. send2otherserver() is the
 // sending half, every cross_server in turn.
 import type { Express } from "express";
-import { settings } from "../config";
+import crypto from "node:crypto";
+import { secret, settings } from "../config";
 import { log, LogCategory } from "../log";
+import { clientIp } from "./client_ip";
+import { limitByAddress } from "./rate_limit";
 
 interface WorldTopic {
   /** require_comms_key */
@@ -14,6 +17,8 @@ interface WorldTopic {
 }
 
 const topicHandlers = new Map<string, WorldTopic>();
+/** The header the comms key travels in */
+export const COMMS_KEY_HEADER = "x-comms-key";
 
 /** A /datum/world_topic subtype, by its keyword */
 export function registerWorldTopic(keyword: string, handler: WorldTopic) {
@@ -23,7 +28,7 @@ export function registerWorldTopic(keyword: string, handler: WorldTopic) {
 }
 
 /** world/Topic(): the first handler whose keyword is among the input's keys */
-export function worldTopic(T: string, addr: string): string | void {
+export function worldTopic(T: string, addr: string, headerKey?: string): string | void {
   const input = new Map(new URLSearchParams(T));
   let handler: WorldTopic | undefined;
   for (const [keyword, H] of topicHandlers) {
@@ -32,31 +37,52 @@ export function worldTopic(T: string, addr: string): string | void {
       break;
     }
   }
-  if ((!handler || handler.log) && settings.comms.logWorldTopic) log(LogCategory.Topic, `"${T}", from:${addr}`);
+  // The key is never written down, wherever it came
+  if ((!handler || handler.log) && settings.comms.logWorldTopic) log(LogCategory.Topic, `"${T.replace(/(^|&)key=[^&]*/g, "$1key=***")}", from:${addr}`);
   if (!handler) return;
-  // TryRun()
-  const keyValid = settings.comms.key === input.get("key");
+  // TryRun(): the key from its header, or from the query string as older servers send it
+  const keyValid = commsKeyValid(headerKey ?? input.get("key"));
   if (handler.requireCommsKey && !keyValid) return "Bad Key";
   input.delete("key");
   return handler.run(input);
 }
 
+/** The comms key, compared in constant time. With no key configured nothing is valid: an empty key is not a key */
+export function commsKeyValid(given: string | undefined): boolean {
+  const key = secret("commsKey");
+  if (!key || typeof given !== "string") return false;
+  const a = crypto.createHash("sha256").update(key).digest();
+  const b = crypto.createHash("sha256").update(given).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 /** send2otherserver(): a message for every allied server, the type its handler's keyword */
 export function send2otherserver(source: string, msg: string, type = "Ahelp") {
-  const commsKey = settings.comms.key;
+  const commsKey = secret("commsKey");
   if (!commsKey) return;
-  const message = new URLSearchParams({ message_sender: source, message: msg, source: `(${settings.comms.crossCommsName})`, key: commsKey });
+  const message = new URLSearchParams({ message_sender: source, message: msg, source: `(${settings.comms.crossCommsName})` });
   const params = `${message.toString()}&${encodeURIComponent(type)}`;
   for (const address of Object.values(settings.comms.crossServer)) {
+    // The key must never cross the network in the clear
+    if (!/^https:/i.test(address) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(address)) {
+      log(LogCategory.Topic, `not sending to ${address}: VMSTATION_CROSS_SERVER addresses must be https`);
+      continue;
+    }
     // world.Export(): fire and forget
-    fetch(`${address}?${params}`).catch(() => undefined);
+    // the key in a header: query strings end up in proxy and access logs
+    fetch(`${address}?${params}`, { headers: { [COMMS_KEY_HEADER]: commsKey }, redirect: "error" }).catch(() => undefined);
   }
 }
 
+/** Whether other servers have anything to reach here: only with a comms key set */
+export const crossCommsOn = () => !!secret("commsKey");
+
 export function installWorldTopicRoute(app: Express) {
-  app.get("/topic", (req, res) => {
+  app.get("/topic", limitByAddress(30, 60_000), (req, res) => {
+    // With cross-server comms off there is no /topic at all
+    if (!crossCommsOn()) return void res.status(404).end();
     const q = req.originalUrl.indexOf("?");
-    const out = worldTopic(q >= 0 ? req.originalUrl.slice(q + 1) : "", req.ip ?? "");
+    const out = worldTopic(q >= 0 ? req.originalUrl.slice(q + 1) : "", clientIp(req), req.get(COMMS_KEY_HEADER));
     res.type("text/plain").send(out ?? "");
   });
 }

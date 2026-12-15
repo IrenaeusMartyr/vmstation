@@ -109,6 +109,10 @@ class Questionnaire:
             print("  Pick one of the numbers.")
 
 
+def yes_no(question):
+    return input(f"{question} [y/N]: ").strip().lower() in ("y", "yes")
+
+
 def section(title):
     print()
     print(f"---- {title} ----")
@@ -157,7 +161,7 @@ def run(q):
         for key in ("DISCORD_GUILD", "DISCORD_GUILD_INVITE", "DISCORD_GUILD_ROLE"):
             q.set(key, "")
     session = q.default("SESSION_SECRET")
-    if not session or session.startswith("change-me"):
+    if not session or session.startswith("change-me") or len(session) < 32:
         q.set("SESSION_SECRET", secrets.token_urlsafe(48))
         print("A new session secret was generated.")
 
@@ -165,15 +169,19 @@ def run(q):
     admins = [a for a in q.default("ADMINS").split(",") if a.strip()]
     if admins and all(a.startswith("spessman") for a in admins):
         admins = []  # the .env placeholders
-    print("Admins are Discord usernames (or user ids) with a rank: " + ", ".join(RANKS) + ".")
+    print("Admins are Discord user ids with a rank: " + ", ".join(RANKS) + ".")
+    print("  To copy an id: Discord's Settings > Advanced > Developer Mode, then right-click the person > Copy User ID.")
+    print("  An exact username also works, but usernames can change hands and ids can't.")
     if admins:
         print("Now: " + ", ".join(admins))
     if not admins or q.yes("Change the admins?", False):
         admins = []
         while True:
-            name = input("Discord username of an admin (empty when done): ").strip().lower()
+            name = input("Discord user id of an admin (empty when done): ").strip().lower()
             if not name:
                 break
+            if not name.isdigit() and not yes_no(f"  '{name}' is not an id. Use it as a Discord username anyway?"):
+                continue
             rank = ""
             while rank not in RANKS:
                 rank = input(f"  {name}'s rank [gamemaster]: ").strip().lower() or "gamemaster"

@@ -91,6 +91,12 @@ Welcome to /vm/station!
 - **rscadd** CLUWNE BANS: a cluwne-banned player can't leave their body, every word they say (OOC and LOOC too) comes out as a honk, they get a clown's name, and their airhorn hands can't use anything except airlocks.
 - **rscadd** the round log records every bank account change and every shuttle call, recall and move.
 - **rscadd** hosts: run it as a systemd service with `build/install-service.sh`, and attach to the server console with the `vmstation` command. it can sit behind Cloudflare.
+- **rscadd** Kosmicheskaya Stantsiya 13, the old russian derelict, can be found in space again.
+- **bugfix** THE EMITTERS WORK. box's start welded down and powered, reflectors reflect, and the beams reach the crystal. reflectors can be turned, welded, repaired and built in all three kinds.
+- **bugfix** the supermatter dusts animals, aliens and cyborgs that touch it, takes the brain of anyone who grabs it with their mind, and no longer glows brighter with power. rad collectors make research points and money from tritium and oxygen again.
+- **rscadd** the prototype emitter: sit in it and aim it yourself.
+- **bugfix** Conceal Runes hides engraved floors instead of giving up at the first one.
+- **tweak** the server is a lot harder to cheat or break into. you'll have to sign in once more.
 
 #### Fixes from the issue list
 - **bugfix** lathe designs show real material costs. (#61)

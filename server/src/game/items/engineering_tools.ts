@@ -197,7 +197,7 @@ registerUI("paintjob", (p, _action, params) => {
   const door = world.get(Number(params.door));
   const painter = world.get(Number(params.painter));
   const m = p.mob;
-  if (!m || !(painter instanceof AirlockPainter) || !door?.isType("/obj/machinery/door/airlock")) return;
+  if (!m || !(painter instanceof AirlockPainter) || !m.isHolding(painter) || !door?.isType("/obj/machinery/door/airlock")) return;
   (door as Atom & { applyPaintjob(job: string, W: Item, user: Mob): void }).applyPaintjob(String(params.choice), painter, m);
 });
 

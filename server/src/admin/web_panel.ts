@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Player } from "../net/player";
 import { db, type PastRound, type RoundRecords } from "../database/db";
-import { LOG_DIR } from "../log";
+import { ADDRESS_LOG, LOG_DIR, readLogFile } from "../log";
 import { world } from "../engine/world";
 import { Living } from "../game/mobs/living";
 import { Observer, ghostize, makeObserver } from "../game/mobs/observer";
@@ -95,10 +95,10 @@ export async function roundLog(id: number, category: string, filter: string): Pr
   const all: RoundLog["lines"] = [];
   const files: string[] = [];
   if (dir) {
-    for (const f of fs.readdirSync(dir)) if (f !== "game.log") files.push(f);
+    for (const f of fs.readdirSync(dir)) if (!f.startsWith("game.log") && !f.startsWith(ADDRESS_LOG)) files.push(f);
     const game = path.join(dir, "game.log");
-    if (fs.existsSync(game)) {
-      for (const line of fs.readFileSync(game, "utf8").split("\n")) {
+    if (fs.existsSync(game) || fs.existsSync(`${game}.gz`)) {
+      for (const line of readLogFile(game).split("\n")) {
         const m = LOG_LINE.exec(line);
         if (m) all.push({ time: m[1], category: m[2], text: m[3] });
       }

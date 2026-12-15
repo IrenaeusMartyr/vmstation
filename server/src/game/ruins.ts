@@ -108,12 +108,13 @@ const pathList = (v: unknown): string[] => (Array.isArray(v) ? v : v && typeof v
 
 /** Every ruin datum under a template type whose map we have */
 export function ruinTemplates(base: string, dir: string): RuinTemplate[] {
-  const sizes = new Map(ruinsIn(dir).map((r) => [path.basename(r.file), r]));
+  // BYOND finds a map file whatever capitals the template spelled it with (thederelict.dmm is TheDerelict.dmm on disk)
+  const sizes = new Map(ruinsIn(dir).map((r) => [path.basename(r.file).toLowerCase(), r]));
   const out: RuinTemplate[] = [];
   for (const p of subtypesOf(base)) {
     const v = resolvedVars(p);
     if (typeof v.suffix !== "string" || !v.suffix) continue;
-    const r = sizes.get(v.suffix.replace(/\.dmm$/, ".json"));
+    const r = sizes.get(v.suffix.replace(/\.dmm$/i, ".json").toLowerCase());
     if (!r) continue;
     out.push({
       path: p,

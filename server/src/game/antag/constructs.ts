@@ -28,7 +28,7 @@ import { beam } from "../effects/beam";
 import { pollGhosts } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, pTheir, pThem } from "../util";
+import { pick, prob, rand, pTheir, pThem, own } from "../util";
 import { Wizard } from "./wizard";
 
 const e = escapeHtml;
@@ -222,7 +222,7 @@ export class ConstructShell extends Structure {
   build(kind: string, user: Mob) {
     const stone = this.pendingStone;
     const shade = stone?.shade();
-    const c = CONSTRUCTS[kind];
+    const c = own(CONSTRUCTS, kind);
     if (!stone || !shade || !c || this.destroyed || !user.adjacent(this)) return;
     const path = cultHooks.isCultist(user) || isWizard(user) ? c.cult : stone.purified ? c.angelic : c.noncult;
     makeNewConstruct(path, shade, user, false, this.getTurf());

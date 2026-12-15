@@ -26,7 +26,16 @@ async function main() {
   ]);
   document.title = `${cfg.tabTitle} - Sign in`;
   const params = new URLSearchParams(location.search);
-  const error = params.get("error");
+  // The server sends a code, never the wording: a link can't make this page say whatever it likes
+  const errors: Record<string, string> = {
+    state: "Login failed (bad state). Try again.",
+    discord: "Discord said no. Try again in a moment.",
+    guild: cfg.guildInvite ? "Only members of our Discord server can play here. Join it with the invite link below, then sign in again." : "Only members of our Discord server can play here.",
+    role: "You need the required role in our Discord server to play here.",
+    age: "Your Discord account is too new to play here. Try again when it is older.",
+  };
+  const code = params.get("error");
+  const error = code ? errors[code] ?? "Sign-in failed. Try again." : null;
   clear(root);
   const box = h("div", { class: "signin-box" },
     h("img", { class: "logo", src: "/vm-logo.png", alt: "/vm/station" }),

@@ -161,7 +161,8 @@ function lateJoin(p: Player, override: boolean): void {
     p.toChat("<span class='danger'>The round is either not ready, or has already finished...</span>");
     return;
   }
-  if (override) return lateChoices(p);
+  // late_join=override is the link the queue sends to whoever is at its front: from anyone else it is only a late_join
+  if (override && (p.isAdmin() || p === SSticker.queuedPlayers[0])) return lateChoices(p);
   const relevantCap = relevantPopcap();
   if (SSticker.queuedPlayers.length || (relevantCap && livingPlayerCount() >= relevantCap && !p.isAdmin())) {
     p.toChat(`<span class='danger'>${escapeHtml(settings.game.hardPopcapMessage)}</span>`);

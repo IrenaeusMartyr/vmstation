@@ -106,6 +106,8 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       return;
     }
     case "internals": {
+      // /obj/screen/internals/Click(): if(C.incapacitated()) return
+      if (mob.incapacitated()) return;
       (mob as any).toggleInternals?.();
       return;
     }

@@ -3,26 +3,16 @@
 // (ehjax_send: pangs, the IC filter's regexes, the client's connection details, admin music), and SSping, which
 // pangs every client's chat every three seconds so it can tell the connection is alive and time a ping
 import { S2C } from "@vmstation/shared";
+import { hostAllowed } from "../net/public_address";
+import { settings } from "../config";
 import type { Player } from "../net/player";
 import { world } from "../engine/world";
 import { Subsystem, Master } from "../controllers/master";
-import { game } from "./hooks";
 import { icFilter } from "./ic_filter";
-import { messageAdmins } from "./announce";
-import { keyName } from "./investigate";
-import { log, LogCategory, info } from "../log";
+import { info } from "../log";
 
 /** GLOB.is_http_protocol */
 const IS_HTTP_PROTOCOL = /^https?:\/\//i;
-
-/** One row of the chat's saved connection history */
-interface ConnectionRow {
-  userkey?: string;
-  /** Histories saved before the ckey to userkey rename name the key "ckey" */
-  ckey?: string;
-  ip?: string;
-  compid?: string;
-}
 
 /** /datum/chatOutput */
 export class ChatOutput {
@@ -30,8 +20,6 @@ export class ChatOutput {
   loaded = false;
   /** Has the client sent a cookie for analysis */
   cookieSent = false;
-  /** Contains the connection history passed from chat cookie */
-  connectionHistory: ConnectionRow[] = [];
 
   constructor(readonly owner: Player) {}
 
@@ -78,9 +66,12 @@ export class ChatOutput {
     this.owner.send(S2C.chatEhjax, typeof data === "string" ? data : JSON.stringify(data));
   }
 
-  /** sendMusic(): admin music, by http(s) only */
+  /**
+   * sendMusic(): admin music, by http(s) only. The browser fetches it from wherever the address names, so that host
+   * learns the address of every player listening: MUSIC_HOSTS keeps it to the hosts the server's owner chose
+   */
   sendMusic(music: string, extraData: { pitch?: number; start?: number; end?: number } | null = null) {
-    if (!IS_HTTP_PROTOCOL.test(music)) return;
+    if (!IS_HTTP_PROTOCOL.test(music) || !hostAllowed(music, settings.game.musicHosts)) return;
     const musicData: Record<string, unknown> = { adminMusic: encodeURIComponent(encodeURIComponent(music)) };
     if (extraData && Object.keys(extraData).length) {
       musicData.musicRate = extraData.pitch;
@@ -102,41 +93,19 @@ export class ChatOutput {
     setAdminMusicVolume(this.owner, Number(volume) || 0);
   }
 
-  /** sendClientData(): the client's connection details, for the chat to save */
+  /**
+   * sendClientData(): the client's connection details, for the chat to save. The address is not among them: the
+   * browser has no need of it, and the history that counts is the signed cookie the join reads (auth/session.ts)
+   */
   sendClientData() {
-    this.ehjaxSend({ clientData: { userkey: this.owner.userkey, ip: this.owner.ip, compid: "" } });
+    this.ehjaxSend({ clientData: { userkey: this.owner.userkey, ip: "", compid: "" } });
   }
 
-  /** analyzeClientData(): the connection history the chat saved; one from a banned account is reported */
-  async analyzeClientData(cookie = "") {
-    if (!cookie) return;
-    if (cookie !== "none") {
-      let connData: { connData?: ConnectionRow[] } | null = null;
-      try {
-        connData = JSON.parse(cookie);
-      } catch {
-        connData = null;
-      }
-      if (connData && typeof connData === "object" && Array.isArray(connData.connData) && connData.connData.length) {
-        this.connectionHistory = connData.connData.map((row) => (row && typeof row === "object" && !row.userkey && row.ckey ? { userkey: row.ckey, ip: row.ip, compid: row.compid } : row));
-        let found: ConnectionRow | null = null;
-        for (let i = this.connectionHistory.length - 1; i >= 0; i--) {
-          const row = this.connectionHistory[i];
-          // Passed malformed history object (there is no computer id outside BYOND)
-          if (!row || typeof row !== "object" || !row.userkey || !row.ip) return;
-          if (await game.checkBan(String(row.userkey), String(row.ip))) {
-            found = row;
-            break;
-          }
-        }
-        // Uh oh this fucker has a history of playing on a banned account!!
-        if (found) {
-          const who = keyName(this.owner.mob ?? this.owner.userkey);
-          messageAdmins(`${who} has a cookie from a banned account! (Matched: ${found.userkey}, ${found.ip}, ${found.compid ?? ""})`);
-          log(LogCategory.AdminPrivate, `${who} has a cookie from a banned account! (Matched: ${found.userkey}, ${found.ip}, ${found.compid ?? ""})`);
-        }
-      }
-    }
+  /**
+   * analyzeClientData(): the connection history the chat saved. It is whatever the browser cares to send, so nothing
+   * is made of it: the report of a banned account comes from the signed cookie at the join (net/room.ts)
+   */
+  async analyzeClientData(_cookie = "") {
     this.cookieSent = true;
   }
 

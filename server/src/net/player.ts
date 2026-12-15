@@ -784,9 +784,10 @@ export class Player {
         this.lastLightingAlpha = mob.lightingAlpha;
         frame.lightingAlpha = mob.lightingAlpha;
       }
-      // The lighting needs the whole neighbourhood, seen or not: lights around corners and off the edge of the
-      // screen still light what you can see, and walls you can't see still stop light
-      const lighting = this.lightingAround(eye, half);
+      // Lights around corners and off the edge of the screen still light what you can see, and walls you can't see
+      // still stop light; but only what this eye's picture needs is sent (see lightingAround). An eye that sees
+      // turfs, objects or mobs through walls is sent the whole neighbourhood
+      const lighting = this.lightingAround(eye, half, seeTurfs || seeObjs || seeMobs ? null : mask);
       const lightingKey = JSON.stringify(lighting);
       if (lightingKey !== this.lastLighting) {
         this.lastLighting = lightingKey;
@@ -809,38 +810,107 @@ export class Player {
     return Object.keys(frame).length ? frame : null;
   }
 
-  /** The view plus a margin as wide as the longest light: opaque tiles, unlit (fullbright) tiles and light sources.
-   *  A light's source is its top atom's tile: whatever it's on, or for a light carried directly by something
-   *  (a held flashlight), the carrier's tile */
-  private lightingAround(eye: Turf, half: number): LightingPacket {
+  /**
+   * The lighting of what the eye sees: opaque tiles, unlit (fullbright) tiles and light sources, over the view plus a
+   * margin as wide as the longest light. A light's source is its top atom's tile: whatever it's on, or for a light
+   * carried directly by something (a held flashlight), the carrier's tile.
+   *
+   * `sight` is the frame's mask of tiles in view (null for an eye that sees through walls). With it, only what the
+   * eye's own picture needs is sent: the lights that reach a tile in sight (or one beside it, as tiles share their
+   * corners), and the opacity of those tiles and of whatever stops such a light short of them. A lamp carried about
+   * behind a wall, or a door opening in a room the eye cannot see into, is not in the packet. The client draws the
+   * same picture from it as from the whole neighbourhood (lighting.ts computeCorners)
+   */
+  private lightingAround(eye: Turf, half: number, sight: Uint8Array | null): LightingPacket {
     const M = 9;
     const x0 = eye.x - half - M;
     const y0 = eye.y + half + M;
     const w = (half + M) * 2 + 1;
     const h = w;
-    let opaque = "";
-    let fullbright = "";
+    const op = new Uint8Array(w * h);
+    const full = new Uint8Array(w * h);
     const sources: LightingPacket["sources"] = [];
     for (let row = 0; row < h; row++) {
       for (let col = 0; col < w; col++) {
         const t = world.turfAt(x0 + col, y0 - row, eye.z);
         if (!t) {
-          opaque += "0";
-          fullbright += "1";
+          full[row * w + col] = 1;
           continue;
         }
-        let op = t.opacity;
+        let opaque = t.opacity;
         if (t.lightRange > 0 && t.lightPower) sources.push({ x: t.x, y: t.y, range: t.lightRange, power: t.lightPower, color: t.lightColor });
         for (const c of t.contents) {
-          if (c.opacity) op = true;
+          if (c.opacity) opaque = true;
           if (c.lightRange > 0 && c.lightPower) sources.push({ x: t.x, y: t.y, range: c.lightRange, power: c.lightPower, color: c.lightColor });
           for (const cc of c.contents) if (cc.lightRange > 0 && cc.lightPower) sources.push({ x: t.x, y: t.y, range: cc.lightRange, power: cc.lightPower, color: cc.lightColor });
         }
-        opaque += op ? "1" : "0";
-        fullbright += !t.area || !t.area.dynamicLighting || t.plane === -95 ? "1" : "0";
+        if (opaque) op[row * w + col] = 1;
+        if (!t.area || !t.area.dynamicLighting || t.plane === -95) full[row * w + col] = 1;
       }
     }
-    return { x0, y0, w, h, opaque, fullbright, sources };
+    const bits = (cells: Uint8Array, only?: Uint8Array) => {
+      let out = "";
+      for (let i = 0; i < cells.length; i++) out += cells[i] && (!only || only[i]) ? "1" : "0";
+      return out;
+    };
+    if (!sight) return { x0, y0, w, h, opaque: bits(op), fullbright: bits(full), sources };
+    // The tiles whose corners the eye's picture draws on: those in sight and their neighbours
+    const sw = half * 2 + 1;
+    const lit = new Uint8Array(w * h);
+    for (let my = 0; my < sw; my++) {
+      for (let mx = 0; mx < sw; mx++) {
+        if (!sight[my * sw + mx]) continue;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) lit[(my + M + dy) * w + mx + M + dx] = 1;
+      }
+    }
+    /** lineOfLight() on the grid: the first opaque tile strictly between the two, or -1 for a clear line */
+    const firstBlocker = (c0: number, r0: number, c1: number, r1: number) => {
+      const dx = Math.abs(c1 - c0);
+      const dy = Math.abs(r1 - r0);
+      const sx = c0 < c1 ? 1 : -1;
+      const sy = r0 < r1 ? 1 : -1;
+      let err = dx - dy;
+      let c = c0;
+      let r = r0;
+      while (c !== c1 || r !== r1) {
+        const e2 = 2 * err;
+        if (e2 > -dy) {
+          err -= dy;
+          c += sx;
+        }
+        if (e2 < dx) {
+          err += dx;
+          r += sy;
+        }
+        if ((c !== c1 || r !== r1) && op[r * w + c]) return r * w + c;
+      }
+      return -1;
+    };
+    // What is sent the opacity of: those tiles, and whatever stops a kept light short of one
+    const needed = lit.slice();
+    const kept: LightingPacket["sources"] = [];
+    const blockers: number[] = [];
+    for (const src of sources) {
+      const sc = src.x - x0;
+      const sr = y0 - src.y;
+      const R = Math.ceil(src.range);
+      let reaches = false;
+      blockers.length = 0;
+      for (let tr = Math.max(0, sr - R); tr <= Math.min(h - 1, sr + R); tr++) {
+        for (let tc = Math.max(0, sc - R); tc <= Math.min(w - 1, sc + R); tc++) {
+          const ti = tr * w + tc;
+          // get_corners(): nothing lands on opaque turfs or turfs without dynamic lighting
+          if (!lit[ti] || op[ti] || full[ti]) continue;
+          const blocker = firstBlocker(sc, sr, tc, tr);
+          if (blocker < 0) reaches = true;
+          else blockers.push(blocker);
+        }
+      }
+      if (!reaches) continue;
+      kept.push(src);
+      for (const b of blockers) needed[b] = 1;
+    }
+    return { x0, y0, w, h, opaque: bits(op, needed), fullbright: bits(full, lit), sources: kept };
   }
 
   /** Stick this player into a mob */

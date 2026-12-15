@@ -23,7 +23,7 @@ import { EMAGGED } from "../../engine/obj";
 import { NODECONSTRUCT_1 } from "../machinery/construction";
 import { doSparks } from "../effects/effects";
 import { electrocuteMob } from "../power/power";
-import { prob } from "../util";
+import { prob, own } from "../util";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 
 const e = escapeHtml;
@@ -476,7 +476,7 @@ export class AirAlarm extends Machinery implements UIHost {
         this.sendSignal(id, { [action]: 1 }, user);
         break;
       case "threshold": {
-        const t = this.tlv[String(params.env)];
+        const t = own(this.tlv, params.env);
         const v = String(params.var) as "min2" | "min1" | "max1" | "max2";
         if (!t || !["min2", "min1", "max1", "max2"].includes(v) || !Number.isFinite(value)) return false;
         t[v] = value < 0 ? -1 : Math.round(value * 100) / 100;

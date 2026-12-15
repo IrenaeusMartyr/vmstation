@@ -364,32 +364,6 @@ export class CultGirder extends Girder {
   }
 }
 
-// ---- the engraved floor: plating underneath, the cult's markings drawn over it ----
-export class CultFloor extends Floor {
-  override type = "/turf/open/floor/engine/cult";
-  override floorTile = null;
-  /** Conceal Presence hides the markings */
-  markingsHidden = false;
-  override initialize() {
-    super.initialize();
-    world.spawn("/obj/effect/temp_visual/cult/turf/floor", this);
-    this.updateIcon();
-  }
-  override buildOverlays(): Overlay[] {
-    const o = super.buildOverlays();
-    if (!this.markingsHidden) o.push({ icon: "icons/turf/floors", state: "cult", layer: 0.2 });
-    return o;
-  }
-  conceal() {
-    this.markingsHidden = true;
-    this.updateIcon();
-  }
-  reveal() {
-    this.markingsHidden = false;
-    this.updateIcon();
-  }
-}
-
 registerType("/obj/structure/destructible/cult", CultStructure);
 registerType("/obj/structure/destructible/cult/talisman", CultAltar);
 registerType("/obj/structure/destructible/cult/forge", CultForge);
@@ -397,4 +371,3 @@ registerType("/obj/structure/destructible/cult/tome", CultArchives);
 registerType("/obj/structure/destructible/cult/pylon", Pylon);
 registerType("/obj/item/stack/sheet/runed_metal", RunedMetal);
 registerType("/obj/structure/girder/cult", CultGirder);
-registerType("/turf/open/floor/engine/cult", CultFloor);

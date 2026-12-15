@@ -955,6 +955,7 @@ export class AI extends Silicon implements SpeechComposer {
 
   /** Topic(): the mech domination link */
   topic(usr: Mob, hrefList: Record<string, string>) {
+    if (usr !== this || this.incapacitated()) return;
     // Mech domination
     if (hrefList.ai_take_control) {
       const M = world.get(Number(hrefList.ai_take_control)) as (Atom & { trackers: Atom[]; transferAi(interaction: number, user: Mob, AI: AI | null, card: null): void }) | undefined;

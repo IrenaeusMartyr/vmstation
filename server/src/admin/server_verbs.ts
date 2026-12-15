@@ -5,12 +5,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
+import { hostAllowed, urlIsPublic } from "../net/public_address";
 import { escapeHtml as e, type Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
 import { Obj, DANGEROUS_POSSESSION } from "../engine/obj";
 import { world } from "../engine/world";
 import type { Player } from "../net/player";
-import { log, LogCategory, LOG_DIR, roundLogDir } from "../log";
+import { ADDRESS_LOG, log, LogCategory, LOG_DIR, readLogFile, roundLogDir } from "../log";
 import { ROOT, loadSettings, settings } from "../config";
 import { rankFor } from "../auth/session";
 import { Master } from "../controllers/master";
@@ -39,7 +40,7 @@ import { holderTopicHandlers } from "./topic";
 import { smite } from "./admin";
 import { checkAntagonists } from "./check_antagonists";
 import type { Item } from "../engine/item";
-import { R_ADMIN, R_DEBUG, R_FUN, R_POSSESS, R_SERVER, R_SOUND, R_VAREDIT } from "./rights";
+import { R_ADMIN, R_BAN, R_DEBUG, R_FUN, R_POSSESS, R_SERVER, R_SOUND, R_VAREDIT } from "./rights";
 
 const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, name);
 const usrKey = (p: Player) => keyName(p.mob ?? p.userkey);
@@ -200,17 +201,34 @@ let fileaccessTimer = 0;
 /** flist(): a folder's entries, folders ending in "/" */
 const flist = (dir: string) => {
   try {
-    return fs.readdirSync(dir, { withFileTypes: true }).map((d) => (d.isDirectory() ? `${d.name}/` : d.name)).sort();
+    // a link is left out: it could lead out of the folder
+    return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() || d.isFile()).map((d) => (d.isDirectory() ? `${d.name}/` : d.name)).sort();
   } catch {
     return [];
   }
 };
 
+/**
+ * The real path of a file under a folder, or null when it is not there or not inside it. Links are resolved first, and
+ * "inside" is by path.relative(): a prefix test would let logs-old/ pass for logs/
+ */
+export function insideFolder(root: string, rel: string): string | null {
+  try {
+    const base = fs.realpathSync(root);
+    const full = fs.realpathSync(path.join(base, rel));
+    const within = path.relative(base, full);
+    return within && !within.startsWith("..") && !path.isAbsolute(within) ? full : null;
+  } catch {
+    return null;
+  }
+}
+
 /** browse_files(): walk down from the root, a file at a time, and return the file picked */
 async function browseFiles(p: Player, root: string, maxIterations = 10): Promise<string | null> {
   let rel = "";
   for (let i = 0; i < maxIterations; i++) {
-    const choices = flist(path.join(root, rel));
+    // Players' addresses are for those who may ban
+    const choices = flist(path.join(root, rel)).filter((f) => !f.startsWith(ADDRESS_LOG) || p.checkRights(R_BAN));
     if (rel !== "") choices.unshift("/");
     const choice = await prompts.choose(p, "Choose a file to access:", choices);
     if (choice === null || choice === undefined) return null;
@@ -222,9 +240,9 @@ async function browseFiles(p: Player, root: string, maxIterations = 10): Promise
     // didn't choose a directory, no need to iterate again
     if (!rel.endsWith("/")) break;
   }
-  const full = path.join(root, rel);
-  const validExt = new RegExp(`\\.(${VALID_EXTENSIONS.join("|")})$`, "i");
-  if (!full.startsWith(root) || !fs.existsSync(full) || !fs.statSync(full).isFile() || !validExt.test(full)) {
+  const validExt = new RegExp(`\\.(${VALID_EXTENSIONS.join("|")})(\\.gz)?$`, "i");
+  const full = insideFolder(root, rel);
+  if (!full || !fs.statSync(full).isFile() || !validExt.test(full)) {
     p.toChat(`<font color='red'>Error: browse_files(): File not found/Invalid file(${e(rel)}).</font>`);
     return null;
   }
@@ -249,11 +267,11 @@ async function browseServerLogs(p: Player, root = LOG_DIR) {
   const file = await browseFiles(p, root);
   if (!file) return;
   if (fileSpamCheck(p)) return;
-  const shown = path.relative(LOG_DIR, file);
+  const shown = path.relative(fs.realpathSync(LOG_DIR), file);
   messageAdminsHtml(`${e(usrKey(p))} accessed file: ${e(shown)}`);
   // Open (in your system's text editor) runs the file on the client's machine, which a browser can't
   const choice = await prompts.alert(p, "View (in game), Open (in your system's text editor), or Download?", shown, ["View", "Open", "Download"]);
-  const text = fs.readFileSync(file, "utf8");
+  const text = readLogFile(file);
   switch (choice) {
     case "View":
       p.openWindow({ id: `viewfile.${shown}`, kind: "browse", title: shown, width: 800, height: 600, data: { html: `<pre style='word-wrap: break-word;'>${e(text)}</pre>` } });
@@ -427,9 +445,15 @@ async function playWebSound(p: Player) {
         p.toChat("<span class='warning'>For youtube-dl shortcuts like ytsearch: please use the appropriate full url from the website.</span>");
         return;
       }
-      // shelleo(), without a shell: the url is one argument
+      // The server makes this request itself: never to its own machine, its private network or a metadata service
+      if (!(await urlIsPublic(/^https?:\/\//i.test(webSoundInput) ? webSoundInput : `https://${webSoundInput}`))) {
+        p.toChat("<span class='boldwarning'>BLOCKED: that address is not on the public internet.</span>");
+        return;
+      }
+      // shelleo(), without a shell: the url is one argument. YOUTUBEDL_PROXY sends it out through a proxy, so the site sees that address and not this server's
+      const proxy = settings.game.youtubedlProxy ? ["--proxy", settings.game.youtubedlProxy] : [];
       const output = await new Promise<{ errorlevel: number; stdout: string; stderr: string }>((resolve) => {
-        execFile(ytdl, ["--geo-bypass", "--format", "bestaudio[ext=mp3]/best[ext=mp4][height<=360]/bestaudio[ext=m4a]/bestaudio[ext=aac]", "--dump-single-json", "--no-playlist", "--", webSoundInput!], { maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+        execFile(ytdl, [...proxy, "--geo-bypass", "--format", "bestaudio[ext=mp3]/best[ext=mp4][height<=360]/bestaudio[ext=m4a]/bestaudio[ext=aac]", "--dump-single-json", "--no-playlist", "--", webSoundInput!], { maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
           resolve({ errorlevel: err ? Number((err as NodeJS.ErrnoException & { code?: unknown }).code) || 1 : 0, stdout: String(stdout), stderr: String(stderr) });
         });
       });
@@ -458,7 +482,8 @@ async function playWebSound(p: Player) {
         }
       } else {
         p.toChat("<span class='boldwarning'>Youtube-dl URL retrieval FAILED:</span>");
-        p.toChat(`<span class='warning'>${e(output.stderr)}</span>`);
+        // the last line says what went wrong; the rest can quote whatever the far end answered
+        p.toChat(`<span class='warning'>${e(output.stderr.trim().split("\n").pop()?.slice(0, 300) ?? "")}</span>`);
       }
     } else {
       // pressed ok with blank
@@ -470,6 +495,11 @@ async function playWebSound(p: Player) {
     if (webSoundUrl && !IS_HTTP_PROTOCOL.test(webSoundUrl)) {
       p.toChat("<span class='boldwarning'>BLOCKED: Content URL not using http(s) protocol</span>");
       p.toChat("<span class='warning'>The media provider returned a content URL that isn't using the HTTP or HTTPS protocol</span>");
+      return;
+    }
+    if (webSoundUrl && !hostAllowed(webSoundUrl, settings.game.musicHosts)) {
+      p.toChat("<span class='boldwarning'>BLOCKED: the song is served from a host that is not in VMSTATION_MUSIC_HOSTS</span>");
+      p.toChat(`<span class='warning'>${e(new URL(webSoundUrl).hostname)}</span>`);
       return;
     }
     if (webSoundUrl || stopWebSounds) {

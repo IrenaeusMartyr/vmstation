@@ -73,7 +73,11 @@ class MachinesSubsystem extends ProcessingSubsystem {
   override fire() {
     for (const PN of [...this.powernets]) PN.reset();
     const seconds = this.wait * 0.1;
-    for (const thing of [...this.processing]) {
+    // currentrun[currentrun.len], then len--: the newest machine goes first. On a grid that is short of power this is
+    // who gets it, as each machine takes what those before it left
+    const currentrun = [...this.processing];
+    for (let i = currentrun.length - 1; i >= 0; i--) {
+      const thing = currentrun[i];
       if (thing.destroyed) {
         this.processing.delete(thing);
         continue;

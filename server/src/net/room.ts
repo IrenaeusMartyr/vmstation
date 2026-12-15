@@ -7,19 +7,23 @@ import { settings, ROOT, type AdminRank } from "../config";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { verifySession, type Session } from "../auth/session";
-import { sessionPassesGuild } from "../auth/discord_guild";
+import { takeTicket, type Session } from "../auth/session";
+import { GUILD_RECHECK_MS, guildGateOn, sessionPassesGuild } from "../auth/discord_guild";
 import { associateOnLogin, sessionIsAdmin } from "../admin/holder";
 import { world } from "../engine/world";
 import { Player, VIEW_HALF_W, VIEW_HALF_H, parallaxLayersMax } from "./player";
 import { handleInput } from "./input";
-import { log, info, LogCategory } from "../log";
+import { log, logAddress, info, LogCategory } from "../log";
 import { Master } from "../controllers/master";
 
-/** GLOB.changelog_hash: changes whenever docs/CHANGELOG.md does */
+/** GLOB.changelog_hash: changes whenever docs/CHANGELOG.md does. Hashed again only when the file's time changes, not on every join */
+let changelog: { mtime: number; hash: string } | null = null;
 function changelogHash() {
   try {
-    return createHash("md5").update(fs.readFileSync(path.join(ROOT, "docs/CHANGELOG.md"))).digest("hex");
+    const file = path.join(ROOT, "docs/CHANGELOG.md");
+    const mtime = fs.statSync(file).mtimeMs;
+    if (changelog?.mtime !== mtime) changelog = { mtime, hash: createHash("md5").update(fs.readFileSync(file)).digest("hex") };
+    return changelog.hash;
   } catch {
     return "";
   }
@@ -29,8 +33,58 @@ function changelogHash() {
 const PLANET = { planetX: 100 + Math.floor(Math.random() * 61), planetY: 100 + Math.floor(Math.random() * 61) };
 import { game } from "../game/hooks";
 import { stationName } from "../game/station_name";
+import { messageAdmins } from "../game/announce";
 
-/** What a client sends when it joins: its session token, and whether it is the web admin panel */
+/** How long a dropped player still counts as on the server (their body stays either way) */
+const LINGER_MS = 120_000;
+
+/** Who a join was let in as: what the static onAuth hands to onJoin */
+interface JoinAuth {
+  session: Session;
+  ip: string;
+  /** The other accounts this browser has signed in with (the signed cookie's list) */
+  seen: string[];
+}
+/** When each connected player's Discord server membership was last checked (their session's stamp) */
+const guildStamps = new WeakMap<Player, number>();
+/**
+ * The Discord server gate, for those already playing: a membership check holds for a day, and whoever's has run out
+ * is sent back to sign in (which checks it again). Someone removed from the Discord server is off the game within
+ * the day, connected or not. Returns the userkeys dropped
+ */
+export function dropExpiredGuildMembers(now = Date.now()): string[] {
+  if (!guildGateOn()) return [];
+  const dropped: string[] = [];
+  for (const p of world.players) {
+    if (!p.conn || p.discordId.startsWith("dev:")) continue;
+    if (now - (guildStamps.get(p) ?? 0) < GUILD_RECHECK_MS) continue;
+    p.send("kicked", { reason: "Your Discord server membership needs checking. Sign in again to carry on." });
+    p.conn.leave(CloseCode.Kicked);
+    log(LogCategory.Access, `${p.userkey} was sent to sign in again: their Discord server membership check has run out`);
+    dropped.push(p.userkey);
+  }
+  return dropped;
+}
+setInterval(() => dropExpiredGuildMembers(), 60_000).unref();
+
+/**
+ * analyzeClientData()'s report: this browser has signed in with an account that is banned. The list is the signed
+ * cookie's, so it is the server's own record and not what the browser says about itself
+ */
+export async function reportBannedAccounts(player: Player, seen: readonly string[]) {
+  for (const userkey of seen) {
+    if (userkey === player.userkey || (await game.banInfo(userkey, ""))?.kind !== "server") continue;
+    // Uh oh this fucker has a history of playing on a banned account!!
+    messageAdmins(`${player.userkey} has a cookie from a banned account! (Matched: ${userkey})`);
+    log(LogCategory.AdminPrivate, `${player.userkey} has a cookie from a banned account! (Matched: ${userkey})`);
+    return;
+  }
+}
+
+/** One join request is authorised once, however often colyseus retries it (the ticket is spent the first time) */
+const authorised = new WeakMap<object, Promise<JoinAuth>>();
+
+/** What a client sends when it joins: its one-use ticket from /api/token, and whether it is the web admin panel */
 interface JoinOptions {
   token?: string;
   panel?: boolean;
@@ -73,8 +127,19 @@ export class StationRoom extends Room {
     });
   }
 
-  override async onAuth(client: Client, options: JoinOptions, context: AuthContext) {
-    const session = verifySession(options?.token ?? "");
+  /**
+   * Static, so it runs when the join is requested, before a seat is reserved: someone with no ticket can't hold
+   * seats. Every way into the room comes through here, a kicked or banned player coming back included, as there
+   * is no reconnecting to a held seat.
+   */
+  static override onAuth(_token: string, options: JoinOptions, context: AuthContext): Promise<JoinAuth> {
+    let auth = authorised.get(context);
+    if (!auth) authorised.set(context, (auth = StationRoom.authorise(options, context)));
+    return auth;
+  }
+
+  private static async authorise(options: JoinOptions, context: AuthContext): Promise<JoinAuth> {
+    const session = takeTicket(options?.token);
     if (!session) throw new Error("not signed in. go to /signin");
     if (!sessionPassesGuild(session)) throw new Error("your Discord server membership needs checking. sign in again at /signin");
     const ip = Array.isArray(context.ip) ? context.ip[0] : String(context.ip ?? "");
@@ -84,18 +149,21 @@ export class StationRoom extends Room {
     // The web admin panel is for admins only
     if (options?.panel && !isAdmin) throw new Error("not an admin: the admin panel is for admins");
     const existing = playersByUserkey.get(session.userkey);
+    // A userkey belongs to one Discord account. Nobody else walks into its body, preferences and bans
+    if (existing && existing.discordId !== session.discordId) throw new Error("that key belongs to another account. sign in again at /signin");
     const online = [...world.players].filter((p) => p.connected).length;
     // Outside the server schedule's hours only admins get in, and those still in a round running past closing time
     if (!existing?.mob && !isAdmin && !game.scheduleInfo().open) throw new Error("server closed: see the schedule at /signin");
     if (!existing?.mob && !isAdmin && online >= settings.server.maxPlayers) {
       throw new Error(`server is full (${settings.server.maxPlayers} players). try again in a bit`);
     }
-    (client as any).ip = ip;
-    return session;
+    return { session, ip, seen: session.seen ?? [] };
   }
 
-  override async onJoin(client: Client, options: JoinOptions, session: Session) {
+  override async onJoin(client: Client, options: JoinOptions, auth: JoinAuth) {
+    const { session, ip, seen } = auth;
     let player = playersByUserkey.get(session.userkey);
+    if (player && player.discordId !== session.discordId) throw new Error("that key belongs to another account");
     const devRank = settings.auth.devLogin && session.discordId.startsWith("dev:") ? settings.auth.devLoginRank : null;
     if (player) {
       // Reconnecting to an existing player (maybe kick the old tab)
@@ -103,6 +171,7 @@ export class StationRoom extends Room {
         player.send(S2C.kicked, { reason: "you logged in somewhere else" });
         player.conn.leave(CloseCode.LoggedInElsewhere);
       }
+      player.username = session.username ?? "";
       // client/New(): the holder from GLOB.admin_datums, or readmin for GLOB.deadmins
       associateOnLogin(player, devRank);
     } else {
@@ -112,7 +181,8 @@ export class StationRoom extends Room {
       playersByUserkey.set(session.userkey, player);
       await game.loadPlayer(player);
     }
-    player.ip = String((client as any).ip ?? "");
+    player.ip = ip;
+    guildStamps.set(player, session.guildCheckedAt ?? 0);
     player.inPanel = !!options?.panel;
     const tz = options?.timezone;
     if (game.validTimezone(tz)) player.timezone = tz;
@@ -140,30 +210,23 @@ export class StationRoom extends Room {
       panel: player.inPanel,
     };
     client.send(S2C.hello, hello);
-    log(LogCategory.Access, `${player.userkey} connected (${player.ip})`);
+    logAddress(LogCategory.Access, `${player.userkey} connected`, player.ip);
     info(`${player.userkey} joined`);
     game.playerConnected(player);
+    void reportBannedAccounts(player, seen);
   }
 
-  override async onLeave(client: Client, consented: boolean) {
+  override onLeave(client: Client) {
     const player = (client as Client & { player?: Player }).player;
     if (!player || player.conn !== client) return;
     player.conn = null;
     log(LogCategory.Access, `${player.userkey} disconnected`);
     game.playerDisconnected(player);
-    if (!consented) {
-      try {
-        // Keep their spot for 2 minutes. Wifi happens
-        const back = await this.allowReconnection(client, 120);
-        player.conn = back;
-        (back as Client & { player?: Player }).player = player;
-        player.resetView();
-        game.playerConnected(player);
-        return;
-      } catch {
-        // Didn't come back. Their mob stays SSD on the station like the original
-      }
-    }
-    world.players.delete(player);
+    // Wifi happens: they count as on the server for two minutes, and coming back is an ordinary join (ticket, ban
+    // check and all). No seat is held for the old connection: a held seat let a kicked or banned player straight
+    // back in. Their mob stays SSD on the station like the original
+    setTimeout(() => {
+      if (!player.conn) world.players.delete(player);
+    }, LINGER_MS).unref();
   }
 }

@@ -1,6 +1,7 @@
 // BYOND input(): ask a player to pick from a list, type some text, or enter a number, and wait for the answer.
 // Each mob has at most one question open at a time; asking again (or a new round) cancels the old one with null.
 import { world } from "../engine/world";
+import { refused } from "./refusals";
 import type { Mob } from "../engine/mob";
 import type { Player } from "../net/player";
 import { registerUI } from "./ui";
@@ -23,7 +24,11 @@ export const prompts = {
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
     return new Promise((resolve) => {
-      pendingChoices.set(user, resolve);
+      // the answer is one of the options or it is no answer: the client can send any string
+      pendingChoices.set(user, (v) => {
+        if (v !== null && !options.includes(v)) refused(p, "answers that were not among a prompt's options");
+        resolve(v !== null && options.includes(v) ? v : null);
+      });
       p.openWindow({ id: "picker:inputprompt", kind: "picker", title, width: 320, height: 300, data: { ui: "inputprompt", action: "pick", arg: "v", options: options.map((o) => ({ id: o, name: o })) } });
     });
   },
@@ -33,7 +38,8 @@ export const prompts = {
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
     return new Promise((resolve) => {
-      pendingChoices.set(user, resolve);
+      // max_length is the server's to keep: the input box's own limit is only a courtesy
+      pendingChoices.set(user, (v) => resolve(v === null ? null : v.slice(0, Math.max(0, max))));
       p.openWindow({ id: "textinput:inputprompt", kind: "textinput", title, width: 360, height: 200, data: { ui: "inputprompt", action: "text", arg: "v", prompt, maxLength: max, value } });
     });
   },
@@ -81,7 +87,9 @@ export const prompts = {
     // If the user pressed the cancel button
     if (!result || result.button === 2) return null;
     let out = 0;
-    for (const flag of Object.keys(result.values)) out |= bitfield[flag] ?? 0;
+    for (const flag of Object.keys(result.values)) if (Object.hasOwn(bitfield, flag)) out |= bitfield[flag];
+    // a locked switch stays as it was, whatever the page sent back
+    if (allowedEdit !== null) out = (out & allowedEdit) | (current & ~allowedEdit);
     return out;
   },
 };

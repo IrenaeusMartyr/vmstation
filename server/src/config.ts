@@ -1,4 +1,5 @@
 // Server settings, from the .env files at the repository root (see .env for every setting and what it does)
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,10 @@ export interface AppSettings {
     name: string; port: number; publicUrl: string; tabTitle: string; maxPlayers: number;
     /** TRUST_PROXY: "" (the socket's address), "cloudflare" (CF-Connecting-IP) or "proxy" (X-Real-IP / X-Forwarded-For) */
     trustProxy: string;
+    /** VMSTATION_HOST: the address to listen on. Unset, it is 127.0.0.1 behind a proxy and outside production, and every interface otherwise */
+    host: string;
+    /** VMSTATION_CLOUDFLARE_RANGES: the networks CF-Connecting-IP is believed from, replacing the built-in list of Cloudflare's */
+    cloudflareRanges: string[];
     tickRate: number;
     /** FORCE_MAP: always load this station (a key of the map table in game/index.ts); empty loads data/next_map.json */
     map: string;
@@ -24,10 +29,12 @@ export interface AppSettings {
     roundStatsUrl: string;
     gameLogUrl: string;
   };
-  auth: { discord: { clientId: string; clientSecret: string; redirectPath: string;
+  auth: { discord: { clientId: string; redirectPath: string;
     /** DISCORD_GUILD: only members of this Discord server (its id) may sign in; GUILD_INVITE its invite link for the
      *  sign-in page; GUILD_ROLE a role (its id) they must also have. All empty: anyone with a Discord account */
-    guild: { id: string; invite: string; role: string } }; sessionSecret: string; devLogin: boolean; devLoginRank: AdminRank | null };
+    guild: { id: string; invite: string; role: string };
+      /** DISCORD_MIN_ACCOUNT_DAYS: how old a Discord account must be to sign in (0: any age) */
+      minAccountDays: number }; devLogin: boolean; devLoginRank: AdminRank | null };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>>;
     /** ANNOUNCE_ADMIN_LOGOUT / ANNOUNCE_ADMIN_LOGIN: tell the other admins when an admin leaves or joins mid-round */
     announceAdminLogout: boolean; announceAdminLogin: boolean;
@@ -37,12 +44,16 @@ export interface AppSettings {
     protectLegacyAdmins: boolean; protectLegacyRanks: boolean;
     /** LOAD_LEGACY_RANKS_ONLY: ranks only from the settings, synced to the db */
     loadLegacyRanksOnly: boolean };
-  database: { enabled: boolean; host: string; port: number; user: string; password: string; database: string; prefix: string };
+  database: { enabled: boolean; host: string; port: number; user: string; database: string; prefix: string };
   links: Record<string, string>;
-  /** comms.txt: the servers this one talks to, and the key they share */
+  logs: {
+    /** LOG_RETENTION_DAYS: round log folders (and connection_log rows) older than this are deleted; 0 keeps them */
+    retentionDays: number;
+    /** LOG_ROUND_MAX_MB: the most one round may write to its log folder; 0 for no limit */
+    roundMaxMb: number;
+  };
+  /** comms.txt: the servers this one talks to (the key they share is secret("commsKey")) */
   comms: {
-    /** COMMS_KEY: the password world topics from other servers must give */
-    key: string;
     /** CROSS_SERVER: name=address pairs of the allied servers */
     crossServer: Record<string, string>;
     /** CROSS_COMMS_NAME: what this server calls itself to them */
@@ -65,6 +76,10 @@ export interface AppSettings {
     forbidSinguloPossession: boolean;
     /** INVOKE_YOUTUBEDL: the youtube-dl command Play Internet Sound runs */
     invokeYoutubedl: string;
+    /** YOUTUBEDL_PROXY: the proxy youtube-dl goes out through (--proxy), so the sites it fetches see that address and not the server's */
+    youtubedlProxy: string;
+    /** MUSIC_HOSTS: the hosts admin music may be played from (a leading *. for every subdomain); empty for any */
+    musicHosts: string[];
     /** ALLOW_HOLIDAYS: celebrate real-world holidays (greetings, Christmas trees, holiday events) */
     allowHolidays?: boolean;
     /** LOG_TWITTER: export Poly's phrases to a JSON file of tweet sized lines */
@@ -260,6 +275,8 @@ export function loadSettings(): AppSettings {
       publicUrl: env("PUBLIC_URL", `http://localhost:${port}`).replace(/:\d+(?=\/?$)/, `:${port}`),
       tabTitle: env("TAB_TITLE", "/vm/station 13"),
       trustProxy: env("TRUST_PROXY").trim().toLowerCase(),
+      host: env("HOST").trim() || (env("TRUST_PROXY").trim() || !IS_PRODUCTION ? "127.0.0.1" : ""),
+      cloudflareRanges: list("CLOUDFLARE_RANGES"),
       maxPlayers: num("MAX_PLAYERS", 80),
       tickRate: num("TICK_RATE", 20),
       map: env("MAP"),
@@ -270,9 +287,9 @@ export function loadSettings(): AppSettings {
       gameLogUrl: env("GAMELOGURL"),
     },
     auth: {
-      discord: { clientId: env("DISCORD_CLIENT_ID"), clientSecret: env("DISCORD_CLIENT_SECRET"), redirectPath: env("DISCORD_REDIRECT_PATH", "/auth/discord/callback"),
-        guild: { id: env("DISCORD_GUILD"), invite: env("DISCORD_GUILD_INVITE"), role: env("DISCORD_GUILD_ROLE") } },
-      sessionSecret: env("SESSION_SECRET"),
+      discord: { clientId: env("DISCORD_CLIENT_ID"), redirectPath: env("DISCORD_REDIRECT_PATH", "/auth/discord/callback"),
+        guild: { id: env("DISCORD_GUILD"), invite: env("DISCORD_GUILD_INVITE"), role: env("DISCORD_GUILD_ROLE") },
+        minAccountDays: Math.max(0, num("DISCORD_MIN_ACCOUNT_DAYS", 0)) },
       devLogin: bool("DEV_LOGIN", false),
       devLoginRank: RANKS.includes(devRank) ? devRank : null,
     },
@@ -281,8 +298,6 @@ export function loadSettings(): AppSettings {
       legacySystem: bool("ADMIN_LEGACY_SYSTEM", true), protectLegacyAdmins: bool("PROTECT_LEGACY_ADMINS", false), protectLegacyRanks: bool("PROTECT_LEGACY_RANKS", false), loadLegacyRanksOnly: bool("LOAD_LEGACY_RANKS_ONLY", false),
     },
     comms: {
-      // comms_key/ValidateAndSet(): not the sample password, and longer than six characters
-      key: ((k) => (k !== "default_pwd" && k.length > 6 ? k : ""))(env("COMMS_KEY")),
       crossServer: Object.fromEntries(list("CROSS_SERVER").map((pair) => [pair.slice(0, pair.indexOf("=")).trim(), pair.slice(pair.indexOf("=") + 1).trim()]).filter(([name, address]) => name && address)),
       crossCommsName: env("CROSS_COMMS_NAME"),
       logWorldTopic: bool("LOG_WORLD_TOPIC", false),
@@ -292,10 +307,10 @@ export function loadSettings(): AppSettings {
       host: env("DB_HOST", "127.0.0.1"),
       port: num("DB_PORT", 3306),
       user: env("DB_USER", "vmstation"),
-      password: env("DB_PASSWORD"),
       database: env("DB_NAME", "vmstation"),
       prefix: env("DB_PREFIX", "SS13_"),
     },
+    logs: { retentionDays: Math.max(0, num("LOG_RETENTION_DAYS", 0)), roundMaxMb: Math.max(0, num("LOG_ROUND_MAX_MB", 512)) },
     links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD") },
     game: {
       logTwitter: bool("LOG_TWITTER", false),
@@ -325,6 +340,8 @@ export function loadSettings(): AppSettings {
       panicBunker: bool("PANIC_BUNKER", false),
       forbidSinguloPossession: bool("FORBID_SINGULO_POSSESSION", false),
       invokeYoutubedl: env("INVOKE_YOUTUBEDL"),
+      youtubedlProxy: env("YOUTUBEDL_PROXY"),
+      musicHosts: list("MUSIC_HOSTS").map((h) => h.toLowerCase()),
       panicBunkerMessage: process.env.PANIC_BUNKER_MESSAGE ?? "Sorry but the server is currently not accepting connections from never before seen players.",
       allowHolidays: bool("ALLOW_HOLIDAYS", true),
       forceRandomNames: bool("FORCE_RANDOM_NAMES", false),
@@ -389,8 +406,62 @@ export function loadSettings(): AppSettings {
     console.warn("[config] devLogin is not allowed in production; disabling it");
     cfg.auth.devLogin = false;
   }
+  const secrets: Secrets = {
+    session: env("SESSION_SECRET"),
+    discordClient: env("DISCORD_CLIENT_SECRET"),
+    databasePassword: env("DB_PASSWORD"),
+    // comms_key/ValidateAndSet(): not the sample password, and longer than six characters
+    commsKey: ((k) => (k !== "default_pwd" && k.length > 6 ? k : ""))(env("COMMS_KEY")),
+  };
+  const weak = weakSessionSecret(secrets.session);
+  if (weak && IS_PRODUCTION) {
+    // Every session is signed with this. A secret anyone can read or guess lets anyone sign in as anyone, admins included
+    throw new Error(`VMSTATION_SESSION_SECRET ${weak}. Put a random one in .env.local (openssl rand -hex 32, or run python3 tools/setup_env.py)`);
+  }
+  if (!secrets.session) {
+    // Outside production: one for this run, so nothing is ever signed with an empty secret
+    secrets.session = devSecret ??= randomBytes(32).toString("hex");
+    console.warn("[config] VMSTATION_SESSION_SECRET is not set: using a random one for this run (sessions end when the server restarts)");
+  }
+  if (cfg.auth.devLogin) console.warn(`[config] DEV LOGIN IS ON: anyone who can reach this server signs in under any name${cfg.auth.devLoginRank ? `, as ${cfg.auth.devLoginRank}` : ""}. Never on a public address`);
+  if (IS_PRODUCTION && !Object.keys(users).length) console.warn("[config] VMSTATION_ADMINS is empty: nobody is an admin. Name yourself by Discord user id in .env.local (id:gamemaster)");
+  for (const name of Object.keys(users)) {
+    if (IS_PRODUCTION && !/^\d+$/.test(name)) console.warn(`[config] VMSTATION_ADMINS: "${name}" is a Discord username. Usernames can change hands; name admins by Discord user id`);
+  }
+  if (cfg.server.trustProxy && /^http:/i.test(cfg.server.publicUrl) && IS_PRODUCTION) {
+    console.warn("[config] VMSTATION_TRUST_PROXY is set but VMSTATION_PUBLIC_URL is http: players behind the proxy use https, so set the https address");
+  }
+  secretStore = secrets;
   return cfg;
 }
+
+/**
+ * The secrets are kept out of `settings`: SDQL2's CFG and View Variables walk that object, so whoever holds DEBUG
+ * reads everything in it. Here they are reachable only by the modules that import this function
+ */
+interface Secrets {
+  /** VMSTATION_SESSION_SECRET: signs the session tokens */
+  session: string;
+  /** VMSTATION_DISCORD_CLIENT_SECRET */
+  discordClient: string;
+  /** VMSTATION_DB_PASSWORD */
+  databasePassword: string;
+  /** COMMS_KEY: the password world topics from other servers must give */
+  commsKey: string;
+}
+let secretStore: Secrets;
+export function secret(name: keyof Secrets): string {
+  return secretStore[name];
+}
+
+/** Why a session secret must not be used, or null */
+export function weakSessionSecret(secret: string): string | null {
+  if (!secret) return "is not set";
+  if (/^change-me/i.test(secret)) return "is still the placeholder";
+  if (secret.length < 32) return "is shorter than 32 characters";
+  return null;
+}
+let devSecret: string | undefined;
 
 export let settings = loadSettings();
 export function reloadSettings() {

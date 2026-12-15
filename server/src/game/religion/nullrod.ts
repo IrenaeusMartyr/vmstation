@@ -18,7 +18,7 @@ import { mindOf } from "../mind";
 import { pollGhosts } from "../ghost_poll";
 import { prompts } from "../input";
 import { registerUI } from "../ui";
-import { pick, prob, pThem, pTheyre, rand, rejectBadName } from "../util";
+import { pick, prob, pThem, pTheyre, rand, strippedInput } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 const e = escapeHtml;
@@ -141,7 +141,7 @@ export class PossessedBlade extends NullRod {
     C.setMob(S);
     S.realName = S.name = `The spirit of ${this.name}`;
     S.traits.add(Trait.Godmode);
-    const input = rejectBadName(await prompts.text(S, "What are you named?", "What are you named?", MAX_NAME_LEN) ?? "");
+    const input = strippedInput(await prompts.text(S, "What are you named?", "What are you named?", MAX_NAME_LEN), MAX_NAME_LEN);
     if (!this.destroyed && input) {
       this.name = input;
       S.realName = S.name = `The spirit of ${input}`;

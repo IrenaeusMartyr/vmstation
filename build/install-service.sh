@@ -7,6 +7,10 @@
 # packages and builds there, creates the vmstation user, writes /etc/systemd/system/vmstation.service, puts the
 # `vmstation` console command in /usr/local/bin, and starts the service. Run it again to update: the database,
 # logs and runtime data under /opt/vmstation are kept.
+#
+# The installed code belongs to root and the service can only read it. The service writes to logs/ and
+# server/data/runtime/ and nowhere else, so a server that is broken into cannot change what root runs later
+# (`sudo vmstation` is a root-owned copy outside the install tree, for the same reason).
 set -euo pipefail
 
 PREFIX="${VMSTATION_PREFIX:-/opt/vmstation}"
@@ -26,6 +30,12 @@ if ! id "$USER_NAME" >/dev/null 2>&1; then
   useradd --system --home-dir "$PREFIX" --shell /usr/sbin/nologin "$USER_NAME"
 fi
 
+# An update: the running server stops first, so nothing of it is alive while the tree is being built
+if systemctl is-active --quiet vmstation 2>/dev/null; then
+  echo "== stopping the running service =="
+  systemctl stop vmstation
+fi
+
 echo "== copying $SRC to $PREFIX =="
 mkdir -p "$PREFIX"
 # Runtime state stays put across updates
@@ -34,16 +44,27 @@ rsync -a --delete \
   --exclude logs --exclude 'server/data/runtime' --exclude '__pycache__' \
   --exclude .env --exclude .env.local \
   "$SRC/" "$PREFIX/"
-# The settings: .env always, .env.local (the secrets) when the checkout has one. Readable by the service only
-install -m 0640 -g "$USER_NAME" "$SRC/.env" "$PREFIX/.env"
-if [ -f "$SRC/.env.local" ]; then
-  install -m 0640 -g "$USER_NAME" "$SRC/.env.local" "$PREFIX/.env.local"
-fi
 mkdir -p "$PREFIX/logs" "$PREFIX/server/data/runtime"
-chown -R "$USER_NAME:$USER_NAME" "$PREFIX"
 
 echo "== installing packages and building =="
-sudo -u "$USER_NAME" -H bash -c "cd '$PREFIX' && npm ci --no-audit --no-fund && bash build/build.sh"
+# npm's scripts run as the service user, never as root: the tree is its for the length of the build only
+chown -R "$USER_NAME:$USER_NAME" "$PREFIX"
+BUILD_HOME="$(mktemp -d)"
+chown "$USER_NAME:$USER_NAME" "$BUILD_HOME"
+sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --no-audit --no-fund && bash build/build.sh' _ "$PREFIX"
+rm -rf "$BUILD_HOME"
+
+echo "== handing the code to root =="
+# Everything but the logs and the runtime data: root's, and read-only to everyone else
+chown -R root:root "$PREFIX"
+chmod -R go-w "$PREFIX"
+chown -R "$USER_NAME:$USER_NAME" "$PREFIX/logs" "$PREFIX/server/data/runtime"
+chmod 0750 "$PREFIX/logs" "$PREFIX/server/data/runtime"
+# The settings: .env always, .env.local (the secrets) when the checkout has one. Root writes them, the service reads them
+install -m 0640 -o root -g "$USER_NAME" "$SRC/.env" "$PREFIX/.env"
+if [ -f "$SRC/.env.local" ]; then
+  install -m 0640 -o root -g "$USER_NAME" "$SRC/.env.local" "$PREFIX/.env.local"
+fi
 
 echo "== writing $UNIT =="
 cat > "$UNIT" <<EOF
@@ -65,17 +86,28 @@ RuntimeDirectoryMode=0750
 Environment=VMSTATION_CONSOLE_SOCKET=/run/vmstation/console.sock
 Restart=on-failure
 RestartSec=5
+# The whole filesystem is read-only to the service but for its logs and its runtime data
 NoNewPrivileges=true
-ProtectSystem=full
+ProtectSystem=strict
+ReadWritePaths=$PREFIX/logs $PREFIX/server/data/runtime
 ProtectHome=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
 
 [Install]
 WantedBy=multi-user.target
 EOF
 
-ln -sf "$PREFIX/build/vmstation.mjs" /usr/local/bin/vmstation
-chmod 0755 "$PREFIX/build/vmstation.mjs"
+# The console command is run with sudo, so it is root's own copy, outside the tree the service lives in
+install -d -o root -g root -m 0755 /usr/local/lib/vmstation
+install -o root -g root -m 0755 "$SRC/build/vmstation.mjs" /usr/local/lib/vmstation/vmstation.mjs
+ln -sfn /usr/local/lib/vmstation/vmstation.mjs /usr/local/bin/vmstation
 
 systemctl daemon-reload
 systemctl enable vmstation >/dev/null

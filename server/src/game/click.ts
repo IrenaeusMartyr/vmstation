@@ -8,6 +8,7 @@
 // middle click  = changeling stings (and drones swap hands), shift+middle = point
 // right click   = context menu (client side) -> sends a verb
 import type { Atom } from "../engine/atom";
+import { refused } from "./refusals";
 import { Storage } from "./items/storage";
 import { Mob, type ClickParams } from "../engine/mob";
 import { Item } from "../engine/item";
@@ -19,7 +20,10 @@ import { Observer } from "./mobs/observer";
 /** Click() and DblClick(): COMSIG_CLICK, then the mob's ClickOn() or DblClickOn() */
 export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   // Clicking stuff we can't even see is how wallhacks work. No
-  if (!canSeeForClick(mob, target)) return;
+  if (!canSeeForClick(mob, target)) {
+    refused(mob.client, "clicks on something out of sight");
+    return;
+  }
   // remote consoles (the xenobiology camera console) get every click first, modifiers included
   if ((mob.eye as { remoteMove?: unknown } | null)?.remoteMove) {
     const pre = { handled: false };
@@ -62,7 +66,7 @@ export function mouseAngleFromClient(p: Player): number | null {
 }
 
 /** Byond only lets you click what's on your screen. We check view too so people can't click stuff behind walls */
-function canSeeForClick(mob: Mob, target: Atom) {
+export function canSeeForClick(mob: Mob, target: Atom) {
   if (target.holds(mob) || mob.holds(target) || target === mob) return true;
   const t = target.getTurf();
   const eye = (mob.eye ?? mob).getTurf();
@@ -76,6 +80,20 @@ function canSeeForClick(mob: Mob, target: Atom) {
   if (Math.abs(t.x - eye.x) <= 1 && Math.abs(t.y - eye.y) <= 1) return true;
   const mask = world.visibleMask(eye.x, eye.y, eye.z, range, range);
   return mask[(eye.y - t.y + range) * (range * 2 + 1) + (t.x - eye.x + range)] === 1;
+}
+
+/**
+ * Whether the mob has this atom before its eyes, for the verbs that take an atom by id (examine, the right-click menu,
+ * pointing): in view as a click needs, and on the map, on the mob's own person, in the bag it has open, or worn or
+ * held by someone it can see. What sits inside another's bag or a closed locker is not
+ */
+export function canSeeAtom(mob: Mob, target: Atom): boolean {
+  if (!canSeeForClick(mob, target)) return false;
+  if (mob instanceof Observer || target === mob || target.isTurf()) return true;
+  const loc = target.loc;
+  if (!loc || loc.isTurf() || mob.holds(target) || target.holds(mob)) return true;
+  if (mob.client?.onScreen(target) || loc === mob.viewingStorage) return true;
+  return loc instanceof Mob;
 }
 
 /** Drag and drop: dragging stuff onto you (pick up), onto tables, onto hud slots, mobs into machines */

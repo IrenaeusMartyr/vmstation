@@ -81,10 +81,11 @@ test("cult structures", async () => {
   const engraved = [...world.turfsInRange(at(3), 5)].filter((t: any) => t.isType("/turf/open/floor/engine/cult"));
   assert.equal(engraved.length, n0 + 1, "another tile engraved");
   const floor: any = engraved[0];
-  assert.ok(floor.overlays.some((o: any) => o.state === "cult"), "drawn with the cult's markings");
+  assert.ok(floor.realappearance?.isType("/obj/effect/clockwork/overlay/floor/bloodcult") && floor.realappearance.loc === floor, "drawn with the cult's markings");
   floor.conceal();
-  assert.ok(!floor.overlays.some((o: any) => o.state === "cult"), "hidden");
+  assert.equal(floor.realappearance.alpha, 0, "hidden");
   floor.reveal();
+  assert.equal(floor.realappearance.alpha, 255, "and shown again");
 
   // A runed girder becomes a runed wall
   const girder = world.spawn<any>("/obj/structure/girder/cult", at(4));

@@ -8,7 +8,7 @@ import type { Player } from "../net/player";
 import { kickDiscordAccount } from "../net/room";
 import { CloseCode } from "@vmstation/shared";
 import { settings } from "../config";
-import { log, LogCategory } from "../log";
+import { log, logAddress, LogCategory } from "../log";
 import { db, type BanRow, type BanSearch } from "../database/db";
 import { prompts } from "../game/input";
 import { addVerb } from "../game/verbs";
@@ -691,7 +691,7 @@ const checkeduserkeys = new Map<string, number>();
 /** world/IsBanned(): the reason a connection is refused, or null to let it in */
 export async function isBanned(key: string, userkey: string, address: string, isAdmin: boolean, discordId?: string): Promise<{ reason: string; desc: string } | null> {
   if (!key || !address) {
-    log(LogCategory.Access, `Failed Login (invalid data): ${key} ${address}`);
+    logAddress(LogCategory.Access, `Failed Login (invalid data): ${key}`, address);
     return { reason: "invalid login data", desc: `Error: Could not check ban status, Please try again. Error message: Your computer provided invalid or blank information to the server on connection (byond username, IP, and Computer ID.) Provided information for reference: Username:'${key}' IP:'${address}' Computer ID:''. (If you continue to get this error, please restart byond or contact byond support.)` };
   }
   const C = [...world.players].find((x) => x.userkey === userkey && x.connected);
@@ -732,7 +732,7 @@ export async function isBanned(key: string, userkey: string, address: string, is
 				The ban reason is: ${i.reason}
 				This ban (BanID #${i.id}) was applied by ${aKey} on ${sqlTime(i.bantime)} during round ID ${i.roundId}.
 				${expires}`;
-    log(LogCategory.Access, `Failed Login: ${key}  ${address} - Banned (#${i.id})`);
+    logAddress(LogCategory.Access, `Failed Login: ${key} - Banned (#${i.id})`, address);
     return { reason: "Banned", desc };
   }
   return null;

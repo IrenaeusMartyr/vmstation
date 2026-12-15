@@ -18,6 +18,7 @@ import { LayerManifold } from "../atmos/pipes";
 import { PipeItem, PipeMeterItem, PIPE_STRAIGHT, PIPE_BENDABLE, PIPE_TRINARY, PIPE_TRIN_M, PIPE_UNARY, PIPE_ONEDIR, PIPE_UNARY_FLIPPABLE } from "../atmos/construction";
 import { Pipe, PIPING_LAYER_DEFAULT, PIPING_LAYER_MIN, PIPING_LAYER_MAX } from "../atmos/atmosmachinery";
 import { prompts } from "../input";
+import { own } from "../util";
 
 export const ATMOS_CATEGORY = 0;
 export const DISPOSALS_CATEGORY = 1;
@@ -266,7 +267,7 @@ export class RPD extends Item implements UIHost {
         break;
       case "pipe_type": {
         const all = { ...DISPOSAL_PIPE_RECIPES, ...ATMOS_PIPE_RECIPES, ...TRANSIT_TUBE_RECIPES, ...FLUID_DUCT_RECIPES, ...CONVEYOR_BELT_RECIPES };
-        const r = all[String(params.category)]?.[Number(params.pipe_type) - 1];
+        const r = own<readonly unknown[]>(all, params.category)?.[Number(params.pipe_type) - 1] as (typeof all)[string][number] | undefined;
         if (!r) return false;
         this.recipe = r;
         this.pDir = 1;

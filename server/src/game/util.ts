@@ -121,11 +121,10 @@ export function strippedInput(text: string | null, maxLength = 1024): string | n
   return escapeHtml(text).slice(0, maxLength - 1).trim();
 }
 
-/** reject_bad_name(): a name made of letters, numbers and simple punctuation, or nothing */
-export function rejectBadName(t: string | null): string | null {
-  if (!t) return null;
-  const s = t.replace(/[<>"\\]/g, "").trim().slice(0, 42);
-  return /[a-zA-Z]/.test(s) ? s : null;
+/** A record's own entry under a key the client named: never what every object inherits (constructor, toString, __proto__) */
+export function own<T>(record: Readonly<Record<string, T>>, key: unknown): T | undefined {
+  const k = String(key);
+  return Object.hasOwn(record, k) ? record[k] : undefined;
 }
 
 export function capitalize(s: string) {
@@ -303,4 +302,10 @@ export function avoidAssocDuplicateKeys(inputKey: string, usedKeys: Map<string, 
 /** userkey(): lower case, keeping only letters, digits and @ */
 export function userkey(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9@]/g, "");
+}
+
+/** dir2angle(): the BYOND angle a direction points at, north 0 and clockwise */
+const ANGLE_OF_DIR: Readonly<Record<number, number>> = { 1: 0, 5: 45, 4: 90, 6: 135, 2: 180, 10: 225, 8: 270, 9: 315 };
+export function dir2angle(dir: number): number {
+  return ANGLE_OF_DIR[dir] ?? 0;
 }

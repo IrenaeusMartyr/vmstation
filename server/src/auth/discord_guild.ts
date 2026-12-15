@@ -25,13 +25,6 @@ export function discordScopes(): string {
   return guildGateOn() ? "identify guilds.members.read" : "identify";
 }
 
-/** The refusal shown on the sign-in page */
-export function guildRefusal(missingRole: boolean): string {
-  const { invite } = settings.auth.discord.guild;
-  if (missingRole) return "You need the required role in our Discord server to play here.";
-  return invite ? "Only members of our Discord server can play here. Join it with the invite link below, then sign in again." : "Only members of our Discord server can play here.";
-}
-
 export const enum GuildCheck {
   Member,
   NotMember,

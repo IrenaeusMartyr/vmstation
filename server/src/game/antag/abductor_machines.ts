@@ -26,7 +26,7 @@ import {
   abductorConsoles, ABDUCTOR_TRAINING, ABDUCTOR_SCIENTIST_TRAINING, AbductorGizmo, AbductorVest, makeAbductee,
   AbductorAntag, type AbductorConsoleLike, type IconSnapshot,
 } from "./abductor";
-import { pick, shuffle, rand, displayTimeText } from "../util";
+import { pick, shuffle, rand, displayTimeText, own } from "../util";
 import { mindOf } from "../mind";
 
 const VEST_STEALTH = 1;
@@ -203,7 +203,7 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
         chem_dispenser: ["/obj/item/abductor_machine_beacon/chem_dispenser", 2],
         tongue: ["/obj/item/organ/tongue/abductor", 1],
       };
-      const d = what[String(params.dispense)];
+      const d = own(what, params.dispense);
       if (d) this.dispense(d[0], d[1]);
     }
     this.openMenu(user);

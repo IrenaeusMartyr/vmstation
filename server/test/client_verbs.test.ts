@@ -132,7 +132,7 @@ test("client verbs", async () => {
 
   // Praying reaches the admins, the chaplain's marked out; hidden prayers aren't seen
   runVerb(carl, "pray", { text: "save me" });
-  assert.ok(last(admin).includes("PRAYER: ") && last(admin).includes("save me") && last(admin).includes("data-act='pp'"));
+  assert.ok(last(admin).includes("PRAYER: ") && last(admin).includes("save me") && last(admin).includes("adminplayeropts"));
   assert.equal(last(carl), "<span class='info'>You pray to the gods: \"save me\"</span>");
   const { mindOf } = await import("../src/game/mind");
   mindOf(carl.mob).assignedRole = "Chaplain";

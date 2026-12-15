@@ -305,6 +305,14 @@ export class CultEngineFloor extends EngineFloor {
     this.realappearance?.qdel();
     this.realappearance = null;
   }
+
+  /** Conceal Presence leaves only the plating to see */
+  conceal() {
+    if (this.realappearance) this.realappearance.alpha = 0;
+  }
+  reveal() {
+    if (this.realappearance) this.realappearance.alpha = 255;
+  }
 }
 
 /** /turf/open/indestructible/clock_spawn_room: living servants standing on it are sent to the servant spawns */

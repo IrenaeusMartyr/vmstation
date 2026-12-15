@@ -2,6 +2,7 @@
 // named window, send_byjax() swaps one element of an open page in place (js_byjax's replaceContent), and the
 // page's `?src=[REF(x)];key=value` links come back to x's Topic() with that href_list. onclose() is the close button.
 import type { Atom } from "../engine/atom";
+import { refused } from "./refusals";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { world } from "../engine/world";
@@ -25,12 +26,30 @@ export interface BrowseScript {
 
 const UI_ID = "byond";
 const windowId = (name: string) => `${UI_ID}:${name}`;
-/** The windows each player has open, by name */
-const openWindows = new WeakMap<Player, Set<string>>();
+/** The windows each player has open, by name, each with the ids of the objects its page's links lead to */
+const openWindows = new WeakMap<Player, Map<string, Set<number>>>();
+
+/** The objects a page's links name as their src */
+function linkedIn(html: string, into: Set<number>) {
+  for (const m of html.matchAll(/&quot;src&quot;:(\d+)/g)) into.add(Number(m[1]));
+}
 
 /** `?src=[REF(src)];key=value;...`: the href attributes of a link to src's Topic() */
 export function href(src: Atom, params: Record<string, string | number>): string {
   return `href='#' data-act='topic' data-p='${escapeHtml(JSON.stringify({ src: src.id, ...params }))}'`;
+}
+
+/** The objects whose links a mob was sent in chat */
+const chatLinks = new WeakMap<Mob, Set<number>>();
+/** href() for a link sent to the user's chat instead of a page */
+export function chatHref(user: Mob, src: Atom, params: Record<string, string | number>): string {
+  let linked = chatLinks.get(user);
+  if (!linked) {
+    linked = new Set();
+    chatLinks.set(user, linked);
+  }
+  linked.add(src.id);
+  return href(src, params);
 }
 
 /** `user << browse(html, "window=name")` with the size and title it asked for, or browse(null) to close it */
@@ -41,13 +60,16 @@ export function browse(user: Mob | null | undefined, html: string | null, name: 
     closeBrowse(user, name);
     return;
   }
-  let set = openWindows.get(p);
-  if (!set) {
-    set = new Set();
-    openWindows.set(p, set);
+  let open = openWindows.get(p);
+  if (!open) {
+    open = new Map();
+    openWindows.set(p, open);
   }
-  set.add(name);
   const script = opts.script;
+  const linked = new Set<number>();
+  linkedIn(html, linked);
+  if (script?.tick) linked.add(script.tick.src.id);
+  open.set(name, linked);
   const tick = script?.tick ? { act: "topic", p: { src: script.tick.src.id, ...script.tick.params }, randColours: script.randColours } : undefined;
   p.openWindow({ id: windowId(name), kind: UI_ID, title: opts.title ?? pageTitle(html) ?? name, width: opts.width, height: opts.height, data: { html, dropdowns: script?.dropdowns, tick } });
 }
@@ -65,7 +87,9 @@ export function sendByjax(user: Mob | null | undefined, control: string, id: str
   const p = user?.client;
   if (!p) return;
   const name = control.replace(/\.browser$/, "");
-  if (!openWindows.get(p)?.has(name)) return;
+  const linked = openWindows.get(p)?.get(name);
+  if (!linked) return;
+  if (html) linkedIn(html, linked);
   p.updateWindow(windowId(name), { byjax: { id, html: html ?? "", callback } });
 }
 
@@ -93,11 +117,39 @@ function isTopicable(a: unknown): a is Atom & Topicable {
   return !!a && typeof (a as Partial<Topicable>).topic === "function";
 }
 
+/** Whether one of the player's open pages, or a chat message sent to their mob, has a link to this object: a Topic can only come from a link the server sent */
+function linkedFromOpenPage(p: Player, id: number) {
+  if (p.mob && chatLinks.get(p.mob)?.has(id)) return true;
+  const open = openWindows.get(p);
+  if (!open) return false;
+  for (const linked of open.values()) if (linked.has(id)) return true;
+  return false;
+}
+
+/**
+ * What every Topic() from a page needs before the object hears of it: a user who can act, and who is the object,
+ * holds it, sits inside what holds it (an exosuit's pilot and its equipment) or stands next to it
+ */
+export function topicInReach(usr: Mob, src: Atom): boolean {
+  if (usr.destroyed || usr.incapacitated()) return false;
+  for (let holder: Atom | null = src; holder && !holder.isTurf(); holder = holder.loc) if (holder === usr || holder === usr.loc) return true;
+  return !!src.loc?.isTurf() && usr.adjacent(src);
+}
+
 registerUI(UI_ID, async (p, action, params) => {
   const usr = p.mob;
   if (!usr || action !== "topic") return;
-  const src = world.get(Number(params.src));
+  const id = Number(params.src);
+  if (!linkedFromOpenPage(p, id)) {
+    refused(p, "topics on objects no page of theirs links to");
+    return;
+  }
+  const src = world.get(id);
   if (!isTopicable(src) || src.destroyed) return;
+  if (!topicInReach(usr, src)) {
+    refused(p, "topics on objects out of reach");
+    return;
+  }
   const hrefList: Record<string, string> = {};
   for (const [k, v] of Object.entries(params)) if (k !== "src") hrefList[k] = String(v);
   await src.topic(usr, hrefList);

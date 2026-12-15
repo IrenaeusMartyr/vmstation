@@ -228,6 +228,7 @@ class TickerSubsystem extends Subsystem {
     }
     this.roundId = (await db.newRound()) || this.roundId + 1;
     setRoundLog(this.roundId);
+    void db.pruneConnectionLog(settings.logs.retentionDays).catch(() => undefined);
     info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${mode.name}`);
     log(LogCategory.Game, `round ${this.roundId} starting, mode ${mode.name}`);
     if (this.hideMode) {
@@ -384,8 +385,10 @@ class TickerSubsystem extends Subsystem {
       p.toChat("<span class='notice'>There is an administrative lock on entering the game!</span>");
       return;
     }
-    if (this.queuedPlayers.length && !p.isAdmin()) {
-      if (livingPlayerCount() >= relevantPopcap() || p !== this.queuedPlayers[0]) {
+    if (!p.isAdmin()) {
+      // The cap holds whether or not anyone is queued: a join sent straight to the server skips the queue's own check
+      const cap = relevantPopcap();
+      if ((cap && livingPlayerCount() >= cap) || (this.queuedPlayers.length && p !== this.queuedPlayers[0])) {
         p.toChat("<span class='warning'>Server is full.</span>");
         return;
       }

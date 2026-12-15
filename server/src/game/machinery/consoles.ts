@@ -17,7 +17,7 @@ import type { UIHost } from "../ui";
 import { canUseUI, updateUIs } from "../ui";
 import { Stat, inRange } from "../../engine/mob";
 import { Holochip } from "./slots";
-import { stationTime, pick, prob, rand } from "../util";
+import { stationTime, pick, prob, rand, own } from "../util";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { dataCore, DataRecord, CriminalStatus, findRecord, sortRecord, recordComments, type RecordFields } from "../datacore";
 import { prompts } from "../input";
@@ -1069,11 +1069,11 @@ export class MedicalRecordsConsole extends RecordsConsole implements UIHost {
     } else if (params.field) {
       return this.editField(user, String(params.field));
     } else if (params.p_stat) {
-      if (this.active1 && PHYSICAL_STATUS[String(params.p_stat)]) this.active1.fields.p_stat = PHYSICAL_STATUS[String(params.p_stat)];
+      if (this.active1 && own(PHYSICAL_STATUS, params.p_stat)) this.active1.fields.p_stat = own(PHYSICAL_STATUS, params.p_stat);
     } else if (params.m_stat) {
-      if (this.active1 && MENTAL_STATUS[String(params.m_stat)]) this.active1.fields.m_stat = MENTAL_STATUS[String(params.m_stat)];
+      if (this.active1 && own(MENTAL_STATUS, params.m_stat)) this.active1.fields.m_stat = own(MENTAL_STATUS, params.m_stat);
     } else if (params.blood_type) {
-      if (this.active2 && BLOOD_TYPES[String(params.blood_type)]) this.active2.fields.blood_type = BLOOD_TYPES[String(params.blood_type)];
+      if (this.active2 && own(BLOOD_TYPES, params.blood_type)) this.active2.fields.blood_type = own(BLOOD_TYPES, params.blood_type);
     } else if (params.del_r) {
       if (this.active2) this.temp = `Are you sure you wish to delete the record (Medical Portion Only)?<br>\n\t${link("med", "Yes", { temp: 1, del_r2: 1 })}<br>\n\t${link("med", "No", { temp: 1 })}<br>`;
     } else if (params.del_r2) {

@@ -88,6 +88,8 @@ test("bots", async () => {
   clean.doAfter = async () => true;
   clean.doMob = async () => true;
   const blood = world.spawn<any>("/obj/effect/decal/cleanable/blood", floor);
+  // It's the only mess about
+  for (const t of world.turfsInRange(floor, 10)) for (const o of [...t.contents]) if (o !== blood && o.isType("/obj/effect/decal")) o.qdel();
   for (let i = 0; i < 5 && !blood.destroyed; i++) {
     clean.handleAutomatedAction();
     await sleep(10);

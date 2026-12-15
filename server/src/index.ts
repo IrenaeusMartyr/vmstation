@@ -17,7 +17,10 @@ import { Master } from "./controllers/master";
 import { startConsole } from "./console/console";
 import { installApiRoutes } from "./net/api";
 import { installWorldTopicRoute } from "./net/world_topic";
-import { installClientIp } from "./net/client_ip";
+import { clientIp, installClientIp } from "./net/client_ip";
+import { installMatchmakeGuard } from "./net/matchmake_guard";
+import { limitByAddress } from "./net/rate_limit";
+import { securityHeaders } from "./net/security_headers";
 import { game } from "./game/hooks";
 import { sessionIsAdmin } from "./admin/holder";
 
@@ -34,6 +37,8 @@ async function main() {
   app.disable("x-powered-by");
   const server = http.createServer(app);
   installClientIp(server, app);
+  app.use(securityHeaders(DEV_CLIENT));
+  app.use(["/game", "/admin", "/signin", "/api"], limitByAddress(240, 60_000));
   app.use(express.json({ limit: "256kb" }));
   app.use(cookieParser());
   installAuthRoutes(app);
@@ -65,9 +70,9 @@ async function main() {
   app.get("/signin", page("signin.html"));
   // Signed out, or server banned, goes to the sign-in page (which shows the ban and its time left)
   app.get("/game", async (req, res, next) => {
-    const s = sessionFrom(req);
+    const s = sessionFrom(req, res);
     if (!s) return res.redirect("/signin");
-    const ban = await game.banInfo(s.userkey, req.ip, s.discordId);
+    const ban = await game.banInfo(s.userkey, clientIp(req), s.discordId);
     if (ban && ban.kind !== "cluwne" && !sessionIsAdmin(s)) return res.redirect("/signin");
     // Only the Discord server's members: an old or unchecked session goes back through Discord to be checked
     if (!sessionPassesGuild(s)) return res.redirect("/auth/discord");
@@ -86,14 +91,19 @@ async function main() {
   if (vite) app.use(vite.middlewares);
   else app.use(express.static(dist, { index: false, maxAge: "1h" }));
 
-  const gameServer = new Server({ transport: new WebSocketTransport({ server }) });
+  // maxPayload: no player message comes near 4 KB
+  const gameServer = new Server({ transport: new WebSocketTransport({ server, maxPayload: 4096 }) });
   gameServer.define("station", StationRoom);
-  await gameServer.listen(settings.server.port);
+  installMatchmakeGuard(server);
+  await gameServer.listen(settings.server.port, settings.server.host || undefined);
   // Make the one room exist right away so the station is ticking even with nobody on
   const { matchMaker } = await import("@colyseus/core");
   await matchMaker.createRoom("station", {});
   Master.start();
   info(`listening on ${settings.server.publicUrl} (port ${settings.server.port})`);
+  info(settings.server.host
+    ? `bound to ${settings.server.host}: reachable only ${/^(127\.|::1$|localhost$)/.test(settings.server.host) ? "from this machine (a tunnel or a reverse proxy here). Set VMSTATION_HOST=0.0.0.0 to listen on every interface" : "on that address"}`
+    : "bound to every interface");
   if (!vite && !fs.existsSync(dist)) warn("client/dist is missing; run build/build.sh first or the website will return 404");
   startConsole();
 }

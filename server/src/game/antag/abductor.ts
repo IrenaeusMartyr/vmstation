@@ -546,6 +546,8 @@ function radioOffMob(M: Human) {
 export class AbductorMindDevice extends AbductorItem {
   override type = "/obj/item/abductor/mind_device";
   mode = MIND_DEVICE_MESSAGE;
+  /** Who was asked for their text and about whom: the answer is taken only from them, for that target */
+  asked: { user: Mob; target: Atom; action: string } | null = null;
   override attackSelf(user: Mob) {
     if (!this.scientistCheck(user)) return;
     this.mode = this.mode === MIND_DEVICE_MESSAGE ? MIND_DEVICE_CONTROL : MIND_DEVICE_MESSAGE;
@@ -563,11 +565,13 @@ export class AbductorMindDevice extends AbductorItem {
     if (!G?.isGland) return void user.toChat("<span class='warning'>Your target does not have an experimental gland!</span>");
     if (!G.mindControlUses) return void user.toChat("<span class='warning'>Your target's gland is spent!</span>");
     if (G.activeMindControl) return void user.toChat("<span class='warning'>Your target is already under a mind-controlling influence!</span>");
+    this.asked = { user, target, action: "control" };
     user.client?.openWindow({ id: `textinput:mindcontrol${this.id}`, kind: "textinput", title: "Enter command", width: 360, height: 200, data: { ui: "abductor_device", action: "control", arg: "text", extra: { device: this.id, target: target.id }, prompt: `Enter the command for your target to follow.Uses Left: ${G.mindControlUses}, Duration: ${timeText(G.mindControlDuration * 100)}`, maxLength: 1024 } });
   }
   mindMessage(target: Atom, user: Mob) {
     if (!(target instanceof Living)) return;
     if (target.stat === Stat.Dead) return void user.toChat("<span class='warning'>Your target is dead!</span>");
+    this.asked = { user, target, action: "message" };
     user.client?.openWindow({ id: `textinput:mindmessage${this.id}`, kind: "textinput", title: "Enter message", width: 360, height: 200, data: { ui: "abductor_device", action: "message", arg: "text", extra: { device: this.id, target: target.id }, prompt: "Write a message to send to your target's brain.", maxLength: 1024 } });
   }
 }
@@ -577,6 +581,9 @@ registerUI("abductor_device", (p, action, params) => {
   const target = world.get(Number(params.target));
   const text = String(params.text ?? "").replace(/[<>]/g, "").trim();
   if (!(D instanceof AbductorMindDevice) || !(user instanceof Living) || !text || !target) return;
+  const asked = D.asked;
+  if (!asked || asked.user !== user || asked.target !== target || asked.action !== action) return;
+  D.asked = null;
   if (action === "control") {
     if (user.destroyed || user.getActiveHeld() !== D || D.loc !== user || !(target instanceof Carbon)) return;
     const G = getOrgan(target, "heart") as (Atom & { mindControl(command: string, user: Mob): boolean; isGland?: boolean }) | null;

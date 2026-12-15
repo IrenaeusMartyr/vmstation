@@ -33,7 +33,7 @@ test("chat output", async () => {
   await new Promise((r) => setImmediate(r));
   assert.ok(C.loaded);
   const [clientData, regexes] = ehjax().map((d) => JSON.parse(d));
-  assert.deepEqual(clientData, { clientData: { userkey: "ck_chatter", ip: "10.0.0.7", compid: "" } });
+  assert.deepEqual(clientData, { clientData: { userkey: "ck_chatter", ip: "", compid: "" } });
   assert.deepEqual(regexes, { syncRegex: { show_filtered_ic_chat: ["\\b(lol)\\b", "ig", "<span class='boldwarning'>$1</span>"] } });
   sent.length = 0;
   C.doneLoading();
@@ -67,23 +67,20 @@ test("chat output", async () => {
   assert.deepEqual(ehjax(), ["stopMusic"]);
   sent.length = 0;
 
-  // ---- the saved connection history against the bans ----
+  // ---- the saved connection history: it is the browser's own word, so nothing is made of it ----
+  // (the report of a banned account comes from the signed cookie at the join: security.test.ts)
   const adminChat: string[] = [];
   const admin: any = new Player("ck_watcher", "ck_watcher", "id_w", null, "superadmin" as any);
   admin.toChat = (m: string) => adminChat.push(m);
   admin.conn = { send() {} };
   world.players.add(admin);
-  const checkBan = game.checkBan;
-  game.checkBan = async (userkey: string) => (userkey === "ck_banned" ? "banned" : null);
+  const banInfo = game.banInfo;
+  game.banInfo = async (userkey: string) => (userkey === "ck_banned" ? ({ kind: "server" } as any) : null);
   await C.topic("analyzeClientData", { cookie: "none" });
   assert.ok(C.cookieSent && !adminChat.length, "nothing saved");
   await C.topic("analyzeClientData", { cookie: JSON.stringify({ connData: [{ userkey: "ck_banned", ip: "1.2.3.4", compid: "" }, { userkey: "ck_chatter", ip: "10.0.0.7", compid: "" }] }) });
-  assert.ok(adminChat.some((m) => m.includes("has a cookie from a banned account! (Matched: ck_banned, 1.2.3.4, )")), adminChat.join("\n"));
-  assert.equal(C.connectionHistory.length, 2);
-  adminChat.length = 0;
-  await C.topic("analyzeClientData", { cookie: JSON.stringify({ connData: [{ userkey: "ck_banned" }] }) });
-  assert.equal(adminChat.length, 0, "malformed history is let go");
-  game.checkBan = checkBan;
+  assert.equal(adminChat.length, 0, "a history the browser made up accuses nobody");
+  game.banInfo = banInfo;
 
   // ---- SSping: pang, softPang for whoever's been idle ----
   sent.length = 0;

@@ -24,9 +24,19 @@ export function installApiRoutes(app: Express) {
     });
   });
   // The player facing changelog (docs/CHANGELOG.md), shown when joining like the original
+  // Read again only when the file's time changes, not on every request
+  let changelog: { mtime: number; text: string } | null = null;
   app.get("/api/changelog", (_req, res) => {
     const file = path.join(ROOT, "docs/CHANGELOG.md");
-    res.type("text/plain").send(fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "# Changelog\n\nnothing yet!");
+    let text = "# Changelog\n\nnothing yet!";
+    try {
+      const mtime = fs.statSync(file).mtimeMs;
+      if (changelog?.mtime !== mtime) changelog = { mtime, text: fs.readFileSync(file, "utf8") };
+      text = changelog.text;
+    } catch {
+      changelog = null;
+    }
+    res.type("text/plain").send(text);
   });
   app.get("/changelog", (_req, res) => res.redirect("/game#changelog"));
   void DATA;

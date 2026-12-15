@@ -15,9 +15,12 @@ export class AdminDatum {
   target: string;
   owner: Player | null = null;
   deadmined = false;
+  /** Made from VMSTATION_ADMINS: the target is a Discord id or username there, not a userkey */
+  readonly fromSettings: boolean;
 
   constructor(R: AdminRankDatum, userkey: string, forceActive = false, isProtected = false) {
     this.target = userkey;
+    this.fromSettings = isProtected;
     this.rank = R;
     if (isProtected) protectedAdmins.set(this.target, this);
     // only admins with +AUTOADMIN start admined
@@ -30,7 +33,7 @@ export class AdminDatum {
     deadmins.delete(this.target);
     adminDatums.set(this.target, this);
     this.deadmined = false;
-    const C = clientFor(this.target);
+    const C = clientFor(this);
     if (C) this.associate(C);
   }
 
@@ -39,7 +42,7 @@ export class AdminDatum {
     deadmins.set(this.target, this);
     adminDatums.delete(this.target);
     this.deadmined = true;
-    const C = this.owner ?? clientFor(this.target);
+    const C = this.owner ?? clientFor(this);
     if (C) {
       world.events.emit("adminDeactivating", C);
       this.disassociate();
@@ -50,7 +53,7 @@ export class AdminDatum {
 
   /** associate(): the client takes this datum's rank */
   associate(C: Player) {
-    if (!matches(C, this.target)) {
+    if (!matches(C, this)) {
       const msg = ` has attempted to associate with ${this.target}'s admin datum`;
       messageAdmins(`${C.key}${msg}`);
       log(LogCategory.Admin, `${C.key}${msg}`);
@@ -86,24 +89,38 @@ export const deadmins = new Map<string, AdminDatum>();
 /** GLOB.protected_admins: the settings' admins */
 export const protectedAdmins = new Map<string, AdminDatum>();
 
-/** The settings name an admin by their Discord id, Discord username or userkey (rankFor()'s keys) */
-function matches(C: { userkey: string; discordId: string; username?: string }, target: string) {
-  return target === C.userkey || target === C.discordId || (!!C.username && (target === C.username || target === C.username.toLowerCase()));
+type Identity = { userkey: string; discordId: string; username?: string };
+
+/**
+ * Whether a datum is this person's. An admin named in the settings is named by Discord id, or by their exact Discord
+ * username: never by userkey, which is the username with its punctuation taken out (m.att and matt_ are both "matt"),
+ * and an entry that is all digits is an id and never a username. Every other datum (the database's, the Permissions
+ * Panel's, the console's op) is keyed by userkey, which belongs to one Discord account.
+ */
+function matches(C: Identity, D: { target: string; fromSettings: boolean }) {
+  if (!D.fromSettings) return D.target === C.userkey;
+  return settingsNameMatches(C, D.target);
+}
+
+/** matches() for one VMSTATION_ADMINS name */
+export function settingsNameMatches(C: Identity, name: string): boolean {
+  if (/^\d+$/.test(name)) return name === C.discordId;
+  return !!C.username && name.toLowerCase() === C.username.toLowerCase();
 }
 
 /** Whether a logging in session has an admin datum, active or deadminned (IsBanned()'s admin check) */
-export function sessionIsAdmin(s: { userkey: string; discordId: string; username?: string }): boolean {
-  return [...adminDatums.keys(), ...deadmins.keys()].some((target) => matches(s, target));
+export function sessionIsAdmin(s: Identity): boolean {
+  return [...adminDatums.values(), ...deadmins.values()].some((D) => matches(s, D));
 }
 /** GLOB.directory[target] */
-function clientFor(target: string): Player | null {
-  for (const C of world.players) if (C.connected && matches(C, target)) return C;
+function clientFor(D: AdminDatum): Player | null {
+  for (const C of world.players) if (C.connected && matches(C, D)) return C;
   return null;
 }
 
 /** The admin datum, active or deadminned, a player is or would be associated with */
 export function holderOf(C: Player): AdminDatum | null {
-  for (const D of [...adminDatums.values(), ...deadmins.values()]) if (D.owner === C || matches(C, D.target)) return D;
+  for (const D of [...adminDatums.values(), ...deadmins.values()]) if (D.owner === C || matches(C, D)) return D;
   return null;
 }
 /** The datum for a userkey or settings name, active or deadminned */

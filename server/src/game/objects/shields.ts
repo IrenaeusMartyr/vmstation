@@ -1,16 +1,18 @@
 // anti-breach shield projectors and laser reflectors. Ported from machinery/shieldgen.dm and
 // structures/reflector.dm. One keeps the air in, the other bounces emitter beams wherever you point it
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { BulletAct, escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import { CARDINALS } from "@vmstation/shared";
 import { Machinery, BROKEN } from "../machinery/machinery";
 import { Structure } from "./structures";
-import { Projectile } from "../combat/weapons";
+import type { Projectile } from "../combat/weapons";
 import { ACCESS } from "../access";
-import { registerUI } from "../ui";
-import { pick, prob, theName } from "../util";
+import { prompts } from "../input";
+import { Living } from "../mobs/living";
+import { dir2angle, pick, prob, theName } from "../util";
 import { initial } from "../../engine/typetree";
 import { MOVE_FORCE_NORMAL } from "../../engine/movable";
 import { NODECONSTRUCT_1, type ArmorType } from "../../engine/obj";
@@ -160,48 +162,29 @@ export class ShieldGen extends Machinery {
   }
 }
 
-// ---- reflectors ----
+// ---- reflectors (structures/reflector.dm) ----
+/** GET_ANGLE_OF_INCIDENCE(face, input) */
+const angleOfIncidence = (face: number, input: number) => mod(face - input, 360);
+
+/** /obj/structure/reflector: the base, until it has a mirror */
 export class Reflector extends Structure {
-  /** singularity_act(): the admin's reflector is beyond it */
-  override singularityAct(currentSize = 0, S: import("../../engine/atom").Atom | null = null): number {
-    if (this.admin) return 0;
-    return super.singularityAct(currentSize, S);
-  }
   override type = "/obj/structure/reflector";
-  override exAct(severity: number, target?: import("../../engine/atom").Atom) {
-    if (this.admin) return;
-    super.exAct(severity, target);
-  }
+  deflectorIconState: string | null = null;
   finished = false;
+  /** admin: can't be rotated or deconstructed */
   admin = false;
   canRotate = true;
+  framebuildstacktype = "/obj/item/stack/sheet/metal";
+  framebuildstackamount = 5;
+  buildstacktype = "/obj/item/stack/sheet/metal";
+  buildstackamount = 0;
   rotationAngle = -1;
-  deflectorIconState: string | null = null;
+
   override initialize() {
     super.initialize();
-    if (this.rotationAngle === -1) this.rotationAngle = ({ 1: 0, 4: 90, 2: 180, 8: 270 } as Record<number, number>)[this.dir] ?? 0;
-    if (this.admin) this.canRotate = false;
     this.iconState = "reflector_base";
-    this.updateIcon();
-  }
-  override buildOverlays() {
-    return this.deflectorIconState ? [{ icon: this.icon, state: this.deflectorIconState, turn: this.rotationAngle }] : [];
-  }
-  kind() {
-    return this.isType("/obj/structure/reflector/box") ? "box" : this.isType("/obj/structure/reflector/double") ? "double" : "single";
-  }
-  /** Original bullet_act + auto_reflect. true = the beam carries on */
-  reflect(p: Projectile): boolean {
-    if (!this.finished || !p.isType("/obj/item/projectile/beam")) return false;
-    const incoming = p.angle;
-    if (this.kind() === "box") p.setAngle(this.rotationAngle);
-    else {
-      const incidence = mod(this.rotationAngle - (incoming + 180), 360);
-      if (this.kind() === "single" && Math.abs(incidence) > 90 && Math.abs(incidence) < 270) return false;
-      p.setAngle(mod(this.rotationAngle + incidence, 360));
-    }
-    p.firer = null; // Original ignore_source_check
-    return true;
+    this.setAngle(this.rotationAngle === -1 ? dir2angle(this.dir) : this.rotationAngle);
+    if (this.admin) this.canRotate = false;
   }
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -211,63 +194,160 @@ export class Reflector extends Structure {
     }
     return l;
   }
-  override altClick(user: Mob) {
-    if (!this.finished || !user.adjacent(this)) return false;
-    if (!this.canRotate || this.admin) return user.toChat("<span class='warning'>The rotation is locked!</span>"), true;
-    user.client?.openWindow({ id: `reflector${this.id}`, kind: "textinput", title: "Reflector Angle", width: 300, height: 160, data: { ui: "reflector", action: "angle", arg: "text", extra: { r: this.id }, prompt: "Input a new angle for primary reflection face.", maxLength: 4 } });
+  /** setAngle() */
+  setAngle(newAngle: number) {
+    if (!this.canRotate) return;
+    this.rotationAngle = newAngle;
+    this.updateIcon();
+  }
+  override buildOverlays() {
+    return this.deflectorIconState ? [{ icon: this.icon, state: this.deflectorIconState, turn: this.rotationAngle }] : [];
+  }
+
+  /** bullet_act(): a beam flying straight at a finished reflector goes on its way along a new angle */
+  override bulletAct(P: Projectile, defZone: string | null = null) {
+    if (!this.finished || !P.isType("/obj/item/projectile/beam") || !(CARDINALS as readonly number[]).includes(P.dir)) return super.bulletAct(P, defZone);
+    if (!this.autoReflect(P)) return super.bulletAct(P, defZone);
+    return BulletAct.ForcePierce;
+  }
+  /** auto_reflect(): false when the beam hits it from a side that doesn't reflect. The range it had when fired is
+   *  restored */
+  protected autoReflect(P: Projectile): boolean {
+    P.ignoreSourceCheck = true;
+    P.range = P.decayedRange;
     return true;
   }
-  override async attackBy(item: Item, user: Mob) {
+
+  override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
     if (this.admin) return true;
-    if (item.isTool("screwdriver")) {
+    if (W.toolBehaviour === "screwdriver") {
       this.canRotate = !this.canRotate;
-      user.toChat(`<span class='notice'>You ${this.canRotate ? "unlock" : "lock"} ${escapeHtml(this.name)}'s rotation.</span>`);
+      user.toChat(`<span class='notice'>You ${this.canRotate ? "unlock" : "lock"} ${theName(this.name)}'s rotation.</span>`);
+      W.playToolSound(this);
       return true;
     }
-    if (item.isTool("wrench")) {
-      if (this.anchored) return user.toChat(`<span class='warning'>Unweld ${escapeHtml(this.name)} from the floor first!</span>`), true;
-      user.visibleMessage(`${escapeHtml(user.name)} starts to dismantle ${escapeHtml(this.name)}.`, `<span class='notice'>You start to dismantle ${escapeHtml(this.name)}...</span>`);
-      if (!(await item.useTool(this, user, 80, 50))) return true;
-      const t = this.getTurf();
-      const give = (p: string, n: number) => { const s = world.spawn(p, t) as unknown as { amount: number }; s.amount = n; };
-      give("/obj/item/stack/sheet/metal", 5);
-      const k = this.kind();
-      if (this.finished) give(k === "box" ? "/obj/item/stack/sheet/mineral/diamond" : k === "double" ? "/obj/item/stack/sheet/rglass" : "/obj/item/stack/sheet/glass", k === "box" ? 1 : k === "double" ? 10 : 5);
-      this.qdel();
+    if (W.toolBehaviour === "wrench") {
+      if (this.anchored) {
+        user.toChat(`<span class='warning'>Unweld ${theName(this.name)} from the floor first!</span>`);
+        return true;
+      }
+      user.visibleMessage(`${escapeHtml(user.name)} starts to dismantle ${theName(this.name)}.`, `<span class='notice'>You start to dismantle ${theName(this.name)}...</span>`);
+      if (await W.useTool(this, user, 80, 50)) {
+        user.toChat(`<span class='notice'>You dismantle ${theName(this.name)}.</span>`);
+        const T = this.getTurf();
+        world.spawn(this.framebuildstacktype, T, { amount: this.framebuildstackamount });
+        if (this.buildstackamount) world.spawn(this.buildstacktype, T, { amount: this.buildstackamount });
+        this.qdel();
+      }
       return true;
     }
-    if (item.isTool("welder")) {
-      user.visibleMessage(`${escapeHtml(user.name)} starts to ${this.anchored ? "cut" : "weld"} ${escapeHtml(this.name)} ${this.anchored ? "free from" : "to"} the floor.`);
-      if (!(await item.useTool(this, user, 20, 50))) return true;
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "weld" : "cut"} ${escapeHtml(this.name)} ${this.anchored ? "to" : "free from"} the floor.</span>`);
+    if (W.toolBehaviour === "welder") return this.weld(W, user);
+    if (W.isType("/obj/item/stack/sheet")) {
+      if (!this.finished) this.finishFrame(W as Item & { use(n: number): boolean }, user);
       return true;
     }
-    if (!this.finished && item.isType("/obj/item/stack/sheet")) {
-      const s = item as Item & { use(n: number): boolean };
-      const [cost, result] = item.isType("/obj/item/stack/sheet/rglass") ? [10, "double"] : item.isType("/obj/item/stack/sheet/glass") ? [5, "single"] : item.isType("/obj/item/stack/sheet/mineral/diamond") ? [1, "box"] : [0, ""];
-      if (!result) return super.attackBy(item, user);
-      if (!s.use(cost)) return user.toChat(`<span class='warning'>You need ${cost} sheets to make that!</span>`), true;
-      world.spawn(`/obj/structure/reflector/${result}`, this.getTurf());
-      this.qdel();
+    return super.attackBy(W, user, params);
+  }
+  /** The welder repairs a damaged one, then fixes it to the floor or cuts it free */
+  private async weld(W: Item, user: Mob): Promise<boolean> {
+    if (!W.toolStartCheck(user, 0)) return true;
+    const it = theName(this.name);
+    const who = escapeHtml(user.name);
+    const hear = "<span class='italics'>You hear welding.</span>";
+    if (this.objIntegrity < this.maxIntegrity) {
+      user.visibleMessage(`${who} starts to repair ${it}.`, `<span class='notice'>You begin repairing ${it}...</span>`, hear);
+      if (await W.useTool(this, user, 40, 40)) {
+        this.objIntegrity = this.maxIntegrity;
+        user.visibleMessage(`${who} has repaired ${it}.`, `<span class='notice'>You finish repairing ${it}.</span>`);
+      }
       return true;
     }
-    return super.attackBy(item, user);
+    const weld = !this.anchored;
+    user.visibleMessage(`${who} starts to ${weld ? `weld ${it} to` : `cut ${it} free from`} the floor.`, `<span class='notice'>You start to ${weld ? `weld ${it} to` : `cut ${it} free from`} the floor...</span>`, hear);
+    if (await W.useTool(this, user, 20, 50)) {
+      this.anchored = weld;
+      user.toChat(`<span class='notice'>You ${weld ? `weld ${it} to` : `cut ${it} free from`} the floor.</span>`);
+    }
+    return true;
+  }
+  /** Finishing the frame: glass for a mirror, reinforced glass for a double sided one, a diamond for a box */
+  private finishFrame(S: Item & { use(n: number): boolean }, user: Mob) {
+    const [path, cost, refusal] = S.isType("/obj/item/stack/sheet/glass")
+      ? ["single", 5, "You need five sheets of glass to create a reflector!"]
+      : S.isType("/obj/item/stack/sheet/rglass")
+        ? ["double", 10, "You need ten sheets of reinforced glass to create a double reflector!"]
+        : S.isType("/obj/item/stack/sheet/mineral/diamond")
+          ? ["box", 1, null]
+          : [null, 0, null];
+    if (!path) return;
+    if (!S.use(cost as number)) {
+      if (refusal) user.toChat(`<span class='warning'>${refusal}</span>`);
+      return;
+    }
+    world.spawn(`/obj/structure/reflector/${path}`, this.getTurf());
+    this.qdel();
+  }
+
+  /** rotate() */
+  async rotate(user: Mob) {
+    if (!this.canRotate || this.admin) {
+      user.toChat("<span class='warning'>The rotation is locked!</span>");
+      return;
+    }
+    const newAngle = await prompts.num(user, "Reflector Angle", "Input a new angle for primary reflection face.", this.rotationAngle);
+    if (this.destroyed || newAngle === null || !(user instanceof Living) || !user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"))) return;
+    this.setAngle(mod(newAngle, 360));
+  }
+  override altClick(user: Mob) {
+    if (!(user instanceof Living) || !user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"))) return true;
+    if (this.finished) void this.rotate(user);
+    return true;
+  }
+
+  override exAct(severity: number, target?: Atom) {
+    if (this.admin) return;
+    super.exAct(severity, target);
+  }
+  override singularityAct(currentSize = 0, S: Atom | null = null): number {
+    if (this.admin) return 0;
+    return super.singularityAct(currentSize, S);
   }
 }
 
-registerUI("reflector", (p, _a, params) => {
-  const r = world.get(Number(params.r));
-  if (!(r instanceof Reflector) || !p.mob?.adjacent(r) || !r.canRotate) return;
-  const a = Number(params.text);
-  if (Number.isFinite(a)) {
-    r.rotationAngle = mod(Math.round(a), 360);
-    r.updateIcon();
+/** An angled mirror: a beam that comes at its back isn't reflected */
+class SingleReflector extends Reflector {
+  override type = "/obj/structure/reflector/single";
+  protected override autoReflect(P: Projectile): boolean {
+    const incidence = angleOfIncidence(this.rotationAngle, P.angle + 180);
+    if (incidence > 90 && incidence < 270) return false;
+    P.setAngle(mod(this.rotationAngle + incidence, 360));
+    return super.autoReflect(P);
   }
-});
+}
+
+/** A mirror with two faces */
+class DoubleReflector extends Reflector {
+  override type = "/obj/structure/reflector/double";
+  protected override autoReflect(P: Projectile): boolean {
+    P.setAngle(mod(this.rotationAngle + angleOfIncidence(this.rotationAngle, P.angle + 180), 360));
+    return super.autoReflect(P);
+  }
+}
+
+/** A box of mirrors: everything leaves the same way */
+class BoxReflector extends Reflector {
+  override type = "/obj/structure/reflector/box";
+  protected override autoReflect(P: Projectile): boolean {
+    P.setAngle(this.rotationAngle);
+    return super.autoReflect(P);
+  }
+}
 
 registerType("/obj/structure/emergency_shield", EmergencyShield);
 registerType("/obj/structure/emergency_shield/sanguine", CultShield);
 registerType("/obj/structure/emergency_shield/invoker", CultShield);
 registerType("/obj/machinery/shieldgen", ShieldGen);
 registerType("/obj/structure/reflector", Reflector);
+registerType("/obj/structure/reflector/single", SingleReflector);
+registerType("/obj/structure/reflector/double", DoubleReflector);
+registerType("/obj/structure/reflector/box", BoxReflector);

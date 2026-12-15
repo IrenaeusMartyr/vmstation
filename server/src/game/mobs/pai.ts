@@ -39,6 +39,7 @@ import { GASES, T0C } from "../atmos/gas";
 import { getDNA, hasDNA } from "../genetics/dna";
 import { SSticker } from "../ticker";
 import { openUI, registerUI } from "../ui";
+import { topicInReach } from "../browse";
 import { prompts } from "../input";
 import { mindOf } from "../mind";
 import { savePaiPersonality } from "../preferences";
@@ -1274,7 +1275,7 @@ registerUI("pai", (p, action, params) => {
 });
 registerUI("paicard", (p, action, params) => {
   const card = world.get(Number(params.card));
-  if (action === "topic" && p.mob && card instanceof PaiCard) void card.topic(p.mob, params);
+  if (action === "topic" && p.mob && card instanceof PaiCard && topicInReach(p.mob, card)) void card.topic(p.mob, params);
 });
 
 registerType("/obj/item/paicard", PaiCard);
@@ -1415,7 +1416,7 @@ export function downloadPai(user: Mob, candidateKey: string, card: PaiCard) {
 
 registerUI("findpai", (p, action, params) => {
   const card = world.get(Number(params.device));
-  if (action === "download" && p.mob && card instanceof PaiCard) downloadPai(p.mob, String(params.candidate), card);
+  if (action === "download" && p.mob && card instanceof PaiCard && topicInReach(p.mob, card)) downloadPai(p.mob, String(params.candidate), card);
 });
 
 world.events.on("paiRecruitWindow", recruitWindow);

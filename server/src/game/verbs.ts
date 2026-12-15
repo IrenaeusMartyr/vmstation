@@ -1,6 +1,7 @@
 // verbs! The clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
 // The registry loads first: the modules below lead round to ones registering verbs as they load
 import { prompts } from "./input";
+import { refused } from "./refusals";
 import { VERBS, addVerb, type Verb } from "./verb_registry";
 import { toggleSensors } from "./huds";
 import type { Player } from "../net/player";
@@ -12,6 +13,7 @@ import { Mob, Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
 import { Item } from "../engine/item";
 import { Observer } from "./mobs/observer";
+import { canSeeAtom } from "./click";
 import { settings } from "../config";
 import { showChoices, savePreferences } from "./preferences";
 import { openPolls } from "./polls";
@@ -131,6 +133,10 @@ function contextMenu(p: Player, id: number) {
   const mob = p.mob;
   const target = world.get(id);
   if (!mob || !target) return;
+  if (!canSeeAtom(mob, target)) {
+    refused(p, "right-clicks on something out of sight");
+    return;
+  }
   const t = target.getTurf();
   const others: Atom[] = t ? [...t.contents].reverse().filter((a) => a !== target && a.name && a.invisibility <= mob.seeInvisible && !a.isType("/obj/effect/landmark")) : [];
   if (t && t !== target) others.push(t);
@@ -192,7 +198,7 @@ addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p
 
 // Right click verbs. These are hidden from the tabs but the context menu uses them
 const HIDDEN: Verb[] = [
-  { name: "examine", label: "Examine", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) p.mob.examinate(t); } },
+  { name: "examine", label: "Examine", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (!t || !p.mob) return; if (canSeeAtom(p.mob, t)) p.mob.examinate(t); else refused(p, "examines of something out of sight"); } },
   { name: "pull", label: "Pull", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Living && p.mob.hasPullVerb && p.mob.adjacent(t)) p.mob.startPulling(t as any); } },
   { name: "pickup", label: "Pick up", category: "hidden", run: (p, a) => {
     // /obj/item/verb/verb_pickup(): an empty active hand picks it up like clicking it would (UnarmedAttack)
@@ -204,11 +210,11 @@ const HIDDEN: Verb[] = [
     world.events.emit("touched", t, m, null);
     t.attackHand(m);
   } },
-  { name: "point", label: "Point", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob) p.mob.pointed(t); } },
+  { name: "point", label: "Point", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob && canSeeAtom(p.mob, t)) p.mob.pointed(t); } },
   { name: "orbit", label: "Orbit", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Observer) p.mob.orbit(t); } },
   { name: "atomverb", label: "Verb", category: "hidden", run: (p, a) => {
     const t = world.get(Number(a.id)) as Atom & { runContextVerb?(m: Mob, n: string): void };
-    if (t && p.mob) t.runContextVerb?.(p.mob, String(a.name));
+    if (t && p.mob && canSeeAtom(p.mob, t)) t.runContextVerb?.(p.mob, String(a.name));
   } },
 ];
 for (const v of HIDDEN) addVerb(v);

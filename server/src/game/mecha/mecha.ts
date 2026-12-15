@@ -29,7 +29,7 @@ import type { Projectile } from "../combat/weapons";
 import type { Radio } from "../radio";
 import { formatFrequency, sanitizeFrequency, MIN_FREE_FREQ, MAX_FREE_FREQ } from "../communications";
 import { ACCESS_NAMES } from "../access";
-import { browse, closeBrowse, href, onclose, sendByjax, type BrowseScript, type Topicable } from "../browse";
+import { browse, chatHref, closeBrowse, href, onclose, sendByjax, type BrowseScript, type Topicable } from "../browse";
 import { prompts } from "../input";
 import { flickSpeechBubble, sayTest } from "../runechat";
 import { getMovableSpacemoveBackup, movableSpacemove, newtonianMove } from "../mobs/spacemove";
@@ -772,7 +772,7 @@ export class Mecha extends Obj implements Topicable {
         user.toChat(`${B.getMechaInfo()}`);
       }
       // Nothing like a big, red link to make the player feel powerful!
-      user.toChat(`<a ${href(user, { ai_take_control: this.id })}><span class='userdanger'>ASSUME DIRECT CONTROL?</span></a><br>`);
+      user.toChat(`<a ${chatHref(user, user, { ai_take_control: this.id })}><span class='userdanger'>ASSUME DIRECT CONTROL?</span></a><br>`);
     } else {
       for (const l of this.examine(user)) user.toChat(l);
       if (this.occupant) {
@@ -785,7 +785,7 @@ export class Mecha extends Obj implements Topicable {
         return true;
       }
       user.toChat(`<span class='notice'><span data-icon='${e(this.icon)}' data-state='${e(this.iconState)}'></span> Status of ${e(this.name)}:</span>\n${A.getMechaInfo()}`);
-      user.toChat(`<a ${href(user, { ai_take_control: this.id })}><span class='boldnotice'>Take control of exosuit?</span></a><br>`);
+      user.toChat(`<a ${chatHref(user, user, { ai_take_control: this.id })}><span class='boldnotice'>Take control of exosuit?</span></a><br>`);
     }
     return true;
   }

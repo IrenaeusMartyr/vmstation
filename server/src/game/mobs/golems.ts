@@ -1106,5 +1106,9 @@ registerType("/obj/effect/mob_spawn/human/golem", GolemShellSpawn);
 
 registerUI("golemswap", (p, action, params) => {
   const s = world.get(Number(params.shell));
-  if (action === "swap" && params.answer === "Yes" && s instanceof GolemShellSpawn && p.mob instanceof Living && isGolem(p.mob)) s.transferInto(p.mob);
+  const user = p.mob;
+  if (action !== "swap" || params.answer !== "Yes" || !(s instanceof GolemShellSpawn) || !(user instanceof Living) || !isGolem(user)) return;
+  // the question was asked of a golem with its hand on the shell
+  if (!s.canTransfer || !user.adjacent(s) || user.incapacitated()) return;
+  s.transferInto(user);
 });

@@ -16,7 +16,7 @@ import { selectActiveAi } from "./upload";
 import { prompts } from "../input";
 import { openUI, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { rejectBadName } from "../util";
+import { rejectBadName } from "../mobs/naming";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 export { Posibrain };
@@ -329,7 +329,7 @@ export class RobotSuit extends Item implements UIHost {
     }
     switch (action) {
       case "name": {
-        const newName = rejectBadName(await prompts.text(user, "Cyborg Debug", "Enter new designation. Set to blank to reset to default.", 42));
+        const newName = rejectBadName(await prompts.text(user, "Cyborg Debug", "Enter new designation. Set to blank to reset to default.", 42), true);
         if (!user.adjacent(this) && this.loc !== user) return false;
         this.createdName = newName ?? "";
         break;

@@ -39,15 +39,11 @@ To fix this, you need to:
 </li>
 <li> Run <tt>build/build.sh</tt>. This builds the part of the game which runs in the players' browsers and checks the server's code. There is no .dmb at the end of it. The server is run from its source.
 </li>
-<li> Make a file named <tt>.env.local</tt> in the folder, containing the line <tt>VMSTATION_DEV_LOGIN=true</tt> (for a server on your own computer only. It lets anyone in under any name.)
+<li> Run <tt>build/dev.sh</tt> and wait. It is fully started once a line beginning "listening on" is present at the bottom. (This is the test server: it answers on your own computer only, signs you in under any name, and makes whoever signs in an admin.)
 </li>
-<li> Run <tt>build/run.sh</tt> and wait. It is fully started once a line beginning "listening on" is present at the bottom.
-</li>
-<li> Open http://localhost:3000 in your web browser to join
-</li>
-<li> Paste your address to your friends so they can join. (They will need to be able to reach your computer on port 3000.)
+<li> Open http://localhost:3100 in your web browser to join
 </li></ol>
-<p>That is enough to play with. For a server other people can rely on (a proper address, Discord sign-in, admins, running as a service), see the <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a>.
+<p>That is enough to play with by yourself. Your friends can't join the test server, and shouldn't: everyone on it is an admin. For a server other people can join (a proper address, Discord sign-in, admins, running as a service), see the <a href="/wiki/Guide_to_hosting" title="Guide to hosting">Guide to hosting</a>.
 </p>
 <h2><span class="mw-headline" id="Making_your_server_visible_on_byond.com">Making your server visible on byond.com</span></h2>
 <p>You can't, and you <b>DO NOT NEED</b> to. /vm/station doesn't run on BYOND, so there is no hub for it to show up on. Your server is a web address: put it wherever your players are, such as your Discord server.

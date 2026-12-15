@@ -43,8 +43,12 @@ The server runs like a minecraft server: logs scroll by and you type admin comma
 (`who`, `start`, `ban`, `op <userkey> <rank>`, `announce`, `reboot`, `stop`...). When a round ends the
 server exits with code 77 and `run.sh` boots it straight back up for the next round.
 
+`build/run.sh` is the real thing: it needs a session secret in `.env.local` (`python3 tools/setup_env.py` writes one) and
+Discord sign-in, refuses the dev login, and wants https in front of it for anyone not on the machine itself.
+
 `build/dev.sh` runs everything on http://localhost:3100 using the testing config: client changes hot reload, server changes restart the server
-(dev login enabled, 60 second lobby; set VMSTATION_LOBBY_SECONDS to change it).
+(dev login enabled, 60 second lobby; set VMSTATION_LOBBY_SECONDS to change it). It answers on this machine only: everyone who signs in to it
+is a gamemaster.
 
 ## Tests
 
@@ -89,9 +93,12 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
 * **Only your Discord server's members:** `VMSTATION_DISCORD_GUILD` (the server's id) lets only its members sign in
   and play; `VMSTATION_DISCORD_GUILD_INVITE` shows its invite link on the sign-in page, and `VMSTATION_DISCORD_GUILD_ROLE`
   (a role id) must also be held. Membership is checked at sign-in and again once a day.
-* **Admins:** `VMSTATION_ADMINS` is a list of `name:rank` pairs (discord usernames or ids), with the ranks
-  `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`.
-  The defaults (`spessmanmaster`, `spessmansuperadmin`, `spessmandev`) are placeholder users.
+* **Session secret:** `VMSTATION_SESSION_SECRET` signs every session and has no default. Production refuses to
+  start without a random one of 32 characters or more (`openssl rand -hex 32`; `tools/setup_env.py` writes one).
+* **Admins:** `VMSTATION_ADMINS` is a list of `id:rank` pairs, where the id is a Discord user id (an exact Discord
+  username also works, but usernames can change hands), with the ranks
+  `mentor`, `moderator`, `admin`, `developer`, `superadmin`, `gamemaster`. It ships empty.
+  `DEBUG` is full trust: its verbs can call any function in the server.
   `VMSTATION_RANK_<RANK>` sets the rights of each rank with the original admin_ranks.txt flags
   (ADMIN BAN FUN SERVER DEBUG ..., `-FLAG` to exclude one and `*FLAG` for what the rank may edit in the
   Permissions Panel). Only superadmin and gamemaster have SERVER, which grants the

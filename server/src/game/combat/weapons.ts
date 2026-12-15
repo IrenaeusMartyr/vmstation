@@ -766,7 +766,7 @@ export type ClickParamsLike = Record<string, unknown>;
 /** calculate_projectile_angle_and_pixel_offsets(): the angle from the middle of the user's screen to the mouse, and
  *  where in the clicked icon the click was. The mouse's place on the screen is the clicked atom's tile, its pixel
  *  offset and icon-x/icon-y */
-function calculateProjectileAngleAndPixelOffsets(user: Mob, target: Atom, params: ClickParamsLike): [number, number, number] {
+export function calculateProjectileAngleAndPixelOffsets(user: Mob, target: Atom, params: ClickParamsLike): [number, number, number] {
   const iconX = Number(params.px);
   const iconY = Number(params.py);
   const pX = iconX || 0;

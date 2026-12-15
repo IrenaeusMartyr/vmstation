@@ -202,6 +202,7 @@ import "./machinery/gulag";
 import "./machinery/science_machines";
 import "./machinery/magnets";
 import "./power/engine";
+import "./power/proto_emitter";
 import "./power/solar";
 import "./power/shieldwall";
 import "./items/lightreplacer";

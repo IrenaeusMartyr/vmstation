@@ -4,7 +4,8 @@
 import mysql from "mysql2/promise";
 import fs from "node:fs";
 import path from "node:path";
-import { settings, DATA } from "../config";
+import { secret, settings, DATA } from "../config";
+import { ipGroup } from "../net/client_ip";
 import { info, warn } from "../log";
 import { readJson } from "../util/json";
 
@@ -337,7 +338,7 @@ class Database {
       host: settings.database.host,
       port: settings.database.port,
       user: settings.database.user,
-      password: settings.database.password,
+      password: secret("databasePassword"),
       database: settings.database.database,
       connectionLimit: 10,
       charset: "utf8mb4",
@@ -495,7 +496,19 @@ class Database {
 
   // ---- players ----
   async userkeyForDiscord(discordId: string, wanted: string, displayName = wanted): Promise<string> {
-    if (!this.pool) return discordId.startsWith("dev:") ? wanted : `${wanted}`;
+    if (!this.pool) {
+      // A dev login's id is its key
+      if (discordId.startsWith("dev:")) return wanted;
+      // The file store keeps the same promise the database does: one Discord account to a userkey. Two usernames
+      // that boil down to the same key (m.att and matt_) are not the same player
+      for (const [userkey, id] of this.memPlayerDiscord) if (id === discordId) return userkey;
+      let userkey = wanted;
+      for (let i = 2; this.memPlayerDiscord.has(userkey); i++) userkey = `${wanted}${i}`;
+      this.memPlayerDiscord.set(userkey, discordId);
+      this.memPlayers.set(userkey, displayName);
+      this.saveMemory();
+      return userkey;
+    }
     const existing = await this.query(`SELECT userkey FROM ${this.t("player")} WHERE discord_id = ?`, [discordId]);
     if (existing[0]) return existing[0].userkey;
     // userkey taken by someone else? Stick numbers on it until its free
@@ -595,6 +608,12 @@ class Database {
     };
   }
 
+  /** LOG_RETENTION_DAYS for the database: connection_log rows (who connected from which address) older than that are deleted */
+  async pruneConnectionLog(days: number): Promise<void> {
+    if (!this.pool || !(days > 0)) return;
+    await this.exec(`DELETE FROM ${this.t("connection_log")} WHERE datetime < NOW() - INTERVAL ? DAY`, [Math.floor(days)]);
+  }
+
   /** The Discord ID behind a userkey, or null for a key never seen */
   async discordIdFor(userkey: string | null): Promise<string | null> {
     if (!userkey) return null;
@@ -607,6 +626,14 @@ class Database {
     return (!!userkey && b.userkey === userkey) || (!!discordId && b.discordId === discordId);
   }
 
+  /**
+   * Whether a ban's address covers a player's: the same IPv4 address, or the same IPv6 /64. A /64 is one customer's
+   * network, and they change address inside it at will
+   */
+  private ipCovers(banIp: string | null | undefined, ip: string | null | undefined) {
+    return !!banIp && !!ip && ipGroup(banIp) === ipGroup(ip);
+  }
+
   /** A ban still in force: not lifted and not expired */
   private banActive(b: BanRow, now = Date.now()) {
     return !b.unbannedTime && (!b.expires || b.expires > now);
@@ -617,14 +644,15 @@ class Database {
     const discordId = knownDiscordId ?? (await this.discordIdFor(userkey));
     if (!this.pool) {
       return this.memBans
-        .filter((b) => (b.role ?? (b.kind === "server" ? "Server" : null)) === role && (this.banOn(b, userkey, discordId) || (ip && b.ip === ip) || (computerid && b.computerid === computerid)) && this.banActive(b))
+        .filter((b) => (b.role ?? (b.kind === "server" ? "Server" : null)) === role && (this.banOn(b, userkey, discordId) || this.ipCovers(b.ip, ip) || (computerid && b.computerid === computerid)) && this.banActive(b))
         .sort((a, b) => b.bantime - a.bantime);
     }
     const rows = await this.query(
-      `SELECT * FROM ${this.t("ban")} WHERE role = ? AND (userkey = ? OR discord_id = ? OR ip = ? OR computerid = ?) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW()) ORDER BY bantime DESC`,
-      [role, userkey, discordId, ip, computerid],
+      // an IPv6 player: every IPv6 ban is fetched and matched on its /64 here, as addresses are stored the way they were typed
+      `SELECT * FROM ${this.t("ban")} WHERE role = ? AND (userkey = ? OR discord_id = ? OR ip = ? OR computerid = ? OR (? AND ip LIKE '%:%')) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW()) ORDER BY bantime DESC`,
+      [role, userkey, discordId, ip, computerid, !!ip && ip.includes(":")],
     );
-    return rows.map((r) => this.rowToBan(r));
+    return rows.map((r) => this.rowToBan(r)).filter((b) => this.banOn(b, userkey, discordId) || this.ipCovers(b.ip, ip) || (!!computerid && b.computerid === computerid));
   }
 
   /** build_ban_cache(): every ban in force on a userkey, with whether it applies to admins */
@@ -744,12 +772,12 @@ class Database {
   async activeBans(userkey: string, ip?: string, knownDiscordId?: string): Promise<BanRow[]> {
     const now = Date.now();
     const discordId = knownDiscordId ?? (await this.discordIdFor(userkey));
-    if (!this.pool) return this.memBans.filter((b) => (this.banOn(b, userkey, discordId) || (ip && b.ip === ip && b.kind === "server")) && !b.unbannedTime && (!b.expires || b.expires > now));
+    if (!this.pool) return this.memBans.filter((b) => (this.banOn(b, userkey, discordId) || (this.ipCovers(b.ip, ip) && b.kind === "server")) && !b.unbannedTime && (!b.expires || b.expires > now));
     const rows = await this.query(
-      `SELECT * FROM ${this.t("ban")} WHERE (userkey = ? OR discord_id = ? OR (? IS NOT NULL AND ip = ? AND kind = 'server')) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
-      [userkey, discordId, ip ?? null, ip ?? null],
+      `SELECT * FROM ${this.t("ban")} WHERE (userkey = ? OR discord_id = ? OR (? IS NOT NULL AND kind = 'server' AND (ip = ? OR (? AND ip LIKE '%:%')))) AND unbanned_datetime IS NULL AND (expiration_time IS NULL OR expiration_time > NOW())`,
+      [userkey, discordId, ip ?? null, ip ?? null, !!ip && ip.includes(":")],
     );
-    return rows.map((r) => this.rowToBan(r));
+    return rows.map((r) => this.rowToBan(r)).filter((b) => this.banOn(b, userkey, discordId) || (this.ipCovers(b.ip, ip) && b.kind === "server"));
   }
 
   async allBans(userkey?: string): Promise<BanRow[]> {

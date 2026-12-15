@@ -9,7 +9,7 @@ const FONTS: Record<string, string> = { typewriter: "'Courier New', monospace", 
 const SIZES: Record<string, string> = { small: "0.8em", large: "1.4em", huge: "2em" };
 
 export function renderPaper(md: string, signName = ""): string {
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/`/g, "&#96;");
   let t = esc(md);
   t = t.replace(/\{font=(\w+)\}([\s\S]*?)\{\/font\}/g, (_m, f, inner) => `<span style="font-family:${FONTS[f] ?? "inherit"}">${inner}</span>`);
   t = t.replace(/\{size=(\w+)\}([\s\S]*?)\{\/size\}/g, (_m, s, inner) => `<span style="font-size:${SIZES[s] ?? "1em"}">${inner}</span>`);

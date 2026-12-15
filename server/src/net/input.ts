@@ -1,9 +1,10 @@
 // Everything the client sends ends up here and gets handed to the right bit of the game.
 // NEVER trust anything in `payload`. players are crafty little goblins
 import { C2S, ALL_DIRS, type ClickInput, type MouseInput, type SayInput } from "@vmstation/shared";
+import { refused } from "../game/refusals";
 import type { Player } from "./player";
 import { world } from "../engine/world";
-import { clickOn, dragDrop, clientMouseDown, clientMouseUp, clientMouseDrag } from "../game/click";
+import { canSeeForClick, clickOn, dragDrop, clientMouseDown, clientMouseUp, clientMouseDrag } from "../game/click";
 import { runVerb } from "../game/verbs";
 import { handleUIAction, closeUI } from "../game/ui";
 import { hudAction } from "../game/hud";
@@ -17,20 +18,46 @@ const KEY_NAME = /^(?:[A-Za-z0-9]{1,12}|`)$/;
 /** The Secrets panel's movement key overrides: pressed direction -> direction moved */
 export const movementRemap = new Map<number, number>();
 
+/** The most messages of any kind a player may send in a second */
+const MESSAGES_PER_SECOND = 60;
+/**
+ * The most of each kind in a second, for those that cost more than a step or a click: a verb, a window's action or
+ * a prompt's answer can run a database query or build a whole page. Movement, keys and clicks share the 60
+ */
+export const MESSAGE_BUDGETS: Readonly<Record<string, number>> = {
+  [C2S.verb]: 15,
+  [C2S.ui]: 20,
+  [C2S.ui_close]: 20,
+  [C2S.hud]: 30,
+  [C2S.drag]: 20,
+  [C2S.say]: 5,
+  [C2S.inputText]: 10,
+  [C2S.typing]: 10,
+  [C2S.chatTopic]: 10,
+  [C2S.lobby]: 10,
+};
+
 /** Tiny rate limiter so one guy can't flood us with 10k clicks a second */
-const buckets = new WeakMap<Player, { t: number; n: number }>();
-function rateLimited(p: Player, max = 60) {
-  const now = Date.now();
+const buckets = new WeakMap<Player, { t: number; n: number; kinds: Map<string, number> }>();
+function rateLimited(p: Player, type: string, now = Date.now()) {
   let b = buckets.get(p);
   if (!b || now - b.t > 1000) {
-    b = { t: now, n: 0 };
+    b = { t: now, n: 0, kinds: new Map() };
     buckets.set(p, b);
   }
-  return ++b.n > max;
+  if (++b.n > MESSAGES_PER_SECOND) return true;
+  const budget = Object.hasOwn(MESSAGE_BUDGETS, type) ? MESSAGE_BUDGETS[type] : 0;
+  if (!budget) return false;
+  const n = (b.kinds.get(type) ?? 0) + 1;
+  b.kinds.set(type, n);
+  return n > budget;
 }
 
 export function handleInput(p: Player, type: string, payload: any) {
-  if (rateLimited(p)) return;
+  if (rateLimited(p, type)) {
+    refused(p, "messages over the rate limit");
+    return;
+  }
   p.lastInput = Date.now();
   const mob = p.mob;
   switch (type) {
@@ -78,7 +105,10 @@ export function handleInput(p: Player, type: string, payload: any) {
     case C2S.mouseDrag: {
       if (!mob) return;
       const m = payload as MouseInput;
-      const object = world.get(Number(m?.id)) ?? null;
+      const named = world.get(Number(m?.id)) ?? null;
+      // an atom the player has no sight of is no atom at all (the mouse is over nothing)
+      const object = named && canSeeForClick(mob, named) ? named : null;
+      if (named && !object) refused(p, "mouse events on something out of sight");
       const params = { px: Number(m?.px) || 16, py: Number(m?.py) || 16, sx: Number(m?.sx) || 0, sy: Number(m?.sy) || 0 };
       if (type === C2S.mouseDown) clientMouseDown(p, object, params);
       else if (type === C2S.mouseUp) clientMouseUp(p, object, params);
@@ -89,7 +119,8 @@ export function handleInput(p: Player, type: string, payload: any) {
       if (!mob) return;
       const from = world.get(Number(payload?.from));
       const to = payload?.to === "slot" ? null : world.get(Number(payload?.to));
-      if (from) dragDrop(mob, from, to ?? null, typeof payload?.slot === "string" ? payload.slot : undefined);
+      if (from && !(canSeeForClick(mob, from) && (!to || canSeeForClick(mob, to)))) refused(p, "drags of something out of sight");
+      else if (from) dragDrop(mob, from, to ?? null, typeof payload?.slot === "string" ? payload.slot : undefined);
       return;
     }
     case C2S.say: {

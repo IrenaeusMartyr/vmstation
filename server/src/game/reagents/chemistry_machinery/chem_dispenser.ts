@@ -23,7 +23,7 @@ import { ReagentContainer } from "../reagent_containers/reagent_container";
 import { chemSplash } from "../chem_splash";
 import { prompts } from "../../input";
 import { pickListReplacements } from "../../strings";
-import { pick, prob, rand, strippedInput } from "../../util";
+import { pick, prob, rand, strippedInput, own } from "../../util";
 import type { UIHost } from "../../ui";
 
 /** MAX_NAME_LEN */
@@ -267,7 +267,7 @@ export class ChemDispenser extends Machinery implements UIHost {
         return true;
       case "dispense_recipe": {
         if (!this.isOperational() || !this.cell || this.cell.destroyed) return false;
-        const chemicalsToDispense = this.savedRecipes[String(params.recipe)];
+        const chemicalsToDispense = own(this.savedRecipes, params.recipe);
         if (!chemicalsToDispense || !Object.keys(chemicalsToDispense).length) return false;
         for (const key of Object.keys(chemicalsToDispense)) {
           const reagent = name2reagent(translateLegacyChemId(key));
