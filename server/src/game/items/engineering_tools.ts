@@ -35,14 +35,14 @@ export class Inducer extends Item {
   override type = "/obj/item/inducer";
   powertransfer = 1000;
   opened = false;
+  /** cell_type: none in the science one */
+  cellType: string | null = "/obj/item/stock_parts/cell/high";
   cell: Cell | null = null;
   recharging = false;
 
   override initialize() {
     super.initialize();
-    const ct = resolvedVars(this.type).cellType as { $type?: string } | string | undefined;
-    const path = typeof ct === "string" ? ct : ct?.$type ?? "/obj/item/stock_parts/cell/high";
-    if (!this.cell && path) this.cell = world.spawn<Cell>(path, this);
+    if (!this.cell && this.cellType) this.cell = world.spawn<Cell>(this.cellType, this);
     this.updateIcon();
   }
   override buildOverlays() {

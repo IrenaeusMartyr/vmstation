@@ -2,6 +2,7 @@
 // A meteor flies from one edge of the station level towards the far edge, ramming (ex_act) everything it passes
 // through. Each ram can cost it a hit; when it runs out it drops its ore, goes off with its own effect (an explosion,
 // a radiation pulse, a shower of gibs) and is gone. The wave tables decide which kinds a wave is made of.
+import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { Movable } from "../../engine/movable";
 import { escapeHtml as e } from "../../engine/atom";
@@ -41,7 +42,7 @@ function pickWeight(table: Record<string, number>) {
   return entries[entries.length - 1][0];
 }
 
-export class Meteor extends Movable {
+export class Meteor extends Effect {
   override type = "/obj/effect/meteor";
   hits = 4;
   /** Level of ex_act to call on whatever it rams */

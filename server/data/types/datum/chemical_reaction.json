@@ -1323,7 +1323,8 @@
     "/datum/reagent/diethylamine": 2
    },
    "requiredReagents": {
-    "$raw": "list (/datum/reagent/ammonia = 1, /datum/reagent/consumable/ethanol = 1)"
+    "/datum/reagent/ammonia": 1,
+    "/datum/reagent/consumable/ethanol": 1
    }
   },
   "parent": "/datum/chemical_reaction"
@@ -1903,10 +1904,10 @@
     "/datum/reagent/consumable/ethanol/grappa": 10
    },
    "requiredReagents": {
-    "$raw": "list (/datum/reagent/consumable/ethanol/wine = 10)"
+    "/datum/reagent/consumable/ethanol/wine": 10
    },
    "requiredCatalysts": {
-    "$raw": "list (/datum/reagent/consumable/enzyme = 5)"
+    "/datum/reagent/consumable/enzyme": 5
    }
   },
   "parent": "/datum/chemical_reaction"
@@ -2097,7 +2098,8 @@
     "/datum/reagent/consumable/ethanol/hooch": 3
    },
    "requiredReagents": {
-    "$raw": "list (/datum/reagent/consumable/ethanol = 2, /datum/reagent/fuel = 1)"
+    "/datum/reagent/consumable/ethanol": 2,
+    "/datum/reagent/fuel": 1
    },
    "requiredCatalysts": {
     "/datum/reagent/consumable/enzyme": 1
@@ -2650,7 +2652,8 @@
     "/datum/reagent/consumable/ethanol/manly_dorf": 3
    },
    "requiredReagents": {
-    "$raw": "list (/datum/reagent/consumable/ethanol/beer = 1, /datum/reagent/consumable/ethanol/ale = 2)"
+    "/datum/reagent/consumable/ethanol/beer": 1,
+    "/datum/reagent/consumable/ethanol/ale": 2
    }
   },
   "parent": "/datum/chemical_reaction"

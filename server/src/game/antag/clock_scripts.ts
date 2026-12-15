@@ -2,6 +2,8 @@
 // scripture_cyborg.dm, clock_items/replica_fabricator.dm with clock_helpers/fabrication_helpers.dm, ocular_warden.dm,
 // judicial_visor.dm, clockwork_armor.dm, clock_weapons/ratvarian_spear.dm and _call_weapon.dm, spatial_gateway.dm
 // and wall_gear.dm; plus the clockwork floor, wall and pinion airlock behaviour (misc_floor.dm, airlock_types.dm).
+import { Helmet } from "../items/uniforms";
+import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
@@ -18,7 +20,7 @@ import { Silicon, Cyborg } from "../mobs/silicon";
 import { SimpleAnimal } from "../mobs/simple";
 import { Airlock } from "../machinery/airlock";
 import { Windoor } from "../machinery/doors";
-import { Clothing } from "../items/items";
+import { Shoes, Gloves, Clothing } from "../items/items";
 import { applyStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
@@ -882,7 +884,7 @@ world.events.on("itemUnequipped", (item: Item, user: Mob) => {
   user.removeAction(`visor${item.id}`);
 });
 
-export class JudicialMarker extends Structure {
+export class JudicialMarker extends Effect {
   override type = "/obj/effect/clockwork/judicial_marker";
   override density = false;
   caster: Mob | null = null;
@@ -965,7 +967,11 @@ const ARMOR_NORMAL: Record<string, ArmorSet> = {
 };
 const ARMOR_HERALD: ArmorSet = { melee: 70, bullet: 80, laser: -15, energy: 25, bomb: 70, bio: 0, rad: 0, fire: 100, acid: 100 };
 const ARMOR_RATVAR: ArmorSet = { melee: 100, bullet: 100, laser: 100, energy: 100, bomb: 100, bio: 100, rad: 100, fire: 100, acid: 100 };
-export class ClockworkArmor extends Clothing {
+/** Brass clothing, which strengthens as Ratvar nears */
+interface ClockworkWorn {
+  ratvarAct(): void;
+}
+const clockworkArmor = (Base: new () => Clothing) => class ClockworkArmor extends Base implements ClockworkWorn {
   piece: "head" | "suit" | "gloves" | "shoes" = "suit";
   override initialize() {
     super.initialize();
@@ -1030,9 +1036,9 @@ export class ClockworkArmor extends Clothing {
       }
     }, 1);
   }
-}
+};
 world.events.on("ratvarAwakens", () => {
-  for (const o of clockObjects) if (o instanceof ClockworkArmor) o.ratvarAct();
+  for (const o of clockObjects) if (o instanceof Clothing && "ratvarAct" in o) (o as Clothing & ClockworkWorn).ratvarAct();
 });
 /** Clockwork Armaments: a full set of brass, every three minutes */
 export class ClockworkArmamentsAction extends InnateAction {
@@ -1231,7 +1237,7 @@ world.events.on("servantLost", (m: Mob) => {
 });
 
 // ---- spatial gateways ----
-export class SpatialGateway extends Structure {
+export class SpatialGateway extends Effect {
   override type = "/obj/effect/clockwork/spatial_gateway";
   override density = true;
   sender = true;
@@ -1600,10 +1606,10 @@ registerType("/obj/structure/destructible/clockwork/wall_gear", WallGear);
 registerType("/obj/structure/destructible/clockwork/ocular_warden", OcularWarden);
 registerType("/obj/item/clothing/glasses/judicial_visor", JudicialVisor);
 registerType("/obj/effect/clockwork/judicial_marker", JudicialMarker);
-registerType("/obj/item/clothing/head/helmet/clockwork", ClockworkArmor);
-registerType("/obj/item/clothing/suit/armor/clockwork", ClockworkArmor);
-registerType("/obj/item/clothing/gloves/clockwork", ClockworkArmor);
-registerType("/obj/item/clothing/shoes/clockwork", ClockworkArmor);
+registerType("/obj/item/clothing/head/helmet/clockwork", clockworkArmor(Helmet));
+registerType("/obj/item/clothing/suit/armor/clockwork", clockworkArmor(Clothing));
+registerType("/obj/item/clothing/gloves/clockwork", clockworkArmor(Gloves));
+registerType("/obj/item/clothing/shoes/clockwork", clockworkArmor(Shoes));
 registerType("/obj/item/clockwork/weapon/ratvarian_spear", RatvarianSpear);
 registerType("/obj/effect/clockwork/spatial_gateway", SpatialGateway);
 

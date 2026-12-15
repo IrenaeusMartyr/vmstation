@@ -95,7 +95,7 @@ test("random events", async () => {
   const consoleT = world.turfAt(4, 4, world.stationZ);
   const console = world.spawn<any>("/obj/machinery/computer/cargo", consoleT);
   assert.ok(console instanceof CargoConsole);
-  assert.ok(console.uiData().loan && !console.uiData().loan_dispatched, "the console offers the loan");
+  assert.ok(console.uiData(null as never).loan && !console.uiData(null as never).loan_dispatched, "the console offers the loan");
   loan.dispatchType = 5; // pizza delivery
   loan.thanksMsg = "The cargo shuttle should return in 5 minutes.";
   loan.bonusPoints = 0;

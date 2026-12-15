@@ -461,6 +461,8 @@ export class Player {
   pixelY = 0;
   /** active_mousedown_item: what took the last MouseDown, told of the MouseDrag and MouseUp after it */
   activeMousedownItem: import("../engine/item").Item | null = null;
+  /** selected_target: what a held press keeps clicking, and where on it */
+  selectedTarget: { object: import("../engine/atom").Atom; params: Record<string, number> } | null = null;
   /** mouseParams and mouseObject: where the mouse was at its last press, drag or release */
   mouseParams: Record<string, number> | null = null;
   mouseObject: import("../engine/atom").Atom | null = null;
@@ -505,8 +507,12 @@ export class Player {
     this.send(S2C.sound, pkt);
   }
 
+  /** Effects on something made this tick, which the client hasn't been told about: sent after the frame that adds it */
+  private heldFx: FxPacket[] = [];
   sendFx(pkt: FxPacket) {
-    this.send(S2C.fx, pkt);
+    const on = pkt.target ?? pkt.id;
+    if (on !== undefined && !this.known.has(on)) this.heldFx.push(pkt);
+    else this.send(S2C.fx, pkt);
   }
 
   sendProgress(target: number, ms: number) {
@@ -616,6 +622,10 @@ export class Player {
     }
     const frame = this.buildFrame();
     if (frame) this.send(S2C.frame, frame);
+    if (this.heldFx.length) {
+      for (const fx of this.heldFx) if (fx.x !== undefined || this.known.has((fx.target ?? fx.id)!)) this.send(S2C.fx, fx);
+      this.heldFx = [];
+    }
     for (const fx of this.pendingAnimations) this.sendFx(fx);
     if (this.hudDirty && this.mob) {
       this.hudDirty = false;

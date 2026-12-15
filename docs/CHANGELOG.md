@@ -97,6 +97,14 @@ Welcome to /vm/station!
 - **rscadd** the prototype emitter: sit in it and aim it yourself.
 - **bugfix** Conceal Runes hides engraved floors instead of giving up at the first one.
 - **tweak** the server is a lot harder to cheat or break into. you'll have to sign in once more.
+- **bugfix** the captain's and SWAT hardsuit helmets look like themselves, and every hardsuit works like the original's.
+- **bugfix** you can see your own jetpack trail.
+- **bugfix** suits carry exactly what they used to in their storage slot.
+- **rscadd** launchpads and the briefcase launchpad, the RSF, the cookie synthesizer, the power-fist, the pneumatic cannons, pipe cleaners and the rapid pipe cleaner layer.
+- **rscadd** paint cans, the hot potato, the CRAB-17 phone, picket signs, the judge's gavel and block. signs unscrew and can be renamed.
+- **bugfix** a mop needs something in it, and soap wears down.
+- **bugfix** buttons can be taken apart, rebuilt and emagged.
+- **bugfix** about 290 wrong values: recipes, colours, armour, gun cells. magboots and dozens of other things do everything they should.
 
 #### Fixes from the issue list
 - **bugfix** lathe designs show real material costs. (#61)

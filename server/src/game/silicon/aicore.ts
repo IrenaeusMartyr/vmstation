@@ -3,6 +3,7 @@
 // for the new AI), two reinforced glass panes, and a screwdriver to connect the monitor, which turns the brain into
 // an AI. Without a brain the finished core waits empty for a carded AI. Networked cores on AI start points let an
 // AI join mid-round. An intelliCard carries an AI between cores, the integrity restorer, exosuits and APCs.
+import { Circuitboard } from "../machinery/construction";
 import { resolvedVars } from "../../engine/typetree";
 import type { StartLandmark } from "../effects/effects";
 import { world } from "../../engine/world";
@@ -59,7 +60,7 @@ export const GLASS_CORE = 4;
 export const AI_READY_CORE = 5;
 
 /** /obj/item/circuitboard/aicore */
-export class AiCoreBoard extends Item {
+export class AiCoreBoard extends Circuitboard {
   override type = "/obj/item/circuitboard/aicore";
   /** The backup battery, copied to and from the AI when carding so taking the core apart can't recharge it */
   battery = 200;

@@ -12,17 +12,8 @@ import type { Reagents } from "../reagents/holder";
 
 const e = escapeHtml;
 
-/** possible_states: reagent -> [icon_state, name, desc], parsed out of the typetree's raw list */
-const statesCache = new Map<string, Record<string, [string, string, string]>>();
-function possibleStates(type: string) {
-  let s = statesCache.get(type);
-  if (s) return s;
-  s = {};
-  const raw = (resolvedVars(type).possibleStates as { $raw?: string } | undefined)?.$raw ?? "";
-  for (const m of raw.matchAll(/(\/datum\/reagent\/[\w/]+)\s*=\s*list\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)/g)) s[m[1]] = [m[2], m[3], m[4]];
-  statesCache.set(type, s);
-  return s;
-}
+/** possible_states: reagent -> [icon_state, name, desc] */
+const possibleStates = (type: string) => (resolvedVars(type).possibleStates ?? {}) as Record<string, [string, string, string]>;
 const reagentName = (p: string) => String(resolvedVars(p).name ?? p.split("/").pop());
 
 export class Condiment extends Food {

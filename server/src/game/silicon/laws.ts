@@ -29,16 +29,7 @@ export function ionnum() {
   return `${pick(c)}${pick(d)}${pick(d)}${pick(d)}`;
 }
 
-/** A typetree value such as ("Serve your master.") or a plain string, as text */
-function rawText(v: unknown): string | null {
-  if (v === null || v === undefined) return null;
-  if (typeof v === "string") return v;
-  if (typeof v === "object" && "$raw" in (v as object)) {
-    const m = /^\(?\s*"(.*)"\s*\)?$/s.exec(String((v as { $raw: unknown }).$raw));
-    return m ? m[1] : null;
-  }
-  return String(v);
-}
+const textOrNull = (v: unknown) => (typeof v === "string" ? v : null);
 const strList = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
 
 /** The custom laws file (silicon_laws.txt): every line that is not blank and does not start with # */
@@ -80,8 +71,8 @@ export class AiLaws {
     const v = resolvedVars(type);
     if (v.name !== undefined) L.name = String(v.name);
     if (v.id !== undefined) L.id = String(v.id);
-    L.zeroth = rawText(v.zeroth);
-    L.zerothBorg = rawText(v.zerothBorg);
+    L.zeroth = textOrNull(v.zeroth);
+    L.zerothBorg = textOrNull(v.zerothBorg);
     L.inherent = strList(v.inherent);
     L.supplied = strList(v.supplied);
     L.ion = strList(v.ion);

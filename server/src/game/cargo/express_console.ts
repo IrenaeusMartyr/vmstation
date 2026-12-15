@@ -17,7 +17,7 @@ import { departmentBudgets, adjustDepartment } from "../economy";
 import { prompts } from "../input";
 import type { UIHost } from "../ui";
 import { pick, strippedInput } from "../util";
-import { cargo } from "./cargo";
+import { CargoConsole, cargo } from "./cargo";
 import { supplyPackMap, supplyPacks, type SupplyPack } from "./packs";
 import { SupplyOrder } from "./order";
 import { launchPod } from "./supplypod";
@@ -157,7 +157,7 @@ interface PackGroup {
   packs: SupplyPack[];
 }
 
-export class ExpressConsole extends Computer implements UIHost {
+export class ExpressConsole extends CargoConsole implements UIHost {
   override type = "/obj/machinery/computer/cargo/express";
   message = "";
   /** How many beacons it has printed, for their names */
@@ -173,8 +173,8 @@ export class ExpressConsole extends Computer implements UIHost {
   locked = true;
   /** Delivering to the beacon rather than the cargo bay */
   usingBeacon = false;
-  uiKind = "browse";
-  uiSize: [number, number] = [1000, 800];
+  override uiKind = "browse";
+  override uiSize: [number, number] = [1000, 800];
 
   override initialize() {
     super.initialize();
@@ -232,7 +232,7 @@ export class ExpressConsole extends Computer implements UIHost {
     return this.name;
   }
 
-  uiData(user: Mob) {
+  override uiData(user: Mob) {
     const canBeacon = !!this.beacon && (!!this.beacon.loc?.isTurf() || this.beacon.loc instanceof Mob);
     const hasAccount = "CAR" in departmentBudgets;
     const points = departmentBudgets.CAR ?? 0;
@@ -278,7 +278,7 @@ export class ExpressConsole extends Computer implements UIHost {
   }
 
   /** ui_act(): with no lock check, and the "add" pack looked up from every pack there is */
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     switch (action) {
       case "LZCargo":
         this.usingBeacon = false;
@@ -301,13 +301,13 @@ export class ExpressConsole extends Computer implements UIHost {
         }
         return true;
       case "add":
-        return this.add(user, String(params.id));
+        return this.addOrder(user, String(params.id));
     }
     return false;
   }
 
   /** "add": make the supply order, then send it */
-  private add(user: Mob, id: string): boolean {
+  private addOrder(user: Mob, id: string): boolean {
     const pack = supplyPackMap().get(id);
     if (!pack) return false;
     let name: string | null = "*None Provided*";

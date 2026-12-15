@@ -267,7 +267,7 @@ export class CargoConsole extends Computer implements UIHost {
     return true;
   }
 
-  uiData() {
+  uiData(_user: Mob): Record<string, unknown> {
     const supply = supplyShuttle();
     let message = "Remember to stamp and send back the supply manifests.";
     if (cargo.centcomMessage) message = cargo.centcomMessage;
@@ -294,7 +294,10 @@ export class CargoConsole extends Computer implements UIHost {
     };
   }
 
-  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | Promise<boolean> {
+    return this.order(user, action, params);
+  }
+  private async order(user: Mob, action: string, params: Record<string, unknown>): Promise<boolean> {
     if (action !== "add" && this.requestonly) return false;
     const supply = supplyShuttle();
     let changed = false;

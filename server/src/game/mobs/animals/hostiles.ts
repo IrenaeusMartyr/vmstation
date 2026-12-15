@@ -1,6 +1,7 @@
 // Assorted hostile mobs with their own tricks. Ported from modules/mob/living/simple_animal/hostile/
 // {mimic,statue}.dm: crate mimics sit still until you're right next to them, and the statue can only move or
 // attack while nobody is looking at it
+import { Resin } from "../../antag/xeno_structures";
 import { world } from "../../../engine/world";
 import { escapeHtml, ColourPriority, type Atom } from "../../../engine/atom";
 import { Stat, type Mob } from "../../../engine/mob";
@@ -638,7 +639,7 @@ export class VenusHumanTrap extends HostileAnimal {
   }
 }
 /** The flower bud: two minutes after it appears, it bears fruit */
-export class FlowerBud extends Structure {
+export class FlowerBud extends Resin {
   override type = "/obj/structure/alien/resin/flower_bud_enemy";
   vines: Beam[] = [];
   override initialize() {

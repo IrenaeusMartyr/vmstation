@@ -1,6 +1,7 @@
 // The wizard's spells, part two (modules/spells/spell_types: barnyard.dm, infinite_guns.dm, lichdom.dm, rod_form.dm,
 // santa.dm, shapeshift.dm, soultap.dm, spacetime_distortion.dm, summonitem.dm, telepathy.dm, the_traps.dm,
 // voice_of_god.dm).
+import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -626,7 +627,7 @@ export function spiralRangeTurfs(dist: number, center: Atom): Turf[] {
   return [...world.turfsInRange(T, dist)].sort((a, b) => Math.max(Math.abs(a.x - T.x), Math.abs(a.y - T.y)) - Math.max(Math.abs(b.x - T.x), Math.abs(b.y - T.y)));
 }
 /** /obj/effect/cross_action/spacetime_dist: step on it, and you're on its twin */
-export class SpacetimeDist extends Obj {
+export class SpacetimeDist extends Effect {
   override type = "/obj/effect/cross_action/spacetime_dist";
   override anchored = true;
   linkedDist: SpacetimeDist | null = null;

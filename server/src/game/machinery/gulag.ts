@@ -1,6 +1,8 @@
 // Sending prisoners to the labor camp. Ported from game/machinery/gulag_teleporter.dm (the teleporter that strips
 // and dresses the prisoner, and the beacon at the camp), machinery/computer/prisoner/gulag_teleporter.dm (its
 // console) and game/machinery/gulag_item_reclaimer.dm (where prisoners get their things back).
+import { Structure } from "../objects/structures";
+import { PrisonerComputer } from "./prisoner";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, CLICK_CD_BREAKOUT, type Mob } from "../../engine/mob";
@@ -27,7 +29,7 @@ const isPrisonerId = (i: unknown): i is PrisonerId => i instanceof Item && i.isT
 /** What the teleporter leaves on the prisoner: implants and whatever keeps them breathing */
 const KEPT = ["/obj/item/implant", "/obj/item/clothing/suit/space/eva/plasmaman", "/obj/item/clothing/under/plasmaman", "/obj/item/clothing/head/helmet/space/plasmaman", "/obj/item/tank/internals", "/obj/item/clothing/mask/breath", "/obj/item/clothing/mask/gas"];
 
-export class GulagBeacon extends Obj {
+export class GulagBeacon extends Structure {
   override type = "/obj/structure/gulag_beacon";
 }
 
@@ -130,10 +132,9 @@ export class GulagTeleporter extends Machinery {
   }
 }
 
-export class GulagConsole extends Computer implements UIHost {
+export class GulagConsole extends PrisonerComputer implements UIHost {
   override type = "/obj/machinery/computer/prisoner/gulag_teleporter_computer";
   defaultGoal = 200;
-  containedId: PrisonerId | null = null;
   teleporter: GulagTeleporter | null = null;
   beacon: GulagBeacon | null = null;
   uiKind = "tgui_page";
@@ -164,34 +165,6 @@ export class GulagConsole extends Computer implements UIHost {
     if (!this.isOperational()) return false;
     openUI(user, this);
     return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (isPrisonerId(item)) {
-      this.idInsert(user, item);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  override altClick(user: Mob) {
-    if (!user.adjacent(this)) return false;
-    this.idEject(user);
-    return true;
-  }
-  idInsert(user: Mob, id: PrisonerId) {
-    if (this.containedId) return user.toChat("<span class='warning'>There's already an ID card in the console!</span>");
-    if (!user.transferItemTo(id, this)) return;
-    this.containedId = id;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} inserts an ID card into the console.</span>`, "<span class='notice'>You insert the ID card into the console.</span>");
-    this.playSound("sound/machines/terminal_insert_disc.ogg", 50, false);
-  }
-  idEject(user: Mob) {
-    if (!this.containedId) return user.toChat("<span class='warning'>There's no ID card in the console!</span>");
-    const id = this.containedId;
-    this.containedId = null;
-    id.forceMove(this.getTurf());
-    if (!user.isType("/mob/living/silicon") && user.adjacent(this)) user.putInHands(id);
-    user.visibleMessage(`<span class='notice'>${e(user.name)} gets an ID card from the console.</span>`, "<span class='notice'>You get the ID card from the console.</span>");
-    this.playSound("sound/machines/terminal_insert_disc.ogg", 50, false);
   }
   prisoner(): Human | null {
     const o = this.teleporter?.occupant;

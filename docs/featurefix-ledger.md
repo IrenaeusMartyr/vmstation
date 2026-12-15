@@ -173,3 +173,50 @@ These are the open items from [#72](https://github.com/sperky7933/vmstation/issu
 | The prototype emitter (`emitter/prototype`) was never ported | ✅ | `game/power/proto_emitter.ts`: the seat, the wider view, the manual firing button and the controls in the operator's hands. |
 | Verify the supermatter engine | ✅ | Run on BoxStation from the emitters to the grid: three emitters, six collectors and the nitrogen loop hold the crystal at about 212 K and 100% integrity while it makes over 400 kW. Without coolant it burns, warns, counts down and becomes a singularity. Checked line by line against `supermatter.dm` and `collector.dm`. Fixed: the hallucination and radiation ranges were rounded up, its light grew with its power, animals, aliens and cyborgs weren't dusted by their own attacks, reaching into it with telekinesis did nothing, a wrench was dusted instead of refused, the extracted sliver fell at your feet, and the zap and pull sounds didn't carry. The collectors' research mode made no points or money, a collector couldn't be taken apart, and its on and off flicks were missing. |
 | Conceal Runes stopped at the first engraved floor | ✅ | Two classes were registered for the floor, and the one in use had no `conceal()`. The floor hides its markings again. `test/cult_structures.test.ts`. |
+| The captain's hardsuit helmet had the wrong sprite | ✅ | The captain's and SWAT helmets are their own classes again, from `space_suits/hardsuit.dm`, and take their states from their type data. All hardsuits were read against the original with them: toggling the helmet, the light, the syndicate and owl suits' two modes, the shields, and the radiation suits' Geiger counters. `test/hardsuits.test.ts`. |
+| No jetpack effects when flying | ✅ | The trail was held back for the mover along with their own step. It is sent when the step is. `test/suit_jetpack.test.ts`. |
+| What each suit can carry in its storage slot | ✅ | Every `allowed` list in the original, in `items/suit_storage.ts`. |
+| Types that weren't built from their parent type | ✅ | About fifty classes (magboots, clown shoes, gas masks, effects, bees and more) skipped what their parent type does. Each extends the class its DM path says. |
+| Values the type data got wrong | ✅ | About 290 vars in 47 files still held raw DM: recipes, design categories, colours, armour, energy gun cells, the inducer crate. `tools/scripts/port-scripts/resolve_raw.py` resolves them from the original. |
+| Launchpads and the briefcase launchpad | ✅ | `machinery/launchpad.ts`: the pads, the console, the linked briefcase and its remote, and their window. `test/launchpad.test.ts`. |
+| The RSF, the cookie synthesizer, the power-fist and the pneumatic cannons | ✅ | `items/service_fabricators.ts`, `items/powerfist.ts`, `items/pneumatic_cannon.ts`. Holding the mouse button fires the guns that did so in the original. `test/fabricators_and_cannons.test.ts`. |
+| Pipe cleaners and the rapid pipe cleaner layer | ✅ | `items/pipe_cleaners.ts`. `test/pipe_cleaners.test.ts`. |
+| Buttons and their controllers | ✅ | `machinery/buttons.ts`: door, airlock, mass driver, igniter, flasher, crematorium and ticket controllers, taking a button apart, its board and its frame. `test/buttons.test.ts`. |
+| Signs | ✅ | `objects/signs.ts`: they unfasten to a backing and a pen rewrites them. |
+| Mops, soap, paint, the hot potato, the CRAB-17 phone, the picket sign, the gavel, the latex balloon, the taster | ✅ | `objects/janitorial.ts`, `items/paint.ts`, `items/hot_potato.ts`, `items/crab17.ts`, `items/novelties.ts`. `test/small_items.test.ts`. |
+| Hydroponics trays were drawn eight pixels low | ✅ | `pixel_z` is part of the appearance. |
+
+### Still missing from the original
+
+Found by comparing every type and proc in the original with the port. This is the work list. A row moves to ✅ when it is ported and tested.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Buckling | ⬜ | `buckling.dm`. One set of procs for everything that can be buckled to, where the port has about fifteen versions. The two-second wait to buckle someone else isn't in the original, and something on fire sets whoever is buckled to it alight. |
+| Beds, roller beds and chairs | ⬜ | Folding and carrying roller beds, the cyborg's dock, picking chairs up to hit with or to block, armrests, the brass chair's spinning, turning with alt-click. |
+| Windows | ⬜ | Fastening and unfastening step by step, repairing with a welder, the cracks, the shards and rods, turning them, heat damage, and the shuttle, plastitanium and brass kinds. |
+| Grilles | ⬜ | The damaged and broken sprites, rebuilding with rods, putting windows on, shocks from tools, animals and bumping. |
+| Girders, racks, tables, lattices, catwalks and false walls | ⬜ | Kicking racks, glass tables shattering, tabling people, the wall kinds each girder takes, displaced and cult girders. |
+| Lockers and crates | ⬜ | Cutting apart, welding, locking, breaking out, and the freezer crate keeping organs fresh. |
+| The bluespace locator | ⬜ | Tracking beacons and implants. |
+| The supermatter theft kit | ⬜ | The sliver, the scalpel, the tongs and the bin. |
+| Reactive armour | ⬜ | Fire, stealth, tesla, repulse and table, and the shell to build them from. |
+| Manned turrets and the gun control offhand | ⬜ | |
+| The AI's malfunction and surveillance upgrade items | ⬜ | |
+| The nanite hijacker, the injector and the public nanite chamber's board | ⬜ | |
+| CAS cards, the banner pack, fun balloons, the cyborg holosign projector | ⬜ | |
+| The cargo console's board: multitool and emag | ⬜ | |
+| Stacks | ⬜ | Cutting hides, filling sandbags, reinforcing plasma glass. |
+| The chrono eraser's beam and the chrono target | ⬜ | |
+| What a spell book says while it is read, and once it has been | ⬜ | `granters.dm` |
+| Bounty hunter traps, the hivebot beacon, the arena shuttle's forcefields, the station crash variants | ⬜ | |
+| Punpun remembers earlier rounds | ⬜ | |
+| The corpse flower, peppermills, stacking pancakes, paper sack designs, udders | ⬜ | |
+| Clothing procs | ⬜ | The cardborg disguise, the fedora and the detective's hat, reagent sunglasses, blindfolds, the thermal monocle, cutting black gloves, the plasmaman clown's helmet, fragile suits tearing. |
+| Floors | ⬜ | Unscrewing and prying wood, circuit and mineral floors, the underlays of fake glass and necropolis tiles, what shuttle walls leave behind. |
+| Combat cybernetic arms | ⬜ | The gun's EMP, the flash and the combat toolset. |
+| Swarmer and statue variants, tarantula webs, wrapping, the maid and the udder of the gutlunch | ⬜ | |
+| The AI's second camera view | ⬜ | `multicam.dm` |
+| Missing messages and steps in machines | ⬜ | The announcement system, the jukebox, the requests console, shield generators, the slot machine, space heaters, the singularity beacon, the washing machine, turret gun properties, the cell charger, toilets, sinks, windoor assemblies, the pet carrier, the inducer, the camera bug, the implant chair. |
+| Windows still on the plain layout | ⬜ | The gulag and the holodeck among others. |
+| The rest of `modules/`, `datums/`, surgery and admin | ⬜ | Compared by name only so far. Anything found goes into this table. |

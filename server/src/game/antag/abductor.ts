@@ -5,6 +5,8 @@
 // gland, and the experimentation machine sends it home with a new purpose. Each success earns the team a data point
 // and a supply credit to spend at the console. The glands, the machinery and the gear are in abductor_glands.ts and
 // abductor_machines.ts.
+import { Handcuffs } from "../combat/weapons";
+import { Clothing } from "../items/items";
 import { HIT_APPENDS } from "../mobs/species";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -28,7 +30,7 @@ import { Implant } from "../items/implants";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { doSparks, Landmark } from "../effects/effects";
 import { registerUI } from "../ui";
-import { Radio } from "../radio";
+import { Headset, Radio } from "../radio";
 import { log, LogCategory } from "../../log";
 import { messageAdmins } from "../announce";
 import { stringsFile } from "../strings";
@@ -315,7 +317,7 @@ export interface IconSnapshot {
 }
 
 /** The agent vest: stealth mode disguises its wearer as a scanned specimen, combat mode armours them and recovers them from stuns */
-export class AbductorVest extends Item {
+export class AbductorVest extends Clothing {
   override type = "/obj/item/clothing/suit/armor/abductor/vest";
   mode = VEST_STEALTH;
   stealthActive = false;
@@ -727,7 +729,7 @@ const pronounTheir = (A: Atom) => {
 };
 
 /** The hard-light restraints the baton makes: they break in a burst of energy when removed */
-export class UsedEnergyCuffs extends Item {
+export class UsedEnergyCuffs extends Handcuffs {
   override type = "/obj/item/restraints/handcuffs/energy/used";
   override dropped(user: Mob) {
     user.visibleMessage(`<span class='danger'>${e(user.name)}'s ${e(this.name)} breaks in a discharge of energy!</span>`, `<span class='userdanger'>${e(user.name)}'s ${e(this.name)} breaks in a discharge of energy!</span>`);
@@ -740,7 +742,7 @@ export class UsedEnergyCuffs extends Item {
 }
 
 /** The alien headset: a captain's key and a syndicate one, and it can't be taken apart */
-export class AbductorHeadset extends Radio {
+export class AbductorHeadset extends Headset {
   override type = "/obj/item/radio/headset/abductor";
   override initialize() {
     super.initialize();

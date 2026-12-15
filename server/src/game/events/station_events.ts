@@ -16,7 +16,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { registerEvent } from "./events";
-import { GhostRole, RoundEvent, SpawnStatus, durationDs } from "./round_event";
+import { GhostRole, RoundEvent, SpawnStatus } from "./round_event";
 import { SSticker } from "../ticker";
 import { Camera } from "../machinery/camera";
 import { Processor } from "../machinery/telecomms";
@@ -264,7 +264,7 @@ class DiseaseOutbreak extends RoundEvent {
   override start() {
     // 3 symptoms at 20 minutes (the control's earliest start), plus 1 per 10 minutes
     const roundDs = (Date.now() - SSticker.roundStartedAt) / 100;
-    this.maxSeverity = 3 + Math.max(Math.floor((roundDs - durationDs(resolvedVars("/datum/round_event_control/disease_outbreak").earliestStart, 12000)) / 6000), 0);
+    this.maxSeverity = 3 + Math.max(Math.floor((roundDs - Number(resolvedVars("/datum/round_event_control/disease_outbreak").earliestStart)) / 6000), 0);
     const advancedVirus = prob(20 + 10 * this.maxSeverity);
     if (!this.virusType && !advancedVirus) this.virusType = pick(["/datum/disease/dnaspread", "/datum/disease/advance/flu", "/datum/disease/advance/cold", "/datum/disease/brainrot", "/datum/disease/magnitis"]);
     for (const H of shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && m.stat !== Stat.Dead))) {

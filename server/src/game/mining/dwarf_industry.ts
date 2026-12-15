@@ -2,6 +2,7 @@
 // blacksmithing (smelter, clay molds, anvil, smith's hammer, the parts and what dwarfs craft from them), clay and
 // adamantine in the rock, the brewing barrel and its ale, the royal scepter's mandates, fort-in-a-box capsules,
 // the fortress's bows and quiver (2017 /tg/ code the fort map uses), the broom and a few smaller bits
+import { Helmet } from "../items/uniforms";
 import { BulletAct } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -520,8 +521,7 @@ export class SmithBuckler extends Shield implements SmithedThing {
 registerType("/obj/item/shield/riot/buckler/smith", SmithBuckler);
 
 // Smithed armour and helmets (dwarf_clothes.dm CheckParts). The PR's armour loop changed nothing, so neither does this
-export class DwarfPlated extends Clothing implements SmithedThing {
-  override type = "/obj/item/clothing/suit/armor/vest/dwarf";
+const dwarfPlated = (Base: new () => Clothing) => class DwarfPlated extends Base implements SmithedThing {
   smeltedMaterial: string | null = null;
   partOverlay: Overlay | null = null;
   override checkParts(parts: Atom[]) {
@@ -537,9 +537,9 @@ export class DwarfPlated extends Clothing implements SmithedThing {
   override buildOverlays() {
     return withPart(super.buildOverlays(), this);
   }
-}
-registerType("/obj/item/clothing/suit/armor/vest/dwarf", DwarfPlated);
-registerType("/obj/item/clothing/head/helmet/dwarf", DwarfPlated);
+};
+registerType("/obj/item/clothing/suit/armor/vest/dwarf", dwarfPlated(Clothing));
+registerType("/obj/item/clothing/head/helmet/dwarf", dwarfPlated(Helmet));
 
 // ================= bows, arrows, the dwarven crossbow =================
 /** A projectile that drops its ammo where it lands (bullet/reusable) */

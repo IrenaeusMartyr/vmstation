@@ -4,6 +4,7 @@
 // a fraction of its reagents, and dissolves when its lifetime is spent. Metal foams leave foamed metal walls behind when
 // they dissolve; smart foam only walls off area borders and fills exposed space; firefighting foam puts out fires and
 // soaks up plasma; resin foam, from the atmospheric backpack, leaves a transparent resin that scrubs the air.
+import { Effect } from "./effects";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -37,7 +38,7 @@ const BLACKLISTED_TURFS = ["/turf/open/space/transit", "/turf/open/chasm", "/tur
 type AirTurf = Turf & { air?: GasMixture | null };
 
 /** /obj/effect/particle_effect/foam */
-export class Foam extends Obj {
+export class Foam extends Effect {
   override type = "/obj/effect/particle_effect/foam";
   override anchored = true;
   override density = false;

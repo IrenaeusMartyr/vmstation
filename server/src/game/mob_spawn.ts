@@ -2,6 +2,7 @@
 // corpses placed by mappers come into being dead (in their outfit, with their damage), and ghost role spawners
 // (ash walker eggs, golem shells, hermits, the free golem ship, lifebringers...) wait for a ghost to click them
 // and become that person, with the role's flavour text
+import { Effect } from "./effects/effects";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -55,7 +56,7 @@ export function mobSpawners(): Map<string, GhostSpawner[]> {
   return out;
 }
 
-export class MobSpawn extends Obj {
+export class MobSpawn extends Effect {
   override type = "/obj/effect/mob_spawn";
   override anchored = true;
   mobType: unknown = null;

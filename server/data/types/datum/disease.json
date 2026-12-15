@@ -271,9 +271,7 @@
      "$type": "/mob/living/carbon/human"
     }
    ],
-   "desc": {
-    "$raw": "@\"If left untreated the subject will [REDACTED]!\""
-   },
+   "desc": "If left untreated the subject will [REDACTED]!",
    "severity": "Dangerous!",
    "cures": [
     {

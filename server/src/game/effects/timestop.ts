@@ -2,6 +2,7 @@
 // held stunned with their AI switched off, projectiles and thrown things hang in the air, and mechs stop. Whoever made
 // it, and anyone who knows Stop Time (and their guardians), is immune; the wizard's version is also kept out by
 // antimagic. Anything that moves or is picked up while frozen is let go.
+import { Effect } from "./effects";
 import { world } from "../../engine/world";
 import { ColourPriority, colourMatrix, type Atom } from "../../engine/atom";
 import { Movable, preMoveSignal } from "../../engine/movable";
@@ -20,7 +21,7 @@ const globalFrozenAtoms = new Map<Movable, Chronofield>();
 /** A spell's hook: does this mob know Stop Time (set by the spells module) */
 export const timestopHooks: { knowsTimestop: ((m: Mob) => boolean) | null } = { knowsTimestop: null };
 
-export class Timestop extends Obj {
+export class Timestop extends Effect {
   override type = "/obj/effect/timestop";
   override anchored = true;
   /** Assoc: the one who made it is immune, as are wizards and the dead slime murdered to make this */

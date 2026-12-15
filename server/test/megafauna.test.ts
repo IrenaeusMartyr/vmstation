@@ -110,6 +110,8 @@ test("bubblegum", async () => {
     if (ok) { floor = t; break; }
   }
   const miner = world.spawn<any>("/mob/living/carbon/human", floor);
+  // There is only ever one, and mining may have come with its own
+  for (const a of [...world.atoms.values()] as any[]) if (a.isType("/mob/living/simple_animal/hostile/megafauna/bubblegum")) a.qdel();
   const bg = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/bubblegum", world.turfAt(floor.x + 5, floor.y, floor.z));
   bg.target = miner;
   // It bleeds as it moves

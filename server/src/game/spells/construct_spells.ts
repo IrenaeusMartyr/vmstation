@@ -1,6 +1,7 @@
 // The constructs' spells (modules/spells/spell_types/construct_spells.dm): the Artificer's lesser construct shells,
 // cult floors and walls, soulstones and lesser magic missiles; the Juggernaut's shield and gauntlet echo; the Wraith's
 // phase shift; the Harvester's area conversion; and the cult's paralysing smoke, abyssal gaze and dominate.
+import { Effect } from "../effects/effects";
 import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -118,7 +119,7 @@ export class SummonSoulstonePurified extends SummonSoulstoneNoncult {
 }
 
 /** /obj/effect/forcefield/cult: a short-lived barrier */
-export class CultForcefield extends Obj {
+export class CultForcefield extends Effect {
   override type = "/obj/effect/forcefield/cult";
   override anchored = true;
   override density = true;

@@ -3245,9 +3245,14 @@
    "aggroVisionRange": 9,
    "turnsPerMove": 5,
    "goldCoreSpawnable": 1,
-   "loot": {
-    "$raw": "list(/obj/item/stack/ore/diamond{layer = ABOVE_MOB_LAYER}, /obj/item/stack/ore/diamond{layer = ABOVE_MOB_LAYER})"
-   }
+   "loot": [
+    {
+     "$type": "/obj/item/stack/ore/diamond{\"layer\": 4.1}"
+    },
+    {
+     "$type": "/obj/item/stack/ore/diamond{\"layer\": 4.1}"
+    }
+   ]
   },
   "parent": "/mob/living/simple_animal/hostile/asteroid"
  },
@@ -3411,9 +3416,11 @@
    "goldCoreSpawnable": 1,
    "wumbo": 0,
    "inflateCooldown": 0,
-   "loot": {
-    "$raw": "list(/obj/item/fugu_gland{layer = ABOVE_MOB_LAYER})"
-   }
+   "loot": [
+    {
+     "$type": "/obj/item/fugu_gland{\"layer\": 4.1}"
+    }
+   ]
   },
   "parent": "/mob/living/simple_animal/hostile/asteroid"
  },
@@ -7205,9 +7212,7 @@
    "poisonType": {
     "$type": "/datum/reagent/consumable/frostoil"
    },
-   "color": {
-    "$raw": "rgb(114,228,250)"
-   },
+   "color": "#72e4fa",
    "goldCoreSpawnable": 0
   },
   "parent": "/mob/living/simple_animal/hostile/poison/giant_spider/hunter"
@@ -7251,9 +7256,7 @@
    "poisonType": {
     "$type": "/datum/reagent/consumable/frostoil"
    },
-   "color": {
-    "$raw": "rgb(114,228,250)"
-   },
+   "color": "#72e4fa",
    "goldCoreSpawnable": 0
   },
   "parent": "/mob/living/simple_animal/hostile/poison/giant_spider"
@@ -7300,9 +7303,7 @@
    "poisonType": {
     "$type": "/datum/reagent/consumable/frostoil"
    },
-   "color": {
-    "$raw": "rgb(114,228,250)"
-   }
+   "color": "#72e4fa"
   },
   "parent": "/mob/living/simple_animal/hostile/poison/giant_spider/nurse"
  },
@@ -7402,7 +7403,7 @@
    "seeInDark": 6,
    "objDamage": 10,
    "butcherResults": {
-    "$raw": "list(/obj/item/clothing/head/crown = 1,)"
+    "/obj/item/clothing/head/crown": 1
    },
    "responseHelp": "glares at",
    "responseDisarm": "skoffs at",
@@ -8644,12 +8645,12 @@
    "weatherImmunities": [
     "snow"
    ],
-   "color": {
-    "$raw": "rgb(114,228,250)"
-   },
-   "loot": {
-    "$raw": "list(/obj/effect/decal/remains/human{color = rgb(114,228,250)})"
-   }
+   "color": "#72e4fa",
+   "loot": [
+    {
+     "$type": "/obj/effect/decal/remains/human{\"color\": \"#72e4fa\"}"
+    }
+   ]
   },
   "parent": "/mob/living/simple_animal/hostile/skeleton"
  },
@@ -8726,9 +8727,20 @@
    "meleeDamageLower": 25,
    "meleeDamageUpper": 30,
    "deathmessage": "collapses into a pile of bones, its gear clanging as it hits the ground!",
-   "loot": {
-    "$raw": "list(/obj/effect/decal/remains/human, /obj/item/clothing/suit/armor/riot/chaplain, /obj/item/clothing/head/helmet/chaplain, /obj/item/claymore/weak{name = \"holy sword\"})"
-   }
+   "loot": [
+    {
+     "$type": "/obj/effect/decal/remains/human"
+    },
+    {
+     "$type": "/obj/item/clothing/suit/armor/riot/chaplain"
+    },
+    {
+     "$type": "/obj/item/clothing/head/helmet/chaplain"
+    },
+    {
+     "$type": "/obj/item/claymore/weak{\"name\": \"holy sword\"}"
+    }
+   ]
   },
   "parent": "/mob/living/simple_animal/hostile/skeleton"
  },
@@ -10942,9 +10954,11 @@
    "iconState": "bowmon",
    "iconLiving": "bowmon",
    "deathmessage": "fades out, as all of its friends are released from its prison of hugs.",
-   "loot": {
-    "$raw": "list(/mob/living/simple_animal/pet/cat/kitten{name = \"Laughter\"})"
-   },
+   "loot": [
+    {
+     "$type": "/mob/living/simple_animal/pet/cat/kitten{\"name\": \"Laughter\"}"
+    }
+   ],
    "consumedMobs": [],
    "playstyleString": "<span class='big bold'>You are a laughter demon,</span><B> a wonderful creature from another realm. You have a single desire: <span class='clown'>To hug and tickle.</span><BR>You may use the \"Blood Crawl\" ability near blood pools to travel through them, appearing and disappearing from the station at will. Pulling a dead or unconscious mob while you enter a pool will pull them in with you, allowing you to hug them and regain your health.<BR> You move quickly upon leaving a pool of blood, but the material world will soon sap your strength and leave you sluggish.<BR>What makes you a little sad is that people seem to die when you tickle them; but don't worry! When you die, everyone you hugged will be released and fully healed, because in the end it's just a jape, sibling!</B>"
   },

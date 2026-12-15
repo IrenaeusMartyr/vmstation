@@ -14,7 +14,7 @@ import { Reagents } from "../reagents/holder";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { addFingerprint } from "../forensics";
-import { doSparks } from "../effects/effects";
+import { Cleanable, doSparks } from "../effects/effects";
 import { generateIonLaw } from "../events/ion_storm";
 import { fakeDevil, devilLore } from "../antag/devil";
 import { chatter } from "../medical/internal_organs/tongue";
@@ -360,7 +360,7 @@ export class PhoenixSnapPop extends SnapPop {
 }
 
 /** /obj/effect/decal/cleanable/ash/snappop_phoenix: thirty seconds later, a new phoenix snap pop */
-export class PhoenixAsh extends Obj {
+export class PhoenixAsh extends Cleanable {
   override type = "/obj/effect/decal/cleanable/ash/snappop_phoenix";
   respawnTime = 300;
   override initialize() {

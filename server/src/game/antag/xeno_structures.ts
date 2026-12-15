@@ -2,6 +2,7 @@
 // mob/living/carbon/alien/special/facehugger.dm, the royal parasite in humanoid/queen.dm and the neurotoxin spit).
 // Resin walls and membranes, weeds that spread from their nodes, eggs that grow facehuggers and burst when prey comes
 // near, and nests that hold hosts. A facehugger leaps at an unprotected face and leaves an embryo behind.
+import { Mask } from "../items/clothing_speech";
 import { ProximityMonitor } from "../effects/proximity";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -279,7 +280,7 @@ export function canHug(M: Atom): boolean {
   return false;
 }
 
-export class Facehugger extends Item {
+export class Facehugger extends Mask {
   override type = "/obj/item/clothing/mask/facehugger";
   /** UNCONSCIOUS is the idle state */
   huggerStat = Stat.Conscious;

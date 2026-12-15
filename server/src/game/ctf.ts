@@ -2,6 +2,7 @@
 // blue controller; ghosts click one to join that team and spawn as a synth in shielded gear with guns that only hurt
 // other players. Carry the enemy's flag to your own controller three times to win. Admins toggle it from the Secrets
 // panel, or four ghosts can ready up to start a game. Control points work like king of the hill.
+import { TwoHanded } from "./items/gear";
 import { world } from "../engine/world";
 import { escapeHtml as e } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -68,7 +69,7 @@ export function isCtfTarget(target: Atom | null): boolean {
 }
 
 // ---- the flags ----
-export class CtfFlag extends Item {
+export class CtfFlag extends TwoHanded {
   override type = "/obj/item/twohanded/ctf";
   team: string = Team.White;
   resetCooldown = 0;

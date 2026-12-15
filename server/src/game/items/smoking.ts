@@ -3,6 +3,7 @@
 // from anything with an ignition effect (plasma or fuel dipped into them goes off instead), dose whoever has one in
 // their mouth every ten seconds and burn down to a butt. Pipes are packed with dried plants. Zippos flick open in
 // style; cheap lighters can burn a careless thumb. Rolling paper wraps a dried plant into a rollie
+import { Mask } from "./clothing_speech";
 import { addKnockoff, getKnockoff } from "../components/knockoff";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -140,7 +141,7 @@ export class Match extends Item {
 }
 
 /** /obj/item/clothing/mask/cigarette, with its brands, rollies, cigars and pipes as typetree subtypes */
-export class Cigarette extends Clothing {
+export class Cigarette extends Mask {
   override type = "/obj/item/clothing/mask/cigarette";
   dragtime = 100;
   nextdragtime = 0;

@@ -696,9 +696,7 @@
    "name": "infinite closet",
    "desc": "It's closets, all the way down.",
    "stopReplicatingAt": 4,
-   "autoCloseTime": {
-    "$raw": "15 SECONDS"
-   }
+   "autoCloseTime": 150
   },
   "parent": "/obj/structure/closet"
  },

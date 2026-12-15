@@ -28,68 +28,9 @@ import { BROKEN } from "../machinery/machinery";
 import { getLine } from "../util";
 import { pick, pickWeight, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
-import { define } from "../../engine/typetree";
 
-/** One entry of a loot list: a path, and the vars of a modified type (`/obj/item/claymore/weak{name = "holy sword"}`) */
-interface LootEntry {
-  path: string;
-  vars?: Record<string, unknown>;
-}
-
-/** A var's value in a modified type: a string, a number, rgb(), or a #define */
-function parseLootValue(raw: string): unknown {
-  const s = raw.trim();
-  if (/^".*"$/.test(s)) return s.slice(1, -1);
-  if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
-  const rgb = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(s);
-  if (rgb) return `#${rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
-  return define(s);
-}
-
-/** Split at the commas outside braces and parentheses */
-function splitTopLevel(s: string, sep: string): string[] {
-  const out: string[] = [];
-  let depth = 0;
-  let cur = "";
-  for (const ch of s) {
-    if (ch === "{" || ch === "(") depth++;
-    else if (ch === "}" || ch === ")") depth--;
-    if (ch === sep && depth === 0) {
-      out.push(cur);
-      cur = "";
-    } else cur += ch;
-  }
-  if (cur.trim()) out.push(cur);
-  return out;
-}
-
-/** A loot list the typetree keeps as source because it holds modified types: `list(/obj/a{name = "b"}, /obj/c)` */
-function parseRawLoot(raw: string): LootEntry[] {
-  const body = /^list\((.*)\)$/s.exec(raw.trim())?.[1] ?? "";
-  return splitTopLevel(body, ",").map((entry): LootEntry | null => {
-    const m = /^\s*(\/[\w/]+)\s*(?:\{(.*)\})?\s*$/s.exec(entry);
-    if (!m) return null;
-    const vars: Record<string, unknown> = {};
-    for (const assignment of splitTopLevel(m[2] ?? "", ";")) {
-      const [k, ...v] = assignment.split("=");
-      if (k?.trim() && v.length) vars[k.trim().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())] = parseLootValue(v.join("="));
-    }
-    return { path: m[1], vars: Object.keys(vars).length ? vars : undefined };
-  }).filter((x): x is LootEntry => !!x);
-}
-
-/** The loot list as drop_loot() walks it: a list of paths or parsed entries, or an associative list (each key once,
- * as `for(var/i in loot)` walks it) */
-function lootList(loot: unknown): LootEntry[] {
-  const keys: unknown[] = Array.isArray(loot) ? loot : loot && typeof loot === "object" ? Object.keys(loot) : [];
-  return keys.map((k): LootEntry => {
-    if (k && typeof k === "object") {
-      const o = k as { path?: string; $type?: string; vars?: Record<string, unknown> };
-      return { path: o.path ?? o.$type ?? "", vars: o.vars };
-    }
-    return { path: /\/[\w/]+/.exec(String(k))?.[0] ?? "" };
-  }).filter((x) => x.path);
-}
+/** The loot list as drop_loot() walks it: a list, or the keys of an associative one */
+const lootList = (loot: unknown): string[] => (Array.isArray(loot) ? loot.map(pathOf) : Object.keys(loot ?? {})).filter((p): p is string => !!p);
 
 /** AIStatus: how a simple animal's AI is run (AI_ON and the rest) */
 export enum AIStatus {
@@ -297,8 +238,6 @@ export class SimpleAnimal extends Living {
     }
     this.initialAiStatus = this.aiStatus;
     if (this.iconLiving) this.iconState = this.iconLiving;
-    const loot = resolvedVars(this.type).loot as { $raw?: string } | undefined;
-    if (loot && typeof loot === "object" && typeof loot.$raw === "string") this.loot = parseRawLoot(loot.$raw);
   }
 
   override hasHands() {
@@ -487,7 +426,7 @@ export class SimpleAnimal extends Living {
 
   /** drop_loot() */
   dropLoot(): void {
-    for (const { path, vars } of lootList(this.loot)) world.spawn(path, this.loc, vars);
+    for (const path of lootList(this.loot)) world.spawn(path, this.loc);
   }
 
   override death(gibbed = false) {

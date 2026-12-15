@@ -1,6 +1,8 @@
 // Devices from game/objects/items/devices that had nothing behind their typetree vars: the anomaly neutralizer, the
 // pipe painter, the pressure plate, the desynchronizer, the forcefield projector, the reverse bear trap and the power
 // sink
+import { Structure } from "../objects/structures";
+import { AbstractEffect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item, SuicideDamage } from "../../engine/item";
@@ -164,7 +166,7 @@ export class PressurePlate extends Item {
 }
 
 /** /obj/effect/abstract/sync_holder: a pocket a fraction of a second in the future */
-export class SyncHolder extends Obj {
+export class SyncHolder extends AbstractEffect {
   override type = "/obj/effect/abstract/sync_holder";
   override anchored = true;
   override destroy() {
@@ -302,7 +304,7 @@ export class ForcefieldProjector extends Item {
 }
 
 /** /obj/structure/projected_forcefield: its damage drains the projector instead */
-export class ProjectedForcefield extends Obj {
+export class ProjectedForcefield extends Structure {
   override type = "/obj/structure/projected_forcefield";
   override anchored = true;
   override density = true;

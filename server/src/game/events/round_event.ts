@@ -18,17 +18,6 @@ import { shuffle } from "../util";
 /** SSevents wait: 20 deciseconds */
 export const EVENT_TICK_MS = 2000;
 
-/** A duration var from the typetree ("20 MINUTES", "30 SECONDS" or deciseconds), in deciseconds */
-export function durationDs(v: unknown, fallback = 0): number {
-  if (typeof v === "number") return v;
-  const raw = (v as { $raw?: unknown } | null)?.$raw;
-  if (typeof raw !== "string") return fallback;
-  const m = /^\s*([\d.]+)\s*(MINUTES|SECONDS|HOURS)?\s*$/.exec(raw);
-  if (!m) return fallback;
-  const n = Number(m[1]);
-  return m[2] === "MINUTES" ? n * 600 : m[2] === "SECONDS" ? n * 10 : m[2] === "HOURS" ? n * 36000 : n;
-}
-
 /** get_active_player_count(alive_check, afk_check, human_check) */
 export function getActivePlayerCount(aliveCheck = false, afkCheck = false, humanCheck = false): number {
   let n = 0;

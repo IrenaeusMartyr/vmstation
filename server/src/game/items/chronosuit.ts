@@ -2,6 +2,8 @@
 // the wearer's view into time-bluespace: they steer a remote view around, and when it stops (or they press Teleport
 // Now) they phase across to it, leaving behind whatever wasn't strapped down. An EMP or losing the helmet tears them
 // out of the walk.
+import { Helmet } from "./uniforms";
+import { Effect } from "../effects/effects";
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -27,7 +29,7 @@ const NONSAFE_SLOTS: SlotName[] = ["belt", "back"];
 const CHRONO_BLUE = "#00ccee";
 
 /** /obj/item/clothing/head/helmet/space/chronos */
-export class ChronoHelmet extends Clothing {
+export class ChronoHelmet extends Helmet {
   override type = "/obj/item/clothing/head/helmet/space/chronos";
   suit: ChronoSuit | null = null;
 
@@ -304,7 +306,7 @@ export class ChronoSuit extends Clothing {
 }
 
 /** /obj/effect/chronos_cam: the view the wearer steers around */
-export class ChronosCam extends Obj {
+export class ChronosCam extends Effect {
   override type = "/obj/effect/chronos_cam";
   override density = false;
   override anchored = true;

@@ -7,7 +7,6 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
 import { Machinery, BROKEN } from "./machinery";
-import { Button } from "./station";
 import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Bodypart } from "../mobs/limbs";
@@ -113,36 +112,6 @@ export class TicketStub extends Item {
     if (item.heat > 0) {
       user.visibleMessage(`<span class='danger'>${e(user.name)} lights ${e(this.name)} on fire!</span>`, "<span class='danger'>You light it on fire!</span>");
       this.qdel();
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-}
-
-/** The HoP's button: it calls the next number on the machine it's linked to */
-export class TicketButton extends Button {
-  override type = "/obj/machinery/button/ticket_machine";
-  linked: TicketMachine | null = null;
-  machine(): TicketMachine | null {
-    if (this.linked && !this.linked.destroyed) return this.linked;
-    if (this.mapId === null) return null;
-    return ([...world.instancesOf(TicketMachine)].find((a) => a.mapId !== null && String(a.mapId) === String(this.mapId)) as TicketMachine | undefined) ?? null;
-  }
-  override attackHand(user: Mob) {
-    if (this.stat & BROKEN) return false;
-    if (Date.now() < this.cooldownUntil) return true;
-    this.cooldownUntil = Date.now() + 1000;
-    this.machine()?.increment();
-    void user;
-    return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.toolBehaviour === "multitool") {
-      const buf = (item as Item & { buffer?: Atom | null }).buffer;
-      if (!(buf instanceof TicketMachine)) return true;
-      this.linked = buf;
-      this.mapId = null;
-      user.toChat(`<span class='warning'>You've linked ${e(this.name)} to ${e(buf.name)}.</span>`);
       return true;
     }
     return super.attackBy(item, user);
@@ -317,6 +286,5 @@ export class AugManipulator extends Painter {
 
 registerType("/obj/machinery/ticket_machine", TicketMachine);
 registerType("/obj/item/ticket_machine_ticket", TicketStub);
-registerType("/obj/machinery/button/ticket_machine", TicketButton);
 registerType("/obj/machinery/pdapainter", PdaPainter);
 registerType("/obj/machinery/aug_manipulator", AugManipulator);

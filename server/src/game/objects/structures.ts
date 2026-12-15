@@ -1079,17 +1079,6 @@ export class Closet extends Structure {
   }
 }
 
-/** Signs on walls. Just pictures, but you can examine them */
-export class Sign extends Structure {
-  override type = "/obj/structure/sign";
-  override density = false;
-  override async wrenchAct(user: Mob, tool: Item) {
-    user.toChat("<span class='notice'>You start unfastening the sign...</span>");
-    if (await tool.useTool(this, user, 40, 50)) this.qdel();
-    return true;
-  }
-}
-
 /** false walls. Look like walls, open like doors. The clown's favourite */
 export class FalseWall extends Structure implements Smoothable {
   override type = "/obj/structure/falsewall";
@@ -1177,7 +1166,6 @@ export class BrigCloset extends Closet {
 registerType("/obj/structure/closet", Closet);
 registerType("/obj/structure/closet/secure_closet/freezer", FreezerCloset);
 registerType("/obj/structure/closet/secure_closet/brig", BrigCloset);
-registerType("/obj/structure/sign", Sign);
 registerType("/obj/structure/falsewall", FalseWall);
 void Movable;
 

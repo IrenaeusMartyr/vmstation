@@ -1,6 +1,7 @@
 // The e-cigarette (cigs_lighters.dm /obj/item/clothing/mask/vape). Fill it with anything (nicotine to start), wear it
 // and it doses you a little at a time. Unscrew the cap to refill or overclock it with a multitool for clouds of
 // vapour; emag it for bigger clouds and a small chance of it blowing up in your mouth
+import { Mask } from "./clothing_speech";
 import { escapeHtml } from "../../engine/atom";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { Mob } from "../../engine/mob";
@@ -22,7 +23,7 @@ import { pick, prob } from "../util";
 const e = escapeHtml;
 const REAGENTS_METABOLISM = 0.4;
 
-export class Vape extends Clothing {
+export class Vape extends Mask {
   override type = "/obj/item/clothing/mask/vape";
   chemVolume = 100;
   vapetime = 0;

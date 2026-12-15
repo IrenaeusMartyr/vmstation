@@ -146,7 +146,7 @@
     "$type": "/obj/item/storage/wallet/random"
    },
    "lPocket": {
-    "$raw": "/obj/item/reagent_containers/food/snacks/pizzaslice/dank;"
+    "$type": "/obj/item/reagent_containers/food/snacks/pizzaslice/dank"
    },
    "uniform": {
     "$type": "/obj/item/clothing/under/pants/youngfolksjeans"
@@ -803,7 +803,10 @@
     "$type": "/obj/item/storage/belt/soulstone"
    },
    "backpackContents": {
-    "$raw": "list(/obj/item/storage/box/engineer=1, /obj/item/nullrod=1, /obj/item/clothing/mask/gas/sechailer=1, /obj/item/gun/energy/e_gun=1, )"
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/nullrod": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1
    }
   },
   "parent": "/datum/outfit/ert"
@@ -818,7 +821,11 @@
     "$type": "/obj/item/storage/belt/soulstone/full/chappy"
    },
    "backpackContents": {
-    "$raw": "list(/obj/item/storage/box/engineer=1, /obj/item/grenade/chem_grenade/holy=1, /obj/item/nullrod=1, /obj/item/clothing/mask/gas/sechailer=1, /obj/item/gun/energy/e_gun=1, )"
+    "/obj/item/storage/box/engineer": 1,
+    "/obj/item/grenade/chem_grenade/holy": 1,
+    "/obj/item/nullrod": 1,
+    "/obj/item/clothing/mask/gas/sechailer": 1,
+    "/obj/item/gun/energy/e_gun": 1
    }
   },
   "parent": "/datum/outfit/ert/chaplain"
@@ -1641,7 +1648,10 @@
     "$type": "/obj/item/bikehorn"
    },
    "backpackContents": {
-    "$raw": "list( /obj/item/stamp/clown = 1, /obj/item/reagent_containers/spray/waterflower = 1, /obj/item/reagent_containers/food/snacks/grown/banana = 1, /obj/item/instrument/bikehorn = 1, )"
+    "/obj/item/stamp/clown": 1,
+    "/obj/item/reagent_containers/spray/waterflower": 1,
+    "/obj/item/reagent_containers/food/snacks/grown/banana": 1,
+    "/obj/item/instrument/bikehorn": 1
    },
    "implants": [
     {

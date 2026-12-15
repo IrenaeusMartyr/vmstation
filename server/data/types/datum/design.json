@@ -1442,9 +1442,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/autolathe"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -1458,9 +1458,9 @@
     "$type": "/obj/item/circuitboard/machine/chem_dispenser/drinks/beer"
    },
    "departmentalFlags": 32,
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   }
+   "category": [
+    "Misc. Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -1472,9 +1472,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/biogenerator"
    },
-   "category": {
-    "$raw": "list (\"Hydroponics Machinery\")"
-   },
+   "category": [
+    "Hydroponics Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -1551,9 +1551,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/cell_charger"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -1567,9 +1567,9 @@
     "$type": "/obj/item/circuitboard/machine/chem_dispenser"
    },
    "departmentalFlags": 18,
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   }
+   "category": [
+    "Medical Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -1582,9 +1582,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/chem_heater"
    },
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   }
+   "category": [
+    "Medical Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -1597,9 +1597,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/chem_master"
    },
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   }
+   "category": [
+    "Medical Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -1626,9 +1626,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/circulator"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 16
   },
   "parent": "/datum/design/board"
@@ -1766,9 +1766,9 @@
     "$type": "/obj/item/circuitboard/machine/cryo_tube"
    },
    "departmentalFlags": 18,
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   }
+   "category": [
+    "Medical Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -1795,9 +1795,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/deep_fryer"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -1844,9 +1844,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/dish_drive"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -1859,9 +1859,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/vending/donksofttoyvendor"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -1919,9 +1919,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/emitter"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 16
   },
   "parent": "/datum/design/board"
@@ -1949,9 +1949,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/fat_sucker"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -2002,9 +2002,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/gibber"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -2017,9 +2017,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/grounding_rod"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -2092,9 +2092,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/holopad"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -2152,9 +2152,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/hydroponics"
    },
-   "category": {
-    "$raw": "list (\"Hydroponics Machinery\")"
-   },
+   "category": [
+    "Hydroponics Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -2182,9 +2182,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/launchpad"
    },
-   "category": {
-    "$raw": "list (\"Teleportation Machinery\")"
-   },
+   "category": [
+    "Teleportation Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -2197,9 +2197,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/computer/launchpad_console"
    },
-   "category": {
-    "$raw": "list (\"Teleportation Machinery\")"
-   },
+   "category": [
+    "Teleportation Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -2332,9 +2332,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/microwave"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -2362,9 +2362,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/mining_equipment_vendor"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 12
   },
   "parent": "/datum/design/board"
@@ -2377,9 +2377,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/monkey_recycler"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 40
   },
   "parent": "/datum/design/board"
@@ -2546,9 +2546,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/ore_redemption"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 28
   },
   "parent": "/datum/design/board"
@@ -2561,9 +2561,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/ore_silo"
    },
-   "category": {
-    "$raw": "list (\"Research Machinery\")"
-   },
+   "category": [
+    "Research Machinery"
+   ],
    "departmentalFlags": 4
   },
   "parent": "/datum/design/board"
@@ -2703,9 +2703,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/paystand"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -2775,9 +2775,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/plantgenes"
    },
-   "category": {
-    "$raw": "list (\"Hydroponics Machinery\")"
-   },
+   "category": [
+    "Hydroponics Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -2790,9 +2790,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/power_compressor"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -2805,9 +2805,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/power_turbine"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -2850,9 +2850,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/processor"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 40
   },
   "parent": "/datum/design/board"
@@ -2933,9 +2933,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/quantumpad"
    },
-   "category": {
-    "$raw": "list (\"Teleportation Machinery\")"
-   },
+   "category": [
+    "Teleportation Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -2967,9 +2967,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/rad_collector"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3042,9 +3042,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/reagentgrinder"
    },
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   },
+   "category": [
+    "Medical Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -3076,9 +3076,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/recycler"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -3208,9 +3208,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/scanner_gate"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -3253,9 +3253,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/seed_extractor"
    },
-   "category": {
-    "$raw": "list (\"Hydroponics Machinery\")"
-   },
+   "category": [
+    "Hydroponics Machinery"
+   ],
    "departmentalFlags": 32
   },
   "parent": "/datum/design/board"
@@ -3269,9 +3269,9 @@
     "$type": "/obj/item/circuitboard/machine/sleeper"
    },
    "departmentalFlags": 18,
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   }
+   "category": [
+    "Medical Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -3298,9 +3298,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/smartfridge"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -3313,9 +3313,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/smes"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 16
   },
   "parent": "/datum/design/board"
@@ -3328,9 +3328,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/smoke_machine"
    },
-   "category": {
-    "$raw": "list (\"Medical Machinery\")"
-   },
+   "category": [
+    "Medical Machinery"
+   ],
    "departmentalFlags": 2
   },
   "parent": "/datum/design/board"
@@ -3344,9 +3344,9 @@
     "$type": "/obj/item/circuitboard/machine/chem_dispenser/drinks"
    },
    "departmentalFlags": 32,
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   }
+   "category": [
+    "Misc. Machinery"
+   ]
   },
   "parent": "/datum/design/board"
  },
@@ -3373,9 +3373,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/space_heater"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": -1
   },
   "parent": "/datum/design/board"
@@ -3388,9 +3388,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/spaceship_navigation_beacon"
    },
-   "category": {
-    "$raw": "list (\"Teleportation Machinery\")"
-   },
+   "category": [
+    "Teleportation Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3403,9 +3403,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/stacking_machine"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 28
   },
   "parent": "/datum/design/board"
@@ -3418,9 +3418,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/stacking_unit_console"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 28
   },
   "parent": "/datum/design/board"
@@ -3478,9 +3478,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/generator"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 16
   },
   "parent": "/datum/design/board"
@@ -3598,9 +3598,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/teleporter_hub"
    },
-   "category": {
-    "$raw": "list (\"Teleportation Machinery\")"
-   },
+   "category": [
+    "Teleportation Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3613,9 +3613,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/teleporter_station"
    },
-   "category": {
-    "$raw": "list (\"Teleportation Machinery\")"
-   },
+   "category": [
+    "Teleportation Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3628,9 +3628,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/tesla_coil"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3643,9 +3643,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/thermomachine"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3658,9 +3658,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/computer/turbine_computer"
    },
-   "category": {
-    "$raw": "list (\"Engineering Machinery\")"
-   },
+   "category": [
+    "Engineering Machinery"
+   ],
    "departmentalFlags": 24
   },
   "parent": "/datum/design/board"
@@ -3692,9 +3692,9 @@
    "buildPath": {
     "$type": "/obj/item/circuitboard/machine/vendor"
    },
-   "category": {
-    "$raw": "list (\"Misc. Machinery\")"
-   },
+   "category": [
+    "Misc. Machinery"
+   ],
    "departmentalFlags": 64
   },
   "parent": "/datum/design/board"
@@ -5392,7 +5392,9 @@
    "id": "ci-surgery",
    "buildType": 18,
    "materials": {
-    "$raw": "list (/datum/material/iron = 2500, /datum/material/glass = 1500, /datum/material/silver = 1500)"
+    "/datum/material/iron": 2500,
+    "/datum/material/glass": 1500,
+    "/datum/material/silver": 1500
    },
    "constructionTime": 200,
    "buildPath": {
@@ -5463,7 +5465,9 @@
    "id": "ci-toolset",
    "buildType": 18,
    "materials": {
-    "$raw": "list (/datum/material/iron = 2500, /datum/material/glass = 1500, /datum/material/silver = 1500)"
+    "/datum/material/iron": 2500,
+    "/datum/material/glass": 1500,
+    "/datum/material/silver": 1500
    },
    "constructionTime": 200,
    "buildPath": {

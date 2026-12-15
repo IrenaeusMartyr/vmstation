@@ -30,10 +30,10 @@ const TGUI_KINDS = new Set([
   "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "tgui_page", "pandemic", "eightball",
   "ntos_main", "ntos_configuration", "ntos_net_downloader", "ntos_file_manager", "ntos_net_chat", "ntos_net_transfer", "ntos_net_monitor", "ntos_station_alert",
   "ntos_power_monitor", "ntos_supermatter_monitor", "ntos_ai_restorer", "ntos_card", "ntos_revelation", "ntos_net_dos", "synd_contract", "ntnet_relay", "computer_fabricator",
-  "labor_claim_console",
+  "labor_claim_console", "launchpad_console", "launchpad_remote",
 ]);
 /** Interfaces in the syndicate style */
-const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "ntos_revelation", "ntos_net_dos"]);
+const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "ntos_revelation", "ntos_net_dos", "launchpad_remote"]);
 export function themeFor(kind: string) {
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";
 }

@@ -264,9 +264,7 @@
      "$type": "/datum/reagent/drug/methamphetamine"
     }
    ],
-   "processInterval": {
-    "$raw": "30 SECONDS"
-   },
+   "processInterval": 300,
    "nextProcess": 0
   },
   "parent": "/datum/quirk"

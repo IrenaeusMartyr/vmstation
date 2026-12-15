@@ -50,11 +50,11 @@ function urange(dist: number, center: Atom, orange = false): Atom[] {
 export class PoisonAnimal extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/poison";
   poisonPerBite = 5;
-  poisonType = "/datum/reagent/toxin";
+  poisonType: string | null = "/datum/reagent/toxin";
   /** AttackingTarget(): a landed bite injects the venom */
   override attackTarget(t: Atom): boolean {
     const r = super.attackTarget(t);
-    if (r && t instanceof Living) (t as Living & { reagents?: { add(p: string, n: number): void } }).reagents?.add(this.poisonType, this.poisonPerBite);
+    if (r && this.poisonType && t instanceof Living) (t as Living & { reagents?: { add(p: string, n: number): void } }).reagents?.add(this.poisonType, this.poisonPerBite);
     return r;
   }
 }
@@ -240,7 +240,7 @@ export class NurseSpider extends GiantSpider {
       const c = world.spawn<EggCluster>("/obj/structure/spider/eggcluster", t);
       c.playerSpiders = !!this.userkey;
       c.directive = this.directive;
-      c.poisonType = this.poisonType;
+      c.poisonType = this.poisonType ?? c.poisonType;
       c.poisonPerBite = this.poisonPerBite;
       c.faction = [...this.faction];
       this.fed--;

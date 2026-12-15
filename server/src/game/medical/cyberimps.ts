@@ -14,7 +14,7 @@ import type { Mob } from "../../engine/mob";
 import { Stat, NODROP } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { initial, resolvedVars, typeExists } from "../../engine/typetree";
+import { initial, resolvedVars, typeExists, newlistContents } from "../../engine/typetree";
 import { Heart } from "./internal_organs/heart";
 import { Organ, insertOrgan, organs } from "./organs";
 import { Human, type Carbon } from "../mobs/human";
@@ -320,8 +320,7 @@ export class ArmImplant extends CyberImp {
   override initialize() {
     super.initialize();
     // contents = newlist(...): the tools that live in the arm
-    const raw = resolvedVars(this.type).contents as { $raw?: string } | undefined;
-    for (const path of raw?.$raw?.match(/\/obj\/[\w/]+/g) ?? []) if (typeExists(path)) this.items.push(world.spawn<Item>(path, this));
+    for (const path of newlistContents(this.type)) this.items.push(world.spawn<Item>(path, this));
     this.setSlotFromZone();
   }
   setSlotFromZone() {

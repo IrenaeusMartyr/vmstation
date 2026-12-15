@@ -1,6 +1,7 @@
 // The clockwork cult's turfs. Ported from misc_floor.dm (the clockwork floor and Reebe's cogplate), misc_walls.dm (the
 // clockwork wall and its superheating), reinf_floor.dm (the blood cult's engraved floor), open.dm (the servants' spawn
 // room) and reebe_void.dm, with clock_overlay.dm's overlays that make them look ordinary to mesons.
+import { Effect } from "../effects/effects";
 import type { Turf } from "../../engine/turf";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
@@ -24,7 +25,7 @@ import { flashColor, pick, prob, rand } from "../util";
 import { smoothIcon, smoothNeighbors, type Smoothable } from "../smoothing";
 
 /** /obj/effect/clockwork/overlay: what clockwork walls and floors look like to mesons */
-export class ClockworkOverlay extends Obj {
+export class ClockworkOverlay extends Effect {
   override type = "/obj/effect/clockwork/overlay";
   override anchored = true;
   linked: Atom | null = null;

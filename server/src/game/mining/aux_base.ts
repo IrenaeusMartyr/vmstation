@@ -3,6 +3,7 @@
 // perimeter turrets). A landing field designator (or a blind drop) picks a spot on lavaland, the management console
 // drops the whole base there, and from then on the console runs the mining shuttle, which a mining shuttle beacon
 // can bring down right beside the base.
+import { AssaultPodDevice } from "../shuttle/assault_pod";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
@@ -192,7 +193,7 @@ export class AuxBaseConsole extends Computer implements UIHost {
 }
 
 /** The landing field designator: set the base's landing zone where you stand */
-export class LandingDesignator extends Item {
+export class LandingDesignator extends AssaultPodDevice {
   override type = "/obj/item/assault_pod/mining";
   setting = false;
   noRestrictions = false;

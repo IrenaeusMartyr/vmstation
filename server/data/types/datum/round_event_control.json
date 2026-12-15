@@ -2,9 +2,7 @@
  "/datum/round_event_control": {
   "vars": {
    "weight": 10,
-   "earliestStart": {
-    "$raw": "20 MINUTES"
-   },
+   "earliestStart": 12000,
    "minPlayers": 0,
    "occurrences": 0,
    "maxOccurrences": 20,
@@ -122,9 +120,7 @@
    },
    "maxOccurrences": 1,
    "weight": 1,
-   "earliestStart": {
-    "$raw": "5 MINUTES"
-   }
+   "earliestStart": 3000
   },
   "parent": "/datum/round_event_control"
  },
@@ -195,9 +191,7 @@
    },
    "weight": 15,
    "minPlayers": 2,
-   "earliestStart": {
-    "$raw": "10 MINUTES"
-   },
+   "earliestStart": 6000,
    "maxOccurrences": 6
   },
   "parent": "/datum/round_event_control"
@@ -243,9 +237,7 @@
    },
    "weight": -1,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control"
  },
@@ -255,9 +247,7 @@
    "typepath": {
     "$type": "/datum/round_event/electrical_storm"
    },
-   "earliestStart": {
-    "$raw": "10 MINUTES"
-   },
+   "earliestStart": 6000,
    "minPlayers": 15,
    "weight": 20,
    "alertObservers": 0
@@ -293,9 +283,7 @@
    },
    "maxOccurrences": 1,
    "minPlayers": 20,
-   "earliestStart": {
-    "$raw": "30 MINUTES"
-   },
+   "earliestStart": 18000,
    "gamemodeBlacklist": [
     "nuclear"
    ]
@@ -391,9 +379,7 @@
    "weight": 4,
    "minPlayers": 15,
    "maxOccurrences": 3,
-   "earliestStart": {
-    "$raw": "25 MINUTES"
-   }
+   "earliestStart": 15000
   },
   "parent": "/datum/round_event_control"
  },
@@ -406,9 +392,7 @@
    "weight": 7,
    "minPlayers": 25,
    "maxOccurrences": 3,
-   "earliestStart": {
-    "$raw": "45 MINUTES"
-   }
+   "earliestStart": 27000
   },
   "parent": "/datum/round_event_control/meteor_wave"
  },
@@ -442,9 +426,7 @@
    "weight": 5,
    "minPlayers": 20,
    "maxOccurrences": 3,
-   "earliestStart": {
-    "$raw": "35 MINUTES"
-   }
+   "earliestStart": 21000
   },
   "parent": "/datum/round_event_control/meteor_wave"
  },
@@ -487,9 +469,7 @@
     "$type": "/datum/round_event/ghost_role/ninja"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "40 MINUTES"
-   },
+   "earliestStart": 24000,
    "minPlayers": 15
   },
   "parent": "/datum/round_event_control"
@@ -525,9 +505,7 @@
    "weight": 8,
    "maxOccurrences": 1,
    "minPlayers": 10,
-   "earliestStart": {
-    "$raw": "30 MINUTES"
-   },
+   "earliestStart": 18000,
    "gamemodeBlacklist": [
     "nuclear"
    ]
@@ -553,9 +531,7 @@
    },
    "weight": 2,
    "minPlayers": 15,
-   "earliestStart": {
-    "$raw": "30 MINUTES"
-   }
+   "earliestStart": 18000
   },
   "parent": "/datum/round_event_control"
  },
@@ -612,9 +588,7 @@
    },
    "weight": 0,
    "maxOccurrences": 0,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control"
  },
@@ -627,9 +601,7 @@
    },
    "weight": 20,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "30 MINUTES"
-   }
+   "earliestStart": 18000
   },
   "parent": "/datum/round_event_control"
  },
@@ -672,9 +644,7 @@
     "$type": "/datum/round_event/shuttle_loan"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "7 MINUTES"
-   }
+   "earliestStart": 4200
   },
   "parent": "/datum/round_event_control"
  },
@@ -686,9 +656,7 @@
    },
    "weight": 1,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "1 HOURS"
-   },
+   "earliestStart": 36000,
    "minPlayers": 20
   },
   "parent": "/datum/round_event_control"
@@ -701,9 +669,7 @@
    },
    "maxOccurrences": 1,
    "weight": 8,
-   "earliestStart": {
-    "$raw": "70 MINUTES"
-   },
+   "earliestStart": 42000,
    "minPlayers": 20
   },
   "parent": "/datum/round_event_control"
@@ -716,9 +682,7 @@
    },
    "weight": 200,
    "maxOccurrences": 1000,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   },
+   "earliestStart": 0,
    "alertObservers": false
   },
   "parent": "/datum/round_event_control"
@@ -743,9 +707,7 @@
    },
    "weight": 7,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "30 MINUTES"
-   },
+   "earliestStart": 18000,
    "minPlayers": 15
   },
   "parent": "/datum/round_event_control"
@@ -770,9 +732,7 @@
    },
    "weight": 20,
    "maxOccurrences": 4,
-   "earliestStart": {
-    "$raw": "10 MINUTES"
-   },
+   "earliestStart": 6000,
    "minPlayers": 10
   },
   "parent": "/datum/round_event_control"
@@ -786,9 +746,7 @@
    },
    "weight": -1,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control"
  },
@@ -801,9 +759,7 @@
    },
    "weight": -1,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control"
  },
@@ -838,9 +794,7 @@
    "weight": 2,
    "minPlayers": 35,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "45 MINUTES"
-   }
+   "earliestStart": 27000
   },
   "parent": "/datum/round_event_control/vent_clog"
  },
@@ -863,9 +817,7 @@
    "weight": 4,
    "minPlayers": 25,
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "35 MINUTES"
-   }
+   "earliestStart": 21000
   },
   "parent": "/datum/round_event_control/vent_clog"
  },
@@ -894,9 +846,7 @@
     "$type": "/datum/round_event/wizard/cursed_items"
    },
    "maxOccurrences": 3,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -908,9 +858,7 @@
     "$type": "/datum/round_event/wizard/deprevolt"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -922,9 +870,7 @@
     "$type": "/datum/round_event/wizard/fake_explosion"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -936,9 +882,7 @@
     "$type": "/datum/round_event/wizard/ghost"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -950,9 +894,7 @@
     "$type": "/datum/round_event/wizard/greentext"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -964,9 +906,7 @@
     "$type": "/datum/round_event/wizard/imposter"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -978,9 +918,7 @@
     "$type": "/datum/round_event/wizard/improvedcasting"
    },
    "maxOccurrences": 4,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -992,9 +930,7 @@
     "$type": "/datum/round_event/wizard/invincible"
    },
    "maxOccurrences": 5,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1006,9 +942,7 @@
     "$type": "/datum/round_event/wizard/lava"
    },
    "maxOccurrences": 3,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1019,9 +953,7 @@
    "typepath": {
     "$type": "/datum/round_event/wizard/madness"
    },
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1033,9 +965,7 @@
     "$type": "/datum/round_event/wizard/magicarp"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1047,9 +977,7 @@
     "$type": "/datum/round_event/wizard/petsplosion"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   },
+   "earliestStart": 0,
    "mobsToDupe": 0
   },
   "parent": "/datum/round_event_control/wizard"
@@ -1062,9 +990,7 @@
     "$type": "/datum/round_event/wizard/possession"
    },
    "maxOccurrences": 5,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1076,9 +1002,7 @@
     "$type": "/datum/round_event/wizard/race"
    },
    "maxOccurrences": 5,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1090,9 +1014,7 @@
     "$type": "/datum/round_event/wizard/robelesscasting"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1104,9 +1026,7 @@
     "$type": "/datum/round_event/wizard/rpgloot"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1118,9 +1038,7 @@
     "$type": "/datum/round_event/wizard/shuffleloc"
    },
    "maxOccurrences": 5,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1132,9 +1050,7 @@
     "$type": "/datum/round_event/wizard/shuffleminds"
    },
    "maxOccurrences": 3,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1146,9 +1062,7 @@
     "$type": "/datum/round_event/wizard/shufflenames"
    },
    "maxOccurrences": 5,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1160,9 +1074,7 @@
     "$type": "/datum/round_event/wizard/summonguns"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },
@@ -1174,9 +1086,7 @@
     "$type": "/datum/round_event/wizard/summonmagic"
    },
    "maxOccurrences": 1,
-   "earliestStart": {
-    "$raw": "0 MINUTES"
-   }
+   "earliestStart": 0
   },
   "parent": "/datum/round_event_control/wizard"
  },

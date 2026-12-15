@@ -12,9 +12,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Amazing taste!</span>\n",
    "moodChange": 50,
-   "timeout": {
-    "$raw": "10 MINUTES"
-   }
+   "timeout": 6000
   },
   "parent": "/datum/mood_event"
  },
@@ -22,9 +20,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I beat the arcade game!</span>\n",
    "moodChange": 3,
-   "timeout": {
-    "$raw": "8 MINUTES"
-   }
+   "timeout": 4800
   },
   "parent": "/datum/mood_event"
  },
@@ -47,9 +43,7 @@
   "vars": {
    "description": "<span class='nicegreen'>What a thought-provoking piece of art. I'll remember that for a while.</span>\n",
    "moodChange": 4,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -57,9 +51,7 @@
   "vars": {
    "description": "<span class='nicegreen'>That work of art was so great it made me believe in the goodness of humanity. Says a lot in a place like this.</span>\n",
    "moodChange": 6,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -67,9 +59,7 @@
   "vars": {
    "description": "<span class='nicegreen'>It's nice to see people are making art around here.</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -94,9 +84,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Someone is great to be around, they make me feel so happy!</span>\n",
    "moodChange": 5,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -104,9 +92,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Someone was very nice to me.</span>\n",
    "moodChange": 3,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -114,9 +100,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I've been blessed.</span>\n",
    "moodChange": 3,
-   "timeout": {
-    "$raw": "8 MINUTES"
-   }
+   "timeout": 4800
   },
   "parent": "/datum/mood_event"
  },
@@ -124,9 +108,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I have recently read a book.</span>\n",
    "moodChange": 1,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -140,9 +122,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Nothing like a hearty breakfast to start the shift.</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "10 MINUTES"
-   }
+   "timeout": 6000
   },
   "parent": "/datum/mood_event"
  },
@@ -157,9 +137,7 @@
   "vars": {
    "description": "<span class='warning'>I shouldn't play with lighters...</span>\n",
    "moodChange": -1,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -181,9 +159,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Laughter really is the best medicine! Or is it?</span>\n",
    "moodChange": 4,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -191,9 +167,7 @@
   "vars": {
    "description": "<span class='nicegreen'>*WHEEZE*</span>\n",
    "moodChange": 12,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -222,9 +196,7 @@
   "vars": {
    "description": "<span class='warning'>I've been creamed. Tastes like pie flavor.</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -232,9 +204,7 @@
   "vars": {
    "description": "<span class='greentext'>The voices have released their hooks on my mind! I feel free again!</span>\n",
    "moodChange": 18,
-   "timeout": {
-    "$raw": "3 SECONDS"
-   },
+   "timeout": 30,
    "hidden": true
   },
   "parent": "/datum/mood_event"
@@ -258,9 +228,7 @@
   "vars": {
    "description": "<span class='boldwarning'>Those God damn engineers can't do anything right...</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -268,9 +236,7 @@
   "vars": {
    "description": "<span class='warning'>I feel sad for no particular reason.</span>\n",
    "moodChange": -12,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -303,9 +269,7 @@
   "vars": {
    "description": "<span class='warning'>That food was disgusting!</span>\n",
    "moodChange": -6,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -313,9 +277,7 @@
   "vars": {
    "description": "<span class='boldwarning'>AHH! I WAS USING THAT LIMB!</span>\n",
    "moodChange": -10,
-   "timeout": {
-    "$raw": "8 MINUTES"
-   }
+   "timeout": 4800
   },
   "parent": "/datum/mood_event"
  },
@@ -337,9 +299,7 @@
   "vars": {
    "description": "<span class='warning'>I should have paid attention to the epilepsy warning.</span>\n",
    "moodChange": -3,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -347,9 +307,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Working out releases those endorphins!</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -357,9 +315,7 @@
   "vars": {
    "description": "<span class='boldwarning'>I used to be an adventurer like you, until I took a screwdriver to the eye.</span>\n",
    "moodChange": -4,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -388,9 +344,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I really enjoyed eating that.</span>\n",
    "moodChange": 5,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -413,9 +367,7 @@
   "vars": {
    "description": "<span class='nicegreen'>There's nothing like the feeling of a freshly laundered jumpsuit.</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "10 MINUTES"
-   }
+   "timeout": 6000
   },
   "parent": "/datum/mood_event"
  },
@@ -423,9 +375,7 @@
   "vars": {
    "description": "<span class='nicegreen'>There is something soothing about this music.</span>\n",
    "moodChange": 3,
-   "timeout": {
-    "$raw": "60 SECONDS"
-   }
+   "timeout": 600
   },
   "parent": "/datum/mood_event"
  },
@@ -440,9 +390,7 @@
   "vars": {
    "description": "<span class='warning'>I really didn't like that food.</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -464,9 +412,7 @@
   "vars": {
    "description": "<span class='boldwarning'>NO! NO!! NO!!!</span>\n",
    "moodChange": -100,
-   "timeout": {
-    "$raw": "30 SECONDS"
-   },
+   "timeout": 300,
    "specialScreenObj": "mood_happiness_bad"
   },
   "parent": "/datum/mood_event"
@@ -475,9 +421,7 @@
   "vars": {
    "description": "<span class='nicegreen'>YES! YES!! YES!!!</span>\n",
    "moodChange": 100,
-   "timeout": {
-    "$raw": "30 SECONDS"
-   },
+   "timeout": 300,
    "specialScreenObj": "mood_happiness_good"
   },
   "parent": "/datum/mood_event"
@@ -486,9 +430,7 @@
   "vars": {
    "description": "<span class='warning'>I feel like I'm held together by flimsy string, and could fall apart at any moment!</span>\n",
    "moodChange": -4,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -503,9 +445,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I've been honked!</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   },
+   "timeout": 2400,
    "specialScreenObj": "honked_nose",
    "specialScreenReplace": false
   },
@@ -522,9 +462,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Hugs are nice.</span>\n",
    "moodChange": 1,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -553,9 +491,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I feel happy for no particular reason.</span>\n",
    "moodChange": 6,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -563,9 +499,7 @@
   "vars": {
    "description": "<span class='warning'>That loud gong noise really hurt my ears!</span>\n",
    "moodChange": -3,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -580,9 +514,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I feel like I'm wrapped in cotton!</span>\n",
    "moodChange": 9,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -590,9 +522,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I feel comfortably numb.</span>\n",
    "moodChange": 4,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -600,9 +530,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I have recently had a nice shower.</span>\n",
    "moodChange": 4,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -647,9 +575,7 @@
  "/datum/mood_event/overdose": {
   "vars": {
    "moodChange": -8,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -657,9 +583,7 @@
   "vars": {
    "description": "<span class='warning'>Medicine may be good for me but right now it stings like hell.</span>\n",
    "moodChange": -5,
-   "timeout": {
-    "$raw": "60 SECONDS"
-   }
+   "timeout": 600
   },
   "parent": "/datum/mood_event"
  },
@@ -667,9 +591,7 @@
   "vars": {
    "description": "<span class='nicegreen'>It feels good to save a life.</span>\n",
    "moodChange": 6,
-   "timeout": {
-    "$raw": "8 MINUTES"
-   }
+   "timeout": 4800
   },
   "parent": "/datum/mood_event"
  },
@@ -677,9 +599,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Animals are adorable! I can't stop petting them!</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -687,9 +607,7 @@
   "vars": {
    "description": "<span class='nicegreen'>That drink was amazing!</span>\n",
    "moodChange": 8,
-   "timeout": {
-    "$raw": "7 MINUTES"
-   }
+   "timeout": 4200
   },
   "parent": "/datum/mood_event"
  },
@@ -697,9 +615,7 @@
   "vars": {
    "description": "<span class='nicegreen'>That drink was pretty good.</span>\n",
    "moodChange": 4,
-   "timeout": {
-    "$raw": "7 MINUTES"
-   }
+   "timeout": 4200
   },
   "parent": "/datum/mood_event"
  },
@@ -707,9 +623,7 @@
   "vars": {
    "description": "<span class='nicegreen'>That drink wasn't bad at all.</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "7 MINUTES"
-   }
+   "timeout": 4200
   },
   "parent": "/datum/mood_event"
  },
@@ -717,9 +631,7 @@
   "vars": {
    "description": "<span class='nicegreen'>That drink was great!</span>\n",
    "moodChange": 6,
-   "timeout": {
-    "$raw": "7 MINUTES"
-   }
+   "timeout": 4200
   },
   "parent": "/datum/mood_event"
  },
@@ -727,9 +639,7 @@
   "vars": {
    "description": "<span class='nicegreen'>You are comforted by the presence of a holy person.</span>\n",
    "moodChange": 3,
-   "timeout": {
-    "$raw": "5 MINUTES"
-   }
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -745,9 +655,7 @@
   "vars": {
    "description": "<span class='warning'>Those darn savages!</span>\n",
    "moodChange": -5,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -755,9 +663,7 @@
   "vars": {
    "description": "<span class='nicegreen'>The gods are pleased with this offering!</span>\n",
    "moodChange": 5,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -765,9 +671,7 @@
   "vars": {
    "description": "<span class='warning'>Someone seems upset...</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "60 SECONDS"
-   }
+   "timeout": 600
   },
   "parent": "/datum/mood_event"
  },
@@ -775,9 +679,7 @@
   "vars": {
    "description": "<span class='boldwarning'>Some unexplainable sadness is consuming me...</span>\n",
    "moodChange": -15,
-   "timeout": {
-    "$raw": "90 SECONDS"
-   }
+   "timeout": 900
   },
   "parent": "/datum/mood_event"
  },
@@ -785,9 +687,7 @@
   "vars": {
    "description": "<span class='boldwarning'>I can't even end it all!</span>\n",
    "moodChange": -15,
-   "timeout": {
-    "$raw": "60 SECONDS"
-   }
+   "timeout": 600
   },
   "parent": "/datum/mood_event"
  },
@@ -795,9 +695,7 @@
   "vars": {
    "description": "<span class='warning'>I slipped. I should be more careful next time...</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -805,9 +703,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I have had a smoke recently.</span>\n",
    "moodChange": 2,
-   "timeout": {
-    "$raw": "6 MINUTES"
-   }
+   "timeout": 3600
   },
   "parent": "/datum/mood_event"
  },
@@ -815,9 +711,7 @@
   "vars": {
    "description": "<span class='warning'>The rattling of those bones...It still haunts me.</span>\n",
    "moodChange": -4,
-   "timeout": {
-    "$raw": "4 MINUTES"
-   }
+   "timeout": 2400
   },
   "parent": "/datum/mood_event"
  },
@@ -840,9 +734,7 @@
   "vars": {
    "description": "<span class='nicegreen'>Eh ah AAAAH! HA HA HA HA HAA! Uuuh.</span>\n",
    "moodChange": 6,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -850,9 +742,7 @@
   "vars": {
    "description": "<span class='nicegreen'>I have so much energy and I feel like I could do anything.</span>\n",
    "moodChange": 4,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -874,9 +764,7 @@
   "vars": {
    "description": "<span class='warning'>Someone threw me on a table!</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -884,9 +772,7 @@
   "vars": {
    "description": "<span class='warning'>There's no \"z\" in \"taser\". It's in the zap.</span>\n",
    "moodChange": -3,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -901,9 +787,7 @@
   "vars": {
    "description": "<span class='warning'>I just threw up. Gross.</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "2 MINUTES"
-   }
+   "timeout": 1200
   },
   "parent": "/datum/mood_event"
  },
@@ -911,9 +795,7 @@
   "vars": {
    "description": "<span class='warning'>I just threw up all over myself. This is disgusting.</span>\n",
    "moodChange": -4,
-   "timeout": {
-    "$raw": "3 MINUTES"
-   }
+   "timeout": 1800
   },
   "parent": "/datum/mood_event"
  },
@@ -952,9 +834,7 @@
   "vars": {
    "description": "<span class='warning'>I hate that brand of cigarettes.</span>\n",
    "moodChange": -2,
-   "timeout": {
-    "$raw": "6 MINUTES"
-   }
+   "timeout": 3600
   },
   "parent": "/datum/mood_event"
  }

@@ -97,9 +97,7 @@
    "consumeRange": 6,
    "lightPower": 0.7,
    "lightRange": 15,
-   "lightColor": {
-    "$raw": "rgb(255, 0, 0)"
-   },
+   "lightColor": "#ff0000",
    "gender": {
     "$raw": "FEMALE"
    },

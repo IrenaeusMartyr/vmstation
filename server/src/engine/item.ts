@@ -354,7 +354,10 @@ export class Item extends Obj {
     return SuicideDamage.None;
   }
 
-  /** attack_self() as the player triggers it: the attachments first, then the item */
+  /** CanItemAutoclick(): the deciseconds between the clicks of a press held down with this in the active hand, 0 for none */
+  canItemAutoclick(_object: Atom | null, _params: Record<string, number>): number {
+    return 0;
+  }
   /** canMouseDown: it takes MouseDown, MouseDrag and MouseUp while held in the active hand */
   canMouseDown = false;
   /** canItemMouseDown() */
@@ -368,6 +371,7 @@ export class Item extends Obj {
   /** onMouseDrag() */
   onMouseDrag(_overObject: Atom | null, _params: Record<string, number>, _mob: Mob) {}
 
+  /** attack_self() as the player triggers it: the attachments first, then the item */
   useInHand(user: Mob): void {
     for (const attachment of this.attachments) if (attachment.attackSelf?.(user)) return;
     this.attackSelf(user);

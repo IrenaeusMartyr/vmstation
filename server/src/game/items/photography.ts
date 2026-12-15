@@ -15,6 +15,7 @@ import { DATA } from "../../config";
 import { Storage } from "./storage";
 import { Camera, Photo, newPhoto, type Picture } from "./camera";
 import { Wallframe } from "../objects/wallframes";
+import { Sign } from "../objects/signs";
 import { Structure } from "../objects/structures";
 import { Cyborg } from "../mobs/silicon";
 import { addVerb } from "../verbs";
@@ -99,7 +100,7 @@ export class PictureWallframe extends Wallframe {
         this.updateIcon();
       } else user.toChat(`<span class=notice>${escapeHtml(this.name)} already contains a photo.</span>`);
     }
-    return super.attackBy(I, user);
+    return this.destroyed || super.attackBy(I, user);
   }
 
   /** attack_hand(): from the other hand, a photo comes out */
@@ -142,7 +143,7 @@ export class PictureWallframe extends Wallframe {
 }
 
 /** /obj/structure/sign/picture_frame */
-export class PictureFrame extends Structure {
+export class PictureFrame extends Sign {
   override type = "/obj/structure/sign/picture_frame";
   framed: Photo | null = null;
   persistenceId = "";
@@ -211,7 +212,7 @@ export class PictureFrame extends Structure {
         this.updateIcon();
       } else user.toChat(`<span class=notice>${escapeHtml(this.name)} already contains a photo.</span>`);
     }
-    return super.attackBy(I, user);
+    return this.destroyed || super.attackBy(I, user);
   }
 
   override attackHand(user: Mob) {

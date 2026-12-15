@@ -5,6 +5,8 @@
 // A mime starts under a vow of silence, with the Speech spell to make or break it. The Guide to Dank Mimery teaches
 // one routine (an invisible wall, chair or box), and the Guide for Advanced Mimery books sold to mime traitors teach
 // the Invisible Blockade and Finger Guns. Every routine needs the vow.
+import { Book } from "./items/paperwork";
+import { Effect } from "./effects/effects";
 import { registerJobOutfit } from "./jobs";
 import { escapeHtml as e, type Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
@@ -283,28 +285,28 @@ registerJobOutfit("/datum/outfit/job/mime", {
 });
 
 /** Guide to Dank Mimery: teaches one routine, then vanishes */
-export class MimeryBook extends Item {
+export class MimeryBook extends Book {
   override type = "/obj/item/book/mimery";
-  uiKind = "browse";
-  uiSize: [number, number] = [380, 260];
+  override uiKind = "browse";
+  override uiSize: [number, number] = [380, 260];
   override attackSelf(user: Mob) {
     openUI(user, this);
   }
   uiTitle() {
     return "Guide to Dank Mimery";
   }
-  uiData() {
+  override uiData() {
     const link = (label: string, r: string) => `<a href='#' data-act='learn' data-p='${JSON.stringify({ r })}'>${label}</a>`;
     return {
       html: "<B>Guide to Dank Mimery</B><BR>Teaches one of three classic pantomime routines, allowing a practiced mime to conjure invisible objects into corporeal existence.<BR>Once you have mastered your routine, this book will have no more to say to you.<BR><HR>"
         + `${link("Invisible Wall", "invisible_wall")}<BR>${link("Invisible Chair", "invisible_chair")}<BR>${link("Invisible Box", "invisible_box")}<BR>`,
     };
   }
-  uiCanUse(user: Mob) {
+  override uiCanUse(user: Mob) {
     return user.holds(this);
   }
   /** Topic(): any link, from the holder, teaches its routine and the book is gone */
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (action !== "learn") return false;
     if (user.stat || user.restrained() || this.loc !== user) return false;
     if (!(user instanceof Human)) return false;
@@ -323,7 +325,7 @@ export class MimeryBook extends Item {
 // ---- forcefields.dm: the mime walls ----
 
 /** /obj/effect/forcefield/mime: an invisible wall that blocks everyone, for thirty seconds */
-export class MimeForcefield extends Obj {
+export class MimeForcefield extends Effect {
   override type = "/obj/effect/forcefield/mime";
   override anchored = true;
   override density = true;

@@ -554,9 +554,71 @@
  "/obj/item/robot_module/saboteur": {
   "vars": {
    "name": "Syndicate Saboteur",
-   "basicModules": {
-    "$raw": "list( /obj/item/assembly/flash/cyborg, /obj/item/borg/sight/thermal, /obj/item/construction/rcd/borg/syndicate, /obj/item/pipe_dispenser, /obj/item/restraints/handcuffs/cable/zipties, /obj/item/extinguisher, /obj/item/weldingtool/largetank/cyborg, /obj/item/screwdriver/nuke, /obj/item/wrench/cyborg, /obj/item/crowbar/cyborg, /obj/item/wirecutters/cyborg, /obj/item/multitool/cyborg, /obj/item/stack/sheet/metal/cyborg, /obj/item/stack/sheet/glass/cyborg, /obj/item/stack/sheet/rglass/cyborg, /obj/item/stack/rods/cyborg, /obj/item/stack/tile/plasteel/cyborg, /obj/item/destTagger/borg, /obj/item/stack/cable_coil/cyborg, /obj/item/pinpointer/syndicate_cyborg, /obj/item/borg_chameleon, )"
-   },
+   "basicModules": [
+    {
+     "$type": "/obj/item/assembly/flash/cyborg"
+    },
+    {
+     "$type": "/obj/item/borg/sight/thermal"
+    },
+    {
+     "$type": "/obj/item/construction/rcd/borg/syndicate"
+    },
+    {
+     "$type": "/obj/item/pipe_dispenser"
+    },
+    {
+     "$type": "/obj/item/restraints/handcuffs/cable/zipties"
+    },
+    {
+     "$type": "/obj/item/extinguisher"
+    },
+    {
+     "$type": "/obj/item/weldingtool/largetank/cyborg"
+    },
+    {
+     "$type": "/obj/item/screwdriver/nuke"
+    },
+    {
+     "$type": "/obj/item/wrench/cyborg"
+    },
+    {
+     "$type": "/obj/item/crowbar/cyborg"
+    },
+    {
+     "$type": "/obj/item/wirecutters/cyborg"
+    },
+    {
+     "$type": "/obj/item/multitool/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/metal/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/glass/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/sheet/rglass/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/rods/cyborg"
+    },
+    {
+     "$type": "/obj/item/stack/tile/plasteel/cyborg"
+    },
+    {
+     "$type": "/obj/item/destTagger/borg"
+    },
+    {
+     "$type": "/obj/item/stack/cable_coil/cyborg"
+    },
+    {
+     "$type": "/obj/item/pinpointer/syndicate_cyborg"
+    },
+    {
+     "$type": "/obj/item/borg_chameleon"
+    }
+   ],
    "ratvarModules": [
     {
      "$type": "/obj/item/clockwork/slab/cyborg/engineer"

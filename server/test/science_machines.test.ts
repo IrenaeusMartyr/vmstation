@@ -8,7 +8,7 @@ test("doppler arrays and the smoke machine", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { EAST, WEST } = await import("@vmstation/shared");
-  const sci = await import("../src/game/machinery/science_machines");
+  const sci = await import("../src/game/machinery/doppler_array");
   const { SSresearch } = await import("../src/game/research/techweb");
   const { explosion } = await import("../src/game/explosion");
   await bootGame();

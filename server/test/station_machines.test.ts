@@ -16,7 +16,7 @@ test("station machines", async () => {
   const pod = world.spawn<any>("/obj/machinery/door/poddoor/shutters", floor.getStep(1) ?? floor);
   pod.mapId = "testshutters";
   const btn = world.spawn<any>("/obj/machinery/button/door", floor);
-  btn.mapId = "testshutters";
+  btn.device.mapId = "testshutters";
   btn.stat = 0;
   const wasDense = pod.density;
   btn.attackHand(u);

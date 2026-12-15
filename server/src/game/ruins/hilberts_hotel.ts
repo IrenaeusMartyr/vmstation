@@ -12,7 +12,7 @@ import type { Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
-import { Space, ClosedTurf } from "../turfs/turfs";
+import { IndestructibleClosedTurf, Space, ClosedTurf } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { GasAnalyzer } from "../atmos/machines";
@@ -216,7 +216,7 @@ registerUI("hilbertshotel", (p, _action, params) => {
 });
 
 /** The hotel door: leave the room, or look through the peephole at wherever the sphere is */
-export class HotelDoor extends ClosedTurf {
+export class HotelDoor extends IndestructibleClosedTurf {
   override type = "/turf/closed/indestructible/hoteldoor";
   promptExit(user: Mob) {
     if (!(user instanceof Living) || !user.userkey) return;

@@ -197,9 +197,7 @@
  "/datum/ai_laws/pai": {
   "vars": {
    "name": "pAI Directives",
-   "zeroth": {
-    "$raw": "(\"Serve your master.\")"
-   },
+   "zeroth": "Serve your master.",
    "supplied": [
     "None."
    ]
@@ -236,9 +234,7 @@
   "vars": {
    "name": "Servant of the Justiciar",
    "id": "ratvar",
-   "zeroth": {
-    "$raw": "(\"Purge all untruths and honor Ratvar.\")"
-   },
+   "zeroth": "Purge all untruths and honor Ratvar.",
    "inherent": []
   },
   "parent": "/datum/ai_laws"

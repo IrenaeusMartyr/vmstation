@@ -461,6 +461,10 @@ export class Mob extends Movable {
 
   /** DblClickOn(): ignored by default; the first click of the pair already went through ClickOn() */
   dblClickOn(_A: Atom, _params: ClickParams) {}
+  /** CanMobAutoclick(): the deciseconds between the clicks of a held press, 0 for none; carbons ask the item in the active hand */
+  canMobAutoclick(_object: Atom, _params: Record<string, number>): number {
+    return 0;
+  }
   /** canMobMousedown(): what takes the mouse press; carbons hand it to the item in the active hand */
   canMobMousedown(_object: Atom | null, _params: Record<string, number>): Item | null {
     return null;

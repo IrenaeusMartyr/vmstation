@@ -15,7 +15,7 @@ import { Machinery } from "../machinery/machinery";
 import { Closet } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { SimpleAnimal } from "../mobs/simple";
+import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Observer, notifyGhosts } from "../mobs/observer";
 import { equipOutfit } from "../jobs";
 import { fireProjectile, type Projectile } from "../combat/weapons";
@@ -229,7 +229,7 @@ registerUI("lightgeist", (p, _action, params) => {
   if (c instanceof HelpersCrystal && p.mob instanceof Observer && params.choice === "Yes") c.becomeHelper(p.mob);
 });
 /** The lightgeist: mends whoever it touches */
-export class Lightgeist extends SimpleAnimal {
+export class Lightgeist extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/lightgeist";
   healPower = 5;
   override unarmedAttack(target: Atom, proximity: boolean) {

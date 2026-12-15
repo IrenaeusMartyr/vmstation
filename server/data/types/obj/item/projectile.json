@@ -1055,9 +1055,7 @@
    "ammoType": {
     "$type": "/obj/item/reagent_containers/food/snacks/lollipop/cyborg"
    },
-   "color2": {
-    "$raw": "rgb(0, 0, 0)"
-   },
+   "color2": "#000000",
    "nodamage": true
   },
   "parent": "/obj/item/projectile/bullet/reusable"

@@ -20,7 +20,7 @@ import { log, LogCategory } from "../../log";
 import { sanitize } from "../util";
 
 /** /obj/item/card/id/prisoner, as the console sees it */
-type PrisonerId = Item & { points: number; goal: number };
+type PrisonerId = Item & { points: number; goal: number; registeredName?: string | null };
 
 /** /obj/machinery/computer/prisoner */
 export class PrisonerComputer extends Computer {

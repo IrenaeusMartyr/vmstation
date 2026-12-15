@@ -88,9 +88,12 @@
  },
  "/datum/client_colour/monochrome": {
   "vars": {
-   "colour": {
-    "$raw": "list(rgb(77,77,77), rgb(150,150,150), rgb(28,28,28), rgb(0,0,0))"
-   },
+   "colour": [
+    "#4d4d4d",
+    "#969696",
+    "#1c1c1c",
+    "#000000"
+   ],
    "priority": 1e+31
   },
   "parent": "/datum/client_colour"

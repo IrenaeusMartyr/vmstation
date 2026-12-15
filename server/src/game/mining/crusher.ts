@@ -5,6 +5,7 @@
 // hitting a marked creature in melee detonates the mark for heavy damage, more from behind. Trophies taken from
 // lavaland's monsters fit onto it for extra tricks, and creatures that took most of their beating from a crusher
 // sometimes give up a trophy when they die
+import { HierophantWall } from "./hierophant";
 import { BulletAct } from "../../engine/atom";
 import { TimerFlag } from "../../engine/datum";
 import { world } from "../../engine/world";
@@ -394,16 +395,8 @@ export class VortexTalismanTrophy extends CrusherTrophy {
     }
   }
 }
-export class CrusherWall extends TempVisual {
+export class CrusherWall extends HierophantWall {
   override type = "/obj/effect/temp_visual/hierophant/wall/crusher";
-  caster: Mob | null = null;
-  override initialize() {
-    super.initialize();
-    this.density = true;
-  }
-  override canPass(mover: Movable, target: Turf, from: Turf | null) {
-    return mover === this.caster || super.canPass(mover, target, from);
-  }
 }
 
 // Trophies off creatures a crusher did most of the work on

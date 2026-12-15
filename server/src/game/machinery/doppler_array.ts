@@ -1,7 +1,7 @@
 // Ported from game/machinery/doppler_array.dm (the tachyon-doppler array, the research array that sells bomb data,
 // and the bomb radar built into the research director's hardsuit helmet).
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -11,7 +11,6 @@ import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { openUI, type UIHost } from "../ui";
 import { SSresearch, TECHWEB_BOMB_POINTCAP, TECHWEB_POINT_TYPE_DEFAULT, type Techweb } from "../research/techweb";
 import { departmentBudgets } from "../economy";
-import { HardsuitHelmet } from "../items/clothing_toggles";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
@@ -23,6 +22,8 @@ export class DopplerArray extends Machinery implements UIHost {
   cooldown = 10;
   nextAnnounce = 0;
   maxDist = 150;
+  /** Built into a hardsuit helmet: it senses in every direction, and reports on the visor */
+  integrated = false;
   messageLog: string[] = [];
   uiKind = "browse";
   uiSize: [number, number] = [400, 500];
@@ -83,7 +84,7 @@ export class DopplerArray extends Machinery implements UIHost {
     this.nextAnnounce = Date.now() + this.cooldown * 100;
     const distance = Math.max(Math.abs(epicenter.x - zone.x), Math.abs(epicenter.y - zone.y));
     if (distance > this.maxDist) return false;
-    if (!(dirTo(zone.x, zone.y, epicenter.x, epicenter.y) & this.dir)) return false;
+    if (!(dirTo(zone.x, zone.y, epicenter.x, epicenter.y) & this.dir) && !this.integrated) return false;
     const messages = [
       "Explosive disturbance detected.",
       `Epicenter at: grid (${epicenter.x},${epicenter.y}). Temporal displacement of tachyons: ${took.toFixed(3)} seconds.`,
@@ -91,10 +92,21 @@ export class DopplerArray extends Machinery implements UIHost {
     ];
     // A capped bomb reports its theoretical size
     if (dev < origDev || heavy < origHeavy || light < origLight) messages.push(`Theoretical: Epicenter radius: ${origDev}. Outer radius: ${origHeavy}. Shockwave radius: ${origLight}.`);
-    for (const m of messages) this.say(m);
+    if (this.integrated) {
+      const helm = this.loc as (Atom & { displayVisorMessage?(msg: string): void }) | null;
+      if (!helm?.isType("/obj/item/clothing/head/helmet/space/hardsuit")) return false;
+      helm.displayVisorMessage?.(`Explosion detected! Epicenter: ${dev}, Outer: ${heavy}, Shock: ${light}`);
+    } else for (const m of messages) this.say(m);
     this.messageLog.push(messages.join(" "));
     return true;
   }
+}
+
+/** Portable version, built into EOD equipment. It simply provides an explosion's three damage levels */
+export class IntegratedDopplerArray extends DopplerArray {
+  override type = "/obj/machinery/doppler_array/integrated";
+  override integrated = true;
+  override maxDist = 21; // Should detect most explosions in hearing range.
 }
 
 /** The research array: bomb data is worth points and money, but only the biggest bomb so far counts */
@@ -149,15 +161,9 @@ export class ScienceDopplerArray extends ResearchDopplerArray {
 
 world.events.on("explosionSensed", (epicenter: Turf, dev: number, heavy: number, light: number, took: number, oDev: number, oHeavy: number, oLight: number) => {
   for (const a of [...world.instancesOf(DopplerArray)]) a.senseExplosion(epicenter, dev, heavy, light, took, oDev, oHeavy, oLight);
-  // The research director's hardsuit helmet has an integrated array with no facing and a short range
-  for (const a of world.instancesOf(HardsuitHelmet)) {
-    if (!a.isType("/obj/item/clothing/head/helmet/space/hardsuit/rd")) continue;
-    const t = a.getTurf();
-    if (!t || t.z !== epicenter.z || Math.max(Math.abs(t.x - epicenter.x), Math.abs(t.y - epicenter.y)) > 21) continue;
-    a.displayVisorMessage(`Explosion detected! Epicenter: ${dev}, Outer: ${heavy}, Shock: ${light}`);
-  }
 });
 
 registerType("/obj/machinery/doppler_array", DopplerArray);
+registerType("/obj/machinery/doppler_array/integrated", IntegratedDopplerArray);
 registerType("/obj/machinery/doppler_array/research", ResearchDopplerArray);
 registerType("/obj/machinery/doppler_array/research/science", ScienceDopplerArray);

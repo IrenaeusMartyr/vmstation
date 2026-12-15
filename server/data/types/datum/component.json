@@ -44,13 +44,9 @@
  },
  "/datum/component/beetlejuice": {
   "vars": {
-   "maxDelay": {
-    "$raw": "3 SECONDS"
-   },
+   "maxDelay": 30,
    "minCount": 3,
-   "cooldown": {
-    "$raw": "30 SECONDS"
-   },
+   "cooldown": 300,
    "active": true,
    "caseSensitive": false
   },

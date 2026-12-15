@@ -9,7 +9,7 @@ import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { Effect } from "./effects";
+import { AbstractEffect, Effect } from "./effects";
 
 /** The monitors registered on each host's COMSIG_MOVABLE_MOVED */
 const monitorsByHost = new Map<Atom, Set<ProximityMonitor>>();
@@ -129,7 +129,7 @@ export class ProximityMonitor {
 }
 
 /** /obj/effect/abstract/proximity_checker */
-export class ProximityChecker extends Effect {
+export class ProximityChecker extends AbstractEffect {
   override type = "/obj/effect/abstract/proximity_checker";
   monitor: ProximityMonitor | null = null;
   static make(loc: Atom | null, monitor: ProximityMonitor): ProximityChecker {

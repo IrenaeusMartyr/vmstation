@@ -12,6 +12,7 @@ import { refused } from "./refusals";
 import { Storage } from "./items/storage";
 import { Mob, type ClickParams } from "../engine/mob";
 import { Item } from "../engine/item";
+import { globalProc } from "../engine/datum";
 import { world } from "../engine/world";
 import type { Player } from "../net/player";
 import { atan2Byond, modulus } from "./combat/projectile_points";
@@ -35,16 +36,29 @@ export function clickOn(mob: Mob, target: Atom, params: ClickParams) {
   else mob.clickOn(target, params);
 }
 
-/** client/MouseDown(): the press over the map goes to the active item that takes it */
+/** client/MouseDown(): the press over the map goes to the active item that takes it, which may click for as long as it's held */
 export function clientMouseDown(p: Player, object: Atom | null, params: Record<string, number>) {
   const mob = p.mob;
   if (!mob) return;
+  const delay = object ? mob.canMobAutoclick(object, params) : 0;
+  if (object && delay) {
+    const held = { object, params };
+    p.selectedTarget = held;
+    const click = () => {
+      if (p.selectedTarget !== held || p.mob !== mob || held.object.destroyed) return;
+      const { px = 16, py = 16, sx, sy } = held.params;
+      clickOn(mob, held.object, { button: "left", shift: false, ctrl: false, alt: false, px, py, sx, sy });
+      globalProc.addTimer(click, delay);
+    };
+    click();
+  }
   p.activeMousedownItem = mob.canMobMousedown(object, params);
   p.activeMousedownItem?.onMouseDown(object, params, mob);
 }
 /** client/MouseUp() */
 export function clientMouseUp(p: Player, object: Atom | null, params: Record<string, number>) {
   const mob = p.mob;
+  p.selectedTarget = null;
   if (p.activeMousedownItem && mob) {
     p.activeMousedownItem.onMouseUp(object, params, mob);
     p.activeMousedownItem = null;
@@ -54,6 +68,10 @@ export function clientMouseUp(p: Player, object: Atom | null, params: Record<str
 export function clientMouseDrag(p: Player, overObject: Atom | null, params: Record<string, number>) {
   p.mouseParams = params;
   p.mouseObject = overObject;
+  if (p.selectedTarget && overObject) {
+    p.selectedTarget.object = overObject;
+    p.selectedTarget.params = params;
+  }
   const mob = p.mob;
   if (p.activeMousedownItem && mob) p.activeMousedownItem.onMouseDrag(overObject, params, mob);
 }

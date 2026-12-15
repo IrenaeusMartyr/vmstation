@@ -3,6 +3,7 @@
 // block costing charges until it runs out. Mobs are protected by the antimagic and holy traits too. The tinfoil hat
 // (clothing/head/misc_special.dm) is here: its six charges protect the mind, and it fills its wearer with conspiracy
 // theories until it warps.
+import { Clothing } from "../items/items";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -111,7 +112,7 @@ world.events.on("atomSpawned", (a: Atom) => {
 });
 
 /** /obj/item/clothing/head/foilhat */
-export class FoilHat extends Item {
+export class FoilHat extends Clothing {
   override type = "/obj/item/clothing/head/foilhat";
   /** microwave_act(): microwaving it warps it */
   override microwaveAct(M: Atom | null): Item | null {

@@ -1561,6 +1561,12 @@ export class Gun extends Item {
     this.processFire(target, user, true, params ?? null, null, bonusSpread);
   }
 
+  /** automatic: the deciseconds between the shots of a held press, 0 for one shot a click */
+  automatic = 0;
+  override canItemAutoclick(): number {
+    return this.automatic;
+  }
+
   /** can_trigger_gun(): fingers that fit, then the pin's say */
   canTriggerGun(user: Mob): boolean {
     if (user instanceof Living && !user.canUseGuns(this)) return false;

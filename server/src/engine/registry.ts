@@ -6,7 +6,7 @@
 // So you only write a class when the thing actually DOES something different.
 import type { Atom } from "./atom";
 import type { Datum } from "./datum";
-import { parentOf, resolvedVars, typeExists } from "./typetree";
+import { modifiedType, parentOf, resolvedVars, typeExists } from "./typetree";
 
 type Ctor = new () => Datum;
 const classes = new Map<string, Ctor>();
@@ -130,6 +130,11 @@ export function applyVars(thing: Datum, vars: Record<string, unknown>) {
 
 /** Make a datum of a type without putting it anywhere. vars from typetree get applied */
 export function create<T extends Datum = Datum>(path: string, extraVars?: Record<string, unknown>): T {
+  const modified = modifiedType(path);
+  if (modified) {
+    path = modified.path;
+    extraVars = { ...modified.vars, ...extraVars };
+  }
   const Cls = classFor(path);
   const thing = new Cls() as T;
   thing.type = path;

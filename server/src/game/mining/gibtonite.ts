@@ -1,6 +1,7 @@
 // Gibtonite, from turfs/simulated/minerals.dm and mining/ores_coins.dm. Strike a gibtonite deposit and it starts a
 // chain reaction; a mining scanner held to it stops the reaction, and the closer it was to going off, the better
 // the ore. The ore itself goes off when struck, shot or blasted, or by signal once an igniter is wired in.
+import { TwoHanded } from "../items/gear";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { TimerFlag, deltimer, type TimerId } from "../../engine/datum";
@@ -147,7 +148,7 @@ class GibtoniteWires extends ExplosiveWires {
 }
 
 /** The ore: a mining charge waiting to happen */
-export class GibtoniteOre extends Item {
+export class GibtoniteOre extends TwoHanded {
   override type = "/obj/item/twohanded/required/gibtonite";
   primed = false;
   detTime = 100;

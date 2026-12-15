@@ -1,6 +1,8 @@
 // GANG WAR. this mode got removed from /tg/station in 2018, vm/station brings it back (feature list).
 // Based on the old tg gang code: gang bosses get a gangtool, spraypaint tags claim territory,
 // influence buys gear, recruitment pens bring people in, and a dominator held for long enough wins it
+import { Spraycan } from "../items/crayons";
+import { Pen } from "../items/pens";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -8,7 +10,7 @@ import type { Atom } from "../../engine/atom";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Machinery } from "../machinery/machinery";
-import { Effect } from "../effects/effects";
+import { Decal, Effect } from "../effects/effects";
 import { Human } from "../mobs/human";
 import { AntagDatum } from "./antag";
 import { Objective } from "./objective";
@@ -79,7 +81,7 @@ export function gangOf(m: Mob | null | undefined): Gang | null {
 }
 
 /** Spraycan tags. One per area, most recent tag owns the area */
-export class GangTag extends Effect {
+export class GangTag extends Decal {
   override type = "/obj/effect/decal/gang_tag";
   gangName = "";
   override initialize() {
@@ -90,7 +92,7 @@ export class GangTag extends Effect {
   }
 }
 
-export class GangSpraycan extends Item {
+export class GangSpraycan extends Spraycan {
   override type = "/obj/item/toy/crayon/spraycan/gang";
   uses = 20;
   override async afterAttack(target: Atom, user: Mob, proximity: boolean) {
@@ -117,7 +119,7 @@ export class GangSpraycan extends Item {
 }
 
 /** Recruitment pen: stab someone to bring them into the gang (unless they're mindshielded or a head) */
-export class RecruitmentPen extends Item {
+export class RecruitmentPen extends Pen {
   override type = "/obj/item/pen/gang";
   cooldown = 0;
   override async attack(target: Mob, user: Mob) {

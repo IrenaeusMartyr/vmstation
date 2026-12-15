@@ -7,12 +7,12 @@ import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { NODROP, Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
-import { registerType } from "../../engine/registry";
+import { classFor, registerType } from "../../engine/registry";
 import { Item } from "../../engine/item";
 import { ChatType } from "@vmstation/shared";
 import { Carbon, Human, type SlotName } from "../mobs/human";
 import { newSpecies } from "../mobs/species";
-import { define } from "../../engine/typetree";
+import { parentOf, define } from "../../engine/typetree";
 import { Living, type ScreenObj } from "../mobs/living";
 import { followLink } from "../mobs/observer";
 import { Clothing } from "../items/items";
@@ -778,17 +778,18 @@ function reabsorbFlesh(item: Item, user: Mob): boolean {
   return true;
 }
 
-/** /obj/item/clothing/(slot)/changeling */
-class FleshClothing extends Clothing implements FleshDisguise {
-  readonly fleshDisguise = true;
-  override initialize() {
-    super.initialize();
-    this.itemFlags |= NODROP;
-  }
-  override attackHandWorn(user: Mob): boolean {
-    return reabsorbFlesh(this, user) || super.attackHandWorn(user);
-  }
-}
+/** /obj/item/clothing/(slot)/changeling: flesh over whichever kind of clothing the slot takes */
+const fleshClothing = (Base: new () => Clothing) =>
+  class FleshClothing extends Base implements FleshDisguise {
+    readonly fleshDisguise = true;
+    override initialize() {
+      super.initialize();
+      this.itemFlags |= NODROP;
+    }
+    override attackHandWorn(user: Mob): boolean {
+      return reabsorbFlesh(this, user) || super.attackHandWorn(user);
+    }
+  };
 
 /** /obj/item/changeling: flesh in the slots clothing doesn't go in */
 class FleshItem extends Item implements FleshDisguise {
@@ -802,7 +803,7 @@ class FleshItem extends Item implements FleshDisguise {
     return reabsorbFlesh(this, user) || super.attackHandWorn(user);
   }
 }
-for (const path of Object.values(FLESH_DISGUISE_TYPES)) registerType(path!, path === "/obj/item/changeling" ? FleshItem : FleshClothing);
+for (const path of Object.values(FLESH_DISGUISE_TYPES)) registerType(path!, path === "/obj/item/changeling" ? FleshItem : fleshClothing(classFor(parentOf(path!)!) as new () => Clothing));
 
 // ---- the cellular emporium ----
 

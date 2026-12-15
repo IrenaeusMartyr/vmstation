@@ -1,6 +1,7 @@
 // Books that teach things (game/objects/items/granters.dm): spells, from the wizard's one-use spellbooks, and the
 // base the martial arts manuals use. Reading takes a few pages of five seconds each; a used one-use book bites back
 // in its own way. The spell implant (implants/implant_spell.dm) grants a spell for as long as it's in.
+import { Book } from "../items/paperwork";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
@@ -26,7 +27,7 @@ export function canRead(user: Mob, O: Item): boolean {
 }
 
 /** /obj/item/book/granter */
-export class Granter extends Item {
+export class Granter extends Book {
   override type = "/obj/item/book/granter";
   /** Things to read about while learning */
   remarks: string[] = [];

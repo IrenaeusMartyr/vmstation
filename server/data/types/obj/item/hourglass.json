@@ -3,9 +3,7 @@
   "vars": {
    "name": "hourglass",
    "desc": "Nanotrasen patented gravity invariant hourglass. Guaranteed to flow perfectly under any conditions.",
-   "time": {
-    "$raw": "1 MINUTES"
-   },
+   "time": 600,
    "handActivated": true,
    "icon": "icons/obj/hourglass.dmi",
    "iconState": "hourglass_idle"

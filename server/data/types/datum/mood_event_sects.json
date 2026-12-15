@@ -10,7 +10,7 @@
   "vars": {
    "description": "<span class='warning'>I have been punished by my deity!</span>\n",
    "moodChange": -5,
-   "timeout": {"$raw": "5 MINUTES"}
+   "timeout": 3000
   },
   "parent": "/datum/mood_event"
  },
@@ -18,7 +18,7 @@
   "vars": {
    "description": "<span class='boldwarning'>I have been excommunicated!</span>\n",
    "moodChange": -10,
-   "timeout": {"$raw": "10 MINUTES"}
+   "timeout": 6000
   },
   "parent": "/datum/mood_event"
  }

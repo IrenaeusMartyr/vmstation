@@ -137,9 +137,7 @@
    "mouseOpacity": 0,
    "anchored": true,
    "unused": 0,
-   "cacheExpiration": {
-    "$raw": "2 MINUTES"
-   }
+   "cacheExpiration": 1200
   },
   "parent": "/obj/effect/overlay"
  },

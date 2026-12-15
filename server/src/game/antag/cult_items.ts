@@ -1,6 +1,8 @@
 // The cult's gear. Ported from modules/antagonists/cult/cult_items.dm (plus the enchanted rifles from
 // rifle.dm, the dash action from dash_weapon.dm, illusions from illusion.dm and whetstones from sharpener.dm).
 // Most of it punishes anyone outside the cult who tries to use it.
+import { Flare } from "../items/flashlights";
+import { HudGlasses } from "../items/emp_reactions";
 import { ArcaneBarrageBolt } from "../combat/magic";
 import { dirOffset } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -113,7 +115,7 @@ export class Dash {
   }
 }
 
-export class CultBastard extends Item {
+export class CultBastard extends TwoHanded {
   override type = "/obj/item/twohanded/required/cult_bastard";
   spinning = false;
   spinCooldown = 250;
@@ -273,7 +275,7 @@ export class BerserkerRobes extends HoodedSuit {
     if (slot === "wear_suit") punishWearer(user, this);
   }
 }
-export class CultBlindfold extends Item {
+export class CultBlindfold extends HudGlasses {
   override type = "/obj/item/clothing/glasses/hud/health/night/cultblind";
   override equipped(user: Mob, slot: string) {
     super.equipped(user, slot);
@@ -413,7 +415,7 @@ export class VeilShifter extends Item {
 }
 
 // ---- void torch: send an item straight into a fellow cultist's hands ----
-export class VoidTorch extends Flashlight {
+export class VoidTorch extends Flare {
   override type = "/obj/item/flashlight/flare/culttorch";
   charges = 5;
   override initialize() {
@@ -422,7 +424,6 @@ export class VoidTorch extends Flashlight {
     this.lightRange = 1;
     this.lightColor = "#ff0000";
   }
-  override attackSelf() {}
   override afterAttack(target: Atom, user: Mob, proximity: boolean) {
     if (!proximity) return;
     if (!isCultist(user)) return user.toChat("That doesn't seem to do anything useful.");

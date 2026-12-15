@@ -532,6 +532,8 @@ export class FallingFireball extends TempVisual {
   override type = "/obj/effect/temp_visual/fireball";
   override initialize() {
     super.initialize();
+    // The animation holds its height
+    this.pixelZ = 0;
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: 270, ms: 0 }, { px: 0, py: 0, ms: this.duration * 100 }] }, this);
   }
 }
@@ -561,6 +563,7 @@ export class DragonFlightEnd extends DragonFlight {
   override type = "/obj/effect/temp_visual/dragon_flight/end";
   override async flight(negative: boolean) {
     if (negative) this.pixelX = -DRAKE_SWOOP_HEIGHT;
+    this.pixelZ = 0;
     // Starting DRAKE_SWOOP_HEIGHT up (its pixel_z), down to the ground
     world.fx({ kind: "animate", id: this.id, offsets: [{ px: 0, py: DRAKE_SWOOP_HEIGHT, ms: 0 }, { px: -16 - this.pixelX, py: 0, ms: 500 }] }, this);
   }

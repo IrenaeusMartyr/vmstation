@@ -31,9 +31,7 @@
    "desc": "Could lead anywhere.",
    "icon": "icons/obj/rune.dmi",
    "iconState": "1",
-   "color": {
-    "$raw": "rgb(0,0,255)"
-   }
+   "color": "#0000ff"
   },
   "parent": "/obj/structure/ladder/unbreakable"
  }

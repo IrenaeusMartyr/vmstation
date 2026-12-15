@@ -1,6 +1,7 @@
 // Odds and ends from all over the original: folders, clipboards, bedsheets + bins, toilets, urinals, curtains,
 // barricades, the kitchen meat spike, beartraps, electropacks, razors, lipstick, coins, cards. Each one small,
 // together they're half the station's personality
+import { Assembly } from "./assembly";
 import { Stat } from "../../engine/mob";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -729,7 +730,7 @@ Code: ${link("-", { code: -5 })} ${link("-", { code: -1 })} ${this.code} ${link(
 }
 
 // shock_kit.dm: put a helmet on an electropack and you have the makings of an electric chair
-export class ShockKit extends Item {
+export class ShockKit extends Assembly {
   override type = "/obj/item/assembly/shock_kit";
   part1: Item | null = null;
   part2: Electropack | null = null;

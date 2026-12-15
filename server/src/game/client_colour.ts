@@ -26,10 +26,8 @@ function toMatrix(colour: unknown): number[] | null {
     const c = channels(colour);
     return c ? [c[0], 0, 0, 0, c[1], 0, 0, 0, c[2], 0, 0, 0] : null;
   }
-  const raw = colour && typeof colour === "object" ? (colour as { $raw?: string }).$raw : undefined;
-  const rows = raw ? raw.match(/rgb\([^)]*\)/g) : null;
-  if (!rows || rows.length < 3) return null;
-  const out = rows.slice(0, 4).flatMap((r) => channels(r) ?? [0, 0, 0]);
+  if (!Array.isArray(colour) || colour.length < 3) return null;
+  const out = colour.slice(0, 4).flatMap((row) => channels(String(row)) ?? [0, 0, 0]);
   while (out.length < 12) out.push(0);
   return out;
 }

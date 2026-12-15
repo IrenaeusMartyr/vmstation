@@ -237,10 +237,10 @@ export class Book extends Item implements UIHost {
   uiCanUse(user: Mob) {
     return user.holds(this) || user.adjacent(this);
   }
-  uiData() {
+  uiData(): Record<string, unknown> {
     return { title: this.title, author: this.author, content: this.content, dat: this.dat };
   }
-  uiAct() {
+  uiAct(_user: Mob, _action: string, _params: Record<string, unknown>) {
     return false;
   }
 

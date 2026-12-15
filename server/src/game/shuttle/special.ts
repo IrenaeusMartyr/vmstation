@@ -1,6 +1,7 @@
 // Special objects for shuttle templates (modules/shuttle/special.dm): the Wabbajack shuttle's statue and its altars,
 // the bar shuttle's indestructible staff and its bar that boots off anyone who climbs it, and the luxury shuttle's
 // ticket booth that only lets paying passengers through.
+import { Effect } from "../effects/effects";
 import { AlienMaid } from "../mobs/animals/aliens";
 import { world } from "../../engine/world";
 import { escapeHtml as e, ColourPriority, type Atom } from "../../engine/atom";
@@ -15,7 +16,7 @@ import { EnergyCannon } from "../power/engine";
 import { Table } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { Drone } from "../mobs/drone";
+import { SnowflakeDrone, Drone } from "../mobs/drone";
 import { HostileAnimal } from "../mobs/simple";
 import { grabGhost } from "../mobs/observer";
 import { edgeTarget } from "../effects/edge";
@@ -138,7 +139,7 @@ export class WabbajackAltar extends Table {
 // ---- the bar staff and the bar ----
 
 /** /mob/living/simple_animal/drone/snowflake/bardrone: a godmode drone that tends the bar */
-export class BarDrone extends Drone {
+export class BarDrone extends SnowflakeDrone {
   override type = "/mob/living/simple_animal/drone/snowflake/bardrone";
   override initialize() {
     super.initialize();
@@ -198,7 +199,7 @@ const coinValue = (I: Atom) => Number(initial(I.type, "value") ?? 0);
 const cashValue = (I: Atom) => Number(initial(I.type, "value") ?? 0) * Number((I as Atom & { amount?: number }).amount ?? 1);
 
 /** /obj/effect/forcefield/luxury_shuttle: let through only those who've paid the fare */
-export class LuxuryShuttleBooth extends Obj {
+export class LuxuryShuttleBooth extends Effect {
   override type = "/obj/effect/forcefield/luxury_shuttle";
   threshold = 500;
   /** Shared by every booth */

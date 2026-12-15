@@ -6805,7 +6805,9 @@
   "vars": {
    "desc": "A Xeno Filtered brand cigarette.",
    "listReagents": {
-    "$raw": "list (/datum/reagent/drug/nicotine = 20, /datum/reagent/medicine/regen_jelly = 15, /datum/reagent/drug/krokodil = 4)"
+    "/datum/reagent/drug/nicotine": 20,
+    "/datum/reagent/medicine/regen_jelly": 15,
+    "/datum/reagent/drug/krokodil": 4
    }
   },
   "parent": "/obj/item/clothing/mask/cigarette"
@@ -9865,9 +9867,11 @@
    "itemState": "bluetag",
    "bloodOverlayType": "armor",
    "bodyPartsCovered": 2,
-   "allowed": {
-    "$raw": "list (/obj/item/gun/energy/laser/bluetag)"
-   },
+   "allowed": [
+    {
+     "$type": "/obj/item/gun/energy/laser/bluetag"
+    }
+   ],
    "resistanceFlags": 0
   },
   "parent": "/obj/item/clothing/suit"
@@ -11863,9 +11867,11 @@
    "itemState": "redtag",
    "bloodOverlayType": "armor",
    "bodyPartsCovered": 2,
-   "allowed": {
-    "$raw": "list (/obj/item/gun/energy/laser/redtag)"
-   },
+   "allowed": [
+    {
+     "$type": "/obj/item/gun/energy/laser/redtag"
+    }
+   ],
    "resistanceFlags": 0
   },
   "parent": "/obj/item/clothing/suit"
@@ -13288,7 +13294,15 @@
     }
    ],
    "armor": {
-    "$raw": "list(melee = 60, bullet = 40, laser = 40, energy = 50, bomb = 100, bio = 100, rad = 100, fire = 100, acid = 100)"
+    "melee": 60,
+    "bullet": 40,
+    "laser": 40,
+    "energy": 50,
+    "bomb": 100,
+    "bio": 100,
+    "rad": 100,
+    "fire": 100,
+    "acid": 100
    },
    "stripDelay": 130,
    "resistanceFlags": 34
@@ -14262,7 +14276,15 @@
    "iconState": "abductor-suit",
    "itemState": "bl_suit",
    "armor": {
-    "$raw": "list(melee = 0, bullet = 0, laser = 0, energy = 0, bomb = 10, bio = 10, rad = 0, fire = 0, acid = 0)"
+    "melee": 0,
+    "bullet": 0,
+    "laser": 0,
+    "energy": 0,
+    "bomb": 10,
+    "bio": 10,
+    "rad": 0,
+    "fire": 0,
+    "acid": 0
    },
    "canAdjust": 0
   },

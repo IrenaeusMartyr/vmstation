@@ -121,9 +121,7 @@
     "Chief Medical Officer"
    ],
    "maxRelativePositions": 30,
-   "openedPositions": {
-    "$raw": "list();"
-   }
+   "openedPositions": []
   },
   "parent": "/datum/computer_file/program"
  },

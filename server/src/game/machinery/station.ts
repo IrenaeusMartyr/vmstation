@@ -36,101 +36,6 @@ import { pick, prob } from "../util";
 import { LoopingSound } from "../looping_sound";
 import type { Overlay } from "@vmstation/shared";
 
-const sameId = (a: Machinery, b: Machinery) => a.mapId !== null && String(a.mapId) === String(b.mapId) && a.z === b.z;
-const machinesWithId = <T extends Machinery>(from: Machinery, cls: abstract new (...a: never[]) => T): T[] =>
-  [...world.instancesOf(cls)].filter((a) => sameId(from, a as unknown as Machinery));
-
-// ---- buttons: blast doors (shutters), airlocks, flashers ----
-export class Button extends Machinery {
-  override type = "/obj/machinery/button";
-  /** connect_to_shuttle(): a button with an id gets the shuttle's number on it */
-  connectToShuttle(_port: unknown, _dock: unknown, idnum: number) {
-    if (this.mapId !== null && this.mapId !== undefined) this.mapId = `${idnum}${this.mapId}`;
-  }
-  cooldownUntil = 0;
-  /** Airlock control instead of shutters, and what it does to them (assembly/control/airlock) */
-  normaldoorcontrol = 0;
-  specialfunctions = 1;
-  /** Initialize(mapload, ndir, built): built from a wall frame, with its panel open */
-  building = false;
-  override initialize() {
-    super.initialize();
-    if (this.building) {
-      this.pixelX = this.dir & 3 ? 0 : this.dir === 4 ? -24 : 24;
-      this.pixelY = this.dir & 3 ? (this.dir === 1 ? -24 : 24) : 0;
-      this.panelOpen = true;
-      this.updateIcon();
-    }
-  }
-  override attackHand(user: Mob) {
-    if (this.stat & (NOPOWER | BROKEN)) return false;
-    if (!this.allowed(user)) return user.toChat("<span class='warning'>Access denied.</span>"), true;
-    this.iconState = this.iconState.replace(/(-p)?$/, "-p");
-    setTimeout(() => (this.iconState = this.iconState.replace(/-p$/, "")), 1000);
-    if (this.isType("/obj/machinery/button/flasher")) {
-      for (const f of machinesWithId(this, Flasher)) f.flash();
-      return true;
-    }
-    if (Date.now() < this.cooldownUntil) return true;
-    if (this.isType("/obj/machinery/button/massdriver")) {
-      // Original control/massdriver: open the blast doors, fire, wait, close
-      this.cooldownUntil = Date.now() + 8000;
-      for (const p of machinesWithId(this, PodDoor)) void p.open();
-      this.addTimer(() => {
-        for (const d of machinesWithId(this, MassDriver)) d.drive();
-        this.addTimer(() => {
-          for (const p of machinesWithId(this, PodDoor)) void p.close();
-        }, 60);
-      }, 10);
-      log(LogCategory.Game, `${user.userkey} fired the mass driver (${this.mapId})`);
-      return true;
-    }
-    if (this.isType("/obj/machinery/button/ignition")) {
-      this.cooldownUntil = Date.now() + 3000;
-      for (const sp of machinesWithId(this, Sparker)) sp.ignite();
-      for (const ig of machinesWithId(this, Igniter)) ig.toggle();
-      log(LogCategory.Game, `${user.userkey} pressed the ignition button (${this.mapId}) at ${this.x},${this.y},${this.z}`);
-      return true;
-    }
-    if (this.isType("/obj/machinery/button/crematorium")) {
-      this.cooldownUntil = Date.now() + 5000;
-      for (const a of [...world.instancesOf(BodyContainer)]) if (a.mapId !== null && String(a.mapId) === String(this.mapId) && a.z === this.z) a.cremate(user);
-      return true;
-    }
-    if (this.normaldoorcontrol) {
-      this.airlockControl(user);
-      log(LogCategory.Game, `${user.userkey} pressed ${this.name} (${this.mapId})`);
-      return true;
-    }
-    // Shutters / blast doors with our id flip together
-    const pods = machinesWithId(this, PodDoor);
-    const closing = pods.some((p) => !p.density);
-    for (const p of pods) void (closing ? p.close() : p.open());
-    log(LogCategory.Game, `${user.userkey} pressed ${this.name} (${this.mapId})`);
-    return true;
-  }
-  /** The airlock controller inside: open/close, ID scan, bolts, shock and safeties on every airlock tagged with our id */
-  airlockControl(user: Mob) {
-    if (Date.now() < this.cooldownUntil) return;
-    this.cooldownUntil = Date.now() + 1000;
-    const doors = [...world.instancesOf(Airlock)].filter((a) => a.idTag !== "" && a.idTag === String(this.mapId));
-    const f = this.specialfunctions;
-    const needClosing = !!(f & 1) && doors.some((d) => !d.density);
-    for (const d of doors) {
-      if (f & 2) d.aiDisabledIdScanner = !d.aiDisabledIdScanner;
-      if (f & 4 && !d.wires?.isCut(WIRE_BOLTS) && d.hasPower()) {
-        d.locked = !d.locked;
-        d.updateIcon();
-      }
-      // an electrified door stays electrified, for good; an unelectrified one is set unelectrified
-      if (f & 8) d.setElectrified(d.secondsElectrified ? MACHINE_ELECTRIFIED_PERMANENT : MACHINE_NOT_ELECTRIFIED, user);
-      if (f & 16) d.safe = !d.safe;
-      if (f & 1) void (needClosing ? d.close() : d.open());
-    }
-    void user;
-  }
-}
-
 // ---- mass drivers: the piston that yeets stuff into space (original mass_driver.dm) ----
 export class MassDriver extends Machinery {
   override type = "/obj/machinery/mass_driver";
@@ -1278,7 +1183,6 @@ export class SpaceHeater extends Machinery {
   }
 }
 
-registerType("/obj/machinery/button", Button);
 registerType("/obj/structure/tray", Tray);
 registerType("/obj/machinery/flasher", Flasher);
 registerType("/obj/machinery/door_timer", DoorTimer);

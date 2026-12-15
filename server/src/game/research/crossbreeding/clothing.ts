@@ -2,6 +2,7 @@
 // and the heroine bud. The adamantine armor needs nothing of its own: its IsReflect() means to reflect what hits the
 // chest and limbs some of the time, but the original's precedence has it ask whether the zone is in a number, which
 // it never is, so it reflects nothing, like any other suit.
+import { Mask } from "../../items/clothing_speech";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Mob } from "../../../engine/mob";
 import { factionRef } from "../../../engine/mob";
@@ -17,7 +18,7 @@ import { Human } from "../../mobs/human";
 import { applyStatus, removeStatus } from "../../status_effects";
 
 /** Rebreather mask - Chilling Blue */
-class RebreatherMask extends Clothing {
+class RebreatherMask extends Mask {
   override type = "/obj/item/clothing/mask/nobreath";
 
   override equipped(user: Mob, slot: string) {

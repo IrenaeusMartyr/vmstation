@@ -1,6 +1,7 @@
 // Fulton extraction. Ported from modules/mining/fulton.dm: link the pack to a recovery beacon, clip it onto
 // something outdoors, and a balloon carries it up and off to land beside the beacon. Living things are held still for
 // the ride. A beacon signaller unfolds into a new beacon
+import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -35,7 +36,7 @@ export class ExtractionPoint extends Structure {
 }
 
 /** The balloon and its passenger, wearing the passenger's looks */
-export class ExtractionHolder extends Obj {
+export class ExtractionHolder extends Effect {
   override type = "/obj/effect/extraction_holder";
   balloon: string | null = null;
   override buildOverlays(): Overlay[] {

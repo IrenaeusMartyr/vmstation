@@ -14,7 +14,7 @@ import { updateUIs, type UIHost } from "../ui";
 import path from "node:path";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
-import { resolvedVars, typeExists } from "../../engine/typetree";
+import { newlistContents, resolvedVars } from "../../engine/typetree";
 import { ItemAction } from "../action";
 import { beam } from "../effects/beam";
 import type { Janicart } from "../objects/janitorial";
@@ -199,8 +199,7 @@ export class Storage extends Item implements UIHost {
 
   populate() {
     // contents = newlist(...): made with the atom (the vendor's explorer webbing and its shelter capsule)
-    const raw = resolvedVars(this.type).contents as { $raw?: string } | undefined;
-    for (const path of raw?.$raw?.match(/\/obj\/[\w/]+/g) ?? []) if (typeExists(path)) world.spawn(path, this);
+    for (const path of newlistContents(this.type)) world.spawn(path, this);
     for (const [t, n] of Object.entries(this.startingContents ?? {})) for (let i = 0; i < (Number(n) || 1); i++) world.spawn(t, this);
     // The original PopulateContents (objects/populate.ts)
     populate(this);

@@ -9,7 +9,9 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Movable, type ThrownThing } from "../../engine/movable";
 import { TwoHanded } from "../items/gear";
-import { Hardsuit } from "../items/clothing_toggles";
+import { Hardsuit } from "../items/hardsuits";
+import type { SuitJetpack } from "../items/tanks";
+import { SSobj } from "../../controllers/subsystems";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { doSparks } from "../effects/effects";
@@ -113,11 +115,10 @@ export class ShieldedHardsuit extends Hardsuit {
   rechargeAt = 0;
   shieldState = "shield-old";
   shieldOn = "shield-old";
-  private charging = false;
   override initialize() {
     super.initialize();
     // The blood-red syndicate suit fits its jetpack in Initialize() rather than through the var
-    if (this.isType("/obj/item/clothing/suit/space/hardsuit/shielded/syndi") && !this.suitJetpack) this.suitJetpack = world.spawn("/obj/item/tank/jetpack/suit", this) as ShieldedHardsuit["suitJetpack"];
+    if (this.isType("/obj/item/clothing/suit/space/hardsuit/shielded/syndi") && !this.suitJetpack) this.suitJetpack = world.spawn<SuitJetpack>("/obj/item/tank/jetpack/suit", this);
   }
   /** hit_reaction(): each charge turns one attack aside in a shower of sparks, and recharging waits for a quiet spell */
   override hitReaction(owner: Mob, _hitby: Atom, text: string): boolean {
@@ -126,7 +127,7 @@ export class ShieldedHardsuit extends Hardsuit {
     doSparks(2, true, owner);
     owner.visibleMessage(`<span class='danger'>${e(owner.name)}'s shields deflect ${text} in a shower of sparks!</span>`);
     this.currentCharges--;
-    if (this.rechargeRate && !this.charging) this.startRecharging();
+    if (this.rechargeRate) SSobj.processing.add(this);
     if (this.currentCharges <= 0) {
       owner.visibleMessage(`${e(owner.name)}'s shield overloads!`);
       this.shieldState = "broken";
@@ -134,24 +135,20 @@ export class ShieldedHardsuit extends Hardsuit {
     }
     return true;
   }
-  startRecharging() {
-    this.charging = true;
-    const tick = () => {
-      if (this.destroyed) return;
-      if (world.time > this.rechargeAt && this.currentCharges < this.maxCharges) {
-        this.currentCharges = Math.min(this.maxCharges, this.currentCharges + this.rechargeRate);
-        this.playSound("sound/magic/charge.ogg", 50, true);
-        this.shieldState = this.shieldOn;
-        if (this.loc instanceof Human) this.loc.updateIcon();
-        if (this.currentCharges >= this.maxCharges) {
-          this.playSound("sound/machines/ding.ogg", 50, true);
-          this.charging = false;
-          return;
-        }
-      }
-      this.addTimer(tick, 10);
-    };
-    this.addTimer(tick, 10);
+  override destroy() {
+    SSobj.processing.delete(this);
+    super.destroy();
+  }
+  process() {
+    if (world.time <= this.rechargeAt || this.currentCharges >= this.maxCharges) return;
+    this.currentCharges = Math.max(0, Math.min(this.maxCharges, this.currentCharges + this.rechargeRate));
+    this.playSound("sound/magic/charge.ogg", 50, true);
+    if (this.currentCharges === this.maxCharges) {
+      this.playSound("sound/machines/ding.ogg", 50, true);
+      SSobj.processing.delete(this);
+    }
+    this.shieldState = this.shieldOn;
+    if (this.loc instanceof Human) this.loc.updateIcon();
   }
   override wornOverlays(): Overlay[] {
     return [{ icon: "icons/effects/effects.dmi", state: this.shieldState, layer: 4.01 }];

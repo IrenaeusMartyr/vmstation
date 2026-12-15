@@ -1664,7 +1664,7 @@
    "name": " X-01 MultiPhase Energy Gun",
    "desc": "This is an expensive, modern recreation of an antique laser gun. This gun has several unique firemodes, but lacks the ability to recharge over time.",
    "cellType": {
-    "$raw": "/obj/item/stock_parts/cell{charge = 1200; maxcharge = 1200}"
+    "$type": "/obj/item/stock_parts/cell{\"charge\": 1200, \"maxcharge\": 1200}"
    },
    "iconState": "hoslaser",
    "force": 10,
@@ -1692,7 +1692,7 @@
    "itemState": "gun",
    "wClass": 2,
    "cellType": {
-    "$raw": "/obj/item/stock_parts/cell{charge = 600; maxcharge = 600}"
+    "$type": "/obj/item/stock_parts/cell{\"charge\": 600, \"maxcharge\": 600}"
    },
    "ammoXOffset": 2,
    "chargeSections": 3,

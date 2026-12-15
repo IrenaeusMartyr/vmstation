@@ -30,12 +30,8 @@
    "harvestMessageMed": "You pick a mushroom, carefully collecting the shavings from its cap.",
    "harvestMessageHigh": "You harvest and collect shavings from several mushroom caps.",
    "harvested": false,
-   "regrowthTimeLow": {
-    "$raw": "8 MINUTES"
-   },
-   "regrowthTimeHigh": {
-    "$raw": "16 MINUTES"
-   }
+   "regrowthTimeLow": 4800,
+   "regrowthTimeHigh": 9600
   },
   "parent": "/obj/structure/flora"
  },
@@ -326,9 +322,7 @@
  "/obj/structure/flora/rock/icy": {
   "vars": {
    "name": "icy rock",
-   "color": {
-    "$raw": "rgb(204,233,235)"
-   }
+   "color": "#cce9eb"
   },
   "parent": "/obj/structure/flora/rock"
  },
@@ -351,9 +345,7 @@
  "/obj/structure/flora/rock/pile/icy": {
   "vars": {
    "name": "icey rocks",
-   "color": {
-    "$raw": "rgb(204,233,235)"
-   }
+   "color": "#cce9eb"
   },
   "parent": "/obj/structure/flora/rock/pile"
  },

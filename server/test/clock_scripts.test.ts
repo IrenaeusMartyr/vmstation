@@ -102,7 +102,7 @@ test("clockwork scripts", async () => {
   new sc.ClockworkArmamentsAction().grant(s);
   const armour = actionsOf(s).find((a: any) => a instanceof sc.ClockworkArmamentsAction)!;
   armour.trigger();
-  assert.ok(s.slots.wear_suit instanceof sc.ClockworkArmor && s.slots.head instanceof sc.ClockworkArmor, "brass armor");
+  assert.ok(s.slots.wear_suit.ratvarAct && s.slots.head.ratvarAct, "brass armor");
   const cuirass = world.spawn<any>("/obj/item/clothing/suit/armor/clockwork", at(4));
   assert.equal(cuirass.mobCanEquip(crew, "wear_suit"), false, "not for heretics");
   // The spear: called to hand, and dismissed

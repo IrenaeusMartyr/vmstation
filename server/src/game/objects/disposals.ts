@@ -975,7 +975,7 @@ function makeConstructFor(A: Atom & { flipType?: string | null }): DisposalConst
 }
 
 /** /obj/structure/disposalconstruct: the pipe you drag around; wrench it to the plating, then weld it in */
-export class DisposalConstruct extends Obj {
+export class DisposalConstruct extends Structure {
   override type = "/obj/structure/disposalconstruct";
   override anchored = false;
   override density = false;

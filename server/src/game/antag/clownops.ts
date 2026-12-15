@@ -2,6 +2,7 @@
 // The clown ops mode itself is the nuclear mode with clown outfits (gamemodes/nuclear.ts). When the bananium bomb goes
 // off on a level, everyone on it ends up in a clown suit, shoes and mask they can't take off, with the clown
 // mutation and a lasting fear of clowns.
+import { GrownItem } from "../botany/grown";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -147,7 +148,7 @@ export class BananiumShield extends EnergyShield {
 registerType("/obj/item/shield/energy/bananium", BananiumShield);
 
 // ---- the bombanana peel: slippery, and it's a minibomb ----
-export class BombananaPeel extends Item {
+export class BombananaPeel extends GrownItem {
   override type = "/obj/item/grown/bananapeel/bombanana";
   detTime = 50;
   /** Whether the minibomb inside has gone off already */

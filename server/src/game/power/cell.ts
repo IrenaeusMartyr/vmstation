@@ -1,6 +1,7 @@
 // Power cells. Ported from modules/power/cell.dm.
 // A cell holds charge in units of CELLRATE energy (one unit is 1 kJ). Plasma injected into a cell rigs it to explode
 // the next time it is charged or drawn from; explosions and EMPs drain or corrupt it.
+import { StockPart } from "../machinery/construction";
 import { Item } from "../../engine/item";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Mob } from "../../engine/mob";
@@ -14,7 +15,7 @@ import { SSblackbox, FeedbackType } from "../blackbox";
 
 
 /** /obj/item/stock_parts/cell */
-export class Cell extends Item {
+export class Cell extends StockPart {
   override type = "/obj/item/stock_parts/cell";
   /** Converted from a percentage to actual charge in Initialize */
   charge = 0;
@@ -29,7 +30,6 @@ export class Cell extends Item {
   ratingdesc = true;
   /** A grown battery (the potato) shows wires */
   grownBattery = false;
-  rating = 1;
   reagents!: Reagents;
   /** Initialize(override_maxcharge) */
   overrideMaxcharge = 0;

@@ -1,18 +1,18 @@
-// Clothing with moving parts. Ported from modules/clothing/suits/toggles.dm, spacesuits/hardsuit.dm (the helmet
-// toggling, helmet lights and the syndicate suit's EVA/combat modes), shoes/magboots.dm, masks/_masks.dm
-// (adjustmask) and masks/hailer.dm.
+// Clothing with moving parts. Ported from modules/clothing/suits/toggles.dm (hoods and toggle suits; hardsuits are in
+// hardsuits.ts), shoes/magboots.dm, masks/_masks.dm (adjustmask) and masks/hailer.dm.
 //
 // Hooded suits pull their hood up from an action button, toggle suits (labcoats, jackets) open and close with an
-// alt-click, hardsuits deploy their helmet, whose lamp switches on in hand, magboots clamp you to the floor, masks
-// push out of the way, and the security Compli-o-Nator shouts at people
+// alt-click, magboots clamp you to the floor, masks push out of the way, and the security Compli-o-Nator shouts at
+// people
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
-import { Clothing } from "./items";
+import { initial, resolvedVars } from "../../engine/typetree";
+import { raiseOntoHead, stowPart } from "./suit_parts";
+import { Shoes, Clothing } from "./items";
 import { Mask } from "./clothing_speech";
 import { Human } from "../mobs/human";
 import { Living } from "../mobs/living";
@@ -27,91 +27,118 @@ const NODROP = 2;
 const STOPSPRESSUREDAMAGE = 2;
 const initialOf = <T>(i: Item, key: string) => (resolvedVars(i.type) as Record<string, unknown>)[key] as T | undefined;
 
-/** Put a part (hood, helmet) on the wearer's head, or say why not */
-function raiseOntoHead(h: Human, part: Item, suit: Item, what: string): boolean {
-  if (h.slots.wear_suit !== suit) return h.toChat(`<span class='warning'>You must be wearing ${e(suit.name)} to ${what}!</span>`), false;
-  if (h.slots.head) return h.toChat("<span class='warning'>You're already wearing something on your head!</span>"), false;
-  return h.equipToSlot(part, "head", true) && (h.slots.head as Item | null) === part;
-}
-/** Back into its suit, off whoever has it on */
-function stowPart(part: Item, suit: Item) {
-  const holder = part.loc;
-  if (holder instanceof Human) holder.unequip(part, true);
-  part.forceMove(suit);
-}
-
 // ---- hooded suits ----
+/** /obj/item/clothing/suit/hooded: winter coats and chaplain hoodies, with the Toggle Hood button */
 export class HoodedSuit extends Clothing {
   override type = "/obj/item/clothing/suit/hooded";
   hood: Hood | null = null;
   suittoggled = false;
   override initialize() {
     super.initialize();
-    const path = pathOf(resolvedVars(this.type).hoodtype) ?? "/obj/item/clothing/head/hooded/winterhood";
+    this.makeHood();
+  }
+  override destroy() {
+    super.destroy();
+    this.hood?.qdel();
+    this.hood = null;
+  }
+  /** MakeHood() */
+  makeHood() {
+    if (this.hood) return;
+    const path = pathOf(resolvedVars(this.type).hoodtype);
+    if (!path) return;
     this.hood = world.spawn<Hood>(path, this);
     this.hood.suit = this;
   }
-  baseState() {
-    return String(initialOf<string>(this, "iconState") ?? this.iconState);
+  uiActionClick() {
+    this.toggleHood();
   }
   override equipped(user: Mob, slot: string) {
-    super.equipped(user, slot);
     if (slot !== "wear_suit") this.removeHood();
-    else user.addAction({ id: `hood_${this.id}`, name: "Toggle Hood", icon: this.icon, state: this.iconState, use: () => this.toggleHood() });
+    super.equipped(user, slot);
   }
   override dropped(user: Mob) {
     super.dropped(user);
-    user.removeAction(`hood_${this.id}`);
     this.removeHood();
   }
+  /** RemoveHood() */
   removeHood() {
-    this.iconState = this.baseState();
+    this.iconState = String(initial(this.type, "iconState"));
     this.suittoggled = false;
-    if (this.hood && !this.hood.destroyed && this.hood.loc !== this) stowPart(this.hood, this);
+    const hood = this.hood;
+    if (!hood || hood.destroyed || hood.loc === this) return;
+    const H = hood.loc;
+    stowPart(hood, this);
+    if (H instanceof Human) H.updateIcon();
   }
+  /** ToggleHood() */
   toggleHood() {
     if (this.suittoggled) return this.removeHood();
-    const h = this.loc;
-    if (!(h instanceof Human) || !this.hood) return;
-    if (!raiseOntoHead(h, this.hood, this, "put up the hood")) return;
+    const H = this.loc;
+    if (!(H instanceof Human) || !this.hood || !raiseOntoHead(H, this.hood, this, "put up the hood")) return;
     this.suittoggled = true;
-    this.iconState = `${this.baseState()}_t`;
-    h.updateIcon();
-  }
-  override qdel() {
-    this.hood?.qdel();
-    super.qdel();
+    this.iconState = `${String(initial(this.type, "iconState"))}_t`;
+    H.updateIcon();
   }
 }
+/** /obj/item/clothing/head/hooded */
 export class Hood extends Clothing {
   override type = "/obj/item/clothing/head/hooded";
   suit: HoodedSuit | null = null;
-  override equipped(user: Mob, slot: string) {
-    super.equipped(user, slot);
-    if (slot !== "head") this.suit?.removeHood();
+  override destroy() {
+    this.suit = null;
+    super.destroy();
   }
   override dropped(user: Mob) {
     super.dropped(user);
+    // Once it has left the head it goes back into the suit
     if (this.suit && this.loc !== this.suit) this.addTimer(() => this.suit?.removeHood(), 0);
+  }
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot === "head") return;
+    if (this.suit) this.suit.removeHood();
+    else this.qdel();
+  }
+}
+/** The carp hood: space carp take its wearer for one of their own */
+export class CarpHood extends Hood {
+  override type = "/obj/item/clothing/head/hooded/carp_hood";
+  private onHead = false;
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    this.onHead = slot === "head";
+    if (this.onHead && !user.faction.includes("carp")) user.faction = [...user.faction, "carp"];
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    if (this.onHead) user.faction = user.faction.filter((f) => f !== "carp");
+    this.onHead = false;
   }
 }
 
 // ---- toggle suits (labcoats, jackets, hoodies) ----
+/** /obj/item/clothing/suit/toggle: exosuits with two looks, switched with an alt-click or their button */
 export class ToggleSuit extends Clothing {
   override type = "/obj/item/clothing/suit/toggle";
   suittoggled = false;
   togglename = "buttons";
   override altClick(user: Mob) {
+    super.altClick(user);
     if (!user.adjacent(this) || user.incapacitated()) return false;
     this.suitToggle(user);
     return true;
   }
+  uiActionClick(user: Mob) {
+    this.suitToggle(user);
+  }
+  /** suit_toggle() */
   suitToggle(user: Mob) {
+    if (user.incapacitated()) return;
     user.toChat(`<span class='notice'>You toggle ${e(this.name)}'s ${e(this.togglename)}.</span>`);
-    const base = String(initialOf<string>(this, "iconState") ?? this.iconState);
     this.suittoggled = !this.suittoggled;
-    this.iconState = this.suittoggled ? `${base}_t` : base;
-    (this.loc as Human | null)?.updateIcon?.();
+    this.iconState = `${String(initial(this.type, "iconState"))}${this.suittoggled ? "_t" : ""}`;
+    user.updateIcon();
   }
   override examine(user: Mob) {
     const out = super.examine(user);
@@ -120,211 +147,8 @@ export class ToggleSuit extends Clothing {
   }
 }
 
-// ---- hardsuits ----
-export class HardsuitHelmet extends Clothing {
-  override type = "/obj/item/clothing/head/helmet/space/hardsuit";
-  basestate = "hardsuit";
-  brightnessOn = 4;
-  on = false;
-  override itemColor: string | null = "engineering";
-  suit: Hardsuit | null = null;
-  /** The radiation counted this tick, the smoothed record of it, and the quiet ticks since */
-  radCount = 0;
-  radRecord = 0;
-  graceCount = 0;
-  /** The built-in geiger counter, clicking straight into the wearer's ears */
-  private soundloop: GeigerSound | null = null;
-  override initialize() {
-    super.initialize();
-    this.soundloop = new GeigerSound([], false, true);
-    this.soundloop.volume = 5;
-    SSobj.processing.add(this);
-  }
-  override destroy() {
-    SSobj.processing.delete(this);
-    super.destroy();
-  }
-  override radAct(severity: number) {
-    super.radAct(severity);
-    this.radCount += severity;
-  }
-  /** process(): the geiger follows the radiation smoothed over five ticks, going quiet after two without any */
-  process() {
-    const loop = this.soundloop;
-    if (!loop) return;
-    if (!this.radCount) {
-      this.graceCount++;
-      if (this.graceCount === 2) loop.lastRadiation = 0;
-      return;
-    }
-    this.graceCount = 0;
-    this.radRecord -= this.radRecord / 5;
-    this.radRecord += this.radCount / 5;
-    this.radCount = 0;
-    loop.lastRadiation = this.radRecord;
-  }
-  override attackSelf(user: Mob) {
-    this.on = !this.on;
-    this.iconState = `${this.basestate}${this.on ? 1 : 0}-${this.itemColor}`;
-    this.lightRange = this.on ? this.brightnessOn : 0;
-    (user as Human).updateIcon?.();
-  }
-  override equipped(user: Mob, slot: string) {
-    super.equipped(user, slot);
-    if (slot !== "head") {
-      this.suit?.removeHelmet();
-      this.soundloop?.stop(user);
-    } else {
-      this.soundloop?.start(user);
-      user.addAction({ id: `helmetlight_${this.id}`, name: "Toggle Helmet Light", icon: this.icon, state: this.iconState, use: (m) => this.attackSelf(m) });
-    }
-  }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    user.removeAction(`helmetlight_${this.id}`);
-    if (this.suit) this.soundloop?.stop(user);
-    if (this.suit && this.loc !== this.suit) this.addTimer(() => this.suit?.removeHelmet(), 0);
-  }
-  displayVisorMessage(msg: string) {
-    const w = this.loc;
-    if (w instanceof Human) w.toChat(`<b><span class='robot'>${e(msg)}</span></b>`);
-  }
-  override empAct(severity: number) {
-    super.empAct(severity);
-    this.displayVisorMessage(`${severity > 1 ? "Light" : "Strong"} electromagnetic pulse detected!`);
-  }
-}
-export class Hardsuit extends Clothing {
-  override type = "/obj/item/clothing/suit/space/hardsuit";
-  helmet: HardsuitHelmet | null = null;
-  suittoggled = false;
-  /** A built-in jetpack (the jetpack var), fed from the tank in suit storage. Not called jetpack: the typetree owns that name */
-  suitJetpack: (Item & { on: boolean; toggle(user: Mob): void; turnOff(): void }) | null = null;
-  override initialize() {
-    super.initialize();
-    const jp = pathOf(resolvedVars(this.type).jetpack);
-    if (jp) this.suitJetpack = world.spawn(jp, this) as Hardsuit["suitJetpack"];
-    const path = pathOf(resolvedVars(this.type).helmettype);
-    if (!path) return;
-    this.helmet = world.spawn<HardsuitHelmet>(path, this);
-    this.helmet.suit = this;
-  }
-  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
-    if (item.isType("/obj/item/tank/jetpack/suit")) {
-      if (this.suitJetpack) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} already has a jetpack installed.</span>`), true;
-      if (this.loc === user && user instanceof Human && user.slots.wear_suit === this) return user.toChat("<span class='warning'>You cannot install the upgrade to this while wearing it.</span>"), true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.suitJetpack = item as Hardsuit["suitJetpack"];
-      user.toChat(`<span class='notice'>You successfully install the jetpack into ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    if (item.toolBehaviour === "screwdriver") {
-      if (!this.suitJetpack) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} has no jetpack installed.</span>`), true;
-      if (user instanceof Human && user.slots.wear_suit === this) return user.toChat(`<span class='warning'>You cannot remove the jetpack from ${escapeHtml(this.name)} while wearing it.</span>`), true;
-      this.suitJetpack.turnOff();
-      this.suitJetpack.forceMove(this.getTurf());
-      this.suitJetpack = null;
-      user.toChat(`<span class='notice'>You successfully remove the jetpack from ${escapeHtml(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user, params);
-  }
-  override equipped(user: Mob, slot: string) {
-    super.equipped(user, slot);
-    const jp = this.suitJetpack;
-    if (jp && slot === "wear_suit") user.addAction({ id: `suitjet_${this.id}`, name: "Toggle Jetpack", icon: "icons/mob/actions/actions_items", state: "jetboot", use: () => jp.toggle(user) });
-    if (!this.helmet) return;
-    if (slot !== "wear_suit") return this.removeHelmet();
-    // Powersuit chassis bring their own helmet
-    if (this.itemFlags & NODROP) return;
-    user.addAction({ id: `helmet_${this.id}`, name: "Toggle Helmet", icon: this.icon, state: this.iconState, use: () => this.toggleHelmet() });
-  }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    user.removeAction(`helmet_${this.id}`);
-    user.removeAction(`suitjet_${this.id}`);
-    this.suitJetpack?.turnOff();
-    this.removeHelmet();
-  }
-  removeHelmet() {
-    const h = this.helmet;
-    if (!h || h.destroyed) return;
-    this.suittoggled = false;
-    if (h.loc === this) return;
-    const wearer = h.loc;
-    if (h.on && wearer instanceof Living) h.attackSelf(wearer);
-    stowPart(h, this);
-    if (wearer instanceof Human) {
-      wearer.toChat("<span class='notice'>The helmet on the hardsuit disengages.</span>");
-      this.playSound("sound/mecha/mechmove03.ogg", 50, true);
-    }
-  }
-  toggleHelmet() {
-    const h = this.loc;
-    if (!this.helmet) return;
-    if (this.suittoggled) return this.removeHelmet();
-    if (!(h instanceof Human)) return;
-    if (!raiseOntoHead(h, this.helmet, this, "engage the helmet")) return;
-    h.toChat("<span class='notice'>You engage the helmet on the hardsuit.</span>");
-    this.suittoggled = true;
-    this.playSound("sound/mecha/mechmove03.ogg", 50, true);
-  }
-  override qdel() {
-    if (this.helmet) {
-      this.helmet.suit = null;
-      this.helmet.qdel();
-    }
-    super.qdel();
-  }
-}
-/** The blood-red (and elite) syndicate helmet: switching modes trades space protection for speed */
-export class SyndiHardsuitHelmet extends HardsuitHelmet {
-  override type = "/obj/item/clothing/head/helmet/space/hardsuit/syndi";
-  override on = true;
-  override attackSelf(user: Mob) {
-    if (user.loc !== user.getTurf()) return user.toChat(`<span class='warning'>You cannot toggle your helmet while in this ${e(user.loc?.name ?? "place")}!</span>`);
-    this.on = !this.on;
-    const v = resolvedVars(this.type) as { name?: string; desc?: string; altDesc?: string };
-    if (this.on) {
-      user.toChat("<span class='notice'>You switch your hardsuit to EVA mode, sacrificing speed for space protection.</span>");
-      this.name = v.name ?? this.name;
-      this.desc = v.desc ?? this.desc;
-      this.lightRange = this.brightnessOn;
-      this.clothingFlags |= STOPSPRESSUREDAMAGE;
-    } else {
-      user.toChat("<span class='notice'>You switch your hardsuit to combat mode and can now run at full speed.</span>");
-      this.name = `${v.name ?? this.name} (combat)`;
-      this.desc = v.altDesc ?? this.desc;
-      this.lightRange = 0;
-      this.clothingFlags &= ~STOPSPRESSUREDAMAGE;
-    }
-    this.iconState = `${this.basestate}${this.on ? 1 : 0}-${this.itemColor}`;
-    this.playSound("sound/mecha/mechmove03.ogg", 50, true);
-    this.toggleHardsuitMode(user);
-    (user as Human).updateIcon?.();
-  }
-  /** The suit follows the helmet */
-  toggleHardsuitMode(_user: Mob) {
-    const s = this.suit ?? ((this.loc as Human | null)?.slots?.wear_suit as Hardsuit | null);
-    if (!(s instanceof Hardsuit)) return;
-    const v = resolvedVars(s.type) as { name?: string; desc?: string; altDesc?: string };
-    if (this.on) {
-      s.name = v.name ?? s.name;
-      s.desc = v.desc ?? s.desc;
-      s.slowdown = 1;
-      s.clothingFlags |= STOPSPRESSUREDAMAGE;
-    } else {
-      s.name = `${v.name ?? s.name} (combat)`;
-      s.desc = v.altDesc ?? s.desc;
-      s.slowdown = 0;
-      s.clothingFlags &= ~STOPSPRESSUREDAMAGE;
-    }
-    s.iconState = `hardsuit${this.on ? 1 : 0}-${this.itemColor}`;
-  }
-}
-
 // ---- magboots ----
-export class Magboots extends Clothing {
+export class Magboots extends Shoes {
   override type = "/obj/item/clothing/shoes/magboots";
   magbootState = "magboots";
   magpulse = 0;
@@ -421,7 +245,7 @@ export class Balaclava extends Mask {
 }
 
 /** The breath mask adjusts in hand too */
-export class BreathMask extends Clothing {
+export class BreathMask extends Mask {
   override type = "/obj/item/clothing/mask/breath";
   override attackSelf(user: Mob) {
     adjustMask(this, user);
@@ -455,7 +279,7 @@ const HAILS: [string, string][] = [
   ["I am, the LAW!", "dredd"],
 ];
 const EMAGGED_HAIL = "FUCK YOUR CUNT YOU SHIT EATING COCKSTORM AND EAT A DONG FUCKING ASS RAMMING SHIT FUCK EAT PENISES IN YOUR FUCK FACE AND SHIT OUT ABORTIONS OF FUCK AND POO AND SHIT IN YOUR ASS YOU COCK FUCK SHIT MONKEY FUCK ASS WANKER FROM THE DEPTHS OF SHIT.";
-export class SecHailer extends Clothing {
+export class SecHailer extends Mask {
   override type = "/obj/item/clothing/mask/gas/sechailer";
   /** 1 nice, 2 default, 3 everything, 4 broken restrictor */
   aggressiveness = 2;
@@ -530,57 +354,9 @@ export class SecHailer extends Clothing {
 
 registerType("/obj/item/clothing/suit/hooded", HoodedSuit);
 registerType("/obj/item/clothing/head/hooded", Hood);
+registerType("/obj/item/clothing/head/hooded/carp_hood", CarpHood);
 registerType("/obj/item/clothing/suit/toggle", ToggleSuit);
-registerType("/obj/item/clothing/head/helmet/space/hardsuit", HardsuitHelmet);
-registerType("/obj/item/clothing/head/helmet/space/hardsuit/syndi", SyndiHardsuitHelmet);
-registerType("/obj/item/clothing/suit/space/hardsuit", Hardsuit);
 registerType("/obj/item/clothing/shoes/magboots", Magboots);
-/** The ancient prototype hardsuit's servos clank on every third step while it's worn */
-export class AncientHardsuit extends Hardsuit {
-  override type = "/obj/item/clothing/suit/space/hardsuit/ancient";
-  footstep = 1;
-  /** The mob whose moves we hear; dropped() stops listening but keeps the reference, so wearing it again on the same mob stays silent */
-  private listeningTo: Mob | null = null;
-  private listening = false;
-  /** on_mob_move() */
-  onMobMove() {
-    const H = this.loc;
-    if (!(H instanceof Human) || H.getSlot("wear_suit") !== this) return;
-    if (this.footstep > 1) {
-      this.playSound("sound/effects/servostep.ogg", 100, true);
-      this.footstep = 0;
-    } else this.footstep++;
-  }
-  override equipped(user: Mob, slot: string) {
-    super.equipped(user, slot);
-    if (slot !== "wear_suit") {
-      if (this.listeningTo) this.listening = false;
-      return;
-    }
-    if (this.listeningTo === user) return;
-    this.listeningTo = user;
-    this.listening = true;
-  }
-  override dropped(user: Mob) {
-    super.dropped(user);
-    if (this.listeningTo) this.listening = false;
-  }
-  override destroy() {
-    this.listeningTo = null;
-    this.listening = false;
-    super.destroy();
-  }
-  /** Whether the suit is registered on this mob's COMSIG_MOVABLE_MOVED */
-  hears(M: Mob): boolean {
-    return this.listening && this.listeningTo === M;
-  }
-}
-world.events.on("movableMoved", (M: unknown) => {
-  if (!(M instanceof Human)) return;
-  const suit = M.getSlot("wear_suit");
-  if (suit instanceof AncientHardsuit && suit.hears(M)) suit.onMobMove();
-});
-registerType("/obj/item/clothing/suit/space/hardsuit/ancient", AncientHardsuit);
 registerType("/obj/item/clothing/mask/breath", BreathMask);
 registerType("/obj/item/clothing/mask/gas/sechailer", SecHailer);
 registerType("/obj/item/clothing/mask/gas/welding", WeldingMask);

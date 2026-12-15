@@ -841,9 +841,7 @@
   "vars": {
    "name": "Absinthe",
    "description": "A powerful alcoholic drink. Rumored to cause hallucinations but does not.",
-   "color": {
-    "$raw": "rgb(10, 206, 0)"
-   },
+   "color": "#0ace00",
    "boozepwr": 80,
    "tasteDescription": "death and licorice",
    "glassIconState": "absinthe",
@@ -1010,9 +1008,7 @@
   "vars": {
    "name": "Bacchus' Blessing",
    "description": "Unidentifiable mixture. Unmeasurably high alcohol content.",
-   "color": {
-    "$raw": "rgb(51, 19, 3)"
-   },
+   "color": "#331303",
    "boozepwr": 300,
    "tasteDescription": "a wall of bricks",
    "glassIconState": "glass_brown2",
@@ -1511,9 +1507,7 @@
   "vars": {
    "name": "Fetching Fizz",
    "description": "Whiskey sour/iron/uranium mixture resulting in a highly magnetic slurry. Mild alcohol content.",
-   "color": {
-    "$raw": "rgb(255, 91, 15)"
-   },
+   "color": "#ff5b0f",
    "boozepwr": 10,
    "quality": 3,
    "metabolizationRate": 0.04000000000000001,
@@ -1685,9 +1679,7 @@
   "vars": {
    "name": "Hearty Punch",
    "description": "Brave bull/syndicate bomb/absinthe mixture resulting in an energizing beverage. Mild alcohol content.",
-   "color": {
-    "$raw": "rgb(140, 0, 0)"
-   },
+   "color": "#8c0000",
    "boozepwr": 90,
    "quality": 3,
    "metabolizationRate": 0.16000000000000003,
@@ -2488,9 +2480,7 @@
   "vars": {
    "name": "Whiskey Sour",
    "description": "Lemon juice/whiskey/sugar mixture. Moderate alcohol content.",
-   "color": {
-    "$raw": "rgb(255, 201, 49)"
-   },
+   "color": "#ffc931",
    "boozepwr": 35,
    "quality": 2,
    "tasteDescription": "sour lemons",
@@ -3949,9 +3939,7 @@
   "vars": {
    "name": "Earthsblood",
    "description": "Ichor from an extremely powerful plant. Great for restoring wounds, but it's a little heavy on the brain.",
-   "color": {
-    "$raw": "rgb(255, 175, 0)"
-   },
+   "color": "#ffaf00",
    "overdoseThreshold": 25
   },
   "parent": "/datum/reagent/medicine"

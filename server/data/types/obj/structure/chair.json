@@ -56,9 +56,7 @@
    "name": "comfy chair",
    "desc": "It looks comfy.",
    "iconState": "comfychair",
-   "color": {
-    "$raw": "rgb(255,255,255)"
-   },
+   "color": "#ffffff",
    "resistanceFlags": 4,
    "maxIntegrity": 70,
    "buildstackamount": 2,
@@ -68,33 +66,25 @@
  },
  "/obj/structure/chair/comfy/beige": {
   "vars": {
-   "color": {
-    "$raw": "rgb(255,253,195)"
-   }
+   "color": "#fffdc3"
   },
   "parent": "/obj/structure/chair/comfy"
  },
  "/obj/structure/chair/comfy/black": {
   "vars": {
-   "color": {
-    "$raw": "rgb(167,164,153)"
-   }
+   "color": "#a7a499"
   },
   "parent": "/obj/structure/chair/comfy"
  },
  "/obj/structure/chair/comfy/brown": {
   "vars": {
-   "color": {
-    "$raw": "rgb(255,113,0)"
-   }
+   "color": "#ff7100"
   },
   "parent": "/obj/structure/chair/comfy"
  },
  "/obj/structure/chair/comfy/lime": {
   "vars": {
-   "color": {
-    "$raw": "rgb(255,251,0)"
-   }
+   "color": "#fffb00"
   },
   "parent": "/obj/structure/chair/comfy"
  },
@@ -108,9 +98,7 @@
  },
  "/obj/structure/chair/comfy/teal": {
   "vars": {
-   "color": {
-    "$raw": "rgb(0,255,255)"
-   }
+   "color": "#00ffff"
   },
   "parent": "/obj/structure/chair/comfy"
  },

@@ -304,9 +304,26 @@
  "/obj/item/reagent_containers/borghypo/hacked": {
   "vars": {
    "iconState": "borghypo_s",
-   "reagentIds": {
-    "$raw": "list (/datum/reagent/toxin/acid/fluacid, /datum/reagent/toxin/mutetoxin, /datum/reagent/toxin/cyanide, /datum/reagent/toxin/sodium_thiopental, /datum/reagent/toxin/heparin, /datum/reagent/toxin/lexorin)"
-   },
+   "reagentIds": [
+    {
+     "$type": "/datum/reagent/toxin/acid/fluacid"
+    },
+    {
+     "$type": "/datum/reagent/toxin/mutetoxin"
+    },
+    {
+     "$type": "/datum/reagent/toxin/cyanide"
+    },
+    {
+     "$type": "/datum/reagent/toxin/sodium_thiopental"
+    },
+    {
+     "$type": "/datum/reagent/toxin/heparin"
+    },
+    {
+     "$type": "/datum/reagent/toxin/lexorin"
+    }
+   ],
    "acceptsReagentUpgrades": false
   },
   "parent": "/obj/item/reagent_containers/borghypo"
@@ -479,7 +496,56 @@
    ],
    "volume": 50,
    "possibleStates": {
-    "$raw": "list( /datum/reagent/consumable/ketchup = list(\"ketchup\", \"ketchup bottle\", \"You feel more American already.\"), /datum/reagent/consumable/capsaicin = list(\"hotsauce\", \"hotsauce bottle\", \"You can almost TASTE the stomach ulcers now!\"), /datum/reagent/consumable/enzyme = list(\"enzyme\", \"universal enzyme bottle\", \"Used in cooking various dishes\"), /datum/reagent/consumable/soysauce = list(\"soysauce\", \"soy sauce bottle\", \"A salty soy-based flavoring\"), /datum/reagent/consumable/frostoil = list(\"coldsauce\", \"coldsauce bottle\", \"Leaves the tongue numb in its passage\"), /datum/reagent/consumable/sodiumchloride = list(\"saltshakersmall\", \"salt shaker\", \"Salt. From space oceans, presumably\"), /datum/reagent/consumable/blackpepper = list(\"peppermillsmall\", \"pepper mill\", \"Often used to flavor food or make people sneeze\"), /datum/reagent/consumable/cornoil = list(\"oliveoil\", \"corn oil bottle\", \"A delicious oil used in cooking. Made from corn\"), /datum/reagent/consumable/sugar = list(\"emptycondiment\", \"sugar bottle\", \"Tasty spacey sugar!\"), /datum/reagent/consumable/mayonnaise = list(\"mayonnaise\", \"mayonnaise jar\", \"An oily condiment made from egg yolks.\"), )"
+    "/datum/reagent/consumable/ketchup": [
+     "ketchup",
+     "ketchup bottle",
+     "You feel more American already."
+    ],
+    "/datum/reagent/consumable/capsaicin": [
+     "hotsauce",
+     "hotsauce bottle",
+     "You can almost TASTE the stomach ulcers now!"
+    ],
+    "/datum/reagent/consumable/enzyme": [
+     "enzyme",
+     "universal enzyme bottle",
+     "Used in cooking various dishes"
+    ],
+    "/datum/reagent/consumable/soysauce": [
+     "soysauce",
+     "soy sauce bottle",
+     "A salty soy-based flavoring"
+    ],
+    "/datum/reagent/consumable/frostoil": [
+     "coldsauce",
+     "coldsauce bottle",
+     "Leaves the tongue numb in its passage"
+    ],
+    "/datum/reagent/consumable/sodiumchloride": [
+     "saltshakersmall",
+     "salt shaker",
+     "Salt. From space oceans, presumably"
+    ],
+    "/datum/reagent/consumable/blackpepper": [
+     "peppermillsmall",
+     "pepper mill",
+     "Often used to flavor food or make people sneeze"
+    ],
+    "/datum/reagent/consumable/cornoil": [
+     "oliveoil",
+     "corn oil bottle",
+     "A delicious oil used in cooking. Made from corn"
+    ],
+    "/datum/reagent/consumable/sugar": [
+     "emptycondiment",
+     "sugar bottle",
+     "Tasty spacey sugar!"
+    ],
+    "/datum/reagent/consumable/mayonnaise": [
+     "mayonnaise",
+     "mayonnaise jar",
+     "An oily condiment made from egg yolks."
+    ]
    },
    "originalname": "condiment"
   },
@@ -545,7 +611,51 @@
    "amountPerTransferFromThis": 10,
    "possibleTransferAmounts": [],
    "possibleStates": {
-    "$raw": "list( /datum/reagent/consumable/ketchup = list(\"condi_ketchup\", \"Ketchup\", \"You feel more American already.\"), /datum/reagent/consumable/capsaicin = list(\"condi_hotsauce\", \"Hotsauce\", \"You can almost TASTE the stomach ulcers now!\"), /datum/reagent/consumable/soysauce = list(\"condi_soysauce\", \"Soy Sauce\", \"A salty soy-based flavoring\"), /datum/reagent/consumable/frostoil = list(\"condi_frostoil\", \"Coldsauce\", \"Leaves the tongue numb in it's passage\"), /datum/reagent/consumable/sodiumchloride = list(\"condi_salt\", \"Salt Shaker\", \"Salt. From space oceans, presumably\"), /datum/reagent/consumable/blackpepper = list(\"condi_pepper\", \"Pepper Mill\", \"Often used to flavor food or make people sneeze\"), /datum/reagent/consumable/cornoil = list(\"condi_cornoil\", \"Corn Oil\", \"A delicious oil used in cooking. Made from corn\"), /datum/reagent/consumable/sugar = list(\"condi_sugar\", \"Sugar\", \"Tasty spacey sugar!\"), /datum/reagent/consumable/astrotame = list(\"condi_astrotame\", \"Astrotame\", \"The sweetness of a thousand sugars but none of the calories.\"), )"
+    "/datum/reagent/consumable/ketchup": [
+     "condi_ketchup",
+     "Ketchup",
+     "You feel more American already."
+    ],
+    "/datum/reagent/consumable/capsaicin": [
+     "condi_hotsauce",
+     "Hotsauce",
+     "You can almost TASTE the stomach ulcers now!"
+    ],
+    "/datum/reagent/consumable/soysauce": [
+     "condi_soysauce",
+     "Soy Sauce",
+     "A salty soy-based flavoring"
+    ],
+    "/datum/reagent/consumable/frostoil": [
+     "condi_frostoil",
+     "Coldsauce",
+     "Leaves the tongue numb in it's passage"
+    ],
+    "/datum/reagent/consumable/sodiumchloride": [
+     "condi_salt",
+     "Salt Shaker",
+     "Salt. From space oceans, presumably"
+    ],
+    "/datum/reagent/consumable/blackpepper": [
+     "condi_pepper",
+     "Pepper Mill",
+     "Often used to flavor food or make people sneeze"
+    ],
+    "/datum/reagent/consumable/cornoil": [
+     "condi_cornoil",
+     "Corn Oil",
+     "A delicious oil used in cooking. Made from corn"
+    ],
+    "/datum/reagent/consumable/sugar": [
+     "condi_sugar",
+     "Sugar",
+     "Tasty spacey sugar!"
+    ],
+    "/datum/reagent/consumable/astrotame": [
+     "condi_astrotame",
+     "Astrotame",
+     "The sweetness of a thousand sugars but none of the calories."
+    ]
    }
   },
   "parent": "/obj/item/reagent_containers/food/condiment"
@@ -4448,9 +4558,7 @@
    "name": "ambrosia gaia branch",
    "desc": "Eating this <i>makes</i> you immortal.",
    "iconState": "ambrosia_gaia",
-   "fillingColor": {
-    "$raw": "rgb(255, 175, 0)"
-   },
+   "fillingColor": "#ffaf00",
    "lightRange": 3,
    "seed": {
     "$type": "/obj/item/seeds/ambrosia/gaia"
@@ -4907,9 +5015,7 @@
    "name": "cherry bombs",
    "desc": "You think you can hear the hissing of a tiny fuse.",
    "iconState": "cherry_bomb",
-   "fillingColor": {
-    "$raw": "rgb(20, 20, 20)"
-   },
+   "fillingColor": "#141414",
    "seed": {
     "$type": "/obj/item/seeds/cherry/bomb"
    },
@@ -5331,9 +5437,7 @@
    "gender": {
     "$raw": "PLURAL"
    },
-   "fillingColor": {
-    "$raw": "rgb(150, 0, 0)"
-   },
+   "fillingColor": "#960000",
    "bitesizeMod": 2,
    "seed": {
     "$type": "/obj/item/seeds/wheat/meat"
@@ -6645,9 +6749,7 @@
     "/datum/reagent/consumable/sugar": 5,
     "/datum/reagent/medicine/omnizine": 2
    },
-   "headcolor": {
-    "$raw": "rgb(0, 0, 0)"
-   },
+   "headcolor": "#000000",
    "succDur": 180,
    "succInt": 100,
    "nextSucc": 0,
@@ -7256,9 +7358,7 @@
     "/datum/reagent/blood": 5,
     "/datum/reagent/consumable/cooking_oil": 1
    },
-   "fillingColor": {
-    "$raw": "rgb(150, 0, 0)"
-   },
+   "fillingColor": "#960000",
    "iconState": "meatwheat_clump",
    "bitesize": 4,
    "tastes": {

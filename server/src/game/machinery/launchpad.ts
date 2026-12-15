@@ -1,198 +1,391 @@
-// Bluespace launchpads. Ported from game/machinery/launch_pad.dm and computer/launchpad_control.dm: a pad and its
-// console send everything on the pad to a spot up to fifteen tiles away (times its manipulator rating), or pull
-// whatever is there back. Traitors get a briefcase that unfolds into a pad, with a remote to drive it
+// Bluespace launchpads (game/machinery/launch_pad.dm and computer/launchpad_control.dm): a pad teleports everything on
+// it to a spot up to its range away, or pulls whatever is there back. A console drives the pads linked to it with a
+// multitool, up to four of them. Traitors get a briefcase that unfolds into a pad, with a remote made out as a folder
+import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
-import { escapeHtml, type Atom } from "../../engine/atom";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
 import { Item } from "../../engine/item";
-import type { Movable } from "../../engine/movable";
+import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { Machinery } from "./machinery";
+import { Machinery, NOPOWER } from "./machinery";
 import { Computer } from "./computer";
+import { componentParts } from "./construction";
+import { Storage } from "../items/storage";
+import { Multitool } from "../items/multitool";
 import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { openUI, updateUIs, type UIHost } from "../ui";
+import { prompts } from "../input";
+import { addFingerprint } from "../forensics";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../effects/teleport";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
+import { isCentcomLevel } from "../levels";
+import { clamp, strippedInput } from "../util";
 
-const e = escapeHtml;
+/** The arrows on both windows: how far each moves the target, east and north */
+const AIM: Readonly<Record<string, readonly [number, number]>> = {
+  right: [1, 0],
+  left: [-1, 0],
+  up: [0, 1],
+  down: [0, -1],
+  "up-right": [1, 1],
+  "up-left": [-1, 1],
+  "down-right": [1, -1],
+  "down-left": [-1, -1],
+};
+const MAX_PAD_NAME = 15;
 
+/** The states of the mark the diagnostic HUDs show over the target */
+enum Indicator {
+  Target = "launchpad_target",
+  Launch = "launchpad_launch",
+  Pull = "launchpad_pull",
+}
+
+/** /obj/machinery/launchpad */
 export class Launchpad extends Machinery {
   override type = "/obj/machinery/launchpad";
+  iconTeleport = "lpad-beam";
+  /** stationary: the briefcase's pad can't be taken apart */
+  stationary = true;
   displayName = "Launchpad";
   teleportSpeed = 35;
   range = 15;
+  /** if it's in the process of teleporting */
   teleporting = false;
   xOffset = 0;
   yOffset = 0;
+  private indicator = Indicator.Target;
+
+  /** RefreshParts(): the range grows with the manipulator */
+  refreshParts() {
+    const rating = componentParts(this)
+      .filter((p) => p.isType("/obj/item/stock_parts/manipulator"))
+      .reduce((n, p) => n + p.getPartRating(), 0);
+    this.range = 15 * rating;
+  }
+
   override examine(user: Mob) {
     const out = super.examine(user);
     if (user.adjacent(this) || user instanceof Observer) out.push(`<span class='notice'>The status display reads: Maximum range: <b>${this.range}</b> units.</span>`);
     return out;
   }
+
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
+    if (this.stationary) {
+      if (this.defaultDeconstructionScrewdriver(user, "lpad-idle-o", "lpad-idle", I)) return true;
+      if (this.panelOpen && I instanceof Multitool) {
+        I.buffer = this;
+        user.toChat(`<span class='notice'>You save the data in the ${e(I.name)}'s buffer.</span>`);
+        return true;
+      }
+      if (this.defaultDeconstructionCrowbar(user, I)) return true;
+    }
+    return super.attackBy(I, user, params);
+  }
+
+  /** isAvailable() */
   isAvailable() {
-    return !this.destroyed && !(this.stat & 3) && !this.panelOpen;
+    return !(this.stat & NOPOWER) && !this.panelOpen;
   }
-  setOffsets(x: number, y: number) {
-    this.xOffset = Math.max(-this.range, Math.min(this.range, Math.round(x)));
-    this.yOffset = Math.max(-this.range, Math.min(this.range, Math.round(y)));
+
+  /** update_indicator(): DIAG_LAUNCHPAD_HUD, marking the target for diagnostic HUDs */
+  diagIndicator(): Overlay | null {
+    if (!this.isAvailable() || !world.turfAt(this.x + this.xOffset, this.y + this.yOffset, this.z)) return null;
+    return { icon: "icons/effects/effects", state: this.indicator, px: this.xOffset * 32, py: this.yOffset * 32, layer: 2.1 };
   }
+
+  /** The target moved a step, put back on the pad, or set outright; not while it is teleporting */
+  aim(action: string): boolean {
+    if (action !== "reset" && !(action in AIM)) return false;
+    if (this.teleporting) return true;
+    if (action === "reset") this.xOffset = this.yOffset = 0;
+    else {
+      const [dx, dy] = AIM[action];
+      this.xOffset = clamp(this.xOffset + dx, -this.range, this.range);
+      this.yOffset = clamp(this.yOffset + dy, -this.range, this.range);
+    }
+    return true;
+  }
+
+  /** "rename" */
+  async rename(user: Mob) {
+    const typed = strippedInput(await prompts.text(user, "Launchpad", "How do you want to rename the launchpad?", MAX_PAD_NAME, this.displayName));
+    if (typed) this.displayName = typed;
+  }
+
+  /** What both windows show of a pad */
+  padData() {
+    return {
+      pad_name: this.displayName,
+      abs_x: Math.abs(this.xOffset),
+      abs_y: Math.abs(this.yOffset),
+      north_south: this.yOffset > 0 ? "N" : "S",
+      east_west: this.xOffset > 0 ? "E" : "W",
+    };
+  }
+
+  /** teleport(): the console's and the remote's checks before doteleport() */
+  static teleport(user: Mob, pad: Launchpad | null, sending: boolean): void {
+    if (!pad || pad.destroyed) return void user.toChat("<span class='warning'>ERROR: Launchpad not responding. Check launchpad integrity.</span>");
+    if (!pad.isAvailable()) return void user.toChat("<span class='warning'>ERROR: Launchpad not operative. Make sure the launchpad is ready and powered.</span>");
+    pad.doTeleport(user, sending);
+  }
+
   /** doteleport(): sending moves everything on the pad there, pulling brings everything there here */
-  doTeleport(user: Mob, sending: boolean) {
-    if (this.teleporting) return user.toChat("<span class='warning'>ERROR: Launchpad busy.</span>");
+  doTeleport(user: Mob, sending: boolean): void {
+    if (this.teleporting) return void user.toChat("<span class='warning'>ERROR: Launchpad busy.</span>");
     const here = this.getTurf();
-    if (!here || here.z === 1) return user.toChat("<span class='warning'>ERROR: Launchpad not operative. Heavy area shielding makes teleporting impossible.</span>");
+    if (here && isCentcomLevel(here.z)) return void user.toChat("<span class='warning'>ERROR: Launchpad not operative. Heavy area shielding makes teleporting impossible.</span>");
     const target = world.turfAt(this.x + this.xOffset, this.y + this.yOffset, this.z);
-    if (!target) return;
+    this.flick(this.iconTeleport);
+    this.indicator = sending ? Indicator.Launch : Indicator.Pull;
     this.playSound("sound/weapons/flash.ogg", 25, true);
     this.teleporting = true;
     this.addTimer(() => {
+      this.indicator = Indicator.Target;
+      // Interrupted (no power, the panel opened), it stays busy
+      if (this.destroyed || !this.isAvailable()) return;
       this.teleporting = false;
-      if (!this.isAvailable()) return;
-      const from = sending ? here : target;
-      const to = sending ? target : here;
+      // use a lot of power
+      this.usePowerOnce(1000);
+      const pad = this.getTurf();
+      const from = sending ? pad : target;
+      const to = sending ? target : pad;
       this.playSound("sound/weapons/emitter2.ogg", 25, true);
       const moved: string[] = [];
-      let first = true;
-      for (const a of [...from.contents]) {
-        if (a === (this as Atom) || !(a as Movable).forceMove) continue;
-        const mv = a as Movable;
-        // Anchored things stay, unless it's someone on an unanchored chair
-        if (mv.anchored && !(a instanceof Observer)) continue;
-        if (a instanceof Living && a.buckledTo && (a.buckledTo as Movable).anchored) continue;
-        if (a instanceof Mob) moved.push(`${keyName(a)}${a instanceof Living && a.buckledTo ? " (on a chair)" : ""}`);
-        else if (a.isType("/obj/structure/closet")) {
-          const inside = a.contents.filter((q) => q instanceof Mob || q instanceof Obj).map((q) => (q instanceof Mob ? keyName(q) : q.name));
-          moved.push(`${a.name} (${inside.length ? inside.join(", ") : "empty"})`);
-        } else moved.push(a.name);
-        doTeleport(mv, to, { noEffects: !first, channel: TELEPORT_CHANNEL_BLUESPACE });
-        first = false;
+      for (const thing of [...(from?.contents ?? [])]) {
+        if (thing === this || !(thing instanceof Movable)) continue;
+        let onChair = "";
+        // if it's anchored, don't teleport
+        if (thing.anchored) {
+          if (thing instanceof Living) {
+            const seat = thing.buckledTo as Movable | null;
+            // People on office chairs go with them
+            if (!seat || seat.anchored) continue;
+            onChair = " (on a chair)";
+          } else if (!(thing instanceof Observer)) continue;
+        }
+        if (thing instanceof Mob) moved.push(`${keyName(thing)}${onChair}`);
+        else if (thing.isType("/obj/structure/closet")) {
+          const inside = thing.contents.filter((q) => q instanceof Mob || q instanceof Obj).map((q) => (q instanceof Mob ? keyName(q) : q.name));
+          moved.push(`${thing.name} (${inside.length ? inside.join(", ") : "empty"})`);
+        } else moved.push(thing.name);
+        if (to) doTeleport(thing, to, { noEffects: moved.length > 1, channel: TELEPORT_CHANNEL_BLUESPACE });
       }
-      const A = target.area;
-      investigateLog(this, `: ${keyName(user)} has teleported ${moved.length ? moved.join(", ") : "nothing"} ${sending ? "to" : "from"} ${target.x}, ${target.y}, ${target.z} (${A ? A.name : "null area"})`, InvestigateSubject.Telesci);
+      const A = target?.area;
+      investigateLog(this, `: ${keyName(user)} has teleported ${moved.length ? moved.join(", ") : "nothing"} ${sending ? "to" : "from"} ${this.x + this.xOffset}, ${this.y + this.yOffset}, ${this.z} (${A ? A.name : "null area"})`, InvestigateSubject.Telesci);
     }, this.teleportSpeed);
   }
 }
 
-/** The launchpad console: pick a pad on this level, aim it, launch or pull */
+/** /obj/machinery/computer/launchpad */
 export class LaunchpadConsole extends Computer implements UIHost {
   override type = "/obj/machinery/computer/launchpad";
-  uiKind = "tgui_page";
-  uiSize: [number, number] = [400, 420];
-  selected: Launchpad | null = null;
-  pads() {
-    return [...world.instancesOf(Launchpad)].filter((a) => a.z === this.z && !(a instanceof BriefcasePad) && Math.max(Math.abs(a.x - this.x), Math.abs(a.y - this.y)) <= 20);
-  }
+  uiKind = "launchpad_console";
+  uiSize: [number, number] = [350, 470];
+  /** current UI view */
+  private screen: "select" | "control" = "select";
+  /** current pad viewed on the screen */
+  currentPad: Launchpad | null = null;
+  readonly launchpads: Launchpad[] = [];
+  private readonly maximumPads = 4;
+
   uiTitle() {
-    return "Launchpad Control";
+    return this.name;
+  }
+  override attackPaw(user: Mob) {
+    user.toChat("<span class='warning'>You are too primitive to use this computer!</span>");
+    return true;
+  }
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    openUI(user, this);
+    return true;
+  }
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (!(W instanceof Multitool)) return super.attackBy(W, user, params);
+    if (W.buffer instanceof Launchpad) {
+      if (this.launchpads.length < this.maximumPads) {
+        if (!this.launchpads.includes(W.buffer)) this.launchpads.push(W.buffer);
+        W.buffer = null;
+        user.toChat(`<span class='notice'>You upload the data from the ${e(W.name)}'s buffer.</span>`);
+        updateUIs(this);
+      } else user.toChat(`<span class='warning'>${e(this.name)} cannot handle any more connections!</span>`);
+    }
+    return true;
   }
   uiData() {
-    const link = (label: string, act: string, p: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(p))}'>${label}</a>`;
-    const pads = this.pads();
-    if (!pads.length) return { html: "<span class='bad'>No launchpads linked.</span>" };
-    if (!this.selected || !pads.includes(this.selected)) this.selected = pads[0];
-    const p = this.selected;
-    let dat = `<b>Launchpad:</b> ${pads.map((x, i) => (x === p ? `<b>[${i + 1}]</b>` : link(`[${i + 1}]`, "select", { id: x.id }))).join(" ")}<br><br>`;
-    dat += `Target: X ${link("-", "move", { dx: -1 })} ${p.xOffset} ${link("+", "move", { dx: 1 })} &nbsp; Y ${link("-", "move", { dy: -1 })} ${p.yOffset} ${link("+", "move", { dy: 1 })} ${link("[Reset]", "reset")}<br>Range: ${p.range}<br><br>`;
-    dat += `${link("[Launch]", "launch")} ${link("[Pull]", "pull")}`;
-    return { html: dat };
+    for (const pad of [...this.launchpads]) if (pad.destroyed) this.launchpads.splice(this.launchpads.indexOf(pad), 1);
+    if (!this.launchpads.length) return { screen: "empty" };
+    if (this.screen === "select") return { screen: this.screen, launchpads: this.launchpads.map((pad) => ({ name: pad.displayName, id: pad.id, inactive: !!(pad.stat & NOPOWER) })) };
+    const pad = this.currentPad;
+    if (!pad || pad.destroyed || pad.stat & NOPOWER) return { screen: this.screen, pad_active: false };
+    return { screen: this.screen, pad_active: true, ...pad.padData() };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    const p = this.selected;
-    if (action === "select") {
-      const pad = world.get(Number(params.id));
-      if (pad instanceof Launchpad) this.selected = pad;
+  async uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+    if (action === "return") {
+      this.screen = "select";
       return true;
     }
-    if (!p) return false;
-    if (action === "move") p.setOffsets(p.xOffset + (Number(params.dx) || 0), p.yOffset + (Number(params.dy) || 0));
-    else if (action === "reset") p.setOffsets(0, 0);
-    else if (action === "launch" || action === "pull") p.doTeleport(user, action === "launch");
-    else return false;
-    return true;
+    if (action === "select_pad") {
+      const pad = this.launchpads.find((p) => p.id === Number(params.id));
+      if (!pad) return false;
+      this.currentPad = pad;
+      this.screen = "control";
+      return true;
+    }
+    const pad = this.currentPad;
+    if (!pad || pad.destroyed) return false;
+    if (pad.aim(action)) return true;
+    switch (action) {
+      case "manual_x":
+      case "manual_y": {
+        if (pad.teleporting) return true;
+        const along = action === "manual_x" ? "xOffset" : "yOffset";
+        const n = await (along === "xOffset" ? prompts.num(user, "X Offset", "Set the X offset (Horizontal)", pad.xOffset) : prompts.num(user, "Y Offset", "Set the Y offset (Vertical)", pad.yOffset));
+        if (n !== null && !pad.destroyed) pad[along] = Math.trunc(clamp(n, -pad.range, pad.range));
+        return true;
+      }
+      case "rename":
+        await pad.rename(user);
+        return true;
+      case "remove":
+        if ((await prompts.choose(user, "Are you sure?", ["I'm Sure", "Abort"])) !== "I'm Sure") return true;
+        if (this.launchpads.includes(pad)) this.launchpads.splice(this.launchpads.indexOf(pad), 1);
+        if (this.currentPad === pad) this.currentPad = null;
+        return true;
+      case "launch":
+      case "pull":
+        Launchpad.teleport(user, pad, action === "launch");
+        return true;
+    }
+    return false;
   }
 }
 
-/** The traitor's briefcase pad: picks back up into a briefcase, driven by a remote */
+/** /obj/machinery/launchpad/briefcase: folds back up into its briefcase, which waits inside it meanwhile */
 export class BriefcasePad extends Launchpad {
   override type = "/obj/machinery/launchpad/briefcase";
-  briefcase: Item | null = null;
-  override initialize() {
-    super.initialize();
-    this.range = 8;
+  closed = true;
+  briefcase: LaunchpadBriefcase | null = null;
+
+  override destroy() {
+    const briefcase = this.briefcase;
+    this.briefcase = null;
+    if (briefcase && !briefcase.destroyed) briefcase.qdel();
+    super.destroy();
   }
-  /** Drag it onto yourself to fold it back up */
-  mouseDragTo(to: Atom, user: Mob) {
-    if (to !== user || !user.adjacent(this) || !this.briefcase) return false;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} starts closing ${e(this.name)}...</span>`);
-    void user.doAfter(30, this).then((ok) => {
-      if (!ok || this.destroyed || !this.briefcase) return;
-      this.briefcase.forceMove(this.getTurf());
-      user.putInHands(this.briefcase);
-      this.forceMove(this.briefcase);
-    });
+  override refreshParts() {}
+  override isAvailable() {
+    return !this.closed && super.isAvailable();
+  }
+  /** MouseDrop() */
+  mouseDragTo(to: Atom, user: Mob): boolean {
+    if (to !== user) return false;
+    void this.foldUp(user);
     return true;
   }
+  private async foldUp(user: Mob) {
+    const usable = () => user instanceof Living && user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"));
+    if (!this.briefcase || !user.canHoldItems() || !usable()) return;
+    user.visibleMessage(`<span class='notice'>${e(user.name)} starts closing ${e(this.name)}...</span>`, `<span class='notice'>You start closing ${e(this.name)}...</span>`);
+    if (!(await user.doAfter(30, this)) || !this.briefcase || this.closed) return;
+    user.putInHands(this.briefcase);
+    // hides it from suitcase contents
+    this.forceMove(null);
+    this.closed = true;
+  }
+  override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {
+    if (I instanceof LaunchpadRemote && I.pad !== this) {
+      I.pad = this;
+      user.toChat(`<span class='notice'>You link ${e(this.name)} to ${e(I.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(I, user, params);
+  }
 }
-export class LaunchpadBriefcase extends Item {
+
+/** /obj/item/storage/briefcase/launchpad: an ordinary briefcase, until it's used in hand */
+export class LaunchpadBriefcase extends Storage {
   override type = "/obj/item/storage/briefcase/launchpad";
   pad: BriefcasePad | null = null;
+
   override initialize() {
-    super.initialize();
-    this.pad = world.spawn<BriefcasePad>("/obj/machinery/launchpad/briefcase", this);
+    // In nullspace, to hide it from the briefcase's contents
+    this.pad = world.spawn<BriefcasePad>("/obj/machinery/launchpad/briefcase", null);
     this.pad.briefcase = this;
-    const remote = world.spawn<LaunchpadRemote>("/obj/item/launchpad_remote", this);
-    remote.pad = this.pad;
+    super.initialize();
+    for (const I of this.contents) if (I instanceof LaunchpadRemote) I.pad = this.pad;
+  }
+  override destroy() {
+    const pad = this.pad;
+    this.pad = null;
+    if (pad && !pad.destroyed) pad.qdel();
+    super.destroy();
   }
   override attackSelf(user: Mob) {
-    const t = user.getTurf();
-    if (!t || !this.pad) return;
-    user.visibleMessage(`<span class='notice'>${e(user.name)} starts setting down ${e(this.name)}...</span>`);
-    void user.doAfter(30, t).then((ok) => {
-      if (!ok || !this.pad || this.destroyed) return;
-      user.unequip(this, true);
-      this.pad.forceMove(t);
-      this.forceMove(this.pad);
-    });
+    // no setting up in a locker
+    if (user.loc?.isTurf()) void this.setDown(user);
+  }
+  private async setDown(user: Mob) {
+    if (!this.pad) return;
+    addFingerprint(this, user);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} starts setting down ${e(this.name)}...</span>`, `<span class='notice'>You start setting up ${e(this.pad.name)}...</span>`);
+    if (!(await user.doAfter(30, user)) || !this.pad || this.destroyed) return;
+    this.pad.forceMove(this.getTurf());
+    this.pad.closed = false;
+    user.transferItemTo(this, this.pad);
+    this.closeAll();
+  }
+  override attackBy(I: Item, user: Mob) {
+    if (I instanceof LaunchpadRemote && this.pad && I.pad !== this.pad) {
+      I.pad = this.pad;
+      user.toChat(`<span class='notice'>You link ${e(this.pad.name)} to ${e(I.name)}.</span>`);
+      return true;
+    }
+    return super.attackBy(I, user);
   }
 }
+
+/** /obj/item/launchpad_remote: passes for a folder */
 export class LaunchpadRemote extends Item implements UIHost {
   override type = "/obj/item/launchpad_remote";
   pad: BriefcasePad | null = null;
-  uiKind = "tgui_page";
-  uiSize: [number, number] = [360, 260];
+  uiKind = "launchpad_remote";
+  uiSize: [number, number] = [550, 400];
+
   override attackSelf(user: Mob) {
     openUI(user, this);
+    user.toChat(`<span class='notice'>${e(this.name)} projects a display onto your retina.</span>`);
   }
   uiTitle() {
     return "Briefcase Launchpad Remote";
   }
-  uiCanUse(user: Mob) {
-    return user.holds(this);
-  }
   uiData() {
-    const p = this.pad;
-    const link = (label: string, act: string, q: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(q))}'>${label}</a>`;
-    if (!p || p.destroyed) return { html: "<span class='bad'>No launchpad found. Link the remote to a launchpad.</span>" };
-    if (p.loc instanceof LaunchpadBriefcase) return { html: "<span class='bad'>The launchpad is closed.</span>" };
-    return { html: `Target: X ${link("-", "move", { dx: -1 })} ${p.xOffset} ${link("+", "move", { dx: 1 })} &nbsp; Y ${link("-", "move", { dy: -1 })} ${p.yOffset} ${link("+", "move", { dy: 1 })}<br>Range: ${p.range}<br><br>${link("[Launch]", "launch")} ${link("[Pull]", "pull")}` };
+    const pad = this.pad?.destroyed ? null : this.pad;
+    if (!pad || pad.closed) return { has_pad: !!pad, pad_closed: !!pad };
+    return { has_pad: true, pad_closed: false, ...pad.padData() };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    const p = this.pad;
-    if (!p || p.loc instanceof LaunchpadBriefcase) return false;
-    if (action === "move") p.setOffsets(p.xOffset + (Number(params.dx) || 0), p.yOffset + (Number(params.dy) || 0));
-    else if (action === "launch" || action === "pull") p.doTeleport(user, action === "launch");
-    else return false;
-    updateUIs(this);
-    return true;
-  }
-  /** Use the remote on a briefcase pad to link it */
-  override afterAttack(target: Atom, user: Mob, proximity: boolean) {
-    if (proximity && target instanceof BriefcasePad) {
-      this.pad = target;
-      user.toChat("<span class='notice'>You link the remote to the launchpad.</span>");
+  async uiAct(user: Mob, action: string) {
+    const pad = this.pad;
+    if (!pad || pad.destroyed) return false;
+    if (pad.aim(action)) return true;
+    switch (action) {
+      case "rename":
+        await pad.rename(user);
+        return true;
+      case "remove":
+        if ((await prompts.choose(user, "Are you sure?", ["I'm Sure", "Abort"])) === "I'm Sure") this.pad = null;
+        return true;
+      case "launch":
+      case "pull":
+        Launchpad.teleport(user, pad, action === "launch");
+        return true;
     }
+    return false;
   }
 }
 

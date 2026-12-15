@@ -40,14 +40,16 @@ test("service machines and the labor camp teleporter", async () => {
   const ticket = u.held.find((i: any) => i instanceof sm.TicketStub);
   assert.ok(ticket && ticket.name === "Ticket #1", "a ticket");
   const btn = world.spawn<any>("/obj/machinery/button/ticket_machine", at(1));
-  assert.ok(btn instanceof sm.TicketButton);
-  btn.mapId = "test_tickets";
+  assert.ok(btn.device.isType("/obj/item/assembly/control/ticket_machine"));
+  btn.device.mapId = "test_tickets";
   btn.attackHand(u);
+  await new Promise((r) => setTimeout(r, 10));
   assert.equal(tm.currentNumber, 1, "now serving 1");
   assert.equal(tm.maptext, "1");
   // A second press does nothing until someone else takes a ticket
-  btn.cooldownUntil = 0;
+  btn.device.cooldown = false;
   btn.attackHand(u);
+  await new Promise((r) => setTimeout(r, 10));
   assert.equal(tm.currentNumber, 1);
 
   // The PDA painter repaints a PDA

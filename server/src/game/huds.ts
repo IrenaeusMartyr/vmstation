@@ -162,6 +162,9 @@ function diagOverlays(target: Atom, advanced = false): Overlay[] {
     add(battState(target.cell), 40.1);
     if (target.internalDamage) add("hudwarn", 40.2);
     add(target.diagTrackHud ?? "", 40.3);
+  } else if (target.isType("/obj/machinery/launchpad")) {
+    const mark = (target as Atom & { diagIndicator(): Overlay | null }).diagIndicator();
+    if (mark) out.push(mark);
   } else if (target.isType("/obj/machinery/door/airlock") && (target as Atom & { secondsElectrified?: number }).secondsElectrified) {
     add("electrified", 40);
   }

@@ -45,6 +45,7 @@ import path from "node:path";
 import { toggleGlassesColour } from "../client_colour";
 import { isStationLevel } from "../levels";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { suitStorageList } from "./suit_storage";
 
 // ---- clothing ----
 /** clothing_flags */
@@ -174,6 +175,7 @@ export class Clothing extends Item {
   override initialize() {
     super.initialize();
     if (this.isType("/obj/item/clothing/under")) this.sensorMode = this.hasSensor ? 3 : 0;
+    this.allowedItems = suitStorageList(this.type, this.allowedItems);
   }
   contextVerbs(user: Mob) {
     const v: { name: string; label: string }[] = [];

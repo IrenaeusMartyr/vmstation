@@ -201,6 +201,9 @@ export class Carbon extends Living {
   override fall(forced: boolean) {
     (this.loc as Turf | null)?.handleFall?.(this, forced);
   }
+  override canMobAutoclick(object: Atom, params: Record<string, number>): number {
+    return this.getActiveHeld()?.canItemAutoclick(object, params) ?? 0;
+  }
   override canMobMousedown(object: Atom | null, params: Record<string, number>): Item | null {
     return this.getActiveHeld()?.canItemMouseDown(object, params) ?? null;
   }
@@ -3617,7 +3620,7 @@ export class Human extends Carbon {
       zone: this.zoneSelected,
       moveIntent: this.moveIntent,
       throwMode: this.throwMode,
-      mouseDown: !!this.canMobMousedown(null, {}),
+      mouseDown: !!this.canMobMousedown(null, {}) || !!this.getActiveHeld()?.canItemAutoclick(null, {}),
       internals: !!this.internal,
       alerts: this.alerts(),
       eyeBlur: this.eyeBlurry,

@@ -6,6 +6,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
 import { world } from "../../engine/world";
+import { Sign } from "./signs";
 import { Structure } from "./structures";
 import { Stack } from "../items/items";
 import { registerUI } from "../ui";
@@ -21,7 +22,7 @@ function signDef(path: string): SignDef {
 /** get_bar_names(): everything the bartender can choose */
 export const barSigns = () => subtypesOf("/datum/barsign").map(signDef).filter((d) => d.name && !d.hidden);
 
-export class BarSign extends Structure {
+export class BarSign extends Sign {
   override type = "/obj/structure/sign/barsign";
   override density = false;
   panelOpen = false;

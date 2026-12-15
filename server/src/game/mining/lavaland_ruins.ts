@@ -1,6 +1,8 @@
 // The things in lavaland's ruins, ported from modules/ruins/objects_and_mobs/necropolis_gate.dm and sin_ruins.dm,
 // ruins/lavalandruin_code/puzzle.dm, mining/lavaland/ash_flora.dm, the magic mirror from structures/mirror.dm, and
 // dice with the Die of Fate (items/dice.dm, awaymissions/mission_code/Academy.dm)
+import { Flora } from "../objects/flora";
+import { Effect } from "../effects/effects";
 import { KitchenKnife } from "../items/hand_tools";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
@@ -299,7 +301,7 @@ export class CursedMoney extends Structure {
   }
 }
 /** Gluttony's wall: only the overweight get through (and morphs) */
-export class GluttonyWall extends Structure {
+export class GluttonyWall extends Effect {
   override type = "/obj/effect/gluttony";
   override canPass(mover: Movable): boolean {
     if (mover instanceof Human) {
@@ -962,7 +964,7 @@ export function puzzleImprison(prisoner: Living): boolean {
 }
 
 // ================= ash flora =================
-export class AshFlora extends Structure {
+export class AshFlora extends Flora {
   override type = "/obj/structure/flora/ash";
   harvestedName = "shortened mushrooms";
   harvestedDesc = "Some quickly regrowing mushrooms, formerly known to be quite large.";

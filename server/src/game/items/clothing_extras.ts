@@ -1,6 +1,7 @@
 // Smaller clothing behaviours: the ushanka's ear flaps, wigs you can restyle, the explorer gas mask, the cake hat,
 // which can be lit, and the reflector vest. From clothing/head/misc_special.dm, mining/equipment/explorer_gear.dm and
 // clothing/suits/armor.dm.
+import { Mask } from "./clothing_speech";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
@@ -90,9 +91,8 @@ registerUI("wig", (p, action, params) => {
 });
 
 /** The explorer gas mask: pushed out of the way it packs smaller */
-export class ExplorerMask extends Clothing {
+export class ExplorerMask extends Mask {
   override type = "/obj/item/clothing/mask/gas/explorer";
-  maskAdjusted = false;
   override initialize() {
     super.initialize();
     if (this.type === "/obj/item/clothing/mask/gas/explorer/folded") this.adjust(null);

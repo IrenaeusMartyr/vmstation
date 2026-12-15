@@ -132,9 +132,7 @@
   "vars": {
    "name": "pirate shuttle",
    "id": "pirateship",
-   "rechargeTime": {
-    "$raw": "3 MINUTES"
-   }
+   "rechargeTime": 1800
   },
   "parent": "/obj/docking_port/mobile"
  },

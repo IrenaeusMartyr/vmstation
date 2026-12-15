@@ -16,12 +16,8 @@
    "teleportSpeed": 50,
    "teleporting": false,
    "powerEfficiency": 1,
-   "mapPadId": {
-    "$raw": "\"\" as text"
-   },
-   "mapPadLinkId": {
-    "$raw": "\"\" as text"
-   }
+   "mapPadId": "",
+   "mapPadLinkId": ""
   },
   "parent": "/obj/machinery"
  }

@@ -6,6 +6,7 @@
 // leave the room vanish. A breach in the floor overloads the holodeck: it shuts down, sparks and takes a while
 // to recover. Emagging the console unlocks the restricted programs and corrupts the derezzing; silicons and admin
 // ghosts can toggle the safeties from the console.
+import { BeachBall } from "../items/toys";
 import { world } from "../../engine/world";
 import { escapeHtml as e, HOLOGRAM_1 } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -26,7 +27,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Silicon } from "../mobs/silicon";
 import { Observer } from "../mobs/observer";
-import { doSparks } from "../effects/effects";
+import { Effect, doSparks } from "../effects/effects";
 import { updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob } from "../util";
@@ -332,7 +333,7 @@ export class HolodeckComputer extends Computer implements UIHost {
 }
 
 // ---- holo_effect.dm ----
-export class HolodeckEffect extends Movable {
+export class HolodeckEffect extends Effect {
   override type = "/obj/effect/holodeck_effect";
   activate(_HC: HolodeckComputer): Atom | null {
     return null;
@@ -437,7 +438,7 @@ export class HoloEsword extends Item {
   }
 }
 /** Dodgeballs sting and sometimes floor people */
-export class Dodgeball extends Item {
+export class Dodgeball extends BeachBall {
   override type = "/obj/item/toy/beach_ball/holoball/dodgeball";
   override throwImpact(hit: Atom, TT: ThrownThing | null): boolean {
     super.throwImpact(hit, TT);

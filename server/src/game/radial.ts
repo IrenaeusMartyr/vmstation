@@ -66,6 +66,7 @@ class RadialMenu {
 
   /** set_choices(), then setup_menu() */
   setChoices(choices: RadialChoice[]) {
+    this.choices.clear();
     for (const c of choices) this.choices.set(`c_${this.choices.size}`, c);
     const zone = this.endingAngle > this.startingAngle ? this.endingAngle - this.startingAngle : 360 - this.startingAngle + this.endingAngle;
     const maxElements = Math.floor(zone / this.minAngle);
@@ -125,7 +126,14 @@ class RadialMenu {
   choose(id: string) {
     if (id === NEXT_PAGE_ID) return this.nextPage();
     const c = this.choices.get(id);
-    if (c) this.selected = c.key;
+    if (c) this.elementChosen(c.key);
+  }
+  protected elementChosen(key: string) {
+    this.selected = key;
+  }
+  /** The centre button */
+  closeButton() {
+    this.finished = true;
   }
 
   /** The custom check, every DEFAULT_CHECK_DELAY */
@@ -168,9 +176,42 @@ export async function showRadialMenu(user: Mob, anchor: Atom, choices: RadialCho
   return menu.selected;
 }
 
+/** /datum/radial_menu/persistent: stays open after a pick, handing each one to its callback; null is the centre button */
+export class PersistentRadialMenu extends RadialMenu {
+  constructor(
+    user: Mob,
+    anchor: Atom,
+    choices: RadialChoice[],
+    private readonly onPick: (choice: string | null) => void,
+    radius: number,
+  ) {
+    super(user, anchor, false, null);
+    this.radius = radius;
+    this.checkScreenBorder();
+    this.setChoices(choices);
+    byId.set(this.id, this);
+    this.show(true);
+  }
+  protected override elementChosen(key: string) {
+    this.onPick(key);
+  }
+  override closeButton() {
+    this.onPick(null);
+  }
+  /** change_choices() */
+  changeChoices(choices: RadialChoice[]) {
+    this.setChoices(choices);
+    this.show(false);
+  }
+  close() {
+    byId.delete(this.id);
+    this.hide();
+  }
+}
+
 registerUI("radial", (p, action, params) => {
   const menu = byId.get(Number(params.menu));
   if (!menu || menu.user !== p.mob) return;
-  if (action === "close") menu.finished = true;
+  if (action === "close") menu.closeButton();
   else if (action === "choose") menu.choose(String(params.choice));
 });

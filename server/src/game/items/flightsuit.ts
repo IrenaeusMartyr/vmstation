@@ -17,8 +17,8 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
-import { Clothing } from "./items";
-import { Hardsuit, HardsuitHelmet } from "./clothing_toggles";
+import { Shoes, Clothing } from "./items";
+import { Hardsuit, HardsuitHelmet } from "./hardsuits";
 import { Human } from "../mobs/human";
 import { HudType } from "../huds";
 import { hasGravity } from "../power/gravity";
@@ -548,7 +548,7 @@ class FlightpackSubsystem extends Subsystem {
 export const SSflightpacks = Master.add(new FlightpackSubsystem());
 
 // ---- the shoes ----
-export class FlightShoes extends Clothing {
+export class FlightShoes extends Shoes {
   override type = "/obj/item/clothing/shoes/flightshoes";
   suit: FlightSuit | null = null;
   active = false;

@@ -264,9 +264,11 @@
    "smoothIcon": "icons/turf/walls/rock_wall.dmi",
    "iconState": "rock2",
    "smooth": 10,
-   "canSmoothWith": {
-    "$raw": "list (/turf/closed)"
-   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed"
+    }
+   ],
    "baseturfs": {
     "$type": "/turf/open/floor/plating/ashplanet/wateryrock"
    },
@@ -668,9 +670,11 @@
    "smoothIcon": "icons/turf/walls/mountain_wall.dmi",
    "iconState": "mountainrock",
    "smooth": 10,
-   "canSmoothWith": {
-    "$raw": "list (/turf/closed)"
-   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed"
+    }
+   ],
    "baseturfs": {
     "$type": "/turf/open/floor/plating/asteroid/snow"
    },
@@ -690,9 +694,11 @@
    "smoothIcon": "icons/turf/walls/icerock_wall.dmi",
    "iconState": "icerock",
    "smooth": 10,
-   "canSmoothWith": {
-    "$raw": "list (/turf/closed)"
-   },
+   "canSmoothWith": [
+    {
+     "$type": "/turf/closed"
+    }
+   ],
    "baseturfs": {
     "$type": "/turf/open/floor/plating/asteroid/snow/ice"
    },

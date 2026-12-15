@@ -25,9 +25,7 @@
    "materials": {
     "/datum/material/iron": 500
    },
-   "breakouttime": {
-    "$raw": "1 MINUTES"
-   },
+   "breakouttime": 600,
    "armor": {
     "melee": 0,
     "bullet": 0,
@@ -64,9 +62,7 @@
     "/datum/material/iron": 150,
     "/datum/material/glass": 75
    },
-   "breakouttime": {
-    "$raw": "30 SECONDS"
-   },
+   "breakouttime": 300,
    "cuffsound": "sound/weapons/cablecuff.ogg"
   },
   "parent": "/obj/item/restraints/handcuffs"
@@ -147,9 +143,7 @@
    "lefthandFile": "icons/mob/inhands/equipment/security_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/equipment/security_righthand.dmi",
    "materials": [],
-   "breakouttime": {
-    "$raw": "45 SECONDS"
-   },
+   "breakouttime": 450,
    "trashtype": {
     "$type": "/obj/item/restraints/handcuffs/cable/zipties/used"
    },
@@ -214,9 +208,7 @@
   "vars": {
    "name": "fake handcuffs",
    "desc": "Fake handcuffs meant for gag purposes.",
-   "breakouttime": {
-    "$raw": "1 SECONDS"
-   }
+   "breakouttime": 10
   },
   "parent": "/obj/item/restraints/handcuffs"
  },
@@ -235,9 +227,7 @@
    "throwforce": 0,
    "wClass": 3,
    "slowdown": 7,
-   "breakouttime": {
-    "$raw": "30 SECONDS"
-   }
+   "breakouttime": 300
   },
   "parent": "/obj/item/restraints"
  },

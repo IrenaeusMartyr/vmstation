@@ -760,9 +760,7 @@
    "desc": "A patented Nanotrasen storage system designed for any kind of mineral sheet.",
    "icon": "icons/obj/mining.dmi",
    "iconState": "sheetsnatcher",
-   "capacity": {
-    "$raw": "300;"
-   },
+   "capacity": 300,
    "wClass": 3,
    "componentType": {
     "$type": "/datum/component/storage/concrete/stack"
@@ -1122,9 +1120,11 @@
  },
  "/obj/item/storage/belt/mining/vendor": {
   "vars": {
-   "contents": {
-    "$raw": "newlist(/obj/item/survivalcapsule)"
-   }
+   "contents": [
+    {
+     "$new": "/obj/item/survivalcapsule"
+    }
+   ]
   },
   "parent": "/obj/item/storage/belt/mining"
  },

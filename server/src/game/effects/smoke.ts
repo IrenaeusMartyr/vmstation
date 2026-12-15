@@ -3,6 +3,7 @@
 // processing ticks and then fades. Plain smoke only blocks sight; bad smoke makes people cough, drop what they hold and
 // choke, and halves the laser beams passing through; sleeping smoke puts them to sleep; chemical smoke carries
 // reagents, touching everything it covers and being breathed in. Internals, a gas mask or no need to breathe protect.
+import { Effect } from "./effects";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { distance } from "../../engine/movable";
@@ -43,7 +44,7 @@ export function hasSmokeProtection(C: Carbon): boolean {
 /** smoke_delay: a mob is smoked at most once a second */
 const smokeDelay = new WeakSet<Carbon>();
 
-export class Smoke extends Obj {
+export class Smoke extends Effect {
   override type = "/obj/effect/particle_effect/smoke";
   override anchored = true;
   amount = 4;

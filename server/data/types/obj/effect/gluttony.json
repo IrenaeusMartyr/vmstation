@@ -7,9 +7,7 @@
    "density": true,
    "iconState": "blob",
    "icon": "icons/mob/blob.dmi",
-   "color": {
-    "$raw": "rgb(145, 150, 0)"
-   }
+   "color": "#919600"
   },
   "parent": "/obj/effect"
  }

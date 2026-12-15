@@ -93,9 +93,7 @@
    "showInRoundend": false,
    "showInAntagpanel": false,
    "showNameInCheckAntagonists": true,
-   "duration": {
-    "$raw": "2 MINUTES"
-   }
+   "duration": 1200
   },
   "parent": "/datum/antagonist"
  },

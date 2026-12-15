@@ -2,6 +2,7 @@
 // smashing anything dense in its path and running people through, and is deleted once it reaches its destination or
 // leaves the level. An aimed rod heads for its target first. A Research Director can suplex it, and a rod-form wizard
 // is thrown out of it. The wizard's rod (rod_form.dm) carries its wizard, goes only so far, and bounces off antimagic.
+import { Effect } from "./effects";
 import { world } from "../../engine/world";
 import { Trait } from "../../engine/traits";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -29,7 +30,7 @@ export function spawnRod<T extends ImmovableRod = ImmovableRod>(type: string, st
   }
 }
 
-export class ImmovableRod extends Obj {
+export class ImmovableRod extends Effect {
   override type = "/obj/effect/immovablerod";
   override density = true;
   override anchored = true;

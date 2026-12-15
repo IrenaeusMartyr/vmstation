@@ -56,9 +56,7 @@
   "vars": {
    "name": "bluespace cryptographic sequencer",
    "desc": "It's a blue card with a magnetic strip attached to some circuitry. It appears to have some sort of transmitter attached to it.",
-   "color": {
-    "$raw": "rgb(40, 130, 255)"
-   },
+   "color": "#2882ff",
    "proxCheck": false
   },
   "parent": "/obj/item/card/emag"

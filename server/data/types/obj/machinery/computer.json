@@ -853,9 +853,7 @@
     "Chief Medical Officer"
    ],
    "maxRelativePositions": 30,
-   "openedPositions": {
-    "$raw": "list();"
-   },
+   "openedPositions": [],
    "lightColor": "#6496FA"
   },
   "parent": "/obj/machinery/computer"

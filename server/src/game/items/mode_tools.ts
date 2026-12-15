@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
-import { screwdriverAttack } from "./hand_tools";
+import { Screwdriver, Wirecutters } from "./hand_tools";
 
 interface Swap {
   to: string;
@@ -29,7 +29,7 @@ const SWAPS: Record<string, Swap> = {
   "/obj/item/cautery/advanced": { to: "/obj/item/surgicaldrill/advanced", sound: "sound/items/welderdeactivate.ogg", msg: () => "You focus the lensess, it is now set to drilling mode.", light: [1, "#FA8282"] },
 };
 
-export class ModeTool extends Item {
+const modeTool = (Base: new () => Item) => class ModeTool extends Base {
   override initialize() {
     super.initialize();
     const light = SWAPS[this.type]?.light;
@@ -47,9 +47,8 @@ export class ModeTool extends Item {
     this.qdel();
     user.putInActiveHand(next);
   }
-  /** the screw bit goes for the eyes as a screwdriver does; the cutting jaws make short work of handcuffs */
+  /** the cutting jaws make short work of handcuffs */
   override attack(target: Mob, user: Mob) {
-    if (this.type === "/obj/item/screwdriver/power" && screwdriverAttack(this, target, user)) return;
     if (this.type === "/obj/item/wirecutters/power" && target instanceof Human && target.slots.handcuffed) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} cuts ${e(target.name)}'s restraints with ${e(this.name)}!</span>`);
       const cuffs = target.slots.handcuffed;
@@ -59,5 +58,5 @@ export class ModeTool extends Item {
     }
     return super.attack(target, user);
   }
-}
-for (const p of Object.keys(SWAPS)) registerType(p, ModeTool);
+};
+for (const p of Object.keys(SWAPS)) registerType(p, modeTool(p === "/obj/item/screwdriver/power" ? Screwdriver : p === "/obj/item/wirecutters/power" ? Wirecutters : Item));

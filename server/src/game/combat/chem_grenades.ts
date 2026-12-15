@@ -6,6 +6,7 @@
 // Large casings take bigger containers and slime extracts, cryo and pyro casings cool or heat the mix, and advanced
 // release casings go off again and again, a little at a time. The premade ones come with their beakers from the
 // original's Initialize() (server/data/chem_grenades.json)
+import { Mask } from "../items/clothing_speech";
 import path from "node:path";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -359,7 +360,7 @@ export class MoustacheGrenade extends ChemGrenade {
 }
 
 /** fakemoustache/sticky: stuck on for a minute */
-export class StickyMoustache extends Clothing {
+export class StickyMoustache extends Mask {
   override type = "/obj/item/clothing/mask/fakemoustache/sticky";
   unstickTime = 600;
   override initialize() {

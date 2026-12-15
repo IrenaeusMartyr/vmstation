@@ -4,6 +4,7 @@
 // clearing pests, sometimes raising yield and potency) and bring the resources home, which become honeycomb and
 // new bees. A queen injected with a reagent passes it to her bees and honey. Anyone who isn't bee-friendly
 // (a podperson, or someone in thick suit and hat) gets stung for opening the apiary.
+import { PoisonAnimal } from "../mobs/animals/spiders";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -55,7 +56,7 @@ export function beeFriendly(m: Mob): boolean {
 }
 
 // ---- the bees ----
-export class Bee extends HostileAnimal {
+export class Bee extends PoisonAnimal {
   override type = "/mob/living/simple_animal/hostile/poison/bees";
   /** The reagent the bee carries (its id), or null */
   beegent: string | null = null;
@@ -98,7 +99,7 @@ export class Bee extends HostileAnimal {
     if (!R || !REAGENTS.has(R)) return;
     this.beegent = R;
     this.name = this.realName = `${this.isqueen ? "queen bee" : "bee"} (${reagentName(R)})`;
-    (this as Bee & { poisonType?: string | null }).poisonType = null;
+    this.poisonType = null;
     this.generateBeeVisuals();
   }
   /** reagent_incompatible() */

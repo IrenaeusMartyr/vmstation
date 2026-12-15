@@ -32,7 +32,7 @@ import { SSticker } from "../ticker";
 import { priorityAnnounce, setSecurityLevel } from "../announce";
 import { equipOutfit, landmarks } from "../jobs";
 import { ACCESS } from "../access";
-import { doSparks } from "../effects/effects";
+import { Effect, doSparks } from "../effects/effects";
 import { explosion } from "../explosion";
 import { Paper } from "../items/paperwork";
 import { Subsystem, Master } from "../../controllers/master";
@@ -1251,7 +1251,7 @@ export class Ratvar extends ClockworkStructure {
 }
 
 // ---- the celestial rifts and the servant blockers ----
-export class CogsRift extends Structure {
+export class CogsRift extends Effect {
   override type = "/obj/effect/clockwork/city_of_cogs_rift";
   override density = true;
   override initialize() {
@@ -1307,7 +1307,7 @@ export class CogsRift extends Structure {
   }
 }
 /** "No man's land": servants can't cross these arrows, except going the way they point */
-export class ServantBlocker extends Structure {
+export class ServantBlocker extends Effect {
   override type = "/obj/effect/clockwork/servant_blocker";
   override density = true;
   override initialize() {

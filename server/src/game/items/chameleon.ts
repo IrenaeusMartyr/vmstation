@@ -2,6 +2,7 @@
 // any other item of its kind; holding or wearing one also gives the outfit action, which dresses every chameleon item
 // on you as a job's outfit at once. An EMP scrambles the look every second for half a minute, and the broken ones
 // never stop. The drone's holographic hat can turn into a mask and back, or pick a random look
+import { Mask } from "./clothing_speech";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -406,7 +407,7 @@ world.events.on("empAct", (I: unknown) => {
 });
 
 /** /obj/item/clothing/mask/chameleon: the voice changer speaks with the ID's name */
-class ChameleonMask extends Clothing {
+class ChameleonMask extends Mask {
   override type = "/obj/item/clothing/mask/chameleon";
   vchange = 1;
   override attackSelf(user: Mob) {

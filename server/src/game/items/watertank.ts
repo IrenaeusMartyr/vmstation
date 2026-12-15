@@ -2,6 +2,7 @@
 // your hand; the nozzle only ever sits in the tank or in its wearer's hands. The water tank, the janitor's cleaner
 // tank and the operator's tank spray through a mister; the firefighter tank's nozzle is an extinguisher that swaps
 // to a resin launcher and a resin foamer. The backpack chemical injector doses its wearer while it's on
+import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -292,7 +293,7 @@ export class AtmosNozzle extends Extinguisher implements TankNozzle {
 }
 
 /** /obj/effect/resin_container */
-export class ResinContainer extends Obj {
+export class ResinContainer extends Effect {
   override type = "/obj/effect/resin_container";
   /** Smoke(): four tiles' worth of resin foam */
   smoke() {

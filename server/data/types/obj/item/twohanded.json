@@ -463,9 +463,14 @@
    "wClass": 3,
    "maxAmount": 90,
    "active": false,
-   "actionsTypes": {
-    "$raw": "list(/datum/action/item_action/rcl_col,/datum/action/item_action/rcl_gui,)"
-   },
+   "actionsTypes": [
+    {
+     "$type": "/datum/action/item_action/rcl_col"
+    },
+    {
+     "$type": "/datum/action/item_action/rcl_gui"
+    }
+   ],
    "colors": [
     "red",
     "yellow",

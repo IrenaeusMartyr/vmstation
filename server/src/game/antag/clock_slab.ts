@@ -24,7 +24,7 @@ import { defineStatus, applyStatus, hasStatus, removeStatus, type StatusEffect }
 import { getOrgan } from "../medical/organs";
 import { findGhost } from "../medical/medical";
 import { registerUI } from "../ui";
-import { doSparks } from "../effects/effects";
+import { Effect, doSparks } from "../effects/effects";
 import { log, LogCategory } from "../../log";
 import { pick, prob, pTheir, pThem, pTheyre } from "../util";
 import { initial } from "../../engine/typetree";
@@ -43,13 +43,33 @@ import {
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
 
+// ---- the base clockwork item ----
+export class ClockworkItem extends Item {
+  override type = "/obj/item/clockwork";
+  clockworkDesc = "";
+  override initialize() {
+    super.initialize();
+    clockObjects.add(this);
+  }
+  override destroy() {
+    clockObjects.delete(this);
+    super.destroy();
+  }
+  override examine(user: Mob) {
+    const desc = this.desc;
+    if ((isServant(user) || user instanceof Observer) && this.clockworkDesc) this.desc = this.clockworkDesc;
+    const out = super.examine(user);
+    this.desc = desc;
+    return out;
+  }
+}
+
 // ---- the clockwork slab (clockwork_slab.dm) ----
 /** A quickbound scripture path from the typetree's list */
 const scripturePath = (v: unknown) => (v && typeof v === "object" && "$type" in v ? (v as { $type: string }).$type : (v as string | null) ?? null);
 
-export class ClockworkSlab extends Item {
+export class ClockworkSlab extends ClockworkItem {
   override type = "/obj/item/clockwork/slab";
-  clockworkDesc = "";
   /** What the slab is busy with, if anything */
   busy: string | null = null;
   /** Admin slabs need no power and have no scripture locks */
@@ -71,7 +91,6 @@ export class ClockworkSlab extends Item {
   linking: Atom | null = null;
   override initialize() {
     super.initialize();
-    clockObjects.add(this);
     this.quickbound = (this.quickbound as unknown[]).map(scripturePath);
     this.updateQuickbind();
     SSobj.processing.add(this);
@@ -296,29 +315,8 @@ registerUI("clockwork_slab", (p, action, params) => {
   slab.openUI(user);
 });
 
-// ---- the base clockwork item and effect ----
-export class ClockworkItem extends Item {
-  override type = "/obj/item/clockwork";
-  clockworkDesc = "";
-  override initialize() {
-    super.initialize();
-    clockObjects.add(this);
-  }
-  override destroy() {
-    clockObjects.delete(this);
-    super.destroy();
-  }
-  override examine(user: Mob) {
-    const desc = this.desc;
-    if ((isServant(user) || user instanceof Observer) && this.clockworkDesc) this.desc = this.clockworkDesc;
-    const out = super.examine(user);
-    this.desc = desc;
-    return out;
-  }
-}
-
 // ---- sigils (clock_sigils.dm) ----
-export class Sigil extends Structure {
+export class Sigil extends Effect {
   override type = "/obj/effect/clockwork/sigil";
   override density = false;
   clockworkDesc = "A sigil of some purpose.";

@@ -18,7 +18,7 @@ import { getDNA } from "./genetics/dna";
 import { defineStatus, applyStatus, hasStatus } from "./status_effects";
 import { registerUI } from "./ui";
 import { addVerb } from "./verbs";
-import { doSparks } from "./effects/effects";
+import { Effect, doSparks } from "./effects/effects";
 import { explosion } from "./explosion";
 import { log, LogCategory } from "../log";
 import { pick } from "./util";
@@ -207,7 +207,7 @@ addVerb({ name: "immortality", label: "Resurrection", category: "Immortality", a
 } });
 
 // ---- the meat grinder ----
-export class MeatGrinder extends Obj {
+export class MeatGrinder extends Effect {
   override type = "/obj/effect/meatgrinder";
   override density = true;
   override anchored = true;

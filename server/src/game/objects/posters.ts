@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
-import { Sign } from "./structures";
+import { Sign } from "./signs";
 import { pick } from "../util";
 import type { Overlay } from "@vmstation/shared";
 import type { Picture } from "../items/camera";

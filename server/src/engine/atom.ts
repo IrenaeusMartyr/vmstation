@@ -105,6 +105,7 @@ export class Atom extends Datum {
   private _alpha = 255;
   private _pixelX = 0;
   private _pixelY = 0;
+  private _pixelZ = 0;
   private _overlays: Overlay[] = [];
   private _turn = 0;
   private _scaleY = 1;
@@ -161,6 +162,9 @@ export class Atom extends Datum {
   set pixelX(v: number) { if (v !== this._pixelX) { this._pixelX = v || 0; this.changed(); } }
   get pixelY() { return this._pixelY; }
   set pixelY(v: number) { if (v !== this._pixelY) { this._pixelY = v || 0; this.changed(); } }
+  /** pixel_z: height above the floor, drawn as pixel_y is */
+  get pixelZ() { return this._pixelZ; }
+  set pixelZ(v: number) { if (v !== this._pixelZ) { this._pixelZ = v || 0; this.changed(); } }
   get turn() { return this._turn; }
   set turn(v: number) { if (v !== this._turn) { this._turn = v; this.changed(); } }
   /** Vertical squish. Dwarves are 0.8. Feet stay on the floor */
@@ -249,7 +253,7 @@ export class Atom extends Datum {
     if (this.color) a.color = this.color;
     if (this.alpha !== 255) a.alpha = this.alpha;
     if (this.pixelX) a.px = this.pixelX;
-    if (this.pixelY) a.py = this.pixelY;
+    if (this.pixelY + this.pixelZ) a.py = this.pixelY + this.pixelZ;
     if (this._overlays.length) a.overlays = this._overlays;
     if (this.turn) a.turn = this.turn;
     if (this.scaleY !== 1) a.scale = this.scaleY;

@@ -1,13 +1,14 @@
 // Changeling mutations, ported from modules/antagonists/changeling/powers/mutations.dm: the arm blade, the
 // tentacle and the organic shield (an arm reformed into a weapon, and back again), and the organic space suit and
 // chitinous armor (grown over the body, and cast off again).
+import { parentOf } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml, BulletAct } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Mob } from "../../engine/mob";
 import { Intent, NODROP } from "../../engine/mob";
-import { registerType } from "../../engine/registry";
+import { classFor, registerType } from "../../engine/registry";
 import { Item, type AttackType } from "../../engine/item";
 import { dirOffset, dirTo } from "@vmstation/shared";
 import { Carbon, Human, type SlotName } from "../mobs/human";
@@ -489,7 +490,7 @@ class ChitinousArmorPower extends OrganicSuit {
 }
 
 /** The organic suits and helmets: stuck on, and gone once they come off */
-class OrganicClothing extends Clothing implements GrownItem {
+const organicClothing = (Base: new () => Clothing) => class OrganicClothing extends Base implements GrownItem {
   override initialize() {
     super.initialize();
     this.itemFlags |= NODROP;
@@ -504,10 +505,10 @@ class OrganicClothing extends Clothing implements GrownItem {
     super.dropped(user);
     this.qdel();
   }
-}
+};
 
 /** /obj/item/clothing/suit/space/changeling: keeps its wearer breathing */
-class OrganicSpaceSuit extends OrganicClothing {
+class OrganicSpaceSuit extends organicClothing(Clothing) {
   override type = "/obj/item/clothing/suit/space/changeling";
   override initialize() {
     super.initialize();
@@ -528,6 +529,6 @@ registerType("/obj/item/gun/magic/tentacle", Tentacle);
 registerType("/obj/item/projectile/tentacle", TentacleProjectile);
 registerType("/obj/item/shield/changeling", ChangelingShield);
 registerType("/obj/item/clothing/suit/space/changeling", OrganicSpaceSuit);
-for (const path of ["/obj/item/clothing/head/helmet/space/changeling", "/obj/item/clothing/suit/armor/changeling", "/obj/item/clothing/head/helmet/changeling"]) registerType(path, OrganicClothing);
+for (const path of ["/obj/item/clothing/head/helmet/space/changeling", "/obj/item/clothing/suit/armor/changeling", "/obj/item/clothing/head/helmet/changeling"]) registerType(path, organicClothing(classFor(parentOf(path)!) as new () => Clothing));
 
 for (const power of [ChitinousArmorPower, OrganicSpaceSuitPower, ArmBladePower, OrganicShieldPower, TentaclePower]) registerChangelingPower(power);

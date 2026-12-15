@@ -3,6 +3,7 @@
 // also walks unseen through the dark (shadow walk), dodges bullets in the shadows, eats lights with its arm blade,
 // and its heart of darkness brings it back from the dead if the body is left in the dark. Eat the heart and you
 // get the blade; let it revive you and you become one of the shadow people.
+import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -136,7 +137,7 @@ export class ShadowWalkSpell extends TargetedSpell {
 registerSpell(SHADOWWALK, ShadowWalkSpell as unknown as new () => Spell);
 
 /** /obj/effect/dummy/phased_mob/shadow: the darkness a shadow walker moves through */
-export class ShadowPhase extends Obj {
+export class ShadowPhase extends Effect {
   override type = "/obj/effect/dummy/phased_mob/shadow";
   override anchored = true;
   override density = false;

@@ -229,9 +229,7 @@
    "pdaMsgs": [],
    "rcMsgs": [],
    "decryptkey": "password",
-   "calibrating": {
-    "$raw": "15 MINUTES"
-   }
+   "calibrating": 9000
   },
   "parent": "/obj/machinery/telecomms"
  },

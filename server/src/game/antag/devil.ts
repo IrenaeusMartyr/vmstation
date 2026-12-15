@@ -24,7 +24,7 @@ import { MobSpawn } from "../mob_spawn";
 import { fullyReplaceCharacterName } from "../mobs/naming";
 import { IdCard } from "../items/items";
 import { HostileAnimal } from "../mobs/simple";
-import { Paper } from "../items/paperwork";
+import { Book, Paper } from "../items/paperwork";
 import { AntagDatum, allAntags, registerAntag, printPlayer, printObjectives } from "./antag";
 import { Silicon } from "../mobs/silicon";
 import { keyName } from "../investigate";
@@ -1582,7 +1582,7 @@ world.events.on("hellboundCheck", (m: Mob, out: { hellbound: boolean }) => {
 });
 
 // ---- the Codex Gigas ----
-export class CodexGigas extends Item {
+export class CodexGigas extends Book {
   override type = "/obj/item/book/codex_gigas";
   inUse = false;
   current = "";

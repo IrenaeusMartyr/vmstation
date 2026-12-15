@@ -47,9 +47,10 @@ test("airlock cycling and door buttons", async () => {
   // A bolt button finds its airlock by id_tag
   const door = world.spawn<any>("/obj/machinery/door/airlock", at(2), { idTag: "permabolt_test" });
   door.hasPower = () => true;
-  const bolt = world.spawn<any>("/obj/machinery/button/door", here, { id: "permabolt_test", normaldoorcontrol: 1, specialfunctions: 4 });
+  const bolt = world.spawn<any>("/obj/machinery/button/door", here, { mapId: "permabolt_test", normaldoorcontrol: 1, specialfunctions: 4 });
   bolt.hasPower = () => true;
   bolt.stat = 0;
   bolt.attackHand(user);
+  await ticks(1);
   assert.ok(door.locked, "bolted by the button");
 });

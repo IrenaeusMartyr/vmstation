@@ -525,6 +525,10 @@ export class Turf extends Atom {
       (item as Item & { placeTurf(T: Turf, user: Mob): unknown }).placeTurf(this, user);
       return true;
     }
+    if (item.isType("/obj/item/stack/pipe_cleaner_coil") ? this.canHaveCabling() : item.isType("/obj/item/twohanded/rcl")) {
+      (item as Item & { layPipeCleaner(T: Turf, user: Mob): void }).layPipeCleaner(this, user);
+      return item.isType("/obj/item/stack/pipe_cleaner_coil");
+    }
     return false;
   }
 

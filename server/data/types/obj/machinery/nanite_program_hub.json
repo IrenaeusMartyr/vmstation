@@ -13,9 +13,26 @@
    "density": true,
    "currentCategory": "Main",
    "detailView": false,
-   "categories": {
-    "$raw": "list( list(name = \"Utility Nanites\"), list(name = \"Medical Nanites\"), list(name = \"Sensor Nanites\"), list(name = \"Augmentation Nanites\"), list(name = \"Suppression Nanites\"), list(name = \"Weaponized Nanites\") )"
-   }
+   "categories": [
+    {
+     "name": "Utility Nanites"
+    },
+    {
+     "name": "Medical Nanites"
+    },
+    {
+     "name": "Sensor Nanites"
+    },
+    {
+     "name": "Augmentation Nanites"
+    },
+    {
+     "name": "Suppression Nanites"
+    },
+    {
+     "name": "Weaponized Nanites"
+    }
+   ]
   },
   "parent": "/obj/machinery"
  }

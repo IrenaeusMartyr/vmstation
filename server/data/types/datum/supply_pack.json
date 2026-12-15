@@ -900,9 +900,11 @@
    "name": "Monkey Cube Crate",
    "desc": "Stop monkeying around! Contains seven monkey cubes. Just add water!",
    "cost": 2000,
-   "contains": {
-    "$raw": "list (/obj/item/storage/box/monkeycubes)"
-   },
+   "contains": [
+    {
+     "$type": "/obj/item/storage/box/monkeycubes"
+    }
+   ],
    "crateType": {
     "$type": "/obj/structure/closet/crate"
    },
@@ -1931,9 +1933,14 @@
    "name": "NT-75 Electromagnetic Power Inducers Crate",
    "desc": "No rechargers? No problem, with the NT-75 EPI, you can recharge any standard cell-based equipment anytime, anywhere. Contains two Inducers.",
    "cost": 2000,
-   "contains": {
-    "$raw": "list(/obj/item/inducer/sci {cell_type = /obj/item/stock_parts/cell/inducer_supply; opened = 0}, /obj/item/inducer/sci {cell_type = /obj/item/stock_parts/cell/inducer_supply; opened = 0})"
-   },
+   "contains": [
+    {
+     "$type": "/obj/item/inducer/sci{\"cellType\": {\"$type\": \"/obj/item/stock_parts/cell/inducer_supply\"}, \"opened\": 0}"
+    },
+    {
+     "$type": "/obj/item/inducer/sci{\"cellType\": {\"$type\": \"/obj/item/stock_parts/cell/inducer_supply\"}, \"opened\": 0}"
+    }
+   ],
    "crateName": "inducer crate",
    "crateType": {
     "$type": "/obj/structure/closet/crate/engineering/electrical"

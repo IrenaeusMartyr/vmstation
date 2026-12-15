@@ -1,6 +1,7 @@
 // Everyday gear that was just sitting there doing nothing: medical stacks, fire extinguishers, paper bins,
 // implanters, energy swords, two-handed weapons, lighters + cigarettes, the bike horn, pinpointers, the GPS,
 // mesons/thermals, monkey cubes, crayons and stethoscopes. Each one a little port of its original .dm
+import { Effect } from "../effects/effects";
 import { TurfWet } from "../turfs/wet_floor";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { getButchering } from "../components/butchering";
@@ -19,7 +20,7 @@ import { Item, SuicideDamage, type AttackType } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
-import { Stack } from "./items";
+import { Clothing, Stack } from "./items";
 import { Snack } from "../reagents/containers";
 import { Living } from "../mobs/living";
 import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
@@ -300,7 +301,7 @@ export function stepTowards(W: Atom, T: Turf) {
 }
 
 /** /obj/effect/particle_effect/water (effects_water.dm): a puff of spray that splashes whatever it bumps into */
-export class WaterParticle extends Obj {
+export class WaterParticle extends Effect {
   override type = "/obj/effect/particle_effect/water";
   override anchored = true;
   life = 15;
@@ -804,7 +805,7 @@ function dirTowards(a: Turf, b: Turf) {
 }
 
 // ---- stethoscope ----
-export class Stethoscope extends Item {
+export class Stethoscope extends Clothing {
   override type = "/obj/item/clothing/neck/stethoscope";
   override attack(target: Mob, user: Mob) {
     if (!(target instanceof Human)) return super.attack(target, user);

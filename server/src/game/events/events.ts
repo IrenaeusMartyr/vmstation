@@ -35,7 +35,7 @@ import { prompts } from "../input";
 import { R_FUN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { ShuttleLoan } from "./shuttle_loan";
-import { RoundEvent, durationDs, getActivePlayerCount, runningEvents } from "./round_event";
+import { RoundEvent, getActivePlayerCount, runningEvents } from "./round_event";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
 /** /datum/round_event_control */
@@ -510,7 +510,7 @@ class EventSubsystem extends Subsystem {
     const v = typeExists(e.path) ? resolvedVars(e.path) : {};
     const maxOccurrences = this.cantRun.has(e.id) ? 0 : Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
     if ((this.counts.get(e.id) ?? 0) >= maxOccurrences) return false;
-    const earliestDs = v.earliestStart !== undefined ? durationDs(v.earliestStart, 12000) : (e.earliest ?? 0) * 600;
+    const earliestDs = v.earliestStart !== undefined ? Number(v.earliestStart) : (e.earliest ?? 0) * 600;
     if (earliestDs >= (Date.now() - SSticker.roundStartedAt) / 100) return false;
     if (!!(v.wizardevent ?? e.wizard) !== this.wizardMode) return false;
     if (playersAmt < Number(v.minPlayers ?? e.minPlayers ?? 0)) return false;

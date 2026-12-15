@@ -13,7 +13,7 @@ import { typeExists, isSubtype, initial } from "../../engine/typetree";
 import { ChangeTurfFlag } from "../../engine/turf";
 import { Mineral } from "../turfs/turfs";
 import { Machinery } from "../machinery/machinery";
-import { Stack } from "../items/items";
+import { Card, Stack } from "../items/items";
 import { Human } from "../mobs/human";
 import type { UIHost } from "../ui";
 import type { Atom } from "../../engine/atom";
@@ -348,7 +348,7 @@ export class MiningVendor extends MineralMachine implements UIHost {
 }
 
 /** /obj/item/card/mining_access_card: swiped on an ID, it adds mining access */
-export class MiningAccessCard extends Item {
+export class MiningAccessCard extends Card {
   override type = "/obj/item/card/mining_access_card";
   override afterAttack(AM: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
     super.afterAttack(AM, user, proximity, params);

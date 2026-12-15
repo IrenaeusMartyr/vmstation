@@ -20,14 +20,6 @@ const MINOR_INSANITY_PEN = 5, MAJOR_INSANITY_PEN = 10;
 interface EventDef { name: string; description: string; moodChange: number; timeoutMs: number; hidden: boolean; specialScreenObj: string | null; specialScreenReplace: boolean }
 const EVENTS = new Map<string, EventDef>();
 
-/** "4 MINUTES" / "30 SECONDS" / deciseconds -> milliseconds */
-function timeoutMs(v: unknown): number {
-  if (typeof v === "number") return v * 100;
-  const raw = v && typeof v === "object" && "$raw" in v ? String((v as { $raw: string }).$raw) : "";
-  const m = raw.match(/([\d.]+)\s*(MINUTES|SECONDS)/);
-  return m ? Number(m[1]) * (m[2] === "MINUTES" ? 60_000 : 1000) : 0;
-}
-
 export function loadMoodEvents() {
   Human.sanityOf = (h) => moodOf(h)?.sanity;
   // the mood + sanity HUD icons (set here rather than at import time, Human may not exist yet)
@@ -42,7 +34,7 @@ export function loadMoodEvents() {
       name,
       description: String(v.description ?? ""),
       moodChange: Number(v.moodChange ?? 0),
-      timeoutMs: timeoutMs(v.timeout),
+      timeoutMs: Number(v.timeout ?? 0) * 100,
       hidden: v.hidden === true,
       specialScreenObj: typeof v.specialScreenObj === "string" ? v.specialScreenObj : null,
       specialScreenReplace: v.specialScreenReplace !== false,

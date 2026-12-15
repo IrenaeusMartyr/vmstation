@@ -2,10 +2,12 @@
 // them while they're in range and line of sight. Lose sight and the beam drops; cross another medical beam and the
 // two cancel out in a rather large explosion. Don't cross the streams. The exosuit version is mounted on a medical
 // mech (mecha/medical_tools.ts)
+import { Gun } from "./weapons";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
+import { addFingerprint } from "../forensics";
+import { FeedbackType, SSblackbox } from "../blackbox";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
@@ -36,7 +38,7 @@ function line(a: Turf, b: Turf): Turf[] {
   return out;
 }
 
-export class MedBeam extends Item {
+export class MedBeam extends Gun {
   override type = "/obj/item/gun/medbeam";
   currentTarget: Living | null = null;
   lastCheck = 0;
@@ -73,7 +75,7 @@ export class MedBeam extends Item {
     }
     this.currentTarget = null;
   }
-  /** process_fire(): lock onto someone */
+  /** The beam locks onto someone */
   fireAt(target: Atom) {
     if (this.currentTarget) this.loseTarget();
     if (!(target instanceof Living)) return;
@@ -83,22 +85,18 @@ export class MedBeam extends Item {
     this.active = true;
     this.currentBeam = beam(src, target, "medbeam", "icons/effects/beam.dmi", 6000, this.maxRange + 2, "/obj/effect/ebeam/medical");
   }
-  override afterAttack(target: Atom, user: Mob) {
-    if (this.mounted) return;
+  override processFire(target: Atom, user: Mob) {
+    if (user instanceof Living) addFingerprint(this, user);
     this.fireAt(target);
-    void user;
-  }
-  override attack(target: Mob, _user: Mob) {
-    if (this.mounted) return;
-    this.fireAt(target);
+    SSblackbox.recordFeedback(FeedbackType.Tally, "gun_fired", 1, this.type);
   }
   process() {
     const src = this.source();
     if (!this.mounted && !(src instanceof Living)) return this.loseTarget(), undefined;
     const t = this.currentTarget;
     if (!t || !src) return this.loseTarget(), undefined;
-    if (Date.now() <= this.lastCheck + this.checkDelay * 100) return undefined;
-    this.lastCheck = Date.now();
+    if (world.time <= this.lastCheck + this.checkDelay) return undefined;
+    this.lastCheck = world.time;
     const d = Math.max(Math.abs(src.x - t.x), Math.abs(src.y - t.y));
     if (d > this.maxRange || src.z !== t.z || !this.losCheck(src, t)) {
       this.loseTarget();

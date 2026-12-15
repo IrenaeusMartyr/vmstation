@@ -23,7 +23,7 @@ import { Door } from "../machinery/doors";
 import { Closet } from "../objects/structures";
 import { Cell } from "../power/cell";
 import { beam } from "../effects/beam";
-import { doSparks } from "../effects/effects";
+import { Effect, doSparks } from "../effects/effects";
 import { SmokeSpread } from "../effects/smoke";
 import { doTeleport, TELEPORT_CHANNEL_MAGIC } from "../effects/teleport";
 import { edgeTarget } from "../effects/edge";
@@ -1158,7 +1158,7 @@ export class Knock extends AoeTurfSpell {
 }
 
 /** The wizard's forcefield: only its wizard, and the magic-proof, can pass */
-export class WizardForcefield extends Obj {
+export class WizardForcefield extends Effect {
   override type = "/obj/effect/forcefield/wizard";
   override anchored = true;
   override density = true;
@@ -1211,7 +1211,7 @@ export class Forcewall extends TargetedSpell {
 // ---- ethereal jaunt (ethereal_jaunt.dm) ----
 
 /** /obj/effect/dummy/phased_mob/spell_jaunt: the invisible holder the jaunter moves around in */
-export class SpellJaunt extends Obj {
+export class SpellJaunt extends Effect {
   override type = "/obj/effect/dummy/phased_mob/spell_jaunt";
   override anchored = true;
   override density = false;

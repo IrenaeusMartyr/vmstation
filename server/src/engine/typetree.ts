@@ -85,7 +85,16 @@ export function allTypes(): IterableIterator<[string, TypeDef]> {
   return types.entries();
 }
 
-export function typeExists(p: string) {
+/** A modified type, `/obj/item/foo{amount = 5}` in DM, written `/obj/item/foo{"amount": 5}`: its path and the vars on top */
+export function modifiedType(p: string): { path: string; vars: Record<string, unknown> } | null {
+  if (!p.endsWith("}")) return null;
+  const brace = p.indexOf("{");
+  return brace > 0 ? { path: p.slice(0, brace), vars: JSON.parse(p.slice(brace)) as Record<string, unknown> } : null;
+}
+
+export function typeExists(p: string): boolean {
+  const modified = modifiedType(p);
+  if (modified) return typeExists(modified.path);
   return types.has(p) || tryFallback(p);
 }
 
@@ -94,6 +103,7 @@ export function typeDef(p: string): TypeDef | undefined {
 }
 
 export function parentOf(p: string): string | null {
+  if (p.endsWith("}")) return modifiedType(p)?.path ?? null;
   const def = types.get(p);
   if (def) return def.parent;
   const cut = p.lastIndexOf("/");
@@ -154,4 +164,10 @@ export function define<T = unknown>(name: string): T {
 /** A type path var's path: a plain string, or the {$type} the extractor writes for a bare path */
 export function pathOf(v: unknown): string | null {
   return typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null;
+}
+
+/** `contents = newlist(...)`: the paths a type is made holding */
+export function newlistContents(type: string): string[] {
+  const contents = resolvedVars(type).contents;
+  return Array.isArray(contents) ? contents.map((c) => (c as { $new?: string }).$new).filter((p): p is string => !!p && typeExists(p)) : [];
 }

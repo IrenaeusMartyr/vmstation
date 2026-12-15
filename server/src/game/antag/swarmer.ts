@@ -3,6 +3,7 @@
 // machines, and use what they gather to build traps, barricades and more swarmers. They don't kill: anyone in
 // their way gets energy-cuffed and teleported somewhere else on the station. They refuse to touch anything that
 // would wreck the station outright (the engine, the AI's comms, the nuke, airlocks to space...)
+import { Structure } from "../objects/structures";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Intent, Stat, type Mob, type MobAction } from "../../engine/mob";
@@ -466,7 +467,7 @@ export class SwarmerShell extends MobSpawn {
 }
 
 /** A trap that shocks anything living but a swarmer, without hurting it, then falls apart */
-export class SwarmerTrap extends Obj {
+export class SwarmerTrap extends Structure {
   override type = "/obj/structure/swarmer/trap";
   override crossed(thing: Movable, oldLoc: Atom | null) {
     if (thing instanceof Living && !(thing instanceof Swarmer)) {
@@ -479,7 +480,7 @@ export class SwarmerTrap extends Obj {
   }
 }
 /** Barricades: walls to everyone but swarmers */
-export class SwarmerBlockade extends Obj {
+export class SwarmerBlockade extends Structure {
   override type = "/obj/structure/swarmer/blockade";
   override canPass(mover: Movable) {
     return mover instanceof Swarmer || mover.isType("/obj/item/projectile/beam/disabler");

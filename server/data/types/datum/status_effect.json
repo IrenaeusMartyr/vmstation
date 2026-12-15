@@ -52,9 +52,7 @@
  "/datum/status_effect/antimagic": {
   "vars": {
    "id": "antimagic",
-   "duration": {
-    "$raw": "10 SECONDS"
-   },
+   "duration": 100,
    "examineText": "<span class='notice'>They seem to be covered in a dull, grey aura.</span>"
   },
   "parent": "/datum/status_effect"
@@ -296,12 +294,8 @@
   "vars": {
    "id": "Good Music",
    "alertType": null,
-   "duration": {
-    "$raw": "6 SECONDS"
-   },
-   "tickInterval": {
-    "$raw": "1 SECONDS"
-   },
+   "duration": 60,
+   "tickInterval": 10,
    "statusType": 3
   },
   "parent": "/datum/status_effect"
@@ -558,9 +552,7 @@
  "/datum/status_effect/regenerative_core": {
   "vars": {
    "id": "Regenerative Core",
-   "duration": {
-    "$raw": "1 MINUTES"
-   },
+   "duration": 600,
    "statusType": 2,
    "alertType": {
     "$type": "/obj/screen/alert/status_effect/regenerative_core"
@@ -924,9 +916,7 @@
  "/datum/status_effect/throat_soothed": {
   "vars": {
    "id": "throat_soothed",
-   "duration": {
-    "$raw": "60 SECONDS"
-   },
+   "duration": 600,
    "statusType": 3,
    "alertType": null
   },

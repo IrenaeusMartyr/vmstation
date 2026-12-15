@@ -2,6 +2,7 @@
 // A chassis first takes its limbs in any order. Each limb shows as an overlay. Once every limb is attached the frame
 // becomes dense and the ordered steps begin: tools, boards, stock parts and stacks, each with a back key to undo it.
 // The step lists and messages are extracted from the original by tools/scripts/port-scripts/extract_mech_construction.py.
+import { MechaPart } from "./mecha_parts";
 import path from "node:path";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
@@ -48,7 +49,7 @@ function matches(item: Item, key: Key | undefined): boolean {
   return item.toolBehaviour === key.tool;
 }
 
-export class MechChassis extends Item {
+export class MechChassis extends MechaPart {
   override type = "/obj/item/mecha_parts/chassis";
   /** Limbs still to attach. Empty once the frame is complete */
   remainingParts: string[] = [];

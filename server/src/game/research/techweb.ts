@@ -51,17 +51,6 @@ export type PointList = Record<string, number>;
 const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v) : []);
 const typeOf = (v: unknown) => (typeof v === "string" ? v : pathOf(v));
 
-/** Design costs the dm parser choked on ("list (a = 1, b = 2)" with a space) come through as $raw text */
-function designMaterials(raw: unknown): Record<string, number> {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const out: Record<string, number> = {};
-  for (const [k, n] of Object.entries(raw as Record<string, unknown>)) {
-    if (k === "$raw" && typeof n === "string") {
-      for (const m of n.matchAll(/(\/datum\/material\/\w+)\s*=\s*(\d+)/g)) out[m[1]] = Number(m[2]);
-    } else if (Number.isFinite(Number(n))) out[k] = Number(n);
-  }
-  return out;
-}
 function numberList(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
@@ -108,7 +97,7 @@ export class Design {
     if (typeof v.desc === "string") D.desc = v.desc;
     if (typeof v.id === "string") D.id = v.id;
     if (typeof v.buildType === "number") D.buildType = v.buildType;
-    D.materials = designMaterials(v.materials);
+    D.materials = numberList(v.materials);
     if (typeof v.constructionTime === "number") D.constructionTime = v.constructionTime;
     const bp = typeOf(v.buildPath);
     D.buildPath = bp && typeExists(bp) ? bp : null;
