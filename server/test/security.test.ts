@@ -280,7 +280,7 @@ test("security: secrets, sign-in, sessions, addresses and logs", async () => {
   fs.rmSync(tmp, { recursive: true, force: true });
 
   // ---- H11, L4: the installers ----
-  const service = fs.readFileSync(path.join(ROOT, "build/install-service.sh"), "utf8");
+  const service = fs.readFileSync(path.join(ROOT, "build/install/install-service.sh"), "utf8");
   assert.match(service, /chown -R root:root "\$PREFIX"/, "the code is root's");
   assert.match(service, /ProtectSystem=strict\nReadWritePaths=\$PREFIX\/logs \$PREFIX\/server\/data\/runtime/);
   assert.ok(!/ln -sf? "\$PREFIX\/build\/vmstation\.mjs"/.test(service), "sudo vmstation is not a file the service can write");

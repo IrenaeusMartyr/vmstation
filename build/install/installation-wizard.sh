@@ -7,15 +7,16 @@
 #
 # On a machine it has set up before:
 #
-#   sudo ~vmserver/vmstation/build/installation-wizard.sh            choose the steps from a list
-#   sudo ~vmserver/vmstation/build/installation-wizard.sh --game     download and install the newest version
-#   sudo ~vmserver/vmstation/build/installation-wizard.sh --deps     Debian's packages, Node.js and the npm packages
+#   sudo ~vmserver/vmstation/build/install/installation-wizard.sh            choose the steps from a list
+#   sudo ~vmserver/vmstation/build/install/installation-wizard.sh --game     download and install the newest version
+#   sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps     Debian's packages, Node.js and the npm packages
 #
 # Every step can be run again: it keeps what is there and changes what is out of date. Two accounts come out of it.
 # vmserver is yours: it logs in, may use sudo and owns the git checkout. vmstation runs the game, can't log in and
-# can't change the game's code (build/install-service.sh).
+# can't change the game's code (build/install/install-service.sh).
 #
-# build/update-server.sh is the way to update a server with people on it: it waits for the round to end.
+# build/install/update-server.sh is the way to update a server with people on it: it waits for the round to end.
+# build/uninstall.sh takes away again what this has set up.
 #
 # From the environment: REPO (the git address it suggests), NODE_MAJOR (the Node.js release line), ACME_SERVER (another
 # certificate authority, such as Let's Encrypt's staging server for a rehearsal).
@@ -28,6 +29,11 @@ INSTALLED="${VMSTATION_PREFIX:-/opt/vmstation}"
 DEFAULT_REPO="https://github.com/IrenaeusMartyr/vmstation.git"
 NODE_MAJOR="${NODE_MAJOR:-24}"
 NODE_OLDEST=22
+SERVICE_FILE="/etc/systemd/system/vmstation.service"
+# An update that is waiting for the round's end, and the file that is there while it replaces the game
+UPDATE_UNIT="vmstation-update"
+UPDATE_INSTALLING="/run/vmstation-update.installing"
+BUILD_LOG="/var/log/vmstation-update-build.log"
 ANSWERS="/etc/vmstation-wizard.conf"
 SITE="/etc/nginx/sites-available/vmstation"
 WEBROOT="/var/www/letsencrypt"
@@ -178,7 +184,7 @@ settings_to_service() {
 }
 SETTINGS_CHANGED=""
 
-need_code() { [ -f "$CHECKOUT/build/install-service.sh" ] || die "The game isn't in $CHECKOUT yet. Run the 'code' step first."; }
+need_code() { [ -f "$CHECKOUT/build/install/install-service.sh" ] || die "The game isn't in $CHECKOUT yet. Run the 'code' step first."; }
 need_admin_user() { id "$ADMIN_USER" >/dev/null 2>&1 || die "There is no $ADMIN_USER account yet. Run the 'user' step first."; }
 
 load_answers() {
@@ -189,7 +195,7 @@ load_answers() {
   done < "$ANSWERS"
 }
 save_answers() {
-  printf '%s\n' "# What build/installation-wizard.sh was told" "DOMAIN=$DOMAIN" "ALIASES=$ALIASES" "CLOUDFLARE=$CLOUDFLARE" > "$ANSWERS"
+  printf '%s\n' "# What build/install/installation-wizard.sh was told" "DOMAIN=$DOMAIN" "ALIASES=$ALIASES" "CLOUDFLARE=$CLOUDFLARE" > "$ANSWERS"
   chmod 0644 "$ANSWERS"
 }
 
@@ -402,14 +408,18 @@ step_user() {
   fi
 }
 
+remove_website_rules() {
+  local rule
+  while rule="$(ufw status numbered | grep -F '# vmstation website' | tail -n 1 | grep -oP '^\[\s*\K[0-9]+')"; do ufw --force delete "$rule" >/dev/null; done
+}
 step_firewall() {
   need ufw curl python3
-  local port ports=() rule
+  local port ports=()
   mapfile -t ports < <({ sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }'; awk '{ print $4 }' <<< "${SSH_CONNECTION:-}"; } | grep -xE '[0-9]+' | sort -u)
   [ ${#ports[@]} -gt 0 ] || ports=(22)
   for port in "${ports[@]}"; do ufw allow "$port/tcp" comment SSH; done
   # The website's rules, made afresh: the choice and Cloudflare's addresses both change
-  while rule="$(ufw status numbered | grep -F '# vmstation website' | tail -n 1 | grep -oP '^\[\s*\K[0-9]+')"; do ufw --force delete "$rule" >/dev/null; done
+  remove_website_rules
   if [ "$CLOUDFLARE" = y ]; then
     say "With Cloudflare in front, the website can be closed to everyone else, so nobody can attack this machine around it."
     if yes "Let only Cloudflare reach the website?" y; then
@@ -453,7 +463,7 @@ EOF
 }
 
 git_in() { as_admin git -C "$CHECKOUT" "$@"; }
-has_server() { git_in cat-file -e "origin/$1:build/install-service.sh" 2>/dev/null; }
+has_server() { git_in cat-file -e "origin/$1:build/install/install-service.sh" 2>/dev/null; }
 step_code() {
   need git ca-certificates python3
   need_admin_user
@@ -512,7 +522,7 @@ step_code() {
     good "Updated:"
     whats_new "$before" "$after"
   fi
-  # build/update-server.sh reads it from there
+  # build/install/update-server.sh reads it from there
   if [ "$(setting GIT_REPO)" != "$repo" ]; then change_settings <<< "GIT_REPO=$repo"; fi
 }
 whats_new() { git_in log --format='  %h %s' "$1..$2" | cut -c1-110 | head -n 15 || true; }
@@ -709,7 +719,7 @@ write_site() {
   names="$DOMAIN${ALIASES:+ $ALIASES}"
   has_ipv6 && v6=1
   {
-    echo "# Written by build/installation-wizard.sh, which writes it anew each time its https step is run"
+    echo "# Written by build/install/installation-wizard.sh, which writes it anew each time its https step is run"
     if [ "$CLOUDFLARE" = y ]; then
       echo "# Players come through Cloudflare, which says who they are. It is believed from its own addresses only"
       cloudflare_ranges | sed 's/.*/set_real_ip_from &;/'
@@ -855,14 +865,17 @@ step_service() {
   if id "$ADMIN_USER" >/dev/null 2>&1; then adduser --quiet "$ADMIN_USER" vmstation; fi
   good "The game is up."
 }
-# Builds the checkout into place and starts it. build/update-server.sh uses it too. Returns whether the game came up
+# Builds the checkout into place and starts it. build/install/update-server.sh uses it too. Returns whether the game came up
 install_game() {
   if systemctl is-active --quiet vmstation; then systemctl stop vmstation || return 1; fi
   # A newer version may add to the database, which the game's own user isn't allowed to
   case "$(setting DB_ENABLED) $(setting DB_HOST)" in
     "true 127.0.0.1"|"true localhost") mariadb "$(setting DB_NAME)" < "$CHECKOUT/server/database/schema.sql" || return 1 ;;
   esac
-  bash "$CHECKOUT/build/install-service.sh" || return 1
+  # A failed update may go back to a version from before build/install
+  local installer="$CHECKOUT/build/install/install-service.sh"
+  [ -f "$installer" ] || installer="$CHECKOUT/build/install-service.sh"
+  bash "$installer" || return 1
   local port waited=0
   port="$(setting PORT)"
   say "Waiting for the station to load..."
@@ -969,9 +982,9 @@ finish() {
   fi
   if [ -n "${CHOSEN[https]:-}" ] && [ "$CLOUDFLARE" = y ]; then say "At Cloudflare, SSL/TLS must be Full (strict). 'Always Use HTTPS' can stay off: nginx does that."; fi
   if [ -n "${CHOSEN[user]:-}" ]; then say "Log in as $ADMIN_USER from now on, and try it before you close this window."; fi
-  if [ -f "$CHECKOUT/build/installation-wizard.sh" ]; then
+  if [ -f "$CHECKOUT/build/install/installation-wizard.sh" ]; then
     say "To update the game later, when the round being played has ended:"
-    say "  sudo $CHECKOUT/build/update-server.sh"
+    say "  sudo $CHECKOUT/build/install/update-server.sh"
   fi
 }
 
@@ -1035,8 +1048,8 @@ main() {
   finish
 }
 
-# The whole file has been read by the time this runs, so the code step can replace it. build/update-server.sh reads
-# it for its functions alone; piped in from curl, it has no name
+# The whole file has been read by the time this runs, so the code step can replace it. update-server.sh and
+# build/uninstall.sh read it for its functions alone; piped in from curl, it has no name
 if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
   main "$@"
   exit

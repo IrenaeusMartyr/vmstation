@@ -1188,7 +1188,7 @@ test("featurefix", async () => {
     for (const x of [H, chef, pen, wrench, crowbar, knife, hollow]) x.qdel();
   }
 
-  // The word about an update, which build/update-server.sh gives through the console: everyone on is told, and so is
+  // The word about an update, which build/install/update-server.sh gives through the console: everyone on is told, and so is
   // whoever joins until it is called off. The script reads the phase and the connected players from `status`
   {
     const { runConsoleLine } = await import("../src/console/console");

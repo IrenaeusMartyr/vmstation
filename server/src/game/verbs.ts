@@ -4,8 +4,8 @@ import { prompts } from "./input";
 import { refused } from "./refusals";
 import { VERBS, addVerb, type Verb } from "./verb_registry";
 import { toggleSensors } from "./huds";
-import type { Player } from "../net/player";
-import { UP, DOWN, S2C, type StatTab } from "@vmstation/shared";
+import { appearanceTo, type Player } from "../net/player";
+import { UP, DOWN, S2C, type ContextAtom, type ContextItem, type ContextPacket, type StatTab } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -111,13 +111,13 @@ export function statTabsFor(p: Player): StatTab[] {
 }
 
 /** Admin right click entries other modules add (the verbs that take a mob or an atom) */
-export const adminContextItems: ((p: Player, target: Atom) => { label: string; verb: string; args?: Record<string, unknown> }[])[] = [];
+export const adminContextItems: ((p: Player, target: Atom) => ContextItem[])[] = [];
 
 /** The verbs one atom offers on the right click menu */
 function contextItems(p: Player, target: Atom) {
   const mob = p.mob!;
   const id = target.id;
-  const items: { label: string; verb: string; args?: Record<string, unknown> }[] = [{ label: "Examine", verb: "examine", args: { id } }];
+  const items: ContextItem[] = [{ label: "Examine", verb: "examine", args: { id } }];
   // verb_pickup(): set src in oview(1), on the floor next to you
   if (mob instanceof Living && target instanceof Item && !target.anchored && target.loc?.isTurf() && mob.adjacent(target)) items.push({ label: "Pick up", verb: "pickup", args: { id } });
   if (mob instanceof Living && mob.hasPullVerb && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
@@ -144,10 +144,14 @@ function contextMenu(p: Player, id: number) {
     return;
   }
   const t = target.getTurf();
-  const others: Atom[] = t ? [...t.contents].reverse().filter((a) => a !== target && a.name && a.invisibility <= mob.seeInvisible && !a.isType("/obj/effect/landmark")) : [];
+  const visible = (a: Atom) => a.invisibility <= mob.seeInvisible && ((a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo?.(mob) ?? true);
+  const others: Atom[] = t ? [...t.contents].reverse().filter((a) => a !== target && a.name && visible(a) && !a.isType("/obj/effect/landmark")) : [];
   if (t && t !== target) others.push(t);
-  const atoms = [target, ...others].slice(0, 20).map((a) => ({ id: a.id, name: a.name, items: contextItems(p, a) }));
-  p.send("context", { id, name: target.name, items: atoms[0].items, atoms });
+  const atoms = [target, ...others].slice(0, 20).map((a): ContextAtom => {
+    const { icon, state, dir, color, alpha, overlays } = appearanceTo(mob, a);
+    return { id: a.id, name: a.name, items: contextItems(p, a), look: { icon, state, dir, color, alpha, overlays } };
+  });
+  p.send("context", { id, name: target.name, items: atoms[0].items, atoms } satisfies ContextPacket);
 }
 
 function needsMob(p: Player) {

@@ -1,18 +1,11 @@
 // The right click menu: the verbs of everything on a tile, asked of the server and shown where the mouse was
+import type { ContextAtom, ContextItem, ContextPacket } from "@vmstation/shared";
 import { h } from "../ui/dom";
+import { iconImg } from "./icons";
 import { net } from "./net";
 
-interface ContextItem {
-  label: string;
-  verb: string;
-  args?: Record<string, unknown>;
-}
-export interface ContextPacket {
-  id: number;
-  name: string;
-  items: ContextItem[];
-  atoms?: { id: number; name: string; items: ContextItem[] }[];
-}
+/** Three quarters of a tile: small, and a crayon can still be told from a pen */
+const PREVIEW_SIZE = 24;
 
 let pos = { x: 0, y: 0 };
 /** Where the next menu opens, on the page */
@@ -38,13 +31,14 @@ export function showContext(d: ContextPacket, bounds: DOMRect) {
   shown?.remove();
   const el = h("div", { class: "context-menu", style: { left: `${pos.x}px`, top: `${pos.y}px` } });
   const verbLink = (it: ContextItem) => h("a", { onclick: () => { net.verb(it.verb, it.args ?? {}); el.remove(); } }, it.label);
-  if (!d.atoms || d.atoms.length < 2) {
-    el.append(h("div", { class: "head" }, d.name), ...d.items.map(verbLink));
+  const named = ({ name, look }: ContextAtom) => h("span", { class: "named" }, iconImg(look.icon, look.state, { ...look, size: PREVIEW_SIZE }), name);
+  if (d.atoms.length < 2) {
+    el.append(h("div", { class: "head" }, named(d.atoms[0])), ...d.items.map(verbLink));
   } else {
     // Several things on the tile: one entry each, its verbs in a submenu (BYOND's right click)
     for (const a of d.atoms) {
       const sub = h("div", { class: "context-menu sub" }, ...a.items.map(verbLink));
-      el.append(h("div", { class: "entry" }, h("span", null, a.name), h("span", { class: "arrow" }, "\u25B8"), sub));
+      el.append(h("div", { class: "entry" }, named(a), h("span", { class: "arrow" }, "\u25B8"), sub));
     }
   }
   document.body.append(el);

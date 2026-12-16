@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Updates a server that build/installation-wizard.sh set up, without cutting a round short:
+# Updates a server that build/install/installation-wizard.sh set up, without cutting a round short:
 #
-#   sudo ~vmserver/vmstation/build/update-server.sh            download the newest version and install it at the round's end
-#   sudo ~vmserver/vmstation/build/update-server.sh --now      install it at once, which ends the round
-#   sudo ~vmserver/vmstation/build/update-server.sh --cancel   call off an update that is waiting
+#   sudo ~vmserver/vmstation/build/install/update-server.sh            download the newest version and install it at the round's end
+#   sudo ~vmserver/vmstation/build/install/update-server.sh --now      install it at once, which ends the round
+#   sudo ~vmserver/vmstation/build/install/update-server.sh --cancel   call off an update that is waiting
 #
 # The version comes from VMSTATION_GIT_REPO (.env, or .env.local), on the branch that the checkout is on. It is built
 # in the checkout first, so a version that doesn't build never gets near the running server. The players are told
@@ -24,10 +24,9 @@ fi
 # shellcheck source=installation-wizard.sh
 source "$WIZARD"
 
-UNIT="vmstation-update"
-SERVICE_FILE="/etc/systemd/system/vmstation.service"
+UNIT="$UPDATE_UNIT"
 # There while files are being replaced: the update can't be called off then
-INSTALLING="/run/vmstation-update.installing"
+INSTALLING="$UPDATE_INSTALLING"
 # How often the server is looked at, and how long nobody may be on before a round counts as over, in seconds
 LOOK_EVERY="${LOOK_EVERY:-2}"
 EMPTY_FOR="${EMPTY_FOR:-300}"
@@ -61,7 +60,7 @@ check_server() {
   fi
   if [ ! -d "$CHECKOUT/.git" ]; then
     problem "There is no git checkout of the game in $CHECKOUT." code
-  elif [ ! -f "$CHECKOUT/build/install-service.sh" ] || [ ! -f "$CHECKOUT/package.json" ]; then
+  elif [ ! -f "$CHECKOUT/build/install/install-service.sh" ] || [ ! -f "$CHECKOUT/package.json" ]; then
     problem "The checkout in $CHECKOUT isn't whole." code
   elif [ "$(stat -c %U "$CHECKOUT/.git")" != "$ADMIN_USER" ]; then
     problem "$CHECKOUT belongs to $(stat -c %U "$CHECKOUT/.git") and not to $ADMIN_USER: sudo chown -R $ADMIN_USER:$ADMIN_USER $CHECKOUT"
@@ -203,7 +202,7 @@ fetch() {
   git_in -c advice.diverging=false merge -q --ff-only "origin/$branch" || die "The checkout has commits of its own that origin/$branch doesn't, so it can't be brought up to date by itself. Merge them in $CHECKOUT first."
   say "New:"
   whats_new "$OLD" HEAD
-  local log="/var/log/vmstation-update-build.log"
+  local log="$BUILD_LOG"
   say "Trying to build it. The running server isn't touched..."
   # Behind the game in line for the processor and the disk
   # shellcheck disable=SC2016 # the inner shell expands it
@@ -246,7 +245,7 @@ update() {
   new="$(git_in rev-parse HEAD)"
   # Called off, the script alone gets the signal, and has time to tell the players
   systemd-run --quiet --unit="$UNIT" --collect --property=KillMode=mixed --description="/vm/station update" --setenv=VMSTATION_PREFIX="$INSTALLED" --setenv=LOOK_EVERY="$LOOK_EVERY" --setenv=EMPTY_FOR="$EMPTY_FOR" \
-    /bin/bash "$CHECKOUT/build/update-server.sh" --apply "$OLD" "$when"
+    /bin/bash "$CHECKOUT/build/install/update-server.sh" --apply "$OLD" "$when"
   follow "$new"
 }
 

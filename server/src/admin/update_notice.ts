@@ -1,4 +1,4 @@
-// The word to the players that a new version of the game is about to be installed. build/update-server.sh gives it
+// The word to the players that a new version of the game is about to be installed. build/install/update-server.sh gives it
 // through the console (`vmstation announceupdate`), then waits for the round to end
 import { addConsoleCommand } from "../console/console";
 import { world } from "../engine/world";
@@ -16,7 +16,7 @@ const notice = (text: string) => `<span class='boldannounce'>${text}</span>`;
 
 addConsoleCommand({
   name: "announceupdate",
-  help: "announceupdate [cancel] - tell the players that an update is installed when the round ends (build/update-server.sh does this)",
+  help: "announceupdate [cancel] - tell the players that an update is installed when the round ends (build/install/update-server.sh does this)",
   run: (a) => {
     if (a[0] === "cancel") {
       if (!waiting) return "no update was announced";

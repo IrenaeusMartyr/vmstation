@@ -1,7 +1,7 @@
 // Loads the converted .dmi spritesheets (png + json) on demand and works out which frame to draw.
 // frame index = state.offset + frame * dirs + dirIndex, same layout byond uses
 import Phaser from "phaser";
-import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon, parseBlendedIcon, type MaskedIcon } from "@vmstation/shared";
+import { DMI_DIR_ORDER, NORTH, SOUTH, EAST, WEST, parseMaskedIcon, parseBlendedIcon, type MaskedIcon, type Overlay } from "@vmstation/shared";
 
 export interface StateDef {
   offset: number;
@@ -220,56 +220,68 @@ export function isAnimated(def: StateDef | undefined) {
 // ---- DOM rendering (hud slots in windows, chat icons, storage windows) ----
 const domCache = new Map<string, string>();
 
-/** Draws an icon state into a data url. overlays are drawn on top (tinted if coloured) */
-export async function iconDataUrl(icon: string, state: string, dir = SOUTH, overlays: { icon: string; state: string; color?: string; dir?: number; px?: number; py?: number; layer?: number }[] = [], color?: string): Promise<string | null> {
+/** Draws an icon state into a data url, its overlays with it as the map does (underlays, tints, offsets and all) */
+export async function iconDataUrl(icon: string, state: string, dir = SOUTH, overlays: Overlay[] = [], color?: string): Promise<string | null> {
   const key = JSON.stringify([icon, state, dir, overlays, color]);
   const hit = domCache.get(key);
   if (hit) return hit;
-  // Overlays in layer order, each at its pixel offset (BYOND's pixel_y points up)
-  const layers: { icon: string; state: string; color?: string; dir?: number; px?: number; py?: number }[] = [{ icon, state, color, dir }, ...[...overlays].sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0))];
-  let canvas: HTMLCanvasElement | null = null;
-  for (const l of layers) {
+  const main: Overlay = { icon, state, color };
+  const drawn: { l: Overlay; meta: DmiMeta; def: StateDef }[] = [];
+  for (const l of [main, ...overlays]) {
     const meta = await loadIcon(l.icon);
-    if (!meta) continue;
-    const def = meta.states[l.state];
-    if (!def) continue;
+    const def = meta?.states[l.state];
+    if (meta && def) drawn.push({ l, meta, def });
+  }
+  if (!drawn.length) return null;
+  // The picture is as big as the icon itself, or as its first overlay if the icon is empty
+  const canvas = document.createElement("canvas");
+  canvas.width = drawn[0].meta.width;
+  canvas.height = drawn[0].meta.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  // A layer under 0 is an underlay
+  drawn.sort((a, b) => (a.l.layer ?? 0) - (b.l.layer ?? 0));
+  for (const { l, meta: { width, height, columns }, def } of drawn) {
     const img = images.get(l.icon)!;
-    if (!canvas) {
-      canvas = document.createElement("canvas");
-      canvas.width = meta.width;
-      canvas.height = meta.height;
-    }
     const idx = frameIndex(def, l.dir || dir, 0);
-    const sx = (idx % meta.columns) * meta.width;
-    const sy = Math.floor(idx / meta.columns) * meta.height;
+    const [cx, cy, cw, ch] = l.crop ?? [0, 0, width, height];
+    const sx = (idx % columns) * width + cx;
+    const sy = Math.floor(idx / columns) * height + cy;
     const tmp = document.createElement("canvas");
-    tmp.width = meta.width;
-    tmp.height = meta.height;
+    tmp.width = width;
+    tmp.height = height;
     const tctx = tmp.getContext("2d")!;
-    tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
+    tctx.drawImage(img, sx, sy, cw, ch, cx, cy, cw, ch);
     if (l.color && l.color[0] === "#") {
       // Multiply tint but keep the alpha, the byond way
       tctx.globalCompositeOperation = "multiply";
       tctx.fillStyle = l.color.length === 4 ? `#${[...l.color.slice(1)].map((c) => c + c).join("")}` : l.color;
-      tctx.fillRect(0, 0, tmp.width, tmp.height);
+      tctx.fillRect(0, 0, width, height);
       tctx.globalCompositeOperation = "destination-in";
-      tctx.drawImage(img, sx, sy, meta.width, meta.height, 0, 0, meta.width, meta.height);
+      tctx.drawImage(img, sx, sy, cw, ch, cx, cy, cw, ch);
     }
-    canvas.getContext("2d")!.drawImage(tmp, l.px ?? 0, -(l.py ?? 0));
+    // Every sprite stands on the tile's bottom left corner, and pixel_y points up. Scaled and turned around its middle
+    ctx.save();
+    ctx.globalAlpha = (l.alpha ?? 255) / 255;
+    ctx.translate((l.px ?? 0) + width / 2, canvas.height - (l.py ?? 0) - height / 2);
+    if (l.turn) ctx.rotate((l.turn * Math.PI) / 180);
+    if (l.resize) ctx.scale(l.resize, l.resize);
+    ctx.drawImage(tmp, -width / 2, -height / 2);
+    ctx.restore();
   }
-  if (!canvas) return null;
   const url = canvas.toDataURL();
   domCache.set(key, url);
   return url;
 }
 
 /** An <img> that fills itself in once the icon loads */
-export function iconImg(icon: string, state: string, opts: { dir?: number; size?: number; overlays?: { icon: string; state: string; color?: string }[]; title?: string } = {}) {
+export function iconImg(icon: string, state: string, opts: { dir?: number; size?: number; overlays?: Overlay[]; color?: string; alpha?: number; title?: string } = {}) {
   const img = document.createElement("img");
   img.className = "dmi-icon";
   img.width = img.height = opts.size ?? 32;
   if (opts.title) img.title = opts.title;
-  void iconDataUrl(icon, state, opts.dir ?? SOUTH, opts.overlays ?? []).then((u) => {
+  if (opts.alpha !== undefined) img.style.opacity = String(opts.alpha / 255);
+  void iconDataUrl(icon, state, opts.dir ?? SOUTH, opts.overlays ?? [], opts.color).then((u) => {
     if (u) img.src = u;
   });
   return img;

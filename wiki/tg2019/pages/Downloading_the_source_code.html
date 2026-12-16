@@ -23,10 +23,10 @@ To fix this, you need to:
 </li>
 <li> Copy over your .env.local file and the server/data/runtime folder
 </li>
-<li> Run <tt>build/install.sh</tt> and <tt>build/build.sh</tt> again
+<li> Run <tt>build/install/install.sh</tt> and <tt>build/build.sh</tt> again
 </li></ul>
 <p>If you're using git, <tt>git status</tt> shows which files differ from the downloaded ones, and a reset hard against the master branch followed by the two scripts above does the same job.
-</p><p>The other usual cause is an update which added a library: the code is new but the libraries are the old ones. Running build/install.sh after every update avoids it.
+</p><p>The other usual cause is an update which added a library: the code is new but the libraries are the old ones. Running build/install/install.sh after every update avoids it.
 </p>
 <h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
 <p>To get a simple server running first
@@ -35,7 +35,7 @@ To fix this, you need to:
 </li>
 <li> Open a terminal in the folder it is in
 </li>
-<li> Run <tt>build/install.sh</tt> and wait until it finishes. It downloads the libraries the game uses, which usually takes a few minutes the first time.
+<li> Run <tt>build/install/install.sh</tt> and wait until it finishes. It downloads the libraries the game uses, which usually takes a few minutes the first time.
 </li>
 <li> Run <tt>build/build.sh</tt>. This builds the part of the game which runs in the players' browsers and checks the server's code. There is no .dmb at the end of it. The server is run from its source.
 </li>

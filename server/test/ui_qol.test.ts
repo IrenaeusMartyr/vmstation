@@ -71,4 +71,11 @@ test("interface conveniences", async () => {
   const ctx = sent.reverse().find(([k]) => k === "context")![1];
   assert.ok(ctx.atoms.length >= 3 && ctx.atoms[0].id === crayon.id, "the crayon first, then the box and the floor");
   assert.ok(ctx.atoms.some((a: any) => a.id === other.id) && ctx.atoms.some((a: any) => a.id === at(1).id));
+  // Each with its picture, as this viewer sees it
+  assert.deepEqual([ctx.atoms[0].look.icon, ctx.atoms[0].look.state], [crayon.icon, crayon.iconState]);
+  assert.ok(ctx.atoms.every((a: any) => a.look.icon && a.look.state !== undefined));
+  // What is there for somebody else only isn't listed
+  (other as any).visibleTo = () => false;
+  runVerb(client, "context", { id: crayon.id });
+  assert.ok(!sent.reverse().find(([k]) => k === "context")![1].atoms.some((a: any) => a.id === other.id));
 });

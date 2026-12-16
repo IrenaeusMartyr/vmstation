@@ -99,6 +99,26 @@ export interface Appearance {
   lights?: { range: number; power: number; color: string }[];
 }
 
+/** The right click menu: what is on the tile, the clicked thing first, and what can be done to each */
+export interface ContextPacket {
+  id: number;
+  name: string;
+  items: ContextItem[];
+  atoms: ContextAtom[];
+}
+export interface ContextItem {
+  label: string;
+  verb: string;
+  args?: Record<string, unknown>;
+}
+export interface ContextAtom {
+  id: number;
+  name: string;
+  items: ContextItem[];
+  /** The little picture beside its name */
+  look: Pick<Appearance, "icon" | "state" | "dir" | "color" | "alpha" | "overlays">;
+}
+
 export interface AtomSnapshot extends Appearance {
   id: number;
   x: number;

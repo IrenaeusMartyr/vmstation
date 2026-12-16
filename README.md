@@ -20,7 +20,8 @@ www.vmstation.net/wiki     the wiki
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
 | `.env` | the settings (+ `.env.testing`, `.env.local` overrides) |
-| `build/` | shell scripts: the installation wizard, update-server, install, build, run, dev, test, setup-db, mapedit |
+| `build/` | shell scripts: build, run, dev, test, setup-db, mapedit, uninstall |
+| `build/install/` | what sets a server up and keeps it up to date: the installation wizard, update-server, install, install-service |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
@@ -34,7 +35,7 @@ You need Node.js 22 or newer. MariaDB is optional (see Settings), and Python 3 o
 conversion scripts.
 
 ```bash
-build/install.sh          # npm install
+build/install/install.sh          # npm install
 build/build.sh            # build the client, typecheck the server
 build/run.sh              # run the server. type `help` for console commands
 ```
@@ -64,7 +65,7 @@ Tests use `.env.testing`. They live in `server/test/`, one file per system, and 
 On a new machine, as root:
 
 ```bash
-wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/installation-wizard.sh
+wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/install/installation-wizard.sh
 bash installation-wizard.sh
 ```
 
@@ -74,16 +75,16 @@ asks for the settings, shows the DNS records (and can make them at Cloudflare), 
 runs the game as a service behind nginx. Every step can be left out, and run again later:
 
 ```bash
-sudo ~vmserver/vmstation/build/installation-wizard.sh          # choose the steps
-sudo ~vmserver/vmstation/build/installation-wizard.sh --deps   # update Debian's packages, Node.js and the npm packages
+sudo ~vmserver/vmstation/build/install/installation-wizard.sh          # choose the steps
+sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps   # update Debian's packages, Node.js and the npm packages
 ```
 
 To update the game, with people on it or not:
 
 ```bash
-sudo ~vmserver/vmstation/build/update-server.sh            # install the newest version when the round ends
-sudo ~vmserver/vmstation/build/update-server.sh --now      # install it at once, which ends the round
-sudo ~vmserver/vmstation/build/update-server.sh --cancel   # call off an update that is waiting
+sudo ~vmserver/vmstation/build/install/update-server.sh            # install the newest version when the round ends
+sudo ~vmserver/vmstation/build/install/update-server.sh --now      # install it at once, which ends the round
+sudo ~vmserver/vmstation/build/install/update-server.sh --cancel   # call off an update that is waiting
 ```
 
 It downloads from `VMSTATION_GIT_REPO` (`.env`, or `.env.local`), on the branch the checkout is on, and builds the new
@@ -92,13 +93,23 @@ the background, so the window can be closed. The update goes in when the round e
 been on for five minutes. If the new version doesn't start, the one before it is put back. The machine itself is never
 restarted.
 
+To take the game off the machine again:
+
+```bash
+sudo ~vmserver/vmstation/build/uninstall.sh               # says what it found, asks, and keeps a backup in /root
+sudo ~vmserver/vmstation/build/uninstall.sh --no-backup
+```
+
+It deletes the game, its service and settings, the website and its certificate, the database and the checkout. Node.js,
+nginx, certbot and MariaDB, the swap space and the `vmserver` account are kept unless you say otherwise.
+
 ## Running it as a service (Linux)
 
 On a machine you set up yourself, or that isn't Debian:
 
 
 ```bash
-sudo build/install-service.sh   # installs to /opt/vmstation and starts the vmstation systemd service
+sudo build/install/install-service.sh   # installs to /opt/vmstation and starts the vmstation systemd service
 sudo vmstation                  # the server console: recent logs, then live, and every console command
 sudo vmstation who              # one console command
 sudo vmstation logs             # follow the service's output

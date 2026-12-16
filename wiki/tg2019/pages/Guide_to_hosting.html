@@ -26,15 +26,17 @@
 </li>
 <li class="toclevel-1 tocsection-10"><a href="#Updating"><span class="tocnumber">8</span> <span class="toctext">Updating</span></a>
 </li>
-<li class="toclevel-1 tocsection-11"><a href="#What_to_back_up"><span class="tocnumber">9</span> <span class="toctext">What to back up</span></a>
+<li class="toclevel-1 tocsection-11"><a href="#Uninstalling"><span class="tocnumber">9</span> <span class="toctext">Uninstalling</span></a>
 </li>
-<li class="toclevel-1 tocsection-12"><a href="#Logs_and_privacy"><span class="tocnumber">10</span> <span class="toctext">Logs and privacy</span></a>
+<li class="toclevel-1 tocsection-12"><a href="#What_to_back_up"><span class="tocnumber">10</span> <span class="toctext">What to back up</span></a>
 </li>
-<li class="toclevel-1 tocsection-13"><a href="#DNS_records"><span class="tocnumber">11</span> <span class="toctext">DNS records</span></a>
+<li class="toclevel-1 tocsection-13"><a href="#Logs_and_privacy"><span class="tocnumber">11</span> <span class="toctext">Logs and privacy</span></a>
 </li>
-<li class="toclevel-1 tocsection-14"><a href="#Opening_hours"><span class="tocnumber">12</span> <span class="toctext">Opening hours</span></a>
+<li class="toclevel-1 tocsection-14"><a href="#DNS_records"><span class="tocnumber">12</span> <span class="toctext">DNS records</span></a>
 </li>
-<li class="toclevel-1 tocsection-15"><a href="#Players_and_bans"><span class="tocnumber">13</span> <span class="toctext">Players and bans</span></a>
+<li class="toclevel-1 tocsection-15"><a href="#Opening_hours"><span class="tocnumber">13</span> <span class="toctext">Opening hours</span></a>
+</li>
+<li class="toclevel-1 tocsection-16"><a href="#Players_and_bans"><span class="tocnumber">14</span> <span class="toctext">Players and bans</span></a>
 </li>
 </ul>
 </div>
@@ -55,7 +57,7 @@
 <h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
 <p><b>The short way:</b> on a new machine with Debian 13 (a rented one will do), the installation wizard does everything on this page. As root:
 </p>
-<pre>wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/installation-wizard.sh
+<pre>wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/install/installation-wizard.sh
 bash installation-wizard.sh</pre>
 <p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game, asks for the settings, shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
 </p>
@@ -63,7 +65,7 @@ bash installation-wizard.sh</pre>
 </p>
 <ol><li> Download the source code (see <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>) and open a terminal in its folder.
 </li>
-<li> Run <tt>build/install.sh</tt>. It downloads the libraries the game is built on. This takes a few minutes the first time.
+<li> Run <tt>build/install/install.sh</tt>. It downloads the libraries the game is built on. This takes a few minutes the first time.
 </li>
 <li> Run <tt>build/build.sh</tt>. It builds the half of the game that players' browsers run and checks the server's code for errors.
 </li>
@@ -242,7 +244,7 @@ bash installation-wizard.sh</pre>
 <tr>
 <th><tt>GIT_REPO</tt>
 </th>
-<td>The git repository that <tt>build/update-server.sh</tt> gets new versions of the game from. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
+<td>The git repository that <tt>build/install/update-server.sh</tt> gets new versions of the game from. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
 </td></tr>
 <tr>
 <th><tt>MAX_PLAYERS</tt>
@@ -354,7 +356,7 @@ VMSTATION_DB_PASSWORD=<the password it printed>
 <p>A server which is meant to stay up should not live in a terminal window you might close. On a Linux machine with systemd:
 </p>
 <pre>
-sudo build/install-service.sh
+sudo build/install/install-service.sh
 </pre>
 <p>The installer copies the folder you ran it from to <tt>/opt/vmstation</tt>, with your .env and .env.local, makes a <tt>vmstation</tt> system user for it to run as, and starts the <tt>vmstation</tt> service, which also starts with the machine from then on.
 </p><p>The installed code belongs to root, and the service can only read it. The game writes to <tt>/opt/vmstation/logs</tt> and <tt>/opt/vmstation/server/data/runtime</tt> and nowhere else on the machine. So if the game server is ever broken into, it cannot change the code, and it cannot change what you run with sudo: the <tt>vmstation</tt> command is root's own copy, kept outside that folder. To change a setting, edit <tt>/opt/vmstation/.env.local</tt> as root and restart the service.
@@ -379,7 +381,7 @@ sudo build/install-service.sh
 <tr>
 <th><tt>sudo vmstation announceupdate</tt>
 </th>
-<td>Tells the players, and whoever joins later, that an update is installed when the round ends. <tt>build/update-server.sh</tt> does this by itself. <tt>announceupdate cancel</tt> takes it back.
+<td>Tells the players, and whoever joins later, that an update is installed when the round ends. <tt>build/install/update-server.sh</tt> does this by itself. <tt>announceupdate cancel</tt> takes it back.
 </td></tr>
 <tr>
 <th><tt>sudo vmstation logs</tt>
@@ -397,7 +399,7 @@ sudo build/install-service.sh
 <h2><span class="mw-headline" id="Updating">Updating</span></h2>
 <p>If the installation wizard set the server up, one command does it, whether people are playing or not:
 </p>
-<pre>sudo ~vmserver/vmstation/build/update-server.sh</pre>
+<pre>sudo ~vmserver/vmstation/build/install/update-server.sh</pre>
 <p>It downloads the newest version from the repository in <tt>GIT_REPO</tt> and builds it beside the running one, so a version that doesn't build never gets installed. Then it tells the players that an update is coming, and waits. The update is installed when the round ends, in the lobby, or when nobody has been on for five minutes. You can close the window while it waits. If the new version doesn't start, the one before it is put back.
 </p>
 <ul><li> <tt>--now</tt> doesn't wait, which ends the round.
@@ -406,18 +408,30 @@ sudo build/install-service.sh
 </li>
 <li> If something the wizard sets up is missing, it says what, and which of the wizard's steps to run again.
 </li></ul>
-<p>Debian, Node.js and the libraries are updated with <tt>sudo ~vmserver/vmstation/build/installation-wizard.sh --deps</tt>. Nothing restarts the machine by itself. A new Linux kernel is only used after the machine's next restart, which you can do whenever it suits you. By hand:
+<p>Debian, Node.js and the libraries are updated with <tt>sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps</tt>. Nothing restarts the machine by itself. A new Linux kernel is only used after the machine's next restart, which you can do whenever it suits you. By hand:
 </p>
 <ol><li> Download the new code (git pull, or a fresh ZIP extracted over the old folder).
 </li>
-<li> Run <tt>build/install.sh</tt> and <tt>build/build.sh</tt> again.
+<li> Run <tt>build/install/install.sh</tt> and <tt>build/build.sh</tt> again.
 </li>
-<li> Restart the server: <tt>reboot</tt> at the console between rounds, or, if it runs as a service, <tt>sudo build/install-service.sh</tt> again from the updated folder (it stops the running server, so do it between rounds). The logs and the runtime data are kept.
+<li> Restart the server: <tt>reboot</tt> at the console between rounds, or, if it runs as a service, <tt>sudo build/install/install-service.sh</tt> again from the updated folder (it stops the running server, so do it between rounds). The logs and the runtime data are kept.
 </li>
 <li> If the update's notes say the database changed, import the schema again as above.
 </li></ol>
 <p>Your .env.local is never overwritten. Have a look at .env after an update all the same: new settings appear there first, with their explanations.
 </p>
+<h2><span class="mw-headline" id="Uninstalling">Uninstalling</span></h2>
+<p>To take the game off the machine again:
+</p>
+<pre>sudo ~vmserver/vmstation/build/uninstall.sh</pre>
+<p>It lists what it found and asks before it deletes anything. Then it saves the settings, the saved characters, the logs and the database to a file in <tt>/root</tt> (<tt>--no-backup</tt> leaves that out), and deletes the game, its service, the website, the certificate, the database and the checkout.
+</p>
+<ul><li> It asks separately about Node.js, nginx, certbot and MariaDB, the swap space and the <tt>vmserver</tt> account, and keeps them unless you say yes. Programs that another website, certificate or database here needs are always kept, and so is <tt>vmserver</tt> while it is logged in or is the only way into the machine.
+</li>
+<li> The firewall and Debian's daily updates stay on.
+</li>
+<li> The DNS records, the Discord application and a Cloudflare API token are not on your machine: delete them where you made them.
+</li></ul>
 <h2><span class="mw-headline" id="What_to_back_up">What to back up</span></h2>
 <ul><li> <b>.env.local</b> - your secrets and settings.
 </li>

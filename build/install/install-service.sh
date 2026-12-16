@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs /vm/station as a systemd service on Linux. Run it from a checkout, as root:
 #
-#   sudo build/install-service.sh
+#   sudo build/install/install-service.sh
 #
 # It copies the checkout to /opt/vmstation (with .env, and .env.local if there is one), installs the npm
 # packages and builds there, creates the vmstation user, writes /etc/systemd/system/vmstation.service, puts the
@@ -16,7 +16,7 @@ set -euo pipefail
 PREFIX="${VMSTATION_PREFIX:-/opt/vmstation}"
 USER_NAME="vmstation"
 UNIT="/etc/systemd/system/vmstation.service"
-SRC="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="$(cd "$(dirname "$0")/../.." && pwd)"
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "run this as root: sudo $0" >&2
@@ -66,7 +66,7 @@ if [ -f "$SRC/.env.local" ]; then
   install -m 0640 -o root -g "$USER_NAME" "$SRC/.env.local" "$PREFIX/.env.local"
 fi
 
-# Which commit this is, for build/update-server.sh. The checkout may belong to somebody else than root
+# Which commit this is, for build/install/update-server.sh. The checkout may belong to somebody else than root
 if VERSION="$(git -c safe.directory="$SRC" -C "$SRC" rev-parse HEAD 2>/dev/null)"; then echo "$VERSION" > "$PREFIX/VERSION"; fi
 
 echo "== writing $UNIT =="

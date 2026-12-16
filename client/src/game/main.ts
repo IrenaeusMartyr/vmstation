@@ -5,7 +5,7 @@ import "../styles/ui-themes.css";
 import "../styles/goonchat-white.css";
 import "../styles/goonchat-dark.css";
 import Phaser from "phaser";
-import { S2C, C2S, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket } from "@vmstation/shared";
+import { S2C, C2S, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket, type ContextPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { MapScene, mapHooks } from "./map";
@@ -31,7 +31,7 @@ import "./kinds_atmos";
 import "./kinds_tgui";
 import "./kinds_schedule";
 import { openLink } from "./dialogs";
-import { setContextPos, showContext, type ContextPacket } from "./context_menu";
+import { setContextPos, showContext } from "./context_menu";
 
 let hello: HelloPacket | null = null;
 let scene: MapScene | null = null;

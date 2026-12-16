@@ -286,7 +286,7 @@ def main():
     print()
     write(args.output, q, base)
     if not given:
-        print("Start the server with build/run.sh, or sudo build/install-service.sh to run it as a service.")
+        print("Start the server with build/run.sh, or sudo build/install/install-service.sh to run it as a service.")
 
 
 if __name__ == "__main__":

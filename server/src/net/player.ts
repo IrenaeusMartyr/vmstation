@@ -3,7 +3,7 @@
 import type { AdminHelp } from "../admin/ahelp";
 import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type LightingPacket, type PictureWindow, PICTURE_OFFSET, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
+import { S2C, type Appearance, type LightingPacket, type PictureWindow, PICTURE_OFFSET, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { BLIND, SEE_MOBS, SEE_OBJS, SEE_TURFS, type ClickIntercept, type Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -353,6 +353,12 @@ export function defaultPreferences(name: string): Preferences {
     widescreenPref: true,
     actionButtonsScreenLocs: {},
   };
+}
+
+/** What an atom looks like to one viewer: some things differ from one to the next (other ghosts, hallucinations) */
+export function appearanceTo(viewer: Mob, a: Atom): Appearance {
+  const own = (a as Atom & { appearanceFor?(m: Mob): Appearance }).appearanceFor?.(viewer) ?? a.appearance();
+  return game.viewerAppearance(viewer, a, own);
 }
 
 export class Player {
@@ -718,12 +724,10 @@ export class Player {
       const trayed = (a: Atom) =>
         !!tray && a !== mob && (a as Atom & { level?: number }).level === 1 && (a.invisibility === 101 || !!(a as Atom & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.TRayVisible)) && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
       const ghostly = <T extends { invisible?: boolean; alpha?: number }>(snap: T): T => ({ ...snap, invisible: false, alpha: 128 });
-      // Some things look different to different people (ghosts of others, by preference)
       // Anything that gets this far is visible to this viewer (see_invisible already let it through), so it's never
       // sent as invisible: a ghost sees itself and other ghosts
       const look = (a: Atom) => {
-        const base = (a as Atom & { appearanceFor?(m: Mob): ReturnType<Atom["appearance"]> }).appearanceFor?.(mob) ?? a.appearance();
-        const ap = game.viewerAppearance(mob, a, base);
+        const ap = appearanceTo(mob, a);
         return ap.invisible ? { ...ap, invisible: false } : ap;
       };
       /** Returns whether the atom was sent. shift and shiftY: how far east and north of its tile it is laid out */

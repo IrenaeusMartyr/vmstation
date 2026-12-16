@@ -93,7 +93,7 @@ Welcome to /vm/station!
 - **rscadd** the original admin tools: player panels, view variables, SDQL2, the permissions panel, the ban panel, secrets, smites, Edit Appearance, YouTube playback.
 - **rscadd** CLUWNE BANS: a cluwne-banned player can't leave their body, every word they say (OOC and LOOC too) comes out as a honk, they get a clown's name, and their airhorn hands can't use anything except airlocks.
 - **rscadd** the round log records every bank account change and every shuttle call, recall and move.
-- **rscadd** hosts: run it as a systemd service with `build/install-service.sh`, and attach to the server console with the `vmstation` command. it can sit behind Cloudflare.
+- **rscadd** hosts: run it as a systemd service with `build/install/install-service.sh`, and attach to the server console with the `vmstation` command. it can sit behind Cloudflare.
 - **rscadd** Kosmicheskaya Stantsiya 13, the old russian derelict, can be found in space again.
 - **bugfix** THE EMITTERS WORK. box's start welded down and powered, reflectors reflect, and the beams reach the crystal. reflectors can be turned, welded, repaired and built in all three kinds.
 - **bugfix** the supermatter dusts animals, aliens and cyborgs that touch it, takes the brain of anyone who grabs it with their mind, and no longer glows brighter with power. rad collectors make research points and money from tritium and oxygen again.
@@ -193,3 +193,5 @@ Welcome to /vm/station!
 - **tweak** deaf means deaf: you don't hear the game any more either.
 - **bugfix** shotguns and other big things sit in your hands where they should.
 - **bugfix** an energy gun changes its look the moment you switch modes.
+- **rscadd** the right-click menu shows a small picture of each thing beside its name.
+- **rscadd** hosts: `build/uninstall.sh` takes a server off the machine again, after a backup. the installation wizard, update-server and the install scripts are in `build/install` now.
