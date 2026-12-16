@@ -25,7 +25,7 @@ import { isStationLevel } from "../levels";
 import { security, SEC_LEVELS } from "../announce";
 import { Mob } from "../../engine/mob";
 import { edgeTarget } from "../effects/edge";
-import { pick, rand } from "../util";
+import { pick, rand, shakeCamera } from "../util";
 import { crosslinkedLevels, TRANSITIONEDGE } from "../space_transition";
 import "./ripple";
 import { prompts } from "../input";
@@ -899,6 +899,9 @@ export class Shuttle {
       updateHiddenDockingPorts(this.hiddenTurfs, null);
       this.hiddenTurfs = newHiddenTurfs.map(turfKey);
     }
+    // mob/afterShuttleMove(): the bump shakes the view of everyone aboard, a quarter as much for the buckled
+    const shakeForce = Math.max(this.movementForce.THROW, this.movementForce.KNOCKDOWN);
+    for (const m of moved) if (m instanceof Mob) shakeCamera(m, m.buckledTo ? shakeForce * 0.25 : shakeForce, 1);
     for (const m of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
     log(LogCategory.Shuttle, `${this.name} (${this.id}) moved to ${dockId ? docks.get(dockId)?.name ?? dockId : "transit"} at ${x},${y},${z}`);
   }

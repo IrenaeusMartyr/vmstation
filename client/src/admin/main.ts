@@ -206,6 +206,7 @@ function setNotice(...what: (Node | string)[]) {
 net.onStatus = (s, detail) => {
   if (s === "connected") {
     setNotice();
+    sound.stopAll();
     chat.doneLoading();
     return;
   }

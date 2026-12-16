@@ -364,6 +364,7 @@ export function makePowernets() {
       propagateNetwork(PC, PC.powernet!);
     }
   }
+  connectTerminals();
 }
 SSmachines.makePowernets = makePowernets;
 
@@ -378,10 +379,15 @@ export function setupTemplatePowernets(cables: Cable[]) {
   }
 }
 
+/** Terminals with no cable under them connect what else is on their tile */
+function connectTerminals() {
+  for (const T of terminals) if (!T.powernet) T.connectToNetwork();
+}
+
 const pendingTemplateCables = new Set<Cable>();
 let templateQueued = false;
-function queueTemplateCable(C: Cable) {
-  pendingTemplateCables.add(C);
+function queueTemplateCable(C: Cable | null) {
+  if (C) pendingTemplateCables.add(C);
   if (templateQueued) return;
   templateQueued = true;
   queueMicrotask(() => {
@@ -389,6 +395,7 @@ function queueTemplateCable(C: Cable) {
     const list = [...pendingTemplateCables];
     pendingTemplateCables.clear();
     setupTemplatePowernets(list);
+    connectTerminals();
   });
 }
 
@@ -715,6 +722,7 @@ export class Cable extends Obj {
   /** cut_cable_from_powernet(): cut the powernet at this cable and rebuild the networks on either side */
   cutCableFromPowernet(remove = true) {
     if (!this.powernet) return;
+    const terminal = this.getTurf()?.contents.find((c): c is Terminal => c instanceof Terminal);
     const T1 = this.getTurf();
     if (!T1) return;
     // Clear the powernet of any machines on the tile first
@@ -728,6 +736,8 @@ export class Cable extends Obj {
     // Take the cut cable off its turf and powernet so that propagate_network doesn't count it
     if (remove) this.forceMove(null);
     this.powernet.removeCable(this);
+    // What stands on a terminal is still connected through it
+    if (remove && terminal && !terminal.destroyed) terminal.connectToNetwork();
     let first = true;
     for (const O of PList) {
       if (first) {
@@ -852,7 +862,13 @@ function zoneName(z: string) {
 
 // ---- the terminal ----
 
-/** /obj/machinery/power/terminal: the underfloor wiring an APC or SMES connects to the grid through */
+const terminals = new Set<Terminal>();
+
+/**
+ * /obj/machinery/power/terminal: the underfloor wiring an APC or SMES connects to the grid through. Without a cable
+ * under it, it still carries power for what stands on it: the generator on the merchant freighter's charges the
+ * freighter's SMES that way
+ */
 export class Terminal extends PowerMachine {
   override type = "/obj/machinery/power/terminal";
   override level = 1;
@@ -862,14 +878,30 @@ export class Terminal extends PowerMachine {
     super.initialize();
     const T = this.getTurf();
     if (this.level === 1 && T) this.hide(T.intact);
+    terminals.add(this);
+    if (SSmachines.initialized && world.mapload) queueTemplateCable(null);
   }
 
   override destroy() {
+    terminals.delete(this);
     if (this.master) {
       this.master.disconnectTerminal();
       this.master = null;
     }
+    // Nothing on the tile is connected through it any more
+    const T = this.getTurf();
+    if (T && !getCableNode(T)) for (const P of T.contents) if (P instanceof PowerMachine) P.disconnectFromNetwork();
     super.destroy();
+  }
+
+  /** connect_to_network(): to the cable here, or else a network of its own for the machines on the tile */
+  override connectToNetwork(): boolean {
+    if (super.connectToNetwork()) return true;
+    const T = this.getTurf();
+    if (!T) return false;
+    new Powernet().addMachine(this);
+    for (const P of T.contents) if (P instanceof PowerMachine && P !== this && P.anchored && !P.powernet) P.connectToNetwork();
+    return true;
   }
 
   override shouldHaveNode() {

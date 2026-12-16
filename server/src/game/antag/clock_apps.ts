@@ -23,6 +23,7 @@ import { Drone, droneShells, DroneSlot, droneNetConnect, droneNetDisconnect } fr
 import { holidayDroneHats } from "../holidays";
 import type { Player } from "../../net/player";
 import type { Projectile } from "../combat/weapons";
+import { antiMagicCheck } from "../combat/anti_magic";
 import { defineStatus, applyStatus, statusEffects, removeStatus } from "../status_effects";
 import { registerUI } from "../ui";
 import { pollGhosts } from "../ghost_poll";
@@ -33,7 +34,7 @@ import { log, LogCategory } from "../../log";
 import { pick, prob, rand, displayTimeText, pTheir } from "../util";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, canAccessClockworkPower, displayPower,
-  text2ratvar, clockworkSay, antiMagicSource, hierophantMessage, titledHierophantMessage, allServants, isReebe, clockModeActive, ratvarAct,
+  text2ratvar, clockworkSay, hierophantMessage, titledHierophantMessage, allServants, isReebe, clockModeActive, ratvarAct,
   ClockworkStructure, ClockworkPowered, MIN_CLOCKCULT_POWER,
 } from "./clockcult";
 import { ClockworkItem, ClockworkSlab } from "./clock_slab";
@@ -162,7 +163,7 @@ defineStatus({
       s.data.severity = 0;
       return;
     }
-    if (antiMagicSource(o) || o.stat === Stat.Dead || !severity) return;
+    if (antiMagicCheck(o, true, false, false, 0) || o.stat === Stat.Dead || !severity) return;
     if (o.toxLoss > MANIA_DAMAGE_TO_CONVERT) {
       if (isEligibleServant(o)) {
         o.toChat(`<span class='sevtug${span}'>"${e(text2ratvar("You are mine and his, now."))}"</span>`);
@@ -1196,10 +1197,12 @@ export class TauntingTrail extends ClockworkStructure {
     this.affect(a);
   }
   affect(l: Atom) {
-    if (!(l instanceof Living) || isServant(l) || antiMagicSource(l)) return;
-    l.confused = Math.min(l.confused + 15, 50);
-    l.dizziness = Math.min(l.dizziness + 15, 50);
-    if (l.confused >= 25) l.paralyze(Math.floor(l.confused * 0.8));
+    if (!(l instanceof Living) || isServant(l)) return;
+    if (!antiMagicCheck(l, true, false, false, 0)) {
+      l.confused = Math.min(l.confused + 15, 50);
+      l.dizziness = Math.min(l.dizziness + 15, 50);
+      if (l.confused >= 25) l.paralyze(Math.floor(l.confused * 0.8));
+    }
     this.takeDamage(this.maxIntegrity);
   }
 }

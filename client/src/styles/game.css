@@ -95,6 +95,8 @@
 .win table { border-collapse: collapse; width: 100%; }
 .win td, .win th { padding: 2px 4px; text-align: left; font-size: 12px; border-bottom: 1px solid var(--border); }
 .win .row { display: flex; gap: 6px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
+.win .reagents { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px; }
+.win .reagents button { text-align: left; }
 .win .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 4px; }
 .win .good { color: var(--good); }
 .win .bad { color: var(--danger); }

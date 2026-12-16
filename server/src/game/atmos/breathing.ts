@@ -2,12 +2,13 @@
 // (handle_breathing, breathe, get_breath_from_internal, check_breath), with the lungs doing a human's check_breath;
 // pressure and temperature are human/species.dm handle_environment
 import type { Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 import { Living } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
 import { speciesHooks } from "../mobs/species";
 import type { Item } from "../../engine/item";
-import { airOf, airUpdateTurf } from "./air";
+import { returnAir, airUpdateTurf } from "./air";
 import { GasMixture, HAZARD_LOW_PRESSURE, HAZARD_HIGH_PRESSURE, WARNING_LOW_PRESSURE, WARNING_HIGH_PRESSURE, ONE_ATMOSPHERE, T0C, R_IDEAL_GAS_EQUATION } from "./gas";
 import { Space } from "../turfs/turfs";
 import { prob } from "../util";
@@ -83,10 +84,17 @@ export function getInternalsTank(c: Carbon): (Item & { air: GasMixture }) | null
   return tank;
 }
 
-/** return_air(): something we're inside with its own air (a transit tube pod), otherwise the turf's */
+/**
+ * loc.return_air(): the air of whatever we're inside that has its own (a transit tube pod, a pipe), however deep we
+ * are in it, otherwise the tile's: lockers, disposal units and what travels through disposal pipes pass it through
+ */
 export function environmentAir(m: Atom): GasMixture | null {
-  const own = (m.loc as (Atom & { returnAir?(): GasMixture | null }) | null)?.returnAir?.();
-  return own ?? airOf(m.getTurf());
+  for (let L = m.loc; L; L = L.loc) {
+    if (L.isTurf()) return returnAir(L as Turf);
+    const own = (L as Atom & { returnAir?(): GasMixture | null }).returnAir?.();
+    if (own) return own;
+  }
+  return null;
 }
 speciesHooks.environment = environmentAir;
 
@@ -138,11 +146,8 @@ export function breathe(C: Carbon) {
   } else {
     // From internals, then from whatever we're in, then from the tile
     breath = getBreathFromInternal(C, BREATH_VOLUME);
-    if (breath === null) {
-      const own = (C.loc as (Atom & { returnAir?(): GasMixture | null }) | null)?.returnAir?.();
-      if (own) breath = own.remove(own.totalMoles() * BREATH_PERCENTAGE);
-      else if (C.loc?.isTurf() && environment) breath = environment.remove(environment.totalMoles() * BREATH_PERCENTAGE);
-    }
+    // (handle_internal_lifeform(): an object takes the breath out of the air around it, or out of its own)
+    if (breath === null && environment) breath = environment.remove(environment.totalMoles() * (C.loc?.isTurf() ? BREATH_PERCENTAGE : BREATH_VOLUME / environment.volume));
   }
   checkBreath(C, breath);
   // What's left goes back where it came from
@@ -318,9 +323,8 @@ world.events.on("handleBreathing", (m: Living, timesFired: number) => {
 function handleEnvironment(m: Living, seconds: number) {
   const t = m.getTurf();
   if (!t) return;
-  // Inside a locker/mech/whatever, the original checked loc's own air. Lockers just pass the turf through
   const env = environmentAir(m);
-  const inSpace = t instanceof Space && !(env && env !== airOf(t));
+  const inSpace = t instanceof Space && env === returnAir(t);
   const pressure = env ? env.pressure() : 0;
   const envTemp = env ? env.temperature : inSpace ? 2.7 : 293.15;
   const list: { id: string; state: string; name: string; desc: string }[] = [];

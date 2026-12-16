@@ -645,8 +645,6 @@ export class Bodypart extends Item {
   dropLimb(special = false) {
     const C = this.owner;
     if (!C) return;
-    // COMSIG_CARBON_REMOVE_LIMB, from the newer /tg/station (the burdened read it)
-    world.events.emit("carbonRemoveLimb", C, this, special);
     const Tsec = C.dropLocation();
     this.updateLimb(true);
     const i = C.bodyparts.indexOf(this);
@@ -707,8 +705,6 @@ export class Bodypart extends Item {
 
   /** attach_limb(): the limb goes on, its organs are put back in, and the owner is redrawn */
   attachLimb(C: BodypartOwner, special = false) {
-    // COMSIG_CARBON_ATTACH_LIMB, from the newer /tg/station (the burdened read it)
-    world.events.emit("carbonAttachLimb", C, this, special);
     this.forceMove(null);
     this.owner = C;
     C.bodyparts.push(this);

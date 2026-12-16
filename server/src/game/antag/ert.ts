@@ -6,7 +6,6 @@ import { Trait } from "../../engine/traits";
 import type { Mob } from "../../engine/mob";
 import { settings } from "../../config";
 import { AntagDatum, AntagTeam, HijackStance, registerAntag } from "./antag";
-import { HolyRole } from "../mind";
 import { CustomObjective, type Objective } from "./objective";
 import { Human } from "../mobs/human";
 import { equipOutfit } from "../jobs";
@@ -139,7 +138,7 @@ export class ErtCommanderInquisitor extends ErtCommander {
   override outfit = "/datum/outfit/ert/commander/inquisitor";
   override onGain(): void {
     super.onGain();
-    if (this.owner) this.owner.holyRole = HolyRole.Priest;
+    if (this.owner) this.owner.isHoly = true;
   }
 }
 export class ErtChaplain extends Ert {
@@ -148,7 +147,7 @@ export class ErtChaplain extends Ert {
   override outfit = "/datum/outfit/ert/chaplain";
   override onGain(): void {
     super.onGain();
-    if (this.owner) this.owner.holyRole = HolyRole.Priest;
+    if (this.owner) this.owner.isHoly = true;
   }
 }
 export class ErtChaplainInquisitor extends ErtChaplain {

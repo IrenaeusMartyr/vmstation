@@ -58,6 +58,10 @@ export const game = {
   aiDetectHud(viewer: import("../engine/mob").Mob): { x0: number; y0: number; x1: number; y1: number; color: string }[] | null {
     return null;
   },
+  /** The weather on a level: what its areas show over a turf, or null where there's none */
+  weatherOverlays(z: number): ((t: import("../engine/turf").Turf) => import("@vmstation/shared").WeatherOverlay | null) | null {
+    return null;
+  },
   /** Stat panel tabs for a player */
   statTabs(p: Player): import("@vmstation/shared").StatTab[] {
     return p.mob?.statTabs() ?? [];

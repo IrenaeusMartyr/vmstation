@@ -11,6 +11,7 @@ test("weather", async () => {
   const { world } = await import("../src/engine/world");
   const { SSweather, WeatherStage } = await import("../src/game/weather");
   const { SSticker } = await import("../src/game/ticker");
+  const { game } = await import("../src/game/hooks");
   const { statusDisplays } = await import("../src/game/machinery/status_display");
   await bootGame();
   (SSticker as any).phase = "playing";
@@ -41,7 +42,7 @@ test("weather", async () => {
   // The stages run on the datum's own timers; the test steps through them
   lava.start();
   assert.equal(lava.stage, WeatherStage.Main);
-  assert.equal(out.hudData().weather, "lava", "the area's overlay");
+  assert.deepEqual(game.weatherOverlays(hall.z)!(hall), { state: "lava", color: undefined, floor: true }, "the area's overlay, on its floors");
   const burn = out.getFireLoss();
   SSweather.fire();
   assert.ok(out.getFireLoss() > burn, "the floor is lava");
@@ -103,6 +104,30 @@ test("weather", async () => {
     assert.ok(storm.soundWo.outputAtoms.length && storm.soundWo.outputAtoms.every((a: any) => a.outdoors), "outdoor areas hear the outside wind");
     storm.start();
     assert.equal(storm.stage, WeatherStage.Main);
+    // It lies over the outdoors, which shelters and other levels are no part of
+    const cover = game.weatherOverlays(mining.z)!;
+    const outdoors = mining.turfs.find((t: any) => t?.area.type === "/area/lavaland/surface/outdoors");
+    const indoors = mining.turfs.find((t: any) => t && !t.area.isType("/area/lavaland/surface/outdoors"));
+    assert.equal(cover(outdoors!)?.state, storm.weatherOverlay);
+    assert.equal(cover(indoors!), null);
+    assert.equal(game.weatherOverlays(world.stationZ), null);
+    // The wind is heard by whoever is in its areas, until they leave for another level
+    const { Observer } = await import("../src/game/mobs/observer");
+    const ghost = world.spawn<any>("/mob/dead/observer", outdoors ?? null);
+    assert.ok(ghost instanceof Observer);
+    const heard: any[] = [];
+    const listener: any = new Proxy({ mob: ghost, sendSound: (s: any) => heard.push(s) } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+    world.players.add(listener);
+    storm.soundAo.play("sound/weather/ashstorm/outside/active_mid1.ogg");
+    assert.equal(heard.length, 1);
+    assert.ok(storm.soundChannels().includes(heard[0].channel));
+    SSweather.fire();
+    assert.equal(heard.filter((s) => s.stop).length, 0, "still there");
+    ghost.forceMove(hall);
+    SSweather.fire();
+    assert.deepEqual(heard.filter((s) => s.stop).map((s) => s.channel), storm.soundChannels(), "silence");
+    world.players.delete(listener);
+    ghost.qdel();
     storm.end();
     storm.qdel();
   }

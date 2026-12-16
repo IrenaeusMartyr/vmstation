@@ -21,8 +21,6 @@ import "./admin_kinds";
 import "./kinds_machines";
 import "./kinds_paper";
 import "./kinds_language";
-import "./kinds_religion";
-import "./kinds_greed";
 import "./kinds_toys";
 import "./kinds_ntos";
 import "./kinds_mining";
@@ -135,6 +133,7 @@ let rebooting = false;
 net.onStatus = (s, detail) => {
   if (s === "connected") {
     hideOverlay();
+    sound.stopAll();
     chat.doneLoading();
     rebooting = false;
   } else if (s === "reconnecting") {

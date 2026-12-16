@@ -112,15 +112,10 @@ export class DNA {
   addMutation(mutation: string | Mutation, cls = MUT_OTHER, time = 0) {
     const mutationType = typeof mutation === "string" ? mutation : mutation.type;
     if (this.getMutation(mutationType)) return undefined;
-    // COMSIG_CARBON_GAIN_MUTATION, from the newer /tg/station (the burdened read it)
-    if (this.holder) world.events.emit("carbonGainMutation", this.holder, mutationType, cls);
     return this.forceGive(makeMutation(mutationType).init(cls, time, typeof mutation === "string" ? null : mutation));
   }
   removeMutation(mutationType: string) {
-    const HM = this.getMutation(mutationType);
-    // COMSIG_CARBON_LOSE_MUTATION, which the newer /tg/station defines (the burdened listen for it)
-    if (HM && this.holder) world.events.emit("carbonLoseMutation", this.holder, mutationType, HM.cls);
-    return this.forceLose(HM);
+    return this.forceLose(this.getMutation(mutationType));
   }
   checkMutation(mutationType: string) {
     return this.getMutation(mutationType);

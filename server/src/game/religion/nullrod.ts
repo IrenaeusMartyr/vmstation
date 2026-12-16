@@ -1,6 +1,7 @@
 // The chaplain's null rod and the holy weapons it can become (game/objects/items/holy_weapons.dm). The first time a
 // holy person uses it in hand they pick the round's holy weapon theme, and every chaplain after them gets that
 // weapon. Every holy weapon wards its holder from magic and holy power alike.
+import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, NODROP } from "../../engine/mob";
@@ -15,7 +16,8 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Shade } from "../antag/constructs";
 import { mindOf } from "../mind";
-import { pollGhosts } from "../ghost_poll";
+import { pollGhostCandidates } from "../ghost_poll";
+import { SpecialRole } from "../antag/roles";
 import { prompts } from "../input";
 import { registerUI } from "../ui";
 import { pick, prob, pThem, pTheyre, rand, strippedInput } from "../util";
@@ -106,6 +108,11 @@ export class GodHand extends StuckNullRod {
 export class HolyStaff extends NullRod {
   override type = "/obj/item/nullrod/staff";
   shieldIcon = "shield-red";
+
+  /** worn_overlays(): its protective aura around whoever holds it */
+  override inhandOverlays(hand: "l" | "r"): Overlay[] {
+    return [...super.inhandOverlays(hand), { icon: "icons/effects/effects", state: this.shieldIcon }];
+  }
 }
 
 /** /obj/item/nullrod/claymore: don't bring a sword to a gunfight */
@@ -137,7 +144,7 @@ export class PossessedBlade extends NullRod {
     }
     user.toChat("You attempt to wake the spirit of the blade...");
     this.possessed = true;
-    const candidates = await pollGhosts(`Do you want to play as the spirit of ${user.realName}'s blade?`, 10);
+    const candidates = await pollGhostCandidates(`Do you want to play as the spirit of ${user.realName}'s blade?`, SpecialRole.PAI, null, 10, "possessed_blade");
     if (!candidates.length) {
       user.toChat("The blade is dormant. Maybe you can try again later.");
       this.possessed = false;
@@ -148,6 +155,7 @@ export class PossessedBlade extends NullRod {
     C.setMob(S);
     S.realName = S.name = `The spirit of ${this.name}`;
     S.traits.add(Trait.Godmode);
+    S.languageHolder = user.getLanguageHolder(false).copy(S);
     const input = strippedInput(await prompts.text(S, "What are you named?", "What are you named?", MAX_NAME_LEN), MAX_NAME_LEN);
     if (!this.destroyed && input) {
       this.name = input;

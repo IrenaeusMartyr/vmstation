@@ -704,8 +704,8 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
     if (!t || !typeExists(t) || t.startsWith("/obj/item/modular_computer")) continue;
     const item = world.spawn<Item>(t, null);
     if (slot === "l_hand" || slot === "r_hand") h.putInHand(item, slot === "l_hand" ? 0 : 1);
-    // equip_to_slot_or_del()
-    else if (!h.equipToSlot(item, slot, true)) item.qdel();
+    // equip_to_slot_or_del(): what the species (or a missing limb) can't wear is left out
+    else if (!h.canEquip(item, slot, true) || !h.equipToSlot(item, slot, true)) item.qdel();
   }
   if (!visualsOnly) {
     // The survival box and the backpack contents

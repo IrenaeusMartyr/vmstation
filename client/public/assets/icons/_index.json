@@ -777,12 +777,5 @@
 "icons/vm/dwarf/obj/projectiles",
 "icons/vm/dwarf/obj/weapons",
 "icons/vm/language",
-"icons/vm/puzzle_pieces",
-"icons/vm/sects/effects/mouse_pointers/honorbound",
-"icons/vm/sects/mob/actions/actions_spells",
-"icons/vm/sects/obj/device",
-"icons/vm/sects/obj/hand_of_god_structures",
-"icons/vm/sects/obj/items_and_weapons",
-"icons/vm/sects/obj/stationobjs",
-"icons/vm/sects/obj/vending_restock"
+"icons/vm/puzzle_pieces"
 ]

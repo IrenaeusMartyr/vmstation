@@ -3,7 +3,7 @@
 import type { AdminHelp } from "../admin/ahelp";
 import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
-import { S2C, type Appearance, type LightingPacket, type PictureWindow, PICTURE_OFFSET, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, ChatType, JoblessRole } from "@vmstation/shared";
+import { S2C, type Appearance, type LightingPacket, type PictureWindow, PICTURE_OFFSET, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, type WeatherOverlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
 import { BLIND, SEE_MOBS, SEE_OBJS, SEE_TURFS, type ClickIntercept, type Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
@@ -489,6 +489,7 @@ export class Player {
   private lastPictures: string | null = null;
   private lastStaticKey = "";
   private lastAiDetectKey = "";
+  private lastWeatherKey = "";
   statTick = 0;
 
   constructor(userkey: string, key: string, discordId: string, avatar: string | null, rank: AdminRank | null) {
@@ -650,6 +651,7 @@ export class Player {
     this.lastPictures = null;
     this.lastStaticKey = "";
     this.lastAiDetectKey = "";
+    this.lastWeatherKey = "";
     this.hudDirty = true;
     this.lastStat = "";
   }
@@ -825,6 +827,22 @@ export class Player {
       if (staticKey !== this.lastStaticKey) {
         this.lastStaticKey = staticKey;
         frame.camStatic = obscured ? { x0, y0: yTop, w, h: w, mask: staticStr, alpha: mob.cameraStaticAlpha } : null;
+      }
+      const overlayAt = game.weatherOverlays(eye.z);
+      let weatherStr = "";
+      const kinds: WeatherOverlay[] = [];
+      if (overlayAt) {
+        for (let i = 0; i < w * w; i++) {
+          const t = maskStr[i] === "1" ? world.turfAt(x0 + (i % w), yTop - Math.floor(i / w), eye.z) : null;
+          const overlay = t && overlayAt(t);
+          if (overlay && !kinds.includes(overlay)) kinds.push(overlay);
+          weatherStr += overlay ? kinds.indexOf(overlay) + 1 : 0;
+        }
+      }
+      const weatherKey = kinds.length ? `${x0},${yTop},${weatherStr},${JSON.stringify(kinds)}` : "";
+      if (weatherKey !== this.lastWeatherKey) {
+        this.lastWeatherKey = weatherKey;
+        frame.weather = kinds.length ? { x0, y0: yTop, w, h: w, mask: weatherStr, kinds } : null;
       }
       const aiDetect = game.aiDetectHud(mob);
       const aiDetectKey = aiDetect ? JSON.stringify(aiDetect) : "";

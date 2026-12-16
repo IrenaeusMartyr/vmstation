@@ -127,9 +127,9 @@ registerWindow("chemdispenser", (c) => {
   c.body.append(
     h("div", { class: "section" }, h("h3", null, "Saved Recipes"),
       h("div", { class: "row" }, h("button", { disabled: recording, onclick: () => c.act("record_recipe") }, "+ Record Recipe"), h("button", { disabled: recording, onclick: () => c.act("clear_recipes") }, "- Clear Recipes")),
-      h("div", { class: "stat-verbs" }, ...Object.keys(d.recipes ?? {}).map((k) => h("a", { onclick: () => c.act("dispense_recipe", { recipe: k }) }, k)))),
+      h("div", { class: "reagents" }, ...Object.keys(d.recipes ?? {}).map((k) => h("button", { onclick: () => c.act("dispense_recipe", { recipe: k }) }, k)))),
     h("div", { class: "section" }, h("h3", null, "Dispense ", ...amounts.map((a) => h("button", { class: d.amount == a ? "selected" : "", onclick: () => c.act("amount", { target: a }) }, `+${a}`))),
-      h("div", { class: "stat-verbs" }, ...(d.chemicals ?? []).map((r: any) => h("a", { onclick: () => c.act("dispense", { reagent: r.id }) }, r.title)))),
+      h("div", { class: "reagents" }, ...(d.chemicals ?? []).map((r: any) => h("button", { onclick: () => c.act("dispense", { reagent: r.id }) }, r.title)))),
     h("div", { class: "section" }, h("h3", null, "Beaker ", ...amounts.map((a) => h("button", { disabled: recording, onclick: () => c.act("remove", { amount: a }) }, `-${a}`)), h("button", { disabled: !d.isBeakerLoaded, onclick: () => c.act("eject") }, "Eject")),
       ...(d.isBeakerLoaded ? [h("div", null, `${Math.round(d.beakerCurrentVolume)}/${d.beakerMaxVolume} Units`), ...contents(d.beakerContents, "Beaker Empty")] : [h("span", { class: "average" }, "No Beaker")])),
   );
@@ -192,7 +192,7 @@ registerWindow("synthesizer", (c) => {
   const d = c.data;
   c.body.append(h("div", { class: "section" }, h("h3", null, "Select"),
     h("div", { class: "row" }, ...(d.possible_amounts ?? []).map((a: number) => h("button", { class: d.amount == a ? "selected" : "", onclick: () => c.act("amount", { target: a }) }, `+${a}`))),
-    h("div", { class: "stat-verbs" }, ...(d.chemicals ?? []).map((r: any) => h("a", { class: d.current_reagent == r.id ? "selected" : "", onclick: () => c.act("select", { reagent: r.id }) }, r.title)))));
+    h("div", { class: "reagents" }, ...(d.chemicals ?? []).map((r: any) => h("button", { class: d.current_reagent == r.id ? "selected" : "", onclick: () => c.act("select", { reagent: r.id }) }, r.title)))));
 });
 
 // The ChemMaster 3000 and CondiMaster (tgui chem_master.ract): beaker and buffer transfers, then pills, patches and bottles

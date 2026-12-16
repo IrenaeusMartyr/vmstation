@@ -96,6 +96,9 @@ export class LoopingSound extends Datum {
   maxLoops: number;
   direct: boolean;
   extraRange: number;
+  /** Straight sounds take turns on these channels, so that what's playing can be stopped for someone */
+  channels: string[] = [];
+  private played = 0;
   private timerid: TimerId | null = null;
 
   /** New(): the kind's vars from the typetree, then start at once if asked */
@@ -151,14 +154,21 @@ export class LoopingSound extends Datum {
   /** play(): from each atom, or straight to each (a mob's client) */
   protected play(soundfile: string | null) {
     if (!soundfile) return;
+    const channel = this.channels.length ? this.channels[this.played++ % this.channels.length] : undefined;
     for (const thing of this.outputAtoms) {
       // SEND_SOUND to an area reaches everyone in it
       if (this.direct && thing instanceof Area) {
-        for (const p of world.players) if (p.mob?.getTurf()?.area === thing) p.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume });
+        for (const p of world.players) if (p.mob?.getTurf()?.area === thing) {
+          p.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume, channel });
+          this.onHeard(p);
+        }
       } else if (this.direct) (thing as Mob).client?.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume });
       else thing.playSound(soundfile, this.volume, false, this.extraRange);
     }
   }
+
+  /** Someone in one of our areas was sent a sound */
+  onHeard: (p: import("../net/player").Player) => void = () => {};
 
   /** get_sound(): a file from the list, picking by weight down through any nested lists */
   protected getSound(_starttime: number, midSounds: SoundList | null = this.midSounds): string | null {

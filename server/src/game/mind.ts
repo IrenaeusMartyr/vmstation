@@ -21,17 +21,6 @@ import type { MartialArt } from "./combat/martial";
 /** Anything constructable as an antagonist datum, for has_antag_datum() style type checks */
 export type AntagClass<T extends AntagDatum = AntagDatum> = abstract new (...args: never[]) => T;
 
-/** The holy roles (HOLY_ROLE_*) */
-export enum HolyRole {
-  None = 0,
-  /** Below priests: holy, but without most of a priest's powers (no rites) */
-  Deacon = 1,
-  /** The default priestly role */
-  Priest = 2,
-  /** The one who designates the religion and its sect */
-  HighPriest = 3,
-}
-
 export class Mind {
   /** The userkey this mind belongs to */
   userkey: string | null;
@@ -51,12 +40,8 @@ export class Mind {
   /** Jobs the game mode decided this mind can't have (a pre_setup antagonist can't be the Captain) */
   restrictedRoles: string[] = [];
   readonly antagDatums: AntagDatum[] = [];
-  /** holy_role: the chaplain, those who joined their religion and admin-made holy people can use bibles */
-  holyRole: HolyRole = HolyRole.None;
-  /** Any holy role at all */
-  get isHoly(): boolean {
-    return this.holyRole !== HolyRole.None;
-  }
+  /** Chaplains and admin-made holy people can use bibles */
+  isHoly = false;
   /** linglink: a changeling's Hivemind Link let this mind into the changeling hivemind */
   linglink = false;
   /** Traits on the mind rather than the body (ADD_TRAIT(mind, ...)) */

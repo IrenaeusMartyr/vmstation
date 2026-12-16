@@ -14,7 +14,8 @@ import { livingSay } from "../../speech";
 import { prompts } from "../../input";
 import { messageAdminsHtml } from "../../announce";
 import { isCultist } from "../../antag/cult";
-import { isServant, antiMagicSource } from "../../antag/clockcult";
+import { isServant } from "../../antag/clockcult";
+import { antiMagicCheck } from "../../combat/anti_magic";
 import { devilOf } from "../../antag/devil";
 import { brainDamageLine } from "../traumas";
 import { halDelusion } from "../../hallucination";
@@ -191,14 +192,14 @@ export function voiceOfGod(message: string, user: Living, spanList: string[] | n
   message = message.toLowerCase();
   let listeners: Living[] = [];
   for (const L of world.mobsInView(user, 8)) {
-    if (!(L instanceof Living) || !L.canHear() || antiMagicSource(L) || L.stat === Stat.Dead) continue;
+    if (!(L instanceof Living) || !L.canHear() || antiMagicCheck(L, false, true) || L.stat === Stat.Dead) continue;
     if (L === user && !includeSpeaker) continue;
     if (L instanceof Human && L.slots.ears?.isType("/obj/item/clothing/ears/earmuffs")) continue;
     listeners.push(L);
   }
   if (!listeners.length) return COOLDOWN_NONE;
   let power = baseMultiplier;
-  const role = (user as Living & { job?: string | null }).job ?? null;
+  const role = user.mind?.assignedRole ?? null;
   // Chaplains are very good at speaking with the voice of god; command staff has authority; mimes, why are you speaking
   if (role === "Chaplain") power *= 2;
   if (role && COMMAND_POSITIONS.includes(role)) power *= 1.4;

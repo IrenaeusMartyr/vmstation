@@ -405,6 +405,8 @@ class Chat {
 
   /** KICK EVERYTHING OFF: the chat is loaded, every time we're connected */
   doneLoading() {
+    // A new connection: what the last one was playing is over
+    this.adminMusic.src = "";
     topic("doneLoading");
   }
 

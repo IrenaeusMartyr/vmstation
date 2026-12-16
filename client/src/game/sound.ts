@@ -15,6 +15,7 @@ class Sound {
   private channels = new Map<string, AudioBufferSourceNode>();
   /** Where the listener is (the eye), tile coords */
   listener = { x: 0, y: 0 };
+  /** The title music, or the jingle as the world reboots: one takes over from the other */
   private lobbyMusic: HTMLAudioElement | null = null;
   /** Music an admin plays from a url: a direct file, or a youtube video in a hidden embedded player */
   private adminMusic: HTMLAudioElement | null = null;
@@ -39,9 +40,8 @@ class Sound {
       window.removeEventListener("pointerdown", go, true);
       window.removeEventListener("keydown", go, true);
       void this.unlock().then(() => {
-        if (this.lobbyMusic?.paused) void this.lobbyMusic.play().catch(() => {});
-        if (this.adminMusic?.paused) void this.adminMusic.play().catch(() => {});
-        if (this.jukebox?.audio?.paused) void this.jukebox.audio.play().catch(() => {});
+        // What has played to its end counts as paused too, and isn't to start again
+        for (const a of [this.lobbyMusic, this.adminMusic, this.jukebox?.audio]) if (a?.paused && !a.ended) void a.play().catch(() => {});
       });
     };
     window.addEventListener("pointerdown", go, true);
@@ -215,8 +215,8 @@ class Sound {
     this.adminYt = null;
   }
 
-  /** sound(null) with no channel: everything stops */
-  private stopAll() {
+  /** sound(null) with no channel: everything stops. So does a new connection to the server, which starts what it wants heard */
+  stopAll() {
     for (const ch of [...this.channels.keys()]) this.stopChannel(ch);
     this.stopLobbyMusic();
     this.stopAdminMusic();

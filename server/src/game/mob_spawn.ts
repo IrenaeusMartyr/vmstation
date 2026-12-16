@@ -195,6 +195,8 @@ export class MobSpawn extends Effect {
     const v = resolvedVars(this.type) as Record<string, unknown>;
     const species = pathOf(this.mobSpecies);
     if (species) m.setSpecies(species);
+    // Someone random goes by a name of their own kind's
+    if (this.random) m.name = m.realName = m.species.randomName(m.gender, true);
     m.underwear = m.undershirt = m.socks = "Nude";
     // Hair and skin: the mapper's, or random
     m.hairStyle = this.hairStyle ?? randomHairStyle(m.gender);

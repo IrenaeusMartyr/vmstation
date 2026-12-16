@@ -1,7 +1,7 @@
 // Weather (datums/weather, controllers/subsystem/weather.dm). A weather datum covers the areas of its type on the
 // levels it runs on and goes through four stages on timers: the telegraph, the main stage (when SSweather calls
-// weather_act() on every living mob it can reach), the wind-down and the end. Players see the stage's overlay as a
-// tint on their view while their area is in it. SSweather starts random weather on the levels with a weather type's
+// weather_act() on every living mob it can reach), the wind-down and the end. The stage's overlay lies over the tiles
+// of those areas, for whoever can see them. SSweather starts random weather on the levels with a weather type's
 // target trait, then waits five to ten minutes (plus the longest the last one could run) before the next.
 import { FIRE_IMMUNITY_MAX_TEMP_PROTECT } from "./atmos/gas";
 import { Datum, TimerFlag } from "../engine/datum";
@@ -24,6 +24,11 @@ import { SSticker } from "./ticker";
 import { statusDisplays } from "./machinery/status_display";
 import { LoopingSound } from "./looping_sound";
 import { prob, rand } from "./util";
+import { game } from "./hooks";
+import type { Player } from "../net/player";
+import type { WeatherOverlay } from "@vmstation/shared";
+
+const FLOOR_PLANE = -2;
 
 export enum WeatherStage {
   Startup = 1,
@@ -72,6 +77,8 @@ export class Weather extends Datum {
   protectedAreas: string[] = [];
   impactedAreas = new Set<Area>();
   impactedZLevels: number[];
+  /** The plane its overlay is drawn on */
+  overlayPlane = 0;
   /** Only for looks */
   aesthetic = false;
   /** The entry in a mob's weather_immunities that keeps it safe */
@@ -154,23 +161,19 @@ export class Weather extends Datum {
   /** weather_act(): what it does to a mob caught in it */
   weatherAct(_L: Living) {}
 
-  /** update_areas(): the areas take the stage's overlay, which their players see over their view */
-  private updateAreas() {
-    for (const p of world.players) if (p.mob && this.impactedZLevels.includes(p.mob.z)) p.mob.updateHud();
-  }
+  /** What its areas show at this stage, over everything in them unless it's on the floor's plane */
+  overlay: WeatherOverlay | null = null;
 
-  /** The overlay its areas show at this stage */
-  overlay(): string | null {
-    switch (this.stage) {
-      case WeatherStage.Startup:
-        return this.telegraphOverlay;
-      case WeatherStage.Main:
-        return this.weatherOverlay;
-      case WeatherStage.WindDown:
-        return this.endOverlay;
-      default:
-        return null;
-    }
+  /** update_areas(): the areas take the stage's overlay */
+  private updateAreas() {
+    const states: Record<WeatherStage, string | null> = {
+      [WeatherStage.Startup]: this.telegraphOverlay,
+      [WeatherStage.Main]: this.weatherOverlay,
+      [WeatherStage.WindDown]: this.endOverlay,
+      [WeatherStage.End]: null,
+    };
+    const state = states[this.stage];
+    this.overlay = state ? { state, color: this.weatherColor ?? undefined, floor: this.overlayPlane === FLOOR_PLANE || undefined } : null;
   }
 }
 
@@ -189,6 +192,19 @@ class AshStorm extends Weather {
   private readonly soundAi = new LoopingSound("/datum/looping_sound/active_inside_ashstorm", [], false, true);
   private readonly soundWo = new LoopingSound("/datum/looping_sound/weak_outside_ashstorm", [], false, true);
   private readonly soundWi = new LoopingSound("/datum/looping_sound/weak_inside_ashstorm", [], false, true);
+
+  constructor(path: string, zLevels: number[]) {
+    super(path, zLevels);
+    for (const [name, loop] of Object.entries({ ao: this.soundAo, ai: this.soundAi, wo: this.soundWo, wi: this.soundWi })) {
+      loop.channels = [`weather-${name}-0`, `weather-${name}-1`];
+      loop.onHeard = (p) => SSweather.hearing.set(p, this);
+    }
+  }
+
+  /** The channels its wind is heard on */
+  soundChannels(): string[] {
+    return [this.soundAo, this.soundAi, this.soundWo, this.soundWi].flatMap((s) => s.channels);
+  }
 
   override telegraph() {
     super.telegraph();
@@ -333,6 +349,8 @@ class WeatherSubsystem extends Subsystem {
   readonly processing = new Set<Weather>();
   /** Each level that can get random weather, while it's waiting for its next, with the weights of what can come */
   readonly eligibleZlevels = new Map<number, Map<string, number>>();
+  /** Who was sent a storm's wind, and the storm: it stops for them once they leave its levels */
+  readonly hearing = new Map<Player, AshStorm>();
   /** world.time the next storm is due on each level, for barometers */
   readonly nextHitByZlevel = new Map<number, number | null>();
 
@@ -351,7 +369,19 @@ class WeatherSubsystem extends Subsystem {
     }
   }
 
+  /** Those who left a storm's levels (a ghost jumping to the station) don't go on hearing its wind */
+  private hushWind() {
+    for (const [p, storm] of this.hearing) {
+      const t = p.mob?.getTurf();
+      if (t && storm.impactedZLevels.includes(t.z)) continue;
+      this.hearing.delete(p);
+      if (!world.players.has(p)) continue;
+      for (const channel of storm.soundChannels()) p.sendSound({ file: "", volume: 0, channel, stop: true });
+    }
+  }
+
   override fire() {
+    this.hushWind();
     // RUNLEVEL_GAME
     if (SSticker.phase !== "playing") return;
     for (const W of this.processing) {
@@ -390,18 +420,14 @@ class WeatherSubsystem extends Subsystem {
     this.nextHitByZlevel.set(z, null);
   }
 
-  /** What's overhead for someone standing here, for the screen tint */
-  weatherAt(a: Atom): Weather | null {
-    const t = a.getTurf();
-    if (!t) return null;
-    for (const W of this.processing) if (W.impactedZLevels.includes(t.z) && W.impactedAreas.has(t.area)) return W;
-    return null;
-  }
 }
 export const SSweather = Master.add(new WeatherSubsystem());
 
-// The weather overlay over the view of everyone in an affected area
-Human.weatherOverhead = (h) => SSweather.weatherAt(h)?.overlay() ?? null;
+// An area under two kinds of weather shows the latest
+game.weatherOverlays = (z) => {
+  const here = [...SSweather.processing].filter((W) => W.overlay && W.impactedZLevels.includes(z)).reverse();
+  return here.length ? (t) => here.find((W) => W.impactedAreas.has(t.area))?.overlay ?? null : null;
+};
 
 /** /datum/round_event/radiation_storm */
 class RadiationStorm extends RoundEvent {

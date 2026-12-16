@@ -15,6 +15,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Cyborg } from "../mobs/silicon";
 import { Projectile, fireProjectile } from "../combat/weapons";
+import { antiMagicCheck } from "../combat/anti_magic";
 import { Handcuffs } from "../items/restraints";
 import { Clothing } from "../items/items";
 import type { Apc } from "../power/apc";
@@ -41,7 +42,7 @@ import { SpecialRole } from "./roles";
 import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import {
-  clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, hasClockworkPower, hierophantMessage, text2ratvar, clockworkSay, antiMagicSource, displayPower, componentSpan, componentColorBright, isReebe, scriptureUnlocked, SCRIPT_UNLOCK_THRESHOLD, APPLICATION_UNLOCK_THRESHOLD, SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION, ABSCOND_ABDUCTION_COST, SIGIL_ACCESS_RANGE, MIN_CLOCKCULT_POWER,
+  clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, hasClockworkPower, hierophantMessage, text2ratvar, clockworkSay, displayPower, componentSpan, componentColorBright, isReebe, scriptureUnlocked, SCRIPT_UNLOCK_THRESHOLD, APPLICATION_UNLOCK_THRESHOLD, SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION, ABSCOND_ABDUCTION_COST, SIGIL_ACCESS_RANGE, MIN_CLOCKCULT_POWER,
 } from "./clockcult";
 
 const e = escapeHtml;
@@ -329,6 +330,9 @@ export class Sigil extends Effect {
   affectsServants = false;
   statAffected: Stat = Stat.Conscious;
   sigilName = "Sigil";
+  /** check_antimagic, check_holy: what the sigil's victims may be protected by */
+  checkAntimagic = true;
+  checkHoly = false;
   resistString = "glows blinding white";
   override initialize() {
     super.initialize();
@@ -376,7 +380,7 @@ export class Sigil extends Effect {
     if (isServant(a) && !this.affectsServants) return;
     if (!a.userkey && !hasStatus(a, "sigil_mark")) return;
     if (a.isType("/mob/living/simple_animal/drone")) return;
-    const anti = antiMagicSource(a);
+    const anti = antiMagicCheck(a, this.checkAntimagic, this.checkHoly);
     if (anti) {
       if (anti instanceof Item) a.visibleMessage(`<span class='warning'>${e(a.name)}'s ${e(anti.name)} ${this.resistString}, protecting them from ${e(this.name)}'s effects!</span>`, `<span class='userdanger'>Your ${e(anti.name)} ${this.resistString}, protecting you!</span>`, undefined, a);
       return;
@@ -840,7 +844,7 @@ export class KindleBolt extends Projectile {
   override onHit(target: Atom, blocked = 0): BulletAct | false {
     if (target instanceof Living) {
       if (isServant(target) || target.stat || hasStatus(target, "kindle")) return BulletAct.Hit;
-      const anti = antiMagicSource(target);
+      const anti = antiMagicCheck(target);
       target.playSound("sound/magic/fireball.ogg", 50, true);
       if (anti) {
         if (anti instanceof Item) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`, `<span class='userdanger'>Your ${e(anti.name)} glows white-hot against you as it absorbs ${e(this.name)}'s power!</span>`);
@@ -877,7 +881,7 @@ defineStatus({
 });
 function belligerentToggle(s: StatusEffect, force = false) {
   const o = s.owner;
-  if (!(o instanceof Carbon) || isServant(o) || antiMagicSource(o)) return false;
+  if (!(o instanceof Carbon) || isServant(o) || antiMagicCheck(o, true, false, false, 0)) return false;
   if (force || o.moveIntent !== "walk") {
     if (clockState.ratvarAwakens) o.paralyze(20);
     const dmg = isCultist(o) ? 10 : 2;

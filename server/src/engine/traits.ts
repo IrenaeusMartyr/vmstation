@@ -24,8 +24,6 @@ export enum Trait {
   ResistHighPressure = "resist_high_pressure",
   ResistLowPressure = "resist_low_pressure",
   RadImmune = "rad_immunity",
-  /** TRAIT_GENELESS, from the newer /tg/station: species no sect will bind (plasmamen, skeletons, androids, golems) */
-  Geneless = "geneless",
   VirusImmune = "virus_immunity",
   PiercImmune = "pierce_immunity",
   StunImmune = "stun_immunity",

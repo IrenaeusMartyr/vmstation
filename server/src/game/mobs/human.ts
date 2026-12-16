@@ -3972,7 +3972,6 @@ export class Human extends Carbon {
       internals: !!this.internal,
       alerts: this.alerts(),
       eyeBlur: this.eyeBlurry,
-      weather: Human.weatherOverhead?.(this) ?? null,
       mood: Human.moodHud?.(this) ?? null,
       actions: this.actionButtons(),
       screenObjs: this.providedScreenObjs(),
@@ -4031,9 +4030,6 @@ export class Human extends Carbon {
     world.events.emit("humanAlerts", this, out);
     return out;
   }
-
-  /** The weather overhead, for the view's weather overlay (game/weather.ts) */
-  static weatherOverhead: ((h: Human) => string | null) | null = null;
 
   /** get_total_tint(): head, mask and glasses */
   totalTint() {

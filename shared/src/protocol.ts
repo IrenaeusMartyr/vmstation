@@ -80,8 +80,6 @@ export interface Appearance {
   scale?: number;
   /** Uniform scale from the middle of the tile (the original's resize/transform scale: expanded cyborgs) */
   resize?: number;
-  /** An outline filter's colour (add_filter type = "outline") */
-  outline?: string;
   invisible?: boolean;
   /** 0 = clicks go through, 1 = pixel perfect, 2 = whole tile. Same as byond mouse_opacity */
   mouseOpacity?: number;
@@ -149,6 +147,9 @@ export interface FramePacket {
   visible?: { x0: number; y0: number; w: number; h: number; mask: string };
   /** The AI camera net's static over the view ("1" = static), or null when the viewer sees none */
   camStatic?: { x0: number; y0: number; w: number; h: number; mask: string; alpha: number } | null;
+  /** The weather over the tiles in sight: its areas' overlays, and for each tile "0" for none or the number of its
+   *  overlay in kinds, from 1. null when there is none */
+  weather?: { x0: number; y0: number; w: number; h: number; mask: string; kinds: WeatherOverlay[] } | null;
   /** DATA_HUD_AI_DETECT: the blocks of turfs AI eyes are looking at, tinted in each eye's colour, or null for none */
   aiDetect?: { x0: number; y0: number; x1: number; y1: number; color: string }[] | null;
   /** Where the view is centred; px/py are client.pixel_x/pixel_y, the camera pushed off it in pixels. movedir is the way
@@ -164,6 +165,13 @@ export interface FramePacket {
   lighting?: LightingPacket;
   /** The picture-in-picture windows on the screen, later ones on top. Sent whole whenever one changes */
   pictures?: PictureWindow[];
+}
+
+/** What an area under weather shows (weather_effects.dmi): over everything in it, or only over its floors */
+export interface WeatherOverlay {
+  state: string;
+  color?: string;
+  floor?: boolean;
 }
 
 /**
@@ -315,8 +323,6 @@ export interface HudPacket {
   fullscreens?: { category: string; icon: string; state: string; layer: number; tiled: boolean; alpha?: number; color?: string; fade?: number }[];
   /** eye_blurry, the strength of the blur over the game world (the plane masters' filter) */
   eyeBlur?: number;
-  /** The weather overhead, by its kind (light_ash, ash_storm...) */
-  weather?: string | null;
   /** obj/screen/mood and obj/screen/sanity icon states (screen_gen), click for print_mood() */
   mood?: { state: string; color?: string; sanity: string } | null;
   /** The cyborg's HUD (datum/hud/robot): its three module slots and the selected one (0 for none), the module
@@ -584,9 +590,10 @@ export interface FxPacket {
   /** splash: the title screen over the view, fading out (obj/screen/splash, for latejoiners arriving) */
   kind: "attack" | "flick" | "shake" | "beam" | "speech" | "splash" | "maptext" | "cinematic" | "screen" | "color" | "animate";
   /** animate: the atom's sprites translated through these pixel offsets, each reached over `ms`, looping while `loop`;
-   * an empty list puts it back (animate() on a transform). A step may also fade the atom to an alpha (0-255) or turn
-   * its sprites about their middles to an angle (degrees clockwise); left out, they stay where the last step put them */
-  offsets?: { px: number; py: number; ms: number; alpha?: number; turn?: number }[];
+   * an empty list puts it back (animate() on a transform). A step may also fade the atom to an alpha (0-255), turn
+   * its sprites about their middles to an angle (degrees clockwise) or grow it to a multiple of its size; left out,
+   * they stay where the last step put them */
+  offsets?: { px: number; py: number; ms: number; alpha?: number; turn?: number; scale?: number }[];
   loop?: boolean;
   /** color: client.color set to the first step's matrix, then animated through the rest */
   colorSteps?: ClientColorStep[];

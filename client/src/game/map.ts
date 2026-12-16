@@ -91,6 +91,8 @@ const PENDING_ANIMATION_MS = 1000;
 const PLANE_SPACE = -95;
 /** How much deeper each arrival is drawn: the order within a layer and a row, and never more than a row for the first ten million */
 const ARRIVAL_DEPTH = 1e-11;
+/** BYOND's values for the colours weather goes by the name of */
+const NAMED_COLORS: Record<string, string> = { green: "#00c000" };
 /** GAME_PLANE: the default plane, -1 in the original and 0 for most atoms here; FLOOR_PLANE (-2) and below are not on it */
 const GAME_PLANES: ReadonlySet<number> = new Set([-1, 0]);
 /** AMBIENT_OCCLUSION: filter(type="drop_shadow", x=0, y=0, size=4, color="#04080FAA") on the game plane */
@@ -125,6 +127,8 @@ export class MapScene extends Phaser.Scene {
   private mask!: Phaser.GameObjects.Graphics;
   /** The AI camera net's static: one animated tile per obscured turf */
   private camStatic: FramePacket["camStatic"] = null;
+  private weather: FramePacket["weather"] = null;
+  private weatherImages: { img: Phaser.GameObjects.Image; def: StateDef }[] = [];
   private staticImages: Phaser.GameObjects.Image[] = [];
   private staticDef: StateDef | null = null;
   private aiDetect: FramePacket["aiDetect"] = null;
@@ -317,6 +321,10 @@ export class MapScene extends Phaser.Scene {
       this.camStatic = f.camStatic;
       this.drawStatic();
     }
+    if (f.weather !== undefined) {
+      this.weather = f.weather;
+      this.drawWeather();
+    }
     if (f.pictures) this.pictures.set(f.pictures);
     if (f.aiDetect !== undefined) {
       this.aiDetect = f.aiDetect;
@@ -442,6 +450,8 @@ export class MapScene extends Phaser.Scene {
     this.drawStatic();
     this.aiDetect = null;
     this.drawAiDetect();
+    this.weather = null;
+    this.drawWeather();
     this.pictures.clear();
   }
 
@@ -507,12 +517,6 @@ export class MapScene extends Phaser.Scene {
     if (tint !== null) sprite.setTint(tint);
     const matrix = colourMatrixOf(l.color);
     if (matrix) sprite.preFX?.addColorMatrix().set(matrix);
-    // the outline filter: a hard one-pixel glow around the sprite
-    const outline = main ? colorToInt(s.outline) : null;
-    if (outline !== null) {
-      sprite.preFX?.setPadding(2);
-      sprite.preFX?.addGlow(outline, 2, 0, false, 0.1, 4);
-    }
     if (l.alpha !== undefined) sprite.setAlpha(l.alpha / 255);
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };
@@ -602,6 +606,7 @@ export class MapScene extends Phaser.Scene {
     }
     // emissive overlays follow their atom, pixel offset and all (wall mounted machines' lights sit on the wall with them)
     for (const v of this.atoms.values()) for (const e of v.emissive) e.sprite.setPosition(v.container.x + (v.snap.px ?? 0) + (e.ov?.px ?? 0) - TILE / 2, v.container.y + TILE / 2 - (v.snap.py ?? 0) - (e.ov?.py ?? 0));
+    for (const { img, def } of this.weatherImages) img.setFrame(frameIndex(def, SOUTH, frameAt(def, now, false)));
     if (this.staticImages.length && this.staticDef) {
       const frame = frameIndex(this.staticDef, SOUTH, frameAt(this.staticDef, now, false));
       for (const img of this.staticImages) img.setFrame(frame);
@@ -778,6 +783,36 @@ export class MapScene extends Phaser.Scene {
         img.setAlpha(st.alpha / 255);
         this.staticImages.push(img);
       }
+    }
+    this.worldLayer.sortChildrenFlag = true;
+  }
+
+  /** weather_effects.dmi over the tiles of the areas under weather: above everything on them but beneath the lighting
+   *  (AREA_LAYER on BLACKNESS_PLANE), or just above the open floor (ABOVE_OPEN_TURF_LAYER on FLOOR_PLANE) */
+  private drawWeather() {
+    for (const { img } of this.weatherImages) img.destroy();
+    this.weatherImages = [];
+    const W = this.weather;
+    if (!W) return;
+    const icon = "icons/effects/weather_effects";
+    const meta = metaNow(icon);
+    if (meta === undefined) {
+      void loadIcon(icon).then(() => this.drawWeather());
+      return;
+    }
+    const now = performance.now();
+    for (let i = 0; i < W.mask.length; i++) {
+      const kind = W.kinds[Number(W.mask[i]) - 1];
+      const def = kind && meta?.states[kind.state];
+      if (!def) continue;
+      const x = W.x0 + (i % W.w);
+      const y = W.y0 - Math.floor(i / W.w);
+      const img = this.add.image((x - 1) * TILE, -y * TILE, icon, frameIndex(def, SOUTH, frameAt(def, now, false))).setOrigin(0, 0);
+      const tint = colorToInt(kind.color && (NAMED_COLORS[kind.color] ?? kind.color));
+      if (tint !== null) img.setTint(tint);
+      this.worldLayer.add(img);
+      img.setDepth(kind.floor ? -2000 + 2.04 * 10 : 1000);
+      this.weatherImages.push({ img, def });
     }
     this.worldLayer.sortChildrenFlag = true;
   }
@@ -974,7 +1009,8 @@ export class MapScene extends Phaser.Scene {
       const baseAlpha = a.container.alpha;
       // Only a fade has a say in the alpha; otherwise it stays the atom's own to change
       const fades = !!f.offsets?.some((o) => o.alpha !== undefined);
-      const offset = { px: 0, py: 0, alpha: baseAlpha * 255, turn: 0 };
+      const grows = !!f.offsets?.some((o) => o.scale !== undefined);
+      const offset = { px: 0, py: 0, alpha: baseAlpha * 255, turn: 0, scale: 1 };
       const bind: NonNullable<AtomView["animBind"]> = {
         sprites: a.sprites.map((s) => s.sprite),
         base: [],
@@ -991,6 +1027,7 @@ export class MapScene extends Phaser.Scene {
             s.setPosition(bind.base[i][0] + offset.px + vx - (vx * cos - vy * sin), bind.base[i][1] - offset.py + vy - (vx * sin + vy * cos));
           });
           if (fades) a.container.setAlpha(offset.alpha / 255);
+          if (grows) a.container.setScale((a.snap.resize ?? 1) * offset.scale);
         },
       };
       bind.base = bind.sprites.map((s) => [s.x, s.y] as const);
@@ -1000,8 +1037,8 @@ export class MapScene extends Phaser.Scene {
       a.animation = this.tweens.chain({
         targets: offset,
         loop: f.loop ? -1 : 0,
-        tweens: f.offsets.map((o) => ({ px: o.px, py: o.py, ...(o.alpha !== undefined && { alpha: o.alpha }), ...(o.turn !== undefined && { turn: o.turn }), duration: o.ms, onUpdate: apply })),
-        onStop: () => ((offset.px = offset.py = offset.turn = 0), (offset.alpha = baseAlpha * 255), apply(), a.animBind === bind && (a.animBind = undefined)),
+        tweens: f.offsets.map((o) => ({ px: o.px, py: o.py, ...(o.alpha !== undefined && { alpha: o.alpha }), ...(o.turn !== undefined && { turn: o.turn }), ...(o.scale !== undefined && { scale: o.scale }), duration: o.ms, onUpdate: apply })),
+        onStop: () => ((offset.px = offset.py = offset.turn = 0), (offset.scale = 1), (offset.alpha = baseAlpha * 255), apply(), a.animBind === bind && (a.animBind = undefined)),
       });
       return;
     }

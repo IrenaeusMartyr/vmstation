@@ -67,8 +67,6 @@ export const VENDING_NAMES_PATHS: [string, string][] = [
   ["/obj/machinery/vending/sovietsoda", "BODA"],
   ["/obj/machinery/vending/security", "SecTech"],
   ["/obj/machinery/vending/modularpc", "Deluxe Silicate Selections"],
-  // the newer board's own build_path (tgstation 09ab61ae0), brought in with the Greedy God's custom vendor
-  ["/obj/machinery/vending/custom", "Custom Vendor"],
 ];
 /** machine_circuitboards.dm: what a smartfridge board can build */
 const FRIDGES_NAME_PATHS: [string, string][] = [

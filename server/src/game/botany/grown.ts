@@ -5,6 +5,7 @@
 // Produce placed on a map (or spawned by an admin) gets its seed type's default stats at potency 50.
 import type { ThrownThing } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
+import { addAntiMagic, ITEM_SLOT } from "../combat/anti_magic";
 import { isSubtype } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
@@ -625,17 +626,16 @@ export class Nettle extends Grown {
 /** melon.dm holymelon: wards off magic in hand, a use per 20 potency, then turns to ash */
 export class Holymelon extends Grown {
   override type = "/obj/item/reagent_containers/food/snacks/grown/holymelon";
-  antiMagicUses = 1;
   override initialize() {
     super.initialize();
-    this.antiMagicUses = this.seed ? Math.floor(this.seed.potency / 20) : 1;
+    const uses = this.seed ? Math.floor(this.seed.potency / 20) : 1;
+    addAntiMagic(this, true, true, false, ITEM_SLOT.HANDS, uses, true, (user, major) => this.blockMagic(user, major), (user) => this.expire(user)); // deliver us from evil o melon god
   }
-  /** anti_magic component callbacks */
-  blockMagic(user: Mob, major: boolean) {
+  /** block_magic(): the component's reaction */
+  private blockMagic(user: Mob, major: number) {
     if (major) user.toChat(`<span class='warning'>${e(this.name)} hums slightly, and seems to decay a bit.</span>`);
-    if (--this.antiMagicUses <= 0) this.expire(user);
   }
-  expire(user: Mob) {
+  private expire(user: Mob) {
     user.toChat(`<span class='warning'>${e(this.name)} rapidly turns into ash!</span>`);
     const t = this.getTurf();
     this.qdel();

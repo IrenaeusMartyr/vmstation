@@ -62,8 +62,6 @@ const inDen = (m: Mob) => !!m.getTurf()?.area.isType("/area/wizard_station");
 export class MagicGun extends Gun {
   override type = "/obj/item/gun/magic";
   checksAntimagic = true;
-  /** school: the school of magic it fires, from the newer /tg/station (the honorbound read it) */
-  school = "evocation";
   maxCharges = 6;
   charges = 0;
   rechargeRate = 4;

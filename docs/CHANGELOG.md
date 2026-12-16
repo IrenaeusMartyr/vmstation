@@ -48,7 +48,7 @@ Welcome to /vm/station!
 - **rscadd** monkeys that fight at a sane speed, animals, parrots, slimes, constructs, guardians, megafauna and the rest of lavaland.
 - **rscadd** ghosts: orbiting, following, the spawners menu and every ghost role (ash walkers, lifebringers, hermits, hotel staff with their IDs, and the rest).
 - **rscadd** powersuits: research the node, print a control unit and modules, and wear it on your back.
-- **rscadd** CHAPLAIN SECTS: the high priest picks a sect at the Altar of the Gods. Nanotrasen, the Mechanical God, the Pyre God, the Greedy God (vend-a-trays and consecrated vendors), the Honorbound God (no hitting the innocent) and the Punished God (break yourself to learn the truth). earn favor with sacrifices, spend it on rites. Insulationism gives real insulated gloves.
+- **rscadd** the chaplain: found a religion, pick your bible's look, your holy weapon and your armaments, bless water, smite runes. Insulationism gives real insulated gloves.
 
 #### Antagonists
 - **rscadd** traitors and uplinks (hypnotic flash included), contractors, internal affairs, blood brothers, changelings, revolution, Nar'Sie's cult, the clockwork cult, nuclear operatives and clown ops, wizards and every spell, abductors, blobs, revenants, xenomorphs, the space ninja, devils, swarmers, monkey mode, sentient disease, morphs, slaughter and laughter demons, nightmares, the space dragon, fugitives and hunters, pirates, highlander, the obsessed, malfunctioning AIs, ERT and deathsquads.
@@ -71,7 +71,7 @@ Welcome to /vm/station!
 - **bugfix** admin music from the admin panel no longer stops when an adminhelp pings you or you leave the lobby.
 - **rscadd** Admin Music Volume in Character Setup (OOC tab), set as a percentage from 0 to 100, beside Play Admin MIDIs. it's saved, and the chat's music slider is the same setting. it covers YouTube links too.
 - **bugfix** lava dwarfs match their pull request: the hair sits a pixel lower than the eyes, they bruise like monkeys, they skin into human hide, examining one says what they are, their lungs are full of booze when eaten, and a drained vessel past empty stops hurting as it did there.
-- **rscadd** the wiki is the 2019 wiki, updated: what's new here is written into its pages in their own style (the AI's Large Language Laws, chaplain sects, the master chef, gang war back in secret, synthflesh cloning, ash walker rules, lavaland's ruins, the browser in the starter guide), Squidpeople and Lava Dwarves are in the Guide to races, Nol is in Languages, and the new location pages have the 2019 infoboxes.
+- **rscadd** the wiki is the 2019 wiki, updated: what's new here is written into its pages in their own style (the AI's Large Language Laws, the master chef, gang war back in secret, synthflesh cloning, ash walker rules, lavaland's ruins, the browser in the starter guide), Squidpeople and Lava Dwarves are in the Guide to races, Nol is in Languages, and the new location pages have the 2019 infoboxes.
 - **rscadd** the wiki's own pages are proper articles now: Lava Dwarf, Squidperson, Ethereals, Languages, Antagonists, Powersuits, Blindness, Books, Deep Space, Bans, Administrators and the hosting guide, and the coding, mapping, spriting and wiki guides are the 2019 ones rewritten for this engine.
 - **rscadd** books: write a title, contents and an author into a book with a pen, read the manuals' own pages, and carve one out with a knife or wirecutters to hide something small in. bookcases can be built from wood, filled, named with a pen and taken apart.
 - **bugfix** Codespeak sounds like code phrases again to those who don't know it, and its manual teaches it.
@@ -195,3 +195,13 @@ Welcome to /vm/station!
 - **bugfix** an energy gun changes its look the moment you switch modes.
 - **rscadd** the right-click menu shows a small picture of each thing beside its name.
 - **rscadd** hosts: `build/uninstall.sh` takes a server off the machine again, after a backup. the installation wizard, update-server and the install scripts are in `build/install` now.
+- **rscdel** chaplain sects are gone. the chaplain is the one you remember.
+- **bugfix** holymelons ward off wizards and everything else magic, not just the clock cult, and the voice of god doesn't work on anyone holding a bible.
+- **bugfix** the holy staffs' shield glows around whoever holds one. the spirit in a possessed blade speaks your languages.
+- **bugfix** lobby music plays once and stops when it should. no more two songs at the end of a round.
+- **bugfix** the chem dispenser's chemicals are buttons you can see again.
+- **bugfix** you can breathe in disposals, lockers and whatever else you've crawled into, if there's air outside.
+- **bugfix** squid merchants don't wear shoes, and an alien merchant has an alien's name.
+- **bugfix** power terminals carry power by themselves: the merchant freighter's generator charges its SMES.
+- **bugfix** shuttles shake the view as they land, and throw you down if you aren't buckled in.
+- **bugfix** ash storms and other weather are drawn over the ground they're on instead of your screen, and stop, wind and all, when you leave for the station.

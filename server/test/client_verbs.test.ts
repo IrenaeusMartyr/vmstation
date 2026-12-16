@@ -2,6 +2,7 @@
 // check, advertising check and spam filter; praying; the admin notice; the policy window; and the admin chat toggles
 import { test } from "node:test";
 import assert from "node:assert";
+import type { Human } from "../src/game/mobs/human";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -134,8 +135,7 @@ test("client verbs", async () => {
   runVerb(carl, "pray", { text: "save me" });
   assert.ok(last(admin).includes("PRAYER: ") && last(admin).includes("save me") && last(admin).includes("adminplayeropts"));
   assert.equal(last(carl), "<span class='info'>You pray to the gods: \"save me\"</span>");
-  const { mindOf } = await import("../src/game/mind");
-  mindOf(carl.mob).assignedRole = "Chaplain";
+  (carl.mob as Human).job = "Chaplain";
   runVerb(carl, "pray", { text: "holy words" });
   assert.ok(last(admin).includes("CHAPLAIN PRAYER"));
   runVerb(admin, "toggleprayers", {});

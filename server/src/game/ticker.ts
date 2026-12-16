@@ -599,7 +599,8 @@ export function reboot(fastTrack = false) {
     // SSticker/Shutdown(): what has to be saved before the world goes down, and a jingle as it does
     world.events.emit("shutdown");
     const roundEndSound = SSticker.roundEndSound ?? `sound/roundend/${pick(["newroundsexy", "apcdestroyed", "bangindonk", "leavingtg", "its_only_game", "yeehaw", "disappointed", "scrunglartiy"])}`;
-    for (const p of world.players) p.sendSound({ file: roundEndSound, volume: 100 });
+    // In place of the title music that plays at the round's end, not over it
+    for (const p of world.players) p.sendSound({ file: roundEndSound, volume: 100, channel: "lobby" });
   }
   log(LogCategory.Game, "World rebooted");
   // SSserver_maint's Shutdown(): the chats told the server is restarting

@@ -154,24 +154,28 @@ export function pray(M: Mob, text: string): void {
     }
     if (handleSpamPrevention(C, msg, Mute.Pray)) return;
   }
+  let cross = "bible";
   let fontColor = "purple";
   let prayerType = "PRAYER";
   let deity: string | null = null;
-  const chaplain = M.mind?.assignedRole === "Chaplain";
+  const chaplain = M instanceof Human && M.job === "Chaplain";
   if (chaplain) {
+    cross = "kingyellow";
     fontColor = "blue";
     prayerType = "CHAPLAIN PRAYER";
     if (religion.deity) deity = religion.deity;
   } else if (isCultist(M)) {
+    cross = "tome";
     fontColor = "red";
     prayerType = "CULTIST PRAYER";
     deity = "Nar'Sie";
   } else if (M instanceof Living && M.traits.has(Trait.Spiritual)) {
+    cross = "holylight";
     fontColor = "blue";
     prayerType = "SPIRITUAL PRAYER";
   }
   const msgTmp = escapeHtml(msg);
-  msg = `<span class='adminnotice'><b><font color=${fontColor}>${prayerType}${deity ? ` (to ${escapeHtml(deity)})` : ""}: </font>${adminFullMonty(M)} ${adminSc(M)}:</b> <span class='linkify'>${msgTmp}</span></span>`;
+  msg = `<span class='adminnotice'><span data-icon='icons/obj/storage' data-state='${cross}'></span><b><font color=${fontColor}>${prayerType}${deity ? ` (to ${escapeHtml(deity)})` : ""}: </font>${adminFullMonty(M)} ${adminSc(M)}:</b> <span class='linkify'>${msgTmp}</span></span>`;
   for (const A of world.players) {
     if (!A.isAdmin() || !A.prefs.listenPrayers) continue;
     A.toChat(msg, ChatType.Admin);

@@ -186,7 +186,7 @@ export class Item extends Obj {
   pickupSound: string | null = null;
   dropSound: string | null = null;
   slotFlags = 0;
-  /** custom_price: what a vending machine (or a custom vendor, once a price tagger sets it) sells this for */
+  /** custom_price: what a vending machine sells this for */
   customPrice = 0;
   /** Inhand sprite state. Falls back to iconState */
   itemState: string | null = null;

@@ -76,7 +76,7 @@ test("bible", async () => {
 
   // The syndicate tome bites its first reader and makes them holy
   const reader = human();
-  mindOf(reader).holyRole = 0;
+  mindOf(reader).isHoly = false;
   const tome = world.spawn<any>("/obj/item/storage/book/bible/syndicate", floor);
   reader.putInHands(tome);
   tome.attackSelf(reader);
@@ -96,10 +96,20 @@ test("bible", async () => {
   const { holyWeaponTypeHook } = await import("../src/game/religion/religion");
   assert.equal(holyWeaponTypeHook.get(), "/obj/item/nullrod/godhand", "the round's holy weapon");
 
+  // Prayers carry the faith's icon to the admins, and the chaplain's the deity's name
+  const { pray } = await import("../src/game/client_verbs");
+  const heard: string[] = [];
+  const admin: any = { isAdmin: () => true, prefs: { listenPrayers: true, soundPrayers: false }, toChat: (m: string) => heard.push(m), sendSound() {} };
+  world.players.add(admin);
+  chaplain.job = "Chaplain";
+  pray(chaplain, "Deliver us a toolbox");
+  world.players.delete(admin);
+  assert.ok(heard[0].includes("data-state='kingyellow'") && heard[0].includes(`CHAPLAIN PRAYER (to ${religion.deity})`));
+
   // The armaments beacon only answers the holy, and drops one kit a round
   const beacon = world.spawn<any>("/obj/item/choice_beacon/holy", floor);
   const layman = human();
-  mindOf(layman).holyRole = 0;
+  mindOf(layman).isHoly = false;
   beacon.attackSelf(layman);
   const opened: string[] = [];
   chaplain.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => opened.push(w.id) };

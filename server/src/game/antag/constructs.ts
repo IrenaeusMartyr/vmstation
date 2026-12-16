@@ -17,7 +17,7 @@ import "../spells/construct_spells";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { typeExists } from "../../engine/typetree";
+import { initial, typeExists } from "../../engine/typetree";
 import { SimpleAnimal, HostileAnimal } from "../mobs/simple";
 import { Living, type ScreenAlert } from "../mobs/living";
 import { Human, Carbon } from "../mobs/human";
@@ -107,11 +107,11 @@ export class Soulstone extends Item {
     s.forceMove(user.getTurf());
     if (this.purified) {
       s.iconState = "ghost1";
-      s.name = `Purified ${s.name}`;
+      s.name = `Purified ${String(initial(s.type, "name") ?? "shade")}`;
     }
     this.iconState = this.purified ? "purified_soulstone" : "soulstone";
     this.name = "soulstone shard";
-    if (isWizard(user) || this.usability) s.toChat(`<b>You have been released from your prison, but you are still bound to ${e(user.name)}'s will. Help them succeed in their goals at all costs.</b>`);
+    if (isWizard(user) || this.usability) s.toChat(`<b>You have been released from your prison, but you are still bound to ${e(user.realName)}'s will. Help ${pThem(user)} succeed in ${pTheir(user)} goals at all costs.</b>`);
     else if (cultHooks.isCultist(user)) s.toChat("<b>You have been released from your prison, but you are still bound to the cult's will. Help them succeed in their goals at all costs.</b>");
     this.wasUsed();
   }
@@ -167,7 +167,7 @@ export class Soulstone extends Item {
     if (user && cultHooks.isCultist(user)) cultHooks.makeCultist(s);
     this.name = `soulstone: Shade of ${t.realName}`;
     this.iconState = this.purified ? "purified_soulstone2" : "soulstone2";
-    if (user && (isWizard(user) || this.usability)) s.toChat(`Your soul has been captured! You are now bound to ${e(user.name)}'s will. Help them succeed in their goals at all costs.`);
+    if (user && (isWizard(user) || this.usability)) s.toChat(`Your soul has been captured! You are now bound to ${e(user.realName)}'s will. Help ${pThem(user)} succeed in ${pTheir(user)} goals at all costs.`);
     else if (user && cultHooks.isCultist(user)) s.toChat("Your soul has been captured! You are now bound to the cult's will. Help them succeed in their goals at all costs.");
     if (victim && user) user.toChat(`<span class='info'><b>Capture successful!</b>:</span> ${e(t.realName)}'s soul has been ripped from their body and stored within the soul stone.`);
     log(LogCategory.Attack, `${user?.userkey ?? "a rune"} trapped ${t.userkey ?? "npc"}/${t.realName}'s soul in a soulstone`);

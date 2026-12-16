@@ -589,8 +589,6 @@ export class Reagents {
         }
         if (R.addictionThreshold && R.volume >= R.addictionThreshold && !this.addictionList.some((A) => R.isType(A.type))) {
           this.addictionList.push(createReagent(R.type));
-          // COMSIG_CARBON_GAIN_ADDICTION, from the newer /tg/station (the burdened read it)
-          world.events.emit("carbonGainAddiction", C, R.type);
           log(LogCategory.Game, `${C.userkey ?? "npc"}/${C.name} has become addicted to ${R.name} at ${R.volume} units.`);
         }
         if (R.overdosed) R.overdoseProcess(C);
@@ -626,7 +624,6 @@ export class Reagents {
     if (existing) return existing;
     const R = createReagent(type);
     this.addictionList.push(R);
-    world.events.emit("carbonGainAddiction", this.owner, type);
     return R;
   }
 
@@ -635,11 +632,7 @@ export class Reagents {
     (this.owner as ReagentMob | null)?.toChat?.(`<span class='notice'>You feel like you've gotten over your need for ${escapeHtml(R.name)}.</span>`);
     world.events.emit("clearMoodEvent", this.owner, `${R.type}_overdose`);
     const i = this.addictionList.indexOf(R);
-    if (i >= 0) {
-      this.addictionList.splice(i, 1);
-      // COMSIG_CARBON_LOSE_ADDICTION, from the newer /tg/station (the burdened read it)
-      world.events.emit("carbonLoseAddiction", this.owner, R.type);
-    }
+    if (i >= 0) this.addictionList.splice(i, 1);
     R.qdel();
   }
 

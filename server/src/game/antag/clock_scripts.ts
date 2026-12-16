@@ -6,7 +6,9 @@ import { Helmet } from "../items/uniforms";
 import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { NODECONSTRUCT_1 } from "../../engine/obj";
+import { NODECONSTRUCT_1, ON_FIRE } from "../../engine/obj";
+import { antiMagicCheck } from "../combat/anti_magic";
+import { Bible, bibleCheck } from "../religion/religion";
 import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
@@ -37,7 +39,7 @@ import { initial, pathOf, resolvedVars } from "../../engine/typetree";
 import { ActionCheck, InnateAction, actionsOf } from "../action";
 import { isCultist } from "./cult";
 import {
-  clockState, clockObjects, isServant, adjustClockworkPower, hasClockworkPower, displayPower, text2ratvar, clockworkSay, antiMagicSource,
+  clockState, clockObjects, isServant, adjustClockworkPower, hasClockworkPower, displayPower, text2ratvar, clockworkSay,
   ClockworkStructure, changeConstructionValue, ratvarAct, POWER_FLOOR, POWER_WALL_MINUS_FLOOR, POWER_WALL_TOTAL, POWER_METAL, POWER_ROD, POWER_PLASTEEL, POWER_STANDARD,
   POWER_GEAR, CLOCKCULT_POWER_UNIT, MIN_CLOCKCULT_POWER, OCULAR_WARDEN_EXCLUSION_RANGE, CLOCKWORK_ARMOR_COOLDOWN, RATVARIAN_SPEAR_COOLDOWN,
 } from "./clockcult";
@@ -696,13 +698,13 @@ export class OcularWarden extends ClockworkStructure {
     const out: Living[] = [];
     for (const m of world.mobsInView(this, this.sightRange)) {
       if (!(m instanceof Living) || cheb(m, this) > this.sightRange) continue;
-      const bible = m instanceof Human ? [...m.held, m.slots.belt, m.slots.back].find((i) => i?.isType("/obj/item/storage/book/bible")) : null;
-      if (bible) {
-        m.toChat(`<span class='warning'>Your ${e(bible.name)} bursts into flames!</span>`);
-        bible.fireAct?.(1000, 100);
+      const B = bibleCheck(m);
+      if (B) {
+        if (!(B.resistanceFlags & ON_FIRE)) m.toChat(`<span class='warning'>Your ${e(B.name)} bursts into flames!</span>`);
+        for (const BI of m.getAllContents()) if (BI instanceof Bible && !(BI.resistanceFlags & ON_FIRE)) BI.fireAct(0, 0);
         continue;
       }
-      if (isServant(m) || m.isBlind() || antiMagicSource(m) || m.stat !== Stat.Conscious || m.isLying()) continue;
+      if (isServant(m) || m.isBlind() || antiMagicCheck(m, true, true) || m.stat !== Stat.Conscious || m.isLying()) continue;
       if (m instanceof Human && m.handcuffed?.isType("/obj/item/restraints/handcuffs/clockwork")) continue;
       if (m instanceof SimpleAnimal) {
         if (m.faction.includes("ratvar") || (!m.userkey && m.faction.includes("neutral"))) continue;
@@ -929,7 +931,7 @@ export class JudicialMarker extends Effect {
     let judged = 0;
     for (const l of this.near()) {
       if (isServant(l)) continue;
-      const anti = antiMagicSource(l);
+      const anti = antiMagicCheck(l);
       if (anti) {
         if (anti instanceof Item) l.visibleMessage(`<span class='warning'>Strange energy flows into ${e(l.name)}'s ${e(anti.name)}!</span>`, `<span class='userdanger'>Your ${e(anti.name)} shields you from ${e(this.name)}!</span>`, undefined, l);
         continue;
@@ -1116,7 +1118,7 @@ export class RatvarianSpear extends ClockworkItem {
   }
   override attack(target: Mob, user: Mob) {
     const r = super.attack(target, user);
-    if (target instanceof Living && !target.destroyed && target.stat !== Stat.Dead && !antiMagicSource(target) && !isServant(target)) {
+    if (target instanceof Living && !target.destroyed && target.stat !== Stat.Dead && !antiMagicCheck(target, true, false, false, 0) && !isServant(target)) {
       let bonus = this.bonusBurn;
       if (target instanceof Silicon) {
         target.visibleMessage(`<span class='warning'>${e(target.name)} shudders violently at ${e(this.name)}'s touch!</span>`, "<span class='userdanger'>ERROR: Temperature rising!</span>", undefined, target);
@@ -1137,7 +1139,7 @@ export class RatvarianSpear extends ClockworkItem {
       if (hit.putInActiveHand(this)) hit.visibleMessage(`<span class='warning'>${e(hit.name)} catches ${e(this.name)} out of the air!</span>`);
       else hit.visibleMessage(`<span class='warning'>${e(this.name)} bounces off of ${e(hit.name)}, as if repelled by an unseen force!</span>`);
     } else if (!super.throwImpact(hit, TT)) {
-      if (!antiMagicSource(hit)) {
+      if (!antiMagicCheck(hit)) {
         hit.paralyze(hit instanceof Silicon || isCultist(hit) ? 100 : 40);
         clockState.vitality += hit.adjustFireLoss(this.bonusBurn * 3);
       }

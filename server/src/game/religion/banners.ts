@@ -48,6 +48,7 @@ export class Banner extends Item {
     if (this.warcry) {
       livingSay(user, this.warcry, { forced: "banner" });
     }
+    world.fx({ kind: "animate", id: user.id, offsets: [{ px: 0, py: 0, scale: 1.2, ms: 0 }, { px: 0, py: 0, scale: 1, ms: 1000 }] }, user);
     this.moraleTime = world.time + this.moraleCooldown;
 
     const inspired: Human[] = [user]; // The user is always inspired, regardless of loyalties
@@ -148,17 +149,15 @@ export class Godstaff extends Item {
   private staffcooldown = 0;
   staffwait = 30;
 
-  override afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
+  override async afterAttack(target: Atom, user: Mob, proximity: boolean, params?: Record<string, unknown>) {
     super.afterAttack(target, user, proximity, params);
     if (this.staffcooldown + this.staffwait > world.time) {
       return;
     }
     user.visibleMessage(`${e(user.name)} chants deeply and waves ${pTheir(user)} staff!`);
-    void user.doAfter(20, this).then((ok) => {
-      if (ok && !target.destroyed) {
-        target.addAtomColour(this.conversionColor, ColourPriority.Washable);
-      }
-    });
+    if ((await user.doAfter(20, this)) && !target.destroyed) {
+      target.addAtomColour(this.conversionColor, ColourPriority.Washable);
+    }
     this.staffcooldown = world.time;
   }
 }
