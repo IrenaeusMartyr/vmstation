@@ -28,6 +28,11 @@ export function adminFullMontyNoname(M: Mob): string {
   return `${holderLink({ adminmoreinfo: M.id }, "?")} ${holderLink({ adminplayeropts: M.id }, "PP")} ${vv} ${holderLink({ subtlemessage: M.id }, "SM")} ${adminFlw(M)} ${holderLink({ traitor: M.id }, "TP")} ${holderLink({ individuallog: M.id }, "LOGS")} ${holderLink({ adminsmite: M.id }, "SMITE")}`;
 }
 
+/** ADMIN_QUE(): more info */
+export function adminQue(M: Mob): string {
+  return holderLink({ adminmoreinfo: M.id }, "?");
+}
+
 /** ADMIN_SC(): spawn a cookie */
 export function adminSc(M: Mob): string {
   return holderLink({ adminspawncookie: M.id }, "SC");

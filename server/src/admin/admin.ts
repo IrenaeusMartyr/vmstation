@@ -37,7 +37,7 @@ import { puzzleImprison } from "../game/mining/lavaland_ruins";
 import { Floor } from "../game/turfs/turfs";
 import { browseMessages } from "./messages";
 import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel, adminHeadsetMessage, HeadsetSender } from "./random_verbs";
-import { deactivate } from "./deadmin";
+import { deadmin } from "./deadmin";
 import { antagRep } from "../game/antag_rep";
 import { getExpLiving } from "../game/job_exp";
 import { Mute } from "../game/speech";
@@ -279,7 +279,7 @@ registerUI("admin", async (p, action, params) => {
       p.updateWindow("admin:panel", adminPanelData(p));
       return;
     case "deadmin":
-      toggleAdmin(p);
+      deadmin(p);
       return;
     case "pp":
       if (target instanceof Mob) openPlayerPanel(p, target);
@@ -782,26 +782,6 @@ function bluespaceArtillery(p: Player, target: Living) {
     target.adjustBruteLoss(Math.min(99, target.health - 1));
     target.paralyze(400);
     target.stuttering = 20;
-  }
-}
-
-/** Original deadmin / readmin. The rank is held back so you can take it again without a reconnect */
-export function toggleAdmin(p: Player) {
-  if (p.rank) {
-    deactivate(p);
-    log(LogCategory.Admin, `${p.userkey} deadminned`);
-    p.toChat("<span class='interface'>You are now a normal player.</span>");
-    SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Deadmin");
-  } else if (p.holdRank) {
-    const D = holderOf(p);
-    if (D) D.associate(p);
-    else {
-      p.rank = p.holdRank;
-      p.holdRank = null;
-    }
-    log(LogCategory.Admin, `${p.userkey} readminned`);
-    p.toChat("<span class='interface'>You are an admin again.</span>");
-    SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Readmin");
   }
 }
 

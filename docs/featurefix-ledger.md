@@ -480,8 +480,6 @@ How it was done: scripts went through every line of every compiled file and comp
 | `interface/menu.dm` | 1 | 118 | ✅ | BYOND's menus. |
 | `interface/stylesheet.dm` | 1 | 188 | ✅ | The chat's styles were carried over before. |
 
-Add everything else too
-
 Found on the way:
 
 | Item | Status | Notes |
@@ -492,3 +490,22 @@ Found on the way:
 | Ethanol that washes the ink off paper | ➖ | Whoever splashes it isn't told. The paper is clean. |
 
 Tested by `test/twelfth_round.test.ts`, `test/twelfth_round_items.test.ts`, `test/aux_base.test.ts` and `test/one_click.test.ts`.
+
+## Thirteenth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Push the new map editor | ✅ | `tools/web-map-editor`, opened with `build/map-editor.sh`. |
+| The map editor at /map-editor, linked from the sign-in page: a download that runs on the player's computer, nothing of it on the live server | ✅ | `build/build.sh` makes the zip (`tools/web-map-editor/server/package.ts`, some 40 MB): the page, the 190 maps, every sprite and type, and what each thing looks like, made out ahead of time by the game's code. It opens from the disk by double click (`web/offline.ts`), saves to a file on the computer, and takes files back in. Checked in Chromium from `file://`: MiniStation drawn, changed, saved, and back after a reload. |
+| The readme mentions the installation wizard and the wiki | ✅ | At the top, with links to their sections, and a section on the map editor. |
+| Deadmin gives up admin mode until Readmin, and adminwho doesn't show who did it | ✅ | Both verbs were there, lost among sixty others in no order. The stat panel lists verbs by name now, as BYOND does. Adminverbs - Hide All, the original's, only tidies the tabs and is still there. |
+| Butchering or gibbing a squidperson gives carp meat, and carp skin if there is such a thing | ✅ | Carp fillets from the gibber, from fat taken out in surgery and from the fat sucker. The game has no carp skin, so it is still human skin. |
+| vmstation.net goes to /signin, signed in or not | ✅ |  |
+| Update the powersuit | ⬜ | |
+| Go over what is missing from /vm/station again, thoroughly | ⬜ | |
+
+Found on the way:
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Who and Adminwho were cut short | ✅ | Both are `who.dm`'s again (`game/who.ts`). Adminwho listed admins in stealth mode by their own name, to everybody. Players no longer see those or the ones who are away; admins see the other name, observing, lobby or playing, and AFK. Who shows everybody's ping (`avgping`, timed by SSping's pangs), and an admin ghost reads characters, their state and antagonists. Adminwho is in the Admin tab, as it was. |

@@ -5,6 +5,7 @@ import path from "node:path";
 import { settings, DATA, ROOT } from "../config";
 import { world } from "../engine/world";
 import { game } from "../game/hooks";
+import { mapEditorBytes } from "./map_editor";
 
 export function installApiRoutes(app: Express) {
   app.get("/api/config", (_req, res) => {
@@ -21,6 +22,8 @@ export function installApiRoutes(app: Express) {
       guildInvite: settings.auth.discord.guild.id ? settings.auth.discord.guild.invite : "",
       // The server schedule, for its countdown
       schedule: game.scheduleInfo(),
+      // The size of the map editor's download, null when there is none
+      mapEditor: mapEditorBytes(),
     });
   });
   // The player facing changelog (docs/CHANGELOG.md), shown when joining like the original

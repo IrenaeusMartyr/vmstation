@@ -5,10 +5,17 @@ Space Station 13, freed from BYOND. A port of [/vm/station](https://github.com/s
 Go to the website, sign in with Discord, play. No BYOND, no DreamSeeker, no 2003-era popups.
 
 ```
-www.vmstation.net/signin   sign in (discord)
-www.vmstation.net/game     the game
-www.vmstation.net/wiki     the wiki
+www.vmstation.net/signin       sign in (discord)
+www.vmstation.net/game         the game
+www.vmstation.net/wiki         the wiki
+www.vmstation.net/map-editor   the map editor, to download
 ```
+
+* **Want your own server?** The [installation wizard](#setting-up-a-server-debian-13) turns a new Debian machine into a
+  running server: the packages, the database, the firewall, the certificate and the game itself.
+* **Want to learn the game, or work on it?** The [wiki](#the-wiki) has guides to playing, hosting, mapping, spriting and
+  the code. It comes with the game, at `/wiki`.
+* **Want to make maps?** The [map editor](#the-map-editor) runs in your browser, on your own computer.
 
 ## Layout
 
@@ -23,7 +30,7 @@ www.vmstation.net/wiki     the wiki
 | `build/` | shell scripts: build, run, dev, test, setup-db, map-editor, mapedit, uninstall |
 | `build/install/` | what sets a server up and keeps it up to date: the installation wizard, update-server, install, install-service |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
-| `tools/web-map-editor/` | map editor for the json maps, in the browser (`build/map-editor.sh`) |
+| `tools/web-map-editor/` | map editor for the json maps, in the browser (`build/map-editor.sh`), and the download of it |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
 | `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |
@@ -32,12 +39,12 @@ www.vmstation.net/wiki     the wiki
 
 ## Running it
 
-You need Node.js 22 or newer. MariaDB is optional (see Settings), and Python 3 only for the map editor and the
-conversion scripts.
+You need Node.js 22 or newer. MariaDB is optional (see Settings), and Python 3 only for the settings questionnaire, the
+tkinter map editor and the conversion scripts.
 
 ```bash
 build/install/install.sh          # npm install
-build/build.sh            # build the client, typecheck the server
+build/build.sh            # build the client, the wiki and the map editor's download, typecheck the server
 build/run.sh              # run the server. type `help` for console commands
 ```
 
@@ -63,7 +70,7 @@ Tests use `.env.testing`. They live in `server/test/`, one file per system, and 
 
 ## Setting up a server (Debian 13)
 
-On a new machine, as root:
+The installation wizard does all of it. On a new machine, as root:
 
 ```bash
 wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/install/installation-wizard.sh
@@ -166,9 +173,22 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
 * **Game:** the bomb cap, poll playtime minimum, random events, the away mission list and how long the
   gateway takes to warm up are in the game section of `.env`.
 
+## The map editor
+
+There are two ways to get it, and they save the same files:
+
+* **Download it** from `/map-editor` on the website (linked from the sign-in page). Unpack it and open the `index.html`
+  inside. It holds every map, sprite and type, so there is nothing to install and no connection needed, and none of it
+  runs on the server. Saving gives you the map's file.
+* **From the source code**, `build/map-editor.sh` opens it on the maps in `server/data/maps`.
+
+`build/build.sh` makes the download (`build/map-editor.sh --package` makes only that). `tools/web-map-editor/README.md`
+has its tools and keys, and the wiki's Guide to mapping the rest.
+
 ## The wiki
 
-The wiki looks like the 2019 /tg/station wiki because most of it *is* the 2019 /tg/station wiki:
+The wiki is served at `/wiki` and built by `build/build.sh` (`wiki/build.sh` builds only that). It
+looks like the 2019 /tg/station wiki because most of it *is* the 2019 /tg/station wiki:
 `tools/scripts/wiki/import_tgwiki.py` pulled the pages from the Internet Archive into `wiki/tg2019/`.
 Those pages are kept up to date with the game by editing them in place, in their own style, and pages written
 for /vm/station since sit beside them in `wiki/tg2019/pages/` (see the wiki's Guide to contributing to the wiki).

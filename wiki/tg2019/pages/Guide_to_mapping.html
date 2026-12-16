@@ -115,6 +115,7 @@
 <li> <b>levels</b> is the map itself: for each z-level, one line of keys for each row, top row first.
 </li></ul>
 <p>You will never have to write one of these by hand, but because every object is on a line of its own you can read a change to a map, and so can the people reviewing it. This is the job the <b>Map Merger</b> did for .dmm files. There is no merging step here: the map editor always saves in this layout, so <b>just save and commit</b>.
+</p><p>There are two map editors, and both save the same files. <a href="/map-editor">The one for your browser</a> is a download: unpack it, open the index.html inside, and you have every map, sprite and type of the game on your own computer, with nothing to install and no connection needed. Things look in it as they look in the game, cables and pipes are laid by dragging, and it checks your map for mistakes. If you have the source code, <tt>build/map-editor.sh</tt> opens the same editor on the maps in it. The guide below was written with the other one, which is older and plainer, but what it tells you about mapping goes for both.
 </p><p>If you have a map as a .dmm (it must be in the TGM format the Map Merger wrote), it can be converted:
 </p>
 <pre>

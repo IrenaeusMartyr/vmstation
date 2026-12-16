@@ -3,15 +3,9 @@ import type { Look } from "../core/looks";
 import type { Atom } from "../core/map";
 import type { TypeDef } from "../core/types";
 import type { Sheet } from "../server/files";
+import { ApiError, type Api, type FileInfo, type Files, type ServerEvent } from "./api_types";
 
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { ApiError, type FileInfo, type ServerEvent };
 
 async function call<T>(method: string, path: string, query: Record<string, string> = {}, body?: string): Promise<T> {
   const q = new URLSearchParams(query).toString();
@@ -26,28 +20,19 @@ async function call<T>(method: string, path: string, query: Record<string, strin
   return out;
 }
 
-export interface FileInfo {
-  path: string;
-  mtime: number;
-  bytes: number;
-}
-export interface ServerEvent {
-  state?: "starting" | "ready" | "failed";
-  error?: string;
-  types?: boolean;
-}
-
-const files = (what: "map" | "stamp") => ({
+const files = (what: "map" | "stamp"): Files => ({
   list: () => call<FileInfo[]>("GET", `${what}s`),
   read: (path: string) => call<{ text: string; mtime: number }>("GET", what, { path }),
   mtime: (path: string) => call<{ mtime: number | null }>("GET", `${what}/mtime`, { path }),
   write: (path: string, text: string, expect: number | null | "any") => call<{ mtime: number }>("PUT", what, { path, ...(expect === null ? {} : { expect: String(expect) }) }, text),
 });
 
-export const api = {
+export const api: Api = {
+  offline: false,
   start: () => call<{ types: Record<string, TypeDef>; sheets: Record<string, Sheet> }>("GET", "start"),
   types: () => call<Record<string, TypeDef>>("GET", "types"),
   looks: (atoms: Atom[]) => call<Record<string, Look | null>>("POST", "looks", {}, JSON.stringify(atoms)),
+  sheet: (path: string) => `/assets/${path.split("/").map(encodeURIComponent).join("/")}.png`,
   reload: () => call("POST", "reload"),
   maps: files("map"),
   stamps: { ...files("stamp"), remove: (path: string) => call("DELETE", "stamp", { path }) },

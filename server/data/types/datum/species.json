@@ -1719,6 +1719,9 @@
    "noEquip": [
     12
    ],
+   "meat": {
+    "$type": "/obj/item/reagent_containers/food/snacks/carpmeat"
+   },
    "skinnedType": {
     "$type": "/obj/item/stack/sheet/animalhide/human"
    },

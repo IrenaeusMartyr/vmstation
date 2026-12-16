@@ -108,7 +108,9 @@ export class Sprites {
       };
       el.onload = () => done(true);
       el.onerror = () => done(false);
-      el.src = `/assets/${path.split("/").map(encodeURIComponent).join("/")}.png`;
+      const from = api.sheet(path);
+      if (typeof from === "string") el.src = from;
+      else from.then((src) => (el.src = src), () => done(false));
     }
     return null;
   }

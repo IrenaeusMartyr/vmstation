@@ -543,7 +543,7 @@ test("featurefix", async () => {
     assert.ok(world.panels.has(P) && !world.players.has(P), "not a player");
     assert.ok(P.windowsOpened.some((w: any) => w.id === "admin:panel"), "its tools open");
     runVerb(P, "adminwho", {});
-    assert.ok(P.chat.some((m: string) => m.includes("FF Panel is a gamemaster (in panel)")), P.chat.join("\n"));
+    assert.ok(P.chat.some((m: string) => m.includes("FF Panel is a gamemaster - In panel")), P.chat.join("\n"));
 
     // Beside the game: both are the same admin, and adminwho lists them once, in the game
     const G = connect("game");
@@ -551,7 +551,7 @@ test("featurefix", async () => {
     P.chat.length = 0;
     runVerb(P, "adminwho", {});
     const who = P.chat.join("\n");
-    assert.ok(who.includes("FF Panel is a gamemaster") && !who.includes("(in panel)"), who);
+    assert.ok(who.includes("FF Panel is a gamemaster") && !who.includes("In panel"), who);
     world.players.delete(G);
 
     // Nothing of the game reaches it and it does nothing in the round, until its map is open

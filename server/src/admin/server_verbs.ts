@@ -31,7 +31,7 @@ import { Machinery } from "../game/machinery/machinery";
 import { StockPart } from "../game/machinery/construction";
 import { Human } from "../game/mobs/human";
 import { displayTimeText } from "../game/util";
-import { deactivate } from "./deadmin";
+import { deadmin, readmin } from "./deadmin";
 import { holderOf, loadAdmins } from "./holder";
 import { massModifyObjectVariables } from "./mass_edit_variables";
 import { cmdAdminModAntagRep } from "./random_verbs";
@@ -45,36 +45,6 @@ const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "a
 const usrKey = (p: Player) => keyName(p.mob ?? p.userkey);
 
 // ---- admin_verbs.dm ----
-
-/** deadmin(): shed your admin powers */
-function deadmin(p: Player) {
-  if (!p.rank) return;
-  deactivate(p);
-  p.toChat("<span class='interface'>You are now a normal player.</span>");
-  log(LogCategory.Admin, `${p.key} deadmined themself.`);
-  messageAdmins(`${p.key} deadmined themself.`);
-  tally("Deadmin");
-}
-
-/** readmin(): regain your admin powers, from the deadmins list or the admin datums */
-function readmin(p: Player) {
-  const A = holderOf(p);
-  if (A) A.associate(p);
-  else if (p.holdRank) {
-    // a rank given without a datum
-    p.rank = p.holdRank;
-    p.holdRank = null;
-  } else {
-    const msg = " is trying to readmin but they have no deadmin entry";
-    messageAdmins(`${usrKey(p)}${msg}`);
-    log(LogCategory.AdminPrivate, `${usrKey(p)}${msg}`);
-    return;
-  }
-  p.toChat("<span class='interface'>You are now an admin.</span>");
-  messageAdmins(`${p.key} re-adminned themselves.`);
-  log(LogCategory.Admin, `${p.key} re-adminned themselves.`);
-  tally("Readmin");
-}
 
 // ---- diagnostics.dm ----
 

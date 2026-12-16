@@ -4,14 +4,17 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { crc32, inflateRawSync } from "node:zlib";
 import { runChecks } from "../core/checks";
 import { changeHits, clear, copy, elbow, find, flood, line, paint, paste, place, rectOf, withVar } from "../core/edit";
 import { lay } from "../core/lay";
 import { Joins } from "../core/join";
-import { MapDoc, makeAtom, type Atom } from "../core/map";
+import { lookFor, type Look } from "../core/looks";
+import { atomSignature, MapDoc, makeAtom, type Atom } from "../core/map";
 import { turnAtom, turnClip } from "../core/transform";
 import { TypeTree } from "../core/types";
 import { jsonTypes, MapFolder, MAPS, Refusal } from "../server/files";
+import { ZipFile } from "../server/zip";
 
 const folder = new MapFolder(MAPS);
 const tree = new TypeTree(jsonTypes());
@@ -224,4 +227,51 @@ test("a room is filled up to its walls and doors", () => {
     for (let y = 0; y < 5; y++) doc.set(4, y, 0, place(doc.atoms(4, y, 0), y === 2 ? { type: "/obj/machinery/door/airlock" } : { type: "/turf/closed/wall" }));
   });
   assert.equal(flood(doc, 1, 1, 0, "room", null).length, 20);
+});
+
+test("a look that was made out ahead of time fits an atom that was changed since", () => {
+  const look = (state: string, dir = 2): Look => ({ icon: "icons/obj/doors", state, dir, layer: 3, plane: -1 });
+  const DOOR = "/obj/machinery/door/airlock";
+  const VENT = "/obj/machinery/vent";
+  const list = { looks: [look("closed"), look("vent"), look("vent", 4)], by: { [DOOR]: 0, [VENT]: 1, [`${VENT}{dir=4}`]: 2, "/obj/item/pen": null } };
+  const of = (a: Atom) => lookFor(list, a, atomSignature(a));
+  assert.equal(of({ type: DOOR })!.state, "closed");
+  assert.deepEqual(of({ type: DOOR, vars: { name: "Bridge", pixelY: 4 } }), { ...look("closed"), py: 4 });
+  assert.deepEqual(of({ type: VENT, vars: { dir: 4, name: "a vent" } }), look("vent", 4), "the one that was made out turned");
+  assert.equal(of({ type: DOOR, vars: { iconState: "open" } }), null, "another icon is drawn as the atom says");
+  assert.equal(of({ type: "/obj/item/pen", vars: { dir: 4 } }), null);
+});
+
+test("the download's zip is one that others can read", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "map-editor-zip-"));
+  try {
+    const file = path.join(dir, "a.zip");
+    const zip = new ZipFile(file);
+    const long = "space station ".repeat(5000);
+    zip.add("editor/README.txt", "read me");
+    zip.add("editor/data/long.js", long);
+    zip.close();
+    const b = fs.readFileSync(file);
+    const end = b.length - 22;
+    assert.equal(b.readUInt32LE(end), 0x06054b50);
+    assert.equal(b.readUInt16LE(end + 10), 2, "two files");
+    // Through the list at the end, as an unpacker goes
+    let at = b.readUInt32LE(end + 16);
+    const found: Record<string, string> = {};
+    for (let i = 0; i < 2; i++) {
+      assert.equal(b.readUInt32LE(at), 0x02014b50);
+      const [crc, packed, size, name] = [b.readUInt32LE(at + 16), b.readUInt32LE(at + 20), b.readUInt32LE(at + 24), b.readUInt16LE(at + 28)];
+      const local = b.readUInt32LE(at + 42);
+      assert.equal(b.readUInt32LE(local), 0x04034b50);
+      const start = local + 30 + b.readUInt16LE(local + 26);
+      const data = inflateRawSync(b.subarray(start, start + packed));
+      assert.equal(data.length, size);
+      assert.equal(crc32(data), crc);
+      found[b.toString("utf8", at + 46, at + 46 + name)] = data.toString();
+      at += 46 + name;
+    }
+    assert.deepEqual(found, { "editor/README.txt": "read me", "editor/data/long.js": long });
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
 });

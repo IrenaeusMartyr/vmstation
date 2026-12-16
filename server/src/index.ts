@@ -16,6 +16,7 @@ import { bootGame } from "./game";
 import { Master } from "./controllers/master";
 import { startConsole } from "./console/console";
 import { installApiRoutes } from "./net/api";
+import { installMapEditorRoute } from "./net/map_editor";
 import { installWorldTopicRoute } from "./net/world_topic";
 import { clientIp, installClientIp } from "./net/client_ip";
 import { installMatchmakeGuard } from "./net/matchmake_guard";
@@ -39,7 +40,7 @@ async function main() {
   const server = http.createServer(app);
   installClientIp(server, app);
   app.use(securityHeaders(DEV_CLIENT));
-  app.use(["/game", "/admin", "/signin", "/api"], limitByAddress(240, 60_000));
+  app.use(["/game", "/admin", "/signin", "/map-editor", "/api"], limitByAddress(240, 60_000));
   app.use(express.json({ limit: "256kb" }));
   app.use(cookieParser());
   installAuthRoutes(app);
@@ -67,8 +68,10 @@ async function main() {
       next(e);
     }
   };
-  app.get("/", (req, res) => res.redirect(sessionFrom(req) ? "/game" : "/signin"));
+  app.get("/", (_req, res) => res.redirect("/signin"));
   app.get("/signin", page("signin.html"));
+  app.get("/map-editor", page("map-editor.html"));
+  installMapEditorRoute(app);
   // Signed out, or server banned, goes to the sign-in page (which shows the ban and its time left)
   app.get("/game", async (req, res, next) => {
     const s = sessionFrom(req, res);

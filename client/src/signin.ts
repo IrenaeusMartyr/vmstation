@@ -90,6 +90,7 @@ async function main() {
   box.append(
     h("div", { class: "links" },
       h("a", { href: cfg.links.wiki, target: "_blank" }, "Wiki"),
+      h("a", { href: "/map-editor" }, "Map Editor"),
       h("a", { href: cfg.links.sourceCode, target: "_blank", rel: "noopener" }, "Source Code"),
       h("a", { href: cfg.links.rules, target: "_blank" }, "Rules"),
       h("a", { href: cfg.links.bugReport, target: "_blank", rel: "noopener" }, "Report a Bug"),

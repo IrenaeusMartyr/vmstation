@@ -80,6 +80,11 @@ Welcome to /vm/station!
 - **bugfix** Codespeak sounds like code phrases again to those who don't know it, and its manual teaches it.
 - **bugfix** a powersuit worn on your back has its controls on your HUD, and its armor module no longer weakens a bomb suit.
 - **rscadd** admins have the Notes and Add Note verbs again.
+- **rscadd** the map editor: download it from /map-editor (it's linked from the sign-in page), unpack it, open the index.html, and every map, sprite and type of the game is there on your own computer, with nothing to install.
+- **tweak** Deadmin and Readmin are easy to find: the verbs in the stat panel are listed by name, as in BYOND. whoever is deadminned isn't on Adminwho.
+- **bugfix** Who and Adminwho show admins in stealth mode under their other name or not at all, and admins get the rest: who is playing, observing, dead or away, and everyone's ping.
+- **tweak** a squidperson in the gibber is carp meat.
+- **tweak** the website's front page is always the sign-in page.
 - **bugfix** the crossbow bolts and the smeltery fort-in-a-box can be made: standing next to the anvil counts as the tool. clay spreads through the rock like other ores. two mugs of ale poured together keep both ingredient lists.
 - **tweak** hotkeys are on by default: the game has the keyboard when you join, and Tab moves to the chat bar. turn them off in character setup.
 - **tweak** the camera follows a gliding ghost again without being held to it.

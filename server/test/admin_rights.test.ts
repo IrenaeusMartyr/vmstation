@@ -55,11 +55,11 @@ test("admin rights", async () => {
   await handleUIAction(dev.p, "admin", "kick", { userkey: "nobody" });
   assert.ok(dev.out.chat.some((m) => m.includes("do not have the rights")), "developer has no ADMIN");
 
-  // Toggle admin
-  const { toggleAdmin } = await import("../src/admin/admin");
-  toggleAdmin(sa.p);
+  // Deadmin, and back
+  const { deadmin, readmin } = await import("../src/admin/deadmin");
+  deadmin(sa.p);
   assert.equal(sa.p.rank, null);
   assert.equal(sa.p.isAdmin(), false);
-  toggleAdmin(sa.p);
+  readmin(sa.p);
   assert.equal(sa.p.rank, "superadmin");
 });

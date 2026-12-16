@@ -4,7 +4,7 @@ import type { Atom } from "../core/map";
 import { CATEGORIES, type Category, kindOf, PIPE_COLOURS, TypeTree } from "../core/types";
 import { api } from "./api";
 import { App, type ToolId, VIEWS } from "./app";
-import { type Command, commandList, goToPlace, helpDialog, newMap, openMap, renameMap, resizeMap, saveAs } from "./dialogs";
+import { backToOriginal, type Command, commandList, goToPlace, helpDialog, newMap, openFile, openMap, renameMap, resizeMap, saveAs } from "./dialogs";
 import { closeMenu, fill, h, iconButton, menuAt, segments } from "./dom";
 import { brushBox, inspector, layers, minimap } from "./inspector";
 import { palette } from "./palette";
@@ -68,6 +68,7 @@ async function main() {
   const commands: Command[] = [
     { id: "new", label: "New map…", menu: "File", keys: ["Alt+N"], run: () => newMap(app) },
     { id: "open", label: "Open…", menu: "File", keys: [`${C}O`], run: () => openMap(app) },
+    ...(api.offline ? [{ id: "openFile", label: "Open a file from this computer…", menu: "File", run: () => openFile(app) } satisfies Command] : []),
     { id: "save", label: "Save", menu: "File", keys: [`${C}S`], run: save, when: has },
     { id: "saveAs", label: "Save as…", menu: "File", keys: [`${C}Shift+S`], run: () => app.tab && saveAs(app, app.tab), when: has },
     { id: "saveAll", label: "Save all", menu: "File", keys: [`${C}Alt+S`], when: has, run: async () => {
@@ -97,7 +98,9 @@ async function main() {
     { id: "up", label: "Level up", menu: "Map", keys: ["PageUp"], run: () => app.tab && app.setLevel(app.tab.z + 1), when: () => (app.tab?.doc.depth ?? 1) > 1 },
     { id: "dn", label: "Level down", menu: "Map", keys: ["PageDown"], run: () => app.tab && app.setLevel(app.tab.z - 1), when: () => (app.tab?.doc.depth ?? 1) > 1 },
     { id: "stamp", label: "Keep the selection as a stamp…", menu: "Map", run: () => app.saveStamp?.(), when: () => !!app.tab?.selection },
-    { id: "reload", label: "Read the game's types and sprites again", menu: "Map", run: () => void reload() },
+    api.offline
+      ? { id: "original", label: "Back to the original…", menu: "Map", run: () => backToOriginal(app), when: () => !!app.tab?.path }
+      : { id: "reload", label: "Read the game's types and sprites again", menu: "Map", run: () => void reload() },
     { id: "types", label: "Search types", menu: "View", keys: [`${C}F`, "/"], run: () => (showPanel("place"), panels.place.focus()) },
     { id: "in", label: "Zoom in", menu: "View", keys: ["+", "="], run: () => view.zoomAt(ZOOM_STEP), when: has },
     { id: "out", label: "Zoom out", menu: "View", keys: ["-"], run: () => view.zoomAt(1 / ZOOM_STEP), when: has },
@@ -162,7 +165,7 @@ async function main() {
       fill(
         welcome,
         h("h1", null, "Map editor"),
-        h("div", { class: "bar" }, h("button", { type: "button", class: "primary", onclick: () => void openMap(app) }, "Open a map"), h("button", { type: "button", onclick: () => void newMap(app) }, "New map")),
+        h("div", { class: "bar" }, h("button", { type: "button", class: "primary", onclick: () => void openMap(app) }, "Open a map"), api.offline ? h("button", { type: "button", onclick: () => openFile(app) }, "Open a file") : null, h("button", { type: "button", onclick: () => void newMap(app) }, "New map")),
         app.recentMaps.length ? h("ul", null, app.recentMaps.map((p) => h("li", null, h("button", { type: "button", class: "link", onclick: () => void app.open(p) }, p)))) : null,
       );
     history.replaceState(null, "", app.tab?.path ? `#${encodeURI(app.tab.path)}` : location.pathname);

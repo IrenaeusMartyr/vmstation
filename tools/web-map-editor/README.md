@@ -7,6 +7,7 @@ build/map-editor.sh                                # opens it at http://localhos
 build/map-editor.sh server/data/maps/map_files/BoxStation/BoxStation.json
 build/map-editor.sh --port 9000 --no-open
 build/map-editor.sh --test                         # its type check and tests
+build/map-editor.sh --package                      # makes the download the website has at /map-editor
 ```
 
 It needs `npm install` to have been run, and nothing else. It listens on this machine only.
@@ -19,6 +20,16 @@ icons are drawn until then. If the server's code doesn't compile at the moment, 
 the plain icons.
 
 After changing the game's types or sprites, use Map > *Read the game's types and sprites again*.
+
+## The download
+
+`--package` makes `dist/vmstation-map-editor.zip`: the page, every map, sprite and type, and what each thing looks like,
+made out ahead of time by the game's code. Unpacked, its `index.html` runs from the disk with no server and no connection.
+`build/build.sh` makes it too, and leaves it alone when nothing it's made of has changed.
+
+In it, saving writes a file on the computer and keeps a copy in the browser. File > *Open a file from this computer* takes
+a map from elsewhere, and Map > *Back to the original* puts one back as it came. Something whose look wasn't made out, as
+its variables were changed in the editor, has its type's look with the new direction, colour and place on top.
 
 ## The tools
 
@@ -56,5 +67,6 @@ Coordinates are the game's: 1, 1 is the bottom left.
 |---|---|
 | `core/` | the map itself and everything done to it. No browser and no server, which is what the tests run on |
 | `server/` | `index.ts` serves the page and the files; `looks.ts` is the game's code, in a process of its own |
+| `server/package.ts` | makes the download, and `web/offline.ts` stands in for the server in it |
 | `web/` | the page. It's built when it's asked for, so a reload shows a change. A change to `server/` needs a restart |
 | `.cache/` | what the game's code answered, until the game changes. Safe to delete |

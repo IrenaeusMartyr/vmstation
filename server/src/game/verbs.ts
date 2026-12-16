@@ -91,6 +91,8 @@ export function statTabsFor(p: Player): StatTab[] {
     }
     tab.verbs!.push({ name: v.name, label: v.label });
   }
+  // The stat panel lists verbs by name, as BYOND's does
+  for (const t of cats.values()) t.verbs!.sort((a, b) => a.label.localeCompare(b.label));
   const addTab = (t: StatTab) => {
     const same = named(t.name);
     if (!same) return void tabs.push(t);
@@ -166,17 +168,7 @@ function needsMob(p: Player) {
 }
 
 // ---- OOC ----
-addVerb({ name: "who", label: "Who", category: "OOC", run: (p) => {
-  const list = [...world.players].filter((x) => x.connected).map((x) => escapeHtml(x.key) + (p.isAdmin() && x.mob ? ` - ${escapeHtml(x.mob.name)}${x.mob.stat === Stat.Dead ? " (DEAD)" : ""}` : ""));
-  p.toChat(`<b>Current Players:</b><br>${list.join("<br>")}<br><b>Total Players: ${list.length}</b>`);
-} });
 addVerb({ name: "ping", label: "Ping", category: "OOC", run: (p) => p.ping() });
-addVerb({ name: "adminwho", label: "Adminwho", category: "OOC", run: (p) => {
-  const inGame = new Set([...world.players].filter((x) => x.connected).map((x) => x.userkey));
-  const admins = world.clients().filter((x) => x.connected && x.rank && !(x.inPanel && inGame.has(x.userkey)));
-  const list = admins.map((x) => `${escapeHtml(x.key)} is a ${escapeHtml(x.rank!)}${x.inPanel ? " (in panel)" : ""}`);
-  p.toChat(`<b>Current Admins:</b><br>${list.length ? list.join("<br>") : "nobody :("}`);
-} });
 addVerb({ name: "setup", label: "Character Setup", category: "OOC", run: (p) => showChoices(p) });
 /** fit_viewport(): "Fit the width of the map window to match the viewport" */
 addVerb({ name: "fit_viewport", label: "Fit Viewport", category: "OOC", run: (p) => p.send(S2C.fitViewport, {}) });

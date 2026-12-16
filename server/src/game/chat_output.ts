@@ -109,8 +109,21 @@ export class ChatOutput {
     this.cookieSent = true;
   }
 
+  /** client.avgping: how long a message takes to the client and back, in ms, averaged */
+  avgPing = 0;
+  private pangedAt = 0;
+  pang() {
+    this.pangedAt = performance.now();
+    this.ehjaxSend("pang");
+  }
   /** ping(): called by the js client every time it's panged */
   ping() {
+    if (this.pangedAt) {
+      const took = performance.now() - this.pangedAt;
+      // MC_AVERAGE_SLOW()
+      this.avgPing = this.avgPing ? 0.9 * this.avgPing + 0.1 * took : took;
+      this.pangedAt = 0;
+    }
     return "pong";
   }
 
@@ -138,7 +151,8 @@ class PingSubsystem extends Subsystem {
       const out = chatOutputOf(C);
       if (!out.loaded) continue;
       // softPang isn't handled anywhere but it'll always reset the opts.lastPang.
-      out.ehjaxSend(C.isAfk(2900) ? "softPang" : "pang");
+      if (C.isAfk(2900)) out.ehjaxSend("softPang");
+      else out.pang();
     }
   }
 }

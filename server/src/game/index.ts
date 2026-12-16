@@ -713,6 +713,7 @@ import "../admin/admin_jump";
 import { showLoginMessages } from "./client_verbs";
 import { newPlayerLoginNotices } from "./lobby";
 import "./vote";
+import "./who";
 import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
 import { Human } from "./mobs/human";
 import { SSblackbox } from "./blackbox";
