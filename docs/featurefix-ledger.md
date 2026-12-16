@@ -283,3 +283,10 @@ Found on the way:
 | Build mode had no buttons | ✅ | Their screen position names the row before the column (`NORTH,WEST+1`), which the client didn't read. |
 | A coordinate link in the chat jumped to the wrong place | ✅ | `jumpToCoord()` asked for coordinates instead of using the link's. |
 | Two View Variables in the admin right click menu | ✅ | One. |
+
+## Seventh round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| An installation wizard for Debian 13 that sets up the whole server, and can be run again for any of its steps | ✅ | `build/installation-wizard.sh`, described in the README and the wiki's hosting guide. Twelve steps chosen from a list, `--game` and `--deps` for the usual updates. The game keeps its own locked account (`vmstation`); `vmserver` is the person's, with sudo. Run in a Debian 13 container with stand-ins for systemd, certbot and Cloudflare's API: a new install on Node.js 24, the site, wiki and WebSocket through nginx, a claimed address ignored, settings edited in `/opt` kept, two updates. Not run: systemd itself, the firewall switched on, swap switched on, and a certificate from Let's Encrypt. |
+| `.env.local.bak`, which `tools/setup_env.py` leaves behind, could be read by everyone on the machine and wasn't ignored by git | ✅ | Readable by its owner only, ignored, and not copied to `/opt`. Values holding quotes are written the way Node.js reads them. |

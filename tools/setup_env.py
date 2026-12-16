@@ -7,6 +7,9 @@ as the defaults, generates the secrets it can, and writes only what differs from
 
     python3 tools/setup_env.py              # writes .env.local at the top of the repository
     python3 tools/setup_env.py -o FILE      # writes FILE instead
+    python3 tools/setup_env.py --set PORT=13130 --set PUBLIC_URL=https://ss13.example.org
+                                            # these are answered already: they aren't asked
+    python3 tools/setup_env.py --stdin      # asks nothing: takes KEY=value lines (passwords, from another script)
 
 Press Enter to keep the value shown in [brackets]. Python 3, standard library only.
 """
@@ -38,24 +41,28 @@ def read_env(path):
             if not m:
                 continue
             value = m.group(2)
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'`":
                 value = value[1:-1]
             out[m.group(1)] = value
     return out
 
 
 def quote(value):
-    """How a value is written: bare when it's plain, else in double quotes"""
+    """How a value is written: bare when it's plain, else in a quote it doesn't hold. Node's reader has no escapes"""
     if value == "" or re.fullmatch(r"[A-Za-z0-9_./:@,\-]+", value):
         return value
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    for mark in "'\"`":
+        if mark not in value:
+            return mark + value + mark
+    sys.exit("Nothing was written: a value can't hold all of ', \" and `.")
 
 
 class Questionnaire:
-    def __init__(self, base, current):
+    def __init__(self, base, current, given):
         self.base = base  # .env: the defaults
         self.current = current  # the existing .env.local: this machine's answers so far
-        self.answers = {}
+        self.given = given  # answered on the command line
+        self.answers = {PREFIX + key: value for key, value in given.items()}
 
     def default(self, key, fallback=""):
         key = PREFIX + key
@@ -66,6 +73,8 @@ class Questionnaire:
 
     def ask(self, key, question, fallback="", secret=False, check=None):
         shown = self.default(key, fallback)
+        if key in self.given:
+            return shown
         while True:
             if secret:
                 hint = " [keep the current one]" if shown else ""
@@ -94,6 +103,8 @@ class Questionnaire:
 
     def choose(self, key, question, options, fallback=""):
         shown = self.default(key, fallback)
+        if key in self.given:
+            return shown
         print(question)
         for i, option in enumerate(options, 1):
             print(f"  {i}. {option}")
@@ -135,8 +146,9 @@ def run(q):
         public = f"http://localhost:{port}"
         q.set("PUBLIC_URL", public)
     q.ask("PUBLIC_URL", "The address players open (https://your.domain behind Cloudflare or a proxy)", check=is_url)
-    front = q.choose("TRUST_PROXY", "What is in front of the server?", ["nothing", "cloudflare", "proxy"], q.default("TRUST_PROXY") or "nothing")
-    q.set("TRUST_PROXY", "" if front == "nothing" else front)
+    if "TRUST_PROXY" not in q.given:
+        front = q.choose("TRUST_PROXY", "What is in front of the server?", ["nothing", "cloudflare", "proxy"], q.default("TRUST_PROXY") or "nothing")
+        q.set("TRUST_PROXY", "" if front == "nothing" else front)
     if q.yes("Always load one station map?", bool(q.default("MAP"))):
         q.choose("MAP", "Which station?", list(MAPS), "BoxStation")
     else:
@@ -188,18 +200,19 @@ def run(q):
             admins.append(f"{name}:{rank}")
     q.set("ADMINS", ",".join(admins))
 
-    section("Database")
-    print("Without MariaDB, bans, playtime and polls are kept in json files and everything else still works.")
-    if q.yes("Use a MariaDB database?", q.default("DB_ENABLED") == "true"):
-        q.set("DB_ENABLED", "true")
-        q.ask("DB_HOST", "Host")
-        q.ask("DB_PORT", "Port", check=digits)
-        q.ask("DB_NAME", "Database name")
-        q.ask("DB_USER", "User")
-        q.ask("DB_PASSWORD", "Password", secret=True)
-        print("  build/setup-db.sh makes the database and its user and imports the schema.")
-    else:
-        q.set("DB_ENABLED", "false")
+    if "DB_ENABLED" not in q.given:
+        section("Database")
+        print("Without MariaDB, bans, playtime and polls are kept in json files and everything else still works.")
+        if q.yes("Use a MariaDB database?", q.default("DB_ENABLED") == "true"):
+            q.set("DB_ENABLED", "true")
+            q.ask("DB_HOST", "Host")
+            q.ask("DB_PORT", "Port", check=digits)
+            q.ask("DB_NAME", "Database name")
+            q.ask("DB_USER", "User")
+            q.ask("DB_PASSWORD", "Password", secret=True)
+            print("  build/setup-db.sh makes the database and its user and imports the schema.")
+        else:
+            q.set("DB_ENABLED", "false")
 
     section("Links")
     q.ask("LINK_DISCORD", "Discord invite for the link bar (empty to hide the button)", check=is_url)
@@ -228,22 +241,42 @@ def write(path, q, base):
         lines.append(f"{key}={quote(value)}")
     if os.path.exists(path):
         shutil.copyfile(path, path + ".bak")
+        os.chmod(path + ".bak", 0o600)
         print(f"The old file is kept as {path}.bak")
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     os.chmod(path, 0o600)
-    print(f"Wrote {path} ({len(lines) - 2} settings). Start the server with build/run.sh.")
+    print(f"Wrote {path} ({len(lines) - 2} settings).")
+
+
+def pair(text):
+    """A KEY=value argument or line, the VMSTATION_ in front of the key optional"""
+    key, eq, value = text.partition("=")
+    key = key.strip().removeprefix(PREFIX)
+    if not eq or not re.fullmatch(r"[A-Z0-9_]+", key):
+        raise argparse.ArgumentTypeError("expected KEY=value")
+    return key, value
 
 
 def main():
     parser = argparse.ArgumentParser(description="Build a .env.local by answering questions.")
     parser.add_argument("-o", "--output", default=os.path.join(ROOT, ".env.local"), help="the file to write (default: .env.local)")
+    parser.add_argument("--set", action="append", default=[], type=pair, metavar="KEY=VALUE", help="a setting that is decided already, and not asked about")
+    parser.add_argument("--stdin", action="store_true", help="ask nothing, and take KEY=value lines from standard input")
     args = parser.parse_args()
     base = read_env(os.path.join(ROOT, ".env"))
     if not base:
         sys.exit("No .env at the top of the repository: run this from a checkout of vmstation.")
-    q = Questionnaire(base, read_env(args.output))
+    given = dict(args.set)
+    if args.stdin:
+        try:
+            given.update(pair(line.rstrip("\n")) for line in sys.stdin if line.strip())
+        except argparse.ArgumentTypeError as e:
+            sys.exit(f"Nothing was written: {e}.")
+        write(args.output, Questionnaire(base, read_env(args.output), given), base)
+        return
+    q = Questionnaire(base, read_env(args.output), given)
     print("Setting up /vm/station. Press Enter to keep the value in [brackets]; Ctrl+C quits without writing.")
     try:
         run(q)
@@ -252,6 +285,8 @@ def main():
         sys.exit(1)
     print()
     write(args.output, q, base)
+    if not given:
+        print("Start the server with build/run.sh, or sudo build/install-service.sh to run it as a service.")
 
 
 if __name__ == "__main__":

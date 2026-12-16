@@ -42,7 +42,7 @@ mkdir -p "$PREFIX"
 rsync -a --delete \
   --exclude .git --exclude node_modules --exclude 'client/dist' --exclude 'wiki/dist' \
   --exclude logs --exclude 'server/data/runtime' --exclude '__pycache__' \
-  --exclude .env --exclude .env.local \
+  --exclude .env --exclude .env.local --exclude .env.local.bak \
   "$SRC/" "$PREFIX/"
 mkdir -p "$PREFIX/logs" "$PREFIX/server/data/runtime"
 

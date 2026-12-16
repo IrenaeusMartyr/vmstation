@@ -53,6 +53,12 @@
 <li> A <b>Discord application</b> for players to sign in with, once the server is open to other people. It's free.
 </li></ul>
 <h2><span class="mw-headline" id="Hosting_a_server">Hosting a server</span></h2>
+<p><b>The short way:</b> on a new machine with Debian 13 (a rented one will do), the installation wizard does everything on this page. As root:
+</p>
+<pre>wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/installation-wizard.sh
+bash installation-wizard.sh</pre>
+<p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game, asks for the settings, shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
+</p>
 <p>To get a simple server running first
 </p>
 <ol><li> Download the source code (see <a href="/wiki/Downloading_the_source_code" title="Downloading the source code">Downloading the source code</a>) and open a terminal in its folder.
@@ -374,6 +380,8 @@ sudo build/install-service.sh
 <p>Join the <tt>vmstation</tt> group to use the console without sudo.
 </p>
 <h2><span class="mw-headline" id="Updating">Updating</span></h2>
+<p>If the installation wizard set the server up, <tt>sudo ~vmserver/vmstation/build/installation-wizard.sh --game</tt> does all of this, and <tt>--deps</tt> updates Debian, Node.js and the libraries. It stops the running server, so do it between rounds. By hand:
+</p>
 <ol><li> Download the new code (git pull, or a fresh ZIP extracted over the old folder).
 </li>
 <li> Run <tt>build/install.sh</tt> and <tt>build/build.sh</tt> again.
@@ -435,7 +443,7 @@ location / {
     proxy_read_timeout 1h;
 }
 </pre>
-<ul><li>Do not use <code>$proxy_add_x_forwarded_for</code> on its own without the X-Real-IP line: it keeps whatever the browser sent in front of the real address.</li><li>Open ports 80 and 443 in the firewall for the proxy. Leave the game's own port (3000) closed.</li><li>There is no playing over plain http from another machine: browsers send the sign-in cookie over https and to localhost only.</li></ul>
+<ul><li>Do not use <code>$proxy_add_x_forwarded_for</code> on its own without the X-Real-IP line: it keeps whatever the browser sent in front of the real address.</li><li>Open ports 80 and 443 in the firewall for the proxy. Leave the game's own port (13130) closed.</li><li>There is no playing over plain http from another machine: browsers send the sign-in cookie over https and to localhost only.</li></ul>
 <p>You don't need SRV, MX or TXT records: browsers connect straight to the address. A Discord server invite, the wiki and the rest are links, not DNS.</p>
 <h2><span class="mw-headline" id="Opening_hours">Opening hours</span></h2>
 <p>The server can keep opening hours. An admin with server rights opens <b>Server Schedule</b> in the Server tab, ticks <i>Use the schedule</i>, and adds the opening times: a day, when it opens and when it closes, in their own time zone (the browser's). A closing time at or before the opening time is the next day, so Friday 22:00 to 02:00 runs past midnight. Untick it and the server is open around the clock again. The schedule is kept in <code>server/data/runtime/ServerSchedule.json</code> and survives restarts.</p>

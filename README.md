@@ -20,7 +20,7 @@ www.vmstation.net/wiki     the wiki
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
 | `.env` | the settings (+ `.env.testing`, `.env.local` overrides) |
-| `build/` | shell scripts: install, build, run, dev, test, setup-db, mapedit |
+| `build/` | shell scripts: the installation wizard, install, build, run, dev, test, setup-db, mapedit |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
@@ -59,7 +59,30 @@ cd server && VMSTATION_ENV=testing npx tsx --test --test-force-exit test/feature
 
 Tests use `.env.testing`. They live in `server/test/`, one file per system, and boot the real game on a small map.
 
+## Setting up a server (Debian 13)
+
+On a new machine, as root:
+
+```bash
+wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/installation-wizard.sh
+bash installation-wizard.sh
+```
+
+The wizard updates Debian and turns on its daily updates, adds swap if there is none, makes a `vmserver` account with
+sudo, closes the firewall to all but SSH and the website, installs Node.js and MariaDB, downloads the game with git,
+asks for the settings, shows the DNS records (and can make them at Cloudflare), gets the Let's Encrypt certificate and
+runs the game as a service behind nginx. Every step can be left out, and run again later:
+
+```bash
+sudo ~vmserver/vmstation/build/installation-wizard.sh          # choose the steps
+sudo ~vmserver/vmstation/build/installation-wizard.sh --game   # update the game
+sudo ~vmserver/vmstation/build/installation-wizard.sh --deps   # update Debian's packages, Node.js and the npm packages
+```
+
 ## Running it as a service (Linux)
+
+On a machine you set up yourself, or that isn't Debian:
+
 
 ```bash
 sudo build/install-service.sh   # installs to /opt/vmstation and starts the vmstation systemd service
