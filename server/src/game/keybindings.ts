@@ -70,6 +70,12 @@ function adminKeyDown(p: Player, key: string): void {
     case "F6":
       runVerb(p, "admin_panel", {});
       return;
+    case "F7":
+      runVerb(p, "togglebuildmodeself", {});
+      return;
+    case "F8":
+      runVerb(p, p.keysHeld.has("Ctrl") ? "stealth" : "invisimin", {});
+      return;
     case "F10":
       runVerb(p, "admin_dsay", {});
       return;
@@ -237,7 +243,7 @@ function baseMobKeyDown(mob: Mob, key: string, p: Player): void {
       return;
     }
     case "E":
-      quickEquip(mob);
+      void quickEquip(mob);
       return;
     case "Alt":
       toggleMoveIntent(mob);
@@ -301,10 +307,10 @@ function activateHeldObject(mob: Mob): void {
 
 /** quick_equip() and equip_to_best_slot(): wear it, or failing that put it in the open container, the other hand's,
  * the belt or the backpack */
-export function quickEquip(mob: Mob): void {
+export async function quickEquip(mob: Mob): Promise<void> {
   const I = mob.getActiveHeld();
   if (!I) return;
-  if (mob instanceof Human && mob.equipToAppropriateSlot(I)) {
+  if (mob instanceof Human && (await mob.putOn(I))) {
     mob.updateInhands();
     return;
   }

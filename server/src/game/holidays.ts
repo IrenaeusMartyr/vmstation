@@ -517,7 +517,7 @@ class SantaEvent extends RoundEvent {
     void this.findSanta();
   }
   private async findSanta() {
-    const candidates = await pollGhostCandidates("Santa is coming to town! Do you want to be Santa?", null, null, 15);
+    const candidates = await pollGhostCandidates("Santa is coming to town! Do you want to be Santa?", null, { seconds: 15 });
     const starts = landmarks("/obj/effect/landmark/blobstart");
     if (!candidates.length || !starts.length) return;
     const C = pick(candidates);

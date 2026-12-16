@@ -90,6 +90,20 @@ export const prompts = {
   },
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
+  /** askuser(): a question in a window of its own, beside whatever else is being asked; the button pressed, or null if
+   * it was closed or the time (in milliseconds) ran out */
+  askuser: (user: Asked, message: string, title: string, buttons: string[], timeout = 600_000): Promise<string | null> => {
+    const p = clientOf(user);
+    if (!p) return Promise.resolve(null);
+    const key = `askuser:${++pickerCount}`;
+    return new Promise((resolve) => {
+      const expiry = setTimeout(() => answerAlert(key, null), timeout);
+      openAlerts.set(key, { player: p, buttons, resolve: (v) => (clearTimeout(expiry), resolve(v)) });
+      const link = (i: number, style: string) => `<a style="font-size:large;${style}" href="#" data-action="ui" data-ui="askuser" data-act="button" data-key="${key}" data-button="${i}">${buttons[i]}</a>`;
+      const links = [link(0, `float:${buttons[1] ? "left" : "right"}`), buttons[1] && link(1, buttons[2] ? "" : "float:right"), buttons[2] && link(2, "float:right")];
+      p.openWindow({ id: key, kind: "byond", title, width: 350, height: 150, data: { html: `<center><b>${message}</b></center><br /><div style="text-align:center">${links.filter(Boolean).join("")}</div>` } });
+    });
+  },
   /** presentpicker(): the listpicker's switches; the button pressed (1 to 3) and the names switched on, or null if closed */
   picker: (user: Asked, title: string, values: PickerValue[], buttons: string[], width: number, height: number, slidecolor?: string): Promise<PickerResult | null> => {
     const p = clientOf(user);
@@ -127,6 +141,21 @@ export interface PickerResult {
 }
 let pickerCount = 0;
 const openPickers = new Map<string, { player: Player; resolve: (r: PickerResult | null) => void }>();
+const openAlerts = new Map<string, { player: Player; buttons: string[]; resolve: (v: string | null) => void }>();
+/** The answer to an askuser() window, which closes */
+function answerAlert(key: string, answer: string | null) {
+  const open = openAlerts.get(key);
+  if (!open) return;
+  openAlerts.delete(key);
+  open.player.closeWindow(key);
+  open.resolve(answer);
+}
+registerUI("askuser", (p, _action, params) => {
+  const key = String(params.key ?? "");
+  const open = openAlerts.get(key);
+  const answer = open?.buttons[Number(params.button)];
+  if (open?.player === p && answer !== undefined) answerAlert(key, answer);
+});
 /** common.css's switches */
 const LISTPICKER_CSS = `.switch { position: relative; display: inline-block; width: 50px; height: 26px; }
 .switch input {display:none;}
@@ -174,6 +203,7 @@ registerUI("listpicker", (p, _action, params) => {
   open.resolve({ button: button >= 1 && button <= 3 ? button : 0, values });
 });
 world.events.on("uiClosed", (p: Player, id: string) => {
+  if (openAlerts.get(id)?.player === p) answerAlert(id, null);
   const open = openPickers.get(id);
   if (!open || open.player !== p) return;
   openPickers.delete(id);

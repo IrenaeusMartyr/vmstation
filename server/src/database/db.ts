@@ -542,6 +542,14 @@ class Database {
     return r[0]?.d ? String(r[0].d instanceof Date ? r[0].d.toISOString().slice(0, 10) : r[0].d) : null;
   }
 
+  /** client.player_age: the days since the userkey was first seen, -1 if it never connected before, null without a database */
+  async playerAge(userkey: string): Promise<number | null> {
+    if (!this.pool) return null;
+    const r = await this.query(`SELECT DATEDIFF(NOW(), firstseen) AS days, lastseen_round_id AS round FROM ${this.t("player")} WHERE userkey = ?`, [userkey]);
+    // Signing in with Discord adds the player before they first connect
+    return r[0]?.round == null ? -1 : Number(r[0].days);
+  }
+
   /** client.related_accounts_ip: the other userkeys that have connected from this address */
   async relatedAccountsIp(userkey: string, ip: string): Promise<string[]> {
     if (!this.pool || !ip) return [];

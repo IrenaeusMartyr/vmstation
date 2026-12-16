@@ -86,6 +86,8 @@ const NODERANGE = 3;
 const WEED_BLACKLIST = ["/turf/open/space", "/turf/open/chasm", "/turf/open/lava"];
 
 export class Weeds extends AlienStructure {
+  /** Its sprite is centred on the tile by its offsets */
+  protected override shuttleRotateOffset() {}
   override type = "/obj/structure/alien/weeds";
   override anchored = true;
   override density = false;

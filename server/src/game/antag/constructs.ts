@@ -25,7 +25,8 @@ import { Observer } from "../mobs/observer";
 import { Structure } from "../objects/structures";
 import { type Projectile } from "../combat/weapons";
 import { beam } from "../effects/beam";
-import { pollGhosts } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { pollGhostCandidates } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand, pTheir, pThem, own } from "../util";
@@ -140,7 +141,7 @@ export class Soulstone extends Item {
   async fetchGhost(t: Human, user: Mob | null) {
     if (user) user.toChat("<span class='userdanger'>Capture failed!</span>: The soul has already fled its mortal frame. You attempt to bring it back...");
     let p = [...world.players].find((x) => x.mob instanceof Observer && (x.mob as Observer).body === t) ?? null;
-    if (!p) p = (await pollGhosts("Would you like to play as a Shade?", 5)).find((x) => x.mob instanceof Observer) ?? null;
+    if (!p) p = (await pollGhostCandidates("Would you like to play as a Shade?", SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, seconds: 5, ignoreCategory: "shade" })).at(0) ?? null;
     if (!p || t.destroyed || this.shade()) {
       if (!p) user?.toChat("<span class='danger'>There were no spirits willing to become a shade.</span>");
       return false;
@@ -602,11 +603,13 @@ export class Harvester extends Construct {
   }
 }
 /** /datum/action/innate/seek_prey: Nar'Sie, or a survivor fleeing the harvest */
+const SEEK_PREY = "None can hide from Nar'Sie, activate to track a survivor attempting to flee the red harvest!";
 function seekPreyAction(C: Harvester) {
-  const a = { id: "seek_prey", name: "Seek the Harvest", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", use: () => {
+  const a = { desc: SEEK_PREY, id: "seek_prey", name: "Seek the Harvest", icon: "icons/mob/actions/actions_cult", state: "cult_mark", bg: "bg_demon", use: () => {
     const narsie = cultHooks.cultNarsie?.();
     if (!narsie) return;
     if (C.seeking) {
+      a.desc = SEEK_PREY;
       a.state = "cult_mark";
       C.seeking = false;
       C.toChat("<span class='cult italic'>You are now tracking Nar'Sie, return to reap the harvest!</span>");
@@ -616,11 +619,12 @@ function seekPreyAction(C: Harvester) {
     const souls = [...narsie.soulsNeeded];
     if (souls.length) {
       C.master = pick(souls);
-      C.toChat(`<span class='cult italic'>You are now tracking your prey, ${e(C.master.name)} - harvest them!</span>`);
+      C.toChat(`<span class='cult italic'>You are now tracking your prey, ${e(C.master.name)} - harvest ${pThem(C.master)}!</span>`);
     } else {
       C.toChat("<span class='cult italic'>Nar'Sie has completed her harvest!</span>");
       return;
     }
+    a.desc = "Activate to track Nar'Sie!";
     a.state = "sintouch";
     C.seeking = true;
     C.updateHud();

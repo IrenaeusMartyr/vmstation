@@ -405,7 +405,8 @@ export class MapScene extends Phaser.Scene {
     if (!v) return;
     this.indexAtom(v, false);
     const from = { x: v.container.x, y: v.container.y };
-    if (x !== v.x || y !== v.y) v.arrival = ++this.arrivals;
+    // Even on the tile it was already on: it may have left and come back, or been moved to the top
+    v.arrival = ++this.arrivals;
     v.x = x;
     v.y = y;
     v.snap.x = x;

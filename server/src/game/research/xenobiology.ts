@@ -154,7 +154,7 @@ export class SentiencePotion extends SlimePotion {
     if (SM.sentienceType !== this.sentienceType) return user.toChat(`<span class='warning'>${e(this.name)} won't work on ${e(SM.name)}.</span>`);
     user.toChat(`<span class='notice'>You offer ${e(this.name)} to ${e(SM.name)}...</span>`);
     this.beingUsed = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as ${SM.name}?`, SpecialRole.Sentience, SpecialRole.Sentience, 5);
+    const candidates = await pollGhostCandidates(`Do you want to play as ${SM.name}?`, SpecialRole.Sentience, { beSpecialFlag: SpecialRole.Sentience, seconds: 5, ignoreCategory: "sentience_potion" });
     if (candidates.length) {
       const C = pick(candidates)!;
       C.setMob(SM);

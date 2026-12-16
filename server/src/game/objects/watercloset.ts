@@ -18,7 +18,7 @@ import { GRAB_AGGRESSIVE, Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { StunBaton } from "../combat/weapons";
 import { parseZone } from "../mobs/bodyparts";
-import { ReagentContainer } from "../reagents/containers";
+import { ReagentContainer, Snack } from "../reagents/containers";
 import { Reagents } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { addHiddenprint, CLEAN_STRENGTH_BLOOD, CLEAN_WEAK } from "../forensics";
@@ -144,6 +144,17 @@ export class Toilet extends Structure {
     return super.attackBy(I, user, params);
   }
 }
+
+/** /obj/item/reagent_containers/food/snacks/urinalcake */
+export class UrinalCake extends Snack {
+  override type = "/obj/item/reagent_containers/food/snacks/urinalcake";
+  override attackSelf(user: Mob) {
+    user.visibleMessage(`<span class='notice'>${e(user.name)} squishes ${the(this)}!</span>`, `<span class='notice'>You squish ${the(this)}.</span>`, "<i>You hear a squish.</i>");
+    this.iconState = "urinalcake_squish";
+    this.addTimer(() => (this.iconState = "urinalcake"), 8);
+  }
+}
+registerType("/obj/item/reagent_containers/food/snacks/urinalcake", UrinalCake);
 
 /** /obj/structure/urinal */
 export class Urinal extends Structure {

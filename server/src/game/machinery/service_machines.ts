@@ -228,9 +228,13 @@ abstract class Painter extends Machinery implements UIHost {
     this.stored = null;
     this.updateIcon();
   }
-  override exAct(severity: number) {
-    this.stored?.exAct(severity);
-    super.exAct(severity);
+  override contentsExplosion(severity: number, target?: Atom) {
+    this.stored?.exAct(severity, target);
+  }
+  override handleAtomDel(A: Atom) {
+    if (A !== this.stored) return;
+    this.stored = null;
+    this.updateIcon();
   }
   override destroy() {
     this.stored?.forceMove(this.getTurf());

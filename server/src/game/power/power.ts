@@ -490,6 +490,18 @@ export class Cable extends Obj {
     if (SSmachines.initialized && world.mapload) queueTemplateCable(this);
   }
 
+  /** beforeShuttleMove(): cut from the network it leaves behind */
+  override beforeShuttleMove() {
+    this.cutCableFromPowernet(false);
+  }
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    const T = this.getTurf();
+    if (this.level === 1 && T) this.hide(T.intact);
+    this.connectWire(true);
+    this.propogateIfNoNetwork();
+  }
+
   /** connect_wire(): link to the cables on every cardinal neighbour. An SMES never links to its own terminal */
   connectWire(clearBeforeUpdating = false) {
     let underThing = 0;
@@ -880,6 +892,12 @@ export class Terminal extends PowerMachine {
     if (this.level === 1 && T) this.hide(T.intact);
     terminals.add(this);
     if (SSmachines.initialized && world.mapload) queueTemplateCable(null);
+  }
+
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    const T = this.getTurf();
+    if (this.level === 1 && T) this.hide(T.intact);
   }
 
   override destroy() {

@@ -18,7 +18,7 @@ import { Disease, registerDiseaseClass, forceContractDisease, makeDisease } from
 import { Reagent, ReagentMethod, registerReagent } from "../reagents/reagent";
 import { enteredBody } from "../reagents/other_reagents";
 import { createSpell, mindAddSpell } from "../spells/spell";
-import { pollGhosts } from "../ghost_poll";
+import { pollGhostCandidates } from "../ghost_poll";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
@@ -110,7 +110,7 @@ export class TransformationDisease extends Disease {
 
   /** replace_banned_player(): a willing ghost takes over, or the new body dies */
   async replaceBannedPlayer(old: Living, newMob: Living) {
-    const candidates = (await pollGhosts(`Do you want to play as ${old.name}?`, 5)).filter((p) => !this.bantype || !p.isRoleBanned(this.bantype));
+    const candidates = await pollGhostCandidates(`Do you want to play as ${old.name}?`, this.bantype, { beSpecialFlag: this.bantype, seconds: 5 });
     if (candidates.length) {
       const C = pick(candidates);
       newMob.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");

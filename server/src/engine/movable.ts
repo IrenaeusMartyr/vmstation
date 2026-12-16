@@ -634,10 +634,42 @@ export class Movable extends Atom {
     if (old && oldZ !== newZ) this.onTransitZ(oldZ, newZ);
   }
 
+  /** move_to_top(): drawn over everything else on its layer here, as if it had just arrived */
+  moveToTop() {
+    const here = this.loc?.contents;
+    if (!here) return;
+    here.splice(here.indexOf(this), 1);
+    here.push(this);
+    this.glideMs = 0;
+    this.moveVersion++;
+  }
+
   /** onTransitZ(): this and everything inside it changed z-level (COMSIG_MOVABLE_Z_CHANGED) */
   onTransitZ(oldZ: number, newZ: number) {
     world.events.emit("movableZChanged", this, oldZ, newZ);
     for (const AM of this.contents) if (AM instanceof Movable) AM.onTransitZ(oldZ, newZ);
+  }
+
+  // ---- carried by a shuttle (shuttle/on_move.dm, shuttle_rotate.dm) ----
+  /** beforeShuttleMove(): the shuttle under it is about to leave, and nothing has moved yet */
+  beforeShuttleMove() {}
+
+  /** afterShuttleMove(): everything aboard has moved, this from the given turf, and turned by this many degrees */
+  afterShuttleMove(oldT: Turf, rotation: number) {
+    const z = this.getTurf()?.z ?? 0;
+    if (z !== oldT.z) this.onTransitZ(oldT.z, z);
+    if (rotation) this.shuttleRotate(rotation);
+  }
+
+  /** shuttleRotate(): its direction and its pixel offsets turn with the shuttle. The shuttle smooths what's aboard */
+  shuttleRotate(rotation: number) {
+    this.dir = turnDir(this.dir, rotation);
+    this.shuttleRotateOffset(rotation);
+  }
+
+  /** ROTATE_OFFSET: what hangs on a wall hangs on the same wall */
+  protected shuttleRotateOffset(rotation: number) {
+    for (let turns = (((rotation % 360) + 360) % 360) / 90; turns > 0; turns--) [this.pixelX, this.pixelY] = [this.pixelY, -this.pixelX];
   }
 
   /** override to react to being moved (lights, view updates) */

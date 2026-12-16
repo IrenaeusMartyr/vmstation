@@ -1,6 +1,7 @@
 // Special objects for shuttle templates (modules/shuttle/special.dm): the Wabbajack shuttle's statue and its altars,
 // the bar shuttle's indestructible staff and its bar that boots off anyone who climbs it, and the luxury shuttle's
 // ticket booth that only lets paying passengers through.
+import { turnDir } from "@vmstation/shared";
 import { AlienMaid } from "../mobs/animals/aliens";
 import { world } from "../../engine/world";
 import { escapeHtml as e, ColourPriority, type Atom } from "../../engine/atom";
@@ -19,6 +20,7 @@ import { Carbon, Human } from "../mobs/human";
 import { SnowflakeDrone } from "../mobs/drone";
 import { grabGhost } from "../mobs/observer";
 import { edgeTarget } from "../effects/edge";
+import { Decal } from "../effects/effects";
 import { Holochip } from "../machinery/slots";
 import { getAccount, type Account } from "../economy";
 import { ACCESS, allStationAccess } from "../access";
@@ -169,6 +171,10 @@ export class Barmaid extends AlienMaid {
 export class BarTable extends WoodTable {
   override type = "/obj/structure/table/wood/bar";
   bootDir = 1;
+  override shuttleRotate(rotation: number) {
+    super.shuttleRotate(rotation);
+    this.bootDir = turnDir(this.bootDir, rotation);
+  }
 
   override crossed(AM: Movable, oldLoc: Atom | null) {
     if (AM instanceof Living && !this.isBarstaff(AM)) {
@@ -298,6 +304,13 @@ export class LuxuryShuttleBooth extends Forcefield {
   }
 }
 
+/** /obj/effect/decal/hammerandsickle: three tiles across, so its pixel offsets stay as they are when it turns */
+export class HammerAndSickle extends Decal {
+  override type = "/obj/effect/decal/hammerandsickle";
+  protected override shuttleRotateOffset() {}
+}
+
+registerType("/obj/effect/decal/hammerandsickle", HammerAndSickle);
 registerType("/obj/machinery/power/emitter/energycannon/magical", WabbajackStatue);
 registerType("/obj/structure/table/abductor/wabbajack", WabbajackAltar);
 registerType("/mob/living/simple_animal/drone/snowflake/bardrone", BarDrone);

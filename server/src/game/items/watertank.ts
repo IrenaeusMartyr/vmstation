@@ -363,10 +363,17 @@ export class ChemTank extends ReagentContainer implements ActionItem {
   override buildOverlays(): Overlay[] {
     const o = super.buildOverlays();
     if (!this.reagents?.total) return o;
-    const percent = Math.round((this.reagents.total / this.volume) * 100);
-    const state = percent <= 15 ? "backpack-10" : percent <= 60 ? "backpack50" : "backpack100";
-    o.push({ icon: "icons/obj/reagentfillings", state, color: this.reagents.mixColor() });
+    o.push(this.filling("backpack"));
     return o;
+  }
+  private filling(base: string): Overlay {
+    const percent = Math.round((this.reagents.total / this.volume) * 100);
+    const level = percent <= 15 ? "-10" : percent <= 60 ? "50" : "100";
+    return { icon: "icons/obj/reagentfillings", state: base + level, color: this.reagents.mixColor() };
+  }
+  /** worn_overlays(): the same on its wearer's back */
+  wornOverlays(layer = 0): Overlay[] {
+    return this.reagents?.total ? [{ ...this.filling("backpackmob"), layer: layer + 0.003 }] : [];
   }
   turnOn() {
     this.on = true;

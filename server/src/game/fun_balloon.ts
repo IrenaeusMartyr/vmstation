@@ -69,7 +69,7 @@ export class SentienceFunBalloon extends FunBalloon {
 
   protected override async effect() {
     const nearby = livingWithin(this, this.effectRange);
-    const candidates = await pollGhostCandidates(`Would you like to be ${this.groupName}?`, "pAI", null, 10);
+    const candidates = await pollGhostCandidates(`Would you like to be ${this.groupName}?`, "pAI", { seconds: 10 });
     const bodies = nearby.filter((L) => !L.destroyed && L.loc);
     while (candidates.length && bodies.length) {
       const ghost = candidates.splice(rand(0, candidates.length - 1), 1)[0];

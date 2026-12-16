@@ -313,7 +313,7 @@ export class PyroAnomaly extends Anomaly {
     S.amountGrown = 10; // SLIME_EVOLUTION_THRESHOLD
     S.evolve();
     // pollCandidatesForMob(): nobody if the slime is gone by the end
-    const candidates = await pollGhostCandidates("Do you want to play as a pyroclastic anomaly slime?", "pAI", null, 10, "slime");
+    const candidates = await pollGhostCandidates("Do you want to play as a pyroclastic anomaly slime?", "pAI", { seconds: 10, ignoreCategory: "slime" });
     if (S.destroyed || !S.loc || !candidates.length) return;
     const chosen = pick(candidates);
     chosen.setMob(S);

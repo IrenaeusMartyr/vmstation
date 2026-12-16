@@ -755,6 +755,7 @@ export class DnaConsole extends Computer implements UIHost {
         if (!CM) return false;
         {
           CM.forceMove(this.getTurf());
+          this.adjustItemDropLocation(CM);
           this.storedChromosomes.splice(num - 1, 1);
         }
         break;

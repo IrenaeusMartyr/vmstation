@@ -282,6 +282,16 @@ bash installation-wizard.sh</pre>
 <td>Playtime tracking, and with the USE_EXP_RESTRICTIONS settings the hours needed before a player may be a head of staff.
 </td></tr>
 <tr>
+<th><tt>USE_AGE_RESTRICTION_FOR_JOBS</tt>
+</th>
+<td>Some jobs and antagonists ask for a number of days since the player first connected. Off by default, and it needs the database. With <tt>USE_ACCOUNT_AGE_FOR_JOBS</tt> it goes by the age of their Discord account instead.
+</td></tr>
+<tr>
+<th><tt>NOTIFY_NEW_PLAYER_AGE</tt>
+</th>
+<td>Admins are told when somebody connects for the first time, and of anyone who first connected fewer than this many days ago. 0 by default; -1 turns both off.
+</td></tr>
+<tr>
 <th><tt>RANDOM_EVENTS</tt>
 </th>
 <td>Random events, on or off.

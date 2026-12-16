@@ -239,11 +239,13 @@ addVerb({ name: "pray", label: "Pray", category: "IC", run: async (p, a) => {
   const text = typeof a.text === "string" ? a.text : await prompts.text(M, "Pray", "", MAX_MESSAGE_LEN);
   if (text) pray(M, text);
 } });
+const NO_MEMORY_WHEN_DEAD = "<span class='danger'>You are dead! You have no mind to store memory!</span>";
 // mob.dm memory() and add_memory(): the character's notes, with their objectives under them
 addVerb({ name: "memory", label: "Notes", category: "IC", run: (p) => {
   const M = p.mob;
   if (!M) return;
-  if (M.mind) M.mind.showMemory(M);
+  if (M instanceof Observer) M.toChat(NO_MEMORY_WHEN_DEAD);
+  else if (M.mind) M.mind.showMemory(M);
   else M.toChat("You don't have a mind datum for some reason, so you can't look at your notes, if you had any.");
 } });
 /** memory_throttle_time: a note every five seconds */
@@ -251,6 +253,7 @@ const nextNote = new WeakMap<Mob, number>();
 addVerb({ name: "add_memory", label: "Add Note", category: "IC", run: async (p, a) => {
   const M = p.mob;
   if (!M) return;
+  if (M instanceof Observer) return M.toChat(NO_MEMORY_WHEN_DEAD);
   if (!M.mind) {
     M.toChat("You don't have a mind datum for some reason, so you can't add a note to it.");
     return;

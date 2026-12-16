@@ -183,7 +183,7 @@ registerTrauma("/datum/brain_trauma/special/existential_crisis", ExistentialCris
 
 /** pollCandidatesForMob(): the volunteers, unless the mob they'd take is gone by then */
 async function pollCandidatesForMob(question: string, jobbanType: string | null, seconds: number, M: Mob, ignoreCategory: string | null = null) {
-  const candidates = await pollGhostCandidates(question, jobbanType, null, seconds, ignoreCategory);
+  const candidates = await pollGhostCandidates(question, jobbanType, { seconds, ignoreCategory });
   if (M.destroyed || !M.loc) return [];
   return candidates;
 }

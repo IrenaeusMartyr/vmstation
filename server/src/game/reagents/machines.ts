@@ -13,7 +13,7 @@ import { registerType } from "../../engine/registry";
 import { Reagents } from "./holder";
 import { GlassContainer, Snack } from "./containers";
 import { log, LogCategory } from "../../log";
-import { pTheir } from "../util";
+import { prob, pTheir } from "../util";
 
 const FUEL = "/datum/reagent/fuel";
 import { explosion } from "../explosion";
@@ -39,6 +39,7 @@ export class ReagentDispenserTank extends Structure {
     super.initialize();
     this.reagents = new Reagents(this.tankVolume, this, ReagentFlag.Drainable | ReagentFlag.AmountVisible);
     if (this.reagentId) this.reagents.add(this.reagentId, this.tankVolume);
+    if (this.isType("/obj/structure/reagent_dispensers/peppertank") && prob(1)) this.desc = "IT'S PEPPER TIME, BITCH!";
   }
   /** tesla_act(): a fuel tank extends the zap, then goes up */
   override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<import("../../engine/atom").Atom>) {

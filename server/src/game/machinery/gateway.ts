@@ -27,6 +27,8 @@ export let theGateway: StationGateway | null = null;
 
 export class Gateway extends Machinery {
   override type = "/obj/machinery/gateway";
+  /** Turning it would mix up the sprites of its parts */
+  override shuttleRotate() {}
   active = 0;
   checkparts = true;
   calibrated = true;

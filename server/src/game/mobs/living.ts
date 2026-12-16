@@ -2423,13 +2423,15 @@ export class Living extends Mob {
     if (this.processGrab()) return;
     if (this.buckledTo) {
       const ride = this.buckledTo as Atom & { drive?(m: Mob, dir: number): boolean };
-      ride.drive?.(this, direct);
+      if (ride.drive) ride.drive(this, direct);
+      else ride.refuseMove(this);
       return;
     }
     if (!this.canMove()) return;
     if (!this.loc.isTurf()) {
       // In a locker, a mech, a vent: it decides, and can say how long until the next move
-      const delay = (this.loc as Atom & { relaymove?(user: Mob, dir: number): unknown }).relaymove?.(this, direct);
+      const holder = this.loc as Atom & { relaymove?(user: Mob, dir: number): unknown };
+      const delay = holder.relaymove ? holder.relaymove(this, direct) : holder.refuseMove(this);
       this.nextStep = now + (typeof delay === "number" ? delay : 500);
       return;
     }
@@ -2785,21 +2787,6 @@ export class Living extends Mob {
   override statTabs() {
     const tabs = super.statTabs();
     return tabs;
-  }
-
-  override examine(user: Mob) {
-    const lines = super.examine(user);
-    if (this.stat !== Stat.Dead) {
-      if (this.getBruteLoss() >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.getBruteLoss() >= 50 ? "<b>severely</b> " : ""}bruised.</span>`);
-      if (this.getFireLoss() >= 25) lines.push(`<span class='warning'>${this.theyAre()} ${this.getFireLoss() >= 50 ? "<b>severely</b> " : ""}burned.</span>`);
-      if (this.onFire) lines.push(`<span class='warning'>${this.theyAre()} on fire!</span>`);
-      if (this.stat === Stat.Unconscious || this.stat === Stat.SoftCrit) lines.push(`${this.theyAre()} isn't responding to anything around them and seems to be asleep.`);
-    }
-    return lines;
-  }
-
-  theyAre() {
-    return "It is";
   }
 
   /** The forensics component's blood_DNA on the mob itself, as bloody hands leave it (game/forensics.ts) */

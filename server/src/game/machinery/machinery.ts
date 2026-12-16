@@ -1,4 +1,5 @@
 // /obj/machinery - things that use power and do stuff every couple seconds
+import { createHash } from "node:crypto";
 import { Obj, NODECONSTRUCT_1, TESLA_MACHINE_EXPLOSIVE, TESLA_OBJ_DAMAGE, INDESTRUCTIBLE, ON_FIRE } from "../../engine/obj";
 import { CLICK_CD_MELEE, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -94,6 +95,14 @@ export class Machinery extends Obj {
     closeAllFor(this);
     this.dropContents();
     super.destroy();
+  }
+
+  /** adjust_item_drop_location(): a place in a 3x3 grid inside the tile, always the same one for a name */
+  adjustItemDropLocation(AM: Atom) {
+    const md5 = createHash("md5").update(AM.name).digest("hex");
+    const slot = [...md5].reduce((sum, digit) => sum + parseInt(digit, 16), 0) % 9;
+    AM.pixelX = -8 + (slot % 3) * 8;
+    AM.pixelY = -8 + Math.floor(slot / 3) * 8;
   }
 
   /** open_machine(): the door opens, and whatever's inside comes out unless told otherwise */

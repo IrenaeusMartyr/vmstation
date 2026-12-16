@@ -4,7 +4,7 @@
 // own little techweb knows: every BIOGENERATOR design in the "initial" category, plus designs loaded from a
 // design disk. Manipulators cut the cost. Reagent products go into the loaded container.
 import { world } from "../../engine/world";
-import { escapeHtml as e } from "../../engine/atom";
+import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent, Stat } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -67,6 +67,17 @@ export class Biogenerator extends Machinery implements UIHost {
     for (const d of bioDesigns().values()) if (d.category.includes("initial")) this.storedResearch.add(d.id);
     this.refreshParts();
   }
+  override contentsExplosion(severity: number, target?: Atom) {
+    super.contentsExplosion(severity, target);
+    this.beaker?.exAct(severity, target);
+  }
+  override handleAtomDel(A: Atom) {
+    super.handleAtomDel(A);
+    if (A !== this.beaker) return;
+    this.beaker = null;
+    this.updateIcon();
+    updateUIs(this);
+  }
   refreshParts() {
     let E = 0;
     let P = 0;
@@ -84,7 +95,7 @@ export class Biogenerator extends Machinery implements UIHost {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (user.adjacent(this)) l.push(`<span class='notice'>The status display reads: Productivity at <b>${this.productivity * 100}%</b>.<br>Matter consumption reduced by <b>${this.efficiency * 25 - 25}</b>%.<br>Machine can hold up to <b>${this.maxItems}</b> pieces of produce.</span>`);
+    if (user.adjacent(this) || user.isType("/mob/dead/observer")) l.push(`<span class='notice'>The status display reads: Productivity at <b>${this.productivity * 100}%</b>.<br>Matter consumption reduced by <b>${this.efficiency * 25 - 25}</b>%.<br>Machine can hold up to <b>${this.maxItems}</b> pieces of produce.</span>`);
     return l;
   }
   override updateIconState() {

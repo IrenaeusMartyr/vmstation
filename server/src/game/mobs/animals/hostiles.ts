@@ -1,6 +1,7 @@
 // Assorted hostile mobs with their own tricks. Ported from modules/mob/living/simple_animal/hostile/
 // {mimic,statue}.dm: crate mimics sit still until you're right next to them, and the statue can only move or
 // attack while nobody is looking at it
+import { SpecialRole } from "../../antag/roles";
 import { Resin } from "../../antag/xeno_structures";
 import { world } from "../../../engine/world";
 import { escapeHtml, ColourPriority, type Atom } from "../../../engine/atom";
@@ -414,7 +415,7 @@ export class RegalRat extends HostileAnimal {
       { id: "riot", name: "Raise Army", icon: "icons/mob/actions/actions_animal", state: "riot", bg: "bg_clock", use: () => this.raiseArmy() },
     );
     // A ghost may take the throne
-    void import("../../ghost_poll").then(({ pollGhosts }) => pollGhosts("Do you want to play as the Royal Rat?", 10)).then((c) => {
+    void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { seconds: 10, ignoreCategory: "sentience_potion" })).then((c) => {
       if (!c.length || this.client || this.destroyed) return;
       pick(c).setMob(this);
       for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='ghostalert'>All rise for the rat king, ascendant to the throne in ${e(this.getTurf()?.area.name ?? "maintenance")}!</span>`);

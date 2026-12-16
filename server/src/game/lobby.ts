@@ -15,6 +15,7 @@ import { makeObserver } from "./mobs/observer";
 import { SSshuttle, ShuttleMode } from "./shuttle/emergency";
 import { displayTimeText } from "./util";
 import { requiredPlaytimeRemaining } from "./job_exp";
+import { daysUntilOldEnough } from "./player_age";
 import {
   JOBS, jobState, isJobBanned, COMMAND_POSITIONS, ENGINEERING_POSITIONS, SUPPLY_POSITIONS, NONHUMAN_POSITIONS, CIVILIAN_POSITIONS, MEDICAL_POSITIONS,
   SCIENCE_POSITIONS, SECURITY_POSITIONS,
@@ -49,15 +50,20 @@ export function jobUnavailableErrorMessage(retval: JobAvailability, jobtitle: st
 }
 
 /**
- * IsJobUnavailable(). A full Assistant job stays open to players under two weeks old, and the port keeps no player
- * age (as the original without a database, where it stays -1), so the Assistant is always open; account age never
- * bars a job for the same reason
+ * IsJobUnavailable(). A full Assistant job stays open to players under two weeks old (everyone, without a database to
+ * tell their age), and to the others once no other job has a slot left
  */
 export function isJobUnavailable(p: Player, rank: string, latejoin = false): JobAvailability {
   const job = JOBS.get(rank);
   if (!job) return JobAvailability.Generic;
-  if (job.currentPositions >= job.totalPositions && job.totalPositions !== -1 && job.title !== "Assistant") return JobAvailability.SlotFull;
+  if (job.currentPositions >= job.totalPositions && job.totalPositions !== -1) {
+    if (job.title !== "Assistant") return JobAvailability.SlotFull;
+    // Newbies can always be assistants
+    if (p.playerAge <= 14) return JobAvailability.Available;
+    for (const j of JOBS.values()) if (j !== job && j.currentPositions < j.totalPositions) return JobAvailability.SlotFull;
+  }
   if (isJobBanned(p, rank)) return JobAvailability.Banned;
+  if (daysUntilOldEnough(p, job.minimalPlayerAge)) return JobAvailability.AccountAge;
   if (requiredPlaytimeRemaining(job, p)) return JobAvailability.Playtime;
   if (latejoin && !job.specialCheckLatejoin(p)) return JobAvailability.Generic;
   return JobAvailability.Available;

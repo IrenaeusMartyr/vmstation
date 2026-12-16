@@ -2,12 +2,11 @@
 // stores anything, keeps what it held at the end of a round for the next, and refuses anything taken back out of it
 import { escapeHtml } from "../../engine/atom";
 import { Item } from "../../engine/item";
-import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { readNpcSave, writeNpcSave } from "../npc_saves";
-import { SmartFridge } from "../machinery/station";
+import { SmartFridge } from "../machinery/smartfridge";
 
 const e = escapeHtml;
 const SAVE = "Blackbox";
@@ -52,18 +51,15 @@ export class BlackBox extends SmartFridge {
     return true;
   }
 
-  /** No taking it apart: screwdrivers, crowbars and part exchanges do nothing to it, so they're stored like anything else */
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("screwdriver") || item.isTool("crowbar")) {
-      if (this.contents.length >= this.maxNOfItems) return user.toChat(`<span class='warning'>${e(this.name)} is full!</span>`), true;
-      if (this.acceptCheck(item)) {
-        this.load(item, user);
-        user.visibleMessage(`${e(user.name)} has added ${e(item.name)} to ${e(this.name)}.`, `<span class='notice'>You add ${e(item.name)} to ${e(this.name)}.</span>`);
-        this.loaded();
-      }
-      return true;
-    }
-    return super.attackBy(item, user);
+  /** No taking it apart: tools do nothing to it, so they're stored like anything else */
+  override screwdriverAct(): boolean {
+    return false;
+  }
+  override crowbarAct(): boolean {
+    return false;
+  }
+  override async wrenchAct(): Promise<boolean> {
+    return false;
   }
 
   /** WriteMemory(): the types of everything inside */

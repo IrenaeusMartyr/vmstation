@@ -28,7 +28,8 @@ import { powerFail } from "../power/power_failure";
 import { priorityAnnounce } from "../announce";
 import { bankCardTalk, departmentBudgets, getAccount } from "../economy";
 import { doSparks } from "../effects/effects";
-import { pollGhosts } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { pollGhostCandidates } from "../ghost_poll";
 import { equipOutfit } from "../jobs";
 import { stationName } from "../station_name";
 import { mindOf, type Mind } from "../mind";
@@ -321,7 +322,7 @@ class ContractorPartnerItem extends ContractorItem {
   override async handlePurchase(hub: ContractorHub, user: Living): Promise<boolean> {
     if (!(await super.handlePurchase(hub, user))) return false;
     user.toChat("<span class='notice'>The uplink vibrates quietly, connecting to nearby agents...</span>");
-    const candidates = await pollGhosts(`Do you want to play as the Contractor Support Unit for ${user.realName}?`, 10);
+    const candidates = await pollGhostCandidates(`Do you want to play as the Contractor Support Unit for ${user.realName}?`, SpecialRole.PAI, { seconds: 10, ignoreCategory: "contractor_support" });
     if (candidates.length) {
       this.spawnContractorPartner(user, pick(candidates));
       return true;

@@ -32,7 +32,8 @@ import { Projectile } from "../combat/weapons";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { explosion } from "../explosion";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
+import { adminRetrieveBohItems, adminVerboseJmp } from "../admin_links";
 import { openUI, closeUIFor, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { getEdgeTargetTurf, pick, prob, rand } from "../util";
@@ -1795,7 +1796,7 @@ export class BohTear extends Singularity {
 
   override adminSetup() {
     const T = this.getTurf();
-    messageAdmins(`A BoH tear has been created at ${areaCoord(T)}.`);
+    messageAdminsHtml(`A BoH tear has been created at ${adminVerboseJmp(T)}. ${adminRetrieveBohItems(this)}`);
     investigateLog(this, `was created at ${areaCoord(T)}.`, InvestigateSubject.Singulo);
   }
 

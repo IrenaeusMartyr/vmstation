@@ -182,7 +182,7 @@ export class BsaFull extends Bsa {
         t.exAct(1);
       }
       beam(point, target, "bsa_beam", "icons/effects/beam", 50, 500);
-      if (typeExists("/obj/effect/temp_visual/bsa_splash")) world.spawn("/obj/effect/temp_visual/bsa_splash", point);
+      world.spawn("/obj/effect/temp_visual/bsa_splash", point, { iconState: this.dir === WEST ? "beam_splash_w" : "beam_splash_e" });
     }
     const where = bullseye ? `${bullseye.area.name} (${bullseye.x}, ${bullseye.y}, ${bullseye.z})` : "nowhere";
     messageAdminsHtml(`${e(user.userkey ?? user.name)} has launched an artillery strike targeting ${e(where)}.`);

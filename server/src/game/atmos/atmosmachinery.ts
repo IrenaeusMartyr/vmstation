@@ -335,6 +335,44 @@ export class AtmosMachinery extends Machinery {
     this.buildNetwork();
   }
 
+  // ---- carried by a shuttle ----
+  /** afterShuttleMove(): what it was joined to and left behind is let go, and what it now lies against joined */
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    const around = CARDINALS.flatMap((D) => this.getTurf()?.getStep(D)?.contents ?? []);
+    let missingNodes = false;
+    for (let i = 0; i < this.deviceType; i++) {
+      const node = this.nodes[i];
+      if (node && !around.includes(node)) {
+        node.disconnect(this);
+        this.disconnect(node);
+        node.buildNetwork();
+      }
+      if (!this.nodes[i]) missingNodes = true;
+    }
+    if (missingNodes) {
+      this.atmosinit();
+      for (const A of this.pipelineExpansion()) {
+        if (!(A instanceof AtmosMachinery)) continue;
+        A.atmosinit();
+        if (A.returnPipenet()) A.addMember(this);
+      }
+      this.buildNetwork();
+    } else this.updateIcon();
+  }
+  /** shuttleRotate(): its connections turn with it, each still to the same neighbour */
+  override shuttleRotate(rotation: number) {
+    const connects = this.getNodeConnects().map((D) => turnDir(D, rotation));
+    super.shuttleRotate(rotation);
+    this.setInitDirections();
+    const turned = this.getNodeConnects();
+    const nodes = [...this.nodes];
+    connects.forEach((D, i) => {
+      const at = turned.indexOf(D);
+      if (at >= 0 && i < nodes.length) this.nodes[at] = nodes[i];
+    });
+  }
+
   /** Entered(): a crawler takes on the layer of the pipe it's in */
   override entered(AM: import("../../engine/movable").Movable, oldLoc: Atom | null) {
     super.entered?.(AM, oldLoc);
@@ -621,6 +659,11 @@ export class Pipe extends AtmosMachinery {
     const T = this.getTurf() as (Turf & { intact?: boolean }) | null;
     this.hide(!!T?.intact);
     super.atmosinit(nodeConnects);
+  }
+
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    this.hide(!!(this.getTurf() as (Turf & { intact?: boolean }) | null)?.intact);
   }
 
   /** hide(): hidden pipes go invisible under intact floor tiles */

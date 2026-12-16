@@ -5,7 +5,7 @@
 //    waistcoats, talismans; an accessory adds its armour to the jumpsuit and shows on it
 //  - head/soft_caps.dm: alt-click a cap to flip it backwards
 //  - head/helmet.dm: security helmets take a seclite, screwdriver to take it off, toggled from the helmet
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import type { Item } from "../../engine/item";
@@ -404,6 +404,14 @@ export class Helmet extends Clothing {
       if (this.canFlashlight) l.push(`<span class='info'>${e(this.attachedLight.name)} looks like it can be <b>unscrewed</b> from ${e(this.name)}.</span>`);
     } else if (this.canFlashlight) l.push("It has a mounting point for a <b>seclite</b>.");
     return l;
+  }
+  override handleAtomDel(A: Atom) {
+    if (A === this.attachedLight) {
+      this.attachedLight = null;
+      this.updateHelmlight();
+      this.updateIcon();
+    }
+    super.handleAtomDel(A);
   }
   override updateIconState() {
     const base = String(resolvedVars(this.type).iconState ?? this.iconState).replace(/-flight(-on)?$/, "");

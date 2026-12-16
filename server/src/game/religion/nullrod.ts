@@ -144,7 +144,7 @@ export class PossessedBlade extends NullRod {
     }
     user.toChat("You attempt to wake the spirit of the blade...");
     this.possessed = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as the spirit of ${user.realName}'s blade?`, SpecialRole.PAI, null, 10, "possessed_blade");
+    const candidates = await pollGhostCandidates(`Do you want to play as the spirit of ${user.realName}'s blade?`, SpecialRole.PAI, { seconds: 10, ignoreCategory: "possessed_blade" });
     if (!candidates.length) {
       user.toChat("The blade is dormant. Maybe you can try again later.");
       this.possessed = false;

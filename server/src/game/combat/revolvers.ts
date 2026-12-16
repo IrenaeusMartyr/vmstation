@@ -104,6 +104,7 @@ export class DetectiveRevolver extends Revolver {
         }
         mag.caliber = "357";
         this.fireSound = "sound/weapons/revolver357shot.ogg";
+        this.desc = "The barrel and chamber assembly seems to have been modified.";
         user.toChat(`<span class='notice'>You reinforce the barrel of ${e(this.name)}. Now it will fire .357 rounds.</span>`);
       }
     } else {
@@ -121,6 +122,7 @@ export class DetectiveRevolver extends Revolver {
         }
         mag.caliber = "38";
         this.fireSound = "sound/weapons/revolver38shot.ogg";
+        this.desc = String(initial(this.type, "desc") ?? "");
         user.toChat(`<span class='notice'>You remove the modifications on ${e(this.name)}. Now it will fire .38 rounds.</span>`);
       }
     }

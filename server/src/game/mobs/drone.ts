@@ -33,6 +33,7 @@ import { aAn, pick, pTheir } from "../util";
 import { isServant, removeServant } from "../antag/clockcult";
 import { uplinkOf } from "../uplink/uplink";
 import { log, LogCategory } from "../../log";
+import { daysUntilOldEnough } from "../player_age";
 
 const e = escapeHtml;
 
@@ -55,6 +56,8 @@ export enum DroneSlot {
 
 /** ROLE_DRONE: the role ban that keeps a ghost out of drone shells */
 const ROLE_DRONE = "Drone";
+/** The days since a player's first connection that being a drone asks for, where the server restricts by age */
+const DRONE_MINIMUM_AGE = 14;
 const MAINT_COLOURS = ["grey", "blue", "red", "green", "pink", "orange"];
 /** The appearance choices offered on login */
 const APPEARANCES: [string, DroneLook][] = [["Maintenance Drone", DroneLook.Maint], ["Repair Drone", DroneLook.Repair], ["Scout Drone", DroneLook.Scout]];
@@ -802,6 +805,8 @@ export class DroneShell extends Item {
   override attackGhost(user: Mob): boolean {
     const p = playerOf(user);
     if (!p || isBannedFrom(p, ROLE_DRONE) || this.destroyed || user.destroyed) return true;
+    const days = daysUntilOldEnough(p, DRONE_MINIMUM_AGE);
+    if (days) return user.toChat(`<span class='danger'>You're too new to play as a drone! Please try again in ${days} days.</span>`), true;
     if (SSticker.phase !== "playing") return user.toChat("Can't become a drone before the game has started."), true;
     void (async () => {
       const be = await prompts.alert(user, "Become a drone? (Warning, You can no longer be cloned!)", "", ["Yes", "No"]);

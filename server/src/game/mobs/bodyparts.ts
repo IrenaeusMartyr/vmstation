@@ -1128,6 +1128,10 @@ export class RobotChest extends ChestPart {
   override type = "/obj/item/bodypart/chest/robot";
   wired = false;
   cell: Item | null = null;
+  override handleAtomDel(A: Atom) {
+    if (A === this.cell) this.cell = null;
+    super.handleAtomDel(A);
+  }
   override destroy() {
     this.cell?.qdel();
     this.cell = null;
@@ -1195,6 +1199,11 @@ export class RobotHead extends HeadPart {
   override type = "/obj/item/bodypart/head/robot";
   flash1: Item | null = null;
   flash2: Item | null = null;
+  override handleAtomDel(A: Atom) {
+    if (A === this.flash1) this.flash1 = null;
+    if (A === this.flash2) this.flash2 = null;
+    super.handleAtomDel(A);
+  }
   override destroy() {
     this.flash1?.qdel();
     this.flash2?.qdel();

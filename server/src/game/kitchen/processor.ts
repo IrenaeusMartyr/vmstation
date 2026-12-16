@@ -198,7 +198,7 @@ export class SlimeProcessor extends Processor {
   }
 
   /** adjust_item_drop_location(): the cores laid out on its tile by kind */
-  private adjustItemDropLocation(AM: Atom) {
+  override adjustItemDropLocation(AM: Atom) {
     const slimecores = subtypesOf("/obj/item/slime_extract");
     // If the item is not found
     const i = slimecores.indexOf(AM.type) + 1;

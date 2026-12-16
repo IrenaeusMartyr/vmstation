@@ -390,6 +390,8 @@ export class Player {
   }
   /** prefs.exp: minutes played by job, role and category, loaded from the database */
   exp: Record<string, number> = {};
+  /** player_age: the days since this player's first connection; -1 when there's no database to tell */
+  playerAge = -1;
   /** prefs.db_flags: the player table's flags (DB_FLAG_EXEMPT) */
   dbFlags = 0;
   /** Minutes played alive */
@@ -783,11 +785,9 @@ export class Player {
           const t = a.getTurf()!;
           const x = t.x + shift;
           const y = t.y + shiftY;
-          if (x !== k.x || y !== k.y) {
-            k.x = x;
-            k.y = y;
-            move.push({ id: a.id, x, y, glide: (a as Movable).glideMs, dir: a.dir });
-          }
+          k.x = x;
+          k.y = y;
+          move.push({ id: a.id, x, y, glide: (a as Movable).glideMs, dir: a.dir });
         }
         return true;
       };

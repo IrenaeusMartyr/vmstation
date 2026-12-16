@@ -614,7 +614,7 @@ export class RaiseDeadRune extends Rune {
       grabGhost(mobToRevive);
     }
     if (!mobToRevive.client || mobToRevive.client.isAfk()) {
-      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, SpecialRole.Cultist, 5);
+      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, seconds: 5 });
       if (!candidates.length) {
         this.failInvoke();
         return;
@@ -1126,11 +1126,11 @@ function hudFix(target: Human): void {
   if (target.slots.glasses?.isType("/obj/item/clothing/glasses/hud/security")) addDataHudTo(target, HudType.Security);
 }
 
-// The alternate appearances: silicons see runes as blood, and the Apocalypse rune's visions
+// The alternate appearances: silicons see runes and ritual daggers as blood, and the Apocalypse rune's visions
 const baseViewerAppearance = game.viewerAppearance.bind(game);
 game.viewerAppearance = (viewer, target, ap) => {
   let out = baseViewerAppearance(viewer, target, ap);
-  if (viewer instanceof Silicon && target instanceof Rune) return { ...out, icon: "icons/effects/blood", state: "", overlays: undefined };
+  if (viewer instanceof Silicon && (target instanceof Rune || target.isType("/obj/item/melee/cultblade/dagger"))) return { ...out, icon: "icons/effects/blood", state: "", overlays: undefined };
   for (const I of apocImages) {
     if (I.on !== target || I.shownToCult !== isCultist(viewer)) continue;
     if (I.override) out = { ...out, icon: I.icon, state: I.state, overlays: undefined };

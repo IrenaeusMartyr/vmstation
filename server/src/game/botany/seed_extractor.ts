@@ -46,7 +46,7 @@ export class SeedExtractor extends Machinery implements UIHost {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (user.adjacent(this)) l.push(`<span class='notice'>The status display reads: Extracting <b>${this.seedMultiplier}</b> seed(s) per piece of produce.<br>Machine can store up to <b>${this.maxSeeds}%</b> seeds.</span>`);
+    if (user.adjacent(this) || user.isType("/mob/dead/observer")) l.push(`<span class='notice'>The status display reads: Extracting <b>${this.seedMultiplier}</b> seed(s) per piece of produce.<br>Machine can store up to <b>${this.maxSeeds}%</b> seeds.</span>`);
     return l;
   }
   override attackBy(O: Item, user: Mob, params?: Record<string, unknown>) {

@@ -13,7 +13,7 @@ import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { Structure } from "../objects/structures";
-import { SmartFridge } from "../machinery/station";
+import { SmartFridge } from "../machinery/smartfridge";
 import { GPS } from "../components/gps";
 import { messageAdminsHtml } from "../announce";
 import { pick, prob } from "../util";
@@ -132,14 +132,10 @@ export class SurvivalPodStorage extends SmartFridge {
     for (let i = 0; i < 5; i++) world.spawn("/obj/item/reagent_containers/food/snacks/donkpocket/warm", this);
     world.spawn(prob(50) ? "/obj/item/storage/pill_bottle/dice" : "/obj/item/instrument/guitar", this);
   }
+  override updateIcon() {}
   /** accept_check(): any item at all */
-  override attackBy(item: Item, user: Mob) {
-    if (!item.isTool("wrench") && !item.isTool("screwdriver") && !item.isTool("crowbar")) {
-      if (!user.transferItemTo(item, this)) return true;
-      user.toChat(`<span class='notice'>You put ${e(item.name)} in ${e(this.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
+  override acceptCheck(_o: Item): boolean {
+    return true;
   }
 }
 

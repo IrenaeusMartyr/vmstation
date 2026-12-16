@@ -526,6 +526,12 @@ class TickerSubsystem extends Subsystem {
     return this.timeLeft ?? Math.max(0, this.startAt - world.time);
   }
 
+  /** The lobby's Time To Start: overdue, it's only waiting for players */
+  private startsIn(): string {
+    const left = this.getTimeLeft();
+    return left > 0 ? `${Math.round(left / 10)}s` : left < 0 ? "DELAYED" : "SOON";
+  }
+
   /** SetTimeLeft() */
   setTimeLeft(newtime: number): void {
     if (newtime >= 0 && this.timeLeft === null) this.startAt = world.time + newtime;
@@ -557,7 +563,7 @@ class TickerSubsystem extends Subsystem {
     const out: [string, string][] = [];
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
-    if (this.phase === "lobby") out.push(["Time To Start", this.getTimeLeft() >= 0 ? `${Math.round(this.getTimeLeft() / 10)}s` : "DELAYED"]);
+    if (this.phase === "lobby") out.push(["Time To Start", this.startsIn()]);
     if (this.phase === "playing") out.push(["Round Time", timeText(Date.now() - this.roundStartedAt)]);
     return out;
   }

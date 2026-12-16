@@ -463,6 +463,10 @@ export class MinigunPack extends Item {
   override dropped(user: Mob) {
     if (this.armed) user.dropItemToGround(this.gun!);
   }
+  /** MouseDrop(): into a hand only with the gun put away */
+  override allowMouseDropToHand(user: Mob) {
+    return !this.armed && super.allowMouseDropToHand(user);
+  }
   override updateIconState() {
     this.iconState = this.armed ? "notholstered" : "holstered";
   }

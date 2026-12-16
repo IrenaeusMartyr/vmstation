@@ -4,14 +4,14 @@
 import type { Overlay } from "@vmstation/shared";
 import { Item } from "../../engine/item";
 import { FIRE_PROOF, ON_FIRE } from "../../engine/obj";
-import { MAX_MESSAGE_LEN, stars } from "../speech";
+import { MAX_MESSAGE_LEN } from "../speech";
 import { Stat } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
 import { addVerb } from "../verbs";
 import { prompts } from "../input";
 import { addFingerprint } from "../forensics";
 import { MAX_NAME_LEN } from "../mobs/naming";
-import { htmlDecode, pick, prob, rand, rejectBadText, sanitize, strippedInput, theName } from "../util";
+import { htmlDecode, pThem, pick, prob, rand, rejectBadText, sanitize, strippedInput, theName } from "../util";
 import { addMoodEvent } from "../mood";
 import { Living } from "../mobs/living";
 import { Stack } from "./items";
@@ -25,7 +25,10 @@ import { world } from "../../engine/world";
 import { Human } from "../mobs/human";
 import { Structure } from "../objects/structures";
 import type { UIHost } from "../ui";
-import { openUI, registerUI } from "../ui";
+import { openUI, registerUI, updateUIs } from "../ui";
+import { distance } from "../../engine/movable";
+import { keyName } from "../investigate";
+import { addToField, isCrayon, limitFields, rewritten, starsOnPaper, writesOnPaper, written } from "./paper_ink";
 import { db } from "../../database/db";
 import { log, LogCategory } from "../../log";
 
@@ -58,6 +61,8 @@ export class Paper extends Item implements UIHost {
 
   override initialize() {
     super.initialize();
+    this.pixelY = rand(-8, 8);
+    this.pixelX = rand(-9, 9);
     this.updateIcon();
   }
 
@@ -79,17 +84,42 @@ export class Paper extends Item implements UIHost {
   }
 
   uiCanUse(user: Mob) {
-    return user.holds(this) || user.adjacent(this) || user.isType("/mob/dead");
+    return user.holds(this) || user.adjacent(this) || user.isType("/mob/dead") || user.isType("/mob/living/silicon");
+  }
+
+  /** attack_ai(): silicons read what they look at, starred out unless they look from right next to it */
+  override attackAI(user: Mob): boolean {
+    openUI(user, this);
+    return true;
+  }
+
+  /** Those who can't read see it starred out, and silicons looking from afar */
+  private readableBy(user: Mob): boolean {
+    if (user.isType("/mob/living/silicon")) return distance(this, user.eye ?? user) < 2;
+    return user.isLiterate();
+  }
+
+  /** With a pen or a crayon in hand, next to it, able to read and write, and it isn't on fire */
+  private canWrite(user: Mob): boolean {
+    return !(this.resistanceFlags & ON_FIRE) && writesOnPaper(user.getActiveHeld()) && user.isLiterate() && !user.isBlind() && (user.holds(this) || user.adjacent(this));
+  }
+
+  /** log_paper(), and the words show on the sheet */
+  private changeInfo(user: Mob, info: string, wrote: string) {
+    this.info = limitFields(info).slice(0, MAX_LEN);
+    log(LogCategory.Game, `${keyName(user)} writing to paper ${wrote.slice(0, 200).replace(/\n/g, " ")}`);
+    this.updateIcon();
   }
 
   uiData(user: Mob) {
     const held = user.getActiveHeld();
     return {
       name: this.name,
-      // Those who can't read see it starred out
-      info: user.isLiterate() ? this.info : stars(this.info),
+      info: this.readableBy(user) ? this.info : starsOnPaper(this.info),
       stamps: this.stamps,
-      canWrite: !!held && held.isType("/obj/item/pen") && user.holds(this) || user.adjacent(this) && !!held?.isType("/obj/item/pen"),
+      canWrite: this.canWrite(user),
+      // A crayon's only good for adding to what is there
+      crayon: isCrayon(held),
       stamp: held instanceof RubberStamp ? `paper_${held.iconState}` : null,
       signName: user instanceof Human ? user.realName : user.name,
     };
@@ -99,24 +129,37 @@ export class Paper extends Item implements UIHost {
     const held = user.getActiveHeld();
     switch (action) {
       case "save": {
-        if (!held?.isType("/obj/item/pen")) return false;
+        if (!this.canWrite(user) || !writesOnPaper(held)) return false;
         const text = cleanPaperText(String(params.text ?? ""));
-        this.info = text;
-        log(LogCategory.Game, `${user.userkey} wrote on ${this.name}: ${text.slice(0, 200).replace(/\n/g, " ")}`);
-        this.updateIcon();
+        if (isCrayon(held)) this.changeInfo(user, this.info + written(text, held, user.realName || user.name), text);
+        else this.changeInfo(user, rewritten(this.info, text, held, user.realName || user.name), text);
         return true;
       }
+      case "field": return this.writeInField(user, Number(params.field));
       case "stamp": {
         if (!(held instanceof RubberStamp)) return false;
         const x = Math.max(0, Math.min(100, Number(params.x) || 50));
         const y = Math.max(0, Math.min(100, Number(params.y) || 50));
         this.stamps.push({ state: `paper_${held.iconState}`, x, y, rot: Math.round(Math.random() * 30 - 15) });
-        user.toChat(`<span class='notice'>You stamp the paper with ${escapeHtml(held.name)}.</span>`);
+        user.toChat("<span class='notice'>You stamp the paper with your rubber stamp.</span>");
         this.updateIcon();
         return true;
       }
     }
     return false;
+  }
+
+  /** Topic(write): a field is filled in without touching the rest */
+  private async writeInField(user: Mob, field: number): Promise<boolean> {
+    if (!Number.isInteger(field) || field < 0 || !this.canWrite(user)) return false;
+    const tool = user.getActiveHeld();
+    const text = cleanPaperText((await prompts.text(user, "Write", "Enter what you want to write:", MAX_MESSAGE_LEN)) ?? "");
+    if (!text || !this.canWrite(user) || user.getActiveHeld() !== tool || !writesOnPaper(tool)) return false;
+    const info = addToField(this.info, field, written(text, tool, user.realName || user.name));
+    if (info === null) return false;
+    this.changeInfo(user, info, text);
+    updateUIs(this);
+    return true;
   }
 
   /** attack(): aimed at the mouth, it wipes off lipstick (cosmetics.dm) */
@@ -144,17 +187,38 @@ export class Paper extends Item implements UIHost {
     }
   }
   override attackBy(item: Item, user: Mob) {
-    if (item.isType("/obj/item/pen") || item instanceof RubberStamp) {
+    if (this.resistanceFlags & ON_FIRE || user.isBlind()) return false;
+    if (writesOnPaper(item)) {
+      if (user.isLiterate()) openUI(user, this);
+      else user.toChat("<span class='warning'>You don't know how to read or write!</span>");
+      return true;
+    }
+    if (item instanceof RubberStamp) {
       openUI(user, this);
       return true;
     }
-    if (item.heat > 0) {
-      user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} burns ${escapeHtml(this.name)}!</span>`);
-      world.spawn("/obj/effect/decal/cleanable/ash", this.getTurf());
-      this.qdel();
+    if (item.isHot()) {
+      this.light(item, user);
       return true;
     }
+    addFingerprint(this, user);
     return false;
+  }
+  /** Set alight with something hot, which the clumsy may miss with */
+  private light(P: Item, user: Mob) {
+    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(10)) {
+      user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} accidentally ignites ${pThem(user)}self!</span>`, "<span class='userdanger'>You miss the paper and accidentally light yourself on fire!</span>");
+      user.dropItem(P);
+      user.adjustFireStacks(1);
+      user.igniteMob();
+      return;
+    }
+    // to prevent issues as a result of telepathically lighting a paper
+    if (!user.adjacent(this)) return;
+    user.dropItem(this);
+    user.visibleMessage(`<span class='danger'>${escapeHtml(user.name)} lights ${escapeHtml(this.name)} ablaze with ${escapeHtml(P.name)}!</span>`, `<span class='danger'>You light ${escapeHtml(this.name)} on fire!</span>`);
+    this.fireAct(0, 0);
+    addFingerprint(this, user);
   }
   override examine(user: Mob) {
     const l = super.examine(user);
@@ -174,7 +238,7 @@ export class Paper extends Item implements UIHost {
     super.fireAct(exposedTemperature, exposedVolume);
     if (!(this.resistanceFlags & FIRE_PROOF)) {
       this.iconState = "paper_onfire";
-      this.info = stars(this.info);
+      this.info = starsOnPaper(this.info);
     }
   }
   override extinguish() {
@@ -529,7 +593,17 @@ class ConstructionPaper extends Paper {
   }
 }
 
+/** /obj/item/paper/natural */
+class NaturalPaper extends Paper {
+  override type = "/obj/item/paper/natural";
+  override initialize() {
+    super.initialize();
+    this.color = "#FFF5ED";
+  }
+}
+
 registerType("/obj/item/paper", Paper);
+registerType("/obj/item/paper/natural", NaturalPaper);
 registerType("/obj/item/paper/construction", ConstructionPaper);
 
 /** The paper the verb works on: one held */

@@ -25,7 +25,7 @@ import { ENVIRONMENT_SMASH_STRUCTURES, ENVIRONMENT_SMASH_WALLS, ENVIRONMENT_SMAS
 import { airOf } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
 import { BROKEN } from "../machinery/machinery";
-import { getLine } from "../util";
+import { pThey, getLine } from "../util";
 import { pick, pickWeight, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 
@@ -82,6 +82,11 @@ export class SimpleAnimal extends Living {
     this.updateTransform();
     this.updateIcon();
     this.updateHud();
+  }
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (this.stat === Stat.Dead) out.push(`<span class='deadsay'>Upon closer examination, ${pThey(this)} appear${this.gender === "plural" ? "" : "s"} to be dead.</span>`);
+    return out;
   }
   private awakeAndUp(): boolean {
     const now = Date.now();

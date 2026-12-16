@@ -40,7 +40,7 @@ import { rejectBadName } from "../mobs/naming";
 import type { Player } from "../../net/player";
 import { Cyborg } from "../mobs/silicon";
 import { MMI } from "../silicon/mmi";
-import { pollGhosts } from "../ghost_poll";
+import { pollGhostCandidates } from "../ghost_poll";
 import { playCinematic } from "../cinematic";
 import { applyPrefsToHuman } from "../preferences";
 import { doSparks } from "../effects/effects";
@@ -1264,7 +1264,7 @@ export class OperativeTeleporter extends Item {
     user.toChat(`<span class='notice'>You activate ${escapeHtml(this.name)} and wait for confirmation.</span>`);
     this.polling = true;
     const what = this.borgToSpawn ? `${this.borgToSpawn.toLowerCase()} cyborg` : this.clown ? "clown operative" : "operative";
-    const candidates = await pollGhosts(`Do you want to play as a syndicate ${what}?`, 15);
+    const candidates = await pollGhostCandidates(`Do you want to play as a syndicate ${what}?`, SpecialRole.Operative, { beSpecialFlag: SpecialRole.Operative, seconds: 15, ignoreCategory: "syndicate" });
     this.polling = false;
     if (this.destroyed || !this.checkUsability(user)) return;
     const p = candidates.length ? pick(candidates) : null;

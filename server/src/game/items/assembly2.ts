@@ -284,6 +284,11 @@ export class Mousetrap extends Assembly {
   override activate() {
     if (!super.activate()) return false;
     this.armed = !this.armed;
+    const holder = this.loc;
+    if (!this.armed && holder instanceof Human && (holder.hasTrait(Trait.Dumb) || holder.hasTrait(Trait.Clumsy)) && prob(50)) {
+      holder.toChat("<span class='warning'>Your hand slips, setting off the trigger!</span>");
+      this.pulse();
+    }
     this.updateIcon();
     this.playSound("sound/weapons/handcuffs.ogg", 30, true);
     return true;

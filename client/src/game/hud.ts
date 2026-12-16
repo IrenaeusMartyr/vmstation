@@ -143,6 +143,13 @@ export class Hud {
     return el;
   }
 
+  /** A button whose sprite is only the bottom right quarter of its square: only that quarter is clicked, as its neighbours overlap the rest */
+  private cornerButton(action: string, icon: string, state: string, at: { tx: number; ox: number; ty: number; oy: number }) {
+    const half = TILE / 2;
+    const el = this.addEl({ key: action, tx: at.tx, ox: at.ox + half, ty: at.ty, oy: at.oy - half, w: half, h: half, bg: state, action });
+    this.draw(el, icon, state, { px: -half, py: half });
+  }
+
   /** Draws an icon state at an element, async because icons load lazily */
   private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number; angle?: number; crop?: [number, number, number, number] } = {}) {
     void loadIcon(icon).then((meta) => {
@@ -234,6 +241,9 @@ export class Hud {
         // ui_crafting: EAST-4:22,SOUTH:5
         const craft = this.addEl({ key: "craft", tx: R - 4, ox: 22, ty: 1, oy: 5, bg: "craft", action: "craft" });
         this.draw(craft, UI, "craft");
+        // ui_building: EAST-4:22,SOUTH:21 and ui_language_menu: EAST-4:6,SOUTH:21
+        this.cornerButton("area", UI, "area_edit", { tx: R - 4, ox: 22, ty: 1, oy: 21 });
+        this.cornerButton("language", UI, "talk_wheel", { tx: R - 4, ox: 6, ty: 1, oy: 21 });
         // ui_internal: EAST-1:28,CENTER:17
         const internals = this.addEl({ key: "internals", tx: R - 1, ox: 28, ty: C, oy: 17, bg: null, action: "internals" });
         this.draw(internals, "icons/mob/screen_gen", d.internals ? "internal1" : "internal0");
@@ -425,6 +435,8 @@ export class Hud {
         this.draw(zone, UI, "zone_sel");
         if (d.zone) this.draw(zone, "icons/mob/screen_gen", d.zone, { depth: 2 });
       }
+      const building = parseScreenLoc("EAST-4:22,SOUTH:21", W, this.viewH());
+      if (building) this.cornerButton("area", UI, "area_edit", building);
       // ui_drone_storage and ui_drone_head
       for (const [slot, loc, state] of [["internal_storage", "CENTER-2:14,SOUTH:5", "suit_storage"], ["head", "CENTER-3:14,SOUTH:5", "mask"]] as const) {
         const s = d.slots?.find((q) => q.slot === slot);

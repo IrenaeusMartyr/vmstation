@@ -139,7 +139,8 @@ export class LootSpawner extends Effect {
   loot: Record<string, number> | string[] = {};
   lootcount = 1;
   lootdoubles = true;
-  fanOut = false;
+  /** Whether the items are spread out, or all at the spawner's own offset */
+  fanOutItems = false;
 
   /** The loot table this spawner picks from */
   protected lootTable(): Map<string, number> {
@@ -159,7 +160,7 @@ export class LootSpawner extends Effect {
         if (!this.lootdoubles && lootspawn !== null) loot.delete(lootspawn);
         if (lootspawn && lootspawn !== "null" && typeExists(lootspawn) && t) {
           const spawnedLoot = world.spawn<Movable>(lootspawn, t);
-          if (!this.fanOut) {
+          if (!this.fanOutItems) {
             if (this.pixelX !== 0) spawnedLoot.pixelX = this.pixelX;
             if (this.pixelY !== 0) spawnedLoot.pixelY = this.pixelY;
           } else if (lootSpawned) {

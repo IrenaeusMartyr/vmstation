@@ -75,7 +75,7 @@ export class HydroTray extends Machinery {
   }
   override examine(user: Mob) {
     const l = super.examine(user);
-    if (this.isType("/obj/machinery/hydroponics/constructable") && user.adjacent(this)) l.push(`<span class='notice'>The status display reads: Tray efficiency at <b>${this.rating * 100}%</b>.</span>`);
+    if (this.isType("/obj/machinery/hydroponics/constructable") && (user.adjacent(this) || user.isType("/mob/dead/observer"))) l.push(`<span class='notice'>The status display reads: Tray efficiency at <b>${this.rating * 100}%</b>.</span>`);
     const s = this.myseed;
     if (s) {
       l.push(`<span class='info'>It has <span class='name'>${e(s.plantname)}</span> planted.</span>`);

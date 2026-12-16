@@ -319,7 +319,21 @@ export class CleanToolbox extends Toolbox {
 
 registerType("/obj/item/storage/toolbox", Toolbox);
 registerType("/obj/item/storage/toolbox/mechanical/old/clean", CleanToolbox);
+/** /obj/item/storage/box/ingredients: what a chef is sent, named after its theme */
+class IngredientsBox extends Box {
+  override type = "/obj/item/storage/box/ingredients";
+  themeName: string | null = null;
+  override initialize() {
+    super.initialize();
+    if (!this.themeName) return;
+    this.name = `${this.name} (${this.themeName})`;
+    this.desc = `A box containing supplementary ingredients for the aspiring chef. The box's theme is '${this.themeName}'.`;
+    this.itemState = "syringe_kit";
+  }
+}
+
 registerType("/obj/item/storage/box", Box);
+registerType("/obj/item/storage/box/ingredients", IngredientsBox);
 registerType("/obj/item/storage/box/papersack", PaperSack);
 registerType("/obj/item/storage/box/monkeycubes", MonkeyCubeBox);
 registerType("/obj/item/storage/box/cyber_implants", CyberImplantBox);

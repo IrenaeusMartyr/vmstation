@@ -68,9 +68,14 @@ test("the auxiliary base", async () => {
   const lzId = `colony_drop(${auxConsole.id})`;
   assert.ok(docks.has(lzId), "a dock for the base");
   assert.ok(auxConsole.uiData().html.includes("Send to"), "the console offers the drop");
+  const bayZ = base!.z;
+  const publicDock = [...docks.values()].find((d) => d.isType("/obj/docking_port/stationary/public_mining_dock"));
+  assert.ok(publicDock && !docks.has("mining_public"), "the mining shuttles can't use the base's bay yet");
   auxConsole.uiAct(user, "move", { dest: lzId });
   await new Promise((r) => setTimeout(r, 16000));
   assert.equal(base!.currentDock, lzId, "landed");
   assert.equal(base!.z, lava.z);
   assert.equal(auxConsole.shuttleId, "mining", "now it runs the mining shuttle");
+  assert.equal(docks.get("mining_public"), publicDock, "the bay is a public dock now");
+  assert.equal(publicDock!.z, bayZ, "which stayed behind");
 });

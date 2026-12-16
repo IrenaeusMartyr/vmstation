@@ -26,7 +26,8 @@ import type { Projectile } from "../combat/weapons";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { defineStatus, applyStatus, statusEffects, removeStatus } from "../status_effects";
 import { registerUI } from "../ui";
-import { pollGhosts } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { pollGhostCandidates } from "../ghost_poll";
 import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
 import { adminJmp, adminLookupFlw } from "../admin_links";
 import { landmarks } from "../jobs";
@@ -449,7 +450,7 @@ export class EminenceSpire extends ClockworkStructure {
     } else {
       this.kingmaking = true;
       hierophantMessage("<span class='brass'><b>The eminence spire is now selecting a ghost to be the Eminence...</b></span>");
-      const candidates = await pollGhosts("Would you like to play as the servants' Eminence?", 10);
+      const candidates = await pollGhostCandidates("Would you like to play as the servants' Eminence?", SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, seconds: 10 });
       this.kingmaking = false;
       if (!candidates.length) return this.reset("<span class='brass'><b>No ghosts accepted the offer!</b> The eminence spire has been reset.</span>");
       this.visibleMessage(`<span class='warning'>A blast of white-hot light spirals from ${e(this.name)} in waves!</span>`);
@@ -572,6 +573,20 @@ export class Eminence extends Mob {
     }
     const msg = `<span class='big brass'><b>The ${clockState.ratvarAwakens ? "Radiance" : "Eminence"}:</b> "${e(message)}"</span>`;
     for (const m of servantsAndGhosts()) m.toChat(m instanceof Observer ? `<a href='?follow=${this.id}'>(F)</a> ${msg}` : msg);
+  }
+  /** Hear(): away from Reebe the Eminence only understands the servants, until Ratvar is near */
+  override hear(speaker: Atom, html: string) {
+    const source = (speaker as Atom & { source?: Atom }).source ?? speaker;
+    const understood = isReebe(this.z) || (source instanceof Mob && isServant(source)) || clockState.ratvarApproaches || clockState.ratvarAwakens;
+    this.toChat(understood ? html : `<i>${e(source.name)} says something, but you can't understand any of it...</i>`);
+  }
+  /** ratvar_act(): by the Justiciar's light, the Radiance, for all to see */
+  ratvarAct() {
+    this.name = "Radiance";
+    this.realName = "Radiance";
+    this.desc = "The light, forgotten.";
+    this.resize = 2;
+    this.invisibility = 5;
   }
   /** Commands: on yourself for cult-wide orders, on a thing for a marker */
   issueCommand(target: Atom) {

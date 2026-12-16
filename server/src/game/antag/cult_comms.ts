@@ -14,7 +14,7 @@ import { Living, registerScreenAlert, type AlertEntry, type ScreenAlert } from "
 import { Observer, followLink } from "../mobs/observer";
 import { beam } from "../effects/beam";
 import { livingSay, MAX_MESSAGE_LEN } from "../speech";
-import { pollGroup } from "../ghost_poll";
+import { pollCandidates } from "../ghost_poll";
 import { prompts } from "../input";
 import { ProcHolder } from "../spells/spell";
 import { defineStatus } from "../status_effects";
@@ -176,7 +176,7 @@ export async function pollCultists(nominee: Living, team: CultTeam): Promise<boo
     askedCultists.push(current);
   }
   const asked = askedCultists.map((M) => M.client).filter((p): p is Player => !!p);
-  const yesVoters = await pollGroup(`${nominee.name} seeks to lead your cult, do you support ${pThem(nominee)}?`, asked, 30);
+  const yesVoters = await pollCandidates(`${nominee.name} seeks to lead your cult, do you support ${pThem(nominee)}?`, null, {}, asked);
   const fail = (message: string) => {
     team.cultVoteCalled = false;
     for (const B of team.members) {

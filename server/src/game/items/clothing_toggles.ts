@@ -263,6 +263,9 @@ export class BreathMask extends Mask {
     adjustMask(this, user);
     return true;
   }
+  override examine(user: Mob): string[] {
+    return [...super.examine(user), `<span class='notice'>Alt-click ${e(this.name)} to adjust it.</span>`];
+  }
 }
 
 // ---- the Compli-o-Nator ----

@@ -23,6 +23,14 @@ export interface CustomOutfit {
 /** GLOB.custom_outfits: admin created outfits */
 export const customOutfits: CustomOutfit[] = [];
 let nextOutfitId = 1;
+export function addCustomOutfit(type: string, name: string, vars: OutfitVars): CustomOutfit {
+  const O: CustomOutfit = { id: nextOutfitId++, type, name, vars };
+  customOutfits.push(O);
+  return O;
+}
+
+/** What outfit/varedit adds to the json */
+const VAREDIT_KEYS = [["stored_access", "storedAccess"], ["update_id_name", "updateIdName"], ["vv_values", "vvValues"]] as const;
 
 /** The json keys of get_json_data(), and the outfit var each one is */
 const JSON_KEYS: [json: string, key: string, kind: "path" | "raw" | "list"][] = [
@@ -49,11 +57,12 @@ function jsonData(O: CustomOutfit): Record<string, unknown> {
       else out[json] = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, n]) => [outfitPath(k) ?? k, n]));
     } else out[json] = v ?? null;
   }
+  if (isSubtype(O.type, "/datum/outfit/varedit")) for (const [json, key] of VAREDIT_KEYS) out[json] = O.vars[key];
   return out;
 }
 
 /** load_from(): the outfit's vars out of a json file. This could probably use more strict validation */
-function loadFrom(json: Record<string, unknown>): OutfitVars {
+function loadFrom(json: Record<string, unknown>, type: string): OutfitVars {
   const vars: OutfitVars = { name: json.name };
   for (const [jsonKey, key, kind] of JSON_KEYS) {
     const v = json[jsonKey];
@@ -70,6 +79,7 @@ function loadFrom(json: Record<string, unknown>): OutfitVars {
       vars[key] = Array.isArray(v) ? v.map(text2path).filter(Boolean) : [];
     }
   }
+  if (isSubtype(type, "/datum/outfit/varedit")) for (const [jsonKey, key] of VAREDIT_KEYS) vars[key] = json[jsonKey];
   return vars;
 }
 
@@ -79,7 +89,7 @@ export function outfitManager(p: Player) {
   const dat = ["<ul>"];
   for (const O of customOutfits) {
     // outfit/varedit: one made from a mob's worn things in the VV menu
-    const vv = Array.isArray(O.vars.vvValues) ? O.vars.vvValues.length : 0;
+    const vv = Object.keys(O.vars.vvValues ?? {}).length;
     dat.push(`<li>${e(O.name)}${vv ? "(VV)" : ""}</li> ${link("Save", { save_outfit: 1, chosen_outfit: O.id })} ${link("Delete", { delete_outfit: 1, chosen_outfit: O.id })}`);
   }
   dat.push("</ul>");
@@ -119,8 +129,8 @@ async function loadOutfit(p: Player) {
     p.toChat("<span class='warning'>Malformed/Outdated file.</span>");
     return;
   }
-  const vars = loadFrom(json);
-  customOutfits.push({ id: nextOutfitId++, type: otype, name: String(vars.name ?? resolvedVars(otype).name ?? "Naked"), vars });
+  const vars = loadFrom(json, otype);
+  addCustomOutfit(otype, String(vars.name ?? resolvedVars(otype).name ?? "Naked"), vars);
   outfitManager(p);
 }
 
@@ -169,8 +179,7 @@ function createOutfitFinalize(p: Player, href: Record<string, unknown>) {
     lHand: text2path(href.outfit_l_hand), suitStore: text2path(href.outfit_s_store), lPocket: text2path(href.outfit_l_pocket),
     rPocket: text2path(href.outfit_r_pocket), id: text2path(href.outfit_id), belt: text2path(href.outfit_belt), ears: text2path(href.outfit_ears),
   };
-  const O: CustomOutfit = { id: nextOutfitId++, type: "/datum/outfit", name: String(href.outfit_name ?? ""), vars };
-  customOutfits.push(O);
+  const O = addCustomOutfit("/datum/outfit", String(href.outfit_name ?? ""), vars);
   messageAdminsHtml(`${e(p.mob ? keyName(p.mob) : p.userkey)} created "${e(O.name)}" outfit!`);
 }
 

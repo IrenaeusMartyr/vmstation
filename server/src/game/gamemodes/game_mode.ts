@@ -46,6 +46,7 @@ const STATION_GOAL_BUDGET = 1;
 const ROUNDSTART_LOGOUT_REPORT_TIME = 6000;
 
 import { currentRoundState } from "./round_state";
+import { daysUntilOldEnough } from "../player_age";
 export { bindRoundState, joinedPlayerCount, roundInProgress, roundSettingUp, roundStartTime, type RoundState } from "./round_state";
 
 /** /datum/game_mode */
@@ -381,13 +382,13 @@ export abstract class GameMode extends Datum {
   }
 
   /** age_check(): old enough (in days played) to be this antagonist */
-  protected ageCheck(p: Player): boolean {
+  ageCheck(p: Player): boolean {
     return this.getRemainingDays(p) === 0;
   }
 
-  /** get_remaining_days(): the port doesn't track player age, as when the original has no database */
-  protected getRemainingDays(_p: Player): number {
-    return 0;
+  /** get_remaining_days() */
+  protected getRemainingDays(p: Player): number {
+    return daysUntilOldEnough(p, this.enemyMinimumAge);
   }
 
   /** generate_station_goals(): pick goals until the budget is spent */

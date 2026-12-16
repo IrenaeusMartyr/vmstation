@@ -117,6 +117,26 @@ export class ItemBounty extends Bounty {
   }
 }
 
+/** /datum/bounty/item/botany: five to ten of a plant, worth more the harder it is to grow */
+class BotanyBounty extends ItemBounty {
+  constructor(type: string) {
+    super(type);
+    const v = resolvedVars(type);
+    this.description = `Central Command's head chef is looking to prepare a fine ${v.foodtype ?? "meal"} with ${this.name}. ${v.bonusDesc ?? ""}`;
+    this.reward += (Number(v.multiplier) || 0) * 1000;
+    this.requiredCount = rand(5, 10);
+  }
+}
+
+/** /datum/bounty/item/slime */
+class SlimeBounty extends ItemBounty {
+  constructor(type: string) {
+    super(type);
+    this.description = `Nanotrasen's science lead is hunting for the rare and exotic ${this.name}. A bounty has been offered for finding it.`;
+    this.reward += rand(0, 4) * 500;
+  }
+}
+
 /** /datum/bounty/item/engineering/gas: a tank with enough of one gas. A full tank is 28 moles, but CentCom ignores that */
 class GasTankBounty extends ItemBounty {
   readonly molesRequired: number;
@@ -365,6 +385,8 @@ const ITEM_BOUNTIES: [string, new (type: string) => ItemBounty][] = [
   ["/datum/bounty/item/engineering/energy_ball", EnergyBallBounty],
   ["/datum/bounty/item/assistant/bonfire", BonfireBounty],
   ["/datum/bounty/item/mech", MechBounty],
+  ["/datum/bounty/item/botany", BotanyBounty],
+  ["/datum/bounty/item/slime", SlimeBounty],
   ["/datum/bounty/item/syndicate_documents", SyndicateDocumentsBounty],
 ];
 /** new path */

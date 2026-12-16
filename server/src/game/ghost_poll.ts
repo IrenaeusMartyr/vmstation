@@ -1,68 +1,76 @@
-// A ghost poll: "do you want to be X?" with a volunteer link in every ghost's chat. After the time is up,
-// the volunteers who are still ghosts come back for the caller to pick from (pollCandidatesForMob)
+// Asking ghosts (or a group of players) whether they want to be something (__HELPERS/game.dm): a question on each
+// one's screen, and whoever said yes in time and is still there when the poll ends
 import { world } from "../engine/world";
-import { escapeHtml as e } from "../engine/atom";
+import { escapeHtml } from "../engine/atom";
 import type { Player } from "../net/player";
-import { Observer } from "./mobs/observer";
-import { registerUI } from "./ui";
-import { POLL_IGNORE } from "./mobs/observer";
-
-/** showCandidatePollWindow(): the notice sound alerting them to their consideration, and the window flashed */
-function showCandidatePollWindow(p: Player) {
-  p.sendSound({ file: "sound/misc/notice2", volume: 100 });
-  p.windowFlash();
-}
-
-const polls = new Map<number, Set<Player>>();
-let nextPoll = 1;
-export function pollGhosts(question: string, seconds = 30): Promise<Player[]> {
-  return pollObservers(question, seconds, () => true);
-}
+import type { GameMode } from "./gamemodes/game_mode";
+import { prompts } from "./input";
+import { POLL_IGNORE, Observer } from "./mobs/observer";
+import { displayTimeText } from "./util";
 
 /** is_banned_from(userkey, list(role, ROLE_SYNDICATE)) */
 export function isBannedFrom(p: Player, role: string): boolean {
   return p.isRoleBanned(role) || p.isRoleBanned("Syndicate");
 }
 
-/** pollGhostCandidates(): only ghosts who opted into the role, aren't banned from it and aren't ignoring the category
- * (GLOB.poll_ignore) are asked */
-export function pollGhostCandidates(question: string, jobbanType: string | null, beSpecialFlag: string | null, seconds = 30, ignoreCategory: string | null = null): Promise<Player[]> {
-  return pollObservers(question, seconds, (p) => (!beSpecialFlag || !!p.prefs?.beSpecial?.includes(beSpecialFlag)) && (!jobbanType || !isBannedFrom(p, jobbanType)) && !(ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.userkey)));
+interface PollOptions {
+  /** gametypeCheck: those too new to be this game mode's antagonist aren't asked */
+  gametypeCheck?: GameMode | null;
+  /** be_special_flag: only those who opted into this role are asked */
+  beSpecialFlag?: string | null;
+  seconds?: number;
+  /** ignore_category: those ignoring it this round (GLOB.poll_ignore) aren't asked, and the question offers to */
+  ignoreCategory?: string | null;
+  flashwindow?: boolean;
 }
 
-function pollObservers(question: string, seconds: number, eligible: (p: Player) => boolean): Promise<Player[]> {
-  const id = nextPoll++;
-  polls.set(id, new Set());
-  for (const p of world.players) if (p.mob instanceof Observer && eligible(p)) showCandidatePollWindow(p), p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Volunteer)</a></span>`);
-  return new Promise((resolve) => setTimeout(() => {
-    const out = [...(polls.get(id) ?? [])].filter((p) => p.mob instanceof Observer);
-    polls.delete(id);
-    resolve(out);
-  }, seconds * (process.env.VMSTATION_ENV === "testing" ? 10 : 1000))); // tests don't wait half a minute
+/** pollGhostCandidates() */
+export function pollGhostCandidates(question: string, jobbanType: string | null, options: PollOptions = {}): Promise<Player[]> {
+  return pollCandidates(question, jobbanType, options, [...world.players].filter((p) => p.mob instanceof Observer));
 }
-/** pollCandidates() with a group: ask these particular players a yes-or-no question */
-const groupPolls = new Set<number>();
-export function pollGroup(question: string, group: Player[], seconds = 30): Promise<Player[]> {
-  const id = nextPoll++;
-  polls.set(id, new Set());
-  groupPolls.add(id);
-  for (const p of group) showCandidatePollWindow(p), p.toChat(`<span class='ghostalert'>${e(question)} <a href='#' data-action='ui' data-ui='ghostpoll' data-act='volunteer' data-poll='${id}'>(Yes)</a></span>`);
-  return new Promise((resolve) => setTimeout(() => {
-    const out = [...(polls.get(id) ?? [])].filter((p) => group.includes(p));
-    polls.delete(id);
-    groupPolls.delete(id);
-    resolve(out);
-  }, seconds * (process.env.VMSTATION_ENV === "testing" ? 100 : 1000)));
-}
-/** Answer a poll directly (tests and admin tools) */
-export function answerPoll(p: Player, id: number) {
-  polls.get(id)?.add(p);
-}
-registerUI("ghostpoll", (p, action, params) => {
-  const set = polls.get(Number(params.poll));
-  if (action !== "volunteer" || !set) return p.toChat("<span class='warning'>Too late.</span>");
-  if (!(p.mob instanceof Observer) && !groupPolls.has(Number(params.poll))) return;
-  set.add(p);
-  p.toChat("<span class='notice'>You have volunteered.</span>");
-});
 
+/** pollCandidates(): whoever of the group answered yes in time, wasn't banned from the role and is still in the same mob */
+export async function pollCandidates(question: string, jobbanType: string | null, options: PollOptions, group: Player[]): Promise<Player[]> {
+  const { gametypeCheck = null, beSpecialFlag = null, seconds = 30, ignoreCategory = null, flashwindow = true } = options;
+  const result = new Set<Player>();
+  const asked = new Map<Player, Player["mob"]>();
+  // Tests don't wait half a minute
+  const duration = seconds * (process.env.VMSTATION_ENV === "testing" ? 10 : 1000);
+  const ends = Date.now() + duration;
+  for (const p of group) {
+    if (!p.mob) continue;
+    if (ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.userkey)) continue;
+    if (beSpecialFlag && !p.prefs?.beSpecial?.includes(beSpecialFlag)) continue;
+    if (gametypeCheck && !gametypeCheck.ageCheck(p)) continue;
+    if (jobbanType && isBannedFrom(p, jobbanType)) continue;
+    asked.set(p, p.mob);
+    void showCandidatePollWindow(p, seconds, duration, ends, question, result, ignoreCategory, flashwindow);
+  }
+  await new Promise((resolve) => setTimeout(resolve, duration));
+  // Those who logged off or got another body during the wait are out
+  return [...result].filter((p) => p.connected && p.mob === asked.get(p));
+}
+
+/** showCandidatePollWindow() */
+async function showCandidatePollWindow(p: Player, seconds: number, duration: number, ends: number, question: string, candidates: Set<Player>, ignoreCategory: string | null, flashwindow: boolean): Promise<void> {
+  // Alerting them to their consideration
+  p.sendSound({ file: "sound/misc/notice2", volume: 100 });
+  if (flashwindow) p.windowFlash();
+  const buttons = ignoreCategory ? ["Yes", "No", "Never for this round"] : ["Yes", "No"];
+  switch (await prompts.askuser(p, escapeHtml(question), `Please answer in ${displayTimeText(seconds * 10)}!`, buttons, duration)) {
+    case "Yes":
+      p.toChat("<span class='notice'>Choice registered: Yes.</span>");
+      if (ends <= Date.now()) {
+        p.toChat("<span class='danger'>Sorry, you answered too late to be considered!</span>");
+        p.sendSound({ file: "sound/machines/buzz-sigh", volume: 100 });
+      } else candidates.add(p);
+      break;
+    case "No":
+      p.toChat("<span class='danger'>Choice registered: No.</span>");
+      break;
+    case "Never for this round":
+      POLL_IGNORE.get(ignoreCategory!)?.add(p.userkey);
+      p.toChat("<span class='danger'>Choice registered: Never for this round.</span>");
+      break;
+  }
+}

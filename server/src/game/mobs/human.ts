@@ -1433,7 +1433,18 @@ export class Carbon extends Living {
       this.putInHand(item, hand);
       return;
     }
-    this.equipToSlot(item, slot as SlotName);
+    void this.putOn(item, slot as SlotName);
+  }
+
+  /** Putting something on by hand, in this slot or the first that takes it: an item with an equip_delay_self, like a
+   * straight jacket, takes its time (equip_delay_self_check()) */
+  async putOn(item: Item, slot?: SlotName): Promise<boolean> {
+    const target = slot ?? ALL_SLOTS.find((s) => this.canEquip(item, s, true));
+    if (item.equipDelaySelf && target && this.canEquip(item, target)) {
+      this.visibleMessage(`<span class='notice'>${escapeHtml(this.name)} start putting on ${escapeHtml(item.name)}...</span>`, `<span class='notice'>You start putting on ${escapeHtml(item.name)}...</span>`);
+      if (!(await this.doAfter(item.equipDelaySelf, this)) || !this.isHolding(item)) return false;
+    }
+    return slot ? this.equipToSlot(item, slot) : this.equipToAppropriateSlot(item);
   }
 
   /** Tries every slot until one works. Used by outfits and "equip" hotkey */
@@ -3623,10 +3634,6 @@ export class Human extends Carbon {
     const d = super.movementDelay() + this.species.movementDelay(this);
     // MOVESPEED_ID_HUMAN_CARRYING
     return this.buckledMobs.length ? d + HUMAN_CARRY_SLOWDOWN : d;
-  }
-
-  override theyAre() {
-    return this.gender === "female" ? "She is" : this.gender === "male" ? "He is" : "They are";
   }
 
   /** dna.check_mutation() for code that can't import the genetics module */

@@ -6,9 +6,11 @@ import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { world } from "../engine/world";
 import { Intent, NODROP, type Mob } from "../engine/mob";
-import { aIntentChange, IntentHotkey } from "./keybindings";
+import { quickEquip, aIntentChange, IntentHotkey } from "./keybindings";
 import { moodOf } from "./mood";
 import { openLanguageMenu } from "./languages";
+import { createArea } from "./items/blueprints";
+import { isAdminGhost } from "./mobs/observer";
 import { actionButtonClick, actionButtonDrop, hideToggleClick, hideToggleDrop } from "./action_buttons";
 
 const INTENTS = [Intent.Help, Intent.Disarm, Intent.Grab, Intent.Harm];
@@ -90,8 +92,7 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     case "equip": {
       // E: put the held item in an appropriate slot
       if (!(mob instanceof Human) || mob.incapacitated()) return;
-      const held = mob.getActiveHeld();
-      if (held && !mob.equipToAppropriateSlot(held)) mob.toChat("<span class='warning'>You are unable to equip that!</span>");
+      void quickEquip(mob);
       return;
     }
     case "healthdoll": {
@@ -136,6 +137,12 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
       return;
     case "language":
       openLanguageMenu(p);
+      return;
+    // /obj/screen/area_creator/Click()
+    case "area":
+      if (mob.incapacitated() || (mob.isType("/mob/dead") && !isAdminGhost(mob))) return;
+      if (!mob.getTurf()?.area.outdoors) return void mob.toChat("<span class='warning'>There is already a defined structure here.</span>");
+      void createArea(mob);
       return;
     case "craft":
       world.events.emit("openCrafting", mob);
@@ -211,7 +218,8 @@ function slotClick(p: Player, slot: string, payload: Record<string, unknown>) {
     return;
   }
   if (held) {
-    if (!mob.equipToSlot(held, slot as SlotName)) mob.toChat("<span class='warning'>You are unable to equip that!</span>");
+    const equip = mob instanceof Human ? mob.putOn(held, slot as SlotName) : Promise.resolve(mob.equipToSlot(held, slot));
+    void equip.then((worn) => worn || mob.toChat("<span class='warning'>You are unable to equip that!</span>"));
   }
 }
 

@@ -7,6 +7,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item, SuicideDamage } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import type { Overlay } from "@vmstation/shared";
 import { Structure } from "../objects/structures";
 import { Chair } from "../objects/chairs";
 import { POWER_EQUIP } from "../../engine/area";
@@ -555,6 +556,10 @@ export class ElectricChair extends Chair {
   override type = "/obj/structure/chair/e_chair";
   part: ShockKit | null = null;
   lastTime = 1;
+  /** The straps and the cap, over whoever sits in it */
+  override buildOverlays(): Overlay[] {
+    return [...super.buildOverlays(), { icon: "icons/obj/chairs", state: "echair_over", over: 5 }];
+  }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item.isTool("wrench")) {
       const t = this.getTurf();

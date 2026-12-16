@@ -51,7 +51,7 @@ import { game } from "../hooks";
 import { AIEye } from "../silicon/ai_eye";
 import { dropNewMulticam, endMulticam, multicamRoom, toggleMulticam, type AIPicture } from "../silicon/multicam";
 import { AiLaws, makeLaws, ionnum } from "../silicon/laws";
-import { transferMind } from "./observer";
+import { Observer, transferMind } from "./observer";
 import type { MMI } from "../silicon/mmi";
 import { SSblackbox } from "../blackbox";
 import type { Slime } from "./slime";
@@ -141,6 +141,12 @@ export const LAWSETS: Record<string, string[]> = {
 };
 
 export class Silicon extends Living {
+  /** examine(): and its laws, for a ghost */
+  override examine(user: Mob): string[] {
+    const out = super.examine(user);
+    if (this.laws && user instanceof Observer) out.push(`<b>${escapeHtml(this.name)} has the following laws:</b>`, ...this.laws.getLawList(true));
+    return out;
+  }
   /** bullet_act(): brute and burn alike dent the chassis, and a hard enough or stunning shot knocks off whoever rides it */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     world.events.emit("bulletAct", this, P, defZone);
@@ -876,7 +882,7 @@ export class AI extends Silicon implements SpeechComposer {
       if (this.deployedShell) l.push("The wireless networking light is blinking.\n");
       else if (!this.shunted && !this.client) l.push(`${escapeHtml(this.name)}Core.exe has stopped responding! NTOS is searching for a solution to the problem...\n`);
     }
-    l.push("*---------*</span>");
+    l.push("*---------*</span>", ...super.examine(user));
     return l;
   }
 
@@ -3393,7 +3399,7 @@ export class Cyborg extends Silicon {
         out.push("<span class='deadsay'>It looks like its system is corrupted and requires a reset.</span>");
         break;
     }
-    out.push("*---------*</span>");
+    out.push("*---------*</span>", ...super.examine(user));
     return out;
   }
 

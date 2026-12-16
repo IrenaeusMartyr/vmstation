@@ -83,6 +83,18 @@ export class AICore extends Structure implements AiTransferTarget {
     this.updateIcon();
   }
 
+  override handleAtomDel(A: Atom) {
+    if (A === this.circuit) {
+      this.circuit = null;
+      if (this.state !== GLASS_CORE && this.state !== AI_READY_CORE) {
+        this.state = EMPTY_CORE;
+        this.updateIcon();
+      }
+    }
+    if (A === this.brain) this.brain = null;
+    super.handleAtomDel(A);
+  }
+
   override destroy() {
     this.circuit?.qdel();
     this.circuit = null;

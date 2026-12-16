@@ -78,7 +78,7 @@ class PiratesEvent extends RoundEvent {
   /** spawn_shuttle(): load the ship somewhere in empty space and fill its crew spawners with volunteers */
   async spawnShuttle() {
     this.shuttleSpawned = true;
-    const candidates = shuffle(await pollGhostCandidates("Do you wish to be considered for pirate crew?", SpecialRole.Traitor, null));
+    const candidates = shuffle(await pollGhostCandidates("Do you wish to be considered for pirate crew?", SpecialRole.Traitor));
     const lvl = emptySpace();
     // The pirate ship template is 17 by 16
     const x = rand(TRANSITIONEDGE, lvl.width - TRANSITIONEDGE - 17);

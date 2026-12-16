@@ -12,7 +12,6 @@ test("cult communion and the master", async () => {
   const { game } = await import("../src/game/hooks");
   const { mindOf } = await import("../src/game/mind");
   const { prompts } = await import("../src/game/input");
-  const { answerPoll } = await import("../src/game/ghost_poll");
   const { Master } = await import("../src/controllers/master");
   const { SSprocessing } = await import("../src/controllers/subsystems");
   const { CultTeam, Cultist, CultMaster, addCultist, removeCultist } = await import("../src/game/antag/cult");
@@ -81,19 +80,16 @@ test("cult communion and the master", async () => {
   await new Promise((r) => setTimeout(r, 5));
   assert.ok(heard(a, "It would be premature to select a leader while everyone is still settling in, try again in 4 minutes."));
   // Later, both others vote yes
+  const asked: any[] = [];
+  prompts.askuser = async (p: any) => (asked.push(p), "Yes");
   world.time = 3000;
   button(a, "Assert Leadership").use(a);
   await new Promise((r) => setTimeout(r, 5));
   assert.ok(team.cultVoteCalled);
   assert.ok(heard(b, "Acolyte Abe Acolyte has asserted that he's worthy of leading the cult. A vote will be called shortly."));
   assert.ok(!button(b, "Assert Leadership").isAvailable(b), "nobody else may try");
-  let pid = 0;
-  for (let i = 0; i < 150 && !pid; i++) {
-    await new Promise((r) => setTimeout(r, 100));
-    pid = Number(/data-poll='(\d+)'/.exec([...chats.get(b)!].reverse().find((m) => m.includes("data-poll")) ?? "")?.[1] ?? 0);
-  }
-  assert.ok(pid, "polled");
-  for (const p of players.filter((p) => p.mob === b || p.mob === c)) answerPoll(p, pid);
+  for (let i = 0; i < 150 && asked.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(asked.length, 2, "polled");
   for (let i = 0; i < 50 && !team.cultMaster; i++) await new Promise((r) => setTimeout(r, 100));
   assert.equal(team.cultMaster, a, "elected");
   assert.ok(a.mind.hasAntagDatum(CultMaster));

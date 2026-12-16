@@ -70,6 +70,7 @@ Atom.gravityLevelOf = (A) => gravityLevel(A.getTurf(), A);
 
 export class GravityPart extends Machinery {
   override type = "/obj/machinery/gravity_generator/part";
+  override shuttleRotate() {}
   /** tesla_act(): like the singulo, tesla deletes it. stops it from exploding over and over */
   override teslaAct(power: number, teslaFlags: number, shockedTargets: Set<Atom>) {
     super.teslaAct(power, teslaFlags, shockedTargets);
@@ -156,6 +157,19 @@ export class GravityGenerator extends Machinery implements UIHost {
     m.buildOverlays = () => (state ? [{ icon: m.icon, state }] : []);
     m.updateIcon();
   }
+  /** The gravity goes with it */
+  override beforeShuttleMove() {
+    super.beforeShuttleMove();
+    this.on = false;
+    this.updateList();
+  }
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    if (this.chargeCount !== 0 && this.charging !== Charging.Up) this.on = true;
+    this.updateList();
+  }
+  /** Turning it would mix up the sprites of its parts */
+  override shuttleRotate() {}
   updateList() {
     const z = this.getTurf()?.z;
     if (z === undefined) return;

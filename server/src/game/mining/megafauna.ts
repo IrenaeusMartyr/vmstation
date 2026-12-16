@@ -20,6 +20,8 @@ import { addGpsComponent } from "../components/gps";
 import type { SpawnerComponent } from "./necropolis";
 import { flashColor, pick, prob } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { adminFlw, adminJmp } from "../admin_links";
+import { messageAdminsHtml } from "../announce";
 
 const e = escapeHtml;
 
@@ -42,6 +44,12 @@ export class Megafauna extends HostileAnimal {
         this.adjustBruteLoss(50);
         break;
     }
+  }
+  /** onShuttleMove(): admins hear of one that takes a shuttle */
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    const at = (A: Atom) => `(${A.x},${A.y},${A.z}) ${adminJmp(A)}`;
+    messageAdminsHtml(`Megafauna ${escapeHtml(this.name)} ${adminFlw(this)} moved via shuttle from ${at(oldT)} to ${at(this)}`);
   }
   angerModifier = 0;
   /** No attacks (melee or special) until this world.time */

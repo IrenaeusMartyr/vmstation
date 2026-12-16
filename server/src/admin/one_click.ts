@@ -10,12 +10,22 @@ import { registerUI } from "../game/ui";
 import { Human, randomName } from "../game/mobs/human";
 import type { AntagTeam } from "../game/antag/antag";
 import { CustomObjective } from "../game/antag/objective";
-import { ErtTeam, ertTemplateTypes, makeErtTemplate, type ErtTemplate } from "../game/antag/ert";
+import { CentcomOfficial, Ert, ErtTeam, ertTemplateTypes, makeErtTemplate, type ErtTemplate } from "../game/antag/ert";
 import { landmarks } from "../game/jobs";
-import { pollGhosts, pollGhostCandidates } from "../game/ghost_poll";
+import { SpecialRole } from "../game/antag/roles";
+import { isBannedFrom, pollGhostCandidates } from "../game/ghost_poll";
+import { gameOptions } from "../game/gamemodes/game_options";
+import type { GameMode } from "../game/gamemodes/game_mode";
+import { ChangelingMode } from "../game/gamemodes/changeling";
+import { ClockworkCultMode } from "../game/gamemodes/clock_cult";
+import { CultMode } from "../game/gamemodes/cult";
+import { NuclearMode } from "../game/gamemodes/nuclear";
+import { RevolutionMode } from "../game/gamemodes/revolution";
+import { TraitorMode } from "../game/gamemodes/traitor";
 import { messageAdminsHtml } from "../game/announce";
-import { applyPrefsToHuman } from "../game/preferences";
+import { applyPrefsToHuman, outfitPreview, type WindowPreview } from "../game/preferences";
 import { SSticker } from "../game/ticker";
+import { prompts } from "../game/input";
 import { keyName } from "../game/investigate";
 import { R_ADMIN, R_FUN } from "./rights";
 import type { Player } from "../net/player";
@@ -23,18 +33,25 @@ import { log, LogCategory } from "../log";
 import { pickNTake, shuffle } from "../game/util";
 import { mindOf } from "../game/mind";
 
-/** isReadytoRumble(): opted in, on the station, awake, not already special, not banned */
-function readyToRumble(h: Human, role: string, restricted: string[], onStation = true, conscious = true) {
-  const p = h.client as unknown as Player | null;
-  if (!p || h.mind?.isAntag()) return false;
+/** isReadytoRumble(): opted in, on the station, awake, at the keyboard, not already special, not banned */
+function readyToRumble(h: Human, p: Player, role: SpecialRole): boolean {
+  if (!h.mind || h.mind.specialRole) return false;
   if (!p.prefs?.beSpecial?.includes(role)) return false;
-  if (onStation && h.z !== world.stationZ) return false;
-  if (conscious && h.stat !== Stat.Conscious) return false;
-  if (p.isRoleBanned(role) || p.isRoleBanned("Syndicate")) return false;
-  return !restricted.includes(h.job ?? "");
+  if (h.z !== world.stationZ) return false;
+  // makes sure the player isn't a zombie, brain, or just afk all together
+  if (h.stat !== Stat.Conscious || p.isAfk()) return false;
+  return !isBannedFrom(p, role);
 }
-const SECURITY_JOBS = ["Security Officer", "Warden", "Detective", "Head of Security", "Captain"];
-const crewCandidates = (role: string, restricted: string[]) => shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && readyToRumble(m, role, restricted)));
+
+/** The crew who could be this game mode's antagonist, in random order */
+function crewCandidates(role: SpecialRole, mode: GameMode): Human[] {
+  if (gameOptions.protectRolesFromAntagonist) mode.restrictedJobs.push(...mode.protectedJobs);
+  if (gameOptions.protectAssistantFromAntagonist) mode.restrictedJobs.push("Assistant");
+  return shuffle([...world.players].flatMap((p) => {
+    const h = p.mob;
+    return h instanceof Human && readyToRumble(h, p, role) && mode.ageCheck(p) && !mode.restrictedJobs.includes(h.job ?? "") ? [h] : [];
+  }));
+}
 
 /** makeBody(): a fresh human for a ghost */
 function makeBody(p: Player, t: import("../engine/turf").Turf) {
@@ -44,19 +61,18 @@ function makeBody(p: Player, t: import("../engine/turf").Turf) {
   return h;
 }
 
-async function makeCrewAntags(role: string, count: number, restricted: string[], make: (h: Human) => void) {
-  const c = crewCandidates(role, restricted).slice(0, count);
+function makeCrewAntags(role: SpecialRole, count: number, mode: GameMode, make: (h: Human) => void): boolean {
+  const c = crewCandidates(role, mode).slice(0, count);
   for (const h of c) make(h);
   return c.length > 0;
 }
 
 const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<boolean> | boolean }> = {
-  traitors: { label: "Make Traitors", run: async () => makeCrewAntags("traitor", 3, ["Cyborg", "AI", ...SECURITY_JOBS], (h) => void import("../game/antag/traitor").then((m) => m.makeTraitor(h))) },
-  changelings: { label: "Make Changelings", run: async () => makeCrewAntags("changeling", 3, ["Cyborg", "AI", ...SECURITY_JOBS], (h) => void import("../game/antag/changeling").then((m) => m.makeChangeling(h))) },
+  traitors: { label: "Make Traitors", run: async () => makeCrewAntags(SpecialRole.Traitor, 3, new TraitorMode(), (h) => void import("../game/antag/traitor").then((m) => m.makeTraitor(h))) },
+  changelings: { label: "Make Changelings", run: async () => makeCrewAntags(SpecialRole.Changeling, 3, new ChangelingMode(), (h) => void import("../game/antag/changeling").then((m) => m.makeChangeling(h))) },
   revs: { label: "Make Revs", run: async () => {
     const { HeadRevolutionary } = await import("../game/antag/revolution");
-    const { SpecialRole } = await import("../game/antag/roles");
-    return makeCrewAntags("revolutionary", 3, ["Security Officer", "Warden", "Detective", "AI", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"], (h) => {
+    return makeCrewAntags(SpecialRole.Rev, 3, new RevolutionMode(), (h) => {
       // make_Rev()
       const head = new HeadRevolutionary();
       head.giveFlash = true;
@@ -68,23 +84,28 @@ const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<bool
   } },
   cult: { label: "Make Cult", run: async () => {
     const { mindMakeCultist } = await import("../game/antag/cult");
-    return makeCrewAntags("cultist", 4, ["Cyborg", "AI", "Chaplain", ...SECURITY_JOBS], (h) => mindMakeCultist(mindOf(h)));
+    return makeCrewAntags(SpecialRole.Cultist, 4, new CultMode(), (h) => mindMakeCultist(mindOf(h)));
   } },
   clockcult: { label: "Make Clockwork Cult", run: async () => {
     const { addServant, equipServant } = await import("../game/antag/clockcult");
-    return makeCrewAntags("servant_of_ratvar", 4, ["Cyborg", "AI", "Chaplain", ...SECURITY_JOBS], (h) => {
+    return makeCrewAntags(SpecialRole.ServantOfRatvar, 4, new ClockworkCultMode(), (h) => {
       h.toChat("<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. You hear the whooshing steam and clanking cogs of a billion billion machines, and all at once you see the truth. Ratvar, the Clockwork Justiciar, lies derelict and forgotten in an unseen realm, and he has selected you as one of his harbringers. You are now a servant of Ratvar, and you will bring him back.</span>");
       h.client?.playSoundLocal({ file: "sound/ambience/antag/clockcultalr", volume: 100 });
       addServant(h, true);
       equipServant(h);
     });
   } },
-  blob: { label: "Make Blob", run: async () => {
+  blob: { label: "Make Blob", run: async (p) => {
+    const strength = await prompts.num(p, "Set Blob Resource Gain Rate", "Set Resource Rate", 1);
+    if (!strength) return false;
+    const did = `${keyName(p.mob ?? p.userkey)} spawned a blob with base resource gain ${strength}.`;
+    messageAdminsHtml(e(did));
+    log(LogCategory.Admin, did);
     const { SSevents } = await import("../game/events/events");
     return SSevents.trigger("blob");
   } },
   wizard: { label: "Make Wizard (Requires Ghosts)", run: async () => {
-    const candidates = await pollGhosts("Do you wish to be considered for the position of a Wizard Foundation 'diplomat'?", 30);
+    const candidates = await pollGhostCandidates("Do you wish to be considered for the position of a Wizard Foundation 'diplomat'?", SpecialRole.Wizard);
     const p = shuffle(candidates)[0];
     const spot = landmarks("/obj/effect/landmark/start/wizard")[0]?.getTurf() ?? landmarks("/obj/effect/landmark/wizard")[0]?.getTurf();
     if (!p || !spot) return false;
@@ -92,7 +113,7 @@ const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<bool
     return true;
   } },
   nukeops: { label: "Make Nuke Team (Requires Ghosts)", run: async () => {
-    const candidates = (await pollGhosts("Do you wish to be considered for a nuke team being sent in?", 30)).filter((p) => p.connected);
+    const candidates = await pollGhostCandidates("Do you wish to be considered for a nuke team being sent in?", SpecialRole.Operative, { gametypeCheck: new NuclearMode() });
     const chosen = shuffle(candidates).slice(0, 5);
     // At least three operatives, because fewer than that is kinda bad
     if (chosen.length < 3) return false;
@@ -130,7 +151,7 @@ const REPORTS: Record<string, { before?: string; success?: string; failure?: str
   ninja: { before: "spawned a ninja." },
   aliens: { before: "started an alien infestation." },
   deathsquad: { before: "is creating a death squad...", success: "created a death squad.", failure: "tried to create a death squad. Unfortunately, there were not enough candidates available.", failed: "create a death squad" },
-  blob: { before: "spawned a blob." },
+  blob: {},
   centcom: { before: "is creating a CentCom response team...", success: "created a CentCom response team.", failure: "tried to create a CentCom response team. Unfortunately, there were not enough candidates available.", failed: "create a CentCom response team" },
   abductors: { before: "is creating an abductor team...", success: "created an abductor team.", failure: "tried to create an abductor team. Unfortunatly there were not enough candidates available.", failed: "create an abductor team" },
   clockcult: { success: "started a clockwork cult.", failure: "tried to start a clockwork cult. Unfortunately, there were no candidates available.", failed: "start a clockwork cult" },
@@ -186,14 +207,21 @@ function settingsFor(template: ErtTemplate, enforceHuman: boolean): ErtSettings 
   return { template, teamsize: template.teamsize, mission: template.mission, polldesc: template.polldesc, enforceHuman, openArmory: template.opendoors };
 }
 
+/** makeERTPreviewIcon(): the leader's outfit, on a dummy */
+function ertPreview(template: ErtTemplate): WindowPreview | null {
+  const leader = new template.leaderRole();
+  if (leader instanceof Ert) return outfitPreview(leader.outfit);
+  return leader instanceof CentcomOfficial ? outfitPreview("/datum/outfit/centcom_official") : null;
+}
+
 function showErtWindow(p: Player, s: ErtSettings) {
   const link = (act: string, label: string, extra = "") => `<a href='#' data-act='${act}' data-p='{}'${extra}>${label}</a>`;
   const yesNo = (v: boolean) => (v ? "Yes" : "No");
   const templates = ertTemplateTypes()
     .map((t) => `<a href='#' data-act='template' data-p='${e(JSON.stringify({ t }))}'>${t === s.template.type ? `<b>${t}</b>` : t}</a>`)
     .join("<br>");
-  const html = `<b>Customize ERT</b><hr>Template:<br>${templates}<br><br>Team Size: ${s.teamsize} ${link("teamsize", "(set)", " data-prompt='Team Size'")}<br>Mission: ${e(s.mission)} ${link("mission", "(set)", " data-prompt='Mission'")}<br>Ghost poll description: ${e(s.polldesc)} ${link("polldesc", "(set)", " data-prompt='Ghost poll description'")}<br>Enforce human authority: ${link("human", yesNo(s.enforceHuman))}<br>Open armory doors: ${link("armory", yesNo(s.openArmory))}<hr>${link("send", "<b>Ok</b>")}`;
-  p.openWindow({ id: ERT_WINDOW, kind: "browse", title: "Customize ERT", width: 600, height: 420, data: { html } });
+  const html = `<b>Customize ERT</b><hr>Template:<br>${templates}<br><br>Team Size: ${s.teamsize} ${link("teamsize", "(set)", " data-prompt='Team Size'")}<br>Mission: ${e(s.mission)} ${link("mission", "(set)", " data-prompt='Mission'")}<br>Ghost poll description: ${e(s.polldesc)} ${link("polldesc", "(set)", " data-prompt='Ghost poll description'")}<br>Enforce human authority: ${link("human", yesNo(s.enforceHuman))}<br>Open armory doors: ${link("armory", yesNo(s.openArmory))}<hr><div data-preview='photoshoot'></div><hr>${link("send", "<b>Ok</b>")}`;
+  p.openWindow({ id: ERT_WINDOW, kind: "browse", title: "Customize ERT", width: 600, height: 540, data: { html, preview: ertPreview(s.template) } });
 }
 const ERT_WINDOW = "ert:setup";
 
@@ -254,7 +282,7 @@ export async function makeEmergencyResponseTeam(admin: Player, templateType = "/
 /** The second half of makeEmergencyresponseteam(): the team, its mission, and a body for each volunteer */
 export async function sendErt(s: ErtSettings, candidates?: Player[]): Promise<boolean> {
   const ertemplate = { ...s.template, teamsize: s.teamsize, mission: s.mission, polldesc: s.polldesc, enforceHuman: s.enforceHuman, opendoors: s.openArmory };
-  candidates = [...(candidates ?? (await pollGhostCandidates(`Do you wish to be considered for ${ertemplate.polldesc} ?`, "deathsquad", null)))];
+  candidates = [...(candidates ?? (await pollGhostCandidates(`Do you wish to be considered for ${ertemplate.polldesc} ?`, "deathsquad")))];
   if (!candidates.length) return false;
   let numagents = Math.min(ertemplate.teamsize, candidates.length);
   // Create the team, and its objective

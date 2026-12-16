@@ -367,7 +367,7 @@ export class ChemMaster extends Machinery implements UIHost {
   }
 
   /** adjust_item_drop_location(): special version for chemmasters and condimasters, spreading what they make by its name's hash */
-  adjustItemDropLocation(AM: Movable) {
+  override adjustItemDropLocation(AM: Movable) {
     if (AM === this.beaker) {
       AM.pixelX = -8;
       AM.pixelY = 8;

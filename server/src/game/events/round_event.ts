@@ -188,7 +188,7 @@ export abstract class GhostRole extends RoundEvent {
 
   /** get_candidates(): the priority candidates first, then the ghosts who volunteered, shuffled */
   protected async getCandidates(jobban: string | null, beSpecial: string | null): Promise<Player[]> {
-    const regular = this.priorityCandidates.length < this.minimumRequired ? await pollGhostCandidates(`Do you wish to be considered for the special role of '${this.roleName}'?`, jobban, beSpecial) : [];
+    const regular = this.priorityCandidates.length < this.minimumRequired ? await pollGhostCandidates(`Do you wish to be considered for the special role of '${this.roleName}'?`, jobban, { beSpecialFlag: beSpecial }) : [];
     return [...this.priorityCandidates, ...shuffle(regular)];
   }
 }

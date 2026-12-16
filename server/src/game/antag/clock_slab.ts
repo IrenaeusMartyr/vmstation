@@ -579,7 +579,7 @@ export class SigilVitality extends Sigil {
   private async replaceInactive(l: Living): Promise<void> {
     if (this.polled.has(l)) return;
     this.polled.add(l);
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, SpecialRole.ServantOfRatvar, 5);
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, seconds: 5 });
     this.polled.delete(l);
     if (!candidates.length || l.destroyed || l.client && !l.client.isAfk()) return;
     const C = pick(candidates);
@@ -901,6 +901,11 @@ defineStatus({
   tickInterval: 5,
   statusType: "replace",
   alert: "vanguard",
+  alertDesc(s) {
+    const absorbed = s.owner.stunAbsorption.get("vanguard")?.absorbed ?? 0;
+    const desc = `You're absorbing stuns! 25% of all stuns taken will affect you after this effect ends.<br><b>${Math.floor(absorbed * 0.1)}</b> seconds of stuns held back.`;
+    return clockState.ratvarAwakens ? desc : `${desc}<br><b>${Math.floor(Math.min(absorbed * 0.025, 20))}</b> seconds of stun will affect you.`;
+  },
   apply(s) {
     const o = s.owner;
     log(LogCategory.Attack, `${o.userkey}/${o.name} gained Vanguard stun immunity`);

@@ -5,7 +5,7 @@
 import { SpeciesTrait } from "../mobs/species_defines";
 import { ReagentFlag } from "../reagents/reagent_flags";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, type Atom } from "../../engine/atom";
 import { type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
@@ -101,6 +101,25 @@ export class ExtinguisherCabinet extends Structure {
       this.updateIcon();
     } else this.toggleCabinet(user);
     return true;
+  }
+  override attackTk(user: Mob) {
+    const S = this.storedExtinguisher;
+    if (!S) return this.toggleCabinet(user);
+    this.storedExtinguisher = null;
+    S.forceMove(this.loc);
+    user.toChat(`<span class='notice'>You telekinetically remove ${e(S.name)} from ${e(this.name)}.</span>`);
+    this.opened = true;
+    this.playSound("sound/machines/click.ogg", 15, true, -3);
+    this.updateIcon();
+  }
+  override contentsExplosion(severity: number, target?: Atom) {
+    this.storedExtinguisher?.exAct(severity, target);
+  }
+  override handleAtomDel(A: Atom) {
+    super.handleAtomDel(A);
+    if (A !== this.storedExtinguisher) return;
+    this.storedExtinguisher = null;
+    this.updateIcon();
   }
   override attackPaw(user: Mob) {
     return this.attackHand(user);
@@ -269,6 +288,9 @@ export class FireaxeCabinet extends Structure {
   }
   override attackPaw(user: Mob) {
     return this.attackHand(user);
+  }
+  override attackTk(user: Mob) {
+    this.toggleOpen(user);
   }
   override attackAI(user: Mob) {
     void this.toggleLock(user);
@@ -663,6 +685,14 @@ export class GunCase extends Structure implements UIHost {
     const base = String(this.iconState);
     o.push({ icon: this.icon, state: this.open ? `${base}_open` : `${base}_door` });
     return o;
+  }
+  override handleAtomDel(A: Atom) {
+    super.handleAtomDel(A);
+    this.updateIcon();
+  }
+  /** contents_explosion(): each gun shields the ones behind it */
+  override contentsExplosion(severity: number, target?: Atom) {
+    for (const A of [...this.contents]) A.exAct(severity++, target);
   }
   override attackBy(I: Item, user: Mob) {
     if (isBorgOrAlien(user)) return true;

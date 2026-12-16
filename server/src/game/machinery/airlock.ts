@@ -5,8 +5,9 @@
 import type { Rcd } from "../items/rcd";
 import { RcdMode, type RcdVals } from "../rcd_defines";
 import type { Overlay } from "@vmstation/shared";
-import { EAST, NORTH, SOUTH, WEST, dirTo } from "@vmstation/shared";
+import { EAST, NORTH, SOUTH, WEST, dirTo, turnDir } from "@vmstation/shared";
 import { escapeHtml, type Atom } from "../../engine/atom";
+import type { Turf } from "../../engine/turf";
 import { Mob, Intent, inRange } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { EMAGGED, NODECONSTRUCT_1 } from "../../engine/obj";
@@ -376,6 +377,35 @@ export class Airlock extends Door implements UIHost {
         break;
       }
     }
+  }
+
+  /** The airlocks on this tile and those around it */
+  private airlocksAround(): Airlock[] {
+    return [...world.turfsInRange(this, 1)].flatMap((t) => t.contents.filter((c): c is Airlock => c instanceof Airlock));
+  }
+  /** beforeShuttleMove(): it and the airlocks it was docked to shut before the shuttle leaves */
+  override beforeShuttleMove() {
+    super.beforeShuttleMove();
+    for (const A of this.airlocksAround()) {
+      A.shuttledocked = false;
+      A.airTight = true;
+      void A.close();
+    }
+  }
+  /** afterShuttleMove(): next to an airlock of somewhere else, neither of them cycles */
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    const area = this.getTurf()?.area;
+    for (const A of this.airlocksAround()) {
+      if (A === this || A.getTurf()?.area === area) continue;
+      this.shuttledocked = true;
+      A.shuttledocked = true;
+    }
+  }
+  /** The airlock it cycles with stays the same one */
+  override shuttleRotate(rotation: number) {
+    super.shuttleRotate(rotation);
+    if (this.cyclelinkeddir) this.cyclelinkeddir = turnDir(this.cyclelinkeddir, rotation);
   }
 
   /** cyclelinkairlock(): walk in the link direction, up to a screen, for a door that points back */

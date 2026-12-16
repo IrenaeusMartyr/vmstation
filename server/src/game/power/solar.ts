@@ -2,6 +2,7 @@
 // random rate and direction. Panels only make power when a solar control console on their powernet has picked
 // them up, and then by how squarely they face the sun (cos² of the angle) and whether anything solid is between
 // them and it. The console turns them by hand, rotates them at a set rate, or follows a tracker.
+import { PROCESS_KILL } from "../../controllers/master";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
@@ -139,7 +140,7 @@ export class SolarPanel extends PowerMachine {
     this.obscured = false;
     this.updateSolarExposure();
   }
-  override process() {
+  override process(): unknown {
     if (this.stat & BROKEN) return undefined;
     // No sun, or not linked to a solar control computer: nothing to do
     if (!this.control) return undefined;
@@ -427,7 +428,15 @@ export class SolarAssembly extends Item {
   }
 }
 
+/** Scenery: it looks at the sun but makes no power */
+class FakeSolarPanel extends SolarPanel {
+  override type = "/obj/machinery/power/solar/fake";
+  override process() {
+    return PROCESS_KILL;
+  }
+}
 registerType("/obj/machinery/power/solar", SolarPanel);
+registerType("/obj/machinery/power/solar/fake", FakeSolarPanel);
 registerType("/obj/machinery/power/tracker", SolarTracker);
 registerType("/obj/machinery/power/solar_control", SolarControl);
 registerType("/obj/item/solar_assembly", SolarAssembly);

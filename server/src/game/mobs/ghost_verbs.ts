@@ -17,6 +17,7 @@ import { VirtualHuman } from "../vr";
 import { Observer, ghostize, isAdminGhost, GHOST_MAX_VIEW_RANGE, POLL_IGNORE, POLL_IGNORE_DESC } from "./observer";
 import { PanelCamera } from "./panel_camera";
 import { MobSpawn, mobSpawners } from "../mob_spawn";
+import { HelpersCrystal } from "../mining/anomalous_crystals";
 import { healthScan, HealthScanMode } from "../medical/medical";
 import { gasScan } from "../atmos/machines";
 import { log, LogCategory } from "../../log";
@@ -35,7 +36,7 @@ function alert(p: Player, title: string, message: string, buttons: string[], ver
 const POI_TYPES = [
   "/obj/machinery/power/supermatter_crystal", "/obj/structure/blob/core", "/obj/structure/destructible/clockwork/massive", "/obj/item/clockwork/construct_chassis",
   "/obj/item/melee/ghost_sword", "/obj/effect/rune/narsie", "/obj/item/phylactery", "/obj/machinery/nuclearbomb", "/obj/item/disk/nuclear", "/obj/singularity",
-  "/obj/item/drone_shell", "/obj/item/twohanded/ctf", "/obj/item/gun/energy/pulse", "/obj/effect/immovablerod", "/obj/item/greentext", "/obj/mecha",
+  "/obj/item/drone_shell", "/obj/item/twohanded/ctf", "/obj/item/gun/energy/pulse/prize", "/obj/effect/immovablerod", "/obj/item/greentext", "/obj/mecha",
   "/obj/item/toy/eightball/haunted", "/obj/item/his_grace", "/obj/effect/anomaly", "/obj/machinery/migrant_spawner",
 ];
 /** sortmobs(): by kind, then by name */
@@ -65,7 +66,8 @@ export function getpois(mobsOnly = false, skipMindless = false): { id: number; n
     for (const a of world.atoms.values()) {
       if (!a.loc || a.isTurf() || a instanceof Mob) continue;
       const spawner = a instanceof MobSpawn && a.ghostUsable && !a.roundstart;
-      if (spawner || POI_TYPES.some((p) => a.type === p || a.type.startsWith(`${p}/`))) out.push({ id: a.id, name: unique(a.name) });
+      const crystal = a instanceof HelpersCrystal && a.readyToDeploy;
+      if (spawner || crystal || POI_TYPES.some((p) => a.type === p || a.type.startsWith(`${p}/`))) out.push({ id: a.id, name: unique(a.name) });
     }
   }
   return out;

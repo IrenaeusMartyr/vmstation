@@ -382,7 +382,7 @@ async function machineUpgrade(p: Player, M: Atom | null) {
 // ---- playsound.dm ----
 
 /** S as sound: a sound from the game's own files, by its path */
-async function soundArg(p: Player, title: string): Promise<string | null> {
+export async function soundArg(p: Player, title: string): Promise<string | null> {
   const S = (await prompts.text(p, title, "Sound file (sound/...):", 256, ""))?.trim().replace(/\.ogg$/, "") ?? "";
   if (!S) return null;
   if (!/^[\w/.-]+$/.test(S) || S.includes("..") || !fs.existsSync(path.join(ROOT, "client/public/assets", `${S}.ogg`))) {

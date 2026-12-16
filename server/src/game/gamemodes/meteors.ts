@@ -18,6 +18,7 @@ import { SSair } from "../atmos/air";
 import { Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { pick, rand, prob } from "../util";
+import { SSaugury } from "./augury";
 
 /** DEFAULT_METEOR_LIFETIME, in deciseconds */
 const DEFAULT_METEOR_LIFETIME = 1800;
@@ -65,6 +66,7 @@ export class Meteor extends Effect {
     this.anchored = true;
     this.zOriginal = this.z;
     meteors.add(this);
+    SSaugury.registerDoom(this, this.threat);
     this.addTimer(() => this.qdel(), this.lifetime);
   }
   /** chase_target(): head for the goal in a straight line */

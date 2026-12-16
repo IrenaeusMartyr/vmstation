@@ -351,6 +351,9 @@ export class PetrifiedStatue extends Statue {
       return PROCESS_KILL;
     }
   }
+  override handleAtomDel(A: Atom) {
+    if (A === this.petrified) this.petrified = null;
+  }
   /** contents_explosion(): the stone takes it */
   override contentsExplosion() {}
   /** deconstruct(): smashed apart, they die with it */

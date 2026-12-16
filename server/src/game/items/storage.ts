@@ -98,7 +98,7 @@ export class Storage extends Item implements UIHost {
   canHoldDescription = "";
   /** modeswitch_action: the gathering mode button */
   private modeswitchAction: ItemAction | null = null;
-  uiKind = "storage";
+  uiKind = "browse";
   uiSize: [number, number] = [300, 180];
 
   override initialize() {

@@ -1,6 +1,6 @@
 // /mob - things that can be controlled by a player. Humans, ghosts, borgs, ian.
 // this is the base, the details are in game/mobs/
-import { ChatType, dirTo, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
+import { ChatType, dirTo, turnDir, NORTH, SOUTH, EAST, WEST, UP, DOWN } from "@vmstation/shared";
 import type { HudPacket } from "@vmstation/shared";
 import { Movable, distance } from "./movable";
 import type { Atom } from "./atom";
@@ -120,6 +120,10 @@ export class Mob extends Movable {
   spacewalk = false;
   /** Goes along when the shuttle it's on leaves */
   moveOnShuttle = true;
+  /** mob/shuttleRotate(): pixel offsets aren't the shuttle's to turn, and whoever is buckled turns with their seat */
+  override shuttleRotate(rotation: number) {
+    if (!this.buckledTo) this.dir = turnDir(this.dir, rotation);
+  }
   /** The player controlling us. null = braindead / npc */
   client: Player | null = null;
   /** faction: the sides this mob is on; mobs that share one leave each other alone */

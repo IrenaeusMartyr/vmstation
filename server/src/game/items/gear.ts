@@ -570,6 +570,30 @@ export class BikeHorn extends Item {
   }
 }
 
+/** /obj/item/bikehorn/golden: everyone who hears it does a flip, unless it's through earmuffs */
+export class GoldenBikeHorn extends BikeHorn {
+  override type = "/obj/item/bikehorn/golden";
+  private flipCooldown = 0;
+  override attack(target: Mob, user: Mob) {
+    this.flipMobs();
+    super.attack(target, user);
+  }
+  override attackSelf() {
+    this.flipMobs();
+    super.attackSelf();
+  }
+  /** flip_mobs() */
+  private flipMobs() {
+    if (this.flipCooldown >= world.time) return;
+    for (const M of world.mobsInView(this, 7)) {
+      if (M instanceof Human && M.canHear() && M.slots.ears?.isType("/obj/item/clothing/ears/earmuffs")) continue;
+      M.emote("flip");
+    }
+    this.flipCooldown = world.time + 7;
+  }
+}
+registerType("/obj/item/bikehorn/golden", GoldenBikeHorn);
+
 // ---- pinpointers (game/objects/items/pinpointer.dm) ----
 /** The base pinpointer: points at whatever its subtype locks onto */
 export class Pinpointer extends Item {

@@ -28,11 +28,12 @@ import { playtimeLock } from "./job_exp";
 import { QUIRKS, MAX_QUIRKS, MOOD_DISABLED, quirkBalance, positiveQuirkCount, toggleQuirk } from "./quirks";
 import { maplist, defaultMap } from "./map_config";
 import { CHAT_MESSAGE_MAX_LENGTH } from "./runechat";
-import { SPECIAL_ROLE_PREFERENCES, SpecialRole, parseSpecialRoles } from "./antag/roles";
+import { ENEMY_MINIMUM_AGE, SPECIAL_ROLE_PREFERENCES, SpecialRole, parseSpecialRoles } from "./antag/roles";
 import { prompts } from "./input";
 import { registerUI } from "./ui";
 import { pick, displayTimeText } from "./util";
 import { playTitleMusic, stopTitleMusic } from "./ambience";
+import { daysUntilOldEnough } from "./player_age";
 
 /** AGE_MIN and AGE_MAX: the youngest and oldest a character can be */
 export const AGE_MIN = 17;
@@ -372,6 +373,13 @@ export interface FlatLayer {
   color?: string;
 }
 
+/** What a browse window draws in its data-preview element, facing every way */
+export interface WindowPreview {
+  icon: string;
+  state: string;
+  overlays: FlatLayer[];
+}
+
 /** The layers of a throwaway human, from the bottom up, after dress() has had its way with it. Never touches the map */
 function flatten(dress: (h: Human) => void): FlatLayer[] {
   const h = world.spawn<Human>("/mob/living/carbon/human", null);
@@ -393,10 +401,16 @@ export function flatHumanIcon(job: Job | null, prefs: Preferences | null, outfit
   });
 }
 
+/** A nobody in an outfit, for a window's preview */
+export function outfitPreview(outfit: string): WindowPreview {
+  const [base, ...overlays] = flatten((h) => equipOutfit(h, outfit, { visualsOnly: true }));
+  return { icon: base.icon, state: base.state, overlays };
+}
+
 const JP_RANK: Readonly<Record<string, number>> = { low: 1, medium: 2, high: 3 };
 
 /** update_preview_icon(): the character in the outfit of the job they want most; the AI and cyborgs as themselves */
-function previewIcon(p: Player): { icon: string; state: string; overlays: FlatLayer[] } | null {
+function previewIcon(p: Player): WindowPreview | null {
   let previewJob: Job | undefined;
   let highest = 0;
   for (const [title, level] of Object.entries(p.prefs.jobPrefs)) {
@@ -618,7 +632,10 @@ export function showChoices(p: Player) {
       }
       for (const i of SPECIAL_ROLE_PREFERENCES) {
         const cap = i.charAt(0).toUpperCase() + i.slice(1);
+        // A game mode's antagonists ask for a number of days since the first connection
+        const daysRemaining = daysUntilOldEnough(p, ENEMY_MINIMUM_AGE[i] ?? 0);
         if (p.isRoleBanned(i)) dat += `<b>Be ${e(cap)}:</b> ${link("BANNED", { bancheck: i })}<br>`;
+        else if (daysRemaining) dat += `<b>Be ${e(cap)}:</b> <font color=red> [IN ${daysRemaining} DAYS]</font><br>`;
         else dat += `<b>Be ${e(cap)}:</b> ${link(pr.beSpecial.includes(i) ? "Enabled" : "Disabled", { preference: "be_special", be_special_type: i })}<br>`;
       }
       dat += "<br>";
@@ -724,6 +741,11 @@ function setChoices(p: Player, limit = 17, splitJobs = ["Chief Engineer"], width
       const lock = playtimeLock(job, p);
       if (lock) {
         html += `<font color=red>${e(rank)}</font></td><td><font color=red> [ ${e(lock)} ] </font></td></tr>`;
+        continue;
+      }
+      const availableInDays = daysUntilOldEnough(p, job.minimalPlayerAge);
+      if (availableInDays) {
+        html += `<font color=red>${e(rank)}</font></td><td><font color=red> [IN ${availableInDays} DAYS]</font></td></tr>`;
         continue;
       }
       if (pr.jobPrefs[overflow] === "low" && rank !== overflow && !isJobBanned(p, overflow)) {

@@ -15,7 +15,8 @@ import { transferMind } from "../../mobs/observer";
 import { SSticker } from "../../ticker";
 import { SSshuttle } from "../../shuttle/emergency";
 import { priorityAnnounce, setSecurityLevel, messageAdminsHtml } from "../../announce";
-import { pollGhosts } from "../../ghost_poll";
+import { SpecialRole } from "../roles";
+import { pollGhostCandidates } from "../../ghost_poll";
 import { prompts } from "../../input";
 import { addVerb } from "../../verbs";
 import { AntagDatum, registerAntag } from "../antag";
@@ -480,7 +481,7 @@ export class Overmind extends Mob {
     B.naut = true;
     this.toChat("<span class='notice'>You attempt to produce a blobbernaut.</span>");
     // Players must answer rapidly
-    const candidates = (await pollGhosts(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, 5)).filter((p) => !p.isRoleBanned("blob"));
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, seconds: 5 });
     if (!candidates.length || B.destroyed) {
       this.toChat("<span class='warning'>You could not conjure a sentience for your blobbernaut. Your points have been refunded. Try again later.</span>");
       this.addPoints(40);

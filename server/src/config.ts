@@ -93,6 +93,12 @@ export interface AppSettings {
     logTwitter: boolean;
     /** USE_EXP_TRACKING: record playtime by job and role */
     useExpTracking: boolean;
+    /** USE_AGE_RESTRICTION_FOR_JOBS: jobs and antagonists ask for a number of days since the player's first connection */
+    useAgeRestrictionForJobs: boolean;
+    /** USE_ACCOUNT_AGE_FOR_JOBS: go by the age of the player's Discord account instead */
+    useAccountAgeForJobs: boolean;
+    /** NOTIFY_NEW_PLAYER_AGE: admins are told of players newer than this many days; -1 not even of first connections */
+    notifyNewPlayerAge: number;
     /** SHUTTLE_REFUEL_DELAY: how long into the round before the shuttle can be called */
     shuttleRefuelDelay: number;
     /** ID_CONSOLE_JOBSLOT_DELAY: seconds an ID console waits between opening or closing job slots */
@@ -321,6 +327,9 @@ export function loadSettings(): AppSettings {
     game: {
       logTwitter: bool("LOG_TWITTER", false),
       useExpTracking: bool("USE_EXP_TRACKING", false),
+      useAgeRestrictionForJobs: bool("USE_AGE_RESTRICTION_FOR_JOBS", false),
+      useAccountAgeForJobs: bool("USE_ACCOUNT_AGE_FOR_JOBS", false),
+      notifyNewPlayerAge: num("NOTIFY_NEW_PLAYER_AGE", 0),
       shuttleRefuelDelay: num("SHUTTLE_REFUEL_DELAY", 12000),
       idConsoleJobslotDelay: Math.max(0, num("ID_CONSOLE_JOBSLOT_DELAY", 30)),
       arrivalsShuttleDockWindow: Math.max(30, num("ARRIVALS_SHUTTLE_DOCK_WINDOW", 55)),

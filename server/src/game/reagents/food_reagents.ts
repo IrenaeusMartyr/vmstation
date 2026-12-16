@@ -443,7 +443,13 @@ class GarlicReagent extends ConsumableReagent {
   override type = "/datum/reagent/consumable/garlic";
 
   override onMobLife(M: Carbon): void {
-    if (M instanceof Human) {
+    if (M instanceof Human && M.species?.id === "vampire") { // incapacitating but not lethal. Unfortunately, vampires cannot vomit.
+      if (prob(Math.min(25, this.currentCycle))) {
+        M.toChat("<span class='danger'>You can't get the scent of garlic out of your nose! You can barely think...</span>");
+        M.paralyze(10);
+        M.jitter(10);
+      }
+    } else if (M instanceof Human) {
       const H = M;
       if (H.job === "Cook") {
         if (prob(20)) { // stays in the system much longer than sprinkles/banana juice, so heals slower to partially compensate

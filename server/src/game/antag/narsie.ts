@@ -27,6 +27,7 @@ import { pick, prob, rand } from "../util";
 import { Cultist, CultTeam, isCultist } from "./cult";
 import { allAntags } from "./antag";
 import { Construct, makeNewConstruct, cultHooks } from "./constructs";
+import { isServant } from "./clockcult";
 
 const e = escapeHtml;
 const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -113,6 +114,9 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
   return false;
 }
 
+/** From the alarm to the ending: 12 seconds, which tests don't wait out */
+const CULT_ENDING_DELAY = process.env.VMSTATION_ENV === "testing" ? 12 : 12_000;
+
 /** /mob/living/narsie_act(): a soul for the Geometer, and a Harvester (or a body for the hungry constructs) */
 function narsieActLiving(l: Living): boolean {
   if (l.traits.has(Trait.Godmode) || l.destroyed) return false;
@@ -130,6 +134,12 @@ function narsieActLiving(l: Living): boolean {
     l.adjustBruteLoss(-l.maxHealth);
     return true;
   }
+  if (isServant(l) && !l.stat) {
+    l.toChat("<span class='userdanger'>You resist Nar'Sie's influence... but not all of it. <i>Run!</i></span>");
+    l.adjustBruteLoss(35);
+    if (l instanceof Carbon) l.reagents?.add("/datum/reagent/toxin/heparin", 5);
+    return false;
+  }
   const n = cultNarsie;
   if (n && !n.destroyed && n.soulsNeeded.has(l)) {
     n.soulsNeeded.delete(l);
@@ -137,7 +147,7 @@ function narsieActLiving(l: Living): boolean {
     if (n.souls === n.soulGoal && !n.resolved) {
       n.resolved = true;
       for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
-      setTimeout(() => cultEnding(false), 1200);
+      setTimeout(() => cultEnding(false), CULT_ENDING_DELAY);
     }
   }
   const t = l.getTurf();
@@ -317,7 +327,7 @@ export class CultNarsie extends NarsieLarge {
     if (this.resolved) return;
     this.resolved = true;
     for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
-    setTimeout(() => cultEnding(true), process.env.VMSTATION_ENV === "testing" ? 12 : 1200);
+    setTimeout(() => cultEnding(true), CULT_ENDING_DELAY);
   }
   override qdel() {
     if (cultNarsie === this) cultNarsie = null;

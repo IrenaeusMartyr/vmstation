@@ -493,7 +493,8 @@ class EventSubsystem extends Subsystem {
       this.wizardMode = true;
     } else {
       this.frequencyUpper = Math.max(this.frequencyLower, this.frequencyUpper - 1);
-      log(LogCategory.Game, `Summon Events was increased: every ${this.frequencyLower} to ${this.frequencyUpper} minutes`);
+      messageAdmins(`Summon Events intensifies, events will now occur every ${this.frequencyLower} to ${this.frequencyUpper} minutes.`);
+      log(LogCategory.Game, "Summon Events was increased!");
     }
     this.nextEvent = Date.now() + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
   }

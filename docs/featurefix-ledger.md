@@ -9,6 +9,7 @@ This ledger tracks fixes and features that come after the port. [PORT-LEDGER.md]
 | ✅ | Done. The notes say how it was done and what tests cover it. |
 | 🟡 | Started. The notes say what is left. |
 | ⬜ | Not started. |
+| ➖ | Left out, for the reason in the notes. |
 | ❓ | Needs a decision from the maintainer before work can start. The notes ask the question. |
 
 ## Port gaps found in review
@@ -375,105 +376,119 @@ Found on the way:
 
 ## Twelfth round
 
-Go through the original repository line by line, every module, job and thing in the game, and port whatever is still missing. The table has every folder that the original compiles (`tgstation.dme`: 2,909 files, 516,112 lines). A folder is ✅ once each of its files has been read beside its port and the gaps are ported; the notes list what was found. Left out on purpose: felinids, moths, plushies other than the dehydrated carp, cat ears and tails, the Cat Surgeon, sects, the brain damaged headbutting airlocks, and whatever only makes sense inside BYOND.
+Go through the original repository line by line, every module, job and thing in the game, and port whatever is still missing. The table has every folder that the original compiles (`tgstation.dme`: 2,909 files, 516,112 lines). Left out on purpose: felinids, moths, plushies other than the dehydrated carp, cat ears and tails, the Cat Surgeon, sects, the brain damaged headbutting airlocks, and whatever only makes sense inside BYOND.
+
+How it was done: scripts went through every line of every compiled file and compared it with the port. `port_tokens.py` lists, for each proc, what it mentions that the port never does. Further passes did the same for every type that has a proc of its own, every variable a type sets, every icon state, and every message a player can read. What they flagged was then read beside its port, and ported if it was missing. So every line has been compared, but only the flagged code was also read by eye. A fault in something that is present under the right name and with the right words can still have slipped through. ✅ means that nothing flagged in the folder is left. "Nothing missing" means that the passes found no gap.
 
 | Folder | Files | Lines | Status | Found and ported |
 | --- | --- | --- | --- | --- |
-| `_maps/_basemap.dm` | 1 | 19 | ⬜ | |
-| `code/__DEFINES` | 93 | 6,806 | ⬜ | |
-| `code/__HELPERS` | 43 | 10,097 | ⬜ | |
-| `code/_compile_options.dm` | 1 | 57 | ⬜ | |
-| `code/_globalvars` | 18 | 1,069 | ⬜ | |
-| `code/_js` | 2 | 85 | ⬜ | |
-| `code/_onclick` | 42 | 7,518 | ⬜ | |
-| `code/controllers` | 6 | 1,065 | ⬜ | |
-| `code/controllers/configuration` | 6 | 1,576 | ⬜ | |
-| `code/controllers/subsystem` | 69 | 9,664 | ⬜ | |
-| `code/datums` | 42 | 9,033 | ⬜ | |
-| `code/datums/actions` | 3 | 180 | ⬜ | |
-| `code/datums/atmosphere` | 2 | 90 | ⬜ | |
-| `code/datums/brain_damage` | 10 | 1,899 | ⬜ | |
-| `code/datums/components` | 77 | 9,032 | ⬜ | |
-| `code/datums/diseases` | 57 | 4,959 | ⬜ | |
-| `code/datums/elements` | 5 | 190 | ⬜ | |
-| `code/datums/helper_datums` | 4 | 359 | ⬜ | |
-| `code/datums/looping_sounds` | 4 | 241 | ⬜ | |
-| `code/datums/martial` | 8 | 1,430 | ⬜ | |
-| `code/datums/materials` | 2 | 216 | ⬜ | |
-| `code/datums/mood_events` | 6 | 572 | ⬜ | |
-| `code/datums/mutations` | 13 | 1,301 | ⬜ | |
-| `code/datums/ruins` | 2 | 519 | ⬜ | |
-| `code/datums/status_effects` | 5 | 1,810 | ⬜ | |
-| `code/datums/traits` | 4 | 1,006 | ⬜ | |
-| `code/datums/weather` | 6 | 418 | ⬜ | |
-| `code/datums/wires` | 17 | 1,222 | ⬜ | |
-| `code/game` | 9 | 3,807 | ⬜ | |
-| `code/game/area` | 12 | 3,023 | ⬜ | |
-| `code/game/gamemodes` | 28 | 5,233 | ⬜ | |
-| `code/game/machinery` | 125 | 34,182 | ⬜ | |
-| `code/game/mecha` | 29 | 8,644 | ⬜ | |
-| `code/game/objects` | 355 | 73,277 | ⬜ | |
-| `code/game/turfs` | 30 | 6,272 | ⬜ | |
-| `code/modules/NTNet` | 4 | 449 | ⬜ | |
-| `code/modules/admin` | 73 | 19,978 | ⬜ | |
-| `code/modules/antagonists` | 213 | 32,336 | ⬜ | |
-| `code/modules/assembly` | 15 | 2,102 | ⬜ | |
-| `code/modules/atmospherics` | 47 | 9,349 | ⬜ | |
-| `code/modules/awaymissions` | 23 | 3,977 | ⬜ | |
-| `code/modules/buildmode` | 13 | 809 | ⬜ | |
-| `code/modules/cargo` | 36 | 6,718 | ⬜ | |
-| `code/modules/chatter` | 1 | 56 | ⬜ | |
-| `code/modules/client` | 15 | 5,328 | ⬜ | |
-| `code/modules/clothing` | 81 | 15,045 | ⬜ | |
-| `code/modules/detectivework` | 4 | 455 | ⬜ | |
-| `code/modules/discord` | 4 | 145 | ⬜ | |
-| `code/modules/economy` | 3 | 227 | ⬜ | |
-| `code/modules/emoji` | 1 | 32 | ⬜ | |
-| `code/modules/error_handler` | 2 | 332 | ⬜ | |
-| `code/modules/events` | 71 | 5,193 | ⬜ | |
-| `code/modules/fields` | 5 | 720 | ⬜ | |
-| `code/modules/flufftext` | 2 | 1,367 | ⬜ | |
-| `code/modules/food_and_drinks` | 51 | 12,412 | ⬜ | |
-| `code/modules/games` | 1 | 158 | ⬜ | |
-| `code/modules/goonchat` | 1 | 271 | ⬜ | |
-| `code/modules/holiday` | 2 | 834 | ⬜ | |
-| `code/modules/holodeck` | 6 | 946 | ⬜ | |
-| `code/modules/hydroponics` | 48 | 7,207 | ⬜ | |
-| `code/modules/jobs` | 37 | 2,773 | ⬜ | |
-| `code/modules/keybindings` | 10 | 337 | ⬜ | |
-| `code/modules/language` | 19 | 800 | ⬜ | |
-| `code/modules/library` | 5 | 1,456 | ⬜ | |
-| `code/modules/lighting` | 7 | 905 | ⬜ | |
-| `code/modules/mapping` | 12 | 1,558 | ⬜ | |
-| `code/modules/mining` | 34 | 7,103 | ⬜ | |
-| `code/modules/mob` | 316 | 65,669 | ⬜ | |
-| `code/modules/modular_computers` | 44 | 5,162 | ⬜ | |
-| `code/modules/ninja` | 22 | 1,281 | ⬜ | |
-| `code/modules/paperwork` | 14 | 2,690 | ⬜ | |
-| `code/modules/photography` | 9 | 956 | ⬜ | |
-| `code/modules/plumbing` | 5 | 639 | ⬜ | |
-| `code/modules/power` | 35 | 10,975 | ⬜ | |
-| `code/modules/procedural_mapping` | 15 | 1,065 | ⬜ | |
-| `code/modules/projectiles` | 110 | 10,933 | ⬜ | |
-| `code/modules/reagents` | 41 | 17,161 | ⬜ | |
-| `code/modules/recycling` | 9 | 1,928 | ⬜ | |
-| `code/modules/research` | 79 | 21,421 | ⬜ | |
-| `code/modules/ruins` | 26 | 2,206 | ⬜ | |
-| `code/modules/security_levels` | 2 | 261 | ⬜ | |
-| `code/modules/shuttle` | 19 | 3,702 | ⬜ | |
-| `code/modules/spells` | 40 | 4,440 | ⬜ | |
-| `code/modules/station_goals` | 4 | 834 | ⬜ | |
-| `code/modules/surgery` | 60 | 8,486 | ⬜ | |
-| `code/modules/tgs` | 1 | 10 | ⬜ | |
-| `code/modules/tgui` | 20 | 1,176 | ⬜ | |
-| `code/modules/tooltip` | 1 | 125 | ⬜ | |
-| `code/modules/unit_tests` | 1 | 14 | ⬜ | |
-| `code/modules/uplink` | 3 | 1,997 | ⬜ | |
-| `code/modules/vehicles` | 15 | 1,631 | ⬜ | |
-| `code/modules/vending` | 30 | 2,391 | ⬜ | |
-| `code/modules/zombie` | 2 | 172 | ⬜ | |
-| `code/world.dm` | 1 | 15 | ⬜ | |
-| `interface/interface.dm` | 1 | 217 | ⬜ | |
-| `interface/menu.dm` | 1 | 118 | ⬜ | |
-| `interface/stylesheet.dm` | 1 | 188 | ⬜ | |
+| `_maps/_basemap.dm` | 1 | 19 | ✅ | The maps were converted in the first round. |
+| `code/__DEFINES` | 93 | 6,806 | ✅ | Nothing missing. |
+| `code/__HELPERS` | 43 | 10,097 | ✅ | Ghost polls (`pollGhostCandidates`): a question on each ghost's screen that offers to be ignored for the round, and those banned, too new, gone or in another body are left out. `askuser()` windows. "Move To Top" for items on the floor. |
+| `code/_compile_options.dm` | 1 | 57 | ✅ | Compiler switches. |
+| `code/_globalvars` | 18 | 1,069 | ✅ | Nothing missing. |
+| `code/_js` | 2 | 85 | ✅ | BYOND's browser helpers, which the client has no use for. |
+| `code/_onclick` | 42 | 7,518 | ✅ | The hud's create new area button, and the language menu button for humans. The flash of a thing's overlay (`flick_overlay_view`). Silicons read paper they look at. |
+| `code/controllers` | 6 | 1,065 | ✅ | Nothing missing. |
+| `code/controllers/configuration` | 6 | 1,576 | ✅ | `USE_AGE_RESTRICTION_FOR_JOBS`, `USE_ACCOUNT_AGE_FOR_JOBS` and `NOTIFY_NEW_PLAYER_AGE`. |
+| `code/controllers/subsystem` | 69 | 9,664 | ✅ | Auguries: ghosts get a button that follows the meteor or immovable rod that threatens the station most. The lobby's countdown says when it is delayed or overdue. PubbyStation's crematorium is security's. |
+| `code/datums` | 42 | 9,033 | ✅ | What an outfit's `equip()` does: accessories, helmets of hardsuits raised, internals running from a pocket, fingerprints. The gun cabinet's guns shield each other from explosions. |
+| `code/datums/actions` | 3 | 180 | ✅ | Nothing missing. |
+| `code/datums/atmosphere` | 2 | 90 | ✅ | Nothing missing. |
+| `code/datums/brain_damage` | 10 | 1,899 | ✅ | Nothing missing. |
+| `code/datums/components` | 77 | 9,032 | ✅ | The message when you pull at what you're buckled to isn't repeated at every step. |
+| `code/datums/diseases` | 57 | 4,959 | ✅ | Nothing missing. |
+| `code/datums/elements` | 5 | 190 | ✅ | Nothing missing. |
+| `code/datums/helper_datums` | 4 | 359 | ✅ | Nothing missing. |
+| `code/datums/looping_sounds` | 4 | 241 | ✅ | Nothing missing. |
+| `code/datums/martial` | 8 | 1,430 | ✅ | Nothing missing. |
+| `code/datums/materials` | 2 | 216 | ✅ | Nothing missing. |
+| `code/datums/mood_events` | 6 | 572 | ✅ | Nothing missing. |
+| `code/datums/mutations` | 13 | 1,301 | ✅ | Nothing missing. |
+| `code/datums/ruins` | 2 | 519 | ✅ | Nothing missing. |
+| `code/datums/status_effects` | 5 | 1,810 | ✅ | Nothing missing. |
+| `code/datums/traits` | 4 | 1,006 | ✅ | Nothing missing. |
+| `code/datums/weather` | 6 | 418 | ✅ | Nothing missing. |
+| `code/datums/wires` | 17 | 1,222 | ✅ | Nothing missing. |
+| `code/game` | 9 | 3,807 | ✅ | Shuttles carry what is aboard properly (`on_move.dm`, `shuttle_rotate.dm`), see `modules/shuttle`. |
+| `code/game/area` | 12 | 3,023 | ✅ | Nothing missing. |
+| `code/game/gamemodes` | 28 | 5,233 | ✅ | The antagonists of each mode ask for a number of days since the first connection, where the server restricts by age. "Summon Events intensifies" for the admins. |
+| `code/game/machinery` | 125 | 34,182 | ✅ | Every smart fridge and the drying rack from `smartfridge.dm` (their contents on the shelves, a screwdriver and crowbar for them, the disk compartmentalizer). The scanner gate checks for nanites of one cloud and flashes its light. The survival pod's sleeper. Chemicals and processed food land in a place of their own on the tile. Airlocks let go of each other when a shuttle leaves. |
+| `code/game/mecha` | 29 | 8,644 | ✅ | Nothing missing. |
+| `code/game/objects` | 355 | 73,277 | ✅ | Ink and crayon, bottles of food packs, the electric chair's straps, the golden bike horn's flips, His Grace's alert, straight jackets that take time to put on, the pod's space suit storage, mousetraps you slip on, the urinal cake, bomb spawners (Cuban Pete's prize is one) and the chem tank on its wearer's back. |
+| `code/game/turfs` | 30 | 6,272 | ✅ | Snow that melts under heat and slows you down until then. |
+| `code/modules/NTNet` | 4 | 449 | ✅ | Nothing missing. |
+| `code/modules/admin` | 73 | 19,978 | ✅ | View Variables' mob entries: offer control to ghosts, modify bodyparts, give martial arts and traumas, cure traumas, force a hallucination, quirks, species, and copy an outfit, with the edits made to it, into the outfit manager. One click antagonists check who can be picked as the original does, the ERT window shows the leader's outfit, and a blob asks for its resource rate. Sound emitters. A link retrieves what a bag of holding's tear swallowed. |
+| `code/modules/antagonists` | 213 | 32,336 | ✅ | The Eminence's hearing, the Ark's glow, Ratvar's act on it, ritual daggers and runes that silicons see as blood, Nar'Sie's ending, and what a construct is told of its prey. |
+| `code/modules/assembly` | 15 | 2,102 | ✅ | Nothing missing. |
+| `code/modules/atmospherics` | 47 | 9,349 | ✅ | Pipes and machines aboard a shuttle are joined to what they land against, and let go of what they leave. |
+| `code/modules/awaymissions` | 23 | 3,977 | ✅ | Nothing missing. |
+| `code/modules/buildmode` | 13 | 809 | ✅ | Nothing missing. |
+| `code/modules/cargo` | 36 | 6,718 | ✅ | Bounties for plants and slimes, which were never offered. |
+| `code/modules/chatter` | 1 | 56 | ✅ | Nothing missing. |
+| `code/modules/client` | 15 | 5,328 | ✅ | A player's age in days, kept since their first connection and shown to the admins when a new one joins. |
+| `code/modules/clothing` | 81 | 15,045 | ✅ | Nothing missing. |
+| `code/modules/detectivework` | 4 | 455 | ✅ | Nothing missing. |
+| `code/modules/discord` | 4 | 145 | ✅ | Nothing missing. |
+| `code/modules/economy` | 3 | 227 | ✅ | Nothing missing. |
+| `code/modules/emoji` | 1 | 32 | ✅ | Nothing missing. |
+| `code/modules/error_handler` | 2 | 332 | ✅ | BYOND's runtime viewer. The port has its own. |
+| `code/modules/events` | 71 | 5,193 | ✅ | The events' polls ask in the original's words. |
+| `code/modules/fields` | 5 | 720 | ✅ | Nothing missing. |
+| `code/modules/flufftext` | 2 | 1,367 | ✅ | Nothing missing. |
+| `code/modules/food_and_drinks` | 51 | 12,412 | ✅ | Nothing missing. |
+| `code/modules/games` | 1 | 158 | ✅ | Nothing missing. |
+| `code/modules/goonchat` | 1 | 271 | ✅ | Replaced by the port's chat. |
+| `code/modules/holiday` | 2 | 834 | ✅ | `halloween.dm` in this folder isn't compiled by the original, so its trapped closets, ghost and insane clown were never in the game. |
+| `code/modules/holodeck` | 6 | 946 | ✅ | Nothing missing. |
+| `code/modules/hydroponics` | 48 | 7,207 | ✅ | Seed samples. |
+| `code/modules/jobs` | 37 | 2,773 | ✅ | Jobs ask for a number of days since the first connection, where the server restricts by age. The Assistant never does. |
+| `code/modules/keybindings` | 10 | 337 | ✅ | Nothing missing. |
+| `code/modules/language` | 19 | 800 | ✅ | Nothing missing. |
+| `code/modules/library` | 5 | 1,456 | ✅ | Nothing missing. |
+| `code/modules/lighting` | 7 | 905 | ✅ | Nothing missing. |
+| `code/modules/mapping` | 12 | 1,558 | ✅ | Nothing missing that a map of the game uses. |
+| `code/modules/mining` | 34 | 7,103 | ✅ | Once the auxiliary base has dropped, its bay is a dock for the mining shuttles. The black box takes tools like anything else. |
+| `code/modules/mob` | 316 | 65,669 | ✅ | Vampires choke on garlic, drones ask for an age, clothes with a delay take it when put on by hand, admins hear of megafauna that take a shuttle, ghosts read a cyborg's laws, and bots on the patrol and delivery lists. |
+| `code/modules/modular_computers` | 44 | 5,162 | ✅ | Tablets and the NtOS computers were taken out before this round. How much of them should come back is one of the open questions. |
+| `code/modules/ninja` | 22 | 1,281 | ✅ | Nothing missing. |
+| `code/modules/paperwork` | 14 | 2,690 | ✅ | Ink and crayon in their colours and fonts, signatures, fields that are filled in without touching the rest, paper help, starred out text for those who can't read it, lighting it with something hot, stamps, natural paper. |
+| `code/modules/photography` | 9 | 956 | ✅ | Nothing missing. |
+| `code/modules/plumbing` | 5 | 639 | ✅ | Nothing missing. |
+| `code/modules/power` | 35 | 10,975 | ✅ | A shuttle's generators, machines and gravity go with it. Solar panels that are only scenery. |
+| `code/modules/procedural_mapping` | 15 | 1,065 | ✅ | Nothing missing. |
+| `code/modules/projectiles` | 110 | 10,933 | ✅ | Nothing missing. |
+| `code/modules/reagents` | 41 | 17,161 | ✅ | Nothing missing. |
+| `code/modules/recycling` | 9 | 1,928 | ✅ | Nothing missing. |
+| `code/modules/research` | 79 | 21,421 | ✅ | Nothing missing. |
+| `code/modules/ruins` | 26 | 2,206 | ✅ | Nothing missing. |
+| `code/modules/security_levels` | 2 | 261 | ✅ | Nothing missing. |
+| `code/modules/shuttle` | 19 | 3,702 | ✅ | What is aboard turns with the shuttle: wall things stay on their wall, pipes, airlocks, turrets, bar tables and beacons keep their neighbours, floor decals turn. Ladders let go. |
+| `code/modules/spells` | 40 | 4,440 | ✅ | A shapeshifted caster taken out of their shape is themself again. |
+| `code/modules/station_goals` | 4 | 834 | ✅ | The Bluespace Artillery's splash of dust. |
+| `code/modules/surgery` | 60 | 8,486 | ✅ | Nothing missing. |
+| `code/modules/tgs` | 1 | 10 | ✅ | The hosting tool's hooks, which only BYOND has. |
+| `code/modules/tgui` | 20 | 1,176 | ✅ | Replaced by the port's windows. |
+| `code/modules/tooltip` | 1 | 125 | ✅ | Nothing missing. |
+| `code/modules/unit_tests` | 1 | 14 | ✅ | The port has its own tests. |
+| `code/modules/uplink` | 3 | 1,997 | ✅ | Nothing missing. |
+| `code/modules/vehicles` | 15 | 1,631 | ✅ | Nothing missing. |
+| `code/modules/vending` | 30 | 2,391 | ✅ | Nothing missing. |
+| `code/modules/zombie` | 2 | 172 | ✅ | Nothing missing. |
+| `code/world.dm` | 1 | 15 | ✅ | BYOND's world settings. |
+| `interface/interface.dm` | 1 | 217 | ✅ | BYOND's menus. Their links are the buttons above the stat panel. |
+| `interface/menu.dm` | 1 | 118 | ✅ | BYOND's menus. |
+| `interface/stylesheet.dm` | 1 | 188 | ✅ | The chat's styles were carried over before. |
+
 Add everything else too
+
+Found on the way:
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Bounties for plants and slimes were never offered | ✅ | They had no description, and the console leaves those out. |
+| Storage sent its contents to a window that didn't exist | ✅ | The leftover kind of window is gone. |
+| What the original has but never uses | ➖ | Not ported, since nothing in the game makes them: shadow mend and the void price, Inath-neq's endowment, the beetlejuice component, the component injector, and the end credits, which need a `contributors.dmi` that /vm/station doesn't have. |
+| Ethanol that washes the ink off paper | ➖ | Whoever splashes it isn't told. The paper is clean. |
+
+Tested by `test/twelfth_round.test.ts`, `test/twelfth_round_items.test.ts`, `test/aux_base.test.ts` and `test/one_click.test.ts`.

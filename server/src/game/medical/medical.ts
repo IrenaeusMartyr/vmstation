@@ -9,6 +9,7 @@ import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { resolvedVars } from "../../engine/typetree";
 import { escapeHtml } from "../../engine/atom";
 import { registerType } from "../../engine/registry";
+import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { Machinery, NOPOWER, BROKEN, MAINT } from "../machinery/machinery";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
@@ -351,7 +352,7 @@ export class Sleeper extends Machinery implements UIHost {
     }
     const v = resolvedVars(this.type);
     this.efficiency = Number(v.efficiency ?? 1) * E;
-    this.minHealth = Number(v.min_health ?? -25) * E;
+    this.minHealth = Number(v.minHealth ?? -25) * E;
     this.availableChems = [];
     for (let i = 0; i < I; i++) {
       // possible_chems[i] past the end of the list is a runtime that ends RefreshParts there
@@ -363,7 +364,7 @@ export class Sleeper extends Machinery implements UIHost {
   }
 
   private get initialIconState(): string {
-    return String(resolvedVars(this.type).icon_state ?? "sleeper");
+    return String(resolvedVars(this.type).iconState ?? "sleeper");
   }
 
   override updateIconState() {
@@ -660,6 +661,18 @@ export class DnaScanner extends Machinery {
 }
 
 registerType("/obj/item/healthanalyzer", HealthAnalyzer);
+/** /obj/machinery/sleeper/survival_pod: its cover closes over it */
+class SurvivalPodSleeper extends Sleeper {
+  override type = "/obj/machinery/sleeper/survival_pod";
+  override updateIconState() {}
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (!this.stateOpen) o.push({ icon: this.icon, state: "sleeper_cover" });
+    return o;
+  }
+}
+
 registerType("/obj/machinery/sleeper", Sleeper);
+registerType("/obj/machinery/sleeper/survival_pod", SurvivalPodSleeper);
 registerType("/obj/machinery/sleeper/syndie/fullupgrade", FullUpgradeSleeper);
 registerType("/obj/machinery/dna_scannernew", DnaScanner);

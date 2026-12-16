@@ -52,6 +52,11 @@ export class MechBayPort extends Machinery {
     this.rechargingTurf = this.loc?.isTurf() ? (this.loc as Turf).getStep(this.dir) : null;
   }
 
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    this.rechargingTurf = this.getTurf()?.getStep(this.dir) ?? null;
+  }
+
   /** RefreshParts() */
   refreshParts() {
     let MC = 0;

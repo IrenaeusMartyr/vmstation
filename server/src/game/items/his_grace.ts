@@ -278,6 +278,7 @@ defineStatus({
   duration: -1,
   tickInterval: 4,
   alert: "his_grace",
+  alertDesc: (s) => `His Grace hungers, and you must feed Him.<br><font size=3><b>Current Bloodthirst: ${Number(s.data.bloodlust ?? 0)}</b></font><br>Becomes undroppable at <b>${HIS_GRACE_FAMISHED}</b><br>Will consume you at <b>${HIS_GRACE_CONSUME_OWNER}</b>`,
   apply: (s) => {
     log(LogCategory.Attack, `${s.owner.userkey ?? s.owner.name} gained His Grace's stun immunity`);
     s.owner.addStunAbsorption("hisgrace", Infinity, 3, "", "His Grace protects you from the stun!");

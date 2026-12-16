@@ -25,7 +25,7 @@ test("keybindings", async () => {
   };
   const heard = (m: any, text: string) => chat.get(m)!.some((s) => s.includes(text));
   const client = (m: any) => {
-    const base: any = { userkey: "keys", mob: m, rank: null, keysHeld: new Map(), lastTurn: 0, adminhelpBlocked: false, sent: [] as string[], toChat: (s: string) => m.toChat(s) };
+    const base: any = { userkey: "keys", mob: m, rank: null, inPanel: false, keysHeld: new Map(), lastTurn: 0, adminhelpBlocked: false, sent: [] as string[], toChat: (s: string) => m.toChat(s) };
     base.send = (type: string, d: any) => base.sent.push(`${type}:${JSON.stringify(d)}`);
     const p: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}) });
     m.client = p;
@@ -127,6 +127,7 @@ test("keybindings", async () => {
   const wire = world.spawn<any>("/obj/item/wirecutters", H.loc);
   H.putInActiveHand(wire);
   press(p, "E");
+  await new Promise((done) => setImmediate(done));
   assert.ok(wire.loc === belt, `wirecutters in the belt: ${chat.get(H)!.slice(-3).join(" | ")}`);
 
   // F12 cycles the HUD style
@@ -142,6 +143,16 @@ test("keybindings", async () => {
   assert.ok(p.sent.some((s: string) => s.startsWith("open:say") && s.includes("adminhelp")));
   press(p, "F3");
   assert.ok(!p.sent.some((s: string) => s.includes("asay")), "not an admin");
+  // F8, for admins
+  p.rank = "Host";
+  p.isAdmin = p.checkRights = () => true;
+  const seenAt = H.invisibility;
+  press(p, "F8");
+  assert.equal(H.invisibility, 60, "invisimin");
+  press(p, "F8");
+  assert.equal(H.invisibility, seenAt);
+  p.rank = null;
+  p.isAdmin = p.checkRights = () => false;
 
   // The cyborg's module keys, and its 4 cycling its intents left
   const R = spawn("/mob/living/silicon/robot");

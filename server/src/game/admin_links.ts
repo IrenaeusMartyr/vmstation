@@ -25,12 +25,17 @@ export function adminFullMonty(M: Mob): string {
  *  individual logs and smite links */
 export function adminFullMontyNoname(M: Mob): string {
   const vv = `(<a href='#' data-action='ui' data-ui='vv' data-act='topic' data-p='${escapeHtml(JSON.stringify({ Vars: M.id }))}'>VV</a>)`;
-  return `${holderLink({ adminmoreinfo: M.id }, "?")} ${holderLink({ adminplayeropts: M.id }, "PP")} ${vv} ${holderLink({ subtlemessage: M.id }, "SM")} ${holderLink({ adminplayerobservefollow: M.id }, "FLW")} ${holderLink({ traitor: M.id }, "TP")} ${holderLink({ individuallog: M.id }, "LOGS")} ${holderLink({ adminsmite: M.id }, "SMITE")}`;
+  return `${holderLink({ adminmoreinfo: M.id }, "?")} ${holderLink({ adminplayeropts: M.id }, "PP")} ${vv} ${holderLink({ subtlemessage: M.id }, "SM")} ${adminFlw(M)} ${holderLink({ traitor: M.id }, "TP")} ${holderLink({ individuallog: M.id }, "LOGS")} ${holderLink({ adminsmite: M.id }, "SMITE")}`;
 }
 
 /** ADMIN_SC(): spawn a cookie */
 export function adminSc(M: Mob): string {
   return holderLink({ adminspawncookie: M.id }, "SC");
+}
+
+/** ADMIN_FLW(): orbit it */
+export function adminFlw(A: Atom): string {
+  return holderLink({ adminplayerobservefollow: A.id }, "FLW");
 }
 
 /** ADMIN_LOOKUPFLW(): the name with the more info and follow links */
@@ -46,6 +51,11 @@ export function adminJmp(A: Atom): string {
 /** ADMIN_VERBOSEJMP(): the area and coordinates, and the jump link */
 export function adminVerboseJmp(A: Atom | null | undefined): string {
   return A ? `${areaCoord(A)} ${adminJmp(A)}` : "nonexistent location";
+}
+
+/** ADMIN_RETRIEVE_BOH_ITEMS() */
+export function adminRetrieveBohItems(tear: Atom): string {
+  return holderLink({ retrieveboh: tear.id }, "RETRIEVE CONSUMED ITEMS");
 }
 
 /** The admins' copy of a message sent from a communications console; every console's cooldown starts over */

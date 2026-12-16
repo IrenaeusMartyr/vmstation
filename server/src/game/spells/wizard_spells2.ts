@@ -482,6 +482,19 @@ export class ShapeshiftHolder extends Obj {
     this.shape = null;
     super.destroy();
   }
+  /** Out of the shape it belongs in, or emptied: the caster is themself again */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    if (this.stored && !this.restoring) this.restore();
+  }
+  override handleAtomDel(A: Atom) {
+    super.handleAtomDel(A);
+    if (A === this.stored && !this.restoring) this.restore();
+  }
+  override exited(AM: Movable, newLoc: Atom | null) {
+    super.exited(AM, newLoc);
+    if (AM === this.stored && !this.restoring) this.restore();
+  }
   /** casterDeath(): something killed the stored caster directly */
   casterDeath() {
     if (this.source?.revertOnDeath) this.restore(true);

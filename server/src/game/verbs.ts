@@ -1,5 +1,6 @@
 // verbs! The clickable commands in the stat panel tabs (OOC, IC, Ghost, Admin...) and the right click menu
 // The registry loads first: the modules below lead round to ones registering verbs as they load
+import { distance } from "../engine/movable";
 import { prompts } from "./input";
 import { refused } from "./refusals";
 import { VERBS, addVerb, type Verb } from "./verb_registry";
@@ -114,12 +115,18 @@ export function statTabsFor(p: Player): StatTab[] {
 export const adminContextItems: ((p: Player, target: Atom) => ContextItem[])[] = [];
 
 /** The verbs one atom offers on the right click menu */
+/** /obj/item/verb/move_to_top(): an item on the floor here or next to you */
+function canMoveToTop(mob: Mob, target: Atom): target is Item {
+  if (!(target instanceof Item) || !target.loc?.isTurf() || mob.z !== target.z || distance(mob, target) > 1) return false;
+  return !mob.stat && !mob.restrained() && (!(mob instanceof Living) || mob.mobilityItem);
+}
 function contextItems(p: Player, target: Atom) {
   const mob = p.mob!;
   const id = target.id;
   const items: ContextItem[] = [{ label: "Examine", verb: "examine", args: { id } }];
   // verb_pickup(): set src in oview(1), on the floor next to you
   if (mob instanceof Living && target instanceof Item && !target.anchored && target.loc?.isTurf() && mob.adjacent(target)) items.push({ label: "Pick up", verb: "pickup", args: { id } });
+  if (canMoveToTop(mob, target)) items.push({ label: "Move To Top", verb: "move_to_top", args: { id } });
   if (mob instanceof Living && mob.hasPullVerb && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
   if (!p.inPanel) items.push({ label: "Point To", verb: "point", args: { id } });
   if (!p.inPanel) for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
@@ -222,6 +229,10 @@ const HIDDEN: Verb[] = [
     if (m.getActiveHeld()) return;
     world.events.emit("touched", t, m, null);
     t.attackHand(m);
+  } },
+  { name: "move_to_top", label: "Move To Top", category: "hidden", run: (p, a) => {
+    const t = world.get(Number(a.id));
+    if (t && p.mob && canMoveToTop(p.mob, t)) t.moveToTop();
   } },
   { name: "point", label: "Point", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob && canSeeAtom(p.mob, t)) p.mob.pointed(t); } },
   { name: "orbit", label: "Orbit", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Observer) p.mob.orbit(t); } },

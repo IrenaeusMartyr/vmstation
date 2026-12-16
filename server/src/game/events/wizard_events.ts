@@ -543,7 +543,7 @@ class WizImposter extends RoundEvent {
     for (const M of [...wizards]) {
       const W = M.current;
       if (!(W instanceof Human)) continue;
-      const candidates = await pollGhostCandidates("Would you like to be an imposter wizard?", SpecialRole.Wizard, null);
+      const candidates = await pollGhostCandidates("Would you like to be an imposter wizard?", SpecialRole.Wizard);
       // Sad trombone: pick() from no candidates is a runtime error that ends the event
       if (!candidates.length) return;
       const C = pick(candidates);

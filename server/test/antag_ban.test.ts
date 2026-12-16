@@ -10,7 +10,7 @@ test("antag ban replacement", async () => {
   const { world } = await import("../src/engine/world");
   const { mindOf } = await import("../src/game/mind");
   const { Traitor } = await import("../src/game/antag/traitor");
-  const { answerPoll } = await import("../src/game/ghost_poll");
+  const { prompts } = await import("../src/game/input");
   await bootGame();
   const floor = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
   const stub = (userkey: string, mob: any, chat: string[]) => {
@@ -38,10 +38,7 @@ test("antag ban replacement", async () => {
   const ghostChat: string[] = [];
   const volunteer = stub("volunteer", ghost, ghostChat);
   const poll = new Promise<void>((resolve) => {
-    volunteer.toChat = (m: string) => {
-      const id = /data-poll='(\d+)'/.exec(m)?.[1];
-      if (id) answerPoll(volunteer, Number(id)), resolve();
-    };
+    prompts.askuser = async (p: any) => (p === volunteer ? (resolve(), "Yes") : "No");
   });
   mindOf(body).addAntagDatum(new Traitor());
   await poll;

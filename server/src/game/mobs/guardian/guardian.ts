@@ -454,7 +454,7 @@ async function guardianReset(L: Living) {
     return;
   }
   L.toChat(`<span class='holoparasite'>You attempt to reset <font color="${G.nameDatum.colour}"><b>${e(G.realName)}</b></font>'s personality...</span>`);
-  const candidates = await pollGhostCandidates(`Do you want to play as ${L.realName}'s ${G.realName}?`, ROLE_PAI, null, 10);
+  const candidates = await pollGhostCandidates(`Do you want to play as ${L.realName}'s ${G.realName}?`, ROLE_PAI, { seconds: 10 });
   if (!candidates.length) {
     L.toChat(`<span class='holoparasite'>There were no ghosts willing to take control of <font color="${G.nameDatum.colour}"><b>${e(G.realName)}</b></font>. Looks like you're stuck with it for now.</span>`);
     return;
@@ -537,7 +537,7 @@ export class GuardianCreator extends Item {
     }
     this.used = true;
     user.toChat(this.useMessage);
-    const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, null, 10, POLL_IGNORE_HOLOPARASITE);
+    const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, { seconds: 10, ignoreCategory: POLL_IGNORE_HOLOPARASITE });
     if (candidates.length) {
       const C = pick(candidates);
       await this.spawnGuardian(user, C.userkey);

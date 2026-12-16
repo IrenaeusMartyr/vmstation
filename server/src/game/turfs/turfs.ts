@@ -1781,7 +1781,27 @@ registerType("/turf/open", OpenTurf);
 registerType("/turf/open/space", Space);
 registerType("/turf/open/floor", Floor);
 registerType("/turf/open/floor/plating", Plating);
+/** /turf/open/floor/plating/asteroid/snow: heat melts it, and what's under it is easier to walk on */
+class SnowFloor extends AsteroidFloor {
+  override type = "/turf/open/floor/plating/asteroid/snow";
+  override burnTile() {
+    if (this.burnt) return;
+    this.visibleMessage(`<span class='danger'>${escapeHtml(this.theName(true))} melts away!.</span>`);
+    this.slowdown = 0;
+    this.burnt = true;
+    this.iconState = "snow_dug";
+    this.changed();
+  }
+}
+/** /turf/open/floor/plating/asteroid/snow/ice */
+class IcySnowFloor extends SnowFloor {
+  override type = "/turf/open/floor/plating/asteroid/snow/ice";
+  override burnTile() {}
+}
+
 registerType("/turf/open/floor/plating/asteroid", AsteroidFloor);
+registerType("/turf/open/floor/plating/asteroid/snow", SnowFloor);
+registerType("/turf/open/floor/plating/asteroid/snow/ice", IcySnowFloor);
 registerType("/turf/open/floor/engine", EngineFloor);
 registerType("/turf/open/floor/holofloor", HoloFloor);
 registerType("/turf/closed", ClosedTurf);

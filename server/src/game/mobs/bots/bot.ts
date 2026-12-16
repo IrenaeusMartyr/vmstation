@@ -89,18 +89,34 @@ export class NavBeacon extends Machinery {
     super.initialize();
     this.setCodes();
     hideUnderfloor(this);
+    this.register();
+    this.updateIcon();
+  }
+  override destroy() {
+    this.unregister(this.z);
+    super.destroy();
+  }
+  /** On the patrol list of its level, and the list of places to deliver to */
+  private register() {
     if (this.codes.patrol) {
       let set = navbeacons.get(this.z);
       if (!set) navbeacons.set(this.z, (set = new Set()));
       set.add(this);
     }
     if (this.codes.delivery) deliveryBeaconList.add(this);
-    this.updateIcon();
   }
-  override destroy() {
-    navbeacons.get(this.z)?.delete(this);
+  private unregister(z: number) {
+    navbeacons.get(z)?.delete(this);
     deliveryBeaconList.delete(this);
-    super.destroy();
+  }
+  override onTransitZ(oldZ: number, newZ: number) {
+    this.unregister(oldZ);
+    this.register();
+    super.onTransitZ(oldZ, newZ);
+  }
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    hideUnderfloor(this);
   }
   /** set_codes(): "tag1;tag2" or "tag1=value;tag2=value" */
   setCodes() {

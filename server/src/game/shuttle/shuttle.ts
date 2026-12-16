@@ -4,11 +4,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NORTH, SOUTH, EAST, WEST, turnDir, type Overlay } from "@vmstation/shared";
-import { Obj, EMAGGED } from "../../engine/obj";
+import { Obj, EMAGGED, INDESTRUCTIBLE } from "../../engine/obj";
 import { escapeHtml, NOJAUNT_1, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
-import { MOVE_FORCE_EXTREMELY_STRONG, type Movable } from "../../engine/movable";
+import { MOVE_FORCE_EXTREMELY_STRONG, Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { world, type MapJson } from "../../engine/world";
 import { typeExists } from "../../engine/typetree";
@@ -54,14 +54,6 @@ function rotate(dx: number, dy: number, deg: number): [number, number] {
   }
 }
 
-function rotateDir(dir: number, deg: number) {
-  let out = 0;
-  for (const d of [NORTH, EAST, SOUTH, WEST]) {
-    if (!(dir & d)) continue;
-    out |= DIR_AT[(((ANGLE[d] + deg) % 360) + 360) % 360];
-  }
-  return out || dir;
-}
 
 export class DockingPort extends Obj {
   override singularityAct(): number {
@@ -93,6 +85,16 @@ export class DockingPort extends Obj {
     this.mapId ??= String(stationaryCount);
     if (this.name === "dock") this.name = `dock${stationaryCount}`;
     docks.set(String(this.mapId), this);
+  }
+}
+
+/** /obj/docking_port/stationary/public_mining_dock: stays behind when the mining base leaves, and from then on the mining shuttles can dock there */
+export class PublicMiningDock extends DockingPort {
+  override type = "/obj/docking_port/stationary/public_mining_dock";
+  enable() {
+    if (docks.get(String(this.mapId)) === this) docks.delete(String(this.mapId));
+    this.mapId = "mining_public";
+    docks.set(this.mapId, this);
   }
 }
 
@@ -360,7 +362,7 @@ function isStationaryPort(a: import("../../engine/atom").Atom) {
 }
 /** Doesn't leave with the shuttle: the spot's docking ports, and camera mobs (move_on_shuttle) */
 function staysBehind(a: import("../../engine/atom").Atom) {
-  return isStationaryPort(a) || (a instanceof Mob && !a.moveOnShuttle);
+  return isStationaryPort(a) || (a instanceof Mob && !a.moveOnShuttle) || (a.isType("/obj/structure/ladder") && !!((a as Obj).resistanceFlags & INDESTRUCTIBLE));
 }
 
 interface Tile {
@@ -808,16 +810,20 @@ export class Shuttle {
   moveTo(x: number, y: number, z: number, dir: number, dockId: string | null, movementDirection = 0) {
     // Things aboard are thrown the way the shuttle came from unless told otherwise
     movementDirection ||= turnDir(this.preferredDirection, 180);
-    const moved: Movable[] = [];
+    const moved: { thing: Movable; from: Turf }[] = [];
     const angle = (ANGLE[dir] ?? 0) - (ANGLE[this.templateDir] ?? 0);
     const deltaAngle = angle - this.angle;
+    for (const t of this.turfs()) for (const m of [...t.contents] as Movable[]) {
+      if (m instanceof PublicMiningDock) m.enable();
+      else if (!staysBehind(m) && !m.destroyed) m.beforeShuttleMove();
+    }
     // 1. Collect what's on the shuttle now
-    const cargo: { tile: Tile; type: string; vars: Record<string, unknown>; area: Area; things: Movable[]; air: GasMixture | null }[] = [];
+    const cargo: { tile: Tile; from: Turf; type: string; vars: { dir: number; decals?: Overlay[] }; area: Area; things: Movable[]; air: GasMixture | null }[] = [];
     for (const tile of this.tiles) {
       const [ox, oy] = this.worldPos(tile);
       const t = world.turfAt(ox, oy, this.z);
       if (!t) continue;
-      cargo.push({ tile, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: t.contents.filter((c) => !staysBehind(c)) as Movable[], air: airOf(t)?.copy() ?? null });
+      cargo.push({ tile, from: t, type: t.type, vars: { dir: t.dir, decals: (t as any).decals }, area: t.area, things: t.contents.filter((c) => !staysBehind(c)) as Movable[], air: airOf(t)?.copy() ?? null });
     }
     // 2. Put the old spot back the way it was
     for (const c of cargo) {
@@ -869,19 +875,19 @@ export class Shuttle {
       const t = world.turfAt(nx, ny, z);
       if (!t) continue;
       this.underlying.set(`${nx},${ny}`, { type: t.type, area: t.area });
-      const fresh = t.changeTurf(c.type, { dir: rotateDir(Number(c.vars.dir) || 2, deltaAngle) });
-      if (Array.isArray(c.vars.decals)) (fresh as any).decals = c.vars.decals;
+      const fresh = t.changeTurf(c.type, { dir: turnDir(Number(c.vars.dir) || 2, deltaAngle) });
+      // The decals turn with the turf under them (rotate_react())
+      if (Array.isArray(c.vars.decals)) (fresh as Turf & { decals: Overlay[] }).decals = c.vars.decals.map((d) => (d.dir ? { ...d, dir: turnDir(d.dir, deltaAngle) } : d));
       // The air on the shuttle comes along for the ride
       if (fresh instanceof OpenTurf && c.air) fresh.air = c.air;
       setArea(fresh, c.area);
       for (const m of c.things) {
         m.loc = fresh;
         fresh.contents.push(m);
-        m.dir = rotateDir(m.dir, deltaAngle);
         m.glideMs = 0;
         m.moveVersion++;
         m.changed();
-        moved.push(m);
+        moved.push({ thing: m, from: c.from });
       }
     }
     this.x = x;
@@ -889,6 +895,7 @@ export class Shuttle {
     this.z = z;
     this.angle = angle;
     this.currentDock = dockId;
+    for (const { thing, from } of moved) if (!thing.destroyed && thing.loc) thing.afterShuttleMove(from, deltaAngle);
     for (const t of this.turfs()) airUpdateTurf(t, true);
     // shuttleRotate(): everything aboard smooths again where it landed, and so does what it landed beside
     for (const t of this.turfs()) {
@@ -901,8 +908,8 @@ export class Shuttle {
     }
     // mob/afterShuttleMove(): the bump shakes the view of everyone aboard, a quarter as much for the buckled
     const shakeForce = Math.max(this.movementForce.THROW, this.movementForce.KNOCKDOWN);
-    for (const m of moved) if (m instanceof Mob) shakeCamera(m, m.buckledTo ? shakeForce * 0.25 : shakeForce, 1);
-    for (const m of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
+    for (const { thing: m } of moved) if (m instanceof Mob) shakeCamera(m, m.buckledTo ? shakeForce * 0.25 : shakeForce, 1);
+    for (const { thing: m } of moved) if (!m.destroyed) this.lateShuttleMove(m, movementDirection);
     log(LogCategory.Shuttle, `${this.name} (${this.id}) moved to ${dockId ? docks.get(dockId)?.name ?? dockId : "transit"} at ${x},${y},${z}`);
   }
 
@@ -1145,7 +1152,7 @@ export class Shuttle {
         if (!dock.corner) for (const thing of [...t.contents]) if (!isStationaryPort(thing)) thing.qdel();
         let fresh = t;
         if (turfDef && !turfDef.type.startsWith("/turf/template_noop") && typeExists(turfDef.type)) {
-          fresh = t.changeTurf(turfDef.type, { ...(turfDef.vars ?? {}), dir: rotateDir(Number(turfDef.vars?.dir ?? 2), sh.angle) });
+          fresh = t.changeTurf(turfDef.type, { ...(turfDef.vars ?? {}), dir: turnDir(Number(turfDef.vars?.dir ?? 2), sh.angle) });
         }
         const area = world.getArea(areaDef.type, areaDef.vars);
         sh.area = area;
@@ -1153,13 +1160,7 @@ export class Shuttle {
         for (const a of cell) {
           if (a.type.startsWith("/turf") || a.type.startsWith("/area") || !typeExists(a.type)) continue;
           const thing = world.spawn(a.type, fresh, a.vars);
-          thing.dir = rotateDir(thing.dir, sh.angle);
-          // Pixel offsets rotate too (wall mounted stuff)
-          if (sh.angle) {
-            const [rx, ry] = rotate(thing.pixelX, thing.pixelY, sh.angle);
-            thing.pixelX = rx;
-            thing.pixelY = ry;
-          }
+          if (sh.angle && thing instanceof Movable) thing.shuttleRotate(sh.angle);
         }
       }
     }
@@ -1323,4 +1324,5 @@ export class TransitTurf extends Space {
 
 registerType("/obj/docking_port", DockingPort);
 registerType("/obj/docking_port/stationary/random", RandomDock);
+registerType("/obj/docking_port/stationary/public_mining_dock", PublicMiningDock);
 registerType("/turf/open/space/transit", TransitTurf);

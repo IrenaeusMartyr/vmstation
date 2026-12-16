@@ -25,13 +25,13 @@ import { ghostize } from "../mobs/observer";
 import { Living } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
 import { Flash, flashLightingFx } from "../items/flash";
-import { airOf } from "../atmos/air";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { prob, theName } from "../util";
 import type { Overlay } from "@vmstation/shared";
 import { recursiveOrganCheck } from "../medical/organs";
 import { newStack } from "../items/items";
+import { addFingerprint } from "../forensics";
 
 // ---- mass drivers: the piston that yeets stuff into space (original mass_driver.dm) ----
 export class MassDriver extends Machinery {
@@ -110,9 +110,32 @@ export class Igniter extends Machinery {
 export class Sparker extends Machinery {
   override type = "/obj/machinery/sparker";
   lastSpark = 0;
+  /** disable: a screwdriver has its connection undone */
+  disabled = false;
+  override powerChange() {
+    super.powerChange();
+    this.iconState = this.powered() && !this.disabled ? "migniter" : "migniter-p";
+  }
+  override attackBy(W: Item, user: Mob): boolean | Promise<boolean> {
+    if (!W.isTool("screwdriver")) return super.attackBy(W, user);
+    addFingerprint(this, user);
+    this.disabled = !this.disabled;
+    if (this.disabled) {
+      user.visibleMessage(`${escapeHtml(user.name)} has disabled ${escapeHtml(theName(this.name))}!`, `<span class='notice'>You disable the connection to ${escapeHtml(theName(this.name))}.</span>`);
+      this.iconState = "migniter-d";
+    } else {
+      user.visibleMessage(`${escapeHtml(user.name)} has reconnected ${escapeHtml(theName(this.name))}!`, `<span class='notice'>You fix the connection to ${escapeHtml(theName(this.name))}.</span>`);
+      this.iconState = this.powered() ? "migniter" : "migniter-p";
+    }
+    return true;
+  }
+  override attackAI() {
+    if (this.anchored) this.ignite();
+    return true;
+  }
   ignite() {
-    if (this.stat & NOPOWER || Date.now() - this.lastSpark < 5000) return;
-    this.lastSpark = Date.now();
+    if (!this.powered() || this.disabled || (this.lastSpark && world.time < this.lastSpark + 50)) return;
+    this.lastSpark = world.time;
     world.fx({ kind: "flick", id: this.id, state: "migniter-spark", duration: 500 }, this);
     doSparks(2, true, this);
     this.usePowerOnce(1000);
@@ -623,199 +646,6 @@ export class TurretControl extends Machinery implements UIHost {
   }
 }
 
-// ---- smartfridges (kitchen_machinery/smartfridge.dm): each kind takes its own sort of thing ----
-const CHEMFRIDGE = ["/obj/item/reagent_containers/syringe", "/obj/item/reagent_containers/glass/bottle", "/obj/item/reagent_containers/glass/beaker", "/obj/item/reagent_containers/spray", "/obj/item/reagent_containers/medigel", "/obj/item/reagent_containers/chem_pack"];
-const hasReagents = (o: Item) => ((o as Item & { reagents?: { total: number } }).reagents?.total ?? 0) > 0;
-export class SmartFridge extends Machinery implements UIHost {
-  override type = "/obj/machinery/smartfridge";
-  maxNOfItems = 1500;
-  uiKind = "browse";
-  uiSize: [number, number] = [440, 500];
-  override initialize() {
-    super.initialize();
-    const v = initial(this.type, "maxNOfItems");
-    if (typeof v === "number") this.maxNOfItems = v;
-    // initial_contents
-    const start = initial(this.type, "initialContents") as Record<string, number> | undefined;
-    if (start && typeof start === "object") for (const [path, n] of Object.entries(start)) for (let i = 0; i < Number(n); i++) if (typeExists(path)) world.spawn(path, this);
-  }
-  /** accept_check() */
-  acceptCheck(o: Item): boolean {
-    if (this.isType("/obj/machinery/smartfridge/drinks")) return o.isType("/obj/item/reagent_containers") && hasReagents(o) && (o.isType("/obj/item/reagent_containers/glass") || o.isType("/obj/item/reagent_containers/food/drinks") || o.isType("/obj/item/reagent_containers/food/condiment"));
-    if (this.isType("/obj/machinery/smartfridge/food")) return o.isType("/obj/item/reagent_containers/food/snacks");
-    if (this.isType("/obj/machinery/smartfridge/extract")) return o.isType("/obj/item/slime_extract") || o.isType("/obj/item/slime_scanner");
-    if (this.isType("/obj/machinery/smartfridge/organ")) return o.isType("/obj/item/organ");
-    if (this.isType("/obj/machinery/smartfridge/disks")) return o.isType("/obj/item/disk");
-    if (this.isType("/obj/machinery/smartfridge/chemistry")) {
-      if (o.isType("/obj/item/storage/pill_bottle")) return o.contents.length > 0 && o.contents.every((c) => c instanceof Item && this.acceptCheck(c));
-      if (!o.isType("/obj/item/reagent_containers")) return false;
-      if (o.isType("/obj/item/reagent_containers/pill")) return true;
-      return hasReagents(o) && CHEMFRIDGE.some((t) => o.isType(t));
-    }
-    if (this.isType("/obj/machinery/smartfridge/survival_pod")) return true;
-    return o.isType("/obj/item/reagent_containers/food/snacks/grown") || o.isType("/obj/item/seeds") || o.isType("/obj/item/grown");
-  }
-  load(o: Item, user: Mob | null) {
-    if (user && o.loc === user && !user.unequip(o, true)) return false;
-    if (o.loc && o.loc !== this && !o.loc.isTurf() && !user) (o.loc as Atom & { remove?(i: Item): void }).remove?.(o);
-    o.forceMove(this);
-    return true;
-  }
-  override attackBy(item: Item, user: Mob) {
-    if (item.isTool("wrench") || item.isTool("screwdriver") || item.isTool("crowbar")) return super.attackBy(item, user);
-    if (!this.stat) {
-      if (this.contents.length >= this.maxNOfItems) return user.toChat(`<span class='warning'>${escapeHtml(this.name)} is full!</span>`), true;
-      if (this.acceptCheck(item)) {
-        this.load(item, user);
-        user.visibleMessage(`${escapeHtml(user.name)} has added ${escapeHtml(item.name)} to ${escapeHtml(this.name)}.`, `<span class='notice'>You add ${escapeHtml(item.name)} to ${escapeHtml(this.name)}.</span>`);
-        this.loaded();
-        return true;
-      }
-      if (item.isType("/obj/item/storage/bag")) {
-        let n = 0;
-        for (const g of [...item.contents]) {
-          if (this.contents.length >= this.maxNOfItems) break;
-          if (g instanceof Item && this.acceptCheck(g)) {
-            g.forceMove(this);
-            n++;
-          }
-        }
-        if (!n) return user.toChat(`<span class='warning'>There is nothing in ${escapeHtml(item.name)} to put in ${escapeHtml(this.name)}!</span>`), true;
-        user.visibleMessage(`${escapeHtml(user.name)} loads ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.`, `<span class='notice'>You ${this.contents.length >= this.maxNOfItems ? "fill" : "load"} ${escapeHtml(this.name)} with ${escapeHtml(item.name)}.</span>`);
-        if (item.contents.length) user.toChat("<span class='warning'>Some items are refused.</span>");
-        this.loaded();
-        return true;
-      }
-    }
-    if (user.intent !== "harm") {
-      user.toChat(`<span class='warning'>${escapeHtml(this.name)} smartly refuses ${escapeHtml(item.name)}.</span>`);
-      return true;
-    }
-    return super.attackBy(item, user);
-  }
-  loaded() {
-    updateUIs(this);
-    this.updateIcon();
-  }
-  /** dispense() */
-  dispense(o: Item, m: Mob) {
-    o.forceMove(this.getTurf());
-    if (m.adjacent(this)) m.putInHands(o);
-  }
-  uiTitle() {
-    return this.name;
-  }
-  uiData() {
-    const groups = new Map<string, Item[]>();
-    for (const c of this.contents) if (c instanceof Item) {
-      if (!groups.has(c.name)) groups.set(c.name, []);
-      groups.get(c.name)!.push(c);
-    }
-    const link = (label: string, act: string, p: Record<string, unknown>) => `<a href='#' data-act='${act}' data-p='${escapeHtml(JSON.stringify(p))}'>${escapeHtml(label)}</a>`;
-    let html = "";
-    if (this.isType("/obj/machinery/smartfridge/drying_rack")) html += `<div class='statusDisplay'>${link((this as unknown as DryingRack).drying ? "Stop drying" : "Dry", "Dry", {})}</div>`;
-    html += "<div class='statusDisplay'>";
-    for (const [name, items] of groups) html += `${escapeHtml(name)} (${items.length}) ${link(this.isType("/obj/machinery/smartfridge/drying_rack") ? "Take" : "Vend", "Release", { name, amount: 1 })} ${items.length > 1 ? link("All", "Release", { name, amount: items.length }) : ""}<br>`;
-    if (!groups.size) html += `${escapeHtml(this.name)} is empty.`;
-    return { html: html + "</div>" };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "Release") {
-      const items = this.contents.filter((c): c is Item => c instanceof Item && c.name === params.name);
-      const n = Math.min(items.length, Math.max(1, Number(params.amount) || 1));
-      for (const o of items.slice(0, n)) this.dispense(o, user);
-      this.updateIcon();
-      return true;
-    }
-    return false;
-  }
-}
-registerUI("smartfridge", (p, action, params) => {
-  const f = world.get(Number(params.m));
-  const it = world.get(Number(params.item));
-  if (!(f instanceof SmartFridge) || !(it instanceof Item) || it.loc !== f || !p.mob?.adjacent(f)) return;
-  f.dispense(it, p.mob);
-});
-
-/** The drying rack: dries plants, food and leather, one at a time */
-export class DryingRack extends SmartFridge {
-  override type = "/obj/machinery/smartfridge/drying_rack";
-  /** exchange_parts(): no parts to exchange */
-  override exchangeParts(): boolean {
-    return false;
-  }
-  drying = false;
-  override acceptCheck(o: Item) {
-    if (o.isType("/obj/item/reagent_containers/food/snacks")) {
-      const d = initial(o.type, "driedType");
-      return !!d && d !== -1 || (o as Item & { driedType?: unknown }).driedType !== undefined && (o as Item & { driedType?: unknown }).driedType !== null && (o as Item & { driedType?: unknown }).driedType !== -1;
-    }
-    return o.isType("/obj/item/stack/sheet/wetleather");
-  }
-  override powerChange() {
-    super.powerChange();
-    if (this.stat & NOPOWER) this.toggleDrying(true);
-    this.updateIcon();
-  }
-  override uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "Dry") {
-      this.toggleDrying(false);
-      return true;
-    }
-    return super.uiAct(user, action, params);
-  }
-  toggleDrying(forceOff: boolean) {
-    this.drying = this.drying || forceOff ? false : true;
-    this.updateIcon();
-  }
-  override buildOverlays() {
-    const o = super.buildOverlays();
-    if (this.drying) o.push({ icon: this.icon, state: "drying_rack_drying", layer: 0.1 });
-    if (this.contents.length) o.push({ icon: this.icon, state: "drying_rack_filled", layer: 0.2 });
-    return o;
-  }
-  override process(seconds: number) {
-    const r = undefined;
-    if (this.drying && this.rackDry()) {
-      updateUIs(this);
-      this.updateIcon();
-    }
-    return r;
-  }
-  /** rack_dry(): one thing at a time */
-  rackDry() {
-    const t = this.getTurf();
-    for (const s of this.contents) {
-      if (!s.isType("/obj/item/reagent_containers/food/snacks")) continue;
-      const raw = (s as Item & { driedType?: unknown }).driedType ?? initial(s.type, "driedType");
-      const dried = typeof raw === "string" ? raw : (raw as { $type?: string } | null)?.$type ?? null;
-      if (!dried || dried === s.type) {
-        s.color = "#ad7257";
-        (s as Item & { dry?: number }).dry = 1;
-        s.forceMove(t);
-      } else {
-        world.spawn(dried, t);
-        s.qdel();
-      }
-      return true;
-    }
-    for (const wl of this.contents) {
-      if (!wl.isType("/obj/item/stack/sheet/wetleather")) continue;
-      world.spawn("/obj/item/stack/sheet/leather", t, { amount: (wl as Item & { amount?: number }).amount ?? 1 });
-      wl.qdel();
-      return true;
-    }
-    return false;
-  }
-  override empAct(severity: number) {
-    super.empAct(severity);
-    // atmos_spawn_air("TEMP=1000")
-    const air = airOf(this.getTurf());
-    if (air) air.temperature = 1000;
-  }
-}
-registerType("/obj/machinery/smartfridge/drying_rack", DryingRack);
-
 // ---- morgue trays + the crematorium (structures/morgue.dm) ----
 /** Body containers (morgues and crematoriums) slide a tray out in front of them; closing it takes everything on
  * the tray inside. Morgues light up by what's in them and beep for a body that can still be cloned */
@@ -1073,5 +903,4 @@ registerType("/obj/machinery/mass_driver", MassDriver);
 registerType("/obj/machinery/igniter", Igniter);
 registerType("/obj/machinery/sparker", Sparker);
 registerType("/obj/machinery/turretid", TurretControl);
-registerType("/obj/machinery/smartfridge", SmartFridge);
 registerType("/obj/structure/bodycontainer", BodyContainer);

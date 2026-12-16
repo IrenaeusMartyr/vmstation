@@ -134,6 +134,12 @@ export class ClonePod extends Machinery {
   paymentDepartment = "MED";
   override occupant: Living | null = null;
 
+  override handleAtomDel(A: Atom) {
+    if (A !== this.occupant) return;
+    this.occupant = null;
+    this.countdown?.stop();
+  }
+
   override initialize() {
     super.initialize();
     this.countdown = world.spawn<Countdown>("/obj/effect/countdown/clonepod", this);
@@ -618,7 +624,7 @@ export class ExperimentalClonePod extends ClonePod {
 
   /** pollCandidatesForMob(): a ghost volunteers for the defective clone, then it settles as any clone does */
   private async pollForClone(H: Human, clonename: string, factions: string[]) {
-    let candidates = await pollGhostCandidates(`Do you want to play as ${clonename}'s defective clone?`, null, null, 10);
+    let candidates = await pollGhostCandidates(`Do you want to play as ${clonename}'s defective clone?`, null, { seconds: 10, ignoreCategory: "defective_clone" });
     if (H.destroyed || !H.loc) candidates = [];
     if (candidates.length) pick(candidates).setMob(H);
     if (this.grabGhostWhen === GrabGhostWhen.Fresh) {

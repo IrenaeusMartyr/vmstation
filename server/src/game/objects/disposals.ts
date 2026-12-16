@@ -275,6 +275,14 @@ export class DisposalPipe extends Structure {
     H.forceMove(this.getTurf());
     return null;
   }
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    this.update();
+  }
+  override shuttleRotate(rotation: number) {
+    super.shuttleRotate(rotation);
+    this.dpdir = CARDINALS.filter((d) => this.dpdir & d).reduce((dirs, d) => dirs | turnDir(d, rotation), 0);
+  }
   /** update(): hidden under intact floor (space never hides pipes) */
   update() {
     const T = this.getTurf() as (Turf & { intact?: boolean }) | null;

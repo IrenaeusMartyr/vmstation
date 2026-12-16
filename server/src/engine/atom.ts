@@ -255,6 +255,11 @@ export class Atom extends Datum {
   flick(state: string, ms?: number) {
     world.fx({ kind: "flick", id: this.id, state, duration: ms }, this);
   }
+  /** flick_overlay_view(): an overlay shown for this many deciseconds */
+  flickOverlay(o: Overlay, duration: number) {
+    this.addOverlay(o);
+    this.addTimer(() => this.cutOverlay(o), duration);
+  }
   /** set iconState based on whatever state you're in */
   updateIconState() {}
   /** COMSIG_ATOM_CANREACH: adds to `next` what someone must reach to reach what's inside */
@@ -553,6 +558,14 @@ export class Atom extends Datum {
   ctrlClick(user: Mob) {
     world.events.emit("clickCtrl", this, user);
     if (user.isType("/mob/living")) (user as Mob & { pulled(AM: Atom): void }).pulled(this);
+  }
+  /** buckle_message_cooldown: the world.time before which whoever is stuck here isn't told again */
+  private buckleMessageCooldown = 0;
+  /** relaymove()'s default: whoever is buckled to this, or inside it, tried to move */
+  refuseMove(user: Mob): void {
+    if (this.buckleMessageCooldown > world.time) return;
+    this.buckleMessageCooldown = world.time + 50;
+    user.toChat(`<span class='warning'>You can't move while buckled to ${escapeHtml(this.name)}!</span>`);
   }
   /** AltClick(): list the contents of its tile in the stat panel, if that tile is in reach */
   altClick(user: Mob) {

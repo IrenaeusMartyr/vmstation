@@ -29,6 +29,9 @@ export class Safe extends Structure implements UIHost {
   override blobAct() {
     return undefined;
   }
+  override handleAtomDel() {
+    updateUIs(this);
+  }
   open = false;
   /** Tumbler positions and where they open, 0 to 71 */
   tumbler1Pos = Math.floor(Math.random() * 72);

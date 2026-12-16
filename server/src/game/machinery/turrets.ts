@@ -3,6 +3,7 @@
 // threat assessment checks records, weapon authorisation, mindshields and anyone who attacked it, and an unlocked
 // panel sets which. Turrets can be built from a frame with an energy gun, moved with a wrench, salvaged when
 // broken, controlled from a turret control panel, and taken over by a silicon with hacking software.
+import { turnDir } from "@vmstation/shared";
 import { BulletAct, EmpProtect } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -106,6 +107,10 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
   faction: string[] = ["turret"];
   cp: Machinery | null = null;
   wallTurretDirection = 0;
+  override shuttleRotate(rotation: number) {
+    super.shuttleRotate(rotation);
+    if (this.wallTurretDirection) this.wallTurretDirection = turnDir(this.wallTurretDirection, rotation);
+  }
   manualControl = false;
   remoteController: Mob | null = null;
   teamColor: string | null = null;

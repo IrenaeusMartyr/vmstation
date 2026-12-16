@@ -42,6 +42,7 @@ test("trash bin, paper frames, puddle and geyser", async () => {
 
   // puddle
   const puddle = world.spawn<any>("/obj/structure/sink/puddle", spots[4]);
+  h.forceMove(spots[4]);
   puddle.attackHand(h);
   assert.equal(puddle.iconState, "puddle-splash");
 

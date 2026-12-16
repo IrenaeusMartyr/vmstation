@@ -2,6 +2,7 @@
 // An MMI takes a brain with someone in it and wakes them up: they can talk (and use its radio) and go on to run a
 // cyborg, an AI core or an exosuit. A positronic brain is an MMI with its own synthetic mind, filled by a ghost who
 // answers its call. Each carries a lawset for the AI it may become; the Syndicate MMI's overrides the core's.
+import { SpecialRole } from "../antag/roles";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import { Stat, type Mob } from "../../engine/mob";
@@ -335,7 +336,7 @@ export class Posibrain extends MMI {
   async activate(user: Mob) {
     const B = this.brainmob;
     if (!B || B.destroyed || this.destroyed || user.destroyed) return;
-    if (this.isOccupied() || user.client?.isRoleBanned("posibrain")) return;
+    if (this.isOccupied() || user.client?.isRoleBanned(SpecialRole.Posibrain)) return;
     // Those who suicided are out for good
     if ((user as Living).suiciding || (user instanceof Observer && (user.body as Living | null)?.suiciding)) {
       user.toChat(`<span class='warning'>${e(this.name)} fizzles slightly. Sadly it doesn't take those who suicided!</span>`);

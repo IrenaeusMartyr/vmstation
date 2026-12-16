@@ -17,6 +17,7 @@ import { antiMagicCheck } from "../combat/anti_magic";
 import { SmokeSpread } from "./smoke";
 import { edgeTarget } from "./edge";
 import { prob } from "../util";
+import { SSaugury } from "../gamemodes/augury";
 
 /** The start, destination and aim of the next rod, read by its New() */
 let pending: { end: Atom | null; aimedAt: Atom | null } | null = null;
@@ -44,6 +45,7 @@ export class ImmovableRod extends Effect {
   override initialize() {
     super.initialize();
     this.zOriginal = this.z;
+    SSaugury.registerDoom(this, 2000);
     this.destination = pending?.end ?? null;
     this.specialTarget = pending?.aimedAt ?? null;
     const special = this.specialTarget?.getTurf();

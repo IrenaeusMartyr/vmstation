@@ -20,6 +20,8 @@ import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { adminLookupFlw } from "../game/admin_links";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { Carbon, Human } from "../game/mobs/human";
+import { VineController } from "../game/events/spacevines";
 import { Living } from "../game/mobs/living";
 import { fullyReplaceCharacterName } from "../game/mobs/naming";
 import { adminTicketLog } from "./ahelp";
@@ -89,7 +91,14 @@ export function locate(ref: unknown): object | null {
 }
 
 /** Objects edited by VV: DF_VAR_EDITED */
-const varEdited = new WeakSet<object>();
+const varEdited = new WeakMap<object, Set<string>>();
+function markEdited(D: object, ...vars: string[]) {
+  const edited = varEdited.get(D) ?? new Set<string>();
+  for (const name of vars) edited.add(name);
+  varEdited.set(D, edited);
+}
+/** The vars of something that were edited by hand */
+export const editedVarsOf = (D: object): string[] => [...(varEdited.get(D) ?? [])];
 /** holder.marked_datum, by admin */
 const markedDatum = new WeakMap<Player, object>();
 export const markedDatumOf = (p: Player) => markedDatum.get(p) ?? null;
@@ -166,6 +175,7 @@ function vvGetDropdown(D: object): string[] {
   add("delete", "Delete");
   add("expose", "Show VV To Player");
   add("modtraits", "Modify Traits");
+  if (D instanceof VineController) add("spacevine_purge", "Delete Vines");
   if (!isAtom(D)) return o;
   // atom
   add("", "---------");
@@ -470,7 +480,7 @@ export async function vvGetValue(p: Player, opts: { class?: string | null; defau
       else {
         out.type = type;
         const newguy = isSubtype(type, "/datum") ? create(type) : world.spawn(type, null);
-        varEdited.add(newguy);
+        markEdited(newguy);
         out.value = newguy;
       }
       break;
@@ -520,7 +530,7 @@ export async function vvGetValue(p: Player, opts: { class?: string | null; defau
       if (!type) return fail();
       out.type = type;
       const newguy = world.spawn(type, null);
-      varEdited.add(newguy);
+      markEdited(newguy);
       out.value = newguy;
       break;
     }
@@ -529,7 +539,7 @@ export async function vvGetValue(p: Player, opts: { class?: string | null; defau
       if (!type) return fail();
       out.type = type;
       const newguy = create(type);
-      varEdited.add(newguy);
+      markEdited(newguy);
       out.value = newguy;
       break;
     }
@@ -575,7 +585,7 @@ export function vvEditVar(D: object, name: string, value: unknown): boolean {
     const { setUserkey } = require("../game/mind") as typeof import("../game/mind");
     setUserkey(D, value === null ? null : String(value));
   } else (D as Record<string, unknown>)[name] = value;
-  varEdited.add(D);
+  markEdited(D, name);
   // atom/vv_edit_var(): the colour edit takes the admin colour priority; anything visible is redrawn
   if (isAtom(D)) {
     if (name === "color" && typeof value === "string") D.addAtomColour(value, ColourPriority.Admin);
@@ -883,6 +893,7 @@ async function vvDoTopic(p: Player, D: object, params: Record<string, unknown>) 
   const id = isAtom(D) ? D.id : null;
   const verb = (name: string) => runVerb(p, name, id !== null ? { id } : {});
   if (has("modtraits")) verb("modify_traits");
+  if (D instanceof VineController && has("spacevine_purge") && (await prompts.alert(p, "Are you sure you want to delete this spacevine cluster?", "Delete Vines", ["Yes", "No"])) === "Yes") D.deleteVines();
   if (!isAtom(D)) return;
   if (has("addreagent") && p.checkRights(R_VAREDIT)) await addReagent(p, D);
   if (has("explode") && p.checkRights(R_FUN)) verb("cmd_admin_explosion");
@@ -924,25 +935,26 @@ async function vvDoTopic(p: Player, D: object, params: Record<string, unknown>) 
     if (has("buildmode")) verb("togglebuildmode");
     if (has("dropall")) verb("cmd_admin_drop_everything");
     if (has("direct_control")) verb("cmd_assume_direct_control");
-    if (has("offer_ghosts")) verb("offer_control");
-    if (D.isType("/mob/living/carbon")) {
+    const menu = await import("./vv_mob");
+    if (has("offer_ghosts")) void menu.offerControl(p, D);
+    if (D instanceof Carbon) {
       for (const [k, v] of [["aiify", "makeai"], ["monkeyone", "monkeyone"], ["makerobot", "makerobot"], ["makealien", "makealien"], ["makeslime", "makeslime"]] as const) {
         if (!has(k) || !p.checkRights(R_SPAWN) || !p.mob) continue;
         if ((await prompts.alert(p.mob, "Confirm mob type change?", "", ["Transform", "Cancel"])) !== "Transform") continue;
         const { holderTopic } = await import("./topic");
         await holderTopic(p, { [v]: D.id });
       }
-      if (has("mod_bodypart")) verb("modify_bodypart");
+      if (has("mod_bodypart") && p.checkRights(R_SPAWN)) await menu.modifyBodypart(p, D);
       if (has("organs_modify")) verb("manipulate_organs");
-      if (has("give_martial_art")) verb("give_martial_art");
-      if (has("give_trauma")) verb("give_trauma");
-      if (has("cure_trauma")) verb("cure_trauma");
-      if (has("force_hallucinate")) verb("force_hallucinate");
+      if (has("give_martial_art")) await menu.giveMartialArt(p, D);
+      if (has("give_trauma")) await menu.giveTrauma(p, D);
+      if (has("cure_trauma")) menu.cureTraumas(p, D);
+      if (has("force_hallucinate")) await menu.forceHallucination(p, D);
     }
-    if (D.isType("/mob/living/carbon/human")) {
-      if (has("copy_outfit") && p.checkRights(R_SPAWN)) verb("copy_outfit");
-      if (has("quirkmod") && p.checkRights(R_SPAWN)) verb("quirkmod");
-      if (has("setspecies") && p.checkRights(R_SPAWN)) verb("set_species");
+    if (D instanceof Human) {
+      if (has("copy_outfit") && p.checkRights(R_SPAWN)) await menu.copyOutfit(p, D);
+      if (has("quirkmod") && p.checkRights(R_SPAWN)) await menu.modifyQuirks(p, D);
+      if (has("setspecies") && p.checkRights(R_SPAWN)) await menu.chooseSpecies(p, D);
     }
   }
 }

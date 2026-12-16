@@ -5,6 +5,7 @@
 //
 // Credit where due (from the original file): VelardAmakar, SkowronX, FuryMcFlurry and PJB3005 from /vg/ for the
 // design, assets and the first attempt; Xhuis and ChangelingRain from /tg/ for the mode and its upkeep.
+import { prompts } from "../input";
 import type { Countdown } from "../effects/countdown";
 import { Fullscreen } from "../../engine/fullscreen";
 import type { ArmorType, Obj } from "../../engine/obj";
@@ -863,6 +864,7 @@ export class Ark extends ClockworkStructure {
   override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: Parameters<Structure["takeDamage"]>[2] = "melee", sound = true) {
     const dealt = super.takeDamage(amount, damageType, flag, sound);
     if (dealt > 0 && !this.destroyed) {
+      this.glow?.flick("clockwork_gateway_damaged");
       this.playSound("sound/machines/clockcult/ark_damage.ogg", 75, false);
       if (this.lastScream < Date.now()) {
         this.audibleMessage("<span class='boldwarning'>An unearthly screaming sound resonates throughout Reebe!</span>");
@@ -1260,15 +1262,19 @@ export class Ratvar extends ClockworkStructure {
   /** A ghost reaches out and becomes a cogscarab */
   override attackGhost(user: Mob) {
     if (!(user instanceof Observer) || !user.client) return false;
+    void this.embrace(user);
+    return true;
+  }
+  private async embrace(user: Observer) {
+    const answer = await prompts.alert(user, "Embrace the Justiciar's light? You can no longer be cloned!", "", ["Yes", "No"]);
     const t = this.getTurf();
-    if (!t) return true;
+    if (answer !== "Yes" || user.destroyed || !user.client || !t) return;
     const scarab = world.spawn<Mob>("/mob/living/simple_animal/drone/cogscarab/ratvar", t);
     scarab.visibleMessage(`<span class='heavy_brass'>${e(scarab.name)} forms, and its eyes blink open, glowing bright red!</span>`);
     const player = [...world.players].find((p) => p.mob === user);
     player?.setMob(scarab);
     user.qdel();
     addServant(scarab, true);
-    return true;
   }
   tick() {
     if (this.clashing || this.destroyed) return;

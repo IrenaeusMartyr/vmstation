@@ -66,6 +66,21 @@ export const SPECIAL_ROLE_PREFERENCES: readonly SpecialRole[] = [
   SpecialRole.Gangster,
 ];
 
+/** enemy_minimum_age: the days since a player's first connection that each game mode's antagonist asks for */
+export const ENEMY_MINIMUM_AGE: Partial<Record<SpecialRole, number>> = {
+  [SpecialRole.Traitor]: 0,
+  [SpecialRole.Brother]: 0,
+  [SpecialRole.Operative]: 14,
+  [SpecialRole.Changeling]: 7,
+  [SpecialRole.Wizard]: 14,
+  [SpecialRole.Rev]: 14,
+  [SpecialRole.Cultist]: 14,
+  [SpecialRole.Monkey]: 7,
+  [SpecialRole.Devil]: 0,
+  [SpecialRole.ServantOfRatvar]: 14,
+  [SpecialRole.InternalAffairs]: 0,
+};
+
 /** The ids saved preferences used before the special roles were ported, mapped to the role they meant */
 const LEGACY_PREFERENCE_IDS: Readonly<Record<string, SpecialRole>> = {
   traitor: SpecialRole.Traitor,

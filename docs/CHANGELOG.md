@@ -59,6 +59,9 @@ Welcome to /vm/station!
 #### Admins
 - **rscadd** the admin panel: players, tickets, logs, bans, notes, round controls, events and fun buttons in one window. right click anything for admin options.
 - **rscadd** THE WEB ADMIN PANEL at /admin: run the server from outside the game. players, tickets with ping, past rounds' logs, bans, notes, polls and every admin verb on a page of its own, with the admin chat beside it and a map to open when you need one. you're not a ghost and not in the round, and you can keep it open while you play. adminwho shows you "(in panel)".
+- **rscadd** View Variables on a mob: offer it to ghosts, change its limbs, species and quirks, give it martial arts and traumas, or copy its outfit, edits and all, into the outfit manager.
+- **rscadd** F7 for build mode, F8 for invisimin and Ctrl+F8 for stealth. the ERT window shows the leader's outfit, blobs ask for their resource rate, and whatever a bag of holding's tear swallowed can be brought back with a click.
+- **rscadd** jobs and antagonists can ask for a number of days since a player's first connection (`USE_AGE_RESTRICTION_FOR_JOBS`), and admins are told when somebody connects for the first time.
 - **bugfix** build mode has its buttons, and coordinate links in the admin chat go where they say.
 - **rscadd** the Admin Verb Panel: every admin verb by category, searchable, with favourites, your own categories and a target picker.
 - **rscadd** a full map editor for mappers (`build/mapedit.sh`): tabs, the game's own sprites, select/add/fill/erase/pick, cut, copy and paste between maps, undo, find and replace, resize, a var inspector and a minimap.
@@ -205,3 +208,16 @@ Welcome to /vm/station!
 - **bugfix** power terminals carry power by themselves: the merchant freighter's generator charges its SMES.
 - **bugfix** shuttles shake the view as they land, and throw you down if you aren't buckled in.
 - **bugfix** ash storms and other weather are drawn over the ground they're on instead of your screen, and stop, wind and all, when you leave for the station.
+- **rscadd** paper is paper again: ink in your pen's colour and font, crayons that only add, real signatures, and forms with fields you fill in. silicons can read what they look at, and you can set a sheet on fire (mind your fingers).
+- **rscadd** cargo has bounties for plants and slimes.
+- **rscadd** ghosts get a button that follows the meteor or rod that's about to ruin the station.
+- **rscadd** "create new area" and the language menu have their buttons on the hud.
+- **rscadd** escape pods have their safe of space suits. it opens on red alert, or once the pod has flown.
+- **rscadd** once the auxiliary base has dropped, the mining shuttles can dock in its bay.
+- **rscadd** seed samples, bomb spawners, urinal cakes you can regret, the golden bike horn's flips, snow that melts, and the chem tank on your back.
+- **tweak** ghost polls are windows with the original's questions, and "never for this round" means it.
+- **tweak** the orbit list has the things worth watching, and not every pulse rifle.
+- **bugfix** shuttles turn everything aboard with them: wall things stay on their wall, and pipes, airlocks, turrets and gravity stay joined to their neighbours.
+- **bugfix** smart fridges and drying racks work as in the original, screwdriver and all.
+- **bugfix** outfits come with everything: accessories, helmets up, internals running.
+- **bugfix** straight jackets and other awkward clothes take time to put on, and vampires choke on garlic.

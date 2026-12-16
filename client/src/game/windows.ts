@@ -1,6 +1,6 @@
 // in-game windows. drag the title bar to move, drag the corner to resize, X to close.
 // Every server UI (airlock wires, pdas, char setup, admin panels...) is a "kind" with a render function
-import { CARDINALS, type UIWindowPacket } from "@vmstation/shared";
+import { CARDINALS, NORTH, SOUTH, WEST, type UIWindowPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
 import { paintPicture, type PictureData } from "./picture";
@@ -362,10 +362,17 @@ function browsePage(c: WinCtx) {
   }
   // get_asset_datum(/datum/asset/spritesheet/...): spans naming an icon and state get its 32x32 sprite
   for (const span of page.querySelectorAll<HTMLElement>("span[data-icon]")) span.replaceWith(iconImg(span.dataset.icon!, span.dataset.state ?? "", { size: 32 }));
-  // show_character_previews(): the character in each cardinal direction, one under the other
+  // show_character_previews(): the character in each cardinal direction, one under the other, or grouped for a photoshoot
   const preview = c.data?.preview as { icon: string; state: string; overlays: { icon: string; state: string; color?: string }[] } | null | undefined;
   const holder = page.querySelector<HTMLElement>("[data-preview]");
-  if (holder && preview) {
+  if (holder && preview && holder.dataset.preview === "photoshoot") {
+    holder.style.cssText += ";position:relative;width:160px;height:96px";
+    for (const [dir, left, bottom] of PHOTOSHOOT) {
+      const img = iconImg(preview.icon, preview.state, { dir, size: 64, overlays: preview.overlays });
+      img.style.cssText += `;position:absolute;left:${left}px;bottom:${bottom}px`;
+      holder.append(img);
+    }
+  } else if (holder && preview) {
     holder.style.display = "flex";
     holder.style.flexDirection = "column";
     for (const dir of CARDINALS) holder.append(iconImg(preview.icon, preview.state, { dir, size: 64, overlays: preview.overlays }));
@@ -406,6 +413,8 @@ function formFields(form: HTMLFormElement, into: Record<string, unknown>, submit
   }
 }
 registerWindow("browse", browsePage);
+/** makeERTPreviewIcon(): the ways the dummy faces, and where each stands in the picture */
+const PHOTOSHOOT: readonly [dir: number, left: number, bottom: number][] = [[NORTH, 48, 32], [WEST, 0, 16], [SOUTH, 96, 0]];
 
 interface ByjaxPatch {
   id: string;

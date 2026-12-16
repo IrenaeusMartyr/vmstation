@@ -126,7 +126,6 @@ export class Organ extends Item {
   /** process(): out of a living body, organs rot, unless they're synthetic, frozen or in an MMI */
   process() {
     if (this.organFlags & (ORGAN_SYNTHETIC | ORGAN_FROZEN) || this.loc?.isType("/obj/item/mmi")) return;
-    if (this.loc?.isType("/obj/machinery/smartfridge/organ")) return;
     if (this.damage >= this.maxHealth) {
       this.organFlags |= ORGAN_FAILING;
       this.damage = this.maxHealth;

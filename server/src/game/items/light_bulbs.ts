@@ -53,7 +53,7 @@ export class LightBulb extends Item {
   /** shatter() */
   shatter() {
     if (this.status !== LIGHT_OK && this.status !== LIGHT_BURNED) return;
-    this.visibleMessage(`<span class='danger'>${e(this.name)} shatters.</span>`);
+    this.visibleMessage(`<span class='danger'>${e(this.name)} shatters.</span>`, undefined, "<span class='italics'>You hear a small glass object shatter.</span>");
     this.status = LIGHT_BROKEN;
     this.force = 5;
     this.playSound("sound/effects/glasshit.ogg", 75, true);

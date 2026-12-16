@@ -30,7 +30,8 @@ import { doSmoke } from "../effects/smoke";
 import { ALL_DIRS, CARDINALS, dirOffset, dirTo } from "@vmstation/shared";
 import { monkeyize } from "../genetics/mutations";
 import { messageAdmins, messageAdminsHtml } from "../announce";
-import { pollGhosts } from "../ghost_poll";
+import { SpecialRole } from "../antag/roles";
+import { pollGhostCandidates } from "../ghost_poll";
 import { equipOutfit } from "../jobs";
 import { flashColor, getEdgeTargetTurf, pick, prob, rand, shuffle } from "../util";
 import { log, LogCategory } from "../../log";
@@ -580,7 +581,7 @@ export class DieOfFate extends Dice {
         servantMind.addAntagDatum(A);
         A.setupMaster(user);
         servantMind.transferTo(H);
-        void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((candidates) => {
+        void pollGhostCandidates(`Do you want to play as ${user.realName} Servant?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, seconds: 5 }).then((candidates) => {
           if (!candidates.length || H.destroyed) return;
           const C = pick(candidates);
           messageAdminsHtml(`${e(C.userkey)} was spawned as Dice Servant`);

@@ -16,10 +16,11 @@ test("one click antag and ert", async () => {
   const { Trait } = await import("../src/engine/traits");
   const { settings } = await import("../src/config");
   const { defaultPreferences } = await import("../src/net/player");
+  const { mindOf } = await import("../src/game/mind");
   await bootGame();
   const mkPlayer = (userkey: string, special: string[] = []) => {
     const chat: string[] = [];
-    const p: any = { userkey, mob: null, chat, prefs: { ...defaultPreferences(userkey), beSpecial: special, gender: "male", species: "human", realName: `${userkey} Smith` }, roleBans: new Map(), isRoleBanned: () => false, isAdmin: () => true, checkRights: () => true, windowFlash: () => {}, toChat: (m: string) => chat.push(m), openWindow: (w: any) => (p.window = w), closeWindow: () => (p.window = null), updateWindow: () => {}, queueHud: () => {}, sendSound: () => {}, playSoundLocal: () => {}, setViewRange: () => {}, notify: () => {}, send: () => {}, eyeTurf: () => null };
+    const p: any = { userkey, mob: null, chat, prefs: { ...defaultPreferences(userkey), beSpecial: special, gender: "male", species: "human", realName: `${userkey} Smith` }, roleBans: new Map(), isRoleBanned: () => false, connected: true, isAfk: () => false, playerAge: 1000, isAdmin: () => true, checkRights: () => true, windowFlash: () => {}, toChat: (m: string) => chat.push(m), openWindow: (w: any) => (p.window = w), closeWindow: () => (p.window = null), updateWindow: () => {}, queueHud: () => {}, sendSound: () => {}, playSoundLocal: () => {}, setViewRange: () => {}, notify: () => {}, send: () => {}, eyeTurf: () => null };
     p.setMob = (m: any) => {
       if (p.mob && p.mob.client === p) p.mob.client = null;
       p.mob = m;
@@ -71,6 +72,14 @@ test("one click antag and ert", async () => {
   assert.ok(ds.mob.mind.traits.has(Trait.DiskVerifier));
   assert.ok(ds.chat.some((c: string) => c.includes("Leave no witnesses.")) && !ds.chat.some((c: string) => c.includes("Avoid civilian")));
 
+  // The setup window shows the leader in their outfit; closing it calls the team off
+  const boss = mkPlayer("boss");
+  const setup = makeEmergencyResponseTeam(boss, "/datum/ert/deathsquad");
+  assert.equal(boss.window.title, "Customize ERT");
+  assert.ok(boss.window.data.preview.overlays.length > 3, "the dummy is dressed");
+  world.events.emit("uiClosed", boss, boss.window.id);
+  assert.equal(await setup, false);
+
   // No volunteers, no team
   assert.equal(await sendErt(settingsFor(amber), []), false);
 
@@ -90,9 +99,9 @@ test("one click antag and ert", async () => {
   world.players.add(official);
   handleUIAction(admin, "ert", "send", {});
   await new Promise((r) => setTimeout(r, 20));
-  const pollLink = official.chat.find((c: string) => c.includes("a CentCom Official"));
-  assert.ok(pollLink, "the ghosts are asked");
-  handleUIAction(official, "ghostpoll", "volunteer", { poll: pollLink.match(/data-poll='(\d+)'/)![1] });
+  const question = official.window?.data.html ?? "";
+  assert.match(question, /a CentCom Official/, "the ghosts are asked");
+  handleUIAction(official, "askuser", "button", { key: question.match(/data-key="([^"]+)"/)![1], button: 0 });
   assert.equal(await sent, true);
   const off = official.mob.mind.antagDatums[0];
   assert.ok(off instanceof ert.CentcomOfficial);
@@ -103,10 +112,12 @@ test("one click antag and ert", async () => {
   // The panel: not before the round starts; willing crew become traitors
   const st = world.levelsWithTrait("station")[0];
   const t = world.turfAt(Math.round(st.width / 2), Math.round(st.height / 2), st.z)!;
-  const crew = mkPlayer("crew1", ["traitor"]);
+  const crew = mkPlayer("crew1", ["Traitor"]);
   const h = world.spawn<any>("/mob/living/carbon/human", t);
   h.job = "Assistant";
   crew.setMob(h);
+  mindOf(h);
+  world.players.add(crew);
   await handleUIAction(admin, "oneclick", "make", { antag: "traitors" });
   if (!SSticker.mode) {
     assert.ok(admin.chat.some((c: string) => c.includes("Not until the round starts!")));

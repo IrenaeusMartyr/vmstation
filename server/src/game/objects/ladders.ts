@@ -57,12 +57,24 @@ export class Ladder extends Structure {
   override updateIconState() {
     this.iconState = `ladder${this.up ? 1 : 0}${this.down ? 1 : 0}`;
   }
-  override qdel() {
-    sturdy.delete(this);
+  /** disconnect() */
+  disconnect() {
     if (this.up?.down === this) (this.up.down = null), this.up.updateIcon();
     if (this.down?.up === this) (this.down.up = null), this.down.updateIcon();
     this.up = this.down = null;
+  }
+  override qdel() {
+    sturdy.delete(this);
+    this.disconnect();
     super.qdel();
+  }
+  /** An indestructible ladder isn't moved by the shuttle over it (see staysBehind()) */
+  override beforeShuttleMove() {
+    if (!(this.resistanceFlags & INDESTRUCTIBLE)) this.disconnect();
+  }
+  override afterShuttleMove(oldT: Turf, rotation: number) {
+    super.afterShuttleMove(oldT, rotation);
+    if (!(this.resistanceFlags & INDESTRUCTIBLE)) this.link();
   }
   override exAct(severity: number) {
     if (!this.isType("/obj/structure/ladder/unbreakable")) super.exAct(severity);

@@ -18,7 +18,7 @@ import { HostileAnimal } from "../mobs/simple";
 import { grabGhost } from "../mobs/observer";
 import { landmarks } from "../jobs";
 import { applyPrefsToHuman } from "../preferences";
-import { pollGhosts, pollGhostCandidates } from "../ghost_poll";
+import { pollGhostCandidates } from "../ghost_poll";
 import { SpecialRole } from "./roles";
 import { isStationLevel } from "../levels";
 import { resolvedVars } from "../../engine/typetree";
@@ -61,7 +61,7 @@ export class ApprenticeContract extends Item {
     if (!APPRENTICE_SCHOOLS[school] || this.polling) return;
     if (this.used) return user.toChat("You already used this contract!");
     this.polling = true;
-    const candidates = await pollGhosts(`Do you want to play as a wizard's ${APPRENTICE_SCHOOLS[school].name.toLowerCase()} apprentice?`, 15);
+    const candidates = await pollGhostCandidates(`Do you want to play as a wizard's ${APPRENTICE_SCHOOLS[school].name.toLowerCase()} apprentice?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, seconds: 15 });
     this.polling = false;
     if (this.destroyed) return;
     if (this.used) return user.toChat("You already used this contract!");
@@ -380,7 +380,7 @@ export class DemonBottle extends Item {
   override async attackSelf(user: Mob) {
     if (!isStationLevel(user.z)) return user.toChat("<span class='warning'>You should probably wait until you reach the station.</span>");
     if (this.used) return;
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${resolvedVars(this.demonType).name ?? this.demonName}?`, SpecialRole.Alien, SpecialRole.Alien, 5);
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${resolvedVars(this.demonType).name ?? this.demonName}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, seconds: 5 });
     if (!candidates.length) return user.toChat("<span class='warning'>You can't seem to work up the nerve to shatter the bottle! Perhaps you should try again later.</span>");
     if (this.used || this.destroyed) return;
     this.used = true;

@@ -12,8 +12,8 @@ import { registerUI } from "../game/ui";
 import { runVerb } from "../game/verbs";
 import { prompts } from "../game/input";
 import { messageAdmins, messageAdminsHtml } from "../game/announce";
-import { keyName } from "../game/investigate";
-import { adminFullMontyNoname } from "../game/admin_links";
+import { areaCoord, investigateLog, InvestigateSubject, keyName } from "../game/investigate";
+import { adminFullMontyNoname, adminVerboseJmp } from "../game/admin_links";
 import { Item } from "../engine/item";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { SSticker } from "../game/ticker";
@@ -195,6 +195,18 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     L.revive(true, true);
     messageAdminsHtml(`<span class='danger'>Admin ${e(usrName(p))} healed / revived ${e(keyName(L))}!</span>`);
     adminLog(`${usrName(p)} healed / Revived ${keyName(L)}.`);
+    return;
+  }
+  if (has("retrieveboh")) {
+    const { BohTear } = await import("../game/power/singularity");
+    const tear = located(href.retrieveboh);
+    if (!(tear instanceof BohTear)) return p.toChat("Either items were already retrieved or 10 minutes have passed and they were deleted.");
+    const confirm = await prompts.alert(p, "This will teleport all items consumed to the BoH tear back to the BoH tear original location, and delete the BoH if it still exists. Are you sure?", "Confirm Damage Control", ["Yes", "No"]);
+    if (confirm !== "Yes" || tear.destroyed) return;
+    const T = tear.oldLoc?.getTurf();
+    messageAdminsHtml(`The items consumed by the BoH tear at ${adminVerboseJmp(T)} were retrieved by ${e(usrName(p))}.`);
+    investigateLog(tear, `Items consumed at ${areaCoord(T)} retrieved by ${usrName(p)}.`, InvestigateSubject.Singulo);
+    tear.retrieveConsumedItems();
     return;
   }
   if (has("makeai")) {

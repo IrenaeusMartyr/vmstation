@@ -397,7 +397,7 @@ export class AcademyWizardSpawner extends Structure {
   async giveControl() {
     if (!this.currentWizard) return;
     const wizard = this.currentWizard;
-    const candidates = await pollGhostCandidates("Do you want to play as Wizard Academy Defender?", SpecialRole.Wizard, SpecialRole.Wizard, 5);
+    const candidates = await pollGhostCandidates("Do you want to play as Wizard Academy Defender?", SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, seconds: 5 });
     // pollCandidatesForMob(): nobody if the mob is gone
     if (wizard.destroyed || !candidates.length) return;
     const C = pick(candidates);

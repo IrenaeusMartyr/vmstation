@@ -11,6 +11,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import type { Overlay } from "@vmstation/shared";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { REAGENTS, reagentName, randomReagentId } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
@@ -705,7 +706,19 @@ export function seedify(O: Item, tMax: number, extractor: (Atom & { seedMultipli
   return false;
 }
 
+/** /obj/item/seeds/sample: what's left of a plant, too damaged to grow */
+class SeedSample extends Seed {
+  override type = "/obj/item/seeds/sample";
+  sampleColor: string | null = "#FFFFFF";
+  override buildOverlays(): Overlay[] {
+    const o = super.buildOverlays();
+    if (this.sampleColor) o.push({ icon: this.icon, state: "sample-filling", color: this.sampleColor });
+    return o;
+  }
+}
+
 registerType("/obj/item/seeds", Seed);
+registerType("/obj/item/seeds/sample", SeedSample);
 registerType("/obj/item/seeds/random", RandomSeed);
 registerType("/obj/item/seeds/starthistle", StarthistleSeed);
 registerType("/obj/item/seeds/starthistle/corpse_flower", CorpseFlowerSeed);

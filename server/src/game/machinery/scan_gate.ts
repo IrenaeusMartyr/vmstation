@@ -17,6 +17,7 @@ import { securityRecordOf, CriminalStatus } from "../datacore";
 import { naniteOf } from "../research/nanites";
 import { diseasesOf } from "../disease/disease";
 import { getOrgan } from "../medical/organs";
+import { prompts } from "../input";
 import { updateUIs, type UIHost } from "../ui";
 
 const MODES = ["Off", "Mindshield", "Nanites", "Disease", "Guns", "Wanted", "Species", "Nutrition"];
@@ -174,6 +175,7 @@ export class ScannerGate extends Machinery implements UIHost {
       this.nextBeep = world.time + 20;
       world.playSound(this, "sound/machines/scanbuzz.ogg", 100, false);
     }
+    this.flickOverlay({ icon: this.icon, state: "alarm_light", layer: 1 }, 20);
     this.setScanline("alarm", 20);
   }
   uiTitle() {
@@ -184,24 +186,31 @@ export class ScannerGate extends Machinery implements UIHost {
     const speciesName = Object.keys(SPECIES).find((k) => SPECIES[k] === this.detectSpecies) ?? this.detectSpecies;
     let html = `<div class='statusDisplay'><b>Scanning mode:</b> ${opts("set_mode", MODES, this.scangateMode)}<br>`;
     html += `<b>Scan for:</b> <a href='#' data-act='toggle_reverse'>${this.reverse ? "No match" : "Match"}</a></div><div class='statusDisplay'>`;
-    if (this.scangateMode === "Nanites") html += `<b>Nanite cloud:</b> ${this.naniteCloud || "Any"} <a href='#' data-act='set_nanite_cloud' data-p='${e(JSON.stringify({ v: this.naniteCloud - 1 }))}'>-</a> <a href='#' data-act='set_nanite_cloud' data-p='${e(JSON.stringify({ v: this.naniteCloud + 1 }))}'>+</a>`;
+    if (this.scangateMode === "Nanites") html += `<b>Nanite cloud:</b> ${this.naniteCloud || "Any"} <a href='#' data-act='set_nanite_cloud'>Set</a>`;
     else if (this.scangateMode === "Disease") html += `<b>Disease threshold:</b> ${opts("set_disease_threshold", SEVERITIES, this.diseaseThreshold)}`;
     else if (this.scangateMode === "Species") html += `<b>Target species:</b> ${opts("set_target_species", Object.keys(SPECIES), speciesName)}`;
     else if (this.scangateMode === "Nutrition") html += `<b>Target nutrition:</b> ${opts("set_target_nutrition", ["Starving", "Obese"], this.detectNutrition === NUTRITION_LEVEL_STARVING ? "Starving" : "Obese")}`;
     else html += "No further settings.";
     return { html: html + "</div>" };
   }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
+  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | Promise<boolean> {
     // can_interact(): a locked panel won't take input
     if (this.locked) return user.toChat("<span class='warning'>The control panel is ID-locked.</span>"), false;
     const v = String(params.v ?? "");
     if (action === "set_mode" && MODES.includes(v)) this.scangateMode = v;
     else if (action === "toggle_reverse") this.reverse = !this.reverse;
     else if (action === "set_disease_threshold" && SEVERITIES.includes(v)) this.diseaseThreshold = v;
-    else if (action === "set_nanite_cloud" && Number.isFinite(Number(params.v))) this.naniteCloud = Math.min(100, Math.max(1, Math.round(Number(params.v))));
+    else if (action === "set_nanite_cloud") return this.setNaniteCloud(user);
     else if (action === "set_target_species" && SPECIES[v]) this.detectSpecies = SPECIES[v];
     else if (action === "set_target_nutrition" && (v === "Starving" || v === "Obese")) this.detectNutrition = v === "Starving" ? NUTRITION_LEVEL_STARVING : NUTRITION_LEVEL_FAT;
     else return false;
+    return true;
+  }
+  private async setNaniteCloud(user: Mob): Promise<boolean> {
+    const cloud = await prompts.num(user, "Scan Mode", "Set target nanite cloud", this.naniteCloud);
+    if (cloud === null || this.destroyed || this.locked || !(user.adjacent(this) || user.isType("/mob/living/silicon"))) return false;
+    this.naniteCloud = Math.min(100, Math.max(1, Math.round(cloud)));
+    updateUIs(this);
     return true;
   }
 }

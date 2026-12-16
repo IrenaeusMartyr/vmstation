@@ -12,6 +12,7 @@ import type { Item } from "../engine/item";
 import { Stat, type Mob } from "../engine/mob";
 import { Human, type SlotName } from "./mobs/human";
 import { speciesHooks } from "./mobs/species";
+import { addFingerprint } from "./forensics";
 import { Living } from "./mobs/living";
 import { messageAdmins, messageAdminsHtml } from "./announce";
 import { Backbag, type Player } from "../net/player";
@@ -23,12 +24,14 @@ import { openAccount } from "./economy";
 import { mindOf, type Mind } from "./mind";
 import { IdCard } from "./items/items";
 import { applyPrefName, CustomNameId } from "./mobs/naming";
+import { SSmapping } from "./map_config";
 import { playtimeLock } from "./job_exp";
 import { addAntagRepChange, antagRepChange } from "./antag_rep";
 import { gameOptions } from "./gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "./blackbox";
 import { autoDeadmin } from "../admin/deadmin";
 import type { Movable } from "../engine/movable";
+import { daysUntilOldEnough } from "./player_age";
 
 /** DEADMIN_POSITION_*: the positions whose holders the auto-deadmin settings and preferences can deadmin */
 const enum DeadminPosition {
@@ -134,12 +137,12 @@ export class Job {
     return true;
   }
 
-  /** A new round: nobody has the job yet */
   /** GetAntagRep(): the ANTAG_REP config value for this job, or its own */
   getAntagRep(): number {
     return gameOptions.antagRep.get(this.title.toLowerCase()) ?? this.antagRep;
   }
 
+  /** A new round: nobody has the job yet */
   resetRound(): void {
     this.currentPositions = 0;
   }
@@ -171,6 +174,8 @@ export class Job {
   getAccess(): number[] {
     const L = [...(jobState.minimalAccess ? this.minimalAccess : this.access)];
     if (settings.game.everyoneHasMaintAccess && !L.includes(ACCESS.maint_tunnels)) L.push(ACCESS.maint_tunnels);
+    // map_files/PubbyStation/job_changes.dm: its crematorium is security's
+    if (SSmapping.config.mapName === "PubbyStation" && PUBBY_CREMATORIUM_JOBS.includes(this.title)) L.push(ACCESS.crematorium);
     return L;
   }
 
@@ -185,6 +190,8 @@ export class Job {
   }
 }
 
+
+const PUBBY_CREMATORIUM_JOBS: readonly string[] = ["Head of Security", "Warden", "Security Officer"];
 
 /** Job classes by /datum/job path, for the jobs with procs of their own (game/job_types.ts and the like) */
 const JOB_CLASSES = new Map<string, new (path: string) => Job>();
@@ -340,7 +347,8 @@ export function jobAvailableTo(job: Job, p: Player): string | null {
     const ban = (p.roleBans.get(job.title) ?? p.roleBans.get(job.department))!;
     return ban.until ? `BANNED (${Math.ceil((ban.until - Date.now()) / 3600000)}h left)` : "BANNED";
   }
-  return playtimeLock(job, p);
+  const days = daysUntilOldEnough(p, job.minimalPlayerAge);
+  return days ? `IN ${days} DAYS` : playtimeLock(job, p);
 }
 
 /** HandleFeedbackGathering(): how many of the players waiting for a job want each one, at what level, or can't have it */
@@ -350,7 +358,7 @@ function handleFeedbackGathering(players: Player[]) {
     for (const player of players) {
       const ban = player.roleBans.get(job.title) ?? player.roleBans.get(job.department);
       if (ban && (ban.until === 0 || ban.until > Date.now())) counts.banned++;
-      else if (playtimeLock(job, player)) counts.young++;
+      else if (daysUntilOldEnough(player, job.minimalPlayerAge) || playtimeLock(job, player)) counts.young++;
       else {
         const level = player.prefs.jobPrefs[job.title];
         if (level === "high" || level === "medium" || level === "low") counts[level]++;
@@ -702,10 +710,18 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
   for (const [key, slot] of OUTFIT_SLOTS) {
     const t = outfitPath(v[key]);
     if (!t || !typeExists(t) || t.startsWith("/obj/item/modular_computer")) continue;
+    // What's in the pockets doesn't show
+    if (visualsOnly && (slot === "l_store" || slot === "r_store")) continue;
     const item = world.spawn<Item>(t, null);
     if (slot === "l_hand" || slot === "r_hand") h.putInHand(item, slot === "l_hand" ? 0 : 1);
     // equip_to_slot_or_del(): what the species (or a missing limb) can't wear is left out
     else if (!h.canEquip(item, slot, true) || !h.equipToSlot(item, slot, true)) item.qdel();
+  }
+  const accessory = outfitPath(v.accessory);
+  if (accessory && typeExists(accessory)) {
+    const U = h.slots.w_uniform as (Item & { attachAccessory?(a: Item, user: Mob | null, notify?: boolean): boolean }) | null | undefined;
+    const I = world.spawn<Item>(accessory, null);
+    if (!U?.attachAccessory?.(I, null, false)) I.qdel();
   }
   if (!visualsOnly) {
     // The survival box and the backpack contents
@@ -723,14 +739,32 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
   // An outfit's undershirt sprite accessory
   const undershirt = outfitPath(v.undershirt);
   if (undershirt && typeExists(undershirt)) h.undershirt = String(resolvedVars(undershirt).name ?? h.undershirt);
+  if (!h.slots.head && v.toggleHelmet && h.slots.wear_suit?.isType("/obj/item/clothing/suit/space/hardsuit")) {
+    (h.slots.wear_suit as Item & { toggleHelmet(): void }).toggleHelmet();
+  }
   outfitHandler(POST_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts);
   if (!visualsOnly) {
+    applyFingerprints(h);
+    const tankSlot = INTERNALS_SLOTS[Number(v.internalsSlot)];
+    if (tankSlot) {
+      h.internal = h.slots[tankSlot] ?? null;
+      h.updateHud();
+    }
     // Implants (sec and heads get mindshields). items/implants.ts does the implanting
     const imps = Array.isArray(v.implants) ? (v.implants as unknown[]).map(outfitPath).filter((x): x is string => !!x && typeExists(x)) : [];
     if (imps.length) world.events.emit("outfitImplants", h, imps);
   }
   h.updateIcon();
   return true;
+}
+
+/** internals_slot: the pockets and suit storage (SLOT_L_STORE, SLOT_R_STORE, SLOT_S_STORE) */
+const INTERNALS_SLOTS: Record<number, SlotName> = { 15: "l_store", 16: "r_store", 17: "s_store" };
+
+/** apply_fingerprints(): everyone's prints are on what they start with, gloves or not */
+function applyFingerprints(h: Human) {
+  for (const I of [...h.getAllSlots(), ...h.held]) if (I) addFingerprint(I, h, true);
+  for (const bag of [h.slots.back, h.slots.belt]) for (const I of bag?.contents ?? []) if (I.isType("/obj/item")) addFingerprint(I, h, true);
 }
 
 /** An outfit's pre_equip() or post_equip(), by outfit type; a subtype without its own uses its parent's */
@@ -745,8 +779,8 @@ function outfitHandler(table: Map<string, OutfitProc>, outfit: string): OutfitPr
   return null;
 }
 /** An outfit's post_equip(). The handler for a subtype replaces its parent's, so it calls the parent's itself */
-export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean, outfit: string) => void) {
-  POST_EQUIP.set(outfit, (h, _v, visualsOnly) => fn(h, visualsOnly, outfit));
+export function registerPostEquip(outfit: string, fn: (h: Human, visualsOnly: boolean, outfit: string, v: OutfitVars) => void) {
+  POST_EQUIP.set(outfit, (h, v, visualsOnly) => fn(h, visualsOnly, outfit, v));
 }
 /** An outfit's pre_equip(), which can change the outfit's slots before anything is worn. Returning false stops the
  * equip where the original runtimes */

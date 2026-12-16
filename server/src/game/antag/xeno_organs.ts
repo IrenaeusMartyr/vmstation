@@ -16,7 +16,8 @@ import { Organ, getOrgan, getOrganByType, organs } from "../medical/organs";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { fireProjectile, Projectile } from "../combat/weapons";
 import { followLink } from "../mobs/observer";
-import { pollGhosts } from "../ghost_poll";
+import { SpecialRole } from "./roles";
+import { pollGhostCandidates } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
@@ -569,7 +570,7 @@ export class AlienEmbryo extends BodyEgg {
     const o = this.owner;
     if (!o || this.bursting) return;
     this.bursting = true;
-    const candidates = (await pollGhosts(`Do you want to play as an alien larva that will burst out of ${o.name}?`, 10)).filter((p) => !p.isRoleBanned("alien"));
+    const candidates = await pollGhostCandidates(`Do you want to play as an alien larva that will burst out of ${o.name}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, seconds: 10, ignoreCategory: "alien_larva" });
     if (this.destroyed || o.destroyed) return;
     if (!candidates.length || !this.owner) {
       this.bursting = false;
