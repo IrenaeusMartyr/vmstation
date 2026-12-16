@@ -17,7 +17,7 @@ test("His Grace", async () => {
   const h = world.spawn<any>("/mob/living/carbon/human", T);
   h.name = "Wielder";
   const chat: string[] = [];
-  h.client = { toChat() {}, queueHud() {}, sendSound() {}, sendFx() {} };
+  h.client = { toChat() {}, queueHud() {}, sendSound() {}, playSoundLocal() {}, sendFx() {} };
   h.toChat = (m: string) => chat.push(m);
   const hg = world.spawn<any>("/obj/item/his_grace", T);
   assert.ok(hg instanceof HisGrace);

@@ -19,7 +19,7 @@ test("station goals", async () => {
   h.toChat = () => {};
   h.doAfter = async () => true;
   h.doMob = async () => true;
-  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {} };
 
   // One goal a round, and its crates become orderable
   const { pickMode } = await import("../src/game/gamemodes/game_mode");

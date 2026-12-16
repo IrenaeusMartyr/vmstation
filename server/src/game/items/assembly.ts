@@ -166,7 +166,7 @@ export class Assembly extends Item implements UIHost {
     this.audibleMessage("*beep* *beep* *beep*", hearingRange);
     const T = this.getTurf();
     if (!T) return;
-    for (const m of world.mobsInView(T, hearingRange)) m.client?.sendSound({ file: "sound/machines/triple_beep.ogg", volume: ASSEMBLY_BEEP_VOLUME });
+    for (const m of world.mobsInView(T, hearingRange)) m.client?.playSoundLocal({ file: "sound/machines/triple_beep.ogg", volume: ASSEMBLY_BEEP_VOLUME });
   }
   /** update_icon(): its own overlays, and the holder's */
   override updateIcon() {

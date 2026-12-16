@@ -322,3 +322,25 @@ Found on the way:
 | --- | --- | --- |
 | Tags in the admin log | ✅ | Some 130 messages to admins that hold markup, or names that were already escaped, went through the function that escapes them again, so `<span class='adminnotice'>` and `&amp;#39;` showed in the chat. They use `messageAdminsHtml()`, with every name in them escaped. |
 | The number on a ticket machine was off its screen, and the ticket showed a raw `<font>` tag | ✅ | Both use the same map text as the status displays. |
+
+## Ninth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Department card sprites, and paying at the cargo terminal with the card in hand or an empty hand | ✅ | The seven budget cards' sprites are the original's, pixel for pixel, and show on the floor, in the hud and in the hand (looked at in a browser). Clicking the supply console with an ID card in hand did nothing but tap it: it now opens the window as an empty hand does. "Buy Directly" charges the card in either hand, or else the one worn. |
+| Paper from a console should lie on top of it | ✅ | A computer's screen was drawn over everything at full strength. As in _computer.dm it is now part of the computer, with a half-strength copy over the lighting, so the form shows. Of two things on the same layer, the one that came to the tile last is drawn on top; it used to go by the atom's number. |
+| Airlock access buttons broken (virology) | ✅ | A button on the airlock's own tile counted as covered by the airlock, so a person's click on it was dropped. `isObscured()` looks at the tile a thing is drawn on (`getTurfPixel()`), as the original does. The AI's clicks use the same rule. |
+| Monkeys attack you for pulling them | ✅ | Pulling no longer provokes them. Tightening the grip does, 5% of the time, or always in a fight. The rest of combat.dm's temper was off too: they now work off their hatred as they hit, calm down, look for trouble on only one idle tick in twenty, struggle out of cuffs and chairs, and go for whoever throws something at them. |
+| Cryo beakers disappear on opening and closing | ✅ | `openMachine()` let everything fall out onto the cell's tile, beaker and radio included. Only the patient comes out now. |
+| Should Box have two sleepers? | ✅ | Yes, and it does: one in medbay's sleeper area (141, 115) and one in the port fore maintenance (54, 153), the same two as in the original BoxStation.dmm. Nothing to change. |
+| The ticket machine doesn't show the correct number | ✅ | The ticket in your hand showed no number: the hud now draws map text on what's held or worn. The machine shows the customer being served, as in the original, so it stays at 0 until the Head of Personnel's button is pressed. |
+| Going deaf should silence the game | ✅ | Every sound that goes through `playsound_local()` in the original (all that has a place, and the round's own) is kept from the deaf (`Player.playSoundLocal()`). Ambience, the lobby music and sounds sent straight to a player still play, as they do there. |
+| Shotgun in-hand sprite broken | ✅ | Sprites bigger than a tile weren't centred on the holder (`center_image()`). This also puts right the other 64 by 64 ones: two-handed weapons, the hierophant club, null rods and the large hats. |
+| The energy gun's sprite should change as you switch modes | ✅ | The hud waited for something else to redraw it. Any change to an item that is held, worn or in an open bag now shows at once. |
+
+Found on the way:
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Colours and see-through overlays of items in the hud | ✅ | The hud drew a coloured item plain, and its overlays solid. |
+| The solar console's screen glowed in the dark | ✅ | It doesn't in solar.dm. |

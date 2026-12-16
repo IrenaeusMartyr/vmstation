@@ -518,6 +518,12 @@ export class Player {
     this.send(S2C.sound, pkt);
   }
 
+  /** playsound_local(): a sound heard from inside the round, which the deaf don't hear. Stopping one reaches everyone */
+  playSoundLocal(pkt: SoundPacket) {
+    if (!pkt.stop && this.mob && !this.mob.canHear()) return;
+    this.sendSound(pkt);
+  }
+
   /** Effects on something made this tick, which the client hasn't been told about: sent after the frame that adds it */
   private heldFx: FxPacket[] = [];
   sendFx(pkt: FxPacket) {

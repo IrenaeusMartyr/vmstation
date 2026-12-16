@@ -93,7 +93,7 @@ export class Song {
     for (const M of this.hearingMobs ?? []) {
       if (user instanceof Living && user.hasTrait(Trait.Musician) && M instanceof Living) applyStatus(M, "good_music");
       if (!M.client?.prefs.hearInstruments) continue;
-      M.client.sendSound({ file: soundFile(soundfile), volume: 100, x: source.x, y: source.y });
+      M.client.playSoundLocal({ file: soundFile(soundfile), volume: 100, x: source.x, y: source.y });
     }
   }
 

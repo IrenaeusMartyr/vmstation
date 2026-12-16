@@ -113,7 +113,7 @@ export class Jukebox extends Machinery implements UIHost {
     const refuse = (why: string) => (user.toChat(`<span class='warning'>${why}</span>`), true);
     if (!this.anchored) return refuse("This device must be anchored by a wrench!");
     if (!this.allowed(user)) {
-      user.client?.sendSound({ file: "sound/misc/compiler-failure.ogg", volume: 25 });
+      user.client?.playSoundLocal({ file: "sound/misc/compiler-failure.ogg", volume: 25 });
       return refuse("Error: Access Denied.");
     }
     if (!this.songs.length) {

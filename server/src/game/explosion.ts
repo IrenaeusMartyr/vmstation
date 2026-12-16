@@ -157,13 +157,13 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
       const baseshake = origMaxDistance - dist > 0 ? Math.sqrt((origMaxDistance - dist) * 0.1) : 0;
       // Inside the blast radius plus most of a screen
       if (dist <= Math.round(maxRange + WORLD_VIEW - 2)) {
-        p.sendSound({ file: sound, volume: 100, x: x0, y: y0, vary: true });
+        p.playSoundLocal({ file: sound, volume: 100, x: x0, y: y0, vary: true });
         if (baseshake > 0) p.sendFx({ kind: "shake", duration: 2500, strength: Math.max(0, Math.min(10, baseshake)) });
       } else if (dist <= farDist) {
         // A far explosion outside the blast radius; small bombs aren't heard all over the station
         let farVolume = Math.max(30, Math.min(50, farDist));
         if (dist <= farDist * 0.5) farVolume += 50;
-        p.sendSound({ file: "sound/effects/explosionfar", volume: farVolume, x: x0, y: y0, vary: true });
+        p.playSoundLocal({ file: "sound/effects/explosionfar", volume: farVolume, x: x0, y: y0, vary: true });
         if (baseshake > 0) p.sendFx({ kind: "shake", duration: 1000, strength: Math.max(0, Math.min(2.5, baseshake * 0.25)) });
       }
     }

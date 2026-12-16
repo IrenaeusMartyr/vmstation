@@ -124,7 +124,7 @@ export class BloodBrother extends AntagDatum {
     if (this.owner) this.owner.specialRole = this.specialRole;
     // finalize_brother(): the hidden brother HUD, which removal never leaves
     joinAntagHud(AntagHudKind.Brother, this.owner?.current ?? null, "brother");
-    if (this.greetSound) this.owner?.current?.client?.sendSound({ file: this.greetSound, volume: 100 });
+    if (this.greetSound) this.owner?.current?.client?.playSoundLocal({ file: this.greetSound, volume: 100 });
     super.onGain();
   }
 

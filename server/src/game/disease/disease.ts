@@ -947,7 +947,7 @@ class HeartFailure extends Disease {
       if (prob(3)) chat(H, `<span class='warning'>You feel ${pick(["full", "nauseated", "sweaty", "weak", "tired", "short on breath", "uneasy"])}.</span>`);
     } else if (this.stage <= 4) {
       if (!this.sound) {
-        H.client?.sendSound({ file: "sound/health/slowbeat.ogg", volume: 40, channel: "heartbeat" });
+        H.client?.playSoundLocal({ file: "sound/health/slowbeat.ogg", volume: 40, channel: "heartbeat" });
         this.sound = true;
       }
       if (prob(3)) {
@@ -965,7 +965,7 @@ class HeartFailure extends Disease {
       }
     } else {
       H.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
-      H.client?.sendSound({ file: "sound/effects/singlebeat.ogg", volume: 100 });
+      H.client?.playSoundLocal({ file: "sound/effects/singlebeat.ogg", volume: 100 });
       if (H.stat === Stat.Conscious) H.visibleMessage(`<span class='danger'>${e(H.name)} clutches at their chest as if their heart is stopping!</span>`, "<span class='userdanger'>You feel a terrible pain in your chest, as if your heart has stopped!</span>");
       H.adjustStaminaLoss(60);
       world.events.emit("setHeartattack", H, true);

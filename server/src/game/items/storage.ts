@@ -532,11 +532,11 @@ export class Storage extends Item implements UIHost {
     if (this.displayNumericalStacking) {
       const shown = [...this.numericalDisplay().values()];
       const rows = Math.max(1, Math.ceil(shown.length / cols));
-      return { id: this.id, name: this.name, cols, rows, items: shown.map((d) => ({ ...d.sample.hudItem(), count: d.number > 1 ? d.number : undefined })) };
+      return { id: this.id, name: this.name, cols, rows, items: shown.map((d) => ({ ...d.sample.hudItem(), maptext: undefined, count: d.number > 1 ? d.number : undefined })) };
     }
     const items = this.realLocation().contents.filter((c): c is Item => c instanceof Item);
     const rows = Math.max(1, Math.ceil(items.length / cols));
-    return { id: this.id, name: this.name, cols, rows, items: items.map((c) => c.hudItem()) };
+    return { id: this.id, name: this.name, cols, rows, items: items.map((c) => ({ ...c.hudItem(), maptext: undefined })) };
   }
   /** _process_numerical_display(): one box for each type and name */
   protected numericalDisplay(): Map<string, NumberedDisplay> {

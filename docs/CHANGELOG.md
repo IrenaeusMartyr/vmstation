@@ -184,3 +184,12 @@ Welcome to /vm/station!
 - **bugfix** cables can be laid on catwalks again.
 - **tweak** brain damage no longer makes you headbutt airlocks, and the stupid (TRAIT_DUMB) aren't stopped by the IC word filter. brain damage alone doesn't get you past it.
 - **balance** the bomb cap is bigger. a maxcap actually hurts now.
+- **bugfix** the supply console opens with an ID or budget card in your hand, and charges that card when you buy directly.
+- **bugfix** paper lies on top of consoles, and whatever was put down last lies on top.
+- **bugfix** airlock access buttons (virology's, for one) work again.
+- **bugfix** monkeys don't mind being pulled. grabbing them harder is your own fault. they also calm down after a while.
+- **bugfix** cryo cells keep their beaker when the door opens.
+- **bugfix** tickets from the ticket machine show their number in your hand.
+- **tweak** deaf means deaf: you don't hear the game any more either.
+- **bugfix** shotguns and other big things sit in your hands where they should.
+- **bugfix** an energy gun changes its look the moment you switch modes.

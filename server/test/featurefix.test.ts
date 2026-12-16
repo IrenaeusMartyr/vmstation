@@ -1329,4 +1329,194 @@ test("featurefix", async () => {
     }
     assert.ok(seen[0].includes("&lt;b&gt;x") && seen[1].includes("<b>x</b>"));
   }
+
+  // ---- the ninth round ----
+  const fakeClient = (M: any, extra: Record<string, unknown> = {}) => {
+    const sent: any[] = [];
+    const base: any = {
+      mob: M, prefs: {}, inPanel: false, clickIntercept: null, viewRange: 7, sent, hudQueued: 0,
+      sendSound: (pkt: any) => sent.push(pkt), queueHud: () => void base.hudQueued++, onScreen: () => false, eyeTurf: () => M.getTurf(), ...extra,
+    };
+    return new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => undefined) });
+  };
+  const leftClick = { button: "left" as const, shift: false, ctrl: false, alt: false, px: 16, py: 16 };
+
+  // Budget cards: each department's own sprite, without the stripes of an ID card, on the department's account
+  {
+    const { getDepAccount } = await import("../src/game/economy");
+    for (const id of ["CIV", "ENG", "SCI", "MED", "SRV", "CAR", "SEC"] as const) {
+      const card = world.spawn<any>(`/obj/item/card/id/departmental_budget/${id.toLowerCase()}`, here);
+      card.updateIcon();
+      assert.equal(card.iconState, `${id.toLowerCase()}_budget`);
+      assert.equal(card.overlays.length, 0);
+      assert.equal(card.account, getDepAccount(id as never)!.id);
+      card.qdel();
+    }
+  }
+
+  // The supply console opens for a budget card in hand too, and charges what's bought directly to it; the form it
+  // prints lies on it, over the screen
+  {
+    const { clickOn } = await import("../src/game/click");
+    const { cargo } = await import("../src/game/cargo/cargo");
+    const { supplyPackMap } = await import("../src/game/cargo/packs");
+    const { getDepAccount } = await import("../src/game/economy");
+    const con = world.spawn<any>("/obj/machinery/computer/cargo", here);
+    con.stat = 0;
+    con.updateIcon();
+    const screens = con.overlays.filter((o: any) => o.state === con.iconScreen);
+    assert.deepEqual(screens.map((o: any) => [o.plane ?? 0, o.alpha ?? 255]), [[0, 255], [16, 128]]);
+    const M = world.spawn<any>("/mob/living/carbon/human", here);
+    let opened = 0;
+    M.client = fakeClient(M, { openWindow: () => void opened++ });
+    clickOn(M, con, leftClick);
+    assert.equal(opened, 1, "opens for an empty hand");
+    const card = world.spawn<any>("/obj/item/card/id/departmental_budget/sci", here);
+    M.putInHands(card);
+    M.nextClick = 0;
+    M.nextMove = 0;
+    clickOn(M, con, leftClick);
+    assert.equal(opened, 2, "opens for a card");
+    const pack = [...supplyPackMap()].find(([, P]) => !P.hidden && !P.contraband && !P.DropPodOnly)![0];
+    const orders = cargo.shoppinglist.length;
+    await con.uiAct(M, "add", { id: pack, self_paid: "1" });
+    assert.equal(cargo.shoppinglist.length, orders + 1);
+    assert.equal(cargo.shoppinglist.at(-1)!.payingAccount, getDepAccount("SCI" as never));
+    const form = here.contents.find((c: any) => c.name.startsWith("requisition form"));
+    assert.ok(form && here.contents.indexOf(form) > here.contents.indexOf(con) && form.layer > con.layer);
+    cargo.shoppinglist.pop();
+    M.client = null;
+    for (const a of [form, card, M, con]) a.qdel();
+  }
+
+  // A button drawn on the wall above its tile isn't covered by a closed airlock on that tile
+  {
+    const door = world.spawn<any>("/obj/machinery/door/airlock", here);
+    const button = world.spawn<any>("/obj/machinery/doorButtons/access_button", here);
+    button.layer = door.layer - 0.1;
+    assert.ok(button.isObscured(), "under the door");
+    button.pixelX = -24;
+    assert.equal(button.getTurfPixel(), world.turfAt(here.x - 1, here.y, here.z));
+    assert.ok(!button.isObscured(), "beside it");
+    button.qdel();
+    door.qdel();
+  }
+
+  // Monkeys: being pulled is nothing to them, a tighter grip may be, and hatred wears off as they fight
+  {
+    const monkey = world.spawn<any>("/mob/living/carbon/monkey", here);
+    const M = world.spawn<any>("/mob/living/carbon/human", here);
+    const random = Math.random;
+    try {
+      M.startPulling(monkey);
+      assert.equal(monkey.pulledBy, M);
+      // under every chance but the pull's own (5%)
+      Math.random = () => 0.06;
+      for (let i = 0; i < 20; i++) monkey.aiTick();
+      assert.equal(monkey.target, null, "pulled along quietly");
+      monkey.grabbedBy(M);
+      assert.equal(monkey.target, null);
+      Math.random = () => 0;
+      monkey.grabbedBy(M);
+      assert.equal(monkey.target, M, "took offence at the grip");
+      assert.equal(monkey.grudges.get(M), 4);
+      Math.random = () => 0.2;
+      for (let i = 0; i < 4; i++) monkey.monkeyAttack(M);
+      assert.ok(!monkey.grudges.has(M) && monkey.target === null, "calmed down");
+    } finally {
+      Math.random = random;
+    }
+    monkey.qdel();
+    M.qdel();
+  }
+
+  // A cryo cell keeps its beaker when it opens and closes; only the patient comes out
+  {
+    const cell = world.spawn<any>("/obj/machinery/atmospherics/components/unary/cryo_cell", here);
+    const beaker = world.spawn<any>("/obj/item/reagent_containers/glass/beaker", cell);
+    cell.beaker = beaker;
+    const M = world.spawn<any>("/mob/living/carbon/human", cell);
+    cell.occupant = M;
+    cell.openMachine();
+    assert.equal(M.loc, here);
+    assert.ok(beaker.loc === cell && cell.beaker === beaker, "still in");
+    cell.closeMachine();
+    cell.openMachine();
+    assert.ok(beaker.loc === cell && cell.beaker === beaker, "and again");
+    M.qdel();
+    cell.qdel();
+  }
+
+  // A ticket shows its number in the hand, and loses it in a bag, as storage clears it
+  {
+    const machine = world.spawn<any>("/obj/machinery/ticket_machine", here);
+    const M = world.spawn<any>("/mob/living/carbon/human", here);
+    machine.attackHand(M);
+    const ticket = M.held.find((i: any) => i?.number === 1);
+    assert.equal(ticket.hudItem().maptext, "#000000|1");
+    assert.deepEqual(ticket.hudItem().maptextAt, { x: 7, y: 10 });
+    assert.equal(machine.maptext, "0");
+    machine.increment();
+    assert.equal(machine.maptext, "1");
+    ticket.qdel();
+    M.qdel();
+    machine.qdel();
+  }
+
+  // The deaf hear nothing of the round
+  {
+    const { Player } = await import("../src/net/player");
+    const M = world.spawn<any>("/mob/living/carbon/human", here);
+    const client: any = fakeClient(M);
+    client.playSoundLocal = Player.prototype.playSoundLocal;
+    M.client = client;
+    world.players.add(client);
+    try {
+      world.playSound(here, "sound/machines/ping.ogg", 50);
+      assert.equal(client.sent.length, 1);
+      M.earDeaf = 10;
+      world.playSound(here, "sound/machines/ping.ogg", 50);
+      M.playSoundLocal("sound/machines/ping.ogg");
+      assert.equal(client.sent.length, 1, "silence");
+      client.playSoundLocal({ file: "", volume: 0, channel: "heartbeat", stop: true });
+      assert.equal(client.sent.length, 2, "but what plays can be stopped");
+    } finally {
+      world.players.delete(client);
+    }
+    M.client = null;
+    M.qdel();
+  }
+
+  // Sprites bigger than a tile are centred on whoever holds them
+  {
+    const gun = world.spawn<any>("/obj/item/gun/ballistic/shotgun/riot", here);
+    const o = gun.inhandOverlay("l");
+    assert.deepEqual([o.icon, o.px, o.py], ["icons/mob/inhands/weapons/64x_guns_left", -16, -16]);
+    const pen = world.spawn<any>("/obj/item/pen", here).inhandOverlay("l");
+    assert.ok(!pen.px && !pen.py);
+    gun.qdel();
+  }
+
+  // An energy gun's mode shows at once: on the hud and in the hand
+  {
+    const M = world.spawn<any>("/mob/living/carbon/human", here);
+    const gun = world.spawn<any>("/obj/item/gun/energy/e_gun", here);
+    M.putInHands(gun);
+    const client: any = fakeClient(M);
+    M.client = client;
+    const inHand = () => M.overlays.find((o: any) => /inhands\/weapons\/guns/.test(o.icon))?.state;
+    const before = inHand();
+    client.hudQueued = 0;
+    gun.useInHand(M);
+    M.updateInhands();
+    assert.ok(client.hudQueued > 0, "the hud is redrawn");
+    assert.notEqual(inHand(), before);
+    assert.ok(gun.hudItem().overlays.some((o: any) => o.state.includes("kill")));
+    client.hudQueued = 0;
+    gun.iconState = gun.iconState + "x";
+    assert.ok(client.hudQueued > 0, "as it is by any change to what's held");
+    M.client = null;
+    gun.qdel();
+    M.qdel();
+  }
 });

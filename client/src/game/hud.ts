@@ -7,6 +7,7 @@ import { loadIcon, frameIndex, colorToInt } from "./icons";
 import { net } from "./net";
 import type { MapScene } from "./map";
 import { tooltip, type TipContent } from "./tooltip";
+import { makeMaptext } from "./maptext";
 import { setClientCanvas, setClientColour } from "./client_color";
 
 /** The player's UI style (ui_style2icon()); Midnight until their preferences say otherwise */
@@ -168,9 +169,16 @@ export class Hud {
   private drawItem(el: El, item: NonNullable<HudSlot["item"]>, depth = 2) {
     el.itemId = item.id;
     if (item.tip !== undefined) el.tip = { title: item.name, content: item.tip, theme: "", examine: true };
-    this.draw(el, item.icon, item.state, { depth });
+    this.draw(el, item.icon, item.state, { depth, color: item.color });
     // Overlays keep their pixel offsets (an energy gun's charge bars, one per section)
-    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: depth + (o.layer ?? 0) * 0.01, color: o.color, px: o.px, py: o.py, dir: o.dir });
+    for (const o of (item.overlays ?? []) as Overlay[]) this.draw(el, o.icon, o.state, { depth: depth + (o.layer ?? 0) * 0.01, color: o.color, alpha: o.alpha === undefined ? undefined : o.alpha / 255, px: o.px, py: o.py, dir: o.dir });
+    if (item.maptext) {
+      const p = this.pos(el.tx, el.ox, el.ty, el.oy);
+      const text = makeMaptext(this.scene, item.maptext, p.x, p.y + TILE, item.maptextAt);
+      this.scene.hudLayer.add(text);
+      text.setDepth(depth + 0.5);
+      el.objs.push(text);
+    }
   }
 
   rebuild() {

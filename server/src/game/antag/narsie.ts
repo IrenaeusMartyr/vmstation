@@ -136,7 +136,7 @@ function narsieActLiving(l: Living): boolean {
     n.souls++;
     if (n.souls === n.soulGoal && !n.resolved) {
       n.resolved = true;
-      for (const p of world.players) p.sendSound({ file: "sound/machines/alarm.ogg", volume: 100 });
+      for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
       setTimeout(() => cultEnding(false), 1200);
     }
   }
@@ -250,7 +250,7 @@ export class NarsieLarge extends Narsie {
     super.initialize();
     for (const p of world.players) {
       p.toChat("<span class='narsie'>NAR'SIE HAS RISEN</span>");
-      p.sendSound({ file: "sound/creatures/narsie_rises.ogg", volume: 100 });
+      p.playSoundLocal({ file: "sound/creatures/narsie_rises.ogg", volume: 100 });
     }
     const area = this.getTurf()?.area;
     if (area) for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>Nar'Sie has risen in ${e(area.name)}. Reach out to the Geometer to be given a new shell for your soul.</span>`);
@@ -316,7 +316,7 @@ export class CultNarsie extends NarsieLarge {
     await wait(600);
     if (this.resolved) return;
     this.resolved = true;
-    for (const p of world.players) p.sendSound({ file: "sound/machines/alarm.ogg", volume: 100 });
+    for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
     setTimeout(() => cultEnding(true), process.env.VMSTATION_ENV === "testing" ? 12 : 1200);
   }
   override qdel() {

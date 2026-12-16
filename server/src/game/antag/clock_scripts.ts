@@ -720,7 +720,7 @@ export class OcularWarden extends ClockworkStructure {
     if (t) {
       if (!valid.includes(t as Living)) this.loseTarget();
       else if (t instanceof Living) {
-        t.client?.sendSound({ file: prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", volume: 75 * this.efficiencyMod() });
+        t.client?.playSoundLocal({ file: prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", volume: 75 * this.efficiencyMod() });
         t.adjustFireLoss((isCultist(t) ? this.damagePerTick * 2 : this.damagePerTick) * this.efficiencyMod());
         if (clockState.ratvarAwakens) {
           t.adjustFireStacks(this.damagePerTick);

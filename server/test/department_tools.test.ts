@@ -39,7 +39,7 @@ test("department tools", async () => {
   const painter = world.spawn<any>("/obj/item/airlock_painter", at(5, 5));
   eng.dropItem?.(eng.getActiveHeld());
   eng.putInHands(painter);
-  const p: any = { mob: eng, openWindow: () => {}, toChat: () => {}, queueHud: () => {}, sendSound: () => {}, sendFx: () => {} };
+  const p: any = { mob: eng, openWindow: () => {}, toChat: () => {}, queueHud: () => {}, sendSound: () => {}, playSoundLocal: () => {}, sendFx: () => {} };
   eng.client = p;
   let picker: any = null;
   p.openWindow = (w: any) => (picker = w);

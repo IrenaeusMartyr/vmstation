@@ -18,7 +18,7 @@ test("ripley", async () => {
   h.doAfter = async () => true;
   h.doMob = async () => true;
   h.toChat = (m: string) => chat.push(m);
-  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, setMousePointer: () => {}, closeWindow: () => {}, send: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, setMousePointer: () => {}, closeWindow: () => {}, send: () => {} };
   const give = (path: string) => {
     const i = world.spawn<any>(path, at(10, 10));
     h.dropItem?.(h.getActiveHeld());

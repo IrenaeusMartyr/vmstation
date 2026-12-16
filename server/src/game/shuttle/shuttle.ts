@@ -1211,8 +1211,8 @@ export function hyperspaceSound(sh: Shuttle, phase: "begin" | "progress" | "end"
     if (!t || t.z !== sh.z) continue;
     const dist = Math.max(Math.abs(t.x - source.x), Math.abs(t.y - source.y));
     // playsound_local() from the engine itself rather than its turf: no direction, and no fading with the distance
-    if (dist <= range) p.sendSound({ file: `sound/effects/hyperspace_${phase}`, volume: 100 });
-    else if (dist <= longRange) p.sendSound({ file: `sound/effects/hyperspace_${phase}_distance`, volume: 100 });
+    if (dist <= range) p.playSoundLocal({ file: `sound/effects/hyperspace_${phase}`, volume: 100 });
+    else if (dist <= longRange) p.playSoundLocal({ file: `sound/effects/hyperspace_${phase}_distance`, volume: 100 });
   }
 }
 

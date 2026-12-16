@@ -12,13 +12,6 @@ import { Living } from "../../living";
 import { Carbon, Human } from "../../human";
 import { Guardian } from "../guardian";
 
-/** get_turf_pixel(): the turf a beam segment's middle is drawn over */
-function turfPixel(A: Atom): Turf | null {
-  const T = A.getTurf();
-  if (!T) return null;
-  return world.turfAt(T.x + Math.floor(((A.pixelX ?? 0) + 16) / 32), T.y + Math.floor(((A.pixelY ?? 0) + 16) / 32), T.z);
-}
-
 /** circlerange(T, 1): the turf and the four beside it */
 function circleRange1(T: Turf): Turf[] {
   return [T, world.turfAt(T.x, T.y + 1, T.z), world.turfAt(T.x + 1, T.y, T.z), world.turfAt(T.x, T.y - 1, T.z), world.turfAt(T.x - 1, T.y, T.z)].filter((t): t is Turf => !!t);
@@ -110,7 +103,7 @@ class LightningGuardian extends Guardian {
     const turfs = new Set<Turf>();
     for (const chainpart of B.elements) {
       if (chainpart.destroyed || !chainpart.x || !chainpart.y || !chainpart.z) continue;
-      const T = turfPixel(chainpart);
+      const T = chainpart.getTurfPixel();
       if (!T) continue;
       turfs.add(T);
       if (T !== B.origin.getTurf() && T !== B.target.getTurf()) for (const TU of circleRange1(T)) turfs.add(TU);

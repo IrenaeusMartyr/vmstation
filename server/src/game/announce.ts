@@ -37,8 +37,7 @@ export function priorityAnnounce(text: string, title = "", sound: string | null 
   log(LogCategory.Game, `announcement "${title}": ${text}`);
   for (const p of world.players) {
     if (p.inLobby) continue;
-    const M = p.mob as { canHear?: () => boolean } | null;
-    if (M?.canHear && !M.canHear()) continue;
+    if (p.mob && !p.mob.canHear()) continue;
     p.toChat(`<span class='announce'>${announcement}</span>`, ChatType.Announce);
     if (sound && p.prefs.hearAnnouncements) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 60, channel: "announce" });
   }
@@ -49,8 +48,7 @@ export function minorAnnounce(message: string, title = "Attention:", alert = fal
   if (!message) return;
   for (const p of world.players) {
     if (p.inLobby) continue;
-    const M = p.mob as { canHear?: () => boolean } | null;
-    if (M?.canHear && !M.canHear()) continue;
+    if (p.mob && !p.mob.canHear()) continue;
     p.toChat(`<span class='big bold'><font color='red'>${escapeHtml(title)}</font><br>${escapeHtml(message)}</span><br>`, ChatType.Announce);
     if (p.prefs.hearAnnouncements) p.sendSound({ file: alert ? "sound/misc/notice1" : "sound/misc/notice2", volume: 60, channel: "announce" });
   }

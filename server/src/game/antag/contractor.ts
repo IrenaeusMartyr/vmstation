@@ -526,7 +526,7 @@ export class ContractUplinkProgram extends Program {
         traitor.contractor ??= new ContractorData(traitor.owner!);
         // The greeting and the hub only come the first time
         if (!traitor.contractor.assignedContracts.length) {
-          user.client?.sendSound({ file: "sound/effects/contractstartup", volume: 100 });
+          user.client?.playSoundLocal({ file: "sound/effects/contractstartup", volume: 100 });
           traitor.contractor.hub = new ContractorHub();
           traitor.contractor.hub.createHubItems();
         }
@@ -539,14 +539,14 @@ export class ContractUplinkProgram extends Program {
         if (!current) return true;
         if (current.status !== ContractStatus.Extracting) {
           if (current.handleExtraction(user)) {
-            user.client?.sendSound({ file: "sound/effects/confirmdropoff", volume: 100, vary: true });
+            user.client?.playSoundLocal({ file: "sound/effects/confirmdropoff", volume: 100, vary: true });
             current.status = ContractStatus.Extracting;
           } else {
-            user.client?.sendSound({ file: "sound/machines/uplinkerror", volume: 50 });
+            user.client?.playSoundLocal({ file: "sound/machines/uplinkerror", volume: 50 });
             this.error = "Either both you or your target aren't at the dropoff location, or the pod hasn't got a valid place to land. Clear space, or make sure you're both inside.";
           }
         } else {
-          user.client?.sendSound({ file: "sound/machines/uplinkerror", volume: 50 });
+          user.client?.playSoundLocal({ file: "sound/machines/uplinkerror", volume: 50 });
           this.error = "Already extracting... Place the target into the pod. If the pod was destroyed, you will need to cancel this contract.";
         }
         return true;
@@ -560,7 +560,7 @@ export class ContractUplinkProgram extends Program {
       }
       case ContractUplinkAction.RedeemTc: {
         if (!contractor?.contractTcToRedeem) {
-          user.client?.sendSound({ file: "sound/machines/uplinkerror", volume: 50 });
+          user.client?.playSoundLocal({ file: "sound/machines/uplinkerror", volume: 50 });
           return true;
         }
         const crystals = world.spawn<Item & { amount: number }>("/obj/item/stack/telecrystal", user.getTurf());

@@ -267,7 +267,7 @@ export class SolarControl extends PowerMachine implements UIHost {
     if (this.stat & NOPOWER) return [{ icon: this.icon, state: `${this.iconKeyboard}_off`, layer: 0.1 }];
     return [
       { icon: this.icon, state: this.iconKeyboard, layer: 0.1 },
-      { icon: this.icon, state: this.stat & BROKEN ? `${this.iconState}_broken` : this.iconScreen, layer: 0.2, plane: 16 },
+      { icon: this.icon, state: this.stat & BROKEN ? `${this.iconState}_broken` : this.iconScreen, layer: 0.2 },
     ];
   }
   override powerChange() {

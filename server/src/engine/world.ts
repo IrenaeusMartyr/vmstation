@@ -722,7 +722,7 @@ class World {
       if (!t || t.z !== c.z) continue;
       if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
       // No sound in space. Well, kind of. Tg muffles it based on pressure, we'll do that in atmos
-      p.sendSound(pkt);
+      p.playSoundLocal(pkt);
     }
   }
 

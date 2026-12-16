@@ -187,7 +187,7 @@ export class DumpeetTarget extends Effect {
   override initialize() {
     super.initialize();
     this.addTimer(() => this.startLaunch(), 100);
-    for (const p of world.players) if (p.mob && !p.mob.isType("/mob/dead/new_player")) p.sendSound({ file: "sound/items/dump_it.ogg", volume: 20 });
+    for (const p of world.players) if (p.mob && !p.mob.isType("/mob/dead/new_player")) p.playSoundLocal({ file: "sound/items/dump_it.ogg", volume: 20 });
     deadchatBroadcast("Protocol CRAB-17 has been activated. A space-coin market has been launched at the station!", "", { turf: this.getTurf() });
   }
   private startLaunch() {

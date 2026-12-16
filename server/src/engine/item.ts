@@ -154,8 +154,22 @@ function unlessHandled(step: boolean | Promise<boolean>, next: () => void | Prom
   return step instanceof Promise ? step.then((handled) => (handled ? undefined : next())) : step ? undefined : next();
 }
 
+/** center_image(): moves a sprite bigger or smaller than a tile so that its middle is the tile's */
+function centerImage(o: Overlay, width: number, height: number): Overlay {
+  if (!width || !height || (width === 32 && height === 32)) return o;
+  return { ...o, px: -Math.abs(width / 32 - 1) * 16, py: -Math.abs(height / 32 - 1) * 16 };
+}
+
 export class Item extends Obj {
   override type = "/obj/item";
+
+  /** Whoever has it in their hands or on them sees it change at once, and so does anyone looking into the bag it's in */
+  override changed() {
+    super.changed();
+    const loc = this.loc as (Atom & { updateHud?(): void; refreshViewers?(): void }) | null;
+    loc?.updateHud?.();
+    loc?.refreshViewers?.();
+  }
 
   wClass = WEIGHT_CLASS_NORMAL;
   force = 0;
@@ -522,11 +536,16 @@ export class Item extends Obj {
     return true;
   }
 
+  /** worn_x_dimension and the rest: the size of the sprites drawn on whoever wears or holds it */
+  wornXDimension = 32;
+  wornYDimension = 32;
+  inhandXDimension = 32;
+  inhandYDimension = 32;
   /** What to draw on the mob when held */
   inhandOverlay(hand: "l" | "r"): Overlay | null {
     const state = this.itemState ?? this.iconState;
     if (!state) return null;
-    return { icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20, color: this.color ?? undefined };
+    return centerImage({ icon: dmiPath(hand === "l" ? this.lefthandFile : this.righthandFile), state, layer: 20, color: this.color ?? undefined }, this.inhandXDimension, this.inhandYDimension);
   }
 
   /** Everything drawn on the mob for this item in a hand: worn_overlays(isinhands = TRUE) adds to the in-hand sprite */
@@ -547,12 +566,8 @@ export class Item extends Obj {
 
   /** build_worn_icon(): the worn sprite, in the state the slot asks for (most slots draw the icon_state) */
   wornOverlay(defaultIcon: string, layer: number, state: string = this.iconState): Overlay {
-    return {
-      icon: dmiPath(this.mobOverlayIcon ?? defaultIcon),
-      state: this.wornIconState ?? state,
-      layer,
-      color: this.color ?? undefined,
-    };
+    const worn = { icon: dmiPath(this.mobOverlayIcon ?? defaultIcon), state: this.wornIconState ?? state, layer, color: this.color ?? undefined };
+    return centerImage(worn, this.wornXDimension, this.wornYDimension);
   }
 
   /**
@@ -670,8 +685,18 @@ export class Item extends Obj {
   }
 
   /** The item as an inventory slot or storage box shows it, with its tooltip */
-  hudItem(): { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip: string } {
-    return { id: this.id, name: this.name, icon: this.icon, state: this.iconState, overlays: this.overlays.length ? this.overlays : undefined, tip: this.tipContent() };
+  hudItem() {
+    return {
+      id: this.id,
+      name: this.name,
+      icon: this.icon,
+      state: this.iconState,
+      overlays: this.overlays.length ? this.overlays : undefined,
+      color: this.color ?? undefined,
+      tip: this.tipContent(),
+      maptext: this.maptext ?? undefined,
+      maptextAt: this.maptextAt ?? undefined,
+    };
   }
 
   override examine(user: Mob): string[] {

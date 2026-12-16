@@ -66,7 +66,7 @@ test("shuttle engines and hyperspace", async () => {
 
   // The engines are heard at full volume wherever one is aboard
   const sent: any[] = [];
-  const p: any = { connected: true, mob: H, sendSound: (s: any) => sent.push(s) };
+  const p: any = { connected: true, mob: H, sendSound: (s: any) => sent.push(s), playSoundLocal: (s: any) => sent.push(s) };
   world.players.add(p);
   try {
     for (const phase of ["begin", "progress", "end"] as const) hyperspaceSound(ems, phase);

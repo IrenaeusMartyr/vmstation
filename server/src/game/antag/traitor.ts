@@ -256,12 +256,12 @@ export class Traitor extends AntagDatum {
     if (!current) return;
     if (this.traitorKind === TraitorKind.Ai) {
       this.addLawZero();
-      current.client?.sendSound({ file: "sound/ambience/antag/malf", volume: 100 });
+      current.client?.playSoundLocal({ file: "sound/ambience/antag/malf", volume: 100 });
       current.grantLanguage("codespeak");
       return;
     }
     if (this.shouldEquip) this.equip(this.silent);
-    current.client?.sendSound({ file: "sound/ambience/antag/tatoralert", volume: 100 });
+    current.client?.playSoundLocal({ file: "sound/ambience/antag/tatoralert", volume: 100 });
   }
 
   /** give_codewords() */

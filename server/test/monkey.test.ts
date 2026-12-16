@@ -29,7 +29,8 @@ test("monkeys", async () => {
   // the punch lands now, and at a zero roll knocks it out: bring it round
   monkey.setUnconscious(0);
   assert.equal(monkey.target, human, "retaliating");
-  assert.equal(friend.target, human, "recruited a friend");
+  monkey.handleCombat();
+  assert.equal(friend.target, human, "recruited a friend as it went after them");
   // A badly hurt monkey runs
   monkey.adjustBruteLoss(60);
   monkey.aiTick();

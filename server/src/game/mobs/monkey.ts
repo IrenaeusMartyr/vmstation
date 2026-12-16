@@ -6,6 +6,7 @@ import { BulletAct } from "../../engine/atom";
 import { Trait } from "../../engine/traits";
 import type { Projectile } from "../combat/weapons";
 import { world } from "../../engine/world";
+import type { Movable, ThrownThing } from "../../engine/movable";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, CLICK_CD_BREAKOUT, NODROP, type Mob } from "../../engine/mob";
 import { Item, ABSTRACT, FlagsInv, SLOT_BACK, SLOT_HEAD, SLOT_MASK, SLOT_NECK } from "../../engine/item";
@@ -43,6 +44,7 @@ const enum Mode { Idle, Hunt, Flee, Dispose }
 const FLEE_HEALTH = 50, ENEMY_VISION = 9, FLEE_VISION = 4, ITEM_SNATCH_DELAY = 25, SHENANIGAN_PROB = 5;
 const ATTACK_DISARM_PROB = 50, WEAPON_PROB = 20, RECRUIT_PROB = 25, SWITCH_TARGET_PROB = 25;
 const RETALIATE_HARM_PROB = 95, RETALIATE_DISARM_PROB = 20, FRUSTRATION_LIMIT = 8, DISPOSE_FRUSTRATION_LIMIT = 16;
+const RESIST_PROB = 50, PULL_AGGRO_PROB = 5, HATRED_AMOUNT = 4, HATRED_REDUCTION_PROB = 25, BATTLE_SCREECH_COOLDOWN = 50;
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
@@ -243,6 +245,7 @@ export class Monkey extends Carbon {
   /** MONKEY_DISPOSE: the bin a downed enemy is going into */
   bodyDisposal: Atom | null = null;
   disposingBody = false;
+  private resisting = false;
   /** Initialize(mapload, cubespawned, spawner): made by a monkey cube, and whose fingerprints were last on it */
   cubespawned = false;
   spawner: Mob | null = null;
@@ -281,25 +284,44 @@ export class Monkey extends Carbon {
     if (this.aggressive && !(l instanceof Monkey)) return true;
     return this.grudges.has(l);
   }
+  private nextBattleScreech = 0;
   battleScreech() {
-    if (prob(30)) this.emote(pick(["roar", "screech"]), false);
+    if (this.nextBattleScreech >= world.time) return;
+    this.emote(pick(["roar", "screech"]), false);
+    for (const M of world.mobsInView(this, 7)) if (M instanceof Monkey) M.nextBattleScreech = world.time + BATTLE_SCREECH_COOLDOWN;
   }
-  /** Get angry at someone, and let the troop know */
+  /** retaliate(): after them, with that much more hatred to work off */
   retaliate(l: Living) {
     this.mode = Mode.Hunt;
     this.target = l;
-    this.grudges.set(l, (this.grudges.get(l) ?? 0) + 1);
-    for (const m of world.mobsInView(this, ENEMY_VISION)) if (m instanceof Monkey && m !== this && m.mode === Mode.Idle && prob(RECRUIT_PROB)) {
-      m.battleScreech();
-      m.target = l;
-      m.mode = Mode.Hunt;
+    if (l !== this) this.grudges.set(l, (this.grudges.get(l) ?? 0) + HATRED_AMOUNT);
+    if (this.intent !== Intent.Harm) {
+      this.battleScreech();
+      this.intent = Intent.Harm;
     }
+  }
+  /** IsDeadOrIncap() */
+  private isDeadOrIncap(): boolean {
+    return this.health <= 0 || this.incapacitated(true);
+  }
+  /** grabbedby(): being pulled along is nothing to it, but tightening the grip may be, and always is mid-fight */
+  override grabbedBy(user: Living, supressMessage = false): boolean | Promise<boolean> {
+    const grabbed = super.grabbedBy(user, supressMessage);
+    const puller = this.pulledBy;
+    if (puller instanceof Living && !this.isDeadOrIncap() && (this.mode !== Mode.Idle || prob(PULL_AGGRO_PROB)) && this.adjacent(puller)) {
+      this.intent = Intent.Disarm;
+      this.monkeyAttack(puller);
+      this.retaliate(puller);
+      return true;
+    }
+    return grabbed;
   }
   backToIdle() {
     if (this.pulling) this.stopPulling();
     this.walkTo(null);
     this.mode = Mode.Idle;
     this.target = null;
+    this.intent = Intent.Help;
     this.frustration = 0;
     this.bodyDisposal = null;
   }
@@ -329,11 +351,22 @@ export class Monkey extends Carbon {
     this.pickupTarget = null;
     this.pickupTimer = 0;
   }
-  /** monkey_attack(): hit them with whatever we're holding, or our paw */
+  /** monkey_attack(): hit them with whatever we're holding, or our paw, which works off some of the hatred */
   monkeyAttack(t: Living) {
     const weapon = this.held.find((x): x is Item => !!x);
     if (weapon) void t.attackBy(weapon, this);
     else t.attackPaw(this);
+    if (this.aggressive) return;
+    const hatred = this.grudges.get(t);
+    if (!hatred) {
+      // recruited against someone it has nothing against itself
+      if (this.target === t && prob(HATRED_REDUCTION_PROB)) this.backToIdle();
+      return;
+    }
+    const left = hatred - (prob(HATRED_REDUCTION_PROB) ? 1 : 0);
+    if (left > 0) return void this.grudges.set(t, left);
+    this.grudges.delete(t);
+    if (this.target === t) this.backToIdle();
   }
   handleCombat() {
     if (this.pickupTarget) {
@@ -382,7 +415,7 @@ export class Monkey extends Carbon {
             return true;
           }
         }
-        if (!this.pickupTarget && prob(SHENANIGAN_PROB)) {
+        if (!this.pickupTarget) {
           const near = [...world.inRange(this, 2)].find((a): a is Item => a instanceof Item && a.loc?.isTurf() === true && !a.anchored && !(this.blacklist.get(a) ?? 0) && world.inView(this, a, 2));
           if (near) this.pickupTarget = near;
           else {
@@ -479,22 +512,29 @@ export class Monkey extends Carbon {
   /** Life()'s AI, once a Life() tick (every 2 seconds) as in the original; walking carries on between ticks */
   aiTick() {
     if (this.client || this.destroyed) return;
-    if (this.stat !== Stat.Conscious || this.incapacitated()) return void this.walkTo(null);
-    // Pulled around? Occasionally take offence
-    if (this.pulledBy instanceof Living && prob(5)) this.retaliate(this.pulledBy);
-    if (this.handleCombat()) return;
-    // Wander like any other animal
-    if (prob(25) && !this.pulledBy && !this.buckledTo) {
+    if (this.stat !== Stat.Conscious || this.incapacitated(true)) return void this.walkTo(null);
+    if (this.onFire || this.buckledTo || this.restrained()) {
+      if (!this.resisting && prob(RESIST_PROB)) {
+        this.resisting = true;
+        this.walkTo(null);
+        this.resist();
+      }
+      return;
+    }
+    if (this.resisting) return void (this.resisting = false);
+    // Left alone, it only now and then looks around for mischief or for those it remembers
+    const leftAlone = this.mode === Mode.Idle && !this.pickupTarget && !prob(SHENANIGAN_PROB);
+    if (!leftAlone && this.handleCombat()) return;
+    if (prob(25) && !this.pulledBy && !this.incapacitated() && this.loc?.isTurf()) {
       this.glideMs = 200;
       this.step(pick(CARDINALS));
-    }
+    } else if (prob(1)) this.emote(pick(["scratch", "jump", "roll", "tail"]), false);
   }
   /** Hit it and it'll probably hit back (combat.dm's attack_hand and attack_paw) */
   private provoked(user: Mob) {
-    if (user instanceof Living && user !== this && this.stat === Stat.Conscious) {
-      if (user.intent === Intent.Harm && prob(RETALIATE_HARM_PROB)) this.retaliate(user);
-      else if (user.intent === Intent.Disarm && prob(RETALIATE_DISARM_PROB)) this.retaliate(user);
-    }
+    if (!(user instanceof Living)) return;
+    if (user.intent === Intent.Harm && prob(RETALIATE_HARM_PROB)) this.retaliate(user);
+    else if (user.intent === Intent.Disarm && prob(RETALIATE_DISARM_PROB)) this.retaliate(user);
   }
   /** attack_hand(): past the surgery, help shakes, grab grabs, harm punches (and may knock it out), disarm pushes it
    *  down or takes what it holds */
@@ -544,9 +584,16 @@ export class Monkey extends Carbon {
     }
     return false;
   }
-  override attackedBy(item: Item, user: Mob) {
-    super.attackedBy(item, user);
-    if (user instanceof Living && user !== this && this.stat === Stat.Conscious && item.force > 0) this.retaliate(user);
+  /** attackby(): anything that does harm sets it on whoever holds it, unless it's after someone already */
+  override attackBy(item: Item, user: Mob): boolean | Promise<boolean> {
+    const handled = super.attackBy(item, user);
+    if (item.force && !this.target && item.damtype !== "stamina" && user instanceof Living) this.retaliate(user);
+    return handled;
+  }
+  /** hitby(): and so does having something thrown at it */
+  override hitby(AM: Movable, skipcatch = false, hitpush = true, blocked = false, TT: ThrownThing | null = null): boolean {
+    if (AM instanceof Item && AM.throwforce < this.health && AM.thrownBy instanceof Human) this.retaliate(AM.thrownBy);
+    return super.hitby(AM, skipcatch, hitpush, blocked, TT);
   }
 }
 

@@ -86,10 +86,10 @@ async function customPortal(p: Player, s: PortalSettings) {
   const { typeExists } = await import("../engine/typetree");
   if (!typeExists(s.typepath) || !s.typepath.startsWith("/mob/living")) return p.toChat(`Invalid path ${e(s.typepath)}`);
   if (s.announce) {
-    for (const pl of world.players) pl.sendSound({ file: "sound/magic/lightning_chargeup.ogg", volume: 100 });
+    for (const pl of world.players) pl.playSoundLocal({ file: "sound/magic/lightning_chargeup.ogg", volume: 100 });
     setTimeout(() => {
       priorityAnnounce(s.announcement.replace(/%STATION%/g, stationName()));
-      setTimeout(() => { for (const pl of world.players) pl.sendSound({ file: "sound/magic/lightningbolt.ogg", volume: 100 }); }, 2000);
+      setTimeout(() => { for (const pl of world.players) pl.playSoundLocal({ file: "sound/magic/lightningbolt.ogg", volume: 100 }); }, 2000);
     }, 8000);
   }
   messageAdmins(`${p.userkey} has created a customized portal storm that will spawn ${s.portalnum} portals, each of them spawning ${s.amount} of ${s.typepath}`);
@@ -310,13 +310,13 @@ const SECRETS: Record<string, Secret> = {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["There Can Be Only One"]);
     const hl = await import("../game/antag/highlander");
     hl.onlyOne(p);
-    for (const pl of world.players) pl.sendSound({ file: "sound/misc/highlander.ogg", volume: 100 });
+    for (const pl of world.players) pl.playSoundLocal({ file: "sound/misc/highlander.ogg", volume: 100 });
   } },
   delayed_onlyone: { label: "There can only be one! (40-second delay)", rights: R_FUN, run: async (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["There Can Be Only One"]);
     const hl = await import("../game/antag/highlander");
     hl.onlyOneDelayed(p);
-    for (const pl of world.players) pl.sendSound({ file: "sound/misc/highlander_delayed.ogg", volume: 100 });
+    for (const pl of world.players) pl.playSoundLocal({ file: "sound/misc/highlander_delayed.ogg", volume: 100 });
   } },
   retardify: { label: "Make all players retarded", rights: R_FUN, run: (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Mass Braindamage"]);

@@ -51,8 +51,14 @@ export class Computer extends Machinery {
       return o;
     }
     o.push({ icon: this.icon, state: this.iconKeyboard, layer: 0.1 });
-    o.push({ icon: this.icon, state: this.stat & BROKEN ? `${this.iconState}_broken` : this.iconScreen, layer: 0.2, plane: 16 });
+    o.push(...this.screenOverlays());
     return o;
+  }
+  /** The screen as part of the computer, under whatever lies on it, and again over the lighting at half strength, so it
+   *  can be seen in the dark */
+  protected screenOverlays(): Overlay[] {
+    const state = this.stat & BROKEN ? `${this.iconState}_broken` : this.iconScreen;
+    return [{ icon: this.icon, state, layer: 0.2 }, { icon: this.icon, state, layer: 0.2, plane: 16, alpha: 128 }];
   }
   /** Screwdriver: disconnect the monitor, leaving the frame */
   override async screwdriverAct(user: Mob, tool: Item) {

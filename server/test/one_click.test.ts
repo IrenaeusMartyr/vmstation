@@ -19,7 +19,7 @@ test("one click antag and ert", async () => {
   await bootGame();
   const mkPlayer = (userkey: string, special: string[] = []) => {
     const chat: string[] = [];
-    const p: any = { userkey, mob: null, chat, prefs: { ...defaultPreferences(userkey), beSpecial: special, gender: "male", species: "human", realName: `${userkey} Smith` }, roleBans: new Map(), isRoleBanned: () => false, isAdmin: () => true, checkRights: () => true, windowFlash: () => {}, toChat: (m: string) => chat.push(m), openWindow: (w: any) => (p.window = w), closeWindow: () => (p.window = null), updateWindow: () => {}, queueHud: () => {}, sendSound: () => {}, setViewRange: () => {}, notify: () => {}, send: () => {}, eyeTurf: () => null };
+    const p: any = { userkey, mob: null, chat, prefs: { ...defaultPreferences(userkey), beSpecial: special, gender: "male", species: "human", realName: `${userkey} Smith` }, roleBans: new Map(), isRoleBanned: () => false, isAdmin: () => true, checkRights: () => true, windowFlash: () => {}, toChat: (m: string) => chat.push(m), openWindow: (w: any) => (p.window = w), closeWindow: () => (p.window = null), updateWindow: () => {}, queueHud: () => {}, sendSound: () => {}, playSoundLocal: () => {}, setViewRange: () => {}, notify: () => {}, send: () => {}, eyeTurf: () => null };
     p.setMob = (m: any) => {
       if (p.mob && p.mob.client === p) p.mob.client = null;
       p.mob = m;

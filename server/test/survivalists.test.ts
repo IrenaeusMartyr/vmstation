@@ -12,7 +12,7 @@ test("survivalists", async () => {
   const lvl = world.loadSpaceLevel("summons test", "space", 10, 10, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const h = world.spawn<any>("/mob/living/carbon/human", world.turfAt(5, 5, lvl.z));
-  const p: any = { mob: h, userkey: "summoned", toChat: () => {}, queueHud: () => {}, sendSound: () => {}, openWindow: () => {}, setViewRange: () => {}, eyeTurf: () => h.getTurf(), sendFx: () => {}, isAdmin: () => false, connected: true, inLobby: false };
+  const p: any = { mob: h, userkey: "summoned", isRoleBanned: () => false, toChat: () => {}, queueHud: () => {}, sendSound: () => {}, playSoundLocal: () => {}, openWindow: () => {}, setViewRange: () => {}, eyeTurf: () => h.getTurf(), sendFx: () => {}, isAdmin: () => false, connected: true, inLobby: false };
   h.client = p;
   h.userkey = "summoned";
   h.toChat = () => {};

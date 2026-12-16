@@ -70,7 +70,7 @@ export class BluespaceStream extends PrivateHallucination {
   }
 }
 /** playsound_local(): a sound only the victim hears */
-const soundFor = (m: Mob, file: string, volume: number, extra: { loop?: boolean; channel?: string; stop?: boolean } = {}) => m.client?.sendSound({ file: file.replace(/\.ogg$/, ""), volume, ...extra });
+const soundFor = (m: Mob, file: string, volume: number, extra: { loop?: boolean; channel?: string; stop?: boolean } = {}) => m.client?.playSoundLocal({ file: file.replace(/\.ogg$/, ""), volume, ...extra });
 /** locate(owner.x + pick(-12, 12), owner.y + pick(-12, 12), owner.z): a random corner */
 const corner = (C: Carbon) => world.turfAt(C.x + pick([-12, 12]), C.y + pick([-12, 12]), C.z);
 /** get_dist(): -1 when either is gone */

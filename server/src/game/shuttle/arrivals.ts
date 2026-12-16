@@ -224,5 +224,5 @@ world.events.on("queueArrivalAnnounce", (h: Human, title: string) => {
 world.events.on("latejoin", (h: Human, _job: unknown, arrivalsDocked: boolean) => {
   if (!(h instanceof Human) || arrivalsDocked) return;
   h.client?.sendFx({ kind: "splash", duration: 3000 });
-  h.client?.sendSound({ file: "sound/voice/ApproachingTG", volume: 25 });
+  h.client?.playSoundLocal({ file: "sound/voice/ApproachingTG", volume: 25 });
 });

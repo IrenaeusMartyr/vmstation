@@ -177,7 +177,7 @@ export class LegionGate extends NecropolisGate {
     for (const p of world.players) {
       if (p.mob?.z !== this.z) continue;
       p.toChat("<span class='userdanger'>Discordant whispers flood your mind in a thousand voices. Each one speaks your name, over and over. Something horrible has been released.</span>");
-      p.sendSound({ file: "sound/creatures/legion_spawn.ogg", volume: 100 });
+      p.playSoundLocal({ file: "sound/creatures/legion_spawn.ogg", volume: 100 });
       flashColor(p.mob, "#FF0000", 50);
     }
     notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump" });

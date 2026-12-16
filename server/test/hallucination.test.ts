@@ -22,7 +22,7 @@ test("hallucinations", async () => {
   };
   const victim = human(10, 10);
   const runechat: any[] = [];
-  victim.client = { sendSound: (s: any) => sounds.push(s), sendFx: () => {}, toChat: (m: string) => chat.push(m), send: (_k: string, d: any) => runechat.push(d), prefs: {} };
+  victim.client = { sendSound: (s: any) => sounds.push(s), playSoundLocal: (s: any) => sounds.push(s), sendFx: () => {}, toChat: (m: string) => chat.push(m), send: (_k: string, d: any) => runechat.push(d), prefs: {} };
   victim.hearMessage = (html: string) => chat.push(html);
   victim.updateHud = () => {};
   const other = human(12, 10);

@@ -214,8 +214,7 @@ export { getAccount };
 export function bankCardTalk(acc: Account, message: string, force = false) {
   if (!message) return;
   const listening = (M: Mob) => !M.client || M.client.prefs.listenBankCard || force;
-  const beep = (M: Mob) => M.client?.sendSound({ file: "sound/machines/twobeep_high", volume: 50, vary: true });
-  const hears = (M: Mob) => (M as Mob & { canHear?(): boolean }).canHear?.() ?? true;
+  const beep = (M: Mob) => M.client?.playSoundLocal({ file: "sound/machines/twobeep_high", volume: 50, vary: true });
   for (const A of world.instancesOf(IdCard)) {
     if (A.account !== acc.id) continue;
     let holder = A.loc;
@@ -224,10 +223,10 @@ export function bankCardTalk(acc: Account, message: string, force = false) {
       const M = holder as Mob;
       if (!listening(M)) return;
       beep(M);
-      if (hears(M)) M.toChat(`*${escapeHtml(message)}*`);
+      if (M.canHear()) M.toChat(`*${escapeHtml(message)}*`);
     } else if (A.loc?.isTurf()) {
       for (const M of world.mobsInView(A, 1)) {
-        if (!hears(M)) continue;
+        if (!M.canHear()) continue;
         if (!listening(M)) return;
         A.playSound("sound/machines/twobeep_high.ogg", 50, true);
         A.audibleMessage(`*${escapeHtml(message)}*`, 1);
@@ -238,7 +237,7 @@ export function bankCardTalk(acc: Account, message: string, force = false) {
         if (!M.isType("/mob")) continue;
         if (!listening(M as Mob)) return;
         beep(M as Mob);
-        if (hears(M as Mob)) (M as Mob).toChat(`*${escapeHtml(message)}*`);
+        if ((M as Mob).canHear()) (M as Mob).toChat(`*${escapeHtml(message)}*`);
       }
     }
   }

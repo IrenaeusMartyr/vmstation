@@ -232,8 +232,8 @@ export class AbyssalGaze extends TargetedSpell {
     }
     if (antiMagicCheck(target, true, true)) return void target.toChat("<span class='warning'>You feel a freezing darkness closing in on you, but it rapidly dissipates.</span>");
     target.toChat("<span class='userdanger'>A freezing darkness surrounds you...</span>");
-    target.client?.sendSound({ file: "sound/hallucinations/i_see_you1.ogg", volume: 50 });
-    user.client?.sendSound({ file: "sound/effects/ghost2.ogg", volume: 50 });
+    target.client?.playSoundLocal({ file: "sound/hallucinations/i_see_you1.ogg", volume: 50 });
+    user.client?.playSoundLocal({ file: "sound/effects/ghost2.ogg", volume: 50 });
     target.becomeBlind(ABYSSAL_GAZE_BLIND);
     this.addTimer(() => target.cureBlind(ABYSSAL_GAZE_BLIND), 40);
     target.bodytemperature -= 200;

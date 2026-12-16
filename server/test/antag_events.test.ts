@@ -73,7 +73,7 @@ test("antag events and cinematics", async () => {
 
   // A cinematic holds its watchers still until it's done
   const sent: any[] = [];
-  crew[0].client = { sendFx: (f: any) => sent.push(f), sendSound: () => {} };
+  crew[0].client = { sendFx: (f: any) => sent.push(f), sendSound: () => {}, playSoundLocal: () => {} };
   const done = playCinematic("nuke_far", [crew[0]]);
   assert.ok(cinematicLocked.has(crew[0]), "locked while it plays");
   await done;

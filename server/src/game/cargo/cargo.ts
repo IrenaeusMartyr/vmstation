@@ -4,8 +4,8 @@
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
-import type { Mob } from "../../engine/mob";
-import { Item as ItemBase } from "../../engine/item";
+import { Intent, type Mob } from "../../engine/mob";
+import { Item as ItemBase, type Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Computer } from "../machinery/computer";
 import { Circuitboard, boardStateOf, type BoardState } from "../machinery/construction";
@@ -14,6 +14,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { Shuttle, ShuttleMode, shuttleClasses } from "../shuttle/shuttle";
 import { departmentBudgets, adjustDepartment, bankCardTalk, getAccount, type Account } from "../economy";
 import { Human, isBlockedTurf } from "../mobs/human";
+import { IdCard } from "../items/items";
 import { Living } from "../mobs/living";
 import { Silicon } from "../mobs/silicon";
 import { messageAdmins } from "../announce";
@@ -272,6 +273,13 @@ export class CargoConsole extends Computer implements UIHost {
     const board = boardStateOf(this);
     if (board) board.contraband = board.emagged = true;
     return true;
+  }
+
+  /** Clicked with an ID card in hand, a department's budget card included, it opens as it would to an empty hand: what
+   *  is bought directly is then charged to that card */
+  override attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
+    if (W instanceof IdCard && user.intent !== Intent.Harm) return this.attackHand(user), true;
+    return super.attackBy(W, user, params);
   }
 
   uiData(_user: Mob): Record<string, unknown> {

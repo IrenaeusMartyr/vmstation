@@ -94,7 +94,7 @@ export function playSoundLocal(m: Mob, source: Atom | null, file: string, volume
   if (!p) return;
   const f = world.resolveSound(file).replace(/\.(ogg|wav)$/, "");
   const t = source?.getTurf();
-  p.sendSound({ file: f, volume, vary, ...(t ? { x: t.x, y: t.y } : {}) });
+  p.playSoundLocal({ file: f, volume, vary, ...(t ? { x: t.x, y: t.y } : {}) });
 }
 const shakeCamera = (m: Mob, duration: number) => m.client?.sendFx({ kind: "shake", duration: duration * 100 } as never);
 

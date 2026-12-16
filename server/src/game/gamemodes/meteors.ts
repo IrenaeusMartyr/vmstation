@@ -156,7 +156,7 @@ export class Meteor extends Effect {
       if (!m.client || !mt || mt.z !== t.z) continue;
       const dist = Math.max(Math.abs(mt.x - t.x), Math.abs(mt.y - t.y));
       m.client.sendFx({ kind: "shake", duration: (dist > 20 ? 2 : 4) * 100 } as never);
-      m.client.sendSound({ file: this.meteorsound.replace(/\.ogg$/, ""), volume: 50, x: t.x, y: t.y } as never);
+      m.client.playSoundLocal({ file: this.meteorsound.replace(/\.ogg$/, ""), volume: 50, x: t.x, y: t.y } as never);
     }
   }
   override destroy() {

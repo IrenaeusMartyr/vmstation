@@ -23,7 +23,7 @@ test("suicide", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];
     h.toChat = (m: string) => said.push(m);
-    h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {}, wingetInputText: async () => null };
+    h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {}, wingetInputText: async () => null };
     return { h, said };
   };
   const brainOf = (h: any) => h.contents.find((c: any) => c.isType("/obj/item/organ/brain"));
@@ -101,7 +101,7 @@ test("suicide", async () => {
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
   const bSaid2: string[] = [];
   borg.toChat = (m: string) => bSaid2.push(m);
-  borg.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {}, wingetInputText: async () => null };
+  borg.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {}, wingetInputText: async () => null };
   const mmi = world.spawn<any>("/obj/item/mmi", null);
   mmi.brain = world.spawn<any>("/obj/item/organ/brain", mmi);
   borg.mmi = mmi;

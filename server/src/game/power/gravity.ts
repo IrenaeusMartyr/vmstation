@@ -194,7 +194,7 @@ export class GravityGenerator extends Machinery implements UIHost {
     for (const p of world.players) {
       const m = p.mob;
       if (!m || m.z !== this.z) continue;
-      p.sendSound({ file: "sound/effects/alert", volume: 100 });
+      p.playSoundLocal({ file: "sound/effects/alert", volume: 100 });
       m.toChat(this.on ? "<span class='notice'>You feel gravity settle back in.</span>" : "<span class='warning'>You feel your feet leave the floor!</span>");
     }
   }

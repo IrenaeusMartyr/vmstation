@@ -20,7 +20,7 @@ test("ventcrawling", async () => {
   await Promise.resolve();
   const mouse = world.spawn<any>("/mob/living/simple_animal/mouse", at(5, 6));
   assert.ok(mouse.ventcrawler >= 1, "mice crawl");
-  mouse.client = { send() {}, sendSound() {}, queueHud() {}, sendFx() {} };
+  mouse.client = { send() {}, sendSound() {}, playSoundLocal() {}, queueHud() {}, sendFx() {} };
   mouse.doAfter = async () => true;
   mouse.doMob = async () => true;
   mouse.toChat = () => {};

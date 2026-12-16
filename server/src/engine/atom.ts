@@ -14,7 +14,7 @@ import type { Mecha } from "../game/mecha/mecha";
 import type { Projectile } from "../game/combat/weapons";
 import { ReagentFlag } from "../game/reagents/reagent_flags";
 import { world } from "./world";
-import { dmiPath } from "./iconpaths";
+import { dmiPath, iconSize } from "./iconpaths";
 import { initial } from "./typetree";
 import { logCombat } from "../log";
 
@@ -578,10 +578,21 @@ export class Atom extends Datum {
   ctrlShiftClick(user: Mob) {
     world.events.emit("ctrlShiftClick", user, this);
   }
-  /** IsObscured(): something on the same tile with PREVENT_CLICK_UNDER_1, dense and drawn above it */
+  /** get_turf_pixel(): the turf it appears to be on, going by its pixel offsets and the size of its icon */
+  getTurfPixel(): Turf | null {
+    const T = this.getTurf();
+    if (!T) return null;
+    const size = iconSize(this.icon);
+    const roughX = Math.round((this.pixelX + (size.width / 32 - 1) * 16) / 32);
+    const roughY = Math.round((this.pixelY + (size.height / 32 - 1) * 16) / 32);
+    return world.turfAt(T.x + roughX, T.y + roughY, T.z) ?? null;
+  }
+  /** IsObscured(): something with PREVENT_CLICK_UNDER_1, dense and drawn above it, on the tile it appears to be on */
   isObscured(): boolean {
     if (!this.loc?.isTurf()) return false;
-    for (const AM of this.loc.contents) if (AM.flags1 & PREVENT_CLICK_UNDER_1 && AM.density && AM.layer > this.layer) return true;
+    const T = this.getTurfPixel();
+    if (!T) return false;
+    for (const AM of T.contents) if (AM.flags1 & PREVENT_CLICK_UNDER_1 && AM.density && AM.layer > this.layer) return true;
     return false;
   }
   /** AllowClick(): can a mob inside this reach things outside? Only from a turf */

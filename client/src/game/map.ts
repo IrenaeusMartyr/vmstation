@@ -10,6 +10,7 @@ import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colo
 import { net } from "./net";
 import { Pictures } from "./pictures";
 import { Hud } from "./hud";
+import { makeMaptext } from "./maptext";
 import { computeCorners, cornerColour, type LightSource } from "./lighting";
 import { animateClientColor } from "./client_color";
 
@@ -59,6 +60,8 @@ interface AtomView {
   emissive: SpriteInfo[];
   x: number;
   y: number;
+  /** When it came to its tile, counting every arrival: of two atoms on one layer, the later one is drawn on top */
+  arrival: number;
   glide: { fx: number; fy: number; tx: number; ty: number; start: number; dur: number } | null;
   flick: { state: string; until: number } | null;
   /** The runechat messages over it, oldest first (client.seen_messages for this atom) */
@@ -69,7 +72,7 @@ interface AtomView {
   /** The sprites the running animation moves, from where they were drawn, and how to put them where it has got to.
    *  A rebuild (any appearance change) draws new sprites, which are bound in their place */
   animBind?: { sprites: Phaser.GameObjects.Sprite[]; base: (readonly [number, number])[]; apply(): void };
-  /** Status display text and friends (original maptext). Plain text, "\n" for new lines, optional "#rrggbb|" color prefix */
+  /** Status display text and friends (maptext.ts) */
   maptext?: Phaser.GameObjects.Text;
 }
 
@@ -86,6 +89,8 @@ const PARALLAX_SIZE = 480;
 const PENDING_ANIMATION_MS = 1000;
 /** PLANE_SPACE: space turfs */
 const PLANE_SPACE = -95;
+/** How much deeper each arrival is drawn: the order within a layer and a row, and never more than a row for the first ten million */
+const ARRIVAL_DEPTH = 1e-11;
 /** GAME_PLANE: the default plane, -1 in the original and 0 for most atoms here; FLOOR_PLANE (-2) and below are not on it */
 const GAME_PLANES: ReadonlySet<number> = new Set([-1, 0]);
 /** AMBIENT_OCCLUSION: filter(type="drop_shadow", x=0, y=0, size=4, color="#04080FAA") on the game plane */
@@ -332,12 +337,14 @@ export class MapScene extends Phaser.Scene {
     } else s?.delete(v.id);
   }
 
+  /** How many times an atom has come to a tile in view */
+  private arrivals = 0;
   addAtom(a: AtomSnapshot) {
     if (this.atoms.has(a.id)) this.removeAtom(a.id);
     const c = tileCenter(a.x, a.y);
     const container = this.add.container(c.x, c.y);
     this.worldLayer.add(container);
-    const v: AtomView = { id: a.id, snap: a, container, sprites: [], emissive: [], x: a.x, y: a.y, glide: null, flick: null, bubble: [], progress: null };
+    const v: AtomView = { id: a.id, snap: a, container, sprites: [], emissive: [], x: a.x, y: a.y, arrival: ++this.arrivals, glide: null, flick: null, bubble: [], progress: null };
     this.atoms.set(a.id, v);
     this.indexAtom(v, true);
     this.rebuild(v);
@@ -390,6 +397,7 @@ export class MapScene extends Phaser.Scene {
     if (!v) return;
     this.indexAtom(v, false);
     const from = { x: v.container.x, y: v.container.y };
+    if (x !== v.x || y !== v.y) v.arrival = ++this.arrivals;
     v.x = x;
     v.y = y;
     v.snap.x = x;
@@ -440,7 +448,7 @@ export class MapScene extends Phaser.Scene {
   private updateDepth(v: AtomView) {
     const s = v.snap;
     // Planes are buckets, layers sort within. y-ish tiebreak so lower stuff draws over upper stuff on the same layer
-    const depth = (s.plane ?? 0) * 1000 + (s.layer ?? 2) * 10 + (s.turf ? 0 : 0.5) - v.y * 0.0001 + (v.id % 1000) * 0.0000001;
+    const depth = (s.plane ?? 0) * 1000 + (s.layer ?? 2) * 10 + (s.turf ? 0 : 0.5) - v.y * 0.0001 + v.arrival * ARRIVAL_DEPTH;
     v.container.setDepth(depth);
     for (const e of v.emissive) e.sprite.setDepth(e.ov?.over !== undefined ? depth + (e.ov.over - (s.layer ?? 2)) * 10 : 16000 + (e.ov?.layer ?? 0));
   }
@@ -456,17 +464,8 @@ export class MapScene extends Phaser.Scene {
     v.emissive = [];
     v.maptext?.destroy();
     v.maptext = undefined;
-    if (s.maptext) {
-      const m = /^(#[0-9a-fA-F]{3,6})\|/.exec(s.maptext);
-      // It goes where the atom's pixel offset puts it: on the wall, for what hangs on one
-      const px = s.px ?? 0;
-      const py = -(s.py ?? 0);
-      const at = s.maptextAt;
-      const txt = this.make.text({ x: at ? px + at.x - TILE / 2 : px, y: at ? py + TILE / 2 - at.y : py - 0.5, add: false, text: m ? s.maptext.slice(m[0].length) : s.maptext, style: { fontFamily: "monospace", fontSize: "7px", color: m ? m[1] : "#ffffff", align: "center", resolution: 3 } });
-      if (at) txt.setOrigin(0, 1);
-      else txt.setOrigin(0.5, 0.5);
-      v.maptext = txt;
-    }
+    // It goes where the atom's pixel offset puts it: on the wall, for what hangs on one
+    if (s.maptext) v.maptext = makeMaptext(this, s.maptext, (s.px ?? 0) - TILE / 2, TILE / 2 - (s.py ?? 0), s.maptextAt);
     v.container.setVisible(!s.invisible);
     v.container.setAngle(s.turn ?? 0);
     v.container.setScale(s.resize ?? 1);

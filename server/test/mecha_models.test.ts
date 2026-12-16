@@ -16,7 +16,7 @@ test("mech models", async () => {
   h.doAfter = async () => true;
   h.doMob = async () => true;
   h.toChat = () => {};
-  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, setMousePointer: () => {}, closeWindow: () => {}, send: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, setMousePointer: () => {}, closeWindow: () => {}, send: () => {} };
 
   // Ripley: goliath plates
   const rip = world.spawn<any>("/obj/mecha/working/ripley", at(5, 5));

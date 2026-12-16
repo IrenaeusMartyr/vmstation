@@ -522,7 +522,7 @@ export class Changeling extends AntagDatum {
     if (this.youAreGreet) current.toChat(`<span class='boldannounce'>You are ${escapeHtml(this.changelingID)}, a changeling! You have absorbed and taken the form of a human.</span>`);
     current.toChat("<span class='boldannounce'>Use say \":g message\" to communicate with your fellow changelings.</span>");
     current.toChat("<b>You must complete the following tasks:</b>");
-    if (this.greetSound) current.client?.sendSound({ file: this.greetSound, volume: 100 });
+    if (this.greetSound) current.client?.playSoundLocal({ file: this.greetSound, volume: 100 });
     this.owner?.announceObjectives();
   }
 

@@ -50,15 +50,6 @@ const WALLITEMS_EXTERNAL = ["/obj/machinery/camera", "/obj/structure/camera_asse
 const WALLITEMS_INVERSE = ["/obj/structure/light_construct", "/obj/machinery/light"];
 const isIn = (O: Atom, list: string[]) => list.some((t) => O.isType(t));
 
-/** get_turf_pixel(): the turf an atom appears to be on, given its pixel offsets */
-function getTurfPixel(AM: Atom): Turf | null {
-  const T = AM.getTurf();
-  if (!T) return null;
-  const roughX = Math.round(Math.round(AM.pixelX / 32) * 32 / 32);
-  const roughY = Math.round(Math.round(AM.pixelY / 32) * 32 / 32);
-  return world.turfAt(T.x + roughX, T.y + roughY, T.z);
-}
-
 /** gotwallitem(): is there already something mounted on that wall from this tile? */
 export function gotwallitem(loc: Turf, dir: number, checkExternal = 0) {
   const locdir = loc.getStep(dir);
@@ -70,7 +61,7 @@ export function gotwallitem(loc: Turf, dir: number, checkExternal = 0) {
         if (O.dir === turn180(dir)) return true;
       } else if (O.dir === dir) return true;
       // Some things don't use dir properly, so check the pixel offset instead
-      if (getTurfPixel(O) === locdir) return true;
+      if (O.getTurfPixel() === locdir) return true;
     }
     if (isIn(O, WALLITEMS_EXTERNAL) && checkExternal) {
       if (isIn(O, WALLITEMS_INVERSE)) {

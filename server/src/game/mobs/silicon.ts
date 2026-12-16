@@ -1151,7 +1151,7 @@ export class AI extends Silicon implements SpeechComposer {
     }
     if (this.checkClickIntercept(params, A)) return;
     if (this.controlDisabled || this.incapacitated()) return;
-    const pixelTurf = A.getTurf();
+    const pixelTurf = A.getTurfPixel();
     if (!pixelTurf) return;
     if (!this.aiCanSee(A)) {
       // Clicking the static clicks the turf under it
@@ -1233,10 +1233,11 @@ export class AI extends Silicon implements SpeechComposer {
     return this.aiCanSee(M);
   }
 
-  /** can_see(): from the core, on camera (or its own APC while depowered); carded or shunted, within view */
+  /** can_see(): from the core, what shows on a camera where it is drawn (or its own APC while depowered); carded or
+   *  shunted, within view */
   aiCanSee(A: Atom) {
     if (this.loc?.isTurf()) {
-      const T = A.getTurf();
+      const T = A.getTurfPixel();
       return (!!T && cameranet.checkTurfVis(T)) || this.apcOverride;
     }
     const a = this.getTurf(), b = A.getTurf();

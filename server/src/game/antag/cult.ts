@@ -337,7 +337,7 @@ export class Cultist extends AntagDatum {
   override greet(): void {
     const current = this.owner?.current;
     current?.toChat("<span class='userdanger'>You are a member of the cult!</span>");
-    current?.client?.sendSound({ file: "sound/ambience/antag/bloodcult.ogg", volume: 100 });
+    current?.client?.playSoundLocal({ file: "sound/ambience/antag/bloodcult.ogg", volume: 100 });
     this.owner?.announceObjectives();
   }
 

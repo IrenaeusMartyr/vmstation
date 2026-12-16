@@ -190,7 +190,7 @@ export function scriptureUnlockAlert() {
   }
   if (!changed || !clockState.servantsActive) return;
   world.events.emit("clockScriptureChanged");
-  for (const p of world.players) if (p.mob && (isServant(p.mob) || p.mob instanceof Observer)) p.sendSound({ file: "sound/magic/clockwork/scripture_tier_up.ogg", volume: 50 });
+  for (const p of world.players) if (p.mob && (isServant(p.mob) || p.mob instanceof Observer)) p.playSoundLocal({ file: "sound/magic/clockwork/scripture_tier_up.ogg", volume: 50 });
 }
 
 // ---- the Ratvarian language (ratvarian_language.dm): rot13 with flourishes ----
@@ -315,7 +315,7 @@ export class ClockServant extends AntagDatum {
     if (!m) return;
     m.visibleMessage(`<span class='heavy_brass'>${e(m.name)}'s eyes glow a blazing yellow!</span>`, undefined, undefined, m);
     m.toChat("<span class='heavy_brass'>Assist your new companions in their righteous efforts. Your goal is theirs, and theirs yours. You serve the Clockwork Justiciar above all else. Perform his every whim without hesitation.</span>");
-    m.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 70 });
+    m.client?.playSoundLocal({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 70 });
   }
   override onGain(): void {
     const m = this.current;
@@ -448,7 +448,7 @@ export function addServant(m: Mob, silent = false, createTeam = true): boolean {
   } else {
     m.visibleMessage(`<span class='boldwarning'>${e(m.name)} seems to resist an unseen force!</span>`, undefined, undefined, m);
     m.toChat(`<span class='heavy_brass'>${glow} the sound</span> <span class='boldwarning'>is a meaningless cacophony.</span><br><span class='userdanger'>You see an abomination of rusting parts${clockState.ratvarAwakens ? ", and it is here.<br>It is too late" : " in an endless grey void.<br>It cannot be allowed to escape"}.</span>`);
-    m.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 40 });
+    m.client?.playSoundLocal({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 40 });
     flashColor(m, ["#BE8700", "#BE8700", "#BE8700", "#000000"], 5);
   }
   return gained;
@@ -879,7 +879,7 @@ export class Ark extends ClockworkStructure {
         this.audibleMessage("<span class='boldwarning'>An unearthly screaming sound resonates throughout Reebe!</span>");
         for (const p of world.players) {
           const t = p.mob?.getTurf();
-          if (p.mob && ((t && t.z === this.z) || isServant(p.mob) || p.mob instanceof Observer)) p.sendSound({ file: "sound/machines/clockcult/ark_scream.ogg", volume: 100 });
+          if (p.mob && ((t && t.z === this.z) || isServant(p.mob) || p.mob instanceof Observer)) p.playSoundLocal({ file: "sound/machines/clockcult/ark_scream.ogg", volume: 100 });
         }
         hierophantMessage("<span class='big boldwarning'>The Ark is taking damage!</span>");
       }
@@ -901,14 +901,14 @@ export class Ark extends ClockworkStructure {
     hierophantMessage("<span class='bold large_brass'>The Ark is activating! You will be transported there soon!</span>");
     for (const p of world.players) {
       const m = p.mob;
-      if (m && (isServant(m) || m instanceof Observer || m.z === this.z)) p.sendSound({ file: "sound/magic/clockwork/ark_activation_sequence.ogg", volume: 30 });
+      if (m && (isServant(m) || m instanceof Observer || m.z === this.z)) p.playSoundLocal({ file: "sound/magic/clockwork/ark_activation_sequence.ogg", volume: 30 });
     }
     this.addTimer(() => this.letSlipTheDogs(), 300);
   }
   letSlipTheDogs() {
     if (this.destroyed) return;
     hierophantMessage(`<span class='bold large_brass'>The Ark has activated! ${this.gracePeriod ? `You have ${Math.round(this.gracePeriod / 60)} minutes until the crew invades! ` : ""}Defend it at all costs!</span>`, false, this);
-    for (const p of world.players) p.sendSound({ file: "sound/effects/clockcult_gateway_charging.ogg", volume: 10, channel: "ark", loop: true } as never);
+    for (const p of world.players) p.playSoundLocal({ file: "sound/effects/clockcult_gateway_charging.ogg", volume: 10, channel: "ark", loop: true } as never);
     this.secondsUntilActivation = 0;
     this.sounds[0] = true;
     this.active = true;
@@ -930,7 +930,7 @@ export class Ark extends ClockworkStructure {
   }
   initiateMassRecall() {
     this.recalling = true;
-    for (const p of world.players) p.sendSound({ file: "sound/machines/clockcult/ark_recall.ogg", volume: 75 });
+    for (const p of world.players) p.playSoundLocal({ file: "sound/machines/clockcult/ark_recall.ogg", volume: 75 });
     hierophantMessage("<span class='bold large_brass'>The Eminence has initiated a mass recall! You are being transported to the Ark!</span>");
     this.addTimer(() => this.massRecall(), 100);
   }
@@ -1038,21 +1038,21 @@ export class Ark extends ClockworkStructure {
           if (st) this.addTimer(() => world.spawn("/obj/effect/clockwork/city_of_cogs_rift", st), rand(100, 600));
         }
         for (const p of world.players) {
-          p.sendSound({ file: "sound/magic/clockwork/invoke_general.ogg", volume: 30 });
-          p.sendSound({ file: "sound/effects/clockcult_gateway_charging.ogg", volume: 20, channel: "ark", loop: true } as never);
+          p.playSoundLocal({ file: "sound/magic/clockwork/invoke_general.ogg", volume: 30 });
+          p.playSoundLocal({ file: "sound/effects/clockcult_gateway_charging.ogg", volume: 20, channel: "ark", loop: true } as never);
         }
         this.sounds[1] = true;
       }
       if (glow) glow.iconState = "clockwork_gateway_charging";
     } else if (this.progress < GATEWAY_RATVAR_COMING) {
       if (!this.sounds[2]) {
-        for (const p of world.players) p.sendSound({ file: "sound/effects/clockcult_gateway_active.ogg", volume: 25, channel: "ark", loop: true } as never);
+        for (const p of world.players) p.playSoundLocal({ file: "sound/effects/clockcult_gateway_active.ogg", volume: 25, channel: "ark", loop: true } as never);
         this.sounds[2] = true;
       }
       if (glow) glow.iconState = "clockwork_gateway_active";
     } else if (this.progress < GATEWAY_RATVAR_ARRIVAL) {
       if (!this.sounds[3]) {
-        for (const p of world.players) p.sendSound({ file: "sound/effects/clockcult_gateway_closing.ogg", volume: 30, channel: "ark", loop: true } as never);
+        for (const p of world.players) p.playSoundLocal({ file: "sound/effects/clockcult_gateway_closing.ogg", volume: 30, channel: "ark", loop: true } as never);
         this.sounds[3] = true;
       }
       if (glow) glow.iconState = "clockwork_gateway_closing";
@@ -1062,7 +1062,7 @@ export class Ark extends ClockworkStructure {
   fulfil() {
     this.countdown?.stop();
     this.purposeFulfilled = true;
-    for (const p of world.players) p.sendSound({ file: "sound/effects/ratvar_rises.ogg", volume: 100, channel: "ark" } as never);
+    for (const p of world.players) p.playSoundLocal({ file: "sound/effects/ratvar_rises.ogg", volume: 100, channel: "ark" } as never);
     this.addTimer(() => {
       clockState.gatewayActivated = true;
       const center = world.turfAt(Math.round((world.level(world.stationZ)?.width ?? 255) / 2), Math.round((world.level(world.stationZ)?.height ?? 255) / 2), world.stationZ);
@@ -1083,7 +1083,7 @@ export class Ark extends ClockworkStructure {
     for (const c of [...clockObjects]) if (c.isType("/obj/effect/clockwork/city_of_cogs_rift")) c.qdel();
     if (!this.purposeFulfilled && clockState.modeActive) {
       hierophantMessage("<span class='bold large_brass'>The Ark has fallen!</span>");
-      for (const p of world.players) p.sendSound({ file: null, channel: "ark" } as never);
+      for (const p of world.players) p.playSoundLocal({ file: null, channel: "ark" } as never);
     }
     // Everyone on Reebe is thrown back to the station
     const spots = landmarks("/obj/effect/landmark/event_spawn").map((l) => l.getTurf()).filter((t): t is Turf => !!t);
@@ -1106,15 +1106,15 @@ export class Ark extends ClockworkStructure {
     this.visibleMessage(`<span class='userdanger'>${e(this.name)} begins to pulse uncontrollably... you might want to run!</span>`);
     for (const p of world.players) {
       const m = p.mob;
-      p.sendSound({ file: "sound/effects/clockcult_gateway_disrupted.ogg", volume: 50, channel: "ark" } as never);
-      if (m && (m.z === this.z || isServant(m))) p.sendSound({ file: "sound/machines/clockcult/ark_deathrattle.ogg", volume: 100 });
+      p.playSoundLocal({ file: "sound/effects/clockcult_gateway_disrupted.ogg", volume: 50, channel: "ark" } as never);
+      if (m && (m.z === this.z || isServant(m))) p.playSoundLocal({ file: "sound/machines/clockcult/ark_deathrattle.ogg", volume: 100 });
     }
     if (this.glow) this.glow.iconState = "clockwork_gateway_disrupted";
     this.objIntegrity = 1;
     this.addTimer(() => {
       const t = this.getTurf();
       if (t) explosion(t, 1, 3, 8, 8);
-      for (const p of world.players) p.sendSound({ file: "sound/effects/explosion_distant.ogg", volume: 50 });
+      for (const p of world.players) p.playSoundLocal({ file: "sound/effects/explosion_distant.ogg", volume: 50 });
       this.qdel();
     }, 27);
   }
@@ -1253,7 +1253,7 @@ export class Ratvar extends ClockworkStructure {
     world.events.emit("ratvarAwakens", this);
     for (const p of world.players) {
       p.mob?.toChat(`<span class='ratvar'>${text2ratvar("ONCE AGAIN MY LIGHT SHINES AMONG THESE PATHETIC STARS")}</span>`);
-      p.sendSound({ file: "sound/effects/ratvar_reveal.ogg", volume: 100 });
+      p.playSoundLocal({ file: "sound/effects/ratvar_reveal.ogg", volume: 100 });
       if (p.mob instanceof Observer) p.mob.toChat(`<span class='ghostalert'>The Justiciar's light calls to you! Reach out to Ratvar in ${e(this.getTurf()?.area.name ?? "the station")} to be granted a shell to spread his glory!</span>`);
     }
     // The shuttle comes, for all the good it'll do
@@ -1300,7 +1300,7 @@ export class Ratvar extends ClockworkStructure {
     if (!this.prey && meals.length) {
       this.prey = pick(meals);
       (this.prey as Mob).toChat("<span class='heavy_brass'><font size=5>\"You will do, heretic.\"</font></span><br><span class='userdanger'>You feel something massive turn its crushing focus to you...</span>");
-      (this.prey as Mob).client?.sendSound({ file: "sound/effects/ratvar_reveal.ogg", volume: 100 });
+      (this.prey as Mob).client?.playSoundLocal({ file: "sound/effects/ratvar_reveal.ogg", volume: 100 });
     } else if (this.prey) {
       const prey = this.prey;
       if ((prey !== cultNarsie && prob(10) && meals.length > 1) || prey.z !== this.z || (prey instanceof Mob && !meals.includes(prey as Living))) {
@@ -1330,12 +1330,12 @@ export class Ratvar extends ClockworkStructure {
     let base = 1;
     const round = () => {
       if (this.destroyed || narsie.destroyed) return;
-      for (const p of world.players) p.sendSound({ file: "sound/magic/clockwork/ratvar_attack.ogg", volume: 100 });
+      for (const p of world.players) p.playSoundLocal({ file: "sound/magic/clockwork/ratvar_attack.ogg", volume: 100 });
       const ratvarChance = rand(base, Math.max(base, Math.min(allServants().length, 50)));
       const narsieChance = rand(base, Math.max(base, Math.min([...world.mobs].filter((m) => isCultist(m)).length, 50)));
       if (ratvarChance > narsieChance) return this.clashResult("Ratvar", narsie);
       setTimeout(() => {
-        for (const p of world.players) p.sendSound({ file: "sound/magic/clockwork/narsie_attack.ogg", volume: 100 });
+        for (const p of world.players) p.playSoundLocal({ file: "sound/magic/clockwork/narsie_attack.ogg", volume: 100 });
         if (narsieChance > ratvarChance) return this.clashResult("Nar'Sie", narsie);
         base *= 2;
         setTimeout(round, 500);
@@ -1347,16 +1347,16 @@ export class Ratvar extends ClockworkStructure {
     if (winner === "Ratvar") {
       for (const p of world.players) {
         p.mob?.toChat(`<span class='heavy_brass'><font size=5>"${pick(["DIE.", "ROT."])}"</font></span><br><span class='cult'><font size=5>"<b>${pick(["Nooooo...", "Not die. To y-", "Die. Ratv-", "Sas tyen re-"])}"</b></font></span>`);
-        p.sendSound({ file: "sound/magic/clockwork/anima_fragment_attack.ogg", volume: 100 });
-        p.sendSound({ file: "sound/magic/demon_dies.ogg", volume: 50 });
+        p.playSoundLocal({ file: "sound/magic/clockwork/anima_fragment_attack.ogg", volume: 100 });
+        p.playSoundLocal({ file: "sound/magic/demon_dies.ogg", volume: 50 });
       }
       this.clashing = false;
       narsie.qdel();
     } else {
       for (const p of world.players) {
         p.mob?.toChat(`<span class='cult'><font size=5>"<b>${pick(["Ha.", "Ra'sha fonn dest.", "You fool. To come here."])}</b>"</font></span>`);
-        p.sendSound({ file: "sound/magic/demon_attack1.ogg", volume: 100 });
-        p.sendSound({ file: "sound/magic/clockwork/anima_fragment_death.ogg", volume: 62 });
+        p.playSoundLocal({ file: "sound/magic/demon_attack1.ogg", volume: 100 });
+        p.playSoundLocal({ file: "sound/magic/clockwork/anima_fragment_death.ogg", volume: 62 });
       }
       narsie.clashing = false;
       this.qdel();
@@ -1374,7 +1374,7 @@ export class CogsRift extends Effect {
     this.visibleMessage(`<span class='warning'>The air above ${e(this.getTurf()?.name ?? "the floor")} shimmers and pops as a ${e(this.name)} forms there!</span>`);
     for (const p of world.players) {
       const m = p.mob;
-      if (m && m.z === this.z) p.sendSound({ file: "sound/magic/blink.ogg", volume: Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) >= 7 ? 10 : 50 });
+      if (m && m.z === this.z) p.playSoundLocal({ file: "sound/magic/blink.ogg", volume: Math.max(Math.abs(m.x - this.x), Math.abs(m.y - this.y)) >= 7 ? 10 : 50 });
     }
   }
   override destroy() {

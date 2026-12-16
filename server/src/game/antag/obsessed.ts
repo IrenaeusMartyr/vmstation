@@ -228,7 +228,7 @@ export class ObsessedAntag extends AntagDatum {
   override greet(): void {
     const current = this.owner?.current;
     if (!current) return;
-    current.client?.sendSound({ file: "sound/ambience/antag/creepalert", volume: 100 });
+    current.client?.playSoundLocal({ file: "sound/ambience/antag/creepalert", volume: 100 });
     current.toChat("<span class='boldannounce'>You are the Obsessed!</span>");
     current.toChat("<B>The Voices have reached out to you, and are using you to complete their evil deeds.</B>");
     const obsession = this.trauma?.obsession ?? null;

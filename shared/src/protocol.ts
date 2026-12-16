@@ -245,7 +245,7 @@ export interface HudSlot {
   slot: string;          // "l_hand", "r_hand", "head", "back" etc
   /** tip: the examine tooltip's text (openTip: the description and how hard it hits) */
   /** count: a storage box standing for this many of a kind (display_numerical_stacking) */
-  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; tip?: string; count?: number };
+  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; color?: Overlay["color"]; tip?: string; count?: number; maptext?: string; maptextAt?: { x: number; y: number } };
   /** The slot's screen_loc, for a HUD that puts it somewhere other than its usual place (the dextrous guardian's
    *  internal storage at ui_id) */
   loc?: string;

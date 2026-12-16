@@ -17,7 +17,7 @@ test("ai shells", async () => {
   h.doMob = async () => true;
 
   // A fake player that setMob moves between bodies
-  const player: any = { userkey: "aiplayer", mob: null, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, send: () => {}, resetView: () => {} };
+  const player: any = { userkey: "aiplayer", mob: null, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, send: () => {}, resetView: () => {} };
   player.setMob = (m: any) => {
     if (player.mob && player.mob.client === player) player.mob.client = null;
     player.mob = m;

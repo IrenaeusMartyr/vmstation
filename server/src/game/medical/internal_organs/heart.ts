@@ -86,7 +86,7 @@ export class Heart extends Organ {
     if (!H) return;
     if (H.client && this.beating) {
       this.failed = false;
-      const play = (file: string) => H.client?.sendSound({ file, volume: 40, loop: true, channel: "heartbeat" });
+      const play = (file: string) => H.client?.playSoundLocal({ file, volume: 40, loop: true, channel: "heartbeat" });
       const stop = () => H.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
       if (H.health <= H.critThreshold && this.beat !== BEAT_SLOW) {
         this.beat = BEAT_SLOW;

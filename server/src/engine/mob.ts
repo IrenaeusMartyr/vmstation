@@ -624,6 +624,10 @@ export class Mob extends Movable {
   isBlind() {
     return false;
   }
+  /** can_hear() */
+  canHear(): boolean {
+    return true;
+  }
 
   // ---- the fullscreen overlays (_onclick/hud/fullscreen.dm) ----
   /** screens: the fullscreen overlay of each category */

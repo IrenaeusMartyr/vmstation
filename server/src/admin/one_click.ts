@@ -74,7 +74,7 @@ const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<bool
     const { addServant, equipServant } = await import("../game/antag/clockcult");
     return makeCrewAntags("servant_of_ratvar", 4, ["Cyborg", "AI", "Chaplain", ...SECURITY_JOBS], (h) => {
       h.toChat("<span class='heavy_brass'>The world before you suddenly glows a brilliant yellow. You hear the whooshing steam and clanking cogs of a billion billion machines, and all at once you see the truth. Ratvar, the Clockwork Justiciar, lies derelict and forgotten in an unseen realm, and he has selected you as one of his harbringers. You are now a servant of Ratvar, and you will bring him back.</span>");
-      h.client?.sendSound({ file: "sound/ambience/antag/clockcultalr", volume: 100 });
+      h.client?.playSoundLocal({ file: "sound/ambience/antag/clockcultalr", volume: 100 });
       addServant(h, true);
       equipServant(h);
     });

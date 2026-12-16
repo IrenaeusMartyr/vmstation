@@ -182,7 +182,7 @@ class NukeStationAction extends MalfAction {
     const owner = this.ownerAI;
     const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     const gone = () => !owner || owner.destroyed;
-    const sound = (f: string) => owner.client?.sendSound({ file: f, volume: 50 });
+    const sound = (f: string) => owner.client?.playSoundLocal({ file: f, volume: 50 });
     owner.toChat("<span class='small boldannounce'>run -o -a 'selfdestruct'</span>");
     await sleep(5);
     if (gone()) return;
@@ -307,7 +307,7 @@ export class DoomsdayDevice extends Machinery {
   }
   /** detonate(): everything organic on the station is torn atom from atom */
   async detonate() {
-    for (const p of world.players) p.sendSound({ file: "sound/machines/alarm", volume: 100 });
+    for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm", volume: 100 });
     await new Promise((r) => setTimeout(r, 10_000));
     for (const L of [...world.mobs]) {
       if (!(L instanceof Living)) continue;
@@ -358,7 +358,7 @@ class DestroyRcdsAction extends MalfAction {
       if (I.isType("/obj/item/construction/rcd") && !I.isType("/obj/item/construction/rcd/borg")) (I as Atom & { detonatePulse?(): void }).detonatePulse?.();
     }
     this.ownerAI.toChat("<span class='danger'>RCD detonation pulse emitted.</span>");
-    this.ownerAI.client?.sendSound({ file: "sound/machines/twobeep", volume: 50 });
+    this.ownerAI.client?.playSoundLocal({ file: "sound/machines/twobeep", volume: 50 });
   }
 }
 
@@ -375,7 +375,7 @@ class BreakFireAlarmsAction extends MalfAction {
       F.updateIcon();
     }
     this.ownerAI.toChat("<span class='notice'>All thermal sensors on the station have been disabled. Fire alerts will no longer be recognized.</span>");
-    this.ownerAI.client?.sendSound({ file: "sound/machines/terminal_off", volume: 50 });
+    this.ownerAI.client?.playSoundLocal({ file: "sound/machines/terminal_off", volume: 50 });
   }
 }
 
@@ -391,7 +391,7 @@ class BreakAirAlarmsAction extends MalfAction {
       (A as Machinery).objFlags |= EMAGGED;
     }
     this.ownerAI.toChat("<span class='notice'>All air alarm safeties on the station have been overridden. Air alarms may now use the Flood environmental mode.</span>");
-    this.ownerAI.client?.sendSound({ file: "sound/machines/terminal_off", volume: 50 });
+    this.ownerAI.client?.playSoundLocal({ file: "sound/machines/terminal_off", volume: 50 });
   }
 }
 
@@ -419,7 +419,7 @@ class OverloadMachineAction extends RangedMalfAction {
       user.toChat("<span class='warning'>You cannot overload that device!</span>");
       return true;
     }
-    user.client?.sendSound({ file: "sound/effects/sparks4", volume: 50 });
+    user.client?.playSoundLocal({ file: "sound/effects/sparks4", volume: 50 });
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
     globalProc.addTimer(() => this.detonateMachine(target), 50);
@@ -461,7 +461,7 @@ class OverrideMachineAction extends RangedMalfAction {
       user.toChat("<span class='warning'>That machine can't be overridden!</span>");
       return true;
     }
-    user.client?.sendSound({ file: "sound/misc/interference", volume: 50 });
+    user.client?.playSoundLocal({ file: "sound/misc/interference", volume: 50 });
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
     globalProc.addTimer(() => this.animateMachine(target), 50);
@@ -543,7 +543,7 @@ class BlackoutAction extends MalfAction {
       else apc.overload++;
     }
     this.ownerAI.toChat("<span class='notice'>Overcurrent applied to the powernet.</span>");
-    this.ownerAI.client?.sendSound({ file: "sound/effects/sparks4", volume: 50 });
+    this.ownerAI.client?.playSoundLocal({ file: "sound/effects/sparks4", volume: 50 });
     this.adjustUses(-1);
     refreshButtons(this.ownerAI);
   }
@@ -563,7 +563,7 @@ class EmergencyLightsAction extends MalfAction {
       light.update(false);
     }
     this.ownerAI.toChat("<span class='notice'>Emergency light connections severed.</span>");
-    this.ownerAI.client?.sendSound({ file: "sound/effects/light_flicker", volume: 50 });
+    this.ownerAI.client?.playSoundLocal({ file: "sound/effects/light_flicker", volume: 50 });
   }
 }
 
@@ -591,7 +591,7 @@ class ReactivateCamerasAction extends MalfAction {
       }
     }
     this.ownerAI.toChat(`<span class='notice'>Diagnostic complete! Cameras reactivated: <b>${fixed}</b>. Reactivations remaining: <b>${this.uses}</b>.</span>`);
-    this.ownerAI.client?.sendSound({ file: "sound/items/wirecutter", volume: 50 });
+    this.ownerAI.client?.playSoundLocal({ file: "sound/items/wirecutter", volume: 50 });
     this.adjustUses(0, true);
     refreshButtons(this.ownerAI);
   }
@@ -775,7 +775,7 @@ export class ModulePicker {
           AM.upgrade(A, AM);
           this.possibleModules.splice(this.possibleModules.indexOf(AM), 1);
           A.toChat(AM.unlockText);
-          if (AM.unlockSound) A.client?.sendSound({ file: AM.unlockSound, volume: 50 });
+          if (AM.unlockSound) A.client?.playSoundLocal({ file: AM.unlockSound, volume: 50 });
         } else if (AM.power) {
           const fresh = AM.power(A);
           const existing = actionsOf(A).find((a) => a.id === fresh.id);
@@ -786,7 +786,7 @@ export class ModulePicker {
             this.temp = AM.description;
             if (AM.onePurchase) this.possibleModules.splice(this.possibleModules.indexOf(AM), 1);
             if (AM.unlockText) A.toChat(AM.unlockText);
-            if (AM.unlockSound) A.client?.sendSound({ file: AM.unlockSound, volume: 50 });
+            if (AM.unlockSound) A.client?.playSoundLocal({ file: AM.unlockSound, volume: 50 });
           } else {
             // More uses of a module it already has
             existing.uses += existing.initialUses;

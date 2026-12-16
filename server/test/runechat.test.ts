@@ -26,7 +26,7 @@ test("runechat", async () => {
   const listen = (m: any, prefs: Record<string, unknown> = {}) => {
     const got: any[] = [];
     const fx: any[] = [];
-    m.client = { toChat() {}, send: (k: string, d: any) => k === S2C.runechat && got.push(d), sendSound() {}, queueHud() {}, openWindow() {}, updateWindow() {}, setViewRange() {}, sendFx: (f: any) => fx.push(f), muted: 0, prefs };
+    m.client = { toChat() {}, send: (k: string, d: any) => k === S2C.runechat && got.push(d), sendSound() {}, playSoundLocal() {}, queueHud() {}, openWindow() {}, updateWindow() {}, setViewRange() {}, sendFx: (f: any) => fx.push(f), muted: 0, prefs };
     return { got, fx };
   };
   const a = world.spawn<any>("/mob/living/carbon/human", at(5, 5));

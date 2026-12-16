@@ -186,11 +186,8 @@ export class CryoCell extends UnaryComponent implements UIHost {
   }
 
   // ---- open and close (machinery.dm open_machine/close_machine) ----
-  /**
-   * open_machine(): only the mobs are dropped here, but ..() passes on only the arguments given, so the parent's
-   * drop defaults to TRUE and the rest of the contents (beaker and radio included) fall out too
-   */
-  override openMachine(drop?: boolean) {
+  /** open_machine(): only the mobs come out; the beaker and the radio stay in */
+  override openMachine(drop = false) {
     if (!this.stateOpen && !this.panelOpen) this.on = false;
     // only drop mobs
     for (const M of [...this.contents]) {
@@ -200,7 +197,7 @@ export class CryoCell extends UnaryComponent implements UIHost {
     }
     this.occupant = null;
     this.flick("pod-open-anim");
-    super.openMachine(drop ?? true);
+    super.openMachine(drop);
   }
   override closeMachine(user: Movable | null = null): Movable | null {
     if ((!user || user instanceof Carbon) && this.stateOpen && !this.panelOpen) {

@@ -115,7 +115,7 @@ test("holopads and holocalls", async () => {
 
   // An AI: looks at a pad, projects there, hears the room, and its hologram follows its eye
   const ai = world.spawn<any>("/mob/living/silicon/ai", world.level(b.z)!.turfs.find((T: any) => T && !T.density && T.area !== b.getTurf()!.area)!);
-  ai.client = { toChat() {}, queueHud() {}, sendSound() {} };
+  ai.client = { toChat() {}, queueHud() {}, sendSound() {}, playSoundLocal() {} };
   const relayed: string[] = [];
   ai.toChat = (m: string) => relayed.push(m);
   b.attackAI(ai);

@@ -466,7 +466,7 @@ export function curseOfMadness(user: Mob | null, message: string) {
 export let curseOfMadnessTriggered: string | false = false;
 /** give_madness() */
 export function giveMadness(H: Human, message: string) {
-  H.client?.sendSound({ file: "sound/magic/curse.ogg", volume: 40 });
+  H.client?.playSoundLocal({ file: "sound/magic/curse.ogg", volume: 40 });
   H.toChat(`<span class='reallybig hypnophrase'>${escapeHtml(message)}</span>`);
   H.toChat("<span class='warning'>Your mind shatters!</span>");
   const r = rand(1, 10);

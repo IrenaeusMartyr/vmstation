@@ -44,7 +44,7 @@ test("vocal cords", async () => {
   golem.setSpecies("adamantine golem");
   assert.ok(getOrgan(golem, "vocal_cords") && getOrgan(golem, "adamantine_resonator"), "adamantine organs");
   const heard: string[] = [];
-  golem.client = { toChat: (h: string) => heard.push(h), sendSound() {}, queueHud() {}, openWindow() {}, updateWindow() {}, setViewRange() {}, sendFx() {}, muted: 0, prefs: {} };
+  golem.client = { toChat: (h: string) => heard.push(h), sendSound() {}, playSoundLocal() {}, queueHud() {}, openWindow() {}, updateWindow() {}, setViewRange() {}, sendFx() {}, muted: 0, prefs: {} };
   (world.players as Set<any>).add({ mob: golem, toChat: () => {} });
   (getOrgan(golem, "vocal_cords") as any).handleSpeech("for the free golems");
   assert.ok(heard.some((h) => h.includes("resonates") && h.includes("for the free golems")), heard.join("\n"));

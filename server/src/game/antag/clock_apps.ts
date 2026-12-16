@@ -51,7 +51,7 @@ const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
 const cheb = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const servantsAndGhosts = () => [...world.mobs].filter((m) => m instanceof Observer || isServant(m));
 const chime = (file: string, volume = 50) => {
-  for (const m of servantsAndGhosts()) m.client?.sendSound({ file, volume });
+  for (const m of servantsAndGhosts()) m.client?.playSoundLocal({ file, volume });
 };
 
 // ---- the mania motor ----
@@ -508,13 +508,13 @@ export class Eminence extends Mob {
       const t = clockState.ark?.getTurf();
       if (!t) return this.toChat("<span class='warning'>There is no Ark!</span>");
       this.forceMove(t);
-      this.client?.sendSound({ file: "sound/magic/magic_missile.ogg", volume: 50 });
+      this.client?.playSoundLocal({ file: "sound/magic/magic_missile.ogg", volume: 50 });
     });
     add("eminence_station", "Warp to Station", "warp_down", () => {
       if (!isReebe(this.z)) return this.toChat("<span class='warning'>You're already on the station!</span>");
       const spot = pick(landmarks("/obj/effect/landmark/event_spawn"))?.getTurf();
       if (spot) this.forceMove(spot);
-      this.client?.sendSound({ file: "sound/magic/magic_missile.ogg", volume: 50 });
+      this.client?.playSoundLocal({ file: "sound/magic/magic_missile.ogg", volume: 50 });
     });
     add("eminence_recall", "Mass Recall", "Spatial Gateway", () => this.massRecall());
   }
@@ -603,7 +603,7 @@ export class Eminence extends Mob {
       if (t) world.spawn("/obj/effect/temp_visual/ratvar/command_point", t, { iconState: marker });
       for (const m of servantsAndGhosts()) {
         m.toChat(`<span class='large_brass'>${text.replace("GETDIR", dirName(m, where))}</span>`);
-        m.client?.sendSound({ file: "sound/machines/clockcult/eminence_command.ogg", volume: 75 });
+        m.client?.playSoundLocal({ file: "sound/machines/clockcult/eminence_command.ogg", volume: 75 });
       }
     } else {
       hierophantMessage(`<span class='bold large_brass'>${text}</span>`);
@@ -1083,7 +1083,7 @@ export class Marauder extends ClockworkMob {
       this.shieldRegen = Date.now() + 20000;
       this.shieldHealth++;
       this.toChat(`<span class='neovgre'>Your shield has recovered, <b>${this.shieldHealth}</b> blocks remaining!</span>`);
-      this.client?.sendSound({ file: "sound/effects/glassbr1.ogg", volume: 75 });
+      this.client?.playSoundLocal({ file: "sound/effects/glassbr1.ogg", volume: 75 });
     }
   }
   override adjustBruteLoss(amount: number, update = true) {

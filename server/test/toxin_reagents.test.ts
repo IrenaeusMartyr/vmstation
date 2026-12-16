@@ -121,7 +121,7 @@ test("toxin reagents", async () => {
   // Rotatium turns the screen every 20 cycles, and puts it back when it's gone
   const dizzy = human();
   const fx: any[] = [];
-  dizzy.client = { sendFx: (p: any) => fx.push(p), sendSound: () => {}, queueHud: () => {} };
+  dizzy.client = { sendFx: (p: any) => fx.push(p), sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {} };
   dizzy.reagents.add("/datum/reagent/toxin/rotatium", 50);
   tick(dizzy, 21);
   assert.ok(fx.some((p) => p.kind === "screen" && p.back), "swaying");

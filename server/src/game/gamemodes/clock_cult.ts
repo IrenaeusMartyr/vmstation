@@ -101,7 +101,7 @@ export class ClockworkCultMode extends GameMode {
     M.toChat(`<span class='brass'>You have approximately <b>${this.arkTime}</b> minutes until the Ark activates.</span>`);
     M.toChat("<span class='brass'>Unlock <b>Script</b> scripture by converting a new servant.</span>");
     M.toChat("<span class='brass'><b>Application</b> scripture will be unlocked halfway until the Ark's activation.</span>");
-    M.client?.sendSound({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 100 });
+    M.client?.playSoundLocal({ file: "sound/ambience/antag/clockcultalr.ogg", volume: 100 });
   }
 
   override checkFinished(forceEnding = false): boolean {

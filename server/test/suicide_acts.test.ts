@@ -23,7 +23,7 @@ test("suicide acts", async () => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];
     h.toChat = (m: string) => said.push(m);
-    h.client = { prefs: { pdaColor: "#808000", pdaStyle: "Monospaced" }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: (m: string) => said.push(m), setViewRange: () => {}, sendFx: () => {} };
+    h.client = { prefs: { pdaColor: "#808000", pdaStyle: "Monospaced" }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: (m: string) => said.push(m), setViewRange: () => {}, sendFx: () => {} };
     const item = holding ? world.spawn<any>(holding, floor) : null;
     if (item) h.putInActiveHand(item);
     return { h, said, item };

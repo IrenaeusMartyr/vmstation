@@ -103,7 +103,7 @@ test("secrets panel", async () => {
 
   // There can only be one
   SSticker.phase = "playing" as any;
-  const hp: any = { mob: h, userkey: "scot", toChat() {}, sendSound() {} };
+  const hp: any = { mob: h, userkey: "scot", toChat() {}, sendSound() {}, playSoundLocal() {} };
   h.client = new Proxy(hp, { get: (t, k) => (k in t ? t[k] : () => undefined) });
   world.players.add(h.client);
   h.userkey = "scot";

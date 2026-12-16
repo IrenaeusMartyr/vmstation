@@ -19,7 +19,7 @@ test("instruments", async () => {
   assert.equal(violin.song.tempo, 1);
   assert.equal(violin.song.lines.length, 2);
   const played: string[] = [];
-  user.client = { prefs: { hearInstruments: true }, sendSound: (s: any) => played.push(s.file), toChat() {}, send() {}, queueHud() {}, openWindow() {}, updateWindow() {}, closeWindow() {} };
+  user.client = { prefs: { hearInstruments: true }, sendSound: (s: any) => played.push(s.file), playSoundLocal: (s: any) => played.push(s.file), toChat() {}, send() {}, queueHud() {}, openWindow() {}, updateWindow() {}, closeWindow() {} };
   violin.song.lastHearcheck = -10; // last_hearcheck starts at 0, so the first check waits for world.time 4
   violin.song.playing = true;
   await violin.song.playsong(user);

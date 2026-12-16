@@ -457,7 +457,7 @@ export class Devil extends AntagDatum {
     for (const p of world.players) {
       if (!p.mob || p.mob.isType("/mob/dead/new_player")) continue;
       p.toChat("<font size=5><span class='danger'><b>\"SLOTH, WRATH, GLUTTONY, ACEDIA, ENVY, GREED, PRIDE! FIRES OF HELL AWAKEN!!\"</font></span>");
-      p.sendSound({ file: "sound/hallucinations/veryfar_noise.ogg", volume: 100 });
+      p.playSoundLocal({ file: "sound/hallucinations/veryfar_noise.ogg", volume: 100 });
     }
     this.giveAppropriateSpells();
     D.convertToArchdevil();

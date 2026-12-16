@@ -1585,7 +1585,7 @@ export class Living extends Mob {
     return true;
   }
   /** can_hear(): carbons need working ears (medical/organs.ts) */
-  canHear(): boolean {
+  override canHear(): boolean {
     return !this.earDeaf && !this.hasTrait(Trait.Deaf);
   }
 
@@ -2812,7 +2812,7 @@ export class Living extends Mob {
 
   /** playsound_local(): a sound only this mob hears */
   playSoundLocal(file: string, volume = 100) {
-    this.client?.sendSound({ file, volume });
+    this.client?.playSoundLocal({ file, volume });
   }
 
   /** add_movespeed_modifier(): how much is added to the movement delay, and which ways of moving it counts for */

@@ -325,7 +325,7 @@ const B: Record<string, Behaviour> = {
     postAdd: (h) => {
       if (h.job !== "Detective") return;
       h.toChat("<span class='boldannounce'>Mmm. Nothing's ever clear on this station. It's all shades of gray...</span>");
-      h.client?.sendSound({ file: "sound/ambience/ambidet1", volume: 50 });
+      h.client?.playSoundLocal({ file: "sound/ambience/ambidet1", volume: 50 });
     },
   },
   "Musician": { onSpawn: (h) => { const b = spawnAt(h, "/obj/item/choice_beacon/music"); if (stash(h, b, [["backpack", "backpack"], ["hands", "hands"]]) === "at your feet") b.qdel(); } },

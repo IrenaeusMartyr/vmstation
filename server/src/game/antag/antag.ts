@@ -222,7 +222,7 @@ export abstract class AntagDatum extends Datum {
     const lines = [`<span class='big bold' style='color:${this.roleColor}'>You are the ${escapeHtml(this.name)}!</span>`];
     this.objectives.forEach((o, i) => lines.push(`<b>Objective #${i + 1}</b>: ${escapeHtml(o.explanationText)}`));
     current.toChat(lines.join("<br>"), ChatType.Info);
-    if (this.greetSound) current.client?.sendSound({ file: this.greetSound, volume: 100 });
+    if (this.greetSound) current.client?.playSoundLocal({ file: this.greetSound, volume: 100 });
   }
 
   farewell(): void {}

@@ -15,7 +15,7 @@ test("mech construction", async () => {
   h.doAfter = async () => true;
   h.doMob = async () => true;
   h.toChat = () => {};
-  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
+  h.client = { prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: () => {}, updateWindow: () => {}, sendSound: () => {}, playSoundLocal: () => {}, queueHud: () => {}, toChat: () => {}, setViewRange: () => {}, sendFx: () => {} };
   const flush = () => new Promise((r) => setTimeout(r, 5));
 
   const ch = world.spawn<any>("/obj/item/mecha_parts/chassis/ripley", at(5, 6));

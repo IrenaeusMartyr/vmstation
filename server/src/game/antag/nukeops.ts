@@ -151,7 +151,7 @@ export class NukeOp extends AntagDatum {
   }
 
   override greet(): void {
-    this.current?.client?.sendSound({ file: "sound/ambience/antag/ops", volume: 100 });
+    this.current?.client?.playSoundLocal({ file: "sound/ambience/antag/ops", volume: 100 });
     this.current?.toChat(`<span class='notice'>You are a ${escapeHtml(this.nukeTeam?.syndicateName ?? "syndicate")} agent!</span>`);
     this.owner?.announceObjectives();
   }
@@ -314,7 +314,7 @@ export class NukeOpLeader extends NukeOp {
 
   override greet(): void {
     const current = this.current;
-    current?.client?.sendSound({ file: "sound/ambience/antag/ops", volume: 100 });
+    current?.client?.playSoundLocal({ file: "sound/ambience/antag/ops", volume: 100 });
     current?.toChat(`<B>You are the Syndicate ${escapeHtml(this.title)} for this mission. You are responsible for the distribution of telecrystals and your ID is the only one who can open the launch bay doors.</B>`);
     current?.toChat("<B>If you feel you are not up to this task, give your ID to another operative.</B>");
     current?.toChat("<B>In your hand you will find a special item capable of triggering a greater challenge for your team. Examine it carefully and consult with your fellow operatives before activating it.</B>");
@@ -985,7 +985,7 @@ export class Nuke extends Machinery implements UIHost {
     this.yesCode = false;
     this.safety = true;
     this.updateIcon();
-    for (const p of world.players) if (p.mob) p.sendSound({ file: "sound/machines/alarm.ogg", volume: 100 });
+    for (const p of world.players) if (p.mob) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
     if (SSticker.mode) SSticker.roundendCheckPaused = true;
     this.addTimer(() => this.actuallyExplode(), 100);
   }

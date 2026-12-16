@@ -534,7 +534,7 @@ export class NarsieRune extends Rune {
     // Begin the summoning
     this.used = true;
     super.invoke(invokers);
-    for (const p of world.players) p.sendSound({ file: "sound/effects/dimensional_rend.ogg", volume: 100 });
+    for (const p of world.players) p.playSoundLocal({ file: "sound/effects/dimensional_rend.ogg", volume: 100 });
     const T = this.getTurf()!;
     await sleep(40);
     if (!this.destroyed) this.color = RUNE_COLOR_RED;
