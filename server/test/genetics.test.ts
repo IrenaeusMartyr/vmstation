@@ -124,8 +124,10 @@ test("genetics", async () => {
   assert.ok(md.getMutation(M.RACEMUT), "monkeys are monkeys");
   monkey.reagents.add("/datum/reagent/medicine/mutadone", 5);
   monkey.reagents.metabolize(monkey, true);
+  const before = new Set(world.mobs);
+  await new Promise((r) => setTimeout(r, 2500));
   assert.ok(monkey.destroyed, "monkey gone");
-  assert.ok(md.holder.isType("/mob/living/carbon/human"), "a human stands where the monkey was");
+  assert.ok([...world.mobs].some((m: any) => !before.has(m) && m.isType("/mob/living/carbon/human") && m.loc === floor && m.name === m.realName), "a human stands where the monkey was");
 
   // Instability: enough extra mutations melt the DNA
   const unstable = world.spawn<any>("/mob/living/carbon/human", floor);

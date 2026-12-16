@@ -28,7 +28,7 @@ import { CustomObjective } from "../antag/objective";
 import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell } from "../spells/spell";
 import { doSmoke } from "../effects/smoke";
 import { ALL_DIRS, CARDINALS, dirOffset, dirTo } from "@vmstation/shared";
-import { monkeyize } from "../genetics/mutations";
+import { monkeyize } from "../mobs/transform";
 import { messageAdmins, messageAdminsHtml } from "../announce";
 import { SpecialRole } from "../antag/roles";
 import { pollGhostCandidates } from "../ghost_poll";
@@ -503,7 +503,7 @@ export class DieOfFate extends Dice {
       case 5:
         // Monkeying
         say(`${e(user.name)} transforms into a monkey!`);
-        monkeyize(user);
+        void monkeyize(user);
         break;
       case 6:
         // Cut speed

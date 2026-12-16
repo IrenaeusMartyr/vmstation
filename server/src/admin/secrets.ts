@@ -195,8 +195,8 @@ const SECRETS: Record<string, Secret> = {
   } },
   monkey: { label: "Turn all humans into monkeys", rights: R_FUN, run: async (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Monkeyize All Humans"]);
-    const { monkeyize } = await import("../game/genetics/mutations");
-    for (const h of humans()) monkeyize(h);
+    const { monkeyize } = await import("../game/mobs/transform");
+    for (const h of humans()) void monkeyize(h);
     world.broadcast(`<b>A secret has been activated by ${e(p.userkey)}!</b>`);
   } },
   anime: { label: "Chinese Cartoons", rights: R_FUN, run: (p, v) => {

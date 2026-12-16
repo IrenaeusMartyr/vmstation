@@ -1116,17 +1116,19 @@ export class Ark extends ClockworkStructure {
   override attackGhost(user: Mob) {
     if (!(user instanceof Observer) || !user.client?.isAdmin?.()) return false;
     if (clockState.servantsActive) return user.toChat("<span class='danger'>The Ark is already counting down.</span>"), true;
-    user.client.openWindow({ id: "picker:arkstart", kind: "picker", title: "REALLY activate the Ark's countdown? This cannot be undone.", width: 340, height: 180, data: { ui: "clockark", action: "start", arg: "choice", options: [{ id: "yes", name: "Yes - Activate the Ark" }, { id: "no", name: "No" }] } });
+    void this.adminActivate(user);
     return true;
   }
+  private async adminActivate(user: Mob) {
+    const ask = async (question: string, yes = "Yes") => (await prompts.alert(user, question, this.name, [yes, "No"])) === yes;
+    if (!(await ask("Activate the Ark's countdown?")) || !(await ask("REALLY activate the Ark's countdown?")) || !(await ask("You're REALLY SURE? This cannot be undone.", "Yes - Activate the Ark"))) return;
+    if (this.destroyed) return;
+    messageAdminsHtml(`<span class='danger'>Admin ${e(keyName(user))} started the Ark's countdown!</span>`);
+    log(LogCategory.Admin, `Admin ${keyName(user)} started the Ark's countdown on a non-clockcult mode!`);
+    user.toChat("<span class='userdanger'>The gamemode is now being treated as clockwork cult, and the Ark is counting down from 30 minutes. You will need to create servant players yourself.</span>");
+    this.finalCountdown(35);
+  }
 }
-registerUI("clockark", (p, _action, params) => {
-  const ark = clockState.ark;
-  if (params.choice !== "yes" || !ark || clockState.servantsActive || !p.isAdmin) return;
-  log(LogCategory.Admin, `Admin ${p.userkey} started the Ark's countdown on a non-clockcult mode!`);
-  p.mob?.toChat("<span class='userdanger'>The gamemode is now being treated as clockwork cult, and the Ark is counting down from 35 minutes. You will need to create servant players yourself.</span>");
-  ark.finalCountdown(35);
-});
 function dirText(from: Turf, to: Turf) {
   const dx = Math.sign(to.x - from.x);
   const dy = Math.sign(to.y - from.y);

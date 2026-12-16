@@ -372,6 +372,7 @@ import "./mobs/animals/critters";
 import "./mobs/animals/bosses";
 import { loadPoly } from "./mobs/animals/parrot";
 import "./mining/mobs";
+import "./mining/legion_corpses";
 import "./mining/megafauna";
 import "./mining/blood_drunk_miner";
 import "./mining/hierophant";
@@ -677,6 +678,7 @@ import "../admin/admin";
 import "../admin/one_click";
 import "../admin/update_notice";
 import "../admin/check_antagonists";
+import { areaCoord, keyName } from "./investigate";
 import "../admin/investigate";
 import "../admin/shuttle_manipulator";
 import "../admin/messages";
@@ -900,12 +902,15 @@ Master.add(new GhostSubsystem());
 world.events.on("mobDeath", (m: Mob) => {
   if ((m instanceof Human && (SSticker.phase === "playing" || SSticker.phase === "ending")) || m instanceof Cyborg) SSblackbox.reportDeath(m);
 });
+// human/death()
+world.events.on("mobDeath", (m: Mob) => {
+  if (m instanceof Human && SSticker.hasRoundStarted()) log(LogCategory.Game, `${keyName(m)} has died (BRUTE: ${m.getBruteLoss()}, BURN: ${m.getFireLoss()}, TOX: ${m.getToxLoss()}, OXY: ${m.getOxyLoss()}, CLONE: ${m.getCloneLoss()}) (${areaCoord(m)})`);
+});
 
 world.events.on("mobDeath", (m: Mob) => {
   if (!(m instanceof Human) || !m.userkey) return;
   const t = m.getTurf();
   for (const a of world.clients()) if (a.isAdmin()) a.toChat(`<span class='adminnotice'>${escapeHtml(m.realName)} (${escapeHtml(m.userkey)}) has died at ${escapeHtml(t?.area.name ?? "?")}.</span>`, ChatType.Admin);
-  log(LogCategory.Game, `${m.userkey}/${m.realName} died`);
 });
 // living/death(): the dead hear of it, so they can come and point and laugh
 world.events.on("mobDeath", (m: Mob) => {

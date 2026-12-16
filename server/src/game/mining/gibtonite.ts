@@ -17,7 +17,8 @@ import { globalProc } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import { rand } from "../util";
 import { explosion } from "../explosion";
-import { logBomber } from "../../admin/secrets_logs";
+import { addBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { messageAdmins } from "../announce";
 import { log, LogCategory } from "../../log";
 import { ExplosiveWires, isWireTool } from "../wires";
@@ -71,9 +72,8 @@ export class GibtoniteDeposit extends Mineral {
     this.updateIcon();
     this.visibleMessage("<span class='danger'>There was gibtonite inside! It's going to explode!</span>");
     const notifyAdmins = notMining(this);
-    if (!triggeredByExplosion) logBomber(`${user?.userkey ?? "?"} has trigged a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
-    else logBomber(`An explosion has triggered a gibtonite deposit reaction via ${this.name} at (${this.x},${this.y},${this.z})`);
-    if (notifyAdmins) messageAdmins(`${triggeredByExplosion ? "An explosion" : user?.userkey ?? "?"} has triggered a gibtonite deposit reaction at ${this.x},${this.y},${this.z}.`);
+    if (!triggeredByExplosion) logBomber(user, "has trigged a gibtonite deposit reaction via", this, null, notifyAdmins);
+    else logBomber(null, "An explosion has triggered a gibtonite deposit reaction via", this, null, notifyAdmins);
     void this.countdown(notifyAdmins);
   }
 
@@ -219,15 +219,15 @@ export class GibtoniteOre extends TwoHanded {
     this.updateIcon();
     const notify = notMining(this);
     const t = this.getTurf();
-    if (triggeredBy === 1) logBomber(`An explosion has primed a ${this.name} for detonation at (${t?.x},${t?.y},${t?.z})`);
+    if (triggeredBy === 1) logBomber(null, "An explosion has primed a", this, "for detonation", notify);
     else if (triggeredBy === 2) {
       if (notify) messageAdmins(`A signal has triggered a ${this.name} to detonate at ${t?.x},${t?.y},${t?.z}. Igniter attacher: ${this.attacher}`);
       const msg = `A signal has primed a ${this.name} for detonation at (${t?.x},${t?.y},${t?.z}). Igniter attacher: ${this.attacher}.`;
       log(LogCategory.Game, msg);
-      logBomber(msg);
+      addBomber(msg);
     } else {
       user?.visibleMessage(`<span class='warning'>${e(user.name)} strikes ${e(this.name)}, causing a chain reaction!</span>`, `<span class='danger'>You strike ${e(this.name)}, causing a chain reaction.</span>`);
-      logBomber(`${user?.userkey ?? "?"} has primed a ${this.name} for detonation at (${t?.x},${t?.y},${t?.z})`);
+      logBomber(user, "has primed a", this, "for detonation", notify);
     }
     // a global timer, so the blast lands wherever the ore has been carried
     this.detTimer = this.addTimer(() => this.detonate(notify), this.detTime, TimerFlag.Stoppable);

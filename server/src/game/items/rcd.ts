@@ -423,7 +423,7 @@ export class Rcd extends Construction implements UIHost {
 
   /** detonate_pulse(): the malf AI's Destroy RCDs; five seconds to get rid of it */
   detonatePulse() {
-    this.audibleMessage(`<span class='danger'><b>${e(this.name)} begins to vibrate and buzz loudly!</b></span>`);
+    this.audibleMessage(`<span class='danger'><b>${e(this.name)} begins to vibrate and buzz loudly!</b></span>`, undefined, `<span class='danger'><b>${e(this.name)} begins vibrating violently!</b></span>`);
     this.addTimer(() => void this.detonatePulseExplode(), 50);
   }
 

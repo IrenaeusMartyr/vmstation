@@ -4,32 +4,28 @@ import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Intent, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
+import { Trait } from "../../engine/traits";
+import { addFingerprint } from "../forensics";
+import { prompts } from "../input";
 import { Machinery, BROKEN } from "./machinery";
-import { openUI, type UIHost } from "../ui";
 import { Living } from "../mobs/living";
 import { Bodypart } from "../mobs/limbs";
+import { pThem } from "../util";
+import { prob, rand } from "../util";
 
 const e = escapeHtml;
-const link = (act: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
-
-/** Shared welder repair for broken service machines */
-async function weldRepair(m: Machinery, tool: Item, user: Mob, needBroken: boolean) {
-  user.visibleMessage(`${e(user.name)} is repairing ${e(m.name)}.`, `<span class='notice'>You begin repairing ${e(m.name)}...</span>`);
-  if (!(await tool.useTool(m, user, 40, 50))) return;
-  if (needBroken && !(m.stat & BROKEN)) return;
-  user.toChat(`<span class='notice'>You repair ${e(m.name)}.</span>`);
-  m.stat &= ~BROKEN;
-  m.objIntegrity = m.maxIntegrity;
-  m.updateIcon();
-}
 
 // ---- the ticket machine ----
 export class TicketMachine extends Machinery {
   override type = "/obj/machinery/ticket_machine";
+  /** The last ticket handed out */
   ticketNumber = 0;
+  /** The customer being served */
   currentNumber = 0;
+  /** Past this the numbers don't fit, and it has to be refilled */
   maxNumber = 999;
   /** Deciseconds between tickets, so the clown can't take the whole roll at once */
   cooldown = 50;
@@ -39,6 +35,7 @@ export class TicketMachine extends Machinery {
     this.updateIcon();
   }
   override updateIcon() {
+    // An idea of how many tickets are left
     this.iconState = this.ticketNumber <= 200 ? "ticketmachine_100" : this.ticketNumber <= 800 ? "ticketmachine_50" : "ticketmachine_0";
     // So that the numbers align
     this.maptextAt = { x: this.ticketNumber <= 9 ? 13 : this.ticketNumber <= 99 ? 10 : 8, y: 10 };
@@ -52,38 +49,39 @@ export class TicketMachine extends Machinery {
     this.currentNumber++;
     this.updateIcon();
   }
+  /** It dispenses burning tickets from now on, and starts from some number or other */
   override emagAct(user: Mob) {
     if (this.emagged) return false;
     user.toChat(`<span class='warning'>You overload ${e(this.name)}'s bureaucratic logic circuitry to its MAXIMUM setting.</span>`);
-    this.ticketNumber = Math.floor(Math.random() * 1000);
+    this.ticketNumber = rand(0, 999);
     this.emagged = true;
     return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.toolBehaviour === "multitool") {
-      (item as Item & { buffer?: Atom | null }).buffer = this;
-      user.toChat(`<span class='notice'>You store linkage information in ${e(item.name)}'s buffer.</span>`);
-      return true;
-    }
-    if (item.isType("/obj/item/hand_labeler_refill") || item instanceof TicketStub) void this.feed(item, user);
-    else return super.attackBy(item, user);
+  override multitoolAct(user: Mob, I: Item) {
+    (I as Item & { buffer?: Atom | null }).buffer = this;
+    user.toChat(`<span class='notice'>You store linkage information in ${e(I.name)}'s buffer.</span>`);
     return true;
   }
-  async feed(item: Item, user: Mob) {
-    if (this.ticketNumber >= this.maxNumber) return user.toChat(`<span class='notice'>${e(this.name)} refuses ${e(item.name)}! Perhaps it's already full?</span>`);
-    if (item instanceof TicketStub) {
+  override async attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    await super.attackBy(item, user, params);
+    if (this.ticketNumber >= this.maxNumber) return user.toChat(`<span class='notice'>${e(this.name)} refuses ${e(item.name)}!, perhaps it's already full?.</span>`), true;
+    if (item.isType("/obj/item/hand_labeler_refill")) {
+      user.toChat(`<span class='notice'>You start to refill ${e(this.name)}'s ticket holder (doing this will reset its ticket count!).</span>`);
+      if (!(await user.doAfter(30, this))) return true;
+      user.toChat(`<span class='notice'>You insert ${e(item.name)} into ${e(this.name)} as it whirrs nondescriptly.</span>`);
+      item.qdel();
+      this.ticketNumber = this.currentNumber = 0;
+      this.maxNumber = 999;
+      this.updateIcon();
+    } else if (item instanceof TicketStub) {
       user.toChat(`<span class='warning'>You start to cram ${e(item.name)} into ${e(this.name)}'s recycling bin.</span>`);
+      // A slight delay, so they don't throw their ticket away by accident and move to the BACK OF THE LINE
       if (await user.doAfter(20, this)) item.qdel();
-      return;
     }
-    user.toChat(`<span class='notice'>You start to refill ${e(this.name)}'s ticket holder (doing this will reset its ticket count!).</span>`);
-    if (!(await user.doAfter(30, this))) return;
-    user.toChat(`<span class='notice'>You insert ${e(item.name)} into ${e(this.name)} as it whirrs nondescriptly.</span>`);
-    item.qdel();
-    this.ticketNumber = this.currentNumber = 0;
-    this.updateIcon();
+    return true;
   }
   override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
     if (!this.ready) return user.toChat("Temporarily unable to dispense ticket, please be patient!"), true;
     if (this.ticketNumber >= this.maxNumber) return user.toChat("Ticket supply depleted, please refill this unit with a hand labeller refill cartridge!"), true;
     this.ready = false;
@@ -92,17 +90,17 @@ export class TicketMachine extends Machinery {
     this.ticketNumber++;
     user.toChat(`<span class='notice'>You take a ticket from ${e(this.name)}, looks like you're customer #${this.ticketNumber}...</span>`);
     const ticket = world.spawn<TicketStub>("/obj/item/ticket_machine_ticket", this.getTurf()!);
-    ticket.number = this.ticketNumber;
     ticket.name = `Ticket #${this.ticketNumber}`;
     ticket.maptextAt = { x: 7, y: 10 };
     ticket.maptext = `#000000|${this.ticketNumber}`;
     user.putInHands(ticket);
-    if (this.emagged && user instanceof Living) {
-      // It dispenses burning tickets now
+    if (this.emagged) {
+      ticket.fireAct(0, 0);
       user.dropItem(ticket);
-      ticket.qdel();
-      user.fireStacks += 1;
-      user.igniteMob();
+      if (user instanceof Living) {
+        user.adjustFireStacks(1);
+        user.igniteMob();
+      }
     }
     return true;
   }
@@ -110,43 +108,50 @@ export class TicketMachine extends Machinery {
 
 export class TicketStub extends Item {
   override type = "/obj/item/ticket_machine_ticket";
-  number = 0;
-  override attackBy(item: Item, user: Mob) {
-    if (item.heat > 0) {
-      user.visibleMessage(`<span class='danger'>${e(user.name)} lights ${e(this.name)} on fire!</span>`, "<span class='danger'>You light it on fire!</span>");
-      this.qdel();
+  override attackBy(P: Item, user: Mob, params?: Record<string, unknown>) {
+    void super.attackBy(P, user, params);
+    if (!P.isHot()) return true;
+    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(10)) {
+      user.visibleMessage(`<span class='warning'>${e(user.name)} accidentally ignites ${pThem(user)}self!</span>`, "<span class='userdanger'>You miss the paper and accidentally light yourself on fire!</span>");
+      user.dropItem(P);
+      user.adjustFireStacks(1);
+      user.igniteMob();
       return true;
     }
-    return super.attackBy(item, user);
+    user.visibleMessage(`<span class='danger'>${e(user.name)} lights ${e(this.name)} ablaze with ${e(P.name)}!</span>`, `<span class='danger'>You light ${e(this.name)} on fire!</span>`);
+    this.fireAct(0, 0);
+    return true;
   }
 }
 
-// ---- the PDA painter ----
+// ---- the PDA painter and the augment manipulator ----
+/** PDAs go by their sprite's name in the painter's list, since they're all called a PDA */
 const PAINTER_BLOCKED = ["/obj/item/pda/ai/pai", "/obj/item/pda/ai", "/obj/item/pda/heads", "/obj/item/pda/clear", "/obj/item/pda/syndicate", "/obj/item/pda/chameleon", "/obj/item/pda/chameleon/broken"];
-let pdaStyles: { iconState: string; desc: string }[] | null = null;
-function paintSchemes() {
+let pdaStyles: Map<string, string> | null = null;
+/** colorlist: each PDA's sprite and description */
+function colorlist(): Map<string, string> {
   if (!pdaStyles) {
-    const seen = new Set<string>();
-    pdaStyles = [];
+    pdaStyles = new Map();
     for (const p of ["/obj/item/pda", ...subtypesOf("/obj/item/pda")]) {
       if (PAINTER_BLOCKED.includes(p)) continue;
       const v = resolvedVars(p) as { iconState?: string; desc?: string };
-      if (!v.iconState || seen.has(v.iconState)) continue;
-      seen.add(v.iconState);
-      pdaStyles.push({ iconState: v.iconState, desc: String(v.desc ?? "") });
+      if (v.iconState && !pdaStyles.has(v.iconState)) pdaStyles.set(v.iconState, String(v.desc ?? ""));
     }
   }
   return pdaStyles;
 }
 
-/** Shared by the PDA painter and the augment manipulator: hold one thing, pick a style, spit it out */
-abstract class Painter extends Machinery implements UIHost {
+/** What the two have in common: one thing goes in, a style is picked for it and it comes back out */
+abstract class Painter extends Machinery {
   stored: Item | null = null;
-  uiKind = "browse";
-  uiSize: [number, number] = [300, 420];
-  abstract accepts(item: Item, user: Mob): boolean;
-  abstract styles(): string[];
-  abstract apply(style: string): void;
+  /** What the welder's user is seen doing */
+  protected abstract repairing: string;
+  /** What to ask, and the styles to pick from */
+  protected abstract styles(): [string, string[]];
+  protected abstract apply(stored: Item, style: string): void;
+  /** Tries to put this in, saying why not if it won't go; false if it isn't something for this machine */
+  protected abstract load(item: Item, user: Mob): boolean;
+
   get baseState() {
     return String((resolvedVars(this.type) as { iconState?: string }).iconState ?? "pdapainter");
   }
@@ -160,73 +165,44 @@ abstract class Painter extends Machinery implements UIHost {
     super.powerChange();
     this.updateIcon();
   }
-  override objBreak() {
-    if (!(this.stat & BROKEN)) {
-      this.stat |= BROKEN;
-      this.updateIcon();
-    }
+
+  protected insert(item: Item, user: Mob) {
+    if (!user.transferItemTo(item, this)) return;
+    this.stored = item;
+    addFingerprint(item, user);
+    this.updateIcon();
   }
-  override attackBy(item: Item, user: Mob) {
-    if (item.toolBehaviour === "welder" && user.intent !== Intent.Harm) {
-      if (this.objIntegrity >= this.maxIntegrity && !(this.stat & BROKEN)) return user.toChat(`<span class='notice'>${e(this.name)} does not need repairs.</span>`), true;
-      void weldRepair(this, item, user, true);
-      return true;
-    }
-    if (this.stat & BROKEN) return super.attackBy(item, user);
-    if (item.toolBehaviour === "wrench") {
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-      this.playSound("sound/items/ratchet.ogg", 50, true);
-      this.powerChange();
-      return true;
-    }
-    if (this.accepts(item, user)) {
-      if (this.stored) return user.toChat("<span class='warning'>There is already something inside!</span>"), true;
-      if (!user.transferItemTo(item, this)) return true;
-      this.stored = item;
-      this.updateIcon();
-      return true;
-    }
-    return super.attackBy(item, user);
+  /** Welded for four seconds, which only matters if it was broken */
+  protected async weld(tool: Item, user: Mob) {
+    if (!tool.toolStartCheck(user, 0)) return;
+    user.visibleMessage(`${e(user.name)} ${this.repairing} ${e(this.name)}.`, `<span class='notice'>You begin repairing ${e(this.name)}...</span>`, "<span class='italics'>You hear welding.</span>");
+    if (!(await tool.useTool(this, user, 40, 50)) || !(this.stat & BROKEN)) return;
+    user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);
+    this.stat &= ~BROKEN;
+    this.objIntegrity = this.maxIntegrity;
+    this.updateIcon();
   }
-  override attackHand(user: Mob) {
-    if (!this.stored) return user.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`), true;
-    if (this.stat & BROKEN) {
-      // Otherwise it would be stuck until repaired
-      this.eject();
-      user.toChat("<span class='info'>You manage to eject the loaded item.</span>");
-      return true;
-    }
-    openUI(user, this);
-    return true;
+  protected async unfasten(user: Mob, tool: Item) {
+    await this.defaultUnfastenWrench(user, tool);
+    this.powerChange();
   }
-  uiCanUse(user: Mob) {
-    return user.adjacent(this) && !user.incapacitated();
-  }
-  uiData() {
-    let html = `<center><b>${e(this.stored?.name ?? "Empty")}</b></center><hr>`;
-    html += this.styles().map((s) => link("paint", e(s), { style: s })).join("<br>");
-    html += `<hr>${link("eject", "Eject")}`;
-    return { html };
-  }
-  uiAct(user: Mob, action: string, params: Record<string, unknown>) {
-    if (action === "eject") this.eject(user);
-    else if (action === "paint" && this.stored && this.styles().includes(String(params.style))) {
-      this.apply(String(params.style));
-      this.eject(user);
-    } else return false;
-    return true;
-  }
-  override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
+  protected async pickStyle(user: Mob) {
+    const [question, styles] = this.styles();
+    const style = await prompts.choose(user, question, styles);
+    // is it still there?
+    if (!style || !user.adjacent(this) || !this.stored) return;
+    this.apply(this.stored, style);
     this.eject(user);
-    return true;
   }
-  eject(user?: Mob) {
+  eject(user: Mob | null = null) {
     if (!this.stored) return void user?.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`);
-    this.stored.forceMove(this.getTurf());
+    this.stored.forceMove(this.dropLocation());
     this.stored = null;
     this.updateIcon();
+  }
+  onDeconstruction() {
+    this.stored?.forceMove(this.loc);
+    this.stored = null;
   }
   override contentsExplosion(severity: number, target?: Atom) {
     this.stored?.exAct(severity, target);
@@ -237,7 +213,7 @@ abstract class Painter extends Machinery implements UIHost {
     this.updateIcon();
   }
   override destroy() {
-    this.stored?.forceMove(this.getTurf());
+    this.stored?.qdel();
     this.stored = null;
     super.destroy();
   }
@@ -245,17 +221,43 @@ abstract class Painter extends Machinery implements UIHost {
 
 export class PdaPainter extends Painter {
   override type = "/obj/machinery/pdapainter";
-  accepts(item: Item) {
-    return item.isType("/obj/item/pda");
+  protected override repairing = "is repairing";
+  protected override styles(): [string, string[]] {
+    return ["Select your color!", [...colorlist().keys()]];
   }
-  styles() {
-    return paintSchemes().map((s) => s.iconState);
+  protected override apply(pda: Item, style: string) {
+    pda.iconState = style;
+    pda.desc = colorlist().get(style) ?? "";
   }
-  apply(style: string) {
-    const s = paintSchemes().find((p) => p.iconState === style);
-    if (!s || !this.stored) return;
-    this.stored.iconState = s.iconState;
-    this.stored.desc = s.desc;
+  protected override load(item: Item, user: Mob) {
+    if (!item.isType("/obj/item/pda")) return false;
+    if (this.stored) user.toChat("<span class='warning'>There is already a PDA inside!</span>");
+    else this.insert(item, user);
+    return true;
+  }
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (this.stat & BROKEN) {
+      if (item.toolBehaviour !== "welder" || user.intent === Intent.Harm) return super.attackBy(item, user, params);
+      return this.weld(item, user).then(() => true);
+    }
+    if (item.toolBehaviour === "wrench") return this.unfasten(user, item).then(() => true);
+    return this.load(item, user) || super.attackBy(item, user, params);
+  }
+  /** deconstruct(): smashed, it stays there broken */
+  override deconstruct() {
+    if (this.flags1 & NODECONSTRUCT_1 || this.stat & BROKEN) return;
+    this.stat |= BROKEN;
+    this.updateIcon();
+  }
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    if (!this.stored) return user.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`), true;
+    if (this.stat & BROKEN) {
+      // otherwise the PDA is stuck until repaired
+      this.eject();
+      user.toChat("<span class='info'>You manage to eject the loaded PDA.</span>");
+    } else void this.pickStyle(user);
+    return true;
   }
   /** verb/ejectpda() */
   contextVerbs(user: Mob) {
@@ -276,24 +278,42 @@ export const AUG_STYLES: Record<string, string> = {
 
 export class AugManipulator extends Painter {
   override type = "/obj/machinery/aug_manipulator";
-  accepts(item: Item, user: Mob) {
+  protected override repairing = "begins repairing";
+  protected override styles(): [string, string[]] {
+    return ["Select style.", Object.keys(AUG_STYLES)];
+  }
+  protected override apply(part: Item, style: string) {
+    part.icon = AUG_STYLES[style];
+  }
+  protected override load(item: Item, user: Mob) {
     if (!(item instanceof Bodypart)) return false;
-    if (!item.robotic) {
-      user.toChat("<span class='warning'>The machine only accepts cybernetics!</span>");
-      return false;
-    }
+    if (!item.robotic) user.toChat("<span class='warning'>The machine only accepts cybernetics!</span>");
+    else if (this.stored) user.toChat("<span class='warning'>There is already something inside!</span>");
+    else this.insert(item, user);
     return true;
   }
-  styles() {
-    return Object.keys(AUG_STYLES);
+  override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
+    if (item.toolBehaviour === "wrench") return this.unfasten(user, item).then(() => true);
+    if (this.load(item, user)) return true;
+    if (item.toolBehaviour !== "welder" || user.intent === Intent.Harm) return super.attackBy(item, user, params);
+    if (this.objIntegrity >= this.maxIntegrity) return user.toChat(`<span class='notice'>${e(this.name)} does not need repairs.</span>`), true;
+    return this.weld(item, user).then(() => true);
   }
-  apply(style: string) {
-    if (!(this.stored instanceof Bodypart)) return;
-    this.stored.icon = AUG_STYLES[style];
+  override attackHand(user: Mob) {
+    if (super.attackHand(user)) return true;
+    addFingerprint(this, user);
+    if (this.stored) void this.pickStyle(user);
+    else user.toChat(`<span class='warning'>${e(this.name)} is empty!</span>`);
+    return true;
+  }
+  override altClick(user: Mob) {
+    if (!(user instanceof Living) || !user.canUseTopic(this, !user.isType("/mob/living/silicon"))) return false;
+    this.eject(user);
+    return true;
   }
   override examine(user: Mob) {
     const out = super.examine(user);
-    if (this.stored) user.toChat("<span class='notice'>Alt-click to eject the limb.</span>");
+    if (this.stored) out.push("<span class='notice'>Alt-click to eject the limb.</span>");
     return out;
   }
 }

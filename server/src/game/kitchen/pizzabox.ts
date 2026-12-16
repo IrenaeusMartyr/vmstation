@@ -20,8 +20,8 @@ import { Living } from "../mobs/living";
 import { Snack } from "../reagents/containers";
 import { hasQuirk } from "../quirks";
 import { prompts } from "../input";
-import { logBomber } from "../../admin/secrets_logs";
-import { keyName, areaCoord } from "../investigate";
+import { logBomber } from "../bomber_log";
+import { keyName } from "../investigate";
 import { pick, pickWeight, prob, strippedInput } from "../util";
 
 const BOMB_TIMER_MIN = 1;
@@ -187,7 +187,7 @@ export class PizzaBox extends Item {
     // input() as num gives back the default when it's cancelled
     this.bombTimer = Math.max(BOMB_TIMER_MIN, Math.min(BOMB_TIMER_MAX, Math.ceil((n ?? this.bombTimer) / 2)));
     this.bombDefused = false;
-    logBomber(`${keyName(user)} at ${areaCoord(user)} has trapped a ${this.name} at ${areaCoord(this)} with ${bomb.name} set to ${this.bombTimer * 2} seconds.`);
+    logBomber(user, "has trapped a", this, `with ${bomb.name} set to ${this.bombTimer * 2} seconds`);
     bomb.adminlog = `The ${bomb.name} in ${this.name} that ${keyName(user)} activated has detonated!`;
     user.toChat(`<span class='warning'>You trap ${e(this.name)} with ${e(bomb.name)}.</span>`);
     this.updateIcon();

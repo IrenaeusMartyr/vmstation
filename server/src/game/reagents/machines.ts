@@ -1,7 +1,7 @@
 // The big tanks (water, fuel); the chemistry machines are in chemistry_machinery/, re-exported here.
 export { ChemDispenser } from "./chemistry_machinery/chem_dispenser";
 export { ChemMaster, CondiMaster } from "./chemistry_machinery/chem_master";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { ReagentFlag } from "./reagent_flags";
 import { BulletAct } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
@@ -83,7 +83,7 @@ export class ReagentDispenserTank extends Structure {
       W.updateIcon();
     } else {
       user.visibleMessage(`<span class='warning'>${escapeHtml(user.name)} catastrophically fails at refilling ${pTheir(user)} ${escapeHtml(W.name)}!</span>`, "<span class='userdanger'>That was stupid of you.</span>");
-      log(LogCategory.Game, `${user.userkey ?? user.name} detonated a fuel tank via welding tool`);
+      logBomber(user, "detonated a", this, "via welding tool");
       this.boom();
     }
     return true;
@@ -92,7 +92,7 @@ export class ReagentDispenserTank extends Structure {
     const r = super.bulletAct(P, defZone);
     // wasn't deleted by the projectile's effects
     if (this.isType("/obj/structure/reagent_dispensers/fueltank") && !this.destroyed && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
-      logBomber(`${(P.firer instanceof Mob ? P.firer.userkey : null) ?? "?"} detonated a ${this.name} via projectile at (${this.x},${this.y},${this.z})`);
+      logBomber(P.firer, "detonated a", this, "via projectile");
       this.boom();
     }
     return r;

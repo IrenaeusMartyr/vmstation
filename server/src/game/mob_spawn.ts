@@ -30,7 +30,8 @@ world.events.on("setSpecies", (m: Mob, id: string) => {
   if (m instanceof Human) m.setSpecies(id);
 });
 
-const OUTFIT_SLOTS = ["uniform", "rHand", "lHand", "suit", "shoes", "gloves", "ears", "glasses", "mask", "head", "belt", "rPocket", "lPocket", "back", "id", "neck", "suitStore"];
+/** mob_spawn/human's own slots: -1 keeps the outfit's, a type replaces it, and null leaves the slot empty */
+const OUTFIT_SLOTS = ["uniform", "rHand", "lHand", "suit", "shoes", "gloves", "ears", "glasses", "mask", "head", "belt", "rPocket", "lPocket", "back", "id", "neck", "backpackContents", "suitStore"];
 
 /** Anything a ghost can click to become something: mob spawners, swarmer shells, construct chassis */
 export type GhostSpawner = Atom & { flavourText?: string };
@@ -202,21 +203,14 @@ export class MobSpawn extends Effect {
     m.hairStyle = this.hairStyle ?? randomHairStyle(m.gender);
     m.facialHairStyle = this.facialHairStyle ?? randomFacialHairStyle(m.gender);
     m.skinTone = this.skinTone ?? randomSkinTone();
-    const outfit = pathOf(this.outfit);
-    if (outfit && typeExists(outfit) && outfit !== "/datum/outfit") equipOutfit(m, outfit, { outfitVars: this.outfitVars ?? undefined });
-    // Per-spawner slot overrides (uniform = /obj/item/clothing/under/... and so on)
-    const slotMap: Record<string, string> = { uniform: "w_uniform", suit: "wear_suit", shoes: "shoes", gloves: "gloves", ears: "ears", glasses: "glasses", mask: "wear_mask", head: "head", belt: "belt", back: "back", id: "wear_id", neck: "neck", rPocket: "r_store", lPocket: "l_store", suitStore: "s_store" };
-    for (const k of OUTFIT_SLOTS) {
-      const p = pathOf(v[k]);
-      if (!p || !typeExists(p) || !slotMap[k]) continue;
-      const slot = slotMap[k] as Parameters<Human["equipToSlot"]>[1];
-      const old = m.slots[slot];
-      if (old) {
-        m.unequip(old, true);
-        old.qdel();
-      }
-      m.equipToSlot(world.spawn(p, m), slot, true);
+    const outfitVars: Record<string, unknown> = { ...this.outfitVars };
+    const own = this as unknown as Record<string, unknown>;
+    for (const slot of OUTFIT_SLOTS) {
+      const T = slot in own ? own[slot] : v[slot];
+      if (T !== undefined && typeof T !== "number") outfitVars[slot] = T;
     }
+    const outfit = pathOf(this.outfit);
+    equipOutfit(m, outfit && typeExists(outfit) ? outfit : "/datum/outfit", { outfitVars });
     if (v.husk) m.drain();
     else m.cureHusk();
     // Corpse PDAs stay out of the messenger list, and suit sensors off so the crew monitor doesn't find ruins

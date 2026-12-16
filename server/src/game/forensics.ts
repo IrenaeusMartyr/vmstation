@@ -64,6 +64,11 @@ function addHiddenprintOn(a: Atom, who: Mob) {
 export function fingerprintsLast(a: Atom | null | undefined) {
   return a ? (DATA.get(a)?.lastUserkey ?? null) : null;
 }
+/** get_mob_by_key(fingerprintslast): the mob of whoever touched it last, if they're here */
+export function lastToTouch(a: Atom): Mob | null {
+  const userkey = fingerprintsLast(a);
+  return userkey ? ([...world.players].find((p) => p.userkey === userkey)?.mob ?? null) : null;
+}
 /** "\\a [thing]": no article for proper names */
 function article(name: string) {
   return /^[A-Z]/.test(name) ? name : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;

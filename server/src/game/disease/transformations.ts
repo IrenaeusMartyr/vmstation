@@ -82,7 +82,7 @@ export class TransformationDisease extends Disease {
   }
 
   /** do_disease_transformation(): everything dropped, a new body, the mind moved over */
-  doDiseaseTransformation(M: Living) {
+  doDiseaseTransformation(M: Living): void | Promise<void> {
     if (!(M instanceof Carbon) || M.stat === Stat.Dead) return;
     if (this.stage5.length) M.toChat(pick(this.stage5));
     if (M.destroyed || M.notransform) return;
@@ -136,7 +136,7 @@ export const monkeyHooks = {
   isMonkeyLeader: (_m: Mob): boolean => false,
   addMonkey: (_m: Mob): void => {},
   removeMonkey: (_m: Mob): void => {},
-  monkeyize: (_h: Human): Carbon | null => null,
+  monkeyize: async (_h: Human): Promise<Carbon | null> => null,
 };
 
 /** Jungle Fever: monkeys pass it on with a bite, and it turns humans into monkeys */
@@ -144,11 +144,10 @@ export class JungleFever extends TransformationDisease {
   constructor(path = "/datum/disease/transformation/jungle_fever") {
     super(path);
   }
-  override doDiseaseTransformation(M: Living) {
+  override async doDiseaseTransformation(M: Living) {
     if (!monkeyHooks.isMonkey(M)) monkeyHooks.addMonkey(M);
     if (M instanceof Human) {
-      // TR_KEEPITEMS | TR_KEEPIMPLANTS | TR_KEEPORGANS | TR_KEEPDAMAGE | TR_KEEPVIRUS | TR_KEEPSTUNS | TR_KEEPREAGENTS | TR_KEEPSE
-      const mk = monkeyHooks.monkeyize(M);
+      const mk = await monkeyHooks.monkeyize(M);
       // VENTCRAWLER_ALWAYS
       if (mk) (mk as Carbon & { ventcrawler?: number }).ventcrawler = 2;
     }

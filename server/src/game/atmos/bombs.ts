@@ -1,13 +1,13 @@
 // The tank transfer valve: two tanks, one valve, one attached device. Open the valve and the gases mix.
 // Hot plasma + cold oxygen = the toxins scientist's favourite maxcap. Ported from devices/transfer_valve.dm
-import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import type { GasMixture } from "./gas";
 import { Living } from "../mobs/living";
-import { addFingerprint, fingerprintsLast } from "../forensics";
+import { addFingerprint, lastToTouch } from "../forensics";
 import { areaCoord, keyName } from "../investigate";
-import { logBomber } from "../../admin/secrets_logs";
+import { addBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import type { Overlay } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
@@ -68,9 +68,7 @@ export class TransferValve extends Item implements PulseTarget, UIHost {
       // toggle_secure() calls update_icon(), which updates the bomb
       item.toggleSecure();
       this.updateIcon();
-      const msg = `attached a ${item.name} to a ttv - ${this.name} at ${areaCoord(this)}`;
-      log(LogCategory.Game, `${keyName(user)} ${msg}`);
-      logBomber(`${keyName(user)} ${msg}`);
+      logBomber(user, `attached a ${item.name} to a ttv -`, this, null, false);
       this.attacher = user;
     }
     return true;
@@ -159,11 +157,10 @@ export class TransferValve extends Item implements PulseTarget, UIHost {
       const bombturf = this.getTurf();
       const attachment = this.attachedDevice ? this.attachedDevice.name : "";
       const attachmentMessage = attachment ? ` with ${attachment} attached by ${this.attacher ? keyName(this.attacher) : "Unknown"}` : "";
-      const lastTouched = fingerprintsLast(this);
-      const bomber = lastTouched ? ([...world.players].find((p) => p.userkey === lastTouched)?.mob ?? null) : null;
+      const bomber = lastToTouch(this);
       const bomberMessage = bomber ? ` - Last touched by: ${keyName(bomber)}` : "";
       const bombMessage = `Bomb valve opened in ${areaCoord(bombturf)}${attachmentMessage}${bomberMessage}`;
-      logBomber(bombMessage);
+      addBomber(bombMessage);
       messageAdmins(bombMessage);
       log(LogCategory.Game, bombMessage);
       this.mergeGases();

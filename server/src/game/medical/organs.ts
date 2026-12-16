@@ -263,6 +263,12 @@ export class Brain extends Organ {
   override onInsert(C: Human) {
     this.name = "brain";
     const B = this.brainmob;
+    // A changeling doesn't live in its brain, so neither does anybody else
+    if (C.mind?.antagDatums.some((A) => A.isType("/datum/antagonist/changeling"))) {
+      if (B && C.stat !== Stat.Dead && !C.hasTrait(Trait.DeathComa)) B.toChat("<span class='danger'>You can't feel your body! You're still just a brain!</span>");
+      C.updateIcon();
+      return;
+    }
     if (B) {
       if (C.client) C.ghostize(false);
       if (!transferMind(B, C)) C.userkey = B.userkey;

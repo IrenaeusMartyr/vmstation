@@ -14,6 +14,7 @@ function push(list: string[], line: string) {
   list.push(`${stamp()} : ${line}`);
   if (list.length > 100) list.shift();
 }
-export const logBomber = (line: string) => push(secretsLogs.bombers, line);
+/** Through log_bomber() (game/bomber_log.ts), except for what has its own words */
+export const addBomber = (line: string) => push(secretsLogs.bombers, line);
 export const logSignaler = (line: string) => push(secretsLogs.signalers, line);
 export const logLawChange = (line: string) => push(secretsLogs.lawChanges, line);

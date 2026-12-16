@@ -3,6 +3,7 @@
 // Produce carries a copy of the seed it grew from: its stats decide the reagents inside (1 + potency * rate of
 // each), the sprite's size, and what its trait genes do when it's made, eaten, slipped on, squashed or thrown.
 // Produce placed on a map (or spawned by an admin) gets its seed type's default stats at potency 50.
+import { logBomber } from "../bomber_log";
 import type { ThrownThing } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { addAntiMagic, ITEM_SLOT } from "../combat/anti_magic";
@@ -353,7 +354,7 @@ export class FireLemon extends Grown {
   override type = "/obj/item/reagent_containers/food/snacks/grown/firelemon";
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(user.name)} primes ${e(this.name)}!</span>`, `<span class='userdanger'>You prime ${e(this.name)}!</span>`);
-    log(LogCategory.Attack, `${user.userkey}/${user.name} primed a ${this.name} for detonation`);
+    logBomber(user, "primed a", this, "for detonation");
     (user as Mob & { throwMode?: boolean }).throwMode = true;
     this.iconState = "firelemon_active";
     this.changed();
@@ -510,7 +511,7 @@ export class CherryBomb extends Grown {
   override type = "/obj/item/reagent_containers/food/snacks/grown/cherry_bomb";
   override attackSelf(user: Mob) {
     user.visibleMessage(`<span class='warning'>${e(user.name)} plucks the stem from ${e(this.name)}!</span>`, `<span class='userdanger'>You pluck the stem from ${e(this.name)}, which begins to hiss loudly!</span>`);
-    log(LogCategory.Attack, `${user.userkey}/${user.name} primed a ${this.name} for detonation`);
+    logBomber(user, "primed a", this, "for detonation");
     this.prime();
   }
   override deconstruct(disassembled = true) {

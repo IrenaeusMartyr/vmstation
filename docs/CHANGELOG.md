@@ -85,6 +85,11 @@ Welcome to /vm/station!
 - **bugfix** Who and Adminwho show admins in stealth mode under their other name or not at all, and admins get the rest: who is playing, observing, dead or away, and everyone's ping.
 - **tweak** a squidperson in the gibber is carp meat.
 - **tweak** the website's front page is always the sign-in page.
+- **rscadd** the powersuit: it goes on over your clothes and gives them back, has a proper control window with a switch for every module, and three new modules: thrusters, magnetic traction and a medical visor. watch out for EMPs.
+- **bugfix** turning into a monkey and back takes a moment, as it should, and you keep your organs, implants, missing limbs and whatever was sewn into your chest.
+- **bugfix** a dead legion leaves behind a proper corpse: usually a miner, sometimes an ash walker, a golem or a clown, with what they were carrying.
+- **bugfix** admins hear about every grenade, bomb and exploding fuel tank, and all of them are on the Bombing List.
+- **bugfix** the ticket machine, PDA painter and augment manipulator break and get fixed like the original's.
 - **bugfix** the crossbow bolts and the smeltery fort-in-a-box can be made: standing next to the anvil counts as the tool. clay spreads through the rock like other ores. two mugs of ale poured together keep both ingredient lists.
 - **tweak** hotkeys are on by default: the game has the keyboard when you join, and Tab moves to the chat bar. turn them off in character setup.
 - **tweak** the camera follows a gliding ghost again without being held to it.

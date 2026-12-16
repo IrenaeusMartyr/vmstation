@@ -33,7 +33,7 @@ import { Paddles } from "./defib";
 import { messageAdminsHtml } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
-import { getBodypart as getBodypartObj, newBodyPart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
+import { BODY_ZONE_CHEST, type ChestPart, getBodypart as getBodypartObj, newBodyPart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
 import { removeEmbeddedFromLimb } from "../mobs/embedding";
 import { zombieInfect } from "../mobs/zombies";
 import { gainTrauma, gainTraumaType, cureAllTraumas } from "./traumas";
@@ -558,7 +558,7 @@ const TRAUMA_RESILIENCE_LOBOTOMY = 3;
 const TRAUMA_RESILIENCE_MAGIC = 4;
 
 // cavity_implant.dm
-const cavity = (t: Living) => t as Living & { cavityItem?: Item | null };
+const cavity = (t: Living) => getBodypartObj(t as Carbon, BODY_ZONE_CHEST) as ChestPart;
 registerStep("/datum/surgery_step/handle_cavity", {
   toolCheck: (_s, _user, tool) => !(tool.isType("/obj/item/cautery") || tool.isType("/obj/item/gun/energy/laser")) && !isHot(tool),
   preop: (s, user, target, zone, tool) => {

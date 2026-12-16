@@ -58,9 +58,18 @@ test("service machines and the labor camp teleporter", async () => {
   u.putInHands(pda);
   painter.attackBy(pda, u);
   assert.equal(painter.stored, pda, "loaded");
-  const html = painter.uiData().html as string;
-  assert.ok(html.includes("pda-medical"), "lists the medical scheme");
-  painter.uiAct(u, "paint", { style: "pda-medical" });
+  const { prompts } = await import("../src/game/input");
+  const choose = prompts.choose;
+  const settle = () => new Promise((r) => setTimeout(r, 10));
+  let offered: string[] = [];
+  const answer = (style: string) => {
+    (prompts as any).choose = async (_user: any, _question: string, options: string[]) => ((offered = options), style);
+  };
+  u.forceMove(at(1));
+  answer("pda-medical");
+  painter.attackHand(u);
+  await settle();
+  assert.ok(offered.includes("pda-medical"), "lists the medical scheme");
   assert.equal(pda.iconState, "pda-medical", "painted");
   assert.ok(!painter.stored && pda.loc === at(2), "ejected");
 
@@ -69,7 +78,10 @@ test("service machines and the labor camp teleporter", async () => {
   const arm = world.spawn<any>("/obj/item/bodypart/l_arm/robot", at(0));
   u.putInHands(arm);
   aug.attackBy(arm, u);
-  aug.uiAct(u, "paint", { style: "security" });
+  answer("security");
+  aug.attackHand(u);
+  await settle();
+  (prompts as any).choose = choose;
   assert.equal(arm.icon, "icons/mob/augmentation/augments_security", "restyled");
   const { attachLimb } = await import("../src/game/mobs/limbs");
   const patient = human(3, "patient");

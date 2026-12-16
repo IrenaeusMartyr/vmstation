@@ -40,7 +40,8 @@ test("monkey mode", async () => {
   assert.ok(D && !(D.visibilityFlags & HIDDEN_SCANNER), "visible on scanners");
   D.stage = 5;
   D.stageAct();
-  const monkey = victim.loc;
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  const monkey: any = [...world.mobs].find((m: any) => m.userkey === "victim");
   assert.ok(monkey?.isType("/mob/living/carbon/monkey"), "turned into a monkey");
   assert.ok(fever(monkey), "the monkey keeps the fever");
   assert.ok(M.isMonkey(monkey), "and joins the monkeys");

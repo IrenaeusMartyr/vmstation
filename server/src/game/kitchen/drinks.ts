@@ -16,9 +16,7 @@ import { REAGENTS } from "../reagents/holder";
 import { ReagentMethod } from "../reagents/reagent";
 import { Living, EffectType } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { logBomber } from "../../admin/secrets_logs";
-import { messageAdmins } from "../announce";
-import { keyName, areaCoord } from "../investigate";
+import { logBomber } from "../bomber_log";
 import { logCombat } from "../../log";
 import { pickNTake, pickWeight, prob, pThem } from "../util";
 
@@ -356,9 +354,7 @@ class Molotov extends DrinkBottle {
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (I.isHot() && !this.active) {
       this.active = 1;
-      const msg = `has primed a ${this.name} at ${areaCoord(this)} for detonation.`;
-      logBomber(`${keyName(user)} at ${areaCoord(user)} ${msg}`);
-      messageAdmins(`${keyName(user)} ${msg}`);
+      logBomber(user, "has primed a", this, "for detonation");
       user.toChat(`<span class='info'>You light ${e(this.name)} on fire.</span>`);
       this.addOverlay(FIRE_OVERLAY);
       if (!this.isGlass) {

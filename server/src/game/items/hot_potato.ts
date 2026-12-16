@@ -7,7 +7,7 @@ import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
 import { SSfastprocess } from "../../controllers/subsystems";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { logCombat } from "../../log";
 import { explosion } from "../explosion";
 import { Living } from "../mobs/living";
@@ -163,7 +163,7 @@ export class HotPotato extends Item {
     this.activationTime = this.timer + world.time;
     this.detonation = this.addTimer(() => this.detonate(), delay, TimerFlag.Stoppable);
     SSfastprocess.processing.add(this);
-    logBomber(`${user.name} has primed a ${this.name} for detonation (Timer:${delay},Explosive:${this.detonateExplosion},Range:${this.ranges}/${this.detonateFireRange})`);
+    logBomber(user, "has primed a", this, `for detonation (Timer:${delay},Explosive:${this.detonateExplosion},Range:${this.ranges}/${this.detonateFireRange})`);
   }
   private deactivate() {
     this.active = false;

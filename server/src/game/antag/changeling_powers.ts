@@ -17,7 +17,7 @@ import { Brain, ORGAN_VITAL, getOrgan, getOrganByType, getOrgansZone } from "../
 import { adjustEarDamage } from "../medical/internal_organs/ears";
 import { Eyes } from "../medical/internal_organs/eyes";
 import { getDNA, hasDNA } from "../genetics/dna";
-import { humanize, monkeyize } from "../genetics/mutations";
+import { humanize, monkeyize, TR_KEEP_ALL } from "../mobs/transform";
 import { DISEASE_SEVERITY_POSITIVE, diseasesOf } from "../disease/disease";
 import { Light } from "../machinery/lights";
 import { Closet } from "../objects/closets";
@@ -826,7 +826,7 @@ export class HumanForm extends ChangelingPower {
     super.stingAction(user, null);
     const i = changeling.purchasedPowers.indexOf(this);
     if (i >= 0) changeling.purchasedPowers.splice(i, 1);
-    const newmob = humanize(user);
+    const newmob = await humanize(user, TR_KEEP_ALL);
     if (newmob) changelingTransform(newmob, chosenProf);
     return true;
   }
@@ -842,11 +842,11 @@ class LesserForm extends ChangelingPower {
   override dnaCost = 1;
   override reqHuman = true;
 
-  protected override stingAction(user: Mob): boolean {
+  protected override async stingAction(user: Mob): Promise<boolean> {
     if (!(user instanceof Human) || user.notransform) return false;
     user.toChat("<span class='warning'>Our genes cry out!</span>");
     super.stingAction(user, null);
-    monkeyize(user);
+    await monkeyize(user, TR_KEEP_ALL);
     return true;
   }
 }

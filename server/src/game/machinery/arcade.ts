@@ -18,8 +18,8 @@ import { dismember } from "../mobs/limbs";
 import { namesFile } from "../strings";
 import { messageAdminsHtml } from "../announce";
 import { adminLookupFlw } from "../admin_links";
-import { logBomber } from "../../admin/secrets_logs";
-import { areaCoord, keyName } from "../investigate";
+import { logBomber } from "../bomber_log";
+import { keyName } from "../investigate";
 import { explosion } from "../explosion";
 import { addMoodEvent } from "../mood";
 import { log, LogCategory } from "../../log";
@@ -1148,9 +1148,7 @@ export class OrionShip extends Item {
   /** Minibomb-level explosion, just over a 5-second fuse */
   override async attackSelf(user: Mob) {
     if (this.active) return;
-    // log_bomber(user, "primed an explosive", src, "for detonation")
-    logBomber(`${keyName(user)} primed an explosive ${this.name} at ${areaCoord(this)} for detonation.`);
-    messageAdminsHtml(`${adminLookupFlw(user)} primed an explosive ${e(this.name)} for detonation.`);
+    logBomber(user, "primed an explosive", this, "for detonation");
     user.toChat(`<span class='warning'>You flip the switch on the underside of ${e(this.name)}.</span>`);
     this.active = 1;
     this.visibleMessage(`<span class='notice'>${e(this.name)} softly beeps and whirs to life!</span>`);

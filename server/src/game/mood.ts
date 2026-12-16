@@ -12,6 +12,7 @@ import { Subsystem, Master } from "../controllers/master";
 import { NOT_FLYING, Living } from "./mobs/living";
 import { Human } from "./mobs/human";
 import { world } from "../engine/world";
+import { pThem, pThey, rand } from "./util";
 
 export const MOOD_LEVEL_HAPPY4 = 15, MOOD_LEVEL_HAPPY3 = 10, MOOD_LEVEL_HAPPY2 = 6, MOOD_LEVEL_HAPPY1 = 2;
 export const MOOD_LEVEL_SAD1 = -3, MOOD_LEVEL_SAD2 = -7, MOOD_LEVEL_SAD3 = -15, MOOD_LEVEL_SAD4 = -20;
@@ -47,13 +48,16 @@ export function loadMoodEvents() {
 // add_effects(param) overrides that rewrite the description (and for "area", the mood change too)
 const PARAM_DESC: Record<string, (p: unknown) => string> = {
   betterhug: (f) => `<span class='nicegreen'>${escapeHtml((f as Mob).name)} was very nice to me.</span>\n`,
-  besthug: (f) => `<span class='nicegreen'>${escapeHtml((f as Mob).name)} is great to be around, they make me feel so happy!</span>\n`,
-  pet_animal: (a) => `<span class='nicegreen'>The ${escapeHtml((a as Mob).name)} is adorable! I can't stop petting them!</span>\n`,
+  besthug: (f) => `<span class='nicegreen'>${escapeHtml((f as Mob).name)} is great to be around, ${pThey(f as Mob)} makes me feel so happy!</span>\n`,
+  pet_animal: (a) => `<span class='nicegreen'>The ${escapeHtml((a as Mob).name)} is adorable! I can't stop petting ${pThem(a as Mob)}!</span>\n`,
   overdose: (d) => `<span class='warning'>I think I took a bit too much of that ${escapeHtml(String(d))}</span>\n`,
   brain_damage: (l) => `<span class='warning'>Hurr durr... ${escapeHtml(String(l))}</span>\n`,
   withdrawal_light: (d) => `<span class='warning'>I could use some ${escapeHtml(String(d))}</span>\n`,
   withdrawal_medium: (d) => `<span class='warning'>I really need ${escapeHtml(String(d))}</span>\n`,
   withdrawal_severe: (d) => `<span class='boldwarning'>Oh god I need some ${escapeHtml(String(d))}</span>\n`,
+  sad_empath: (m) => `<span class='warning'>${escapeHtml((m as Mob).name)} seems upset...</span>\n`,
+  // Tinea Luxor, say, comes out as TINEA LUXORRRR, the last letter three to five times over
+  notcreepingsevere: (name) => `<span class='boldwarning'>THEY NEEEEEEED ${escapeHtml((String(name) + String(name).slice(-1).repeat(rand(3, 5))).toUpperCase())}!!</span>\n`,
   withdrawal_critical: (d) => `<span class='boldwarning'>${escapeHtml(String(d))}! ${escapeHtml(String(d))}! ${escapeHtml(String(d))}!</span>\n`,
 };
 

@@ -1,6 +1,8 @@
 // Tanks, from game/objects/items/tanks (tanks.dm, tank_types.dm, jetpack.dm) and the single tank bomb from
 // modules/assembly/bomb.dm: the gas each kind is filled with, the release pressure window, internals, leaking,
 // rupturing and fragmenting under pressure, the jetpacks, and a tank turned into a bomb by an igniter assembly
+import { logBomber } from "../bomber_log";
+import { lastToTouch } from "../forensics";
 import { IonTrail } from "../effects/trail_follow";
 import { Item, SuicideDamage } from "../../engine/item";
 import { Trait } from "../../engine/traits";
@@ -19,7 +21,6 @@ import { ItemAction, type ActionItem } from "../action";
 import { Carbon, Human } from "../mobs/human";
 import { JETPACK_SPEED, Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
-import { log, LogCategory } from "../../log";
 import { pick, prob, pTheir, pTheyre, pThem, pThey } from "../util";
 import type { Assembly, PulseTarget } from "./assembly";
 import { adjustMask } from "./clothing_toggles";
@@ -303,7 +304,7 @@ export class Tank extends Item implements ActionItem, UIHost {
     const temperature = this.air.temperature;
     if (pressure > TANK_FRAGMENT_PRESSURE) {
       const inValve = !!this.loc?.isType("/obj/item/transfer_valve");
-      if (!inValve) log(LogCategory.Attack, `${this.name} ruptured explosively at ${this.x},${this.y},${this.z}`);
+      if (!inValve) logBomber(lastToTouch(this), "was last key to touch", this, "which ruptured explosively");
       // A chance to build up more pressure through reacting
       this.air.react(this);
       pressure = this.air.pressure();
@@ -507,7 +508,7 @@ export class OneTankBomb extends Item implements PulseTarget {
       if (!W.toolStartCheck(user, 0)) return true;
       if (await W.useTool(this, user, 0, 40)) {
         this.status = true;
-        log(LogCategory.Attack, `${user.userkey} welded a single tank bomb at ${this.x},${this.y},${this.z} | Temp: ${(this.bombtank?.air.temperature ?? T0C) - T0C}`);
+        logBomber(user, "welded a single tank bomb,", this, `| Temp: ${(this.bombtank?.air.temperature ?? T0C) - T0C}`);
         user.toChat(`<span class='notice'>A pressure hole has been bored to ${e(this.bombtank?.name ?? "")} valve. ${e(this.bombtank?.name ?? "")} can now be ignited.</span>`);
       }
       return true;

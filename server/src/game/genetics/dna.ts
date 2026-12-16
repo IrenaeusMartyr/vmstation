@@ -10,6 +10,7 @@ import { world } from "../../engine/world";
 import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { accessories, SKIN_TONES } from "../mobs/appearance_data";
+import { randomBloodType } from "../mobs/names";
 import { log, LogCategory } from "../../log";
 import { pick, prob, shuffle } from "../util";
 import {
@@ -64,23 +65,31 @@ export class DNA {
   }
 
   // ---- the identity kept on the body ----
+  private get body() {
+    return this.holder as Carbon & { dnaUE?: string; bloodType?: string; features?: Record<string, string> };
+  }
   get uniqueEnzymes() {
-    return this.holder instanceof Human ? this.holder.dnaUE : "";
+    return this.body.dnaUE ?? "";
   }
   set uniqueEnzymes(v: string) {
-    if (this.holder instanceof Human) this.holder.dnaUE = v;
+    this.body.dnaUE = v;
   }
   get bloodType() {
-    return this.holder instanceof Human ? this.holder.bloodType : "";
+    return this.body.bloodType ?? "";
   }
   set bloodType(v: string) {
-    if (this.holder instanceof Human) this.holder.bloodType = v as Human["bloodType"];
+    this.body.bloodType = v;
   }
+  /** Whose DNA it is. A human's own name; what isn't human remembers the human it was */
+  private carriedName: string | null = null;
+  /** The species of the human this was, which it becomes again */
+  private carriedSpecies: string | null = null;
   get realName() {
-    return this.holder.realName;
+    return this.carriedName ?? this.holder.realName;
   }
   set realName(v: string) {
-    this.holder.realName = v;
+    if (this.holder instanceof Human) this.holder.realName = v;
+    else this.carriedName = v;
   }
 
   /** transfer_identity() */
@@ -89,10 +98,12 @@ export class DNA {
     D.uniqueEnzymes = this.uniqueEnzymes;
     D.uniIdentity = this.uniIdentity;
     D.bloodType = this.bloodType;
-    if (destination instanceof Human && this.holder instanceof Human) {
-      destination.setSpecies(this.holder.species.type, false);
-      destination.features = { ...this.holder.features };
+    const species = this.holder instanceof Human ? this.holder.species.type : this.carriedSpecies;
+    if (species) {
+      if (destination instanceof Human) destination.setSpecies(species, false);
+      else D.carriedSpecies = species;
     }
+    if (this.body.features) D.body.features = { ...this.body.features };
     D.realName = this.realName;
     D.temporaryMutations = new Map(this.temporaryMutations);
     if (transferSE) D.mutationIndex = this.mutationIndex;
@@ -344,6 +355,10 @@ export function getDNA(c: Carbon): DNA {
     dnaOf.set(c, d);
     setupGenetics();
     d.uniIdentity = d.generateUniIdentity();
+    if (!(c instanceof Human)) {
+      d.uniqueEnzymes = d.generateUniqueEnzymes();
+      d.bloodType = randomBloodType();
+    }
     d.generateDnaBlocks();
   }
   return d;
@@ -388,8 +403,8 @@ export function domutcheck(C: Carbon) {
   const D = getDNA(C);
   for (const mutation of [...D.mutationIndex.keys()]) {
     D.checkBlock(mutation);
-    // Monkeyized or humanized: this mob is being deleted, so stop here
-    if (C.destroyed) return;
+    // Monkeyized or humanized: there's a new mob coming, so stop here
+    if (C.destroyed || C.notransform) return;
   }
   updateMutationsOverlay(C);
 }

@@ -25,7 +25,7 @@ import { rangedTarget } from "../effects/edge";
 import { TempVisual } from "../effects/effects";
 import { Stat, Intent, Mob } from "../../engine/mob";
 import { Trait } from "../../engine/traits";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { prompts } from "../input";
 import { gasHooks } from "../atmos/gas";
 import type { Reagents } from "../reagents/holder";
@@ -2882,8 +2882,7 @@ export class Grenade extends Item {
   }
   /** log_grenade() */
   logGrenade(user: Mob | null, T: Turf | null) {
-    logBomber(`${user?.userkey ?? "*null*"} has primed a ${this.name} for detonation at ${T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere"}`);
-    log(LogCategory.Attack, `${user?.userkey ?? "*null*"} has primed a ${this.name} for detonation`);
+    logBomber(user, "has primed a", this, "for detonation");
   }
   /** preprime(): arm it and start the timer (or the given delay) */
   preprime(user: Mob | null, delayoverride?: number | null, msg = true, volume = 60) {

@@ -1161,7 +1161,7 @@ test("featurefix", async () => {
     const machine = world.spawn<any>("/obj/machinery/ticket_machine", here);
     const M = world.spawn<any>("/mob/living/carbon/human", here);
     machine.attackHand(M);
-    const ticket = M.held.find((i: any) => i?.number === 1);
+    const ticket = M.held.find((i: any) => i?.name === "Ticket #1");
     assert.equal(ticket.hudItem().maptext, "#000000|1");
     assert.deepEqual(ticket.hudItem().maptextAt, { x: 7, y: 10 });
     assert.equal(machine.maptext, "0");

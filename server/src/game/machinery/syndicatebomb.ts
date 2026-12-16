@@ -22,7 +22,7 @@ import { chemSplash } from "../reagents/chem_splash";
 import { Reagents } from "../reagents/holder";
 import { SlimeExtract } from "../research/xenobiology";
 import { prompts } from "../input";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { keyName, areaCoord } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { addFingerprint } from "../forensics";
@@ -43,13 +43,6 @@ function pathVar(type: string, name: string): string | null {
 
 /** A held container's reagents */
 const reagentsOf = (I: Item) => (I as Item & { reagents?: Reagents | null }).reagents ?? null;
-
-/** log_bomber(): the bombers log and the game log */
-function bomberLog(user: Mob | null, details: string, bomb: Atom | null, additional = "") {
-  const message = `${details}${bomb ? ` ${bomb.name} at ${areaCoord(bomb)}` : ""}${additional ? ` ${additional}` : ""}`;
-  log(LogCategory.Game, `${keyName(user)} ${message}`);
-  logBomber(`${keyName(user)} ${message}`);
-}
 
 /** /datum/wires/syndicatebomb */
 class SyndicateBombWires extends Wires {
@@ -363,7 +356,7 @@ export class SyndicateBomb extends Machinery {
       this.updateIcon();
       addFingerprint(this, user);
       if (this.payload && !this.payload.isType("/obj/item/bombcore/training")) {
-        bomberLog(user, "has primed a", this, `for detonation (Payload: ${this.payload.name})`);
+        logBomber(user, "has primed a", this, `for detonation (Payload: ${this.payload.name})`);
         this.payload.adminlog = `The ${this.name} that ${keyName(user)} had primed detonated!`;
       }
     }
@@ -626,7 +619,7 @@ export class SyndicateDetonator extends Item {
     user.toChat(`<span class='notice'>${this.existent} found, ${this.detonated} triggered.</span>`);
     if (this.detonated) {
       this.detonated--;
-      bomberLog(user, `remotely detonated ${this.detonated ? "syndicate bombs" : "a syndicate bomb"} using a`, this);
+      logBomber(user, `remotely detonated ${this.detonated ? "syndicate bombs" : "a syndicate bomb"} using a`, this);
     }
     this.detonated = 0;
     this.existent = 0;

@@ -501,8 +501,27 @@ Tested by `test/twelfth_round.test.ts`, `test/twelfth_round_items.test.ts`, `tes
 | Deadmin gives up admin mode until Readmin, and adminwho doesn't show who did it | ✅ | Both verbs were there, lost among sixty others in no order. The stat panel lists verbs by name now, as BYOND does. Adminverbs - Hide All, the original's, only tidies the tabs and is still there. |
 | Butchering or gibbing a squidperson gives carp meat, and carp skin if there is such a thing | ✅ | Carp fillets from the gibber, from fat taken out in surgery and from the fat sucker. The game has no carp skin, so it is still human skin. |
 | vmstation.net goes to /signin, signed in or not | ✅ |  |
-| Update the powersuit | ⬜ | |
-| Go over what is missing from /vm/station again, thoroughly | ⬜ | |
+| Update the powersuit | ✅ | The request didn't say what to change, so this is what it was lacking. It goes on over what's worn and gives it back, the tank in suit storage included; it has a window of its own for the cell, what it uses and how long that lasts; every module is switched on and off by itself and uses nothing while it's off; three more modules, made of what the game already has (a hardsuit's jetpack, magboots, a medical HUD), with room for six of the seven; the helmet can be lowered; the cell can be changed while it's deployed; low power is announced; and an electromagnetic pulse takes the modules down for ten seconds. The chassis used to carry a second helmet. `test/powersuit.test.ts`. |
+| Go over what is missing from /vm/station again, thoroughly | ✅ | See below. |
+
+How the second comparison was done: the twelfth round asked of every message whether the port says it anywhere. That misses a proc that was ported in a shortened form when its words also turn up somewhere else, which is how Who and Adminwho got through. `port_messages.py` asks whether the message is in a file that has the proc's own type or name. Of 27,576 procs 1,093 had something to look at; every one was looked up in the port, and read beside the original where the script couldn't tell. Most were messages put together from pieces, BYOND's own (the hub, medals, SQL), or things that were taken out on purpose. What was missing:
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| `monkeyize()` and `humanize()` | ✅ | `transform_procs.dm` in full: the animation and its 2.2 seconds, and what each way of changing carries over. The genes, lesser form, human form and jungle fever keep organs, implants, missing limbs, what's in the chest, damage, stuns and reagents; DNA meltdowns and dice don't keep the organs. The old body used to be kept inside the monkey. A monkey's DNA remembers the name, species and features it had as a human. Implants follow the flag that says so; the original forgot to put them back. |
+| Dead legions left a naked human | ✅ | `legioninfested`: a miner, an ash walker, a golem, a clown or a stranger, in what they died wearing (`mining/legion_corpses.ts`). |
+| Corpses and ghost roles changed in the map editor | ✅ | A slot set on the spawner itself was ignored, and neither an empty slot, the hands nor the backpack could be set. The research away mission has these. |
+| The ticket machine, PDA painter and augment manipulator | ✅ | They are `ticket_machine.dm`, `PDApainter.dm` and `aug_manipulator.dm` again: welding, unfastening, smashing, lighting a ticket, and the painter's and manipulator's questions instead of a window of our own. |
+| Bombs weren't reported | ✅ | Every one goes through `log_bomber()` now: the game log, the Bombing List and the admins' chat, with links. Grenades, fuel tanks, PDAs, combustible lemons, cherry bombs, single tank bombs, timers on transfer valves and ruptured tanks were missing from one or more of them. |
+| What was put in a chest by surgery | ✅ | It was kept on the body instead of in the chest, so it was never found when the chest was cut open another way. |
+| A brain put into a changeling | ✅ | It stays a brain, and whoever is in it is told so. |
+| The Ark, started by an admin ghost | ✅ | Asks three times, tells the other admins. |
+| A sentient regal rat | ✅ | The ghosts' alert to orbit it. |
+| Moods | ✅ | The descriptions that name somebody, and their pronouns. |
+| A human's death in the log | ✅ | With the damage and the place. |
+| The deaf and an RCD about to explode | ✅ | They see it vibrate. |
+
+Tested by `test/thirteenth_round.test.ts`.
 
 Found on the way:
 

@@ -11,7 +11,7 @@ import { Heart } from "../medical/internal_organs/heart";
 import { registerType } from "../../engine/registry";
 import { AntagDatum, printPlayer, registerAntag } from "./antag";
 import { Objective } from "./objective";
-import { monkeyize } from "../genetics/mutations";
+import { monkeyize, TR_KEEP_ALL } from "../mobs/transform";
 import { healOverallDamage, BODYPART_ORGANIC } from "../mobs/bodyparts";
 import { SSshuttle, ShuttleMode } from "../shuttle/emergency";
 import { diseasesOf, hasDisease, forceContractDisease } from "../disease/disease";
@@ -147,7 +147,7 @@ monkeyHooks.isMonkeyLeader = isMonkeyLeader;
 monkeyHooks.addMonkey = (m) => void addMonkey(m);
 monkeyHooks.removeMonkey = (m) => void removeMonkey(m);
 // The antagonist follows its person into the monkey's body
-monkeyHooks.monkeyize = monkeyize;
+monkeyHooks.monkeyize = (h) => monkeyize(h, TR_KEEP_ALL);
 
 /** The heart of freedom: refuses to give up */
 export class FreedomHeart extends Heart {

@@ -15,7 +15,7 @@ import { componentParts } from "../machinery/construction";
 import { radiationPulse } from "../radiation";
 import { teslaZap } from "./singularity";
 import { explosion } from "../explosion";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 
 export class Rtg extends PowerMachine {
   override type = "/obj/machinery/power/rtg";
@@ -76,7 +76,7 @@ export class VoidCore extends Rtg {
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     const r = super.bulletAct(P, defZone);
     if (!this.goingKaboom && !P.nodamage && (P.damageType === "fire" || P.damageType === "brute")) {
-      logBomber(`${(P.firer instanceof Mob ? P.firer.userkey : null) ?? "?"} triggered a ${this.name} explosion via projectile at (${this.x},${this.y},${this.z})`);
+      logBomber(P.firer, "triggered a", this, "explosion via projectile");
       this.overload();
     }
     return r;

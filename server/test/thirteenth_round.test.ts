@@ -103,4 +103,109 @@ describe("thirteenth round", () => {
     assert.doesNotMatch(says(looker, "adminwho"), /boss/, "away");
     assert.match(says(boss, "adminwho"), /Observing \(AFK\)/);
   });
+
+  it("monkeys and humans keep what makes them who they are", async () => {
+    const { monkeyize, humanize, TR_KEEP_ALL, TR_DEFAULTMSG } = await import("../src/game/mobs/transform");
+    const { organs } = await import("../src/game/medical/organs");
+    const { getDNA } = await import("../src/game/genetics/dna");
+    const { getMissingLimbs } = await import("../src/game/mobs/bodyparts");
+    const H = world.spawn("/mob/living/carbon/human", at(5, 15));
+    H.realName = H.name = "Jane Goodall";
+    H.setSpecies("lizard");
+    const mind = (await import("../src/game/mind")).mindOf(H);
+    const heart = organs(H).find((O: any) => O.slot === "heart")!;
+    heart.name = "Jane's heart";
+    const implant = world.spawn("/obj/item/implant/tracking", at(5, 15));
+    implant.implant(H, null, true);
+    const swallowed = world.spawn("/obj/item/coin/gold", H);
+    H.getBodypart("chest").cavityItem = swallowed;
+    H.getBodypart("l_arm").dropLimb();
+    H.adjustBruteLoss(15);
+    const hat = world.spawn("/obj/item/clothing/head/hardhat", at(5, 15));
+    H.equipToSlot(hat, "head", true);
+    const ghost = world.spawn("/mob/dead/observer", at(5, 16));
+    ghost.orbit(H);
+
+    const changing = monkeyize(H, TR_KEEP_ALL);
+    assert.ok(H.notransform && H.invisibility === 101, "hidden while it changes");
+    assert.ok(at(5, 15).contents.some((A: any) => A.isType("/obj/effect/temp_visual/monkeyify")));
+    assert.equal(await monkeyize(H), null, "only once");
+    const M: any = await changing;
+    assert.ok(M.isType("/mob/living/carbon/monkey") && H.destroyed);
+    assert.match(M.name, /^monkey/);
+    assert.equal(mind.current, M);
+    assert.equal(ghost.orbiting, M);
+    assert.ok(organs(M).includes(heart) && new Set(organs(M).map((O: any) => O.slot)).size === organs(M).length, "with its own heart, and one of each");
+    assert.deepEqual([...M.implants], [implant]);
+    assert.equal(M.getBodypart("chest").cavityItem, swallowed);
+    assert.deepEqual(getMissingLimbs(M), ["l_arm"]);
+    assert.ok(M.getBruteLoss() > 0 && M.getBruteLoss() <= 15, "hurt, less what went with the missing arm");
+    assert.equal(hat.loc, at(5, 15), "the clothes are left behind");
+    assert.equal(getDNA(M).realName, "Jane Goodall");
+
+    const back: any = await humanize(M, TR_KEEP_ALL | TR_DEFAULTMSG);
+    assert.equal(back.realName, "Jane Goodall");
+    assert.equal(back.species.id, "lizard");
+    assert.equal(mind.current, back);
+    assert.ok(organs(back).includes(heart) && back.implants.includes(implant));
+    assert.equal(back.slots.head, hat, "and picked up again");
+    assert.ok(M.destroyed && !back.destroyed);
+
+    // A monkey that never was anybody
+    const stranger: any = await humanize(world.spawn("/mob/living/carbon/monkey", at(9, 15)));
+    assert.doesNotMatch(stranger.realName, /monkey/i);
+    assert.ok(stranger.name === stranger.realName && stranger.realName.includes(" "));
+  });
+
+  it("whoever is inside a machine stays in it", async () => {
+    const { monkeyize } = await import("../src/game/mobs/transform");
+    const scanner = world.spawn("/obj/machinery/dna_scannernew", at(12, 18));
+    const H = world.spawn("/mob/living/carbon/human", at(12, 18));
+    H.forceMove(scanner);
+    scanner.occupant = H;
+    const M: any = await monkeyize(H);
+    assert.ok(M.loc === scanner && scanner.occupant === M);
+  });
+
+  it("a brain put into a changeling stays a brain", async () => {
+    const { makeChangeling } = await import("../src/game/antag/changeling");
+    const { organs } = await import("../src/game/medical/organs");
+    const ling = world.spawn("/mob/living/carbon/human", at(15, 15));
+    makeChangeling(ling);
+    organs(ling).find((O: any) => O.slot === "brain")!.remove(ling, true);
+    const brain = world.spawn("/obj/item/organ/brain", at(15, 16));
+    const B = world.spawn("/mob/living/brain", brain);
+    const heard: string[] = [];
+    B.toChat = (m: string) => heard.push(m);
+    brain.brainmob = B;
+    brain.insert(ling, true);
+    assert.ok(brain.owner === ling && brain.brainmob === B && !B.destroyed);
+    assert.match(heard.join(), /You're still just a brain!/);
+    assert.ok(ling.mind.current === ling);
+  });
+
+  it("a dead legion leaves behind someone dressed", async () => {
+    const { LegionCorpse } = await import("../src/game/mining/legion_corpses");
+    const { SSticker } = await import("../src/game/ticker");
+    const before = new Set(world.mobs);
+    SSticker.phase = "playing";
+    const spot = world.spawn("/obj/effect/mob_spawn/human/corpse/damaged/legioninfested", at(20, 20));
+    assert.ok(spot instanceof LegionCorpse);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const bodies = [...world.mobs].filter((m: any) => !before.has(m)) as any[];
+    assert.equal(bodies.length, 1);
+    assert.ok(bodies[0].stat === 3 && bodies[0].slots.w_uniform, "in uniform");
+  });
+
+  it("every bomb goes on the bombing list and to the admins", async () => {
+    const { secretsLogs } = await import("../src/admin/secrets_logs");
+    const boss = player("boss", "gamemaster");
+    const H = world.spawn("/mob/living/carbon/human", at(22, 5));
+    H.realName = H.name = "Guy Fawkes";
+    const grenade = world.spawn("/obj/item/grenade/smokebomb", at(22, 5));
+    grenade.logGrenade(H, at(22, 5));
+    assert.match(secretsLogs.bombers.at(-1)!, /Guy Fawkes.* has primed a .* at .*\(22, 5, \d+\) for detonation\.$/);
+    assert.match(chats.get(boss)!.join("\n"), /Guy Fawkes.* has primed a .*JMP.* for detonation\./);
+    world.players.delete(boss);
+  });
 });

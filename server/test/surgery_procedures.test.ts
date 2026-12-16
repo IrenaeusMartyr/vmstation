@@ -70,7 +70,7 @@ test("surgery procedures", async () => {
 
   const coin = tool("/obj/item/coin");
   await run(pat, "Cavity implant", "chest", ["/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/retractor", "/obj/item/scalpel", coin, "/obj/item/cautery"]);
-  assert.equal(pat.cavityItem, coin, "coin in the chest cavity");
+  assert.equal(pat.getBodypart("chest").cavityItem, coin, "coin in the chest cavity");
   assert.equal(coin.loc, pat);
 
   const pill = tool("/obj/item/reagent_containers/pill");

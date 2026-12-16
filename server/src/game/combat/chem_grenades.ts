@@ -27,7 +27,7 @@ import { fingerprintsLast, addFingerprint } from "../forensics";
 import { displayTimeText, getMobByUserkey, strippedInput } from "../util";
 import { prompts } from "../input";
 import { messageAdmins } from "../announce";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { DATA } from "../../config";
 import { readJson } from "../../util/json";
 import { chemSplash } from "../reagents/chem_splash";
@@ -255,11 +255,7 @@ export class ChemGrenade extends Grenade {
       if (!r) continue;
       reagentString += ` (${b.name} ${beakerNumber++} : ${r.describe()});`;
     }
-    const where = T ? `${T.area?.name ?? ""} (${T.x}, ${T.y}, ${T.z})` : "nowhere";
-    const line = `${user ? `${user.userkey} ` : ""}${this.landminemode ? "activated a proxy" : "primed a"} ${this.name} at ${where} containing:${reagentString}.`;
-    logBomber(line);
-    log(LogCategory.Game, line);
-    messageAdmins(line);
+    logBomber(user, this.landminemode ? "activated a proxy" : "primed a", this, `containing:${reagentString}`);
   }
   /** preprime(): a landmine arms its sensor instead of starting the fuse */
   override preprime(user: Mob | null, delayoverride?: number | null, msg = true, volume = 60) {

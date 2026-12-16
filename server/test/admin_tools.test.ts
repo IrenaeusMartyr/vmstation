@@ -117,9 +117,9 @@ test("admin tools", async () => {
   assert.ok(pp.data.html.includes("monkeyone"));
   answers = ["Yes"];
   await holderTopic(admin, { monkeyone: REF(bob) });
-  await settle();
-  const monkey: any = bob.loc;
-  assert.ok(monkey.isType("/mob/living/carbon/monkey"), monkey.type);
+  const spot = bob.loc;
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  assert.ok(bob.destroyed && spot.contents.some((A: any) => A.isType("/mob/living/carbon/monkey")), "a monkey in his place");
 
   // Borg panel opens on a cyborg
   const borg: any = world.spawn("/mob/living/silicon/robot", floors[8]);

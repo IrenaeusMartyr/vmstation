@@ -9,7 +9,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { EYE_DAMAGE } from "../medical/internal_organs/eyes";
 import { hasDNA, updateappearance } from "../genetics/dna";
-import { humanize } from "../genetics/mutations";
+import { humanize, TR_DEFAULTMSG, TR_KEEP_ALL, TR_KEEPSE } from "../mobs/transform";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
 import { ChangelingPower } from "./changeling_powers";
@@ -121,14 +121,14 @@ class TransformationSting extends ChangelingSting {
     return true;
   }
 
-  protected override stingAction(user: Mob, target: Mob | null): boolean {
+  protected override async stingAction(user: Mob, target: Mob | null): Promise<boolean> {
     const prof = this.selectedDna;
     if (!prof || !(target instanceof Carbon)) return false;
     logSting(user, target, "transformation sting", ` new identity is '${prof.dna.name}'`);
     let C: Carbon | null = target;
     if (C.isType("/mob/living/carbon/monkey")) {
       user.toChat(`<span class='notice'>Our genes cry out as we sting ${e(target.name)}!</span>`);
-      C = humanize(C);
+      C = await humanize(C, (TR_KEEP_ALL & ~TR_KEEPSE) | TR_DEFAULTMSG);
     }
     if (!(C instanceof Human)) return true;
     applyDna(C, prof.dna);

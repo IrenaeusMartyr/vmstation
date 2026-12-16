@@ -14,7 +14,7 @@ import { Carbon, Human } from "../mobs/human";
 import { explosion } from "../explosion";
 import type { Account } from "../economy";
 import type { Manifest } from "../cargo/exports";
-import { logBomber } from "../../admin/secrets_logs";
+import { logBomber } from "../bomber_log";
 import { Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { newStack } from "../items/items";
@@ -235,7 +235,7 @@ export class SecureCrate extends Crate {
   boom(user: Mob | null): void {
     if (user) {
       user.toChat("<span class='danger'>The crate's anti-tamper system activates!</span>");
-      logBomber(`${user.userkey} has detonated a ${this.name}`);
+      logBomber(user, "has detonated a", this);
     }
     for (const AM of [...this.contents]) AM.qdel();
     explosion(this.getTurf(), 0, 1, 5, 5);

@@ -419,7 +419,7 @@ reimagined.
 | Vending changes (issues #6 and #91) | ➕ | A | In `machinery/vending.ts`: the sustenance vendor needs no ID card so prisoners can eat (its prices are 0 in the original anyway), and no machine stocks modular computers. |
 | Sol Common and Squipple | ➕ | A | Human-only and squidperson language. |
 | LLM AI displays and lawset | ➕ | A | AI core displays for Claude, ChatGPT, Gemini and Grok, with the LLM lawset. |
-| Powersuits | ➕ | R | Invented (`items/powersuit.ts`, 259 lines), not ported from /tg/ MODsuits. |
+| Powersuits | ➕ | R | Invented (`items/powersuit.ts`), not ported from /tg/ MODsuits: a unit on the back that unfolds over what's worn, seven modules, a control window. |
 | Lost Radio jukebox | ➕ | A | `machinery/jukebox.ts`. |
 | Round tips | ➕ | R | `server/data/vm/tips.txt`. |
 | Economy budget events | ➕ | R | Economy boom, economy crash and bureaucratic error in `events/events.ts`. |

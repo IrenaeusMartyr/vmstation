@@ -21,7 +21,7 @@ import { namesFile } from "../../strings";
 import { addTether, type Tether } from "../../effects/tether";
 import { dirTo } from "@vmstation/shared";
 import { getLumcount } from "../../lighting";
-import { transferMind } from "../observer";
+import { notifyGhosts, transferMind } from "../observer";
 import { LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE } from "../../medical/internal_organs/eyes";
 import { type Spell, AoeTurfSpell, registerSpell, createSpell, addSpell } from "../../spells/spell";
 import "../../spells/night_vision";
@@ -418,7 +418,7 @@ export class RegalRat extends HostileAnimal {
     void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { seconds: 10, ignoreCategory: "sentience_potion" })).then((c) => {
       if (!c.length || this.client || this.destroyed) return;
       pick(c).setMob(this);
-      for (const p of world.players) if (p.mob?.isType("/mob/dead")) p.toChat(`<span class='ghostalert'>All rise for the rat king, ascendant to the throne in ${e(this.getTurf()?.area.name ?? "maintenance")}!</span>`);
+      notifyGhosts(`All rise for the rat king, ascendant to the throne in ${e(theName(this.getTurf()?.area.name ?? "maintenance"))}!`, { source: this, action: "orbit", flashwindow: false, header: "Sentient Rat Created" });
     });
   }
   /** handle_automated_action(): now and then it raises an army or fills its coffers */

@@ -18,7 +18,7 @@ test("sentient disease", async () => {
     if (t && t.area.type.includes("hallway") && free(t) && [1, 2, 3].every((dx) => free(world.turfAt(t!.x + dx, t!.y, t!.z)))) { here = t; break; }
   }
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
-  const stub = () => new Proxy({}, { get: (_t, k) => (k === "isAfk" ? () => false : () => {}) }) as any;
+  const stub = () => new Proxy({}, { get: (_t, k) => (k === "isAfk" ? () => false : k === "prefs" ? { actionButtonsScreenLocs: {}, buttonsLocked: false } : () => {}) }) as any;
   const human = (dx: number) => {
     const h = world.spawn<any>("/mob/living/carbon/human", at(dx));
     h.client = stub();

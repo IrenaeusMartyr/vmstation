@@ -10,10 +10,10 @@ import { escapeHtml as e, type Atom } from "../../engine/atom";
 import { Stat, Intent, type ClickParams, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Trait } from "../../engine/traits";
-import { registerType, create } from "../../engine/registry";
+import { registerType } from "../../engine/registry";
 import { typeExists } from "../../engine/typetree";
 import { CARDINALS, dirName, dirTo, turnAround } from "@vmstation/shared";
-import { Carbon, Human, randomName } from "../mobs/human";
+import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { ranZone, getBodypart } from "../mobs/bodyparts";
 import { RadioImplant } from "../items/implants";
@@ -48,7 +48,8 @@ mutationHooks.createSpell = (path) => createSpell(path);
 mutationHooks.addSpell = (m, S) => addSpell(m, S);
 mutationHooks.removeSpell = (m, type) => removeSpell(m, type);
 mutationHooks.getBodypart = (H, zone) => getBodypart(H as never, zone);
-import { getDNA, hasDNA, setDNA, easyRandmut, randmuti, updateappearance, geneticsHooks } from "./dna";
+import { corgize, humanize, monkeyize, TR_KEEP_ALL } from "../mobs/transform";
+import { getDNA, hasDNA, easyRandmut, randmuti, geneticsHooks } from "./dna";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 export const GENETIC_MUTATION = "genetic";
@@ -268,7 +269,7 @@ export class Race extends Mutation {
   override locked = true;
   override onAcquiring(owner: Human): boolean {
     if (super.onAcquiring(owner)) return true;
-    monkeyize(owner);
+    void monkeyize(owner, TR_KEEP_ALL);
     return false;
   }
   override onLosing(owner: Human | null): boolean {
@@ -278,7 +279,7 @@ export class Race extends Mutation {
       const i = D.mutations.indexOf(this);
       if (i >= 0) {
         D.mutations.splice(i, 1);
-        humanize(M);
+        void humanize(M, TR_KEEP_ALL);
         return false;
       }
     }
@@ -1580,7 +1581,7 @@ export function somethingHorrible(H: Human, ignoreStability = false) {
     // Not complete and utter death
     switch (rand(0, 10)) {
       case 0:
-        monkeyize(H);
+        void monkeyize(H);
         break;
       case 1:
         gainTrauma(H, "/datum/brain_trauma/severe/paralysis/paraplegic");
@@ -1673,91 +1674,4 @@ function somethingHorribleMindmelt(H: Human) {
   eyes.qdel();
   H.visibleMessage(`<span class='notice'>${e(H.name)} looks up and their eyes melt away!</span>`, "<span class>='userdanger'>I understand now.</span>");
   H.addTimer(() => H.adjustOrganLoss("brain", 200), 20);
-}
-
-// ---- transformation procs used by the genes (the rest of transformation.dm is ported with the transformations) ----
-
-/** corgize(): everything dropped, and a corgi in your place */
-export function corgize(H: Human) {
-  if (H.notransform) return null;
-  H.notransform = true;
-  H.paralyze(1);
-  for (const W of H.allItems()) H.dropItem(W);
-  H.invisibility = 101;
-  const corgi = world.spawn<Living>("/mob/living/simple_animal/pet/dog/corgi", H.getTurf());
-  corgi.intent = Intent.Harm;
-  if (H.mind) H.mind.transferTo(corgi);
-  else corgi.userkey = H.userkey;
-  corgi.toChat("<B>You are now a Corgi. Yap Yap!</B>");
-  H.userkey = null;
-  H.qdel();
-  return corgi;
-}
-
-/** monkeyize(): the race gene switched on */
-export function monkeyize(h: Human): Carbon | null {
-  const t = h.getTurf();
-  if (!t || !typeExists("/mob/living/carbon/monkey")) return null;
-  const mk = create<Carbon & { storedHuman?: Human }>("/mob/living/carbon/monkey");
-  world.register(mk);
-  mk.forceMove(t);
-  const box = h.loc as (Atom & { occupant?: unknown }) | null;
-  mk.initialize();
-  mk.name = mk.realName = "monkey";
-  // TR_KEEPITEMS drops it all at your feet
-  for (const it of [...h.held, ...Object.values(h.slots)]) if (it) it.forceMove(t);
-  shareDNA(h, mk);
-  mk.storedHuman = h;
-  // Transformed inside a scanner or sleeper: the monkey stays in there
-  if (box && !box.isTurf()) {
-    mk.forceMove(box);
-    if (box.occupant === h) box.occupant = mk;
-  }
-  h.forceMove(mk);
-  if (h.mind) h.mind.transferTo(mk);
-  else mk.userkey = h.userkey;
-  mk.adjustBruteLoss(h.getBruteLoss());
-  mk.adjustFireLoss(h.getFireLoss());
-  // TR_KEEPVIRUS: the diseases go with them
-  world.events.emit("transferDiseases", h, mk);
-  mk.visibleMessage(`<span class='danger'>${e(h.name)} transforms into a monkey!</span>`);
-  world.events.emit("monkeyized", h, mk);
-  return mk;
-}
-
-/** humanize(): the race gene switched off */
-export function humanize(mk: Carbon & { storedHuman?: Human }): Human | null {
-  const t = mk.getTurf();
-  if (!t) return null;
-  const box = mk.loc as (Atom & { occupant?: unknown }) | null;
-  let h = mk.storedHuman ?? null;
-  if (!h || h.destroyed) {
-    h = create<Human>("/mob/living/carbon/human");
-    world.register(h);
-    h.forceMove(t);
-    h.initialize();
-    h.realName = h.name = randomName(h.gender);
-  } else h.forceMove(t);
-  if (box && !box.isTurf()) {
-    h.forceMove(box);
-    if (box.occupant === mk) box.occupant = h;
-  }
-  shareDNA(mk, h);
-  updateappearance(h);
-  world.events.emit("transferDiseases", mk, h);
-  if (mk.mind) mk.mind.transferTo(h);
-  else h.userkey = mk.userkey;
-  h.visibleMessage(`<span class='danger'>${e(mk.name)} transforms into a human!</span>`);
-  world.events.emit("humanized", mk, h);
-  mk.storedHuman = undefined;
-  mk.qdel();
-  return h;
-}
-
-/** One genome, new body: the DNA moves with them */
-function shareDNA(from: Carbon, to: Carbon) {
-  const d = getDNA(from);
-  d.holder = to;
-  setDNA(to, d);
-  for (const M of d.mutations) if (M.owner === (from as unknown as Human)) M.owner = to as unknown as Human;
 }

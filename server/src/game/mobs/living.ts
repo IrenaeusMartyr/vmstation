@@ -906,9 +906,9 @@ export class Living extends Mob {
     return this.canZTravel(target, dir) && !!(this.movementType & MovementType.Flying);
   }
 
-  knockdown(ds: number) {
+  knockdown(ds: number, ignoreCanstun = false) {
     world.events.emit("livingStatusKnockdown", this, ds);
-    if (this.hasTrait(Trait.StunImmune) || this.absorbStun(ds)) return;
+    if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
     this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
     this.updateMobility();
@@ -1024,8 +1024,8 @@ export class Living extends Mob {
     }
     return out;
   }
-  unconscious(ds: number) {
-    if (this.hasTrait(Trait.SleepImmune)) return;
+  unconscious(ds: number, ignoreCanstun = false) {
+    if (this.hasTrait(Trait.SleepImmune) && !ignoreCanstun) return;
     this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);

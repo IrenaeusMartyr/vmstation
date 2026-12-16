@@ -1,6 +1,7 @@
 // PDA cartridges (items/devices/PDA/cart.dm and virus_cart.dm): the chips that turn a PDA from a pager into a
 // records terminal, a bot remote, a power monitor, a custodial locator or (with the right chip) a bomb detonator.
 // Each adds menus to its PDA (generate_menu) and answers the links in them (Topic).
+import { logBomber } from "../bomber_log";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -27,7 +28,6 @@ import { IntegratedSignaler, sanitizeFrequency, formatFrequency } from "./integr
 import { addUplink, uplinkOf } from "../uplink/uplink";
 import { stringsFile } from "../strings";
 import { prompts } from "../input";
-import { log, LogCategory } from "../../log";
 import { pick, prob, rand, rejectBadText, dir2text } from "../util";
 import type { Picture } from "./camera";
 import type { Pda } from "./pda";
@@ -617,7 +617,7 @@ export class DetomatixCartridge extends VirusCartridge {
     }
     if (target.blocksDetonation() || prob(difficulty * 15)) U.toChat(`<span class='danger'>An error flashes on your ${e(this.name)}.</span>`);
     else {
-      log(LogCategory.Attack, `${U.userkey}/(${U.name}) triggered a PDA explosion on ${target.name}${!U.mind?.isAntag() ? " (TRIGGED BY NON-ANTAG)" : ""}`);
+      logBomber(U, "triggered a PDA explosion on", target, U.mind?.isAntag() ? null : "(TRIGGED BY NON-ANTAG)");
       U.toChat("<span class='notice'>Success!</span>");
       target.explode();
     }

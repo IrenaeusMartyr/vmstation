@@ -4,6 +4,7 @@
 // (wires.ts), or fitted to a bomb, grenade or transfer valve, which then hears its pulses. Signalers talk over
 // SSradio by frequency and code, timers count down and go off, proximity sensors go off when something moves near
 // them once armed, and igniters spark and heat their tile.
+import { logBomber } from "../bomber_log";
 import { resolvedVars } from "../../engine/typetree";
 import { logSignaler } from "../../admin/secrets_logs";
 import { world } from "../../engine/world";
@@ -425,7 +426,7 @@ export class Timer extends Assembly {
     switch (action) {
       case "toggle":
         this.timing = !this.timing;
-        if (this.timing && this.pair?.loc?.isType("/obj/item/transfer_valve")) log(LogCategory.Attack, `${user.userkey} activated a ${this.name} attachment on ${this.pair.loc.name}`);
+        if (this.timing && this.pair?.loc?.isType("/obj/item/transfer_valve")) logBomber(user, "activated a", this, `attachment on ${this.pair.loc.name}`);
         this.updateIcon();
         break;
       case "loop":
