@@ -20,9 +20,10 @@ www.vmstation.net/wiki     the wiki
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
 | `.env` | the settings (+ `.env.testing`, `.env.local` overrides) |
-| `build/` | shell scripts: build, run, dev, test, setup-db, mapedit, uninstall |
+| `build/` | shell scripts: build, run, dev, test, setup-db, map-editor, mapedit, uninstall |
 | `build/install/` | what sets a server up and keeps it up to date: the installation wizard, update-server, install, install-service |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
+| `tools/web-map-editor/` | map editor for the json maps, in the browser (`build/map-editor.sh`) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
 | `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |

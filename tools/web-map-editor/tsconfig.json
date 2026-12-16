@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "typeRoots": ["../../node_modules/@types"],
+    "noEmit": true,
+    "paths": {
+      "@vmstation/shared": ["../../shared/src/index.ts"],
+      "esbuild": ["../../node_modules/esbuild"]
+    }
+  },
+  "include": ["core", "server", "web", "test"]
+}
