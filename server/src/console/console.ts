@@ -12,6 +12,7 @@ import { escapeHtml } from "../engine/atom";
 import { ChatType } from "@vmstation/shared";
 import { R_PERMISSIONS, rankNamed } from "../admin/rights";
 import { AdminDatum, adminDatums, deadmins, holderOf } from "../admin/holder";
+import { SSticker } from "../game/ticker";
 
 export interface ConsoleCommand {
   name: string;
@@ -57,7 +58,8 @@ addConsoleCommand({
   run: () => {
     const s = world.stats();
     const ss = Master.subsystems.map((x) => `${x.name}:${x.lastCostMs.toFixed(1)}ms`).join(" ");
-    return `players ${s.players}, mobs ${s.mobs}, atoms ${s.atoms}, z-levels ${s.levels}, tick usage ${Master.tickUsage}%\n  ${ss}`;
+    const connected = [...world.players].filter((p) => p.connected).length;
+    return `round ${SSticker.roundId} (${SSticker.phase}), players ${s.players} (${connected} connected), mobs ${s.mobs}, atoms ${s.atoms}, z-levels ${s.levels}, tick usage ${Master.tickUsage}%\n  ${ss}`;
   },
 });
 addConsoleCommand({

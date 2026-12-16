@@ -20,7 +20,7 @@ www.vmstation.net/wiki     the wiki
 | `server/data/` | converted maps (json), the typetree (every DM type + var defaults), strings |
 | `shared/` | the network protocol + constants both sides use |
 | `.env` | the settings (+ `.env.testing`, `.env.local` overrides) |
-| `build/` | shell scripts: the installation wizard, install, build, run, dev, test, setup-db, mapedit |
+| `build/` | shell scripts: the installation wizard, update-server, install, build, run, dev, test, setup-db, mapedit |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
@@ -75,9 +75,22 @@ runs the game as a service behind nginx. Every step can be left out, and run aga
 
 ```bash
 sudo ~vmserver/vmstation/build/installation-wizard.sh          # choose the steps
-sudo ~vmserver/vmstation/build/installation-wizard.sh --game   # update the game
 sudo ~vmserver/vmstation/build/installation-wizard.sh --deps   # update Debian's packages, Node.js and the npm packages
 ```
+
+To update the game, with people on it or not:
+
+```bash
+sudo ~vmserver/vmstation/build/update-server.sh            # install the newest version when the round ends
+sudo ~vmserver/vmstation/build/update-server.sh --now      # install it at once, which ends the round
+sudo ~vmserver/vmstation/build/update-server.sh --cancel   # call off an update that is waiting
+```
+
+It downloads from `VMSTATION_GIT_REPO` (`.env`, or `.env.local`), on the branch the checkout is on, and builds the new
+version beside the running one. Then it tells the players through the console (`vmstation announceupdate`) and waits in
+the background, so the window can be closed. The update goes in when the round ends, in the lobby, or when nobody has
+been on for five minutes. If the new version doesn't start, the one before it is put back. The machine itself is never
+restarted.
 
 ## Running it as a service (Linux)
 

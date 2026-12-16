@@ -673,6 +673,7 @@ import { loadRandomizedRecipes } from "./reagents/randomized";
 import { gameOptions } from "./gamemodes/game_options";
 import "../admin/admin";
 import "../admin/one_click";
+import "../admin/update_notice";
 import "../admin/check_antagonists";
 import "../admin/investigate";
 import "../admin/shuttle_manipulator";

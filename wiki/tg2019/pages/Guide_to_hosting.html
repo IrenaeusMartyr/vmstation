@@ -240,9 +240,14 @@ bash installation-wizard.sh</pre>
 <td>A long random string which signs players' sessions. <b>It has no default.</b> <tt>build/run.sh</tt> refuses to start unless .env.local holds one of 32 characters or more: <tt>tools/setup_env.py</tt> writes one, or make your own with <tt>openssl rand -hex 32</tt>. Whoever knows it can sign in as anybody, admins included, so it never goes in .env, in a screenshot or in a paste. Changing it signs everybody out.
 </td></tr>
 <tr>
+<th><tt>GIT_REPO</tt>
+</th>
+<td>The git repository that <tt>build/update-server.sh</tt> gets new versions of the game from. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
+</td></tr>
+<tr>
 <th><tt>MAX_PLAYERS</tt>
 </th>
-<td>How many may be connected at once. 80.
+<td>How many may be connected at once. 60.
 </td></tr>
 <tr>
 <th><tt>LOBBY_SECONDS</tt>
@@ -367,6 +372,11 @@ sudo build/install-service.sh
 <td>Runs one console command and comes back.
 </td></tr>
 <tr>
+<th><tt>sudo vmstation announceupdate</tt>
+</th>
+<td>Tells the players, and whoever joins later, that an update is installed when the round ends. <tt>build/update-server.sh</tt> does this by itself. <tt>announceupdate cancel</tt> takes it back.
+</td></tr>
+<tr>
 <th><tt>sudo vmstation logs</tt>
 </th>
 <td>Follows the service's output.
@@ -380,7 +390,18 @@ sudo build/install-service.sh
 <p>Join the <tt>vmstation</tt> group to use the console without sudo.
 </p>
 <h2><span class="mw-headline" id="Updating">Updating</span></h2>
-<p>If the installation wizard set the server up, <tt>sudo ~vmserver/vmstation/build/installation-wizard.sh --game</tt> does all of this, and <tt>--deps</tt> updates Debian, Node.js and the libraries. It stops the running server, so do it between rounds. By hand:
+<p>If the installation wizard set the server up, one command does it, whether people are playing or not:
+</p>
+<pre>sudo ~vmserver/vmstation/build/update-server.sh</pre>
+<p>It downloads the newest version from the repository in <tt>GIT_REPO</tt> and builds it beside the running one, so a version that doesn't build never gets installed. Then it tells the players that an update is coming, and waits. The update is installed when the round ends, in the lobby, or when nobody has been on for five minutes. You can close the window while it waits. If the new version doesn't start, the one before it is put back.
+</p>
+<ul><li> <tt>--now</tt> doesn't wait, which ends the round.
+</li>
+<li> <tt>--cancel</tt> calls off an update that is waiting, and tells the players.
+</li>
+<li> If something the wizard sets up is missing, it says what, and which of the wizard's steps to run again.
+</li></ul>
+<p>Debian, Node.js and the libraries are updated with <tt>sudo ~vmserver/vmstation/build/installation-wizard.sh --deps</tt>. Nothing restarts the machine by itself. A new Linux kernel is only used after the machine's next restart, which you can do whenever it suits you. By hand:
 </p>
 <ol><li> Download the new code (git pull, or a fresh ZIP extracted over the old folder).
 </li>

@@ -15,7 +15,9 @@
 # vmserver is yours: it logs in, may use sudo and owns the git checkout. vmstation runs the game, can't log in and
 # can't change the game's code (build/install-service.sh).
 #
-# From the environment: REPO (the git address), NODE_MAJOR (the Node.js release line), ACME_SERVER (another
+# build/update-server.sh is the way to update a server with people on it: it waits for the round to end.
+#
+# From the environment: REPO (the git address it suggests), NODE_MAJOR (the Node.js release line), ACME_SERVER (another
 # certificate authority, such as Let's Encrypt's staging server for a rehearsal).
 set -Eeuo pipefail
 
@@ -23,7 +25,7 @@ ADMIN_USER="vmserver"
 ADMIN_HOME="/home/$ADMIN_USER"
 CHECKOUT="$ADMIN_HOME/vmstation"
 INSTALLED="${VMSTATION_PREFIX:-/opt/vmstation}"
-REPO="${REPO:-https://github.com/IrenaeusMartyr/vmstation.git}"
+DEFAULT_REPO="https://github.com/IrenaeusMartyr/vmstation.git"
 NODE_MAJOR="${NODE_MAJOR:-24}"
 NODE_OLDEST=22
 ANSWERS="/etc/vmstation-wizard.conf"
@@ -58,7 +60,6 @@ declare -A CHOSEN=()
 DOMAIN=""
 ALIASES=""
 CLOUDFLARE=""
-BRANCH=""
 
 CURRENT=""
 REPLY_TEXT=""
@@ -184,11 +185,11 @@ load_answers() {
   [ -f "$ANSWERS" ] || return 0
   local key value
   while IFS='=' read -r key value; do
-    case "$key" in DOMAIN|ALIASES|CLOUDFLARE|BRANCH) printf -v "$key" '%s' "$value" ;; esac
+    case "$key" in DOMAIN|ALIASES|CLOUDFLARE) printf -v "$key" '%s' "$value" ;; esac
   done < "$ANSWERS"
 }
 save_answers() {
-  printf '%s\n' "# What build/installation-wizard.sh was told" "DOMAIN=$DOMAIN" "ALIASES=$ALIASES" "CLOUDFLARE=$CLOUDFLARE" "BRANCH=$BRANCH" > "$ANSWERS"
+  printf '%s\n' "# What build/installation-wizard.sh was told" "DOMAIN=$DOMAIN" "ALIASES=$ALIASES" "CLOUDFLARE=$CLOUDFLARE" > "$ANSWERS"
   chmod 0644 "$ANSWERS"
 }
 
@@ -273,25 +274,20 @@ step_system() {
 
 step_updates() {
   need unattended-upgrades
-  local reboot=false
-  say "Debian's fixes will be installed every morning. Some (a new kernel) only work after the machine restarts,"
-  say "which ends the round being played. The game comes back by itself."
-  if yes "Restart at 05:00 on the days an update needs it?" y; then reboot=true; fi
   cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 APT::Periodic::AutocleanInterval "7";
 EOF
   # On top of Debian's 50unattended-upgrades, which covers Debian itself and its security updates
-  cat > /etc/apt/apt.conf.d/52vmstation <<EOF
+  cat > /etc/apt/apt.conf.d/52vmstation <<'EOF'
 Unattended-Upgrade::Origins-Pattern {
-  "origin=Debian,codename=\${distro_codename}-updates";
+  "origin=Debian,codename=${distro_codename}-updates";
   "site=deb.nodesource.com";
 };
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";
-Unattended-Upgrade::Automatic-Reboot "$reboot";
-Unattended-Upgrade::Automatic-Reboot-Time "05:00";
+Unattended-Upgrade::Automatic-Reboot "false";
 EOF
   systemctl enable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service
   unattended-upgrade --dry-run >/dev/null
@@ -459,28 +455,40 @@ EOF
 git_in() { as_admin git -C "$CHECKOUT" "$@"; }
 has_server() { git_in cat-file -e "origin/$1:build/install-service.sh" 2>/dev/null; }
 step_code() {
-  need git ca-certificates
+  need git ca-certificates python3
   need_admin_user
-  if [ ! -d "$CHECKOUT/.git" ]; then
-    [ ! -e "$CHECKOUT" ] || die "$CHECKOUT is there but isn't a git checkout. Move it away first."
-    say "Downloading $REPO"
-    # Old versions of files are fetched only when somebody asks for them
-    as_admin git clone --filter=blob:none --no-checkout "$REPO" "$CHECKOUT"
-  else
-    git_in fetch --prune origin
-  fi
-  settings_from_service
-  if [ -z "$BRANCH" ]; then
-    for BRANCH in main featurefix; do has_server "$BRANCH" && break; done
+  local repo="" branch=""
+  if [ -d "$CHECKOUT/.git" ]; then
+    settings_from_service
+    repo="$(setting GIT_REPO)"
+    [ ! -f "$CHECKOUT/package.json" ] || branch="$(git_in branch --show-current)"
+  elif [ -e "$CHECKOUT" ]; then
+    die "$CHECKOUT is there but isn't a git checkout. Move it away first."
   fi
   while true; do
-    ask REPLY_TEXT "Which branch?" "$BRANCH"
+    ask REPLY_TEXT "Git repository to download the game from" "${REPO:-${repo:-$DEFAULT_REPO}}" '^[^ -][^ ]*$'
+    as_admin git ls-remote --heads "$REPLY_TEXT" >/dev/null && break
+    warn "Nothing can be downloaded from there."
+  done
+  repo="$REPLY_TEXT"
+  if [ ! -d "$CHECKOUT/.git" ]; then
+    say "Downloading $repo"
+    # Old versions of files are fetched only when somebody asks for them
+    as_admin git clone --filter=blob:none --no-checkout "$repo" "$CHECKOUT"
+  else
+    git_in remote set-url origin "$repo"
+    git_in fetch --prune origin
+  fi
+  if [ -z "$branch" ]; then
+    for branch in main featurefix; do has_server "$branch" && break; done
+  fi
+  while true; do
+    ask REPLY_TEXT "Which branch?" "$branch"
     if has_server "$REPLY_TEXT"; then break; fi
     warn "There is no server in a branch called '$REPLY_TEXT'. The branches are:"
     git_in for-each-ref --format='  %(refname:lstrip=3)' refs/remotes/origin | grep -vx '  HEAD'
   done
-  BRANCH="$REPLY_TEXT"
-  save_answers
+  branch="$REPLY_TEXT"
   local before after
   if [ -f "$CHECKOUT/package.json" ]; then
     if [ -n "$(git_in status --porcelain --untracked-files=no)" ]; then
@@ -493,8 +501,8 @@ step_code() {
   else
     before=""
   fi
-  git_in checkout -q "$BRANCH"
-  git_in merge -q --ff-only "origin/$BRANCH" || die "$CHECKOUT has commits of its own that origin/$BRANCH doesn't. Merge them there, then run this step again."
+  git_in checkout -q "$branch"
+  git_in merge -q --ff-only "origin/$branch" || die "$CHECKOUT has commits of its own that origin/$branch doesn't. Merge them there, then run this step again."
   after="$(git_in rev-parse HEAD)"
   if [ -z "$before" ]; then
     good "The game is in $CHECKOUT"
@@ -502,9 +510,12 @@ step_code() {
     good "The game was up to date."
   else
     good "Updated:"
-    git_in log --format='  %h %s' "$before..$after" | cut -c1-110 | head -n 15
+    whats_new "$before" "$after"
   fi
+  # build/update-server.sh reads it from there
+  if [ "$(setting GIT_REPO)" != "$repo" ]; then change_settings <<< "GIT_REPO=$repo"; fi
 }
+whats_new() { git_in log --format='  %h %s' "$1..$2" | cut -c1-110 | head -n 15 || true; }
 
 step_settings() {
   need python3
@@ -838,15 +849,20 @@ step_service() {
     say "The game is running. Installing stops it, which ends the round:"
     timeout 10 vmstation who 2>/dev/null || true
     yes "Go on?" y || die "Nothing was changed."
-    systemctl stop vmstation
   fi
-  # A newer version may add to the database, which the game's own user isn't allowed to
-  case "$(setting DB_ENABLED) $(setting DB_HOST)" in
-    "true 127.0.0.1"|"true localhost") mariadb "$(setting DB_NAME)" < "$CHECKOUT/server/database/schema.sql" ;;
-  esac
-  bash "$CHECKOUT/build/install-service.sh"
+  install_game || die "The game didn't start. What it said is above."
   SETTINGS_CHANGED=""
   if id "$ADMIN_USER" >/dev/null 2>&1; then adduser --quiet "$ADMIN_USER" vmstation; fi
+  good "The game is up."
+}
+# Builds the checkout into place and starts it. build/update-server.sh uses it too. Returns whether the game came up
+install_game() {
+  if systemctl is-active --quiet vmstation; then systemctl stop vmstation || return 1; fi
+  # A newer version may add to the database, which the game's own user isn't allowed to
+  case "$(setting DB_ENABLED) $(setting DB_HOST)" in
+    "true 127.0.0.1"|"true localhost") mariadb "$(setting DB_NAME)" < "$CHECKOUT/server/database/schema.sql" || return 1 ;;
+  esac
+  bash "$CHECKOUT/build/install-service.sh" || return 1
   local port waited=0
   port="$(setting PORT)"
   say "Waiting for the station to load..."
@@ -854,11 +870,10 @@ step_service() {
     waited=$((waited + 3))
     if [ "$waited" -gt 300 ] || systemctl is-failed --quiet vmstation; then
       journalctl -u vmstation -n 30 --no-pager >&2
-      die "The game didn't start. Its last words are above."
+      return 1
     fi
     sleep 3
   done
-  good "The game is up."
 }
 
 # ---- choosing ----
@@ -872,7 +887,7 @@ is_done() {
     firewall) ufw status | grep -q '^Status: active' ;;
     node) [ "$(node_major)" -ge "$NODE_OLDEST" ] ;;
     code) [ -d "$CHECKOUT/.git" ] ;;
-    settings) [ -f "$CHECKOUT/.env.local" ] ;;
+    settings) grep -q '^VMSTATION_SESSION_SECRET=.' "$CHECKOUT/.env.local" ;;
     database) grep -q '^VMSTATION_DB_ENABLED=true' "$CHECKOUT/.env.local" ;;
     dns) [ -n "$DOMAIN" ] && [ -n "$(timeout 3 getent ahosts "$DOMAIN")" ] ;;
     https) [ -n "$DOMAIN" ] && [ -f "$(certificate)" ] ;;
@@ -955,15 +970,9 @@ finish() {
   if [ -n "${CHOSEN[https]:-}" ] && [ "$CLOUDFLARE" = y ]; then say "At Cloudflare, SSL/TLS must be Full (strict). 'Always Use HTTPS' can stay off: nginx does that."; fi
   if [ -n "${CHOSEN[user]:-}" ]; then say "Log in as $ADMIN_USER from now on, and try it before you close this window."; fi
   if [ -f "$CHECKOUT/build/installation-wizard.sh" ]; then
-    say "To update the game later:"
-    say "  sudo $CHECKOUT/build/installation-wizard.sh --game"
+    say "To update the game later, when the round being played has ended:"
+    say "  sudo $CHECKOUT/build/update-server.sh"
   fi
-  if [ -f /run/reboot-required ] || [ "$(newest_kernel)" != "$(uname -r)" ]; then warn "An update needs the machine to restart: sudo reboot"; fi
-}
-newest_kernel() {
-  local newest
-  newest="$(find /lib/modules -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | sort -V | tail -n 1)"
-  echo "${newest:-$(uname -r)}"
 }
 
 main() {
@@ -1026,6 +1035,9 @@ main() {
   finish
 }
 
-# The whole file has been read by the time this runs, so the code step can replace it
-main "$@"
-exit
+# The whole file has been read by the time this runs, so the code step can replace it. build/update-server.sh reads
+# it for its functions alone; piped in from curl, it has no name
+if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
+  main "$@"
+  exit
+fi

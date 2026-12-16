@@ -1187,4 +1187,32 @@ test("featurefix", async () => {
     for (const x of [...here.contents].filter((c: any) => c.isType?.("/obj/item/stack/sheet/mineral/wood"))) x.qdel();
     for (const x of [H, chef, pen, wrench, crowbar, knife, hollow]) x.qdel();
   }
+
+  // The word about an update, which build/update-server.sh gives through the console: everyone on is told, and so is
+  // whoever joins until it is called off. The script reads the phase and the connected players from `status`
+  {
+    const { runConsoleLine } = await import("../src/console/console");
+    const { SSticker } = await import("../src/game/ticker");
+    assert.match(await runConsoleLine("status"), /^round \d+ \(\w+\), players \d+ \(\d+ connected\)/);
+    const heard: string[] = [];
+    const late: string[] = [];
+    const joins = () => world.events.emit("playerConnected", new Proxy({ currentTicket: null } as any, { get: (t, k) => (k in t ? t[k] : k === "toChat" ? (t: string) => late.push(t) : () => undefined) }) as any);
+    const broadcast = world.broadcast;
+    const phase = SSticker.phase;
+    world.broadcast = (html: string) => void heard.push(html);
+    try {
+      assert.equal(await runConsoleLine("announceupdate cancel"), "no update was announced");
+      SSticker.phase = "playing";
+      assert.match(await runConsoleLine("announceupdate"), /^told the players: .*when this round ends/);
+      joins();
+      assert.deepStrictEqual([heard.length, late.includes(heard[0])], [1, true]);
+      assert.equal(await runConsoleLine("announceupdate cancel"), "called off");
+      late.length = 0;
+      joins();
+      assert.deepStrictEqual([heard.length, late.some((t) => t.includes("when this round ends"))], [2, false]);
+    } finally {
+      world.broadcast = broadcast;
+      SSticker.phase = phase;
+    }
+  }
 });

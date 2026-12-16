@@ -66,6 +66,9 @@ if [ -f "$SRC/.env.local" ]; then
   install -m 0640 -o root -g "$USER_NAME" "$SRC/.env.local" "$PREFIX/.env.local"
 fi
 
+# Which commit this is, for build/update-server.sh. The checkout may belong to somebody else than root
+if VERSION="$(git -c safe.directory="$SRC" -C "$SRC" rev-parse HEAD 2>/dev/null)"; then echo "$VERSION" > "$PREFIX/VERSION"; fi
+
 echo "== writing $UNIT =="
 cat > "$UNIT" <<EOF
 [Unit]

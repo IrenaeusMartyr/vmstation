@@ -11,4 +11,5 @@ logs/
 wiki/pages/Changelog.md
 .wiki-import-cache/
 __pycache__/
+*.pyc
 tools/map-editor/code_types.json

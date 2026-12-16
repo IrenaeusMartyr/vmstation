@@ -283,7 +283,7 @@ export function loadSettings(): AppSettings {
       trustProxy: env("TRUST_PROXY").trim().toLowerCase(),
       host: env("HOST").trim() || (env("TRUST_PROXY").trim() || !IS_PRODUCTION ? "127.0.0.1" : ""),
       cloudflareRanges: list("CLOUDFLARE_RANGES"),
-      maxPlayers: num("MAX_PLAYERS", 80),
+      maxPlayers: num("MAX_PLAYERS", 60),
       tickRate: num("TICK_RATE", 20),
       map: env("MAP"),
       lobbyCountdownSeconds: num("LOBBY_SECONDS", 180),
