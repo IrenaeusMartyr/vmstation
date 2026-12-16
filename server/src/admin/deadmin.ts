@@ -21,7 +21,7 @@ export function deactivate(p: Player) {
 export function deadmin(p: Player) {
   if (!p.rank) return;
   deactivate(p);
-  p.toChat("<span class='interface'>You are now a normal player. Readmin, in the Admin tab, makes you an admin again.</span>");
+  p.toChat("<span class='interface'>You are now a normal player.</span>");
   log(LogCategory.Admin, `${p.key} deadmined themself.`);
   messageAdmins(`${p.key} deadmined themself.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Deadmin");
