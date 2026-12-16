@@ -1,4 +1,4 @@
-/** What the editor asks of whatever is behind it: server/index.ts (web/api.ts), or the files of a download (web/offline.ts) */
+/** What the editor asks of whatever is behind it: server/index.ts (web/api.ts), or the website and the browser's storage (web/site.ts) */
 import type { Look } from "../core/looks";
 import type { Atom } from "../core/map";
 import type { TypeDef } from "../core/types";
@@ -17,13 +17,15 @@ export interface FileInfo {
   path: string;
   mtime: number;
   bytes: number;
-  /** In a download: changed or brought in by whoever is using it */
+  /** On the website: changed or brought in by whoever is using it */
   yours?: boolean;
 }
 export interface ServerEvent {
   state?: "starting" | "ready" | "failed";
   error?: string;
   types?: boolean;
+  /** On the website: how much of the editor is in the browser's storage by now, 0 to 1 */
+  kept?: number;
 }
 
 /** A folder of maps or stamps */
@@ -36,8 +38,8 @@ export interface Files {
 }
 
 export interface Api {
-  /** A download, with no game and no server behind it */
-  offline: boolean;
+  /** On the website: no game behind it, and what's saved stays in the browser */
+  hosted: boolean;
   start(): Promise<{ types: Record<string, TypeDef>; sheets: Record<string, Sheet> }>;
   types(): Promise<Record<string, TypeDef>>;
   looks(atoms: Atom[]): Promise<Record<string, Look | null>>;
@@ -47,8 +49,8 @@ export interface Api {
   maps: Files;
   stamps: Files & { remove(path: string): Promise<unknown> };
   events(hear: (e: ServerEvent) => void): void;
-  /** Offline: takes in a map file from the computer, and says what it's called here */
+  /** On the website: takes in a map file from the computer, and says what it's called here */
   bring?(name: string, text: string): Promise<string>;
-  /** Offline: forgets what was saved of a map that came with the editor */
+  /** On the website: forgets what was saved of a map that came with the editor */
   original?(path: string): Promise<void>;
 }

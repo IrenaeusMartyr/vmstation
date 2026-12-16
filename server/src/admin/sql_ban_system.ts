@@ -23,10 +23,13 @@ import { MessageType, NoteSeverity } from "../database/db";
 import { createMessage } from "./messages";
 import { adminTicketLog } from "./ahelp";
 import { holderTopicHandlers } from "./topic";
+import { applyCluwneBan, honkAtEverybody } from "./cluwne_ban";
 import { holderHref } from "./player_panel";
 import { datumFor } from "./holder";
 import { R_BAN, R_PERMISSIONS, R_EVERYTHING } from "./rights";
 
+/** What stands in a role's place for a cluwne ban: they can play, as a cluwne */
+const CLUWNE = "Cluwne";
 const MAX_ADMINBANS_PER_ADMIN = 1;
 const MAX_ADMINBANS_PER_HEADMIN = 3;
 const INTERVALS = ["SECOND", "MINUTE", "HOUR", "DAY", "WEEK", "MONTH", "YEAR"] as const;
@@ -69,6 +72,9 @@ export async function isBannedFrom(playerUserkey: string, roles: string | string
   const mustApplyToAdmins = isAdminUserkey(playerUserkey);
   return (await db.banCacheRows(playerUserkey)).some((b) => list.includes(b.role ?? "") && (!mustApplyToAdmins || !!b.appliesToAdmins));
 }
+
+/** What a ban keeps somebody from, as messages put it */
+const bannedFromText = (roles: string[]) => (roles[0] === "Server" ? "the server" : roles[0] === CLUWNE ? "being anything but a cluwne" : ` Roles: ${roles.join(", ")}`);
 
 /** ban_target_string() */
 function banTargetString(playerKey: string | null, playerIp: string | null, playerCid: string | null): string {
@@ -173,7 +179,9 @@ export async function banPanel(p: Player, a: BanPanelArgs = {}) {
 			<br>
 			${radio("Server", "radioban", "server", role === "Server", !!editId)}
 			<br>
-			${radio("Role", "radioban", "role", role !== "Server", !!editId)}
+			${radio("Role", "radioban", "role", role !== "Server" && role !== CLUWNE, !!editId)}
+			<br>
+			${radio("Cluwne", "radioban", "cluwne", role === CLUWNE, !!editId)}
 		</div>
 		<div class='column right'>
 			Severity
@@ -344,6 +352,10 @@ export async function banParseHref(p: Player, href: Record<string, unknown>) {
     case "server":
       rolesToBan.push("Server");
       break;
+    case "cluwne":
+      if (!playerKey) errorState.push("A cluwne ban needs a key.");
+      rolesToBan.push(CLUWNE);
+      break;
     case "role": {
       // everything after roleban_delimiter is a role to ban, the department toggles removed
       const keys = Object.keys(href).filter((k) => !ROLE_GROUP_NAMES.includes(k) && !BAN_FORM_FIELDS.has(k) && !["editid", "mirroredit"].includes(k));
@@ -388,7 +400,7 @@ async function underAdminBanLimit(p: Player): Promise<boolean> {
 
 const banMessage = (by: Player, appliesToAdmins: boolean, roles: string[], reason: string, timeMessage: string, permanent: boolean) => {
   const appealUrl = settings.links.banappeals ?? "";
-  return `<span class='boldannounce'>You have been ${appliesToAdmins ? "admin " : ""}banned by ${e(by.key)} from ${roles[0] === "Server" ? "the server" : ` Roles: ${e(roles.join(", "))}`}.\nReason: ${e(reason)}</span><br><span class='danger'>This ban is ${permanent ? "permanent." : `temporary, it will be removed in ${timeMessage}.`} The round ID is ${SSticker.roundId}.</span><br><span class='danger'>To appeal this ban go to ${e(appealUrl)}</span>`;
+  return `<span class='boldannounce'>You have been ${appliesToAdmins ? "admin " : ""}banned by ${e(by.key)} from ${e(bannedFromText(roles))}.\nReason: ${e(reason)}</span><br><span class='danger'>This ban is ${permanent ? "permanent." : `temporary, it will be removed in ${timeMessage}.`} The round ID is ${SSticker.roundId}.</span><br><span class='danger'>To appeal this ban go to ${e(appealUrl)}</span>`;
 };
 
 /** qdel(client): the client is disconnected, with every other connection of its Discord account */
@@ -424,7 +436,7 @@ async function createBan(p: Player, a: CreateBanArgs) {
   let timeMessage = `${duration} ${interval.toLowerCase()}`;
   if ((duration ?? 0) > 1) timeMessage += "s";
   const roles = a.rolesToBan;
-  const noteReason = `Banned from ${roles[0] === "Server" ? "the server" : ` Roles: ${roles.join(", ")}`} ${duration === null ? "permanently" : `for ${timeMessage}`} - ${a.reason}`;
+  const noteReason = `Banned from ${bannedFromText(roles)} ${duration === null ? "permanently" : `for ${timeMessage}`} - ${a.reason}`;
   const clientsOnline = [...world.players];
   // deadmins aren't included since they wouldn't show up on adminwho
   const adminsOnline = clientsOnline.filter((C) => C.rank);
@@ -432,9 +444,10 @@ async function createBan(p: Player, a: CreateBanArgs) {
   const adminwho = adminsOnline.map((C) => C.key).join(", ");
   const kn = usrKey(p);
   const expires = duration === null ? 0 : Date.now() + duration * INTERVAL_MINUTES[interval] * 60_000;
+  const cluwne = roles[0] === CLUWNE;
   const rows = roles.map((role) => ({
-    kind: role === "Server" ? ("server" as const) : ("role" as const),
-    role,
+    kind: cluwne ? ("cluwne" as const) : role === "Server" ? ("server" as const) : ("role" as const),
+    role: cluwne ? null : role,
     reason: a.reason,
     userkey: playerUserkey || null,
     ip: playerIp || null,
@@ -450,15 +463,21 @@ async function createBan(p: Player, a: CreateBanArgs) {
   }));
   if (!(await db.insertBans(rows))) return;
   const target = banTargetString(playerKey, playerIp, playerCid);
-  const msg = `has created a ${duration === null ? "permanent" : `temporary ${timeMessage}`} ${a.appliesToAdmins ? "admin " : ""}${roles[0] === "Server" ? "server ban" : `role ban from ${roles.length} roles`} for ${target}.`;
-  adminLogPrivate(`${kn} ${msg}${roles[0] === "Server" ? "" : ` Roles: ${roles.join(", ")}`} Reason: ${a.reason}`);
-  messageAdminsHtml(e(`${kn} ${msg}${roles[0] === "Server" ? "" : ` Roles: ${roles.join("\n")}`}\nReason: ${a.reason}`));
+  const msg = `has created a ${duration === null ? "permanent" : `temporary ${timeMessage}`} ${a.appliesToAdmins ? "admin " : ""}${roles[0] === "Server" ? "server ban" : cluwne ? "cluwne ban" : `role ban from ${roles.length} roles`} for ${target}.`;
+  const rolesListed = roles[0] === "Server" || cluwne ? [] : roles;
+  adminLogPrivate(`${kn} ${msg}${rolesListed.length ? ` Roles: ${rolesListed.join(", ")}` : ""} Reason: ${a.reason}`);
+  messageAdminsHtml(e(`${kn} ${msg}${rolesListed.length ? ` Roles: ${rolesListed.join("\n")}` : ""}\nReason: ${a.reason}`));
   if (playerUserkey) {
     const severity = (Object.values(NoteSeverity) as string[]).includes(a.severity) ? (a.severity as NoteSeverity) : null;
     await createMessage(p, MessageType.Note, { targetKey: playerUserkey, adminUserkey, text: noteReason, secret: false, logged: false, browse: false, expiry: "", severity });
   }
   const C = [...world.players].find((x) => x.userkey === playerUserkey) ?? null;
   adminTicketLog(playerUserkey, e(msg));
+  if (cluwne) {
+    honkAtEverybody();
+    if (C) applyCluwneBan(C, expires, a.reason);
+    return;
+  }
   let isAdmin = false;
   const notify = async (target: Player) => {
     await buildBanCache(target);
@@ -508,7 +527,7 @@ export async function unbanPanel(p: Player, playerKey: string | null = null, adm
     }
     const now = Date.now();
     for (const ban of await db.banSearch(search, bansperpage * page, bansperpage)) {
-      const role = ban.role ?? (ban.kind === "server" ? "Server" : ban.kind);
+      const role = ban.role ?? (ban.kind === "server" ? "Server" : CLUWNE);
       // make the href for unban here so only the search parameters are passed
       const unbanHref = A({ unbanid: ban.id, ...searchArgs, unbanrole: role, unbanpage: page }, "Unban");
       const expired = ban.expires && ban.expires < now;
@@ -546,6 +565,8 @@ async function unban(p: Player, banId: number, playerKey: string | null, playerI
   const C = [...world.players].find((x) => x.userkey === userkeyOf(playerKey)) ?? null;
   if (C) {
     await buildBanCache(C);
+    // They're a cluwne until this body is gone, but the next one is their own
+    if (role === CLUWNE) C.cluwneUntil = 0;
     C.toChat(`<span class='boldannounce'>${e(p.key)} has removed a ban from ${e(role)} for your key.</span>`);
   }
   for (const i of [...world.players]) {

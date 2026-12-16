@@ -17,6 +17,9 @@ export interface Command {
   quiet?: boolean;
 }
 
+/** A browser has begun a download well before this */
+const DOWNLOAD_STARTS_MS = 60_000;
+
 /** A list narrowed by typing, chosen from with the arrows and Enter */
 function chooser<T>(title: string, placeholder: string, items: T[], show: (t: T) => { name: string; detail: string; more?: string }): Promise<T | null> {
   return dialog<T>(title, (done) => {
@@ -67,7 +70,7 @@ export async function openMap(app: App) {
   if (file) await app.open(file.path);
 }
 
-/** Offline: a map file from the computer, such as one that was saved before or came from somebody else */
+/** On the website: a map file from the computer, such as one that was downloaded before or came from somebody else */
 export function openFile(app: App) {
   const field = h("input", { type: "file", accept: ".json,application/json" });
   field.addEventListener("change", () => void (async () => {
@@ -84,11 +87,22 @@ export function openFile(app: App) {
   field.click();
 }
 
-/** Offline: a map as it came with the editor, without what was done to it since */
+/** On the website: the map as a file on the computer, as it is now */
+export function downloadMap(app: App) {
+  const t = app.tab;
+  if (!t) return;
+  t.doc.commit();
+  const name = t.path ? t.path.slice(t.path.lastIndexOf("/") + 1) : `${t.doc.name.replace(/[^\w .()+-]+/g, "_")}.json`;
+  const link = h("a", { href: URL.createObjectURL(new Blob([t.doc.serialize()], { type: "application/json" })), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), DOWNLOAD_STARTS_MS);
+}
+
+/** On the website: a map as it came with the editor, without what was done to it since */
 export async function backToOriginal(app: App) {
   const path = app.tab?.path;
   if (!path) return;
-  if ((await ask("Back to the original?", `${path} will be as it came with the editor. What you did to it is gone from here; the files you saved stay where they are.`, [{ label: "Cancel", value: "no" }, { label: "Back to the original", value: "yes", danger: true }])) !== "yes") return;
+  if ((await ask("Back to the original?", `${path} will be as it came with the editor. What you did to it is gone; files you downloaded stay where they are.`, [{ label: "Cancel", value: "no" }, { label: "Back to the original", value: "yes", danger: true }])) !== "yes") return;
   try {
     await api.original!(path);
     await app.reread(app.tab!);
@@ -138,7 +152,7 @@ export async function saveAs(app: App, tab: Tab): Promise<boolean> {
     field.value = tab.path ?? `${tab.doc.name.replace(/[^\w .()+-]+/g, "_")}.json`;
     const folders = h("datalist", { id: "map-folders" });
     void api.maps.list().then((maps) => fill(folders, [...new Set(maps.map((m) => m.path.slice(0, m.path.lastIndexOf("/") + 1)))].map((f) => h("option", { value: f + field.value.slice(field.value.lastIndexOf("/") + 1) }))), () => {});
-    return form([h("label", { class: "field" }, api.offline ? "File" : "File, under server/data/maps", field), folders], "Save", () => {
+    return form([h("label", { class: "field" }, api.hosted ? "File" : "File, under server/data/maps", field), folders], "Save", () => {
       const v = field.value.trim().replace(/^\/+/, "");
       done(v.endsWith(".json") ? v : `${v}.json`);
     });

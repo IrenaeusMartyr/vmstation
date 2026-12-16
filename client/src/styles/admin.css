@@ -29,6 +29,8 @@
 .admin-map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 8px; background: #383838; border-bottom: 1px solid #161616; }
 .admin-map-tools button, .admin-map-tools select { background: #40628a; color: #fff; border: 1px solid #161616; border-radius: 0; padding: 2px 8px; font-size: 12px; }
 .admin-map-tools button:hover { background: #fff; color: #40628a; }
+.admin-feeds { display: inline-flex; gap: 2px; margin-left: 8px; }
+.admin-map-help { color: #98b0c3; cursor: help; margin-left: 4px; }
 .admin-place { margin-left: 8px; font-size: 12px; color: #98b0c3; }
 .admin-map-view { position: relative; flex: 1 1 auto; min-height: 0; background: #000; overflow: hidden; }
 .admin-map-view canvas { image-rendering: pixelated; display: block; }

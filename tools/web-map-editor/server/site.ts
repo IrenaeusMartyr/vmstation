@@ -1,26 +1,28 @@
 /**
- * Makes the map editor people download from /map-editor: a zip with the page, the sprites, the types, the maps and what
- * each thing looks like, all worked out now. It's unpacked and opened on their own computer, where it runs without a
- * server and without a connection (web/offline.ts).
+ * Makes the map editor that the website has at /map-editor: the page, and the types, the maps and what each thing looks
+ * like, all worked out now. The server only hands the files over (server/src/net/map_editor.ts); the editor runs in the
+ * visitor's browser, which keeps them (web/site.ts).
  *
- *   build/map-editor.sh --package [--force]
+ *   build/map-editor.sh --site [--force]
  */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
 import type { Look, LookList } from "../core/looks";
 import { atomSignature, makeAtom, MapDoc, type Atom } from "../core/map";
 import { TypeTree } from "../core/types";
 import { ASSETS, gameVersion, HERE, jsonTypes, MapFolder, MAPS, ROOT, sheets } from "./files";
+import type { SiteFile } from "../web/site_files";
 import { LooksProcess } from "./looks_process";
-import { ZipFile } from "./zip";
 
 const OUT = path.join(HERE, "dist");
-const ZIP = path.join(OUT, "vmstation-map-editor.zip");
 /** What the last one was made of */
 const MADE_OF = path.join(OUT, "made-of.txt");
-const FOLDER = "vmstation-map-editor";
+/** Where the website has it */
+const BASE = "/map-editor";
 const ASK_AT_ONCE = 500;
 /** Every way a pipe, a cable or a machine can be turned, bends included */
 const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -38,7 +40,7 @@ function newest(dir: string): string {
   return `${time}/${count}`;
 }
 
-/** The page's script, with the files beside it in the place of the server */
+/** The page's script, with the website and the browser's storage in the place of the editor's own server */
 async function page(): Promise<string> {
   const out = await build({
     entryPoints: [path.join(HERE, "web/main.ts")],
@@ -49,7 +51,7 @@ async function page(): Promise<string> {
     write: false,
     logLevel: "warning",
     alias: { "@vmstation/shared": path.join(ROOT, "shared/src/index.ts") },
-    plugins: [{ name: "offline", setup: (b) => b.onResolve({ filter: /^\.\/api$/ }, () => ({ path: path.join(HERE, "web/offline.ts") })) }],
+    plugins: [{ name: "site", setup: (b) => b.onResolve({ filter: /^\.\/api$/ }, () => ({ path: path.join(HERE, "web/site.ts") })) }],
   });
   return out.outputFiles[0].text;
 }
@@ -105,30 +107,9 @@ async function everyLook(game: LooksProcess, tree: TypeTree, docs: MapDoc[]): Pr
   return { looks, by };
 }
 
-const README = `The /vm/station map editor
-=========================
-
-Unpack the whole download and open index.html in a browser. There is nothing to
-install, and it works without a connection.
-
-Open a map (Ctrl+O), change it and save it (Ctrl+S). Saving writes the map to a
-file on your computer. The editor also remembers it in the browser, so it opens
-as you left it. "Open a file from this computer" in the File menu takes a map
-you saved before, or got from somebody else. "Back to the original" in the Map
-menu puts a map back as it came.
-
-To play on a map you made, put its file in server/data/maps of the game's source
-code, in the folder it came from. The wiki's Guide to mapping has the rest.
-
-F1 in the editor lists every key.
-
-The code is AGPLv3. The sprites and the maps are CC BY-SA 3.0, from /tg/station
-and friends.
-`;
-
 async function make() {
   const version = [gameVersion(), newest(MAPS), newest(path.join(HERE, "web")), newest(path.join(HERE, "core")), newest(path.join(ASSETS, "icons"))].join(" ");
-  if (!flags.force && fs.existsSync(ZIP) && fs.existsSync(MADE_OF) && fs.readFileSync(MADE_OF, "utf8") === version) return console.log("the map editor's download is up to date");
+  if (!flags.force && fs.existsSync(MADE_OF) && fs.readFileSync(MADE_OF, "utf8") === version) return console.log("the map editor's page is up to date");
 
   const began = Date.now();
   const folder = new MapFolder(MAPS);
@@ -140,28 +121,44 @@ async function make() {
   const looks = await everyLook(game, new TypeTree(types), maps.map((m) => MapDoc.parse(m.text)));
   game.stop();
 
-  fs.mkdirSync(OUT, { recursive: true });
-  const half = `${ZIP}.part`;
-  const zip = new ZipFile(half);
-  const put = (name: string, content: string | Buffer) => zip.add(`${FOLDER}/${name}`, content);
-  const data = (name: string, value: unknown) => put(`data/${name}.js`, `mapEditorFile(${JSON.stringify(name)},${JSON.stringify(value)})`);
+  // Made beside the old one and put in its place whole, so the website never has half of it
+  const half = `${OUT}.part`;
+  fs.rmSync(half, { recursive: true, force: true });
+  const hash = (content: string | Buffer) => createHash("sha256").update(content).digest("hex").slice(0, 16);
+  const put = (name: string, content: string | Buffer) => {
+    const file = path.join(half, name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  const list: SiteFile[] = [];
+  // The address has the content's hash in it: what is kept in a browser is only fetched again once it has changed
+  const data = (name: string, content: string) => {
+    const packed = gzipSync(content, { level: 9 });
+    put(`data/${name}.json.gz`, packed);
+    list.push({ name, url: `${BASE}/data/${encodeURI(name)}.json.gz?v=${hash(content)}`, bytes: packed.length });
+  };
   const layout = sheets();
-  put("README.txt", README.replaceAll("\n", "\r\n"));
-  put("index.html", fs.readFileSync(path.join(HERE, "web/index.html"), "utf8").replace("/style.css", "style.css").replace('<script type="module" src="/app.js"></script>', '<script defer src="app.js"></script>'));
-  put("style.css", fs.readFileSync(path.join(HERE, "web/style.css")));
-  put("app.js", await page());
-  data("start", { types, sheets: layout });
-  data("looks", looks);
-  data("maps", files);
+  data("start", JSON.stringify({ types, sheets: layout }));
+  data("looks", JSON.stringify(looks));
+  data("maps", JSON.stringify(files));
   for (const m of maps) data(`maps/${m.path}`, m.text);
   for (const sheet of Object.keys(layout)) {
     const file = path.join(ASSETS, `${sheet}.png`);
-    if (fs.existsSync(file)) data(`sheets/${sheet}`, `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`);
+    if (!fs.existsSync(file)) continue;
+    const picture = fs.readFileSync(file);
+    list.push({ name: `sheets/${sheet}`, url: `/assets/${encodeURI(sheet)}.png?v=${hash(picture)}`, bytes: picture.length });
   }
-  zip.close();
-  fs.renameSync(half, ZIP);
-  fs.writeFileSync(MADE_OF, version);
-  console.log(`made ${path.relative(ROOT, ZIP)}: ${(fs.statSync(ZIP).size / 1e6).toFixed(0)} MB, ${files.length} maps, ${Object.keys(looks.by).length} looks, in ${Math.round((Date.now() - began) / 1000)} s`);
+  put("files.json", JSON.stringify(list));
+  const script = await page();
+  const style = fs.readFileSync(path.join(HERE, "web/style.css"), "utf8");
+  put("app.js", script);
+  put("style.css", style);
+  put("index.html", fs.readFileSync(path.join(HERE, "web/index.html"), "utf8").replace('"/style.css"', `"${BASE}/style.css?v=${hash(style)}"`).replace('"/app.js"', `"${BASE}/app.js?v=${hash(script)}"`));
+  put(path.basename(MADE_OF), version);
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.renameSync(half, OUT);
+  const bytes = list.reduce((n, f) => n + f.bytes, 0);
+  console.log(`made ${path.relative(ROOT, OUT)}: ${files.length} maps, ${Object.keys(looks.by).length} looks, ${(bytes / 1e6).toFixed(0)} MB for a browser to keep, in ${Math.round((Date.now() - began) / 1000)} s`);
 }
 
 await make();

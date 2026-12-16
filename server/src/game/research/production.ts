@@ -457,10 +457,6 @@ export class Production extends RndMachine implements UIHost {
 }
 
 const PROTOLATHE_CATEGORIES = ["Power Designs", "Medical Designs", "Bluespace Designs", "Stock Parts", "Equipment", "Tool Designs", "Mining Designs", "Electronics", "Weapons", "Ammo", "Firing Pins", "Computer Parts"];
-/** Vm/station additions: a protolathe category for designs added in code. Call at import time */
-export function addProtolatheCategory(category: string) {
-  if (!PROTOLATHE_CATEGORIES.includes(category)) PROTOLATHE_CATEGORIES.push(category);
-}
 const IMPRINTER_CATEGORIES = ["AI Modules", "Computer Boards", "Teleportation Machinery", "Medical Machinery", "Engineering Machinery", "Exosuit Modules", "Hydroponics Machinery", "Subspace Telecomms", "Research Machinery", "Misc. Machinery", "Computer Parts"];
 
 /** /obj/machinery/rnd/production/circuit_imprinter */

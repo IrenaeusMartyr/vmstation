@@ -131,7 +131,8 @@ export function installAuthRoutes(app: Express) {
       setSession(res, stampGuild(session));
       rememberAccount(req, res, userkey);
       log(LogCategory.Access, `discord login ${me.username} (${me.id}) as ${userkey}`);
-      res.redirect("/game");
+      // Where Play opens the game in a tab of its own
+      res.redirect("/signin");
     } catch (e) {
       log(LogCategory.Access, `discord login failed: ${(e as Error).message}`);
       res.redirect(signinError("discord"));

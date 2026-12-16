@@ -4,7 +4,7 @@ import type { Atom } from "../core/map";
 import { CATEGORIES, type Category, kindOf, PIPE_COLOURS, TypeTree } from "../core/types";
 import { api } from "./api";
 import { App, type ToolId, VIEWS } from "./app";
-import { backToOriginal, type Command, commandList, goToPlace, helpDialog, newMap, openFile, openMap, renameMap, resizeMap, saveAs } from "./dialogs";
+import { backToOriginal, type Command, commandList, downloadMap, goToPlace, helpDialog, newMap, openFile, openMap, renameMap, resizeMap, saveAs } from "./dialogs";
 import { closeMenu, fill, h, iconButton, menuAt, segments } from "./dom";
 import { brushBox, inspector, layers, minimap } from "./inspector";
 import { palette } from "./palette";
@@ -68,12 +68,13 @@ async function main() {
   const commands: Command[] = [
     { id: "new", label: "New map…", menu: "File", keys: ["Alt+N"], run: () => newMap(app) },
     { id: "open", label: "Open…", menu: "File", keys: [`${C}O`], run: () => openMap(app) },
-    ...(api.offline ? [{ id: "openFile", label: "Open a file from this computer…", menu: "File", run: () => openFile(app) } satisfies Command] : []),
+    ...(api.hosted ? [{ id: "openFile", label: "Open a file from this computer…", menu: "File", run: () => openFile(app) } satisfies Command] : []),
     { id: "save", label: "Save", menu: "File", keys: [`${C}S`], run: save, when: has },
     { id: "saveAs", label: "Save as…", menu: "File", keys: [`${C}Shift+S`], run: () => app.tab && saveAs(app, app.tab), when: has },
     { id: "saveAll", label: "Save all", menu: "File", keys: [`${C}Alt+S`], when: has, run: async () => {
       for (const t of app.tabs) if (t.doc.dirty) await (t.path ? app.save(t) : saveAs(app, t));
     } },
+    ...(api.hosted ? [{ id: "download", label: "Download to this computer", menu: "File", run: () => downloadMap(app), when: has } satisfies Command] : []),
     { id: "close", label: "Close map", menu: "File", keys: ["Alt+W"], run: closeTab, when: has },
     { id: "undo", label: "Undo", menu: "Edit", keys: [`${C}Z`], run: () => app.undo(), when: () => !!app.tab?.doc.undoStack.length },
     { id: "redo", label: "Redo", menu: "Edit", keys: [`${C}Shift+Z`, `${C}Y`], run: () => app.redo(), when: () => !!app.tab?.doc.redoStack.length },
@@ -98,7 +99,7 @@ async function main() {
     { id: "up", label: "Level up", menu: "Map", keys: ["PageUp"], run: () => app.tab && app.setLevel(app.tab.z + 1), when: () => (app.tab?.doc.depth ?? 1) > 1 },
     { id: "dn", label: "Level down", menu: "Map", keys: ["PageDown"], run: () => app.tab && app.setLevel(app.tab.z - 1), when: () => (app.tab?.doc.depth ?? 1) > 1 },
     { id: "stamp", label: "Keep the selection as a stamp…", menu: "Map", run: () => app.saveStamp?.(), when: () => !!app.tab?.selection },
-    api.offline
+    api.hosted
       ? { id: "original", label: "Back to the original…", menu: "Map", run: () => backToOriginal(app), when: () => !!app.tab?.path }
       : { id: "reload", label: "Read the game's types and sprites again", menu: "Map", run: () => void reload() },
     { id: "types", label: "Search types", menu: "View", keys: [`${C}F`, "/"], run: () => (showPanel("place"), panels.place.focus()) },
@@ -165,7 +166,7 @@ async function main() {
       fill(
         welcome,
         h("h1", null, "Map editor"),
-        h("div", { class: "bar" }, h("button", { type: "button", class: "primary", onclick: () => void openMap(app) }, "Open a map"), api.offline ? h("button", { type: "button", onclick: () => openFile(app) }, "Open a file") : null, h("button", { type: "button", onclick: () => void newMap(app) }, "New map")),
+        h("div", { class: "bar" }, h("button", { type: "button", class: "primary", onclick: () => void openMap(app) }, "Open a map"), api.hosted ? h("button", { type: "button", onclick: () => openFile(app) }, "Open a file") : null, h("button", { type: "button", onclick: () => void newMap(app) }, "New map")),
         app.recentMaps.length ? h("ul", null, app.recentMaps.map((p) => h("li", null, h("button", { type: "button", class: "link", onclick: () => void app.open(p) }, p)))) : null,
       );
     history.replaceState(null, "", app.tab?.path ? `#${encodeURI(app.tab.path)}` : location.pathname);
@@ -201,8 +202,17 @@ async function main() {
   };
   app.on(["tool", "selection", "tab", "brush", "types"], drawTools);
 
+  /** How much of the editor is in the browser's storage */
+  let kept = 1;
   const drawState = () => {
     const { looks } = app;
+    if (looks.state === "ready" && kept < 1) {
+      state.hidden = false;
+      state.className = "state";
+      state.textContent = `Downloading: ${Math.floor(kept * 100)}%`;
+      state.title = "The maps and sprites are being put in your browser's storage. You can use the editor meanwhile, and the next time it's all there already.";
+      return;
+    }
     state.hidden = looks.state === "ready";
     state.className = `state ${looks.state}`;
     state.textContent = looks.state === "starting" ? "Starting the game's code…" : "Plain icons only";
@@ -456,6 +466,10 @@ async function main() {
   void moreTypes();
   api.events((e) => {
     if (e.types) void moreTypes();
+    if (e.kept !== undefined) {
+      kept = e.kept;
+      drawState();
+    }
     if (!e.state) return;
     app.looks = { state: e.state, error: e.error };
     if (e.state === "ready") sprites.askAgain();

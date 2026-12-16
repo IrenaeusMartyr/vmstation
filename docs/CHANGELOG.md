@@ -47,7 +47,6 @@ Welcome to /vm/station!
 - **rscadd** silicons: the AI (with LLM core displays and the LLM lawset, and spoken announcements), cyborgs, pAIs (tablet or glasses form), drones and drone fabricators.
 - **rscadd** monkeys that fight at a sane speed, animals, parrots, slimes, constructs, guardians, megafauna and the rest of lavaland.
 - **rscadd** ghosts: orbiting, following, the spawners menu and every ghost role (ash walkers, lifebringers, hermits, hotel staff with their IDs, and the rest).
-- **rscadd** powersuits: research the node, print a control unit and modules, and wear it on your back.
 - **rscadd** the chaplain: found a religion, pick your bible's look, your holy weapon and your armaments, bless water, smite runes. Insulationism gives real insulated gloves.
 
 #### Antagonists
@@ -62,7 +61,11 @@ Welcome to /vm/station!
 - **rscadd** View Variables on a mob: offer it to ghosts, change its limbs, species and quirks, give it martial arts and traumas, or copy its outfit, edits and all, into the outfit manager.
 - **rscadd** F7 for build mode, F8 for invisimin and Ctrl+F8 for stealth. the ERT window shows the leader's outfit, blobs ask for their resource rate, and whatever a bag of holding's tear swallowed can be brought back with a click.
 - **rscadd** jobs and antagonists can ask for a number of days since a player's first connection (`USE_AGE_RESTRICTION_FOR_JOBS`), and admins are told when somebody connects for the first time.
+- **rscadd** the web panel's map works like the AI's cameras: click doors, APCs and consoles to use them, go through the camera networks, and look through any camera by clicking it.
+- **rscadd** admins are told when somebody connects over a likely VPN or proxy (hosts: `VMSTATION_IPINTEL_EMAIL`), and which accounts look like somebody's alt. everybody sees that there is a suspected alt, not whose.
+- **rscadd** cluwne bans are in the ban panel. everybody on the server hears the HONK.
 - **bugfix** build mode has its buttons, and coordinate links in the admin chat go where they say.
+- **bugfix** the AI's turrets leave cyborgs and AI shells alone.
 - **rscadd** the Admin Verb Panel: every admin verb by category, searchable, with favourites, your own categories and a target picker.
 - **rscadd** a full map editor for mappers (`build/mapedit.sh`): tabs, the game's own sprites, select/add/fill/erase/pick, cut, copy and paste between maps, undo, find and replace, resize, a var inspector and a minimap.
 - **bugfix** mesons show the walls and floors behind walls again, not everything on them. thermals show the mobs and nothing else.
@@ -75,17 +78,17 @@ Welcome to /vm/station!
 - **rscadd** Admin Music Volume in Character Setup (OOC tab), set as a percentage from 0 to 100, beside Play Admin MIDIs. it's saved, and the chat's music slider is the same setting. it covers YouTube links too.
 - **bugfix** lava dwarfs match their pull request: the hair sits a pixel lower than the eyes, they bruise like monkeys, they skin into human hide, examining one says what they are, their lungs are full of booze when eaten, and a drained vessel past empty stops hurting as it did there.
 - **rscadd** the wiki is the 2019 wiki, updated: what's new here is written into its pages in their own style (the AI's Large Language Laws, the master chef, gang war back in secret, synthflesh cloning, ash walker rules, lavaland's ruins, the browser in the starter guide), Squidpeople and Lava Dwarves are in the Guide to races, Nol is in Languages, and the new location pages have the 2019 infoboxes.
-- **rscadd** the wiki's own pages are proper articles now: Lava Dwarf, Squidperson, Ethereals, Languages, Antagonists, Powersuits, Blindness, Books, Deep Space, Bans, Administrators and the hosting guide, and the coding, mapping, spriting and wiki guides are the 2019 ones rewritten for this engine.
+- **rscadd** the wiki's own pages are proper articles now: Lava Dwarf, Squidperson, Ethereals, Languages, Antagonists, Blindness, Books, Deep Space, Bans, Administrators and the hosting guide, and the coding, mapping, spriting and wiki guides are the 2019 ones rewritten for this engine.
 - **rscadd** books: write a title, contents and an author into a book with a pen, read the manuals' own pages, and carve one out with a knife or wirecutters to hide something small in. bookcases can be built from wood, filled, named with a pen and taken apart.
 - **bugfix** Codespeak sounds like code phrases again to those who don't know it, and its manual teaches it.
-- **bugfix** a powersuit worn on your back has its controls on your HUD, and its armor module no longer weakens a bomb suit.
 - **rscadd** admins have the Notes and Add Note verbs again.
-- **rscadd** the map editor: download it from /map-editor (it's linked from the sign-in page), unpack it, open the index.html, and every map, sprite and type of the game is there on your own computer, with nothing to install.
+- **rscadd** the map editor: open /map-editor (it's linked from the sign-in page) and every map, sprite and type of the game is there in your browser. it keeps its files and your maps on your computer, so it opens at once the next time. File, Download to this computer gives you the map.
 - **tweak** Deadmin and Readmin are easy to find: the verbs in the stat panel are listed by name, as in BYOND. whoever is deadminned isn't on Adminwho.
 - **bugfix** Who and Adminwho show admins in stealth mode under their other name or not at all, and admins get the rest: who is playing, observing, dead or away, and everyone's ping.
 - **tweak** a squidperson in the gibber is carp meat.
 - **tweak** the website's front page is always the sign-in page.
-- **rscadd** the powersuit: it goes on over your clothes and gives them back, has a proper control window with a switch for every module, and three new modules: thrusters, magnetic traction and a medical visor. watch out for EMPs.
+- **tweak** the sign-in page looks like /tg/station's title screen of 2019, with our name on it, and so does the lobby. Play Game opens the game in a new tab.
+- **rscadd** a Donate XMR link on the sign-in page, for servers that give an address.
 - **bugfix** turning into a monkey and back takes a moment, as it should, and you keep your organs, implants, missing limbs and whatever was sewn into your chest.
 - **bugfix** a dead legion leaves behind a proper corpse: usually a miner, sometimes an ash walker, a golem or a clown, with what they were carrying.
 - **bugfix** admins hear about every grenade, bomb and exploding fuel tank, and all of them are on the Bombing List.

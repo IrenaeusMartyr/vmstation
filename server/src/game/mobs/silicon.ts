@@ -626,6 +626,7 @@ export class Silicon extends Living {
 
   override initialize() {
     super.initialize();
+    this.faction.push("silicon");
     // The radio var is a type path, made into the radio here
     const path = (resolvedVars(this.type).radio as { $type?: string } | string | null | undefined) ?? null;
     const radioPath = typeof path === "string" ? path : path?.$type ?? null;

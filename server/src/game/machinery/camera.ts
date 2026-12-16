@@ -351,7 +351,8 @@ export class Camera extends Machinery {
 
   /** attack_ai() (tracking.dm): the AI switches to the camera */
   override attackAI(user: Mob) {
-    if (!user.isType("/mob/living/silicon/ai") || !this.canUse()) return true;
+    // An admin's web panel looks through any of them, working or not
+    if (!user.isType("/mob/dead") && !(user.isType("/mob/living/silicon/ai") && this.canUse())) return true;
     world.events.emit("cameraAttackAI", this, user);
     return true;
   }

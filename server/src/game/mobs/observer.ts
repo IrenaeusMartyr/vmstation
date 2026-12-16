@@ -476,10 +476,10 @@ export class Observer extends Mob {
 
 registerType("/mob/dead", Observer);
 
-/** IsAdminGhost(): a ghost whose admin has Admin AI Interact on */
+/** IsAdminGhost(): a ghost whose admin has Admin AI Interact on, or the camera of an admin's web panel */
 export function isAdminGhost(user: Mob | null | undefined): boolean {
   if (!user || !user.client) return false;
-  if (!(user instanceof Observer)) return false;
+  if (!user.isType("/mob/dead/observer")) return false;
   if (!user.client.checkRights(R_ADMIN)) return false;
   return user.client.aiInteract;
 }

@@ -91,7 +91,7 @@ Observer.attackGhostFallback = (g, target) => {
   const p = g.client;
   if (!p) return;
   if (isAdminGhost(g)) {
-    target.attackHand(g);
+    target.attackAI(g);
     return;
   }
   // Anything with a window shows it to a ghost, who can look but not touch (game/ui.ts keeps the controls dead); a

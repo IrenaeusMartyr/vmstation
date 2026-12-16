@@ -3,6 +3,7 @@ import type { LobbyPacket } from "@vmstation/shared";
 import { C2S } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { scheduleBox } from "../ui/schedule";
+import { titleCanvas } from "../ui/title_screen";
 import { net } from "./net";
 
 class Lobby {
@@ -29,21 +30,8 @@ class Lobby {
   }
 
   private canvas: HTMLCanvasElement | null = null;
-  /** The animated default title screen (icons/default_title.dmi, 20 frames in a 5 wide grid) */
   private titleCanvas() {
-    if (this.canvas) return this.canvas;
-    const c = h("canvas", { width: "480", height: "480", style: "position:absolute; inset:0; width:100%; height:100%; object-fit:cover; image-rendering:pixelated" }) as HTMLCanvasElement;
-    const img = new Image();
-    img.src = "/assets/icons/default_title.png";
-    let frame = 0;
-    const ctx = c.getContext("2d")!;
-    setInterval(() => {
-      if (!img.complete || !this.visible) return;
-      ctx.drawImage(img, (frame % 5) * 480, Math.floor(frame / 5) * 480, 480, 480, 0, 0, 480, 480);
-      frame = (frame + 1) % 20;
-    }, 500);
-    this.canvas = c;
-    return c;
+    return (this.canvas ??= titleCanvas({ style: "position:absolute; inset:0; width:100%; height:100%; object-fit:cover; image-rendering:pixelated" }, () => this.visible));
   }
 
   private send(action: string, extra: Record<string, unknown> = {}) {

@@ -28,7 +28,7 @@ const files = (what: "map" | "stamp"): Files => ({
 });
 
 export const api: Api = {
-  offline: false,
+  hosted: false,
   start: () => call<{ types: Record<string, TypeDef>; sheets: Record<string, Sheet> }>("GET", "start"),
   types: () => call<Record<string, TypeDef>>("GET", "types"),
   looks: (atoms: Atom[]) => call<Record<string, Look | null>>("POST", "looks", {}, JSON.stringify(atoms)),

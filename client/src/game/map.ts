@@ -1,6 +1,7 @@
 // The map view. a phaser scene that draws whatever the server says we can see.
 // No movement prediction on purpose: the server is the boss, we just glide between tiles
 // smoothly like byond did. Clicks get pixel perfect hit testing like byond too
+import { TITLE_ART } from "../ui/title_screen";
 import { playCinematic, preloadCinematic } from "./cinematic";
 import { RadialMenu } from "./radial";
 import Phaser from "phaser";
@@ -961,7 +962,7 @@ export class MapScene extends Phaser.Scene {
       const host = this.game.canvas.parentElement;
       if (!host) return;
       const el = document.createElement("div");
-      el.style.cssText = "position:absolute; inset:0; pointer-events:none; z-index:5; background:#000 url(/assets/icons/default_title.png) no-repeat 0 0 / 500% 400%; image-rendering:pixelated; opacity:1";
+      el.style.cssText = `position:absolute; inset:0; pointer-events:none; z-index:5; background:#000 url(${TITLE_ART}) no-repeat 0 0 / 500% 400%; image-rendering:pixelated; opacity:1`;
       host.append(el);
       requestAnimationFrame(() => {
         el.style.transition = `opacity ${f.duration ?? 3000}ms linear`;

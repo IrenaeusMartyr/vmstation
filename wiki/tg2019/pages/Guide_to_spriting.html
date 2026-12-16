@@ -52,10 +52,10 @@
 {
  "width": 32,
  "height": 32,
- "columns": 8,
+ "columns": 13,
  "states": {
-  "powersuit": { "offset": 0, "dirs": 1, "frames": 1 },
-  "powersuit_worn": { "offset": 1, "dirs": 4, "frames": 1 }
+  "scanner": { "offset": 0, "dirs": 1, "frames": 1 },
+  "book_connect": { "offset": 8, "dirs": 4, "frames": 1 }
  }
 }
 </pre>
@@ -96,7 +96,7 @@ offset + frame * dirs + direction
 <p>To change a sprite that's already there, just paint over it. The JSON doesn't need touching unless you change how many directions or frames it has, and if you do, everything after it in the sheet moves.
 </p>
 <h3><span class="mw-headline" id="A_new_sheet">A new sheet</span></h3>
-<p>Things made for /vm/station that /tg/station never had go in <tt>icons/vm/</tt>, in sheets of their own (the powersuit, the language icons, the dwarves' forge). A new sheet is a new PNG and a JSON written by hand as above. Several of ours are drawn by small scripts in <tt>tools/scripts/art/</tt>, which is worth a look if you'd rather type a sprite than paint one.
+<p>Things made for /vm/station that /tg/station never had go in <tt>icons/vm/</tt>, in sheets of their own (the language icons, the dwarves' forge). A new sheet is a new PNG and a JSON written by hand as above. Several of ours are drawn by small scripts in <tt>tools/scripts/art/</tt>, which is worth a look if you'd rather type a sprite than paint one.
 </p>
 <h3><span class="mw-headline" id="From_DMI_to_a_sheet">From DMI to a sheet</span></h3>
 <p>If you already have a .dmi, or you'd rather work in Dream Maker's icon editor and its movie sprites, there's a converter. It turns every .dmi under a folder into a PNG and its JSON:

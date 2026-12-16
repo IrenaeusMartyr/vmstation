@@ -34,7 +34,11 @@ export interface AppSettings {
      *  sign-in page; GUILD_ROLE a role (its id) they must also have. All empty: anyone with a Discord account */
     guild: { id: string; invite: string; role: string };
       /** DISCORD_MIN_ACCOUNT_DAYS: how old a Discord account must be to sign in (0: any age) */
-      minAccountDays: number }; devLogin: boolean; devLoginRank: AdminRank | null };
+      minAccountDays: number }; devLogin: boolean; devLoginRank: AdminRank | null;
+    /** IPINTEL_*: the proxy and VPN check at getipintel.net. Off without an email */
+    ipintel: { email: string; domain: string; ratingBad: number; saveGoodHours: number; saveBadHours: number };
+    /** ANNOUNCE_ALTS: tell the players, and not only the admins, when somebody seems to be an alternate account */
+    announceAlts: boolean };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>>;
     /** ANNOUNCE_ADMIN_LOGOUT / ANNOUNCE_ADMIN_LOGIN: tell the other admins when an admin leaves or joins mid-round */
     announceAdminLogout: boolean; announceAdminLogin: boolean;
@@ -304,6 +308,8 @@ export function loadSettings(): AppSettings {
         minAccountDays: Math.max(0, num("DISCORD_MIN_ACCOUNT_DAYS", 0)) },
       devLogin: bool("DEV_LOGIN", false),
       devLoginRank: RANKS.includes(devRank) ? devRank : null,
+      ipintel: { email: env("IPINTEL_EMAIL").trim(), domain: env("IPINTEL_DOMAIN").trim() || "check.getipintel.net", ratingBad: num("IPINTEL_RATING_BAD", 0.9), saveGoodHours: num("IPINTEL_SAVE_GOOD", 12), saveBadHours: num("IPINTEL_SAVE_BAD", 3) },
+      announceAlts: bool("ANNOUNCE_ALTS", true),
     },
     admins: {
       users, ranks, announceAdminLogout: bool("ANNOUNCE_ADMIN_LOGOUT", true), announceAdminLogin: bool("ANNOUNCE_ADMIN_LOGIN", false),
@@ -323,7 +329,7 @@ export function loadSettings(): AppSettings {
       prefix: env("DB_PREFIX", "SS13_"),
     },
     logs: { retentionDays: Math.max(0, num("LOG_RETENTION_DAYS", 0)), roundMaxMb: Math.max(0, num("LOG_ROUND_MAX_MB", 512)) },
-    links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD") },
+    links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD"), xmr: env("XMR_WALLET") },
     game: {
       logTwitter: bool("LOG_TWITTER", false),
       useExpTracking: bool("USE_EXP_TRACKING", false),

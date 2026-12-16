@@ -255,7 +255,6 @@ import "./disease/advance";
 import "./disease/symptoms";
 import "./disease/virology";
 import "./mobs/pai";
-import "./items/powersuit";
 import "./medical/surgery";
 import "./medical/cryo";
 import "./kitchen/machines";
@@ -714,6 +713,8 @@ import { adminGreet } from "../admin/game_panel";
 import "../admin/admin_jump";
 import { showLoginMessages } from "./client_verbs";
 import { newPlayerLoginNotices } from "./lobby";
+import { reportAltAccounts } from "../admin/alts";
+import { checkIpIntel } from "../admin/ipintel";
 import "./vote";
 import "./who";
 import { forceMapConfig, loadMapList, loadStationConfig } from "./map_config";
@@ -849,6 +850,11 @@ game.loadPlayer = async (p: Player) => {
   await setPlayerAge(p);
   await db.touchPlayer(p.userkey, p.discordId, p.key, p.ip, p.rank, SSticker.roundId);
   await setDbPlayerFlags(p);
+};
+
+game.checkConnection = (p, seen) => {
+  void reportAltAccounts(p, seen);
+  void checkIpIntel(p);
 };
 
 game.playerConnected = (p: Player) => {

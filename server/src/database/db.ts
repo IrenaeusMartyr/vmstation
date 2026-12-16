@@ -552,9 +552,20 @@ class Database {
 
   /** client.related_accounts_ip: the other userkeys that have connected from this address */
   async relatedAccountsIp(userkey: string, ip: string): Promise<string[]> {
-    if (!this.pool || !ip) return [];
+    if (!ip) return [];
+    if (!this.pool) return [...this.memPlayerIps].filter(([k, theirs]) => theirs === ip && k !== userkey).map(([k]) => k);
     const r = await this.query(`SELECT DISTINCT userkey FROM ${this.t("connection_log")} WHERE ip = ? AND userkey != ?`, [ip, userkey]);
     return r.map((x) => String(x.userkey));
+  }
+
+  /** What getipintel.net said of an address the last time it was asked (admin/ipintel.ts) */
+  async ipIntel(ip: string): Promise<{ intel: number; at: number } | null> {
+    if (!this.pool) return null;
+    const r = await this.query(`SELECT intel, TIMESTAMPDIFF(SECOND, date, NOW()) AS age FROM ${this.t("ipintel")} WHERE ip = ?`, [ip]);
+    return r.length ? { intel: Number(r[0].intel), at: Date.now() - Number(r[0].age) * 1000 } : null;
+  }
+  async saveIpIntel(ip: string, intel: number): Promise<void> {
+    if (this.pool) await this.exec(`INSERT INTO ${this.t("ipintel")} (ip, intel) VALUES (?, ?) ON DUPLICATE KEY UPDATE intel = VALUES(intel), date = NOW()`, [ip, intel]);
   }
 
   async loadPrefs(userkey: string): Promise<Record<string, unknown> | null> {

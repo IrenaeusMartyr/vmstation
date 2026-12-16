@@ -308,3 +308,12 @@ ALTER TABLE `SS13_ban` ADD COLUMN IF NOT EXISTS `discord_id` VARCHAR(32) NULL DE
 CREATE INDEX IF NOT EXISTS `idx_ban_discord` ON `SS13_ban` (`discord_id`, `kind`, `role`, `unbanned_datetime`, `expiration_time`);
 UPDATE `SS13_ban` b JOIN `SS13_player` p ON p.`userkey` = b.`userkey` SET b.`discord_id` = p.`discord_id` WHERE b.`discord_id` IS NULL;
 INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 3);
+
+-- revision 1.4: what getipintel.net says of the addresses that connect
+CREATE TABLE IF NOT EXISTS `SS13_ipintel` (
+  `ip` VARCHAR(45) NOT NULL,
+  `date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `intel` DOUBLE NOT NULL DEFAULT 0,
+  PRIMARY KEY (`ip`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO `SS13_schema_revision` (`major`, `minor`) VALUES (1, 4);

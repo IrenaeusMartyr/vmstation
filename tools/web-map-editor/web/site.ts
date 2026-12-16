@@ -1,12 +1,12 @@
 /**
- * What web/api.ts is in the copy people download (server/package.ts makes it): no server, only the files beside
- * index.html. A page opened from the disk can't fetch those, so each is a script that hands over what it holds. What is
- * saved goes to a file on the computer and stays in the browser too, so the map opens again as it was left.
+ * What web/api.ts is on the website (server/site.ts makes it): the website only hands over files. They go into the
+ * browser's storage, so they're downloaded once, and so does everything that is saved.
  */
 import { atomSignature, type Atom } from "../core/map";
 import { type LookList, lookFor } from "../core/looks";
 import type { TypeDef } from "../core/types";
 import type { Sheet } from "../server/files";
+import type { SiteFile } from "./site_files";
 import { ApiError, type Api, type FileInfo, type ServerEvent } from "./api_types";
 
 export { ApiError, type FileInfo, type ServerEvent };
@@ -16,33 +16,87 @@ interface Kept {
   text: string;
   mtime: number;
 }
-/** The File System Access API, which not every browser has */
-interface FileHandle {
-  createWritable(): Promise<{ write(text: string): Promise<void>; close(): Promise<void> }>;
+
+// ---- what comes from the website ----
+const LIST = "/map-editor/files.json";
+const CACHE = "map-editor-site";
+const AT_ONCE = 6;
+
+/** The browser's storage for pages. Only there over https and on this computer itself; without it, the browser's own
+ *  cache has to do */
+const storage = (): Promise<Cache | null> => ("caches" in window ? caches.open(CACHE).catch(() => null) : Promise.resolve(null));
+
+async function get(url: string): Promise<Response> {
+  const answer = await fetch(url).catch(() => null);
+  if (!answer) throw new ApiError(0, "The website isn't answering. Nothing you've done here is lost.");
+  if (!answer.ok) throw new ApiError(answer.status, "The website has a newer map editor by now. Save, and reload the page.");
+  return answer;
 }
-type SavePicker = (o: { suggestedName: string; types: { description: string; accept: Record<string, string[]> }[] }) => Promise<FileHandle>;
 
-// ---- the files beside the page ----
-const waiting = new Map<string, (v: unknown) => void>();
-Object.assign(window, { mapEditorFile: (name: string, value: unknown) => waiting.get(name)?.(value) });
+let listing: Promise<Map<string, SiteFile>> | null = null;
+const siteFiles = () => (listing ??= get(LIST).then(async (r) => new Map(((await r.json()) as SiteFile[]).map((f) => [f.name, f]))));
 
+const fetching = new Map<string, Promise<Response>>();
+/** A file of the website's, from the browser's storage if it's there, and put there if it isn't */
+async function file(name: string): Promise<Response> {
+  const entry = (await siteFiles()).get(name);
+  if (!entry) throw new ApiError(404, `The editor has no ${name}`);
+  const store = await storage();
+  const kept = await store?.match(entry.url);
+  if (kept) return kept;
+  let coming = fetching.get(name);
+  if (!coming) {
+    coming = get(entry.url).then(async (answer) => {
+      // No room: it's used now and fetched again another time
+      await store?.put(entry.url, answer.clone()).catch(() => {});
+      return answer;
+    });
+    fetching.set(name, coming);
+    const end = () => void fetching.delete(name);
+    coming.then(end, end);
+  }
+  return (await coming).clone();
+}
 const opened = new Map<string, Promise<unknown>>();
-function file<T>(name: string, kept = true): Promise<T> {
-  const known = opened.get(name);
-  if (known) return known as Promise<T>;
-  const found = new Promise<T>((done, fail) => {
-    const script = document.createElement("script");
-    const end = () => {
-      waiting.delete(name);
-      script.remove();
-    };
-    waiting.set(name, (v) => (end(), done(v as T)));
-    script.onerror = () => (end(), opened.delete(name), fail(new ApiError(404, `data/${name}.js is missing. Unpack the whole download, and open the index.html in it.`)));
-    script.src = `data/${name.split("/").map(encodeURIComponent).join("/")}.js`;
-    document.head.append(script);
-  });
-  if (kept) opened.set(name, found);
+/** Read once and held on to */
+function held<T>(name: string): Promise<T> {
+  let found = opened.get(name) as Promise<T> | undefined;
+  if (!found) {
+    found = file(name).then((r) => r.json() as Promise<T>);
+    opened.set(name, found);
+    found.catch(() => opened.delete(name));
+  }
   return found;
+}
+
+/** Puts everything else in the browser's storage, and takes out what the website no longer has */
+async function keepAll(hear: (e: ServerEvent) => void) {
+  const store = await storage();
+  if (!store) return;
+  const files = [...(await siteFiles()).values()];
+  const here = new Set((await store.keys()).map((r) => r.url));
+  const address = (f: SiteFile) => new URL(f.url, location.href).href;
+  const current = new Set(files.map(address));
+  for (const url of here) if (!current.has(url)) await store.delete(url);
+  const missing = files.filter((f) => !here.has(address(f)));
+  const total = missing.reduce((n, f) => n + f.bytes, 0);
+  let done = 0;
+  let failed = false;
+  const worker = async () => {
+    for (let f = missing.shift(); f && !failed; f = missing.shift()) {
+      try {
+        await file(f.name);
+      } catch {
+        // Whatever is missing is fetched when it's needed, or the next time the page is opened
+        failed = true;
+        return;
+      }
+      done += f.bytes;
+      hear({ kept: done / total });
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  hear({ kept: 1 });
 }
 
 // ---- what's kept in the browser ----
@@ -66,52 +120,23 @@ async function run<T>(store: (typeof STORES)[number], mode: IDBTransactionMode, 
 const keptOnes = (store: (typeof STORES)[number]) => run<Kept[]>(store, "readonly", (s) => s.getAll() as IDBRequest<Kept[]>).catch(() => []);
 const keptOne = (store: (typeof STORES)[number], path: string) => run<Kept | undefined>(store, "readonly", (s) => s.get(path) as IDBRequest<Kept | undefined>).catch(() => undefined);
 
-// ---- saving to the computer ----
-/** Where a map was saved since the page was opened, to save there again without asking */
-const places = new Map<string, FileHandle>();
-
-async function toDisk(path: string, text: string) {
-  const name = path.slice(path.lastIndexOf("/") + 1);
-  const pick = (window as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
-  if (pick) {
-    let place = places.get(path);
-    try {
-      place ??= await pick.call(window, { suggestedName: name, types: [{ description: "Map", accept: { "application/json": [".json"] } }] });
-      const out = await place.createWritable();
-      await out.write(text);
-      await out.close();
-      places.set(path, place);
-      return;
-    } catch (e) {
-      places.delete(path);
-      if ((e as Error).name === "AbortError") throw new ApiError(0, "Not saved");
-      // Not allowed to write there, or not from a page like this one: handed over as a download instead
-    }
-  }
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-}
-
 const NAME = /^[\w][\w .()+-]*(\/[\w][\w .()+-]*)*\.json$/;
 const check = (path: string) => {
   if (!NAME.test(path)) throw new ApiError(400, "A map's name is letters, numbers, spaces, dots and dashes, and ends in .json");
 };
 
-const shipped = () => file<FileInfo[]>("maps");
-const looks = () => file<LookList>("looks");
+const shipped = () => held<FileInfo[]>("maps");
+const looks = () => held<LookList>("looks");
 
 export const api: Api = {
-  offline: true,
-  start: () => file<{ types: Record<string, TypeDef>; sheets: Record<string, Sheet> }>("start", false),
+  hosted: true,
+  start: async () => (await file("start")).json() as Promise<{ types: Record<string, TypeDef>; sheets: Record<string, Sheet> }>,
   types: async () => ({}),
   looks: async (atoms: Atom[]) => {
     const known = await looks();
     return Object.fromEntries(atoms.map((a, i) => [i, lookFor(known, a, atomSignature(a))]));
   },
-  sheet: (path: string) => file<string>(`sheets/${path}`, false),
+  sheet: async (path: string) => URL.createObjectURL(await (await file(`sheets/${path}`)).blob()),
   reload: async () => {},
   maps: {
     list: async () => {
@@ -129,17 +154,19 @@ export const api: Api = {
       if (k) return { text: k.text, mtime: k.mtime };
       const f = (await shipped()).find((m) => m.path === path);
       if (!f) throw new ApiError(404, `There is no ${path}`);
-      return { text: await file<string>(`maps/${path}`, false), mtime: f.mtime };
+      return { text: await (await file(`maps/${path}`)).text(), mtime: f.mtime };
     },
     mtime: async (path: string) => ({ mtime: (await keptOne("map", path))?.mtime ?? (await shipped()).find((m) => m.path === path)?.mtime ?? null }),
     write: async (path: string, text: string, expect: number | null | "any") => {
       check(path);
       const { mtime: now } = await api.maps.mtime(path);
       if (expect !== "any" && now !== expect) throw new ApiError(409, expect === null ? `${path} exists already` : `${path} was changed in another tab since it was opened`);
-      await toDisk(path, text);
       const mtime = Date.now();
-      // No room, or not allowed to: the file on the computer is what counts
-      await run("map", "readwrite", (s) => s.put({ path, text, mtime } satisfies Kept)).catch(() => {});
+      await run("map", "readwrite", (s) => s.put({ path, text, mtime } satisfies Kept)).catch(() => {
+        throw new ApiError(0, "The browser has no room for it, or doesn't let pages keep anything. File > Download to this computer saves it as a file.");
+      });
+      // Asked for once there is something of theirs to lose: the browser clears a page's storage when the disk fills up otherwise
+      void navigator.storage?.persist?.().catch(() => false);
       return { mtime };
     },
   },
@@ -160,7 +187,10 @@ export const api: Api = {
     },
     remove: (path: string) => run("stamp", "readwrite", (s) => s.delete(path)),
   },
-  events: (hear) => hear({ state: "ready" }),
+  events: (hear) => {
+    hear({ state: "ready" });
+    void keepAll(hear).catch(() => {});
+  },
   bring: async (name: string, text: string) => {
     // Never over a map that's here already: one of the same name that differs gets a number
     const clean = name.replace(/\.json$/i, "").replace(/[^\w .()+-]+/g, "_").replace(/^\W+/, "") || "map";

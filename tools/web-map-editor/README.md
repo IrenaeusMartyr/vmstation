@@ -7,7 +7,7 @@ build/map-editor.sh                                # opens it at http://localhos
 build/map-editor.sh server/data/maps/map_files/BoxStation/BoxStation.json
 build/map-editor.sh --port 9000 --no-open
 build/map-editor.sh --test                         # its type check and tests
-build/map-editor.sh --package                      # makes the download the website has at /map-editor
+build/map-editor.sh --site                         # makes the one the website has at /map-editor
 ```
 
 It needs `npm install` to have been run, and nothing else. It listens on this machine only.
@@ -21,15 +21,20 @@ the plain icons.
 
 After changing the game's types or sprites, use Map > *Read the game's types and sprites again*.
 
-## The download
+## On the website
 
-`--package` makes `dist/vmstation-map-editor.zip`: the page, every map, sprite and type, and what each thing looks like,
-made out ahead of time by the game's code. Unpacked, its `index.html` runs from the disk with no server and no connection.
-`build/build.sh` makes it too, and leaves it alone when nothing it's made of has changed.
+`--site` makes `dist/`: the page, every map and type, and what each thing looks like, made out ahead of time by the game's
+code. `build/build.sh` makes it too, and leaves it alone when nothing it's made of has changed. The website hands those
+files over at `/map-editor`; the editor itself runs in the visitor's browser.
 
-In it, saving writes a file on the computer and keeps a copy in the browser. File > *Open a file from this computer* takes
-a map from elsewhere, and Map > *Back to the original* puts one back as it came. Something whose look wasn't made out, as
-its variables were changed in the editor, has its type's look with the new direction, colour and place on top.
+The browser keeps everything in its storage (`web/site.ts`). The editor opens as soon as the types are there and fetches
+the rest behind your back, with how far it is at the top right. Each file's address has its content's hash in it, so later
+visits fetch only what has changed since.
+
+Saving keeps the map in the browser as well. File > *Download to this computer* gives you its file, File > *Open a file
+from this computer* takes one from elsewhere, and Map > *Back to the original* puts a map back as it came. Something whose
+look wasn't made out, as its variables were changed in the editor, has its type's look with the new direction, colour and
+place on top.
 
 ## The tools
 

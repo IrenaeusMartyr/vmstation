@@ -2,7 +2,7 @@
 // superadmin, developer, gamemaster. set them in VMSTATION_ADMINS
 import { showTraitorPanel } from "./traitor_panel";
 import { addVerb } from "../game/verbs";
-import { cluwnify } from "../game/cluwne";
+import { applyCluwneBan, honkAtEverybody } from "./cluwne_ban";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Atom } from "../engine/atom";
@@ -638,20 +638,20 @@ async function doBan(p: Player, userkey: string, params: Record<string, unknown>
   const reason = String(params.reason ?? "no reason given").slice(0, 2000);
   const roles = Array.isArray(params.roles) ? (params.roles as string[]) : [null];
   const tp = playersByUserkey.get(userkey);
+  const expires = minutes ? Date.now() + minutes * 60000 : 0;
   for (const role of roles) {
-    await db.addBan({ kind, role: kind === "role" ? role : null, reason, userkey, ip: kind === "server" ? tp?.ip ?? null : null, aUserkey: p.userkey, expires: minutes ? Date.now() + minutes * 60000 : 0, roundId: SSticker.roundId });
+    await db.addBan({ kind, role: kind === "role" ? role : null, reason, userkey, ip: kind === "server" ? tp?.ip ?? null : null, aUserkey: p.userkey, expires, roundId: SSticker.roundId });
   }
   adminLog(p, "ban", userkey, `${kind}-banned ${userkey}${kind === "role" ? ` from ${roles.join(", ")}` : ""} ${minutes ? `for ${minutes} minutes` : "permanently"}: ${reason}`);
+  if (kind === "cluwne") honkAtEverybody();
   if (!tp) return;
   if (kind === "server" && tp.conn) {
     kickDiscordAccount(tp.discordId, `You have been banned. Reason: ${reason}`, CloseCode.Banned);
   } else if (kind === "role") {
-    for (const r of roles) if (r) tp.roleBans.set(r, { until: minutes ? Date.now() + minutes * 60000 : 0, reason });
+    for (const r of roles) if (r) tp.roleBans.set(r, { until: expires, reason });
     tp.toChat(`<span class='boldannounce'>You have been banned from ${escapeHtml(roles.join(", "))}. Reason: ${escapeHtml(reason)}</span>`);
   } else if (kind === "cluwne") {
-    tp.cluwneUntil = minutes ? Date.now() + minutes * 60000 : Number.MAX_SAFE_INTEGER;
-    tp.toChat(`<span class='userdanger'>You have been CLUWNE BANNED. Reason: ${escapeHtml(reason)}. HONK.</span>`);
-    if (tp.mob instanceof Human) cluwnify(tp.mob, tp);
+    applyCluwneBan(tp, expires, reason);
   }
 }
 

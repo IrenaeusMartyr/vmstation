@@ -32,6 +32,8 @@ export const game = {
   validTimezone(tz: unknown): tz is string {
     return false;
   },
+  /** The proxy check and the search for alternate accounts. `seen`: the accounts the browser has signed in with */
+  checkConnection(p: Player, seen: readonly string[]): void {},
   playerConnected(p: Player): void {},
   playerDisconnected(p: Player): void {},
   /** An admin opened or closed the web admin panel, which is a connection of its own and not a player */

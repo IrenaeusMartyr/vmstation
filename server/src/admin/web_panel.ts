@@ -13,7 +13,11 @@ import { db, type PastRound, type RoundRecords } from "../database/db";
 import { ADDRESS_LOG, LOG_DIR, readLogFile } from "../log";
 import { world } from "../engine/world";
 import { escapeHtml, type Atom } from "../engine/atom";
+import type { Mob } from "../engine/mob";
 import { Movable } from "../engine/movable";
+import { Camera } from "../game/machinery/camera";
+import { cameranet } from "../game/silicon/cameranet";
+import { prompts } from "../game/input";
 import { PanelCamera } from "../game/mobs/panel_camera";
 import { addVerb, adminContextItems, runVerb } from "../game/verbs";
 import { registerUI } from "../game/ui";
@@ -52,6 +56,9 @@ export function openPanel(p: Player) {
   camera.onMoved = () => setWatching(p, true);
   camera.onPicked = (A) => runVerb(p, "context", { id: A.id });
   p.mob = camera;
+  // The map is for using what it shows. Admin AI Interact switches that off
+  p.aiInteract = true;
+  camera.hasUnlimitedSiliconPrivilege = true;
   world.panels.add(p);
   sendPanelState(p);
   if (p.isAdmin()) openAdminPanel(p);
@@ -82,6 +89,62 @@ function setWatching(p: Player, open: boolean) {
   sendPanelState(p);
 }
 
+// ---- the camera feeds ----
+const cameraName = (C: Camera) => C.cTag ?? C.name;
+/** The network whose cameras a panel goes through, and the camera it was last on */
+const feeds = new WeakMap<Player, { network: string | null; camera: Camera | null }>();
+function feedState(p: Player) {
+  let f = feeds.get(p);
+  if (!f) feeds.set(p, (f = { network: null, camera: null }));
+  return f;
+}
+function feedOf(p: Player): AdminPanelPacket["feed"] {
+  const { network, camera } = feedState(p);
+  const on = camera && !camera.destroyed && camera.getTurf() === p.mob?.getTurf();
+  return { network, camera: on ? cameraName(camera) : null };
+}
+/** The cameras of a network, or every one, by name */
+function camerasOn(network: string | null): Camera[] {
+  return [...cameranet.cameras]
+    .filter((C): C is Camera => C instanceof Camera && !C.destroyed && !!C.getTurf() && (network === null || C.network.includes(network)))
+    .sort((a, b) => cameraName(a).localeCompare(cameraName(b), undefined, { numeric: true }));
+}
+/** A camera in a cyborg or an assembly goes where that goes */
+function watchCamera(p: Player, C: Camera | undefined) {
+  const eye = panelCameraOf(p);
+  if (!eye || !C) return;
+  feedState(p).camera = C;
+  if (C.loc?.isTurf()) eye.forceMove(C);
+  else eye.follow(C);
+}
+async function chooseNetwork(p: Player) {
+  if (!p.mob) return;
+  const all = "every network";
+  const names = [...new Set(camerasOn(null).flatMap((C) => C.network))].sort();
+  const chosen = await prompts.choose(p.mob, "Which camera network would you like to view?", [all, ...names]);
+  if (!chosen || !p.checkRights(R_ADMIN)) return;
+  const f = feedState(p);
+  f.network = chosen === all ? null : chosen;
+  watchCamera(p, camerasOn(f.network)[0]);
+}
+async function chooseCamera(p: Player) {
+  if (!p.mob) return;
+  const cameras = new Map<string, Camera>();
+  for (const C of camerasOn(feedState(p).network)) cameras.set(`${cameraName(C)}${C.canUse() ? "" : " (Deactivated)"}${cameras.has(cameraName(C)) ? ` #${C.id}` : ""}`, C);
+  const chosen = await prompts.choose(p.mob, "Which camera should the map look through?", [...cameras.keys()]);
+  if (chosen && p.checkRights(R_ADMIN)) watchCamera(p, cameras.get(chosen));
+}
+function stepCamera(p: Player, by: 1 | -1) {
+  const { network, camera } = feedState(p);
+  const cameras = camerasOn(network);
+  const at = camera ? cameras.indexOf(camera) : -1;
+  watchCamera(p, cameras[at < 0 ? (by > 0 ? 0 : cameras.length - 1) : (at + by + cameras.length) % cameras.length]);
+}
+// A click on a camera looks through it, as an AI's does
+world.events.on("cameraAttackAI", (C: Camera, user: Mob) => {
+  if (user instanceof PanelCamera && user.client) watchCamera(user.client, C);
+});
+
 const sentStates = new WeakMap<Player, string>();
 function sendPanelState(p: Player) {
   const camera = panelCameraOf(p);
@@ -92,6 +155,7 @@ function sendPanelState(p: Player) {
     canMap: p.checkRights(R_ADMIN),
     mapOpen: p.watching,
     place: T && p.checkRights(R_ADMIN) ? { area: T.area.name, x: T.x, y: T.y, z: T.z, following: camera?.following?.name ?? null } : null,
+    feed: p.checkRights(R_ADMIN) ? feedOf(p) : null,
     levels: world.levels.map((L) => ({ z: L.z, name: L.name })),
   };
   const json = JSON.stringify(state);
@@ -141,6 +205,16 @@ registerUI("panel", (p, action, params) => {
       if (T && p.checkRights(R_ADMIN)) camera.forceMove(T);
       return;
     }
+    case "network":
+      if (p.checkRights(R_ADMIN)) void chooseNetwork(p);
+      return;
+    case "camera":
+      if (p.checkRights(R_ADMIN)) void chooseCamera(p);
+      return;
+    case "next_camera":
+    case "last_camera":
+      if (p.checkRights(R_ADMIN)) stepCamera(p, action === "next_camera" ? 1 : -1);
+      return;
     case "darkness":
       camera.toggleDarkness();
       return;

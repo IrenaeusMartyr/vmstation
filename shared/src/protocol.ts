@@ -527,6 +527,8 @@ export interface AdminPanelPacket {
   /** The map is open: the server is sending it */
   mapOpen: boolean;
   place: { area: string; x: number; y: number; z: number; following: string | null } | null;
+  /** The camera network being gone through (null for every one), and the camera the map looks through now */
+  feed: { network: string | null; camera: string | null } | null;
   levels: { z: number; name: string }[];
 }
 

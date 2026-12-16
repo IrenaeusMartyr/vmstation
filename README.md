@@ -8,14 +8,14 @@ Go to the website, sign in with Discord, play. No BYOND, no DreamSeeker, no 2003
 www.vmstation.net/signin       sign in (discord)
 www.vmstation.net/game         the game
 www.vmstation.net/wiki         the wiki
-www.vmstation.net/map-editor   the map editor, to download
+www.vmstation.net/map-editor   the map editor
 ```
 
 * **Want your own server?** The [installation wizard](#setting-up-a-server-debian-13) turns a new Debian machine into a
   running server: the packages, the database, the firewall, the certificate and the game itself.
 * **Want to learn the game, or work on it?** The [wiki](#the-wiki) has guides to playing, hosting, mapping, spriting and
   the code. It comes with the game, at `/wiki`.
-* **Want to make maps?** The [map editor](#the-map-editor) runs in your browser, on your own computer.
+* **Want to make maps?** The [map editor](#the-map-editor) runs in your browser, at `/map-editor`.
 
 ## Layout
 
@@ -30,7 +30,7 @@ www.vmstation.net/map-editor   the map editor, to download
 | `build/` | shell scripts: build, run, dev, test, setup-db, map-editor, mapedit, uninstall |
 | `build/install/` | what sets a server up and keeps it up to date: the installation wizard, update-server, install, install-service |
 | `tools/scripts/port-scripts/` | the scripts that converted the DM codebase (dmi/dmm/dm -> png/json) |
-| `tools/web-map-editor/` | map editor for the json maps, in the browser (`build/map-editor.sh`), and the download of it |
+| `tools/web-map-editor/` | map editor for the json maps, in the browser (`build/map-editor.sh`, and `/map-editor` on the website) |
 | `tools/map-editor/` | python/tkinter map editor for the json maps (`build/mapedit.sh <map.json>`) |
 | `tools/setup_env.py` | the questionnaire that writes your `.env.local` |
 | `tools/scripts/wiki/` | the importer that pulled the 2019 /tg/station wiki pages from the Internet Archive |
@@ -44,7 +44,7 @@ tkinter map editor and the conversion scripts.
 
 ```bash
 build/install/install.sh          # npm install
-build/build.sh            # build the client, the wiki and the map editor's download, typecheck the server
+build/build.sh            # build the client, the wiki and the website's map editor, typecheck the server
 build/run.sh              # run the server. type `help` for console commands
 ```
 
@@ -169,7 +169,7 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
   then set `VMSTATION_DB_ENABLED=true`. To bring an existing database up to date, import `server/database/schema.sql`
   again: it only adds and renames columns (revision 1.3 renamed every `ckey` column to `userkey`). With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
-* **Links:** wiki, rules, source code and the bug report url are the `VMSTATION_LINK_*` settings.
+* **Links:** wiki, rules, source code and the bug report url are the `VMSTATION_LINK_*` settings. A donation address goes in `VMSTATION_XMR_WALLET`.
 * **Game:** the bomb cap, poll playtime minimum, random events, the away mission list and how long the
   gateway takes to warm up are in the game section of `.env`.
 
@@ -177,12 +177,12 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
 
 There are two ways to get it, and they save the same files:
 
-* **Download it** from `/map-editor` on the website (linked from the sign-in page). Unpack it and open the `index.html`
-  inside. It holds every map, sprite and type, so there is nothing to install and no connection needed, and none of it
-  runs on the server. Saving gives you the map's file.
+* **On the website**, at `/map-editor` (linked from the sign-in page). It has every map, sprite and type, some 40 MB, which
+  go into the browser's storage the first time and are only fetched again once they change. It runs in the browser, and
+  what you save stays there too: File > *Download to this computer* gives you the map's file.
 * **From the source code**, `build/map-editor.sh` opens it on the maps in `server/data/maps`.
 
-`build/build.sh` makes the download (`build/map-editor.sh --package` makes only that). `tools/web-map-editor/README.md`
+`build/build.sh` makes the website's (`build/map-editor.sh --site` makes only that). `tools/web-map-editor/README.md`
 has its tools and keys, and the wiki's Guide to mapping the rest.
 
 ## The wiki

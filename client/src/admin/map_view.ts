@@ -1,6 +1,7 @@
 // The admin panel's map: the game's own view of a place, looked at through a camera that is not in the round. The
-// arrows or WASD pan it. A click lists what can be done to what is under the mouse, Shift and a click examines it, and
-// a double click follows it
+// arrows or WASD pan it. It is used as an AI uses its cameras: a click works a door, a machine or a console, Shift, Ctrl
+// and Alt do to it what they do for an AI, and a click on a camera looks through that one. The right button lists what
+// can be done to a thing, and a double click follows somebody
 import Phaser from "phaser";
 import { NORTH, SOUTH, EAST, WEST, type AdminPanelPacket, type FramePacket, type FxPacket, type HelloPacket, type HudPacket, type RadialPacket, type RunechatPacket } from "@vmstation/shared";
 import { h } from "../ui/dom";
@@ -24,10 +25,14 @@ const TOOLS: [label: string, verb: string, title: string][] = [
   ["View range", "toggle_view_range", "See more or less of the map at once"],
 ];
 
+const HELP = "Click a door, a machine or a camera to use it. Airlocks: Shift opens and closes, Ctrl bolts, Alt electrifies, Ctrl+Shift is emergency access. Right-click for the menu, double-click somebody to follow them";
+
 export class MapView {
   private scene: MapScene | null = null;
   private readonly pending: ((s: MapScene) => void)[] = [];
   private readonly place = h("span", { class: "admin-place" });
+  private readonly network = h("button", { title: "Choose the camera network to go through", onclick: () => net.ui("panel", "network") });
+  private readonly camera = h("button", { title: "Choose a camera of this network", onclick: () => net.ui("panel", "camera") });
   private readonly levels = h("select", { title: "Level", onchange: () => net.ui("panel", "level", { z: Number(this.levels.value) }) });
   private readonly held = new Set<string>();
 
@@ -36,7 +41,12 @@ export class MapView {
     const hint = h("div", { class: "hover-hint", hidden: true });
     pane.append(
       h("div", { class: "admin-map-tools" }, this.levels, ...TOOLS.map(([label, verb, title]) => h("button", { title, onclick: () => net.verb(verb) }, label)),
-        h("button", { title: "Show or hide the dark", onclick: () => net.ui("panel", "darkness") }, "Darkness"), this.place),
+        h("button", { title: "Show or hide the dark", onclick: () => net.ui("panel", "darkness") }, "Darkness"),
+        h("button", { title: "Whether clicks use what they land on", onclick: () => net.verb("toggle_AI_interact") }, "Use devices on/off"),
+        h("span", { class: "admin-feeds" }, this.network,
+          h("button", { title: "The camera before this one", onclick: () => net.ui("panel", "last_camera") }, "\u25C0"), this.camera,
+          h("button", { title: "The next camera", onclick: () => net.ui("panel", "next_camera") }, "\u25B6")),
+        h("i", { class: "fas fa-question-circle admin-map-help", title: HELP }), this.place),
       view,
     );
     view.append(hint);
@@ -102,6 +112,8 @@ export class MapView {
     if (!d) return;
     const at = d.place;
     this.place.textContent = at ? `${at.following ? `Following ${at.following}: ` : ""}${at.area} (${at.x}, ${at.y}, ${at.z})` : "";
+    this.network.textContent = `Network: ${d.feed?.network ?? "all"}`;
+    this.camera.textContent = d.feed?.camera ?? "Camera...";
     if (this.levels.options.length !== d.levels.length) this.levels.replaceChildren(...d.levels.map((l) => h("option", { value: String(l.z) }, `${l.z}: ${l.name}`)));
     if (at && document.activeElement !== this.levels) this.levels.value = String(at.z);
   }

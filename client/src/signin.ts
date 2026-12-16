@@ -1,10 +1,12 @@
 // The sign in page. discord only (plus a dev login on testing servers).
 // Shows your ban if you're banned, links to the wiki and source code
 import "./styles/base.css";
+import "./styles/ui-themes.css";
 import "./styles/signin.css";
 import type { ServerScheduleInfo } from "@vmstation/shared";
 import { h, clear } from "./ui/dom";
 import { scheduleBox } from "./ui/schedule";
+import { titleCanvas } from "./ui/title_screen";
 
 interface Me {
   signedIn: boolean;
@@ -37,9 +39,8 @@ async function main() {
   const code = params.get("error");
   const error = code ? errors[code] ?? "Sign-in failed. Try again." : null;
   clear(root);
-  const box = h("div", { class: "signin-box" },
-    h("img", { class: "logo", src: "/vm-logo.png", alt: "/vm/station" }),
-    h("h1", null, cfg.serverName),
+  const p = (...c: (Node | string)[]) => h("p", null, ...c);
+  const box = h("div", { class: "win-body" },
     h("div", { class: "subtitle" }, "Space Station 13, in your browser. No BYOND required."),
     h("div", { class: "players" }, `${cfg.players} / ${cfg.maxPlayers} players online`),
     error ? h("div", { class: "error" }, error) : null,
@@ -52,7 +53,7 @@ async function main() {
   if (cfg.guildOnly && !(me.signedIn && me.ban)) {
     box.append(h("div", { class: "guild" },
       h("div", null, "This server is for members of our Discord server."),
-      cfg.guildInvite ? h("a", { class: "btn guild-invite", href: cfg.guildInvite, target: "_blank", rel: "noopener" }, "Join our Discord server") : null,
+      cfg.guildInvite ? h("a", { class: "link", href: cfg.guildInvite, target: "_blank", rel: "noopener" }, "Join our Discord server") : null,
     ));
   }
   if (me.signedIn && me.ban) {
@@ -67,38 +68,59 @@ async function main() {
         b.kind === "cluwne" ? h("div", { class: "honk" }, "You can still play... as a cluwne. HONK.") : h("div", null, "You can appeal on the forums/discord."),
       ),
     );
-    if (b.kind === "cluwne") box.append(h("a", { class: "btn play", href: "/game" }, "Accept your fate"));
+    if (b.kind === "cluwne") box.append(p(playLink("Accept your fate")));
   } else if (me.signedIn) {
     box.append(
       h("div", { class: "who" }, me.avatar ? h("img", { src: me.avatar, class: "avatar" }) : null, `Signed in as ${me.name} (${me.userkey})`),
-      closed && !me.rank ? h("span", { class: "btn play closed" }, "Closed") : h("a", { class: "btn play", href: "/game" }, closed ? "Play (admins only)" : "Play"),
-      h("button", { class: "btn small", onclick: async () => { await fetch("/auth/logout", { method: "POST" }); location.reload(); } }, "Sign out"),
+      p(closed && !me.rank ? h("span", { class: "linkOff" }, "Closed") : playLink(closed ? "Play Game (admins only)" : "Play Game")),
+      p(h("button", { onclick: async () => { await fetch("/auth/logout", { method: "POST" }); location.reload(); } }, "Sign Out")),
     );
   } else {
-    if (cfg.discord) box.append(h("a", { class: "btn discord", href: "/auth/discord" }, "Sign in with Discord"));
+    if (cfg.discord) box.append(p(h("a", { class: "link", href: "/auth/discord" }, "Sign in with Discord")));
     else box.append(h("div", { class: "notice" }, "Discord login isn't configured on this server yet (VMSTATION_DISCORD_CLIENT_ID and VMSTATION_DISCORD_CLIENT_SECRET in .env.local)."));
     if (me.devLogin) {
       const input = h("input", { placeholder: "test name", maxlength: "30" }) as HTMLInputElement;
       const go = async () => {
         const r = await fetch("/auth/dev", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: input.value || "tester" }) });
-        if (r.ok) location.href = "/game";
+        if (r.ok) location.reload();
       };
       input.addEventListener("keydown", (e) => e.key === "Enter" && go());
-      box.append(h("div", { class: "devlogin" }, h("div", { class: "label" }, "Testing server: dev login"), input, h("button", { class: "btn small", onclick: go }, "Go")));
+      box.append(h("div", { class: "devlogin" }, h("div", { class: "label" }, "Testing server: dev login"), input, h("button", { onclick: go }, "Go")));
     }
   }
+  const out = (text: string, href: string) => h("a", { class: "link", href, target: "_blank", rel: "noopener" }, text);
   box.append(
+    h("hr"),
     h("div", { class: "links" },
-      h("a", { href: cfg.links.wiki, target: "_blank" }, "Wiki"),
-      h("a", { href: "/map-editor" }, "Map Editor"),
-      h("a", { href: cfg.links.sourceCode, target: "_blank", rel: "noopener" }, "Source Code"),
-      h("a", { href: cfg.links.rules, target: "_blank" }, "Rules"),
-      h("a", { href: cfg.links.bugReport, target: "_blank", rel: "noopener" }, "Report a Bug"),
-      cfg.links.discord ? h("a", { href: cfg.links.discord, target: "_blank", rel: "noopener" }, "Discord") : null,
+      out("Wiki", cfg.links.wiki),
+      out("Rules", cfg.links.rules),
+      out("Map Editor", "/map-editor"),
+      out("Source Code", cfg.links.sourceCode),
+      out("Report a Bug", cfg.links.bugReport),
+      cfg.links.discord ? out("Discord", cfg.links.discord) : null,
     ),
+    cfg.links.xmr ? donations(cfg.links.xmr) : "",
     h("div", { class: "license" }, "AGPLv3. Art & sounds CC BY-SA 3.0 from /tg/station and friends."),
   );
-  root.append(box);
+  root.append(
+    titleCanvas({ class: "title-screen" }),
+    h("main", { class: "win theme-browser signin-window" }, h("h1", { class: "win-title" }, cfg.serverName), box),
+  );
+}
+
+/** Opens the game in a tab of its own, and leaves this page as it is */
+const playLink = (text: string) => h("a", { class: "link linkOn", href: "/game", target: "_blank", rel: "noopener" }, text);
+
+/** The server's Monero wallet: a link that opens the visitor's own wallet, and the address to copy */
+function donations(address: string) {
+  const copy = h("button", { onclick: async () => {
+    await navigator.clipboard.writeText(address);
+    copy.textContent = "Copied";
+  } }, "Copy");
+  return h("div", { class: "donations" },
+    h("a", { class: "link", href: `monero:${address}` }, "Donate XMR"), copy,
+    h("code", null, address),
+  );
 }
 
 /** What's left of a ban: days, hours, minutes and seconds */

@@ -46,7 +46,7 @@ Right-click a tile to inspect it whatever the tool.
 
 The editor reads the server's type tree, `server/data/types`, and adds what the server makes up in code:
 
-* Types made with `defineType`/`patchType` (the dwarves' smithing, the powersuit modules...) come from `code_types.json`, which `dump_types.ts` writes by loading the server's code (`cd server && npx tsx ../tools/map-editor/dump_types.ts`). The editor runs it in the background whenever the file is missing or older than `server/src` or the type tree (or from Map > Reload server types). It isn't tracked.
+* Types made with `defineType`/`patchType` (the dwarves' smithing...) come from `code_types.json`, which `dump_types.ts` writes by loading the server's code (`cd server && npx tsx ../tools/map-editor/dump_types.ts`). The editor runs it in the background whenever the file is missing or older than `server/src` or the type tree (or from Map > Reload server types). It isn't tracked.
 * The pipe colour, visibility and layer helpers (`/obj/machinery/atmospherics/pipe/simple/supply/hidden/layer1` and the rest) are made the way `atmos/pipes.ts` makes them.
 
 ## Tests

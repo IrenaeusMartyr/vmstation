@@ -220,6 +220,7 @@ export class StationRoom extends Room {
     info(`${player.userkey} joined`);
     game.playerConnected(player);
     void reportBannedAccounts(player, seen);
+    game.checkConnection(player, seen);
   }
 
   /**
