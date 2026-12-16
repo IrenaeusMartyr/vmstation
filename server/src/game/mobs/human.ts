@@ -230,6 +230,33 @@ export class Carbon extends Living {
   override canMobMousedown(object: Atom | null, params: Record<string, number>): Item | null {
     return this.getActiveHeld()?.canItemMouseDown(object, params) ?? null;
   }
+  /** attacked_by(): the limb that was hit, which may bleed on what's worn on the head, and may come off */
+  override attackedBy(I: Item, user: Mob) {
+    const aimed = checkZone(user.zoneSelected);
+    // missing limb? we select the first bodypart (you can never have zero, because of chest)
+    const affecting = this.getBodypart(user === this ? aimed : ranZone(user.zoneSelected)) ?? this.bodyparts[0];
+    this.lastAttacker = user.userkey;
+    log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} attacked ${this.userkey ?? "npc"}/${this.name} with ${I.name} (${I.force} ${I.damtype}, ${affecting.bodyZone})`);
+    this.sendItemAttackMessage(I, user, affecting.name);
+    if (!I.force) return;
+    this.applyDamage(I.force, I.damtype as DamageKind, affecting.bodyZone);
+    if (I.damtype === "brute" && affecting.status === BODYPART_ORGANIC && prob(33)) {
+      this.bloodyMeleeHit(I, user);
+      if (affecting.bodyZone === "head") {
+        for (const slot of ["wear_mask", "neck", "head"] as const) {
+          const worn = this.getSlot(slot);
+          if (worn) world.events.emit("addMobBlood", worn, this);
+        }
+        this.updateIcon();
+      }
+    }
+    // dismemberment
+    if (prob(speciesHooks.dismembermentChance(I, affecting)) && affecting.dismember(I.damtype)) {
+      world.events.emit("addMobBlood", I, this);
+      this.getTurf()?.playSound(speciesHooks.dismemberSound(I), 80, true);
+    }
+    world.events.emit("meleeHit", this, I, user, affecting.bodyZone);
+  }
   /** check_limb_hit(): when a limb is missing the damage is actually passed to the chest */
   override checkLimbHit(hitZone: string): string | null {
     return this.getBodypart(hitZone) ? hitZone : "chest";

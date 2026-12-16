@@ -10,7 +10,7 @@ import { registerEvent } from "../events/events";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { landmarks, getAllHeads } from "../jobs";
-import { priorityAnnounce, messageAdmins } from "../announce";
+import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
 import { mindOf } from "../mind";
@@ -81,7 +81,7 @@ class SpaceDragonEvent extends GhostRole {
     mind.specialRole = "Space Dragon";
     mind.addAntagDatum(new SpaceDragonAntag(S));
     S.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
-    messageAdmins(`${e(selected.userkey)} has been made into a Space Dragon by an event.`);
+    messageAdminsHtml(`${e(selected.userkey)} has been made into a Space Dragon by an event.`);
     log(LogCategory.Game, `${selected.userkey} was spawned as a Space Dragon by an event.`);
     this.spawnedMobs.push(S);
     return SpawnStatus.Successful;

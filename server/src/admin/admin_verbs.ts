@@ -211,12 +211,12 @@ async function giveSpell(p: Player, T: Mob) {
   if (!S) return;
   tally("Give Spell");
   log(LogCategory.Admin, `${usrName(p)} gave ${keyName(T)} the spell ${S}.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} gave ${e(keyName(T))} the spell ${e(S)}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} gave ${e(keyName(T))} the spell ${e(S)}.</span>`);
   const spell = createSpell(spellList.get(S)!);
   if (T.mind) mindAddSpell(T, spell);
   else {
     addSpell(T, spell);
-    messageAdmins("<span class='danger'>Spells given to mindless mobs will not be transferred in mindswap or cloning!</span>");
+    messageAdminsHtml("<span class='danger'>Spells given to mindless mobs will not be transferred in mindswap or cloning!</span>");
   }
 }
 
@@ -229,7 +229,7 @@ async function removeSpellVerb(p: Player, T: Mob) {
   if (!S) return;
   mindRemoveSpell(T, S.type);
   log(LogCategory.Admin, `${usrName(p)} removed the spell ${S.name} from ${keyName(T)}.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} removed the spell ${e(S.name)} from ${e(keyName(T))}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} removed the spell ${e(S.name)} from ${e(keyName(T))}.</span>`);
   tally("Remove Spell");
 }
 
@@ -243,7 +243,7 @@ async function giveDisease(p: Player, T: Mob) {
   forceContractDisease(T, makeDisease(D), false);
   tally("Give Disease");
   log(LogCategory.Admin, `${usrName(p)} gave ${keyName(T)} the disease ${D}.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} gave ${e(keyName(T))} the disease ${e(D)}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} gave ${e(keyName(T))} the disease ${e(D)}.</span>`);
 }
 
 /** object_say(): OSay */
@@ -253,7 +253,7 @@ async function objectSay(p: Player, O: Obj) {
   if (!message) return;
   O.say(message);
   log(LogCategory.Admin, `${usrName(p)} made ${O.name} at ${areaCoord(O)} say "${message}"`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} made ${e(O.name)} at ${areaCoord(O)}. say "${e(message)}"</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} made ${e(O.name)} at ${e(areaCoord(O))}. say "${e(message)}"</span>`);
   tally("Object Say");
 }
 

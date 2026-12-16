@@ -20,7 +20,7 @@ test("shuttle status displays and examine text", async () => {
   assert.ok(d.examine(h).includes("The display is blank."));
   d.shuttleId = "nonexistent";
   d.process();
-  assert.equal(d.message1, "shutl?");
+  assert.match(d.maptext, /\|SHUTL\?\n$/);
   assert.ok(d.examine(h).some((l: string) => l.includes("Shuttle missing!")));
 
   // Pointed at the emergency shuttle, it follows the evac timer
@@ -29,14 +29,14 @@ test("shuttle status displays and examine text", async () => {
   SSshuttle.mode = ShuttleMode.Call;
   SSshuttle.timer = world.time + 6000;
   d.process();
-  assert.equal(d.message1, "-ETA-");
+  assert.match(d.maptext, /\|-ETA-\n\d\d:\d\d$/);
   assert.ok(d.examine(h).some((l: string) => l.includes(SSshuttle.emergency!.name) && l.includes("ETA: ")), d.examine(h).join("|"));
 
   // An evac display shows the same, and says it in its examine
   const ev = world.spawn<any>("/obj/machinery/status_display/evac", here);
   ev.stat = 0;
   ev.process();
-  assert.equal(ev.message1, "-ETA-");
+  assert.match(ev.maptext, /\|-ETA-\n\d\d:\d\d$/);
   assert.ok(ev.examine(h).some((l: string) => l.includes("ETA: ")));
   SSshuttle.mode = ShuttleMode.Idle;
 });

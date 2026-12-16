@@ -15,7 +15,7 @@ import { ChatType } from "@vmstation/shared";
 import type { Mob } from "../../engine/mob";
 import type { Mind } from "../mind";
 import { addMoodEvent, clearMoodEvent } from "../mood";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";
@@ -269,7 +269,7 @@ export abstract class AntagDatum extends Datum {
 
   /** admin_add(): an admin made someone into this. Some ask the admin first, so the traitor panel waits */
   adminAdd(newOwner: Mind, admin: Mob): void | Promise<void> {
-    messageAdmins(`${escapeHtml(keyName(admin))} made ${escapeHtml(keyName(newOwner.current))} into ${escapeHtml(this.name)}.`);
+    messageAdminsHtml(`${escapeHtml(keyName(admin))} made ${escapeHtml(keyName(newOwner.current))} into ${escapeHtml(this.name)}.`);
     log(LogCategory.Admin, `${keyName(admin)} made ${keyName(newOwner.current)} into ${this.name}.`);
     newOwner.addAntagDatum(this);
   }
@@ -277,7 +277,7 @@ export abstract class AntagDatum extends Datum {
   /** admin_remove() */
   adminRemove(admin: Mob | null): void {
     if (!admin) return;
-    messageAdmins(`${escapeHtml(keyName(admin))} has removed ${escapeHtml(this.name)} antagonist status from ${escapeHtml(keyName(this.owner?.current))}.`);
+    messageAdminsHtml(`${escapeHtml(keyName(admin))} has removed ${escapeHtml(this.name)} antagonist status from ${escapeHtml(keyName(this.owner?.current))}.`);
     log(LogCategory.Admin, `${keyName(admin)} has removed ${this.name} antagonist status from ${keyName(this.owner?.current)}.`);
     this.onRemoval();
   }

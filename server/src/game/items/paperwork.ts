@@ -507,7 +507,7 @@ registerUI("bookcase", (p, action, params) => {
 });
 
 /** The library computer: search the archive (database), print books, upload a held book */
-/** The station manuals. The original opened the tg wiki in a browser popup, we open our own /wiki in an in-game window */
+/** The station manuals. The original opened the tg wiki in a browser popup, we open its page on our own /wiki */
 export class WikiManual extends Book {
   override type = "/obj/item/book/manual/wiki";
   pageLink = "";
@@ -515,7 +515,7 @@ export class WikiManual extends Book {
     if (!this.pageLink) return super.attackSelf(user);
     if (!user.canRead(this)) return;
     const [page, hash] = this.pageLink.split("#");
-    user.client?.openWindow({ id: `wiki:${this.id}`, kind: "iframe", title: this.title || this.name, width: 970, height: 710, data: { url: `/wiki/${encodeURIComponent(page)}${hash ? `#${encodeURIComponent(hash)}` : ""}` } });
+    user.client?.send("open:link", { url: `/wiki/${encodeURIComponent(page)}${hash ? `#${encodeURIComponent(hash)}` : ""}` });
     this.readBy(user);
   }
 }

@@ -13,7 +13,7 @@ import { Machinery } from "./machinery";
 import { SSfastprocess } from "../../controllers/subsystems";
 import { Wires, isWireTool, WIRE_BOOM, WIRE_UNBOLT, WIRE_ACTIVATE, WIRE_DELAY, WIRE_PROCEED } from "../wires";
 import { explosion } from "../explosion";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { notifyGhosts } from "../mobs/observer";
 import { Living } from "../mobs/living";
 import { Countdown } from "../effects/countdown";
@@ -142,7 +142,7 @@ class SyndicateBombWires extends Wires {
     if (B.isType("/obj/machinery/syndicatebomb/training")) return;
     const T = B.getTurf();
     log(LogCategory.Game, `${B.name} was detonated via boom wire at ${areaCoord(T)}.`);
-    messageAdmins(`A ${e(B.name)} was detonated via boom wire at ${areaCoord(T)}.`);
+    messageAdminsHtml(`A ${e(B.name)} was detonated via boom wire at ${e(areaCoord(T))}.`);
   }
 }
 

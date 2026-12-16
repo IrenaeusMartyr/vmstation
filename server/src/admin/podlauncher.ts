@@ -16,7 +16,7 @@ import { log, LogCategory } from "../log";
 import { prompts } from "../game/input";
 import { registerUI } from "../game/ui";
 import { addVerb } from "../game/verbs";
-import { messageAdmins } from "../game/announce";
+import { messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
 import { deadchatBroadcast } from "../game/speech";
 import { getpois } from "../game/mobs/ghost_verbs";
@@ -248,7 +248,7 @@ export class CentcomPodLauncher implements ClickIntercept {
         M.forceMove(T);
         // AREACOORD(A): the area's own coordinates are its first turf's
         log(LogCategory.Admin, `${keyName(M)} jumped to ${areaCoord(turfs[0])}`);
-        messageAdmins(`${e(keyName(M))} jumped to ${e(areaCoord(turfs[0]))}`);
+        messageAdminsHtml(`${e(keyName(M))} jumped to ${e(areaCoord(turfs[0]))}`);
         return true;
       }
       case "teleportBack": {
@@ -260,7 +260,7 @@ export class CentcomPodLauncher implements ClickIntercept {
         }
         M.forceMove(this.oldTurf);
         log(LogCategory.Admin, `${keyName(M)} jumped to ${areaCoord(this.oldTurf)}`);
-        messageAdmins(`${e(keyName(M))} jumped to ${e(areaCoord(this.oldTurf))}`);
+        messageAdminsHtml(`${e(keyName(M))} jumped to ${e(areaCoord(this.oldTurf))}`);
         return true;
       }
 
@@ -659,7 +659,7 @@ export class CentcomPodLauncher implements ClickIntercept {
     }
     const msg = `launched ${podString}${whomString}.${delayString}${damageString}${explosionString}`;
     const usr = this.holder.mob ? keyName(this.holder.mob) : this.holder.userkey;
-    messageAdmins(`${e(usr)} ${e(msg)} in ${e(areaCoord(this.specificTarget))}.`);
+    messageAdminsHtml(`${e(usr)} ${e(msg)} in ${e(areaCoord(this.specificTarget))}.`);
     for (const M of whoDyin) if (M.userkey) adminTicketLog(M.userkey, `${usr} ${msg}`);
   }
 }

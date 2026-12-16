@@ -11,7 +11,7 @@ import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
 import { shuttleTemplates, templateShuttleId, type ShuttleTemplate } from "./templates";
 import type { ArrivalsShuttle } from "./arrivals";
-import { Shuttle, DockingPort, RandomDock, docks, hyperspaceSound, ShuttleMode, transit, shuttleHooks, SHUTTLE_RIPPLE_TIME, DockStatus, reserveTransit } from "./shuttle";
+import { Shuttle, DockingPort, RandomDock, docks, hyperspaceSound, ShuttleMode, transit, shuttleHooks, SHUTTLE_RIPPLE_TIME, PARALLAX_LOOP_TIME, LaunchStatus, DockStatus, reserveTransit } from "./shuttle";
 import { priorityAnnounce, minorAnnounce, messageAdmins, AnnounceType, security, SEC_LEVELS, type SecLevel } from "../announce";
 import { info, warn, log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
@@ -78,7 +78,9 @@ class ShuttleSubsystem extends Subsystem {
   timer = 0;
   private lastTimerLength = 0;
   /** engine_coeff */
-  engineCoeff = 1;
+  get engineCoeff(): number {
+    return this.emergency?.engineCoeff ?? 1;
+  }
   /** Time taken for the emergency shuttle to reach the station when called */
   emergencyCallTime = EMERGENCY_CALL_TIME;
   /** Time taken for the emergency shuttle to leave again once it has docked */
@@ -661,6 +663,11 @@ class ShuttleSubsystem extends Subsystem {
         break;
       case ShuttleMode.Escape:
         if (this.soundPlayed && timeLeft <= HYPERSPACE_END_TIME) hyperspaceSound(sh, "end");
+        if (timeLeft <= PARALLAX_LOOP_TIME) {
+          // parallax_slowdown(), the pods' too
+          sh.parallaxMovedir = 0;
+          for (const M of this.shuttles.values()) if (M.launchStatus === LaunchStatus.EndgameLaunched && M.portType === "/obj/docking_port/mobile/pod") M.parallaxMovedir = 0;
+        }
         if (timeLeft <= 0) {
           // Each escape pod to its own dock at CentCom
           for (const M of [...this.shuttles.values()]) if (M !== sh) M.onEmergencyDock();
@@ -728,6 +735,13 @@ world.events.on("securityLevel", (level: SecLevel, old: SecLevel) => {
   }
 });
 shuttleHooks.messageAdmins = messageAdmins;
+shuttleHooks.modEmergencyTimer = (sh, multiple) => {
+  if (sh !== SSshuttle.emergency) return false;
+  // in_flight(), which for this one is also the way out
+  const flying = [ShuttleMode.Call, ShuttleMode.Recall, ShuttleMode.Prearrival, ShuttleMode.Escape];
+  if (flying.includes(SSshuttle.mode)) SSshuttle.modTimer(multiple);
+  return true;
+};
 shuttleHooks.deregister = (sh) => {
   for (const [id, M] of SSshuttle.shuttles) if (M === sh) SSshuttle.shuttles.delete(id);
 };

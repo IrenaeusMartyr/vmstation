@@ -1215,4 +1215,118 @@ test("featurefix", async () => {
       SSticker.phase = phase;
     }
   }
+
+  // A welding mask covers the mouth only while it's down
+  {
+    const H = world.spawn<any>("/mob/living/carbon/human", here);
+    const mask = world.spawn<any>("/obj/item/clothing/head/welding", here);
+    assert.ok(H.equipToSlot(mask, "head", true));
+    const covered = mask.flagsCover;
+    assert.ok(covered);
+    mask.attackSelf(H);
+    assert.deepStrictEqual([mask.up, mask.flagsCover], [true, 0], "up");
+    mask.attackSelf(H);
+    assert.deepStrictEqual([mask.up, mask.flagsCover], [false, covered], "and down again");
+    for (const x of [mask, H]) x.qdel();
+  }
+
+  // Blood from the limb that's hit, and the colour of whoever loses it
+  {
+    const decals = () => here.contents.filter((c: any) => c.isType?.("/obj/effect/decal/cleanable"));
+    const clean = () => decals().forEach((c: any) => c.qdel());
+    const random = Math.random;
+    clean();
+    const H = world.spawn<any>("/mob/living/carbon/human", here);
+    const M = world.spawn<any>("/mob/living/carbon/human", here);
+    const bar = world.spawn<any>("/obj/item/crowbar", here);
+    M.putInHands(bar);
+    M.zoneSelected = "chest";
+    bar.force = 20;
+    try {
+      Math.random = () => 0.01;
+      H.attackedBy(bar, M);
+    } finally {
+      Math.random = random;
+    }
+    assert.ok(H.getBruteLoss() > 0);
+    assert.ok(decals().some((c: any) => c.isType("/obj/effect/decal/cleanable/blood")), "blood on the floor");
+    clean();
+    const xeno = world.spawn<any>("/mob/living/carbon/alien/humanoid/hunter", here);
+    world.events.emit("addSplatterFloor", xeno, here, false);
+    assert.ok(decals().some((c: any) => c.isType("/obj/effect/decal/cleanable/xenoblood")), "an alien's is its own");
+    clean();
+    for (const x of [bar, M, H, xeno]) x.qdel();
+  }
+
+  // Status displays: upper case, with a message too long for its line scrolling past
+  {
+    const D = world.spawn<any>("/obj/machinery/status_display", here);
+    D.stat = 0;
+    D.setMessage("hi", "longer than a line");
+    D.process();
+    const lines = () => String(D.maptext).split("|").slice(1).join("|").split("\n");
+    assert.equal(lines()[0], "HI");
+    const first = lines()[1];
+    assert.ok("LONGER THAN A LINE".startsWith(first) && first.length === 5, first);
+    D.process();
+    assert.equal(lines()[1], "NGER ");
+    D.showPicture("ai_friend");
+    assert.equal(D.maptext, null);
+    D.qdel();
+    // An entertainment monitor shows its picture while there's power
+    const tv = world.spawn<any>("/obj/machinery/computer/security/telescreen/entertainment", here);
+    tv.stat = 0;
+    tv.updateIcon();
+    assert.equal(tv.iconState, "entertainment");
+    tv.stat = 2;
+    tv.updateIcon();
+    assert.notEqual(tv.iconState, "entertainment");
+    tv.qdel();
+  }
+
+  // The P.A.C.M.A.N. generators the game itself loads run on their fuel
+  {
+    const { Pacman } = await import("../src/game/power/port_gen");
+    const gen = world.spawn<any>("/obj/machinery/power/port_gen/pacman", here);
+    assert.ok(gen instanceof Pacman);
+    gen.qdel();
+    const { readFileSync } = await import("node:fs");
+    assert.match(readFileSync(new URL("../src/game/index.ts", import.meta.url), "utf8"), /import "\.\/power\/port_gen";/);
+  }
+
+  // A photo leaves out the area it was taken in
+  {
+    const cam = world.spawn<any>("/obj/item/camera", here);
+    const atoms = cam.cameraGetIcon([here], here, 96, 96);
+    assert.ok(atoms.length && !atoms.some((a: any) => a.icon === here.area.icon));
+    cam.qdel();
+  }
+
+  // Nol's icon is on a sheet of its own
+  {
+    const { LANGUAGE_SHEETS } = await import("@vmstation/shared");
+    const { LANGUAGES, languageIcon } = await import("../src/game/languages");
+    const H = world.spawn<any>("/mob/living/carbon/human", here);
+    const nol = LANGUAGES.dwarvish;
+    assert.ok(nol.iconFile in LANGUAGE_SHEETS || Object.values(LANGUAGE_SHEETS).includes(nol.iconFile as never));
+    assert.match(languageIcon("dwarvish", H), new RegExp(`licon licon-\\w+-${nol.icon}'`));
+    for (const L of Object.values(LANGUAGES)) assert.ok(JSON.stringify(LANGUAGE_SHEETS).includes(L.iconFile), `${L.name}'s icon`);
+    H.qdel();
+  }
+
+  // The admin log shows no tags, and a name can't put any in it
+  {
+    const { messageAdmins, messageAdminsHtml } = await import("../src/game/announce");
+    const seen: string[] = [];
+    const p: any = new Proxy({ userkey: "adm", key: "adm", connected: true } as any, { get: (t, k) => (k in t ? t[k] : k === "isAdmin" ? () => true : k === "toChat" ? (h: string) => seen.push(h) : () => undefined) });
+    const clients = world.clients;
+    (world as any).clients = () => [p];
+    try {
+      messageAdmins("<b>x</b>");
+      messageAdminsHtml("<b>x</b>");
+    } finally {
+      world.clients = clients;
+    }
+    assert.ok(seen[0].includes("&lt;b&gt;x") && seen[1].includes("<b>x</b>"));
+  }
 });

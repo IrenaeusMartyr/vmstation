@@ -9,7 +9,7 @@ import { AntagDatum, registerAntag } from "./antag";
 import { Objective } from "./objective";
 import { SpecialRole } from "./roles";
 import { deadchatBroadcast, MAX_MESSAGE_LEN } from "../speech";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { prompts } from "../input";
 import { englishList } from "../util";
@@ -72,7 +72,7 @@ export class Brainwashed extends AntagDatum {
     }
     brainwash(C, objectives);
     const objList = englishList(objectives);
-    messageAdmins(`${e(keyName(admin))} has brainwashed ${e(keyName(C))} with the following objectives: ${e(objList)}.`);
+    messageAdminsHtml(`${e(keyName(admin))} has brainwashed ${e(keyName(C))} with the following objectives: ${e(objList)}.`);
     log(LogCategory.Admin, `${keyName(admin)} has brainwashed ${keyName(C)} with the following objectives: ${objList}.`);
   }
 }

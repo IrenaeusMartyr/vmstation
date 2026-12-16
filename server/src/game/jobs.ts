@@ -13,7 +13,7 @@ import { Stat, type Mob } from "../engine/mob";
 import { Human, type SlotName } from "./mobs/human";
 import { speciesHooks } from "./mobs/species";
 import { Living } from "./mobs/living";
-import { messageAdmins } from "./announce";
+import { messageAdmins, messageAdminsHtml } from "./announce";
 import { Backbag, type Player } from "../net/player";
 import { JoblessRole } from "@vmstation/shared";
 import { log, LogCategory } from "../log";
@@ -485,7 +485,7 @@ export function checkPreferences(p: Player): boolean {
   p.ready = false;
   if (p.prefs.beSpecial.length) {
     log(LogCategory.Admin, `${p.userkey} just got booted back to lobby with no jobs, but antags enabled.`);
-    messageAdmins(`${escapeHtml(p.userkey)} just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.`);
+    messageAdminsHtml(`${escapeHtml(p.userkey)} just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.`);
   }
   return false;
 }

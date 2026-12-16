@@ -7,7 +7,7 @@ import { world } from "../engine/world";
 import type { Player } from "../net/player";
 import { log, LogCategory, info } from "../log";
 import { prompts } from "../game/input";
-import { messageAdmins } from "../game/announce";
+import { messageAdminsHtml } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { R_DEBUG, R_FUN, R_VAREDIT } from "./rights";
@@ -116,5 +116,5 @@ async function massmodifyVariables(p: Player, O: object, varName: string | null,
   const now = String((O as Record<string, unknown>)[variable]);
   info(`### MassVarEdit by ${p.userkey}: ${typeOf(O)} (A/R ${accepted}/${rejected}) ${variable}=${e(now)}`);
   log(LogCategory.Admin, `${keyName(usr)} mass modified ${originalName}'s ${variable} to ${now} (${accepted} objects modified)`);
-  messageAdmins(`${keyName(usr)} mass modified ${e(originalName)}'s ${e(variable)} to ${e(now)} (${accepted} objects modified)`);
+  messageAdminsHtml(`${e(keyName(usr))} mass modified ${e(originalName)}'s ${e(variable)} to ${e(now)} (${accepted} objects modified)`);
 }

@@ -5,7 +5,7 @@ import { playCinematic, preloadCinematic } from "./cinematic";
 import { RadialMenu } from "./radial";
 import Phaser from "phaser";
 import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, LightingPacket, RunechatPacket } from "@vmstation/shared";
-import { SOUTH } from "@vmstation/shared";
+import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, type StateDef } from "./icons";
 import { net } from "./net";
 import { Pictures } from "./pictures";
@@ -78,8 +78,10 @@ export function tileCenter(x: number, y: number) {
   return { x: (x - 1) * TILE + TILE / 2, y: -(y - 1) * TILE - TILE / 2 };
 }
 
-/** PARALLAX_LOOP_TIME: 2.5 seconds for a speed 1 layer to stream a whole 480 pixels past in hyperspace */
+/** PARALLAX_LOOP_TIME: 2.5 seconds for a speed 1 layer to stream its whole length past in hyperspace */
 const PARALLAX_LOOP_TIME_MS = 2500;
+/** The width and height of a parallax layer's picture */
+const PARALLAX_SIZE = 480;
 /** How long an animation waits for the atom it's for to arrive */
 const PENDING_ANIMATION_MS = 1000;
 /** PLANE_SPACE: space turfs */
@@ -302,6 +304,7 @@ export class MapScene extends Phaser.Scene {
       this.drawMask();
     }
     if (f.eye) {
+      this.setParallaxMovedir(f.eye.movedir ?? 0, !this.eye.x || f.eye.follow !== this.eye.follow);
       this.eye = { x: f.eye.x, y: f.eye.y, z: f.eye.z, follow: f.eye.follow, px: f.eye.px ?? 0, py: f.eye.py ?? 0 };
       this.drawMask();
     }
@@ -455,8 +458,13 @@ export class MapScene extends Phaser.Scene {
     v.maptext = undefined;
     if (s.maptext) {
       const m = /^(#[0-9a-fA-F]{3,6})\|/.exec(s.maptext);
-      const txt = this.make.text({ x: 0, y: 1, add: false, text: m ? s.maptext.slice(m[0].length) : s.maptext, style: { fontFamily: "monospace", fontSize: "7px", color: m ? m[1] : "#ffffff", align: "center", resolution: 3 } });
-      txt.setOrigin(0.5, 0.5);
+      // It goes where the atom's pixel offset puts it: on the wall, for what hangs on one
+      const px = s.px ?? 0;
+      const py = -(s.py ?? 0);
+      const at = s.maptextAt;
+      const txt = this.make.text({ x: at ? px + at.x - TILE / 2 : px, y: at ? py + TILE / 2 - at.y : py - 0.5, add: false, text: m ? s.maptext.slice(m[0].length) : s.maptext, style: { fontFamily: "monospace", fontSize: "7px", color: m ? m[1] : "#ffffff", align: "center", resolution: 3 } });
+      if (at) txt.setOrigin(0, 1);
+      else txt.setOrigin(0.5, 0.5);
       v.maptext = txt;
     }
     v.container.setVisible(!s.invisible);
@@ -635,8 +643,10 @@ export class MapScene extends Phaser.Scene {
   parallaxInfo: { planetX: number; planetY: number; stationZ: number; layers: number } | null = null;
   private parallaxLayers: { sprite: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image; speed: number; planet: boolean }[] = [];
   private parallaxLoading = false;
-  /** Hyperspace: the way the stars stream past, and since when */
-  private hyperspace: { dx: number; dy: number; since: number } | null = null;
+  /** client.parallax_movedir: the way a shuttle in hyperspace flies past the stars, 0 when there's no flight */
+  private movedir = 0;
+  /** The animation that gave the layers, or null before the first: winding up and then streaming, or slowing down */
+  private hyperspace: { dir: number; since: number; phase: "windup" | "loop" | "slowdown" } | null = null;
 
   setParallax(info: { planetX: number; planetY: number; stationZ: number; layers: number } | undefined) {
     this.parallaxInfo = info ?? null;
@@ -662,8 +672,7 @@ export class MapScene extends Phaser.Scene {
    * create_parallax(): at the default preference, layer_1 (speed 0.6), layer_2 (1) and the planet (3, only over a
    * station level). They sit behind the space plane, which is see-through here, so stars show only where space is.
    * Each layer shifts `speed` pixels per tile the view moves, so they drift slowly against the station; the planet's
-   * offset is absolute, from the round's planet position. On a shuttle in hyperspace they stream past, a layer's
-   * whole 480 pixels every PARALLAX_LOOP_TIME / speed
+   * offset is absolute, from the round's planet position. On a shuttle in hyperspace they stream past
    */
   private updateParallax(cx: number, cy: number) {
     if (!this.parallaxLayers.length) {
@@ -697,60 +706,49 @@ export class MapScene extends Phaser.Scene {
     // The view's position in tiles (BYOND x east, y north)
     const tx = cx / TILE;
     const ty = -cy / TILE;
-    this.updateHyperspace();
     const now = performance.now();
     for (const l of this.parallaxLayers) {
       if (l.planet) {
         const img = l.sprite as Phaser.GameObjects.Image;
         const info = this.parallaxInfo;
-        img.setVisible(!!info && this.eye.z === info.stationZ && !this.hyperspace);
+        img.setVisible(!!info && this.eye.z === info.stationZ);
         if (!info) continue;
         // offset = -(pos - planet_offset) * speed pixels, from the view's bottom left corner (CENTER-7)
         const ox = -(tx - info.planetX) * l.speed;
         const oy = -(ty - info.planetY) * l.speed;
-        img.setPosition(left + ox, top + h - 480 - oy);
+        img.setPosition(left + ox, top + h - PARALLAX_SIZE - oy);
         continue;
       }
       const ts = l.sprite as Phaser.GameObjects.TileSprite;
       if (ts.width !== w || ts.height !== h) ts.setSize(w, h);
       ts.setPosition(left, top);
-      let px = tx * l.speed;
-      let py = -ty * l.speed;
-      if (this.hyperspace) {
-        const t = (now - this.hyperspace.since) / ((PARALLAX_LOOP_TIME_MS / l.speed) / 480);
-        px += this.hyperspace.dx * t;
-        py += this.hyperspace.dy * t;
-      }
-      ts.setTilePosition(px, py);
+      const shift = this.hyperspaceShift(l.speed, now);
+      ts.setTilePosition(tx * l.speed - shift.right, -ty * l.speed + shift.up);
     }
   }
-  /** set_parallax_movedir(): in hyperspace (transit space around the view) the stars stream past */
-  private updateHyperspace() {
-    let dir: "ns" | "ew" | null = null;
-    // Any transit turf in sight will do: the view's on a shuttle in hyperspace
-    const vis = this.visible;
-    if (vis) {
-      outer: for (let row = 0; row < vis.h; row += 2) {
-        for (let col = 0; col < vis.w; col += 2) {
-          const tids = this.tiles.get(this.tileKey(vis.x0 + col, vis.y0 - row));
-          if (!tids) continue;
-          for (const id of tids) {
-            const snap = this.atoms.get(id)?.snap;
-            if (!snap?.state?.startsWith("speedspace_ns")) continue;
-            // The frames run north to south, turned to the flow (get_transit_angle)
-            dir = Math.abs(snap.turn ?? 0) === 90 ? "ew" : "ns";
-            break outer;
-          }
-        }
-      }
-    }
-    if (!dir) {
-      this.hyperspace = null;
-      return;
-    }
-    const dx = dir === "ew" ? 1 : 0;
-    const dy = dir === "ns" ? -1 : 0;
-    if (!this.hyperspace || this.hyperspace.dx !== dx || this.hyperspace.dy !== dy) this.hyperspace = { dx, dy, since: performance.now() };
+  /** set_parallax_movedir(): the stars wind up to full speed as a flight starts and slow down as it ends. A view that
+   *  has only just come aboard (skip_windups) finds them streaming already */
+  private setParallaxMovedir(dir: number, skipWindup: boolean) {
+    if (dir === this.movedir) return;
+    const since = performance.now();
+    if (dir) this.hyperspace = { dir, since, phase: skipWindup ? "loop" : "windup" };
+    else this.hyperspace = skipWindup ? null : { dir: this.movedir, since, phase: "slowdown" };
+    this.movedir = dir;
+  }
+  /** How far hyperspace has a layer from its place just now: each pass brings it back there from one picture ahead */
+  private hyperspaceShift(speed: number, now: number): { right: number; up: number } {
+    const h = this.hyperspace;
+    if (!h) return { right: 0, up: 0 };
+    const passes = (now - h.since) / (PARALLAX_LOOP_TIME_MS / speed);
+    let ahead: number;
+    if (h.phase === "slowdown") ahead = passes < 1 ? (1 - passes) ** 2 : 0;
+    else if (h.phase === "windup" && passes < 1) ahead = 1 - passes ** 2;
+    else ahead = 1 - (passes % 1);
+    ahead *= PARALLAX_SIZE;
+    return {
+      right: h.dir === EAST ? ahead : h.dir === WEST ? -ahead : 0,
+      up: h.dir === NORTH ? ahead : h.dir === SOUTH ? -ahead : 0,
+    };
   }
 
   /** Black out tiles we can't see (behind walls) */

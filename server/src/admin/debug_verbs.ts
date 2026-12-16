@@ -194,7 +194,7 @@ async function grantFullAccess(p: Player, M: Mob) {
   } else invalidMob(p);
   tally("Grant Full Access");
   adminLog(`${usrName(p)} has granted ${M.userkey} full access.`);
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} has granted ${M.userkey} full access.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} has granted ${e(M.userkey ?? "")} full access.</span>`);
 }
 
 /** cmd_assume_direct_control(): the admin takes the mob; whoever had it is made a ghost */
@@ -203,7 +203,7 @@ async function assumeDirectControl(p: Player, M: Mob) {
     if ((await yes(p, `This mob is being controlled by ${M.userkey}. Are you sure you wish to assume control of it? ${M.userkey} will be made a ghost.`, "")) !== "Yes") return;
     ghostize(M, false);
   }
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} assumed direct control of ${e(M.name)}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} assumed direct control of ${e(M.name)}.</span>`);
   adminLog(`${usrName(p)} assumed direct control of ${M.name}.`);
   const adminmob = p.mob;
   p.setMob(M);
@@ -215,7 +215,7 @@ async function assumeDirectControl(p: Player, M: Mob) {
 function testAtmosControllers(p: Player) {
   const dat: string[] = [];
   if (!SSticker.initialized) return p.toChat("Game still loading, please hold!");
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} used the Test Atmos Monitor debug command.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} used the Test Atmos Monitor debug command.</span>`);
   adminLog(`${usrName(p)} used the Test Atmos Monitor debug command.`);
   let badShit = 0;
   for (const console of world.instancesOf(TankControl)) {
@@ -265,7 +265,7 @@ function areaTest(p: Player, onStation: boolean) {
     dat.push("<b>Only checking areas on station z-levels.</b><br><br>");
     logMessage = "station z-levels";
   } else logMessage = "all z-levels";
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} used the Test Areas debug command checking ${logMessage}.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} used the Test Areas debug command checking ${e(logMessage)}.</span>`);
   adminLog(`${usrName(p)} used the Test Areas debug command checking ${logMessage}.`);
   for (const A of world.areas.values()) {
     if (onStation) {
@@ -502,7 +502,7 @@ async function placeRuin(p: Player) {
 /** pump_random_event() */
 function pumpRandomEvent(p: Player) {
   SSevents.nextEvent = world.time;
-  messageAdmins(`<span class='adminnotice'>${usrName(p)} pumped a random event.</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} pumped a random event.</span>`);
   tally("Pump Random Event");
   adminLog(`${usrName(p)} pumped a random event.`);
 }

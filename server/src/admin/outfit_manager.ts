@@ -7,7 +7,7 @@ import type { Player } from "../net/player";
 import { prompts, ftp } from "../game/input";
 import { registerUI } from "../game/ui";
 import { addVerb } from "../game/verbs";
-import { messageAdmins } from "../game/announce";
+import { messageAdminsHtml } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { outfitPath, type OutfitVars } from "../game/jobs";
 import { R_DEBUG } from "./rights";
@@ -171,7 +171,7 @@ function createOutfitFinalize(p: Player, href: Record<string, unknown>) {
   };
   const O: CustomOutfit = { id: nextOutfitId++, type: "/datum/outfit", name: String(href.outfit_name ?? ""), vars };
   customOutfits.push(O);
-  messageAdmins(`${p.mob ? keyName(p.mob) : p.userkey} created "${e(O.name)}" outfit!`);
+  messageAdminsHtml(`${e(p.mob ? keyName(p.mob) : p.userkey)} created "${e(O.name)}" outfit!`);
 }
 
 registerUI("outfitmanager", (p, action, params) => {

@@ -31,7 +31,7 @@ import { R_IDEAL_GAS_EQUATION, type GasMixture } from "../atmos/gas";
 import { BREATH_VOLUME } from "../medical/internal_organs/lungs";
 import { followLink } from "../mobs/observer";
 import { registerEvent } from "../events/events";
-import { priorityAnnounce, messageAdmins } from "../announce";
+import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
 import { stationName } from "../station_name";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
@@ -1188,7 +1188,7 @@ class AlienInfestation extends GhostRole {
       const newXeno = world.spawn<Larva>("/mob/living/carbon/alien/larva", vent.loc);
       C.setMob(newXeno);
       this.spawncount--;
-      messageAdmins(`${e(C.userkey)} has been made into an alien by an event.`);
+      messageAdminsHtml(`${e(C.userkey)} has been made into an alien by an event.`);
       log(LogCategory.Game, `${C.userkey} was spawned as an alien by an event.`);
       this.spawnedMobs.push(newXeno);
     }

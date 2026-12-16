@@ -11,7 +11,7 @@ import { Stat } from "../../engine/mob";
 import { AntagDatum, registerAntag } from "./antag";
 import { SurviveObjective } from "./objective";
 import { Bloodbath } from "../objects/mines";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { prompts } from "../input";
 import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
@@ -86,7 +86,7 @@ export class BloodContract extends Item {
       this.used = false;
       return;
     }
-    messageAdmins(`<span class='adminnotice'>${e(keyName(choice))} has been marked for death by ${e(keyName(user))}!</span>`);
+    messageAdminsHtml(`<span class='adminnotice'>${e(keyName(choice))} has been marked for death by ${e(keyName(user))}!</span>`);
     choice.mind?.addAntagDatum(new BloodContractTarget());
     log(LogCategory.Attack, `${keyName(user)} took out a blood contract on ${keyName(choice)} (${this.name})`);
     this.qdel();

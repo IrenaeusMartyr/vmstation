@@ -13,7 +13,7 @@ import { SSobj } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { assumeAir, getAtmosAdjacentTurfs, hotspotExpose, SSair } from "../atmos/air";
 import type { GasMixture } from "../atmos/gas";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
@@ -176,7 +176,7 @@ export class Flamethrower extends Item {
     if (this.lit) {
       SSobj.processing.add(this);
       if (!this.warnedAdmins) {
-        messageAdmins(`${e(user.userkey ?? user.name)} has lit a flamethrower.`);
+        messageAdminsHtml(`${e(user.userkey ?? user.name)} has lit a flamethrower.`);
         this.warnedAdmins = true;
       }
     } else SSobj.processing.delete(this);

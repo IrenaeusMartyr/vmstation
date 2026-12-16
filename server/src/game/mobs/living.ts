@@ -1769,39 +1769,23 @@ export class Living extends Mob {
     return hit instanceof Promise || hit === true;
   }
 
+  /** attacked_by() */
   override attackedBy(item: Item, user: Mob) {
-    if (item.force > 0 && user !== this && this.checkShields(user, item.force, `the ${escapeHtml(item.name)}`, "melee", item.armourPenetration)) {
-      user.doAttackAnimation(this, item);
-      user.changeNextMove(8);
-      return;
-    }
-    if (this.checkBlock()) {
-      this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} blocks ${escapeHtml(item.name)}!</span>`, `<span class='userdanger'>You block ${escapeHtml(item.name)}!</span>`);
-      return;
-    }
-    // send_item_attack_message(): a harmless item is only remarked on if it has attack verbs
-    if (item.force <= 0) {
-      if (item.attackVerb?.length) {
-        const message = `${escapeHtml(user.name)} has ${pick(item.attackVerb)} ${escapeHtml(this.name)} with ${escapeHtml(item.name)}!`;
-        this.visibleMessage(`<span class='danger'>${message}</span>`, `<span class='userdanger'>${message}</span>`, undefined, this);
-      }
-      return;
-    }
-    const verb = item.attackVerb?.length ? pick(item.attackVerb) : "attacked";
-    const zone = user.zoneSelected;
-    const armor = this.getArmor(zone, "melee") - item.armourPenetration;
-    const weakness = this.checkWeakness(item, user);
-    this.applyDamage(item.force * weakness, item.damtype === "fire" ? "burn" : (item.damtype as DamageKind), zone, Math.max(0, armor));
-    this.visibleMessage(
-      `<span class='danger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,
-      `<span class='userdanger'>${escapeHtml(this.name)} has been ${verb} ${zoneText(zone)}with ${escapeHtml(item.name)} by ${escapeHtml(user.name)}!</span>`,
-      undefined,
-      this,
-    );
     this.lastAttacker = user.userkey;
-    log(LogCategory.Attack, `${user.userkey}/${user.name} attacked ${this.userkey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype}, ${zone})`);
-    if (item.damtype === "stamina") this.adjustStaminaLoss(item.force);
-    world.events.emit("meleeHit", this, item, user, zone);
+    log(LogCategory.Attack, `${user.userkey ?? "npc"}/${user.name} attacked ${this.userkey ?? "npc"}/${this.name} with ${item.name} (${item.force} ${item.damtype})`);
+    this.sendItemAttackMessage(item, user);
+    if (!item.force) return;
+    this.applyDamage(item.force, item.damtype as DamageKind);
+    if (item.damtype === "brute" && prob(33)) this.bloodyMeleeHit(item, user);
+    world.events.emit("meleeHit", this, item, user, null);
+  }
+
+  /** The bloody part of attacked_by(): it gets on the weapon and the floor, and on an attacker who is close enough
+   *  (people with telekinesis won't get smeared with blood) */
+  protected bloodyMeleeHit(item: Item, user: Mob) {
+    world.events.emit("addMobBlood", item, this);
+    world.events.emit("addSplatterFloor", this, this.getTurf(), false);
+    if (inRange(user, this, 1)) world.events.emit("addMobBlood", user, this);
   }
 
   /** send_item_attack_message(): what a hit with an item looks like; nothing for a harmless item without attack verbs */
@@ -2868,14 +2852,6 @@ export class Living extends Mob {
     for (const slowdown of conflicts.values()) d += slowdown;
     return d;
   }
-}
-
-function zoneText(zone: string) {
-  const names: Record<string, string> = {
-    head: "in the head ", chest: "in the chest ", groin: "in the groin ", eyes: "in the eyes ", mouth: "in the mouth ",
-    l_arm: "in the left arm ", r_arm: "in the right arm ", l_leg: "in the left leg ", r_leg: "in the right leg ",
-  };
-  return names[zone] ?? "";
 }
 
 registerType("/mob/living", Living);

@@ -405,6 +405,12 @@ export class SimpleAnimal extends Living {
     return true;
   }
 
+  /** attacked_by(): blows below the force threshold, and stamina weapons, only tap it */
+  override attackedBy(item: Item, user: Mob) {
+    if (item.force < this.forceThreshold || item.damtype === "stamina") this.playSound("sound/weapons/tap.ogg", item.getClampedVolume(), true, -1);
+    else super.attackedBy(item, user);
+  }
+
   /** attack_animal(): another animal's bite, past the force threshold */
   override attackAnimal(M: SimpleAnimal): boolean {
     if (!super.attackAnimal(M)) return false;

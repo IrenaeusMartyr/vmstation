@@ -11,7 +11,7 @@ import { kickDiscordAccount } from "../net/room";
 import { registerUI } from "../game/ui";
 import { runVerb } from "../game/verbs";
 import { prompts } from "../game/input";
-import { messageAdmins } from "../game/announce";
+import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { adminFullMontyNoname } from "../game/admin_links";
 import { Item } from "../engine/item";
@@ -115,7 +115,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     const M = located(href[key]);
     if (!check(M)) return p.toChat(`This can only be used on instances of type ${typeText}.`);
     adminLog(`${usrName(p)} attempting to ${verb} ${keyName(M as Mob)}.`);
-    messageAdmins(`<span class='adminnotice'>${usrName(p)} attempting to ${verb} ${e(keyName(M as Mob))}.</span>`);
+    messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} attempting to ${verb} ${e(keyName(M as Mob))}.</span>`);
     run(M as Mob);
   };
   if (has("monkeyone")) return transform("monkeyone", (M) => M instanceof Human, "/mob/living/carbon/human", "monkeyize", (M) => monkeyize(M as Human));
@@ -133,7 +133,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     // Nah, we don't trust them
     speech = e(speech);
     adminLog(`${usrName(p)} forced ${keyName(target)} to say: ${speech}`);
-    messageAdmins(`<span class='adminnotice'>${usrName(p)} forced ${e(keyName(target))} to say: ${speech}</span>`);
+    messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} forced ${e(keyName(target))} to say: ${speech}</span>`);
     return;
   }
   if (has("sendtoprison")) {
@@ -145,7 +145,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     M.forceMove(pick(landmarkTurfs("/obj/effect/landmark/prisonwarp")));
     M.toChat("<span class='adminnotice'>You have been sent to Prison!</span>");
     adminLog(`${usrName(p)} has sent ${keyName(M)} to Prison!`);
-    messageAdmins(`${usrName(p)} has sent ${e(keyName(M))} to Prison!`);
+    messageAdminsHtml(`${e(usrName(p))} has sent ${e(keyName(M))} to Prison!`);
     return;
   }
   if (has("sendbacktolobby")) {
@@ -155,7 +155,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     if (!M.client) return p.toChat(`<span class='warning'>${e(M.name)} doesn't seem to have an active client.</span>`);
     if ((await ask(p, `Send ${keyName(M)} back to Lobby?`, "Message")) !== "Yes") return;
     adminLog(`${usrName(p)} has sent ${keyName(M)} back to the Lobby.`);
-    messageAdmins(`${usrName(p)} has sent ${e(keyName(M))} back to the Lobby.`);
+    messageAdminsHtml(`${e(usrName(p))} has sent ${e(keyName(M))} back to the Lobby.`);
     // new /mob/dead/new_player with their userkey
     const C = M.client;
     C.setMob(null);
@@ -185,7 +185,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     L.forceMove(pick(landmarkTurfs(dome.landmark)));
     L.addTimer(() => L.toChat("<span class='adminnotice'>You have been sent to the Thunderdome.</span>"), 50);
     adminLog(`${usrName(p)} has sent ${keyName(L)} to the thunderdome. ${dome.label}`);
-    messageAdmins(`${usrName(p)} has sent ${e(keyName(L))} to the thunderdome. ${dome.label}`);
+    messageAdminsHtml(`${e(usrName(p))} has sent ${e(keyName(L))} to the thunderdome. ${e(dome.label)}`);
     return;
   }
   if (has("revive")) {
@@ -193,7 +193,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     const L = located(href.revive);
     if (!(L instanceof Living)) return p.toChat("This can only be used on instances of type /mob/living.");
     L.revive(true, true);
-    messageAdmins(`<span class='danger'>Admin ${usrName(p)} healed / revived ${e(keyName(L))}!</span>`);
+    messageAdminsHtml(`<span class='danger'>Admin ${e(usrName(p))} healed / revived ${e(keyName(L))}!</span>`);
     adminLog(`${usrName(p)} healed / Revived ${keyName(L)}.`);
     return;
   }
@@ -201,7 +201,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     if (!p.checkRights(R_SPAWN)) return;
     const H = located(href.makeai);
     if (!(H instanceof Human)) return p.toChat("This can only be used on instances of type /mob/living/carbon/human.");
-    messageAdmins(`<span class='danger'>Admin ${usrName(p)} AIized ${e(keyName(H))}!</span>`);
+    messageAdminsHtml(`<span class='danger'>Admin ${e(usrName(p))} AIized ${e(keyName(H))}!</span>`);
     adminLog(`${usrName(p)} AIized ${keyName(H)}.`);
     aiize(H, true, H.client);
     return;
@@ -279,7 +279,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     if (!C) return p.toChat(`<span class='danger'>Error: ${e(M.name)} no longer has a client!</span>`);
     M.toChat(`<span class='danger'>You have been kicked from the server by ${p.fakekey ? "an Administrator" : e(p.key)}.</span>`);
     adminLog(`${usrName(p)} kicked ${keyName(M)}.`);
-    messageAdmins(`<span class='adminnotice'>${usrName(p)} kicked ${e(keyName(M))}.</span>`);
+    messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} kicked ${e(keyName(M))}.</span>`);
     kickDiscordAccount(C.discordId, "kicked by an admin");
     return;
   }
@@ -303,7 +303,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     }
     const kind = String(href.simplemake);
     adminLog(`${usrName(p)} has used rudimentary transformation on ${keyName(M)}. Transforming to ${kind}.; deletemob=${delmob ? 1 : 0}`);
-    messageAdmins(`<span class='adminnotice'>${usrName(p)} has used rudimentary transformation on ${e(keyName(M))}. Transforming to ${e(kind)}.; deletemob=${delmob ? 1 : 0}</span>`);
+    messageAdminsHtml(`<span class='adminnotice'>${e(usrName(p))} has used rudimentary transformation on ${e(keyName(M))}. Transforming to ${e(kind)}.; deletemob=${delmob ? 1 : 0}</span>`);
     if (kind === "human") {
       const { robustDressShop } = await import("./debug_verbs");
       const posttransformoutfit = await robustDressShop(p);

@@ -15,7 +15,7 @@ import { DATA } from "../../config";
 import { Structure } from "../objects/structures";
 import { SmartFridge } from "../machinery/station";
 import { GPS } from "../components/gps";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { pick, prob } from "../util";
 import { log, LogCategory } from "../../log";
 
@@ -110,7 +110,7 @@ export class SurvivalCapsule extends Item {
     this.playSound("sound/effects/phasein.ogg", 100, true);
     // Only capsules away from the mining level get reported
     if (world.level(centre.z)?.trait !== "mining") {
-      messageAdmins(`${e(user?.userkey ?? "Someone")} activated a bluespace capsule away from the mining level at ${centre.x},${centre.y},${centre.z}`);
+      messageAdminsHtml(`${e(user?.userkey ?? "Someone")} activated a bluespace capsule away from the mining level at ${centre.x},${centre.y},${centre.z}`);
     }
     log(LogCategory.Game, `${user?.userkey ?? "someone"} deployed ${t.name} at ${centre.x},${centre.y},${centre.z}`);
     const fp = footprint(t, centre);

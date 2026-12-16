@@ -9,7 +9,7 @@ import { initial } from "../../engine/typetree";
 import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { atmosSpawnAir } from "../atmos/air";
 import { FeedbackType, SSblackbox } from "../blackbox";
 import { caltropCrossed } from "../components/caltrop";
@@ -240,7 +240,7 @@ export class PlasmaSheet extends Stack {
     // If the temperature of the object is over 300, then ignite
     if (W.isHot() <= 300) return super.attackBy(W, user);
     const T = this.getTurf();
-    messageAdmins(`Plasma sheets ignited by ${e(user.userkey ?? user.name)} in ${T?.x},${T?.y},${T?.z}`);
+    messageAdminsHtml(`Plasma sheets ignited by ${e(user.userkey ?? user.name)} in ${T?.x},${T?.y},${T?.z}`);
     log(LogCategory.Game, `Plasma sheets ignited by ${user.userkey}/${user.name} in ${T?.area.name} (${T?.x},${T?.y},${T?.z})`);
     this.fireAct(W.isHot(), 0);
     return true;

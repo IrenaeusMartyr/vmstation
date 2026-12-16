@@ -677,7 +677,7 @@ async function modListAdd(p: Player, L: unknown[], O: object | null, originalNam
   }
   if (O && !vvEditVar(O, objectvar, L)) return p.toChat("Your edit was rejected by the object.");
   log(LogCategory.Admin, `${usrKey(p)} modified ${originalName}'s ${objectvar}: ADDED=${String(varValue)}`);
-  messageAdmins(`${usrKey(p)} modified ${escapeHtml(originalName)}'s ${escapeHtml(objectvar)}: ADDED=${escapeHtml(String(varValue))}`);
+  messageAdminsHtml(`${escapeHtml(usrKey(p))} modified ${escapeHtml(originalName)}'s ${escapeHtml(objectvar)}: ADDED=${escapeHtml(String(varValue))}`);
 }
 
 /** mod_list() */
@@ -691,7 +691,7 @@ export async function modList(p: Player, L: unknown[] | Map<unknown, unknown> | 
   list.forEach((key, i) => names.set(`#${i + 1} ${String(key)} = ${L instanceof Map ? String(L.get(key) ?? "null") : "null"}`, i + 1));
   const log1 = (what: string) => {
     log(LogCategory.Admin, `${usrKey(p)} modified ${originalName}'s ${objectvar}: ${what}`);
-    messageAdmins(`${usrKey(p)} modified ${escapeHtml(originalName)}'s list ${escapeHtml(objectvar)}: ${what}`);
+    messageAdminsHtml(`${escapeHtml(usrKey(p))} modified ${escapeHtml(originalName)}'s list ${escapeHtml(objectvar)}: ${escapeHtml(what)}`);
   };
   const commit = (newList: unknown[]) => {
     const value = L instanceof Map ? new Map(newList.map((k) => [k, L.get(k)])) : L instanceof Set ? new Set(newList) : newList;
@@ -750,7 +750,7 @@ export async function modList(p: Player, L: unknown[] | Map<unknown, unknown> | 
       // `if (O.vv_edit_var(...))` complains when the edit is accepted, as written
       if (O && commit(list)) return p.toChat("Your edit was rejected by the object.");
       log(LogCategory.Admin, `${usrKey(p)} modified ${originalName}'s ${objectvar}: REMOVED=${String(variable)}`);
-      messageAdmins(`${usrKey(p)} modified ${escapeHtml(originalName)}'s ${escapeHtml(objectvar)}: REMOVED=${escapeHtml(String(variable))}`);
+      messageAdminsHtml(`${escapeHtml(usrKey(p))} modified ${escapeHtml(originalName)}'s ${escapeHtml(objectvar)}: REMOVED=${escapeHtml(String(variable))}`);
       return;
     case VV.Text:
       newVar = await vvParseText(p, O, String(newVar));
@@ -769,7 +769,7 @@ export async function modList(p: Player, L: unknown[] | Map<unknown, unknown> | 
   if (O && !(L instanceof Map) && !commit(list)) return;
   if (!O && Array.isArray(L)) L.splice(0, L.length, ...list);
   log(LogCategory.Admin, `${usrKey(p)} modified ${originalName}'s ${objectvar}: ${String(variable)}=${String(newVar)}`);
-  messageAdmins(`${usrKey(p)} modified ${escapeHtml(originalName)}'s varlist ${escapeHtml(objectvar)}: ${escapeHtml(String(variable))}=${escapeHtml(String(newVar))}`);
+  messageAdminsHtml(`${escapeHtml(usrKey(p))} modified ${escapeHtml(originalName)}'s varlist ${escapeHtml(objectvar)}: ${escapeHtml(String(variable))}=${escapeHtml(String(newVar))}`);
 }
 
 // ---- mark_datum(), admin_delete() ----
@@ -791,7 +791,7 @@ export async function adminDelete(p: Player, D: object) {
   }
   if ((await prompts.alert(p.mob, `Are you sure you want to delete:\n${textOf(D)}\n${coords}?`, "Confirmation", ["Yes", "No"])) !== "Yes") return;
   log(LogCategory.Admin, `${usrKey(p)} deleted ${textOf(D)} ${coords}`);
-  messageAdmins(`${usrKey(p)} deleted ${escapeHtml(textOf(D))} ${coords}`);
+  messageAdminsHtml(`${escapeHtml(usrKey(p))} deleted ${escapeHtml(textOf(D))} ${escapeHtml(coords)}`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Delete");
   if (D instanceof Turf) {
     const below = (D as Turf & { scrapeAway?(): void }).scrapeAway;
@@ -820,7 +820,7 @@ async function vvDoBasic(p: Player, target: object, params: Record<string, unkno
     if (value.class !== VV.Client) return;
     const C = value.value as Player | null;
     if (!C) return;
-    messageAdmins(`${usrKey(p)} Showed ${escapeHtml(C.key)} a VV window`);
+    messageAdminsHtml(`${escapeHtml(usrKey(p))} Showed ${escapeHtml(C.key)} a VV window`);
     log(LogCategory.Admin, `Admin ${usrKey(p)} Showed ${C.key} a VV window of a ${textOf(target)}`);
     C.toChat(`${p.fakekey ? "an Administrator" : escapeHtml(p.key)} has granted you access to view a View Variables window`);
     viewVariablesOf(C, target);
@@ -976,7 +976,7 @@ async function addReagent(p: Player, D: Atom) {
   if (!amount) return;
   A.reagents.add(chosenId, amount);
   log(LogCategory.Admin, `${usrKey(p)} has added ${amount} units of ${chosenId} to ${D.name}`);
-  messageAdmins(`<span class='notice'>${usrKey(p)} has added ${amount} units of ${chosenId} to ${escapeHtml(D.name)}</span>`);
+  messageAdminsHtml(`<span class='notice'>${escapeHtml(usrKey(p))} has added ${amount} units of ${escapeHtml(chosenId)} to ${escapeHtml(D.name)}</span>`);
 }
 
 /** obj/vv_do_topic(): VV_HK_ARMOR_MOD */
@@ -993,7 +993,7 @@ async function modArmor(p: Player, O: Obj) {
   (O as Obj & { armor?: Record<string, number> }).armor = result;
   const text = keys.map((k) => `${k}: ${result[k]}`).join(", ");
   log(LogCategory.Admin, `${usrKey(p)} modified the armor on ${O.name} (${O.type}) to ${text}`);
-  messageAdmins(`<span class='notice'>${usrKey(p)} modified the armor on ${escapeHtml(O.name)} (${O.type}) to ${text}</span>`);
+  messageAdminsHtml(`<span class='notice'>${escapeHtml(usrKey(p))} modified the armor on ${escapeHtml(O.name)} (${escapeHtml(O.type)}) to ${text}</span>`);
 }
 
 /** obj/vv_do_topic(): VV_HK_MASS_DEL_TYPE */
@@ -1013,7 +1013,7 @@ async function massDeleteType(p: Player, O: Obj) {
   if (!i) return p.toChat("No objects of this type exist");
   const what = actionType === "Strict type" ? `of type ${OType}` : `of type or subtype of ${OType}`;
   log(LogCategory.Admin, `${usrKey(p)} deleted all objects ${what} (${i} objects deleted) `);
-  messageAdmins(`<span class='notice'>${usrKey(p)} deleted all objects ${what} (${i} objects deleted) </span>`);
+  messageAdminsHtml(`<span class='notice'>${escapeHtml(usrKey(p))} deleted all objects ${what} (${i} objects deleted) </span>`);
 }
 
 registerUI("vv", async (p, action, params) => {
@@ -1044,7 +1044,7 @@ registerUI("vv", async (p, action, params) => {
       if (!(M instanceof Mob)) return p.toChat("This can only be used on instances of type /mob");
       const newName = p.mob ? await prompts.text(p.mob, "Input a name", "What would you like to name this mob?", 42, M.realName) : null;
       if (!newName || M.destroyed) return;
-      messageAdmins(`Admin ${usrKey(p)} renamed ${keyName(M)} to ${escapeHtml(newName)}.`);
+      messageAdminsHtml(`Admin ${escapeHtml(usrKey(p))} renamed ${escapeHtml(keyName(M))} to ${escapeHtml(newName)}.`);
       fullyReplaceCharacterName(M, M.realName, newName);
       vvUpdateDisplay(p, M);
     } else if (params.rotatedatum) {

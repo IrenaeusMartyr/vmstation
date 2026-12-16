@@ -11,7 +11,7 @@ import { resolvedVars } from "../../engine/typetree";
 import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
 import { log, LogCategory } from "../../log";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import type { Projectile } from "../combat/weapons";
 import { PointVector, generateTracerBetweenPoints } from "../combat/projectile_points";
 import { keyName } from "../investigate";
@@ -311,7 +311,7 @@ export class StormStaff extends Item {
       A = makeWeather(this.stormType, [userTurf.z]);
       A.name = "staff storm";
       log(LogCategory.Game, `${user.name} (${keyName(user)}) has summoned ${A.name} at ${userArea.name} (${userTurf.x},${userTurf.y},${userTurf.z})`);
-      if ((user as Mob & { mind?: { specialRole?: string | null } | null }).mind?.specialRole) messageAdmins(`${e(A.name)} has been summoned in ${e(userArea.name)} (${userTurf.x},${userTurf.y},${userTurf.z}) by ${e(keyName(user))}, a non-antagonist`);
+      if ((user as Mob & { mind?: { specialRole?: string | null } | null }).mind?.specialRole) messageAdminsHtml(`${e(A.name)} has been summoned in ${e(userArea.name)} (${userTurf.x},${userTurf.y},${userTurf.z}) by ${e(keyName(user))}, a non-antagonist`);
       A.areaType = userArea.type;
       A.telegraphDuration = 100;
       A.endDuration = 100;

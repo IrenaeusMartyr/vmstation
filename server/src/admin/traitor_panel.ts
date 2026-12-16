@@ -8,7 +8,7 @@ import { Item } from "../engine/item";
 import { addVerb } from "../game/verbs";
 import { registerUI } from "../game/ui";
 import { prompts } from "../game/input";
-import { messageAdmins } from "../game/announce";
+import { messageAdminsHtml } from "../game/announce";
 import { keyName } from "../game/investigate";
 import { SSticker } from "../game/ticker";
 import { MAX_MESSAGE_LEN } from "../game/speech";
@@ -273,7 +273,7 @@ registerUI("traitorpanel", async (p, action, params) => {
         newObjective.owner = mind;
         await newObjective.adminEdit(usr);
         targetAntag.objectives.push(newObjective);
-        messageAdmins(`${e(who)} added a new objective for ${e(currentName)}: ${e(newObjective.explanationText)}`);
+        messageAdminsHtml(`${e(who)} added a new objective for ${e(currentName)}: ${e(newObjective.explanationText)}`);
         log(LogCategory.Admin, `${who} added a new objective for ${currentName}: ${newObjective.explanationText}`);
       } else {
         let newObjective: Objective;
@@ -288,7 +288,7 @@ registerUI("traitorpanel", async (p, action, params) => {
           await newObjective.adminEdit(usr);
           targetAntag.objectives.splice(objectivePos, 1, newObjective);
         }
-        messageAdmins(`${e(who)} edited ${e(currentName)}'s objective to ${e(newObjective.explanationText)}`);
+        messageAdminsHtml(`${e(who)} edited ${e(currentName)}'s objective to ${e(newObjective.explanationText)}`);
         log(LogCategory.Admin, `${who} edited ${currentName}'s objective to ${newObjective.explanationText}`);
       }
       break;
@@ -301,7 +301,7 @@ registerUI("traitorpanel", async (p, action, params) => {
       }
       const [A, objective] = found;
       A.objectives.splice(A.objectives.indexOf(objective), 1);
-      messageAdmins(`${e(who)} removed an objective for ${e(currentName)}: ${e(objective.explanationText)}`);
+      messageAdminsHtml(`${e(who)} removed an objective for ${e(currentName)}: ${e(objective.explanationText)}`);
       log(LogCategory.Admin, `${who} removed an objective for ${currentName}: ${objective.explanationText}`);
       break;
     }
@@ -320,11 +320,11 @@ registerUI("traitorpanel", async (p, action, params) => {
       const current = mind.current;
       if (params.silicon === "unemag" && current instanceof Cyborg) {
         current.setEmagged(false);
-        messageAdmins(`${e(who)} has unemag'ed ${e(current.name)}.`);
+        messageAdminsHtml(`${e(who)} has unemag'ed ${e(current.name)}.`);
         log(LogCategory.Admin, `${who} has unemag'ed ${current.name}.`);
       } else if (params.silicon === "unemagcyborgs" && current instanceof AI) {
         for (const R of current.connectedRobots) R.setEmagged(false);
-        messageAdmins(`${e(who)} has unemag'ed ${e(current.name)}'s Cyborgs.`);
+        messageAdminsHtml(`${e(who)} has unemag'ed ${e(current.name)}'s Cyborgs.`);
         log(LogCategory.Admin, `${who} has unemag'ed ${current.name}'s Cyborgs.`);
       }
       break;
@@ -355,7 +355,7 @@ registerUI("traitorpanel", async (p, action, params) => {
           const crystals = await prompts.num(usr, "Syndicate uplink", `Amount of telecrystals for ${mind.userkey ?? ""}`);
           if (crystals === null) break;
           U.telecrystals = crystals;
-          messageAdmins(`${e(who)} changed ${e(currentName)}'s telecrystal count to ${crystals}.`);
+          messageAdminsHtml(`${e(who)} changed ${e(currentName)}'s telecrystal count to ${crystals}.`);
           log(LogCategory.Admin, `${who} changed ${currentName}'s telecrystal count to ${crystals}.`);
           break;
         }

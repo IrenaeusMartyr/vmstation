@@ -25,7 +25,7 @@ import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, pickNTake, shuffle, timeText } from "../util";
 import { mindOf } from "../mind";
@@ -741,7 +741,7 @@ class SentientDiseaseEvent extends GhostRole {
     selected.setMob(virus);
     makeSentientDiseaseAntag(virus);
     virus.pickName();
-    messageAdmins(`${e(selected.userkey)} has been made into a sentient disease by an event.`);
+    messageAdminsHtml(`${e(selected.userkey)} has been made into a sentient disease by an event.`);
     log(LogCategory.Game, `${selected.userkey} was spawned as a sentient disease by an event.`);
     this.spawnedMobs.push(virus);
     return SpawnStatus.Successful;

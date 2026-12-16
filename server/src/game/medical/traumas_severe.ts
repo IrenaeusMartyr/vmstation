@@ -11,7 +11,7 @@ import { Living, registerScreenAlert, type ScreenAlert } from "../mobs/living";
 import { PARALYSIS_TRAITS } from "../mobs/bodyparts";
 import { pick, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { applyStatus, removeStatus, hasStatus } from "../status_effects";
 import { halChat } from "../hallucination";
@@ -252,7 +252,7 @@ class Hypnosis extends BrainTrauma {
   override onGain() {
     const o = this.owner!;
     const phrase = e(this.hypnoticPhrase);
-    messageAdmins(`${e(keyName(o))} was hypnotized with the phrase '${phrase}'.`);
+    messageAdminsHtml(`${e(keyName(o))} was hypnotized with the phrase '${e(phrase)}'.`);
     log(LogCategory.Game, `${keyName(o)} was hypnotized with the phrase '${this.hypnoticPhrase}'.`);
     o.toChat(`<span class='reallybig hypnophrase'>${phrase}</span>`);
     o.toChat(`<span class='notice'>${pick(["You feel your thoughts focusing on this phrase... you can't seem to get it out of your head.",
@@ -268,7 +268,7 @@ class Hypnosis extends BrainTrauma {
   override onLose(silent = false) {
     const o = this.owner!;
     const phrase = e(this.hypnoticPhrase);
-    messageAdmins(`${e(keyName(o))} is no longer hypnotized with the phrase '${phrase}'.`);
+    messageAdminsHtml(`${e(keyName(o))} is no longer hypnotized with the phrase '${e(phrase)}'.`);
     log(LogCategory.Game, `${keyName(o)} is no longer hypnotized with the phrase '${this.hypnoticPhrase}'.`);
     o.toChat(`<span class='userdanger'>You suddenly snap out of your hypnosis. The phrase '${phrase}' no longer feels important to you.</span>`);
     o.clearAlert("hypnosis");

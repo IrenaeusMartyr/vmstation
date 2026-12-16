@@ -622,8 +622,8 @@ export class Bodypart extends Item {
       this.burn();
       return true;
     }
-    const location = C.loc;
-    if (location?.isTurf()) world.spawn("/obj/effect/decal/cleanable/blood", location);
+    world.events.emit("addMobBlood", this, C);
+    if (C.loc?.isTurf()) world.events.emit("addSplatterFloor", C, C.loc, false);
     const direction = pick(CARDINALS);
     const tRange = rand(2, Math.max(Math.floor(this.throwRange / 2), 2));
     let targetTurf = this.getTurf();
@@ -750,7 +750,7 @@ export class ChestPart extends Bodypart {
     const C = this.owner;
     if (!C || !this.dismemberable || C.hasTrait(Trait.NoDismember)) return false;
     const T = C.getTurf();
-    if (T) world.spawn("/obj/effect/decal/cleanable/blood", T);
+    if (T) world.events.emit("addSplatterFloor", C, T, false);
     C.playSound("sound/misc/splort.ogg", 80, true);
     const out = { organs: [] as Item[] };
     world.events.emit("organsInZone", C, BODY_ZONE_CHEST, out);

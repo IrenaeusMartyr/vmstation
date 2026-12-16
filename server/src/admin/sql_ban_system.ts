@@ -101,7 +101,7 @@ const BAN_PANEL_CSS = `.middle { width: 80px; } .right { width: 150px; } .reason
 .silicon { background-color: #ff00ff; } .abstract { background-color: #708090; } .service { background-color: #6eaa2c; }
 .ghostandotherroles { background-color: #5c00e6; } .antagonistpositions { background-color: #6d3f40; }`;
 const UNBAN_PANEL_CSS = `body { margin: 0; }
-.searchbar { overflow: hidden; background-color: #272727; position: fixed; top: 0; width: 100%; font-weight: bold; text-align: center; line-height: 30px; z-index: 1; }
+.searchbar { overflow: hidden; background-color: #272727; position: sticky; top: 0; width: 100%; font-weight: bold; text-align: center; line-height: 30px; z-index: 1; }
 .main { padding: 16px; margin-top: 20px; text-align: center; }
 .banbox { position: relative; width: 90%; display: table; flex-direction: column; border: 1px solid #161616; margin-right: auto; margin-left: auto; margin-bottom: 10px; border-radius: 3px; }
 .header { width: 100%; background-color:rgba(0,0,0,0.3); } .container { display: table; width: 100%; }

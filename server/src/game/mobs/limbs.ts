@@ -92,18 +92,6 @@ function dismemberSound(I: Item) {
 speciesHooks.dismembermentChance = getDismembermentChance;
 speciesHooks.dismemberSound = dismemberSound;
 
-// A weapon hit can take the limb off (twice the chance with TRAIT_EASYDISMEMBER)
-world.events.on("meleeHit", (target: Atom, I: Item, _user: Mob, zone: string) => {
-  // a human's species does it (spec_attacked_by())
-  if (!(target instanceof Carbon) || target instanceof Human || !I.force) return;
-  const affecting = getBodypart(target, checkZone(zone));
-  if (!affecting) return;
-  const probability = getDismembermentChance(I, affecting);
-  if (prob(probability) || (target.hasTrait(Trait.EasyDismember) && prob(probability))) {
-    if (affecting.dismember(I.damtype === "fire" ? "burn" : String(I.damtype))) target.playSound(dismemberSound(I), 80, true);
-  }
-});
-
 // has_hand_for_held_index(): no arm, or a disabled one, can't hold anything
 world.events.on("tryPutInHand", (h: Mob, hand: number, result: { blocked: boolean }) => {
   if (!(h instanceof Carbon) || !h.bodyparts.length) return;

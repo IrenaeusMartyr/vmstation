@@ -17,7 +17,7 @@ import { Living } from "../mobs/living";
 import { Carbon } from "../mobs/human";
 import { dynExplosion, empulse } from "../explosion";
 import { log, LogCategory } from "../../log";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { pick, prob, rand } from "../util";
 import { doSparks } from "../effects/effects";
 import { flashLightingFx } from "../items/flash";
@@ -153,7 +153,7 @@ function reagentExplosion(path: string, holder: Reagents, createdVolume: number)
   const insideMsg = myAtom.isType("/mob") ? ` inside ${escapeHtml(myAtom.name)}` : "";
   const lastkey = fingerprintsLast(myAtom);
   const where = `${T.area?.name ?? "nowhere"} (${T.x}, ${T.y}, ${T.z})`;
-  messageAdmins(`Reagent explosion reaction occurred at ${escapeHtml(where)}${insideMsg}. Last Fingerprint: ${lastkey ? escapeHtml(lastkey) : "N/A"}.`);
+  messageAdminsHtml(`Reagent explosion reaction occurred at ${escapeHtml(where)}${insideMsg}. Last Fingerprint: ${lastkey ? escapeHtml(lastkey) : "N/A"}.`);
   log(LogCategory.Game, `Reagent explosion reaction occurred at ${where}. Last Fingerprint: ${lastkey ?? "N/A"}.`);
   const { strengthdiv, modifier } = explosionVarsOf(path);
   reagentsExplosion(modifier + Math.round(createdVolume / strengthdiv), T, 0, true);

@@ -25,7 +25,7 @@ import { chemSmokeSpread } from "../reagents/special";
 import { Seed, TraitGene, type GrownLike } from "./seeds";
 import { log, LogCategory } from "../../log";
 import { SSobj } from "../../controllers/subsystems";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { pick, prob, rand } from "../util";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 
@@ -551,7 +551,7 @@ export class Novaflower extends GrownItem {
     target.toChat(`<span class='danger'>You are lit on fire from the intense heat of the ${e(this.name)}!</span>`);
     target.fireStacks += (this.seed?.potency ?? 0) / 20;
     if (target.igniteMob()) {
-      messageAdmins(`${e(user.userkey ?? user.name)} set ${e(target.userkey ?? target.name)} on fire with ${e(this.name)}`);
+      messageAdminsHtml(`${e(user.userkey ?? user.name)} set ${e(target.userkey ?? target.name)} on fire with ${e(this.name)}`);
       log(LogCategory.Attack, `${user.userkey} set ${target.userkey ?? target.name} on fire with ${this.name}`);
     }
   }

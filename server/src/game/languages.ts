@@ -8,13 +8,14 @@ import type { Mob } from "../engine/mob";
 import { Movable } from "../engine/movable";
 import { Carbon } from "./mobs/human";
 import { escapeHtml } from "../engine/atom";
+import { languageIconClass } from "@vmstation/shared";
 import type { Player } from "../net/player";
 import { addVerb } from "./verbs";
 import { registerUI } from "./ui";
 import { R_ADMIN } from "../admin/rights";
 import { pick, rand } from "./util";
 import { LanguageHolder, LanguageKnowledge, type LanguageHolderDef } from "../engine/language_holder";
-import { messageAdmins } from "./announce";
+import { messageAdminsHtml } from "./announce";
 import { keyName } from "./investigate";
 import { log, LogCategory } from "../log";
 
@@ -165,8 +166,7 @@ export function languageIcon(language: string, hearer: Movable): string {
   const understands = "understands" in hearer ? (hearer as Mob).understands(language) : !!hearer.hasLanguage(language);
   if (lang.flags & LANGUAGE_HIDE_ICON_IF_UNDERSTOOD && understands) return "";
   if (lang.flags & LANGUAGE_HIDE_ICON_IF_NOT_UNDERSTOOD && !understands) return "";
-  const file = lang.iconFile === "icons/vm/language" ? "vm" : "misc";
-  return `<span class='licon licon-${file}-${escapeHtml(lang.icon)}' title='${escapeHtml(lang.name)}'></span> `;
+  return `<span class='licon ${escapeHtml(languageIconClass(lang.iconFile, lang.icon))}' title='${escapeHtml(lang.name)}'></span> `;
 }
 
 /** language/get_spoken_verb */
@@ -235,7 +235,7 @@ registerUI("language_menu", (p, action, params) => {
       if ((isAdmin || observer) && language) {
         holder.grantLanguage(id);
         if (isAdmin) {
-          messageAdmins(`${escapeHtml(keyName(user))} granted the ${escapeHtml(language.name)} language to ${escapeHtml(keyName(AM))}.`);
+          messageAdminsHtml(`${escapeHtml(keyName(user))} granted the ${escapeHtml(language.name)} language to ${escapeHtml(keyName(AM))}.`);
           log(LogCategory.Admin, `${keyName(user)} granted the language ${language.name} to ${keyName(AM)}.`);
         }
       }
@@ -244,7 +244,7 @@ registerUI("language_menu", (p, action, params) => {
       if ((isAdmin || observer) && language) {
         holder.removeLanguage(id);
         if (isAdmin) {
-          messageAdmins(`${escapeHtml(keyName(user))} removed the ${escapeHtml(language.name)} language to ${escapeHtml(keyName(AM))}.`);
+          messageAdminsHtml(`${escapeHtml(keyName(user))} removed the ${escapeHtml(language.name)} language to ${escapeHtml(keyName(AM))}.`);
           log(LogCategory.Admin, `${keyName(user)} removed the language ${language.name} to ${keyName(AM)}.`);
         }
       }
@@ -253,7 +253,7 @@ registerUI("language_menu", (p, action, params) => {
       if (isAdmin || observer) {
         holder.omnitongue = !holder.omnitongue;
         if (isAdmin) {
-          messageAdmins(`${escapeHtml(keyName(user))} ${holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that they know) of ${escapeHtml(keyName(AM))}.`);
+          messageAdminsHtml(`${escapeHtml(keyName(user))} ${holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that they know) of ${escapeHtml(keyName(AM))}.`);
           log(LogCategory.Admin, `${keyName(user)} ${holder.omnitongue ? "enabled" : "disabled"} the ability to speak all languages (that_they know) of ${keyName(AM)}.`);
         }
       }

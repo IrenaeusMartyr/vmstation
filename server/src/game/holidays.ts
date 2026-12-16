@@ -169,7 +169,10 @@ function celebrate(h: HolidayDef) {
 }
 /** /datum/holiday/xmas/roundstart_celebrate(): festive telescreens, and Ian dresses for the occasion */
 function xmasRoundstartCelebrate() {
-  for (const Monitor of world.instancesOf(EntertainmentTelescreen)) Monitor.iconStateOn = "entertainment_xmas";
+  for (const Monitor of world.instancesOf(EntertainmentTelescreen)) {
+    Monitor.iconStateOn = "entertainment_xmas";
+    Monitor.updateIcon();
+  }
   for (const Ian of [...world.mobs]) if (Ian instanceof Corgi && Ian.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) Ian.placeOnHead(world.spawn<Item>("/obj/item/clothing/head/helmet/space/santahat", Ian), null);
 }
 

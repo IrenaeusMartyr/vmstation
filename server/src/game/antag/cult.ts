@@ -28,7 +28,7 @@ import { addImage, removeImage, type ViewerImage } from "../hallucination";
 import { flatHumanIcon, type FlatLayer } from "../preferences";
 import { JOBS } from "../jobs";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { englishList, pick, pTheir, pTheyve } from "../util";
@@ -431,12 +431,12 @@ export class Cultist extends AntagDatum {
   override adminAdd(newOwner: Mind, admin: Mob): void {
     this.giveEquipment = false;
     newOwner.addAntagDatum(this);
-    messageAdmins(`${e(keyName(admin))} has cult'ed ${e(keyName(newOwner.current))}.`);
+    messageAdminsHtml(`${e(keyName(admin))} has cult'ed ${e(keyName(newOwner.current))}.`);
     log(LogCategory.Admin, `${keyName(admin)} has cult'ed ${keyName(newOwner.current)}.`);
   }
 
   override adminRemove(user: Mob | null): void {
-    messageAdmins(`${e(keyName(user))} has decult'ed ${e(keyName(this.owner?.current))}.`);
+    messageAdminsHtml(`${e(keyName(user))} has decult'ed ${e(keyName(this.owner?.current))}.`);
     log(LogCategory.Admin, `${keyName(user)} has decult'ed ${keyName(this.owner?.current)}.`);
     removeCultist(this.owner, true);
   }

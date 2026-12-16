@@ -295,3 +295,30 @@ Found on the way:
 | No automatic restarts | ✅ | The wizard no longer asks for an hour to restart the machine at, and says nothing about restarting. |
 | At most 60 players by default | ✅ | `VMSTATION_MAX_PLAYERS`, 80 before. |
 | No `.pyc` files in git | ✅ | The only one is removed, and they are ignored. |
+
+## Eighth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Blood footprints and blood drips | ✅ | Drips and footprints were there, but little of what bleeds in a fight got to the floor. `attackedBy()` is rewritten from item_attack.dm and carbon_defense.dm: one brute hit in three bloodies the floor, the weapon, the attacker, and the mask, head or uniform at the limb that was hit. Losing a limb, or what the chest holds, leaves a splatter. Aliens leave xenoblood and cyborgs oil, one to a turf. Being bloodied is now one event (`addMobBlood`), handled in `forensics.ts`. |
+| Can't eat with the welding mask up | ✅ | Raising a visor drops the cover it gives (`visor_flags`, `visor_flags_inv`, `flags_cover`) as well as the tint, so the mouth is free. |
+| Status display text isn't on the wall, and is worse on vertical walls | ✅ | `machinery/status_display.ts` rewritten from status_display.dm. Map text has the pixel offset of what it's on, centred on it, or the corner the original gives it (`maptextAt`). Upper case, and a message too long for its line scrolls. Seen in a browser on horizontal and vertical walls. |
+| The entertainment monitor has the offline sprite | ✅ | It shows its own picture while it's powered, and the offline one only without power or broken. |
+| Unbanning panel broken | ✅ | The search bar was pinned to the browser's page instead of the panel, so on `/admin` it lay over the header and the panel looked empty. Banning, searching, editing and unbanning run through in a browser. |
+| Photos show the overlay of the area they were taken in | ✅ | The camera drew the area's mapping icon, which the original blanks when the round loads. |
+| P.A.C.M.A.N. generators not ported | ✅ | They were, but the game never loaded `power/port_gen.ts`, so every one was an inert machine. They now run on their sheets, heat up, hum and connect as in port_gen.dm. Every other file of the game was checked: none is left out. |
+| Exit possession only changes the hud, and probably direct control too | ✅ | The view kept the old body's place until something moved. `setMob()` now resets it, and lets go of the keys the old body was being walked with. |
+| Your ghost stays behind when you move to another character (possessing, pAIs, spawners and so on) | ✅ | The body or ghost you leave gives up your userkey, so a leftover ghost is removed as in the original. An admin ghost marks its body with `@`, and re-entering a body checks for both. |
+| Nol has no language sprite | ✅ | It has one, on a sheet that the client didn't load. The sheets are now one list (`shared/src/languages.ts`) for the chat and the Language Menu. |
+| Escape shuttle ambient sounds, and ambient sounds in general | ✅ | The hyperspace sounds were played at the engine's place and faded out past 17 tiles, so much of the shuttle heard nothing. They now play at full volume for everyone within the shuttle's size, and the distant version for two and a half times that. The generators' hum came back with the generators. The ship's hum and the areas' ambience were compared with `/area/Entered` and every area's list, and played in a browser on the station: nothing was missing. |
+| Propulsion engine effects | ✅ | `shuttle/engines.ts`, from shuttle_engines.dm: engines can be cut free, unwrenched and welded on, and flights take up to twice as long as they are lost, or half as long as more are added, also in mid-flight. In hyperspace the shuttle faces the way it did in the original, space flows past in its direction, and the stars wind up to speed and slow down before it arrives. Engines larger than one tile keep to the tile they stand on. `test/shuttle_engines.test.ts`. |
+| Shuttle docking sound | ✅ | It is the last of the hyperspace sounds, and had the same fault. |
+| The round end timer and the lobby wait at /vm/station's defaults | ✅ | `config/config.txt` has `ROUND_END_COUNTDOWN 90` and `LOBBY_COUNTDOWN 180`. The round end was 25 seconds. The lobby was 180 already in production, but 5 in `.env.testing` and 60 in `build/dev.sh`, which no longer change it. |
+| The wiki opens at `/wiki`, not in a window of the game | ✅ | The Wiki and Rules buttons and verbs, the station's manuals and links to wiki pages in the chat open the page in a tab of its own (`openLink()` in `client/src/game/dialogs.ts`). If the browser blocks that, a dialog offers the link. This replaces what the first round asked for. |
+
+Found on the way:
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Tags in the admin log | ✅ | Some 130 messages to admins that hold markup, or names that were already escaped, went through the function that escapes them again, so `<span class='adminnotice'>` and `&amp;#39;` showed in the chat. They use `messageAdminsHtml()`, with every name in them escaped. |
+| The number on a ticket machine was off its screen, and the ticket showed a raw `<font>` tag | ✅ | Both use the same map text as the status displays. |

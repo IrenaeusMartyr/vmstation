@@ -152,7 +152,7 @@ test("pda", async () => {
   // The AI's built-in messenger
   const ai = world.spawn<any>("/mob/living/silicon/ai", t);
   assert.ok(ai.aiPDA && ai.aiPDA.ownjob === "AI" && ai.aiPDA.name === `${ai.realName} (AI)`, "the AI's PDA");
-  assert.ok(ai.hudData().actions.some((a: any) => a.id === "pda_msg_send") && ai.hudData().actions.some((a: any) => a.id === "pda_msg_show"), "its HUD buttons");
+  assert.ok(ai.hudData().screenObjs!.some((a: any) => a.id === "pda_msg_send") && ai.hudData().screenObjs!.some((a: any) => a.id === "pda_msg_show"), "its HUD buttons");
   texts.push("from the AI");
   await ai.aiPDA.createMessage(ai, other);
   assert.ok(other.tnote.includes("from the AI"), "the AI messages a PDA");

@@ -30,7 +30,7 @@ import { dismember } from "../mobs/limbs";
 import { diseasesOf } from "../disease/disease";
 import { notifyGhostCloning } from "../mobs/observer";
 import { Paddles } from "./defib";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { StunBaton, EnergyGun } from "../combat/weapons";
 import { Bodypart, attachLimb } from "../mobs/limbs";
 import { getBodypart as getBodypartObj, newBodyPart, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "../mobs/bodyparts";
@@ -1145,7 +1145,7 @@ registerStep("/datum/surgery_step/brainwash", {
     const objective = String(s.data.objective);
     target.toChat("<span class='userdanger'>A new compulsion fills your mind... you feel forced to obey it!</span>");
     brainwash(target, objective);
-    messageAdmins(`${user.userkey} surgically brainwashed ${target.userkey} with the objective '${e(objective)}'.`);
+    messageAdminsHtml(`${e(user.userkey ?? "")} surgically brainwashed ${e(target.userkey ?? "")} with the objective '${e(objective)}'.`);
     log(LogCategory.Game, `${user.userkey}/${user.name} surgically brainwashed ${target.userkey}/${target.name} with the objective '${objective}'.`);
     return true;
   },

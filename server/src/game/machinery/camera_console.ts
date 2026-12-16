@@ -135,7 +135,6 @@ export class CameraConsole extends Computer {
 export class Telescreen extends CameraConsole {
   override type = "/obj/machinery/computer/security/telescreen";
   override updateIconState() {
-    if (this.isType("/obj/machinery/computer/security/telescreen/entertainment")) return;
     this.iconState = `telescreen${this.stat & BROKEN ? "b" : ""}`;
   }
   override buildOverlays() {
@@ -149,16 +148,20 @@ export class EntertainmentTelescreen extends Telescreen {
   override longRanged = true;
   iconStateOff = "entertainment_blank";
   iconStateOn = "entertainment";
+  /** Whether a fight is being shown */
+  private live = false;
+  /** On air while it has power, not only during the fights */
+  override updateIconState() {
+    this.iconState = this.stat & (NOPOWER | BROKEN) ? this.iconStateOff : this.iconStateOn;
+  }
   /** BigClick(): clicking it from a distance still works */
   bigClick(user: Mob) {
     this.interact(user);
   }
   /** notify(): the fight is on */
   notify(on: boolean) {
-    if (on && this.iconState === this.iconStateOff) {
-      this.say(pick(["Feats of bravery live now at the thunderdome!", "Two enter, one leaves! Tune in now!", "Violence like you've never seen it before!", "Spears! Camera! Action! LIVE NOW!"]));
-      this.iconState = this.iconStateOn;
-    } else this.iconState = this.iconStateOff;
+    if (on && !this.live) this.say(pick(["Feats of bravery live now at the thunderdome!", "Two enter, one leaves! Tune in now!", "Violence like you've never seen it before!", "Spears! Camera! Action! LIVE NOW!"]));
+    this.live = on;
   }
 }
 

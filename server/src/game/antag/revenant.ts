@@ -29,7 +29,7 @@ import { landmarks } from "../jobs";
 import { SpecialRole } from "./roles";
 import { isStationLevel } from "../levels";
 import { registerEvent } from "../events/events";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { jsonStrings } from "../strings";
 import { Disease, diseasesOf, forceContractDisease, registerDiseaseClass, DISEASE_SPREAD_NON_CONTAGIOUS, CURABLE, DISEASE_SEVERITY_HARMFUL } from "../disease/disease";
 import { AntagDatum, registerAntagPrototype } from "./antag";
@@ -158,7 +158,7 @@ export class Revenant extends SimpleAnimal {
     this.toChat("<b>You are invincible and invisible to everyone but other ghosts. Most abilities will reveal you, rendering you vulnerable.</b>");
     this.toChat("<b>To function, you are to drain the life essence from humans. This essence is a resource, as well as your health, and will power all of your abilities.</b>");
     this.toChat("<b><i>You do not remember anything of your past lives, nor will you remember anything about this one after your death.</i></b>");
-    this.toChat("<b>Be sure to read <a href=\"https://vmstation.net/wiki/Revenant\">the wiki page</a> to learn more.</b>");
+    this.toChat("<b>Be sure to read <a href=\"/wiki/Revenant\">the wiki page</a> to learn more.</b>");
     if (!this.generatedObjectivesAndSpells) {
       this.generatedObjectivesAndSpells = true;
       this.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 100 });
@@ -588,7 +588,7 @@ export class Ectoplasm extends Item {
       player = pick(candidates);
     }
     const userkey = player.userkey;
-    messageAdmins(`${e(userkey)} has been ${this.oldUserkey === userkey ? "re" : ""}made into a revenant by reforming ectoplasm.`);
+    messageAdminsHtml(`${e(userkey)} has been ${this.oldUserkey === userkey ? "re" : ""}made into a revenant by reforming ectoplasm.`);
     log(LogCategory.Game, `${userkey} was ${this.oldUserkey === userkey ? "re" : ""}made as a revenant by reforming ectoplasm.`);
     this.visibleMessage(`<span class='revenboldnotice'>${e(this.name)} suddenly rises into the air before fading away.</span>`);
     rev.essence = this.essence;
@@ -1090,7 +1090,7 @@ class RevenantEvent extends GhostRole {
     if (!spawnLocs.length) return SpawnStatus.MapError;
     const revvie = world.spawn<Revenant>("/mob/living/simple_animal/revenant", pick(spawnLocs));
     selected.setMob(revvie);
-    messageAdmins(`${e(revvie.userkey ?? "?")}/${e(revvie.name)} has been made into a revenant by an event.`);
+    messageAdminsHtml(`${e(revvie.userkey ?? "?")}/${e(revvie.name)} has been made into a revenant by an event.`);
     log(LogCategory.Game, `${revvie.userkey}/${revvie.name} was spawned as a revenant by an event.`);
     this.spawnedMobs.push(revvie);
     return SpawnStatus.Successful;

@@ -16,7 +16,7 @@ import { log, LogCategory } from "../log";
 import { Living } from "./mobs/living";
 import { escapeHtml } from "../engine/atom";
 import { dirTo } from "@vmstation/shared";
-import { messageAdmins } from "./announce";
+import { messageAdminsHtml } from "./announce";
 import { rangedTarget } from "./effects/edge";
 import { SmokeSpread } from "./effects/smoke";
 import { pick, pickWeight, rand } from "./util";
@@ -134,7 +134,7 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
   const maxRange = Math.max(devastationRange, heavyImpactRange, lightImpactRange, flameRange);
   const where = `${epicenter.area?.name ?? "nowhere"} (${epicenter.x}, ${epicenter.y}, ${epicenter.z})`;
   if (adminlog) {
-    messageAdmins(`Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${escapeHtml(where)}`);
+    messageAdminsHtml(`Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${escapeHtml(where)}`);
     log(LogCategory.Game, `Explosion with size (${devastationRange}, ${heavyImpactRange}, ${lightImpactRange}, ${flameRange}) in ${where}`);
   }
   const x0 = epicenter.x;
@@ -248,7 +248,7 @@ export function empulse(epicenter: Atom | null, heavyRange: number, lightRange: 
   const t = epicenter.isTurf() ? (epicenter as Turf) : epicenter.loc?.getTurf();
   if (!t) return;
   if (logIt) {
-    messageAdmins(`EMP with size (${heavyRange}, ${lightRange}) in area ${escapeHtml(t.area?.name ?? "")} `);
+    messageAdminsHtml(`EMP with size (${heavyRange}, ${lightRange}) in area ${escapeHtml(t.area?.name ?? "")} `);
     log(LogCategory.Game, `EMP with size (${heavyRange}, ${lightRange}) in area ${t.area?.name ?? ""} `);
   }
   if (heavyRange > 1) world.spawn("/obj/effect/temp_visual/emp/pulse", t);

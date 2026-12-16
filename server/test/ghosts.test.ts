@@ -35,11 +35,11 @@ test("ghosts", async () => {
     const base: any = {
       userkey, key: userkey, prefs: { ...defaultPreferences(userkey), realName: `${userkey} Smith`, hairStyle: "Short Hair", hairColor: "#000000" }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
       chat, windows,
-      setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.userkey = userkey; if (!m.isType("/mob/dead")) syncMind(m); m.possessedBy?.(player); },
+      setMob(m: any) { if (base.mob?.client === player) { base.mob.client = null; base.mob.userkey = null; } base.mob = m; m.client = player; m.userkey = userkey; if (!m.isType("/mob/dead")) syncMind(m); m.possessedBy?.(player); },
       setViewRange(n: number) { base.viewRange = n; },
       toChat(h: string) { chat.push(h); },
       openWindow(w: any) { windows.push(w); },
-      checkRights: () => false, isAdmin: () => false, isMentor: () => false,
+      checkRights: () => false, isAdmin: () => false, isMentor: () => false, inPanel: false,
       clickIntercept: null,
     };
     const player: any = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });

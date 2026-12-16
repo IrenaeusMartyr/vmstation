@@ -33,7 +33,7 @@ import { AntagDatum, registerAntag } from "./antag";
 import { Apprentice, Wizard, APPRENTICE_DESTRUCTION, APPRENTICE_BLUESPACE, APPRENTICE_HEALING, APPRENTICE_ROBELESS } from "./wizard";
 import { log, LogCategory } from "../../log";
 import { registerEvent } from "../events/events";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { pick, pickNTake } from "../util";
 import { mindOf, type Mind } from "../mind";
 import { deltimer } from "../../engine/datum";
@@ -513,7 +513,7 @@ class SlaughterEvent extends GhostRole {
     S.toChat(S.playstyle);
     S.toChat("<B>You are currently not currently in the same plane of existence as the station. Blood Crawl near a blood pool to manifest.</B>");
     S.client?.sendSound({ file: "sound/magic/demon_dies", volume: 100 });
-    messageAdmins(`${escapeHtml(S.userkey ?? "?")} has been made into a slaughter demon by an event.`);
+    messageAdminsHtml(`${escapeHtml(S.userkey ?? "?")} has been made into a slaughter demon by an event.`);
     log(LogCategory.Game, `${S.userkey} was spawned as a slaughter demon by an event.`);
     this.spawnedMobs.push(S);
     return SpawnStatus.Successful;

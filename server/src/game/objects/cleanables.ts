@@ -56,9 +56,19 @@ function clearReagentsToVomitPool(M: Carbon, V: Atom) {
 /** add_splatter_floor(): a drip (up to five on a turf, the fifth replaced by a splatter), or a blood decal that gets
  *  bloodier, either carrying the mob's blood */
 export function addSplatterFloor(M: Living, T: Turf | null, smallDrip = false) {
-  if (M.getBloodId() !== "/datum/reagent/blood") return;
-  if (!T) T = M.getTurf();
+  T ??= M.getTurf();
   if (!T) return;
+  // Aliens leave their own blood, and cyborgs oil, one to a turf
+  if (M.isType("/mob/living/carbon/alien")) {
+    const B = T.contents.find((c) => c.isType("/obj/effect/decal/cleanable/xenoblood") && !c.destroyed) ?? world.spawn("/obj/effect/decal/cleanable/xenoblood", T);
+    addBloodDNA(B, bloodOf(M));
+    return;
+  }
+  if (M.isType("/mob/living/silicon/robot")) {
+    if (!T.contents.some((c) => c.isType("/obj/effect/decal/cleanable/oil") && !c.destroyed)) world.spawn("/obj/effect/decal/cleanable/oil", T);
+    return;
+  }
+  if (M.getBloodId() !== "/datum/reagent/blood") return;
   let tempBloodDNA: Map<string, string> | null = null;
   if (smallDrip) {
     // Only a certain number of drips (or one large splatter) can be on a given turf.

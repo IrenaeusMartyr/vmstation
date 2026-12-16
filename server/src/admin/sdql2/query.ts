@@ -18,7 +18,7 @@ import { world } from "../../engine/world";
 import { Master } from "../../controllers/master";
 import { ROOT, settings } from "../../config";
 import { log, LogCategory, info } from "../../log";
-import { messageAdmins } from "../../game/announce";
+import { messageAdmins, messageAdminsHtml } from "../../game/announce";
 import { displayTimeText } from "../../game/util";
 import { keyName } from "../../game/investigate";
 import { adminJmp } from "../../game/admin_links";
@@ -1070,7 +1070,7 @@ export async function sdql2QueryWorld(usr: Player | null, queryText: string, log
 export async function sdql2Query(p: Player, queryText: string | null) {
   if (!p.checkRights(R_DEBUG)) {
     // Shouldn't happen... but just to be safe.
-    messageAdmins(`<span class='danger'>ERROR: Non-admin ${e(keyNameOf(p))} attempted to execute a SDQL query!</span>`);
+    messageAdminsHtml(`<span class='danger'>ERROR: Non-admin ${e(keyNameOf(p))} attempted to execute a SDQL query!</span>`);
     log(LogCategory.Admin, `Non-admin ${keyNameOf(p)} attempted to execute a SDQL query!`);
     return false;
   }

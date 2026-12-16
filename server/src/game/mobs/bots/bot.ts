@@ -29,7 +29,7 @@ import { ACCESS, allStationAccess } from "../../access";
 import { hideUnderfloor } from "../../atmos/machines";
 import { doSparks } from "../../effects/effects";
 import { registerUI } from "../../ui";
-import { messageAdmins } from "../../announce";
+import { messageAdminsHtml } from "../../announce";
 import { log, LogCategory } from "../../../log";
 import { pick, prob, shuffle } from "../../util";
 
@@ -975,7 +975,7 @@ export abstract class Bot extends SimpleAnimal {
           this.hacked = true;
           this.locked = true;
           user.toChat(`<span class='warning'>${e(this.textHack)}</span>`);
-          messageAdmins(`Safety lock of ${e(this.name)} was disabled by ${e(user.userkey ?? user.name)}`);
+          messageAdminsHtml(`Safety lock of ${e(this.name)} was disabled by ${e(user.userkey ?? user.name)}`);
           log(LogCategory.Game, `Safety lock of ${this.name} was disabled by ${user.userkey}`);
           this.botReset();
         } else if (!this.hacked) user.toChat(`<span class='boldannounce'>${e(this.textDehackFail)}</span>`);

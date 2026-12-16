@@ -29,7 +29,7 @@ import { livingSay } from "../speech";
 import { prompts } from "../input";
 import { equipOutfit } from "../jobs";
 import { isBannedFrom, pollGhostCandidates } from "../ghost_poll";
-import { priorityAnnounce, messageAdmins } from "../announce";
+import { priorityAnnounce, messageAdminsHtml } from "../announce";
 import { empulse } from "../explosion";
 import { SSevents } from "../events/events";
 import { SSticker } from "../ticker";
@@ -549,14 +549,14 @@ export class NarsieRune extends Rune {
       void user.doAfter(50, this).then((ok) => {
         if (!ok) return;
         log(LogCategory.Game, `Summon Narsie rune erased by ${keyName(user)} with ${I.name}`);
-        messageAdmins(`${e(keyName(user))} erased a Narsie rune with ${e(I.name)}`);
+        messageAdminsHtml(`${e(keyName(user))} erased a Narsie rune with ${e(I.name)}`);
         super.attackBy(I, user);
       });
       return true;
     }
     if (I.isType("/obj/item/nullrod")) {
       log(LogCategory.Game, `Summon Narsie rune erased by ${keyName(user)} using a null rod`);
-      messageAdmins(`${e(keyName(user))} erased a Narsie rune with a null rod`);
+      messageAdminsHtml(`${e(keyName(user))} erased a Narsie rune with a null rod`);
       return super.attackBy(I, user);
     }
     return true;
@@ -621,7 +621,7 @@ export class RaiseDeadRune extends Rune {
       }
       const C = pick(candidates);
       mobToRevive.toChat("Your physical form has been taken over by another soul due to your inactivity! Ahelp if you wish to regain your form.");
-      messageAdmins(`${e(C.userkey)} has taken control of (${e(keyName(mobToRevive))}) to replace an AFK player.`);
+      messageAdminsHtml(`${e(C.userkey)} has taken control of (${e(keyName(mobToRevive))}) to replace an AFK player.`);
       mobToRevive.ghostize(false);
       C.setMob(mobToRevive);
     }

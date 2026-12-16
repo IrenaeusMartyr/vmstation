@@ -14,6 +14,9 @@ test("weather", async () => {
   const { statusDisplays } = await import("../src/game/machinery/status_display");
   await bootGame();
   (SSticker as any).phase = "playing";
+  // The levels due a storm at random would get it on the first fire(); they wait for their part of the test
+  const eligible = new Map(SSweather.eligibleZlevels);
+  SSweather.eligibleZlevels.clear();
   let hall: any = null;
   let maint: any = null;
   for (const t of world.level(world.stationZ)!.turfs) {
@@ -73,7 +76,8 @@ test("weather", async () => {
   // Random weather: lavaland is eligible for ash storms and emberfalls, and gets one straight away
   const mining = world.levelsWithTrait("mining")[0];
   if (mining) {
-    const weights = SSweather.eligibleZlevels.get(mining.z)!;
+    const weights = eligible.get(mining.z)!;
+    SSweather.eligibleZlevels.set(mining.z, weights);
     assert.deepEqual([...weights.entries()].sort(), [["/datum/weather/ash_storm", 90], ["/datum/weather/ash_storm/emberfall", 10]]);
     const before = SSweather.processing.size;
     SSweather.fire();

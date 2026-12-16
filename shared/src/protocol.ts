@@ -85,8 +85,10 @@ export interface Appearance {
   invisible?: boolean;
   /** 0 = clicks go through, 1 = pixel perfect, 2 = whole tile. Same as byond mouse_opacity */
   mouseOpacity?: number;
-  /** maptext shown under the atom (runechat bubbles live elsewhere) */
+  /** maptext shown on the atom (runechat bubbles live elsewhere): plain text, optionally behind a "#rrggbb|" colour */
   maptext?: string;
+  /** maptext_x and maptext_y, from the atom's bottom left corner. Without them the text is centred on the atom */
+  maptextAt?: { x: number; y: number };
   /** Turfs only: always lit (space, areas with dynamic lighting off). Otherwise darkness until a light hits it */
   fullbright?: boolean;
   /** Blocks light (walls, closed doors). The client lighting pass uses it for shadows */
@@ -129,8 +131,9 @@ export interface FramePacket {
   camStatic?: { x0: number; y0: number; w: number; h: number; mask: string; alpha: number } | null;
   /** DATA_HUD_AI_DETECT: the blocks of turfs AI eyes are looking at, tinted in each eye's colour, or null for none */
   aiDetect?: { x0: number; y0: number; x1: number; y1: number; color: string }[] | null;
-  /** Where the view is centred; px/py are client.pixel_x/pixel_y, the camera pushed off it in pixels */
-  eye?: { x: number; y: number; z: number; follow?: number; px?: number; py?: number };
+  /** Where the view is centred; px/py are client.pixel_x/pixel_y, the camera pushed off it in pixels. movedir is the way
+   *  the shuttle it's on flies through hyperspace, which the stars stream past */
+  eye?: { x: number; y: number; z: number; follow?: number; px?: number; py?: number; movedir?: number };
   /** lighting_alpha: how dark the dark is for this viewer, 255 normal, lower for night vision */
   lightingAlpha?: number;
   /** The view size changed (a ghost's View Range): tiles wide and high */

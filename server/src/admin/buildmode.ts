@@ -15,7 +15,7 @@ import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
 import { prompts } from "../game/input";
 import { addVerb } from "../game/verbs";
-import { messageAdmins } from "../game/announce";
+import { messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
 import { explosion } from "../game/explosion";
 import { duplicateObject } from "../game/machinery/holodeck";
@@ -639,7 +639,7 @@ export function togglebuildmode(M: Mob, usr: Mob | null = M) {
     log(LogCategory.Admin, `${usrName} has left build mode.`);
   } else {
     new Buildmode(C);
-    messageAdmins(`${e(usrName)} has entered build mode.`);
+    messageAdminsHtml(`${e(usrName)} has entered build mode.`);
     log(LogCategory.Admin, `${usrName} has entered build mode.`);
   }
 }

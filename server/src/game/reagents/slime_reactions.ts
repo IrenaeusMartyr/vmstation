@@ -21,7 +21,7 @@ import { SlimeExtract } from "../research/xenobiology";
 import { DeepFryHolder } from "../kitchen/machines";
 import type { Grenade } from "../combat/weapons";
 import { OpenTurf } from "../turfs/turfs";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -82,7 +82,7 @@ export function chemicalMobSpawn(holder: Reagents, amountToSpawn: number, reacti
   let carrier: Mob | null = null;
   for (let l: Atom | null = A; l && !carrier; l = l.loc) if (l.isType("/mob")) carrier = l as Mob;
   const lastUserkey = lastFingerprint(A);
-  messageAdmins(`A ${escapeHtml(reactionName)} reaction has occurred in ${escapeHtml(where)}${carrier ? ` - Carried By: ${escapeHtml(carrier.name)}` : ` - Last Fingerprint: ${escapeHtml(lastUserkey ?? "N/A")}`}`);
+  messageAdminsHtml(`A ${escapeHtml(reactionName)} reaction has occurred in ${escapeHtml(where)}${carrier ? ` - Carried By: ${escapeHtml(carrier.name)}` : ` - Last Fingerprint: ${escapeHtml(lastUserkey ?? "N/A")}`}`);
   log(LogCategory.Game, `${reactionName} chemical mob spawn reaction occuring at ${where} carried by ${carrier?.userkey ?? "*null*"} with last fingerprint ${lastUserkey ?? "N/A"}`);
   world.playSound(T, "sound/effects/phasein.ogg", 100, true);
   for (const C of world.mobsInView(T)) if (C instanceof Carbon) C.flashAct();
@@ -288,7 +288,7 @@ def(
     if (!T) return;
     const lastkey = lastFingerprint(h.owner);
     const where = `${T.area?.name ?? "nowhere"} (${T.x}, ${T.y}, ${T.z})`;
-    messageAdmins(`Slime Explosion reaction started at ${escapeHtml(where)}. Last Fingerprint: ${escapeHtml(lastkey ?? "N/A")}`);
+    messageAdminsHtml(`Slime Explosion reaction started at ${escapeHtml(where)}. Last Fingerprint: ${escapeHtml(lastkey ?? "N/A")}`);
     log(LogCategory.Game, `Slime Explosion reaction started at ${where}. Last Fingerprint: ${lastkey ?? "N/A"}.`);
     T.visibleMessage("<span class='danger'>The slime extract begins to vibrate violently !</span>");
     after(50, () => {

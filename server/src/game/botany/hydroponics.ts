@@ -21,7 +21,7 @@ import { Reagents } from "../reagents/holder";
 import { Silicon } from "../mobs/silicon";
 import { getLumcount } from "../lighting";
 import { Seed } from "./seeds";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
@@ -337,7 +337,7 @@ export class HydroTray extends Machinery {
   /** mutatepest(): mutagen on a pest-ridden tray hatches spiderlings */
   mutatepest(user: Mob | null) {
     if (this.pestlevel > 5) {
-      messageAdmins(`${e(user?.userkey ?? "?")} caused spiderling pests to spawn in a hydro tray`);
+      messageAdminsHtml(`${e(user?.userkey ?? "?")} caused spiderling pests to spawn in a hydro tray`);
       log(LogCategory.Game, `${user?.userkey ?? "?"} caused spiderling pests to spawn in a hydro tray`);
       this.visibleMessage("<span class='warning'>The pests seem to behave oddly...</span>");
       for (let i = 0; i < 3; i++) world.spawn("/obj/structure/spider/spiderling/hunter", this.getTurf());

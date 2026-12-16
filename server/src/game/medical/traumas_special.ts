@@ -28,7 +28,7 @@ import { pick, prob, rand, capitalize } from "../util";
 import { jsonStrings } from "../strings";
 import { sayQuote, MAX_MESSAGE_LEN, cannotSendIC } from "../speech";
 import { flickSpeechBubble, sayTest } from "../runechat";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
 
@@ -472,7 +472,7 @@ class SplitPersonalityTrauma extends BrainTrauma {
     if (candidates.length) {
       setUserkey(seat, pick(candidates).userkey);
       log(LogCategory.Game, `${keyName(seat)} became ${keyName(owner)}'s split personality.`);
-      messageAdmins(`${e(keyName(seat))} became ${e(keyName(owner))}'s split personality.`);
+      messageAdminsHtml(`${e(keyName(seat))} became ${e(keyName(owner))}'s split personality.`);
     } else this.qdel();
   }
 

@@ -18,7 +18,7 @@ import { explosion } from "../explosion";
 import { beam } from "../effects/beam";
 import { gpsList, type GpsComponent } from "../components/gps";
 import { Area, teleportLocs } from "../../engine/area";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { StationGoal, GOAL_TYPES } from "./goals";
 import { getLine, pick } from "../util";
@@ -185,7 +185,7 @@ export class BsaFull extends Bsa {
       if (typeExists("/obj/effect/temp_visual/bsa_splash")) world.spawn("/obj/effect/temp_visual/bsa_splash", point);
     }
     const where = bullseye ? `${bullseye.area.name} (${bullseye.x}, ${bullseye.y}, ${bullseye.z})` : "nowhere";
-    messageAdmins(`${e(user.userkey ?? user.name)} has launched an artillery strike targeting ${e(where)}.`);
+    messageAdminsHtml(`${e(user.userkey ?? user.name)} has launched an artillery strike targeting ${e(where)}.`);
     log(LogCategory.Game, `${user.userkey} has launched an artillery strike targeting ${where}.`);
     if (bullseye) explosion(bullseye, this.exPower, this.exPower * 2, this.exPower * 4);
     this.reload();

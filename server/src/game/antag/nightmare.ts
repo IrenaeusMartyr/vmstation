@@ -30,7 +30,7 @@ import { registerEvent } from "../events/events";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
 import { landmarks } from "../jobs";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
 import { pick } from "../util";
@@ -358,7 +358,7 @@ class NightmareEvent extends GhostRole {
     mind.addAntagDatum(new NightmareAntag());
     S.setSpecies("/datum/species/shadow/nightmare");
     S.playSound("sound/magic/ethereal_exit.ogg", 50, true, -1);
-    messageAdmins(`${e(selected.userkey)} has been made into a Nightmare by an event.`);
+    messageAdminsHtml(`${e(selected.userkey)} has been made into a Nightmare by an event.`);
     log(LogCategory.Game, `${selected.userkey} was spawned as a Nightmare by an event.`);
     this.spawnedMobs.push(S);
     return SpawnStatus.Successful;

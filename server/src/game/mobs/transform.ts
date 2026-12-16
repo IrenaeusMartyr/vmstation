@@ -19,7 +19,7 @@ import type { Slime } from "./slime";
 import { createAI, type AI } from "./silicon";
 import { applyPrefName, CustomNameId } from "./naming";
 import { stopTitleMusic } from "../ambience";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import type { Player } from "../../net/player";
 import { StartLandmark } from "../effects/effects";
 
@@ -65,7 +65,7 @@ export function aiize(M: Mob, transferAfter = true, preferenceSource: Player | n
     }
   }
   if (!landmarkLoc.length) {
-    messageAdmins(`Could not find ai landmark for ${e(M.name)}. Yell at a mapper! We are spawning them at their current location.`);
+    messageAdminsHtml(`Could not find ai landmark for ${e(M.name)}. Yell at a mapper! We are spawning them at their current location.`);
     const T = M.getTurf();
     if (T) landmarkLoc.push(T);
   }

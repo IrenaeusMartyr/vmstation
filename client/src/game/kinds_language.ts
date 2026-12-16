@@ -1,19 +1,19 @@
 // Language icons in chat and the Language Menu (the original datum/language_menu tgui window).
+import { LANGUAGE_SHEETS, languageIconClass } from "@vmstation/shared";
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
 import { loadIcon, iconUrl } from "./icons";
 
-// Chat shows a language as <span class='licon licon-misc-galcom'>; build those classes from the icon sheets
-const SHEETS: [string, string][] = [["misc", "icons/misc/language"], ["vm", "icons/vm/language"]];
+// Chat shows a language as a <span class='licon ...'>; build those classes from the icon sheets
 async function buildLanguageCss() {
   let css = ".licon{display:inline-block;width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated;background-repeat:no-repeat}";
-  for (const [key, icon] of SHEETS) {
+  for (const icon of LANGUAGE_SHEETS) {
     const meta = await loadIcon(icon);
     if (!meta) continue;
     for (const [state, def] of Object.entries(meta.states)) {
       const x = (def.offset % meta.columns) * meta.width;
       const y = Math.floor(def.offset / meta.columns) * meta.height;
-      css += `.licon-${key}-${CSS.escape(state)}{background-image:url(${iconUrl(icon, "png")});background-position:-${x}px -${y}px}`;
+      css += `.${CSS.escape(languageIconClass(icon, state))}{background-image:url(${iconUrl(icon, "png")});background-position:-${x}px -${y}px}`;
     }
   }
   document.head.append(h("style", null, css));
@@ -21,7 +21,7 @@ async function buildLanguageCss() {
 void buildLanguageCss();
 
 function langIcon(file: string, state: string) {
-  return h("span", { class: `licon licon-${file === "icons/vm/language" ? "vm" : "misc"}-${state}` });
+  return h("span", { class: `licon ${languageIconClass(file, state)}` });
 }
 
 registerWindow("language_menu", (c) => {

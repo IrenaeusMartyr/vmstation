@@ -10,7 +10,7 @@ import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
-import { messageAdmins } from "./announce";
+import { messageAdminsHtml } from "./announce";
 import fs from "node:fs";
 import path from "node:path";
 import { DATA, settings } from "../config";
@@ -280,7 +280,7 @@ class TickerSubsystem extends Subsystem {
     if (this.hideMode || this.modeChoice === "random") {
       if (this.hideMode && this.secretForceMode !== "secret") {
         const smode = modes.pickMode(this.secretForceMode);
-        if (!smode.canStart(ready)) messageAdmins(`<span class='notice'>Unable to force secret ${escapeHtml(this.secretForceMode)}. ${smode.requiredPlayers} players and ${smode.requiredEnemies} eligible antagonists needed.</span>`);
+        if (!smode.canStart(ready)) messageAdminsHtml(`<span class='notice'>Unable to force secret ${escapeHtml(this.secretForceMode)}. ${smode.requiredPlayers} players and ${smode.requiredEnemies} eligible antagonists needed.</span>`);
         else return smode;
       }
       if (!runnable.length) {

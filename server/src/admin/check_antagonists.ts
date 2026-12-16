@@ -15,7 +15,7 @@ import { gameOptions } from "../game/gamemodes/game_options";
 import { AntagDatum, AntagTeam, allAntags } from "../game/antag/antag";
 import { Observer } from "../game/mobs/observer";
 import { isCentcomLevel } from "../game/levels";
-import { messageAdmins, minorAnnounce } from "../game/announce";
+import { messageAdmins, messageAdminsHtml, minorAnnounce } from "../game/announce";
 import { secretsHooks } from "./secrets";
 import { displayTimeText } from "../game/util";
 import { log, LogCategory } from "../log";
@@ -197,7 +197,7 @@ function viewMind(p: Player, antag: AntagDatum): void {
 }
 
 function adminNotice(text: string): void {
-  messageAdmins(`<span class='adminnotice'>${text}</span>`);
+  messageAdminsHtml(`<span class='adminnotice'>${text}</span>`);
 }
 
 registerUI("checkantags", async (p, action, params) => {
@@ -320,7 +320,7 @@ registerUI("checkantags", async (p, action, params) => {
       SSticker.delayEnd = !SSticker.delayEnd;
       const msg = `${SSticker.delayEnd ? "delayed" : "undelayed"} the round end ${SSticker.delayEnd ? `for reason: ${SSticker.adminDelayNotice}` : "."}`;
       log(LogCategory.Admin, `${p.key} ${msg}`);
-      messageAdmins(`${who} ${e(msg)}`);
+      messageAdminsHtml(`${who} ${e(msg)}`);
       // Undelayed after the standard reboot would have happened
       if (!SSticker.delayEnd) SSticker.standardReboot();
       break;

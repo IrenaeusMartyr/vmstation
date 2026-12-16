@@ -18,7 +18,6 @@ import { addButchering, getButchering } from "../components/butchering";
 import { allCentcomAccess, allStationAccess } from "../access";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
-import { speciesHooks } from "../mobs/species";
 import { Stack } from "../items/items";
 
 const SAFETY_COOLDOWN = 100;
@@ -194,7 +193,7 @@ export class Recycler extends Machinery {
     if (L instanceof Carbon) {
       // forced = "recycler grinding"
       if (L.stat === 0) L.say("ARRRRRRRRRRRGH!!!");
-      speciesHooks.addMobBlood(this, L);
+      world.events.emit("addMobBlood", this, L);
     }
     if (!this.blood && !L.isType("/mob/living/silicon")) {
       this.blood = true;

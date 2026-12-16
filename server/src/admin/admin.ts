@@ -58,7 +58,7 @@ import { prompts } from "../game/input";
 import { CentcomPod, launchPod } from "../game/cargo/supplypod";
 import { openPodLauncher, LaunchChoice, DamageChoice, ExplosionChoice } from "./podlauncher";
 import { SSshuttle } from "../game/shuttle/emergency";
-import { messageAdmins } from "../game/announce";
+import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { areaCoord, keyName } from "../game/investigate";
 import { Nuke, randomNukecode } from "../game/antag/nukeops";
 import { printCommandReport } from "../game/machinery/comms";
@@ -387,7 +387,7 @@ registerUI("admin", async (p, action, params) => {
       if (SSticker.phase === "lobby") {
         SSticker.startImmediately = true;
         log(LogCategory.Admin, `${p.key} has started the game.`);
-        messageAdmins(`<font color='blue'>${escapeHtml(p.key)} has started the game.</font>`);
+        messageAdminsHtml(`<font color='blue'>${escapeHtml(p.key)} has started the game.</font>`);
         SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Start Now");
       } else p.toChat("<font color='red'>Error: Start Now: Game has already started.</font>");
       return;
@@ -460,8 +460,10 @@ registerUI("admin", async (p, action, params) => {
       if (p.mob instanceof Observer) {
         if (p.mob.body) p.mob.reenterCorpse();
       } else if (p.mob && !p.inPanel) {
-        const g = ghostize(p.mob, true) as Observer | null;
+        const body = p.mob;
+        const g = ghostize(body, true) as Observer | null;
         if (g) g.adminGhost = true;
+        if (!body.userkey) body.userkey = `@${p.key}`;
       }
       return;
     case "appearance":
@@ -593,7 +595,7 @@ registerUI("admin", async (p, action, params) => {
       const M = tp.mob;
       if (!(M instanceof Observer) && !(M instanceof Living && M.stat === Stat.Dead)) return p.toChat("<span class='notice'>Only the dead and ghosts can be sent back to the lobby.</span>");
       adminLog(p, "respawn", tp.userkey, `sent ${tp.userkey} back to the lobby`);
-      messageAdmins(`${escapeHtml(p.key)} has sent ${escapeHtml(tp.key)} back to the Lobby.`);
+      messageAdminsHtml(`${escapeHtml(p.key)} has sent ${escapeHtml(tp.key)} back to the Lobby.`);
       tp.setMob(null);
       tp.inLobby = true;
       tp.send(S2C.lobby, SSticker.lobbyPacket(tp));

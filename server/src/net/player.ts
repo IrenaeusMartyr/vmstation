@@ -627,7 +627,8 @@ export class Player {
 
   /** Forget everything we've sent, used after a reconnect */
   resetView() {
-    this.known.clear();
+    // Everything is sent afresh. What the new view doesn't hold is still taken off the client's map, by buildFrame()
+    for (const k of this.known.values()) k.shift = NaN;
     this.knownHuds.clear();
     this.lastEye = "";
     this.lastLightingAlpha = -1;
@@ -826,10 +827,11 @@ export class Player {
         this.lastMaskKey = maskKey;
         frame.visible = { x0, y0: yTop, w, h: w, mask: maskStr };
       }
-      const eyeKey = `${eye.x},${eye.y},${eye.z},${mob.eye?.id ?? mob.id},${this.pixelX},${this.pixelY}`;
+      const movedir = game.parallaxMovedir(eye);
+      const eyeKey = `${eye.x},${eye.y},${eye.z},${mob.eye?.id ?? mob.id},${this.pixelX},${this.pixelY},${movedir}`;
       if (eyeKey !== this.lastEye) {
         this.lastEye = eyeKey;
-        frame.eye = { x: eye.x, y: eye.y, z: eye.z, follow: (mob.eye ?? mob).isTurf() ? undefined : (mob.eye ?? mob).id, px: this.pixelX || undefined, py: this.pixelY || undefined };
+        frame.eye = { x: eye.x, y: eye.y, z: eye.z, follow: (mob.eye ?? mob).isTurf() ? undefined : (mob.eye ?? mob).id, px: this.pixelX || undefined, py: this.pixelY || undefined, movedir: movedir || undefined };
       }
       if (mob.lightingAlpha !== this.lastLightingAlpha) {
         this.lastLightingAlpha = mob.lightingAlpha;
@@ -1015,6 +1017,11 @@ export class Player {
     const fromLobby = this.inLobby || !this.mob;
     const old = this.mob;
     if (old && old.client === this) old.client = null;
+    // A key belongs to one mob: the body left behind is nobody's
+    if (old && old !== mob) {
+      old.heldDir = 0;
+      if (old.userkey === this.userkey) old.userkey = null;
+    }
     this.mob = mob;
     // observer/Logout(): a ghost whose player moved on to another mob is deleted
     if (old && old !== mob && old.isType("/mob/dead/observer")) {

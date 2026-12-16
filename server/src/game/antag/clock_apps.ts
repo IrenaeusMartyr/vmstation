@@ -386,7 +386,7 @@ export class EminenceSpire extends ClockworkStructure {
     const player = user.client;
     const t = this.getTurf();
     if (!player || player.mob !== user || !t || (clockState.eminence && !clockState.eminence.destroyed)) return;
-    messageAdmins(`<span class='danger'>Admin ${e(keyName(user))} directly became the Eminence of the cult!</span>`);
+    messageAdminsHtml(`<span class='danger'>Admin ${e(keyName(user))} directly became the Eminence of the cult!</span>`);
     log(LogCategory.Admin, `Admin ${keyName(user)} made themselves the Eminence.`);
     const em = world.spawn<Eminence>("/mob/camera/eminence", t);
     player.setMob(em);

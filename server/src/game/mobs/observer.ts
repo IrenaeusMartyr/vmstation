@@ -402,8 +402,8 @@ export class Observer extends Mob {
       this.toChat("<span class='warning'>You cannot re-enter your body.</span>");
       return false;
     }
-    // A body keeps its owner's userkey here when they ghost, so it is someone connected that resists
-    if (current.client) {
+    // Someone else's since, connected or not. The @ is an admin's who is only out of it for a while
+    if (current.userkey && !current.userkey.startsWith("@")) {
       this.toChat("<span class='warning'>Another consciousness is in your body...It is resisting you.</span>");
       return false;
     }

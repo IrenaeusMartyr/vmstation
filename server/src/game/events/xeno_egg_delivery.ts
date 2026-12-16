@@ -3,7 +3,7 @@ import { escapeHtml as e } from "../../engine/atom";
 import { globalProc } from "../../engine/datum";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { Effect } from "../effects/effects";
 import { areaCoord } from "../investigate";
@@ -23,7 +23,7 @@ class XenoEggDelivery extends Effect {
       world.spawn("/obj/structure/alien/egg", T);
       world.spawn("/obj/effect/temp_visual/gravpush", T);
       T.playSound("sound/items/party_horn.ogg", 50, true, -1);
-      messageAdmins(`An alien egg has been delivered to ${e(areaCoord(T))}.`);
+      messageAdminsHtml(`An alien egg has been delivered to ${e(areaCoord(T))}.`);
       log(LogCategory.Game, `An alien egg has been delivered to ${areaCoord(T)}`);
       const message = `Attention ${stationName()}, we have entrusted you with a research specimen in ${getAreaName(T)}. Remember to follow all safety precautions when dealing with the specimen.`;
       const wait = this.announcementTime;

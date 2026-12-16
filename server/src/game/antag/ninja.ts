@@ -40,7 +40,7 @@ import { ActionCheck, actionChecksPass } from "../action";
 import { AssassinateObjective, DebrainObjective, DownloadObjective, Objective, ProtectObjective, StealSpecialObjective, SurviveObjective } from "./objective";
 import { minds, mindOf, type Mind } from "../mind";
 import { Dash } from "./cult_items";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { namesFile } from "../strings";
 import { log, LogCategory } from "../../log";
@@ -1041,7 +1041,7 @@ export class Ninja extends AntagDatum {
     newOwner.assignedRole = SpecialRole.Ninja;
     newOwner.specialRole = SpecialRole.Ninja;
     newOwner.addAntagDatum(this);
-    messageAdmins(`${e(keyName(admin))} has ${adj} ninja'ed ${e(keyName(newOwner.current))}.`);
+    messageAdminsHtml(`${e(keyName(admin))} has ${e(adj)} ninja'ed ${e(keyName(newOwner.current))}.`);
     log(LogCategory.Admin, `${keyName(admin)} has ${adj} ninja'ed ${keyName(newOwner.current)}.`);
   }
 }
@@ -1098,7 +1098,7 @@ class NinjaEvent extends GhostRole {
     ninjaDatum.helpingStation = prob(50);
     mind.addAntagDatum(ninjaDatum);
     this.spawnedMobs.push(ninja);
-    messageAdmins(`${escapeHtml(ninja.userkey ?? "?")} has been made into a ninja by an event.`);
+    messageAdminsHtml(`${escapeHtml(ninja.userkey ?? "?")} has been made into a ninja by an event.`);
     log(LogCategory.Game, `${ninja.userkey} was spawned as a ninja by an event.`);
     return SpawnStatus.Successful;
   }

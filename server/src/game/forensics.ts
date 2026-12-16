@@ -13,7 +13,6 @@ import { registerType } from "../engine/registry";
 import { resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
-import { speciesHooks } from "./mobs/species";
 import { Reagents } from "./reagents/holder";
 import { ReagentMethod } from "./reagents/reagent";
 import { GlassContainer } from "./reagents/containers";
@@ -180,10 +179,10 @@ export function bloodOf(m: Atom): Map<string, string> {
   return new Map([["UNKNOWN DNA", "X*"]]);
 }
 /** add_mob_blood(): the mob's blood on it, if they have any */
-speciesHooks.addMobBlood = (a, M) => {
+world.events.on("addMobBlood", (a: Atom, M: Living) => {
   const blood = bloodOf(M);
   if (blood.size) addBloodDNA(a, blood);
-};
+});
 /** check_blood(): an item with blood DNA wears the blood decal, which reads "blood-stained" on examine */
 Atom.bloodStained = (A) => A instanceof Item && !!peek(A)?.bloodDNA.size;
 /** The human's own blood_DNA, put there by add_blood_DNA() with no gloves on: blood-stained hands */

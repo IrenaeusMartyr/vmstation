@@ -41,6 +41,10 @@ export const game = {
   viewerAppearance(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom, ap: import("@vmstation/shared").Appearance): import("@vmstation/shared").Appearance {
     return ap;
   },
+  /** area.parallax_movedir: the way the stars stream past a view centred here, or 0 */
+  parallaxMovedir(at: import("../engine/turf").Turf): number {
+    return 0;
+  },
   /** HUD overlays (med/sec huds) the viewer sees on top of this mob. null = none */
   hudOverlays(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom): import("@vmstation/shared").Overlay[] | null {
     return null;

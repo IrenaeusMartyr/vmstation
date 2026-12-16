@@ -146,8 +146,6 @@ export const speciesHooks = {
   gainTrauma: (_H: Human, _type: string) => {},
   /** loc.return_air() */
   environment: (_H: Human): GasMixture | null => null,
-  /** add_mob_blood() */
-  addMobBlood: (_a: Atom, _M: Living) => {},
   /** get_dismemberment_chance() */
   dismembermentChance: (_I: Item, _affecting: Bodypart): number => 0,
   /** get_dismember_sound() */
@@ -1226,7 +1224,7 @@ export class Species {
     const probability = speciesHooks.dismembermentChance(I, affecting);
     if (prob(probability) || (H.hasTrait(Trait.EasyDismember) && prob(probability))) {
       if (affecting.dismember(I.damtype)) {
-        speciesHooks.addMobBlood(I, H);
+        world.events.emit("addMobBlood", I, H);
         H.getTurf()?.playSound(speciesHooks.dismemberSound(I), 80, true);
       }
     }
@@ -1234,17 +1232,17 @@ export class Species {
     if (I.damtype === "brute" && I.force && prob(25 + I.force * 2)) {
       if (affecting.status === BODYPART_ORGANIC) {
         // Make the weapon bloody, not the person
-        speciesHooks.addMobBlood(I, H);
+        world.events.emit("addMobBlood", I, H);
         // blood spatter!
         if (prob(I.force * 2)) {
           bloody = true;
           const location = H.loc;
           if (location?.isTurf()) world.events.emit("addSplatterFloor", H, location, false);
           // people with TK won't get smeared with blood
-          if (getDist(user, H) <= 1) speciesHooks.addMobBlood(user, H);
+          if (getDist(user, H) <= 1) world.events.emit("addMobBlood", user, H);
         }
       }
-      // The original switches on the limb's name, which is never a zone: none of this ever happens
+      // The head and the chest are named after their zones
       switch (hitArea) {
         case "head":
           this.bluntHeadTrauma(I, user, H, armorBlock, bloody);
@@ -1274,9 +1272,9 @@ export class Species {
       if (H.mind && H.stat === Stat.Conscious && H !== user && prob(I.force + (100 - H.health) * 0.5)) speciesHooks.deconvertRevolutionary(H, user);
     }
     if (bloody) {
-      if (H.slots.wear_mask) speciesHooks.addMobBlood(H.slots.wear_mask, H);
-      if (H.slots.head) speciesHooks.addMobBlood(H.slots.head, H);
-      if (H.slots.glasses && prob(33)) speciesHooks.addMobBlood(H.slots.glasses, H);
+      if (H.slots.wear_mask) world.events.emit("addMobBlood", H.slots.wear_mask, H);
+      if (H.slots.head) world.events.emit("addMobBlood", H.slots.head, H);
+      if (H.slots.glasses && prob(33)) world.events.emit("addMobBlood", H.slots.glasses, H);
       H.updateIcon();
     }
   }
@@ -1288,8 +1286,8 @@ export class Species {
       applyEffectKnockdown(H, 60, armorBlock);
     }
     if (bloody) {
-      if (H.slots.wear_suit) speciesHooks.addMobBlood(H.slots.wear_suit, H);
-      if (H.slots.w_uniform) speciesHooks.addMobBlood(H.slots.w_uniform, H);
+      if (H.slots.wear_suit) world.events.emit("addMobBlood", H.slots.wear_suit, H);
+      if (H.slots.w_uniform) world.events.emit("addMobBlood", H.slots.w_uniform, H);
       H.updateIcon();
     }
   }

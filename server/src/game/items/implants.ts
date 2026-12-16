@@ -20,7 +20,7 @@ import { empulse, explosion } from "../explosion";
 import { HeadRevolutionary, Revolutionary } from "../antag/revolution";
 import { isCultist } from "../antag/cult";
 import { addUplink, uplinkOf } from "../uplink/uplink";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { ActionCheck, ItemAction, type ActionItem } from "../action";
@@ -344,7 +344,7 @@ export class ExplosiveImplant extends Implant {
     this.impIn.toChat(`<span class='notice'>You activate your ${e(this.name)}.</span>`);
     this.active = true;
     const boomturf = this.impIn.getTurf();
-    messageAdmins(`${keyName(this.impIn)} has activated their ${e(this.name)} at ${boomturf ? `${boomturf.x}, ${boomturf.y}, ${boomturf.z}` : "nullspace"}, with cause of ${String(cause)}.`);
+    messageAdminsHtml(`${e(keyName(this.impIn))} has activated their ${e(this.name)} at ${boomturf ? `${boomturf.x}, ${boomturf.y}, ${boomturf.z}` : "nullspace"}, with cause of ${e(String(cause))}.`);
     // If the delay is short, just blow up already
     if (this.delay <= 7) {
       this.detonate();

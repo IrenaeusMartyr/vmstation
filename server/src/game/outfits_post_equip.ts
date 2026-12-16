@@ -17,7 +17,6 @@ import { Implant } from "./items/implants";
 import { Storage } from "./items/storage";
 import { Under, Accessory } from "./items/uniforms";
 import { Spellbook } from "./antag/spellbook";
-import { speciesHooks } from "./mobs/species";
 import { fullyReplaceCharacterName } from "./mobs/naming";
 import { ReagentContainer } from "./reagents/reagent_containers/reagent_container";
 
@@ -76,8 +75,8 @@ registerPostEquip("/datum/outfit/tunnel_clown", (H, visualsOnly) => {
 
 registerPostEquip("/datum/outfit/psycho", (H) => {
   // Oh yes, there will be blood...
-  for (const I of H.getEquippedItems(true)) speciesHooks.addMobBlood(I, H);
-  for (const I of H.held) if (I) speciesHooks.addMobBlood(I, H);
+  for (const I of H.getEquippedItems(true)) world.events.emit("addMobBlood", I, H);
+  for (const I of H.held) if (I) world.events.emit("addMobBlood", I, H);
   H.updateIcon();
 });
 

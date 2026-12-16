@@ -134,7 +134,7 @@ export class Mob extends Movable {
     }
     return factionCheck(this.faction, target.faction, false);
   }
-  /** userkey of whoever last owned this mob, so we know whos body this is */
+  /** key: who plays this mob, connected or not. Nobody's once they have moved on to another; `@` and their key while they are an admin ghost */
   userkey: string | null = null;
   /** LAssailant: the carbon who last grabbed, batoned or stuffed us somewhere */
   lAssailant: Mob | null = null;

@@ -13,7 +13,7 @@ import { Stat, type Mob } from "../../engine/mob";
 import { Living } from "../mobs/living";
 import type { Mind } from "../mind";
 import { prompts } from "../input";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import { log, LogCategory } from "../../log";
 import { SSticker } from "../ticker";
@@ -158,7 +158,7 @@ export class BloodBrother extends AntagDatum {
     newOwner.addAntagDatum(new BloodBrother(), T);
     bro.addAntagDatum(new BloodBrother(), T);
     T.updateName();
-    messageAdmins(`${escapeHtml(keyName(admin))} made ${escapeHtml(keyName(newOwner.current))} and ${escapeHtml(keyName(bro.current))} into blood brothers.`);
+    messageAdminsHtml(`${escapeHtml(keyName(admin))} made ${escapeHtml(keyName(newOwner.current))} and ${escapeHtml(keyName(bro.current))} into blood brothers.`);
     log(LogCategory.Admin, `${keyName(admin)} made ${keyName(newOwner.current)} and ${keyName(bro.current)} into blood brothers.`);
   }
 

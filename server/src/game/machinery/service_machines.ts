@@ -40,6 +40,8 @@ export class TicketMachine extends Machinery {
   }
   override updateIcon() {
     this.iconState = this.ticketNumber <= 200 ? "ticketmachine_100" : this.ticketNumber <= 800 ? "ticketmachine_50" : "ticketmachine_0";
+    // So that the numbers align
+    this.maptextAt = { x: this.ticketNumber <= 9 ? 13 : this.ticketNumber <= 99 ? 10 : 8, y: 10 };
     this.maptext = String(this.currentNumber);
   }
   /** The button: next customer */
@@ -92,7 +94,8 @@ export class TicketMachine extends Machinery {
     const ticket = world.spawn<TicketStub>("/obj/item/ticket_machine_ticket", this.getTurf()!);
     ticket.number = this.ticketNumber;
     ticket.name = `Ticket #${this.ticketNumber}`;
-    ticket.maptext = `<font color='#000000'>${this.ticketNumber}</font>`;
+    ticket.maptextAt = { x: 7, y: 10 };
+    ticket.maptext = `#000000|${this.ticketNumber}`;
     user.putInHands(ticket);
     if (this.emagged && user instanceof Living) {
       // It dispenses burning tickets now

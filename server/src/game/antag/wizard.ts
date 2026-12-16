@@ -12,7 +12,7 @@ import { Human } from "../mobs/human";
 import { AntagDatum, AntagTeam, printPlayerList, registerAntag, registerAntagPrototype, printPlayer } from "./antag";
 import { AntagHudKind, joinAntagHud, leaveAntagHud } from "./antag_hud";
 import { AssassinateObjective, CustomObjective, EscapeObjective, HijackObjective, Objective, ProtectObjective, StealObjective, SurviveObjective, getAllContents } from "./objective";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { unlockGun } from "../combat/pins";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { equipOutfit, landmarks, sendToLateJoin } from "../jobs";
@@ -421,7 +421,7 @@ function giveSummoned(kind: "guns" | "magic", h: Human) {
 export function rightAndWrong(kind: "guns" | "magic", user: Mob | null, survivorProbability = 10) {
   if (user) {
     user.toChat(`<span class='warning'>You summoned ${kind}!</span>`);
-    messageAdmins(`${escapeHtml(user.userkey ?? user.name)} summoned ${kind}!`);
+    messageAdminsHtml(`${escapeHtml(user.userkey ?? user.name)} summoned ${escapeHtml(kind)}!`);
   }
   log(LogCategory.Game, `${user?.userkey ?? "?"} summoned ${kind}`);
   survivorChance[kind] = survivorProbability;
@@ -444,7 +444,7 @@ export function curseOfMadness(user: Mob | null, message: string) {
   if (user) {
     // Someone holding a spellbook, or an admin
     user.toChat(`<span class='warning'>You sent a curse of madness with the message "${escapeHtml(message)}"!</span>`);
-    messageAdmins(`${escapeHtml(user.userkey ?? user.name)} sent a curse of madness with the message "${escapeHtml(message)}"!`);
+    messageAdminsHtml(`${escapeHtml(user.userkey ?? user.name)} sent a curse of madness with the message "${escapeHtml(message)}"!`);
     log(LogCategory.Game, `${user.userkey} sent a curse of madness with the message "${message}"!`);
   }
   // So latejoiners are afflicted too

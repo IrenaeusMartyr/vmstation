@@ -21,7 +21,7 @@ import { Carbon, Human } from "../mobs/human";
 import type { Living } from "../mobs/living";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import { prompts } from "../input";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { displayTimeText, pick, prob, rand, sanitize } from "../util";
 import {
@@ -1012,7 +1012,7 @@ export class DnaInjector extends Item {
     for (const HM of this.addMutations) {
       const path = typeof HM === "string" ? HM : HM.type;
       if (path === RACEMUT) {
-        messageAdmins(`${e(user.userkey ?? "?")} injected ${e(M.userkey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
+        messageAdminsHtml(`${e(user.userkey ?? "?")} injected ${e(M.userkey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
         logMsg += " (MONKEY)";
       }
       if (D.mutationInSequence(path)) D.activateMutation(HM);
@@ -1077,7 +1077,7 @@ export class TimedInjector extends DnaInjector {
       // Permanent mutations already there are skipped
       if (D.getMutation(mutation)) continue;
       if (mutation === RACEMUT && M instanceof Human) {
-        messageAdmins(`${e(user.userkey ?? "?")} injected ${e(M.userkey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
+        messageAdminsHtml(`${e(user.userkey ?? "?")} injected ${e(M.userkey ?? M.name)} with the ${e(this.name)} <span class='danger'>(MONKEY)</span>`);
         logMsg += " (MONKEY)";
       }
       // The original passes the end time as the timer itself

@@ -38,7 +38,7 @@ import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
 import { pollGhostCandidates } from "../ghost_poll";
 import { SpecialRole } from "./roles";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { keyName } from "../investigate";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, hasClockworkPower, hierophantMessage, text2ratvar, clockworkSay, antiMagicSource, displayPower, componentSpan, componentColorBright, isReebe, scriptureUnlocked, SCRIPT_UNLOCK_THRESHOLD, APPLICATION_UNLOCK_THRESHOLD, SCRIPTURE_DRIVER, SCRIPTURE_SCRIPT, SCRIPTURE_APPLICATION, ABSCOND_ABDUCTION_COST, SIGIL_ACCESS_RANGE, MIN_CLOCKCULT_POWER,
@@ -580,7 +580,7 @@ export class SigilVitality extends Sigil {
     if (!candidates.length || l.destroyed || l.client && !l.client.isAfk()) return;
     const C = pick(candidates);
     l.toChat("<span class='userdanger'>Your physical form has been taken over by another soul due to your inactivity! Ahelp if you wish to regain your form!</span>");
-    messageAdmins(`${e(C.userkey)} has taken control of (${e(keyName(l))}) to replace an inactive clock cultist.`);
+    messageAdminsHtml(`${e(C.userkey)} has taken control of (${e(keyName(l))}) to replace an inactive clock cultist.`);
     l.ghostize(false);
     C.setMob(l);
     const t = this.getTurf();

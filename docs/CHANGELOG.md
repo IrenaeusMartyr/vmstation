@@ -83,6 +83,8 @@ Welcome to /vm/station!
 - **bugfix** the screen no longer gets stuck black (or red) after a beating, even after you ghost.
 - **bugfix** the nuke's cinematic plays (the countdown, the station blowing up, the report) instead of a black screen, at the original's speed.
 - **bugfix** shuttle windows and walls join up like the station's, and stay joined when the shuttle docks.
+- **bugfix** shuttles have working engines: cut them free or weld more on to change how long a flight takes. you hear them wind up, fly and dock wherever you are aboard, and the stars stream past the right way.
+- **bugfix** P.A.C.M.A.N. generators run, status displays write on their own screens, weapons draw blood again, and you can eat with your welding mask up.
 - **bugfix** an energy gun in your hand or bag shows its charge bars, one per quarter, instead of always looking one bar full.
 - **bugfix** the budget cards in the heads' lockers are named for their department, not "departmental card (FUCK)".
 - **bugfix** admin-spawned ethereals, squidpeople and the other species humans are their species, not plain humans.

@@ -28,7 +28,7 @@ import { isStationLevel } from "../../levels";
 import { VentPump } from "../../atmos/unary_devices";
 import { log, LogCategory } from "../../../log";
 import { registerEvent } from "../../events/events";
-import { messageAdmins, priorityAnnounce } from "../../announce";
+import { messageAdminsHtml, priorityAnnounce } from "../../announce";
 import { keyName } from "../../investigate";
 import { MAX_MESSAGE_LEN } from "../../speech";
 
@@ -212,7 +212,7 @@ class SetDirective extends SpiderAction {
     const directive = sanitize((await prompts.text(S, "Create directive", "Enter the new directive", MAX_MESSAGE_LEN, S.directive)) ?? "");
     if (S.destroyed) return;
     S.directive = directive;
-    messageAdmins(`${keyName(S)} set its directive to: '${e(directive)}'.`);
+    messageAdminsHtml(`${e(keyName(S))} set its directive to: '${e(directive)}'.`);
     log(LogCategory.Game, `${keyName(S)} set its directive to: '${directive}'.`);
   }
 }

@@ -13,7 +13,7 @@ import { CustomObjective } from "../game/antag/objective";
 import { ErtTeam, ertTemplateTypes, makeErtTemplate, type ErtTemplate } from "../game/antag/ert";
 import { landmarks } from "../game/jobs";
 import { pollGhosts, pollGhostCandidates } from "../game/ghost_poll";
-import { messageAdmins } from "../game/announce";
+import { messageAdminsHtml } from "../game/announce";
 import { applyPrefsToHuman } from "../game/preferences";
 import { SSticker } from "../game/ticker";
 import { keyName } from "../game/investigate";
@@ -153,7 +153,7 @@ registerUI("oneclick", async (p, _action, params) => {
   const who = keyName(p.mob ?? p.userkey);
   const report = (text: string | undefined) => {
     if (!text) return;
-    messageAdmins(`${e(who)} ${e(text)}`);
+    messageAdminsHtml(`${e(who)} ${e(text)}`);
     log(LogCategory.Admin, `${who} ${text}`);
   };
   const r = REPORTS[key];
@@ -161,7 +161,7 @@ registerUI("oneclick", async (p, _action, params) => {
   const ok = await a.run(p);
   if (ok) report(r.success);
   else if (r.failure) {
-    messageAdmins(`${e(who)} ${e(r.failure)}`);
+    messageAdminsHtml(`${e(who)} ${e(r.failure)}`);
     log(LogCategory.Admin, `${who} failed to ${r.failed}.`);
   }
 });
@@ -293,7 +293,7 @@ export async function sendErt(s: ErtSettings, candidates?: Player[]): Promise<bo
     numagents--;
     teamSpawned++;
   }
-  if (teamSpawned) messageAdmins(`${e(ertemplate.polldesc)} has spawned with the mission: ${e(ertemplate.mission)}`);
+  if (teamSpawned) messageAdminsHtml(`${e(ertemplate.polldesc)} has spawned with the mission: ${e(ertemplate.mission)}`);
   // Open the armory doors
   if (ertemplate.opendoors) for (const d of world.atoms.values()) if (d.isType("/obj/machinery/door/poddoor/ert")) (d as typeof d & { open?(): void }).open?.();
   return true;

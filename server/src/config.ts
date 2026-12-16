@@ -288,7 +288,7 @@ export function loadSettings(): AppSettings {
       map: env("MAP"),
       lobbyCountdownSeconds: num("LOBBY_SECONDS", 180),
       motd: env("MOTD"),
-      roundEndCountdown: num("ROUND_END_COUNTDOWN", 25),
+      roundEndCountdown: num("ROUND_END_COUNTDOWN", 90),
       roundStatsUrl: env("ROUNDSTATSURL"),
       gameLogUrl: env("GAMELOGURL"),
     },

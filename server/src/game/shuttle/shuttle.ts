@@ -29,10 +29,17 @@ import { pick, rand } from "../util";
 import { crosslinkedLevels, TRANSITIONEDGE } from "../space_transition";
 import "./ripple";
 import { prompts } from "../input";
+import { game } from "../hooks";
 import type { Ripple } from "./ripple";
 
 /** SHUTTLE_RIPPLE_TIME: how long before arriving the ripples show where it will land */
 export const SHUTTLE_RIPPLE_TIME = 100;
+/** PARALLAX_LOOP_TIME: how long before arriving the stars start to slow down */
+export const PARALLAX_LOOP_TIME = 25;
+/** The bounds of a shuttle's engine coefficient, and how many engines get one that started without any to full speed */
+const ENGINE_COEFF_MIN = 0.5;
+const ENGINE_COEFF_MAX = 2;
+const ENGINE_DEFAULT_MAXSPEED_ENGINES = 5;
 
 const ANGLE: Record<number, number> = { [NORTH]: 0, [EAST]: 90, [SOUTH]: 180, [WEST]: 270 };
 const DIR_AT: Record<number, number> = { 0: NORTH, 90: EAST, 180: SOUTH, 270: WEST };
@@ -321,6 +328,8 @@ export const shuttleHooks = {
   shuttles: (): Shuttle[] => [],
   /** Destroy(force): out of SSshuttle.mobile */
   deregister: (_sh: Shuttle) => {},
+  /** The emergency shuttle's engines changed: its mode and timer are SSshuttle's. False for any other shuttle */
+  modEmergencyTimer: (_sh: Shuttle, _multiple: number): boolean => false,
 };
 
 /** get_docked(): the shuttle sitting at a dock */
@@ -333,6 +342,18 @@ export function isInShuttleBounds(A: Atom): boolean {
   if (current?.isType("/area/shuttle") && !current.isType("/area/shuttle/transit")) return true;
   return shuttleHooks.shuttles().some((M) => M.isInShuttleBounds(A));
 }
+/** SSshuttle.get_containing_shuttle() */
+export function containingShuttle(A: Atom): Shuttle | null {
+  return shuttleHooks.shuttles().find((M) => M.isInShuttleBounds(A)) ?? null;
+}
+/** area.parallax_movedir: the way the shuttle flying through this part of hyperspace is headed, or 0 anywhere else */
+game.parallaxMovedir = (T) => {
+  if (T.z !== transit.z) return 0;
+  for (const [owner, r] of transit.reserved) {
+    if (owner instanceof Shuttle && T.x >= r.x && T.x < r.x + r.w && T.y >= r.y && T.y < r.y + r.h) return owner.parallaxMovedir;
+  }
+  return 0;
+};
 /** /obj/docking_port/stationary: a spot shuttles dock at, which stays put while they come and go */
 function isStationaryPort(a: import("../../engine/atom").Atom) {
   return a instanceof DockingPort && a.isType("/obj/docking_port/stationary");
@@ -392,7 +413,13 @@ export class Shuttle {
   previous: string | null = null;
   launchStatus = LaunchStatus.NoLaunch;
   movementForce = { KNOCKDOWN: 3, THROW: 0 };
+  /** engine_coeff: what its engines make of its flight times */
   engineCoeff = 1;
+  /** current_engines and initial_engines: the power of the engines it has and had at first */
+  private currentEngines = 0;
+  private initialEngines = 0;
+  /** parallax_movedir of its areas: the way the stars stream past those aboard, 0 while it isn't in flight */
+  parallaxMovedir = 0;
   /** hidden: navigation computers can't see where it lands */
   hidden = false;
   /** hidden_turfs: the places it's hiding now */
@@ -412,6 +439,47 @@ export class Shuttle {
   setTimer(wait: number) {
     this.timer = world.time + wait;
     this.lastTimerLength = wait;
+  }
+
+  /** modTimer(): what's left of the flight made longer or shorter */
+  modTimer(multiple: number) {
+    const remaining = this.timer - world.time;
+    if (remaining < 0 || !this.lastTimerLength) return;
+    const length = this.lastTimerLength * multiple;
+    this.setTimer(remaining * multiple);
+    this.lastTimerLength = length;
+  }
+
+  // ---- engines ----
+  /** The engines aboard, as hyperspace_sound() and count_engines() look for them */
+  engines(): Atom[] {
+    return this.turfs().flatMap((t) => t.contents.filter((c) => c.isType("/obj/structure/shuttle/engine") && !c.destroyed));
+  }
+  /** count_engines(): the engines it was built with, which its speed is measured against */
+  countEngines() {
+    this.initialEngines = this.engines().reduce((n, E) => n + ((E as Atom & { enginePower?: number }).enginePower ?? 0), 0);
+    this.currentEngines = this.initialEngines;
+  }
+  /** alter_engines(): engines welded on or lost; a flight under way is made shorter or longer */
+  alterEngines(mod: number) {
+    if (!mod) return;
+    const old = this.engineCoeff;
+    this.currentEngines = Math.max(0, this.currentEngines + mod);
+    this.engineCoeff = this.getEngineCoeff(this.currentEngines);
+    const multiple = this.engineCoeff / old;
+    if (!shuttleHooks.modEmergencyTimer(this, multiple) && this.inFlight()) this.modTimer(multiple);
+  }
+  /** get_engine_coeff(): double the first engines for twice the speed, lose them all for half of it. One built without
+   *  any needs five to double its speed */
+  private getEngineCoeff(engines: number): number {
+    const initial = this.initialEngines;
+    if (engines === initial) return 1;
+    const perEngine = engines > initial ? (1 - ENGINE_COEFF_MIN) / (initial || ENGINE_DEFAULT_MAXSPEED_ENGINES) : (ENGINE_COEFF_MAX - 1) / initial;
+    return Math.min(ENGINE_COEFF_MAX, Math.max(ENGINE_COEFF_MIN, 1 - (engines - initial) * perEngine));
+  }
+  /** in_flight() */
+  private inFlight(): boolean {
+    return this.mode === ShuttleMode.Call || this.mode === ShuttleMode.Recall || this.mode === ShuttleMode.Prearrival;
   }
 
   /** invertTimer(): the time back is the time already flown */
@@ -518,6 +586,7 @@ export class Shuttle {
       return false;
     }
     this.releaseTransit();
+    this.parallaxMovedir = 0;
     this.moveTo(d.x, d.y, d.z, d.dir, dockId, movementDirection);
     // remove any stragglers just in case, and clear the list
     this.removeRipples();
@@ -599,7 +668,11 @@ export class Shuttle {
     const S0 = this.currentDock;
     const spot = this.transitSpot();
     if (!spot) return;
-    this.moveTo(spot.x, spot.y, transit.z, this.templateDir, null);
+    this.setTransitFlow();
+    // It seems to come from its preferred direction, whichever side its port is on
+    const angle = (ANGLE[this.preferredDirection] ?? 0) + (ANGLE[this.portDirection] ?? 0) + 180;
+    this.moveTo(spot.x, spot.y, transit.z, DIR_AT[angle % 360], null);
+    this.parallaxMovedir = this.preferredDirection;
     const old = S0 ? docks.get(S0) : undefined;
     if (old?.deleteAfter) {
       docks.delete(S0!);
@@ -615,6 +688,18 @@ export class Shuttle {
 
   releaseTransit() {
     transit.reserved.delete(this);
+  }
+
+  /** The turfs of its room flow past the way it's headed (the transit turf path of generate_transit_dock()) */
+  private setTransitFlow() {
+    const r = transit.reserved.get(this);
+    if (!r) return;
+    for (let y = r.y; y < r.y + r.h; y++) {
+      for (let x = r.x; x < r.x + r.w; x++) {
+        const T = world.turfAt(x, y, transit.z);
+        if (T instanceof TransitTurf) T.setFlow(this.preferredDirection);
+      }
+    }
   }
 
   /** check(): the timer has run out, so on to the next stage */
@@ -824,6 +909,8 @@ export class Shuttle {
 
   /** check_effects(): ripples on the destination for the last ten seconds of a flight (a recall's too) */
   protected checkEffects() {
+    // parallax_slowdown()
+    if (this.inTransit() && this.timeLeft(1) <= PARALLAX_LOOP_TIME) this.parallaxMovedir = 0;
     if (this.ripples.length || (this.mode !== ShuttleMode.Call && this.mode !== ShuttleMode.Recall)) return;
     const tl = this.timeLeft(1);
     if (tl <= SHUTTLE_RIPPLE_TIME) this.createRipples(this.destination, tl);
@@ -1087,6 +1174,7 @@ export class Shuttle {
     // windows) included
     const spawned = world.takeSpawnedDuringMapload();
     for (const a of [...pending, ...spawned]) if (!a.destroyed) (a as any).lateInitialize?.();
+    sh.countEngines();
     sh.lateInitialize();
     // fresh templates get their proper initial air (they replaced space, which would make them vacuum)
     for (const t of sh.turfs()) {
@@ -1110,29 +1198,21 @@ function setArea(t: Turf, area: Area) {
 }
 
 /**
- * hyperspace_sound(): the engines winding up, flying and winding down. Heard from the nearest engine by anyone
- * within the shuttle's size, and as a distant rumble from two and a half times that
+ * hyperspace_sound(): the engines winding up, flying and winding down. Heard in full by anyone within the shuttle's
+ * size of its first engine (or a door, if it has none), and as a distant rumble from two and a half times that
  */
 export function hyperspaceSound(sh: Shuttle, phase: "begin" | "progress" | "end") {
-  const turfs = sh.turfs();
-  if (!turfs.length) return;
-  const xs = turfs.map((t) => t.x);
-  const ys = turfs.map((t) => t.y);
-  const range = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 1;
+  const range = sh.engineCoeff * Math.max(sh.width, sh.height);
   const longRange = range * 2.5;
-  const engines = turfs.flatMap((t) => t.contents.filter((c) => c.isType("/obj/structure/shuttle/engine")));
-  const distant = engines[0] ?? turfs.flatMap((t) => t.contents.filter((c) => c.isType("/obj/machinery/door")))[0] ?? turfs[0];
-  const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const source = sh.engines()[0] ?? sh.turfs().flatMap((t) => t.contents.filter((c) => c.isType("/obj/machinery/door")))[0];
+  if (!source) return;
   for (const p of world.players) {
-    const m = p.mob;
-    const t = m?.getTurf();
-    if (!m || !t || t.z !== sh.z) continue;
-    const far = dist(t, distant);
-    if (far <= range) {
-      let src = distant;
-      for (const e of engines) if (dist(t, e) < dist(t, src)) src = e;
-      p.sendSound({ file: `sound/effects/hyperspace_${phase}`, volume: 100, x: src.x, y: src.y });
-    } else if (far <= longRange) p.sendSound({ file: `sound/effects/hyperspace_${phase}_distance`, volume: 100, x: distant.x, y: distant.y });
+    const t = p.mob?.getTurf();
+    if (!t || t.z !== sh.z) continue;
+    const dist = Math.max(Math.abs(t.x - source.x), Math.abs(t.y - source.y));
+    // playsound_local() from the engine itself rather than its turf: no direction, and no fading with the distance
+    if (dist <= range) p.sendSound({ file: `sound/effects/hyperspace_${phase}`, volume: 100 });
+    else if (dist <= longRange) p.sendSound({ file: `sound/effects/hyperspace_${phase}_distance`, volume: 100 });
   }
 }
 
@@ -1179,6 +1259,12 @@ export class TransitTurf extends Space {
     super.initialize();
     this.updateTransitIcon();
     for (const AM of [...this.contents]) this.throwAtom(AM as Movable);
+  }
+  /** Which way hyperspace flows here */
+  setFlow(dir: number) {
+    if (this.dir === dir) return;
+    this.dir = dir;
+    this.updateTransitIcon();
   }
   /** update_icon() */
   private updateTransitIcon() {

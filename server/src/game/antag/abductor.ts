@@ -32,7 +32,7 @@ import { doSparks, Landmark } from "../effects/effects";
 import { registerUI } from "../ui";
 import { Headset } from "../radio";
 import { log, LogCategory } from "../../log";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { stringsFile } from "../strings";
 import { pick, prob, timeText } from "../util";
 import { Changeling } from "./changeling";
@@ -142,7 +142,7 @@ export abstract class AbductorAntag extends AntagDatum {
     if (!choice) return;
     newOwner.addAntagDatum(this, current.get(choice) ?? new AbductorTeam());
     log(LogCategory.Admin, `${keyName(admin)} made ${keyName(newOwner.current)} ${this.name} on ${choice}!`);
-    messageAdmins(`${e(keyName(admin))} made ${e(keyName(newOwner.current))} ${e(this.name)} on ${e(choice)} !`);
+    messageAdminsHtml(`${e(keyName(admin))} made ${e(keyName(newOwner.current))} ${e(this.name)} on ${e(choice)} !`);
   }
   override getAdminCommands(): Map<string, (admin: Mob) => void> {
     return super.getAdminCommands().set("Equip", (admin) => void this.adminEquip(admin));
@@ -874,6 +874,5 @@ registerType("/obj/item/radio/headset/abductor", AbductorHeadset);
 registerType("/obj/item/abductor_machine_beacon", AbductorMachineBeacon);
 registerType("/obj/item/implant/abductor", RecallImplant);
 
-void messageAdmins;
 void (null as Turf | null);
 registerAntag(AbductorAgent, AbductorScientist, AbducteeAntag);

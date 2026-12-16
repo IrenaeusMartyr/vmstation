@@ -27,7 +27,7 @@ import { SpecialRole } from "./roles";
 import { emptySpace } from "../levels";
 import type { Player } from "../../net/player";
 import type { Item } from "../../engine/item";
-import { priorityAnnounce, messageAdmins } from "../announce";
+import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
 import { SSshuttle } from "../shuttle/emergency";
 import type { DockingPort } from "../shuttle/shuttle";
 import { log, LogCategory } from "../../log";
@@ -313,7 +313,7 @@ export class HunterSpawn extends MobSpawn {
     fughunter.backstory = this.backStory;
     mindOf(m).addAntagDatum(fughunter);
     fughunter.greet();
-    messageAdmins(`${e(m.userkey ?? m.name)} has been made into a Fugitive Hunter by an event.`);
+    messageAdminsHtml(`${e(m.userkey ?? m.name)} has been made into a Fugitive Hunter by an event.`);
     log(LogCategory.Game, `${m.userkey} was spawned as a Fugitive Hunter by an event.`);
   }
   override leaves() {
@@ -437,7 +437,7 @@ class FugitivesEvent extends GhostRole {
     mind.addAntagDatum(fugitiveAntag);
     fugitiveAntag.greet(backstory);
     equipOutfit(S, OUTFITS[backstory]);
-    messageAdmins(`${e(selected.userkey)} has been made into a Fugitive by an event.`);
+    messageAdminsHtml(`${e(selected.userkey)} has been made into a Fugitive by an event.`);
     log(LogCategory.Game, `${selected.userkey} was spawned as a Fugitive by an event.`);
     this.spawnedMobs.push(S);
     return S;

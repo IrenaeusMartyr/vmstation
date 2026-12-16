@@ -16,7 +16,7 @@ import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { Living } from "../mobs/living";
 import { Carbon, Human, randomizeHuman } from "../mobs/human";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { setSoul } from "../spells/wizard_spells2";
 import { Observer, notifyGhosts } from "../mobs/observer";
 import { MobSpawn } from "../mob_spawn";
@@ -324,7 +324,7 @@ export class Devil extends AntagDatum {
   }
   adminToggleAscendable(admin: Mob) {
     this.ascendable = !this.ascendable;
-    messageAdmins(`${e(keyName(admin))} set ${e(keyName(this.owner?.current))} devil ascendable to ${this.ascendable ? 1 : 0}`);
+    messageAdminsHtml(`${e(keyName(admin))} set ${e(keyName(this.owner?.current))} devil ascendable to ${this.ascendable ? 1 : 0}`);
     log(LogCategory.Admin, `${keyName(admin)} set ${keyName(this.owner?.current)} devil ascendable to ${this.ascendable ? 1 : 0})`);
   }
   override async adminAdd(newOwner: Mind, admin: Mob): Promise<void> {
@@ -333,7 +333,7 @@ export class Devil extends AntagDatum {
     else if (choice === "No") this.ascendable = false;
     else return;
     newOwner.addAntagDatum(this);
-    messageAdmins(`${e(keyName(admin))} has devil'ed ${e(keyName(newOwner.current))}. ${this.ascendable ? "(Ascendable)" : ""}`);
+    messageAdminsHtml(`${e(keyName(admin))} has devil'ed ${e(keyName(newOwner.current))}. ${this.ascendable ? "(Ascendable)" : ""}`);
     log(LogCategory.Admin, `${keyName(admin)} has devil'ed ${keyName(newOwner.current)}. ${this.ascendable ? "(Ascendable)" : ""}`);
   }
   override antagListingName(): string {
@@ -535,7 +535,7 @@ export class Devil extends AntagDatum {
     return false;
   }
   hellishResurrection(body: Living) {
-    messageAdmins(`${e(keyName(this.owner?.current))} (true name is: ${e(this.truename)}) is resurrecting using hellish energy.`);
+    messageAdminsHtml(`${e(keyName(this.owner?.current))} (true name is: ${e(this.truename)}) is resurrecting using hellish energy.`);
     // Once ascended, arch devils do not go down in power by any means
     if (this.soulValue < ARCH_THRESHOLD || !this.ascendable) {
       this.reviveNumber += LOSS_PER_DEATH;
@@ -559,9 +559,9 @@ export class Devil extends AntagDatum {
     let currentMob: Mob | null = this.owner?.current ?? null;
     if (!currentMob || currentMob.destroyed) {
       currentMob = [...world.players].find((p) => p.mob instanceof Observer && p.mob.mind === this.owner)?.mob ?? null;
-      if (!currentMob) return void messageAdmins(`${e(keyName(this.owner?.current))}'s devil resurrection failed due to client logoff.  Aborting.`);
+      if (!currentMob) return void messageAdminsHtml(`${e(keyName(this.owner?.current))}'s devil resurrection failed due to client logoff.  Aborting.`);
     }
-    if (currentMob.mind !== this.owner) return void messageAdmins(`${e(keyName(currentMob))}'s devil resurrection failed due to becoming a new mob.  Aborting.`);
+    if (currentMob.mind !== this.owner) return void messageAdminsHtml(`${e(keyName(currentMob))}'s devil resurrection failed due to becoming a new mob.  Aborting.`);
     // change_mob_type(/mob/living/carbon/human, targetturf, null, 1): the new body takes the old one's names
     const H = world.spawn<Human>("/mob/living/carbon/human", targetturf);
     H.name = currentMob.name;
@@ -1546,7 +1546,7 @@ class DevilEvent extends GhostRole {
     mind.active = true;
     makeDevil(devil, false);
     this.spawnedMobs.push(devil);
-    messageAdmins(`${e(devil.userkey ?? "?")} has been made into a devil by an event.`);
+    messageAdminsHtml(`${e(devil.userkey ?? "?")} has been made into a devil by an event.`);
     log(LogCategory.Game, `${devil.userkey} was spawned as a devil by an event.`);
     devil.job = "Assistant";
     equipOutfit(devil, "/datum/outfit/job/assistant", { jobTitle: "Assistant" });

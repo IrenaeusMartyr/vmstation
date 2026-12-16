@@ -15,6 +15,7 @@ import { addVerb } from "../verbs";
 
 const FONT_COLOR = "#0099ff";
 const CHARS_PER_LINE = 5;
+const SCROLL_SPEED = 2;
 
 /** What all the evac displays show when the comms console sets them (original "status display" topic) */
 export const statusDisplays = {
@@ -33,47 +34,73 @@ export class StatusDisplay extends Machinery {
   picture = "";
   /** ai displays: the emotion picked by the AI (original ai_emotion) */
   emotion = "";
-  private scroll = 0;
+  /** Where a message too long for its line has scrolled to */
+  private index1 = 0;
+  private index2 = 0;
   override initialize() {
     super.initialize();
     this.iconState = "frame";
   }
-  /** Line 1 and 2. Long messages scroll like the original */
-  show(l1: string, l2: string) {
-    this.message1 = l1;
-    this.message2 = l2;
-    const cut = (s: string) => (s.length <= CHARS_PER_LINE ? s : (s + "   " + s).slice(this.scroll % (s.length + 3), (this.scroll % (s.length + 3)) + CHARS_PER_LINE));
-    const txt = `${FONT_COLOR}|${cut(l1)}\n${cut(l2)}`;
-    this.picture = "";
-    this.maptext = l1 || l2 ? txt : null;
-    this.updateIcon();
+  /** remove_display(): immediately blank the display */
+  removeDisplay() {
+    this.maptext = null;
+    this.setOverlay("");
   }
+  /** set_picture(): immediately change the display to the given picture */
   showPicture(state: string) {
     this.maptext = null;
-    this.message1 = this.message2 = "";
-    if (this.picture !== state) {
-      this.picture = state;
-      this.updateIcon();
-    }
+    this.setOverlay(state);
+  }
+  private setOverlay(state: string) {
+    if (this.picture === state) return;
+    this.picture = state;
+    this.updateIcon();
+  }
+  /** update_display(): immediately change the display to the given two lines */
+  show(line1: string, line2: string) {
+    this.setOverlay("");
+    this.maptext = line1 || line2 ? `${FONT_COLOR}|${line1.toUpperCase()}\n${line2.toUpperCase()}` : null;
+  }
+  /** set_message(): the two lines to show, which scroll past when they are too long */
+  setMessage(m1: string, m2: string) {
+    if (m1 === this.message1 && m2 === this.message2) return;
+    this.message1 = m1;
+    this.message2 = m2;
+    this.index1 = this.index2 = 0;
+  }
+  /** The default marquee of process() */
+  private showMessage() {
+    this.show(this.marquee(this.message1, this.index1), this.marquee(this.message2, this.index2));
+    this.index1 = this.scrolled(this.message1, this.index1);
+    this.index2 = this.scrolled(this.message2, this.index2);
+  }
+  private marquee(m: string, index: number): string {
+    return m.length > CHARS_PER_LINE ? `${m}|${m}`.slice(index, index + CHARS_PER_LINE) : m;
+  }
+  private scrolled(m: string, index: number): number {
+    if (m.length <= CHARS_PER_LINE) return 0;
+    index += SCROLL_SPEED;
+    return index >= m.length ? index - m.length : index;
+  }
+  override powerChange() {
+    super.powerChange();
+    this.process();
   }
   override buildOverlays(): Overlay[] {
     return this.picture && !(this.stat & (NOPOWER | BROKEN)) ? [{ icon: this.icon, state: this.picture }] : [];
   }
   override process() {
-    this.scroll++;
-    if (this.stat & (NOPOWER | BROKEN)) {
-      this.maptext = null;
-      if (this.picture) this.showPicture("");
-      return;
-    }
+    if (this.stat & (NOPOWER | BROKEN)) return this.removeDisplay();
     if (this.isType("/obj/machinery/status_display/supply")) return this.supply();
-    if (this.isType("/obj/machinery/status_display/ai")) return this.emotion ? this.showPicture(this.emotion) : this.show("", "");
+    if (this.isType("/obj/machinery/status_display/ai")) return this.emotion ? this.showPicture(this.emotion) : this.removeDisplay();
     if (this.isType("/obj/machinery/status_display/shuttle")) return this.shuttleDisplay();
-    // Evac (and plain ones)
+    if (!this.isType("/obj/machinery/status_display/evac")) return this.showMessage();
     const s = statusDisplays;
+    if (s.mode === "message") this.setMessage(s.message1, s.message2);
+    else if (s.mode !== "alert") this.setMessage("", "");
     if (s.friend) return this.showPicture("ai_friend");
-    if (s.mode === "blank") return this.show("", "");
-    if (s.mode === "message") return this.show(s.message1, s.message2);
+    if (s.mode === "blank") return this.removeDisplay();
+    if (s.mode === "message") return this.showMessage();
     if (s.mode === "alert") return this.showPicture(s.picture);
     this.emergencyStatus();
   }
@@ -90,7 +117,7 @@ export class StatusDisplay extends Machinery {
       return this.show(`-${clock.getModeStr()}-`, line2.length > CHARS_PER_LINE ? "error" : line2);
     }
     // The timer might turn back on
-    this.show("", "");
+    this.removeDisplay();
   }
   /** connect_to_shuttle(): a shuttle display shows the shuttle it was loaded on */
   connectToShuttle(port: Shuttle, _dock: unknown, _idnum: number, override = false) {
@@ -104,7 +131,7 @@ export class StatusDisplay extends Machinery {
     return this.shuttleId ? SSshuttle.getShuttle(this.shuttleId) : null;
   }
   shuttleDisplay() {
-    if (!this.shuttleId) return this.show("", "");
+    if (!this.shuttleId) return this.removeDisplay();
     this.displayShuttleStatus(this.shuttle());
   }
   /** supply/process(): docked at the station, or the timer; idle anywhere else shows nothing */

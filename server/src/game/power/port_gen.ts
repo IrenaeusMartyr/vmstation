@@ -136,7 +136,7 @@ export class Pacman extends PortGen implements UIHost {
       else if (SP.isType("/obj/item/stock_parts/capacitor")) tempRating += rating;
       else if (SP.isType("/obj/item/stock_parts")) consumptionCoeff += rating;
     }
-    this.powerGen = Math.round(Number(initial(this.type, "powerGen") ?? 5000) * tempRating * 2);
+    this.powerGen = Math.floor(Number(initial(this.type, "powerGen") ?? 5000) * tempRating * 2);
     this.consumption = consumptionCoeff;
   }
 
@@ -166,8 +166,8 @@ export class Pacman extends PortGen implements UIHost {
     const temp = Math.min(neededSheets, this.sheetLeft);
     neededSheets -= temp;
     this.sheetLeft -= temp;
-    this.sheets -= Math.round(neededSheets);
-    neededSheets -= Math.round(neededSheets);
+    this.sheets -= Math.floor(neededSheets);
+    neededSheets -= Math.floor(neededSheets);
     if (this.sheetLeft <= 0 && this.sheets > 0) {
       this.sheetLeft = 1 - neededSheets;
       this.sheets--;

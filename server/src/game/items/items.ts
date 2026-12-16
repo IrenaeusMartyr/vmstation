@@ -33,7 +33,7 @@ import { parentOf, resolvedVars, isSubtype, initial } from "../../engine/typetre
 import { Reagents } from "../reagents/holder";
 import { hotspotExpose } from "../atmos/air";
 import { dynExplosion } from "../explosion";
-import { messageAdmins } from "../announce";
+import { messageAdminsHtml } from "../announce";
 import { getBodypart, checkZone, BODYPART_ROBOTIC } from "../mobs/bodyparts";
 import type { Turf } from "../../engine/turf";
 import { prompts } from "../input";
@@ -191,6 +191,10 @@ export class Clothing extends Item {
     if (user.incapacitated()) return false;
     const v = resolvedVars(this.type);
     this.up = !this.up;
+    this.clothingFlags ^= Number(v.visorFlags ?? 0);
+    this.flagsInv ^= Number(v.visorFlagsInv ?? 0);
+    // What the raised visor no longer covers: the eyes, and the mouth, so you can eat and drink
+    this.flagsCover ^= Number(v.flagsCover ?? 0);
     this.iconState = `${String(v.iconState ?? this.iconState).replace(/up$/, "")}${this.up ? "up" : ""}`;
     const toggles = Number(v.visorVarsToToggle ?? 3);
     if (toggles & 1) this.flashProtect ^= Number(v.flashProtect ?? 0); // VISOR_FLASHPROTECT
@@ -1021,7 +1025,7 @@ export class Welder extends Item {
     if (location) hotspotExpose(location, 700, 50, true);
     if (this.getFuel() <= 0) this.lightRange = 0;
     if (O instanceof Living && O.igniteMob()) {
-      messageAdmins(`${escapeHtml(user.userkey ?? user.name)} set ${escapeHtml(O.userkey ?? O.name)} on fire with ${escapeHtml(this.name)}`);
+      messageAdminsHtml(`${escapeHtml(user.userkey ?? user.name)} set ${escapeHtml(O.userkey ?? O.name)} on fire with ${escapeHtml(this.name)}`);
       log(LogCategory.Game, `${user.userkey ?? user.name} set ${O.userkey ?? O.name} on fire with ${this.name}`);
     }
   }
@@ -1029,7 +1033,7 @@ export class Welder extends Item {
   /** attack_self(): a rigged welder goes off as it's switched on */
   override attackSelf(user: Mob) {
     if (this.reagents.has("/datum/reagent/toxin/plasma")) {
-      messageAdmins(`${escapeHtml(user.userkey ?? user.name)} activated a rigged welder.`);
+      messageAdminsHtml(`${escapeHtml(user.userkey ?? user.name)} activated a rigged welder.`);
       this.explode();
     }
     this.switchedOn(user);

@@ -14,7 +14,7 @@ import { Living } from "../../mobs/living";
 import { transferMind } from "../../mobs/observer";
 import { SSticker } from "../../ticker";
 import { SSshuttle } from "../../shuttle/emergency";
-import { priorityAnnounce, setSecurityLevel, messageAdmins } from "../../announce";
+import { priorityAnnounce, setSecurityLevel, messageAdminsHtml } from "../../announce";
 import { pollGhosts } from "../../ghost_poll";
 import { prompts } from "../../input";
 import { addVerb } from "../../verbs";
@@ -870,7 +870,7 @@ export function blobEventSpawn(p: Player): Overmind | null {
   const t = pick(starts).getTurf();
   if (!t) return null;
   const BC = becomeOvermind(p, t);
-  messageAdmins(`${e(p.userkey)} has been made into a blob overmind by an event.`);
+  messageAdminsHtml(`${e(p.userkey)} has been made into a blob overmind by an event.`);
   log(LogCategory.Game, `${p.userkey} was spawned as a blob overmind by an event.`);
   return BC;
 }

@@ -191,6 +191,9 @@ export class Atom extends Datum {
   set scaleY(v: number) { if (v !== this._scaleY) { this._scaleY = v; this.changed(); } }
   get mouseOpacity() { return this._mouseOpacity; }
   set mouseOpacity(v: number) { if (v !== this._mouseOpacity) { this._mouseOpacity = v; this.changed(); } }
+  /** maptext_x and maptext_y: the text starts this far from the atom's bottom left corner. Without them it is centred
+   *  on the atom, as the original's blocks of text are on a tile */
+  maptextAt: { x: number; y: number } | null = null;
   get maptext() { return this._maptext; }
   set maptext(v: string | null) { if (v !== this._maptext) { this._maptext = v; this.changed(); } }
   get lightRange() { return this._lightRange; }
@@ -288,7 +291,10 @@ export class Atom extends Datum {
     if (this._outline) a.outline = this._outline;
     if (this.mouseOpacity !== 1) a.mouseOpacity = this.mouseOpacity;
     if (this.invisibility > 0) a.invisible = true;
-    if (this.maptext) a.maptext = this.maptext;
+    if (this.maptext) {
+      a.maptext = this.maptext;
+      if (this.maptextAt) a.maptextAt = this.maptextAt;
+    }
     if (this.opacity) a.opaque = true;
     if (this.lightRange > 0) a.light = { range: this.lightRange, power: this.lightPower, color: this.lightColor };
     // light_source top_atom: a light in something's direct contents (a held flashlight, a lit PDA in a pocket)

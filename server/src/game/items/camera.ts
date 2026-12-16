@@ -270,7 +270,7 @@ export class Camera extends Item {
     return true;
   }
 
-  /** camera_get_icon(): each turf, its area's icon where it has one, and everything visible on it, by layer */
+  /** camera_get_icon(): each turf and everything visible on it, by layer. Areas have no icon in play: theirs is for the map editor */
   private cameraGetIcon(turfs: Turf[], center: Turf, sizeX: number, sizeY: number): PictureAtom[] {
     const out: PictureAtom[] = [];
     const add = (A: Atom, T: Turf) => {
@@ -292,8 +292,6 @@ export class Camera extends Item {
     };
     for (const T of turfs) {
       add(T, T);
-      // The clones of the original's reserved block, used for all but the flattest pictures, take the area too
-      if (sizeY > 0 && T.area.iconState) add(T.area, T);
       for (const A of T.contents) if (!A.invisibility || (this.seeGhosts && A instanceof Observer)) add(A, T);
     }
     if (!this.silent) this.playSound(this.customSound ?? pick(["sound/items/polaroid1.ogg", "sound/items/polaroid2.ogg"]), 75, true, -3);

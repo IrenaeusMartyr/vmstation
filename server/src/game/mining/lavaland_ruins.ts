@@ -29,7 +29,7 @@ import { type Spell, TargetedSpell, registerSpell, createSpell, mindAddSpell } f
 import { doSmoke } from "../effects/smoke";
 import { ALL_DIRS, CARDINALS, dirOffset, dirTo } from "@vmstation/shared";
 import { monkeyize } from "../genetics/mutations";
-import { messageAdmins } from "../announce";
+import { messageAdmins, messageAdminsHtml } from "../announce";
 import { pollGhosts } from "../ghost_poll";
 import { equipOutfit } from "../jobs";
 import { flashColor, getEdgeTargetTurf, pick, prob, rand, shuffle } from "../util";
@@ -171,7 +171,7 @@ export class LegionGate extends NecropolisGate {
       messageAdmins("Legion took damage while the necropolis gate was closed, and has released itself!");
       log(LogCategory.Game, "Legion took damage while the necropolis gate was closed and released itself.");
     } else {
-      messageAdmins(`${e(user?.userkey ?? "Unknown")} has released Legion!`);
+      messageAdminsHtml(`${e(user?.userkey ?? "Unknown")} has released Legion!`);
       log(LogCategory.Game, `${user?.userkey ?? "Unknown"} released Legion.`);
     }
     for (const p of world.players) {
@@ -583,7 +583,7 @@ export class DieOfFate extends Dice {
         void pollGhosts(`Do you want to play as ${user.realName} Servant?`, 50).then((candidates) => {
           if (!candidates.length || H.destroyed) return;
           const C = pick(candidates);
-          messageAdmins(`${e(C.userkey)} was spawned as Dice Servant`);
+          messageAdminsHtml(`${e(C.userkey)} was spawned as Dice Servant`);
           C.setMob(H);
         });
         const S = createSpell<SummonMobSpell>("/obj/effect/proc_holder/spell/targeted/summonmob");

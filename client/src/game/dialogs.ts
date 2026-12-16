@@ -59,8 +59,18 @@ export async function askText(message: string, value = "", title = "Input"): Pro
   return typed === "Cancel" ? null : typed;
 }
 
-/** A link: pages of our own site open in an in-game window, anything else asks before it opens in a new tab */
+/** The wiki, or a page of it, at its own address */
+const WIKI_PAGE = /^\/wiki(?:[/?#]|$)/;
+
+/** A link: the wiki opens in a tab of its own, other pages of our site in an in-game window, and anything else asks
+ *  before it opens in a new tab. So does a wiki page that the browser won't open without a click */
 export function openLink(url: string, title = url) {
+  if (WIKI_PAGE.test(url)) {
+    const tab = window.open(url, "_blank");
+    if (tab) return void (tab.opener = null);
+    void open("Open link", { message: `This will open ${title} in a new tab.`, buttons: ["Open", "Cancel"], href: url });
+    return;
+  }
   if (url.startsWith("/") && !url.startsWith("//")) {
     windows.open({ id: `link:${url}`, kind: "iframe", title, width: 820, height: 640, data: { url } });
     return;

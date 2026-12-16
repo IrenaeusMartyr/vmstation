@@ -102,7 +102,7 @@ test("service machines and the labor camp teleporter", async () => {
   assert.equal(cons.containedId, id, "ID inserted");
   u.getAccess = () => [3, 1, 2, 63];
   cons.allowedUser = () => true;
-  assert.ok((cons.uiData().html as string).includes("Crook McCrookface"), "prisoner listed");
+  assert.ok(cons.uiData().prisoner.name === "Crook McCrookface", "prisoner listed");
   cons.teleport(u);
   assert.equal(crook.getTurf(), beacon.getTurf(), "sent to the camp");
   assert.equal(id.goal, 200, "default goal");
@@ -114,8 +114,8 @@ test("service machines and the labor camp teleporter", async () => {
   // Meeting the quota gets them back, along with the pay
   id.points = 250;
   crook.forceMove(at(3));
-  assert.ok((rec.uiData(crook).html as string).includes("Release Items"));
-  rec.uiAct(crook, "release_items", { id: crook.id });
+  assert.deepEqual(rec.uiData(crook), { mobs: [{ name: crook.realName, mob: crook.id }], can_reclaim: true });
+  rec.uiAct(crook, "release_items", { mobref: crook.id });
   assert.ok(toolbox.loc === at(3) && !rec.stored.has(crook), "items returned");
   assert.ok(at(3).contents.some((c: any) => c.isType("/obj/item/holochip") && c.credits === 250), "paid out");
 });

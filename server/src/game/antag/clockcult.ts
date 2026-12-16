@@ -31,7 +31,7 @@ import { registerUI } from "../ui";
 import { speak } from "../speech";
 import { SSshuttle } from "../shuttle/emergency";
 import { SSticker } from "../ticker";
-import { messageAdmins, priorityAnnounce, setSecurityLevel } from "../announce";
+import { messageAdminsHtml, priorityAnnounce, setSecurityLevel } from "../announce";
 import { equipOutfit, landmarks } from "../jobs";
 import { ACCESS } from "../access";
 import { Effect, doSparks } from "../effects/effects";
@@ -377,14 +377,14 @@ export class ClockServant extends AntagDatum {
   }
   override adminAdd(newOwner: Mind, admin: Mob): void {
     if (newOwner.current) addServant(newOwner.current, true);
-    messageAdmins(`${e(keyName(admin))} has made ${e(keyName(newOwner.current))} into a servant of Ratvar.`);
+    messageAdminsHtml(`${e(keyName(admin))} has made ${e(keyName(newOwner.current))} into a servant of Ratvar.`);
     log(LogCategory.Admin, `${keyName(admin)} has made ${keyName(newOwner.current)} into a servant of Ratvar.`);
   }
   override adminRemove(admin: Mob | null): void {
     const m = this.current;
     if (!admin || !m) return;
     removeServant(m, true);
-    messageAdmins(`${e(keyName(admin))} has removed clockwork servant status from ${e(keyName(m))}.`);
+    messageAdminsHtml(`${e(keyName(admin))} has removed clockwork servant status from ${e(keyName(m))}.`);
     log(LogCategory.Admin, `${keyName(admin)} has removed clockwork servant status from ${keyName(m)}.`);
   }
   override getAdminCommands(): Map<string, (admin: Mob) => void> {
