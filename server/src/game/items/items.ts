@@ -1233,6 +1233,8 @@ export class Flashlight extends Item {
   /** actions_types: the toggle button, which flares and eyelights don't have */
   protected readonly hasToggleAction: boolean = true;
   private toggleAction: ItemAction | null = null;
+  /** It has a switch that clicks, unlike what is lit or snapped */
+  protected readonly clicks: boolean = true;
 
   /** Initialize(): already lit if it's mapped with its -on sprite, or on = TRUE (desk lamps) */
   override initialize() {
@@ -1275,6 +1277,8 @@ export class Flashlight extends Item {
   }
   override attackSelf(user: Mob): unknown {
     this.on = !this.on;
+    // The click that later versions of the game give it, where /vm/station's is silent
+    if (this.clicks) this.playSound(this.on ? "sound/weapons/magin.ogg" : "sound/weapons/magout.ogg", 40, true);
     this.updateBrightness(user);
     this.toggleAction?.updateButtonIcon();
     return true;

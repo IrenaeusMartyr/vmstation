@@ -29,12 +29,11 @@ const TGUI_KINDS = new Set([
   "portable_generator", "turbine_computer", "solar_control", "spawners_menu", "notificationpanel", "vr_sleeper", "gulag_console", "gulag_item_reclaimer", "holodeck", "chemdispenser", "chemmaster", "chemheater", "chemsynthesizer", "smoke_machine", "acclimator", "synthesizer", "personal_crafting", "crewmonitor", "nuke", "operating",
   "orm", "powermonitor", "radio", "smes", "sleeper", "ssu", "mulebot", "mechbay", "nanitechamber", "nanitecloud", "nanitehub",
   "naniteprogrammer", "naniteremote", "atmoscontrol", "language_menu", "cargo", "uplink", "keycard", "airlock_wires", "alerts", "pandemic", "eightball",
-  "ntos_main", "ntos_configuration", "ntos_net_downloader", "ntos_file_manager", "ntos_net_chat", "ntos_net_transfer", "ntos_net_monitor", "ntos_station_alert",
-  "ntos_power_monitor", "ntos_supermatter_monitor", "ntos_ai_restorer", "ntos_card", "ntos_revelation", "ntos_net_dos", "synd_contract", "ntnet_relay", "computer_fabricator",
+  "supermatter_monitor", "synd_contract",
   "labor_claim_console", "launchpad_console", "launchpad_remote",
 ]);
 /** Interfaces in the syndicate style */
-const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "ntos_revelation", "ntos_net_dos", "launchpad_remote"]);
+const SYNDICATE_KINDS = new Set(["uplink", "synd_contract", "launchpad_remote"]);
 export function themeFor(kind: string) {
   return TGUI_KINDS.has(kind) ? "theme-tgui" : "theme-browser";
 }

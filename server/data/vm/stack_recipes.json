@@ -903,14 +903,6 @@
     "onFloor": true
    },
    {
-    "title": "modular console",
-    "result": "/obj/machinery/modular_computer/console/buildable",
-    "cost": 10,
-    "time": 25,
-    "oneInTurf": true,
-    "onFloor": true
-   },
-   {
     "title": "machine frame",
     "result": "/obj/structure/frame/machine",
     "cost": 5,

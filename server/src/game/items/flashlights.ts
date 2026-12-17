@@ -67,6 +67,7 @@ export class DeskLamp extends Flashlight {
 /** /obj/item/flashlight/flare: pulled once, it burns until the fuel's gone */
 export class Flare extends Flashlight {
   override type = "/obj/item/flashlight/flare";
+  protected override readonly clicks: boolean = false;
   protected override readonly hasToggleAction: boolean = false;
   fuel = 0;
   onDamage = 7;
@@ -174,6 +175,7 @@ export class EmpFlashlight extends Flashlight {
 /** /obj/item/flashlight/glowstick: cracked once, it glows its colour until the fuel's gone */
 export class Glowstick extends Flashlight {
   override type = "/obj/item/flashlight/glowstick";
+  protected override readonly clicks: boolean = false;
   fuel = 0;
   override initialize() {
     this.fuel = rand(1600, 2000);
@@ -242,6 +244,7 @@ export class GlowstickSpawner extends LootSpawner {
 /** /obj/item/flashlight/eyelight: lives in someone's head, and is deleted when it leaves */
 export class Eyelight extends Flashlight {
   override type = "/obj/item/flashlight/eyelight";
+  protected override readonly clicks: boolean = false;
   protected override readonly hasToggleAction: boolean = false;
   override initialize() {
     super.initialize();

@@ -3,7 +3,7 @@
 import { h, clear } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
 import { askConfirm, askText } from "./dialogs";
-import { BtnState, bar, button, section } from "./kinds_ntos";
+import { BtnState, bar, button, section } from "./tgui_parts";
 import { IN_PANEL, net } from "./net";
 
 function tabs(c: WinCtx, names: string[]) {
@@ -355,7 +355,7 @@ registerWindow("borgopanel", (c) => {
   const sel = (on: boolean) => (on ? BtnState.Selected : null);
   const titleRow = (title: string, ...kids: (HTMLElement | null)[]) => h("div", { class: "row", style: "justify-content:space-between;align-items:center" }, h("h3", null, title), ...kids);
   c.body.append(
-    h("div", { class: "section ntos-display" },
+    h("div", { class: "section part-display" },
       titleRow(d.borg.name, button(c, "Rename", "rename", undefined, null, "pencil")),
       section("Status",
         button(c, "Emagged", "toggle_emagged", undefined, sel(d.borg.emagged), check(d.borg.emagged)),
@@ -373,7 +373,7 @@ registerWindow("borgopanel", (c) => {
       section("Upgrades", ...d.upgrades.map((u) => button(c, u.name, "toggle_upgrade", { upgrade: u.type }, sel(u.installed), check(u.installed)))),
       section("Master AI", ...d.ais.map((ai) => button(c, ai.name, "slavetoai", { slavetoai: ai.ref }, sel(ai.connected), check(ai.connected)))),
     ),
-    h("div", { class: "section ntos-display" },
+    h("div", { class: "section part-display" },
       titleRow("Laws", button(c, "Lawsync", "toggle_lawupdate", undefined, sel(d.borg.lawupdate), check(d.borg.lawupdate))),
       ...d.laws.map((l) => h("p", null, l)),
     ),

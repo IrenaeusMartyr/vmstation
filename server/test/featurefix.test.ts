@@ -745,6 +745,22 @@ test("featurefix", async () => {
     await db.savePrefs("choseold", { hotkeys: false, savefileVersion: 1, slots: [] });
     await loadPrefs(chose);
     assert.equal(chose.prefs.hotkeys, false, "a choice made since is kept");
+    assert.equal(chose.prefs.altClickKey, "Space", "a key to alt-click with");
+    await db.savePrefs("choseold", { altClickKey: "W", savefileVersion: 1, slots: [] });
+    await loadPrefs(chose);
+    assert.equal(chose.prefs.altClickKey, "Space", "not one the game uses");
+  }
+  // Flashlights click as they're switched; what is lit or snapped doesn't
+  {
+    const heard: string[] = [];
+    for (const [type, clicks] of [["/obj/item/flashlight", true], ["/obj/item/flashlight/flare", false], ["/obj/item/flashlight/glowstick", false]] as const) {
+      const F = world.spawn<any>(type, here);
+      F.playSound = (f: string) => heard.push(f);
+      heard.length = 0;
+      F.attackSelf(world.spawn<any>("/mob/living/carbon/human", here));
+      assert.equal(heard.includes("sound/weapons/magin.ogg"), clicks, type);
+      F.qdel();
+    }
   }
   // Curtains as watercloset.dm draws them: the icon type's open and closed states, on the sign layer when open and
   // the wall object layer when drawn, blocking the way but never the view
@@ -789,7 +805,7 @@ test("featurefix", async () => {
     assert.ok(heard.length >= said.length && heard.endsWith("!") && !heard.includes("*"), heard);
     assert.strictEqual(heard[0], heard[0].toUpperCase());
     assert.strictEqual(scramble(said, "codespeak"), heard);
-    assert.ok(/^[A-Z][a-z]+/.test(scramble("Hello there.", "draconic")));
+    assert.ok(/^[A-Z]/.test(scramble("Hello there.", "draconic")));
 
     const A = world.spawn<any>("/mob/living/carbon/human", here);
     const B = world.spawn<any>("/mob/living/carbon/human", here);

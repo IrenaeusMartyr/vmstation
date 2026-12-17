@@ -16,6 +16,8 @@ import { game } from "../game/hooks";
 import { syncMind } from "../game/mind";
 import { soundFile } from "../engine/sound_files";
 
+/** What altClickKey can be: the keys that nothing else uses */
+export const ALT_CLICK_KEYS = ["Space", "I", "J", "K", "L", "N", "P", "U", "None"];
 /** SAVEFILE_VERSION_MAX: 1, hotkeys on by default */
 export const SAVEFILE_VERSION_MAX = 1;
 import type { Mind } from "../game/mind";
@@ -167,6 +169,8 @@ export interface Preferences {
   /** hotkeys: the Hotkeys macro set instead of typing into the input bar. vmstation: on by default, so a player joins
    *  with the game focused and Tab moves to the chat (the original started off, typing into the input bar) */
   hotkeys: boolean;
+  /** vmstation: a key that makes clicks alt-clicks while it's held, for the desktops that keep Alt-click to themselves */
+  altClickKey: string;
   /** savefile_version, as far as this port's preferences go: update_preferences() brings older savefiles up to date */
   savefileVersion: number;
   /** tgui_fancy / tgui_lock */
@@ -293,6 +297,7 @@ export function defaultPreferences(name: string): Preferences {
     uiStyle: "Midnight",
     buttonsLocked: false,
     hotkeys: true,
+    altClickKey: ALT_CLICK_KEYS[0],
     savefileVersion: SAVEFILE_VERSION_MAX,
     tguiFancy: true,
     tguiLock: true,

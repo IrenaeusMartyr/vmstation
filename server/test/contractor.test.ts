@@ -54,41 +54,36 @@ test("contractor", async () => {
     dataCore.manifestInject(h);
   }
 
-  // The kit: the tablet, the loadout, the baton, the guide and three extras
+  // The kit: the uplink, the loadout, the baton, the guide and three extras
   const kit = world.spawn<any>("/obj/item/storage/box/syndicate/contract_kit", floor);
   assert.ok(kit instanceof C.ContractKit);
-  const tablet: any = kit.contents.find((I: any) => I.isType("/obj/item/modular_computer/tablet/syndicate_contract_uplink"));
-  assert.ok(tablet, "the tablet");
+  const uplink: any = kit.contents.find((I: any) => I instanceof C.ContractUplink);
+  assert.ok(uplink, "the uplink");
   assert.ok(kit.contents.some((I: any) => I.isType("/obj/item/storage/box/syndicate/contractor_loadout")), "the loadout");
   assert.ok(kit.contents.some((I: any) => I.isType("/obj/item/melee/classic_baton/telescopic/contractor_baton")), "the baton");
   assert.ok(kit.contents.some((I: any) => I instanceof C.ContractorGuide && I.info.includes("Welcome agent")), "the guide");
   assert.equal(kit.contents.length, 7, "three extras");
-  const drive = tablet.hardDrive();
-  assert.ok(drive instanceof C.SyndicateHardDrive, "the syndicate drive");
-  const program = drive.storedFiles.find((f: any) => f instanceof C.ContractUplinkProgram);
-  assert.ok(program, "the contract uplink program");
-  program.computer = tablet;
 
   // Only traitors can log in
   const crewmate = human("Not A Traitor");
-  program.act(crewmate, "PRG_login", {});
-  assert.equal(drive.traitorData, null, "no contracts for the crew");
+  uplink.uiAct(crewmate, "login", {});
+  assert.equal(uplink.traitorData, null, "no contracts for the crew");
 
   const agent = human("Contract Agent");
   const traitor = T.makeTraitor(agent)!;
-  program.act(agent, "PRG_login", {});
-  assert.equal(drive.traitorData, traitor, "the data is baked into the drive");
+  uplink.uiAct(agent, "login", {});
+  assert.equal(uplink.traitorData, traitor, "the data is baked into the uplink");
   const contractor = traitor.contractor!;
   assert.equal(contractor.assignedContracts.length, 6, "six contracts");
   const sum = contractor.assignedContracts.reduce((a, c) => a + c.contract.payout + c.contract.payoutBonus, 0);
   assert.ok(sum >= 30, "worth at least 30 TC");
   assert.ok(contractor.hub && contractor.hub.hubItems.length === 4, "the hub");
   assert.ok(contractor.assignedContracts.every((c) => c.contract.dropoff && c.ransom >= 1800 && c.ransom <= 4500), "dropoffs and ransoms");
-  assert.ok((program.uiData(agent) as any).contracts.some((c: any) => c.status === C.ContractStatus.Inactive), "contracts listed");
+  assert.ok((uplink.uiData(agent) as any).contracts.some((c: any) => c.status === C.ContractStatus.Inactive), "contracts listed");
 
   // Accepting one, then trying to extract away from the dropoff
   const contract = contractor.assignedContracts.find((c) => c.contract.target)!;
-  program.act(agent, "PRG_contract-accept", { contract_id: contract.id });
+  uplink.uiAct(agent, "accept", { contract_id: contract.id });
   assert.equal(contract.status, C.ContractStatus.Active);
   assert.equal(contractor.currentContract, contract);
   const target = contract.contract.target!.current as any;
@@ -96,18 +91,18 @@ test("contractor", async () => {
   const open = dropoff.turfs.filter((t: any) => t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density));
   assert.ok(open.length, "somewhere to stand at the dropoff");
   if (target.getTurf().area === dropoff) target.forceMove(floor);
-  program.act(agent, "PRG_call_extraction", {});
-  if (agent.getTurf().area !== dropoff) assert.ok(program.error.includes("aren't at the dropoff"), "not at the dropoff");
-  program.act(agent, "PRG_clear_error", {});
-  assert.equal(program.error, "");
+  uplink.uiAct(agent, "call_extraction", {});
+  if (agent.getTurf().area !== dropoff) assert.ok(uplink.error.includes("aren't at the dropoff"), "not at the dropoff");
+  uplink.uiAct(agent, "clear_error", {});
+  assert.equal(uplink.error, "");
 
   // Both at the dropoff: the pod comes
   agent.forceMove(open[0]);
   target.forceMove(open[open.length - 1]);
-  program.act(agent, "PRG_call_extraction", {});
+  uplink.uiAct(agent, "call_extraction", {});
   assert.equal(contract.status, C.ContractStatus.Extracting, "extracting");
-  program.act(agent, "PRG_call_extraction", {});
-  assert.ok(program.error.includes("Already extracting"));
+  uplink.uiAct(agent, "call_extraction", {});
+  assert.ok(uplink.error.includes("Already extracting"));
   // Wait for the pod to land
   let pod: any = null;
   for (let i = 0; i < 80 && !pod; i++) {
@@ -130,36 +125,36 @@ test("contractor", async () => {
 
   // Redeeming the telecrystals
   const owed = contractor.contractTcToRedeem;
-  program.act(agent, "PRG_redeem_TC", {});
+  uplink.uiAct(agent, "redeem_tc", {});
   const crystals = [agent.getActiveHeld(), agent.getInactiveHeld()].find((I: any) => I?.isType("/obj/item/stack/telecrystal"));
   if (owed) assert.ok(crystals && crystals.amount === owed && said(agent, "Your payment materializes"), "telecrystals in hand");
   assert.equal(contractor.contractTcToRedeem, 0);
   assert.equal(contractor.contractTcPayedOut, owed);
 
   // The hub: blackout is too expensive, the pinpointer isn't
-  program.act(agent, "PRG_contractor_hub", {});
-  const hubPage = program.uiData(agent) as any;
+  uplink.uiAct(agent, "hub", {});
+  const hubPage = uplink.uiData(agent) as any;
   assert.ok(hubPage.page === "HUB" && hubPage.contractor_hub_items.some((I: any) => I.name === "Contractor Pinpointer"), "the hub page");
   for (const I of [agent.getActiveHeld(), agent.getInactiveHeld()]) if (I) I.forceMove(floor);
-  program.act(agent, "buy_hub", { item: "Blackout" });
+  uplink.uiAct(agent, "buy_hub", { item: "Blackout" });
   await new Promise((r) => setImmediate(r));
   assert.equal(contractor.hub!.contractRep, 2, "can't afford the blackout");
-  program.act(agent, "buy_hub", { item: "Contractor Pinpointer" });
+  uplink.uiAct(agent, "buy_hub", { item: "Contractor Pinpointer" });
   await new Promise((r) => setImmediate(r));
   assert.equal(contractor.hub!.contractRep, 1, "paid for the pinpointer");
   assert.ok([agent.getActiveHeld(), agent.getInactiveHeld()].some((I: any) => I?.isType("/obj/item/pinpointer/crew/contractor")), "pinpointer in hand");
   assert.equal(contractor.hub!.hubItems.find((I: any) => I.name === "Contractor Pinpointer")!.limited, 1, "one left");
-  program.act(crewmate, "buy_hub", { item: "Contractor Pinpointer" });
-  assert.ok(program.error.includes("Invalid user"), "only the contractor can buy");
-  program.act(agent, "PRG_hub_back", {});
+  uplink.uiAct(crewmate, "buy_hub", { item: "Contractor Pinpointer" });
+  assert.ok(uplink.error.includes("Invalid user"), "only the contractor can buy");
+  uplink.uiAct(agent, "hub_back", {});
 
   // Aborting a contract, and logging in again for more contracts
   const next = contractor.assignedContracts.find((c) => c.status === C.ContractStatus.Inactive)!;
-  program.act(agent, "PRG_contract-accept", { contract_id: next.id });
-  program.act(agent, "PRG_contract_abort", {});
+  uplink.uiAct(agent, "accept", { contract_id: next.id });
+  uplink.uiAct(agent, "abort", {});
   assert.equal(next.status, C.ContractStatus.Aborted);
   assert.equal(contractor.currentContract, null);
-  program.act(agent, "PRG_login", {});
+  uplink.uiAct(agent, "login", {});
   assert.equal(contractor.assignedContracts.length, 12, "six more contracts");
   assert.deepEqual(contractor.assignedContracts.map((c) => c.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 

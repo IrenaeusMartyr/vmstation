@@ -4769,7 +4769,6 @@
       {"type": "/area/space/nearstation"}
     ],
     "arH": [
-      {"type": "/obj/machinery/modular_computer/console/preset/command"},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
@@ -17910,12 +17909,10 @@
       {"type": "/area/hallway/primary/aft"}
     ],
     "bkr": [
-      {"type": "/obj/machinery/modular_computer/console/preset/civilian"},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/hallway/primary/aft"}
     ],
     "bks": [
-      {"type": "/obj/machinery/vending/modularpc"},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/hallway/primary/aft"}
     ],
@@ -24174,7 +24171,6 @@
       {"type": "/area/crew_quarters/heads/cmo"}
     ],
     "bEE": [
-      {"type": "/obj/machinery/modular_computer/console/preset/civilian", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
       {"type": "/turf/open/floor/plasteel/white"},
@@ -24315,7 +24311,6 @@
     ],
     "bEV": [
       {"type": "/obj/machinery/newscaster", "vars": {"pixelY": -30}},
-      {"type": "/obj/machinery/modular_computer/console/preset/research", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/tile/purple"},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 8}},
@@ -29944,7 +29939,7 @@
       {"type": "/area/crew_quarters/heads/chief"}
     ],
     "bWr": [
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/computer/supermatter_monitor", "vars": {"dir": 8}},
       {"type": "/obj/machinery/light_switch", "vars": {"pixelX": 22}},
       {"type": "/obj/effect/turf_decal/tile/yellow"},
       {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 4}},
@@ -30466,7 +30461,7 @@
       {"type": "/area/engine/engineering"}
     ],
     "bYd": [
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/engine/engineering"}
@@ -33714,7 +33709,6 @@
       {"type": "/area/tcommsat/server"}
     ],
     "cnc": [
-      {"type": "/obj/machinery/ntnet_relay"},
       {"type": "/turf/open/floor/circuit/telecomms/mainframe"},
       {"type": "/area/tcommsat/server"}
     ],

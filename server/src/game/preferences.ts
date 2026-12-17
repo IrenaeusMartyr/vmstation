@@ -9,7 +9,7 @@ import { chatOutputOf } from "./chat_output";
 import { clamp } from "./util";
 import { settings } from "../config";
 import {
-  Backbag, defaultPreferences, GhostAccs, GhostOthers, ParallaxPref, parallaxLayersMax, SAVEFILE_VERSION_MAX, SecurityDepartment, UI_STYLES, UplinkSpawnLoc, uiStyle2Icon,
+  ALT_CLICK_KEYS, Backbag, defaultPreferences, GhostAccs, GhostOthers, ParallaxPref, parallaxLayersMax, SAVEFILE_VERSION_MAX, SecurityDepartment, UI_STYLES, UplinkSpawnLoc, uiStyle2Icon,
   type Player, type Preferences,
 } from "../net/player";
 import { escapeHtml as e } from "../engine/atom";
@@ -157,6 +157,7 @@ function loadPreferences(p: Player, S: Savefile): boolean {
   pr.ghostOthers = sanitizeInlist(pr.ghostOthers, Object.values(GhostOthers), GhostOthers.TheirSetting);
   pr.beSpecial = parseSpecialRoles(Array.isArray(pr.beSpecial) ? pr.beSpecial : []);
   pr.pdaStyle = sanitizeInlist(pr.pdaStyle, PDA_STYLES, d.pdaStyle);
+  pr.altClickKey = sanitizeInlist(pr.altClickKey, ALT_CLICK_KEYS, d.altClickKey);
   pr.pdaColor = sanitizeHex6(pr.pdaColor, d.pdaColor);
   for (const [k, v] of Object.entries(d)) if (typeof v === "boolean") (pr as unknown as Record<string, unknown>)[k] = sanitizeBool((pr as unknown as Record<string, unknown>)[k], v);
   if (!Array.isArray(pr.ignoring)) pr.ignoring = [];
@@ -589,6 +590,7 @@ export function showChoices(p: Player) {
       dat += "<br>";
       dat += `<b>Action Buttons:</b> ${link(pr.buttonsLocked ? "Locked In Place" : "Unlocked", { preference: "action_buttons" })}<br>`;
       dat += `<b>Keybindings:</b> ${link(pr.hotkeys ? "Hotkeys" : "Default", { preference: "hotkeys" })}<br>`;
+      dat += `<b>Alt-click Key:</b> ${link(pr.altClickKey, { preference: "alt_click_key", task: "input" })}<br>`;
       dat += "<br>";
       dat += `<b>PDA Color:</b> ${swatch(pr.pdaColor)} ${link("Change", { preference: "pda_color", task: "input" })}<BR>`;
       dat += `<b>PDA Style:</b> ${link(e(pr.pdaStyle), { task: "input", preference: "pda_style" })}<br>`;
@@ -1182,6 +1184,13 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         }
         break;
       }
+      case "alt_click_key": {
+        const key = await choose("Clicking while this key is held alt-clicks, as Alt does. Which key?", ALT_CLICK_KEYS);
+        if (!key) break;
+        pr.altClickKey = key;
+        p.send(S2C.macro, { hotkeys: pr.hotkeys, altClickKey: key });
+        break;
+      }
       case "pda_style": {
         const style = await choose("Choose your PDA style.", PDA_STYLES);
         if (style) pr.pdaStyle = style;
@@ -1219,7 +1228,7 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
         break;
       case "hotkeys":
         pr.hotkeys = !pr.hotkeys;
-        p.send(S2C.macro, { hotkeys: pr.hotkeys });
+        p.send(S2C.macro, { hotkeys: pr.hotkeys, altClickKey: pr.altClickKey });
         break;
       case "chat_on_map":
         pr.chatOnMap = !pr.chatOnMap;

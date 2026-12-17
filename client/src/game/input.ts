@@ -6,6 +6,7 @@
 // "old_hotkeys" set, which plays like "default" until Tab swaps back.
 import { NORTH, SOUTH, EAST, WEST, C2S } from "@vmstation/shared";
 import { net } from "./net";
+import { altClickKeyMoved, releaseAltClick } from "./alt_click";
 import { chat } from "./chat";
 import { windows } from "./windows";
 
@@ -79,6 +80,7 @@ class Input {
     window.addEventListener("blur", () => {
       for (const k of this.held) net.send(C2S.key, { key: k, down: false });
       this.held.clear();
+      releaseAltClick();
       this.sendDir();
     });
   }
@@ -123,6 +125,10 @@ class Input {
       this.tab();
       return;
     }
+    if (!this.inputFocused() && altClickKeyMoved(key, true)) {
+      e.preventDefault();
+      return;
+    }
     const sent = this.translate(key, e);
     if (sent === undefined) return;
     e.preventDefault();
@@ -136,7 +142,7 @@ class Input {
   private up(e: KeyboardEvent) {
     if (e.key === "Alt") e.preventDefault();
     const key = byondKey(e);
-    if (!key || !this.held.delete(key)) return;
+    if (!key || altClickKeyMoved(key, false) || !this.held.delete(key)) return;
     net.send(C2S.key, { key, down: false });
     this.sendDir();
   }

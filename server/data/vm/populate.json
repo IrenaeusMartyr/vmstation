@@ -2996,7 +2996,7 @@
  "/obj/item/storage/box/syndicate/contract_kit": [
   {
    "op": "new",
-   "path": "/obj/item/modular_computer/tablet/syndicate_contract_uplink/preset/uplink"
+   "path": "/obj/item/contract_uplink"
   },
   {
    "op": "new",

@@ -1236,6 +1236,24 @@
   },
   "parent": "/obj/machinery/computer/monitor"
  },
+ "/obj/machinery/computer/supermatter_monitor": {
+  "vars": {
+   "name": "supermatter monitoring console",
+   "desc": "It reads the specially calibrated sensors around supermatter crystals and shows how they are doing.",
+   "icon": "icons/obj/modular_console.dmi",
+   "iconState": "console",
+   "iconKeyboard": "",
+   "iconScreen": "smmon_0",
+   "usePower": 1,
+   "idlePowerUsage": 100,
+   "activePowerUsage": 500,
+   "lightColor": "#E1E17D",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/computer/supermatter_monitor"
+   }
+  },
+  "parent": "/obj/machinery/computer"
+ },
  "/obj/machinery/computer/nanite_chamber_control": {
   "vars": {
    "name": "nanite chamber control console",

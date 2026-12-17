@@ -28,7 +28,7 @@ export class Recharger extends Machinery {
   private scanning = false;
 
   /** allowed_devices */
-  static readonly allowedDevices = ["/obj/item/gun/energy", "/obj/item/melee/baton", "/obj/item/ammo_box/magazine/recharge", "/obj/item/modular_computer"];
+  static readonly allowedDevices = ["/obj/item/gun/energy", "/obj/item/melee/baton", "/obj/item/ammo_box/magazine/recharge"];
 
   refreshParts() {
     this.rechargeCoeff = partRating(this, CAPACITOR) || 1;

@@ -1088,49 +1088,6 @@
   },
   "parent": "/datum/techweb_node"
  },
- "/datum/techweb_node/computer_hardware_basic": {
-  "vars": {
-   "id": "computer_hardware_basic",
-   "displayName": "Computer Hardware",
-   "description": "How computer hardware are made.",
-   "prereqIds": [
-    "comptech"
-   ],
-   "researchCosts": {
-    "General Research": 1000
-   },
-   "exportPrice": 2000,
-   "designIds": [
-    "hdd_basic",
-    "hdd_advanced",
-    "hdd_super",
-    "hdd_cluster",
-    "ssd_small",
-    "ssd_micro",
-    "netcard_basic",
-    "netcard_advanced",
-    "netcard_wired",
-    "portadrive_basic",
-    "portadrive_advanced",
-    "portadrive_super",
-    "cardslot",
-    "aislot",
-    "miniprinter",
-    "APClink",
-    "bat_control",
-    "bat_normal",
-    "bat_advanced",
-    "bat_super",
-    "bat_micro",
-    "bat_nano",
-    "cpu_normal",
-    "pcpu_normal",
-    "cpu_small",
-    "pcpu_small"
-   ]
-  },
-  "parent": "/datum/techweb_node"
- },
  "/datum/techweb_node/cryotech": {
   "vars": {
    "id": "cryotech",
@@ -1445,6 +1402,7 @@
     "solarcontrol",
     "recharger",
     "powermonitor",
+    "supermatter_monitor",
     "rped",
     "pacman",
     "adv_capacitor",
@@ -2639,7 +2597,6 @@
     "s-ansible",
     "s-filter",
     "s-amplifier",
-    "ntnet_relay",
     "s-treatment",
     "s-analyzer",
     "s-crystal",

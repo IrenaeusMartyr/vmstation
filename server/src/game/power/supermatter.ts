@@ -243,10 +243,6 @@ export class Supermatter extends PowerMachine {
     const i = Math.round((100 - (this.damage / this.explosionPoint) * 100) * 100) / 100;
     return i < 0 ? 0 : i;
   }
-  /** Old name, kept for the monitor */
-  integrity() {
-    return Math.round(this.getIntegrity());
-  }
   /** radio.talk_into() on the engineering channel, or the common channel (null: the radio's own frequency) */
   smSay(msg: string, engineering: boolean) {
     this.radio?.talkInto(this, msg, engineering ? this.engineeringChannel : this.commonChannel);

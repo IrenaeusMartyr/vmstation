@@ -1,0 +1,13 @@
+{
+ "/obj/item/contract_uplink": {
+  "vars": {
+   "name": "contract uplink",
+   "desc": "A Syndicate tablet for handling important contracts while on the field.",
+   "icon": "icons/obj/modular_tablet.dmi",
+   "iconState": "tablet-red",
+   "wClass": 2,
+   "slotFlags": 768
+  },
+  "parent": "/obj/item"
+ }
+}

@@ -14,7 +14,7 @@ import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { deltimer, type TimerId } from "../../engine/datum";
 import type { ReagentContainer } from "../reagents/containers";
-import { openUI, type UIHost } from "../ui";
+import { link, openUI, type UIHost } from "../ui";
 import { Human } from "../mobs/human";
 import { IdCard } from "../items/items";
 import { isPda } from "../pda_messenger";
@@ -22,7 +22,6 @@ import { Photo, type Picture } from "../items/camera";
 import type { SiliconCamera } from "../items/photography";
 import { Intent } from "../../engine/mob";
 import { prompts } from "../input";
-import { link } from "../computers/programs";
 import { stationTime, rand, pTheyre, pTheir } from "../util";
 import { log, LogCategory, roundLogDir } from "../../log";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -37,49 +36,47 @@ const REDACTED = "[REDACTED]";
 const strippedInput = (text: string | null, maxLength = MAX_MESSAGE_LEN) => e(text ?? "").slice(0, maxLength - 1).trim();
 
 /** parsemarkdown_basic_step1(): the markdown, with escapes held back */
-function markdownStep1(t: string, limited = false) {
+function markdownStep1(t: string) {
   t = t.replace(/\$/g, "$-").split("\\\\").join("$1").split("\\**").join("$2").split("\\*").join("$3").split("\\__").join("$4").split("\\_").join("$5");
   t = t.split("\\^").join("$6").split("\\((").join("$7").split("\\))").join("$8").split("\\|").join("$9").split("\\%").join("$0");
   t = t.split("!").join("$a");
-  if (!limited) {
-    t = t.split("((").join("<font size=\"1\">").split("))").join("</font>");
-    t = t.replace(/(-){3,}/gm, "<hr>");
-    t = t.replace(/^\((-){3,}\)$/gm, "$1");
-    // Lists
-    const tlist = t.split("\n");
-    let listlevel = -1;
-    let singlespace = -1;
-    for (let i = 0; i < tlist.length; i++) {
-      let line = tlist[i];
-      const countAsterisk = line.replace(/[^*]+/g, "").length;
-      if (countAsterisk % 2 === 1 && /^\s*\*/.test(line)) {
-        let countW = line.replace(/^( *)\*.*$/, "$1").length;
-        line = line.replace(/^ *(\*.*)$/, "$1");
-        if (singlespace === -1 && countW === 2) singlespace = listlevel === 0 ? 0 : 1;
-        if (singlespace === 0) countW = countW % 2 ? Math.floor(countW / 2 + 0.25) : countW / 2;
-        line = line.replace(/\*/, "<li>");
-        while (listlevel < countW) {
-          line = `<ul>${line}`;
-          listlevel++;
-        }
-        while (listlevel > countW) {
-          line = `</ul>${line}`;
-          listlevel--;
-        }
-      } else {
-        while (listlevel >= 0) {
-          line = `</ul>${line}`;
-          listlevel--;
-        }
+  t = t.split("((").join("<font size=\"1\">").split("))").join("</font>");
+  t = t.replace(/(-){3,}/gm, "<hr>");
+  t = t.replace(/^\((-){3,}\)$/gm, "$1");
+  // Lists
+  const tlist = t.split("\n");
+  let listlevel = -1;
+  let singlespace = -1;
+  for (let i = 0; i < tlist.length; i++) {
+    let line = tlist[i];
+    const countAsterisk = line.replace(/[^*]+/g, "").length;
+    if (countAsterisk % 2 === 1 && /^\s*\*/.test(line)) {
+      let countW = line.replace(/^( *)\*.*$/, "$1").length;
+      line = line.replace(/^ *(\*.*)$/, "$1");
+      if (singlespace === -1 && countW === 2) singlespace = listlevel === 0 ? 0 : 1;
+      if (singlespace === 0) countW = countW % 2 ? Math.floor(countW / 2 + 0.25) : countW / 2;
+      line = line.replace(/\*/, "<li>");
+      while (listlevel < countW) {
+        line = `<ul>${line}`;
+        listlevel++;
       }
-      tlist[i] = line;
+      while (listlevel > countW) {
+        line = `</ul>${line}`;
+        listlevel--;
+      }
+    } else {
+      while (listlevel >= 0) {
+        line = `</ul>${line}`;
+        listlevel--;
+      }
     }
-    t = tlist.join("\n");
-    while (listlevel >= 0) {
-      t += "</ul>";
-      listlevel--;
-    }
-  } else t = t.split("((").join("").split("))").join("");
+    tlist[i] = line;
+  }
+  t = tlist.join("\n");
+  while (listlevel >= 0) {
+    t += "</ul>";
+    listlevel--;
+  }
   t = t.replace(/^#(?!#) ?(.+)$/gm, "<h2>$1</h2>");
   t = t.replace(/^##(?!#) ?(.+)$/gm, "<h3>$1</h3>");
   t = t.replace(/^###(?!#) ?(.+)$/gm, "<h4>$1</h4>");
@@ -97,11 +94,6 @@ function markdownStep1(t: string, limited = false) {
 function markdownStep2(t: string) {
   t = t.split("$a").join("!").split("$1").join("\\").split("$2").join("**").split("$3").join("*").split("$4").join("__").split("$5").join("_");
   return t.split("$6").join("^").split("$7").join("((").split("$8").join("))").split("$9").join("|").split("$0").join("%").split("$-").join("$");
-}
-
-/** parsemarkdown_basic(): the markdown alone, no signatures or fields */
-export function parseMarkdownBasic(t: string, limited = false) {
-  return markdownStep2(markdownStep1(t, limited));
 }
 
 /** parsemarkdown(): markdown, signatures and fields, line breaks */

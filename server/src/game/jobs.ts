@@ -709,7 +709,7 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
   if (outfitHandler(PRE_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts) === false) return false;
   for (const [key, slot] of OUTFIT_SLOTS) {
     const t = outfitPath(v[key]);
-    if (!t || !typeExists(t) || t.startsWith("/obj/item/modular_computer")) continue;
+    if (!t || !typeExists(t)) continue;
     // What's in the pockets doesn't show
     if (visualsOnly && (slot === "l_store" || slot === "r_store")) continue;
     const item = world.spawn<Item>(t, null);

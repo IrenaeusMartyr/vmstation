@@ -3700,20 +3700,6 @@
   },
   "parent": "/datum/supply_pack"
  },
- "/datum/supply_pack/science/modularpc": {
-  "vars": {
-   "name": "Deluxe Silicate Selections restocking unit",
-   "desc": "What's a computer? Contains Deluxe Silicate Selections restocking unit.",
-   "cost": 1500,
-   "contains": [
-    {
-     "$type": "/obj/item/vending_refill/modularpc"
-    }
-   ],
-   "crateName": "computer supply crate"
-  },
-  "parent": "/datum/supply_pack/science"
- },
  "/datum/supply_pack/science/plasma": {
   "vars": {
    "name": "Plasma Assembly Crate",

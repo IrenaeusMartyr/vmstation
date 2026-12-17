@@ -141,13 +141,6 @@
   },
   "parent": "/obj/item/vending_refill"
  },
- "/obj/item/vending_refill/modularpc": {
-  "vars": {
-   "machineName": "Deluxe Silicate Selections",
-   "iconState": "refill_engi"
-  },
-  "parent": "/obj/item/vending_refill"
- },
  "/obj/item/vending_refill/robotics": {
   "vars": {
    "machineName": "Robotech Deluxe",

@@ -1,7 +1,7 @@
 // Mining windows drawn from their tgui interfaces: labor_claim_console.ract
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
-import { BtnState, button, display, section } from "./kinds_ntos";
+import { BtnState, button, display, section } from "./tgui_parts";
 
 interface SheetValue {
   ore: string;

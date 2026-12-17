@@ -2,6 +2,7 @@
 import type { StatTab } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
 import { net } from "./net";
+import { isAltClick } from "./alt_click";
 import { iconImg } from "./icons";
 
 class StatPanel {
@@ -55,7 +56,7 @@ class StatPanel {
         row.addEventListener("mousedown", (e) => {
           e.preventDefault();
           const button = e.button === 2 ? "right" : e.button === 1 ? "middle" : "left";
-          net.send("click", { id: a.id, button, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, px: 16, py: 16 });
+          net.send("click", { id: a.id, button, shift: e.shiftKey, ctrl: e.ctrlKey, alt: isAltClick(e), px: 16, py: 16 });
         });
         row.addEventListener("contextmenu", (e) => e.preventDefault());
         list.append(row);

@@ -253,10 +253,6 @@ export function htmlDecode(s: string): string {
 }
 
 /** sanitize(): newlines and tabs become #, and the rest is HTML-encoded */
-/** strip_html_simple(): the first MAX_MESSAGE_LEN - 1 characters, with every < and > taken out */
-export function stripHtmlSimple(t: string, limit = 1024): string {
-  return t.slice(0, limit - 1).replace(/[<>]/g, "");
-}
 export function sanitize(t: string): string {
   return escapeHtml(t.replace(/[\n\t]/g, "#"));
 }

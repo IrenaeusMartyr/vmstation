@@ -1289,9 +1289,7 @@
     "$type": "/obj/item/storage/box/engineer"
    },
    "pdaSlot": 15,
-   "backpackContents": {
-    "/obj/item/modular_computer/tablet/preset/advanced": 1
-   }
+   "backpackContents": {}
   },
   "parent": "/datum/outfit/job"
  },
@@ -1509,8 +1507,7 @@
     "$type": "/obj/item/clothing/gloves/color/black/ce"
    },
    "backpackContents": {
-    "/obj/item/melee/classic_baton/telescopic": 1,
-    "/obj/item/modular_computer/tablet/preset/advanced": 1
+    "/obj/item/melee/classic_baton/telescopic": 1
    },
    "backpack": {
     "$type": "/obj/item/storage/backpack/industrial"
@@ -1960,9 +1957,7 @@
     "$type": "/obj/item/storage/box/engineer"
    },
    "pdaSlot": 15,
-   "backpackContents": {
-    "/obj/item/modular_computer/tablet/preset/advanced": 1
-   }
+   "backpackContents": {}
   },
   "parent": "/datum/outfit/job"
  },
@@ -2057,8 +2052,7 @@
    },
    "backpackContents": {
     "/obj/item/storage/box/ids": 1,
-    "/obj/item/melee/classic_baton/telescopic": 1,
-    "/obj/item/modular_computer/tablet/preset/advanced": 1
+    "/obj/item/melee/classic_baton/telescopic": 1
    },
    "chameleonExtras": [
     {
@@ -2178,9 +2172,7 @@
    "uniform": {
     "$type": "/obj/item/clothing/under/rank/civilian/janitor"
    },
-   "backpackContents": {
-    "/obj/item/modular_computer/tablet/preset/advanced": 1
-   }
+   "backpackContents": {}
   },
   "parent": "/datum/outfit/job"
  },
@@ -2411,8 +2403,7 @@
     "$type": "/obj/item/laser_pointer"
    },
    "backpackContents": {
-    "/obj/item/melee/classic_baton/telescopic": 1,
-    "/obj/item/modular_computer/tablet/preset/advanced": 1
+    "/obj/item/melee/classic_baton/telescopic": 1
    },
    "backpack": {
     "$type": "/obj/item/storage/backpack/science"

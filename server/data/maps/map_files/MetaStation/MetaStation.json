@@ -13987,7 +13987,7 @@
       {"type": "/obj/effect/turf_decal/tile/neutral"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/engine/engineering"}
@@ -20880,7 +20880,6 @@
     ],
     "bkC": [
       {"type": "/obj/machinery/airalarm", "vars": {"dir": 4, "pixelX": -23}},
-      {"type": "/obj/machinery/modular_computer/console/preset/command"},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 8}},
@@ -20890,7 +20889,7 @@
     ],
     "bkD": [
       {"type": "/obj/item/radio/intercom", "vars": {"pixelY": 29}},
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/blue", "vars": {"dir": 4}},
       {"type": "/turf/open/floor/plasteel/dark"},
@@ -30407,7 +30406,6 @@
       {"type": "/obj/machinery/light/small"},
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Telecomms - Server Room - Aft", "dir": 1, "network": ["ss13", "tcomms"]}},
       {"type": "/obj/machinery/atmospherics/pipe/simple/supply/hidden"},
-      {"type": "/obj/machinery/ntnet_relay"},
       {"type": "/turf/open/floor/plasteel/dark/telecomms"},
       {"type": "/area/tcommsat/server"}
     ],
@@ -40697,7 +40695,6 @@
     "ctb": [
       {"type": "/obj/structure/window/reinforced", "vars": {"dir": 4}},
       {"type": "/obj/machinery/requests_console", "vars": {"announcementConsole": 1, "department": "Research Director's Desk", "departmentType": 5, "name": "Research Director RC", "pixelY": 30, "receiveOreUpdates": 1}},
-      {"type": "/obj/machinery/modular_computer/console/preset/research", "vars": {"dir": 8}},
       {"type": "/turf/open/floor/plasteel/cafeteria", "vars": {"dir": 5}},
       {"type": "/area/crew_quarters/heads/hor"}
     ],
@@ -54033,7 +54030,6 @@
     "ofy": [
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
-      {"type": "/obj/machinery/vending/modularpc"},
       {"type": "/turf/open/floor/plasteel/white"},
       {"type": "/area/science/research"}
     ],

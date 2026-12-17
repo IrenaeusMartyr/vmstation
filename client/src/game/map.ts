@@ -9,6 +9,7 @@ import type { AtomSnapshot, Appearance, FramePacket, Overlay, FxPacket, Lighting
 import { EAST, NORTH, SOUTH, WEST } from "@vmstation/shared";
 import { bindIconScene, loadIcon, metaNow, frameAt, animLength, frameIndex, colorToInt, colourMatrixOf, type StateDef } from "./icons";
 import { net } from "./net";
+import { isAltClick } from "./alt_click";
 import { Pictures } from "./pictures";
 import { Hud } from "./hud";
 import { makeMaptext } from "./maptext";
@@ -1362,7 +1363,7 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     const ev = p.event as MouseEvent;
-    const mods = { shift: ev.shiftKey, ctrl: ev.ctrlKey, alt: ev.altKey };
+    const mods = { shift: ev.shiftKey, ctrl: ev.ctrlKey, alt: isAltClick(ev) };
     const button = p.button === 2 ? "right" : p.button === 1 ? "middle" : "left";
     const from = this.dragFrom;
     this.dragFrom = null;

@@ -27635,7 +27635,7 @@
     ],
     "bzt": [
       {"type": "/obj/machinery/status_display/evac", "vars": {"pixelX": -32}},
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/computer/supermatter_monitor", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/yellow", "vars": {"dir": 8}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plasteel/dark/corner", "vars": {"dir": 1}},
@@ -28621,7 +28621,6 @@
       {"type": "/area/bridge"}
     ],
     "bBN": [
-      {"type": "/obj/machinery/modular_computer/console/preset/command"},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
       {"type": "/obj/structure/cable"},
@@ -28629,7 +28628,7 @@
       {"type": "/area/bridge"}
     ],
     "bBO": [
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
       {"type": "/turf/open/floor/plasteel/dark"},
@@ -35148,7 +35147,7 @@
       {"type": "/obj/machinery/keycard_auth", "vars": {"pixelX": -26}},
       {"type": "/obj/machinery/button/door", "vars": {"id": "engstorage", "name": "Engineering Secure Storage Control", "pixelX": -38, "pixelY": 8, "reqAccessTxt": "11"}},
       {"type": "/obj/machinery/button/door", "vars": {"id": "transitlock", "name": "Transit Tube Lockdown Control", "pixelX": -38, "pixelY": -8, "reqAccessTxt": "19"}},
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering", "vars": {"dir": 4}},
+      {"type": "/obj/machinery/computer/supermatter_monitor", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/neutral"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
@@ -40698,7 +40697,6 @@
       {"type": "/area/tcommsat/server"}
     ],
     "cgm": [
-      {"type": "/obj/machinery/ntnet_relay"},
       {"type": "/turf/open/floor/circuit/green/telecomms/mainframe"},
       {"type": "/area/tcommsat/server"}
     ],
@@ -41235,7 +41233,7 @@
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
       {"type": "/obj/structure/cable"},
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering", "vars": {"dir": 1}},
+      {"type": "/obj/machinery/computer/supermatter_monitor", "vars": {"dir": 1}},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/engine/engineering"}
     ],
@@ -53839,7 +53837,6 @@
       {"type": "/obj/machinery/light", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/purple", "vars": {"dir": 4}},
-      {"type": "/obj/machinery/vending/modularpc"},
       {"type": "/turf/open/floor/plasteel/white"},
       {"type": "/area/science/research"}
     ],
@@ -62436,7 +62433,6 @@
     "dkT": [
       {"type": "/obj/effect/decal/cleanable/dirt"},
       {"type": "/obj/structure/table/wood"},
-      {"type": "/obj/item/modular_computer/tablet/preset/cheap"},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/maintenance/starboard/aft"}
     ],
@@ -68625,7 +68621,6 @@
     ],
     "dCk": [
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Science - Research Director's Quarters", "dir": 1, "name": "science camera", "network": ["ss13", "rd"]}},
-      {"type": "/obj/machinery/modular_computer/console/preset/research", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/purple"},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plasteel/white"},

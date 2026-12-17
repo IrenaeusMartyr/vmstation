@@ -66,7 +66,6 @@ export const VENDING_NAMES_PATHS: [string, string][] = [
   ["/obj/machinery/vending/engineering", "Robco Tool Maker"],
   ["/obj/machinery/vending/sovietsoda", "BODA"],
   ["/obj/machinery/vending/security", "SecTech"],
-  ["/obj/machinery/vending/modularpc", "Deluxe Silicate Selections"],
 ];
 /** machine_circuitboards.dm: what a smartfridge board can build */
 const FRIDGES_NAME_PATHS: [string, string][] = [

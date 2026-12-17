@@ -4,7 +4,7 @@
 import { h } from "../ui/dom";
 import { iconImg } from "./icons";
 import { registerWindow, type WinCtx } from "./windows";
-import { BtnState, bar, button, buttonDisplay, display, notice, section, subdisplay } from "./kinds_ntos";
+import { BtnState, bar, button, buttonDisplay, display, notice, section, subdisplay } from "./tgui_parts";
 
 type Params = Record<string, unknown>;
 const when = (disabled: boolean) => (disabled ? BtnState.Disabled : null);

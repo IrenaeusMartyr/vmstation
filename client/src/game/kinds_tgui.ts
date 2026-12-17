@@ -1,9 +1,9 @@
 // Machine and ghost windows drawn from their tgui interfaces: portable_generator.ract, turbine_computer.ract,
 // solar_control.ract, disposal_unit.ract, vr_sleeper.ract, holodeck.ract, gulag_console.ract,
-// gulag_item_reclaimer.ract, spawners_menu.ract and notificationpanel.ract
+// gulag_item_reclaimer.ract, spawners_menu.ract, notificationpanel.ract and ntos_supermatter_monitor.ract
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
-import { BtnState, bar, button, buttonDisplay, display, notice, section } from "./kinds_ntos";
+import { BtnState, bar, button, buttonDisplay, display, notice, section } from "./tgui_parts";
 
 const when = (disabled: boolean) => (disabled ? BtnState.Disabled : null);
 const selected = (on: boolean) => (on ? BtnState.Selected : null);
@@ -182,4 +182,29 @@ registerWindow("spawners_menu", (c) => {
 registerWindow("notificationpanel", (c) => {
   const d = c.data as { ignore: { key: string; desc: string; enabled: boolean }[] };
   c.body.append(display("Ghost roles", section("Ignored roles", ...d.ignore.map((i) => button(c, i.desc, "toggle_ignore", { key: i.key }, i.enabled ? BtnState.Danger : null, i.enabled ? "check-square-o" : "square-o")))));
+});
+
+// ---- ntos_supermatter_monitor.ract ----
+registerWindow("supermatter_monitor", (c) => {
+  const d = c.data as { active: boolean; integrity: number; power: number; temperature: number; pressure: number; gases: { name: string; amount: number }[]; supermatters: { area: string; integrity: number; uid: number }[] };
+  if (!d.active) {
+    const crystals = d.supermatters.flatMap((S) => [section("Area", `${S.area} - (#${S.uid})`), section("Integrity", `${S.integrity} %`), section("Options", button(c, "View Details", "set", { target: S.uid }))]);
+    c.body.append(button(c, "Refresh", "refresh"), h("br"), display("Detected Supermatters", ...crystals));
+    return;
+  }
+  const state = d.integrity === 100 ? "good" : d.integrity > 50 ? "average" : "bad";
+  c.body.append(
+    button(c, "Back to Menu", "clear"),
+    h("br"),
+    display(
+      "Supermatter Status:",
+      section("Core Integrity", bar(0, 100, d.integrity, state, `${d.integrity}%`)),
+      section("Relative EER", span(`${d.power} MeV/cm3`)),
+      section("Temperature", span(`${d.temperature} K`)),
+      section("Pressure", span(`${d.pressure} kPa`)),
+    ),
+    h("hr"),
+    h("br"),
+    display("Gas Composition:", ...d.gases.map((G) => section(G.name, `${G.amount} %`))),
+  );
 });

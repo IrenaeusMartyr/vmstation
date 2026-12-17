@@ -1,7 +1,7 @@
 // Syndicate contractors, ported from modules/antagonists/traitor/syndicate_contract.dm, traitor/equipment/contractor.dm,
 // the contract half of datum_traitor.dm, the contract kit in storage/uplink_kits.dm and the contract uplink program
-// (modular_computers/file_system/programs/antagonist/contract_uplink.dm). A traitor who buys the contract kit logs
-// into its tablet to get kidnapping contracts: bring the target to the dropoff, call the extraction pod, put them
+// (programs/antagonist/contract_uplink.dm), which is an item of its own here. A traitor who buys the contract kit logs
+// into its uplink to get kidnapping contracts: bring the target to the dropoff, call the extraction pod, put them
 // inside, and get paid in telecrystals and a cut of the ransom. Contract rep buys extras from the contractor hub.
 import { globalProc } from "../../engine/datum";
 import { registerAntag } from "./antag";
@@ -13,13 +13,11 @@ import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { dirTo } from "@vmstation/shared";
+import { dirTo, type Overlay } from "@vmstation/shared";
 import { Living } from "../mobs/living";
 import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { ExtractionPod, SupplyPod, PodStyle, launchPod } from "../cargo/supplypod";
-import { HardDrive } from "../computers/hardware";
-import { Program, registerProgram } from "../computers/programs";
 import { Box } from "../items/fancy";
 import type { Cigarette } from "../items/smoking";
 import { Paper } from "../items/paperwork";
@@ -36,6 +34,7 @@ import { mindOf, type Mind } from "../mind";
 import type { Player } from "../../net/player";
 import { ContractObjective, CustomObjective } from "./objective";
 import { Traitor } from "./traitor";
+import { openUI, type UIHost } from "../ui";
 import { pick, rand, shuffle, dir2text } from "../util";
 
 const e = escapeHtml;
@@ -65,14 +64,14 @@ enum ContractUplinkPage {
 
 /** The contract uplink's actions */
 enum ContractUplinkAction {
-  Accept = "PRG_contract-accept",
-  Login = "PRG_login",
-  CallExtraction = "PRG_call_extraction",
-  Abort = "PRG_contract_abort",
-  RedeemTc = "PRG_redeem_TC",
-  ClearError = "PRG_clear_error",
-  Hub = "PRG_contractor_hub",
-  HubBack = "PRG_hub_back",
+  Accept = "accept",
+  Login = "login",
+  CallExtraction = "call_extraction",
+  Abort = "abort",
+  RedeemTc = "redeem_tc",
+  ClearError = "clear_error",
+  Hub = "hub",
+  HubBack = "hub_back",
   BuyHub = "buy_hub",
 }
 
@@ -472,44 +471,33 @@ function makeContractorSupport(mind: Mind): void {
   if (!mind.hasAntagDatum(ContractorSupport)) mind.addAntagDatum(new ContractorSupport());
 }
 
-// ---- the tablet ----
+// ---- the uplink ----
 
-/** /obj/item/computer_hardware/hard_drive/small/syndicate: the user's contract data is baked into it */
-export class SyndicateHardDrive extends HardDrive {
-  override type = "/obj/item/computer_hardware/hard_drive/small/syndicate";
+/** /datum/computer_file/program/contract_uplink, and the tablet it came on: whoever logs in first has their contracts
+ *  baked into it */
+export class ContractUplink extends Item implements UIHost {
+  override type = "/obj/item/contract_uplink";
+  uiKind = "synd_contract";
+  uiSize: [number, number] = [600, 600];
+  uiTitle = () => "Syndicate Contract Uplink";
   traitorData: Traitor | null = null;
-}
-
-/** /datum/computer_file/program/contract_uplink */
-export class ContractUplinkProgram extends Program {
-  static override path = "/datum/computer_file/program/contract_uplink";
-  override filename = "contract uplink";
-  override filedesc = "Syndicate Contract Uplink";
-  override programIconState = "hostile";
-  override extendedDesc = "A standard, Syndicate issued system for handling important contracts while on the field.";
-  override size = 10;
-  override requiresNtnet = false;
-  override availableOnNtnet = false;
-  override unsendable = true;
-  override undeletable = true;
-  override tguiId = "synd_contract";
-  override uiStyle = "syndicate";
-  override uiX = 600;
-  override uiY = 600;
   error = "";
   page = ContractUplinkPage.Contracts;
 
-  private hardDrive(): SyndicateHardDrive | null {
-    const drive = this.computer?.hardDrive();
-    return drive instanceof SyndicateHardDrive ? drive : null;
+  override initialize() {
+    super.initialize();
+    this.updateIcon();
+  }
+  override buildOverlays(): Overlay[] {
+    return [{ icon: this.icon, state: "hostile" }];
+  }
+  override attackSelf(user: Mob) {
+    openUI(user, this);
   }
 
-  override act(user: Mob, action: string, params: Record<string, unknown>) {
-    const parent = super.act(user, action, params);
-    if (parent !== undefined) return parent;
-    const drive = this.hardDrive();
-    if (!drive || !(user instanceof Living)) return undefined;
-    const traitorData = drive.traitorData;
+  uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean {
+    if (!(user instanceof Living)) return false;
+    const traitorData = this.traitorData;
     const contractor = traitorData?.contractor ?? null;
     switch (action) {
       case ContractUplinkAction.Accept: {
@@ -521,7 +509,7 @@ export class ContractUplinkProgram extends Program {
         return true;
       }
       case ContractUplinkAction.Login: {
-        // The contract system only opens for traitors, whose data goes into the drive
+        // The contract system only opens for traitors, whose data goes into it
         const traitor = user.mind?.hasAntagDatum(Traitor);
         if (!traitor) return true;
         traitor.contractor ??= new ContractorData(traitor.owner!);
@@ -532,7 +520,7 @@ export class ContractUplinkProgram extends Program {
           traitor.contractor.hub.createHubItems();
         }
         traitor.contractor.createContracts();
-        drive.traitorData = traitor;
+        this.traitorData = traitor;
         return true;
       }
       case ContractUplinkAction.CallExtraction: {
@@ -576,32 +564,30 @@ export class ContractUplinkProgram extends Program {
       }
       case ContractUplinkAction.ClearError:
         this.error = "";
-        return undefined;
+        return true;
       case ContractUplinkAction.Hub:
         this.page = ContractUplinkPage.Hub;
-        return undefined;
+        return true;
       case ContractUplinkAction.HubBack:
         this.page = ContractUplinkPage.Contracts;
-        return undefined;
+        return true;
       case ContractUplinkAction.BuyHub: {
         if (traitorData?.owner?.current !== user) {
           this.error = "Invalid user... You weren't recognised as the user of this system.";
-          return undefined;
+          return true;
         }
         const hub = contractor?.hub;
         for (const hubItem of hub?.hubItems ?? []) if (hubItem.name === String(params.item)) void hubItem.handlePurchase(hub!, user);
-        return undefined;
+        return true;
       }
     }
-    return undefined;
+    return false;
   }
 
-  /** ui_data(): logged out, it's an empty list with no header at all */
-  override uiData(user: Mob) {
-    const drive = this.hardDrive();
-    const contractor = drive?.traitorData?.contractor;
-    if (!drive || !drive.traitorData || !contractor) return { logged_in: false };
-    const data = this.getHeaderData();
+  uiData(user: Mob) {
+    const contractor = this.traitorData?.contractor;
+    if (!contractor) return { logged_in: false };
+    const data: Record<string, unknown> = {};
     const current = contractor.currentContract;
     if (current) {
       data.ongoing_contract = true;
@@ -630,9 +616,6 @@ export class ContractUplinkProgram extends Program {
     return data;
   }
 }
-registerProgram(ContractUplinkProgram);
-
-
 
 // ---- the contract kit ----
 
@@ -659,7 +642,7 @@ const CONTRACT_KIT_ITEMS = [
   "/obj/item/toy/eightball/haunted",
 ];
 
-/** /obj/item/storage/box/syndicate/contract_kit: the tablet, loadout and baton come from its PopulateContents data */
+/** /obj/item/storage/box/syndicate/contract_kit: the uplink, loadout and baton come from its PopulateContents data */
 export class ContractKit extends Box {
   override type = "/obj/item/storage/box/syndicate/contract_kit";
 
@@ -679,15 +662,14 @@ export class ContractorGuide extends Paper {
 <p>Provided within, we give your specialist contractor space suit. It's even more compact, being able to fit into a pocket, and faster than the Syndicate space suit available to you on the uplink. We also provide your chameleon jumpsuit and mask, both of which can be changed to any form you need for the moment. The cigarettes are a special blend - it'll heal your injuries slowly overtime.</p>
 <p>Your standard issue contractor baton hits harder than the ones you might be used to, and likely be your go to weapon for kidnapping your targets. The three additional items have been randomly selected from what we had available. We hope they're useful to you for your mission.</p>
 <p>The contractor hub, available at the top right of the uplink, will provide you unique items and abilities. These are bought using Contractor Rep, with two Rep being provided each time you complete a contract.</p>
-<h3>Using the tablet</h3>
+<h3>Using the uplink</h3>
 <ol>
-<li>Open the Syndicate Contract Uplink program.</li>
+<li>Use the contract uplink in your hand, and have yourself assigned.</li>
 <li>Here, you can accept a contract, and redeem your TC payments from completed contracts.</li>
 <li>The payment number shown in brackets is the bonus you'll recieve when bringing your target <b>alive</b>. You recieve the other number regardless of if they were alive or dead.</li>
 <li>Contracts are completed by bringing the target to designated dropoff, calling for extraction, and putting them inside the pod.</li>
 </ol>
 <p>Be careful when accepting a contract. While you'll be able to see the location of the dropoff point, cancelling will make it unavailable to take on again.</p>
-<p>The tablet can also be recharged at any cell charger.</p>
 <h3>Extracting</h3>
 <ol>
 <li>Make sure both yourself and your target are at the dropoff.</li>
@@ -702,7 +684,7 @@ export class ContractorGuide extends Paper {
   }
 }
 
-registerType("/obj/item/computer_hardware/hard_drive/small/syndicate", SyndicateHardDrive);
+registerType("/obj/item/contract_uplink", ContractUplink);
 registerType("/obj/item/storage/box/syndicate/contract_kit", ContractKit);
 registerType("/obj/item/paper/contractor_guide", ContractorGuide);
 registerAntag(ContractorSupport);

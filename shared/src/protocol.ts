@@ -429,6 +429,8 @@ export interface HelloPacket {
   lastChangelog?: string;
   /** set_macros(): the Hotkeys macro set ("default") when true, the old input-focused one ("old_default") when false */
   hotkeys: boolean;
+  /** A key that makes clicks alt-clicks while it's held, by its BYOND name */
+  altClickKey: string;
 }
 
 // ---- client -> server ----
@@ -489,7 +491,7 @@ export const S2C = {
   fx: "fx",
   /** A runechat message over an atom (RunechatPacket in the server's game/runechat.ts) */
   runechat: "runechat",
-  /** The hotkeys preference toggled: switch the macro set ({ hotkeys }) */
+  /** The keyboard preferences changed: the macro set and the alt-click key ({ hotkeys, altClickKey }) */
   macro: "macro",
   /** update_parallax_pref(): the parallax layers the preference allows ({ layers }) */
   parallaxPref: "parallax:pref",

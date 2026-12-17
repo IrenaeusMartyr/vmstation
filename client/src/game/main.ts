@@ -16,13 +16,14 @@ import { windows, registerWindow } from "./windows";
 import { sound } from "./sound";
 import { iconDataUrl } from "./icons";
 import { input } from "./input";
+import { setAltClickKey } from "./alt_click";
 import "./kinds";
 import "./admin_kinds";
 import "./kinds_machines";
 import "./kinds_paper";
 import "./kinds_language";
 import "./kinds_toys";
-import "./kinds_ntos";
+import "./kinds_contract";
 import "./kinds_mining";
 import "./kinds_launchpad";
 import "./kinds_atmos";
@@ -201,8 +202,12 @@ net.on(S2C.hello, (d: HelloPacket) => {
   scene?.clearAll();
   maybeShowChangelog();
   input.setHotkeys(d.hotkeys);
+  setAltClickKey(d.altClickKey);
 });
-net.on(S2C.macro, (d: { hotkeys: boolean }) => input.setHotkeys(d.hotkeys));
+net.on(S2C.macro, (d: { hotkeys: boolean; altClickKey: string }) => {
+  input.setHotkeys(d.hotkeys);
+  setAltClickKey(d.altClickKey);
+});
 // The preferences the client applies itself
 let autoFitViewport = false;
 /** world.fps: the server's tick rate, what a client fps of 0 syncs with */

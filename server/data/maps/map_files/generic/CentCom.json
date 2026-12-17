@@ -1393,7 +1393,6 @@
       {"type": "/area/holodeck/rec_center/thunderdome1218"}
     ],
     "eI": [
-      {"type": "/obj/machinery/modular_computer/console/preset/civilian", "vars": {"dir": 4}},
       {"type": "/turf/open/floor/holofloor/plating"},
       {"type": "/area/holodeck/rec_center/kobayashi"}
     ],
@@ -1428,7 +1427,6 @@
       {"type": "/area/holodeck/rec_center/school"}
     ],
     "eP": [
-      {"type": "/obj/machinery/modular_computer/console/preset/civilian", "vars": {"dir": 4}},
       {"type": "/obj/structure/window/reinforced"},
       {"type": "/turf/open/floor/holofloor/plating"},
       {"type": "/area/holodeck/rec_center/kobayashi"}
@@ -4816,7 +4814,6 @@
       {"type": "/area/centcom/ferry"}
     ],
     "oL": [
-      {"type": "/obj/machinery/modular_computer/console/preset/command", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/neutral"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
@@ -12685,7 +12682,6 @@
       {"type": "/area/centcom/holding"}
     ],
     "Ny": [
-      {"type": "/obj/machinery/modular_computer/console/preset/research"},
       {"type": "/obj/machinery/light", "vars": {"dir": 1}},
       {"type": "/turf/open/floor/wood"},
       {"type": "/area/centcom/holding"}

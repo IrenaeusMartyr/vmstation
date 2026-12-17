@@ -119,55 +119,6 @@
   "vars": {},
   "parent": "/obj/item/stock_parts/cell/bluespace"
  },
- "/obj/item/stock_parts/cell/computer": {
-  "vars": {
-   "name": "standard battery",
-   "desc": "A standard power cell, commonly seen in high-end portable microcomputers or low-end laptops.",
-   "icon": "icons/obj/module.dmi",
-   "iconState": "cell_mini",
-   "wClass": 1,
-   "maxcharge": 750
-  },
-  "parent": "/obj/item/stock_parts/cell"
- },
- "/obj/item/stock_parts/cell/computer/advanced": {
-  "vars": {
-   "name": "advanced battery",
-   "desc": "An advanced power cell, often used in most laptops. It is too large to be fitted into smaller devices.",
-   "iconState": "cell",
-   "wClass": 2,
-   "maxcharge": 1500
-  },
-  "parent": "/obj/item/stock_parts/cell/computer"
- },
- "/obj/item/stock_parts/cell/computer/micro": {
-  "vars": {
-   "name": "micro battery",
-   "desc": "A small power cell, commonly seen in most portable microcomputers.",
-   "iconState": "cell_micro",
-   "maxcharge": 500
-  },
-  "parent": "/obj/item/stock_parts/cell/computer"
- },
- "/obj/item/stock_parts/cell/computer/nano": {
-  "vars": {
-   "name": "nano battery",
-   "desc": "A tiny power cell, commonly seen in low-end portable microcomputers.",
-   "iconState": "cell_micro",
-   "maxcharge": 300
-  },
-  "parent": "/obj/item/stock_parts/cell/computer"
- },
- "/obj/item/stock_parts/cell/computer/super": {
-  "vars": {
-   "name": "super battery",
-   "desc": "An advanced power cell, often used in high-end laptops.",
-   "iconState": "cell",
-   "wClass": 2,
-   "maxcharge": 2000
-  },
-  "parent": "/obj/item/stock_parts/cell/computer"
- },
  "/obj/item/stock_parts/cell/crap": {
   "vars": {
    "name": " Nanotrasen brand rechargeable AA battery",

@@ -2716,20 +2716,14 @@ export class Human extends Carbon {
     if (this.name !== this.getVoice()) return ` (as ${this.getIdName("Unknown")})`;
     return "";
   }
-  /** get_id_name(): the name on the worn ID (or a wallet's front one), a worn PDA's owner or a tablet's card; the ID
-   *  inside a PDA doesn't matter */
+  /** get_id_name(): the name on the worn ID (or a wallet's front one), or a worn PDA's owner; the ID inside a PDA
+   *  doesn't matter */
   getIdName(ifNoId = "Unknown"): string {
     const W = this.slots.wear_id;
     let name: string | null = null;
     const id = W?.isType("/obj/item/storage/wallet") ? (W as Item & { getId(): IdCard | null }).getId() : W?.isType("/obj/item/card/id") ? (W as IdCard) : null;
     if (id) name = id.registeredName;
     else if (W?.isType("/obj/item/pda")) name = (W as Pda).owner;
-    else if (W?.isType("/obj/item/modular_computer/tablet")) {
-      const cardSlot = (W as Item & { cardSlot(): { storedCard: IdCard | null; storedCard2: IdCard | null } | null }).cardSlot();
-      // The second card is the one used for authorization in the ID changing program, so we prioritize it here for consistency
-      if (cardSlot?.storedCard2) name = cardSlot.storedCard2.registeredName;
-      else if (cardSlot?.storedCard) name = cardSlot.storedCard.registeredName;
-    }
     // to prevent null-names making the mob unclickable
     return name || ifNoId;
   }

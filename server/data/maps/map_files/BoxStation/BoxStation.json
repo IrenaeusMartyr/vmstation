@@ -13291,7 +13291,6 @@
       {"type": "/area/bridge"}
     ],
     "aRo": [
-      {"type": "/obj/machinery/modular_computer/console/preset/command"},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/green"},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 8}},
@@ -14131,7 +14130,7 @@
       {"type": "/area/bridge"}
     ],
     "aUb": [
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/brown"},
       {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 8}},
@@ -23598,7 +23597,6 @@
       {"type": "/area/crew_quarters/heads/hor"}
     ],
     "bzN": [
-      {"type": "/obj/machinery/modular_computer/console/preset/research", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
       {"type": "/turf/open/floor/plasteel/white"},
       {"type": "/area/crew_quarters/heads/hor"}
@@ -31143,7 +31141,6 @@
       {"type": "/area/maintenance/port/aft"}
     ],
     "cag": [
-      {"type": "/obj/machinery/ntnet_relay"},
       {"type": "/turf/open/floor/circuit/telecomms/mainframe"},
       {"type": "/area/tcommsat/server"}
     ],
@@ -33199,7 +33196,7 @@
       {"type": "/area/engine/engineering"}
     ],
     "cij": [
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/neutral"},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 4}},
@@ -39997,7 +39994,6 @@
     ],
     "mFY": [
       {"type": "/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden"},
-      {"type": "/obj/machinery/vending/modularpc"},
       {"type": "/turf/open/floor/plasteel"},
       {"type": "/area/storage/primary"}
     ],

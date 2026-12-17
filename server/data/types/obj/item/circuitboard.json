@@ -664,6 +664,16 @@
   },
   "parent": "/obj/item/circuitboard/computer/powermonitor"
  },
+ "/obj/item/circuitboard/computer/supermatter_monitor": {
+  "vars": {
+   "name": "Supermatter Monitor (Computer Board)",
+   "iconState": "engineering",
+   "buildPath": {
+    "$type": "/obj/machinery/computer/supermatter_monitor"
+   }
+  },
+  "parent": "/obj/item/circuitboard/computer"
+ },
  "/obj/item/circuitboard/computer/prisoner": {
   "vars": {
    "name": "Prisoner Management Console (Computer Board)",
@@ -1659,20 +1669,6 @@
     "/obj/item/stock_parts/manipulator": 2,
     "/obj/item/stock_parts/micro_laser": 2,
     "/obj/item/stock_parts/scanning_module": 1
-   }
-  },
-  "parent": "/obj/item/circuitboard/machine"
- },
- "/obj/item/circuitboard/machine/ntnet_relay": {
-  "vars": {
-   "name": "NTNet Relay (Machine Board)",
-   "iconState": "engineering",
-   "buildPath": {
-    "$type": "/obj/machinery/ntnet_relay"
-   },
-   "reqComponents": {
-    "/obj/item/stack/cable_coil": 2,
-    "/obj/item/stock_parts/subspace/filter": 1
    }
   },
   "parent": "/obj/item/circuitboard/machine"

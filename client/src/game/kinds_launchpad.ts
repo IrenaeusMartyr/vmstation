@@ -1,7 +1,7 @@
 // The launchpad windows: launchpad_console.ract and launchpad_remote.ract
 import { h } from "../ui/dom";
 import { registerWindow, type WinCtx } from "./windows";
-import { BtnState, button, display, section } from "./kinds_ntos";
+import { BtnState, button, display, section } from "./tgui_parts";
 
 /** The pad's name, the arrows that aim it, where it points and its two buttons */
 function launchpadControls(c: WinCtx, manual: boolean) {

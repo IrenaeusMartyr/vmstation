@@ -18,24 +18,6 @@
   },
   "parent": "/datum"
  },
- "/datum/design/APClink": {
-  "vars": {
-   "name": "Area Power Connector",
-   "id": "APClink",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 2000
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/recharger/APC"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design"
- },
  "/datum/design/BS_RPED": {
   "vars": {
    "name": "Bluespace RPED",
@@ -299,24 +281,6 @@
     "Tool Designs"
    ],
    "departmentalFlags": 16
-  },
-  "parent": "/datum/design"
- },
- "/datum/design/aislot": {
-  "vars": {
-   "name": "Intellicard Slot",
-   "id": "aislot",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 600
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/ai_slot"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
   },
   "parent": "/datum/design"
  },
@@ -832,114 +796,6 @@
  "/datum/design/battery": {
   "vars": {},
   "parent": "/datum/design"
- },
- "/datum/design/battery/advanced": {
-  "vars": {
-   "name": "Advanced Battery Module",
-   "id": "bat_advanced",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 800
-   },
-   "buildPath": {
-    "$type": "/obj/item/stock_parts/cell/computer/advanced"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/battery"
- },
- "/datum/design/battery/controller": {
-  "vars": {
-   "name": "Power Cell Controller",
-   "id": "bat_control",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 400
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/battery"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/battery"
- },
- "/datum/design/battery/micro": {
-  "vars": {
-   "name": "Micro Battery Module",
-   "id": "bat_micro",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 400
-   },
-   "buildPath": {
-    "$type": "/obj/item/stock_parts/cell/computer/micro"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/battery"
- },
- "/datum/design/battery/nano": {
-  "vars": {
-   "name": "Nano Battery Module",
-   "id": "bat_nano",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 200
-   },
-   "buildPath": {
-    "$type": "/obj/item/stock_parts/cell/computer/nano"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/battery"
- },
- "/datum/design/battery/normal": {
-  "vars": {
-   "name": "Battery Module",
-   "id": "bat_normal",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 400
-   },
-   "buildPath": {
-    "$type": "/obj/item/stock_parts/cell/computer"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/battery"
- },
- "/datum/design/battery/super": {
-  "vars": {
-   "name": "Super Battery Module",
-   "id": "bat_super",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 1600
-   },
-   "buildPath": {
-    "$type": "/obj/item/stock_parts/cell/computer/super"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/battery"
  },
  "/datum/design/beacon": {
   "vars": {
@@ -2459,21 +2315,6 @@
   },
   "parent": "/datum/design/board"
  },
- "/datum/design/board/ntnet_relay": {
-  "vars": {
-   "name": "Machine Design (NTNet Relay Board)",
-   "desc": "The circuit board for a wireless network relay.",
-   "id": "ntnet_relay",
-   "buildPath": {
-    "$type": "/obj/item/circuitboard/machine/ntnet_relay"
-   },
-   "category": [
-    "Subspace Telecomms"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/board"
- },
  "/datum/design/board/odysseus_main": {
   "vars": {
    "name": "\"Odysseus\" Central Control module",
@@ -2819,6 +2660,21 @@
    "id": "powermonitor",
    "buildPath": {
     "$type": "/obj/item/circuitboard/computer/powermonitor"
+   },
+   "category": [
+    "Computer Boards"
+   ],
+   "departmentalFlags": 16
+  },
+  "parent": "/datum/design/board"
+ },
+ "/datum/design/board/supermatter_monitor": {
+  "vars": {
+   "name": "Computer Design (Supermatter Monitor)",
+   "desc": "Allows for the construction of circuit boards used to build a new supermatter monitor.",
+   "id": "supermatter_monitor",
+   "buildPath": {
+    "$type": "/obj/item/circuitboard/computer/supermatter_monitor"
    },
    "category": [
     "Computer Boards"
@@ -4622,24 +4478,6 @@
   },
   "parent": "/datum/design"
  },
- "/datum/design/cardslot": {
-  "vars": {
-   "name": "ID Card Slot",
-   "id": "cardslot",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 600
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/card_slot"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design"
- },
  "/datum/design/cargo_express": {
   "vars": {
    "name": "Computer Design (Express Supply Console)",
@@ -4939,80 +4777,6 @@
    "departmentalFlags": 4
   },
   "parent": "/datum/design"
- },
- "/datum/design/cpu": {
-  "vars": {
-   "name": "Processor Board",
-   "id": "cpu_normal",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 1600
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/processor_unit"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design"
- },
- "/datum/design/cpu/photonic": {
-  "vars": {
-   "name": "Photonic Processor Board",
-   "id": "pcpu_normal",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 6400,
-    "/datum/material/gold": 2000
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/processor_unit/photonic"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/cpu"
- },
- "/datum/design/cpu/photonic/small": {
-  "vars": {
-   "name": "Photonic Microprocessor",
-   "id": "pcpu_small",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 3200,
-    "/datum/material/gold": 1000
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/processor_unit/photonic/small"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/cpu/photonic"
- },
- "/datum/design/cpu/small": {
-  "vars": {
-   "name": "Microprocessor",
-   "id": "cpu_small",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 800
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/processor_unit/small"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/cpu"
  },
  "/datum/design/cream": {
   "vars": {
@@ -5924,120 +5688,6 @@
  "/datum/design/disk": {
   "vars": {},
   "parent": "/datum/design"
- },
- "/datum/design/disk/advanced": {
-  "vars": {
-   "name": "Advanced Hard Disk Drive",
-   "id": "hdd_advanced",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 800,
-    "/datum/material/glass": 200
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/advanced"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/disk"
- },
- "/datum/design/disk/cluster": {
-  "vars": {
-   "name": "Cluster Hard Disk Drive",
-   "id": "hdd_cluster",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 3200,
-    "/datum/material/glass": 800
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/cluster"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/disk"
- },
- "/datum/design/disk/micro": {
-  "vars": {
-   "name": "Micro Solid State Drive",
-   "id": "ssd_micro",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 400,
-    "/datum/material/glass": 100
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/micro"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/disk"
- },
- "/datum/design/disk/normal": {
-  "vars": {
-   "name": "Hard Disk Drive",
-   "id": "hdd_basic",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 400,
-    "/datum/material/glass": 100
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/disk"
- },
- "/datum/design/disk/small": {
-  "vars": {
-   "name": "Solid State Drive",
-   "id": "ssd_small",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 800,
-    "/datum/material/glass": 200
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/small"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/disk"
- },
- "/datum/design/disk/super": {
-  "vars": {
-   "name": "Super Hard Disk Drive",
-   "id": "hdd_super",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 1600,
-    "/datum/material/glass": 400
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/super"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/disk"
  },
  "/datum/design/diskplantgene": {
   "vars": {
@@ -8013,25 +7663,6 @@
   },
   "parent": "/datum/design"
  },
- "/datum/design/laptop": {
-  "vars": {
-   "name": "Laptop Frame",
-   "id": "laptop",
-   "buildType": 4,
-   "materials": {
-    "/datum/material/iron": 10000,
-    "/datum/material/glass": 1000
-   },
-   "buildPath": {
-    "$type": "/obj/item/modular_computer/laptop/buildable"
-   },
-   "category": [
-    "initial",
-    "Misc"
-   ]
-  },
-  "parent": "/datum/design"
- },
  "/datum/design/large_beaker": {
   "vars": {
    "name": "Large Beaker",
@@ -9404,24 +9035,6 @@
   },
   "parent": "/datum/design"
  },
- "/datum/design/miniprinter": {
-  "vars": {
-   "name": "Miniprinter",
-   "id": "miniprinter",
-   "buildType": 2,
-   "materials": {
-    "/datum/material/iron": 600
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/printer/mini"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design"
- },
  "/datum/design/mmi": {
   "vars": {
    "name": "Man-Machine Interface",
@@ -10519,63 +10132,6 @@
   "vars": {},
   "parent": "/datum/design"
  },
- "/datum/design/netcard/advanced": {
-  "vars": {
-   "name": "Advanced Network Card",
-   "id": "netcard_advanced",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/iron": 500,
-    "/datum/material/glass": 200
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/network_card/advanced"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/netcard"
- },
- "/datum/design/netcard/basic": {
-  "vars": {
-   "name": "Network Card",
-   "id": "netcard_basic",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/iron": 250,
-    "/datum/material/glass": 100
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/network_card"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/netcard"
- },
- "/datum/design/netcard/wired": {
-  "vars": {
-   "name": "Wired Network Card",
-   "id": "netcard_wired",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/iron": 2500,
-    "/datum/material/glass": 400
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/network_card/wired"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/netcard"
- },
  "/datum/design/newscaster_frame": {
   "vars": {
    "name": "Newscaster Frame",
@@ -11514,60 +11070,6 @@
  "/datum/design/portabledrive": {
   "vars": {},
   "parent": "/datum/design"
- },
- "/datum/design/portabledrive/advanced": {
-  "vars": {
-   "name": "Advanced Data Disk",
-   "id": "portadrive_advanced",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 1600
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/portable/advanced"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/portabledrive"
- },
- "/datum/design/portabledrive/basic": {
-  "vars": {
-   "name": "Data Disk",
-   "id": "portadrive_basic",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 800
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/portable"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/portabledrive"
- },
- "/datum/design/portabledrive/super": {
-  "vars": {
-   "name": "Super Data Disk",
-   "id": "portadrive_super",
-   "buildType": 1,
-   "materials": {
-    "/datum/material/glass": 3200
-   },
-   "buildPath": {
-    "$type": "/obj/item/computer_hardware/hard_drive/portable/super"
-   },
-   "category": [
-    "Computer Parts"
-   ],
-   "departmentalFlags": 24
-  },
-  "parent": "/datum/design/portabledrive"
  },
  "/datum/design/portaseeder": {
   "vars": {
@@ -13350,25 +12852,6 @@
     "Medical Designs"
    ],
    "departmentalFlags": 2
-  },
-  "parent": "/datum/design"
- },
- "/datum/design/tablet": {
-  "vars": {
-   "name": "Tablet Frame",
-   "id": "tablet",
-   "buildType": 4,
-   "materials": {
-    "/datum/material/iron": 2000,
-    "/datum/material/glass": 1000
-   },
-   "buildPath": {
-    "$type": "/obj/item/modular_computer/tablet"
-   },
-   "category": [
-    "initial",
-    "Misc"
-   ]
   },
   "parent": "/datum/design"
  },

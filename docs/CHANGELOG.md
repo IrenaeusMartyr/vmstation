@@ -280,3 +280,10 @@ Welcome to /vm/station!
 - **bugfix** the blood-drunk miner's trophy does what it does in the original.
 - **tweak** the round's countdown waits until somebody is in the lobby.
 - **bugfix** right-clicking something on your HUD opens the same menu as right-clicking it on the floor.
+- **rscadd** hold Space and click to alt-click, for desktops that keep Alt for moving windows. you can pick another key in the game preferences.
+- **soundadd** flashlights click.
+- **rscdel** tablets, laptops and modular consoles are gone, and so are their parts, the vendor that sold them and the NTNet relays.
+- **tweak** the supermatter monitor is a console of its own, where the engineering consoles stood.
+- **tweak** the contract kit's uplink is its own thing instead of a program on a tablet.
+- **bugfix** MiniStation's maintenance is safe from radiation storms by the APCs and airlocks too.
+- **bugfix** two showers in MiniStation's medbay hang on the wall.

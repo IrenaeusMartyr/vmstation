@@ -10,14 +10,13 @@ import { registerType } from "../../engine/registry";
 import { Machinery, NOPOWER } from "./machinery";
 import type { Radio } from "../radio";
 import { FREQ_COMMAND, FREQ_ENGINEERING, FREQ_MEDICAL, FREQ_SCIENCE, FREQ_SECURITY, FREQ_SUPPLY } from "../communications";
-import { openUI, updateUIs, type UIHost } from "../ui";
+import { link, openUI, updateUIs, type UIHost } from "../ui";
 import { minorAnnounce, messageAdmins } from "../announce";
 import { ACCESS } from "../access";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN, treatMessage } from "../speech";
 import { Living } from "../mobs/living";
 import { rejectBadText, stationTime } from "../util";
-import { link } from "../computers/programs";
 import { addFingerprint } from "../forensics";
 import { log, LogCategory } from "../../log";
 

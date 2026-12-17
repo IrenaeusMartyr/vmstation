@@ -69,6 +69,19 @@ test("MiniStation", async () => {
   const turretid = one("/obj/machinery/turretid");
   assert.equal(turretid.getTurf().area.type, "/area/ai_monitored/turret_protected/aisat");
 
+  // The maintenance tiles that hold a room's APC, and the doors into maintenance, are maintenance: a radiation storm
+  // spares them. The APCs still power their rooms
+  const apcs = [...world.atoms.values()].filter((a: any) => a.isType?.("/obj/machinery/power/apc") && a.z === world.stationZ) as any[];
+  // EVA's names an area the map doesn't have, so it powers the one it's in
+  const remote = apcs.filter((A) => world.areas.has(A.areastring) && A.getTurf().area.isType("/area/maintenance"));
+  assert.equal(remote.length, 13, remote.map((A) => A.areastring).join());
+  for (const A of remote) assert.ok(A.area.type === A.areastring && A.area.apc === A, `the APC of ${A.areastring}`);
+  assert.equal(new Set(apcs.map((A) => A.area)).size, apcs.length, "one APC an area");
+  for (const D of all("/obj/machinery/door/airlock/maintenance")) assert.ok(D.getTurf().area.isType("/area/maintenance"), `${D.x},${D.y}`);
+
+  // Showers on a north wall hang on it
+  for (const W of all("/obj/machinery/shower")) if (W.dir === 2) assert.ok(W.pixelY >= 12, `the shower at ${W.x},${W.y}`);
+
   // The shuttles: supply and evac dock at the station
   const supply = SSshuttle.shuttles.get("supply") as any;
   assert.ok(supply, "a supply shuttle");

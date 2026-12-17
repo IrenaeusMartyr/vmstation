@@ -22,7 +22,7 @@ import "../game/kinds_machines";
 import "../game/kinds_paper";
 import "../game/kinds_language";
 import "../game/kinds_toys";
-import "../game/kinds_ntos";
+import "../game/kinds_contract";
 import "../game/kinds_mining";
 import "../game/kinds_launchpad";
 import "../game/kinds_atmos";

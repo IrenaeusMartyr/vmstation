@@ -2259,7 +2259,6 @@
       {"type": "/area/crew_quarters/heads/hor"}
     ],
     "ahK": [
-      {"type": "/obj/machinery/modular_computer/console/preset/research", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/stripes/line", "vars": {"dir": 6}},
       {"type": "/turf/open/floor/plasteel/white"},
       {"type": "/area/crew_quarters/heads/hor"}
@@ -7712,7 +7711,7 @@
       {"type": "/area/hallway/primary/central"}
     ],
     "azS": [
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering"},
+      {"type": "/obj/machinery/computer/supermatter_monitor"},
       {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/brown", "vars": {"dir": 4}},
       {"type": "/obj/machinery/camera", "vars": {"cTag": "Bridge - Main 3"}},
@@ -7917,7 +7916,6 @@
       {"type": "/area/crew_quarters/heads/hop"}
     ],
     "aAE": [
-      {"type": "/obj/machinery/modular_computer/console/preset/command", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/tile/green"},
       {"type": "/obj/effect/turf_decal/tile/green", "vars": {"dir": 4}},
       {"type": "/turf/open/floor/plasteel/dark"},
@@ -34927,7 +34925,6 @@
       {"type": "/area/engine/engine_room"}
     ],
     "liH": [
-      {"type": "/obj/machinery/ntnet_relay"},
       {"type": "/obj/machinery/power/apc", "vars": {"areastring": "/area/tcommsat/server", "name": "Telecomms Servers APC", "pixelY": -23}},
       {"type": "/obj/structure/cable"},
       {"type": "/turf/open/floor/plasteel/dark/telecomms"},
@@ -37293,7 +37290,7 @@
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 1}},
       {"type": "/obj/effect/turf_decal/tile/neutral", "vars": {"dir": 8}},
       {"type": "/obj/effect/turf_decal/tile/neutral"},
-      {"type": "/obj/machinery/modular_computer/console/preset/engineering", "vars": {"dir": 8}},
+      {"type": "/obj/machinery/computer/supermatter_monitor", "vars": {"dir": 8}},
       {"type": "/turf/open/floor/plasteel/dark"},
       {"type": "/area/engine/engineering"}
     ],

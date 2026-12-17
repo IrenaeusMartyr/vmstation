@@ -13,7 +13,7 @@ import { world } from "../../engine/world";
 import { initial, pathOf, resolvedVars, subtypesOf } from "../../engine/typetree";
 import { EMAGGED } from "../../engine/obj";
 import type { UIHost } from "../ui";
-import { updateUIs } from "../ui";
+import { link, updateUIs } from "../ui";
 import { getAccount, adjustDepartment, Department } from "../economy";
 import { JOBS } from "../jobs";
 import { doSparks } from "../effects/effects";
@@ -24,7 +24,6 @@ import { SSmachines } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { isStationLevel } from "../levels";
 import { messageAdmins } from "../announce";
-import { link } from "../computers/programs";
 import { Wires, isWireTool, WIRE_THROW, WIRE_SHOCK, WIRE_SPEAKER, WIRE_CONTRABAND, WIRE_IDSCAN } from "../wires";
 import { componentParts, VENDING_NAMES_PATHS, type BoardState } from "./construction";
 import { Storage } from "../items/storage";
@@ -320,8 +319,6 @@ export class Vending extends Machinery implements UIHost {
   /** build_inventory(): records from a type -> amount list */
   buildInventory(list: ProductList, records: VendingProduct[], startEmpty = false) {
     for (const [path, n] of Object.entries(list)) {
-      // Addition (issue #91): no modular computers, the PDA is good enough
-      if (path.startsWith("/obj/item/modular_computer")) continue;
       const amount = Number(n) || 0;
       const R = new VendingProduct(String(initial(path, "name") ?? path), path, (initial<number>(path, "customPrice") ?? null) || null, (initial<number>(path, "customPremiumPrice") ?? null) || null);
       if (!startEmpty) R.amount = amount;

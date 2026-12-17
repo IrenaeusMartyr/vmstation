@@ -129,6 +129,7 @@ function helloFor(player: Player): HelloPacket {
     changelogHash: changelogHash(),
     lastChangelog: player.prefs.lastChangelog ?? "",
     hotkeys: player.prefs.hotkeys,
+    altClickKey: player.prefs.altClickKey,
   };
 }
 

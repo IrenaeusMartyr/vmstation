@@ -47,16 +47,6 @@ const enum CardMode {
  * people from dismantling/reassembling it to increase the slots of many jobs.
  */
 let timeLastChangedPosition = 0;
-/** The global's value, shared with the modular computers' ID card program */
-export const jobSlotClock = {
-  get last() {
-    return timeLastChangedPosition;
-  },
-  set last(v: number) {
-    timeLastChangedPosition = v;
-  },
-};
-
 /** Jobs you cannot open new positions for */
 export const BLACKLISTED = new Set(["AI", "Assistant", "Cyborg", "Captain", "Head of Personnel", "Head of Security", "Chief Engineer", "Research Director", "Chief Medical Officer"]);
 /** The scaling factor of max total positions in relation to the total amount of people on board the station in %: limit of 6 @ 20 players */

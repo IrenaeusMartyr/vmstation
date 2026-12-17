@@ -1,10 +1,13 @@
 // in-game windows (our tgui). NO extra browser windows, everything is a draggable resizable
 // panel inside the game page. An atom that wants a window implements UIHost
 import type { Player } from "../net/player";
-import type { Atom } from "../engine/atom";
+import { escapeHtml, type Atom } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
 import { world } from "../engine/world";
+
+/** A link in a server-built page that sends an action back */
+export const link = (act: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<a href='#' data-act='${act}' data-p='${escapeHtml(JSON.stringify(params))}'${extra}>${label}</a>`;
 
 /** The tgui states a host can be used in besides the default one */
 export enum UIState {
