@@ -38,7 +38,9 @@ export interface AppSettings {
     /** IPINTEL_*: the proxy and VPN check at getipintel.net. Off without an email */
     ipintel: { email: string; domain: string; ratingBad: number; saveGoodHours: number; saveBadHours: number };
     /** ANNOUNCE_ALTS: tell the players, and not only the admins, when somebody seems to be an alternate account */
-    announceAlts: boolean };
+    announceAlts: boolean;
+    /** WHITELIST (USEWHITELIST and whitelist.txt): with anybody on it, only they and the admins may connect */
+    whitelist: string[] };
   admins: { users: Record<string, AdminRank>; ranks?: Partial<Record<AdminRank, string>>;
     /** ANNOUNCE_ADMIN_LOGOUT / ANNOUNCE_ADMIN_LOGIN: tell the other admins when an admin leaves or joins mid-round */
     announceAdminLogout: boolean; announceAdminLogin: boolean;
@@ -88,6 +90,8 @@ export interface AppSettings {
     nearDeathExperience: boolean;
     /** SILENT_AI: the AI can't speak aloud */
     silentAi: boolean;
+    /** SECOND_CLICK_LIMIT and MINUTE_CLICK_LIMIT: clicks past these are ignored, except an admin's; 0 for no limit */
+    secondClickLimit: number; minuteClickLimit: number;
     /** KICK_INACTIVE and AFK_PERIOD: disconnect players who've done nothing for this many seconds, once the round is on */
     kickInactive: boolean;
     afkPeriod: number;
@@ -310,6 +314,7 @@ export function loadSettings(): AppSettings {
       devLoginRank: RANKS.includes(devRank) ? devRank : null,
       ipintel: { email: env("IPINTEL_EMAIL").trim(), domain: env("IPINTEL_DOMAIN").trim() || "check.getipintel.net", ratingBad: num("IPINTEL_RATING_BAD", 0.9), saveGoodHours: num("IPINTEL_SAVE_GOOD", 12), saveBadHours: num("IPINTEL_SAVE_BAD", 3) },
       announceAlts: bool("ANNOUNCE_ALTS", true),
+      whitelist: list("WHITELIST").map((key) => key.toLowerCase()),
     },
     admins: {
       users, ranks, announceAdminLogout: bool("ANNOUNCE_ADMIN_LOGOUT", true), announceAdminLogin: bool("ANNOUNCE_ADMIN_LOGIN", false),
@@ -350,6 +355,7 @@ export function loadSettings(): AppSettings {
       enforceHumanAuthority: bool("ENFORCE_HUMAN_AUTHORITY", true),
       disableHumanMood: bool("DISABLE_HUMAN_MOOD", false), nearDeathExperience: bool("NEAR_DEATH_EXPERIENCE", true),
       silentAi: bool("SILENT_AI", false),
+      secondClickLimit: num("SECOND_CLICK_LIMIT", 15), minuteClickLimit: num("MINUTE_CLICK_LIMIT", 400),
       kickInactive: bool("KICK_INACTIVE", false),
       afkPeriod: num("AFK_PERIOD", 600),
       disableSecborg: bool("DISABLE_SECBORG", false),

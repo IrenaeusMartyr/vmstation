@@ -138,7 +138,9 @@
   "parent": "/obj/item/storage/backpack/duffelbag/clown"
  },
  "/obj/item/storage/backpack/duffelbag/clown/syndie": {
-  "vars": {},
+  "vars": {
+   "slowdown": 0
+  },
   "parent": "/obj/item/storage/backpack/duffelbag/clown"
  },
  "/obj/item/storage/backpack/duffelbag/drone": {

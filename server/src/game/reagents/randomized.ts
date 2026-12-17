@@ -278,7 +278,7 @@ export function saveRandomizedRecipes(): void {
 }
 
 // SSpersistence.CollectData()
-world.events.on("roundEnd", () => saveRandomizedRecipes());
+world.events.on("collectData", () => saveRandomizedRecipes());
 
 /** get_chemical_reaction(id), for the randomized reactions */
 export function getRandomizedReaction(id: string): Reaction | null {

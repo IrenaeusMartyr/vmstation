@@ -11,6 +11,7 @@ import { escapeHtml } from "../../engine/atom";
 import { NODROP, Mob } from "../../engine/mob";
 import type { Movable } from "../../engine/movable";
 import { Item } from "../../engine/item";
+import { INDESTRUCTIBLE } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Machinery, NOPOWER, BROKEN } from "../machinery/machinery";
@@ -353,7 +354,7 @@ export class DeepFryer extends Machinery {
       return true;
     }
     if (!this.reagents.has(COOKING_OIL)) return user.toChat(`<span class='warning'>${e(this.name)} has no cooking oil to fry with!</span>`), true;
-    if (I.resistanceFlags & (1 << 0)) return user.toChat(`<span class='warning'>You don't feel it would be wise to fry ${e(I.name)}...</span>`), true;
+    if (I.resistanceFlags & INDESTRUCTIBLE) return user.toChat(`<span class='warning'>You don't feel it would be wise to fry ${e(I.name)}...</span>`), true;
     if (I instanceof DeepFryHolder) return user.toChat("<span class='userdanger'>Your cooking skills are not up to the legendary Doublefry technique.</span>"), true;
     if (I.isTool("wrench") || I.isTool("screwdriver")) return super.attackBy(I, user);
     // vmstation: a master chef fries what the blacklist keeps out

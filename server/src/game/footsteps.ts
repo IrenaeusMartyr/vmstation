@@ -7,7 +7,7 @@ import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
-import { define } from "../engine/typetree";
+import { define, initial } from "../engine/typetree";
 import { Living } from "./mobs/living";
 import { Carbon, Human } from "./mobs/human";
 import { hasGravity } from "./power/gravity";
@@ -59,6 +59,8 @@ function play(t: Turf, s: StepSet | undefined, v: number, e: number) {
 export function playFootstep(m: Living) {
   const t = m.loc as Turf | null;
   if (!t?.isTurf() || !t.isType("/turf/open")) return;
+  // simple_animal/initialize_footstep(): only the animals with do_footstep
+  if (m.isType("/mob/living/simple_animal") && !initial(m.type, "doFootstep")) return;
   // Original: AddComponent(/datum/component/footstep) on living (0.5, -1), carbon overrides with (1, 2)
   let v = m instanceof Carbon ? 1 : 0.5;
   let e = m instanceof Carbon ? 2 : -1;

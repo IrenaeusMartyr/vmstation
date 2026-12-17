@@ -143,7 +143,7 @@ export class AdminHelp {
       const adminNumberPresent = adminCounts(R_BAN).present.length;
       adminLogPrivate(`Ticket #${this.id}: ${plainKeyName(C)}: ${this.name} - heard by ${adminNumberPresent} non-AFK admins who have +BAN.`);
       if (adminNumberPresent <= 0) {
-        C.toChat("<span class='notice'>No active admins are online, your adminhelp was sent to the admin irc.</span>");
+        C.toChat("<span class='notice'>No active admins are online.</span>");
         this.heardByNoAdmins = true;
       }
     }

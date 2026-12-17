@@ -1,5 +1,6 @@
-// runs the game server for build/dev.sh. restarts it when server/shared code or the .env settings change,
-// and when a round ends (exit code 77) like build/run.sh does. client changes are hot reloaded by vite instead
+// runs the game server for build/dev.sh. starts it again when a round ends (exit code 77) like build/run.sh does, and
+// after a crash once server/shared code or the .env settings change. a change never restarts a running server: that
+// would end the round. client changes are hot reloaded by vite
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,31 +12,27 @@ const WATCH = ["server/src", "shared/src"];
 const ENV_FILES = /^\.env(\..+)?$/;
 
 let child = null;
-let restartQueued = false;
 
 function start() {
-  restartQueued = false;
   child = spawn(process.execPath, ["--import", "tsx", "server/src/index.ts"], { cwd: ROOT, stdio: "inherit" });
   child.on("exit", (code, signal) => {
     child = null;
-    if (restartQueued) return start();
     if (code === 77) {
       console.log("== round over, restarting server ==");
       return setTimeout(start, 1000);
     }
-    if (signal !== "SIGTERM") console.log(`server exited (${signal ?? `code ${code}`}), waiting for a file change to restart`);
+    if (signal !== "SIGTERM") console.log(`server exited (${signal ?? `code ${code}`}), waiting for a file change to start it again`);
   });
 }
 
+/** A running server is left alone: only one that has stopped is started again */
 let debounce = null;
 function changed(file) {
   clearTimeout(debounce);
   debounce = setTimeout(() => {
-    console.log(`== ${file} changed, restarting server ==`);
-    if (child) {
-      restartQueued = true;
-      child.kill("SIGTERM");
-    } else start();
+    if (child) return;
+    console.log(`== ${file} changed, starting server ==`);
+    start();
   }, 300);
 }
 

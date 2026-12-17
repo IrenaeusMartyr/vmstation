@@ -14,7 +14,7 @@ import { Stack } from "../items/items";
 import { Storage, CollectMode, bluespaceDumpContentAt } from "../items/storage";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { prob, rand } from "../util";
 import { transferFingerprints } from "../forensics";
 import type { Movable } from "../../engine/movable";
 
@@ -111,6 +111,15 @@ export class Circuitboard extends Item {
   transmit = true;
   /** department management console boards: 1 General, 2 Security, 3 Medical, 4 Science, 5 Engineering */
   targetDept = 1;
+  override initialize() {
+    super.initialize();
+    // a plain thermomachine board is one or the other
+    if (this.isType("/obj/item/circuitboard/machine/thermomachine") && !this.build) {
+      const freezer = prob(50);
+      this.name = freezer ? "Freezer (Machine Board)" : "Heater (Machine Board)";
+      this.buildPath = `/obj/machinery/atmospherics/components/unary/thermomachine/${freezer ? "freezer" : "heater"}`;
+    }
+  }
   get build() {
     return pathOf(this.buildPath);
   }
@@ -637,6 +646,11 @@ export function deconstructComputer(m: Machinery, user: Mob | null) {
 export class StockPart extends Item {
   override type = "/obj/item/stock_parts";
   rating = 1;
+  override initialize() {
+    super.initialize();
+    this.pixelX = rand(-5, 5);
+    this.pixelY = rand(-5, 5);
+  }
   /** get_part_rating() */
   override getPartRating() {
     return this.rating;

@@ -175,6 +175,11 @@ class WindowManager {
     return !!top;
   }
 
+  /** SStgui.close_user_uis(): every interface shut, the questions still waiting for an answer left open */
+  closeInterfaces() {
+    for (const id of [...this.wins.keys()]) if (!this.dock?.holds(id) && !/^(client_dialog|link|picker):/.test(id)) this.close(id, true);
+  }
+
   private focus(w: Win) {
     if (this.dock?.holds(w.pkt.id)) return;
     w.el.style.zIndex = String(++this.z);

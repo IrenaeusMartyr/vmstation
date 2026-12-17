@@ -9,7 +9,7 @@ import type { Turf } from "../../engine/turf";
 import { Movable } from "../../engine/movable";
 import { Mob, Stat, NODROP } from "../../engine/mob";
 import { Obj } from "../../engine/obj";
-import { Item } from "../../engine/item";
+import { Item, ABSTRACT } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { dirTo, dirName } from "@vmstation/shared";
@@ -730,7 +730,7 @@ export class InstantSummons extends TargetedSpell {
         // Linking an item to the spell
         message = "<span class='notice'>";
         for (const item of handItems) {
-          if (item.isType("/obj/item/melee/touch_attack")) continue;
+          if (item.itemFlags & ABSTRACT) continue;
           // COMSIG_ITEM_MARK_RETRIEVAL: station-loving things can't be marked
           if (stationLovingOf(item)) continue;
           if (item.itemFlags & NODROP) message += "Though it feels redundant, ";

@@ -251,7 +251,7 @@ export class RobotModule extends Item {
   async transformTo(newModuleType: string): Promise<RobotModule | null> {
     const R = this.robot;
     const RM = world.spawn<RobotModule>(newModuleType, R);
-    if (!(await RM.beTransformedTo(this))) {
+    if (!(await RM.beTransformedTo(this)) || R.destroyed) {
       RM.qdel();
       return null;
     }

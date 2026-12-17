@@ -493,6 +493,7 @@ export class CentcomPodLauncher implements ClickIntercept {
 
   /** updateCursor(): in launch mode, the admin's clicks come here */
   updateCursor(launching: boolean): void {
+    this.holder.setMouseOverride(launching ? ["icons/effects/supplypod_target", "icons/effects/supplypod_down_target"] : null);
     if (launching) this.holder.clickIntercept = this;
     else if (this.holder.clickIntercept === this) this.holder.clickIntercept = null;
   }

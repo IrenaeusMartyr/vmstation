@@ -19,7 +19,7 @@ import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { addFingerprint, copyEvidences } from "../forensics";
 import { log, LogCategory, logCombat } from "../../log";
-import { prob, pTheir, pTheyre, theName, userkey } from "../util";
+import { prob, rand, pTheir, pTheyre, theName, userkey } from "../util";
 import { accounts as bankAccounts, getAccount } from "../bank_accounts";
 import { ALL_JOBS, ALL_CENTCOM_JOBS } from "../access";
 import { ItemAction } from "../action";
@@ -1368,6 +1368,16 @@ export class Trash extends Item {
   }
 }
 
+/** /obj/item/trash/can */
+class CrushedCan extends Trash {
+  override type = "/obj/item/trash/can";
+  override initialize() {
+    super.initialize();
+    this.pixelX = rand(-4, 4);
+    this.pixelY = rand(-4, 4);
+  }
+}
+
 /** trash.dm's coal: burnt, it's a diamond */
 class Coal extends Trash {
   override type = "/obj/item/trash/coal";
@@ -1430,5 +1440,6 @@ registerType("/obj/item/weldingtool/abductor", AbductorWelder);
 registerType("/obj/item/weldingtool/experimental", ExperimentalWelder);
 registerType("/obj/item/flashlight", Flashlight);
 registerType("/obj/item/trash", Trash);
+registerType("/obj/item/trash/can", CrushedCan);
 registerType("/obj/item/trash/coal", Coal);
 void [WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY, prob];

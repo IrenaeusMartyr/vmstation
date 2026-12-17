@@ -49,7 +49,7 @@ import { getAlienType, Facehugger } from "./xeno_structures";
 
 const BODYTEMP_NORMAL = 310.15;
 const BODYTEMP_HEAT_DAMAGE_LIMIT = BODYTEMP_NORMAL + 50;
-const BODYTEMP_HEAT_DIVISOR = 6;
+const BODYTEMP_HEAT_DIVISOR = 15;
 const BODYTEMP_HEATING_MAX = 30;
 const HEAT_DAMAGE_LEVEL_1 = 2, HEAT_DAMAGE_LEVEL_2 = 3, HEAT_DAMAGE_LEVEL_3 = 8;
 const ALIEN_NAME_REGEX = /alien (larva|sentinel|drone|hunter|praetorian|queen)( \(\d+\))?/;

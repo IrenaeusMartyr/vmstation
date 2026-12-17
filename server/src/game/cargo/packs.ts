@@ -17,7 +17,7 @@ import { log, LogCategory } from "../../log";
 import { pick, pickNTake, pickWeight, prob, rand } from "../util";
 
 /** ADMIN_SPAWNED_1 */
-export const ADMIN_SPAWNED_1 = 1 << 1;
+export const ADMIN_SPAWNED_1 = 1 << 15;
 
 const typePath = (v: unknown): string | null => (typeof v === "string" ? v : ((v as { $type?: string } | null)?.$type ?? null));
 

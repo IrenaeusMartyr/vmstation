@@ -21,7 +21,7 @@ import { SpeciesTrait } from "./species_defines";
 const e = escapeHtml;
 
 export const INVISIBILITY_OBSERVER = 60;
-import { SEE_INVISIBLE_LIVING } from "../../engine/mob";
+import { SEE_INVISIBLE_LIVING, SEE_MOBS, SEE_OBJS, SEE_SELF, SEE_TURFS } from "../../engine/mob";
 export { SEE_INVISIBLE_LIVING };
 export const SEE_INVISIBLE_OBSERVER = 60;
 /** LIGHTING_PLANE_ALPHA_* */
@@ -164,7 +164,7 @@ export class Observer extends Mob {
     super.initialize();
     this.setInvisibility(observerDefaultInvisibility);
     this.seeInvisible = SEE_INVISIBLE_OBSERVER;
-    this.sight = 4 | 8 | 16 | 1024; // SEE_MOBS | SEE_OBJS | SEE_TURFS | SEE_SELF
+    this.sight = SEE_MOBS | SEE_OBJS | SEE_TURFS | SEE_SELF;
     this.seeInDark = 100;
     this.lightingAlpha = 128; // LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
     this.icon = "icons/mob/mob";

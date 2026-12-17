@@ -15,6 +15,7 @@ import { SSfastprocess } from "../../controllers/subsystems";
 import { CARDINALS } from "@vmstation/shared";
 import { Machinery } from "./machinery";
 import { Living } from "../mobs/living";
+import { OrangeShoes } from "../items/shoes";
 import { Under } from "../items/uniforms";
 import { Crayon } from "../items/crayons";
 import { newStack } from "../items/items";
@@ -126,6 +127,11 @@ const MACHINE_WASH: [string, (AM: Atom, WM: WashingMachine) => void][] = [
     if (WM.colorSource && c) dyeAs(AM as Coloured, "/obj/item/clothing/gloves/color", c, true);
   }],
   ["/obj/item/clothing/shoes/sneakers", (AM, WM) => {
+    if (AM instanceof OrangeShoes && AM.chained) {
+      AM.chained = 0;
+      AM.slowdown = 0;
+      world.spawn("/obj/item/restraints/handcuffs", AM.loc);
+    }
     const c = washColorOf(WM);
     if (WM.colorSource && c) dyeAs(AM as Coloured, "/obj/item/clothing/shoes/sneakers", c, false);
   }],

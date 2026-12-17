@@ -5,7 +5,7 @@ import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { BodyCover, type Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { defineType } from "../../engine/typetree";
@@ -263,9 +263,9 @@ defineType("/obj/item/clothing/suit/armor/vest/dwarf", "/obj/item/clothing/suit/
   alternateWornIcon: `${DWARF_ICONS}/mob/suit.dmi`,
   iconState: "dwarf",
   itemState: "dwarf",
-  bodyPartsCovered: 1 | 2 | 8 | 16, // CHEST|GROIN|ARMS
-  coldProtection: 1 | 2 | 8 | 16,
-  heatProtection: 1 | 2 | 8 | 16,
+  bodyPartsCovered: BodyCover.Chest | BodyCover.Groin | BodyCover.Arms,
+  coldProtection: BodyCover.Chest | BodyCover.Groin | BodyCover.Arms,
+  heatProtection: BodyCover.Chest | BodyCover.Groin | BodyCover.Arms,
   armor: { melee: 50, bullet: 10, laser: 10, energy: 10, bomb: 0, bio: 0, rad: 0, fire: 80, acid: 80 },
   stripDelay: 80,
   putOnDelay: 60,

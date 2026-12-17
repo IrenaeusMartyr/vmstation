@@ -306,6 +306,8 @@ export class BlastCannon extends Gun {
   }
   override updateIconState() {
     this.iconState = this.bomb ? this.iconStateLoaded : String(initial(this.type, "iconState"));
+    this.name = this.bomb ? "blast cannon" : String(initial(this.type, "name"));
+    this.desc = this.bomb ? "A makeshift device used to concentrate a bomb's blast energy to a narrow wave." : String(initial(this.type, "desc"));
   }
   override attackBy(O: Item, user: Mob, params?: Record<string, unknown>) {
     if (O.isType("/obj/item/transfer_valve")) {

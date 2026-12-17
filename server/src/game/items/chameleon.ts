@@ -7,7 +7,7 @@ import { world } from "../../engine/world";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Stat, NODROP } from "../../engine/mob";
-import { Item, onItemInitialize } from "../../engine/item";
+import { ABSTRACT, Item, onItemInitialize } from "../../engine/item";
 import { isSubtype, resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
 import { SSprocessing } from "../../controllers/subsystems";
@@ -25,8 +25,6 @@ import { pick } from "../util";
 import { addGpsComponent } from "../components/gps";
 
 const EMP_RANDOMISE_TIME = 300;
-/** ABSTRACT in item_flags */
-const ABSTRACT = 1 << 1;
 
 /** /datum/action/item_action: what every item action checks, and the item it's drawn as */
 abstract class ChameleonItemAction extends Action {

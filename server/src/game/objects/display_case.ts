@@ -329,7 +329,7 @@ export function setUpTrophies() {
 }
 world.events.on("roundStart", () => setUpTrophies());
 /** CollectTrophies(): written out at the end of the round, duplicates removed */
-world.events.on("roundEnd", () => {
+world.events.on("collectData", () => {
   if (process.env.VMSTATION_ENV === "testing") return;
   const seen = new Set<string>();
   const data = trophies().filter((t) => {

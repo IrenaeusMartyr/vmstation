@@ -828,6 +828,22 @@ class SnackRig extends Belt {
   }
 }
 
+/** The first aid kits that come in more than one look */
+const KIT_LOOKS: Record<string, string[]> = {
+  fire: ["ointment", "firefirstaid"],
+  toxin: ["antitoxin", "antitoxfirstaid", "antitoxfirstaid2"],
+  o2: ["o2", "o2second"],
+  brute: ["brute", "brute2"],
+};
+class FirstAidKit extends Storage {
+  override type = "/obj/item/storage/firstaid";
+  override initialize() {
+    super.initialize();
+    for (const [kit, looks] of Object.entries(KIT_LOOKS)) if (this.isType(`/obj/item/storage/firstaid/${kit}`)) this.iconState = pick(looks);
+  }
+}
+
+registerType("/obj/item/storage/firstaid", FirstAidKit);
 registerType("/obj/item/storage/belt", Belt);
 registerType("/obj/item/storage/belt/military/snack", SnackRig);
 registerType("/obj/item/storage/bag/trash", TrashBag);

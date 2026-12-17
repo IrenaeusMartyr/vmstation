@@ -15,13 +15,16 @@ export function daysUntilOldEnough(p: Player, minimum: number): number {
 
 /** The part of client/New() that reads the player's age from the database and tells the admins of new players */
 export async function setPlayerAge(p: Player): Promise<void> {
+  const notify = settings.game.notifyNewPlayerAge;
+  const accountAge = Math.floor(discordAccountAgeDays(p.discordId));
+  if (accountAge < notify) {
+    messageAdmins(`${escapeHtml(p.key)} is a new Discord account ${accountAge} day${accountAge === 1 ? "" : "s"} old.`);
+  }
   const age = await db.playerAge(p.userkey);
   if (age === null) return;
-  const notify = settings.game.notifyNewPlayerAge;
   p.playerAge = Math.max(0, age);
   if (age === -1) {
     if (notify >= 0) messageAdmins(`New user: ${escapeHtml(p.key)} is connecting here for the first time.`);
   } else if (age < notify) messageAdmins(`New user: ${escapeHtml(p.key)} just connected with an age of ${age} day${age === 1 ? "" : "s"}`);
-  const accountAge = Math.floor(discordAccountAgeDays(p.discordId));
   if (settings.game.useAccountAgeForJobs && Number.isFinite(accountAge)) p.playerAge = accountAge;
 }

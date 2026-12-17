@@ -4,7 +4,7 @@
 // special/gravity.dm, special/meteor.dm, special/mindflayer.dm, special/plasma.dm, special/rocket.dm,
 // special/wormhole.dm)
 import { BulletAct, type Atom } from "../../engine/atom";
-import { Movable } from "../../engine/movable";
+import { Movable, MOVE_FORCE_EXTREMELY_STRONG } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Item } from "../../engine/item";
 import { Mob } from "../../engine/mob";
@@ -590,8 +590,6 @@ abstract class GravityBolt extends Projectile {
     return r;
   }
 }
-/** MOVE_FORCE_EXTREMELY_STRONG */
-const MOVE_FORCE_EXTREMELY_STRONG = 10000 * 3;
 /** /obj/item/projectile/gravityrepulse: everything flung away */
 export class GravityRepulse extends GravityBolt {
   override type = "/obj/item/projectile/gravityrepulse";

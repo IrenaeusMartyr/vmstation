@@ -4,6 +4,7 @@
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat, type MobAction } from "../../engine/mob";
+import { FlagsInv } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { resolvedVars } from "../../engine/typetree";
 import { Living } from "../mobs/living";
@@ -83,8 +84,8 @@ export class SoulVessel extends Posibrain {
     if (isServant(target)) return user.toChat("<span class='nezbere'>\"It would be more wise to revive your allies, friend.\"</span>"), true;
     if (target.suiciding) return user.toChat("<span class='nezbere'>\"This ally isn't able to be revived.\"</span>"), true;
     if (target.stat === Stat.Conscious) return user.toChat(`<span class='warning'>${e(target.name)} must be dead or unconscious for you to claim their mind!</span>`), true;
-    // A hat or mask that covers the skull (HIDEHAIR)
-    for (const I of [target.slots.head, target.slots.wear_mask]) if (I && Number(resolvedVars(I.type).flagsInv ?? 0) & 8) return user.toChat(`<span class='warning'>${e(target.name)}'s head is covered, remove their ${e(I.name)} first!</span>`), true;
+    // A hat or mask that covers the skull
+    for (const I of [target.slots.head, target.slots.wear_mask]) if (I && Number(resolvedVars(I.type).flagsInv ?? 0) & FlagsInv.HideHair) return user.toChat(`<span class='warning'>${e(target.name)}'s head is covered, remove their ${e(I.name)} first!</span>`), true;
     if (target.missingLimbs?.has("head")) return user.toChat(`<span class='warning'>${e(target.name)} has no head, and thus no mind to claim!</span>`), true;
     const brain = getOrgan(target, "brain") as Brain | null;
     // Somebody already got to them, or robotics did

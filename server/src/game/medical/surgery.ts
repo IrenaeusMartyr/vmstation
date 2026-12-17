@@ -272,7 +272,8 @@ export class Surgery {
     return p + this.successMultiplier;
   }
 }
-const SURGICAL_TOOL = 1 << 10;
+/** item_flags SURGICAL_TOOL */
+const SURGICAL_TOOL = 1 << 12;
 const surgeriesMap = new WeakMap<Living, Surgery[]>();
 /** mob/living/surgeries */
 export function surgeriesOf(m: Living): Surgery[] {

@@ -14,7 +14,7 @@ import { MovementType, type Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { resolvedVars, initial } from "../../engine/typetree";
 import { ALL_DIRS, CARDINALS, dirTo } from "@vmstation/shared";
 import { Subsystem, Master } from "../../controllers/master";
 import { Shoes } from "./items";
@@ -625,8 +625,8 @@ export class FlightSuit extends Hardsuit {
     this.user = w;
     w.visibleMessage(`<span class='notice'>${e(w.name)}'s flight suit locks around them, powered buckles and straps automatically adjusting to their body!</span>`);
     this.playSound("sound/items/rped.ogg", 65, true);
+    this.stripDelay = this.lockedStripDelay;
     this.locked = true;
-    this.itemFlags |= NODROP;
     return true;
   }
   unlockSuit(forced = false) {
@@ -638,8 +638,8 @@ export class FlightSuit extends Hardsuit {
       this.user.visibleMessage(`<span class='notice'>${e(this.user.name)}'s flight suit detaches from their body, becoming nothing more then a bulky metal skeleton.</span>`);
     }
     this.playSound("sound/items/rped.ogg", 65, true);
+    this.stripDelay = Number(initial(this.type, "stripDelay") ?? 40);
     this.locked = false;
-    this.itemFlags &= ~NODROP;
     return true;
   }
   extendFlightpack() {

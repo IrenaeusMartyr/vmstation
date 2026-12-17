@@ -32,6 +32,8 @@ export interface ClickParams {
 /** Something that takes a mob's clicks before ClickOn() looks at them (a targeted spell, a turret's controls) */
 export interface ClickIntercept {
   interceptClickOn(user: Mob, params: ClickParams, A: Atom): boolean;
+  /** ranged_mousepointer: the pointer while it takes the clicks */
+  readonly rangedMousepointer?: string | null;
 }
 
 /** CLICK_CD_MELEE: the delay after hitting something */
@@ -53,6 +55,10 @@ export const BLIND = 1;
 export const SEE_MOBS = 4;
 export const SEE_OBJS = 8;
 export const SEE_TURFS = 16;
+/** can see self, no matter what */
+export const SEE_SELF = 32;
+/** can see through opaque objects */
+export const SEE_THRU = 512;
 export const SEE_BLACKNESS = 1024;
 /** lighting_alpha */
 export const LIGHTING_PLANE_ALPHA_VISIBLE = 255;
@@ -406,12 +412,13 @@ export class Mob extends Movable {
   /** name_archive: the real name kept while possessing an object */
   nameArchive = "";
 
-  /** client/Move()'s control_object check: a possessed object moves (Move_object()), anything else the mob does */
+  /** client/Move(): nothing mid-transformation; a possessed object moves (Move_object()), otherwise the mob does */
   clientMove(dir: number) {
+    if (this.notransform) return;
     const O = this.controlObject;
     if (!O) return this.relayMove(dir);
     this.nextStep = Date.now() + 50;
-    if (!this.loc || !dir || this.notransform) return;
+    if (!this.loc || !dir) return;
     if (O.density) {
       O.step(dir);
       if (!this.controlObject) return;
@@ -1066,11 +1073,11 @@ export class Mob extends Movable {
     return v;
   }
 
-  /** update_mouse_pointer(): the default pointer, or the mouse_pointer of the exosuit we're in */
+  /** update_mouse_pointer(): a readied ability's pointer, or the exosuit's or sealed vehicle's we're in, or the default */
   updateMousePointer() {
     if (!this.client) return;
-    const M = this.loc?.isType("/obj/mecha") ? (this.loc as Atom & { mousePointer?: string | null }) : null;
-    this.client.setMousePointer(M?.mousePointer ?? null);
+    const M = this.loc?.isType("/obj/mecha") || this.loc?.isType("/obj/vehicle/sealed") ? (this.loc as Atom & { mousePointer?: string | null }) : null;
+    this.client.setMousePointer(this.clickIntercept?.rangedMousepointer ?? M?.mousePointer ?? null);
   }
 
   updateHud() {

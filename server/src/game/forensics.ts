@@ -8,7 +8,7 @@ import { world } from "../engine/world";
 import { escapeHtml, Atom } from "../engine/atom";
 import { Mob, NODROP } from "../engine/mob";
 import { globalProc } from "../engine/datum";
-import { Item, SuicideDamage } from "../engine/item";
+import { BodyCover, Item, SuicideDamage } from "../engine/item";
 import { registerType } from "../engine/registry";
 import { resolvedVars } from "../engine/typetree";
 import { Human } from "./mobs/human";
@@ -26,7 +26,6 @@ const e = escapeHtml;
 import { MAX_SHOE_BLOODINESS } from "./blood_states";
 import { CLEAN_MEDIUM, CLEAN_STRENGTH_BLOOD, CLEAN_STRENGTH_FIBERS, CLEAN_STRENGTH_FINGERPRINTS } from "./cleaning_defines";
 export { CLEAN_WEAK, CLEAN_MEDIUM, CLEAN_STRONG, CLEAN_IMPRESSIVE, CLEAN_STRENGTH_BLOOD } from "./cleaning_defines";
-const CHEST = 2, HANDS = 128 | 256;
 
 export interface ForensicData {
   fingerprints: Set<string>;
@@ -98,8 +97,8 @@ export function addFibers(a: Atom, h: Human) {
   const covers = (i: Item, bits: number) => (i.bodyPartsCovered & bits) !== 0;
   if (suit) {
     add(`Material from ${article(suit.name)}.`, 10);
-    if (!covers(suit, CHEST) && under) add(`Fibers from ${article(under.name)}.`, 12);
-    if (!covers(suit, HANDS) && gloves) add(`Material from a pair of ${gloves.name}.`, 20);
+    if (!covers(suit, BodyCover.Chest) && under) add(`Fibers from ${article(under.name)}.`, 12);
+    if (!covers(suit, BodyCover.Hands) && gloves) add(`Material from a pair of ${gloves.name}.`, 20);
   } else if (under) {
     add(`Fibers from ${article(under.name)}.`, 15);
     if (gloves) add(`Material from a pair of ${gloves.name}.`, 20);

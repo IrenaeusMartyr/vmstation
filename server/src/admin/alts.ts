@@ -5,6 +5,7 @@ import { db } from "../database/db";
 import { escapeHtml } from "../engine/atom";
 import { world } from "../engine/world";
 import { messageAdmins } from "../game/announce";
+import { prompts } from "../game/input";
 import type { Player } from "../net/player";
 
 /** What was reported already since the server started: coming back after a dropped connection isn't news */
@@ -16,6 +17,10 @@ export async function reportAltAccounts(p: Player, seen: readonly string[]): Pro
   const sameAddress = (await db.relatedAccountsIp(p.userkey, p.ip)).filter((k) => !sameBrowser.includes(k));
   if (!sameBrowser.length && !sameAddress.length) return;
   const news = [p.userkey, ...sameBrowser.toSorted(), ...sameAddress.toSorted()].join(" ");
+  // "You have logged in already with another key this round"
+  if (world.clients().some((c) => c !== p && sameBrowser.includes(c.userkey))) {
+    void prompts.alert(p, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!", "", ["Ok"]);
+  }
   if (reported.has(news)) return;
   reported.add(news);
   const why = [

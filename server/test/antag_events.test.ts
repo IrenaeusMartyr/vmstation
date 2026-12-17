@@ -11,7 +11,7 @@ test("antag events and cinematics", async () => {
   const { mindOf } = await import("../src/game/mind");
   const { eventsRunning } = await import("../src/game/events/events");
   const { SSevents, eventList } = await import("../src/game/events/events");
-  const { playCinematic, cinematicLocked } = await import("../src/game/cinematic");
+  const { playCinematic } = await import("../src/game/cinematic");
   await bootGame();
   const ids = eventList().map((e) => e.id);
   for (const id of ["abductor", "blob", "operative", "wiz_fake_explosion", "wiz_deprevolt", "pirates", "space_dragon", "nightmare", "morph", "spacevine", "portal_storm_syndicate", "portal_storm_narsie", "easter", "rabbitrelease"]) assert.ok(ids.includes(id), `${id} registered`);
@@ -75,9 +75,9 @@ test("antag events and cinematics", async () => {
   const sent: any[] = [];
   crew[0].client = { sendFx: (f: any) => sent.push(f), sendSound: () => {}, playSoundLocal: () => {} };
   const done = playCinematic("nuke_far", [crew[0]]);
-  assert.ok(cinematicLocked.has(crew[0]), "locked while it plays");
+  assert.ok(crew[0].notransform, "locked while it plays");
   await done;
-  assert.ok(!cinematicLocked.has(crew[0]), "free afterwards");
+  assert.ok(!crew[0].notransform, "free afterwards");
   let special = false;
   await playCinematic("fake", [crew[0]], () => (special = true)).catch(() => {});
   assert.ok(special, "the callback ran");

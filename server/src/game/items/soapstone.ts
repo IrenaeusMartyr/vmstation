@@ -232,7 +232,7 @@ export function loadChiselMessages() {
   return n;
 }
 /** CollectChiselMessages(): everything still on the map, plus what was saved as it went */
-world.events.on("roundEnd", () => {
+world.events.on("collectData", () => {
   if (process.env.VMSTATION_ENV === "testing") return;
   const out = [...savedMessages];
   for (const m of [...world.instancesOf(ChiselMessage)]) if (!m.destroyed && m.persists) out.push(m.pack());

@@ -43,7 +43,7 @@ export const HUNGER_FACTOR = 0.1;
 /** MAX_SATIETY */
 const MAX_SATIETY = 600;
 /** SANITY_DISTURBED */
-const SANITY_DISTURBED = 50;
+const SANITY_DISTURBED = 75;
 /** BLOOD_VOLUME_MAXIMUM */
 const BLOOD_VOLUME_MAXIMUM = 2000;
 /** REAGENTS_METABOLISM */
@@ -1554,7 +1554,7 @@ export class Species {
 /** OBESITY: the source of the fat trait */
 const OBESITY = "obesity";
 /** SLOWS_WHILE_IN_HAND */
-const SLOWS_WHILE_IN_HAND = 1 << 10;
+const SLOWS_WHILE_IN_HAND = 1 << 4;
 
 /** carbon/get_flightpack(): the flightpack on their back */
 function getFlightpack(C: Human) {

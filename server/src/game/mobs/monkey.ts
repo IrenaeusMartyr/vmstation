@@ -18,6 +18,8 @@ import { BODY_ZONE_CHEST, damageOverlays, ranZone, takeOverallDamage } from "./b
 import { Living, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving } from "./living";
 import { CARDINALS, type HudPacket, type HudSlot, type Overlay } from "@vmstation/shared";
 import { pick, prob, rand, roman } from "../util";
+import { TCRYO } from "../atmos/gas";
+import { BLOOD_VOLUME_NORMAL, BLOOD_VOLUME_OKAY } from "../reagents/blood_types";
 import { UNACIDABLE } from "../../engine/obj";
 import { typeExists } from "../../engine/typetree";
 import { readNpcSave, writeNpcSave } from "../npc_saves";
@@ -48,6 +50,17 @@ const RESIST_PROB = 50, PULL_AGGRO_PROB = 5, HATRED_AMOUNT = 4, HATRED_REDUCTION
 
 export class Monkey extends Carbon {
   override type = "/mob/living/carbon/monkey";
+  override life(seconds: number) {
+    super.life(seconds);
+    if (!this.destroyed && !this.stasisFrom && this.stat !== Stat.Dead) this.handleBlood();
+  }
+  /** handle_blood(): blood comes back very slowly, and too little of it suffocates */
+  private handleBlood() {
+    // cryosleep or husked people do not pump the blood
+    if (this.bodytemperature < TCRYO || this.hasTrait(Trait.Husk) || this.bloodVolume >= BLOOD_VOLUME_NORMAL) return;
+    this.bloodVolume += 0.1;
+    if (this.bloodVolume < BLOOD_VOLUME_OKAY) this.adjustOxyLoss(Math.round((BLOOD_VOLUME_NORMAL - this.bloodVolume) * 0.02));
+  }
   /** bullet_act(): a beam or bullet that does real harm, and it can take, sets it on whoever fired */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (P.isType("/obj/item/projectile/beam") || P.isType("/obj/item/projectile/bullet")) {

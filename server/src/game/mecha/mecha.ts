@@ -73,8 +73,8 @@ export const EMP_HEAVY = 1;
 /** The default view (CONFIG_GET(string/default_view)) */
 const DEFAULT_VIEW = 7;
 const MAX_NAME_LEN = 42;
-const ACCESS_MECH_SCIENCE = 72;
-const ACCESS_MECH_ENGINE = 73;
+const ACCESS_MECH_SCIENCE = 303;
+const ACCESS_MECH_ENGINE = 304;
 
 /** GLOB.mechas_list */
 export const mechasList = new Set<Mecha>();

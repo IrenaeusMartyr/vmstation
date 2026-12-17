@@ -480,13 +480,16 @@ class TickerSubsystem extends Subsystem {
     if (this.phase === "ending") return;
     this.phase = "ending";
     log(LogCategory.Game, `round ${this.roundId} ended: ${reason}`);
-    // SSpersistence.CollectRoundtype(), with the rest of CollectData()
-    if (this.mode) collectRoundtype(this.mode.configTag);
     toggleOoc(true);
     toggleDooc(true);
     // round_end_events, then declare_completion() (game/roundend.ts)
     world.events.emit("roundEnd");
     world.events.emit("declareCompletion");
+    // SSpersistence.CollectData()
+    if (this.mode?.allowPersistenceSave ?? true) {
+      if (this.mode) collectRoundtype(this.mode.configTag);
+      world.events.emit("collectData");
+    }
     db.endRound(this.roundId).catch(() => {});
     setTimeout(() => {
       this.readyForReboot = true;

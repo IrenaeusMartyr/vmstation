@@ -115,6 +115,8 @@ class MobsSubsystem extends Subsystem {
         world.mobs.delete(m);
         continue;
       }
+      // Life() does nothing mid-transformation, or out of the world
+      if (m.notransform || !m.loc) continue;
       try {
         // IS_IN_STASIS(): the body is held still, only fire keeps burning
         const frozen = m as typeof m & { stasisFrom?: unknown; stasisLife?(s: number): void };

@@ -1,6 +1,7 @@
 // Everything the client sends ends up here and gets handed to the right bit of the game.
 // NEVER trust anything in `payload`. players are crafty little goblins
 import { C2S, ALL_DIRS, type ClickInput, type MouseInput, type SayInput } from "@vmstation/shared";
+import { clickOverLimit } from "./click_limiter";
 import { refused } from "../game/refusals";
 import type { Player } from "./player";
 import { world } from "../engine/world";
@@ -90,7 +91,7 @@ export function handleInput(p: Player, type: string, payload: any) {
       return;
     }
     case C2S.click: {
-      if (!mob) return;
+      if (!mob || clickOverLimit(p)) return;
       const c = payload as ClickInput;
       if (c?.slot && !p.inPanel) {
         hudAction(p, { action: "slot", slot: String(c.slot), button: c.button, shift: !!c.shift, ctrl: !!c.ctrl, alt: !!c.alt });

@@ -570,7 +570,7 @@ export function techwebItemPointCheck(itemType: string) {
 class ResearchSubsystem extends Subsystem {
   override name = "Research";
   override wait = 10;
-  override priority = 15; // FIRE_PRIORITY_RESEARCH
+  override priority = 10; // FIRE_PRIORITY_RESEARCH
   techwebNodes = new Map<string, TechwebNode>();
   techwebDesigns = new Map<string, Design>();
   techwebs = new Set<Techweb>();

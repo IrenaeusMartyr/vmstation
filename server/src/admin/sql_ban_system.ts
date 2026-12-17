@@ -721,6 +721,16 @@ export async function isBanned(key: string, userkey: string, address: string, is
   const count = checkeduserkeys.get(userkey) ?? 0;
   checkeduserkeys.set(userkey, count + 1);
   const message = !count;
+  const { whitelist } = settings.auth;
+  if (!C && whitelist.length && !whitelist.includes(userkey) && !(discordId && whitelist.includes(discordId))) {
+    if (!isAdmin) {
+      log(LogCategory.Access, `Failed Login: ${key} - Not on whitelist`);
+      return { reason: "whitelist", desc: "\nReason: You are not on the white list for this server" };
+    }
+    const msg = `The admin ${key} has been allowed to bypass the whitelist`;
+    log(LogCategory.Admin, msg);
+    if (message) messageAdminsHtml(`<span class='adminnotice'>${e(msg)}</span>`);
+  }
   // Guest Checking
   if (!C && isGuestKey(key)) {
     if (settings.game.guestBan) {

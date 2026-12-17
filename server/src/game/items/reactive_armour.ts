@@ -5,6 +5,7 @@ import { TESLA_IGNORE_1, escapeHtml as e, type Atom } from "../../engine/atom";
 import { Item, type AttackType } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
 import { Movable, MOVE_FORCE_EXTREMELY_STRONG } from "../../engine/movable";
+import { TESLA_MOB_DAMAGE, TESLA_OBJ_DAMAGE } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { dirTo } from "@vmstation/shared";
 import type { Turf } from "../../engine/turf";
@@ -160,7 +161,7 @@ export class ReactiveTeslaArmour extends ReactiveArmour {
   override type = "/obj/item/clothing/suit/armor/reactive/tesla";
   teslaPower = 25000;
   teslaRange = 20;
-  teslaFlags = 12;
+  teslaFlags = TESLA_MOB_DAMAGE | TESLA_OBJ_DAMAGE;
   override dropped(user: Mob) {
     super.dropped(user);
     user.flags1 &= ~TESLA_IGNORE_1;

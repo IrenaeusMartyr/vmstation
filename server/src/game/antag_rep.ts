@@ -42,7 +42,7 @@ export function collectAntagReputation(): void {
 }
 
 // SSpersistence.CollectData()
-world.events.on("roundEnd", () => {
+world.events.on("collectData", () => {
   if (gameOptions.useAntagRep) collectAntagReputation();
 });
 

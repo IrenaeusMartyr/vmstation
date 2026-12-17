@@ -40,7 +40,7 @@ function load(): Saved {
 }
 const albums = new Set<PhotoAlbum>();
 const frames = new Set<PictureFrame>();
-world.events.on("roundEnd", () => {
+world.events.on("collectData", () => {
   if (process.env.VMSTATION_ENV === "testing") return;
   const s = load();
   for (const a of albums) if (a.persistenceId && !a.destroyed) s.albums[a.persistenceId] = a.contents.filter((c): c is Photo => c instanceof Photo && !!c.picture).map((p) => p.picture!);

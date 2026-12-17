@@ -6,7 +6,7 @@
 // spending them on symptoms and on the cough, sneeze and secrete abilities.
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
-import { Mob, Stat, type ClickParams } from "../../engine/mob";
+import { Mob, SEE_SELF, SEE_THRU, Stat, type ClickParams } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import { resolvedVars, subtypesOf } from "../../engine/typetree";
 import type { Overlay } from "@vmstation/shared";
@@ -330,8 +330,7 @@ export class SentientDisease extends Mob {
     this.icon = "icons/mob/cameramob";
     this.iconState = "marker";
     this.layer = 3.9;
-    // SEE_SELF | SEE_THRU
-    this.sight = 8 | 16;
+    this.sight = SEE_SELF | SEE_THRU;
     world.mobs.add(this);
     this.diseaseTemplate = new SentientDiseaseVirus();
     this.diseaseTemplate.overmind = this;
@@ -462,7 +461,7 @@ export class SentientDisease extends Mob {
     }
     this.freemoveEndTimer?.();
     this.freemoveEndTimer = null;
-    this.sight = 8;
+    this.sight = SEE_SELF;
   }
 
   addInfection(V: SentientDiseaseVirus) {

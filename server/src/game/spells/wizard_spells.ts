@@ -8,7 +8,7 @@ import { escapeHtml as e, NOJAUNT_1, type Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
 import { Movable, MovementType, type ThrownThing } from "../../engine/movable";
 import { Mob, Stat, NODROP } from "../../engine/mob";
-import { Obj } from "../../engine/obj";
+import { Obj, TESLA_MOB_DAMAGE } from "../../engine/obj";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { dirTo, turnDir, ALL_DIRS } from "@vmstation/shared";
@@ -327,7 +327,7 @@ export class LightningBoltSpell extends AimedSpell {
   override baseIconState = "lightning";
   override actionIconState = "lightning0";
   override sound = "sound/magic/lightningbolt.ogg";
-  override projectileVarOverrides = { teslaRange: 15, teslaPower: 20000, teslaFlags: 1 };
+  override projectileVarOverrides = { teslaRange: 15, teslaPower: 20000, teslaFlags: TESLA_MOB_DAMAGE };
   override activeMsg = "You energize your hand with arcane lightning!";
   override deactiveMsg = "You let the energy flow out of your hands back into yourself...";
   override projectileType = "/obj/item/projectile/magic/aoe/lightning";

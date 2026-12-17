@@ -820,14 +820,16 @@ export class JudicialVisor extends Clothing {
     }
     this.aiming = true;
     user.clickIntercept = this.ability;
+    user.updateMousePointer();
     user.toChat(`<span class='brass'><i>You harness ${e(this.name)}'s power.</i> <b>Left-click to place a judicial marker!</b></span>`);
   }
   /** The visor's proc holder, as the wearer's click_intercept */
-  private readonly ability: ClickIntercept = { interceptClickOn: (user, _params, target) => this.interceptClickOn(user, target) };
+  private readonly ability: ClickIntercept = { interceptClickOn: (user, _params, target) => this.interceptClickOn(user, target), rangedMousepointer: "icons/effects/visor_reticule" };
   /** remove_ranged_ability() */
   stopAiming(user: Mob) {
     this.aiming = false;
     if (user.clickIntercept === this.ability) user.clickIntercept = null;
+    user.updateMousePointer();
   }
   /** InterceptClickOn(): a marker on whatever is clicked within seven tiles' view */
   private interceptClickOn(user: Mob, target: Atom): boolean {

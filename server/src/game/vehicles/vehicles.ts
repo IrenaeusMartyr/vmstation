@@ -855,6 +855,7 @@ export class ShipInABottle extends Item {
 // ---- sealed vehicles: climb in ----
 export class SealedVehicle extends Vehicle {
   override type = "/obj/vehicle/sealed";
+  mousePointer: string | null = null;
   enterDelay = 20;
   override canBuckle = false;
   override passengerActions(): [string, string, string, (m: Mob) => void][] {
@@ -892,6 +893,7 @@ export class SealedVehicle extends Vehicle {
     this.removeOccupant(m);
     const t = this.getTurf();
     m.forceMove(t);
+    m.updateMousePointer();
     if (randomstep && t) {
       const target = t.getStep(pick(CARDINALS));
       if (target) (m as Mob & { throwAt(t: Turf, r: number, s: number, by: Atom | null): void }).throwAt(target, 5, 10, this);
@@ -1201,6 +1203,8 @@ export class ClownCar extends Car {
       this.addTimer(() => {
         this.canmove = true;
         this.cannonbusy = false;
+        this.mousePointer = null;
+        for (const L of this.drivers()) L.updateMousePointer();
       }, 20);
       this.playSound("sound/vehicles/clowncar_cannonmode2.ogg", 75, false);
       this.visibleMessage(`<span class='danger'>The ${e(this.name)} starts going back into mobile mode.</span>`);
@@ -1210,8 +1214,10 @@ export class ClownCar extends Car {
       this.iconState = "clowncar_fire";
       this.visibleMessage(`<span class='danger'>The ${e(this.name)} opens up and reveals a large cannon.</span>`);
       this.addTimer(() => {
+        this.mousePointer = "icons/mecha/mecha_mouse";
         this.cannonmode = true;
         this.cannonbusy = false;
+        for (const L of this.drivers()) L.updateMousePointer();
       }, 20);
       this.playSound("sound/vehicles/clowncar_cannonmode1.ogg", 75, false);
     }

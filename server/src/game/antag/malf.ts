@@ -102,14 +102,19 @@ abstract class RangedMalfAction extends MalfAction {
   override autoUseUses = false;
   abstract enableText: string;
   abstract disableText: string;
+  /** The pointer while it waits for a target */
+  get rangedMousepointer(): string {
+    return `icons/effects/${this.id}_target`;
+  }
   /** The linked proc holder, as the AI's click_intercept */
-  private readonly linkedAbility: ClickIntercept = { interceptClickOn: (_user, _params, A) => this.interceptClickOn(A) };
+  private readonly linkedAbility: ClickIntercept = { interceptClickOn: (_user, _params, A) => this.interceptClickOn(A), rangedMousepointer: this.rangedMousepointer };
   override activate() {
     // linked_ability.toggle()
     if (this.ownerAI.clickIntercept === this.linkedAbility) this.removeRanged(this.disableText);
     else {
       this.ownerAI.clickIntercept = this.linkedAbility;
       this.ownerAI.toChat(this.enableText);
+      this.ownerAI.updateMousePointer();
     }
   }
   /** InterceptClickOn(): true if the click was used */
@@ -119,6 +124,7 @@ abstract class RangedMalfAction extends MalfAction {
     if (this.ownerAI.clickIntercept !== this.linkedAbility) return;
     this.ownerAI.clickIntercept = null;
     if (text) this.ownerAI.toChat(text);
+    this.ownerAI.updateMousePointer();
   }
   override adjustUses(amt: number, silent = false) {
     this.uses += amt;

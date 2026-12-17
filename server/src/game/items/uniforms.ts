@@ -8,7 +8,7 @@
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
-import type { Item } from "../../engine/item";
+import { FlagsInv, type Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import type { ArmorType } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
@@ -288,7 +288,7 @@ export class Medal extends Accessory {
   /** Pinning a medal on someone, with a reason for the record */
   override async attack(target: Mob, user: Mob) {
     if (!(target instanceof Human) || user.intent !== Intent.Help) return super.attack(target, user);
-    if (target.slots.wear_suit && target.slots.wear_suit.flagsInv & 1) return user.toChat("<span class='warning'>Medals can only be pinned on jumpsuits.</span>"); // HIDEJUMPSUIT
+    if (target.slots.wear_suit && target.slots.wear_suit.flagsInv & FlagsInv.HideJumpsuit) return user.toChat("<span class='warning'>Medals can only be pinned on jumpsuits.</span>");
     const u = target.slots.w_uniform;
     if (!(u instanceof Under)) return user.toChat("<span class='warning'>Medals can only be pinned on jumpsuits!</span>");
     if (user === target) {

@@ -5,7 +5,7 @@ import { Trait } from "../engine/traits";
 import type { Client as ColyseusClient } from "@colyseus/core";
 import { S2C, type Appearance, type LightingPacket, type PictureWindow, PICTURE_OFFSET, type AtomSnapshot, type AtomMove, type ChatMessage, type FramePacket, type FxPacket, type HudPacket, type SoundPacket, type UIWindowPacket, type StatTab, type Overlay, type WeatherOverlay, ChatType, JoblessRole } from "@vmstation/shared";
 import { world } from "../engine/world";
-import { BLIND, SEE_MOBS, SEE_OBJS, SEE_TURFS, type ClickIntercept, type Mob } from "../engine/mob";
+import { BLIND, SEE_MOBS, SEE_OBJS, SEE_THRU, SEE_TURFS, type ClickIntercept, type Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import type { Turf } from "../engine/turf";
 import type { Movable } from "../engine/movable";
@@ -597,10 +597,16 @@ export class Player {
 
   /** mouse_pointer_icon: the icon the map's pointer is drawn with, null for the default */
   private mousePointerIcon: string | null = null;
+  /** The pod launcher's pointer, which stands over the mob's own: [mouse_up_icon, mouse_down_icon] */
+  private mouseOverrideIcons: [up: string, down: string] | null = null;
   setMousePointer(icon: string | null) {
     if (icon === this.mousePointerIcon) return;
     this.mousePointerIcon = icon;
-    this.send(S2C.mousePointer, { icon });
+    if (!this.mouseOverrideIcons) this.send(S2C.mousePointer, { icon });
+  }
+  setMouseOverride(icons: [up: string, down: string] | null) {
+    this.mouseOverrideIcons = icons;
+    this.send(S2C.mousePointer, icons ? { icon: icons[0], down: icons[1] } : { icon: this.mousePointerIcon });
   }
 
   openWindow(pkt: UIWindowPacket) {
@@ -717,7 +723,7 @@ export class Player {
         frame.view = { w: half * 2 + 1, h: half * 2 + 1 };
       }
       // Only the view is sent: nothing past what the mob can see reaches the client
-      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, allSeen);
+      const mask = world.visibleMask(eye.x, eye.y, eye.z, half, half, allSeen || (sight & SEE_THRU) !== 0);
       const w = half * 2 + 1;
       const x0 = eye.x - half;
       const yTop = eye.y + half;

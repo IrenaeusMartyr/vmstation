@@ -64,7 +64,7 @@ export class Countdown extends Effect {
     const newVal = this.getValue();
     if (newVal === this.displayedText) return;
     this.displayedText = newVal;
-    this.maptext = this.displayedText ? `${this.textColor}|${plainText(String(this.displayedText))}` : null;
+    this.maptext = this.displayedText ? `${this.textColor}@${this.textSize}|${plainText(String(this.displayedText))}` : null;
   }
   override destroy() {
     this.attachedTo = null;

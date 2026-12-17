@@ -26,6 +26,11 @@ import { prob, rand } from "../util";
 
 /** SHORT_REAL_LIMIT */
 const SHORT_REAL_LIMIT = 16777216;
+/** abstracthotelstorage/Exited(): out of storage, and free to move again */
+function unpack(a: Movable, to: Turf) {
+  if (a instanceof Living) a.notransform = false;
+  a.forceMove(to);
+}
 const ROOM_W = 16;
 const ROOM_H = 15;
 const LANDING_X = 2;
@@ -137,7 +142,7 @@ export class HilbertsHotel extends Item {
     let k = 0;
     for (let i = 0; i < ROOM_W; i++) for (let j = 0; j < ROOM_H; j++) {
       const t = world.turfAt(res.x0 + i, res.y0 + j, res.z);
-      for (const a of stored[k] ?? []) if (!a.destroyed && a.loc === null && t) a.forceMove(t);
+      for (const a of stored[k] ?? []) if (!a.destroyed && a.loc === null && t) unpack(a, t);
       k++;
     }
     this.packedRooms.delete(n);
@@ -175,6 +180,8 @@ export class HilbertsHotel extends Item {
         if (a.isType("/mob") && !(a instanceof Living)) continue;
         here.push(a);
         a.forceMove(null);
+        // abstracthotelstorage/Entered(): whoever is packed away is held just as they are
+        if (a instanceof Living) a.notransform = true;
       }
       storage.push(here);
     }
@@ -198,7 +205,7 @@ export class HilbertsHotel extends Item {
     this.openRooms.clear();
     for (const list of this.packedRooms.values()) for (const tile of list) for (const a of tile) {
       const to = randomSpace();
-      if (to && !a.destroyed) a.forceMove(to);
+      if (to && !a.destroyed) unpack(a, to);
     }
     this.packedRooms.clear();
   }

@@ -11,7 +11,7 @@ import { Effect } from "./effects";
 import { isWizard } from "../antag/wizard";
 
 /** ABOVE_OPEN_TURF_LAYER */
-const ABOVE_OPEN_TURF_LAYER = 2.01;
+const ABOVE_OPEN_TURF_LAYER = 2.04;
 
 /** /datum/atom_hud/alternate_appearance/basic/blessedAware: mobShouldSee() */
 function blessedAware(M: Mob): boolean {

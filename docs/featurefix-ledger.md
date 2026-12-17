@@ -542,6 +542,50 @@ Found on the way:
 | VPN detection: admins are told when a player is on a VPN, and players about a suspected alt account | ✅ | `admin/ipintel.ts` is SSipintel and `ipintel.dm`, which hadn't been ported: getipintel.net rates the address, answers are kept in memory and in the `SS13_ipintel` table (schema 1.4), and admins get the original's Proxy Detection notice. It is off until `VMSTATION_IPINTEL_EMAIL` is set, since the service wants a contact address and gets the players' IP addresses. `admin/alts.ts`: admins are told which accounts share a browser or an address, with the names; everybody else is told only that somebody is suspected to be an alt, and only for the same browser, since a household shares an address. `VMSTATION_ANNOUNCE_ALTS=false` keeps it among the admins. `test/fourteenth_round.test.ts`. |
 | The character setup menu in the OOC tab during the round | ✅ | Character Setup was in the OOC tab already; a test now opens it in the middle of a round. |
 | The loud honk when somebody is cluwne banned, and cluwne bans in the ban panel | ✅ | Cluwne is a ban type in both ban panels, with a duration, and unbanning lifts it. Everybody connected hears the airhorn at full volume. `admin/cluwne_ban.ts`, `test/fourteenth_round.test.ts`. |
-| Go over what is missing from /vm/station, three times | ⬜ | |
+| Go over what is missing from /vm/station, three times | ✅ | See below. |
 | Remove the powersuits | ✅ | The items, designs, sprites, wiki pages and tests are gone. Don't add them back. |
 | The AI's turrets shot cyborgs and empty AI shells | ✅ | Found on the admin map. Silicons weren't in the silicon faction, which `silicon/Initialize` puts them in. `test/fourteenth_round.test.ts`. |
+| The dev server doesn't restart when a file is changed | ✅ | A change to the server's code or settings leaves the running server and its round alone. One that has crashed is started again by the next change. `build/dev-server.mjs`. |
+| IRC and Discord webhooks | ➖ | Not to be ported: `send2irc`, `send2chat`, SSdiscord and their settings are left out on purpose. |
+
+How it was gone over three times, each time with another question, since the same question finds the same things:
+
+1. What of the original's has no counterpart by name: the settings, the admin verbs, the connection checks.
+2. What each proc sets that the port of its type never does (`port_assignments.py`).
+3. What the port has but doesn't use or has wrong: every place the original checks a trait, a signal, a status effect or a flag; variables that were set and never read; the numbers in each proc; and the value of every constant (`port_constants.py`).
+
+Both scripts are in `tools/scripts/port-scripts`. What was missing or wrong:
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| The whitelist and the click limits | ✅ | `VMSTATION_WHITELIST` lets in only admins and the players on the list. Clicks past `VMSTATION_SECOND_CLICK_LIMIT` (15) and `VMSTATION_MINUTE_CLICK_LIMIT` (400) are ignored, the player is told, and the admins hear of it. `net/click_limiter.ts`. |
+| Clicks an AI can't have made, and accounts too young | ✅ | Admins are told in the game and not only in the log. |
+| Flags and constants with the wrong value | ✅ | The minigun, laptops and the cult's and adamantine's heavy things didn't slow who held them. The wizard's lightning bolt did no damage. Holodeck items burned. A roboticist's ID didn't open a mech's internals. A suit that covers the hands still let the gloves leave fibres. The wrong surgical tool hit the patient. A wing wouldn't open under a suit that only hides gloves. A medal couldn't be pinned under the same. Indestructible things could be fried, and lava-proof ones not. A soul vessel took a mind through a helmet. Aliens heated up two and a half times too fast. Hunger slowed at too low a sanity. A sentient disease saw objects through walls after it chose a host, and not people before it. |
+| Mobs in the middle of being changed | ✅ | They don't breathe, bleed or burn until it's over, and can't be walked out of a cinematic. |
+| The pointer of a readied ability | ✅ | Spells, the malfunctioning AI's abilities, the judicial visor, the clown car's cannon and the pod launcher draw their own. |
+| A sandbox round left its mark on the next | ✅ | Photos, engravings, trophies and antagonist reputation aren't kept from it. |
+| The AI tracked agents' cards, ninjas and abductors | ✅ | |
+| A locked flight suit couldn't be stripped at all | ✅ | It takes twice as long. |
+| A monkey's blood | ✅ | It comes back, and too little of it suffocates. |
+| Smaller things | ✅ | Shields that are thrown differently when open, and the clumsy with energy shields; first aid kits' other looks; the thermomachine board's two kinds; crushed cans and parts lying askew; orange shoes losing their chain in the wash; the size of countdowns; animals that make no footsteps; the blast cannon's name with a bomb in it; the syndicate clown's duffel bag without its slowdown. |
+
+Tested by `test/fourteenth_round.test.ts`.
+
+## Fifteenth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| The map editor doesn't change the live game or the server: maps are edited locally, in the browser | ⬜ | |
+| The AI sees the robots' waypoints | ⬜ | |
+| Remove the LLM laws for AIs | ⬜ | |
+| The suicide verb in the IC tab | ⬜ | |
+| The turf of the transit level moves | ⬜ | |
+| Sending a player back to the lobby works without reconnecting | ⬜ | |
+| Drawing on the floor with crayons | ⬜ | |
+| The traitor panel opens for a gamemaster | ⬜ | |
+| Yes and No work when a ghost is asked whether it wants to be something | ⬜ | |
+| The random ambient sounds while walking the halls | ⬜ | |
+| Players are drawn over dropped items | ⬜ | |
+| Players slip on the clown's PDA | ⬜ | |
+| The number on the ticket machine goes up with every ticket | ⬜ | |
+| Right-clicking held and worn items in the HUD opens the menu | ⬜ | |

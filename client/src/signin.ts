@@ -41,7 +41,7 @@ async function main() {
   clear(root);
   const p = (...c: (Node | string)[]) => h("p", null, ...c);
   const box = h("div", { class: "win-body" },
-    h("div", { class: "subtitle" }, "Space Station 13, in your browser. No BYOND required."),
+    h("div", { class: "subtitle" }, "Welcome to /vm/station!"),
     h("div", { class: "players" }, `${cfg.players} / ${cfg.maxPlayers} players online`),
     error ? h("div", { class: "error" }, error) : null,
   );

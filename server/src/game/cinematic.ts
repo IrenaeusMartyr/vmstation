@@ -48,8 +48,6 @@ const CINEMATICS: Record<string, CinematicDef> = {
 export const cinematicIds = (): string[] => Object.keys(CINEMATICS);
 
 let playing: { global: boolean } | null = null;
-/** Mobs held still while a cinematic plays (notransform) */
-export const cinematicLocked = new Set<Mob>();
 
 /** Cinematic(): play it to everyone ("world") or to a list of watchers. Resolves when it's over */
 export function playCinematic(id: string, watchers: Mob[] | "world", special?: () => void): Promise<void> {
@@ -64,7 +62,7 @@ export function playCinematic(id: string, watchers: Mob[] | "world", special?: (
   // nuke_far shows nothing on screen, it's just the boom
   const visible = def.steps.some((s) => s.state !== undefined) || def.cleanup > 0;
   for (const m of who) {
-    cinematicLocked.add(m);
+    m.notransform = true;
     if (visible) m.client?.sendFx({ kind: "cinematic", icon: "icons/effects/station_explosion", steps: def.steps.map((s) => ({ state: s.state, ms: s.ms, flick: s.flick })), duration: def.cleanup * 100 });
   }
   let at = 0;
@@ -78,14 +76,9 @@ export function playCinematic(id: string, watchers: Mob[] | "world", special?: (
   }
   return new Promise((resolve) => {
     setTimeout(() => {
-      for (const m of who) cinematicLocked.delete(m);
+      for (const m of who) m.notransform = false;
       if (playing === me) playing = null;
       resolve();
     }, at + def.cleanup * 100);
   });
 }
-
-// notransform: no walking about mid-cinematic
-world.events.on("preMove", (m: Mob, _dir: number, pre: { blocked: boolean }) => {
-  if (cinematicLocked.has(m)) pre.blocked = true;
-});

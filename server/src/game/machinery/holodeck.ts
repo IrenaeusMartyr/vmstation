@@ -17,7 +17,7 @@ import { Item, type AttackType } from "../../engine/item";
 import { Movable, type ThrownThing } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { subtypesOf, resolvedVars } from "../../engine/typetree";
-import { EMAGGED } from "../../engine/obj";
+import { ACID_PROOF, EMAGGED, FIRE_PROOF, LAVA_PROOF, UNACIDABLE } from "../../engine/obj";
 import { Computer } from "./computer";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { NODECONSTRUCT_1 } from "./construction";
@@ -35,8 +35,8 @@ import type { CardDeck } from "../items/toys";
 
 const HOLODECK_CD = 25;
 const HOLODECK_DMG_CD = 500;
-/** LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF */
-const HOLO_RESISTANCE = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
+/** holoitems do not burn */
+const HOLO_RESISTANCE = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF;
 /** Vars that /DuplicateObject never copies */
 const FORBIDDEN = new Set(["tag", "datumComponents", "area", "type", "loc", "locs", "vars", "parent", "parentType", "verbs", "userkey", "key", "powerSupply", "contents", "reagents", "stat", "x", "y", "z", "group", "atmosAdjacentTurfs", "compLookup", "id", "destroyed", "client", "_overlays", "appearanceVersion"]);
 

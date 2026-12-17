@@ -64,6 +64,7 @@ Welcome to /vm/station!
 - **rscadd** the web panel's map works like the AI's cameras: click doors, APCs and consoles to use them, go through the camera networks, and look through any camera by clicking it.
 - **rscadd** admins are told when somebody connects over a likely VPN or proxy (hosts: `VMSTATION_IPINTEL_EMAIL`), and which accounts look like somebody's alt. everybody sees that there is a suspected alt, not whose.
 - **rscadd** cluwne bans are in the ban panel. everybody on the server hears the HONK.
+- **rscadd** hosts: a whitelist (`VMSTATION_WHITELIST`) and limits on clicks per second and minute.
 - **bugfix** build mode has its buttons, and coordinate links in the admin chat go where they say.
 - **bugfix** the AI's turrets leave cyborgs and AI shells alone.
 - **rscadd** the Admin Verb Panel: every admin verb by category, searchable, with favourites, your own categories and a target picker.
@@ -234,3 +235,9 @@ Welcome to /vm/station!
 - **bugfix** smart fridges and drying racks work as in the original, screwdriver and all.
 - **bugfix** outfits come with everything: accessories, helmets up, internals running.
 - **bugfix** straight jackets and other awkward clothes take time to put on, and vampires choke on garlic.
+- **bugfix** miniguns, laptops and the cult's and adamantine's heavy things slow whoever holds them.
+- **bugfix** the wizard's lightning bolt hurts again.
+- **bugfix** your robotics ID opens a mech's internals. the wrong surgical tool no longer whacks the patient.
+- **bugfix** the AI can't track agent IDs, ninjas or abductors. a locked flight suit can be stripped off, slowly.
+- **bugfix** spells and abilities you've readied change your mouse pointer.
+- **bugfix** sandbox rounds don't leave photos, engravings or trophies behind.

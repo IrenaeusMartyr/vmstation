@@ -253,4 +253,171 @@ describe("fourteenth round", () => {
     assert.ok(stranger.faction.includes("Syndicate"));
     for (const a of [turret, borg, stranger, human]) a.destroy();
   });
+
+  it("clicks past the limits are ignored, and the admins hear of it", async () => {
+    const { clickOverLimit } = await import("../src/net/click_limiter");
+    const boss = player("clickboss", "gamemaster");
+    const p = player("clicker");
+    const { secondClickLimit, minuteClickLimit } = settings.game;
+    try {
+      Object.assign(settings.game, { secondClickLimit: 3, minuteClickLimit: 0 });
+      assert.deepEqual([1, 2, 3, 4].map(() => clickOverLimit(p)), [false, false, false, true]);
+      Object.assign(settings.game, { secondClickLimit: 0, minuteClickLimit: 2 });
+      const q = player("clicker2");
+      assert.deepEqual([1, 2, 3, 4].map(() => clickOverLimit(q)), [false, false, true, true]);
+      assert.equal(chats.get(boss)!.filter((m) => /per-minute click limit/.test(m)).length, 1, "once a minute");
+      assert.deepEqual([1, 2, 3, 4].map(() => clickOverLimit(boss)), [false, false, false, false]);
+    } finally {
+      Object.assign(settings.game, { secondClickLimit, minuteClickLimit });
+    }
+  });
+
+  it("with a whitelist only those on it and admins get in", async () => {
+    const { isBanned } = await import("../src/admin/sql_ban_system");
+    settings.auth.whitelist = ["friend", "1234"];
+    try {
+      assert.equal(await isBanned("friend", "friend", "203.0.113.9", false, "99"), null);
+      assert.equal(await isBanned("Byid", "byid", "203.0.113.9", false, "1234"), null);
+      assert.equal((await isBanned("stranger", "stranger", "203.0.113.9", false, "77"))!.reason, "whitelist");
+      assert.equal(await isBanned("headmin", "headmin", "203.0.113.9", true, "78"), null);
+    } finally {
+      settings.auth.whitelist = [];
+    }
+  });
+
+  it("nothing lives, walks or bleeds while it's held mid-transformation", async () => {
+    const { SSmobs } = await import("../src/controllers/subsystems");
+    const { playCinematic } = await import("../src/game/cinematic");
+    const p = player("heldstill");
+    const H = world.spawn("/mob/living/carbon/human", at(10, 30)) as any;
+    H.client = p;
+    p.mob = H;
+    let lived = 0;
+    H.life = () => lived++;
+    let steps = 0;
+    H.relayMove = () => steps++;
+    H.notransform = true;
+    for (const m of [...world.mobs]) if (m !== H) world.mobs.delete(m);
+    SSmobs.fire();
+    H.clientMove(4);
+    assert.deepEqual([lived, steps], [0, 0]);
+    H.notransform = false;
+    SSmobs.fire();
+    H.clientMove(4);
+    assert.deepEqual([lived, steps], [1, 1]);
+    const playing = playCinematic("nuke_far", [H]);
+    assert.ok(H.notransform);
+    await playing;
+    assert.ok(!H.notransform);
+    world.players.delete(p);
+    H.destroy();
+  });
+
+  it("a monkey's blood comes back, and too little of it suffocates", () => {
+    const M = world.spawn("/mob/living/carbon/monkey", at(12, 30)) as any;
+    M.bloodVolume = 300;
+    M.handleBlood();
+    assert.ok(Math.abs(M.bloodVolume - 300.1) < 1e-9);
+    assert.equal(M.oxyLoss, 5);
+    M.bodytemperature = 100;
+    M.handleBlood();
+    assert.ok(Math.abs(M.bloodVolume - 300.1) < 1e-9, "not in cryo");
+    M.destroy();
+  });
+
+  it("shields change how they throw and where they're worn, and the blast cannon says what it is", () => {
+    const H = world.spawn("/mob/living/carbon/human", at(14, 30)) as any;
+    const tele = world.spawn("/obj/item/shield/riot/tele", at(14, 30)) as any;
+    assert.ok(!tele.slotFlags);
+    tele.attackSelf(H);
+    assert.deepEqual([tele.throwSpeed, tele.slotFlags], [2, 1 << 10]);
+    tele.attackSelf(H);
+    assert.deepEqual([tele.throwSpeed, tele.slotFlags], [3, 0]);
+    const energy = world.spawn("/obj/item/shield/energy", at(14, 30)) as any;
+    energy.attackSelf(H);
+    assert.equal(energy.throwSpeed, 2);
+    assert.equal((world.spawn("/obj/item/shield/energy/bananium", at(14, 30)) as any).clumsyCheck, false);
+    const cannon = world.spawn("/obj/item/gun/blastcannon", at(14, 30)) as any;
+    cannon.bomb = world.spawn("/obj/item/transfer_valve", cannon);
+    cannon.updateIcon();
+    assert.equal(cannon.name, "blast cannon");
+    cannon.attackSelf(H);
+    assert.equal(cannon.name, "pipe gun");
+    H.destroy();
+  });
+
+  it("looks and boards chosen as they're made", () => {
+    const looks = new Set(Array.from({ length: 40 }, () => world.spawn("/obj/item/storage/firstaid/toxin", at(16, 30)).iconState));
+    assert.deepEqual([...looks].sort(), ["antitoxfirstaid", "antitoxfirstaid2", "antitoxin"]);
+    const boards = Array.from({ length: 30 }, () => world.spawn("/obj/item/circuitboard/machine/thermomachine", at(16, 30)) as any);
+    for (const b of boards) assert.ok(b.build.endsWith(b.name.startsWith("Freezer") ? "/freezer" : "/heater"), b.name);
+    assert.equal(new Set(boards.map((b) => b.name)).size, 2);
+    assert.equal(world.spawn("/obj/item/storage/backpack/duffelbag/clown/syndie", at(16, 30)).slowdown, 0);
+  });
+
+  it("a readied ability has its pointer, and a mob without one the default", () => {
+    const M = world.spawn("/mob/living/carbon/human", at(18, 30)) as any;
+    M.client = {};
+    const pointers: (string | null)[] = [];
+    M.client = { setMousePointer: (icon: string | null) => pointers.push(icon) };
+    M.clickIntercept = { rangedMousepointer: "icons/effects/judicial_target", interceptClickOn: () => false };
+    M.updateMousePointer();
+    M.clickIntercept = null;
+    M.updateMousePointer();
+    assert.deepEqual(pointers, ["icons/effects/judicial_target", null]);
+    M.client = null;
+    M.destroy();
+  });
+
+  it("the AI can't track an agent's card or a ninja's hood", async () => {
+    const { canTrack } = await import("../src/game/mobs/silicon");
+    const H = world.spawn("/mob/living/carbon/human", at(18, 32)) as any;
+    const without = canTrack(H, null);
+    const card = world.spawn("/obj/item/card/id/syndicate", at(18, 32)) as any;
+    H.equipToSlot(card, "wear_id", true);
+    assert.equal(canTrack(H, null), false);
+    H.unequip(card, true);
+    assert.equal(canTrack(H, null), without);
+    const hood = world.spawn("/obj/item/clothing/head/helmet/space/space_ninja", at(18, 32)) as any;
+    H.equipToSlot(hood, "head", true);
+    assert.equal(H.slots.head, hood);
+    assert.equal(canTrack(H, null), false);
+    H.destroy();
+  });
+
+  it("a locked flight suit takes twice as long to strip", () => {
+    const H = world.spawn("/mob/living/carbon/human", at(20, 30)) as any;
+    const suit = world.spawn("/obj/item/clothing/suit/space/hardsuit/flightsuit/full", at(20, 30)) as any;
+    const loose = suit.stripDelay;
+    H.equipToSlot(suit, "wear_suit", true);
+    assert.ok(suit.lockSuit());
+    assert.equal(suit.stripDelay, suit.lockedStripDelay);
+    assert.ok(suit.unlockSuit());
+    assert.equal(suit.stripDelay, loose);
+    H.destroy();
+  });
+
+  it("flags have the original's bits", async () => {
+    const H = world.spawn("/mob/living/carbon/human", at(20, 32)) as any;
+    // SLOWS_WHILE_IN_HAND
+    const before = H.species.movementDelay(H);
+    const minigun = world.spawn("/obj/item/gun/ballistic/minigun", at(20, 32)) as any;
+    assert.ok(minigun.slowdown > 0);
+    H.held[0] = minigun;
+    assert.ok(Math.abs(H.species.movementDelay(H) - before - minigun.slowdown) < 1e-9);
+    H.held[0] = null;
+    // HANDS: a hardsuit covers the gloves, so they leave no material
+    const { forensics, addFibers } = await import("../src/game/forensics");
+    H.slots.wear_suit = world.spawn("/obj/item/clothing/suit/space/hardsuit/engine", H);
+    H.slots.gloves = world.spawn("/obj/item/clothing/gloves/color/black", H);
+    const touched = world.spawn("/obj/item/wrench", at(20, 32));
+    for (let i = 0; i < 80; i++) addFibers(touched, H);
+    assert.ok(![...forensics(touched).fibers].some((f) => f.includes("pair of")), [...forensics(touched).fibers].join());
+    // SURGICAL_TOOL, ACCESS_MECH_SCIENCE and ACCESS_MECH_ENGINE
+    assert.ok((world.spawn("/obj/item/scalpel", at(20, 32)) as any).itemFlags & (1 << 12));
+    const mech = world.spawn("/obj/mecha/working/ripley", at(22, 32)) as any;
+    assert.deepEqual(mech.internalsReqAccess, [304, 303, 300]);
+    mech.destroy();
+    H.destroy();
+  });
 });

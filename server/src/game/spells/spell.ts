@@ -147,6 +147,7 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
     user.clickIntercept = this;
     this.rangedAbilityUser = user;
     if (msg) user.toChat(msg);
+    user.updateMousePointer();
     this.active = true;
     this.updateIcon();
   }
@@ -157,6 +158,7 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
     rangedAbilities.delete(user);
     user.clickIntercept = null;
     if (msg) user.toChat(msg);
+    user.updateMousePointer();
     this.rangedAbilityUser = null;
     this.active = false;
     this.updateIcon();
@@ -167,6 +169,7 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
 world.events.on("mobLogin", (m: Mob) => {
   const ability = rangedAbilities.get(m);
   if (ability) m.toChat(`<span class='notice'>You currently have <b>${e(ability.name)}</b> active!</span>`);
+  m.updateMousePointer();
 });
 
 /** The ranged ability currently taking a mob's clicks */

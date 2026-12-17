@@ -237,7 +237,7 @@ export class Clipboard extends Item implements UIHost {
 /** SIGN_LAYER, an open curtain's */
 const CURTAIN_OPEN_LAYER = 3.4;
 /** WALL_OBJ_LAYER, a drawn curtain's */
-const CURTAIN_CLOSED_LAYER = 3.25;
+const CURTAIN_CLOSED_LAYER = 4.25;
 
 /** /obj/structure/curtain: shower curtains. Drawn, they block the way but not the view; crayons recolour them */
 export class Curtain extends Structure {

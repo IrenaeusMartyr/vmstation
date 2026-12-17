@@ -4,7 +4,7 @@
 // blocks nothing but reflects energy bolts while it's on; the telescopic shield only blocks once it's extended
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
-import { Item, type AttackType } from "../../engine/item";
+import { Item, SLOT_BACK, type AttackType } from "../../engine/item";
 import { PASSGLASS, type Movable } from "../../engine/movable";
 import { Trait } from "../../engine/traits";
 import { world } from "../../engine/world";
@@ -14,6 +14,7 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { Stack } from "../items/items";
 import { Flash } from "../items/flash";
+import { addFingerprint } from "../forensics";
 import { prob } from "../util";
 
 const e = escapeHtml;
@@ -89,6 +90,8 @@ export class EnergyShield extends Shield {
   active = false;
   onForce = 10;
   onThrowforce = 8;
+  onThrowSpeed = 2;
+  clumsyCheck = true;
   override initialize() {
     super.initialize();
     this.iconState = "eshield0";
@@ -100,19 +103,21 @@ export class EnergyShield extends Shield {
     return this.active;
   }
   override attackSelf(user: Mob) {
-    if (user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
+    if (this.clumsyCheck && user instanceof Living && user.hasTrait(Trait.Clumsy) && prob(50)) {
       user.toChat(`<span class='warning'>You beat yourself in the head with ${e(this.name)}.</span>`);
       user.adjustBruteLoss(5);
     }
     this.active = !this.active;
     const base = String((resolvedVars(this.type) as { baseIconState?: string }).baseIconState ?? "eshield");
     this.iconState = `${base}${this.active ? 1 : 0}`;
-    const v = resolvedVars(this.type) as { force?: number; throwforce?: number };
+    const v = resolvedVars(this.type) as { force?: number; throwforce?: number; throwSpeed?: number };
     this.force = this.active ? this.onForce : Number(v.force ?? 3);
     this.throwforce = this.active ? this.onThrowforce : Number(v.throwforce ?? 3);
+    this.throwSpeed = this.active ? this.onThrowSpeed : Number(v.throwSpeed ?? 3);
     this.wClass = this.active ? 4 : 1;
     user.playSound(this.active ? "sound/weapons/saberon.ogg" : "sound/weapons/saberoff.ogg", 35, true);
     user.toChat(`<span class='notice'>${e(this.name)} ${this.active ? "is now active" : "can now be concealed"}.</span>`);
+    addFingerprint(this, user);
     (user as Human).updateInhands?.();
   }
 }
@@ -130,8 +135,11 @@ export class TeleShield extends Shield {
     this.playSound("sound/weapons/batonextend.ogg", 50, true);
     this.force = this.active ? 8 : 3;
     this.throwforce = this.active ? 5 : 3;
+    this.throwSpeed = this.active ? 2 : 3;
     this.wClass = this.active ? 4 : 3;
+    this.slotFlags = this.active ? SLOT_BACK : 0;
     user.toChat(`<span class='notice'>${this.active ? `You extend ${e(this.name)}.` : `${e(this.name)} can now be concealed.`}</span>`);
+    addFingerprint(this, user);
     (user as Human).updateInhands?.();
   }
 }

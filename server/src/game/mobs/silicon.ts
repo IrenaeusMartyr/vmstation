@@ -108,6 +108,12 @@ export function canTrack(L: Living, user: Mob | null) {
   if (user && L === user) return false;
   if (L.invisibility || L.alpha === 0) return false;
   if (L.digitalCamo || L.digitalInvis) return false;
+  // human/can_track(): an agent's ID card, and the few helmets that hide their wearer
+  const worn = (L as Living & { slots?: Human["slots"] }).slots;
+  if (worn) {
+    if ((worn.wear_id as { getId?(): Item | null } | null)?.getId?.()?.isType("/obj/item/card/id/syndicate")) return false;
+    if (worn.head && initial(worn.head.type, "blockTracking")) return false;
+  }
   const block = { blocked: false };
   world.events.emit("canTrack", L, block);
   if (block.blocked) return false;
@@ -1162,7 +1168,11 @@ export class AI extends Silicon implements SpeechComposer {
     if (!pixelTurf) return;
     if (!this.aiCanSee(A)) {
       // Clicking the static clicks the turf under it
-      if (!A.isTurf()) log(LogCategory.Admin, `${this.userkey} might be running a modified client (failed can_see on AI click of ${A.name} at ${pixelTurf.x},${pixelTurf.y},${pixelTurf.z})`);
+      if (A.isTurf()) return;
+      const where = `${pixelTurf.x},${pixelTurf.y},${pixelTurf.z}`;
+      const message = `${keyName(this)} might be running a modified client! (failed can_see on AI click of ${A.name} (Turf Loc: ${where}))`;
+      messageAdmins(message);
+      log(LogCategory.Admin, message);
       return;
     }
     if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);

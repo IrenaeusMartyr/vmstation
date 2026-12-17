@@ -230,15 +230,27 @@ net.on(S2C.stationName, (d: { name: string }) => {
   if (!flashTimer) document.title = tabTitle();
 });
 // client.mouse_pointer_icon: the icon's "all" state over the map, or the default pointer
-net.on(S2C.mousePointer, (d: { icon: string | null }) => {
-  if (!d.icon) {
+let pointer: { icon: string | null; down?: string } = { icon: null };
+function showPointer(icon: string | null) {
+  if (!icon) {
     mapPane.style.cursor = "";
     return;
   }
-  void iconDataUrl(d.icon, "all").then((url) => {
-    if (url) mapPane.style.cursor = `url(${url}) 16 16, auto`;
+  void iconDataUrl(icon, "all").then((url) => {
+    if (!url) return;
+    // it points with its middle
+    const img = new Image();
+    img.onload = () => void (mapPane.style.cursor = `url(${url}) ${img.width / 2} ${img.height / 2}, auto`);
+    img.src = url;
   });
+}
+net.on(S2C.mousePointer, (d: { icon: string | null; down?: string }) => {
+  pointer = d;
+  showPointer(d.icon);
 });
+// client/MouseDown() and MouseUp(): mouse_down_icon while a button is held
+mapPane.addEventListener("pointerdown", () => pointer.down && showPointer(pointer.down), true);
+window.addEventListener("pointerup", () => pointer.down && showPointer(pointer.icon), true);
 net.on(S2C.parallaxPref, (d: { layers: number }) => scene?.setParallaxLayers(d.layers));
 net.on(S2C.frame, (f: FramePacket) => {
   if (!scene) {
@@ -267,7 +279,10 @@ net.on(S2C.uiOpen, (w: UIWindowPacket) => windows.open(w));
 net.on(S2C.uiUpdate, (u: { id: string; data: unknown }) => windows.update(u.id, u.data));
 net.on(S2C.uiClose, (u: { id: string }) => windows.close(u.id));
 net.on(S2C.sound, (s: SoundPacket) => void sound.play(s));
-net.on(S2C.fx, (f: FxPacket) => scene?.fx(f));
+net.on(S2C.fx, (f: FxPacket) => {
+  if (f.kind === "cinematic") windows.closeInterfaces();
+  scene?.fx(f);
+});
 net.on(S2C.radial, (r: RadialPacket) => scene?.radial.apply(r));
 net.on(S2C.runechat, (r: RunechatPacket) => scene?.runechat(r));
 net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }) => {

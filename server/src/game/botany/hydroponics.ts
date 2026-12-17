@@ -12,6 +12,7 @@ import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent } from "../../engine/mob";
 import { Item } from "../../engine/item";
+import { FIRE_PROOF } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial, typeExists } from "../../engine/typetree";
 import { Machinery, NO_POWER_USE } from "../machinery/machinery";
@@ -455,7 +456,7 @@ export class HydroTray extends Machinery {
       this.adjustWeeds(-rand(4, 8));
     }
     if (has("/datum/reagent/napalm", 1)) {
-      if (this.myseed && !(this.myseed.resistanceFlags & (1 << 1))) {
+      if (this.myseed && !(this.myseed.resistanceFlags & FIRE_PROOF)) {
         this.adjustHealth(-Math.round(amt("/datum/reagent/napalm") * 6));
         this.adjustToxic(Math.round(amt("/datum/reagent/napalm") * 7));
       }
