@@ -268,10 +268,8 @@ def run(q):
     print("Every round leaves a folder of logs and, with a database, records of its deaths, statistics and connections.")
     print("0 keeps them for good. With a number of days and of rounds, whatever is past either is deleted.")
     print("Bans, notes, characters and playtime are always kept.")
-    q.ask("LOG_RETENTION_DAYS", "Logs: days to keep", check=digits)
-    q.ask("LOG_RETENTION_ROUNDS", "Logs: rounds to keep", check=digits)
-    q.ask("DB_RETENTION_DAYS", "Database: days to keep", check=digits)
-    q.ask("DB_RETENTION_ROUNDS", "Database: rounds to keep", check=digits)
+    q.ask("DB_RETENTION_DAYS", "Days to keep", check=digits)
+    q.ask("DB_RETENTION_ROUNDS", "Rounds to keep", check=digits)
 
     section("Links")
     q.ask("LINK_DISCORD", "Discord invite for the link bar (empty to hide the button)", check=is_url, optional=True)

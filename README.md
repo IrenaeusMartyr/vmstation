@@ -179,11 +179,10 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
   again: it only adds tables and columns and renames some (revision 1.3 renamed every `ckey` column to `userkey`, 1.4 added
   the table of VPN answers). The installation wizard and `update-server.sh` do that themselves. With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
-* **Old rounds:** nothing is deleted unless you ask for it. `VMSTATION_LOG_RETENTION_DAYS` and
-  `VMSTATION_LOG_RETENTION_ROUNDS` limit the log folders, `VMSTATION_DB_RETENTION_DAYS` and
-  `VMSTATION_DB_RETENTION_ROUNDS` the database's records of past rounds (rounds, deaths, statistics, population,
-  connections). With both, whatever is past either goes. Bans, notes, characters, playtime, polls, the library and the
-  admin log are always kept.
+* **Old rounds:** nothing is deleted unless you ask for it. `VMSTATION_DB_RETENTION_DAYS` and `VMSTATION_DB_RETENTION_ROUNDS`
+  say how many days, or how many of the newest rounds, to keep the log folders and the database's records for (rounds,
+  deaths, statistics, population, connections). With both, whatever is past either goes. Bans, notes, characters,
+  playtime, polls, the library and the admin log are always kept.
 * **Links:** wiki, rules, source code and the bug report url are the `VMSTATION_LINK_*` settings. A donation address goes in `VMSTATION_XMR_WALLET`.
 * **Game:** the bomb cap, poll playtime minimum, random events, the away mission list and how long the
   gateway takes to warm up are in the game section of `.env`. So are `VMSTATION_SECOND_CLICK_LIMIT` (15) and

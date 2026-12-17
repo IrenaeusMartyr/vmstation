@@ -266,7 +266,7 @@ test("security: secrets, sign-in, sessions, addresses and logs", async () => {
   assert.ok(!fs.existsSync(path.join(tmp, "logs", day(5), "round-1", "game.log")));
   assert.equal(readLogFile(path.join(tmp, "logs", day(5), "round-1", "game.log")), "round of 5 days ago\n", "and still read");
   assert.deepEqual(tidyLogs(path.join(tmp, "logs"), Date.now(), 0).deleted, [], "0 keeps everything");
-  // LOG_RETENTION_ROUNDS counts rounds, across days and by number
+  // DB_RETENTION_ROUNDS counts rounds, across days and by number
   const byRounds = path.join(tmp, "rounds");
   for (const round of [`${day(9)}/round-30`, `${day(1)}/round-9`, `${day(1)}/round-10`, `${day(0)}/round-11`]) fs.mkdirSync(path.join(byRounds, round), { recursive: true });
   assert.deepEqual(tidyLogs(byRounds, Date.now(), 0, 4).deleted, []);

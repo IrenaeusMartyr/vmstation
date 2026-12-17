@@ -628,37 +628,26 @@ class Database {
   }
 
   /**
-   * What is kept of past rounds: the rounds, deaths, statistics, population counts and connections older than
-   * DB_RETENTION_DAYS, or from before the newest DB_RETENTION_ROUNDS rounds, are deleted. Players' addresses also go by
-   * LOG_RETENTION_DAYS, as the logs do. Bans, notes, playtime, polls, the library and the admin log are never touched
+   * The rounds, deaths, statistics, population counts and connections older than DB_RETENTION_DAYS, or from before
+   * the newest DB_RETENTION_ROUNDS rounds, are deleted, as the logs are. Bans, notes, playtime, polls, the library and the admin
+   * log are never touched
    */
   async pruneOldRounds(): Promise<void> {
     if (!this.pool) return;
-    const { retentionDays, retentionRounds } = settings.database;
-    const daysAgo = async (days: number): Promise<string> =>
-      days > 0 ? (await this.query(`SELECT DATE_FORMAT(NOW() - INTERVAL ? DAY, '%Y-%m-%d %H:%i:%s') AS at`, [days]))[0]?.at ?? "" : "";
-    const later = (a: string, b: string) => (a > b ? a : b);
-    const byDays = await daysAgo(retentionDays);
+    const { retentionDays: days, retentionRounds: rounds } = settings.database;
+    const TIME = "'%Y-%m-%d %H:%i:%s'";
+    const byDays: string = days > 0 ? (await this.query(`SELECT DATE_FORMAT(NOW() - INTERVAL ? DAY, ${TIME}) AS at`, [days]))[0]?.at ?? "" : "";
     // Up to when the newest round that isn't kept was over
-    const dropped = retentionRounds > 0 ? (await this.query(`SELECT DATE_FORMAT(COALESCE(end_datetime, initialize_datetime), '%Y-%m-%d %H:%i:%s') AS at FROM ${this.t("round")} ORDER BY id DESC LIMIT 1 OFFSET ?`, [retentionRounds]))[0]?.at ?? "" : "";
-    const before = later(byDays, dropped);
-    const addressDays = await daysAgo(settings.logs.retentionDays);
-    const old: [table: string, date: string, before: string][] = [
-      ["round", "initialize_datetime", before],
-      ["death", "tod", before],
-      ["feedback", "datetime", before],
-      ["legacy_population", "time", before],
-      ["connection_log", "datetime", later(before, addressDays)],
-    ];
-    for (const [table, date, limit] of old) {
-      if (!limit) continue;
+    const byRounds: string = rounds > 0 ? (await this.query(`SELECT DATE_FORMAT(COALESCE(end_datetime, initialize_datetime), ${TIME}) AS at FROM ${this.t("round")} ORDER BY id DESC LIMIT 1 OFFSET ?`, [rounds]))[0]?.at ?? "" : "";
+    const before = byDays > byRounds ? byDays : byRounds;
+    if (!before) return;
+    for (const [table, date] of [["round", "initialize_datetime"], ["death", "tod"], ["feedback", "datetime"], ["legacy_population", "time"], ["connection_log", "datetime"]]) {
       // By its key and not its date, which has no index: a delete that reads the whole table would hold up the round's own rows
-      const last = (await this.query(`SELECT MAX(id) AS id FROM ${this.t(table)} WHERE ${date} <= ?`, [limit]))[0]?.id;
+      const last = (await this.query(`SELECT MAX(id) AS id FROM ${this.t(table)} WHERE ${date} <= ?`, [before]))[0]?.id;
       if (last) await this.exec(`DELETE FROM ${this.t(table)} WHERE id <= ?`, [last]);
     }
     // Asked again when it's needed, so it doesn't go by rounds: the service answers only so many times a day
-    const answers = later(byDays, addressDays);
-    if (answers) await this.exec(`DELETE FROM ${this.t("ipintel")} WHERE date <= ?`, [answers]);
+    if (byDays) await this.exec(`DELETE FROM ${this.t("ipintel")} WHERE date <= ?`, [byDays]);
   }
 
   /** The Discord ID behind a userkey, or null for a key never seen */

@@ -35,10 +35,10 @@ export function setRoundLog(roundId: number) {
 }
 
 /**
- * The old rounds' folders: those past LOG_RETENTION_DAYS or LOG_RETENTION_ROUNDS are deleted (0 keeps them for good),
+ * The old rounds' folders: those past DB_RETENTION_DAYS or DB_RETENTION_ROUNDS are deleted (0 keeps them for good),
  * and the files of those older than a couple of days are gzipped where they lie. Returns what it deleted and compressed
  */
-export function tidyLogs(root = LOG_DIR, now = Date.now(), retentionDays = settings.logs.retentionDays, retentionRounds = settings.logs.retentionRounds): { deleted: string[]; compressed: string[] } {
+export function tidyLogs(root = LOG_DIR, now = Date.now(), retentionDays = settings.database.retentionDays, retentionRounds = settings.database.retentionRounds): { deleted: string[]; compressed: string[] } {
   const done = { deleted: [] as string[], compressed: [] as string[] };
   if (!fs.existsSync(root)) return done;
   if (retentionRounds > 0) done.deleted.push(...dropOldRounds(root, retentionRounds));

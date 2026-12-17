@@ -51,14 +51,10 @@ export interface AppSettings {
     /** LOAD_LEGACY_RANKS_ONLY: ranks only from the settings, synced to the db */
     loadLegacyRanksOnly: boolean };
   database: { enabled: boolean; host: string; port: number; user: string; database: string; prefix: string;
-    /** DB_RETENTION_DAYS and DB_RETENTION_ROUNDS: what the database keeps of past rounds, past either limit, is deleted; 0 keeps it */
+    /** DB_RETENTION_DAYS and DB_RETENTION_ROUNDS: past either, old rounds' database records and log folders are deleted; 0 keeps them */
     retentionDays: number; retentionRounds: number };
   links: Record<string, string>;
   logs: {
-    /** LOG_RETENTION_DAYS: round log folders (and connection_log rows) older than this are deleted; 0 keeps them */
-    retentionDays: number;
-    /** LOG_RETENTION_ROUNDS: only this many of the newest rounds' log folders are kept; 0 keeps them */
-    retentionRounds: number;
     /** LOG_ROUND_MAX_MB: the most one round may write to its log folder; 0 for no limit */
     roundMaxMb: number;
   };
@@ -340,7 +336,7 @@ export function loadSettings(): AppSettings {
       prefix: env("DB_PREFIX", "SS13_"),
       retentionDays: limit("DB_RETENTION_DAYS"), retentionRounds: limit("DB_RETENTION_ROUNDS"),
     },
-    logs: { retentionDays: limit("LOG_RETENTION_DAYS"), retentionRounds: limit("LOG_RETENTION_ROUNDS"), roundMaxMb: Math.max(0, num("LOG_ROUND_MAX_MB", 512)) },
+    logs: { roundMaxMb: Math.max(0, num("LOG_ROUND_MAX_MB", 512)) },
     links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD"), xmr: env("XMR_WALLET") },
     game: {
       logTwitter: bool("LOG_TWITTER", false),
@@ -460,6 +456,8 @@ export function loadSettings(): AppSettings {
     secrets.session = devSecret ??= randomBytes(32).toString("hex");
     console.warn("[config] VMSTATION_SESSION_SECRET is not set: using a random one for this run (sessions end when the server restarts)");
   }
+  for (const old of ["LOG_RETENTION_DAYS", "LOG_RETENTION_ROUNDS"])
+    if (limit(old)) console.warn(`[config] VMSTATION_${old} is no longer read: VMSTATION_${old.replace("LOG", "DB")} is for the logs and the database both`);
   if (cfg.auth.devLogin) console.warn(`[config] DEV LOGIN IS ON: anyone who can reach this server signs in under any name${cfg.auth.devLoginRank ? `, as ${cfg.auth.devLoginRank}` : ""}. Never on a public address`);
   if (IS_PRODUCTION && !Object.keys(users).length) console.warn("[config] VMSTATION_ADMINS is empty: nobody is an admin. Name yourself by Discord user id in .env.local (id:gamemaster)");
   for (const name of Object.keys(users)) {
