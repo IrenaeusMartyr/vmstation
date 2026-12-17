@@ -222,8 +222,8 @@ export class AbductorConsole extends AbductorMachine implements AbductorConsoleL
   async selectDisguise(user: Mob, remote = false) {
     const disguises2 = [...this.disguises].map(([name, snap]) => ({ key: name, image: snap.overlays }));
     const entryName = remote && this.camera?.eyeobj
-      ? await prompts.radial(user, this.camera.eyeobj, disguises2, { tooltips: true })
-      : await prompts.radial(user, this, disguises2, { requireNear: true, tooltips: true });
+      ? await prompts.radial(user, this.camera.eyeobj, disguises2)
+      : await prompts.radial(user, this, disguises2, { requireNear: true });
     const chosen = entryName === null ? undefined : this.disguises.get(entryName);
     if (chosen && this.vest && (remote || inRange(user, this, 1))) this.vest.setDisguise(chosen);
   }

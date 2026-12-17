@@ -469,11 +469,6 @@ class SpookyEvent extends RoundEvent {
       if (b) world.spawn("/obj/item/storage/spooky", b);
     }
     for (const Ian of [...world.mobs]) if (Ian instanceof Corgi && Ian.isType("/mob/living/simple_animal/pet/dog/corgi/Ian")) Ian.placeOnHead(world.spawn<Item>("/obj/item/bedsheet", Ian), null);
-    for (const Poly of [...world.mobs]) {
-      if (!Poly.isType("/mob/living/simple_animal/parrot/Poly")) continue;
-      world.spawn("/mob/living/simple_animal/parrot/Poly/ghost", Poly.loc);
-      Poly.qdel();
-    }
   }
   override announce() {
     priorityAnnounce(pick(["RATTLE ME BONES!", "THE RIDE NEVER ENDS!", "A SKELETON POPS OUT!", "SPOOKY SCARY SKELETONS!", "CREWMEMBERS BEWARE, YOU'RE IN FOR A SCARE!"]), "THE CALL IS COMING FROM INSIDE THE HOUSE", "sound/ai/attention");

@@ -23,7 +23,6 @@
    "mopcount": 0,
    "mopcap": 15,
    "mopspeed": 15,
-   "forceString": "robust... against germs",
    "insertable": true
   },
   "parent": "/obj/item"

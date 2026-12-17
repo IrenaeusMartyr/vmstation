@@ -62,7 +62,6 @@ class TypedItemAction extends Action {
     const v = resolvedVars(actionType);
     if (typeof v.checkFlags === "number") this.checkFlags = v.checkFlags;
     if (typeof v.desc === "string") this.desc = v.desc;
-    if (typeof v.buttontooltipstyle === "string") this.buttontooltipstyle = v.buttontooltipstyle;
     if (typeof v.backgroundIconState === "string" && v.backgroundIconState.startsWith("bg_")) this.backgroundIconState = v.backgroundIconState;
     this.ownIcon = typeof v.buttonIconState === "string" && !!v.buttonIconState;
     if (this.ownIcon) {

@@ -279,7 +279,7 @@ export class Supermatter extends PowerMachine {
         await sleep();
         continue;
       }
-      this.smSay(i > 50 ? `${i / 10} seconds remain before causality stabilization.` : `${i / 10}...`, false);
+      this.smSay(i > 50 ? `${i / 10} seconds remain before gravitational resonance cascade.` : `${i / 10}...`, false);
       await sleep();
     }
     if (!this.destroyed) this.explode();

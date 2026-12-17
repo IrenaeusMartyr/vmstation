@@ -185,7 +185,8 @@ test("holopads and holocalls", async () => {
   assert.ok(!Holopad.holopads.has(tutorial), "off the network");
   const visitor = human(null, "Visitor");
   visitor.forceMove(spot);
-  world.events.emit("mobMoved", visitor);
+  // The sensor tells the pad once the step is over
+  await new Promise((r) => setImmediate(r));
   assert.ok(tutorial.replayMode, "it plays");
   tutorial.attackHand(visitor);
   assert.ok(!tutorial.replayMode, "and stops when used");

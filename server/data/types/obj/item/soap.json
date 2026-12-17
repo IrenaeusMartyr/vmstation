@@ -19,7 +19,6 @@
     "/datum/reagent/lye": 10
    },
    "cleanspeed": 35,
-   "forceString": "robust... against germs",
    "uses": 100
   },
   "parent": "/obj/item"

@@ -331,7 +331,7 @@ export class ClockServant extends AntagDatum {
     if (faction && !faction.includes("ratvar")) faction.push("ratvar");
     m.grantLanguage("ratvar");
     if (m instanceof Silicon) convertSilicon(m);
-    m.addAction({ id: "clock_hierophant", name: "Hierophant Network", icon: "icons/mob/actions/actions_clockcult", state: "hierophant", bg: "bg_clock", theme: "clockcult", use: () => openHierophant(m, networkTitle(m)) });
+    m.addAction({ id: "clock_hierophant", name: "Hierophant Network", icon: "icons/mob/actions/actions_clockcult", state: "hierophant", bg: "bg_clock", use: () => openHierophant(m, networkTitle(m)) });
     if (m instanceof Living) m.throwAlert("clockinfo", CLOCK_INFO_ALERT);
     // The servitude overlay, once the Ark is active
     if (m instanceof Human) m.updateIcon();

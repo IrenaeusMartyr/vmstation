@@ -1259,8 +1259,7 @@
    "lefthandFile": "icons/mob/inhands/misc/books_lefthand.dmi",
    "righthandFile": "icons/mob/inhands/misc/books_righthand.dmi",
    "affecting": null,
-   "deityName": "Christ",
-   "forceString": "holy"
+   "deityName": "Christ"
   },
   "parent": "/obj/item/storage/book"
  },

@@ -22,6 +22,7 @@ test("wizard gear", async () => {
   };
   const wiz = human(0);
   const victim = human(1);
+  wiz.intent = "harm";
 
   // Mjolnir: a wielded blow stuns and sends them flying
   const mj = world.spawn<any>("/obj/item/twohanded/mjollnir", at(0));

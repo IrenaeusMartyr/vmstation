@@ -11,6 +11,7 @@ import { Mob, Stat, type ClickParams } from "../../engine/mob";
 import { Movable } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
 import { escapeHtml } from "../../engine/atom";
+import { iconSize } from "../../engine/iconpaths";
 import type { Turf } from "../../engine/turf";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
@@ -31,8 +32,11 @@ const LIGHTING_ALPHAS = [255, 192, 128, 0];
 export const GHOST_FORMS = ["ghost", "ghost_red", "ghost_black", "ghost_blue", "ghost_yellow", "ghost_green", "ghost_pink", "ghost_cyan", "ghost_dblue", "ghost_dred", "ghost_dgreen", "ghost_dcyan", "ghost_grey", "ghost_dyellow", "ghost_dpink", "skeleghost", "ghost_purpleswirl", "ghost_rainbow", "ghost_fire", "ghost_funkypurp", "ghost_pinksherbert", "ghost_blazeit", "ghost_mellow", "ghost_camo", "ghostian2", "ghostking", "catghost"];
 /** The rotation_segments ghost/ManualFollow() gives each GLOB.ghost_orbits shape */
 const ORBIT_SEGMENTS: Readonly<Record<string, number>> = { circle: 36, triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
-/** The orbit's radius for a 32x32 target: (width + height) / 2, less a quarter tile per tile of size */
-const ORBIT_RADIUS = 24;
+/** How far out a ghost goes round something: three quarters of its icon's size, so round the whole of a big one */
+function orbitRadius(target: Atom): number {
+  const { width, height } = iconSize(target.icon);
+  return (width + height) * 0.5 * 0.75;
+}
 /** rotation_speed: deciseconds a lap */
 const ORBIT_LAP_DS = 20;
 
@@ -341,8 +345,14 @@ export class Observer extends Mob {
     this.dir = 2;
     const t = target.getTurf();
     if (t) this.forceMove(t);
-    this.setLoopAnimation(orbitSteps(ORBIT_RADIUS, false, ORBIT_LAP_DS, ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
+    this.circleAt(orbitRadius(target));
     this.toChat(`<span class='notice'>Now orbiting ${e(target.name)}.</span>`);
+  }
+
+  private orbitSize = 0;
+  private circleAt(radius: number) {
+    this.orbitSize = radius;
+    this.setLoopAnimation(orbitSteps(radius, false, ORBIT_LAP_DS, ORBIT_SEGMENTS[this.ghostOrbit] ?? ORBIT_SEGMENTS.circle));
   }
 
   /** stop_orbit(): SpinAnimation(0, 0), then the float starts again from the ground */
@@ -365,6 +375,9 @@ export class Observer extends Mob {
     const o = this.orbiting;
     if (!o) return;
     if (o.destroyed) return this.stopOrbit();
+    // A singularity that has grown or shrunk is still gone all the way round
+    const radius = orbitRadius(o);
+    if (radius !== this.orbitSize) this.circleAt(radius);
     const t = o.getTurf();
     if (t && t !== this.loc) {
       this.glideMs = 100;

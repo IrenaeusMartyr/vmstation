@@ -548,6 +548,7 @@ export class Novaflower extends GrownItem {
     return true;
   }
   override attack(target: Mob, user: Mob) {
+    if (user.playerOnHelpIntent) return;
     super.attack(target, user);
     if (!(target instanceof Living)) return;
     target.toChat(`<span class='danger'>You are lit on fire from the intense heat of the ${e(this.name)}!</span>`);

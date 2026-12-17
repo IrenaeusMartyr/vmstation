@@ -5,7 +5,6 @@ import type { Overlay, RadialPacket } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { loadIcon, frameIndex } from "./icons";
 import { net } from "./net";
-import { tooltip } from "./tooltip";
 
 const RADIAL = "icons/mob/radial";
 /** ABOVE_HUD_LAYER: over everything on the map */
@@ -26,7 +25,6 @@ interface Slice {
 export class RadialMenu {
   private id = 0;
   private anchor = 0;
-  private tooltips = false;
   private slices: Slice[] = [];
   private hovered: Slice | null = null;
   private readonly container: Phaser.GameObjects.Container;
@@ -53,7 +51,6 @@ export class RadialMenu {
     this.clear();
     this.id = p.id;
     this.anchor = p.anchor ?? 0;
-    this.tooltips = !!p.tooltips;
     // The close button in the middle
     this.slices.push(this.makeSlice({ id: "", name: "Close Menu", px: 0, py: 0, image: null }, "radial_center", true, 0, false));
     (p.elements ?? []).forEach((e, i) => this.slices.push(this.makeSlice(e, "radial_slice", false, i + 1, !!p.anim)));
@@ -90,7 +87,6 @@ export class RadialMenu {
     for (const s of this.slices) (s as Slice & { holder?: Phaser.GameObjects.Container }).holder?.destroy();
     this.slices = [];
     this.hovered = null;
-    tooltip.hide();
   }
 
   /** Kept over the anchor as it moves */
@@ -110,15 +106,18 @@ export class RadialMenu {
     return null;
   }
 
-  /** MouseEntered()/MouseExited(): the focus states, and the tooltip if the menu has them */
-  hover(worldX: number, worldY: number, screenX: number, screenY: number) {
+  /** The name of the slice under the mouse */
+  get hoveredName(): string | null {
+    return this.hovered?.name ?? null;
+  }
+
+  /** MouseEntered()/MouseExited(): the focus states */
+  hover(worldX: number, worldY: number) {
     const s = this.hit(worldX, worldY);
     if (s === this.hovered) return;
     if (this.hovered?.bg) this.hovered.bg.setFrame(this.focusFrame(this.hovered, false));
     this.hovered = s;
     if (s?.bg) s.bg.setFrame(this.focusFrame(s, true));
-    tooltip.hide();
-    if (s && this.tooltips && !s.center) tooltip.show({ title: s.name, content: "", theme: "" }, screenX, screenY);
   }
 
   private focusFrame(s: Slice, focus: boolean): number {

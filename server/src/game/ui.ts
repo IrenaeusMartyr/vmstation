@@ -21,6 +21,9 @@ export interface UIHost {
   uiData(user: Mob): unknown;
   /** return true if something changed and the window should refresh */
   uiAct(user: Mob, action: string, params: Record<string, unknown>): boolean | void | Promise<boolean | void>;
+  /** ui_interact(): they opened the window or did something in it. uiData() also runs every second while the window's
+   *  open, so a sound the console makes when it's used belongs here */
+  uiInteracted?(user: Mob): void;
   /** Can this user keep the window open (range checks). Default: adjacent or holding */
   uiCanUse?(user: Mob): boolean;
   /** ui.set_autoupdate(): false to refresh only when the user acts in it */
@@ -99,6 +102,7 @@ export function openUI(user: Mob, host: Atom & UIHost) {
   playersWithUI.add(p);
   const readOnly = (host.uiState !== UIState.Observer && isUIObserver(user)) || undefined;
   p.openWindow({ id, kind: host.uiKind, title: host.uiTitle?.(user) ?? host.name, width: host.uiSize?.[0], height: host.uiSize?.[1], data, readOnly });
+  host.uiInteracted?.(user);
   return true;
 }
 
@@ -164,7 +168,9 @@ export async function handleUIAction(p: Player, id: string, action: string, para
     return;
   }
   const changed = await o.host.uiAct(mob, action, params);
-  if (changed !== false) updateUIs(o.host);
+  if (changed === false) return;
+  updateUIs(o.host);
+  if (openByPlayer.get(p)?.has(id)) o.host.uiInteracted?.(mob);
 }
 
 /** Every second: refresh open windows and close the ones you walked away from */

@@ -96,10 +96,12 @@ export class PrisonerManagement extends PrisonerComputer implements UIHost {
     openUI(user, this);
     return true;
   }
+  uiInteracted(user: Mob) {
+    if (user instanceof Living) this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+  }
   /** ui_interact() */
   uiData(user: Mob) {
     const L = (act: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
-    if (user instanceof Living) this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
     let dat = "";
     if (this.screen === ManagementScreen.Locked) dat += `<HR>${L("lock", "{Log In}")}`;
     else if (this.screen === ManagementScreen.Unlocked) {

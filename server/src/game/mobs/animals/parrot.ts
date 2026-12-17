@@ -27,7 +27,6 @@ import { pick, prob, rand } from "../../util";
 import { openUI } from "../../ui";
 import { addVerb } from "../../verbs";
 import { SSticker } from "../../ticker";
-import { makeDisease, forceContractDisease, type ParrotPossession } from "../../disease/disease";
 
 const WEIGHT_CLASS_SMALL = 2;
 
@@ -757,15 +756,9 @@ export class Poly extends Parrot {
     writeNpcSave("Poly", data);
   }
 
-  /** A record holder, or one time in 150, comes back as a ghost */
   override death(gibbed = false) {
     if (this.stat === Stat.Dead) return;
     if (!this.memorySaved) this.writeMemory(true);
-    if (this.roundsSurvived === this.longestSurvival || this.roundsSurvived === this.longestDeathstreak || prob(0.666)) {
-      const G = world.spawn<Mob>("/mob/living/simple_animal/parrot/Poly/ghost", this.loc);
-      const player = [...world.players].find((p) => p.mob === (this as unknown as Mob));
-      player?.setMob(G);
-    }
     super.death(gibbed);
   }
 
@@ -775,41 +768,6 @@ export class Poly extends Parrot {
     const H = world.spawn<Mob>("/mob/living/simple_animal/parrot/clock_hawk", this.loc);
     H.dir = this.dir;
     this.qdel();
-  }
-}
-
-/** The Ghost of Poly: godmode, through walls, and into people's chests */
-export class PolyGhost extends Poly {
-  override type = "/mob/living/simple_animal/parrot/Poly/ghost";
-
-  override initialize() {
-    // Nothing more is saved from here
-    this.memorySaved = true;
-    super.initialize();
-  }
-
-  override handleAutomatedSpeech(override = false) {
-    if (this.loc?.isType("/mob")) return;
-    super.handleAutomatedSpeech(override);
-  }
-
-  /** Only humans are worth it: next to one while attacking, it dives in */
-  override handleAutomatedMovement() {
-    const I = this.parrotInterest;
-    if (I instanceof Living) {
-      if (!(I instanceof Human)) this.parrotInterest = null;
-      else if (this.parrotState === (ParrotState.Swoop | ParrotState.Attack) && this.adjacent(I)) this.possess(I);
-    }
-    super.handleAutomatedMovement();
-  }
-
-  possess(H: Human) {
-    this.forceMove(H);
-    const P = makeDisease("/datum/disease/parrot_possession") as ParrotPossession;
-    P.parrot = this;
-    forceContractDisease(H, P);
-    this.parrotInterest = null;
-    H.visibleMessage(`<span class='danger'>${e(this.name)} dive bombs into ${e(H.name)}'s chest and vanishes!</span>`, `<span class='userdanger'>${e(this.name)} dive bombs into your chest, vanishing! This can't be good!</span>`);
   }
 }
 
@@ -823,5 +781,4 @@ export class ClockHawk extends Parrot {
 
 registerType("/mob/living/simple_animal/parrot", Parrot);
 registerType("/mob/living/simple_animal/parrot/Poly", Poly);
-registerType("/mob/living/simple_animal/parrot/Poly/ghost", PolyGhost);
 registerType("/mob/living/simple_animal/parrot/clock_hawk", ClockHawk);

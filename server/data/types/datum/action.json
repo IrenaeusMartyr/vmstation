@@ -7,7 +7,6 @@
    "checkFlags": 0,
    "processing": false,
    "button": null,
-   "buttontooltipstyle": "",
    "transparentWhenUnavailable": true,
    "buttonIcon": "icons/mob/actions/backgrounds.dmi",
    "backgroundIconState": "default",
@@ -869,7 +868,6 @@
    "buttonIconState": "ratvarian_spear",
    "backgroundIconState": "bg_clock",
    "checkFlags": 11,
-   "buttontooltipstyle": "clockcult",
    "cooldown": 0
   },
   "parent": "/datum/action/innate"
@@ -940,7 +938,6 @@
    "buttonIconState": "clockwork_armor",
    "backgroundIconState": "bg_clock",
    "checkFlags": 11,
-   "buttontooltipstyle": "clockcult",
    "cooldown": 0
   },
   "parent": "/datum/action/innate"
@@ -949,7 +946,6 @@
   "vars": {
    "iconIcon": "icons/mob/actions/actions_cult.dmi",
    "backgroundIconState": "bg_demon",
-   "buttontooltipstyle": "cult",
    "checkFlags": 11
   },
   "parent": "/datum/action/innate"
@@ -1314,8 +1310,7 @@
    "name": "Eminence Action",
    "desc": "You shouldn't see this. File a bug report!",
    "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
-   "backgroundIconState": "bg_clock",
-   "buttontooltipstyle": "clockcult"
+   "backgroundIconState": "bg_clock"
   },
   "parent": "/datum/action/innate"
  },
@@ -1406,7 +1401,6 @@
    "buttonIconState": "hierophant",
    "backgroundIconState": "bg_clock",
    "checkFlags": 11,
-   "buttontooltipstyle": "clockcult",
    "title": "Servant",
    "spanForName": "heavy_brass",
    "spanForMessage": "brass"
@@ -1948,7 +1942,6 @@
    "name": "Seek your Master",
    "desc": "You and your master share a soul-link that informs you of their location",
    "backgroundIconState": "bg_demon",
-   "buttontooltipstyle": "cult",
    "buttonIconState": "cult_mark",
    "tracking": false
   },
@@ -1960,7 +1953,6 @@
    "desc": "None can hide from Nar'Sie, activate to track a survivor attempting to flee the red harvest!",
    "iconIcon": "icons/mob/actions/actions_cult.dmi",
    "backgroundIconState": "bg_demon",
-   "buttontooltipstyle": "cult",
    "buttonIconState": "cult_mark"
   },
   "parent": "/datum/action/innate"
@@ -1972,7 +1964,6 @@
    "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
    "buttonIconState": "warp_down",
    "backgroundIconState": "bg_clock",
-   "buttontooltipstyle": "clockcult",
    "cancel": false
   },
   "parent": "/datum/action/innate"
@@ -2299,8 +2290,7 @@
  "/datum/action/item_action/clock": {
   "vars": {
    "iconIcon": "icons/mob/actions/actions_clockcult.dmi",
-   "backgroundIconState": "bg_clock",
-   "buttontooltipstyle": "clockcult"
+   "backgroundIconState": "bg_clock"
   },
   "parent": "/datum/action/item_action"
  },
@@ -2333,7 +2323,6 @@
    "desc": "Use the ritual dagger to create a powerful blood rune",
    "iconIcon": "icons/mob/actions/actions_cult.dmi",
    "buttonIconState": "draw",
-   "buttontooltipstyle": "cult",
    "backgroundIconState": "bg_demon"
   },
   "parent": "/datum/action/item_action"

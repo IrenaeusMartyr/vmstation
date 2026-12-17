@@ -65,7 +65,9 @@ test("transformation diseases", async () => {
   const bottle = world.spawn<any>("/obj/item/dragons_blood", here);
   d.putInActiveHand(bottle);
   const before = d.speciesId;
+  const told: string[] = [];
+  d.toChat = (m: string) => told.push(m);
   bottle.attackSelf(d);
   assert.ok(bottle.destroyed, "drunk");
-  assert.ok(d.speciesId !== before || d.hasTrait(Trait.Lavaproof) || d.actions.some((x: any) => x.id === "dragon_shift"), "something happened");
+  assert.ok(d.speciesId !== before || d.hasTrait(Trait.Lavaproof) || told.some((m) => m.includes("shift your form at will")), "something happened");
 });

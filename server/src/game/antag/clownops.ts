@@ -93,6 +93,7 @@ export class BananiumSword extends EnergySword {
     return SuicideDamage.Shame;
   }
   override attack(target: Mob, user: Mob) {
+    if (user.playerOnHelpIntent) return;
     const r = super.attack(target, user);
     if (this.active) slip(target, 60, this, GALOSHES_DONT_HELP);
     return r;

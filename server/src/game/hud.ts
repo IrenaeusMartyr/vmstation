@@ -108,6 +108,12 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
     }
     case "alert": {
       const id = String(payload.id);
+      // Screen objects don't do the normal Click() stuff so we'll cheat
+      if (payload.shift) {
+        const alert = mob.hudData().alerts?.find((a) => a.id === id);
+        if (alert) mob.toChat(`<span class='boldnotice'>${alert.name}</span> - <span class='info'>${alert.desc}</span>`);
+        return;
+      }
       if (id === "buckled" || id === "handcuffed" || id === "fire") (mob as Living).resist?.();
       else {
         world.events.emit("alertClicked", mob, id);

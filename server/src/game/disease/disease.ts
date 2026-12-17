@@ -1018,26 +1018,6 @@ function stepTowards(A: Atom & { forceMove?(t: Atom): boolean }, to: Atom) {
   if (next && !next.density && !next.contents.some((c) => c.density)) A.forceMove?.(next);
 }
 
-/** Parrot Possession: the vengeful spirit of a parrot speaks through its host */
-export class ParrotPossession extends Disease {
-  parrot: (Living & { speakChance?: number; speechBuffer?: string[] }) | null = null;
-  override stageAct() {
-    super.stageAct();
-    const M = this.affectedMob;
-    if (!M) return;
-    if (!this.parrot || this.parrot.loc !== M) return void this.cure();
-    if (prob(this.parrot.speakChance ?? 0) && this.parrot.speechBuffer?.length) say(M, pick(this.parrot.speechBuffer));
-  }
-  override cure(addResistance = true) {
-    const M = this.affectedMob;
-    if (M && this.parrot && this.parrot.loc === M) {
-      this.parrot.forceMove(M.getTurf()!);
-      M.visibleMessage(`<span class='danger'>${e(this.parrot.name)} is violently driven out of ${e(M.name)}!</span>`, `<span class='userdanger'>${e(this.parrot.name)} bursts out of your chest!</span>`);
-    }
-    super.cure(addResistance);
-  }
-}
-
 /** Pierrot's Throat: HONK */
 class PierrotThroat extends Disease {
   override stageAct() {
@@ -1317,7 +1297,6 @@ const CLASSES: Record<string, new (path?: string) => Disease> = {
   "/datum/disease/gbs": Gbs,
   "/datum/disease/heart_failure": HeartFailure,
   "/datum/disease/magnitis": Magnitis,
-  "/datum/disease/parrot_possession": ParrotPossession,
   "/datum/disease/pierrot_throat": PierrotThroat,
   "/datum/disease/dna_retrovirus": DnaRetrovirus,
   "/datum/disease/rhumba_beat": RhumbaBeat,
@@ -1338,131 +1317,10 @@ export function makeDisease(path: string): Disease {
   return new C(path);
 }
 
-// ---- the table diseases: diseases defined as stages of symptoms (the transformations and the vm additions) ----
+// ---- infecting and curing by name ----
 
-type Spread = "airborne" | "contact" | "blood" | "none";
-export interface Symptom {
-  /** Chance per disease tick (every two seconds) */
-  chance: number;
-  msg?: string;
-  emote?: string;
-  effect?(m: Living): void;
-}
-export interface DiseaseDef {
-  id: string;
-  name: string;
-  agent: string;
-  desc: string;
-  severity: string;
-  cureText: string;
-  cures: string[];
-  maxStages: number;
-  stageProb: number;
-  spread: Spread;
-  selfCure: number;
-  /** Symptoms by stage (index 0 is stage 1); each stage also has the ones below it */
-  symptoms: Symptom[][];
-  hidden?: boolean;
-  symptomPaths?: string[];
-}
-const DEFS = new Map<string, DiseaseDef>();
-/** Register a table disease (virology's engineered diseases, the sentient disease) */
-export function registerDisease(d: DiseaseDef) {
-  DEFS.set(d.id, d);
-}
-export function diseaseDef(id: string): DiseaseDef | null {
-  return DEFS.get(id) ?? null;
-}
-const BUILDERS: (() => void)[] = [];
-/** A table disease whose original vars (name, cures, stages) come from the typetree datum at `path` */
-export function defineDisease(d: Partial<DiseaseDef> & { id: string; symptoms: Symptom[][] }, path = `/datum/disease/${d.id}`) {
-  const build = () => {
-    const v = typeExists(path) ? resolvedVars(path) : {};
-    DEFS.set(d.id, {
-      name: String(v.name ?? d.id),
-      agent: String(v.agent ?? "unknown"),
-      desc: String(v.desc ?? ""),
-      severity: String(v.severity ?? "Minor"),
-      cureText: String(v.cureText ?? "Unknown"),
-      cures: listOf(v.cures),
-      maxStages: Number(v.maxStages ?? d.symptoms.length),
-      stageProb: Number(v.stageProb ?? 4),
-      spread: "airborne",
-      selfCure: 0,
-      ...d,
-    });
-  };
-  build();
-  BUILDERS.push(build);
-}
-/** Called at boot after the typetree loads */
-export function loadDiseaseVars() {
-  for (const b of BUILDERS) b();
-  return BUILDERS.length;
-}
-
-const SPREAD_FLAGS: Record<Spread, number> = {
-  airborne: DISEASE_SPREAD_BLOOD | DISEASE_SPREAD_CONTACT_FLUIDS | DISEASE_SPREAD_CONTACT_SKIN | DISEASE_SPREAD_AIRBORNE,
-  contact: DISEASE_SPREAD_BLOOD | DISEASE_SPREAD_CONTACT_FLUIDS | DISEASE_SPREAD_CONTACT_SKIN,
-  blood: DISEASE_SPREAD_BLOOD,
-  none: DISEASE_SPREAD_NON_CONTAGIOUS,
-};
-/** A disease from a table definition */
-export class TableDisease extends Disease {
-  table: DiseaseDef;
-  constructor(table: DiseaseDef) {
-    super(`/datum/disease/${table.id}`);
-    this.table = table;
-    this.name = table.name;
-    this.agent = table.agent;
-    this.desc = table.desc;
-    this.severity = table.severity;
-    this.cureText = table.cureText;
-    this.cures = [...table.cures];
-    this.maxStages = table.maxStages;
-    this.stageProb = table.stageProb;
-    this.spreadFlags = SPREAD_FLAGS[table.spread];
-    this.spreadText = { airborne: "Airborne", contact: "On contact", blood: "Blood", none: "None" }[table.spread];
-    if (table.hidden) this.visibilityFlags |= HIDDEN_SCANNER;
-    this.bypassesImmunity = true;
-  }
-  override get id() {
-    return this.table.id;
-  }
-  /** The symptom paths of an engineered table disease */
-  get symptomPaths(): string[] {
-    return this.table.symptomPaths ?? [];
-  }
-  override copy(): Disease {
-    const D = new TableDisease(this.table);
-    D.carrier = this.carrier;
-    return D;
-  }
-  override getDiseaseId() {
-    return `/datum/disease/${this.table.id}`;
-  }
-  override stageAct() {
-    super.stageAct();
-    const M = this.affectedMob;
-    if (!M || this.carrier) return;
-    if (this.stage === 1 && this.table.selfCure && prob(this.table.selfCure)) return void this.cure();
-    for (let s = 0; s < Math.min(this.stage, this.table.symptoms.length); s++) {
-      for (const sym of this.table.symptoms[s]) {
-        if (!prob(sym.chance)) continue;
-        if (sym.msg) chat(M, `<span class='warning'>${sym.msg}</span>`);
-        if (sym.emote) M.emote(sym.emote, false);
-        sym.effect?.(M);
-      }
-    }
-  }
-}
-
-// ---- the old id-based helpers, kept for the code that infects and cures by name ----
-
-/** A disease by id: a table disease, or a /datum/disease type */
+/** A disease by id, or by its /datum/disease type */
 export function diseaseById(id: string): Disease | null {
-  const t = DEFS.get(id);
-  if (t) return new TableDisease(t);
   const path = id.startsWith("/datum/disease") ? id : `/datum/disease/${id}`;
   if (CLASSES[path] || typeExists(path)) return makeDisease(path);
   return null;
@@ -1524,9 +1382,7 @@ world.events.on("bloodViruses", (m: Living, method: number, viruses: unknown[]) 
 // new spawned_disease() for a reagent container's culture
 ReagentContainer.makeDisease = (path) => {
   const sd = pathOf(path);
-  if (!sd) return null;
-  const id = sd.replace("/datum/disease/", "");
-  return DEFS.has(id) ? diseaseById(id) : makeDisease(sd);
+  return sd ? makeDisease(sd) : null;
 };
 
 // carbon/fully_heal(): everything but the beneficial

@@ -3,7 +3,7 @@
 import { setupMapTransitions } from "./space_transition";
 import { cluwnify } from "./cluwne";
 import { world } from "../engine/world";
-import { loadTypetree } from "../engine/typetree";
+import { loadTypetree, subtypesOf } from "../engine/typetree";
 import { registerType } from "../engine/registry";
 import { Datum } from "../engine/datum";
 import { Atom } from "../engine/atom";
@@ -666,7 +666,6 @@ import "./mood_sources";
 import "./slippery";
 import "./emotes";
 import { loadEmotes } from "./emote";
-import { loadDiseaseVars } from "./disease/disease";
 import { loadJobs } from "./jobs";
 import { setExpFromDb, setDbPlayerFlags } from "./job_exp";
 import { loadAntagReputation } from "./antag_rep";
@@ -754,7 +753,7 @@ export async function bootGame() {
   info(`quirks: ${loadQuirks()}`);
   info(`mood events: ${loadMoodEvents()}`);
   info(`emotes: ${loadEmotes()}`);
-  info(`diseases: ${loadDiseaseVars()}`);
+  info(`diseases: ${subtypesOf("/datum/disease").length}`);
   info(`jobs: ${loadJobs()}`);
   const chem = loadReagents();
   registerSlimeReactions();

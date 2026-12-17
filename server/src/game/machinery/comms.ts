@@ -49,6 +49,14 @@ const enum SecurityLevel {
 /** get_area_name(A, TRUE) */
 
 const STATE_DEFAULT = 1, STATE_CALLSHUTTLE = 2, STATE_CANCELSHUTTLE = 3, STATE_MESSAGELIST = 4, STATE_VIEWMESSAGE = 5, STATE_DELMESSAGE = 6, STATE_STATUSDISPLAY = 7, STATE_ALERT_LEVEL = 8, STATE_CONFIRM_LEVEL = 9, STATE_TOGGLE_EMERGENCY = 10, STATE_PURCHASE = 11;
+/** The pages that make a sound when somebody opens them */
+const PAGE_SOUNDS: ReadonlyMap<number, string> = new Map([
+  [STATE_CALLSHUTTLE, "terminal_prompt"],
+  [STATE_CANCELSHUTTLE, "terminal_prompt"],
+  [STATE_MESSAGELIST, "terminal_prompt_confirm"],
+  [STATE_STATUSDISPLAY, "terminal_prompt_confirm"],
+  [STATE_TOGGLE_EMERGENCY, "terminal_prompt"],
+]);
 /** Deciseconds a console's board waits between messages to Central Command */
 const CC_COOLDOWN = 600;
 /** COMMUNICATION_COOLDOWN and COMMUNICATION_COOLDOWN_AI */
@@ -200,8 +208,12 @@ export class CommsConsole extends Computer implements UIHost {
   }
 
   // ---- the pages ----
+  /** The crew's pages that make a sound when drawn; the AI's don't */
+  uiInteracted(user: Mob) {
+    const sound = user instanceof Silicon ? undefined : PAGE_SOUNDS.get(this.state);
+    if (sound) this.playSound(`sound/machines/${sound}.ogg`, 50, false);
+  }
   uiData(user: Mob, depth = 0): { html: string } {
-    const sound = (s: string) => this.playSound(`sound/machines/${s}.ogg`, 50, false);
     let dat = "";
     if (SSshuttle.mode === ShuttleMode.Call) {
       const timeleft = SSshuttle.timeLeft();
@@ -246,17 +258,14 @@ export class CommsConsole extends Computer implements UIHost {
         break;
       case STATE_CALLSHUTTLE:
         dat += this.callShuttleForm(false);
-        sound("terminal_prompt");
         break;
       case STATE_CANCELSHUTTLE:
         dat += `<form name='cancelshuttle' id='cancelshuttle' data-act='cancelshuttle2' style='display: inline'>`;
         dat += `<BR>Are you sure you want to cancel the shuttle? [ <a href='#' data-submit='1'>Cancel</a> ]`;
-        sound("terminal_prompt");
         break;
       case STATE_MESSAGELIST:
         dat += "Messages:";
         this.messages.forEach((M, i) => (dat += `<BR>${op("viewmessage", M.title, { "message-num": i + 1 })}`));
-        sound("terminal_prompt_confirm");
         break;
       case STATE_VIEWMESSAGE:
         if (this.currmsg) {
@@ -279,7 +288,6 @@ export class CommsConsole extends Computer implements UIHost {
         break;
       case STATE_STATUSDISPLAY:
         dat += this.statusPage();
-        sound("terminal_prompt_confirm");
         break;
       case STATE_ALERT_LEVEL:
         dat += this.alertPage("securitylevel");
@@ -290,7 +298,6 @@ export class CommsConsole extends Computer implements UIHost {
         dat += `${op("swipeidseclevel", "Swipe ID")} to confirm change.<BR>`;
         break;
       case STATE_TOGGLE_EMERGENCY:
-        sound("terminal_prompt");
         dat += this.emergencyPage("");
         break;
       case STATE_PURCHASE:

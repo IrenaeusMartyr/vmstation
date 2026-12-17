@@ -72,10 +72,12 @@ export class LightBulb extends Item {
     return false;
   }
   override async attack(target: Mob, user: Mob) {
+    if (user.playerOnHelpIntent) return;
     await super.attack(target, user);
     this.shatter();
   }
   override attackObj(O: Obj, user: Mob) {
+    if (user.playerOnHelpIntent) return;
     super.attackObj(O, user);
     this.shatter();
   }

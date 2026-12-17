@@ -788,7 +788,7 @@ export class JudicialVisor extends Clothing {
       return;
     }
     this.updateStatus(isServant(user));
-    if (isServant(user)) user.addAction({ id: `visor${this.id}`, name: "Smite", icon: CLOCK_ICON, state: "visor", bg: "bg_clock", theme: "clockcult", use: (u) => this.toggleAim(u) });
+    if (isServant(user)) user.addAction({ id: `visor${this.id}`, name: "Smite", icon: CLOCK_ICON, state: "visor", bg: "bg_clock", use: (u) => this.toggleAim(u) });
     if (isCultist(user) && user instanceof Living) {
       user.toChat("<span class='heavy_brass'>\"Consider yourself judged, whelp.\"</span>");
       user.toChat("<span class='userdanger'>You suddenly catch fire!</span>");
@@ -1044,7 +1044,6 @@ export class ClockworkArmamentsAction extends InnateAction {
   override buttonIconState = "clockwork_armor";
   override backgroundIconState = "bg_clock";
   override checkFlags = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Conscious;
-  override buttontooltipstyle = "clockcult";
   cooldown = 0;
   /** Never replaced */
   private static readonly RATVARIAN_ARMOR = ["/obj/item/clothing/suit/armor/clockwork", "/obj/item/clothing/head/helmet/clockwork", "/obj/item/clothing/gloves/clockwork", "/obj/item/clothing/shoes/clockwork"];
@@ -1119,6 +1118,7 @@ export class RatvarianSpear extends ClockworkItem {
     return out;
   }
   override attack(target: Mob, user: Mob) {
+    if (user.playerOnHelpIntent) return;
     const r = super.attack(target, user);
     if (target instanceof Living && !target.destroyed && target.stat !== Stat.Dead && !antiMagicCheck(target, true, false, false, 0) && !isServant(target)) {
       let bonus = this.bonusBurn;
@@ -1170,7 +1170,6 @@ export class CallWeaponAction extends InnateAction {
   override buttonIconState = "ratvarian_spear";
   override backgroundIconState = "bg_clock";
   override checkFlags = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Conscious;
-  override buttontooltipstyle = "clockcult";
   cooldown = 0;
   /** The type of weapon to create */
   weaponType = "/obj/item/clockwork/weapon";

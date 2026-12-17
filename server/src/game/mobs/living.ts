@@ -1018,7 +1018,7 @@ export class Living extends Mob {
     const out: AlertEntry[] = [];
     for (const [id, type] of this.screenAlerts) {
       const v = resolvedVars(type);
-      const entry: AlertEntry = { id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: `${String(v.iconState ?? "default")}${this.screenAlertSeverity.get(id) || ""}`, name: String(v.name ?? "Alert"), desc: String(v.desc ?? ""), theme: v.alerttooltipstyle ? String(v.alerttooltipstyle) : undefined };
+      const entry: AlertEntry = { id, icon: String(v.icon ?? "icons/mob/screen_alert").replace(/\.dmi$/, ""), state: `${String(v.iconState ?? "default")}${this.screenAlertSeverity.get(id) || ""}`, name: String(v.name ?? "Alert"), desc: String(v.desc ?? "") };
       const own = this.screenAlertObjects.get(id);
       out.push(own ? { ...entry, ...own.hudEntry() } : entry);
     }

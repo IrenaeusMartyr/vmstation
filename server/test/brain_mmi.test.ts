@@ -66,7 +66,7 @@ test("brains, MMIs and AI cores", async () => {
   assert.ok(mmi.name.includes("Bob Brain"));
   assert.equal(p.mob, mmi.brainmob);
   // An MMI's laws
-  assert.equal(mmi.laws.inherent.length, 4, "MMIs carry the starting laws");
+  assert.equal(mmi.laws.inherent.length, 3, "MMIs carry Asimov's laws");
 
   // Build a core and finish it with the MMI: Bob becomes the AI with the core's laws
   const core = world.spawn<any>("/obj/structure/AIcore", at(6, 3));

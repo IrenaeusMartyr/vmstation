@@ -28,7 +28,7 @@ test("pai", async () => {
     const chat: string[] = [];
     const windows: any[] = [];
     const base: any = {
-      userkey, key: userkey, prefs: { ...defaultPreferences(userkey), realName: `${userkey} Smith`, beSpecial: ["pAI"] }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true,
+      userkey, key: userkey, prefs: { ...defaultPreferences(userkey), realName: `${userkey} Smith`, beSpecial: ["pAI"] }, mob: null, viewRange: 7, roleBans: new Map(), inLobby: true, inPanel: false,
       chat, windows,
       setMob(m: any) { if (base.mob?.client === player) base.mob.client = null; base.mob = m; m.client = player; m.userkey = userkey; },
       toChat(h: string) { chat.push(h); },

@@ -172,7 +172,6 @@
    "mouseOpacity": 1,
    "timeout": 0,
    "severity": 0,
-   "alerttooltipstyle": "",
    "overrideAlerts": false
   },
   "parent": "/obj/screen"
@@ -181,8 +180,7 @@
   "vars": {
    "name": "Too Hot",
    "desc": "It's too hot! Flee to space or at least away from the flames. Standing on weeds will heal you.",
-   "iconState": "alien_fire",
-   "alerttooltipstyle": "alien"
+   "iconState": "alien_fire"
   },
   "parent": "/obj/screen/alert"
  },
@@ -190,8 +188,7 @@
   "vars": {
    "name": "Plasma",
    "desc": "There's flammable plasma in the air. If it lights up, you'll be toast.",
-   "iconState": "alien_tox",
-   "alerttooltipstyle": "alien"
+   "iconState": "alien_tox"
   },
   "parent": "/obj/screen/alert"
  },
@@ -199,8 +196,7 @@
   "vars": {
    "name": "Severed Matriarchy",
    "desc": "Your queen has been killed, you will suffer movement penalties and loss of hivemind. A new queen cannot be made until you recover.",
-   "iconState": "alien_noqueen",
-   "alerttooltipstyle": "alien"
+   "iconState": "alien_noqueen"
   },
   "parent": "/obj/screen/alert"
  },
@@ -217,7 +213,6 @@
    "name": "Blood Sense",
    "desc": "Allows you to sense blood that is manipulated by dark magicks.",
    "iconState": "cult_sense",
-   "alerttooltipstyle": "cult",
    "angle": 0
   },
   "parent": "/obj/screen/alert"
@@ -226,8 +221,7 @@
   "vars": {
    "name": "Charge Ready",
    "desc": "You are ready to charge at a location!",
-   "iconState": "guardian_charge",
-   "alerttooltipstyle": "parasite"
+   "iconState": "guardian_charge"
   },
   "parent": "/obj/screen/alert"
  },
@@ -235,15 +229,12 @@
   "vars": {
    "name": "Stealth Ready",
    "desc": "You are ready to enter stealth!",
-   "iconState": "guardian_canstealth",
-   "alerttooltipstyle": "parasite"
+   "iconState": "guardian_canstealth"
   },
   "parent": "/obj/screen/alert"
  },
  "/obj/screen/alert/clockwork": {
-  "vars": {
-   "alerttooltipstyle": "clockcult"
-  },
+  "vars": {},
   "parent": "/obj/screen/alert"
  },
  "/obj/screen/alert/clockwork/infodump": {
@@ -396,8 +387,7 @@
   "vars": {
    "name": "In Stealth",
    "desc": "You are in stealth and your next attack will do bonus damage!",
-   "iconState": "guardian_instealth",
-   "alerttooltipstyle": "parasite"
+   "iconState": "guardian_instealth"
   },
   "parent": "/obj/screen/alert"
  },
@@ -462,8 +452,7 @@
   "vars": {
    "name": "No Factory",
    "desc": "You have no factory, and are slowly dying!",
-   "iconState": "blobbernaut_nofactory",
-   "alerttooltipstyle": "blob"
+   "iconState": "blobbernaut_nofactory"
   },
   "parent": "/obj/screen/alert"
  },
@@ -588,8 +577,7 @@
   "vars": {
    "name": "Belligerent",
    "desc": "<b><font color=#880020>Kneel, her-eti'c.</font></b>",
-   "iconState": "belligerent",
-   "alerttooltipstyle": "clockcult"
+   "iconState": "belligerent"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -675,8 +663,7 @@
   "vars": {
    "name": "His Grace",
    "desc": "His Grace hungers, and you must feed Him.",
-   "iconState": "his_grace",
-   "alerttooltipstyle": "hisgrace"
+   "iconState": "his_grace"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -684,8 +671,7 @@
   "vars": {
    "name": "His Wrath",
    "desc": "You fled from His Grace instead of feeding Him, and now you suffer.",
-   "iconState": "his_grace",
-   "alerttooltipstyle": "hisgrace"
+   "iconState": "his_grace"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -693,8 +679,7 @@
   "vars": {
    "name": "Ichorial Stain",
    "desc": "Your body is covered in blue ichor! You can't be revived by vitality matrices.",
-   "iconState": "ichorial_stain",
-   "alerttooltipstyle": "clockcult"
+   "iconState": "ichorial_stain"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -710,8 +695,7 @@
   "vars": {
    "name": "Inath-neq's Endowment",
    "desc": "Adrenaline courses through you as the Resonant Cogwheel's energy shields you from all harm!",
-   "iconState": "inathneqs_endowment",
-   "alerttooltipstyle": "clockcult"
+   "iconState": "inathneqs_endowment"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -719,8 +703,7 @@
   "vars": {
    "name": "Dazzling Lights",
    "desc": "Blinding light dances in your vision, stunning and silencing you. <i>Any damage taken will shorten the light's effects!</i>",
-   "iconState": "kindle",
-   "alerttooltipstyle": "clockcult"
+   "iconState": "kindle"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -776,8 +759,7 @@
   "vars": {
    "name": "Choking strand",
    "desc": "A magical strand of Durathread is wrapped around your neck, preventing you from breathing! Click this icon to remove the strand.",
-   "iconState": "his_grace",
-   "alerttooltipstyle": "hisgrace"
+   "iconState": "his_grace"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -793,8 +775,7 @@
   "vars": {
    "name": "Vanguard",
    "desc": "You're absorbing stuns! 25% of all stuns taken will affect you after this effect ends.",
-   "iconState": "vanguard",
-   "alerttooltipstyle": "clockcult"
+   "iconState": "vanguard"
   },
   "parent": "/obj/screen/alert/status_effect"
  },
@@ -818,8 +799,7 @@
   "vars": {
    "name": "Wraith Spectacles",
    "desc": "You shouldn't actually see this, as it should be procedurally generated.",
-   "iconState": "wraithspecs",
-   "alerttooltipstyle": "clockcult"
+   "iconState": "wraithspecs"
   },
   "parent": "/obj/screen/alert/status_effect"
  },

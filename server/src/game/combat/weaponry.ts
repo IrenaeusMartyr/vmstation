@@ -135,6 +135,7 @@ export class BaseballBat extends Item {
     return super.attackSelf(user);
   }
   override attack(target: Mob, user: Mob): unknown {
+    if (user.playerOnHelpIntent) return;
     const out = super.attack(target, user);
     const throwTarget = getEdgeTargetTurf(target, user.dir);
     if (this.homerunReady) {

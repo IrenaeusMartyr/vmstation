@@ -24,7 +24,6 @@ export interface RadialOptions {
   /** custom_check: checked every DEFAULT_CHECK_DELAY; false closes the menu */
   customCheck?: () => boolean;
   requireNear?: boolean;
-  tooltips?: boolean;
 }
 
 /** An atom's appearance as a choice's icon */
@@ -55,7 +54,6 @@ class RadialMenu {
   constructor(
     readonly user: Mob,
     public anchor: Atom,
-    private readonly tooltips: boolean,
     readonly customCheck: (() => boolean) | null,
   ) {}
 
@@ -104,7 +102,7 @@ class RadialMenu {
       const c = this.choices.get(id)!;
       return { id, name: c.name ?? c.key, px, py, image: c.image ?? null };
     });
-    return { id: this.id, anchor: this.anchor.id, elements, tooltips: this.tooltips, anim };
+    return { id: this.id, anchor: this.anchor.id, elements, anim };
   }
 
   show(anim: boolean) {
@@ -154,7 +152,7 @@ export async function showRadialMenu(user: Mob, anchor: Atom, choices: RadialCho
   if (!choices.length) return null;
   const uniqueid = opts.uniqueid ?? `defmenu_${user.id}_${anchor.id}`;
   if (radialMenus.has(uniqueid)) return null;
-  const menu = new RadialMenu(user, anchor, !!opts.tooltips, opts.customCheck ?? null);
+  const menu = new RadialMenu(user, anchor, opts.customCheck ?? null);
   radialMenus.set(uniqueid, menu);
   byId.set(menu.id, menu);
   if (opts.radius) menu.radius = opts.radius;
@@ -185,7 +183,7 @@ export class PersistentRadialMenu extends RadialMenu {
     private readonly onPick: (choice: string | null) => void,
     radius: number,
   ) {
-    super(user, anchor, false, null);
+    super(user, anchor, null);
     this.radius = radius;
     this.checkScreenBorder();
     this.setChoices(choices);

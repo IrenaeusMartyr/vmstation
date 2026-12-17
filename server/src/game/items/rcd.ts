@@ -310,7 +310,7 @@ export class Rcd extends Construction implements UIHost {
   }
   /** The menus' custom_check = check_menu(), require_near and tooltips */
   private menuOptions(user: Mob) {
-    return { customCheck: () => this.checkMenu(user), requireNear: true, tooltips: true };
+    return { customCheck: () => this.checkMenu(user), requireNear: true };
   }
 
   /** change_computer_dir() */

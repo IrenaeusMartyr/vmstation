@@ -323,7 +323,7 @@ export class Rack extends Structure {
   /** attack_hand(): kicked, by anyone standing on two legs */
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;
-    if (!(user instanceof Living) || user.lying || user.getNumLegs() < 2) return false;
+    if (!(user instanceof Living) || user.lying || user.getNumLegs() < 2 || user.playerOnHelpIntent) return false;
     user.changeNextMove(CLICK_CD_MELEE);
     user.doAttackAnimation(this, null, "kick");
     user.visibleMessage(`<span class='danger'>${e(user.name)} kicks ${e(this.name)}.</span>`, undefined, undefined, undefined, COMBAT_MESSAGE_RANGE);

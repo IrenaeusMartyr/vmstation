@@ -157,6 +157,11 @@ export class Mob extends Movable {
   realName = "";
   stat: Stat = Stat.Conscious;
   intent: Intent = Intent.Help;
+  /** A player on help intent, who strikes nothing with a held item or a kick. The original only asks this of some
+   *  objects. Mobs without a player hit whatever their own routine sends them at */
+  get playerOnHelpIntent(): boolean {
+    return this.intent === Intent.Help && !!this.client;
+  }
   /** possible_a_intents: the intents the intent hotkeys pick and cycle through. Null for mobs without any */
   possibleAIntents: Intent[] | null = null;
   /** What a_intent_change() overrides do once the intent has changed (a hivebot's alert light) */
@@ -1041,7 +1046,7 @@ export class Mob extends Movable {
   actionButtons(): NonNullable<HudPacket["actions"]> {
     if (this.actionButtonsHidden) return [];
     return this.actions.map((a, i) => ({
-      id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, desc: a.desc, theme: a.theme,
+      id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false,
       loc: a.moved || buttonNumberToScreenCoords(i + 1),
     }));
   }
@@ -1192,9 +1197,7 @@ export interface MobAction {
   bg?: string;
   /** IsAvailable(): an unavailable button is tinted red */
   isAvailable?(m: Mob): boolean;
-  /** desc and buttontooltipstyle: the button's tooltip */
   desc?: string;
-  theme?: string;
   use(m: Mob): void;
   /** The button's id among the owner's buttons of the same name, what its remembered place is saved under */
   buttonId?: number;

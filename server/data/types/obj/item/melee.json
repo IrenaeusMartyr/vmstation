@@ -49,8 +49,7 @@
   "vars": {
    "name": "slimy boneblade",
    "desc": "What remains of the bones in your arm. Incredibly sharp, and painful for both you and your opponents.",
-   "force": 15,
-   "forceString": "painful"
+   "force": 15
   },
   "parent": "/obj/item/melee/arm_blade"
  },
@@ -620,8 +619,7 @@
    "wClass": 4,
    "force": 0.001,
    "armourPenetration": 1000,
-   "balanced": 1,
-   "forceString": "INFINITE"
+   "balanced": 1
   },
   "parent": "/obj/item/melee"
  },

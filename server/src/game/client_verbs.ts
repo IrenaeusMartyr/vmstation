@@ -264,23 +264,6 @@ addVerb({ name: "add_memory", label: "Add Note", category: "IC", run: async (p, 
   M.mind.storeMemory(sanitize(msg.slice(0, MAX_MESSAGE_LEN - 1)));
 } });
 addVerb({ name: "colorooc", label: "Set Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => void colorOoc(p) });
-// etips.dm: the examine tooltips on inventory items
-addVerb({ name: "toggle_tips", label: "Toggle Examine Tooltips", category: "Preferences", run: (p) => {
-  p.prefs.enableTips = !p.prefs.enableTips;
-  savePreferences(p);
-  p.mob?.updateHud();
-  p.toChat(`<span class='danger'>Examine tooltips ${p.prefs.enableTips ? "en" : "dis"}abled.</span>`);
-} });
-addVerb({ name: "change_tip_delay", label: "Set Examine Tooltip Delay", category: "Preferences", run: async (p) => {
-  if (!p.mob) return;
-  const raw = await prompts.text(p.mob, "Enter tooltip delay", "Enter the tooltip delay in milliseconds (default: 500)", 10);
-  // text2num(): anything that isn't a number is no delay at all
-  const indelay = raw === null ? Number.NaN : Number.parseFloat(raw);
-  p.prefs.tipDelay = Number.isFinite(indelay) ? indelay : 0;
-  savePreferences(p);
-  p.mob.updateHud();
-  p.toChat(`<span class='danger'>Tooltip delay set to ${Number.isFinite(indelay) ? indelay : ""} milliseconds.</span>`);
-} });
 
 // Admin verbs
 addVerb({ name: "toggleooc", label: "Toggle OOC", category: "Server", rights: R_ADMIN, run: (p) => toggleOocVerb(p) });

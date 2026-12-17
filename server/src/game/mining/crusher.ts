@@ -123,6 +123,7 @@ export class KineticCrusher extends TwoHanded {
       for (const h of [...user.held]) if (h) user.dropItem?.(h);
       return;
     }
+    if (user.playerOnHelpIntent) return;
     const before = target instanceof Living ? target.health : 0;
     super.attack(target, user);
     if (!(target instanceof Living)) return;

@@ -524,38 +524,6 @@
   },
   "parent": "/datum/disease"
  },
- "/datum/disease/parrot_possession": {
-  "vars": {
-   "name": "Parrot Possession",
-   "maxStages": 1,
-   "spreadText": "Paranormal",
-   "spreadFlags": 1,
-   "diseaseFlags": 1,
-   "cureText": "Holy Water.",
-   "cures": [
-    {
-     "$type": "/datum/reagent/water/holywater"
-    }
-   ],
-   "cureChance": 20,
-   "agent": "Avian Vengence",
-   "viableMobtypes": [
-    {
-     "$type": "/mob/living/carbon/human"
-    }
-   ],
-   "desc": "Subject is possessed by the vengeful spirit of a parrot. Call the priest.",
-   "severity": "Medium",
-   "infectableBiotypes": [
-    "organic",
-    "undead",
-    "inorganic",
-    "robotic"
-   ],
-   "bypassesImmunity": true
-  },
-  "parent": "/datum/disease"
- },
  "/datum/disease/pierrot_throat": {
   "vars": {
    "name": "Pierrot's Throat",

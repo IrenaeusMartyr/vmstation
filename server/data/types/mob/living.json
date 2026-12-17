@@ -10048,20 +10048,6 @@
   },
   "parent": "/mob/living/simple_animal/parrot"
  },
- "/mob/living/simple_animal/parrot/Poly/ghost": {
-  "vars": {
-   "name": "The Ghost of Poly",
-   "desc": "Doomed to squawk the Earth.",
-   "color": "#FFFFFF77",
-   "speakChance": 20,
-   "statusFlags": 16,
-   "incorporealMove": 1,
-   "butcherResults": {
-    "/obj/item/ectoplasm": 1
-   }
-  },
-  "parent": "/mob/living/simple_animal/parrot/Poly"
- },
  "/mob/living/simple_animal/parrot/clock_hawk": {
   "vars": {
    "name": "clock hawk",

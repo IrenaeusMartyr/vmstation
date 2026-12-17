@@ -750,8 +750,7 @@
     "fire": 100,
     "acid": 100
    },
-   "resistanceFlags": 34,
-   "forceString": "LORD SINGULOTH HIMSELF"
+   "resistanceFlags": 34
   },
   "parent": "/obj/item/twohanded"
  },

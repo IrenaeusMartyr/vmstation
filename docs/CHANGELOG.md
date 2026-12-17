@@ -254,3 +254,12 @@ Welcome to /vm/station!
 - **bugfix** admins: the traitor panel button in the player panel works.
 - **rscadd** hosts: the installation wizard and the settings questionnaire ask about VPN detection, whether players hear of second accounts, and your Monero address. a dash clears an answer you gave before.
 - **rscadd** hosts: choose how many days or rounds of old logs and database records to keep. bans, notes, characters and playtime are never deleted.
+- **bugfix** the jobs in Occupation Preferences are black on their colours again, and how much you want them is on white.
+- **rscdel** nothing pops up over your buttons, alerts and menus any more. the name is at the bottom left of the map, and shift-clicking an alert tells you what it means.
+- **bugfix** a window covers its grille: walking into it touches the glass, not the electrified metal behind it.
+- **tweak** you can't hit anything on help intent, with an item or with your foot.
+- **bugfix** the ID console only beeps when somebody uses it. the same for the prisoner management and communications consoles.
+- **bugfix** ghosts orbit the whole of a big thing like the singularity, not a small circle in the middle of it, and keep up as it grows.
+- **tweak** the supermatter counts down to its gravitational implosion.
+- **rscdel** the ghost of Poly is gone, and with it the endless gibbing when the singularity ate it.
+- **bugfix** everything in the uplink's sale is actually cheaper. prices round down.

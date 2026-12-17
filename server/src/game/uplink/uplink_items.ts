@@ -322,8 +322,9 @@ function createUplinkSales(num: number, categoryName: SaleCategory, limitedStock
     // Tough love for nuke ops
     if (A.cost >= 20) discount *= 0.5;
     A.category = categoryName;
-    A.cost = Math.max(Math.round(A.cost * discount), 1);
-    A.name += ` (${Math.round(((A.initialCost - A.cost) / A.initialCost) * 100)}% off!)`;
+    // round() with one argument rounds down
+    A.cost = Math.max(Math.floor(A.cost * discount), 1);
+    A.name += ` (${Math.floor(((A.initialCost - A.cost) / A.initialCost) * 100)}% off!)`;
     A.desc += ` Normally costs ${A.initialCost} TC. All sales final. ${pick(SALE_DISCLAIMERS)}`;
     A.item = I.item;
     category.set(A.name, A);

@@ -39,7 +39,7 @@ test("pet carrier", async () => {
   assert.ok(carrier.locked, "locked");
   carrier.attackSelf(h);
   assert.ok(!carrier.open, "a locked door stays shut");
-  mouse.client = {};
+  mouse.client = { queueHud() {} };
   await carrier.containerResist(mouse);
   assert.ok(!carrier.locked && mouse.loc === carrier, "lock popped, still inside");
   // Unlocked: moving pushes the door open, moving again climbs out

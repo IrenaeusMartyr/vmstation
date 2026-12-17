@@ -166,7 +166,7 @@ export class CultBastard extends TwoHanded {
     }
     this.force = 35;
     user.addAction({ id: `bastard_dash_${this.id}`, name: "Rend the Veil", icon: "icons/mob/actions/actions_cult", state: "phaseshift", use: () => this.attackSelf(user) });
-    user.addAction({ id: `bastard_spin_${this.id}`, name: "Geometer's Fury", icon: "icons/mob/actions/actions_cult", state: "sintouch", bg: "bg_demon", theme: "cult", use: () => this.spin(user) });
+    user.addAction({ id: `bastard_spin_${this.id}`, name: "Geometer's Fury", icon: "icons/mob/actions/actions_cult", state: "sintouch", bg: "bg_demon", use: () => this.spin(user) });
   }
   override dropped(user: Mob) {
     super.dropped(user);

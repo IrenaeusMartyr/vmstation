@@ -42,7 +42,6 @@ export abstract class Action extends Datum {
   name = "Generic Action";
   desc: string | null = null;
   checkFlags: number = ActionCheck.None;
-  buttontooltipstyle = "";
   backgroundIconState = "bg_default";
   /** icon_icon: the file of the action's own icon */
   iconIcon = "icons/mob/actions";
@@ -117,7 +116,6 @@ export abstract class Action extends Datum {
     b.icon = this.iconIcon;
     b.state = this.buttonIconState;
     b.bg = this.backgroundIconState;
-    b.theme = this.buttontooltipstyle || undefined;
   }
 }
 

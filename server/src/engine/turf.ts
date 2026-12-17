@@ -305,14 +305,16 @@ export class Turf extends Atom {
     return true;
   }
 
-  /** First thing that'd stop `mover` entering from `from`. null if the coast is clear */
+  /** What `mover` would bump into entering from `from`: the turf itself, else something on the turf's border, else
+   *  whatever is on top (a window covers its grille). null if the coast is clear */
   blockerFor(mover: Movable, from: Turf | null): Atom | null {
     if (!this.canPass(mover, this, from)) return this;
+    let firstbump: Atom | null = null;
     for (const thing of this.contents) {
-      if (thing === mover) continue;
-      if (!thing.canPass(mover, this, from)) return thing;
+      if (thing === mover || thing === mover.loc || thing.canPass(mover, this, from)) continue;
+      if (!firstbump || ((thing.layer > firstbump.layer || thing.flags1 & ON_BORDER_1) && !(firstbump.flags1 & ON_BORDER_1))) firstbump = thing;
     }
-    return null;
+    return firstbump;
   }
 
   /** is there something dense here (besides `except`)? */

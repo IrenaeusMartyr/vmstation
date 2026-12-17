@@ -69,6 +69,7 @@
 .win.theme-browser .browse-page .good { color: #00ff00; }
 .win.theme-browser .browse-page .average { color: #d09000; }
 .win.theme-browser .browse-page .bad { color: #ff0000; }
+.win.theme-browser .browse-page .dark { color: #000; }
 .win.theme-browser .browse-page table { border-collapse: collapse; }
 
 /* The DNA console (html/browser/scannernew.css) */

@@ -238,9 +238,6 @@ export interface Preferences {
   ignoring: string[];
   /** preferred_map: the map counted for this player in map rotation and map votes they sit out */
   preferredMap: string | null;
-  /** enable_tips / tip_delay: examine tooltips on inventory items, and how long (milliseconds) before they show */
-  enableTips: boolean;
-  tipDelay: number;
   /** chat_on_map, max_chat_length, see_chat_non_mob: runechat over speakers' heads, how long, and for things too */
   chatOnMap: boolean;
   maxChatLength: number;
@@ -343,8 +340,6 @@ export function defaultPreferences(name: string): Preferences {
     deadminSilicon: false,
     ignoring: [],
     preferredMap: null,
-    enableTips: true,
-    tipDelay: 500,
     chatOnMap: true,
     maxChatLength: 110,
     seeChatNonMob: true,
@@ -685,7 +680,7 @@ export class Player {
       this.hudDirty = false;
       const hud = this.mob.hudData();
       if (this.screen.size) hud.screenObjs = [...(hud.screenObjs ?? []), ...[...this.screen.values()].map(({ click: _click, ...o }) => o)];
-      this.send(S2C.hud, { ...hud, actionToggle: this.mob.actionToggleData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null, tips: { enabled: this.prefs.enableTips, delay: this.prefs.tipDelay } } satisfies HudPacket);
+      this.send(S2C.hud, { ...hud, actionToggle: this.mob.actionToggleData(), fullscreens: this.mob.fullscreenData(), hudStyle: this.mob.hudVersion, hotkeyUiHidden: this.mob.hotkeyUiHidden, clientColour: this.mob.clientColours[0]?.colour ?? null } satisfies HudPacket);
     }
     // stat panel every second-ish
     if (++this.statTick % 20 === 0) {

@@ -16,7 +16,7 @@ test("radial menus", async () => {
   for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density) { floor = t; break; }
   const H = world.spawn<any>("/mob/living/carbon/human", floor);
   const sent: any[] = [];
-  const client: any = new Proxy({ prefs: {}, mob: H, send: (k: string, p: any) => k === S2C.radial && sent.push(p) } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const client: any = new Proxy({ prefs: { actionButtonsScreenLocs: {} }, mob: H, send: (k: string, p: any) => k === S2C.radial && sent.push(p) } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   H.client = client;
   const tick = () => new Promise((r) => setTimeout(r, 60));
 
@@ -50,7 +50,7 @@ test("radial menus", async () => {
   const picking = consoleObj.selectDisguise(H);
   await tick();
   const menu = sent.at(-1);
-  assert.ok(menu.tooltips && menu.elements[0].name === "Test Subject" && menu.elements[0].image.length > 0, "a specimen's look");
+  assert.ok(menu.elements[0].name === "Test Subject" && menu.elements[0].image.length > 0, "a specimen's look");
   await handleUIAction(client, "radial", "choose", { menu: menu.id, choice: menu.elements[0].id });
   await picking;
   assert.equal(vest.disguise?.name, "Test Subject");

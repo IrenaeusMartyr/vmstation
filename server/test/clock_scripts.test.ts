@@ -114,7 +114,9 @@ test("clockwork scripts", async () => {
   const vit = cc.clockState.vitality;
   crew.forceMove(at(4));
   s.forceMove(at(3));
+  s.intent = "harm";
   spear.attack(crew, s);
+  s.intent = "help";
   assert.ok(cc.clockState.vitality > vit, "vitality from the blow");
   spear.throwImpact(crew);
   assert.ok(spear.destroyed && binding.cooldown > Date.now(), "thrown and broken, reforming");

@@ -27,7 +27,7 @@ test("traitor", async () => {
     }
   }
   assert.ok(floor, "an open floor");
-  const stub = (prefs: Record<string, unknown>) => new Proxy({ roleBans: new Map(), prefs } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  const stub = (prefs: Record<string, unknown>) => new Proxy({ roleBans: new Map(), prefs: { actionButtonsScreenLocs: {}, ...prefs } } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   const chat = new Map<any, string[]>();
   const human = (name: string, uplinkSpawnLoc = UplinkSpawnLoc.Pda) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);

@@ -173,8 +173,6 @@ export class Item extends Obj {
 
   wClass = WEIGHT_CLASS_NORMAL;
   force = 0;
-  /** force_string: the tooltip's word for how hard it hits, set by the type to override set_force_string() */
-  forceString = "";
   damtype: DamageType = "brute";
   attackVerb: string[] | null = null;
   hitsound: string | null = null;
@@ -442,11 +440,11 @@ export class Item extends Obj {
     return !!this.toolBehaviour && target.toolAct(user, this, this.toolBehaviour);
   }
 
-  /** attack_obj(): hitting an obj that can be hit with us, whatever the intent. The click goes on to afterattack() */
+  /** attack_obj(): hitting an obj that can be hit with us. The click goes on to afterattack() */
   attackObj(O: Obj, user: Mob): void {
     // COMSIG_ITEM_ATTACK_OBJ
     world.events.emit("itemAttackObj", this, O, user);
-    if (this.itemFlags & NOBLUDGEON) return;
+    if (this.itemFlags & NOBLUDGEON || (this.force && user.playerOnHelpIntent)) return;
     user.changeNextMove(CLICK_CD_MELEE);
     user.doAttackAnimation(O);
     O.attackedBy(this, user);
@@ -458,7 +456,7 @@ export class Item extends Obj {
     let noAttack = false;
     for (const handler of itemAttackHandlers) if (handler(this, target, user)) noAttack = true;
     if (noAttack) return;
-    if (this.itemFlags & NOBLUDGEON) return;
+    if (this.itemFlags & NOBLUDGEON || (this.force && user.playerOnHelpIntent)) return;
     if (this.force && (user as Mob & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.Pacifism)) {
       user.toChat("<span class='warning'>You don't want to harm other living beings!</span>");
       return;
@@ -671,25 +669,7 @@ export class Item extends Obj {
     return ["", "tiny", "small", "normal-sized", "bulky", "huge", "gigantic"][this.wClass] ?? "weird";
   }
 
-  /** set_force_string(): how hard it hits, in words (twelve, a toolbox, is robust) */
-  private forceWords(): string {
-    const f = this.force;
-    if (f >= 0 && f <= 4) return "very low";
-    if (f >= 4 && f <= 7) return "low";
-    if (f >= 7 && f <= 10) return "medium";
-    if (f >= 10 && f <= 11) return "high";
-    if (f >= 11 && f <= 20) return "robust";
-    if (f >= 20 && f <= 25) return "very robust";
-    return "exceptionally robust";
-  }
-
-  /** openTip(): the examine tooltip's text, the description and the force (or the type's own word for it) */
-  tipContent(): string {
-    if (this.forceString) return `${this.desc ?? ""}<br><b>Force:</b> ${this.forceString}`;
-    return `${this.desc ?? ""}<br>${this.force ? `<b>Force:</b> ${this.forceWords()}` : ""}`;
-  }
-
-  /** The item as an inventory slot or storage box shows it, with its tooltip */
+  /** The item as an inventory slot or storage box shows it */
   hudItem() {
     return {
       id: this.id,
@@ -698,7 +678,6 @@ export class Item extends Obj {
       state: this.iconState,
       overlays: this.overlays.length ? this.overlays : undefined,
       color: this.color ?? undefined,
-      tip: this.tipContent(),
       maptext: this.maptext ?? undefined,
       maptextAt: this.maptextAt ?? undefined,
     };

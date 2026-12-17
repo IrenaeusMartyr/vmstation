@@ -434,8 +434,8 @@ function previewIcon(p: Player): WindowPreview | null {
 
 // ---- the windows ----
 
-const link = (label: string, params: Record<string, unknown>, on = false, right?: Record<string, unknown>) =>
-  `<a href='#' data-act='link' data-p='${e(JSON.stringify(params))}'${right ? ` data-ract='link' data-rp='${e(JSON.stringify(right))}'` : ""}${on ? " class='linkOn'" : ""}>${label}</a>`;
+const link = (label: string, params: Record<string, unknown>, on = false, right?: Record<string, unknown>, white = false) =>
+  `<a href='#' data-act='link' data-p='${e(JSON.stringify(params))}'${right ? ` data-ract='link' data-rp='${e(JSON.stringify(right))}'` : ""}${on ? " class='linkOn'" : white ? " class='white'" : ""}>${label}</a>`;
 const swatch = (colour: string) => `<span style='border: 1px solid #161616; background-color: ${e(colour)};'>&nbsp;&nbsp;&nbsp;</span>`;
 const APPEARANCE_CATEGORY_COLUMN = "<td valign='top' width='14%'>";
 const MAX_MUTANT_ROWS = 4;
@@ -773,7 +773,7 @@ function setChoices(p: Player, limit = 17, splitJobs = ["Chief Engineer"], width
       }
       // Overflow is special
       const shown = rank === overflow ? (pr.jobPrefs[overflow] === "low" ? "<font color=green>Yes</font>" : "<font color=red>No</font>") : `<font color=${colour}>${label}</font>`;
-      html += `${link(shown, { preference: "job", task: "setJobLevel", level: upper, text: rank }, false, { preference: "job", task: "setJobLevel", level: lower, text: rank })}</td></tr>`;
+      html += `${link(shown, { preference: "job", task: "setJobLevel", level: upper, text: rank }, false, { preference: "job", task: "setJobLevel", level: lower, text: rank }, true)}</td></tr>`;
     }
     // Finish the column so it is even
     if (lastJob) for (let i = 1; i < limit - index; i++) html += `<tr bgcolor='${lastJob.selectionColor}'><td width='60%' align='right'>&nbsp</td><td>&nbsp</td></tr>`;

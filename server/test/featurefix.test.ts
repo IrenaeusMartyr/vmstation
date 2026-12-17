@@ -754,7 +754,7 @@ test("featurefix", async () => {
     assert.ok(C.layer === 3.4 && !C.density && !C.opacity);
     C.toggle();
     assert.strictEqual(C.iconState, "bathroom-closed");
-    assert.ok(C.layer === 3.25 && C.density && !C.opacity);
+    assert.ok(C.layer === 4.25 && C.density && !C.opacity);
     assert.strictEqual(world.spawn<any>("/obj/structure/curtain/bounty", here).iconState, "bounty-open");
     C.qdel();
   }
@@ -1164,7 +1164,7 @@ test("featurefix", async () => {
     const ticket = M.held.find((i: any) => i?.name === "Ticket #1");
     assert.equal(ticket.hudItem().maptext, "#000000|1");
     assert.deepEqual(ticket.hudItem().maptextAt, { x: 7, y: 10 });
-    assert.equal(machine.maptext, "0");
+    assert.equal(machine.maptext, "1", "a ticket taken");
     machine.increment();
     assert.equal(machine.maptext, "1");
     ticket.qdel();

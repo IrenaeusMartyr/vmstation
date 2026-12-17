@@ -221,12 +221,10 @@ export class MapScene extends Phaser.Scene {
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => this.onPointerUp(p));
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       this.mouseDrag(p);
-      this.hud.hover(p);
+      this.radial.hover(p.worldX, p.worldY);
       this.hoverHint(p);
-      this.radial.hover(p.worldX, p.worldY, p.event instanceof MouseEvent ? p.event.clientX : p.x, p.event instanceof MouseEvent ? p.event.clientY : p.y);
     });
     this.input.on("gameout", () => {
-      this.hud.hover(null);
       this.setHoverName("");
     });
     this.scale.on("resize", () => this.layoutCameras());
@@ -1393,7 +1391,8 @@ export class MapScene extends Phaser.Scene {
   private hoverName = "";
   private hoverHint(p: Phaser.Input.Pointer) {
     const hudHit = this.hud.pick(p);
-    if (hudHit) return this.setHoverName(hudHit.itemId ? this.atoms.get(hudHit.itemId)?.snap.name ?? hudHit.el.tip?.title ?? "" : "");
+    if (hudHit) return this.setHoverName((hudHit.itemId && this.atoms.get(hudHit.itemId)?.snap.name) || hudHit.el.label || "");
+    if (this.radial.hoveredName) return this.setHoverName(this.radial.hoveredName);
     this.setHoverName(this.pick(p)?.snap.name ?? "");
   }
   private setHoverName(name: string) {

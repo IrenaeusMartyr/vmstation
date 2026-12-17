@@ -293,7 +293,7 @@ export class ClockworkSlab extends ClockworkItem {
     this.quickbound.forEach((path, i) => {
       const s = path ? scriptureInfo(path) : null;
       if (!s) return;
-      m.addAction({ id: `clockbind${this.id}_${i + 1}`, name: `${s.name} (${i + 1})`, desc: s.quickbindDesc, icon: CLOCK_ICON, state: s.name, bg: "bg_clock", theme: "clockcult", isAvailable: (u) => isServant(u) && u.holds(this), use: (u) => void this.reciteScripture(this.quickbound[i], u) });
+      m.addAction({ id: `clockbind${this.id}_${i + 1}`, name: `${s.name} (${i + 1})`, desc: s.quickbindDesc, icon: CLOCK_ICON, state: s.name, bg: "bg_clock", isAvailable: (u) => isServant(u) && u.holds(this), use: (u) => void this.reciteScripture(this.quickbound[i], u) });
     });
   }
   override equipped(user: Mob, slot: string) {

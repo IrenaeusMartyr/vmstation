@@ -272,9 +272,8 @@ export interface UIWindowPacket {
 
 export interface HudSlot {
   slot: string;          // "l_hand", "r_hand", "head", "back" etc
-  /** tip: the examine tooltip's text (openTip: the description and how hard it hits) */
   /** count: a storage box standing for this many of a kind (display_numerical_stacking) */
-  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; color?: Overlay["color"]; tip?: string; count?: number; maptext?: string; maptextAt?: { x: number; y: number } };
+  item?: { id: number; name: string; icon: string; state: string; overlays?: Overlay[]; color?: Overlay["color"]; count?: number; maptext?: string; maptextAt?: { x: number; y: number } };
   /** The slot's screen_loc, for a HUD that puts it somewhere other than its usual place (the dextrous guardian's
    *  internal storage at ui_id) */
   loc?: string;
@@ -305,7 +304,7 @@ export interface HudPacket {
   /** Which hud kind to draw. "human", "ghost", "silicon", "lobby", "none" */
   kind?: string;
   /** alerts down the right side. Like "oxy", "hot", "cold", "buckled" */
-  alerts?: { id: string; icon: string; state: string; name: string; desc: string; dir?: number; overlay?: { icon: string; state: string }; theme?: string; angle?: number; image?: { icon: string; state: string; color?: string; px?: number; py?: number; crop?: [number, number, number, number] }[] }[];
+  alerts?: { id: string; icon: string; state: string; name: string; desc: string; dir?: number; overlay?: { icon: string; state: string }; angle?: number; image?: { icon: string; state: string; color?: string; px?: number; py?: number; crop?: [number, number, number, number] }[] }[];
   /** Ghosts: draw the ghost buttons (jump to mob, orbit, re-enter corpse, teleport, pAI) */
   ghostButtons?: boolean;
   /** Screen objects placed by their original screen_loc ("WEST:6,SOUTH:5", "CENTER-3:14,SOUTH:5", "EAST-1:28,CENTER:17"),
@@ -313,11 +312,9 @@ export interface HudPacket {
   screenObjs?: { id: string; icon: string; state: string; loc: string; name: string; desc?: string; text?: string; textColor?: string; clickable?: boolean; angle?: number; dir?: number }[];
   /** Action buttons along the top (toggle flashlight, use internals...) */
   /** Action buttons (datum/action): bg is the background state, unavailable tints the button red as UpdateButtonIcon() does */
-  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; desc?: string; theme?: string; loc?: string }[];
+  actions?: { id: string; name: string; icon: string; state: string; bg?: string; unavailable?: boolean; loc?: string }[];
   /** hide_actions_toggle: where it sits, and whether the buttons are hidden (it shows "show" then); null off the screen */
   actionToggle?: { loc: string; hidden: boolean } | null;
-  /** enable_tips and tip_delay (milliseconds): examine tooltips on the items in your inventory */
-  tips?: { enabled: boolean; delay: number };
   /** The fullscreen overlays (mob.screens), each drawn over the view in layer order. tiled: screen_loc WEST,SOUTH to
    *  EAST,NORTH rather than one image stretched over the view. fade: being cleared, alpha to 0 over this many
    *  deciseconds */
@@ -469,8 +466,6 @@ export interface RadialPacket {
   id: number;
   anchor?: number;
   elements?: { id: string; name: string; px: number; py: number; image: Overlay[] | null; next?: boolean }[];
-  /** Show the choice names as tooltips */
-  tooltips?: boolean;
   /** The entry animation: each slice grows out from the middle */
   anim?: boolean;
   close?: boolean;

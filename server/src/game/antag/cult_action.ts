@@ -12,7 +12,6 @@ function ownerIsCultist(owner: unknown): boolean {
 export abstract class CultAction extends InnateAction {
   override iconIcon = "icons/mob/actions/actions_cult";
   override backgroundIconState = "bg_demon";
-  override buttontooltipstyle = "cult";
   override checkFlags = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Conscious;
 
   override isAvailable(): boolean {

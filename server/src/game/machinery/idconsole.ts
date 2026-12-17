@@ -250,8 +250,10 @@ export class IdConsole extends Computer implements UIHost {
   }
 
   // ---- the page ----
-  uiData(_user: Mob) {
+  uiInteracted() {
     this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+  }
+  uiData(_user: Mob) {
     const a = (choice: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${choice}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
     let dat = "";
     if (this.mode === CardMode.Manifest) {

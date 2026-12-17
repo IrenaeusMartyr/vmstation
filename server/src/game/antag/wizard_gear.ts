@@ -46,6 +46,7 @@ export class Mjolnir extends TwoHanded {
     if (edge) target.throwAt(edge, 200, 4, this);
   }
   override attack(target: Mob, user: Mob) {
+    if (user.playerOnHelpIntent) return;
     super.attack(target, user);
     if (this.wielded && target instanceof Living) {
       this.playSound("sparks", 50, true);

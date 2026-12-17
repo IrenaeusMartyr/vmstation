@@ -129,6 +129,7 @@ export class Grille extends Structure {
   }
   override attackHand(user: Mob): boolean {
     if (super.attackHand(user)) return true;
+    if (user.playerOnHelpIntent) return false;
     user.changeNextMove(CLICK_CD_MELEE);
     user.doAttackAnimation(this, null, "kick");
     user.visibleMessage(`<span class='warning'>${e(user.name)} hits ${e(this.name)}.</span>`, undefined, undefined, undefined, COMBAT_MESSAGE_RANGE);
