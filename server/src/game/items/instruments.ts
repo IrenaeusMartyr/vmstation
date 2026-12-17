@@ -11,7 +11,7 @@ import { Structure } from "../objects/structures";
 import { TICK_LAG } from "../../engine/datum";
 import { Trait } from "../../engine/traits";
 import { initial } from "../../engine/typetree";
-import { soundFile, soundFileExists } from "../../engine/sound_files";
+import { soundFileExists } from "../../engine/sound_files";
 import { addFingerprint } from "../forensics";
 import { applyStatus } from "../status_effects";
 import { Living } from "../mobs/living";
@@ -24,6 +24,7 @@ import { ItemAction } from "../action";
 import { Human } from "../mobs/human";
 import { speciesTypeOf } from "../mobs/species";
 import { fullyReplaceCharacterName, MAX_NAME_LEN } from "../mobs/naming";
+import { playSoundLocal } from "../../engine/sound";
 
 const e = escapeHtml;
 /** MUSICIAN_HEARCHECK_MINDELAY: deciseconds between working out who can hear the instrument */
@@ -93,7 +94,7 @@ export class Song {
     for (const M of this.hearingMobs ?? []) {
       if (user instanceof Living && user.hasTrait(Trait.Musician) && M instanceof Living) applyStatus(M, "good_music");
       if (!M.client?.prefs.hearInstruments) continue;
-      M.client.playSoundLocal({ file: soundFile(soundfile), volume: 100, x: source.x, y: source.y });
+      playSoundLocal(M, source, soundfile, 100, false, { falloff: 5 });
     }
   }
 

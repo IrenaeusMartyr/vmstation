@@ -217,7 +217,7 @@ class ElectricGland extends Gland {
     const o = this.owner;
     if (!o) return;
     o.visibleMessage(`<span class='danger'>${e(o.name)}'s skin starts emitting electric arcs!</span>`, "<span class='warning'>You feel electric energy building up inside you!</span>");
-    o.getTurf()?.playSound("sparks", 100, true);
+    o.getTurf()?.playSound("sparks", 100, true, -1);
     this.addTimer(() => this.zap(), rand(30, 100));
   }
   zap() {
@@ -314,7 +314,7 @@ class HealGland extends Gland {
     const o = this.owner as Human;
     if (limb) {
       o.visibleMessage(`<span class='warning'>${e(o.name)}'s ${e(limb.name)} suddenly detaches from ${pronounTheir(o)} body!</span>`, `<span class='userdanger'>Your ${e(limb.name)} suddenly detaches from your body!</span>`);
-      o.playSound(pick(["sound/misc/desceration-01.ogg", "sound/misc/desceration-02.ogg", "sound/misc/desceration-01.ogg"]), 50, true);
+      o.playSound(pick(["sound/misc/desceration-01.ogg", "sound/misc/desceration-02.ogg", "sound/misc/desceration-01.ogg"]), 50, true, -1);
       limb.dropLimb();
     } else o.toChat(`<span class='warning'>You feel a weird tingle in your ${parseZone(zone)}... even if you don't have one.</span>`);
     this.addTimer(() => this.finishReplaceLimb(zone), rand(150, 300));

@@ -39,7 +39,7 @@ export function priorityAnnounce(text: string, title = "", sound: string | null 
     if (p.inLobby) continue;
     if (p.mob && !p.mob.canHear()) continue;
     p.toChat(`<span class='announce'>${announcement}</span>`, ChatType.Announce);
-    if (sound && p.prefs.hearAnnouncements) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 60, channel: "announce" });
+    if (sound && p.prefs.hearAnnouncements) p.sendSound({ file: sound.replace(/\.ogg$/, ""), volume: 100 });
   }
 }
 
@@ -50,7 +50,7 @@ export function minorAnnounce(message: string, title = "Attention:", alert = fal
     if (p.inLobby) continue;
     if (p.mob && !p.mob.canHear()) continue;
     p.toChat(`<span class='big bold'><font color='red'>${escapeHtml(title)}</font><br>${escapeHtml(message)}</span><br>`, ChatType.Announce);
-    if (p.prefs.hearAnnouncements) p.sendSound({ file: alert ? "sound/misc/notice1" : "sound/misc/notice2", volume: 60, channel: "announce" });
+    if (p.prefs.hearAnnouncements) p.sendSound({ file: alert ? "sound/misc/notice1" : "sound/misc/notice2", volume: 100 });
   }
 }
 

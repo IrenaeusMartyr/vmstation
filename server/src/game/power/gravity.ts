@@ -15,6 +15,7 @@ import { openUI, updateUIs, type UIHost } from "../ui";
 import { messageAdmins } from "../announce";
 import { prob } from "../util";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
+import { playSoundLocal } from "../../engine/sound";
 
 enum Charging { Idle, Up, Down }
 /** z -> active generators. A z-level nobody ever put a generator on just has gravity (lavaland, centcom...) */
@@ -205,11 +206,12 @@ export class GravityGenerator extends Machinery implements UIHost {
   }
   /** Everyone on the z-level feels it */
   shakeEveryone() {
+    const T = this.getTurf();
     for (const p of world.players) {
       const m = p.mob;
       if (!m || m.z !== this.z) continue;
-      p.playSoundLocal({ file: "sound/effects/alert", volume: 100 });
-      m.toChat(this.on ? "<span class='notice'>You feel gravity settle back in.</span>" : "<span class='warning'>You feel your feet leave the floor!</span>");
+      p.sendFx({ kind: "shake", duration: 1500, strength: 1 });
+      playSoundLocal(m, T, "sound/effects/alert.ogg", 100, true, { frequency: 0.5 });
     }
   }
   setBroken() {

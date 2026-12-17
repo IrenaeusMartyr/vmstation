@@ -8,6 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
 import type { Turf } from "../../engine/turf";
 import { world } from "../../engine/world";
+import { soundToPlayingPlayers } from "../../engine/sound";
 import { SSfastprocess } from "../../controllers/subsystems";
 import { priorityAnnounce } from "../announce";
 import { accounts, getAccount } from "../bank_accounts";
@@ -125,7 +126,7 @@ export class CheckoutMachine extends Structure {
     this.updateIcon();
   }
   click() {
-    this.playSound("sound/machines/click.ogg", 15, true);
+    this.playSound("sound/machines/click.ogg", 15, true, -3);
   }
 
   /** startUp(): it drains from the moment it lands, but takes a while to get going, so those nearby can reach it */
@@ -187,14 +188,14 @@ export class DumpeetTarget extends Effect {
   override initialize() {
     super.initialize();
     this.addTimer(() => this.startLaunch(), 100);
-    for (const p of world.players) if (p.mob && !p.mob.isType("/mob/dead/new_player")) p.playSoundLocal({ file: "sound/items/dump_it.ogg", volume: 20 });
+    soundToPlayingPlayers("sound/items/dump_it.ogg", 20);
     deadchatBroadcast("Protocol CRAB-17 has been activated. A space-coin market has been launched at the station!", "", { turf: this.getTurf() });
   }
   private startLaunch() {
     const T = this.getTurf();
     priorityAnnounce(`The spacecoin bubble has popped! Get to the credit deposit machine at ${e(T?.area.name ?? "")} and cash out before you lose all of your funds!`, "", "sound/ai/attention", null, "CRAB-17 Protocol");
     world.spawn("/obj/effect/dumpeetFall", T);
-    this.playSound("sound/weapons/mortar_whistle.ogg", 70, true);
+    this.playSound("sound/weapons/mortar_whistle.ogg", 70, true, 6);
     this.addTimer(() => {
       this.playSound("explosion", 80, true);
       world.spawn("/obj/structure/checkoutmachine", T, { bogdanoff: this.bogdanoff });

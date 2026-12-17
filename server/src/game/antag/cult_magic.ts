@@ -112,7 +112,7 @@ export class BloodMagic extends CultAction {
     const BS = enteredSpellName === null ? null : possibleSpells.get(enteredSpellName) ?? null;
     if (this.owner !== owner || owner.incapacitated() || !BS || (rune && !runeNear()) || this.spells.length >= limit) return null;
     owner.toChat("<span class='warning'>You begin to carve unnatural symbols into your flesh!</span>");
-    owner.client?.sendSound({ file: "sound/weapons/slice.ogg", volume: 10 });
+    owner.client?.sendSound({ file: "sound/weapons/slice.ogg", volume: 100, channel: "10", wait: true });
     if (!this.channeling) this.channeling = true;
     else {
       owner.toChat("<span class='cultitalic'>You are already invoking blood magic!</span>");
@@ -281,7 +281,7 @@ export class EquipmentSpell extends BloodSpell {
       const O = world.spawn<Item>("/obj/item/melee/cultblade/dagger", T);
       if (owner.putInHands(O, false)) owner.toChat("<span class='warning'>A ritual dagger appears in your hand!</span>");
       else owner.visibleMessage(`<span class='warning'>A ritual dagger appears at ${e(owner.name)}'s feet!</span>`, "<span class='cultitalic'>A ritual dagger materializes at your feet.</span>");
-      owner.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+      owner.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100, channel: "25", wait: true });
       this.charges--;
       this.desc = `${this.baseDesc}<br><b><u>Has ${this.charges} use${this.charges === 1 ? "" : "s"} remaining</u></b>.`;
       if (this.charges <= 0) this.qdel();
@@ -347,7 +347,7 @@ class HorrorHolder extends ProcHolder {
     if (!(target instanceof Human) || isCultist(target)) return false;
     const H = target;
     H.hallucination = Math.max(H.hallucination, 120);
-    user.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 50 });
+    user.client?.sendSound({ file: "sound/effects/ghost.ogg", volume: 100, channel: "50", wait: true });
     // A fresh curse starts the clock again
     cursed.add(H);
     H.addTimer(() => {
@@ -390,7 +390,7 @@ export class VeilingSpell extends BloodSpell {
     if (!this.revealing) {
       owner.visibleMessage(`<span class='warning'>Thin grey dust falls from ${e(owner.name)}'s hand!</span>`, "<span class='cultitalic'>You invoke the veiling spell, hiding nearby runes.</span>");
       this.charges--;
-      owner.client?.sendSound({ file: "sound/magic/smoke.ogg", volume: 25 });
+      owner.client?.sendSound({ file: "sound/magic/smoke.ogg", volume: 100, channel: "25", wait: true });
       speak(owner, this.invocation!, "whisper");
       for (const A of atomsInRange(owner, 5)) if (cultish(A)) A.conceal();
       this.revealing = true;
@@ -400,7 +400,7 @@ export class VeilingSpell extends BloodSpell {
       owner.visibleMessage(`<span class='warning'>A flash of light shines from ${e(owner.name)}'s hand!</span>`, "<span class='cultitalic'>You invoke the counterspell, revealing nearby runes.</span>");
       this.charges--;
       speak(owner, this.invocation!, "whisper");
-      owner.client?.sendSound({ file: "sound/magic/enter_blood.ogg", volume: 25 });
+      owner.client?.sendSound({ file: "sound/magic/enter_blood.ogg", volume: 100, channel: "25", wait: true });
       // More range in case you weren't standing in exactly the same spot
       for (const A of atomsInRange(owner, 7)) if (A instanceof Rune) A.reveal();
       for (const A of atomsInRange(owner, 6)) if (cultish(A) && !(A instanceof Rune)) A.reveal();
@@ -650,7 +650,7 @@ export class ConstructionAura extends BloodHand {
         this.uses--;
         user.toChat("<span class='warning'>A dark cloud emanates from your hand and swirls around the metal, twisting it into a construct shell!</span>");
         world.spawn("/obj/structure/constructshell", T);
-        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100, channel: "25", wait: true });
       } else {
         user.toChat(`<span class='warning'>You need ${METAL_TO_CONSTRUCT_SHELL_CONVERSION} metal to produce a construct shell!</span>`);
         return;
@@ -661,7 +661,7 @@ export class ConstructionAura extends BloodHand {
         this.uses--;
         world.spawn("/obj/item/stack/sheet/runed_metal", T, { amount: quantity });
         user.toChat("<span class='warning'>A dark cloud emanates from you hand and swirls around the plasteel, transforming it into runed metal!</span>");
-        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100, channel: "25", wait: true });
       }
     } else if (target instanceof Cyborg) {
       const candidate = target;
@@ -685,7 +685,7 @@ export class ConstructionAura extends BloodHand {
         user.visibleMessage(`<span class='danger'>The dark cloud receedes from what was formerly ${e(candidate.name)}, revealing a\n ${constructClass}!</span>`);
         const path = { Juggernaut: "/mob/living/simple_animal/hostile/construct/armored", Wraith: "/mob/living/simple_animal/hostile/construct/wraith", Artificer: "/mob/living/simple_animal/hostile/construct/builder" }[constructClass ?? ""];
         if (path) makeNewConstruct(path, candidate, user, false, T);
-        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100, channel: "25", wait: true });
         this.uses--;
         candidate.mmi = null;
         if (!candidate.destroyed) candidate.qdel();
@@ -694,7 +694,7 @@ export class ConstructionAura extends BloodHand {
         this.uses--;
         user.toChat(`<span class='warning'>A dark cloud emanates from you hand and swirls around ${e(candidate.name)} - twisting it into a construct shell!</span>`);
         world.spawn("/obj/structure/constructshell", T);
-        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+        user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100, channel: "25", wait: true });
         candidate.qdel();
       }
     } else if (target instanceof Airlock) {
@@ -712,7 +712,7 @@ export class ConstructionAura extends BloodHand {
       narsieAct(target);
       this.uses--;
       user.visibleMessage(`<span class='warning'>Black ribbons suddenly emanate from ${e(user.name)}'s hand and cling to the airlock - twisting and corrupting it!</span>`);
-      user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 25 });
+      user.client?.sendSound({ file: "sound/effects/magic.ogg", volume: 100, channel: "25", wait: true });
       this.channeling = false;
     } else {
       user.toChat(`<span class='warning'>The spell will not work on ${e(target.name)}!</span>`);

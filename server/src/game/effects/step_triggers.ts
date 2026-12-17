@@ -13,7 +13,7 @@ import { Effect, doSparks } from "./effects";
 import { SmokeSpread } from "./smoke";
 import { Observer } from "../mobs/observer";
 import { Living } from "../mobs/living";
-import { playSoundLocal } from "../hallucination";
+import { playSoundLocal } from "../../engine/sound";
 import { rand } from "../util";
 
 /** sleep(): a world-clock wait that outlives the trigger being deleted */

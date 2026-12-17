@@ -20,6 +20,7 @@ import { Item, SuicideDamage, type AttackType } from "../../engine/item";
 import { Obj } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
+import { addSqueak } from "../components/squeak";
 import { Clothing, Stack } from "./items";
 import { Living } from "../mobs/living";
 import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
@@ -554,17 +555,11 @@ export class Doomslayer extends Chainsaw {
 // ---- bike horn ----
 export class BikeHorn extends Item {
   override type = "/obj/item/bikehorn";
-  nextHonk = 0;
-  honk() {
-    if (Date.now() < this.nextHonk) return;
-    this.nextHonk = Date.now() + 2000;
-    this.playSound(this.isType("/obj/item/bikehorn/airhorn") ? "sound/items/airhorn2.ogg" : "sound/items/bikehorn.ogg", 50, true);
-  }
-  override attackSelf() {
-    this.honk();
+  override initialize() {
+    super.initialize();
+    addSqueak(this, { [this.isType("/obj/item/bikehorn/airhorn") ? "sound/items/airhorn2.ogg" : "sound/items/bikehorn.ogg"]: 1 }, 50);
   }
   override attack(target: Mob, user: Mob) {
-    this.honk();
     world.events.emit("honked", target, user); // mood: "I've been honked!"
     super.attack(target, user);
   }
@@ -578,9 +573,9 @@ export class GoldenBikeHorn extends BikeHorn {
     this.flipMobs();
     super.attack(target, user);
   }
-  override attackSelf() {
+  override attackSelf(user: Mob) {
     this.flipMobs();
-    super.attackSelf();
+    super.attackSelf(user);
   }
   /** flip_mobs() */
   private flipMobs() {

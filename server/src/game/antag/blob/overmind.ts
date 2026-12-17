@@ -4,6 +4,7 @@
 import { PASSBLOB } from "../../../engine/movable";
 import type { HudPacket } from "@vmstation/shared";
 import { world } from "../../../engine/world";
+import { soundToPlayingPlayers } from "../../../engine/sound";
 import { escapeHtml as e } from "../../../engine/atom";
 import type { Atom } from "../../../engine/atom";
 import type { Turf } from "../../../engine/turf";
@@ -165,7 +166,7 @@ export class Overmind extends Mob {
 
   /** victory(): the alarm, then everyone on the station who isn't blob dies into spores, and the station is blob */
   async victory() {
-    for (const p of world.players) if (p.mob && !p.inLobby) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
+    soundToPlayingPlayers("sound/machines/alarm.ogg");
     await new Promise<void>((resolve) => this.addTimer(resolve, 100));
     const stationZ = new Set(world.levelsWithTrait("station").map((l) => l.z));
     for (const L of [...world.mobs]) {

@@ -182,13 +182,13 @@ export class Soapstone extends Item {
     if (!goodChiselLocation(t)) return user.toChat(`<span class='warning'>It's not appropriate to engrave on ${e(t?.name ?? "that")}.</span>`);
     if (existing) {
       user.visibleMessage(`<span class='notice'>${e(user.name)} starts erasing ${e(existing.name)}.</span>`, `<span class='notice'>You start erasing ${e(existing.name)}.</span>`, "<span class='italics'>You hear a chipping sound.</span>");
-      this.playSound("sound/items/gavel.ogg", 50, true);
+      this.playSound("sound/items/gavel.ogg", 50, true, -1);
       if (!(await user.doAfter(this.toolSpeed, existing))) return;
       const mine = existing.creatorUserkey === user.userkey;
       user.visibleMessage(`<span class='notice'>${e(user.name)} erases ${e(existing.name)}.</span>`, `<span class='notice'>You erase ${e(existing.name)}${mine ? ", refunding a use" : ""}.</span>`);
       existing.persists = false;
       existing.qdel();
-      this.playSound("sound/items/gavel.ogg", 50, true);
+      this.playSound("sound/items/gavel.ogg", 50, true, -1);
       if (mine) this.refundUse();
       return;
     }
@@ -198,12 +198,12 @@ export class Soapstone extends Item {
   async engrave(user: Mob, target: Atom, t: Turf, message: string) {
     if (!message) return user.toChat("<span class='notice'>You decide not to engrave anything.</span>");
     if (!target.adjacent(user) && t.contents.some((c) => c instanceof ChiselMessage)) return user.toChat("<span class='warning'>Someone wrote here before you chose! Find another spot.</span>");
-    this.playSound("sound/items/gavel.ogg", 50, true);
+    this.playSound("sound/items/gavel.ogg", 50, true, -1);
     user.visibleMessage(`<span class='notice'>${e(user.name)} starts engraving a message into ${e(t.name)}...</span>`, `<span class='notice'>You start engraving a message into ${e(t.name)}...</span>`, "<span class='italics'>You hear a chipping sound.</span>");
     if (!this.canUse() || !(await user.doAfter(this.toolSpeed, t)) || !this.canUse()) return;
     if (t.contents.some((c) => c instanceof ChiselMessage)) return;
     user.visibleMessage(`<span class='notice'>${e(user.name)} leaves a message for future spacemen!</span>`, `<span class='notice'>You engrave a message into ${e(t.name)}!</span>`, "<span class='italics'>You hear a chipping sound.</span>");
-    this.playSound("sound/items/gavel.ogg", 50, true);
+    this.playSound("sound/items/gavel.ogg", 50, true, -1);
     const m = world.spawn<ChiselMessage>("/obj/structure/chisel_message", t);
     m.register(user, message);
     this.removeUse();

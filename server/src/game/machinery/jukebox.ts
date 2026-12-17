@@ -24,6 +24,7 @@ import { orbitSteps } from "../orbit";
 import { openUI, type UIHost } from "../ui";
 import { displayTimeText, pick, prob, rand } from "../util";
 import { Machinery } from "./machinery";
+import { playSoundLocal } from "../../engine/sound";
 
 const e = escapeHtml;
 const RANGE = 10;
@@ -113,7 +114,7 @@ export class Jukebox extends Machinery implements UIHost {
     const refuse = (why: string) => (user.toChat(`<span class='warning'>${why}</span>`), true);
     if (!this.anchored) return refuse("This device must be anchored by a wrench!");
     if (!this.allowed(user)) {
-      user.client?.playSoundLocal({ file: "sound/misc/compiler-failure.ogg", volume: 25 });
+      playSoundLocal(user, null, "sound/misc/compiler-failure.ogg", 25, true);
       return refuse("Error: Access Denied.");
     }
     if (!this.songs.length) {
@@ -191,7 +192,7 @@ export class Jukebox extends Machinery implements UIHost {
       // SOUND_INSTRUMENTS: the jukebox counts as an instrument
       if (near && !this.rangers.has(p) && p.prefs.hearInstruments) {
         this.rangers.add(p);
-        p.send(S2C.sound, { file: "", url: song.url, volume: 100, channel: "jukebox", x: this.x, y: this.y, loop: !song.length });
+        p.send(S2C.sound, { file: "", url: song.url, volume: 100, channel: "jukebox", loop: !song.length });
       } else if (!near && this.rangers.delete(p)) this.silence(p);
     }
     return undefined;

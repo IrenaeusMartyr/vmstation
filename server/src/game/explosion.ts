@@ -5,6 +5,7 @@
 // heavily or lightly hit; tiles within the flame range may catch fire, and loose items are thrown outward.
 // The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*): vm/station raised it so a maximum-size bomb takes out a
 // real chunk of the station.
+import { playSoundLocal, randomFrequency } from "../engine/sound";
 import { globalProc } from "../engine/datum";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
@@ -150,6 +151,7 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
   const farDist = heavyImpactRange * 5 + devastationRange * 20;
   if (!silent) {
     const sound = pick(["sound/effects/explosion1", "sound/effects/explosion2"]);
+    const heard = { frequency: randomFrequency(), falloff: 5 };
     for (const p of world.players) {
       const MT = p.mob?.getTurf();
       if (!MT || MT.z !== z0) continue;
@@ -157,13 +159,13 @@ function runExplosion(id: number, epicenter: Turf, devastationRange: number, hea
       const baseshake = origMaxDistance - dist > 0 ? Math.sqrt((origMaxDistance - dist) * 0.1) : 0;
       // Inside the blast radius plus most of a screen
       if (dist <= Math.round(maxRange + WORLD_VIEW - 2)) {
-        p.playSoundLocal({ file: sound, volume: 100, x: x0, y: y0, vary: true });
+        playSoundLocal(p.mob!, epicenter, sound, 100, true, heard);
         if (baseshake > 0) p.sendFx({ kind: "shake", duration: 2500, strength: Math.max(0, Math.min(10, baseshake)) });
       } else if (dist <= farDist) {
         // A far explosion outside the blast radius; small bombs aren't heard all over the station
         let farVolume = Math.max(30, Math.min(50, farDist));
         if (dist <= farDist * 0.5) farVolume += 50;
-        p.playSoundLocal({ file: "sound/effects/explosionfar", volume: farVolume, x: x0, y: y0, vary: true });
+        playSoundLocal(p.mob!, epicenter, "sound/effects/explosionfar.ogg", farVolume, true, heard);
         if (baseshake > 0) p.sendFx({ kind: "shake", duration: 1000, strength: Math.max(0, Math.min(2.5, baseshake * 0.25)) });
       }
     }

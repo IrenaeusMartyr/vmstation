@@ -31,6 +31,7 @@ import { prompts } from "../input";
 import { openUI, updateUIs, type UIHost } from "../ui";
 import type { Movable } from "../../engine/movable";
 import type { Atom } from "../../engine/atom";
+import { playSoundLocal } from "../../engine/sound";
 
 /** COMSIG_IMPLANT_OTHER's answers: what an implant already there does about a new one */
 export enum ImplantOther {
@@ -665,7 +666,7 @@ class AgentBoxAction extends ItemAction {
     const owner = this.owner as Living;
     if (owner.loc instanceof AgentBox) {
       const box = owner.loc;
-      owner.playSoundLocal("sound/misc/box_deploy.ogg", 50);
+      playSoundLocal(owner, null, "sound/misc/box_deploy.ogg", 50, true);
       box.open(owner);
       return true;
     }
@@ -678,7 +679,7 @@ class AgentBoxAction extends ItemAction {
       const box = world.spawn<AgentBox>("/obj/structure/closet/cardboard/agent", owner.loc);
       owner.forceMove(box);
       this.cooldown = Date.now();
-      owner.playSoundLocal("sound/misc/box_deploy.ogg", 50);
+      playSoundLocal(owner, null, "sound/misc/box_deploy.ogg", 50, true);
     }
     return true;
   }

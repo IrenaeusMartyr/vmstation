@@ -67,7 +67,7 @@ export class Flashbang extends Grenade {
     const T = this.getTurf();
     if (!T) return;
     doSparks(rand(5, 9), true, this);
-    world.playSound(T, "sound/weapons/flashbang.ogg", 100, true, 8);
+    world.playSound(T, "sound/weapons/flashbang.ogg", 100, true, 8, { falloff: 0.9 });
     // The flash of light: a lighting object for a moment
     const glow = world.spawn<Item>("/obj/effect/dummy/lighting_obj", T);
     glow.lightRange = this.flashbangRange + 2;

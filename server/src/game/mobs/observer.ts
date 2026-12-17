@@ -575,7 +575,7 @@ export function notifyGhostCloning(M: Mob, message: string, sound: string | null
   ghostOf(M)?.notifyCloning(message, sound, source, flashwindow);
 }
 
-export function notifyGhosts(message: string, opts: { sound?: string; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; overlay?: GhostAlert["overlay"]; ignoreKey?: string; flashwindow?: boolean } = {}) {
+export function notifyGhosts(message: string, opts: { sound?: string; volume?: number; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; overlay?: GhostAlert["overlay"]; ignoreKey?: string; flashwindow?: boolean } = {}) {
   const action = opts.action ?? "jump";
   for (const p of world.players) {
     const g = p.mob;
@@ -583,7 +583,7 @@ export function notifyGhosts(message: string, opts: { sound?: string; enterLink?
     if (opts.ignoreKey && POLL_IGNORE.get(opts.ignoreKey)?.has(p.userkey)) continue;
     const orbit = opts.source && action === "orbit" ? ` <a href='#' data-action='ui' data-ui='ghost' data-act='follow' data-id='${opts.source.id}'>(Orbit)</a>` : "";
     g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
-    if (opts.sound) p.sendSound({ file: opts.sound, volume: 100 });
+    if (opts.sound) p.sendSound({ file: opts.sound, volume: opts.volume ?? 100 });
     if (opts.flashwindow ?? true) p.windowFlash();
     if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, overlay: opts.overlay, until: Date.now() + 30000 });
   }

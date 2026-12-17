@@ -15,6 +15,7 @@ import { moodOf } from "./mood";
 import { isStationLevel } from "./levels";
 import { IdCard } from "./items/items";
 import { SSticker } from "./ticker";
+import { playSoundLocal } from "../engine/sound";
 
 /** DUMPTIME: how long a CRAB-17 dump holds withdrawals */
 const DUMPTIME = 3000;
@@ -214,7 +215,7 @@ export { getAccount };
 export function bankCardTalk(acc: Account, message: string, force = false) {
   if (!message) return;
   const listening = (M: Mob) => !M.client || M.client.prefs.listenBankCard || force;
-  const beep = (M: Mob) => M.client?.playSoundLocal({ file: "sound/machines/twobeep_high", volume: 50, vary: true });
+  const beep = (M: Mob) => playSoundLocal(M, M.getTurf(), "sound/machines/twobeep_high.ogg", 50, true);
   for (const A of world.instancesOf(IdCard)) {
     if (A.account !== acc.id) continue;
     let holder = A.loc;

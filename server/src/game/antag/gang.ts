@@ -113,7 +113,7 @@ export class GangSpraycan extends Spraycan {
     tag.color = g.color;
     g.territories.add(area.type);
     this.uses--;
-    this.playSound("sound/effects/spray.ogg", 5, true);
+    this.playSound("sound/effects/spray.ogg", 5, true, 5);
     log(LogCategory.Game, `${user.userkey} tagged ${area.name} for ${g.name}`);
   }
 }

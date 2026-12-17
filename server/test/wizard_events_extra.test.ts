@@ -64,7 +64,7 @@ test("more wizard events", async () => {
 
   // Possessing ghosts get Boo! and Possess!
   const ghost = world.spawn<any>("/mob/dead/observer", at(3));
-  const base: any = { mob: ghost, userkey: "ghosty", isAdmin: () => false, setMob(m: any) { base.mob = m; } };
+  const base: any = { mob: ghost, userkey: "ghosty", inPanel: false, isAdmin: () => false, setMob(m: any) { base.mob = m; } };
   const player: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   (world.players as Set<any>).add(player);
   SSevents.trigger("wiz_possession");

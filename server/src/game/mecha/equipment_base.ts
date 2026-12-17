@@ -6,7 +6,7 @@ import { registerType } from "../../engine/registry";
 import { log, LogCategory } from "../../log";
 import { keyName, locName } from "../investigate";
 import { href, sendByjax, type Topicable } from "../browse";
-import { playSoundLocal } from "../hallucination";
+import { playSoundLocal } from "../../engine/sound";
 import { MechaPart } from "./mecha_parts";
 import type { Mecha } from "./mecha";
 

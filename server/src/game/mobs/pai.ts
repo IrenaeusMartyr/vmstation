@@ -927,7 +927,7 @@ export class Pai extends Silicon {
         if (href.send) {
           sig.sendActivation(this);
           this.audibleMessage(`${e(this.name)} *beep* *beep* *beep*`);
-          this.playSound("sound/machines/triple_beep.ogg", 10, true);
+          this.playSound("sound/machines/triple_beep.ogg", 5, true);
         }
         if (href.freq !== undefined) {
           let newFrequency = sig.frequency + Number(href.freq);

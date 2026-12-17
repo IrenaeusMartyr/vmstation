@@ -92,7 +92,7 @@ import "./mobs/human_hud";
 import "./items/stack_storage";
 import "./speech";
 import { deadchatBroadcast } from "./speech";
-import "./atmos/air";
+import { returnAir } from "./atmos/air";
 import "./atmos/breathing";
 import "./atmos/machines";
 import "./items/tanks";
@@ -773,6 +773,7 @@ export async function bootGame() {
   loadRandomizedRecipes();
   if (gameOptions.useAntagRep) loadAntagReputation();
   world.ghostizeHook = ghostize;
+  world.pressureAt = (t) => returnAir(t).pressure();
 
   // SSeconomy (INIT_ORDER_ECONOMY 40) is up before the atoms (30): the budget cards in the lockers name their accounts
   Master.initBeforeAtoms(SSeconomy);

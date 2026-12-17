@@ -10,6 +10,7 @@ test("hallucinations", async () => {
   const { game } = await import("../src/game/hooks");
   const hal = await import("../src/game/hallucination");
   await bootGame();
+  world.pressureAt = () => 101.325; // sounds carry
   const lvl = world.loadSpaceLevel("hal test", "space", 30, 30, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
@@ -51,9 +52,10 @@ test("hallucinations", async () => {
 
   // Fake sounds come with a position and go to the victim only
   sounds.length = 0;
-  hal.playSoundLocal(victim, at(15, 15), "sound/machines/airlock.ogg", 30);
+  const { playSoundLocal } = await import("../src/engine/sound");
+  playSoundLocal(victim, at(15, 15), "sound/machines/airlock.ogg", 30);
   assert.equal(sounds.length, 1);
-  assert.equal(sounds[0].x, 15);
+  assert.equal(victim.x + sounds[0].dx, 15);
 
   // The tick: points wear off, and something happens
   victim.hallucination = 10;

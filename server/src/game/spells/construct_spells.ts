@@ -13,6 +13,7 @@ import { SimpleAnimal } from "../mobs/simple";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { type Spell, TargetedSpell, AoeTurfSpell, registerSpell } from "./spell";
 import { Artificer, ConjureSpell, Forcewall, EtherealJaunt, MagicMissile, MagicMissileProjectile, SpellProjectile, DumbfireProjectileSpell, SmokeSpell } from "./wizard_spells";
+import { playSoundLocal } from "../../engine/sound";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 const CULT = "icons/mob/actions/actions_cult";
@@ -232,8 +233,8 @@ export class AbyssalGaze extends TargetedSpell {
     }
     if (antiMagicCheck(target, true, true)) return void target.toChat("<span class='warning'>You feel a freezing darkness closing in on you, but it rapidly dissipates.</span>");
     target.toChat("<span class='userdanger'>A freezing darkness surrounds you...</span>");
-    target.client?.playSoundLocal({ file: "sound/hallucinations/i_see_you1.ogg", volume: 50 });
-    user.client?.playSoundLocal({ file: "sound/effects/ghost2.ogg", volume: 50 });
+    playSoundLocal(target, target.getTurf(), "sound/hallucinations/i_see_you1.ogg", 50, true);
+    playSoundLocal(user, user.getTurf(), "sound/effects/ghost2.ogg", 50, true);
     target.becomeBlind(ABYSSAL_GAZE_BLIND);
     this.addTimer(() => target.cureBlind(ABYSSAL_GAZE_BLIND), 40);
     target.bodytemperature -= 200;

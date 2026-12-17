@@ -441,7 +441,6 @@ registerUI("admin", async (p, action, params) => {
     case "announce":
       if (typeof params.text === "string") {
         world.broadcast(`<span class='announce'><b>${escapeHtml(params.title as string || "Priority Announcement")}</b><br>${escapeHtml(params.text)}</span>`, ChatType.Announce);
-        for (const x of world.players) x.sendSound({ file: "sound/ai/attention", volume: 50 });
         adminLog(p, "announce", "station", `made an announcement: ${params.text}`);
         SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Announce");
       }

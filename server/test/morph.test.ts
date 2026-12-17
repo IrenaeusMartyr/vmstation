@@ -74,7 +74,8 @@ test("morph", async () => {
   const m2 = world.spawn<any>("/mob/living/simple_animal/hostile/morph", at(15, 15));
   const snack = world.spawn<any>("/obj/item/wrench", m2);
   wabbajack(m2);
-  assert.ok(snack.loc?.isTurf?.(), "the wrench is back on the floor");
+  // On the floor, or on them if they became somebody who can wear it
+  assert.ok(!snack.destroyed && snack.loc && snack.loc !== m2, "the wrench is out again");
 
   // The AI: with no target it disguises as something in view before going idle, and drops it to fight
   const m3 = world.spawn<any>("/mob/living/simple_animal/hostile/morph", at(15, 3));

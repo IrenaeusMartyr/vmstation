@@ -678,7 +678,7 @@ export class AbductorBaton extends AbductorItem {
     L.stuttering = Math.max(L.stuttering, 7);
     world.events.emit("minorShock", L);
     L.visibleMessage(`<span class='danger'>${e(user.name)} has stunned ${e(L.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} has stunned you with ${e(this.name)}!</span>`);
-    this.playSound("sound/weapons/egloves.ogg", 50, true);
+    this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
     if (L instanceof Human) void L.forcesay(HIT_APPENDS);
     log(LogCategory.Attack, `${user.userkey}/${user.name} stunned ${L.userkey ?? "npc"}/${L.name} with an advanced baton`);
   }
@@ -691,7 +691,7 @@ export class AbductorBaton extends AbductorItem {
         return;
       }
       L.visibleMessage(`<span class='danger'>${e(user.name)} has induced sleep in ${e(L.name)} with ${e(this.name)}!</span>`, "<span class='userdanger'>You suddenly feel very drowsy!</span>");
-      this.playSound("sound/weapons/egloves.ogg", 50, true);
+      this.playSound("sound/weapons/egloves.ogg", 50, true, -1);
       L.sleeping(1200);
       log(LogCategory.Attack, `${user.userkey}/${user.name} put ${L.userkey ?? "npc"}/${L.name} to sleep with an advanced baton`);
     } else {
@@ -710,7 +710,7 @@ export class AbductorBaton extends AbductorItem {
     const C = L;
     if (C.handcuffed) return;
     if (C.getNumArms(false) >= 2 || C.getArmIgnore()) {
-      this.playSound("sound/weapons/cablecuff.ogg", 30, true);
+      this.playSound("sound/weapons/cablecuff.ogg", 30, true, -2);
       C.visibleMessage(`<span class='danger'>${e(user.name)} begins restraining ${e(C.name)} with ${e(this.name)}!</span>`, `<span class='userdanger'>${e(user.name)} begins shaping an energy field around your hands!</span>`);
       if ((await user.doMob(C, 30)) && (C.getNumArms(false) >= 2 || C.getArmIgnore())) {
         if (!C.handcuffed) {

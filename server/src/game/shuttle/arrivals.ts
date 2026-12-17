@@ -2,6 +2,7 @@
 // aboard (or the nuke disk is), then warms up and leaves for hyperspace, where it waits (callTime INFINITY). A late
 // joiner spawns aboard in hyperspace, hears the "Approaching" voice, and the shuttle docks within the dock window.
 // A hull breach at the seats grounds it until the air is safe again; admins can keep it docked, or send it elsewhere.
+import { playSoundLocal } from "../../engine/sound";
 import { world } from "../../engine/world";
 import type { Area } from "../../engine/area";
 import type { Atom } from "../../engine/atom";
@@ -224,5 +225,5 @@ world.events.on("queueArrivalAnnounce", (h: Human, title: string) => {
 world.events.on("latejoin", (h: Human, _job: unknown, arrivalsDocked: boolean) => {
   if (!(h instanceof Human) || arrivalsDocked) return;
   h.client?.sendFx({ kind: "splash", duration: 3000 });
-  h.client?.playSoundLocal({ file: "sound/voice/ApproachingTG", volume: 25 });
+  playSoundLocal(h, h.getTurf(), "sound/voice/ApproachingTG.ogg", 25);
 });

@@ -9,6 +9,7 @@
 import type { Countdown } from "../effects/countdown";
 import { deltimer, globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
+import { playSoundLocal, soundToPlayingPlayers } from "../../engine/sound";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Stat, type ClickIntercept } from "../../engine/mob";
@@ -313,7 +314,7 @@ export class DoomsdayDevice extends Machinery {
   }
   /** detonate(): everything organic on the station is torn atom from atom */
   async detonate() {
-    for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm", volume: 100 });
+    soundToPlayingPlayers("sound/machines/alarm");
     await new Promise((r) => setTimeout(r, 10_000));
     for (const L of [...world.mobs]) {
       if (!(L instanceof Living)) continue;
@@ -425,7 +426,7 @@ class OverloadMachineAction extends RangedMalfAction {
       user.toChat("<span class='warning'>You cannot overload that device!</span>");
       return true;
     }
-    user.client?.playSoundLocal({ file: "sound/effects/sparks4", volume: 50 });
+    playSoundLocal(user, null, "sparks", 50);
     this.adjustUses(-1);
     target.audibleMessage("<span class='userdanger'>You hear a loud electrical buzzing sound coming from the machine!</span>");
     globalProc.addTimer(() => this.detonateMachine(target), 50);
@@ -549,7 +550,7 @@ class BlackoutAction extends MalfAction {
       else apc.overload++;
     }
     this.ownerAI.toChat("<span class='notice'>Overcurrent applied to the powernet.</span>");
-    this.ownerAI.client?.playSoundLocal({ file: "sound/effects/sparks4", volume: 50 });
+    playSoundLocal(this.ownerAI, null, "sparks", 50);
     this.adjustUses(-1);
     refreshButtons(this.ownerAI);
   }
@@ -839,17 +840,17 @@ export function malfhacked(ai: AI, apc: Apc) {
   ai.clearAlert?.("hackingapc");
   if (!apc || apc.destroyed || apc.stat & BROKEN) {
     ai.toChat("<span class='danger'>Hack aborted. The designated APC no longer exists on the power network.</span>");
-    ai.playSound("sound/machines/buzz-two.ogg", 50, true);
+    ai.playSound("sound/machines/buzz-two.ogg", 50, true, 0, { stoppedByWalls: true });
   } else if (apc.aidisabled) {
     ai.toChat(`<span class='danger'>Hack aborted. ${e(apc.name)} is no longer responding to our systems.</span>`);
-    ai.playSound("sound/machines/buzz-sigh.ogg", 50, true);
+    ai.playSound("sound/machines/buzz-sigh.ogg", 50, true, 0, { stoppedByWalls: true });
   } else {
     if (ai.malfPicker) ai.malfPicker.processingTime += 10;
     apc.malfai = (ai.parent ?? ai) as unknown as ApcMalfAI;
     apc.malfhack = 1;
     apc.locked = true;
     apc.coverlocked = true;
-    ai.playSound("sound/machines/ding.ogg", 50, true);
+    ai.playSound("sound/machines/ding.ogg", 50, true, 0, { stoppedByWalls: true });
     ai.toChat(`Hack complete. ${e(apc.name)} is now under your exclusive control.`);
     apc.updateIcon();
   }

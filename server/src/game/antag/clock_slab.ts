@@ -845,7 +845,7 @@ export class KindleBolt extends Projectile {
     if (target instanceof Living) {
       if (isServant(target) || target.stat || hasStatus(target, "kindle")) return BulletAct.Hit;
       const anti = antiMagicCheck(target);
-      target.playSound("sound/magic/fireball.ogg", 50, true);
+      target.playSound("sound/magic/fireball.ogg", 50, true, 0, { frequency: 1.25 });
       if (anti) {
         if (anti instanceof Item) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`, `<span class='userdanger'>Your ${e(anti.name)} glows white-hot against you as it absorbs ${e(this.name)}'s power!</span>`);
         else if (anti instanceof Mob) target.visibleMessage(`<span class='warning'>${e(target.name)}'s eyes flare with dim light!</span>`);
@@ -1073,7 +1073,7 @@ class KindleAbility extends SlabAbility {
       user.toChat("<span class='brass'>You release the light of Ratvar!</span>");
       clockworkSay(user, text2ratvar("Purge all untruths and honor Engine!"));
       log(LogCategory.Attack, `${user.userkey}/${user.name} fired at ${U?.x},${U?.y},${U?.z} with Kindle`);
-      user.playSound("sound/magic/blink.ogg", 50, true);
+      user.playSound("sound/magic/blink.ogg", 50, true, 0, { frequency: 0.5 });
       fireProjectile("/obj/item/projectile/kindle", T, target, caller);
       this.removeRangedAbility();
     }

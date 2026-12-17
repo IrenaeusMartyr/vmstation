@@ -2,6 +2,7 @@
 // scripture_cyborg.dm, clock_items/replica_fabricator.dm with clock_helpers/fabrication_helpers.dm, ocular_warden.dm,
 // judicial_visor.dm, clockwork_armor.dm, clock_weapons/ratvarian_spear.dm and _call_weapon.dm, spatial_gateway.dm
 // and wall_gear.dm; plus the clockwork floor, wall and pinion airlock behaviour (misc_floor.dm, airlock_types.dm).
+import { playSoundLocal } from "../../engine/sound";
 import { Helmet } from "../items/uniforms";
 import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
@@ -722,7 +723,7 @@ export class OcularWarden extends ClockworkStructure {
     if (t) {
       if (!valid.includes(t as Living)) this.loseTarget();
       else if (t instanceof Living) {
-        t.client?.playSoundLocal({ file: prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", volume: 75 * this.efficiencyMod() });
+        playSoundLocal(t, null, prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", 75 * this.efficiencyMod(), true);
         t.adjustFireLoss((isCultist(t) ? this.damagePerTick * 2 : this.damagePerTick) * this.efficiencyMod());
         if (clockState.ratvarAwakens) {
           t.adjustFireStacks(this.damagePerTick);
@@ -908,7 +909,7 @@ export class JudicialMarker extends Effect {
   }
   /** judicialblast(): belligerent and a stumble now, then the explosion */
   blast() {
-    this.playSound("sound/magic/magic_missile.ogg", 50, true);
+    this.playSound("sound/magic/magic_missile.ogg", 50, true, 1);
     world.fx({ kind: "flick", id: this.id, state: "judicial_marker", duration: 1600 }, this);
     for (const c of this.near()) {
       if (!(c instanceof Carbon)) continue;
@@ -928,7 +929,7 @@ export class JudicialMarker extends Effect {
   }
   explode() {
     this.name = "judicial explosion";
-    this.playSound("sound/effects/explosion_distant.ogg", 100, true);
+    this.playSound("sound/effects/explosion_distant.ogg", 100, true, 1);
     this.lightRange = 0;
     let judged = 0;
     for (const l of this.near()) {

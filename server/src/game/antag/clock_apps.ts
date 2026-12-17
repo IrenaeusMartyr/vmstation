@@ -3,6 +3,7 @@
 // the traps and trap triggers, clock_items/construct_chassis.dm, clock_mobs.dm, clock_mobs/clockwork_marauder.dm,
 // clock_mobs/_eminence.dm, the maniamotor status effect, and the cogscarab (as a clockwork construct with a built-in
 // fabricator; /vm/station has no maintenance drones).
+import { playSoundLocal } from "../../engine/sound";
 import { BulletAct } from "../../engine/atom";
 import { globalProc } from "../../engine/datum";
 import { world } from "../../engine/world";
@@ -12,7 +13,6 @@ import { Item } from "../../engine/item";
 import type { Turf } from "../../engine/turf";
 import type { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
-import { Structure } from "../objects/structures";
 import { Living } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { Observer, notifyGhosts, isAdminGhost } from "../mobs/observer";
@@ -28,11 +28,11 @@ import { defineStatus, applyStatus, statusEffects, removeStatus } from "../statu
 import { registerUI } from "../ui";
 import { SpecialRole } from "./roles";
 import { pollGhostCandidates } from "../ghost_poll";
-import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
+import { priorityAnnounce, messageAdminsHtml } from "../announce";
 import { adminJmp, adminLookupFlw } from "../admin_links";
 import { landmarks } from "../jobs";
 import { log, LogCategory } from "../../log";
-import { pick, prob, rand, displayTimeText, pTheir } from "../util";
+import { pick, prob, displayTimeText, pTheir } from "../util";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, canAccessClockworkPower, displayPower,
   text2ratvar, clockworkSay, hierophantMessage, titledHierophantMessage, allServants, isReebe, clockModeActive, ratvarAct,
@@ -174,7 +174,7 @@ defineStatus({
       return;
     }
     if (prob(severity * 0.15)) o.toChat(`<span class='sevtug${span}'>"${e(text2ratvar(pick(MANIA_MESSAGES)))}"</span>`);
-    o.client?.sendSound({ file: "sound/effects/screech.ogg", volume: severity });
+    playSoundLocal(o, motor.getTurf(), "sound/effects/screech.ogg", severity, true);
     const h = o as Living & { druggy?: number; hallucination?: number };
     h.druggy = (h.druggy ?? 0) + Math.min(Math.max(severity * 0.075, 1), Math.max(0, 50 - (h.druggy ?? 0)));
     if ((h.hallucination ?? 0) < 50) h.hallucination = Math.min((h.hallucination ?? 0) + Math.max(severity * 0.075, 1), 50);
@@ -510,13 +510,13 @@ export class Eminence extends Mob {
       const t = clockState.ark?.getTurf();
       if (!t) return this.toChat("<span class='warning'>There is no Ark!</span>");
       this.forceMove(t);
-      this.client?.playSoundLocal({ file: "sound/magic/magic_missile.ogg", volume: 50 });
+      playSoundLocal(this, null, "sound/magic/magic_missile.ogg", 50, true);
     });
     add("eminence_station", "Warp to Station", "warp_down", () => {
       if (!isReebe(this.z)) return this.toChat("<span class='warning'>You're already on the station!</span>");
       const spot = pick(landmarks("/obj/effect/landmark/event_spawn"))?.getTurf();
       if (spot) this.forceMove(spot);
-      this.client?.playSoundLocal({ file: "sound/magic/magic_missile.ogg", volume: 50 });
+      playSoundLocal(this, null, "sound/magic/magic_missile.ogg", 50, true);
     });
     add("eminence_recall", "Mass Recall", "Spatial Gateway", () => this.massRecall());
   }
@@ -945,7 +945,7 @@ export class ConstructChassis extends ClockworkItem {
     if (this.constructType) {
       registerSpawner(this);
       const a = this.getTurf()?.area;
-      if (a && !world.loading) notifyGhosts(`A ${e(this.constructName)} chassis has been created in ${e(a.name)}!`, { sound: "sound/magic/clockwork/fellowship_armory.ogg", source: this, action: "attack", ignoreKey: "construct" });
+      if (a && !world.loading) notifyGhosts(`A ${e(this.constructName)} chassis has been created in ${e(a.name)}!`, { sound: "sound/magic/clockwork/fellowship_armory.ogg", volume: 75, flashwindow: false, source: this, action: "attack", ignoreKey: "construct" });
     }
   }
   override examine(user: Mob) {
@@ -1016,7 +1016,6 @@ export class ClockworkMob extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/clockwork";
   playstyleString = "<span class='heavy_brass'>You are a bug, yell at whoever spawned you!</span>";
   empowerString = "<span class='heavy_brass'>You have nothing to empower, yell at the coders!</span>";
-  private lastHit = 0;
   override initialize() {
     super.initialize();
     this.faction = ["neutral", "ratvar"];
@@ -1045,23 +1044,6 @@ export class ClockworkMob extends HostileAnimal {
   }
   examineInfo(): string {
     return "";
-  }
-  /** Players swing at whatever they click */
-  override unarmedAttack(target: Atom, proximity: boolean) {
-    if (Date.now() - this.lastHit < 800) return;
-    this.lastHit = Date.now();
-    this.doAttackAnimation?.(target);
-    if (target instanceof Living) {
-      if (isServant(target)) return;
-      target.attackedUnarmed(this, rand(this.meleeDamageLower, this.meleeDamageUpper), this.attacktext, this.attackSound ?? "sound/weapons/bladeslice.ogg");
-      return;
-    }
-    if (target instanceof Structure && !(target instanceof ClockworkStructure)) {
-      target.takeDamage(this.objDamage, "brute", "melee");
-      this.playSound(this.attackSound ?? "sound/weapons/bladeslice.ogg", 50, true);
-      return;
-    }
-    return super.unarmedAttack(target, proximity);
   }
 }
 export class Marauder extends ClockworkMob {
@@ -1099,7 +1081,7 @@ export class Marauder extends ClockworkMob {
       this.shieldRegen = Date.now() + 20000;
       this.shieldHealth++;
       this.toChat(`<span class='neovgre'>Your shield has recovered, <b>${this.shieldHealth}</b> blocks remaining!</span>`);
-      this.client?.playSoundLocal({ file: "sound/effects/glassbr1.ogg", volume: 75 });
+      playSoundLocal(this, this, "shatter", 75, true, { frequency: -1 });
     }
   }
   override adjustBruteLoss(amount: number, update = true) {
@@ -1121,11 +1103,11 @@ export class Marauder extends ClockworkMob {
     if (!this.shieldHealth) return false;
     const energy = p.isType("/obj/item/projectile/energy") || p.isType("/obj/item/projectile/beam");
     this.visibleMessage(`<span class='danger'>${e(this.name)} deflects ${e(p.name)} with its shield!</span>`, `<span class='danger'>You block ${e(p.name)} with your shield! <i>Blocks left:</i> <b>${this.shieldHealth - 1}</b></span>`, undefined, this);
-    this.playSound(energy ? "sound/weapons/effects/searwall.ogg" : "sound/weapons/effects/ric1.ogg", 50, true);
+    this.playSound(energy ? "sound/weapons/effects/searwall.ogg" : "ricochet", 50, true);
     this.shieldHealth--;
     if (!this.shieldHealth) {
       this.visibleMessage(`<span class='warning'>${e(this.name)}'s shield breaks from deflecting the attack!</span>`, "<span class='boldwarning'>Your shield breaks! Give it some time to recover...</span>", undefined, this);
-      this.playSound("sound/effects/glassbr2.ogg", 100, true);
+      this.playSound("shatter", 100, true);
     }
     this.shieldRegen = Date.now() + 20000;
     return true;

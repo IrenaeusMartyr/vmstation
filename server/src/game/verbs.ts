@@ -39,7 +39,7 @@ function verbHidden(p: Player, v: Verb) {
 }
 
 /** The admin verbs that act on the admin's own body or ghost, which the web admin panel doesn't have */
-const BODY_VERBS = new Set(["admin_panel", "admin_aghost", "invisimin", "cmd_assume_direct_control", "cmd_admin_gib_self", "possess", "release_obj", "toggle_combo_hud"]);
+const BODY_VERBS = new Set(["admin_panel", "admin_aghost", "invisimin", "cmd_assume_direct_control", "cmd_admin_gib_self", "possess_obj", "release_obj", "toggle_combo_hud"]);
 /** The other verbs the web admin panel has: who is on, and taking a held rank back */
 const PANEL_VERBS = new Set(["who", "adminwho", "ping", "readmin", "deadmin", "examine"]);
 

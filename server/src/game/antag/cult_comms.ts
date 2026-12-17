@@ -295,7 +295,7 @@ function announceBloodTarget(team: CultTeam, marker: Mob): void {
     const current = B.current;
     if (!current || current.stat === Stat.Dead || !current.client) continue;
     current.toChat(`<span class='cultlarge'><b>${e(marker.name)} has marked ${e(target.name)} in the ${e(A?.name ?? "")} as the cult's top priority, get there immediately!</b></span>`);
-    current.client.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 75 });
+    current.client.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 100, channel: "75", wait: true });
     addImage(current, team.bloodTargetImage!);
   }
 }
@@ -445,7 +445,7 @@ export class GhostMark extends CultAction {
     this.cooldown = world.time + this.baseCooldown;
     owner.addTimer(() => owner.updateHud(), this.baseCooldown);
     team.bloodTargetImage = bloodTargetImage(target);
-    owner.client?.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 75 });
+    owner.client?.sendSound({ file: pick(["sound/hallucinations/over_here2.ogg", "sound/hallucinations/over_here3.ogg"]), volume: 100, channel: "75", wait: true });
     addImage(owner, team.bloodTargetImage);
     announceBloodTarget(team, owner);
     owner.toChat(`<span class='cultbold'>You have marked the ${e(target.name)} for the cult! It will last for ${displayTimeText(this.baseCooldown)}.</span>`);

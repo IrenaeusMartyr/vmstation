@@ -290,7 +290,7 @@ export class Mousetrap extends Assembly {
       this.pulse();
     }
     this.updateIcon();
-    this.playSound("sound/weapons/handcuffs.ogg", 30, true);
+    this.playSound("sound/weapons/handcuffs.ogg", 30, true, -3);
     return true;
   }
   /** snap. type is "feet" or a hand zone */
@@ -331,7 +331,7 @@ export class Mousetrap extends Assembly {
     user.toChat(`<span class='notice'>You ${this.armed ? "disarm" : "arm"} ${escapeHtml(this.name)}.</span>`);
     this.armed = !this.armed;
     this.updateIcon();
-    this.playSound("sound/weapons/handcuffs.ogg", 30, true);
+    this.playSound("sound/weapons/handcuffs.ogg", 30, true, -3);
   }
   override attackHand(user: Mob) {
     if (this.armed && this.clumsySnap(user)) return true;

@@ -227,7 +227,7 @@ export class HolodeckComputer extends Computer implements UIHost {
       user?.toChat(`${e(this.name)} does not seem to have a card swipe port. It must be an inferior model.`);
       return false;
     }
-    this.playSound("sound/effects/sparks4.ogg", 75, true);
+    this.playSound("sparks", 75, true);
     this.objFlags |= EMAGGED;
     user?.toChat("<span class='warning'>You vastly increase projector power and override the safety and security protocols.</span>");
     this.say("Warning. Automatic shutoff and derezzing protocols have been corrupted. Please call Nanotrasen maintenance and do not use the simulator.");

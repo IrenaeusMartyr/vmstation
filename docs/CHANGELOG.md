@@ -270,3 +270,11 @@ Welcome to /vm/station!
 - **tweak** a dropped connection tries again at once, and the reconnect screen only shows up if that takes more than a few seconds. your chat stays.
 - **bugfix** the last of the original's sprites are in: its progress bar, stamps on paper, pill pictures, the medical HUD's dying and dead, dead AI cores, the turret's base, the limb grower filling up and the H.O.N.K. chassis.
 - **bugfix** the scanner gate recognizes the worst viruses that virology can come up with.
+- **soundadd** sounds carry like they should. you hear what's on your screen, it gets quieter with distance, thin air muffles it, and space is silent unless you're touching whatever makes the noise.
+- **soundadd** sounds come from the right direction and vary in pitch as much as the original's. some even play backwards.
+- **tweak** you hear with your own ears: an AI hears what's around its core, not what its camera is looking at.
+- **soundadd** announcements are at full volume, and one doesn't cut off another.
+- **bugfix** dozens of sounds that were too loud, too quiet, missing or heard too far away match the original.
+- **bugfix** the Ark stops humming once it's destroyed, and the lobby doesn't hear what goes on in the round.
+- **bugfix** bike horns honk when you step on them, throw them or bump them.
+- **bugfix** the blood-drunk miner's trophy does what it does in the original.

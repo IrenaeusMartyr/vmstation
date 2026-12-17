@@ -189,9 +189,9 @@ export class QuantumPad extends Machinery {
       this.sparks();
       targetPad.sparks();
       this.flick("qpad-beam");
-      this.playSound("sound/weapons/emitter2.ogg", 25, true, 3);
+      this.playSound("sound/weapons/emitter2.ogg", 25, true, 3, { falloff: 5 });
       targetPad.flick("qpad-beam");
-      targetPad.playSound("sound/weapons/emitter2.ogg", 25, true, 3);
+      targetPad.playSound("sound/weapons/emitter2.ogg", 25, true, 3, { falloff: 5 });
       const here = this.getTurf();
       const there = targetPad.getTurf();
       if (!here || !there) {

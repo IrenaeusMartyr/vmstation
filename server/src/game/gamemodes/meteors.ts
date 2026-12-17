@@ -19,6 +19,8 @@ import { Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { pick, rand, prob } from "../util";
 import { SSaugury } from "./augury";
+import { Observer } from "../mobs/observer";
+import { playSoundLocal, randomFrequency } from "../../engine/sound";
 
 /** DEFAULT_METEOR_LIFETIME, in deciseconds */
 const DEFAULT_METEOR_LIFETIME = 1800;
@@ -153,12 +155,14 @@ export class Meteor extends Effect {
     if (!this.heavy) return;
     const t = this.getTurf();
     if (!t) return;
+    const heard = { frequency: randomFrequency(), falloff: 10 };
     for (const m of world.mobs) {
       const mt = m.getTurf();
       if (!m.client || !mt || mt.z !== t.z) continue;
+      if (m instanceof Observer && m.orbiting && SSaugury.watchers.has(m)) continue;
       const dist = Math.max(Math.abs(mt.x - t.x), Math.abs(mt.y - t.y));
-      m.client.sendFx({ kind: "shake", duration: (dist > 20 ? 2 : 4) * 100 } as never);
-      m.client.playSoundLocal({ file: this.meteorsound.replace(/\.ogg$/, ""), volume: 50, x: t.x, y: t.y } as never);
+      m.client.sendFx({ kind: "shake", duration: (dist > 20 ? 2 : 4) * 100, strength: dist > 20 ? 1 : 3 });
+      playSoundLocal(m, t, this.meteorsound, 50, true, heard);
     }
   }
   override destroy() {

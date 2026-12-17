@@ -1082,7 +1082,7 @@ export class ClownCar extends Car {
     m.toChat("<span class='notice'>You press the vehicle's horn.</span>");
     this.lastHonk = Date.now();
     // the key (a bike horn) does the honking
-    if (this.insertedKey) this.insertedKey.attackSelf(m);
+    if (this.insertedKey) this.insertedKey.useInHand(m);
     else this.playSound("sound/items/carhorn.ogg", 75, false);
   }
   thank(m: Mob) {

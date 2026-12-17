@@ -7,6 +7,7 @@ import { Trait } from "../../engine/traits";
 import { deltimer } from "../../engine/datum";
 import { playCinematic } from "../cinematic";
 import { world } from "../../engine/world";
+import { soundToPlayingPlayers } from "../../engine/sound";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import type { Turf } from "../../engine/turf";
@@ -146,7 +147,7 @@ function narsieActLiving(l: Living): boolean {
     n.souls++;
     if (n.souls === n.soulGoal && !n.resolved) {
       n.resolved = true;
-      for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
+      soundToPlayingPlayers("sound/machines/alarm.ogg");
       setTimeout(() => cultEnding(false), CULT_ENDING_DELAY);
     }
   }
@@ -258,10 +259,8 @@ export class NarsieLarge extends Narsie {
   override consumeRange = 12;
   override initialize() {
     super.initialize();
-    for (const p of world.players) {
-      p.toChat("<span class='narsie'>NAR'SIE HAS RISEN</span>");
-      p.playSoundLocal({ file: "sound/creatures/narsie_rises.ogg", volume: 100 });
-    }
+    for (const p of world.players) p.toChat("<span class='narsie'>NAR'SIE HAS RISEN</span>");
+    soundToPlayingPlayers("sound/creatures/narsie_rises.ogg");
     const area = this.getTurf()?.area;
     if (area) notifyGhosts(`Nar'Sie has risen in ${/^[A-Z]/.test(area.name) ? "" : "the "}${e(area.name)}. Reach out to the Geometer to be given a new shell for your soul.`, { source: this, action: "attack", overlay: { icon: "icons/effects/cult_effects", state: "ghostalertsie" } });
     this.spawnAnimation();
@@ -326,7 +325,7 @@ export class CultNarsie extends NarsieLarge {
     await wait(600);
     if (this.resolved) return;
     this.resolved = true;
-    for (const p of world.players) p.playSoundLocal({ file: "sound/machines/alarm.ogg", volume: 100 });
+    soundToPlayingPlayers("sound/machines/alarm.ogg");
     setTimeout(() => cultEnding(true), CULT_ENDING_DELAY);
   }
   override qdel() {

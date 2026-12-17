@@ -1880,26 +1880,11 @@ export class Living extends Mob {
       M.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
       return false;
     }
-    if (M.attackSound) this.playSound(M.attackSound, 50, true);
+    if (M.attackSound) this.playSound(M.attackSound, 50, true, 1);
     M.doAttackAnimation(this);
     this.visibleMessage(`<span class='danger'>The ${escapeHtml(M.name)} ${escapeHtml(M.attacktext)} ${escapeHtml(this.name)}!</span>`, `<span class='userdanger'>The ${escapeHtml(M.name)} ${escapeHtml(M.attacktext)} you!</span>`, undefined, this);
     log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} attacked ${this.userkey ?? "npc"}/${this.name}`);
     return true;
-  }
-
-  /** punched/clawed/bit by something with no item */
-  attackedUnarmed(user: Living, damage: number, verb: string, sound: string, kind: DamageKind = "brute") {
-    user.doAttackAnimation(this);
-    user.changeNextMove(8);
-    this.playSound(sound, 25, true);
-    this.applyDamage(damage, kind, user.zoneSelected, this.getArmor(user.zoneSelected, "melee"));
-    this.visibleMessage(
-      `<span class='danger'>${escapeHtml(user.name)} ${verb} ${escapeHtml(this.name)}!</span>`,
-      `<span class='userdanger'>${escapeHtml(user.name)} ${verb} you!</span>`,
-      undefined,
-      this,
-    );
-    log(LogCategory.Attack, `${user.userkey}/${user.name} ${verb} ${this.userkey ?? "npc"}/${this.name} (${damage})`);
   }
 
   /** knockOver(): a mob in this one's way trips over it (only player mobs, to spare the monkey hordes) */

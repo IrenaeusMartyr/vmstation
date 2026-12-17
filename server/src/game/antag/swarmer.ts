@@ -447,7 +447,7 @@ export class SwarmerShell extends MobSpawn {
   override initialize() {
     super.initialize();
     const A = this.getTurf()?.area;
-    if (A) notifyGhosts(`A swarmer shell has been created in ${e(A.name)}.`, { sound: "sound/effects/bin_close.ogg", source: this, action: "attack", ignoreKey: "swarmer" });
+    if (A) notifyGhosts(`A swarmer shell has been created in ${e(A.name)}.`, { sound: "sound/effects/bin_close.ogg", source: this, action: "attack", flashwindow: false, ignoreKey: "swarmer" });
   }
   override attackHand(user: Mob) {
     if (super.attackHand(user)) return true;

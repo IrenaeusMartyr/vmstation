@@ -411,7 +411,7 @@ export class AlienHumanoid extends Alien {
   }
   /** check_breath(): hissing as they breathe, unless sneaking */
   override alienCheckBreath(breath: GasMixture | null) {
-    if (breath && breath.totalMoles() > 0 && !this.sneaking) this.getTurf()?.playSound(pick(["sound/voice/lowHiss2.ogg", "sound/voice/lowHiss3.ogg", "sound/voice/lowHiss4.ogg"]), 50, false);
+    if (breath && breath.totalMoles() > 0 && !this.sneaking) this.getTurf()?.playSound(pick(["sound/voice/lowHiss2.ogg", "sound/voice/lowHiss3.ogg", "sound/voice/lowHiss4.ogg"]), 50, false, -5);
     super.alienCheckBreath(breath);
   }
   override death(gibbed = false) {
@@ -825,13 +825,13 @@ function livingAttackAlien(L: Living, M: Alien): boolean {
 function simpleAttackAlien(A: SimpleAnimal, M: Alien) {
   if (!livingAttackAlien(A, M)) return;
   if (M.intent === Intent.Disarm) {
-    A.playSound("sound/weapons/pierce.ogg", 25, true);
+    A.playSound("sound/weapons/pierce.ogg", 25, true, -1);
     const verb = (A as SimpleAnimal & { responseDisarm?: string }).responseDisarm ?? "shoves";
     A.visibleMessage(`<span class='danger'>${e(M.name)} ${verb} ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} ${verb} you!</span>`);
   } else {
     const damage = rand(15, 30);
     A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
-    A.playSound("sound/weapons/slice.ogg", 25, true);
+    A.playSound("sound/weapons/slice.ogg", 25, true, -1);
     A.attackThresholdCheck(damage);
   }
   // slime/attack_alien(): harm or disarm, it's been attacked and disciplined
@@ -855,14 +855,14 @@ export function attackAlien(A: Atom, M: Alien) {
       if (A.slots.w_uniform) addFingerprint(A.slots.w_uniform, M);
       const damage = prob(90) ? 20 : 0;
       if (!damage) {
-        A.playSound("sound/weapons/slashmiss.ogg", 50, true);
+        A.playSound("sound/weapons/slashmiss.ogg", 50, true, -1);
         A.visibleMessage(`<span class='danger'>${e(M.name)} lunges at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} lunges at you!</span>`);
         return;
       }
       let zone = ranZone(M.zoneSelected);
       if (!getBodypart(A, zone)) zone = "chest";
       const armorBlock = A.runArmorCheck(zone, "melee", "", "", 10);
-      A.playSound("sound/weapons/slice.ogg", 25, true);
+      A.playSound("sound/weapons/slice.ogg", 25, true, -1);
       A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
       log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} slashed ${A.userkey ?? "npc"}/${A.name}`);
       // Dismemberment successful
@@ -872,10 +872,10 @@ export function attackAlien(A: Atom, M: Alien) {
       // Always drop the item in hand; with no item, get tackled instead
       const I = A.getActiveHeld();
       if (I && A.dropItem(I)) {
-        A.playSound("sound/weapons/slash.ogg", 25, true);
+        A.playSound("sound/weapons/slash.ogg", 25, true, -1);
         A.visibleMessage(`<span class='danger'>${e(M.name)} disarms ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} disarms you!</span>`);
       } else {
-        A.playSound("sound/weapons/pierce.ogg", 25, true);
+        A.playSound("sound/weapons/pierce.ogg", 25, true, -1);
         A.paralyze(100);
         log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} tackled ${A.userkey ?? "npc"}/${A.name}`);
         A.visibleMessage(`<span class='danger'>${e(M.name)} tackles ${e(A.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} tackles you down!</span>`);
@@ -887,7 +887,7 @@ export function attackAlien(A: Atom, M: Alien) {
     if (!livingAttackAlien(A, M)) return;
     if (M.intent === Intent.Harm) {
       if (prob(95) && A.health > 0) {
-        A.playSound("sound/weapons/slice.ogg", 25, true);
+        A.playSound("sound/weapons/slice.ogg", 25, true, -1);
         let damage = rand(15, 30);
         if (damage >= 25) {
           damage = rand(20, 40);
@@ -899,12 +899,12 @@ export function attackAlien(A: Atom, M: Alien) {
         if (!A.dismemberingStrike(M, zone)) return;
         A.applyDamage(damage, "brute", zone);
       } else {
-        A.playSound("sound/weapons/slashmiss.ogg", 25, true);
+        A.playSound("sound/weapons/slashmiss.ogg", 25, true, -1);
         A.visibleMessage(`<span class='danger'>${e(M.name)}'s lunge misses ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)}'s lunge misses you!</span>`);
       }
     }
     if (M.intent === Intent.Disarm) {
-      A.playSound("sound/weapons/pierce.ogg", 25, true);
+      A.playSound("sound/weapons/pierce.ogg", 25, true, -1);
       if (prob(95)) {
         A.paralyze(20);
         A.visibleMessage(`<span class='danger'>${e(M.name)} tackles ${e(A.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} tackles you down!</span>`);
@@ -933,7 +933,7 @@ export function attackAlien(A: Atom, M: Alien) {
         A.step(dirTo(M.x, M.y, A.x, A.y));
         A.visibleMessage(`<span class='danger'>${e(M.name)} has forced back ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} has forced back ${e(A.name)}!</span>`);
       }
-      A.playSound("sound/weapons/pierce.ogg", 50, true);
+      A.playSound("sound/weapons/pierce.ogg", 50, true, -1);
     }
     return;
   }
@@ -941,12 +941,12 @@ export function attackAlien(A: Atom, M: Alien) {
     if (A instanceof AI && SSticker.phase !== "playing") return void M.toChat("You cannot attack people before the game has started.");
     if (!livingAttackAlien(A, M)) return;
     if (prob(90)) {
-      A.playSound("sound/weapons/slash.ogg", 25, true);
+      A.playSound("sound/weapons/slash.ogg", 25, true, -1);
       A.visibleMessage(`<span class='danger'>${e(M.name)} slashes at ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes at you!</span>`);
       if (prob(8)) A.flashAct(1, false, true);
       A.adjustBruteLoss(20);
     } else {
-      A.playSound("sound/weapons/slashmiss.ogg", 25, true);
+      A.playSound("sound/weapons/slashmiss.ogg", 25, true, -1);
       A.visibleMessage(`<span class='danger'>${e(M.name)}'s swipe misses ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)}'s swipe misses you!</span>`);
     }
     return;
@@ -1015,7 +1015,7 @@ function alienAttackAlien(T: Alien, M: Alien) {
     default:
       if (T.health > 0) {
         M.doAttackAnimation(T, null, "bite");
-        T.playSound("sound/weapons/bite.ogg", 50, true);
+        T.playSound("sound/weapons/bite.ogg", 50, true, -1);
         T.visibleMessage(`<span class='danger'>${e(M.name)} bites ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} bites you!</span>`);
         T.adjustBruteLoss(1);
         log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} bit ${T.userkey ?? "npc"}/${T.name}`);
@@ -1039,7 +1039,7 @@ export function attackLarva(A: Atom, L: Larva) {
     if (bit) {
       log(LogCategory.Attack, `${L.userkey ?? "npc"}/${L.name} bit ${A.userkey ?? "npc"}/${A.name}`);
       A.visibleMessage(`<span class='danger'>${e(L.name)} bites ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)} bites you!</span>`);
-      A.playSound("sound/weapons/bite.ogg", 50, true);
+      A.playSound("sound/weapons/bite.ogg", 50, true, -1);
     } else A.visibleMessage(`<span class='danger'>${e(L.name)}'s bite misses ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)}'s bite misses you!</span>`);
   }
   if (!bit) return;
@@ -1080,12 +1080,12 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
   if (T instanceof Larva) {
     const damage = rand(1, 9);
     if (prob(90)) {
-      T.playSound("punch", 25, true);
+      T.playSound("punch", 25, true, -1);
       T.visibleMessage(`<span class='danger'>${e(M.name)} kicks ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} kicks you!</span>`);
       if (T.stat !== Stat.Dead && damage > 4.9) T.unconscious(rand(100, 200));
       T.applyDamage(damage, "brute", ranZone(M.zoneSelected));
     } else {
-      T.playSound("sound/weapons/punchmiss.ogg", 25, true);
+      T.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
       T.visibleMessage(`<span class='danger'>${e(M.name)}'s kick misses ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)}'s kick misses you!</span>`);
     }
     return;
@@ -1093,7 +1093,7 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
   if (M.intent === Intent.Harm) {
     const damage = rand(1, 9);
     if (prob(90)) {
-      T.playSound("punch", 25, true);
+      T.playSound("punch", 25, true, -1);
       T.visibleMessage(`<span class='danger'>${e(M.name)} punches ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} punches you!</span>`);
       // Regular humans have a very small chance of knocking an alien down
       if (T.stat !== Stat.Dead && (damage > 9 || prob(5))) {
@@ -1103,22 +1103,22 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
       T.applyDamage(damage, "brute", ranZone(M.zoneSelected));
       log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} punched ${T.userkey ?? "npc"}/${T.name}`);
     } else {
-      T.playSound("sound/weapons/punchmiss.ogg", 25, true);
+      T.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
       T.visibleMessage(`<span class='danger'>${e(M.name)}'s punch misses ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)}'s punch misses you!</span>`);
     }
   } else if (M.intent === Intent.Disarm) {
     if (T.lying) {
       if (prob(5)) {
         T.unconscious(40);
-        T.playSound("sound/weapons/thudswoosh.ogg", 50, true);
+        T.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
         T.visibleMessage(`<span class='danger'>${e(M.name)} pushed ${e(T.name)} down!</span>`, `<span class='userdanger'>${e(M.name)} pushed you down!</span>`);
       } else if (prob(50)) {
         const I = T.getActiveHeld();
         if (I) T.dropItem(I);
-        T.playSound("sound/weapons/thudswoosh.ogg", 50, true);
+        T.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
         T.visibleMessage(`<span class='danger'>${e(M.name)} disarms ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} disarms you!</span>`);
       } else {
-        T.playSound("sound/weapons/punchmiss.ogg", 25, true);
+        T.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
         T.visibleMessage(`<span class='danger'>${e(M.name)} fails to disarm ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} fails to disarm you!</span>`);
       }
     }

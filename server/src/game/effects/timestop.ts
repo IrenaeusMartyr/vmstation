@@ -53,7 +53,7 @@ export class Timestop extends Effect {
   override destroy() {
     this.chronofield?.qdel();
     // In reverse
-    this.playSound("sound/magic/timeparadox2.ogg", 75, true);
+    this.playSound("sound/magic/timeparadox2.ogg", 75, true, 0, { frequency: -1 });
     super.destroy();
   }
 

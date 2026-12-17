@@ -1479,7 +1479,7 @@ export class EnergyBall extends Singularity {
     }
     this.handleEnergy();
     this.moveBall(4 + this.orbiting.length * 1.5);
-    this.playSound("sound/magic/lightningbolt.ogg", 100, true);
+    this.playSound("sound/magic/lightningbolt.ogg", 100, true, 30);
     // TRUE, which is TESLA_MACHINE_EXPLOSIVE
     teslaZap(this, 7, TESLA_DEFAULT_POWER, TESLA_MACHINE_EXPLOSIVE);
     for (const b of this.orbiting) {
@@ -1516,7 +1516,7 @@ export class EnergyBall extends Singularity {
   handleEnergy() {
     if (this.energy >= this.energyToRaise) {
       this.raiseThresholds();
-      this.playSound("sound/magic/lightning_chargeup.ogg", 100, true);
+      this.playSound("sound/magic/lightning_chargeup.ogg", 100, true, 30);
       this.addTimer(() => this.newMiniBall(), 100);
     } else if (this.energy < this.energyToLower && this.orbiting.length) {
       this.energyToRaise /= 1.25;

@@ -651,6 +651,10 @@ export class Mob extends Movable {
   isBlind() {
     return false;
   }
+  /** SSmobs keeps the living and the dead by z level for playsound(); a camera or a blob's overmind hears nothing */
+  get hearsSurroundings(): boolean {
+    return this.isType("/mob/living") || this.isType("/mob/dead");
+  }
   /** can_hear() */
   canHear(): boolean {
     return true;

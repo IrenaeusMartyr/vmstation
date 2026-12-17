@@ -12,6 +12,7 @@ import { Machinery, IDLE_POWER_USE, ACTIVE_POWER_USE, BROKEN, MAINT } from "./ma
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { checkNapViolations } from "../economy";
+import { rand } from "../util";
 import type { Movable } from "../../engine/movable";
 
 const TOGGLE_COOLDOWN = 50;
@@ -64,7 +65,7 @@ export class StasisUnit extends Machinery {
   playPowerSound() {
     const r = this.running();
     if (this.lastStasisSound === r) return;
-    this.playSound(r ? "sound/machines/synth_yes.ogg" : "sound/machines/synth_no.ogg", 50, true);
+    this.playSound(r ? "sound/machines/synth_yes.ogg" : "sound/machines/synth_no.ogg", 50, true, 0, { frequency: rand(5120, 8800) });
     this.lastStasisSound = r;
   }
   override altClick(user: Mob) {
@@ -98,7 +99,7 @@ export class StasisUnit extends Machinery {
   }
   chillOut(m: Living) {
     if (m !== this.occupant) return;
-    this.playSound("sound/effects/spray.ogg", 5, true, 2);
+    this.playSound("sound/effects/spray.ogg", 5, true, 2, { frequency: rand(24750, 26550) });
     freeze(m, this);
     m.extinguish();
     this.usePower = ACTIVE_POWER_USE;

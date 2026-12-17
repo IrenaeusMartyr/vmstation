@@ -4,6 +4,7 @@
 // (wires.ts), or fitted to a bomb, grenade or transfer valve, which then hears its pulses. Signalers talk over
 // SSradio by frequency and code, timers count down and go off, proximity sensors go off when something moves near
 // them once armed, and igniters spark and heat their tile.
+import { playSoundLocal } from "../../engine/sound";
 import { logBomber } from "../bomber_log";
 import { resolvedVars } from "../../engine/typetree";
 import { logSignaler } from "../../admin/secrets_logs";
@@ -167,7 +168,7 @@ export class Assembly extends Item implements UIHost {
     this.audibleMessage("*beep* *beep* *beep*", hearingRange);
     const T = this.getTurf();
     if (!T) return;
-    for (const m of world.mobsInView(T, hearingRange)) m.client?.playSoundLocal({ file: "sound/machines/triple_beep.ogg", volume: ASSEMBLY_BEEP_VOLUME });
+    for (const m of world.mobsInView(T, hearingRange)) playSoundLocal(m, T, "sound/machines/triple_beep.ogg", ASSEMBLY_BEEP_VOLUME, true);
   }
   /** update_icon(): its own overlays, and the holder's */
   override updateIcon() {

@@ -7,6 +7,7 @@ import { Datum } from "./datum";
 import type { Movable, ThrownThing } from "./movable";
 import type { Turf } from "./turf";
 import type { Mob } from "./mob";
+import type { SoundOptions } from "./sound";
 import type { Item } from "./item";
 import type { Rcd } from "../game/items/rcd";
 import type { RcdVals } from "../game/rcd_defines";
@@ -838,8 +839,8 @@ export class Atom extends Datum {
   audibleMessage(msg: string, range = 7, deafMsg?: string) {
     world.audibleMessage(this, msg, range, deafMsg);
   }
-  playSound(file: string | null | undefined, volume = 50, vary = false, extraRange = 0) {
-    if (file) world.playSound(this, file, volume, vary, extraRange);
+  playSound(file: string | null | undefined, volume = 50, vary = false, extraRange = 0, opts?: SoundOptions) {
+    if (file) world.playSound(this, file, volume, vary, extraRange, opts);
   }
 
   override destroy() {

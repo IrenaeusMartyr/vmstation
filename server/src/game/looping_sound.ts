@@ -163,7 +163,7 @@ export class LoopingSound extends Datum {
           this.onHeard(p);
         }
       } else if (this.direct) (thing as Mob).client?.sendSound({ file: soundfile.replace(/\.ogg$/, ""), volume: this.volume });
-      else thing.playSound(soundfile, this.volume, false, this.extraRange);
+      else thing.playSound(soundfile, this.volume, !!this.extraRange);
     }
   }
 

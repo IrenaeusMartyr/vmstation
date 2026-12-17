@@ -40,7 +40,8 @@ import { gasHooks } from "../atmos/gas";
 import { aAn, getEdgeTargetTurf, pick, prob, rand, shakeCamera, theName, capitalize } from "../util";
 import { escapeHtml } from "../../engine/atom";
 import type { DnaInjector } from "../genetics/console";
-import { addImage, removeImage, playSoundLocal, halSelfDelusion, halDeath, type ViewerImage } from "../hallucination";
+import { addImage, removeImage, halSelfDelusion, halDeath, type ViewerImage } from "../hallucination";
+import { playSoundLocal } from "../../engine/sound";
 
 const e = escapeHtml;
 const CARDINALS = [1, 2, 4, 8];

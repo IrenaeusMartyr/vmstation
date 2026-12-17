@@ -121,11 +121,11 @@ export class ExtractionPack extends Item {
     const at = (ds: number, fn: () => void) => holder.addTimer(() => !holder.destroyed && fn(), ds);
     at(4, () => {
       holder.setBalloon("fulton_balloon");
-      holder.playSound("sound/items/fultext_deploy.ogg", 50, true);
+      holder.playSound("sound/items/fultext_deploy.ogg", 50, true, -3);
       holder.pixelY = 10;
     });
     at(64, () => {
-      holder.playSound("sound/items/fultext_launch.ogg", 50, true);
+      holder.playSound("sound/items/fultext_launch.ogg", 50, true, -3);
       holder.pixelY = 64;
       // The launch wakes anyone up
       if (a instanceof Human) a.unconsciousUntil = 0;

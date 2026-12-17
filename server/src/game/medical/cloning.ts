@@ -541,7 +541,7 @@ export class ClonePod extends Machinery {
     M.client?.sendFx({ kind: "color", colorSteps: [{ matrix: [0x96 / 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ms: 0 }, { matrix: null, ms: 10000 }] });
     M.toChat("<span class='warning'><b>Agony blazes across your consciousness as your body is torn apart.</b><br><i>Is this what dying is like? Yes it is.</i></span>");
     this.playSound("sound/machines/warning-buzzer.ogg", 50, false);
-    M.client?.sendSound({ file: "sound/hallucinations/veryfar_noise", volume: 50 });
+    M.client?.sendSound({ file: "sound/hallucinations/veryfar_noise", volume: 100, channel: "50", wait: true });
     log(LogCategory.Game, `CLONING: ${M.userkey ?? M.name} destroyed within ${this.name} at ${this.areaCoord()} due to malfunction.`);
     M.addTimer(() => M.qdel(), 40);
   }

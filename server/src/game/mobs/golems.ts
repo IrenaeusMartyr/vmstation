@@ -36,7 +36,7 @@ import { EffectSystem } from "../effects/effects";
 import { InnateAction, ActionCheck } from "../action";
 import { radiationPulse } from "../radiation";
 import { getLumcount } from "../lighting";
-import { playSoundLocal } from "../hallucination";
+import { playSoundLocal } from "../../engine/sound";
 import { isHellbound } from "../antag/devil";
 import { clamp, pick, prob, pTheir, pThem, rand, roman } from "../util";
 import { fullyReplaceCharacterName } from "./naming";

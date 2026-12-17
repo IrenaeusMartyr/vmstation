@@ -22,7 +22,10 @@ import { Projectile, fireProjectile } from "../combat/weapons";
 import { HostileAnimal, SimpleAnimal } from "../mobs/simple";
 import { Living } from "../mobs/living";
 import { Mineral } from "../turfs/turfs";
-import { applyStatus, defineStatus, hasStatus, removeStatus } from "../status_effects";
+import { applyStatus, defineStatus, hasStatus, removeStatus, type StatusEffect } from "../status_effects";
+import { Carbon } from "../mobs/human";
+import { playSoundLocal } from "../../engine/sound";
+import { log, LogCategory } from "../../log";
 import { prob } from "../util";
 
 const e = escapeHtml;
@@ -47,19 +50,66 @@ defineStatus({
     s.data.hammer = hammer;
   },
 });
-/** The blood-drunk hunter's eye: a second of stun immunity and 90% damage reduction */
+/** The blood-drunk hunter's eye: a second of stun immunity, and ten times the health (and the wounds), which leaves a
+ *  tenth of what's done in that time */
+const LOSSES = ["bruteLoss", "fireLoss", "toxLoss", "oxyLoss", "cloneLoss", "staminaLoss"] as const;
+const lossesOf = (L: Living) => [L.getBruteLoss(), L.getFireLoss(), L.getToxLoss(), L.getOxyLoss(), L.getCloneLoss(), L.getStaminaLoss()];
+function scaleHealth(L: Living, by: number) {
+  L.maxHealth *= by;
+  if (L instanceof Carbon) {
+    for (const BP of L.bodyparts) {
+      BP.maxDamage *= by;
+      BP.bruteDam *= by;
+      BP.burnDam *= by;
+    }
+  }
+  for (const loss of LOSSES) L[loss] *= by;
+  L.updateHealth();
+}
+/** Healing counts ten times over, so it's worth the same once the effect ends */
+function bloodDrunkHealing(s: StatusEffect) {
+  const o = s.owner;
+  const last = s.data.losses as number[];
+  if (o.health > (s.data.health as number)) {
+    const healed = lossesOf(o).map((now, i) => Math.min(0, (now - last[i]) * 10));
+    if (healed.some((n) => n)) {
+      o.adjustBruteLoss(healed[0], false);
+      o.adjustFireLoss(healed[1], false);
+      o.adjustToxLoss(healed[2], false);
+      o.adjustOxyLoss(healed[3], false);
+      o.adjustCloneLoss(healed[4], false);
+      o.adjustStaminaLoss(healed[5], false);
+      o.updateHealth();
+      playSoundLocal(o, o.getTurf(), "sound/effects/singlebeat.ogg", 40, true);
+    }
+    s.data.losses = lossesOf(o);
+  }
+  s.data.health = o.health;
+}
 defineStatus({
   id: "blooddrunk",
   duration: 10,
+  tickInterval: 0,
   statusType: "unique",
+  alert: "blooddrunk",
   apply(s) {
-    s.owner.traits.add(Trait.StunImmune);
-    for (const k of ["melee", "bullet", "laser", "energy", "bomb"]) s.owner.armorMods[k] = (s.owner.armorMods[k] ?? 0) + 90;
-    s.owner.toChat("<span class='notice'>You feel a rush of adrenaline!</span>");
+    const o = s.owner;
+    scaleHealth(o, 10);
+    s.data.health = o.health;
+    s.data.losses = lossesOf(o);
+    log(LogCategory.Attack, `${o.userkey ?? "npc"}/${o.name} gained blood-drunk stun immunity`);
+    o.addStunAbsorption("blooddrunk", Infinity, 4);
+    o.traits.add(Trait.IgnoreDamageSlowdown);
+    playSoundLocal(o, o.getTurf(), "sound/effects/singlebeat.ogg", 40, true);
   },
+  tick: bloodDrunkHealing,
   remove(s) {
-    s.owner.traits.delete(Trait.StunImmune);
-    for (const k of ["melee", "bullet", "laser", "energy", "bomb"]) s.owner.armorMods[k] = (s.owner.armorMods[k] ?? 0) - 90;
+    const o = s.owner;
+    bloodDrunkHealing(s);
+    scaleHealth(o, 0.1);
+    log(LogCategory.Attack, `${o.userkey ?? "npc"}/${o.name} lost blood-drunk stun immunity`);
+    o.traits.delete(Trait.IgnoreDamageSlowdown);
+    o.stunAbsorption.delete("blooddrunk");
   },
 });
 

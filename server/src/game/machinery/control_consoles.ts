@@ -11,6 +11,7 @@ import { initial } from "../../engine/typetree";
 import { Computer } from "./computer";
 import { NOPOWER, BROKEN } from "./machinery";
 import { openUI, updateUIs } from "../ui";
+import { prompts } from "../input";
 import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { ghostOf, isAdminGhost } from "../mobs/observer";
@@ -182,8 +183,8 @@ export class ApcControlConsole extends Computer {
     if (!this.checkingLogs) {
       const f = this.filters;
       html += `Logged in as ${e(this.authId)}.<br><br><i>Filters</i><br>`;
-      html += `<b>Name:</b> ${link("name_filter", f.name ? e(f.name) : "None set", {}, " data-prompt='What name are you looking for?'")}<br>`;
-      html += `<b>Charge:</b> ${link("above_filter", `&gt;${f.above ?? "NaN"}%`, {}, " data-prompt='Enter a percentage from 1-100 to sort by (greater than).'")} and ${link("below_filter", `&lt;${f.below ?? "NaN"}%`, {}, " data-prompt='Enter a percentage from 1-100 to sort by (lesser than).'")}<br>`;
+      html += `<b>Name:</b> ${link("name_filter", f.name ? e(f.name) : "None set")}<br>`;
+      html += `<b>Charge:</b> ${link("above_filter", `&gt;${f.above ?? "NaN"}%`)} and ${link("below_filter", `&lt;${f.below ?? "NaN"}%`)}<br>`;
       html += `<b>Accessible:</b> ${link("access_filter", f.responsive ? "Non-Responsive Only" : "All")}<br><br>`;
       for (const a of [...world.instancesOf(Apc)]) {
         if (!this.checkApc(a)) continue;
@@ -206,9 +207,30 @@ export class ApcControlConsole extends Computer {
     }
     return { html };
   }
+  /** Whether the answer to a filter's question still counts */
+  private canFilter(user: Mob) {
+    return !user.destroyed && !this.destroyed && !this.stat && !!(user as Living).canUseTopic?.(this, !(user instanceof Silicon));
+  }
+  private async askNameFilter(user: Mob) {
+    this.playSound("sound/machines/terminal_prompt.ogg", 50, false);
+    const filter = (await prompts.text(user, this.name, "What name are you looking for?", 1024))?.trim() ?? "";
+    if (!this.canFilter(user)) return;
+    this.logActivity(`changed name filter to "${e(filter)}"`);
+    this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+    this.filters.name = filter || null;
+    updateUIs(this);
+  }
+  private async askChargeFilter(user: Mob, bound: "above" | "below") {
+    this.playSound("sound/machines/terminal_prompt.ogg", 50, false);
+    const filter = await prompts.num(user, this.name, `Enter a percentage from 1-100 to sort by (${bound === "above" ? "greater" : "lesser"} than).`);
+    if (!this.canFilter(user)) return;
+    this.logActivity(`changed ${bound === "above" ? "greater" : "lesser"} than charge filter to "${filter ?? ""}"`);
+    this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+    this.filters[bound] = filter === null ? null : Math.max(0, Math.min(100, filter));
+    updateUIs(this);
+  }
   uiAct(user: Mob, action: string, params: Record<string, unknown>) {
     if (!this.isOperational()) return false;
-    const prompt = (n: unknown) => (n === null || n === undefined || n === "" ? null : Math.max(0, Math.min(100, Number(n) || 0)));
     switch (action) {
       case "authenticate": {
         const id = (user as Human).getIdCard?.() as (Item & { registeredName?: string; assignment?: string }) | null;
@@ -233,7 +255,7 @@ export class ApcControlConsole extends Computer {
         return true;
       case "access_apc": {
         if (!this.authenticated) return false;
-        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
+        this.playSound("terminal_type", 50, false);
         const a = world.atoms.get(Number(params.id));
         if (!(a instanceof Apc) || a.aidisabled || a.opened || a.destroyed) return user.toChat("<span class='robot danger'>APC does not return interface request. Remote access may be disabled.</span>"), true;
         if (this.activeApc) {
@@ -244,6 +266,7 @@ export class ApcControlConsole extends Computer {
         user.toChat(`<span class='robot notice'>Connected to APC in ${e(area)}. Interface request sent.</span>`);
         this.logActivity(`remotely accessed APC in ${area}`);
         a.remoteControl = this;
+        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
         log(LogCategory.Admin, `${user.userkey} remotely accessed ${a.name} from ${this.name} at ${this.x},${this.y},${this.z}.`);
         if (a.locked) {
           a.say("Remote access detected. Interface unlocked.");
@@ -257,20 +280,18 @@ export class ApcControlConsole extends Computer {
         return true;
       }
       case "name_filter":
-        this.filters.name = String(params.value ?? "").trim() || null;
-        this.logActivity(`changed name filter to "${this.filters.name ?? ""}"`);
+        void this.askNameFilter(user);
         return true;
       case "above_filter":
-        this.filters.above = prompt(params.value);
-        this.logActivity(`changed greater than charge filter to "${this.filters.above ?? ""}"`);
+        void this.askChargeFilter(user, "above");
         return true;
       case "below_filter":
-        this.filters.below = prompt(params.value);
-        this.logActivity(`changed lesser than charge filter to "${this.filters.below ?? ""}"`);
+        void this.askChargeFilter(user, "below");
         return true;
       case "access_filter":
         this.filters.responsive = this.filters.responsive === null ? true : !this.filters.responsive;
         this.logActivity(this.filters.responsive ? "sorted by non-responsive APCs only" : "sorted by all APCs");
+        this.playSound("sound/machines/terminal_prompt_confirm.ogg", 50, false);
         return true;
       case "check_logs":
         this.checkingLogs = true;
@@ -296,7 +317,7 @@ export class ApcControlConsole extends Computer {
       log(LogCategory.Game, `${user.userkey} emagged ${this.name} at ${this.x},${this.y},${this.z}, disabling operator tracking.`);
       this.emagged = true;
     }
-    this.playSound("sound/effects/sparks4.ogg", 50, true);
+    this.playSound("sparks", 50, true);
     return true;
   }
 }

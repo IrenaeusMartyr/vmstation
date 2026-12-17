@@ -298,7 +298,7 @@ export class CleavingSaw extends TransformingWeapon {
       if (this.active) user.toChat(`<span class='notice'>You open ${e(this.name)}. It will now cleave enemies in a wide arc and deal additional damage to fauna.</span>`);
       else user.toChat(`<span class='notice'>You close ${e(this.name)}. It will now attack rapidly and cause fauna to bleed.</span>`);
     }
-    this.playSound("sound/magic/clockwork/fellowship_armory.ogg", 35, true);
+    user.playSound("sound/magic/clockwork/fellowship_armory.ogg", 35, true, 0, { frequency: this.active ? 60000 : 90000 });
   }
 
   override clumsyTransformEffect(user: Mob) {

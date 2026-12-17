@@ -39,6 +39,7 @@ import { Mind, minds } from "../mind";
 import { isWizard } from "../antag/wizard";
 import { MagicMirror } from "../objects/mirrors";
 import { prompts } from "../input";
+import { playSoundLocal } from "../../engine/sound";
 
 const e = escapeHtml;
 
@@ -113,21 +114,21 @@ export class NecropolisGate extends Structure {
       world.spawn("/obj/effect/temp_visual/necropolis", t);
       this.visibleMessage("<span class='boldwarning'>The door slams closed!</span>");
       await wait(1);
-      t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true);
+      t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true, 0, { frequency: 80000 });
       await wait(1);
       this.density = true;
       await wait(1);
       const bt = this.blockerTurf();
       if (bt && this.sightBlocker) this.sightBlocker.forceMove(bt);
       await wait(2.5);
-      t.playSound("sound/magic/clockwork/invoke_general.ogg", 30, true);
+      t.playSound("sound/magic/clockwork/invoke_general.ogg", 30, true, 0, { frequency: 15000 });
       this.open = false;
     } else {
       this.open = true;
       world.spawn("/obj/effect/temp_visual/necropolis/open", t);
       await wait(2);
       this.visibleMessage("<span class='warning'>The door starts to grind open...</span>");
-      t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true);
+      t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true, 0, { frequency: 20000 });
       await wait(22);
       this.sightBlocker?.forceMove(this);
       await wait(5);
@@ -178,7 +179,7 @@ export class LegionGate extends NecropolisGate {
     for (const p of world.players) {
       if (p.mob?.z !== this.z) continue;
       p.toChat("<span class='userdanger'>Discordant whispers flood your mind in a thousand voices. Each one speaks your name, over and over. Something horrible has been released.</span>");
-      p.playSoundLocal({ file: "sound/creatures/legion_spawn.ogg", volume: 100 });
+      playSoundLocal(p.mob, t, "sound/creatures/legion_spawn.ogg", 100, false, { pressureAffected: false });
       flashColor(p.mob, "#FF0000", 50);
     }
     notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump", overlay: { icon: "icons/effects/effects", state: "legiondoor" } });

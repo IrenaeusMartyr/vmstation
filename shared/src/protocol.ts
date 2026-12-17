@@ -247,9 +247,15 @@ export enum CloseCode {
 export interface SoundPacket {
   file: string;          // "sound/effects/bang" (no .ogg)
   volume: number;        // 0-100
-  x?: number;
-  y?: number;
+  /** How many tiles east and north of the listener it is. Without these it has no place */
+  dx?: number;
+  dy?: number;
+  /** Within how many tiles it's at its full volume */
+  falloff?: number;
+  /** A random pitch */
   vary?: boolean;
+  /** This pitch: a multiplier up to 100 (negative plays it backwards), or a sample rate in Hz */
+  frequency?: number;
   channel?: string;      // "lobby", "ambience", "admin", "jukebox" etc
   loop?: boolean;
   url?: string;          // For admin youtube/url music

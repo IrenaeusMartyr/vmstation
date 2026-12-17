@@ -276,10 +276,6 @@ net.on(S2C.frame, (f: FramePacket) => {
     return;
   }
   scene.applyFrame(f);
-  if (f.eye) {
-    sound.listener = { x: f.eye.x, y: f.eye.y };
-    sound.updateJukebox();
-  }
   if (f.eye || f.add) lobby.show(false);
 });
 net.on(S2C.chat, (msgs: ChatMessage[]) => {

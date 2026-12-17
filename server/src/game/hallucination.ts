@@ -4,6 +4,7 @@
 // plasma flood, a stray bullet, their friends turning into monkeys, their own death. What they see is only theirs:
 // the original drew it with client.images, here it's a per-viewer appearance layer (game.viewerAppearance) and
 // effects that only the victim can see
+import { playSoundLocal } from "../engine/sound";
 import type { Appearance, Overlay } from "@vmstation/shared";
 import { dirTo } from "@vmstation/shared";
 import { world } from "../engine/world";
@@ -88,14 +89,6 @@ game.viewerAppearance = (viewer, target, ap) => {
   return out;
 };
 
-/** playsound_local(): a sound only they hear, from a place */
-export function playSoundLocal(m: Mob, source: Atom | null, file: string, volume: number, vary = false) {
-  const p = m.client;
-  if (!p) return;
-  const f = world.resolveSound(file).replace(/\.(ogg|wav)$/, "");
-  const t = source?.getTurf();
-  p.playSoundLocal({ file: f, volume, vary, ...(t ? { x: t.x, y: t.y } : {}) });
-}
 const shakeCamera = (m: Mob, duration: number) => m.client?.sendFx({ kind: "shake", duration: duration * 100 } as never);
 
 /** pick_list_replacements(HAL_LINES_FILE, key) */
@@ -580,14 +573,14 @@ async function halBolts(t: Living, doorNumber = rand(0, 4)) {
     lock.layer = a.layer + 1;
     const of = (a as Atom & { overlaysFile?: string }).overlaysFile ?? "icons/obj/doors/airlocks/station/overlays";
     (lock as FakeDoorLock & { img?: ViewerImage }).img = addImage(t, { on: a, overlay: { icon: of, state: "lights_bolts", layer: 0.2 } });
-    playSoundLocal(t, a, "sound/machines/boltsdown.ogg", 30);
+    playSoundLocal(t, a.getTurf(), "sound/machines/boltsdown.ogg", 30);
     locks.push(lock);
     await sleep(rand(4, 12));
   }
   await sleep(100);
   for (const lock of locks) {
     removeImage(t, (lock as FakeDoorLock & { img?: ViewerImage }).img);
-    if (lock.airlock) playSoundLocal(t, lock.airlock, "sound/machines/boltsup.ogg", 30);
+    if (lock.airlock) playSoundLocal(t, lock.airlock.getTurf(), "sound/machines/boltsup.ogg", 30);
     lock.qdel();
     await sleep(rand(4, 12));
   }
@@ -613,7 +606,8 @@ async function halItemsOther(t: Living, itemType?: string) {
   const side = !h.held[0] ? "left" : !h.held[1] ? "right" : null;
   if (!side) return;
   const [file, state, sound, vol] = OTHER_ITEMS[item];
-  if (sound) playSoundLocal(t, h, sound, vol ?? 35, true);
+  // The baton's sparks play backwards
+  if (sound) playSoundLocal(t, h, sound, vol ?? 35, true, item === "baton" ? { frequency: -1 } : {});
   const img = addImage(t, { on: h, overlay: { icon: `${file}_${side}hand`, state, layer: 30 } });
   await sleep(rand(150, 250));
   if (item === "esword" || item === "dual_esword") playSoundLocal(t, h, "sound/weapons/saberoff.ogg", 35, true);
@@ -754,7 +748,7 @@ async function halShock(t: Living) {
   const black = addImage(t, { on: t, overlay: { icon: "icons/mob/human", state: "electrocuted_base", layer: 30 } });
   const dark = addImage(t, { on: t, override: { color: "#000000" } });
   t.toChat("<span class='userdanger'>You feel a powerful shock course through your body!</span>");
-  playSoundLocal(t, t, "sparks", 100, true);
+  playSoundLocal(t, t.getTurf(), "sparks", 100, true);
   t.adjustStaminaLoss(50);
   t.stun(40);
   t.jitteriness += 1000;
@@ -804,7 +798,7 @@ async function halOhYeah(t: Living) {
     let charged = false;
     for (let i = 0; i < 40 && bubblegum && bubblegum.getTurf() !== landing && alive(t); i++) {
       bubblegum.stepTowards(landing);
-      playSoundLocal(t, bubblegum, "sound/effects/meteorimpact.ogg", 150, true);
+      playSoundLocal(t, bubblegum.getTurf(), "sound/effects/meteorimpact.ogg", 150, true);
       shakeCamera(t, 2);
       if (!charged && dist(bubblegum, t) <= 1) {
         charged = true;

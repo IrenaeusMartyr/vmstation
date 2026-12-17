@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { EventEmitter } from "node:events";
 import path from "node:path";
-import type { FxPacket, SoundPacket } from "@vmstation/shared";
+import type { FxPacket } from "@vmstation/shared";
 import { DATA } from "../config";
 import { info, warn, log } from "../log";
 import { create, applyVars } from "./registry";
@@ -17,6 +17,7 @@ import { typeExists, isSubtype, defineType } from "./typetree";
 import { ChatType } from "@vmstation/shared";
 import { readJson } from "../util/json";
 import { viewMask } from "./view";
+import { playSoundLocal, SOUND_RANGE, type SoundOptions } from "./sound";
 
 export interface Level {
   z: number;
@@ -103,6 +104,8 @@ class World {
   emotes!: EmoteSystem;
   /** Hooks the game layer fills in */
   ghostizeHook: ((mob: Mob, canReenter: boolean) => Mob | null) | null = null;
+  /** return_air()'s pressure on a turf, in kPa */
+  pressureAt: (t: Turf) => number = () => 101.325;
   /** atoms that want process() called. Machines etc register here via subsystems */
   pendingInit: Atom[] = [];
   /** Atoms spawned by map atoms while they initialised; they get lateInitialize() with the map's own */
@@ -707,22 +710,23 @@ class World {
     return list?.length ? list[Math.floor(Math.random() * list.length)] : file;
   }
 
-  /** Play a sound at a place. Falls off with distance. client handles panning */
-  playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0) {
+  /** playsound(): a sound at a place, for the living and the dead on its level within range. They hear it where their
+   *  bodies are, whatever they may be looking through */
+  playSound(source: Atom, file: string, volume: number, vary = false, extraRange = 0, opts: SoundOptions = {}) {
     const c = source.getTurf();
     // Typetree sound vars are sometimes lists (hitsound, usesound). Pick one like the original pick() did
     const raw = file as unknown;
     if (Array.isArray(raw)) file = raw.length ? String(raw[Math.floor(Math.random() * raw.length)]) : "";
     if (!c || !file || typeof file !== "string") return;
     file = this.resolveSound(file);
-    const range = 17 + extraRange;
-    const pkt: SoundPacket = { file: file.replace(/\.(ogg|wav|mid)$/, ""), volume, vary, x: c.x, y: c.y };
+    const range = SOUND_RANGE + extraRange;
+    const hearers = opts.stoppedByWalls ? new Set(this.mobsInView(c, range)) : null;
     for (const p of this.players) {
-      const t = p.eyeTurf();
-      if (!t || t.z !== c.z) continue;
-      if (Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
-      // No sound in space. Well, kind of. Tg muffles it based on pressure, we'll do that in atmos
-      p.playSoundLocal(pkt);
+      const M = p.mob;
+      const t = M?.hearsSurroundings ? M.getTurf() : null;
+      if (!M || !t || t.z !== c.z || Math.abs(t.x - c.x) > range || Math.abs(t.y - c.y) > range) continue;
+      if (hearers && !hearers.has(M)) continue;
+      playSoundLocal(M, c, file, volume, vary, opts);
     }
   }
 

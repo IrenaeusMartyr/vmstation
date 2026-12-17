@@ -213,7 +213,7 @@ export class BattleArcade extends Arcade {
     return { html: dat };
   }
   private sfx(s: string) {
-    this.playSound(`sound/arcade/${s}.ogg`, 50, true, -3);
+    this.playSound(`sound/arcade/${s}.ogg`, 50, true, -3, { falloff: 10 });
   }
   override async uiAct(user: Mob, action: string, _params: Record<string, unknown>): Promise<boolean> {
     if (!this.blocked && !this.gameover) {
@@ -1193,7 +1193,7 @@ class AmputationArcade extends Arcade {
         dismember(cUser, whichHand, "the arcade machine");
         chopchop.qdel();
       }
-      this.playSound("sound/arcade/win.ogg", 50, true, -3);
+      this.playSound("sound/arcade/win.ogg", 50, true, -3, { falloff: 10 });
       for (let i = 1; i <= rand(3, 5); i++) this.prizevend(user);
     } else cUser.toChat("<span class='notice'>You (wisely) decide against putting your hand in the machine.</span>");
   }

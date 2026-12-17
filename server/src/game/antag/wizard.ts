@@ -4,6 +4,7 @@
 // master and taught one school of magic; imposters copy the wizard's look; academy teachers defend the Wizard Academy.
 // Summon Guns and Summon Magic arm everyone on the station, some of whom decide to collect more; the Curse of Madness
 // shatters every mind on the station that isn't protected.
+import { playSoundLocal } from "../../engine/sound";
 import { world } from "../../engine/world";
 import { escapeHtml } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -466,7 +467,7 @@ export function curseOfMadness(user: Mob | null, message: string) {
 export let curseOfMadnessTriggered: string | false = false;
 /** give_madness() */
 export function giveMadness(H: Human, message: string) {
-  H.client?.playSoundLocal({ file: "sound/magic/curse.ogg", volume: 40 });
+  playSoundLocal(H, null, "sound/magic/curse.ogg", 40, true);
   H.toChat(`<span class='reallybig hypnophrase'>${escapeHtml(message)}</span>`);
   H.toChat("<span class='warning'>Your mind shatters!</span>");
   const r = rand(1, 10);

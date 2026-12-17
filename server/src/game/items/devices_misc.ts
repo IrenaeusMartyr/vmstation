@@ -420,7 +420,7 @@ export class ReverseBearTrap extends Item {
     else user.dropItem(this);
     if (target instanceof Human) target.equipToSlot(this, "head");
     this.arm();
-    notifyGhosts(`${user.name} put a reverse bear trap on ${target.name}!`, { source: this, action: "orbit", sound: "sound/machines/beep.ogg" });
+    notifyGhosts(`${user.name} put a reverse bear trap on ${target.name}!`, { source: this, action: "orbit", sound: "sound/machines/beep.ogg", volume: 75 });
   }
 
   snap() {
@@ -434,8 +434,8 @@ export class ReverseBearTrap extends Item {
     const jill = H;
     jill.visibleMessage(`<span class='boldwarning'>${e(this.name)} goes off in ${e(jill.name)}'s mouth, ripping ${pTheir(jill)} head apart!</span>`, `<span class='userdanger'>${e(this.name)} goes off!</span>`);
     jill.emote("scream");
-    this.playSound("sound/effects/snap.ogg", 75, true);
-    this.playSound("sound/effects/splat.ogg", 50, true);
+    this.playSound("sound/effects/snap.ogg", 75, true, 0, { frequency: 0.5 });
+    this.playSound("sound/effects/splat.ogg", 50, true, 0, { frequency: 0.5 });
     jill.applyDamage(9999, "brute", "head");
     // Just in case, for some reason, they're still alive
     jill.death();

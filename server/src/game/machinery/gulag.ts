@@ -248,6 +248,7 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
     prisoner.paralyze(40);
     prisoner.toChat("<span class='warning'>The teleportation makes you a little dizzy.</span>");
     doSparks(3, true, prisoner);
+    this.playSound("sparks", 50, true);
     tp.locked = false;
     tp.toggleOpen();
   }

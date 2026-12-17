@@ -120,10 +120,10 @@ test("humanoid and retaliating mobs", async () => {
   assert.ok(sounds.includes("sound/effects/huuu.ogg"), "croaked");
   frog.qdel();
 
-  // Ghosts: a name and a faint glow
+  // Ghosts: a name and a faint glow (a range of 1 is raised to MINIMUM_USEFUL_LIGHT_RANGE)
   const ghost = world.spawn<any>("/mob/living/simple_animal/hostile/retaliate/ghost", floor);
   assert.match(ghost.name, /^ghost of \S+ \S+/);
-  assert.equal(ghost.lightRange, 1);
+  assert.equal(ghost.lightRange, 1.4);
   ghost.qdel();
 
   // Birdboat: only gross food, then it brings it back up

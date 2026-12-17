@@ -219,7 +219,7 @@ export class Colossus extends Megafauna {
     p.fire(angle ?? null);
   }
   dirShots(dirs: number[]) {
-    this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true);
+    this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true, 2);
     for (const d of dirs) this.shootProjectile(this.getTurf()?.getStep(d) ?? null);
   }
   alternatingDirShots() {
@@ -257,7 +257,7 @@ export class Colossus extends Megafauna {
   }
   randomShots() {
     this.rangedCooldown = world.time + 30;
-    this.playSound("sound/magic/clockwork/invoke_general.ogg", 300, true);
+    this.playSound("sound/magic/clockwork/invoke_general.ogg", 300, true, 5);
     const here = this.getTurf();
     for (const t of world.turfsInRange(this, 12)) if (t !== here && prob(5)) this.shootProjectile(t);
   }
@@ -266,7 +266,7 @@ export class Colossus extends Megafauna {
     this.rangedCooldown = world.time + 20;
     const tt = t?.getTurf();
     if (!tt) return;
-    this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true);
+    this.playSound("sound/magic/clockwork/invoke_general.ogg", 200, true, 2);
     const angle = ((Math.atan2(tt.x - this.x, tt.y - this.y) * 180) / Math.PI + 360) % 360;
     for (const off of [12.5, 7.5, 2.5, -2.5, -7.5, -12.5]) this.shootProjectile(tt, angle + off);
   }

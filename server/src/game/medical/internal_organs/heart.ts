@@ -10,6 +10,7 @@ import { registerType } from "../../../engine/registry";
 import { Carbon, Human } from "../../mobs/human";
 import { Organ, ORGAN_FAILING, ORGAN_SYNTHETIC, STANDARD_ORGAN_HEALING, STANDARD_ORGAN_DECAY, getOrgan } from "../organs";
 import { prob } from "../../util";
+import { playSoundLocal } from "../../../engine/sound";
 
 /** beat: which heartbeat sound the owner is hearing */
 export const BEAT_NONE = 0;
@@ -86,7 +87,7 @@ export class Heart extends Organ {
     if (!H) return;
     if (H.client && this.beating) {
       this.failed = false;
-      const play = (file: string) => H.client?.playSoundLocal({ file, volume: 40, loop: true, channel: "heartbeat" });
+      const play = (file: string) => playSoundLocal(H, H.getTurf(), file, 40, false, { channel: "heartbeat", loop: true });
       const stop = () => H.client?.sendSound({ file: "", volume: 0, channel: "heartbeat", stop: true });
       if (H.health <= H.critThreshold && this.beat !== BEAT_SLOW) {
         this.beat = BEAT_SLOW;

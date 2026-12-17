@@ -634,7 +634,7 @@ export class SuspiciousBeacon extends Item {
   override attackSelf(user: Mob) {
     user.toChat("<span class='notice'>Locked In.</span>");
     world.spawn(this.droptype, user.getTurf());
-    this.playSound("sound/effects/pop.ogg", 100, true);
+    this.playSound("sound/effects/pop.ogg", 100, true, 1);
     this.qdel();
   }
 }

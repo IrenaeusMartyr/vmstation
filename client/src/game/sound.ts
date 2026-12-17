@@ -1,4 +1,4 @@
-// sounds. Positional stuff gets panned and quieter with distance like byond's playsound().
+// Sounds. What has a place comes from its direction and fades with the distance, as BYOND's 3D sound does it.
 // Lobby music and admin music each have their own player, so neither stops the other, and an adminhelp's sound (on the
 // admin channel, as in the original) doesn't stop the music. The server only sends them to those whose preferences want them
 import type { SoundPacket } from "@vmstation/shared";
@@ -7,14 +7,35 @@ const YOUTUBE_ID = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/;
 const YOUTUBE_EMBED_ORIGIN = "https://www.youtube-nocookie.com";
 const YOUTUBE_EMBED = `${YOUTUBE_EMBED_ORIGIN}/embed`;
 
+/** get_rand_frequency(): the pitches a sound that varies plays at, in Hz */
+const RANDOM_HZ_LOW = 32000;
+const RANDOM_HZ_HIGH = 55000;
+
+/** A decoded file, and the sample rate it was recorded at, which the browser forgets as it decodes it */
+interface Sample {
+  buffer: AudioBuffer;
+  rate: number;
+}
+
+/** The sample rate in an Ogg Vorbis file's identification header: the packet type and "vorbis", a version, the channels */
+function vorbisRate(file: ArrayBuffer): number | null {
+  const head = new Uint8Array(file, 0, Math.min(file.byteLength, 128));
+  const at = String.fromCharCode(...head).indexOf("\x01vorbis");
+  return at >= 0 && at + 16 <= head.length ? new DataView(file).getUint32(at + 12, true) : null;
+}
+
+function backwards(ctx: AudioContext, b: AudioBuffer): AudioBuffer {
+  const out = ctx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+  for (let c = 0; c < b.numberOfChannels; c++) out.copyToChannel(b.getChannelData(c).slice().reverse(), c);
+  return out;
+}
+
 class Sound {
   ctx: AudioContext | null = null;
-  private buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private buffers = new Map<string, Promise<Sample | null>>();
   volume = 0.7;
   /** Sounds playing on a named channel (ambience, buzz). a new sound on a channel replaces the old one, like byond channels */
   private channels = new Map<string, AudioBufferSourceNode>();
-  /** Where the listener is (the eye), tile coords */
-  listener = { x: 0, y: 0 };
   /** The title music, or the jingle as the world reboots: one takes over from the other */
   private lobbyMusic: HTMLAudioElement | null = null;
   /** Music an admin plays from a url: a direct file, or a youtube video in a hidden embedded player */
@@ -67,7 +88,11 @@ class Sound {
     if (!p) {
       p = fetch(`/assets/${file}.ogg`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-        .then((b) => this.audio().decodeAudioData(b))
+        .then(async (b) => {
+          const rate = vorbisRate(b);
+          const buffer = await this.audio().decodeAudioData(b);
+          return { buffer, rate: rate ?? buffer.sampleRate };
+        })
         .catch(() => null);
       this.buffers.set(file, p);
     }
@@ -89,28 +114,17 @@ class Sound {
       return this.stopChannel(s.channel);
     }
     if (!s.file) return;
-    const buf = await this.load(s.file);
-    if (!buf) return;
+    const sample = await this.load(s.file);
+    if (!sample) return;
     const ctx = this.audio();
     const src = ctx.createBufferSource();
-    src.buffer = buf;
-    if (s.vary) src.playbackRate.value = 0.85 + Math.random() * 0.3;
+    const pitch = s.vary ? RANDOM_HZ_LOW + Math.random() * (RANDOM_HZ_HIGH - RANDOM_HZ_LOW) : s.frequency;
+    const speed = pitch ? (Math.abs(pitch) > 100 ? pitch / sample.rate : pitch) : 1;
+    src.buffer = speed < 0 ? backwards(ctx, sample.buffer) : sample.buffer;
+    src.playbackRate.value = Math.abs(speed);
     const gain = ctx.createGain();
-    let vol = (s.volume / 100) * this.volume;
-    let pan = 0;
-    if (s.x !== undefined && s.y !== undefined) {
-      const dx = s.x - this.listener.x;
-      const dy = s.y - this.listener.y;
-      const dist = Math.hypot(dx, dy);
-      // Falloff like the original: full volume up close, fading out to nothing past ~17 tiles
-      vol *= Math.max(0, 1 - Math.max(0, dist - 2) / 15);
-      pan = Math.max(-1, Math.min(1, dx / 8));
-    }
-    if (vol <= 0.001) return;
-    gain.gain.value = vol;
-    const panner = ctx.createStereoPanner();
-    panner.pan.value = pan;
-    src.connect(gain).connect(panner).connect(ctx.destination);
+    gain.gain.value = (s.volume / 100) * this.volume;
+    src.connect(gain).connect(this.placed(ctx, s)).connect(ctx.destination);
     if (s.loop) src.loop = true;
     if (s.channel) {
       this.stopChannel(s.channel);
@@ -122,21 +136,36 @@ class Sound {
     src.start();
   }
 
+  /** Where it comes from: ahead is north, and everything is a tile overhead. Past its falloff distance a sound fades in
+   *  proportion to the distance */
+  private placed(ctx: AudioContext, s: SoundPacket): AudioNode {
+    if (s.dx === undefined || s.dy === undefined) return ctx.createStereoPanner();
+    return new PannerNode(ctx, {
+      panningModel: "equalpower",
+      distanceModel: "inverse",
+      refDistance: s.falloff ?? 1,
+      rolloffFactor: 1,
+      positionX: s.dx,
+      positionY: 1,
+      positionZ: -s.dy,
+    });
+  }
+
   /** A sound with wait set: plays when the channel's queued sounds have finished */
   private queue(s: SoundPacket) {
     const ch = s.channel!;
     const prev = this.queueChain.get(ch) ?? Promise.resolve();
     const next = prev.then(async () => {
-      const buf = await this.load(s.file);
-      if (!buf) return;
+      const sample = await this.load(s.file);
+      if (!sample) return;
       const ctx = this.audio();
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = sample.buffer;
       const gain = ctx.createGain();
       gain.gain.value = (s.volume / 100) * this.volume;
       src.connect(gain).connect(ctx.destination);
       const start = Math.max(ctx.currentTime, this.queueEnd.get(ch) ?? 0);
-      this.queueEnd.set(ch, start + buf.duration);
+      this.queueEnd.set(ch, start + sample.buffer.duration);
       src.start(start);
     });
     this.queueChain.set(ch, next.catch(() => {}));
@@ -223,15 +252,14 @@ class Sound {
     this.stopJukebox();
   }
 
-  // ---- jukebox: its own channel, gets quieter as you walk away from the box ----
-  private jukebox: { audio: HTMLAudioElement | null; yt: HTMLIFrameElement | null; x: number; y: number; volume: number } | null = null;
+  // ---- jukebox: its own channel, as loud wherever you are near the box ----
+  private jukebox: { audio: HTMLAudioElement | null; yt: HTMLIFrameElement | null } | null = null;
   private playJukebox(s: SoundPacket) {
     this.stopJukebox();
     if (s.stop || !s.url) return;
     const yt = s.url.match(YOUTUBE_ID);
-    const jb = { audio: null as HTMLAudioElement | null, yt: null as HTMLIFrameElement | null, x: s.x ?? 0, y: s.y ?? 0, volume: s.volume / 100 };
+    const jb = { audio: null as HTMLAudioElement | null, yt: null as HTMLIFrameElement | null };
     if (yt) {
-      // youtube can't be faded from out here, so it just plays while you're in range
       const f = document.createElement("iframe");
       f.src = `${YOUTUBE_EMBED}/${yt[1]}?autoplay=1&controls=0${s.loop ? `&loop=1&playlist=${yt[1]}` : ""}`;
       f.allow = "autoplay";
@@ -241,18 +269,11 @@ class Sound {
     } else {
       const a = new Audio(s.url);
       a.loop = !!s.loop;
+      a.volume = Math.min(1, (s.volume / 100) * this.volume);
       void a.play().catch(() => {});
       jb.audio = a;
     }
     this.jukebox = jb;
-    this.updateJukebox();
-  }
-  /** Call when the listener moves */
-  updateJukebox() {
-    const jb = this.jukebox;
-    if (!jb?.audio) return;
-    const dist = Math.hypot(jb.x - this.listener.x, jb.y - this.listener.y);
-    jb.audio.volume = Math.max(0, Math.min(1, jb.volume * this.volume * (1 - Math.max(0, dist - 2) / 10)));
   }
   stopJukebox() {
     this.jukebox?.audio?.pause();

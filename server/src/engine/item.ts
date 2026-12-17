@@ -181,8 +181,6 @@ export class Item extends Obj {
   usesound: string | null = null;
   /** trigger_guard */
   triggerGuard = TRIGGER_GUARD_NONE;
-  pickupSound: string | null = null;
-  dropSound: string | null = null;
   slotFlags = 0;
   /** custom_price: what a vending machine sells this for */
   customPrice = 0;
@@ -491,14 +489,12 @@ export class Item extends Obj {
   pickup(user: Mob) {
     // COMSIG_ITEM_PICKUP
     world.events.emit("itemPickedUp", this, user);
-    if (this.pickupSound) this.playSound(this.pickupSound, 30, true);
   }
   /** on_mob_death(): the mob carrying it died */
   onMobDeath(_L: Mob, _gibbed: boolean): void {}
 
   /** dropped or unequipped */
   dropped(user: Mob) {
-    if (this.dropSound) this.playSound(this.dropSound, 30, true);
     if (this.itemFlags & DROPDEL) this.qdel();
   }
   /** Put in a slot (hands count as slots: "l_hand"/"r_hand") */

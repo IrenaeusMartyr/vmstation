@@ -4,6 +4,7 @@
 import { globalProc } from "../../engine/datum";
 import { stationName } from "../station_name";
 import { world } from "../../engine/world";
+import { soundToPlayingPlayers } from "../../engine/sound";
 import { escapeHtml as e } from "../../engine/atom";
 import { Human, randomName } from "../mobs/human";
 import { AntagDatum, AntagTeam, registerAntag } from "../antag/antag";
@@ -104,7 +105,7 @@ registerEvent({ id: "operative", name: "Lone Operative", path: "/datum/round_eve
 class FakeExplosion extends RoundEvent {
   static override readonly TYPE = "/datum/round_event/wizard/fake_explosion";
   override start() {
-    for (const p of world.players) if (p.mob && !p.inLobby) p.playSoundLocal({ file: "sound/machines/alarm", volume: 100 });
+    soundToPlayingPlayers("sound/machines/alarm");
     globalProc.addTimer(() => void playCinematic("fake", "world"), 100);
   }
 }
@@ -193,11 +194,11 @@ class PortalStorm extends RoundEvent {
     this.nextBossSpawn = this.startWhen + Math.ceil((2 * this.numberOfHostiles) / this.numberOfBosses);
   }
   override announce() {
-    for (const p of world.players) if (p.mob && !p.inLobby) p.playSoundLocal({ file: "sound/magic/lightning_chargeup", volume: 100 });
+    soundToPlayingPlayers("sound/magic/lightning_chargeup");
     globalProc.addTimer(() => {
       priorityAnnounce(`Massive bluespace anomaly detected en route to ${stationName()}. Brace for impact.`, "", "sound/ai/attention");
       globalProc.addTimer(() => {
-        for (const p of world.players) if (p.mob && !p.inLobby) p.playSoundLocal({ file: "sound/magic/lightningbolt", volume: 100 });
+        soundToPlayingPlayers("sound/magic/lightningbolt");
       }, 20);
     }, 80);
   }

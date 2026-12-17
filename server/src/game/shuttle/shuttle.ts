@@ -1211,7 +1211,7 @@ export function hyperspaceSound(sh: Shuttle, phase: "begin" | "progress" | "end"
   const source = sh.engines()[0] ?? sh.turfs().flatMap((t) => t.contents.filter((c) => c.isType("/obj/machinery/door")))[0];
   if (!source) return;
   for (const p of world.players) {
-    const t = p.mob?.getTurf();
+    const t = p.mob instanceof Living ? p.mob.getTurf() : null;
     if (!t || t.z !== sh.z) continue;
     const dist = Math.max(Math.abs(t.x - source.x), Math.abs(t.y - source.y));
     // playsound_local() from the engine itself rather than its turf: no direction, and no fading with the distance

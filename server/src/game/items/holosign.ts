@@ -61,7 +61,7 @@ export class Holosign extends Structure {
     for (const inf of diseasesOf(mover)) if (!inf.def.hidden) worst = Math.max(worst, order.indexOf(inf.def.severity) + 1);
     if (worst <= 3) return true;
     if (this.buzzcd < world.time) {
-      this.playSound("sound/machines/buzz-sigh.ogg", 65, true);
+      this.playSound("sound/machines/buzz-sigh.ogg", 65, true, 4);
       this.buzzcd = world.time + 60;
     }
     this.iconState = "holo_medical-deny";

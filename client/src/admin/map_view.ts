@@ -8,7 +8,6 @@ import { h } from "../ui/dom";
 import { net } from "../game/net";
 import { MapScene, mapHooks } from "../game/map";
 import { setContextPos } from "../game/context_menu";
-import { sound } from "../game/sound";
 
 const PAN_KEYS: Readonly<Record<string, number>> = {
   ArrowUp: NORTH, ArrowDown: SOUTH, ArrowLeft: WEST, ArrowRight: EAST,
@@ -86,7 +85,6 @@ export class MapView {
 
   frame(f: FramePacket) {
     this.with((s) => s.applyFrame(f));
-    if (f.eye) sound.listener = { x: f.eye.x, y: f.eye.y };
   }
   hud(d: HudPacket) {
     this.with((s) => s.hud.set(d));

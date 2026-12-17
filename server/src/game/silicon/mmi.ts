@@ -287,6 +287,7 @@ export class Posibrain extends MMI {
     const area = this.getTurf()?.area.name ?? "an unknown location";
     notifyGhosts(`${e(this.name)} ${msg} in ${e(area)}!`, {
       sound: newlymade ? undefined : "sound/effects/ghost2.ogg",
+      volume: 75,
       enterLink: `<a href='#' data-action='ui' data-ui='posibrain' data-act='activate' data-brain='${this.id}'>(Click to enter)</a>`,
       source: this,
       action: "attack",

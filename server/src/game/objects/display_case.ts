@@ -81,7 +81,7 @@ export class DisplayCase extends Structure {
     this.density = false;
     this.broken = true;
     world.spawn("/obj/item/shard", this.getTurf());
-    this.playSound("sound/effects/glassbr3.ogg", 70, true);
+    this.playSound("shatter", 70, true);
     this.updateIcon();
     this.triggerAlarm();
   }

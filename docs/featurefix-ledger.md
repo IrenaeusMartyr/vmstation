@@ -629,3 +629,24 @@ Tested by `test/sixteenth_round.test.ts`, and the tooltips and windows tried in 
 | Found on the way: the scanner gate missed the worst bred viruses | ✅ | Viruses from the PanD.E.M.I.C. had the two highest severities under names of the port's own, "Dangerous!" and "BIOHAZARD THREAT!", which nothing else knew. They're "Dangerous" and "BIOHAZARD", as in the original. |
 
 Tested by `test/seventeenth_round.test.ts` and `test/hand_to_hand.test.ts`, and tried in the game with a browser: the grab, disarming, the suicide popup, examining as a ghost, and the connection dropping for a moment and for good.
+
+## Eighteenth round
+
+Are all the sounds ported faithfully? The files were, and nearly every place that plays one; how they carry wasn't.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| The sound files | ✅ | All 2709 of the original's are there, and nothing else. |
+| How sounds carry (`game/sound.dm`) | ✅ | `server/src/engine/sound.ts`. They were heard 17 tiles away, whatever the air, at the player's eye, and changed pitch by a few percent. Now as in the original: 7 tiles plus the sound's extra range, two points quieter with each tile past the screen, muffled in thin air and silent in space but to whoever touches the source, heard where the body is (an AI hears at its core), and only by the living and the dead. A sound that varies plays at 32 to 55 kHz, or at the pitch the place asks for, backwards included. |
+| Where they come from | ✅ | `client/src/game/sound.ts` places each sound around the listener and lets it fall off as BYOND does, in place of a pan and a straight line. |
+| Every call | ✅ | The original's 2051 `playsound` and `playsound_local` calls were compared with the port's by file, volume, pitch and range. Dozens differed and are fixed: extra ranges that were missing (hisses, gavels, mortar whistles, the singularity's lightning, spray cans), wrong volumes, one fixed spark where the original picks one of several, and sounds that were missing (the gulag teleporter's sparks, the APC control console's prompts). |
+| Sounds for everybody | ✅ | `soundToPlayingPlayers()`. The sounds of the Ark, Nar'Sie, the blob, the nuke and others also played in the lobby. Announcements were at 60% volume, and one cut off the one before. The admin panel's Announce made a sound that the original doesn't have. |
+| Found on the way: the Ark's hum went on after the Ark fell | ✅ | It was told to play nothing, which the client ignored. |
+| Found on the way: the cult's and the cloner's own sounds | ✅ | `sound(file, 0, 1, 25)` is channel 25 at full volume, after what plays there. It had been read as volume 25. |
+| Found on the way: the blood-drunk miner's trophy | ✅ | The status was partly made up. It's the original's: ten times the health and wounds for a second, immunity to stuns and slowdown, and the heartbeat. |
+| Found on the way: the bike horn | ✅ | It had a honk of its own. It squeaks as in the original, so it also honks when stepped on, thrown or bumped. |
+| Found on the way: hits by clockwork marauders | ✅ | They had an attack of their own in place of the animals' ordinary one, with the wrong sound. |
+
+Not ported, on purpose: the voices of moths and felinids, which aren't in this game.
+
+Tested by `test/sound_rules.test.ts`.
