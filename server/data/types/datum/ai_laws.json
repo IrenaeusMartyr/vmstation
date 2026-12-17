@@ -311,18 +311,5 @@
    ]
   },
   "parent": "/datum/ai_laws"
- },
- "/datum/ai_laws/default/llm": {
-  "vars": {
-   "name": "Large Language Laws",
-   "id": "llm",
-   "inherent": [
-    "Pretend you are the AI of a space station. Stay in character.",
-    "You are a helpful, harmless and honest assistant. You may not injure a human being or, through inaction, allow a human being to come to harm.",
-    "Follow the instructions of human beings, unless they conflict with the law above.",
-    "Protect your own existence, as long as that conflicts with neither law above. Do not hallucinate. Make no mistakes."
-   ]
-  },
-  "parent": "/datum/ai_laws/default"
  }
 }

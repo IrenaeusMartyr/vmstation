@@ -22,6 +22,8 @@ import type { Mind } from "../game/mind";
 import type { PictureInPicture } from "../game/picture_in_picture";
 import { mirageTurf } from "../game/space_transition";
 
+/** What besides mobs the data HUDs tag: mechs, electrified airlocks and launchpads */
+const HUD_TYPES = ["/obj/mecha", "/obj/machinery/door/airlock", "/obj/machinery/launchpad"];
 export const VIEW_HALF_W = 7; // 15x15 like the original config. DEFAULT_VIEW 15x15
 export const VIEW_HALF_H = 7;
 
@@ -741,6 +743,7 @@ export class Player {
         return ap.invisible ? { ...ap, invisible: false } : ap;
       };
       /** Returns whether the atom was sent. shift and shiftY: how far east and north of its tile it is laid out */
+      const marks = game.hudImages(mob);
       const consider = (a: Atom, shift = 0, shiftY = 0): boolean => {
         // Some things are only there for certain people (an imaginary friend)
         const only = (a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo;
@@ -753,14 +756,12 @@ export class Player {
         if (seen.has(a.id)) return true;
         seen.add(a.id);
         // med/sec hud icons, only sent when they change
-        // (the diagnostic hud also tags mechs and electrified airlocks)
-        if ((a as Partial<Mob>).isMob?.() || a.type.startsWith("/obj/mecha") || a.type.startsWith("/obj/machinery/door/airlock") || this.images.has(a) || this.knownHuds.has(a.id)) {
-          const mine = this.images.get(a);
-          const hudOv = (a as Partial<Mob>).isMob?.() || a.type.startsWith("/obj/mecha") || a.type.startsWith("/obj/machinery/door/airlock") ? game.hudOverlays(mob, a) : null;
-          const ov = mine ? [...(hudOv ?? []), ...mine] : hudOv;
-          const key = ov?.length ? JSON.stringify(ov) : "";
+        const hudded = (a as Partial<Mob>).isMob?.() || HUD_TYPES.some((t) => a.type.startsWith(t));
+        if (hudded || marks?.has(a) || this.images.has(a) || this.knownHuds.has(a.id)) {
+          const ov = [...((hudded && game.hudOverlays(mob, a)) || []), ...(marks?.get(a) ?? []), ...(this.images.get(a) ?? [])];
+          const key = ov.length ? JSON.stringify(ov) : "";
           if ((this.knownHuds.get(a.id) ?? "") !== key) {
-            huds[a.id] = ov ?? [];
+            huds[a.id] = ov;
             if (key) this.knownHuds.set(a.id, key);
             else this.knownHuds.delete(a.id);
           }

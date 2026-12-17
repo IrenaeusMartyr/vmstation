@@ -23,7 +23,7 @@ test("engraving, rating and erasing messages", async () => {
   const msg = here.contents.find((c: any) => c.isType("/obj/structure/chisel_message"));
   assert.ok(msg && msg.hiddenMessage === "praise the sun", "engraved");
   assert.equal(stone.remainingUses, 2);
-  assert.ok(msg.color?.startsWith("#") && msg.lightRange === 1, "coloured by its hash");
+  assert.ok(msg.color?.startsWith("#") && msg.lightRange === 1.4, "coloured by its hash");
   // the creator can't rate their own; others can
   assert.equal(await msg.uiAct(h, "like"), false);
   const other = world.spawn<any>("/mob/living/carbon/human", here);

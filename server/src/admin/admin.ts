@@ -12,6 +12,7 @@ import { kickDiscordAccount, playersByUserkey } from "../net/room";
 import { Living } from "../game/mobs/living";
 import { Human } from "../game/mobs/human";
 import { Observer, ghostize } from "../game/mobs/observer";
+import { returnToLobby } from "../game/lobby";
 import { SSticker, reboot } from "../game/ticker";
 import { restartWorld } from "./check_antagonists";
 import { displayTimeText, pick, prob, rand } from "../game/util";
@@ -252,7 +253,7 @@ function debugData() {
 const ACTION_RIGHTS: Record<string, number> = {
   refresh: 0, deadmin: 0, vv: 0, follow: 0, pm: 0, ticket: 0, stopsound: 0, ping: 0,
   rounds: R_ADMIN, roundlog: R_ADMIN, messages: R_ADMIN, respawn: R_ADMIN,
-  pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN, modantagrep: R_ADMIN,
+  pp: R_ADMIN, heal: R_ADMIN, jumpto: R_ADMIN, get: R_ADMIN, kick: R_ADMIN, mute: R_ADMIN, notes: R_ADMIN | R_BAN, logs: R_ADMIN, playtime: R_ADMIN, modantagrep: R_ADMIN, traitor: R_ADMIN, trigger_centcom_recall: R_ADMIN,
   centcomreply: R_ADMIN, syndicatereply: R_ADMIN, set_selfdestruct_code: R_ADMIN,
   mode: R_ADMIN, toggle: R_ADMIN, announce: R_ADMIN, aghost: R_ADMIN, jumpcoord: R_ADMIN,
   setvar: R_VAREDIT,
@@ -596,9 +597,7 @@ registerUI("admin", async (p, action, params) => {
       if (!(M instanceof Observer) && !(M instanceof Living && M.stat === Stat.Dead)) return p.toChat("<span class='notice'>Only the dead and ghosts can be sent back to the lobby.</span>");
       adminLog(p, "respawn", tp.userkey, `sent ${tp.userkey} back to the lobby`);
       messageAdminsHtml(`${escapeHtml(p.key)} has sent ${escapeHtml(tp.key)} back to the Lobby.`);
-      tp.setMob(null);
-      tp.inLobby = true;
-      tp.send(S2C.lobby, SSticker.lobbyPacket(tp));
+      returnToLobby(tp);
       if (M instanceof Observer) M.qdel();
       return;
     }

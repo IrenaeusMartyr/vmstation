@@ -196,7 +196,7 @@ async function paiSuicide(P: Pai) {
   P.death(false);
 }
 
-/** suicide(): hidden, typed in by name */
+/** suicide(): a hidden verb in the original, here in the IC tab */
 export async function suicide(M: Living) {
   if (M instanceof Pai) return paiSuicide(M);
   if (!canSuicide(M)) return;
@@ -210,7 +210,7 @@ export async function suicide(M: Living) {
   else otherSuicide(M);
 }
 
-addVerb({ name: "suicide", label: "Suicide", category: "hidden", available: (p) => hasSuicideVerb(p.mob), run: (p) => {
+addVerb({ name: "suicide", label: "Suicide", category: "IC", available: (p) => hasSuicideVerb(p.mob), run: (p) => {
   if (cluwneDenied(p, "suicide")) return;
   if (hasSuicideVerb(p.mob)) void suicide(p.mob);
 } });

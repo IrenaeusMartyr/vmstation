@@ -10,6 +10,8 @@ export const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const ROOT = path.resolve(HERE, "../..");
 export const MAPS = path.join(ROOT, "server/data/maps");
 export const STAMPS = path.join(HERE, "stamps");
+/** Where maps are saved, unless the game's own are to be changed */
+export const SAVED_MAPS = path.join(HERE, "saved-maps");
 export const TYPES = path.join(ROOT, "server/data/types");
 export const ASSETS = path.join(ROOT, "client/public/assets");
 
@@ -90,6 +92,30 @@ export class MapFolder {
 
   remove(name: string) {
     fs.rmSync(this.resolve(name));
+  }
+}
+
+/** The game's maps with what was saved of them over them. Saving goes to a folder of its own: the game's are only read */
+export class CopiedMaps {
+  constructor(
+    private readonly saved: MapFolder,
+    private readonly game: MapFolder,
+  ) {}
+
+  list() {
+    const saved = this.saved.list();
+    const has = new Set(saved.map((m) => m.path));
+    return [...saved, ...this.game.list().filter((m) => !has.has(m.path))].sort((a, b) => a.path.localeCompare(b.path));
+  }
+  mtime(name: string): number | null {
+    return this.saved.mtime(name) ?? this.game.mtime(name);
+  }
+  read(name: string) {
+    return (this.saved.mtime(name) === null ? this.game : this.saved).read(name);
+  }
+  write(name: string, text: string, expect: number | null | "any"): number {
+    if (expect !== "any" && this.mtime(name) !== expect) throw new Refusal(409, expect === null ? `${name} exists already` : `${name} was changed by something else since it was opened`);
+    return this.saved.write(name, text, "any");
   }
 }
 

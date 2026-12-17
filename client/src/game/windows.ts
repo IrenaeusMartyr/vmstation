@@ -254,6 +254,16 @@ registerWindow("html", (c) => {
   c.body.append(h("div", { html: String(c.data?.html ?? "") }));
 });
 
+/** A link into another datum's Topic(): data-ui and data-act name it, and its params are data-p (as JSON) and any other data-* */
+export function uiLink(a: HTMLElement): { ui?: string; act?: string; params: Record<string, unknown> } {
+  const { action: _action, ui, act, p, ...rest } = a.dataset;
+  try {
+    return { ui, act, params: { ...rest, ...JSON.parse(p ?? "{}") } };
+  } catch {
+    return { ui, act, params: rest };
+  }
+}
+
 // A BYOND browse() page from a machine (library consoles and friends). The server builds the original
 // HTML and escapes everything in it; links carry data-act (the action), data-p (params as JSON),
 // data-prompt (ask for text first, sent as params.value) and data-confirm (ask yes/no first); data-submit links submit
@@ -296,6 +306,7 @@ function browsePage(c: WinCtx) {
       params.value = v;
     }
     // A link into another datum's Topic() (the admin panels' ?_src_=holder and ?_src_=vars links)
+    if (a.dataset.action === "ui") params = { ...uiLink(a).params, ...params };
     if (a.dataset.ui) net.ui(a.dataset.ui, a.dataset.act!, params);
     else c.act(a.dataset.act!, params);
   });

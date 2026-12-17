@@ -52,7 +52,7 @@ test("effects procs", async () => {
   thrower.direction = 4;
   thrower.tiles = 0;
   world.spawn<any>("/obj/effect/step_trigger/stopper", east(4));
-  H.forceMove(east(1));
+  H.step(4);
   assert.strictEqual(H.mobilityMove, false, "held still while flung");
   await tick(1500);
   // The stopper ahead ends the throw, but only after the step onto it

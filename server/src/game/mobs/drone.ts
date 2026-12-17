@@ -8,7 +8,7 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { SOUTH } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Mob, Stat, NODROP, whileEquipping } from "../../engine/mob";
+import { Mob, Stat, NODROP, whileEquipping, ABOVE_HUD_LAYER } from "../../engine/mob";
 import { Item, ABSTRACT, SLOT_HEAD, SLOT_MASK } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial, pathOf, resolvedVars } from "../../engine/typetree";
@@ -532,7 +532,7 @@ export class Drone extends SimpleAnimal {
     }
     if (item.pulledBy) item.pulledBy.stopPulling();
     item.forceMove(this);
-    item.layer = 20;
+    item.layer = ABOVE_HUD_LAYER;
     if (slot === DroneSlot.Head) this.head = item;
     else this.internalStorage = item;
     whileEquipping(item, () => item.equipped(this, slot));

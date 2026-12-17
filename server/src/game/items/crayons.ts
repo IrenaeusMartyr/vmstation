@@ -304,9 +304,9 @@ export class Crayon extends Item implements UIHost {
 
     let clickx = 0;
     let clicky = 0;
-    if (params["icon-x"] !== undefined && params["icon-y"] !== undefined) {
-      clickx = Math.max(-16, Math.min(16, Number(params["icon-x"]) - 16));
-      clicky = Math.max(-16, Math.min(16, Number(params["icon-y"]) - 16));
+    if (params.px !== undefined && params.py !== undefined) {
+      clickx = Math.max(-16, Math.min(16, Number(params.px) - 16));
+      clicky = Math.max(-16, Math.min(16, Number(params.py) - 16));
     }
 
     if (!this.instant) user.toChat(`<span class='notice'>You start drawing a ${temp} on the\t${e(target.name)}...</span>`);

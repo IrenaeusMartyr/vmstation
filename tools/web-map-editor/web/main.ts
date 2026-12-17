@@ -168,6 +168,7 @@ async function main() {
         h("h1", null, "Map editor"),
         h("div", { class: "bar" }, h("button", { type: "button", class: "primary", onclick: () => void openMap(app) }, "Open a map"), api.hosted ? h("button", { type: "button", onclick: () => openFile(app) }, "Open a file") : null, h("button", { type: "button", onclick: () => void newMap(app) }, "New map")),
         app.recentMaps.length ? h("ul", null, app.recentMaps.map((p) => h("li", null, h("button", { type: "button", class: "link", onclick: () => void app.open(p) }, p)))) : null,
+        api.hosted ? h("p", { class: "note" }, "The editor runs in your browser, and the maps you save stay there: the game and its server aren't changed. File > Download to this computer gives you a map's file.") : null,
       );
     history.replaceState(null, "", app.tab?.path ? `#${encodeURI(app.tab.path)}` : location.pathname);
   };
@@ -210,7 +211,7 @@ async function main() {
       state.hidden = false;
       state.className = "state";
       state.textContent = `Downloading: ${Math.floor(kept * 100)}%`;
-      state.title = "The maps and sprites are being put in your browser's storage. You can use the editor meanwhile, and the next time it's all there already.";
+      state.title = "The maps and sprites are being put in your browser's storage. You can use the editor meanwhile. Once it's all there, it opens without the website.";
       return;
     }
     state.hidden = looks.state === "ready";
@@ -470,6 +471,10 @@ async function main() {
       kept = e.kept;
       drawState();
     }
+    if (e.newer)
+      app.toast("There is a newer map editor, with the game's latest maps and sprites", "info", { label: "Download it", run: () => {
+        api.update?.().then(() => location.reload(), (err) => app.fail(err));
+      } });
     if (!e.state) return;
     app.looks = { state: e.state, error: e.error };
     if (e.state === "ready") sprites.askAgain();

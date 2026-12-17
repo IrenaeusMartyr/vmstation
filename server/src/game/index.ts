@@ -857,6 +857,16 @@ game.checkConnection = (p, seen) => {
   void checkIpIntel(p);
 };
 
+/** new_player/Login() */
+function enterLobby(p: Player) {
+  p.inLobby = true;
+  p.send(S2C.lobby, SSticker.lobbyPacket(p));
+  void refreshNewPolls(p);
+  showLoginMessages(p);
+  newPlayerLoginNotices(p);
+}
+world.events.on("enterLobby", enterLobby);
+
 game.playerConnected = (p: Player) => {
   p.send(S2C.clientPrefs, clientPrefsOf(p.prefs));
   if (p.mob) {
@@ -864,11 +874,7 @@ game.playerConnected = (p: Player) => {
     p.mob.updateHud();
     p.toChat("<span class='notice'>Reconnected. Welcome back!</span>");
   } else {
-    p.inLobby = true;
-    p.send(S2C.lobby, SSticker.lobbyPacket(p));
-    void refreshNewPolls(p);
-    showLoginMessages(p);
-    newPlayerLoginNotices(p);
+    enterLobby(p);
   }
   world.events.emit("playerConnected", p);
   if (p.isAdmin()) adminGreet(p);

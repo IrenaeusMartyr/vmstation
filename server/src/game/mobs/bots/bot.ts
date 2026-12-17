@@ -14,7 +14,7 @@ import { Item } from "../../../engine/item";
 import { registerType } from "../../../engine/registry";
 import { resolvedVars } from "../../../engine/typetree";
 import { findPath } from "../../../engine/path";
-import { dirTo } from "@vmstation/shared";
+import { dirTo, NORTH, NORTHEAST, NORTHWEST, SOUTH, SOUTHEAST, SOUTHWEST } from "@vmstation/shared";
 import type { Overlay } from "@vmstation/shared";
 import { SimpleAnimal } from "../simple";
 import { Living } from "../living";
@@ -219,6 +219,10 @@ registerUI("navbeacon", (p, action, params) => {
 });
 
 // ---- the bot ----
+
+const DIAGONALS: readonly number[] = [NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST];
+/** ABOVE_OPEN_TURF_LAYER */
+const ABOVE_OPEN_TURF_LAYER = 2.04;
 
 /** GLOB.bots_list */
 export const botsList = new Set<Bot>();
@@ -1102,21 +1106,40 @@ export abstract class Bot extends SimpleAnimal {
 
   setPath(newpath: Turf[] | null) {
     this.path = newpath ? [...newpath] : [];
+    this.pathImages.clear();
+    let last = 0;
+    this.path.forEach((T, i) => {
+      // don't bother putting an image if it's where we already exist.
+      if (T === this.loc) return;
+      let dir = NORTH;
+      if (i > 0) {
+        const prev = this.path[i - 1];
+        dir = dirTo(prev.x, prev.y, T.x, T.y);
+        const corner = dir | last;
+        const image = this.pathImages.get(prev);
+        if (image && last && DIAGONALS.includes(corner)) {
+          image.dir = corner;
+          if (last & (NORTH | SOUTH)) {
+            image.flip = true;
+            image.turn = corner === NORTHWEST || corner === SOUTHEAST ? -90 : 90;
+          }
+        }
+        last = dir;
+      }
+      this.pathImages.set(T, { icon: "icons/mob/aibots", state: "path_indicator", color: this.pathImageColor, dir, layer: ABOVE_OPEN_TURF_LAYER });
+    });
   }
   incrementPath() {
     if (this.path.length) this.path.shift();
   }
-  /** DIAG_PATH_HUD: the path drawn on the floor, for the bot and diagnostic HUD users */
-  pathOverlays(): Overlay[] {
-    const here = this.getTurf();
-    if (!here) return [];
-    const out: Overlay[] = [];
-    this.path.forEach((T, i) => {
-      if (T === here || T.z !== here.z) return;
-      const prev = i > 0 ? this.path[i - 1] : here;
-      out.push({ icon: "icons/mob/aibots", state: "path_indicator", px: (T.x - here.x) * 32, py: (T.y - here.y) * 32, color: this.pathImageColor, dir: dirTo(prev.x, prev.y, T.x, T.y) || 1, layer: 2.1 });
-    });
-    return out;
+  /** DIAG_PATH_HUD: an image for every turf of the path */
+  private readonly pathImages = new Map<Turf, Overlay>();
+  /** The images of what's left of the path */
+  *pathHud(): Iterable<[Turf, Overlay]> {
+    for (const T of this.path) {
+      const image = T === this.loc ? undefined : this.pathImages.get(T);
+      if (image) yield [T, image];
+    }
   }
 
   /** update_icon(): its base icon state, with 1 or 0 for on */

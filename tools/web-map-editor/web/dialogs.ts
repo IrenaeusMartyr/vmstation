@@ -152,7 +152,7 @@ export async function saveAs(app: App, tab: Tab): Promise<boolean> {
     field.value = tab.path ?? `${tab.doc.name.replace(/[^\w .()+-]+/g, "_")}.json`;
     const folders = h("datalist", { id: "map-folders" });
     void api.maps.list().then((maps) => fill(folders, [...new Set(maps.map((m) => m.path.slice(0, m.path.lastIndexOf("/") + 1)))].map((f) => h("option", { value: f + field.value.slice(field.value.lastIndexOf("/") + 1) }))), () => {});
-    return form([h("label", { class: "field" }, api.hosted ? "File" : "File, under server/data/maps", field), folders], "Save", () => {
+    return form([h("label", { class: "field" }, "File", field), folders], "Save", () => {
       const v = field.value.trim().replace(/^\/+/, "");
       done(v.endsWith(".json") ? v : `${v}.json`);
     });

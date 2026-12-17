@@ -93,9 +93,9 @@ test("the AI", async () => {
   // The laws are shown a tick later
   await new Promise<void>((r) => ai.addTimer(r, 1));
   assert.ok(said.includes("<b>Your laws have been changed.</b>") && said.some((m) => m.includes("CHEESE")), "announced and shown");
-  assert.equal(ai.removeLaw(1), "Pretend you are the AI of a space station. Stay in character.", "law 1 removed");
+  assert.equal(ai.removeLaw(1), "You may not injure a human being or, through inaction, allow a human being to come to harm.", "law 1 removed");
   ai.addSuppliedLaw(2, "Keep the bar stocked.");
-  assert.ok(ai.getLawList(true, true, false).some((l: string) => l.includes("4: Keep the bar stocked.")), "supplied laws number on after inherent");
+  assert.ok(ai.getLawList(true, true, false).some((l: string) => l.includes("3: Keep the bar stocked.")), "supplied laws number on after inherent");
   ai.checklaws();
   assert.equal(ai.ioncheck[0], "Yes", "ion laws are stated by default");
   // A synced cyborg takes the AI's laws, with the borg zeroth law

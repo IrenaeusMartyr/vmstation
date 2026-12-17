@@ -2,7 +2,7 @@
 // The original used a storage component with a hud strip. We use a little in-game window instead
 import { populate } from "../objects/populate";
 import { Item, ABSTRACT, WEIGHT_CLASS_SMALL } from "../../engine/item";
-import { NODROP, Stat, inRange, type Mob } from "../../engine/mob";
+import { NODROP, Stat, inRange, type Mob, ABOVE_HUD_LAYER } from "../../engine/mob";
 import type { Overlay } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import type { Human, SlotName } from "../mobs/human";
@@ -299,7 +299,7 @@ export class Storage extends Item implements UIHost {
       } else if (!item.destroyed) item.forceMove(this.getTurf());
       return false;
     }
-    item.layer = 20;
+    item.layer = ABOVE_HUD_LAYER;
     if (user) {
       world.events.emit("touched", this, user, null);
       if (!preventWarning) this.mobItemInsertionFeedback(user, item);

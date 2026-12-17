@@ -26,6 +26,8 @@ export interface ServerEvent {
   types?: boolean;
   /** On the website: how much of the editor is in the browser's storage by now, 0 to 1 */
   kept?: number;
+  /** On the website: there is a newer editor than the one in the browser's storage */
+  newer?: boolean;
 }
 
 /** A folder of maps or stamps */
@@ -51,6 +53,8 @@ export interface Api {
   events(hear: (e: ServerEvent) => void): void;
   /** On the website: takes in a map file from the computer, and says what it's called here */
   bring?(name: string, text: string): Promise<string>;
+  /** On the website: takes the newer editor into the browser's storage, saying how far it is */
+  update?(): Promise<void>;
   /** On the website: forgets what was saved of a map that came with the editor */
   original?(path: string): Promise<void>;
 }

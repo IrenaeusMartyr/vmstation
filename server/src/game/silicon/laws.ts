@@ -42,10 +42,8 @@ export function customLawLines(): string[] {
   }
 }
 
-/** vmstation: the lawset that stands in for Asimov wherever the original hard-codes the three laws (DEFAULT_LAWS 0,
- *  and the empty custom laws failsafe) */
-export const DEFAULT_LAWSET = "/datum/ai_laws/default/llm";
-const defaultInherentLaws = (): string[] => strList(resolvedVars(DEFAULT_LAWSET).inherent);
+/** The three laws, which the original spells out for DEFAULT_LAWS 0 and for an empty custom laws file */
+const defaultInherentLaws = (): string[] => strList(resolvedVars("/datum/ai_laws/default/asimov").inherent);
 
 /** /datum/ai_laws */
 export class AiLaws {

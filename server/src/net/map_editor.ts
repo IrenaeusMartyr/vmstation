@@ -1,5 +1,6 @@
 // /map-editor: the page and the files of the map editor, as build/build.sh made them (tools/web-map-editor/server/site.ts).
-// It runs in the visitor's browser, which keeps the files; nothing of it runs here.
+// The browser downloads all of it once and opens it from its own storage after that. Nothing of it runs here, and nothing
+// is ever sent back: what a visitor saves stays in their browser.
 import express from "express";
 import path from "node:path";
 import { ROOT } from "../config";
@@ -17,7 +18,9 @@ export function installMapEditorRoute(app: express.Express) {
     redirect: false,
     setHeaders: (res, file) => {
       // The list says which of the others are current. Their addresses have the content's hash in them
-      res.setHeader("Cache-Control", file.endsWith("files.json") ? "no-cache" : "public, max-age=31536000, immutable");
+      res.setHeader("Cache-Control", /(files\.json|worker\.js)$/.test(file) ? "no-cache" : "public, max-age=31536000, immutable");
+      // It opens the page from the browser's storage, and the page's own address is above the worker's
+      if (file.endsWith("worker.js")) res.setHeader("Service-Worker-Allowed", "/map-editor");
       if (!file.endsWith(".json.gz")) return;
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Content-Encoding", "gzip");

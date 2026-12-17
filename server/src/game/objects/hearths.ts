@@ -227,7 +227,7 @@ export class Bonfire extends Structure {
     if (user.intent === Intent.Harm || item.itemFlags & ABSTRACT) return super.attackBy(item, user, params);
     if (item.loc !== user || !user.transferItemTo(item, this.getTurf()!)) return true;
     // Where it was clicked, without leaving the tile
-    const x = Number(params?.["icon-x"]), y = Number(params?.["icon-y"]);
+    const x = Number(params?.px), y = Number(params?.py);
     if (!x || !y) return true;
     item.pixelX = clamp(x - 16, -16, 16);
     item.pixelY = clamp(y - 16, -16, 16);

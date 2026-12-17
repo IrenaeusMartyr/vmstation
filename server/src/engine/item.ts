@@ -6,7 +6,7 @@ import type { Mob } from "./mob";
 import type { Mecha } from "../game/mecha/mecha";
 import { Atom, escapeHtml } from "./atom";
 import type { Movable, ThrownThing } from "./movable";
-import { NODROP, NOBLUDGEON, CLICK_CD_MELEE } from "./mob";
+import { NODROP, NOBLUDGEON, CLICK_CD_MELEE, ABOVE_HUD_LAYER } from "./mob";
 import { Trait } from "./traits";
 import { world } from "./world";
 import { initial, parentOf } from "./typetree";
@@ -469,6 +469,11 @@ export class Item extends Obj {
     target.attackedBy(this, user);
   }
 
+  /** However it got there (dropped, tipped out of a bag, thrown), what lies on a tile is drawn at its own layer */
+  override setLoc(dest: Atom | null, glide: boolean) {
+    if (this.layer === ABOVE_HUD_LAYER && dest?.isTurf()) this.resetLayer();
+    super.setLoc(dest, glide);
+  }
   /** Out of the hands or the inventory, we're drawn at our own layer again */
   resetLayer() {
     this.layer = initial<number>(this.type, "layer") ?? 3;

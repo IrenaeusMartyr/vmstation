@@ -251,7 +251,7 @@ describe("fourteenth round", () => {
     assert.ok(turret.inFaction(borg));
     assert.ok(!turret.inFaction(human));
     assert.ok(stranger.faction.includes("Syndicate"));
-    for (const a of [turret, borg, stranger, human]) a.destroy();
+    for (const a of [turret, borg, stranger, human]) a.qdel();
   });
 
   it("clicks past the limits are ignored, and the admins hear of it", async () => {
@@ -310,7 +310,7 @@ describe("fourteenth round", () => {
     await playing;
     assert.ok(!H.notransform);
     world.players.delete(p);
-    H.destroy();
+    H.qdel();
   });
 
   it("a monkey's blood comes back, and too little of it suffocates", () => {
@@ -322,7 +322,7 @@ describe("fourteenth round", () => {
     M.bodytemperature = 100;
     M.handleBlood();
     assert.ok(Math.abs(M.bloodVolume - 300.1) < 1e-9, "not in cryo");
-    M.destroy();
+    M.qdel();
   });
 
   it("shields change how they throw and where they're worn, and the blast cannon says what it is", () => {
@@ -343,7 +343,7 @@ describe("fourteenth round", () => {
     assert.equal(cannon.name, "blast cannon");
     cannon.attackSelf(H);
     assert.equal(cannon.name, "pipe gun");
-    H.destroy();
+    H.qdel();
   });
 
   it("looks and boards chosen as they're made", () => {
@@ -366,7 +366,7 @@ describe("fourteenth round", () => {
     M.updateMousePointer();
     assert.deepEqual(pointers, ["icons/effects/judicial_target", null]);
     M.client = null;
-    M.destroy();
+    M.qdel();
   });
 
   it("the AI can't track an agent's card or a ninja's hood", async () => {
@@ -382,7 +382,7 @@ describe("fourteenth round", () => {
     H.equipToSlot(hood, "head", true);
     assert.equal(H.slots.head, hood);
     assert.equal(canTrack(H, null), false);
-    H.destroy();
+    H.qdel();
   });
 
   it("a locked flight suit takes twice as long to strip", () => {
@@ -394,7 +394,7 @@ describe("fourteenth round", () => {
     assert.equal(suit.stripDelay, suit.lockedStripDelay);
     assert.ok(suit.unlockSuit());
     assert.equal(suit.stripDelay, loose);
-    H.destroy();
+    H.qdel();
   });
 
   it("flags have the original's bits", async () => {
@@ -417,7 +417,7 @@ describe("fourteenth round", () => {
     assert.ok((world.spawn("/obj/item/scalpel", at(20, 32)) as any).itemFlags & (1 << 12));
     const mech = world.spawn("/obj/mecha/working/ripley", at(22, 32)) as any;
     assert.deepEqual(mech.internalsReqAccess, [304, 303, 300]);
-    mech.destroy();
-    H.destroy();
+    mech.qdel();
+    H.qdel();
   });
 });

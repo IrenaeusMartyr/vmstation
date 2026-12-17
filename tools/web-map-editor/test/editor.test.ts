@@ -13,7 +13,7 @@ import { lookFor, type Look } from "../core/looks";
 import { atomSignature, MapDoc, makeAtom, type Atom } from "../core/map";
 import { turnAtom, turnClip } from "../core/transform";
 import { TypeTree } from "../core/types";
-import { jsonTypes, MapFolder, MAPS, Refusal } from "../server/files";
+import { CopiedMaps, jsonTypes, MapFolder, MAPS, Refusal } from "../server/files";
 
 const folder = new MapFolder(MAPS);
 const tree = new TypeTree(jsonTypes());
@@ -192,6 +192,26 @@ test("nothing outside the maps folder is touched, and nothing newer is written o
     fs.symlinkSync(os.tmpdir(), path.join(dir, "out"));
     assert.throws(() => temp.write("out/evil.json", text, null), /leads out/);
     assert.throws(() => temp.write("out/deeper/evil.json", text, null), /leads out/);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
+test("what is saved is a copy: the game's map stays as it was", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "maps-"));
+  try {
+    const game = new MapFolder(path.join(dir, "game"));
+    const copies = new CopiedMaps(new MapFolder(path.join(dir, "saved")), game);
+    const before = open().serialize();
+    const first = game.write("a.json", before, null);
+    const changed = open();
+    changed.rename("Changed");
+    const mtime = copies.write("a.json", changed.serialize(), first);
+    assert.equal(game.read("a.json").text, before);
+    assert.equal(copies.read("a.json").text, changed.serialize());
+    assert.equal(copies.mtime("a.json"), mtime);
+    assert.deepEqual(copies.list().map((m) => m.path), ["a.json"]);
+    assert.throws(() => copies.write("a.json", before, first - 5), /changed by something else/);
   } finally {
     fs.rmSync(dir, { recursive: true });
   }

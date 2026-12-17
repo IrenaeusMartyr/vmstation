@@ -152,7 +152,8 @@ function contextMenu(p: Player, id: number) {
     refused(p, "right-clicks on something out of sight");
     return;
   }
-  const t = target.getTurf();
+  // Something held, worn or in a bag is clicked on the screen, with no tile under it
+  const t = target.isTurf() || target.loc?.isTurf() ? target.getTurf() : null;
   const visible = (a: Atom) => a.invisibility <= mob.seeInvisible && ((a as Atom & { visibleTo?(m: Mob): boolean }).visibleTo?.(mob) ?? true);
   const others: Atom[] = t ? [...t.contents].reverse().filter((a) => a !== target && a.name && visible(a) && !a.isType("/obj/effect/landmark")) : [];
   if (t && t !== target) others.push(t);

@@ -6,11 +6,15 @@ Edits the game's maps (`server/data/maps`, the json ones) in the browser.
 build/map-editor.sh                                # opens it at http://localhost:8420
 build/map-editor.sh server/data/maps/map_files/BoxStation/BoxStation.json
 build/map-editor.sh --port 9000 --no-open
+build/map-editor.sh --in-place                     # saves over the game's maps
 build/map-editor.sh --test                         # its type check and tests
 build/map-editor.sh --site                         # makes the one the website has at /map-editor
 ```
 
 It needs `npm install` to have been run, and nothing else. It listens on this machine only.
+
+Maps are saved to `saved-maps/`, and from then on it's your copy that opens. The game's maps stay as they were until you
+copy yours over them, unless the editor is started with `--in-place`.
 
 ## What you see is what the game shows
 
@@ -27,11 +31,13 @@ After changing the game's types or sprites, use Map > *Read the game's types and
 code. `build/build.sh` makes it too, and leaves it alone when nothing it's made of has changed. The website hands those
 files over at `/map-editor`; the editor itself runs in the visitor's browser.
 
-The browser keeps everything in its storage (`web/site.ts`). The editor opens as soon as the types are there and fetches
-the rest behind your back, with how far it is at the top right. Each file's address has its content's hash in it, so later
-visits fetch only what has changed since.
+The browser keeps everything in its storage (`web/site.ts`), the page included. The editor opens as soon as the types are
+there and fetches the rest behind your back, with how far it is at the top right. Once all of it is there,
+`web/worker.ts` opens the editor from the storage, with or without the website. On later visits the website is only asked
+whether it has a newer editor, and you're offered it. Each file's address has its content's hash in it, so that fetches
+only what has changed.
 
-Saving keeps the map in the browser as well. File > *Download to this computer* gives you its file, File > *Open a file
+Saving keeps the map in the browser as well. Nothing is sent to the website, and the game isn't changed. File > *Download to this computer* gives you its file, File > *Open a file
 from this computer* takes one from elsewhere, and Map > *Back to the original* puts a map back as it came. Something whose
 look wasn't made out, as its variables were changed in the editor, has its type's look with the new direction, colour and
 place on top.

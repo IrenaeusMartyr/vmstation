@@ -523,8 +523,9 @@ export class MapScene extends Phaser.Scene {
     sprite.setVisible(false);
     const info: SpriteInfo = { sprite, icon: l.icon, state: l.state, dir: l.dir ?? 0, started: performance.now(), oneShot: false, emissive, ov: l, view: v };
     if (l.over !== undefined && s.invisible) info.hidden = true;
-    // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes)
-    if ((main ? s.plane : l.plane) === PLANE_SPACE && !this.parallaxDisabled()) info.hidden = true;
+    // The space plane is see-through: the parallax behind it is the starfield (parallax_white/parallax planes). Hyperspace
+    // streams past on its own turfs
+    if ((main ? s.plane : l.plane) === PLANE_SPACE && !l.state.startsWith("speedspace") && !this.parallaxDisabled()) info.hidden = true;
     if (emissive) {
       (l.over === undefined ? this.worldLayer : this.planeLayer(v)).add(sprite);
     } else v.container.add(sprite);
@@ -567,6 +568,7 @@ export class MapScene extends Phaser.Scene {
       info.sprite.y -= h / 2;
       info.sprite.setAngle(turn);
     }
+    if (info.ov?.flip) info.sprite.setFlipX(true);
     info.sprite.setVisible(!info.hidden);
     if (def.frames > 1 && !info.hidden) this.animated.add(info);
   }
@@ -1361,7 +1363,8 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     if (hudHit) {
-      if (hudHit.action === "storage:item" && this.openContext(hudHit.itemId, button, mods, ev)) return;
+      // What's held, worn, in the open bag or a cyborg's tool is an atom like those on the map
+      if ((hudHit.slot || hudHit.action === "storage:item" || hudHit.action === "robot:item") && this.openContext(hudHit.itemId, button, mods, ev)) return;
       this.hud.click(hudHit, button, mods);
       return;
     }

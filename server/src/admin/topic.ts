@@ -6,7 +6,6 @@ import { Movable } from "../engine/movable";
 import { world } from "../engine/world";
 import type { Player } from "../net/player";
 import { log, LogCategory } from "../log";
-import { S2C } from "@vmstation/shared";
 import { kickDiscordAccount } from "../net/room";
 import { registerUI } from "../game/ui";
 import { runVerb } from "../game/verbs";
@@ -16,6 +15,7 @@ import { areaCoord, investigateLog, InvestigateSubject, keyName } from "../game/
 import { adminFullMontyNoname, adminVerboseJmp } from "../game/admin_links";
 import { Item } from "../engine/item";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { returnToLobby } from "../game/lobby";
 import { SSticker } from "../game/ticker";
 import { pick } from "../game/util";
 import { Human, Carbon } from "../game/mobs/human";
@@ -156,9 +156,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     messageAdminsHtml(`${e(usrName(p))} has sent ${e(keyName(M))} back to the Lobby.`);
     // new /mob/dead/new_player with their userkey
     const C = M.client;
-    C.setMob(null);
-    C.inLobby = true;
-    C.send(S2C.lobby, SSticker.lobbyPacket(C));
+    returnToLobby(C);
     M.qdel();
     return;
   }

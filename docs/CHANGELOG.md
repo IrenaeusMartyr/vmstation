@@ -44,7 +44,7 @@ Welcome to /vm/station!
 - **rscadd** every job, with access, outfits, playtime requirements and temporary job bans.
 - **rscadd** species: humans (who speak Sol Common), lizards (eye colour and features survive cloning), plasmamen (spawn sealed in with internals on, and the suit puts out a few fires), podpeople, flies, jellypeople, golems, skeletons, zombies, ethereals, squid people, and LAVA DWARFS (short, lava-walking, dwarvish-speaking, healed by booze, shaky when sober).
 - **rscadd** quirks (shown in your medical record), mood, brain traumas, genetics with every mutation as its own gene, martial arts and languages.
-- **rscadd** silicons: the AI (with LLM core displays and the LLM lawset, and spoken announcements), cyborgs, pAIs (tablet or glasses form), drones and drone fabricators.
+- **rscadd** silicons: the AI (with Asimov's laws, a choice of core displays and spoken announcements), cyborgs, pAIs (tablet or glasses form), drones and drone fabricators.
 - **rscadd** monkeys that fight at a sane speed, animals, parrots, slimes, constructs, guardians, megafauna and the rest of lavaland.
 - **rscadd** ghosts: orbiting, following, the spawners menu and every ghost role (ash walkers, lifebringers, hermits, hotel staff with their IDs, and the rest).
 - **rscadd** the chaplain: found a religion, pick your bible's look, your holy weapon and your armaments, bless water, smite runes. Insulationism gives real insulated gloves.
@@ -241,3 +241,14 @@ Welcome to /vm/station!
 - **bugfix** the AI can't track agent IDs, ninjas or abductors. a locked flight suit can be stripped off, slowly.
 - **bugfix** spells and abilities you've readied change your mouse pointer.
 - **bugfix** sandbox rounds don't leave photos, engravings or trophies behind.
+- **tweak** the map editor downloads itself into your browser and opens from there, with or without the website. what you save stays with you and never touches the game.
+- **bugfix** answering a ghost poll works: yes means yes, no means no.
+- **bugfix** being sent back to the lobby shows you the lobby. no need to reconnect.
+- **bugfix** the AI's sensors show the routes of the bots.
+- **bugfix** hyperspace streams past the windows of a flying shuttle.
+- **bugfix** crayons and spraycans draw where you click, not always in the middle of the tile.
+- **bugfix** whatever you tip out of a bag lies under people's feet instead of over their heads.
+- **tweak** the ticket machine's number goes up with every ticket taken, and the button calls the next customer by number.
+- **tweak** right-click what you're holding or wearing for its menu.
+- **tweak** suicide is in the IC tab.
+- **bugfix** admins: the traitor panel button in the player panel works.

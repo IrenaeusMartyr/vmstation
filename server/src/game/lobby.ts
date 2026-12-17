@@ -101,6 +101,14 @@ export function newPlayerLoginNotices(p: Player): void {
   }
 }
 
+/** Out of their mob and into the lobby, as a new /mob/dead/new_player with their userkey */
+export function returnToLobby(p: Player): void {
+  p.setMob(null);
+  p.ready = false;
+  p.mind = null;
+  world.events.emit("enterLobby", p);
+}
+
 /** make_me_an_observer(): after a confirmation, an observer at the observer start, never to play this round */
 async function makeMeAnObserver(p: Player): Promise<boolean> {
   if (!p.connected) {

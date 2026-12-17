@@ -15,14 +15,12 @@ import type { Look, LookList } from "../core/looks";
 import { atomSignature, makeAtom, MapDoc, type Atom } from "../core/map";
 import { TypeTree } from "../core/types";
 import { ASSETS, gameVersion, HERE, jsonTypes, MapFolder, MAPS, ROOT, sheets } from "./files";
-import type { SiteFile } from "../web/site_files";
+import { PAGE, type SiteFile } from "../web/site_files";
 import { LooksProcess } from "./looks_process";
 
 const OUT = path.join(HERE, "dist");
 /** What the last one was made of */
 const MADE_OF = path.join(OUT, "made-of.txt");
-/** Where the website has it */
-const BASE = "/map-editor";
 const ASK_AT_ONCE = 500;
 /** Every way a pipe, a cable or a machine can be turned, bends included */
 const DIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -40,10 +38,10 @@ function newest(dir: string): string {
   return `${time}/${count}`;
 }
 
-/** The page's script, with the website and the browser's storage in the place of the editor's own server */
-async function page(): Promise<string> {
+/** The page's script, with the website and the browser's storage in the place of the editor's own server, or its worker's */
+async function script(from: string): Promise<string> {
   const out = await build({
-    entryPoints: [path.join(HERE, "web/main.ts")],
+    entryPoints: [path.join(HERE, "web", from)],
     bundle: true,
     format: "iife",
     target: "es2022",
@@ -135,7 +133,7 @@ async function make() {
   const data = (name: string, content: string) => {
     const packed = gzipSync(content, { level: 9 });
     put(`data/${name}.json.gz`, packed);
-    list.push({ name, url: `${BASE}/data/${encodeURI(name)}.json.gz?v=${hash(content)}`, bytes: packed.length });
+    list.push({ name, url: `${PAGE}/data/${encodeURI(name)}.json.gz?v=${hash(content)}`, bytes: packed.length });
   };
   const layout = sheets();
   data("start", JSON.stringify({ types, sheets: layout }));
@@ -148,12 +146,16 @@ async function make() {
     const picture = fs.readFileSync(file);
     list.push({ name: `sheets/${sheet}`, url: `/assets/${encodeURI(sheet)}.png?v=${hash(picture)}`, bytes: picture.length });
   }
+  const own = (name: string, as: string, address: string, content: string) => {
+    put(as, content);
+    list.push({ name: `page/${name}`, url: `${address}?v=${hash(content)}`, bytes: Buffer.byteLength(content) });
+    return list.at(-1)!.url;
+  };
+  const style = own("style", "style.css", `${PAGE}/style.css`, fs.readFileSync(path.join(HERE, "web/style.css"), "utf8"));
+  const app = own("script", "app.js", `${PAGE}/app.js`, await script("main.ts"));
+  own("index", "index.html", PAGE, fs.readFileSync(path.join(HERE, "web/index.html"), "utf8").replace('"/style.css"', `"${style}"`).replace('"/app.js"', `"${app}"`));
+  put("worker.js", await script("worker.ts"));
   put("files.json", JSON.stringify(list));
-  const script = await page();
-  const style = fs.readFileSync(path.join(HERE, "web/style.css"), "utf8");
-  put("app.js", script);
-  put("style.css", style);
-  put("index.html", fs.readFileSync(path.join(HERE, "web/index.html"), "utf8").replace('"/style.css"', `"${BASE}/style.css?v=${hash(style)}"`).replace('"/app.js"', `"${BASE}/app.js?v=${hash(script)}"`));
   put(path.basename(MADE_OF), version);
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.renameSync(half, OUT);

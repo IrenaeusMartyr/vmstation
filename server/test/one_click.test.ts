@@ -98,7 +98,8 @@ test("one click antag and ert", async () => {
   official.mob.client = official;
   world.players.add(official);
   handleUIAction(admin, "ert", "send", {});
-  await new Promise((r) => setTimeout(r, 20));
+  // The poll is a third of a second long here: it's answered before the server gets a tick in
+  for (let i = 0; i < 100 && !official.window; i++) await Promise.resolve();
   const question = official.window?.data.html ?? "";
   assert.match(question, /a CentCom Official/, "the ghosts are asked");
   handleUIAction(official, "askuser", "button", { key: question.match(/data-key="([^"]+)"/)![1], button: 0 });

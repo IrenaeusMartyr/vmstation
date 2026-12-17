@@ -83,6 +83,10 @@ world.events.on("playerConnected", (p: Player) => {
   playedUntil.delete(p);
   if (p.inLobby && !p.mob) playTitleMusic(p);
 });
+world.events.on("enterLobby", (p: Player) => {
+  stopShipHum(p);
+  playTitleMusic(p);
+});
 // Original new_player close_spawn_windows(): leaving the lobby stops the title music
 world.events.on("leftLobby", (p: Player) => stopTitleMusic(p));
 world.events.on("roundStart", () => {

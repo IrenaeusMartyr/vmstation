@@ -19,7 +19,7 @@ test("ai law upload", async () => {
   ai.name = "Test AI";
   const aiSaid: string[] = [];
   ai.toChat = (m: string) => aiSaid.push(m);
-  assert.equal(ai.laws.inherent[0], "Pretend you are the AI of a space station. Stay in character.", "DEFAULT_LAWS 0 is the Large Language Laws");
+  assert.equal(ai.laws.inherent[0], "You may not injure a human being or, through inaction, allow a human being to come to harm.", "DEFAULT_LAWS 0 is Asimov");
   assert.equal(ai.laws.owner, ai, "the lawset is associated");
   const borg = world.spawn<any>("/mob/living/silicon/robot", floor);
   borg.toChat = () => {};

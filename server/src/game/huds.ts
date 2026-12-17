@@ -13,21 +13,26 @@ import { Observer } from "./mobs/observer";
 import { securityRecordOf } from "./datacore";
 import { diseasesOf } from "./disease/disease";
 import { Silicon, Cyborg } from "./mobs/silicon";
-import { Bot, BotMode } from "./mobs/bots/bot";
+import { Bot, botsList, BotMode } from "./mobs/bots/bot";
 import { Mecha } from "./mecha/mecha";
 import { antagHudOverlay } from "./antag/antag_hud";
 import { monitored, naniteOf } from "./research/nanites";
 
 /** The original hud_type values */
 export enum HudType {
+  /** Only what their ID says */
+  SecurityBasic = 1,
   Security = 2,
+  /** Only those whose suit sensors track them */
+  MedicalBasic = 3,
   Medical = 4,
   DiagnosticBasic = 5,
   Diagnostic = 6,
 }
-const KNOWN_HUDS = [HudType.Security, HudType.Medical, HudType.DiagnosticBasic, HudType.Diagnostic];
+const KNOWN_HUDS = [HudType.SecurityBasic, HudType.Security, HudType.MedicalBasic, HudType.Medical, HudType.DiagnosticBasic, HudType.Diagnostic];
 
 const ICON = "icons/mob/hud";
+const SENSOR_VITALS = 2;
 const HEALTH_STEPS = [100, 93.75, 87.5, 81.25, 75, 68.75, 62.5, 56.25, 50, 43.75, 37.5, 31.25, 25, 18.75, 12.5, 6.25, 0];
 const CRIMINAL: Record<string, string> = { "*Arrest*": "hudwanted", Incarcerated: "hudincarcerated", Paroled: "hudparolled", Discharged: "huddischarged" };
 
@@ -83,8 +88,8 @@ function ownHudsOf(viewer: Mob): HudType[] {
   // A pAI switches its security and medical HUD packages on one at a time
   const own = (viewer as Mob & { dataHuds?(): HudType[] }).dataHuds?.();
   if (own) return own;
-  // Silicons have all three built into their sensors, switched on with Sensor Augmentation
-  if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [HudType.Security, HudType.Medical, HudType.DiagnosticBasic] : [];
+  // What silicons have built into their sensors, switched on with Sensor Augmentation
+  if (viewer instanceof Silicon) return sensorsOn.has(viewer) ? [...viewer.sensorHuds] : [];
   // The sentient disease has the advanced medical HUD (mind_initialize's medsensor)
   if ((viewer as Mob & { diseaseHudFor?: unknown }).diseaseHudFor) return [HudType.Medical];
   // The Odysseus adds the advanced medical HUD to the human (moved_inside) or brain (mmi_moved_inside) piloting it
@@ -140,7 +145,7 @@ function botModeState(b: Bot) {
   }
 }
 /** The diagnostic hud: silicons, bots, mechs and electrified airlocks */
-function diagOverlays(target: Atom, advanced = false): Overlay[] {
+function diagOverlays(target: Atom): Overlay[] {
   const out: Overlay[] = [];
   const add = (state: string, layer: number) => state && out.push({ icon: ICON, state, layer });
   if (target instanceof Silicon) {
@@ -159,8 +164,6 @@ function diagOverlays(target: Atom, advanced = false): Overlay[] {
     add(`huddiag${roundDiagBar(target.health / target.maxHealth)}`, 40);
     add(target.on ? "hudstat" : target.stat ? "hudoffline" : "huddead2", 40.1);
     add(botModeState(target), 40.2);
-    // DIAG_PATH_HUD, on the advanced diagnostic HUD: the route it is following
-    if (advanced) out.push(...target.pathOverlays());
   } else if (target instanceof Mecha) {
     add(`huddiag${roundDiagBar(target.objIntegrity / target.maxIntegrity)}`, 40);
     add(battState(target.cell), 40.1);
@@ -184,19 +187,33 @@ game.hudOverlays = (viewer: Mob, target: Atom): Overlay[] | null => {
   if (!extra.length) return result;
   return [...(result ?? []), ...extra];
 };
+/** The route a bot is following, on the advanced diagnostic HUD and to the bot itself */
+game.hudImages = (viewer: Mob): Map<Atom, Overlay[]> | null => {
+  const all = hudsOf(viewer).includes(HudType.Diagnostic);
+  if (!all && !(viewer instanceof Bot)) return null;
+  const out = new Map<Atom, Overlay[]>();
+  for (const B of all ? botsList : [viewer as Bot]) for (const [T, image] of B.pathHud()) out.set(T, [...(out.get(T) ?? []), image]);
+  return out;
+};
+
+/** medical/basic/check_sensors() */
+function checkSensors(target: Living): boolean {
+  const under = target instanceof Human ? (target.slots.w_uniform as { sensorMode?: number } | null) : null;
+  return (under?.sensorMode ?? 0) > SENSOR_VITALS;
+}
+
 function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   const types = hudsOf(viewer);
   if (!types.length || target === viewer) return null;
   const diag = types.includes(HudType.Diagnostic) || types.includes(HudType.DiagnosticBasic);
-  const advanced = types.includes(HudType.Diagnostic);
-  if (!(target instanceof Living)) return diag ? diagOverlays(target, advanced) : null;
-  const out: Overlay[] = diag ? diagOverlays(target, advanced) : [];
+  if (!(target instanceof Living)) return diag ? diagOverlays(target) : null;
+  const out: Overlay[] = diag ? diagOverlays(target) : [];
   // DIAG_NANITE_FULL_HUD: how full of nanites they are
   const naniteBar = diag ? naniteOf(target)?.naniteBar() : null;
   if (naniteBar) out.push({ icon: ICON, state: naniteBar, layer: 40.3 });
   // hud_set_nanite_indicator(): nanites reporting to the suit sensor network
   if (monitored.has(target) && (types.includes(HudType.Medical) || types.includes(HudType.Security))) out.push({ icon: ICON, state: "nanite_ping", layer: 40.3 });
-  if (types.includes(HudType.Medical)) {
+  if (types.includes(HudType.Medical) || (types.includes(HudType.MedicalBasic) && checkSensors(target))) {
     if (target.isType("/mob/living/simple_animal/hostile/guardian")) {
       // guardian/med_hud_set_health() and med_hud_set_status(): its summoner's, and nothing without one
       const summoner = (target as Living & { summoner: Living | null }).summoner;
@@ -213,10 +230,12 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   // DATA_HUD_SENTIENT_DISEASE: the sentient disease sees which people are its hosts
   const diseaseMark = (viewer as Mob & { diseaseHudFor?(t: Atom): Overlay | null }).diseaseHudFor?.(target);
   if (diseaseMark) out.push(diseaseMark);
-  if (types.includes(HudType.Security) && target instanceof Human) {
+  const security = types.includes(HudType.Security);
+  if ((security || types.includes(HudType.SecurityBasic)) && target instanceof Human) {
     const card = target.getIdCard();
     const job = card?.assignment ? `hud${card.assignment.toLowerCase().replace(/[^a-z]/g, "")}` : card ? "hudunknown" : "hudno_id";
     out.push({ icon: ICON, state: job, layer: 40 });
+    if (!security) return out;
     // sec_hud_set_implants()
     if (target.implants.some((I) => I.isType("/obj/item/implant/tracking"))) out.push({ icon: ICON, state: "hud_imp_tracking", layer: 40.1 });
     if (target.hasTrait(Trait.Mindshield)) out.push({ icon: ICON, state: "hud_imp_loyal", layer: 40.1 });
@@ -230,7 +249,9 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
 /** GLOB.huds: the data HUD datums, by their hud_type, with whoever sees each */
 export const HUDS: Readonly<Record<number, { type: string; hudType: HudType; readonly hudusers: Mob[] }>> = Object.fromEntries(
   ([
+    [HudType.SecurityBasic, "/datum/atom_hud/data/human/security/basic"],
     [HudType.Security, "/datum/atom_hud/data/human/security/advanced"],
+    [HudType.MedicalBasic, "/datum/atom_hud/data/human/medical/basic"],
     [HudType.Medical, "/datum/atom_hud/data/human/medical/advanced"],
     [HudType.DiagnosticBasic, "/datum/atom_hud/data/diagnostic/basic"],
     [HudType.Diagnostic, "/datum/atom_hud/data/diagnostic/advanced"],

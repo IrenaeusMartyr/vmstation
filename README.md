@@ -175,12 +175,13 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
 
 ## The map editor
 
-There are two ways to get it, and they save the same files:
+There are two ways to get it. Neither changes the game that is running, or its maps:
 
-* **On the website**, at `/map-editor` (linked from the sign-in page). It has every map, sprite and type, some 40 MB, which
-  go into the browser's storage the first time and are only fetched again once they change. It runs in the browser, and
-  what you save stays there too: File > *Download to this computer* gives you the map's file.
-* **From the source code**, `build/map-editor.sh` opens it on the maps in `server/data/maps`.
+* **On the website**, at `/map-editor` (linked from the sign-in page). The browser downloads all of it, with every map,
+  sprite and type (some 40 MB), and opens it from its own storage after that, without the website. What you save stays
+  in the browser too: File > *Download to this computer* gives you the map's file.
+* **From the source code**, `build/map-editor.sh` opens it on the maps in `server/data/maps` and saves to a folder of its
+  own. To put a map in the game, copy it over, or start the editor with `--in-place` to save over the game's maps.
 
 `build/build.sh` makes the website's (`build/map-editor.sh --site` makes only that). `tools/web-map-editor/README.md`
 has its tools and keys, and the wiki's Guide to mapping the rest.

@@ -59,6 +59,7 @@ export interface Overlay {
   crop?: [number, number, number, number]; // x, y, width, height of the frame to keep, from its top left
   resize?: number;       // Uniform scale around its middle (transform = matrix() * n)
   turn?: number;         // Degrees clockwise around its middle (transform = turn(matrix(), n))
+  flip?: boolean;        // Mirrored left to right, before it's turned
 }
 
 /** What an atom looks like. Sent once when you first see it and then as diffs */
@@ -376,6 +377,8 @@ export interface ServerScheduleInfo {
 }
 
 export interface LobbyPacket {
+  /** Whether the player is in it, or has only just left it */
+  inLobby: boolean;
   phase: "lobby" | "setup" | "playing" | "ending";
   timeLeft: number;
   players: number;

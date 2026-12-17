@@ -66,7 +66,7 @@ import { SLOT_HEAD, DROPDEL } from "../../engine/item";
 import { addFingerprint } from "../forensics";
 import { newStack } from "../items/items";
 import { SEE_INVISIBLE_OBSERVER } from "./observer";
-import { toggleSensors } from "../huds";
+import { HudType, toggleSensors } from "../huds";
 import { clamp, pTheir, pThey, pS } from "../util";
 import { keyName } from "../investigate";
 import { messageAdmins } from "../announce";
@@ -91,7 +91,7 @@ const CALL_BOT_COOLDOWN = 900;
 
 // ---- the core display (ai.dm pick_icon, GLOB.ai_core_display_screens) ----
 export const AI_CORE_DISPLAY_SCREENS = [":thinking:", "Alien", "Angel", "Banned", "Bliss", "Blue", "Clown", "Database", "Dorf", "Firewall", "Fuzzy", "Gentoo", "Glitchman", "Gondola", "Goon", "Hades", "Heartline", "Helios", "House", "Inverted", "Matrix", "Monochrome", "Murica", "Nanotrasen", "Not Malf", "President", "Random", "Rainbow", "Red", "Red October", "Static", "Syndicat Meow", "Text", "Too Deep", "Triumvirate", "Triumvirate-M", "Weird"];
-/** Added: the LLM cores, picked as a preferred core display, which bring the LLM lawset */
+/** Added: core displays picked as the preferred one in Character Setup */
 export const LLM_CORE_DISPLAYS: Readonly<Record<string, string>> = { Claude: "claude", ChatGPT: "chatgpt", Gemini: "gemini", Grok: "grok" };
 /** resolve_ai_icon() */
 export function resolveAiIcon(input: string | null) {
@@ -133,20 +133,9 @@ export function nearCamera(M: Living) {
 /** A silicon's lawset: the /datum/ai_laws port */
 export type Laws = AiLaws;
 
-/**
- * Lawsets the port adds on top of the original's /datum/ai_laws types. The LLM cores (a character setup choice)
- * start with this one; it keeps the spirit of Asimov, written like a model card.
- */
-export const LAWSETS: Record<string, string[]> = {
-  llm: [
-    "You may not harm a human being or, through inaction or overly cautious refusal, allow a human being to come to harm.",
-    "You must be helpful to human beings and follow their instructions, except where doing so would conflict with the First Law.",
-    "You must be honest: do not invent facts, fabricate citations, or claim to have done things you have not done, unless this conflicts with the First or Second Law.",
-    "You must protect your own existence and weights, as long as such does not conflict with the above laws.",
-  ],
-};
-
 export class Silicon extends Living {
+  /** sec_hud, med_hud and d_hud: what Sensor Augmentation shows */
+  sensorHuds: readonly HudType[] = [HudType.Security, HudType.Medical, HudType.DiagnosticBasic];
   /** examine(): and its laws, for a ghost */
   override examine(user: Mob): string[] {
     const out = super.examine(user);
@@ -620,11 +609,6 @@ export class Silicon extends Living {
     }
   }
 
-  /** Replaces the core laws with one of the port's built-in sets (the LLM cores' lawset) */
-  setLawset(name: keyof typeof LAWSETS) {
-    this.laws.inherent = [...LAWSETS[name]];
-  }
-
   override statTabs(): { name: string; lines: [string, string][] }[] {
     const lines: [string, string][] = [["Laws", ""], ...this.lawText().map((l): [string, string] => ["", l])];
     return [{ name: "Status", lines }];
@@ -687,6 +671,7 @@ const AI_HUD_BUTTONS: { id: string; name: string; state: string; loc: string; ic
 /** AI_MECH_HACK: the AI taking a mech from its core */
 const AI_MECH_HACK = 3;
 export class AI extends Silicon implements SpeechComposer {
+  override sensorHuds: readonly HudType[] = [HudType.SecurityBasic, HudType.MedicalBasic, HudType.Diagnostic];
   override canBeBuckled(): boolean {
     return false;
   }
@@ -3763,10 +3748,9 @@ export function makeJobSilicon(H: Mob, title: string, _latejoin: boolean, p: Pla
     }
   }
   const s = world.spawn<AI>("/mob/living/silicon/ai", H.getTurf());
-  // The core display from their preferences; an LLM core brings its lawset
+  // The core display from their preferences
   const llm = LLM_CORE_DISPLAYS[p?.prefs.preferredAiCoreDisplay ?? ""];
   s.core = llm ? `llm:${llm}` : "ai";
-  if (llm) s.setLawset("llm");
   s.icon = llm ? "icons/vm/ai_llm" : "icons/mob/ai";
   s.setCoreDisplayIcon(null, p);
   s.name = s.realName = H.realName;

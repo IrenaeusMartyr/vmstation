@@ -1,12 +1,13 @@
 /**
  * What web/api.ts is on the website (server/site.ts makes it): the website only hands over files. They go into the
- * browser's storage, so they're downloaded once, and so does everything that is saved.
+ * browser's storage, the page itself among them, and once all of it is there the editor runs from there, without the
+ * website (web/worker.ts). What is saved stays in the browser too: nothing is ever sent.
  */
 import { atomSignature, type Atom } from "../core/map";
 import { type LookList, lookFor } from "../core/looks";
 import type { TypeDef } from "../core/types";
 import type { Sheet } from "../server/files";
-import type { SiteFile } from "./site_files";
+import { CACHE, LIST, PAGE, WORKER, type SiteFile } from "./site_files";
 import { ApiError, type Api, type FileInfo, type ServerEvent } from "./api_types";
 
 export { ApiError, type FileInfo, type ServerEvent };
@@ -18,8 +19,6 @@ interface Kept {
 }
 
 // ---- what comes from the website ----
-const LIST = "/map-editor/files.json";
-const CACHE = "map-editor-site";
 const AT_ONCE = 6;
 
 /** The browser's storage for pages. Only there over https and on this computer itself; without it, the browser's own
@@ -33,29 +32,37 @@ async function get(url: string): Promise<Response> {
   return answer;
 }
 
+/** The list of everything the editor is made of. It's only in the browser's storage once everything on it is, and the
+ *  editor goes by that one until it's told to take the website's */
+const keptList = async () => (await (await storage())?.match(LIST))?.text();
+const websiteList = async () => (await get(LIST)).text();
+const filesOn = (list: string) => JSON.parse(list) as SiteFile[];
 let listing: Promise<Map<string, SiteFile>> | null = null;
-const siteFiles = () => (listing ??= get(LIST).then(async (r) => new Map(((await r.json()) as SiteFile[]).map((f) => [f.name, f]))));
+const siteFiles = () => (listing ??= (async () => new Map(filesOn((await keptList()) ?? (await websiteList())).map((f) => [f.name, f])))());
 
 const fetching = new Map<string, Promise<Response>>();
 /** A file of the website's, from the browser's storage if it's there, and put there if it isn't */
-async function file(name: string): Promise<Response> {
-  const entry = (await siteFiles()).get(name);
-  if (!entry) throw new ApiError(404, `The editor has no ${name}`);
+async function take({ url }: SiteFile): Promise<Response> {
   const store = await storage();
-  const kept = await store?.match(entry.url);
+  const kept = await store?.match(url);
   if (kept) return kept;
-  let coming = fetching.get(name);
+  let coming = fetching.get(url);
   if (!coming) {
-    coming = get(entry.url).then(async (answer) => {
+    coming = get(url).then(async (answer) => {
       // No room: it's used now and fetched again another time
-      await store?.put(entry.url, answer.clone()).catch(() => {});
+      await store?.put(url, answer.clone()).catch(() => {});
       return answer;
     });
-    fetching.set(name, coming);
-    const end = () => void fetching.delete(name);
+    fetching.set(url, coming);
+    const end = () => void fetching.delete(url);
     coming.then(end, end);
   }
   return (await coming).clone();
+}
+async function file(name: string): Promise<Response> {
+  const entry = (await siteFiles()).get(name);
+  if (!entry) throw new ApiError(404, `The editor has no ${name}`);
+  return take(entry);
 }
 const opened = new Map<string, Promise<unknown>>();
 /** Read once and held on to */
@@ -69,23 +76,22 @@ function held<T>(name: string): Promise<T> {
   return found;
 }
 
-/** Puts everything else in the browser's storage, and takes out what the website no longer has */
-async function keepAll(hear: (e: ServerEvent) => void) {
+/** Puts everything on the list in the browser's storage, then the list itself, and takes out what isn't on it. Says
+ *  whether all of it is there */
+async function keepAll(list: string, hear: (e: ServerEvent) => void): Promise<boolean> {
   const store = await storage();
-  if (!store) return;
-  const files = [...(await siteFiles()).values()];
+  if (!store) return false;
+  const files = filesOn(list);
   const here = new Set((await store.keys()).map((r) => r.url));
-  const address = (f: SiteFile) => new URL(f.url, location.href).href;
-  const current = new Set(files.map(address));
-  for (const url of here) if (!current.has(url)) await store.delete(url);
-  const missing = files.filter((f) => !here.has(address(f)));
+  const address = (url: string) => new URL(url, location.href).href;
+  const missing = files.filter((f) => !here.has(address(f.url)));
   const total = missing.reduce((n, f) => n + f.bytes, 0);
   let done = 0;
   let failed = false;
   const worker = async () => {
     for (let f = missing.shift(); f && !failed; f = missing.shift()) {
       try {
-        await file(f.name);
+        await take(f);
       } catch {
         // Whatever is missing is fetched when it's needed, or the next time the page is opened
         failed = true;
@@ -97,6 +103,21 @@ async function keepAll(hear: (e: ServerEvent) => void) {
   };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
   hear({ kept: 1 });
+  const now = new Set((await store.keys()).map((r) => r.url));
+  if (failed || files.some((f) => !now.has(address(f.url)))) return false;
+  await store.put(LIST, new Response(list, { headers: { "content-type": "application/json" } }));
+  const current = new Set([LIST, ...files.map((f) => f.url)].map(address));
+  for (const url of now) if (!current.has(url)) await store.delete(url);
+  return true;
+}
+
+/** Everything into the browser's storage the first time. After that the website is only asked whether it has a newer one */
+async function settle(hear: (e: ServerEvent) => void) {
+  const kept = await keptList();
+  if (kept === undefined) await keepAll(await websiteList(), hear);
+  // The page comes out of the storage as well from now on
+  await navigator.serviceWorker?.register(WORKER, { scope: PAGE }).catch(() => {});
+  if (kept !== undefined && (await websiteList()) !== kept) hear({ newer: true });
 }
 
 // ---- what's kept in the browser ----
@@ -189,7 +210,10 @@ export const api: Api = {
   },
   events: (hear) => {
     hear({ state: "ready" });
-    void keepAll(hear).catch(() => {});
+    void settle(hear).catch(() => {});
+    api.update = async () => {
+      if (!(await keepAll(await websiteList(), hear))) throw new ApiError(0, "The newer editor couldn't be downloaded whole. This one is still here.");
+    };
   },
   bring: async (name: string, text: string) => {
     // Never over a map that's here already: one of the same name that differs gets a number

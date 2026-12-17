@@ -225,7 +225,7 @@ export class App {
         keep("recentMaps", this.recentMaps);
         this.remember();
         this.emit("tabs", "doc");
-        this.toast(`Saved ${path}`);
+        this.toast(api.hosted ? `Saved ${path} in this browser` : `Saved ${path}`);
         return true;
       } catch (e) {
         if (!(e instanceof ApiError) || e.status !== 409) {

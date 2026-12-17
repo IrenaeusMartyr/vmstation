@@ -48,6 +48,10 @@ export const game = {
     return 0;
   },
   /** HUD overlays (med/sec huds) the viewer sees on top of this mob. null = none */
+  /** The images a mob's HUDs put on the map itself */
+  hudImages(viewer: import("../engine/mob").Mob): Map<import("../engine/atom").Atom, import("@vmstation/shared").Overlay[]> | null {
+    return null;
+  },
   hudOverlays(viewer: import("../engine/mob").Mob, target: import("../engine/atom").Atom): import("@vmstation/shared").Overlay[] | null {
     return null;
   },

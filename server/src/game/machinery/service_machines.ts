@@ -39,15 +39,14 @@ export class TicketMachine extends Machinery {
     this.iconState = this.ticketNumber <= 200 ? "ticketmachine_100" : this.ticketNumber <= 800 ? "ticketmachine_50" : "ticketmachine_0";
     // So that the numbers align
     this.maptextAt = { x: this.ticketNumber <= 9 ? 13 : this.ticketNumber <= 99 ? 10 : 8, y: 10 };
-    this.maptext = String(this.currentNumber);
+    this.maptext = String(this.ticketNumber);
   }
-  /** The button: next customer */
+  /** The button: next customer. The display counts the tickets, so who's next is said aloud */
   increment() {
     if (this.currentNumber >= this.ticketNumber) return;
     this.playSound("sound/misc/announce_dig.ogg", 50, false);
-    this.say("Next customer, please!");
     this.currentNumber++;
-    this.updateIcon();
+    this.say(`Customer #${this.currentNumber}, please!`);
   }
   /** It dispenses burning tickets from now on, and starts from some number or other */
   override emagAct(user: Mob) {
@@ -55,6 +54,7 @@ export class TicketMachine extends Machinery {
     user.toChat(`<span class='warning'>You overload ${e(this.name)}'s bureaucratic logic circuitry to its MAXIMUM setting.</span>`);
     this.ticketNumber = rand(0, 999);
     this.emagged = true;
+    this.updateIcon();
     return true;
   }
   override multitoolAct(user: Mob, I: Item) {
@@ -88,6 +88,7 @@ export class TicketMachine extends Machinery {
     this.playSound("sound/machines/terminal_insert_disc.ogg", 100, false);
     this.addTimer(() => (this.ready = true), this.cooldown);
     this.ticketNumber++;
+    this.updateIcon();
     user.toChat(`<span class='notice'>You take a ticket from ${e(this.name)}, looks like you're customer #${this.ticketNumber}...</span>`);
     const ticket = world.spawn<TicketStub>("/obj/item/ticket_machine_ticket", this.getTurf()!);
     ticket.name = `Ticket #${this.ticketNumber}`;

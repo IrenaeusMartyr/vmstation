@@ -11,6 +11,7 @@ import { net } from "./net";
 import { iconImg } from "./icons";
 import whiteCss from "../styles/goonchat-white.css?raw";
 import { askText, openLink } from "./dialogs";
+import { uiLink } from "./windows";
 import { sound } from "./sound";
 
 /** The input bar's hints: how to start typing, and how to get back to the game */
@@ -638,16 +639,7 @@ class Chat {
     }
     // Generic: data-ui + data-act + any other data-* become a ui action (pAI volunteering etc)
     if (action === "ui") {
-      const { action: _a, ui, act, p, ...rest } = a.dataset;
-      let params: Record<string, unknown> = rest;
-      // data-p: the params as JSON (the admin panels' Topic() links)
-      if (p) {
-        try {
-          params = { ...rest, ...JSON.parse(p) };
-        } catch {
-          params = rest;
-        }
-      }
+      const { ui, act, params } = uiLink(a);
       if (ui && act) net.ui(ui, act, params);
       return;
     }

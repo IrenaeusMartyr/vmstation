@@ -2,7 +2,7 @@
 import type { HudPacket, HudSlot } from "@vmstation/shared";
 import { escapeHtml as e, type Atom } from "../../../../engine/atom";
 import type { Mob } from "../../../../engine/mob";
-import { whileEquipping } from "../../../../engine/mob";
+import { whileEquipping, ABOVE_HUD_LAYER } from "../../../../engine/mob";
 import { Item, ABSTRACT } from "../../../../engine/item";
 import { registerType } from "../../../../engine/registry";
 import { world } from "../../../../engine/world";
@@ -85,7 +85,7 @@ class DextrousGuardian extends Guardian {
     if (item.pulledBy) item.pulledBy.stopPulling();
     item.forceMove(this);
     whileEquipping(item, () => item.equipped(this, slot));
-    item.layer = 20;
+    item.layer = ABOVE_HUD_LAYER;
     if (slot === DEXTROUS_STORAGE) this.internalStorage = item;
     else this.toChat("<span class='danger'>You are trying to equip this item to an unsupported inventory slot. Report this to a coder!</span>");
     world.events.emit("itemEquipped", item, this, slot);

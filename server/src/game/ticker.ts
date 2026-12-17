@@ -171,6 +171,7 @@ class TickerSubsystem extends Subsystem {
 
   lobbyPacket(p: Player): LobbyPacket {
     return {
+      inLobby: p.inLobby,
       phase: this.phase,
       timeLeft: this.phase === "lobby" ? Math.max(0, Math.round(this.getTimeLeft() / 10)) : 0,
       players: [...world.players].filter((x) => x.connected).length,

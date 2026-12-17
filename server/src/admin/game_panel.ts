@@ -17,6 +17,7 @@ import { prompts } from "../game/input";
 import { addVerb } from "../game/verbs";
 import { messageAdminsHtml } from "../game/announce";
 import { keyName, areaCoord } from "../game/investigate";
+import { returnToLobby } from "../game/lobby";
 import { SSticker } from "../game/ticker";
 import { saveMode } from "../game/ticker";
 import { modeTags, pickMode } from "../game/gamemodes/game_mode";
@@ -874,9 +875,7 @@ function abandonMob(p: Player) {
   if (!(usr instanceof Living ? usr.stat === 2 : usr instanceof Observer) || !SSticker) return p.toChat("<span class='boldnotice'>You must be dead to use this!</span>");
   log(LogCategory.Game, `${keyName(usr)} used abandon mob.`);
   p.toChat("<span class='boldnotice'>Please roleplay correctly!</span>");
-  p.setMob(null);
-  p.inLobby = true;
-  p.send(S2C.lobby, SSticker.lobbyPacket(p));
+  returnToLobby(p);
 }
 
 const mobArgOf = async (p: Player, a: Record<string, unknown>, title: string): Promise<Mob | null> => {

@@ -2,7 +2,9 @@
  * The map editor's server: hands the browser the page, the sprites and the types, and reads and writes the maps. It only
  * listens on this machine, and only answers its own page: another site open in the same browser can't reach it.
  *
- *   build/map-editor.sh [map.json] [--port 8420] [--no-open]
+ *   build/map-editor.sh [map.json] [--port 8420] [--no-open] [--in-place]
+ *
+ * What's saved goes to a folder of the editor's own, so the game's maps stay as they are. --in-place saves over them.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -11,7 +13,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { build } from "esbuild";
 import type { Atom } from "../core/map";
-import { ASSETS, HERE, jsonTypes, MapFolder, MAPS, Refusal, ROOT, sheets, STAMPS } from "./files";
+import { ASSETS, CopiedMaps, HERE, jsonTypes, MapFolder, MAPS, Refusal, ROOT, SAVED_MAPS, sheets, STAMPS } from "./files";
 import { LooksProcess } from "./looks_process";
 
 const HOST = "127.0.0.1";
@@ -21,9 +23,9 @@ const MAX_BODY = 64 * 1024 * 1024;
 /** A header only the editor's own page sends: a form or an image on another site can't */
 const OWN_HEADER = "x-map-editor";
 
-const { values: flags, positionals } = parseArgs({ allowPositionals: true, options: { port: { type: "string" }, "no-open": { type: "boolean" } } });
+const { values: flags, positionals } = parseArgs({ allowPositionals: true, options: { port: { type: "string" }, "no-open": { type: "boolean" }, "in-place": { type: "boolean" } } });
 
-const maps = new MapFolder(MAPS);
+const maps = flags["in-place"] ? new MapFolder(MAPS) : new CopiedMaps(new MapFolder(SAVED_MAPS), new MapFolder(MAPS));
 const stamps = new MapFolder(STAMPS);
 const looks = new LooksProcess();
 const listening = new Set<http.ServerResponse>();
@@ -110,7 +112,7 @@ async function answer(req: http.IncomingMessage, res: http.ServerResponse, port:
       return json(Object.fromEntries(found.map((l, i) => [i, l] as const).filter(([, l]) => l !== undefined)));
     }
   }
-  const folder = url.pathname.startsWith("/api/stamp") ? stamps : maps;
+  const folder: Pick<MapFolder, "list" | "read" | "mtime" | "write"> = url.pathname.startsWith("/api/stamp") ? stamps : maps;
   switch (route.replace("/api/stamp", "/api/map")) {
     case "GET /api/maps":
       return json(folder.list());
@@ -168,6 +170,7 @@ const port = Number(flags.port ?? process.env.MAP_EDITOR_PORT ?? DEFAULT_PORT);
 const at = await listen(port, flags.port ? 1 : PORTS_TRIED);
 const address = `http://localhost:${at.port}/${wanted(positionals[0])}`;
 console.log(`The map editor is at ${address}  (Ctrl+C stops it)`);
+console.log(flags["in-place"] ? `Saving over the game's maps in ${path.relative(ROOT, MAPS)}` : `Saved maps go to ${path.relative(ROOT, SAVED_MAPS)}. The game's own stay as they are (--in-place saves over them)`);
 looks.start();
 for (const signal of ["SIGINT", "SIGTERM"] as const)
   process.on(signal, () => {

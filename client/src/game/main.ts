@@ -272,8 +272,7 @@ net.on(S2C.hud, (d: HudPacket) => scene?.hud.set(d));
 net.on(S2C.stat, (tabs: StatTab[]) => stat.set(tabs));
 net.on(S2C.lobby, (d: LobbyPacket) => {
   lobby.set(d);
-  // The lobby packet only comes when you're not in a mob on the map
-  if (!scene?.atoms.size) lobby.show(true);
+  if (d.inLobby) lobby.show(true);
 });
 net.on(S2C.uiOpen, (w: UIWindowPacket) => windows.open(w));
 net.on(S2C.uiUpdate, (u: { id: string; data: unknown }) => windows.update(u.id, u.data));

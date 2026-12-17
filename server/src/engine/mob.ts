@@ -36,6 +36,8 @@ export interface ClickIntercept {
   readonly rangedMousepointer?: string | null;
 }
 
+/** ABOVE_HUD_LAYER: what is held, worn or in an open bag is drawn over the hud */
+export const ABOVE_HUD_LAYER = 20;
 /** CLICK_CD_MELEE: the delay after hitting something */
 export const CLICK_CD_MELEE = 8;
 /** CLICK_CD_HANDCUFFED: everything is slow in cuffs */
@@ -739,7 +741,7 @@ export class Mob extends Movable {
     if (item.pulledBy) item.pulledBy.stopPulling();
     item.forceMove(this);
     this.held[hand] = item;
-    item.layer = 20;
+    item.layer = ABOVE_HUD_LAYER;
     whileEquipping(item, () => {
       item.pickup(this);
       item.equipped(this, this.handSlotName(hand));
