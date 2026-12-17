@@ -420,7 +420,7 @@ reimagined.
 | Cloner directives (emag) | ➕ | A | In `medical/cloning.ts`: emagging an empty pod shorts its imprinting safeties and binds its clones to a directive; an occupied pod still malfunctions as in the original. |
 | Vending changes (issues #6 and #91) | ➕ | A | In `machinery/vending.ts`: the sustenance vendor needs no ID card so prisoners can eat (its prices are 0 in the original anyway). The modular computer vendor is gone with the modular computers. |
 | Sol Common and Squipple | ➕ | A | Human-only and squidperson language. |
-| LLM AI displays and lawset | ➕ | A | AI core displays for Claude, ChatGPT, Gemini and Grok, with the LLM lawset. |
+| LLM AI core displays | ➕ | A | AI core displays for Claude, ChatGPT, Gemini and Grok. The LLM lawset was removed. |
 | Lost Radio jukebox | ➕ | A | `machinery/jukebox.ts`. |
 | Round tips | ➕ | R | `server/data/vm/tips.txt`. |
 | Economy budget events | ➕ | R | Economy boom, economy crash and bureaucratic error in `events/events.ts`. |

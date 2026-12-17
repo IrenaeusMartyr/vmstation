@@ -3,6 +3,8 @@
 // the traps and trap triggers, clock_items/construct_chassis.dm, clock_mobs.dm, clock_mobs/clockwork_marauder.dm,
 // clock_mobs/_eminence.dm, the maniamotor status effect, and the cogscarab (as a clockwork construct with a built-in
 // fabricator; /vm/station has no maintenance drones).
+import { SSfastprocess } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 import { playSoundLocal } from "../../engine/sound";
 import { BulletAct } from "../../engine/atom";
 import { globalProc } from "../../engine/datum";
@@ -826,8 +828,15 @@ export class BrassSkewer extends ClockTrap {
     }
     super.destroy();
   }
-  tick() {
-    if (this.density) this.impaled?.adjustBruteLoss(0.05);
+  override initialize() {
+    super.initialize();
+    SSfastprocess.processing.add(this);
+  }
+  /** process(), on the fast subsystem: whoever is on the skewer bleeds a little */
+  process(): unknown {
+    if (this.destroyed) return PROCESS_KILL;
+    if (this.density) this.impaled?.adjustBruteLoss(0.1);
+    return undefined;
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (this.buckledMobs.includes(user)) return user.toChat("<span class='warning'>You can't reach!</span>"), true;
@@ -1212,7 +1221,7 @@ export class TauntingTrail extends ClockworkStructure {
 world.events.on("clockProcess", () => {
   for (const o of [...clockObjects]) {
     if (o.destroyed) continue;
-    if (o instanceof ManiaMotor || o instanceof ClockworkObelisk || o instanceof HeraldsBeacon || o instanceof Repeater || o instanceof BrassSkewer) o.tick();
+    if (o instanceof ManiaMotor || o instanceof ClockworkObelisk || o instanceof HeraldsBeacon || o instanceof Repeater) o.tick();
   }
   for (const m of world.mobs) if (m instanceof Marauder) m.tick();
 });

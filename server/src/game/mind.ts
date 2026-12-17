@@ -256,6 +256,11 @@ world.events.on("mobLogin", (mob: Mob) => {
   if (!mob.isType("/mob/dead")) mob.mind?.showMemory(mob, false);
 });
 
+// living/Logout(): a body its key has left has an inactive mind, so moving that mind about brings no ghost back
+world.events.on("mobLogout", (mob: Mob) => {
+  if (!mob.isType("/mob/dead") && !mob.userkey && mob.mind) mob.mind.active = false;
+});
+
 /** mob/proc/sync_mind(): called when a client takes control of a living mob */
 export function syncMind(mob: Mob): Mind {
   const mind = mindInitialize(mob);

@@ -5,6 +5,8 @@ import { world } from "../engine/world";
 import type { Mob, MobAction } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { Living } from "./mobs/living";
+import { PROCESS_KILL } from "../controllers/master";
+import { SSfastprocess } from "../controllers/subsystems";
 
 /** AB_CHECK_*: what keeps the owner from using an action */
 export enum ActionCheck {
@@ -47,6 +49,8 @@ export abstract class Action extends Datum {
   iconIcon = "icons/mob/actions";
   buttonIconState = "default";
   owner: Mob | null = null;
+  /** button.maptext: text over the button, such as the seconds left on a cooldown */
+  protected maptext = "";
   private readonly button: MobAction;
 
   constructor() {
@@ -116,6 +120,7 @@ export abstract class Action extends Datum {
     b.icon = this.iconIcon;
     b.state = this.buttonIconState;
     b.bg = this.backgroundIconState;
+    b.maptext = this.maptext || undefined;
   }
 }
 
@@ -145,11 +150,43 @@ export abstract class CooldownAction extends Action {
     return this.nextUseTime <= world.time;
   }
 
-  /** StartCooldown() */
+  /** StartCooldown(): the button counts down the seconds left, in tenths, on the fast subsystem */
   startCooldown() {
     this.nextUseTime = world.time + this.cooldownTime;
+    this.maptext = cooldownText(this.cooldownTime);
     this.updateButtonIcon();
+    SSfastprocess.processing.add(this);
   }
+
+  process(): unknown {
+    if (!this.owner) {
+      this.maptext = "";
+      return PROCESS_KILL;
+    }
+    const timeleft = Math.max(this.nextUseTime - world.time, 0);
+    if (timeleft === 0) {
+      this.maptext = "";
+      this.updateButtonIcon();
+      return PROCESS_KILL;
+    }
+    this.maptext = cooldownText(timeleft);
+    this.updateButtonIcon();
+    return undefined;
+  }
+
+  /** Grant(): a cooldown still running carries on counting on the new owner's button */
+  override grant(M: Mob | null): void {
+    super.grant(M);
+    if (this.owner) {
+      this.updateButtonIcon();
+      if (this.nextUseTime > world.time) SSfastprocess.processing.add(this);
+    }
+  }
+}
+
+/** "<b>[round(time/10, 0.1)]</b>": the seconds left, to a tenth */
+function cooldownText(ds: number) {
+  return `<b>${Math.round(ds) / 10}</b>`;
 }
 
 /** The item an item action belongs to: its sprite is the button, and clicking it is ui_action_click() */

@@ -6,12 +6,12 @@ import path from "node:path";
 import { NORTH, SOUTH, EAST, WEST, turnDir, type Overlay } from "@vmstation/shared";
 import { Obj, EMAGGED, INDESTRUCTIBLE } from "../../engine/obj";
 import { escapeHtml, NOJAUNT_1, type Atom } from "../../engine/atom";
-import type { Turf } from "../../engine/turf";
+import { ChangeTurfFlag, type Turf } from "../../engine/turf";
 import type { Area } from "../../engine/area";
 import { MOVE_FORCE_EXTREMELY_STRONG, Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
 import { world, type MapJson } from "../../engine/world";
-import { typeExists } from "../../engine/typetree";
+import { isSubtype, typeExists } from "../../engine/typetree";
 import { DATA } from "../../config";
 import { info, warn, log, LogCategory } from "../../log";
 import { Space } from "../turfs/turfs";
@@ -1159,7 +1159,11 @@ export class Shuttle {
         if (!dock.corner) for (const thing of [...t.contents]) if (!isStationaryPort(thing)) thing.qdel();
         let fresh = t;
         if (turfDef && !turfDef.type.startsWith("/turf/template_noop") && typeExists(turfDef.type)) {
-          fresh = t.changeTurf(turfDef.type, { ...(turfDef.vars ?? {}), dir: turnDir(Number(turfDef.vars?.dir ?? 2), sh.angle) });
+          // The original loads the template into transit space and docks it with copyTurf(), which gives each turf the
+          // template's own look. A floor changed straight into another floor would keep the old floor's (CentCom's snow
+          // under the syndicate infiltrator), so it goes by way of space
+          if (isSubtype(t.type, "/turf/open/floor") && isSubtype(turfDef.type, "/turf/open/floor")) fresh = t.changeTurf("/turf/open/space", undefined, ChangeTurfFlag.DeferChange);
+          fresh = fresh.changeTurf(turfDef.type, { ...(turfDef.vars ?? {}), dir: turnDir(Number(turfDef.vars?.dir ?? 2), sh.angle) });
         }
         const area = world.getArea(areaDef.type, areaDef.vars);
         sh.area = area;

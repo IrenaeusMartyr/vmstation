@@ -1059,6 +1059,11 @@ export class Player {
       if (old.userkey === this.userkey) old.userkey = null;
     }
     this.mob = mob;
+    // Logout(): the mob left behind has no player, and stops using its machine
+    if (old && old !== mob) {
+      old.unsetMachine();
+      world.events.emit("mobLogout", old, this);
+    }
     // observer/Logout(): a ghost whose player moved on to another mob is deleted
     if (old && old !== mob && old.isType("/mob/dead/observer")) {
       setTimeout(() => {

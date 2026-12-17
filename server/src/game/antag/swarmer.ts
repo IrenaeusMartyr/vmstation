@@ -3,10 +3,11 @@
 // machines, and use what they gather to build traps, barricades and more swarmers. They don't kill: anyone in
 // their way gets energy-cuffed and teleported somewhere else on the station. They refuse to touch anything that
 // would wreck the station outright (the engine, the AI's comms, the nuke, airlocks to space...)
+import type { HudPacket } from "@vmstation/shared";
 import { Structure } from "../objects/structures";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { Intent, Stat, type Mob, type MobAction } from "../../engine/mob";
+import { Intent, Stat, type Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { Movable } from "../../engine/movable";
 import { Obj, INDESTRUCTIBLE } from "../../engine/obj";
@@ -218,16 +219,16 @@ export class Swarmer extends HostileAnimal {
   /** Resource points, from consuming metal and glass */
   resources = 0;
   maxResources = 100;
-  override initialize() {
-    super.initialize();
-    this.actions.push(
-      act("trap", "Create trap (Costs 5 Resources)", "ui_trap", (m) => (m as Swarmer).createTrap()),
-      act("barricade", "Create barricade (Costs 5 Resources)", "ui_barricade", (m) => void (m as Swarmer).createBarricade()),
-      act("replicate", "Replicate (Costs 50 Resources)", "ui_replicate", (m) => void (m as Swarmer).createSwarmer()),
-      act("repair", "Repair self", "ui_self_repair", (m) => void (m as Swarmer).repairSelf()),
-      act("light", "Toggle light", "ui_light", (m) => (m as Swarmer).toggleLight()),
-      act("contact", "Contact swarmers", "ui_contact_swarmers", (m) => void (m as Swarmer).contactSwarmers()),
-    );
+  /** datum/hud/swarmer: its six buttons where a human's hands, zone selector, pocket, back and inventory toggle are */
+  override hudData(): HudPacket {
+    const base = super.hudData();
+    const screenObjs = SWARMER_BUTTONS.map((b) => ({ id: `swarmer_${b.id}`, icon: "icons/mob/swarmer", state: b.state, loc: b.loc, name: b.name, desc: b.desc, clickable: true }));
+    return { ...base, screenObjs: [...(base.screenObjs ?? []), ...screenObjs] };
+  }
+  override useAction(id: string) {
+    const b = SWARMER_BUTTONS.find((x) => `swarmer_${x.id}` === id);
+    if (!b) return super.useAction(id);
+    if (this.canClick()) b.click(this);
   }
 
 
@@ -437,9 +438,15 @@ export class Swarmer extends HostileAnimal {
   }
 }
 
-function act(id: string, name: string, state: string, use: (m: Mob) => void): MobAction {
-  return { id, name, icon: "icons/mob/swarmer", state, bg: "bg_alien", use };
-}
+/** The /obj/screen/swarmer buttons and their screen_locs */
+const SWARMER_BUTTONS: { id: string; name: string; desc: string; state: string; loc: string; click: (S: Swarmer) => void }[] = [
+  { id: "trap", name: "Create trap (Costs 5 Resources)", desc: "Creates a trap that will nonlethally shock any non-swarmer that attempts to cross it. (Costs 5 resources)", state: "ui_trap", loc: "CENTER-1:16,SOUTH:5", click: (S) => S.createTrap() },
+  { id: "barricade", name: "Create barricade (Costs 5 Resources)", desc: "Creates a destructible barricade that will stop any non swarmer from passing it. Also allows disabler beams to pass through. (Costs 5 resources)", state: "ui_barricade", loc: "CENTER:16,SOUTH:5", click: (S) => void S.createBarricade() },
+  { id: "replicate", name: "Replicate (Costs 50 Resources)", desc: "Creates another of our kind.", state: "ui_replicate", loc: "EAST-1:28,SOUTH:5", click: (S) => void S.createSwarmer() },
+  { id: "repair", name: "Repair self", desc: "Repairs damage to our body.", state: "ui_self_repair", loc: "CENTER+1:18,SOUTH:5", click: (S) => void S.repairSelf() },
+  { id: "light", name: "Toggle light", desc: "Toggles our inbuilt light on or off.", state: "ui_light", loc: "CENTER-2:14,SOUTH:5", click: (S) => S.toggleLight() },
+  { id: "contact", name: "Contact swarmers", desc: "Sends a message to all other swarmers, should they exist.", state: "ui_contact_swarmers", loc: "WEST:6,SOUTH:5", click: (S) => void S.contactSwarmers() },
+];
 
 /** The dormant shell a ghost wakes up */
 export class SwarmerShell extends MobSpawn {

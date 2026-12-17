@@ -29,6 +29,7 @@ import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
 import { pick, pickNTake, shuffle, timeText } from "../util";
 import { mindOf } from "../mind";
+import { CooldownAction } from "../action";
 
 const ICON = "icons/mob/actions/actions_minor_antag";
 /** MAX_NAME_LEN */
@@ -179,7 +180,11 @@ export class DiseaseAbility {
       }
       SD.refresh();
     }
-    for (const T of this.actions) grantDiseaseAction(D, T);
+    for (const T of this.actions) {
+      const A = new DiseaseCooldownAction(T);
+      D.diseaseActions.set(T, A);
+      A.grant(D);
+    }
   }
 
   canRefund(D: SentientDisease) {
@@ -203,7 +208,10 @@ export class DiseaseAbility {
       }
       SD.refresh();
     }
-    for (const T of this.actions) D.removeAction(T);
+    for (const T of this.actions) {
+      D.diseaseActions.get(T)?.qdel();
+      D.diseaseActions.delete(T);
+    }
   }
 }
 
@@ -269,20 +277,23 @@ const ACTION_TRIGGERS: Record<string, (D: SentientDisease) => boolean> = {
   },
 };
 
-/** /datum/action/cooldown: a button with a cooldown */
-function grantDiseaseAction(D: SentientDisease, path: string) {
-  const v = resolvedVars(path);
-  const cooldown = Number(v.cooldownTime ?? 0);
-  D.addAction({
-    id: path,
-    name: String(v.name ?? ""),
-    icon: ICON,
-    state: String(v.buttonIconState ?? ""),
-    use: () => {
-      if ((D.cooldowns.get(path) ?? 0) > world.time) return;
-      if (ACTION_TRIGGERS[path]?.(D)) D.cooldowns.set(path, world.time + cooldown);
-    },
-  });
+/** /datum/action/cooldown/disease_cough, _sneeze and _infect: the cooldown starts when the ability works */
+class DiseaseCooldownAction extends CooldownAction {
+  constructor(readonly path: string) {
+    super();
+    const v = resolvedVars(path);
+    this.name = String(v.name ?? "");
+    this.desc = v.desc ? String(v.desc) : null;
+    this.iconIcon = ICON;
+    this.buttonIconState = String(v.buttonIconState ?? "");
+    this.cooldownTime = Number(v.cooldownTime ?? 0);
+  }
+  override trigger(): boolean {
+    if (!super.trigger() || !(this.owner instanceof SentientDisease)) return false;
+    if (!ACTION_TRIGGERS[this.path]?.(this.owner)) return false;
+    this.startCooldown();
+    return true;
+  }
 }
 
 /** is_A_facing_B(): B is in the three directions in front of A, and A is standing */
@@ -319,7 +330,8 @@ export class SentientDisease extends Mob {
   adaptationCooldown = 1200;
   purchasedAbilities = new Set<DiseaseAbility>();
   unpurchasedAbilities = new Set<DiseaseAbility>();
-  cooldowns = new Map<string, number>();
+  /** The cooldown actions its abilities grant, by type */
+  diseaseActions = new Map<string, DiseaseCooldownAction>();
   antag: DiseaseAntag | null = null;
 
   override initialize() {

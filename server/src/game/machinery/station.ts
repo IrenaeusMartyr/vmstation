@@ -922,3 +922,10 @@ registerType("/obj/machinery/igniter", Igniter);
 registerType("/obj/machinery/sparker", Sparker);
 registerType("/obj/machinery/turretid", TurretControl);
 registerType("/obj/structure/bodycontainer", BodyContainer);
+
+/** on_log(): a mob logging in or out tells everything that holds it. A body container relights for it */
+function onLog(mob: Mob) {
+  for (let a = mob.loc; a; a = a.loc) if (a instanceof BodyContainer) a.updateIcon();
+}
+world.events.on("mobLogin", onLog);
+world.events.on("mobLogout", onLog);

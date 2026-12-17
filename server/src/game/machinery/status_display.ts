@@ -27,13 +27,22 @@ export const statusDisplays = {
 };
 
 
+/** What an AI display shows */
+export enum AiDisplayMode {
+  Blank = 0,
+  Emote = 1,
+  BlueScreen = 2,
+}
+
 export class StatusDisplay extends Machinery {
   override type = "/obj/machinery/status_display";
   message1 = "";
   message2 = "";
   picture = "";
-  /** ai displays: the emotion picked by the AI (original ai_emotion) */
-  emotion = "";
+  /** ai displays: the emotion picked by the AI */
+  emotion = "Neutral";
+  /** ai displays: blank, the AI's face, or its blue screen (SD_BLANK, SD_AI_EMOTE, SD_AI_BSOD) */
+  aiMode = AiDisplayMode.Blank;
   /** Where a message too long for its line has scrolled to */
   private index1 = 0;
   private index2 = 0;
@@ -86,13 +95,20 @@ export class StatusDisplay extends Machinery {
     super.powerChange();
     this.process();
   }
+  /** ai/process(): the face for the emotion the AI picked */
+  private aiDisplay() {
+    if (this.aiMode === AiDisplayMode.Blank) return this.removeDisplay();
+    if (this.aiMode === AiDisplayMode.BlueScreen) return this.showPicture("ai_bsod");
+    const picture = AI_EMOTIONS[this.emotion];
+    if (picture) this.showPicture(picture);
+  }
   override buildOverlays(): Overlay[] {
     return this.picture && !(this.stat & (NOPOWER | BROKEN)) ? [{ icon: this.icon, state: this.picture }] : [];
   }
   override process() {
     if (this.stat & (NOPOWER | BROKEN)) return this.removeDisplay();
     if (this.isType("/obj/machinery/status_display/supply")) return this.supply();
-    if (this.isType("/obj/machinery/status_display/ai")) return this.emotion ? this.showPicture(this.emotion) : this.removeDisplay();
+    if (this.isType("/obj/machinery/status_display/ai")) return this.aiDisplay();
     if (this.isType("/obj/machinery/status_display/shuttle")) return this.shuttleDisplay();
     if (!this.isType("/obj/machinery/status_display/evac")) return this.showMessage();
     const s = statusDisplays;
@@ -188,23 +204,26 @@ export const AI_EMOTIONS: Record<string, string> = {
   BSOD: "ai_bsod", Blank: "ai_off", "Problems?": "ai_trollface", Awesome: "ai_awesome", Facepalm: "ai_facepalm", Thinking: "ai_thinking",
   "Friend Computer": "ai_friend", Dorfy: "ai_urist", "Blue Glow": "ai_sal", "Red Glow": "ai_hal",
 };
-/** The AI picking a face for its displays (original ai_statuschange). friend computer takes over the evac ones too */
-export function setAiEmotion(ai: Mob, emotion: string) {
-  const state = AI_EMOTIONS[emotion];
-  if (!state) return;
-  for (const a of [...world.instancesOf(StatusDisplay)]) if (a.isType("/obj/machinery/status_display/ai") && a.z === ai.z) a.emotion = state;
-  statusDisplays.friend = emotion === "Friend Computer";
+function aiDisplays(): StatusDisplay[] {
+  return [...world.instancesOf(StatusDisplay)].filter((a) => a.isType("/obj/machinery/status_display/ai"));
 }
-
-// ai/Login(): every AI display back to its neutral face
-world.events.on("aiStatusReset", () => {
-  for (const a of world.instancesOf(StatusDisplay)) if (a.isType("/obj/machinery/status_display/ai")) a.emotion = AI_EMOTIONS.Neutral;
-});
-
-// ai/death(): every AI display shows the blue screen
-world.events.on("aiStatusDisplaysBlueScreen", () => {
-  for (const a of world.instancesOf(StatusDisplay)) if (a.isType("/obj/machinery/status_display/ai")) a.emotion = AI_EMOTIONS.BSOD;
-});
+/** ai_statuschange(): the AI picks a face for every AI display. Friend Computer toggles the evac displays' eye */
+export function setAiEmotion(ai: Mob, emotion: string) {
+  if (ai.incapacitated() || !(emotion in AI_EMOTIONS)) return;
+  for (const a of aiDisplays()) {
+    a.emotion = emotion;
+    a.process();
+  }
+  if (emotion === "Friend Computer") statusDisplays.friend = !statusDisplays.friend;
+}
+/** Every AI display to a mode, as ai/Login(), Logout() and death() do */
+function setAiDisplays(mode: AiDisplayMode) {
+  for (const a of aiDisplays()) {
+    a.aiMode = mode;
+    if (mode === AiDisplayMode.Emote) a.emotion = "Neutral";
+    a.process();
+  }
+}
 
 addVerb({
   name: "aistatus",
@@ -217,5 +236,9 @@ addVerb({
     p.openWindow({ id: "picker:aistatus", kind: "picker", title: "AI Status", width: 260, height: 420, data: { verb: "aistatus", arg: "emotion", options: Object.keys(AI_EMOTIONS).map((e) => ({ id: e, name: e })) } });
   },
 });
+
+world.events.on("aiStatusDisplays", (mode: "blank" | "emote" | "bsod") =>
+  setAiDisplays(mode === "emote" ? AiDisplayMode.Emote : mode === "bsod" ? AiDisplayMode.BlueScreen : AiDisplayMode.Blank),
+);
 
 registerType("/obj/machinery/status_display", StatusDisplay);

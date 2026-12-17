@@ -57,7 +57,7 @@ export function loadIcon(icon: string): Promise<DmiMeta | null> {
     try {
       const res = await fetch(iconUrl(icon, "json"));
       if (!res.ok) throw new Error(String(res.status));
-      const meta = (await res.json()) as DmiMeta;
+      const meta = withMovementStates((await res.json()) as DmiMeta);
       const img = new Image();
       img.src = iconUrl(icon, "png");
       await img.decode();
@@ -174,6 +174,16 @@ export function dirIndex(def: StateDef, dir: number): number {
   }
   const i = DMI_DIR_ORDER.indexOf(dir);
   return i < 0 ? 0 : i;
+}
+
+/** A state that only exists as a movement state is drawn at rest too, as BYOND does (the bolas) */
+export function withMovementStates(meta: DmiMeta): DmiMeta {
+  for (const key of Object.keys(meta.states)) {
+    if (!key.endsWith(":move")) continue;
+    const name = key.slice(0, -":move".length);
+    meta.states[name] ??= meta.states[key];
+  }
+  return meta;
 }
 
 export function findState(meta: DmiMeta, state: string): StateDef | undefined {

@@ -1172,3 +1172,11 @@ registerType("/obj/machinery/navbeacon", NavBeacon);
 
 void Living;
 void pick;
+
+// bot/Login() and bot/Logout()
+world.events.on("mobLogin", (m: Mob) => {
+  if (m instanceof Bot) m.onLogin();
+});
+world.events.on("mobLogout", (m: Mob) => {
+  if (m instanceof Bot) m.onLogout();
+});

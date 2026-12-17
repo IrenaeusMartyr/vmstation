@@ -665,8 +665,9 @@ export class SimpleAnimal extends Living {
     }
   }
 
+  /** hud_type: /datum/hud, with nothing on it but the action buttons and alerts */
   override hudData(): HudPacket {
-    return { kind: "simple", intent: this.intent, health: this.healthHud(), actions: this.actionButtons(), alerts: this.thrownAlerts() };
+    return { kind: "none", actions: this.actionButtons(), alerts: this.thrownAlerts(), screenObjs: this.providedScreenObjs() };
   }
 }
 

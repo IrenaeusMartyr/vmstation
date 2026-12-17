@@ -176,10 +176,10 @@ export async function handleUIAction(p: Player, id: string, action: string, para
   if (openByPlayer.get(p)?.has(id)) o.host.uiInteracted?.(mob);
 }
 
-/** Every second: refresh open windows and close the ones you walked away from */
+/** Every 0.9 seconds: refresh open windows and close the ones you walked away from */
 class UISubsystem extends Subsystem {
   override name = "tgui";
-  override wait = 10;
+  override wait = 9;
   override priority = 900;
   override fire() {
     for (const p of [...playersWithUI]) {

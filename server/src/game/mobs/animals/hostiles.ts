@@ -4,6 +4,7 @@
 import { SpecialRole } from "../../antag/roles";
 import { Resin } from "../../antag/xeno_structures";
 import { world } from "../../../engine/world";
+import { CooldownAction } from "../../action";
 import { escapeHtml, ColourPriority, type Atom } from "../../../engine/atom";
 import { Stat, type Mob } from "../../../engine/mob";
 import { Item } from "../../../engine/item";
@@ -403,17 +404,69 @@ registerType("/mob/living/simple_animal/hostile/carp/megacarp", Megacarp);
 // ---- the regal rat (regalrat.dm): a mouse that ate royal cheese. Fills its coffers, raises an army of rats ----
 const RAT_TRASH = ["/obj/item/cigbutt", "/obj/item/trash/cheesie", "/obj/item/trash/candy", "/obj/item/trash/chips", "/obj/item/trash/pistachios", "/obj/item/trash/plate", "/obj/item/trash/popcorn", "/obj/item/trash/raisins", "/obj/item/trash/sosjerky", "/obj/item/trash/syndi_cakes"];
 const RAT_COINS = ["/obj/item/coin/iron", "/obj/item/coin/silver", "/obj/item/coin/gold"];
+
+/** riot/Trigger(): every mouse in oview(5) becomes a rat of the owner's faction, its player and all; with none, a mouse
+ *  comes to the owner's side */
+function raiseArmy(owner: Mob) {
+  let any = false;
+  const here = owner.getTurf();
+  for (const m of world.mobsInView(owner, 5)) {
+    if (!m.isType("/mob/living/simple_animal/mouse") || m.getTurf() === here) continue;
+    const rat = world.spawn<Rat>("/mob/living/simple_animal/hostile/rat", m.getTurf());
+    if (owner instanceof RegalRat) rat.faction = [...owner.faction];
+    // M.mind.transfer_to(new_rat)
+    if (m.stat === Stat.Conscious) transferMind(m, rat);
+    m.qdel();
+    any = true;
+  }
+  if (any) owner.visibleMessage(`<span class='warning'>${e(owner.name)} commands its army to action, mutating them into rats!</span>`);
+  else {
+    world.spawn("/mob/living/simple_animal/mouse", owner.loc);
+    owner.visibleMessage(`<span class='warning'>${e(owner.name)} commands a mouse to its side!</span>`);
+  }
+}
+
+/** /datum/action/cooldown/coffer: trash, money, dirt and cheese */
+class CofferAction extends CooldownAction {
+  override name = "Fill Coffers";
+  override desc = "Your newly granted regality and poise let you scavenge for lost junk, but more importantly, cheese.";
+  override iconIcon = "icons/mob/actions/actions_animal";
+  override backgroundIconState = "bg_clock";
+  override buttonIconState = "coffer";
+  override cooldownTime = 50;
+  override trigger(): boolean {
+    if (!super.trigger()) return false;
+    if (this.owner instanceof RegalRat) this.owner.fillCoffers();
+    this.startCooldown();
+    return true;
+  }
+}
+
+/** /datum/action/cooldown/riot: the mice nearby become rats, or a mouse comes along */
+class RiotAction extends CooldownAction {
+  override name = "Raise Army";
+  override desc = "Raise an army out of the hordes of mice and pests crawling around the maintenance shafts.";
+  override iconIcon = "icons/mob/actions/actions_animal";
+  override backgroundIconState = "bg_clock";
+  override buttonIconState = "riot";
+  override cooldownTime = 80;
+  override trigger(): boolean {
+    if (!super.trigger()) return false;
+    if (this.owner) raiseArmy(this.owner);
+    this.startCooldown();
+    return true;
+  }
+}
+
 export class RegalRat extends HostileAnimal {
   override type = "/mob/living/simple_animal/hostile/regalrat";
-  cofferReady = 0;
-  riotReady = 0;
+  coffer = new CofferAction();
+  riot = new RiotAction();
   override initialize() {
     super.initialize();
     addSpell(this, createSpell(`${SPELL}/targeted/night_vision/revenant`));
-    this.actions.push(
-      { id: "coffer", name: "Fill Coffers", icon: "icons/mob/actions/actions_animal", state: "coffer", bg: "bg_clock", use: () => this.fillCoffers() },
-      { id: "riot", name: "Raise Army", icon: "icons/mob/actions/actions_animal", state: "riot", bg: "bg_clock", use: () => this.raiseArmy() },
-    );
+    this.coffer.grant(this);
+    this.riot.grant(this);
     // A ghost may take the throne
     void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { seconds: 10, ignoreCategory: "sentience_potion" })).then((c) => {
       if (!c.length || this.client || this.destroyed) return;
@@ -423,8 +476,8 @@ export class RegalRat extends HostileAnimal {
   }
   /** handle_automated_action(): now and then it raises an army or fills its coffers */
   override handleAutomatedAction(): unknown {
-    if (prob(20)) this.raiseArmy();
-    else if (prob(50)) this.fillCoffers();
+    if (prob(20)) this.riot.trigger();
+    else if (prob(50)) this.coffer.trigger();
     return super.handleAutomatedAction();
   }
   /**
@@ -439,8 +492,6 @@ export class RegalRat extends HostileAnimal {
   }
   /** Trash, dirt, coins and (rarely) cheese */
   fillCoffers() {
-    if (world.time < this.cofferReady) return;
-    this.cofferReady = world.time + 50;
     const t = this.getTurf();
     const roll = 1 + Math.floor(Math.random() * 100);
     if (roll <= 2) {
@@ -463,26 +514,6 @@ export class RegalRat extends HostileAnimal {
     } else {
       this.toChat("<span class='notice'>Drat. Nothing.</span>");
       world.spawn("/obj/effect/decal/cleanable/dirt", t);
-    }
-  }
-  /** Every mouse nearby becomes one of our rats; with none around, a mouse comes to our side */
-  raiseArmy() {
-    if (world.time < this.riotReady) return;
-    this.riotReady = world.time + 80;
-    let any = false;
-    for (const m of world.mobsInView(this, 5)) {
-      if (!m.isType("/mob/living/simple_animal/mouse") || m === (this as unknown)) continue;
-      const rat = world.spawn<Rat>("/mob/living/simple_animal/hostile/rat", m.getTurf());
-      rat.faction = [...this.faction];
-      // M.mind.transfer_to(new_rat)
-      if (m.stat === Stat.Conscious) transferMind(m, rat);
-      m.qdel();
-      any = true;
-    }
-    if (any) this.visibleMessage(`<span class='warning'>${e(this.name)} commands its army to action, mutating them into rats!</span>`);
-    else {
-      world.spawn("/mob/living/simple_animal/mouse", this.getTurf());
-      this.visibleMessage(`<span class='warning'>${e(this.name)} commands a mouse to its side!</span>`);
     }
   }
   /** AttackingTarget(): the bite, then a cheese wedge or wheel heals the king. The message names the rat, as the

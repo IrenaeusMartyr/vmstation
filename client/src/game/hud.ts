@@ -319,6 +319,13 @@ export class Hud {
         if (hp) this.draw(hp, AUI, d.health.state);
       }
     }
+    if (d.kind === "construct") {
+      // datum/hud/constructs: the pull button at ui_construct_pull and the health at ui_construct_health
+      const pl = parseScreenLoc("EAST,CENTER-2:15", W, this.viewH());
+      if (pl) this.draw(this.addEl({ key: "pull", tx: pl.tx, ox: pl.ox, ty: pl.ty, oy: pl.oy, bg: null, action: "pull" }), "icons/mob/screen_construct", d.pulling ? "pull" : "pull0");
+      const hl = parseScreenLoc("EAST,CENTER:15", W, this.viewH());
+      if (hl && d.health) this.draw(this.addEl({ key: "health", tx: hl.tx, ox: hl.ox, ty: hl.ty, oy: hl.oy, bg: null }), "icons/mob/screen_construct", d.health.state);
+    }
     if (d.kind === "slime" && d.health) {
       // datum/hud/slime: only the slime's health, at ui_slime_health
       const l = parseScreenLoc("EAST,CENTER:15", W, this.viewH());
@@ -541,6 +548,7 @@ export class Hud {
       const tint = a.unavailable ? { color: "#800000", alpha: 0.5 } : {};
       this.draw(el, "icons/mob/actions/backgrounds", a.bg ?? "bg_default", tint);
       this.draw(el, a.icon, a.state, { depth: 2, ...tint });
+      if (a.maptext) this.drawButtonMaptext(el, a.maptext);
     });
     // hide_actions_toggle: the UI style's template with the hide or show arrow on it
     const toggleLoc = d.actionToggle && parseScreenLoc(d.actionToggle.loc, W, this.viewH());
@@ -696,6 +704,17 @@ export class Hud {
   private drawText(el: El, text: string, color: string) {
     const p = this.pos(el.tx, el.ox, el.ty, el.oy);
     const t = this.scene.add.text(p.x + TILE / 2 + 6, p.y + TILE / 2, text, { fontFamily: "Verdana, sans-serif", fontSize: "8px", color, resolution: 3 }).setOrigin(0.5, 0.5);
+    this.scene.hudLayer.add(t);
+    t.setDepth(3);
+    el.objs.push(t);
+  }
+
+  /** An action button's maptext: maptext_x 8, maptext_y 0, in a box 24 by 12 along the bottom; <b> makes it bold */
+  private drawButtonMaptext(el: El, html: string) {
+    const p = this.pos(el.tx, el.ox, el.ty, el.oy);
+    const bold = /<b>/i.test(html);
+    const text = html.replace(/<[^>]*>/g, "");
+    const t = this.scene.add.text(p.x + 8, p.y + TILE - 12, text, { fontFamily: "Verdana, sans-serif", fontSize: "8px", fontStyle: bold ? "bold" : "normal", color: "#ffffff", resolution: 3 }).setOrigin(0, 0);
     this.scene.hudLayer.add(t);
     t.setDepth(3);
     el.objs.push(t);

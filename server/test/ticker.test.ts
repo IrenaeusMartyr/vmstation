@@ -65,11 +65,11 @@ test("ticker", async () => {
   SSticker.fire();
   SSticker.fire();
   assert.ok(broadcasts.includes("<span class='purple'><b>Tip of the round: </b>Wear your helmet</span>"));
-  assert.equal(SSticker.getTimeLeft(), 290);
+  assert.equal(SSticker.getTimeLeft(), 270, "two seconds a fire");
   // It stops where it is when the last player leaves
   world.players.delete(first);
   SSticker.fire();
-  assert.equal(SSticker.getTimeLeft(), 290, "waiting again");
+  assert.equal(SSticker.getTimeLeft(), 270, "waiting again");
 
   // Setup: an extended round with a botanist, a cook and a scientist
   SSticker.setTimeLeft(-10);

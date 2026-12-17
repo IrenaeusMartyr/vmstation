@@ -1060,7 +1060,7 @@ export class Mob extends Movable {
   actionButtons(): NonNullable<HudPacket["actions"]> {
     if (this.actionButtonsHidden) return [];
     return this.actions.map((a, i) => ({
-      id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false,
+      id: a.id, name: a.name, icon: a.icon, state: a.state, bg: a.bg, unavailable: a.isAvailable ? !a.isAvailable(this) : false, maptext: a.maptext,
       loc: a.moved || buttonNumberToScreenCoords(i + 1),
     }));
   }
@@ -1220,6 +1220,8 @@ export interface MobAction {
   /** The item whose own class granted this button while it was being picked up or equipped */
   sourceItem?: Atom;
   locked?: boolean;
+  /** button.maptext: text over the button, such as the seconds left on a cooldown */
+  maptext?: string;
 }
 
 /** Which of the original's helpers a timed action is */

@@ -75,12 +75,19 @@ test("space carp", async () => {
 test("the regal rat", async () => {
   const { world } = await import("../src/engine/world");
   let floor: any = null;
-  for (const t of world.level(world.stationZ)!.turfs) if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.())) { floor = t; break; }
+  const clear = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.());
+  for (const t of world.level(world.stationZ)!.turfs) if (clear(t) && clear(t!.getStep(4))) { floor = t; break; }
   const king = world.spawn<any>("/mob/living/simple_animal/hostile/regalrat", floor);
-  const mouse = world.spawn<any>("/mob/living/simple_animal/mouse", floor);
-  king.raiseArmy();
+  const beside = floor.getStep(4);
+  const mouse = world.spawn<any>("/mob/living/simple_animal/mouse", beside);
+  const underfoot = world.spawn<any>("/mob/living/simple_animal/mouse", floor);
+  assert.ok(king.riot.trigger(), "raises an army");
   assert.ok(mouse.destroyed, "the mouse joined the army");
-  const rat = floor.contents.find((c: any) => c.type === "/mob/living/simple_animal/hostile/rat");
+  assert.ok(!underfoot.destroyed, "oview(): not the one underfoot");
+  assert.ok(!king.riot.trigger(), "then waits eight seconds");
+  assert.equal(king.actionButtons().find((a: any) => a.name === "Raise Army").maptext, "<b>8</b>", "counting down on its button");
+  underfoot.qdel();
+  const rat = beside.contents.find((c: any) => c.type === "/mob/living/simple_animal/hostile/rat");
   assert.ok(rat, "now a rat");
   assert.deepEqual(rat.faction, king.faction, "loyal to the king");
   assert.notEqual(rat.findTarget(), king, "doesn't attack its own king");

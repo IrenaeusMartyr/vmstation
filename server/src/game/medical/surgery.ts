@@ -677,7 +677,6 @@ registerStep("/datum/surgery_step/insert_pill", {
 
 // experimental_dissection.dm
 const BASE_HUMAN_REWARD = 500;
-const dissected = new WeakMap<Living, Set<string>>();
 function dissectionValue(target: Living, surgery: Surgery) {
   let cost = BASE_HUMAN_REWARD;
   if (target.isType("/mob/living/carbon/alien/humanoid/royal")) cost = BASE_HUMAN_REWARD * 10;
@@ -693,7 +692,7 @@ function dissectionValue(target: Living, surgery: Surgery) {
   let adjust = 0;
   for (const p of ["/datum/surgery/advanced/experimental_dissection", ...subtypesOf("/datum/surgery/advanced/experimental_dissection")]) {
     const d = surgeryDef(p);
-    if (dissected.get(target)?.has(d.name)) adjust = Math.max(adjust, Number(d.vars.valueMultiplier ?? 1)) - 1;
+    if (target.traits.hasFrom(Trait.Dissected, d.name)) adjust = Math.max(adjust, Number(d.vars.valueMultiplier ?? 1)) - 1;
   }
   adjust *= cost;
   cost *= Number(surgery.def.vars.valueMultiplier ?? 1);
@@ -706,9 +705,8 @@ registerStep("/datum/surgery_step/dissection", {
     user.visibleMessage(`${e(user.name)} dissects ${e(target.name)}, discovering ${points} point${points === 1 ? "" : "s"} of data!`, `<span class='notice'>You dissect ${e(target.name)}, and add your ${points} point${points === 1 ? "" : "s"} worth of discoveries to the research database!</span>`);
     SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: points });
     target.applyDamage(80, "brute", "chest");
-    let set = dissected.get(target);
-    if (!set) dissected.set(target, (set = new Set()));
-    set.add(surgery.name);
+    // TRAIT_DISSECTED from the procedure's name: examining the body says so, and it's worth less to the next one
+    target.traits.add(Trait.Dissected, surgery.name);
     s.repeatable = false;
     return true;
   },
@@ -1340,7 +1338,7 @@ CAN_START.set("/datum/surgery/lipoplasty", (_u, t) => t.hasTrait(Trait.Fat));
 CAN_START.set("/datum/surgery/prosthetic_replacement", (u, t) => t instanceof Carbon && !getBodypart(t, u.zoneSelected));
 CAN_START.set("/datum/surgery/advanced/experimental_dissection", (_u, t, base) => {
   const ok = base();
-  if (dissected.get(t)?.has(surgeryDefFor(t)?.name ?? "")) return false;
+  if (t.traits.hasFrom(Trait.Dissected, surgeryDefFor(t)?.name ?? "")) return false;
   return ok && t.stat === Stat.Dead;
 });
 CAN_START.set("/datum/surgery/advanced/brainwashing", brainCheck);

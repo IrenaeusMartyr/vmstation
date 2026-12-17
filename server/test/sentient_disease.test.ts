@@ -39,15 +39,17 @@ test("sentient disease", async () => {
   assert.equal(d.followingHost, zero, "following them");
   assert.ok(d.points === 1 && d.totalPoints === 1, "a point for the host");
   const cough = sd.DISEASE_ABILITIES.find((a: any) => a.path === "/datum/disease_ability/action/cough")!;
-  assert.ok(d.purchasedAbilities.has(cough) && d.actions.some((a: any) => a.id === "/datum/action/cooldown/disease_cough"), "starts able to cough");
+  assert.ok(d.purchasedAbilities.has(cough) && d.diseaseActions.has("/datum/action/cooldown/disease_cough"), "starts able to cough");
 
   // Coughing spreads it to anyone nearby
   const near = human(1);
   zero.dir = 4;
-  d.actions.find((a: any) => a.id === "/datum/action/cooldown/disease_cough")!.use(d);
+  const coughAction = d.diseaseActions.get("/datum/action/cooldown/disease_cough")!;
+  coughAction.trigger();
+  assert.ok(coughAction.nextUseTime > 0 && !coughAction.trigger(), "then it cools down");
   for (let i = 0; i < 20 && !instance(near); i++) {
-    d.cooldowns.clear();
-    d.actions.find((a: any) => a.id === "/datum/action/cooldown/disease_cough")!.use(d);
+    coughAction.nextUseTime = 0;
+    coughAction.trigger();
   }
   assert.ok(instance(near), "spread to a bystander");
   assert.equal(d.hosts.size, 2);
@@ -75,7 +77,7 @@ test("sentient disease", async () => {
   const tool = world.spawn<any>("/obj/item/wrench", at(0));
   zero.putInHands(tool);
   d.setFollowing(zero);
-  d.actions.find((a: any) => a.id === "/datum/action/cooldown/disease_infect")!.use(d);
+  d.diseaseActions.get("/datum/action/cooldown/disease_infect")!.trigger();
   assert.equal(infectiveDiseases(tool).length, 1, "the wrench is infective");
 
   // Curing everyone kills it

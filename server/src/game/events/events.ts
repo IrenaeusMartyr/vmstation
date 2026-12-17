@@ -453,7 +453,8 @@ const CANCEL_WINDOW_MS = 10_000;
 
 class EventSubsystem extends Subsystem {
   override name = "events";
-  override wait = 600;
+  /** The default wait: two seconds */
+  override wait = 20;
   override priority = 95;
   nextEvent = 0;
   /** Each control's occurrences */

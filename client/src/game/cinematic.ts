@@ -3,7 +3,7 @@
 // delays, over whatever the icon_state is, and a later flick cuts an earlier one short. Drawn on a 2D canvas over the
 // map rather than as a WebGL texture: the sheet is 6144px square, past the texture limit of many GPUs (4096), where
 // it came out as a black screen. A screen with no icon_state (the cult's null) shows the game through it. Timed by the wall clock, not the game loop, which slows down when frames drop.
-import { iconUrl, frameIndex, type DmiMeta, type StateDef } from "./icons";
+import { iconUrl, frameIndex, withMovementStates, type DmiMeta, type StateDef } from "./icons";
 
 export interface CinematicStep {
   /** None: a step that's only a sound or a callback on the server */
@@ -24,7 +24,7 @@ const metas = new Map<string, Promise<DmiMeta | null>>();
 function loadMeta(icon: string): Promise<DmiMeta | null> {
   let p = metas.get(icon);
   if (!p) {
-    p = fetch(iconUrl(icon, "json")).then((r) => (r.ok ? (r.json() as Promise<DmiMeta>) : null)).catch(() => null);
+    p = fetch(iconUrl(icon, "json")).then((r) => (r.ok ? (r.json() as Promise<DmiMeta>) : null)).then((m) => m && withMovementStates(m)).catch(() => null);
     metas.set(icon, p);
   }
   return p;

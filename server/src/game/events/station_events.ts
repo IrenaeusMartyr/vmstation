@@ -297,6 +297,17 @@ class DiseaseOutbreak extends RoundEvent {
   }
 }
 registerEvent({ id: "disease_outbreak", name: "Disease Outbreak", path: "/datum/round_event_control/disease_outbreak", fallbackWeight: 5, event: DiseaseOutbreak });
+/**
+ * The admins' virus outbreak secret: a new disease_outbreak of its own, outside the event's control, so it counts
+ * for nothing and no ghost is told. A chosen virus is spread in place of the random one
+ */
+export function adminDiseaseOutbreak(virusType: string | null): RoundEvent {
+  const E = new DiseaseOutbreak();
+  E.control = { name: "Disease Outbreak", alertObservers: false };
+  E.virusType = virusType;
+  E.run();
+  return E;
+}
 
 // ---- high priority bounty ----
 class HighPriorityBounty extends RoundEvent {

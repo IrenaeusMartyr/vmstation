@@ -1,6 +1,7 @@
 // Bluespace launchpads (game/machinery/launch_pad.dm and computer/launchpad_control.dm): a pad teleports everything on
 // it to a spot up to its range away, or pulls whatever is there back. A console drives the pads linked to it with a
 // multitool, up to four of them. Traitors get a briefcase that unfolds into a pad, with a remote made out as a folder
+import { log, LogCategory } from "../../log";
 import type { Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -272,6 +273,13 @@ export class BriefcasePad extends Launchpad {
   closed = true;
   briefcase: LaunchpadBriefcase | null = null;
 
+  /** Initialize(mapload, briefcase): a pad comes only with its briefcase */
+  override initialize() {
+    super.initialize();
+    if (this.briefcase) return;
+    log(LogCategory.Game, `${this.name} has been spawned without a briefcase.`);
+    this.qdel();
+  }
   override destroy() {
     const briefcase = this.briefcase;
     this.briefcase = null;
@@ -315,8 +323,7 @@ export class LaunchpadBriefcase extends Storage {
 
   override initialize() {
     // In nullspace, to hide it from the briefcase's contents
-    this.pad = world.spawn<BriefcasePad>("/obj/machinery/launchpad/briefcase", null);
-    this.pad.briefcase = this;
+    this.pad = world.spawn<BriefcasePad>("/obj/machinery/launchpad/briefcase", null, { briefcase: this });
     super.initialize();
     for (const I of this.contents) if (I instanceof LaunchpadRemote) I.pad = this.pad;
   }

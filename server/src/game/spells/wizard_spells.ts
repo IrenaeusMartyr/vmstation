@@ -374,28 +374,11 @@ export class SpellCards extends AimedSpell {
   override baseIconState = "spellcard";
   override actionIconState = "spellcard0";
   override rangedClickcdOverride = 1;
-  projectileTurnrate = 10;
-  projectilePixelHomingSpread = 32;
   projectileInitialSpreadAmount = 30;
   projectileLocationSpreadAmount = 12;
-  /** lockon_aiming: the living thing the cards home in on */
-  currentTarget: Living | null = null;
-  override onActivation(_M: Mob) {
-    this.currentTarget = null;
-  }
-  override onDeactivation(_M: Mob) {
-    this.currentTarget = null;
-  }
+  // The original gives its caster a lockon_aiming component for the cards to home in on, but nothing ever tells the
+  // component where the cursor is, so it never locks onto anything and the cards never home
   override readyProjectile(P: Projectile, target: Atom, user: Mob, iteration: number) {
-    // The lock-on: whatever living thing was clicked, within seven tiles
-    if (target instanceof Living) this.currentTarget = target;
-    const A = this.currentTarget;
-    if (A && !A.destroyed && Math.max(Math.abs(A.x - user.x), Math.abs(A.y - user.y)) < 7) {
-      P.homingTurnSpeed = this.projectileTurnrate;
-      P.homingInaccuracyMin = this.projectilePixelHomingSpread;
-      P.homingInaccuracyMax = this.projectilePixelHomingSpread;
-      P.setHomingTarget(A);
-    }
     // A spread of starting angles
     const randSpr = Math.random();
     const totalAngle = this.projectileInitialSpreadAmount * 2;

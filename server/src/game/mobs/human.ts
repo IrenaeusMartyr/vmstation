@@ -104,8 +104,10 @@ const WORN_LAYER: Partial<Record<SlotName, MobLayer>> = {
   head: MobLayer.Head, handcuffed: MobLayer.Handcuff, legcuffed: MobLayer.Legcuff,
 };
 /** The worn sprite's state, as each update_inv_*() picks it: gloves, the belt and suit storage draw the item_state
- *  (or the icon_state without one), every other slot the icon_state */
+ *  (or the icon_state without one), the ID slot the item_state alone ("card-id" for every card), every other slot the
+ *  icon_state */
 function wornStateOf(item: Item, slot: SlotName): string {
+  if (slot === "wear_id") return item.itemState ?? "";
   if (slot === "gloves" || slot === "belt" || slot === "s_store") return item.itemState || item.iconState;
   return item.iconState;
 }
@@ -1616,7 +1618,6 @@ export class Carbon extends Living {
     const layer = overlayLayer(WORN_LAYER[slot] ?? MobLayer.Uniform);
     if (slot === "handcuffed") return [{ icon: "icons/mob/mob", state: "handcuff1", layer }];
     if (slot === "legcuffed") return [{ icon: "icons/mob/mob", state: "legcuff1", layer }];
-    if (slot === "wear_id") return [{ icon: "icons/mob/mob", state: "id", layer }];
     // build_worn_icon(): alternate_worn_layer over the slot's own
     const wornLayer = item.alternateWornLayer ? overlayLayer(item.alternateWornLayer) : layer;
     // worn_overlays(): extra layers an item draws on top of itself (damage, blood, the cult's shield aura)

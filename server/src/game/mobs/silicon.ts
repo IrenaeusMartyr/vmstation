@@ -1111,9 +1111,17 @@ export class AI extends Silicon implements SpeechComposer {
     return moved;
   }
 
+  /** Logout(): its displays go blank, it stops looking through its eye, and the doomsday device stops */
+  onLogout() {
+    world.events.emit("aiStatusDisplays", "blank");
+    this.setEyeobjVisible(false);
+    this.viewCore();
+    this.shutOffDoomsdayDevice();
+  }
+
   /** Login(): its displays go neutral, and it looks out from its core */
   onLogin() {
-    if (this.stat !== Stat.Dead) world.events.emit("aiStatusReset");
+    if (this.stat !== Stat.Dead) world.events.emit("aiStatusDisplays", "emote");
     this.setEyeobjVisible(true);
     endMulticam(this);
     this.viewCore();
@@ -1797,7 +1805,7 @@ export class AI extends Silicon implements SpeechComposer {
     world.events.emit("aiDied", this);
     this.shutOffDoomsdayDevice();
     if (this.explosive) setTimeout(() => explosion(this.getTurf(), 3, 6, 12, 15), 1000);
-    if (this.userkey) world.events.emit("aiStatusDisplaysBlueScreen", this);
+    if (this.userkey) world.events.emit("aiStatusDisplays", "bsod");
     const card = this.loc;
     if (card?.isType("/obj/item/aicard/aitater")) card.iconState = "aitater-404";
     else if (card?.isType("/obj/item/aicard/aispook")) card.iconState = "aispook-404";
@@ -3716,6 +3724,10 @@ world.events.on("robotHudButton", (m: Mob, button: string) => {
 // Login(): the cyborg's icons, then its laws
 world.events.on("mobLogin", (m: Mob) => {
   if (m instanceof Cyborg || m instanceof AI) m.onLogin();
+});
+// ai/Logout()
+world.events.on("mobLogout", (m: Mob) => {
+  if (m instanceof AI) m.onLogout();
 });
 
 world.events.on("borgChargerOccupant", (m: Mob, amount: number, repairs: number) => {

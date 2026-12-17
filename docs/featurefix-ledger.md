@@ -660,13 +660,18 @@ Tested by `test/sound_rules.test.ts`.
 
 ## Reviews of the port
 
-The rounds up to the twelfth looked for what was missing. The eighteenth found that what is present can still be wrong in small ways: a range left out, a volume misread. These three rounds look for that. Each compares every proc of the original with its counterpart here by script, and what the script flags is read side by side.
+The rounds up to the twelfth looked for what was missing. The eighteenth found that what is present can still be wrong in small ways: a range left out, a volume misread. The rounds from the twentieth look for that. Each compares every proc of the original with its counterpart here by script, and what the script flags is read side by side.
 
 | Round | What is compared | Status |
 | --- | --- | --- |
 | [Twentieth](#twentieth-round) | Numbers: chances, times, damage, stuns, amounts and limits, in the procs and in the type data. | ✅ |
 | [Twenty-first](#twenty-first-round) | Actions: what each tool, item, click, verb, window button and key does to each thing, and what examining it says. | ✅ |
 | [Twenty-second](#twenty-second-round) | Consequences: what each proc calls and changes afterwards, and the tables of content: recipes, loot, cargo, research, reagents and what the maps place. | ✅ |
+| [Twenty-third](#twenty-third-round) | Appearance: the icon states, overlays and colours each proc gives what it changes. | ✅ |
+| [Twenty-fourth](#twenty-fourth-round) | Timing: which subsystem each thing processes on, and each subsystem's wait, priority and flags. | ✅ |
+| [Twenty-fifth](#twenty-fifth-round) | Traits: what gives each trait, what takes it away and what asks about it. | ✅ |
+| [Twenty-sixth](#twenty-sixth-round) | Windows: the actions each window answers, the data it sends, and the links of the older browser windows. | ✅ |
+| [Twenty-seventh](#twenty-seventh-round) | Settings and logs: every entry of the original's configuration, and what the admins' logs and messages are told. | ✅ |
 
 ## Twentieth round
 
@@ -728,3 +733,71 @@ Tested by `test/twenty_first_round.test.ts`.
 | `can_move_docking_ports` | ➖ | Only MetaStation's white ship sets it, and it has no docking port aboard to move. |
 
 Tested by `test/twenty_second_round.test.ts` and `test/aux_base.test.ts`.
+
+## Twenty-third round
+
+`tools/scripts/port-scripts/port_keys.py <original> appearance` lists the icon states, overlays and colours the original's procs set that the type's files here never name. A booted round was also checked for every state an atom or overlay asks for that its sprite sheet doesn't have.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Mobs without a HUD of their own | ✅ | The original's `/datum/hud` is empty for a mob whose type has no `hud_type`. Simple animals and the like have their action buttons and alerts and nothing else on the screen. |
+| The constructs' HUD | ✅ | Pull and health at the original's places, from `screen_construct`. The health shows `[icon_state]_health0` when whole, then 2 to 6 by fifths. |
+| The swarmers' buttons | ✅ | The six buttons sit on the screen where the original puts them, not among the action buttons. |
+| Cooldowns on buttons | ✅ | A cooldown action counts down in seconds on its button. |
+| States drawn only when moving | ✅ | A state a sprite sheet has only as a movement state is drawn standing still too, as BYOND does: the tactical bola. |
+| The worn ID | ✅ | Drawn as the card's item state (`card-id`), as `build_worn_icon(state = wear_id.item_state)` does. |
+| Shuttle floors | ✅ | A shuttle landing on a floor brings its own floor's look, not the look of the floor it lands on: the syndicate infiltrator sat on snow. |
+| The AI's displays | ✅ | Blank until an AI logs in, then its face, then the blue screen when it dies, and blank again when it logs out. The face is the picture for the emotion picked, not the emotion's name. Every AI display changes, on any level, an AI that can't act can't change them, and Friend Computer toggles the evac displays' eye. |
+| States the original asks for and doesn't have | ➖ | The guns' magazine and burst overlays, the belts' overlays, airlocks' `fill_closed`, computers' screens on sprite sheets without them, the RCD's empty charge, the potato cell's charge, matchboxes' writing, the thermomachine's cap and the rest draw nothing in the original either. |
+
+Tested by `test/twenty_third_round.test.ts`.
+
+## Twenty-fourth round
+
+`port_keys.py <original> processing` lists what the original starts processing, on which subsystem, and each subsystem's wait.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Subsystem waits | ✅ | Events are checked every two seconds instead of every minute, the ticker every two seconds, tgui every nine tenths and the flightpacks every tick. |
+| What processes quickly | ✅ | Ocular wardens, brass skewers and pinpointers are on the fast subsystem, as in the original. |
+| Cooldown actions | ✅ | The regal rat's Coffer and Riot and the sentient disease's abilities are cooldown actions, with their cooldowns on their buttons. |
+| Spell cards | ✅ | They don't home. The original's lockon never gets a cursor position, so it never locks on. |
+| Timers | ➖ | Timers here run on the wall clock and the original's on `world.time`. They agree while the server keeps up. |
+
+Tested by `test/twenty_third_round.test.ts`, `test/hostiles.test.ts`, `test/sentient_disease.test.ts`, `test/clock_scripts.test.ts` and `test/ticker.test.ts`.
+
+## Twenty-fifth round
+
+`port_keys.py <original> traits` lists each trait the original adds, removes or asks about that the type's files here don't.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Dissection | ✅ | A dissected body carries `TRAIT_DISSECTED` from the surgery that did it, which decides what dissecting it again is worth and whether it can be. |
+| The rest | ➖ | `NODROP` is an item flag here, and the abductors' traits have other names. Hulks, Santa, carp, nanites, taste, livers, hearts, friendly hugs, thermal vision, unintelligible speech and frying all ask the same questions. Airlock headbutting is left out on purpose. |
+
+## Twenty-sixth round
+
+`port_keys.py <original> windows` lists the actions each window answers, the data it sends, and the links of the older browser windows. Nearly all of the 726 leads are the same thing under another name, or belong to the modular computers, which are gone.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| The robotics console | ✅ | An AI that serves Ratvar sees Convert by its cyborgs and brings them in. Hacking a cyborg needs it to be the AI's own and not hidden, and emags it the way `SetEmagged` does. |
+| Trigger a Virus Outbreak | ✅ | The admin makes their own virus (up to six symptoms and a name, given to somebody alive on the station), lets a random one loose, or chooses the virus, and is asked whether the crew is told. The original's random and chosen outbreaks stop with a runtime, because they have no event control to read the earliest start from. Here they run. |
+| The nanite chamber console's Connect | ➖ | It finds its chamber by itself whenever it looks. |
+| The scanner gate's Mothmen setting | ➖ | There are no moths. |
+
+Tested by `test/twenty_third_round.test.ts`.
+
+## Twenty-seventh round
+
+`port_keys.py <original> config` lists the 113 entries of the original's configuration that are never read here, and `port_keys.py <original> logs` the 721 log calls and admin messages whose text isn't found.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Logging out | ✅ | Nothing here ever ran the original's `Logout()`. When a player leaves a mob, it stops using its machine and its mind is left inactive. An AI's displays go blank, its eye goes back to its core and its doomsday device stops. A bot resets, and a bot a player takes over gets their access, which its `Login()` never gave. A morgue tray lights or goes out with the body inside. |
+| The void torch | ✅ | Its three failures are logged. |
+| A briefcase launchpad without its briefcase | ✅ | Deleted and logged, as the original does. |
+| The settings | ➖ | What the original ships in its configuration is what happens here: reactionary explosions, the alert level texts, ten mice at roundstart, the three minute lobby, the move speeds. Ticklag, topic limits, BYOND versions, the CID randomizer check, the web client, goonchat and the panic server have no counterpart. Away missions are a hosting setting. |
+| The laser pointer and cat people | ➖ | There are no cat people. |
+
+Tested by `test/twenty_third_round.test.ts`.

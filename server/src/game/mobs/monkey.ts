@@ -147,7 +147,7 @@ export class Monkey extends Carbon {
     const slots: HudSlot[] = [];
     for (const slot of ["l_hand", "r_hand", ...Object.keys(MONKEY_SLOTS)]) slots.push({ slot, item: this.getSlot(slot)?.hudItem() });
     return {
-      ...super.hudData(),
+      ...this.livingHudFields(),
       kind: "monkey",
       slots,
       storage: this.storageView(),

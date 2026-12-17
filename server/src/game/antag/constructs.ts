@@ -10,7 +10,7 @@ import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, type Mob } from "../../engine/mob";
-import { dirTo } from "@vmstation/shared";
+import { dirTo, type HudPacket } from "@vmstation/shared";
 import type { Bodypart } from "../mobs/bodyparts";
 import { addSpell, createSpell, spellsOf } from "../spells/spell";
 import "../spells/construct_spells";
@@ -301,6 +301,17 @@ export class Construct extends HostileAnimal {
   holy = false;
   get playstyle() {
     return this.playstyleString;
+  }
+  /** datum/hud/constructs: the pull button and the construct's own health, in screen_construct's style */
+  override hudData(): HudPacket {
+    return { ...super.hudData(), kind: "construct", health: { state: this.constructHealthState(), value: 0 }, pulling: !!this.pulling };
+  }
+  /** update_health_hud(): "[icon_state]_health0" when whole, then 2 to 6 by fifths (there is no 1) */
+  constructHealthState() {
+    const h = this.health;
+    const max = this.maxHealth;
+    const n = h >= max ? 0 : h > max * 0.8 ? 2 : h > max * 0.6 ? 3 : h > max * 0.4 ? 4 : h > max * 0.2 ? 5 : 6;
+    return `${this.iconState}_health${n}`;
   }
   override initialize() {
     super.initialize();

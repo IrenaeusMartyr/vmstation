@@ -541,7 +541,8 @@ export class FlightPack extends Item {
 
 class FlightpackSubsystem extends Subsystem {
   name = "Flightpacks";
-  override wait = 2;
+  /** SS_TICKER: two ticks of half a decisecond */
+  override wait = 1;
   packs = new Set<FlightPack>();
   fire() {
     for (const p of this.packs) if (!p.destroyed && p.wearer) p.process();

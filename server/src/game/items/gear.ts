@@ -24,7 +24,7 @@ import { addSqueak } from "../components/squeak";
 import { Clothing, Stack } from "./items";
 import { Living } from "../mobs/living";
 import { Carbon, Human, SLOT_FLAG } from "../mobs/human";
-import { SSobj } from "../../controllers/subsystems";
+import { SSfastprocess } from "../../controllers/subsystems";
 import { PROCESS_KILL } from "../../controllers/master";
 import { getOrgan, type Organ, DEFIB_TIME_LIMIT } from "../medical/organs";
 import { limbDamage, healLimb } from "../mobs/limbs";
@@ -615,7 +615,7 @@ export class Pinpointer extends Item {
   toggleOn() {
     this.active = !this.active;
     this.playSound("sound/items/screwdriver2.ogg", 50, true);
-    if (this.active) SSobj.processing.add(this);
+    if (this.active) SSfastprocess.processing.add(this);
     else this.tracked = null;
     this.updateArrow();
   }

@@ -40,7 +40,8 @@ export type Phase = "lobby" | "setup" | "playing" | "ending";
 
 class TickerSubsystem extends Subsystem {
   override name = "ticker";
-  override wait = 10;
+  /** The default wait: two seconds */
+  override wait = 20;
   override priority = 10;
   phase: Phase = "lobby";
   /** start_at: the world.time the lobby countdown ends */

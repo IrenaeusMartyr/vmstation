@@ -30,6 +30,7 @@ import { prob } from "../util";
 import { Subsystem, Master } from "../../controllers/master";
 import type { Radio } from "../radio";
 import { RADIO_CHANNEL_COMMON } from "../communications";
+import { addServant, isServant } from "../antag/clockcult";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}, extra = "") => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'${extra}>${label}</a>`;
@@ -67,7 +68,10 @@ export class RoboticsConsole extends Computer {
         let s = `<b>Name:</b> ${e(r.name)}<br><b>Status:</b> ${r.stat ? "Not Responding" : canMove ? "Normal" : "Locked Down"}<br>`;
         if (canMove) s += `<b>Cell:</b> ${r.cell ? `${Math.round((r.cell.charge / r.cell.maxcharge) * 100)}%` : "No Cell Detected"}<br>`;
         s += `<b>Module:</b> ${r.module ? `${e(r.module.name)} Module` : "No Module Detected"}<br><b>Unit Controls:</b> `;
-        if ((user instanceof Silicon && user !== r && (user as Silicon & { hackSoftware?: boolean }).hackSoftware && !r.emagged) || (isAdminGhost(user) && !r.emagged)) s += `${link("magbot", "(<font color=blue><i>Hack</i></font>)", { id: r.id })} `;
+        if (user instanceof Silicon && user !== r) {
+          if (isServant(user) && !isServant(r)) s += `${link("convert", "(<font color=#BE8700><i>Convert</i></font>)", { id: r.id })} `;
+          else if ((user as Silicon & { hackSoftware?: boolean }).hackSoftware && !r.emagged) s += `${link("magbot", "(<font color=blue><i>Hack</i></font>)", { id: r.id })} `;
+        } else if (isAdminGhost(user) && !r.emagged) s += `${link("magbot", "(<font color=blue><i>Hack</i></font>)", { id: r.id })} `;
         s += `${link("stopbot", `(<font color=green><i>${canMove ? "Lockdown" : "Release"}</i></font>)`, { id: r.id }, ` data-confirm='Are you certain you wish to ${canMove ? "lock down" : "release"} ${e(r.name)}?'`)} `;
         s += link("killbot", "(<font color=red><i>Destroy</i></font>)", { id: r.id }, ` data-confirm='Are you certain you wish to detonate ${e(r.name)}?'`);
         return s;
@@ -88,16 +92,25 @@ export class RoboticsConsole extends Computer {
     const r = world.atoms.get(Number(params.id));
     if (action === "killdrone") return r instanceof Drone && this.killDrone(user, r);
     if (!(r instanceof Cyborg)) return false;
+    const ai = (r as Cyborg & { connectedAi?: AI | null }).connectedAi;
     if (action === "magbot") {
       const hacker = (user instanceof Silicon && (user as Silicon & { hackSoftware?: boolean }).hackSoftware) || isAdminGhost(user);
-      if (!hacker || r.emagged || !this.canControl(user, r)) return false;
-      log(LogCategory.Game, `${user.userkey} emagged ${r.userkey} using robotic console!`);
-      r.emagged = true;
+      if (!hacker || r.emagged || (ai !== user && !isAdminGhost(user)) || r.scrambledcodes || !this.canControl(user, r)) return false;
+      log(LogCategory.Game, `${keyName(user)} emagged ${keyName(r)} using robotic console!`);
+      messageAdmins(`${keyName(user)} emagged cyborg ${keyName(r)} using robotic console!`);
+      r.setEmagged(true);
+      return true;
+    }
+    // A servant of Ratvar's AI brings its own cyborgs into the fold
+    if (action === "convert") {
+      if (!(user instanceof AI) || !isServant(user) || isServant(r) || ai !== user) return false;
+      log(LogCategory.Game, `${keyName(user)} converted ${keyName(r)} using robotic console!`);
+      messageAdmins(`${keyName(user)} converted cyborg ${keyName(r)} using robotic console!`);
+      addServant(r);
       return true;
     }
     if (!this.allowed(user)) return user.toChat("<span class='danger'>Access Denied.</span>"), false;
     if (!this.canControl(user, r)) return false;
-    const ai = (r as Cyborg & { connectedAi?: AI | null }).connectedAi;
     if (action === "killbot") {
       log(LogCategory.Admin, `${user.userkey} detonated ${r.userkey}/${r.name} at ${r.x},${r.y},${r.z}!`);
       ai?.toChat(`<br><br><span class='alert'>ALERT - Cyborg detonation detected: ${e(r.name)}</span><br>`);

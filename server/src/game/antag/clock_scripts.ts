@@ -22,7 +22,10 @@ import { Living } from "../mobs/living";
 import { Carbon, Human, isBlockedTurf } from "../mobs/human";
 import { Observer } from "../mobs/observer";
 import { Silicon, Cyborg } from "../mobs/silicon";
-import { SimpleAnimal } from "../mobs/simple";
+import { AIStatus, HostileAnimal, SimpleAnimal } from "../mobs/simple";
+import { mechasList, type Mecha } from "../mecha/mecha";
+import { SSfastprocess } from "../../controllers/subsystems";
+import { PROCESS_KILL } from "../../controllers/master";
 import { Airlock } from "../machinery/airlock";
 import { Windoor } from "../machinery/doors";
 import { Shoes, Gloves, Clothing } from "../items/items";
@@ -693,8 +696,13 @@ export class OcularWarden extends ClockworkStructure {
     }
     return Math.max(mod, 0.1);
   }
-  validTargets(): Living[] {
-    const out: Living[] = [];
+  override initialize() {
+    super.initialize();
+    SSfastprocess.processing.add(this);
+  }
+  /** acquire_nearby_targets(): who can see us and isn't spared, and the mechs we can see with someone not ours inside */
+  validTargets(): (Living | Mecha)[] {
+    const out: (Living | Mecha)[] = [];
     for (const m of world.mobsInView(this, this.sightRange)) {
       if (!(m instanceof Living) || cheb(m, this) > this.sightRange) continue;
       const B = bibleCheck(m);
@@ -705,28 +713,49 @@ export class OcularWarden extends ClockworkStructure {
       }
       if (isServant(m) || m.isBlind() || antiMagicCheck(m, true, true) || m.stat !== Stat.Conscious || m.isLying()) continue;
       if (m instanceof Human && m.handcuffed?.isType("/obj/item/restraints/handcuffs/clockwork")) continue;
-      if (m instanceof SimpleAnimal) {
-        if (m.faction.includes("ratvar") || (!m.userkey && m.faction.includes("neutral"))) continue;
-        if (m.isType("/mob/living/simple_animal/hostile/megafauna")) continue;
-      } else if (!m.userkey) continue;
+      if (m instanceof HostileAnimal) {
+        if (m.faction.includes("ratvar") || (!m.mind && m.faction.includes("neutral"))) continue;
+        if (m.isType("/mob/living/simple_animal/hostile/megafauna") || (!m.mind && m.aiStatus === AIStatus.Off)) continue;
+      } else if (m.isType("/mob/living/simple_animal/revenant")) {
+        // Not one that is coming back together
+        if ((m as Living & { stasis?: boolean }).stasis) continue;
+      } else if (!m.mind) continue;
       out.push(m);
+    }
+    for (const M of mechasList) {
+      if (M.destroyed || M.z !== this.z || cheb(M, this) > this.sightRange || !M.occupant || isServant(M.occupant)) continue;
+      if (world.inView(this, M, this.sightRange)) out.push(M);
     }
     return out;
   }
-  /** process() on the fast subsystem: burn whoever we see */
+  /** process(), on the fast subsystem: burn whoever we see */
+  process(): unknown {
+    if (this.destroyed) return PROCESS_KILL;
+    this.tick();
+    return undefined;
+  }
   tick() {
     if (!this.anchored) return void this.loseTarget();
     const valid = this.validTargets();
     const t = this.target;
     if (t) {
       if (!valid.includes(t as Living)) this.loseTarget();
-      else if (t instanceof Living) {
-        playSoundLocal(t, null, prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", 75 * this.efficiencyMod(), true);
-        t.adjustFireLoss((isCultist(t) ? this.damagePerTick * 2 : this.damagePerTick) * this.efficiencyMod());
-        if (clockState.ratvarAwakens) {
-          t.adjustFireStacks(this.damagePerTick);
-          t.igniteMob();
-        }
+      else {
+        if (t instanceof Living) {
+          if (!antiMagicCheck(t, true, false, false, 0)) {
+            const R = t as Living & { revealed?: boolean; unrevealTime?: number; reveal?(time: number): void };
+            if (t.isType("/mob/living/simple_animal/revenant")) {
+              if (R.revealed) R.unrevealTime = (R.unrevealTime ?? 0) + 2;
+              else R.reveal?.(10);
+            }
+            playSoundLocal(t, null, prob(50) ? "sound/machines/clockcult/ocularwarden-dot1.ogg" : "sound/machines/clockcult/ocularwarden-dot2.ogg", 75 * this.efficiencyMod(), true);
+            t.adjustFireLoss((isCultist(t) ? this.damagePerTick * 2 : this.damagePerTick) * this.efficiencyMod());
+            if (clockState.ratvarAwakens) {
+              t.adjustFireStacks(this.damagePerTick);
+              t.igniteMob();
+            }
+          }
+        } else (t as Mecha).takeDamage(this.damagePerTick * this.efficiencyMod(), "burn", "melee", true, dirTowards(t, this));
         const tt = t.getTurf();
         if (tt) world.spawn("/obj/effect/temp_visual/ratvar/ocular_warden", tt);
         this.dir = dirTowards(this, t);
@@ -738,7 +767,8 @@ export class OcularWarden extends ClockworkStructure {
         this.target = n;
         this.playSound("sound/machines/clockcult/ocularwarden-target.ogg", 50, true);
         this.visibleMessage(`<span class='warning'>${e(this.name)} swivels to face ${e(n.name)}!</span>`);
-        n.toChat(`<span class='neovgre'>"I SEE YOU!"</span><br><span class='userdanger'>${e(this.name)}'s gaze ${clockState.ratvarAwakens ? "melts you alive" : "burns you"}!</span>`);
+        if (n instanceof Living) n.toChat(`<span class='neovgre'>"I SEE YOU!"</span><br><span class='userdanger'>${e(this.name)}'s gaze ${clockState.ratvarAwakens ? "melts you alive" : "burns you"}!</span>`);
+        else (n as Mecha).occupant?.toChat(`<span class='neovgre'>"I SEE YOU!"</span>`);
       } else if (prob(0.5)) {
         if (prob(50)) this.visibleMessage(`<span class='notice'>${e(this.name)}${pick(this.idleMessages)}</span>`);
         else this.dir = pick([1, 2, 4, 8]);
@@ -757,9 +787,6 @@ function dirTowards(from: Atom, to: Atom) {
   const dy = Math.sign(to.y - from.y);
   return (dy > 0 ? 1 : dy < 0 ? 2 : 0) | (dx > 0 ? 4 : dx < 0 ? 8 : 0) || from.dir;
 }
-world.events.on("clockProcess", () => {
-  for (const o of [...clockObjects]) if (o instanceof OcularWarden && !o.destroyed) o.tick();
-});
 
 // ---- the judicial visor and its marker ----
 export class JudicialVisor extends Clothing {

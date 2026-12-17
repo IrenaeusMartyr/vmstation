@@ -86,7 +86,13 @@ test("clockwork scripts", async () => {
 
   // The ocular warden burns the crew who look at it
   const warden = world.spawn<any>("/obj/structure/destructible/clockwork/ocular_warden", at(2));
+  const { SSfastprocess } = await import("../src/controllers/subsystems");
+  assert.ok(SSfastprocess.processing.has(warden), "on the fast subsystem, five times a second");
   crew.forceMove(at(4));
+  crew.mind = null;
+  warden.tick();
+  assert.equal(warden.target, null, "not someone without a mind");
+  (await import("../src/game/mind")).mindInitialize(crew);
   const burn = crew.getFireLoss();
   warden.tick();
   assert.equal(warden.target, crew, "it sees them");

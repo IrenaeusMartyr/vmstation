@@ -27,9 +27,15 @@ import type { Player } from "../net/player";
 import { movementRemap } from "../net/input";
 import { secretsLogs } from "./secrets_logs";
 import { log, LogCategory } from "../log";
-import { pick, rand } from "../game/util";
+import { pick, rand, shuffle, strippedInput } from "../game/util";
 import { mindOf } from "../game/mind";
 import { SSblackbox, FeedbackType } from "../game/blackbox";
+import { prompts } from "../game/input";
+import { AdvanceDisease, VIRUS_SYMPTOM_LIMIT, logVirus, makeSymptom, symptomTypes } from "../game/disease/advance";
+import { forceContractDisease, hasDisease } from "../game/disease/disease";
+import { isStationLevel } from "../game/levels";
+import { keyName } from "../game/investigate";
+import { subtypesOf } from "../engine/typetree";
 
 type Secret = { label: string; rights: number; run(p: Player, value?: string): void | Promise<void> };
 
@@ -107,6 +113,39 @@ async function customPortal(p: Player, s: PortalSettings) {
 }
 
 // ---- the secrets ----
+/** AdminCreateVirus(): an advanced disease of up to six symptoms the admin picks, named, given to someone alive on the station */
+async function adminCreateVirus(user: Player) {
+  let i = VIRUS_SYMPTOM_LIMIT;
+  const D = new AdvanceDisease("/datum/disease/advance", []);
+  const symptoms = ["Done", ...symptomTypes()];
+  do {
+    const symptom = await prompts.choose(user, `Choose a Symptom: Choose a symptom to add (${i} remaining)`, symptoms);
+    if (symptom === null) return;
+    if (symptom === "Done") i = 0;
+    else {
+      const S = makeSymptom(symptom);
+      if (!D.hasSymptom(S)) {
+        D.symptoms.push(S);
+        i -= 1;
+      }
+    }
+  } while (i > 0);
+  if (!D.symptoms.length) return;
+  const newName = strippedInput(await prompts.text(user, "New Name", "Name your new disease.", 1024));
+  if (!newName) return;
+  D.refresh();
+  D.assignName(newName);
+  for (const H of shuffle([...world.mobs].filter((m): m is Human => m instanceof Human && m.stat !== Stat.Dead))) {
+    if (!isStationLevel(H.z)) continue;
+    if (!hasDisease(H, D)) {
+      forceContractDisease(H, D);
+      break;
+    }
+  }
+  messageAdmins(`${keyName(user.mob)} has triggered a custom virus outbreak of ${D.adminDetails()}`);
+  logVirus(`${keyName(user.mob)} has triggered a custom virus outbreak of ${D.adminDetails()}!`);
+}
+
 const SECRETS: Record<string, Secret> = {
   // General
   admin_log: { label: "Admin Log", rights: 0, run: (p) => show(p, "adminlog", "Admin Log", "<b>Admin Log</b><hr>" + (secretsLogs.admin.length ? secretsLogs.admin.map((l) => `<li>${e(l)}</li>`).join("") : "No-one has done anything this round!")) },
@@ -189,10 +228,20 @@ const SECRETS: Record<string, Secret> = {
   } },
   // Fun
   virus: { label: "Trigger a Virus Outbreak", rights: R_FUN, run: async (p) => {
-    const { SSevents } = await import("../game/events/events");
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Virus Outbreak"]);
-    SSevents.trigger("disease_outbreak");
-    messageAdmins(`${p.userkey} triggered a virus outbreak.`);
+    const how = await prompts.alert(p, "Do you want this to be a random disease or do you have something in mind?", "", ["Make Your Own", "Random", "Choose"]);
+    if (how === "Make Your Own") return adminCreateVirus(p);
+    if (how !== "Random" && how !== "Choose") return;
+    let virus: string | null = null;
+    if (how === "Choose") virus = await prompts.choose(p, "BIOHAZARD: Choose the virus to spread", ["/datum/disease", ...subtypesOf("/datum/disease")]);
+    const { adminDiseaseOutbreak } = await import("../game/events/station_events");
+    const E = adminDiseaseOutbreak(virus);
+    // the event waits while the admin decides whether the crew hears of it
+    if (E.announceWhen > 0) {
+      E.processing = false;
+      if ((await prompts.alert(p, "Would you like to alert the crew?", "Alert", ["Yes", "No"])) === "No") E.announceWhen = -1;
+      E.processing = true;
+    }
   } },
   monkey: { label: "Turn all humans into monkeys", rights: R_FUN, run: async (p) => {
     SSblackbox.recordFeedback(FeedbackType.NestedTally, "admin_secrets_fun_used", 1, ["Monkeyize All Humans"]);

@@ -315,3 +315,16 @@ Welcome to /vm/station!
 - **bugfix** igniters, sparkers and welders heat as much air as they're supposed to.
 - **rscadd** you can hug the box of hugs.
 - **bugfix** chicken nuggets taste like "chicken".
+- **bugfix** animals and other mobs without a HUD of their own don't get the human one.
+- **bugfix** constructs have their own pull and health icons, and swarmers' buttons are where they belong.
+- **tweak** abilities on a cooldown count down on their buttons. the regal rat and the sentient disease use them.
+- **bugfix** a worn ID card looks like an ID card.
+- **bugfix** a shuttle that lands keeps its own floors. the syndicate infiltrator isn't parked on snow any more.
+- **bugfix** the AI's displays show its face, not nothing: blank until it logs in, the blue screen when it dies. friend computer toggles.
+- **bugfix** random events are checked every two seconds like they should be, not once a minute.
+- **bugfix** ocular wardens, brass skewers and pinpointers keep up like they should.
+- **bugfix** spell cards don't home in. they never did.
+- **bugfix** a dissected body stays dissected.
+- **rscadd** an AI that serves Ratvar can convert its cyborgs from the robotics console.
+- **rscadd** admins can make their own virus, or pick one, when they trigger an outbreak.
+- **bugfix** leaving a mob does what it should: bots reset, the AI's displays go dark, morgue trays light up or go out, and a ghost who left a body isn't dragged back when its mind is moved.

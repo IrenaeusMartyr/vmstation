@@ -2745,9 +2745,14 @@ export class Living extends Mob {
   resistRestraints() {}
 
   // ---- hud ----
+  /** /datum/hud: a mob without a hud_type of its own sees its action buttons, its alerts and nothing else */
   override hudData(): HudPacket {
+    return { kind: "none", actions: this.actionButtons(), alerts: this.thrownAlerts(), screenObjs: this.providedScreenObjs() };
+  }
+  /** What the carbon HUDs (the monkey's) show of any living mob */
+  protected livingHudFields(): HudPacket {
     return {
-      kind: "simple",
+      kind: "none",
       intent: this.intent,
       health: this.healthHud(),
       pulling: !!this.pulling,

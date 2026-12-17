@@ -461,9 +461,18 @@ export class VoidTorch extends Flare {
   }
   send(user: Mob, item: Item, to: Mob | null) {
     if (this.destroyed || !user.adjacent(this) || (user instanceof Living && user.incapacitated())) return;
-    if (!(to instanceof Living)) return user.toChat("<span class='cult italic'>You require a destination!</span>");
-    if (to.stat === Stat.Dead) return user.toChat(`<span class='cult italic'>${e(to.name)} has died!</span>`);
-    if (!isCultist(to)) return user.toChat(`<span class='cult italic'>${e(to.name)} is not a follower of the Geometer!</span>`);
+    if (!(to instanceof Living)) {
+      user.toChat("<span class='cult italic'>You require a destination!</span>");
+      return log(LogCategory.Game, "Void torch failed - no target");
+    }
+    if (to.stat === Stat.Dead) {
+      user.toChat(`<span class='cult italic'>${e(to.name)} has died!</span>`);
+      return log(LogCategory.Game, "Void torch failed  - target died");
+    }
+    if (!isCultist(to)) {
+      user.toChat(`<span class='cult italic'>${e(to.name)} is not a follower of the Geometer!</span>`);
+      return log(LogCategory.Game, "Void torch failed - target was deconverted");
+    }
     if (user.holds(item)) return user.toChat(`<span class='cult italic'>${e(item.name)} must be on a surface in order to teleport it!</span>`);
     if (!item.loc?.isTurf() || !user.adjacent(item)) return;
     user.toChat(`<span class='cult italic'>You ignite ${e(item.name)} with ${e(this.name)}, turning it to ash, but through the torch's flames you see that ${e(item.name)} has reached ${e(to.name)}!</span>`);
