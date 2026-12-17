@@ -72,6 +72,7 @@ import { keyName } from "../investigate";
 import { messageAdmins } from "../announce";
 import { INVISIBILITY_MAXIMUM } from "../machinery/camera_advanced";
 import type { Overlay } from "@vmstation/shared";
+import { hasIconState } from "../../engine/iconpaths";
 import { cleaningElementClean } from "../effects/cleaning";
 
 
@@ -994,7 +995,8 @@ export class AI extends Silicon implements SpeechComposer {
 
   override updateIconState() {
     const base = this.core.startsWith("llm:") ? this.core.slice(4) : this.core === "ai" ? this.coreDisplay : `ai-${this.core}`;
-    this.iconState = this.stat === Stat.Dead ? `${base}_dead` : base;
+    const dead = `${base}_dead`;
+    this.iconState = this.stat !== Stat.Dead ? base : hasIconState(this.icon, dead) ? dead : "ai_dead";
   }
 
   /** Moving the eye around instead of the core */

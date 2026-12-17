@@ -12,6 +12,10 @@ rsync -a --delete "$SRC/config/title_screens/" "$HERE/client/public/assets/title
 rsync -a "$SRC/config/" "$HERE/server/data/original-config/"
 rsync -a "$SRC/html/changelogs/" "$HERE/server/data/changelogs/" 2>/dev/null || true
 cp "$SRC/html/changelog.html" "$HERE/server/data/changelog-original.html" 2>/dev/null || true
+# pictures the windows show: stamps on paper, the ChemMaster's pills, the pAI's grid and the changelog's icons
+rsync -a "$SRC/icons/stamp_icons/" "$HERE/client/public/assets/stamp_icons/"
+rsync -a "$SRC/icons/UI_Icons/Pills/" "$HERE/client/public/assets/pill_icons/"
+rsync -a --exclude="mapbase1024.png" --exclude="dna_*.png" --exclude="*_button.png" --include="*.png" --exclude="*" "$SRC/html/" "$HERE/client/public/assets/html/"
 echo "assets copied. sound: $(du -sh "$HERE/client/public/assets/sound" | cut -f1)"
 # goon stuff is CC BY-NC-SA, keep their license next to it
 mkdir -p "$HERE/client/public/assets/goon"

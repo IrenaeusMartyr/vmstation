@@ -100,6 +100,10 @@ def convert(src, dst_png, dst_json):
     return len(out_states)
 
 
+# plain pictures that types use as their icon. the rest of the .pngs are for windows (copy-assets.sh)
+PLAIN_ICONS = ("icons/blank_title.png",)
+
+
 def main():
     if len(sys.argv) != 3:
         print(__doc__)
@@ -111,10 +115,10 @@ def main():
     for top in ("icons", "goon"):
         for dirpath, _, files in os.walk(os.path.join(root, top)):
             for fn in files:
-                if not fn.endswith(".dmi"):
+                if not fn.endswith(".dmi") and os.path.join(top, fn) not in PLAIN_ICONS:
                     continue
                 src = os.path.join(dirpath, fn)
-                rel = os.path.relpath(src, root)[:-4]  # strip .dmi
+                rel = os.path.relpath(src, root)[:-4]  # strip .dmi or .png
                 try:
                     states += convert(src, os.path.join(out, rel + ".png"), os.path.join(out, rel + ".json"))
                     total += 1

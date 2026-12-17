@@ -174,7 +174,11 @@ export class MechChassis extends MechaPart {
   private updateParent(p: Path) {
     const step = p.steps[this.index - 1];
     if (step.desc) this.desc2 = step.desc;
-    this.iconState = step.iconState ?? `${p.baseIcon}${this.index - 1}`;
+    // The H.O.N.K has no icons for its steps, only the one for a finished frame
+    if (this.isType("/obj/item/mecha_parts/chassis/honker")) {
+      this.icon = "icons/mecha/mech_construct";
+      this.iconState = "honker_chassis";
+    } else this.iconState = step.iconState ?? `${p.baseIcon}${this.index - 1}`;
     this.updateIcon();
   }
 

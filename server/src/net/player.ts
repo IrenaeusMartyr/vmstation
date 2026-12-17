@@ -538,8 +538,9 @@ export class Player {
     else this.send(S2C.fx, pkt);
   }
 
-  sendProgress(target: number, ms: number) {
-    this.send(S2C.fx, { kind: "flick", target, state: "progress", duration: ms });
+  /** A progress bar over something, `id` telling it from others there; no duration is one that failed */
+  sendProgress(target: number, ms: number, id = 0) {
+    this.send(S2C.fx, { kind: "flick", id, target, state: "progress", duration: ms });
   }
 
   private inputRequests = new Map<number, (text: string | null) => void>();

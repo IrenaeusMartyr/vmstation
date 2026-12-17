@@ -1,6 +1,5 @@
 // Empty hands against species.dm, human_defense.dm, carbon_defense.dm and living_defense.dm: hugs and shakes, checking
-// yourself over, CPR, grabbing, punches and kicks, the shove into walls, people, tables and the open with a gun's grip
-// loosening, a cigarette knocked out of someone's mouth, and a monkey's paw (the bite, the disarm, the hug)
+// yourself over, CPR, grabbing, punches and kicks, the disarm that pushes, breaks a grip or takes what's held, a cigarette knocked out of someone's mouth, and a monkey's paw (the bite, the disarm, the hug)
 import { test } from "node:test";
 import assert from "node:assert";
 
@@ -113,42 +112,30 @@ test("hand to hand", async () => {
   b.setParalyzed(0);
   b.updateMobility();
 
-  // ---- shoves ----
+  // ---- disarms: a quarter push them down, the next third take something off them, and nobody is moved ----
   a.intent = Intent.Disarm;
-  // into someone behind them: both go down
-  const c = human(2, 0);
-  b.attackHand(a);
-  assert.ok(b.knockdownUntil > Date.now() && c.knockdownUntil > Date.now(), "both knocked down");
-  assert.ok(said(/shoves .* into /), "shoved into them");
-  c.qdel();
-  // shoving someone already down kicks them onto their side
-  b.attackHand(a);
-  assert.ok(b.paralyzedUntil > Date.now() && said(/onto their side/), "kicked onto their side");
-  b.setKnockdown(0);
-  b.setParalyzed(0);
-  b.updateMobility();
-  // into the open, holding a gun: the grip loosens, then a second shove drops it
-  b.forceMove(at(1, 0));
-  b.clearShoveSlowdown();
   const gun = world.spawn<any>("/obj/item/gun/ballistic/automatic/pistol", null);
   b.putInHands(gun);
+  Math.random = () => 0.99;
   b.attackHand(a);
-  assert.equal(b.getTurf(), at(2, 0), "pushed back a tile");
-  assert.ok(b.movespeedModifiers.has("SHOVE") && said(/grip on the .* loosens/), "slowed and loosened");
-  b.forceMove(at(1, 0));
+  assert.ok(b.isHolding(gun) && said(/attempted to disarm/), "a miss");
+  Math.random = () => 0.5;
   b.attackHand(a);
-  assert.ok(!b.isHolding(gun) && said(/drops the /), "dropped it");
-  b.clearShoveSlowdown();
-  assert.ok(!b.movespeedModifiers.has("SHOVE"), "the slowdown passes");
-  b.forceMove(at(1, 0));
-  // onto a table
-  const table = world.spawn<any>("/obj/structure/table", at(2, 0));
+  assert.ok(!b.isHolding(gun) && said(/has disarmed/), "dropped it");
+  const dog = world.spawn<any>("/mob/living/simple_animal/pet/dog/corgi", at(1, 1));
+  b.startPulling(dog);
+  assert.equal(b.pulling, dog);
   b.attackHand(a);
-  assert.ok(b.knockdownUntil > Date.now() && said(/onto the /), "onto the table");
-  table.qdel();
+  assert.ok(!b.pulling && said(/broken .* grip on/), "their grip broken");
+  dog.qdel();
+  assert.ok(b.knockdownUntil <= Date.now(), "still standing");
+  Math.random = () => 0;
+  b.attackHand(a);
+  Math.random = r;
+  assert.ok(b.knockdownUntil > Date.now() && said(/has pushed/), "pushed down");
+  assert.equal(b.getTurf(), at(1, 0), "where they were");
   b.setKnockdown(0);
   b.updateMobility();
-  b.forceMove(at(1, 0));
 
   // ---- a cigarette knocked out of their mouth ----
   const cig = world.spawn<any>("/obj/item/clothing/mask/cigarette", null);

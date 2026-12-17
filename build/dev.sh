@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dev mode: one server on one port. the client is served live from source (vite hot reload),
+# dev mode: one server on one port. the client is served live from source (vite: styles change at once, code on a refresh),
 # and the server restarts itself when a round ends. server/shared/config changes need a restart by hand.
 # uses .env.testing (dev login on, MiniStation). open the url it prints.
 set -euo pipefail

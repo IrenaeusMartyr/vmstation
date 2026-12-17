@@ -222,7 +222,7 @@ registerWindow("chemmaster", (c) => {
   if (!d.condi) {
     const styles = h("div", { class: "row" }, ...(d.pillStyles ?? []).map((p: any) => {
       const state = /data-state='([^']+)'/.exec(p.htmltag)?.[1] ?? "";
-      return h("button", { class: p.id == d.chosenPillStyle ? "selected" : "", onclick: () => c.act("pillStyle", { id: p.id }) }, iconImg("icons/obj/chemical", state, { size: 32 }));
+      return h("button", { class: p.id == d.chosenPillStyle ? "selected" : "", onclick: () => c.act("pillStyle", { id: p.id }) }, h("img", { src: `/assets/pill_icons/${state}.png` }));
     }));
     c.body.append(h("div", { class: "section" }, h("h3", null, "Pills, Bottles and Patches"), styles,
       d.isPillBottleLoaded ? h("div", null, h("button", { onclick: () => c.act("ejectp") }, "Eject"), ` ${d.pillBotContent}/${d.pillBotMaxContent}`) : h("span", { class: "average" }, "No Pillbottle"),

@@ -1,6 +1,6 @@
 // runs the game server for build/dev.sh. starts it again when a round ends (exit code 77) like build/run.sh does, and
 // after a crash once server/shared code or the .env settings change. a change never restarts a running server: that
-// would end the round. client changes are hot reloaded by vite
+// would end the round. the client's styles are reloaded by vite as they change, its code when the page is refreshed
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

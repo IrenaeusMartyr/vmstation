@@ -6,6 +6,13 @@ import { browserTimezone } from "../ui/schedule";
 
 type Handler = (payload: any) => void;
 
+/** How long a dropped connection has to come back before it counts as lost (ms): until then it is tried at once, then
+ * every second, and the player isn't told */
+export const RECONNECT_GRACE = 3000;
+const QUICK_RETRY = 1000;
+/** The first try after the server said it is rebooting */
+const REBOOT_RETRY = 1500;
+
 /** This is the web admin panel's page (/admin), not the game's */
 export const IN_PANEL = document.body.classList.contains("admin-page");
 
@@ -17,15 +24,19 @@ class Net {
   noReconnect = false;
   status: "connecting" | "connected" | "reconnecting" | "dead" = "connecting";
   onStatus: (s: Net["status"], detail?: string) => void = () => {};
-  /** Reconnect attempts since we last had a connection, and when the next one fires (for the overlay countdown) */
+  /** The server said it is rebooting for the next round */
+  rebooting = false;
+  /** When the connection dropped, until it is back */
+  private droppedAt: number | null = null;
+  /** Reconnect attempts since the connection was given up for lost, and when the next one fires (for the overlay countdown) */
   attempts = 0;
   nextRetryAt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** try again in `ms`. the delay backs off a bit so a dead server doesn't get hammered */
-  private retry(ms: number) {
+  private retry(ms: number, quick = false) {
     if (this.retryTimer) clearTimeout(this.retryTimer);
-    this.attempts++;
+    if (!quick) this.attempts++;
     this.nextRetryAt = Date.now() + ms;
     this.retryTimer = setTimeout(() => void this.connect(), ms);
   }
@@ -85,13 +96,16 @@ class Net {
         return;
       }
       this.setStatus("reconnecting", /fetch|network|json/i.test(msg) ? "the server isn't answering yet" : msg);
-      this.retry(Math.min(15_000, 2000 + this.attempts * 1000));
+      const quick = !this.rebooting && this.droppedAt !== null && Date.now() - this.droppedAt < RECONNECT_GRACE;
+      this.retry(quick ? QUICK_RETRY : Math.min(15_000, 2000 + this.attempts * 1000), quick);
     }
   }
 
   private attach(room: Room) {
     this.room = room;
     this.attempts = 0;
+    this.droppedAt = null;
+    this.rebooting = false;
     // The server holds no seat for a dropped connection: coming back is an ordinary join with a new ticket (retry())
     room.reconnection.enabled = false;
     this.setStatus("connected");
@@ -107,8 +121,10 @@ class Net {
         this.setStatus("dead", "you logged in somewhere else");
         return;
       }
+      this.droppedAt = Date.now();
       this.setStatus("reconnecting");
-      this.retry(1500);
+      if (this.rebooting) this.retry(REBOOT_RETRY);
+      else this.retry(0, true);
     });
   }
 

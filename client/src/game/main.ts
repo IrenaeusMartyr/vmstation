@@ -7,7 +7,7 @@ import "../styles/goonchat-dark.css";
 import Phaser from "phaser";
 import { S2C, C2S, type FramePacket, type ChatMessage, type HudPacket, type StatTab, type LobbyPacket, type UIWindowPacket, type SoundPacket, type FxPacket, type RadialPacket, type HelloPacket, type RunechatPacket, type ClientPrefsPacket, type ContextPacket } from "@vmstation/shared";
 import { h, clear } from "../ui/dom";
-import { net } from "./net";
+import { net, RECONNECT_GRACE } from "./net";
 import { MapScene, mapHooks } from "./map";
 import { chat } from "./chat";
 import { stat } from "./stat";
@@ -129,18 +129,36 @@ function hideOverlay() {
   overlayTimer = null;
 }
 showOverlay("Connecting to the station...", "Loading Space Station 13");
-let rebooting = false;
+/** A dropped connection waiting out RECONNECT_GRACE: the game stays on the screen, stopped, until it is back or this fires */
+let graceTimer: number | null = null;
+let lostDetail: string | undefined;
+function endGrace() {
+  if (graceTimer) window.clearTimeout(graceTimer);
+  graceTimer = null;
+}
 net.onStatus = (s, detail) => {
   if (s === "connected") {
+    endGrace();
     hideOverlay();
     sound.stopAll();
     chat.doneLoading();
-    rebooting = false;
   } else if (s === "reconnecting") {
-    showOverlay(rebooting ? "The server is rebooting for the next round..." : "Connection lost. Reconnecting...", detail ?? "hang tight, you'll be back in a sec", { retry: true, signin: true });
-    scene?.clearAll();
-  } else if (s === "dead") showOverlay("Disconnected.", detail ?? "", { signin: true });
+    lostDetail = detail;
+    if (overlay.style.display === "none" && !net.rebooting) {
+      graceTimer ??= window.setTimeout(() => {
+        graceTimer = null;
+        showLost();
+      }, RECONNECT_GRACE);
+    } else showLost();
+  } else if (s === "dead") {
+    endGrace();
+    showOverlay("Disconnected.", detail ?? "", { signin: true });
+  }
 };
+function showLost() {
+  showOverlay(net.rebooting ? "The server is rebooting for the next round..." : "Connection lost. Reconnecting...", lostDetail ?? "hang tight, you'll be back in a sec", { retry: true, signin: true });
+  scene?.clearAll();
+}
 
 // ---- phaser ----
 const game = new Phaser.Game({
@@ -286,7 +304,7 @@ net.on(S2C.radial, (r: RadialPacket) => scene?.radial.apply(r));
 net.on(S2C.runechat, (r: RunechatPacket) => scene?.runechat(r));
 net.on(S2C.kicked, (k: { reason: string; reconnect?: boolean; banned?: boolean }) => {
   if (k.reconnect) {
-    rebooting = true;
+    net.rebooting = true;
     return;
   }
   net.noReconnect = true;
@@ -330,7 +348,7 @@ document.addEventListener("visibilitychange", stopFlash);
 // ---- changelog, shown when you join if there's something new ----
 async function showChangelog() {
   const md = await fetch("/api/changelog").then((r) => r.text());
-  windows.open({ id: "changelog", kind: "markdown", title: "Changelog", width: 560, height: 520, data: { md } });
+  windows.open({ id: "changelog", kind: "changelog", title: "Changelog", width: 560, height: 520, data: { md } });
   // Read: remember it for this player on the server, and un-bold the button
   if (hello?.changelogHash && hello.lastChangelog !== hello.changelogHash) {
     hello.lastChangelog = hello.changelogHash;
@@ -381,7 +399,21 @@ export function renderMarkdown(md: string): HTMLElement {
   }
   return out;
 }
-registerWindow("markdown", (c) => c.body.append(renderMarkdown(String(c.data.md ?? ""))));
+// The changelog (html/changelog.css): each change has its kind's picture instead of the word
+registerWindow("changelog", (c) => {
+  const log = renderMarkdown(String(c.data.md ?? ""));
+  log.classList.add("changelog");
+  for (const change of log.querySelectorAll("li")) {
+    const kind = change.firstElementChild;
+    if (kind?.tagName !== "B" || change.firstChild !== kind || !/^[a-z_]+$/.test(kind.textContent ?? "")) continue;
+    change.className = kind.textContent!;
+    change.title = kind.textContent!;
+    kind.remove();
+  }
+  const link = (href: string, text: string) => h("a", { href, target: "_blank", rel: "noopener" }, text);
+  log.append(h("p", { class: "lic" }, "Some icons by ", link("https://p.yusukekamiyamane.com/", "Yusuke Kamiyamane"), ". All rights reserved. Licensed under a ", link("https://creativecommons.org/licenses/by/3.0/", "Creative Commons Attribution 3.0 License"), "."));
+  c.body.append(log);
+});
 
 
 // Browsers don't let you play audio until you click something

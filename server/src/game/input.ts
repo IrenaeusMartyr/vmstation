@@ -22,10 +22,15 @@ const FILE_PIECE = 32768;
 const MAX_FILE = 16 * 1024 * 1024;
 const pendingFiles = new Map<Asked, (piece: string, name: string) => void>();
 
+/** The alert() window: wide enough for its message, and as tall as that takes */
+const ALERT_WIDTH = 380;
+const ALERT_LINE = 55;
+const alertHeight = (message: string) => Math.min(500, 110 + 18 * message.split("\n").reduce((lines, l) => lines + Math.max(1, Math.ceil(l.length / ALERT_LINE)), 0));
+
 /** Replaceable, so tests can answer for the player */
 export const prompts = {
-  /** input() as anything in list */
-  choose: (user: Asked, title: string, options: string[]): Promise<string | null> => {
+  /** input() as anything in list, or, given its title and message, an alert() with the options as its buttons */
+  choose: (user: Asked, title: string, options: string[], alert?: { title: string; message: string }): Promise<string | null> => {
     const p = clientOf(user);
     if (!p) return Promise.resolve(null);
     pendingChoices.get(user)?.(null);
@@ -35,7 +40,8 @@ export const prompts = {
         if (v !== null && !options.includes(v)) refused(p, "answers that were not among a prompt's options");
         resolve(v !== null && options.includes(v) ? v : null);
       });
-      p.openWindow({ id: "picker:inputprompt", kind: "picker", title, width: 320, height: 300, data: { ui: "inputprompt", action: "pick", arg: "v", options: options.map((o) => ({ id: o, name: o })) } });
+      if (alert) p.openWindow({ id: "alert:inputprompt", kind: "alert", title: alert.title, width: ALERT_WIDTH, height: alertHeight(alert.message), data: { ui: "inputprompt", action: "pick", arg: "v", message: alert.message, buttons: options } });
+      else p.openWindow({ id: "picker:inputprompt", kind: "picker", title, width: 320, height: 300, data: { ui: "inputprompt", action: "pick", arg: "v", options: options.map((o) => ({ id: o, name: o })) } });
     });
   },
   /** input() as text, with the default it starts with */
@@ -89,7 +95,7 @@ export const prompts = {
     });
   },
   /** alert(): a question with a few buttons; null if dismissed */
-  alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons),
+  alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons, { title, message: prompt }),
   /** askuser(): a question in a window of its own, beside whatever else is being asked; the button pressed, or null if
    * it was closed or the time (in milliseconds) ran out */
   askuser: (user: Asked, message: string, title: string, buttons: string[], timeout = 600_000): Promise<string | null> => {

@@ -14,7 +14,7 @@ import type { Projectile } from "../combat/weapons";
 import type { Reagent } from "../reagents/reagent";
 import type { GasMixture } from "../atmos/gas";
 import { Stat, Intent } from "../../engine/mob";
-import { escapeHtml as e, ON_BORDER_1 } from "../../engine/atom";
+import { escapeHtml as e } from "../../engine/atom";
 import { BodyCover, FlagsInv, SLOT_BACK, SLOT_BELT, SLOT_EARS, SLOT_EYES, SLOT_FEET, SLOT_GLOVES, SLOT_HEAD, SLOT_ICLOTHING, SLOT_ID, SLOT_MASK, SLOT_NECK, SLOT_OCLOTHING, SLOT_POCKET, SLOT_DENYPOCKET, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_BULKY } from "../../engine/item";
 import { NODROP } from "../../engine/mob";
 import { MovementType } from "../../engine/movable";
@@ -22,7 +22,6 @@ import { world } from "../../engine/world";
 import { subtypesOf, resolvedVars, typeExists, parentOf } from "../../engine/typetree";
 import { hasIconState } from "../../engine/iconpaths";
 import { Trait, SPECIES_TRAIT } from "../../engine/traits";
-import { CARDINALS, dirTo, turnAround } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
 import { settings } from "../../config";
 import { pick, prob, pTheir, rand } from "../util";
@@ -90,17 +89,11 @@ const ATTACK_EFFECT_SLASH = "slash";
 const ATTACK_EFFECT_CLAW = "claw";
 const ATTACK_EFFECT_SMASH = "smash";
 const ATTACK_EFFECT_DISARM = "disarm";
-const SHOVE_KNOCKDOWN_SOLID = 30;
-const SHOVE_KNOCKDOWN_HUMAN = 30;
-const SHOVE_KNOCKDOWN_TABLE = 30;
-const SHOVE_KNOCKDOWN_COLLATERAL = 10;
-const SHOVE_CHAIN_PARALYZE = 40;
-const SHOVE_SLOWDOWN_LENGTH = 30;
-const SHOVE_SLOWDOWN_STRENGTH = 0.85;
-/** MOVESPEED_ID_SHOVE */
-export const MOVESPEED_ID_SHOVE = "SHOVE";
-/** GLOB.shove_disarming_types */
-const SHOVE_DISARMING_TYPE = "/obj/item/gun";
+/** The percentage of disarms that push someone down, and of those that at least take something off them */
+const DISARM_PUSH_CHANCE = 25;
+const DISARM_CHANCE = 60;
+/** How long the push knocks them down, in deciseconds */
+const DISARM_KNOCKDOWN = 40;
 /** GLOB.hit_appends: what a stun punch knocks out of someone mid-sentence */
 export const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
 
@@ -988,7 +981,7 @@ export class Species {
   /** spec_fully_heal() */
   specFullyHeal(_H: Human) {}
 
-  /** The target's block and the attacker's martial art before a grab, punch or shove; true when one dealt with it */
+  /** The target's block and the attacker's martial art before a grab, punch or disarm; true when one dealt with it */
   private preempted(user: Human, target: Human, intent: Intent): boolean {
     const out = { handled: false };
     world.events.emit("martialAttack", user, target, intent, out);
@@ -1083,90 +1076,43 @@ export class Species {
   /** spec_unarmedattacked() */
   specUnarmedattacked(_user: Human, _target: Human) {}
 
-  /** disarm(): the shove */
+  /** disarm(): pushed to the floor, or made to lose what they're pulling or holding, or nothing. Nobody is moved */
   disarm(user: Human, target: Human): boolean {
     if (this.preempted(user, target, Intent.Disarm)) return false;
     if (user.resting || user.knockdownUntil > Date.now()) return false;
     if (user === target) return false;
-    if (user.loc === target.loc) return false;
     user.doAttackAnimation(target, null, ATTACK_EFFECT_DISARM);
-    target.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
     if (target.slots.w_uniform) world.events.emit("touched", target.slots.w_uniform, user, null);
     world.events.emit("humanDisarmHit", target, user, user.zoneSelected);
-    const targetOldturf = target.loc as Turf | null;
-    if (!targetOldturf?.isTurf() || !user.loc) return false;
-    const shoveDir = dirTo(user.loc.x, user.loc.y, targetOldturf.x, targetOldturf.y);
-    const targetShoveTurf = targetOldturf.getStep(shoveDir);
-    let targetCollateralHuman: Human | null = null;
-    let targetTable: Atom | null = null;
-    let targetDisposalBin: Atom | null = null;
-    // Used to check if a shove is blocked so that if it is knockdown logic can be applied
-    let shoveBlocked = false;
-    // Thank you based whoneedsspace
-    targetCollateralHuman = (targetShoveTurf?.contents.find((a) => a.isType("/mob/living/carbon/human")) as Human | undefined) ?? null;
-    if (targetCollateralHuman) shoveBlocked = true;
-    else {
-      target.step(shoveDir);
-      if (target.getTurf() === targetOldturf) {
-        targetTable = targetShoveTurf?.contents.find((a) => a.isType("/obj/structure/table")) ?? null;
-        targetDisposalBin = targetShoveTurf?.contents.find((a) => a.isType("/obj/machinery/disposal/bin")) ?? null;
-        shoveBlocked = true;
-      }
-    }
-    if (target.knockdownUntil > Date.now() && target.paralyzedUntil <= Date.now()) {
-      target.paralyze(SHOVE_CHAIN_PARALYZE);
-      target.visibleMessage(`<span class='danger'>${e(user.name)} kicks ${e(target.name)} onto their side!</span>`, `<span class='danger'>${e(user.name)} kicks you onto your side!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-      target.addTimer(() => target.setKnockdown(0), SHOVE_CHAIN_PARALYZE);
-      logCombat(user, target, "kicks", "onto their side (paralyzing)");
-    }
-    if (shoveBlocked && !target.isShoveKnockdownBlocked() && !target.buckledTo) {
-      let directionalBlocked = false;
-      // Directional checks to make sure that we're not shoving through a windoor or something like that
-      if ((CARDINALS as readonly number[]).includes(shoveDir)) {
-        const targetTurf = target.getTurf();
-        const blocks = (T: Turf | null | undefined, dir: number) => !!T?.contents.some((O) => O.isType("/obj") && O.flags1 & ON_BORDER_1 && O.dir === dir && O.density);
-        directionalBlocked = blocks(targetTurf, shoveDir);
-        // Make sure that we don't run the exact same check twice on the same tile
-        if (!directionalBlocked && targetTurf !== targetShoveTurf) directionalBlocked = blocks(targetShoveTurf, turnAround(shoveDir));
-      }
-      if ((!targetTable && !targetCollateralHuman) || directionalBlocked) {
-        target.knockdown(SHOVE_KNOCKDOWN_SOLID);
-        user.visibleMessage(`<span class='danger'>${e(user.name)} shoves ${e(target.name)}, knocking them down!</span>`, `<span class='danger'>You shove ${e(target.name)}, knocking them down!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        logCombat(user, target, "shoved", "knocking them down");
-      } else if (targetTable) {
-        target.knockdown(SHOVE_KNOCKDOWN_TABLE);
-        user.visibleMessage(`<span class='danger'>${e(user.name)} shoves ${e(target.name)} onto the ${e(targetTable.name)}!</span>`, `<span class='danger'>You shove ${e(target.name)} onto the ${e(targetTable.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        // 1 speed throws with no spin are basically just forcemoves with a hard collision check
-        target.throwAt(targetTable, 1, 1, null, false);
-        logCombat(user, target, "shoved", `onto ${targetTable.name} (table)`);
-      } else if (targetCollateralHuman) {
-        target.knockdown(SHOVE_KNOCKDOWN_HUMAN);
-        targetCollateralHuman.knockdown(SHOVE_KNOCKDOWN_COLLATERAL);
-        user.visibleMessage(`<span class='danger'>${e(user.name)} shoves ${e(target.name)} into ${e(targetCollateralHuman.name)}!</span>`, `<span class='danger'>You shove ${e(target.name)} into ${e(targetCollateralHuman.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        logCombat(user, target, "shoved", `into ${targetCollateralHuman.name}`);
-      } else if (targetDisposalBin) {
-        target.knockdown(SHOVE_KNOCKDOWN_SOLID);
-        target.forceMove(targetDisposalBin);
-        user.visibleMessage(`<span class='danger'>${e(user.name)} shoves ${e(target.name)} into the ${e(targetDisposalBin.name)}!</span>`, `<span class='danger'>You shove ${e(target.name)} into the ${e(targetDisposalBin.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-        logCombat(user, target, "shoved", `into ${targetDisposalBin.name} (disposal bin)`);
-      }
+    const us = e(user.name), them = e(target.name);
+    const affecting = target.getBodypart(ranZone(user.zoneSelected));
+    const roll = rand(1, 100);
+    if (roll <= DISARM_PUSH_CHANCE) {
+      target.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+      target.visibleMessage(`<span class='danger'>${us} has pushed ${them}!</span>`, `<span class='userdanger'>${us} has pushed you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+      applyEffectKnockdown(target, DISARM_KNOCKDOWN, target.runArmorCheck(affecting?.bodyZone ?? "chest", "melee", "Your armor prevents your fall!", "Your armor softens your fall!"));
+      void target.forcesay(HIT_APPENDS);
+      logCombat(user, target, "disarmed", "pushing them to the ground");
       return true;
     }
-    user.visibleMessage(`<span class='danger'>${e(user.name)} shoves ${e(target.name)}!</span>`, `<span class='danger'>You shove ${e(target.name)}!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-    let targetHeldItem = target.getActiveHeld();
-    let knockedItem = false;
-    if (!targetHeldItem?.isType(SHOVE_DISARMING_TYPE)) targetHeldItem = null;
-    if (!target.movespeedModifiers.has(MOVESPEED_ID_SHOVE)) {
-      target.addMovespeedModifier(MOVESPEED_ID_SHOVE, SHOVE_SLOWDOWN_STRENGTH);
-      if (targetHeldItem) target.visibleMessage(`<span class='danger'>${e(target.name)}'s grip on the ${e(targetHeldItem.name)} loosens!</span>`, `<span class='danger'>Your grip on the ${e(targetHeldItem.name)} loosens!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-      target.addTimer(() => target.clearShoveSlowdown(), SHOVE_SLOWDOWN_LENGTH);
-    } else if (targetHeldItem) {
-      target.dropItemToGround(targetHeldItem);
-      knockedItem = true;
-      target.visibleMessage(`<span class='danger'>${e(target.name)} drops the ${e(targetHeldItem.name)}!!</span>`, `<span class='danger'>You drop the ${e(targetHeldItem.name)}!!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    if (roll <= DISARM_CHANCE) {
+      const held = target.getActiveHeld();
+      let lost = "";
+      if (target.pulling) {
+        target.visibleMessage(`<span class='warning'>${us} has broken ${them}'s grip on ${e(target.pulling.name)}!</span>`);
+        lost = `breaking their grip on ${target.pulling.name}`;
+        target.stopPulling();
+      } else if (held && target.dropItemToGround(held)) {
+        target.visibleMessage(`<span class='danger'>${us} has disarmed ${them}!</span>`, `<span class='userdanger'>${us} has disarmed you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+        lost = `removing ${held.name}`;
+      }
+      target.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
+      logCombat(user, target, "disarmed", lost);
+      return true;
     }
-    const appendMessage = targetHeldItem ? (knockedItem ? `causing them to drop ${targetHeldItem.name}` : `loosening their grip on ${targetHeldItem.name}`) : "";
-    logCombat(user, target, "shoved", appendMessage);
+    target.playSound("sound/weapons/punchmiss.ogg", 25, true, -1);
+    target.visibleMessage(`<span class='danger'>${us} attempted to disarm ${them}!</span>`, `<span class='userdanger'>${us} attempted to disarm you!</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
+    logCombat(user, target, "attempted to disarm");
     return true;
   }
 

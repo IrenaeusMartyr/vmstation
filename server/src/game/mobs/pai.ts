@@ -883,7 +883,7 @@ export class Pai extends Silicon {
       #leftmenu a { color: #CCCCCC; } #leftmenu a:hover { color: #CC3333; }
       #rightmenu { color: #CCCCCC; background-color:#555555; width: 200px; min-height: 340px; right: 10px; position: absolute; }
       #rightmenu a { color: #CCCCCC; } #rightmenu a:hover { color: #CC3333; }
-      </style><div id="header">pAI OS</div><div id="content"><div id="leftmenu">${leftPart}</div><div id="rightmenu">${rightPart}</div></div>`;
+      </style><div style="min-height: 100%; background-image: url('/assets/html/paigrid.png')"><div id="header">pAI OS</div><div id="content"><div id="leftmenu">${leftPart}</div><div id="rightmenu">${rightPart}</div></div></div>`;
     this.client?.openWindow({ id: "pai:interface", kind: "browse", title: "pAI OS", width: 640, height: 480, data: { html } });
     this.temp = null;
   }

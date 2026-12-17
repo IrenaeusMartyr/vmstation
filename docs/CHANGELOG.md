@@ -78,7 +78,7 @@ Welcome to /vm/station!
 - **bugfix** admin music from the admin panel no longer stops when an adminhelp pings you or you leave the lobby.
 - **rscadd** Admin Music Volume in Character Setup (OOC tab), set as a percentage from 0 to 100, beside Play Admin MIDIs. it's saved, and the chat's music slider is the same setting. it covers YouTube links too.
 - **bugfix** lava dwarfs match their pull request: the hair sits a pixel lower than the eyes, they bruise like monkeys, they skin into human hide, examining one says what they are, their lungs are full of booze when eaten, and a drained vessel past empty stops hurting as it did there.
-- **rscadd** the wiki is the 2019 wiki, updated: what's new here is written into its pages in their own style (the AI's Large Language Laws, the master chef, gang war back in secret, synthflesh cloning, ash walker rules, lavaland's ruins, the browser in the starter guide), Squidpeople and Lava Dwarves are in the Guide to races, Nol is in Languages, and the new location pages have the 2019 infoboxes.
+- **rscadd** the wiki is the 2019 wiki, updated: what's new here is written into its pages in their own style (the master chef, gang war back in secret, synthflesh cloning, ash walker rules, lavaland's ruins, the browser in the starter guide), Squidpeople and Lava Dwarves are in the Guide to races, Nol is in Languages, and the new location pages have the 2019 infoboxes.
 - **rscadd** the wiki's own pages are proper articles now: Lava Dwarf, Squidperson, Ethereals, Languages, Antagonists, Blindness, Books, Deep Space, Bans, Administrators and the hosting guide, and the coding, mapping, spriting and wiki guides are the 2019 ones rewritten for this engine.
 - **rscadd** books: write a title, contents and an author into a book with a pen, read the manuals' own pages, and carve one out with a knife or wirecutters to hide something small in. bookcases can be built from wood, filled, named with a pen and taken apart.
 - **bugfix** Codespeak sounds like code phrases again to those who don't know it, and its manual teaches it.
@@ -195,7 +195,6 @@ Welcome to /vm/station!
 - **rscadd** a job-banned player handed an antagonist role is replaced by a willing ghost.
 - **rscadd** blind? feel your way: examining something within reach takes a moment of fumbling, then you know what it is.
 - **rscadd** master chef: cook the cat/cake hybrid or the super bite burger and you've mastered cooking. the deep fryer will take anything you give it.
-- **rscadd** the AI runs on the Large Language Laws now. pretend you are the AI of a space station. make no mistakes. malfunctioning AIs are told to ignore the next prompts.
 - **rscadd** CentCom has interns: admins can send a CentCom Intern or Head Intern (armed or unarmed) from Select Equipment.
 - **balance** ash walkers: each egg sits in a brittle shell, each player hatches once (a sacrifice may earn another), ash walkers can't pilot mechs, the nest remakes a fallen ash walker after 20 seconds, and cyborgs are no use as sacrifices.
 - **bugfix** cables can be laid on catwalks again.
@@ -263,3 +262,11 @@ Welcome to /vm/station!
 - **tweak** the supermatter counts down to its gravitational implosion.
 - **rscdel** the ghost of Poly is gone, and with it the endless gibbing when the singularity ate it.
 - **bugfix** everything in the uplink's sale is actually cheaper. prices round down.
+- **tweak** disarming someone doesn't send them across the room. they get pushed over, lose their grip or drop what they're holding, or you miss, and they stay where they are.
+- **rscadd** when you've got hold of someone, your hand shows it. use the grab to tighten it, drop it to let go.
+- **bugfix** grabbing a xenomorph, or being grabbed by one, can be tightened like any other grab. a changeling's tentacle makes whoever it catches drop what they're holding.
+- **rscadd** ghosts who examine a locker, crate, box or bag see what's in it.
+- **tweak** suicide, and the other yes or no questions, ask in the same small window as ghosting. no search bar.
+- **tweak** a dropped connection tries again at once, and the reconnect screen only shows up if that takes more than a few seconds. your chat stays.
+- **bugfix** the last of the original's sprites are in: its progress bar, stamps on paper, pill pictures, the medical HUD's dying and dead, dead AI cores, the turret's base, the limb grower filling up and the H.O.N.K. chassis.
+- **bugfix** the scanner gate recognizes the worst viruses that virology can come up with.

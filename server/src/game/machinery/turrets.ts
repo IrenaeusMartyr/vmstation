@@ -3,6 +3,7 @@
 // threat assessment checks records, weapon authorisation, mindshields and anyone who attacked it, and an unlocked
 // panel sets which. Turrets can be built from a frame with an energy gun, moved with a wrench, salvaged when
 // broken, controlled from a turret control panel, and taken over by a silicon with hacking software.
+import type { Overlay } from "@vmstation/shared";
 import { turnDir } from "@vmstation/shared";
 import { BulletAct, EmpProtect } from "../../engine/atom";
 import { world } from "../../engine/world";
@@ -162,6 +163,12 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     if (this.stat & BROKEN) this.iconState = `${this.baseIconState}_broken`;
     else if (!(this.stat & NOPOWER) && this.powered()) this.iconState = this.on && this.raised ? `${this.baseIconState}_${this.mode === TURRET_LETHAL ? "lethal" : "stun"}` : `${this.baseIconState}_off`;
     else this.iconState = `${this.baseIconState}_unpowered`;
+  }
+
+  /** The plate it rises out of */
+  override buildOverlays(): Overlay[] {
+    const base: Overlay[] = this.hasCover ? [{ icon: "icons/obj/turrets", state: "basedark", layer: -1 }] : [];
+    return [...base, ...super.buildOverlays()];
   }
 
   // ---- the panel ----

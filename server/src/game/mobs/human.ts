@@ -154,12 +154,6 @@ export const DISGUST_LEVEL_GROSS = 25;
 
 /** GLOB.hit_appends: what a stun punch knocks out of someone mid-sentence */
 export const HIT_APPENDS = ["-OOF", "-ACK", "-UGH", "-HRNK", "-HURGH", "-GLORF"];
-// The shove (combat.dm)
-const MOVESPEED_ID_SHOVE = "SHOVE";
-/** GLOB.shove_disarming_types: what a second shove knocks out of someone's hand */
-const SHOVE_DISARMING_TYPE = "/obj/item/gun";
-/** BLOCKS_SHOVE_KNOCKDOWN: clothing that keeps a shove against something solid from knocking the wearer down */
-const BLOCKS_SHOVE_KNOCKDOWN = 1 << 10;
 
 /** How cuff_resist() gets them off: worked off over their breakout time, broken in five seconds, or broken at once */
 export enum CuffBreak {
@@ -593,7 +587,7 @@ export class Carbon extends Living {
     if (target.isType("/obj/screen")) return;
     let thrownThing: Movable | null = null;
     const I = this.getActiveHeld();
-    if (!I) {
+    if (!I || I === this.heldGrab) {
       if (this.pulling instanceof Living && this.grabState >= GRAB_AGGRESSIVE) {
         const throwableMob = this.pulling;
         if (!throwableMob.buckledTo) {
@@ -3045,21 +3039,6 @@ export class Human extends Carbon {
     world.events.emit("meleeHit", this, I, user, affecting?.bodyZone ?? checkZone(user.zoneSelected));
   }
 
-  /** is_shove_knockdown_blocked(): anything worn (but the pockets) with BLOCKS_SHOVE_KNOCKDOWN */
-  isShoveKnockdownBlocked(): boolean {
-    for (const s of ["head", "wear_mask", "wear_suit", "w_uniform", "back", "gloves", "shoes", "belt", "s_store", "glasses", "ears", "wear_id"] as SlotName[]) {
-      const C = this.slots[s] as (Item & { clothingFlags?: number }) | null;
-      if (C?.isType("/obj/item/clothing") && (C.clothingFlags ?? 0) & BLOCKS_SHOVE_KNOCKDOWN) return true;
-    }
-    return false;
-  }
-  /** clear_shove_slowdown() */
-  clearShoveSlowdown() {
-    this.removeMovespeedModifier(MOVESPEED_ID_SHOVE);
-    const active = this.getActiveHeld();
-    if (active?.isType(SHOVE_DISARMING_TYPE)) this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} regains their grip on the ${escapeHtml(active.name)}!</span>`, `<span class='warning'>You regain your grip on the ${escapeHtml(active.name)}</span>`, undefined, undefined, COMBAT_MESSAGE_RANGE);
-  }
-
   /** attack_paw(): help shakes; disarm always drops what's held, or (for a monkey with no player, or now and then)
    *  tackles or pins; a bite only gets through what can be injected through, and past the shields */
   override attackPaw(M: Mob): boolean {
@@ -3091,6 +3070,7 @@ export class Human extends Carbon {
       }
     }
     const zone = affecting?.bodyZone ?? BODY_ZONE_CHEST;
+    if (M.limbDestroyer) this.dismemberingStrike(M, zone);
     // Thick suits can stop monkey bites
     if (this.canInject(M, true, zone)) {
       // a successful bite, which handles the disease contraction
@@ -3604,6 +3584,8 @@ export class Human extends Carbon {
     const rider = target as Living;
     this.buckleLying = lying;
     this.ride.riderHolds = targetHandsNeeded > 0;
+    // The arm that has hold of them is the one that carries them
+    if (handsNeeded && this.heldGrab && this.pulling === target) this.stopPulling();
     if (handsNeeded && !this.ride.equipInhands(this, handsNeeded, rider)) {
       this.visibleMessage(`<span class='warning'>${us} can't get a grip on ${them} because their hands are full!</span>`, `<span class='warning'>You can't get a grip on ${them} because your hands are full!</span>`);
       return false;

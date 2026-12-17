@@ -812,6 +812,7 @@ export class Wrestling extends MartialArt {
     if (this.checkStreak(A, D)) return true;
     if (A.pulling === D) return true;
     A.startPulling(D);
+    A.holdGrab();
     D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} gets ${escapeHtml(D.name)} in a cinch!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} gets you in a cinch!</span>`, undefined, D);
     D.stun(rand(60, 100));
     logc(A, D, "cinched");
@@ -994,7 +995,7 @@ const ART_CTORS: Record<string, () => MartialArt> = {
 export const newArt = (id: string) => ART_CTORS[id]?.() ?? null;
 
 /** What a blocked unarmed attempt is called, by intent (species grab(), harm() and disarm()) */
-const BLOCKED_ATTEMPT: Partial<Record<Intent, string>> = { [Intent.Grab]: "grab attempt", [Intent.Harm]: "attack", [Intent.Disarm]: "shoving attempt" };
+const BLOCKED_ATTEMPT: Partial<Record<Intent, string>> = { [Intent.Grab]: "grab attempt", [Intent.Harm]: "attack", [Intent.Disarm]: "disarm attempt" };
 
 // The species' grab(), harm() and disarm(): a pacifist won't harm, the target may block, then the attacker's art acts
 world.events.on("martialAttack", (A: Mob, D: Human, intent: Intent, out: { handled: boolean }) => {

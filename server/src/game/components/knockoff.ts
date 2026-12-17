@@ -1,5 +1,5 @@
-// The knockoff component (datums/components/knockoff.dm): something worn that a shove may knock off its wearer, now
-// only cigarettes, nine times in ten when the shover aims at the mouth while it's in the mask slot
+// The knockoff component (datums/components/knockoff.dm): something worn that a disarm may knock off its wearer, now
+// only cigarettes, nine times in ten when the attacker aims at the mouth while it's in the mask slot
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";

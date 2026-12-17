@@ -117,7 +117,7 @@ export class ShuttleScrambler extends Machinery {
   }
   override attackHand(user: Mob) {
     if (!this.active) {
-      user.client?.openWindow({ id: `picker:scrambler${this.id}`, kind: "picker", title: "Scrambler", width: 340, height: 180, data: { ui: "scrambler", action: "on", arg: "c", extra: { s: this.id }, options: [{ id: "yes", name: "Turning the scrambler on will make the shuttle trackable by GPS. Turn it on" }] } });
+      user.client?.openWindow({ id: `alert:scrambler${this.id}`, kind: "alert", title: "Scrambler", width: 380, height: 160, data: { ui: "scrambler", action: "on", arg: "c", extra: { s: this.id }, message: "Turning the scrambler on will make the shuttle trackable by GPS. Are you sure you want to do it?", buttons: ["Yes", "Cancel"] } });
       return true;
     }
     this.dumpLoot(user);
@@ -167,7 +167,7 @@ export class ShuttleScrambler extends Machinery {
 
 registerUI("scrambler", (p, _a, params) => {
   const s = world.get(Number(params.s));
-  if (s instanceof ShuttleScrambler && !s.active && p.mob && p.mob.adjacent(s)) s.toggleOn(p.mob);
+  if (s instanceof ShuttleScrambler && !s.active && params.c === "Yes" && p.mob && p.mob.adjacent(s)) s.toggleOn(p.mob);
 });
 
 // ---- the booty locator ----

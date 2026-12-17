@@ -440,7 +440,7 @@ export class BeeBox extends Structure {
       this.visibleMessage(any ? `<span class='danger'>${e(user.name)} disturbs the bees!</span>` : `<span class='danger'>${e(user.name)} disturbs the ${e(this.name)} to no effect!</span>`);
       return true;
     }
-    user.client?.openWindow({ id: `picker:apiary${this.id}`, kind: "picker", title: "Apiary", width: 300, height: 200, data: { ui: "apiary", action: "pick", arg: "opt", extra: { box: this.id }, options: [{ id: "frame", name: "Remove a Honey Frame" }, { id: "queen", name: "Remove the Queen Bee" }, { id: "cancel", name: "Cancel" }] } });
+    user.client?.openWindow({ id: `alert:apiary${this.id}`, kind: "alert", title: "Apiary", width: 420, height: 130, data: { ui: "apiary", action: "pick", arg: "opt", extra: { box: this.id }, message: "What action do you wish to perform?", buttons: ["Remove a Honey Frame", "Remove the Queen Bee", "Cancel"] } });
     return true;
   }
   removeFrame(user: Mob) {
@@ -506,8 +506,8 @@ registerUI("apiary", (p, _action, params) => {
   const box = world.get(Number(params.box));
   const user = p.mob;
   if (!(box instanceof BeeBox) || !user || !user.adjacent(box)) return;
-  if (params.opt === "frame") box.removeFrame(user);
-  else if (params.opt === "queen") box.removeQueen(user);
+  if (params.opt === "Remove a Honey Frame") box.removeFrame(user);
+  else if (params.opt === "Remove the Queen Bee") box.removeQueen(user);
 });
 
 registerType("/mob/living/simple_animal/hostile/poison/bees", Bee);

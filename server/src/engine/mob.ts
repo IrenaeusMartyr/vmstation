@@ -365,8 +365,17 @@ export class Mob extends Movable {
     return false;
   }
 
+  private grip = 0;
   /** grab_state: how hard we hold what we pull */
-  grabState = 0;
+  get grabState(): number {
+    return this.grip;
+  }
+  set grabState(state: number) {
+    this.grip = state;
+    this.gripChanged();
+  }
+  /** The grip on what we pull was set */
+  protected gripChanged(): void {}
   /** set_pull_offsets() and reset_pull_offsets(): where whoever we pull is drawn */
   setPullOffsets(_M: Mob, _grabState?: number): void {}
   resetPullOffsets(_M: Mob, _override = false): void {}
@@ -927,6 +936,7 @@ export class Mob extends Movable {
   private startDoAfter(kind: DoAfterKind, deciseconds: number, target: Atom | null, opts: { needHands?: boolean; ignoreMove?: boolean; extraChecks?: () => boolean; uninterruptible?: boolean }): Promise<boolean> {
     return new Promise((resolve) => {
       const d: DoAfter = {
+        id: ++lastDoAfter,
         kind,
         end: Date.now() + deciseconds * 100,
         start: Date.now(),
@@ -943,7 +953,7 @@ export class Mob extends Movable {
       };
       this.doAfters.push(d);
       world.doAfters.add(this);
-      this.client?.sendProgress(target?.id ?? this.id, deciseconds * 100);
+      this.client?.sendProgress(target?.id ?? this.id, deciseconds * 100, d.id);
     });
   }
 
@@ -953,7 +963,7 @@ export class Mob extends Movable {
       const fail = d.kind === DoAfterKind.Mob ? this.doMobFails(d) : this.doAfterFails(d);
       if (fail || now >= d.end) {
         this.doAfters.splice(this.doAfters.indexOf(d), 1);
-        if (fail) this.client?.sendProgress(d.target?.id ?? this.id, 0);
+        if (fail) this.client?.sendProgress(d.target?.id ?? this.id, 0, d.id);
         d.resolve(!fail);
       }
     }
@@ -1216,7 +1226,11 @@ export const enum DoAfterKind {
   Mob,
 }
 
+let lastDoAfter = 0;
+
 export interface DoAfter {
+  /** Which progress bar is its own */
+  id: number;
   kind: DoAfterKind;
   end: number;
   start: number;

@@ -22,7 +22,7 @@ import { resolvedVars, typeExists, defineType } from "../../engine/typetree";
 import { Structure } from "../objects/structures";
 import { Living, registerScreenAlert } from "../mobs/living";
 import { Human } from "../mobs/human";
-import { Observer } from "../mobs/observer";
+import { Observer, notifyGhosts } from "../mobs/observer";
 import { Silicon, AI, Cyborg, POWER_REQ_CLOCKCULT, POWER_REQ_ALL } from "../mobs/silicon";
 import { AntagDatum, AntagTeam, allAntags, allTeams, registerAntag } from "./antag";
 import { SpecialRole } from "./roles";
@@ -1247,8 +1247,8 @@ export class Ratvar extends ClockworkStructure {
     for (const p of world.players) {
       p.mob?.toChat(`<span class='ratvar'>${text2ratvar("ONCE AGAIN MY LIGHT SHINES AMONG THESE PATHETIC STARS")}</span>`);
       p.playSoundLocal({ file: "sound/effects/ratvar_reveal.ogg", volume: 100 });
-      if (p.mob instanceof Observer) p.mob.toChat(`<span class='ghostalert'>The Justiciar's light calls to you! Reach out to Ratvar in ${e(this.getTurf()?.area.name ?? "the station")} to be granted a shell to spread his glory!</span>`);
     }
+    notifyGhosts(`The Justiciar's light calls to you! Reach out to Ratvar in ${e(this.getTurf()?.area.name ?? "the station")} to be granted a shell to spread his glory!`, { source: this, overlay: { icon: "icons/effects/clockwork_effects", state: "ratvar_alert" } });
     // The shuttle comes, for all the good it'll do
     SSshuttle.request(null, "", false, 0);
   }

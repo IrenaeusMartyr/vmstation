@@ -15,34 +15,16 @@ import { Living } from "../mobs/living";
 import { Human } from "../mobs/human";
 import { securityRecordOf, CriminalStatus } from "../datacore";
 import { naniteOf } from "../research/nanites";
-import { diseasesOf } from "../disease/disease";
+import { checkVirus, diseaseSeverityValue, DISEASE_SEVERITIES } from "../disease/disease";
 import { getOrgan } from "../medical/organs";
 import { prompts } from "../input";
 import { updateUIs, type UIHost } from "../ui";
 
 const MODES = ["Off", "Mindshield", "Nanites", "Disease", "Guns", "Wanted", "Species", "Nutrition"];
-const SEVERITIES = ["Positive", "Harmless", "Minor", "Medium", "Harmful", "Dangerous", "BIOHAZARD"];
-/** get_disease_severity_value(): 1 to 7, or nothing for a severity it doesn't know */
-const severityValue = (s: string | null | undefined) => (s && SEVERITIES.includes(s) ? SEVERITIES.indexOf(s) + 1 : 0);
 /** Some species are not scannable, like abductors (too unknown), androids (too artificial) or skeletons (too magic) */
 const SPECIES: Record<string, string> = { Human: "/datum/species/human", Lizardperson: "/datum/species/lizard", Flyperson: "/datum/species/fly", Plasmaman: "/datum/species/plasmaman", Jellyperson: "/datum/species/jelly", Podperson: "/datum/species/pod", Golem: "/datum/species/golem", Zombie: "/datum/species/zombie" };
 const NUTRITION_LEVEL_FAT = 600;
 const NUTRITION_LEVEL_STARVING = 150;
-
-/** check_virus(): the most severe disease a scanner can see */
-function checkVirus(m: Living): string | null {
-  let threat = 0;
-  let severity: string | null = null;
-  for (const inf of diseasesOf(m)) {
-    if (inf.def.hidden) continue;
-    const v = severityValue(inf.def.severity);
-    if (!threat || v > threat) {
-      threat = v;
-      severity = inf.def.severity;
-    }
-  }
-  return severity;
-}
 
 /** is_species() is an istype check, so every golem counts as a golem and every slime person as a jellyperson */
 function isSpecies(h: Human, want: string) {
@@ -145,7 +127,7 @@ export class ScannerGate extends Machinery implements UIHost {
         break;
       }
       case "Disease":
-        if (severityValue(checkVirus(m)) >= severityValue(this.diseaseThreshold)) beep = true;
+        if (diseaseSeverityValue(checkVirus(m)) >= diseaseSeverityValue(this.diseaseThreshold)) beep = true;
         break;
       case "Species":
         if (m instanceof Human) {
@@ -187,7 +169,7 @@ export class ScannerGate extends Machinery implements UIHost {
     let html = `<div class='statusDisplay'><b>Scanning mode:</b> ${opts("set_mode", MODES, this.scangateMode)}<br>`;
     html += `<b>Scan for:</b> <a href='#' data-act='toggle_reverse'>${this.reverse ? "No match" : "Match"}</a></div><div class='statusDisplay'>`;
     if (this.scangateMode === "Nanites") html += `<b>Nanite cloud:</b> ${this.naniteCloud || "Any"} <a href='#' data-act='set_nanite_cloud'>Set</a>`;
-    else if (this.scangateMode === "Disease") html += `<b>Disease threshold:</b> ${opts("set_disease_threshold", SEVERITIES, this.diseaseThreshold)}`;
+    else if (this.scangateMode === "Disease") html += `<b>Disease threshold:</b> ${opts("set_disease_threshold", DISEASE_SEVERITIES, this.diseaseThreshold)}`;
     else if (this.scangateMode === "Species") html += `<b>Target species:</b> ${opts("set_target_species", Object.keys(SPECIES), speciesName)}`;
     else if (this.scangateMode === "Nutrition") html += `<b>Target nutrition:</b> ${opts("set_target_nutrition", ["Starving", "Obese"], this.detectNutrition === NUTRITION_LEVEL_STARVING ? "Starving" : "Obese")}`;
     else html += "No further settings.";
@@ -199,7 +181,7 @@ export class ScannerGate extends Machinery implements UIHost {
     const v = String(params.v ?? "");
     if (action === "set_mode" && MODES.includes(v)) this.scangateMode = v;
     else if (action === "toggle_reverse") this.reverse = !this.reverse;
-    else if (action === "set_disease_threshold" && SEVERITIES.includes(v)) this.diseaseThreshold = v;
+    else if (action === "set_disease_threshold" && DISEASE_SEVERITIES.includes(v)) this.diseaseThreshold = v;
     else if (action === "set_nanite_cloud") return this.setNaniteCloud(user);
     else if (action === "set_target_species" && SPECIES[v]) this.detectSpecies = SPECIES[v];
     else if (action === "set_target_nutrition" && (v === "Starving" || v === "Obese")) this.detectNutrition = v === "Starving" ? NUTRITION_LEVEL_STARVING : NUTRITION_LEVEL_FAT;

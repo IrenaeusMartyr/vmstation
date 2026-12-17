@@ -1,4 +1,5 @@
 // /mob/living - mobs that can get hurt, which is most of them.
+import type { Grab } from "../items/grab";
 import { investigateLog, InvestigateSubject, keyName } from "../investigate";
 import { ReagentMethod } from "../reagents/reagent";
 import { getSafeBlood, BLOOD_VOLUME_BAD, BLOOD_VOLUME_MAXIMUM, type BloodData } from "../reagents/blood_types";
@@ -95,6 +96,8 @@ export const GRAB_PASSIVE = 0;
 export const GRAB_AGGRESSIVE = 1;
 export const GRAB_NECK = 2;
 export const GRAB_KILL = 3;
+/** DEFIB_TIME_LIMIT: how long after death a heart can be shocked back, in seconds */
+export const DEFIB_TIME_LIMIT = 900;
 const GRAB_PIXEL_SHIFT_PASSIVE = 6;
 const GRAB_PIXEL_SHIFT_AGGRESSIVE = 12;
 const GRAB_PIXEL_SHIFT_NECK = 16;
@@ -276,8 +279,8 @@ export class Living extends Mob {
   onFire = false;
   fireStacks = 0;
   bodytemperature = BODYTEMP_NORMAL;
-  /** Grab state on whatever we're pulling */
-  override grabState = GRAB_PASSIVE;
+  /** The grab in the hand that has hold of whoever we're pulling */
+  heldGrab: Grab | null = null;
   /** now_pushing: partway through swapping places with or shoving something */
   nowPushing = false;
   /** Last time someone attacked us, for logs/hud */
@@ -2265,6 +2268,7 @@ export class Living extends Mob {
     if (user === this || this.anchored || !user.loc?.isTurf()) return false;
     if (!user.pulling || user.pulling !== this) {
       user.startPulling(this, supressMessage);
+      user.holdGrab();
       return false;
     }
     if (!(this.statusFlags & StatusFlag.CanPush) || this.hasTrait(Trait.PushImmune)) {
@@ -2391,9 +2395,30 @@ export class Living extends Mob {
 
   override stopPulling() {
     if (this.pulling instanceof Living) this.resetPullOffsets(this.pulling);
+    const grab = this.heldGrab;
+    this.heldGrab = null;
     this.grabState = GRAB_PASSIVE;
     super.stopPulling();
+    grab?.qdel();
     this.updateHud();
+  }
+
+  /** A player who has hold of somebody by hand has the grab in it, in the active hand if it is free */
+  holdGrab() {
+    if (this.heldGrab || !this.client || !(this.pulling instanceof Living) || !this.held.includes(null)) return;
+    const grab = world.spawn<Grab>("/obj/item/grab", null);
+    grab.grabber = this;
+    this.heldGrab = grab;
+    grab.updateIcon();
+    if (!this.putInHands(grab, false)) {
+      this.heldGrab = null;
+      grab.qdel();
+    }
+  }
+  /** Dragging somebody takes no hand; holding on any harder does */
+  protected override gripChanged() {
+    if (this.grabState > GRAB_PASSIVE) this.holdGrab();
+    this.heldGrab?.updateIcon();
   }
 
   /** client/Move(): the checks that can stop a step, confusion that turns it, and the walking cadence */

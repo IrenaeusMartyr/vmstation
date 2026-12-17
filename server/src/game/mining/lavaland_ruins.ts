@@ -181,7 +181,7 @@ export class LegionGate extends NecropolisGate {
       p.playSoundLocal({ file: "sound/creatures/legion_spawn.ogg", volume: 100 });
       flashColor(p.mob, "#FF0000", 50);
     }
-    notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump" });
+    notifyGhosts(`Legion has been released in the ${e(t.area.name)}!`, { source: this, action: "jump", overlay: { icon: "icons/effects/effects", state: "legiondoor" } });
     return true;
   }
 }

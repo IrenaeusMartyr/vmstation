@@ -43,8 +43,7 @@ export const ORGAN_ZONE: Record<string, "head" | "chest"> = {
 /** Organs process (decay) on SSobj, which fires every two seconds in the original */
 export const SSorgans = Master.add(new ProcessingSubsystem("Organs", 20, 41));
 
-/** DEFIB_TIME_LIMIT: how long after death a heart can be shocked back, in seconds */
-export const DEFIB_TIME_LIMIT = 900;
+export { DEFIB_TIME_LIMIT } from "../mobs/living";
 
 export class Organ extends Item {
   override type = "/obj/item/organ";

@@ -16,7 +16,7 @@ import { Living } from "../mobs/living";
 import type { Mecha } from "../mecha/mecha";
 import { Carbon, Human } from "../mobs/human";
 import { SimpleAnimal } from "../mobs/simple";
-import { Observer } from "../mobs/observer";
+import { Observer, notifyGhosts } from "../mobs/observer";
 import { Airlock } from "../machinery/airlock";
 import { Stack } from "../items/items";
 import { SSshuttle } from "../shuttle/emergency";
@@ -263,7 +263,7 @@ export class NarsieLarge extends Narsie {
       p.playSoundLocal({ file: "sound/creatures/narsie_rises.ogg", volume: 100 });
     }
     const area = this.getTurf()?.area;
-    if (area) for (const p of world.players) if (p.mob instanceof Observer) p.toChat(`<span class='ghostalert'>Nar'Sie has risen in ${e(area.name)}. Reach out to the Geometer to be given a new shell for your soul.</span>`);
+    if (area) notifyGhosts(`Nar'Sie has risen in ${/^[A-Z]/.test(area.name) ? "" : "the "}${e(area.name)}. Reach out to the Geometer to be given a new shell for your soul.`, { source: this, action: "attack", overlay: { icon: "icons/effects/cult_effects", state: "ghostalertsie" } });
     this.spawnAnimation();
   }
   /** Ghosts who touch her get a Harvester body */

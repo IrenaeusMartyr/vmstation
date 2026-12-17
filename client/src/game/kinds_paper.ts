@@ -4,7 +4,6 @@
 // stamps are positioned in % of the page so they land where you clicked
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
-import { iconDataUrl } from "./icons";
 
 const FONTS: Record<string, string> = { typewriter: "'Courier New', monospace", cursive: "'Brush Script MT', 'Segoe Script', cursive", serif: "Georgia, serif", sans: "Verdana, sans-serif" };
 const SIZES: Record<string, string> = { small: "0.8em", large: "1.4em", huge: "2em" };
@@ -92,9 +91,7 @@ registerWindow("paper", (c) => {
     c.act("field", { field: Number(field.dataset.field) });
   });
   for (const s of d.stamps) {
-    const img = h("img", { style: `position:absolute; left:${s.x}%; top:${s.y}%; transform: translate(-50%, -50%) rotate(${s.rot}deg); width:96px; height:96px; image-rendering:pixelated; opacity:.85; pointer-events:none` }) as HTMLImageElement;
-    void iconDataUrl("icons/obj/bureaucracy", s.state).then((u) => { if (u) img.src = u; });
-    page.append(img);
+    page.append(h("img", { src: `/assets/stamp_icons/large_${s.state.replace(/^paper_/, "")}.png`, style: `position:absolute; left:${s.x}%; top:${s.y}%; transform: translate(-50%, -50%) rotate(${s.rot}deg); image-rendering:pixelated; opacity:.85; pointer-events:none` }));
   }
   if (d.stamp) {
     page.addEventListener("click", (e) => {

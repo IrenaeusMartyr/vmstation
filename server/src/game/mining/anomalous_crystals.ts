@@ -211,7 +211,7 @@ export class HelpersCrystal extends AnomalousCrystal {
   }
   override attackGhost(user: Mob) {
     if (!this.readyToDeploy || !(user instanceof Observer)) return false;
-    user.client?.openWindow({ id: `picker:lightgeist${this.id}`, kind: "picker", title: "Become a Lightgeist? (Warning, You can no longer be cloned!)", width: 300, height: 160, data: { ui: "lightgeist", action: "join", arg: "choice", extra: { crystal: this.id }, options: [{ id: "Yes", name: "Yes" }, { id: "No", name: "No" }] } });
+    user.client?.openWindow({ id: `alert:lightgeist${this.id}`, kind: "alert", title: "", width: 380, height: 160, data: { ui: "lightgeist", action: "join", arg: "choice", extra: { crystal: this.id }, message: "Become a Lightgeist? (Warning, You can no longer be cloned!)", buttons: ["Yes", "No"] } });
     return true;
   }
   becomeHelper(ghost: Observer) {

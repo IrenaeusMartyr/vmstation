@@ -612,3 +612,20 @@ Tested by `test/fifteenth_round.test.ts`, and tried in the game with a browser.
 | Found while testing: an uplink item "0% off" | ✅ | A sale's price was rounded to the nearest telecrystal, so a 2 TC item could stay at 2. `round()` with one argument rounds down in the original. |
 
 Tested by `test/sixteenth_round.test.ts`, and the tooltips and windows tried in the game with a browser as the AI.
+
+## Seventeenth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| The "connection lost" screen comes up for short drops | ✅ | The client tries again at once, and shows the screen only when it's still disconnected after three seconds (`client/src/game/main.ts`). |
+| The chat is wiped when the connection is lost | ✅ | A reconnect keeps the page, and with it the chat. What wiped it was the dev server: Vite reloads the page when its own socket comes back, or when client code changes. It doesn't any more (`keepPage()` in `client/vite.config.ts`): styles still apply at once, and changed code on the next refresh. |
+| Grabbing shows nothing in the hand | ✅ | `items/grab.ts`. A hand that has hold of somebody holds the grab: "Upgrade" while it can tighten, "Kill" at the neck, flashing while strangling. Using it tightens the grip and dropping it lets go. The source in the folder has only the sprites left of this. Dragging by ctrl-click takes no hand until the grip is tightened, and mobs without a player have no grab in hand. |
+| Disarming moves the target | ✅ | The shove of the source in the folder is gone, for the classic disarm: 25% push down, up to 60% break the pull or drop what's held, else a miss. Nobody moves. |
+| Suicide asks in a window with a search | ✅ | It used the list window. It and every other question the original asks with `alert()` use the plain popup that ghosting has (`prompts.alert`). |
+| Help, disarm, grab and harm | ✅ | Every place in the original that looks at the intent was compared. Help, grab and harm between humans match it. Fixed: grabs on and by xenomorphs couldn't be tightened; the changeling tentacle's grab left things in the victim's hands; wrestling's cinch; monkeys in disposal bins; the paws of limb destroyers; and the attack animations of and on xenomorphs. |
+| Ghosts see what containers hold | ✅ | `mobs/ghost_examine.ts`. Examining a closed locker, crate, body bag, box, bag, pocket or machine that stores things lists the contents, and those of the containers in it. Not in the original; the living are told nothing. |
+| Sprites that weren't ported | ✅ | Every icon file was there. Missing were the stamps and pills as pictures for windows, the changelog's and other pages' images, and the blank title screen. |
+| Sprites that were ported but never shown | ✅ | Every state of every icon was looked for in the code. Now used: the original's progress bar, which stacks and flashes red when interrupted; the medical HUD's illness, dying and dead states; the dead AI core; the turret's base; the limb grower filling and emptying; the H.O.N.K. chassis; and the pictures on the Nar'Sie, Ratvar and legion door ghost alerts. The rest are unused in the original too. |
+| Found on the way: the scanner gate missed the worst bred viruses | ✅ | Viruses from the PanD.E.M.I.C. had the two highest severities under names of the port's own, "Dangerous!" and "BIOHAZARD THREAT!", which nothing else knew. They're "Dangerous" and "BIOHAZARD", as in the original. |
+
+Tested by `test/seventeenth_round.test.ts` and `test/hand_to_hand.test.ts`, and tried in the game with a browser: the grab, disarming, the suicide popup, examining as a ghost, and the connection dropping for a moment and for good.

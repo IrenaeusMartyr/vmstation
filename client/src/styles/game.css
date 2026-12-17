@@ -179,3 +179,25 @@ canvas, .stat-atoms, .stat-atom, .stat-tabs, .link-bar { user-select: none; -web
 table.crew { border-collapse: collapse; }
 table.crew td { padding: 0 10px; }
 .crew-health { width: 16px; height: 16px; border: 1px solid #434343; position: relative; top: 2px; display: inline-block; }
+
+/* the changelog (html/changelog.css) */
+.changelog ul { list-style: none; margin: 5px 0; padding: 0; }
+.changelog li { padding: 2px 10px 2px 30px; background-position: 6px 4px; background-repeat: no-repeat; border: 1px solid #444; border-left: 4px solid #999; margin-bottom: 2px; }
+.changelog .lic { font-size: 9px; }
+.changelog .bugfix { background-image: url("/assets/html/bug-minus.png"); }
+.changelog .wip { background-image: url("/assets/html/hard-hat-exclamation.png"); }
+.changelog .tweak { background-image: url("/assets/html/wrench-screwdriver.png"); }
+.changelog .soundadd { background-image: url("/assets/html/music-plus.png"); }
+.changelog .sounddel { background-image: url("/assets/html/music-minus.png"); }
+.changelog .rscdel { background-image: url("/assets/html/cross-circle.png"); }
+.changelog .rscadd { background-image: url("/assets/html/tick-circle.png"); }
+.changelog .imageadd { background-image: url("/assets/html/image-plus.png"); }
+.changelog .imagedel { background-image: url("/assets/html/image-minus.png"); }
+.changelog .spellcheck { background-image: url("/assets/html/spell-check.png"); }
+.changelog .experiment { background-image: url("/assets/html/burn-exclamation.png"); }
+.changelog .refactor { background-image: url("/assets/html/burn-exclamation.png"); }
+.changelog .code_imp { background-image: url("/assets/html/coding.png"); }
+.changelog .config { background-image: url("/assets/html/chrome-wrench.png"); }
+.changelog .admin { background-image: url("/assets/html/ban.png"); }
+.changelog .server { background-image: url("/assets/html/hard-hat-exclamation.png"); }
+.changelog .balance { background-image: url("/assets/html/scales.png"); }

@@ -125,6 +125,7 @@ export class LimbGrower extends Machinery implements UIHost {
       if ((this.reagents.get(SYNTHFLESH)?.volume ?? 0) < cost) return false;
       this.busy = true;
       this.usePowerOnce(Math.max(2000, cost / 5));
+      this.flick("limbgrower_fill");
       this.iconState = "limbgrower_idleon";
       this.updateIcon();
       const category = this.selectedCategory ?? "human";
@@ -151,6 +152,7 @@ export class LimbGrower extends Machinery implements UIHost {
       }
     } else this.visibleMessage("<span class='error'> Something went very wrong and there isnt enough synthflesh anymore!</span>");
     this.busy = false;
+    this.flick("limbgrower_unfill");
     this.iconState = "limbgrower_idleoff";
     this.updateIcon();
     updateUIs(this);

@@ -18,7 +18,7 @@ function load() {
 
 export function dmiPath(p: string | null | undefined): string {
   if (!p) return "";
-  const clean = p.replace(/\.dmi$/i, "");
+  const clean = p.replace(/\.(dmi|png)$/i, "");
   if (!index) load();
   return index!.get(clean.toLowerCase()) ?? clean;
 }

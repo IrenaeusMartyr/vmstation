@@ -530,7 +530,7 @@ export class Eminence extends Mob {
     const ark = clockState.ark;
     if (!ark || ark.recalling) return;
     if (!ark.recallsRemaining) return this.toChat("<span class='warning'>The Ark can no longer recall!</span>");
-    this.client?.openWindow({ id: "picker:emrecall", kind: "picker", title: "Initiate mass recall?", width: 300, height: 160, data: { ui: "eminence", action: "recall", arg: "choice", options: [{ id: "yes", name: "Yes" }, { id: "no", name: "No" }] } });
+    this.client?.openWindow({ id: "alert:emrecall", kind: "alert", title: "Mass Recall", width: 300, height: 130, data: { ui: "eminence", action: "recall", arg: "choice", message: "Initiate mass recall?", buttons: ["Yes", "No"] } });
   }
   override relayMove(dir: number) {
     const here = this.getTurf();
@@ -662,7 +662,7 @@ function dirName(from: Atom, to: Atom) {
 registerUI("eminence", (p, action, params) => {
   const em = p.mob;
   if (!(em instanceof Eminence)) return;
-  if (action === "recall" && params.choice === "yes") {
+  if (action === "recall" && params.choice === "Yes") {
     const ark = clockState.ark;
     if (ark && !ark.destroyed && !ark.recalling && ark.recallsRemaining && ark.objIntegrity > 0) ark.initiateMassRecall();
   } else if (action === "command") {
@@ -962,7 +962,7 @@ export class ConstructChassis extends ClockworkItem {
     if (this.destroyed) return user.toChat("<span class='danger'>You were too late! Better luck next time.</span>"), true;
     const t = this.getTurf();
     if (t) user.forceMove(t);
-    user.client?.openWindow({ id: `picker:chassis${this.id}`, kind: "picker", title: `Become a ${this.constructName}? You can no longer be cloned!`, width: 320, height: 160, data: { ui: "clockchassis", action: "take", arg: "choice", extra: { chassis: this.id }, options: [{ id: "yes", name: "Yes" }, { id: "no", name: "Cancel" }] } });
+    user.client?.openWindow({ id: `alert:chassis${this.id}`, kind: "alert", title: this.constructName, width: 380, height: 160, data: { ui: "clockchassis", action: "take", arg: "choice", extra: { chassis: this.id }, message: `Become a ${this.constructName}? You can no longer be cloned!`, buttons: ["Yes", "Cancel"] } });
     return true;
   }
   spawnFor(ghost: Observer) {
@@ -1006,7 +1006,7 @@ registerUI("clockchassis", (p, _action, params) => {
   const ghost = p.mob;
   const extra = (params.extra ?? {}) as Record<string, unknown>;
   const chassis = [...clockObjects].find((x): x is ConstructChassis => x instanceof ConstructChassis && x.id === Number(extra.chassis));
-  if (!(ghost instanceof Observer) || params.choice !== "yes") return;
+  if (!(ghost instanceof Observer) || params.choice !== "Yes") return;
   if (!chassis) return ghost.toChat("<span class='danger'>You were too late! Better luck next time.</span>");
   chassis.spawnFor(ghost);
 });

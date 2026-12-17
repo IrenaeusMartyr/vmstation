@@ -317,6 +317,10 @@ export class Alien extends Carbon {
 const LEAP_ICON = "icons/mob/alienleap";
 
 export class AlienHumanoid extends Alien {
+  /** do_attack_animation(): claws, unless it's shown as something else */
+  override doAttackAnimation(target: Atom, item: Item | null = null, visualEffectIcon: string | null = "claw") {
+    super.doAttackAnimation(target, item, visualEffectIcon);
+  }
   /** get_standard_pixel_x_offset(): pouncing, a tile to the left */
   override getStandardPixelXOffset(lying = 0): number {
     return this.leaping ? -32 : super.getStandardPixelXOffset(lying);
@@ -615,6 +619,10 @@ export class Larva extends Alien {
   override async stripPanelEquip(_who: Mob, _slot: string, _hand: number | null): Promise<void> {
     this.toChat("<span class='warning'>You don't have the dexterity to do this!</span>");
   }
+  /** do_attack_animation(): teeth, unless it's shown as something else */
+  override doAttackAnimation(target: Atom, item: Item | null = null, visualEffectIcon: string | null = "bite") {
+    super.doAttackAnimation(target, item, visualEffectIcon);
+  }
   /** UnarmedAttack(): attack_larva() */
   override unarmedAttack(A: Atom, _proximity: boolean) {
     attackLarva(A, this);
@@ -797,15 +805,17 @@ function livingAttackAlien(L: Living, M: Alien): boolean {
       L.visibleMessage(`<span class='notice'>${e(M.name)} caresses ${e(L.name)} with its scythe-like arm.</span>`, `<span class='notice'>${e(M.name)} caresses you with its scythe-like arm.</span>`);
       return false;
     case Intent.Grab:
-      M.startPulling(L);
+      void L.grabbedBy(M);
       return false;
     case Intent.Harm:
       if (M.hasTrait(Trait.Pacifism)) {
         M.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
         return false;
       }
+      M.doAttackAnimation(L);
       return true;
     case Intent.Disarm:
+      M.doAttackAnimation(L, null, "disarm");
       return true;
   }
   return false;
@@ -913,6 +923,7 @@ export function attackAlien(A: Atom, M: Alien) {
   }
   if (A instanceof Cyborg && M.intent === Intent.Disarm) {
     if (!A.lying) {
+      M.doAttackAnimation(A, null, "disarm");
       const I = A.getActiveHeld();
       if (I) {
         A.uneqActive();
@@ -999,10 +1010,11 @@ function alienAttackAlien(T: Alien, M: Alien) {
       T.visibleMessage(`<span class='notice'>${e(M.name)} nuzzles ${e(T.name)} trying to wake ${pronounThem(T)} up!</span>`);
       return;
     case Intent.Grab:
-      M.startPulling(T);
+      void T.grabbedBy(M);
       return;
     default:
       if (T.health > 0) {
+        M.doAttackAnimation(T, null, "bite");
         T.playSound("sound/weapons/bite.ogg", 50, true);
         T.visibleMessage(`<span class='danger'>${e(M.name)} bites ${e(T.name)}!</span>`, `<span class='userdanger'>${e(M.name)} bites you!</span>`);
         T.adjustBruteLoss(1);
@@ -1021,12 +1033,15 @@ export function attackLarva(A: Atom, L: Larva) {
   let bit = false;
   if (L.intent === Intent.Help) A.visibleMessage(`<span class='notice'>${e(L.name)} rubs its head against ${e(A.name)}.</span>`, `<span class='notice'>${e(L.name)} rubs its head against you.</span>`);
   else if (L.hasTrait(Trait.Pacifism)) L.toChat("<span class='warning'>You don't want to hurt anyone!</span>");
-  else if (prob(90)) {
-    log(LogCategory.Attack, `${L.userkey ?? "npc"}/${L.name} bit ${A.userkey ?? "npc"}/${A.name}`);
-    A.visibleMessage(`<span class='danger'>${e(L.name)} bites ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)} bites you!</span>`);
-    A.playSound("sound/weapons/bite.ogg", 50, true);
-    bit = true;
-  } else A.visibleMessage(`<span class='danger'>${e(L.name)}'s bite misses ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)}'s bite misses you!</span>`);
+  else {
+    L.doAttackAnimation(A);
+    bit = prob(90);
+    if (bit) {
+      log(LogCategory.Attack, `${L.userkey ?? "npc"}/${L.name} bit ${A.userkey ?? "npc"}/${A.name}`);
+      A.visibleMessage(`<span class='danger'>${e(L.name)} bites ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)} bites you!</span>`);
+      A.playSound("sound/weapons/bite.ogg", 50, true);
+    } else A.visibleMessage(`<span class='danger'>${e(L.name)}'s bite misses ${e(A.name)}!</span>`, `<span class='userdanger'>${e(L.name)}'s bite misses you!</span>`);
+  }
   if (!bit) return;
   if (A instanceof Human) {
     const damage = rand(1, 3);
@@ -1060,9 +1075,9 @@ world.events.on("alienAttackedByHand", (T: Alien, M: Living, result: { handled: 
   if (!(M instanceof Human)) return;
   result.handled = true;
   if (M.intent === Intent.Help) return void T.helpShakeAct(M);
-  if (M.intent === Intent.Grab) return void M.startPulling(T);
+  if (M.intent === Intent.Grab) return void T.grabbedBy(M);
+  M.doAttackAnimation(T, null, M.intent === Intent.Harm ? "punch" : "disarm");
   if (T instanceof Larva) {
-    if (M.intent !== Intent.Harm && M.intent !== Intent.Disarm) return;
     const damage = rand(1, 9);
     if (prob(90)) {
       T.playSound("punch", 25, true);

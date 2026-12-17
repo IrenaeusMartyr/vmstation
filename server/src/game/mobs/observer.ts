@@ -110,6 +110,8 @@ export interface GhostAlert {
   desc: string;
   source: Atom;
   action: "attack" | "jump" | "orbit";
+  /** alert_overlay: shown on it in place of the source's own picture */
+  overlay?: { icon: string; state: string };
   until: number;
 }
 
@@ -471,7 +473,7 @@ export class Observer extends Mob {
     return {
       kind: "ghost",
       ghostButtons: this.prefs()?.ghostHud !== false,
-      alerts: this.ghostAlerts.map((a) => ({ id: a.id, icon: "icons/mob/screen_midnight", state: "template", name: a.name, desc: a.desc, overlay: { icon: a.source.icon, state: a.source.iconState } })),
+      alerts: this.ghostAlerts.map((a) => ({ id: a.id, icon: "icons/mob/screen_midnight", state: "template", name: a.name, desc: a.desc, overlay: a.overlay ?? { icon: a.source.icon, state: a.source.iconState } })),
     };
   }
 
@@ -573,7 +575,7 @@ export function notifyGhostCloning(M: Mob, message: string, sound: string | null
   ghostOf(M)?.notifyCloning(message, sound, source, flashwindow);
 }
 
-export function notifyGhosts(message: string, opts: { sound?: string; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; ignoreKey?: string; flashwindow?: boolean } = {}) {
+export function notifyGhosts(message: string, opts: { sound?: string; enterLink?: string; source?: Atom | null; action?: "attack" | "jump" | "orbit"; header?: string; overlay?: GhostAlert["overlay"]; ignoreKey?: string; flashwindow?: boolean } = {}) {
   const action = opts.action ?? "jump";
   for (const p of world.players) {
     const g = p.mob;
@@ -583,7 +585,7 @@ export function notifyGhosts(message: string, opts: { sound?: string; enterLink?
     g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
     if (opts.sound) p.sendSound({ file: opts.sound, volume: 100 });
     if (opts.flashwindow ?? true) p.windowFlash();
-    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, until: Date.now() + 30000 });
+    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, overlay: opts.overlay, until: Date.now() + 30000 });
   }
 }
 

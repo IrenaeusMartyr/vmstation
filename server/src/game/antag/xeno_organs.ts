@@ -2,6 +2,7 @@
 // special/alien_embryo.dm and items/body_egg.dm). Each alien organ grants its powers to whoever has it, alien or
 // not: the plasma vessel stores plasma and regrows it on weeds, the hive node links to the hivemind, the resin
 // spinner, acid gland, neurotoxin gland and egg sac shape the hive. The embryo grows in a host until a larva bursts out.
+import { prompts } from "../input";
 import { BulletAct } from "../../engine/atom";
 import { world } from "../../engine/world";
 import { escapeHtml as e, type Atom } from "../../engine/atom";
@@ -117,7 +118,7 @@ async function clickPower(user: Carbon, P: AlienPower) {
 async function checkVentBlock(user: Carbon): Promise<boolean> {
   const atmosThing = user.loc?.contents.find((c) => c.isType("/obj/machinery/atmospherics/components/unary"));
   if (!atmosThing) return true;
-  return (await askChoice(user, `Laying eggs and shaping resin here would block access to ${atmosThing.name}. Do you want to continue?`, ["Yes", "No"])) === "Yes";
+  return (await prompts.alert(user, `Laying eggs and shaping resin here would block access to ${atmosThing.name}. Do you want to continue?`, "Blocking Atmospheric Component", ["Yes", "No"])) === "Yes";
 }
 
 // Choices answered through windows

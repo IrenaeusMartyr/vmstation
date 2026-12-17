@@ -157,7 +157,9 @@ export class Monkey extends Carbon {
     if (!super.attackPaw(M)) return false;
     const damZone = pick([BODY_ZONE_CHEST, "l_hand", "r_hand", "l_leg", "r_leg"]);
     const affecting = this.getBodypart(ranZone(damZone)) ?? this.getBodypart(BODY_ZONE_CHEST);
-    if (this.stat !== Stat.Dead) this.applyDamage(rand(1, 5), "brute", affecting?.bodyZone ?? BODY_ZONE_CHEST);
+    const zone = affecting?.bodyZone ?? BODY_ZONE_CHEST;
+    if (M instanceof Living && M.limbDestroyer) this.dismemberingStrike(M, zone);
+    if (this.stat !== Stat.Dead) this.applyDamage(rand(1, 5), "brute", zone);
     return true;
   }
 
@@ -487,7 +489,7 @@ export class Monkey extends Carbon {
           // go get the body
           if (this.adjacent(t) && t.loc?.isTurf()) {
             this.intent = Intent.Grab;
-            this.startPulling(t);
+            void t.grabbedBy(this);
           } else {
             const d = this.dist(t);
             this.frustration = d >= this.lastDist ? this.frustration + 1 : 0;

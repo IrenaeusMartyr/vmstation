@@ -12,7 +12,7 @@ import { classFor, registerType } from "../../engine/registry";
 import { Item, type AttackType } from "../../engine/item";
 import { dirOffset, dirTo } from "@vmstation/shared";
 import { Carbon, Human, type SlotName } from "../mobs/human";
-import { Living, GRAB_AGGRESSIVE } from "../mobs/living";
+import { Living } from "../mobs/living";
 import { regenerateLimb } from "../mobs/bodyparts";
 import { Clothing } from "../items/items";
 import { Shield } from "../combat/shields";
@@ -236,9 +236,8 @@ class TentacleProjectile extends Projectile {
     if (!H.adjacent(C)) return;
     if (H.getActiveHeld() && !H.getInactiveHeld()) H.swapHand();
     if (H.getActiveHeld()) return;
-    H.startPulling(C);
-    H.grabState = GRAB_AGGRESSIVE;
-    C.visibleMessage(`<span class='danger'>${e(H.name)} has grabbed ${e(C.name)} aggressively!</span>`, `<span class='userdanger'>${e(H.name)} has grabbed you aggressively!</span>`, undefined, C);
+    void C.grabbedBy(H);
+    void C.grippedBy(H, true);
   }
 
   /** tentacle_stab(): impaled on the first sharp thing in hand */

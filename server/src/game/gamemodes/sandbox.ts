@@ -23,7 +23,7 @@ let autoclose = false;
 let sandboxActive = false;
 
 // items that shouldn't spawn on the floor because they would bug or act weird
-const SPAWN_FORBIDDEN = ["/obj/item/tk_grab", "/obj/item/implant", "/obj/item/assembly", "/obj/item/onetankbomb", "/obj/item/pda/ai", "/obj/item/smallDelivery", "/obj/item/projectile", "/obj/item/borg/sight", "/obj/item/borg/stun", "/obj/item/robot_module"];
+const SPAWN_FORBIDDEN = ["/obj/item/tk_grab", "/obj/item/grab", "/obj/item/implant", "/obj/item/assembly", "/obj/item/onetankbomb", "/obj/item/pda/ai", "/obj/item/smallDelivery", "/obj/item/projectile", "/obj/item/borg/sight", "/obj/item/borg/stun", "/obj/item/robot_module"];
 
 const HREFS: [string, string | null][] = [
   ["Space Gear", null], ["Suit Up (Space Travel Gear)", "hsbsuit"], ["Spawn Gas Mask", "spawn:/obj/item/clothing/mask/gas"], ["Spawn Emergency Air Tank", "spawn:/obj/item/tank/internals/emergency_oxygen/double"],

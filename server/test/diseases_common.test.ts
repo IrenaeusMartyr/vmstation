@@ -45,6 +45,7 @@ test("common diseases", async () => {
   D.infect(h2, "appendicitis", true);
   const app = D.diseasesOf(h2)[0];
   app.stage = 2;
+  app.stageProb = 0; // or it can move on to stage 3 first
   app.stageAct();
   assert.ok((getOrgan(h2, "appendix") as any).inflamed, "inflamed");
 

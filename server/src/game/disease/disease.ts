@@ -41,8 +41,14 @@ export const DISEASE_SEVERITY_NONTHREAT = "Harmless";
 export const DISEASE_SEVERITY_MINOR = "Minor";
 export const DISEASE_SEVERITY_MEDIUM = "Medium";
 export const DISEASE_SEVERITY_HARMFUL = "Harmful";
-export const DISEASE_SEVERITY_DANGEROUS = "Dangerous!";
-export const DISEASE_SEVERITY_BIOHAZARD = "BIOHAZARD THREAT!";
+export const DISEASE_SEVERITY_DANGEROUS = "Dangerous";
+export const DISEASE_SEVERITY_BIOHAZARD = "BIOHAZARD";
+export const DISEASE_SEVERITIES = [
+  DISEASE_SEVERITY_POSITIVE, DISEASE_SEVERITY_NONTHREAT, DISEASE_SEVERITY_MINOR, DISEASE_SEVERITY_MEDIUM, DISEASE_SEVERITY_HARMFUL,
+  DISEASE_SEVERITY_DANGEROUS, DISEASE_SEVERITY_BIOHAZARD,
+];
+/** get_disease_severity_value(): 1 (a buff) to 7 (a biohazard), or 0 for anything else */
+export const diseaseSeverityValue = (severity: string | null | undefined): number => DISEASE_SEVERITIES.indexOf(severity ?? "") + 1;
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map(pathOf).filter((x): x is string => !!x) : []);
@@ -54,6 +60,12 @@ export function diseasesOf(m: Living): Disease[] {
   let l = DISEASES.get(m);
   if (!l) DISEASES.set(m, (l = []));
   return l;
+}
+/** check_virus(): how severe the worst disease is that a scanner can see, or null for none */
+export function checkVirus(m: Living): string | null {
+  let worst: Disease | null = null;
+  for (const D of diseasesOf(m)) if (!D.hidden && (!worst || diseaseSeverityValue(D.severity) > diseaseSeverityValue(worst.severity))) worst = D;
+  return worst?.severity ?? null;
 }
 export function resistancesOf(m: Living): Set<string> {
   let r = RESISTANCES.get(m);

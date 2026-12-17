@@ -53,6 +53,19 @@ interface RuneMessage {
   timer: Phaser.Time.TimerEvent | null;
 }
 
+const PROGRESS_ICON = "icons/effects/progessbar";
+const PROGRESS_HEIGHT = 6;
+const PROGRESS_FADE = 500;
+interface ProgressBar {
+  id: number;
+  sprite: Phaser.GameObjects.Sprite;
+  states: Record<string, StateDef>;
+  start: number;
+  dur: number;
+  /** How far up over the atom it is, in pixels */
+  rise: number;
+}
+
 interface AtomView {
   id: number;
   snap: AtomSnapshot;
@@ -67,7 +80,8 @@ interface AtomView {
   flick: { state: string; until: number } | null;
   /** The runechat messages over it, oldest first (client.seen_messages for this atom) */
   bubble: RuneMessage[];
-  progress: { bar: Phaser.GameObjects.Graphics; start: number; dur: number } | null;
+  /** The progress bars over it, lowest first (user.progressbars for this atom) */
+  progress: ProgressBar[];
   /** A running transform animation (animate() on translate matrices) */
   animation?: Phaser.Tweens.TweenChain;
   /** The sprites the running animation moves, from where they were drawn, and how to put them where it has got to.
@@ -351,7 +365,7 @@ export class MapScene extends Phaser.Scene {
     const c = tileCenter(a.x, a.y);
     const container = this.add.container(c.x, c.y);
     this.worldLayer.add(container);
-    const v: AtomView = { id: a.id, snap: a, container, sprites: [], emissive: [], x: a.x, y: a.y, arrival: ++this.arrivals, glide: null, flick: null, bubble: [], progress: null };
+    const v: AtomView = { id: a.id, snap: a, container, sprites: [], emissive: [], x: a.x, y: a.y, arrival: ++this.arrivals, glide: null, flick: null, bubble: [], progress: [] };
     this.atoms.set(a.id, v);
     this.indexAtom(v, true);
     this.rebuild(v);
@@ -426,6 +440,35 @@ export class MapScene extends Phaser.Scene {
     this.updateDepth(v);
   }
 
+  // ---- progress bars (datum/progressbar): each rises over the atom, above any that are there already ----
+  private async startProgress(v: AtomView, id: number, dur: number) {
+    const start = performance.now();
+    const meta = await loadIcon(PROGRESS_ICON);
+    if (!meta || this.atoms.get(v.id) !== v) return;
+    const sprite = this.add.sprite(v.container.x, v.container.y, PROGRESS_ICON, frameIndex(meta.states.prog_bar_0, SOUTH, 0)).setAlpha(0).setDepth(21000);
+    this.worldLayer.add(sprite);
+    const bar: ProgressBar = { id, sprite, states: meta.states, start, dur, rise: 0 };
+    v.progress.push(bar);
+    this.tweens.add({ targets: sprite, alpha: 1, duration: PROGRESS_FADE, ease: "Sine.easeInOut" });
+    this.stackProgress(v);
+  }
+  private drawProgress(v: AtomView, bar: ProgressBar, done: number, failed = false) {
+    const state = `prog_bar_${Math.round(done * 20) * 5}`;
+    const def = (failed && bar.states[`${state}_fail`]) || bar.states[state];
+    if (def) bar.sprite.setFrame(frameIndex(def, SOUTH, 0));
+    bar.sprite.setPosition(v.container.x, v.container.y - bar.rise);
+  }
+  /** Over: it fades where it is, red if it was cut short, and those above it come down */
+  private endProgress(v: AtomView, bar: ProgressBar, failed = false) {
+    v.progress.splice(v.progress.indexOf(bar), 1);
+    if (failed) this.drawProgress(v, bar, Math.min(1, (performance.now() - bar.start) / bar.dur), true);
+    this.tweens.add({ targets: bar.sprite, alpha: 0, duration: PROGRESS_FADE, onComplete: () => bar.sprite.destroy() });
+    this.stackProgress(v);
+  }
+  private stackProgress(v: AtomView) {
+    v.progress.forEach((bar, i) => this.tweens.add({ targets: bar, rise: 32 + PROGRESS_HEIGHT * i, duration: PROGRESS_FADE, ease: "Sine.easeInOut" }));
+  }
+
   removeAtom(id: number) {
     this.huds.delete(id);
     const v = this.atoms.get(id);
@@ -437,7 +480,7 @@ export class MapScene extends Phaser.Scene {
       b.timer?.remove();
       b.body.destroy();
     }
-    v.progress?.bar.destroy();
+    for (const bar of v.progress) bar.sprite.destroy();
     v.container.destroy();
     this.atoms.delete(id);
   }
@@ -585,15 +628,10 @@ export class MapScene extends Phaser.Scene {
         v.flick = null;
         this.rebuild(v);
       }
-      if (v.progress) {
-        const p = Math.min(1, (now - v.progress.start) / v.progress.dur);
-        v.progress.bar.clear();
-        v.progress.bar.fillStyle(0x000000, 0.7).fillRect(v.container.x - 14, v.container.y - 26, 28, 5);
-        v.progress.bar.fillStyle(p < 1 ? 0x44cc44 : 0x88ff88, 1).fillRect(v.container.x - 13, v.container.y - 25, 26 * p, 3);
-        if (p >= 1) {
-          v.progress.bar.destroy();
-          v.progress = null;
-        }
+      for (const bar of [...v.progress]) {
+        const done = Math.min(1, (now - bar.start) / bar.dur);
+        this.drawProgress(v, bar, done);
+        if (done >= 1) this.endProgress(v, bar);
       }
       if (v.bubble.length) this.placeRunechat(v);
     }
@@ -1072,14 +1110,9 @@ export class MapScene extends Phaser.Scene {
     if (f.kind === "flick") {
       const t = f.target !== undefined ? this.atoms.get(f.target) : f.id !== undefined ? this.atoms.get(f.id) : undefined;
       if (f.state === "progress" && t) {
-        t.progress?.bar.destroy();
-        t.progress = null;
-        if ((f.duration ?? 0) > 0) {
-          const bar = this.add.graphics();
-          this.worldLayer.add(bar);
-          bar.setDepth(21000);
-          t.progress = { bar, start: performance.now(), dur: f.duration! };
-        }
+        const running = t.progress.find((b) => b.id === f.id);
+        if (f.duration) void this.startProgress(t, f.id ?? 0, f.duration);
+        else if (running) this.endProgress(t, running, true);
         return;
       }
       if (f.state === "flip" && t) {

@@ -7,11 +7,14 @@ import type { Mob } from "../engine/mob";
 import { Stat } from "../engine/mob";
 import { Trait } from "../engine/traits";
 import { game } from "./hooks";
-import { Human } from "./mobs/human";
-import { Living } from "./mobs/living";
+import { Human, Carbon } from "./mobs/human";
+import { Living, DEFIB_TIME_LIMIT } from "./mobs/living";
 import { Observer } from "./mobs/observer";
 import { securityRecordOf } from "./datacore";
-import { diseasesOf } from "./disease/disease";
+import {
+  checkVirus, DISEASE_SEVERITY_POSITIVE, DISEASE_SEVERITY_NONTHREAT, DISEASE_SEVERITY_MINOR,
+  DISEASE_SEVERITY_MEDIUM, DISEASE_SEVERITY_HARMFUL, DISEASE_SEVERITY_DANGEROUS, DISEASE_SEVERITY_BIOHAZARD,
+} from "./disease/disease";
 import { Silicon, Cyborg } from "./mobs/silicon";
 import { Bot, botsList, BotMode } from "./mobs/bots/bot";
 import { Mecha } from "./mecha/mecha";
@@ -202,6 +205,27 @@ function checkSensors(target: Living): boolean {
   return (under?.sensorMode ?? 0) > SENSOR_VITALS;
 }
 
+/** The status icon for the worst disease a scanner can find (check_virus()) */
+const ILLNESS: Readonly<Record<string, string>> = {
+  [DISEASE_SEVERITY_POSITIVE]: "hudbuff",
+  [DISEASE_SEVERITY_NONTHREAT]: "hudill0",
+  [DISEASE_SEVERITY_MINOR]: "hudill1",
+  [DISEASE_SEVERITY_MEDIUM]: "hudill2",
+  [DISEASE_SEVERITY_HARMFUL]: "hudill3",
+  [DISEASE_SEVERITY_DANGEROUS]: "hudill4",
+  [DISEASE_SEVERITY_BIOHAZARD]: "hudill5",
+};
+
+/** med_hud_set_status(): dead or alive; for a carbon also a larva inside it, whether it can still be defibrillated, and
+ *  how bad what it has caught is */
+export function statusState(M: Living): string {
+  const dead = M.stat === Stat.Dead || M.hasTrait(Trait.FakeDeath);
+  if (!(M instanceof Carbon)) return dead ? "huddead" : "hudhealthy";
+  if (M.hasTrait(Trait.XenoHost)) return "hudxeno";
+  if (dead) return M.tod && Date.now() - M.timeOfDeath < DEFIB_TIME_LIMIT * 1000 ? "huddefib" : "huddead";
+  return ILLNESS[checkVirus(M) ?? ""] ?? "hudhealthy";
+}
+
 function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
   const types = hudsOf(viewer);
   if (!types.length || target === viewer) return null;
@@ -223,8 +247,7 @@ function hudOverlaysFor(viewer: Mob, target: Atom): Overlay[] | null {
       }
     } else {
       out.push({ icon: ICON, state: healthState(target), layer: 40 });
-      const sick = diseasesOf(target).length > 0;
-      out.push({ icon: ICON, state: target.stat === Stat.Dead ? "huddead" : sick ? "hudill3" : "hudhealthy", layer: 40.1 });
+      out.push({ icon: ICON, state: statusState(target), layer: 40.1 });
     }
   }
   // DATA_HUD_SENTIENT_DISEASE: the sentient disease sees which people are its hosts
