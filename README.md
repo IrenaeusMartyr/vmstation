@@ -1,18 +1,40 @@
 # /vm/station
 
-Space Station 13, freed from BYOND. A port of [/vm/station](https://github.com/sperky7933/vmstation)
-(a 2019 /tg/station fork) to TypeScript: **Colyseus** on the server, **Phaser + Vite** in the browser.
-Go to the website, sign in with Discord, play. No BYOND, no DreamSeeker, no 2003-era popups.
+Space Station 13 ported to the browser using AI tooling. A port of [/vm/station](https://github.com/sperky7933/vmstation)
+(a 2019 /tg/station fork) to TypeScript. **Colyseus** engine running the server, **Phaser + Vite** in the frontend on the browser.
+Go to the website to play:
 
 ```
 www.vmstation.net/signin       sign in (discord)
 www.vmstation.net/game         the game
 www.vmstation.net/wiki         the wiki
 www.vmstation.net/map-editor   the map editor
+www.vmstation.net/admin        secret admin panel
+
 ```
 
+Chromium based browsers recommended. Firefox may or may not work.
+
+## Game Philosophy
+
+This server is old school Space Station 13, emulating SS13 gameplay to the best of its ability on a new engine. Old school gameplay with no modern quality of life features or abilities, besides those for administration, map editing, and other things that won't affect gameplay. The point of this codebase is to have a simple way to play SS13 fully on the browser.
+
+Due to this, the Wiki, website, etc... are actually integrated into the game service itself and don't run off a separate service. The only exception is the database and engine (Colyseus) because that's just crazy to do yourself. 
+
+Yes, it is true that on a new engine you can do many things that BYOND cannot do. I don't care. I did this because working on DreamMaker is a pain and I like Linux. You can't play BYOND SS13 on Linux, and BYOND SS13 sucks. SS14 is not a faithful port of the game, either.
+
+Easy to set up, no complicated dev-ops type of pipelines or anything. Classic SS13 gameplay, community, and conservative and slow feature development. Everything should run on Shellscript and basic systemd Linux services to run the server. Update server through Shellscript. Probably bad idea but you can spin a new server in minutes anyways.
+
+Please feel free to fork and make your own server using this as a base. I would highly appreciate and respect that.
+
+This game will always be committed to AGPLv3 copyleft, privacy, simplicity, Linux support and FUN. We absolutely hate buzzkills and will never ever stop a player from having fun on this game. That means no bombcaps.
+
+Thanks to /tg/station for all the work they did.
+
+# AI Slop Explanations For How Things Work
+
 * **Want your own server?** The [installation wizard](#setting-up-a-server-debian-13) turns a new Debian machine into a
-  running server: the packages, the database, the firewall, the certificate and the game itself.
+  running server for you.
 * **Want to learn the game, or work on it?** The [wiki](#the-wiki) has guides to playing, hosting, mapping, spriting and
   the code. It comes with the game, at `/wiki`.
 * **Want to make maps?** The [map editor](#the-map-editor) runs in your browser, at `/map-editor`.
