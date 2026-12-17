@@ -1,5 +1,7 @@
 // Chairs, stools and pews (structures/beds_chairs/chair.dm and pew.dm), and the chair you can pick up, swing, block
 // with and set down again.
+import { settings } from "../../config";
+import type { Movable } from "../../engine/movable";
 import { turnDir, NORTH, type Overlay } from "@vmstation/shared";
 import { escapeHtml, ON_BORDER_1, type Atom } from "../../engine/atom";
 import { Item, SuicideDamage, type AttackType } from "../../engine/item";
@@ -16,6 +18,7 @@ import { pThem, pTheyre, prob } from "../util";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { Structure } from "./structures";
 import type { ElectricChair } from "../items/office";
+import { addSimpleRotation } from "../components/simple_rotation";
 
 const OBJ_LAYER = 3, ABOVE_MOB_LAYER = 4.1;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
@@ -23,21 +26,24 @@ const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: stri
 /** A path var: either the string or the {$type} the type data holds */
 const pathVar = (type: string, name: string) => pathOf(initial(type, name));
 
+/** can_user_rotate(): the living who could use it, a monkey without needing the dexterity, and ghosts if the settings let them */
+export function canRotateChair(chair: Movable, user: Mob): boolean {
+  if (user instanceof Living) return user.canUseTopic(chair, true, user.isType("/mob/living/carbon/monkey"));
+  return user.isType("/mob/dead/observer") && settings.game.ghostInteraction;
+}
+
 export class Chair extends Structure {
   override type = "/obj/structure/chair";
   override examine(user: Mob) {
     const l = super.examine(user);
     l.push("<span class='notice'>It's held together by a couple of <b>bolts</b>.</span>");
     if (!this.hasBuckledMobs()) l.push("<span class='notice'>Drag your sprite to sit in it.</span>");
-    l.push("<span class='notice'>Alt-click to rotate it clockwise.</span>");
     return l;
   }
-  /** simple_rotation (ROTATION_ALTCLICK | ROTATION_CLOCKWISE), whether or not it is bolted down */
-  override altClick(user: Mob): boolean {
-    if (!(user instanceof Living) || !user.canUseTopic(this, true, user.isType("/mob/living/carbon/monkey"))) return false;
-    this.dir = turnDir(this.dir, 90);
-    user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);
-    return true;
+  override initialize() {
+    super.initialize();
+    // It turns whether or not it's bolted down
+    addSimpleRotation(this, { canBeRotated: () => true, canUserRotate: (user) => canRotateChair(this, user) });
   }
   override get dir() {
     return super.dir;

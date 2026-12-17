@@ -868,6 +868,13 @@ export class Shuttle {
         else thing.qdel();
       }
     }
+    // auxillary_base/takeoff(): the base digs away the rock where it lands
+    if (this.portType === "/obj/docking_port/mobile/auxillary_base") {
+      for (const c of cargo) {
+        const t = world.turfAt(...this.worldPos(c.tile, x, y, angle), z);
+        if (t?.isType("/turf/closed/mineral")) t.scrapeAway();
+      }
+    }
     // 3. Land at the new spot
     this.underlying.clear();
     for (const c of cargo) {

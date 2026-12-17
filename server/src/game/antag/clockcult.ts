@@ -41,7 +41,7 @@ import { explosion } from "../explosion";
 import { Paper } from "../items/paperwork";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
-import { flashColor, gibberish, pick, prob, pTheir, rand, timeText } from "../util";
+import { flashColor, gibberish, pick, prob, pTheir, rand, timeText, shakeCamera, circleRangeTurfs, circleViewTurfs } from "../util";
 import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
 import { cultNarsie } from "./narsie";
@@ -49,6 +49,10 @@ import { mindOf, type Mind } from "../mind";
 import { mindswapResistantRoles } from "../spells/wizard_spells";
 import { CARDINALS } from "@vmstation/shared";
 import { Airlock } from "../machinery/airlock";
+import { FAILED_UNFASTEN, SUCCESSFUL_UNFASTEN } from "../../engine/obj";
+import { Pda } from "../items/pda";
+import { IdCard } from "../items/items";
+import { globalProc } from "../../engine/datum";
 
 const e = escapeHtml;
 
@@ -539,19 +543,19 @@ export function equipServant(h: Human) {
     h.putInHands(tank, false);
     (h as Human & { internal?: Item | null }).internal = tank;
   }
-  // The ID they get is a plain assistant's card with maintenance access
-  const id = world.spawn<Item & { registeredName?: string; assignment?: string; access?: number[]; updateLabel?(): void }>("/obj/item/card/id", h.getTurf());
+  // The ID they get is a plain assistant's card with maintenance access, in their PDA
+  const id = world.spawn<IdCard>("/obj/item/card/id", h);
   id.registeredName = h.realName;
   id.assignment = "Assistant";
-  id.access = [...(id.access ?? []), ACCESS.maint_tunnels];
-  id.updateLabel?.();
-  const pda = h.slots.wear_id as (Item & { owner?: string; ownjob?: string; insertId?(i: Item): boolean; updateLabel?(): void }) | null;
-  if (pda) {
+  id.access = [...id.access, ACCESS.maint_tunnels];
+  id.updateLabel();
+  const pda = h.slots.wear_id;
+  if (pda instanceof Pda) {
     pda.owner = h.realName;
     pda.ownjob = "Assistant";
-    if (!pda.insertId?.(id)) h.putInHands(id, false) || id.forceMove(h.getTurf());
-    pda.updateLabel?.();
-  } else if (!h.equipToSlot(id, "wear_id")) h.putInHands(id, false);
+    pda.updateLabel();
+    pda.idCheck(h, id);
+  }
   const slab = world.spawn<Item>("/obj/item/clockwork/slab", h.getTurf());
   const places: [string, () => boolean][] = [
     ["In your left pocket", () => h.equipToSlot(slab, "l_store")],
@@ -744,22 +748,13 @@ export class ClockworkStructure extends Structure {
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (isServant(user) && item.toolBehaviour === "wrench" && this.unanchoredIcon) {
-      void this.wrenchToggle(user, item);
-      return true;
+      return this.defaultUnfastenWrench(user, item, 50).then((done) => {
+        if (done === SUCCESSFUL_UNFASTEN) this.updateAnchored(user);
+        return true;
+      });
     }
     if (isServant(user) && this.immuneToServantAttacks) return true;
     return super.attackBy(item, user, params);
-  }
-  async wrenchToggle(user: Mob, tool: Item) {
-    if (!this.canUnfasten(user)) return;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    if (!(await user.doAfter(50, this))) return;
-    this.anchored = !this.anchored;
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)} ${this.anchored ? "to" : "from"} the floor.</span>`);
-    this.updateAnchored(user);
-  }
-  canUnfasten(_user: Mob) {
-    return true;
   }
   updateAnchored(user: Mob | null, doDamage = false) {
     if (this.anchored) this.iconState = String(resolvedVars(this.type).iconState ?? this.iconState);
@@ -803,12 +798,10 @@ export class ClockworkPowered extends ClockworkStructure {
     }
     return out;
   }
-  override canUnfasten(user: Mob) {
-    if (this.active) {
-      user.toChat(`<span class='warning'>${e(this.name)} needs to be disabled before it can be unsecured!</span>`);
-      return false;
-    }
-    return true;
+  override canBeUnfastenWrench(user: Mob, silent = false): number {
+    if (!this.active) return super.canBeUnfastenWrench(user, silent);
+    if (!silent) user.toChat(`<span class='warning'>${e(this.name)} needs to be disabled before it can be unsecured!</span>`);
+    return FAILED_UNFASTEN;
   }
   toggle(user?: Mob | null) {
     if (user) {
@@ -899,7 +892,7 @@ export class Ark extends ClockworkStructure {
   }
   letSlipTheDogs() {
     if (this.destroyed) return;
-    hierophantMessage(`<span class='bold large_brass'>The Ark has activated! ${this.gracePeriod ? `You have ${Math.round(this.gracePeriod / 60)} minutes until the crew invades! ` : ""}Defend it at all costs!</span>`, false, this);
+    hierophantMessage(`<span class='bold large_brass'>The Ark has activated! ${this.gracePeriod ? `You have ${Math.floor(this.gracePeriod / 60)} minutes until the crew invades! ` : ""}Defend it at all costs!</span>`, false, this);
     soundToPlayingPlayers("sound/effects/clockcult_gateway_charging.ogg", 10, { channel: "ark", loop: true });
     this.secondsUntilActivation = 0;
     this.sounds[0] = true;
@@ -1230,6 +1223,8 @@ export function ratvarAct(a: Atom, force = false, ignoreMobs = false, probabilit
 }
 
 // ---- Ratvar, the Clockwork Justiciar (ratvar_the_clockwork_justicar.dm) ----
+const sleep = (ds: number) => new Promise<void>((resolve) => globalProc.addTimer(resolve, ds));
+
 export class Ratvar extends ClockworkStructure {
   override type = "/obj/structure/destructible/clockwork/massive/ratvar";
   override density = false;
@@ -1282,8 +1277,8 @@ export class Ratvar extends ClockworkStructure {
     this.nextStep = now + 1000;
     const here = this.getTurf();
     if (!here) return;
-    for (const t of world.turfsInRange(here, this.convertRange)) ratvarAct(t);
-    for (const t of world.turfsInRange(here, Math.round(this.convertRange / 2))) ratvarAct(t, true);
+    for (const t of circleRangeTurfs(here, this.convertRange)) ratvarAct(t);
+    for (const t of circleViewTurfs(here, Math.round(this.convertRange / 2))) ratvarAct(t, true);
     const narsie = cultNarsie;
     if (narsie && !narsie.destroyed && narsie.z === this.z) {
       this.prey = narsie;
@@ -1321,21 +1316,37 @@ export class Ratvar extends ClockworkStructure {
       p.mob?.toChat("<span class='bold brass'><font size=5>\"YOU.\"</font></span>");
       p.mob?.toChat("<span class='bold cult'><font size=5>\"Ratvar?!\"</font></span>");
     }
-    let base = 1;
-    const round = () => {
-      if (this.destroyed || narsie.destroyed) return;
-      soundToPlayingPlayers("sound/magic/clockwork/ratvar_attack.ogg");
-      const ratvarChance = rand(base, Math.max(base, Math.min(allServants().length, 50)));
-      const narsieChance = rand(base, Math.max(base, Math.min([...world.mobs].filter((m) => isCultist(m)).length, 50)));
-      if (ratvarChance > narsieChance) return this.clashResult("Ratvar", narsie);
-      setTimeout(() => {
-        soundToPlayingPlayers("sound/magic/clockwork/narsie_attack.ogg");
-        if (narsieChance > ratvarChance) return this.clashResult("Nar'Sie", narsie);
-        base *= 2;
-        setTimeout(round, 500);
-      }, 700);
+    void this.clashOfTheTitans(narsie);
+  }
+  private async clashOfTheTitans(narsie: { clashing: boolean; destroyed: boolean; qdel(): void }) {
+    // Each blow tints and shakes every screen but the lobby's
+    const blow = (colour: string) => {
+      for (const p of world.players) {
+        if (!p.mob || p.inLobby) continue;
+        flashColor(p.mob, colour, 1);
+        shakeCamera(p.mob, 4, 3);
+      }
     };
-    round();
+    const chance = (base: number, followers: number) => {
+      const most = Math.min(followers, 50);
+      return rand(Math.min(base, most), Math.max(base, most));
+    };
+    let base = 1;
+    while (!this.destroyed && !narsie.destroyed) {
+      soundToPlayingPlayers("sound/magic/clockwork/ratvar_attack.ogg");
+      await sleep(5.2);
+      blow("#966400");
+      const ratvarChance = chance(base, allServants().length);
+      const narsieChance = chance(base, [...world.mobs].filter((m) => isCultist(m)).length);
+      if (ratvarChance > narsieChance) return this.clashResult("Ratvar", narsie);
+      await sleep(rand(2, 5));
+      soundToPlayingPlayers("sound/magic/clockwork/narsie_attack.ogg");
+      await sleep(7.4);
+      blow("#C80000");
+      if (narsieChance > ratvarChance) return this.clashResult("Nar'Sie", narsie);
+      // The clash has a higher chance of resolving each time both gods attack one another
+      base *= 2;
+    }
   }
   clashResult(winner: string, narsie: { clashing: boolean; qdel(): void }) {
     if (winner === "Ratvar") {

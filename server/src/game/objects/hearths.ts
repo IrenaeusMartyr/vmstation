@@ -51,9 +51,7 @@ export class Showcase extends Structure {
       return true;
     }
     if (item.isTool("wrench") && this.deconstructionState === CONSTRUCTED) {
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "wrench" : "unwrench"} ${e(this.name)}.</span>`);
-      item.playSound("sound/items/ratchet.ogg", 50, true);
+      await this.defaultUnfastenWrench(user, item);
       return true;
     }
     return super.attackBy(item, user);

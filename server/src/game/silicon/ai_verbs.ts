@@ -22,6 +22,7 @@ addVerb({ name: "ai_alerts", label: "Show Alerts", category: "AI Commands", avai
 addVerb({ name: "ai_camera_light", label: "Toggle Camera Lights", category: "AI Commands", available: isAI, run: (p) => (p.mob as AI).toggleCameraLight() });
 addVerb({ name: "ai_anchor", label: "Toggle Floor Bolts", category: "AI Commands", available: isAI, run: (p) => (p.mob as AI).toggleAnchor() });
 addVerb({ name: "ai_network", label: "Jump To Network", category: "AI Commands", available: isAI, run: (p) => void (p.mob as AI).aiNetworkChange() });
+addVerb({ name: "ai_deploy_shell", label: "Deploy to Shell", category: "AI Commands", available: isAI, run: (p) => void world.events.emit("aiDeployShell", p.mob as AI, null) });
 addVerb({ name: "ai_acceleration", label: "Toggle Camera Acceleration", category: "AI Commands", available: isAI, run: (p) => (p.mob as AI).toggleAcceleration() });
 addVerb({
   name: "ai_track",

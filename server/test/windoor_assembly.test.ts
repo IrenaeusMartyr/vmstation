@@ -7,6 +7,7 @@ process.env.VMSTATION_ENV = "testing";
 test("building a secure windoor from an assembly", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
+  const { handRotate, Rotation } = await import("../src/game/components/simple_rotation");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isType("/obj/structure/window") || c.isType("/obj/machinery/door"));
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => t && t.area.type.includes("hallway") && free(t));
@@ -36,8 +37,8 @@ test("building a secure windoor from an assembly", async () => {
   // flip, rotate while loose
   a.flip(h);
   assert.equal(a.facing, "r");
-  a.rotate(h, true);
-  assert.equal(a.dir, 8, "rotated clockwise from north to west");
+  handRotate(a, h, Rotation.Clockwise);
+  assert.equal(a.dir, 4, "rotated clockwise from north to east");
 
   const plasteel = world.spawn<any>("/obj/item/stack/sheet/plasteel", here, { amount: 5 });
   h.putInActiveHand(plasteel);
@@ -46,8 +47,8 @@ test("building a secure windoor from an assembly", async () => {
   h.dropItem(plasteel);
   await a.attackBy(tool("/obj/item/wrench"), h);
   assert.ok(a.anchored);
-  a.rotate(h, true);
-  assert.equal(a.dir, 8, "can't rotate when fastened");
+  handRotate(a, h, Rotation.Clockwise);
+  assert.equal(a.dir, 4, "can't rotate when fastened");
   h.dropItem(h.getActiveHeld());
   const cable = world.spawn<any>("/obj/item/stack/cable_coil", here, { amount: 5 });
   h.putInActiveHand(cable);
@@ -66,7 +67,7 @@ test("building a secure windoor from an assembly", async () => {
   const door = here.contents.find((c: any) => c.isType("/obj/machinery/door/window/brigdoor"));
   assert.ok(door, "a secure windoor");
   assert.equal(door.name, "Brig Desk");
-  assert.equal(door.dir, 8);
+  assert.equal(door.dir, 4);
   assert.equal(door.baseState, "rightsecure");
   assert.deepEqual(door.reqAccess, [1]);
 });

@@ -2,6 +2,7 @@
 // about, carrying the mob's blood DNA (or a stand-in mob's, or a random blood type) and its contagious diseases. The
 // gib decals themselves (decals/cleanable/humans.dm, aliens.dm, robots.dm) streak a few tiles leaving splatters or
 // oil behind; bloody gibs hold liquid gibs and start to rot two minutes after they land.
+import { ALL_DIRS, turnDir } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
@@ -111,7 +112,7 @@ export class GibSpawner extends Effect {
 export abstract class Gibs extends Cleanable {
   override exAct() {}
   /** streak(): a few tiles in one of the directions, leaving a trail */
-  streak(directions: number[]) {
+  streak(directions: readonly number[]) {
     const direction = pick(directions);
     const steps = this.streakLength();
     const diseases = this.trailDiseases();
@@ -123,6 +124,10 @@ export abstract class Gibs extends Cleanable {
         if (!this.step(direction, true)) break;
       }
     })();
+  }
+  /** pipe_eject(): blood and robot gibs spray out the way they came, or any way at all */
+  protected streakFrom(direction: number) {
+    this.streak(direction ? [direction, turnDir(direction, -45), turnDir(direction, 45)] : ALL_DIRS);
   }
   /** How many times it tries to move */
   protected abstract streakLength(): number;
@@ -140,6 +145,9 @@ export class BloodGibs extends Gibs {
   override crossed(L: Movable, oldLoc: Atom | null) {
     if (L instanceof Living && hasGravity(this.loc as Turf | null)) this.loc?.playSound("sound/effects/gib_step.ogg", L.hasTrait(Trait.LightStep) ? 20 : 50, true);
     super.crossed(L, oldLoc);
+  }
+  override pipeEject(direction: number) {
+    this.streakFrom(direction);
   }
   /** blood/replace_decal(): gibs are cleanable/blood too */
   override replaceDecal(C: Cleanable): boolean {
@@ -203,6 +211,9 @@ export class XenoGibs extends Gibs {
 /** /obj/effect/decal/cleanable/robot_debris: oil, now and then a spark */
 export class RobotDebris extends Gibs {
   override type = "/obj/effect/decal/cleanable/robot_debris";
+  override pipeEject(direction: number) {
+    if (this.isType("/obj/effect/decal/cleanable/robot_debris/gib")) this.streakFrom(direction);
+  }
   protected streakLength() {
     return Number(pickWeight({ 1: 200, 2: 150, 3: 50 }));
   }

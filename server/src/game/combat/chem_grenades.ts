@@ -375,7 +375,7 @@ export class AdvReleaseGrenade extends ChemGrenade {
       const text = strippedInput(await prompts.text(user, this.name, "Please enter a new spread amount", 1024));
       let newspread: number | null = text === null || text.trim() === "" || !Number.isFinite(Number(text)) ? null : Number(text);
       if (newspread !== null && user instanceof Living && user.canUseTopic(this, true)) {
-        newspread = Math.round(newspread);
+        newspread = Math.floor(newspread);
         this.unitSpread = Math.max(5, Math.min(100, newspread));
         user.toChat(`<span class='notice'>You set the time release to ${this.unitSpread} units per detonation.</span>`);
       }

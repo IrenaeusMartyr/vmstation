@@ -286,13 +286,13 @@ export class Creamatorium extends BodyContainer {
       }
     };
     walk(this);
-    const names = victims.map((v) => v.name);
+    const cones = victims.map((victim) => {
+      const cone = world.spawn<IceCreamCone>("/obj/item/reagent_containers/food/snacks/icecream", null).setConeType("waffle");
+      cone.addMobFlavor(victim);
+      return cone;
+    });
     super.cremate(user);
-    for (const n of names) {
-      const ic = world.spawn<IceCreamCone>("/obj/item/reagent_containers/food/snacks/icecream", this).setConeType("waffle");
-      ic.addIceCream("mob");
-      ic.name = `${n} icecream`;
-    }
+    for (const cone of cones) cone.forceMove(this);
   }
 }
 

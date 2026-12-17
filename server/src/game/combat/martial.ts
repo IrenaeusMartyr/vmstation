@@ -28,7 +28,6 @@ import type { Mind } from "../mind";
 export const martialArtOf = (h: Human) => (h.mind ? h.mind.martialArt ?? DEFAULT_MARTIAL_ART : null);
 const hit = (D: Human, verb: string, A: Human) => D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${verb} ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${verb} you!</span>`, undefined, D);
 const logc = (A: Mob, D: Mob, what: string) => log(LogCategory.Attack, `${A.userkey ?? A.name} ${what} ${D.userkey ?? "npc"}/${D.name}`);
-const isParalyzed = (m: Living) => m.paralyzedUntil > Date.now();
 const isStunned = (m: Living) => m.stunnedUntil > Date.now();
 /** The effect icon over a punch for each species attack verb (ATTACK_EFFECT_*); anything else is a punch */
 const ATTACK_EFFECTS: Record<string, string> = { kick: "kick", slash: "claw", smash: "smash" };
@@ -193,7 +192,7 @@ export class KravMaga extends MartialArt {
     if (s !== "neck_chop" && s !== "leg_sweep" && s !== "quick_choke") return false;
     this.streak = "";
     if (s === "leg_sweep") {
-      if (D.stat || isParalyzed(D)) return true;
+      if (D.stat || D.isParalyzed()) return true;
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} leg sweeps ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} leg sweeps you!</span>`, undefined, D);
       A.playSound("sound/effects/hit_kick.ogg", 50, true, -1);
       D.applyDamage(5, "brute");
@@ -276,7 +275,7 @@ export class SleepingCarp extends MartialArt {
     return false;
   }
   wristWrench(A: Human, D: Human) {
-    if (D.stat || isStunned(D) || isParalyzed(D)) return this.basicHit(A, D);
+    if (D.stat || isStunned(D) || D.isParalyzed()) return this.basicHit(A, D);
     A.doAttackAnimation(D, null, "punch");
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} grabs ${escapeHtml(D.name)}'s wrist and wrenches it sideways!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} grabs your wrist and violently wrenches it to the side!</span>`, undefined, D);
     A.playSound("sound/weapons/thudswoosh.ogg", 50, true, -1);
@@ -289,7 +288,7 @@ export class SleepingCarp extends MartialArt {
     return true;
   }
   backKick(A: Human, D: Human) {
-    if (D.stat || isParalyzed(D)) return this.basicHit(A, D);
+    if (D.stat || D.isParalyzed()) return this.basicHit(A, D);
     if (A.dir !== D.dir) {
       logc(A, D, "missed a back-kick (Sleeping Carp) on");
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} tries to kick ${escapeHtml(D.name)} in the back, but misses!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} tries to kick you in the back, but misses!</span>`, undefined, D);
@@ -304,7 +303,7 @@ export class SleepingCarp extends MartialArt {
     return true;
   }
   kneeStomach(A: Human, D: Human) {
-    if (D.stat || isParalyzed(D)) return this.basicHit(A, D);
+    if (D.stat || D.isParalyzed()) return this.basicHit(A, D);
     A.doAttackAnimation(D, null, "kick");
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} knees ${escapeHtml(D.name)} in the stomach!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} winds you with a knee in the stomach!</span>`, undefined, D);
     D.audibleMessage(`<b>${escapeHtml(D.name)}</b> gags!`);
@@ -315,7 +314,7 @@ export class SleepingCarp extends MartialArt {
     return true;
   }
   headKick(A: Human, D: Human) {
-    if (D.stat || isParalyzed(D)) return this.basicHit(A, D);
+    if (D.stat || D.isParalyzed()) return this.basicHit(A, D);
     A.doAttackAnimation(D, null, "kick");
     D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} kicks ${escapeHtml(D.name)} in the head!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} kicks you in the jaw!</span>`, undefined, D);
     D.applyDamage(20, A.species.attackType ?? "brute", "head");
@@ -433,14 +432,14 @@ export class CQC extends MartialArt {
     logc(A, D, "slammed (CQC)");
   }
   kick(A: Human, D: Human) {
-    if (!D.stat || !isParalyzed(D)) {
+    if (!D.stat || !D.isParalyzed()) {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} kicks ${escapeHtml(D.name)} back!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} kicks you back!</span>`, undefined, D);
       A.playSound("sound/weapons/cqchit1.ogg", 50, true, -1);
       D.throwAt(edgeTarget(D, A.dir), 1, 14, A);
       D.applyDamage(10, A.species.attackType ?? "brute");
       logc(A, D, "kicked (CQC)");
     }
-    if (isParalyzed(D) && !D.stat) {
+    if (D.isParalyzed() && !D.stat) {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} kicks ${escapeHtml(D.name)}'s head, knocking ${pThem(D)} out!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} kicks your head, knocking you out!</span>`);
       A.playSound("sound/weapons/genhit1.ogg", 50, true, -1);
       D.setSleeping(300);
@@ -497,7 +496,7 @@ export class CQC extends MartialArt {
     D.playSound(verb === "stomps on" ? "sound/weapons/cqchit2.ogg" : "sound/weapons/cqchit1.ogg", 50, true, -1);
     hit(D, verb, A);
     logc(A, D, `${verb} (CQC)`);
-    if (A.resting && !D.stat && !isParalyzed(D)) {
+    if (A.resting && !D.stat && !D.isParalyzed()) {
       D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} leg sweeps ${escapeHtml(D.name)}!`, `<span class='userdanger'>${escapeHtml(A.name)} leg sweeps you!</span>`);
       A.playSound("sound/effects/hit_kick.ogg", 50, true, -1);
       D.applyDamage(10, "brute");
@@ -511,7 +510,7 @@ export class CQC extends MartialArt {
     this.addToStreak("D", D);
     if (this.checkStreak(A, D)) return true;
     if (prob(65)) {
-      if (!D.stat || !isParalyzed(D) || !this.restraining) {
+      if (!D.stat || !D.isParalyzed() || !this.restraining) {
         const i = D.getActiveHeld();
         D.visibleMessage(`<span class='warning'>${escapeHtml(A.name)} strikes ${escapeHtml(D.name)}'s jaw with their hand!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} strikes your jaw, disorienting you!</span>`, undefined, D);
         D.playSound("sound/weapons/cqchit1.ogg", 50, true, -1);

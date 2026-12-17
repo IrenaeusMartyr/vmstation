@@ -7,7 +7,7 @@ import { Helmet } from "../items/uniforms";
 import { Effect } from "../effects/effects";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
-import { NODECONSTRUCT_1, ON_FIRE } from "../../engine/obj";
+import { NODECONSTRUCT_1, ON_FIRE, FAILED_UNFASTEN, SUCCESSFUL_UNFASTEN } from "../../engine/obj";
 import { antiMagicCheck } from "../combat/anti_magic";
 import { Bible, bibleCheck } from "../religion/religion";
 import { CLICK_CD_CLICK_ABILITY, Mob, Stat, type ClickIntercept } from "../../engine/mob";
@@ -602,15 +602,13 @@ export class WallGear extends ClockworkStructure {
   override empAct() {}
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item.toolBehaviour === "wrench") {
-      void this.wrenchToggle(user, item);
-      return true;
+      return this.defaultUnfastenWrench(user, item, 10).then(() => true);
     }
     if (item.toolBehaviour === "screwdriver") {
       if (this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} needs to be unsecured to disassemble it!</span>`), true;
       void (async () => {
         user.visibleMessage(`<span class='warning'>${e(user.name)} starts to disassemble ${e(this.name)}.</span>`, `<span class='notice'>You start to disassemble ${e(this.name)}...</span>`, undefined, user);
-        item.playSound("sound/items/screwdriver.ogg", 100, true);
-        if (!(await user.doAfter(30, this)) || this.anchored) return;
+        if (!(await item.useTool(this, user, 30, 100)) || this.anchored) return;
         user.toChat(`<span class='notice'>You disassemble ${e(this.name)}.</span>`);
         world.spawn("/obj/item/stack/tile/brass", this.getTurf(), { amount: 3 });
         this.qdel();
@@ -663,14 +661,14 @@ export class OcularWarden extends ClockworkStructure {
     out.push(`<span class='brass'>${this.target ? `<b>It's fixated on ${e(this.target.name)}!</b>` : "Its gaze is wandering aimlessly."}</span>`);
     return out;
   }
-  override canUnfasten(user: Mob) {
-    if (this.anchored) return true;
+  override canBeUnfastenWrench(user: Mob, silent = false): number {
+    if (this.anchored) return SUCCESSFUL_UNFASTEN;
     const t = this.getTurf();
     if (t) for (const o of clockObjects) if (o !== this && o instanceof OcularWarden && o.anchored && o.z === this.z && cheb(o, this) <= OCULAR_WARDEN_EXCLUSION_RANGE) {
-      user.toChat("<span class='neovgre'>You sense another ocular warden too near this location. Activating this one this close would cause them to fight.</span>");
-      return false;
+      if (!silent) user.toChat("<span class='neovgre'>You sense another ocular warden too near this location. Activating this one this close would cause them to fight.</span>");
+      return FAILED_UNFASTEN;
     }
-    return true;
+    return SUCCESSFUL_UNFASTEN;
   }
   override ratvarAct() {
     super.ratvarAct();

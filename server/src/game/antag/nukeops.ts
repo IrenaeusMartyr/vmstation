@@ -732,7 +732,7 @@ export class Nuke extends Machinery implements UIHost {
   private async repairPlate(I: Item, user: Mob) {
     if (!I.toolStartCheck(user, 20)) return true;
     user.toChat(`<span class='notice'>You begin repairing ${escapeHtml(this.name)}'s inner metal plate...</span>`);
-    if (await I.useTool(this, user, 100, 50, 20)) {
+    if (await I.useTool(this, user, 100, 0, 20)) {
       user.toChat(`<span class='notice'>You repair ${escapeHtml(this.name)}'s inner metal plate. The radiation is contained.</span>`);
       this.deconstructionState = NukeDeconstruction.PanelRemoved;
       if (this.core) SSobj.processing.delete(this.core);

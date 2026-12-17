@@ -60,6 +60,10 @@ export interface EmoteSystem {
 }
 
 const EMPTY: ReadonlySet<never> = new Set();
+/** Whoever sees invisible things of this level sees the darkness, and nothing in it */
+const INVISIBILITY_LIGHTING = 20;
+/** The lighting object's luminosity: a tile this dark has no light on it at all */
+const DARK = 1e-6;
 
 class World {
   levels: Level[] = [];
@@ -267,7 +271,6 @@ class World {
     fresh.explosionId = old.explosionId;
     fresh.explosionLevel = old.explosionLevel;
     this.events.emit("turfChanged", fresh, old, flags);
-    (fresh as any).afterChangeTurf?.(old);
     if (!(flags & ChangeTurfFlag.DeferChange)) fresh.afterChange(flags);
     return fresh;
   }
@@ -668,28 +671,38 @@ class World {
   // ---- messages, sounds & fx ----
   /** Everyone who can see `source` gets a message. selfMsg goes to `self` instead */
   visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
-    for (const m of [...this.mobsInView(source, range), ...this.panelsWatching(source, range)]) {
+    const T = source.getTurf();
+    if (!T) return;
+    const inside = source !== T && source.loc !== T;
+    let dark: boolean | null = null;
+    for (const m of this.mobsInView(source, range)) {
       if (!m.client) continue;
-      // viewers(): only those who can see it (the living don't see a ghost point or emote)
-      if (m !== source && m !== self && source.invisibility > m.viewSeeInvisible()) continue;
-      if (self && m === self && selfMsg) m.toChat(selfMsg, ChatType.Emote);
-      else if (m.isBlind()) {
-        if (blindMsg) m.toChat(blindMsg, ChatType.Emote);
-      } else m.toChat(msg, ChatType.Emote);
+      let shown = msg;
+      if (m === source || m === self) {
+        if (m === self && selfMsg) shown = selfMsg;
+      } else {
+        // Out of sight: invisible to them, inside something, or in the dark for those who aren't blind to darkness
+        const sees = m.viewSeeInvisible();
+        if (sees < source.invisibility || inside || (sees >= INVISIBILITY_LIGHTING && (dark ??= this.lumcount(T) <= DARK))) {
+          if (!blindMsg) continue;
+          shown = blindMsg;
+        }
+      }
+      m.showMessage(shown, MessageType.Visual, blindMsg ?? "", MessageType.Audible, ChatType.Emote);
     }
+    for (const m of this.panelsWatching(source, range)) m.toChat(msg, ChatType.Emote);
   }
+  /** get_lumcount(), filled in by game/lighting.ts */
+  lumcount: (T: Turf) => number = () => 1;
 
-  /** Everyone in hearing range (walls don't block sound much in ss13) */
+  /** audible_message(): everyone with the source in view, whatever they're inside */
   audibleMessage(source: Atom, msg: string, range = 7, deafMsg?: string) {
-    const c = source.getTurf();
-    if (!c) return;
     // A ghost's audible emotes only reach those who can perceive ghosts
     const ghostly = (source as Atom & { isMob?(): boolean }).isMob?.() && source.invisibility > 0;
-    for (const m of [...this.mobs, ...this.panelsWatching(source, range)]) {
+    for (const m of [...this.mobsInView(source, range), ...this.panelsWatching(source, range)]) {
       if (!m.client) continue;
       if (ghostly && m !== source && source.invisibility > m.viewSeeInvisible()) continue;
-      const t = m.getTurf();
-      if (t && t.z === c.z && Math.abs(t.x - c.x) <= range && Math.abs(t.y - c.y) <= range) m.showMessage(msg, MessageType.Audible, deafMsg, MessageType.Visual, ChatType.Emote);
+      m.showMessage(msg, MessageType.Audible, deafMsg, MessageType.Visual, ChatType.Emote);
     }
   }
 

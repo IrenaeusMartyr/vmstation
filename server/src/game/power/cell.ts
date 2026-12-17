@@ -108,7 +108,7 @@ export class Cell extends StockPart {
   override examine(user: Mob) {
     const l = super.examine(user);
     if (this.rigged) l.push("<span class='danger'>This power cell seems to be faulty!</span>");
-    else l.push(`The charge meter reads ${Math.round(this.percent())}%.`);
+    else l.push(`The charge meter reads ${Math.floor(this.percent())}%.`);
     return l;
   }
 

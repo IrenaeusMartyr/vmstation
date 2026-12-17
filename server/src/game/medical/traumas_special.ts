@@ -39,7 +39,7 @@ class Godwoken extends BrainTrauma {
     const o = this.owner!;
     if (!prob(4)) return;
     const now = Date.now();
-    if (prob(33) && (o.stunnedUntil > now || o.paralyzedUntil > now || o.unconsciousUntil > now)) this.speak("unstun", true);
+    if (prob(33) && (o.stunnedUntil > now || o.isParalyzed() || o.unconsciousUntil > now)) this.speak("unstun", true);
     else if (prob(60) && o.health <= o.critThreshold) this.speak("heal", true);
     else if (prob(30) && o.intent === "harm") this.speak("aggressive");
     else this.speak("neutral", prob(25));

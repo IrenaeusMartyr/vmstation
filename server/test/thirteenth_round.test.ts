@@ -194,7 +194,9 @@ describe("thirteenth round", () => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     const bodies = [...world.mobs].filter((m: any) => !before.has(m)) as any[];
     assert.equal(bodies.length, 1);
-    assert.ok(bodies[0].stat === 3 && bodies[0].slots.w_uniform, "in uniform");
+    // one in ten was a golem, who needs no clothes
+    const golem = bodies[0].species.type.startsWith("/datum/species/golem");
+    assert.ok(bodies[0].stat === 3 && (golem || bodies[0].slots.w_uniform), "in uniform");
   });
 
   it("every bomb goes on the bombing list and to the admins", async () => {

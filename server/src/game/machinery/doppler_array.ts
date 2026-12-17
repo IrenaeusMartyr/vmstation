@@ -6,11 +6,12 @@ import type { Turf } from "../../engine/turf";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
-import { dirTo, dirName, turnDir } from "@vmstation/shared";
+import { dirTo, dirName } from "@vmstation/shared";
 import { Machinery, NOPOWER, BROKEN } from "./machinery";
 import { openUI, type UIHost } from "../ui";
 import { SSresearch, TECHWEB_BOMB_POINTCAP, TECHWEB_POINT_TYPE_DEFAULT, type Techweb } from "../research/techweb";
 import { departmentBudgets } from "../economy";
+import { addSimpleRotation } from "../components/simple_rotation";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
@@ -27,6 +28,10 @@ export class DopplerArray extends Machinery implements UIHost {
   messageLog: string[] = [];
   uiKind = "browse";
   uiSize: [number, number] = [400, 500];
+  override initialize() {
+    super.initialize();
+    addSimpleRotation(this, { afterRotation: (user) => this.rotMessage(user) });
+  }
   override powerChange() {
     super.powerChange();
     if (this.stat & BROKEN) this.iconState = "tdoppler-broken";
@@ -68,13 +73,10 @@ export class DopplerArray extends Machinery implements UIHost {
     }
     return super.attackBy(item, user);
   }
-  /** Alt-click turns the dish clockwise */
-  override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
-    this.dir = turnDir(this.dir, 90);
-    user.toChat(`<span class='notice'>You adjust ${e(this.name)}'s dish to face to the ${dirName(this.dir)}.</span>`);
+  /** rot_message() */
+  private rotMessage(user: Mob | null) {
+    user?.toChat(`<span class='notice'>You adjust ${e(this.name)}'s dish to face to the ${dirName(this.dir)}.</span>`);
     this.playSound("sound/items/screwdriver2.ogg", 50, true);
-    return true;
   }
   senseExplosion(epicenter: Turf, dev: number, heavy: number, light: number, took: number, origDev: number, origHeavy: number, origLight: number) {
     if (this.stat & NOPOWER) return false;

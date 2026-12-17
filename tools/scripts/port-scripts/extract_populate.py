@@ -15,6 +15,8 @@ import sys
 HEADER = re.compile(r"^(/[\w/]+)/PopulateContents\(\)")
 PATH = r"/[\w/]+"
 CONSTS = {"MAXCOIL": 30}
+# vars the port calls something else
+VARS = {"id": "mapId"}
 
 
 def strip_comment(line):
@@ -104,6 +106,9 @@ class Parser:
         self.vars = {}
         self.where = where
         self.skipped = []
+        # the things a variable names, and the rolls already made
+        self.named = set()
+        self.rolled = set()
 
     def block(self, min_indent):
         ops = []
@@ -145,20 +150,53 @@ class Parser:
             return [{"op": "return"}]
         if s == "qdel(src)":
             return [{"op": "delete"}]
-        # new /path(src) / new /path(src, 5) / new path_var(src)
-        m = re.match(r"^(?:var/[\w/]+\s*=\s*)?new\s*(" + PATH + r"|\w+)\s*\(\s*(?:src|loc|src\.loc)?\s*(?:,\s*(\d+|[A-Z_]+))?\s*.*\)\s*;?$", s)
+        # a colour for what follows, or an id shared by several things
+        m = re.match(r'^var/(\w+)\s*=\s*pick\(("[^()]*")\)$', s)
         if m:
-            what, amount = m.group(1), m.group(2)
+            self.vars[m.group(1)] = "let"
+            return [{"op": "let", "var": m.group(1), "pick": [p for p, _ in self.parse_list(m.group(2))]}]
+        m = re.match(r"^(\w+)\.(\w+)\s*=\s*(\w+)$", s)
+        if m and m.group(1) in self.named and isinstance(self.vars.get(m.group(3)), tuple):
+            lo, hi = self.vars[m.group(3)][1:]
+            var = {"op": "assign", "of": m.group(1), "var": VARS.get(m.group(2), m.group(2)), "from": m.group(3)}
+            if m.group(3) in self.rolled:
+                return [var]
+            self.rolled.add(m.group(3))
+            return [{"op": "let", "var": m.group(3), "rand": [lo, hi]}, var]
+        # new /path(src) / new /path(src, 5, "red", FALSE) / new path_var(src) / var/obj/x/name = new(src) / new /path(name)
+        m = re.match(r"^(?:var((?:/\w+)+)/(\w+)\s*=\s*)?new\s*(" + PATH + r"|\w+)?\s*\(\s*(\w+(?:\.loc)?)?\s*((?:,.*)?)\)\s*;?$", s)
+        if m and (m.group(1) or m.group(3)):
+            declared, name, what, where, args = m.groups()
             op = {"op": "new"}
-            if what.startswith("/"):
+            if not what:
+                op["path"] = declared
+            elif what.startswith("/"):
                 op["path"] = what
-            elif what in self.vars and isinstance(self.vars[what], list):
+            elif isinstance(self.vars.get(what), list):
                 op = {"op": "newpick", "paths": self.vars[what]}
+            elif isinstance(self.vars.get(what), str) and self.vars[what].startswith("/"):
+                op = {"op": "newpick", "subtypesOf": self.vars[what]}
+            elif declared and what.endswith("_path"):
+                head, *rest = what.split("_")
+                op = {"op": "newvar", "var": head + "".join(w.capitalize() for w in rest)}
             else:
                 self.skipped.append(s)
                 return []
-            if amount:
-                op["amount"] = int(amount) if amount.isdigit() else CONSTS.get(amount, 1)
+            if where in self.named:
+                op["in"] = where
+            if name:
+                self.named.add(name)
+                op["as"] = name
+            for arg in [a.strip() for a in split_top(args)[1:]]:
+                colours = re.match(r'^(?:pick\()?("[^()]*")\)?$', arg)
+                if arg.isdigit() or arg in CONSTS:
+                    op["amount"] = int(arg) if arg.isdigit() else CONSTS[arg]
+                elif arg == "FALSE":
+                    op["merge"] = False
+                elif op.get("path", "").endswith("cable_coil") and colours:
+                    op["color"] = [p for p, _ in self.parse_list(colours.group(1))]
+                elif op.get("path", "").endswith("cable_coil") and self.vars.get(arg) == "let":
+                    op["color"] = arg
             return [op]
         m = re.match(r"^new\s+pick\((.*)\)\s*\(\s*src\s*\)$", s)
         if m:
@@ -168,15 +206,15 @@ class Parser:
         if m:
             body = self.body_after(m.group(2), ind)
             return [{"op": "ifvar", "var": "empty", "not": bool(m.group(1)), "then": body}]
-        # survival boxes: plasmamen get plasma. we take the everybody-else branch (plasmamen spawn sealed anyway)
+        # survival boxes: plasmamen get a tank of plasma
         m = re.match(r"^if\s*\(\s*!isplasmaman\(loc\)\s*\)(.*)$", s)
         if m:
-            then = self.body_after(m.group(1), ind)
+            then, els = self.body_after(m.group(1), ind), []
             if self.i < len(self.lines) and indent_of(self.lines[self.i]) == ind and self.lines[self.i].strip().startswith("else"):
                 rest = self.lines[self.i].strip()[4:]
                 self.i += 1
-                self.body_after(rest, ind)
-            return then
+                els = self.body_after(rest, ind)
+            return [{"op": "ifplasmaman", "then": els, "else": then}]
         # var/loot = rand(1, N) for a later switch(loot)
         m = re.match(r"^var/(\w+)\s*=\s*rand\(\s*(\d+)\s*,\s*(\d+)\s*\)$", s)
         if m:
@@ -190,6 +228,11 @@ class Parser:
         if m:
             body = self.body_after(m.group(3), ind)
             return [{"op": "repeat", "count": "slots", "minus": int(m.group(2) or 0), "body": body}]
+        # var/x = pick(subtypesof(/a))
+        m = re.match(r"^var/(?:[\w/]+/)?(\w+)\s*=\s*pick\(subtypesof\((" + PATH + r")\)\)$", s)
+        if m:
+            self.vars[m.group(1)] = m.group(2)
+            return []
         # var/x = pick(/a, /b) or pick(list(...))
         m = re.match(r"^var/(?:[\w/]+/)?(\w+)\s*=\s*pick\((.*)\)$", s)
         if m:

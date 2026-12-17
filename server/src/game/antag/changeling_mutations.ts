@@ -144,7 +144,7 @@ export class ArmBlade extends Item implements GrownItem {
 
   /** Prying an airlock open, unless it would just open for us */
   private async forceAirlock(A: Airlock, user: Mob): Promise<void> {
-    if (A.allowed(user) && A.hasPower()) return;
+    if ((!A.requiresID() || A.allowed(user)) && A.hasPower()) return;
     if (A.locked) {
       user.toChat("<span class='warning'>The airlock's bolts prevent it from being forced!</span>");
       return;
@@ -247,6 +247,8 @@ class TentacleProjectile extends Projectile {
       if (!I?.sharpness) continue;
       C.visibleMessage(`<span class='danger'>${e(H.name)} impales ${e(C.name)} with ${their(H)} ${e(I.name)}!</span>`, `<span class='userdanger'>${e(H.name)} impales you with ${their(H)} ${e(I.name)}!</span>`, undefined, C);
       C.applyDamage(I.force, "brute", "chest");
+      H.doAttackAnimation(C, I);
+      world.events.emit("addMobBlood", H, C);
       if (I.hitsound) H.playSound(I.hitsound, 75, true);
       return;
     }
@@ -336,7 +338,7 @@ class OrganicShieldPower extends OrganicWeapon {
     if (!changeling) return false;
     const S = this.growWeapon(user) as ChangelingShield | null;
     if (!S) return false;
-    S.remainingUses = Math.round(changeling.absorbedCount * 3);
+    S.remainingUses = Math.floor(changeling.absorbedCount * 3);
     return true;
   }
 }

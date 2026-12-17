@@ -62,7 +62,7 @@ class BlazingOilReagent extends BlobReagent {
   path = "/datum/reagent/blob/blazing_oil";
   override reactionMob(M: Living, method: number, reacVolume: number, show: boolean, prot: number, O: Overmind | null) {
     reacVolume = super.reactionMob(M, method, reacVolume, show, prot, O);
-    M.adjustFireStacks(Math.round(reacVolume / 10));
+    M.adjustFireStacks(Math.floor(reacVolume / 10));
     M.igniteMob();
     if (!M.destroyed) applyDamage(M, 0.8 * reacVolume, "burn");
     if (M.isType("/mob/living/carbon")) M.emote("scream");
@@ -100,7 +100,7 @@ class EnergizedJellyReagent extends BlobReagent {
   override reactionMob(M: Living, method: number, reacVolume: number, show: boolean, prot: number, O: Overmind | null) {
     reacVolume = super.reactionMob(M, method, reacVolume, show, prot, O);
     const breather = M as Living & { losebreath?: number };
-    if (typeof breather.losebreath === "number") breather.losebreath += Math.round(0.2 * reacVolume);
+    if (typeof breather.losebreath === "number") breather.losebreath += Math.floor(0.2 * reacVolume);
     M.adjustStaminaLoss(reacVolume);
     if (!M.destroyed) applyDamage(M, 0.6 * reacVolume, "oxy");
     return reacVolume;
@@ -684,11 +684,11 @@ class DebrisDevourer extends BlobStrain {
   }
   /** Incoming damage is reduced by the items held per blob, up to 10 */
   override damageReaction(_B: BlobStructure, damage: number, _t: DamageType, _f: DamageFlag, coefficient = 1) {
-    return Math.round(Math.max(coefficient * damage - Math.min(coefficient * this.debrisDensity(), 10), 0));
+    return Math.floor(Math.max(coefficient * damage - Math.min(coefficient * this.debrisDensity(), 10), 0));
   }
   override examine(user: Mob) {
     const out = super.examine(user);
-    const reduction = Math.round(Math.max(Math.min(this.debrisDensity(), 10), 0));
+    const reduction = Math.floor(Math.max(Math.min(this.debrisDensity(), 10), 0));
     if (user instanceof Observer) out.push(`<span class='notice'>Absorbed debris is currently reducing incoming damage by ${reduction}</span>`);
     else if (reduction === 0) out.push("<span class='notice'>There is not currently enough absorbed debris to reduce damage.</span>");
     else if (reduction <= 3) out.push("<span class='notice'>Absorbed debris is currently reducing incoming damage by a very low amount.</span>");

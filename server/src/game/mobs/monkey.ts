@@ -11,6 +11,7 @@ import { escapeHtml, type Atom } from "../../engine/atom";
 import { Stat, Intent, CLICK_CD_BREAKOUT, NODROP, type Mob } from "../../engine/mob";
 import { Item, ABSTRACT, FlagsInv, SLOT_BACK, SLOT_HEAD, SLOT_MASK, SLOT_NECK } from "../../engine/item";
 import { registerType } from "../../engine/registry";
+import { addVerb } from "../verb_registry";
 import { Subsystem, Master } from "../../controllers/master";
 import { Carbon, Human, adjustEarDamageOf, type SlotName } from "./human";
 import { MobLayer, overlayLayer } from "./mob_layers";
@@ -26,6 +27,10 @@ import { readNpcSave, writeNpcSave } from "../npc_saves";
 import { SSticker } from "../ticker";
 import type { Slime } from "./slime";
 import { gameOptions } from "../gamemodes/game_options";
+import { RAD_MOB_KNOCKDOWN, RAD_MOB_KNOCKDOWN_AMOUNT, RAD_MOB_KNOCKDOWN_PROB, RAD_MOB_MUTATE, RAD_MOB_VOMIT, RAD_MOB_VOMIT_PROB } from "./species_defines";
+import { gorillize } from "./gorillize";
+import { MINOR_NEGATIVE, NEGATIVE } from "../genetics/mutation";
+import { domutcheck, easyRandmut } from "../genetics/dna";
 
 /** The slots a monkey has besides its hands, and what fits in each */
 const MONKEY_SLOTS: Partial<Record<SlotName, number>> = { wear_mask: SLOT_MASK, neck: SLOT_NECK, head: SLOT_HEAD, back: SLOT_BACK };
@@ -53,6 +58,28 @@ export class Monkey extends Carbon {
   override life(seconds: number) {
     super.life(seconds);
     if (!this.destroyed && !this.stasisFrom && this.stat !== Stat.Dead) this.handleBlood();
+  }
+  /** handle_mutations_and_radiation(): like a human's, but a monkey that mutates badly enough becomes a gorilla */
+  override handleMutationsAndRadiation() {
+    const { radiation } = this;
+    if (radiation > RAD_MOB_KNOCKDOWN && prob(RAD_MOB_KNOCKDOWN_PROB)) {
+      if (!this.isParalyzed()) this.emote("collapse");
+      this.paralyze(RAD_MOB_KNOCKDOWN_AMOUNT);
+      this.toChat("<span class='danger'>You feel weak.</span>");
+    }
+    if (radiation > RAD_MOB_MUTATE && prob(1)) {
+      this.toChat("<span class='danger'>You mutate!</span>");
+      easyRandmut(this, NEGATIVE + MINOR_NEGATIVE);
+      this.emote("gasp");
+      domutcheck(this);
+      if (this.destroyed) return;
+      if (radiation > RAD_MOB_MUTATE * 2 && prob(50)) {
+        gorillize(this);
+        return;
+      }
+    }
+    if (radiation > RAD_MOB_VOMIT && prob(RAD_MOB_VOMIT_PROB)) this.vomit(10, true);
+    super.handleMutationsAndRadiation();
   }
   /** handle_blood(): blood comes back very slowly, and too little of it suffocates */
   private handleBlood() {
@@ -696,5 +723,10 @@ export class PunPun extends Monkey {
 }
 
 registerType("/mob/living/carbon/monkey", Monkey);
+
+/** removeinternal(): a player monkey's way to stop breathing from its tank */
+addVerb({ name: "monkey_remove_internals", label: "Remove Internals", category: "IC", available: (p) => p.mob instanceof Monkey, run: (p) => {
+  (p.mob as Monkey).internal = null;
+} });
 registerType("/mob/living/carbon/monkey/angry", AngryMonkey);
 registerType("/mob/living/carbon/monkey/punpun", PunPun);

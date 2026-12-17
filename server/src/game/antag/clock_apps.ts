@@ -32,7 +32,7 @@ import { priorityAnnounce, messageAdminsHtml } from "../announce";
 import { adminJmp, adminLookupFlw } from "../admin_links";
 import { landmarks } from "../jobs";
 import { log, LogCategory } from "../../log";
-import { pick, prob, displayTimeText, pTheir } from "../util";
+import { pick, prob, displayTimeText, pTheir, flashColor } from "../util";
 import {
   clockState, clockObjects, isServant, isEligibleServant, addServant, adjustClockworkPower, canAccessClockworkPower, displayPower,
   text2ratvar, clockworkSay, hierophantMessage, titledHierophantMessage, allServants, isReebe, clockModeActive, ratvarAct,
@@ -47,6 +47,7 @@ import { initial } from "../../engine/typetree";
 import { prompts } from "../input";
 import { keyName } from "../investigate";
 import { cannotSendIC } from "../speech";
+import { FAILED_UNFASTEN } from "../../engine/obj";
 
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
@@ -200,9 +201,10 @@ export class ClockworkObelisk extends ClockworkPowered {
     if (isServant(user) || user instanceof Observer) out.push(`<span class='nzcrentr_small'>It requires <b>${displayPower(this.hierophantCost)}</b> to broadcast over the Hierophant Network, and <b>${displayPower(this.gatewayCost)}</b> to open a Spatial Gateway.</span>`);
     return out;
   }
-  override canUnfasten(user: Mob) {
-    if (this.active) return user.toChat(`<span class='warning'>${e(this.name)} is currently sustaining a gateway!</span>`), false;
-    return true;
+  override canBeUnfastenWrench(user: Mob, silent = false): number {
+    if (!this.active) return super.canBeUnfastenWrench(user, silent);
+    if (!silent) user.toChat(`<span class='warning'>${e(this.name)} is currently sustaining a gateway!</span>`);
+    return FAILED_UNFASTEN;
   }
   override forcedDisable(bad: boolean) {
     let affected = 0;
@@ -511,12 +513,14 @@ export class Eminence extends Mob {
       if (!t) return this.toChat("<span class='warning'>There is no Ark!</span>");
       this.forceMove(t);
       playSoundLocal(this, null, "sound/magic/magic_missile.ogg", 50, true);
+      flashColor(this, "#AF0AAF", 25);
     });
     add("eminence_station", "Warp to Station", "warp_down", () => {
       if (!isReebe(this.z)) return this.toChat("<span class='warning'>You're already on the station!</span>");
       const spot = pick(landmarks("/obj/effect/landmark/event_spawn"))?.getTurf();
       if (spot) this.forceMove(spot);
       playSoundLocal(this, null, "sound/magic/magic_missile.ogg", 50, true);
+      flashColor(this, "#AF0AAF", 25);
     });
     add("eminence_recall", "Mass Recall", "Spatial Gateway", () => this.massRecall());
   }
@@ -1246,7 +1250,7 @@ class ClockworkMarauderScripture extends ConstructScripture {
   override updateConstructLimit() {
     let humanServants = 0;
     for (const L of allServants()) if (L instanceof Human && L.stat !== Stat.Dead) humanServants++;
-    this.constructLimit = Math.round(Math.max(1, Math.min(humanServants / 4, 3))) - ClockworkMarauderScripture.recentMarauders;
+    this.constructLimit = Math.floor(Math.max(1, Math.min(humanServants / 4, 3))) - ClockworkMarauderScripture.recentMarauders;
     if (ClockworkMarauderScripture.recentMarauders) this.invoker.toChat(`<span class='warning'>The Hierophant Network is depleted by a summoning in the last ${displayTimeText(MARAUDER_SCRIPTURE_SCALING_THRESHOLD, 1)} - limiting the number of available marauders by ${ClockworkMarauderScripture.recentMarauders}!</span>`);
   }
   override preRecital() {

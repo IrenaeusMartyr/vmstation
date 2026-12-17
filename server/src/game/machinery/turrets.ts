@@ -695,7 +695,7 @@ export class TurretFrame extends Machinery {
         }
         if (item.isTool("welder")) {
           say("You start to remove the turret's interior metal armor...");
-          if (await item.useTool(this, user, 20, 50)) {
+          if (item.toolStartCheck(user, 5) && (await item.useTool(this, user, 20, 50, 5))) {
             this.buildStep = BOLTED;
             say("You remove the turret's interior metal armor.");
             world.spawn("/obj/item/stack/sheet/metal", this.getTurf(), { amount: 2 });
@@ -752,8 +752,9 @@ export class TurretFrame extends Machinery {
         break;
       case START_EXTERNAL_ARMOUR:
         if (item.isTool("welder")) {
+          if (!item.toolStartCheck(user, 5)) return true;
           say("You begin to weld the turret's armor down...");
-          if (!(await item.useTool(this, user, 30, 50))) return true;
+          if (!(await item.useTool(this, user, 30, 50, 5))) return true;
           say("You weld the turret's armor down.");
           this.finish();
           return true;

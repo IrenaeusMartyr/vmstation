@@ -167,6 +167,15 @@ export class Magboots extends Shoes {
     if (worn && this.negatesGravity()) user.traits.add(Trait.NegatesGravity);
     else user.traits.delete(Trait.NegatesGravity);
   }
+  /** toggle(): the "Toggle Magboots" verb, for whoever has them on them */
+  override contextVerbs(user: Mob) {
+    const verbs = super.contextVerbs(user);
+    return user.holds(this) ? [...verbs, { name: "toggleMagboots", label: "Toggle Magboots" }] : verbs;
+  }
+  override runContextVerb(user: Mob, name: string) {
+    if (name !== "toggleMagboots") return super.runContextVerb(user, name);
+    if (user.holds(this) && user instanceof Living && !user.incapacitated()) this.attackSelf(user);
+  }
   /** negates_gravity() */
   negatesGravity(): boolean {
     return (this.clothingFlags & NOSLIP) !== 0;

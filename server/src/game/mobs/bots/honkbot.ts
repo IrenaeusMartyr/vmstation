@@ -157,7 +157,7 @@ export class Honkbot extends Bot {
     if (!this.on) return;
     if (A instanceof Carbon) {
       if (this.emagged <= 1) this.honkAttack(A);
-      else if (A.paralyzedUntil <= Date.now() || this.arrestType) this.stunAttack(A);
+      else if (!A.isParalyzed() || this.arrestType) this.stunAttack(A);
       return super.unarmedAttack(A, proximity);
     }
     if (!this.spamFlag) this.bikeHorn();

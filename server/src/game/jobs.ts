@@ -32,6 +32,7 @@ import { SSblackbox, FeedbackType } from "./blackbox";
 import { autoDeadmin } from "../admin/deadmin";
 import type { Movable } from "../engine/movable";
 import { daysUntilOldEnough } from "./player_age";
+import type { Pda } from "./items/pda";
 
 /** DEADMIN_POSITION_*: the positions whose holders the auto-deadmin settings and preferences can deadmin */
 const enum DeadminPosition {
@@ -727,12 +728,17 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
     // The survival box and the backpack contents
     const bag = h.slots.back as (Item & { storageInsert?(I: Atom, user: Mob | null, silent: boolean): boolean }) | null;
     const box = outfitPath(v.box);
-    if (bag?.storageInsert && box && typeExists(box)) bag.storageInsert(world.spawn(box, null), null, true);
+    // new path(H): what fills itself when made looks at whose it is (plasmamen's survival boxes)
+    const pack = (t: string) => {
+      const I = world.spawn<Item>(t, h);
+      if (!bag?.storageInsert?.(I, null, true)) I.qdel();
+    };
+    if (box && typeExists(box)) pack(box);
     const contents = v.backpackContents;
-    if (bag?.storageInsert && contents && typeof contents === "object") {
+    if (contents && typeof contents === "object") {
       for (const [t, n] of Object.entries(contents as Record<string, number>)) {
         if (!typeExists(t)) continue;
-        for (let i = 0; i < (Number(n) || 1); i++) bag.storageInsert(world.spawn(t, null), null, true);
+        for (let i = 0; i < (Number(n) || 1); i++) pack(t);
       }
     }
   }
@@ -745,7 +751,7 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
   outfitHandler(POST_EQUIP, outfitPath_)?.(h, v, visualsOnly, opts);
   if (!visualsOnly) {
     applyFingerprints(h);
-    const tankSlot = INTERNALS_SLOTS[Number(v.internalsSlot)];
+    const tankSlot = POCKET_SLOTS[Number(v.internalsSlot)];
     if (tankSlot) {
       h.internal = h.slots[tankSlot] ?? null;
       h.updateHud();
@@ -758,8 +764,8 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
   return true;
 }
 
-/** internals_slot: the pockets and suit storage (SLOT_L_STORE, SLOT_R_STORE, SLOT_S_STORE) */
-const INTERNALS_SLOTS: Record<number, SlotName> = { 15: "l_store", 16: "r_store", 17: "s_store" };
+/** The slots internals_slot and pda_slot name: the pockets and suit storage (SLOT_L_STORE, SLOT_R_STORE, SLOT_S_STORE) */
+const POCKET_SLOTS: Record<number, SlotName> = { 15: "l_store", 16: "r_store", 17: "s_store" };
 
 /** apply_fingerprints(): everyone's prints are on what they start with, gloves or not */
 function applyFingerprints(h: Human) {
@@ -836,9 +842,12 @@ function jobOutfitPostEquip(h: Human, v: OutfitVars, visualsOnly: boolean, opts:
     C.updateLabel();
     if (h.accountId !== null) C.account = h.accountId;
   }
-  const pdaSlot = (typeof v.pdaSlot === "string" ? v.pdaSlot : "belt") as SlotName;
-  const PDA = h.slots[pdaSlot] as (Item & { setOwner?(name: string, job: string): void }) | null;
-  PDA?.setOwner?.(h.realName, J.title);
+  const PDA = h.slots[POCKET_SLOTS[Number(v.pdaSlot)] ?? "belt"] as Pda | null;
+  if (PDA?.isType("/obj/item/pda")) {
+    PDA.owner = h.realName;
+    PDA.ownjob = J.title;
+    PDA.updateLabel();
+  }
 }
 PRE_EQUIP.set("/datum/outfit/job", jobOutfitPreEquip);
 /** /datum/outfit/job/post_equip(), for a subtype's registerPostEquip() handler to run first as the original's ..() does */
@@ -893,7 +902,7 @@ export function setupOfficerPositions(unassigned: number) {
   if (!J) return;
   const ssc = settings.game.securityScalingCoeff;
   if (ssc > 0 && J.spawnPositions > 0) {
-    const officerPositions = Math.min(12, Math.max(J.spawnPositions, Math.round(unassigned / ssc)));
+    const officerPositions = Math.min(12, Math.max(J.spawnPositions, Math.floor(unassigned / ssc)));
     log(LogCategory.Game, `Setting open security officer positions to ${officerPositions}`);
     J.totalPositions = officerPositions;
     J.spawnPositions = officerPositions;

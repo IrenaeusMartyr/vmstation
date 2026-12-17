@@ -8,7 +8,7 @@
 // The loot items themselves are ported with the rest of lavaland's equipment.
 import type { ArmorType } from "../../engine/obj";
 import { world } from "../../engine/world";
-import { escapeHtml } from "../../engine/atom";
+import { escapeHtml, BulletAct } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Stat } from "../../engine/mob";
 import { registerType } from "../../engine/registry";
@@ -28,6 +28,7 @@ import { addGpsComponent, removeGpsComponent } from "../components/gps";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import type { Projectile } from "../combat/weapons";
 
 const e = escapeHtml;
 const typeList = (v: unknown): string[] => (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === "string" ? x : (x as { $type?: string })?.$type)).filter((p): p is string => !!p && typeExists(p));
@@ -276,8 +277,9 @@ export class NecropolisChest extends Crate {
     }
   }
   /** colossus/bullet_act(): the colossus's own bolts go straight through its chest */
-  bulletPierces(P: Atom) {
-    return this.isType("/obj/structure/closet/crate/necropolis/colossus") && P.isType("/obj/item/projectile/colossus");
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (this.isType("/obj/structure/closet/crate/necropolis/colossus") && P.isType("/obj/item/projectile/colossus")) return BulletAct.ForcePierce;
+    return super.bulletAct(P, defZone);
   }
 }
 

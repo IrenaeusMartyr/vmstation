@@ -145,14 +145,13 @@ export class SecureStorage extends Storage {
   /** The locked attackby(): the service panel and the memory wires */
   async tamper(item: Item, user: Mob) {
     if (item.isTool("screwdriver")) {
-      if (await user.doAfter(20, this)) {
+      if (await item.useTool(this, user, 20)) {
         this.open = !this.open;
-        item.playSound("sound/items/screwdriver.ogg", 50, true);
         user.toChat(`<span class='notice'>You ${this.open ? "open" : "close"} the service panel.</span>`);
       }
       return;
     }
-    if (item.isTool("wirecutters")) user.toChat(`<span class='danger'>${e(this.name)} is protected from this sort of tampering, yet it appears the internal memory wires can still be <b>pulsed</b>.</span>`);
+    if (item.isTool("wirecutter")) user.toChat(`<span class='danger'>${e(this.name)} is protected from this sort of tampering, yet it appears the internal memory wires can still be <b>pulsed</b>.</span>`);
     if (item.isTool("multitool") && !this.lHacking) {
       if (!this.open) {
         user.toChat("<span class='warning'>You must <b>unscrew</b> the service panel before you can pulse the wiring!</span>");
@@ -160,7 +159,7 @@ export class SecureStorage extends Storage {
       }
       user.toChat("<span class='danger'>Now attempting to reset internal memory, please hold.</span>");
       this.lHacking = true;
-      if (await user.doAfter(400, this)) {
+      if (await item.useTool(this, user, 400)) {
         user.toChat("<span class='danger'>Internal memory reset - lock has been disengaged.</span>");
         this.lSet = false;
       }

@@ -1008,9 +1008,9 @@ export class AmmoCasing extends Item {
       this.readyProj(target, user, quiet, zoneOverride, firedFrom);
       // We have to spread a pixel-precision bullet. throw_proj was called before so angles should exist by now...
       if (distro) {
-        if (this.randomspread) spread = Math.round((Math.random() - 0.5) * distro);
+        if (this.randomspread) spread = Math.floor((Math.random() - 0.5) * distro);
         // Smart spread
-        else spread = Math.round((i / this.pellets - 0.5) * distro);
+        else spread = Math.floor((i / this.pellets - 0.5) * distro);
       }
       if (!this.throwProj(target, targloc, user, params, spread)) return false;
       if (i > 1) this.newshot();
@@ -1600,9 +1600,9 @@ export class Gun extends Item {
         user.toChat(`<span class='warning'> ${escapeHtml(this.name)} is lethally chambered! You don't want to risk harming anyone...</span>`);
         return false;
       }
-      if (this.randomspread) sprd = Math.round((Math.random() - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * (randomizedGunSpread + randomizedBonusSpread));
+      if (this.randomspread) sprd = Math.floor((Math.random() - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * (randomizedGunSpread + randomizedBonusSpread));
       // Smart spread
-      else sprd = Math.round(((randSpr / this.burstSize) * iteration - (0.5 + randSpr * 0.25)) * (randomizedGunSpread + randomizedBonusSpread));
+      else sprd = Math.floor(((randSpr / this.burstSize) * iteration - (0.5 + randSpr * 0.25)) * (randomizedGunSpread + randomizedBonusSpread));
       this.beforeFiring(target, user);
       if (!this.chambered.fireCasing(target, user, params, 0, !!this.suppressed, zoneOverride, sprd, this)) {
         this.shootWithEmptyChamber(user);
@@ -1649,7 +1649,7 @@ export class Gun extends Item {
           user.toChat(`<span class='warning'> ${escapeHtml(this.name)} is lethally chambered! You don't want to risk harming anyone...</span>`);
           return;
         }
-        sprd = Math.round((Math.random() - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * (randomizedGunSpread + randomizedBonusSpread));
+        sprd = Math.floor((Math.random() - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * (randomizedGunSpread + randomizedBonusSpread));
         this.beforeFiring(target, user);
         if (!this.chambered.fireCasing(target, user, params, 0, !!this.suppressed, zone, sprd, this)) {
           this.shootWithEmptyChamber(user);
@@ -2373,7 +2373,7 @@ export class EnergyGun extends Gun {
   override empAct(severity: number): number | void {
     const protection = super.empAct(severity) ?? 0;
     if (!(protection & EmpProtect.Contents) && this.cell) {
-      this.cell.use(Math.round(this.cell.charge / severity));
+      this.cell.use(Math.floor(this.cell.charge / severity));
       // we empty the chamber
       this.chambered = null;
       // and try to charge a new shot
@@ -2916,7 +2916,7 @@ export class Grenade extends Item {
         if (newtime === null || !Number.isFinite(newtime) || user.incapacitated() || !user.adjacent(this)) return;
         this.changeDetTime(newtime);
         user.toChat(`<span class='notice'>You modify the time delay. It's set for ${displayTimeText(this.detTime)}.</span>`);
-        if (Math.round(newtime * 10) !== this.detTime) user.toChat("<span class='warning'>The new value is out of bounds. The lowest possible time is 3 seconds and highest is 5 seconds. Instant detonations are also possible.</span>");
+        if (Math.floor(newtime * 10) !== this.detTime) user.toChat("<span class='warning'>The new value is out of bounds. The lowest possible time is 3 seconds and highest is 5 seconds. Instant detonations are also possible.</span>");
       })();
       return true;
     }
@@ -2930,7 +2930,7 @@ export class Grenade extends Item {
   changeDetTime(time?: number) {
     if (time !== undefined && time !== null) {
       if (time < 3) time = 3;
-      this.detTime = Math.round(Math.max(0, Math.min(50, time * 10)));
+      this.detTime = Math.floor(Math.max(0, Math.min(50, time * 10)));
       return;
     }
     const previous = this.detTime;

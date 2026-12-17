@@ -156,8 +156,8 @@ export class Wallframe extends Item {
       if (T?.isType("/turf/closed/wall") && this.tryBuild(T, user)) this.attach(T, user);
     }
     const materials = (this.materials ?? {}) as Record<string, number>;
-    const metalAmt = Math.round((materials["/datum/material/iron"] ?? 0) / MINERAL_MATERIAL_AMOUNT);
-    const glassAmt = Math.round((materials["/datum/material/glass"] ?? 0) / MINERAL_MATERIAL_AMOUNT);
+    const metalAmt = Math.floor((materials["/datum/material/iron"] ?? 0) / MINERAL_MATERIAL_AMOUNT);
+    const glassAmt = Math.floor((materials["/datum/material/glass"] ?? 0) / MINERAL_MATERIAL_AMOUNT);
     if (W.isTool("wrench") && (metalAmt || glassAmt)) {
       user.toChat(`<span class='notice'>You dismantle ${e(this.name)}.</span>`);
       const T = this.getTurf();

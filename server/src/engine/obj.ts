@@ -57,6 +57,10 @@ export const USES_TGUI = 128;
 export const FROZEN = 256;
 /** IMMUTABLE_SLOW: players can't change its slowdown (speed potions) */
 export const IMMUTABLE_SLOW = 1 << 10;
+/** GLOB.bitfields["obj_flags"]: their names on the maps */
+const OBJ_FLAG_NAMES: Readonly<Record<string, number>> = {
+  EMAGGED, IN_USE, CAN_BE_HIT, BEING_SHOCKED, DANGEROUS_POSSESSION, ON_BLUEPRINTS, UNIQUE_RENAME, USES_TGUI, FROZEN,
+};
 
 /** tesla_flags (__DEFINES/flags.dm) */
 export const TESLA_MACHINE_EXPLOSIVE = 1 << 0;
@@ -147,6 +151,8 @@ export class Obj extends Movable {
   }
 
   objFlags = CAN_BE_HIT;
+  /** set_obj_flags: flags to set or clear ("EMAGGED;!CAN_BE_HIT"), for the maps */
+  setObjFlags: string | null = null;
   /** renamedByPlayer: a pen gave it its name */
   renamedByPlayer = false;
   /** current_skin: has it been reskinned? */
@@ -238,6 +244,10 @@ export class Obj extends Movable {
     super.initialize();
     if (this.customMaterials && Object.keys(this.customMaterials).length) Obj.initCustomMaterials?.(this);
     if (this.objIntegrity < 0) this.objIntegrity = this.maxIntegrity;
+    for (const flag of this.setObjFlags?.split(";") ?? []) {
+      if (flag.startsWith("!")) this.objFlags &= ~(OBJ_FLAG_NAMES[flag.slice(1)] ?? 0);
+      else this.objFlags |= OBJ_FLAG_NAMES[flag] ?? 0;
+    }
     // The map gives us req_access_txt = "1;2;3", turn it into real numbers
     if (!this.reqAccess && this.reqAccessTxt && this.reqAccessTxt !== "0") this.reqAccess = text2access(this.reqAccessTxt);
     if (!this.reqOneAccess && this.reqOneAccessTxt && this.reqOneAccessTxt !== "0") this.reqOneAccess = text2access(this.reqOneAccessTxt);
@@ -294,7 +304,7 @@ export class Obj extends Movable {
   teslaBuckleCheck(strength: number) {
     for (const m of [...this.buckledMobs]) {
       const L = m as Movable & { electrocuteAct?(dmg: number, source: Atom, siemens?: number, safety?: boolean, override?: boolean, teslaShock?: boolean): unknown };
-      L.electrocuteAct?.(Math.min(Math.max(Math.round(strength / 400), 10), 90) + Math.floor(Math.random() * 11) - 5, this, 1, false, false, true);
+      L.electrocuteAct?.(Math.min(Math.max(Math.floor(strength / 400), 10), 90) + Math.floor(Math.random() * 11) - 5, this, 1, false, false, true);
     }
   }
 
@@ -579,7 +589,7 @@ export class Obj extends Movable {
     I.playToolSound(this, 50);
     const prevAnchored = this.anchored;
     // As long as it stays as anchored as it was and can still be secured
-    if (await I.useTool(this, user, time, 50, 0, () => this.anchored === prevAnchored && this.canBeUnfastenWrench(user, true) === SUCCESSFUL_UNFASTEN)) {
+    if (await I.useTool(this, user, time, 0, 0, () => this.anchored === prevAnchored && this.canBeUnfastenWrench(user, true) === SUCCESSFUL_UNFASTEN)) {
       user.toChat(`<span class='notice'>You ${this.anchored ? "un" : ""}secure ${escapeHtml(this.name)}.</span>`);
       this.setAnchored(!this.anchored);
       this.playSound("sound/items/deconstruct.ogg", 50, true);

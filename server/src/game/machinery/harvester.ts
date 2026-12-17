@@ -16,7 +16,7 @@ import { dismember, Bodypart } from "../mobs/limbs";
 import { organs, removeOrgan } from "../medical/organs";
 import { prob } from "../util";
 
-/** Chest and head are first in bodyparts, so the order is inverted to make them suffer more */
+/** Chest and head are first in bodyparts, so the order is inverted to make them suffer more. Parts already gone are skipped */
 const OPERATION_ORDER = ["l_leg", "r_leg", "r_arm", "l_arm", "head", "chest"];
 
 export class Harvester extends Machinery {
@@ -87,7 +87,8 @@ export class Harvester extends Machinery {
   }
   startHarvest() {
     if (!(this.occupant instanceof Carbon)) return;
-    this.operationOrder = [...OPERATION_ORDER];
+    const gone = this.occupant instanceof Human ? this.occupant.missingLimbs : null;
+    this.operationOrder = OPERATION_ORDER.filter((zone) => !gone?.has(zone));
     this.harvesting = true;
     this.visibleMessage(`<span class='notice'>The ${e(this.name)} begins warming up!</span>`);
     this.say("Initializing harvest protocol.");

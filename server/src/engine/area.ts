@@ -187,14 +187,6 @@ export class Area extends Atom {
   }
 }
 
-/** /area/space: never powered */
-export class SpaceArea extends Area {
-  override type = "/area/space";
-  override powered(_chan: PowerChannel): boolean {
-    return false;
-  }
-}
-
 /** /area/shuttle: plating built on a shuttle gets a skipover under it, so the shuttle can take it when it leaves */
 export class ShuttleArea extends Area {
   override type = "/area/shuttle";

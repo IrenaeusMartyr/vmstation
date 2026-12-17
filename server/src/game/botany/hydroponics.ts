@@ -86,7 +86,7 @@ export class HydroTray extends Machinery {
     } else l.push("<span class='info'>It's empty.</span>");
     if (!this.selfSustaining) {
       l.push(`<span class='info'>Water: ${this.waterlevel}/${this.maxwater}.</span><br><span class='info'>Nutrient: ${this.nutrilevel}/${this.maxnutri}.</span>`);
-      if (this.selfSufficiencyProgress > 0) l.push(`<span class='info'>Treatment for self-sustenance are ${Math.round((this.selfSufficiencyProgress * 100) / this.selfSufficiencyReq)}% complete.</span>`);
+      if (this.selfSufficiencyProgress > 0) l.push(`<span class='info'>Treatment for self-sustenance are ${Math.floor((this.selfSufficiencyProgress * 100) / this.selfSufficiencyReq)}% complete.</span>`);
     } else l.push("<span class='info'>It doesn't require any water or nutrients.</span>");
     if (this.weedlevel >= 5) l.push("<span class='warning'>It's filled with weeds!</span>");
     if (this.pestlevel >= 5) l.push("<span class='warning'>It's filled with tiny worms!</span>");
@@ -247,7 +247,7 @@ export class HydroTray extends Machinery {
     let state: string;
     if (this.dead) state = s.iconDead ?? "";
     else if (this.harvest) state = s.iconHarvest ?? `${s.iconGrow}${s.growthstages}`;
-    else state = `${s.iconGrow}${Math.min(Math.round((this.age / s.maturation) * s.growthstages), s.growthstages)}`;
+    else state = `${s.iconGrow}${Math.min(Math.floor((this.age / s.maturation) * s.growthstages), s.growthstages)}`;
     o.push({ icon: s.growingIcon.replace(/\.dmi$/, ""), state, layer: 0.2 });
     if (this.isType("/obj/machinery/hydroponics/soil")) return o;
     // update_icon_lights()
@@ -367,28 +367,28 @@ export class HydroTray extends Machinery {
 
     // Crude radioactives hurt
     if (has("/datum/reagent/uranium", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/uranium")));
-      this.adjustToxic(Math.round(amt("/datum/reagent/uranium") * 2));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/uranium")));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/uranium") * 2));
     }
     if (has("/datum/reagent/uranium/radium", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/uranium/radium")));
-      this.adjustToxic(Math.round(amt("/datum/reagent/uranium/radium") * 3));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/uranium/radium")));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/uranium/radium") * 3));
     }
     // Nutrients
     if (has("/datum/reagent/plantnutriment/eznutriment", 1)) {
       this.yieldmod = 1;
       this.mutmod = 1;
-      this.adjustNutri(Math.round(amt("/datum/reagent/plantnutriment/eznutriment")));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/plantnutriment/eznutriment")));
     }
     if (has("/datum/reagent/plantnutriment/left4zednutriment", 1)) {
       this.yieldmod = 0;
       this.mutmod = 2;
-      this.adjustNutri(Math.round(amt("/datum/reagent/plantnutriment/left4zednutriment")));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/plantnutriment/left4zednutriment")));
     }
     if (has("/datum/reagent/plantnutriment/robustharvestnutriment", 1)) {
       this.yieldmod = 1.3;
       this.mutmod = 0;
-      this.adjustNutri(Math.round(amt("/datum/reagent/plantnutriment/robustharvestnutriment")));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/plantnutriment/robustharvestnutriment")));
     }
     // Ambrosia gaia's earthsblood makes a tray self-sufficient
     if (has("/datum/reagent/medicine/earthsblood")) {
@@ -396,129 +396,129 @@ export class HydroTray extends Machinery {
       if (this.selfSufficiencyProgress >= this.selfSufficiencyReq) this.becomeSelfSufficient();
       else if (!this.selfSustaining) user?.toChat(`<span class='notice'>${e(this.name)} warms as it might on a spring day under a genuine Sun.</span>`);
     }
-    if (has("/datum/reagent/medicine/charcoal", 1)) this.adjustToxic(-Math.round(amt("/datum/reagent/medicine/charcoal") * 2));
-    if (has("/datum/reagent/toxin", 1)) this.adjustToxic(Math.round(amt("/datum/reagent/toxin") * 2));
+    if (has("/datum/reagent/medicine/charcoal", 1)) this.adjustToxic(-Math.floor(amt("/datum/reagent/medicine/charcoal") * 2));
+    if (has("/datum/reagent/toxin", 1)) this.adjustToxic(Math.floor(amt("/datum/reagent/toxin") * 2));
     if (has("/datum/reagent/consumable/milk", 1)) {
-      this.adjustNutri(Math.round(amt("/datum/reagent/consumable/milk") * 0.1));
-      this.adjustWater(Math.round(amt("/datum/reagent/consumable/milk") * 0.9));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/consumable/milk") * 0.1));
+      this.adjustWater(Math.floor(amt("/datum/reagent/consumable/milk") * 0.9));
     }
     if (has("/datum/reagent/consumable/ethanol/beer", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/consumable/ethanol/beer") * 0.05));
-      this.adjustNutri(Math.round(amt("/datum/reagent/consumable/ethanol/beer") * 0.25));
-      this.adjustWater(Math.round(amt("/datum/reagent/consumable/ethanol/beer") * 0.7));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/consumable/ethanol/beer") * 0.05));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/consumable/ethanol/beer") * 0.25));
+      this.adjustWater(Math.floor(amt("/datum/reagent/consumable/ethanol/beer") * 0.7));
     }
     if (has("/datum/reagent/fluorine", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/fluorine") * 2));
-      this.adjustToxic(Math.round(amt("/datum/reagent/fluorine") * 2.5));
-      this.adjustWater(-Math.round(amt("/datum/reagent/fluorine") * 0.5));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/fluorine") * 2));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/fluorine") * 2.5));
+      this.adjustWater(-Math.floor(amt("/datum/reagent/fluorine") * 0.5));
       this.adjustWeeds(-rand(1, 4));
     }
     if (has("/datum/reagent/chlorine", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/chlorine")));
-      this.adjustToxic(Math.round(amt("/datum/reagent/chlorine") * 1.5));
-      this.adjustWater(-Math.round(amt("/datum/reagent/chlorine") * 0.5));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/chlorine")));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/chlorine") * 1.5));
+      this.adjustWater(-Math.floor(amt("/datum/reagent/chlorine") * 0.5));
       this.adjustWeeds(-rand(1, 3));
     }
     if (has("/datum/reagent/phosphorus", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/phosphorus") * 0.75));
-      this.adjustNutri(Math.round(amt("/datum/reagent/phosphorus") * 0.1));
-      this.adjustWater(-Math.round(amt("/datum/reagent/phosphorus") * 0.5));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/phosphorus") * 0.75));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/phosphorus") * 0.1));
+      this.adjustWater(-Math.floor(amt("/datum/reagent/phosphorus") * 0.5));
       this.adjustWeeds(-rand(1, 2));
     }
     if (has("/datum/reagent/consumable/sugar", 1)) {
       this.adjustWeeds(rand(1, 2));
       this.adjustPests(rand(1, 2));
-      this.adjustNutri(Math.round(amt("/datum/reagent/consumable/sugar") * 0.1));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/consumable/sugar") * 0.1));
     }
-    if (has("/datum/reagent/water", 1)) this.adjustWater(Math.round(amt("/datum/reagent/water")));
+    if (has("/datum/reagent/water", 1)) this.adjustWater(Math.floor(amt("/datum/reagent/water")));
     if (has("/datum/reagent/water/holywater", 1)) {
-      this.adjustWater(Math.round(amt("/datum/reagent/water/holywater")));
-      this.adjustHealth(Math.round(amt("/datum/reagent/water/holywater") * 0.1));
+      this.adjustWater(Math.floor(amt("/datum/reagent/water/holywater")));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/water/holywater") * 0.1));
     }
     if (has("/datum/reagent/consumable/sodawater", 1)) {
-      this.adjustWater(Math.round(amt("/datum/reagent/consumable/sodawater")));
-      this.adjustHealth(Math.round(amt("/datum/reagent/consumable/sodawater") * 0.1));
-      this.adjustNutri(Math.round(amt("/datum/reagent/consumable/sodawater") * 0.1));
+      this.adjustWater(Math.floor(amt("/datum/reagent/consumable/sodawater")));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/consumable/sodawater") * 0.1));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/consumable/sodawater") * 0.1));
     }
     if (has("/datum/reagent/toxin/acid", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/toxin/acid")));
-      this.adjustToxic(Math.round(amt("/datum/reagent/toxin/acid") * 1.5));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/toxin/acid")));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/toxin/acid") * 1.5));
       this.adjustWeeds(-rand(1, 2));
     }
     if (has("/datum/reagent/toxin/acid/fluacid", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/toxin/acid/fluacid") * 2));
-      this.adjustToxic(Math.round(amt("/datum/reagent/toxin/acid/fluacid") * 3));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/toxin/acid/fluacid") * 2));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/toxin/acid/fluacid") * 3));
       this.adjustWeeds(-rand(1, 4));
     }
     if (has("/datum/reagent/toxin/plantbgone", 1)) {
-      this.adjustHealth(-Math.round(amt("/datum/reagent/toxin/plantbgone") * 5));
-      this.adjustToxic(Math.round(amt("/datum/reagent/toxin/plantbgone") * 6));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/toxin/plantbgone") * 5));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/toxin/plantbgone") * 6));
       this.adjustWeeds(-rand(4, 8));
     }
     if (has("/datum/reagent/napalm", 1)) {
       if (this.myseed && !(this.myseed.resistanceFlags & FIRE_PROOF)) {
-        this.adjustHealth(-Math.round(amt("/datum/reagent/napalm") * 6));
-        this.adjustToxic(Math.round(amt("/datum/reagent/napalm") * 7));
+        this.adjustHealth(-Math.floor(amt("/datum/reagent/napalm") * 6));
+        this.adjustToxic(Math.floor(amt("/datum/reagent/napalm") * 7));
       }
       this.adjustWeeds(-rand(5, 9));
     }
     if (has("/datum/reagent/toxin/plantbgone/weedkiller", 1)) {
-      this.adjustToxic(Math.round(amt("/datum/reagent/toxin/plantbgone/weedkiller") * 0.5));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/toxin/plantbgone/weedkiller") * 0.5));
       this.adjustWeeds(-rand(1, 2));
     }
     if (has("/datum/reagent/toxin/pestkiller", 1)) {
-      this.adjustToxic(Math.round(amt("/datum/reagent/toxin/pestkiller") * 0.5));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/toxin/pestkiller") * 0.5));
       this.adjustPests(-rand(1, 2));
     }
     if (has("/datum/reagent/drug/nicotine", 1)) {
-      this.adjustToxic(Math.round(amt("/datum/reagent/drug/nicotine")));
+      this.adjustToxic(Math.floor(amt("/datum/reagent/drug/nicotine")));
       this.adjustPests(-rand(1, 2));
     }
     if (has("/datum/reagent/medicine/cryoxadone", 1)) {
-      this.adjustHealth(Math.round(amt("/datum/reagent/medicine/cryoxadone") * 3));
-      this.adjustToxic(-Math.round(amt("/datum/reagent/medicine/cryoxadone") * 3));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/medicine/cryoxadone") * 3));
+      this.adjustToxic(-Math.floor(amt("/datum/reagent/medicine/cryoxadone") * 3));
     }
     if (has("/datum/reagent/ammonia", 1)) {
-      this.adjustHealth(Math.round(amt("/datum/reagent/ammonia") * 0.5));
-      this.adjustNutri(Math.round(amt("/datum/reagent/ammonia")));
-      this.myseed?.adjustYield(Math.round(amt("/datum/reagent/ammonia") * 0.04));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/ammonia") * 0.5));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/ammonia")));
+      this.myseed?.adjustYield(Math.floor(amt("/datum/reagent/ammonia") * 0.04));
     }
     if (has("/datum/reagent/saltpetre", 1)) {
       const salt = amt("/datum/reagent/saltpetre");
-      this.adjustHealth(Math.round(salt * 0.25));
+      this.adjustHealth(Math.floor(salt * 0.25));
       if (this.myseed) {
-        this.myseed.adjustProduction(-Math.round(salt / 100) - (prob(salt % 100) ? 1 : 0));
-        this.myseed.adjustPotency(Math.round(salt * 0.5));
+        this.myseed.adjustProduction(-Math.floor(salt / 100) - (prob(salt % 100) ? 1 : 0));
+        this.myseed.adjustPotency(Math.floor(salt * 0.5));
       }
     }
     if (has("/datum/reagent/ash", 1)) {
-      this.adjustHealth(Math.round(amt("/datum/reagent/ash") * 0.25));
-      this.adjustNutri(Math.round(amt("/datum/reagent/ash") * 0.5));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/ash") * 0.25));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/ash") * 0.5));
       this.adjustWeeds(-1);
     }
     if (has("/datum/reagent/diethylamine", 1)) {
-      this.adjustHealth(Math.round(amt("/datum/reagent/diethylamine")));
-      this.adjustNutri(Math.round(amt("/datum/reagent/diethylamine") * 2));
-      this.myseed?.adjustYield(Math.round(amt("/datum/reagent/diethylamine") * 0.02));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/diethylamine")));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/diethylamine") * 2));
+      this.myseed?.adjustYield(Math.floor(amt("/datum/reagent/diethylamine") * 0.02));
       this.adjustPests(-rand(1, 2));
     }
     if (has("/datum/reagent/consumable/nutriment", 1)) {
-      this.adjustHealth(Math.round(amt("/datum/reagent/consumable/nutriment") * 0.5));
-      this.adjustNutri(Math.round(amt("/datum/reagent/consumable/nutriment")));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/consumable/nutriment") * 0.5));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/consumable/nutriment")));
     }
     if (has("/datum/reagent/consumable/virus_food", 1)) {
-      this.adjustNutri(Math.round(amt("/datum/reagent/consumable/virus_food") * 0.5));
-      this.adjustHealth(-Math.round(amt("/datum/reagent/consumable/virus_food") * 0.5));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/consumable/virus_food") * 0.5));
+      this.adjustHealth(-Math.floor(amt("/datum/reagent/consumable/virus_food") * 0.5));
     }
     if (has("/datum/reagent/blood", 1)) {
-      this.adjustNutri(Math.round(amt("/datum/reagent/blood")));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/blood")));
       this.adjustPests(rand(2, 4));
     }
     if (has("/datum/reagent/medicine/strange_reagent", 1)) this.spawnplant();
     if (has("/datum/reagent/medicine/adminordrazine", 1)) {
-      this.adjustWater(Math.round(amt("/datum/reagent/medicine/adminordrazine")));
-      this.adjustHealth(Math.round(amt("/datum/reagent/medicine/adminordrazine")));
-      this.adjustNutri(Math.round(amt("/datum/reagent/medicine/adminordrazine")));
+      this.adjustWater(Math.floor(amt("/datum/reagent/medicine/adminordrazine")));
+      this.adjustHealth(Math.floor(amt("/datum/reagent/medicine/adminordrazine")));
+      this.adjustNutri(Math.floor(amt("/datum/reagent/medicine/adminordrazine")));
       this.adjustPests(-rand(1, 5));
       this.adjustWeeds(-rand(1, 5));
     }
@@ -645,7 +645,7 @@ export class HydroTray extends Machinery {
       if (trays.length > 1) msg += ", setting off the irrigation system";
     }
     if (msg) this.visibleMessage(`<span class='notice'>${msg}.</span>`);
-    const split = Math.round(transfer / trays.length);
+    const split = Math.floor(transfer / trays.length);
     for (const H of trays) {
       const S = new Reagents(1000, H);
       src.reagents.transferTo(S, split);
@@ -665,10 +665,7 @@ export class HydroTray extends Machinery {
       user.toChat("<span class='warning'>Disconnect the hoses first!</span>");
       return true;
     }
-    user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}tightening ${e(this.name)}...</span>`);
-    if (!(await tool.useTool(this, user, 20, 50))) return true;
-    this.anchored = !this.anchored;
-    user.toChat(`<span class='notice'>You ${this.anchored ? "" : "un"}tighten ${e(this.name)}.</span>`);
+    await this.defaultUnfastenWrench(user, tool);
     return true;
   }
   /** Wirecutters connect and disconnect the irrigation hoses */
@@ -735,7 +732,7 @@ export class HydroTray extends Machinery {
   adjustWater(n: number) {
     this.waterlevel = clamp(this.waterlevel + n, 0, this.maxwater);
     // the more water, the weaker the toxins
-    if (n > 0) this.adjustToxic(-Math.round(n / 4));
+    if (n > 0) this.adjustToxic(-Math.floor(n / 4));
   }
   adjustHealth(n: number) {
     if (this.myseed && !this.dead) this.plantHealth = clamp(this.plantHealth + n, 0, this.myseed.endurance);

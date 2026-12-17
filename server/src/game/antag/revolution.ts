@@ -361,7 +361,7 @@ export class RevolutionTeam extends AntagTeam {
       const headRevolutionaries = this.headRevolutionaries();
       const heads = getAllHeads();
       const sec = getAllSec();
-      if (headRevolutionaries.length < this.maxHeadrevs && headRevolutionaries.length < Math.round(heads.length - (8 - sec.length) / 3)) {
+      if (headRevolutionaries.length < this.maxHeadrevs && headRevolutionaries.length < Math.floor(heads.length - (8 - sec.length) / 3)) {
         let promotable: Mind[] = [];
         const nonhumanPromotable: Mind[] = [];
         for (const khrushchev of this.members) {

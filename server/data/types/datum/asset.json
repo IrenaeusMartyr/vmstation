@@ -77,7 +77,7 @@
  "/datum/asset/simple/IRV": {
   "vars": {
    "assets": {
-    "$raw": "list( \"jquery-ui.custom-core-widgit-mouse-sortable-min.js\" = 'html/IRV/jquery-ui.custom-core-widgit-mouse-sortable-min.js', )"
+    "jquery-ui.custom-core-widgit-mouse-sortable-min.js": "html/IRV/jquery-ui.custom-core-widgit-mouse-sortable-min.js"
    }
   },
   "parent": "/datum/asset/simple"
@@ -136,7 +136,10 @@
   "vars": {
    "verify": false,
    "assets": {
-    "$raw": "list( \"json2.min.js\"             = 'code/modules/goonchat/browserassets/js/json2.min.js', \"browserOutput.js\"         = 'code/modules/goonchat/browserassets/js/browserOutput.js', \"browserOutput.css\"\t       = 'code/modules/goonchat/browserassets/css/browserOutput.css', \"browserOutput_white.css\"  = 'code/modules/goonchat/browserassets/css/browserOutput_white.css', )"
+    "json2.min.js": "code/modules/goonchat/browserassets/js/json2.min.js",
+    "browserOutput.js": "code/modules/goonchat/browserassets/js/browserOutput.js",
+    "browserOutput.css": "code/modules/goonchat/browserassets/css/browserOutput.css",
+    "browserOutput_white.css": "code/modules/goonchat/browserassets/css/browserOutput_white.css"
    }
   },
   "parent": "/datum/asset/simple"
@@ -202,7 +205,7 @@
   "vars": {
    "verify": false,
    "assets": {
-    "$raw": "list( \"jquery.min.js\"            = 'code/modules/goonchat/browserassets/js/jquery.min.js', )"
+    "jquery.min.js": "code/modules/goonchat/browserassets/js/jquery.min.js"
    }
   },
   "parent": "/datum/asset/simple"
@@ -210,7 +213,10 @@
  "/datum/asset/simple/notes": {
   "vars": {
    "assets": {
-    "$raw": "list( \"high_button.png\" = 'html/high_button.png', \"medium_button.png\" = 'html/medium_button.png', \"minor_button.png\" = 'html/minor_button.png', \"none_button.png\" = 'html/none_button.png', )"
+    "high_button.png": "html/high_button.png",
+    "medium_button.png": "html/medium_button.png",
+    "minor_button.png": "html/minor_button.png",
+    "none_button.png": "html/none_button.png"
    }
   },
   "parent": "/datum/asset/simple"
@@ -252,7 +258,8 @@
  "/datum/asset/simple/tgui": {
   "vars": {
    "assets": {
-    "$raw": "list( \"tgui.css\"\t= 'tgui/assets/tgui.css', \"tgui.js\"\t= 'tgui/assets/tgui.js', )"
+    "tgui.css": "tgui/assets/tgui.css",
+    "tgui.js": "tgui/assets/tgui.js"
    }
   },
   "parent": "/datum/asset/simple"
@@ -352,7 +359,28 @@
   "vars": {
    "name": "pills",
    "assets": {
-    "$raw": "list( \"pill1\" = 'icons/UI_Icons/Pills/pill1.png', \"pill2\" = 'icons/UI_Icons/Pills/pill2.png', \"pill3\" = 'icons/UI_Icons/Pills/pill3.png', \"pill4\" = 'icons/UI_Icons/Pills/pill4.png', \"pill5\" = 'icons/UI_Icons/Pills/pill5.png', \"pill6\" = 'icons/UI_Icons/Pills/pill6.png', \"pill7\" = 'icons/UI_Icons/Pills/pill7.png', \"pill8\" = 'icons/UI_Icons/Pills/pill8.png', \"pill9\" = 'icons/UI_Icons/Pills/pill9.png', \"pill10\" = 'icons/UI_Icons/Pills/pill10.png', \"pill11\" = 'icons/UI_Icons/Pills/pill11.png', \"pill12\" = 'icons/UI_Icons/Pills/pill12.png', \"pill13\" = 'icons/UI_Icons/Pills/pill13.png', \"pill14\" = 'icons/UI_Icons/Pills/pill14.png', \"pill15\" = 'icons/UI_Icons/Pills/pill15.png', \"pill16\" = 'icons/UI_Icons/Pills/pill16.png', \"pill17\" = 'icons/UI_Icons/Pills/pill17.png', \"pill18\" = 'icons/UI_Icons/Pills/pill18.png', \"pill19\" = 'icons/UI_Icons/Pills/pill19.png', \"pill20\" = 'icons/UI_Icons/Pills/pill20.png', \"pill21\" = 'icons/UI_Icons/Pills/pill21.png', \"pill22\" = 'icons/UI_Icons/Pills/pill22.png', )"
+    "pill1": "icons/UI_Icons/Pills/pill1.png",
+    "pill2": "icons/UI_Icons/Pills/pill2.png",
+    "pill3": "icons/UI_Icons/Pills/pill3.png",
+    "pill4": "icons/UI_Icons/Pills/pill4.png",
+    "pill5": "icons/UI_Icons/Pills/pill5.png",
+    "pill6": "icons/UI_Icons/Pills/pill6.png",
+    "pill7": "icons/UI_Icons/Pills/pill7.png",
+    "pill8": "icons/UI_Icons/Pills/pill8.png",
+    "pill9": "icons/UI_Icons/Pills/pill9.png",
+    "pill10": "icons/UI_Icons/Pills/pill10.png",
+    "pill11": "icons/UI_Icons/Pills/pill11.png",
+    "pill12": "icons/UI_Icons/Pills/pill12.png",
+    "pill13": "icons/UI_Icons/Pills/pill13.png",
+    "pill14": "icons/UI_Icons/Pills/pill14.png",
+    "pill15": "icons/UI_Icons/Pills/pill15.png",
+    "pill16": "icons/UI_Icons/Pills/pill16.png",
+    "pill17": "icons/UI_Icons/Pills/pill17.png",
+    "pill18": "icons/UI_Icons/Pills/pill18.png",
+    "pill19": "icons/UI_Icons/Pills/pill19.png",
+    "pill20": "icons/UI_Icons/Pills/pill20.png",
+    "pill21": "icons/UI_Icons/Pills/pill21.png",
+    "pill22": "icons/UI_Icons/Pills/pill22.png"
    }
   },
   "parent": "/datum/asset/spritesheet/simple"

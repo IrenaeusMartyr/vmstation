@@ -294,7 +294,7 @@ export class Camera extends Machinery {
       }
       if (I.isType("/obj/item/stack/sheet/mineral/plasma")) {
         if (!this.isEmpProof(true)) {
-          return I.useTool(this, user, 0, 50, 1).then((ok) => {
+          return I.useTool(this, user, 0, 0, 1).then((ok) => {
             if (ok) {
               this.upgradeEmpProof(false, true);
               user.toChat(`<span class='notice'>You attach ${e(I.name)} into ${e(this.assembly?.name ?? "the assembly")}'s inner circuits.</span>`);

@@ -10,6 +10,7 @@ import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
 import { world } from "../../engine/world";
+import type { Movable } from "../../engine/movable";
 import { turnDir, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { openUI, type UIHost } from "../ui";
 import { doSparks } from "../effects/effects";
@@ -19,6 +20,7 @@ import { PipeItem, PipeMeterItem, PIPE_STRAIGHT, PIPE_BENDABLE, PIPE_TRINARY, PI
 import { Pipe, PIPING_LAYER_DEFAULT, PIPING_LAYER_MIN, PIPING_LAYER_MAX } from "../atmos/atmosmachinery";
 import { prompts } from "../input";
 import { own } from "../util";
+import { handRotate, Rotation } from "../components/simple_rotation";
 
 export const ATMOS_CATEGORY = 0;
 export const DISPOSALS_CATEGORY = 1;
@@ -404,7 +406,6 @@ export class RPD extends Item implements UIHost {
         this.playSound("sound/machines/click.ogg", 50, true);
         if (await user.doAfter(this.disposalBuildSpeed, T)) {
           const C = world.spawn<Atom & { canPlace?(): boolean; wrenchAct?(u: Mob, t: Item): unknown; pipeType: string; flipped?: boolean }>("/obj/structure/disposalconstruct", T, { pipeType: queuedType, dir: queuedDir, flipped: queuedFlipped });
-          C.dir = queuedDir;
           if (C.canPlace && !C.canPlace()) {
             user.toChat("<span class='warning'>There's not enough room to build that here!</span>");
             C.qdel();
@@ -424,18 +425,18 @@ export class RPD extends Item implements UIHost {
         if (await user.doAfter(this.transitBuildSpeed, T)) {
           this.activate();
           if (queuedType === "/obj/structure/c_transit_tube_pod") {
-            const pod = world.spawn<Atom & { wrenchAct?(u: Mob, t: Item): unknown }>("/obj/structure/c_transit_tube_pod", T);
+            const pod = world.spawn<Movable>("/obj/structure/c_transit_tube_pod", T);
             addFingerprint(pod, user);
-            if (this.mode & WRENCH_MODE) await pod.wrenchAct?.(user, this);
+            if (this.mode & WRENCH_MODE) await pod.wrenchAct(user, this);
           } else {
-            const tube = world.spawn<Atom & { wrenchAct?(u: Mob, t: Item): unknown; simpleRotateFlip?(): void }>(queuedType, T);
+            const tube = world.spawn<Movable>(queuedType, T);
             tube.dir = queuedDir;
             if (queuedFlipped) {
               tube.dir = turnDir(queuedDir, -45);
-              tube.simpleRotateFlip?.();
+              handRotate(tube, user, Rotation.Flip);
             }
             addFingerprint(tube, user);
-            if (this.mode & WRENCH_MODE) await tube.wrenchAct?.(user, this);
+            if (this.mode & WRENCH_MODE) await tube.wrenchAct(user, this);
           }
         }
         return true;

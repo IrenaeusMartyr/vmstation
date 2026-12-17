@@ -276,7 +276,7 @@ export class Smes extends PowerMachine implements UIHost {
 
   /** chargedisplay(): 0 to 5 */
   chargedisplay() {
-    return clamp(Math.round((5.5 * this.charge) / this.capacity), 0, 5);
+    return clamp(Math.floor((5.5 * this.charge) / this.capacity), 0, 5);
   }
 
   override process() {

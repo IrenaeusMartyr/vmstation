@@ -53,7 +53,7 @@ export class AcidEffect extends Effect {
         }
       }
     }
-    this.acidLevel = Math.max(this.acidLevel - (5 + 2 * Math.round(Math.sqrt(this.acidLevel))), 0);
+    this.acidLevel = Math.max(this.acidLevel - (5 + 2 * Math.floor(Math.sqrt(this.acidLevel))), 0);
     if (this.acidLevel <= 0) {
       this.qdel();
       return false;

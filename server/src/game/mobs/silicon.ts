@@ -134,6 +134,9 @@ export function nearCamera(M: Living) {
 /** A silicon's lawset: the /datum/ai_laws port */
 export type Laws = AiLaws;
 
+/** Deciseconds between a silicon moving and its camera following on the network */
+const SILICON_CAMERA_BUFFER = 10;
+
 export class Silicon extends Living {
   /** sec_hud, med_hud and d_hud: what Sensor Augmentation shows */
   sensorHuds: readonly HudType[] = [HudType.Security, HudType.Medical, HudType.DiagnosticBasic];
@@ -142,6 +145,18 @@ export class Silicon extends Living {
     const out = super.examine(user);
     if (this.laws && user instanceof Observer) out.push(`<b>${escapeHtml(this.name)} has the following laws:</b>`, ...this.laws.getLawList(true));
     return out;
+  }
+  private cameraUpdating = false;
+  /** update_camera_location(): a second after it moves, the camera network hears where the camera is now */
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
+    const from = oldLoc?.getTurf() ?? null;
+    if (!this.builtInCamera || this.builtInCamera.destroyed || this.cameraUpdating || from === this.getTurf()) return;
+    this.cameraUpdating = true;
+    this.addTimer(() => {
+      this.cameraUpdating = false;
+      if (this.builtInCamera && !this.builtInCamera.destroyed && from !== this.getTurf()) cameranet.updatePortableCamera(this.builtInCamera);
+    }, SILICON_CAMERA_BUFFER);
   }
   /** bullet_act(): brute and burn alike dent the chassis, and a hard enough or stunning shot knocks off whoever rides it */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
@@ -2396,7 +2411,7 @@ export class Cyborg extends Silicon {
     const o: Overlay[] = [];
     const now = Date.now();
     // Not dead, not stunned
-    if (this.module && this.stat !== Stat.Dead && !(this.unconsciousUntil > now || this.stunnedUntil > now || this.paralyzedUntil > now || this.lowPowerMode)) {
+    if (this.module && this.stat !== Stat.Dead && !(this.unconsciousUntil > now || this.stunnedUntil > now || this.isParalyzed() || this.lowPowerMode)) {
       const key = this.module.specialLightKey ? this.module.specialLightKey : this.module.cyborgBaseIcon;
       o.push({ icon: this.icon, state: this.lampIntensity > 2 ? `${key}_l` : `${key}_e${this.isServantOfRatvar() ? "_r" : ""}` });
     }
@@ -2660,7 +2675,7 @@ export class Cyborg extends Silicon {
         return;
       }
       const now = Date.now();
-      if (this.unconsciousUntil > now || this.stunnedUntil > now || this.knockdownUntil > now || this.paralyzedUntil > now || this.oxyLoss > this.maxHealth * 0.5) {
+      if (this.unconsciousUntil > now || this.stunnedUntil > now || this.knockdownUntil > now || this.isParalyzed() || this.oxyLoss > this.maxHealth * 0.5) {
         if (this.stat === Stat.Conscious) {
           this.stat = Stat.Unconscious;
           this.blindEyes(1);
@@ -3146,7 +3161,7 @@ export class Cyborg extends Silicon {
     if (now <= this.nextClick) return;
     this.nextClick = now + 100;
     if (this.checkClickIntercept(params, A)) return;
-    if (this.stat || this.lockcharge || this.paralyzedUntil > now || this.stunnedUntil > now || this.unconsciousUntil > now) return;
+    if (this.stat || this.lockcharge || this.isParalyzed() || this.stunnedUntil > now || this.unconsciousUntil > now) return;
     if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);
     if (params.shift && params.button === "middle") return void this.shiftMiddleClickOn(A);
     if (params.button === "middle") return this.middleClickOn(A);
@@ -3444,7 +3459,7 @@ export class Cyborg extends Silicon {
     }
     let damage = M.isAdult ? rand(20, 40) : rand(5, 35);
     // borgs receive half damage
-    damage = Math.round(damage / 2);
+    damage = Math.floor(damage / 2);
     this.adjustBruteLoss(damage);
     this.updateHealth();
     return true;

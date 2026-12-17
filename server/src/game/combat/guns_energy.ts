@@ -74,7 +74,7 @@ export class NuclearEnergyGun extends EnergyGun {
   override empAct(severity: number): number | void {
     const protection = super.empAct(severity) ?? 0;
     if (protection & EmpProtect.Self) return protection;
-    this.failChance = Math.min(this.failChance + Math.round(15 / severity), 100);
+    this.failChance = Math.min(this.failChance + Math.floor(15 / severity), 100);
     return protection;
   }
   override buildOverlays(): Overlay[] {
@@ -136,7 +136,7 @@ export class PlasmaCutter extends EnergyGun {
   chargeWeld = 25;
   override examine(user: Mob) {
     const out = super.examine(user);
-    if (this.cell) out.push(`<span class='notice'>${e(this.name)} is ${Math.round(this.cell.percent())}% charged.</span>`);
+    if (this.cell) out.push(`<span class='notice'>${e(this.name)} is ${Math.floor(this.cell.percent())}% charged.</span>`);
     return out;
   }
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>) {

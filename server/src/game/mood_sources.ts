@@ -37,25 +37,6 @@ world.events.on("vomited", (m: Mob, overSelf: boolean) => {
   else if ((m as Mob & { speciesId?: string }).speciesId !== "fly") addMoodEvent(m, "vomit", "vomit");
 });
 
-// the ongoing states, checked every life tick like carbon/life.dm does
-world.events.on("lifeEnvironment", (m: Mob) => {
-  if (!(m instanceof Human)) return;
-  // on fire
-  if (m.onFire) addMoodEvent(m, "on_fire", "on_fire");
-  else clearMoodEvent(m, "on_fire");
-  // handcuffed
-  if (m.handcuffed) addMoodEvent(m, "handcuffed", "handcuffed");
-  else clearMoodEvent(m, "handcuffed");
-  // breathing failed
-  if (m.losebreath > 0) addMoodEvent(m, "suffocation", "suffocation");
-  else clearMoodEvent(m, "suffocation");
-  // BODYTEMP_HEAT_DAMAGE_LIMIT / BODYTEMP_COLD_DAMAGE_LIMIT
-  if (m.bodytemperature > 360.15) addMoodEvent(m, "hot", "hot");
-  else clearMoodEvent(m, "hot");
-  if (m.bodytemperature < 260.15) addMoodEvent(m, "cold", "cold");
-  else clearMoodEvent(m, "cold");
-});
-
 /** a generic COMSIG_ADD_MOOD_EVENT for code that can't import mood directly (food, items) */
 world.events.on("moodEvent", (m: Mob, category: string, type: string, param?: unknown) => addMoodEvent(m, category, type, param));
 world.events.on("clearMoodEvent", (m: Mob, category: string) => clearMoodEvent(m, category));

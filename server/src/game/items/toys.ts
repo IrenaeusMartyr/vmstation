@@ -946,7 +946,7 @@ export class ToyNuke extends Item {
       this.updateIcon();
     } else {
       const timeleft = this.cooldown - world.time;
-      user.toChat(`<span class='alert'>Nothing happens, and '</span>${Math.round(timeleft / 10)}<span class='alert'>' appears on a small display.</span>`);
+      user.toChat(`<span class='alert'>Nothing happens, and '</span>${Math.floor(timeleft / 10)}<span class='alert'>' appears on a small display.</span>`);
     }
   }
 }

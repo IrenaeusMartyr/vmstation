@@ -482,7 +482,7 @@ export class MechGenerator extends MechEquipment {
     if (P.type === this.fuel.type && P.amount > 0) {
       const toLoad = Math.max(this.maxFuel - this.fuel.amount * SHEET_PERUNIT, 0);
       if (toLoad) {
-        const units = Math.min(Math.max(Math.round(toLoad / SHEET_PERUNIT), 1), P.amount);
+        const units = Math.min(Math.max(Math.floor(toLoad / SHEET_PERUNIT), 1), P.amount);
         this.fuel.amount += units;
         P.use(units);
         this.occupantMessage(`${units} unit${units === 1 ? "" : "s"} of ${e(this.fuel.name)} successfully loaded.`);

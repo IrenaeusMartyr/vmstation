@@ -1526,7 +1526,7 @@ export class Mecha extends Obj implements Topicable {
     } else if (W.toolBehaviour === "welder" && user.intent !== Intent.Harm) {
       user.changeNextMove(CLICK_CD_MELEE);
       if (this.objIntegrity < this.maxIntegrity) {
-        if (await W.useTool(this, user, 0, 1, 50)) {
+        if (await W.useTool(this, user, 0, 50, 1)) {
           if (this.internalDamage & MECHA_INT_TANK_BREACH) {
             this.clearInternalDamage(MECHA_INT_TANK_BREACH);
             user.toChat("<span class='notice'>You repair the damaged gas tank.</span>");

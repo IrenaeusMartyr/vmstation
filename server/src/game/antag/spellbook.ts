@@ -70,7 +70,7 @@ export class SpellbookEntry {
       initialChargeMax.qdel();
       aspell.name = aspellInitialName;
       aspell.spellLevel++;
-      aspell.chargeMax = Math.round(baseMax - (aspell.spellLevel * (baseMax - aspell.cooldownMin)) / aspell.levelMax);
+      aspell.chargeMax = Math.floor(baseMax - (aspell.spellLevel * (baseMax - aspell.cooldownMin)) / aspell.levelMax);
       if (aspell.chargeMax < aspell.chargeCounter) aspell.chargeCounter = aspell.chargeMax;
       switch (aspell.spellLevel) {
         case 1:

@@ -15,11 +15,13 @@ test("the limb grower grows synthetic limbs from synthflesh", async () => {
   h.toChat = (m: string) => said.push(m);
 
   const g = world.spawn<any>("/obj/machinery/limbgrower", here);
-  const known = g.known();
-  assert.ok(known.length >= 4, `initial designs (${known.length})`);
-  const arm = known.find((d: any) => d.buildPath.endsWith("/l_arm"));
-  assert.ok(arm && arm.synthflesh > 0, "left arm design costs synthflesh");
-  assert.ok(!known.some((d: any) => d.categories.includes("emagged") && !d.categories.includes("initial")), "no arm blade yet");
+  const { SSresearch } = await import("../src/game/research/techweb");
+  const SYNTHFLESH = "/datum/reagent/medicine/synthflesh";
+  const known = () => [...g.storedResearch.researchedDesigns].map((id: any) => SSresearch.techwebDesignById(id));
+  assert.ok(known().length >= 4, `initial designs (${known().length})`);
+  const arm: any = known().find((d: any) => d.buildPath.endsWith("/l_arm"));
+  assert.ok(arm?.reagentsList[SYNTHFLESH] > 0, "left arm design costs synthflesh");
+  assert.ok(!known().some((d: any) => d.category.includes("emagged")), "no arm blade yet");
 
   // Not enough synthflesh: refused
   g.uiAct(h, "category", { c: "lizard" });
@@ -27,10 +29,10 @@ test("the limb grower grows synthetic limbs from synthflesh", async () => {
 
   // Pour synthflesh in from a beaker
   const beaker = world.spawn<any>("/obj/item/reagent_containers/glass/beaker/large", here);
-  beaker.reagents.add("/datum/reagent/medicine/synthflesh", 100);
-  beaker.amountPerTransfer = 100;
+  beaker.reagents.add(SYNTHFLESH, 100);
   h.putInActiveHand(beaker);
-  g.attackBy(beaker, h);
+  assert.equal(await g.attackBy(beaker, h), false, "the beaker does its own pouring");
+  beaker.reagents.transferTo(g.reagents, 100);
   assert.ok(g.reagents.total >= 99, "poured in");
   assert.ok(g.uiData().html.includes("Browsing lizard"), "category screen");
 
@@ -44,7 +46,7 @@ test("the limb grower grows synthetic limbs from synthflesh", async () => {
 
   // The emag unlocks the emagged designs
   assert.ok(g.emagAct(h));
-  assert.ok(g.known().some((d: any) => d.categories.includes("emagged")), "arm blade unlocked");
+  assert.ok(known().some((d: any) => d.category.includes("emagged")), "arm blade unlocked");
 
   // Purging chemicals
   g.uiAct(h, "dispose", { path: "/datum/reagent/medicine/synthflesh" });

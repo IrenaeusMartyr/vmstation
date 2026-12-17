@@ -16,10 +16,10 @@ import type { Mecha } from "../mecha/mecha";
 import { airUpdate, moveUpdateAir } from "../atmos/air";
 import { addFingerprint, transferFingerprints } from "../forensics";
 import { newStack } from "../items/items";
-import { Living } from "../mobs/living";
 import { rand } from "../util";
 import { Structure } from "./structures";
 import { FULLTILE_WINDOW_DIR, validWindowLocation } from "./window_location";
+import { addSimpleRotation, Rotation } from "../components/simple_rotation";
 
 /** NARSIE_WINDOW_COLOUR */
 export const NARSIE_WINDOW_COLOUR = "#7D1919";
@@ -55,6 +55,11 @@ export class Window extends Structure {
     this.iniDir = this.dir;
     airUpdate(this);
     if (this.fulltile) this.dir = FULLTILE_WINDOW_DIR;
+    addSimpleRotation(this, {
+      verbs: [Rotation.Clockwise, Rotation.CounterClockwise],
+      canBeRotated: (user, rotation) => this.canBeRotated(user, rotation),
+      afterRotation: (user) => this.afterRotation(user),
+    });
   }
   override get dir() {
     return super.dir;
@@ -71,7 +76,6 @@ export class Window extends Structure {
     else if (this.state === WindowState.ScrewedToFrame) l.push("<span class='notice'>The window is <b>screwed</b> to the frame.</span>");
     else if (this.state === WindowState.InFrame) l.push("<span class='notice'>The window is <i>unscrewed</i> but <b>pried</b> into the frame.</span>");
     else l.push("<span class='notice'>The window is out of the frame, but could be <i>pried</i> in. It is <b>screwed</b> to the floor.</span>");
-    l.push("<span class='notice'>Alt-click to rotate it clockwise.</span>");
     return l;
   }
 
@@ -252,30 +256,16 @@ export class Window extends Structure {
     this.updateNearbyIcons();
   }
 
-  // ---- simple_rotation: alt-click, or the verbs ----
-  override altClick(user: Mob) {
-    this.rotate(user, 90);
+  // ---- simple_rotation ----
+  private canBeRotated(user: Mob, rotation: Rotation): boolean {
+    if (this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated while it is fastened to the floor!</span>`), false;
+    if (!validWindowLocation(this.getTurf(), turnDir(this.dir, rotation === Rotation.Clockwise ? 90 : -90))) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated in that direction!</span>`), false;
     return true;
   }
-  contextVerbs(_user: Mob) {
-    return [
-      { name: "rotcw", label: "Rotate Clockwise" },
-      { name: "rotccw", label: "Rotate Counter-Clockwise" },
-    ];
-  }
-  runContextVerb(user: Mob, name: string) {
-    if (name === "rotcw") this.rotate(user, 90);
-    else if (name === "rotccw") this.rotate(user, -90);
-  }
-  private rotate(user: Mob, degrees: number) {
-    const to = turnDir(this.dir, degrees);
-    if (this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated while it is fastened to the floor!</span>`);
-    if (!validWindowLocation(this.getTurf(), to)) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated in that direction!</span>`);
-    if (!(user instanceof Living) || !user.canUseTopic(this, true, true)) return;
-    this.dir = to;
+  private afterRotation(user: Mob | null) {
     airUpdate(this);
     this.iniDir = this.dir;
-    addFingerprint(this, user);
+    if (user) addFingerprint(this, user);
   }
   /** Move(): it keeps facing the way it was put */
   override afterMove(oldLoc: Atom | null, dir: number) {

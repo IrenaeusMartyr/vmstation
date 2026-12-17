@@ -357,7 +357,7 @@ export abstract class ConstructScripture extends CreateObjectScripture {
     this.updateConstructLimit();
     const constructs = this.getConstructs();
     if (constructs >= this.constructLimit) {
-      this.invoker.toChat(`<span class='warning'>There are too many constructs of this type (${constructs})! You may only have ${Math.round(this.constructLimit)} at once.</span>`);
+      this.invoker.toChat(`<span class='warning'>There are too many constructs of this type (${constructs})! You may only have ${Math.floor(this.constructLimit)} at once.</span>`);
       return false;
     }
     const ark = clockState.ark;

@@ -65,7 +65,7 @@ export abstract class Bounty {
   markHighPriority(scaleReward = 2) {
     if (this.highPriority) return;
     this.highPriority = true;
-    this.reward = Math.round(this.reward * scaleReward);
+    this.reward = Math.floor(this.reward * scaleReward);
   }
 }
 
@@ -213,7 +213,7 @@ class ReagentBounty extends Bounty {
     this.reward += rand(0, bonusSteps) * step;
   }
   override completionString() {
-    return `${Math.round(this.shippedVolume)}/${this.requiredVolume} Units`;
+    return `${Math.floor(this.shippedVolume)}/${this.requiredVolume} Units`;
   }
   override canClaim() {
     return super.canClaim() && this.shippedVolume >= this.requiredVolume;

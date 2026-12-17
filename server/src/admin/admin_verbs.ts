@@ -178,8 +178,8 @@ async function getDynexRange(p: Player) {
   if (!p.mob) return;
   const exPower = await prompts.num(p.mob, "DynEx", "Explosive Power:");
   if (exPower === null) return;
-  const range = Math.round((2 * exPower) ** DYN_EX_SCALE);
-  p.toChat(`Estimated Explosive Range: (Devastation: ${Math.round(range * 0.25)}, Heavy: ${Math.round(range * 0.5)}, Light: ${Math.round(range)})`);
+  const range = Math.floor((2 * exPower) ** DYN_EX_SCALE);
+  p.toChat(`Estimated Explosive Range: (Devastation: ${Math.floor(range * 0.25)}, Heavy: ${Math.floor(range * 0.5)}, Light: ${Math.floor(range)})`);
 }
 
 /** get_dynex_power() */

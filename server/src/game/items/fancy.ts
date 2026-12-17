@@ -16,6 +16,7 @@ import { Human } from "../mobs/human";
 import { Pinpointer } from "./gear";
 import { pick, theName } from "../util";
 import { prompts } from "../input";
+import { CLICK_CD_MELEE } from "../../engine/mob";
 
 const e = escapeHtml;
 const pathVar = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | undefined)?.$type) ?? null;
@@ -265,11 +266,22 @@ export class PairPinpointer extends Pinpointer {
     return l;
   }
 }
+/** /obj/item/storage/box/hug: hugged rather than folded flat */
+export class HugBox extends Box {
+  override type = "/obj/item/storage/box/hug";
+  override attackSelf(user: Mob) {
+    super.attackSelf(user);
+    user.changeNextMove(CLICK_CD_MELEE);
+    this.playSound("rustle", 50, true, -5);
+    user.visibleMessage(`<span class='notice'>${e(user.name)} hugs ${e(this.name)}.</span>`, `<span class='notice'>You hug ${e(this.name)}.</span>`);
+  }
+}
+registerType("/obj/item/storage/box/hug", HugBox);
+
 export class PinpointerPairBox extends Box {
   override type = "/obj/item/storage/box/pinpointer_pairs";
   populateContents() {
-    const a = world.spawn<PairPinpointer>("/obj/item/pinpointer/pair", this);
-    const b = world.spawn<PairPinpointer>("/obj/item/pinpointer/pair", this);
+    const [a, b] = this.contents.filter((I): I is PairPinpointer => I instanceof PairPinpointer);
     a.otherPair = b;
     b.otherPair = a;
   }

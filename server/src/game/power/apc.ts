@@ -1399,7 +1399,7 @@ export class Apc extends PowerMachine implements UIHost {
     if (!A) return;
     for (const T of A.turfs) for (const M of T.contents) if (M instanceof Machinery && M.criticalMachine) return;
     for (const AI of world.mobs) if (AI.isType("/mob/living/silicon/ai") && AI.getTurf()?.area === A) return;
-    this.failureTimer = Math.max(this.failureTimer, Math.round(duration));
+    this.failureTimer = Math.max(this.failureTimer, Math.floor(duration));
   }
 
   /** set_nightshift(): every light in the area that allows it follows */

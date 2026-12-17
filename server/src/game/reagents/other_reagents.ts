@@ -42,6 +42,7 @@ import { livingSay } from "../speech";
 import { log, LogCategory } from "../../log";
 import { prob, rand, pick, clamp, pTheir } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { gorillize } from "../mobs/gorillize";
 
 /** YUCK_PUKE_CYCLES: every third cycle is a puke */
 const YUCK_PUKE_CYCLES = 3;
@@ -1061,37 +1062,6 @@ class MagillitisReagent extends Reagent {
   }
 }
 registerReagent(MagillitisReagent);
-
-/** gorillize(): everything you had falls to the floor, and you become an angry gorilla */
-function gorillize(C: Carbon): void {
-  if (C.notransform) {
-    return;
-  }
-  const T = C.getTurf();
-  if (!T) {
-    return;
-  }
-  C.notransform = true;
-  SSblackbox.recordFeedback(FeedbackType.Amount, "gorillas_created", 1);
-  C.paralyze(1);
-  const items: (Item | null)[] = [...C.held, ...(C instanceof Human ? Object.values(C.slots) : [])];
-  for (const W of items) {
-    if (W) {
-      C.unequip(W, true);
-      W.forceMove(T);
-    }
-  }
-  C.invisibility = 101;
-  const gorilla = world.spawn<Living>("/mob/living/simple_animal/hostile/gorilla", T);
-  gorilla.intent = Intent.Harm;
-  if (C.mind) {
-    C.mind.transferTo(gorilla);
-  } else {
-    gorilla.userkey = C.userkey;
-  }
-  gorilla.toChat("<B>You are now a gorilla. Ooga ooga!</B>");
-  C.qdel();
-}
 
 /** /datum/reagent/growthserum: the more of it in you, the bigger you get */
 class GrowthserumReagent extends Reagent {

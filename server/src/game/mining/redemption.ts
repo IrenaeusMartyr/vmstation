@@ -251,7 +251,7 @@ export class OreRedemption extends MineralMachine implements UIHost {
           let desired = 0;
           if (params.sheets) desired = Number(params.sheets);
           else desired = (await prompts.num(user, "How many sheets would you like to smelt?", "How many sheets?", 1)) ?? 0;
-          const sheetsToRemove = Math.round(Math.min(desired, 50, storedAmount));
+          const sheetsToRemove = Math.floor(Math.min(desired, 50, storedAmount));
           const count = matContainer.retrieveSheets(sheetsToRemove, mat, this.getTurf()?.getStep(this.outputDir) ?? null);
           this.remoteMats.siloLog(this, "released", -count, "sheets", new Map([[mat.path, MINERAL_MATERIAL_AMOUNT]]));
         }
@@ -289,7 +289,7 @@ export class OreRedemption extends MineralMachine implements UIHost {
           let desired = 0;
           if (params.sheets) desired = Number(params.sheets);
           else desired = (await prompts.num(user, "How many sheets would you like to smelt?", "How many sheets?", 1)) ?? 0;
-          const amount = Math.round(Math.min(desired, 50, smeltAmount));
+          const amount = Math.floor(Math.min(desired, 50, smeltAmount));
           matContainer.useMaterials(designMats(alloy), amount);
           this.remoteMats.siloLog(this, "released", -amount, "sheets", designMats(alloy));
           const output = alloy.buildPath?.startsWith("/obj/item/stack/sheet") ? world.spawn<Item>(alloy.buildPath, this, { amount }) : world.spawn<Item>(alloy.buildPath!, this);

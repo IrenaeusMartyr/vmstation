@@ -178,7 +178,7 @@ export class Guardian extends HostileAnimal {
   /** The summoner's health as the guardian's displays show it */
   summonerHealth(): number {
     const S = this.summoner!;
-    if (S instanceof Carbon) return Math.round((Math.abs(HEALTH_THRESHOLD_DEAD - S.health) / Math.abs(HEALTH_THRESHOLD_DEAD - S.maxHealth)) * 100);
+    if (S instanceof Carbon) return Math.floor((Math.abs(HEALTH_THRESHOLD_DEAD - S.health) / Math.abs(HEALTH_THRESHOLD_DEAD - S.maxHealth)) * 100);
     return Math.round(((S.health / S.maxHealth) * 100) / 0.5) * 0.5;
   }
 

@@ -13,6 +13,7 @@ import { Windoor } from "./doors";
 import { AirlockElectronics } from "./door_assembly";
 import { registerUI } from "../ui";
 import { validWindowLocation } from "../objects/window_location";
+import { addSimpleRotation, Rotation } from "../components/simple_rotation";
 
 export class WindoorAssembly extends Structure {
   override type = "/obj/structure/windoor_assembly";
@@ -29,6 +30,11 @@ export class WindoorAssembly extends Structure {
   override initialize() {
     super.initialize();
     this.updateIcon();
+    addSimpleRotation(this, {
+      verbs: [Rotation.Clockwise, Rotation.CounterClockwise],
+      canBeRotated: (user, rotation) => this.canBeRotated(user, rotation),
+      afterRotation: () => this.updateIcon(),
+    });
   }
   override updateIconState() {
     this.iconState = `${this.facing}_${this.secure ? "secure_" : ""}windoor_assembly${this.state}`;
@@ -161,13 +167,11 @@ export class WindoorAssembly extends Structure {
     door.updateIcon();
   }
 
-  /** simple_rotation: only unanchored, and only onto a free edge */
-  rotate(user: Mob, clockwise: boolean) {
-    if (this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated while it is fastened to the floor!</span>`);
-    const target = turnDir(this.dir, clockwise ? -90 : 90);
-    if (!validWindowLocation(this.getTurf(), target, this)) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated in that direction!</span>`);
-    this.dir = target;
-    this.updateIcon();
+  /** can_be_rotated(): only onto a free edge */
+  private canBeRotated(user: Mob, rotation: Rotation): boolean {
+    if (this.anchored) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated while it is fastened to the floor!</span>`), false;
+    if (!validWindowLocation(this.getTurf(), turnDir(this.dir, rotation === Rotation.Clockwise ? 90 : -90), this)) return user.toChat(`<span class='warning'>${e(this.name)} cannot be rotated in that direction!</span>`), false;
+    return true;
   }
   /** flip(): slide to the left or the right */
   flip(user: Mob) {
@@ -175,23 +179,12 @@ export class WindoorAssembly extends Structure {
     user.toChat(`<span class='notice'>The windoor will now slide to the ${this.facing === "l" ? "left" : "right"}.</span>`);
     this.updateIcon();
   }
-  override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
-    this.rotate(user, true);
-    return true;
-  }
   contextVerbs() {
-    return [
-      { name: "flip", label: "Flip Windoor Assembly" },
-      { name: "rotcw", label: "Rotate Clockwise" },
-      { name: "rotccw", label: "Rotate Counter-Clockwise" },
-    ];
+    return [{ name: "flip", label: "Flip Windoor Assembly" }];
   }
   runContextVerb(user: Mob, name: string) {
     if (!user.adjacent(this) || user.incapacitated()) return;
     if (name === "flip") this.flip(user);
-    else if (name === "rotcw") this.rotate(user, true);
-    else if (name === "rotccw") this.rotate(user, false);
   }
 }
 registerType("/obj/structure/windoor_assembly", WindoorAssembly);

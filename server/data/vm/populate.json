@@ -677,6 +677,9 @@
   },
   {
    "amount": 30,
+   "color": [
+    "white"
+   ],
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   }
@@ -782,6 +785,11 @@
   },
   {
    "amount": 30,
+   "color": [
+    "red",
+    "yellow",
+    "orange"
+   ],
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   },
@@ -821,6 +829,11 @@
   },
   {
    "amount": 30,
+   "color": [
+    "red",
+    "yellow",
+    "orange"
+   ],
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   }
@@ -852,6 +865,11 @@
   },
   {
    "amount": 30,
+   "color": [
+    "red",
+    "yellow",
+    "orange"
+   ],
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   }
@@ -883,6 +901,9 @@
   },
   {
    "amount": 30,
+   "color": [
+    "yellow"
+   ],
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   }
@@ -950,7 +971,7 @@
    "body": [
     {
      "op": "newpick",
-     "paths": []
+     "subtypesOf": "/obj/item/toy/figure"
     }
    ],
    "count": 4,
@@ -1211,8 +1232,19 @@
    "path": "/obj/item/reagent_containers/hypospray/medipen"
   },
   {
-   "op": "new",
-   "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+    }
+   ],
+   "op": "ifplasmaman",
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/plasmaman/belt"
+    }
+   ]
   }
  ],
  "/obj/item/storage/box/engineer/radio": [
@@ -1501,8 +1533,19 @@
    "path": "/obj/item/reagent_containers/hypospray/medipen"
   },
   {
-   "op": "new",
-   "path": "/obj/item/tank/internals/emergency_oxygen"
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/emergency_oxygen"
+    }
+   ],
+   "op": "ifplasmaman",
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/plasmaman/belt"
+    }
+   ]
   }
  ],
  "/obj/item/storage/box/ids": [
@@ -2073,7 +2116,18 @@
    "op": "repeat"
   }
  ],
- "/obj/item/storage/box/pinpointer_pairs": [],
+ "/obj/item/storage/box/pinpointer_pairs": [
+  {
+   "as": "A",
+   "op": "new",
+   "path": "/obj/item/pinpointer/pair"
+  },
+  {
+   "as": "B",
+   "op": "new",
+   "path": "/obj/item/pinpointer/pair"
+  }
+ ],
  "/obj/item/storage/box/prisoner": [
   {
    "op": "parent"
@@ -2175,8 +2229,19 @@
    "path": "/obj/item/reagent_containers/hypospray/medipen"
   },
   {
-   "op": "new",
-   "path": "/obj/item/tank/internals/emergency_oxygen"
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/emergency_oxygen"
+    }
+   ],
+   "op": "ifplasmaman",
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/plasmaman/belt"
+    }
+   ]
   }
  ],
  "/obj/item/storage/box/security/radio": [
@@ -2264,8 +2329,19 @@
    "path": "/obj/item/reagent_containers/hypospray/medipen"
   },
   {
-   "op": "new",
-   "path": "/obj/item/tank/internals/emergency_oxygen"
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/emergency_oxygen"
+    }
+   ],
+   "op": "ifplasmaman",
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/plasmaman/belt"
+    }
+   ]
   }
  ],
  "/obj/item/storage/box/survival/radio": [
@@ -2291,8 +2367,19 @@
    "path": "/obj/item/reagent_containers/hypospray/medipen"
   },
   {
-   "op": "new",
-   "path": "/obj/item/tank/internals/emergency_oxygen"
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/emergency_oxygen"
+    }
+   ],
+   "op": "ifplasmaman",
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/plasmaman/belt"
+    }
+   ]
   }
  ],
  "/obj/item/storage/box/syndicate/bundle_A": [
@@ -3047,8 +3134,19 @@
    "path": "/obj/item/clothing/mask/gas/syndicate"
   },
   {
-   "op": "new",
-   "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+   "else": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/emergency_oxygen/engi"
+    }
+   ],
+   "op": "ifplasmaman",
+   "then": [
+    {
+     "op": "new",
+     "path": "/obj/item/tank/internals/plasmaman/belt"
+    }
+   ]
   }
  ],
  "/obj/item/storage/box/syndie_kit/bee_grenades": [
@@ -3580,6 +3678,36 @@
    "path": "/obj/item/electronics/airlock"
   },
   {
+   "as": "remote",
+   "op": "new",
+   "path": "/obj/item/assembly/control/flasher"
+  },
+  {
+   "op": "let",
+   "rand": [
+    1000,
+    9999
+   ],
+   "var": "id"
+  },
+  {
+   "from": "id",
+   "of": "remote",
+   "op": "assign",
+   "var": "mapId"
+  },
+  {
+   "as": "frame",
+   "op": "new",
+   "path": "/obj/item/wallframe/flasher"
+  },
+  {
+   "from": "id",
+   "of": "frame",
+   "op": "assign",
+   "var": "mapId"
+  },
+  {
    "op": "new",
    "path": "/obj/item/assembly/flash/handheld"
   },
@@ -3606,8 +3734,14 @@
    "path": "/obj/item/pen"
   },
   {
+   "as": "folder",
+   "op": "newvar",
+   "var": "folderPath"
+  },
+  {
    "body": [
     {
+     "in": "folder",
      "op": "new",
      "path": "/obj/item/paper"
     }
@@ -3906,6 +4040,16 @@
  "/obj/item/storage/lockbox/dueling": [
   {
    "op": "parent"
+  },
+  {
+   "as": "gun_A",
+   "op": "new",
+   "path": "/obj/item/gun/energy/dueling"
+  },
+  {
+   "as": "gun_B",
+   "op": "new",
+   "path": "/obj/item/gun/energy/dueling"
   }
  ],
  "/obj/item/storage/lockbox/loyalty": [
@@ -4575,6 +4719,20 @@
  ],
  "/obj/item/storage/toolbox/drone": [
   {
+   "op": "let",
+   "pick": [
+    "red",
+    "yellow",
+    "green",
+    "blue",
+    "pink",
+    "orange",
+    "cyan",
+    "white"
+   ],
+   "var": "pickedcolor"
+  },
+  {
    "op": "new",
    "path": "/obj/item/screwdriver"
   },
@@ -4592,6 +4750,7 @@
   },
   {
    "amount": 30,
+   "color": "pickedcolor",
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   },
@@ -4605,6 +4764,20 @@
   }
  ],
  "/obj/item/storage/toolbox/electrical": [
+  {
+   "op": "let",
+   "pick": [
+    "red",
+    "yellow",
+    "green",
+    "blue",
+    "pink",
+    "orange",
+    "cyan",
+    "white"
+   ],
+   "var": "pickedcolor"
+  },
   {
    "op": "new",
    "path": "/obj/item/screwdriver"
@@ -4623,11 +4796,13 @@
   },
   {
    "amount": 30,
+   "color": "pickedcolor",
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   },
   {
    "amount": 30,
+   "color": "pickedcolor",
    "op": "new",
    "path": "/obj/item/stack/cable_coil"
   },
@@ -4635,6 +4810,7 @@
    "else": [
     {
      "amount": 30,
+     "color": "pickedcolor",
      "op": "new",
      "path": "/obj/item/stack/cable_coil"
     }
@@ -5039,6 +5215,7 @@
    "body": [
     {
      "amount": 1,
+     "merge": false,
      "op": "new",
      "path": "/obj/item/stack/sheet/mineral/gold"
     }

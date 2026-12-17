@@ -177,8 +177,11 @@ export class Wizard extends AntagDatum {
     const f = (M as (Human & { faction?: string[] }) | null)?.faction;
     if (f?.includes("wizard")) f.splice(f.indexOf("wizard"), 1);
   }
-  /** Send to Lair, from the admin panel */
-  adminSendToLair() {
+  override getAdminCommands(): Map<string, (admin: Mob) => void> {
+    return super.getAdminCommands().set("Send to Lair", () => this.adminSendToLair());
+  }
+  /** admin_send_to_lair() */
+  private adminSendToLair() {
     const starts = wizardStart();
     if (starts.length) this.body?.forceMove(pick(starts));
   }

@@ -31,7 +31,8 @@ import { prob, theName } from "../util";
 import type { Overlay } from "@vmstation/shared";
 import { recursiveOrganCheck } from "../medical/organs";
 import { newStack } from "../items/items";
-import { addFingerprint } from "../forensics";
+import { addFingerprint, transferFingerprints } from "../forensics";
+import { Wallframe } from "../objects/wallframes";
 
 // ---- mass drivers: the piston that yeets stuff into space (original mass_driver.dm) ----
 export class MassDriver extends Machinery {
@@ -98,7 +99,7 @@ export class Igniter extends Machinery {
     super.process(seconds);
     if (this.on && !(this.stat & NOPOWER)) {
       const t = this.getTurf();
-      if (t) world.events.emit("heatSource", t, 1000);
+      if (t) world.events.emit("hotspotExpose", t, 1000, 500, true);
     }
     return undefined;
   }
@@ -140,7 +141,7 @@ export class Sparker extends Machinery {
     doSparks(2, true, this);
     this.usePowerOnce(1000);
     const t = this.getTurf();
-    if (t) world.events.emit("heatSource", t, 1000);
+    if (t) world.events.emit("hotspotExpose", t, 1000, 2500, true);
   }
   override empAct(severity: number) {
     super.empAct(severity);
@@ -308,13 +309,30 @@ export class Flasher extends Machinery {
       this.bulb = null;
     }
     if (disassembled) {
-      const f = world.spawn<Item & { mapId?: unknown }>("/obj/item/wallframe/flasher", t);
+      const f = world.spawn<FlasherFrame>("/obj/item/wallframe/flasher", t);
+      transferFingerprints(this, f);
       f.mapId = this.mapId;
       this.playSound("sound/items/deconstruct.ogg", 50, true);
     } else world.spawn("/obj/item/stack/sheet/metal", t, { amount: 2 });
     this.qdel();
   }
 }
+/** /obj/item/wallframe/flasher: keeps the flasher's channel for where it goes up next */
+export class FlasherFrame extends Wallframe {
+  override type = "/obj/item/wallframe/flasher";
+  mapId: string | number | null = null;
+  override examine(user: Mob) {
+    const l = super.examine(user);
+    l.push(`<span class='notice'>Its channel ID is '${escapeHtml(String(this.mapId ?? ""))}'.</span>`);
+    return l;
+  }
+  override afterAttach(O: Atom) {
+    super.afterAttach(O);
+    if (O instanceof Flasher) O.mapId = this.mapId;
+  }
+}
+registerType("/obj/item/wallframe/flasher", FlasherFrame);
+
 // ---- brig cell timers (brigdoors.dm) ----
 const BRIG_CHARS_PER_LINE = 5;
 const BRIG_FONT_COLOR = "#09f";
@@ -459,7 +477,7 @@ export class DoorTimer extends Machinery implements UIHost {
 
   uiData() {
     const timeLeft = this.timeLeft(true);
-    const seconds = Math.round(timeLeft % 60);
+    const seconds = Math.floor(timeLeft % 60);
     let flashCharging = false;
     for (const F of this.targets) {
       if (F instanceof Flasher && F.lastFlash && F.lastFlash + 150 > world.time) {
@@ -467,7 +485,7 @@ export class DoorTimer extends Machinery implements UIHost {
         break;
       }
     }
-    return { seconds, minutes: Math.round((timeLeft - seconds) / 60), timing: this.timing, flash_charging: flashCharging };
+    return { seconds, minutes: Math.floor((timeLeft - seconds) / 60), timing: this.timing, flash_charging: flashCharging };
   }
 
   uiAct(usr: Mob, action: string, params: Record<string, unknown>) {

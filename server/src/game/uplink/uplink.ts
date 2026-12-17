@@ -54,7 +54,7 @@ export function uplinkOf(item: Item): Uplink | null {
 
 /** sanitize_frequency(): odd, and within the radio band */
 function sanitizeFrequency(frequency: number): number {
-  let f = Math.round(Math.max(MIN_FREQ, Math.min(MAX_FREQ, frequency)));
+  let f = Math.floor(Math.max(MIN_FREQ, Math.min(MAX_FREQ, frequency)));
   if (f % 2 === 0) f += 1;
   return f;
 }

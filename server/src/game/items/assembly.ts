@@ -325,7 +325,7 @@ export class Igniter extends Assembly {
   override activate() {
     if (!super.activate()) return false;
     const location = this.getTurf();
-    if (location) world.events.emit("heatSource", location, 1000);
+    if (location) world.events.emit("hotspotExpose", location, 1000, 1000);
     doSparks(2, false, this);
     return true;
   }

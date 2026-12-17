@@ -28,6 +28,7 @@ import { adminTicketLog } from "./ahelp";
 import { R_ADMIN, R_DEBUG, R_FUN, R_SPAWN, R_VAREDIT, R_SERVER } from "./rights";
 import { BITFIELDS } from "./bitfields";
 import { dir2text } from "../game/util";
+import { Reagents } from "../game/reagents/holder";
 
 /** VV_ classes */
 export const enum VV {
@@ -962,10 +963,10 @@ async function vvDoTopic(p: Player, D: object, params: Record<string, unknown>) 
 /** atom/vv_do_topic(): VV_HK_ADD_REAGENT */
 async function addReagent(p: Player, D: Atom) {
   if (!p.mob) return;
-  const A = D as Atom & { reagents?: { maxVolume: number; add(id: string, n: number): void } | null; createReagents?(n: number): void };
+  const A = D as Atom & { reagents?: Reagents | null };
   if (!A.reagents) {
     const amount = await prompts.num(p.mob, "Set Reagent Size", `Specify the reagent size of ${D.name}`, 50);
-    if (amount) A.createReagents?.(amount);
+    if (amount) A.reagents = new Reagents(amount, A);
   }
   if (!A.reagents) return;
   const reagents = subtypesOf("/datum/reagent");

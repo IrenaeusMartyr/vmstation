@@ -17,7 +17,7 @@ import { ForcedMovement } from "../forced_movement";
 import type { Turf } from "../../engine/turf";
 import { Trait } from "../../engine/traits";
 import { registerType } from "../../engine/registry";
-import { resolvedVars } from "../../engine/typetree";
+import { initial, resolvedVars } from "../../engine/typetree";
 import { BulletAct } from "../../engine/atom";
 import { globalProc } from "../../engine/datum";
 import { dirTo } from "@vmstation/shared";
@@ -51,6 +51,7 @@ import { Cyborg } from "../mobs/silicon";
 import { BorgNotify } from "../mobs/robot_module";
 import type { MMI } from "../silicon/mmi";
 import { allSpecies } from "../mobs/species";
+import { Storage } from "../items/storage";
 
 const e = escapeHtml;
 const pathOf = (v: unknown) => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
@@ -153,6 +154,15 @@ export class Spellblade extends MagicGun {
     return super.hitReaction(owner, hitby, attackText, finalBlockChance, damage, attackType);
   }
 }
+
+/** /obj/item/storage/belt/wands/full: all wands in this pack come in the best possible condition */
+export class WandBelt extends Storage {
+  override type = "/obj/item/storage/belt/wands/full";
+  populateContents() {
+    for (const W of this.contents) if (W instanceof Wand) W.charges = W.maxCharges = Number(initial(W.type, "maxCharges"));
+  }
+}
+registerType("/obj/item/storage/belt/wands/full", WandBelt);
 
 export class Wand extends MagicGun {
   override type = "/obj/item/gun/magic/wand";

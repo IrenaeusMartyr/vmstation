@@ -221,7 +221,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
     const bloodId = C.getBloodId();
     if (bloodId) {
       if (C instanceof Human && C.bleedRate) say("<span class='danger'>Subject is bleeding!</span>");
-      const bloodPercent = Math.round((C.bloodVolume / BLOOD_VOLUME_NORMAL) * 100);
+      const bloodPercent = Math.floor((C.bloodVolume / BLOOD_VOLUME_NORMAL) * 100);
       let bloodType = getDNA(C).bloodType;
       // special blood substance
       if (bloodId !== "/datum/reagent/blood") bloodType = REAGENTS.has(bloodId) ? reagentName(bloodId) : bloodId;

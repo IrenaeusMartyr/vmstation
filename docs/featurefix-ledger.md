@@ -664,12 +664,67 @@ The rounds up to the twelfth looked for what was missing. The eighteenth found t
 
 | Round | What is compared | Status |
 | --- | --- | --- |
-| [Twentieth](#twentieth-round) | Numbers: chances, times, damage, stuns, amounts and limits, in the procs and in the type data. | 🟡 |
-| [Twenty-first](#twenty-first-round) | Actions: what each tool, item, click, verb, window button and key does to each thing, and what examining it says. | ⬜ |
-| [Twenty-second](#twenty-second-round) | Consequences: what each proc calls and changes afterwards, and the tables of content: recipes, loot, cargo, research, reagents and what the maps place. | ⬜ |
+| [Twentieth](#twentieth-round) | Numbers: chances, times, damage, stuns, amounts and limits, in the procs and in the type data. | ✅ |
+| [Twenty-first](#twenty-first-round) | Actions: what each tool, item, click, verb, window button and key does to each thing, and what examining it says. | ✅ |
+| [Twenty-second](#twenty-second-round) | Consequences: what each proc calls and changes afterwards, and the tables of content: recipes, loot, cargo, research, reagents and what the maps place. | ✅ |
 
 ## Twentieth round
 
+`tools/scripts/port-scripts/port_numbers.py` lists the numbers in each proc of the original that its counterpart here lacks, `port_vars.py` the values in the type data that differ. Most of what they flag is the same number written another way.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Rounding | ✅ | `round()` with one argument rounds down in BYOND. About 250 places rounded to the nearest whole number, so stun times, doses, yields and readings could be one too high. |
+| Welding costs fuel | ✅ | Machines, frames, doors, mechs and the gravity generator asked for a lit welder and no fuel. They take the original's amount, and don't start without it. |
+| Tools are as loud as in the original | ✅ | A tool made its sound wherever it was used. Now only where the original gives a volume. |
+| Fastening and unfastening machines | ✅ | All through `defaultUnfastenWrench()`: the original's time, sound and messages, and not in the air. Several did it at once. |
+| Hooks nothing had filled in | ✅ | A species that minds the heat or cold changes the mood, gas reactions give research points and radiate, and radiation and diseases reach the mood and the DNA. |
+| Monkeys in radiation, and monkeys that mutate into gorillas | ✅ | `mobs/gorillize.ts`. |
+| The limb grower | ✅ | Written again from the original: its categories, its reagents and what its parts do. |
+| Handcuffs, the immovable rod, catching fire, drinks, the spooky ghost suit, taking a thermoelectric generator apart | ✅ | Times, chances and amounts. |
+
+Tested by `test/twentieth_round.test.ts`.
+
 ## Twenty-first round
 
+Compared by script: calls to something nothing defines, methods nothing calls, fields nothing reads, what can be dragged onto what, and the names of all 443 of the original's verbs.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| PDAs belong to nobody when a job starts | ✅ | The owner, the job and the label are filled in, and the engineers' too, who keep theirs in a pocket. |
+| Turning and flipping things | ✅ | One component, as in the original (`components/simple_rotation.ts`). Windoor assemblies, drinks dispensers and wheelchairs turned the wrong way, pipes and disposal pipes had no Flip, and the thermoelectric generator and its circulators couldn't be turned at all. The setting `GHOST_INTERACTION` lets ghosts turn chairs. |
+| The RPD | ✅ | Its wrench mode fastens transit tubes, and flipped tubes and disposal pipes come out flipped. |
+| Surgery | ✅ | Sawing a brain out of a severed head can ruin it, medical cyborgs can do what their surgical processor has learnt, and alien organs check the step they're at. |
+| Projectiles pass through a hidden revenant, and the colossus's through its own chest | ✅ | |
+| Gibs streak out of disposal pipes | ✅ | |
+| Cloning | ✅ | Slimepeople keep their bodies, and the record shows when somebody died. |
+| A cyborg's camera follows it on the camera network | ✅ | A second after it moves, so the AI sees what is around it. |
+| Slicing an onion lets out its reagents as smoke, facehuggers fly with their own sprite, the creamatorium's cones are flavoured by who went in | ✅ | |
+| Admins can drag a ghost onto a mob to put its player in it | ✅ | |
+| Verbs that were missing | ✅ | Stop Pulling, Toggle Magboots, the AI's Deploy to Shell, a monkey's Remove Internals and Reset Your OOC Color. |
+| Tools for debugging BYOND itself, the credits at the end of a round | ➖ | The credits need `contributors.dmi`, which the original doesn't come with. |
+
+Tested by `test/twenty_first_round.test.ts`.
+
 ## Twenty-second round
+
+`tools/scripts/port-scripts/port_calls.py` lists the calls in each proc of the original that its counterpart here doesn't make. Of some 5000 lines most are the same call under another name. The content tables (356 recipes, 378 reactions, 503 reagents, 192 cargo packs, the designs, the uplink and the rest) are read from the original's type data, so they were checked for values the extractor had missed and for entries that lead nowhere.
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Exhaustion | ✅ | Carbons who run out of stamina are paralyzed until it comes back, ten seconds after the last blow. It isn't a stun, so what asks about stuns doesn't see it. Other mobs don't tire. |
+| Who sees and hears what happens | ✅ | A message isn't seen in the dark or through the container something is in, and a sound isn't heard through walls. Those who can't see get what they hear instead. |
+| What containers come with | ✅ | `extract_populate.py` understands the rest of `PopulateContents()`. Action figures, the briefcases' papers, the wall flash kit, the plasmamen's survival boxes, cables of every colour, gold crates and the full belt of wands had nothing or the wrong things in them. What doesn't fit in a new arrival's backpack is deleted. All 587 containers were opened. |
+| Heat | ✅ | Igniters, sparkers, welders, chemical splashes and the holodeck each heat the volume of air they do in the original, instead of all the same. |
+| Xenomorphs are antagonists | ✅ | `/datum/antagonist/xeno`, on one team, listed at the end of the round. |
+| Silicons and the cult | ✅ | A cultist who becomes a silicon leaves the cult. |
+| Flags set by the maps | ✅ | `set_obj_flags`: ten turrets, six airlocks, a Booze-O-Mat and an arcade machine in the ruins and away missions come emagged. |
+| The auxiliary base digs away the rock it lands on | ✅ | |
+| The clash of Ratvar and Nar'Sie, and the Eminence's warps | ✅ | The original's pace, colours and shaking. |
+| Circles | ✅ | Ratvar and the cult's pylons convert in circles, not squares, and pylons floor over plating. |
+| Where bots walk | ✅ | People don't stand in a path's way, and doors answer for themselves, power included. |
+| Values lost from the type data | ✅ | What chicken nuggets taste of, and what four clockwork components say to a servant. |
+| Wall flashers' channel, hugging the box of hugs, blood on runes, the tentacle's stab, arm blades and airlocks with the ID scanner off, the organ harvester, the admins' Send to Lair for wizards | ✅ | |
+| `can_move_docking_ports` | ➖ | Only MetaStation's white ship sets it, and it has no docking port aboard to move. |
+
+Tested by `test/twenty_second_round.test.ts` and `test/aux_base.test.ts`.

@@ -87,7 +87,7 @@ export class RadLaser extends HealthAnalyzer implements UIHost {
     const intensity = this.intensity;
     this.addTimer(() => {
       if (M.destroyed || !(M instanceof Living)) return;
-      if (intensity >= 5) M.unconscious(Math.round(intensity / 0.075));
+      if (intensity >= 5) M.unconscious(Math.floor(intensity / 0.075));
       M.radAct(intensity * 10);
     }, (this.wavelength + this.intensity * 4) * 5);
   }
@@ -105,7 +105,7 @@ export class RadLaser extends HealthAnalyzer implements UIHost {
 
   /** GetCooldown() */
   getCooldown() {
-    return Math.round(Math.max(10, (this.stealth ? 30 : 0) + this.intensity * 5 - this.wavelength / 4));
+    return Math.floor(Math.max(10, (this.stealth ? 30 : 0) + this.intensity * 5 - this.wavelength / 4));
   }
 
   uiTitle() {

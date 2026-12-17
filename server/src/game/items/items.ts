@@ -1,5 +1,7 @@
 // The basic items: clothes, id cards, pdas, stacks, tools, bags. The typetree gives them
 // names and sprites, these classes give them brains (small ones)
+import { mergesOnSpawn, newStack } from "./new_stack";
+export { newStack };
 import { ReagentFlag } from "../reagents/reagent_flags";
 import type { Overlay } from "@vmstation/shared";
 import { Item, SuicideDamage, WEIGHT_CLASS_TINY, WEIGHT_CLASS_SMALL, WEIGHT_CLASS_NORMAL, WEIGHT_CLASS_BULKY } from "../../engine/item";
@@ -520,20 +522,6 @@ export class RobotEnergyStorage {
   }
 }
 
-/** Initialize()'s merge argument: whether a new stack merges into one of its kind where it appears */
-let mergeOnSpawn = true;
-/** new type(loc, new_amount, merge): a stack of a given size, which (unless told not to) merges into a stack of its kind
- * where it appears, and splits into full stacks past its maximum */
-export function newStack<T extends Stack = Stack>(type: string, loc: Atom | null, amount?: number, merge = true): T {
-  const was = mergeOnSpawn;
-  mergeOnSpawn = merge;
-  try {
-    return world.spawn<T>(type, loc, amount === undefined ? undefined : { amount });
-  } finally {
-    mergeOnSpawn = was;
-  }
-}
-
 /** A user's position in a stack's recipe menu: the submenu they have open */
 const openSublists = new WeakMap<Mob, number | null>();
 
@@ -570,7 +558,7 @@ export class Stack extends Item implements UIHost {
 
   override initialize() {
     super.initialize();
-    const merge = mergeOnSpawn;
+    const merge = mergesOnSpawn();
     if (!this.recipes.length) this.recipes = recipesFor(this.type);
     while (this.amount > this.maxAmount) {
       this.amount -= this.maxAmount;

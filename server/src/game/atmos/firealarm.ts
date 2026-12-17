@@ -338,7 +338,7 @@ export class FireAlarm extends Machinery {
           }
           if (w.isTool("crowbar")) {
             user.visibleMessage(`${escapeHtml(user.name)} removes the electronics from ${me}.`, "<span class='notice'>You start prying out the circuit...</span>");
-            if ((await w.useTool(this, user, 20)) && this.buildstage === 1) {
+            if ((await w.useTool(this, user, 20, 50)) && this.buildstage === 1) {
               if (this.stat & BROKEN) {
                 user.toChat("<span class='notice'>You remove the destroyed circuit.</span>");
                 this.stat &= ~BROKEN;

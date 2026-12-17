@@ -596,7 +596,7 @@ export class SpacetimeDistortion extends Spell {
     this.ready = false;
     const pairs: Atom[] = [];
     const take = () => turfs.splice(Math.floor(Math.random() * turfs.length), 1)[0];
-    const length = Math.round(turfs.length * 0.5);
+    const length = Math.floor(turfs.length * 0.5);
     for (let i = 0; i < length; i++) pairs.push(take(), take());
     if (turfs.length) {
       // The odd one out leads somewhere else in the caster's area

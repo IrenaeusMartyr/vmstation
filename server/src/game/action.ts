@@ -21,7 +21,7 @@ export function actionChecksPass(owner: Mob | null, checkFlags: number): boolean
   if (checkFlags & ActionCheck.Restrained && owner.restrained()) return false;
   if (checkFlags & ActionCheck.Stun && owner instanceof Living) {
     const now = Date.now();
-    if (owner.paralyzedUntil > now || owner.stunnedUntil > now) return false;
+    if (owner.isParalyzed() || owner.stunnedUntil > now) return false;
   }
   if (checkFlags & ActionCheck.Lying && owner instanceof Living && owner.lying) return false;
   if (checkFlags & ActionCheck.Conscious && owner.stat !== Stat.Conscious) return false;

@@ -137,9 +137,9 @@ export class FirelockFrame extends Structure {
         break;
       case CONSTRUCTION_NOCIRCUIT:
         if (c.isTool("welder")) {
-          if (!(c as Item & { isOn?: () => boolean }).isOn?.()) return false;
+          if (!c.toolStartCheck(user, 1)) return true;
           user.visibleMessage(`<span class='notice'>${who} begins cutting apart ${me}'s frame...</span>`, `<span class='notice'>You begin slicing ${me} apart...</span>`);
-          if (!(await c.useTool(this, user, 40, 50)) || this.constructionStep !== step) return true;
+          if (!(await c.useTool(this, user, 40, 50, 1)) || this.constructionStep !== step) return true;
           user.visibleMessage(`<span class='notice'>${who} cuts apart ${me}!</span>`, `<span class='notice'>You cut ${me} into metal.</span>`);
           const t = this.getTurf()!;
           world.spawn("/obj/item/stack/sheet/metal", t, { amount: 3 });

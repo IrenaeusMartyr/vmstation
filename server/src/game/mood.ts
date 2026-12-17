@@ -13,6 +13,7 @@ import { NOT_FLYING, Living } from "./mobs/living";
 import { Human } from "./mobs/human";
 import { world } from "../engine/world";
 import { pThem, pThey, rand } from "./util";
+import { speciesHooks } from "./mobs/species";
 
 export const MOOD_LEVEL_HAPPY4 = 15, MOOD_LEVEL_HAPPY3 = 10, MOOD_LEVEL_HAPPY2 = 6, MOOD_LEVEL_HAPPY1 = 2;
 export const MOOD_LEVEL_SAD1 = -3, MOOD_LEVEL_SAD2 = -7, MOOD_LEVEL_SAD3 = -15, MOOD_LEVEL_SAD4 = -20;
@@ -85,10 +86,10 @@ export class MoodComponent {
     }
     let description = def.description;
     let moodChange = def.moodChange;
-    if (type === "area" && Array.isArray(param)) {
+    if (def.name === "area" && Array.isArray(param)) {
       moodChange = Number(param[0]);
       description = String(param[1] ?? "");
-    } else if (PARAM_DESC[type] && param !== undefined) description = PARAM_DESC[type](param);
+    } else if (PARAM_DESC[def.name] && param !== undefined) description = PARAM_DESC[def.name](param);
     this.events.set(category, { def, description, moodChange, expires: def.timeoutMs ? Date.now() + def.timeoutMs : 0 });
     this.updateMood();
   }
@@ -234,6 +235,9 @@ export function clearMoodEvent(m: Mob | null | undefined, category: string) {
 }
 
 world.events.on("addMoodEvent", addMoodEvent);
+speciesHooks.addMoodEvent = addMoodEvent;
+speciesHooks.clearMoodEvent = clearMoodEvent;
+speciesHooks.sanity = (m) => moodOf(m)?.sanity ?? null;
 // on_revive(): a full heal is a fresh start for the mind as well
 world.events.on("livingRevive", (m: Living, fullHeal: boolean) => {
   if (!fullHeal || !(m instanceof Human)) return;

@@ -525,9 +525,7 @@ class RedQueenReagent extends ConsumableReagent {
   currentSize = 1;
 
   override onMobLife(H: Carbon): void {
-    if (prob(75)) {
-      super.onMobLife(H);
-    }
+    if (prob(75)) return super.onMobLife(H);
     const newsize = pick([0.5, 0.75, 1, 1.50, 2]);
     H.resize *= newsize / this.currentSize;
     this.currentSize = newsize;

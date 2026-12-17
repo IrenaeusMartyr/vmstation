@@ -20,7 +20,7 @@ import { Item } from "../../engine/item";
 import { resolvedVars, subtypesOf, typeExists } from "../../engine/typetree";
 import { Human, Carbon } from "../mobs/human";
 import { Living } from "../mobs/living";
-import { Silicon } from "../mobs/silicon";
+import { Silicon, Cyborg } from "../mobs/silicon";
 import { log, LogCategory } from "../../log";
 import { prob, pick, rand, capitalize } from "../util";
 import { Organ, organs, getOrgan, insertOrgan, removeOrgan } from "./organs";
@@ -714,7 +714,7 @@ registerStep("/datum/surgery_step/dissection", {
   },
   failure: (_s, user, target, _zone, _tool, surgery) => {
     user.visibleMessage(`${e(user.name)} dissects ${e(target.name)}!`, `<span class='notice'>You dissect ${e(target.name)}, but do not find anything particularly interesting.</span>`);
-    SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: Math.round(dissectionValue(target, surgery) * 0.01) });
+    SSresearch.scienceTech.addPointList({ [TECHWEB_POINT_TYPE_GENERIC]: Math.floor(dissectionValue(target, surgery) * 0.01) });
     target.applyDamage(80, "brute", "chest");
     return true;
   },
@@ -1386,8 +1386,8 @@ function baseCanStart(def: SurgeryDef, user: Mob, patient: Living): boolean {
   if ((user as Living).hasTrait?.(Trait.Surgeon)) return !def.replacedBy;
   if (!def.requiresTech && !def.replacedBy) return true;
   if (def.requiresTech) result = false;
-  if (user.isType("/mob/living/silicon/robot")) {
-    const sp = (user as Mob & { moduleItems?: Item[] }).moduleItems?.find((i) => i.isType("/obj/item/surgical_processor")) as SurgicalProcessor | undefined;
+  if (user instanceof Cyborg) {
+    const sp = user.module.modules.find((i) => i.isType("/obj/item/surgical_processor")) as SurgicalProcessor | undefined;
     if (!sp || (def.replacedBy && sp.advancedSurgeries.has(def.replacedBy))) return result;
     if (sp.advancedSurgeries.has(def.path)) return true;
   }

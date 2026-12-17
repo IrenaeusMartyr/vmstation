@@ -21,7 +21,7 @@ import { addVerb } from "./verb_registry";
 import { prompts } from "./input";
 import { R_DEBUG } from "../admin/rights";
 import type { Player } from "../net/player";
-import { prob, rand } from "./util";
+import { prob, rand, circleRangeTurfs } from "./util";
 
 /** clusterCheckFlags: what a module won't place near (all within clusterMin to clusterMax tiles) */
 enum ClusterCheck {
@@ -475,7 +475,7 @@ export class MapGenerator {
     for (let i = lilZ; i <= bigZ + offByOneOffset; i++) {
       const theRadius = i !== sphereMagic ? Math.max(radius / Math.max(2 * Math.abs(sphereMagic - i), 1), 1) : radius;
       const center = world.turfAt(Math.trunc(centerX), Math.trunc(centerY), i);
-      if (center) for (const T of circlerange(center, theRadius)) this.map.set(spotKey(T), T);
+      if (center) for (const T of circleRangeTurfs(center, theRadius)) this.map.set(spotKey(T), T);
     }
     return this.turfs();
   }
@@ -531,12 +531,6 @@ export function block(A: Turf, B: Turf): Turf[] {
     }
   }
   return out;
-}
-
-/** circlerange(): the turfs within a radius, rounder than a square */
-function circlerange(center: Turf, radius: number): Turf[] {
-  const rsq = radius * (radius + 0.5);
-  return [...world.turfsInRange(center, Math.floor(radius))].filter((T) => (T.x - center.x) ** 2 + (T.y - center.y) ** 2 <= rsq);
 }
 
 /** /datum/mapGenerator/lavaland: remembers its region for the rivers */

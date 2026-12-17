@@ -815,7 +815,7 @@ export class Windoor extends Door {
   }
 
   override temperatureExpose(air: unknown, exposedTemperature: number, exposedVolume: number) {
-    if (exposedTemperature > T0C + (this.reinf ? 1600 : 800)) this.takeDamage(Math.round(exposedVolume / 200), "burn", null, false);
+    if (exposedTemperature > T0C + (this.reinf ? 1600 : 800)) this.takeDamage(Math.floor(exposedVolume / 200), "burn", null, false);
     super.temperatureExpose(air, exposedTemperature, exposedVolume);
   }
 

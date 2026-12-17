@@ -20,6 +20,7 @@ import { Trait } from "../../engine/traits";
 import { atmosCanPass } from "../atmos/air";
 import { OpenTurf } from "../turfs/turfs";
 import { explosion } from "../explosion";
+import { speciesHooks } from "../mobs/species";
 
 // spread_flags
 export const DISEASE_SPREAD_SPECIAL = 1;
@@ -1401,3 +1402,7 @@ ReagentContainer.makeDisease = (path) => {
 world.events.on("carbonFullyHeal", (C: Carbon) => {
   for (const D of [...diseasesOf(C)]) if (D.severity !== DISEASE_SEVERITY_POSITIVE) D.cure(false);
 });
+// on_species_gain(): a species viruses can't touch is rid of what it had
+speciesHooks.cureDiseases = (H) => {
+  for (const D of [...diseasesOf(H)]) D.cure(false);
+};

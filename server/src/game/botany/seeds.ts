@@ -227,11 +227,11 @@ export class TraitGene extends PlantGene {
         return;
       case this.is("/datum/plant_gene/trait/cell_charge"): {
         const power = S.potency * this.rate;
-        if (prob(power) && C instanceof Carbon) C.electrocuteAct(Math.round(power), G, 1, true);
+        if (prob(power) && C instanceof Carbon) C.electrocuteAct(Math.floor(power), G, 1, true);
         return;
       }
       case this.is("/datum/plant_gene/trait/teleport"): {
-        const radius = Math.max(Math.round(S.potency / 10), 1);
+        const radius = Math.max(Math.floor(S.potency / 10), 1);
         const T = C.getTurf();
         C.toChat("<span class='warning'>You slip through spacetime!</span>");
         if (T) doTeleport(C, T, { precision: radius, channel: TELEPORT_CHANNEL_BLUESPACE });
@@ -254,7 +254,7 @@ export class TraitGene extends PlantGene {
       case this.is("/datum/plant_gene/trait/cell_charge"): {
         if (!(target instanceof Carbon)) return;
         const power = S.potency * this.rate;
-        if (prob(power)) target.electrocuteAct(Math.round(power), G, 1, true);
+        if (prob(power)) target.electrocuteAct(Math.floor(power), G, 1, true);
         return;
       }
       case this.is("/datum/plant_gene/trait/teleport"): {
@@ -262,7 +262,7 @@ export class TraitGene extends PlantGene {
         const T = target.getTurf();
         if (!T) return;
         world.spawn("/obj/effect/decal/cleanable/molten_object", T); // Leave a pile of goo behind for dramatic effect...
-        doTeleport(target, T, { precision: Math.max(Math.round(S.potency / 10), 1), channel: TELEPORT_CHANNEL_BLUESPACE });
+        doTeleport(target, T, { precision: Math.max(Math.floor(S.potency / 10), 1), channel: TELEPORT_CHANNEL_BLUESPACE });
         return;
       }
       case this.is("/datum/plant_gene/trait/noreact"):

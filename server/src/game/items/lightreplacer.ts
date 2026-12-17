@@ -49,7 +49,7 @@ export class LightReplacer extends Item {
     if (w.isType("/obj/item/shard")) {
       if (this.uses >= this.maxUses) return user.toChat(`<span class='warning'>The ${e(this.name)} is full.</span>`), true;
       if (!user.unequip(w, true)) return true;
-      this.addUses(Math.round(this.increment * 0.75));
+      this.addUses(Math.floor(this.increment * 0.75));
       user.toChat(`<span class='notice'>You insert a shard of glass into the ${e(this.name)}. You have ${this.uses} light${this.uses === 1 ? "" : "s"} remaining.</span>`);
       w.qdel();
       return true;

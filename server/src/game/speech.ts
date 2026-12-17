@@ -786,7 +786,7 @@ export function livingSay(mob: Living, message: string, opts: { spans?: string[]
     logTalk(mob, message, LogType.Whisper);
     if (fullcrit) {
       // Cut short, the last words trail off
-      const healthDiff = Math.round(-HEALTH_THRESHOLD_DEAD + mob.health);
+      const healthDiff = Math.floor(-HEALTH_THRESHOLD_DEAD + mob.health);
       const len = message.length;
       message = message.slice(0, Math.max(0, healthDiff - 1)) + (len > healthDiff ? "-.." : "...");
       message = ellipsis(message, 10, true);

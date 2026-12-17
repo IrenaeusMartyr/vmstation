@@ -83,7 +83,6 @@ export const NOBLIUM_FORMATION_ENERGY = 2e9;
 export const STIM_BALL_GAS_AMOUNT = 5;
 export const NOBLIUM_RESEARCH_AMOUNT = 1000;
 export const BZ_RESEARCH_SCALE = 4;
-export const BZ_RESEARCH_MAX_AMOUNT = 400;
 export const MIASMA_RESEARCH_AMOUNT = 40;
 export const STIMULUM_RESEARCH_AMOUNT = 50;
 export const FUSION_ENERGY_THRESHOLD = 3e9;
@@ -836,7 +835,8 @@ const REACTIONS: GasReaction[] = [
       }
       g.n2o -= eff;
       g.plasma -= 2 * eff;
-      gasHooks.researchPoints?.(Math.min(eff ** 2 * BZ_RESEARCH_SCALE, BZ_RESEARCH_MAX_AMOUNT));
+      // (BZ_RESEARCH_MAX_AMOUNT is outside the original's min(), so nothing caps it)
+      gasHooks.researchPoints?.(eff ** 2 * BZ_RESEARCH_SCALE);
       const newHc = air.heatCapacity();
       if (newHc > MINIMUM_HEAT_CAPACITY) air.temperature = Math.max((temperature * oldHc + energy) / newHc, TCMB);
       return REACTING;

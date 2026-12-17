@@ -48,7 +48,7 @@ test("windows and grilles", async (t) => {
     assert.ok(!W.checkExit(H, E) && W.checkExit(H, N));
     W.altClick(H);
     assert.ok(W.dir === 2 && W.iniDir === 2, "turned clockwise");
-    W.runContextVerb(H, "rotccw");
+    world.events.emit("runContextVerb", W, H, "rotate_counterclockwise");
     assert.equal(W.dir, 4);
     spawn("/obj/structure/window", 10, 5, { dir: 2 });
     W.altClick(H);

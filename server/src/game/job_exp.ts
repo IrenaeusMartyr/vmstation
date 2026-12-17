@@ -108,7 +108,7 @@ export function playtimeLock(job: Job, p: Player): string | null {
 
 /** get_exp_format(): whole hours over an hour, otherwise minutes */
 export function getExpFormat(expnum: number): string {
-  if (expnum > 60) return `${Math.round(expnum / 60)}h`;
+  if (expnum > 60) return `${Math.floor(expnum / 60)}h`;
   if (expnum > 0) return `${expnum}m`;
   return "0h";
 }

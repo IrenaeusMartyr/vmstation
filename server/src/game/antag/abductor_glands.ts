@@ -28,6 +28,8 @@ import { registerStep } from "../medical/surgery";
 import { ABDUCTOR_SCIENTIST_TRAINING } from "./abductor";
 import { pick, prob, rand } from "../util";
 import { doTeleport, TELEPORT_CHANNEL_QUANTUM } from "../effects/teleport";
+import { ALL_DIRS } from "@vmstation/shared";
+import { type Gibs } from "../effects/gibs";
 
 const BLOOD_VOLUME_OKAY = 336;
 const EGG_LAYING_MESSAGES = ["lays an egg.", "squats down and croons.", "begins making a huge racket.", "begins clucking raucously."];
@@ -353,11 +355,11 @@ class HealGland extends Gland {
     if (chest.status === BODYPART_ROBOTIC) {
       o.visibleMessage(`<span class='warning'>${e(o.name)}'s ${e(chest.name)} rapidly expels its mechanical components, replacing them with flesh!</span>`, `<span class='userdanger'>Your ${e(chest.name)} rapidly expels its mechanical components, replacing them with flesh!</span>`);
       o.playSound("sound/magic/clockwork/anima_fragment_attack.ogg", 50, true);
-      for (let i = 0; i < 3; i++) world.spawn("/obj/effect/decal/cleanable/robot_debris", o.getTurf());
+      for (let i = 0; i < 3; i++) world.spawn<Gibs>("/obj/effect/decal/cleanable/robot_debris", o.getTurf()).streak(ALL_DIRS);
     } else {
       o.visibleMessage(`<span class='warning'>${e(o.name)}'s ${e(chest.name)} sheds off its damaged flesh, rapidly replacing it!</span>`, `<span class='warning'>Your ${e(chest.name)} sheds off its damaged flesh, rapidly replacing it!</span>`);
       o.playSound("sound/effects/splat.ogg", 50, true);
-      for (let i = 0; i < 3; i++) world.spawn("/obj/effect/decal/cleanable/blood/gibs", o.getTurf());
+      for (let i = 0; i < 3; i++) world.spawn<Gibs>("/obj/effect/decal/cleanable/blood/gibs", o.getTurf()).streak(ALL_DIRS);
     }
     const newChest = world.spawn<ChestPart>("/obj/item/bodypart/chest", null);
     newChest.replaceLimb(o, true);

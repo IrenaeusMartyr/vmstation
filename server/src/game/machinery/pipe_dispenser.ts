@@ -92,12 +92,7 @@ export class PipeDispenser extends Machinery implements UIHost {
   }
   /** default_unfasten_wrench(): four seconds to (un)bolt it */
   override async wrenchAct(user: Mob, I: Item) {
-    user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}securing ${e(this.name)}...</span>`);
-    I.playSound("sound/items/ratchet.ogg", 50, true);
-    if (await I.useTool(this, user, 40, 50)) {
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-    }
+    await this.defaultUnfastenWrench(user, I, 40);
     return true;
   }
 }

@@ -116,7 +116,7 @@ export class Emote {
       if (this.vars.restraintCheck) {
         const now = Date.now();
         const L = user as Living;
-        if (user.isType("/mob/living") && (L.paralyzedUntil > now || L.stunnedUntil > now)) return refuse("stunned");
+        if (user.isType("/mob/living") && (L.isParalyzed() || L.stunnedUntil > now)) return refuse("stunned");
         if (user.restrained()) return refuse("restrained");
       }
     }

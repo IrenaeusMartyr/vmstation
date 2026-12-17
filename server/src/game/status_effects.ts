@@ -385,10 +385,7 @@ export interface StackingDef {
   overlayState: string;
   underlayState: string;
   thresholdCrossEffect?(s: StatusEffect): void;
-  stacksConsumedEffect?(s: StatusEffect): void;
   fadeoutEffect?(s: StatusEffect): void;
-  stackDecayEffect?(s: StatusEffect): void;
-  onThresholdDrop?(s: StatusEffect): void;
 }
 
 interface StackingData {
@@ -418,13 +415,11 @@ export function addStacks(s: StatusEffect, stacksAdded: number): boolean {
       data.thresholdCrossed = true;
       d.thresholdCrossEffect?.(s);
       if (d.consumedOnThreshold ?? true) {
-        d.stacksConsumedEffect?.(s);
         removeOne(s);
         return true;
       }
     } else if (data.stacks < d.stackThreshold && data.thresholdCrossed) {
       data.thresholdCrossed = false;
-      d.onThresholdDrop?.(s);
     }
     // Refreshes the time until decay
     if (stacksAdded > 0) s.nextTick += d.delayBeforeDecay * 100;
@@ -469,7 +464,6 @@ export function defineStackingStatus(d: StackingDef) {
       if (s.owner.stat === Stat.Dead) removeOne(s);
       else {
         addStacks(s, -(d.stackDecay ?? 1));
-        d.stackDecayEffect?.(s);
       }
     },
     remove(s) {

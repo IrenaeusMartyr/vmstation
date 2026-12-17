@@ -17,7 +17,7 @@ import { adjustMask } from "./clothing_toggles";
 import { Mask } from "./clothing_speech";
 import { pocketOf } from "./pockets";
 import { Carbon, Human } from "../mobs/human";
-import { Living } from "../mobs/living";
+import { Living, IncorporealMove } from "../mobs/living";
 import { HIT_APPENDS } from "../mobs/species";
 import { accessories, hairState } from "../mobs/appearance_data";
 import { SSobj } from "../../controllers/subsystems";
@@ -453,6 +453,36 @@ registerType("/obj/item/clothing/under/rank/civilian/clown", class extends Under
     addSqueak(this, { "sound/items/bikehorn.ogg": 1 }, 50);
   }
 });
+
+/** What the spooky ghost makes of its wearer (its user_vars_to_edit) */
+const SPOOKY = { name: "Spooky Ghost", realName: "Spooky Ghost", incorporealMove: IncorporealMove.Basic, alpha: 150 };
+type Spooked = { -readonly [K in keyof typeof SPOOKY]: (typeof SPOOKY)[K] };
+
+/** /obj/item/clothing/suit/spookyghost: a bedsheet that makes its wearer a see-through ghost who walks through walls */
+export class SpookyGhostSuit extends Clothing {
+  override type = "/obj/item/clothing/suit/spookyghost";
+  /** user_vars_remembered */
+  private remembered: Spooked | null = null;
+
+  override equipped(user: Mob, slot: string) {
+    super.equipped(user, slot);
+    if (slot !== "wear_suit" || !(user instanceof Living)) return;
+    const { name, realName, incorporealMove, alpha } = user;
+    this.remembered = { name, realName, incorporealMove, alpha } as Spooked;
+    Object.assign(user, SPOOKY);
+    user.updateIcon();
+  }
+  override dropped(user: Mob) {
+    super.dropped(user);
+    const before = this.remembered;
+    if (!before || !(user instanceof Living)) return;
+    this.remembered = null;
+    // Whatever is no longer what the suit made it is best left alone
+    for (const k of Object.keys(SPOOKY) as (keyof Spooked)[]) if (user[k] === SPOOKY[k]) Object.assign(user, { [k]: before[k] });
+    user.updateIcon();
+  }
+}
+registerType("/obj/item/clothing/suit/spookyghost", SpookyGhostSuit);
 
 registerType("/obj/item/clothing/gloves/color/fyellow", BudgetGloves);
 registerType("/obj/item/clothing/gloves/color/fyellow/old", WornOutGloves);

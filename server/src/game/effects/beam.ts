@@ -93,8 +93,8 @@ export class Beam extends Datum {
     const rad = (angle * Math.PI) / 180;
     const length = Math.round(Math.hypot(dx, dy));
     for (let n = 0; n < length && !this.finished; n += 32) {
-      let px = dx === 0 ? 0 : Math.round(Math.sin(rad) + (32 * Math.sin(rad) * (n + 16)) / 32);
-      let py = dy === 0 ? 0 : Math.round(Math.cos(rad) + (32 * Math.cos(rad) * (n + 16)) / 32);
+      let px = dx === 0 ? 0 : Math.floor(Math.sin(rad) + (32 * Math.sin(rad) * (n + 16)) / 32);
+      let py = dy === 0 ? 0 : Math.floor(Math.cos(rad) + (32 * Math.cos(rad) * (n + 16)) / 32);
       // Whole tiles of offset move the segment itself, so the beam stays one continuous line
       let x = start.x;
       let y = start.y;

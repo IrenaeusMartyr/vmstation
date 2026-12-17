@@ -565,3 +565,8 @@ world.events.on("mindEnslaved", (mind: Mind, creator: Mob) => {
 world.events.on("removeAntagForBorging", (mob: Mob) => {
   if (mob.mind) removeCultist(mob.mind, false, false);
 });
+
+/** /mob/living/silicon/Login(): a cultist who becomes a silicon is purged of it */
+world.events.on("mobLogin", (mob: Mob) => {
+  if (mob instanceof Silicon) removeCultist(mob.mind, false, false);
+});

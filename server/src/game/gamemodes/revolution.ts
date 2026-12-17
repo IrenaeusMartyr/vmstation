@@ -67,7 +67,7 @@ export class RevolutionMode extends GameMode {
   override postSetup(): boolean {
     const heads = getLivingHeads();
     const sec = getLivingSec();
-    const weightedScore = Math.min(Math.max(Math.round(heads.length - (8 - sec.length) / 3), 1), this.maxHeadrevs);
+    const weightedScore = Math.min(Math.max(Math.floor(heads.length - (8 - sec.length) / 3), 1), this.maxHeadrevs);
     // Anyone still in the lobby is replaced by someone who made it onto the station
     for (const revMind of [...this.headrevCandidates]) {
       if (revMind.current) continue;

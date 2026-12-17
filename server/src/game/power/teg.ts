@@ -13,6 +13,7 @@ import { PowerMachine } from "./power";
 import { GasMixture, R_IDEAL_GAS_EQUATION, ONE_ATMOSPHERE } from "../atmos/gas";
 import { SSair } from "../atmos/air";
 import { openUI } from "../ui";
+import { addSimpleRotation, Rotation } from "../components/simple_rotation";
 
 const e = escapeHtml;
 const CIRCULATOR_HOT = 0;
@@ -41,6 +42,7 @@ export class Circulator extends BinaryComponent {
   override initialize() {
     super.initialize();
     this.circuit = "/obj/item/circuitboard/machine/circulator";
+    addSimpleRotation(this, { verbs: [Rotation.Clockwise, Rotation.CounterClockwise] });
   }
   override destroy() {
     if (this.generator) this.disconnectFromGenerator();
@@ -147,8 +149,14 @@ export class Circulator extends BinaryComponent {
     this.pixelX = 0;
     this.pixelY = 0;
   }
+  contextVerbs(user: Mob) {
+    return user.adjacent(this) ? [{ name: "flip", label: "Flip" }] : [];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "flip" && user.adjacent(this)) this.flip(user);
+  }
   /** circulator_flip() */
-  flip(user: Mob) {
+  private flip(user: Mob) {
     if (!user.isType("/mob/living/carbon/human")) return;
     if (this.anchored) return user.toChat(`<span class='danger'>${e(this.name)} is anchored!</span>`);
     this.flipped = !this.flipped;
@@ -172,6 +180,7 @@ export class Teg extends PowerMachine {
   override initialize() {
     super.initialize();
     SSair.atmosMachinery.add(this);
+    addSimpleRotation(this, { verbs: [Rotation.Clockwise, Rotation.CounterClockwise] });
     // The circulators may not be set up yet
     this.addTimer(() => {
       this.findCircs();
@@ -203,6 +212,10 @@ export class Teg extends PowerMachine {
       }
     }
   }
+  /** on_deconstruction() */
+  onDeconstruction() {
+    this.killCircs();
+  }
   killCircs() {
     if (this.hotCirc) this.hotCirc.generator = null;
     if (this.coldCirc) this.coldCirc.generator = null;
@@ -211,7 +224,7 @@ export class Teg extends PowerMachine {
   override buildOverlays(): Overlay[] {
     if (this.stat & (NOPOWER | BROKEN)) return [];
     const o: Overlay[] = [];
-    const L = Math.min(Math.round(this.lastgenlev / 100000), 11);
+    const L = Math.min(Math.floor(this.lastgenlev / 100000), 11);
     if (L > 0) o.push({ icon: "icons/obj/power", state: `teg-op${L}`, layer: 0.1, plane: 16 });
     if (this.hotCirc && this.coldCirc) o.push({ icon: this.icon, state: `teg-oc${this.lastcirc}`, layer: 0.1, plane: 16 });
     return o;
@@ -249,7 +262,7 @@ export class Teg extends PowerMachine {
   }
   override process(seconds: number) {
     // Higher numbers make the output change more slowly, not lower: the same energy comes out in the end
-    const out = Math.round(this.lastgen / 10);
+    const out = Math.floor(this.lastgen / 10);
     this.addAvail(out);
     this.lastgenlev = out;
     this.lastgen -= out;

@@ -35,6 +35,8 @@ import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce"
 import { stationName } from "../station_name";
 import { GhostRole, SpawnStatus } from "../events/round_event";
 import { SpecialRole } from "./roles";
+import { AntagDatum, AntagTeam, allAntags, printPlayerList, registerAntag } from "./antag";
+import type { Mind } from "../mind";
 import { isStationLevel } from "../levels";
 import { VentPump } from "../atmos/unary_devices";
 
@@ -53,6 +55,40 @@ const BODYTEMP_HEAT_DIVISOR = 15;
 const BODYTEMP_HEATING_MAX = 30;
 const HEAT_DAMAGE_LEVEL_1 = 2, HEAT_DAMAGE_LEVEL_2 = 3, HEAT_DAMAGE_LEVEL_3 = 8;
 const ALIEN_NAME_REGEX = /alien (larva|sentinel|drone|hunter|praetorian|queen)( \(\d+\))?/;
+
+// ---- the antagonist (antagonists/xeno/xeno.dm) ----
+
+/** /datum/team/xeno: every alien of the round, listed at its end */
+export class XenoTeam extends AntagTeam {
+  override type = "/datum/team/xeno";
+  override name = "Aliens";
+  override roundendReport(): string {
+    return `<div class='panel redborder'><span class='header'>The ${e(this.name)} were:</span><br>${printPlayerList(this.members)}</div>`;
+  }
+}
+
+/** /datum/antagonist/xeno: anyone whose mind is in an alien */
+export class XenoAntag extends AntagDatum {
+  override type = "/datum/antagonist/xeno";
+  override name = "Xenomorph";
+  override jobRank = SpecialRole.Alien;
+  override preventRoundtypeConversion = false;
+  private team: XenoTeam | null = null;
+  override createTeam(team: AntagTeam | null): void {
+    const other = allAntags.find((A): A is XenoAntag => A instanceof XenoAntag && !!A.owner && !!A.team);
+    this.team = team instanceof XenoTeam ? team : other?.team ?? new XenoTeam();
+  }
+  override getTeam(): XenoTeam | null {
+    return this.team;
+  }
+}
+
+registerAntag(XenoAntag);
+
+/** alien/mind_initialize() */
+world.events.on("mindInitialize", (mob: Mob, mind: Mind) => {
+  if (mob instanceof Alien && !mind.hasAntagDatum(XenoAntag)) mind.addAntagDatum(new XenoAntag());
+});
 
 // ---- /mob/living/carbon/alien ----
 
@@ -183,12 +219,14 @@ export class Alien extends Carbon {
   override adjustToxLoss(_amount: number, _forced = false) {
     return 0;
   }
+  /** alien/update_stamina() */
+  override updateStamina() {}
   override adjustStaminaLoss(_amount: number) {
     return 0;
   }
   override stun(ds: number, ignoreCanstun = false) {
     super.stun(ds, ignoreCanstun);
-    this.moveDelayAdd = Math.min(this.moveDelayAdd + Math.round(ds / 2), 10);
+    this.moveDelayAdd = Math.min(this.moveDelayAdd + Math.floor(ds / 2), 10);
   }
 
   /** get_eye_protection(): cybernetic implants plus natural protection */
@@ -269,7 +307,7 @@ export class Alien extends Carbon {
     };
     const screenObjs: NonNullable<HudPacket["screenObjs"]> = [];
     if (getOrganByType(this, "/obj/item/organ/alien/plasmavessel") && !this.isType("/mob/living/carbon/alien/larva")) {
-      screenObjs.push({ id: "plasma", icon: "icons/mob/screen_gen", state: "power_display2", loc: "EAST,CENTER-2:15", name: "plasma stored", text: String(Math.round(getPlasma(this))), textColor: "#ff00ff" });
+      screenObjs.push({ id: "plasma", icon: "icons/mob/screen_gen", state: "power_display2", loc: "EAST,CENTER-2:15", name: "plasma stored", text: String(Math.floor(getPlasma(this))), textColor: "#ff00ff" });
     }
     if (!this.isType("/mob/living/carbon/alien/humanoid/royal/queen")) {
       screenObjs.push({ id: "queen_finder", icon: "icons/mob/screen_alien", state: "queen_finder", loc: "EAST,CENTER-3:15", name: "queen sense", desc: "Allows you to sense the general direction of your Queen." });
@@ -423,7 +461,7 @@ export class AlienHumanoid extends Alien {
   override updateIconState() {
     const asleep = this.isSleeping();
     if (this.stat === Stat.Dead) this.iconState = this.getFireLoss() > 125 ? `alien${this.caste}_husked` : `alien${this.caste}_dead`;
-    else if ((this.stat === Stat.Unconscious && !asleep) || this.stat === Stat.SoftCrit || this.paralyzedUntil > Date.now()) this.iconState = `alien${this.caste}_unconscious`;
+    else if ((this.stat === Stat.Unconscious && !asleep) || this.stat === Stat.SoftCrit || this.isParalyzed()) this.iconState = `alien${this.caste}_unconscious`;
     else if (this.leapOnClick) this.iconState = `alien${this.caste}_pounce`;
     else if (this.lying) this.iconState = `alien${this.caste}_sleep`;
     else this.iconState = `alien${this.caste}`;

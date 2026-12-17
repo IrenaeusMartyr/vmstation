@@ -726,8 +726,8 @@ export class Overmind extends Mob {
   override hudData(): HudPacket {
     const screenObjs: ScreenObj[] = [
       // blobpwrdisplay and healths/blob
-      { id: "blobpwr", icon: "icons/mob/screen_gen", state: "block", loc: "EAST-1:28,CENTER-1:15", name: "blob power", text: String(Math.round(this.blobPoints)), textColor: "#82ed00" },
-      { id: "blobhealth", icon: "icons/mob/screen_gen", state: "block", loc: "EAST-1:28,CENTER:17", name: "blob health", text: this.blobCore ? String(Math.round(this.blobCore.objIntegrity)) : "", textColor: "#e36600" },
+      { id: "blobpwr", icon: "icons/mob/screen_gen", state: "block", loc: "EAST-1:28,CENTER-1:15", name: "blob power", text: String(Math.floor(this.blobPoints)), textColor: "#82ed00" },
+      { id: "blobhealth", icon: "icons/mob/screen_gen", state: "block", loc: "EAST-1:28,CENTER:17", name: "blob health", text: this.blobCore ? String(Math.floor(this.blobCore.objIntegrity)) : "", textColor: "#e36600" },
       { id: "blob_help", icon: "icons/mob/blob", state: "ui_help", loc: "WEST:6,NORTH:-3", name: "Blob Help", desc: "Help on playing blob!", clickable: true },
       { id: "blob_tonode", icon: "icons/mob/blob", state: "ui_tonode", loc: "WEST:6,SOUTH:5", name: "Jump to Node", desc: "Moves your camera to a selected blob node.", clickable: true },
       this.placed

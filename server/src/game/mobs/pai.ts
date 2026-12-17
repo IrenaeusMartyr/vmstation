@@ -934,7 +934,7 @@ export class Pai extends Silicon {
           if (newFrequency < MIN_FREE_FREQ || newFrequency > MAX_FREE_FREQ) newFrequency = sanitizeFrequency(newFrequency);
           sig.setFrequency(newFrequency);
         }
-        if (href.code !== undefined) sig.code = Math.max(1, Math.min(100, Math.round(sig.code + Number(href.code))));
+        if (href.code !== undefined) sig.code = Math.max(1, Math.min(100, Math.floor(sig.code + Number(href.code))));
         break;
       }
       case "directive":
@@ -1207,10 +1207,10 @@ export class Pai extends Silicon {
       if (totalMoles) {
         for (const [id, moles] of Object.entries(environment.gases)) {
           const gasLevel = moles / totalMoles;
-          if (gasLevel > 0.01) dat += `${e(GASES[id]?.name ?? id)}: ${Math.round(gasLevel * 100)}%<br>`;
+          if (gasLevel > 0.01) dat += `${e(GASES[id]?.name ?? id)}: ${Math.floor(gasLevel * 100)}%<br>`;
         }
       }
-      dat += `Temperature: ${Math.round(environment.temperature - T0C)}&deg;C<br>`;
+      dat += `Temperature: ${Math.floor(environment.temperature - T0C)}&deg;C<br>`;
     }
     dat += `${link("Refresh Reading", { software: "atmosensor", sub: 0 })} <br>`;
     dat += "<br>";

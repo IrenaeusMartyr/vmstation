@@ -395,8 +395,8 @@ export class VineController {
       if (t) {
         const kz = world.spawn<Kudzu>("/obj/item/seeds/kudzu", t);
         kz.mutations = [...v.mutations];
-        kz.potency = Math.round(this.mutativeness * 10);
-        kz.production = Math.round((this.spreadCap / 30) * 5);
+        kz.potency = this.mutativeness * 10;
+        kz.production = (this.spreadCap / 30) * 5;
       }
       this.stop();
     }

@@ -32,7 +32,7 @@ export class MeteorMode extends GameMode {
     const meteorminutes = (elapsed - this.meteordelay) / 10 / 60;
     if (prob(meteorminutes)) wavetype = METEORS_THREATENING;
     if (prob(meteorminutes / 2)) wavetype = METEORS_CATASTROPHIC;
-    const rampUpFinal = Math.max(1, Math.min(10, Math.round(meteorminutes / this.rampupdelta)));
+    const rampUpFinal = Math.max(1, Math.min(10, Math.floor(meteorminutes / this.rampupdelta)));
     spawnMeteors(rampUpFinal, wavetype);
   }
 

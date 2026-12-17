@@ -58,7 +58,7 @@ class CameraFailure extends RoundEvent {
   override start() {
     let iterations = 1;
     const cameras = [...world.instancesOf(Camera)];
-    while (prob(Math.round(100 / iterations))) {
+    while (prob(Math.floor(100 / iterations))) {
       const C = pickNTake(cameras);
       if (!C) break;
       if (!C.network.includes("ss13")) continue;

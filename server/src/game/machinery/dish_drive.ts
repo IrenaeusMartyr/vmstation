@@ -87,10 +87,7 @@ export class DishDrive extends Machinery {
     }
     // default_unfasten_wrench()
     if (item.isTool("wrench")) {
-      user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}securing ${e(this.name)}...</span>`);
-      if (!(await item.useTool(this, user, 20, 50))) return true;
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      await this.defaultUnfastenWrench(user, item);
       return true;
     }
     return super.attackBy(item, user);

@@ -282,7 +282,7 @@ export class Blobbernaut extends BlobMob {
     const base = super.hudData();
     const screenObjs: ScreenObj[] = [
       { id: "nauthealth", icon: "icons/mob/blob", state: "nauthealth", loc: "EAST-1:28,CENTER:17", name: "health", text: `${Math.round((this.health / this.maxHealth) * 200) / 2}%`, textColor: "#e36600" },
-      { id: "corehealth", icon: "icons/mob/blob", state: "corehealth", loc: "EAST-1:28,CENTER-1:15", name: "overmind health", text: this.overmind?.blobCore ? String(Math.round(this.overmind.blobCore.objIntegrity)) : "", textColor: "#82ed00" },
+      { id: "corehealth", icon: "icons/mob/blob", state: "corehealth", loc: "EAST-1:28,CENTER-1:15", name: "overmind health", text: this.overmind?.blobCore ? String(Math.floor(this.overmind.blobCore.objIntegrity)) : "", textColor: "#82ed00" },
     ];
     const alerts = [...(base.alerts ?? [])];
     if (!this.factory && !this.independent && this.stat !== Stat.Dead) alerts.push({ id: "nofactory", icon: "icons/mob/screen_alert", state: "blobbernaut_nofactory", name: "No Factory", desc: "You have no factory, and are slowly dying!" });

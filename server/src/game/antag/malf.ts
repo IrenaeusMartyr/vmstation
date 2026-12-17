@@ -291,7 +291,7 @@ export class DoomsdayDevice extends Machinery {
     world.events.emit("nukeThreat", this, true);
   }
   secondsRemaining() {
-    return Math.max(0, Math.round((this.detonationTimer - world.time) / 10));
+    return Math.max(0, Math.floor((this.detonationTimer - world.time) / 10));
   }
   override process() {
     const T = this.getTurf();
@@ -463,8 +463,7 @@ class OverrideMachineAction extends RangedMalfAction {
       user.toChat("<span class='warning'>You can only animate machines!</span>");
       return true;
     }
-    const canBeOverridden = (target as Machinery & { canBeOverridden?(): boolean }).canBeOverridden?.() ?? !target.isType("/obj/machinery/porta_turret_cover");
-    if (!canBeOverridden || blacklisted(target)) {
+    if (target.isType("/obj/machinery/porta_turret_cover") || blacklisted(target)) {
       user.toChat("<span class='warning'>That machine can't be overridden!</span>");
       return true;
     }

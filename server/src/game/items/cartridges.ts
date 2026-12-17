@@ -195,7 +195,7 @@ ${cartLink("+", { choice: "Signal Code", scode: 5 })}<br>`;
             const chg = ["N", "C", "F"];
             for (const A of L) {
               this.menu += e(addTspace(A.area?.name ?? "", 30).slice(0, 29));
-              this.menu += ` ${S[A.equipment]} ${S[A.lighting]} ${S[A.environ]} ${addLspace(displayPower(A.lastusedTotal), 6)}  ${A.cell ? `${addLspace(Math.round(A.cell.percent()), 3)}% ${chg[A.charging]}` : "  N/C"}<BR>`;
+              this.menu += ` ${S[A.equipment]} ${S[A.lighting]} ${S[A.environ]} ${addLspace(displayPower(A.lastusedTotal), 6)}  ${A.cell ? `${addLspace(Math.floor(A.cell.percent()), 3)}% ${chg[A.charging]}` : "  N/C"}<BR>`;
             }
           }
           this.menu += "</FONT></PRE>";
@@ -402,7 +402,7 @@ ${cartLink("+", { choice: "Signal Code", scode: 5 })}<br>`;
         if (this.radio) this.radio.setFrequency(sanitizeFrequency(this.radio.frequency + Number(href.sfreq)));
         break;
       case "Signal Code":
-        if (this.radio) this.radio.code = Math.max(1, Math.min(100, Math.round(this.radio.code + Number(href.scode))));
+        if (this.radio) this.radio.code = Math.max(1, Math.min(100, Math.floor(this.radio.code + Number(href.scode))));
         break;
       case "Status":
         switch (href.statdisp) {

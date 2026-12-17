@@ -54,7 +54,7 @@ test("tanks", async () => {
 
   // The release pressure, and a breath's worth of gas at it
   o2.uiAct(h, "pressure", { pressure: "max" });
-  near(o2.distributePressure, T.TANK_MAX_RELEASE_PRESSURE, "max");
+  near(o2.distributePressure, Math.floor(T.TANK_MAX_RELEASE_PRESSURE), "max");
   o2.uiAct(h, "pressure", { pressure: "input", value: "50" });
   assert.equal(o2.distributePressure, 50);
   o2.uiAct(h, "pressure", { pressure: "reset" });

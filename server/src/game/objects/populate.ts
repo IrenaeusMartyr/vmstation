@@ -5,22 +5,30 @@ import path from "node:path";
 import { world } from "../../engine/world";
 import type { Atom } from "../../engine/atom";
 import { DATA } from "../../config";
-import { initial, parentOf, typeExists } from "../../engine/typetree";
+import { initial, isSubtype, parentOf, subtypesOf, typeExists } from "../../engine/typetree";
 import { log, LogCategory } from "../../log";
 import { pick, prob, rand } from "../util";
 import { readJson } from "../../util/json";
+import { newStack } from "../items/new_stack";
 
+/** How a thing is made: its stack size, its colour (one of these, or a variable), whether it merges, the name later
+ * steps know it by, and the named thing it's made in */
+type Made = { amount?: number; color?: string[] | string; merge?: boolean; as?: string; in?: string };
 type Op =
   | { op: "parent" }
   | { op: "return" }
   | { op: "delete" }
-  | { op: "new"; path: string; amount?: number }
-  | { op: "newpick"; paths: string[] }
+  | ({ op: "new"; path: string } & Made)
+  | ({ op: "newpick"; paths?: string[]; subtypesOf?: string } & Made)
+  | ({ op: "newvar"; var: string } & Made)
+  | { op: "let"; var: string; pick?: string[]; rand?: [number, number] }
+  | { op: "assign"; of: string; var: string; from: string }
   | { op: "items"; items: Record<string, number> }
   | { op: "repeat"; count: number | [number, number] | "slots"; minus?: number; body: Op[] }
   | { op: "prob"; p: number; then: Op[]; else: Op[] }
   | { op: "pick"; cases: { w: number; body: Op[] }[] }
   | { op: "ifvar"; var: string; not?: boolean; then: Op[] }
+  | { op: "ifplasmaman"; then: Op[]; else: Op[] }
   | { op: "fill"; path: string };
 
 let table: Record<string, Op[]> | null = null;
@@ -46,11 +54,19 @@ type Container = Atom & { storageSlots?: number; canInsert?(item: Atom, user: nu
 class Run {
   stopped = false;
   deleteMe = false;
+  private readonly named = new Map<string, Atom>();
+  private readonly vars = new Map<string, string | number>();
   constructor(readonly into: Container) {}
-  spawn(p: string, amount?: number) {
+  spawn(p: string, how: Made = {}) {
     if (!typeExists(p)) return null;
-    const a = world.spawn(p, this.into);
-    if (amount && "amount" in a) (a as Atom & { amount: number; updateIcon(): void }).amount = amount;
+    const into = (how.in && this.named.get(how.in)) || this.into;
+    const a = isSubtype(p, "/obj/item/stack") ? newStack(p, into, how.amount, how.merge) : world.spawn(p, into);
+    const colour = typeof how.color === "string" ? this.vars.get(how.color) : how.color && pick(how.color);
+    if (colour) {
+      (a as Atom & { itemColor?: string | number }).itemColor = colour;
+      a.updateIcon();
+    }
+    if (how.as) this.named.set(how.as, a);
     return a;
   }
   exec(ops: Op[], owner: string) {
@@ -70,10 +86,21 @@ class Run {
           this.stopped = true;
           return;
         case "new":
-          this.spawn(o.path, o.amount);
+          this.spawn(o.path, o);
           break;
-        case "newpick":
-          if (o.paths.length) this.spawn(pick(o.paths));
+        case "newpick": {
+          const paths = o.subtypesOf ? subtypesOf(o.subtypesOf) : (o.paths ?? []);
+          if (paths.length) this.spawn(pick(paths), o);
+          break;
+        }
+        case "newvar":
+          this.spawn(String(initial(this.into.type, o.var)), o);
+          break;
+        case "let":
+          this.vars.set(o.var, o.rand ? rand(...o.rand) : pick(o.pick ?? []));
+          break;
+        case "assign":
+          (this.named.get(o.of) as unknown as Record<string, unknown> | undefined)![o.var] = this.vars.get(o.from);
           break;
         case "items":
           for (const [p, n] of Object.entries(o.items)) for (let i = 0; i < n; i++) this.spawn(p);
@@ -103,6 +130,9 @@ class Run {
           if (v !== !!o.not) this.exec(o.then, owner);
           break;
         }
+        case "ifplasmaman":
+          this.exec((this.into.loc as (Atom & { species?: { id: string } }) | null)?.species?.id === "plasmaman" ? o.then : o.else, owner);
+          break;
         case "fill":
           // Original COMSIG_TRY_STORAGE_FILL_TYPE: as many as fit
           for (let i = 0; i < 50; i++) {

@@ -165,7 +165,7 @@ class ShotGlass extends DrinkingGlass {
   override onReagentChange() {
     this.shotOverlay = null;
     if (this.gulpSize < 15) this.gulpSize = 15;
-    else this.gulpSize = Math.max(Math.round(this.reagents.total / 15), 15);
+    else this.gulpSize = Math.max(Math.floor(this.reagents.total / 15), 15);
     if (this.reagents.list.length > 0) {
       const largestReagent = REAGENTS.get(this.reagents.majority() ?? "");
       this.name = "filled shot glass";

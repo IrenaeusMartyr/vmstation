@@ -422,9 +422,7 @@ export class BeeBox extends Structure {
   }
   /** default_unfasten_wrench(), 2 seconds */
   override async wrenchAct(user: Mob, tool: Item) {
-    if (!(await tool.useTool(this, user, 20, 50))) return true;
-    this.anchored = !this.anchored;
-    user.toChat(`<span class='notice'>You ${this.anchored ? "" : "un"}secure ${e(this.name)}.</span>`);
+    await this.defaultUnfastenWrench(user, tool);
     return true;
   }
   /** interact(): bees sting the unfriendly; the friendly pick what to take out */

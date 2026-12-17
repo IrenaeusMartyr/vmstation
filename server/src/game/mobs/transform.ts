@@ -297,7 +297,7 @@ export function slimeize(H: Human, reproduce = false): Living | null {
     const babies: Slime[] = [];
     for (let i = 1; i <= number; i++) {
       const M = world.spawn<Slime>("/mob/living/simple_animal/slime", H.loc);
-      M.nutrition = Math.round(H.nutrition / number);
+      M.nutrition = Math.floor(H.nutrition / number);
       M.stepAway(H);
       babies.push(M);
     }

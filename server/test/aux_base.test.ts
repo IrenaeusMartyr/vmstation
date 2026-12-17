@@ -71,10 +71,12 @@ test("the auxiliary base", async () => {
   const bayZ = base!.z;
   const publicDock = [...docks.values()].find((d) => d.isType("/obj/docking_port/stationary/public_mining_dock"));
   assert.ok(publicDock && !docks.has("mining_public"), "the mining shuttles can't use the base's bay yet");
+  world.changeTurf(spot, "/turf/closed/mineral/volcanic/lava_land_surface");
   auxConsole.uiAct(user, "move", { dest: lzId });
   await new Promise((r) => setTimeout(r, 16000));
   assert.equal(base!.currentDock, lzId, "landed");
   assert.equal(base!.z, lava.z);
+  assert.ok(!base!.underlying.get(`${spot.x},${spot.y}`)?.type.startsWith("/turf/closed/mineral"), "the rock it landed on is dug away");
   assert.equal(auxConsole.shuttleId, "mining", "now it runs the mining shuttle");
   assert.equal(docks.get("mining_public"), publicDock, "the bay is a public dock now");
   assert.equal(publicDock!.z, bayZ, "which stayed behind");

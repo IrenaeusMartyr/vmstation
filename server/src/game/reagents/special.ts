@@ -186,7 +186,7 @@ on("reagent_explosion/potassium_explosion/holyboom", (holder, createdVolume) => 
     R.adjustHealth(50);
   }
   sleep(20, () => {
-    for (const C of hearers(Math.round(createdVolume / 48), T)) {
+    for (const C of hearers(Math.floor(createdVolume / 48), T)) {
       if (!(C instanceof Carbon) || !isCultist(C)) continue;
       C.toChat("<span class='userdanger'>The divine explosion sears you!</span>");
       C.paralyze(40);

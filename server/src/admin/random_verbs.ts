@@ -686,7 +686,7 @@ async function respawnCharacter(p: Player): Promise<Mob | null> {
     H.realName = String(f.name ?? "");
     H.gender = f.gender as Human["gender"];
     H.age = Number(f.age);
-    hardsetDna(H, { ui: f.identity ?? null, newrealName: f.name ?? null, newbloodType: f.blood_type ?? null, speciesId: f.species ?? null, newfeatures: f.features ?? null });
+    hardsetDna(H, { ui: f.identity ?? null, newrealName: f.name ?? null, newbloodType: f.blood_type ?? null, species: f.species ?? null, newfeatures: f.features ?? null });
   } else {
     const A = defaultPreferences(G.userkey);
     randomCharacter(A);

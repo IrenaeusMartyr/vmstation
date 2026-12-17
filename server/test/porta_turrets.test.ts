@@ -68,6 +68,7 @@ test("portable turrets", async () => {
   const welder = world.spawn<any>("/obj/item/weldingtool", here);
   const sd = world.spawn<any>("/obj/item/screwdriver", here);
   for (const x of [wrench, welder, sd]) { x.useTool = async () => true; x.playSound = () => {}; }
+  welder.toolStartCheck = () => true;
   const metal = world.spawn<any>("/obj/item/stack/sheet/metal", here, { amount: 10 });
   await f.attackBy(wrench, user);
   await f.attackBy(metal, user);

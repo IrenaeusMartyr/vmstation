@@ -776,7 +776,7 @@ export class BloodRitesAura extends BloodHand {
             return;
           }
           H.bloodVolume = BLOOD_VOLUME_SAFE;
-          this.uses -= Math.round(restoreBlood / 2);
+          this.uses -= Math.floor(restoreBlood / 2);
           user.toChat(`<span class='warning'>Your blood rites have restored ${H === user ? "your" : pTheir(H)} blood to safe levels!</span>`);
         }
         const overallDamage = H.getBruteLoss() + H.getFireLoss() + H.getToxLoss() + H.getOxyLoss();
@@ -788,11 +788,11 @@ export class BloodRitesAura extends BloodHand {
             // Healing is half as effective if you can't perform a full heal
             ratio *= 0.35;
             // Healing is 65% more "expensive" even if you can still perform the full heal
-            this.uses -= Math.round(overallDamage);
+            this.uses -= Math.floor(overallDamage);
           }
           if (ratio > 1) {
             ratio = 1;
-            this.uses -= Math.round(overallDamage);
+            this.uses -= Math.floor(overallDamage);
             H.visibleMessage(`<span class='warning'>${e(H.name)} is fully healed by ${H === user ? pTheir(H) : `${e(H.name)}'s`}'s blood magic!</span>`);
           } else {
             H.visibleMessage(`<span class='warning'>${e(H.name)} is partially healed by ${H === user ? pTheir(H) : `${e(H.name)}'s`} blood magic.</span>`);
@@ -880,8 +880,8 @@ export class BloodRitesAura extends BloodHand {
     beam(user, T, "drainbeam", "icons/effects/beam", 15);
     world.spawn("/obj/effect/temp_visual/cult/sparks", user.getTurf());
     T.playSound("sound/magic/enter_blood.ogg", 50);
-    user.toChat(`<span class='cultitalic'>Your blood rite has gained ${Math.round(temp)} charge${Math.round(temp) === 1 ? "" : "s"} from blood sources around you!</span>`);
-    this.uses += Math.max(1, Math.round(temp));
+    user.toChat(`<span class='cultitalic'>Your blood rite has gained ${Math.floor(temp)} charge${Math.floor(temp) === 1 ? "" : "s"} from blood sources around you!</span>`);
+    this.uses += Math.max(1, Math.floor(temp));
   }
 
   override attackSelf(user: Mob): void {

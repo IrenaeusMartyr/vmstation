@@ -108,8 +108,9 @@ export class DisplayCase extends Structure {
     }
     if (item.isTool("welder") && user.intent === "help" && !this.broken) {
       if (this.objIntegrity >= this.maxIntegrity) return user.toChat(`<span class='warning'>${e(this.name)} is already in good condition!</span>`), true;
+      if (!item.toolStartCheck(user, 5)) return true;
       user.toChat(`<span class='notice'>You begin repairing ${e(this.name)}.</span>`);
-      if (await item.useTool(this, user, 40, 50)) {
+      if (await item.useTool(this, user, 40, 50, 5)) {
         this.objIntegrity = this.maxIntegrity;
         this.updateIcon();
         user.toChat(`<span class='notice'>You repair ${e(this.name)}.</span>`);

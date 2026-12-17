@@ -273,7 +273,7 @@ class EconomySubsystem extends Subsystem {
   };
 
   override init() {
-    const share = Math.round(this.budgetPool / Object.keys(DEPARTMENT_ACCOUNT_NAMES).length);
+    const share = Math.floor(this.budgetPool / Object.keys(DEPARTMENT_ACCOUNT_NAMES).length);
     for (const dep of Object.values(Department)) {
       departmentBudgets[dep] = share;
       departmentAccounts.set(dep, new DepartmentAccount(dep));

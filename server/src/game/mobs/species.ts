@@ -29,7 +29,7 @@ import { namesFile } from "../strings";
 import { getLumcount } from "../lighting";
 import { spriteAccessory, ColorSrc } from "./appearance_data";
 import { MobLayer, overlayLayer } from "./mob_layers";
-import { SpeciesTrait, MOVESPEED_ID_SPECIES, BulletAct, BODYTEMP_NORMAL, NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING } from "./species_defines";
+import { SpeciesTrait, MOVESPEED_ID_SPECIES, BulletAct, BODYTEMP_NORMAL, NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING, RAD_MOB_KNOCKDOWN, RAD_MOB_KNOCKDOWN_PROB, RAD_MOB_KNOCKDOWN_AMOUNT, RAD_MOB_VOMIT, RAD_MOB_VOMIT_PROB, RAD_MOB_MUTATE, RAD_MOB_HAIRLOSS } from "./species_defines";
 import { BODYPART_ORGANIC, BODYPART_ROBOTIC, FULL_DIGITIGRADE, SQUISHED_DIGITIGRADE, checkZone, ranZone, healOverallDamage, takeOverallDamage, healBodypartDamage, digitigradeLegSwap, type Bodypart } from "./bodyparts";
 import { randomBloodType, randomUniqueName, randomUniqueLizardName, lizardName, randomUniquePlasmamanName, plasmamanName, randomUniqueSquidName, squidName } from "./names";
 export { NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING } from "./species_defines";
@@ -47,14 +47,6 @@ const SANITY_DISTURBED = 75;
 const BLOOD_VOLUME_MAXIMUM = 2000;
 /** REAGENTS_METABOLISM */
 const REAGENTS_METABOLISM = 0.4;
-// Radiation (__DEFINES/radiation.dm)
-const RAD_MOB_KNOCKDOWN = 2000;
-const RAD_MOB_KNOCKDOWN_PROB = 1;
-const RAD_MOB_KNOCKDOWN_AMOUNT = 3;
-const RAD_MOB_VOMIT = 2000;
-const RAD_MOB_VOMIT_PROB = 1;
-const RAD_MOB_MUTATE = 1250;
-const RAD_MOB_HAIRLOSS = 800;
 /** genetics quality flags (POSITIVE, NEGATIVE, MINOR_NEGATIVE) */
 const POSITIVE = 1;
 const NEGATIVE = 2;
@@ -127,8 +119,6 @@ export const speciesHooks = {
   randmuti: (_H: Human) => {},
   /** domutcheck() */
   domutcheck: (_H: Human) => {},
-  /** on_species_loss(): the inert mutation swapped in the mutation index */
-  swapInertMutation: (_H: Human, _from: string, _to: string) => {},
   /** cure() every disease */
   cureDiseases: (_H: Human) => {},
   /** equipOutfit() */
@@ -143,8 +133,6 @@ export const speciesHooks = {
   dismembermentChance: (_I: Item, _affecting: Bodypart): number => 0,
   /** get_dismember_sound() */
   dismemberSound: (_I: Item): string => "",
-  /** the abductor data HUD */
-  abductorHud: (_H: Human, _add: boolean) => {},
 };
 
 /** A species type's class */
@@ -458,8 +446,6 @@ export class Species {
     if (C.species.exoticBloodtype) C.bloodType = randomBloodType();
     if (this.has(SpeciesTrait.Digitigrade)) digitigradeLegSwap(C, true);
     for (const X of this.inherentTraits) C.traits.delete(X, SPECIES_TRAIT);
-    // If their inert mutation is not the same, swap it out
-    if (this.inertMutation !== newSpecies.inertMutation) speciesHooks.swapInertMutation(C, this.inertMutation, newSpecies.inertMutation);
     C.removeMovespeedModifier(MOVESPEED_ID_SPECIES);
     world.events.emit("speciesLoss", C, this);
   }
@@ -856,7 +842,7 @@ export class Species {
       else if (H.satiety < -MAX_SATIETY) H.satiety = -MAX_SATIETY;
       else if (H.satiety < 0) {
         H.satiety++;
-        if (prob(Math.round(-H.satiety / 40))) H.jitter(5);
+        if (prob(Math.floor(-H.satiety / 40))) H.jitter(5);
         hungerRate = 3 * HUNGER_FACTOR;
       }
       hungerRate *= H.physiology.hungerMod;
@@ -902,7 +888,7 @@ export class Species {
     const radiation = H.radiation;
     if (H.hasTrait(Trait.RadImmune)) return true;
     if (radiation > RAD_MOB_KNOCKDOWN && prob(RAD_MOB_KNOCKDOWN_PROB)) {
-      if (H.paralyzedUntil <= Date.now()) H.emote("collapse");
+      if (!H.isParalyzed()) H.emote("collapse");
       H.paralyze(RAD_MOB_KNOCKDOWN_AMOUNT);
       H.toChat("<span class='danger'>You feel weak.</span>");
     }
@@ -1889,18 +1875,4 @@ export class ZombieSpecies extends Species {
   }
 }
 registerSpecies("/datum/species/zombie", ZombieSpecies);
-
-// ---- species_types/abductors.dm ----
-/** /datum/species/abductor */
-class AbductorSpecies extends Species {
-  override onSpeciesGain(C: Human, oldSpecies: Species | null, prefLoad = false) {
-    super.onSpeciesGain(C, oldSpecies, prefLoad);
-    speciesHooks.abductorHud(C, true);
-  }
-  override onSpeciesLoss(C: Human, newSpecies: Species, prefLoad = false) {
-    super.onSpeciesLoss(C, newSpecies, prefLoad);
-    speciesHooks.abductorHud(C, false);
-  }
-}
-registerSpecies("/datum/species/abductor", AbductorSpecies);
 

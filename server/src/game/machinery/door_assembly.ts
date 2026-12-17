@@ -235,7 +235,7 @@ export class DoorAssembly extends Structure {
     if (W.isType("/obj/item/stack/cable_coil") && this.state === AIRLOCK_ASSEMBLY_NEEDS_WIRES && this.anchored) {
       if (!W.toolStartCheck(user, 1)) return true;
       user.visibleMessage(`${e(user.name)} wires the airlock assembly.`, "<span class='notice'>You start to wire the airlock assembly...</span>");
-      if (await W.useTool(this, user, 40, 50, 1)) {
+      if (await W.useTool(this, user, 40, 0, 1)) {
         if (this.state !== AIRLOCK_ASSEMBLY_NEEDS_WIRES) return true;
         this.state = AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS;
         user.toChat("<span class='notice'>You wire the airlock assembly.</span>");

@@ -215,7 +215,7 @@ export class Production extends RndMachine implements UIHost {
     }
     let power = 1000;
     amount = Math.max(1, Math.min(50, amount));
-    for (const M of Object.values(D.materials)) power += Math.round((M * amount) / 35);
+    for (const M of Object.values(D.materials)) power += Math.floor((M * amount) / 35);
     power = Math.min(3000, power);
     this.usePowerOnce(power);
     const coeff = efficientWith(D.buildPath) ? this.efficiencyCoeff : 1;

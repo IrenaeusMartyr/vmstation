@@ -14,7 +14,7 @@ import type { Item } from "../../engine/item";
 import type { Movable } from "../../engine/movable";
 import type { Turf } from "../../engine/turf";
 import { Obj, EMAGGED, FAILED_UNFASTEN, NODECONSTRUCT_1, SUCCESSFUL_UNFASTEN } from "../../engine/obj";
-import { dirTo, turnDir } from "@vmstation/shared";
+import { dirTo } from "@vmstation/shared";
 import { Wires, isWireTool, WIRE_ZAP, WIRE_HACK } from "../wires";
 import { registerType } from "../../engine/registry";
 import { initial } from "../../engine/typetree";
@@ -51,6 +51,7 @@ import { MOVE_FORCE_EXTREMELY_STRONG } from "../../engine/movable";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 import { fingerprintsLast } from "../forensics";
 import { SupermatterScalpel } from "../items/theft_tools";
+import { addSimpleRotation, Rotation } from "../components/simple_rotation";
 
 const e = escapeHtml;
 
@@ -738,6 +739,7 @@ export class Emitter extends PowerMachine {
     this.refreshParts();
     if (this.state === EMITTER_WELDED && this.anchored) this.connectToNetwork();
     this.updateIcon();
+    addSimpleRotation(this, { verbs: [Rotation.Clockwise, Rotation.CounterClockwise], canBeRotated: (user) => this.canBeRotated(user) });
   }
   refreshParts() {
     const lasers = partRating(this, "/obj/item/stock_parts/micro_laser") || 1;
@@ -970,27 +972,10 @@ export class Emitter extends PowerMachine {
     user?.visibleMessage(`${e(user.name)} emags ${e(this.name)}.`, "<span class='notice'>You short out the lock.</span>");
     return true;
   }
-  /** simple_rotation (ROTATION_ALTCLICK | ROTATION_CLOCKWISE | ROTATION_COUNTERCLOCKWISE | ROTATION_VERBS), with
-   *  can_be_rotated() */
-  private rotate(user: Mob, degrees: number) {
-    if (!(user instanceof Living) || !user.canUseTopic(this, true, true)) return;
-    if (this.anchored) return void user.toChat("<span class='warning'>It is fastened to the floor!</span>");
-    this.dir = turnDir(this.dir, degrees);
-    user.toChat(`<span class='notice'>You rotate ${theName(this.name)}.</span>`);
-  }
-  override altClick(user: Mob) {
-    this.rotate(user, 90);
-    return true;
-  }
-  contextVerbs() {
-    return [
-      { name: "rotcw", label: "Rotate Clockwise" },
-      { name: "rotccw", label: "Rotate Counter-Clockwise" },
-    ];
-  }
-  runContextVerb(user: Mob, name: string) {
-    if (name === "rotcw") this.rotate(user, 90);
-    else if (name === "rotccw") this.rotate(user, -90);
+  /** can_be_rotated() */
+  private canBeRotated(user: Mob): boolean {
+    if (this.anchored) user.toChat("<span class='warning'>It is fastened to the floor!</span>");
+    return !this.anchored;
   }
   override destroy() {
     this.wires?.destroy();
@@ -1077,7 +1062,7 @@ export class RadCollector extends PowerMachine {
     user.visibleMessage(`${e(user.name)} turns the ${e(this.name)} ${this.active ? "on" : "off"}.`, `<span class='notice'>You turn the ${e(this.name)} ${this.active ? "on" : "off"}.</span>`);
     const fuel = this.loadedTank?.air.get("plasma") ?? 0;
     const state = this.active ? "<font color='green'>on</font>" : "<font color='red'>off</font>";
-    investigateLog(this, `turned ${state} by ${keyName(user)}. ${this.loadedTank ? `Fuel: ${Math.round(fuel / 0.29)}%` : "<font color='red'>It is empty</font>"}.`, InvestigateSubject.Singulo);
+    investigateLog(this, `turned ${state} by ${keyName(user)}. ${this.loadedTank ? `Fuel: ${Math.floor(fuel / 0.29)}%` : "<font color='red'>It is empty</font>"}.`, InvestigateSubject.Singulo);
     return true;
   }
   override async attackBy(w: Item, user: Mob) {

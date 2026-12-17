@@ -72,10 +72,13 @@ export class Target extends Item {
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("welder")) {
-      this.holes = [];
-      this.updateIcon();
-      user.toChat(`<span class='notice'>You slice off ${e(this.name)}'s uneven chunks of aluminium and scorch marks.</span>`);
-      return true;
+      return item.useTool(this, user, 0, 40).then((ok) => {
+        if (!ok) return true;
+        this.holes = [];
+        this.updateIcon();
+        user.toChat(`<span class='notice'>You slice off ${e(this.name)}'s uneven chunks of aluminium and scorch marks.</span>`);
+        return true;
+      });
     }
     return super.attackBy(item, user);
   }

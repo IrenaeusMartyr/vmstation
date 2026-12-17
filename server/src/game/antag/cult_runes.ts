@@ -1277,6 +1277,7 @@ export class RitualDagger extends CultBlade {
     user.visibleMessage(`<span class='warning'>${e(user.name)} creates a strange circle${bloody ? ` in ${pTheir(user)} own blood` : ""}.</span>`, "<span class='cult'>You finish drawing the arcane markings of the Geometer.</span>");
     for (const S of shields) if (!S.destroyed) S.qdel();
     const R = world.spawn<Rune>(runeToScribe, T, { keyword: chosenKeyword });
+    world.events.emit("addMobBlood", R, user);
     user.toChat(`<span class='cult'>The ${e(R.cultistName.toLowerCase())} rune ${R.cultistDesc}</span>`);
     SSblackbox.recordFeedback(FeedbackType.Tally, "cult_runes_scribed", 1, R.cultistName);
   }

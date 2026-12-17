@@ -228,14 +228,14 @@ export class Tank extends Item implements ActionItem, UIHost {
   }
   uiData(user: Mob) {
     const tankPressure = Math.round(this.air.pressure() || 0);
-    const releasePressure = Math.round(this.distributePressure || 0);
+    const releasePressure = Math.floor(this.distributePressure || 0);
     let C: Atom | null = user;
     if (!(C instanceof Carbon)) C = this.loc?.loc ?? null;
     const connected = C instanceof Carbon && C.internal === this;
     const link = (label: string, p: string, extra = "") => `<a href='#' data-act='pressure' data-p='${JSON.stringify({ pressure: p })}'${extra}>${label}</a>`;
     let html = `<div class='statusDisplay'><b>Tank Pressure:</b> ${tankPressure} kPa<br>`;
-    html += `<b>Release Pressure:</b> ${link("Min", "min")} ${link(`${releasePressure} kPa`, "input", ` data-prompt='New release pressure (${TANK_MIN_RELEASE_PRESSURE}-${Math.round(TANK_MAX_RELEASE_PRESSURE)} kPa):'`)} ${link("Max", "max")} ${link("Reset", "reset")}<br>`;
-    html += `<b>Default:</b> ${Math.round(TANK_DEFAULT_RELEASE_PRESSURE)} kPa, <b>range</b> ${Math.round(TANK_MIN_RELEASE_PRESSURE)}-${Math.round(TANK_MAX_RELEASE_PRESSURE)} kPa`;
+    html += `<b>Release Pressure:</b> ${link("Min", "min")} ${link(`${releasePressure} kPa`, "input", ` data-prompt='New release pressure (${TANK_MIN_RELEASE_PRESSURE}-${Math.floor(TANK_MAX_RELEASE_PRESSURE)} kPa):'`)} ${link("Max", "max")} ${link("Reset", "reset")}<br>`;
+    html += `<b>Default:</b> ${Math.floor(TANK_DEFAULT_RELEASE_PRESSURE)} kPa, <b>range</b> ${Math.floor(TANK_MIN_RELEASE_PRESSURE)}-${Math.floor(TANK_MAX_RELEASE_PRESSURE)} kPa`;
     if (connected) html += "<br><i>Connected to your internals.</i>";
     return { html: `${html}</div>` };
   }
@@ -262,7 +262,7 @@ export class Tank extends Item implements ActionItem, UIHost {
       pressure = Number(pressure);
       changed = true;
     }
-    if (changed) this.distributePressure = Math.max(TANK_MIN_RELEASE_PRESSURE, Math.min(TANK_MAX_RELEASE_PRESSURE, Math.round(Number(pressure))));
+    if (changed) this.distributePressure = Math.max(TANK_MIN_RELEASE_PRESSURE, Math.min(TANK_MAX_RELEASE_PRESSURE, Math.floor(Number(pressure))));
     updateUIs(this);
     return changed;
   }
@@ -310,7 +310,7 @@ export class Tank extends Item implements ActionItem, UIHost {
       pressure = this.air.pressure();
       const range = (pressure - TANK_FRAGMENT_PRESSURE) / TANK_FRAGMENT_SCALE;
       const epicenter = this.loc?.getTurf() ?? null;
-      explosion(epicenter, Math.round(range * 0.25), Math.round(range * 0.5), Math.round(range), Math.round(range * 1.5));
+      explosion(epicenter, Math.floor(range * 0.25), Math.floor(range * 0.5), Math.floor(range), Math.floor(range * 1.5));
       if (inValve) this.loc!.qdel();
       else this.qdel();
     } else if (pressure > TANK_RUPTURE_PRESSURE || temperature > TANK_MELT_TEMPERATURE) {

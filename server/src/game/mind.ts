@@ -247,6 +247,7 @@ export function mindInitialize(mob: Mob): Mind {
     mind.assignedRole = "pAI";
     mind.specialRole = "";
   }
+  world.events.emit("mindInitialize", mob, mind);
   return mind;
 }
 
@@ -273,3 +274,5 @@ export function setUserkey(M: Mob, userkey: string | null) {
   if (!userkey) return;
   for (const p of world.players) if (p.userkey === userkey && p.mob !== M) p.setMob(M);
 }
+
+world.events.on("mobDeath", (m: Mob) => m.mind?.setDeathTime());

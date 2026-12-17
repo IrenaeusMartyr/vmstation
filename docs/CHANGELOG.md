@@ -287,3 +287,31 @@ Welcome to /vm/station!
 - **tweak** the contract kit's uplink is its own thing instead of a program on a tablet.
 - **bugfix** MiniStation's maintenance is safe from radiation storms by the APCs and airlocks too.
 - **bugfix** two showers in MiniStation's medbay hang on the wall.
+- **bugfix** welding things costs fuel again, and won't start without any.
+- **tweak** unwrenching machines takes the time it takes in the original, all of them.
+- **bugfix** lots of numbers that were rounded up are rounded down.
+- **bugfix** your PDA knows it's yours when you start your job.
+- **bugfix** wheelchairs, drinks dispensers and windoor assemblies turn the right way, and pipes can be flipped.
+- **bugfix** the thermoelectric generator and its circulators can be turned.
+- **bugfix** the RPD puts flipped pieces down flipped, and its wrench mode works on transit tubes.
+- **rscadd** monkeys left in too much radiation can turn into gorillas.
+- **bugfix** the limb grower works like the original's.
+- **bugfix** medical cyborgs can do the surgeries they've learnt, and sawing a brain out of a severed head can ruin it.
+- **bugfix** cloned slimepeople keep their spare bodies.
+- **bugfix** the AI's cameras see what's around a cyborg after it moves.
+- **bugfix** gibs streak out of disposal pipes, and slicing an onion makes smoke.
+- **rscadd** verbs for Stop Pulling, Toggle Magboots, Deploy to Shell and, for monkeys, Remove Internals.
+- **bugfix** running out of stamina drops you until it comes back, ten seconds after the last hit.
+- **bugfix** you don't see what happens in the dark or inside a box, and you don't hear it through a wall.
+- **bugfix** boxes, briefcases, belts and kits that were empty or had the wrong things in them have what they should.
+- **bugfix** plasmamen get their plasma tank in the survival box.
+- **bugfix** the wall flasher in a kit answers to the remote it came with.
+- **rscadd** xenomorphs are listed at the end of the round.
+- **bugfix** a cultist who gets put in a cyborg or an AI isn't a cultist any more.
+- **bugfix** some turrets, airlocks and machines out in the ruins really are emagged. careful with the arcade.
+- **bugfix** the mining base digs out the rock it lands on.
+- **tweak** when Ratvar and Nar'Sie fight, it looks and shakes like it should. Ratvar and the cult's pylons convert in circles.
+- **bugfix** bots don't give up because somebody is standing in the way.
+- **bugfix** igniters, sparkers and welders heat as much air as they're supposed to.
+- **rscadd** you can hug the box of hugs.
+- **bugfix** chicken nuggets taste like "chicken".

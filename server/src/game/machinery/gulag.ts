@@ -197,7 +197,7 @@ export class GulagConsole extends PrisonerComputer implements UIHost {
       case "handle_id": {
         if (this.containedId) this.idEject(user);
         else {
-          const held = (user as Mob & { activeItem?(): Item | null }).activeItem?.() ?? null;
+          const held = user.getActiveHeld();
           if (isPrisonerId(held)) this.idInsert(user, held);
         }
         return true;

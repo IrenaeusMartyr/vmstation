@@ -23,7 +23,7 @@ import { Carbon, Human } from "../mobs/human";
 import { Living } from "../mobs/living";
 import { SimpleAnimal } from "../mobs/simple";
 import { explosion } from "../explosion";
-import { chemSmokeSpread } from "../reagents/special";
+import { ChemSmokeSpread } from "../effects/smoke";
 import { Seed, TraitGene, type GrownLike } from "./seeds";
 import { log, LogCategory } from "../../log";
 import { SSobj } from "../../controllers/subsystems";
@@ -81,7 +81,7 @@ export class Grown extends Snack implements GrownLike {
   }
   addJuice() {
     if (!this.reagents) return false;
-    if (this.bitesizeMod) this.bitesize = 1 + Math.round(this.reagents.total / this.bitesizeMod);
+    if (this.bitesizeMod) this.bitesize = 1 + Math.floor(this.reagents.total / this.bitesizeMod);
     return true;
   }
   override examine(user: Mob) {
@@ -398,9 +398,13 @@ export class Orange3D extends Grown {
 /** onion.dm: slicing one lets out its reagents as a smoke */
 export class Onion extends Grown {
   override type = "/obj/item/reagent_containers/food/snacks/grown/onion";
-  onSliced() {
-    const t = this.getTurf();
-    if (t) chemSmokeSpread(t, this.reagents, 0);
+  override slice(accuracy: number, W: Item, user: Mob): boolean {
+    const T = this.getTurf();
+    // Slicing destroys the onion, so the smoke is set up beforehand
+    const smoke = T && new ChemSmokeSpread().setUpChem(this.reagents, 0, T);
+    if (!super.slice(accuracy, W, user)) return false;
+    smoke?.start();
+    return true;
   }
 }
 
@@ -411,10 +415,10 @@ export class GrassBundle extends Grown {
   tileCoefficient = 0.02;
   override attackSelf(user: Mob) {
     user.toChat("<span class='notice'>You prepare the astroturf.</span>");
-    let amt = 1 + Math.round((this.seed?.potency ?? 0) * this.tileCoefficient);
+    let amt = 1 + Math.floor((this.seed?.potency ?? 0) * this.tileCoefficient);
     for (const G of [...(user.getTurf()?.contents ?? [])]) {
       if (!(G instanceof GrassBundle) || G.type !== this.type || G === this) continue;
-      amt += 1 + Math.round((G.seed?.potency ?? 0) * this.tileCoefficient);
+      amt += 1 + Math.floor((G.seed?.potency ?? 0) * this.tileCoefficient);
       G.qdel();
     }
     world.spawn(pathOf(this.stacktype) ?? "/obj/item/stack/tile/grass", user.getTurf(), { amount: amt });
@@ -653,10 +657,10 @@ export class WalkingMushroom extends Grown {
     if (!t?.isTurf() || t.isType("/turf/open/space")) return;
     const M = world.spawn<SimpleAnimal & { moveToDelay?: number }>("/mob/living/simple_animal/hostile/mushroom", t);
     const S = this.seed!;
-    M.maxHealth += Math.round(S.endurance / 4);
-    M.meleeDamageLower += Math.round(S.potency / 20);
-    M.meleeDamageUpper += Math.round(S.potency / 20);
-    if (M.moveToDelay !== undefined) M.moveToDelay -= Math.round(S.production / 50);
+    M.maxHealth += Math.floor(S.endurance / 4);
+    M.meleeDamageLower += Math.floor(S.potency / 20);
+    M.meleeDamageUpper += Math.floor(S.potency / 20);
+    if (M.moveToDelay !== undefined) M.moveToDelay -= Math.floor(S.production / 50);
     M.health = M.maxHealth;
     this.qdel();
     user.toChat("<span class='notice'>You plant the walking mushroom.</span>");
@@ -700,10 +704,10 @@ export class KillerTomato extends Grown {
     if (this.destroyed) return;
     const K = world.spawn<SimpleAnimal & { moveToDelay?: number }>("/mob/living/simple_animal/hostile/killertomato", this.getTurf());
     const S = this.seed!;
-    K.maxHealth += Math.round(S.endurance / 3);
-    K.meleeDamageLower += Math.round(S.potency / 10);
-    K.meleeDamageUpper += Math.round(S.potency / 10);
-    if (K.moveToDelay !== undefined) K.moveToDelay -= Math.round(S.production / 50);
+    K.maxHealth += Math.floor(S.endurance / 3);
+    K.meleeDamageLower += Math.floor(S.potency / 10);
+    K.meleeDamageUpper += Math.floor(S.potency / 10);
+    if (K.moveToDelay !== undefined) K.moveToDelay -= Math.floor(S.production / 50);
     K.health = K.maxHealth;
     K.visibleMessage("<span class='notice'>The Killer Tomato growls as it suddenly awakens.</span>");
     this.qdel();

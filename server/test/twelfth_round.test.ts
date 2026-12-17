@@ -90,6 +90,8 @@ test("twelfth round", async (ctx) => {
     SSaugury.fire();
     assert.equal(ghost.orbiting, rock);
     rock.qdel();
+    // whatever a random event sent meanwhile goes too
+    for (const doom of [...(SSaugury as any).doombringers.keys()]) SSaugury.unregisterDoom(doom);
     SSaugury.fire();
     assert.ok(!actionsOf(ghost).some((a) => a instanceof AuguryAction), "and not once it's gone");
     SSticker.phase = started;

@@ -63,6 +63,8 @@ import { messageAdmins, messageAdminsHtml } from "../game/announce";
 import { areaCoord, keyName } from "../game/investigate";
 import { Nuke, randomNukecode } from "../game/antag/nukeops";
 import { printCommandReport } from "../game/machinery/comms";
+import { makePowernets } from "../game/power/power";
+import { SSmachines } from "../controllers/subsystems";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor"] as const;
@@ -90,7 +92,7 @@ function applyAppearance(admin: Player, h: Human, v: Record<string, unknown>) {
   const name = str("realName", 42)?.replace(/[<>]/g, "").trim();
   if (name) h.realName = h.name = name;
   if (v.gender === "male" || v.gender === "female" || v.gender === "plural") h.gender = v.gender;
-  if (Number.isFinite(Number(v.age))) h.age = Math.max(17, Math.min(85, Math.round(Number(v.age))));
+  if (Number.isFinite(Number(v.age))) h.age = Math.max(17, Math.min(85, Math.floor(Number(v.age))));
   const sp = str("speciesId");
   if (sp && sp !== h.speciesId && allSpecies().some((s) => s.id === sp)) h.setSpecies(sp);
   const tone = str("skinTone");
@@ -395,7 +397,7 @@ registerUI("admin", async (p, action, params) => {
     case "delay": {
       // delay(): a new countdown in seconds, -1 for indefinite
       if (!p.mob) return;
-      const seconds = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.round(SSticker.getTimeLeft() / 10));
+      const seconds = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 10));
       if (SSticker.phase !== "lobby") {
         await prompts.alert(p.mob, "Too late... The game has already started!", "", ["OK"]);
         return;
@@ -534,9 +536,8 @@ registerUI("admin", async (p, action, params) => {
       return;
     }
     case "makepowernets": {
-      const ss = Master.get<any>("power");
-      ss?.rebuild?.();
-      adminLog(p, "makepowernets", "world", `rebuilt the powernets (${ss?.nets?.length ?? 0} nets)`);
+      makePowernets();
+      adminLog(p, "makepowernets", "world", `rebuilt the powernets (${SSmachines.powernets.size} nets)`);
       return;
     }
     case "delall": {

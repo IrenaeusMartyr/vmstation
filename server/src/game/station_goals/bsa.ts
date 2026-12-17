@@ -55,12 +55,7 @@ export class Bsa extends Machinery {
   override anchored = true;
   override attackBy(item: Item, user: Mob) {
     if (item.toolBehaviour === "wrench" && !(this instanceof BsaFull)) {
-      void item.useTool(this, user, 10).then((ok) => {
-        if (!ok) return;
-        this.anchored = !this.anchored;
-        user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-      });
-      return true;
+      return this.defaultUnfastenWrench(user, item, 10).then(() => true);
     }
     if (item.toolBehaviour === "multitool") return this.multitoolAct(user, item as Multitool);
     return super.attackBy(item, user);

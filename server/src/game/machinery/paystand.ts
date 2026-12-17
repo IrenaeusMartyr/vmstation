@@ -61,10 +61,7 @@ export class PayStand extends Machinery {
     // default_unfasten_wrench(), unless the bolts are locked
     if (item.isTool("wrench")) {
       if (this.locked) return user.toChat("<span class='warning'>The anchored bolts on this paystand are currently locked!</span>"), true;
-      user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}securing ${e(this.name)}...</span>`);
-      if (!(await item.useTool(this, user, 20, 50))) return true;
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      await this.defaultUnfastenWrench(user, item);
       return true;
     }
     return super.attackBy(item, user);

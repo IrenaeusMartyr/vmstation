@@ -14,12 +14,14 @@ import { type Movable } from "../../engine/movable";
 import type { Item } from "../../engine/item";
 import type { Overlay } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
-import { resolvedVars, initial } from "../../engine/typetree";
+import { resolvedVars, initial, pathOf } from "../../engine/typetree";
 import { Structure } from "./structures";
 import { Living } from "../mobs/living";
 import { GasMixture, MOLES_O2STANDARD, MOLES_N2STANDARD, T20C } from "../atmos/gas";
 import { airOf, airUpdate } from "../atmos/air";
 import { SSobj } from "../../controllers/subsystems";
+import { addSimpleRotation, Rotation } from "../components/simple_rotation";
+import { addFingerprint, transferFingerprints } from "../forensics";
 
 const e = escapeHtml;
 const N = 1, S = 2, E = 4, W = 8, NE = 5, NW = 9, SE = 6, SW = 10;
@@ -120,8 +122,7 @@ export class TransitTube extends Structure {
       }
       void (async () => {
         user.visibleMessage(`${e(user.name)} starts to detach \\the ${e(this.name)}.`, `<span class='notice'>You start to detach the ${e(this.name)}...</span>`);
-        item.playSound("sound/items/ratchet.ogg", 50, true);
-        if (!(await user.doAfter(20, this)) || this.destroyed) return;
+        if (!(await item.useTool(this, user, 20, 50)) || this.destroyed) return;
         user.toChat(`<span class='notice'>You detach the ${e(this.name)}.</span>`);
         const r = world.spawn<Atom>(this.tubeConstruction, this.getTurf());
         r.dir = this.dir;
@@ -442,34 +443,20 @@ export class TransitTubeConstruct extends Structure {
   override initialize() {
     super.initialize();
     const v = resolvedVars(this.type);
-    this.buildType = String((v.buildType as { $type?: string })?.$type ?? v.buildType ?? this.buildType);
-    const f = v.flippedBuildType as { $type?: string } | string | undefined;
-    this.flippedBuildType = f ? String(typeof f === "string" ? f : f.$type) : null;
+    this.buildType = pathOf(v.buildType) ?? this.buildType;
+    this.flippedBuildType = pathOf(v.flippedBuildType);
     this.baseIcon = String(v.baseIcon ?? "");
     this.flipped = !!v.flipped;
+    addSimpleRotation(this, { verbs: [Rotation.Flip, Rotation.Clockwise], afterRotation: (_user, rotation) => this.afterRot(rotation) });
   }
-  contextVerbs() {
-    const v = [{ name: "rotate", label: "Rotate Clockwise" }, { name: "rotate_ccw", label: "Rotate Counter-Clockwise" }];
-    if (this.flippedBuildType) v.push({ name: "flip", label: "Flip" });
-    return v;
-  }
-  runContextVerb(user: Mob, name: string) {
-    if (!user.adjacent(this) || user.incapacitated() || this.anchored) return;
-    if (name === "rotate") this.dir = turn(this.dir, -90);
-    else if (name === "rotate_ccw") this.dir = turn(this.dir, 90);
-    else if (name === "flip" && this.flippedBuildType) {
-      // after_rot(): flipping swaps which way it's built rather than turning it
-      this.flipped = !this.flipped;
-      const initialFlip = !!initial(this.type, "flipped");
-      const cur = initialFlip ? !this.flipped : this.flipped;
-      this.buildType = cur ? this.flippedBuildType : String((resolvedVars(this.type).buildType as { $type?: string })?.$type ?? resolvedVars(this.type).buildType);
-      this.iconState = `${this.baseIcon}${this.flipped ? 1 : 0}`;
-    }
-    this.changed();
-  }
-  override altClick(user: Mob) {
-    this.runContextVerb(user, "rotate");
-    return true;
+  /** after_rot(): flipping one that can be swaps which way it's built rather than turning it */
+  private afterRot(rotation: Rotation) {
+    if (!this.flippedBuildType || rotation !== Rotation.Flip) return;
+    this.dir = turn(this.dir, -180);
+    this.flipped = !this.flipped;
+    const current = initial(this.type, "flipped") ? !this.flipped : this.flipped;
+    this.buildType = current ? this.flippedBuildType : pathOf(initial(this.type, "buildType"))!;
+    this.iconState = `${this.baseIcon}${this.flipped ? 1 : 0}`;
   }
   /** can_wrench_in_loc(): two tubes to a tile at most */
   canWrenchHere(user: Mob) {
@@ -479,20 +466,19 @@ export class TransitTubeConstruct extends Structure {
     }
     return true;
   }
-  override attackBy(item: Item, user: Mob) {
-    if (!item.isTool("wrench")) return super.attackBy(item, user);
-    if (!this.canWrenchHere(user)) return true;
+  override async wrenchAct(user: Mob, item: Item) {
+    if (!this.canWrenchHere(user)) return false;
     user.toChat(`<span class='notice'>You start attaching the ${e(this.name)}...</span>`);
-    item.playSound("sound/items/ratchet.ogg", 50, true);
-    void user.doAfter(20, this).then((ok) => {
-      if (!ok || this.destroyed || !this.canWrenchHere(user)) return;
+    addFingerprint(this, user);
+    if (await item.useTool(this, user, 20, 50, 0, () => this.canWrenchHere(user))) {
       user.toChat(`<span class='notice'>You attach the ${e(this.name)}.</span>`);
-      const r = world.spawn<TransitTube>(this.buildType, this.getTurf(), { dir: this.dir } as never);
-      r.dir = this.dir;
-      r.initTubeDirs();
-      r.updateIcon();
+      const tube = world.spawn<TransitTube>(this.buildType, this.getTurf(), { dir: this.dir } as never);
+      tube.dir = this.dir;
+      tube.initTubeDirs();
+      tube.updateIcon();
+      transferFingerprints(this, tube);
       this.qdel();
-    });
+    }
     return true;
   }
 }

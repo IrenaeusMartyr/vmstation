@@ -259,9 +259,13 @@ export class GravityGenerator extends Machinery implements UIHost {
           item.playSound("sound/items/screwdriver.ogg", 50, true);
           return step(), true;
         case 1:
-          if (!item.isTool("welder") || !(item as Item & { welding?: boolean }).welding) break;
-          user.toChat("<span class='notice'>You mend the damaged framework.</span>");
-          return step(), true;
+          if (!item.isTool("welder")) break;
+          return item.useTool(this, user, 0, 50, 1).then((ok) => {
+            if (!ok) return true;
+            user.toChat("<span class='notice'>You mend the damaged framework.</span>");
+            step();
+            return true;
+          });
         case 2: {
           if (!item.isType("/obj/item/stack/sheet/plasteel")) break;
           const s = item as Item & { amount: number; use(n: number): boolean };

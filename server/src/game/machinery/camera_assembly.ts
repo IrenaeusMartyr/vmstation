@@ -162,7 +162,7 @@ export class CameraAssembly extends Structure {
             return true;
           }
           // Only one sheet, not the whole stack
-          if (!(await W.useTool(this, user, 0, 50, 1))) return true;
+          if (!(await W.useTool(this, user, 0, 0, 1))) return true;
           this.empModule = world.spawn<Item>("/obj/item/stack/sheet/mineral/plasma", null);
           this.empModule.loc = this;
           // The malf AI's firmware is incompatible with the new part

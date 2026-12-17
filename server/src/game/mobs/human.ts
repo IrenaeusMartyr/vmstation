@@ -14,7 +14,7 @@ import { dirTo, ALL_DIRS, EAST, NORTH, SOUTH, WEST, maskedIcon } from "@vmstatio
 import { NO_FEMALE_UNIFORM, FEMALE_UNIFORM_FULL } from "../items/clothing_defines";
 import { HumanRide } from "./riding";
 import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
-import { Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams, whileEquipping } from "../../engine/mob";
+import { StatusFlag, Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams, whileEquipping } from "../../engine/mob";
 import type { Clothing, Gloves, IdCard, Shoes } from "../items/items";
 import type { Cleanable } from "../effects/effects";
 import { BLOOD_LOSS_IN_SPREAD, BLOOD_LOSS_PER_STEP } from "../blood_states";
@@ -58,7 +58,7 @@ import type { Reagent } from "../reagents/reagent";
 import type { Account } from "../economy";
 import { getAccount } from "../bank_accounts";
 import { Trait, EYES_COVERED } from "../../engine/traits";
-import { BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { DAMAGE_PRECISION, BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 import { honkify } from "../cluwne";
 export { NUTRITION_LEVEL_FULL } from "./species_defines";
 
@@ -400,6 +400,7 @@ export class Carbon extends Living {
   /** The handcuffs are off, and whatever only holds the cuffed lets go */
   uncuffed() {
     this.handcuffed = null;
+    world.events.emit("clearMoodEvent", this, "handcuffed");
     if (this.buckledTo?.buckleRequiresRestraints) this.buckledTo.unbuckleMob(this);
   }
   /** clear_cuffs(): only handcuffs or legcuffs, and not while buckled; broken ones are gone, removed ones drop */
@@ -833,6 +834,37 @@ export class Carbon extends Living {
     else healOverallDamage(this, 0, 0, -amount, null, update);
     return amount;
   }
+  /** stam_regen_start_time: after a blow to its stamina, the world.time a carbon starts to recover */
+  stamRegenStartTime = 0;
+  /** stam_paralyzed: too exhausted to keep going */
+  stamParalyzed = false;
+  override isParalyzed(includeStamcrit = true): boolean {
+    return super.isParalyzed() || (includeStamcrit && this.stamParalyzed);
+  }
+  override updateStamina() {
+    const stam = this.getStaminaLoss();
+    if (stam > DAMAGE_PRECISION && this.maxHealth - stam <= this.critThreshold && !this.stat) this.enterStamcrit();
+    else if (this.stamParalyzed) this.stamParalyzed = false;
+    else return;
+    this.updateMobility();
+  }
+  private enterStamcrit() {
+    if (!(this.statusFlags & StatusFlag.CanKnockdown) || this.hasTrait(Trait.StunImmune)) return;
+    // continuous effect, so we don't want it to increment the stuns absorbed
+    if (this.absorbStun(0)) return;
+    if (!this.isParalyzed()) this.toChat("<span class='notice'>You're too exhausted to keep going...</span>");
+    this.stamParalyzed = true;
+  }
+  /** handle_bodyparts(): the limbs recover from exhaustion */
+  private handleBodyparts() {
+    const regen = this.stamRegenStartTime <= world.time;
+    // make sure we remove the stamcrit
+    let update = regen && this.stamParalyzed;
+    for (const BP of this.bodyparts) if (BP.needsProcessing && BP.onLife(regen)) update = true;
+    if (!update) return;
+    this.updateStamina();
+    this.updateHealth();
+  }
   /** setStaminaLoss() */
   override setStaminaLoss(amount: number) {
     const diff = amount - this.getStaminaLoss();
@@ -1143,6 +1175,7 @@ export class Carbon extends Living {
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleOrgansHook?.(this);
     super.life(seconds);
     if (this.destroyed) return;
+    if (!inStasis && this.stat !== Stat.Dead) this.handleBodyparts();
     if (!inStasis && this.stat !== Stat.Dead) Carbon.handleBrainDamageHook?.(this);
     if (this.stat === Stat.Dead) loadCorpseRot(this);
     this.checkCremation();
@@ -1401,7 +1434,10 @@ export class Carbon extends Living {
     item.layer = 20;
     whileEquipping(item, () => item.equipped(this, slot));
     world.events.emit("itemEquipped", item, this, slot);
-    if (slot === "handcuffed") this.handcuffed = item;
+    if (slot === "handcuffed") {
+      this.handcuffed = item;
+      world.events.emit("moodEvent", this, "handcuffed", "handcuffed");
+    }
     if (slot === "legcuffed") this.legcuffed = item;
     // Prescription lenses
     if (slot === "glasses" && Number(initial(item.type, "visionCorrection") ?? 0)) {
@@ -2512,11 +2548,6 @@ export class Human extends Carbon {
     world.events.emit("foodPrefsReset", this);
   }
 
-  /** pAI glasses with the universal translator understand everything */
-  override understands(language: string | null): boolean {
-    return super.understands(language) || !!(this.slots.glasses as { translates?: boolean } | null)?.translates;
-  }
-
   /** get_all_slots(): the head's slots, then the body's (dependent slots first) */
   getAllSlots(): Item[] {
     return [...new Set([...this.getHeadSlots(), ...this.getBodySlots()])];
@@ -3052,7 +3083,7 @@ export class Human extends Carbon {
         // only natural monkeys get to stun reliably, (they only do it occasionaly)
         this.playSound("sound/weapons/pierce.ogg", 25, true, -1);
         const now = Date.now();
-        if (this.knockdownUntil > now && this.paralyzedUntil <= now) {
+        if (this.knockdownUntil > now && !this.isParalyzed()) {
           this.paralyze(40);
           log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} pinned ${this.userkey ?? "npc"}/${this.name}`);
           this.visibleMessage(`<span class='danger'>${escapeHtml(M.name)} has pinned ${escapeHtml(this.name)} down!</span>`, `<span class='userdanger'>${escapeHtml(M.name)} has pinned you down!</span>`);

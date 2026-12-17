@@ -241,6 +241,8 @@ export class Movable extends Atom {
   } | null = null;
 
   /** Try to take one step. Returns true if we actually moved */
+  /** pipe_eject(): called as it leaves a disposal pipe or outlet; 0 for no direction in particular */
+  pipeEject(_direction: number) {}
   /** step(): `ignoreAnchored` for BYOND's own step procs, which move anchored things too */
   step(dir: number, ignoreAnchored = false): boolean {
     if ((this.anchored && !ignoreAnchored) || !dir) return false;

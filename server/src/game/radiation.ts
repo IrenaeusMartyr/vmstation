@@ -11,6 +11,7 @@ import { log, LogCategory } from "../log";
 import { prob } from "./util";
 import { investigateLog, InvestigateSubject } from "./investigate";
 import { SSblackbox, FeedbackType } from "./blackbox";
+import { gasHooks } from "./atmos/gas";
 
 export const RAD_BACKGROUND_RADIATION = 9;
 export const RAD_MOB_COEFFICIENT = 0.2;
@@ -228,3 +229,6 @@ world.events.on("examineExtra", (thing: Contaminated, user: Atom, lines: string[
 world.events.on("touched", (target: Atom, _user: Atom, item: Contaminated | null) => {
   if (item?.radioactive && !item.radioactive.destroyed) item.radioactive.radAttack(target);
 });
+
+// Fusion and burning tritium
+gasHooks.radiationPulse = (location, intensity) => void radiationPulse(location as Turf, intensity);

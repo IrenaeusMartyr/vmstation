@@ -92,7 +92,7 @@ export class PodComputer extends Computer implements UIHost {
     this.lastTick += seconds;
     while (this.lastTick >= 1 && this.timing) {
       this.lastTick -= 1;
-      if (this.time > 0) this.time = Math.round(this.time) - 1;
+      if (this.time > 0) this.time = Math.floor(this.time) - 1;
       else {
         this.alarm();
         this.time = 0;

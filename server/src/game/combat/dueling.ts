@@ -282,8 +282,7 @@ export class DuelingCase extends Lockbox {
     }
   }
   populateContents() {
-    const gunA = world.spawn<DuelingPistol>("/obj/item/gun/energy/dueling", this);
-    const gunB = world.spawn<DuelingPistol>("/obj/item/gun/energy/dueling", this);
+    const [gunA, gunB] = this.contents.filter((I): I is DuelingPistol => I instanceof DuelingPistol);
     const D = new Duel();
     gunA.duel = D;
     gunB.duel = D;

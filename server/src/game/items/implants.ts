@@ -339,9 +339,9 @@ export class ExplosiveImplant extends Implant {
       if (response !== "Yes") return;
     }
     if (!this.impIn || this.active || this.destroyed) return;
-    this.heavy = Math.round(this.heavy);
-    this.medium = Math.round(this.medium);
-    this.weak = Math.round(this.weak);
+    this.heavy = Math.floor(this.heavy);
+    this.medium = Math.floor(this.medium);
+    this.weak = Math.floor(this.weak);
     this.impIn.toChat(`<span class='notice'>You activate your ${e(this.name)}.</span>`);
     this.active = true;
     const boomturf = this.impIn.getTurf();
@@ -492,7 +492,7 @@ export class HealthImplant extends Implant {
   senseHealth(): string {
     const L = this.impIn;
     if (!L) return "ERROR";
-    this.healthstring = `<small>Oxygen Deprivation Damage => ${Math.round(L.oxyLoss)}<br />Fire Damage => ${Math.round(L.getFireLoss())}<br />Toxin Damage => ${Math.round(L.toxLoss)}<br />Brute Force Damage => ${Math.round(L.getBruteLoss())}</small>`;
+    this.healthstring = `<small>Oxygen Deprivation Damage => ${Math.round(L.oxyLoss)}<br />Fire Damage => ${Math.floor(L.getFireLoss())}<br />Toxin Damage => ${Math.round(L.toxLoss)}<br />Brute Force Damage => ${Math.floor(L.getBruteLoss())}</small>`;
     if (!this.healthstring) this.healthstring = "ERROR";
     return this.healthstring;
   }

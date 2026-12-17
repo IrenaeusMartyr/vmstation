@@ -126,7 +126,7 @@ export class ShadowWalkSpell extends TargetedSpell {
       // SetAllImmobility(0)
       user.stunnedUntil = user.knockdownUntil = user.paralyzedUntil = user.immobilizedUntil = 0;
       user.updateMobility();
-      user.staminaLoss = 0;
+      user.setStaminaLoss(0);
       const S2 = world.spawn<ShadowPhase>("/obj/effect/dummy/phased_mob/shadow", T);
       user.forceMove(S2);
       S2.jaunter = user;

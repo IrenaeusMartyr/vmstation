@@ -23,7 +23,7 @@ import { Living } from "../mobs/living";
 import { WetFloor, TurfWet, MAXIMUM_WET_TIME } from "./wet_floor";
 import { prob, pick, pickWeight } from "../util";
 import { gameOptions } from "../gamemodes/game_options";
-import type { GasMixture } from "../atmos/gas";
+import { CELL_VOLUME, type GasMixture } from "../atmos/gas";
 import { Intent } from "../../engine/mob";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import type { Rcd } from "../items/rcd";
@@ -662,7 +662,7 @@ export class Floor extends OpenTurf {
             let T: Turf = this;
             if (prob(80)) T = this.scrapeAway();
             else this.breakTile();
-            world.events.emit("heatSource", T, 1000);
+            world.events.emit("hotspotExpose", T, 1000, CELL_VOLUME);
             if (prob(33)) world.spawn("/obj/item/stack/sheet/metal", T);
             break;
           }
@@ -671,7 +671,7 @@ export class Floor extends OpenTurf {
       case 3:
         if (prob(50)) {
           this.breakTile();
-          world.events.emit("heatSource", this, 1000);
+          world.events.emit("hotspotExpose", this, 1000, CELL_VOLUME);
         }
         break;
     }
@@ -884,8 +884,7 @@ export class EngineFloor extends Floor {
   }
   override wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You begin removing rods...</span>");
-    tool.playSound("sound/items/ratchet.ogg", 80, true);
-    void user.doAfter(30, this).then((ok) => {
+    void tool.useTool(this, user, 30, 80).then((ok) => {
       if (!ok || this.destroyed || !this.isType("/turf/open/floor/engine")) return;
       const rods = world.spawn<Item & { amount: number }>("/obj/item/stack/rods", this);
       rods.amount = 2;

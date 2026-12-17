@@ -107,7 +107,7 @@ export class Medbot extends Bot {
   }
   isStunOrParalyzed() {
     const now = Date.now();
-    return this.stunnedUntil > now || this.paralyzedUntil > now;
+    return this.stunnedUntil > now || this.isParalyzed();
   }
   override updateMobility() {
     const r = super.updateMobility();

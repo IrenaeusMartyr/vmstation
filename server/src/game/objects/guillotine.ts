@@ -170,9 +170,7 @@ export class Guillotine extends Structure {
     const ok = await user.doAfter(WRENCH_DELAY, this);
     this.currentAction = false;
     if (!ok) return true;
-    tool.playSound("sound/items/ratchet.ogg", 50, true);
-    this.anchored = !this.anchored;
-    user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+    await this.defaultUnfastenWrench(user, tool, 0);
     this.dir = 2;
     return true;
   }

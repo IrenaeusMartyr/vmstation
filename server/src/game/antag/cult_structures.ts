@@ -19,7 +19,7 @@ import { Stack, newStack } from "../items/items";
 import { beam } from "../effects/beam";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { getEdgeTargetTurf, pick, timeText } from "../util";
+import { getEdgeTargetTurf, pick, timeText, circleViewTurfs } from "../util";
 import { dirTo } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
@@ -143,7 +143,7 @@ export class CultStructure extends Structure {
     const out = super.examine(user);
     out.push(`<span class='notice'>${e(this.name)} is ${this.anchored ? "" : "not "}secured to the floor.</span>`);
     if (isCultist(user) || user instanceof Observer) {
-      out.push(`<span class='cult'>It is at <b>${Math.round((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
+      out.push(`<span class='cult'>It is at <b>${Math.floor((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
       if (this.cooldownUntil > Date.now()) out.push(`<span class='cult italic'>The magic in ${e(this.name)} is too weak, it will be ready to use again in ${timeText(this.cooldownUntil - Date.now())}.</span>`);
     }
     return out;
@@ -154,7 +154,7 @@ export class CultStructure extends Structure {
     by.changeNextMove(8);
     this.repairDamage(5);
     beam(this, by, "sendbeam", "icons/effects/beam", 4);
-    by.visibleMessage(`<span class='danger'>${e(by.name)} repairs <b>${e(this.name)}</b>.</span>`, `<span class='cult'>You repair <b>${e(this.name)}</b>, leaving it at <b>${Math.round((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
+    by.visibleMessage(`<span class='danger'>${e(by.name)} repairs <b>${e(this.name)}</b>.</span>`, `<span class='cult'>You repair <b>${e(this.name)}</b>, leaving it at <b>${Math.floor((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
   }
   override attackBy(item: Item, user: Mob, params?: Record<string, unknown>) {
     if (item.isType("/obj/item/melee/cultblade/dagger") && isCultist(user)) {
@@ -281,8 +281,7 @@ export class Pylon extends CultStructure {
     if (!t) return;
     const valid: Turf[] = [];
     const cult: Turf[] = [];
-    for (const n of world.turfsInRange(t, 5)) {
-      if ((n.x - t.x) ** 2 + (n.y - t.y) ** 2 > 5.5 * 5.5 || !world.inView(t, n, 5)) continue;
+    for (const n of circleViewTurfs(t, 5)) {
       if (n.isType("/turf/open/floor/engine/cult")) {
         cult.push(n);
         continue;
@@ -291,7 +290,11 @@ export class Pylon extends CultStructure {
       valid.push(n);
     }
     this.nextCorrupt = Date.now() + this.corruptDelay * 100;
-    if (valid.length) pick(valid).changeTurf("/turf/open/floor/engine/cult");
+    if (valid.length) {
+      const T = pick(valid);
+      if (T.isType("/turf/open/floor/plating")) T.placeOnTop("/turf/open/floor/engine/cult");
+      else T.changeTurf("/turf/open/floor/engine/cult");
+    }
     else if (cult.length) world.spawn("/obj/effect/temp_visual/cult/turf/floor", pick(cult));
     // In space or something: nothing to engrave, so try again later
     else this.nextCorrupt += this.corruptDelay * 100;

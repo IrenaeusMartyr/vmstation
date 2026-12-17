@@ -376,8 +376,8 @@ export class Hierophant extends Megafauna {
     const target = this.target;
     if (!target) return;
     this.calculateRage();
-    const blinkCounter = 1 + Math.round(this.angerModifier * 0.08);
-    const crossCounter = 1 + Math.round(this.angerModifier * 0.12);
+    const blinkCounter = 1 + Math.floor(this.angerModifier * 0.08);
+    const crossCounter = 1 + Math.floor(this.angerModifier * 0.12);
 
     this.arenaTrap(target);
     // Lower cooldowns with more anger
@@ -769,8 +769,8 @@ export class Hierophant extends Megafauna {
     // It's doing something, so it may need to heal if it recalls
     this.didReset = false;
     this.angerModifier = Math.max(0, Math.min(50, (this.maxHealth - this.health) / 42));
-    this.burstRange = 3 + Math.round(this.angerModifier * 0.08);
-    this.beamRange = 5 + Math.round(this.angerModifier * 0.12);
+    this.burstRange = 3 + Math.floor(this.angerModifier * 0.08);
+    this.beamRange = 5 + Math.floor(this.angerModifier * 0.12);
   }
 }
 
@@ -916,13 +916,13 @@ export class HierophantClub extends Item {
     if (user instanceof Living) {
       const healthPercent = user.health / user.maxHealth;
       // Two tenths of a second for each missing 10% of health
-      this.chaserCooldown += Math.round(healthPercent * 20);
+      this.chaserCooldown += Math.floor(healthPercent * 20);
       // One tenth of a second for each missing 10% of health
-      this.cooldownTime += Math.round(healthPercent * 10);
+      this.cooldownTime += Math.floor(healthPercent * 10);
       // One tenth of a second faster for each missing 10% of health
       this.chaserSpeed = Math.max(this.chaserSpeed + healthPercent, 0.5);
       // One more tile for each missing 10% of health
-      this.blastRange -= Math.round(healthPercent * 10);
+      this.blastRange -= Math.floor(healthPercent * 10);
     }
   }
 

@@ -233,7 +233,7 @@ export class SyndicateBomb extends Machinery {
   }
 
   secondsRemaining(): number {
-    if (this.active) return Math.max(0, Math.round(((this.detonationTimer ?? 0) - world.time) / 10));
+    if (this.active) return Math.max(0, Math.floor(((this.detonationTimer ?? 0) - world.time) / 10));
     return this.timerSet;
   }
 

@@ -98,9 +98,7 @@ export class Loom extends Structure {
   override type = "/obj/structure/loom";
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
-      if (!(await item.useTool(this, user, 5, 50))) return true;
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
+      await this.defaultUnfastenWrench(user, item, 5);
       return true;
     }
     if (await this.weave(item, user)) return true;

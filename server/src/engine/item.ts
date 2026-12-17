@@ -608,8 +608,9 @@ export class Item extends Obj {
   /**
    * use_tool(): use a tool with a delay and a sound. Resolves true if it finished without being interrupted.
    * `amount` is fuel, sheets or charges spent at the end (welders, stacks); with no delay the start check runs here.
+   * Silent unless it's given a volume.
    */
-  async useTool(target: Atom, user: Mob, delayDs: number, volume = 50, amount = 0, extraChecks?: () => boolean): Promise<boolean> {
+  async useTool(target: Atom, user: Mob, delayDs: number, volume = 0, amount = 0, extraChecks?: () => boolean): Promise<boolean> {
     if (!delayDs && !this.toolStartCheck(user, amount)) return false;
     const delay = delayDs * this.toolspeed;
     this.playToolSound(target, volume);

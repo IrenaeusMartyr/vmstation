@@ -135,7 +135,7 @@ export class GasAnalyzer extends Item {
   butchertime(amount: number) {
     if (!amount) return "";
     if (this.accuracy) {
-      const inaccurate = Math.round(this.accuracy / 3);
+      const inaccurate = Math.floor(this.accuracy / 3);
       if (prob(50)) amount -= inaccurate;
       if (prob(50)) amount += inaccurate;
     }
@@ -150,9 +150,6 @@ export function hideUnderfloor(o: Obj) {
 }
 
 // ---- alarms (the air alarm is in atmos/airalarm.ts) ----
-// Using a welder/lighter on a tile with plasma starts a fire
-world.events.on("heatSource", (t: Turf, temp: number) => SSair.hotspotExpose(t, temp));
-
 registerType("/obj/item/analyzer", GasAnalyzer);
 void SSobj;
 void prob;

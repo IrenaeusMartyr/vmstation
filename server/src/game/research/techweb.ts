@@ -12,6 +12,7 @@ import { warn } from "../../log";
 import { SSeconomy } from "../economy";
 import { adjustDepartment, Department } from "../economy";
 import { SSshuttle, ShuttleUnlock } from "../shuttle/emergency";
+import { gasHooks } from "../atmos/gas";
 
 export const IMPRINTER = 1 << 0;
 export const PROTOLATHE = 1 << 1;
@@ -832,4 +833,5 @@ function nodeBoostError(id: string, message: string) {
 
 export const SSresearch = Master.add(new ResearchSubsystem());
 world.events.on("roundStart", () => (SSresearch.roundRunning = true));
-
+// Scientists learn from bluespace gas, stimulum, hyper-noblium and burnt miasma
+gasHooks.researchPoints = (amount) => void SSresearch.scienceTech?.addPointType(TECHWEB_POINT_TYPE_DEFAULT, amount);

@@ -413,7 +413,7 @@ export class Juggernaut extends Construct {
   /** bullet_act(): energy and beams can glance off the armoured shell, bounced back near where they came from */
   override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
     if (P.isType("/obj/item/projectile/energy") || P.isType("/obj/item/projectile/beam")) {
-      const reflectchance = 40 - Math.round(P.damage / 3);
+      const reflectchance = 40 - Math.floor(P.damage / 3);
       if (prob(reflectchance)) {
         this.applyDamage(P.damage * 0.5, P.damageType);
         this.visibleMessage(`<span class='danger'>The ${e(P.name)} is reflected by ${e(this.name)}'s armored shell!</span>`, `<span class='userdanger'>The ${e(P.name)} is reflected by your armored shell!</span>`);

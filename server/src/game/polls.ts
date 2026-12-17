@@ -255,7 +255,7 @@ async function pollPlayerRating(p: Player, poll: PollQuestion) {
   for (const option of poll.options) {
     const minVal = option.minVal ?? 0;
     const maxVal = option.maxVal ?? 0;
-    const midVal = Math.round((maxVal + minVal) / 2);
+    const midVal = Math.floor((maxVal + minVal) / 2);
     const selectedRating = votedRatings.get(option.optionId) ?? null;
     output.push(`<label><br>${option.text}: <select name='${option.ref}'`);
     if (votedRatings.size && !poll.allowRevoting) output.push(" disabled");

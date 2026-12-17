@@ -174,7 +174,7 @@ export class DnaConsole extends Computer implements UIHost {
   override examine(user: Mob) {
     const out = super.examine(user);
     if (this.jokerready < world.time) out.push("<span class='notice'>JOKER algorithm available.</span>");
-    else out.push(`<span class='notice'>JOKER algorithm available in about ${Math.round(0.00166666667 * (this.jokerready - world.time))} minutes.</span>`);
+    else out.push(`<span class='notice'>JOKER algorithm available in about ${Math.floor(0.00166666667 * (this.jokerready - world.time))} minutes.</span>`);
     return out;
   }
 
@@ -440,7 +440,7 @@ export class DnaConsole extends Computer implements UIHost {
       const mutcolor = A.quality === POSITIVE ? "good" : A.quality === MINOR_NEGATIVE ? "average" : A.quality === NEGATIVE ? "bad" : "";
       if (HM) instability *= getMutationStabilizer(HM);
       html += `<div class='statusDisplay'><div class='statusLine'><span class='${mutcolor}'><b>${e(mutName)}</b></span><small> (${e(alias)})</small><br>`;
-      html += `<div class='statusLine'>Instability : ${Math.round(instability)}</span><br>`;
+      html += `<div class='statusLine'>Instability : ${Math.floor(instability)}</span><br>`;
     } else html += `<div class='statusDisplay'><div class='statusLine'><b>${e(alias)}</b><br>`;
     html += `<div class='statusLine'>${e(mutDesc)}<br></div>`;
     if (active && !storageSlot && viable) {

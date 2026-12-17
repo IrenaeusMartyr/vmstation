@@ -19,7 +19,7 @@ import type { Overlay } from "@vmstation/shared";
 import { SimpleAnimal } from "../simple";
 import { Living } from "../living";
 import { Machinery } from "../../machinery/machinery";
-import { Door } from "../../machinery/doors";
+import { Door, Windoor } from "../../machinery/doors";
 import type { Radio, EncryptionKey } from "../../radio";
 import { RADIO_CHANNELS } from "../../communications";
 import { livingRadio, MODE_DEPARTMENT, MODE_HEADSET } from "../../speech";
@@ -32,6 +32,8 @@ import { registerUI } from "../../ui";
 import { messageAdminsHtml } from "../../announce";
 import { log, LogCategory } from "../../../log";
 import { pick, prob, shuffle } from "../../util";
+import { Airlock } from "../../machinery/airlock";
+import { Obj } from "../../../engine/obj";
 
 /** BOT_STEP_DELAY and BOT_STEP_MAX_RETRIES */
 export const BOT_STEP_DELAY = 4;
@@ -639,7 +641,9 @@ export abstract class Bot extends SimpleAnimal {
   getPathTo(dest: Turf | null, maxNodes: number, access = this.access, avoid: Turf | null = null, minDist = 0): Turf[] {
     const here = this.getTurf();
     if (!dest || !here) return [];
-    const passThrough = (blocker: Atom) => blocker instanceof Door && !blocker.locked && !blocker.welded && blocker.checkAccessList(access);
+    // CanAStarPass(): only objects stand in a path's way, and airlocks and windoors answer for themselves
+    const passThrough = (blocker: Atom) =>
+      blocker instanceof Airlock || blocker instanceof Windoor ? blocker.canAStarPass(access, blocker.dir) : !(blocker instanceof Obj);
     return findPath(this, here, dest, { passThrough, maxNodes: maxNodes * 10, avoid, minDist }) ?? [];
   }
 

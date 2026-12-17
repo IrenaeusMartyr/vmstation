@@ -13,6 +13,7 @@ import { accessories, SKIN_TONES } from "../mobs/appearance_data";
 import { randomBloodType } from "../mobs/names";
 import { log, LogCategory } from "../../log";
 import { pick, prob, shuffle } from "../util";
+import { speciesHooks, newSpecies, type Species } from "../mobs/species";
 import {
   type Mutation, makeMutation, getSequence, getInitializedMutation, createSequence, setupGenetics,
   goodMutations, badMutations, notGoodMutations, getMutationStabilizer,
@@ -54,8 +55,6 @@ export class DNA {
   temporaryMutations = new Map<string, number>();
   /** What the temporary changes replaced */
   previous: { UI?: string; UE?: string; name?: string; bloodType?: string } = {};
-  /** Cleared when a cloner scans the body, so the species isn't deleted with it */
-  deleteSpecies = true;
   stability = 100;
   /** Mutagen'd: the genes can't be scanned while active */
   scrambled = false;
@@ -494,10 +493,15 @@ export function scrambleDna(M: Carbon, ui = false, se = false, probability = 0) 
 world.events.on("scrambleDna", (M: Carbon, ui: boolean, probability: number) => void scrambleDna(M, ui, !ui, probability));
 
 /** hardset_dna(): a new identity forced on a human (cloners, changelings, DNA injectors) */
-export function hardsetDna(H: Human, opts: { ui?: string | null; mutationIndex?: Map<string, string> | null; newrealName?: string | null; newbloodType?: string | null; speciesId?: string | null; newfeatures?: Record<string, string> | null; mutations?: Mutation[] | null; forceTransferMutations?: boolean }) {
+export function hardsetDna(H: Human, opts: { ui?: string | null; mutationIndex?: Map<string, string> | null; newrealName?: string | null; newbloodType?: string | null; species?: Species | string | null; newfeatures?: Record<string, string> | null; mutations?: Mutation[] | null; forceTransferMutations?: boolean }) {
   const D = getDNA(H);
   if (opts.newfeatures) H.features = { ...opts.newfeatures };
-  if (opts.speciesId) H.setSpecies(opts.speciesId);
+  if (opts.species) {
+    const from = opts.species;
+    const fresh = newSpecies(typeof from === "string" ? from : from.type);
+    if (typeof from !== "string") fresh.copyPropertiesFrom(from);
+    H.setSpecies(fresh, false);
+  }
   if (opts.newrealName) {
     H.realName = opts.newrealName;
     D.uniqueEnzymes = D.generateUniqueEnzymes();
@@ -511,7 +515,7 @@ export function hardsetDna(H: Human, opts: { ui?: string | null; mutationIndex?:
     D.mutationIndex = new Map(opts.mutationIndex);
     domutcheck(H);
   }
-  if (opts.speciesId || opts.newfeatures || opts.ui) {
+  if (opts.species || opts.newfeatures || opts.ui) {
     H.updateIcon();
     updateMutationsOverlay(H);
   }
@@ -647,3 +651,7 @@ world.events.on("limbReqLost", (C: Carbon, zone: string) => {
   if (!dna) return;
   for (const MT of [...dna.mutations]) if (MT.limbReq && MT.limbReq === zone) dna.forceLose(MT);
 });
+
+speciesHooks.easyRandmut = (H, quality) => void easyRandmut(H, quality);
+speciesHooks.randmuti = randmuti;
+speciesHooks.domutcheck = domutcheck;

@@ -729,7 +729,7 @@ function toggleRespawn(p: Player) {
 /** delay() */
 async function delay(p: Player) {
   if (!p.mob) return;
-  let newtime = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.round(SSticker.getTimeLeft() / 10));
+  let newtime = await prompts.num(p.mob, "Set Delay", "Set a new time in seconds. Set -1 for indefinite delay.", Math.floor(SSticker.getTimeLeft() / 10));
   if (SSticker.phase !== "lobby") return void (await prompts.alert(p.mob, "Too late... The game has already started!", "", ["OK"]));
   if (!newtime) return;
   newtime *= 10;
@@ -854,10 +854,18 @@ export async function cmdGhostDrag(p: Player, frommob: Observer, tomob: Mob): Pr
   messageAdminsHtml(`<span class='adminnotice'>${e(usrKey(p))} has put ${e(frommob.userkey ?? "")} in control of ${e(tomob.name)}.</span>`);
   adminLog(`${usrKey(p)} stuffed ${frommob.userkey} into ${tomob.name}.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Ghost Drag Control");
-  tomob.userkey = frommob.userkey;
+  if (frommob.client) frommob.client.setMob(tomob);
+  else tomob.userkey = frommob.userkey;
   frommob.qdel();
   return true;
 }
+// observer/MouseDrop(): an admin who is a ghost drags another ghost onto a mob
+world.events.on("mouseDropOnto", (from: Atom, to: Atom, user: Mob, out: { handled: boolean }) => {
+  if (!(from instanceof Observer) || !(user instanceof Observer) || !user.client?.isAdmin()) return;
+  if (!(to instanceof Living) && !(to instanceof Mob && to.isType("/mob/camera"))) return;
+  out.handled = true;
+  void cmdGhostDrag(user.client, from, to);
+});
 
 /** /client/proc/adminGreet(): the other admins hear of an admin logging in or out mid-round */
 export function adminGreet(p: Player, logout = false) {

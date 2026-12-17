@@ -40,7 +40,6 @@ export class ImmovableRod extends Effect {
   destination: Atom | null = null;
   notify = true;
   specialTarget: Atom | null = null;
-  private walkTarget: Atom | null = null;
 
   override initialize() {
     super.initialize();
@@ -49,37 +48,12 @@ export class ImmovableRod extends Effect {
     this.destination = pending?.end ?? null;
     this.specialTarget = pending?.aimedAt ?? null;
     const special = this.specialTarget?.getTurf();
-    if (special && special.z === this.zOriginal) this.walkTowards(this.specialTarget);
-    else if (this.destination && this.destination.z === this.zOriginal) this.walkTowards(this.destination);
-  }
-  /** walk_towards(src, target, 1): a step every decisecond */
-  override walkTowards(target: Atom | null) {
-    this.walkTarget = target;
-    if (!target) return;
-    const tick = () => {
-      if (this.destroyed || this.walkTarget !== target) return;
-      this.rodStep(target);
-      if (!this.destroyed) this.addTimer(tick, 1);
-    };
-    this.addTimer(tick, 1);
-  }
-  /** One step: whatever dense is in the way gets Bump()ed, and the rod carries on through */
-  rodStep(target: Atom) {
-    const here = this.getTurf();
-    if (!here) return;
-    const dir = dirTo(here.x, here.y, target.x, target.y);
-    if (!dir) return;
-    const next = here.getStep(dir);
-    if (!next) return void this.qdel();
-    this.dir = dir;
-    if (next.density) this.bumpInto(next);
-    for (const c of [...next.contents]) if (c !== this && c.density) this.bumpInto(c);
-    if (this.destroyed) return;
-    this.forceMove(next);
-    this.moved();
+    if (special && special.z === this.zOriginal) this.walkTowards(this.specialTarget, 1);
+    else if (this.destination && this.destination.z === this.zOriginal) this.walkTowards(this.destination, 1);
   }
   /** Moved() */
-  moved() {
+  override afterMove(oldLoc: Atom | null, dir: number) {
+    super.afterMove(oldLoc, dir);
     if (this.z !== this.zOriginal || this.loc === this.destination) return void this.qdel();
     if (this.specialTarget && this.loc === this.specialTarget.getTurf()) this.completeTrajectory();
   }
@@ -87,16 +61,17 @@ export class ImmovableRod extends Effect {
   completeTrajectory() {
     this.specialTarget = null;
     this.destination = edgeTarget(this, this.dir);
-    this.walkTowards(this.destination);
+    this.walkTowards(this.destination, 1);
   }
   override exAct() {}
 
-  /** Bump() */
-  bumpInto(clong: Atom) {
+  /** Bump(): whatever is in the way is smashed, and one time in four the rod is through it at once */
+  override bump(clong: Atom): boolean {
     if (prob(10)) {
       this.playSound("sound/effects/bang.ogg", 50, true);
       this.audibleMessage("<span class='danger'>You hear a CLANG!</span>");
     }
+    if (prob(25)) this.forceMove(clong.getTurf());
     if (this.specialTarget && clong === this.specialTarget) this.completeTrajectory();
     if (clong.isTurf() || clong instanceof Obj) {
       if (clong instanceof ImmovableRod) {
@@ -104,14 +79,15 @@ export class ImmovableRod extends Effect {
         new SmokeSpread().setUp(2, this.getTurf()).start();
         clong.qdel();
         this.qdel();
-        return;
+        return false;
       }
       if (clong.density) clong.exAct(2);
     } else if (clong instanceof Living) this.penetrate(clong);
+    return false;
   }
   /** penetrate() */
   penetrate(L: Living) {
-    L.visibleMessage("<span class='danger'>" + e(L.name) + " is penetrated by an immovable rod!</span>", "<span class='userdanger'>The rod penetrates you!</span>");
+    L.visibleMessage(`<span class='danger'>${e(L.name)} is penetrated by an immovable rod!</span>`, "<span class='userdanger'>The rod penetrates you!</span>", "<span class='danger'>You hear a CLANG!</span>");
     if (L instanceof Human) L.adjustBruteLoss(160);
     if (!L.destroyed && (L.density || prob(10))) L.exAct(2);
   }
@@ -146,10 +122,14 @@ export class WizardRod extends ImmovableRod {
   damageBonus = 0;
   startTurf: Turf | null = null;
   override notify = false;
-  override rodStep(target: Atom) {
+  /** Move(): no further than its range */
+  override step(dir: number, ignoreAnchored = false): boolean {
     const T = this.getTurf();
-    if (this.startTurf && T && Math.max(Math.abs(this.startTurf.x - T.x), Math.abs(this.startTurf.y - T.y)) >= this.maxDistance) return void this.qdel();
-    super.rodStep(target);
+    if (this.startTurf && T && Math.max(Math.abs(this.startTurf.x - T.x), Math.abs(this.startTurf.y - T.y)) >= this.maxDistance) {
+      this.qdel();
+      return false;
+    }
+    return super.step(dir, ignoreAnchored);
   }
   override destroy() {
     const W = this.wizard;

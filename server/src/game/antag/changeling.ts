@@ -857,7 +857,7 @@ Living.screenObjProviders.push({
   objects(m) {
     const changeling = lingOf(m);
     if (!changeling || !(m instanceof Carbon)) return [];
-    const objects: ScreenObj[] = [{ id: "ling_chems", icon: "icons/mob/screen_gen", state: "power_display", loc: "WEST,CENTER-1:15", name: "chemical storage", text: String(Math.round(changeling.chemCharges)), textColor: "#dd66dd" }];
+    const objects: ScreenObj[] = [{ id: "ling_chems", icon: "icons/mob/screen_gen", state: "power_display", loc: "WEST,CENTER-1:15", name: "chemical storage", text: String(Math.floor(changeling.chemCharges)), textColor: "#dd66dd" }];
     const sting = changeling.chosenSting;
     if (sting) objects.push({ id: LING_STING_DISPLAY, icon: sting.icon, state: sting.buttonIconState, loc: "WEST:6,CENTER-3:11", name: "current sting", clickable: true });
     return objects;

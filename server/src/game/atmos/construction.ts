@@ -12,6 +12,7 @@ import { world } from "../../engine/world";
 import { addFingerprint, transferFingerprints } from "../forensics";
 import { AtmosMachinery, Pipe, PIPING_ALL_LAYER, PIPING_ONE_PER_TURF, PIPING_CARDINAL_AUTONORMALIZE, PIPING_LAYER_DEFAULT, PIPING_LAYER_P_X, PIPING_LAYER_P_Y, PIPING_LAYER_LCHANGE } from "./atmosmachinery";
 import { rand } from "../util";
+import { addSimpleRotation } from "../components/simple_rotation";
 
 /** RPD_type: how a fitting can be oriented */
 export const PIPE_STRAIGHT = 0;
@@ -58,6 +59,8 @@ export class PipeItem extends Item {
     this.update();
     this.pixelX += rand(-5, 5);
     this.pixelY += rand(-5, 5);
+    // Flipping is a verb of their own, for the trinary pipes
+    addSimpleRotation(this);
   }
 
   /** make_from_existing() */
@@ -92,10 +95,11 @@ export class PipeItem extends Item {
     if (this.pipeType.startsWith("/obj/machinery/atmospherics/pipe/heat_exchanging")) this.resistanceFlags |= FIRE_PROOF | LAVA_PROOF;
   }
 
-  /** The "Flip Pipe" verb */
-  flipVerb(user: Mob) {
-    if (user.incapacitated()) return;
-    this.doAFlip();
+  contextVerbs(user: Mob) {
+    return user.adjacent(this) ? [{ name: "flip", label: "Flip Pipe" }] : [];
+  }
+  runContextVerb(user: Mob, name: string) {
+    if (name === "flip" && user.adjacent(this) && !user.incapacitated()) this.doAFlip();
   }
   doAFlip() {
     if (this.isType("/obj/item/pipe/trinary/flippable")) {
@@ -122,13 +126,6 @@ export class PipeItem extends Item {
     void user;
     this.dir = turnDir(this.dir, 90);
   }
-  /** simple_rotation: alt-click rotates too */
-  override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
-    this.dir = turnDir(this.dir, 90);
-    return true;
-  }
-
   override async wrenchAct(user: Mob, W: Item) {
     const T = this.loc;
     if (!T?.isTurf()) return true;

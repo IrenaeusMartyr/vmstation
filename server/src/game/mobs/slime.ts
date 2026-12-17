@@ -630,7 +630,7 @@ export class Slime extends SimpleAnimal {
       if (this.bodytemperature <= T0C - 50) {
         // sqrting negative numbers is bad
         if (this.bodytemperature <= 50) this.adjustBruteLoss(200);
-        else this.adjustBruteLoss(Math.round(Math.sqrt(this.bodytemperature)) * 2);
+        else this.adjustBruteLoss(Math.floor(Math.sqrt(this.bodytemperature)) * 2);
       }
     } else this.tempstun = false;
     if (this.stat !== Stat.Dead) {

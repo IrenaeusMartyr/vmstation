@@ -283,7 +283,7 @@ export class Snack extends Food {
     if (accuracy >= IS_SHARP_ACCURATE) user.visibleMessage(`${escapeHtml(user.name)} slices ${escapeHtml(this.name)}.`, `<span class='notice'>You slice ${escapeHtml(this.name)}.</span>`);
     else {
       user.visibleMessage(`${escapeHtml(user.name)} inaccurately slices ${escapeHtml(this.name)} with ${escapeHtml(W.name)}!`, `<span class='notice'>You inaccurately slice ${escapeHtml(this.name)} with your ${escapeHtml(W.name)}!</span>`);
-      slicesLost = rand(1, Math.min(1, Math.round(this.slicesNum / 2)));
+      slicesLost = rand(1, Math.min(1, Math.floor(this.slicesNum / 2)));
     }
     const reagentsPerSlice = this.reagents.total / this.slicesNum;
     for (let i = 1; i <= this.slicesNum - slicesLost; i++) {
@@ -434,7 +434,7 @@ export class Drink extends Food {
   /** on_reagent_change(): a fifth of what's left, at least five */
   override onReagentChange() {
     if (this.gulpSize < 5) this.gulpSize = 5;
-    else this.gulpSize = Math.max(Math.round(this.reagents.total / 5), 5);
+    else this.gulpSize = Math.max(Math.floor(this.reagents.total / 5), 5);
     super.onReagentChange();
   }
 

@@ -126,13 +126,13 @@ export class CameraBug extends Item implements UIHost {
         }
         let html = `Tracking '${e(this.trackedName ?? "")}'  ${deadLink("[Cancel Tracking]")}  ${link("[Cancel camera view]", { view: "" })}<br>`;
         if (this.lastFound) {
-          const timeDiff = Math.round((world.time - this.lastSeen) / 150);
+          const timeDiff = Math.floor((world.time - this.lastSeen) / 150);
           const C = this.buggedCameras.get(this.lastFound);
           const outstring = C ? deadLink(e(this.lastFound)) : e(this.lastFound);
           if (!timeDiff) html += `Last seen near ${outstring} (now)<br>`;
           else {
             // 15 second intervals ~ 1/4 minute
-            const m = Math.round(timeDiff / 4);
+            const m = Math.floor(timeDiff / 4);
             const s = (timeDiff - 4 * m) * 15;
             html += `Last seen near ${outstring} (${m}:${s || "00"} minute${m === 1 ? "" : "s"} ago)<br>`;
           }
@@ -168,7 +168,7 @@ export class CameraBug extends Item implements UIHost {
     for (const S of seen) {
       if (!S.isType("/obj/singularity")) continue;
       entry(S);
-      dat += ` (Stage ${Math.round(((S as Atom & { currentSize?: number }).currentSize ?? 1) / 2) + 1})`;
+      dat += ` (Stage ${Math.floor(((S as Atom & { currentSize?: number }).currentSize ?? 1) / 2) + 1})`;
       dat += ` ${deadLink("[Track]")}<br>`;
     }
     for (const M of seen) {

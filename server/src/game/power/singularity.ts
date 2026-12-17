@@ -43,6 +43,7 @@ import { Area } from "../../engine/area";
 import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../investigate";
 import { SSblackbox, FeedbackType } from "../blackbox";
 import { ENVIRONMENT_SMASH_RWALLS } from "../turfs/turfs";
+import { addSimpleRotation, Rotation } from "../components/simple_rotation";
 
 const CARDINALS = [1, 2, 4, 8];
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
@@ -757,12 +758,6 @@ const PA_EXAMINE: Partial<Record<PAConstruction, string>> = {
   [PAConstruction.Unwired]: "It is missing some cables.",
   [PAConstruction.PanelOpen]: "The panel is open.",
 };
-/** simple_rotation's ROTATION_* */
-enum Rotation {
-  Clockwise,
-  CounterClockwise,
-}
-
 type PAPiece = Obj & { constructionState: PAConstruction; updateState(): void };
 
 /** The attackby() shared, line for line, by the parts and the control box; true when it did something */
@@ -833,12 +828,15 @@ export class PAPart extends Structure {
   powered = false;
   strength: number | null = null;
 
+  override initialize() {
+    super.initialize();
+    addSimpleRotation(this, { verbs: [Rotation.Clockwise, Rotation.CounterClockwise] });
+  }
+
   override examine(user: Mob) {
     const l = super.examine(user);
     const line = PA_EXAMINE[this.constructionState];
     if (line) l.push(line);
-    // simple_rotation's ExamineMessage
-    l.push("<span class='notice'>Alt-click to rotate it clockwise.</span>");
     return l;
   }
 
@@ -850,28 +848,6 @@ export class PAPart extends Structure {
       this.master = null;
     }
     super.destroy();
-  }
-
-  /** simple_rotation (ROTATION_ALTCLICK | ROTATION_CLOCKWISE | ROTATION_COUNTERCLOCKWISE | ROTATION_VERBS) */
-  rotate(user: Mob, rotation: Rotation) {
-    // default_can_be_rotated, then default_can_user_rotate
-    if (this.anchored || !(user instanceof Living) || !user.canUseTopic(this, true, true)) return;
-    this.dir = turnDir(this.dir, rotation === Rotation.Clockwise ? 90 : -90);
-    user.toChat(`<span class='notice'>You rotate ${escapeHtml(this.name)}.</span>`);
-  }
-  override altClick(user: Mob) {
-    this.rotate(user, Rotation.Clockwise);
-    return true;
-  }
-  contextVerbs() {
-    return [
-      { name: "rotcw", label: "Rotate Clockwise" },
-      { name: "rotccw", label: "Rotate Counter-Clockwise" },
-    ];
-  }
-  runContextVerb(user: Mob, name: string) {
-    if (name === "rotcw") this.rotate(user, Rotation.Clockwise);
-    else if (name === "rotccw") this.rotate(user, Rotation.CounterClockwise);
   }
 
   override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
@@ -1414,7 +1390,7 @@ export function teslaZap(source: Atom, zapRange = 3, power: number, teslaFlags =
   if (closestTeslaCoil) closestTeslaCoil.teslaAct(power, teslaFlags, shockedTargets);
   else if (closestGroundingRod) closestGroundingRod.teslaAct(power, teslaFlags, shockedTargets);
   else if (closestMob) {
-    const shockDamage = teslaFlags & TESLA_MOB_DAMAGE ? Math.min(Math.round(power / 600), 90) + rand(-5, 5) : 0;
+    const shockDamage = teslaFlags & TESLA_MOB_DAMAGE ? Math.min(Math.floor(power / 600), 90) + rand(-5, 5) : 0;
     closestMob.electrocuteAct(shockDamage, source, 1, false, false, true, false, !!(teslaFlags & TESLA_MOB_STUN));
     if (closestMob instanceof Silicon) {
       if (teslaFlags & TESLA_MOB_STUN && teslaFlags & TESLA_MOB_DAMAGE) closestMob.empAct(2);

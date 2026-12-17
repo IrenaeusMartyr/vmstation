@@ -539,7 +539,7 @@ export class NinjaSuit extends Clothing {
           oldCell.corrupt();
           oldCell.updateIcon();
           this.cell = I;
-          U.toChat(`<span class='notice'>Upgrade complete. Maximum capacity: <b>${Math.round(I.maxcharge / 100)}</b>%</span>`);
+          U.toChat(`<span class='notice'>Upgrade complete. Maximum capacity: <b>${Math.floor(I.maxcharge / 100)}</b>%</span>`);
         });
       }
       return true;
@@ -677,7 +677,7 @@ async function ninjadrainAct(A: Atom, S: NinjaSuit, H: Human, G: NinjaGloves): P
     let maxcapacity = false;
     const PN = A.powernet;
     while (G.candrain && !maxcapacity && !A.destroyed) {
-      const drain = Math.round(rand(G.mindrain, G.maxdrain) / 2);
+      const drain = Math.floor(rand(G.mindrain, G.maxdrain) / 2);
       let drained = 0;
       if (!PN || !(await H.doAfter(10, A))) break;
       drained = Math.min(drain, A.delayedSurplus());
@@ -1120,7 +1120,7 @@ world.events.on("humanStat", (H: Human, _status: [string, string][], tabs: { nam
   lines.push(["Current Time:", stationTimeTimestamp(world.time)]);
   if (SN.sInitialized) {
     // Suit gear
-    lines.push(["Energy Charge:", `${Math.round((SN.cell?.charge ?? 0) / 100)}%`]);
+    lines.push(["Energy Charge:", `${Math.floor((SN.cell?.charge ?? 0) / 100)}%`]);
     lines.push(["Smoke Bombs:", roman(SN.sBombs)]);
     // Ninja status
     lines.push(["Fingerprints:", H.fingerprint]);

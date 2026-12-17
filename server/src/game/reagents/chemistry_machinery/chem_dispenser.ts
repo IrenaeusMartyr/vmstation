@@ -13,7 +13,7 @@ import { initial } from "../../../engine/typetree";
 import { registerType } from "../../../engine/registry";
 import { world } from "../../../engine/world";
 import type { Overlay } from "@vmstation/shared";
-import { NORTH, EAST, WEST, turnDir } from "@vmstation/shared";
+import { NORTH, EAST, WEST } from "@vmstation/shared";
 import { Machinery } from "../../machinery/machinery";
 import { componentParts } from "../../machinery/construction";
 import { Cell } from "../../power/cell";
@@ -31,6 +31,7 @@ const MAX_NAME_LEN = 42;
 
 /** userkey(): lowercase letters and digits only */
 import { userkey } from "../../util";
+import { addSimpleRotation } from "../../components/simple_rotation";
 export { userkey };
 
 /** translate_legacy_chem_id() */
@@ -414,19 +415,9 @@ export class DrinksDispenser extends ChemDispenser {
   override nopowerState: string | null = null;
   override passFlags = PASSTABLE;
 
-  override examine(user: Mob) {
-    const l = super.examine(user);
-    l.push("<span class='notice'>Alt-click to rotate it clockwise.</span>");
-    return l;
-  }
-
-  /** simple_rotation (ROTATION_ALTCLICK | ROTATION_CLOCKWISE), heard before the dispenser's own alt-click */
-  override altClick(user: Mob) {
-    if (!this.anchored && user instanceof Living && user.canUseTopic(this, true, true)) {
-      this.dir = turnDir(this.dir, -90);
-      user.toChat(`<span class='notice'>You rotate ${e(this.name)}.</span>`);
-    }
-    super.altClick(user);
+  override initialize() {
+    super.initialize();
+    addSimpleRotation(this);
   }
 
   /** setDir(): the beaker needs to be re-positioned if we rotate */

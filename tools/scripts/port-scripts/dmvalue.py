@@ -143,7 +143,7 @@ def parse_value(raw, defines=None):
         items = split_top(inner)
         if not items[-1].strip():
             items.pop()  # a trailing comma
-        is_assoc = any(re.match(r'^\s*("[^"]*"|[\w/]+(\s*\{[^}]*\})?)\s*=', it) and "==" not in it for it in items)
+        is_assoc = any(re.match(r'^\s*("(?:[^"\\]|\\.)*"|[\w/]+(\s*\{[^}]*\})?)\s*=', it) and "==" not in it for it in items)
         if is_assoc:
             out = {}
             for it in items:

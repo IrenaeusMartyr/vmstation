@@ -32,6 +32,7 @@ import { GasMixture, ONE_ATMOSPHERE, R_IDEAL_GAS_EQUATION } from "../atmos/gas";
 import { returnAir, assumeAir, airUpdate } from "../atmos/air";
 import { addFingerprint, transferFingerprints } from "../forensics";
 import { prompts } from "../input";
+import { addSimpleRotation, baseRotate, Rotation } from "../components/simple_rotation";
 
 const N = 1, S = 2, E = 4, W = 8, DOWN = 32;
 const CARDINALS = [N, S, E, W];
@@ -79,10 +80,6 @@ function offsetTarget(T: Turf, dx: number, dy: number): Turf {
 /** CanEnterDisposals(): projectiles, effects and mechs stay out */
 function canEnterDisposals(AM: Atom) {
   return !AM.isType("/obj/item/projectile") && !AM.isType("/obj/effect") && !AM.isType("/obj/mecha");
-}
-/** pipe_eject(): gibs spray a streak out the way they came */
-function pipeEject(AM: Atom, direction: number) {
-  (AM as Atom & { pipeEject?(d: number): void }).pipeEject?.(direction);
 }
 
 // ---- the holder (holder.dm) ----
@@ -312,7 +309,7 @@ export class DisposalPipe extends Structure {
     for (const AM of [...H.contents]) {
       if (!(AM instanceof Movable)) continue;
       AM.forceMove(this.getTurf());
-      pipeEject(AM, direction);
+      AM.pipeEject(direction);
       if (target) AM.throwAt(target, ejectRange, 1, null);
     }
     H.ventGas(T);
@@ -658,7 +655,7 @@ export class DisposalBin extends Machinery implements UIHost {
     for (const AM of [...this.contents]) {
       if (!(AM instanceof Movable)) continue;
       AM.forceMove(T);
-      pipeEject(AM, 0);
+      AM.pipeEject(0);
     }
     this.updateIcon();
   }
@@ -705,7 +702,7 @@ export class DisposalBin extends Machinery implements UIHost {
       if (!(AM instanceof Movable) || !T) continue;
       const target = offsetTarget(T, rand(0, 5) - rand(0, 5), rand(0, 5) - rand(0, 5));
       AM.forceMove(T);
-      pipeEject(AM, 0);
+      AM.pipeEject(0);
       AM.throwAt(target, 5, 1, null);
     }
     H.ventGas(T);
@@ -944,7 +941,7 @@ export class DisposalOutlet extends Structure {
     for (const AM of [...H.contents]) {
       if (!(AM instanceof Movable)) continue;
       AM.forceMove(T);
-      pipeEject(AM, this.dir);
+      AM.pipeEject(this.dir);
       if (this.target) AM.throwAt(this.target, this.ejectRange, 1, null);
     }
     H.ventGas(T);
@@ -993,7 +990,12 @@ export class DisposalConstruct extends Structure {
   override initialize() {
     super.initialize();
     this.pipename = String(initial(this.pipeType, "name") ?? "pipe");
-    if (this.flipped) this.rotateFlip();
+    addSimpleRotation(this, {
+      verbs: [Rotation.Flip, Rotation.Clockwise],
+      canBeRotated: (user) => this.canBeRotated(user),
+      afterRotation: (_user, rotation) => this.afterRot(rotation === Rotation.Flip),
+    });
+    if (this.flipped) baseRotate(this, null, Rotation.Flip);
     this.updateIcon();
   }
   /** Move(): a moved segment keeps its direction */
@@ -1032,27 +1034,10 @@ export class DisposalConstruct extends Structure {
     }
     return dpdir;
   }
-  // simple_rotation: alt-click and the verbs rotate it, the flip verb flips it, all only while unfastened
-  canBeRotated(user: Mob) {
-    if (this.anchored) {
-      user.toChat("<span class='warning'>You must unfasten the pipe before rotating it!</span>");
-      return false;
-    }
-    return true;
-  }
-  override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated() || !this.canBeRotated(user)) return false;
-    this.dir = turnDir(this.dir, 90);
-    this.afterRot(false);
-    return true;
-  }
-  flipVerb(user: Mob) {
-    if (!this.canBeRotated(user)) return;
-    this.rotateFlip();
-  }
-  rotateFlip() {
-    this.dir = turnDir(this.dir, 180);
-    this.afterRot(true);
+  /** can_be_rotated() */
+  private canBeRotated(user: Mob): boolean {
+    if (this.anchored) user.toChat("<span class='warning'>You must unfasten the pipe before rotating it!</span>");
+    return !this.anchored;
   }
   afterRot(flip: boolean) {
     if (flip) {
@@ -1151,7 +1136,7 @@ export class PackageWrap extends Stack {
           user.putInHands(P);
         }
         target.forceMove(P);
-        let size = Math.round(target.wClass);
+        let size = Math.floor(target.wClass);
         P.name = `${weightClassText(size)} parcel`;
         P.wClass = size;
         size = Math.min(size, 5);

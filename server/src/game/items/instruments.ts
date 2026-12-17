@@ -137,7 +137,7 @@ export class Song {
               } else curOct[curNote] = num;
             }
             const dizziness = user instanceof Living ? user.dizziness : 0;
-            if (dizziness > 0 && prob(dizziness / 2)) curNote = Math.max(1, Math.min(7, curNote + rand(Math.round(-dizziness / 10), Math.round(dizziness / 10))));
+            if (dizziness > 0 && prob(dizziness / 2)) curNote = Math.max(1, Math.min(7, curNote + rand(Math.floor(-dizziness / 10), Math.floor(dizziness / 10))));
             if (dizziness > 0 && prob(dizziness / 5)) {
               if (prob(30)) curAcc[curNote] = "#";
               else if (prob(42)) curAcc[curNote] = "b";
@@ -181,7 +181,7 @@ export class Song {
       dat += `<B>${link("Hide Editor", { edit: 1 })}</B>`;
       dat += ` ${link("Start a New Song", { newsong: 1 })}`;
       dat += ` ${link("Import a Song", { import: 1 })}<BR><BR>`;
-      const bpm = Math.round(600 / this.tempo);
+      const bpm = Math.floor(600 / this.tempo);
       dat += `Tempo: ${link("-", { tempo: TICK_LAG })} ${bpm} BPM ${link("+", { tempo: -TICK_LAG })}<BR><BR>`;
       let linecount = 0;
       for (const line of this.lines) {
@@ -269,7 +269,7 @@ export class Song {
     if (href.repeat) {
       // So that people cant keep adding to repeat. If the do it intentionally, it could result in the server crashing
       if (this.playing) return;
-      this.repeat += Math.round(num("repeat"));
+      this.repeat += Math.floor(num("repeat"));
       if (this.repeat < 0) this.repeat = 0;
       if (this.repeat > this.maxRepeats) this.repeat = this.maxRepeats;
     } else if (href.tempo) this.tempo = this.sanitizeTempo(this.tempo + num("tempo"));
@@ -283,11 +283,11 @@ export class Song {
       if (newline.length > MUSIC_MAXLINECHARS) newline = newline.slice(0, MUSIC_MAXLINECHARS - 1);
       this.lines.push(newline);
     } else if (href.deleteline) {
-      const n = Math.round(num("deleteline"));
+      const n = Math.floor(num("deleteline"));
       if (n > this.lines.length || n < 1) return;
       this.lines.splice(n - 1, 1);
     } else if (href.modifyline) {
-      const n = Math.round(num("modifyline"));
+      const n = Math.floor(num("modifyline"));
       // lines[num] out of range is a runtime in the original
       if (n > this.lines.length || n < 1) return;
       let content = escapeHtml((await prompts.text(usr, O.name, "Enter your line: ", MUSIC_MAXLINECHARS * 10, this.lines[n - 1])) ?? "");

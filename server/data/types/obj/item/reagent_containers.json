@@ -7855,7 +7855,7 @@
     "/datum/reagent/consumable/nutriment": 2
    },
    "tastes": {
-    "$raw": "list(\"\\\"chicken\\\"\" = 1)"
+    "\"chicken\"": 1
    },
    "foodtype": 1
   },

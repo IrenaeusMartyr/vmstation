@@ -104,7 +104,7 @@ export class ClonepodCountdown extends Countdown {
   override getValue() {
     const C = this.attachedTo as (Atom & { occupant: unknown; getCompletion(): number }) | null;
     if (!C?.isType("/obj/machinery/clonepod")) return null;
-    return C.occupant ? Math.round(C.getCompletion()) : null;
+    return C.occupant ? Math.floor(C.getCompletion()) : null;
   }
 }
 

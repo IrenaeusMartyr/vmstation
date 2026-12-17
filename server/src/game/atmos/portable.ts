@@ -817,16 +817,11 @@ export class HugeScrubber extends PortableScrubber {
     }
     return undefined;
   }
-  /** default_unfasten_wrench(); unanchoring a fixed one switches it off */
+  /** default_unfasten_wrench(); trying it on a fixed one switches it off */
   override async attackBy(W: Item, user: Mob, params?: Record<string, unknown>) {
     if (W.isTool("wrench")) {
-      user.toChat(`<span class='notice'>You begin ${this.anchored ? "un" : ""}securing ${e(this.name)}...</span>`);
-      W.playSound("sound/items/ratchet.ogg", 50, true);
-      if (await W.useTool(this, user, 20, 50)) {
-        this.anchored = !this.anchored;
-        user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-        if (!this.movable) this.on = false;
-      }
+      await this.defaultUnfastenWrench(user, W);
+      if (!this.movable) this.on = false;
       return true;
     }
     return super.attackBy(W, user, params);

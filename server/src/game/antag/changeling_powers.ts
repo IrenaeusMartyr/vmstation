@@ -280,10 +280,10 @@ class AbsorbDna extends ChangelingPower {
     // One of us: their extra juice and objective points are ours
     user.toChat(`<span class='boldnotice'>${e(target.name)} was one of us. We have absorbed their power.</span>`);
     targetLing.removeChangelingPowers();
-    changeling.geneticPoints += Math.round(targetLing.geneticPoints / 2);
+    changeling.geneticPoints += Math.floor(targetLing.geneticPoints / 2);
     targetLing.geneticPoints = 0;
     targetLing.canRespec = false;
-    changeling.chemStorage += Math.round(targetLing.chemStorage / 2);
+    changeling.chemStorage += Math.floor(targetLing.chemStorage / 2);
     changeling.chemCharges += Math.min(targetLing.chemCharges, changeling.chemStorage);
     targetLing.chemCharges = 0;
     targetLing.chemStorage = 0;

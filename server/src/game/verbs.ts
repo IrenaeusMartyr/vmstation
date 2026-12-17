@@ -131,7 +131,12 @@ function contextItems(p: Player, target: Atom) {
   if (canMoveToTop(mob, target)) items.push({ label: "Move To Top", verb: "move_to_top", args: { id } });
   if (mob instanceof Living && mob.hasPullVerb && !(target as any).anchored && target !== mob && (target as any).setLoc) items.push({ label: "Pull", verb: "pull", args: { id } });
   if (!p.inPanel) items.push({ label: "Point To", verb: "point", args: { id } });
-  if (!p.inPanel) for (const v of (target as any).contextVerbs?.(mob) ?? []) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
+  if (!p.inPanel) {
+    const verbs: { name: string; label: string }[] = [...((target as any).contextVerbs?.(mob) ?? [])];
+    // Components add theirs here
+    world.events.emit("contextVerbs", target, mob, verbs);
+    for (const v of verbs) items.push({ label: v.label, verb: "atomverb", args: { id, name: v.name } });
+  }
   if (mob instanceof Observer) items.push({ label: "Orbit", verb: "orbit", args: { id } });
   if (p.isAdmin()) {
     if (target instanceof Mob && p.checkRights(R_ADMIN)) items.push({ label: "Player Panel", verb: "admin_pp", args: { id } }, { label: "Heal", verb: "admin_heal", args: { id } });
@@ -206,6 +211,7 @@ addVerb({ name: "mob_sleep", label: "Sleep", category: "IC", available: (p) => p
   L.updateMobility();
 } });
 addVerb({ name: "resist", label: "Resist", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => (p.mob as Living).resist() });
+addVerb({ name: "stop_pulling", label: "Stop Pulling", category: "IC", available: (p) => p.mob instanceof Living, run: (p) => p.mob!.stopPulling() });
 addVerb({ name: "emotes", label: "Emote List", category: "IC", available: needsMob, run: (p) => p.toChat(`<span class='notice'>Emotes: ${emoteList(p.mob!).join(", ")}</span>`) });
 addVerb({ name: "succumb", label: "Succumb", category: "IC", available: (p) => p.mob instanceof Living && p.mob.stat === Stat.SoftCrit, run: (p) => (p.mob as Living).succumb() });
 
@@ -231,7 +237,9 @@ const HIDDEN: Verb[] = [
   { name: "orbit", label: "Orbit", category: "hidden", run: (p, a) => { const t = world.get(Number(a.id)); if (t && p.mob instanceof Observer) p.mob.orbit(t); } },
   { name: "atomverb", label: "Verb", category: "hidden", run: (p, a) => {
     const t = world.get(Number(a.id)) as Atom & { runContextVerb?(m: Mob, n: string): void };
-    if (t && p.mob && canSeeAtom(p.mob, t)) t.runContextVerb?.(p.mob, String(a.name));
+    if (!t || !p.mob || !canSeeAtom(p.mob, t)) return;
+    t.runContextVerb?.(p.mob, String(a.name));
+    world.events.emit("runContextVerb", t, p.mob, String(a.name));
   } },
 ];
 for (const v of HIDDEN) addVerb(v);

@@ -65,7 +65,7 @@ export class SpaceHeater extends Machinery implements UIHost {
   override examine(user: Mob) {
     const out = super.examine(user);
     out.push(`The ${e(this.name)} is ${this.on ? "on" : "off"}, and the hatch is ${this.panelOpen ? "open" : "closed"}.`);
-    out.push(this.cell ? `The charge meter reads ${Math.round(this.cell.percent())}%.` : "There is no power cell installed.");
+    out.push(this.cell ? `The charge meter reads ${Math.floor(this.cell.percent())}%.` : "There is no power cell installed.");
     if (distance(user, this) <= 1 || user.isType("/mob/dead/observer"))
       out.push(`<span class='notice'>The status display reads: Temperature range at <b>${this.settableTemperatureRange}°C</b>.<br>Heating power at <b>${this.heatingPower * 0.001}kJ</b>.<br>Power consumption at <b>${this.efficiency * -0.0025 + 150}%</b>.</span>`);
     return out;

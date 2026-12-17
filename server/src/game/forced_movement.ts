@@ -50,7 +50,7 @@ export class ForcedMovement extends Datum {
       this.qdel();
       return;
     }
-    const stepsToTake = Math.round(this.stepsPerTick * (world.time - this.lastProcessed));
+    const stepsToTake = Math.floor(this.stepsPerTick * (world.time - this.lastProcessed));
     if (stepsToTake) {
       for (let i = 1; i <= stepsToTake; i++) {
         if (this.tryMove()) {

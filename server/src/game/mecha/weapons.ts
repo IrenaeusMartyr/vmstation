@@ -72,8 +72,8 @@ export class MechWeapon extends MechEquipment {
 
       let spread = 0;
       if (this.variance) {
-        if (this.randomspread) spread = Math.round((Math.random() - 0.5) * this.variance);
-        else spread = Math.round((i / this.projectilesPerShot - 0.5) * this.variance);
+        if (this.randomspread) spread = Math.floor((Math.random() - 0.5) * this.variance);
+        else spread = Math.floor((i / this.projectilesPerShot - 0.5) * this.variance);
       }
       A.preparePixelProjectile(target, c.occupant!, (params ?? null) as never, spread);
 

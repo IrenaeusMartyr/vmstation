@@ -7,7 +7,7 @@
 // its powers. When it dies it leaves ectoplasm behind, which reforms into it a minute later unless it is scattered.
 import type { ThrownThing } from "../../engine/movable";
 import { world } from "../../engine/world";
-import { escapeHtml as e, INVISIBILITY_ABSTRACT, type Atom } from "../../engine/atom";
+import { escapeHtml as e, INVISIBILITY_ABSTRACT, type Atom, BulletAct } from "../../engine/atom";
 import { Stat, type ClickParams, type Mob } from "../../engine/mob";
 import { Item, SuicideDamage } from "../../engine/item";
 import { Obj } from "../../engine/obj";
@@ -41,6 +41,7 @@ import { LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE } from "../medical/internal_organ
 import { pick, pickNTake, prob, rand } from "../util";
 import { log, LogCategory } from "../../log";
 import { mindOf } from "../mind";
+import type { Projectile } from "../combat/weapons";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 export const INVISIBILITY_REVENANT = 50;
@@ -242,8 +243,9 @@ export class Revenant extends SimpleAnimal {
   narsieAct() {}
   ratvarAct() {}
   /** bullet_act(): projectiles pass straight through unless it's revealed */
-  projectilesPassThrough() {
-    return !this.revealed || this.stasis;
+  override bulletAct(P: Projectile, defZone: string | null = null): BulletAct | false {
+    if (!this.revealed || this.stasis) return BulletAct.ForcePierce;
+    return super.bulletAct(P, defZone);
   }
 
   // ---- damage, gibbing and dying ----

@@ -5,7 +5,7 @@ import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import type { Mob } from "../engine/mob";
 import { Trait } from "../engine/traits";
-import type { Player } from "../net/player";
+import { defaultPreferences, type Player } from "../net/player";
 import { settings } from "../config";
 import { log, LogCategory } from "../log";
 import { ChatType } from "@vmstation/shared";
@@ -264,6 +264,10 @@ addVerb({ name: "add_memory", label: "Add Note", category: "IC", run: async (p, 
   M.mind.storeMemory(sanitize(msg.slice(0, MAX_MESSAGE_LEN - 1)));
 } });
 addVerb({ name: "colorooc", label: "Set Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => void colorOoc(p) });
+addVerb({ name: "resetcolorooc", label: "Reset Your OOC Color", category: "Preferences", available: (p) => p.checkRights(R_ADMIN), run: (p) => {
+  p.prefs.ooccolor = defaultPreferences(p.key).ooccolor;
+  savePreferences(p);
+} });
 
 // Admin verbs
 addVerb({ name: "toggleooc", label: "Toggle OOC", category: "Server", rights: R_ADMIN, run: (p) => toggleOocVerb(p) });

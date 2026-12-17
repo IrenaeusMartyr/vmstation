@@ -358,7 +358,6 @@ export function copyPrefsTo(character: Human, prefs: Preferences, iconUpdates = 
   }
   character.features = { ...prefs.features, mcolor: prefs.mutantColor.replace(/^#/, "") };
   character.setSpecies(chosen);
-  (character as Human & { applyQuirks?(): void }).applyQuirks?.();
   if (iconUpdates) character.updateIcon();
 }
 
@@ -1025,7 +1024,7 @@ export async function processLink(p: Player, href: Record<string, unknown>): Pro
       }
       case "age": {
         const newAge = await prompts.num(p, "Character Preference", `Choose your character's age:\n(${AGE_MIN}-${AGE_MAX})`);
-        if (newAge) pr.age = Math.max(Math.min(Math.round(newAge), AGE_MAX), AGE_MIN);
+        if (newAge) pr.age = Math.max(Math.min(Math.floor(newAge), AGE_MAX), AGE_MIN);
         break;
       }
       case "hair": {

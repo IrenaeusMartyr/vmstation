@@ -181,10 +181,7 @@ export class Statue extends Structure {
   }
   override attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
-      this.anchored = !this.anchored;
-      user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unsecure"} ${e(this.name)}.</span>`);
-      this.playSound("sound/items/ratchet.ogg", 50, true);
-      return true;
+      return this.defaultUnfastenWrench(user, item).then(() => true);
     }
     if (item.isTool("welder")) {
       user.visibleMessage(`${e(user.name)} is slicing apart the ${e(this.name)}.`, `<span class='notice'>You are slicing apart the ${e(this.name)}...</span>`);

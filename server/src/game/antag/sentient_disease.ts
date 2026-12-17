@@ -360,7 +360,7 @@ export class SentientDisease extends Mob {
     const tabs = super.statTabs();
     let status = tabs.find((t) => t.name === "Status");
     if (!status) tabs.push((status = { name: "Status", lines: [] }));
-    if (this.freemove) status.lines.push(["Host Selection Time", `${Math.round((this.freemoveEnd - world.time) / 10)}s`]);
+    if (this.freemove) status.lines.push(["Host Selection Time", `${Math.floor((this.freemoveEnd - world.time) / 10)}s`]);
     else {
       status.lines.push(["Adaptation Points", `${this.points}/${this.totalPoints}`]);
       status.lines.push(["Hosts", String(this.diseaseInstances.length)]);

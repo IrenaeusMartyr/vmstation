@@ -67,7 +67,7 @@ export interface AppSettings {
     /** LOG_WORLD_TOPIC: write the world topics received to the log */
     logWorldTopic: boolean;
   };
-  game: { enforceHumanAuthority: boolean; disableHumanMood: boolean; disableSecborg: boolean; disablePeaceborg: boolean; silentBorg: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
+  game: { enforceHumanAuthority: boolean; disableHumanMood: boolean; disableSecborg: boolean; disablePeaceborg: boolean; silentBorg: boolean; ghostInteraction: boolean; bombCap: { devastation: number; heavy: number; light: number; flash: number }; pollMinimumHours: number; allowedRandomEvents: boolean;
     /** ALLOW_AI: the AI job can be chosen */
     allowAi: boolean;
     /** NORESPAWN: no respawning */
@@ -364,6 +364,7 @@ export function loadSettings(): AppSettings {
       disableSecborg: bool("DISABLE_SECBORG", false),
       disablePeaceborg: bool("DISABLE_PEACEBORG", false),
       silentBorg: bool("SILENT_BORG", false),
+      ghostInteraction: bool("GHOST_INTERACTION", false),
       bombCap: { devastation: num("BOMB_CAP_DEVASTATION", 20), heavy: num("BOMB_CAP_HEAVY", 40), light: num("BOMB_CAP_LIGHT", 80), flash: num("BOMB_CAP_FLASH", 80) },
       pollMinimumHours: num("POLL_MINIMUM_HOURS", 5),
       allowedRandomEvents: bool("RANDOM_EVENTS", true),

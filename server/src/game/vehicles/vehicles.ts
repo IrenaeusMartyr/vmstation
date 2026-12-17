@@ -27,6 +27,8 @@ import { FoamSpread } from "../effects/foam";
 import { ChemSmokeSpread } from "../effects/smoke";
 import { SSobj } from "../../controllers/subsystems";
 import { prob, pick, rand } from "../util";
+import { addSimpleRotation } from "../components/simple_rotation";
+import { canRotateChair } from "../objects/chairs";
 
 export const VEHICLE_CONTROL_PERMISSION = 1;
 export const VEHICLE_CONTROL_DRIVE = 2;
@@ -349,7 +351,7 @@ abstract class SturdyRide extends RiddenVehicle {
   }
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("welder") && user.intent !== "harm") {
-      if (this.objIntegrity < this.maxIntegrity && (await item.useTool(this, user, 0, 50))) {
+      if (this.objIntegrity < this.maxIntegrity && (await item.useTool(this, user, 0, 50, 1))) {
         user.visibleMessage(`<span class='notice'>${e(user.name)} repairs some damage to ${e(this.name)}.</span>`, `<span class='notice'>You repair some damage to ${e(this.name)}.</span>`);
         this.objIntegrity += Math.min(10, this.maxIntegrity - this.objIntegrity);
         if (this.objIntegrity === this.maxIntegrity) user.toChat("<span class='notice'>It looks to be fully repaired now.</span>");
@@ -376,7 +378,7 @@ abstract class SturdyRide extends RiddenVehicle {
     return super.bulletAct(P, defZone);
   }
   override objDestruction(damageFlag: ArmorType | null) {
-    explosion(this, -1, 0, 2, 4);
+    explosion(this, -1, 0, 2, 4, true, false, 3);
     super.objDestruction(damageFlag);
   }
   override destroy() {
@@ -630,6 +632,14 @@ export class Wheelchair extends RiddenVehicle {
     super.initialize();
     this.vehicleMoveDelay = 0;
     this.dirLayers = { 2: OBJ_LAYER, 1: ABOVE_MOB_LAYER, 4: OBJ_LAYER, 8: OBJ_LAYER };
+    addSimpleRotation(this, {
+      canBeRotated: () => true,
+      canUserRotate: (user) => canRotateChair(this, user),
+      afterRotation: () => {
+        for (const m of this.buckledMobs) m.dir = this.dir;
+        this.updateIcon();
+      },
+    });
   }
   override driverMove(user: Mob, dir: number) {
     const arms = armsOf(user);
@@ -641,7 +651,7 @@ export class Wheelchair extends RiddenVehicle {
     }
     // about 10 (the old constant) divided by the arms pushing; the whip doesn't cap at two
     const cap = this.type === "/obj/vehicle/ridden/wheelchair/the_whip" ? arms : Math.min(arms, 2);
-    this.vehicleMoveDelay = Math.round(gameOptions.runDelay * 6.7) / Math.max(1, cap);
+    this.vehicleMoveDelay = Math.floor(gameOptions.runDelay * 6.7) / Math.max(1, cap);
     return super.driverMove(user, dir);
   }
   override buildOverlays(): Overlay[] {
@@ -659,13 +669,6 @@ export class Wheelchair extends RiddenVehicle {
   override postUnbuckleMob(M: Mob) {
     this.updateIcon();
     super.postUnbuckleMob(M);
-  }
-  override altClick(user: Mob) {
-    if (!user.adjacent(this) || user.incapacitated()) return false;
-    this.dir = [8, 4, 1, 2][[1, 2, 4, 8].indexOf(this.dir)] ?? 2;
-    for (const m of this.buckledMobs) m.dir = this.dir;
-    this.updateIcon();
-    return true;
   }
   override async wrenchAct(user: Mob, tool: Item) {
     user.toChat("<span class='notice'>You begin to detach the wheels...</span>");

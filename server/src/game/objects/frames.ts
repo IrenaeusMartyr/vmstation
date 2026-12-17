@@ -218,11 +218,7 @@ export class Floodlight extends PowerMachine {
 
   override async attackBy(item: Item, user: Mob) {
     if (item.isTool("wrench")) {
-      // default_unfasten_wrench(time = 20)
-      if (await item.useTool(this, user, 20)) {
-        this.anchored = !this.anchored;
-        user.toChat(`<span class='notice'>You ${this.anchored ? "secure" : "unfasten"} ${e(this.name)}.</span>`);
-      }
+      await this.defaultUnfastenWrench(user, item);
       this.changeSetting(1);
       if (this.anchored) this.connectToNetwork();
       else this.disconnectFromNetwork();

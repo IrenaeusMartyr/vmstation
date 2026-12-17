@@ -243,7 +243,7 @@ export class Reagents {
     const tempDelta = (temperature - this.chemTemp) * coeff;
     if (tempDelta > 0) this.chemTemp = Math.min(this.chemTemp + Math.max(tempDelta, 1), temperature);
     else this.chemTemp = Math.max(this.chemTemp + Math.min(tempDelta, -1), temperature);
-    this.chemTemp = Math.round(this.chemTemp);
+    this.chemTemp = Math.floor(this.chemTemp);
     this.handleReactions();
   }
 

@@ -287,7 +287,7 @@ export class ForcefieldProjector extends Item {
 
   override examine(user: Mob) {
     const out = super.examine(user);
-    out.push(`<span class='notice'>It is currently sustaining ${this.currentFields.size}/${this.maxFields} fields, and it's ${Math.round((this.shieldIntegrity / this.maxShieldIntegrity) * 100)}% charged.</span>`);
+    out.push(`<span class='notice'>It is currently sustaining ${this.currentFields.size}/${this.maxFields} fields, and it's ${Math.floor((this.shieldIntegrity / this.maxShieldIntegrity) * 100)}% charged.</span>`);
     return out;
   }
 

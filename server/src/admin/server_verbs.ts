@@ -130,7 +130,7 @@ async function setServerFps(p: Player) {
   if (!p.checkRights(R_DEBUG)) return;
   const cfgFps = settings.server.tickRate;
   const worldFps = Math.round(1000 / Master.tickMs);
-  const newFps = Math.round((await prompts.num(p, "FPS", `Sets game frames-per-second. Can potentially break the game (default: ${cfgFps})`, worldFps)) ?? 0);
+  const newFps = Math.floor((await prompts.num(p, "FPS", `Sets game frames-per-second. Can potentially break the game (default: ${cfgFps})`, worldFps)) ?? 0);
   if (newFps <= 0) return p.toChat("<span class='danger'>Error: set_server_fps(): Invalid world.fps value. No changes made.</span>");
   if (newFps > cfgFps * 1.5) {
     if ((await prompts.alert(p, `You are setting fps to a high value:\n\t${newFps} frames-per-second\n\tconfig.fps = ${cfgFps}`, "Warning!", ["Confirm", "ABORT-ABORT-ABORT"])) !== "Confirm") return;

@@ -22,6 +22,7 @@ import { pollGhostCandidates } from "../ghost_poll";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
+import { surgeriesOf } from "../medical/surgery";
 
 const ACTIONS = "icons/mob/actions/actions_xeno";
 const isAlien = (m: Atom | null | undefined): boolean => m instanceof Carbon && m.isType("/mob/living/carbon/alien");
@@ -561,8 +562,7 @@ export class AlienEmbryo extends BodyEgg {
     if (this.stage < 5 && prob(3)) this.stage++;
     if (this.stage === 5 && prob(50)) {
       // Mid-surgery on the chest, past opening it up: it wriggles out instead
-      const surgeries = (o as Carbon & { surgeries?: { location: string; currentStepPath?(): string }[] }).surgeries ?? [];
-      if (surgeries.some((S) => S.location === "chest" && S.currentStepPath?.()?.startsWith("/datum/surgery_step/manipulate_organs"))) return void this.attemptGrow(false);
+      if (surgeriesOf(o).some((S) => S.location === "chest" && S.getStep()?.is("/datum/surgery_step/manipulate_organs"))) return void this.attemptGrow(false);
       void this.attemptGrow();
     }
   }

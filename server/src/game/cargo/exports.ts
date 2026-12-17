@@ -87,11 +87,11 @@ export class Export {
     const amount = this.getAmount(O);
     if (applyElastic) {
       // anti-derivative of the marginal cost function
-      if (this.kElasticity !== 0) return Math.round((this.cost / this.kElasticity) * (1 - Math.E ** (-1 * this.kElasticity * amount)));
+      if (this.kElasticity !== 0) return Math.floor((this.cost / this.kElasticity) * (1 - Math.E ** (-1 * this.kElasticity * amount)));
       // alternative form derived from L'Hopital to avoid division by 0
-      return Math.round(this.cost * amount);
+      return Math.floor(this.cost * amount);
     }
-    return Math.round(this.initCost * amount);
+    return Math.floor(this.initCost * amount);
   }
   /** get_amount(): credits in the bill, sheets in the stack. A multiplier for the cost, so 0 skips it */
   getAmount(_O: Thing): number {
@@ -175,7 +175,7 @@ class MaterialExport extends Export {
       // Station's ore redemption equipment is really goddamn good
       if (O.isType("/obj/item/stack/ore")) amount *= 0.8;
     }
-    return Math.round(amount / MINERAL_MATERIAL_AMOUNT);
+    return Math.floor(amount / MINERAL_MATERIAL_AMOUNT);
   }
 }
 
@@ -207,7 +207,7 @@ class PotencySeedExport extends SeedExport {
     const cost = super.getCost(O, categories, applyElastic);
     if (!cost) return 0;
     const potDiff = Number(O.potency ?? 0) - (discoveredPlants.get(O.type) ?? 0);
-    return Math.round(super.getCost(O, categories, applyElastic) * potDiff);
+    return Math.floor(super.getCost(O, categories, applyElastic) * potDiff);
   }
 }
 
@@ -221,7 +221,7 @@ class ReagentDispenserExport extends Export {
   override getCost(O: Thing, categories: number, applyElastic: boolean) {
     const D = O as Thing & { reagents: { total: number; maxVolume: number } };
     const ratio = D.reagents.total / D.reagents.maxVolume;
-    return super.getCost(O, categories, applyElastic) + Math.round(this.contentsCost * ratio);
+    return super.getCost(O, categories, applyElastic) + Math.floor(this.contentsCost * ratio);
   }
 }
 

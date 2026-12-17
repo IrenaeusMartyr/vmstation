@@ -25,6 +25,8 @@ import { messageAdmins } from "../announce";
 
 /** DAMAGE_PRECISION */
 export const DAMAGE_PRECISION = 0.1;
+/** Deciseconds after a blow to the stamina before it starts to come back */
+const STAMINA_REGEN_BLOCK_TIME = 10 * 10;
 export const BODYPART_ORGANIC = 1;
 export const BODYPART_ROBOTIC = 2;
 export const BODYPART_NOT_DISABLED = 0;
@@ -150,6 +152,7 @@ export interface BodypartOwner extends Mob {
   health: number;
   updateHealth(): void;
   updateStamina(): void;
+  stamRegenStartTime: number;
   updateMobility(): void;
   updateIcon(): void;
   updateHud(): void;
@@ -344,6 +347,7 @@ export class Bodypart extends Item {
       this.owner.updateHealth();
       if (stamina > DAMAGE_PRECISION) {
         this.owner.updateStamina();
+        this.owner.stamRegenStartTime = world.time + STAMINA_REGEN_BLOCK_TIME;
         changed = true;
       }
     }
@@ -778,6 +782,7 @@ export class ArmPart extends Bodypart {
     if (C.handcuffed) {
       const cuffs = C.handcuffed;
       C.handcuffed = null;
+      world.events.emit("clearMoodEvent", C, "handcuffed");
       cuffs.forceMove(this.getTurf());
     }
     const gloves = C.slots?.gloves;
@@ -830,7 +835,7 @@ export class HeadPart extends Bodypart {
   /** The current occupant */
   brainmob: (Mob & { container?: unknown; health?: number; suiciding?: boolean }) | null = null;
   /** The brain organ */
-  brain: (Item & { brainmob: Mob | null; suicided?: boolean; brainDeath?: boolean; decoyOverride?: boolean; maxHealth?: number; setOrganDamage?(d: number): void }) | null = null;
+  brain: (Item & { brainmob: Mob | null; suicided?: boolean; brainDeath?: boolean; decoyOverride?: boolean; maxHealth: number; setDamage(d: number): void }) | null = null;
   eyes: (Item & { eyeIconState?: string; eyeColor?: string }) | null = null;
   ears: Item | null = null;
   tongue: Item | null = null;
@@ -926,7 +931,7 @@ export class HeadPart extends Bodypart {
         // ghetto surgery can damage the brain
         if (violentRemoval && prob(rand(80, 100))) {
           user?.toChat(`<span class='warning'>${escapeHtml(brain.name)} was damaged in the process!</span>`);
-          brain.setOrganDamage?.(brain.maxHealth ?? 0);
+          brain.setDamage(brain.maxHealth);
         }
         brain.forceMove(T);
         this.brain = null;

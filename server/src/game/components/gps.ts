@@ -151,7 +151,7 @@ export class GpsItemComponent extends GpsComponent {
 /** Distance, bearing and compass direction between two turfs on one level */
 function signalBearing(signal: Record<string, unknown>, curr: Turf, pos: Turf) {
   signal.dist = Math.max(distance(curr, pos), 0);
-  signal.degrees = Math.round(getAngle(curr, pos));
+  signal.degrees = Math.floor(getAngle(curr, pos));
   const direction = dir2text(dirTo(curr.x, curr.y, pos.x, pos.y)).toUpperCase();
   if (!direction) {
     signal.direction = "CENTER";

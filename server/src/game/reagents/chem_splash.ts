@@ -56,7 +56,7 @@ export function chemSplash(epicenter: Turf, range: number, reactants: Reagents[]
       const d = Math.max(1, Math.max(Math.abs(t.x - epicenter.x), Math.abs(t.y - epicenter.y)));
       holder.reaction(a, ReagentMethod.Touch, 0.5 / 2 ** d);
     }
-    if (extraHeat >= 300) world.events.emit("heatSource", t, extraHeat * 2);
+    if (extraHeat >= 300) world.events.emit("hotspotExpose", t, extraHeat * 2, 5);
   }
   return true;
 }

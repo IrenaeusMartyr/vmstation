@@ -52,3 +52,4 @@ export function getLumcount(t: Turf, minlum = 0, maxlum = 1): number {
   total = (total - minlum) / (maxlum - minlum);
   return Math.min(1, Math.max(0, total));
 }
+world.lumcount = (T) => getLumcount(T);

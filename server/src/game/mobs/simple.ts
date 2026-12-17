@@ -90,7 +90,7 @@ export class SimpleAnimal extends Living {
   }
   private awakeAndUp(): boolean {
     const now = Date.now();
-    return this.unconsciousUntil <= now && this.sleepingUntil <= now && this.paralyzedUntil <= now && this.stunnedUntil <= now && this.knockdownUntil <= now && !this.stat && !this.resting;
+    return this.unconsciousUntil <= now && this.sleepingUntil <= now && !this.isParalyzed() && this.stunnedUntil <= now && this.knockdownUntil <= now && !this.stat && !this.resting;
   }
   override get mobilityMove(): boolean {
     return !this.mobilityMoveCleared && this.awakeAndUp() && !this.buckledTo;

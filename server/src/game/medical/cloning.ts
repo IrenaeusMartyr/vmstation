@@ -32,7 +32,7 @@ import { economyFlags, getAccount, departmentBudgets, type Account } from "../ec
 import { damnationTypeOf, isHellbound } from "../antag/devil";
 import { gameOptions } from "../gamemodes/game_options";
 import { minds, type Mind } from "../mind";
-import { roundstartRaces } from "../mobs/species";
+import { roundstartRaces, type Species } from "../mobs/species";
 import { prompts } from "../input";
 import { pollGhostCandidates } from "../ghost_poll";
 import { link, openUI, updateUIs, type UIHost } from "../ui";
@@ -70,7 +70,8 @@ export interface CloneFields {
   UI: string;
   SE: Map<string, string>;
   blood_type: string;
-  mrace: string;
+  /** The species, with what it carries over to a clone, or only its type */
+  mrace: Species | string;
   features: Record<string, string>;
   factions: string[];
   /** Quirk name to its clone_data() */
@@ -206,7 +207,7 @@ export class ClonePod extends Machinery {
       if (this.efficiency > 5) out.push("<span class='notice'>Pod has been upgraded to support autoprocessing and apply beneficial mutations.</span>");
     }
     if (this.mess) out.push("It's filled with blood and viscera. You swear you can see it moving...");
-    if (this.isOperational() && this.occupant && this.occupant.stat !== Stat.Dead) out.push(`Current clone cycle is ${Math.round(this.getCompletion())}% complete.`);
+    if (this.isOperational() && this.occupant && this.occupant.stat !== Stat.Dead) out.push(`Current clone cycle is ${Math.floor(this.getCompletion())}% complete.`);
     return out;
   }
 
@@ -221,7 +222,7 @@ export class ClonePod extends Machinery {
   }
 
   /** growclone(): a body for the record, the mind put in it (unless it's to be empty) */
-  growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, mindref: Mind | null, lastDeath: number, mrace: string, features: Record<string, string>, factions: string[], quirks: Map<string, unknown>, insurance: Account | null, traumas: BrainTrauma[], empty: boolean): CloningResult {
+  growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, mindref: Mind | null, lastDeath: number, mrace: Species | string, features: Record<string, string>, factions: string[], quirks: Map<string, unknown>, insurance: Account | null, traumas: BrainTrauma[], empty: boolean): CloningResult {
     if (this.panelOpen) return CloningResult.None;
     if (this.mess || this.attempting) return CloningResult.None;
     if (!empty) {
@@ -276,11 +277,11 @@ export class ClonePod extends Machinery {
   }
 
   /** The body grown from the DNA, maimed and kept unconscious in the pod, with any genetic drift from its parts */
-  protected startBody(clonename: string, ui: string, mutationIndex: Map<string, string>, mrace: string, features: Record<string, string>, checkRadImmune: boolean) {
+  protected startBody(clonename: string, ui: string, mutationIndex: Map<string, string>, mrace: Species | string, features: Record<string, string>, checkRadImmune: boolean) {
     this.attempting = true;
     this.countdown?.start();
     const H = world.spawn<Human>("/mob/living/carbon/human", this);
-    hardsetDna(H, { ui, mutationIndex, newrealName: H.realName, speciesId: mrace, newfeatures: features });
+    hardsetDna(H, { ui, mutationIndex, newrealName: H.realName, species: mrace, newfeatures: features });
     // Species that can't mutate get no drift (the experimental pod never checks)
     if (!checkRadImmune || !H.hasTrait(Trait.RadImmune)) {
       if (this.efficiency > 2) getDNA(H).removeMutationGroup([...notGoodMutations, ...badMutations]);
@@ -612,7 +613,7 @@ export class ExperimentalClonePod extends ClonePod {
   override type = "/obj/machinery/clonepod/experimental";
   override internalRadio = false;
 
-  override growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, _mindref: Mind | null, _lastDeath: number, mrace: string, features: Record<string, string>, factions: string[]): CloningResult {
+  override growClone(clonename: string, ui: string, mutationIndex: Map<string, string>, _mindref: Mind | null, _lastDeath: number, mrace: Species | string, features: Record<string, string>, factions: string[]): CloningResult {
     if (this.panelOpen) return CloningResult.None;
     if (this.mess || this.attempting) return CloningResult.None;
     const H = this.startBody(clonename, ui, mutationIndex, mrace, features, false);
@@ -1118,8 +1119,8 @@ export class CloningConsole extends Computer implements UIHost {
     const storedDna = (L as (Living & { storedDna?: { uniqueEnzymes: string; uniIdentity: string; mutationIndex: Map<string, string>; bloodType: string; features: Record<string, string>; speciesId: string } }) | null)?.storedDna;
     const dna = dnaHolder ? (() => {
       const D = getDNA(dnaHolder!);
-      return { uniqueEnzymes: D.uniqueEnzymes, uniIdentity: D.uniIdentity, mutationIndex: D.mutationIndex, bloodType: D.bloodType, features: dnaHolder!.features, speciesId: dnaHolder!.speciesId, dnaDatum: D };
-    })() : storedDna ? { ...storedDna, dnaDatum: null } : null;
+      return { uniqueEnzymes: D.uniqueEnzymes, uniIdentity: D.uniIdentity, mutationIndex: D.mutationIndex, bloodType: D.bloodType, features: dnaHolder!.features, species: dnaHolder!.species as Species | string };
+    })() : storedDna ? { ...storedDna, species: storedDna.speciesId as Species | string } : null;
     if (!L || !dna) {
       this.scantemp = "<font class='bad'>Unable to locate valid genetic data.</font>";
       this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
@@ -1150,11 +1151,9 @@ export class CloningConsole extends Computer implements UIHost {
       this.playSound("sound/machines/terminal_prompt_deny.ogg", 50, false);
       return;
     }
-    // The species is kept, so one that holds state isn't deleted with the body
-    if (dna.dnaDatum) dna.dnaDatum.deleteSpecies = false;
     const R: CloneRecord = {
       fields: {
-        mrace: dna.speciesId || pick(roundstartRaces()).id,
+        mrace: dna.species || pick(roundstartRaces()).id,
         name: L.realName,
         id: crypto.createHash("md5").update(L.realName).digest("hex").slice(1, 5),
         UE: dna.uniqueEnzymes,

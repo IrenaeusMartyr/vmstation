@@ -87,7 +87,7 @@ export class NuclearChallenge extends Item {
       uplinks.push(uplink);
     }
     let tcToDistribute = CHALLENGE_TELECRYSTALS;
-    const tcPerNukie = Math.round(tcToDistribute / (orphans.length + uplinks.length));
+    const tcPerNukie = Math.floor(tcToDistribute / (orphans.length + uplinks.length));
     for (const uplink of uplinks) {
       uplink.telecrystals += tcPerNukie;
       tcToDistribute -= tcPerNukie;

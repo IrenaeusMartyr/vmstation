@@ -417,11 +417,9 @@ export class Living extends Mob {
     if (update) this.updateHealth();
     return amount;
   }
-  adjustStaminaLoss(amount: number, update = true) {
-    if (this.hasTrait(Trait.Godmode)) return 0;
-    this.staminaLoss = Math.max(0, Math.min(this.staminaLoss + amount, 120));
-    if (update) this.updateStamina();
-    return amount;
+  /** adjustStaminaLoss(): only carbons tire */
+  adjustStaminaLoss(_amount: number, _update = true) {
+    return 0;
   }
   /**
    * show_message(): a message seen or heard, or the alternative when that sense is out (nothing if there is none).
@@ -550,11 +548,7 @@ export class Living extends Mob {
   }
 
   /** setStaminaLoss() */
-  setStaminaLoss(amount: number) {
-    if (this.hasTrait(Trait.Godmode)) return;
-    this.staminaLoss = amount;
-    this.updateStamina();
-  }
+  setStaminaLoss(_amount: number) {}
 
   /** fully_heal(): everything mended and cured; an admin's also grows back what's missing */
   fullyHeal(_adminRevive = false) {
@@ -606,13 +600,8 @@ export class Living extends Mob {
   /** update_damage_hud(): the damage fullscreens. Carbons and slimes have them */
   updateDamageHud() {}
 
-  updateStamina() {
-    if (this.getStaminaLoss() >= 100 && !this.hasTrait(Trait.StunImmune)) {
-      if (this.knockdownUntil < Date.now()) this.toChat("<span class='notice'>You're too exhausted to keep going...</span>");
-      this.knockdown(100);
-    }
-    this.updateHud();
-  }
+  /** update_stamina() */
+  updateStamina() {}
 
   updateStat() {
     if (this.stat === Stat.Dead) return;
@@ -671,7 +660,7 @@ export class Living extends Mob {
     const buckleLying = this.buckledTo?.buckleLying ?? -1;
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && this.stat === Stat.Conscious && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
-    const canStand = conscious && this.knockdownUntil <= now && !chokehold && this.paralyzedUntil <= now && (this.getLegIgnore() || this.getNumLegs() > 0) && !(this.buckledTo && buckleLying);
+    const canStand = conscious && this.knockdownUntil <= now && !chokehold && !this.isParalyzed() && (this.getLegIgnore() || this.getNumLegs() > 0) && !(this.buckledTo && buckleLying);
     if (buckleLying !== -1 ? buckleLying : !canStand || this.resting) {
       if (buckleLying !== -1) this.lying = buckleLying;
       this.lying ||= pick([90, 270]);
@@ -711,7 +700,7 @@ export class Living extends Mob {
     const now = Date.now();
     if (this.stat !== Stat.Conscious) return true;
     if (this.stasisFrom) return true;
-    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now) return true;
+    if (this.stunnedUntil > now || this.isParalyzed() || this.unconsciousUntil > now || this.sleepingUntil > now) return true;
     if (!ignoreRestraints && this.restrained(ignoreGrab)) return true;
     return false;
   }
@@ -719,7 +708,7 @@ export class Living extends Mob {
   override canMove() {
     if (!super.canMove()) return false;
     const now = Date.now();
-    if (this.stunnedUntil > now || this.paralyzedUntil > now || this.unconsciousUntil > now || this.sleepingUntil > now) return false;
+    if (this.stunnedUntil > now || this.isParalyzed() || this.unconsciousUntil > now || this.sleepingUntil > now) return false;
     if (this.immobilizedUntil > now) return false;
     if (this.stasisFrom) return false;
     // IsFrozen(): stuck in a freon ice cube
@@ -831,7 +820,7 @@ export class Living extends Mob {
   /** IsStun() || IsParalyzed() end a do_after */
   protected override doAfterStunned(): boolean {
     const now = Date.now();
-    return this.stunnedUntil > now || this.paralyzedUntil > now;
+    return this.stunnedUntil > now || this.isParalyzed();
   }
 
   /** take_bodypart_damage(): no bodyparts to pick from */
@@ -932,6 +921,10 @@ export class Living extends Mob {
     this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
+  }
+  /** IsParalyzed(): a carbon too exhausted to keep going counts, unless told otherwise */
+  isParalyzed(_includeStamcrit = true): boolean {
+    return this.paralyzedUntil > Date.now();
   }
   /** AdjustAllImmobility(): shortens (or lengthens) every running stun, knockdown, immobilization and paralysis */
   adjustAllImmobility(ds: number) {
@@ -1076,6 +1069,7 @@ export class Living extends Mob {
     if (this.onFire) {
       this.onFire = false;
       this.fireStacks = 0;
+      world.events.emit("clearMoodEvent", this, "on_fire");
       this.updateIcon();
     }
   }
@@ -1419,11 +1413,9 @@ export class Living extends Mob {
   }
 
   /** Standing in fire (or a hot enough room) sets you on fire */
-  override fireAct(temp: number, volume: number) {
-    if (temp > 373 && !this.hasTrait(Trait.ResistHeat)) {
-      this.adjustFireStacks(1);
-      this.igniteMob();
-    }
+  override fireAct(_temp: number, _volume: number) {
+    this.adjustFireStacks(3);
+    this.igniteMob();
   }
 
   // ---- death and revival ----
@@ -1598,13 +1590,11 @@ export class Living extends Mob {
   override life(seconds: number) {
     if (this.destroyed) return;
     if (this.movementType & MovementType.Flying && !(this.movementType & MovementType.Floating)) this.float(true);
-    const now = Date.now();
     if (this.stat !== Stat.Dead) {
       // Crit = slowly suffocating. Old school ss13 style
       if (this.stat === Stat.SoftCrit || this.stat === Stat.Unconscious) {
         if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoCritDamage)) this.adjustOxyLoss(1);
       }
-      if (this.getStaminaLoss() > 0 && this.knockdownUntil < now) this.adjustStaminaLoss(-3 * seconds);
       this.handleFire(seconds);
       this.tickDeafness(seconds);
       this.updateHealth();
@@ -2580,7 +2570,7 @@ export class Living extends Mob {
     const now = Date.now();
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || this.stat === Stat.SoftCrit) && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
-    return this.paralyzedUntil <= now && this.stunnedUntil <= now && conscious && !chokehold && !this.restrained() && this.getNumArms() > 0;
+    return !this.isParalyzed() && this.stunnedUntil <= now && conscious && !chokehold && !this.restrained() && this.getNumArms() > 0;
   }
 
   /**
@@ -2593,7 +2583,7 @@ export class Living extends Mob {
     const softcrit = this.stat === Stat.SoftCrit;
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || softcrit) && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
-    return this.immobilizedUntil <= now && this.stunnedUntil <= now && conscious && this.paralyzedUntil <= now && !this.buckledTo && (!softcrit || !this.pulledBy) && !chokehold && !this.hasTrait("frozen" as Trait) && !this.stasisFrom && (this.getNumArms() > 0 || this.getLegIgnore() || this.getNumLegs() > 0);
+    return this.immobilizedUntil <= now && this.stunnedUntil <= now && conscious && !this.isParalyzed() && !this.buckledTo && (!softcrit || !this.pulledBy) && !chokehold && !this.hasTrait("frozen" as Trait) && !this.stasisFrom && (this.getNumArms() > 0 || this.getLegIgnore() || this.getNumLegs() > 0);
   }
 
   /** singularity_act(): gibbed, and worth twenty */

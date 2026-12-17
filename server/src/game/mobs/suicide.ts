@@ -73,7 +73,7 @@ export function canSuicide(M: Living): boolean {
 /** MOBILITY_USE: not paralyzed, stunned or choked, and with arms */
 function canUseItems(C: Carbon): boolean {
   const now = Date.now();
-  if (C.paralyzedUntil > now || C.stunnedUntil > now) return false;
+  if (C.isParalyzed() || C.stunnedUntil > now) return false;
   if (C.pulledBy instanceof Living && C.pulledBy.grabState >= GRAB_KILL) return false;
   return C.getNumArms() > 0;
 }

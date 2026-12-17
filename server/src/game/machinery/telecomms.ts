@@ -906,7 +906,7 @@ export class ServerMonitor extends Computer implements UIHost {
       dat += `<center>${href("[Main Menu]", { operation: "mainmenu" })}     ${href("[Refresh]", { operation: "refresh" })}</center>`;
       dat += `<br>Current Network: ${e(this.network)}`;
       dat += `<br>Selected Server: ${e(String(S.mapId))}`;
-      if (S.totaltraffic >= 1024) dat += `<br>Total recorded traffic: ${Math.round(S.totaltraffic / 1024)} Terrabytes<br><br>`;
+      if (S.totaltraffic >= 1024) dat += `<br>Total recorded traffic: ${Math.floor(S.totaltraffic / 1024)} Terrabytes<br><br>`;
       else dat += `<br>Total recorded traffic: ${S.totaltraffic} Gigabytes<br><br>`;
       dat += "Stored Logs: <ol>";
       let i = 0;

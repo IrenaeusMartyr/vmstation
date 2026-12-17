@@ -444,7 +444,7 @@ export class Pda extends Item implements UIHost {
       case "Return":
         if (this.mode <= 9) this.mode = 0;
         else {
-          this.mode = Math.round(this.mode / 10);
+          this.mode = Math.floor(this.mode / 10);
           // Fix for cartridges: redirects to the hub
           if (this.mode === 4 || this.mode === 5) this.mode = 0;
         }

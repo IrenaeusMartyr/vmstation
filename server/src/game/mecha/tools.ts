@@ -258,7 +258,7 @@ export class MechClamp extends MechEquipment {
       const user = c.occupant!;
       if (user.intent === Intent.Harm) {
         M.takeOverallDamage(this.damForce);
-        M.adjustOxyLoss(Math.round(this.damForce / 2));
+        M.adjustOxyLoss(Math.floor(this.damForce / 2));
         M.updateHealth();
         target.visibleMessage(`<span class='danger'>${e(c.name)} squeezes ${e(target.name)}!</span>`, `<span class='userdanger'>${e(c.name)} squeezes you!</span>`, "<span class='italics'>You hear something crack.</span>");
         logCombat(user, M, "attacked", this.name, `(INTENT: ${String(user.intent).toUpperCase()}) (DAMTYPE: ${this.damtype.toUpperCase()})`);
@@ -290,7 +290,7 @@ export class MechKillClamp extends MechClamp {
       if (user.intent === Intent.Harm) {
         if (this.realClamp) {
           M.takeOverallDamage(this.damForce);
-          M.adjustOxyLoss(Math.round(this.damForce / 2));
+          M.adjustOxyLoss(Math.floor(this.damForce / 2));
           M.updateHealth();
           target.visibleMessage(`<span class='danger'>${e(c.name)} destroys ${e(target.name)} in an unholy fury!</span>`, `<span class='userdanger'>${e(c.name)} destroys you in an unholy fury!</span>`);
           logCombat(user, M, "attacked", this.name, `(INTENT: ${String(user.intent).toUpperCase()}) (DAMTYPE: ${this.damtype.toUpperCase()})`);

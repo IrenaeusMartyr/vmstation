@@ -213,7 +213,7 @@ export class HolodeckComputer extends Computer implements UIHost {
       for (const T of [...this.linked.turfs]) {
         if (prob(30)) doSparks(2, true, T);
         T.exAct(3);
-        world.events.emit("heatSource", T, 1000);
+        world.events.emit("hotspotExpose", T, 1000, 500, true);
       }
     }
     if (!this.emagged) for (const item of [...this.spawned]) if (!item.getTurf() || item.getTurf()!.area !== this.linked) this.derez(item, false);
@@ -369,7 +369,7 @@ export class HolodeckSparks extends HolodeckEffect {
     const T = this.getTurf();
     if (T) {
       doSparks(3, true, T);
-      world.events.emit("heatSource", T, 5000);
+      world.events.emit("hotspotExpose", T, 50000, 50000, true);
     }
     return null;
   }

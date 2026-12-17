@@ -332,3 +332,13 @@ export function roman(n: number): string {
 const DIR_TEXT: Readonly<Record<number, string>> = { 1: "north", 2: "south", 4: "east", 8: "west", 5: "northeast", 9: "northwest", 6: "southeast", 10: "southwest", 16: "up", 32: "down" };
 /** dir2text() */
 export const dir2text = (dir: number) => DIR_TEXT[dir] ?? "";
+
+/** circlerangeturfs(): the turfs within a radius, rounder than a square */
+export function circleRangeTurfs(center: Turf, radius: number): Turf[] {
+  const rsq = radius * (radius + 0.5);
+  return [...world.turfsInRange(center, Math.floor(radius))].filter((T) => (T.x - center.x) ** 2 + (T.y - center.y) ** 2 <= rsq);
+}
+/** circleviewturfs(): those of them in view of the centre */
+export function circleViewTurfs(center: Turf, radius: number): Turf[] {
+  return circleRangeTurfs(center, radius).filter((T) => world.inView(center, T, Math.floor(radius)));
+}
