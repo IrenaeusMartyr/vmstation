@@ -231,7 +231,7 @@ class TickerSubsystem extends Subsystem {
     }
     this.roundId = (await db.newRound()) || this.roundId + 1;
     setRoundLog(this.roundId);
-    void db.pruneConnectionLog(settings.logs.retentionDays).catch(() => undefined);
+    void db.pruneOldRounds();
     info(`setting up round ${this.roundId} with ${ready.length} ready players, mode ${mode.name}`);
     log(LogCategory.Game, `round ${this.roundId} starting, mode ${mode.name}`);
     if (this.hideMode) {

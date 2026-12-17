@@ -59,7 +59,7 @@
 </p>
 <pre>wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/install/installation-wizard.sh
 bash installation-wizard.sh</pre>
-<p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game, asks for the settings, shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
+<p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game, asks for the settings (<a href="#Discord_sign-in">VPN detection</a> among them), shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
 </p>
 <p>To get a simple server running first
 </p>
@@ -232,9 +232,14 @@ bash installation-wizard.sh</pre>
 <td>The address the game listens on. Leave it alone: with TRUST_PROXY set it is 127.0.0.1, so that only the tunnel or proxy on the same machine can reach the game, and with nothing in front it is every address the machine has. Set <tt>0.0.0.0</tt> only if your proxy is on another machine, and then firewall the port so that nothing else can reach it.
 </td></tr>
 <tr>
-<th><tt>LOG_RETENTION_DAYS</tt>
+<th><tt>LOG_RETENTION_DAYS, LOG_RETENTION_ROUNDS</tt>
 </th>
-<td>How many days of round logs to keep. 0, the default, keeps them all. See <a href="#Logs_and_privacy">Logs and privacy</a>.
+<td>How many days, and how many rounds, of logs to keep. 0, the default, keeps them all. See <a href="#Logs_and_privacy">Logs and privacy</a>.
+</td></tr>
+<tr>
+<th><tt>DB_RETENTION_DAYS, DB_RETENTION_ROUNDS</tt>
+</th>
+<td>The same for the database's records of past rounds. 0, the default, keeps them all. See <a href="#Logs_and_privacy">Logs and privacy</a>.
 </td></tr>
 <tr>
 <th><tt>SESSION_SECRET</tt>
@@ -245,6 +250,41 @@ bash installation-wizard.sh</pre>
 <th><tt>GIT_REPO</tt>
 </th>
 <td>The git repository that <tt>build/install/update-server.sh</tt> gets new versions of the game from. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_EMAIL</tt>
+</th>
+<td>Your email address, which turns on VPN detection. Empty, the default, is off. See <a href="#Discord_sign-in">Discord sign-in</a>.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_RATING_BAD</tt>
+</th>
+<td>How sure VPN detection must be before the admins are told, from 0 to 1. 0.9.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_SAVE_GOOD, IPINTEL_SAVE_BAD</tt>
+</th>
+<td>For how many hours the answer for an ordinary address and for a likely VPN is kept. 12 and 3.
+</td></tr>
+<tr>
+<th><tt>IPINTEL_DOMAIN</tt>
+</th>
+<td>The host that is asked, <tt>check.getipintel.net</tt>. Another one is only for those who pay the service for more answers.
+</td></tr>
+<tr>
+<th><tt>ANNOUNCE_ALTS</tt>
+</th>
+<td>Whether the players hear, without names, that somebody seems to be on a second account. On by default. The admins always hear.
+</td></tr>
+<tr>
+<th><tt>WHITELIST</tt>
+</th>
+<td>Discord user ids or userkeys with commas between them. With anybody on it, only they and the admins can connect.
+</td></tr>
+<tr>
+<th><tt>SECOND_CLICK_LIMIT, MINUTE_CLICK_LIMIT</tt>
+</th>
+<td>How many clicks count in a second and in a minute. 15 and 400; 0 is no limit. The rest are ignored, and the admins hear of whoever reaches the minute's. Admins have no limit.
 </td></tr>
 <tr>
 <th><tt>MAX_PLAYERS</tt>
@@ -330,7 +370,7 @@ bash installation-wizard.sh</pre>
 </li></ol>
 <p><b>Members only:</b> to let only the members of your own Discord server play, set <tt>VMSTATION_DISCORD_GUILD</tt> to its id (right click the server with Developer Mode on, Copy Server ID). <tt>VMSTATION_DISCORD_GUILD_INVITE</tt> puts its invite link on the sign-in page for those who aren't members yet, and with <tt>VMSTATION_DISCORD_GUILD_ROLE</tt> they must hold a certain role as well. Membership is checked when a player signs in and again every day: somebody still playing when their check runs out is sent back to the sign-in page, which checks it again, so a person removed from your Discord server is off the game within the day.
 </p><p><b>New accounts:</b> a banned player can make a new Discord account in a minute. <tt>VMSTATION_DISCORD_MIN_ACCOUNT_DAYS</tt> turns away accounts younger than the number of days you give it. That, or the members-only gate, is what makes a ban stick.
-</p><p><b>VPNs:</b> put an email address in <tt>VMSTATION_IPINTEL_EMAIL</tt> and the admins are told when somebody connects over what is likely a proxy or a VPN. The answer comes from getipintel.net, which wants an address it can write to and gets the IP address of everyone who connects, so your players should know. It answers 500 times a day for free; <tt>VMSTATION_IPINTEL_RATING_BAD</tt> is how sure it has to be.
+</p><p><b>VPNs:</b> put an email address in <tt>VMSTATION_IPINTEL_EMAIL</tt> and the admins are told when somebody connects over what is likely a proxy or a VPN. The answer comes from getipintel.net, which wants an address it can write to and gets the IP address of everyone who connects, so your players should know. It answers 500 times a day for free; <tt>VMSTATION_IPINTEL_RATING_BAD</tt> is how sure it has to be. Nobody is turned away for it. The installation wizard and <tt>tools/setup_env.py</tt> ask whether you want it, and for its settings; on a server that is already running, run the wizard's settings step again and restart the game.
 </p><p><b>Alts:</b> the admins are told when an account shares its browser or its address with another. Everybody else only hears that somebody is suspected to be an alt, without names, and <tt>VMSTATION_ANNOUNCE_ALTS=false</tt> turns that off.
 </p><p><b>Donations:</b> <tt>VMSTATION_XMR_WALLET</tt> puts a link to your Monero address on the sign-in page.
 </p>
@@ -455,16 +495,18 @@ sudo build/install/install-service.sh
 <li> <b>logs</b> - one folder for each day and each round, if you want to keep them. See below for how long they are kept.
 </li></ul>
 <h2><span class="mw-headline" id="Logs_and_privacy">Logs and privacy</span></h2>
-<p>Each round writes to its own folder, <tt>logs/&lt;day&gt;/round-&lt;number&gt;</tt>. Folders more than two days old are compressed where they lie (the in-game log browser and the admin panel still read them). <tt>VMSTATION_LOG_RETENTION_DAYS</tt> deletes the folders older than the number of days you give it; left at 0, they are kept for good. <tt>VMSTATION_LOG_ROUND_MAX_MB</tt> (512) is the most one round may write, so that nothing a player does can fill the disk.
+<p>Each round writes to its own folder, <tt>logs/&lt;day&gt;/round-&lt;number&gt;</tt>. Folders more than two days old are compressed where they lie (the in-game log browser and the admin panel still read them). <tt>VMSTATION_LOG_RETENTION_DAYS</tt> deletes the folders older than the number of days you give it, and <tt>VMSTATION_LOG_RETENTION_ROUNDS</tt> all but that many of the newest rounds'; left at 0, they are kept for good. <tt>VMSTATION_LOG_ROUND_MAX_MB</tt> (512) is the most one round may write, so that nothing a player does can fill the disk.
+</p><p>The database keeps records of past rounds too: the rounds themselves, deaths, statistics, population counts and connections. <tt>VMSTATION_DB_RETENTION_DAYS</tt> and <tt>VMSTATION_DB_RETENTION_ROUNDS</tt> limit them in the same way. With both set, whatever is past either goes, and the round being played counts as one. The old ones are deleted as a round starts, and only a backup brings them back. Bans, notes, characters, playtime, polls, the library and the admin log are always kept.
 </p><p><b>Players' network addresses</b> are personal data, and the game keeps them away from where they are not needed:
 </p>
 <ul><li> In the logs they are written to <tt>address.log</tt> in the round's folder, apart from <tt>game.log</tt>. Every admin can read the round's logs; only those with BAN rights are shown address.log.
 </li>
 <li> A player's own browser is no longer told its address.
 </li>
-<li> With a database, each connection's address is kept in the connection_log table, for bans by address. VMSTATION_LOG_RETENTION_DAYS clears its old rows along with the old log folders.
+<li> With a database, each connection's address is kept in the connection_log table, for bans by address. VMSTATION_LOG_RETENTION_DAYS clears its old rows along with the old log folders, and so do the two DB_RETENTION settings.
 </li></ul>
-<p>Some things are fetched by each player's browser straight from somebody else's server, which then sees that player's address: Discord (their avatar picture), YouTube (the jukebox's embedded player, when one is playing), and whatever host an admin's music comes from. <tt>VMSTATION_MUSIC_HOSTS</tt> keeps admin music to the hosts you list. Say so in your rules or a privacy note, if the law where you live asks for one.
+<p>With <a href="#Discord_sign-in">VPN detection</a> on, the server sends the address of everybody who connects to getipintel.net, along with your email address, and keeps the answers in the ipintel table. It is off until you turn it on.
+</p><p>Some things are fetched by each player's browser straight from somebody else's server, which then sees that player's address: Discord (their avatar picture), YouTube (the jukebox's embedded player, when one is playing), and whatever host an admin's music comes from. <tt>VMSTATION_MUSIC_HOSTS</tt> keeps admin music to the hosts you list. Say so in your rules or a privacy note, if the law where you live asks for one.
 </p>
 <h2><span class="mw-headline" id="DNS_records">DNS records</span></h2>
 <p>The whole game (the site, the sign-in, the wiki and the game's WebSocket) is one web address on one port, so a domain needs very little. Say your domain is <i>example.org</i> and the game should be at <i>ss13.example.org</i>.</p>

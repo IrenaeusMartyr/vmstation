@@ -71,7 +71,8 @@ class Questionnaire:
     def set(self, key, value):
         self.answers[PREFIX + key] = value
 
-    def ask(self, key, question, fallback="", secret=False, check=None):
+    def ask(self, key, question, fallback="", secret=False, check=None, optional=False):
+        """optional: the answer may be nothing, which takes a - once there is a value for Enter to keep"""
         shown = self.default(key, fallback)
         if key in self.given:
             return shown
@@ -80,8 +81,12 @@ class Questionnaire:
                 hint = " [keep the current one]" if shown else ""
                 value = getpass.getpass(f"{question}{hint}: ")
             else:
-                hint = f" [{shown}]" if shown else ""
+                none = ", - for none" if optional else ""
+                hint = f" [{shown}{none}]" if shown else ""
                 value = input(f"{question}{hint}: ").strip()
+                if optional and value == "-":
+                    self.set(key, "")
+                    return ""
             if not value:
                 value = shown
             if check and value and not check(value):
@@ -137,6 +142,43 @@ def digits(v):
     return v.isdigit()
 
 
+def is_email(v):
+    return bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", v))
+
+
+def is_host(v):
+    return bool(re.fullmatch(r"([A-Za-z0-9-]+\.)+[A-Za-z0-9-]+", v))
+
+
+def is_share(v):
+    """Above 0, and 1 at most"""
+    return bool(re.fullmatch(r"[0-9]*\.?[0-9]+", v)) and 0 < float(v) <= 1
+
+
+def is_hours(v):
+    return bool(re.fullmatch(r"[0-9]*\.?[0-9]+", v)) and float(v) > 0
+
+
+def vpn_detection(q):
+    section("VPN detection")
+    print("The admins can be told when somebody connects over what is likely a proxy or a VPN. Nobody is turned away for it.")
+    print("It asks getipintel.net, which gets the IP address of everybody who connects, and an email address of yours")
+    print("that it can write to. Tell your players, if the law where you live asks for it.")
+    on = bool(q.default("IPINTEL_EMAIL"))
+    if "IPINTEL_EMAIL" not in q.given:
+        on = q.yes("Turn VPN detection on?", on)
+    if not on:
+        q.set("IPINTEL_EMAIL", "")
+        return
+    while not q.ask("IPINTEL_EMAIL", "Your email address, for getipintel.net", check=is_email):
+        print("  It doesn't work without one.")
+    q.ask("IPINTEL_RATING_BAD", "How sure must it be before the admins are told? (above 0, up to 1; 0.9 is 90%)", check=is_share)
+    print("An answer is kept for a while, as the free service gives 500 a day.")
+    q.ask("IPINTEL_SAVE_GOOD", "Hours to keep the answer for an ordinary address", check=is_hours)
+    q.ask("IPINTEL_SAVE_BAD", "Hours to keep the answer for a likely VPN", check=is_hours)
+    q.ask("IPINTEL_DOMAIN", "The service's host name (another one only if you pay them for more answers)", check=is_host)
+
+
 def run(q):
     section("The server")
     q.ask("SERVER_NAME", "Server name, shown on the sign-in page")
@@ -163,7 +205,7 @@ def run(q):
     if q.yes("Only let members of your Discord server play?", bool(q.default("DISCORD_GUILD"))):
         print("  Turn on Developer Mode in Discord (Settings > Advanced), then right-click your server > Copy Server ID.")
         q.ask("DISCORD_GUILD", "The Discord server's id", check=digits)
-        q.ask("DISCORD_GUILD_INVITE", "Its invite link, shown on the sign-in page (empty for none)", check=is_url)
+        q.ask("DISCORD_GUILD_INVITE", "Its invite link, shown on the sign-in page (empty for none)", check=is_url, optional=True)
         if q.yes("Must they also have a role?", bool(q.default("DISCORD_GUILD_ROLE"))):
             print("  Server Settings > Roles, right-click the role > Copy Role ID.")
             q.ask("DISCORD_GUILD_ROLE", "The role's id", check=digits)
@@ -176,6 +218,14 @@ def run(q):
     if not session or session.startswith("change-me") or len(session) < 32:
         q.set("SESSION_SECRET", secrets.token_urlsafe(48))
         print("A new session secret was generated.")
+
+    vpn_detection(q)
+
+    section("Second accounts")
+    print("The admins are told, with names, when an account shares its browser or its address with another.")
+    if "ANNOUNCE_ALTS" not in q.given:
+        announce = q.yes("Tell the players too, without names?", q.default("ANNOUNCE_ALTS") == "true")
+        q.set("ANNOUNCE_ALTS", "true" if announce else "false")
 
     section("Admins")
     admins = [a for a in q.default("ADMINS").split(",") if a.strip()]
@@ -214,10 +264,20 @@ def run(q):
         else:
             q.set("DB_ENABLED", "false")
 
+    section("Old rounds")
+    print("Every round leaves a folder of logs and, with a database, records of its deaths, statistics and connections.")
+    print("0 keeps them for good. With a number of days and of rounds, whatever is past either is deleted.")
+    print("Bans, notes, characters and playtime are always kept.")
+    q.ask("LOG_RETENTION_DAYS", "Logs: days to keep", check=digits)
+    q.ask("LOG_RETENTION_ROUNDS", "Logs: rounds to keep", check=digits)
+    q.ask("DB_RETENTION_DAYS", "Database: days to keep", check=digits)
+    q.ask("DB_RETENTION_ROUNDS", "Database: rounds to keep", check=digits)
+
     section("Links")
-    q.ask("LINK_DISCORD", "Discord invite for the link bar (empty to hide the button)", check=is_url)
+    q.ask("LINK_DISCORD", "Discord invite for the link bar (empty to hide the button)", check=is_url, optional=True)
     q.ask("LINK_RULES", "Rules page")
     q.ask("LINK_WIKI", "Wiki")
+    q.ask("XMR_WALLET", "Monero address for donations, linked on the sign-in page (empty for none)", optional=True)
 
     section("Allied servers")
     if q.yes("Will other servers message this one through the communications console?", bool(q.default("COMMS_KEY"))):

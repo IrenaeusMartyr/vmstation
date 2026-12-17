@@ -50,11 +50,15 @@ export interface AppSettings {
     protectLegacyAdmins: boolean; protectLegacyRanks: boolean;
     /** LOAD_LEGACY_RANKS_ONLY: ranks only from the settings, synced to the db */
     loadLegacyRanksOnly: boolean };
-  database: { enabled: boolean; host: string; port: number; user: string; database: string; prefix: string };
+  database: { enabled: boolean; host: string; port: number; user: string; database: string; prefix: string;
+    /** DB_RETENTION_DAYS and DB_RETENTION_ROUNDS: what the database keeps of past rounds, past either limit, is deleted; 0 keeps it */
+    retentionDays: number; retentionRounds: number };
   links: Record<string, string>;
   logs: {
     /** LOG_RETENTION_DAYS: round log folders (and connection_log rows) older than this are deleted; 0 keeps them */
     retentionDays: number;
+    /** LOG_RETENTION_ROUNDS: only this many of the newest rounds' log folders are kept; 0 keeps them */
+    retentionRounds: number;
     /** LOG_ROUND_MAX_MB: the most one round may write to its log folder; 0 for no limit */
     roundMaxMb: number;
   };
@@ -257,6 +261,8 @@ const num = (k: string, fallback: number) => {
   const v = Number(env(k, String(fallback)));
   return Number.isFinite(v) ? v : fallback;
 };
+/** How many whole days or rounds something is kept; 0 for no limit */
+const limit = (k: string) => Math.max(0, Math.ceil(num(k, 0)));
 const bool = (k: string, fallback: boolean) => {
   const v = env(k, String(fallback)).trim().toLowerCase();
   return v === "true" || v === "1" || v === "yes";
@@ -332,8 +338,9 @@ export function loadSettings(): AppSettings {
       user: env("DB_USER", "vmstation"),
       database: env("DB_NAME", "vmstation"),
       prefix: env("DB_PREFIX", "SS13_"),
+      retentionDays: limit("DB_RETENTION_DAYS"), retentionRounds: limit("DB_RETENTION_ROUNDS"),
     },
-    logs: { retentionDays: Math.max(0, num("LOG_RETENTION_DAYS", 0)), roundMaxMb: Math.max(0, num("LOG_ROUND_MAX_MB", 512)) },
+    logs: { retentionDays: limit("LOG_RETENTION_DAYS"), retentionRounds: limit("LOG_RETENTION_ROUNDS"), roundMaxMb: Math.max(0, num("LOG_ROUND_MAX_MB", 512)) },
     links: { wiki: env("LINK_WIKI"), sourceCode: env("LINK_SOURCE_CODE"), bugReport: env("LINK_BUG_REPORT"), rules: env("LINK_RULES"), discord: env("LINK_DISCORD"), xmr: env("XMR_WALLET") },
     game: {
       logTwitter: bool("LOG_TWITTER", false),

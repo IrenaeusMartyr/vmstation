@@ -137,7 +137,7 @@ Settings are Node-style `.env` files at the repository root, loaded in this orde
 `.env.local` is gitignored, put your secrets there. The quickest way to make it is the questionnaire:
 
 ```bash
-python3 tools/setup_env.py   # asks for the server, Discord, admins, database and links; writes .env.local
+python3 tools/setup_env.py   # asks for the server, Discord, VPN detection, admins, database, old rounds and links; writes .env.local
 ```
 
 It keeps an existing `.env.local`'s values as the defaults (and the old file as `.env.local.bak`), generates the
@@ -148,6 +148,15 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
 * **Only your Discord server's members:** `VMSTATION_DISCORD_GUILD` (the server's id) lets only its members sign in
   and play; `VMSTATION_DISCORD_GUILD_INVITE` shows its invite link on the sign-in page, and `VMSTATION_DISCORD_GUILD_ROLE`
   (a role id) must also be held. Membership is checked at sign-in and again once a day.
+* **VPN detection:** with an email address in `VMSTATION_IPINTEL_EMAIL`, the admins are told when somebody connects over
+  what is likely a proxy or a VPN. Nobody is turned away. It asks getipintel.net, which gets that email and the IP
+  address of everybody who connects, so tell your players. `VMSTATION_IPINTEL_RATING_BAD` is how sure it must be (0.9),
+  `VMSTATION_IPINTEL_SAVE_GOOD` and `VMSTATION_IPINTEL_SAVE_BAD` for how many hours an answer is kept, and
+  `VMSTATION_IPINTEL_DOMAIN` the service's host, for those who pay it for more than 500 answers a day. The installation
+  wizard and `tools/setup_env.py` ask for all of them.
+* **Second accounts:** the admins are told when an account shares its browser or address with another. The players hear
+  of it too, without names, unless `VMSTATION_ANNOUNCE_ALTS=false`.
+* **Whitelist:** with Discord ids or userkeys in `VMSTATION_WHITELIST`, only they and the admins can connect.
 * **Session secret:** `VMSTATION_SESSION_SECRET` signs every session and has no default. Production refuses to
   start without a random one of 32 characters or more (`openssl rand -hex 32`; `tools/setup_env.py` writes one).
 * **Admins:** `VMSTATION_ADMINS` is a list of `id:rank` pairs, where the id is a Discord user id (an exact Discord
@@ -167,11 +176,18 @@ session secret and comms key, and writes only what differs from `.env`. Or copy 
   account. Bans and kicks follow the Discord account, not the key.
 * **Database:** MariaDB. `build/setup-db.sh` creates the db + user and imports the schema,
   then set `VMSTATION_DB_ENABLED=true`. To bring an existing database up to date, import `server/database/schema.sql`
-  again: it only adds and renames columns (revision 1.3 renamed every `ckey` column to `userkey`). With the database off the game still runs (bans, playtime and
+  again: it only adds tables and columns and renames some (revision 1.3 renamed every `ckey` column to `userkey`, 1.4 added
+  the table of VPN answers). The installation wizard and `update-server.sh` do that themselves. With the database off the game still runs (bans, playtime and
   polls go to `server/data/runtime/memory-db.json`, prefs to json files).
+* **Old rounds:** nothing is deleted unless you ask for it. `VMSTATION_LOG_RETENTION_DAYS` and
+  `VMSTATION_LOG_RETENTION_ROUNDS` limit the log folders, `VMSTATION_DB_RETENTION_DAYS` and
+  `VMSTATION_DB_RETENTION_ROUNDS` the database's records of past rounds (rounds, deaths, statistics, population,
+  connections). With both, whatever is past either goes. Bans, notes, characters, playtime, polls, the library and the
+  admin log are always kept.
 * **Links:** wiki, rules, source code and the bug report url are the `VMSTATION_LINK_*` settings. A donation address goes in `VMSTATION_XMR_WALLET`.
 * **Game:** the bomb cap, poll playtime minimum, random events, the away mission list and how long the
-  gateway takes to warm up are in the game section of `.env`.
+  gateway takes to warm up are in the game section of `.env`. So are `VMSTATION_SECOND_CLICK_LIMIT` (15) and
+  `VMSTATION_MINUTE_CLICK_LIMIT` (400): clicks past them are ignored, except an admin's, and 0 is no limit.
 
 ## The map editor
 

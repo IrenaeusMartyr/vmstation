@@ -591,3 +591,11 @@ Tested by `test/fourteenth_round.test.ts`.
 | Right-clicking held and worn items in the HUD opens the menu (this is from vmstation) | ✅ | Also a cyborg's tools. The menu of something carried lists that alone, not the tile you stand on. |
 
 Tested by `test/fifteenth_round.test.ts`, and tried in the game with a browser.
+
+## Sixteenth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| VPN detection's parameters in the installation wizard | ✅ | `tools/setup_env.py` asks the wizard's questions about the settings, so both have them: on or off, the email address for getipintel.net, how sure it must be, how long answers are kept and the service's host. It says what is sent to whom before it asks. Also whether players hear of second accounts, and the Monero address. `-` clears an optional answer, which Enter only kept. |
+| The scripts, readme and wiki brought up to date with it | ✅ | `.env`, `.env.local.example`, the readme's settings, and the hosting guide's table of settings and its section on privacy. The whitelist and the click limits were missing from both and are there now. `update-server.sh` and the wizard already import the table it needs. |
+| How many days or rounds the database and the logs keep | ✅ | `VMSTATION_DB_RETENTION_DAYS` and `VMSTATION_DB_RETENTION_ROUNDS` are new, and `VMSTATION_LOG_RETENTION_ROUNDS` beside the `VMSTATION_LOG_RETENTION_DAYS` there was. All are 0, which keeps everything. The rounds, deaths, statistics, population counts and connections past either limit are deleted when a round starts; bans, notes, characters, playtime, polls, the library and the admin log never are. The questionnaire asks for them. The folders are tested by `test/security.test.ts`, and the database was tried on MariaDB 10.6 with the game's schema. |

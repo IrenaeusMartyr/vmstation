@@ -252,3 +252,5 @@ Welcome to /vm/station!
 - **tweak** right-click what you're holding or wearing for its menu.
 - **tweak** suicide is in the IC tab.
 - **bugfix** admins: the traitor panel button in the player panel works.
+- **rscadd** hosts: the installation wizard and the settings questionnaire ask about VPN detection, whether players hear of second accounts, and your Monero address. a dash clears an answer you gave before.
+- **rscadd** hosts: choose how many days or rounds of old logs and database records to keep. bans, notes, characters and playtime are never deleted.

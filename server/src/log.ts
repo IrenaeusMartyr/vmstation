@@ -17,6 +17,7 @@ let roundCapped = false;
 /** Day folders older than this are compressed in place */
 const COMPRESS_AFTER_DAYS = 2;
 const DAY_DIR = /^\d{4}-\d\d-\d\d$/;
+const ROUND_DIR = /^round-(\d+)$/;
 
 export function setRoundLog(roundId: number) {
   const day = new Date().toISOString().slice(0, 10);
@@ -34,12 +35,13 @@ export function setRoundLog(roundId: number) {
 }
 
 /**
- * The old rounds' folders: those past LOG_RETENTION_DAYS are deleted (0 keeps them for good), and the files of those
- * older than a couple of days are gzipped where they lie. Returns what it deleted and compressed
+ * The old rounds' folders: those past LOG_RETENTION_DAYS or LOG_RETENTION_ROUNDS are deleted (0 keeps them for good),
+ * and the files of those older than a couple of days are gzipped where they lie. Returns what it deleted and compressed
  */
-export function tidyLogs(root = LOG_DIR, now = Date.now(), retentionDays = settings.logs.retentionDays): { deleted: string[]; compressed: string[] } {
+export function tidyLogs(root = LOG_DIR, now = Date.now(), retentionDays = settings.logs.retentionDays, retentionRounds = settings.logs.retentionRounds): { deleted: string[]; compressed: string[] } {
   const done = { deleted: [] as string[], compressed: [] as string[] };
   if (!fs.existsSync(root)) return done;
+  if (retentionRounds > 0) done.deleted.push(...dropOldRounds(root, retentionRounds));
   for (const day of fs.readdirSync(root)) {
     if (!DAY_DIR.test(day)) continue;
     const age = (now - Date.parse(`${day}T00:00:00Z`)) / 86_400_000;
@@ -63,6 +65,22 @@ export function tidyLogs(root = LOG_DIR, now = Date.now(), retentionDays = setti
     }
   }
   return done;
+}
+
+/** Deletes all but the newest rounds' folders, and the days left empty. The round being played counts as one */
+function dropOldRounds(root: string, keep: number): string[] {
+  const rounds = fs.readdirSync(root).filter((day) => DAY_DIR.test(day)).flatMap((day) =>
+    fs.readdirSync(path.join(root, day)).filter((dir) => ROUND_DIR.test(dir)).map((dir) => ({ day, dir, id: Number(ROUND_DIR.exec(dir)![1]) })));
+  rounds.sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id);
+  const dropped: string[] = [];
+  for (const { day, dir } of rounds.slice(keep)) {
+    const full = path.join(root, day, dir);
+    if (full === currentDir) continue;
+    fs.rmSync(full, { recursive: true, force: true });
+    dropped.push(path.join(day, dir));
+    if (!fs.readdirSync(path.join(root, day)).length) fs.rmdirSync(path.join(root, day));
+  }
+  return dropped;
 }
 
 /** A log file's text, whether or not it has been compressed since */
