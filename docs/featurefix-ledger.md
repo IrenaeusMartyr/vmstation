@@ -650,3 +650,10 @@ Are all the sounds ported faithfully? The files were, and nearly every place tha
 Not ported, on purpose: the voices of moths and felinids, which aren't in this game.
 
 Tested by `test/sound_rules.test.ts`.
+
+## Nineteenth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| The round's countdown waits for a player | ✅ | `game/ticker.ts`. The lobby's timer stands still while nobody is connected, and stops where it is when the last player leaves, so no round starts empty. The web admin panel doesn't count as a player. Start Now and the admin's delay work as before. Not in the original. Tested by `test/ticker.test.ts`. |
+| The HUD's right-click menu looks different from the map's | ✅ | `client/src/game/context_menu.ts`. A single thing had a highlighted header with its actions under it. It's now the menu of the map everywhere: an entry for each thing, its actions in a submenu. |

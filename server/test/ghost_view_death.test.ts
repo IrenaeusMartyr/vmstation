@@ -79,7 +79,7 @@ test("ghost views, death and clicking", async () => {
   let menu: any = null;
   lp.send = (k: string, d: any) => { if (k === "context") menu = d; };
   runVerb(lp, "context", { id: crowbar.id });
-  assert.ok(menu?.items.some((i: any) => i.verb === "pickup"), "Pick up is on the menu");
+  assert.ok(menu?.atoms[0].items.some((i: any) => i.verb === "pickup"), "Pick up is on the menu");
   runVerb(lp, "pickup", { id: crowbar.id });
   assert.ok(living.held.includes(crowbar), "picked up");
 

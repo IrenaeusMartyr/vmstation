@@ -152,6 +152,8 @@ class TickerSubsystem extends Subsystem {
         if (this.startImmediately) this.timeLeft = 0;
         // Delayed
         if (this.timeLeft < 0) break;
+        // Nobody's here: the countdown waits for the first player, unless an admin starts the round
+        if (!this.startImmediately && !this.hasPlayers()) break;
         this.timeLeft -= this.wait;
         if (this.timeLeft <= 300 && !this.tipped) {
           this.sendTipOfTheRound();
@@ -523,6 +525,11 @@ class TickerSubsystem extends Subsystem {
     else if (gameLogUrl) world.broadcast(`<span class='info'>Round logs can be located <a href="${escapeHtml(gameLogUrl)}">at this website!</a></span>`);
     log(LogCategory.Game, `Rebooting World. ${reason}`);
     reboot();
+  }
+
+  /** Somebody is connected to the game itself, and not only to the web admin panel */
+  private hasPlayers(): boolean {
+    return [...world.players].some((p) => p.connected && !p.inPanel);
   }
 
   /** GetTimeLeft(): deciseconds until the round starts, negative when delayed */

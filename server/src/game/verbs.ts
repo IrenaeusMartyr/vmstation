@@ -161,7 +161,7 @@ function contextMenu(p: Player, id: number) {
     const { icon, state, dir, color, alpha, overlays } = appearanceTo(mob, a);
     return { id: a.id, name: a.name, items: contextItems(p, a), look: { icon, state, dir, color, alpha, overlays } };
   });
-  p.send("context", { id, name: target.name, items: atoms[0].items, atoms } satisfies ContextPacket);
+  p.send("context", { atoms } satisfies ContextPacket);
 }
 
 function needsMob(p: Player) {

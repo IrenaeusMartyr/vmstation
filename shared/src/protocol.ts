@@ -100,9 +100,6 @@ export interface Appearance {
 
 /** The right click menu: what is on the tile, the clicked thing first, and what can be done to each */
 export interface ContextPacket {
-  id: number;
-  name: string;
-  items: ContextItem[];
   atoms: ContextAtom[];
 }
 export interface ContextItem {

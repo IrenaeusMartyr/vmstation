@@ -278,3 +278,5 @@ Welcome to /vm/station!
 - **bugfix** the Ark stops humming once it's destroyed, and the lobby doesn't hear what goes on in the round.
 - **bugfix** bike horns honk when you step on them, throw them or bump them.
 - **bugfix** the blood-drunk miner's trophy does what it does in the original.
+- **tweak** the round's countdown waits until somebody is in the lobby.
+- **bugfix** right-clicking something on your HUD opens the same menu as right-clicking it on the floor.

@@ -78,7 +78,7 @@ server exits with code 77 and `run.sh` boots it straight back up for the next ro
 Discord sign-in, refuses the dev login, and wants https in front of it for anyone not on the machine itself.
 
 `build/dev.sh` runs everything on http://localhost:13131 using the testing config: client changes hot reload, server changes need a restart
-(dev login enabled, the usual three minute lobby; set VMSTATION_LOBBY_SECONDS to change it, or use Start Now). It answers on this machine only: everyone who signs in to it
+(dev login enabled, the usual three minute lobby, which only counts down while somebody is in it; set VMSTATION_LOBBY_SECONDS to change it, or use Start Now). It answers on this machine only: everyone who signs in to it
 is a gamemaster.
 
 ## Tests
