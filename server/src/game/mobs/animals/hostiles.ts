@@ -468,7 +468,7 @@ export class RegalRat extends HostileAnimal {
     this.coffer.grant(this);
     this.riot.grant(this);
     // A ghost may take the throne
-    void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { seconds: 10, ignoreCategory: "sentience_potion" })).then((c) => {
+    void import("../../ghost_poll").then(({ pollGhostCandidates }) => pollGhostCandidates("Do you want to play as the Royal Rat?", SpecialRole.Sentience, { pollTime: 100, ignoreCategory: "sentience_potion" })).then((c) => {
       if (!c.length || this.client || this.destroyed) return;
       pick(c).setMob(this);
       notifyGhosts(`All rise for the rat king, ascendant to the throne in ${e(theName(this.getTurf()?.area.name ?? "maintenance"))}!`, { source: this, action: "orbit", flashwindow: false, header: "Sentient Rat Created" });

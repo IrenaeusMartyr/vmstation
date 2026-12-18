@@ -14,6 +14,7 @@ import { Area } from "../../engine/area";
 import { escapeHtml, type Atom, EmpProtect } from "../../engine/atom";
 import type { Movable } from "../../engine/movable";
 import { Stat, SEE_INVISIBLE_LIVING, SEE_TURFS, SEE_MOBS, SEE_OBJS } from "../../engine/mob";
+import { renderPaper } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { Machinery, BROKEN, EMPED, ACTIVE_POWER_USE } from "./machinery";
@@ -319,7 +320,8 @@ export class Camera extends Machinery {
     if ((I.isType("/obj/item/paper") || I.isType("/obj/item/pda")) && user instanceof Living) {
       const paper = I as Item & { info?: string; notehtml?: string };
       const itemname = I.name;
-      const info = I.isType("/obj/item/paper") ? paper.info ?? "" : paper.notehtml ?? "";
+      // A paper's markdown is shown as the paper window shows it; a PDA's note is already HTML
+      const info = I.isType("/obj/item/paper") ? renderPaper(paper.info ?? "") : paper.notehtml ?? "";
       user.toChat(`<span class='notice'>You hold ${e(itemname)} up to the camera...</span>`);
       user.changeNextMove(8);
       world.events.emit("paperHeldToCamera", this, user, itemname, info);

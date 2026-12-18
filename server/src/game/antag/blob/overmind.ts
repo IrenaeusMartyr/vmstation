@@ -24,7 +24,7 @@ import { AntagDatum, registerAntag } from "../antag";
 import { Objective } from "../objective";
 import { landmarks } from "../../jobs";
 import { log, LogCategory } from "../../../log";
-import { pick, rand, shuffle, timeText } from "../../util";
+import { pick, rand, shuffle, displayTimeText } from "../../util";
 import { overminds, blobNodes, blobs, BLOB_REROLL_TIME, BLOB_SPREAD_COST, BLOB_ATTACK_REFUND, BLOB_REFLECTOR_COST, ROLE_BLOB } from "./globals";
 import { BlobStrain, makeStrain, validBlobstrains, strainName, factionOf } from "./strains";
 import { BlobStructure, BlobCore, BlobNode, BlobFactory, BlobShield, SSblobProcessing } from "./structures";
@@ -145,7 +145,7 @@ export class Overmind extends Mob {
       if (!this.placed) {
         if (this.manualplaceMinTime && world.time >= this.manualplaceMinTime) {
           this.toChat("<b><span class='big'><font color=\"#EE4000\">You may now place your blob core.</font></span></b>");
-          this.toChat(`<span class='big'><font color="#EE4000">You will automatically place your blob core in ${timeText((this.autoplaceMaxTime - world.time) * 100)}.</font></span>`);
+          this.toChat(`<span class='big'><font color="#EE4000">You will automatically place your blob core in ${displayTimeText(this.autoplaceMaxTime - world.time)}.</font></span>`);
           this.manualplaceMinTime = 0;
         }
         if (this.autoplaceMaxTime && world.time >= this.autoplaceMaxTime) this.placeBlobCore(1);
@@ -482,7 +482,7 @@ export class Overmind extends Mob {
     B.naut = true;
     this.toChat("<span class='notice'>You attempt to produce a blobbernaut.</span>");
     // Players must answer rapidly
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, seconds: 5 });
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${this.blobstrain.name} blobbernaut?`, SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, pollTime: 50 });
     if (!candidates.length || B.destroyed) {
       this.toChat("<span class='warning'>You could not conjure a sentience for your blobbernaut. Your points have been refunded. Try again later.</span>");
       this.addPoints(40);
@@ -688,7 +688,7 @@ export class Overmind extends Mob {
     );
     for (const l of lines) this.toChat(l);
     if (!this.placed && this.autoplaceMaxTime <= world.time) {
-      this.toChat(`<span class='big'><font color="#EE4000">You will automatically place your blob core in ${timeText((this.autoplaceMaxTime - world.time) * 100)}.</font></span>`);
+      this.toChat(`<span class='big'><font color="#EE4000">You will automatically place your blob core in ${displayTimeText(this.autoplaceMaxTime - world.time)}.</font></span>`);
       this.toChat(`<span class='big'><font color="#EE4000">You ${this.manualplaceMinTime ? "will be able to" : "can"} manually place your blob core by pressing the Place Blob Core button in the bottom right corner of the screen.</font></span>`);
     }
   }

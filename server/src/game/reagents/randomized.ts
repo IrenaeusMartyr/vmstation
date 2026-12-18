@@ -310,15 +310,13 @@ export class SecretRecipe extends Paper {
       this.updateIcon();
       return;
     }
-    const dat = ["<ul>"];
-    for (const [rid, amount] of Object.entries(recipe.required)) dat.push(`<li>${amount}u of ${REAGENTS.get(rid)?.name ?? rid}</li>`);
-    dat.push("</ul>");
+    const dat: string[] = [];
+    for (const [rid, amount] of Object.entries(recipe.required)) dat.push(`- ${amount}u of ${REAGENTS.get(rid)?.name ?? rid}\n`);
     if (Object.keys(recipe.catalysts).length) {
-      dat.push("With following present: <ul>");
-      for (const [rid, amount] of Object.entries(recipe.catalysts)) dat.push(`<li>${amount}u of ${REAGENTS.get(rid)?.name ?? rid}</li>`);
-      dat.push("</ul>");
+      dat.push("\nWith following present:\n");
+      for (const [rid, amount] of Object.entries(recipe.catalysts)) dat.push(`- ${amount}u of ${REAGENTS.get(rid)?.name ?? rid}\n`);
     }
-    dat.push("Mix slowly");
+    dat.push("\nMix slowly");
     if (recipe.requiredContainer) dat.push(` in ${String(resolvedVars(recipe.requiredContainer).name ?? recipe.requiredContainer)}`);
     if (recipe.requiredTemp !== 0) dat.push(recipe.isColdRecipe ? ` below ${recipe.requiredTemp} degrees` : ` above ${recipe.requiredTemp} degrees`);
     dat.push(".");

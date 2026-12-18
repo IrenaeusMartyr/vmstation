@@ -17,7 +17,7 @@ import { followLink } from "../observer";
 import { Living } from "../living";
 import { Carbon, Human } from "../human";
 import { HostileAnimal } from "../simple";
-import { pick, pThem, strippedInput, timeText } from "../../util";
+import { pick, pThem, strippedInput, displayTimeText } from "../../util";
 import { Changeling } from "../../antag/changeling";
 import { GuardianName, possibleNames } from "./naming";
 
@@ -188,7 +188,7 @@ export class Guardian extends HostileAnimal {
     let status = tabs.find((t) => t.name === "Status");
     if (!status) tabs.push((status = { name: "Status", lines: [] }));
     if (this.summoner) status.lines.push(["Summoner Health", `${this.summonerHealth()}%`]);
-    if (this.cooldown >= world.time) status.lines.push(["Manifest/Recall Cooldown Remaining", timeText((this.cooldown - world.time) * 100)]);
+    if (this.cooldown >= world.time) status.lines.push(["Manifest/Recall Cooldown Remaining", displayTimeText(this.cooldown - world.time)]);
     return tabs;
   }
 
@@ -454,7 +454,7 @@ async function guardianReset(L: Living) {
     return;
   }
   L.toChat(`<span class='holoparasite'>You attempt to reset <font color="${G.nameDatum.colour}"><b>${e(G.realName)}</b></font>'s personality...</span>`);
-  const candidates = await pollGhostCandidates(`Do you want to play as ${L.realName}'s ${G.realName}?`, ROLE_PAI, { seconds: 10 });
+  const candidates = await pollGhostCandidates(`Do you want to play as ${L.realName}'s ${G.realName}?`, ROLE_PAI, { pollTime: 100 });
   if (!candidates.length) {
     L.toChat(`<span class='holoparasite'>There were no ghosts willing to take control of <font color="${G.nameDatum.colour}"><b>${e(G.realName)}</b></font>. Looks like you're stuck with it for now.</span>`);
     return;
@@ -537,7 +537,7 @@ export class GuardianCreator extends Item {
     }
     this.used = true;
     user.toChat(this.useMessage);
-    const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, { seconds: 10, ignoreCategory: POLL_IGNORE_HOLOPARASITE });
+    const candidates = await pollGhostCandidates(`Do you want to play as the ${this.mobName} of ${user.realName}?`, ROLE_PAI, { pollTime: 100, ignoreCategory: POLL_IGNORE_HOLOPARASITE });
     if (candidates.length) {
       const C = pick(candidates);
       await this.spawnGuardian(user, C.userkey);

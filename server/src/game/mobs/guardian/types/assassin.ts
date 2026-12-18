@@ -2,7 +2,7 @@
 import { escapeHtml, type Atom } from "../../../../engine/atom";
 import { registerType } from "../../../../engine/registry";
 import { world } from "../../../../engine/world";
-import { timeText } from "../../../util";
+import { displayTimeText } from "../../../util";
 import { Living } from "../../living";
 import { Guardian, initialOf } from "../guardian";
 
@@ -30,7 +30,7 @@ class AssassinGuardian extends Guardian {
 
   override statTabs() {
     const tabs = super.statTabs();
-    if (this.stealthcooldown >= world.time) tabs.find((t) => t.name === "Status")?.lines.push(["Stealth Cooldown Remaining", timeText((this.stealthcooldown - world.time) * 100)]);
+    if (this.stealthcooldown >= world.time) tabs.find((t) => t.name === "Status")?.lines.push(["Stealth Cooldown Remaining", displayTimeText(this.stealthcooldown - world.time)]);
     return tabs;
   }
 
@@ -84,7 +84,7 @@ class AssassinGuardian extends Guardian {
       this.updatestealthalert();
       this.toggle = true;
     } else if (!forced) {
-      this.toChat(`<span class='danger'><B>You cannot yet enter stealth, wait another ${timeText((this.stealthcooldown - world.time) * 100)}!</span></B>`);
+      this.toChat(`<span class='danger'><B>You cannot yet enter stealth, wait another ${displayTimeText(this.stealthcooldown - world.time)}!</span></B>`);
     }
   }
 

@@ -37,7 +37,7 @@ import { spawnRod } from "../game/effects/immovable_rod";
 import { puzzleImprison } from "../game/mining/lavaland_ruins";
 import { Floor } from "../game/turfs/turfs";
 import { browseMessages } from "./messages";
-import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel, adminHeadsetMessage, HeadsetSender } from "./random_verbs";
+import { cmdAdminMute, cmdAdminModAntagRep, showExpPanel, adminHeadsetMessage, centcomReply, HeadsetSender } from "./random_verbs";
 import { deadmin } from "./deadmin";
 import { antagRep } from "../game/antag_rep";
 import { getExpLiving } from "../game/job_exp";
@@ -65,6 +65,7 @@ import { Nuke, randomNukecode } from "../game/antag/nukeops";
 import { printCommandReport } from "../game/machinery/comms";
 import { makePowernets } from "../game/power/power";
 import { SSmachines } from "../controllers/subsystems";
+import { panelTargets, panelVerbs } from "./verb_panel";
 
 /** The character customization editor (feature list): change anyone's looks without var editing 12 things */
 const APPEARANCE_KEYS = ["realName", "gender", "age", "speciesId", "skinTone", "hairStyle", "hairColor", "facialHairStyle", "facialHairColor", "eyeColor"] as const;
@@ -190,15 +191,21 @@ export function openPlayerPanel(admin: Player, target: Mob) {
   });
 }
 
-/** The big admin panel. players, tickets, logs, round controls, fun buttons. a lot nicer than the original */
-export function openAdminPanel(p: Player) {
+/** Each time the panel is opened on a tab, so the client can tell a new request from data it has seen */
+let tabRequests = 0;
+
+/**
+ * The big admin panel: players, tickets, every admin verb with a search, the round controls, the fun buttons and
+ * the server's. A lot nicer than the original. `tab` opens it on that tab
+ */
+export function openAdminPanel(p: Player, tab?: string) {
   p.openWindow({
     id: "admin:panel",
     kind: "adminpanel",
     title: "Admin Panel",
-    width: 820,
+    width: 860,
     height: 620,
-    data: adminPanelData(p),
+    data: { ...adminPanelData(p), ...(tab ? { openTab: { tab, n: ++tabRequests } } : {}) },
   });
 }
 
@@ -221,6 +228,8 @@ export function adminPanelData(p: Player) {
       antag: x.mob?.mind ? x.mob.mind.antagDatums.map((a) => a.name).join(", ") : "",
     })),
     tickets: panelTickets(),
+    verbs: panelVerbs(p),
+    targets: r & R_ADMIN ? panelTargets() : [],
     round: { id: SSticker.roundId, phase: SSticker.phase, mode: SSticker.mode?.name ?? SSticker.modeChoice, delayed: SSticker.phase === "lobby" && SSticker.getTimeLeft() < 0 },
     modes: ["secret", ...modeTags()],
     events: eventListCached(),
@@ -323,10 +332,13 @@ registerUI("admin", async (p, action, params) => {
     case "follow":
       if (!panelFollow(p, target) && target && p.mob instanceof Observer) p.mob.orbit(target);
       return;
-    // Topic()'s CentComReply and SyndicateReply: a headset message back to whoever messaged from a console
+    // Topic()'s CentComReply: the headset, an announcement or a report at the consoles
     case "centcomreply":
+      if (target instanceof Mob) await centcomReply(p, target);
+      return;
+    // SyndicateReply: a headset message back to whoever messaged from a console
     case "syndicatereply":
-      if (target instanceof Mob) await adminHeadsetMessage(p, target, action === "centcomreply" ? HeadsetSender.CentCom : HeadsetSender.Syndicate);
+      if (target instanceof Mob) await adminHeadsetMessage(p, target, HeadsetSender.Syndicate);
       return;
     // set_selfdestruct_code: a new code on every self-destruct terminal
     case "set_selfdestruct_code": {

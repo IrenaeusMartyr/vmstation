@@ -81,17 +81,6 @@ export function displayTimeText(timeValue: number, roundSecondsTo = 0.1): string
   return `${plural(day, "day")}${hourT}${minuteT}${secondT}`;
 }
 
-export function timeText(ms: number) {
-  const s = Math.max(0, Math.round(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const parts: string[] = [];
-  if (h) parts.push(`${h} hour${h === 1 ? "" : "s"}`);
-  if (m) parts.push(`${m} minute${m === 1 ? "" : "s"}`);
-  if (sec && !h) parts.push(`${sec} second${sec === 1 ? "" : "s"}`);
-  return parts.join(" ") || "0 seconds";
-}
 /** Gibberish(): letters lost to static; above 70 they're replaced rather than added to. rand() is rolled afresh each loop */
 export function gibberish(t: string, p: number): string {
   let returntext = "";
@@ -250,6 +239,11 @@ export function htmlDecode(s: string): string {
     if (ent[0] === "#") return String.fromCodePoint(ent[1].toLowerCase() === "x" ? parseInt(ent.slice(2), 16) : Number(ent.slice(1)));
     return NAMED_ENTITIES[ent.toLowerCase()] ?? whole;
   });
+}
+
+/** Plain text put on paper as it is: a literal asterisk, or a run of underscores, mustn't read as markdown */
+export function paperPlain(text: string): string {
+  return text.replace(/\*/g, "\u2217").replace(/_{2,}/g, (run) => "\uff3f".repeat(run.length));
 }
 
 /** sanitize(): newlines and tabs become #, and the rest is HTML-encoded */

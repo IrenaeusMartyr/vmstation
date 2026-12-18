@@ -19,7 +19,8 @@ interface PollOptions {
   gametypeCheck?: GameMode | null;
   /** be_special_flag: only those who opted into this role are asked */
   beSpecialFlag?: string | null;
-  seconds?: number;
+  /** poll_time: how long the question stays up, in deciseconds */
+  pollTime?: number;
   /** ignore_category: those ignoring it this round (GLOB.poll_ignore) aren't asked, and the question offers to */
   ignoreCategory?: string | null;
   flashwindow?: boolean;
@@ -32,11 +33,10 @@ export function pollGhostCandidates(question: string, jobbanType: string | null,
 
 /** pollCandidates(): whoever of the group answered yes in time, wasn't banned from the role and is still in the same mob */
 export async function pollCandidates(question: string, jobbanType: string | null, options: PollOptions, group: Player[]): Promise<Player[]> {
-  const { gametypeCheck = null, beSpecialFlag = null, seconds = 30, ignoreCategory = null, flashwindow = true } = options;
+  const { gametypeCheck = null, beSpecialFlag = null, pollTime = 300, ignoreCategory = null, flashwindow = true } = options;
   const result = new Set<Player>();
   const asked = new Map<Player, Player["mob"]>();
-  const duration = seconds * 10;
-  const ends = world.time + duration;
+  const ends = world.time + pollTime;
   for (const p of group) {
     if (!p.mob) continue;
     if (ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.userkey)) continue;
@@ -44,20 +44,20 @@ export async function pollCandidates(question: string, jobbanType: string | null
     if (gametypeCheck && !gametypeCheck.ageCheck(p)) continue;
     if (jobbanType && isBannedFrom(p, jobbanType)) continue;
     asked.set(p, p.mob);
-    void showCandidatePollWindow(p, seconds, duration, ends, question, result, ignoreCategory, flashwindow);
+    void showCandidatePollWindow(p, pollTime, ends, question, result, ignoreCategory, flashwindow);
   }
-  await sleep(duration);
+  await sleep(pollTime);
   // Those who logged off or got another body during the wait are out
   return [...result].filter((p) => p.connected && p.mob === asked.get(p));
 }
 
 /** showCandidatePollWindow() */
-async function showCandidatePollWindow(p: Player, seconds: number, duration: number, ends: number, question: string, candidates: Set<Player>, ignoreCategory: string | null, flashwindow: boolean): Promise<void> {
+async function showCandidatePollWindow(p: Player, pollTime: number, ends: number, question: string, candidates: Set<Player>, ignoreCategory: string | null, flashwindow: boolean): Promise<void> {
   // Alerting them to their consideration
   p.sendSound({ file: "sound/misc/notice2", volume: 100 });
   if (flashwindow) p.windowFlash();
   const buttons = ignoreCategory ? ["Yes", "No", "Never for this round"] : ["Yes", "No"];
-  switch (await prompts.askuser(p, escapeHtml(question), `Please answer in ${displayTimeText(seconds * 10)}!`, buttons, duration)) {
+  switch (await prompts.askuser(p, escapeHtml(question), `Please answer in ${displayTimeText(pollTime)}!`, buttons, pollTime)) {
     case "Yes":
       p.toChat("<span class='notice'>Choice registered: Yes.</span>");
       if (ends <= world.time) {

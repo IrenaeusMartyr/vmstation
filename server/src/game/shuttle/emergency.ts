@@ -49,10 +49,10 @@ const TRANSIT_SIZE = 200;
 /** initial(SSshuttle.emergencyCallTime) */
 export const EMERGENCY_CALL_TIME = 6000;
 
-/** GLOB.admiral_messages */
+/** GLOB.admiral_messages; on the report they are in italics, as in the original */
 const ADMIRAL_MESSAGES = [
   "Do you know how expensive these stations are?", "Stop wasting my time.", "I was sleeping, thanks a lot.", "Stand and fight you cowards!", "You knew the risks coming in.",
-  "Stop being paranoid.", "Whatever's broken just build a new one.", "No.", "<i>null</i>", "<i>Error: No comment given.</i>", "It's a good day to die!",
+  "Stop being paranoid.", "Whatever's broken just build a new one.", "No.", "null", "Error: No comment given.", "It's a good day to die!",
 ];
 
 /** A communications console, which can call the shuttle unless broken */
@@ -437,7 +437,7 @@ class ShuttleSubsystem extends Subsystem {
     this.cancel(null);
     admiralMessage ||= pick(ADMIRAL_MESSAGES);
     printReport(
-      `<font size = 3><b>Nanotrasen Update</b>: Request For Shuttle.</font><hr>To whom it may concern:<br><br>We have taken note of the situation upon ${stationName()} and have come to the conclusion that it does not warrant the abandonment of the station.<br>If you do not agree with our opinion we suggest that you open a direct line with us and explain the nature of your crisis.<br><br><i>This message has been automatically generated based upon readings from long range diagnostic tools. To assure the quality of your request every finalized report is reviewed by an on-call rear admiral.<br><b>Rear Admiral's Notes:</b> ${admiralMessage}`,
+      `**Nanotrasen Update**: Request For Shuttle.\n---\nTo whom it may concern:\n\nWe have taken note of the situation upon ${stationName()} and have come to the conclusion that it does not warrant the abandonment of the station.\nIf you do not agree with our opinion we suggest that you open a direct line with us and explain the nature of your crisis.\n\n*This message has been automatically generated based upon readings from long range diagnostic tools. To assure the quality of your request every finalized report is reviewed by an on-call rear admiral.*\n**Rear Admiral's Notes:** *${admiralMessage}*`,
     );
   }
 

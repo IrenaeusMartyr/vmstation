@@ -46,51 +46,6 @@ export function cleanPaperText(s: string) {
   return s.replace(/<[^>]*>/g, "").slice(0, MAX_LEN);
 }
 
-/** Each heading level's markdown */
-const HEADINGS: Record<string, string> = { h1: "# ", h2: "# ", h3: "## ", h4: "### ", h5: "### ", h6: "### " };
-
-/**
- * The original's papers are HTML, and here a paper is the markdown the paper window renders (the client's
- * renderPaper(), which escapes any HTML). What the game itself puts on paper comes through here: the preset papers,
- * transcripts, records and the like, never what a player writes. Bold, italics, underlining, centring, headings,
- * rules, list items and coloured text carry over; other tags only break the line or go
- */
-export function paperFromHtml(html: string): string {
-  // What closes each open <font> or <span>: coloured ink, or nothing
-  const closers: string[] = [];
-  let out = "";
-  for (const token of html.replace(/<!--[\s\S]*?-->/g, "").split(/(<[^>]*>)/)) {
-    const tag = /^<(\/?)([a-z][a-z0-9]*)([^>]*)>$/i.exec(token);
-    if (!tag) {
-      // Text: HTML's newlines are only spaces, and a literal asterisk mustn't turn into markup
-      out += htmlDecode(token.replace(/\s*\n\s*/g, " ")).replace(/\*/g, "\u2217");
-      continue;
-    }
-    const [, close, name, attrs] = tag;
-    const t = name.toLowerCase();
-    if (t === "b" || t === "strong") out += "**";
-    else if (t === "i" || t === "em") out += "*";
-    else if (t === "u") out += "__";
-    else if (t === "center") out += close ? "{/center}" : "{center}";
-    else if (t in HEADINGS) out += close ? "\n" : `\n${HEADINGS[t]}`;
-    else if (t === "br") out += "\n";
-    else if (t === "hr") out += "\n---\n";
-    else if (t === "li") out += close ? "" : "\n- ";
-    else if (t === "p" || t === "div" || t === "tr" || t === "ul" || t === "ol" || t === "table") out += "\n";
-    else if (t === "td" || t === "th") out += close ? "" : " ";
-    else if (t === "font" || t === "span") {
-      if (close) out += closers.pop() ?? "";
-      else {
-        const colour = /color\s*[=:]\s*['"]?\s*(#?\w+)/i.exec(attrs)?.[1] ?? null;
-        closers.push(colour ? "{/ink}" : "");
-        if (colour) out += `{ink=${colour};Verdana}`;
-      }
-    }
-  }
-  out += closers.reverse().join("");
-  return out.replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-}
-
 export class Paper extends Item implements UIHost {
   override type = "/obj/item/paper";
   /** The text, in markdown (+ {font=...}{size=...} tags, see the client paper renderer) */
@@ -106,8 +61,6 @@ export class Paper extends Item implements UIHost {
 
   override initialize() {
     super.initialize();
-    // What the type or the map wrote on it is the original's HTML
-    if (/<[a-z/!]/i.test(this.info)) this.info = paperFromHtml(this.info);
     this.pixelY = rand(-8, 8);
     this.pixelX = rand(-9, 9);
     this.updateIcon();
@@ -299,7 +252,7 @@ export class RubberStamp extends Item {
 }
 
 /** Books (lib_items.dm and random_books.dm). Written by players, saved to the library database, printed again next round */
-const IOU = "There once was a book from Nantucket<br>But the database failed us, so f*$! it.<br>I tried to be good to you<br>Now this is an I.O.U<br>If you're feeling entitled, well, stuff it!<br><br><font color='gray'>~</font>";
+const IOU = "There once was a book from Nantucket\nBut the database failed us, so f\u2217$! it.\nI tried to be good to you\nNow this is an I.O.U\nIf you're feeling entitled, well, stuff it!\n\n{ink=gray;Verdana}~{/ink}";
 
 /** create_random_books(): books from the library archive, or sometimes an apology when there are none to be had */
 async function createRandomBooks(amount: number, location: Atom | null, failLoud = false, category: string | null = null): Promise<void> {

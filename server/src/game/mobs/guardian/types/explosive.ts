@@ -7,7 +7,7 @@ import { world } from "../../../../engine/world";
 import { Obj } from "../../../../engine/obj";
 import { deltimer, type TimerId } from "../../../../engine/datum";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../../../effects/teleport";
-import { prob, timeText } from "../../../util";
+import { prob, displayTimeText } from "../../../util";
 import { Living } from "../../living";
 import { Guardian } from "../guardian";
 
@@ -26,7 +26,7 @@ class ExplosiveGuardian extends Guardian {
 
   override statTabs() {
     const tabs = super.statTabs();
-    if (this.bombCooldown >= world.time) tabs.find((t) => t.name === "Status")?.lines.push(["Bomb Cooldown Remaining", timeText((this.bombCooldown - world.time) * 100)]);
+    if (this.bombCooldown >= world.time) tabs.find((t) => t.name === "Status")?.lines.push(["Bomb Cooldown Remaining", displayTimeText(this.bombCooldown - world.time)]);
     return tabs;
   }
 

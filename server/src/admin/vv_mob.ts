@@ -49,7 +49,7 @@ export async function offerControl(p: Player, M: Mob): Promise<boolean> {
   if (M.mind?.assignedRole) question += ` Job:${M.mind.assignedRole}.`;
   const status = M.mind?.specialRole || M.mind?.antagDatums[0]?.name;
   if (status) question += ` Status:${status}.`;
-  const candidates = await pollGhostCandidates(question, SpecialRole.PAI, { seconds: 10 });
+  const candidates = await pollGhostCandidates(question, SpecialRole.PAI, { pollTime: 100 });
   // pollCandidatesForMob(): nobody gets a mob that's gone
   const C = !M.destroyed && candidates.length ? pick(candidates) : null;
   if (!C) {

@@ -2,7 +2,7 @@
 // consoles. The confirming ID goes in one slot and the ID to change in the other; logged in with ID console access
 // every job and access is open, a head gets their own regions and can demote their subordinates. The job
 // management page opens and closes late-join slots on a shared cooldown and prioritises jobs in the lobby
-import { dataCore, sortRecord } from "../datacore";
+import { dataCore, recordPlain, sortRecord } from "../datacore";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -547,8 +547,8 @@ export class IdConsole extends Computer implements UIHost {
           this.printing = true;
           await new Promise<void>((resolve) => this.addTimer(resolve, 50));
           const P = world.spawn<Item & { info: string }>("/obj/item/paper", this.loc as Atom);
-          let t1 = "<B>Crew Manifest:</B><BR>";
-          for (const t of sortRecord(dataCore.general, "name")) t1 += `${t.fields.name} - ${t.fields.rank}<br>`;
+          let t1 = "**Crew Manifest:**\n";
+          for (const t of sortRecord(dataCore.general, "name")) t1 += `${recordPlain(t.fields.name)} - ${recordPlain(t.fields.rank)}\n`;
           P.info = t1;
           P.name = "paper- 'Crew Manifest'";
           this.printing = false;

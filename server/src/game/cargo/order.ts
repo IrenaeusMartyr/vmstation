@@ -85,7 +85,7 @@ function generateManifest(C: Crate, id: number | string, owner: string, pack: Su
     }
     lines.push(`- ${AM.name}`);
   }
-  lines.push("", "#### Stamp below to confirm receipt of goods:");
+  lines.push("", "### Stamp below to confirm receipt of goods:");
   P.info += lines.join("\n");
 
   if (P.errors & ManifestError.Item) {

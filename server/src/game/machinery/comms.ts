@@ -7,6 +7,7 @@ import { Computer } from "./computer";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { escapeHtml } from "../../engine/atom";
+import { renderPaper } from "@vmstation/shared";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
 import { EMAGGED } from "../../engine/obj";
@@ -97,6 +98,7 @@ function pastTheSixthLevel(z: number): boolean {
 /** datum/comm_message: a message from Central Command, sometimes with answers to pick from */
 export interface CommMessage {
   title: string;
+  /** In the paper window's markdown: it is printed, and the console shows it as the paper does */
   content: string;
   possibleAnswers: string[];
   answered: number;
@@ -269,7 +271,7 @@ export class CommsConsole extends Computer implements UIHost {
         break;
       case STATE_VIEWMESSAGE:
         if (this.currmsg) {
-          dat += `<B>${this.currmsg.title}</B><BR><BR>${this.currmsg.content}`;
+          dat += `<B>${escapeHtml(this.currmsg.title)}</B><BR><BR>${renderPaper(this.currmsg.content)}`;
           if (!this.currmsg.answered && this.currmsg.possibleAnswers.length) this.currmsg.possibleAnswers.forEach((answer, i) => (dat += `<br>[ ${op("respond", `Answer : ${answer}`, { answer: i + 1 })} ]`));
           else if (this.currmsg.answered) dat += `<br> Archived Answer : ${this.currmsg.possibleAnswers[this.currmsg.answered - 1]}`;
           dat += `<BR><BR>[ ${op("delmessage", "Delete")} ]`;
@@ -380,7 +382,7 @@ export class CommsConsole extends Computer implements UIHost {
         break;
       case STATE_VIEWMESSAGE:
         if (this.aicurrmsg) {
-          dat += `<B>${this.aicurrmsg.title}</B><BR><BR>${this.aicurrmsg.content}`;
+          dat += `<B>${escapeHtml(this.aicurrmsg.title)}</B><BR><BR>${renderPaper(this.aicurrmsg.content)}`;
           if (!this.aicurrmsg.answered && this.aicurrmsg.possibleAnswers.length) this.aicurrmsg.possibleAnswers.forEach((answer, i) => (dat += `<br>[ ${op("ai-respond", `Answer : ${answer}`, { answer: i + 1 })} ]`));
           else if (this.aicurrmsg.answered) dat += `<br> Archived Answer : ${this.aicurrmsg.possibleAnswers[this.aicurrmsg.answered - 1]}`;
           dat += `<BR><BR>[ ${op("ai-delmessage", "Delete")} ]`;

@@ -12,6 +12,11 @@ export interface Verb {
   mentor?: boolean;
   /** Only show if this says yes */
   available?(p: Player): boolean;
+  /**
+   * Listed in the Admin Panel's verbs and not in the stat panel: a button from one of the admin menus (a secret, a
+   * Game Panel link, a one-click antagonist) made a verb of its own, so it can be searched for and run from one place
+   */
+  panelOnly?: boolean;
   run(p: Player, args: Record<string, unknown>): void | Promise<void>;
 }
 

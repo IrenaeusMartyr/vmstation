@@ -51,6 +51,7 @@ const MENU: { heading: string; sections: Section[] }[] = [
   { heading: "Round", sections: [
     tab("Players", "fa-users"),
     tab("Tickets", "fa-life-ring"),
+    tab("Verbs", "fa-th-list"),
     tab("Round", "fa-clock"),
     verb("checkantags:panel", "Antagonists", "fa-user-secret", "check_antagonists", (can) => can.admin),
     { id: MAP, label: "Map", icon: "fa-map", needs: (can) => can.admin, open: () => net.ui("panel", "map", { open: true }) },
@@ -66,7 +67,7 @@ const MENU: { heading: string; sections: Section[] }[] = [
   { heading: "Tools", sections: [
     tab("Fun", "fa-magic"),
     verb("secrets:panel", "Secrets", "fa-eye-slash", "secrets", () => true),
-    verb("adminverbs:panel", "All verbs", "fa-th-list", "admin_verb_panel", () => true),
+
   ] },
   { heading: "Server", sections: [
     tab("Server", "fa-server"),

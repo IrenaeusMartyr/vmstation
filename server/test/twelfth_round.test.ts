@@ -116,7 +116,7 @@ test("twelfth round", async (ctx) => {
     for (const g of [willing, unwilling, banned]) g.prefs.beSpecial = [SpecialRole.Blob];
     uninterested.prefs.beSpecial = [];
     banned.roleBans.set("Blob", { until: 0, reason: "" });
-    const poll = pollGhostCandidates("Blob?", SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, seconds: 10, ignoreCategory: "shade" });
+    const poll = pollGhostCandidates("Blob?", SpecialRole.Blob, { beSpecialFlag: SpecialRole.Blob, pollTime: 100, ignoreCategory: "shade" });
     const press = (g: any, button: number) => handleUIAction(g, "askuser", "button", { key: g.windows[0].id, button });
     assert.equal(willing.windows.length, 1);
     assert.equal(willing.windows[0].title, "Please answer in 10 seconds!");
@@ -125,7 +125,7 @@ test("twelfth round", async (ctx) => {
     press(unwilling, 2);
     assert.equal(banned.windows.length + uninterested.windows.length, 0, "the banned and those who opted out aren't asked");
     assert.deepEqual(await poll, [willing]);
-    const again = pollGhostCandidates("Blob?", null, { seconds: 1, ignoreCategory: "shade" });
+    const again = pollGhostCandidates("Blob?", null, { pollTime: 10, ignoreCategory: "shade" });
     assert.equal(unwilling.windows.length, 1, "never for this round");
     assert.deepEqual(await again, [], "silence is no");
     for (const g of ghosts) world.players.delete(g);

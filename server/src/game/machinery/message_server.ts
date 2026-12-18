@@ -17,12 +17,12 @@ import { openUI, updateUIs, registerUI, type UIHost } from "../ui";
 import type { Picture } from "../items/camera";
 import type { Pda } from "../items/pda";
 import { allPdas, getViewablePdas } from "../pda_messenger";
-import { Paper, paperFromHtml } from "../items/paperwork";
+import { Paper } from "../items/paperwork";
 import { rcRouting, deliverRcSignal, ReqPriority, type RcSignal } from "./requests";
 import { recordHooks } from "./consoles";
 import { AI, Cyborg } from "../mobs/silicon";
 import { isMalfAi } from "../antag/traitor";
-import { pick, rand, stationTime } from "../util";
+import { paperPlain, pick, rand, stationTime } from "../util";
 import { prompts } from "../input";
 import { MAX_MESSAGE_LEN } from "../speech";
 import { doSparks } from "../effects/effects";
@@ -316,7 +316,7 @@ export class MessageMonitor extends Computer implements UIHost {
     // The key comes out on a scrambled printout, which makes emagging it hard to get away with
     const paper = world.spawn<MonitorKey>("/obj/item/paper/monitorkey", this.getTurf());
     paper.print(this.linkedServer);
-    paper.info += `\n\n${paperFromHtml("<font color='red'>£%@%(*$%&(£&?*(%&£/{}</font>")}`;
+    paper.info += `\n\n{ink=red;Verdana}£%@%(\u2217$%&(£&?\u2217(%&£/{}{/ink}`;
     this.addTimer(() => {
       this.emagged = false;
       updateUIs(this);
@@ -600,7 +600,7 @@ export class MonitorKey extends Paper {
     if (server) this.print(server);
   }
   print(server: MessageServer) {
-    this.info = paperFromHtml(`<center><h2>Daily Key Reset</h2></center><br>The new message monitor key is '${server.decryptkey}'.<br>Please keep this a secret and away from the clown.<br>If necessary, change the password to a more secure one.`);
+    this.info = `# {center}Daily Key Reset{/center}\n\nThe new message monitor key is '${paperPlain(server.decryptkey ?? "")}'.\nPlease keep this a secret and away from the clown.\nIf necessary, change the password to a more secure one.`;
     this.updateIcon();
   }
 }

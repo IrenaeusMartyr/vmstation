@@ -454,7 +454,7 @@ export class EminenceSpire extends ClockworkStructure {
     } else {
       this.kingmaking = true;
       hierophantMessage("<span class='brass'><b>The eminence spire is now selecting a ghost to be the Eminence...</b></span>");
-      const candidates = await pollGhostCandidates("Would you like to play as the servants' Eminence?", SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, seconds: 10 });
+      const candidates = await pollGhostCandidates("Would you like to play as the servants' Eminence?", SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, pollTime: 100 });
       this.kingmaking = false;
       if (!candidates.length) return this.reset("<span class='brass'><b>No ghosts accepted the offer!</b> The eminence spire has been reset.</span>");
       this.visibleMessage(`<span class='warning'>A blast of white-hot light spirals from ${e(this.name)} in waves!</span>`);

@@ -572,7 +572,7 @@ export class AlienEmbryo extends BodyEgg {
     const o = this.owner;
     if (!o || this.bursting) return;
     this.bursting = true;
-    const candidates = await pollGhostCandidates(`Do you want to play as an alien larva that will burst out of ${o.name}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, seconds: 10, ignoreCategory: "alien_larva" });
+    const candidates = await pollGhostCandidates(`Do you want to play as an alien larva that will burst out of ${o.name}?`, SpecialRole.Alien, { beSpecialFlag: SpecialRole.Alien, pollTime: 100, ignoreCategory: "alien_larva" });
     if (this.destroyed || o.destroyed) return;
     if (!candidates.length || !this.owner) {
       this.bursting = false;

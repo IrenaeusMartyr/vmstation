@@ -397,7 +397,7 @@ export class AcademyWizardSpawner extends Structure {
   async giveControl() {
     if (!this.currentWizard) return;
     const wizard = this.currentWizard;
-    const candidates = await pollGhostCandidates("Do you want to play as Wizard Academy Defender?", SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, seconds: 5 });
+    const candidates = await pollGhostCandidates("Do you want to play as Wizard Academy Defender?", SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 50 });
     // pollCandidatesForMob(): nobody if the mob is gone
     if (wizard.destroyed || !candidates.length) return;
     const C = pick(candidates);
@@ -483,12 +483,11 @@ export class ScPump extends Shotgun {
 }
 
 const SC_PAPERS = "/obj/item/paper/fluff/awaymissions/stationcollision";
+// Markdown; the smudged digits are \u2217, as a literal asterisk would be read as italics
 const SAFEHINTS: Record<string, () => string> = {
-  [`${SC_PAPERS}/safehint_paper_prison`]: () => `<i>The ink is smudged, you can only make out a couple numbers:</i> '${scSafecode[0]}**${scSafecode[3]}*'`,
-  [`${SC_PAPERS}/safehint_paper_hydro`]: () => `<i>Although the paper is shredded, you can clearly see the number:</i> '${scSafecode[1]}'`,
-  [`${SC_PAPERS}/safehint_paper_bible`]: () => `<i>It would appear that the pen hidden with the paper had leaked ink over the paper.
-			However you can make out the last three digits:</i>'${scSafecode[2]}${scSafecode[3]}${scSafecode[4]}'
-			`,
+  [`${SC_PAPERS}/safehint_paper_prison`]: () => `*The ink is smudged, you can only make out a couple numbers:* '${scSafecode[0]}\u2217\u2217${scSafecode[3]}\u2217'`,
+  [`${SC_PAPERS}/safehint_paper_hydro`]: () => `*Although the paper is shredded, you can clearly see the number:* '${scSafecode[1]}'`,
+  [`${SC_PAPERS}/safehint_paper_bible`]: () => `*It would appear that the pen hidden with the paper had leaked ink over the paper. However you can make out the last three digits:*'${scSafecode[2]}${scSafecode[3]}${scSafecode[4]}'`,
 };
 
 /** The safe code hints, written as they're made */

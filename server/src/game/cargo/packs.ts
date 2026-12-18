@@ -125,7 +125,7 @@ class PizzaPack extends SupplyPack {
   }
 
   private anomalousPizzaReport(): void {
-    printCommandReport(`${stationName()}, our anomalous materials divison has reported a missing object that is highly likely to have been sent to your station during a routine cargo delivery. Please search all crates and manifests provided with the delivery and return the object if is located. The object resembles a standard <b>[DATA EXPUNGED]</b> and is to be considered <b>[REDACTED]</b> and returned at your leisure. Note that objects the anomaly produces are specifically attuned exactly to the individual opening the anomaly; regardless of species, the individual will find the object edible and it will taste great according to their personal definitions, which vary significantly based on person and species.`);
+    printCommandReport(`${stationName()}, our anomalous materials divison has reported a missing object that is highly likely to have been sent to your station during a routine cargo delivery. Please search all crates and manifests provided with the delivery and return the object if is located. The object resembles a standard **[DATA EXPUNGED]** and is to be considered **[REDACTED]** and returned at your leisure. Note that objects the anomaly produces are specifically attuned exactly to the individual opening the anomaly; regardless of species, the individual will find the object edible and it will taste great according to their personal definitions, which vary significantly based on person and species.`);
   }
 }
 

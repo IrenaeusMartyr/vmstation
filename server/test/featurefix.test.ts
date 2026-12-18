@@ -520,7 +520,7 @@ test("featurefix", async () => {
     const { runVerb } = await import("../src/game/verbs");
     const { LOG_DIR } = await import("../src/log");
     const { openPanel, closePanel, roundLog, pastRounds } = await import("../src/admin/web_panel");
-    const { openVerbPanel } = await import("../src/admin/verb_panel");
+    const { openAdminPanel } = await import("../src/admin/admin");
     const { sessionOpensPanel } = await import("../src/admin/holder");
     const { PanelCamera } = await import("../src/game/mobs/panel_camera");
     const { C2S, S2C } = await import("@vmstation/shared");
@@ -564,7 +564,7 @@ test("featurefix", async () => {
     const body = world.spawn<any>("/mob/living/carbon/human", here);
     P.setMob(body);
     assert.ok(P.mob instanceof PanelCamera && !body.client, "it takes over no mob");
-    openVerbPanel(P);
+    openAdminPanel(P, "Verbs");
     const verbs = P.windowsOpened.at(-1).data.verbs.map((v: any) => v.name);
     assert.ok(verbs.includes("cmd_admin_godmode") && !verbs.includes("admin_aghost") && !verbs.includes("invisimin"), "the verbs that need a body aren't offered");
 
@@ -605,11 +605,11 @@ test("featurefix", async () => {
     }
   }
 
-  // The Admin Verb Panel: the admin verbs a rank allows, and a verb run on the chosen target
+  // The Admin Panel's Verbs tab: the admin verbs a rank allows, and a verb run on the chosen target
   {
     const { Player } = await import("../src/net/player");
     const { handleInput } = await import("../src/net/input");
-    const { openVerbPanel } = await import("../src/admin/verb_panel");
+    const { runVerb } = await import("../src/game/verbs");
     const { C2S } = await import("@vmstation/shared");
     const { Trait } = await import("../src/engine/traits");
     const open: any[] = [];
@@ -617,9 +617,10 @@ test("featurefix", async () => {
     A.openWindow = (w: any) => open.push(w);
     A.toChat = () => {};
     A.conn = { send() {} };
-    openVerbPanel(A);
+    runVerb(A, "admin_verb_panel", {});
     const data = open[0].data;
-    assert.equal(open[0].kind, "adminverbpanel");
+    assert.equal(open[0].kind, "adminpanel");
+    assert.equal(data.openTab.tab, "Verbs", "opened on its Verbs tab");
     assert.ok(data.verbs.some((v: any) => v.name === "cmd_admin_godmode" && v.category === "Special Verbs"));
     assert.ok(data.verbs.some((v: any) => v.category === "Targeted"), "the right click verbs");
     assert.ok(!data.verbs.some((v: any) => v.name === "adminwho"), "player verbs aren't admin verbs");
@@ -631,7 +632,7 @@ test("featurefix", async () => {
     const nobody: any = new Player("ff_nobody", "FF Nobody", "ff-discord-nobody", null, null as any);
     nobody.openWindow = (w: any) => open.push(w);
     const before = open.length;
-    openVerbPanel(nobody);
+    runVerb(nobody, "admin_verb_panel", {});
     assert.equal(open.length, before, "not for players");
     target.qdel();
   }

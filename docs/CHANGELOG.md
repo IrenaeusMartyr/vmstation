@@ -340,3 +340,8 @@ Welcome to /vm/station!
 - **bugfix** tape recorders play back the words, not the chat markup.
 - **bugfix** ghosts move at full speed again.
 - **bugfix** the station's preset papers and printouts show their formatting instead of html tags.
+- **bugfix** ghost role polls, cinematics, the naut's damage flash and the cryo cell's breakout delay last as long as in the original.
+- **tweak** every paper and printout is written in markdown; nothing is converted from html any more.
+- **rscadd** the admin panel has a verbs tab with a search, and the secrets, game panel and one-click antagonist buttons are verbs in it.
+- **rscadd** replying to a centcom request asks whether to answer by headset, announcement or a report printed at the communications consoles; the last two are admin verbs too.
+- **tweak** the server needs node 26, the current lts.

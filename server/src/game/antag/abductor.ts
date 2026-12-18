@@ -34,7 +34,7 @@ import { Headset } from "../radio";
 import { log, LogCategory } from "../../log";
 import { messageAdminsHtml } from "../announce";
 import { stringsFile } from "../strings";
-import { pick, prob, timeText } from "../util";
+import { pick, prob, displayTimeText } from "../util";
 import { Changeling } from "./changeling";
 import { prompts } from "../input";
 import { keyName } from "../investigate";
@@ -588,7 +588,7 @@ export class AbductorMindDevice extends AbductorItem {
     if (!G.mindControlUses) return void user.toChat("<span class='warning'>Your target's gland is spent!</span>");
     if (G.activeMindControl) return void user.toChat("<span class='warning'>Your target is already under a mind-controlling influence!</span>");
     this.asked = { user, target, action: "control" };
-    user.client?.openWindow({ id: `textinput:mindcontrol${this.id}`, kind: "textinput", title: "Enter command", width: 360, height: 200, data: { ui: "abductor_device", action: "control", arg: "text", extra: { device: this.id, target: target.id }, prompt: `Enter the command for your target to follow.Uses Left: ${G.mindControlUses}, Duration: ${timeText(G.mindControlDuration * 100)}`, maxLength: 1024 } });
+    user.client?.openWindow({ id: `textinput:mindcontrol${this.id}`, kind: "textinput", title: "Enter command", width: 360, height: 200, data: { ui: "abductor_device", action: "control", arg: "text", extra: { device: this.id, target: target.id }, prompt: `Enter the command for your target to follow.Uses Left: ${G.mindControlUses}, Duration: ${displayTimeText(G.mindControlDuration)}`, maxLength: 1024 } });
   }
   mindMessage(target: Atom, user: Mob) {
     if (!(target instanceof Living)) return;

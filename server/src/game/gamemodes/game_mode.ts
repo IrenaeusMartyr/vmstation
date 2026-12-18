@@ -299,8 +299,8 @@ export abstract class GameMode extends Datum {
 
   /** send_intercept(): Central Command's status summary, with the real threat hidden among false ones */
   sendIntercept(): void {
-    let text = "<b><i>Central Command Status Summary</i></b><hr>";
-    text += "<b>Central Command has intercepted and partially decoded a Syndicate transmission with vital information regarding their movements. The following report outlines the most likely threats to appear in your sector.</b>";
+    let text = "***Central Command Status Summary***\n---\n";
+    text += "**Central Command has intercepted and partially decoded a Syndicate transmission with vital information regarding their movements. The following report outlines the most likely threats to appear in your sector.**";
     const { reports, falseReportWeights } = modeReports();
     // The current mode is never picked as a false report
     const weights = new Map(falseReportWeights);
@@ -319,9 +319,9 @@ export abstract class GameMode extends Datum {
       weights.set(falseType, 0);
       picked.push(reports.get(falseType) ?? "");
     }
-    for (const report of shuffle(picked)) text += `<hr>${report}`;
+    for (const report of shuffle(picked)) text += `\n---\n${report}`;
     if (stationGoals.length) {
-      text += `<hr><b>Special Orders for ${stationName()}:</b>`;
+      text += `\n---\n**Special Orders for ${stationName()}:**`;
       for (const G of stationGoals) {
         G.onReport();
         text += G.getReport();

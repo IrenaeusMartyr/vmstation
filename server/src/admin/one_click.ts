@@ -165,10 +165,10 @@ function openOneClick(p: Player) {
     .join("");
   p.openWindow({ id: "oneclick:panel", kind: "browse", title: "Quick-Create Antagonist", width: 400, height: 400, data: { html } });
 }
-registerUI("oneclick", async (p, _action, params) => {
+/** The makeAntag Topic: one of the panel's antagonists made, with the admins told how it went */
+async function makeAntag(p: Player, key: string) {
   if (!p.checkRights(R_ADMIN)) return;
   if (!SSticker.mode) return p.toChat("<span class='danger'>Not until the round starts!</span>");
-  const key = String(params.antag);
   const a = ACTIONS[key];
   if (!a) return;
   const who = keyName(p.mob ?? p.userkey);
@@ -185,8 +185,13 @@ registerUI("oneclick", async (p, _action, params) => {
     messageAdminsHtml(`${e(who)} ${e(r.failure)}`);
     log(LogCategory.Admin, `${who} failed to ${r.failed}.`);
   }
-});
+}
+registerUI("oneclick", (p, _action, params) => makeAntag(p, String(params.antag)));
 addVerb({ name: "one_click_antag", label: "Create Antagonist", category: "Admin", rights: R_FUN, run: (p) => openOneClick(p) });
+// Each of the panel's antagonists, as a verb of the Admin Panel
+for (const [key, a] of Object.entries(ACTIONS)) {
+  if (a.label) addVerb({ name: `one_click_${key}`, label: a.label, category: "Create Antagonist", rights: R_FUN, panelOnly: true, run: (p) => makeAntag(p, key) });
+}
 
 // ---- emergency response teams ----
 /** The Customize ERT window's settings (presentpreflikepicker's mainsettings) */

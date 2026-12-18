@@ -27,8 +27,8 @@ ADMIN_HOME="/home/$ADMIN_USER"
 CHECKOUT="$ADMIN_HOME/vmstation"
 INSTALLED="${VMSTATION_PREFIX:-/opt/vmstation}"
 DEFAULT_REPO="https://github.com/IrenaeusMartyr/vmstation.git"
-NODE_MAJOR="${NODE_MAJOR:-24}"
-NODE_OLDEST=22
+NODE_MAJOR="${NODE_MAJOR:-26}"
+NODE_OLDEST=26
 SERVICE_FILE="/etc/systemd/system/vmstation.service"
 # An update that is waiting for the round's end, and the file that is there while it replaces the game
 UPDATE_UNIT="vmstation-update"

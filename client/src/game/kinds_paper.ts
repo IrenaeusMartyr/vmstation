@@ -4,30 +4,7 @@
 // stamps are positioned in % of the page so they land where you clicked
 import { h } from "../ui/dom";
 import { registerWindow } from "./windows";
-
-const FONTS: Record<string, string> = { typewriter: "'Courier New', monospace", cursive: "'Brush Script MT', 'Segoe Script', cursive", serif: "Georgia, serif", sans: "Verdana, sans-serif" };
-const SIZES: Record<string, string> = { small: "0.8em", large: "1.4em", huge: "2em" };
-
-export function renderPaper(md: string, signName = "", writable = false): string {
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/`/g, "&#96;");
-  let t = esc(md);
-  // an infernal contract signed in blood
-  t = t.replace(/\{font=blood\}([\s\S]*?)\{\/font\}/g, (_m, inner) => `<span style="font-family:Nyala, serif; color:#600A0A; font-size:2em">${inner}</span>`);
-  // what a pen or a crayon left
-  t = t.replace(/\{ink=([#\w]+);([\w ]+)\}([\s\S]*?)\{\/ink\}/g, (_m, c, f, inner) => `<span style="color:${c}; font-family:'${f}', ${f === "Segoe Script" ? "cursive" : "sans-serif"}">${inner}</span>`);
-  t = t.replace(/\{crayon=([#\w]+)\}([\s\S]*?)\{\/crayon\}/g, (_m, c, inner) => `<b style="color:${c}; font-family:'Comic Sans MS', cursive">${inner}</b>`);
-  t = t.replace(/\{center\}([\s\S]*?)\{\/center\}/g, `<span style="display:block; text-align:center">$1</span>`);
-  let field = 0;
-  t = t.replace(/\{field\}/g, () => (writable ? `<a href="#" data-field="${field++}" style="font-family:Verdana, sans-serif">write</a>` : ""));
-  t = t.replace(/\{font=(\w+)\}([\s\S]*?)\{\/font\}/g, (_m, f, inner) => `<span style="font-family:${FONTS[f] ?? "inherit"}">${inner}</span>`);
-  t = t.replace(/\{size=(\w+)\}([\s\S]*?)\{\/size\}/g, (_m, s, inner) => `<span style="font-size:${SIZES[s] ?? "1em"}">${inner}</span>`);
-  t = t.replace(/\{sign:([^}]{1,40})\}/g, (_m, n) => `<span style="font-family:${FONTS.cursive}; font-size:1.3em">${n}</span>`);
-  t = t.replace(/\{sign\}/g, `<span style="font-family:${FONTS.cursive}; font-size:1.3em">${esc(signName)}</span>`);
-  t = t.replace(/^### (.*)$/gm, "<h4>$1</h4>").replace(/^## (.*)$/gm, "<h3>$1</h3>").replace(/^# (.*)$/gm, "<h2>$1</h2>");
-  t = t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*(?!\*)(.+?)\*/g, "$1<i>$2</i>").replace(/__(.+?)__/g, "<u>$1</u>");
-  t = t.replace(/^\s*[-*] (.*)$/gm, "&bull; $1").replace(/^---$/gm, "<hr>");
-  return t.replace(/\n/g, "<br>");
-}
+import { PAPER_FONTS as FONTS, PAPER_SIZES as SIZES, renderPaper } from "@vmstation/shared";
 
 const HELP = `<b><center>Crayon&amp;Pen commands</center></b><br>
 # text : Defines a header.<br>

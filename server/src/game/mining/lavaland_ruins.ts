@@ -582,7 +582,7 @@ export class DieOfFate extends Dice {
         servantMind.addAntagDatum(A);
         A.setupMaster(user);
         servantMind.transferTo(H);
-        void pollGhostCandidates(`Do you want to play as ${user.realName} Servant?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, seconds: 5 }).then((candidates) => {
+        void pollGhostCandidates(`Do you want to play as ${user.realName} Servant?`, SpecialRole.Wizard, { beSpecialFlag: SpecialRole.Wizard, pollTime: 50 }).then((candidates) => {
           if (!candidates.length || H.destroyed) return;
           const C = pick(candidates);
           messageAdminsHtml(`${e(C.userkey)} was spawned as Dice Servant`);

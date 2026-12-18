@@ -4,6 +4,7 @@
 // one hex id; manifest_inject() writes all four, get_manifest() draws the crew manifest table
 import { createHash } from "node:crypto";
 import { world } from "../engine/world";
+import { htmlDecode, paperPlain } from "./util";
 import type { Human } from "./mobs/human";
 import type { Mind } from "./mind";
 import type { Player } from "../net/player";
@@ -79,6 +80,12 @@ export class DataRecord {
 }
 
 /** The comments on a record, com_1 upwards until the first gap */
+/** A record field as it goes on a printout: the consoles keep it as the HTML they show, and paper is markdown */
+export function recordPlain(v: unknown): string {
+  const t = Array.isArray(v) ? "/list" : v === undefined || v === null ? "" : String(v);
+  return paperPlain(htmlDecode(t.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")));
+}
+
 export function recordComments(R: DataRecord): string[] {
   const out: string[] = [];
   for (let counter = 1; R.fields[`com_${counter}`]; counter++) out.push(R.fields[`com_${counter}`]!);

@@ -50,7 +50,7 @@ test("BoxStation's supermatter engine runs from the emitters to the grid", async
 
   // Each beam, whichever way it left, ends in the crystal
   for (const e of emitters) {
-    const before = sm.power;
+    const before: number = sm.power;
     const beam = e.fireBeam();
     assert.ok(beam);
     await real(() => beam.destroyed, 5000);

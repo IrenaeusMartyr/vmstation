@@ -80,7 +80,7 @@ export function statTabsFor(p: Player): StatTab[] {
   const named = (n: string) => tabs.find((t) => t.name === n);
   const cats = new Map<string, StatTab>();
   for (const v of VERBS.values()) {
-    if (v.category === "hidden") continue;
+    if (v.category === "hidden" || v.panelOnly) continue;
     if (!verbAllowed(p, v)) continue;
     if (v.available && !v.available(p)) continue;
     if (verbHidden(p, v)) continue;

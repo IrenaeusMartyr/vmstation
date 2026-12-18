@@ -190,7 +190,7 @@ export class PowerMachine extends Machinery {
   override destroy() {
     this.disconnectFromNetwork();
     const T = this.getTurf();
-    if (T) globalProc.addTimer(() => updateCableIconsOnTurf(T), 0);
+    if (T) globalProc.addTimer(() => updateCableIconsOnTurf(T), 3);
     super.destroy();
   }
 

@@ -268,22 +268,46 @@ function rejuvenate(p: Player, M: Mob) {
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Rejuvinate");
 }
 
-/** cmd_admin_create_centcom_report() */
-async function createCentcomReport(p: Player) {
+/** How a command report goes out: the admin is asked, it is read out to the crew, or it is printed classified at the consoles. */
+export type CommandReportMode = "ask" | "announce" | "classified";
+
+/**
+ * cmd_admin_create_centcom_report(). Announced, the report is read out to the crew and printed at the
+ * communications consoles; otherwise it is only printed there, classified. With replyTo it answers that mob's request.
+ */
+export async function createCentcomReport(p: Player, mode: CommandReportMode = "ask", replyTo: Mob | null = null) {
   if (!p.checkRights(R_ADMIN) || !p.mob) return;
+  if (replyTo) messageAdmins(`${usr(p)} has started answering ${keyName(replyTo)}'s ${HeadsetSender.CentCom} request.`);
   const input = await prompts.text(p.mob, "What?", "Enter a Command Report. Ensure it makes sense IC.", 4096);
-  if (!input) return;
-  const confirm = await yes(p, "Do you want to announce the contents of the report to the crew?", "Announce", ["Yes", "No", "Cancel"]);
-  let announceCommandReport = true;
-  if (confirm === "Yes") {
-    priorityAnnounce(input, "", "sound/ai/commandreport");
-    announceCommandReport = false;
-  } else if (confirm !== "No") return;
-  printCommandReport(input, `${announceCommandReport ? "Classified " : ""}${commandName()} Update`, announceCommandReport);
+  if (!input) {
+    if (replyTo) messageAdmins(`${usr(p)} decided not to answer ${keyName(replyTo)}'s ${HeadsetSender.CentCom} request.`);
+    return;
+  }
+  if (mode === "ask") {
+    const confirm = await yes(p, "Do you want to announce the contents of the report to the crew?", "Announce", ["Yes", "No", "Cancel"]);
+    if (confirm === "Yes") mode = "announce";
+    else if (confirm === "No") mode = "classified";
+    else return;
+  }
+  const announced = mode === "announce";
+  if (announced) priorityAnnounce(input, "", "sound/ai/commandreport");
+  printCommandReport(input, `${announced ? "" : "Classified "}${commandName()} Update`, !announced);
   adminLog(`${usr(p)} has created a command report: ${input}`);
-  messageAdmins(`${usr(p)} has created a command report`);
+  messageAdmins(replyTo ? `${usr(p)} replied to ${keyName(replyTo)}'s ${HeadsetSender.CentCom} message with a ${announced ? "command announcement" : "classified command report"}: "${input}"` : `${usr(p)} has created a command report`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, "Create Command Report");
 }
+
+/** The RPLY link on a CentCom request: answer over their headset, with an announcement, or with a report printed at the consoles. */
+export async function centcomReply(p: Player, M: Mob) {
+  if (!p.checkRights(R_ADMIN) || !p.mob) return;
+  const how = await prompts.choose(p.mob, `Reply to ${M.realName || M.name}'s CentCom request by:`, [...CENTCOM_REPLIES]);
+  if (how === "Headset") await adminHeadsetMessage(p, M, HeadsetSender.CentCom);
+  else if (how === "Announcement") await createCentcomReport(p, "announce", M);
+  else if (how === "Report") await createCentcomReport(p, "classified", M);
+}
+
+/** The ways an admin can answer a CentCom request. */
+export const CENTCOM_REPLIES = ["Headset", "Announcement", "Report"] as const;
 
 /** cmd_change_command_name() */
 async function changeCommandNameVerb(p: Player) {
@@ -542,6 +566,8 @@ addVerb({ name: "cmd_admin_godmode", label: "Godmode", category: "Special Verbs"
 addVerb({ name: "cmd_admin_add_freeform_ai_law", label: "Add Custom AI law", category: "Fun", rights: R_FUN, run: (p) => addFreeformAiLaw(p) });
 addVerb({ name: "cmd_admin_rejuvenate", label: "Rejuvenate", category: "Special Verbs", rights: R_ADMIN, run: async (p, a) => { const M = await mobArg(p, a, "Rejuvenate"); if (M) rejuvenate(p, M); } });
 addVerb({ name: "cmd_admin_create_centcom_report", label: "Create Command Report", category: "Special Verbs", rights: R_ADMIN, run: (p) => createCentcomReport(p) });
+addVerb({ name: "cmd_admin_centcom_announcement", label: "Command Announcement", category: "Special Verbs", rights: R_ADMIN, run: (p) => createCentcomReport(p, "announce") });
+addVerb({ name: "cmd_admin_classified_report", label: "Classified Command Report", category: "Special Verbs", rights: R_ADMIN, run: (p) => createCentcomReport(p, "classified") });
 addVerb({ name: "cmd_change_command_name", label: "Change Command Name", category: "Special Verbs", rights: R_ADMIN, run: (p) => changeCommandNameVerb(p) });
 addVerb({ name: "cmd_admin_explosion", label: "Explosion", category: "hidden", rights: R_ADMIN, run: (p, a) => adminExplosion(p, atomArg(p, a)) });
 addVerb({ name: "cmd_admin_emp", label: "EM Pulse", category: "hidden", rights: R_ADMIN, run: (p, a) => adminEmp(p, atomArg(p, a)) });

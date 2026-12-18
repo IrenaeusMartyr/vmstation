@@ -17,7 +17,7 @@ import { Reagents } from "./reagents/holder";
 import { ReagentMethod } from "./reagents/reagent";
 import { GlassContainer } from "./reagents/containers";
 import { Intent } from "../engine/mob";
-import { capitalize, pThem, pTheyre, prob, rand, stationClock, stationTimeDs, theName } from "./util";
+import { capitalize, paperPlain, pThem, pTheyre, prob, rand, stationClock, stationTimeDs, theName } from "./util";
 import { distance } from "../engine/movable";
 import { timeStamp } from "./investigate";
 import { AIEye } from "./silicon/ai_eye";
@@ -266,6 +266,8 @@ export class ForensicScanner extends Item {
   override type = "/obj/item/detective_scanner";
   scanning = false;
   log: string[] = [];
+  /** The same log as it is printed: paper is markdown */
+  paperLog: string[] = [];
   range = 8;
   viewCheck = true;
   forensicPrintCount = 0;
@@ -284,18 +286,17 @@ export class ForensicScanner extends Item {
     this.addTimer(() => this.printReport(), 100);
   }
   printReport() {
-    const paper = world.spawn<Item & { info?: string; setText?(t: string): void }>("/obj/item/paper", this.getTurf());
+    const paper = world.spawn<Item & { info: string }>("/obj/item/paper", this.getTurf());
     const n = ++this.forensicPrintCount;
     paper.name = `FR-${n} 'Forensic Record'`;
-    const html = `<center><B>Forensic Record - (FR-${n})</B></center><HR><BR>${this.log.join("<BR>")}<HR><B>Notes:</B><BR>`;
-    if (paper.setText) paper.setText(html);
-    else paper.info = html;
+    paper.info = `{center}**Forensic Record - (FR-${n})**{/center}\n---\n\n${this.paperLog.join("\n")}\n---\n**Notes:**\n`;
     const holder = this.loc;
     if (holder && (holder as Mob).isMob?.()) {
       (holder as Mob).putInHands(paper);
       (holder as Mob).toChat("<span class='notice'>Report printed. Log cleared.</span>");
     }
     this.log = [];
+    this.paperLog = [];
     this.scanning = false;
   }
   override attack() {}
@@ -331,46 +332,47 @@ export class ForensicScanner extends Item {
     }
     const sleep = () => new Promise<void>((r) => globalProc.addTimer(r, 30));
     let foundSomething = false;
-    this.addLog(`<B>${stationTimestamp()}${getTimestamp()} - ${e(targetName)}</B>`, false);
+    this.addLog(`<B>${stationTimestamp()}${getTimestamp()} - ${e(targetName)}</B>`, `**${stationTimestamp()}${getTimestamp()} - ${paperPlain(targetName)}**`, false);
     if (fingerprints.length) {
       await sleep();
-      this.addLog("<span class='info'><B>Prints:</B></span>");
-      for (const finger of fingerprints) this.addLog(e(finger));
+      this.addLog("<span class='info'><B>Prints:</B></span>", "**Prints:**");
+      for (const finger of fingerprints) this.addLog(e(finger), paperPlain(finger));
       foundSomething = true;
     }
     if (blood.size) {
       await sleep();
-      this.addLog("<span class='info'><B>Blood:</B></span>");
+      this.addLog("<span class='info'><B>Blood:</B></span>", "**Blood:**");
       foundSomething = true;
-      for (const [B, type] of blood) this.addLog(`Type: <font color='red'>${e(type)}</font> DNA: <font color='red'>${e(B)}</font>`);
+      for (const [B, type] of blood) this.addLog(`Type: <font color='red'>${e(type)}</font> DNA: <font color='red'>${e(B)}</font>`, `Type: {ink=red;Verdana}${paperPlain(type)}{/ink} DNA: {ink=red;Verdana}${paperPlain(B)}{/ink}`);
     }
     if (fibers.length) {
       await sleep();
-      this.addLog("<span class='info'><B>Fibers:</B></span>");
-      for (const fiber of fibers) this.addLog(e(fiber));
+      this.addLog("<span class='info'><B>Fibers:</B></span>", "**Fibers:**");
+      for (const fiber of fibers) this.addLog(e(fiber), paperPlain(fiber));
       foundSomething = true;
     }
     if (reagents.size) {
       await sleep();
-      this.addLog("<span class='info'><B>Reagents:</B></span>");
-      for (const [R, volume] of reagents) this.addLog(`Reagent: <font color='red'>${e(R)}</font> Volume: <font color='red'>${volume}</font>`);
+      this.addLog("<span class='info'><B>Reagents:</B></span>", "**Reagents:**");
+      for (const [R, volume] of reagents) this.addLog(`Reagent: <font color='red'>${e(R)}</font> Volume: <font color='red'>${volume}</font>`, `Reagent: {ink=red;Verdana}${paperPlain(R)}{/ink} Volume: {ink=red;Verdana}${volume}{/ink}`);
       foundSomething = true;
     }
     // Get a new user
     const holder = this.loc instanceof Mob ? this.loc : null;
     if (!foundSomething) {
       // Don't display this to the holder
-      this.addLog("<I># No forensic traces found #</I>", false);
+      this.addLog("<I># No forensic traces found #</I>", "*# No forensic traces found #*", false);
       holder?.toChat(`<span class='warning'>Unable to locate any fingerprints, materials, fibers, or blood on ${e(theName(targetName))}!</span>`);
     } else holder?.toChat(`<span class='notice'>You finish scanning ${e(theName(targetName))}.</span>`);
-    this.addLog("---------------------------------------------------------", false);
+    this.addLog("---------------------------------------------------------", "---------------------------------------------------------", false);
     this.scanning = false;
   }
-  /** add_log(): to whoever is holding it, and into the log */
-  addLog(msg: string, broadcast = true) {
+  /** add_log(): to whoever is holding it, and into the log; `printed` is the line as the printed report has it */
+  addLog(msg: string, printed: string, broadcast = true) {
     if (!this.scanning) throw new Error(`${this.name} is adding a log when it was never put in scanning mode!`);
     if (broadcast && this.loc instanceof Mob) this.loc.toChat(msg);
     this.log.push(`&nbsp;&nbsp;${msg}`);
+    this.paperLog.push(printed);
   }
   override altClick(user: Mob) {
     // Best way for checking if a player can use while not incapacitated, etc
@@ -379,6 +381,7 @@ export class ForensicScanner extends Item {
     if (this.scanning) return user.toChat("<span class='notice'>Cannot clear logs, the scanner is in use.</span>"), true;
     user.toChat("<span class='notice'>The scanner logs are cleared.</span>");
     this.log = [];
+    this.paperLog = [];
     return true;
   }
   override examine(user: Mob) {

@@ -27,7 +27,7 @@ import { registerEvent } from "../events/events";
 import { registerUI } from "../ui";
 import { messageAdminsHtml } from "../announce";
 import { log, LogCategory } from "../../log";
-import { pick, pickNTake, shuffle, timeText } from "../util";
+import { pick, pickNTake, shuffle, displayTimeText } from "../util";
 import { mindOf } from "../mind";
 import { CooldownAction } from "../action";
 
@@ -365,7 +365,7 @@ export class SentientDisease extends Mob {
 
   /** Login() */
   onLogin() {
-    if (this.freemove) this.toChat(`<span class='warning'>You have ${timeText(((this.freemoveEnd - world.time) / 10) * 1000)} to select your first host. Click on a human to select your host.</span>`);
+    if (this.freemove) this.toChat(`<span class='warning'>You have ${displayTimeText(this.freemoveEnd - world.time)} to select your first host. Click on a human to select your host.</span>`);
   }
 
   override statTabs() {
@@ -542,7 +542,7 @@ export class SentientDisease extends Mob {
   }
 
   adaptCooldown() {
-    this.toChat(`<span class='notice'>You have altered your genetic structure. You will be unable to adapt again for ${timeText((this.adaptationCooldown / 10) * 1000)}.</span>`);
+    this.toChat(`<span class='notice'>You have altered your genetic structure. You will be unable to adapt again for ${displayTimeText(this.adaptationCooldown)}.</span>`);
     this.nextAdaptationTime = world.time + this.adaptationCooldown;
     this.addTimer(() => this.notifyAdaptReady(), this.adaptationCooldown);
   }

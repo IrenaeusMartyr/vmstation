@@ -41,7 +41,7 @@ import { explosion } from "../explosion";
 import { Paper } from "../items/paperwork";
 import { Subsystem, Master } from "../../controllers/master";
 import { log, LogCategory } from "../../log";
-import { flashColor, gibberish, pick, prob, pTheir, rand, timeText, shakeCamera, circleRangeTurfs, circleViewTurfs } from "../util";
+import { flashColor, gibberish, pick, prob, pTheir, rand, displayTimeText, shakeCamera, circleRangeTurfs, circleViewTurfs } from "../util";
 import { Trait } from "../../engine/traits";
 import { isCultist } from "./cult";
 import { cultNarsie } from "./narsie";
@@ -944,10 +944,10 @@ export class Ark extends ClockworkStructure {
   override examine(user: Mob) {
     const out = super.examine(user);
     if (isServant(user) || user instanceof Observer) {
-      if (!this.active) out.push(`<span class='big'><b>Time until the Ark's activation:</b> ${timeText(this.arrivalSeconds() * 1000)}</span>`);
-      else if (this.gracePeriod) out.push(`<span class='big'><b>Crew grace period time remaining:</b> ${timeText(this.arrivalSeconds() * 1000)}</span>`);
+      if (!this.active) out.push(`<span class='big'><b>Time until the Ark's activation:</b> ${displayTimeText(this.arrivalSeconds() * 10)}</span>`);
+      else if (this.gracePeriod) out.push(`<span class='big'><b>Crew grace period time remaining:</b> ${displayTimeText(this.arrivalSeconds() * 10)}</span>`);
       else {
-        out.push(`<span class='big'><b>Time until Ratvar's arrival:</b> ${timeText(this.arrivalSeconds() * 1000)}</span>`);
+        out.push(`<span class='big'><b>Time until Ratvar's arrival:</b> ${displayTimeText(this.arrivalSeconds() * 10)}</span>`);
         out.push(`<span class='heavy_brass'>${this.progress < GATEWAY_REEBE_FOUND ? "The Ark is feeding power into the bluespace field." : this.progress < GATEWAY_RATVAR_COMING ? "The field is ripping open a copy of itself in Ratvar's prison." : "With the bluespace field established, Ratvar is preparing to come through!"}</span>`);
       }
     } else if (!this.active) out.push("<span class='warning'>Whatever it is, it doesn't seem to be active.</span>");
@@ -1274,7 +1274,8 @@ export class Ratvar extends ClockworkStructure {
     if (this.clashing || this.destroyed) return;
     const now = world.time;
     if (now < this.nextStep) return;
-    this.nextStep = now + 10;
+    // process() on SSobj, every two seconds
+    this.nextStep = now + 20;
     const here = this.getTurf();
     if (!here) return;
     for (const t of circleRangeTurfs(here, this.convertRange)) ratvarAct(t);

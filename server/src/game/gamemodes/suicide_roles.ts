@@ -24,13 +24,13 @@ export function reopenRoundstartSuicideRoles(): void {
   }
   if (!gameOptions.reopenRoundstartSuicideRolesCommandReport || !reopened.length) return;
   printCommandReport(
-    `<font size = 3><b>Central Command Human Resources Board</b><br>Notice of Personnel Change</font><hr>To personnel management staff aboard ${stationName()}:<br><br>` +
-      "Our medical staff have detected a series of anomalies in the vital sensors of some of the staff aboard your station.<br><br>" +
-      "Further investigation into the situation on our end resulted in us discovering a series of rather... unforturnate decisions that were made on the part of said staff.<br><br>" +
+    `**Central Command Human Resources Board**\nNotice of Personnel Change\n---\nTo personnel management staff aboard ${stationName()}:\n\n` +
+      "Our medical staff have detected a series of anomalies in the vital sensors of some of the staff aboard your station.\n\n" +
+      "Further investigation into the situation on our end resulted in us discovering a series of rather... unforturnate decisions that were made on the part of said staff.\n\n" +
       "As such, we have taken the liberty to automatically reopen employment opportunities for the positions of the crew members who have decided not to partake in our research. " +
       "We will be forwarding their cases to our employment review board to determine their eligibility for continued service with the company " +
-      "(and of course the continued storage of cloning records within the central medical backup server.)<br><br>" +
-      `<i>The following positions have been reopened on our behalf:<br><br>${reopened.join("<br>")}</i>`,
+      "(and of course the continued storage of cloning records within the central medical backup server.)\n\n" +
+      `*The following positions have been reopened on our behalf:*\n\n${reopened.map((t) => `*${t}*`).join("\n")}`,
     "Central Command Personnel Update",
   );
 }

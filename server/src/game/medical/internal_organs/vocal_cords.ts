@@ -21,7 +21,7 @@ import { brainDamageLine } from "../traumas";
 import { halDelusion } from "../../hallucination";
 import { slip } from "../../slippery";
 import { log, LogCategory } from "../../../log";
-import { pick, prob, timeText } from "../../util";
+import { pick, prob, displayTimeText } from "../../util";
 import { SSblackbox, FeedbackType } from "../../blackbox";
 import type { Movable } from "../../../engine/movable";
 
@@ -114,7 +114,7 @@ export class ColossusVocalCords extends VocalCords {
     const owner = this.owner;
     if (!owner) return;
     if (!this.isAvailable()) {
-      if (world.time < this.nextCommand) owner.toChat(`<span class='notice'>You must wait ${timeText((this.nextCommand - world.time) * 100)} before Speaking again.</span>`);
+      if (world.time < this.nextCommand) owner.toChat(`<span class='notice'>You must wait ${displayTimeText(this.nextCommand - world.time)} before Speaking again.</span>`);
       return;
     }
     const command = await prompts.text(owner, "Command", "Speak with the Voice of God", 512);
@@ -125,7 +125,7 @@ export class ColossusVocalCords extends VocalCords {
     const owner = this.owner;
     if (!owner) return false;
     if (world.time < this.nextCommand) {
-      owner.toChat(`<span class='notice'>You must wait ${timeText((this.nextCommand - world.time) * 100)} before Speaking again.</span>`);
+      owner.toChat(`<span class='notice'>You must wait ${displayTimeText(this.nextCommand - world.time)} before Speaking again.</span>`);
       return false;
     }
     if (!owner.canSpeak()) {

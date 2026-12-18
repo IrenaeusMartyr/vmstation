@@ -579,7 +579,7 @@ export class SigilVitality extends Sigil {
   private async replaceInactive(l: Living): Promise<void> {
     if (this.polled.has(l)) return;
     this.polled.add(l);
-    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, seconds: 5 });
+    const candidates = await pollGhostCandidates(`Do you want to play as a ${l.name}, an inactive clock cultist?`, SpecialRole.ServantOfRatvar, { beSpecialFlag: SpecialRole.ServantOfRatvar, pollTime: 50 });
     this.polled.delete(l);
     if (!candidates.length || l.destroyed || l.client && !l.client.isAfk()) return;
     const C = pick(candidates);

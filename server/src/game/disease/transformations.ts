@@ -110,7 +110,7 @@ export class TransformationDisease extends Disease {
 
   /** replace_banned_player(): a willing ghost takes over, or the new body dies */
   async replaceBannedPlayer(old: Living, newMob: Living) {
-    const candidates = await pollGhostCandidates(`Do you want to play as ${old.name}?`, this.bantype, { beSpecialFlag: this.bantype, seconds: 5 });
+    const candidates = await pollGhostCandidates(`Do you want to play as ${old.name}?`, this.bantype, { beSpecialFlag: this.bantype, pollTime: 50 });
     if (candidates.length) {
       const C = pick(candidates);
       newMob.toChat("Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!");

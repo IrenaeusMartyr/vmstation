@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# installs node packages. needs node 22+
+# installs node packages. needs node 26+
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 node -v

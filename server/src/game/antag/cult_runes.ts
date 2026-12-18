@@ -614,7 +614,7 @@ export class RaiseDeadRune extends Rune {
       grabGhost(mobToRevive);
     }
     if (!mobToRevive.client || mobToRevive.client.isAfk()) {
-      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, seconds: 5 });
+      const candidates = await pollGhostCandidates(`Do you want to play as a ${mobToRevive.name}, an inactive blood cultist?`, SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, pollTime: 50 });
       if (!candidates.length) {
         this.failInvoke();
         return;

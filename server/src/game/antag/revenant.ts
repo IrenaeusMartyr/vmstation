@@ -578,7 +578,7 @@ export class Ectoplasm extends Item {
     let player = this.oldUserkey ? [...world.players].find((p) => p.userkey === this.oldUserkey && p.mob && (p.mob instanceof Observer || p.mob.stat === Stat.Dead)) ?? null : null;
     if (!player) {
       messageAdmins("The new revenant's old client either could not be found or is in a new, living mob - grabbing a random candidate instead...");
-      const candidates = await pollGhostCandidates(`Do you want to be ${rev.name} (reforming)?`, SpecialRole.Revenant, { beSpecialFlag: SpecialRole.Revenant, seconds: 5 });
+      const candidates = await pollGhostCandidates(`Do you want to be ${rev.name} (reforming)?`, SpecialRole.Revenant, { beSpecialFlag: SpecialRole.Revenant, pollTime: 50 });
       if (this.destroyed || rev.destroyed) return;
       if (!candidates.length) {
         rev.qdel();

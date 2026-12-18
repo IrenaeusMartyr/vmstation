@@ -23,7 +23,7 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Turf } from "../engine/turf";
 import { applyPrefsToHuman, forceRandomCharacter } from "./preferences";
-import { englishList, pick, prob, timeText, displayTimeText, getAreaName, rand, stationClock, stationTimeTimestamp } from "./util";
+import { englishList, pick, prob, displayTimeText, getAreaName, rand, stationClock, stationTimeTimestamp } from "./util";
 import { stringsFile } from "./strings";
 import type { GameMode, NewsReport } from "./gamemodes/game_mode";
 import { bindRoundState } from "./gamemodes/round_state";

@@ -8,7 +8,7 @@ import { addVerb } from "../../../verb_registry";
 import { HudType } from "../../../huds";
 import { doTeleport, TELEPORT_CHANNEL_BLUESPACE } from "../../../effects/teleport";
 import { Structure } from "../../../objects/structures";
-import { timeText } from "../../../util";
+import { displayTimeText } from "../../../util";
 import { Living } from "../../living";
 import { Carbon } from "../../human";
 import { Guardian } from "../guardian";
@@ -27,7 +27,7 @@ class SupportGuardian extends Guardian {
 
   override statTabs() {
     const tabs = super.statTabs();
-    if (this.beaconCooldown >= world.time) tabs.find((t) => t.name === "Status")?.lines.push(["Beacon Cooldown Remaining", timeText((this.beaconCooldown - world.time) * 100)]);
+    if (this.beaconCooldown >= world.time) tabs.find((t) => t.name === "Status")?.lines.push(["Beacon Cooldown Remaining", displayTimeText(this.beaconCooldown - world.time)]);
     return tabs;
   }
 

@@ -900,6 +900,14 @@ const mobArgOf = async (p: Player, a: Record<string, unknown>, title: string): P
 
 addVerb({ name: "access_news_network", label: "Access Newscaster Network", category: "Fun", rights: R_ADMIN, run: (p) => accessNewsNetwork(p) });
 addVerb({ name: "Game", label: "Game Panel", category: "Admin", rights: R_ADMIN, run: (p) => gamePanel(p) });
+// The Game Panel's links, as verbs of the Admin Panel
+addVerb({ name: "game_panel_c_mode", label: "Change Game Mode", category: "Game Panel", rights: R_ADMIN, panelOnly: true, run: (p) => handleCMode(p) });
+addVerb({ name: "game_panel_f_secret", label: "Force Secret Mode", category: "Game Panel", rights: R_ADMIN, panelOnly: true, available: () => SSticker.modeChoice === "secret", run: (p) => handleFSecret(p) });
+addVerb({ name: "game_panel_create_object", label: "Create Object", category: "Game Panel", rights: R_SPAWN, panelOnly: true, run: (p) => createPanel(p, "create_object", "Create Object", "/obj") });
+addVerb({ name: "game_panel_quick_create_object", label: "Quick Create Object", category: "Game Panel", rights: R_SPAWN, panelOnly: true, run: (p) => quickCreateObject(p) });
+addVerb({ name: "game_panel_create_turf", label: "Create Turf", category: "Game Panel", rights: R_SPAWN, panelOnly: true, run: (p) => createPanel(p, "create_turf", "Create Turf", "/turf") });
+addVerb({ name: "game_panel_create_mob", label: "Create Mob", category: "Game Panel", rights: R_SPAWN, panelOnly: true, run: (p) => createPanel(p, "create_mob", "Create Mob", "/mob") });
+addVerb({ name: "game_panel_dupe_marked_datum", label: "Duplicate Marked Datum", category: "Game Panel", rights: R_SPAWN, panelOnly: true, available: (p) => { const m = markedDatumOf(p); return !!m && m instanceof Object && "x" in m && "loc" in m; }, run: (p) => { const marked = markedDatumOf(p) as Atom | null; if (marked && "loc" in marked) duplicateObject(marked, p.mob?.getTurf() ?? null, false, false); } });
 addVerb({ name: "restart", label: "Reboot World", category: "Server", rights: R_SERVER, run: (p) => restartWorld(p) });
 addVerb({ name: "end_round", label: "End Round", category: "Server", rights: R_SERVER, run: (p) => endRound(p) });
 addVerb({ name: "announce", label: "Announce", category: "Special Verbs", rights: R_ADMIN, run: (p) => announce(p) });

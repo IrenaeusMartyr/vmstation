@@ -108,7 +108,7 @@ test("away mission props", async () => {
   const hydro = world.spawn<any>("/obj/item/paper/fluff/awaymissions/stationcollision/safehint_paper_hydro", at(1, 0));
   assert.equal(safe.lCode.length, 5);
   assert.ok(safe.lSet);
-  assert.ok(prison.info.includes(`'${safe.lCode[0]}**${safe.lCode[3]}*'`), "the smudged digits");
+  assert.ok(prison.info.includes(`'${safe.lCode[0]}\u2217\u2217${safe.lCode[3]}\u2217'`), "the smudged digits");
   assert.ok(hydro.info.includes(`'${safe.lCode[1]}'`), "the shredded digit");
   assert.ok(safe.contents.some((c: any) => c.isType("/obj/item/soulstone")), "the prototype weaponry");
   world.spawn<any>("/obj/effect/landmark/sc_bible_spawner", at(-1, 0));

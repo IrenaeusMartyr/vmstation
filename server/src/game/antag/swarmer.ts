@@ -508,8 +508,8 @@ class SpawnSwarmer extends RoundEvent {
     world.spawn("/obj/effect/mob_spawn/swarmer", theGateway.getTurf());
     // A 25% chance to tell the crew
     if (prob(25)) {
-      let swarmerReport = `<span class='big bold'>${commandName()} High-Priority Update</span>`;
-      swarmerReport += "<br><br>Our long-range sensors have detected an odd signal emanating from your station's gateway. We recommend immediate investigation of your gateway, as something may have come through.";
+      let swarmerReport = `{size=large}**${commandName()} High-Priority Update**{/size}`;
+      swarmerReport += "\n\nOur long-range sensors have detected an odd signal emanating from your station's gateway. We recommend immediate investigation of your gateway, as something may have come through.";
       printCommandReport(swarmerReport, "", true);
     }
   }

@@ -61,7 +61,7 @@ Thanks to /tg/station for all the work they did.
 
 ## Running it
 
-You need Node.js 22 or newer. MariaDB is optional (see Settings), and Python 3 only for the settings questionnaire, the
+You need Node.js 26 (the current LTS) or newer. MariaDB is optional (see Settings), and Python 3 only for the settings questionnaire, the
 tkinter map editor and the conversion scripts.
 
 ```bash

@@ -14,7 +14,7 @@ Every item below was found by reading the code. None was exploited against a run
 * Allied servers in `VMSTATION_CROSS_SERVER` must use https.
 * Run `build/install/install-service.sh` and `build/setup-db.sh` again.
 * Everyone has to sign in once more.
-* Use Node.js 22 or newer, and run `npm install`. Colyseus 0.18 asks for it, and Node 20 stopped getting security fixes in April 2026. The server still starts on Node 20, with warnings from npm.
+* Use Node.js 26, the current LTS, and run `npm install`. Colyseus 0.18 asks for 22 or newer, and Node 20 stopped getting security fixes in April 2026.
 * The game listens on port 13130 (13131 for development) where it was 3000. Change the port in your tunnel or reverse proxy, and in the redirect address of the Discord application if it names one.
 
 | Mark | Meaning |

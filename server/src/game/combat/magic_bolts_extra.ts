@@ -91,7 +91,7 @@ async function possessionTest(M: Carbon) {
     const A = M.mind.antagDatums[0];
     if (A) pollMessage += ` Status:${A.name}.`;
   }
-  let candidates = await pollGhostCandidates(pollMessage, "pAI", { seconds: 10 });
+  let candidates = await pollGhostCandidates(pollMessage, "pAI", { pollTime: 100 });
   if (M.destroyed || !M.loc) candidates = [];
   // Boo
   if (M.stat === Stat.Dead) return;

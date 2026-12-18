@@ -25,10 +25,13 @@ export interface AdminRights {
   poll: boolean;
 }
 
-/** The admin panel's tabs: Players and Round need ADMIN, Fun needs FUN, SOUND or SPAWN, Server SERVER and Debug DEBUG */
+/**
+ * The admin panel's tabs: Players and Round need ADMIN, Fun needs FUN, SOUND or SPAWN, Server SERVER and Debug DEBUG.
+ * Verbs has every admin verb the rank allows
+ */
 export function adminTabs(can: AdminRights): string[] {
   return [
-    ...(can.admin ? ["Players"] : []), "Tickets",
+    ...(can.admin ? ["Players"] : []), "Tickets", "Verbs",
     ...(can.admin || can.server ? ["Round"] : []),
     ...(can.fun || can.sound || can.spawn ? ["Fun"] : []),
     ...(can.server ? ["Server"] : []),
@@ -40,20 +43,34 @@ registerWindow("adminpanel", (c) => {
   const d = c.data;
   const can = d.can as AdminRights;
   const names = adminTabs(can);
+  // Opened on a tab (the Admin Verbs verb opens Verbs): once per request, so a refresh keeps the tab you are on
+  if (d.openTab && d.openTab.n !== c.state.openTabN) {
+    c.state.openTabN = d.openTab.n;
+    c.state.tab = d.openTab.tab;
+  }
   if (!names.includes(c.state.tab)) c.state.tab = names[0];
+  // Searching for a verb from any tab shows the Verbs tab
+  const search = h("input", { placeholder: "Search verbs...", "data-key": "q", value: c.state.q ?? "", style: "flex:1;min-width:120px" }) as HTMLInputElement;
+  search.addEventListener("input", () => {
+    c.state.q = search.value;
+    if (search.value) c.state.tab = "Verbs";
+    window.dispatchEvent(new CustomEvent("win-rerender", { detail: c.id }));
+  });
   // The web admin panel's page has the tabs and these buttons in its own menu
   if (!IN_PANEL) c.body.append(
     tabs(c, names),
-    h("div", { class: "row", style: "justify-content:space-between;align-items:center" },
+    h("div", { class: "row", style: "justify-content:space-between;align-items:center;gap:6px" },
       h("span", { class: "dim" }, `Rank: ${d.rank} (${d.rights})`),
+      search,
       h("span", null,
         h("button", { onclick: () => c.act("refresh") }, "Refresh"),
         can.admin ? h("button", { onclick: () => c.act("rounds") }, "Past Rounds") : "",
-        h("button", { onclick: () => net.verb("admin_verb_panel") }, "Verb Panel"),
         h("button", { onclick: async () => await askConfirm("De-admin? Use Readmin in the Admin tab to take your rank back.") && c.act("deadmin") }, "De-admin"),
       ),
     ),
   );
+  // The web admin panel's page has no header row: its Verbs tab has the search box
+  else if (c.state.tab === "Verbs") c.body.append(h("div", { class: "row" }, search));
   const tab = c.state.tab;
   if (tab === "Players") {
     const filter = h("input", { placeholder: "filter by userkey / name / job", "data-key": "pf", value: c.state.pf ?? "", style: "width:100%" }) as HTMLInputElement;
@@ -83,6 +100,8 @@ registerWindow("adminpanel", (c) => {
       ));
     }
     c.body.append(filter, t);
+  } else if (tab === "Verbs") {
+    verbsTab(c);
   } else if (tab === "Tickets") {
     if (!d.tickets.length) c.body.append(h("div", { class: "dim" }, "No tickets. Peace and quiet."));
     for (const tk of d.tickets) {
@@ -424,8 +443,9 @@ registerWindow("roundlog", (c) => {
   }
 });
 
-// The Admin Verb Panel (tg's AdminVerbPanel.tsx): categories with favourites and your own, a searchable verb list
-// with stars, and a target for the verbs that take one
+// The admin panel's Verbs tab (tg's AdminVerbPanel.tsx): categories with favourites and your own, a searchable verb
+// list with stars, and a target for the verbs that take one. The admin menus' buttons (the secrets, the Game Panel's
+// links, the one-click antagonists) are verbs here, each under its menu's category
 const VERB_FAVS = "vm-adminverb-favs";
 const VERB_CATS = "vm-adminverb-cats";
 const FAVOURITES = "Favourites";
@@ -437,8 +457,8 @@ function stored<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
-registerWindow("adminverbpanel", (c) => {
-  const verbs: { name: string; label: string; category: string }[] = c.data.verbs;
+function verbsTab(c: WinCtx) {
+  const verbs: { name: string; label: string; category: string }[] = c.data.verbs ?? [];
   const favs = new Set<string>(stored<string[]>(VERB_FAVS, []));
   // Your own categories: a name and the verbs in it
   const mine = stored<Record<string, string[]>>(VERB_CATS, {});
@@ -470,12 +490,11 @@ registerWindow("adminverbpanel", (c) => {
     ...builtIn.map((n) => catButton(n)),
   );
 
-  const search = h("input", { placeholder: "Search verbs", "data-key": "q", value: c.state.q ?? "", style: "width:100%" }) as HTMLInputElement;
-  search.addEventListener("input", () => { c.state.q = search.value; rerender(); });
-  const middle = h("div", { style: "flex:1;overflow:auto;padding:0 4px" }, search,
+  const middle = h("div", { style: "flex:1;overflow:auto;padding:0 4px" },
+    q ? h("div", { class: "dim" }, `${shown.length} found for "${c.state.q}"${cat === ALL ? "" : ` in ${cat}`}`) : "",
     ...shown.map((v) => h("div", { class: "row" },
       h("button", { title: favs.has(v.name) ? "unfavourite" : "favourite", onclick: () => { if (favs.has(v.name)) favs.delete(v.name); else favs.add(v.name); saveFavs(); rerender(); } }, favs.has(v.name) ? "★" : "☆"),
-      h("button", { class: v.name === c.state.verb ? "selected" : "", style: "flex:1;text-align:left", title: v.category, onclick: () => { c.state.verb = v.name; rerender(); } }, v.label),
+      h("button", { class: v.name === c.state.verb ? "selected" : "", style: "flex:1;text-align:left", title: `${v.category}: double-click to run`, onclick: () => { c.state.verb = v.name; rerender(); }, ondblclick: () => net.ui("adminverbs", "invoke", { verb: v.name, id: c.state.target ?? null }) }, v.label, cat === ALL || q ? h("span", { class: "dim" }, `  ${v.category}`) : ""),
     )),
     shown.length ? "" : h("div", { class: "dim" }, "No verbs here."),
   );
@@ -498,7 +517,7 @@ registerWindow("adminverbpanel", (c) => {
       h("h3", null, selected ? selected.label : "No verb selected"),
       selected ? h("div", { class: "dim" }, `${selected.category} (${selected.name})`) : "",
       h("div", { class: "row" },
-        h("button", { disabled: !selected, onclick: () => selected && c.act("invoke", { verb: selected.name, id: c.state.target ?? null }) }, c.state.target ? "Run on target" : "Run"),
+        h("button", { disabled: !selected, onclick: () => selected && net.ui("adminverbs", "invoke", { verb: selected.name, id: c.state.target ?? null }) }, c.state.target ? "Run on target" : "Run"),
         c.state.target ? h("button", { onclick: () => { c.state.target = null; rerender(); } }, "Clear target") : "",
         addTo,
       ),
@@ -506,7 +525,5 @@ registerWindow("adminverbpanel", (c) => {
     h("div", { class: "row" }, h("b", null, "Target"), h("button", { onclick: () => c.act("refresh") }, "Refresh")),
     tfilter, table,
   );
-  c.body.style.display = "flex";
-  c.body.style.gap = "4px";
-  c.body.append(left, middle, right);
-});
+  c.body.append(h("div", { style: "display:flex;gap:4px;height:480px" }, left, middle, right));
+}

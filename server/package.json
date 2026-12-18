@@ -25,7 +25,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^4.17.25",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^20.19.43",
+    "@types/node": "^26.6.12",
     "puppeteer-core": "^26.2.0",
     "typescript": "^7.0.2"
   }

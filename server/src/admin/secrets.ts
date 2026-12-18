@@ -522,4 +522,11 @@ registerUI("secrets", (p, action, params) => {
   return runSecret(p, String(params.secret), params.value === undefined ? undefined : String(params.value));
 });
 addVerb({ name: "secrets", label: "Secrets", category: "Admin", rights: 0, available: (p) => !!p.rank && p.isAdmin(), run: (p) => openSecrets(p) });
+// Each secret is a verb of the Admin Panel's too, under its section of the Secrets panel
+for (const [title, rights, ids] of SECTIONS) {
+  for (const id of ids) {
+    if (!SECRETS[id]) continue;
+    addVerb({ name: `secret_${id}`, label: SECRETS[id].label, category: `Secrets: ${title}`, rights: SECRETS[id].rights || rights, panelOnly: true, available: (p) => !!p.rank && p.isAdmin(), run: (p) => runSecret(p, id) });
+  }
+}
 void security;

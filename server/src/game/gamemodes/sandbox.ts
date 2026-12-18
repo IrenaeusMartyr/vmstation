@@ -255,7 +255,7 @@ export class SandboxMode extends GameMode {
   }
 
   override generateReport(): string {
-    return "Sensors indicate that crewmembers have been all given psychic powers from which they can manifest various objects.<br><br>This can only end poorly.";
+    return "Sensors indicate that crewmembers have been all given psychic powers from which they can manifest various objects.\n\nThis can only end poorly.";
   }
 }
 registerGameMode(SandboxMode);

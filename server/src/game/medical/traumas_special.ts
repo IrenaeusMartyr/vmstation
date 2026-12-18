@@ -182,8 +182,8 @@ registerTrauma("/datum/brain_trauma/special/death_whispers", DeathWhispers);
 registerTrauma("/datum/brain_trauma/special/existential_crisis", ExistentialCrisis);
 
 /** pollCandidatesForMob(): the volunteers, unless the mob they'd take is gone by then */
-async function pollCandidatesForMob(question: string, jobbanType: string | null, seconds: number, M: Mob, ignoreCategory: string | null = null) {
-  const candidates = await pollGhostCandidates(question, jobbanType, { seconds, ignoreCategory });
+async function pollCandidatesForMob(question: string, jobbanType: string | null, pollTime: number, M: Mob, ignoreCategory: string | null = null) {
+  const candidates = await pollGhostCandidates(question, jobbanType, { pollTime, ignoreCategory });
   if (M.destroyed || !M.loc) return [];
   return candidates;
 }
@@ -406,7 +406,7 @@ export class ImaginaryFriendTrauma extends BrainTrauma {
 
   protected async getGhost() {
     const friend = this.friend!;
-    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s imaginary friend?`, "pAI", 7.5, friend, "imaginary_friend");
+    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s imaginary friend?`, "pAI", 75, friend, "imaginary_friend");
     if (this.destroyed) return;
     if (candidates.length) {
       setUserkey(this.friend!, pick(candidates).userkey);
@@ -467,7 +467,7 @@ class SplitPersonalityTrauma extends BrainTrauma {
   protected async getGhost() {
     const owner = this.owner!;
     const seat = this.strangerBackseat!;
-    const candidates = await pollCandidatesForMob(`Do you want to play as ${owner.name}'s split personality?`, "pAI", 7.5, seat, "split_personality");
+    const candidates = await pollCandidatesForMob(`Do you want to play as ${owner.name}'s split personality?`, "pAI", 75, seat, "split_personality");
     if (this.destroyed) return;
     if (candidates.length) {
       setUserkey(seat, pick(candidates).userkey);
@@ -545,7 +545,7 @@ class BrainwashingTrauma extends SplitPersonalityTrauma {
   }
   protected override async getGhost() {
     const seat = this.strangerBackseat!;
-    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s brainwashed mind?`, null, 7.5, seat);
+    const candidates = await pollCandidatesForMob(`Do you want to play as ${this.owner?.name}'s brainwashed mind?`, null, 75, seat);
     if (this.destroyed) return;
     if (candidates.length) setUserkey(seat, pick(candidates).userkey);
     else this.qdel();

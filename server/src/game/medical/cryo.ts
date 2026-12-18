@@ -9,7 +9,7 @@ import { SOUTH, type Overlay } from "@vmstation/shared";
 import { escapeHtml as e, pictureOf } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import { Mob } from "../../engine/mob";
-import { Stat } from "../../engine/mob";
+import { Stat, CLICK_CD_BREAKOUT } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import { Movable } from "../../engine/movable";
 import { registerType } from "../../engine/registry";
@@ -22,6 +22,7 @@ import { T0C, TCMB, TCRYO } from "../atmos/gas";
 import { Living, HEALTH_THRESHOLD_DEAD } from "../mobs/living";
 import { Carbon, Human } from "../mobs/human";
 import { checkNapViolations } from "../economy";
+import { displayTimeText } from "../util";
 import { openUI, type UIHost } from "../ui";
 import type { EncryptionKey, Radio } from "../radio";
 import { RADIO_CHANNEL_MEDICAL } from "../communications";
@@ -294,10 +295,11 @@ export class CryoCell extends UnaryComponent implements UIHost {
     }
     return undefined;
   }
-  /** container_resist(): kick the release for half a minute */
+  /** container_resist(): kick the release for breakout_time */
   async containerResist(user: Living) {
-    user.changeNextMove(20);
-    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the glass of ${e(this.name)}!</span>`, `<span class='notice'>You struggle inside ${e(this.name)}, kicking the release with your foot... (this will take about 30 seconds.)</span>`, `<span class='italics'>You hear a thump from ${e(this.name)}.</span>`);
+    user.changeNextMove(CLICK_CD_BREAKOUT);
+    user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
+    user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the glass of ${e(this.name)}!</span>`, `<span class='notice'>You struggle inside ${e(this.name)}, kicking the release with your foot... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a thump from ${e(this.name)}.</span>`);
     if (await user.doAfter(this.breakoutTime, this, { ignoreMove: true })) {
       if (user.stat !== Stat.Conscious || user.loc !== this) return;
       user.visibleMessage(`<span class='warning'>${e(user.name)} successfully broke out of ${e(this.name)}!</span>`, `<span class='notice'>You successfully break out of ${e(this.name)}!</span>`);

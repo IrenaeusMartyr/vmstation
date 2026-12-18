@@ -141,7 +141,7 @@ export class Soulstone extends Item {
   async fetchGhost(t: Human, user: Mob | null) {
     if (user) user.toChat("<span class='userdanger'>Capture failed!</span>: The soul has already fled its mortal frame. You attempt to bring it back...");
     let p = [...world.players].find((x) => x.mob instanceof Observer && (x.mob as Observer).body === t) ?? null;
-    if (!p) p = (await pollGhostCandidates("Would you like to play as a Shade?", SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, seconds: 5, ignoreCategory: "shade" })).at(0) ?? null;
+    if (!p) p = (await pollGhostCandidates("Would you like to play as a Shade?", SpecialRole.Cultist, { beSpecialFlag: SpecialRole.Cultist, pollTime: 50, ignoreCategory: "shade" })).at(0) ?? null;
     if (!p || t.destroyed || this.shade()) {
       if (!p) user?.toChat("<span class='danger'>There were no spirits willing to become a shade.</span>");
       return false;
