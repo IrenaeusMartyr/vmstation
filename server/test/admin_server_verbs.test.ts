@@ -64,8 +64,8 @@ test("admin server and mapping verbs", async () => {
   assert.equal(SSticker.triai, false);
 
   // Unfreeze Everyone resets the move and click delays
-  ah.nextMove = Date.now() + 100000;
-  ah.nextClick = Date.now() + 100000;
+  ah.nextMove = world.time + 1000;
+  ah.nextClick = world.time + 1000;
   await run("fix_next_move");
   assert.equal(ah.nextMove, 1);
   assert.equal(ah.nextClick, 0);

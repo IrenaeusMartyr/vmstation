@@ -191,13 +191,13 @@ export class ChameleonDummy extends Effect {
 
   /** relaymove(): no magical space movement, and slower the colder you are */
   relaymove(user: Mob, direction: number) {
-    if (this.loc?.isType("/turf/open/space") || !direction) return 50;
+    if (this.loc?.isType("/turf/open/space") || !direction) return 0.5;
     if (this.canMove < world.time) {
       const amount = creepDelay(user instanceof Living ? user.bodytemperature : 310);
       this.canMove = world.time + amount;
       this.step(direction);
     }
-    return 50;
+    return 0.5;
   }
 
   override destroy() {

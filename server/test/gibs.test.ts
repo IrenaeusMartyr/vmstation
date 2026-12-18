@@ -102,7 +102,7 @@ test("gibbing", async () => {
   assert.ok(corpseRot, "the corpse rots");
   corpseRot.process();
   assert.equal(air.get("miasma"), before, "not yet");
-  corpse.timeOfDeath = Date.now() - 3 * 60_000;
+  corpse.timeOfDeath = world.time - 3 * 600;
   corpseRot.process();
   assert.ok(Math.abs(air.get("miasma") - before - MIASMA_CORPSE_MOLES) < 1e-6, "miasma");
 });

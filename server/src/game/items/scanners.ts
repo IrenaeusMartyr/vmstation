@@ -14,7 +14,7 @@ import { Mineral } from "../turfs/turfs";
  *  half see-through, for `flickTime` deciseconds */
 export function tRayScan(viewer: Mob, flickTime = 8, distance = 3) {
   if (!viewer.client) return;
-  viewer.trayUntil = Date.now() + flickTime * 100;
+  viewer.trayUntil = world.time + flickTime;
   viewer.trayRange = distance;
 }
 
@@ -71,8 +71,8 @@ export class AdvMiningScanner extends TRayScanner {
   }
   override scan() {
     const t = this.getTurf();
-    if (!t || Date.now() < this.nextPing) return;
-    this.nextPing = Date.now() + this.cooldown * 100;
+    if (!t || world.time < this.nextPing) return;
+    this.nextPing = world.time + this.cooldown;
     mineralScanPulse(t, this.range);
   }
 }
@@ -83,8 +83,8 @@ export class MiningScanner extends Item {
   cooldown = 35;
   private nextPing = 0;
   override attackSelf(user: Mob) {
-    if (!user.client || Date.now() < this.nextPing) return;
-    this.nextPing = Date.now() + this.cooldown * 100;
+    if (!user.client || world.time < this.nextPing) return;
+    this.nextPing = world.time + this.cooldown;
     const t = user.getTurf();
     if (t) mineralScanPulse(t, 7);
   }

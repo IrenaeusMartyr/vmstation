@@ -30,7 +30,7 @@ test("wizard gear", async () => {
   mj.attackSelf(wiz);
   assert.ok(mj.wielded && mj.force === 25, "wielded");
   mj.attack(victim, wiz);
-  assert.ok(victim.stunnedUntil > Date.now(), "stunned");
+  assert.ok(victim.stunnedUntil > world.time, "stunned");
   assert.ok(victim.throwing, "and thrown");
   victim.throwing = null;
   victim.forceMove(at(1));
@@ -48,7 +48,7 @@ test("wizard gear", async () => {
   hammer.afterAttack(victim, wiz, true);
   assert.equal(hammer.charged, 0, "spent its charge");
   assert.ok(spread() < before, "pulled in");
-  assert.ok(victim.paralyzedUntil > Date.now(), "people are knocked off their feet");
+  assert.ok(victim.paralyzedUntil > world.time, "people are knocked off their feet");
   victim.paralyzedUntil = 0;
   wiz.dropItem(hammer);
 

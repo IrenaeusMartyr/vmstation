@@ -66,7 +66,7 @@ test("tables and racks", async (t) => {
     assert.ok(V.getTurf() === at(11, 5), "not without a better grip");
     H.grabState = 1;
     table.attackHand(H);
-    assert.ok(V.getTurf() === at(10, 5) && V.paralyzedUntil > Date.now() && !H.pulling);
+    assert.ok(V.getTurf() === at(10, 5) && V.paralyzedUntil > world.time && !H.pulling);
     const op = spawn("/obj/structure/table/optable", 10, 10), S = human(11, 10), P = human(11, 11);
     S.startPulling(P);
     S.intent = "help";
@@ -80,7 +80,7 @@ test("tables and racks", async (t) => {
     spawn("/mob/living/simple_animal/mouse", 16, 6).forceMove(at(15, 5));
     assert.ok(!table.destroyed, "a mouse is fine");
     H.forceMove(at(15, 5));
-    assert.ok(table.destroyed && H.paralyzedUntil > Date.now());
+    assert.ok(table.destroyed && H.paralyzedUntil > world.time);
     assert.ok(find(15, 5, "/obj/structure/table_frame"));
   });
 

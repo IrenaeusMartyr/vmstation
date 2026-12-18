@@ -23,6 +23,7 @@ export const SAVEFILE_VERSION_MAX = 1;
 import type { Mind } from "../game/mind";
 import type { PictureInPicture } from "../game/picture_in_picture";
 import { mirageTurf } from "../game/space_transition";
+import { TimerId } from "../engine/datum";
 
 /** What besides mobs the data HUDs tag: mechs, electrified airlocks and launchpads */
 const HUD_TYPES = ["/obj/mecha", "/obj/machinery/door/airlock", "/obj/machinery/launchpad"];
@@ -425,7 +426,7 @@ export class Player {
   currentTicket: AdminHelp | null = null;
   /** The Adminhelp verb is taken away while this is set, and given back when the timer runs out */
   adminhelpBlocked = false;
-  adminhelpTimer: ReturnType<typeof setTimeout> | null = null;
+  adminhelpTimer: TimerId | null = null;
   /** ban_cache: the roles this client is banned from, built on login */
   banCache: Set<string> | undefined = undefined;
   /** Last time they said something in ooc, for spam checks */
@@ -732,7 +733,7 @@ export class Player {
       const yTop = eye.y + half;
       const seeInvis = mob.viewSeeInvisible();
       // t-ray: underfloor stuff (level 1, hidden under tiles) near us shows up see-thru
-      const tray = mob.trayUntil > Date.now() ? mob.getTurf() : null;
+      const tray = mob.trayUntil > world.time ? mob.getTurf() : null;
       // orange(distance, viewer): level 1 objs hidden at INVISIBILITY_MAXIMUM or TRAIT_T_RAY_VISIBLE, the viewer aside
       const trayed = (a: Atom) =>
         !!tray && a !== mob && (a as Atom & { level?: number }).level === 1 && (a.invisibility === 101 || !!(a as Atom & { hasTrait?(t: Trait): boolean }).hasTrait?.(Trait.TRayVisible)) && Math.max(Math.abs(a.x - tray.x), Math.abs(a.y - tray.y)) <= mob.trayRange;
@@ -1066,9 +1067,9 @@ export class Player {
     }
     // observer/Logout(): a ghost whose player moved on to another mob is deleted
     if (old && old !== mob && old.isType("/mob/dead/observer")) {
-      setTimeout(() => {
+      setImmediate(() => {
         if (!old.client && !old.destroyed) old.qdel();
-      }, 0);
+      });
     }
     if (mob) {
       if (mob.client && mob.client !== this) mob.client.setMob(null);

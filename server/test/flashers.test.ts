@@ -20,7 +20,7 @@ test("flashers", async () => {
   const victim = world.spawn<any>("/mob/living/carbon/human", here.getStep(4));
   victim.toChat = () => {};
   assert.ok(f.flash(), "flashes");
-  assert.ok(victim.paralyzedUntil > Date.now(), "knocked down");
+  assert.ok(victim.paralyzedUntil > world.time, "knocked down");
   assert.equal(f.flash(), false, "cooling down");
   // pull the bulb
   const cutters = world.spawn<any>("/obj/item/wirecutters", here);
@@ -45,5 +45,5 @@ test("flashers", async () => {
   runner.step(4);
   // the checker hands it on with waitfor = FALSE
   await new Promise((r) => setImmediate(r));
-  assert.ok(runner.paralyzedUntil > Date.now(), "caught running past");
+  assert.ok(runner.paralyzedUntil > world.time, "caught running past");
 });

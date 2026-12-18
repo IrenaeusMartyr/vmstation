@@ -13,6 +13,7 @@ import { log, LogCategory } from "../../../log";
 import { Organ, getOrgan } from "../organs";
 import { type SpeechArgs, SPAN_SANS, SPAN_PAPYRUS, SPAN_ROBOT } from "../../speech";
 import { pick, prob, rand } from "../../util";
+import { sleep } from "../../../engine/datum";
 
 export class Tongue extends Organ {
   override type = "/obj/item/organ/tongue";
@@ -149,7 +150,6 @@ export async function chatter(message: string, phomeme: string, A: Atom) {
     if (m[2]) items.push(m[2]);
   }
   const mult = { papyrus: 0.5, griffin: 0.5, sans: 0.7, owl: 0.7 }[phomeme] ?? 1;
-  const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
   for (const item of items) {
     if (typeof item === "string") {
       if (item === "," || item === ":") await sleep(3);

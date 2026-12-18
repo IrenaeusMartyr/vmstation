@@ -218,7 +218,7 @@ export class MMI extends Item implements BrainContainer {
 
   /** relaymove(): an MMI doesn't complain that it can't move */
   relaymove() {
-    return 500;
+    return 5;
   }
 }
 

@@ -795,10 +795,10 @@ world.events.on("mineralDrilled", (t: Turf, ore: string | null) => {
   secretTriggered = true;
   t.visibleMessage?.("<span class='userdanger'>You uncover an ancient evil!</span>");
   // The rock becomes floor straight after this, so the rend goes in once it has
-  setTimeout(() => {
+  setImmediate(() => {
     const here = world.turfAt(t.x, t.y, t.z);
     if (here) world.spawn("/obj/effect/rend/hfs", here);
-  }, 0);
+  });
 });
 world.events.on("mobDeath", (m: Mob) => {
   if (!m.isType("/mob/living/simple_animal/hostile/retaliate/clown/hfs")) return;

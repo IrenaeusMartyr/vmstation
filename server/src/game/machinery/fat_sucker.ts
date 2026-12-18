@@ -136,7 +136,7 @@ export class FatSucker extends Machinery {
     if (!this.freeExit || this.stateOpen) {
       user.toChat("<span class='notice'>The emergency release is not responding! You start pushing against the hull!</span>");
       user.changeNextMove(CLICK_CD_BREAKOUT);
-      user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+      user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
       user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
       void user.doAfter(this.breakoutTime, this).then((ok) => {
         if (!ok || user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen) return;

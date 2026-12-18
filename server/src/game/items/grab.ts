@@ -7,6 +7,7 @@ import { defineType } from "../../engine/typetree";
 import { registerType } from "../../engine/registry";
 import { Trait } from "../../engine/traits";
 import { Living, GRAB_AGGRESSIVE, GRAB_NECK, GRAB_KILL } from "../mobs/living";
+import { world } from "../../engine/world";
 
 defineType("/obj/item/grab", "/obj/item", { name: "grab", icon: "icons/mob/screen_gen.dmi", iconState: "reinforce", wClass: WEIGHT_CLASS_GIGANTIC, itemFlags: ABSTRACT | DROPDEL | NOBLUDGEON });
 
@@ -35,7 +36,7 @@ export class Grab extends Item {
   }
 
   override attackSelf(user: Mob): void {
-    if (user !== this.grabber || user.nextMove > Date.now()) return;
+    if (user !== this.grabber || user.nextMove > world.time) return;
     void this.victim?.grabbedBy(this.grabber);
   }
 

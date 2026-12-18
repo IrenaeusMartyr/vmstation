@@ -853,7 +853,7 @@ class AirSubsystem extends Subsystem {
   }
 
   override fire() {
-    const timer = Date.now();
+    const timer = world.time;
     this.processPipenets();
     this.processAtmosMachinery();
     this.processActiveTurfs();

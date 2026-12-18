@@ -23,6 +23,7 @@ import { openUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { rand } from "../util";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 
@@ -511,7 +512,7 @@ export class Intellicard extends Item implements UIHost {
               while (ai.stat !== Stat.Dead && this.flush && ai.loc === this) {
                 ai.adjustOxyLoss(1);
                 ai.updateHealth();
-                await new Promise((r) => setTimeout(r, 500));
+                await sleep(5);
               }
             }
             this.flush = false;

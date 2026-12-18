@@ -68,7 +68,7 @@ test("cult blood magic", async () => {
   assert.ok(heard("Your wounds glow as you invoke the Stun."));
   assert.equal(a.dropItem(hand), false, "it won't come off");
   hand.preAttack(v, a);
-  assert.ok(v.paralyzedUntil > Date.now() && v.silent >= 6 && v.cultslurring >= 15, "stunned, muted and slurring");
+  assert.ok(v.paralyzedUntil > world.time && v.silent >= 6 && v.cultslurring >= 15, "stunned, muted and slurring");
   assert.ok(hand.destroyed && !bm.spells.includes(stun) && !actionsOf(a).includes(stun), "spent");
   assert.ok(a.getBruteLoss() >= 10, "it hurt");
 

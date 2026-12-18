@@ -26,7 +26,7 @@ export class MeteorMode extends GameMode {
   private readonly rampupdelta = 5;
 
   override process(): void {
-    const elapsed = (Date.now() - roundStartTime()) / 100;
+    const elapsed = (world.time - roundStartTime());
     if (this.nometeors || this.meteordelay > elapsed) return;
     let wavetype = METEORS_NORMAL;
     const meteorminutes = (elapsed - this.meteordelay) / 10 / 60;

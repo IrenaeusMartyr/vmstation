@@ -427,7 +427,7 @@ export class Paddles extends TwoHanded {
 
   /** How long they've been dead, in deciseconds */
   private deadFor(H: Living) {
-    return (Date.now() - H.timeOfDeath) / 100;
+    return (world.time - H.timeOfDeath);
   }
 
   /** shock_touching(): whoever's pulling them gets it too */

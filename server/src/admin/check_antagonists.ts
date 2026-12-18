@@ -143,7 +143,7 @@ export function roundStatusHtml(): string | null {
   } else {
     dat.push(`Current Game Mode: <B>${e(mode.name)}</B><BR>`);
   }
-  dat.push(`Round Duration: <B>${displayTimeText((Date.now() - SSticker.roundStartedAt) / 100)}</B><BR>`, "<B>Emergency shuttle</B><BR>");
+  dat.push(`Round Duration: <B>${displayTimeText(world.time - SSticker.roundStartTime)}</B><BR>`, "<B>Emergency shuttle</B><BR>");
   if (SSshuttle.mode === ShuttleMode.Idle || SSshuttle.mode === ShuttleMode.Recall) {
     dat.push(`${link("call_shuttle", "Call Shuttle", { which: 1 })}<br>`);
   } else if (SSshuttle.mode === ShuttleMode.Call) {

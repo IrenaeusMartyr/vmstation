@@ -28,11 +28,11 @@ test("wet floor", async () => {
   const walker = human(3, 5);
   walker.moveIntent = "walk";
   walker.forceMove(water);
-  assert.ok(!(walker.knockdownUntil > Date.now()), "walking past the wet floor is safe");
+  assert.ok(!(walker.knockdownUntil > world.time), "walking past the wet floor is safe");
   const runner = human(4, 5);
   runner.moveIntent = "run";
   runner.forceMove(water);
-  assert.ok(runner.knockdownUntil > Date.now(), "running over it isn't");
+  assert.ok(runner.knockdownUntil > world.time, "running over it isn't");
 
   // A second call adds time, between the minimum and the maximum; the strongest kind decides
   water.makeSlippery(TurfWet.Lube, 10, 0);
@@ -49,7 +49,7 @@ test("wet floor", async () => {
   const skater = human(8, 7);
   skater.moveIntent = "walk";
   skater.forceMove(frost);
-  assert.ok(skater.knockdownUntil > Date.now(), "slid on the permafrost");
+  assert.ok(skater.knockdownUntil > world.time, "slid on the permafrost");
 
   // Cold air freezes water into ice. Warm air melts it, but the melting dries every kind up to ice, so the water it
   // turns into goes with it (dry(null, TURF_WET_ICE))

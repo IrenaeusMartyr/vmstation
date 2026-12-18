@@ -22,8 +22,8 @@ import { Igniter } from "./assembly";
 import { Welder } from "./items";
 import type { PlasmaTank } from "./tanks";
 import { aAn, getLine, prob } from "../util";
+import { sleep } from "../../engine/datum";
 
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 
 /** /obj/item/flamethrower */
 export class Flamethrower extends Item {

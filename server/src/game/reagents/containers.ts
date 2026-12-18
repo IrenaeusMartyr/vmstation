@@ -1,6 +1,7 @@
 // Food and drinks, from modules/food_and_drinks; the other reagent containers are in reagent_containers/, re-exported
 // here
 import { Trait } from "../../engine/traits";
+import { SSticker } from "../ticker";
 import { blendedIcon } from "@vmstation/shared";
 import type { ThrownThing } from "../../engine/movable";
 import type { BulletAct } from "../../engine/atom";
@@ -40,9 +41,7 @@ export { Medigel } from "./reagent_containers/medigel";
 export const GROSS = 1024; // foodtype flags from the original
 const BREAKFAST = 8192;
 /** STOP_SERVING_BREAKFAST: breakfast only counts in the first 15 minutes of the round */
-const STOP_SERVING_BREAKFAST = 15 * 60_000;
-let roundStartedAt = Date.now();
-world.events.on("roundStart", () => (roundStartedAt = Date.now()));
+const STOP_SERVING_BREAKFAST = 15 * 600;
 
 function logChem(user: Mob, target: Atom, what: string, r: Reagents) {
   log(LogCategory.Attack, `${user.userkey}/${user.name} ${what} ${(target as Mob).userkey ?? ""}/${target.name}: ${r.list.map((e) => `${reagentName(e.type)} ${e.volume.toFixed(1)}u`).join(", ")}`);
@@ -91,7 +90,7 @@ export class Food extends ReagentContainer {
       H.toChat("<span class='warning'>You don't feel so good...</span>");
       H.adjustDisgust(25 + 30 * fraction);
     }
-    if (ft & BREAKFAST && Date.now() - roundStartedAt < STOP_SERVING_BREAKFAST) world.events.emit("moodEvent", H, "breakfast", "breakfast");
+    if (ft & BREAKFAST && world.time - SSticker.roundStartTime < STOP_SERVING_BREAKFAST) world.events.emit("moodEvent", H, "breakfast", "breakfast");
     this.lastCheckTime = world.time;
   }
 

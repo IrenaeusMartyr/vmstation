@@ -18,14 +18,14 @@ test("fields", async () => {
   const stop = world.spawn<any>("/obj/effect/timestop", at(6, 5));
   await new Promise((r) => setImmediate(r));
   assert.ok(stop.chronofield, "the field is up");
-  assert.ok(victim.stunnedUntil > Date.now(), "frozen in time");
+  assert.ok(victim.stunnedUntil > world.time, "frozen in time");
   assert.ok(String(victim.color).startsWith("matrix:"), "into the negative zone");
   assert.equal(isTurfInField(at(4, 4), stop.chronofield), FieldPart.Turf, "no edge turfs on a chronofield");
   assert.equal(isTurfInField(at(6, 5), stop.chronofield), FieldPart.Turf);
   assert.equal(isTurfInField(at(9, 5), stop.chronofield), FieldPart.None);
   const walker = world.spawn<any>("/mob/living/carbon/human", at(10, 10));
   walker.forceMove(at(7, 6));
-  assert.ok(walker.stunnedUntil > Date.now(), "walking in freezes you too");
+  assert.ok(walker.stunnedUntil > world.time, "walking in freezes you too");
   stop.qdel();
   assert.equal(victim.color, null, "colour back in your cheeks");
   assert.ok(!stop.chronofield.fieldTurfs.size, "the field turfs are cleaned up");

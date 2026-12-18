@@ -9,6 +9,7 @@ import { GasMixture, WARNING_HIGH_PRESSURE, T0C } from "../atmos/gas";
 import { airUpdateTurf, assumeAir, returnAir } from "../atmos/air";
 import { Stat } from "../../engine/mob";
 import type { Carbon } from "../mobs/human";
+import { world } from "../../engine/world";
 
 /** MIASMA_CORPSE_MOLES and MIASMA_GIBS_MOLES */
 export const MIASMA_CORPSE_MOLES = 0.02;
@@ -56,7 +57,7 @@ export class CorpseRot extends Rot {
       return;
     }
     // Wait a bit before decaying
-    if (Date.now() - C.timeOfDeath < 2 * 60_000) return;
+    if (world.time - C.timeOfDeath < 2 * 600) return;
     // Properly stored corpses shouldn't create miasma
     const L = C.loc;
     if (L && (L.isType("/obj/structure/closet/crate/coffin") || L.isType("/obj/structure/closet/body_bag") || L.isType("/obj/structure/bodycontainer"))) return;

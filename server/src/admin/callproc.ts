@@ -18,6 +18,7 @@ import { SSblackbox, FeedbackType } from "../game/blackbox";
 import { adminTicketLog } from "./ahelp";
 import { R_DEBUG } from "./rights";
 import { textOf, typeOf, vvGetValue, VV } from "./view_variables";
+import { sleep } from "../engine/datum";
 
 const SRC = path.join(ROOT, "server", "src");
 
@@ -83,10 +84,10 @@ export async function wrapAdminProcCall(p: Player, target: object | null, procna
     if (!adminProcCallSpamPrevention.has(userkey)) {
       p.toChat("<span class='adminnotice'>Another set of admin called procs are still running, your proc will be run after theirs finish.</span>");
       adminProcCallSpamPrevention.add(userkey);
-      while (adminProcCaller) await new Promise((r) => setTimeout(r, 100));
+      while (adminProcCaller) await sleep(1);
       p.toChat("<span class='adminnotice'>Running your proc</span>");
       adminProcCallSpamPrevention.delete(userkey);
-    } else while (adminProcCaller) await new Promise((r) => setTimeout(r, 100));
+    } else while (adminProcCaller) await sleep(1);
   }
   lastAdminCalledProc = procname;
   if (target) {

@@ -240,10 +240,10 @@ class FakeVirus extends RoundEvent {
       for (let i = 1; i <= rand(1, defactoMin); i++) {
         const onecoughman = pick(victims);
         // A slightly randomized delay, so there aren't multiple people coughing at the exact same time
-        const delay = rand(30, 150) * 100;
+        const delay = rand(30, 150);
         // 1/4 odds to get a spooky message instead of coughing out loud
-        if (prob(25)) setTimeout(() => onecoughman.toChat(`<span class='warning'>${pick(["Your head hurts.", "Your head pounds."])}</span>`), delay);
-        else setTimeout(() => onecoughman.emote(pick(["cough", "sniff", "sneeze"])), delay);
+        if (prob(25)) onecoughman.addTimer(() => onecoughman.toChat(`<span class='warning'>${pick(["Your head hurts.", "Your head pounds."])}</span>`), delay);
+        else onecoughman.addTimer(() => onecoughman.emote(pick(["cough", "sniff", "sneeze"])), delay);
         victims.splice(victims.indexOf(onecoughman), 1);
       }
     }
@@ -263,7 +263,7 @@ class DiseaseOutbreak extends RoundEvent {
   }
   override start() {
     // 3 symptoms at 20 minutes (the control's earliest start), plus 1 per 10 minutes
-    const roundDs = (Date.now() - SSticker.roundStartedAt) / 100;
+    const roundDs = (world.time - SSticker.roundStartTime);
     this.maxSeverity = 3 + Math.max(Math.floor((roundDs - Number(resolvedVars("/datum/round_event_control/disease_outbreak").earliestStart)) / 6000), 0);
     const advancedVirus = prob(20 + 10 * this.maxSeverity);
     if (!this.virusType && !advancedVirus) this.virusType = pick(["/datum/disease/dnaspread", "/datum/disease/advance/flu", "/datum/disease/advance/cold", "/datum/disease/brainrot", "/datum/disease/magnitis"]);

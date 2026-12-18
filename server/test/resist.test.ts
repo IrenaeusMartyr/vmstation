@@ -36,7 +36,7 @@ test("resist", async () => {
   ready();
   H.resist();
   assert.ok(said("attempts to remove") && said("1 minute"), "a minute's work");
-  assert.ok(H.lastSpecial > Date.now(), "the breakout cooldown");
+  assert.ok(H.lastSpecial > world.time, "the breakout cooldown");
   ready();
   H.resist();
   assert.ok(said("already attempting to remove"), "not twice at once");
@@ -49,7 +49,7 @@ test("resist", async () => {
   H.onFire = true;
   ready();
   H.resist();
-  assert.ok(H.fireStacks <= 0 && H.paralyzedUntil > Date.now() && said("stop, drop, and roll"), "rolling");
+  assert.ok(H.fireStacks <= 0 && H.paralyzedUntil > world.time && said("stop, drop, and roll"), "rolling");
   await new Promise((r) => setTimeout(r, 3100));
   assert.ok(!H.onFire && said("successfully extinguished"), "out");
   H.setParalyzed?.(0);

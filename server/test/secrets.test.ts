@@ -14,7 +14,6 @@ test("secrets panel", async () => {
   const sec = await import("../src/admin/secrets");
   const { secretsLogs } = await import("../src/admin/secrets_logs");
   const { stationName } = await import("../src/game/station_name");
-  const { SSnightshift } = await import("../src/game/nightshift");
   const { JOBS } = await import("../src/game/jobs");
   const { ACCESS } = await import("../src/game/access");
   const { movementRemap } = await import("../src/net/input");
@@ -46,9 +45,7 @@ test("secrets panel", async () => {
   assert.ok(windows.at(-1).data.html.includes("data-prompt"), "asks for a name");
   await run("set_name", "NSS Secrets");
   assert.equal(stationName(), "NSS Secrets");
-  await run("night_shift_set", "On");
-  assert.ok(SSnightshift.active && !SSnightshift.canFire);
-  await run("night_shift_set", "Off");
+  assert.ok(!windows.some((w: any) => w.data?.html?.includes("night_shift_set")), "no night shift secret");
 
   // Debug secrets: maint doors and the security cap
   const maint: any = [...world.atoms.values()].find((a: any) => a.isType("/obj/machinery/door/airlock/maintenance") && a.reqAccess?.includes(ACCESS.maint_tunnels));

@@ -4,7 +4,7 @@
 // A fixture is on while its area has lighting power and the light switch is on. Each light adds a static load of
 // 20 W per unit of brightness to its area's lighting channel. Switching a light on wears the tube, which may burn
 // out. A fixture with a small emergency cell glows red when the power goes, until the cell runs flat.
-import { TimerFlag } from "../../engine/datum";
+import { TimerFlag, sleep } from "../../engine/datum";
 import type { Mob } from "../../engine/mob";
 import type { Item } from "../../engine/item";
 import type { Area } from "../../engine/area";
@@ -224,11 +224,6 @@ export class Light extends Machinery {
   cell: Cell | null = null;
   /** The fixture comes with a very weak cell at roundstart */
   startWithCell = true;
-  nightshiftEnabled = false;
-  nightshiftAllowed = true;
-  nightshiftBrightness = 8;
-  nightshiftLightPower = 0.45;
-  nightshiftLightColor = "#FFDDCC";
   /** The light is running on its emergency cell */
   emergencyMode = false;
   /** This light can never go into emergency mode */
@@ -243,11 +238,6 @@ export class Light extends Machinery {
   override initialize() {
     super.initialize();
     this.initialNoEmergency = this.noEmergency;
-    // Sync up night shift lighting for player-made lights
-    if (!world.mapload) {
-      const apc = this.getTurf()?.area.apc as { nightshiftLights?: boolean } | null | undefined;
-      this.nightshiftEnabled = !!apc?.nightshiftLights;
-    }
     if (this.startWithCell && !this.noEmergency) {
       this.cell = world.spawn<Cell>("/obj/item/stock_parts/cell/emergency_light", null);
       this.cell.loc = this;
@@ -319,11 +309,6 @@ export class Light extends Machinery {
       if (this.color) CO = this.color;
       const A = this.getTurf()?.area;
       if (A?.fireAlarm) CO = this.bulbEmergencyColour;
-      else if (this.nightshiftEnabled) {
-        BR = this.nightshiftBrightness;
-        PO = this.nightshiftLightPower;
-        if (!this.color) CO = this.nightshiftLightColor;
-      }
       const matching = this.lightRange > 0 && BR === this.lightRange && PO === this.lightPower && CO === this.lightColor;
       if (!matching) {
         this.switchcount++;
@@ -551,7 +536,7 @@ export class Light extends Machinery {
         if (this.status !== LIGHT_OK) break;
         this.on = !this.on;
         this.update(false);
-        await new Promise((r) => setTimeout(r, rand(5, 15) * 100));
+        await sleep(rand(5, 15));
         if (this.destroyed) return;
       }
       this.on = this.status === LIGHT_OK;
@@ -673,9 +658,9 @@ export class Light extends Machinery {
   async explode() {
     const T = this.getTurf();
     this.breakLightTube();
-    await new Promise((r) => setTimeout(r, 200));
+    await sleep(2);
     explosion(T, 0, 0, 2, 2);
-    await new Promise((r) => setTimeout(r, 100));
+    await sleep(1);
     this.qdel();
   }
 }

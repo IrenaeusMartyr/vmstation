@@ -82,7 +82,7 @@ export class ChronoSuit extends Clothing {
 
   /** ui_action_click() */
   private uiActionClick(): void {
-    if (this.cooldown > Date.now() || this.teleporting || this.activating) return;
+    if (this.cooldown > world.time || this.teleporting || this.activating) return;
     if (!this.activated) this.activate();
     else this.deactivate();
   }
@@ -216,7 +216,7 @@ export class ChronoSuit extends Clothing {
       this.newCamera(user);
       return undefined;
     }
-    if (!this.teleporting && camera.loc !== user && (camera.x !== user.x || camera.y !== user.y || camera.z !== user.z) && camera.phaseTime <= Date.now()) this.chronowalk(camera);
+    if (!this.teleporting && camera.loc !== user && (camera.x !== user.x || camera.y !== user.y || camera.z !== user.z) && camera.phaseTime <= world.time) this.chronowalk(camera);
     return undefined;
   }
 
@@ -257,7 +257,7 @@ export class ChronoSuit extends Clothing {
         },
       });
     }
-    this.cooldown = Date.now() + this.cooldowntime * 100;
+    this.cooldown = world.time + this.cooldowntime;
     this.activating = false;
   }
 
@@ -268,7 +268,7 @@ export class ChronoSuit extends Clothing {
     const user = this.loc instanceof Human ? this.loc : null;
     const hardLanding = this.teleporting && force;
     this.letGo(this);
-    this.cooldown = Date.now() + this.cooldowntime * 1.5 * 100;
+    this.cooldown = world.time + this.cooldowntime * 1.5;
     this.activated = false;
     this.activating = false;
     this.finishChronowalk();
@@ -345,7 +345,7 @@ export class ChronosCam extends Effect {
       this.forceMove(user);
       user.resetPerspective(null);
     }
-    this.phaseTime = Date.now() + this.phaseTimeLength * 100;
+    this.phaseTime = world.time + this.phaseTimeLength;
   }
 
   /** check_eye(): only its holder looks through it */

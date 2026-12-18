@@ -23,6 +23,7 @@ import { Living } from "../mobs/living";
 import { AIStatus } from "../mobs/simple";
 import { pick, prob, pThey, rand, shuffle } from "../util";
 import { Megafauna } from "./megafauna";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const BUBBLEGUM = "/mob/living/simple_animal/hostile/megafauna/bubblegum";
@@ -31,7 +32,6 @@ const HANDS = "/obj/effect/temp_visual/bubblegum_hands";
 /** rgb(149, 10, 10): its colour while enraged */
 const ENRAGE_COLOUR = "#950a0a";
 
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /** get_dir() */

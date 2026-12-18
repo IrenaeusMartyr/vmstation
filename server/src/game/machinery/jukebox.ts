@@ -24,12 +24,12 @@ import { link, openUI, type UIHost } from "../ui";
 import { displayTimeText, pick, prob, rand } from "../util";
 import { Machinery } from "./machinery";
 import { playSoundLocal } from "../../engine/sound";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const RANGE = 10;
 /** How long the machine resets for after a song, in deciseconds */
 const RESET_TIME = 100;
-const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
 
 /** /datum/track. The times are in deciseconds; a song without a length plays until it's turned off */
 export interface Track {

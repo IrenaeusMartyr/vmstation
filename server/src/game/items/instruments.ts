@@ -8,7 +8,7 @@ import type { Mob } from "../../engine/mob";
 import { Item } from "../../engine/item";
 import { registerType } from "../../engine/registry";
 import { Structure } from "../objects/structures";
-import { TICK_LAG } from "../../engine/datum";
+import { TICK_LAG, sleep } from "../../engine/datum";
 import { Trait } from "../../engine/traits";
 import { initial } from "../../engine/typetree";
 import { soundFileExists } from "../../engine/sound_files";
@@ -112,7 +112,6 @@ export class Song {
 
   /** playsong(): every chord of every line, repeat times over */
   async playsong(user: Mob) {
-    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     while (this.repeat >= 0) {
       const curOct = [0, 3, 3, 3, 3, 3, 3, 3];
       const curAcc = ["", "n", "n", "n", "n", "n", "n", "n"];

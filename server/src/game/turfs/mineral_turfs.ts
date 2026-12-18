@@ -171,14 +171,14 @@ const nextHonk = new WeakMap<Atom, number>();
 export class BananiumFloor extends MineralFloor {
   override type = "/turf/open/floor/mineral/bananium";
   honk() {
-    if ((nextHonk.get(this) ?? 0) >= Date.now()) return;
+    if ((nextHonk.get(this) ?? 0) >= world.time) return;
     this.playSound("sound/items/bikehorn.ogg", 50, true);
-    nextHonk.set(this, Date.now() + 2000);
+    nextHonk.set(this, world.time + 20);
   }
   squeak() {
-    if ((nextHonk.get(this) ?? 0) >= Date.now()) return;
+    if ((nextHonk.get(this) ?? 0) >= world.time) return;
     this.playSound("clownstep", 50, true);
-    nextHonk.set(this, Date.now() + 1000);
+    nextHonk.set(this, world.time + 10);
   }
   override entered(thing: Movable, old: Atom | null) {
     super.entered(thing, old);

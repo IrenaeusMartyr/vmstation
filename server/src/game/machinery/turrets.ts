@@ -26,6 +26,7 @@ import { doSparks } from "../effects/effects";
 import { registerUI, openUI, updateUIs, type UIHost } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
+import { sleep } from "../../engine/datum";
 
 export const TURRET_STUN = 0;
 export const TURRET_LETHAL = 1;
@@ -447,8 +448,8 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
   shootAt(target: Atom) {
     if (!this.raised) return null;
     if (!this.emagged) {
-      if (this.lastFired + this.shotDelay * 100 > Date.now()) return null;
-      this.lastFired = Date.now();
+      if (this.lastFired + this.shotDelay > world.time) return null;
+      this.lastFired = world.time;
     }
     let t = this.getTurf();
     const u = target.getTurf();
@@ -484,7 +485,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     this.invisibility = 0;
     this.raising = true;
     if (this.cover) world.fx({ kind: "flick", id: this.cover.id, state: "popup", duration: POPUP_ANIM_TIME * 100 }, this.cover);
-    await new Promise((r) => setTimeout(r, POPUP_ANIM_TIME * 100));
+    await sleep(POPUP_ANIM_TIME);
     this.raising = false;
     if (this.cover) {
       this.cover.iconState = "openTurretCover";
@@ -499,7 +500,7 @@ export class PortaTurret extends Machinery implements UIHost, ClickIntercept {
     this.layer = OBJ_LAYER;
     this.raising = true;
     if (this.cover) world.fx({ kind: "flick", id: this.cover.id, state: "popdown", duration: POPDOWN_ANIM_TIME * 100 }, this.cover);
-    await new Promise((r) => setTimeout(r, POPDOWN_ANIM_TIME * 100));
+    await sleep(POPDOWN_ANIM_TIME);
     this.raising = false;
     if (this.cover) {
       this.cover.iconState = "turretCover";

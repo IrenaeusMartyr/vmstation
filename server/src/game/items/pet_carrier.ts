@@ -95,7 +95,7 @@ export class PetCarrier extends Item {
   }
   /** relaymove(): out of an open door, or push an unlocked one open */
   relaymove(user: Mob, _dir: number) {
-    if (!(user instanceof Living)) return 500;
+    if (!(user instanceof Living)) return 5;
     const where = this.loc ?? this;
     if (this.open) {
       where.visibleMessage?.(`<span class='notice'>${e(user.name)} climbs out of ${e(this.name)}!</span>`);
@@ -106,7 +106,7 @@ export class PetCarrier extends Item {
       this.open = true;
       this.updateIcon();
     } else if (user.client) void this.containerResist(user);
-    return 500;
+    return 5;
   }
   resisting = new WeakSet<Living>();
   /** container_resist() */

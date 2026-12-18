@@ -37,7 +37,7 @@ test("shuttle ports", async () => {
   assert.equal(labor.z, transitZ(), "in its transit room");
   assert.equal(labor.getStatusText(), "transit towards labor camp (00:10)");
   // movement_force: knocked down for 3 by default, nothing thrown
-  assert.ok(rider.paralyzedUntil > Date.now(), "knocked down by the lurch");
+  assert.ok(rider.paralyzedUntil > world.time, "knocked down by the lurch");
   assert.equal(crate.getTurf(), rider.getTurf(), "THROW 0: nothing thrown");
   // Ripples on the landing spot for the last ten seconds
   labor.check();

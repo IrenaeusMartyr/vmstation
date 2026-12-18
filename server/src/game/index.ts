@@ -440,7 +440,6 @@ import "./mobs/rare_species";
 import "./mobs/jellypeople";
 import "./mobs/luminescents";
 import "./disease/transformations";
-import "./nightshift";
 import "./antag/highlander";
 import "../admin/secrets";
 import "./objects/barricades";

@@ -28,6 +28,7 @@ import {
 } from "./abductor";
 import { pick, shuffle, rand, displayTimeText, own } from "../util";
 import { mindOf } from "../mind";
+import { sleep } from "../../engine/datum";
 
 const VEST_STEALTH = 1;
 const ABDUCTOR_VEST_TRAIT = "abductor_vest";
@@ -395,7 +396,7 @@ export class AbductorExperiment extends AbductorMachine {
   /** container_resist(): forty-five seconds of kicking at the door */
   async containerResist(user: Living) {
     user.changeNextMove(CLICK_CD_BREAKOUT);
-    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     user.visibleMessage(`<span class='notice'>You see ${e(user.name)} kicking against the door of ${e(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${e(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${e(this.name)}.</span>`);
     if (await user.doAfter(this.breakoutTime, this)) {
       if (user.stat !== Stat.Conscious || user.loc !== this || this.stateOpen) return;
@@ -458,11 +459,11 @@ export class AbductorExperiment extends AbductorMachine {
       this.history.push(H);
       this.abducteeMinds.push(H);
       this.say("Processing specimen...");
-      await new Promise((r) => setTimeout(r, 500));
+      await sleep(5);
       if (type === 1) H.toChat("<span class='warning'>You feel violated.</span>");
       else if (type === 2) H.toChat("<span class='warning'>You feel yourself being sliced apart and put back together.</span>");
       else if (type === 3) H.toChat("<span class='warning'>You feel intensely watched.</span>");
-      await new Promise((r) => setTimeout(r, 500));
+      await sleep(5);
       userAbductor.getTeam()?.abductees.push(mindOf(H));
       makeAbductee(H);
       for (const G of H.contents) if (G instanceof Gland && G.owner === H) {

@@ -82,8 +82,8 @@ export class DopplerArray extends Machinery implements UIHost {
     if (this.stat & NOPOWER) return false;
     const zone = this.getTurf();
     if (!zone || zone.z !== epicenter.z) return false;
-    if (this.nextAnnounce > Date.now()) return false;
-    this.nextAnnounce = Date.now() + this.cooldown * 100;
+    if (this.nextAnnounce > world.time) return false;
+    this.nextAnnounce = world.time + this.cooldown;
     const distance = Math.max(Math.abs(epicenter.x - zone.x), Math.abs(epicenter.y - zone.y));
     if (distance > this.maxDist) return false;
     if (!(dirTo(zone.x, zone.y, epicenter.x, epicenter.y) & this.dir) && !this.integrated) return false;

@@ -7,7 +7,7 @@
 // frame, a power control board and ten lengths of cable.
 import type { Rcd } from "../items/rcd";
 import { RCD_UPGRADE_SIMPLE_CIRCUITS, type RcdVals } from "../rcd_defines";
-import { TimerFlag, type TimerId } from "../../engine/datum";
+import { TimerFlag, type TimerId, sleep } from "../../engine/datum";
 import type { Overlay } from "@vmstation/shared";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -210,8 +210,6 @@ export class Apc extends PowerMachine implements UIHost {
   failureTimer = 0;
   forceUpdate = 0;
   emergencyLights = false;
-  nightshiftLights = false;
-  lastNightshiftSwitch = 0;
   updateState = -1;
   updateOverlay = -1;
   iconUpdateNeeded = false;
@@ -802,16 +800,6 @@ export class Apc extends PowerMachine implements UIHost {
     } else user.toChat("<span class='warning'>Access denied.</span>");
   }
 
-  /** toggle_nightshift_lights(): about ten seconds between flips */
-  toggleNightshiftLights(user: Mob | null) {
-    if (this.lastNightshiftSwitch > world.time - 100) {
-      user?.toChat(`<span class='warning'>${escapeHtml(this.name)}'s night lighting circuit breaker is still cycling!</span>`);
-      return;
-    }
-    this.lastNightshiftSwitch = world.time;
-    this.setNightshift(!this.nightshiftLights);
-  }
-
   /** run_obj_armor(): weak melee hits don't hurt an intact APC (or a hacked one) */
   override takeDamage(amount: number, damageType: "brute" | "burn" = "brute", flag: Parameters<PowerMachine["takeDamage"]>[2] = "melee", sound = true): number {
     if (flag === "melee" && amount < 10 && (!(this.stat & BROKEN) || this.malfai)) return 0;
@@ -912,7 +900,6 @@ export class Apc extends PowerMachine implements UIHost {
       siliconUser: silicon,
       malfStatus: this.getMalfStatus(user),
       emergencyLights: !this.emergencyLights,
-      nightshiftLights: this.nightshiftLights,
       powerChannels: [ch("Equipment", "eqp", this.equipment, this.lastusedEquip), ch("Lighting", "lgt", this.lighting, this.lastusedLight), ch("Environment", "env", this.environ, this.lastusedEnviron)],
     };
   }
@@ -987,9 +974,6 @@ export class Apc extends PowerMachine implements UIHost {
         break;
       case "breaker":
         this.toggleBreaker(user);
-        break;
-      case "toggle_nightshift":
-        this.toggleNightshiftLights(user);
         break;
       case "charge":
         this.chargemode = this.chargemode ? 0 : 1;
@@ -1374,7 +1358,7 @@ export class Apc extends PowerMachine implements UIHost {
       L.on = true;
       L.breakLightTube();
       L.on = false;
-      await new Promise((r) => setTimeout(r, 50));
+      await sleep(0.5);
     }
   }
 
@@ -1402,17 +1386,6 @@ export class Apc extends PowerMachine implements UIHost {
     this.failureTimer = Math.max(this.failureTimer, Math.floor(duration));
   }
 
-  /** set_nightshift(): every light in the area that allows it follows */
-  setNightshift(on: boolean) {
-    this.nightshiftLights = on;
-    for (const L of this.lightsInArea()) {
-      if (L.nightshiftAllowed) {
-        L.nightshiftEnabled = this.nightshiftLights;
-        void L.update(false);
-      }
-    }
-  }
-
   /** The light fixtures in our area */
   lightsInArea(): LightLike[] {
     const out: LightLike[] = [];
@@ -1426,8 +1399,6 @@ interface LightLike {
   on: boolean;
   noEmergency: boolean;
   initialNoEmergency: boolean;
-  nightshiftAllowed: boolean;
-  nightshiftEnabled: boolean;
   update(trigger?: boolean): void | Promise<void>;
   breakLightTube(skipSoundAndSparks?: boolean): void;
 }

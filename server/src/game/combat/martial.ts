@@ -23,12 +23,13 @@ import type { Turf } from "../../engine/turf";
 import { dirTo, dirOffset, turnDir, NORTH, SOUTH, EAST, WEST } from "@vmstation/shared";
 import { ranZone } from "../mobs/bodyparts";
 import type { Mind } from "../mind";
+import { sleep } from "../../engine/datum";
 
 /** The art the body's mind knows: the default art until it learns one; none without a mind */
 export const martialArtOf = (h: Human) => (h.mind ? h.mind.martialArt ?? DEFAULT_MARTIAL_ART : null);
 const hit = (D: Human, verb: string, A: Human) => D.visibleMessage(`<span class='danger'>${escapeHtml(A.name)} ${verb} ${escapeHtml(D.name)}!</span>`, `<span class='userdanger'>${escapeHtml(A.name)} ${verb} you!</span>`, undefined, D);
 const logc = (A: Mob, D: Mob, what: string) => log(LogCategory.Attack, `${A.userkey ?? A.name} ${what} ${D.userkey ?? "npc"}/${D.name}`);
-const isStunned = (m: Living) => m.stunnedUntil > Date.now();
+const isStunned = (m: Living) => m.stunnedUntil > world.time;
 /** The effect icon over a punch for each species attack verb (ATTACK_EFFECT_*); anything else is a punch */
 const ATTACK_EFFECTS: Record<string, string> = { kick: "kick", slash: "claw", smash: "smash" };
 
@@ -597,7 +598,6 @@ const dirAwayVia = (from: Atom, D: Atom, A: Atom) => {
 };
 /** get_dist(): tiles apart, or never close on different levels */
 const getDist = (a: Atom, b: Atom) => (a.z !== b.z ? Infinity : Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)));
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const gone = (m: Mob) => m.destroyed;
 
 export class Wrestling extends MartialArt {
@@ -846,7 +846,7 @@ export class PlasmaFist extends MartialArt {
       if (A.destroyed) break;
       A.dir = d;
       A.playSound("sound/weapons/punch1.ogg", 15, true, -1);
-      await new Promise<void>((r) => setTimeout(r, 100));
+      await sleep(1);
     }
   }
   /** Tornado(): a repulse cast on every turf around the user */

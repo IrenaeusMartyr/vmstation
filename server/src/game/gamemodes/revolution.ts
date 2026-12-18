@@ -184,13 +184,13 @@ export class SpeedyRevolutionMode extends RevolutionMode {
   private nukesArmed = false;
 
   override preSetup(): boolean {
-    this.endtime = Date.now() + 20 * 60 * 1000;
+    this.endtime = world.time + 20 * 60 * 10;
     return super.preSetup();
   }
 
   override process(): void {
     super.process();
-    if (this.checkCounter === 0 && Date.now() > this.endtime && !this.nukesArmed) {
+    if (this.checkCounter === 0 && world.time > this.endtime && !this.nukesArmed) {
       this.nukesArmed = true;
       world.events.emit("speedyRevolutionNukes");
     }

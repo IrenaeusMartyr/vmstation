@@ -206,7 +206,7 @@ export function healthScan(user: Mob, M: Living, mode = HealthScanMode.Limbs, ad
   // Time of death
   if (M.tod && (M.stat === Stat.Dead || (M.hasTrait(Trait.FakeDeath) && !advanced))) {
     say(`<span class='info'>Time of Death:</span> ${M.tod}`);
-    const tdelta = Math.round((Date.now() - M.timeOfDeath) / 100);
+    const tdelta = Math.round((world.time - M.timeOfDeath));
     if (tdelta < DEFIB_TIME_LIMIT * 10) say(`<span class='danger'>Subject died ${displayTimeText(tdelta)} ago, defibrillation may be possible!</span>`);
   }
 
@@ -606,7 +606,7 @@ export class DnaScanner extends Machinery {
   containerResist(user: Living) {
     if (!this.locked) return void this.openMachine();
     user.changeNextMove(CLICK_CD_BREAKOUT);
-    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the door of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You lean on the back of ${escapeHtml(this.name)} and start pushing the door open... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a metallic creaking from ${escapeHtml(this.name)}.</span>`);
     void (async () => {
       if (!(await user.doAfter(this.breakoutTime, this))) return;

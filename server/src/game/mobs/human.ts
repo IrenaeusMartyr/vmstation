@@ -60,6 +60,7 @@ import { getAccount } from "../bank_accounts";
 import { Trait, EYES_COVERED } from "../../engine/traits";
 import { DAMAGE_PRECISION, BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 import { honkify } from "../cluwne";
+import { sleep, globalProc } from "../../engine/datum";
 export { NUTRITION_LEVEL_FULL } from "./species_defines";
 
 /** Weighted pick from {thing: weight} */
@@ -335,7 +336,7 @@ export class Carbon extends Living {
   override resistBuckle() {
     if (!this.restrained()) return super.resistBuckle();
     this.changeNextMove(CLICK_CD_BREAKOUT);
-    this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    this.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     const buckleCd = this.handcuffed ? this.handcuffed.breakouttime : 600;
     const minutes = Math.round(buckleCd / 600);
     this.visibleMessage(`<span class='warning'>${escapeHtml(this.name)} attempts to unbuckle ${pThem(this)}self!</span>`, `<span class='notice'>You attempt to unbuckle yourself... (This will take around ${minutes} minute${minutes === 1 ? "" : "s"}, and you need to stay still.)</span>`);
@@ -353,7 +354,7 @@ export class Carbon extends Living {
     this.paralyze(60);
     this.spin(32, 2);
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} rolls on the floor, trying to put ${pThem(this)}self out!</span>`, "<span class='notice'>You stop, drop, and roll!</span>");
-    await new Promise((r) => setTimeout(r, 3000));
+    await sleep(30);
     if (this.destroyed || this.fireStacks > 0) return;
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} has successfully extinguished ${pThem(this)}self!</span>`, "<span class='notice'>You extinguish yourself.</span>");
     this.extinguish();
@@ -365,7 +366,7 @@ export class Carbon extends Living {
     if (!I) return;
     const cd = I === this.handcuffed ? CLICK_CD_BREAKOUT : CLICK_CD_RANGE;
     this.changeNextMove(cd);
-    this.lastSpecial = Date.now() + cd * 100;
+    this.lastSpecial = world.time + cd;
     void this.cuffResist(I);
   }
 
@@ -527,7 +528,7 @@ export class Carbon extends Living {
     const sting = Carbon.chosenStingOf(this);
     if (!sting) return false;
     void sting.tryToSting(this, A);
-    this.nextClick = Date.now() + 500;
+    this.nextClick = world.time + 5;
     return true;
   }
 
@@ -1300,11 +1301,11 @@ export class Carbon extends Living {
     };
     // On the clock rather than on us: the view comes back even if we are gone by then
     lurch();
-    setTimeout(lurch, 300);
-    setTimeout(() => {
+    globalProc.addTimer(lurch, 3);
+    globalProc.addTimer(() => {
       C.pixelX -= swayedX;
       C.pixelY -= swayedY;
-    }, 600);
+    }, 6);
   }
 
   /** check_cremation(): burning with the chest at full damage, the limbs go one by one, then the head, then the rest to ash */
@@ -2790,7 +2791,7 @@ export class Human extends Carbon {
     const suit = this.slots.wear_suit;
     if (suit?.breakouttime) {
       this.changeNextMove(CLICK_CD_BREAKOUT);
-      this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+      this.lastSpecial = world.time + CLICK_CD_BREAKOUT;
       void this.cuffResist(suit);
       return;
     }
@@ -3010,7 +3011,7 @@ export class Human extends Carbon {
   /** CtrlClick(): another human standing next to us grabs us the species' way (a block, their art's grab, or a pull) */
   override ctrlClick(user: Mob) {
     if (!(user instanceof Human) || !this.adjacent(user) || user.incapacitated()) return super.ctrlClick(user);
-    if (Date.now() < user.nextMove) return;
+    if (world.time < user.nextMove) return;
     user.species.grab(user, this);
     user.changeNextMove(CLICK_CD_MELEE);
   }
@@ -3083,7 +3084,7 @@ export class Human extends Carbon {
       } else if (!M.client || prob(5)) {
         // only natural monkeys get to stun reliably, (they only do it occasionaly)
         this.playSound("sound/weapons/pierce.ogg", 25, true, -1);
-        const now = Date.now();
+        const now = world.time;
         if (this.knockdownUntil > now && !this.isParalyzed()) {
           this.paralyze(40);
           log(LogCategory.Attack, `${M.userkey ?? "npc"}/${M.name} pinned ${this.userkey ?? "npc"}/${this.name}`);
@@ -3896,7 +3897,7 @@ export class Human extends Carbon {
 
     if (this.reagents.has("/datum/reagent/teslium", 0, true)) msg.push(`${tHe} ${tIs} emitting a gentle blue glow!\n`);
 
-    const now = Date.now();
+    const now = world.time;
     for (const a of this.stunAbsorption.values()) if (a.endTime > now && a.examine) msg.push(`${tHe} ${tIs}${a.examine}\n`);
 
     if (!appearsDead) {

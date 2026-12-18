@@ -124,12 +124,12 @@ export class RecruitmentPen extends Pen {
   cooldown = 0;
   override async attack(target: Mob, user: Mob) {
     const g = gangOf(user);
-    if (!g || !(target instanceof Human) || Date.now() < this.cooldown) return super.attack(target, user);
+    if (!g || !(target instanceof Human) || world.time < this.cooldown) return super.attack(target, user);
     if (gangOf(target)) {
       user.toChat("<span class='warning'>They're already in a gang!</span>");
       return;
     }
-    this.cooldown = Date.now() + 30_000;
+    this.cooldown = world.time + 300;
     target.toChat("<span class='warning'>You feel a tiny prick!</span>");
     if (target.hasTrait(Trait.Mindshield) || ["Captain", "Head of Security", "Head of Personnel"].includes(target.job ?? "")) {
       target.toChat("<span class='warning'>You feel a headache, but it passes.</span>");
@@ -219,7 +219,7 @@ export class Dominator extends Machinery {
     this.anchored = true;
     // The old formula: more territory = shorter timer. 7-ish minutes baseline
     const secs = Math.max(180, 480 - g.territories.size * 20);
-    this.ends = Date.now() + secs * 1000;
+    this.ends = world.time + secs * 10;
     g.dominator = this;
     this.iconState = "dominator-active";
     priorityAnnounce(`Network breach detected in ${area.name}. The ${g.name} Gang is attempting to seize control of the station!`, "Station Takeover Alert", "sound/ai/intercept");
@@ -235,7 +235,7 @@ export class Dominator extends Machinery {
   }
   override process(seconds: number) {
     super.process(seconds);
-    if (this.ends && Date.now() >= this.ends && this.gang && !gangWinner) {
+    if (this.ends && world.time >= this.ends && this.gang && !gangWinner) {
       gangWinner = this.gang;
       SSticker.endRound(`The ${this.gang.name} Gang has taken over the station!`);
     }

@@ -277,7 +277,7 @@ export class HolodeckComputer extends Computer implements UIHost {
       force = true;
     }
     if (this.program === A || !this.linked) return;
-    const now = Date.now() / 100;
+    const now = world.time;
     if (this.currentCd > now && !force) return void this.say("ERROR. Recalibrating projection apparatus.");
     if (addDelay) {
       this.currentCd = now + HOLODECK_CD;

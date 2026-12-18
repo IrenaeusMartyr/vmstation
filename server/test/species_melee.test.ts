@@ -134,5 +134,5 @@ test("species melee", async () => {
   } finally {
     Math.random = random;
   }
-  assert.ok(said(chest, "You're knocked down!") && chest.knockdownUntil > Date.now(), "knocked down");
+  assert.ok(said(chest, "You're knocked down!") && chest.knockdownUntil > world.time, "knocked down");
 });

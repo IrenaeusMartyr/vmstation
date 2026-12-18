@@ -19,6 +19,7 @@ import {
 } from "./clockcult";
 import type { ClockworkSlab } from "./clock_slab";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { sleep } from "../../engine/datum";
 
 /** The tier of scripture that never shows in a slab's list: the cyborg-only pieces */
 export const SCRIPTURE_PERIPHERAL = "Peripheral";
@@ -37,7 +38,6 @@ function nearbyReciters(invoker: Living) {
   return out;
 }
 
-const sleepDs = (ds: number) => new Promise<void>((resolve) => setTimeout(resolve, ds * 100));
 
 export interface ScriptureClass {
   readonly path: string;
@@ -249,7 +249,7 @@ export abstract class ClockworkScripture {
   async chant() {
     this.chanting = true;
     for (const invocation of this.invocations) {
-      await sleepDs(this.channelTime / this.invocations.length);
+      await sleep(this.channelTime / this.invocations.length);
       if (!this.slab || this.slab.destroyed || !this.chanting) return;
       if (this.multipleInvokersUsed) for (const L of nearbyReciters(this.invoker)) clockworkSay(L, text2ratvar(invocation), this.whispered);
       else clockworkSay(this.invoker, text2ratvar(invocation), this.whispered);
@@ -443,16 +443,16 @@ export abstract class RangedAbilityScripture extends ClockworkScripture {
     ability.slab = slab;
     ability.addRangedAbility(invoker, this.rangedMessage);
     invoker.updateInhands();
-    const endTime = Date.now() + this.timeoutTime * 100;
+    const endTime = world.time + this.timeoutTime;
     let progbar = this.timeoutTime > 0;
     if (progbar) invoker.client?.sendProgress(slab.id, this.timeoutTime * 100);
     const t = invoker.getTurf();
-    while (!slab.destroyed && slab.slabAbility && !slab.slabAbility.finished && (slab.slabAbility.inProgress || !this.timeoutTime || Date.now() <= endTime) && (this.allowMobility || (this.canRecite() && t === invoker.getTurf()))) {
+    while (!slab.destroyed && slab.slabAbility && !slab.slabAbility.finished && (slab.slabAbility.inProgress || !this.timeoutTime || world.time <= endTime) && (this.allowMobility || (this.canRecite() && t === invoker.getTurf()))) {
       if (progbar && slab.slabAbility.inProgress) {
         invoker.client?.sendProgress(slab.id, 0);
         progbar = false;
       }
-      await sleepDs(1);
+      await sleep(1);
     }
     if (progbar) invoker.client?.sendProgress(slab.id, 0);
     let successful = false;
@@ -472,5 +472,5 @@ export abstract class RangedAbilityScripture extends ClockworkScripture {
 
 /** The stun absorption a Vanguard gives, while it lasts */
 export function hasVanguard(m: Living) {
-  return (m.stunAbsorption.get("vanguard")?.endTime ?? 0) > Date.now();
+  return (m.stunAbsorption.get("vanguard")?.endTime ?? 0) > world.time;
 }

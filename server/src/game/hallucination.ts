@@ -28,11 +28,11 @@ import { pickListReplacements } from "./strings";
 import { pick, prob, rand } from "./util";
 import { warn } from "../log";
 import { investigateLog, InvestigateSubject } from "./investigate";
+import { sleep } from "../engine/datum";
 
 const e = escapeHtml;
 const CARDINALS = [1, 2, 4, 8];
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const alive = (m: Mob) => !m.destroyed && m.stat !== Stat.Dead;
 
@@ -908,8 +908,8 @@ world.events.on("metabolize", (m: Mob) => {
   const c = m as Carbon & { hallucination?: number };
   if (!c.hallucination || c.hallucination <= 0) return;
   c.hallucination = Math.max(0, c.hallucination - 1);
-  if (Date.now() < (nextHallucination.get(c) ?? 0)) return;
-  nextHallucination.set(c, Date.now() + rand(100, 600) * 100);
+  if (world.time < (nextHallucination.get(c) ?? 0)) return;
+  nextHallucination.set(c, world.time + rand(100, 600));
   hallucinate(c, undefined, false);
 });
 

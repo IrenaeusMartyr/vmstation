@@ -33,7 +33,7 @@ test("martial arts", async () => {
   art.streak = "leg_sweep";
   A.intent = Intent.Harm;
   D.attackHand(A);
-  assert.ok(D.paralyzedUntil > Date.now(), "leg sweep knocks them down");
+  assert.ok(D.paralyzedUntil > world.time, "leg sweep knocks them down");
   fresh();
   D.attackHand(A);
   assert.ok(D.getBruteLoss() >= 10, `krav punch hurts (${D.getBruteLoss()})`);
@@ -125,7 +125,7 @@ test("martial arts", async () => {
   assert.equal(D.getBruteLoss(), 0);
   sp.punchdamagelow = sp.punchdamagehigh = thr;
   assert.equal(pf.basicHit(E, D), true);
-  assert.ok(D.getBruteLoss() > 0 && D.knockdownUntil > Date.now(), "a hit at the threshold knocks them down");
+  assert.ok(D.getBruteLoss() > 0 && D.knockdownUntil > world.time, "a hit at the threshold knocks them down");
   [sp.punchdamagelow, sp.punchdamagehigh] = [lo, hi];
 
   // The carp's grab is aggressive at once, dropping what they hold

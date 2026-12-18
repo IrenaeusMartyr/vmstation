@@ -142,7 +142,7 @@ test("buckling", async (t) => {
     assert.equal(arms(), 1);
     big.intent = "disarm";
     big.unarmedAttack(small, true);
-    assert.ok(small.buckledTo === null && small.paralyzedUntil > Date.now(), "shoved off");
+    assert.ok(small.buckledTo === null && small.paralyzedUntil > world.time, "shoved off");
     assert.equal(arms(), 0);
   });
 
@@ -156,7 +156,7 @@ test("buckling", async (t) => {
     assert.ok(borg.step(4));
     assert.deepEqual([H.pixelX, H.pixelY], [-6, 3]);
     borg.emote("spin");
-    assert.ok(H.buckledTo === null && H.paralyzedUntil > Date.now(), "thrown clear");
+    assert.ok(H.buckledTo === null && H.paralyzedUntil > world.time, "thrown clear");
     assert.ok(!H.held.some((i: any) => i));
   });
 

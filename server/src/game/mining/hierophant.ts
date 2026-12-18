@@ -24,6 +24,7 @@ import { AIStatus, HostileAnimal } from "../mobs/simple";
 import { Mineral } from "../turfs/turfs";
 import { pick, prob, pTheir } from "../util";
 import { Megafauna } from "./megafauna";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const HIEROPHANT = "/mob/living/simple_animal/hostile/megafauna/hierophant";
@@ -38,7 +39,6 @@ const CLICK_CD_MELEE = 8;
 /** The flash a vortex blast puts over its victim's screen: client.color #660099 */
 const VORTEX_FLASH = [0x66 / 255, 0, 0, 0, 0, 0, 0, 0, 0x99 / 255, 0, 0, 0];
 
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 /** RANGE_TURFS() */
 const rangeTurfs = (range: number, center: Atom) => [...world.turfsInRange(center, range)];

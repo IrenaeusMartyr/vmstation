@@ -18,6 +18,7 @@ import { hideUnderfloor } from "../atmos/machines";
 import { addMoodEvent } from "../mood";
 import { applyStatus, defineStatus } from "../status_effects";
 import { pick } from "../util";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const link = (act: string, label: string, params: Record<string, unknown> = {}) => `<a href='#' data-act='${act}' data-p='${e(JSON.stringify(params))}'>${label}</a>`;
@@ -211,31 +212,30 @@ export class WeightMachine extends Structure {
     return true;
   }
   async animateMachine(user: Living) {
-    const wait = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     if (this.isType("/obj/structure/weightmachine/weightlifter")) {
       this.lifting = true;
       this.updateIcon();
       user.pixelY = 5;
       for (let reps = 1; reps <= 6 && user.loc === this.loc; reps++) {
         for (let inner = reps; inner > 0; inner--) {
-          await wait(3);
+          await sleep(3);
           user.pixelY = user.pixelY === 3 ? 5 : 3;
         }
         this.playSound("goon/sound/effects/spring.ogg", 60, true);
       }
-      await wait(3);
+      await sleep(3);
       user.pixelY = 2;
-      await wait(3);
+      await sleep(3);
       this.lifting = false;
       this.updateIcon();
       return;
     }
     for (let lifts = 1; lifts <= 6 && user.loc === this.loc; lifts++) {
-      await wait(3);
+      await sleep(3);
       user.pixelY = -2;
-      await wait(3);
+      await sleep(3);
       user.pixelY = -4;
-      await wait(3);
+      await sleep(3);
       this.playSound("goon/sound/effects/spring.ogg", 60, true);
     }
   }

@@ -52,6 +52,7 @@ import { Girder,  GirderState } from "../objects/girders";
 import {
   ClockworkScripture, CreateObjectScripture, RangedAbilityScripture, SlabAbility, hasVanguard, registerScripture,
 } from "./clock_scripture";
+import { globalProc } from "../../engine/datum";
 
 const e = escapeHtml;
 const CLOCK_ICON = "icons/mob/actions/actions_clockcult";
@@ -177,7 +178,7 @@ export function fabricationVals(target: Atom, user: Mob, fabricator: ReplicaFabr
   if (is("/obj/item/clockwork/alloy_shards")) {
     const vals = consume(shardPower(target));
     // The other shards on the tile go after this one
-    if (!silent) for (const S of target.getTurf()?.contents ?? []) if (S !== target && S.isType("/obj/item/clockwork/alloy_shards")) setTimeout(() => void fabricator.fabricate(S, user, true), 0);
+    if (!silent) for (const S of target.getTurf()?.contents ?? []) if (S !== target && S.isType("/obj/item/clockwork/alloy_shards")) setImmediate(() => void fabricator.fabricate(S, user, true));
     return vals;
   }
   // Doors
@@ -860,7 +861,7 @@ export class JudicialVisor extends Clothing {
   /** InterceptClickOn(): a marker on whatever is clicked within seven tiles' view */
   private interceptClickOn(user: Mob, target: Atom): boolean {
     // proc_holder/InterceptClickOn()
-    user.nextClick = Date.now() + CLICK_CD_CLICK_ABILITY * 100;
+    user.nextClick = world.time + CLICK_CD_CLICK_ABILITY;
     user.faceAtom(target);
     if (user.incapacitated() || this.wearer() !== user) {
       this.stopAiming(user);
@@ -940,7 +941,7 @@ export class JudicialMarker extends Effect {
       if (!(c instanceof Carbon)) continue;
       const b = applyStatus(c, "belligerent");
       if (b) {
-        b.expires = Date.now() + 3000;
+        b.expires = world.time + 30;
         c.paralyze(5);
       }
     }
@@ -1081,7 +1082,7 @@ export class ClockworkArmamentsAction extends InnateAction {
       this.qdel();
       return false;
     }
-    if (this.cooldown > Date.now()) return false;
+    if (this.cooldown > world.time) return false;
     return super.isAvailable();
   }
   override activate() {
@@ -1100,7 +1101,7 @@ export class ClockworkArmamentsAction extends InnateAction {
       // Louder the more was equipped
       owner.playSound("sound/magic/clockwork/fellowship_armory.ogg", 15 * doMessage, true);
     }
-    this.cooldown = Date.now() + CLOCKWORK_ARMOR_COOLDOWN * 100;
+    this.cooldown = world.time + CLOCKWORK_ARMOR_COOLDOWN;
     this.updateButtonIcon();
     owner.addTimer(() => this.updateButtonIcon(), CLOCKWORK_ARMOR_COOLDOWN);
   }
@@ -1206,7 +1207,7 @@ export class CallWeaponAction extends InnateAction {
       this.qdel();
       return false;
     }
-    if (this.cooldown > Date.now()) return false;
+    if (this.cooldown > world.time) return false;
     return super.isAvailable();
   }
   override activate() {
@@ -1236,8 +1237,8 @@ export class CallWeaponAction extends InnateAction {
     this.updateButtonIcon();
   }
   weaponReset(cooldownDs: number) {
-    this.cooldown = Date.now() + cooldownDs * 100;
-    setTimeout(() => this.updateButtonIcon(), cooldownDs * 100);
+    this.cooldown = world.time + cooldownDs;
+    globalProc.addTimer(() => this.updateButtonIcon(), cooldownDs);
     this.updateButtonIcon();
     const weapon = this.weapon;
     this.weapon = null;

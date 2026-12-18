@@ -42,6 +42,7 @@ import { escapeHtml } from "../../engine/atom";
 import type { DnaInjector } from "../genetics/console";
 import { addImage, removeImage, halSelfDelusion, halDeath, type ViewerImage } from "../hallucination";
 import { playSoundLocal } from "../../engine/sound";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const CARDINALS = [1, 2, 4, 8];
@@ -730,7 +731,7 @@ export class HallucinationProjectile extends Projectile {
     // animate(blood, pixel_x = 16 the way it went, alpha = 0, time = 5): a client image can't be animated for one
     // viewer here, so it holds where it starts for those five deciseconds
     const blood = addImage(t, { on: M, overlay: { icon: "icons/effects/blood", state: splatterIconState, layer: ABOVE_MOB_LAYER } });
-    await new Promise<void>((r) => setTimeout(r, 500));
+    await sleep(5);
     removeImage(t, blood);
   }
   /** spawn_hit() */
@@ -739,7 +740,7 @@ export class HallucinationProjectile extends Projectile {
     if (!t.client) return;
     const state = isWall ? this.halImpactEffectWall : this.halImpactEffect;
     const hitEffect = addImage(t, { on: A, overlay: { icon: "icons/effects/blood", state: state ?? "", layer: ABOVE_MOB_LAYER, px: A.pixelX + rand(-4, 4), py: A.pixelY + rand(-4, 4) } });
-    await new Promise<void>((r) => setTimeout(r, (isWall ? this.hitDurationWall : this.hitDuration) * 100));
+    await sleep((isWall ? this.hitDurationWall : this.hitDuration));
     removeImage(t, hitEffect);
   }
   /** hal_apply_effect() */

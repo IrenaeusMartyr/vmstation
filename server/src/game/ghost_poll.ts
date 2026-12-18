@@ -7,6 +7,7 @@ import type { GameMode } from "./gamemodes/game_mode";
 import { prompts } from "./input";
 import { POLL_IGNORE, Observer } from "./mobs/observer";
 import { displayTimeText } from "./util";
+import { sleep } from "../engine/datum";
 
 /** is_banned_from(userkey, list(role, ROLE_SYNDICATE)) */
 export function isBannedFrom(p: Player, role: string): boolean {
@@ -34,9 +35,8 @@ export async function pollCandidates(question: string, jobbanType: string | null
   const { gametypeCheck = null, beSpecialFlag = null, seconds = 30, ignoreCategory = null, flashwindow = true } = options;
   const result = new Set<Player>();
   const asked = new Map<Player, Player["mob"]>();
-  // Tests don't wait half a minute
-  const duration = seconds * (process.env.VMSTATION_ENV === "testing" ? 10 : 1000);
-  const ends = Date.now() + duration;
+  const duration = seconds * 10;
+  const ends = world.time + duration;
   for (const p of group) {
     if (!p.mob) continue;
     if (ignoreCategory && POLL_IGNORE.get(ignoreCategory)?.has(p.userkey)) continue;
@@ -46,7 +46,7 @@ export async function pollCandidates(question: string, jobbanType: string | null
     asked.set(p, p.mob);
     void showCandidatePollWindow(p, seconds, duration, ends, question, result, ignoreCategory, flashwindow);
   }
-  await new Promise((resolve) => setTimeout(resolve, duration));
+  await sleep(duration);
   // Those who logged off or got another body during the wait are out
   return [...result].filter((p) => p.connected && p.mob === asked.get(p));
 }
@@ -60,7 +60,7 @@ async function showCandidatePollWindow(p: Player, seconds: number, duration: num
   switch (await prompts.askuser(p, escapeHtml(question), `Please answer in ${displayTimeText(seconds * 10)}!`, buttons, duration)) {
     case "Yes":
       p.toChat("<span class='notice'>Choice registered: Yes.</span>");
-      if (ends <= Date.now()) {
+      if (ends <= world.time) {
         p.toChat("<span class='danger'>Sorry, you answered too late to be considered!</span>");
         p.sendSound({ file: "sound/machines/buzz-sigh", volume: 100 });
       } else candidates.add(p);

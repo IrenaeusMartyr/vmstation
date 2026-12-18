@@ -108,7 +108,7 @@ test("more wizard events", async () => {
   assert.ok(packet && mage.throwMode, "a packet, ready to throw");
   const target = human(1);
   packet.throwImpact(target);
-  assert.ok(target.paralyzedUntil > Date.now() && packet.destroyed, "shocked and popped");
+  assert.ok(target.paralyzedUntil > world.time && packet.destroyed, "shocked and popped");
   learn(mage, "spacetime_dist").chooseTargets(mage);
   const dists = [...world.turfsInRange(mage.getTurf(), 7)].flatMap((t: any) => t.contents).filter((c: any) => c.isType("/obj/effect/cross_action/spacetime_dist"));
   assert.ok(dists.length > 10, "distortions everywhere");

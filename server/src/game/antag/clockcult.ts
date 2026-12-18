@@ -860,7 +860,7 @@ export class Ark extends ClockworkStructure {
     if (dealt > 0 && !this.destroyed) {
       this.glow?.flick("clockwork_gateway_damaged");
       this.playSound("sound/machines/clockcult/ark_damage.ogg", 75, false);
-      if (this.lastScream < Date.now()) {
+      if (this.lastScream < world.time) {
         this.audibleMessage("<span class='boldwarning'>An unearthly screaming sound resonates throughout Reebe!</span>");
         for (const p of world.players) {
           const t = p.mob?.getTurf();
@@ -868,7 +868,7 @@ export class Ark extends ClockworkStructure {
         }
         hierophantMessage("<span class='big boldwarning'>The Ark is taking damage!</span>");
       }
-      this.lastScream = Date.now() + ARK_SCREAM_COOLDOWN * 100;
+      this.lastScream = world.time + ARK_SCREAM_COOLDOWN;
     }
     return dealt;
   }
@@ -957,9 +957,9 @@ export class Ark extends ClockworkStructure {
   /** process(): once a second */
   tick() {
     if (this.destroyed || this.secondsUntilActivation === -1 && !this.active) return;
-    const now = Date.now();
+    const now = world.time;
     if (now < this.nextSecond) return;
-    this.nextSecond = now + 1000;
+    this.nextSecond = now + 10;
     this.second();
   }
   second() {
@@ -1051,9 +1051,9 @@ export class Ark extends ClockworkStructure {
       const center = world.turfAt(Math.round((world.level(world.stationZ)?.width ?? 255) / 2), Math.round((world.level(world.stationZ)?.height ?? 255) / 2), world.stationZ);
       this.qdel();
       if (center) world.spawn("/obj/structure/destructible/clockwork/massive/ratvar", center);
+      SSticker.forceEnding = true;
       world.events.emit("clockGatewayActivated");
       if (center) for (const t of world.turfsInRange(center, 100)) ratvarAct(t, true, false, 100);
-      setTimeout(() => SSticker.phase === "playing" && SSticker.endRound("Ratvar has been freed from his eternal prison. The clockwork cult wins!"), process.env.VMSTATION_ENV === "testing" ? 10 : 30_000);
     }, 128);
   }
   override qdel() {
@@ -1272,9 +1272,9 @@ export class Ratvar extends ClockworkStructure {
   }
   tick() {
     if (this.clashing || this.destroyed) return;
-    const now = Date.now();
+    const now = world.time;
     if (now < this.nextStep) return;
-    this.nextStep = now + 1000;
+    this.nextStep = now + 10;
     const here = this.getTurf();
     if (!here) return;
     for (const t of circleRangeTurfs(here, this.convertRange)) ratvarAct(t);

@@ -88,7 +88,7 @@ test("sinks fill containers, wash faces, and don't care for live batons", async 
   const charge = baton.cell.charge;
   await S.attackBy(baton, H);
   assert.equal(baton.cell.charge, charge - baton.hitcost);
-  assert.ok(H.paralyzedUntil > Date.now());
+  assert.ok(H.paralyzedUntil > world.time);
 });
 
 test("showers: wrenched from normal to freezing to boiling, and they wash contamination away bit by bit", async () => {

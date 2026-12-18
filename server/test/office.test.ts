@@ -86,7 +86,7 @@ test("office odds and ends", async () => {
   const sig = world.spawn<any>("/obj/item/assembly/signaler", floor);
   sig.setFrequency(pack.frequency); sig.code = pack.code;
   sig.signal(h);
-  assert.ok(victim.paralyzedUntil > Date.now(), "zapped and down");
+  assert.ok(victim.paralyzedUntil > world.time, "zapped and down");
   // razor
   victim.facialHairStyle = "Full Beard";
   const razor = give("/obj/item/razor");

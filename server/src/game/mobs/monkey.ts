@@ -200,7 +200,7 @@ export class Monkey extends Carbon {
     const I = this.handcuffed ?? this.legcuffed;
     if (!I) return;
     this.changeNextMove(CLICK_CD_BREAKOUT);
-    this.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    this.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     void this.cuffResist(I);
   }
 
@@ -599,7 +599,7 @@ export class Monkey extends Carbon {
           let damage = rand(5, 10);
           if (prob(40)) {
             damage = rand(10, 15);
-            if (this.unconsciousUntil - Date.now() < 10_000 && this.health > 0) {
+            if (this.unconsciousUntil - world.time < 100 && this.health > 0) {
               this.unconscious(rand(200, 300));
               this.visibleMessage(`<span class='danger'>${e(user.name)} knocks ${e(this.name)} out!</span>`, `<span class='userdanger'>${e(user.name)} knocks you out!</span>`, undefined, undefined, 5);
             }
@@ -612,7 +612,7 @@ export class Monkey extends Carbon {
         }
         break;
       case Intent.Disarm:
-        if (this.unconsciousUntil > Date.now()) break;
+        if (this.unconsciousUntil > world.time) break;
         user.doAttackAnimation(this, null, "disarm");
         if (prob(25)) {
           this.paralyze(40);

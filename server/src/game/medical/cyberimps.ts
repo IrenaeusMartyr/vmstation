@@ -134,7 +134,7 @@ export class AntiStun extends BrainImp {
   /** on_signal(): a stun of any kind, cleared four seconds later (the timer restarts with each new stun) */
   onStunned() {
     if (this.failing || !this.owner) return;
-    const at = Date.now() + this.stunCapAmount * 100;
+    const at = world.time + this.stunCapAmount;
     this.clearAt = at;
     this.addTimer(() => {
       if (this.clearAt !== at) return;
@@ -206,13 +206,13 @@ export class Reviver extends CyberImp {
     if (this.reviving) {
       if (owner.stat === Stat.Unconscious) this.addTimer(() => this.heal(), 30);
       else {
-        this.cooldown = Date.now() + this.reviveCost * 100;
+        this.cooldown = world.time + this.reviveCost;
         this.reviving = false;
         owner.toChat(`<span class='notice'>Your reviver implant shuts down and starts recharging. It will be ready again in ${Math.ceil(this.reviveCost / 10)} seconds.</span>`);
       }
       return;
     }
-    if (this.cooldown > Date.now() || owner.stat !== Stat.Unconscious || owner.suiciding) return;
+    if (this.cooldown > world.time || owner.stat !== Stat.Unconscious || owner.suiciding) return;
     this.reviveCost = 0;
     this.reviving = true;
     owner.toChat("<span class='notice'>You feel a faint buzzing as your reviver implant starts patching your wounds...</span>");
@@ -241,7 +241,7 @@ export class Reviver extends CyberImp {
     const o = this.owner;
     if (!o) return;
     if (this.reviving) this.reviveCost += 200;
-    else this.cooldown += 20_000;
+    else this.cooldown += 200;
     if (o.stat !== Stat.Dead && prob(50 / severity) && canHeartattack(o)) {
       setHeartattack(o, true);
       o.toChat("<span class='userdanger'>You feel a horrible agony in your chest!</span>");

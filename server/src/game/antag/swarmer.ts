@@ -280,7 +280,7 @@ export class Swarmer extends HostileAnimal {
   override ctrlClickOn(A: Atom) {
     this.faceAtom(A);
     if (!this.loc?.isTurf()) return;
-    if (this.nextMove > Date.now()) return;
+    if (this.nextMove > world.time) return;
     if (!A.adjacent(this)) return;
     swarmerAct(A, this);
   }

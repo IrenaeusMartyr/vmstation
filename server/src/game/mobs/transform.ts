@@ -140,7 +140,7 @@ function carryOver(from: Carbon, to: Carbon, flags: number, event: "monkeyized" 
   }
 
   if (flags & TR_KEEPSTUNS) {
-    const left = (until: number) => Math.max(0, Math.ceil((until - Date.now()) / 100));
+    const left = (until: number) => Math.max(0, Math.ceil((until - world.time)));
     to.stun(left(from.stunnedUntil), true);
     to.knockdown(left(from.knockdownUntil), true);
     to.immobilize(left(from.immobilizedUntil), true);

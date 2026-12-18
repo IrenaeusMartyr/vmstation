@@ -25,8 +25,8 @@ import { TwoHanded } from "./gear";
 import { prompts } from "../input";
 import { isDevil, ownsSoul } from "../antag/devil";
 import { pick, prob, rand, pS, pTheir, pThem, pThey } from "../util";
+import { sleep } from "../../engine/datum";
 
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const IS_SHARP = 1;
 const LIGHT_COLOR_RED = "#FA8282";
 const LIGHT_COLOR_GREEN = "#64C864";
@@ -499,7 +499,7 @@ export class BoStaff extends TwoHanded {
       H.visibleMessage(`<span class='warning'>${e(H.name)} collapses!</span>`, "<span class='userdanger'>Your legs give out!</span>");
       H.paralyze(80);
     }
-    if (H.getStaminaLoss() && H.sleepingUntil <= Date.now()) {
+    if (H.getStaminaLoss() && H.sleepingUntil <= world.time) {
       const totalHealth = H.health - H.getStaminaLoss();
       if (totalHealth <= HEALTH_THRESHOLD_CRIT && !H.stat) {
         H.visibleMessage(`<span class='warning'>${e(user.name)} delivers a heavy hit to ${e(H.name)}'s head, knocking ${pThem(H)} out cold!</span>`, `<span class='userdanger'>${e(user.name)} knocks you unconscious!</span>`);

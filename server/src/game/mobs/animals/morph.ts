@@ -25,7 +25,7 @@ import { pick, pickNTake, prob } from "../../util";
 import { mindOf } from "../../mind";
 
 /** MORPH_COOLDOWN, in milliseconds */
-const MORPH_COOLDOWN = 5000;
+const MORPH_COOLDOWN = 50;
 
 export const MORPH_PLAYSTYLE = "<span class='big bold'>You are a morph,</span></b> an abomination of science created primarily with changeling cells. You may take the form of anything nearby by shift-clicking it. This process will alert any nearby observers, and can only be performed once every five seconds. While morphed, you move faster, but do less damage. In addition, anyone within three tiles will note an uncanny wrongness if examining you. You can attack any item or dead creature to consume it - creatures will restore your health. Finally, you can restore yourself to your original form while morphed by shift-clicking yourself.</b>";
 
@@ -65,7 +65,7 @@ export class Morph extends HostileAnimal {
 
   /** ShiftClickOn(): only while the skin is still repairing does the click go on to examine */
   override shiftClickOn(a: Atom) {
-    if (this.morphTime > Date.now() || this.stat) {
+    if (this.morphTime > world.time || this.stat) {
       this.toChat("<span class='warning'>Your chameleon skin is still repairing itself!</span>");
       return super.shiftClickOn(a);
     }
@@ -95,7 +95,7 @@ export class Morph extends HostileAnimal {
     // Morphed is weaker, and faster
     this.meleeDamageLower = this.meleeDamageUpper = this.meleeDamageDisguised;
     this.speed = 0;
-    this.morphTime = Date.now() + MORPH_COOLDOWN;
+    this.morphTime = world.time + MORPH_COOLDOWN;
     this.changed();
   }
 
@@ -109,7 +109,7 @@ export class Morph extends HostileAnimal {
     this.name = "morph";
     this.meleeDamageLower = this.meleeDamageUpper = 20;
     this.speed = this.baseSpeed;
-    this.morphTime = Date.now() + MORPH_COOLDOWN;
+    this.morphTime = world.time + MORPH_COOLDOWN;
     this.changed();
   }
 

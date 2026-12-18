@@ -15,11 +15,11 @@ import { Machinery, NOPOWER, NO_POWER_USE, IDLE_POWER_USE } from "./machinery";
 import { Living } from "../mobs/living";
 import { settings } from "../../config";
 import { log, LogCategory } from "../../log";
-import { pick } from "../util";
+import { displayTimeText, pick } from "../util";
 
 const ALLDIRS = [1, 2, 4, 8, 5, 6, 9, 10];
 /** world.time at boot: the triangulation delay counts from here */
-const bootedAt = Date.now();
+const bootedAt = world.time;
 /** GLOB.awaydestinations: the away mission spawn landmarks */
 const awaydestinations: Atom[] = [];
 /** GLOB.the_gateway */
@@ -100,7 +100,7 @@ abstract class GatewayCenter extends Gateway {
   }
   /** client.move_delay: a short pause after stepping through */
   delayStep(AM: Movable) {
-    if (AM instanceof Mob) AM.nextStep = Math.max(AM.nextStep, Date.now() + 500);
+    if (AM instanceof Mob) AM.nextStep = Math.max(AM.nextStep, world.time + 5);
   }
 }
 
@@ -118,7 +118,7 @@ export class StationGateway extends GatewayCenter {
     super.initialize();
     this.usePower = IDLE_POWER_USE;
     if (!theGateway) theGateway = this;
-    this.wait = bootedAt + (settings.game.gatewayDelayMinutes ?? 20) * 60_000;
+    this.wait = bootedAt + (settings.game.gatewayDelayMinutes ?? 20) * 600;
     this.awaygate = [...world.instancesOf(AwayGateway)][0] ?? null;
   }
   override destroy() {
@@ -137,7 +137,7 @@ export class StationGateway extends GatewayCenter {
     if (!this.detect()) return;
     if (this.stat & NOPOWER) return;
     if (!this.awaygate) return void user.toChat("<span class='notice'>Error: No destination found.</span>");
-    if (Date.now() < this.wait) return void user.toChat(`<span class='notice'>Error: Warpspace triangulation in progress. Estimated time to completion: ${displayTime(this.wait - Date.now())}.</span>`);
+    if (world.time < this.wait) return void user.toChat(`<span class='notice'>Error: Warpspace triangulation in progress. Estimated time to completion: ${displayTimeText(this.wait - world.time)}.</span>`);
     this.turnOnLinked();
     log(LogCategory.Game, `${user.userkey} activated the station gateway`);
   }
@@ -235,14 +235,6 @@ export class AdminAwayGateway extends AwayGateway {
 world.events.on("atomSpawned", (a: Atom) => {
   if (a.isType("/obj/effect/landmark/awaystart")) awaydestinations.push(a);
 });
-
-function displayTime(ms: number) {
-  const s = Math.ceil(ms / 1000);
-  if (s < 60) return `${s} second${s === 1 ? "" : "s"}`;
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${m} minute${m === 1 ? "" : "s"}${r ? ` and ${r} second${r === 1 ? "" : "s"}` : ""}`;
-}
 
 registerType("/obj/machinery/gateway", Gateway);
 registerType("/obj/machinery/gateway/centerstation", StationGateway);

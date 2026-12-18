@@ -36,10 +36,9 @@ import { registerEvent } from "../events/events";
 import { messageAdmins, messageAdminsHtml } from "../announce";
 import { pick, pickNTake } from "../util";
 import { mindOf, type Mind } from "../mind";
-import { deltimer } from "../../engine/datum";
+import { deltimer, sleep } from "../../engine/datum";
 
 const e = escapeHtml;
-const testing = () => process.env.VMSTATION_ENV === "testing";
 
 // ---- the apprentice ----
 /** The contract's choices: each school of magic */
@@ -226,7 +225,7 @@ async function bloodcrawlConsume(L: Living, victim: Living) {
   const sound = L instanceof SlaughterDemon ? L.feastSound : "sound/magic/demon_consume.ogg";
   for (let i = 1; i <= 3; i++) {
     L.getTurf()?.playSound(sound, 50, true);
-    await new Promise((r) => setTimeout(r, testing() ? 1 : 3000));
+    await sleep(30);
   }
   if (victim.destroyed) return false;
   if ((victim as Living & { reagents?: { amount(p: string): number } }).reagents?.amount("/datum/reagent/consumable/ethanol/devilskiss")) {

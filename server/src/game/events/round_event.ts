@@ -15,8 +15,6 @@ import { messageAdmins } from "../announce";
 import { pollGhostCandidates } from "../ghost_poll";
 import { shuffle } from "../util";
 
-/** SSevents wait: 20 deciseconds */
-export const EVENT_TICK_MS = 2000;
 
 /** get_active_player_count(alive_check, afk_check, human_check) */
 export function getActivePlayerCount(aliveCheck = false, afkCheck = false, humanCheck = false): number {
@@ -119,7 +117,6 @@ export class RoundEvent extends Datum {
   run() {
     this.setup();
     runningEvents.add(this);
-    processRunningEvents();
     return this;
   }
 
@@ -195,30 +192,20 @@ export abstract class GhostRole extends RoundEvent {
 
 /** SSevents.running */
 export const runningEvents = new Set<RoundEvent>();
-let processor: ReturnType<typeof setInterval> | null = null;
 
-/** SSevents fire(): every running event is processed each event tick, while there are any */
-function processRunningEvents() {
-  if (processor) return;
-  processor = setInterval(() => {
-    for (const E of [...runningEvents]) {
-      try {
-        E.process();
-      } catch (err) {
-        console.warn(`round event ${E.typePath()} failed`, err);
-        E.kill();
-      }
+/** SSevents fire(): every running event's tick, every two seconds */
+export function processRunningEvents() {
+  for (const E of [...runningEvents]) {
+    try {
+      E.process();
+    } catch (err) {
+      console.warn(`round event ${E.typePath()} failed`, err);
+      E.kill();
     }
-    if (!runningEvents.size && processor) {
-      clearInterval(processor);
-      processor = null;
-    }
-  }, EVENT_TICK_MS);
+  }
 }
 
 /** New rounds start clean */
 export function stopTimedEvents() {
   runningEvents.clear();
-  if (processor) clearInterval(processor);
-  processor = null;
 }

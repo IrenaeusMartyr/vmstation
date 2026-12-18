@@ -21,10 +21,10 @@ test("batons", async () => {
   cop.putInHands(baton);
   cop.intent = "help";
   await baton.attack(perp, cop);
-  assert.ok(perp.paralyzedUntil > Date.now(), "knocked down");
+  assert.ok(perp.paralyzedUntil > world.time, "knocked down");
   perp.paralyzedUntil = 0;
   await baton.attack(perp, cop);
-  assert.ok(perp.paralyzedUntil <= Date.now(), "cooldown between knockdowns");
+  assert.ok(perp.paralyzedUntil <= world.time, "cooldown between knockdowns");
 
   // Telescopic: collapsed it does nothing special, extended it knocks down
   const tele = world.spawn<any>("/obj/item/melee/classic_baton/telescopic", at(5, 5));
@@ -32,7 +32,7 @@ test("batons", async () => {
   tele.attackSelf(cop);
   assert.ok(tele.on && tele.force === 10 && tele.iconState === "telebaton_1", "extended");
   await tele.attack(perp, cop);
-  assert.ok(perp.paralyzedUntil > Date.now());
+  assert.ok(perp.paralyzedUntil > world.time);
   tele.attackSelf(cop);
   assert.equal(tele.wClass, 2, "collapses small");
 

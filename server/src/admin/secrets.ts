@@ -1,5 +1,5 @@
 // The admin Secrets panel, from admin/secrets.dm: general and admin information (logs, manifests, DNA, laws),
-// station controls (renaming, night shift, shuttles, thunderdome) and the fun buttons (mass monkeyfication, power
+// station controls (renaming, shuttles, thunderdome) and the fun buttons (mass monkeyfication, power
 // failures, summon guns and magic, Chinese Cartoons, the floor is lava, egalitarian doors, flipped
 // movement, custom portal storms). Questions the original asked with alert() come up as a short list of links.
 import { dataCore } from "../game/datacore";
@@ -17,7 +17,6 @@ import { allSpecies } from "../game/mobs/species";
 import { priorityAnnounce, messageAdmins, security } from "../game/announce";
 import { stationName, setStationName, newStationName, commandName } from "../game/station_name";
 import { powerFailure, powerRestore, powerRestoreQuick } from "../game/power/power_failure";
-import { setNightShiftMode } from "../game/nightshift";
 import { SSticker } from "../game/ticker";
 import { JOBS } from "../game/jobs";
 import { ACCESS } from "../game/access";
@@ -36,6 +35,7 @@ import { forceContractDisease, hasDisease } from "../game/disease/disease";
 import { isStationLevel } from "../game/levels";
 import { keyName } from "../game/investigate";
 import { subtypesOf } from "../engine/typetree";
+import { globalProc, sleep } from "../engine/datum";
 
 type Secret = { label: string; rights: number; run(p: Player, value?: string): void | Promise<void> };
 
@@ -94,21 +94,21 @@ async function customPortal(p: Player, s: PortalSettings) {
   if (!typeExists(s.typepath) || !s.typepath.startsWith("/mob/living")) return p.toChat(`Invalid path ${e(s.typepath)}`);
   if (s.announce) {
     soundToPlayingPlayers("sound/magic/lightning_chargeup.ogg");
-    setTimeout(() => {
-      priorityAnnounce(s.announcement.replace(/%STATION%/g, stationName()));
-      setTimeout(() => { soundToPlayingPlayers("sound/magic/lightningbolt.ogg"); }, 2000);
-    }, 8000);
+    await sleep(80);
+    priorityAnnounce(s.announcement.replace(/%STATION%/g, stationName()));
+    await sleep(20);
+    soundToPlayingPlayers("sound/magic/lightningbolt.ogg");
   }
   messageAdmins(`${p.userkey} has created a customized portal storm that will spawn ${s.portalnum} portals, each of them spawning ${s.amount} of ${s.typepath}`);
   const turfs = [...world.level(world.stationZ)!.turfs].filter((t) => t && t.isType("/turf/open/floor") && !t.density && t.area.type.startsWith("/area/") && !t.area.type.startsWith("/area/space"));
   for (let i = 1; i <= s.portalnum; i++) {
-    setTimeout(() => {
+    globalProc.addTimer(() => {
       const t = pick(turfs);
       if (!t) return;
       for (let j = 0; j < s.amount; j++) world.spawn(s.typepath, t);
       world.fx({ kind: "flick", icon: "icons/obj/tesla_engine/energy_ball", state: "energy_ball_fast", x: t.x, y: t.y, duration: 1500, color: "#00FF00" } as never, t);
       t.playSound("sound/magic/lightningbolt.ogg", rand(80, 100), true);
-    }, i * s.delay * 100);
+    }, i * s.delay);
   }
 }
 
@@ -200,10 +200,6 @@ const SECRETS: Record<string, Secret> = {
     log(LogCategory.Admin, `${p.userkey} reset the station name.`);
     messageAdmins(`${p.userkey} reset the station name.`);
     priorityAnnounce(`${commandName()} has renamed the station to "${name}".`);
-  } },
-  night_shift_set: { label: "Set Night Shift Mode", rights: R_ADMIN, run: (p, v) => {
-    if (!v) return ask(p, "night_shift_set", "What do you want to set night shift to? This will override the automatic system until set to automatic again.", ["On", "Off", "Automatic"]);
-    if (v === "On" || v === "Off" || v === "Automatic") setNightShiftMode(v);
   } },
   // Shuttles
   moveferry: { label: "Move Ferry", rights: R_ADMIN, run: (p) => {
@@ -498,7 +494,7 @@ async function toggleShuttle(p: Player, id: string, home: string, away: string, 
 
 const SECTIONS: [string, number, string[]][] = [
   ["General Secrets", 0, ["admin_log", "show_admins"]],
-  ["Admin Secrets", R_ADMIN, ["clear_virus", "list_bombers", "list_signalers", "list_lawchanges", "showailaws", "showgm", "manifest", "DNA", "fingerprints", "ctfbutton", "tdomereset", "set_name", "reset_name", "night_shift_set"]],
+  ["Admin Secrets", R_ADMIN, ["clear_virus", "list_bombers", "list_signalers", "list_lawchanges", "showailaws", "showgm", "manifest", "DNA", "fingerprints", "ctfbutton", "tdomereset", "set_name", "reset_name"]],
   ["Shuttles", R_ADMIN, ["moveferry", "togglearrivals", "moveminingshuttle", "movelaborshuttle"]],
   ["Fun Secrets", R_FUN, ["virus", "monkey", "anime", "allspecies", "power", "unpower", "quickpower", "tripleAI", "traitor_all", "guns", "magic", "events", "onlyone", "delayed_onlyone", "retardify", "eagles", "ancap", "blackout", "whiteout", "floorlava", "dorf", "customportal", "flipmovement", "randommovement", "custommovement", "resetmovement", "changebombcap"]],
   ["Security Level Elevated", R_DEBUG, ["maint_access_engiebrig", "maint_access_brig", "infinite_sec"]],

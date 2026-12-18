@@ -92,6 +92,6 @@ test("throwing", async () => {
   B.throwAt(at(5), 3, 1, A);
   fly(B);
   assert.equal(where(B), "3,0", "stopped by the body");
-  assert.ok(B.paralyzedUntil > Date.now(), "the thrown one is knocked over");
-  assert.ok(C.paralyzedUntil > Date.now(), "and so is the one hit");
+  assert.ok(B.paralyzedUntil > world.time, "the thrown one is knocked over");
+  assert.ok(C.paralyzedUntil > world.time, "and so is the one hit");
 });

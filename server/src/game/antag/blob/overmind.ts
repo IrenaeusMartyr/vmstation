@@ -298,7 +298,7 @@ export class Overmind extends Mob {
     }
     this.glideMs = 50;
     this.setLoc(NewLoc, true);
-    this.nextStep = Date.now() + 50;
+    this.nextStep = world.time + 0.5;
   }
   override canMove() {
     return true;

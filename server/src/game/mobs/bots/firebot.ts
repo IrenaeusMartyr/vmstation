@@ -174,7 +174,7 @@ export class Firebot extends Bot {
     return false;
   }
   isStunOrParalyzed() {
-    const now = Date.now();
+    const now = world.time;
     return this.stunnedUntil > now || this.isParalyzed();
   }
 

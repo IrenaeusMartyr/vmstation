@@ -37,6 +37,7 @@ import { applyStatus, defineStatus } from "../status_effects";
 import { Shield } from "../combat/shields";
 import { isServant } from "./clockcult";
 import { Soulstone, ConstructShell, Construct, Shade } from "./constructs";
+import { sleep, globalProc } from "../../engine/datum";
 
 const e = escapeHtml;
 const RICOCHETS = ["sound/weapons/effects/ric1.ogg", "sound/weapons/effects/ric2.ogg", "sound/weapons/effects/ric3.ogg", "sound/weapons/effects/ric4.ogg", "sound/weapons/effects/ric5.ogg"];
@@ -175,8 +176,8 @@ export class CultBastard extends TwoHanded {
   }
   /** spin2win Activate(): the cooldown, the sword_spin status effect, and five seconds of turning every blow */
   spin(user: Mob) {
-    if (!(user instanceof Living) || !isCultist(user) || Date.now() < this.nextSpin) return;
-    this.nextSpin = Date.now() + this.spinCooldown * 100;
+    if (!(user instanceof Living) || !isCultist(user) || world.time < this.nextSpin) return;
+    this.nextSpin = world.time + this.spinCooldown;
     user.changeNextMove(50);
     applyStatus(user, SWORD_SPIN);
     this.spinning = true;
@@ -385,12 +386,12 @@ export class ShuttleCurse extends Item {
     log(LogCategory.Game, `${user.userkey} cursed the emergency shuttle`);
     curseLimit++;
     this.qdel();
-    setTimeout(() => {
+    globalProc.addTimer(() => {
       const left = CURSES.filter((c) => !usedCurses.has(c));
       const msg = pick(left.length ? left : CURSES);
       usedCurses.add(msg);
       priorityAnnounce(`${msg} The shuttle will be delayed by three minutes.`, "System Failure", "sound/misc/notice1.ogg");
-    }, 2000);
+    }, 20);
   }
 }
 const usedCurses = new Set<string>();
@@ -659,7 +660,7 @@ export class BloodBeam extends Item {
         setAngle = this.angle - spread;
         spread -= 8;
       } else {
-        await new Promise((r) => setTimeout(r, 1500));
+        await sleep(15);
         setAngle = this.angle + spread;
       }
       second = !second; // The beams fire in pairs
@@ -798,7 +799,7 @@ export class Illusion extends HostileAnimal {
     this.iconState = original.iconState;
     this.copied = original.buildOverlays();
     this.dir = original.dir;
-    this.lifeEnd = Date.now() + life * 100;
+    this.lifeEnd = world.time + life;
     this.maxHealth = this.health = hp;
     this.meleeDamageLower = this.meleeDamageUpper = damage;
     this.multiplyChance = replicate;

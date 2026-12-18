@@ -49,7 +49,6 @@ registerWindow("apc", (c) => {
       h("button", { onclick: () => c.act("overload") }, "Overload"),
       d.malfStatus ? h("button", { disabled: d.malfStatus === 4, onclick: () => c.act(({ 1: "hack", 2: "occupy", 3: "deoccupy" } as Record<number, string>)[d.malfStatus] ?? "") }, ({ 1: "Override Programming", 2: "Shunt Core Process", 3: "Return to Main Core", 4: "Shunt Core Process" } as Record<number, string>)[d.malfStatus]) : null) : "",
     h("div", { class: "row" }, "Emergency Light Fallback: ", canAct ? h("button", { onclick: () => c.act("emergency_lighting") }, d.emergencyLights ? "Enabled" : "Disabled") : h("span", null, d.emergencyLights ? "Enabled" : "Disabled")),
-    h("div", { class: "row" }, "Night Shift Lighting: ", canAct ? h("button", { onclick: () => c.act("toggle_nightshift") }, d.nightshiftLights ? "Enabled" : "Disabled") : h("span", null, d.nightshiftLights ? "Enabled" : "Disabled")),
     h("div", { class: "row" }, "Cover Lock: ", canAct ? h("button", { onclick: () => c.act("cover") }, d.coverLocked ? "Engaged" : "Disengaged") : h("span", null, d.coverLocked ? "Engaged" : "Disengaged")),
   );
 });

@@ -154,10 +154,10 @@ test("nanites", async (t) => {
     nanites.addProgram(stun);
     H.adjustBruteLoss(50);
     nanites.process();
-    assert.ok(H.paralyzedUntil < Date.now(), "the wrong kind of damage");
+    assert.ok(H.paralyzedUntil < world.time, "the wrong kind of damage");
     H.adjustFireLoss(45);
     nanites.process();
-    assert.ok(H.paralyzedUntil > Date.now());
+    assert.ok(H.paralyzedUntil > world.time);
 
     const { H: hearer, nanites: theirs, P: voice } = hosting("sensor/voice", 25, 20);
     const relayed = hosting("relay", 5, 5), shock = program("triggered/stun");
@@ -173,9 +173,9 @@ test("nanites", async (t) => {
     voice.sentCode = 8;
     voice.sentence = "open sesame";
     hear(hearer, H, null, "Open Sesame", [], null);
-    assert.ok(relayed.H.paralyzedUntil < Date.now(), "case matters");
+    assert.ok(relayed.H.paralyzedUntil < world.time, "case matters");
     hear(hearer, H, null, "please open sesame!", [], null);
-    assert.ok(relayed.H.paralyzedUntil > Date.now(), "heard, repeated over the relay channel, triggered");
+    assert.ok(relayed.H.paralyzedUntil > world.time, "heard, repeated over the relay channel, triggered");
   });
 
   await t.test("passive effects come and go", () => {

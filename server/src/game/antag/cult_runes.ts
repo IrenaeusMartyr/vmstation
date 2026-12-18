@@ -1,6 +1,6 @@
 // modules/antagonists/cult/runes.dm: the runes a cult scribes in blood, each its own type with its own invoke(); with
 // ritual.dm's scribing with the ritual dagger and rune_spawn_action.dm's runes that constructs summon under themselves.
-import { TimerFlag, deltimer, globalProc, timeleft, type TimerId } from "../../engine/datum";
+import { TimerFlag, deltimer, globalProc, timeleft, type TimerId, sleep } from "../../engine/datum";
 import { dirName, dirTo, type Overlay } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { soundToPlayingPlayers } from "../../engine/sound";
@@ -59,7 +59,6 @@ const SOULS_TO_REVIVE = 3;
 const ABOVE_MOB_LAYER = 4.1;
 /** SEE_INVISIBLE_OBSERVER */
 const SEE_INVISIBLE_OBSERVER = 60;
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 
 /** GLOB.sacrificed: the minds, and the mindless mobs, given to the Geometer */
 const sacrificed: unknown[] = [];
@@ -1055,10 +1054,10 @@ export class ApocalypseRune extends Rune {
     for (const I of images) {
       apocImages.add(I);
       I.on.changed();
-      setTimeout(() => {
+      globalProc.addTimer(() => {
         apocImages.delete(I);
         I.on.changed();
-      }, duration * 100);
+      }, duration);
     }
     void imageHandler(images, duration);
     // The cult makes up less than 15% of the players
@@ -1100,12 +1099,12 @@ export class ApocalypseRune extends Rune {
 
 /** image_handler(): the images fade out to the true look and back, over and over */
 async function imageHandler(images: ApocImage[], duration: number): Promise<void> {
-  const end = Date.now() + duration * 100;
+  const end = world.time + duration;
   const refresh = () => {
     for (const I of images) I.on.changed();
   };
   // Each animate() over 25 deciseconds turns at its midpoint
-  while (end > Date.now()) {
+  while (end > world.time) {
     for (const I of images) I.override = false;
     refresh();
     await sleep(12);
@@ -1214,7 +1213,7 @@ export class RitualDagger extends CultBlade {
       return;
     }
     if (runeToScribe === "/obj/effect/rune/apocalypse") {
-      const since = (Date.now() - SSticker.roundStartedAt) / 100;
+      const since = (world.time - SSticker.roundStartTime);
       if (since <= 6000) {
         user.toChat(`<span class='cult italic'>The veil is not yet weak enough for this rune - it will be available in ${displayTimeText(6000 - since)}.</span>`);
         return;
@@ -1371,7 +1370,7 @@ abstract class CreateRune extends CultAction {
           if (owner.health < health) return false;
           health = owner.health;
         }
-        return !(this.actionInterrupt && owner.nextMove > Date.now());
+        return !(this.actionInterrupt && owner.nextMove > world.time);
       },
     });
     if (ok) {

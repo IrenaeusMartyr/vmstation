@@ -19,6 +19,7 @@ import { Lava, Mineral } from "../turfs/turfs";
 import { getLine, pick, prob } from "../util";
 import { Megafauna } from "./megafauna";
 import { addSpell, createSpell } from "../spells/spell";
+import { sleep } from "../../engine/datum";
 
 /** How high up drakes go, in pixels */
 const DRAKE_SWOOP_HEIGHT = 270;
@@ -60,11 +61,6 @@ export async function dragonFireLine(source: Atom, turfs: Turf[]) {
     }
     await sleep(1.5);
   }
-}
-
-/** sleep(): deciseconds of world time */
-function sleep(ds: number) {
-  return new Promise<void>((r) => setTimeout(r, ds * 100));
 }
 
 /** get_edge_target_turf(): the turf at the edge of the level in a direction */

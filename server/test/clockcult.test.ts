@@ -94,17 +94,17 @@ test("clockwork cult", async () => {
   const trans = world.spawn<any>("/obj/effect/clockwork/sigil/transgression", at(2));
   const walker = human(3, "walker");
   trans.sigilEffects(walker);
-  assert.ok(walker.stunnedUntil > Date.now() && hasStatus(walker, "belligerent") && trans.destroyed, "smitten");
+  assert.ok(walker.stunnedUntil > world.time && hasStatus(walker, "belligerent") && trans.destroyed, "smitten");
 
   // Vanguard: stuns are absorbed, then a quarter of them land at the end
   hold();
   assert.ok(await slab.reciteScripture("/datum/clockwork_scripture/vanguard", s));
   assert.ok(hasStatus(s, "vanguard"));
   s.paralyze(100);
-  assert.ok(s.paralyzedUntil <= Date.now(), "absorbed");
+  assert.ok(s.paralyzedUntil <= world.time, "absorbed");
   const { removeStatus } = await import("../src/game/status_effects");
   removeStatus(s, "vanguard");
-  assert.ok(s.paralyzedUntil > Date.now(), "the weight crashes down");
+  assert.ok(s.paralyzedUntil > world.time, "the weight crashes down");
   s.paralyzedUntil = 0;
   s.updateMobility();
 

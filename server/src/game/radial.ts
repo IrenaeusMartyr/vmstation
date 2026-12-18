@@ -5,6 +5,7 @@ import { world } from "../engine/world";
 import { inRange, type Mob } from "../engine/mob";
 import type { Atom } from "../engine/atom";
 import { registerUI } from "./ui";
+import { sleep } from "../engine/datum";
 
 const NEXT_PAGE_ID = "__next__";
 /** DEFAULT_CHECK_DELAY: deciseconds between custom checks */
@@ -165,7 +166,7 @@ export async function showRadialMenu(user: Mob, anchor: Atom, choices: RadialCho
       if (opts.requireNear && !inRange(anchor, user, 1)) break;
       if (!menu.checksOut()) break;
       // stoplag(1)
-      await new Promise((r) => setTimeout(r, 50));
+      await sleep(0.5);
     }
   }
   menu.hide();

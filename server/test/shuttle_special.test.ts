@@ -49,7 +49,7 @@ test("special shuttle objects", async () => {
   right.process();
   assert.equal(said, "You sleep so it may wake.", "it speaks the first time");
   assert.equal(left.sleepers[0], a);
-  assert.ok(a.sleepingUntil > Date.now(), "asleep");
+  assert.ok(a.sleepingUntil > world.time, "asleep");
   assert.equal(a.color, "#800080", "glowing purple");
   statue.process();
   assert.ok(statue.active, "it opens its eyes");
@@ -67,7 +67,7 @@ test("special shuttle objects", async () => {
   climber.toChat = (m: string) => (told = m);
   bar.crossed(climber, at(0, 2));
   assert.equal(told, "<span class='notice'>No climbing on the bar please.</span>");
-  assert.ok(climber.paralyzedUntil > Date.now(), "paralysed");
+  assert.ok(climber.paralyzedUntil > world.time, "paralysed");
   const bartender = human(at(0, 2));
   bartender.mind = new Mind("bartender");
   bartender.mind.assignedRole = "Bartender";

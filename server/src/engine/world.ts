@@ -16,6 +16,7 @@ import type { Player } from "../net/player";
 import { typeExists, isSubtype, defineType } from "./typetree";
 import { ChatType } from "@vmstation/shared";
 import { readJson } from "../util/json";
+import { fireTimers, setTimerClock, TICK_LAG } from "./datum";
 import { viewMask } from "./view";
 import { playSoundLocal, SOUND_RANGE, type SoundOptions } from "./sound";
 
@@ -135,10 +136,6 @@ class World {
   loading = false;
   /** set while atoms placed by a map load initialise (Initialize(mapload) in the original) */
   mapload = false;
-
-  get now() {
-    return Date.now();
-  }
 
   // ---- levels ----
   addLevel(name: string, trait: string, width: number, height: number): Level {
@@ -770,5 +767,15 @@ class World {
 }
 
 export const world = new World();
+setTimerClock(() => world.time);
+// The tests don't start the Master. Game time still moves on as it would, a tick every 50 milliseconds with the timers
+// due by then fired, and nothing else
+if (process.env.VMSTATION_ENV === "testing") {
+  setInterval(() => {
+    world.tick++;
+    world.time += TICK_LAG;
+    fireTimers(world.time);
+  }, 50).unref();
+}
 export { applyVars };
 void log;

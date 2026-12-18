@@ -6,7 +6,7 @@
 // The bomb cap lives in the settings (VMSTATION_BOMB_CAP_*): vm/station raised it so a maximum-size bomb takes out a
 // real chunk of the station.
 import { playSoundLocal, randomFrequency } from "../engine/sound";
-import { globalProc } from "../engine/datum";
+import { globalProc, TICK_LAG } from "../engine/datum";
 import { world } from "../engine/world";
 import type { Turf } from "../engine/turf";
 import type { Atom } from "../engine/atom";
@@ -112,14 +112,14 @@ export function explosion(epicenterAtom: Atom | null, devastationRange: number, 
   }
   const [dev, heavy, light, flash, flame] = [devastationRange, heavyImpactRange, lightImpactRange, flashRange, flameRange];
   explosionSources.set(id, epicenterAtom);
-  // Wait a tick so the thing that set it off can delete itself first, rather than being caught in its own explosion
-  setTimeout(() => {
+  // stoplag(): a tick so the thing that set it off can delete itself first, rather than being caught in its own explosion
+  globalProc.addTimer(() => {
     try {
       runExplosion(id, epicenter, dev, heavy, light, flash, flame, adminlog, silent, smoke, origDev, origHeavy, origLight, origMaxDistance);
     } finally {
       explosionSources.delete(id);
     }
-  }, 0);
+  }, TICK_LAG);
 }
 /** explosion_source: what set off each explosion under way (GLOB.explosions), by its id */
 const explosionSources = new Map<number, Atom | null>();

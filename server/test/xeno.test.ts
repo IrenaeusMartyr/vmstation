@@ -73,7 +73,7 @@ test("xeno life cycle", async () => {
   const sentinel = world.spawn<any>("/mob/living/carbon/alien/humanoid/sentinel", victim.getTurf().getStep(4) ?? victim.getTurf());
   sentinel.intent = Intent.Disarm;
   X.attackAlien(victim, sentinel);
-  assert.ok(victim.paralyzedUntil > Date.now(), "tackled");
+  assert.ok(victim.paralyzedUntil > world.time, "tackled");
   sentinel.intent = Intent.Harm;
   const before = victim.getBruteLoss();
   for (let i = 0; i < 5; i++) X.attackAlien(victim, sentinel);

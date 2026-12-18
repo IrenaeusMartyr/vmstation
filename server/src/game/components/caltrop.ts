@@ -8,6 +8,7 @@ import { Human } from "../mobs/human";
 import { Trait } from "../../engine/traits";
 import { hasGravity } from "../power/gravity";
 import { pick, prob, rand } from "../util";
+import { world } from "../../engine/world";
 
 export const CALTROP_BYPASS_SHOES = 1;
 export const CALTROP_IGNORE_WALKERS = 2;
@@ -30,8 +31,8 @@ export function caltropCrossed(parent: Atom, AM: Movable, minDamage = 0, maxDama
   let damage = rand(minDamage, maxDamage);
   if (H.hasTrait(Trait.LightStep)) damage *= 0.75;
   H.applyDamage(damage, "brute", zone);
-  const now = Date.now();
-  if ((cooldowns.get(parent) ?? 0) < now - 1000) {
+  const now = world.time;
+  if ((cooldowns.get(parent) ?? 0) < now - 10) {
     if (!H.incapacitated()) H.visibleMessage(`<span class='danger'>${e(H.name)} steps on ${e(parent.name)}.</span>`, `<span class='userdanger'>You step on ${e(parent.name)}!</span>`);
     else H.visibleMessage(`<span class='danger'>${e(H.name)} slides on ${e(parent.name)}!</span>`, `<span class='userdanger'>You slide on ${e(parent.name)}!</span>`);
     cooldowns.set(parent, now);

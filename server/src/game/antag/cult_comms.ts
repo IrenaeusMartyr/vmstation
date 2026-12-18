@@ -1,7 +1,7 @@
 // modules/antagonists/cult/cult_comms.dm: Communion and the spirits' Communion, the vote for a Master, and the Master's
 // Final Reckoning, blood mark and Eldritch Pulse, with the ghosts' blood mark. Also the blood sense alert
 // (_onclick/hud/alert.dm) that leads the cult to its target, and the Master's death rattle (status_effects/buffs.dm).
-import { TimerFlag, deltimer, globalProc } from "../../engine/datum";
+import { TimerFlag, deltimer, globalProc, sleep } from "../../engine/datum";
 import { SOUTH } from "@vmstation/shared";
 import { world } from "../../engine/world";
 import { escapeHtml, type Atom } from "../../engine/atom";
@@ -32,7 +32,6 @@ const e = escapeHtml;
 /** CULT_POLL_WAIT: no Master in the round's first four minutes */
 export const CULT_POLL_WAIT = 2400;
 const ABOVE_MOB_LAYER = 4.1;
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 /** get_dist() */
 const getDist = (a: Turf, b: Turf) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 

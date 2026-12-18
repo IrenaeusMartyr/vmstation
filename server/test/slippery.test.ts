@@ -25,7 +25,7 @@ test("slippery", async () => {
   assert.ok(S.isSlippery(peel), "banana peels are slippery");
   const h = mk(3);
   h.step(1);
-  assert.ok(h.knockdownUntil > Date.now() || !hasGravity(at(3, 6)), "slipped on the peel");
+  assert.ok(h.knockdownUntil > world.time || !hasGravity(at(3, 6)), "slipped on the peel");
 
   const soap = world.spawn<any>("/obj/item/soap", at(6, 6));
   assert.ok(S.isSlippery(soap));

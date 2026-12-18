@@ -43,7 +43,7 @@ test("bo staff", async () => {
   Math.random = () => 0.5;
   staff.attack(foe, user);
   Math.random = r;
-  assert.ok(foe.sleepingUntil > Date.now(), "out cold");
+  assert.ok(foe.sleepingUntil > world.time, "out cold");
   // and then it would be dishonourable
   chat.length = 0;
   foe.stat = 1;
@@ -55,5 +55,5 @@ test("bo staff", async () => {
   Math.random = () => 0;
   staff.attack(foe, user);
   Math.random = r;
-  assert.ok(user.getBruteLoss() > 0 && user.paralyzedUntil > Date.now(), "clubbed themselves");
+  assert.ok(user.getBruteLoss() > 0 && user.paralyzedUntil > world.time, "clubbed themselves");
 });

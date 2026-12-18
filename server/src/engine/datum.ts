@@ -1,4 +1,5 @@
 import { isSubtype } from "./typetree";
+import { warn } from "../log";
 
 // The mother of all things. Every object in the game is a datum.
 // In DM you had /datum. Here you have Datum. Revolutionary stuff
@@ -30,8 +31,12 @@ export const TICK_LAG = 0.5;
 /** /datum/timedevent */
 class TimedEvent {
   id: TimerId | null = null;
+  /** A client time timer's real time handle */
   handle: NodeJS.Timeout | null = null;
+  /** world.time it runs at; for a client time timer, the real time in milliseconds */
   timeToRun = 0;
+  /** Its place among the timers due on the same tick: the order they were made in */
+  order = 0;
   spent = false;
   constructor(readonly owner: Datum, readonly callback: () => void, readonly wait: number, readonly flags: number, public hash: string | null) {}
 }
@@ -40,6 +45,46 @@ class TimedEvent {
 const timerHashes = new Map<string, TimedEvent>();
 const timerIds = new Map<TimerId, TimedEvent>();
 let nextTimerId = 1;
+let nextOrder = 0;
+
+/** world.time, which the world hands us (it imports this module, so we can't import it) */
+let gameTime: () => number = () => 0;
+export function setTimerClock(now: () => number) {
+  gameTime = now;
+}
+
+/** SStimer's buckets: the game time timers, soonest first, and in the order they were made within a tick */
+const queue: TimedEvent[] = [];
+const sooner = (a: TimedEvent, b: TimedEvent) => a.timeToRun < b.timeToRun || (a.timeToRun === b.timeToRun && a.order < b.order);
+function enqueue(timer: TimedEvent) {
+  queue.push(timer);
+  let i = queue.length - 1;
+  while (i > 0) {
+    const parent = (i - 1) >> 1;
+    if (!sooner(queue[i], queue[parent])) break;
+    [queue[i], queue[parent]] = [queue[parent], queue[i]];
+    i = parent;
+  }
+}
+function dequeue(): TimedEvent | undefined {
+  const top = queue[0];
+  const last = queue.pop();
+  if (queue.length && last) {
+    queue[0] = last;
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let best = i;
+      if (l < queue.length && sooner(queue[l], queue[best])) best = l;
+      if (r < queue.length && sooner(queue[r], queue[best])) best = r;
+      if (best === i) break;
+      [queue[i], queue[best]] = [queue[best], queue[i]];
+      i = best;
+    }
+  }
+  return top;
+}
 
 function deleteTimer(timer: TimedEvent) {
   if (timer.handle) clearTimeout(timer.handle);
@@ -50,16 +95,52 @@ function deleteTimer(timer: TimedEvent) {
   timer.owner.forgetTimer(timer);
 }
 
+/** bucketJoin(): a timer is due wait deciseconds of game time from now. Client time timers count real time */
 function scheduleTimer(timer: TimedEvent) {
-  timer.timeToRun = Date.now() + timer.wait * 100;
-  timer.handle = setTimeout(() => {
-    timer.handle = null;
-    if (timer.owner.destroyed) return deleteTimer(timer);
-    // A looping timer goes back in the queue before it runs, as SStimer's fire() does
-    if (timer.flags & TimerFlag.Loop) scheduleTimer(timer);
-    else deleteTimer(timer);
+  if (timer.flags & TimerFlag.ClientTime) {
+    timer.timeToRun = Date.now() + timer.wait * 100;
+    timer.handle = setTimeout(() => {
+      timer.handle = null;
+      runTimer(timer);
+    }, timer.wait * 100);
+    return;
+  }
+  timer.timeToRun = gameTime() + timer.wait;
+  timer.order = nextOrder++;
+  enqueue(timer);
+}
+
+/** A due timer's callback, then it is deleted, or a looping one waits again from now */
+function runTimer(timer: TimedEvent) {
+  if (timer.spent) return;
+  if (timer.owner.destroyed) return deleteTimer(timer);
+  try {
     timer.callback();
-  }, timer.wait * 100);
+  } catch (e) {
+    warn(`timer on ${timer.owner} threw an error: ${(e as Error).stack}`);
+  }
+  if (timer.spent) return;
+  if (timer.flags & TimerFlag.Loop) scheduleTimer(timer);
+  else deleteTimer(timer);
+}
+
+/** SStimer's fire(): every timer due by now runs, soonest first */
+export function fireTimers(now: number) {
+  const due: TimedEvent[] = [];
+  while (queue.length && queue[0].timeToRun <= now) {
+    const timer = dequeue()!;
+    if (!timer.spent) due.push(timer);
+  }
+  for (const timer of due) runTimer(timer);
+}
+
+/**
+ * sleep(): resume after this many deciseconds of game time. Like the original's, a wait of 0 or less only lets
+ * whatever else is running go first
+ */
+export function sleep(deciseconds: number): Promise<void> {
+  if (!(deciseconds > 0)) return new Promise((resolve) => setImmediate(resolve));
+  return new Promise((resolve) => globalProc.addTimer(resolve, deciseconds));
 }
 
 /** deltimer(): stop a stoppable timer; false if it had already run or there was none */
@@ -75,7 +156,8 @@ export function deltimer(id: TimerId | null | undefined): boolean {
 export function timeleft(id: TimerId | null | undefined): number | null {
   const timer = id ? timerIds.get(id) : undefined;
   if (!timer || timer.spent) return null;
-  return Math.max(0, (timer.timeToRun - Date.now()) / 100);
+  if (timer.flags & TimerFlag.ClientTime) return Math.max(0, (timer.timeToRun - Date.now()) / 100);
+  return Math.max(0, timer.timeToRun - gameTime());
 }
 
 export class Datum {

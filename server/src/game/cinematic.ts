@@ -4,11 +4,12 @@
 // the watchers can't move.
 import { world } from "../engine/world";
 import type { Mob } from "../engine/mob";
+import { globalProc } from "../engine/datum";
 
 interface Step {
   /** The state shown: a flick() or the screen's new icon_state. None for a step that is only a sound or a callback */
   state?: string;
-  /** sleep() after the step, in ms */
+  /** sleep() after the step, in ms: the client plays the steps, and the server waits for them on game time */
   ms: number;
   /** flick(): play the state's animation once over the screen, at the dmi's delays, rather than set icon_state */
   flick?: boolean;
@@ -68,17 +69,17 @@ export function playCinematic(id: string, watchers: Mob[] | "world", special?: (
   let at = 0;
   for (const s of def.steps) {
     const when = at;
-    if (s.sound) setTimeout(() => {
+    if (s.sound) globalProc.addTimer(() => {
       for (const m of global ? world.mobs : who) m.client?.sendSound({ file: s.sound!, volume: 100 });
-    }, when);
-    if (s.special && special) setTimeout(special, when);
+    }, when / 100);
+    if (s.special && special) globalProc.addTimer(special, when / 100);
     at += s.ms;
   }
   return new Promise((resolve) => {
-    setTimeout(() => {
+    globalProc.addTimer(() => {
       for (const m of who) m.notransform = false;
       if (playing === me) playing = null;
       resolve();
-    }, at + def.cleanup * 100);
+    }, at / 100 + def.cleanup);
   });
 }

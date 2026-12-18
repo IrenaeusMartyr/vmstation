@@ -136,8 +136,8 @@ export class AlcoholVessel extends Organ {
     const t = owner.getTurf();
     if (!t) return;
     // BEARD SENSE
-    if (Date.now() >= this.nextPulse) {
-      this.nextPulse = Date.now() + this.cooldown * 100;
+    if (world.time >= this.nextPulse) {
+      this.nextPulse = world.time + this.cooldown;
       mineralScanPulse(t);
     }
     this.miasma(owner, t);

@@ -36,6 +36,7 @@ import { adminPM } from "./ahelp";
 import { cmdAdminModAntagRep, cmdAdminMute, showExpPanel } from "./random_verbs";
 import { locate } from "./view_variables";
 import { panelFollow } from "./web_panel";
+import { sleep } from "../engine/datum";
 
 const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const adminLog = (text: string) => log(LogCategory.Admin, text);
@@ -177,7 +178,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
       }
     }
     L.unconscious(100);
-    await new Promise((r) => setTimeout(r, 500));
+    await sleep(5);
     L.forceMove(pick(landmarkTurfs(dome.landmark)));
     L.addTimer(() => L.toChat("<span class='adminnotice'>You have been sent to the Thunderdome.</span>"), 50);
     adminLog(`${usrName(p)} has sent ${keyName(L)} to the thunderdome. ${dome.label}`);
@@ -260,7 +261,7 @@ export async function holderTopic(p: Player, href: Record<string, unknown>): Pro
     const y = Number(href.Y);
     const z = Number(href.Z);
     if (!(p.mob instanceof Observer)) adminGhost(p);
-    await new Promise((r) => setTimeout(r, 200));
+    await sleep(2);
     runVerb(p, "admin_jumptocoord", { x, y, z });
     return;
   }

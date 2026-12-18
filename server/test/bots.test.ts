@@ -50,7 +50,7 @@ test("bots", async () => {
   assert.equal(bot.target, crook, "spotted");
   await sleep(10);
   assert.equal(bot.mode, BotMode.PrepArrest, "stunned and preparing the arrest");
-  assert.ok(crook.paralyzedUntil > Date.now(), "stunned");
+  assert.ok(crook.paralyzedUntil > world.time, "stunned");
   bot.handleAutomatedAction();
   assert.equal(bot.mode, BotMode.Arrest, "cuffing");
   await sleep(6300);

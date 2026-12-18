@@ -4,6 +4,7 @@
 // Vines pick up random mutations as they spread, each with its own effect. Burn them, cut them, spray them with
 // plant-b-gone. When the last vine of a cluster dies it leaves a pack of kudzu seeds carrying its mutations.
 import { world } from "../../engine/world";
+import { SSobj } from "../../controllers/subsystems";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Turf } from "../../engine/turf";
@@ -353,7 +354,7 @@ export class VineController {
   spreadMultiplier = 5;
   spreadCap = 30;
   mutativeness = 1;
-  private timer: ReturnType<typeof setInterval>;
+  destroyed = false;
   constructor(location: Turf, muts: VineMutation[] = [], potency: number | null = null, production: number | null = null, event: RoundEvent | null = null) {
     const SV = this.spawnPiece(location, null, muts);
     event?.announceToGhosts(SV);
@@ -363,7 +364,7 @@ export class VineController {
       this.spreadMultiplier /= production / 5;
     }
     // START_PROCESSING(SSobj): every two seconds
-    this.timer = setInterval(() => this.process(), 2000);
+    SSobj.processing.add(this);
     controllers.add(this);
   }
   spawnPiece(t: Turf, parent: Spacevine | null, muts: VineMutation[] = []) {
@@ -402,7 +403,8 @@ export class VineController {
     }
   }
   stop() {
-    clearInterval(this.timer);
+    this.destroyed = true;
+    SSobj.processing.delete(this);
     controllers.delete(this);
   }
   deleteVines() {

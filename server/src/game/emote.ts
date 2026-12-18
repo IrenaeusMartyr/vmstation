@@ -114,7 +114,7 @@ export class Emote {
         return refuse(user.stat === Stat.Dead ? "dead" : "unconscious");
       }
       if (this.vars.restraintCheck) {
-        const now = Date.now();
+        const now = world.time;
         const L = user as Living;
         if (user.isType("/mob/living") && (L.isParalyzed() || L.stunnedUntil > now)) return refuse("stunned");
         if (user.restrained()) return refuse("restrained");

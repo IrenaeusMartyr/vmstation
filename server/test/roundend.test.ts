@@ -75,7 +75,7 @@ test("round end", async () => {
   const mode = GM.pickMode("extended") as any;
   SSticker.mode = mode;
   SSticker.phase = "playing" as any;
-  SSticker.roundStartedAt = Date.now() - 65_000;
+  SSticker.roundStartTime = world.time - 650;
   world.events.emit("roundStart");
 
   // The crew: a survivor, someone who dies first with last words, a traitor and a changeling
@@ -118,7 +118,7 @@ test("round end", async () => {
   commendations.push("Someone awarded <b>Sam Survivor</b> the medal!");
 
   // The round ends. The clock starts again here: setting up can take longer than the second it would read
-  SSticker.roundStartedAt = Date.now() - 65_000;
+  SSticker.roundStartTime = world.time - 650;
   SSticker.endRound("test");
   const report = windows.get(pSurvivor)!.find((w) => w.id === "roundend")?.data.html as string;
   assert.ok(report, "the report window");

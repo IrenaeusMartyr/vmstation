@@ -79,7 +79,7 @@ export class FoldedBluespaceBag extends FoldedBodyBag {
   async containerResist(user: Living) {
     if (user.incapacitated()) return void user.toChat("<span class='warning'>You can't get out while you're restrained like this!</span>");
     user.changeNextMove(CLICK_CD_BREAKOUT);
-    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     const holder = () => (this.loc?.isType("/mob") ? (this.loc as Mob) : null);
     const name = e(this.name);
     user.toChat(`<span class='notice'>You claw at the fabric of ${name}, trying to tear it open...</span>`);

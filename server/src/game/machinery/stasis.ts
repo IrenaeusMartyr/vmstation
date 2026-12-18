@@ -23,7 +23,7 @@ export const inStasis = (m: Living) => m.stasisFrom !== null;
 /** apply_status_effect(STATUS_EFFECT_STASIS) */
 function freeze(m: Living, by: Atom) {
   m.stasisFrom = by;
-  m.stasisSince = Date.now();
+  m.stasisSince = world.time;
   m.updateMobility();
   m.updateHud();
 }
@@ -31,7 +31,7 @@ function freeze(m: Living, by: Atom) {
 function thaw(m: Living) {
   if (!m.stasisFrom) return;
   // update_time_of_death(): only the time spent dead while frozen
-  if (m.stat === Stat.Dead) m.timeOfDeath += Date.now() - Math.max(m.stasisSince, m.timeOfDeath);
+  if (m.stat === Stat.Dead) m.timeOfDeath += world.time - Math.max(m.stasisSince, m.timeOfDeath);
   m.stasisFrom = null;
   m.updateMobility();
   m.updateHud();

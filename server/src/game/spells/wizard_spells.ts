@@ -39,6 +39,7 @@ import {
   Spell, TargetedSpell, AoeTurfSpell, registerSpell, createSpell, viewOrRange, losCheck, spellsOf, allSpellsOf,
 } from "./spell";
 import type { AntagClass } from "../mind";
+import { sleep } from "../../engine/datum";
 
 const SPELL = "/obj/effect/proc_holder/spell";
 
@@ -1244,7 +1245,6 @@ export class EtherealJaunt extends TargetedSpell {
     for (const target of targets) if (target instanceof Living) void this.doJaunt(target);
   }
   async doJaunt(target: Living) {
-    const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
     target.notransform = true;
     let mobloc = target.getTurf();
     if (!mobloc) return;

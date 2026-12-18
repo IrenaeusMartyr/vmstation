@@ -2,6 +2,18 @@
 import { Master, ProcessingSubsystem, Subsystem, PROCESS_KILL } from "./master";
 import { warn } from "../log";
 import { world } from "../engine/world";
+import { fireTimers, TICK_LAG } from "../engine/datum";
+
+/** SStimer (controllers/subsystem/timer.dm): every tick, the timers due by world.time run */
+class TimerSubsystem extends Subsystem {
+  override name = "Timer";
+  override wait = TICK_LAG;
+  override priority = 0;
+  override fire() {
+    fireTimers(world.time);
+  }
+}
+export const SStimer = Master.add(new TimerSubsystem());
 
 /** Moves mobs while their player holds a direction key. No prediction, server says where you are */
 class InputSubsystem extends Subsystem {
@@ -9,13 +21,13 @@ class InputSubsystem extends Subsystem {
   override wait = 0.5;
   override priority = 1;
   override fire() {
-    const now = Date.now();
+    const now = world.time;
     for (const p of world.clients()) {
       const mob = p.mob;
       if (!mob || !mob.heldDir || mob.destroyed) continue;
       // Steps happen on server ticks, so let one through up to half a tick early instead of making it wait
       // a whole extra tick (that made 100ms steps take 150ms and stutter)
-      if (now < mob.nextStep - Master.tickMs / 2) continue;
+      if (now < mob.nextStep - TICK_LAG / 2) continue;
       mob.clientMove(mob.heldDir);
     }
   }
@@ -26,7 +38,7 @@ class DoAfterSubsystem extends Subsystem {
   override wait = 0.5;
   override priority = 2;
   override fire() {
-    const now = Date.now();
+    const now = world.time;
     for (const m of [...world.doAfters]) m.tickDoAfters(now);
   }
 }

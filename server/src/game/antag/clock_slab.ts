@@ -431,10 +431,10 @@ export class SigilSubmission extends Sigil {
     this.color = "#AF0AAF";
     const glow = world.spawn("/obj/effect/temp_visual/ratvar/sigil/submission", t);
     const stayed = await new Promise<boolean>((resolve) => {
-      const end = Date.now() + this.convertTime * 100;
+      const end = world.time + this.convertTime;
       const poll = () => {
         if (this.destroyed || l.destroyed || l.getTurf() !== t) return resolve(false);
-        if (Date.now() >= end) return resolve(true);
+        if (world.time >= end) return resolve(true);
         this.addTimer(poll, 1);
       };
       this.addTimer(poll, 1);
@@ -924,7 +924,7 @@ defineStatus({
     }
     if (o.stat === Stat.Dead) return;
     let msg = "<span class='warning'>You feel your Vanguard quietly fade...</span>";
-    const others = [...o.stunAbsorption.values()].some((a) => a !== v && a.endTime > Date.now() && a.priority > (v?.priority ?? 0));
+    const others = [...o.stunAbsorption.values()].some((a) => a !== v && a.endTime > world.time && a.priority > (v?.priority ?? 0));
     if (!clockState.ratvarAwakens && blocked && !others) {
       o.paralyze(blocked);
       msg = "<span class='boldwarning'>The weight of the Vanguard's protection crashes down upon you!</span>";
@@ -955,7 +955,7 @@ defineStatus({
     const diff = (s.data.oldHealth as number) - o.health;
     if (!diff) return;
     o.visibleMessage(`<span class='warning'>The light in ${e(o.name)}'s eyes dims as they're harmed!</span>`, "<span class='boldannounce'>The dazzling lights dim as you're harmed!</span>", undefined, o);
-    s.expires -= diff * 2 * 100;
+    s.expires -= diff * 2;
     s.data.oldHealth = o.health;
   },
   remove(s) {

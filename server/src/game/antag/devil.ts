@@ -46,6 +46,7 @@ import { SSshuttle } from "../shuttle/emergency";
 import { log, LogCategory } from "../../log";
 import { pick, pickNTake, prob, pThem, pTheir, rand } from "../util";
 import { mindOf, type Mind } from "../mind";
+import { sleep } from "../../engine/datum";
 
 const SLAUGHTER_PHASE = "/obj/effect/dummy/phased_mob/slaughter";
 const e = escapeHtml;
@@ -404,7 +405,7 @@ export class Devil extends AntagDatum {
   }
   async increaseBloodLizard() {
     this.mob?.toChat("<span class='warning'>You feel as though your humanoid form is about to shed.  You will soon turn into a blood lizard.</span>");
-    await wait(50);
+    await sleep(50);
     const m = this.mob;
     if (m instanceof Human) {
       m.setSpecies("/datum/species/lizard", true);
@@ -417,7 +418,7 @@ export class Devil extends AntagDatum {
   }
   async increaseTrueDevil() {
     this.mob?.toChat("<span class='warning'>You feel as though your current form is about to shed.  You will soon turn into a true devil.</span>");
-    await wait(50);
+    await sleep(50);
     const current = this.mob;
     if (!current) return;
     const A = world.spawn<TrueDevil>("/mob/living/carbon/true_devil", current.loc);
@@ -434,25 +435,25 @@ export class Devil extends AntagDatum {
     if (!this.ascendable) return;
     const D = this.mob as TrueDevil;
     D.toChat("<span class='warning'>You feel as though your form is about to ascend.</span>");
-    await wait(50);
+    await sleep(50);
     if (D.destroyed) return;
     D.visibleMessage(`<span class='warning'>${e(D.name)}'s skin begins to erupt with spikes.</span>`, "<span class='warning'>Your flesh begins creating a shield around yourself.</span>");
-    await wait(100);
+    await sleep(100);
     if (D.destroyed) return;
     D.visibleMessage(`<span class='warning'>The horns on ${e(D.name)}'s head slowly grow and elongate.</span>`, "<span class='warning'>Your body continues to mutate. Your telepathic abilities grow.</span>");
-    await wait(90);
+    await sleep(90);
     if (D.destroyed) return;
     D.visibleMessage(`<span class='warning'>${e(D.name)}'s body begins to violently stretch and contort.</span>`, "<span class='warning'>You begin to rend apart the final barriers to ultimate power.</span>");
-    await wait(40);
+    await sleep(40);
     if (D.destroyed) return;
     D.toChat("<i><b>Yes!</b></i>");
-    await wait(10);
+    await sleep(10);
     if (D.destroyed) return;
     D.toChat("<i><b><span class='big'>YES!!</span></b></i>");
-    await wait(10);
+    await sleep(10);
     if (D.destroyed) return;
     D.toChat("<i><b><span class='reallybig'>YE--</span></b></i>");
-    await wait(1);
+    await sleep(1);
     if (D.destroyed) return;
     // send_to_playing_players() and sound_to_playing_players()
     for (const p of world.players) {
@@ -466,7 +467,7 @@ export class Devil extends AntagDatum {
     unjaunt(D);
     const A = this.current?.getTurf()?.area;
     if (A) notifyGhosts(`An arch devil has ascended in ${/^[A-Z]/.test(A.name) ? "" : "the "}${A.name}. Reach out to the devil to be given a new shell for your soul.`, { source: this.current, action: "attack" });
-    await wait(50);
+    await sleep(50);
     if (!devilAscended) SSshuttle.request(null, "", false, 0.3);
     devilAscended++;
     this.form = Form.Arch;
@@ -501,7 +502,7 @@ export class Devil extends AntagDatum {
   async beginResurrectionCheck(body: Living) {
     if (this.soulValue <= 0) return void this.current?.toChat("<span class='userdanger'>Your hellish powers are too weak to resurrect yourself.</span>");
     this.current?.toChat("<span class='userdanger'>Your body has been damaged to the point that you may no longer use it.  At the cost of some of your power, you will return to life soon.  Remain in your body.</span>");
-    await wait(DEVIL_RESURRECT_TIME);
+    await sleep(DEVIL_RESURRECT_TIME);
     if (!body.destroyed && body.stat !== Stat.Dead) return void this.current?.toChat("<span class='danger'> You seem to have resurrected without your hellish powers.</span>");
     if (this.soulValue <= 0) return void this.current?.toChat("<span class='userdanger'>Unfortunately, the power that stemmed from your contracts has been extinguished.  You no longer have enough power to resurrect.</span>");
     if (this.checkBanishment(body)) return void this.current?.toChat("<span class='userdanger'>Unfortunately, the mortals have finished a ritual that prevents your resurrection.</span>");
@@ -621,7 +622,7 @@ export class Devil extends AntagDatum {
       const laws = ["You may not use violence to coerce someone into selling their soul.", "You may not directly and knowingly physically harm a devil, other than yourself.", LAW[this.ban], LAW[this.obligation], "Accomplish your objectives at all costs."];
       (current as Silicon).setLawSixsixsix(laws);
     }
-    void wait(10).then(() => {
+    void sleep(10).then(() => {
       const S = this.current;
       if (this.owner?.assignedRole === "Clown" && S instanceof Human) {
         S.toChat("<span class='notice'>Your infernal nature has allowed you to overcome your clownishness.</span>");
@@ -653,7 +654,6 @@ export class Devil extends AntagDatum {
   }
 }
 let devilAscended = 0;
-const wait = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * (process.env.VMSTATION_ENV === "testing" ? 1 : 100)));
 export function devilOf(m: Mob | null | undefined): Devil | null {
   if (!m) return null;
   return m.mind?.hasAntagDatum(Devil) ?? null;

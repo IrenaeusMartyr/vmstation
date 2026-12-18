@@ -9,6 +9,7 @@ import type { Atom } from "../engine/atom";
 import { showRadialMenu, type RadialChoice, type RadialOptions } from "./radial";
 import { Movable } from "../engine/movable";
 import { Obj } from "../engine/obj";
+import { TimerFlag, deltimer, globalProc } from "../engine/datum";
 
 /** Who is asked: a mob's player, or a player still in the lobby (the original's new_player mob) */
 type Asked = Mob | Player;
@@ -97,14 +98,14 @@ export const prompts = {
   /** alert(): a question with a few buttons; null if dismissed */
   alert: (user: Asked, prompt: string, title: string, buttons: string[]): Promise<string | null> => prompts.choose(user, title ? `${title}: ${prompt}` : prompt, buttons, { title, message: prompt }),
   /** askuser(): a question in a window of its own, beside whatever else is being asked; the button pressed, or null if
-   * it was closed or the time (in milliseconds) ran out */
-  askuser: (user: Asked, message: string, title: string, buttons: string[], timeout = 600_000): Promise<string | null> => {
+   * it was closed or the time (in deciseconds) ran out */
+  askuser: (user: Asked, message: string, title: string, buttons: string[], timeout = 6000): Promise<string | null> => {
     const p = clientOf(user);
     if (!p) return Promise.resolve(null);
     const key = `askuser:${++pickerCount}`;
     return new Promise((resolve) => {
-      const expiry = setTimeout(() => answerAlert(key, null), timeout);
-      openAlerts.set(key, { player: p, buttons, resolve: (v) => (clearTimeout(expiry), resolve(v)) });
+      const expiry = timeout ? globalProc.addTimer(() => answerAlert(key, null), timeout, TimerFlag.Stoppable) : null;
+      openAlerts.set(key, { player: p, buttons, resolve: (v) => (deltimer(expiry), resolve(v)) });
       const link = (i: number, style: string) => `<a style="font-size:large;${style}" href="#" data-action="ui" data-ui="askuser" data-act="button" data-key="${key}" data-button="${i}">${buttons[i]}</a>`;
       const links = [link(0, `float:${buttons[1] ? "left" : "right"}`), buttons[1] && link(1, buttons[2] ? "" : "float:right"), buttons[2] && link(2, "float:right")];
       p.openWindow({ id: key, kind: "byond", title, width: 350, height: 150, data: { html: `<center><b>${message}</b></center><br /><div style="text-align:center">${links.filter(Boolean).join("")}</div>` } });

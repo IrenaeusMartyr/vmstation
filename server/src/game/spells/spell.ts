@@ -130,7 +130,7 @@ export abstract class ProcHolder extends Datum implements ClickIntercept {
       current?.removeRangedAbility();
       return true;
     }
-    caller.nextClick = Date.now() + (this.rangedClickcdOverride >= 0 ? this.rangedClickcdOverride : CLICK_CD_CLICK_ABILITY) * 100;
+    caller.nextClick = world.time + (this.rangedClickcdOverride >= 0 ? this.rangedClickcdOverride : CLICK_CD_CLICK_ABILITY);
     caller.faceAtom(A);
     return false;
   }
@@ -461,19 +461,19 @@ export abstract class Spell extends ProcHolder {
         target.adjustOxyLoss(amount);
         break;
       case "stun":
-        target.stun(Math.max(0, (target.stunnedUntil - Date.now()) / 100 + amount));
+        target.stun(Math.max(0, (target.stunnedUntil - world.time) + amount));
         break;
       case "knockdown":
-        target.knockdown(Math.max(0, (target.knockdownUntil - Date.now()) / 100 + amount));
+        target.knockdown(Math.max(0, (target.knockdownUntil - world.time) + amount));
         break;
       case "paralyze":
-        target.paralyze(Math.max(0, (target.paralyzedUntil - Date.now()) / 100 + amount));
+        target.paralyze(Math.max(0, (target.paralyzedUntil - world.time) + amount));
         break;
       case "immobilize":
         target.immobilize(Math.max(0, amount));
         break;
       case "unconscious":
-        target.unconscious(Math.max(0, (target.unconsciousUntil - Date.now()) / 100 + amount));
+        target.unconscious(Math.max(0, (target.unconsciousUntil - world.time) + amount));
         break;
       default: {
         // The original adjusts any var by name

@@ -16,6 +16,7 @@ import { componentParts } from "../machinery/construction";
 import { GlassContainer } from "../reagents/containers";
 import { updateUIs, type UIHost } from "../ui";
 import { Grown } from "./grown";
+import { sleep } from "../../engine/datum";
 
 const pathOf = (v: unknown): string | null => (typeof v === "string" ? v : (v as { $type?: string } | null)?.$type ?? null);
 const BIOGENERATOR = 1 << 5;
@@ -219,7 +220,7 @@ export class Biogenerator extends Machinery implements UIHost {
     updateUIs(this);
     this.playSound("sound/machines/blender.ogg", 50, true);
     this.usePowerOnce(S * 30);
-    await new Promise((r) => setTimeout(r, (S + 15 / Math.max(1, this.productivity)) * 100));
+    await sleep(S + 15 / Math.max(1, this.productivity));
     this.processing = false;
     this.updateIcon();
     updateUIs(this);

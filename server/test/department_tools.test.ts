@@ -62,7 +62,7 @@ test("department tools", async () => {
   eng.client = p;
   g.process();
   eng.client = null;
-  assert.ok(eng.trayUntil > Date.now(), "t-ray scanning");
+  assert.ok(eng.trayUntil > world.time, "t-ray scanning");
   g.attackSelf(eng);
   g.attackSelf(eng);
   assert.equal(g.mode, "", "off again");

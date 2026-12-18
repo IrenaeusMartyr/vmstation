@@ -274,7 +274,7 @@ export class Flasher extends Machinery {
     this.playSound("sound/weapons/flash.ogg", 100, true);
     world.fx({ kind: "flick", id: this.id, state: `${this.baseState}_flash`, duration: 400 }, this);
     flashLightingFx(this, 3.8, 3, "#ffffff");
-    this.lastFlash = world.time || Date.now() / 100;
+    this.lastFlash = world.time;
     this.usePowerOnce(1000);
     let flashed = false;
     for (const L of world.mobsInView(this, 7)) {

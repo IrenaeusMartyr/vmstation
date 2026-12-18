@@ -362,9 +362,9 @@ const B: Record<string, Behaviour> = {
 
 /** junkie/on_process: every 30 seconds, if you kicked the habit it comes back */
 function relapse(h: Human, q: Held) {
-  const now = Date.now();
+  const now = world.time;
   if (now < Number(q.data.next ?? 0)) return;
-  q.data.next = now + 30_000;
+  q.data.next = now + 300;
   const reagent = String(q.data.reagent ?? "");
   if (!reagent || h.reagents.addictionList.some((A) => A.isType(reagent))) return;
   h.reagents.addAddiction(reagent);

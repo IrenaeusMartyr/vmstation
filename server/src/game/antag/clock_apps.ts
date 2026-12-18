@@ -98,8 +98,8 @@ export class ManiaMotor extends ClockworkPowered {
     return ok;
   }
   tick() {
-    if (!this.active || Date.now() < this.nextProcess) return;
-    this.nextProcess = Date.now() + 2000;
+    if (!this.active || world.time < this.nextProcess) return;
+    this.nextProcess = world.time + 20;
     if (!this.tryUsePower(this.maniaCost)) return void this.forcedDisable(false);
     const eff = this.efficiencyMod();
     for (const h of world.mobsInView(this, 7)) {
@@ -279,8 +279,8 @@ export class HeraldsBeacon extends ClockworkStructure {
   available = false;
   private nextSecond = 0;
   tick() {
-    if (Date.now() < this.nextSecond) return;
-    this.nextSecond = Date.now() + 1000;
+    if (world.time < this.nextSecond) return;
+    this.nextSecond = world.time + 10;
     if (!this.available) {
       if (!clockModeActive() || clockState.ratvarApproaches || this.timeRemaining <= 0) return;
       this.available = true;
@@ -550,15 +550,15 @@ export class Eminence extends Mob {
           dest.playSound("sound/machines/clockcult/ark_damage.ogg", 75, false);
           this.lastFailedTurf = dest;
         }
-        if (Date.now() - this.lastWarning >= 3000) {
-          this.lastWarning = Date.now();
+        if (world.time - this.lastWarning >= 30) {
+          this.lastWarning = world.time;
           this.toChat("<span class='warning'>This turf is consecrated and can't be crossed!</span>");
         }
         return;
       }
       if (dest.area.isType("/area/chapel")) {
-        if (Date.now() - this.lastWarning >= 3000) {
-          this.lastWarning = Date.now();
+        if (world.time - this.lastWarning >= 30) {
+          this.lastWarning = world.time;
           this.toChat("<span class='warning'>The Chapel is hallowed ground under a heretical deity, and can't be accessed!</span>");
         }
         return;
@@ -777,8 +777,8 @@ export class Repeater extends TrapTrigger {
     return true;
   }
   tick() {
-    if (!this.running || Date.now() < this.next) return;
-    this.next = Date.now() + 1000;
+    if (!this.running || world.time < this.next) return;
+    this.next = world.time + 10;
     this.activate();
     this.playSound("sound/items/screwdriver2.ogg", 25, false);
   }
@@ -1090,8 +1090,8 @@ export class Marauder extends ClockworkMob {
   tick() {
     if (this.stat === Stat.Dead) return;
     this.speed = !clockState.ratvarAwakens && this.health / this.maxHealth <= 0.4 ? 1 : clockState.ratvarAwakens ? -1 : 0;
-    if (this.shieldHealth < this.maxShieldHealth && Date.now() >= this.shieldRegen) {
-      this.shieldRegen = Date.now() + 20000;
+    if (this.shieldHealth < this.maxShieldHealth && world.time >= this.shieldRegen) {
+      this.shieldRegen = world.time + 200;
       this.shieldHealth++;
       this.toChat(`<span class='neovgre'>Your shield has recovered, <b>${this.shieldHealth}</b> blocks remaining!</span>`);
       playSoundLocal(this, this, "shatter", 75, true, { frequency: -1 });
@@ -1122,7 +1122,7 @@ export class Marauder extends ClockworkMob {
       this.visibleMessage(`<span class='warning'>${e(this.name)}'s shield breaks from deflecting the attack!</span>`, "<span class='boldwarning'>Your shield breaks! Give it some time to recover...</span>", undefined, this);
       this.playSound("shatter", 100, true);
     }
-    this.shieldRegen = Date.now() + 20000;
+    this.shieldRegen = world.time + 200;
     return true;
   }
   override death(gibbed = false) {

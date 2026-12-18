@@ -332,7 +332,7 @@ test("featurefix", async () => {
     assert.ok(said.includes("<span class='notice'>You start feeling around for something...</span>"));
     for (let i = 0; i < 60 && !said.some((m) => m.includes("class='examine'")); i++) {
       await new Promise((r) => setTimeout(r, 100));
-      for (const m of [...world.doAfters]) m.tickDoAfters(Date.now());
+      for (const m of [...world.doAfters]) m.tickDoAfters(world.time);
     }
     assert.ok(said.some((m) => m.includes("class='examine'") && m.includes("paper")), "felt, then examined");
     assert.equal(B.intent, "harm", "back to the intent it had");
@@ -1325,7 +1325,7 @@ test("featurefix", async () => {
     shuttle.movementForce = { KNOCKDOWN: 30, THROW: 0 };
     shuttle.moveTo(shuttle.x, shuttle.y, shuttle.z, docks.get(shuttle.currentDock)!.dir, shuttle.currentDock);
     assert.ok(stander.lying, "knocked over");
-    assert.ok(!(sitter.paralyzedUntil > Date.now()), "held by the chair");
+    assert.ok(!(sitter.paralyzedUntil > world.time), "held by the chair");
     assert.deepEqual(views.map((c) => c.shakes), [[3000], [750]]);
     stander.client = sitter.client = null;
     stander.qdel();

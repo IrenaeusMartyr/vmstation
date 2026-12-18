@@ -22,7 +22,7 @@ export function actionChecksPass(owner: Mob | null, checkFlags: number): boolean
   if (!owner) return false;
   if (checkFlags & ActionCheck.Restrained && owner.restrained()) return false;
   if (checkFlags & ActionCheck.Stun && owner instanceof Living) {
-    const now = Date.now();
+    const now = world.time;
     if (owner.isParalyzed() || owner.stunnedUntil > now) return false;
   }
   if (checkFlags & ActionCheck.Lying && owner instanceof Living && owner.lying) return false;

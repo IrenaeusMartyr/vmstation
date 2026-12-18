@@ -575,7 +575,7 @@ export class CommsConsole extends Computer implements UIHost {
             // answer_callback.InvokeAsync() without a check: a message with no callback runtimes here
             if (!this.currmsg.answerCallback) return true;
             const callback = this.currmsg.answerCallback;
-            setTimeout(() => callback(answer), 0);
+            setImmediate(() => callback(answer));
           }
           this.state = STATE_VIEWMESSAGE;
         }
@@ -730,7 +730,7 @@ export class CommsConsole extends Computer implements UIHost {
             this.aicurrmsg.answered = answer;
             log(LogCategory.Game, `${keyName(user)} answered ${this.aicurrmsg.title} comm message. Answer : ${this.aicurrmsg.answered}`);
             const callback = this.aicurrmsg.answerCallback;
-            if (callback) setTimeout(() => callback(answer), 0);
+            if (callback) setImmediate(() => callback(answer));
           }
           this.aistate = STATE_VIEWMESSAGE;
         }

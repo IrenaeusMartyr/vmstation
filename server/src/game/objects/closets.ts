@@ -380,7 +380,7 @@ export class Closet extends Structure {
     const inside = this.loc instanceof Movable ? (this.loc as ContainerHolder) : null;
     if (!inside && !this.welded && !this.locked) return void this.open();
     user.changeNextMove(CLICK_CD_BREAKOUT);
-    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     if (inside) return void inside.relayContainerResist?.(user, this);
     const name = e(this.name);
     user.visibleMessage(

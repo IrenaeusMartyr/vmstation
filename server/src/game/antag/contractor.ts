@@ -3,7 +3,7 @@
 // (programs/antagonist/contract_uplink.dm), which is an item of its own here. A traitor who buys the contract kit logs
 // into its uplink to get kidnapping contracts: bring the target to the dropoff, call the extraction pod, put them
 // inside, and get paid in telecrystals and a cut of the ransom. Contract rep buys extras from the contractor hub.
-import { globalProc } from "../../engine/datum";
+import { globalProc, sleep } from "../../engine/datum";
 import { registerAntag } from "./antag";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
@@ -79,7 +79,6 @@ enum ContractUplinkAction {
 const LOWEST_TC_THRESHOLD = 30;
 /** How long a kidnapped victim is kept before being ransomed back: four minutes */
 const VICTIM_RETURN_DELAY = 60 * 10 * 4;
-const sleep = (deciseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, deciseconds * 100));
 
 /** find_obstruction_free_location(): a random clear, non-space turf in range, optionally inside an area */
 function findObstructionFreeLocation(range: number, center: Atom, specificArea: string | null = null): Turf | null {

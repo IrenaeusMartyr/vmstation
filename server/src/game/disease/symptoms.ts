@@ -749,7 +749,7 @@ class RegenerativeComa extends Heal {
   override canHeal(A: AdvanceDisease) {
     const M = A.affectedMob!;
     if (M.hasTrait(Trait.DeathComa)) return this.power;
-    if (M.unconsciousUntil > Date.now() || M.stat === Stat.Unconscious) return this.power * 0.9;
+    if (M.unconsciousUntil > world.time || M.stat === Stat.Unconscious) return this.power * 0.9;
     if (M.stat === Stat.SoftCrit) return this.power * 0.5;
     if (M.isSleeping()) return this.power * 0.25;
     if (M.getBruteLoss() + M.getFireLoss() >= 70 && !this.activeComa) {

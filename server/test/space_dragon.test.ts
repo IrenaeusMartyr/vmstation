@@ -33,7 +33,7 @@ test("space dragon", async () => {
   const close = world.spawn<any>("/mob/living/carbon/human", at(21, 20));
   close.toChat = () => {};
   sweep.click(d);
-  assert.ok(close.paralyzedUntil > Date.now(), "swept");
+  assert.ok(close.paralyzedUntil > world.time, "swept");
 
   // Devour a corpse to heal
   d.adjustBruteLoss(150);

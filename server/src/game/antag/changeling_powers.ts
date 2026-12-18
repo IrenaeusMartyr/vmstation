@@ -29,6 +29,7 @@ import { pickWeight, rand } from "../util";
 import type { Headslug } from "../mobs/animals/headslug";
 import { Changeling, ChangelingProfile, LING_ABSORB_RECENT_SPEECH, LING_FAKEDEATH_TIME, LingHive, changelingTransform, isChangelingForm, lingOf, lingcheck, registerChangelingPower } from "./changeling";
 import { SSblackbox, FeedbackType } from "../blackbox";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const ACTIONS_CHANGELING = "icons/mob/actions/actions_changeling";
@@ -163,11 +164,6 @@ export abstract class ChangelingPower implements MobAction {
   protected updateButton(): void {
     this.owner?.updateHud();
   }
-}
-
-/** Waits the given deciseconds (sleep()) */
-function sleep(deciseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, deciseconds * 100));
 }
 
 // ---- Absorb DNA ----

@@ -23,6 +23,7 @@ import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
 import { prob, rand } from "../util";
 import { surgeriesOf } from "../medical/surgery";
+import { sleep } from "../../engine/datum";
 
 const ACTIONS = "icons/mob/actions/actions_xeno";
 const isAlien = (m: Atom | null | undefined): boolean => m instanceof Carbon && m.isType("/mob/living/carbon/alien");
@@ -320,7 +321,7 @@ function updateNeuroButton(user: Carbon, P: AlienPower) {
 const neurotoxinIntercept: ClickIntercept = {
   interceptClickOn(user: Mob, _params: ClickParams, target: Atom): boolean {
     // proc_holder/InterceptClickOn()
-    user.nextClick = Date.now() + CLICK_CD_CLICK_ABILITY * 100;
+    user.nextClick = world.time + CLICK_CD_CLICK_ABILITY;
     user.faceAtom(target);
     const pCost = 50;
     if (!(user instanceof Carbon) || user.stat) {
@@ -587,7 +588,7 @@ export class AlienEmbryo extends BodyEgg {
     // So it doesn't move during the bursting animation
     newXeno.notransform = true;
     newXeno.invisibility = 101;
-    await new Promise((r) => setTimeout(r, 600));
+    await sleep(6);
     if (this.destroyed || o.destroyed) return;
     newXeno.notransform = false;
     newXeno.invisibility = 0;

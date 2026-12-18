@@ -40,6 +40,7 @@ import { isWizard } from "../antag/wizard";
 import { MagicMirror } from "../objects/mirrors";
 import { prompts } from "../input";
 import { playSoundLocal } from "../../engine/sound";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 
@@ -109,31 +110,30 @@ export class NecropolisGate extends Structure {
     if (this.changingOpenness) return false;
     this.changingOpenness = true;
     const t = this.getTurf()!;
-    const wait = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     if (this.open) {
       world.spawn("/obj/effect/temp_visual/necropolis", t);
       this.visibleMessage("<span class='boldwarning'>The door slams closed!</span>");
-      await wait(1);
+      await sleep(1);
       t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true, 0, { frequency: 80000 });
-      await wait(1);
+      await sleep(1);
       this.density = true;
-      await wait(1);
+      await sleep(1);
       const bt = this.blockerTurf();
       if (bt && this.sightBlocker) this.sightBlocker.forceMove(bt);
-      await wait(2.5);
+      await sleep(2.5);
       t.playSound("sound/magic/clockwork/invoke_general.ogg", 30, true, 0, { frequency: 15000 });
       this.open = false;
     } else {
       this.open = true;
       world.spawn("/obj/effect/temp_visual/necropolis/open", t);
-      await wait(2);
+      await sleep(2);
       this.visibleMessage("<span class='warning'>The door starts to grind open...</span>");
       t.playSound("sound/effects/stonedoor_openclose.ogg", 300, true, 0, { frequency: 20000 });
-      await wait(22);
+      await sleep(22);
       this.sightBlocker?.forceMove(this);
-      await wait(5);
+      await sleep(5);
       this.density = false;
-      await wait(5);
+      await sleep(5);
     }
     this.updateIcon();
     this.changingOpenness = false;
@@ -158,7 +158,7 @@ export class LegionGate extends NecropolisGate {
     if (this.destroyed || this.open || this.changingOpenness || !user.adjacent(this) || user.incapacitated()) return;
     user.visibleMessage(`<span class='warning'>${e(user.name)} knocks on ${e(this.name)}...</span>`, `<span class='boldannounce'>You tentatively knock on ${e(this.name)}...</span>`);
     user.playSound("sound/effects/shieldbash.ogg", 100, true);
-    await new Promise((r) => setTimeout(r, 5000));
+    await sleep(50);
     if (this.locked) return user.toChat(`<span class='boldannounce'>It's ${this.open ? "stuck open" : "locked"}.</span>`);
     await this.toggleTheGate(user);
   }
@@ -235,7 +235,7 @@ export class StoneTile extends Structure {
     this.falling = true;
     const breakIt = this.fallOnCross === DESTROY_ON_CROSS;
     this.playSound("sound/effects/pressureplate.ogg", 50, true);
-    await new Promise((r) => setTimeout(r, 500));
+    await sleep(5);
     this.playSound(breakIt ? "sound/effects/break_stone.ogg" : "sound/mecha/mechmove04.ogg", 50, true);
     this.alpha = 0;
     this.pixelY -= 3;

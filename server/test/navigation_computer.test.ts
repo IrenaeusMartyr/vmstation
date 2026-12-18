@@ -102,7 +102,7 @@ test("navigation computer", async () => {
   const waiting = docker.placeLandingSpot();
   assert.ok(chat.at(-1)!.includes("Targeting transit location, please wait 1 second..."));
   eye.setEyeLoc(world.turfAt(clearAt![0] + 1, clearAt![1], eye.z));
-  pilot.tickDoAfters(Date.now());
+  pilot.tickDoAfters(world.time);
   await waiting;
   assert.equal(chat.at(-1), "<span class='warning'>Operation aborted.</span>");
   docker.designateTime = 0;

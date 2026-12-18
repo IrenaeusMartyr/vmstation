@@ -4,7 +4,7 @@ import { STAGE_THREE, STAGE_FOUR, STAGE_FIVE } from "../../engine/singularity_st
 import { turnDir, UP, DOWN, CARDINALS, type Overlay } from "@vmstation/shared";
 import { log, LogCategory } from "../../log";
 import { spaceIconState, Turf, ChangeTurfFlag } from "../../engine/turf";
-import { TimerFlag } from "../../engine/datum";
+import { TICK_LAG, TimerFlag } from "../../engine/datum";
 import { ChasmComponent } from "../effects/chasm";
 import type { Mecha } from "../mecha/mecha";
 import { MovementType, type Movable } from "../../engine/movable";
@@ -245,8 +245,8 @@ export class Space extends OpenTurf {
       (A as Movable & { startPulling?(t: Movable): void }).startPulling?.(AM);
       AM.canBeZMoved = true;
     }
-    // On the new level, carry on drifting once a diagonal move has finished
-    setTimeout(() => A.newtonianMove(A.inertiaDir), 0);
+    // stoplag(): on the new level, carry on drifting once a diagonal move has finished
+    A.addTimer(() => A.newtonianMove(A.inertiaDir), TICK_LAG);
   }
 
   /** attack_ghost(): a ghost clicking the edge goes where it leads */

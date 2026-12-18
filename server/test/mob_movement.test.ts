@@ -34,14 +34,14 @@ test("mob movement", async () => {
 
   // A step sets the next one a movement delay later; a diagonal one, twice that
   const A = human(0);
-  const before = Date.now();
+  const before = world.time;
   walk(A, EAST);
   assert.equal(where(A), "1,0");
-  const delay = A.movementDelay() * 100;
-  assert.ok(A.nextStep - before >= delay - 5 && A.nextStep - Date.now() <= delay + 5, "one delay");
+  const delay = A.movementDelay();
+  assert.ok(A.nextStep - before >= delay && A.nextStep - world.time <= delay, "one delay");
   walk(A, NORTHEAST);
   assert.equal(where(A), "2,1");
-  assert.ok(A.nextStep - Date.now() >= delay * 2 - 5, "twice the delay");
+  assert.ok(A.nextStep - world.time >= delay * 2 - 0.5, "twice the delay");
   walk(A, SOUTH);
   A.setLoc(at(0), false);
 
@@ -61,7 +61,7 @@ test("mob movement", async () => {
   A.paralyze(50);
   walk(A, NORTH);
   assert.equal(where(A), "0,0");
-  assert.ok(A.nextStep - Date.now() > 900);
+  assert.ok(A.nextStep - world.time > 9);
   B.stopPulling();
   A.paralyzedUntil = 0;
   A.updateMobility();

@@ -328,3 +328,7 @@ Welcome to /vm/station!
 - **rscadd** an AI that serves Ratvar can convert its cyborgs from the robotics console.
 - **rscadd** admins can make their own virus, or pick one, when they trigger an outbreak.
 - **bugfix** leaving a mob does what it should: bots reset, the AI's displays go dark, morgue trays light up or go out, and a ghost who left a body isn't dragged back when its mind is moved.
+- **bugfix** timers, cooldowns, stuns and waits run on game time like they should, not the real clock. when the server lags, they wait for it.
+- **tweak** random events come every three to ten minutes again, like the original. summon events speeds them up like it should.
+- **bugfix** the round ends when ratvar rises, not 30 seconds later.
+- **rscdel** removed the night shift. the lights don't dim at night anymore.

@@ -20,6 +20,7 @@ import { adminFullMontyNoname } from "../game/admin_links";
 import { holderTopicHandlers } from "./topic";
 import { findStealthKey } from "./admin_verbs";
 import { R_ADMIN, R_BAN, R_DEBUG, R_SERVER } from "./rights";
+import { TimerFlag, deltimer, globalProc } from "../engine/datum";
 
 /** MAX_MESSAGE_LEN */
 const MAX_MESSAGE_LEN = 1024;
@@ -160,8 +161,8 @@ export class AdminHelp {
     const C = this.initiator;
     if (!C) return;
     C.adminhelpBlocked = true;
-    if (C.adminhelpTimer) clearTimeout(C.adminhelpTimer);
-    C.adminhelpTimer = setTimeout(() => giveAdminhelpVerb(C), ADMINHELP_COOLDOWN * 100);
+    deltimer(C.adminhelpTimer);
+    C.adminhelpTimer = globalProc.addTimer(() => giveAdminhelpVerb(C), ADMINHELP_COOLDOWN, TimerFlag.Stoppable);
   }
 
   private fullMonty() {
@@ -248,7 +249,7 @@ export class AdminHelp {
     this.state = AhelpState.Resolved;
     ahelpTickets.listInsert(this);
     const C = this.initiator;
-    if (C) setTimeout(() => giveAdminhelpVerb(C), 50 * 100);
+    if (C) globalProc.addTimer(() => giveAdminhelpVerb(C), 50);
     this.addInteraction(`<font color='green'>Resolved by ${keyName}.</font>`, usr);
     C?.toChat("<span class='adminhelp'>Your ticket has been resolved by an admin. The Adminhelp verb will be returned to you shortly.</span>");
     if (!silent) {
@@ -442,7 +443,7 @@ world.events.on("playerDisconnected", (p: Player) => ahelpTickets.clientLogout(p
 /** giveadminhelpverb() */
 function giveAdminhelpVerb(C: Player) {
   C.adminhelpBlocked = false;
-  if (C.adminhelpTimer) clearTimeout(C.adminhelpTimer);
+  deltimer(C.adminhelpTimer);
   C.adminhelpTimer = null;
 }
 

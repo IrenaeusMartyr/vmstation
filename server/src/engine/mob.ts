@@ -330,11 +330,11 @@ export class Mob extends Movable {
   /** next_move_modifier: multiplies click delays (DNA vault arm muscles halve them) */
   nextMoveModifier = 1;
   changeNextMove(deciseconds: number) {
-    this.nextMove = Date.now() + deciseconds * this.nextMoveModifier * 100;
+    this.nextMove = world.time + deciseconds * this.nextMoveModifier;
   }
 
   canClick() {
-    return Date.now() >= this.nextMove;
+    return world.time >= this.nextMove;
   }
 
   /** is_literate() */
@@ -433,7 +433,7 @@ export class Mob extends Movable {
     if (this.notransform) return;
     const O = this.controlObject;
     if (!O) return this.relayMove(dir);
-    this.nextStep = Date.now() + 50;
+    this.nextStep = world.time + 0.5;
     if (!this.loc || !dir) return;
     if (O.density) {
       O.step(dir);
@@ -447,7 +447,7 @@ export class Mob extends Movable {
 
   /** client/Move(): a mob that isn't living just moves; Living has the rest */
   relayMove(dir: number) {
-    this.nextStep = Date.now() + 50;
+    this.nextStep = world.time + 0.5;
     if (!this.loc || !dir) return;
     this.step(dir);
   }
@@ -490,9 +490,9 @@ export class Mob extends Movable {
 
   /** ClickOn(): the modified clicks, then use what's in hand on it (or the hand itself) if it's in reach, or at range */
   clickOn(A: Atom, params: ClickParams) {
-    const now = Date.now();
+    const now = world.time;
     if (now <= this.nextClick) return;
-    this.nextClick = now + 100;
+    this.nextClick = now + 1;
     if (this.checkClickIntercept(params, A)) return;
     if (this.notransform) return;
     // COMSIG_MOB_CLICKON
@@ -508,7 +508,7 @@ export class Mob extends Movable {
 
     if (this.incapacitated(true)) return;
     this.faceAtom(A);
-    if (this.nextMove > Date.now()) return;
+    if (this.nextMove > world.time) return;
     if (!params.catcher && A.isObscured()) return;
     if (this.loc?.isType("/obj/mecha")) return void (this.loc as Atom & { clickAction(A: Atom, user: Mob, params: ClickParams): unknown }).clickAction(A, this, params);
     if (this.restrained()) {
@@ -942,8 +942,8 @@ export class Mob extends Movable {
       const d: DoAfter = {
         id: ++lastDoAfter,
         kind,
-        end: Date.now() + deciseconds * 100,
-        start: Date.now(),
+        end: world.time + deciseconds,
+        start: world.time,
         target,
         userLoc: this.loc,
         // do_after only follows a target that isn't a turf

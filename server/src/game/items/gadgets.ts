@@ -13,6 +13,7 @@ import type { Movable } from "../../engine/movable";
 import { distance } from "../../engine/movable";
 import { composeMessage, MODE_WHISPER, MODE_WHISPER_CRIT, sendSpeech, stars } from "../speech";
 import { Cyborg } from "../mobs/silicon";
+import { sleep } from "../../engine/datum";
 
 // ---- hand labeler ----
 export class HandLabeler extends Item {
@@ -280,7 +281,6 @@ export class TapeRecorder extends Item {
     user.toChat("<span class='notice'>Playing started.</span>");
     const used = t.usedCapacity;
     const max = t.maxCapacity;
-    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     for (let i = 1; used < max; ) {
       const tape = this.tape;
       if (!tape || !this.playing || tape.storedinfo.length < i) break;

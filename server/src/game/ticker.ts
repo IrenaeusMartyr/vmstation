@@ -35,6 +35,7 @@ import { deadchatBroadcast, toggleOoc, toggleDooc, deadchatName } from "./speech
 import { closeSpawnWindows, isJobUnavailable, jobUnavailableErrorMessage, JobAvailability, lateChoices, lateChoicesData, livingPlayerCount, relevantPopcap } from "./lobby";
 import { chatRoundRestart } from "./chat_output";
 import { newPollsOf } from "./polls";
+import { sleep, TimerFlag, globalProc } from "../engine/datum";
 
 export type Phase = "lobby" | "setup" | "playing" | "ending";
 
@@ -59,7 +60,6 @@ class TickerSubsystem extends Subsystem {
   /** selected_tip: the tip an admin picked */
   selectedTip: string | null = null;
   roundId = 0;
-  roundStartedAt = 0;
   /** round_start_time: the world.time the round started */
   roundStartTime = 0;
   mode: GameMode | null = null;
@@ -132,7 +132,7 @@ class TickerSubsystem extends Subsystem {
       settingUp: () => ticker.phase === "setup",
       roundInProgress: () => ticker.phase === "playing",
       joinedPlayers: this.joinedPlayers,
-      roundStartTime: () => ticker.roundStartedAt,
+      roundStartTime: () => ticker.roundStartTime,
       forceEnding: () => ticker.forceEnding,
       stationWasNuked: () => !!ticker.mode?.stationWasNuked,
     });
@@ -261,9 +261,8 @@ class TickerSubsystem extends Subsystem {
       L.notransform = true;
       L.client?.sendFx({ kind: "splash", duration: 3000 });
     }
-    if (livings.length) setTimeout(() => livings.forEach((L) => (L.notransform = false)), 3000);
+    if (livings.length) globalProc.addTimer(() => livings.forEach((L) => (L.notransform = false)), 30, TimerFlag.ClientTime);
     for (const fn of this.roundStartEvents.splice(0)) fn();
-    this.roundStartedAt = Date.now();
     this.roundStartTime = stationClock.roundStart = world.time;
     if (gameOptions.randomizeShiftTime) stationClock.offset = rand(0, 23) * 36000;
     else if (gameOptions.shiftTimeRealtime) stationClock.offset = new Date().getHours() * 36000 + new Date().getMinutes() * 600;
@@ -332,7 +331,7 @@ class TickerSubsystem extends Subsystem {
     const job = JOBS.get(title);
     if (!job) return null;
     // Cluwne banned folks always come in on the arrivals shuttle, whatever job they rolled
-    const cluwne = p.cluwneUntil > Date.now();
+    const cluwne = p.cluwneUntil > world.time;
     if (latejoin && !cluwne && !job.specialCheckLatejoin(p)) return null;
     // create_character(): the body starts nowhere, and EquipRank() or SendToLateJoin() puts it in place
     const h = world.spawn<Human>("/mob/living/carbon/human", null);
@@ -495,10 +494,10 @@ class TickerSubsystem extends Subsystem {
       world.events.emit("collectData");
     }
     db.endRound(this.roundId).catch(() => {});
-    setTimeout(() => {
+    globalProc.addTimer(() => {
       this.readyForReboot = true;
       this.standardReboot();
-    }, 5000);
+    }, 50);
   }
 
   /** standard_reboot() */
@@ -515,7 +514,7 @@ class TickerSubsystem extends Subsystem {
       return;
     }
     world.broadcast(`<span class='boldannounce'>Rebooting World in ${displayTimeText(delay)}. ${escapeHtml(reason)}</span>`);
-    await new Promise((resolve) => setTimeout(resolve, delay * 100));
+    await sleep(delay);
     if (this.delayEnd && !skipDelay) {
       world.broadcast("<span class='boldannounce'>Reboot was cancelled by an admin.</span>");
       return;
@@ -576,7 +575,7 @@ class TickerSubsystem extends Subsystem {
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
     if (this.phase === "lobby") out.push(["Time To Start", this.startsIn()]);
-    if (this.phase === "playing") out.push(["Round Time", timeText(Date.now() - this.roundStartedAt)]);
+    if (this.phase === "playing") out.push(["Round Time", timeText((world.time - this.roundStartTime) * 100)]);
     return out;
   }
 }

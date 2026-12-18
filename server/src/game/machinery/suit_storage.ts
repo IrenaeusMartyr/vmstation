@@ -267,7 +267,7 @@ export class SuitStorageUnit extends Machinery implements UIHost {
       return;
     }
     user.changeNextMove(CLICK_CD_BREAKOUT);
-    user.lastSpecial = Date.now() + CLICK_CD_BREAKOUT * 100;
+    user.lastSpecial = world.time + CLICK_CD_BREAKOUT;
     user.visibleMessage(`<span class='notice'>You see ${escapeHtml(user.name)} kicking against the doors of ${escapeHtml(this.name)}!</span>`, `<span class='notice'>You start kicking against the doors... (this will take about ${displayTimeText(this.breakoutTime)}.)</span>`, `<span class='italics'>You hear a thump from ${escapeHtml(this.name)}.</span>`);
     void (async () => {
       if (await user.doAfter(this.breakoutTime, this)) {

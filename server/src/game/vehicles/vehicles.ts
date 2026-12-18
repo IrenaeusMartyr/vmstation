@@ -175,8 +175,8 @@ export class Vehicle extends Obj {
       this.addTimer(() => this.unbuckleMob(user), 0);
       return;
     }
-    const now = Date.now();
-    if (now < this.lastVehicleMove + (this.lastMoveDiagonal ? 2 : 1) * this.vehicleMoveDelay * 100) return;
+    const now = world.time;
+    if (now < this.lastVehicleMove + (this.lastMoveDiagonal ? 2 : 1) * this.vehicleMoveDelay) return;
     this.lastVehicleMove = now;
     if (this.heldKeyType && !user.held.some((h) => h?.isType(this.heldKeyType!))) {
       user.toChat(`<span class='warning'>You'll need the keys in one of your hands to ${this.driveVerb} ${e(this.name)}.</span>`);
@@ -316,9 +316,9 @@ export class RiddenVehicle extends Vehicle {
   }
   override driverMove(user: Mob, dir: number) {
     const cooldown = (msg: string) => {
-      if (this.messageCooldown < Date.now()) {
+      if (this.messageCooldown < world.time) {
         user.toChat(msg);
-        this.messageCooldown = Date.now() + 5000;
+        this.messageCooldown = world.time + 50;
       }
       return false;
     };
@@ -926,7 +926,7 @@ export class SealedVehicle extends Vehicle {
   /** the occupants steer from inside (Mob.relayMove calls this) */
   relaymove(user: Mob, dir: number) {
     if (this.isDriver(user)) this.driverMove(user, dir);
-    return 50;
+    return 0.5;
   }
   /** resisting, or kidnapped occupants pushing against the trunk */
   containerResist(user: Living) {
@@ -981,8 +981,8 @@ export class Car extends SealedVehicle {
     }
     if (!this.canmove) return false;
     this.handleRide(user, dir);
-    if (Date.now() < this.lastEngineSound + this.engineSoundLength * 100) return true;
-    this.lastEngineSound = Date.now();
+    if (world.time < this.lastEngineSound + this.engineSoundLength) return true;
+    this.lastEngineSound = world.time;
     this.playSound(this.engineSound, 100, true);
     return true;
   }
@@ -1080,20 +1080,20 @@ export class ClownCar extends Car {
     this.playSound(pick(["sound/vehicles/clowncar_load1.ogg", "sound/vehicles/clowncar_load2.ogg"]), 75, false);
   }
   honk(m: Mob) {
-    if (Date.now() - this.lastHonk <= 2000) return;
+    if (world.time - this.lastHonk <= 20) return;
     this.visibleMessage(`<span class='danger'>${e(this.name)} loudly honks!</span>`);
     m.toChat("<span class='notice'>You press the vehicle's horn.</span>");
-    this.lastHonk = Date.now();
+    this.lastHonk = world.time;
     // the key (a bike horn) does the honking
     if (this.insertedKey) this.insertedKey.useInHand(m);
     else this.playSound("sound/items/carhorn.ogg", 75, false);
   }
   thank(m: Mob) {
-    if ((this.lastThank.get(m) ?? 0) + 6000 > Date.now()) return;
+    if ((this.lastThank.get(m) ?? 0) + 60 > world.time) return;
     const driver = this.drivers()[0];
     if (!driver) return;
     (m as Mob & { say?(t: string): void }).say?.(`Thank you for the fun ride, ${driver.name}!`);
-    this.lastThank.set(m, Date.now());
+    this.lastThank.set(m, world.time);
     this.thankscount++;
   }
   override takeDamage(amount: number, type: "brute" | "burn" = "brute", flag: Parameters<Vehicle["takeDamage"]>[2] = "melee", sound = true) {
@@ -1146,8 +1146,8 @@ export class ClownCar extends Car {
     if (this.droppingoil) world.spawn("/obj/effect/decal/cleanable/oil/slippery", this.getTurf());
   }
   rollTheDice(user: Mob) {
-    if (Date.now() - this.lastRTD < this.rtdCooldown * 100) return user.toChat("<span class='notice'>The button panel is currently recharging.</span>");
-    this.lastRTD = Date.now();
+    if (world.time - this.lastRTD < this.rtdCooldown) return user.toChat("<span class='notice'>The button panel is currently recharging.</span>");
+    this.lastRTD = world.time;
     const t = this.getTurf();
     const press = (msg: string) => this.visibleMessage(`<span class='danger'>${e(user.name)} presses one of the colorful buttons on ${e(this.name)}, and ${msg}</span>`);
     switch (rand(1, 6)) {

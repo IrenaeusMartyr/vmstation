@@ -4050,7 +4050,7 @@
     ],
     "mQ": [
       {"type": "/obj/machinery/conveyor", "vars": {"dir": 6, "id": "recycler"}},
-      {"type": "/obj/machinery/light/small", "vars": {"brightness": 2, "bulbPower": 0.25, "dir": 1, "lightPower": 0.25, "nightshiftBrightness": 2}},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 2, "bulbPower": 0.25, "dir": 1, "lightPower": 0.25}},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/maintenance/port"}
     ],
@@ -4654,7 +4654,7 @@
     ],
     "oM": [
       {"type": "/obj/structure/cable"},
-      {"type": "/obj/machinery/light/small", "vars": {"brightness": 2, "bulbPower": 0.25, "lightPower": 0.25, "nightshiftBrightness": 2}},
+      {"type": "/obj/machinery/light/small", "vars": {"brightness": 2, "bulbPower": 0.25, "lightPower": 0.25}},
       {"type": "/turf/open/floor/plating"},
       {"type": "/area/maintenance/port"}
     ],

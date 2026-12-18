@@ -211,7 +211,7 @@ export class TrackingImplant extends Implant {
   allowTeleport = true;
   /** Its host has been dead for too long */
   expired(host: Living): boolean {
-    return host.stat === Stat.Dead && Date.now() - host.timeOfDeath > this.lifespanPostmortem * 100;
+    return host.stat === Stat.Dead && world.time - host.timeOfDeath > this.lifespanPostmortem;
   }
   override initialize() {
     super.initialize();
@@ -675,10 +675,10 @@ class AgentBoxAction extends ItemAction {
       owner.toChat("<span class = 'notice'>You need more space to activate this implant.</span>");
       return true;
     }
-    if (this.cooldown < Date.now() - 10_000) {
+    if (this.cooldown < world.time - 100) {
       const box = world.spawn<AgentBox>("/obj/structure/closet/cardboard/agent", owner.loc);
       owner.forceMove(box);
-      this.cooldown = Date.now();
+      this.cooldown = world.time;
       playSoundLocal(owner, null, "sound/misc/box_deploy.ogg", 50, true);
     }
     return true;

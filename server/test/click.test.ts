@@ -38,7 +38,7 @@ test("click", async () => {
   world.events.on("preAttackHand", onHand);
   click(A, B);
   assert.equal(touched, 1, "attack_hand");
-  assert.ok(A.nextMove > Date.now(), "the melee cooldown");
+  assert.ok(A.nextMove > world.time, "the melee cooldown");
   // Inside next_click the click is dropped
   A.nextMove = 0;
   clickOn(A, B, P());

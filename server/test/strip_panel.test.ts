@@ -19,7 +19,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   const at = (dx: number) => world.turfAt(here.x + dx, here.y, here.z) as any;
   const windows: any[] = [];
   const stub = () => new Proxy({ prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, openWindow: (w: any) => windows.push(w) } as any, { get: (t, k) => (k in t ? t[k] : () => {}) }) as any;
-  const finish = (m: any) => m.tickDoAfters(Date.now() + 1e6);
+  const finish = (m: any) => m.tickDoAfters(world.time + 1e4);
   const flush = () => new Promise((r) => setImmediate(r));
 
   const a = world.spawn<any>("/mob/living/carbon/human", at(0));
@@ -74,7 +74,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   const p3 = b.uiAct(a, "pockets", { side: "left" });
   await flush();
   b.forceMove(at(2));
-  a.tickDoAfters(Date.now());
+  a.tickDoAfters(world.time);
   await p3;
   assert.ok(b.slots.l_store === coin && bChat.some((m) => m.includes("left pocket being fumbled")), "fumbled");
   b.forceMove(at(1));
@@ -85,7 +85,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   void a.doMob(b, 10);
   const [after, mob] = a.doAfters;
   assert.ok(after.end - after.start >= 1700 && mob.end - mob.start < 1100, "do_after slower, do_mob not");
-  a.tickDoAfters(Date.now() + 1e6);
+  a.tickDoAfters(world.time + 1e4);
   a.physiology.doAfterSpeed = 1;
 
   // Climbing a table: twenty deciseconds, the twenty decisecond stun after
@@ -98,7 +98,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   finish(a);
   assert.ok(await climb, "climbed");
   assert.equal(a.loc, at(1), "on the table");
-  assert.ok(a.stunnedUntil > Date.now(), "climb_stun");
+  assert.ok(a.stunnedUntil > world.time, "climb_stun");
   assert.equal(table.structureClimber, null);
   a.forceMove(at(0));
   a.stunnedUntil = 0;

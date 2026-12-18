@@ -81,12 +81,12 @@ export class Fireplace extends Structure {
     super.destroy();
   }
   burnTimeRemaining() {
-    return this.lit ? Math.max(0, (this.flameExpiry - Date.now()) / 100) : Math.max(0, this.fuelAdded);
+    return this.lit ? Math.max(0, (this.flameExpiry - world.time)) : Math.max(0, this.fuelAdded);
   }
   adjustFuel(ds: number) {
     if (this.lit) {
       this.flameExpiry += ds * 100;
-      if (this.burnTimeRemaining() > MAXIMUM_BURN_TIMER) this.flameExpiry = Date.now() + MAXIMUM_BURN_TIMER * 100;
+      if (this.burnTimeRemaining() > MAXIMUM_BURN_TIMER) this.flameExpiry = world.time + MAXIMUM_BURN_TIMER;
     } else this.fuelAdded = Math.max(0, Math.min(MAXIMUM_BURN_TIMER, this.fuelAdded + ds));
   }
   override attackBy(item: Item, user: Mob) {
@@ -136,7 +136,7 @@ export class Fireplace extends Structure {
   ignite() {
     this.lit = true;
     this.desc = "A large stone brick fireplace, warm and cozy.";
-    this.flameExpiry = Date.now() + this.fuelAdded * 100;
+    this.flameExpiry = world.time + this.fuelAdded;
     this.fuelAdded = 0;
     this.updateIcon();
     this.adjustLight();
@@ -169,7 +169,7 @@ export class Fireplace extends Structure {
   }
   process() {
     if (!this.lit) return;
-    if (Date.now() > this.flameExpiry) return void this.putOut();
+    if (world.time > this.flameExpiry) return void this.putOut();
     this.playSound("sound/effects/comfyfire.ogg", 50, false);
     const t = this.getTurf();
     if (t) SSair.hotspotExpose(t, 700, 5);

@@ -18,14 +18,14 @@ test("soundbang and flash", async () => {
   // A bang at intensity 1: stunned and deafened
   const a = world.spawn<any>("/mob/living/carbon/human", at(3, 3));
   assert.equal(a.soundbangAct(1, 20, 5, 15), 1, "fully affected");
-  assert.ok(a.paralyzedUntil > Date.now(), "stunned");
+  assert.ok(a.paralyzedUntil > world.time, "stunned");
   assert.ok(ears(a).deaf > 0, "deafened");
 
   // Earmuffs take the point off
   const b = world.spawn<any>("/mob/living/carbon/human", at(5, 3));
   b.equipToSlot(world.spawn<any>("/obj/item/clothing/ears/earmuffs", at(5, 3)), "ears", true);
   assert.equal(b.soundbangAct(1, 20, 5, 15), 0, "earmuffs protect");
-  assert.ok(!(b.paralyzedUntil > Date.now()), "not stunned");
+  assert.ok(!(b.paralyzedUntil > world.time), "not stunned");
   // and mend the ears under them, a little every second, once the ears work at all
   const { SSprocessing } = await import("../src/controllers/subsystems");
   ears(b).deaf = 1;
@@ -52,6 +52,6 @@ test("soundbang and flash", async () => {
   const e = world.spawn<any>("/mob/living/carbon/human", at(9, 9));
   const fb = world.spawn<any>("/obj/item/grenade/flashbang", at(9, 9));
   fb.detonate();
-  assert.ok(e.paralyzedUntil > Date.now() + 15000, "flattened");
+  assert.ok(e.paralyzedUntil > world.time + 150, "flattened");
   assert.ok(ears(e).damage > 0, "ears hurt");
 });

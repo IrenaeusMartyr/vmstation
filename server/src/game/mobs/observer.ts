@@ -258,7 +258,7 @@ export class Observer extends Mob {
 
   // ---- moving ----
   override relayMove(dir: number) {
-    const now = Date.now();
+    const now = world.time;
     this.stopOrbit();
     this.stopObserving();
     const t = this.getTurf();
@@ -286,7 +286,7 @@ export class Observer extends Mob {
     if (params.shift) return this.shiftClickOn(A);
     if (params.alt) return A.altClickNoInteract(this);
     if (params.ctrl) return this.ctrlClickOn(A);
-    if (Date.now() <= this.nextMove) return;
+    if (world.time <= this.nextMove) return;
     if (A.attackGhost(this)) return;
     Observer.attackGhostFallback(this, A);
   }
@@ -432,7 +432,7 @@ export class Observer extends Mob {
   notifyCloning(message: string, sound: string | null, source: Atom | null, flashwindow = true) {
     if (flashwindow) this.client?.windowFlash();
     if (message) this.toChat(`<span class='ghostalert'>${message}</span>`);
-    if (source) this.addAlert({ id: `cloning_${source.id}`, name: "Revival", desc: message, source, action: "attack", until: Date.now() + 30000 });
+    if (source) this.addAlert({ id: `cloning_${source.id}`, name: "Revival", desc: message, source, action: "attack", until: world.time + 300 });
     this.toChat(`<span class='ghostalert'><a href='#' data-action='ui' data-ui='ghost' data-act='reenter'>(Click to re-enter)</a></span>`);
     if (sound) this.client?.sendSound({ file: sound, volume: 100 });
   }
@@ -468,7 +468,7 @@ export class Observer extends Mob {
     // Observing someone shows their hud instead of ours
     const watched = this.observeTarget;
     if (watched && !watched.destroyed) return { ...watched.hudData(), ghostButtons: false };
-    const now = Date.now();
+    const now = world.time;
     if (this.ghostAlerts.some((a) => a.until < now || a.source.destroyed)) this.ghostAlerts = this.ghostAlerts.filter((a) => a.until >= now && !a.source.destroyed);
     return {
       kind: "ghost",
@@ -585,7 +585,7 @@ export function notifyGhosts(message: string, opts: { sound?: string; volume?: n
     g.toChat(`<span class='ghostalert'>${message}${opts.enterLink ? ` ${opts.enterLink}` : ""}${orbit}</span>`);
     if (opts.sound) p.sendSound({ file: opts.sound, volume: opts.volume ?? 100 });
     if (opts.flashwindow ?? true) p.windowFlash();
-    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, overlay: opts.overlay, until: Date.now() + 30000 });
+    if (opts.source) g.addAlert({ id: `notify_${opts.source.id}`, name: opts.header ?? opts.source.name, desc: message.replace(/<[^>]+>/g, ""), source: opts.source, action, overlay: opts.overlay, until: world.time + 300 });
   }
 }
 

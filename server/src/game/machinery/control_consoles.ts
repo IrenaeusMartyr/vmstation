@@ -517,8 +517,8 @@ export class BankMachine extends Computer {
     }
   }
   tick() {
-    if (!this.siphoning || Date.now() < this.nextTick) return;
-    this.nextTick = Date.now() + 2000;
+    if (!this.siphoning || world.time < this.nextTick) return;
+    this.nextTick = world.time + 20;
     if (!this.isOperational()) {
       this.say("Insufficient power. Halting siphon.");
       return this.endSiphon();

@@ -604,7 +604,7 @@ export class Movable extends Atom {
       if (dest && !dest.isTurf()) dest.changed();
     }
     if (!glide) this.glideMs = 0;
-    this.lastMoveTime = Date.now();
+    this.lastMoveTime = world.time;
     this.moveVersion++;
     // area/Exited() and area/Entered(), when the turf moved onto is in another area
     const oldArea = old?.isTurf() ? old.area : null;
@@ -711,7 +711,7 @@ export class Movable extends Atom {
     this.pulledBy?.stopPulling();
     // They are moving! Their momentum goes into the throw
     const T = thrower as (Atom & { lastMove?: number; client?: unknown; nextStep?: number; movementDelay?(): number }) | null;
-    if (T?.lastMove && T.client && (T.nextStep ?? 0) >= Date.now() + TICK_LAG * 2 * 100) {
+    if (T?.lastMove && T.client && (T.nextStep ?? 0) >= world.time + TICK_LAG * 2) {
       let userMomentum = T.movementDelay?.() || TICK_LAG;
       // From deciseconds per tile to tiles per decisecond, as throw_at uses
       userMomentum = 1 / userMomentum;

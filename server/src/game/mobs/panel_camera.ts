@@ -70,7 +70,7 @@ export class PanelCamera extends Mob {
 
   /** The movement keys pan the map */
   override relayMove(dir: number) {
-    this.nextStep = Date.now() + 50;
+    this.nextStep = world.time + 0.5;
     const T = this.getTurf();
     if (!T) return;
     const [dx, dy] = dirOffset(dir);

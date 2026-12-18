@@ -98,7 +98,7 @@ test("hand to hand", async () => {
   assert.equal(b.getBruteLoss(), 10, "ten brute");
   // fifteen, less whatever the life ticks have recovered since
   assert.ok(b.getStaminaLoss() > 10 && b.getStaminaLoss() <= 15, "and half again in stamina");
-  assert.ok(b.knockdownUntil > Date.now() && said(/knocked .* down!/), "knocked down");
+  assert.ok(b.knockdownUntil > world.time && said(/knocked .* down!/), "knocked down");
   const stamina = b.getStaminaLoss();
   Math.random = () => 0;
   b.attackHand(a);
@@ -128,11 +128,11 @@ test("hand to hand", async () => {
   b.attackHand(a);
   assert.ok(!b.pulling && said(/broken .* grip on/), "their grip broken");
   dog.qdel();
-  assert.ok(b.knockdownUntil <= Date.now(), "still standing");
+  assert.ok(b.knockdownUntil <= world.time, "still standing");
   Math.random = () => 0;
   b.attackHand(a);
   Math.random = r;
-  assert.ok(b.knockdownUntil > Date.now() && said(/has pushed/), "pushed down");
+  assert.ok(b.knockdownUntil > world.time && said(/has pushed/), "pushed down");
   assert.equal(b.getTurf(), at(1, 0), "where they were");
   b.setKnockdown(0);
   b.updateMobility();

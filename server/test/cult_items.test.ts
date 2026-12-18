@@ -32,7 +32,7 @@ test("cult items", async () => {
   const blade = world.spawn<any>("/obj/item/melee/cultblade", at(1));
   crew.putInHands(blade);
   blade.attack(cultist, crew);
-  assert.ok(!crew.isHolding(blade) && crew.paralyzedUntil > Date.now(), "shoved away");
+  assert.ok(!crew.isHolding(blade) && crew.paralyzedUntil > world.time, "shoved away");
   assert.ok(crew.getBruteLoss() > 0, "and cut");
   crew.paralyzedUntil = 0;
 
@@ -102,7 +102,7 @@ test("cult items", async () => {
   cultist.unequip(spear, true);
   spear.forceMove(at(1));
   spear.throwImpact(crew, cultist);
-  assert.ok(spear.destroyed && crew.paralyzedUntil > Date.now(), "shattered and stunned");
+  assert.ok(spear.destroyed && crew.paralyzedUntil > world.time, "shattered and stunned");
   assert.ok(!cultist.actions.some((a: any) => a.name === "Bloody Bond") && !bond.owner, "the bond is gone");
   crew.paralyzedUntil = 0;
 

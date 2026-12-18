@@ -222,7 +222,7 @@ export class Tourettes extends Mutation {
   override synchronizerCoeff = 1;
   override onLife() {
     const owner = this.owner!;
-    if (prob(10 * getMutationSynchronizer(this)) && owner.stat === Stat.Conscious && !(owner.stunnedUntil > Date.now())) {
+    if (prob(10 * getMutationSynchronizer(this)) && owner.stat === Stat.Conscious && !(owner.stunnedUntil > world.time)) {
       owner.stun(200);
       if (rand(1, 3) === 1) runEmote(owner, "twitch", false);
       else owner.say(`${prob(50) ? ";" : ""}${pick(["SHIT", "PISS", "FUCK", "CUNT", "COCKSUCKER", "MOTHERFUCKER", "TITS"])}`);
@@ -504,7 +504,7 @@ export class ExtraStun extends Mutation {
   override onLife() {
     const owner = this.owner!;
     if (world.time <= this.stunCooldown) return;
-    const now = Date.now();
+    const now = world.time;
     const knockdown = Math.max(0, owner.knockdownUntil - now);
     const stun = Math.max(0, owner.stunnedUntil - now);
     if (knockdown || stun) {
@@ -1560,7 +1560,7 @@ defineStatus({
   },
   tick(s) {
     const owner = s.owner;
-    owner.stunnedUntil = Math.max(owner.stunnedUntil, Date.now()) + 100;
+    owner.stunnedUntil = Math.max(owner.stunnedUntil, world.time) + 1;
     owner.updateMobility();
     const T = owner.getTurf()?.getStep(s.data.direction as number);
     if (T) owner.forceMove(T);

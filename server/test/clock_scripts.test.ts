@@ -125,7 +125,7 @@ test("clockwork scripts", async () => {
   s.intent = "help";
   assert.ok(cc.clockState.vitality > vit, "vitality from the blow");
   spear.throwImpact(crew);
-  assert.ok(spear.destroyed && binding.cooldown > Date.now(), "thrown and broken, reforming");
+  assert.ok(spear.destroyed && binding.cooldown > world.time, "thrown and broken, reforming");
 
   // The judicial visor's marker: belligerent now, a blast later
   const victim = human(4, "victim");

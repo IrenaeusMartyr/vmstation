@@ -37,7 +37,7 @@ test("multi-z", async () => {
   H.forceMove(hole);
   assert.equal(H.getTurf(), below, "a person falls too");
   assert.ok(Math.abs(H.getBruteLoss() - 10 ** 1.5) < 0.1, `and lands hard: ${H.getBruteLoss()}`);
-  assert.ok(H.knockdownUntil > Date.now(), "knocked down");
+  assert.ok(H.knockdownUntil > world.time, "knocked down");
 
   // Flying things don't fall
   const flier = world.spawn<any>("/mob/living/simple_animal/bot/secbot", null);

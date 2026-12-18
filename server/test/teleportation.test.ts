@@ -60,7 +60,7 @@ test("teleportation", async () => {
   assert.equal(baton.status, 1, "on");
   officer.intent = Intent.Help;
   baton.attack(perp, officer);
-  assert.ok(perp.paralyzedUntil > Date.now(), "paralyzed");
+  assert.ok(perp.paralyzedUntil > world.time, "paralyzed");
   assert.ok(perp.stuttering > 0, "stuttering");
   baton.cell.charge = baton.hitcost;
   const victim2 = human(b);
@@ -69,7 +69,7 @@ test("teleportation", async () => {
   // Off, it only prods
   const prodded = human(b);
   baton.attack(prodded, officer);
-  assert.ok(prodded.paralyzedUntil <= Date.now(), "luckily it was off");
+  assert.ok(prodded.paralyzedUntil <= world.time, "luckily it was off");
 
   // A cell too small for a hit is refused; a screwdriver takes the cell out
   const empty = world.spawn<any>("/obj/item/melee/baton", b);

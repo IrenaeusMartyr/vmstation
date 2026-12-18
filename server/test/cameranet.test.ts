@@ -61,7 +61,7 @@ test("camera net", async () => {
 
   // Moving with acceleration covers more ground
   ai.sprint = 50;
-  ai.cooldown = Date.now() + 1000;
+  ai.cooldown = world.time + 10;
   const before = eye.x;
   ai.aiMove(4);
   assert.equal(eye.x, before + 3, "three steps at full sprint");

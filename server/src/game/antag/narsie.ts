@@ -4,7 +4,7 @@
 // living thing she touches either joins her as a Harvester or is dust.
 import type { Obj } from "../../engine/obj";
 import { Trait } from "../../engine/traits";
-import { deltimer } from "../../engine/datum";
+import { deltimer, sleep, globalProc } from "../../engine/datum";
 import { playCinematic } from "../cinematic";
 import { world } from "../../engine/world";
 import { soundToPlayingPlayers } from "../../engine/sound";
@@ -116,7 +116,7 @@ export function narsieAct(a: Atom, force = false, ignoreMobs = false, probabilit
 }
 
 /** From the alarm to the ending: 12 seconds, which tests don't wait out */
-const CULT_ENDING_DELAY = process.env.VMSTATION_ENV === "testing" ? 12 : 12_000;
+const CULT_ENDING_DELAY = 120;
 
 /** /mob/living/narsie_act(): a soul for the Geometer, and a Harvester (or a body for the hungry constructs) */
 function narsieActLiving(l: Living): boolean {
@@ -148,7 +148,7 @@ function narsieActLiving(l: Living): boolean {
     if (n.souls === n.soulGoal && !n.resolved) {
       n.resolved = true;
       soundToPlayingPlayers("sound/machines/alarm.ogg");
-      setTimeout(() => cultEnding(false), CULT_ENDING_DELAY);
+      globalProc.addTimer(() => cultEnding(false), CULT_ENDING_DELAY);
     }
   }
   const t = l.getTurf();
@@ -313,20 +313,19 @@ export class CultNarsie extends NarsieLarge {
     void this.beginTheEnd();
   }
   async beginTheEnd() {
-    const wait = (ds: number) => new Promise((r) => setTimeout(r, ds * (process.env.VMSTATION_ENV === "testing" ? 1 : 100)));
-    await wait(50);
+    await sleep(50);
     priorityAnnounce("An acausal dimensional event has been detected in your sector. Event has been flagged EXTINCTION-CLASS. Directing all available assets toward simulating solutions. SOLUTION ETA: 60 SECONDS.", "Central Command Higher Dimensional Affairs", "sound/misc/airraid.ogg");
-    await wait(500);
+    await sleep(500);
     priorityAnnounce("Simulations on acausal dimensional event complete. Deploying solution package now. Deployment ETA: ONE MINUTE. ", "Central Command Higher Dimensional Affairs");
-    await wait(50);
+    await sleep(50);
     setSecurityLevel("delta");
     SSshuttle.registerHostileEnvironment(this);
     SSshuttle.lockdown = true;
-    await wait(600);
+    await sleep(600);
     if (this.resolved) return;
     this.resolved = true;
     soundToPlayingPlayers("sound/machines/alarm.ogg");
-    setTimeout(() => cultEnding(true), CULT_ENDING_DELAY);
+    globalProc.addTimer(() => cultEnding(true), CULT_ENDING_DELAY);
   }
   override qdel() {
     if (cultNarsie === this) cultNarsie = null;

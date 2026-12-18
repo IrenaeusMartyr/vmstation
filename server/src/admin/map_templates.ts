@@ -24,6 +24,7 @@ import { SSshuttle } from "../game/shuttle/emergency";
 import { AwayGateway, theGateway } from "../game/machinery/gateway";
 import { spiralRangeTurfs } from "../game/explosion";
 import { R_ADMIN, R_DEBUG, R_FUN } from "./rights";
+import { globalProc } from "../engine/datum";
 
 const MAPS = path.join(DATA, "maps");
 const usrKey = (p: Player) => keyName(p.mob ?? p.userkey);
@@ -240,7 +241,7 @@ async function loadAwayMission(p: Player) {
   // Link station gate with away gate and remove wait time
   if (theGateway) {
     theGateway.awaygate = [...world.instancesOf(AwayGateway)].find((G) => G.z === awayLevel.z) ?? null;
-    theGateway.wait = Date.now();
+    theGateway.wait = world.time;
   }
 }
 
@@ -281,9 +282,9 @@ async function checkBombImpacts(p: Player) {
     else if (dist < heavy) [T.color, T.maptext] = ["#ffff00", "Heavy"];
     else if (dist < light) [T.color, T.maptext] = ["#0000ff", "Light"];
   }
-  setTimeout(() => {
+  globalProc.addTimer(() => {
     for (const T of wipe) [T.color, T.maptext] = [null, null];
-  }, 10_000);
+  }, 100);
 }
 
 addVerb({ name: "map_template_load", label: "Map template - Place", category: "Debug", rights: R_DEBUG, run: (p) => mapTemplatePlace(p) });

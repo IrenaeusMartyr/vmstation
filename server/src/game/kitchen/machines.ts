@@ -91,7 +91,7 @@ export class Gibber extends Machinery {
   }
   relaymove() {
     this.goOut();
-    return 500;
+    return 5;
   }
   /** attack_hand(): a grab puts the pulled carbon in; otherwise it starts gibbing */
   override attackHand(user: Mob): boolean {

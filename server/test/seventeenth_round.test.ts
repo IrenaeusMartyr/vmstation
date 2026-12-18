@@ -45,7 +45,7 @@ test("seventeenth round", async () => {
 
   // Three seconds of holding on, at once
   const holdOn = async () => {
-    H.tickDoAfters(Date.now() + 5000);
+    H.tickDoAfters(world.time + 50);
     await sleep(0);
     await sleep(0);
   };

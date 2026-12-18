@@ -34,6 +34,7 @@ import { Fullscreen } from "../../engine/fullscreen";
 import { BODY_ZONE_CHEST, parseZone, ranZone } from "./bodyparts";
 import { gameOptions } from "../gamemodes/game_options";
 import { BODYTEMP_NORMAL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_START_MAX, NUTRITION_LEVEL_START_MIN } from "./species_defines";
+import { TICK_LAG } from "../../engine/datum";
 
 /** One alert on the HUD */
 export type AlertEntry = NonNullable<HudPacket["alerts"]>[number];
@@ -609,7 +610,7 @@ export class Living extends Mob {
       this.death();
       return;
     }
-    const now = Date.now();
+    const now = world.time;
     if (this.unconsciousUntil > now || this.sleepingUntil > now || this.suffocated() || (this.health <= HEALTH_THRESHOLD_FULLCRIT && !this.hasTrait(Trait.NoHardCrit)) || this.hasTrait(Trait.DeathComa)) {
       this.stat = Stat.Unconscious;
     } else if (this.health <= this.critThreshold && !this.hasTrait(Trait.NoSoftCrit)) {
@@ -656,7 +657,7 @@ export class Living extends Mob {
   /** update_mobility(): whether it lies down, and at what angle; those who can't use their hands drop what they hold */
   override updateMobility() {
     this.mobilityMoveCleared = false;
-    const now = Date.now();
+    const now = world.time;
     const buckleLying = this.buckledTo?.buckleLying ?? -1;
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && this.stat === Stat.Conscious && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
@@ -697,7 +698,7 @@ export class Living extends Mob {
   }
 
   override incapacitated(ignoreRestraints = false, ignoreGrab = false) {
-    const now = Date.now();
+    const now = world.time;
     if (this.stat !== Stat.Conscious) return true;
     if (this.stasisFrom) return true;
     if (this.stunnedUntil > now || this.isParalyzed() || this.unconsciousUntil > now || this.sleepingUntil > now) return true;
@@ -707,7 +708,7 @@ export class Living extends Mob {
 
   override canMove() {
     if (!super.canMove()) return false;
-    const now = Date.now();
+    const now = world.time;
     if (this.stunnedUntil > now || this.isParalyzed() || this.unconsciousUntil > now || this.sleepingUntil > now) return false;
     if (this.immobilizedUntil > now) return false;
     if (this.stasisFrom) return false;
@@ -720,7 +721,7 @@ export class Living extends Mob {
   /** mob/living/experience_pressure_difference(): bracing against walls or anchored things beside you helps */
   override experiencePressureDifference(pressureDifference: number, direction: number, pressureResistanceProbDelta = 0) {
     if (this.buckledTo) return;
-    if (this.client && this.nextStep >= Date.now() + 100) pressureResistanceProbDelta -= 30;
+    if (this.client && this.nextStep >= world.time + 1) pressureResistanceProbDelta -= 30;
     if (this.hasLimbs) {
       for (const side of [-90, 90]) {
         const T = this.getTurf()?.getStep(turnDir(direction, side));
@@ -790,12 +791,12 @@ export class Living extends Mob {
   stunAbsorption = new Map<string, { endTime: number; priority: number; absorbed: number; message: string; selfMessage: string; examine: string }>();
   addStunAbsorption(key: string, durationDs: number, priority: number, message = "", selfMessage = "", examine = "") {
     const old = this.stunAbsorption.get(key);
-    this.stunAbsorption.set(key, { endTime: durationDs === Infinity ? Infinity : Date.now() + durationDs * 100, priority, absorbed: old && old.endTime > Date.now() ? old.absorbed : 0, message, selfMessage, examine });
+    this.stunAbsorption.set(key, { endTime: durationDs === Infinity ? Infinity : world.time + durationDs, priority, absorbed: old && old.endTime > world.time ? old.absorbed : 0, message, selfMessage, examine });
   }
   /** stun_absorb_check(): the highest priority active ward takes the stun */
   absorbStun(ds: number) {
     let best: { endTime: number; priority: number; absorbed: number; message: string; selfMessage: string } | null = null;
-    const now = Date.now();
+    const now = world.time;
     for (const a of this.stunAbsorption.values()) if (a.endTime > now && (!best || a.priority > best.priority)) best = a;
     if (!best) return false;
     best.absorbed += ds;
@@ -813,13 +814,13 @@ export class Living extends Mob {
   stun(ds: number, ignoreCanstun = false) {
     if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
-    this.stunnedUntil = Math.max(this.stunnedUntil, Date.now() + ds * 100);
+    this.stunnedUntil = Math.max(this.stunnedUntil, world.time + ds);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   /** IsStun() || IsParalyzed() end a do_after */
   protected override doAfterStunned(): boolean {
-    const now = Date.now();
+    const now = world.time;
     return this.stunnedUntil > now || this.isParalyzed();
   }
 
@@ -902,7 +903,7 @@ export class Living extends Mob {
     world.events.emit("livingStatusKnockdown", this, ds);
     if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
-    this.knockdownUntil = Math.max(this.knockdownUntil, Date.now() + ds * 100);
+    this.knockdownUntil = Math.max(this.knockdownUntil, world.time + ds);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
@@ -911,25 +912,25 @@ export class Living extends Mob {
   immobilizedUntil = 0;
   immobilize(ds: number, ignoreCanstun = false) {
     if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
-    this.immobilizedUntil = Math.max(this.immobilizedUntil, Date.now() + ds * 100);
+    this.immobilizedUntil = Math.max(this.immobilizedUntil, world.time + ds);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   paralyze(ds: number, ignoreCanstun = false) {
     if ((this.hasTrait(Trait.StunImmune) && !ignoreCanstun) || this.absorbStun(ds)) return;
     if (ds > 0) world.events.emit("mobStunned", this, ds);
-    this.paralyzedUntil = Math.max(this.paralyzedUntil, Date.now() + ds * 100);
+    this.paralyzedUntil = Math.max(this.paralyzedUntil, world.time + ds);
     this.updateMobility();
     this.addTimer(() => this.updateMobility(), ds + 1);
   }
   /** IsParalyzed(): a carbon too exhausted to keep going counts, unless told otherwise */
   isParalyzed(_includeStamcrit = true): boolean {
-    return this.paralyzedUntil > Date.now();
+    return this.paralyzedUntil > world.time;
   }
   /** AdjustAllImmobility(): shortens (or lengthens) every running stun, knockdown, immobilization and paralysis */
   adjustAllImmobility(ds: number) {
-    const now = Date.now();
-    const adjust = (until: number) => (until > now ? Math.max(now, until + ds * 100) : until);
+    const now = world.time;
+    const adjust = (until: number) => (until > now ? Math.max(now, until + ds) : until);
     this.stunnedUntil = adjust(this.stunnedUntil);
     this.knockdownUntil = adjust(this.knockdownUntil);
     this.immobilizedUntil = adjust(this.immobilizedUntil);
@@ -946,8 +947,8 @@ export class Living extends Mob {
   sleepingUntil = 0;
   sleeping(ds: number, ignoreCanstun = false) {
     if (this.hasTrait(Trait.SleepImmune) && !ignoreCanstun) return;
-    const until = Date.now() + ds * 100;
-    if (this.sleepingUntil > Date.now()) this.sleepingUntil = Math.max(until, this.sleepingUntil);
+    const until = world.time + ds;
+    if (this.sleepingUntil > world.time) this.sleepingUntil = Math.max(until, this.sleepingUntil);
     else if (ds > 0) {
       this.sleepingUntil = until;
       world.events.emit("fellAsleep", this);
@@ -956,11 +957,11 @@ export class Living extends Mob {
     this.addTimer(() => this.updateStat(), ds + 1);
   }
   isSleeping() {
-    return this.sleepingUntil > Date.now();
+    return this.sleepingUntil > world.time;
   }
   /** AmountSleeping(): deciseconds of sleep left */
   amountSleeping() {
-    return Math.max(0, Math.ceil((this.sleepingUntil - Date.now()) / 100));
+    return Math.max(0, Math.ceil((this.sleepingUntil - world.time)));
   }
 
   // ---- screen alerts (throw_alert/clear_alert) ----
@@ -1022,7 +1023,7 @@ export class Living extends Mob {
   }
   unconscious(ds: number, ignoreCanstun = false) {
     if (this.hasTrait(Trait.SleepImmune) && !ignoreCanstun) return;
-    this.unconsciousUntil = Math.max(this.unconsciousUntil, Date.now() + ds * 100);
+    this.unconsciousUntil = Math.max(this.unconsciousUntil, world.time + ds);
     this.updateStat();
     this.addTimer(() => this.updateStat(), ds + 1);
   }
@@ -1095,7 +1096,7 @@ export class Living extends Mob {
     this.traits.add(Trait.FakeDeath, source);
     this.traits.add(Trait.DeathComa, source);
     this.tod = stationTimeTimestamp(world.time);
-    this.timeOfDeath = Date.now();
+    this.timeOfDeath = world.time;
     this.updateStat();
   }
   cureFakedeath(source: string) {
@@ -1286,20 +1287,20 @@ export class Living extends Mob {
 
   /** Adds deciseconds to a timed state that is running, or starts it with the given proc */
   private adjustTimed(key: "stunnedUntil" | "knockdownUntil" | "immobilizedUntil" | "paralyzedUntil", ds: number, start: (ds: number) => void) {
-    const now = Date.now();
+    const now = world.time;
     if (this[key] > now) {
-      this[key] = Math.max(now, this[key] + ds * 100);
+      this[key] = Math.max(now, this[key] + ds);
       this.updateMobility();
     } else if (ds > 0) start(ds);
   }
   /** Sets the time left on a timed state, ending it at zero */
   private setTimed(key: "stunnedUntil" | "knockdownUntil" | "immobilizedUntil" | "paralyzedUntil", ds: number, start: (ds: number) => void) {
-    const now = Date.now();
+    const now = world.time;
     if (ds <= 0) {
       if (this[key] > now) this[key] = now;
       this.updateMobility();
     } else if (this[key] > now) {
-      this[key] = now + ds * 100;
+      this[key] = now + ds;
       this.updateMobility();
     } else start(ds);
   }
@@ -1346,42 +1347,42 @@ export class Living extends Mob {
   /** AdjustUnconscious() */
   adjustUnconscious(ds: number) {
     if (this.hasTrait(Trait.StunImmune)) return;
-    const now = Date.now();
+    const now = world.time;
     if (this.unconsciousUntil > now) {
-      this.unconsciousUntil = Math.max(now, this.unconsciousUntil + ds * 100);
+      this.unconsciousUntil = Math.max(now, this.unconsciousUntil + ds);
       this.updateStat();
     } else if (ds > 0) this.unconscious(ds);
   }
   /** SetUnconscious() */
   setUnconscious(ds: number) {
     if (this.hasTrait(Trait.StunImmune)) return;
-    const now = Date.now();
+    const now = world.time;
     if (ds <= 0) {
       if (this.unconsciousUntil > now) this.unconsciousUntil = now;
       this.updateStat();
     } else if (this.unconsciousUntil > now) {
-      this.unconsciousUntil = now + ds * 100;
+      this.unconsciousUntil = now + ds;
       this.updateStat();
     } else this.unconscious(ds);
   }
   /** AdjustSleeping() */
   adjustSleeping(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;
-    const now = Date.now();
+    const now = world.time;
     if (this.sleepingUntil > now) {
-      this.sleepingUntil = Math.max(now, this.sleepingUntil + ds * 100);
+      this.sleepingUntil = Math.max(now, this.sleepingUntil + ds);
       this.updateStat();
     } else if (ds > 0) this.sleeping(ds);
   }
   /** SetSleeping() */
   setSleeping(ds: number) {
     if (this.hasTrait(Trait.SleepImmune)) return;
-    const now = Date.now();
+    const now = world.time;
     if (ds <= 0) {
       if (this.sleepingUntil > now) this.sleepingUntil = now;
       this.updateStat();
     } else if (this.sleepingUntil > now) {
-      this.sleepingUntil = now + ds * 100;
+      this.sleepingUntil = now + ds;
       this.updateStat();
     } else this.sleeping(ds);
   }
@@ -1422,7 +1423,7 @@ export class Living extends Mob {
   override death(gibbed = false) {
     if (this.stat === Stat.Dead) return;
     this.stat = Stat.Dead;
-    this.timeOfDeath = Date.now();
+    this.timeOfDeath = world.time;
     this.tod = stationTimeTimestamp(world.time);
     log(LogCategory.Attack, `${this.userkey ?? "npc"}/${this.realName || this.name} died at ${this.x},${this.y},${this.z}`);
     // living/death(): everything that was happening to the body stops (drugs, nausea, sleep, the shakes), and the
@@ -2398,10 +2399,10 @@ export class Living extends Mob {
 
   /** client/Move(): the checks that can stop a step, confusion that turns it, and the walking cadence */
   override relayMove(direct: number): void {
-    const now = Date.now();
+    const now = world.time;
     const oldMoveDelay = this.nextStep;
     // Move() can be called several times a tick
-    this.nextStep = now + 50;
+    this.nextStep = now + TICK_LAG;
     if (!this.loc || !direct) return;
     if (this.notransform) return;
     if (this.stat === Stat.Dead) {
@@ -2429,10 +2430,10 @@ export class Living extends Mob {
     }
     if (!this.canMove()) return;
     if (!this.loc.isTurf()) {
-      // In a locker, a mech, a vent: it decides, and can say how long until the next move
+      // In a locker, a mech, a vent: it decides, and can say how long (in deciseconds) until the next move
       const holder = this.loc as Atom & { relaymove?(user: Mob, dir: number): unknown };
       const delay = holder.relaymove ? holder.relaymove(this, direct) : holder.refuseMove(this);
-      this.nextStep = now + (typeof delay === "number" ? delay : 500);
+      this.nextStep = now + (typeof delay === "number" ? delay : 5);
       return;
     }
     // Process_Spacemove() and anything else with a say (notransform cinematics, holocalls, paralysed legs)
@@ -2441,7 +2442,7 @@ export class Living extends Mob {
     if (pre.blocked) return;
     // We are now going to move; a key held through the delay keeps the cadence
     const addDelay = this.movementDelay();
-    this.nextStep = oldMoveDelay + (addDelay * MOVEMENT_DELAY_BUFFER_DELTA + MOVEMENT_DELAY_BUFFER) * 100 > now ? oldMoveDelay : now;
+    this.nextStep = oldMoveDelay + addDelay * MOVEMENT_DELAY_BUFFER_DELTA + MOVEMENT_DELAY_BUFFER > now ? oldMoveDelay : now;
     const oldloc = this.loc;
     if (this.confused) {
       let newdir = 0;
@@ -2454,8 +2455,8 @@ export class Living extends Mob {
     const moved = this.step(direct);
     // Diagonal steps take twice as long
     const delay = direct & (direct - 1) && this.loc === n ? addDelay * 2 : addDelay;
-    this.nextStep += delay * 100;
-    this.glideMs = Math.max(50, this.nextStep - now);
+    this.nextStep += delay;
+    this.glideMs = Math.max(TICK_LAG, this.nextStep - now) * 100;
     if (moved && this.throwing) this.throwing.finalize(false);
     for (const O of this.userMovementHooks) O.interceptUserMove(direct, this, n, oldloc);
     // Walking backwards while dragging something heavy
@@ -2470,11 +2471,11 @@ export class Living extends Mob {
     // Don't autoresist passive grabs if we're grabbing them too
     if (puller === this.pulling && puller.grabState === GRAB_PASSIVE) return false;
     if (this.incapacitated(true)) {
-      this.nextStep = Date.now() + 1000;
+      this.nextStep = world.time + 10;
       return true;
     }
     if (this.restrained(true)) {
-      this.nextStep = Date.now() + 1000;
+      this.nextStep = world.time + 10;
       this.toChat("<span class='warning'>You're restrained! You can't move!</span>");
       return true;
     }
@@ -2500,7 +2501,7 @@ export class Living extends Mob {
     }
     this.adjustStaminaLoss(rand(8, 15));
     this.visibleMessage(`<span class='danger'>${escapeHtml(this.name)} struggles as they fail to break free of ${escapeHtml(puller.name)}'s grip!</span>`);
-    if (movingResist && this.client) this.nextStep = Date.now() + 2000;
+    if (movingResist && this.client) this.nextStep = world.time + 20;
     return true;
   }
 
@@ -2556,7 +2557,7 @@ export class Living extends Mob {
       }
     }
     this.glideMs = 100;
-    this.nextStep = Date.now() + 100;
+    this.nextStep = world.time + 1;
   }
 
   /** can_be_held: whether this can be picked up and held */
@@ -2567,7 +2568,7 @@ export class Living extends Mob {
    * counts), not stunned, paralyzed, choked or restrained, and with an arm
    */
   get mobilityItem(): boolean {
-    const now = Date.now();
+    const now = world.time;
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || this.stat === Stat.SoftCrit) && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
     return !this.isParalyzed() && this.stunnedUntil <= now && conscious && !chokehold && !this.restrained() && this.getNumArms() > 0;
@@ -2579,7 +2580,7 @@ export class Living extends Mob {
    */
   get mobilityMove(): boolean {
     if (this.mobilityMoveCleared) return false;
-    const now = Date.now();
+    const now = world.time;
     const softcrit = this.stat === Stat.SoftCrit;
     const conscious = this.unconsciousUntil <= now && this.sleepingUntil <= now && (this.stat === Stat.Conscious || softcrit) && !this.hasTrait(Trait.DeathComa);
     const chokehold = !!this.pulledBy && (this.pulledBy as Living).grabState >= GRAB_NECK;
@@ -2705,7 +2706,7 @@ export class Living extends Mob {
 
   /** can_resist(): off cooldown and not incapacitated by anything but restraints */
   canResist(): boolean {
-    return !(this.nextMove > Date.now() || this.incapacitated(true));
+    return !(this.nextMove > world.time || this.incapacitated(true));
   }
 
   /** The resist verb: break a grab, get unbuckled, out of a container, stop, drop and roll, or out of restraints */
@@ -2722,7 +2723,7 @@ export class Living extends Mob {
       this.resistGrab();
       return;
     }
-    const now = Date.now();
+    const now = world.time;
     // unbuckling yourself
     if (this.buckledTo && this.lastSpecial <= now) this.resistBuckle();
     // Breaking out of a container (Locker, sleeper, cryo...)

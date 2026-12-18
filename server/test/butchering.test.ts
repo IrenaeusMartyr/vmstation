@@ -163,7 +163,7 @@ test("butchering and jousting", async () => {
   Math.random = r;
   assert.equal(victim.getBruteLoss(), 6, "two per tile");
   assert.ok(!victim.buckledTo && !chair.buckledMobs.includes(victim), "knocked off the chair");
-  assert.ok(victim.paralyzedUntil > Date.now(), "and down");
+  assert.ok(victim.paralyzedUntil > world.time, "and down");
   // Turning loses the charge, and dropping it stops the count
   mount.step(1);
   assert.equal(joust.currentTileCharge, 1, "a new direction starts over");

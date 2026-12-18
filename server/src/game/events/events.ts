@@ -9,6 +9,7 @@ import { escapeHtml } from "../../engine/atom";
 import { resolvedVars, typeExists } from "../../engine/typetree";
 import { Stat } from "../../engine/mob";
 import { Subsystem, Master } from "../../controllers/master";
+import { sleep } from "../../engine/datum";
 import { SSticker } from "../ticker";
 import { priorityAnnounce, messageAdmins } from "../announce";
 import { deadchatBroadcast } from "../speech";
@@ -35,7 +36,7 @@ import { prompts } from "../input";
 import { R_FUN } from "../../admin/rights";
 import type { Player } from "../../net/player";
 import { ShuttleLoan } from "./shuttle_loan";
-import { RoundEvent, getActivePlayerCount, runningEvents } from "./round_event";
+import { RoundEvent, getActivePlayerCount, runningEvents, processRunningEvents } from "./round_event";
 import { gameOptions } from "../gamemodes/game_options";
 import { SSblackbox, FeedbackType } from "../blackbox";
 
@@ -445,17 +446,18 @@ export enum EventResult {
   Interrupted,
 }
 
-/** The minutes between random events, before Summon Events speeds them up */
-const DEFAULT_FREQUENCY_LOWER = 5;
-const DEFAULT_FREQUENCY_UPPER = 10;
-/** The admins' ten seconds to cancel a random event, in milliseconds */
-const CANCEL_WINDOW_MS = 10_000;
+/** The deciseconds between random events, before Summon Events speeds them up: 3 to 10 minutes */
+const DEFAULT_FREQUENCY_LOWER = 1800;
+const DEFAULT_FREQUENCY_UPPER = 6000;
+/** The admins' ten seconds to cancel a random event */
+const CANCEL_WINDOW = 100;
 
 class EventSubsystem extends Subsystem {
   override name = "events";
   /** The default wait: two seconds */
   override wait = 20;
   override priority = 95;
+  /** scheduled: the world.time a random event can next be picked */
   nextEvent = 0;
   /** Each control's occurrences */
   counts = new Map<string, number>();
@@ -463,7 +465,7 @@ class EventSubsystem extends Subsystem {
   triggering = new Set<string>();
   /** Controls whose max_occurrences an EVENT_CANT_RUN set to 0 */
   cantRun = new Set<string>();
-  /** Summon Events: wizard events only, between these many minutes apart */
+  /** Summon Events: wizard events only, between these many deciseconds apart */
   wizardMode = false;
   frequencyLower = DEFAULT_FREQUENCY_LOWER;
   frequencyUpper = DEFAULT_FREQUENCY_UPPER;
@@ -476,7 +478,7 @@ class EventSubsystem extends Subsystem {
   /** toggleWizardmode() */
   toggleWizardmode(): void {
     this.wizardMode = !this.wizardMode;
-    const state = this.wizardMode ? `enabled, events will occur every ${this.frequencyLower} to ${this.frequencyUpper} minutes` : "disabled";
+    const state = this.wizardMode ? `enabled, events will occur every ${this.frequencyLower / 600} to ${this.frequencyUpper / 600} minutes` : "disabled";
     messageAdmins(`Summon Events has been ${state}!`);
     log(LogCategory.Game, `Summon Events was ${state}!`);
   }
@@ -489,24 +491,37 @@ class EventSubsystem extends Subsystem {
   /** summonevents(): the first casting turns wizard mode on, every later one makes events come faster */
   summonEvents() {
     if (!this.wizardMode) {
-      this.frequencyLower = 1;
-      this.frequencyUpper = 5;
-      this.wizardMode = true;
+      // 1 to 5 minutes
+      this.frequencyLower = 600;
+      this.frequencyUpper = 3000;
+      this.toggleWizardmode();
     } else {
-      this.frequencyUpper = Math.max(this.frequencyLower, this.frequencyUpper - 1);
-      messageAdmins(`Summon Events intensifies, events will now occur every ${this.frequencyLower} to ${this.frequencyUpper} minutes.`);
+      // The upper bound falls a minute each time, making the average time between events lessen
+      this.frequencyUpper -= 600;
+      if (this.frequencyUpper < this.frequencyLower) this.frequencyUpper = this.frequencyLower;
+      this.reschedule();
+      messageAdmins(`Summon Events intensifies, events will now occur every ${this.frequencyLower / 600} to ${this.frequencyUpper / 600} minutes.`);
       log(LogCategory.Game, "Summon Events was increased!");
+      return;
     }
-    this.nextEvent = Date.now() + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
+    this.reschedule();
   }
+
+  /** reschedule(): the world.time to pick the next random event at */
+  reschedule() {
+    this.nextEvent = world.time + rand(this.frequencyLower, Math.max(this.frequencyLower, this.frequencyUpper));
+  }
+
+  /** fire(): a random event when it's time, then every running event's tick */
   override fire() {
     if (SSticker.phase !== "playing") return;
-    const now = Date.now();
-    if (!this.nextEvent) this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
-    if (now < this.nextEvent) return;
-    this.nextEvent = now + rand(this.frequencyLower, this.frequencyUpper) * 60_000;
-    void this.runRandom();
+    if (this.nextEvent <= world.time) {
+      void this.runRandom();
+      this.reschedule();
+    }
+    processRunningEvents();
   }
+
 
   /** canSpawnEvent(): occurrences, earliest start, wizard mode, players, game mode lists, holiday and its own checks */
   canSpawnEvent(e: EventControl, playersAmt: number, gamemode: string) {
@@ -514,7 +529,7 @@ class EventSubsystem extends Subsystem {
     const maxOccurrences = this.cantRun.has(e.id) ? 0 : Number(v.maxOccurrences ?? e.maxOccurrences ?? 20);
     if ((this.counts.get(e.id) ?? 0) >= maxOccurrences) return false;
     const earliestDs = Math.ceil((v.earliestStart !== undefined ? Number(v.earliestStart) : (e.earliest ?? 0) * 600) * gameOptions.eventsMinTimeMul);
-    if (earliestDs >= (Date.now() - SSticker.roundStartedAt) / 100) return false;
+    if (earliestDs >= (world.time - SSticker.roundStartTime)) return false;
     if (!!(v.wizardevent ?? e.wizard) !== this.wizardMode) return false;
     if (playersAmt < Math.ceil(Number(v.minPlayers ?? e.minPlayers ?? 0) * gameOptions.eventsMinPlayersMul)) return false;
     const black = Array.isArray(v.gamemodeBlacklist) ? (v.gamemodeBlacklist as unknown[]).map(String) : [];
@@ -579,7 +594,7 @@ class EventSubsystem extends Subsystem {
       const link = `<a href='#' data-action='ui' data-ui='eventcontrol' data-act='cancel' data-id='${escapeHtml(e.id)}'>CANCEL</a>`;
       log(LogCategory.Admin, `Random Event triggering in 10 seconds: ${e.name}`);
       for (const p of world.clients()) if (p.isAdmin()) p.toChat(`<span class='admin'><span class='prefix'>ADMIN LOG:</span> <span class='message'>Random Event triggering in 10 seconds: ${escapeHtml(e.name)} (${link})</span></span>`, ChatType.Admin);
-      await new Promise((resolve) => setTimeout(resolve, CANCEL_WINDOW_MS));
+      await sleep(CANCEL_WINDOW);
       if (!this.canSpawnEvent(e, getActivePlayerCount(true, true, true), SSticker.mode?.configTag ?? "")) {
         messageAdmins(`Second pre-condition check for ${e.name} failed, skipping...`);
         return EventResult.Interrupted;
@@ -638,14 +653,8 @@ class EventSubsystem extends Subsystem {
       console.warn(`event ${e.id} failed`, err);
       return;
     }
+    // SSevents processes it from its next fire
     if (hold) await hold(E);
-    // Cancelled while it was held
-    if (!runningEvents.has(E)) return;
-    try {
-      E.process();
-    } catch (err) {
-      console.warn(`event ${e.id} failed`, err);
-    }
   }
 }
 
@@ -655,9 +664,9 @@ world.events.on("roundStart", () => {
   SSevents.counts.clear();
   SSevents.cantRun.clear();
   SSevents.triggering.clear();
-  SSevents.nextEvent = 0;
   SSevents.wizardMode = false;
   SSevents.resetFrequency();
+  SSevents.reschedule();
   eventWeightSets.clear();
 });
 

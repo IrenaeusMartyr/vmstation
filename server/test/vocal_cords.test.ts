@@ -32,7 +32,7 @@ test("vocal cords", async () => {
   insertOrgan(god, cords, null);
   assert.strictEqual(getOrgan(god, "vocal_cords"), cords);
   livingSay(god, ":x stop");
-  assert.ok(crew.stunnedUntil > Date.now(), "stunned");
+  assert.ok(crew.stunnedUntil > world.time, "stunned");
   assert.ok(cords.nextCommand > world.time, "on cooldown");
   // Naming someone focuses the command on them
   const cd = voiceOfGod("JOE HURT", god, null);

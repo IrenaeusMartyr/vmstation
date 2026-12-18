@@ -14,6 +14,7 @@ import { Living } from "../mobs/living";
 import { Chasm, Lava } from "../turfs/turfs";
 import { getLine, pick, prob, rand } from "../util";
 import { Megafauna } from "./megafauna";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const BDM = "/mob/living/simple_animal/hostile/megafauna/blood_drunk_miner";
@@ -24,7 +25,6 @@ const DASH_COOLDOWN = 15;
 const CLICK_CD_MELEE = 8;
 const CLICK_CD_RANGE = 4;
 
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const dist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /** is_blocked_turf(T, exclude_mobs = TRUE): solid, or something dense that isn't a mob on it */
@@ -85,7 +85,7 @@ export class BloodDrunkMiner extends Megafauna {
   /** adjustHealth(): being hurt holds off its next attack, but only briefly */
   override adjustHealth(amount: number, update = true, forced = false): number {
     const adjustment = amount * 0.1;
-    if (Date.now() + adjustment * 100 > this.nextMove) this.changeNextMove(adjustment);
+    if (world.time + adjustment > this.nextMove) this.changeNextMove(adjustment);
     return super.adjustHealth(amount, update, forced);
   }
 

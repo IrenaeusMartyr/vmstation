@@ -14,6 +14,7 @@ import { AI, BorgNotify, Cyborg, robotize } from "../mobs/silicon";
 import { Cell } from "../power/cell";
 import type { Turf } from "../../engine/turf";
 import { log, LogCategory } from "../../log";
+import { sleep } from "../../engine/datum";
 
 /** /mob/living/simple_animal/hostile/mimic/copy/machine: a machine overridden by the AI */
 export class MachineMimic extends CopyMimic {
@@ -125,7 +126,7 @@ export class Transformer extends Machinery {
     H.emote("scream");
     // Hurt the human, but don't try to kill them
     H.adjustBruteLoss(Math.max(0, 80 - H.getBruteLoss()));
-    await new Promise((r) => setTimeout(r, 500));
+    await sleep(5);
     this.usePowerOnce(5000);
     const R = robotize(H);
     if (!R) return;
@@ -146,7 +147,7 @@ export class Transformer extends Machinery {
   /** unlock_new_robot() */
   async unlockNewRobot(R: Cyborg) {
     this.playSound("sound/machines/ping.ogg", 50, false);
-    await new Promise((r) => setTimeout(r, 3000));
+    await sleep(30);
     if (R.destroyed) return;
     R.setLockdown(false);
     R.notifyAi(BorgNotify.NewBorg);

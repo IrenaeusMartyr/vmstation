@@ -30,7 +30,7 @@ import { investigateLog, InvestigateSubject, keyName, areaCoord } from "../inves
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const CARDINALS = [1, 2, 4, 8];
 /** world.time in deciseconds */
-const now = () => Date.now() / 100;
+const now = () => world.time;
 
 export class HydroTray extends Machinery {
   override type = "/obj/machinery/hydroponics";

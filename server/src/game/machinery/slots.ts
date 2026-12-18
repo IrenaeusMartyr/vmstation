@@ -7,6 +7,7 @@ import { registerType } from "../../engine/registry";
 import type { Turf } from "../../engine/turf";
 import { initial, subtypesOf } from "../../engine/typetree";
 import { world } from "../../engine/world";
+import { deltimer, TimerFlag } from "../../engine/datum";
 import { log, LogCategory } from "../../log";
 import { priorityAnnounce } from "../announce";
 import { doSparks } from "../effects/effects";
@@ -241,15 +242,14 @@ export class SlotMachine extends Computer implements UIHost {
     this.working = true;
     this.spinning.fill(true);
     this.updateIcon();
-    const spinner = setInterval(() => {
-      if (this.destroyed) return clearInterval(spinner);
+    const spinner = this.addTimer(() => {
       this.reels.forEach((reel, i) => this.spinning[i] && (reel.unshift(turnReel()), reel.pop()));
       updateUIs(this);
-    }, 200);
+    }, 2, TimerFlag.Loop | TimerFlag.Stoppable);
     // The reels stop one after another, and the prize comes once the last has
     this.reels.forEach((_, i) => this.addTimer(() => (this.spinning[i] = false), SPIN_TIME - REEL_DEACTIVATE_DELAY * (this.reels.length - i)));
     this.addTimer(() => {
-      clearInterval(spinner);
+      deltimer(spinner);
       this.working = false;
       this.givePrizes(theName, user);
       this.updateIcon();

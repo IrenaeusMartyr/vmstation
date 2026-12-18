@@ -133,7 +133,7 @@ export class Leaper extends JungleMob {
     this.faceAtom(A);
     this.target = A;
     if (!this.loc?.isTurf()) return;
-    if (this.nextMove > Date.now()) return;
+    if (this.nextMove > world.time) return;
     if (this.hopping) return;
     if (A instanceof Living && A.incapacitated()) {
       this.bellyFlop();

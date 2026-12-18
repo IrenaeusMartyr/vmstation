@@ -7,7 +7,7 @@
 // wipes out all organic life on the station if the AI survives its countdown. It can also shunt its core processes
 // into a hacked APC, leaving a copy that speaks with its voice.
 import type { Countdown } from "../effects/countdown";
-import { deltimer, globalProc } from "../../engine/datum";
+import { deltimer, globalProc, sleep } from "../../engine/datum";
 import { world } from "../../engine/world";
 import { playSoundLocal, soundToPlayingPlayers } from "../../engine/sound";
 import { escapeHtml } from "../../engine/atom";
@@ -187,7 +187,6 @@ class NukeStationAction extends MalfAction {
   /** set_us_up_the_bomb() */
   async setUsUpTheBomb() {
     const owner = this.ownerAI;
-    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     const gone = () => !owner || owner.destroyed;
     const sound = (f: string) => owner.client?.playSoundLocal({ file: f, volume: 50 });
     owner.toChat("<span class='small boldannounce'>run -o -a 'selfdestruct'</span>");
@@ -315,7 +314,7 @@ export class DoomsdayDevice extends Machinery {
   /** detonate(): everything organic on the station is torn atom from atom */
   async detonate() {
     soundToPlayingPlayers("sound/machines/alarm");
-    await new Promise((r) => setTimeout(r, 10_000));
+    await sleep(100);
     for (const L of [...world.mobs]) {
       if (!(L instanceof Living)) continue;
       const T = L.getTurf();

@@ -75,7 +75,7 @@ test("defibrillators", async () => {
 
   // Too long dead, and a space suit in the way
   patient.death();
-  patient.timeOfDeath = Date.now() - 901 * 1000;
+  patient.timeOfDeath = world.time - 901 * 10;
   seen.length = 0;
   await paddles.attack(patient, doc);
   assert.ok(seen.some((m) => m.includes("Resuscitation failed - Body has decayed for too long.")));

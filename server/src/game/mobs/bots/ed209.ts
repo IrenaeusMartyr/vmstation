@@ -21,8 +21,8 @@ import { log, LogCategory } from "../../../log";
 import { pick, prob } from "../../util";
 
 /** AmountParalyzed() and IsStun(), in deciseconds */
-const amountParalyzed = (L: Living) => Math.max(0, (L.paralyzedUntil - Date.now()) / 100);
-const isStun = (L: Living) => L.stunnedUntil > Date.now();
+const amountParalyzed = (L: Living) => Math.max(0, (L.paralyzedUntil - world.time));
+const isStun = (L: Living) => L.stunnedUntil > world.time;
 
 let pendingName = "";
 let pendingLasercolor = "";

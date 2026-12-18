@@ -696,7 +696,7 @@ export class Larva extends Alien {
   override type = "/mob/living/carbon/alien/larva";
   amountGrown = 0;
   maxGrown = 100;
-  timeOfBirth = Date.now();
+  timeOfBirth = world.time;
   override initialize() {
     super.initialize();
     this.mobSize = 1;
@@ -743,7 +743,7 @@ export class Larva extends Alien {
     if (this.stat === Stat.Dead) this.iconState = `larva${state}_dead`;
     else if (this.handcuffed || this.legcuffed) this.iconState = `larva${state}_cuff`;
     else if (this.lying) this.iconState = `larva${state}_sleep`;
-    else if (this.stunnedUntil > Date.now()) this.iconState = `larva${state}_stun`;
+    else if (this.stunnedUntil > world.time) this.iconState = `larva${state}_stun`;
     else this.iconState = `larva${state}`;
   }
   override rotateOnLying = false;
@@ -929,7 +929,7 @@ export function attackAlien(A: Atom, M: Alien) {
         let damage = rand(15, 30);
         if (damage >= 25) {
           damage = rand(20, 40);
-          if ((A.unconsciousUntil - Date.now()) / 100 < 300) A.unconscious(rand(200, 300));
+          if ((A.unconsciousUntil - world.time) < 300) A.unconscious(rand(200, 300));
           A.visibleMessage(`<span class='danger'>${e(M.name)} wounds ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} wounds you!</span>`);
         } else A.visibleMessage(`<span class='danger'>${e(M.name)} slashes ${e(A.name)}!</span>`, `<span class='userdanger'>${e(M.name)} slashes you!</span>`);
         let zone = ranZone(M.zoneSelected);
@@ -1043,7 +1043,7 @@ function alienAttackAlien(T: Alien, M: Alien) {
     case Intent.Help:
       T.setResting(false, true);
       for (const k of ["stunnedUntil", "knockdownUntil", "immobilizedUntil", "paralyzedUntil", "unconsciousUntil"] as const) T[k] = Math.max(0, T[k] - 6000);
-      T.sleepingUntil = Math.max(0, T.sleepingUntil - 10000);
+      T.sleepingUntil = Math.max(0, T.sleepingUntil - 100);
       T.updateMobility();
       T.visibleMessage(`<span class='notice'>${e(M.name)} nuzzles ${e(T.name)} trying to wake ${pronounThem(T)} up!</span>`);
       return;

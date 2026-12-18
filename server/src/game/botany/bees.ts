@@ -134,7 +134,7 @@ export class Bee extends PoisonAnimal {
     this.target = null;
     removeWanted(this, HYDROPONICS);
     H.recentBeeVisit = true;
-    setTimeout(() => (H.recentBeeVisit = false), BEE_TRAY_RECENT_VISIT * 100);
+    H.addTimer(() => (H.recentBeeVisit = false), BEE_TRAY_RECENT_VISIT);
     const growth = this.health;
     H.adjustHealth(growth * 0.5);
     if (prob(BEE_POLLINATE_PEST_CHANCE)) H.adjustPests(-10);

@@ -23,7 +23,7 @@ type Crawler = Living & { ventcrawlLayer?: number; lastPlayedVent?: number };
 export async function handleVentcrawl(L: Crawler, A: Atom | null) {
   if (!L.ventcrawler || (A && !L.adjacent(A))) return;
   if (L.stat !== Stat.Conscious) return L.toChat("<span class='warning'>You must be conscious to do this!</span>");
-  const now = Date.now();
+  const now = world.time;
   if (L.stunnedUntil > now || L.isParalyzed()) return L.toChat("<span class='warning'>You can't vent crawl while you're stunned!</span>");
   if (L.restrained()) return L.toChat("<span class='warning'>You can't vent crawl while you're restrained!</span>");
   if (L.buckledMobs.length) return L.toChat("<span class='warning'>You can't vent crawl with other creatures on you!</span>");

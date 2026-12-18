@@ -75,7 +75,7 @@ test("the supermatter theft kit and the bluespace locator", async (t) => {
     assert.ok(!html.includes("unnamed one"));
     assert.ok(html.includes("Joe Tider-north-weak"), html);
     V.stat = 3;
-    V.timeOfDeath = Date.now() - 11 * 60_000;
+    V.timeOfDeath = world.time - 11 * 600;
     L.uiAct(H, "refresh");
     assert.ok(!L.uiData().html.includes("Joe Tider"), "dead for over ten minutes");
     L.uiAct(H, "temp");

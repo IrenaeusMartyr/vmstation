@@ -41,6 +41,7 @@ import { errorCache } from "./runtimes";
 import { atomArg, mobArg, yes } from "./random_verbs";
 import { R_ADMIN, R_DEBUG, R_FUN } from "./rights";
 import { viewVariablesOf } from "./view_variables";
+import { globalProc } from "../engine/datum";
 
 const usrName = (p: Player) => (p.mob ? keyName(p.mob) : p.userkey);
 const tally = (name: string) => SSblackbox.recordFeedback(FeedbackType.Tally, "admin_verb", 1, name);
@@ -389,7 +390,7 @@ async function startSinglo(p: Player) {
     F.startFields();
     F.updateIcon();
   }
-  setTimeout(() => {
+  globalProc.addTimer(() => {
     for (const G of world.instancesOf(SingularityGen)) {
       if (!G.anchored) continue;
       const S = world.spawn<Singularity>("/obj/singularity", G.getTurf(), { startingEnergy: 50 });
@@ -402,7 +403,7 @@ async function startSinglo(p: Player) {
       S.gravPull = 0;
       S.dissipate = 0;
     }
-  }, 3000);
+  }, 30);
   for (const Rad of world.instancesOf(RadCollector)) {
     if (!Rad.anchored) continue;
     if (!Rad.loadedTank) {

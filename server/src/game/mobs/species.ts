@@ -1065,7 +1065,7 @@ export class Species {
   /** disarm(): pushed to the floor, or made to lose what they're pulling or holding, or nothing. Nobody is moved */
   disarm(user: Human, target: Human): boolean {
     if (this.preempted(user, target, Intent.Disarm)) return false;
-    if (user.resting || user.knockdownUntil > Date.now()) return false;
+    if (user.resting || user.knockdownUntil > world.time) return false;
     if (user === target) return false;
     user.doAttackAnimation(target, null, ATTACK_EFFECT_DISARM);
     if (target.slots.w_uniform) world.events.emit("touched", target.slots.w_uniform, user, null);

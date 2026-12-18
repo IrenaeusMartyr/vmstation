@@ -18,26 +18,26 @@ test("flash", async () => {
   const flash = world.spawn<any>("/obj/item/assembly/flash/handheld", at(5, 5));
   sec.putInHands(flash);
   flash.attack(perp, sec);
-  assert.ok(perp.paralyzedUntil > Date.now() + 7000, "blinded and down");
+  assert.ok(perp.paralyzedUntil > world.time + 70, "blinded and down");
   assert.ok(perp.confused > 0, "confused");
 
   const shaded = world.spawn<any>("/mob/living/carbon/human", at(4, 5));
   shaded.equipToSlot(world.spawn<any>("/obj/item/clothing/glasses/sunglasses", at(4, 5)), "glasses", true);
   world.time += 100;
   flash.attack(shaded, sec);
-  assert.ok(!(shaded.paralyzedUntil > Date.now()), "sunglasses");
+  assert.ok(!(shaded.paralyzedUntil > world.time), "sunglasses");
 
   // An area flash: confusion, but no stun
   const bystander = world.spawn<any>("/mob/living/carbon/human", at(5, 7));
   world.time += 100;
   flash.attackSelf(sec);
-  assert.ok(bystander.confused > 0 && !(bystander.paralyzedUntil > Date.now()), "dazzled");
+  assert.ok(bystander.confused > 0 && !(bystander.paralyzedUntil > world.time), "dazzled");
 
   // A cyborg's sensors overload
   const borg = world.spawn<any>("/mob/living/silicon/robot", at(6, 6));
   world.time += 100;
   flash.attack(borg, sec);
-  assert.ok(borg.paralyzedUntil > Date.now(), "overloaded");
+  assert.ok(borg.paralyzedUntil > world.time, "overloaded");
 
   // Hammered without rest, it burns out
   for (let i = 0; i < 60 && !flash.burntOut; i++) flash.tryUseFlash();

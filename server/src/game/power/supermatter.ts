@@ -6,7 +6,7 @@
 import { BulletAct, EmpProtect } from "../../engine/atom";
 import { LoopingSound } from "../looping_sound";
 import { world } from "../../engine/world";
-import { TimerFlag, type TimerId } from "../../engine/datum";
+import { TimerFlag, type TimerId, sleep } from "../../engine/datum";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
 import { Intent, MessageType } from "../../engine/mob";
@@ -262,7 +262,6 @@ export class Supermatter extends PowerMachine {
     this.causalityField = true;
     this.updateIcon();
     this.smSay(`${this.emergencyAlert} The supermatter has reached critical integrity failure. Emergency causality destabilization field has been activated.`, false);
-    const sleep = () => new Promise((r) => setTimeout(r, 1000));
     for (let i = SUPERMATTER_COUNTDOWN_TIME; i >= 0; i -= 10) {
       if (this.destroyed) return;
       if (this.damage < this.explosionPoint) {
@@ -273,11 +272,11 @@ export class Supermatter extends PowerMachine {
         return;
       }
       if (i % 50 !== 0 && i > 50) {
-        await sleep();
+        await sleep(10);
         continue;
       }
       this.smSay(i > 50 ? `${i / 10} seconds remain before gravitational resonance cascade.` : `${i / 10}...`, false);
-      await sleep();
+      await sleep(10);
     }
     if (!this.destroyed) this.explode();
   }
@@ -420,7 +419,7 @@ export class Supermatter extends PowerMachine {
     }
 
     if (this.damage > this.warningPoint) {
-      const now = Date.now() / 100;
+      const now = world.time;
       if ((now - this.lastwarning) / 10 >= WARNING_DELAY) {
         this.alarm();
         if (this.damage > this.emergencyPoint) {

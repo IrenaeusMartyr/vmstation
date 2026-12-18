@@ -166,7 +166,7 @@ export class FoilHat extends Clothing {
     if (!(target instanceof Human) || !this.paranoia || target.slots.head !== this) return;
     this.paranoia.qdel();
     this.paranoia = null;
-    if (target.unconsciousUntil <= Date.now()) target.toChat("<span class='warning'>Your zealous conspirationism rapidly dissipates as the donned hat warps up into a ruined mess. All those theories starting to sound like nothing but a ridicolous fanfare.</span>");
+    if (target.unconsciousUntil <= world.time) target.toChat("<span class='warning'>Your zealous conspirationism rapidly dissipates as the donned hat warps up into a ruined mess. All those theories starting to sound like nothing but a ridicolous fanfare.</span>");
   }
 }
 registerType("/obj/item/clothing/head/foilhat", FoilHat);

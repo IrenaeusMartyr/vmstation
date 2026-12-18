@@ -48,7 +48,7 @@ test("service items and misc tools", async () => {
   assert.ok(pie.destroyed, "pie splatted");
   assert.ok(b.creamed, "target creamed");
   assert.ok(at(8, 5).contents.some((o: any) => o.isType("/obj/effect/decal/cleanable/food/pie_smudge")), "smudge left");
-  assert.ok(b.paralyzedUntil > Date.now(), "knocked off their feet");
+  assert.ok(b.paralyzedUntil > world.time, "knocked off their feet");
   world.events.emit("cleanAct", b, 3);
   assert.ok(!b.creamed, "washed off");
 

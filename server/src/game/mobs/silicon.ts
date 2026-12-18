@@ -4,7 +4,7 @@ import { IonTrail } from "../effects/trail_follow";
 import { BulletAct, COMBAT_MESSAGE_RANGE, EmpProtect } from "../../engine/atom";
 import type { Projectile } from "../combat/weapons";
 import { Fullscreen } from "../../engine/fullscreen";
-import { type TimerId } from "../../engine/datum";
+import { type TimerId, sleep, globalProc } from "../../engine/datum";
 import { logLawChange } from "../../admin/secrets_logs";
 import type { HudPacket } from "@vmstation/shared";
 import { dirOffset } from "@vmstation/shared";
@@ -325,7 +325,7 @@ export class Silicon extends Living {
       this.alarmTypesClear[type] = (this.alarmTypesClear[type] ?? 0) + 1;
     }
     if (inCooldown) return;
-    setTimeout(() => {
+    this.addTimer(() => {
       if (this.destroyed) return;
       const showLink = `<a href='#' data-action='ui' data-ui='ai' data-act='showalerts'>[Show Alerts]</a>`;
       if (this.alarmsToShow.length < 5) for (const msg of this.alarmsToShow) this.toChat(msg);
@@ -350,7 +350,7 @@ export class Silicon extends Living {
       this.alarmsToClear = [];
       for (const k of Object.keys(this.alarmTypesShow)) this.alarmTypesShow[k] = 0;
       for (const k of Object.keys(this.alarmTypesClear)) this.alarmTypesClear[k] = 0;
-    }, 3000);
+    }, 30);
   }
   /** triggerAlarm(): silicons other than the AI ignore them unless they override this */
   triggerAlarm(_cls: string, _A: Area, _O: unknown, _source: Atom): boolean {
@@ -578,33 +578,32 @@ export class Silicon extends Living {
   async statelaws(force = false) {
     const { speak } = await import("../speech");
     const L = this.laws;
-    const sleep = () => new Promise((r) => setTimeout(r, 1000));
     const say = (t: string) => speak(this, `${this.radiomod} ${t}`);
     say("Current Active Laws:");
     let number = 1;
-    await sleep();
+    await sleep(10);
     for (let i = 0; i < (L.devillaws?.length ?? 0); i++) {
       if (force || this.devillawcheck[i] === "Yes") {
         say(`666. ${L.devillaws![i]}`);
-        await sleep();
+        await sleep(10);
       }
     }
     if (L.zeroth && (force || this.lawcheck[0] === "Yes")) {
       say(`0. ${L.zeroth}`);
-      await sleep();
+      await sleep(10);
     }
     for (let i = 0; i < (L.hacked?.length ?? 0); i++) {
       const law = L.hacked![i];
       if (law.length && (force || this.hackedcheck[i] === "Yes")) {
         say(`${ionnum()}. ${law}`);
-        await sleep();
+        await sleep(10);
       }
     }
     for (let i = 0; i < L.ion.length; i++) {
       const law = L.ion[i];
       if (law.length && (force || this.ioncheck[i] === "Yes")) {
         say(`${ionnum()}. ${law}`);
-        await sleep();
+        await sleep(10);
       }
     }
     for (const law of L.inherent) {
@@ -612,7 +611,7 @@ export class Silicon extends Living {
       if (force || this.lawcheck[number] === "Yes") {
         say(`${number}. ${law}`);
         number++;
-        await sleep();
+        await sleep(10);
       }
     }
     for (const law of L.supplied) {
@@ -620,7 +619,7 @@ export class Silicon extends Living {
       if (this.lawcheck.length >= number + 1 && (force || this.lawcheck[number] === "Yes")) {
         say(`${number}. ${law}`);
         number++;
-        await sleep();
+        await sleep(10);
       }
     }
   }
@@ -1019,7 +1018,7 @@ export class AI extends Silicon implements SpeechComposer {
     // Uploaded to an exosuit: client/Move() relays to remote_control before AIMove()
     if (this.remoteControl) return super.relayMove(dir);
     this.aiMove(dir);
-    this.nextStep = Date.now() + 50;
+    this.nextStep = world.time + 0.5;
   }
 
   /** client/AIMove(): each keypress moves the eye a step per 20 sprint, accelerating while the keys are held */
@@ -1029,7 +1028,7 @@ export class AI extends Silicon implements SpeechComposer {
     const initial = 10;
     const maxSprint = 50;
     // Three seconds without moving resets the sprint
-    if (this.cooldown && this.cooldown < Date.now()) this.sprint = initial;
+    if (this.cooldown && this.cooldown < world.time) this.sprint = initial;
     for (let i = 0; i < Math.max(this.sprint, initial); i += 20) {
       const t = eye.getTurf();
       if (!t) break;
@@ -1037,7 +1036,7 @@ export class AI extends Silicon implements SpeechComposer {
       const step = world.turfAt(t.x + dx, t.y + dy, t.z);
       if (step) eye.setEyeLoc(step);
     }
-    this.cooldown = Date.now() + 500;
+    this.cooldown = world.time + 5;
     if (this.acceleration) this.sprint = Math.min(this.sprint + 0.5, maxSprint);
     else this.sprint = initial;
     if (!this.tracking) this.cameraFollow = null;
@@ -1163,9 +1162,9 @@ export class AI extends Silicon implements SpeechComposer {
 
   /** ClickOn(): the AI clicks things it can see, with its own shift/ctrl/alt meanings */
   override clickOn(A: Atom, params: ClickParams) {
-    const now = Date.now();
+    const now = world.time;
     if (now <= this.nextClick) return;
-    this.nextClick = now + 100;
+    this.nextClick = now + 1;
     if (!this.canInteractWith(A)) return;
     if (this.multicamOn) {
       const T = A.getTurf();
@@ -1437,7 +1436,6 @@ export class AI extends Silicon implements SpeechComposer {
 
   /** start_RestorePowerRoutine(): find the APC and hack its power port to bring the power back */
   async startRestorePowerRoutine() {
-    const sleep = (ds: number) => new Promise((r) => setTimeout(r, ds * 100));
     this.toChat("Backup battery online. Scanners, camera, and radio interface offline. Beginning fault-detection.");
     await sleep(50);
     let T = this.getTurf();
@@ -1617,7 +1615,7 @@ export class AI extends Silicon implements SpeechComposer {
           this.tracking = false;
           return;
         }
-        setTimeout(step, 1000);
+        globalProc.addTimer(step, 10);
         return;
       }
       cameraticks = 0;
@@ -1628,7 +1626,7 @@ export class AI extends Silicon implements SpeechComposer {
         this.cameraFollow = null;
         return;
       }
-      setTimeout(step, 1000);
+      globalProc.addTimer(step, 10);
     };
     step();
   }
@@ -1804,7 +1802,7 @@ export class AI extends Silicon implements SpeechComposer {
     }
     world.events.emit("aiDied", this);
     this.shutOffDoomsdayDevice();
-    if (this.explosive) setTimeout(() => explosion(this.getTurf(), 3, 6, 12, 15), 1000);
+    if (this.explosive) globalProc.addTimer(() => explosion(this.getTurf(), 3, 6, 12, 15), 10);
     if (this.userkey) world.events.emit("aiStatusDisplays", "bsod");
     const card = this.loc;
     if (card?.isType("/obj/item/aicard/aitater")) card.iconState = "aitater-404";
@@ -2417,7 +2415,7 @@ export class Cyborg extends Silicon {
   }
   override buildOverlays() {
     const o: Overlay[] = [];
-    const now = Date.now();
+    const now = world.time;
     // Not dead, not stunned
     if (this.module && this.stat !== Stat.Dead && !(this.unconsciousUntil > now || this.stunnedUntil > now || this.isParalyzed() || this.lowPowerMode)) {
       const key = this.module.specialLightKey ? this.module.specialLightKey : this.module.cyborgBaseIcon;
@@ -2682,7 +2680,7 @@ export class Cyborg extends Silicon {
         this.death();
         return;
       }
-      const now = Date.now();
+      const now = world.time;
       if (this.unconsciousUntil > now || this.stunnedUntil > now || this.knockdownUntil > now || this.isParalyzed() || this.oxyLoss > this.maxHealth * 0.5) {
         if (this.stat === Stat.Conscious) {
           this.stat = Stat.Unconscious;
@@ -3165,9 +3163,9 @@ export class Cyborg extends Silicon {
   // ---- clicking (_onclick/cyborg.dm) ----
   /** ClickOn(): no range limit on attack_robot(), as it's basically an AI click, but tools need to be in reach */
   override clickOn(A: Atom, params: ClickParams) {
-    const now = Date.now();
+    const now = world.time;
     if (now <= this.nextClick) return;
-    this.nextClick = now + 100;
+    this.nextClick = now + 1;
     if (this.checkClickIntercept(params, A)) return;
     if (this.stat || this.lockcharge || this.isParalyzed() || this.stunnedUntil > now || this.unconsciousUntil > now) return;
     if (params.shift && params.ctrl) return this.ctrlShiftClickOn(A);

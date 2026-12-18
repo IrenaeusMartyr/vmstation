@@ -31,6 +31,7 @@ import { isCultist } from "../antag/cult";
 import { religion } from "../religion/religion";
 import { Bee } from "../botany/bees";
 import { fingerprintsLast } from "../forensics";
+import { globalProc } from "../../engine/datum";
 
 const RX = "/datum/chemical_reaction/";
 const STABILIZING_AGENT = "/datum/reagent/stabilizing_agent";
@@ -44,7 +45,7 @@ const getDist = (a: Atom, b: Atom) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y
 /** get_hearers_in_view() */
 const hearers = (range: number, T: Atom) => world.mobsInView(T, range);
 /** sleep(): the rest of an on_reaction() that waits a while first */
-const sleep = (ds: number, fn: () => void) => setTimeout(fn, ds * 100);
+const sleep = (ds: number, fn: () => void) => globalProc.addTimer(fn, ds);
 
 // ---- shared helpers that other effects also use ----
 

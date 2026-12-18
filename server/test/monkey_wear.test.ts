@@ -87,7 +87,7 @@ test("monkeys, traps and forcefields", async (t) => {
     V.mind = { antagDatums: [{ isType: (p: string) => p === "/datum/antagonist/fugitive" }] };
     set.lastTrigger = -1000;
     set.crossed(V);
-    assert.ok(trap.loc === at(20, 5) && set.loc === trap && call.startsWith("Fugitive has triggered") && V.paralyzedUntil > Date.now());
+    assert.ok(trap.loc === at(20, 5) && set.loc === trap && call.startsWith("Fugitive has triggered") && V.paralyzedUntil > world.time);
   });
 
   await t.test("the hivebot beacon and forcefields", () => {

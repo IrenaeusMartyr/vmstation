@@ -22,6 +22,7 @@ import { airOf, airUpdate } from "../atmos/air";
 import { SSobj } from "../../controllers/subsystems";
 import { addSimpleRotation, Rotation } from "../components/simple_rotation";
 import { addFingerprint, transferFingerprints } from "../forensics";
+import { sleep } from "../../engine/datum";
 
 const e = escapeHtml;
 const N = 1, S = 2, E = 4, W = 8, NE = 5, NW = 9, SE = 6, SW = 10;
@@ -34,7 +35,6 @@ export function turn(dir: number, angle: number) {
   const steps = ((Math.round(angle / 45) % 8) + 8) % 8;
   return CCW[(i + steps) % 8];
 }
-const sleep = (ds: number) => new Promise<void>((r) => setTimeout(r, ds * 100));
 const GRAB_AGGRESSIVE = 1;
 
 const STATION_TUBE_OPEN = 0;
@@ -257,7 +257,7 @@ export class TransitTubeStation extends TransitTube {
   }
   /** launch_pod() */
   async launchPod() {
-    if (this.launchCooldown >= Date.now()) return false;
+    if (this.launchCooldown >= world.time) return false;
     const pod = podsAt(this.loc).find((p) => !p.moving);
     if (!pod) return false;
     this.podMoving = true;
@@ -276,7 +276,7 @@ export class TransitTubeStation extends TransitTube {
     this.podMoving = true;
     this.addTimer(async () => {
       if (this.reverseLaunch) pod.dir = this.tubeDirs[0];
-      this.launchCooldown = Date.now() + this.cooldownDelay * 100;
+      this.launchCooldown = world.time + this.cooldownDelay;
       this.openAnimation();
       await sleep(8);
       this.podMoving = false;
@@ -399,10 +399,10 @@ export class TransitTubePod extends Structure {
   }
   /** relaymove(): choose a way to go, or climb out of an open station */
   relaymove(m: Mob, direction: number) {
-    if (!m.client || this.moving) return 500;
+    if (!m.client || this.moving) return 5;
     const station = tubesAt(this.loc).find((t): t is TransitTubeStation => t instanceof TransitTubeStation);
     if (station) {
-      if (station.podMoving) return 500;
+      if (station.podMoving) return 5;
       if (direction === turn(station.boardingDir, 180)) {
         if (station.openStatus === STATION_TUBE_OPEN) {
           m.forceMove(this.loc);
@@ -412,13 +412,13 @@ export class TransitTubePod extends Structure {
         this.dir = direction;
         void station.launchPod();
       }
-      return 500;
+      return 5;
     }
     for (const tt of tubesAt(this.loc)) if (tt.tubeDirs.includes(this.dir) && tt.hasExit(direction)) {
       this.dir = direction;
       break;
     }
-    return 500;
+    return 5;
   }
   override destroy() {
     this.emptyPod();

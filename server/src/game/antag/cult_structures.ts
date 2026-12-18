@@ -19,7 +19,7 @@ import { Stack, newStack } from "../items/items";
 import { beam } from "../effects/beam";
 import { registerUI } from "../ui";
 import { log, LogCategory } from "../../log";
-import { getEdgeTargetTurf, pick, timeText, circleViewTurfs } from "../util";
+import { getEdgeTargetTurf, pick, displayTimeText, circleViewTurfs } from "../util";
 import { dirTo } from "@vmstation/shared";
 import type { Atom } from "../../engine/atom";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
@@ -144,7 +144,7 @@ export class CultStructure extends Structure {
     out.push(`<span class='notice'>${e(this.name)} is ${this.anchored ? "" : "not "}secured to the floor.</span>`);
     if (isCultist(user) || user instanceof Observer) {
       out.push(`<span class='cult'>It is at <b>${Math.floor((this.objIntegrity * 100) / this.maxIntegrity)}%</b> stability.</span>`);
-      if (this.cooldownUntil > Date.now()) out.push(`<span class='cult italic'>The magic in ${e(this.name)} is too weak, it will be ready to use again in ${timeText(this.cooldownUntil - Date.now())}.</span>`);
+      if (this.cooldownUntil > world.time) out.push(`<span class='cult italic'>The magic in ${e(this.name)} is too weak, it will be ready to use again in ${displayTimeText(this.cooldownUntil - world.time)}.</span>`);
     }
     return out;
   }
@@ -183,8 +183,8 @@ export class CultStructure extends Structure {
       user.toChat(`<span class='cult italic'>You need to anchor ${e(this.name)} to the floor with your dagger first.</span>`);
       return true;
     }
-    if (this.cooldownUntil > Date.now()) {
-      user.toChat(`<span class='cult italic'>The magic in ${e(this.name)} is weak, it will be ready to use again in ${timeText(this.cooldownUntil - Date.now())}.</span>`);
+    if (this.cooldownUntil > world.time) {
+      user.toChat(`<span class='cult italic'>The magic in ${e(this.name)} is weak, it will be ready to use again in ${displayTimeText(this.cooldownUntil - world.time)}.</span>`);
       return true;
     }
     user.client?.openWindow({ id: `picker:cultstruct${this.id}`, kind: "picker", title: this.offerPrompt, width: 300, height: 220, data: { ui: "cultstructure", action: "make", arg: "choice", extra: { s: this.id }, options: this.offerings.map((o) => ({ id: o.id, name: o.name })) } });
@@ -193,8 +193,8 @@ export class CultStructure extends Structure {
   make(user: Mob, choice: string) {
     const o = this.offerings.find((x) => x.id === choice);
     const t = this.getTurf();
-    if (!o || !t || this.destroyed || !this.anchored || !user.adjacent(this) || (user instanceof Living && user.incapacitated()) || !isCultist(user) || this.cooldownUntil > Date.now()) return;
-    this.cooldownUntil = Date.now() + 240_000;
+    if (!o || !t || this.destroyed || !this.anchored || !user.adjacent(this) || (user instanceof Living && user.incapacitated()) || !isCultist(user) || this.cooldownUntil > world.time) return;
+    this.cooldownUntil = world.time + 2400;
     for (const p of o.paths) world.spawn(p, t);
     user.toChat(`<span class='cult italic'>${this.offerMessage(o.name)}</span>`);
     log(LogCategory.Game, `${user.userkey} took a ${o.name} from the ${this.name}`);
@@ -255,7 +255,7 @@ export class Pylon extends CultStructure {
     this.addTimer(() => this.pulse(), this.healDelay);
     if (!this.anchored || this.concealed) return;
     this.heal();
-    if (Date.now() >= this.nextCorrupt) this.corrupt();
+    if (world.time >= this.nextCorrupt) this.corrupt();
   }
   heal() {
     const t = this.getTurf();
@@ -289,7 +289,7 @@ export class Pylon extends CultStructure {
       if (n.isType("/turf/closed") || n.isType("/turf/open/space") || n.isType("/turf/open/lava") || n.isType("/turf/open/chasm") || !n.isType("/turf/open")) continue;
       valid.push(n);
     }
-    this.nextCorrupt = Date.now() + this.corruptDelay * 100;
+    this.nextCorrupt = world.time + this.corruptDelay;
     if (valid.length) {
       const T = pick(valid);
       if (T.isType("/turf/open/floor/plating")) T.placeOnTop("/turf/open/floor/engine/cult");

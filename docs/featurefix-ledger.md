@@ -672,6 +672,7 @@ The rounds up to the twelfth looked for what was missing. The eighteenth found t
 | [Twenty-fifth](#twenty-fifth-round) | Traits: what gives each trait, what takes it away and what asks about it. | ✅ |
 | [Twenty-sixth](#twenty-sixth-round) | Windows: the actions each window answers, the data it sends, and the links of the older browser windows. | ✅ |
 | [Twenty-seventh](#twenty-seventh-round) | Settings and logs: every entry of the original's configuration, and what the admins' logs and messages are told. | ✅ |
+| [Twenty-eighth](#twenty-eighth-round) | Game time: every timer, cooldown, delay and wait on `world.time`, as in the original, and the night shift removed. | ✅ |
 
 ## Twentieth round
 
@@ -762,7 +763,7 @@ Tested by `test/twenty_third_round.test.ts`.
 | What processes quickly | ✅ | Ocular wardens, brass skewers and pinpointers are on the fast subsystem, as in the original. |
 | Cooldown actions | ✅ | The regal rat's Coffer and Riot and the sentient disease's abilities are cooldown actions, with their cooldowns on their buttons. |
 | Spell cards | ✅ | They don't home. The original's lockon never gets a cursor position, so it never locks on. |
-| Timers | ➖ | Timers here run on the wall clock and the original's on `world.time`. They agree while the server keeps up. |
+| Timers | ✅ | On game time since the [twenty-eighth round](#twenty-eighth-round). |
 
 Tested by `test/twenty_third_round.test.ts`, `test/hostiles.test.ts`, `test/sentient_disease.test.ts`, `test/clock_scripts.test.ts` and `test/ticker.test.ts`.
 
@@ -801,3 +802,13 @@ Tested by `test/twenty_third_round.test.ts`.
 | The laser pointer and cat people | ➖ | There are no cat people. |
 
 Tested by `test/twenty_third_round.test.ts`.
+
+## Twenty-eighth round
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Timers on game time, like the original | ✅ | Timers ran on the real clock (`setTimeout`). `SStimer` is ported: a subsystem that runs every tick and fires the timers due by `world.time`, by time and then in the order they were made. Looping timers come round again `wait` after they ran, and only `TIMER_CLIENT_TIME` timers keep the real clock. The original's `sleep()`, `spawn()` and `stoplag()` are `sleep(deciseconds)`, a promise on a timer, in some 60 files. That covers cinematics, the supermatter countdown, the AI stating its laws, turrets popping up, the reboot countdown, ghost polls, the cult and Ratvar endings, the slot machine's reels and the AI's camera tracking. The admin verbs that wait (portal storms, the singularity setup, bomb impact markers, the adminhelp cooldown) do too. Kudzu processes on `SSobj` as in the original. The shortcuts the tests had in game code (a 30-second ghost poll in 0.3 s, a 12 ms cult ending, a 10 ms Ratvar win) are gone. When Ratvar rises the round now ends as in the original (`SSticker.force_ending`), not after an invented 30 seconds. |
+| Cooldowns, delays and waits on game time | ✅ | Stuns, knockdowns, sleep and unconsciousness, the click and move delays, breakout cooldowns, do_after, the time of death, status effects, moodlets and every item and machine cooldown were real-clock milliseconds. They are now `world.time` deciseconds, so they stop when the server lags as they did in the original. `SSticker.round_start_time` is the one round start, and the round duration, the breakfast moodlet, the meteor waves and the apocalypse rune count from it. The real clock is left to server plumbing (connections, bans, logs, the schedule) and to what the original reads with `world.timeofday`/`REALTIMEOFDAY`. Random events are picked every three to ten minutes again, as in the original (here it was five to ten), and Summon Events follows the original. |
+| Remove the night shift: the lights dimming from 19:30 to 07:30 "to stimulate the circadian rhythms of some species" | ✅ | Removed on purpose, though the original has it. Removed: the subsystem and its announcement, the APC's Night Shift Lighting switch, the lights' night shift brightness and colour, the `ENABLE_NIGHT_SHIFTS` setting, the admin secret and the MiniStation lights' night shift values. |
+
+Tested by `test/twenty_eighth_round.test.ts` and `test/station_name.test.ts`. The tests' game clock ticks every 50 ms as the server's does, and `test/helpers/game_time.ts` moves it on by however many deciseconds a test needs.

@@ -105,7 +105,7 @@ test("map templates, away missions and bomb impacts", async () => {
   assert.ok(world.levels.length > levels, "a new level");
   if (theGateway) {
     assert.equal(theGateway.awaygate?.z, world.levels[levels].z);
-    assert.ok(theGateway.wait <= Date.now());
+    assert.ok(theGateway.wait <= world.time);
   }
 
   // The PDA painter's verb

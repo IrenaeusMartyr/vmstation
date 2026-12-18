@@ -858,7 +858,7 @@ export class Stethoscope extends Clothing {
       if (heart) pulse = heart.beating ? "a healthy" : "<span class='danger'>an unstable</span>";
       if (lungs) breath = target.failedLastBreath || target.losebreath ? "<span class='danger'>strained</span>" : "healthy";
     }
-    if (target.stat === Stat.Dead && heart && Date.now() - target.timeOfDeath < DEFIB_TIME_LIMIT * 1000) pulse = "<span class='boldannounce'>a faint, fluttery</span>";
+    if (target.stat === Stat.Dead && heart && world.time - target.timeOfDeath < DEFIB_TIME_LIMIT * 10) pulse = "<span class='boldannounce'>a faint, fluttery</span>";
     const diagnosis = user.zoneSelected === "chest" ? `You hear ${pulse} pulse and ${breath} respiration.` : `You faintly hear ${pulse} pulse.`;
     const where = `${e(this.name)} against ${e(target.name)}'s ${parseZone(user.zoneSelected)}`;
     user.visibleMessage(`${e(user.name)} places ${where} and listens attentively.`, `<span class='notice'>You place ${where}. ${diagnosis}</span>`);

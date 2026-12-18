@@ -70,7 +70,7 @@ export function applyStatus(m: Living, id: string, ...args: unknown[]): StatusEf
   for (const s of list) {
     if (s.def.id !== id || type === "multiple") continue;
     if (type === "replace") { removeOne(s, false); break; }
-    if (type === "refresh") { if (def.duration !== -1) s.expires = Date.now() + def.duration * 100; return s; }
+    if (type === "refresh") { if (def.duration !== -1) s.expires = world.time + def.duration; return s; }
     return null;
   }
   const s: StatusEffect = { def, owner: m, expires: 0, nextTick: 0, data: {}, examineText: def.examineText ?? null };
@@ -80,8 +80,8 @@ export function applyStatus(m: Living, id: string, ...args: unknown[]): StatusEf
     return null;
   }
   const duration = typeof s.data.duration === "number" ? s.data.duration : def.duration;
-  s.expires = duration === -1 ? Infinity : Date.now() + duration * 100;
-  s.nextTick = Date.now() + (def.tickInterval ?? 10) * 100;
+  s.expires = duration === -1 ? Infinity : world.time + duration;
+  s.nextTick = world.time + (def.tickInterval ?? 10);
   ACTIVE.add(s);
   m.updateHud();
   return s;
@@ -128,7 +128,7 @@ class StatusSubsystem extends Subsystem {
   override wait = 2;
   override priority = 40;
   override fire() {
-    const now = Date.now();
+    const now = world.time;
     for (const s of [...ACTIVE]) {
       if (s.owner.destroyed) {
         ACTIVE.delete(s);
@@ -137,7 +137,7 @@ class StatusSubsystem extends Subsystem {
       }
       if (s.nextTick <= now) {
         s.def.tick?.(s);
-        s.nextTick = now + (s.def.tickInterval ?? 10) * 100;
+        s.nextTick = now + (s.def.tickInterval ?? 10);
       }
       if (s.expires <= now) removeOne(s);
     }

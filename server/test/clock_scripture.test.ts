@@ -123,7 +123,7 @@ test("clockwork scripture", async () => {
   assert.equal(slab.overlayState, null, "discharged");
   const bolt = world.spawn<any>("/obj/item/projectile/kindle", at(2));
   bolt.onHit(victim);
-  assert.ok(hasStatus(victim, "kindle") && victim.paralyzedUntil > Date.now(), "blinded and knocked down");
+  assert.ok(hasStatus(victim, "kindle") && victim.paralyzedUntil > world.time, "blinded and knocked down");
 
   // Sentinel's Compromise: brute and burn become half as much toxin
   const ally = human(1);

@@ -269,7 +269,7 @@ function buildRoundendReport(): string {
 function survivorReport(popcount: Popcount): string {
   const parts: string[] = [];
   if (SSticker.roundId) parts.push(`${FOURSPACES}Round ID: <b>${SSticker.roundId}</b>`);
-  parts.push(`${FOURSPACES}Shift Duration: <B>${displayTimeText((Date.now() - SSticker.roundStartedAt) / 100)}</B>`);
+  parts.push(`${FOURSPACES}Shift Duration: <B>${displayTimeText((world.time - SSticker.roundStartTime))}</B>`);
   parts.push(`${FOURSPACES}Station Integrity: <B>${SSticker.mode?.stationWasNuked ? "<span class='redtext'>Destroyed</span>" : `${popcount.stationIntegrity}%`}</B>`);
   const totalPlayers = SSticker.joinedPlayers.size;
   if (totalPlayers) {

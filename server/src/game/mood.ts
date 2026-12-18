@@ -20,7 +20,7 @@ export const MOOD_LEVEL_SAD1 = -3, MOOD_LEVEL_SAD2 = -7, MOOD_LEVEL_SAD3 = -15, 
 export const SANITY_MAXIMUM = 150, SANITY_GREAT = 125, SANITY_NEUTRAL = 100, SANITY_DISTURBED = 75, SANITY_UNSTABLE = 50, SANITY_CRAZY = 25, SANITY_INSANE = 0;
 const MINOR_INSANITY_PEN = 5, MAJOR_INSANITY_PEN = 10;
 
-interface EventDef { name: string; description: string; moodChange: number; timeoutMs: number; hidden: boolean; specialScreenObj: string | null; specialScreenReplace: boolean }
+interface EventDef { name: string; description: string; moodChange: number; timeout: number; hidden: boolean; specialScreenObj: string | null; specialScreenReplace: boolean }
 const EVENTS = new Map<string, EventDef>();
 
 export function loadMoodEvents() {
@@ -37,7 +37,7 @@ export function loadMoodEvents() {
       name,
       description: String(v.description ?? ""),
       moodChange: Number(v.moodChange ?? 0),
-      timeoutMs: Number(v.timeout ?? 0) * 100,
+      timeout: Number(v.timeout ?? 0),
       hidden: v.hidden === true,
       specialScreenObj: typeof v.specialScreenObj === "string" ? v.specialScreenObj : null,
       specialScreenReplace: v.specialScreenReplace !== false,
@@ -81,7 +81,7 @@ export class MoodComponent {
     if (!def) return;
     const cur = this.events.get(category);
     if (cur && cur.def === def) {
-      if (def.timeoutMs) cur.expires = Date.now() + def.timeoutMs;
+      if (def.timeout) cur.expires = world.time + def.timeout;
       return;
     }
     let description = def.description;
@@ -90,7 +90,7 @@ export class MoodComponent {
       moodChange = Number(param[0]);
       description = String(param[1] ?? "");
     } else if (PARAM_DESC[def.name] && param !== undefined) description = PARAM_DESC[def.name](param);
-    this.events.set(category, { def, description, moodChange, expires: def.timeoutMs ? Date.now() + def.timeoutMs : 0 });
+    this.events.set(category, { def, description, moodChange, expires: def.timeout ? world.time + def.timeout : 0 });
     this.updateMood();
   }
 
@@ -119,7 +119,7 @@ export class MoodComponent {
 
   /** process(): one second of sanity drift */
   process() {
-    const now = Date.now();
+    const now = world.time;
     let changed = false;
     for (const [k, e] of this.events) if (e.expires && e.expires <= now) { this.events.delete(k); changed = true; }
     if (changed) this.updateMood();

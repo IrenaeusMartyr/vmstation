@@ -474,7 +474,7 @@ export class Secbot extends Bot {
 
 /** AmountParalyzed(), in deciseconds */
 function amountParalyzed(L: Living) {
-  return Math.max(0, (L.paralyzedUntil - Date.now()) / 100);
+  return Math.max(0, (L.paralyzedUntil - world.time));
 }
 
 export class Beepsky extends Secbot {

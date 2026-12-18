@@ -137,7 +137,7 @@ test("rcd and scanners", async () => {
   assert.equal(tray.iconState, "t-ray1");
   h.client = new Proxy({} as any, { get: () => () => undefined });
   tray.process();
-  assert.ok(h.trayUntil > Date.now());
+  assert.ok(h.trayUntil > world.time);
 
   // Mining scanner pings ore
   const rock = [...world.level(world.levelsWithTrait("mining")[0]?.z ?? world.stationZ)?.turfs ?? []].find((x: any) => x?.scanState);

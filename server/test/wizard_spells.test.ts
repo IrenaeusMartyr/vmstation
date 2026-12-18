@@ -152,8 +152,8 @@ test("more wizard spells", async () => {
   const stop = world.spawn<any>("/obj/effect/timestop/wizard", floor);
   stop.immune.add(wiz);
   await sleep(50);
-  assert.ok(other.stunnedUntil > Date.now(), "frozen in time");
-  assert.ok(!(wiz.stunnedUntil > Date.now()), "the caster moves freely");
+  assert.ok(other.stunnedUntil > world.time, "frozen in time");
+  assert.ok(!(wiz.stunnedUntil > world.time), "the caster moves freely");
   stop.qdel();
 
   // ---- the spellbook ----
