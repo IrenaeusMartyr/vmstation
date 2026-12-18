@@ -35,6 +35,18 @@ test("every map saves back to the same bytes", () => {
   }
 });
 
+test("the stations are the maps a station config names, MiniStation among them", () => {
+  const stations = folder.list().filter((m) => m.station).map((m) => m.path).sort();
+  assert.deepEqual(stations, [
+    "map_files/BoxStation/BoxStation.json",
+    "map_files/Deltastation/DeltaStation2.json",
+    "map_files/Donutstation/Donutstation.json",
+    "map_files/MetaStation/MetaStation.json",
+    "map_files/MiniStation/ministation.json",
+    "map_files/PubbyStation/PubbyStation.json",
+  ]);
+});
+
 test("a small change is a small diff, and the other tiles' keys stay", () => {
   const { text } = folder.read("map_files/BoxStation/BoxStation.json");
   const doc = MapDoc.parse(text);

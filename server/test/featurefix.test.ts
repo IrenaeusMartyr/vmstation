@@ -46,6 +46,9 @@ test("featurefix", async () => {
     assert.equal(view.items.length, 3);
     const p: any = new Proxy({ mob: M, clickIntercept: null }, { get: (t: any, k) => (k in t ? t[k] : () => undefined) });
     M.client = p;
+    // A click in the same tick as the last one (next_click starts at 0) is dropped, as in the original; a boot may
+    // not have let the clock move yet
+    await passTime(0.5);
     clickOn(M, world.get(view.items[0].id)!, click);
     assert.ok(M.held.includes(things[0]), "took the first item");
     // An empty box puts it back, at the end

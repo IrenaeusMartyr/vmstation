@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Installs /vm/station as a systemd service on Linux. Run it from a checkout, as root:
+# Installs /vm/station as a systemd service on Linux. Run it from a checkout, or a build build/package.sh made, as root:
 #
 #   sudo build/install/install-service.sh
 #
-# It copies the checkout to /opt/vmstation (with .env, and .env.local if there is one), installs the npm
-# packages and builds there, creates the vmstation user, writes /etc/systemd/system/vmstation.service, puts the
+# It copies the game to /opt/vmstation (with .env, and .env.local if there is one), installs the npm packages and
+# builds there (a build the pipeline made, with a BUILD file, is only given its packages), creates the vmstation user, writes /etc/systemd/system/vmstation.service, puts the
 # `vmstation` console command in /usr/local/bin, and starts the service. Run it again to update: the database,
 # logs and runtime data under /opt/vmstation are kept.
 #
@@ -36,22 +36,33 @@ if systemctl is-active --quiet vmstation 2>/dev/null; then
   systemctl stop vmstation
 fi
 
+# A build from .github/workflows/build.yml (build/package.sh) has its client, wiki and map editor built already
+PREBUILT=""
+[ -f "$SRC/BUILD" ] && [ -d "$SRC/client/dist" ] && PREBUILT=1
+
 echo "== copying $SRC to $PREFIX =="
 mkdir -p "$PREFIX"
-# Runtime state stays put across updates
+# Runtime state stays put across updates. A checkout's builds are made again in place
+BUILT_EXCLUDES=()
+[ -n "$PREBUILT" ] || BUILT_EXCLUDES=(--exclude 'client/dist' --exclude 'wiki/dist')
 rsync -a --delete \
-  --exclude .git --exclude node_modules --exclude 'client/dist' --exclude 'wiki/dist' \
+  --exclude .git --exclude node_modules "${BUILT_EXCLUDES[@]}" \
   --exclude logs --exclude 'server/data/runtime' --exclude '__pycache__' \
   --exclude .env --exclude .env.local --exclude .env.local.bak \
   "$SRC/" "$PREFIX/"
 mkdir -p "$PREFIX/logs" "$PREFIX/server/data/runtime"
 
-echo "== installing packages and building =="
+if [ -n "$PREBUILT" ]; then echo "== installing packages (built by the pipeline: $(sed -n 's/^commit=//p' "$SRC/BUILD" | cut -c1-12)) =="; else echo "== installing packages and building =="; fi
 # npm's scripts run as the service user, never as root: the tree is its for the length of the build only
 chown -R "$USER_NAME:$USER_NAME" "$PREFIX"
 BUILD_HOME="$(mktemp -d)"
 chown "$USER_NAME:$USER_NAME" "$BUILD_HOME"
-sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --no-audit --no-fund && bash build/build.sh' _ "$PREFIX"
+if [ -n "$PREBUILT" ]; then
+  # What the server runs with, and nothing that only builds
+  sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --omit=dev --no-audit --no-fund' _ "$PREFIX"
+else
+  sudo -u "$USER_NAME" env HOME="$BUILD_HOME" bash -c 'cd "$1" && npm ci --no-audit --no-fund && bash build/build.sh' _ "$PREFIX"
+fi
 rm -rf "$BUILD_HOME"
 
 echo "== handing the code to root =="
@@ -67,6 +78,7 @@ if [ -f "$SRC/.env.local" ]; then
 fi
 
 # Which commit this is, for build/install/update-server.sh. The checkout may belong to somebody else than root
+# A build carries its own VERSION, which rsync has copied
 if VERSION="$(git -c safe.directory="$SRC" -C "$SRC" rev-parse HEAD 2>/dev/null)"; then echo "$VERSION" > "$PREFIX/VERSION"; fi
 
 echo "== writing $UNIT =="

@@ -6,10 +6,10 @@
 <p>Pens come in a few different colors, black or blue by default, and some departments will be provided with red pens. Every crew member starts with one in their PDA.
 </p>
 <h3><span class="mw-headline" id="Crayon"><a href="/wiki/Crayon" title="Crayon"><img alt="Crayon" src="/wiki/images/Crayon.png" width="32" height="32" /></a><a href="/wiki/Crayon" title="Crayon" class="mw-redirect">Crayon</a></span></h3>
-<p>Crayons work much like pens, except that they are always bold, and lack the list, horizontal rule, and small tags.
+<p>Crayons work much like pens, except that what they write is always bold, in the crayon's colour, and can't be made small. A crayon only adds to a paper; it can't change what is already written.
 </p>
 <h2><span class="mw-headline" id="Writing">Writing</span></h2>
-<p>Writing is performed by using any writing tool on <a href="/wiki/Paper" title="Paper" class="mw-redirect">paper</a>, with any standard writing utensil.<br />
+<p>Writing is performed by using any writing tool on <a href="/wiki/Paper" title="Paper" class="mw-redirect">paper</a>. The buttons above the text box add bold, italics, underlining, headers, a font, a size or your signature to what you select, and the <b>?</b> button shows the list below in game. The shorthand on the first line of each example is turned into the tag on the line after it when you save; either can be typed.<br />
 </p>
 <table class="wikitable">
 <tr>
@@ -24,57 +24,52 @@
 </td>
 <td> <pre>
 **Bold text.**
-__Bold text.__
 </pre>
 </td>
 <td>
-<p><b>Bold text.</b><br />
-<b>Bold text.</b>
-</p>
+<p><b>Bold text.</b></p>
 </td></tr>
 <tr>
 <td> Italic text
 </td>
 <td> <pre>
-*Italics text.*
-_Italics text._
+*Italic text.*
 </pre>
 </td>
 <td>
-<p><i>Italics text.</i><br />
-<i>Italics text.</i>
-</p>
+<p><i>Italic text.</i></p>
+</td></tr>
+<tr>
+<td> Underlined text
+</td>
+<td> <pre>
+__Underlined text.__
+</pre>
+</td>
+<td>
+<p><u>Underlined text.</u></p>
 </td></tr>
 <tr>
 <td> Centering text
 </td>
 <td> <pre>
 |Centered text.|
+{center}Centered text.{/center}
 </pre>
 </td>
 <td>
-<div class="center" style="width:auto; margin-left:auto; margin-right:auto;">Centered text.</div>
+<div class="center" style="width:auto; margin-left:auto; margin-right:auto;">Centered text.<br />Centered text.</div>
 </td></tr>
 <tr>
 <td> Lists
 </td>
 <td> <pre>
 * Item one
-* Item two
-  * Subitem one
+- Item two
 </pre>
 </td>
 <td>
-<ul>
-<li> Item one
-</li>
-<li> Item two
-<ul>
-<li> Subitem one
-</li>
-</ul>
-</li>
-</ul>
+<p>&#8226; Item one<br />&#8226; Item two</p>
 </td></tr>
 <tr>
 <td> Horizontal rules
@@ -86,58 +81,67 @@ After line.
 </pre>
 </td>
 <td>
-<p>Before line.
-</p>
-<hr />
-<p>After line.
-</p>
+<p>Before line.</p><hr /><p>After line.</p>
 </td></tr>
 <tr>
 <td> Large text
 </td>
 <td> <pre>
 ^Large text.^
+{size=large}Large text.{/size}
+{size=huge}Huge text.{/size}
 </pre>
 </td>
 <td>
-<p><font size="3">Large text.</font>
-</p>
+<p><span style="font-size:1.4em">Large text.</span><br /><span style="font-size:1.4em">Large text.</span><br /><span style="font-size:2em">Huge text.</span></p>
 </td></tr>
 <tr>
-<td> Small text
+<td> Small text (pens only)
 </td>
 <td> <pre>
 ((Small text.))
+{size=small}Small text.{/size}
 </pre>
 </td>
 <td>
-<p><font size="1">Small text.</font>
-</p>
+<p><span style="font-size:0.8em">Small text.</span><br /><span style="font-size:0.8em">Small text.</span></p>
+</td></tr>
+<tr>
+<td> Fonts
+</td>
+<td> <pre>
+{font=typewriter}Typewriter.{/font}
+{font=cursive}Cursive.{/font}
+{font=serif}Serif.{/font}
+{font=sans}Sans.{/font}
+</pre>
+</td>
+<td>
+<p><span style="font-family:'Courier New', monospace">Typewriter.</span><br /><span style="font-family:'Brush Script MT', 'Segoe Script', cursive">Cursive.</span><br /><span style="font-family:Georgia, serif">Serif.</span><br /><span style="font-family:Verdana, sans-serif">Sans.</span></p>
 </td></tr>
 <tr>
 <td> Signature
 </td>
 <td> <pre>
 %s
+{sign}
 </pre>
 </td>
 <td>
-<p><i>John Smith</i><br />
-Note: Signatures can't be faked since they use a different font.
-</p>
+<p><span style="font-family:'Brush Script MT', 'Segoe Script', cursive; font-size:1.3em">John Smith</span><br />
+Signatures can't be faked: a signature is always the name of whoever wrote it, and the <b>Sign</b> button writes yours.</p>
 </td></tr>
 <tr>
 <td> Field
 </td>
 <td> <pre>
 %f
+{field}
 </pre>
 </td>
 <td>
-<p><b>%f</b> tags are not visible when reading a <a href="/wiki/Paper" title="Paper" class="mw-redirect">paper</a>,<br />
-but when writing on said paper a <span style="color:Blue"><u>[Write]</u></span> button will be visible, <br />
-similar to the button at the bottom of the paper.<br />
-</p>
+<p>Fields are not visible when reading a <a href="/wiki/Paper" title="Paper" class="mw-redirect">paper</a>,<br />
+but when you hold a pen a <span style="color:Blue"><u>write</u></span> link shows where each one is; click it to write there. A paper has at most 15 fields.</p>
 </td></tr>
 <tr>
 <td> Headers
@@ -145,13 +149,11 @@ similar to the button at the bottom of the paper.<br />
 <td> <pre>
 # H1
 ## H2
+### H3
 </pre>
 </td>
 <td>
-<p><font size="6"><u>H1</u></font><br />
-<br />
-<font size="5">H2</font>
-</p>
+<p><font size="5"><b>H1</b></font><br /><font size="4"><b>H2</b></font><br /><font size="3"><b>H3</b></font></p>
 </td></tr></table>
 <h2><span class="mw-headline" id="Forms_Ready_for_Use">Forms Ready for Use</span></h2>
 <p>Here are some forms you can use to make your life easier:

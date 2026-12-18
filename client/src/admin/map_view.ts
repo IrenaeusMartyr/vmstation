@@ -34,6 +34,7 @@ export class MapView {
   private readonly camera = h("button", { title: "Choose a camera of this network", onclick: () => net.ui("panel", "camera") });
   private readonly levels = h("select", { title: "Level", onchange: () => net.ui("panel", "level", { z: Number(this.levels.value) }) });
   private readonly held = new Set<string>();
+  private readonly game: Phaser.Game;
 
   constructor(private readonly pane: HTMLElement, hello: HelloPacket | null) {
     const view = h("div", { class: "admin-map-view" });
@@ -49,7 +50,7 @@ export class MapView {
       view,
     );
     view.append(hint);
-    new Phaser.Game({
+    this.game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: view,
       pixelArt: true,
@@ -97,6 +98,20 @@ export class MapView {
   }
   radial(r: RadialPacket) {
     this.with((s) => s.radial.apply(r));
+  }
+
+  /**
+   * About to be hidden behind another section. Hidden, the pane measures 0 by 0, and a WebGL canvas resized to that
+   * has no framebuffer: the error stops Phaser for good and the map stays black. Asleep, it doesn't resize
+   */
+  away() {
+    this.release();
+    if (this.game.loop.running) this.game.loop.sleep();
+  }
+  /** Shown again: awake, and fitted to the pane as it is now */
+  shown() {
+    if (!this.game.loop.running) this.game.loop.wake();
+    this.game.scale.refresh();
   }
 
   /** Closed: the server forgets what it has sent, and sends all of it again when the map is opened */

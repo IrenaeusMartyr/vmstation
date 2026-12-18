@@ -162,13 +162,13 @@ export const api: Api = {
   maps: {
     list: async () => {
       const mine = new Map((await keptOnes("map")).map((k) => [k.path, k]));
-      const info = (k: Kept): FileInfo => ({ path: k.path, mtime: k.mtime, bytes: k.text.length, yours: true });
+      const info = (k: Kept, station?: boolean): FileInfo => ({ path: k.path, mtime: k.mtime, bytes: k.text.length, yours: true, ...(station ? { station } : {}) });
       const all = (await shipped()).map((f) => {
         const k = mine.get(f.path);
         mine.delete(f.path);
-        return k ? info(k) : f;
+        return k ? info(k, f.station) : f;
       });
-      return [...[...mine.values()].map(info), ...all];
+      return [...[...mine.values()].map((k) => info(k)), ...all];
     },
     read: async (path: string) => {
       const k = await keptOne("map", path);

@@ -21,10 +21,10 @@ import { deadWith } from "./dead_chat";
 import { pick, prob, rand } from "./util";
 import { LANGUAGES, scramble, languageIcon } from "./languages";
 import { runEmote } from "./emote";
-import { cluwneBanned, cluwneDenied, honkify } from "./cluwne";
+import { cluwneBanned, cluwneDenied, cluwneOutOfCharacterDenied, honkify } from "./cluwne";
 
 /** What a cluwne-banned player can still say, in honks */
-const CLUWNE_MODES: readonly string[] = ["", "say", "whisper", "me", "ooc", "looc"];
+const CLUWNE_MODES: readonly string[] = ["", "say", "whisper"];
 import { ChatType } from "@vmstation/shared";
 import { prompts } from "./input";
 import { emojiParse } from "./emoji";
@@ -152,8 +152,7 @@ export function handleSay(p: Player, raw: string, mode: string) {
     p.toChat("<span class='warning'>The admin panel is not in the game. Use OOC, or one of the admin channels.</span>");
     return;
   }
-  // Cluwne banned: in-world speech only (game/cluwne.ts)
-  // Cluwne banned: talking, whispering, emotes, OOC and LOOC all come out as honks; nothing else gets through
+  // Cluwne banned: talking, whispering and emotes come out as honks; nothing else gets through, OOC and LOOC included
   if (cluwneBanned(p)) {
     if (!CLUWNE_MODES.includes(mode) || !mob) return void cluwneDenied(p, mode || "that");
     // radio and channel prefixes just come out of your mouth
@@ -209,6 +208,7 @@ const IN_GAME_PREFIXES = [".", ";", ":", "#"];
 
 /** client/verb/ooc() */
 export async function ooc(p: Player, text: string): Promise<void> {
+  if (cluwneOutOfCharacterDenied(p, "OOC")) return;
   // Players in the lobby have no mob; the original's new_player was one, and could never be dead
   const mob = p.mob;
   if (!p.isAdmin()) {
@@ -270,6 +270,7 @@ export async function ooc(p: Player, text: string): Promise<void> {
 }
 
 export function looc(p: Player, text: string) {
+  if (cluwneOutOfCharacterDenied(p, "LOOC")) return;
   if (p.muted & Mute.OOC) return p.toChat("<span class='danger'>You cannot use OOC (muted).</span>");
   if (!chatState.loocEnabled && !p.isAdmin()) return;
   const mob = p.mob;

@@ -188,8 +188,10 @@ class WindowManager {
     // A ghost watching: the window shows but its controls don't work (the server ignores them anyway)
     w.el.classList.toggle("readonly", !!w.pkt.readOnly);
     const fn = renderers.get(w.pkt.kind) ?? renderers.get("generic")!;
-    // Keep scroll position across refreshes, otherwise lists jump around every second
+    // Keep scroll position across refreshes, otherwise lists jump around every second. So do the parts of a window
+    // that scroll by themselves, marked with data-scroll
     const scroll = w.body.scrollTop;
+    const inner = new Map([...w.body.querySelectorAll<HTMLElement>("[data-scroll]")].map((e) => [e.dataset.scroll!, [e.scrollTop, e.scrollLeft]]));
     const active = document.activeElement as HTMLInputElement | null;
     const activeName = active && w.body.contains(active) ? active.getAttribute("data-key") : null;
     const caret = activeName ? active!.selectionStart : null;
@@ -206,6 +208,10 @@ class WindowManager {
       close: () => this.close(id, true),
     });
     w.body.scrollTop = scroll;
+    for (const e of w.body.querySelectorAll<HTMLElement>("[data-scroll]")) {
+      const at = inner.get(e.dataset.scroll!);
+      if (at) [e.scrollTop, e.scrollLeft] = at;
+    }
     if (activeName) {
       const again = w.body.querySelector(`[data-key="${activeName}"]`) as HTMLInputElement | null;
       if (again) {

@@ -142,11 +142,14 @@ function readRights() {
 }
 
 function drawMenu() {
+  // Emptied and filled again, the menu would scroll back to the top on every update
+  const scroll = menu.scrollTop;
   menu.replaceChildren(...MENU.flatMap((m) => {
     const open = m.sections.filter((s) => rights && s.needs(rights));
     if (!open.length) return [];
     return [h("h3", null, m.heading), ...open.map((s) => h("button", { class: s.id === current ? "selected" : "", onclick: () => choose(s) }, h("i", { class: `fas ${s.icon}` }), " ", s.label, badge(s)))];
   }));
+  menu.scrollTop = scroll;
 }
 
 /** How many adminhelps are open, beside Tickets */
@@ -171,7 +174,10 @@ function show(id: string) {
   windows.showDocked(id === MAP ? null : isTab ? PANEL : id);
   dock.hidden = id === MAP;
   mapPane.hidden = id !== MAP;
-  if (id === MAP) void openMap();
+  if (id === MAP) {
+    if (map) map.shown();
+    else void openMap();
+  }
   drawMenu();
 }
 
@@ -202,6 +208,7 @@ function closeMap() {
   net.ui("panel", "map", { open: false });
   waiting = [];
   map?.clear();
+  map?.away();
 }
 
 // ---- network handlers ----
@@ -220,6 +227,7 @@ net.onStatus = (s, detail) => {
   current = "";
   state = null;
   map?.clear();
+  map?.away();
   mapPane.hidden = true;
   dock.hidden = false;
   if (s === "dead") setNotice(`Disconnected${detail ? `: ${detail}` : "."}`, h("div", null, h("button", { onclick: () => location.reload() }, "Open the panel here")));

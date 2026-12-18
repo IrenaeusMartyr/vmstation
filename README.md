@@ -100,8 +100,8 @@ bash installation-wizard.sh
 ```
 
 The wizard updates Debian and turns on its daily updates, adds swap if there is none, makes a `vmserver` account with
-sudo, closes the firewall to all but SSH and the website, installs Node.js and MariaDB, downloads the game with git,
-asks for the settings, shows the DNS records (and can make them at Cloudflare), gets the Let's Encrypt certificate and
+sudo, closes the firewall to all but SSH and the website, installs Node.js and MariaDB, downloads the game's newest
+build, asks for the settings, shows the DNS records (and can make them at Cloudflare), gets the Let's Encrypt certificate and
 runs the game as a service behind nginx. Every step can be left out, and run again later:
 
 ```bash
@@ -117,11 +117,17 @@ sudo ~vmserver/vmstation/build/install/update-server.sh --now      # install it 
 sudo ~vmserver/vmstation/build/install/update-server.sh --cancel   # call off an update that is waiting
 ```
 
-It downloads from `VMSTATION_GIT_REPO` (`.env`, or `.env.local`), on the branch the checkout is on, and builds the new
-version beside the running one. Then it tells the players through the console (`vmstation announceupdate`) and waits in
+It downloads the newest build of `VMSTATION_BUILD_BRANCH` from the GitHub repository `VMSTATION_GIT_REPO` (`.env`, or
+`.env.local`), beside the running version. Then it tells the players through the console (`vmstation announceupdate`) and waits in
 the background, so the window can be closed. The update goes in when the round ends, in the lobby, or when nobody has
 been on for five minutes. If the new version doesn't start, the one before it is put back. The machine itself is never
 restarted.
+
+The builds come from the repository's pipeline, `.github/workflows/build.yml`. For every push to `main` and
+`featurefix` it runs `build/build.sh`, packs the result with `build/package.sh`, and publishes it as the release
+`build-<branch>`, which is what the wizard and `update-server.sh` download (and as the run's artifact). Nothing is
+built on the server: it only installs the packages the game runs with. The repository has to be public for a server to
+download its builds.
 
 To take the game off the machine again:
 
@@ -130,7 +136,7 @@ sudo ~vmserver/vmstation/build/uninstall.sh               # says what it found, 
 sudo ~vmserver/vmstation/build/uninstall.sh --no-backup
 ```
 
-It deletes the game, its service and settings, the website and its certificate, the database and the checkout. Node.js,
+It deletes the game, its service and settings, the website and its certificate, the database and the download. Node.js,
 nginx, certbot and MariaDB, the swap space and the `vmserver` account are kept unless you say otherwise.
 
 ## Running it as a service (Linux)

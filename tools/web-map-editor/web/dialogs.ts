@@ -65,8 +65,9 @@ export async function openMap(app: App) {
     const i = app.recentMaps.indexOf(p);
     return i < 0 ? 999 : i;
   };
-  maps.sort((a, b) => rank(a.path) - rank(b.path) || b.bytes - a.bytes);
-  const file = await chooser("Open a map", `Search ${maps.length} maps`, maps, (m) => ({ name: m.path.slice(m.path.lastIndexOf("/") + 1).replace(/\.json$/, ""), detail: m.path, more: m.yours ? "yours" : rank(m.path) < 999 ? "recent" : m.bytes > 1e6 ? "station" : undefined }));
+  // The recent ones first, then the stations, then the biggest
+  maps.sort((a, b) => rank(a.path) - rank(b.path) || Number(!!b.station) - Number(!!a.station) || b.bytes - a.bytes);
+  const file = await chooser("Open a map", `Search ${maps.length} maps`, maps, (m) => ({ name: m.path.slice(m.path.lastIndexOf("/") + 1).replace(/\.json$/, ""), detail: m.path, more: m.yours ? "yours" : rank(m.path) < 999 ? "recent" : m.station ? "station" : undefined }));
   if (file) await app.open(file.path);
 }
 

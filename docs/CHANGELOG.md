@@ -345,3 +345,10 @@ Welcome to /vm/station!
 - **rscadd** the admin panel has a verbs tab with a search, and the secrets, game panel and one-click antagonist buttons are verbs in it.
 - **rscadd** replying to a centcom request asks whether to answer by headset, announcement or a report printed at the communications consoles; the last two are admin verbs too.
 - **tweak** the server needs node 26, the current lts.
+- **rscadd** every push to main or featurefix is built by a github pipeline and published as a release; the installation wizard and the updater install that build instead of building from a git checkout.
+- **rscadd** the admin panel's verbs tab has recently used verbs, and category headings when showing all or searching.
+- **bugfix** the admin panel's verb list and menu keep their place when you click a verb.
+- **bugfix** going back to the map in the admin panel no longer leaves it black until a refresh.
+- **tweak** the map editor tags ministation as a station.
+- **tweak** cluwnes can't use ooc or looc; all they have is honking in game.
+- **tweak** the wiki describes the port's paper markup, the status tab's times and the build downloads, and no longer mentions byond, irc, tablets or felinids.

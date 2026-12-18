@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sets up a Debian 13 machine as a /vm/station server, and updates one later.
 #
-# On a new machine, as root. The file is all it needs; it fetches the rest with git:
+# On a new machine, as root. The file is all it needs; it downloads the rest, the build that .github/workflows/build.yml
+# publishes for a branch (the release build-<branch> of the repository):
 #
 #   bash installation-wizard.sh
 #
@@ -12,13 +13,13 @@
 #   sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps     Debian's packages, Node.js and the npm packages
 #
 # Every step can be run again: it keeps what is there and changes what is out of date. Two accounts come out of it.
-# vmserver is yours: it logs in, may use sudo and owns the git checkout. vmstation runs the game, can't log in and
+# vmserver is yours: it logs in, may use sudo and owns the downloaded game. vmstation runs the game, can't log in and
 # can't change the game's code (build/install/install-service.sh).
 #
 # build/install/update-server.sh is the way to update a server with people on it: it waits for the round to end.
 # build/uninstall.sh takes away again what this has set up.
 #
-# From the environment: REPO (the git address it suggests), NODE_MAJOR (the Node.js release line), ACME_SERVER (another
+# From the environment: REPO (the GitHub repository it suggests), BRANCH (the branch whose build it suggests), NODE_MAJOR (the Node.js release line), ACME_SERVER (another
 # certificate authority, such as Let's Encrypt's staging server for a rehearsal).
 set -Eeuo pipefail
 
@@ -26,7 +27,8 @@ ADMIN_USER="vmserver"
 ADMIN_HOME="/home/$ADMIN_USER"
 CHECKOUT="$ADMIN_HOME/vmstation"
 INSTALLED="${VMSTATION_PREFIX:-/opt/vmstation}"
-DEFAULT_REPO="https://github.com/IrenaeusMartyr/vmstation.git"
+DEFAULT_REPO="https://github.com/IrenaeusMartyr/vmstation"
+DEFAULT_BRANCH="main"
 NODE_MAJOR="${NODE_MAJOR:-26}"
 NODE_OLDEST=26
 SERVICE_FILE="/etc/systemd/system/vmstation.service"
@@ -53,12 +55,12 @@ declare -A TITLE=(
   [user]="The $ADMIN_USER account, with sudo"
   [firewall]="Firewall: only SSH and the website"
   [node]="Node.js, installed or updated"
-  [code]="Download the game, or its newest version, with git"
+  [code]="Download the game's build, or its newest one"
   [settings]="Settings (.env.local): name, Discord sign-in, VPN detection, admins"
   [database]="MariaDB database"
   [dns]="DNS records, for Cloudflare or any other host"
   [https]="Website: nginx and a Let's Encrypt certificate"
-  [service]="Build the game and run it as a service"
+  [service]="Install the game and run it as a service"
 )
 declare -A CHOSEN=()
 
@@ -266,7 +268,7 @@ step_system() {
   note "Updating every package. This can take a few minutes..."
   apt_quiet full-upgrade
   apt_quiet autoremove --purge
-  need sudo curl ca-certificates git rsync python3 openssl iproute2 systemd-timesyncd
+  need sudo curl ca-certificates rsync python3 openssl iproute2 systemd-timesyncd
   timedatectl set-ntp true 2>/dev/null || true
   local zone
   zone="$(timedatectl show -p Timezone --value)"
@@ -462,70 +464,128 @@ EOF
   good "Node.js $(node -v) with npm $(npm -v)"
 }
 
-git_in() { as_admin git -C "$CHECKOUT" "$@"; }
-has_server() { git_in cat-file -e "origin/$1:build/install/install-service.sh" 2>/dev/null; }
-step_code() {
-  need git ca-certificates python3
-  need_admin_user
-  local repo="" branch=""
+# ---- the game's builds ----
+# owner/name of a GitHub repository, from its address (https://github.com/owner/name, with .git or without, or
+# git@github.com:owner/name.git) or owner/name itself
+github_slug() {
+  local slug="$1"
+  slug="${slug%/}"
+  slug="${slug%.git}"
+  slug="${slug#https://github.com/}"
+  slug="${slug#http://github.com/}"
+  slug="${slug#git@github.com:}"
+  [[ "$slug" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || return 1
+  printf '%s\n' "$slug"
+}
+# Where .github/workflows/build.yml publishes a branch's build
+build_url() { printf 'https://github.com/%s/releases/download/build-%s/vmstation-%s.tar.gz\n' "$1" "$2" "$2"; }
+# What a build says about itself: build_info <folder> <branch|commit|built>
+build_info() { sed -n "s/^$2=//p" "$1/BUILD" 2>/dev/null | head -n 1; }
+
+# The download, unpacked: a folder beside the checkout with the build in vmstation/ in it
+DOWNLOADED=""
+# download_build <repository> <branch>: the newest build of the branch, checked against its checksum. Returns 1 if
+# there is none to download
+download_build() {
+  local slug url dir expected actual
+  DOWNLOADED=""
+  slug="$(github_slug "$1")" || die "'$1' isn't a GitHub repository (https://github.com/owner/name)."
+  url="$(build_url "$slug" "$2")"
+  dir="$(as_admin mktemp -d "$ADMIN_HOME/.vmstation-download.XXXXXX")"
+  say "Downloading $url"
+  if ! as_admin curl -fsSL --retry 3 -o "$dir/build.tar.gz" "$url" || ! as_admin curl -fsSL --retry 3 -o "$dir/build.tar.gz.sha256" "$url.sha256"; then
+    rm -rf "$dir"
+    return 1
+  fi
+  expected="$(cut -d ' ' -f 1 "$dir/build.tar.gz.sha256")"
+  actual="$(sha256sum "$dir/build.tar.gz" | cut -d ' ' -f 1)"
+  if [ "$expected" != "$actual" ]; then
+    rm -rf "$dir"
+    die "The download is damaged: its checksum doesn't match. Try again."
+  fi
+  # Unpacked by vmserver, never root, into a folder of its own
+  as_admin tar -xzf "$dir/build.tar.gz" -C "$dir" --no-same-owner
+  rm -f "$dir/build.tar.gz" "$dir/build.tar.gz.sha256"
+  if [ ! -f "$dir/vmstation/BUILD" ] || [ ! -f "$dir/vmstation/build/install/install-service.sh" ]; then
+    rm -rf "$dir"
+    die "That download isn't a build of the game."
+  fi
+  DOWNLOADED="$dir"
+}
+# Puts the downloaded build where the checkout is, with this machine's settings. The build before it is kept as
+# vmstation.previous (build/install/update-server.sh goes back to it if the new one doesn't start), unless $1 is
+# "discard": a build that was never installed isn't one to go back to. A git checkout from before the builds is kept
+# beside it under its date
+put_build() {
+  local new="$DOWNLOADED/vmstation" file aside
+  for file in .env.local .env.local.bak; do
+    if [ -f "$CHECKOUT/$file" ]; then install -m 0600 -o "$ADMIN_USER" -g "$ADMIN_USER" "$CHECKOUT/$file" "$new/$file"; fi
+  done
   if [ -d "$CHECKOUT/.git" ]; then
+    aside="$CHECKOUT.git-$(date +%Y%m%d-%H%M%S)"
+    mv "$CHECKOUT" "$aside"
+    note "The git checkout from before is kept as $aside. Delete it once the game runs from the build."
+  elif [ "${1:-}" = discard ]; then
+    rm -rf "$CHECKOUT"
+  elif [ -e "$CHECKOUT" ]; then
+    rm -rf "$CHECKOUT.previous"
+    mv "$CHECKOUT" "$CHECKOUT.previous"
+  fi
+  mv "$new" "$CHECKOUT"
+  rm -rf "$DOWNLOADED"
+  DOWNLOADED=""
+}
+# The commits a build has that the commit $1 didn't, from what the build lists ($2, the build's folder)
+whats_new() {
+  local short="${1:0:7}" line
+  while IFS= read -r line; do
+    [ -n "$short" ] && [[ "$line" == "$short"* ]] && break
+    printf '  %s\n' "$line"
+  done < <(sed -n '/^# The last commits/,$p' "$2/BUILD" | tail -n +2 | head -n 15)
+}
+
+step_code() {
+  need ca-certificates curl python3
+  need_admin_user
+  local repo="" branch="" before="" after slug
+  if [ -f "$CHECKOUT/.env" ]; then
     settings_from_service
     repo="$(setting GIT_REPO)"
-    [ ! -f "$CHECKOUT/package.json" ] || branch="$(git_in branch --show-current)"
-  elif [ -e "$CHECKOUT" ]; then
-    die "$CHECKOUT is there but isn't a git checkout. Move it away first."
+    branch="$(setting BUILD_BRANCH)"
   fi
+  if [ -d "$CHECKOUT/.git" ]; then
+    # From before the builds: the branch it was on is the one to follow
+    branch="$(as_admin git -C "$CHECKOUT" branch --show-current 2>/dev/null || true)"
+    say "$CHECKOUT is a git checkout. The game is installed from the builds the repository publishes now, so it will be replaced by one (your settings are kept)."
+  elif [ -e "$CHECKOUT" ] && [ ! -f "$CHECKOUT/BUILD" ]; then
+    die "$CHECKOUT is there but isn't the game. Move it away first."
+  fi
+  before="$(cat "$CHECKOUT/VERSION" 2>/dev/null || true)"
   while true; do
-    ask REPLY_TEXT "Git repository to download the game from" "${REPO:-${repo:-$DEFAULT_REPO}}" '^[^ -][^ ]*$'
-    as_admin git ls-remote --heads "$REPLY_TEXT" >/dev/null && break
-    warn "Nothing can be downloaded from there."
+    ask REPLY_TEXT "GitHub repository to download the game from" "${REPO:-${repo:-$DEFAULT_REPO}}" '^[^ -][^ ]*$'
+    repo="$REPLY_TEXT"
+    slug="$(github_slug "$repo")" || { warn "That isn't a GitHub repository: https://github.com/owner/name"; continue; }
+    ask REPLY_TEXT "Which branch's build?" "${BRANCH:-${branch:-$DEFAULT_BRANCH}}" '^[A-Za-z0-9._-]+$'
+    branch="$REPLY_TEXT"
+    download_build "$repo" "$branch" && break
+    warn "There is no build of '$branch' to download from $slug. The repository's build workflow (.github/workflows/build.yml) publishes one for every push to main and featurefix, and the repository has to be public for this machine to download it."
   done
-  repo="$REPLY_TEXT"
-  if [ ! -d "$CHECKOUT/.git" ]; then
-    say "Downloading $repo"
-    # Old versions of files are fetched only when somebody asks for them
-    as_admin git clone --filter=blob:none --no-checkout "$repo" "$CHECKOUT"
+  after="$(build_info "$DOWNLOADED/vmstation" commit)"
+  if [ -n "$before" ] && [ "$before" = "$after" ] && [ ! -d "$CHECKOUT/.git" ]; then
+    rm -rf "$DOWNLOADED"
+    DOWNLOADED=""
+    good "The game was up to date: ${after:0:7}, built $(build_info "$CHECKOUT" built)."
   else
-    git_in remote set-url origin "$repo"
-    git_in fetch --prune origin
+    [ -z "$before" ] || { say "New:"; whats_new "$before" "$DOWNLOADED/vmstation"; }
+    put_build
+    good "The game is in $CHECKOUT: ${after:0:7} of $branch, built $(build_info "$CHECKOUT" built)."
   fi
-  if [ -z "$branch" ]; then
-    for branch in main featurefix; do has_server "$branch" && break; done
-  fi
-  while true; do
-    ask REPLY_TEXT "Which branch?" "$branch"
-    if has_server "$REPLY_TEXT"; then break; fi
-    warn "There is no server in a branch called '$REPLY_TEXT'. The branches are:"
-    git_in for-each-ref --format='  %(refname:lstrip=3)' refs/remotes/origin | grep -vx '  HEAD'
-  done
-  branch="$REPLY_TEXT"
-  local before after
-  if [ -f "$CHECKOUT/package.json" ]; then
-    if [ -n "$(git_in status --porcelain --untracked-files=no)" ]; then
-      warn "Files in $CHECKOUT were changed on this machine:"
-      git_in status --short --untracked-files=no
-      yes "Set the changes aside? ('git stash pop' in that folder brings them back)" y || die "Commit the changes or undo them, then run this step again."
-      git_in -c user.name="$ADMIN_USER" -c user.email="$ADMIN_USER@localhost" stash push -m "installation wizard, $(date +%F)"
-    fi
-    before="$(git_in rev-parse HEAD)"
-  else
-    before=""
-  fi
-  git_in checkout -q "$branch"
-  git_in merge -q --ff-only "origin/$branch" || die "$CHECKOUT has commits of its own that origin/$branch doesn't. Merge them there, then run this step again."
-  after="$(git_in rev-parse HEAD)"
-  if [ -z "$before" ]; then
-    good "The game is in $CHECKOUT"
-  elif [ "$before" = "$after" ]; then
-    good "The game was up to date."
-  else
-    good "Updated:"
-    whats_new "$before" "$after"
-  fi
-  # build/install/update-server.sh reads it from there
-  if [ "$(setting GIT_REPO)" != "$repo" ]; then change_settings <<< "GIT_REPO=$repo"; fi
+  # build/install/update-server.sh reads them from there
+  local changes=""
+  [ "$(setting GIT_REPO)" = "$repo" ] || changes+="GIT_REPO=$repo"$'\n'
+  [ "$(setting BUILD_BRANCH)" = "$branch" ] || changes+="BUILD_BRANCH=$branch"$'\n'
+  if [ -n "$changes" ]; then change_settings <<< "$changes"; fi
 }
-whats_new() { git_in log --format='  %h %s' "$1..$2" | cut -c1-110 | head -n 15 || true; }
 
 step_settings() {
   need python3
@@ -893,13 +953,13 @@ install_game() {
 # Whether a step has been done on this machine before
 is_done() {
   case "$1" in
-    system) installed git && installed rsync && installed curl ;;
+    system) installed rsync && installed curl ;;
     updates) [ -f /etc/apt/apt.conf.d/52vmstation ] ;;
     swap) [ -n "$(swapon --noheadings --show=NAME 2>/dev/null)" ] ;;
     user) id "$ADMIN_USER" ;;
     firewall) ufw status | grep -q '^Status: active' ;;
     node) [ "$(node_major)" -ge "$NODE_OLDEST" ] ;;
-    code) [ -d "$CHECKOUT/.git" ] ;;
+    code) [ -f "$CHECKOUT/BUILD" ] ;;
     settings) grep -q '^VMSTATION_SESSION_SECRET=.' "$CHECKOUT/.env.local" ;;
     database) grep -q '^VMSTATION_DB_ENABLED=true' "$CHECKOUT/.env.local" ;;
     dns) [ -n "$DOMAIN" ] && [ -n "$(timeout 3 getent ahosts "$DOMAIN")" ] ;;

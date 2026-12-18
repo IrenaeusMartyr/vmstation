@@ -448,8 +448,12 @@ registerWindow("roundlog", (c) => {
 // links, the one-click antagonists) are verbs here, each under its menu's category
 const VERB_FAVS = "vm-adminverb-favs";
 const VERB_CATS = "vm-adminverb-cats";
+const VERB_RECENT = "vm-adminverb-recent";
 const FAVOURITES = "Favourites";
+const RECENT = "Recent";
 const ALL = "All";
+/** How many verbs Recent keeps */
+const RECENT_KEPT = 15;
 function stored<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "") as T;
@@ -468,10 +472,17 @@ function verbsTab(c: WinCtx) {
   const builtIn = [...new Set(verbs.map((v) => v.category))];
   const cat: string = (c.state.cat ??= ALL);
   const q = (c.state.q ?? "").toLowerCase();
+  // The verbs last run, newest first
+  const recent = stored<string[]>(VERB_RECENT, []);
   const inCat = (v: { name: string; category: string }) =>
-    cat === ALL || (cat === FAVOURITES ? favs.has(v.name) : mine[cat] ? mine[cat].includes(v.name) : v.category === cat);
-  const shown = verbs.filter((v) => inCat(v) && (!q || v.label.toLowerCase().includes(q) || v.name.toLowerCase().includes(q)));
+    cat === ALL || (cat === FAVOURITES ? favs.has(v.name) : cat === RECENT ? recent.includes(v.name) : mine[cat] ? mine[cat].includes(v.name) : v.category === cat);
+  let shown = verbs.filter((v) => inCat(v) && (!q || v.label.toLowerCase().includes(q) || v.name.toLowerCase().includes(q)));
+  if (cat === RECENT) shown = shown.sort((a, b) => recent.indexOf(a.name) - recent.indexOf(b.name));
   const selected = verbs.find((v) => v.name === c.state.verb) ?? null;
+  const run = (name: string) => {
+    localStorage.setItem(VERB_RECENT, JSON.stringify([name, ...recent.filter((n) => n !== name)].slice(0, RECENT_KEPT)));
+    net.ui("adminverbs", "invoke", { verb: name, id: c.state.target ?? null });
+  };
 
   const catButton = (n: string, extra?: HTMLElement) => h("div", { class: "row" }, h("button", { class: n === cat ? "selected" : "", style: "flex:1;text-align:left", onclick: () => { c.state.cat = n; rerender(); } }, n), extra ?? "");
   const newCat = h("input", { placeholder: "New category...", "data-key": "newcat", style: "width:100%" }) as HTMLInputElement;
@@ -481,21 +492,25 @@ function verbsTab(c: WinCtx) {
     saveMine();
     rerender();
   });
-  const left = h("div", { style: "width:170px;flex:0 0 auto;overflow:auto;border-right:1px solid var(--border);padding-right:4px" },
+  const left = h("div", { "data-scroll": "verbcats", style: "width:170px;flex:0 0 auto;overflow:auto;border-right:1px solid var(--border);padding-right:4px" },
     h("h3", null, "Categories"),
-    catButton(ALL), catButton(FAVOURITES),
+    catButton(ALL), catButton(FAVOURITES), catButton(RECENT),
     ...Object.keys(mine).map((n) => catButton(n, h("button", { title: "delete this category", onclick: () => { delete mine[n]; saveMine(); if (c.state.cat === n) c.state.cat = ALL; rerender(); } }, "x"))),
     newCat,
     h("hr"),
     ...builtIn.map((n) => catButton(n)),
   );
 
-  const middle = h("div", { style: "flex:1;overflow:auto;padding:0 4px" },
+  const middle = h("div", { "data-scroll": "verblist", style: "flex:1;overflow:auto;padding:0 4px" },
     q ? h("div", { class: "dim" }, `${shown.length} found for "${c.state.q}"${cat === ALL ? "" : ` in ${cat}`}`) : "",
-    ...shown.map((v) => h("div", { class: "row" },
-      h("button", { title: favs.has(v.name) ? "unfavourite" : "favourite", onclick: () => { if (favs.has(v.name)) favs.delete(v.name); else favs.add(v.name); saveFavs(); rerender(); } }, favs.has(v.name) ? "★" : "☆"),
-      h("button", { class: v.name === c.state.verb ? "selected" : "", style: "flex:1;text-align:left", title: `${v.category}: double-click to run`, onclick: () => { c.state.verb = v.name; rerender(); }, ondblclick: () => net.ui("adminverbs", "invoke", { verb: v.name, id: c.state.target ?? null }) }, v.label, cat === ALL || q ? h("span", { class: "dim" }, `  ${v.category}`) : ""),
-    )),
+    ...shown.flatMap((v, i) => [
+      // All of them, or a search: under a heading for each category, as they're sorted by it
+      (cat === ALL || q) && cat !== RECENT && v.category !== shown[i - 1]?.category ? h("h3", { style: "margin:8px 0 2px" }, v.category) : "",
+      h("div", { class: "row" },
+        h("button", { title: favs.has(v.name) ? "unfavourite" : "favourite", onclick: () => { if (favs.has(v.name)) favs.delete(v.name); else favs.add(v.name); saveFavs(); rerender(); } }, favs.has(v.name) ? "★" : "☆"),
+        h("button", { class: v.name === c.state.verb ? "selected" : "", style: "flex:1;text-align:left", title: `${v.category}: double-click to run`, onclick: () => { c.state.verb = v.name; rerender(); }, ondblclick: () => run(v.name) }, v.label, cat !== ALL && !q && cat !== v.category ? h("span", { class: "dim" }, `  ${v.category}`) : ""),
+      ),
+    ]),
     shown.length ? "" : h("div", { class: "dim" }, "No verbs here."),
   );
 
@@ -512,12 +527,12 @@ function verbsTab(c: WinCtx) {
     ? h("select", { onchange: (e: Event) => { const n = (e.target as HTMLSelectElement).value; if (n && !mine[n].includes(selected.name)) { mine[n].push(selected.name); saveMine(); rerender(); } } },
       h("option", { value: "" }, "Add to category..."), ...Object.keys(mine).map((n) => h("option", { value: n }, n)))
     : "";
-  const right = h("div", { style: "width:300px;flex:0 0 auto;overflow:auto;border-left:1px solid var(--border);padding-left:4px;display:flex;flex-direction:column" },
+  const right = h("div", { "data-scroll": "verbtarget", style: "width:300px;flex:0 0 auto;overflow:auto;border-left:1px solid var(--border);padding-left:4px;display:flex;flex-direction:column" },
     h("div", { class: "section" },
       h("h3", null, selected ? selected.label : "No verb selected"),
       selected ? h("div", { class: "dim" }, `${selected.category} (${selected.name})`) : "",
       h("div", { class: "row" },
-        h("button", { disabled: !selected, onclick: () => selected && net.ui("adminverbs", "invoke", { verb: selected.name, id: c.state.target ?? null }) }, c.state.target ? "Run on target" : "Run"),
+        h("button", { disabled: !selected, onclick: () => selected && run(selected.name) }, c.state.target ? "Run on target" : "Run"),
         c.state.target ? h("button", { onclick: () => { c.state.target = null; rerender(); } }, "Clear target") : "",
         addTo,
       ),

@@ -33,14 +33,24 @@ test("cluwne ban", async () => {
   assert.equal(said.length, 1);
   assert.match(said[0], HONK, "radio prefix stripped, honked aloud instead");
   assert.equal(said[0].split(" ").length, 3, "a honk a word");
-  // OOC and LOOC go through, as honks
-  const { onLog, recent } = await import("../src/log");
-  void onLog;
+  // OOC and LOOC are refused: a cluwne only honks in the game's chat
+  const { recent } = await import("../src/log");
   const before = recent.length;
+  msgs.length = 0;
   handleSay(p, "this game sucks", "ooc");
-  const ooc = recent.slice(before).find((l) => l.category === "OOC");
-  if (ooc) assert.ok(!ooc.msg.includes("sucks") && /HONK|HOOO/.test(ooc.msg), ooc.msg);
-  assert.ok(!msgs.some((m) => m.includes("cannot use ooc")), "ooc isn't refused");
+  handleSay(p, "this game sucks", "looc");
+  assert.ok(!recent.slice(before).some((l) => l.category === "OOC" || l.category === "LOOC"), "nothing is said out of character");
+  assert.ok(msgs.some((m) => m.includes("cannot use ooc")) && msgs.some((m) => m.includes("cannot use looc")), "both are refused");
+  // So is a cluwne made by a smite, with no ban
+  const { ooc, looc } = await import("../src/game/speech");
+  const smitten: any = world.spawn("/mob/living/carbon/human", t);
+  const smittenMsgs: string[] = [];
+  const q: any = { ...base, cluwneUntil: 0, mob: smitten, toChat: (m: string) => smittenMsgs.push(m) };
+  smitten.client = q;
+  cluwnify(smitten, null);
+  await ooc(q, "hello");
+  looc(q, "hello");
+  assert.equal(smittenMsgs.filter((m) => m.includes("You are a cluwne and cannot use")).length, 2, "OOC and LOOC refused to a smitten cluwne");
   // No leaving the body: ghosting and suicide are refused
   const { runVerb } = await import("../src/game/verbs");
   msgs.length = 0;

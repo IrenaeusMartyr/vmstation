@@ -231,7 +231,7 @@ export class DNA {
   forceLose(HM: Mutation | null) {
     if (!this.holder || !HM || !this.mutations.includes(HM)) return undefined;
     // Cluwne-banned players keep their genes, whatever the geneticist does (game/cluwne.ts)
-    if ((this.holder.client?.cluwneUntil ?? 0) > world.time) return true;
+    if ((this.holder.client?.cluwneUntil ?? 0) > Date.now()) return true;
     this.setSe(false, HM);
     const out = HM.onLosing(this.holder as Human);
     this.updateInstability(false);

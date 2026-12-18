@@ -6,6 +6,15 @@ import { fileURLToPath } from "node:url";
 import { MapDoc } from "../core/map";
 import { kindOf, type TypeDef } from "../core/types";
 
+/** A map in a folder, as the editor lists it (web/api_types.ts FileInfo) */
+export interface MapInfo {
+  path: string;
+  mtime: number;
+  bytes: number;
+  /** A station the game plays: a station config beside the maps names it */
+  station?: boolean;
+}
+
 export const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const ROOT = path.resolve(HERE, "../..");
 export const MAPS = path.join(ROOT, "server/data/maps");
@@ -42,17 +51,26 @@ export class MapFolder {
     return full;
   }
 
-  /** Every map in the folder. The station configs beside them aren't maps */
-  list(): { path: string; mtime: number; bytes: number }[] {
-    const out: { path: string; mtime: number; bytes: number }[] = [];
+  /** Every map in the folder, the stations marked. The station configs beside them aren't maps */
+  list(): MapInfo[] {
+    const out: MapInfo[] = [];
     if (!fs.existsSync(this.dir)) return out;
+    const stations = new Set<string>();
     for (const e of fs.readdirSync(this.dir, { recursive: true, withFileTypes: true })) {
       if (!e.isFile() || !e.name.endsWith(".json")) continue;
-      const full = path.join(e.parentPath ?? e.path, e.name);
+      const full = path.join(e.parentPath, e.name);
       const st = fs.statSync(full);
-      if (st.size < 4096 && "map_file" in (readJson(full) as object)) continue;
+      if (st.size < 4096) {
+        const config = readJson(full) as { map_path?: string; map_file?: string };
+        if ("map_file" in config) {
+          // The debug maps have configs too, but aren't stations anybody plays
+          if (config.map_path && config.map_file && !config.map_path.startsWith("map_files/debug")) stations.add(`${config.map_path}/${config.map_file.replace(/\.dmm$/, ".json")}`);
+          continue;
+        }
+      }
       out.push({ path: path.relative(this.dir, full).split(path.sep).join("/"), mtime: st.mtimeMs, bytes: st.size });
     }
+    for (const m of out) if (stations.has(m.path)) m.station = true;
     return out.sort((a, b) => a.path.localeCompare(b.path));
   }
 
@@ -103,9 +121,12 @@ export class CopiedMaps {
   ) {}
 
   list() {
-    const saved = this.saved.list();
+    const game = this.game.list();
+    const stations = new Set(game.filter((m) => m.station).map((m) => m.path));
+    // A saved copy of a station is still that station
+    const saved = this.saved.list().map((m) => (stations.has(m.path) ? { ...m, station: true } : m));
     const has = new Set(saved.map((m) => m.path));
-    return [...saved, ...this.game.list().filter((m) => !has.has(m.path))].sort((a, b) => a.path.localeCompare(b.path));
+    return [...saved, ...game.filter((m) => !has.has(m.path))].sort((a, b) => a.path.localeCompare(b.path));
   }
   mtime(name: string): number | null {
     return this.saved.mtime(name) ?? this.game.mtime(name);
@@ -169,7 +190,7 @@ export function gameVersion(): string {
     for (const e of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
       if (!e.isFile()) continue;
       count++;
-      newest = Math.max(newest, fs.statSync(path.join(e.parentPath ?? e.path, e.name)).mtimeMs);
+      newest = Math.max(newest, fs.statSync(path.join(e.parentPath, e.name)).mtimeMs);
     }
   return `${newest}/${count}`;
 }

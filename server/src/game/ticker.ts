@@ -332,7 +332,8 @@ class TickerSubsystem extends Subsystem {
     const job = JOBS.get(title);
     if (!job) return null;
     // Cluwne banned folks always come in on the arrivals shuttle, whatever job they rolled
-    const cluwne = p.cluwneUntil > world.time;
+    // A ban's expiry is a date, not game time
+    const cluwne = p.cluwneUntil > Date.now();
     if (latejoin && !cluwne && !job.specialCheckLatejoin(p)) return null;
     // create_character(): the body starts nowhere, and EquipRank() or SendToLateJoin() puts it in place
     const h = world.spawn<Human>("/mob/living/carbon/human", null);

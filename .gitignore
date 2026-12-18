@@ -13,3 +13,4 @@ wiki/pages/Changelog.md
 __pycache__/
 *.pyc
 tools/map-editor/code_types.json
+build/out/

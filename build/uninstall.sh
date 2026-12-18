@@ -93,6 +93,7 @@ look() {
   if is_game "$INSTALLED"; then found "The game in $INSTALLED, with its settings, saved characters and logs"; fi
   if [ -n "$DATABASE" ]; then found "The database '$DATABASE', with the players, bans, notes and statistics"; fi
   if [ -d "$CHECKOUT/.git" ]; then found "The git checkout in $CHECKOUT"; fi
+  if [ -f "$CHECKOUT/BUILD" ]; then found "The game's download in $CHECKOUT, with the build before it"; fi
   if [ -e "$SITE" ] || [ -L "$NGINX_LINK" ]; then found "The website in nginx${DOMAIN:+ ($DOMAIN)}"; fi
   if [ -n "$DOMAIN" ] && [ -f "$(certificate)" ]; then found "The certificate for $DOMAIN"; fi
   if id vmstation >/dev/null 2>&1; then found "The vmstation account, which the game runs as"; fi
@@ -110,7 +111,11 @@ other_way_in() {
   [ "$(passwd -S root | cut -d' ' -f2)" != P ] || return 0
   [ -n "$(getent group sudo | cut -d: -f4 | tr , '\n' | grep -vxF "$ADMIN_USER")" ]
 }
+# A git checkout from before the game came as builds
+git_in() { as_admin git -C "$CHECKOUT" "$@"; }
 plan() {
+  # A download holds nothing of anybody's: the settings in it are in the backup
+  if [ -f "$CHECKOUT/BUILD" ]; then DELETE_CHECKOUT=1; fi
   if [ -d "$CHECKOUT/.git" ]; then
     DELETE_CHECKOUT=1
     local own
@@ -300,8 +305,8 @@ remove_swap() {
 
 remove_rest() {
   if [ -n "$DELETE_CHECKOUT" ]; then
-    rm -rf "$CHECKOUT" "$ADMIN_HOME/.npm/_cacache"
-    good "The checkout is deleted."
+    rm -rf "$CHECKOUT" "$CHECKOUT.previous" "$CHECKOUT.failed" "$ADMIN_HOME/.npm/_cacache"
+    good "The game's download is deleted."
   fi
   if [ -n "$DELETE_ACCOUNT" ]; then
     userdel --remove "$ADMIN_USER" 2>/dev/null

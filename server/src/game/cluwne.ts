@@ -89,6 +89,13 @@ export function cluwneDenied(who: Player | Mob | null | undefined, what = "that"
   p?.toChat(`<span class='warning'>You are cluwne banned and cannot use ${escapeHtml(what)}. HONK.</span>`);
   return true;
 }
+/** A cluwne, banned or smitten, can only honk in the game's chat: OOC and LOOC are refused */
+export function cluwneOutOfCharacterDenied(p: Player, what: string): boolean {
+  if (cluwneDenied(p, what)) return true;
+  if (!(p.mob instanceof Living) || !p.mob.hasTrait(Trait.Cluwne)) return false;
+  p.toChat(`<span class='warning'>You are a cluwne and cannot use ${escapeHtml(what)}. HONK.</span>`);
+  return true;
+}
 // The curse sticks: no curing the clumsiness, no removing the mutation
 world.events.on("lifeEnvironment", (m: Living) => {
   if (!(m instanceof Human) || !cluwneBanned(m)) return;

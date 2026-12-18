@@ -5,8 +5,10 @@
 #   sudo ~vmserver/vmstation/build/install/update-server.sh --now      install it at once, which ends the round
 #   sudo ~vmserver/vmstation/build/install/update-server.sh --cancel   call off an update that is waiting
 #
-# The version comes from VMSTATION_GIT_REPO (.env, or .env.local), on the branch that the checkout is on. It is built
-# in the checkout first, so a version that doesn't build never gets near the running server. The players are told
+# The version is the newest build of VMSTATION_BUILD_BRANCH that the repository VMSTATION_GIT_REPO publishes (.env, or
+# .env.local), which .github/workflows/build.yml makes for every push: a version that doesn't build is never published,
+# and nothing is built on this machine. It is downloaded into the checkout's place, the build before it kept as
+# vmstation.previous, and installed from there. The players are told
 # through the server's console (`vmstation announceupdate`). The wait for the round's end is a systemd unit of its own,
 # so this window can be closed. If the new version doesn't start, the one before it is put back.
 #
@@ -20,7 +22,7 @@ if [ ! -f "$WIZARD" ]; then
   echo "installation-wizard.sh isn't beside this script: the checkout isn't whole. Download the game again with the wizard." >&2
   exit 1
 fi
-# The places, and the tools to work with them: setting(), git_in(), install_game() and the rest
+# The places, and the tools to work with them: setting(), download_build(), put_build(), install_game() and the rest
 # shellcheck source=installation-wizard.sh
 source "$WIZARD"
 
@@ -52,18 +54,18 @@ check_server() {
   local command
   id "$ADMIN_USER" >/dev/null 2>&1 || problem "There is no $ADMIN_USER account." user
   id vmstation >/dev/null 2>&1 || problem "There is no vmstation account, which the game runs as." service
-  for command in git python3 rsync curl sudo runuser pgrep systemctl systemd-run journalctl; do
+  for command in python3 rsync curl tar sha256sum sudo runuser pgrep systemctl systemd-run journalctl; do
     command -v "$command" >/dev/null || problem "The command '$command' is missing." system
   done
   if ! command -v npm >/dev/null || [ "$(node_major)" -lt "$NODE_OLDEST" ]; then
     problem "Node.js $NODE_OLDEST or newer, with npm, isn't installed (found: $(node -v 2>/dev/null || echo none))." node
   fi
-  if [ ! -d "$CHECKOUT/.git" ]; then
-    problem "There is no git checkout of the game in $CHECKOUT." code
-  elif [ ! -f "$CHECKOUT/build/install/install-service.sh" ] || [ ! -f "$CHECKOUT/package.json" ]; then
-    problem "The checkout in $CHECKOUT isn't whole." code
-  elif [ "$(stat -c %U "$CHECKOUT/.git")" != "$ADMIN_USER" ]; then
-    problem "$CHECKOUT belongs to $(stat -c %U "$CHECKOUT/.git") and not to $ADMIN_USER: sudo chown -R $ADMIN_USER:$ADMIN_USER $CHECKOUT"
+  if [ -d "$CHECKOUT/.git" ]; then
+    problem "$CHECKOUT is a git checkout from before the game came as builds. The wizard's 'code' step replaces it with the newest build, keeping the settings." code
+  elif [ ! -f "$CHECKOUT/BUILD" ] || [ ! -f "$CHECKOUT/build/install/install-service.sh" ] || [ ! -f "$CHECKOUT/package.json" ]; then
+    problem "There is no whole build of the game in $CHECKOUT." code
+  elif [ "$(stat -c %U "$CHECKOUT")" != "$ADMIN_USER" ]; then
+    problem "$CHECKOUT belongs to $(stat -c %U "$CHECKOUT") and not to $ADMIN_USER: sudo chown -R $ADMIN_USER:$ADMIN_USER $CHECKOUT"
   fi
   [ -f "$INSTALLED/build/run.sh" ] || problem "The game isn't installed in $INSTALLED." service
   [ -f "$SERVICE_FILE" ] || problem "There is no vmstation service ($SERVICE_FILE)." service
@@ -74,16 +76,12 @@ check_server() {
   settings_from_service
   [ "$(setting SESSION_SECRET | wc -c)" -gt 32 ] || problem "There are no settings: .env.local has no session secret." settings
   [ -n "$(setting GIT_REPO)" ] || problem "VMSTATION_GIT_REPO is empty: there is nowhere to update from." code
-  [ -n "$(git_in branch --show-current)" ] || problem "The checkout isn't on a branch, so there is no telling which one to follow." code
+  [ -n "$(setting BUILD_BRANCH)" ] || problem "VMSTATION_BUILD_BRANCH is empty, so there is no telling which branch's builds to follow." code
   case "$(setting DB_ENABLED) $(setting DB_HOST)" in
     "true 127.0.0.1"|"true localhost")
       mariadb "$(setting DB_NAME)" -e 'SELECT 1' >/dev/null 2>&1 || problem "The settings use a database on this machine, and it doesn't answer." database
       ;;
   esac
-  if [ -n "$(git_in status --porcelain --untracked-files=no)" ]; then
-    problem "Files in $CHECKOUT were changed on this machine. Commit them, or put them aside with 'git stash' there:
-$(git_in status --short --untracked-files=no | head -n 10 | sed 's/^/      /')"
-  fi
   local free
   # They may be on different disks
   free="$(df --output=avail -BM "$INSTALLED" "$CHECKOUT" | tail -n 2 | tr -d ' M' | sort -n | head -n 1)"
@@ -166,11 +164,17 @@ apply() {
   # They may have been changed during the wait
   settings_from_service
   if install_game; then
-    good "The update is installed and the game is up: $(git_in log -1 --format='%h %s')"
+    good "The update is installed and the game is up: $(build_info "$CHECKOUT" commit | cut -c1-7), built $(build_info "$CHECKOUT" built)."
     return
   fi
-  warn "The new version didn't start. Putting $before back."
-  git_in reset -q --keep "$before"
+  [ -d "$CHECKOUT.previous" ] || die "The new version didn't start, and there is no build from before it to put back. See 'sudo vmstation logs'."
+  warn "The new version didn't start. Putting ${before:0:7} back."
+  # With the settings as they are now
+  if [ -f "$CHECKOUT/.env.local" ]; then install -m 0600 -o "$ADMIN_USER" -g "$ADMIN_USER" "$CHECKOUT/.env.local" "$CHECKOUT.previous/.env.local"; fi
+  rm -rf "$CHECKOUT.failed"
+  mv "$CHECKOUT" "$CHECKOUT.failed"
+  mv "$CHECKOUT.previous" "$CHECKOUT"
+  note "The build that didn't start is kept as $CHECKOUT.failed."
   if install_game; then
     warn "The version from before the update is running again. The update wasn't installed."
     exit 1
@@ -180,37 +184,29 @@ apply() {
 
 # The commit that is installed, found by fetch()
 OLD=""
-# Downloads and builds in the checkout, where the running server isn't touched
+# Downloads the newest build into the checkout's place, where the running server isn't touched
 fetch() {
-  local branch repo
-  branch="$(git_in branch --show-current)"
+  local branch repo new
+  branch="$(setting BUILD_BRANCH)"
   repo="$(setting GIT_REPO)"
-  say "Looking for a new version in $repo ($branch)"
-  git_in remote set-url origin "$repo"
-  # It fails where a password would be asked for
-  as_admin env GIT_TERMINAL_PROMPT=0 git -C "$CHECKOUT" fetch -q --prune origin || die "The repository can't be reached. Is VMSTATION_GIT_REPO right, and can $ADMIN_USER read it?"
-  git_in rev-parse -q --verify "origin/$branch" >/dev/null || die "There is no branch '$branch' in $repo. Choose another: sudo bash $WIZARD --steps code"
-  # What is installed, when install-service.sh said so; else what the checkout held
+  say "Looking for a new build of $branch in $repo"
+  download_build "$repo" "$branch" || die "There is no build of '$branch' to download from $repo. Is VMSTATION_GIT_REPO right, and is the repository public? To choose another: sudo bash $WIZARD --steps code"
+  # What is installed, as install-service.sh said
   OLD="$(cat "$INSTALLED/VERSION" 2>/dev/null || true)"
-  if [ "$OLD" = "$(git_in rev-parse "origin/$branch")" ]; then
+  new="$(build_info "$DOWNLOADED/vmstation" commit)"
+  if [ -n "$OLD" ] && [ "$OLD" = "$new" ]; then
+    rm -rf "$DOWNLOADED"
     good "The server has the newest version already."
     exit 0
   fi
-  local here
-  here="$(git_in rev-parse HEAD)"
-  git_in cat-file -e "${OLD:-none}^{commit}" 2>/dev/null || OLD="$here"
-  git_in -c advice.diverging=false merge -q --ff-only "origin/$branch" || die "The checkout has commits of its own that origin/$branch doesn't, so it can't be brought up to date by itself. Merge them in $CHECKOUT first."
   say "New:"
-  whats_new "$OLD" HEAD
-  local log="$BUILD_LOG"
-  say "Trying to build it. The running server isn't touched..."
-  # Behind the game in line for the processor and the disk
-  # shellcheck disable=SC2016 # the inner shell expands it
-  if ! as_admin nice -n 19 ionice -c 3 bash -c 'cd "$1" && npm ci --no-audit --no-fund && bash build/build.sh' _ "$CHECKOUT" > "$log" 2>&1; then
-    git_in reset -q --keep "$here"
-    tail -n 30 "$log" >&2
-    die "The new version doesn't build, so it wasn't installed. The whole of it is in $log."
+  whats_new "$OLD" "$DOWNLOADED/vmstation"
+  # A build that was downloaded and never installed (an update called off) isn't one to go back to
+  if [ -n "$OLD" ] && [ "$(cat "$CHECKOUT/VERSION" 2>/dev/null)" != "$OLD" ]; then
+    put_build discard
+    return
   fi
+  put_build
 }
 
 # Shows what the second half says, until it ends. $1 is the commit that should be installed then
@@ -242,7 +238,7 @@ update() {
     say "You can close this window, or press Ctrl+C. To call the update off: sudo $SELF --cancel"
   fi
   local new
-  new="$(git_in rev-parse HEAD)"
+  new="$(build_info "$CHECKOUT" commit)"
   # Called off, the script alone gets the signal, and has time to tell the players
   systemd-run --quiet --unit="$UNIT" --collect --property=KillMode=mixed --description="/vm/station update" --setenv=VMSTATION_PREFIX="$INSTALLED" --setenv=LOOK_EVERY="$LOOK_EVERY" --setenv=EMPTY_FOR="$EMPTY_FOR" \
     /bin/bash "$CHECKOUT/build/install/update-server.sh" --apply "$OLD" "$when"

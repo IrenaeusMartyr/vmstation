@@ -59,7 +59,7 @@
 </p>
 <pre>wget https://raw.githubusercontent.com/IrenaeusMartyr/vmstation/main/build/install/installation-wizard.sh
 bash installation-wizard.sh</pre>
-<p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game, asks for the settings (<a href="#Discord_sign-in">VPN detection</a> among them), shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
+<p>It updates Debian and has it update itself every day, adds swap if there is none, makes you an account (<tt>vmserver</tt>, with sudo), closes the firewall to all but SSH and the website, installs Node.js and the database, downloads the game's newest build, asks for the settings (<a href="#Discord_sign-in">VPN detection</a> among them), shows the <a href="#DNS_records">DNS records</a> to make (or makes them at Cloudflare), gets the certificate from Let's Encrypt and starts the game as a service. Have a domain name and a <a href="#Discord_sign-in">Discord application</a> ready. You choose the steps from a list, so you can leave any of them out or come back for one later. The rest of this page is the same work by hand, and what it all means.
 </p>
 <p>To get a simple server running first
 </p>
@@ -244,7 +244,12 @@ bash installation-wizard.sh</pre>
 <tr>
 <th><tt>GIT_REPO</tt>
 </th>
-<td>The git repository that <tt>build/install/update-server.sh</tt> gets new versions of the game from. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
+<td>The GitHub repository whose builds the installation wizard and <tt>build/install/update-server.sh</tt> install. The installation wizard asks for it. See <a href="#Updating">Updating</a>.
+</td></tr>
+<tr>
+<th><tt>BUILD_BRANCH</tt>
+</th>
+<td>The branch whose builds they follow, <tt>main</tt> unless you choose another. The installation wizard asks for it.
 </td></tr>
 <tr>
 <th><tt>IPINTEL_EMAIL</tt>
@@ -448,7 +453,7 @@ sudo build/install/install-service.sh
 <p>If the installation wizard set the server up, one command does it, whether people are playing or not:
 </p>
 <pre>sudo ~vmserver/vmstation/build/install/update-server.sh</pre>
-<p>It downloads the newest version from the repository in <tt>GIT_REPO</tt> and builds it beside the running one, so a version that doesn't build never gets installed. Then it tells the players that an update is coming, and waits. The update is installed when the round ends, in the lobby, or when nobody has been on for five minutes. You can close the window while it waits. If the new version doesn't start, the one before it is put back.
+<p>It downloads the newest build of <tt>BUILD_BRANCH</tt> from the repository in <tt>GIT_REPO</tt>, beside the running version. Then it tells the players that an update is coming, and waits. The update is installed when the round ends, in the lobby, or when nobody has been on for five minutes. You can close the window while it waits. If the new version doesn't start, the one before it is put back.
 </p>
 <ul><li> <tt>--now</tt> doesn't wait, which ends the round.
 </li>
@@ -456,9 +461,13 @@ sudo build/install/install-service.sh
 </li>
 <li> If something the wizard sets up is missing, it says what, and which of the wizard's steps to run again.
 </li></ul>
-<p>Debian, Node.js and the libraries are updated with <tt>sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps</tt>. Nothing restarts the machine by itself. A new Linux kernel is only used after the machine's next restart, which you can do whenever it suits you. By hand:
+<p>The builds are made by the repository's pipeline, <tt>.github/workflows/build.yml</tt>. For every push to <tt>main</tt> and <tt>featurefix</tt> it builds the game (<tt>build/build.sh</tt>), packs it (<tt>build/package.sh</tt>) and publishes it as the release <tt>build-&lt;branch&gt;</tt>, the newest one replacing the one before. The server downloads that, checks it against its checksum and only installs the libraries the game runs with, so nothing is built on it, and a version that doesn't build is never published. The repository has to be public for a server to download from it. A server set up from a git checkout before the builds is moved over by the wizard's <tt>code</tt> step, which keeps the settings and sets the old checkout aside.
 </p>
-<ol><li> Download the new code (git pull, or a fresh ZIP extracted over the old folder).
+<p>Debian, Node.js and the libraries are updated with <tt>sudo ~vmserver/vmstation/build/install/installation-wizard.sh --deps</tt>. Nothing restarts the machine by itself. A new Linux kernel is only used after the machine's next restart, which you can do whenever it suits you.
+</p>
+<p>A copy of the game set up by hand, without the wizard, is updated by hand:
+</p>
+<ol><li> Download the new code (git pull, a fresh ZIP extracted over the old folder, or the newest build from the repository's <tt>build-main</tt> release, whose <tt>BUILD</tt> file says which commit it is).
 </li>
 <li> Run <tt>build/install/install.sh</tt> and <tt>build/build.sh</tt> again.
 </li>

@@ -19,6 +19,8 @@ export interface FileInfo {
   bytes: number;
   /** On the website: changed or brought in by whoever is using it */
   yours?: boolean;
+  /** A station the game plays: a station config beside the maps names it */
+  station?: boolean;
 }
 export interface ServerEvent {
   state?: "starting" | "ready" | "failed";
