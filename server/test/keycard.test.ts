@@ -1,6 +1,7 @@
 // Two heads, two keycard devices: red alert and emergency maint access
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -32,7 +33,7 @@ test("keycard authentication", async () => {
   assert.equal(b.eventSource, a, "other device lit up");
   b.uiAct(hop, "auth_swipe");
   assert.equal(security.level, "red");
-  await new Promise((r) => setTimeout(r, 2300));
+  await passTime(23);
   assert.ok(!a.waiting && !b.eventSource, "reset after 2s");
   a.uiAct(cap, "emergency_maint");
   b.uiAct(hop, "auth_swipe");

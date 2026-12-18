@@ -3,6 +3,7 @@
 // ash storm's looping sounds and the radiation storm's status displays
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -96,7 +97,7 @@ test("weather", async () => {
       const analyzer = world.spawn<any>("/obj/item/analyzer", outside);
       miner.putInActiveHand(analyzer);
       analyzer.altClick(miner);
-      await new Promise((r) => setTimeout(r, 50));
+      await passTime(0.5);
       assert.ok(said.some((m) => /The next (ash storm|emberfall) will hit in/.test(m)), said.join("|"));
       miner.qdel();
     }

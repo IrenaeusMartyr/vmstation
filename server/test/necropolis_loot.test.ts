@@ -3,6 +3,7 @@
 // mayhem in a bottle, and the H.E.C.K. suit's spraycan paint
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -95,7 +96,7 @@ test("necropolis loot", async () => {
   blue.forceMove(free[10]);
   const traveller = spawnHuman();
   red.attackSelf(traveller);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.equal(traveller.getTurf(), free[10], "warped to the twin");
   assert.ok(!red.teleporting && !blue.teleporting);
   const lone = world.spawn<any>("/obj/item/warp_cube", here);
@@ -121,7 +122,7 @@ test("necropolis loot", async () => {
   assert.equal(redBag.storageSlots, 21);
   const orphan = world.spawn<any>("/obj/item/shared_storage/blue", here);
   await tick();
-  await new Promise((r) => setTimeout(r, 200));
+  await passTime(2);
   assert.ok(orphan.destroyed, "a blue bag with no master is deleted");
 
   // The Book of Babel: every language, and ash

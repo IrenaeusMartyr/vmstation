@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 const MUT = "/datum/mutation/human";
@@ -125,7 +126,7 @@ test("genetics", async () => {
   monkey.reagents.add("/datum/reagent/medicine/mutadone", 5);
   monkey.reagents.metabolize(monkey, true);
   const before = new Set(world.mobs);
-  await new Promise((r) => setTimeout(r, 2500));
+  await passTime(25);
   assert.ok(monkey.destroyed, "monkey gone");
   assert.ok([...world.mobs].some((m: any) => !before.has(m) && m.isType("/mob/living/carbon/human") && m.loc === floor && m.name === m.realName), "a human stands where the monkey was");
 

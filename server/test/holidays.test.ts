@@ -9,6 +9,8 @@ test("holidays", async () => {
   const { world } = await import("../src/engine/world");
   const hol = await import("../src/game/holidays");
   const { SSevents } = await import("../src/game/events/events");
+  // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+  const { processRunningEvents } = await import("../src/game/events/round_event");
   await bootGame();
   const { subtypesOf } = await import("../src/engine/typetree");
   assert.ok(subtypesOf("/datum/holiday").length > 40, "the holiday list");
@@ -68,6 +70,7 @@ test("holidays", async () => {
     (world.players as Set<any>).add(new Proxy({ mob: m, userkey: m.userkey, prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
   }
   SSevents.trigger("holiday_valentines");
+  processRunningEvents();
   const dated = [a, b, h].filter((m: any) => m.mind?.hasAntagDatum(hol.ValentineDatum));
   const alone = [a, b, h].filter((m: any) => m.mind?.hasAntagDatum(hol.Heartbreaker));
   assert.ok(dated.length >= 2 && dated.length + alone.length === 3, "dates and a heartbreaker");

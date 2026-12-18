@@ -1,6 +1,7 @@
 // xenobiology: slime processor, monkey recycler, potions, extract reactions
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -22,7 +23,7 @@ test("xenobiology", async () => {
   s.death();
   s.forceMove(proc);
   proc.attackHand(u);
-  await new Promise((r) => setTimeout(r, 5200));
+  await passTime(52);
   assert.ok(count("/obj/item/slime_extract/metal") >= 2, "two metal cores");
 
   // potions

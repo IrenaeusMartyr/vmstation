@@ -2,6 +2,7 @@
 // Reckoning, the blood sense alert, the Master's death rattle, the Dark Spirits' actions, and the red eyes
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -88,9 +89,10 @@ test("cult communion and the master", async () => {
   assert.ok(team.cultVoteCalled);
   assert.ok(heard(b, "Acolyte Abe Acolyte has asserted that he's worthy of leading the cult. A vote will be called shortly."));
   assert.ok(!button(b, "Assert Leadership").isAvailable(b), "nobody else may try");
-  for (let i = 0; i < 150 && asked.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 150 && asked.length < 2; i++) await passTime(1);
   assert.equal(asked.length, 2, "polled");
-  for (let i = 0; i < 50 && !team.cultMaster; i++) await new Promise((r) => setTimeout(r, 100));
+  // the vote is a thirty second poll
+  for (let i = 0; i < 350 && !team.cultMaster; i++) await passTime(1);
   assert.equal(team.cultMaster, a, "elected");
   assert.ok(a.mind.hasAntagDatum(CultMaster));
   assert.ok(heard(b, "Abe Acolyte has won the cult's support and is now their master. Follow his orders to the best of your ability!"));
@@ -141,7 +143,7 @@ test("cult communion and the master", async () => {
   const near = (m: any) => Math.max(Math.abs(m.x - a.x), Math.abs(m.y - a.y)) <= 1;
   for (let i = 0; i < 60 && !(near(b) && near(c) && team.reckoningComplete); i++) {
     Master.tick();
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
   }
   assert.ok(near(b) && near(c), "the cult gathers");
   assert.ok(team.reckoningComplete && !button(a, "Final Reckoning"), "only once");
@@ -175,7 +177,7 @@ test("cult communion and the master", async () => {
   a.death();
   for (let i = 0; i < 40 && !heard(b, "The Cult's Master"); i++) {
     Master.tick();
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
   }
   assert.ok(heard(b, `The Cult's Master, Abe Acolyte, has fallen in ${here.area.name}!`));
 

@@ -2,11 +2,12 @@
 process.env.VMSTATION_ENV = "testing";
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
+import { passTime } from "./helpers/game_time";
 
 const SPIDER = "/mob/living/simple_animal/hostile/poison/giant_spider";
 let world: any, level: any;
 const at = (x: number, y: number) => world.turfAt(x, y, level.z);
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 const button = (M: any, name: string) => M.actions.find((a: any) => a.name === name);
 
 before(async () => {

@@ -1,6 +1,7 @@
 // RPD -> fitting -> wrench -> real pipe in the network, and back off again. Plus the hand teleporter
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -26,7 +27,7 @@ test("rpd, pipe construction, hand tele", async () => {
   rpd.pDir = 4;
   rpd.preAttack(floor, h);
   rpd.preAttack(floor.getStep(4), h);
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   const fits = [floor, floor.getStep(4)].map((t: any) => t.contents.find((c: any) => c.isType("/obj/item/pipe")));
   assert.ok(fits[0] && fits[1], "two fittings");
   const wrench = world.spawn<any>("/obj/item/wrench", floor);
@@ -38,7 +39,7 @@ test("rpd, pipe construction, hand tele", async () => {
   assert.equal(pipelineOf(pipes[0]), pipelineOf(pipes[1]), "connected into one line");
   pipelineOf(pipes[0])!.air.gases.o2 = 1;
   wrench.meleeAttackChain(h, pipes[1], {} as any);
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   assert.ok(pipes[1].destroyed, "unwrenched");
   assert.ok(floor.getStep(4).contents.some((c: any) => c.isType("/obj/item/pipe")), "the fitting comes back");
   assert.ok((pipelineOf(pipes[0])!.air.gases.o2 ?? 0) > 0.4, "gas kept");

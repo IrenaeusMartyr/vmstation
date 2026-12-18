@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -42,7 +43,7 @@ test("imaginary friend and split personality", async () => {
   friend.actions.find((a: any) => a.id === "imaginary_join").use(friend);
   assert.equal(friend.loc, host, "joined");
   // Nobody volunteers: the friend never was
-  await new Promise((r) => setTimeout(r, 200));
+  await passTime(76); // the 7.5-second ghost poll
   assert.ok(trauma.destroyed && friend.destroyed, "no volunteers, no friend");
 
   // Split personality: no ghost volunteers, so it goes away again
@@ -50,7 +51,7 @@ test("imaginary friend and split personality", async () => {
   assert.ok(t.strangerBackseat && t.ownerBackseat, "two back seats");
   assert.equal(t.strangerBackseat.loc, host, "inside the head");
   assert.equal(t.strangerBackseat.name, host.realName);
-  await new Promise((r) => setTimeout(r, 200));
+  await passTime(76); // the 7.5-second ghost poll
   assert.ok(t.destroyed, "no volunteers, no second personality");
   // The brainwashed kind can't be gained at all
   assert.equal(T.gainTrauma(host, "/datum/brain_trauma/severe/split_personality/brainwashing"), null);

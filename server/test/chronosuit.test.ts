@@ -3,6 +3,7 @@
 // forcing it out, and the cooldown
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -77,7 +78,7 @@ test("chronosuit", async () => {
   assert.ok(suit.teleporting && h.notransform && h.anchored, "phasing");
   assert.ok(said("Your utility belt got left behind.") || said("got left behind"), "unsafe items left behind");
   assert.equal(belt.getTurf(), start, "the belt stays at the start");
-  await new Promise((r) => setTimeout(r, 2500));
+  await passTime(25);
   assert.equal(h.getTurf().x, start.x + 3, "arrived");
   assert.ok(!suit.teleporting && !h.notransform && !h.anchored && h.alpha === 255, "back to normal");
   assert.equal(suit.camera.loc, h, "the view is back in the suit");

@@ -82,11 +82,14 @@ test("pirates", async () => {
 
   // The event: CentCom hails every station console with the pirates' demand; paying the whole ransom sends them away
   const { SSevents, eventsRunning } = await import("../src/game/events/events");
+  // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+  const { processRunningEvents } = await import("../src/game/events/round_event");
   const { stopTimedEvents } = await import("../src/game/events/round_event");
   const comms = world.spawn<any>("/obj/machinery/computer/communications", world.turfAt(10, 10, world.stationZ));
   comms.stat = 0;
   departmentBudgets.CAR = 50000;
   SSevents.trigger("pirates");
+  processRunningEvents();
   const ev = eventsRunning().at(-1) as any;
   assert.ok(ev.shipName && ev.shipName !== "Space Privateers Association", "a pirate ship name");
   const threat = comms.messages.at(-1);
@@ -102,6 +105,7 @@ test("pirates", async () => {
   // Not enough money: they come anyway
   stopTimedEvents();
   SSevents.trigger("pirates");
+  processRunningEvents();
   const ev2 = eventsRunning().at(-1) as any;
   let polled = false;
   ev2.spawnShuttle = async () => {

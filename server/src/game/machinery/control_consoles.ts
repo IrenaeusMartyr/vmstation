@@ -26,7 +26,7 @@ import { Drone, dronesList } from "../mobs/drone";
 import { messageAdmins } from "../announce";
 import { keyName, areaCoord } from "../investigate";
 import { log, LogCategory } from "../../log";
-import { prob } from "../util";
+import { prob, stationTimeTimestamp } from "../util";
 import { Subsystem, Master } from "../../controllers/master";
 import type { Radio } from "../radio";
 import { RADIO_CHANNEL_COMMON } from "../communications";
@@ -160,9 +160,10 @@ export class ApcControlConsole extends Computer {
     const area = a.getTurf()?.area;
     return a.z === this.z && !a.malfhack && !a.emagged && !(a.stat & (NOPOWER | BROKEN)) && !area?.isType("/area/ai_monitored");
   }
+  /** log_activity(): stamped with the station time; once emagged, nobody is named */
   logActivity(text: string) {
-    if (!this.emagged) this.logs.push(`([new Date().toISOString().slice(11, 19)]) ${e(this.authId)} ${e(text)}`);
-    else this.logs.push(`([new Date().toISOString().slice(11, 19)]) <font color='#FF0000'>ERR: Logging functionality partially disabled</font> ${e(text)}`);
+    const opString = this.operator && !this.emagged ? e(this.operator.name) : "[NULL OPERATOR]";
+    this.logs.push(`<b>(${stationTimeTimestamp(world.time)})</b> ${opString} ${text}`);
   }
   override attackHand(user: Mob) {
     if (!this.isOperational()) return false;

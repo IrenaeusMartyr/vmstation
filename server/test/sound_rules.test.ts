@@ -113,7 +113,7 @@ test("how sounds carry", async () => {
   const horn = world.spawn<any>("/obj/item/bikehorn", at(20, 20));
   h.putInHands(horn);
   p.heard();
-  getSqueak(horn)!.lastUse = -100; // time stands still in a test
+  getSqueak(horn)!.lastUse = -100; // long enough ago
   horn.useInHand(h);
   assert.ok(p.heard().some((s: any) => s.file === "sound/items/bikehorn" && s.volume === 50), "honk");
 

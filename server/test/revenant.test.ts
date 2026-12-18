@@ -2,6 +2,7 @@
 // helpless for essence, unlocks and casts its spells, spreads the blight, and leaves ectoplasm when it dies
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 const SPELL = "/obj/effect/proc_holder/spell";
@@ -83,7 +84,7 @@ test("revenant", async () => {
   rev.revealed = true;
   rev.adjustBruteLoss(1000);
   assert.ok(rev.stasis, "dying");
-  await new Promise((r) => setTimeout(r, 3500));
+  await passTime(35);
   const ecto = floor.contents.find((c: any) => c.isType("/obj/item/ectoplasm/revenant"));
   assert.ok(ecto, "ectoplasm left behind");
   assert.equal(ecto.revenant, rev);

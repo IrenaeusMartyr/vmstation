@@ -9,7 +9,7 @@ test("special floors", async () => {
   const { world } = await import("../src/engine/world");
   await bootGame();
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density);
-  const spots: any[] = world.level(world.stationZ)!.turfs.filter((t: any) => t && t.area.type.includes("hallway") && free(t)).slice(0, 30);
+  const spots: any[] = world.level(world.stationZ)!.turfs.filter((t: any) => t && t.area.type.includes("hallway") && !t.isType("/turf/open/floor/plating") && free(t)).slice(0, 30);
   const h = world.spawn<any>("/mob/living/carbon/human", spots[0]);
   const said: string[] = [];
   h.toChat = (m: string) => said.push(m);
@@ -17,9 +17,8 @@ test("special floors", async () => {
   // glass + cable -> wired glass -> + metal -> light tile -> placed on plating
   const glass = world.spawn<any>("/obj/item/stack/sheet/glass", spots[0], { amount: 2 });
   const coil = world.spawn<any>("/obj/item/stack/cable_coil", spots[0], { amount: 10 });
-  const out = { handled: false };
-  world.events.emit("itemUsedOn", coil, h, glass, out);
-  assert.ok(out.handled && coil.amount === 5 && glass.amount === 1);
+  glass.attackBy(coil, h);
+  assert.ok(coil.amount === 5 && glass.amount === 1, "five lengths of coil and a sheet");
   const wired: any = spots[0].contents.find((c: any) => c.isType("/obj/item/stack/light_w"));
   assert.ok(wired, "wired glass");
   const metal = world.spawn<any>("/obj/item/stack/sheet/metal", spots[0], { amount: 2 });

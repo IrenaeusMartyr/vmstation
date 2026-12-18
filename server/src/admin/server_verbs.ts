@@ -61,28 +61,22 @@ function fixNextMove(p: Player) {
   let largestClickTime = 0;
   let largestMoveMob: Mob | null = null;
   let largestClickMob: Mob | null = null;
-  const now = Date.now();
-  // next_move and next_click are wall-clock milliseconds here, the delays are shown in frames as the original did
-  const frames = (ms: number) => Math.round(ms / Master.tickMs);
   for (const M of world.mobs) {
     if (!M.client) continue;
-    const nextMove = frames(M.nextMove - now);
-    const nextClick = frames(M.nextClick - now);
-    if (nextMove >= largestMoveTime) {
+    if (M.nextMove >= largestMoveTime) {
       largestMoveMob = M;
-      largestMoveTime = nextMove > 0 ? nextMove : 1;
+      largestMoveTime = M.nextMove > world.time ? M.nextMove - world.time : 1;
     }
-    if (nextClick >= largestClickTime) {
+    if (M.nextClick >= largestClickTime) {
       largestClickMob = M;
-      largestClickTime = nextClick > 0 ? nextClick : 0;
+      largestClickTime = M.nextClick > world.time ? M.nextClick - world.time : 0;
     }
     log(LogCategory.Admin, `DEBUG: ${keyName(M)}  next_move = ${M.nextMove}  lastDblClick = ${M.nextClick}  world.time = ${world.time}`);
     M.nextMove = 1;
     M.nextClick = 0;
   }
-  const frameTime = (n: number) => displayTimeText((n * Master.tickMs) / 100);
-  messageAdminsHtml(`${largestMoveMob ? adminLookupFlw(largestMoveMob) : ""} had the largest move delay with ${largestMoveTime} frames / ${frameTime(largestMoveTime)}!`);
-  messageAdminsHtml(`${largestClickMob ? adminLookupFlw(largestClickMob) : ""} had the largest click delay with ${largestClickTime} frames / ${frameTime(largestClickTime)}!`);
+  messageAdminsHtml(`${largestMoveMob ? adminLookupFlw(largestMoveMob) : ""} had the largest move delay with ${largestMoveTime} frames / ${displayTimeText(largestMoveTime)}!`);
+  messageAdminsHtml(`${largestClickMob ? adminLookupFlw(largestClickMob) : ""} had the largest click delay with ${largestClickTime} frames / ${displayTimeText(largestClickTime)}!`);
   messageAdmins(`world.time = ${world.time}`);
   tally("Unfreeze Everyone");
   void p;

@@ -1,6 +1,7 @@
 // corpse.dm: what a ghost role spawner does to the body it makes, and what it tells whoever takes it
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -30,7 +31,7 @@ test("ghost role spawners", async (t) => {
 
   await t.test("a corpse with a disease has it", async () => {
     world.spawn<any>("/obj/effect/mob_spawn/human/corpse/assistant/beesease_infection", at(8, 8));
-    await new Promise((r) => setTimeout(r, 150));
+    await passTime(1.5);
     const corpse = at(8, 8).contents.find((o: any) => o.isType("/mob/living/carbon/human"));
     assert.equal(corpse.stat, Stat.Dead);
     assert.ok(diseasesOf(corpse).some((d: any) => d.name === "Beesease"), "infected");

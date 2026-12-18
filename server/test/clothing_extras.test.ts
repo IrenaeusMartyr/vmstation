@@ -2,6 +2,7 @@
 // drunkenness, what monkeys look like up close, and telekinesis on a singularity
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -93,7 +94,7 @@ test("clothing and status extras", async (t) => {
     const borg = world.spawn<any>("/mob/living/silicon/robot/modules/syndicate/saboteur", at(8));
     borg.doAfter = async () => true;
     // The module gives it its name once it is in
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
     const projector = world.spawn<any>("/obj/item/borg_chameleon", borg);
     const name = borg.name;
     projector.attackSelf(borg);

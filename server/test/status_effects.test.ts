@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -36,7 +37,7 @@ test("status effects", async () => {
   const out = { text: "obey the clown" };
   world.events.emit("modifyHeard", h, user, out);
   assert.ok(!S.hasStatus(h, "trance"), "trance ends on hearing");
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   const hyp: any = T.traumasOf(h).find((x: any) => x.type === "/datum/brain_trauma/hypnosis");
   assert.ok(hyp && hyp.hypnoticPhrase === "obey the clown");
   assert.ok(h.hudData().alerts.some((a: any) => a.id === "hypnosis" && a.desc.includes("obey the clown")));

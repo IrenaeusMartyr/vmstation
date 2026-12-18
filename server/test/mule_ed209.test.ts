@@ -2,11 +2,12 @@
 // and shoots perps once emagged; the lasertag editions only see the other team
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "MetaStation";
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
 test("mulebot and ed-209", async () => {
   const { bootGame } = await import("../src/game/index");

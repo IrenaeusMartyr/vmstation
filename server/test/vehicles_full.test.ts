@@ -1,6 +1,7 @@
 // Vehicles: keys, the riding datum, scooters and skateboards, the janicart, lava boats and the clown car
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -29,7 +30,7 @@ test("vehicles in full", async () => {
   assert.equal(sw.x, here.x, "a key in hand isn't enough");
   await sw.attackBy(key, h);
   assert.equal(sw.insertedKey, key);
-  sw.lastVehicleMove = 0;
+  sw.lastVehicleMove = -1000;
   h.relayMove(4);
   assert.equal(sw.x, here.x + 1, "drives with the key in");
   assert.equal(h.pixelY, 4, "riding offset");
@@ -78,7 +79,7 @@ test("vehicles in full", async () => {
   // Lava boat: an oar in hand, and only on lava
   const boat = world.spawn<any>("/obj/vehicle/ridden/lavaboat", at(4));
   boat.buckleMob(h, false, false);
-  boat.lastVehicleMove = 0;
+  boat.lastVehicleMove = -1000;
   h.relayMove(4);
   assert.ok(said.some((m) => m.includes("need the keys in one of your hands")), "needs an oar");
   boat.unbuckleMob(h);
@@ -108,7 +109,7 @@ test("vehicles in full", async () => {
   opener.doAfter = async () => true;
   opener.doMob = async () => true;
   car.attackHand(opener);
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.notEqual(victim.loc, car, "tumbled out of the trunk");
   // emag: the colourful buttons
   car.emagAct(clown);

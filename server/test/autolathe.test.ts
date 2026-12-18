@@ -2,6 +2,7 @@
 // a category cost made from a chosen material, search, the wires (with cut shock doing nothing), disks, deconstruction
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -38,7 +39,7 @@ test("autolathe", async () => {
   h.intent = Intent.Help;
   const metal = hold("/obj/item/stack/sheet/metal", 10);
   await lathe.attackBy(metal, h);
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   const iron = M.getMaterialRef("/datum/material/iron")!;
   assert.equal(lathe.matContainer.materials.get(iron), 20000);
   assert.equal(lathe.matContainer.totalAmount, 20000);
@@ -48,7 +49,7 @@ test("autolathe", async () => {
   assert.ok(chat.some((m) => m.includes("does not contain sufficient amounts")), "L48");
   const glass = hold("/obj/item/stack/sheet/glass", 5);
   await lathe.attackBy(glass, h);
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.equal(lathe.matContainer.getMaterialAmount("/datum/material/glass"), 10000);
 
   // The window, its categories and a print: the crowbar comes out made of what it cost
@@ -60,7 +61,7 @@ test("autolathe", async () => {
   await lathe.uiAct(h, "topic", { make: "crowbar", multiplier: "2" });
   assert.ok(lathe.busy, "L61");
   assert.equal(lathe.iconState, "autolathe_n");
-  await new Promise((r) => setTimeout(r, 3000));
+  await passTime(30);
   assert.ok(!lathe.busy, "L64");
   const crowbars = a.contents.filter((c: any) => c.isType("/obj/item/crowbar"));
   assert.equal(crowbars.length, 2);
@@ -75,7 +76,7 @@ test("autolathe", async () => {
   }) as any;
   await lathe.uiAct(h, "topic", { make: "tool_box", multiplier: "1" });
   assert.deepEqual(asked[0].sort(), ["glass", "iron"]);
-  await new Promise((r) => setTimeout(r, 2500));
+  await passTime(25);
   const box = a.contents.find((c: any) => c.isType("/obj/item/storage/toolbox"));
   assert.ok(box, "toolbox printed");
   const glassMat = M.getMaterialRef("/datum/material/glass")!;
@@ -110,7 +111,7 @@ test("autolathe", async () => {
   wires.pulse(W.WIRE_SHOCK, h);
   assert.ok(lathe.shocked, "L110");
   assert.deepEqual(wires.getStatus(), ["The red light is off.", "The blue light is on."]);
-  await new Promise((r) => setTimeout(r, 6500));
+  await passTime(65);
   assert.ok(!lathe.hacked && !lathe.storedResearch.researchedDesigns.has("rcd") && !lathe.shocked, "reset");
   lathe.panelOpen = false;
 

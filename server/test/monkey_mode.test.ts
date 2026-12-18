@@ -1,6 +1,7 @@
 // Monkey mode: patient zero's hidden strain, turning into a monkey, spreading it with bites, the :k hivemind
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -40,7 +41,7 @@ test("monkey mode", async () => {
   assert.ok(D && !(D.visibilityFlags & HIDDEN_SCANNER), "visible on scanners");
   D.stage = 5;
   D.stageAct();
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await passTime(25);
   const monkey: any = [...world.mobs].find((m: any) => m.userkey === "victim");
   assert.ok(monkey?.isType("/mob/living/carbon/monkey"), "turned into a monkey");
   assert.ok(fever(monkey), "the monkey keeps the fever");

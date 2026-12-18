@@ -1,6 +1,7 @@
 // Devils: contracts, souls, forms, banes, banishment and the Codex Gigas (modules/antagonists/devil)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -36,7 +37,7 @@ test("devils", async () => {
   const d = dv.makeDevil(devilBody, true)!;
   assert.ok(d.truename && dv.isDevil(devilBody), "a devil");
   // on_gain() sleeps a second before the greeting and the powers
-  await new Promise((r) => setTimeout(r, 40));
+  await passTime(10);
   assert.ok(devilChat.some((m) => m.includes(`You are ${d.truename}, an agent of hell, a devil.`) && m.includes("Convince the crew to sin, and embroiden Hell's grasp.")), "greeted");
   assert.ok(d.antagMemory.startsWith(`Your devilic true name is ${d.truename}<br>`), "remembered");
   assert.ok(hasSpell(devilBody, "/obj/effect/proc_holder/spell/targeted/summon_contract") && hasSpell(devilBody, "/obj/effect/proc_holder/spell/aimed/fireball/hellish"), "with its starting powers");
@@ -86,7 +87,8 @@ test("devils", async () => {
     k.setup(mindOf(s), d);
     k.attackBy(world.spawn<any>("/obj/item/pen", at(3)), s);
   }
-  await new Promise((r) => setTimeout(r, 120));
+  // increase_blood_lizard() waits five seconds
+  await passTime(50);
   assert.equal(devilBody.speciesId, "lizard", "a blood lizard");
   assert.ok(hasSpell(devilBody, "/obj/effect/proc_holder/spell/targeted/infernal_jaunt"), "with infernal jaunt");
 
@@ -162,10 +164,11 @@ test("devils", async () => {
     const { Carbon, Human } = await import("../src/game/mobs/human");
     const body = human(4, "truedevil");
     const td = dv.makeDevil(body, false)!;
-    await new Promise((r) => setTimeout(r, 40));
+    await passTime(10);
     for (let i = 0; i < 6; i++) td.souls.add(`bought${i}`);
     td.addSoul("bought6");
-    await new Promise((r) => setTimeout(r, 120));
+    // increase_true_devil() waits five seconds
+    await passTime(50);
     const D: any = td.current;
     assert.ok(D instanceof dv.TrueDevil && D instanceof Carbon && !(D instanceof Human), "a true devil");
     assert.equal(D.name, td.truename, "named for its true name");

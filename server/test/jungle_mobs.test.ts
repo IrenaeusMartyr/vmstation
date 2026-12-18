@@ -157,7 +157,8 @@ test("jungle mobs", async () => {
   seedling.adjustBruteLoss(5);
   assert.equal(seedling.combatantState, 3, "interrupted");
   assert.equal(hasStatus(far, "seedling beam indicator"), null);
-  await wait(15);
+  // the interrupted beam's timer still runs out, and AttackRecovery() would end a beam started before it does
+  await wait(40);
   // Uninterrupted, the beam burns them
   seedling.combatantState = 1;
   seedling.solarBeamStartup(far);

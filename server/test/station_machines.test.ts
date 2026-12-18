@@ -1,6 +1,7 @@
 // Station machines: buttons, rechargers, the chem heater, the grinder
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -20,7 +21,7 @@ test("station machines", async () => {
   btn.stat = 0;
   const wasDense = pod.density;
   btn.attackHand(u);
-  await new Promise((r) => setTimeout(r, 1500));
+  await passTime(15);
   assert.notEqual(pod.density, wasDense, "button toggled the shutters");
   // Recharger
   const gun = world.spawn<any>("/obj/item/gun/energy/laser", floor);

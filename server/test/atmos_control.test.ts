@@ -1,6 +1,7 @@
 // Atmos tank consoles read their sensor and drive the tank's injector and vent
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "MetaStation";
@@ -29,7 +30,7 @@ test("atmos control consoles", async () => {
   assert.equal(!!injector.on, !was, "injector toggled by radio");
   con.uiAct(u, "pressure", { value: 2000 });
   assert.equal(vent.internalPressureBound, 2000, "vent set by radio");
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   assert.equal(con.uiData().input.on, !was, "the console heard the injector's status");
   const mon = [...world.atoms.values()].find((a) => a instanceof A.AtmosControl && !(a instanceof A.TankControl)) as any;
   if (mon) assert.ok(mon.uiData().sensors.length >= 3, "the big monitor sees several tanks");

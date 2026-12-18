@@ -1,6 +1,7 @@
 // Mapping helpers do their thing at load and vanish; cycling airlocks shut their partner
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -29,15 +30,15 @@ test("airlock mapping helpers", async () => {
   assert.equal(b.cyclelinkedairlock, a);
   const h = world.spawn<any>("/mob/living/carbon/human", t.getStep(4));
   await b.open(2);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.ok(!b.density, "b open");
   a.bumpopen(h);
-  await new Promise((r) => setTimeout(r, 1500));
+  await passTime(15);
   assert.ok(b.density, "opening a closed b");
   // Unrestricted side: a door that needs access, but anyone from the east gets in
   a.reqAccess = [999];
   await a.close(2);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.equal(a.allowed(h), false);
   a.unresSides = 4;
   assert.equal(a.allowed(h), true, "unrestricted from the east");

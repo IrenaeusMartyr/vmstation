@@ -2,6 +2,7 @@
 // let the AI see their turfs, everything else is static; walls block cameras; cutting a camera's wires blinds it
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -99,7 +100,7 @@ test("camera net", async () => {
   assert.ok((bug.uiData().html as string).includes("[Disable]"));
   bug.attackSelf(spy);
   bug.uiAct(spy, "topic", { view: cam.id });
-  await new Promise((r) => setTimeout(r, 700));
+  await passTime(7);
   assert.equal(spy.eye, cam, "looking through it");
   bug.uiAct(spy, "topic", { monitor: cam.id });
   assert.ok((bug.uiData().html as string).startsWith("Analyzing Camera 'Test Cam'"));
@@ -108,7 +109,7 @@ test("camera net", async () => {
   bug.qdel();
   spy.resetPerspective(null);
   for (const c of cameranet.chunks.values()) c.update();
-  await new Promise((r) => setTimeout(r, 100));
+  await passTime(1);
 
   // Cutting its wires (panel open) turns it off; the chunk catches up when it updates
   const h = world.spawn<any>("/mob/living/carbon/human", at(8, 6));

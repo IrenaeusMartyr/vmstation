@@ -1,6 +1,7 @@
 // Trash bin, paper frames, puddle, geyser and plungers
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -37,7 +38,7 @@ test("trash bin, paper frames, puddle and geyser", async () => {
   const lighter = world.spawn<any>("/obj/item/lighter", spots[3]);
   lighter.heat = 1500;
   await frame.attackBy(lighter, h);
-  await new Promise((r) => setTimeout(r, 2500));
+  await passTime(25);
   assert.ok(frame.destroyed, "burnt down");
 
   // puddle

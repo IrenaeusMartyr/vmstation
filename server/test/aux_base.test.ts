@@ -1,6 +1,7 @@
 // The mining auxiliary base (aux_base.dm, aux_base_camera.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 // the landing zones are on lavaland
@@ -73,7 +74,7 @@ test("the auxiliary base", async () => {
   assert.ok(publicDock && !docks.has("mining_public"), "the mining shuttles can't use the base's bay yet");
   world.changeTurf(spot, "/turf/closed/mineral/volcanic/lava_land_surface");
   auxConsole.uiAct(user, "move", { dest: lzId });
-  await new Promise((r) => setTimeout(r, 16000));
+  await passTime(160);
   assert.equal(base!.currentDock, lzId, "landed");
   assert.equal(base!.z, lava.z);
   assert.ok(!base!.underlying.get(`${spot.x},${spot.y}`)?.type.startsWith("/turf/closed/mineral"), "the rock it landed on is dug away");

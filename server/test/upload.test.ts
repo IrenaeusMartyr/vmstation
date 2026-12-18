@@ -3,6 +3,7 @@
 // cyborg upload, installing into a bare lawset, and generated ion laws
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -68,7 +69,7 @@ test("ai law upload", async () => {
   assert.ok(said.some((m) => m.includes("Upload complete. Test AI's laws have been modified.")));
   assert.equal(ai.lawChangeCounter, 1);
   // The laws are shown, and the borg synced, a tick later
-  await new Promise((r) => setTimeout(r, 150));
+  await passTime(1.5);
   assert.deepEqual(borg.laws.inherent, ai.laws.inherent, "borg synced");
 
   // Freeform: below 15 asks to change to 15; numbered after the core laws

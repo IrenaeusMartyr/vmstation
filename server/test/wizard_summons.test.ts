@@ -1,6 +1,7 @@
 // The wizard's summons: apprentices, slaughter and laughter demons, blood crawling and the demon heart
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -68,7 +69,8 @@ test("wizard summons", async () => {
   demon.pulling = victim;
   await crawl(demon, crawlSpell);
   assert.ok(ws.isBloodcrawling(demon), "sunk");
-  for (let i = 0; i < 50 && !victim.destroyed; i++) await new Promise((r) => setTimeout(r, 5));
+  // bloodcrawl_swallow(): three crunches, three seconds apart
+  for (let i = 0; i < 200 && !victim.destroyed; i++) await passTime(0.5);
   assert.ok(victim.destroyed, "devoured");
   assert.equal(demon.getBruteLoss(), 0, "fully healed");
 

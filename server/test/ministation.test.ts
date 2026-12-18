@@ -1,6 +1,7 @@
 // MiniStation's issue tracker (#72): the items it lists, checked on the running map
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "MiniStation";
@@ -14,7 +15,7 @@ test("MiniStation", async () => {
   const { cameranet } = await import("../src/game/silicon/cameranet");
   await bootGame();
   // The mapload timers (the silo link and the like) run a tick later
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   const all = (type: string) => [...world.atoms.values()].filter((a: any) => a.type === type && a.z === world.stationZ) as any[];
   const one = (type: string) => {
     const found = all(type);

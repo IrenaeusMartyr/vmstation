@@ -12,6 +12,8 @@ test("antag events and cinematics", async () => {
   const { eventsRunning } = await import("../src/game/events/events");
   const { SSevents, eventList } = await import("../src/game/events/events");
   const { playCinematic } = await import("../src/game/cinematic");
+  const { processRunningEvents } = await import("../src/game/events/round_event");
+  const { passTime } = await import("./helpers/game_time");
   await bootGame();
   const ids = eventList().map((e) => e.id);
   for (const id of ["abductor", "blob", "operative", "wiz_fake_explosion", "wiz_deprevolt", "pirates", "space_dragon", "nightmare", "morph", "spacevine", "portal_storm_syndicate", "portal_storm_narsie", "easter", "rabbitrelease"]) assert.ok(ids.includes(id), `${id} registered`);
@@ -27,6 +29,8 @@ test("antag events and cinematics", async () => {
   };
   const crew = ["Assistant", "Medical Doctor", "Station Engineer", "Scientist", "Cargo Technician", "Cook"].map(mk);
   SSevents.trigger("wiz_deprevolt");
+  // a new event starts on SSevents' next fire, as in the original; here there's no round, so its processing runs by hand
+  processRunningEvents();
   const seps = crew.filter((h: any) => h.mind?.hasAntagDatum(Separatist));
   assert.equal(seps.length, 1, "one department rose up");
   const nation = seps[0].mind.hasAntagDatum(Separatist).getTeam();
@@ -46,7 +50,9 @@ test("antag events and cinematics", async () => {
   const admin: any = new Proxy({ userkey: "admin", prefs: {}, mob: null, toChat: (m: string) => adminChat.push(m), isAdmin: () => true, checkRights: () => true }, { get: (o: any, k) => (k in o ? o[k] : () => {}) });
   (world.players as Set<any>).add(admin);
   SSevents.trigger("operative");
-  await new Promise((r) => setTimeout(r, 1000));
+  processRunningEvents();
+  // nobody answers the thirty second ghost poll
+  await passTime(310);
   assert.ok(adminChat.some((m) => m.includes("lone operative cannot be spawned due to lack of players signing up.")), "not enough players");
   (world.players as Set<any>).delete(admin);
 

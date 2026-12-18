@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -46,7 +47,7 @@ test("clown ops", async () => {
   const { playCinematic } = await import("../src/game/cinematic");
   void playCinematic;
   bomb.actuallyExplode();
-  await new Promise((r) => setTimeout(r, 6000));
+  await passTime(60);
   assert.ok(victim.slots.w_uniform?.isType("/obj/item/clothing/under/rank/civilian/clown"), "clown suit");
   assert.ok(victim.slots.wear_mask?.isType("/obj/item/clothing/mask/gas/clown_hat"), "clown mask");
   assert.ok(victim.hasTrait(Trait.Clumsy), "clumsy");

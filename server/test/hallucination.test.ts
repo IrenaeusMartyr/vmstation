@@ -1,6 +1,7 @@
 // Hallucinations: the tick, every kind running cleanly, and what only the victim sees
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -66,10 +67,10 @@ test("hallucinations", async () => {
   // Chat-style hallucinations from the person next to you
   chat.length = 0;
   hal.hallucinate(victim, "chat");
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.ok(chat.some((m) => m.includes(other.name) || m.includes("[Common]")), `heard something: ${chat.join(" | ")}`);
   assert.ok(runechat.length, "and saw it over their head");
   void far;
   // Let the slower ones play out (and fail loudly if they throw)
-  await new Promise((r) => setTimeout(r, 15000));
+  await passTime(150);
 });

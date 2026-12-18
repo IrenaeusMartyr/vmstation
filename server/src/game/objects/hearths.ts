@@ -70,7 +70,7 @@ export class Fireplace extends Structure {
   lit = false;
   /** Deciseconds of fuel waiting to burn */
   fuelAdded = 0;
-  /** When the flames die, in ms */
+  /** The world.time the flames die at */
   flameExpiry = 0;
   override initialize() {
     super.initialize();

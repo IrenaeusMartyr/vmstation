@@ -2,6 +2,7 @@
 // forcefield projector, reverse bear trap and power sink
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -167,12 +168,12 @@ test("devices", async () => {
   user.dropItem(batterer);
   const radlaser = world.spawn<any>("/obj/item/healthanalyzer/rad_laser", user.getTurf());
   user.putInActiveHand(radlaser);
-  assert.equal(radlaser.getCooldown(), 48);
+  assert.equal(radlaser.getCooldown(), 47, "round() floors, as BYOND's does: 47.5 is 47");
   radlaser.wavelength = 0;
   radlaser.intensity = 1;
   radlaser.attack(near, user);
   assert.ok(radlaser.used && radlaser.iconState === "health1");
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   assert.ok(near.radiation === 0, "a little radiation is shrugged off by the skin");
   radlaser.uiAct(user, "topic", { radint: 50 });
   assert.equal(radlaser.intensity, 20);

@@ -2,6 +2,7 @@
 // invisible wall, chair and box), and the advanced mimery books' Invisible Blockade
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 const SPELL = "/obj/effect/proc_holder/spell";
@@ -42,7 +43,7 @@ test("mime", async () => {
   // The chair: conjured and sat in
   S.mindAddSpell(mime, S.createSpell(`${SPELL}/aoe_turf/conjure/mime_chair`));
   spell("aoe_turf/conjure/mime_chair").click(mime);
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.ok(mime.buckledTo?.isType("/obj/structure/chair/mime"), "sitting on nothing");
   mime.buckledTo.unbuckleMob(mime);
 

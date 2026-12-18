@@ -3,6 +3,7 @@
 // sprayed at range; a bullet rupturing the tank; and taken apart with a wrench
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -67,7 +68,7 @@ test("flamethrower", async () => {
   const before = tank.air.get("plasma");
   user.activeHand = user.held.indexOf(F);
   F.afterAttack(target, user, false);
-  await new Promise((r) => setTimeout(r, 600));
+  await passTime(6);
   assert.ok(tank.air.get("plasma") < before * 0.9, "plasma spent along the line");
   const step1 = here.getStep(4);
   assert.ok(step1.air?.get?.("plasma") > 0 || step1.contents.some((a: any) => a.isType("/obj/effect/hotspot")), "set alight");

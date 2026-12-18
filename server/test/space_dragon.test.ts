@@ -1,6 +1,7 @@
 // The space dragon: fire stream, tail sweep, devouring corpses, a head of staff to kill
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -26,7 +27,7 @@ test("space dragon", async () => {
   const victim = world.spawn<any>("/mob/living/carbon/human", at(20, 26));
   victim.toChat = () => {};
   d.rangedAttack(victim);
-  await new Promise((r) => setTimeout(r, 2500));
+  await passTime(25);
   assert.ok(victim.getFireLoss() > 0, `burned (${victim.getFireLoss()})`);
 
   // Tail sweep knocks back the adjacent

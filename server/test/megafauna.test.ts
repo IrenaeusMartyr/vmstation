@@ -2,6 +2,7 @@
 // fire cone and swoop
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -27,13 +28,13 @@ test("ash drake", async () => {
   Math.random = () => 0.99; // no meteors, straight cone
   drake.fireCone(miner, false);
   Math.random = realRandom;
-  await new Promise((r) => setTimeout(r, 1500));
+  await passTime(15);
   assert.ok(miner.getFireLoss() >= 20, `burned by the breath (${miner.getFireLoss()})`);
   const brute = miner.getBruteLoss();
   const swoop = drake.swoopAttack(false, miner, 10);
   assert.ok(drake.swooping, "up");
   assert.equal(drake.iconState, "shadow");
-  await new Promise((r) => setTimeout(r, 1100));
+  await passTime(11);
   // At the top of the flight it can't be hurt
   const hurt = drake.getBruteLoss();
   drake.adjustBruteLoss(100);
@@ -67,16 +68,16 @@ test("ash drake", async () => {
   const kind = spot.type;
   const stander = world.spawn<any>("/mob/living/carbon/human", spot);
   world.spawn<any>("/obj/effect/temp_visual/lava_warning", spot, { resetTime: 5 });
-  await new Promise((r) => setTimeout(r, 1500));
+  await passTime(15);
   assert.ok(stander.getFireLoss() >= 10, "fell in the lava");
   assert.ok(world.turfAt(spot.x, spot.y, spot.z)!.isType("/turf/open/lava"), "lava");
-  await new Promise((r) => setTimeout(r, 800));
+  await passTime(8);
   assert.equal(world.turfAt(spot.x, spot.y, spot.z)!.type, kind, "and back");
   // Fireballs land for ten
   const ball = world.turfAt(floor.x + 3, floor.y, floor.z) as any;
   const burnt = world.spawn<any>("/mob/living/carbon/human", ball);
   world.spawn<any>("/obj/effect/temp_visual/target", ball);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.equal(burnt.getFireLoss(), 10, "a fireball");
 });
 
@@ -120,13 +121,13 @@ test("bubblegum", async () => {
   // A charge tramples the miner
   const brute = miner.getBruteLoss();
   bg.charge(miner, 1, 2);
-  await new Promise((r) => setTimeout(r, 1500));
+  await passTime(15);
   assert.ok(miner.getBruteLoss() >= brute + 30, `trampled (${miner.getBruteLoss()})`);
   // Standing in blood: a hand rends you
   world.spawn("/obj/effect/decal/cleanable/blood", miner.getTurf());
   const before = miner.getBruteLoss();
   void bg.bloodsmack(miner.getTurf(), true);
-  await new Promise((r) => setTimeout(r, 700));
+  await passTime(7);
   assert.ok(miner.getBruteLoss() > before, "rent by the hand");
   bg.qdel();
 });
@@ -178,11 +179,11 @@ test("hierophant", async () => {
   const h = world.spawn<any>("/mob/living/simple_animal/hostile/megafauna/hierophant", world.turfAt(floor.x + 6, floor.y, floor.z));
   const burn = miner.getFireLoss();
   h.blasts(miner, [1, 2, 4, 8]);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.ok(miner.getFireLoss() > burn, `seared by the cross blast (${miner.getFireLoss()})`);
   const start = h.getTurf();
   h.blink(miner);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.notEqual(h.getTurf(), start, "blinked");
   assert.equal(h.getTurf(), miner.getTurf());
   h.qdel();

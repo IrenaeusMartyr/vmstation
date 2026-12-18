@@ -1,6 +1,7 @@
 // Portable turrets, their covers and frames (porta_turret/*.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -37,7 +38,7 @@ test("portable turrets", async () => {
   assert.ok(t.assessPerp(user) >= 4, "armed without authorization");
   // it pops up and shoots
   t.process(2);
-  await new Promise((r) => setTimeout(r, 700));
+  await passTime(7);
   assert.ok(t.raised, "popped up");
   assert.equal(t.cover.iconState, "openTurretCover");
 

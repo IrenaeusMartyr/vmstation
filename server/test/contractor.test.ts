@@ -4,6 +4,7 @@
 // plus stuffing someone into an open closet
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -106,7 +107,7 @@ test("contractor", async () => {
   // Wait for the pod to land
   let pod: any = null;
   for (let i = 0; i < 80 && !pod; i++) {
-    await new Promise((r) => setTimeout(r, 100));
+    await passTime(1);
     pod = [...world.instancesOf(ExtractionPod)].find((p: any) => p.loc && p.opened);
   }
   assert.ok(pod, "the extraction pod landed and opened");

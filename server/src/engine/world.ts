@@ -768,13 +768,20 @@ class World {
 
 export const world = new World();
 setTimerClock(() => world.time);
-// The tests don't start the Master. Game time still moves on as it would, a tick every 50 milliseconds with the timers
-// due by then fired, and nothing else
+// The tests don't start the Master. Game time still moves on as it would, a tick for every 50 milliseconds, with the
+// timers due by then fired, and nothing else. A busy machine that runs the clock a little late gets those ticks back;
+// time spent stuck in one long synchronous call (a boot) is lost, as a server's overrun ticks are
 if (process.env.VMSTATION_ENV === "testing") {
+  const LATE_MS = 250;
+  let ticked = performance.now();
   setInterval(() => {
-    world.tick++;
-    world.time += TICK_LAG;
-    fireTimers(world.time);
+    const now = performance.now();
+    if (now - ticked > LATE_MS) ticked = now - 50;
+    for (; ticked + 50 <= now; ticked += 50) {
+      world.tick++;
+      world.time += TICK_LAG;
+      fireTimers(world.time);
+    }
   }, 50).unref();
 }
 export { applyVars };

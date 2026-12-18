@@ -332,3 +332,5 @@ Welcome to /vm/station!
 - **tweak** random events come every three to ten minutes again, like the original. summon events speeds them up like it should.
 - **bugfix** the round ends when ratvar rises, not 30 seconds later.
 - **rscdel** removed the night shift. the lights don't dim at night anymore.
+- **bugfix** the power flow control console's log shows the station time, not gibberish.
+- **bugfix** unfreeze everyone reports the move and click delays right.

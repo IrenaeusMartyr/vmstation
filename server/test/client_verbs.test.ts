@@ -120,7 +120,7 @@ test("client verbs", async () => {
 
   // Spam: past ten messages in five seconds they're dropped, at twenty the sender is muted
   const before = chats.get(admin)!.length;
-  // World time stands still here, so start a fresh five second window
+  // Start a fresh five second window
   bob.totalCountReset = 0;
   for (let i = 0; i < 21; i++) await speech.ooc(bob, `spam ${i}`);
   assert.equal(chats.get(admin)!.filter((c) => c.includes("spam ")).length, 10);

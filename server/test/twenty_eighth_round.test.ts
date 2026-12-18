@@ -12,6 +12,7 @@ test("twenty-eighth round: game time", async () => {
   const { Master } = await import("../src/controllers/master");
   const { SSevents } = await import("../src/game/events/events");
   const { passTime } = await import("./helpers/game_time");
+  const { stationTimeTimestamp } = await import("../src/game/util");
   await bootGame();
 
   // ---- SStimer ----
@@ -63,6 +64,15 @@ test("twenty-eighth round: game time", async () => {
   H.tickDoAfters(world.time);
   await new Promise((r) => setImmediate(r));
   assert.equal(done, true, "and is once world.time reaches it");
+
+  // ---- the second pass ----
+  const flow = world.spawn<any>("/obj/machinery/computer/apc_control", here);
+  flow.operator = H;
+  flow.logActivity("checked logs");
+  flow.emagged = true;
+  flow.logActivity("checked APCs");
+  const stamp = stationTimeTimestamp(world.time);
+  assert.deepEqual(flow.logs, [`<b>(${stamp})</b> ${H.name} checked logs`, `<b>(${stamp})</b> [NULL OPERATOR] checked APCs`], "the power flow log is stamped with the station time");
 
   // ---- SSevents ----
   SSevents.resetFrequency();

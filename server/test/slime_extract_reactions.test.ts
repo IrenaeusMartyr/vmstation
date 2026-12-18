@@ -2,6 +2,7 @@
 // (gold summoning, oil, sepia) keep it until their effect happens, and extracts that make chemicals stay.
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -12,7 +13,7 @@ test("slime extract reactions", async () => {
   await bootGame();
   let t: any = null;
   for (const x of world.level(world.stationZ)!.turfs) if (x && x.isType("/turf/open/floor") && !x.contents.length) { t = x; break; }
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
   // Grey and plasma: a baby slime, and the spent extract is gone
   const grey = world.spawn<any>("/obj/item/slime_extract/grey", t);

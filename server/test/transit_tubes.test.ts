@@ -1,6 +1,7 @@
 // Transit tubes: board a pod at one terminus, ride the tube, get out at the other end
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -20,7 +21,7 @@ test("transit tubes", async () => {
   };
   const wait = async (cond: () => boolean, ms = 8000) => {
     const end = Date.now() + ms;
-    while (!cond() && Date.now() < end) await new Promise((r) => setTimeout(r, 50));
+    while (!cond() && Date.now() < end) await passTime(0.5);
     return cond();
   };
   // West terminus (tube to the east), a straight run, an S-bend down a row (curve, diagonal step, curve) and the

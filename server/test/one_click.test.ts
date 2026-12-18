@@ -2,6 +2,7 @@
 // response team is customised, polled, and spawned at CentCom with its roles, outfits, names, team and mission
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -126,6 +127,6 @@ test("one click antag and ert", async () => {
     SSticker.mode = new ExtendedMode();
     await handleUIAction(admin, "oneclick", "make", { antag: "traitors" });
   }
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.ok(h.mind?.hasAntagDatum(Traitor), "made a traitor");
 });

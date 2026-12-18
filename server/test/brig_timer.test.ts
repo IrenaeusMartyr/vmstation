@@ -3,6 +3,7 @@
 // shows the cell and the time left, and running out opens everything again
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -14,7 +15,7 @@ test("brig timer", async () => {
   const lvl = world.loadSpaceLevel("brig test", "space", 12, 12, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
   const door = world.spawn<any>("/obj/machinery/door/window/brigdoor/security/cell/northleft", at(5, 5), { mapId: "Cell 1" });
   door.hasPower = () => true;

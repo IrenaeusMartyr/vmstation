@@ -1,6 +1,7 @@
 // Beams (datums/beam.dm): segments, redrawing as the ends move, breaking off, and venus trap vines
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -21,10 +22,10 @@ test("beams", async () => {
   assert.equal(bm.elements.length, 3, "a segment per tile");
   assert.equal(bm.elements[0].turn, 90, "facing east");
   b.forceMove(at(5));
-  await new Promise((r) => setTimeout(r, 400));
+  await passTime(4);
   assert.equal(bm.elements.length, 5, "redrawn when the end moved");
   b.forceMove(world.turfAt(here.x + 20, here.y, here.z) ?? at(5));
-  await new Promise((r) => setTimeout(r, 400));
+  await passTime(4);
   if (b.x - a.x >= 10) assert.ok(bm.finished && !bm.elements.length, "snaps when too far");
   bm.end();
 

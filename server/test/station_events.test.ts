@@ -8,6 +8,8 @@ test("station events", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { SSevents, eventList } = await import("../src/game/events/events");
+  // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+  const { processRunningEvents } = await import("../src/game/events/round_event");
   const { stopTimedEvents } = await import("../src/game/events/round_event");
   const { diseasesOf, infect } = await import("../src/game/disease/disease");
   const { hasStatus } = await import("../src/game/status_effects");
@@ -25,10 +27,12 @@ test("station events", async () => {
   h.toChat = () => {};
 
   SSevents.trigger("spontaneous_appendicitis");
+  processRunningEvents();
   assert.ok(diseasesOf(h).some((i: any) => i.def.id === "appendicitis"), "appendicitis");
   // The fake virus picks from the player list
   (world.players as Set<any>).add(new Proxy({ mob: h, userkey: "eventtester", prefs: {} }, { get: (o: any, k) => (k in o ? o[k] : () => {}) }));
   SSevents.trigger("fake_virus");
+  processRunningEvents();
   assert.ok(hasStatus(h, "fake_virus"), "imaginary symptoms");
   assert.ok(infect(h, "magnitis") && infect(h, "brainrot"), "the outbreak diseases exist");
 

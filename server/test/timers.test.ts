@@ -3,12 +3,13 @@
 // sound datum that runs on them
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
 test("timers", async () => {
   const { Datum, TimerFlag, deltimer, timeleft, globalProc } = await import("../src/engine/datum");
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
   // A plain timer runs once, and returns no id to stop it by
   const a = new Datum();
@@ -84,11 +85,13 @@ test("timers", async () => {
   assert.equal(sl.midLength, 4);
   sl.start();
   assert.deepEqual(played, ["sound/machines/generator/generator_start.ogg"]);
-  await wait(1000);
+  // looping sounds are on TIMER_CLIENT_TIME, the real clock
+  const realWait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  await realWait(1000);
   assert.ok(played.slice(1).every((f) => /generator_mid[123]\.ogg$/.test(f)) && played.length >= 2, played.join(","));
   sl.stop();
   assert.equal(played.at(-1), "sound/machines/generator/generator_end.ogg");
   const n = played.length;
-  await wait(500);
+  await realWait(500);
   assert.equal(played.length, n, "quiet once stopped");
 });

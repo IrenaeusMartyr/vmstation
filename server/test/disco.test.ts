@@ -1,6 +1,7 @@
 // The radiant dance machine (dance_machine.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -48,7 +49,7 @@ test("the radiant dance machine", async () => {
   const was = world.fx;
   world.fx = (f: any) => fx.push(f);
   void d.dance3(h);
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   world.fx = was;
   assert.equal(fx[0].offsets.length, 76, "three quarters of a hundred steps, and back");
   // Turned off, it stops on the next cycle and then needs ten seconds

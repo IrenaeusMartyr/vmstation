@@ -1,6 +1,6 @@
 // Runs a ghost role event with volunteers standing by, and hands back the event once its spawning is done
 import { SSevents } from "../../src/game/events/events";
-import { GhostRole } from "../../src/game/events/round_event";
+import { GhostRole, processRunningEvents } from "../../src/game/events/round_event";
 import { Player } from "../../src/net/player";
 
 /** Players without a connection, as ghosts answering the poll */
@@ -30,6 +30,8 @@ export async function runGhostRole(id: string, candidates: Player[]): Promise<an
   };
   try {
     SSevents.trigger(id);
+    // the event starts on SSevents' next fire, which the tests run by hand
+    processRunningEvents();
     await spawning;
   } finally {
     proto.getCandidates = realCandidates;

@@ -2,6 +2,7 @@
 // foamed metal, small and large reagent explosions, temperature reactions, vortexes and item-making reactions.
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -75,7 +76,7 @@ test("special chemical reactions", async () => {
     const all = () => [...world.turfsInRange(floor, 5)].flatMap((n: any) => n.contents.filter((c: any) => c instanceof Foam && !c.destroyed));
     for (const f of all()) f.lifetime = 1;
     for (const f of all()) f.process();
-    await new Promise((r) => setTimeout(r, 700));
+    await passTime(7);
     assert.equal(all().length, 0, "the foam dissolved");
     B.qdel();
   }
@@ -93,7 +94,7 @@ test("special chemical reactions", async () => {
     F.process();
     const M = floor.contents.find((c: any) => c.type === "/obj/structure/foamedmetal");
     assert.ok(M && M.density, "a foamed metal wall formed");
-    await new Promise((r) => setTimeout(r, 700));
+    await passTime(7);
     for (const n of world.turfsInRange(floor, 5)) for (const c of [...n.contents]) if (c.isType("/obj/structure/foamedmetal") || c instanceof Foam) c.qdel();
     B.qdel();
   }
@@ -114,7 +115,7 @@ test("special chemical reactions", async () => {
     bomb.reagents.add("/datum/reagent/potassium", 50);
     bomb.reagents.add("/datum/reagent/water", 50);
     // The explosion goes off a tick later
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
     assert.ok(victim.getBruteLoss() > 0 || victim.destroyed, "the explosion hurt someone");
   }
 });

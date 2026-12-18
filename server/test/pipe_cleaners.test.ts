@@ -1,6 +1,7 @@
 // Pipe cleaners (pipecleaners.dm) and the rapid pipe cleaner layer (RCL.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -51,7 +52,7 @@ test("pipe cleaners", async (t) => {
     assert.ok(rcl.active);
     for (let i = 0; i < 3; i++) {
       user.step(4);
-      await new Promise((r) => setTimeout(r, 400));
+      await passTime(4);
     }
     assert.equal(user.getTurf(), at(3));
     assert.deepEqual([1, 2, 3].map((i) => pieces(at(i))), [["4-8"], ["4-8"], ["0-8"]]);

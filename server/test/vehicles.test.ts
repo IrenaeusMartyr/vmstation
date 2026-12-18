@@ -15,6 +15,7 @@ test("vehicles", async () => {
   }
   const h = world.spawn<any>("/mob/living/carbon/human", floor);
   const chair = world.spawn<any>("/obj/vehicle/ridden/wheelchair", floor);
+  chair.lastVehicleMove = -1000; // last_vehicle_move starts at 0, a step waiting out the delay from the round's start
   await chair.mouseDrop(h, h);
   assert.equal(h.buckledTo, chair);
   const y = h.y;

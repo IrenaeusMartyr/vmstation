@@ -3,10 +3,11 @@
 // purchases, improvements and refunds; Summon Events and a few wizard events
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 const SPELL = "/obj/effect/proc_holder/spell";
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
 test("wizard spells", async () => {
   const { bootGame } = await import("../src/game/index");
@@ -187,6 +188,8 @@ test("more wizard spells", async () => {
 
   // Summon Events switches the event pool over to wizard events
   const { SSevents } = await import("../src/game/events/events");
+  // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+  const { processRunningEvents } = await import("../src/game/events/round_event");
   const wasOn = SSevents.wizardMode;
   world.events.emit("summonEvents");
   assert.ok(SSevents.wizardMode && !wasOn);
@@ -195,9 +198,11 @@ test("more wizard spells", async () => {
   assert.ok(SSevents.frequencyUpper < upper, "faster each casting");
   // Robeless casting frees every mind spell from the robe
   SSevents.trigger("wiz_robeless");
+  processRunningEvents();
   assert.ok(S.spellsOf(mage).mind.every((sp: any) => !sp.clothesReq), "robeless");
   // Ghosts are revealed, and so is every ghost made afterwards
   SSevents.trigger("wiz_ghost");
+  processRunningEvents();
   const ghost = world.spawn<any>("/mob/dead/observer", floor);
   assert.equal(ghost.invisibility, 0, "ghosts revealed");
 });

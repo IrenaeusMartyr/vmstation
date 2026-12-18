@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -120,7 +121,7 @@ test("internal organs", async () => {
   insertOrgan(H, xray, null);
   assert.ok((H.sight & (4 | 8 | 16)) === (4 | 8 | 16) && H.seeInDark === 8, "X-ray eyes");
   removeOrgan(H, xray, null);
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.ok(H.isBlind(), "no eyes, no sight");
 
   // Removing the brain (a vital organ) kills

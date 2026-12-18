@@ -90,6 +90,7 @@ test("ticker", async () => {
   assert.ok(welcome > 0);
   assert.ok(landmarks("/obj/effect/landmark/start").every((l) => l.isType("/obj/effect/landmark/start/ai") || (l as any).jobspawnOverride), "the rest are deleted");
   assert.ok(aiSpots.every((l) => !l.destroyed), "the AI's are kept");
+  // release_characters() is on TIMER_CLIENT_TIME, the real clock
   await new Promise((r) => setTimeout(r, 3100));
   assert.ok(crew.every((p) => !p.mob.notransform), "released");
 

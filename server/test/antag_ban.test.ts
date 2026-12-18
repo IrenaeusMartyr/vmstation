@@ -11,6 +11,7 @@ test("antag ban replacement", async () => {
   const { mindOf } = await import("../src/game/mind");
   const { Traitor } = await import("../src/game/antag/traitor");
   const { prompts } = await import("../src/game/input");
+  const { passTime } = await import("./helpers/game_time");
   await bootGame();
   const floor = [...world.level(world.stationZ)!.turfs].find((x: any) => x && x.isType("/turf/open/floor") && !x.isBlocked()) as any;
   const stub = (userkey: string, mob: any, chat: string[]) => {
@@ -42,7 +43,8 @@ test("antag ban replacement", async () => {
   });
   mindOf(body).addAntagDatum(new Traitor());
   await poll;
-  await new Promise((r) => setTimeout(r, 200));
+  // the ghost poll runs its thirty seconds
+  await passTime(300);
   assert.equal(volunteer.mob, body, "the volunteer has the body");
   assert.equal(body.userkey, "volunteer");
   assert.equal(body.mind.userkey, "volunteer", "the mind goes with it");
@@ -54,6 +56,6 @@ test("antag ban replacement", async () => {
   fine.toChat = () => {};
   const ok = stub("fine", fine, []);
   mindOf(fine).addAntagDatum(new Traitor());
-  await new Promise((r) => setTimeout(r, 200));
+  await passTime(2);
   assert.equal(ok.mob, fine);
 });

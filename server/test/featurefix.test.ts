@@ -1,6 +1,7 @@
 // The featurefix ledger's server-side fixes (docs/featurefix-ledger.md)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -331,7 +332,7 @@ test("featurefix", async () => {
     await new Promise((r) => setTimeout(r, 20));
     assert.ok(said.includes("<span class='notice'>You start feeling around for something...</span>"));
     for (let i = 0; i < 60 && !said.some((m) => m.includes("class='examine'")); i++) {
-      await new Promise((r) => setTimeout(r, 100));
+      await passTime(1);
       for (const m of [...world.doAfters]) m.tickDoAfters(world.time);
     }
     assert.ok(said.some((m) => m.includes("class='examine'") && m.includes("paper")), "felt, then examined");
@@ -445,10 +446,10 @@ test("featurefix", async () => {
     assert.deepEqual(W.actions.map((a: any) => a.name), ["Toggle welding mask"], "the button shows in hand too");
     assert.ok(W.equipToSlot(mask, "wear_mask"));
     assert.equal(W.actions.length, 1, "one button, moved to the mask slot");
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
     assert.ok(W.screens.has("tint"), "the welding tint");
     W.actions[0].use(W);
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
     assert.ok(mask.up && mask.tint === 0 && !W.screens.has("tint"), "visor up");
     mask.attackSelf(W);
     assert.ok(!mask.up && mask.tint === 2, "and down again from the hand");
@@ -625,7 +626,7 @@ test("featurefix", async () => {
     const target = world.spawn<any>("/mob/living/carbon/human", here);
     target.userkey = "ff_target";
     handleInput(A, C2S.ui, { id: "adminverbs:panel", action: "invoke", params: { verb: "cmd_admin_godmode", id: target.id } });
-    await new Promise((r) => setTimeout(r, 50));
+    await passTime(0.5);
     assert.ok(target.hasTrait(Trait.Godmode), "run on the target without asking");
     const nobody: any = new Player("ff_nobody", "FF Nobody", "ff-discord-nobody", null, null as any);
     nobody.openWindow = (w: any) => open.push(w);

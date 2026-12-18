@@ -13,7 +13,7 @@ test("pipe dispenser", async () => {
   const u = world.spawn<any>("/mob/living/carbon/human", floor);
   const d = world.spawn<any>("/obj/machinery/pipedispenser", floor);
   d.anchored = true;
-  // world.time is 0 in tests; wait counts from it
+  // wait is a world.time, long past
   d.wait = -100;
   d.uiAct(u, "topic", { makepipe: "/obj/machinery/atmospherics/components/binary/pump" });
   const f = floor.contents.find((c: any) => c.isType("/obj/item/pipe")) as any;

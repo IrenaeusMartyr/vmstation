@@ -1,6 +1,7 @@
 // Buttons: what's in them, taking them apart and building them
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -10,7 +11,7 @@ test("buttons", async (t) => {
   await bootGame();
   const floor: any = world.level(world.stationZ)!.turfs.find((T) => T && T.x > 20 && T.y > 20 && T.isType("/turf/open/floor") && !T.contents.some((c) => c.density) && T.area.name !== "Space");
   const user = world.spawn<any>("/mob/living/carbon/human", floor);
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
   await t.test("every mapped button holds a controller on its channel", () => {
     const buttons = [...world.atoms.values()].filter((A: any) => A.isType("/obj/machinery/button") && A.mapId) as any[];

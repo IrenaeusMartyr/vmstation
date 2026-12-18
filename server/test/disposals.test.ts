@@ -1,6 +1,7 @@
 // Disposals on a real map: trash ends up at the disposals outlet, tagged mail finds its department
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "BoxStation";
@@ -13,9 +14,9 @@ test("disposals and mail", async () => {
   const bins = [...world.atoms.values()].filter((a) => a instanceof D.DisposalBin && !(a instanceof D.DeliveryChute) && a.z === world.stationZ && (a as any).trunk) as any[];
   assert.ok(bins.length > 30, `box has bins with trunks (${bins.length})`);
   const run = async () => {
-    await new Promise((r) => setTimeout(r, 1700));
+    await passTime(17);
     for (let i = 0; i < 600; i++) D.SSdisposals.fire();
-    await new Promise((r) => setTimeout(r, 2300));
+    await passTime(23);
   };
   // Trash from the bar rides the loop to cargo's delivery office outlet (that's how box is plumbed)
   const bar = bins.find((b) => b.getTurf().area?.name === "Bar") ?? bins[0];

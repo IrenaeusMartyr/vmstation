@@ -1,6 +1,7 @@
 // Mob spawners (corpse.dm, ghost_role_spawners.dm): ghost roles wait for a ghost, corpses appear dead
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -34,7 +35,7 @@ test("mob spawners", async () => {
   // It spawns on a timer; under load that can take a while
   let corpse: any = null;
   for (let i = 0; i < 50 && !corpse; i++) {
-    await new Promise((r) => setTimeout(r, 100));
+    await passTime(1);
     corpse = [...world.mobs].slice(before).find((m: any) => m.getTurf?.() === floor);
   }
   assert.ok(corpse, "a body");

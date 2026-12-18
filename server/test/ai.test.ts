@@ -3,6 +3,7 @@
 // camera, and unbolts when it dies
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -38,7 +39,7 @@ test("the AI", async () => {
   // An alarm comes with a link to the camera that saw it
   ai.triggerAlarm("Fire", room, [cam], cam);
   assert.ok(ai.aiAlarms.Fire.has(room.name), "alarm listed");
-  await new Promise((r) => setTimeout(r, 3100));
+  await passTime(31);
   assert.ok(said.some((m) => m.includes("Fire alarm detected") && m.includes("switchcamera")), "announced with a camera link");
   ai.cancelAlarm("Fire", room, cam);
   assert.ok(!ai.aiAlarms.Fire.has(room.name), "cleared");

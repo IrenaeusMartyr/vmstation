@@ -1,6 +1,7 @@
 // Golems (species_types/golems.dm), golem shells and spawners, and species traits being applied
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -86,6 +87,6 @@ test("golems", async () => {
   assert.ok(pile && cloth.loc === pile, "a pile of bandages");
   pile.revive();
   // sleep(20) before it steps out
-  await new Promise((r) => setTimeout(r, 2100));
+  await passTime(21);
   assert.ok(cloth.stat !== Stat.Dead && cloth.loc === at(3), "reformed");
 });

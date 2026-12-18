@@ -1,6 +1,7 @@
 // Nar'Sie (narsie.dm) and narsie_act(): corruption, Harvesters, the cult ending
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -62,9 +63,8 @@ test("nar'sie", async () => {
   her.moveSelf = 1;
   her.move(1);
   assert.notEqual(her.getTurf(), before, "she moves");
-  // The timeline runs (sped up in tests): delta, lockdown, then the end
-  // The ending waits for the cinematic (about 14 seconds in)
-  for (let i = 0; i < 1000 && !ended; i++) await new Promise((r) => setTimeout(r, 20));
+  // The timeline runs: delta, lockdown, then the end after the cinematic, about two and a half minutes in all
+  for (let i = 0; i < 2500 && !ended; i++) await passTime(1);
   assert.ok(SSshuttle.lockdown && SSshuttle.hostileEnvironments.has(her), "the shuttle is locked down");
   assert.ok(ended.includes("cult wins"), `the round ended: ${ended}`);
   SSticker.endRound = end;

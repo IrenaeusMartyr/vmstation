@@ -1,6 +1,7 @@
 // The guillotine (guillotine.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -30,7 +31,7 @@ test("the guillotine", async () => {
 
   exec.intent = "harm";
   g.attackHand(exec);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.ok(traitor.missingLimbs.has("head"), "beheaded");
   assert.equal(g.killCount, 1);
   assert.equal(g.blade, "dropped");
@@ -38,7 +39,7 @@ test("the guillotine", async () => {
 
   // raise and sharpen
   g.attackHand(exec);
-  await new Promise((r) => setTimeout(r, 1100));
+  await passTime(11);
   assert.equal(g.blade, "raised");
   const stone = world.spawn<any>("/obj/item/sharpener", here);
   await g.attackBy(stone, exec);

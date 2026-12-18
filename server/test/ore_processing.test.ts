@@ -2,6 +2,7 @@
 // furnace and its console, the stacking machine and its console, the coin press (mint.dm) and the ore silo
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -72,7 +73,7 @@ test("ore processing line", async () => {
   furnace.qdel();
   // With no furnace beside it the console goes
   const lonely = world.spawn<any>("/obj/machinery/mineral/processing_unit_console", at(-1, 0));
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   const { Master } = await import("../src/controllers/master");
   for (let i = 0; i < 5; i++) Master.tick();
   assert.ok(lonely.destroyed);

@@ -4,6 +4,7 @@
 // breaking them at once; and user_unbuckle_mob's messages
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -50,7 +51,7 @@ test("resist", async () => {
   ready();
   H.resist();
   assert.ok(H.fireStacks <= 0 && H.paralyzedUntil > world.time && said("stop, drop, and roll"), "rolling");
-  await new Promise((r) => setTimeout(r, 3100));
+  await passTime(31);
   assert.ok(!H.onFire && said("successfully extinguished"), "out");
   H.setParalyzed?.(0);
   H.paralyzedUntil = 0;

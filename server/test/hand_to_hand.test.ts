@@ -58,7 +58,7 @@ test("hand to hand", async () => {
   const down = b.knockdownUntil;
   b.attackHand(a);
   assert.ok(said(/shakes .* trying to get/), "a shake");
-  assert.ok(b.knockdownUntil <= down - 5900, "six seconds off the knockdown");
+  assert.ok(b.knockdownUntil <= down - 60, "six seconds off the knockdown");
 
   // ---- on yourself, checking yourself for injuries ----
   chat.length = 0;
@@ -74,10 +74,11 @@ test("hand to hand", async () => {
   b.updateHealth();
   assert.ok(b.health < 0 && b.lying, "dying");
   const oxy = b.getOxyLoss();
+  const cprAt = world.time;
   b.attackHand(a);
   await new Promise((res) => setTimeout(res, 20));
   assert.equal(b.getOxyLoss(), oxy - 7, "a breath of fresh air");
-  assert.equal(b.cprTime, world.time, "timed");
+  assert.ok(b.cprTime >= cprAt && b.cprTime <= world.time, "timed");
   assert.ok(moodOf(a)?.events.has("perform_cpr"), "it feels good to save a life");
   b.adjustOxyLoss(-200);
   b.updateHealth();

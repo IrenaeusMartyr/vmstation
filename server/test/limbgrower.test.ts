@@ -1,6 +1,7 @@
 // The limb grower (limbgrower.dm): synthflesh in, synthetic limbs out; an emag unlocks the arm blade
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -38,7 +39,7 @@ test("the limb grower grows synthetic limbs from synthflesh", async () => {
 
   assert.equal(g.uiAct(h, "make", { id: arm.id }), true);
   assert.ok(g.busy, "growing");
-  await new Promise((r) => setTimeout(r, 3600));
+  await passTime(36);
   assert.ok(!g.busy, "done");
   const limb = here.contents.find((c: any) => c.type?.startsWith("/obj/item/bodypart") && c.name === "synthetic lizard left arm");
   assert.ok(limb, "a synthetic lizard arm");

@@ -2,6 +2,7 @@
 // viewer, the player panel and its Topic actions, the borg panel, build mode, and the debug and admin verbs
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -118,7 +119,7 @@ test("admin tools", async () => {
   answers = ["Yes"];
   await holderTopic(admin, { monkeyone: REF(bob) });
   const spot = bob.loc;
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await passTime(25);
   assert.ok(bob.destroyed && spot.contents.some((A: any) => A.isType("/mob/living/carbon/monkey")), "a monkey in his place");
 
   // Borg panel opens on a cyborg
@@ -161,6 +162,6 @@ test("admin tools", async () => {
   answers = ["Yes"];
   runVerb(admin, "cmd_admin_robotize", { id: carl.id });
   await settle();
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.ok(carl.destroyed || [...world.instancesOf((await import("../src/engine/mob")).Mob)].some((m: any) => m.isType("/mob/living/silicon/robot") && m !== borg));
 });

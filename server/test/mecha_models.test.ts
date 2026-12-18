@@ -1,6 +1,7 @@
 // Exosuit models: ripley plating and hold, gygax overload, durand grid, phazon phasing, loaded variants, odysseus HUD
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -45,7 +46,7 @@ test("mech models", async () => {
   await dur.mouseDrop(h, h);
   dur.dir = 1;
   button("Toggle an energy shield that blocks all attacks from the faced direction at a heavy power cost.").use(h);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.ok(dur.defenseMode, "grid up");
   // prehit() checks from the Durand's own tile, so every projectile meets the shield while it's up
   assert.equal(dur.projectilePrehit(), dur.shield, "shots meet the shield");

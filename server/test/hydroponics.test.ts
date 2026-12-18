@@ -25,7 +25,7 @@ test("hydroponics", async () => {
   tray.attackBy(seed, h);
   assert.equal(tray.myseed, seed);
   assert.equal(tray.plantHealth, seed.endurance);
-  tray.lastcycle = 0;
+  tray.lastcycle = world.time - tray.cycledelay - 1;
   tray.process(2);
   assert.equal(tray.age, 2, "a cycle passed");
 
@@ -83,7 +83,7 @@ test("hydroponics", async () => {
   // a weed takes over a plot at 10 weeds
   t2.weedlevel = 10;
   Math.random = () => 0;
-  t2.lastcycle = 0;
+  t2.lastcycle = world.time - t2.cycledelay - 1;
   t2.process(2);
   Math.random = realRandom;
   assert.ok(t2.myseed && t2.myseed.isType("/obj/item/seeds/starthistle"), "overtaken by starthistle");

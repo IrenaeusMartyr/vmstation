@@ -1,6 +1,7 @@
 // Map objects that pick what they are when they appear: random bookcases and random vending machines
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -14,7 +15,7 @@ test("random map objects", async () => {
     if (t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density)) { here = t; break; }
   }
   const shelf = world.spawn<any>("/obj/structure/bookcase/random", here);
-  await new Promise((r) => setTimeout(r, 100));
+  await passTime(1);
   assert.match(shelf.iconState, /^book-\d$/, "a bookcase sprite, not the placeholder");
   const manuals = world.spawn<any>("/obj/structure/bookcase/manuals/engineering", here);
   assert.ok(manuals.contents.length >= 4 && manuals.iconState === "book-5", "stocked with manuals");

@@ -1,6 +1,7 @@
 // The station name (names.dm station_name/new_station_name). The night shift is removed on purpose
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -59,7 +60,7 @@ test("station name", async () => {
   answer("Honk World");
   banner.attackSelf(cap);
   await settle();
-  await new Promise((r) => setTimeout(r, 200));
+  await passTime(2);
   assert.equal(sn.stationName(), "Honk World");
   assert.equal(banner.name, "banner of Honk World");
   assert.ok(banner.used);

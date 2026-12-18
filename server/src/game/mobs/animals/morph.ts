@@ -24,7 +24,7 @@ import { log, LogCategory } from "../../../log";
 import { pick, pickNTake, prob } from "../../util";
 import { mindOf } from "../../mind";
 
-/** MORPH_COOLDOWN, in milliseconds */
+/** MORPH_COOLDOWN, in deciseconds */
 const MORPH_COOLDOWN = 50;
 
 export const MORPH_PLAYSTYLE = "<span class='big bold'>You are a morph,</span></b> an abomination of science created primarily with changeling cells. You may take the form of anything nearby by shift-clicking it. This process will alert any nearby observers, and can only be performed once every five seconds. While morphed, you move faster, but do less damage. In addition, anyone within three tiles will note an uncanny wrongness if examining you. You can attack any item or dead creature to consume it - creatures will restore your health. Finally, you can restore yourself to your original form while morphed by shift-clicking yourself.</b>";

@@ -84,7 +84,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   void a.doAfter(10, null);
   void a.doMob(b, 10);
   const [after, mob] = a.doAfters;
-  assert.ok(after.end - after.start >= 1700 && mob.end - mob.start < 1100, "do_after slower, do_mob not");
+  assert.ok(after.end - after.start >= 17 && mob.end - mob.start < 11, "do_after slower, do_mob not");
   a.tickDoAfters(world.time + 1e4);
   a.physiology.doAfterSpeed = 1;
 
@@ -94,7 +94,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   const climb = table.climbStructure(a);
   assert.equal(table.structureClimber, a);
   await flush();
-  assert.ok(Math.abs(a.doAfters[0].end - a.doAfters[0].start - 2000) < 50, "climb_time 20");
+  assert.ok(Math.abs(a.doAfters[0].end - a.doAfters[0].start - 20) < 0.5, "climb_time 20");
   finish(a);
   assert.ok(await climb, "climbed");
   assert.equal(a.loc, at(1), "on the table");
@@ -112,7 +112,7 @@ test("strip panel, do_mob, climbing, meat spike, cremation", async () => {
   a.intent = Intent.Grab;
   spike.attackHand(a);
   await flush();
-  assert.ok(Math.abs(a.doAfters[0].end - a.doAfters[0].start - 12000) < 50, "do_mob 120");
+  assert.ok(Math.abs(a.doAfters[0].end - a.doAfters[0].start - 120) < 0.5, "do_mob 120");
   finish(a);
   await flush();
   assert.ok(spike.buckledMobs.includes(monkey) && monkey.buckledTo === spike && monkey.getBruteLoss() >= 30, "spiked");

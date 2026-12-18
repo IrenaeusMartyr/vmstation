@@ -3,10 +3,11 @@
 // from carbons, the chainsaw and mech drill switching it on and off, and a mounted spear charge
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
 /** An open floor with clear floor `n` tiles all around it */
 function clearSquare(world: any, n: number): any {

@@ -1,6 +1,7 @@
 // Morgues and crematoriums with their trays (morgue.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -44,6 +45,6 @@ test("morgue and crematorium trays", async () => {
   assert.ok(crema.contents.some((c: any) => c.isType("/obj/effect/decal/cleanable/ash")), "ash");
   crema.attackHand(h);
   assert.equal(crema.connected.loc, crema, "locked while burning");
-  await new Promise((r) => setTimeout(r, 3300));
+  await passTime(33);
   assert.ok(!crema.locked);
 });

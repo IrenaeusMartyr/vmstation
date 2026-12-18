@@ -37,7 +37,7 @@ test("job exp", async () => {
   // The formats
   assert.equal(X.getExpFormat(0), "0h");
   assert.equal(X.getExpFormat(45), "45m");
-  assert.equal(X.getExpFormat(150), "3h");
+  assert.equal(X.getExpFormat(150), "2h", "round() floors, as BYOND's does");
 
   // The captain needs crew time; the job list shows what is missing
   const captain = JOBS.get("Captain")!;

@@ -28,7 +28,8 @@ test("mob movement", async () => {
     return h;
   };
   const walk = (m: any, dir: number) => {
-    m.nextStep = 0;
+    // the last step long ago, so the delay counts from now and not from it
+    m.nextStep = -1000;
     m.relayMove(dir);
   };
 
@@ -38,7 +39,7 @@ test("mob movement", async () => {
   walk(A, EAST);
   assert.equal(where(A), "1,0");
   const delay = A.movementDelay();
-  assert.ok(A.nextStep - before >= delay && A.nextStep - world.time <= delay, "one delay");
+  assert.ok(Math.abs(A.nextStep - before - delay) < 1e-9, "one delay");
   walk(A, NORTHEAST);
   assert.equal(where(A), "2,1");
   assert.ok(A.nextStep - world.time >= delay * 2 - 0.5, "twice the delay");

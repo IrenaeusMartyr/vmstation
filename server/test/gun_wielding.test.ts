@@ -1,6 +1,7 @@
 // weapon_weight: heavy guns need both hands, light guns in the other hand fire along on harm intent
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -38,7 +39,7 @@ test("gun wielding", async () => {
   shooter.intent = Intent.Harm;
   const roundsA = a.magazine.storedAmmo.length, roundsB = b.magazine.storedAmmo.length;
   a.afterAttack(at(5, 15), shooter, false);
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   assert.equal(a.magazine.storedAmmo.length, roundsA - 1, "the first pistol fired");
   assert.equal(b.magazine.storedAmmo.length, roundsB - 1, "and the second one with it");
 });

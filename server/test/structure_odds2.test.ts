@@ -1,6 +1,7 @@
 // Infinite closet, fluff structures, ethereal disco ball
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -36,7 +37,7 @@ test("infinite closet, fluff, disco ball", async () => {
   ball.attackHand(h);
   assert.ok(ball.turnedOn && ball.lightRange === 7);
   const first = ball.currentColor;
-  await new Promise((r) => setTimeout(r, 700));
+  await passTime(7);
   assert.notEqual(ball.currentColor, first, "the colours change");
   ball.attackHand(h);
   assert.ok(!ball.turnedOn && ball.lightRange === 0);

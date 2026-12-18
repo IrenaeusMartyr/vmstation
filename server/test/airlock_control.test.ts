@@ -3,6 +3,7 @@
 // status reports and the chamber sensor
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -24,7 +25,7 @@ test("incinerator airlock console", async () => {
   const outer = find(Airlock, (a) => a.idTag === con.exteriorDoorTag);
   const pump = find(DualPortVent, (p) => p.mapId === con.airpumpTag);
   assert.ok(inner.radioConnection && outer.radioConnection, "the doors are on the radio");
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
   const u = world.spawn<any>("/mob/living/carbon/human", inner.getTurf());
   // The program steps on each process; doors report back once they finish moving
   const step = async (n = 1) => {

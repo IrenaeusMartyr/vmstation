@@ -13,6 +13,8 @@ test("obsessed", async () => {
   const { gainTrauma, traumasOf, cureTrauma } = await import("../src/game/medical/traumas");
   const { mindOf } = await import("../src/game/mind");
   const { SSevents } = await import("../src/game/events/events");
+  // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+  const { processRunningEvents } = await import("../src/game/events/round_event");
   await bootGame();
 
   let floor: any = null;
@@ -142,5 +144,6 @@ test("obsessed", async () => {
   const optIn = human("Volunteer Val", "Botanist");
   players[players.length - 1].prefs.beSpecial.push("Obsessed");
   SSevents.trigger("obsessed");
+  processRunningEvents();
   assert.ok(mindOf(optIn).hasAntagDatum(O.ObsessedAntag), "the volunteer woke up obsessed");
 });

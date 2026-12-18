@@ -654,7 +654,7 @@ class AgentBoxAction extends ItemAction {
   override desc = "Find inner peace, here, in the box.";
   override checkFlags = ActionCheck.Restrained | ActionCheck.Stun | ActionCheck.Conscious;
   override backgroundIconState = "bg_agent";
-  /** Cooldown between deploys, in ms of world time */
+  /** The world.time of the last deploy; the next waits ten seconds */
   cooldown = 0;
   constructor(target: ActionItem) {
     super(target);

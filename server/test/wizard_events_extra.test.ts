@@ -9,6 +9,8 @@ test("more wizard events", async () => {
   const { bootGame } = await import("../src/game/index");
   const { world } = await import("../src/engine/world");
   const { SSevents } = await import("../src/game/events/events");
+  // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+  const { processRunningEvents } = await import("../src/game/events/round_event");
   const S = await import("../src/game/spells/spell");
   const learn = (m: any, path: string) => {
     const sp = S.createSpell(`/obj/effect/proc_holder/spell/${path}`);
@@ -35,6 +37,7 @@ test("more wizard events", async () => {
   const corpse = human(1);
   corpse.death();
   SSevents.trigger("wiz_blobies");
+  processRunningEvents();
   assert.ok(at(1).contents.some((c: any) => c.isType("/mob/living/simple_animal/hostile/blob/blobspore")), "a spore from the corpse");
 
   // Improved casting shortens cooldowns
@@ -43,6 +46,7 @@ test("more wizard events", async () => {
   const blink = learn(wiz, "targeted/turf_teleport/blink");
   const blinkMax = blink.chargeMax;
   SSevents.trigger("wiz_improvedcasting");
+  processRunningEvents();
   assert.equal(blink.spellLevel, 1, "one level better");
   assert.equal(blink.name, "Efficient Blink");
   assert.ok(blink.chargeMax < blinkMax, "a shorter cooldown");
@@ -59,6 +63,7 @@ test("more wizard events", async () => {
   assert.equal(fantasyOf(toolbox)!.quality, 4, "fortified");
   assert.ok(toolbox.name.endsWith("+4"));
   SSevents.trigger("wiz_rpgloot");
+  processRunningEvents();
   const fresh = world.spawn<any>("/obj/item/screwdriver", at(2));
   assert.ok(fantasyOf(fresh), "new items are rolled too");
 
@@ -68,6 +73,7 @@ test("more wizard events", async () => {
   const player: any = new Proxy(base, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   (world.players as Set<any>).add(player);
   SSevents.trigger("wiz_possession");
+  processRunningEvents();
   assert.ok(ghost.funVerbs, "Boo! and Possess!");
   const corgi = world.spawn<any>("/mob/living/simple_animal/pet/dog/corgi", at(3));
   const { runVerb } = await import("../src/game/verbs");
@@ -144,6 +150,7 @@ test("more wizard events", async () => {
   const { DROPDEL } = await import("../src/engine/item");
   const victim = human(3);
   SSevents.trigger("wiz_cursed_items");
+  processRunningEvents();
   const cursed = [...victim.held, ...Object.values(victim.slots)].filter((i: any) => i?.name?.startsWith("cursed "));
   if (cursed.length) assert.ok(cursed.every((i: any) => i.itemFlags & NODROP && i.itemFlags & DROPDEL), "stuck and doomed");
 

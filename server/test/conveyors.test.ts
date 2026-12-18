@@ -2,6 +2,7 @@
 // and a switch assembly links belt assemblies before they're laid down
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -23,7 +24,7 @@ test("conveyors", async () => {
   assert.equal(belt.movedir, 1, "running north");
   const box = world.spawn<any>("/obj/item/storage/toolbox", floor);
   belt.process();
-  await new Promise((r) => setTimeout(r, 200));
+  await passTime(2);
   assert.equal(box.loc, world.turfAt(floor.x, floor.y + 1, floor.z), "the belt moved the toolbox along");
   // Off, then reverse
   sw.attackHand(u);

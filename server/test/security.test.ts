@@ -2,6 +2,7 @@
 // game (settings, sign-in, sessions, addresses, logs); the second boots one for the input layer.
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +13,7 @@ process.env.VMSTATION_ENV = "testing";
 // A real environment variable beats the settings files: the comms key for the cross-server checks
 process.env.VMSTATION_COMMS_KEY = "security-test-comms-key";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 const count = (s: string, ch: string) => s.split(ch).length - 1;
 
 test("security: secrets, sign-in, sessions, addresses and logs", async () => {

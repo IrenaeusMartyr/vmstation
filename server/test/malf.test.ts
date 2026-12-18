@@ -3,6 +3,7 @@
 // doomsday device shutting off when the AI dies
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -50,6 +51,9 @@ test("malf ai", async () => {
   const target = world.spawn<any>("/obj/machinery/vending/cola", floor.getStep(4) ?? floor);
   assert.ok(ai.checkClickIntercept({ button: "left", shift: false, ctrl: false, alt: false, px: 16, py: 16 }, target), "the click went to the ability");
   assert.ok(said.some((s) => s.includes("Overcharging machine")), "overcharging");
+  // explosion() five seconds later, as the original's addtimer does
+  await passTime(50);
+  assert.ok(target.destroyed, "and it blows");
 
   // The doomsday device: arming it goes delta, and the AI's death shuts it off
   ai.malfPicker.topic(ai, "buy", "nukestation");
@@ -80,7 +84,6 @@ test("malf ai", async () => {
   const fac = world.spawn<any>("/obj/machinery/transformer", floor);
   fac.masterAI = ai;
   fac.stat = 0;
-  world.time = 100;
   const victim = world.spawn<any>("/mob/living/carbon/human", floor);
   await fac.doTransform(victim);
   const borg = floor.contents.find((c: any) => c.isType("/mob/living/silicon/robot")) as any;

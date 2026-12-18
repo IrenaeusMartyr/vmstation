@@ -2,6 +2,7 @@
 // bomb spawners, ghost polls that ask in a window and heed bans, age limits on jobs and antagonists, and smaller things
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -37,7 +38,7 @@ test("twelfth round", async (ctx) => {
     if (mob) p.setMob(mob);
     return p;
   };
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
   await ctx.test("things aboard a shuttle turn with it", () => {
     const at = floor();

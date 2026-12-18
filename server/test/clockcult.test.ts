@@ -1,6 +1,7 @@
 // The clockwork cult core (game/gamemodes/clock_cult, modules/antagonists/clockcult)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 // The test ticks the server fast; a short lobby would set up a new round (and reset the cult) halfway through
@@ -124,7 +125,7 @@ test("clockwork cult", async () => {
   assert.ok(cuffs.destroyed, "the manacles came apart");
 
   // Abscond: home to Reebe, once the slab has finished with the manacles
-  for (let i = 0; i < 60 && slab.busy; i++) await new Promise((r) => setTimeout(r, 50));
+  for (let i = 0; i < 60 && slab.busy; i++) await passTime(0.5);
   hold();
   const fx: any[] = [];
   s.client = new Proxy({ sendFx: (f: any) => fx.push(f), clickIntercept: null, prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false } }, { get: (t: any, k) => (k in t ? t[k] : () => {}) });

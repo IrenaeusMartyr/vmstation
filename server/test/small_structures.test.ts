@@ -1,6 +1,7 @@
 // Head pike, sacrificial altar, healing fountain, loom, signpost, spirit board, life candle
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -74,7 +75,7 @@ test("small structures", async () => {
   assert.equal(candle.iconState, "candle1_lit");
   h.death();
   candle.process();
-  await new Promise((r) => setTimeout(r, 5600));
+  await passTime(56);
   assert.equal(h.stat, 0, "brought back");
   assert.equal(h.getTurf(), candle.getTurf());
   candle.attackHand(h);

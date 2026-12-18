@@ -1,6 +1,7 @@
 // The thirteenth round of the featurefix ledger
 import { before, describe, it } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -191,7 +192,7 @@ describe("thirteenth round", () => {
     SSticker.phase = "playing";
     const spot = world.spawn("/obj/effect/mob_spawn/human/corpse/damaged/legioninfested", at(20, 20));
     assert.ok(spot instanceof LegionCorpse);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await passTime(3);
     const bodies = [...world.mobs].filter((m: any) => !before.has(m)) as any[];
     assert.equal(bodies.length, 1);
     // one in ten was a golem, who needs no clothes

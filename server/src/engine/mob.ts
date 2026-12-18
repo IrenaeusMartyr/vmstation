@@ -185,7 +185,7 @@ export class Mob extends Movable {
     this._zone = z || "chest";
   }
   moveIntent: "run" | "walk" = "run";
-  /** t-ray scanner: until this ms timestamp we see underfloor pipes + cables within trayRange tiles */
+  /** t-ray scanner: until this world.time we see underfloor pipes + cables within trayRange tiles */
   trayUntil = 0;
   trayRange = 3;
   /** pipes_shown: the pipe vision images of a ventcrawler (the pipes of the networks it is crawling through) */
@@ -193,11 +193,11 @@ export class Mob extends Movable {
   /** Two hands, left then right. Index 0 = left */
   held: (Item | null)[] = [null, null];
   activeHand = 1;
-  /** ms timestamp: can't click again until this */
+  /** next_move: the world.time it can click again */
   nextMove = 0;
   /** last_bumped: the world.time it last bumped a door open */
   lastBumped = 0;
-  /** ms timestamp: can't move again until this */
+  /** client.move_delay: the world.time it can step again */
   nextStep = 0;
   /** The direction key(s) currently held by the player */
   heldDir = 0;
@@ -477,7 +477,7 @@ export class Mob extends Movable {
   // ---- clicking (_onclick/click.dm) ----
   /** notransform: mid-transformation or cinematic; no clicks, no steps */
   notransform = false;
-  /** next_click: ms timestamp; one decisecond between any two clicks, over and above next_move */
+  /** next_click: a world.time; one decisecond between any two clicks, over and above next_move */
   nextClick = 0;
   /** click_intercept: takes every click first (a targeted spell, a turret's controls) */
   clickIntercept: ClickIntercept | null = null;

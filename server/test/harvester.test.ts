@@ -1,6 +1,7 @@
 // The organ harvester (harvester.dm): takes a dead body apart limb by limb
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -46,7 +47,7 @@ test("the organ harvester", async () => {
   // A pry bar won't help while it runs, and the occupant can't climb out
   hv.containerResist(body);
   assert.equal(hv.occupant, body);
-  await new Promise((r) => setTimeout(r, 1500));
+  await passTime(15);
   assert.ok(!hv.harvesting, "finished");
   assert.ok(said.includes("Subject has been successfully harvested."));
   const out = here.getStep(4);

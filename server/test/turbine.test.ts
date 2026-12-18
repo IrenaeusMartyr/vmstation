@@ -1,6 +1,7 @@
 // The gas turbine: compressor, turbine and control computer
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -22,7 +23,7 @@ test("gas turbine", async () => {
   u.client = stub();
 
   // The mapped incinerator turbine links itself up
-  await new Promise((r) => setTimeout(r, 300));
+  await passTime(3);
   const mapped = [...world.atoms.values()].find((a: any) => a instanceof tb.TurbineComputer) as any;
   if (mapped) assert.ok(mapped.compressor?.turbine, "the station's turbine computer found its compressor and turbine");
 

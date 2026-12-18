@@ -11,7 +11,7 @@ export interface RoundState {
   roundInProgress(): boolean;
   /** GLOB.joined_player_list: everyone who joined this round */
   readonly joinedPlayers: ReadonlySet<string>;
-  /** SSticker.round_start_time, in milliseconds */
+  /** SSticker.round_start_time, a world.time */
   roundStartTime(): number;
   /** SSticker.force_ending: an admin ended the round */
   forceEnding(): boolean;

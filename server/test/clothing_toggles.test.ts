@@ -79,7 +79,7 @@ test("clothing toggles", async () => {
   const hailer = world.spawn<any>("/obj/item/clothing/mask/gas/sechailer", here);
   const heard: string[] = [];
   h.audibleMessage = (m: string) => void heard.push(m);
-  hailer.cooldown = hailer.cooldownSpecial = -1000; // world.time is 0 in tests
+  hailer.cooldown = hailer.cooldownSpecial = -1000; // long since over
   hailer.halt(h);
   assert.ok(heard[0]?.includes("Compli-o-Nator"));
 });

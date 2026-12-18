@@ -117,10 +117,13 @@ test("swarmers", async () => {
   {
     const G = await import("../src/game/machinery/gateway");
     const { SSevents } = await import("../src/game/events/events");
+    // a new event starts on SSevents' next fire, as in the original; the tests run that by hand
+    const { processRunningEvents } = await import("../src/game/events/round_event");
     const gate = G.theGateway ?? world.spawn<any>("/obj/machinery/gateway/centerstation", world.turfAt(8, 8, world.stationZ));
     const shells = () => gate.getTurf().contents.filter((a: any) => a.isType("/obj/effect/mob_spawn/swarmer")).length;
     const before = shells();
     SSevents.trigger("spawn_swarmer");
+    processRunningEvents();
     assert.equal(shells(), before + 1, "a swarmer shell at the gateway");
   }
 });

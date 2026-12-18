@@ -1,6 +1,7 @@
 // The flight suit (flightsuit.dm): locking, deploying, flying, momentum and landing
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -36,7 +37,7 @@ test("flight suit", async () => {
   // Drifting carries you
   const x0 = h.x;
   pack.momentumDrift();
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   const { Master } = await import("../src/controllers/master");
   for (let i = 0; i < 20; i++) Master.tick();
   assert.ok(h.x > x0, "drifted east");

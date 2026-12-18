@@ -16,7 +16,7 @@ test("sword spin", async () => {
   const free = (t: any) => t && t.isType("/turf/open/floor") && !t.density && !t.contents.some((c: any) => c.density || c.isMob?.());
   const here: any = world.level(world.stationZ)!.turfs.find((t: any) => free(t) && free(t.getStep(4)));
   const cultist = world.spawn<any>("/mob/living/carbon/human", here);
-  cultist.client = new Proxy({ mob: cultist, userkey: "spinner", prefs: null, clickIntercept: null, toChat: () => {}, eyeTurf: () => cultist.getTurf() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
+  cultist.client = new Proxy({ mob: cultist, userkey: "spinner", prefs: { actionButtonsScreenLocs: {}, buttonsLocked: false }, clickIntercept: null, toChat: () => {}, eyeTurf: () => cultist.getTurf() } as any, { get: (t, k) => (k in t ? t[k] : () => {}) });
   mindOf(cultist).assignedRole = "Assistant";
   assert.ok(addCultist(mindOf(cultist), false, false, new CultTeam()));
   const victim = world.spawn<any>("/mob/living/carbon/human", here.getStep(4));
@@ -30,7 +30,8 @@ test("sword spin", async () => {
   assert.ok(sword.spinning && sword.blockChance === 100 && sword.slowdown === slow + 1.5, "the sword turns every blow");
   assert.equal(cultist.color, "#ff0000", "red with power");
   assert.equal(cultist.stunAbsorption.get("bloody bastard sword")?.priority, 2, "stun absorption");
-  // a tick strikes those about
+  // a tick strikes those about, the spinner fighting (on help intent a player strikes nobody)
+  cultist.intent = "harm";
   const before = victim.getBruteLoss();
   s!.def.tick!(s!);
   assert.ok(victim.getBruteLoss() > before, "struck");

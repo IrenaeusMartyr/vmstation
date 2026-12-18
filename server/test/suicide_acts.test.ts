@@ -4,6 +4,7 @@
 // room, the body bag zipped on open floor, the salt shaker's swap, and the sabre taking every limb before the end
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -18,7 +19,7 @@ test("suicide acts", async () => {
   let floor: any = null;
   for (const t of world.level(world.stationZ)!.turfs) if (t && !t.density && t.isType("/turf/open/floor") && !t.isBlocked()) { floor = t; break; }
   prompts.alert = async () => "Yes";
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
   const spawnHuman = (holding?: string) => {
     const h = world.spawn<any>("/mob/living/carbon/human", floor);
     const said: string[] = [];

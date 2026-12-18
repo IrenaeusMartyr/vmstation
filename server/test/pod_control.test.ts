@@ -1,6 +1,7 @@
 // Mass driver launch control (computer/pod.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -20,7 +21,7 @@ test("mass driver console", async () => {
   console_.stat = 0;
   console_.allowed = () => true;
   // Its link is made a tick after initialisation
-  await new Promise((r) => setTimeout(r, 100));
+  await passTime(1);
   assert.equal(console_.connected, driver, "found its driver");
   const crate = world.spawn<any>("/obj/structure/closet/crate", at(4, 5));
   const user = world.spawn<any>("/mob/living/carbon/human", at(3, 6));
@@ -30,9 +31,9 @@ test("mass driver console", async () => {
   console_.uiAct(user, "act", { tp: 100 });
   assert.equal(console_.time, 120, "capped at two minutes");
   console_.uiAct(user, "act", { alarm: 1 });
-  await new Promise((r) => setTimeout(r, 700));
+  await passTime(7);
   assert.equal(door.density, false, "doors open");
-  await new Promise((r) => setTimeout(r, 2000));
+  await passTime(20);
   assert.ok(crate.x > 4 || crate.throwing, "launched");
   assert.ok(console_.uiData().html.includes("Firing Sequence"));
 });

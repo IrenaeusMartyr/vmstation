@@ -2,6 +2,7 @@
 // and examining its wear (structures.dm)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -20,7 +21,7 @@ test("girders, false walls and lattices", async (t) => {
   const sheets = (name: string, amount: number, x: number, y: number) => spawn(`/obj/item/stack/${name}`, x, y, { amount });
   const smooth = () => SSiconSmooth.flush();
   const states = (A: any) => (smooth(), A.overlays.map((o: any) => o.state).join(" "));
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
   const H = spawn("/mob/living/carbon/human", 2, 2);
   H.said = [];
   H.toChat = (m: string) => void H.said.push(m);

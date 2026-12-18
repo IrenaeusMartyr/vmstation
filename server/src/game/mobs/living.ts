@@ -196,7 +196,7 @@ export class Living extends Mob {
   cloneLoss = 0;
   staminaLoss = 0;
 
-  // Status effects. All are ms timestamps of when they wear off
+  // Status effects. All are the world.time they wear off
   stunnedUntil = 0;
   knockdownUntil = 0;
   unconsciousUntil = 0;
@@ -272,7 +272,7 @@ export class Living extends Mob {
   }
   /** STATUS_EFFECT_STASIS: what's holding us (a stasis unit). Life stops while it does (machinery/stasis.ts) */
   stasisFrom: import("../../engine/atom").Atom | null = null;
-  /** When the stasis began (ms), to move a corpse's time of death up by */
+  /** The world.time stasis began, to move a corpse's time of death up by */
   stasisSince = 0;
   /** ventcrawler: 0 never, 1 only naked (monkeys, plastic golems), 2 always (mice, xenos) */
   ventcrawler = 0;

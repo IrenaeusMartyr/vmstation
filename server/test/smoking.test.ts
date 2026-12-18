@@ -67,7 +67,7 @@ test("smoking", async () => {
   assert.ok(zippo.overlayState && ["plain", "dame", "thirteen", "snake"].includes(zippo.overlayState), "a zippo design");
   h.putInHands(zippo);
   zippo.attackSelf(h);
-  assert.ok(zippo.lit && zippo.iconState === "zippo-on" && zippo.force === 5 && zippo.lightRange === 1, "flipped open and lit");
+  assert.ok(zippo.lit && zippo.iconState === "zippo-on" && zippo.force === 5 && zippo.lightRange === 1.4, "flipped open and lit, its light brought up to MINIMUM_USEFUL_LIGHT_RANGE");
   const cig = world.spawn<any>("/obj/item/clothing/mask/cigarette", at(0, 0));
   assert.equal(cig.reagents.amount("/datum/reagent/drug/nicotine"), 15, "its nicotine");
   assert.ok(cig.reagents.noReact, "nothing reacts until it's lit");

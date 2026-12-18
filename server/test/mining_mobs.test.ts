@@ -3,6 +3,7 @@
 // thrown junk bounces off
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -36,7 +37,7 @@ test("mining mobs", async () => {
   assert.ok(tentacle, "a tentacle under the miner");
   const sides = [1, 2, 4, 8].filter((d) => floor.getStep(d)?.contents.some((c: any) => c.type === "/obj/effect/temp_visual/goliath_tentacle"));
   assert.equal(sides.length, 3, "three more on random sides");
-  await new Promise((r) => setTimeout(r, 1300));
+  await passTime(13);
   assert.ok(miner.getBruteLoss() >= 10, `grabbed (${miner.getBruteLoss()})`);
   goliath.qdel();
   miner.revive?.(true);

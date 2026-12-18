@@ -3,6 +3,7 @@
 // and an igniter assembly made a bomb, and the jetpacks' gas and buttons
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -100,7 +101,7 @@ test("tanks", async () => {
   assert.ok(h.held.includes(bomb), "in hand");
   assert.equal(bomb.iconState, plasma.iconState);
   bomb.assemblyPulsed(holder, holder.left);
-  await new Promise((r) => setTimeout(r, 1200));
+  await passTime(12);
   assert.equal(plasma.air.totalMoles(), 0, "the gas spat out");
   assert.ok(!plasma.destroyed);
   // The wrench takes it apart

@@ -1,6 +1,7 @@
 // Interface conveniences from the original: bags in the other hand, dragging bags, the turf listing, the right click menu
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -52,7 +53,7 @@ test("interface conveniences", async () => {
   assert.equal(crayon.loc, other, "into the other box");
   // the floor takes two seconds of tipping out (turf/storage_contents_dump_act's do_after)
   dragDrop(u, other, at(1));
-  for (let i = 0; i < 40 && crayon.loc !== at(1); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 40 && crayon.loc !== at(1); i++) await passTime(1);
   assert.equal(crayon.loc, at(1), "dumped on the floor");
 
   // Alt-click a turf next to you to list it (AltClick(): clicking it again lists it again)

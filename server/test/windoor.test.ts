@@ -3,6 +3,7 @@
 // the electronics prised out leaving a wired assembly, and smashing it spilling the debris
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -15,7 +16,7 @@ test("windoors", async () => {
   const lvl = world.loadSpaceLevel("windoor test", "space", 10, 10, []);
   for (const t of lvl.turfs) if (t) world.changeTurf(t, "/turf/open/floor/plasteel");
   const at = (x: number, y: number) => world.turfAt(x, y, lvl.z) as any;
-  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const wait = (ms: number) => (ms < 50 ? new Promise((r) => setTimeout(r, ms)) : passTime(Math.ceil(ms / 50) / 2));
 
   const W = world.spawn<any>("/obj/machinery/door/window/northleft", at(5, 5));
   W.hasPower = () => !(W.stat & NOPOWER);

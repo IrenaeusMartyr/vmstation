@@ -3,6 +3,7 @@
 // backpack chemical injector dosing its wearer
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -75,7 +76,7 @@ test("backpack water tanks", async () => {
   assert.ok(noz.resinCooldown);
   noz.afterAttack(far, jan, false);
   assert.ok(said.includes("<span class='warning'>Resin launcher is still recharging...</span>"));
-  await new Promise((r) => setTimeout(r, 1300));
+  await passTime(13);
   const resinAt = (t: any) => t.contents.some((c: any) => c.isType("/obj/effect/particle_effect/foam/metal/resin") || c.isType("/obj/structure/foamedmetal/resin"));
   const row = [1, 2, 3, 4, 5].map((i) => world.turfAt(floor.x + i, floor.y, floor.z)!);
   assert.ok(row.some(resinAt), "the container burst into resin foam");

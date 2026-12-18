@@ -1,6 +1,7 @@
 // Monkeys stuff downed enemies into disposal bins (monkey/combat.dm MONKEY_DISPOSE)
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -22,7 +23,7 @@ test("monkey body disposal", async () => {
   for (let i = 0; i < 40 && victim.loc !== bin; i++) {
     monkey.handleCombat();
     // walk_to() at half a second a step, which each call starts over
-    await new Promise((r) => setTimeout(r, 600));
+    await passTime(6);
   }
   assert.equal(victim.loc, bin, "stuffed into the disposal bin");
   assert.equal(monkey.mode, 0, "back to idle");

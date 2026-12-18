@@ -2,6 +2,7 @@
 // airlocks, and the clumsiness can't be cured
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -52,7 +53,7 @@ test("cluwne ban", async () => {
   const horn = h.getActiveHeld();
   assert.ok(horn && horn.name === "cursed airhorn hand");
   horn.meleeAttackChain(h, door, {});
-  await new Promise((r) => setTimeout(r, 50));
+  await passTime(0.5);
   assert.ok(!door.density || door.operating, "the airlock opens");
   // Genetics can't cure it
   getDNA(h).addMutation("/datum/mutation/human/clumsy");

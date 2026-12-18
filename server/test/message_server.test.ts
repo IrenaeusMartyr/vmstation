@@ -3,6 +3,7 @@
 // key from the paper next to it, forges messages, and an emag prints the key
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 process.env.VMSTATION_MAP = "BoxStation";
@@ -48,6 +49,8 @@ test("message server and monitor", async () => {
   server.toggled = false;
   server.updatePower();
   answers.push("anyone?");
+  // a PDA sends one message a second
+  await passTime(10);
   await a.createMessage(user, b);
   assert.ok(!b.tnote.includes("anyone?"), "not delivered without the server");
   assert.ok(told.some((m) => m.includes("ERROR: Server isn't responding.")));

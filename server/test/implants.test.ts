@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import { Trait } from "../src/engine/traits";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -182,6 +183,8 @@ test("implants, prisoner console, slots", async () => {
   const spy = world.spawn<any>("/mob/living/carbon/human", floor);
   const s3 = world.spawn<any>("/obj/item/implant/stealth", spy);
   s3.implant(spy);
+  // the last deploy was long ago (a freshly booted test is younger than the ten second cooldown)
+  s3.actions[0].cooldown = -1000;
   s3.actions[0].trigger();
   const box = spy.loc;
   assert.ok(box instanceof I.AgentBox, "in the box");
@@ -210,6 +213,6 @@ test("implants, prisoner console, slots", async () => {
   assert.equal(slots.balance, 100);
   slots.uiAct(sec, "spin");
   assert.equal(slots.balance, 95);
-  await new Promise((r) => setTimeout(r, 7000));
+  await passTime(70);
   assert.ok(!slots.working, "done spinning");
 });
