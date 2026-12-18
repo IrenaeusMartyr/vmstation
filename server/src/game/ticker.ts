@@ -8,6 +8,7 @@ import { S2C, type LobbyPacket, type ServerScheduleInfo } from "@vmstation/share
 import { cluwnify } from "./cluwne";
 import type { Mob } from "../engine/mob";
 import { Subsystem, Master } from "../controllers/master";
+import { SStime_track } from "../controllers/time_track";
 import { world } from "../engine/world";
 import { escapeHtml } from "../engine/atom";
 import { messageAdminsHtml } from "./announce";
@@ -22,7 +23,7 @@ import { Human } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Turf } from "../engine/turf";
 import { applyPrefsToHuman, forceRandomCharacter } from "./preferences";
-import { englishList, pick, prob, timeText, displayTimeText, getAreaName, rand, stationClock } from "./util";
+import { englishList, pick, prob, timeText, displayTimeText, getAreaName, rand, stationClock, stationTimeTimestamp } from "./util";
 import { stringsFile } from "./strings";
 import type { GameMode, NewsReport } from "./gamemodes/game_mode";
 import { bindRoundState } from "./gamemodes/round_state";
@@ -575,7 +576,14 @@ class TickerSubsystem extends Subsystem {
     out.push(["Map", world.levelsWithTrait("station")[0]?.name ?? "?"]);
     out.push(["Round ID", String(this.roundId || "N/A")]);
     if (this.phase === "lobby") out.push(["Time To Start", this.startsIn()]);
-    if (this.phase === "playing") out.push(["Round Time", timeText((world.time - this.roundStartTime) * 100)]);
+    // mob/Stat(): the server's clock, the game's (worldtime2text()), the station's, and how far the game lags behind
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const now = new Date();
+    out.push(["Server Time", `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`]);
+    const t = Math.floor(world.time / 10);
+    out.push(["Round Time", `${pad(Math.floor(t / 3600) % 24)}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`]);
+    out.push(["Station Time", stationTimeTimestamp(world.time)]);
+    out.push(["Time Dilation", SStime_track.dilationText()]);
     return out;
   }
 }

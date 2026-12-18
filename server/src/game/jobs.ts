@@ -715,6 +715,11 @@ export function equipOutfit(h: Human, outfitPath_: string, opts: EquipOptions = 
     if (visualsOnly && (slot === "l_store" || slot === "r_store")) continue;
     const item = world.spawn<Item>(t, null);
     if (slot === "l_hand" || slot === "r_hand") h.putInHand(item, slot === "l_hand" ? 0 : 1);
+    // A plasmaman's tank already hangs in suit storage: the job's item goes in the backpack, or a hand
+    else if (slot === "s_store" && h.slots.s_store) {
+      const bag = h.slots.back as (Item & { storageInsert?(I: Atom, user: Mob | null, silent: boolean): boolean }) | null;
+      if (!bag?.storageInsert?.(item, null, true) && !h.putInHands(item, false)) item.qdel();
+    }
     // equip_to_slot_or_del(): what the species (or a missing limb) can't wear is left out
     else if (!h.canEquip(item, slot, true) || !h.equipToSlot(item, slot, true)) item.qdel();
   }

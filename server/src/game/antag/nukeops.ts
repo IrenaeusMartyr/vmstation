@@ -1,6 +1,7 @@
 // Nuclear operatives + the nuke. Ported from modules/antagonists/nukeop + game/machinery/nuclearbomb.dm
 // ops spawn at the syndicate base with the infiltrator shuttle, the station has the disk. You know the drill
 import { world } from "../../engine/world";
+import { paperFromHtml } from "../items/paperwork";
 import { escapeHtml, type Atom } from "../../engine/atom";
 import { Mob, Stat } from "../../engine/mob";
 import { Item, SuicideDamage } from "../../engine/item";
@@ -288,7 +289,7 @@ export class NukeOpLeader extends NukeOp {
     if (!code) return;
     const H = this.current;
     const P = world.spawn<Item>("/obj/item/paper", H?.getTurf() ?? null);
-    (P as Item & { info: string }).info = `The nuclear authorization code is: <b>${code}</b>`;
+    (P as Item & { info: string }).info = paperFromHtml(`The nuclear authorization code is: <b>${code}</b>`);
     P.name = "nuclear bomb code";
     if (H instanceof Human) {
       H.putInHands(P);

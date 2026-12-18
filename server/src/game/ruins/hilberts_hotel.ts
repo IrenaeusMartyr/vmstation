@@ -16,7 +16,7 @@ import { IndestructibleClosedTurf, Space } from "../turfs/turfs";
 import { Living } from "../mobs/living";
 import { Observer } from "../mobs/observer";
 import { GasAnalyzer } from "../atmos/machines";
-import { Paper } from "../items/paperwork";
+import { Paper, paperFromHtml } from "../items/paperwork";
 import { doSparks } from "../effects/effects";
 import { findSafeTurf } from "../effects/teleport";
 import { messageAdmins } from "../announce";
@@ -328,7 +328,7 @@ export class HilbertLogs extends Paper {
   override initialize() {
     super.initialize();
     mysteryRoomNumber = rand(1, SHORT_REAL_LIMIT);
-    this.info = `<h4><center>Research Logs</center></h4>
+    this.info = paperFromHtml(`<h4><center>Research Logs</center></h4>
 I might just be onto something here!<br>
 The strange space-warping properties of bluespace have been known about for awhile now, but I might be on the verge of discovering a new way of harnessing it.<br>
 It's too soon to say for sure, but this might be the start of something quite important!<br>
@@ -350,7 +350,7 @@ I'll be in <u>${mysteryRoomNumber.toString(16).toUpperCase()}</u> (That will mak
 I'm sorry that I must go like this. Maybe one day things will be different and it will be safe to return... maybe...<br>
 Goodbye<br>
 <br>
-<i>Doctor Hilbert</i>`;
+<i>Doctor Hilbert</i>`);
   }
 }
 

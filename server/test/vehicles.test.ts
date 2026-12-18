@@ -22,6 +22,7 @@ test("vehicles", async () => {
   h.relayMove(1);
   assert.equal(chair.y, y + 1, "chair moved");
   assert.equal(h.y, y + 1, "rider came along");
+  assert.ok(chair.glideMs > 0 && h.glideMs === chair.glideMs, "and glides with it, not ahead of it");
   chair.unbuckleMob(h);
   const sw = world.spawn<any>("/obj/vehicle/ridden/secway", h.getTurf());
   await sw.mouseDrop(h, h);

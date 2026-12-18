@@ -2,6 +2,7 @@
 // print every crew record, and the employment cabinet holds every crew member's employment contract (which a
 // lawyer can use to win a soul back from a devil). From modules/paperwork/filingcabinet.dm and contract.dm.
 import { world } from "../../engine/world";
+import { paperFromHtml } from "../items/paperwork";
 import { escapeHtml as e } from "../../engine/atom";
 import type { Item } from "../../engine/item";
 import type { Mob } from "../../engine/mob";
@@ -33,6 +34,7 @@ export class RecordCabinet extends FilingCabinet {
       else p.info += `<BR>\n<CENTER><B>Security Data</B></CENTER><BR>\nCriminal Status: ${text(f.criminal)}<BR>\n<BR>\nMinor Crimes: ${text(f.mi_crim)}<BR>\nDetails: ${text(f.mi_crim_d)}<BR>\n<BR>\nMajor Crimes: ${text(f.ma_crim)}<BR>\nDetails: ${text(f.ma_crim_d)}<BR>\n<BR>\nImportant Notes:<BR>\n\t${text(f.notes)}<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>`;
       for (const c of recordComments(R)) p.info += `${c}<BR>`;
       p.info += "</TT>";
+      p.info = paperFromHtml(p.info);
       p.name = `paper - '${text(g.name)}'`;
       // set inside the loop: someone may open it before the records exist
       this.virgin = false;
@@ -50,7 +52,7 @@ export function employmentContract(at: import("../../engine/atom").Atom, employe
   c.targetUserkey = employee.userkey;
   c.targetName = employee.realName;
   c.name = `paper- ${employee.realName} employment contract`;
-  c.info = `<center>Conditions of Employment</center><BR><BR><BR><BR>This Agreement is made and entered into as of the date of last signature below, by and between ${e(employee.realName)} (hereafter referred to as SLAVE), and Nanotrasen (hereafter referred to as the omnipresent and helpful watcher of humanity).<BR>WITNESSETH:<BR>WHEREAS, SLAVE is a natural born human or humanoid, possessing skills upon which he can aid the omnipresent and helpful watcher of humanity, who seeks employment in the omnipresent and helpful watcher of humanity.<BR>WHEREAS, the omnipresent and helpful watcher of humanity agrees to sporadically provide payment to SLAVE, in exchange for permanent servitude.<BR>NOW THEREFORE in consideration of the mutual covenants herein contained, and other good and valuable consideration, the parties hereto mutually agree as follows:<BR>In exchange for paltry payments, SLAVE agrees to work for the omnipresent and helpful watcher of humanity, for the remainder of his or her current and future lives.<BR>Further, SLAVE agrees to transfer ownership of his or her soul to the loyalty department of the omnipresent and helpful watcher of humanity.<BR>Should transfership of a soul not be possible, a lien shall be placed instead.<BR>Signed,<BR><i>${e(employee.realName)}</i>`;
+  c.info = paperFromHtml(`<center>Conditions of Employment</center><BR><BR><BR><BR>This Agreement is made and entered into as of the date of last signature below, by and between ${e(employee.realName)} (hereafter referred to as SLAVE), and Nanotrasen (hereafter referred to as the omnipresent and helpful watcher of humanity).<BR>WITNESSETH:<BR>WHEREAS, SLAVE is a natural born human or humanoid, possessing skills upon which he can aid the omnipresent and helpful watcher of humanity, who seeks employment in the omnipresent and helpful watcher of humanity.<BR>WHEREAS, the omnipresent and helpful watcher of humanity agrees to sporadically provide payment to SLAVE, in exchange for permanent servitude.<BR>NOW THEREFORE in consideration of the mutual covenants herein contained, and other good and valuable consideration, the parties hereto mutually agree as follows:<BR>In exchange for paltry payments, SLAVE agrees to work for the omnipresent and helpful watcher of humanity, for the remainder of his or her current and future lives.<BR>Further, SLAVE agrees to transfer ownership of his or her soul to the loyalty department of the omnipresent and helpful watcher of humanity.<BR>Should transfership of a soul not be possible, a lien shall be placed instead.<BR>Signed,<BR><i>${e(employee.realName)}</i>`);
   return c;
 }
 

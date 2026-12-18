@@ -334,3 +334,9 @@ Welcome to /vm/station!
 - **rscdel** removed the night shift. the lights don't dim at night anymore.
 - **bugfix** the power flow control console's log shows the station time, not gibberish.
 - **bugfix** unfreeze everyone reports the move and click delays right.
+- **tweak** plasmamen spawn with a full-size plasma tank in suit storage, on their envirosuit, which holds only that.
+- **bugfix** you move with the vehicle or skateboard you ride, not ahead of it.
+- **rscadd** the status tab shows the server time, the round time, the station time and the time dilation.
+- **bugfix** tape recorders play back the words, not the chat markup.
+- **bugfix** ghosts move at full speed again.
+- **bugfix** the station's preset papers and printouts show their formatting instead of html tags.

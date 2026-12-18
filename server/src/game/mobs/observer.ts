@@ -3,6 +3,7 @@
 // walls, hear and see everything (chat toggles permitting), orbit things in the shape of your choice, keep your
 // character's hair (ghost accessories), and get told about everything they can join as. The verbs, the HUD
 // buttons, the spawners menu and the clicking live in mobs/ghost_verbs.ts
+import { TICK_LAG } from "../../engine/datum";
 import { orbitSteps } from "../orbit";
 import type { Appearance, HudPacket, Overlay } from "@vmstation/shared";
 import { ChatType, dirOffset } from "@vmstation/shared";
@@ -270,7 +271,8 @@ export class Observer extends Mob {
       this.glideMs = 50;
       this.setLoc(dest, true);
     }
-    this.nextStep = now + 50;
+    // Ghosts move every tick the key is held: client/Move() hands them their step before any move_delay
+    this.nextStep = now + TICK_LAG;
   }
 
   // ---- clicking (_onclick/observer.dm) ----

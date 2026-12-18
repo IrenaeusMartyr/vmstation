@@ -12,6 +12,12 @@ const mcAverage = (average: number, current: number) => 0.8 * average + 0.2 * cu
 const mcAverageSlow = (average: number, current: number) => 0.9 * average + 0.1 * current;
 
 class TimeTrackSubsystem extends Subsystem {
+  /** The Status tab's line: the current time dilation and its fast, normal and slow averages, in whole percent */
+  dilationText() {
+    const r = (n: number) => Math.round(n);
+    return `${r(this.timeDilationCurrent)}% AVG:(${r(this.timeDilationAvgFast)}%, ${r(this.timeDilationAvg)}%, ${r(this.timeDilationAvgSlow)}%)`;
+  }
+
   override name = "Time Tracking";
   override wait = 600;
   private timeDilationCurrent = 0;
@@ -44,4 +50,4 @@ class TimeTrackSubsystem extends Subsystem {
   }
 }
 
-Master.add(new TimeTrackSubsystem());
+export const SStime_track = Master.add(new TimeTrackSubsystem());

@@ -1,6 +1,7 @@
 // Little office gadgets: the hand labeler and the tape recorder. Ported from paperwork/handlabeler.dm and
 // devices/taperecorder.dm. The detective's best friends (after the flask)
 import { world } from "../../engine/world";
+import { paperFromHtml } from "./paperwork";
 import { escapeHtml } from "../../engine/atom";
 import type { Atom } from "../../engine/atom";
 import type { Mob } from "../../engine/mob";
@@ -8,7 +9,7 @@ import { Item, SuicideDamage } from "../../engine/item";
 import { IdCard } from "./items";
 import { registerType } from "../../engine/registry";
 import { registerUI } from "../ui";
-import { pick, pThem, pTheyre } from "../util";
+import { htmlDecode, pick, pThem, pTheyre } from "../util";
 import type { Movable } from "../../engine/movable";
 import { distance } from "../../engine/movable";
 import { composeMessage, MODE_WHISPER, MODE_WHISPER_CRIT, sendSpeech, stars } from "../speech";
@@ -284,7 +285,9 @@ export class TapeRecorder extends Item {
     for (let i = 1; used < max; ) {
       const tape = this.tape;
       if (!tape || !this.playing || tape.storedinfo.length < i) break;
-      this.speak(tape.storedinfo[i - 1]);
+      // The tape holds the line as the recorder heard it, chat markup and all: the original's say() let that through
+      // as markup, and here speech escapes what it's given, so the recorder says the plain text of it
+      this.speak(htmlDecode(tape.storedinfo[i - 1].replace(/<[^>]*>/g, "")));
       if (tape.storedinfo.length < i + 1) {
         this.playsleepseconds = 1;
         await sleep(10);
@@ -322,7 +325,7 @@ export class TapeRecorder extends Item {
     if (this.recording || this.playing) return;
     user.toChat("<span class='notice'>Transcript printed.</span>");
     const P = world.spawn<Item & { info: string }>("/obj/item/paper", this.getTurf());
-    P.info = `<B>Transcript:</B><BR><BR>${this.tape.storedinfo.map((l) => `${l}<BR>`).join("")}`;
+    P.info = paperFromHtml(`<B>Transcript:</B><BR><BR>${this.tape.storedinfo.map((l) => `${l}<BR>`).join("")}`);
     P.name = "paper- 'Transcript'";
     user.putInHands(P);
     this.canprint = false;

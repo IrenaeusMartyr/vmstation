@@ -64,3 +64,7 @@ export const RAD_MOB_VOMIT = 2000;
 export const RAD_MOB_VOMIT_PROB = 1;
 export const RAD_MOB_MUTATE = 1250;
 export const RAD_MOB_HAIRLOSS = 800;
+
+/** The plasmaman's envirosuit, and the only thing its suit storage holds */
+export const ENVIROSUIT = "/obj/item/clothing/under/plasmaman";
+export const PLASMAMAN_TANK = "/obj/item/tank/internals/plasmaman";

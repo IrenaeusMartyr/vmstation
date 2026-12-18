@@ -1,6 +1,7 @@
 // Labelers, tape recorders, washing machines, arcades, mass drivers
 import { test } from "node:test";
 import assert from "node:assert";
+import { passTime } from "./helpers/game_time";
 
 process.env.VMSTATION_ENV = "testing";
 
@@ -29,11 +30,24 @@ test("office gadgets and fun machines", async () => {
   assert.ok(rec.tape.storedinfo.some((l: string) => l.includes("the clown did it")), "recorded");
   await rec.printTranscript(h);
   assert.ok(rec.tape.storedinfo[0].startsWith("[00:00] Recording started."));
+  // Played back, a recorded line is said as plain text, without the chat markup it was heard with
+  const spoken: string[] = [];
+  const speak = rec.speak.bind(rec);
+  rec.speak = (m: string) => { spoken.push(m); speak(m); };
+  const playing = rec.play(h);
+  for (let i = 0; i < 40 && rec.playing; i++) await passTime(1);
+  await playing;
+  const line = spoken.find((m) => m.includes("the clown did it"));
+  assert.ok(line && /^\[\d\d:\d\d\] .+ says, "the clown did it"$/.test(line) && !line.includes("<"), `played back plainly: ${line}`);
   // A pen winds a pulled-out tape back in
   rec.tape.attackSelf(h);
   assert.ok(rec.tape.ruined);
   const paper = h.held.find((x: any) => x?.isType("/obj/item/paper"));
-  assert.ok(paper?.info.includes("the clown did it"), "transcript");
+  assert.ok(paper?.info.includes("the clown did it") && !paper.info.includes("<"), "transcript, in the paper's markdown");
+  // The original's papers are HTML: here they're the markdown the paper window renders
+  const note = world.spawn<any>("/obj/item/paper/fluff/ruins/oldstation", floor);
+  assert.ok(note.info.startsWith("**\u2217\u2217WARNING\u2217\u2217**\n\nCatastrophic damage sustained to station.") && !/[<>]/.test(note.info), note.info);
+  assert.ok(note.info.includes("Immediate Objectives\n\n1: Activate emergency power generator\n2: Lift station lockdown on the bridge"), "its line breaks");
   // Washing machine dyes a jumpsuit with a crayon
   const wm = world.spawn<any>("/obj/machinery/washing_machine", floor);
   wm.stat = 0;

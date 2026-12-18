@@ -379,8 +379,11 @@ export class Movable extends Atom {
       this.inertiaNextMove = world.time + this.inertiaMoveDelay;
       world.events.emit("newtonianMove", this, dir);
     }
-    // Drag anyone buckled to you along
-    for (const m of this.buckledMobs) if (m.loc !== this.loc && this.loc) m.setLoc(this.loc, true);
+    // Carry anyone buckled to you along, gliding as you do: BYOND draws two things that step together at one pace
+    for (const m of this.buckledMobs) if (m.loc !== this.loc && this.loc) {
+      m.glideMs = this.glideMs;
+      m.setLoc(this.loc, true);
+    }
     // COMSIG_MOVABLE_MOVED, for us and for whoever rode along
     if (world.events.listenerCount("movableMoved")) {
       world.events.emit("movableMoved", this, dir);

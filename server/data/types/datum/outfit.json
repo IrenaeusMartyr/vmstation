@@ -3105,8 +3105,8 @@
    "uniform": {
     "$type": "/obj/item/clothing/under/plasmaman"
    },
-   "rHand": {
-    "$type": "/obj/item/tank/internals/plasmaman/belt/full"
+   "suitStore": {
+    "$type": "/obj/item/tank/internals/plasmaman"
    },
    "mask": {
     "$type": "/obj/item/clothing/mask/breath"

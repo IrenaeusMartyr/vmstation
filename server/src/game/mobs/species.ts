@@ -29,7 +29,7 @@ import { namesFile } from "../strings";
 import { getLumcount } from "../lighting";
 import { spriteAccessory, ColorSrc } from "./appearance_data";
 import { MobLayer, overlayLayer } from "./mob_layers";
-import { SpeciesTrait, MOVESPEED_ID_SPECIES, BulletAct, BODYTEMP_NORMAL, NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING, RAD_MOB_KNOCKDOWN, RAD_MOB_KNOCKDOWN_PROB, RAD_MOB_KNOCKDOWN_AMOUNT, RAD_MOB_VOMIT, RAD_MOB_VOMIT_PROB, RAD_MOB_MUTATE, RAD_MOB_HAIRLOSS } from "./species_defines";
+import { ENVIROSUIT, PLASMAMAN_TANK, SpeciesTrait, MOVESPEED_ID_SPECIES, BulletAct, BODYTEMP_NORMAL, NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING, RAD_MOB_KNOCKDOWN, RAD_MOB_KNOCKDOWN_PROB, RAD_MOB_KNOCKDOWN_AMOUNT, RAD_MOB_VOMIT, RAD_MOB_VOMIT_PROB, RAD_MOB_MUTATE, RAD_MOB_HAIRLOSS } from "./species_defines";
 import { BODYPART_ORGANIC, BODYPART_ROBOTIC, FULL_DIGITIGRADE, SQUISHED_DIGITIGRADE, checkZone, ranZone, healOverallDamage, takeOverallDamage, healBodypartDamage, digitigradeLegSwap, type Bodypart } from "./bodyparts";
 import { randomBloodType, randomUniqueName, randomUniqueLizardName, lizardName, randomUniquePlasmamanName, plasmamanName, randomUniqueSquidName, squidName } from "./names";
 export { NUTRITION_LEVEL_FAT, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_ALMOST_FULL, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING } from "./species_defines";
@@ -761,6 +761,13 @@ export class Species {
         if (I.itemFlags & NODROP || H.slots.s_store) return false;
         const suit = H.slots.wear_suit;
         if (!suit) {
+          // A plasmaman's envirosuit holds their plasma tank, and nothing else
+          const U = H.slots.w_uniform;
+          if (U?.isType(ENVIROSUIT)) {
+            if (I.isType(PLASMAMAN_TANK)) return true;
+            warn(`<span class='warning'>The ${e(U.name)} can only hold a plasma internals tank!</span>`);
+            return false;
+          }
           warn(`<span class='warning'>You need a suit before you can attach this ${e(I.name)}!</span>`);
           return false;
         }
@@ -1728,7 +1735,8 @@ class PlasmamanSpecies extends Species {
   override beforeEquipJob(jobTitle: string | null, H: Human, visualsOnly = false) {
     const sub = jobTitle ? PLASMAMAN_OUTFITS[jobTitle] : undefined;
     speciesHooks.equipOutfit(H, sub ? `/datum/outfit/plasmaman/${sub}` : "/datum/outfit/plasmaman", visualsOnly);
-    H.internal = H.held[1];
+    // The tank spawns in suit storage on the envirosuit, not in the right hand as in the original
+    H.internal = H.slots.s_store ?? null;
     H.updateHud();
   }
   override randomName(_gender: string, unique = false, lastname: string | null = null): string {

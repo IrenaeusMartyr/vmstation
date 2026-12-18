@@ -43,7 +43,7 @@ import { accessories, randomSkinTone, randomHairStyle, randomFacialHairStyle } f
 import { newSpecies, speciesHooks, type Species } from "./species";
 import { Physiology } from "./physiology";
 import { addBloodDNA, addFingerprint, returnBloodDNA } from "../forensics";
-import { SpeciesTrait, BODYTEMP_NORMAL, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_WELL_FED, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING, NUTRITION_LEVEL_FAT } from "./species_defines";
+import { ENVIROSUIT, PLASMAMAN_TANK, SpeciesTrait, BODYTEMP_NORMAL, NUTRITION_LEVEL_FULL, NUTRITION_LEVEL_WELL_FED, NUTRITION_LEVEL_FED, NUTRITION_LEVEL_HUNGRY, NUTRITION_LEVEL_STARVING, NUTRITION_LEVEL_FAT } from "./species_defines";
 import { MobLayer, overlayLayer } from "./mob_layers";
 import { randomBloodType, randomFeatures } from "./names";
 import { SSblackbox, FeedbackType } from "../blackbox";
@@ -1480,6 +1480,16 @@ export class Carbon extends Living {
     return slot ? this.equipToSlot(item, slot) : this.equipToAppropriateSlot(item);
   }
 
+  /**
+   * What suit storage hangs on: the exosuit, or without one a plasmaman's envirosuit, which holds only a plasma
+   * internals tank. The envirosuit's slot is a departure from the original, where suit storage needs an exosuit
+   */
+  get suitStorageHolder(): Item | null {
+    if (this.slots.wear_suit) return this.slots.wear_suit;
+    const U = this.slots.w_uniform;
+    return U?.isType(ENVIROSUIT) ? U : null;
+  }
+
   /** Tries every slot until one works. Used by outfits and "equip" hotkey */
   equipToAppropriateSlot(item: Item): boolean {
     const order: SlotName[] = ["back", "wear_id", "w_uniform", "wear_suit", "wear_mask", "head", "neck", "shoes", "gloves", "ears", "glasses", "belt", "s_store", "l_store", "r_store"];
@@ -1514,10 +1524,11 @@ export class Carbon extends Living {
             }
           }
         }
-        if (s === "wear_suit" && this.slots.s_store) {
-          const d = this.slots.s_store;
-          this.unequip(d);
-          d.forceMove(this.getTurf());
+        // Suit storage falls with what it hangs on; a plasma tank stays on the envirosuit when the exosuit comes off
+        const stored = this.slots.s_store;
+        if ((s === "wear_suit" || s === "w_uniform") && stored && !(this.suitStorageHolder && (this.slots.wear_suit || stored.isType(PLASMAMAN_TANK)))) {
+          this.unequip(stored);
+          stored.forceMove(this.getTurf());
         }
         // when unequipping a straightjacket, the suit was restraining
         if (s === "wear_suit" && item.breakouttime) this.dropAllHeld();
@@ -2205,7 +2216,7 @@ export class Human extends Carbon {
     dat += row("Mask", "wear_mask") + row("Neck", "neck") + row("Eyes", "glasses") + row("Ears", "ears");
     dat += "<tr><td>&nbsp;</td></tr>";
     dat += `<tr><td><B>Exosuit:</B></td><td>${item("wear_suit")}</td></tr>`;
-    if (this.slots.wear_suit) {
+    if (this.suitStorageHolder) {
       if (obscured.includes("s_store")) dat += "<tr><td><font color=grey>&nbsp;&#8627;<B>Suit Storage:</B></font></td></tr>";
       else {
         dat += `<tr><td>&nbsp;&#8627;<B>Suit Storage:</B></td><td>${item("s_store")}`;
@@ -3756,9 +3767,11 @@ export class Human extends Carbon {
     if (suit) {
       out.push(`${tHe} ${tIs} wearing ${ex(suit)}.`);
       // suit/armor storage
-      const sStore = this.slots.s_store;
-      if (sStore && !obscured.includes("s_store")) out.push(`${tHe} ${tIs} carrying ${ex(sStore)} on ${tHis_} ${escapeHtml(suit.name)}.`);
     }
+    // suit/armor storage, or the envirosuit's
+    const sStore = this.slots.s_store;
+    const holder = this.suitStorageHolder;
+    if (sStore && holder && !obscured.includes("s_store")) out.push(`${tHe} ${tIs} carrying ${ex(sStore)} on ${tHis_} ${escapeHtml(holder.name)}.`);
     // back
     if (this.slots.back) out.push(`${tHe} ${tHas} ${ex(this.slots.back)} on ${tHis_} back.`);
     // Hands

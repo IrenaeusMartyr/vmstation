@@ -88,6 +88,20 @@ test("twenty-eighth round: game time", async () => {
   SSevents.toggleWizardmode();
   SSevents.resetFrequency();
 
+  // ---- the Status tab: the server's clock, the game's, the station's and the time dilation, as mob/Stat() has them ----
+  const { SSticker } = await import("../src/game/ticker");
+  const lines = new Map(SSticker.statLines());
+  assert.match(lines.get("Server Time") ?? "", /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/, "the server's clock");
+  const [hh, mm, ss] = (lines.get("Round Time") ?? "").split(":").map(Number);
+  assert.ok(Math.abs(hh * 3600 + mm * 60 + ss - Math.floor(world.time / 10)) <= 1, "worldtime2text(), the game's clock");
+  assert.equal(lines.get("Station Time"), stationTimeTimestamp(world.time));
+  assert.match(lines.get("Time Dilation") ?? "", /^-?\d+% AVG:\(-?\d+%, -?\d+%, -?\d+%\)$/);
+
+  // ---- a ghost steps every tick, not every five seconds (its 50 ms step delay came over as 50 deciseconds) ----
+  const ghost = world.spawn<any>("/mob/dead/observer", here);
+  ghost.relayMove(4);
+  assert.ok(ghost.nextStep - world.time <= 0.5, "the next step a tick away");
+
   // ---- the night shift ----
   assert.ok(!Master.subsystems.some((s) => /night/i.test(s.name)), "no night shift");
   const apc = world.spawn<any>("/obj/machinery/power/apc", here);

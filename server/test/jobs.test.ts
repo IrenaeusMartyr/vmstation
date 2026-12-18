@@ -113,7 +113,29 @@ test("jobs", async () => {
   const plasma = spawn("Botanist", undefined, "plasmaman");
   assert.ok(plasma.slots.w_uniform?.isType("/obj/item/clothing/under/plasmaman/botany"), "the botany envirosuit");
   assert.ok(plasma.slots.head?.isType("/obj/item/clothing/head/helmet/space/plasmaman/botany"), "and helmet");
-  assert.ok(plasma.internal && (plasma.slots.belt === plasma.internal || plasma.slots.s_store === plasma.internal || plasma.held.includes(plasma.internal)), "internals on");
+  // A full-size plasma internals tank in suit storage on the envirosuit, at its three atmospheres, breathed from
+  const tank = plasma.slots.s_store;
+  assert.equal(tank?.type, "/obj/item/tank/internals/plasmaman", "the full-size tank in suit storage");
+  assert.equal(plasma.internal, tank, "internals on");
+  assert.ok(Math.abs(tank.air.pressure() - 3 * 101.325) < 0.5, "as much pressure as a plasma internals tank");
+  assert.ok(!plasma.held.some(Boolean), "nothing in the hands");
+  assert.ok(plasma.slots.back.contents.some((c: any) => c.isType("/obj/item/plant_analyzer")), "the botanist's analyzer, kept from suit storage, in the bag");
+  // Without an exosuit the envirosuit's suit storage holds the plasma tank and nothing else
+  const apron = plasma.slots.wear_suit;
+  assert.ok(apron, "the botanist's apron");
+  plasma.unequip(apron);
+  assert.equal(plasma.slots.s_store, tank, "the tank stays on the envirosuit when the apron comes off");
+  const pen = world.spawn<any>("/obj/item/pen", plasma.getTurf());
+  assert.equal(plasma.canEquip(pen, "s_store", true), false, "nothing else");
+  plasma.unequip(tank);
+  assert.equal(plasma.canEquip(tank, "s_store", true), true, "the tank goes back");
+  plasma.equipToSlot(tank, "s_store");
+  const uniform = plasma.slots.w_uniform;
+  plasma.unequip(uniform);
+  assert.ok(!plasma.slots.s_store && tank.loc === plasma.getTurf(), "it falls with the envirosuit");
+  const human = spawn("Botanist");
+  human.unequip(human.slots.wear_suit);
+  assert.equal(human.canEquip(world.spawn<any>("/obj/item/tank/internals/plasmaman", human.getTurf()), "s_store", true), false, "a jumpsuit holds nothing in suit storage");
 
   // The silicons: the human becomes an AI or a cyborg, named from their preferences
   const ai = spawn("AI", (p) => (p.prefs.customNames = { ai: "HAL 9001" }));
