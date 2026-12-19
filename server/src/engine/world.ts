@@ -775,8 +775,10 @@ export const world = new World();
 setTimerClock(() => world.time);
 // The tests don't start the Master. Game time still moves on as it would, a tick for every 50 milliseconds, with the
 // timers due by then fired, and nothing else. A busy machine that runs the clock a little late gets those ticks back;
-// time spent stuck in one long synchronous call (a boot) is lost, as a server's overrun ticks are
-if (process.env.VMSTATION_ENV === "testing") {
+// time spent stuck in one long synchronous call (a boot) is lost, as a server's overrun ticks are.
+// VMSTATION_TEST_CLOCK=0 turns it off, for what ticks the Master itself and must not have time move on behind its
+// back by the wall clock (the multicore replay scene, bench/scene.ts)
+if (process.env.VMSTATION_ENV === "testing" && process.env.VMSTATION_TEST_CLOCK !== "0") {
   const LATE_MS = 250;
   let ticked = performance.now();
   setInterval(() => {
