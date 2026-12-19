@@ -201,4 +201,42 @@ test("thirty-fifth round", async () => {
   // A lost arm is blocked on the HUD
   perp.getBodypart("r_arm").dropLimb();
   assert.deepEqual(perp.hudData().blockedHands, ["r"]);
+
+  // ---- a vendor shows a filled glass by its drink: the Shambler's Nuka Cola, the BODA's soda and cola ----
+  const shamblers = world.spawn<any>("/obj/machinery/vending/cola/shamblers", here);
+  shamblers.stat = 0;
+  const sold = shamblers.uiData(cop).html as string;
+  assert.match(sold, /data-state='nuka_colaglass'><\/span><\/td>\s*<td style="width: 100%"><b>Nuka Cola/, "the Nuka Cola glass");
+  const soviet = world.spawn<any>("/obj/machinery/vending/sovietsoda", here);
+  soviet.stat = 0;
+  soviet.extendedInventory = true; // the cola is contraband
+  const kvass = soviet.uiData(cop).html as string;
+  assert.match(kvass, /data-state='glass_clear'><\/span><\/td>\s*<td style="width: 100%"><b>Soda Water/, "the soda water glass");
+  assert.match(kvass, /data-state='glass_brown'><\/span><\/td>\s*<td style="width: 100%"><b>Space Cola/, "the cola glass");
+
+  // ---- the ID console logs in on your own ID, with the target slot empty, and stays logged in as cards swap ----
+  const { JOBS } = await import("../src/game/jobs");
+  const idc = world.spawn<any>("/obj/machinery/computer/card", here);
+  idc.stat = 0;
+  const rd = world.spawn<any>("/obj/item/card/id", here);
+  rd.access = [...JOBS.get("Research Director")!.access];
+  for (const i of cop.held) if (i) cop.dropItemToGround(i);
+  cop.putInHands(rd);
+  await idc.uiAct(cop, "inserted_scan_id", {});
+  assert.equal(idc.insertedScanId, rd);
+  await idc.uiAct(cop, "auth", {});
+  assert.equal(idc.authenticated, 1, "logged in with no target");
+  assert.deepEqual(idc.regionAccess, [4], "on research");
+  let screen = idc.uiData(cop).html as string;
+  assert.ok(!screen.includes("{Log in}") && screen.includes("Target: --------") && screen.includes("Log Out"));
+  const scientist = world.spawn<any>("/obj/item/card/id", here);
+  scientist.access = [];
+  cop.putInHands(scientist);
+  await idc.uiAct(cop, "inserted_modify_id", {});
+  assert.equal(idc.insertedModifyId, scientist);
+  assert.ok((idc.uiData(cop).html as string).includes("Research"), "the card's research access to change");
+  await idc.uiAct(cop, "inserted_modify_id", {});
+  assert.equal(idc.insertedModifyId, null);
+  assert.equal(idc.authenticated, 1, "still logged in once the target is out");
+  assert.deepEqual(idc.regionAccess, [4], "with the same regions");
 });

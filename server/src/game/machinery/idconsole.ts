@@ -196,9 +196,9 @@ export class IdConsole extends Computer implements UIHost {
     if (!(user instanceof Silicon) && this.adjacent(user)) user.putInHands(I);
     user.visibleMessage(`<span class='notice'>${e(user.name)} gets an ID card from the console.</span>`, "<span class='notice'>You get the ID card from the console.</span>");
     this.playSound("sound/machines/terminal_insert_disc.ogg", 50, false);
+    // A departure: the login and what it may change stay, so cards can be swapped without logging in again (the
+    // original clears the head's regions here, leaving a head logged in to nothing)
     this.insertedModifyId = null;
-    this.regionAccess = null;
-    this.headSubordinates = null;
   }
   /** id_insert_modify() */
   idInsertModify(user: Mob) {
@@ -308,7 +308,7 @@ export class IdConsole extends Computer implements UIHost {
 				Confirm Identity: ${a("inserted_scan_id", scanName)}<br>`;
       } else {
         header += `<div align='center'><br>
-				${a("inserted_modify_id", `Remove ${targetName}`)} ||
+				${a("inserted_modify_id", this.insertedModifyId ? `Remove ${targetName}` : `Target: ${targetName}`)} ||
 				${a("inserted_scan_id", `Remove ${scanName}`)}<br>
 				${a("mode", "Access Crew Manifest", { mode_target: 1 })}<br>
 				${a("logout", "Log Out")}</div>`;
@@ -363,7 +363,11 @@ export class IdConsole extends Computer implements UIHost {
         }
         body = `${carddesc}<br>${jobs}<br><br>${accesses}`;
       } else {
-        body = `${a("auth", "{Log in}")} <br><hr>
+        // Logged in without a card to modify: the slot is above, and there is nothing to log in to
+        body = this.authenticated
+          ? `<i>Please insert the card to modify</i><br><hr>
+				${a("mode", "Access Crew Manifest", { mode_target: 1 })}`
+          : `${a("auth", "{Log in}")} <br><hr>
 				${a("mode", "Access Crew Manifest", { mode_target: 1 })}`;
         if (!this.targetDept) body += `<br><hr>${a("mode", "Job Management", { mode_target: 2 })}`;
       }
@@ -391,7 +395,8 @@ export class IdConsole extends Computer implements UIHost {
         else this.idInsertScan(user);
         break;
       case "auth":
-        if (!this.authenticated && (this.insertedScanId || user instanceof Silicon) && (this.insertedModifyId || this.mode)) {
+        // A departure: your own ID is enough to log in, where the original also wants a card to modify or another page
+        if (!this.authenticated && (this.insertedScanId || (user instanceof Silicon && (this.insertedModifyId || this.mode)))) {
           if (this.checkAccessList(this.insertedScanId?.access ?? [])) {
             const access = this.insertedScanId!.access;
             this.regionAccess = [];

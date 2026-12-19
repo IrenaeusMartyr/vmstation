@@ -10,7 +10,8 @@ import { escapeHtml as e } from "../../engine/atom";
 import { NODECONSTRUCT_1 } from "../../engine/obj";
 import { registerType } from "../../engine/registry";
 import { world } from "../../engine/world";
-import { initial, pathOf, resolvedVars, subtypesOf } from "../../engine/typetree";
+import { initial, isSubtype, pathOf, resolvedVars, subtypesOf } from "../../engine/typetree";
+import { REAGENTS } from "../reagents/holder";
 import { EMAGGED } from "../../engine/obj";
 import type { UIHost } from "../ui";
 import { link, updateUIs } from "../ui";
@@ -31,6 +32,21 @@ import { Snack } from "../reagents/containers";
 import type { Lighter } from "../items/smoking";
 import { Grenade } from "../combat/weapons";
 import { Flashlight } from "../items/items";
+
+const DRINKING_GLASS = "/obj/item/reagent_containers/food/drinks/drinkingglass";
+/**
+ * The look of a product in the vendor's list: its type's icon_state, except that a drinking glass filled at its
+ * making shows the glass of its main reagent, as on_reagent_change() makes it once it exists. A departure: the
+ * original's list shows the empty glass, so its Nuka Cola looks like a glass of nothing
+ */
+function productIconState(path: string): string {
+  const state = String(initial(path, "iconState") ?? "");
+  if (!isSubtype(path, DRINKING_GLASS)) return state;
+  const filling = Object.entries((resolvedVars(path).listReagents ?? {}) as Record<string, number>);
+  if (!filling.length) return state;
+  const main = filling.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  return REAGENTS.get(main)?.glassIconState ?? state;
+}
 
 /** MAX_VENDING_INPUT_AMOUNT: the chef's compartment holds no more than this */
 const MAX_VENDING_INPUT_AMOUNT = 30;
@@ -538,7 +554,7 @@ export class Vending extends Machinery implements UIHost {
         if (!this.onstation || (account && this.paysIntoUs(account.id))) priceListed = "FREE";
         if (this.coinRecords.includes(R) || isHidden) priceListed = `$${R.customPremiumPrice ? R.customPremiumPrice : this.extraPrice}`;
         const icon = String(initial(R.productPath, "icon") ?? "").replace(/\.dmi$/, "");
-        const state = String(initial(R.productPath, "iconState") ?? "");
+        const state = productIconState(R.productPath);
         dat.push(`<tr><td><span data-icon='${e(icon)}' data-state='${e(state)}'></span></td>\n\t\t\t\t\t\t\t<td style="width: 100%"><b>${e(R.name)}  (${priceListed})</b></td>`);
         if (R.amount > 0 && ((C && registered && this.onstation) || ((!this.onstation || !this.needsCard) && user.isType("/mob/living")))) dat.push(`<td align='right'><b>${R.amount}&nbsp;</b>${link("vend", "Vend", { vend: R.ref })}</td>`);
         else dat.push("<td align='right'><span class='linkOff'>Not&nbsp;Available</span></td>");

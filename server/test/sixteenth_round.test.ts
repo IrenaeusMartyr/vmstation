@@ -95,7 +95,9 @@ test("sixteenth round", async () => {
   const alert = H.hudData().alerts.find((a: any) => a.id === "hot");
   chat.length = 0;
   hudAction(p, { action: "alert", id: "hot", shift: true });
-  assert.ok(chat.some((m) => m.includes(alert.name) && m.includes(alert.desc)), "a shift-click reads an alert out");
+  // Escaped as the chat gets it: the desc has an apostrophe
+  const { escapeHtml } = await import("../src/engine/atom");
+  assert.ok(chat.some((m) => m.includes(escapeHtml(alert.name)) && m.includes(escapeHtml(alert.desc))), "a shift-click reads an alert out");
 
   // ---- orbiting ----
   const ghost: any = world.spawn("/mob/dead/observer", here);
