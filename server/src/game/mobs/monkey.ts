@@ -152,6 +152,7 @@ export class Monkey extends Carbon {
       slots,
       storage: this.storageView(),
       activeHand: this.activeHand === 0 ? "l" : "r",
+      ...this.handSlotOverlays(),
       throwMode: this.throwMode,
       mouseDown: !!this.canMobMousedown(null, {}) || !!this.getActiveHeld()?.canItemAutoclick(null, {}),
       internals: !!this.internal,

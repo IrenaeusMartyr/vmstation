@@ -11,7 +11,9 @@ import { Stat } from "../../engine/mob";
 import { Subsystem, Master } from "../../controllers/master";
 import { sleep } from "../../engine/datum";
 import { SSticker } from "../ticker";
-import { priorityAnnounce, messageAdmins } from "../announce";
+import { priorityAnnounce, messageAdmins, messageAdminsHtml } from "../announce";
+import { keyName } from "../investigate";
+import { addVerb } from "../verbs";
 import { deadchatBroadcast } from "../speech";
 import { Space } from "../turfs/turfs";
 import { Apc } from "../power/apc";
@@ -697,3 +699,30 @@ registerUI("eventcontrol", (p, action, params) => {
   messageAdmins(`${p.userkey} cancelled event ${e.name}.`);
   SSblackbox.recordFeedback(FeedbackType.Tally, "event_admin_cancelled", 1, (resolvedVars(e.path).typepath as { $type?: string } | null)?.$type);
 });
+
+/** The forceevent Topic: the event run for an admin, then the admins told */
+export async function adminForceEvent(p: Player, id: string): Promise<void> {
+  if (!p.checkRights(R_FUN)) return;
+  const E = EVENTS.find((x) => x.id === id);
+  if (!E || !(await SSevents.forceEvent(p, id))) return;
+  const who = keyName(p.mob ?? p.userkey);
+  messageAdminsHtml(`${escapeHtml(who)} has triggered an event. (${escapeHtml(E.name)})`);
+  log(LogCategory.Admin, `${who} has triggered an event. (${E.name})`);
+}
+
+/** Trigger Event (forceEvent()): every event, the normal ones, then the wizard's, then the holidays' */
+function openForceEvent(p: Player) {
+  const link = (E: EventControl) => `<BR><a href='#' data-act='force' data-p='${escapeHtml(JSON.stringify({ event: E.id }))}'>${escapeHtml(E.name)}</a>`;
+  let normal = "";
+  let magic = "";
+  let holiday = "";
+  for (const E of EVENTS) {
+    const v = typeExists(E.path) ? resolvedVars(E.path) : {};
+    if (v.holidayID ?? E.holiday) holiday += link(E);
+    else if (v.wizardevent ?? E.wizard) magic += link(E);
+    else normal += link(E);
+  }
+  p.openWindow({ id: "forceevent", kind: "browse", title: "Force Random Event", width: 300, height: 750, data: { html: `${normal}<BR>${magic}<BR>${holiday}` } });
+}
+registerUI("forceevent", (p, _action, params) => adminForceEvent(p, String(params.event)));
+addVerb({ name: "forceEvent", label: "Trigger Event", category: "Fun", rights: R_FUN, run: (p) => openForceEvent(p) });

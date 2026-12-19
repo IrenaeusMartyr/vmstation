@@ -271,6 +271,8 @@ export class MopBucket extends Structure {
       this.updateIcon();
       return true;
     }
+    // Not in the original, where the container is swung at the bucket first: it pours in through its afterattack
+    if (item.isRefillable()) return false;
     const r = super.attackBy(item, user);
     this.updateIcon();
     return r;

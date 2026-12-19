@@ -51,25 +51,27 @@ test("ticker", async () => {
   SSticker.fire();
   assert.equal(SSticker.getTimeLeft(), -10, "delayed");
   assert.ok(!broadcasts.some((m) => m.includes("Tip of the round")));
-  // Nobody's here, so it doesn't count down
+  // Nobody's here: the countdown goes back to its full length and waits for a player (a departure, the thirty-fifth round)
+  const full = (await import("../src/config")).settings.server.lobbyCountdownSeconds * 10;
   SSticker.setTimeLeft(310);
   SSticker.fire();
   SSticker.fire();
-  assert.equal(SSticker.getTimeLeft(), 310, "waiting for a player");
+  assert.equal(SSticker.getTimeLeft(), full, "waiting for a player, from the top");
   // Nor for somebody who only has the web admin panel open
   const first = player({});
   first.inPanel = true;
   SSticker.fire();
-  assert.equal(SSticker.getTimeLeft(), 310, "still waiting");
+  assert.equal(SSticker.getTimeLeft(), full, "still waiting");
   first.inPanel = false;
+  SSticker.setTimeLeft(310);
   SSticker.fire();
   SSticker.fire();
   assert.ok(broadcasts.includes("<span class='purple'><b>Tip of the round: </b>Wear your helmet</span>"));
   assert.equal(SSticker.getTimeLeft(), 270, "two seconds a fire");
-  // It stops where it is when the last player leaves
+  // It starts over when the last player leaves
   world.players.delete(first);
   SSticker.fire();
-  assert.equal(SSticker.getTimeLeft(), 270, "waiting again");
+  assert.equal(SSticker.getTimeLeft(), full, "waiting again, from the top");
 
   // Setup: an extended round with a botanist, a cook and a scientist
   SSticker.setTimeLeft(-10);

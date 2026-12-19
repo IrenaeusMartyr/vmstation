@@ -931,6 +931,7 @@ export class TrueDevil extends Carbon {
       kind: "devil",
       slots: [slot("l_hand", 0), slot("r_hand", 1)],
       activeHand: this.activeHand === 0 ? "l" : "r",
+      ...this.handSlotOverlays(),
       intent: this.intent,
       pulling: !!this.pulling,
       zone: this.zoneSelected,

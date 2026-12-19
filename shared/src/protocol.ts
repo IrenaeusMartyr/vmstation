@@ -285,6 +285,9 @@ export interface HudSlot {
 export interface HudPacket {
   slots?: HudSlot[];
   activeHand?: "l" | "r";
+  /** /obj/screen/inventory/hand/update_icon(): the cuffs over both hand slots, and the hands that are missing */
+  handcuffed?: boolean;
+  blockedHands?: ("l" | "r")[];
   intent?: "help" | "disarm" | "grab" | "harm";
   health?: { state: string; value: number } | null;
   /** /obj/screen/healthdoll: its icon state and the per-limb overlays on it */

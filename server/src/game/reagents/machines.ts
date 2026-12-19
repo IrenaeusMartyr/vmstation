@@ -66,7 +66,11 @@ export class ReagentDispenserTank extends Structure {
   }
   /** fueltank/attackby(): an unlit welder is refilled, a lit one sets the tank off */
   override attackBy(I: Item, user: Mob) {
-    if (!this.isType("/obj/structure/reagent_dispensers/fueltank") || I.toolBehaviour !== "welder") return super.attackBy(I, user);
+    if (!this.isType("/obj/structure/reagent_dispensers/fueltank") || I.toolBehaviour !== "welder") {
+      // A container that can be filled isn't swung at the tank: it fills from it in its afterattack
+      if (I.isRefillable()) return false;
+      return super.attackBy(I, user);
+    }
     if (!this.reagents.has(FUEL)) {
       user.toChat(`<span class='warning'>${escapeHtml(this.name)} is out of fuel!</span>`);
       return true;

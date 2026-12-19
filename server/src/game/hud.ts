@@ -5,7 +5,7 @@ import { Carbon, Human, type SlotName } from "./mobs/human";
 import { Living } from "./mobs/living";
 import type { Item } from "../engine/item";
 import { world } from "../engine/world";
-import { Intent, NODROP, type Mob } from "../engine/mob";
+import { CLICK_CD_RESIST, Intent, NODROP, type Mob } from "../engine/mob";
 import { quickEquip, aIntentChange, IntentHotkey } from "./keybindings";
 import { moodOf } from "./mood";
 import { openLanguageMenu } from "./languages";
@@ -115,7 +115,14 @@ export function hudAction(p: Player, payload: Record<string, unknown>) {
         if (alert) mob.toChat(`<span class='boldnotice'>${escapeHtml(alert.name)}</span> - <span class='info'>${escapeHtml(alert.desc)}</span>`);
         return;
       }
-      if (id === "buckled" || id === "handcuffed" || id === "fire") (mob as Living).resist?.();
+      const L = mob as Living;
+      if ((id === "handcuffed" || id === "legcuffed" || id === "buckled") && L.canResist?.()) {
+        // /obj/screen/alert/restrained/Click() and restrained/buckled/Click()
+        L.changeNextMove(CLICK_CD_RESIST);
+        if (id === "buckled") {
+          if (L.lastSpecial <= world.time) L.resistBuckle();
+        } else if (L.canMove() && L.lastSpecial <= world.time) L.resistRestraints();
+      } else if (id === "fire") L.resist?.();
       else {
         world.events.emit("alertClicked", mob, id);
         (mob as any).clickAlert?.(id);

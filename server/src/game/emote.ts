@@ -10,6 +10,7 @@ import { ChatType } from "@vmstation/shared";
 import { log, LogCategory } from "../log";
 import { pick, pS, pTheir, pThem } from "./util";
 import { deadWith } from "./dead_chat";
+import { createEmoteMessage } from "./runechat";
 import type { Living } from "./mobs/living";
 
 export const EMOTE_VISIBLE = 1;
@@ -56,13 +57,21 @@ export class Emote {
     if (!msg) return true;
     log(LogCategory.Emote, `${user.userkey ?? "npc"}/${user.name}: ${msg}`);
     logMessage(user, msg, LogType.Emote);
+    const raw = msg;
     msg = `<b>${escapeHtml(user.name)}</b> ${msg}`;
     const sound = this.getSound(user);
     if (sound && (!this.vars.onlyForcedAudio || !intentional)) user.playSound(sound, 50, !!this.vars.vary);
     // Ghosts with ghost sight see the emotes of players wherever they are
     for (const M of deadWith("ghostSight", world.mobsInView(user, 7))) M.showMessage(msg, 0, "", 0, ChatType.Emote);
-    if (this.emoteType === EMOTE_AUDIBLE) user.audibleMessage(msg);
-    else user.visibleMessage(msg);
+    const audible = this.emoteType === EMOTE_AUDIBLE;
+    // Runechat for whoever took it in: heard if audible, else seen, and awake
+    const overHead = (M: Mob) => {
+      const L = M as Living;
+      if (M.isType("/mob/living") && (M.stat >= Stat.Unconscious || (audible ? !L.canHear() : L.eyeBlind > 0))) return;
+      createEmoteMessage(M, user, raw);
+    };
+    if (audible) user.audibleMessage(msg, 7, undefined, overHead);
+    else user.visibleMessage(msg, undefined, undefined, undefined, 7, overHead);
     return true;
   }
 

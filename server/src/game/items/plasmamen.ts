@@ -47,6 +47,8 @@ export class PlasmamanUnder extends Under {
     this.nextExtinguish = world.time + this.extinguishCooldown;
     this.extinguishesLeft--;
     this.putOut(H);
+    // Not in the original, where the suit puts you out silently: the hand extinguisher's spray
+    H.playSound("sound/effects/extinguish.ogg", 75, true, -3);
   }
   protected putOut(H: Human) {
     extinguishWearer(H);

@@ -836,12 +836,14 @@ export class Atom extends Datum {
 
   // ---- telling people about stuff ----
   /** "Bob hits the window!" to everyone who can see. selfMsg goes to `self` instead */
-  visibleMessage(msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
+  /** `shown` is told of each mob in sight that was given `msg` itself, not the blind message */
+  visibleMessage(msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7, shown?: (m: Mob) => void) {
     // mob/visible_message(): a mob's self_message goes to the mob itself
-    world.visibleMessage(this, msg, selfMsg, blindMsg, self !== undefined ? self : this.isType("/mob") ? (this as unknown as Mob) : null, range);
+    world.visibleMessage(this, msg, selfMsg, blindMsg, self !== undefined ? self : this.isType("/mob") ? (this as unknown as Mob) : null, range, shown);
   }
-  audibleMessage(msg: string, range = 7, deafMsg?: string) {
-    world.audibleMessage(this, msg, range, deafMsg);
+  /** `shown` is told of each mob in range that was given the message */
+  audibleMessage(msg: string, range = 7, deafMsg?: string, shown?: (m: Mob) => void) {
+    world.audibleMessage(this, msg, range, deafMsg, shown);
   }
   playSound(file: string | null | undefined, volume = 50, vary = false, extraRange = 0, opts?: SoundOptions) {
     if (file) world.playSound(this, file, volume, vary, extraRange, opts);

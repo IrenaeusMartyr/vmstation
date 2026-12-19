@@ -66,6 +66,9 @@ export const shuttleCallerList = new Set<ShuttleCaller>();
 /** Something blocking the shuttle's departure while it exists */
 export type HostileEnvironment = { destroyed: boolean };
 
+/** How long the server has to be empty before the shuttle calls itself (deciseconds) */
+const EMPTY_SERVER_GRACE = 600;
+
 class ShuttleSubsystem extends Subsystem {
   override name = "Shuttle";
   override wait = 10;
@@ -474,16 +477,29 @@ class ShuttleSubsystem extends Subsystem {
     this.addTimer(() => (this.emergencyNoRecall = false), lockoutTimer);
   }
 
-  /** CheckAutoEvac(): too few of those who joined still alive, and the shuttle comes, unrecallable */
+  /** When the server last had somebody playing on it, for the empty server's call */
+  private lastOccupied = 0;
+  /**
+   * CheckAutoEvac(): too few of those who joined still alive, and the shuttle comes, unrecallable. Only those
+   * connected count, as in the original's player_list. Not in the original: a server nobody has played on for a
+   * minute calls it whatever the threshold, so an empty round ends
+   */
   private checkAutoEvac() {
     if (this.emergencyNoEscape || this.emergencyNoRecall || !this.emergency || !SSticker.hasRoundStarted()) return;
-    const threshold = settings.game.emergencyShuttleAutocallThreshold;
-    if (!threshold) return;
     let alive = 0;
-    for (const p of world.players) if (p.mob && p.mob.stat !== Stat.Dead) alive++;
+    let online = false;
+    for (const p of world.players) {
+      if (!p.connected || p.inPanel) continue;
+      online = true;
+      if (p.mob && p.mob.stat !== Stat.Dead) alive++;
+    }
+    if (online) this.lastOccupied = world.time;
+    const empty = !online && world.time - Math.max(this.lastOccupied, SSticker.roundStartTime) >= EMPTY_SERVER_GRACE;
+    const threshold = settings.game.emergencyShuttleAutocallThreshold;
+    if (!threshold && !empty) return;
     const total = SSticker.joinedPlayers.size;
-    if (total <= 0) return;
-    if (alive / total <= threshold) {
+    if (total <= 0 && !empty) return;
+    if (empty || alive / total <= threshold) {
       const msg = "Automatically dispatching shuttle due to crew death.";
       messageAdmins(msg);
       log(LogCategory.Game, `${msg} Alive: ${alive}, Roundstart: ${total}, Threshold: ${threshold}`);

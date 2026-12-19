@@ -7,7 +7,7 @@ import type { Atom } from "../engine/atom";
 import { Mob } from "../engine/mob";
 import { Movable } from "../engine/movable";
 import { SSticker } from "./ticker";
-import { rand } from "./util";
+import { htmlDecode, rand } from "./util";
 
 /** CHAT_MESSAGE_MAX_LENGTH: the longest a listener can set */
 export const CHAT_MESSAGE_MAX_LENGTH = 110;
@@ -118,6 +118,16 @@ export function createChatMessage(M: Mob, speaker: Atom, text: (speaker: Atom) =
   }
   if (originalSpeaker !== M && speaker === M) return;
   generateMessage(M, text(speaker), speaker, classes);
+}
+
+/**
+ * An emote over its maker's head, in italics, for those who saw or heard it with runechat on. Not in the original,
+ * whose runechat is speech only; later tgstation shows emotes this way
+ */
+export function createEmoteMessage(M: Mob, emoter: Atom, text: string): void {
+  if (!wantsRunechat(M, emoter)) return;
+  // Emotes are chat HTML; the map draws plain text
+  generateMessage(M, htmlDecode(text.replace(/<[^>]*>/g, "")), emoter, ["emote"]);
 }
 
 /** say_test(): which talk.dmi bubble a line gets */

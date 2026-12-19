@@ -388,9 +388,9 @@ export class AshDrake extends Megafauna {
   }
 
   /** visible_message(): silent at the top of its swoop, which keeps every "was hit" message quiet */
-  override visibleMessage(msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
+  override visibleMessage(msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7, shown?: (m: Mob) => void) {
     if (this.swooping & Swoop.Invulnerable) return;
-    super.visibleMessage(msg, selfMsg, blindMsg, self, range);
+    super.visibleMessage(msg, selfMsg, blindMsg, self, range, shown);
   }
 
   override attackTarget(t: Atom): boolean {

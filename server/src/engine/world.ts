@@ -667,7 +667,7 @@ class World {
 
   // ---- messages, sounds & fx ----
   /** Everyone who can see `source` gets a message. selfMsg goes to `self` instead */
-  visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7) {
+  visibleMessage(source: Atom, msg: string, selfMsg?: string, blindMsg?: string, self?: Mob | null, range = 7, onShown?: (m: Mob) => void) {
     const T = source.getTurf();
     if (!T) return;
     const inside = source !== T && source.loc !== T;
@@ -675,6 +675,7 @@ class World {
     for (const m of this.mobsInView(source, range)) {
       if (!m.client) continue;
       let shown = msg;
+      let sighted = true;
       if (m === source || m === self) {
         if (m === self && selfMsg) shown = selfMsg;
       } else {
@@ -683,9 +684,11 @@ class World {
         if (sees < source.invisibility || inside || (sees >= INVISIBILITY_LIGHTING && (dark ??= this.lumcount(T) <= DARK))) {
           if (!blindMsg) continue;
           shown = blindMsg;
+          sighted = false;
         }
       }
       m.showMessage(shown, MessageType.Visual, blindMsg ?? "", MessageType.Audible, ChatType.Emote);
+      if (sighted) onShown?.(m);
     }
     for (const m of this.panelsWatching(source, range)) m.toChat(msg, ChatType.Emote);
   }
@@ -693,13 +696,15 @@ class World {
   lumcount: (T: Turf) => number = () => 1;
 
   /** audible_message(): everyone with the source in view, whatever they're inside */
-  audibleMessage(source: Atom, msg: string, range = 7, deafMsg?: string) {
+  audibleMessage(source: Atom, msg: string, range = 7, deafMsg?: string, onShown?: (m: Mob) => void) {
     // A ghost's audible emotes only reach those who can perceive ghosts
     const ghostly = (source as Atom & { isMob?(): boolean }).isMob?.() && source.invisibility > 0;
-    for (const m of [...this.mobsInView(source, range), ...this.panelsWatching(source, range)]) {
+    const near = new Set(this.mobsInView(source, range));
+    for (const m of [...near, ...this.panelsWatching(source, range)]) {
       if (!m.client) continue;
       if (ghostly && m !== source && source.invisibility > m.viewSeeInvisible()) continue;
       m.showMessage(msg, MessageType.Audible, deafMsg, MessageType.Visual, ChatType.Emote);
+      if (near.has(m)) onShown?.(m);
     }
   }
 

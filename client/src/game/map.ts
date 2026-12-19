@@ -1200,7 +1200,7 @@ export class MapScene extends Phaser.Scene {
     const classColor = has("greentext") ? "#00ff00" : has("redtext") ? "#ff0000" : has("clown") ? "#ff69bf" : has("his_grace") ? "#15d512" : has("hypnophrase") ? "#0d0d0d" : "#ffffff";
     const radio = has("virtual-speaker");
     const text = this.make.text({ x: 0, y: 0, add: false, text: radio ? `\u2002\u2002${pkt.text}` : pkt.text, style: {
-      fontFamily: "Verdana, sans-serif", fontSize: `${size}px`, fontStyle: bold ? "bold" : "normal", color: pkt.color ?? classColor,
+      fontFamily: "Verdana, sans-serif", fontSize: `${size}px`, fontStyle: [bold ? "bold" : "", has("emote") ? "italic" : ""].join(" ").trim() || "normal", color: pkt.color ?? classColor,
       stroke: "#000000", strokeThickness: 2, align: "center", wordWrap: { width: CHAT_MESSAGE_WIDTH }, lineSpacing: Math.round(size * 0.1), resolution: 4,
     } }).setOrigin(0.5, 1);
     const body = this.add.container(0, 0, [text]);

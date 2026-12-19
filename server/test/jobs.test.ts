@@ -113,11 +113,12 @@ test("jobs", async () => {
   const plasma = spawn("Botanist", undefined, "plasmaman");
   assert.ok(plasma.slots.w_uniform?.isType("/obj/item/clothing/under/plasmaman/botany"), "the botany envirosuit");
   assert.ok(plasma.slots.head?.isType("/obj/item/clothing/head/helmet/space/plasmaman/botany"), "and helmet");
-  // A full-size plasma internals tank in suit storage on the envirosuit, at its three atmospheres, breathed from
+  // The emergency box's belt tank, full at ten atmospheres as in the original's outfit, in suit storage on the envirosuit, breathed from
   const tank = plasma.slots.s_store;
-  assert.equal(tank?.type, "/obj/item/tank/internals/plasmaman", "the full-size tank in suit storage");
+  assert.equal(tank?.type, "/obj/item/tank/internals/plasmaman/belt/full", "the full belt tank in suit storage");
+  assert.equal(tank.iconState, "plasmaman_tank_belt", "the emergency box tank's sprite");
   assert.equal(plasma.internal, tank, "internals on");
-  assert.ok(Math.abs(tank.air.pressure() - 3 * 101.325) < 0.5, "as much pressure as a plasma internals tank");
+  assert.ok(Math.abs(tank.air.pressure() - 10 * 101.325) < 1, "1013 kPa");
   assert.ok(!plasma.held.some(Boolean), "nothing in the hands");
   assert.ok(plasma.slots.back.contents.some((c: any) => c.isType("/obj/item/plant_analyzer")), "the botanist's analyzer, kept from suit storage, in the bag");
   // Without an exosuit the envirosuit's suit storage holds the plasma tank and nothing else

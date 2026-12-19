@@ -149,6 +149,16 @@ export class Hud {
   }
 
   /** Draws an icon state at an element, async because icons load lazily */
+  /** /obj/screen/inventory/hand/update_icon(): over a hand slot the cuffs, the mark of a missing hand, and the active one's frame */
+  private handMarks(el: El, slot: string, icon: string) {
+    const hand = slot === "l_hand" ? "l" : slot === "r_hand" ? "r" : null;
+    if (!hand) return;
+    const d = this.data;
+    if (d.handcuffed) this.draw(el, "icons/mob/screen_gen", hand === "r" ? "markus" : "gabrielle", { depth: 1.3 });
+    if (d.blockedHands?.includes(hand)) this.draw(el, "icons/mob/screen_gen", "blocked", { depth: 1.4 });
+    if (d.activeHand === hand) this.draw(el, icon, "hand_active", { depth: 1.5 });
+  }
+
   private draw(el: El, icon: string, state: string, opts: { color?: string; alpha?: number; depth?: number; dir?: number; px?: number; py?: number; scale?: number; angle?: number; crop?: [number, number, number, number] } = {}) {
     void loadIcon(icon).then((meta) => {
       if (!meta || !this.els.includes(el)) return;
@@ -199,7 +209,7 @@ export class Hud {
         this.draw(el, UI, bg);
         const s = d.slots?.find((q) => q.slot === slot);
         if (s?.item) this.drawItem(el, s.item);
-        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+        this.handMarks(el, slot, UI);
       }
       // Swap hands buttons above the hands
       const sw1 = this.addEl({ key: "swap1", tx: 8, ox: -16, ty: 2, oy: 5, bg: "swap_1", action: "swap" });
@@ -280,7 +290,7 @@ export class Hud {
           this.draw(el, AUI, state);
           const s = d.slots?.find((q) => q.slot === slot);
           if (s?.item) this.drawItem(el, s.item);
-          if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, AUI, "hand_active", { depth: 1.5 });
+          this.handMarks(el, slot, AUI);
         }
         const sw1 = at("swap1", "CENTER-1:16,SOUTH+1:5", { bg: "swap_1", action: "swap" });
         if (sw1) this.draw(sw1, AUI, "swap_1");
@@ -345,7 +355,7 @@ export class Hud {
         this.draw(el, UI, state);
         const s = d.slots?.find((q) => q.slot === slot);
         if (s?.item) this.drawItem(el, s.item);
-        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+        this.handMarks(el, slot, UI);
       }
       // ui_swaphand_position()
       const sw1 = at("swap1", "CENTER-1:16,SOUTH+1:5", { bg: "swap_1_m", action: "swap" });
@@ -389,7 +399,7 @@ export class Hud {
         this.draw(el, UI, state);
         const s = d.slots?.find((q) => q.slot === slot);
         if (s?.item) this.drawItem(el, s.item);
-        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+        this.handMarks(el, slot, UI);
       }
       button("swap1", "CENTER-1:16,SOUTH+1:5", "swap_1_m", "swap");
       button("swap2", "CENTER:16,SOUTH+1:5", "swap_2", "swap");
@@ -424,7 +434,7 @@ export class Hud {
         this.draw(el, UI, state);
         const s = d.slots?.find((q) => q.slot === slot);
         if (s?.item) this.drawItem(el, s.item);
-        if ((slot === "l_hand" && d.activeHand === "l") || (slot === "r_hand" && d.activeHand === "r")) this.draw(el, UI, "hand_active", { depth: 1.5 });
+        this.handMarks(el, slot, UI);
       }
       // ui_swaphand_position()
       const sw1 = at("swap1", "CENTER-1:16,SOUTH+1:5", { bg: "swap_1_m", action: "swap" });

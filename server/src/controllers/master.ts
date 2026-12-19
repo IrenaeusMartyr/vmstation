@@ -37,6 +37,8 @@ class MasterController {
   /** How bad is lag right now. 0-100 */
   tickUsage = 0;
   running = false;
+  /** Whether the world is waiting for someone (an empty lobby): then nothing fires and no time passes */
+  idle: () => boolean = () => false;
 
   add<T extends Subsystem>(ss: T): T {
     this.subsystems.push(ss);
@@ -78,7 +80,7 @@ class MasterController {
     this.running = true;
     const loop = () => {
       const started = Date.now();
-      this.tick();
+      if (!this.idle()) this.tick();
       const cost = Date.now() - started;
       this.tickUsage = Math.round((cost / this.tickMs) * 100);
       if (this.running) this.timer = setTimeout(loop, Math.max(1, this.tickMs - cost));

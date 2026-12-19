@@ -69,6 +69,18 @@ export class Handcuffs extends Item {
   }
 }
 
+/** The cable cuffs' colours as their types set them (cable/blue's #1919c8 and so on): the client knows no colour names */
+const CABLE_CUFF_COLOURS: Readonly<Record<string, string>> = {
+  red: "#ff0000",
+  yellow: "#ffff00",
+  blue: "#1919c8",
+  green: "#00aa00",
+  pink: "#ff3ccd",
+  orange: "#ff8000",
+  cyan: "#00ffff",
+  white: "#ffffff",
+};
+
 /** /obj/item/restraints/handcuffs/cable: a rod makes them a wired rod, and metal weights make them a bola */
 export class CableCuffs extends Handcuffs {
   override type = "/obj/item/restraints/handcuffs/cable";
@@ -81,7 +93,11 @@ export class CableCuffs extends Handcuffs {
   }
   override updateIconState() {
     this.color = null;
-    this.addAtomColour(this.itemColor, ColourPriority.Fixed);
+    this.addAtomColour(CABLE_CUFF_COLOURS[this.itemColor] ?? this.itemColor, ColourPriority.Fixed);
+    // Not in the original, whose in-hand states ("coil" for cable, "cuff" for used zipties) aren't in their files, so
+    // nothing showed in the hand: cable shows as a coil of its colour, and zipties as the white cuffs
+    if (this.isType("/obj/item/restraints/handcuffs/cable/zipties")) this.itemState = "cuff_white";
+    else if (this.itemState === "coil") this.itemState = `coil_${this.itemColor}`;
   }
   override attackBy(I: Item, user: Mob, params?: Record<string, unknown>): boolean | Promise<boolean> {
     if (I.isType("/obj/item/stack/rods")) return this.wrapRod(I as Stack, user);

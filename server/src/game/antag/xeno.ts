@@ -319,6 +319,7 @@ export class Alien extends Carbon {
       kind: this.isType("/mob/living/carbon/alien/larva") ? "larva" : "alien",
       slots: this.isType("/mob/living/carbon/alien/larva") ? [] : [slot("l_hand", 0), slot("r_hand", 1)],
       activeHand: this.activeHand === 0 ? "l" : "r",
+      ...this.handSlotOverlays(),
       intent: this.intent,
       health: this.alienHealthHud(),
       pulling: !!this.pulling,

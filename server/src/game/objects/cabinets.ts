@@ -798,6 +798,10 @@ export class JanitorialCart extends Structure implements UIHost {
       if (this.signs < this.maxSigns) {
         if (this.putInCart(I, user)) this.signs++;
       } else user.toChat(`<span class='warning'>${e(this.name)} can't hold any more signs!</span>`);
+    } else if (I.isRefillable()) {
+      // Not in the original, where the container is swung at the cart first (or put in its trash bag): it pours in
+      // through its afterattack, as at a water tank
+      return false;
     } else if (this.mybag) await this.mybag.attackBy(I, user);
     else if (I.isTool("crowbar")) {
       user.visibleMessage(`${e(user.name)} begins to empty the contents of ${e(this.name)}.`, `<span class='notice'>You begin to empty the contents of ${e(this.name)}...</span>`);

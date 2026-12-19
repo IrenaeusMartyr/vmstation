@@ -1735,7 +1735,7 @@ class PlasmamanSpecies extends Species {
   override beforeEquipJob(jobTitle: string | null, H: Human, visualsOnly = false) {
     const sub = jobTitle ? PLASMAMAN_OUTFITS[jobTitle] : undefined;
     speciesHooks.equipOutfit(H, sub ? `/datum/outfit/plasmaman/${sub}` : "/datum/outfit/plasmaman", visualsOnly);
-    // The tank spawns in suit storage on the envirosuit, not in the right hand as in the original
+    // The full belt tank spawns in suit storage on the envirosuit, not in the right hand as in the original
     H.internal = H.slots.s_store ?? null;
     H.updateHud();
   }

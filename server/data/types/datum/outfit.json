@@ -3106,7 +3106,7 @@
     "$type": "/obj/item/clothing/under/plasmaman"
    },
    "suitStore": {
-    "$type": "/obj/item/tank/internals/plasmaman"
+    "$type": "/obj/item/tank/internals/plasmaman/belt/full"
    },
    "mask": {
     "$type": "/obj/item/clothing/mask/breath"

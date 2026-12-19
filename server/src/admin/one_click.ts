@@ -67,7 +67,24 @@ function makeCrewAntags(role: SpecialRole, count: number, mode: GameMode, make: 
   return c.length > 0;
 }
 
-const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<boolean> | boolean }> = {
+type OneClickAction = { label?: string; run(admin: Player): Promise<boolean> | boolean };
+
+/** One of SSevents' events, run as an admin's Trigger Event runs it but with no questions */
+async function triggerEvent(id: string): Promise<boolean> {
+  return (await import("../game/events/events")).SSevents.trigger(id);
+}
+/** The panel's entries for antagonist events: key to [event id, label, what the admins are told is being made] */
+const EVENT_REPORTS: Record<string, { before: string }> = {};
+function antagEvents(list: Record<string, [string, string, string]>): Record<string, OneClickAction> {
+  const out: Record<string, OneClickAction> = {};
+  for (const [key, [id, label, what]] of Object.entries(list)) {
+    out[key] = { label, run: () => triggerEvent(id) };
+    EVENT_REPORTS[key] = { before: `is creating ${what}...` };
+  }
+  return out;
+}
+
+const ACTIONS: Record<string, OneClickAction> = {
   traitors: { label: "Make Traitors", run: async () => makeCrewAntags(SpecialRole.Traitor, 3, new TraitorMode(), (h) => void import("../game/antag/traitor").then((m) => m.makeTraitor(h))) },
   changelings: { label: "Make Changelings", run: async () => makeCrewAntags(SpecialRole.Changeling, 3, new ChangelingMode(), (h) => void import("../game/antag/changeling").then((m) => m.makeChangeling(h))) },
   revs: { label: "Make Revs", run: async () => {
@@ -133,9 +150,24 @@ const ACTIONS: Record<string, { label?: string; run(admin: Player): Promise<bool
     (await import("../game/antag/revenant")).makeRevenant();
     return true;
   } },
-  // Topic only: the panel has no links to these
-  aliens: { run: async () => (await import("../game/events/events")).SSevents.trigger("alien_infestation") },
-  ninja: { run: async () => (await import("../game/events/events")).SSevents.trigger("ninja") },
+  // Not in the original's panel, where these are only events: every event that makes an antagonist
+  aliens: { label: "Make Alien Infestation (Requires Ghosts)", run: () => triggerEvent("alien_infestation") },
+  ninja: { label: "Make Space Ninja (Requires Ghost)", run: () => triggerEvent("ninja") },
+  ...antagEvents({
+    lone_operative: ["operative", "Make Lone Operative (Requires Ghost)", "a lone operative"],
+    devil: ["devil", "Make Devil (Requires Ghost)", "a devil"],
+    morph: ["morph", "Make Morph (Requires Ghost)", "a morph"],
+    nightmare: ["nightmare", "Make Nightmare (Requires Ghost)", "a nightmare"],
+    slaughter: ["slaughter", "Make Slaughter Demon (Requires Ghost)", "a slaughter demon"],
+    space_dragon: ["space_dragon", "Make Space Dragon (Requires Ghost)", "a space dragon"],
+    sentient_disease: ["sentient_disease", "Make Sentient Disease (Requires Ghost)", "a sentient disease"],
+    fugitives: ["fugitives", "Make Fugitives (Requires Ghosts)", "fugitives"],
+    pirates: ["pirates", "Make Space Pirates (Requires Ghosts)", "space pirates"],
+    swarmer: ["spawn_swarmer", "Make Swarmer Shell (Requires Ghost)", "a swarmer shell"],
+    obsessed: ["obsessed", "Make Obsessed", "an obsessed crewmember"],
+    imposter: ["wiz_imposter", "Make Imposter Wizard (Requires Ghost and a Wizard)", "an imposter wizard"],
+  }),
+  // Topic only: the panel has no link to this
   deathsquad: { run: (admin) => makeEmergencyResponseTeam(admin, "/datum/ert/deathsquad") },
 };
 
@@ -156,6 +188,7 @@ const REPORTS: Record<string, { before?: string; success?: string; failure?: str
   abductors: { before: "is creating an abductor team...", success: "created an abductor team.", failure: "tried to create an abductor team. Unfortunatly there were not enough candidates available.", failed: "create an abductor team" },
   clockcult: { success: "started a clockwork cult.", failure: "tried to start a clockwork cult. Unfortunately, there were no candidates available.", failed: "start a clockwork cult" },
   revenant: { success: "created a revenant.", failure: "tried to create a revenant. Unfortunately, there were no candidates available.", failed: "create a revenant" },
+  ...EVENT_REPORTS,
 };
 
 function openOneClick(p: Player) {

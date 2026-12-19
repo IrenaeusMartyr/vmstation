@@ -13,7 +13,8 @@ import type { HudPacket, HudSlot, Overlay } from "@vmstation/shared";
 import { dirTo, ALL_DIRS, EAST, NORTH, SOUTH, WEST, maskedIcon } from "@vmstation/shared";
 import { NO_FEMALE_UNIFORM, FEMALE_UNIFORM_FULL } from "../items/clothing_defines";
 import { HumanRide } from "./riding";
-import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AnimalAttackerLiving, type DamageKind } from "./living";
+import { Living, HEALTH_THRESHOLD_DEAD, GRAB_AGGRESSIVE, COMBAT_MESSAGE_RANGE, type AlertEntry, type AnimalAttackerLiving, type DamageKind } from "./living";
+import { uiStyle2Icon } from "../../net/player";
 import { StatusFlag, Mob, Stat, Intent, NODROP, BEING_REMOVED, CLICK_CD_BREAKOUT, CLICK_CD_MELEE, CLICK_CD_RANGE, type ClickParams, whileEquipping } from "../../engine/mob";
 import type { Clothing, Gloves, IdCard, Shoes } from "../items/items";
 import type { Cleanable } from "../effects/effects";
@@ -58,7 +59,7 @@ import type { Reagent } from "../reagents/reagent";
 import type { Account } from "../economy";
 import { getAccount } from "../bank_accounts";
 import { Trait, EYES_COVERED } from "../../engine/traits";
-import { DAMAGE_PRECISION, BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
+import { DAMAGE_PRECISION, BODY_ZONE_CHEST, Bodypart, createBodyparts, getBodypart, getMissingLimbs, checkZone, hasHandForHeldIndex, ranZone, takeOverallDamage, takeBodypartDamage, healOverallDamage, regenerateLimbs, damageOverlays, parseZone, BODYPART_ORGANIC, BODYPART_ROBOTIC } from "./bodyparts";
 import { honkify } from "../cluwne";
 import { sleep, globalProc } from "../../engine/datum";
 export { NUTRITION_LEVEL_FULL } from "./species_defines";
@@ -392,6 +393,26 @@ export class Carbon extends Living {
     } else result = this.clearCuffs(I, cuffBreak);
     I.itemFlags &= ~BEING_REMOVED;
     return result;
+  }
+
+  /**
+   * update_handcuffed() and update_inv_legcuffed()'s alerts, thrown with the restraints as new_master: the "template"
+   * of the player's UI style with the cuffs drawn on it. Worked out from what is on, however it came off
+   */
+  override thrownAlerts(): AlertEntry[] {
+    const out = super.thrownAlerts();
+    for (const [id, I] of [["handcuffed", this.handcuffed], ["legcuffed", this.legcuffed]] as const) {
+      if (!I) continue;
+      const v = resolvedVars(`/obj/screen/alert/restrained/${id}`);
+      const color = typeof I.color === "string" && I.color.startsWith("#") ? I.color : undefined;
+      out.push({ id, icon: uiStyle2Icon(this.client?.prefs.uiStyle), state: "template", name: String(v.name ?? ""), desc: String(v.desc ?? ""), image: [{ icon: I.icon, state: I.iconState, color }] });
+    }
+    return out;
+  }
+
+  /** /obj/screen/inventory/hand/update_icon(): the hand slots show the cuffs, and the hands that are gone */
+  handSlotOverlays(): Pick<HudPacket, "handcuffed" | "blockedHands"> {
+    return { handcuffed: !!this.handcuffed, blockedHands: (["l", "r"] as const).filter((_, i) => !hasHandForHeldIndex(this, i + 1)) };
   }
 
   /** Cuffed (update_handcuffed()): the hands empty and let go of whatever they were pulling */
@@ -3989,6 +4010,7 @@ export class Human extends Carbon {
       slots,
       storage: this.storageView(),
       activeHand: this.activeHand === 0 ? "l" : "r",
+      ...this.handSlotOverlays(),
       intent: this.intent,
       health: this.healthHud(),
       healthDoll: this.healthDoll(),
@@ -4051,8 +4073,7 @@ export class Human extends Carbon {
     const out: NonNullable<HudPacket["alerts"]> = [];
     if (this.nutrition < 150) out.push({ id: "nutrition", icon: "icons/mob/screen_alert", state: this.nutrition < 50 ? "starving" : "hungry", name: this.nutrition < 50 ? "Starving" : "Hungry", desc: "Some food would be good right about now." });
     if (this.onFire) out.push({ id: "fire", icon: "icons/mob/screen_alert", state: "fire", name: "On Fire", desc: "You're on fire. Stop, drop and roll (click resist)." });
-    if (this.handcuffed) out.push({ id: "handcuffed", icon: "icons/mob/screen_alert", state: "handcuffed", name: "Handcuffed", desc: "You're handcuffed and can't act. Click to resist." });
-    if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click to unbuckle." });
+    if (this.buckledTo) out.push({ id: "buckled", icon: "icons/mob/screen_alert", state: "buckled", name: "Buckled", desc: "You've been buckled to something. Click the alert to unbuckle unless you're handcuffed." });
     for (const a of (this as any).extraAlerts ?? []) out.push(a);
     out.push(...this.thrownAlerts());
     for (const a of Human.statusAlerts?.(this) ?? []) out.push(a);

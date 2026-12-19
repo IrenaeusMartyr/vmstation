@@ -117,6 +117,8 @@ class TickerSubsystem extends Subsystem {
   }
 
   override init() {
+    // The automated tests work on a world nobody has joined, so its clock keeps running for them
+    Master.idle = () => process.env.VMSTATION_ENV !== "testing" && this.holdEmptyLobby();
     this.modeChoice = loadMode();
     SSjobHooks.onRoundstart = (fn) => this.onRoundstart(fn);
     rollSyndicateCodewords();
@@ -154,8 +156,8 @@ class TickerSubsystem extends Subsystem {
         if (this.startImmediately) this.timeLeft = 0;
         // Delayed
         if (this.timeLeft < 0) break;
-        // Nobody's here: the countdown waits for the first player, unless an admin starts the round
-        if (!this.startImmediately && !this.hasPlayers()) break;
+        // Nobody's here: the countdown starts over for the first player, unless an admin starts the round
+        if (this.holdEmptyLobby()) break;
         this.timeLeft -= this.wait;
         if (this.timeLeft <= 300 && !this.tipped) {
           this.sendTipOfTheRound();
@@ -556,6 +558,21 @@ class TickerSubsystem extends Subsystem {
     else if (gameLogUrl) world.broadcast(`<span class='info'>Round logs can be located <a href="${escapeHtml(gameLogUrl)}">at this website!</a></span>`);
     log(LogCategory.Game, `Rebooting World. ${reason}`);
     reboot();
+  }
+
+  /**
+   * Nobody is in the lobby, and no admin has started the round: the countdown goes back to its full length and the
+   * world waits, so the station hasn't run itself down by the time someone comes. Not in the original, whose lobby
+   * counts down whoever is there
+   */
+  holdEmptyLobby(): boolean {
+    if (this.phase !== "lobby" || this.startImmediately || this.hasPlayers()) return false;
+    if ((this.timeLeft ?? 0) >= 0) {
+      this.startAt = world.time + settings.server.lobbyCountdownSeconds * 10;
+      this.timeLeft = null;
+      this.tipped = false;
+    }
+    return true;
   }
 
   /** Somebody is connected to the game itself, and not only to the web admin panel */

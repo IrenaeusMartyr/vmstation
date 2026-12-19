@@ -203,9 +203,13 @@ export class Vehicle extends Obj {
     return moved;
   }
   afterVehicleMove(_dir: number) {}
-  /** handle_vehicle_layer(): a direction set to null keeps the default, since only a true value overrides it */
+  /**
+   * handle_vehicle_layer(): a direction set to null keeps the default, since only a true value overrides it. The
+   * original's defaults put a vehicle over its rider facing south, east or west; here a vehicle that doesn't set its
+   * own layers (the janicart, the secway, the bicycle, the lava boat) stays under whoever rides it
+   */
   handleLayer() {
-    const defaults: Record<number, number> = { 1: OBJ_LAYER, 2: ABOVE_MOB_LAYER, 4: ABOVE_MOB_LAYER, 8: ABOVE_MOB_LAYER };
+    const defaults: Record<number, number> = { 1: OBJ_LAYER, 2: OBJ_LAYER, 4: OBJ_LAYER, 8: OBJ_LAYER };
     let l: number | null | undefined = defaults[this.dir];
     if (this.dirLayers[this.dir]) l = this.dirLayers[this.dir];
     if (l != null) this.layer = l;
@@ -293,6 +297,8 @@ export class RiddenVehicle extends Vehicle {
     M.pixelY = 0;
     M.client?.setViewRange(DEFAULT_VIEW_RANGE);
     this.removeOccupant(M);
+    // Not in the original, where it keeps its riding layer: left empty, it no longer covers whoever walks over it
+    if (!this.buckledMobs.length) this.layer = Number(initial(this.type, "layer") ?? OBJ_LAYER);
   }
   override async attackBy(item: Item, user: Mob) {
     if (this.keyType() && !this.isKey(this.insertedKey) && this.isKey(item)) {
