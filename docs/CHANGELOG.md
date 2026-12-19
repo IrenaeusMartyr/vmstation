@@ -371,3 +371,4 @@ Welcome to /vm/station!
 - **bugfix** saved characters that can't be read are no longer overwritten with a random one.
 - **bugfix** a round that fails to set up goes back to the lobby instead of hanging, and the round's end always reboots.
 - **bugfix** reloading the settings forgets ones taken out of the files; reinstalling keeps the service able to read its settings.
+- **tweak** one of the crayon graffiti, a name, is gone.

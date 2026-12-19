@@ -20,6 +20,10 @@ test("crayons", async () => {
   user.putInHands(crayon);
   assert.equal(crayon.name, "red crayon");
   assert.equal(crayon.chargesLeft, 30);
+  // The graffiti are the original's, less the one that spelled a name: the menu offers exactly these
+  const graffitiRow = (crayon.uiData().html as string).split("<b>Graffiti</b><br>")[1].split("<br><br>")[0];
+  const offered = [...graffitiRow.matchAll(/>([^<>]+)<\/a>/g)].map((m) => m[1]);
+  assert.deepEqual(offered, ["amyjon", "face", "revolution", "engie", "guy", "end", "dwarf", "uboa", "body", "cyka", "star", "poseur tag", "prolizard", "antilizard"]);
   crayon.uiAct(user, "select_stencil", { item: "carp" });
   await crayon.crayonAfterAttack(here, user, true, {});
   const art = here.contents.find((c: any) => c.isType("/obj/effect/decal/cleanable/crayon"));

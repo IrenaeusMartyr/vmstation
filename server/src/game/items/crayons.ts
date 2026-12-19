@@ -41,7 +41,7 @@ enum RandomStencil {
   Rune = "Random Rune",
   Any = "Random Anything",
 }
-const GRAFFITI = ["amyjon", "face", "matt", "revolution", "engie", "guy", "end", "dwarf", "uboa", "body", "cyka", "star", "poseur tag", "prolizard", "antilizard"];
+const GRAFFITI = ["amyjon", "face", "revolution", "engie", "guy", "end", "dwarf", "uboa", "body", "cyka", "star", "poseur tag", "prolizard", "antilizard"];
 const SYMBOLS = ["danger", "firedanger", "electricdanger", "biohazard", "radiation", "safe", "evac", "space", "med", "trade", "shop", "food", "peace", "like", "skull", "nay", "heart", "credit"];
 const DRAWINGS = ["smallbrush", "brush", "largebrush", "splatter", "snake", "stickman", "carp", "ghost", "clown", "taser", "disk", "fireaxe", "toolbox", "corgi", "cat", "toilet", "blueprint", "beepsky", "scroll", "bottle", "shotgun"];
 /** These turn to face the same way as the drawer */
