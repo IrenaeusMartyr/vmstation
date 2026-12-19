@@ -13500,5 +13500,20 @@
    "departmentalFlags": 1
   },
   "parent": "/datum/design"
+ },
+ "/datum/design/board/drone_dispenser": {
+  "vars": {
+   "name": "Machine Design (Drone Shell Dispenser Board)",
+   "desc": "The circuit board for a Drone Shell Dispenser.",
+   "id": "drone_dispenser",
+   "buildPath": {
+    "$type": "/obj/item/circuitboard/machine/drone_dispenser"
+   },
+   "category": [
+    "Research Machinery"
+   ],
+   "departmentalFlags": 8
+  },
+  "parent": "/datum/design/board"
  }
 }

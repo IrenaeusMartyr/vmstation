@@ -1280,6 +1280,25 @@
   },
   "parent": "/datum/techweb_node"
  },
+ "/datum/techweb_node/drone_fabrication": {
+  "vars": {
+   "id": "drone_fabrication",
+   "displayName": "Drone Fabrication",
+   "description": "Maintenance drone research.",
+   "prereqIds": [
+    "robotics",
+    "posibrain"
+   ],
+   "designIds": [
+    "drone_dispenser"
+   ],
+   "researchCosts": {
+    "General Research": 2500
+   },
+   "exportPrice": 5000
+  },
+  "parent": "/datum/techweb_node"
+ },
  "/datum/techweb_node/durand": {
   "vars": {
    "id": "mech_durand",

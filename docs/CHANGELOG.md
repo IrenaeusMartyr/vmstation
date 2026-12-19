@@ -364,3 +364,4 @@ Welcome to /vm/station!
 - **tweak** names can't hold markup, and the server sees the real address behind a proxy only from a proxy it trusts.
 - **tweak** a sign-in lasts at most 30 days.
 - **bugfix** the player panel's and runtime viewer's VV links open again.
+- **rscadd** the drone shell dispenser can be built: a new research node, Drone Fabrication, beside Artificial Intelligence, unlocks its board at the circuit imprinter (two matter bins, a manipulator and a sheet of glass). a screwdriver opens its panel, and a crowbar then takes it apart; with the panel shut the crowbar still takes out its metal and glass.

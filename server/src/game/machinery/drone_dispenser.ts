@@ -1,4 +1,4 @@
-// Drone shell dispensers (machinery/droneDispenser.dm), the most customizable machine of 2015: fed metal and glass,
+// Drone shell dispensers (machinery/droneDispenser.dm), also called drone fabricators. Fed metal and glass,
 // they make a shell, rest, and make another, up to a few shells waiting on their tile. The syndrone, snowflake,
 // hivebot and swarmer fabricators are the same machine with other products, costs and messages.
 import type { Mob } from "../../engine/mob";
@@ -129,7 +129,8 @@ class DroneDispenser extends Machinery {
     else this.iconState = this.iconOn;
   }
 
-  /** attackby(): a crowbar takes the materials out, a welder mends it once it's broken */
+  /** attackby(): a crowbar takes the materials out (with the panel open it takes the machine apart, Machinery.crowbarAct()),
+   *  a welder mends it once it's broken */
   override async attackBy(I: Item, user: Mob, params?: Record<string, unknown>): Promise<boolean> {
     if (I.toolBehaviour === "crowbar") {
       this.matContainer.retrieveAll();
@@ -164,9 +165,18 @@ class DroneDispenser extends Machinery {
     this.updateIcon();
   }
 
-  override deconstruct(_disassembled = true) {
+  /** vmstation: a dispenser built from its board comes apart into the frame, the board and the parts; the other
+   *  fabricators, which have no board, into five sheets of metal as in the original */
+  override deconstruct(disassembled = true, user: Mob | null = null) {
+    if (this.destroyed) return;
+    if (this.circuit) return super.deconstruct(disassembled, user);
     if (!(this.flags1 & NODECONSTRUCT_1)) world.spawn("/obj/item/stack/sheet/metal", this.loc, { amount: 5 });
     this.qdel();
+  }
+
+  /** The metal and glass it was fed fall out with the parts */
+  onDeconstruction() {
+    this.matContainer.retrieveAll();
   }
 }
 

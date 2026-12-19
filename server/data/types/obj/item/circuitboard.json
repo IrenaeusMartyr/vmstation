@@ -2753,5 +2753,20 @@
    "iconState": "mcontroller"
   },
   "parent": "/obj/item/circuitboard/mecha/ripley"
+ },
+ "/obj/item/circuitboard/machine/drone_dispenser": {
+  "vars": {
+   "name": "Drone Shell Dispenser (Machine Board)",
+   "iconState": "science",
+   "buildPath": {
+    "$type": "/obj/machinery/droneDispenser"
+   },
+   "reqComponents": {
+    "/obj/item/stock_parts/matter_bin": 2,
+    "/obj/item/stock_parts/manipulator": 1,
+    "/obj/item/stack/sheet/glass": 1
+   }
+  },
+  "parent": "/obj/item/circuitboard/machine"
  }
 }

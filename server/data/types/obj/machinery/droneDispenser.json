@@ -31,7 +31,10 @@
    "rechargeMessage": "pings.",
    "rechargingText": "It is whirring and clicking. It seems to be recharging.",
    "breakMessage": "lets out a tinny alarm before falling dark.",
-   "breakSound": "sound/machines/warning-buzzer.ogg"
+   "breakSound": "sound/machines/warning-buzzer.ogg",
+   "circuit": {
+    "$type": "/obj/item/circuitboard/machine/drone_dispenser"
+   }
   },
   "parent": "/obj/machinery"
  },
@@ -55,7 +58,8 @@
    "beginCreateMessage": "closes and begins fabricating something within.",
    "endCreateMessage": "slams open, revealing a hivebot!",
    "rechargeSound": null,
-   "rechargeMessage": null
+   "rechargeMessage": null,
+   "circuit": null
   },
   "parent": "/obj/machinery/droneDispenser"
  },
@@ -76,7 +80,8 @@
    "metalCost": 2000,
    "glassCost": 2000,
    "powerUsed": 2000,
-   "startingAmount": 10000
+   "startingAmount": 10000,
+   "circuit": null
   },
   "parent": "/obj/machinery/droneDispenser"
  },
@@ -103,7 +108,8 @@
    "workSound": "sound/effects/empulse.ogg",
    "createSound": "sound/effects/phasein.ogg",
    "breakSound": "sound/effects/empulse.ogg",
-   "breakMessage": "slowly falls dark, lights stuttering."
+   "breakMessage": "slowly falls dark, lights stuttering.",
+   "circuit": null
   },
   "parent": "/obj/machinery/droneDispenser"
  },
@@ -116,7 +122,8 @@
    },
    "cooldownTime": 100,
    "endCreateMessage": "dispenses a suspicious drone shell.",
-   "startingAmount": 25000
+   "startingAmount": 25000,
+   "circuit": null
   },
   "parent": "/obj/machinery/droneDispenser"
  },
