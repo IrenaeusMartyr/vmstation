@@ -53,6 +53,11 @@
    "dirs": 1,
    "frames": 1
   },
+  "matt": {
+   "offset": 10,
+   "dirs": 1,
+   "frames": 1
+  },
   "revolution": {
    "offset": 11,
    "dirs": 1,
